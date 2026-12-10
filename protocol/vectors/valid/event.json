@@ -1,0 +1,5 @@
+{
+  "description": "veri içeren olay",
+  "kind": "event",
+  "message": {"event": "screen.stopped", "data": {"reason": "projection_revoked"}}
+}

@@ -1,0 +1,5 @@
+{
+  "description": "nesne sonuçlu başarılı yanıt",
+  "kind": "response",
+  "message": {"id": 1, "result": {"ok": true}}
+}

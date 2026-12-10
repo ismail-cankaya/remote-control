@@ -1,0 +1,5 @@
+{
+  "description": "Türkçe mesajlı hata yanıtı",
+  "kind": "error",
+  "message": {"id": 4, "error": {"code": "unknown_method", "message": "Bilinmeyen metot: foo.bar"}}
+}

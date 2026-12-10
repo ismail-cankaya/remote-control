@@ -1,0 +1,5 @@
+{
+  "description": "null sonuç geçerli bir başarılı yanıttır",
+  "kind": "response",
+  "message": {"id": 3, "result": null}
+}

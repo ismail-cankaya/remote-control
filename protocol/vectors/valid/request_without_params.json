@@ -1,0 +1,6 @@
+{
+  "description": "params olmayan istek; kodlayıcı params: {} yazar",
+  "kind": "request",
+  "message": {"id": 2, "method": "device.info"},
+  "canonical": {"id": 2, "method": "device.info", "params": {}}
+}

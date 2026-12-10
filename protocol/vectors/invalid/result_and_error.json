@@ -1,0 +1,4 @@
+{
+  "description": "hem result hem error",
+  "raw": "{\"id\":1,\"result\":1,\"error\":{\"code\":\"internal\",\"message\":\"x\"}}"
+}

@@ -1,0 +1,6 @@
+{
+  "description": "bilinmeyen alanlar yok sayılır ve yeniden kodlanmaz",
+  "kind": "request",
+  "message": {"id": 5, "method": "power.sleep", "params": {}, "x-extra": 123},
+  "canonical": {"id": 5, "method": "power.sleep", "params": {}}
+}

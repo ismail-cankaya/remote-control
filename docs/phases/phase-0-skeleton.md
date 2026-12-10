@@ -103,7 +103,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 **Interfaces:**
 - Produces: Görev 4 ve 5'in testlerinin okuduğu vektör dosyaları ve biçimi.
 
-- [ ] **Adım 1:** `protocol/README.md` yaz (Türkçe şartname). Kesin kurallar:
+- [x] **Adım 1:** `protocol/README.md` yaz (Türkçe şartname). Kesin kurallar:
   - Taşıma (Faz 1'de uygulanacak): TLS, port `47800`, `wss://<host>:47800/ws`, `https://<host>:47800/files/…`; her WebSocket metin çerçevesi tek bir UTF-8 JSON nesnesi.
   - **İstek:** `{"id": <int>, "method": <string>, "params": <object>}` — `params` yoksa `{}` sayılır.
   - **Başarılı yanıt:** `{"id": <int>, "result": <herhangi JSON, null dahil>}`
@@ -115,7 +115,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   - **Hata kodları:** `invalid_message`, `unknown_method`, `invalid_params`, `unauthorized`, `permission_denied`, `unsupported_version`, `unavailable`, `internal`.
   - **Sürümleme:** `kProtocolVersion = 1`; `hello` isteği `{"protocolVersion","deviceId","deviceName","platform":"windows"|"android","appVersion"}`, yanıtı aynı alanlar + `"paired": bool`; sürüm uyuşmazsa `unsupported_version`. (Davranış Faz 1'de.)
   - **Ad alanları:** `hello`, `pairing.*`, `device.*`, `power.*`, `process.*`, `audio.*`, `fs.*`, `screen.*`, `input.*` — her biri tek satır açıklama.
-- [ ] **Adım 2:** Vektör biçimini `protocol/vectors/README.md`'ye yaz ve vektörleri oluştur:
+- [x] **Adım 2:** Vektör biçimini `protocol/vectors/README.md`'ye yaz ve vektörleri oluştur:
   - `valid/<ad>.json`: `{"description": str, "kind": "request"|"response"|"error"|"event", "message": <object>, "canonical"?: <object>}` — `canonical` yoksa kodlanmış hali `message` ile aynı olmalı.
   - `invalid/<ad>.json`: `{"description": str, "raw": <string>}` — `raw` çözülmeye çalışılan ham metin.
 
@@ -133,8 +133,8 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   | `large_id.json` | response | `{"id":9007199254740991,"result":true}` | — |
 
   `invalid/` (`raw` değerleri): `not_json` → `{id:1`; `array` → `[1,2]`; `missing_id` → `{"method":"hello","params":{}}`; `negative_id` → `{"id":-1,"method":"x"}`; `float_id` → `{"id":1.5,"method":"x"}`; `empty_method` → `{"id":1,"method":""}`; `method_not_string` → `{"id":1,"method":5}`; `params_not_object` → `{"id":1,"method":"x","params":[1]}`; `result_and_error` → `{"id":1,"result":1,"error":{"code":"internal","message":"x"}}`; `id_only` → `{"id":1}`; `error_missing_code` → `{"id":1,"error":{"message":"x"}}`; `event_data_not_object` → `{"event":"x","data":5}`; `method_and_event` → `{"id":1,"method":"x","event":"y"}`.
-- [ ] **Adım 3:** Doğrula: her `.json` dosyası geçerli JSON — `Get-ChildItem protocol/vectors -Recurse -Filter *.json | % { Get-Content $_ -Raw | ConvertFrom-Json | Out-Null }` hatasız.
-- [ ] **Adım 4: Commit** — `git add protocol/` → `feat(protocol): mesaj zarfı v1 şartnamesi ve test vektörleri`
+- [x] **Adım 3:** Doğrula: her `.json` dosyası geçerli JSON — `Get-ChildItem protocol/vectors -Recurse -Filter *.json | % { Get-Content $_ -Raw | ConvertFrom-Json | Out-Null }` hatasız.
+- [x] **Adım 4: Commit** — `git add protocol/` → `feat(protocol): mesaj zarfı v1 şartnamesi ve test vektörleri`
 
 ---
 

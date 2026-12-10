@@ -1,0 +1,6 @@
+{
+  "description": "data olmayan olay; kodlayıcı data: {} yazar",
+  "kind": "event",
+  "message": {"event": "device.changed"},
+  "canonical": {"event": "device.changed", "data": {}}
+}
