@@ -45,7 +45,7 @@
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
-- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (9/13) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
+- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (9/15) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
 - Aynı vektörleri Go tarafı (`windows-agent/internal/protocol`) da çalıştırır — iki dilin protokolden sapması böylece yakalanır.
 
 ## Değişiklik Geçmişi

@@ -58,6 +58,11 @@ func Install(exePath string) error {
 	if err := s.SetRecoveryActions([]mgr.RecoveryAction{restart, restart, restart}, uint32((24 * time.Hour).Seconds())); err != nil {
 		return fmt.Errorf("kurtarma ayarları yapılamadı: %w", err)
 	}
+	// Worker hatayla dönünce Execute çıkış kodu 1 ile temiz durur; bu bayrak olmadan
+	// servis yöneticisi bunu "çökme" saymaz ve yeniden başlatma eylemleri çalışmaz.
+	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
+		return fmt.Errorf("kurtarma ayarları yapılamadı: %w", err)
+	}
 	if err := s.Start(); err != nil {
 		return fmt.Errorf("servis kuruldu ama başlatılamadı: %w", err)
 	}

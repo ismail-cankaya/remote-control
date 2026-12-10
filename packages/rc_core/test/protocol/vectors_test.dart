@@ -34,7 +34,7 @@ void main() {
 
   test('valid ve invalid klasörleri beklenen sayıda vektör içerir', () {
     expect(vectorFiles('valid'), hasLength(9));
-    expect(vectorFiles('invalid'), hasLength(13));
+    expect(vectorFiles('invalid'), hasLength(15));
   });
 
   group('valid vectors', () {

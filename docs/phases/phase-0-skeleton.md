@@ -260,6 +260,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   4. `Get-Content "$env:ProgramData\RemoteControl\logs\service.log" -Tail 2` → `servis başladı` ve `version=0.1.0` içerir.
   5. `uninstall` → `sc.exe query RemoteControlAgent` → "1060" (servis yok); log'da `servis durdu`.
   6. İkinci `uninstall` → `"Servis kurulu değil"`.
+  7. (2. adımdan sonra) `sc.exe qfailureflag RemoteControlAgent` → `FAILURE_ACTIONS_ON_NONCRASH_FAILURES: TRUE`; `sc.exe qfailure RemoteControlAgent` → 3 × `RESTART -- Delay = 5000 milliseconds`.
 - [x] **Adım 7:** `code-overview.md` ve `development-setup.md` güncelle.
 - [x] **Adım 8: Commit** — `git add windows-agent docs/development-setup.md` → `feat(windows-agent): rc-service Windows servisi, yollar ve loglama`
 

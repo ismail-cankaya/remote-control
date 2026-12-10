@@ -69,8 +69,8 @@ func TestVectorCounts(t *testing.T) {
 	if n := len(vectorFiles(t, "valid")); n != 9 {
 		t.Errorf("valid vektör sayısı = %d, want 9", n)
 	}
-	if n := len(vectorFiles(t, "invalid")); n != 13 {
-		t.Errorf("invalid vektör sayısı = %d, want 13", n)
+	if n := len(vectorFiles(t, "invalid")); n != 15 {
+		t.Errorf("invalid vektör sayısı = %d, want 15", n)
 	}
 }
 

@@ -1,0 +1,4 @@
+{
+  "description": "error.code null (string olmalı)",
+  "raw": "{\"id\":1,\"error\":{\"code\":null,\"message\":\"x\"}}"
+}

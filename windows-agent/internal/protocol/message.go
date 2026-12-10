@@ -172,14 +172,25 @@ func decodeError(raw json.RawMessage) (*Error, error) {
 		return nil, invalid("error JSON nesnesi olmalı")
 	}
 	var e Error
-	if err := json.Unmarshal(fields["code"], &e.Code); err != nil {
+	var ok bool
+	if e.Code, ok = decodeString(fields["code"]); !ok {
 		return nil, invalid("error.code string olmalı")
 	}
-	if err := json.Unmarshal(fields["message"], &e.Message); err != nil {
+	if e.Message, ok = decodeString(fields["message"]); !ok {
 		return nil, invalid("error.message string olmalı")
 	}
 	e.Data = fields["data"]
 	return &e, nil
+}
+
+// decodeString, alan eksikse veya JSON null ise (json.Unmarshal null'ı hatasız "" yapar)
+// ok=false döner — Dart tarafı ile aynı davranış.
+func decodeString(raw json.RawMessage) (string, bool) {
+	var s *string
+	if err := json.Unmarshal(raw, &s); err != nil || s == nil {
+		return "", false
+	}
+	return *s, true
 }
 
 // Encode, mesajı kanonik JSON biçimine kodlar (protocol/README.md §2, "Kodlayıcı").

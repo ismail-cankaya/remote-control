@@ -38,6 +38,7 @@
 - **Sorumluluk:** WebSocket'ten gelen JSON metnini tipli bir `Message`'a çevirmek ve geri kodlamak. Sözleşme depo kökündeki `protocol/README.md`; aynı vektörleri Dart tarafı (`packages/rc_core`) da test eder.
 - **`Message` yapısı:** Dört mesaj türü tek bir yapıda, hangi alanların anlamlı olduğunu `Kind` (`KindRequest`, `KindResponse`, `KindError`, `KindEvent`) belirler. Dart'taki gibi ayrı tipler yerine tek yapı seçildi: Go'da sealed tip yok, arayüz + tip anahtarı daha fazla kod üretir ve WebSocket işleyicisinde zaten `switch m.Kind` yazılacak.
 - **`Params`, `Result`, `Data` → `json.RawMessage`:** Zarf, gövdeleri çözmez; her metot işleyicisi kendi `params` yapısını çözer. Böylece zarf katmanı metotlardan bağımsız kalır.
+- **`error.code`/`error.message`:** `decodeString` ile çözülür; alan eksikse veya JSON `null` ise geçersiz (Go'nun `json.Unmarshal`'ı `null`'ı hatasız `""` yapar — Dart ile farkı Faz 0 gözden geçirmesi yakaladı, vektörler `error_code_null`, `error_message_null`).
 - **`Decode`:** Önce `map[string]json.RawMessage`'a çözer — alanın *var olup olmadığını* (`result: null` ile `result` yok farkı) ayırt etmenin yolu budur. Sonra `protocol/README.md` §2'deki sırayı uygular.
 - **`id` doğrulaması:** `json.Decoder.UseNumber()` + `strconv.ParseInt` — `1.5`, `1e3`, negatif ve 2^53−1 üstü değerleri reddeder; float64'e dönüşüm olmadığı için büyük id'ler kayıpsızdır.
 - **Hatalar:** Tüm doğrulama hataları `ErrInvalidMessage`'ı sarmalar (`errors.Is(err, ErrInvalidMessage)`), mesaj kısmı Türkçe açıklama taşır. Hata kodu sabitleri `Code…` adlarıyla `errors.go`'da.
@@ -53,7 +54,7 @@
 
 - **`handler.Execute`** — Windows servis yöneticisinin çağırdığı yaşam döngüsü: `StartPending` → worker'ı goroutine'de başlat → `Running` ("servis başladı" + sürüm logu) → `Stop`/`Shutdown` gelince `StopPending`, `ctx` iptal, worker'ın dönmesini bekle, "servis durdu". Worker kendiliğinden hatayla dönerse çıkış kodu 1 (servis yöneticisi kurtarma ayarına göre yeniden başlatır).
 - **`Worker`** — `func(ctx, log) error`: servisin asıl işi için bağlanma noktası. Faz 0'da `Idle` (yalnız bekler); Faz 1'de ağ dinleyicisi buraya girer. Bu ayrım sayesinde yaşam döngüsü, Windows servis yöneticisi olmadan birim testlerle denenebiliyor (`handler_test.go`).
-- **`Install`** — otomatik başlangıç, görünen ad/açıklama, kurtarma: hata halinde 5 sn sonra yeniden başlat (3 kez, sayaç 24 saatte sıfırlanır), ardından başlatır. **`Uninstall`** — durdurur (en fazla 15 sn bekler) ve siler. `ErrAccessDenied`, `ErrAlreadyInstalled`, `ErrNotInstalled` tipli hataları döner.
+- **`Install`** — otomatik başlangıç, görünen ad/açıklama, kurtarma: hata halinde 5 sn sonra yeniden başlat (3 kez, sayaç 24 saatte sıfırlanır), ardından başlatır. `SetRecoveryActionsOnNonCrashFailures(true)` da ayarlanır: worker hatayla dönünce `Execute` çıkış kodu 1 ile *temiz* durur ve bu bayrak olmadan servis yöneticisi yeniden başlatmaz. **`Uninstall`** — durdurur (en fazla 15 sn bekler) ve siler. `ErrAccessDenied`, `ErrAlreadyInstalled`, `ErrNotInstalled` tipli hataları döner.
 - **Bilinen sınırlama:** `Install`/`Uninstall` yönetici yetkisi ister; birim testleri yoktur, elle doğrulanır (Faz 0 Task 6 Adım 6).
 
 ### `internal/paths`, `internal/logging`
@@ -76,3 +77,4 @@
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 5 | Go modülü, protokol zarfı, sürüm, rc-session taslağı, build.ps1 |
 | 2026-12-11 | Faz 0 / Task 6 | rc-service: Windows servisi, kurulum/kaldırma, yollar, loglama |
+| 2026-12-11 | Faz 0 / gözden geçirme | `null` error alanları geçersiz; çökmesiz hatalarda da yeniden başlatma |

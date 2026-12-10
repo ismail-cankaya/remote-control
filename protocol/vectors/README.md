@@ -20,4 +20,4 @@ Protokolü uygulayan her dilin (Go, Dart, Kotlin) testleri bu dosyaları okur. B
 
 - `raw` çözülmeye çalışıldığında uygulama tipli bir "geçersiz mesaj" hatası vermelidir (çökme değil).
 
-Sayılar: `valid/` = 9, `invalid/` = 13. Vektör eklenince testlerdeki sayılar da güncellenir.
+Sayılar: `valid/` = 9, `invalid/` = 15. Vektör eklenince testlerdeki sayılar da güncellenir.

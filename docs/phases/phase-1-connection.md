@@ -18,6 +18,8 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
 - [ ] Masaüstü uygulamasında "Bu cihaz" ekranı eşleştirme kodu/QR gösteriyor, eşleşmiş cihazı iptal edebiliyor.
 
 ## Faz Başında Karara Bağlanacaklar
+- [ ] **JSON iç içe derinlik sınırı** (Faz 0 gözden geçirmesi, Önemli #3): Go `encoding/json` 10000 derinlikten sonra reddediyor, Dart sınırsız kabul edip 4000+ derinlikte `StackOverflowError` veriyor. `protocol/README.md`'ye azami derinlik (öneri 64) + WebSocket çerçeve boyutu sınırı yaz, iki çözücüde uygula, vektör ekle.
+- [ ] **Veri klasörü izinleri** (Faz 0 gözden geçirmesi, Önemli #4): `%ProgramData%\RemoteControl` servis tarafından açık DACL ile (SYSTEM + Administrators tam) oluşturulmalı; klasör önceden varsa sahiplik denetlenmeli; log dosyası reparse point izlenmeden açılmalı. Sertifika/token bu klasöre konmadan önce zorunlu.
 - [ ] Elle kod girişinde eşleştirme güvenliği (PAKE / kısa doğrulama kodu); Flutter durum yönetimi (Riverpod önerisi) — bkz. [rapor §8](../reports/2026-12-11-technology-and-architecture-options.md#8-açık-konular-adr-adayları)
 
 ## Adımlar
