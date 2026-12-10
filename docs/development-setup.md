@@ -1,0 +1,58 @@
+# Geliştirme Ortamı
+
+Bu projeyi derlemek ve test etmek için gereken araçlar, kurulumları ve doğrulanmış sürümler.
+
+## Doğrulanmış Sürümler (2026-12-11)
+
+| Araç | Sürüm | Konum |
+|---|---|---|
+| Windows | 11 Pro for Workstations 25H2 (10.0.26200) | — |
+| Go | 1.27.5 windows/amd64 | `C:\Program Files\Go` |
+| Flutter | 3.50.2 stable (framework 7ba05ddf9b) | `D:\dev\flutter` |
+| Dart | 3.14.2 (Flutter ile gelir) | `D:\dev\flutter\bin\cache\dart-sdk` |
+| Visual Studio | Community 2026 18.10.3 + "Desktop development with C++", Windows SDK 10.0.26100.0 | `C:\Program Files\Microsoft Visual Studio\18\Community` |
+| Android Studio | gömülü JDK (Android derlemesi bunu kullanır) | `C:\Program Files\Android\Android Studio` |
+| Android SDK | platform `android-36.1`, build-tools `36.0.0`, platform-tools | `%LOCALAPPDATA%\Android\Sdk` |
+| Git | sistem `core.longpaths = true` | — |
+| FFmpeg | (Faz 5'te kullanılacak) | winget paketi |
+
+## Ortam Değişkenleri (kullanıcı)
+
+| Değişken | Değer | Neden |
+|---|---|---|
+| `Path` | `D:\dev\flutter\bin` eklendi | `flutter`, `dart` komutları |
+| `PUB_CACHE` | `D:\dev\pub-cache` | Paket önbelleği proje ile aynı sürücüde — farklı sürücüde Kotlin eklentileri "different roots" derleme hatası verebiliyor |
+| `GRADLE_USER_HOME` | `D:\dev\gradle` | Android derleme önbelleği C:'yi doldurmasın |
+
+VS Code ayarı: `"dart.flutterSdkPath": "D:\\dev\\flutter"`.
+
+## Kurulum Adımları
+
+1. **Windows ayarları (yönetici):**
+   - Geliştirici Modu: Ayarlar → Sistem → Geliştiriciler için → Geliştirici Modu → **Evet**. Flutter Windows eklentileri sembolik bağ ister.
+   - Uzun yollar: `New-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force` ve `git config --system core.longpaths true`.
+2. **Go:** resmi kurulum paketi veya `winget install --id GoLang.Go -e`.
+3. **Ortam değişkenleri** (Flutter'dan önce):
+   ```powershell
+   [Environment]::SetEnvironmentVariable('PUB_CACHE', 'D:\dev\pub-cache', 'User')
+   [Environment]::SetEnvironmentVariable('GRADLE_USER_HOME', 'D:\dev\gradle', 'User')
+   ```
+4. **Flutter:** VS Code → Flutter eklentisi → "Flutter: New Project" → "Download SDK" → `D:\dev` (SDK `D:\dev\flutter` olmalı; iç içe `flutter\flutter` oluşursa içeriği bir üst klasöre taşı) → "Add SDK to PATH". Proje oluşturma adımını Esc ile geç.
+5. **Android:** Android Studio → SDK Manager → SDK Tools → "Android SDK Command-line Tools (latest)" → Apply. Sonra `flutter doctor --android-licenses` (hepsine `y`). Kullanıcı PATH'ine `%LOCALAPPDATA%\Android\Sdk\platform-tools` (adb).
+6. **Telefon:** Geliştirici seçenekleri → USB hata ayıklama; bağlayınca "İzin ver". `adb devices` → `device`.
+7. **Doğrula:** `go version`, `flutter doctor -v`.
+
+## Açık Kalan Kurulum Adımları
+
+Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
+
+- [ ] Geliştirici Modu — sembolik bağ testi "yönetici yetkisi gerekli" veriyor.
+- [ ] Android SDK Command-line Tools + `flutter doctor --android-licenses`.
+- [ ] `platform-tools` kullanıcı PATH'inde değil.
+- [ ] Telefon `adb devices` listesinde görünmüyor.
+
+## Proje Komutları
+
+| Proje | Test | Derleme / çalıştırma |
+|---|---|---|
+| (sonraki görevler ekledikçe doldurulur) | | |

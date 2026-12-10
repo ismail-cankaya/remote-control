@@ -55,7 +55,7 @@ Depo yapısını kurmak ve tüm projelerin boş ama derlenen/çalışan iskeleti
 
 ---
 
-### Görev 1: Branch, mevcut dokümanlar ve depo kök dosyaları
+### Task 1: Branch, mevcut dokümanlar ve depo kök dosyaları
 
 **Files:**
 - Create: `.gitignore`, `.gitattributes`, `.editorconfig`, `README.md` (`AGENTS.md`, `CLAUDE.md` zaten var)
@@ -77,25 +77,25 @@ Depo yapısını kurmak ve tüm projelerin boş ama derlenen/çalışan iskeleti
 
 ---
 
-### Görev 2: Geliştirme ortamı
+### Task 2: Geliştirme ortamı
 
 **Files:**
 - Create: `docs/development-setup.md`
 
 Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Community 2026 + "Desktop development with C++", Android Studio (gömülü JDK), Android SDK (platform `android-36.1`, build-tools `36.0.0`, platform-tools — `adb` PATH'te değil). ❌ Go, Flutter, Android SDK Command-line Tools, Geliştirici Modu, uzun yol desteği. Diskler: C: ve D: ikisi de NVMe SSD (hız farkı yok). Proje D:'de olduğu için Flutter SDK ve `PUB_CACHE` de D:'de — Flutter, pub önbelleği proje ile farklı sürücüdeyken Kotlin eklentilerinde "different roots" derleme hatası verebiliyor.
 
-- [ ] **Adım 1 (kullanıcı, yönetici):** Geliştirici Modu'nu aç (`start ms-settings:developers`; Flutter Windows eklentileri sembolik bağ ister). Uzun yolları aç: `New-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force` ve `git config --system core.longpaths true`.
-- [ ] **Adım 2 (kullanıcı):** Go kur (resmi kurulum paketi veya `winget install --id GoLang.Go -e`). Doğrula: yeni kabukta `go version` → `go1.24` veya üstü (kurulan: `go1.27.5`).
-- [ ] **Adım 3 (kullanıcı):** Önce kullanıcı ortam değişkenleri: `PUB_CACHE=D:\dev\pub-cache`, `GRADLE_USER_HOME=D:\dev\gradle`. Sonra VS Code'da Flutter eklentisi → Komut Paleti → "Flutter: New Project" → "Download SDK" → klasör olarak `D:\dev` seç (SDK `D:\dev\flutter` olur; **depo içine değil**) → "Add SDK to PATH". VS Code'u yeniden başlat. Doğrula: `flutter --version` → channel stable; `where.exe flutter` → `D:\dev\flutter\bin\flutter.bat` (kurulan: Flutter `3.50.2` stable, Dart `3.14.2`). VS Code ilk indirmede iç içe `D:\dev\flutter\flutter` açmıştı; içerik bir üst klasöre taşındı, PATH ve VS Code `dart.flutterSdkPath` güncellendi..
+- [ ] **Adım 1 (kullanıcı, yönetici):** _(uzun yollar ✅; Geliştirici Modu açık kalan)_ Geliştirici Modu'nu aç (`start ms-settings:developers`; Flutter Windows eklentileri sembolik bağ ister). Uzun yolları aç: `New-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force` ve `git config --system core.longpaths true`.
+- [x] **Adım 2 (kullanıcı):** Go kur (resmi kurulum paketi veya `winget install --id GoLang.Go -e`). Doğrula: yeni kabukta `go version` → `go1.24` veya üstü (kurulan: `go1.27.5`).
+- [x] **Adım 3 (kullanıcı):** Önce kullanıcı ortam değişkenleri: `PUB_CACHE=D:\dev\pub-cache`, `GRADLE_USER_HOME=D:\dev\gradle`. Sonra VS Code'da Flutter eklentisi → Komut Paleti → "Flutter: New Project" → "Download SDK" → klasör olarak `D:\dev` seç (SDK `D:\dev\flutter` olur; **depo içine değil**) → "Add SDK to PATH". VS Code'u yeniden başlat. Doğrula: `flutter --version` → channel stable; `where.exe flutter` → `D:\dev\flutter\bin\flutter.bat` (kurulan: Flutter `3.50.2` stable, Dart `3.14.2`). VS Code ilk indirmede iç içe `D:\dev\flutter\flutter` açmıştı; içerik bir üst klasöre taşındı, PATH ve VS Code `dart.flutterSdkPath` güncellendi..
 - [ ] **Adım 4:** Android Studio → SDK Manager → SDK Tools → "Android SDK Command-line Tools (latest)" kur. Sonra `flutter config --android-sdk "$env:LOCALAPPDATA\Android\Sdk"`, `flutter doctor --android-licenses` (hepsini kabul). Kullanıcı PATH'ine `%LOCALAPPDATA%\Android\Sdk\platform-tools` (adb).
-- [ ] **Adım 5:** Doğrula: `flutter doctor -v` → "Flutter", "Windows Version", "Android toolchain", "Visual Studio", "Android Studio" satırları ✓ (Chrome uyarısı kabul); `adb version` çalışıyor.
+- [x] **Adım 5:** Doğrula: `flutter doctor -v` → "Flutter", "Windows Version", "Android toolchain", "Visual Studio", "Android Studio" satırları ✓ (Chrome uyarısı kabul); `adb version` çalışıyor.
 - [ ] **Adım 6 (kullanıcı, telefon):** Telefonda Geliştirici seçenekleri → USB hata ayıklama (veya Kablosuz hata ayıklama). `adb devices` → cihaz `device` durumunda. Android sürümü ≥ 10 olmalı.
-- [ ] **Adım 7:** `docs/development-setup.md` yaz: gereken araçlar, kurulum komutları, doğrulanmış kesin sürümler (`go version`, `flutter --version`, VS sürümü, Android SDK platform/build-tools), her projede derleme/test komutları (sonraki görevler ekledikçe güncellenir).
-- [ ] **Adım 8: Commit** — `git add docs/development-setup.md` → `docs: geliştirme ortamı kurulum rehberi`
+- [x] **Adım 7:** `docs/development-setup.md` yaz: gereken araçlar, kurulum komutları, doğrulanmış kesin sürümler (`go version`, `flutter --version`, VS sürümü, Android SDK platform/build-tools), her projede derleme/test komutları (sonraki görevler ekledikçe güncellenir).
+- [x] **Adım 8: Commit** — `git add docs/development-setup.md` → `docs: geliştirme ortamı kurulum rehberi`
 
 ---
 
-### Görev 3: Protokol şartnamesi v1 (zarf) + test vektörleri
+### Task 3: Protokol şartnamesi v1 (zarf) + test vektörleri
 
 **Files:**
 - Create: `protocol/README.md`, `protocol/vectors/README.md`, `protocol/vectors/valid/*.json`, `protocol/vectors/invalid/*.json`
@@ -138,7 +138,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 4: `packages/rc_core` — mesaj zarfı (Dart)
+### Task 4: `packages/rc_core` — mesaj zarfı (Dart)
 
 **Files:**
 - Create: `packages/rc_core/` (`dart create -t package rc_core`), `lib/rc_core.dart`, `lib/src/protocol/message.dart`, `lib/src/protocol/codec.dart`, `lib/src/protocol/error_codes.dart`, `test/protocol/vectors_test.dart`, `docs/code-overview.md`
@@ -193,7 +193,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 5: `windows-agent` — Go modülü, protokol zarfı, sürüm, `rc-session` taslağı
+### Task 5: `windows-agent` — Go modülü, protokol zarfı, sürüm, `rc-session` taslağı
 
 **Files:**
 - Create: `windows-agent/go.mod` (`module remotecontrol/windows-agent`), `internal/version/version.go`, `internal/protocol/message.go`, `internal/protocol/errors.go`, `internal/protocol/message_test.go`, `cmd/rc-session/main.go`, `scripts/build.ps1`, `docs/code-overview.md`
@@ -226,7 +226,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 6: `rc-service` — Windows servisi (kur / kaldır / çalıştır / log)
+### Task 6: `rc-service` — Windows servisi (kur / kaldır / çalıştır / log)
 
 **Files:**
 - Create: `windows-agent/internal/paths/paths.go`, `internal/paths/paths_test.go`, `internal/logging/logging.go`, `internal/logging/logging_test.go`, `internal/service/service.go`, `internal/service/manage.go`, `cmd/rc-service/main.go`, `cmd/rc-service/cli.go`, `cmd/rc-service/cli_test.go`
@@ -264,7 +264,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 7: `packages/rc_ui` — tema, Türkçe metinler, "Cihazlar" ekranı
+### Task 7: `packages/rc_ui` — tema, Türkçe metinler, "Cihazlar" ekranı
 
 **Files:**
 - Create: `packages/rc_ui/` (`flutter create --template=package rc_ui`), `l10n.yaml`, `lib/l10n/rc_tr.arb`, `lib/src/l10n/` (üretilen), `lib/src/theme.dart`, `lib/src/screens/devices_screen.dart`, `lib/rc_ui.dart`, `test/devices_screen_test.dart`, `docs/code-overview.md`
@@ -297,7 +297,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 8: `desktop-app` — Flutter Windows uygulaması
+### Task 8: `desktop-app` — Flutter Windows uygulaması
 
 **Files:**
 - Create: `flutter create --platforms=windows --org io.rcontrol --project-name rc_desktop desktop-app`; `lib/main.dart`, `lib/app.dart`, `test/app_test.dart`, `docs/code-overview.md`
@@ -316,7 +316,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 9: `mobile-app` — Flutter Android uygulaması
+### Task 9: `mobile-app` — Flutter Android uygulaması
 
 **Files:**
 - Create: `flutter create --platforms=android --org io.rcontrol --project-name rc_mobile -a kotlin mobile-app`; `lib/main.dart`, `lib/app.dart`, `test/app_test.dart`, `docs/code-overview.md`
@@ -336,7 +336,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 
 ---
 
-### Görev 10: Faz kapanışı
+### Task 10: Faz kapanışı
 
 **Files:**
 - Modify: `docs/phases/phase-0-skeleton.md`, `docs/README.md`
