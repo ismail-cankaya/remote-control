@@ -327,13 +327,13 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 - Consumes: Görev 7 ile aynı.
 - Produces: `class RcMobileApp extends StatelessWidget` — `RcDesktopApp` ile aynı yapılandırma. (İki uygulamada tekrar eden `MaterialApp` kurulumu 10 satırı geçmezse tekrar kabul; geçerse `rc_ui`'ye `RcMaterialApp` olarak taşınır.)
 
-- [ ] **Adım 1: Başarısız test** — `test/app_test.dart`: `pumpWidget(const RcMobileApp())` → `find.text('Cihazlar')` findsOneWidget.
-- [ ] **Adım 2:** `flutter test` → FAIL.
-- [ ] **Adım 3:** Uygula; sayaç örneğini sil; `applicationId`, `minSdk`, etiket ayarla. Kotlin `MainActivity` paketi `io.rcontrol.mobile` olacak şekilde düzelt.
-- [ ] **Adım 4:** `flutter test` PASS; `flutter analyze` temiz; `flutter build apk --debug` → `build\app\outputs\flutter-apk\app-debug.apk`. Doğrula: `aapt dump badging` (veya `apkanalyzer manifest application-id`) → `io.rcontrol.mobile`, `sdkVersion:'29'`.
-- [ ] **Adım 5 (elle, telefon bağlıysa):** `flutter install` → uygulama "Uzaktan Kontrol" adıyla açılır, "Cihazlar" görünür. Telefon yoksa faz gözden geçirmesine not düş.
-- [ ] **Adım 6:** `code-overview.md`, `development-setup.md`.
-- [ ] **Adım 7: Commit** — `git add mobile-app docs/development-setup.md` → `feat(mobile-app): Flutter Android uygulama iskeleti`
+- [x] **Adım 1: Başarısız test** — `test/app_test.dart`: `pumpWidget(const RcMobileApp())` → `find.text('Cihazlar')` findsOneWidget.
+- [x] **Adım 2:** `flutter test` → FAIL.
+- [x] **Adım 3:** Uygula; sayaç örneğini sil; `applicationId`, `minSdk`, etiket ayarla. Kotlin `MainActivity` paketi `io.rcontrol.mobile` olacak şekilde düzelt.
+- [x] **Adım 4:** `flutter test` PASS; `flutter analyze` temiz; `flutter build apk --debug` → `build\app\outputs\flutter-apk\app-debug.apk`. Doğrula: `aapt dump badging` (veya `apkanalyzer manifest application-id`) → `io.rcontrol.mobile`, `sdkVersion:'29'`.
+- [ ] **Adım 5 (elle, telefon bağlıysa):** _(telefon henüz bağlı değil — kullanıcıda)_ `flutter install` → uygulama "Uzaktan Kontrol" adıyla açılır, "Cihazlar" görünür. Telefon yoksa faz gözden geçirmesine not düş.
+- [x] **Adım 6:** `code-overview.md`, `development-setup.md`.
+- [x] **Adım 7: Commit** — `git add mobile-app docs/development-setup.md` → `feat(mobile-app): Flutter Android uygulama iskeleti`
 
 ---
 
