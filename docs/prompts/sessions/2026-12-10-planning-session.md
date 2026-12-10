@@ -1,0 +1,83 @@
+# 2026-12-10 — Planlama Oturumu
+
+Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden çıkan sonuç.
+
+---
+
+### 1
+> Aklımda bir proje var. Kendi remote control sistemimi yapmak istiyorum ancak bu çok daha kapsamlı olacak. Telşefonumdan bilgisayarımı tam kapsamlı kontrol edebileceğim. Kapatıp açma uykuya alma vb. gibi dosyalara bakma. Ayneısı bilgisayardan android telefon içni de geçerli. Adım adım projeyi planla
+
+**Sonuç:** Kapsam çıkarıldı; teknik kısıtlar (Wake-on-LAN, Android izinleri, dış erişim) kullanıcıya sunuldu, kullanım senaryosu soruldu.
+
+### 2
+> Genelde yerel ağda kullanıalcak. Dışarısı için openVPN veya tailscan gibi vpn olur. Bilgisayarı açmaya gerek yok. Andorid tarafında da yapalım gerekirse izinleri veririm ben
+
+**Sonuç:** ADR-0004, ADR-0007 (izinler). Kontrol derinliği soruldu (panel / canlı ekran / ikisi aşamalı).
+
+### 3
+> C olsun. Ekran görme olsun
+
+**Sonuç:** Aşamalı yol (önce panel, sonra ekran). Teknik yaklaşımlar (A: web arayüz, B: Flutter native, C: Python) sunuldu.
+
+### 4
+> B olsun. Burada uygulama arayüzü olarak web kullanmak istemiyorum. Hem bilgisayar hem de mobil tarafında uygulama olsun istiyorum
+
+**Sonuç:** ADR-0003. Tasarım dokümanı yazıldı, bağımsız gözden geçirmeden 3 soru çıktı.
+
+### 5
+> Dediklerin gibi olsun. Önerilerin olsun 3. maddedeki kısımlardaki pc pc kısmı da olacak ancak o son kısımlara kalabilir. Geliştirme kurallarından bahsedeyim. Proje için mimari karallar alalım. Yani servis ayrı proje, arayüz ayrı proje, mobil tarafı ayrı proje şeklinde olacak. Plan oluşturulacak ve Phase lere bölünecek. Her Phase için bir branch açılacak ve her adım için commit atılacak. Önemli commitlerde claude etiketi kesinlikle olmayacak ve onayım olmadan merge ve push işlemi yapılmayacak. Çevik yazılım prensiplerine uyulacak. Bir sorum var. Projeler ayrı ayrı olacak dedim. Her proje için githubta ayrı repo mu açsam daha iyi olur yoksa bu repo kalsun projeler klaösrlerde mi olsun?
+
+**Sonuç:** ADR-0002, 0005, 0013, 0014, 0015; PC↔PC Faz 8; [geliştirme kuralları](../../development-guidelines.md). Tek repo + ayrı klasörler önerildi.
+
+### 6
+> Önemli commit derken Önemli!! commtiler demek istedim yanı önemli kural diye söyledim. Bir de docs klasörünü promt, phase adımları ve projede kullanılan diğer yerlere göre güncelle. Uygulamanın gidişatı oradan takip edilecek. Bir de her bir projenin kodları için de bir md dosyası isitiyorum nasıl kodlar yazıldı kodların açıklaması özet ve detaylı diye. Bu kısmı projelerin içindeki docs klasöründe mi yapmak mantıklı yoksa ana docs klasörü mü mantıklı
+
+**Sonuç:** Claude etiketi kuralı tüm commit'ler için geçerli (vurgu). `docs/` yeniden düzenlendi (durum panosu, fazlar, promptlar, kararlar, kurallar). Kod açıklamaları her projenin kendi `docs/code-overview.md` dosyasında.
+
+### 7
+> klaösr ve dosya isimleri standart ingilizce olsun. Mimari karar olarak neler yapacağız onları da docs klasörüne koyarız. Devam et
+
+**Sonuç:** Klasör/dosya/branch adları İngilizce (içerik Türkçe). Mimari kararlar `docs/adr/` altında ADR formatında (ADR-0001…0016). Tasarım onaylandı → uygulama planına geçildi.
+
+### 8 (2026-12-11)
+> Diğer phase adımları da hazır mı? Bir de projelerin yazılım dilleri ve mimari seçenekleri olarak detaylı bir rapor hazırla
+
+**Sonuç:** Yalnız Faz 0'ın ayrıntılı planı hazır; Faz 1–8'de amaç + kabul ölçütleri var. [Teknoloji ve mimari seçenekleri raporu](../../reports/2026-12-11-technology-and-architecture-options.md) yazıldı; 6 açık konu (ADR adayı) çıktı — en önemlisi elle kod girişli eşleştirmenin güvenliği (PAKE önerisi, Faz 1).
+
+### 9 (2026-12-11)
+> windows servis için go ile rust arasında kaldım
+
+**Sonuç:** Go ve Rust bu projenin ihtiyaçlarına göre karşılaştırıldı (WebRTC olgunluğu, Windows API, eşzamanlılık, geliştirme hızı). Öneri: Go.
+
+### 10 (2026-12-11)
+> Go olsun. Başlamadan önce benim bilgisayara neler kurmam gerekiyor
+
+**Sonuç:** ADR-0006 kullanıcı onayıyla kesinleşti. Makine tarandı; kurulum listesi çıkarıldı ve Faz 0 Görev 2'ye işlendi.
+
+### 11 (2026-12-11)
+> C diskinde yer açtım ben. Peki c ye veya d ye kurulması fark eder midir ilerideki kullanım için. Bir de Flutter bilgisayara mı direk indiriliyor yoksa kullanacağım proje dizinine mi. Bir de docs klasöründe promt kısmında yeni bir klasör aç ve ai asistanları için baız görev için promt hazırlatacağım. Yeni gelen ai asistanı direk ilgili klasörü kontrol ederek promtu okuyabilsin
+
+**Sonuç:** `docs/prompts/` → `sessions/` + `tasks/` (görev şablonu, durum akışı, dizin). Depo köküne `AGENTS.md` + `CLAUDE.md` eklendi; asistanlar açılışta bunları okuyup `docs/prompts/tasks/`'a yönlenir. Kurulum konumu: Flutter SDK ve pub önbelleği proje ile aynı sürücüde (D:).
+
+### 12 (2026-12-11)
+> go yu kuruyorum flutter da kendim kuruyorum vs kod ile kurulum tavsiye edildi. Sdk yı indireceğim d diskine projede hangi dizine flutter ı kurayım
+
+**Sonuç:** Go ve Flutter kurulumunu kullanıcı yapıyor (Flutter: VS Code "Download SDK" akışı). SDK depo içine değil, `D:\dev\flutter`'a; önce `PUB_CACHE`/`GRADLE_USER_HOME` ayarlanır. Faz 0 Görev 2 buna göre güncellendi.
+
+### 13 (2026-12-11)
+> powershell kodlarını güncelledim. Bir de çift flutter çok rahatsız etti beni onu düzenle ve gerekli ayarı yap. Ayrıca vs code üzerinde flutter için bir dizin seçmeme gerek var mı
+
+### 14 (2026-12-11)
+> evet, durdur ve taşı
+
+**Sonuç:** `PUB_CACHE`/`GRADLE_USER_HOME` D:'de. Flutter SDK `D:\dev\flutter\flutter` → `D:\dev\flutter` (dış klasör kilitli olduğu için içerik bir üst klasöre taşındı); kullanıcı PATH'i ve VS Code `dart.flutterSdkPath` güncellendi. `flutter --version` → 3.50.2 stable. VS Code'da ayrıca dizin seçmeye gerek yok.
+
+### 15 (2026-12-11)
+> hepsini yaptım, flutter doctor çalıştır
+
+**Sonuç:** `flutter doctor`: Flutter, Windows, Visual Studio ✅; Android cmdline-tools + lisanslar, Geliştirici Modu, telefon bağlantısı eksik.
+
+### 16 (2026-12-11)
+> Bu adımlar phase 0 I yapmana engel değilse başla ve tek sohbette leave 0 I bitir. Ardından ben yapacağım bunları. Limit biterse 4.20 de 5 saatlik limit sıfırlanıyor devam et
+
+**Sonuç:** Faz 0 başlatıldı (yerinde uygulama, `phase-0-skeleton` branch'i). Eksik kullanıcı adımları Faz 0 sonrasına bırakıldı.

@@ -1,0 +1,20 @@
+# Derleme çıktıları
+bin/
+build/
+.dart_tool/
+*.exe
+*.log
+
+# IDE
+.idea/
+
+# Android / imzalama
+local.properties
+*.keystore
+*.jks
+
+# Sırlar
+.env*
+
+# Yerel araç çalışma alanları
+.superpowers/

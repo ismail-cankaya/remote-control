@@ -1,0 +1,24 @@
+# Mimari Karar Kayıtları (ADR)
+
+Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süreç: [ADR-0001](0001-record-architecture-decisions.md).
+
+| # | Karar | Durum | Veren |
+|---|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Mimari kararları ADR olarak kaydetmek | Kabul | Kullanıcı |
+| [0002](0002-monorepo-with-separate-projects.md) | Ayrı projeler, tek depo | Kabul | Kullanıcı / Öneri |
+| [0003](0003-native-flutter-controllers.md) | Kumanda arayüzü Flutter native uygulama | Kabul | Kullanıcı |
+| [0004](0004-lan-and-vpn-only-networking.md) | Yalnızca LAN + VPN; aracı sunucu yok | Kabul | Kullanıcı |
+| [0005](0005-windows-agent-service-and-session-helper.md) | Windows ajanı = servis + oturum yardımcısı | Kabul | Kullanıcı / Öneri |
+| [0006](0006-go-for-windows-agent.md) | Windows ajanı Go ile | Kabul | Öneri → Kullanıcı onayı |
+| [0007](0007-kotlin-android-agent-in-single-apk.md) | Android ajanı Kotlin, tek APK | Kabul | Öneri |
+| [0008](0008-shared-dart-packages.md) | Ortak Dart paketleri | Kabul | Öneri |
+| [0009](0009-tls-websocket-json-control-protocol.md) | TLS WebSocket + JSON kontrol kanalı | Kabul | Öneri |
+| [0010](0010-webrtc-for-screen-and-input.md) | Ekran WebRTC, giriş DataChannel | Kabul | Öneri |
+| [0011](0011-mdns-discovery-with-manual-fallback.md) | mDNS keşif + elle ekleme | Kabul | Öneri |
+| [0012](0012-pairing-and-certificate-pinning.md) | Eşleştirme + sertifika sabitleme | Kabul | Öneri |
+| [0013](0013-android-screen-sharing-consent-mode.md) | "Ekran paylaşımını açık tut" ayarı | Kabul | Kullanıcı |
+| [0014](0014-android-idle-reachability.md) | Android uykudayken erişilebilir | Kabul | Öneri |
+| [0015](0015-no-paid-code-signing.md) | Ücretli kod imzalama yok | Kabul | Öneri |
+| [0016](0016-documentation-structure.md) | Dokümantasyon yapısı, İngilizce adlar | Kabul | Kullanıcı |
+
+"Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

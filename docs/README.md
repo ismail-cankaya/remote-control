@@ -1,0 +1,51 @@
+# Remote Control — Proje Dokümantasyonu
+
+Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosyalar güncellenir.
+
+## Güncel Durum
+
+| Alan | Değer |
+|---|---|
+| Aktif faz | Faz 0 — 🚧 Devam ediyor |
+| Aktif branch | `phase-0-skeleton` |
+| Son güncelleme | 2026-12-11 |
+
+## Faz Durumları
+
+| Faz | Ad | Branch | Durum |
+|---|---|---|---|
+| 0 | [Temel iskelet](phases/phase-0-skeleton.md) | `phase-0-skeleton` | 🚧 Devam ediyor |
+| 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | ⏳ Bekliyor |
+| 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | ⏳ Bekliyor |
+| 3 | [PC dosya yönetimi](phases/phase-3-pc-files.md) | `phase-3-pc-files` | ⏳ Bekliyor |
+| 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ⏳ Bekliyor |
+| 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | ⏳ Bekliyor |
+| 6 | [Android ekran yayını + kontrol](phases/phase-6-android-screen.md) | `phase-6-android-screen` | ⏳ Bekliyor |
+| 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ⏳ Bekliyor |
+| 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | ⏳ Bekliyor |
+
+Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) · ✅ Tamamlandı (merge edildi)
+
+## Klasör Haritası
+
+| Yer | İçerik |
+|---|---|
+| [`design/`](design/) | Tasarım dokümanı — neyin, neden yapıldığı |
+| [`phases/`](phases/) | Her faz için: amaç, kabul ölçütleri, adım adım plan, ilerleme, gözden geçirme notları |
+| [`prompts/`](prompts/) | `sessions/`: kullanıcının promptları ve sonuçları · `tasks/`: yapay zekâ asistanlarına verilen görevler (asistanlar `AGENTS.md` üzerinden buraya yönlenir) |
+| [`reports/`](reports/) | Araştırma ve karşılaştırma raporları (örn. [teknoloji ve mimari seçenekleri](reports/2026-12-11-technology-and-architecture-options.md)) |
+| [`adr/`](adr/) | Mimari karar kayıtları (ADR) — her karar ayrı dosya: bağlam, karar, alternatifler, sonuçlar |
+| [`development-guidelines.md`](development-guidelines.md) | Branch, commit, onay, dokümantasyon kuralları |
+
+## Projeler ve Kod Açıklamaları
+
+Her projenin kodu kendi `docs/code-overview.md` dosyasında anlatılır (özet + detaylı). Dosyalar ilgili proje Faz 0'da oluşturulunca linkler çalışır.
+
+| Proje | Teknoloji | Kod açıklaması |
+|---|---|---|
+| `windows-agent/` | Go — Windows servisi + oturum yardımcısı | [code-overview.md](../windows-agent/docs/code-overview.md) |
+| `desktop-app/` | Flutter — Windows kumanda uygulaması | [code-overview.md](../desktop-app/docs/code-overview.md) |
+| `mobile-app/` | Flutter + Kotlin — Android uygulaması ve ajanı | [code-overview.md](../mobile-app/docs/code-overview.md) |
+| `packages/rc_core/` | Dart — ortak protokol/ağ katmanı | [code-overview.md](../packages/rc_core/docs/code-overview.md) |
+| `packages/rc_ui/` | Dart/Flutter — ortak ekranlar | [code-overview.md](../packages/rc_ui/docs/code-overview.md) |
+| `protocol/` | Protokol şartnamesi | [README.md](../protocol/README.md) |
