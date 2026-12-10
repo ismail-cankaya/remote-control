@@ -308,12 +308,12 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 - Consumes: `buildRcTheme`, `RcLocalizations`, `DevicesScreen` (Görev 7); `kProtocolVersion` (Görev 4 — bağlantının çalıştığını kanıtlamak için `about` diyaloğunda değil, yalnızca bir testte referans).
 - Produces: `class RcDesktopApp extends StatelessWidget` — `MaterialApp` (`onGenerateTitle` → `appTitle`, `locale: Locale('tr')`, rc_ui delegeleri, `theme: buildRcTheme(Brightness.light)`, `darkTheme: buildRcTheme(Brightness.dark)`, `home: DevicesScreen()`).
 
-- [ ] **Adım 1: Başarısız test** — `test/app_test.dart`: `pumpWidget(const RcDesktopApp())` → `find.text('Cihazlar')` findsOneWidget; ayrıca `expect(kProtocolVersion, 1)`.
-- [ ] **Adım 2:** `flutter test` → FAIL.
-- [ ] **Adım 3:** `RcDesktopApp`'ı uygula; şablondaki sayaç örneğini ve testini sil. Windows pencere başlığı (`windows/runner/main.cpp`) → `Uzaktan Kontrol`.
-- [ ] **Adım 4:** `flutter test` PASS; `flutter analyze` temiz; `flutter build windows --debug` → `build\windows\x64\runner\Debug\rc_desktop.exe` oluşur; çalıştırınca "Cihazlar" ekranı açılır (elle).
-- [ ] **Adım 5:** `code-overview.md`, `development-setup.md` (derleme/çalıştırma komutları).
-- [ ] **Adım 6: Commit** — `git add desktop-app docs/development-setup.md` → `feat(desktop-app): Flutter Windows uygulama iskeleti`
+- [x] **Adım 1: Başarısız test** — `test/app_test.dart`: `pumpWidget(const RcDesktopApp())` → `find.text('Cihazlar')` findsOneWidget; ayrıca `expect(kProtocolVersion, 1)`.
+- [x] **Adım 2:** `flutter test` → FAIL.
+- [x] **Adım 3:** `RcDesktopApp`'ı uygula; şablondaki sayaç örneğini ve testini sil. Windows pencere başlığı (`windows/runner/main.cpp`) → `Uzaktan Kontrol`.
+- [x] **Adım 4:** `flutter test` PASS; `flutter analyze` temiz; `flutter build windows --debug` → `build\windows\x64\runner\Debug\rc_desktop.exe` oluşur; çalıştırınca "Cihazlar" ekranı açılır (elle).
+- [x] **Adım 5:** `code-overview.md`, `development-setup.md` (derleme/çalıştırma komutları).
+- [x] **Adım 6: Commit** — `git add desktop-app docs/development-setup.md` → `feat(desktop-app): Flutter Windows uygulama iskeleti`
 
 ---
 

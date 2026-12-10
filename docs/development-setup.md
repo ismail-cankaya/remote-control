@@ -57,4 +57,5 @@ Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
 |---|---|---|
 | `packages/rc_core` | `dart test` | — (kütüphane) |
 | `packages/rc_ui` | `flutter test` | — (kütüphane); ARB değişince `flutter gen-l10n` |
+| `desktop-app` | `flutter test` | `flutter run -d windows` · `flutter build windows --debug` → `build\windows\x64\runner\Debug\rc_desktop.exe` |
 | `windows-agent` | `go test ./...` | `.\scripts\build.ps1` → `bin\rc-service.exe`, `bin\rc-session.exe`; servis: `rc-service.exe debug` (konsol) · yönetici: `rc-service.exe install` / `uninstall`; log `%ProgramData%\RemoteControl\logs\service.log` |
