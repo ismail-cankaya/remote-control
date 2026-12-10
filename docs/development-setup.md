@@ -55,4 +55,4 @@ Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
 
 | Proje | Test | Derleme / çalıştırma |
 |---|---|---|
-| (sonraki görevler ekledikçe doldurulur) | | |
+| `packages/rc_core` | `dart test` | — (kütüphane) |

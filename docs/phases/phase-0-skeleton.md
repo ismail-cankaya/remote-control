@@ -154,7 +154,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   - `String encodeMessage(RcMessage message)` — kanonik biçim.
   - `class RcProtocolException implements Exception { final String message; }`
 
-- [ ] **Adım 1: Başarısız testleri yaz** — `test/protocol/vectors_test.dart`:
+- [x] **Adım 1: Başarısız testleri yaz** — `test/protocol/vectors_test.dart`:
   ```dart
   String kindOf(RcMessage m) => switch (m) {
         RcRequest() => 'request', RcResponse() => 'response',
@@ -185,11 +185,11 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   });
   ```
   `vectorFiles(String dir)`: `Directory('../../protocol/vectors/$dir')` altındaki `.json` dosyaları, ada göre sıralı.
-- [ ] **Adım 2:** `cd packages/rc_core; dart test` → FAIL (`decodeMessage` tanımlı değil).
-- [ ] **Adım 3:** Tipleri ve `decodeMessage`/`encodeMessage`'ı uygula. Not: `jsonDecode` `1.5`'i `double`, `9007199254740991`'i `int` verir — `id` için `is int && >= 0 && <= 9007199254740991` kontrolü; `FormatException` → `RcProtocolException`.
-- [ ] **Adım 4:** `dart test` → tüm testler PASS; `dart analyze` → "No issues found!".
-- [ ] **Adım 5:** `packages/rc_core/docs/code-overview.md` (şablon: özet, çalıştırma/test komutları, klasör yapısı, `protocol/` modülü detayı, değişiklik geçmişi satırı).
-- [ ] **Adım 6: Commit** — `git add packages/rc_core` → `feat(rc_core): protokol mesaj zarfı ve vektör testleri`
+- [x] **Adım 2:** `cd packages/rc_core; dart test` → FAIL (`decodeMessage` tanımlı değil).
+- [x] **Adım 3:** Tipleri ve `decodeMessage`/`encodeMessage`'ı uygula. Not: `jsonDecode` `1.5`'i `double`, `9007199254740991`'i `int` verir — `id` için `is int && >= 0 && <= 9007199254740991` kontrolü; `FormatException` → `RcProtocolException`.
+- [x] **Adım 4:** `dart test` → tüm testler PASS; `dart analyze` → "No issues found!".
+- [x] **Adım 5:** `packages/rc_core/docs/code-overview.md` (şablon: özet, çalıştırma/test komutları, klasör yapısı, `protocol/` modülü detayı, değişiklik geçmişi satırı).
+- [x] **Adım 6: Commit** — `git add packages/rc_core` → `feat(rc_core): protokol mesaj zarfı ve vektör testleri`
 
 ---
 
