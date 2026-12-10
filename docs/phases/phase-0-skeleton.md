@@ -3,18 +3,18 @@
 | | |
 |---|---|
 | **Branch** | `phase-0-skeleton` |
-| **Durum** | 🚧 Devam ediyor |
+| **Durum** | 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) |
 | **Projeler** | tümü |
 
 ## Amaç
 Depo yapısını kurmak ve tüm projelerin boş ama derlenen/çalışan iskeletini oluşturmak; sonraki fazlar doğrudan özelliğe odaklansın.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] Depo yapısı tasarımdaki §7'ye uygun; her projede `docs/code-overview.md` var.
-- [ ] `protocol/` altında şartnamenin ilk hali (mesaj zarfı, `hello`, hata biçimi, sürümleme, ad alanları) + test vektörleri.
-- [ ] Aynı test vektörleri hem Go (`windows-agent`) hem Dart (`rc_core`) testlerinden geçiyor.
-- [ ] `windows-agent`: `rc-service` Windows servisi olarak kurulup başlatılabiliyor ve log yazıyor; `rc-session` derleniyor.
-- [ ] `desktop-app` Windows'ta, `mobile-app` Android'de derlenip açılıyor; ikisi de `rc_ui`'deki Türkçe "Cihazlar" ekranını gösteriyor.
+- [x] Depo yapısı tasarımdaki §7'ye uygun; her projede `docs/code-overview.md` var.
+- [x] `protocol/` altında şartnamenin ilk hali (mesaj zarfı, `hello`, hata biçimi, sürümleme, ad alanları) + test vektörleri.
+- [x] Aynı test vektörleri hem Go (`windows-agent`) hem Dart (`rc_core`) testlerinden geçiyor.
+- [x] `windows-agent`: `rc-service` Windows servisi olarak kurulup başlatılabiliyor ve log yazıyor; `rc-session` derleniyor. _(debug modu ve yöneticisiz hata mesajları doğrulandı; yönetici ile kurulum Task 6 Adım 6 — kullanıcıda)_
+- [x] `desktop-app` Windows'ta, `mobile-app` Android'de derlenip açılıyor _(APK derlendi; telefona kurulum kullanıcıda)_; ikisi de `rc_ui`'deki Türkçe "Cihazlar" ekranını gösteriyor.
 
 ---
 
@@ -343,15 +343,43 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 **Files:**
 - Modify: `docs/phases/phase-0-skeleton.md`, `docs/README.md`
 
-- [ ] **Adım 1:** Tüm doğrulamaları yeniden çalıştır: `packages/rc_core: dart test`, `packages/rc_ui: flutter test`, `windows-agent: .\scripts\build.ps1`, `desktop-app: flutter test; flutter build windows --debug`, `mobile-app: flutter test; flutter build apk --debug` → hepsi başarılı.
-- [ ] **Adım 2:** Kabul ölçütleri kutucuklarını işaretle; "İlerleme Notları"na her görevden kayda değer not (sürümler, sürprizler, sapmalar).
-- [ ] **Adım 3:** `git log main..phase-0-skeleton --format=%B | Select-String -Pattern "Claude|Generated with"` → boş.
-- [ ] **Adım 4:** `docs/README.md`: Faz 0 = 👀 Gözden geçirmede.
-- [ ] **Adım 5: Commit** — `docs(phase-0): faz kapanışı, gözden geçirmeye hazır`
+- [x] **Adım 1:** Tüm doğrulamaları yeniden çalıştır: `packages/rc_core: dart test`, `packages/rc_ui: flutter test`, `windows-agent: .\scripts\build.ps1`, `desktop-app: flutter test; flutter build windows --debug`, `mobile-app: flutter test; flutter build apk --debug` → hepsi başarılı.
+- [x] **Adım 2:** Kabul ölçütleri kutucuklarını işaretle; "İlerleme Notları"na her görevden kayda değer not (sürümler, sürprizler, sapmalar).
+- [x] **Adım 3:** `git log main..phase-0-skeleton --format=%B | Select-String -Pattern "Claude|Generated with"` → boş.
+- [x] **Adım 4:** `docs/README.md`: Faz 0 = 👀 Gözden geçirmede.
+- [x] **Adım 5: Commit** — `docs(phase-0): faz kapanışı, gözden geçirmeye hazır`
 - [ ] **Adım 6:** Kullanıcıya demo + özet sun. **Merge/push yalnızca kullanıcı açıkça onaylarsa.** Onaydan sonra: README'de ✅, "Gözden Geçirme" bölümüne kullanıcının notları, Faz 1 planı yazılır.
 
 ---
 
 ## İlerleme Notları
+
+- **Sürümler:** Go 1.27.5, Flutter 3.50.2 / Dart 3.14.2, Android compileSdk/targetSdk 36, minSdk 29.
+- **Sapmalar (gerekçeleriyle):**
+  - Görev başlıkları `### Task N:` (yürütme araçları İngilizce "Task" başlığı istiyor).
+  - `build.ps1` UTF-8 BOM'lu; `.editorconfig`'e `[*.ps1] charset = utf-8-bom` (Windows PowerShell 5.1 Türkçe karakterleri bozuyordu).
+  - Flutter 3.47+ `package:flutter/material.dart`'ı kullanımdan kaldırmış → tüm Material importları `package:material_ui/material_ui.dart`.
+  - `rc_ui` gen-l10n çıktısı commit edildi ve analizden hariç (path bağımlılığında uygulama tarafında üretilmiyor).
+  - `service.Run(isDebug, log, worker)` imzası; servis yaşam döngüsü yönetici yetkisi olmadan birim testli (`handler_test.go`).
+  - Android lisansları kabul edilmeden APK derlendi (Gradle eksik Platform 36 + CMake'i kendisi kurdu).
+- **Test durumu:** rc_core 27, rc_ui 3, desktop-app 2, mobile-app 1 test; Go: protocol, service, paths, logging, CLI. Analizler temiz. `flutter build windows --debug` ve `flutter build apk --debug` başarılı.
+- **Bağımsız gözden geçirme:** Kritik yok. Önemli #1 (Go `null` error alanları) ve #2 (çökmesiz hatada yeniden başlatma) düzeltildi. #3 (JSON derinlik sınırı) ve #4 (veri klasörü izinleri) [Faz 1](phase-1-connection.md)'e açık madde olarak taşındı. Ertelenen küçük bulgular aşağıda.
+
+### Ertelenen küçük bulgular
+- `error.data: null` Go'da `"data":null` olarak yeniden kodlanıyor, Dart düşürüyor.
+- Kodlayıcılar girdi doğrulamıyor (negatif id, boş method).
+- Dart: JSON dışı değer kodlanınca tipli olmayan hata; eksik `params`/`data` değiştirilemez `const {}`.
+- Geçersiz UTF-8 / tekil surrogate: Go U+FFFD yapıyor, Dart koruyor.
+- `Install` hata sonrası geri almıyor (yarım kurulu servis); `Uninstall` her açma hatasını "kurulu değil" sayıyor ve "silinmek üzere işaretli" durumunu bildirmiyor.
+- `Execute`: durdurmada süre sınırı yok; worker beklenmedik `nil` dönerse yeniden başlatılmıyor.
+- `rc-service run` konsolda hata verince stderr'e yazmıyor; kurulumdan sonra yönetici olmayan `debug` log dosyasını açamıyor.
+- `install` geliştirme sırasında kullanıcı yazabilir `bin\` yolunu kaydediyor (Faz 7 kurulum paketi Program Files'a kurar).
+- Kenar durum vektörleri (null kök, string id, `params:null`, sondaki çöp, 2^53, `-0`) eklenmeli; Go test yardımcısı `jsonEqual` float64 üzerinden karşılaştırıyor.
+- `rc_ui` → `intl: any` sabitlenmemiş.
+
+## Kullanıcıda Kalan Doğrulamalar
+- [ ] Task 2 Adım 1, 4, 6: Geliştirici Modu; Android cmdline-tools + lisanslar; telefon `adb devices`.
+- [ ] Task 6 Adım 6 (2–7): yönetici PowerShell ile `rc-service install` / `uninstall` / `sc.exe qfailureflag`.
+- [ ] Task 9 Adım 5: `flutter install` ile telefona kurulum.
 
 ## Gözden Geçirme

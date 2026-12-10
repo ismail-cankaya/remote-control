@@ -81,3 +81,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Bu adımlar phase 0 I yapmana engel değilse başla ve tek sohbette leave 0 I bitir. Ardından ben yapacağım bunları. Limit biterse 4.20 de 5 saatlik limit sıfırlanıyor devam et
 
 **Sonuç:** Faz 0 başlatıldı (yerinde uygulama, `phase-0-skeleton` branch'i). Eksik kullanıcı adımları Faz 0 sonrasına bırakıldı.
+
+### 17 (2026-12-11)
+> 5 saatlik kullanım limitim bu gece 04:20'de (İstanbul saati) sıfırlanıyor ve o saatte uyuyor olacağım. Bu işin kendiliğinden devam etmesini istiyorum. Lütfen şimdi, limit dolmadan, bu projenin klasöründe bu oturum kapansa da çalışmaya devam edecek arka planda bir komut başlat (Linux/macOS'ta nohup, Windows'ta gizli Start-Process ya da zamanlanmış görev gibi). Komut İstanbul saatiyle yaklaşık 04:25'e kadar beklesin, sonra şunu çalıştırsın: claude --continue -p "devam et". İstemediğim hiçbir izin atlama bayrağı ekleme. Sonra bana bir iki cümleyle neyi kurduğunu, saat kaçta çalışacağını ve nasıl iptal edebileceğimi yaz.
+
+**Sonuç:** Windows zamanlanmış görevi `RemoteControl-ClaudeResume` (tek sefer, 2026-12-11 04:25, gizli PowerShell, izin atlama bayrağı yok; log `.superpowers/resume-0425.log`). Faz 0 tamamlandı, bağımsız gözden geçirme yapıldı, durum 👀.
