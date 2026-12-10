@@ -1,0 +1,46 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+// command, rc-service komut satırı alt komutudur.
+type command string
+
+const (
+	cmdInstall   command = "install"
+	cmdUninstall command = "uninstall"
+	cmdRun       command = "run"
+	cmdDebug     command = "debug"
+	cmdVersion   command = "version"
+)
+
+const usage = `kullanım: rc-service <komut>
+
+komutlar:
+  install     servisi kurar ve başlatır (yönetici gerekir)
+  uninstall   servisi durdurur ve kaldırır (yönetici gerekir)
+  run         servis olarak çalışır (Windows servis yöneticisi kullanır)
+  debug       konsolda servis gibi çalışır; Ctrl+C ile durur
+  version     sürümü yazdırır`
+
+// parseCommand, komut satırı argümanlarından (program adı hariç) komutu çıkarır.
+func parseCommand(args []string) (command, error) {
+	if len(args) == 0 {
+		return "", errors.New(usage)
+	}
+	switch args[0] {
+	case "install":
+		return cmdInstall, nil
+	case "uninstall":
+		return cmdUninstall, nil
+	case "run":
+		return cmdRun, nil
+	case "debug":
+		return cmdDebug, nil
+	case "version", "--version", "-version":
+		return cmdVersion, nil
+	}
+	return "", fmt.Errorf("bilinmeyen komut: %s\n\n%s", args[0], usage)
+}

@@ -5,17 +5,26 @@
 - **Ne yapar:** PC'yi kontrol edilebilir kılan Windows ajanı. İki ikili dosyadan oluşur ([ADR-0005](../../docs/adr/0005-windows-agent-service-and-session-helper.md)):
   - `rc-service.exe` — SYSTEM olarak çalışan Windows servisi; ağa açılan tek kapı (Faz 1+), güç/dosya/işlem işleri.
   - `rc-session.exe` — servis tarafından kullanıcı oturumunda başlatılan yardımcı; ekran, giriş, ses, tepsi simgesi (Faz 2+).
-- **Şu anki kapsam (Faz 0):** Go modülü, protokol v1 mesaj zarfı (`internal/protocol`), sürüm bilgisi, `rc-session` taslağı.
-- **Dil ve kütüphaneler:** Go ([ADR-0006](../../docs/adr/0006-go-for-windows-agent.md)), yalnızca standart kütüphane.
+- **Şu anki kapsam (Faz 0):** Go modülü, protokol v1 mesaj zarfı (`internal/protocol`), sürüm bilgisi, `rc-service` Windows servisi (kur/kaldır/çalıştır/log; henüz iş yapmıyor), `rc-session` taslağı.
+- **Dil ve kütüphaneler:** Go ([ADR-0006](../../docs/adr/0006-go-for-windows-agent.md)); standart kütüphane + `golang.org/x/sys/windows` (`svc`, `svc/mgr`, `svc/debug`) — Go ekibinin resmi Windows servis paketi.
 - **Çalıştırma:**
   ```powershell
   cd windows-agent
   .\scripts\build.ps1          # go vet + go test + go build -o bin/ ./cmd/...
   .\bin\rc-session.exe --version
+  .\bin\rc-service.exe debug      # konsolda servis gibi çalışır (Ctrl+C)
+  # Yönetici PowerShell:
+  .\bin\rc-service.exe install    # kurar + başlatır
+  .\bin\rc-service.exe uninstall  # durdurur + kaldırır
   ```
+- **Log:** `%ProgramData%\RemoteControl\logs\service.log` (slog metin biçimi).
 - **Klasör yapısı:**
   ```
+  cmd/rc-service/      # servis giriş noktası + komut satırı (install|uninstall|run|debug|version)
   cmd/rc-session/      # oturum yardımcısı giriş noktası
+  internal/service/    # servis yaşam döngüsü (Execute), kurulum/kaldırma
+  internal/paths/      # %ProgramData%\RemoteControl yolları
+  internal/logging/    # dosyaya (ve debug'da konsola) yazan slog
   internal/protocol/   # protokol v1 mesaj zarfı (Decode/Encode) + vektör testleri
   internal/version/    # ikili dosyaların sürümü
   scripts/build.ps1    # vet + test + build (UTF-8 BOM'lu: Windows PowerShell 5.1 için)
@@ -34,6 +43,25 @@
 - **Hatalar:** Tüm doğrulama hataları `ErrInvalidMessage`'ı sarmalar (`errors.Is(err, ErrInvalidMessage)`), mesaj kısmı Türkçe açıklama taşır. Hata kodu sabitleri `Code…` adlarıyla `errors.go`'da.
 - **`Encode`:** Kanonik biçim — istekte `params`, olayda `data` boşsa `{}`; yanıtta `Result` boşsa `null`; hata `data`'sı `omitempty`.
 
+### `cmd/rc-service`
+
+- `main` önce `svc.IsWindowsService()` ile servis yöneticisi tarafından başlatılıp başlatılmadığına bakar; öyleyse doğrudan servis olarak çalışır (kurulumda servis komutuna `run` argümanı da verilir).
+- Değilse `parseCommand` (`cli.go`) alt komutu seçer. Hatalar `userMessage` ile Türkçe kullanıcı mesajına çevrilir: yönetici değil → "Bu komut yönetici olarak çalıştırılmalı", zaten kurulu → "Servis zaten kurulu", kurulu değil → "Servis kurulu değil". Çıkış kodları: 0 başarı, 1 işlem hatası, 2 kullanım hatası.
+- `runService` log dosyasını açar (debug'da konsola da yazar) ve `service.Run`'ı `service.Idle` worker'ı ile çağırır.
+
+### `internal/service`
+
+- **`handler.Execute`** — Windows servis yöneticisinin çağırdığı yaşam döngüsü: `StartPending` → worker'ı goroutine'de başlat → `Running` ("servis başladı" + sürüm logu) → `Stop`/`Shutdown` gelince `StopPending`, `ctx` iptal, worker'ın dönmesini bekle, "servis durdu". Worker kendiliğinden hatayla dönerse çıkış kodu 1 (servis yöneticisi kurtarma ayarına göre yeniden başlatır).
+- **`Worker`** — `func(ctx, log) error`: servisin asıl işi için bağlanma noktası. Faz 0'da `Idle` (yalnız bekler); Faz 1'de ağ dinleyicisi buraya girer. Bu ayrım sayesinde yaşam döngüsü, Windows servis yöneticisi olmadan birim testlerle denenebiliyor (`handler_test.go`).
+- **`Install`** — otomatik başlangıç, görünen ad/açıklama, kurtarma: hata halinde 5 sn sonra yeniden başlat (3 kez, sayaç 24 saatte sıfırlanır), ardından başlatır. **`Uninstall`** — durdurur (en fazla 15 sn bekler) ve siler. `ErrAccessDenied`, `ErrAlreadyInstalled`, `ErrNotInstalled` tipli hataları döner.
+- **Bilinen sınırlama:** `Install`/`Uninstall` yönetici yetkisi ister; birim testleri yoktur, elle doğrulanır (Faz 0 Task 6 Adım 6).
+
+### `internal/paths`, `internal/logging`
+
+- `paths.DataDir()` → `%ProgramData%\RemoteControl` (`ProgramData` boşsa hata), `paths.LogDir()` → `…\logs`. Unicode klasör adları korunur (test: `TestDataDirUnicode`).
+- `logging.Open(path, extra...)` — klasörü oluşturur, dosyanın sonuna ekler; `extra` yazıcılara da aynı satırları gönderir.
+- **Dikkat (Faz 1):** `debug` modu normal kullanıcıyla çalışınca `%ProgramData%\RemoteControl` klasörünü o kullanıcı oluşturur. Faz 1'de bu klasöre sertifika ve token'lar konmadan önce klasör ACL'si yalnızca SYSTEM ve Administrators'a kısıtlanmalı.
+
 ### `internal/version`
 
 - `Version = "0.1.0"` — iki ikili dosya ortak kullanır.
@@ -47,3 +75,4 @@
 | Tarih | Faz/Adım | Değişiklik |
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 5 | Go modülü, protokol zarfı, sürüm, rc-session taslağı, build.ps1 |
+| 2026-12-11 | Faz 0 / Task 6 | rc-service: Windows servisi, kurulum/kaldırma, yollar, loglama |

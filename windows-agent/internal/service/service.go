@@ -1,0 +1,80 @@
+// Package service, rc-service'in Windows servis yaşam döngüsünü (başlat, durdur, kur, kaldır) yönetir.
+package service
+
+import (
+	"context"
+	"log/slog"
+
+	"golang.org/x/sys/windows/svc"
+	"golang.org/x/sys/windows/svc/debug"
+
+	"remotecontrol/windows-agent/internal/version"
+)
+
+const (
+	Name        = "RemoteControlAgent"
+	DisplayName = "Remote Control Agent"
+	Description = "Uzaktan kontrol ajanı"
+)
+
+// Worker, servisin asıl işidir. ctx servis durdurulunca iptal edilir; Worker o zaman dönmelidir.
+// Faz 1'de ağ dinleyicisi burada çalışacak.
+type Worker func(ctx context.Context, log *slog.Logger) error
+
+// Idle, ctx iptal edilene kadar bekleyen Worker'dır (Faz 0).
+func Idle(ctx context.Context, _ *slog.Logger) error {
+	<-ctx.Done()
+	return nil
+}
+
+// Run, servisi çalıştırır: isDebug ise konsolda (Ctrl+C durdurur), değilse Windows servis yöneticisi altında.
+func Run(isDebug bool, log *slog.Logger, worker Worker) error {
+	h := &handler{log: log, worker: worker}
+	if isDebug {
+		return debug.Run(Name, h)
+	}
+	return svc.Run(Name, h)
+}
+
+type handler struct {
+	log    *slog.Logger
+	worker Worker
+}
+
+// Execute, svc.Handler arayüzünü uygular.
+func (h *handler) Execute(_ []string, req <-chan svc.ChangeRequest, status chan<- svc.Status) (bool, uint32) {
+	status <- svc.Status{State: svc.StartPending}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- h.worker(ctx, h.log) }()
+
+	status <- svc.Status{State: svc.Running, Accepts: svc.AcceptStop | svc.AcceptShutdown}
+	h.log.Info("servis başladı", "version", version.Version)
+
+	for {
+		select {
+		case c := <-req:
+			switch c.Cmd {
+			case svc.Interrogate:
+				status <- c.CurrentStatus
+			case svc.Stop, svc.Shutdown:
+				status <- svc.Status{State: svc.StopPending}
+				cancel()
+				if err := <-done; err != nil {
+					h.log.Error("worker hatayla durdu", "err", err)
+				}
+				h.log.Info("servis durdu")
+				return false, 0
+			}
+		case err := <-done:
+			if err != nil {
+				h.log.Error("worker beklenmedik şekilde durdu", "err", err)
+				return false, 1
+			}
+			h.log.Info("servis durdu")
+			return false, 0
+		}
+	}
+}

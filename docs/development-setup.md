@@ -56,4 +56,4 @@ Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
 | Proje | Test | Derleme / çalıştırma |
 |---|---|---|
 | `packages/rc_core` | `dart test` | — (kütüphane) |
-| `windows-agent` | `go test ./...` | `.\scripts\build.ps1` → `bin\rc-service.exe`, `bin\rc-session.exe` |
+| `windows-agent` | `go test ./...` | `.\scripts\build.ps1` → `bin\rc-service.exe`, `bin\rc-session.exe`; servis: `rc-service.exe debug` (konsol) · yönetici: `rc-service.exe install` / `uninstall`; log `%ProgramData%\RemoteControl\logs\service.log` |

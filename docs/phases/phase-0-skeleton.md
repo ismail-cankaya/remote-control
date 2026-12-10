@@ -242,25 +242,25 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   - CLI: `type command string` — `install|uninstall|run|debug|version`; `parseCommand(args []string) (command, error)`.
   - **Faz 1 için bağlanma noktası:** `service.Run` içindeki iş döngüsü `func(ctx context.Context, log *slog.Logger) error` imzalı bir `Worker` alır; Faz 0'da worker `ctx` bitene kadar bekler.
 
-- [ ] **Adım 1: Başarısız testleri yaz**
+- [x] **Adım 1: Başarısız testleri yaz**
   - `TestParseCommand`: `[]` → hata (kullanım mesajı); `["install"]`→`install`; `["debug"]`→`debug`; `["--version"]` ve `["version"]`→`version`; `["foo"]` → hata içeriğinde `"bilinmeyen komut: foo"`.
   - `TestDataDir`: `t.Setenv("ProgramData", `C:\PD`)` → `C:\PD\RemoteControl`; `LogDir` → `C:\PD\RemoteControl\logs`.
   - `TestDataDirUnicode`: `t.Setenv("ProgramData", `C:\Veri Ğüşıöç`)` → `C:\Veri Ğüşıöç\RemoteControl` (byte'ı byte'ına).
   - `TestDataDirEmpty`: `t.Setenv("ProgramData", "")` → hata.
   - `TestLoggingOpenCreatesDirAndAppends`: `t.TempDir()` altında olmayan alt klasöre iki kez `Open` + birer satır yaz → dosyada iki satır.
-- [ ] **Adım 2:** `go test ./...` → FAIL.
-- [ ] **Adım 3:** `paths`, `logging`, CLI'yi uygula → `go test ./...` PASS.
-- [ ] **Adım 4:** `service` paketini uygula (`golang.org/x/sys/windows/svc`, `svc/mgr`, `svc/debug`). `main`: `svc.IsWindowsService()` true ise `run`, değilse `parseCommand`. Yönetici değilken `install`/`uninstall` → `"Bu komut yönetici olarak çalıştırılmalı"`, çıkış 1; zaten kurulu → `"Servis zaten kurulu"`, çıkış 1; kurulu değil → `"Servis kurulu değil"`, çıkış 1.
-- [ ] **Adım 5:** `.\scripts\build.ps1` → PASS; `.\bin\rc-service.exe debug` konsolda çalışır, Ctrl+C ile `"servis durdu"` loglayıp kapanır.
-- [ ] **Adım 6: Elle doğrulama (yönetici PowerShell — kullanıcı çalıştırır):**
+- [x] **Adım 2:** `go test ./...` → FAIL.
+- [x] **Adım 3:** `paths`, `logging`, CLI'yi uygula → `go test ./...` PASS.
+- [x] **Adım 4:** `service` paketini uygula (`golang.org/x/sys/windows/svc`, `svc/mgr`, `svc/debug`). `main`: `svc.IsWindowsService()` true ise `run`, değilse `parseCommand`. Yönetici değilken `install`/`uninstall` → `"Bu komut yönetici olarak çalıştırılmalı"`, çıkış 1; zaten kurulu → `"Servis zaten kurulu"`, çıkış 1; kurulu değil → `"Servis kurulu değil"`, çıkış 1.
+- [x] **Adım 5:** `.\scripts\build.ps1` → PASS; `.\bin\rc-service.exe debug` konsolda çalışır, Ctrl+C ile `"servis durdu"` loglayıp kapanır.
+- [ ] **Adım 6: Elle doğrulama (yönetici PowerShell — kullanıcı çalıştırır):** _(1. madde ✅ doğrulandı; 2–6 kullanıcıda)_
   1. Yönetici olmadan `.\bin\rc-service.exe install` → Türkçe yönetici mesajı, çıkış 1.
   2. Yönetici: `install` → `sc.exe query RemoteControlAgent` → `STATE : 4 RUNNING`.
   3. İkinci `install` → `"Servis zaten kurulu"`.
   4. `Get-Content "$env:ProgramData\RemoteControl\logs\service.log" -Tail 2` → `servis başladı` ve `version=0.1.0` içerir.
   5. `uninstall` → `sc.exe query RemoteControlAgent` → "1060" (servis yok); log'da `servis durdu`.
   6. İkinci `uninstall` → `"Servis kurulu değil"`.
-- [ ] **Adım 7:** `code-overview.md` ve `development-setup.md` güncelle.
-- [ ] **Adım 8: Commit** — `git add windows-agent docs/development-setup.md` → `feat(windows-agent): rc-service Windows servisi, yollar ve loglama`
+- [x] **Adım 7:** `code-overview.md` ve `development-setup.md` güncelle.
+- [x] **Adım 8: Commit** — `git add windows-agent docs/development-setup.md` → `feat(windows-agent): rc-service Windows servisi, yollar ve loglama`
 
 ---
 
