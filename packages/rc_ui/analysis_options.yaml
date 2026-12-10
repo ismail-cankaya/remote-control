@@ -1,0 +1,8 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    # flutter gen-l10n üretir; elle düzenlenmez. Üretici bu Flutter sürümünde hâlâ
+    # kullanımdan kalkmış GlobalMaterialLocalizations'ı kullanıyor.
+    - lib/src/l10n/**

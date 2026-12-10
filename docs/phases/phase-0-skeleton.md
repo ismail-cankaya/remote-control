@@ -43,6 +43,7 @@ Depo yapısını kurmak ve tüm projelerin boş ama derlenen/çalışan iskeleti
 - Veri klasörü: `%ProgramData%\RemoteControl`; servis logu: `%ProgramData%\RemoteControl\logs\service.log`.
 - Uygulama kimlikleri: org `io.rcontrol`; Android `applicationId` = `io.rcontrol.mobile`, `minSdk` = 29; Dart proje adları `rc_desktop`, `rc_mobile`.
 - Arayüz metinleri Türkçe ve yalnızca `rc_ui` l10n (ARB) üzerinden; widget'larda sabit metin yok.
+- Material importu `package:material_ui/material_ui.dart` (Flutter 3.47+ `package:flutter/material.dart`'ı kullanımdan kaldırdı).
 - Sürüm: tüm bileşenler `0.1.0`.
 
 ## Review Focus
@@ -276,7 +277,7 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   - `ThemeData buildRcTheme(Brightness brightness)` — Material 3, `ColorScheme.fromSeed`.
   - `class DevicesScreen extends StatelessWidget` — `AppBar` başlığı `devicesTitle`, gövdede ortalanmış `devicesEmpty`.
 
-- [ ] **Adım 1: Başarısız test** — `test/devices_screen_test.dart`:
+- [x] **Adım 1: Başarısız test** — `test/devices_screen_test.dart`:
   ```dart
   testWidgets('Cihazlar ekranı Türkçe başlık ve boş durum gösterir', (t) async {
     await t.pumpWidget(MaterialApp(
@@ -289,11 +290,11 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
     expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
   });
   ```
-- [ ] **Adım 2:** `cd packages/rc_ui; flutter test` → FAIL.
-- [ ] **Adım 3:** ARB + `flutter gen-l10n`, tema ve ekranı uygula.
-- [ ] **Adım 4:** `flutter test` → PASS; `flutter analyze` → "No issues found!".
-- [ ] **Adım 5:** `code-overview.md` yaz (l10n'a yeni metin ekleme yönergesi dahil).
-- [ ] **Adım 6: Commit** — `git add packages/rc_ui` → `feat(rc_ui): tema, Türkçe yerelleştirme ve Cihazlar ekranı`
+- [x] **Adım 2:** `cd packages/rc_ui; flutter test` → FAIL.
+- [x] **Adım 3:** ARB + `flutter gen-l10n`, tema ve ekranı uygula.
+- [x] **Adım 4:** `flutter test` → PASS; `flutter analyze` → "No issues found!".
+- [x] **Adım 5:** `code-overview.md` yaz (l10n'a yeni metin ekleme yönergesi dahil).
+- [x] **Adım 6: Commit** — `git add packages/rc_ui` → `feat(rc_ui): tema, Türkçe yerelleştirme ve Cihazlar ekranı`
 
 ---
 

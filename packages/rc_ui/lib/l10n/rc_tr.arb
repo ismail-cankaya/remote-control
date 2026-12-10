@@ -1,0 +1,9 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Uzaktan Kontrol",
+  "@appTitle": { "description": "Uygulama ve pencere başlığı" },
+  "devicesTitle": "Cihazlar",
+  "@devicesTitle": { "description": "Cihaz listesi ekranının başlığı" },
+  "devicesEmpty": "Henüz eşleşmiş cihaz yok",
+  "@devicesEmpty": { "description": "Hiç eşleşmiş cihaz yokken gösterilen metin" }
+}
