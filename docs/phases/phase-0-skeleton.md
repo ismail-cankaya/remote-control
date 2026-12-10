@@ -211,18 +211,18 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
   - `var ErrInvalidMessage = errors.New("invalid message")`; hata kodu sabitleri `CodeInvalidMessage = "invalid_message"` … (8 kod).
   - `rc-session.exe --version` → `rc-session 0.1.0`, çıkış 0.
 
-- [ ] **Adım 1: Başarısız testleri yaz** — `internal/protocol/message_test.go`:
+- [x] **Adım 1: Başarısız testleri yaz** — `internal/protocol/message_test.go`:
   - `TestValidVectors`: her `valid/*.json` için alt test; `Decode(message)` hatasız, `m.Kind.String() == kind`; `Encode(m)` çıktısı ile `canonical ?? message` JSON olarak eşit (her ikisini `any`'e çözüp `reflect.DeepEqual`); `Decode(Encode(m))` yine aynı kanonik JSON'u üretir.
   - `TestInvalidVectors`: her `invalid/*.json` için `_, err := Decode([]byte(raw))` → `errors.Is(err, ErrInvalidMessage)`.
   - `TestVectorCounts`: valid = 9, invalid = 13.
   - `TestLargeIDExact`: `large_id.json` → `m.ID == 9007199254740991`.
-- [ ] **Adım 2:** `cd windows-agent; go test ./...` → FAIL (`Decode` tanımlı değil).
-- [ ] **Adım 3:** Uygula. Not: alan varlığını ayırt etmek için önce `map[string]json.RawMessage`'e çöz; `id` için `json.Decoder.UseNumber()` ile `json.Number` → `Int64()` (ondalık/negatif/2^53−1 üstü → `ErrInvalidMessage`); `null` `result` geçerli (anahtar var, değer `null`).
-- [ ] **Adım 4:** `cmd/rc-session/main.go`: `--version` bayrağı; bayraksız çalıştırmada `"rc-session: henüz uygulanmadı (Faz 2)"` yazıp 0 ile çıkar.
-- [ ] **Adım 5:** `scripts/build.ps1`: `go vet ./...`, `go test ./...`, `go build -o bin/ ./cmd/...` (hata olursa sıfır olmayan çıkış).
-- [ ] **Adım 6:** `.\scripts\build.ps1` → testler PASS; `.\bin\rc-session.exe --version` → `rc-session 0.1.0`.
-- [ ] **Adım 7:** `windows-agent/docs/code-overview.md` (özet; klasör yapısı; `internal/protocol`, `internal/version`, `cmd/rc-session` detayı).
-- [ ] **Adım 8: Commit** — `git add windows-agent` → `feat(windows-agent): Go modülü, protokol zarfı ve rc-session taslağı`
+- [x] **Adım 2:** `cd windows-agent; go test ./...` → FAIL (`Decode` tanımlı değil).
+- [x] **Adım 3:** Uygula. Not: alan varlığını ayırt etmek için önce `map[string]json.RawMessage`'e çöz; `id` için `json.Decoder.UseNumber()` ile `json.Number` → `Int64()` (ondalık/negatif/2^53−1 üstü → `ErrInvalidMessage`); `null` `result` geçerli (anahtar var, değer `null`).
+- [x] **Adım 4:** `cmd/rc-session/main.go`: `--version` bayrağı; bayraksız çalıştırmada `"rc-session: henüz uygulanmadı (Faz 2)"` yazıp 0 ile çıkar.
+- [x] **Adım 5:** `scripts/build.ps1`: `go vet ./...`, `go test ./...`, `go build -o bin/ ./cmd/...` (hata olursa sıfır olmayan çıkış).
+- [x] **Adım 6:** `.\scripts\build.ps1` → testler PASS; `.\bin\rc-session.exe --version` → `rc-session 0.1.0`.
+- [x] **Adım 7:** `windows-agent/docs/code-overview.md` (özet; klasör yapısı; `internal/protocol`, `internal/version`, `cmd/rc-session` detayı).
+- [x] **Adım 8: Commit** — `git add windows-agent` → `feat(windows-agent): Go modülü, protokol zarfı ve rc-session taslağı`
 
 ---
 
