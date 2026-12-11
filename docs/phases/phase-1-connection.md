@@ -347,9 +347,9 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
 - Consumes: Task 11 sağlayıcıları ve `AddDeviceScreen(qrScanner:)`.
 - Produces: `main()` → `ProviderScope(child: RcMobileApp())`; gerçek `SecurePairedAgentStore`, `BonsoirAgentDiscovery`, `RcAgentGateway`; `qrScanner` tam ekran tarayıcı sayfasını açar, `rcontrol://` ile başlayan ilk kodu döndürür.
 
-- [ ] **Adım 1: Başarısız test** — `app opens devices screen inside ProviderScope` (sahte sağlayıcılarla); `manifest declares INTERNET in main` (`AndroidManifest.xml` metninde `android.permission.INTERNET`).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze`, `flutter build apk --debug` PASS.
-- [ ] **Adım 5: Commit** — `feat(mobile-app): eşleştirme, keşif ve QR tarama`
+- [x] **Adım 1: Başarısız test** — `app opens devices screen inside ProviderScope` (sahte sağlayıcılarla); `manifest declares INTERNET in main` (`AndroidManifest.xml` metninde `android.permission.INTERNET`).
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze`, `flutter build apk --debug` PASS.
+- [x] **Adım 5: Commit** — `feat(mobile-app): eşleştirme, keşif ve QR tarama`
 
 ---
 

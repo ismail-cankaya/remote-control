@@ -5,7 +5,7 @@
 - **Ne yapar:** Tek APK'da iki rol ([ADR-0007](../../docs/adr/0007-kotlin-android-agent-in-single-apk.md)):
   - **Kumanda** (Flutter): telefondan PC'yi kontrol eder (Faz 1+).
   - **Ajan** (Kotlin, `android/`): telefonu PC'den kontrol edilebilir kılan foreground service (Faz 4+).
-- **Şu anki kapsam (Faz 0):** Uygulama iskeleti — `rc_ui`'nin Türkçe "Cihazlar" ekranıyla açılır. Kimlik `io.rcontrol.mobile`, `minSdk 29`, etiket "Uzaktan Kontrol".
+- **Şu anki kapsam (Faz 1):** Kumanda: PC ajanını ağda bulur (mDNS), QR veya elle kod + SAS ile eşleşir, cihaz bilgisini gösterir (ekranlar ve durum `rc_ui`'de). Kimlik `io.rcontrol.mobile`, `minSdk 29`, etiket "Uzaktan Kontrol".
 - **Çalıştırma:**
   ```powershell
   cd mobile-app
@@ -16,8 +16,9 @@
   ```
 - **Klasör yapısı:**
   ```
-  lib/main.dart                                   # runApp(RcMobileApp())
+  lib/main.dart                                   # runApp(ProviderScope(child: RcMobileApp()))
   lib/app.dart                                    # RcMobileApp: MaterialApp yapılandırması
+  lib/qr_scanner_page.dart                        # QR tarayıcı (mobile_scanner), isPairingQr
   android/app/build.gradle.kts                    # namespace/applicationId io.rcontrol.mobile, minSdk 29
   android/app/src/main/AndroidManifest.xml        # etiket "Uzaktan Kontrol"
   android/app/src/main/kotlin/io/rcontrol/mobile/ # Kotlin kodu (Faz 4'te ajan servisi buraya)
@@ -29,12 +30,18 @@
 
 ### `RcMobileApp` (`lib/app.dart`)
 
-- `desktop-app`'teki `RcDesktopApp` ile aynı `MaterialApp` yapılandırması: başlık `appTitle`, `locale: tr`, `rc_ui` delegeleri, açık/koyu `buildRcTheme`, ilk ekran `DevicesScreen`. Tekrar büyürse `rc_ui`'ye taşınacak.
+- `desktop-app`'teki `RcDesktopApp` ile aynı `MaterialApp` yapılandırması: başlık `appTitle`, `locale: tr`, `rc_ui` delegeleri, açık/koyu `buildRcTheme`, ilk ekran `DevicesScreen(qrScanner: scanPairingQr)`. Tekrar büyürse `rc_ui`'ye taşınacak.
+- `main()` uygulamayı `ProviderScope` içinde başlatır; sağlayıcıların varsayılanları gerçek bağımlılıklardır (`SecurePairedAgentStore`, `BonsoirAgentDiscovery`, `RcAgentGateway`). Testler `overrides` ile sahtelerini verir.
+
+### QR tarama (`lib/qr_scanner_page.dart`)
+
+- `scanPairingQr(context)` tam ekran `QrScannerPage`'i açar; `mobile_scanner` yalnız QR biçimini arar ve `rcontrol://` ile başlayan **ilk** kodu döndürür (`isPairingQr`); başka QR'lar yok sayılır. Geri tuşu → null.
 
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
-- `minSdk = 29` (Android 10) — tasarım §3. `targetSdk`/`compileSdk` Flutter varsayılanı (36).
+- İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır).
+- `minSdk = 29` (Android 10) — tasarım §3. `mobile_scanner` derlemede Android SDK Platform 35'i ister (Gradle ilk derlemede kendisi kurar). `targetSdk`/`compileSdk` Flutter varsayılanı (36).
 - Derleme Android Studio'nun gömülü JDK'sını ve `GRADLE_USER_HOME=D:\dev\gradle` önbelleğini kullanır.
 
 ## Değişiklik Geçmişi
@@ -42,3 +49,4 @@
 | Tarih | Faz/Adım | Değişiklik |
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 9 | Uygulama iskeleti; Android kimliği, minSdk 29, Türkçe etiket |
+| 2026-12-11 | Faz 1 / Task 12 | ProviderScope, QR tarayıcı (mobile_scanner), INTERNET/CAMERA/multicast izinleri |

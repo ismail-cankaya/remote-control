@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Ajanla TLS WebSocket bağlantısı ve mDNS keşfi -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- QR ile eşleştirme (mobile_scanner); kamera zorunlu değil, elle kod girilebilir -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="Uzaktan Kontrol"
         android:name="${applicationName}"
