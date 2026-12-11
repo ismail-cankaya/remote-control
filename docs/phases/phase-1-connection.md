@@ -3,20 +3,20 @@
 | | |
 |---|---|
 | **Branch** | `phase-1-connection` |
-| **Durum** | 📝 Plan hazır — kullanıcı onayı bekleniyor |
+| **Durum** | 👀 Gözden geçirmede — uygulandı, son inceleme düzeltmeleri yapıldı; elle demo ve merge onayı kullanıcıda |
 | **Projeler** | `protocol`, `windows-agent`, `packages/rc_core`, `packages/rc_ui`, `mobile-app`, `desktop-app` |
 
 ## Amaç
 Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] `rc-service` TLS WebSocket dinliyor, kendinden imzalı sertifika ve cihaz ID'si üretip saklıyor.
-- [ ] PC, mDNS ile `_rcontrol._tcp` olarak duyuruluyor; mobil uygulama listede görüyor.
-- [ ] Eşleştirme: QR (QR sırrı + parmak izi) ve elle kod + SAS onayı ([ADR-0017](../adr/0017-sas-pairing-for-manual-code-entry.md)); token üretimi; sertifika sabitleme; 5 hatalı denemede oturum geçersiz.
-- [ ] Eşleşmemiş bağlantı yalnızca `hello` ve `pairing.*` kullanabiliyor.
-- [ ] Mobil uygulama eşleşmiş PC'nin `device.info` bilgisini gösteriyor; IP ile elle ekleme çalışıyor.
-- [ ] Masaüstü uygulamasında "Bu cihaz" ekranı eşleştirme kodu/QR gösteriyor, SAS onayı veriyor, eşleşmiş cihazı iptal edebiliyor.
-- [ ] Veri klasörü açık DACL ile korunuyor; JSON derinlik ve mesaj boyutu sınırı iki dilde aynı.
+- [x] `rc-service` TLS WebSocket dinliyor, kendinden imzalı sertifika ve cihaz ID'si üretip saklıyor. _(agent + interop testleri)_
+- [ ] PC, mDNS ile `_rcontrol._tcp` olarak duyuruluyor; mobil uygulama listede görüyor. _(otomatik testlerle doğrulandı; gerçek cihazda elle demoda işaretlenecek)_
+- [x] Eşleştirme: QR (QR sırrı + parmak izi) ve elle kod + SAS onayı ([ADR-0017](../adr/0017-sas-pairing-for-manual-code-entry.md)); token üretimi; sertifika sabitleme; 5 hatalı denemede oturum geçersiz. _(Go birim testleri + gerçek ajana karşı interop testi)_
+- [x] Eşleşmemiş bağlantı yalnızca `hello` ve `pairing.*` kullanabiliyor. _(server testleri)_
+- [ ] Mobil uygulama eşleşmiş PC'nin `device.info` bilgisini gösteriyor; IP ile elle ekleme çalışıyor. _(otomatik testlerle doğrulandı; gerçek cihazda elle demoda işaretlenecek)_
+- [ ] Masaüstü uygulamasında "Bu cihaz" ekranı eşleştirme kodu/QR gösteriyor, SAS onayı veriyor, eşleşmiş cihazı iptal edebiliyor. _(otomatik testlerle doğrulandı; gerçek cihazda elle demoda işaretlenecek)_
+- [x] Veri klasörü açık DACL ile korunuyor; JSON derinlik ve mesaj boyutu sınırı iki dilde aynı. _(secdir testleri, protokol vektörleri iki dilde)_
 
 ## Faz Başında Karara Bağlanacaklar
 - [x] **JSON iç içe derinlik sınırı** (Faz 0 gözden geçirmesi, Önemli #3) → derinlik ≤ 64, mesaj ≤ 1 MiB; Task 1–3.
@@ -375,7 +375,7 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
 **Files:**
 - Modify: bu dosya (kabul ölçütleri, ilerleme notları), `docs/README.md`, `docs/development-setup.md`, `docs/prompts/sessions/…`
 
-- [ ] **Adım 1:** Tüm doğrulamalar: `rc_core` (`dart test`, `dart test --tags interop`, `dart analyze`), `rc_ui`/`desktop-app`/`mobile-app` (`flutter test`, `flutter analyze`), `windows-agent` (`build.ps1`, `go test -race ./...`), `flutter build windows --debug`, `flutter build apk --debug`.
+- [x] **Adım 1:** Tüm doğrulamalar _(hepsi yeşil; istisnalar: `-race` yerine `-count=2` — makinede cgo yok; `flutter build windows` Geliştirici Modu ister — kullanıcı adımı)_: `rc_core` (`dart test`, `dart test --tags interop`, `dart analyze`), `rc_ui`/`desktop-app`/`mobile-app` (`flutter test`, `flutter analyze`), `windows-agent` (`build.ps1`, `go test -race ./...`), `flutter build windows --debug`, `flutter build apk --debug`.
 - [ ] **Adım 2: Elle demo (kullanıcı — yönetici PowerShell + telefon aynı Wi-Fi'de):**
   1. `rc-service install` → servis çalışıyor, güvenlik duvarı kuralı var (Wi-Fi ağ profili **Özel** olmalı).
   2. Telefonda uygulama → "Ağda bulunanlar"da PC görünüyor (mDNS).
@@ -385,11 +385,21 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   6. 5 kez yanlış kod → oturum geçersiz mesajı.
   7. Kimlik değişimi: `uninstall`, `device.json`/`cert.pem`/`key.dpapi` sil, `install` → telefonda "Cihazın kimliği değişti" uyarısı.
   8. (İsteğe bağlı) Tailscale IP'si ile elle ekleme.
-- [ ] **Adım 3:** Commit mesajlarında etiket denetimi: `git log main..phase-1-connection --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
-- [ ] **Adım 4:** Kabul ölçütlerini ve ilerleme notlarını işaretle; `docs/README.md` Faz 1 = 👀.
-- [ ] **Adım 5: Commit** — `docs(phase-1): faz kapanışı, gözden geçirmeye hazır`
-- [ ] **Adım 6:** Bağımsız tam branch gözden geçirmesi (en yetenekli model) → Kritik/Önemli bulgular testle düzeltilir; küçük bulgular kayda geçer. Merge/push yalnız kullanıcı onayıyla.
+- [x] **Adım 3:** Commit mesajlarında etiket denetimi: `git log main..phase-1-connection --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
+- [x] **Adım 4:** Kabul ölçütlerini ve ilerleme notlarını işaretle; `docs/README.md` Faz 1 = 👀.
+- [x] **Adım 5: Commit** — `docs(phase-1): faz kapanışı, gözden geçirmeye hazır`
+- [x] **Adım 6:** Bağımsız tam branch gözden geçirmesi (en yetenekli model) → Kritik/Önemli bulgular testle düzeltilir; küçük bulgular kayda geçer. Merge/push yalnız kullanıcı onayıyla.
 
 ## İlerleme Notları
 
+- 2026-12-11: 14 görev tek oturumda satır içi uygulandı (TDD, görev başına commit). Kararlar (ruling) ve gerekçeleri: `.superpowers/sdd/phase-1-connection/progress.md` özeti kullanıcı raporunda.
+- Otomatik doğrulama: Go `go test -count=2 ./...` + `build.ps1`; `rc_core` 81 test + gerçek Go ajanına karşı interop; `rc_ui` 22, `desktop-app` 9, `mobile-app` 3 widget testi; `flutter build apk --debug` başarılı.
+- Kullanıcıda kalanlar: Geliştirici Modu → `flutter build windows --debug`; Faz 0'dan kalan `C:\ProgramData\RemoteControl` silinmeli; yönetici ile `rc-service install` ve Task 9 Adım 5 + Task 14 Adım 2 elle demosu; mümkünse gcc'li ortamda `go test -race ./...`.
+
 ## Gözden Geçirme
+
+- **Son tam branch incelemesi (Opus, bağımsız):** Kritik yok, Önemli 3 — hepsi testle düzeltildi (`fix(phase-1): son inceleme bulguları…`):
+  1. Masaüstü: sekme değişince eşleştirme teklifi ve bekleyen SAS onayı kayboluyordu → `IndexedStack`.
+  2. `secdir`: var olan klasörün alt öğeleri denetlenmiyordu (önceden bırakılmış kullanıcı sahipli `paired.json`/kimlik) → özyinelemeli sahip/bağlantı denetimi.
+  3. Telefon: PC'nin IP'si değişince adres güncellenmiyordu → mDNS'te aynı parmak iziyle görülen yeni adres benimsenir.
+- Ertelenen küçük bulgular (11) kullanıcı raporunda listelendi; sonraki fazlarda ele alınabilir.

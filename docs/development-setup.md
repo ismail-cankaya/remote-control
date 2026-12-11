@@ -68,3 +68,7 @@ Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
 - **Güvenlik duvarı:** `install` TCP 47800 için yalnız **Özel (Private)** ağ profilinde gelen kural ekler. Wi-Fi ağınız "Ortak" ise telefon bağlanamaz: *Ayarlar → Ağ ve İnternet → Wi-Fi → (ağ) → Ağ profili türü → Özel*.
 - **`rc-testagent`** (geliştirme): `.\bin\rc-testagent.exe --data $env:TEMP\rc-test` — servis kurmadan ajanı çalıştırır, hazır olunca JSON satırı yazar.
 - Servis başlamazsa: **Olay Görüntüleyicisi → Windows Günlükleri → Uygulama**, kaynak `RemoteControlAgent`.
+- **Geliştirici Modu (Windows) zorunlu:** `desktop-app` artık eklenti kullanıyor (`flutter_secure_storage`); `flutter build windows`/`flutter run -d windows` sembolik bağlantı ister. *Ayarlar → Sistem → Geliştiriciler için → Geliştirici Modu: Açık* (`start ms-settings:developers`).
+- **Android derlemesi** kullanıcı ortam değişkenlerini (`GRADLE_USER_HOME=D:\dev\gradle`) görmeli; değişkeni olmayan bir kabukta Gradle dağıtımını yeniden indirmeye çalışır. İlk derlemede Gradle **Android SDK Platform 35**'i kendisi kurar (`mobile_scanner` ister).
+- **`rc_core` birlikte çalışma testi:** `cd packages/rc_core; dart test --tags interop --run-skipped` — `go run ./cmd/rc-testagent` ile gerçek ajanı başlatır (Go PATH'te veya `C:\Program Files\Go\bin\go.exe`).
+- **Elle IP ile ekleme / VPN:** mDNS VPN (Tailscale/OpenVPN) üzerinden çalışmaz; telefonda "Cihaz ekle" → PC'nin VPN IP'si + port 47800 + PC'deki 6 haneli kod. Güvenlik duvarı kuralı yalnız Özel profilde açık olduğundan VPN bağdaştırıcısının ağ profili de Özel olmalı.
