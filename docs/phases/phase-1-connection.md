@@ -122,9 +122,9 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
 **Interfaces:**
 - Produces: `kMaxMessageBytes = 1048576`, `kMaxDepth = 64`; `decodeMessage` derinliği önce denetler; `encodeMessage` geçersiz mesajda ve JSON'a çevrilemeyen değerde `RcProtocolException` atar; çözülen `params`/`data` her zaman değiştirilemez `Map` (eksikse de). `Uint8List computeCommitment(Uint8List na)`; `String computeSas({required Uint8List na, required Uint8List nc, required Uint8List fingerprint, required String clientId})`.
 
-- [ ] **Adım 1: Başarısız testler** — vektör sayıları; `encodeMessage(RcRequest(-5,'x'))` ve `RcRequest(1,'')` ve `params: {'t': DateTime(2026)}` → `RcProtocolException`; `error_data_null` kanonik biçimi; derinlik 5000 → `RcProtocolException` (StackOverflowError değil); SAS/taahhüt vektörleri.
-- [ ] **Adım 2:** `dart test` → FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test` PASS, `dart analyze` temiz.
-- [ ] **Adım 5: Commit** — `feat(rc_core): protokol sınırları, kodlayıcı doğrulaması ve SAS`
+- [x] **Adım 1: Başarısız testler** — vektör sayıları; `encodeMessage(RcRequest(-5,'x'))` ve `RcRequest(1,'')` ve `params: {'t': DateTime(2026)}` → `RcProtocolException`; `error_data_null` kanonik biçimi; derinlik 5000 → `RcProtocolException` (StackOverflowError değil); SAS/taahhüt vektörleri.
+- [x] **Adım 2:** `dart test` → FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test` PASS, `dart analyze` temiz.
+- [x] **Adım 5: Commit** — `feat(rc_core): protokol sınırları, kodlayıcı doğrulaması ve SAS`
 
 ---
 

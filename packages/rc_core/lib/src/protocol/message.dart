@@ -41,7 +41,9 @@ final class RcResponse extends RcMessage {
 
   @override
   bool operator ==(Object other) =>
-      other is RcResponse && other.id == id && _deep.equals(other.result, result);
+      other is RcResponse &&
+      other.id == id &&
+      _deep.equals(other.result, result);
 
   @override
   int get hashCode => Object.hash(id, _deep.hash(result));
@@ -99,7 +101,9 @@ final class RcEvent extends RcMessage {
 
   @override
   bool operator ==(Object other) =>
-      other is RcEvent && other.event == event && _deep.equals(other.data, data);
+      other is RcEvent &&
+      other.event == event &&
+      _deep.equals(other.data, data);
 
   @override
   int get hashCode => Object.hash(event, _deep.hash(data));
