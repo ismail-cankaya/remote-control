@@ -86,3 +86,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > 5 saatlik kullanım limitim bu gece 04:20'de (İstanbul saati) sıfırlanıyor ve o saatte uyuyor olacağım. Bu işin kendiliğinden devam etmesini istiyorum. Lütfen şimdi, limit dolmadan, bu projenin klasöründe bu oturum kapansa da çalışmaya devam edecek arka planda bir komut başlat (Linux/macOS'ta nohup, Windows'ta gizli Start-Process ya da zamanlanmış görev gibi). Komut İstanbul saatiyle yaklaşık 04:25'e kadar beklesin, sonra şunu çalıştırsın: claude --continue -p "devam et". İstemediğim hiçbir izin atlama bayrağı ekleme. Sonra bana bir iki cümleyle neyi kurduğunu, saat kaçta çalışacağını ve nasıl iptal edebileceğimi yaz.
 
 **Sonuç:** Windows zamanlanmış görevi `RemoteControl-ClaudeResume` (tek sefer, 2026-12-11 04:25, gizli PowerShell, izin atlama bayrağı yok; log `.superpowers/resume-0425.log`). Faz 0 tamamlandı, bağımsız gözden geçirme yapıldı, durum 👀.
+
+### 18 (2026-12-11)
+> evet, merge et ve push et. Ardından phase 1 planlaması yap
+
+**Sonuç:** `main` = `phase-0-skeleton` (`f9186d6`), ikisi de `origin`'e push edildi. `phase-1-connection` branch'i açıldı; Faz 1 planlaması başladı.

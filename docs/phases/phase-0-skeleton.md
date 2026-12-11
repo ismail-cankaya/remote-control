@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-0-skeleton` |
-| **Durum** | 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) |
+| **Durum** | ✅ Tamamlandı — `main`'e merge edildi ve push edildi (2026-12-11, `f9186d6`) |
 | **Projeler** | tümü |
 
 ## Amaç
@@ -383,3 +383,5 @@ Makine taraması (2026-12-11): ✅ Git, GitHub CLI, FFmpeg, Visual Studio Commun
 - [ ] Task 9 Adım 5: `flutter install` ile telefona kurulum.
 
 ## Gözden Geçirme
+
+- **2026-12-11 — Kullanıcı onayı:** Faz 0 kabul edildi; `phase-0-skeleton` → `main` merge edildi (main henüz boş olduğu için `main` bu commit'ten oluşturuldu), iki branch `origin`'e push edildi. Kullanıcıda kalan doğrulamalar ("Kullanıcıda Kalan Doğrulamalar") açık.
