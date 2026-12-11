@@ -79,6 +79,21 @@
 - **Testler:** `Options.ExtraSDDL`/`AllowedOwners` ile geçerli kullanıcıya izin verilerek yönetici olmadan çalışır. Junction testi yetki istemez; sembolik bağ testi Geliştirici Modu kapalıysa atlanır.
 - **Başlangıç (`cmd/rc-service`):** Servis `DataDir` ve `logs` için `Ensure` çağırır; başarısızsa mesaj Windows olay günlüğüne (kaynak `RemoteControlAgent`, `install` kaydeder, `uninstall` siler) ve stderr'e yazılır, çıkış 1. `debug` modu yönetici yetkisi ister: yöneticisiz çalışma klasörü kullanıcı sahipli oluşturur ve servis onu güvenilmez sayardı.
 
+### `internal/identity`
+
+- **`LoadOrCreate(dir)`:** `device.json` (`deviceId` UUID v4, `deviceName` = bilgisayar adı), `cert.pem` (ECDSA P-256, kendinden imzalı, CN `rcontrol-<deviceId>`, 20 yıl), `key.dpapi` (PKCS#8 özel anahtar, **makine kapsamlı DPAPI** ile şifreli — debug/test kullanıcısı ve SYSTEM aynı dosyayı çözebilir; dosyanın kendisini secdir DACL'si korur). Parmak izi = SHA-256(DER).
+- **Bilerek sessiz yeniden üretim yok:** Üç dosyadan biri eksik/bozuksa `ErrCorruptIdentity` (mesaj, silinecek dosyaları söyler). Yeniden üretmek eşleşmiş kumandaların sabitlediği parmak izini bozardı; kullanıcı bunu bilerek yapmalı.
+- **Yazma sırası:** anahtar → sertifika → `device.json`; yarıda kalan kurulum "eksik dosya" olarak görünür.
+- **`LoadOrCreateAdminToken(dir)`:** `admin.token` (43 karakter base64url) — ek ACE `(A;;FR;;;IU)`: oturum açmış kullanıcılar okuyabilir (ADR-0019). **`RandomToken()`** eşleştirme token'ları için de kullanılır.
+
+### `internal/store`
+
+- **`PairedStore`:** `paired.json` — `{clientId, name, platform, tokenHash, pairedAt, lastSeenAt}`. Token'ın yalnız SHA-256 hex özeti saklanır; `FindByToken` özetleri sabit zamanlı karşılaştırır. Aynı `clientId` yeniden eşleşince eski token geçersiz olur. `commit` önce diske yazar, başarılıysa belleği günceller. Bozuk dosya hata verir (sessizce boş liste dönmez — iptal edilmiş cihazların geri gelmesini önler). `Remove` `(bool, error)` döner.
+
+### `internal/config`
+
+- **`Load(path)`:** `config.json` → `{port, adminPort}`; varsayılan 47800/47801; aralık dışı veya eşit portlar hata.
+
 ### `internal/version`
 
 - `Version = "0.1.0"` — iki ikili dosya ortak kullanır.
@@ -96,3 +111,4 @@
 | 2026-12-11 | Faz 0 / gözden geçirme | `null` error alanları geçersiz; çökmesiz hatalarda da yeniden başlatma |
 | 2026-12-11 | Faz 1 / Task 2 | Derinlik sınırı, kodlayıcı doğrulaması, `error.data: null`, fuzz testi, SAS/taahhüt |
 | 2026-12-11 | Faz 1 / Task 4 | secdir: korumalı veri klasörü, bağlantıya karşı log, olay günlüğü; debug yönetici ister |
+| 2026-12-11 | Faz 1 / Task 5 | Kimlik (sertifika + DPAPI anahtar), yönetim token'ı, eşleşmiş cihaz deposu, ayarlar |

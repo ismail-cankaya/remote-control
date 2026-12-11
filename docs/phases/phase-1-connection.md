@@ -168,9 +168,9 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `store.Open(path string) (*PairedStore, error)`; `type Device struct { ClientID, Name, Platform string; TokenHash string; PairedAt, LastSeenAt time.Time }`; `(*PairedStore).Add(d Device, token string) error` (aynı `ClientID` varsa eski token'ın yerine geçer), `FindByToken(token string) (Device, bool)`, `Remove(clientID string) bool`, `List() []Device`, `Touch(clientID string, t time.Time) error`. Her değişiklik `WriteFileAtomic` ile diske; eşzamanlı kullanım güvenli (`sync.Mutex`).
   - `config.Load(path string) (Config, error)`; `type Config struct { Port, AdminPort int }`; dosya yoksa varsayılanlar; geçersiz port (1–65535 dışı, ikisi eşit) → hata.
 
-- [ ] **Adım 1: Başarısız testler** — `TestLoadOrCreateStable` (iki çağrı → aynı ID ve parmak izi; sertifika CN ve P-256 doğru); `TestCorruptKeyIsError`; `TestMissingCertIsError`; `TestAdminTokenFormatAndACL`; `TestPairedStoreRoundTrip` (Türkçe ad "Çağrı'nın Telefonu"); `TestFindByTokenAfterReplace` (eski token bulunmaz); `TestStoreKeepsOnlyHash` (dosyada düz token yok); `TestConfigDefaultsAndValidation`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test ./...` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): cihaz kimliği, sertifika, eşleşmiş cihaz deposu`
+- [x] **Adım 1: Başarısız testler** — `TestLoadOrCreateStable` (iki çağrı → aynı ID ve parmak izi; sertifika CN ve P-256 doğru); `TestCorruptKeyIsError`; `TestMissingCertIsError`; `TestAdminTokenFormatAndACL`; `TestPairedStoreRoundTrip` (Türkçe ad "Çağrı'nın Telefonu"); `TestFindByTokenAfterReplace` (eski token bulunmaz); `TestStoreKeepsOnlyHash` (dosyada düz token yok); `TestConfigDefaultsAndValidation`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test ./...` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): cihaz kimliği, sertifika, eşleşmiş cihaz deposu`
 
 ---
 
