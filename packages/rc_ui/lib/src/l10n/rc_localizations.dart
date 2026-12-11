@@ -312,6 +312,120 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kod yanlış. Kalan deneme: {remaining}'**
   String errWrongCode(int remaining);
+
+  /// Masaüstü: bu bilgisayarın ajan yönetimi ekranı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz'**
+  String get thisDeviceTitle;
+
+  /// Eşleştirme oturumu başlatma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihaz eşleştir'**
+  String get pairNewDevice;
+
+  /// Eşleştirme kartı açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda \"Cihaz ekle\" ekranından QR kodu tarayın veya bu bilgisayarın IP adresiyle birlikte aşağıdaki kodu girin.'**
+  String get pairingInstructions;
+
+  /// Eşleştirme oturumunu iptal eder
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirmeyi durdur'**
+  String get stopPairing;
+
+  /// PC tarafında SAS onayı penceresi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondaki kod ile aynı mı?'**
+  String get sasApproveTitle;
+
+  /// Onay düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get approve;
+
+  /// Ret düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get reject;
+
+  /// Eşleşmiş kumandanın erişimini iptal etme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get revokeAccess;
+
+  /// Onay penceresinde vazgeçme
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get back;
+
+  /// Yerel yönetim kanalına bağlanılamadı
+  ///
+  /// In tr, this message translates to:
+  /// **'Servis çalışmıyor veya bu kullanıcının yetkisi yok'**
+  String get serviceUnavailable;
+
+  /// Servise yeniden bağlanma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden dene'**
+  String get serviceRetry;
+
+  /// admin.pairing.failed olayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme tamamlanamadı'**
+  String get pairingFailed;
+
+  /// Eşleşmiş kumanda yokken
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayara eşleşmiş cihaz yok'**
+  String get noPairedClients;
+
+  /// Eşleştirme oturumu süresi bitti
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodun süresi doldu'**
+  String get pairingExpired;
+
+  /// Eşleştirme kodunun kalan süresi (d:ss)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan süre: {time}'**
+  String timeLeft(String time);
+
+  /// PC SAS onay açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'{clientName} bağlanmak istiyor. Telefonda görünen kod bununla aynıysa onaylayın; farklıysa reddedin.'**
+  String sasApproveBody(String clientName);
+
+  /// Erişim iptali onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için tekrar eşleştirilmesi gerekir.'**
+  String revokeConfirm(String name);
+
+  /// admin.pairing.completed olayı
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} eşleştirildi'**
+  String pairingCompleted(String name);
+
+  /// Eşleşmiş kumandanın son bağlantı zamanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Son görülme: {time}'**
+  String lastSeen(String time);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

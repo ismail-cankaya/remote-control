@@ -364,9 +364,9 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
 - Produces: `abstract class AdminGateway { Future<PairingOffer> startPairing(); Future<void> cancelPairing(); Future<void> decide(bool approve); Future<List<PairedClient>> listDevices(); Future<void> revoke(String clientId); Stream<RcEvent> get events; }` + `RcAdminGateway`; `adminGatewayProvider` (`FutureProvider`; token okunamaz veya bağlantı kurulamazsa hata durumu).
   - Ekran: "Yeni cihaz eşleştir" → QR (`qr_flutter`, `qrUri`) + büyük 6 haneli kod + geri sayım; `sasPending` olayında "Telefondaki kod ile aynı mı?" iletişim kutusu (SAS, istemci adı; Onayla/Reddet); `completed`/`failed` sonrası liste yenilenir; eşleşmiş cihazlar listesi + "İptal et" (onay iletişim kutusu); servis erişilemezse "Servis çalışmıyor veya bu kullanıcının yetkisi yok" + "Yeniden dene".
 
-- [ ] **Adım 1: Başarısız widget testleri** (sahte `AdminGateway`): `service unavailable shows retry`; `start pairing shows code, QR and countdown`; `sasPending opens dialog; approve calls decide(true)`; `reject calls decide(false)`; `revoke asks confirmation then calls revoke`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze`, `flutter build windows --debug` PASS.
-- [ ] **Adım 5: Commit** — `feat(desktop-app): Bu cihaz ekranı — eşleştirme, SAS onayı ve iptal`
+- [x] **Adım 1: Başarısız widget testleri** (sahte `AdminGateway`): `service unavailable shows retry`; `start pairing shows code, QR and countdown`; `sasPending opens dialog; approve calls decide(true)`; `reject calls decide(false)`; `revoke asks confirmation then calls revoke`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze`, `flutter build windows --debug` PASS.
+- [x] **Adım 5: Commit** — `feat(desktop-app): Bu cihaz ekranı — eşleştirme, SAS onayı ve iptal`
 
 ---
 

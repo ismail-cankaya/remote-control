@@ -68,3 +68,4 @@
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 7 | Paket oluşturuldu: tema, Türkçe l10n, DevicesScreen |
 | 2026-12-11 | Faz 1 / Task 11 | Riverpod durumu, güvenli depo, mDNS keşfi, cihaz ekleme/SAS/ayrıntı ekranları |
+| 2026-12-11 | Faz 1 / Task 13 | "Bu cihaz" ekranının Türkçe metinleri (ARB) |

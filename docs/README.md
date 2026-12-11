@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 1 — 🚧 Devam ediyor (Task 12/14) |
+| Aktif faz | Faz 1 — 🚧 Devam ediyor (Task 13/14) |
 | Aktif branch | `phase-1-connection` |
 | Son güncelleme | 2026-12-11 |
 

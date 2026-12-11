@@ -152,5 +152,106 @@
         "type": "int"
       }
     }
+  },
+  "thisDeviceTitle": "Bu cihaz",
+  "@thisDeviceTitle": {
+    "description": "Masaüstü: bu bilgisayarın ajan yönetimi ekranı"
+  },
+  "pairNewDevice": "Yeni cihaz eşleştir",
+  "@pairNewDevice": {
+    "description": "Eşleştirme oturumu başlatma düğmesi"
+  },
+  "pairingInstructions": "Telefonda \"Cihaz ekle\" ekranından QR kodu tarayın veya bu bilgisayarın IP adresiyle birlikte aşağıdaki kodu girin.",
+  "@pairingInstructions": {
+    "description": "Eşleştirme kartı açıklaması"
+  },
+  "stopPairing": "Eşleştirmeyi durdur",
+  "@stopPairing": {
+    "description": "Eşleştirme oturumunu iptal eder"
+  },
+  "sasApproveTitle": "Telefondaki kod ile aynı mı?",
+  "@sasApproveTitle": {
+    "description": "PC tarafında SAS onayı penceresi başlığı"
+  },
+  "approve": "Onayla",
+  "@approve": {
+    "description": "Onay düğmesi"
+  },
+  "reject": "Reddet",
+  "@reject": {
+    "description": "Ret düğmesi"
+  },
+  "revokeAccess": "İptal et",
+  "@revokeAccess": {
+    "description": "Eşleşmiş kumandanın erişimini iptal etme düğmesi"
+  },
+  "back": "Vazgeç",
+  "@back": {
+    "description": "Onay penceresinde vazgeçme"
+  },
+  "serviceUnavailable": "Servis çalışmıyor veya bu kullanıcının yetkisi yok",
+  "@serviceUnavailable": {
+    "description": "Yerel yönetim kanalına bağlanılamadı"
+  },
+  "serviceRetry": "Yeniden dene",
+  "@serviceRetry": {
+    "description": "Servise yeniden bağlanma düğmesi"
+  },
+  "pairingFailed": "Eşleştirme tamamlanamadı",
+  "@pairingFailed": {
+    "description": "admin.pairing.failed olayı"
+  },
+  "noPairedClients": "Bu bilgisayara eşleşmiş cihaz yok",
+  "@noPairedClients": {
+    "description": "Eşleşmiş kumanda yokken"
+  },
+  "pairingExpired": "Kodun süresi doldu",
+  "@pairingExpired": {
+    "description": "Eşleştirme oturumu süresi bitti"
+  },
+  "timeLeft": "Kalan süre: {time}",
+  "@timeLeft": {
+    "description": "Eşleştirme kodunun kalan süresi (d:ss)",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sasApproveBody": "{clientName} bağlanmak istiyor. Telefonda görünen kod bununla aynıysa onaylayın; farklıysa reddedin.",
+  "@sasApproveBody": {
+    "description": "PC SAS onay açıklaması",
+    "placeholders": {
+      "clientName": {
+        "type": "String"
+      }
+    }
+  },
+  "revokeConfirm": "{name} cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için tekrar eşleştirilmesi gerekir.",
+  "@revokeConfirm": {
+    "description": "Erişim iptali onayı",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingCompleted": "{name} eşleştirildi",
+  "@pairingCompleted": {
+    "description": "admin.pairing.completed olayı",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSeen": "Son görülme: {time}",
+  "@lastSeen": {
+    "description": "Eşleşmiş kumandanın son bağlantı zamanı",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

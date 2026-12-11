@@ -124,4 +124,73 @@ class RcLocalizationsTr extends RcLocalizations {
   String errWrongCode(int remaining) {
     return 'Kod yanlış. Kalan deneme: $remaining';
   }
+
+  @override
+  String get thisDeviceTitle => 'Bu cihaz';
+
+  @override
+  String get pairNewDevice => 'Yeni cihaz eşleştir';
+
+  @override
+  String get pairingInstructions =>
+      'Telefonda \"Cihaz ekle\" ekranından QR kodu tarayın veya bu bilgisayarın IP adresiyle birlikte aşağıdaki kodu girin.';
+
+  @override
+  String get stopPairing => 'Eşleştirmeyi durdur';
+
+  @override
+  String get sasApproveTitle => 'Telefondaki kod ile aynı mı?';
+
+  @override
+  String get approve => 'Onayla';
+
+  @override
+  String get reject => 'Reddet';
+
+  @override
+  String get revokeAccess => 'İptal et';
+
+  @override
+  String get back => 'Vazgeç';
+
+  @override
+  String get serviceUnavailable =>
+      'Servis çalışmıyor veya bu kullanıcının yetkisi yok';
+
+  @override
+  String get serviceRetry => 'Yeniden dene';
+
+  @override
+  String get pairingFailed => 'Eşleştirme tamamlanamadı';
+
+  @override
+  String get noPairedClients => 'Bu bilgisayara eşleşmiş cihaz yok';
+
+  @override
+  String get pairingExpired => 'Kodun süresi doldu';
+
+  @override
+  String timeLeft(String time) {
+    return 'Kalan süre: $time';
+  }
+
+  @override
+  String sasApproveBody(String clientName) {
+    return '$clientName bağlanmak istiyor. Telefonda görünen kod bununla aynıysa onaylayın; farklıysa reddedin.';
+  }
+
+  @override
+  String revokeConfirm(String name) {
+    return '$name cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için tekrar eşleştirilmesi gerekir.';
+  }
+
+  @override
+  String pairingCompleted(String name) {
+    return '$name eşleştirildi';
+  }
+
+  @override
+  String lastSeen(String time) {
+    return 'Son görülme: $time';
+  }
 }

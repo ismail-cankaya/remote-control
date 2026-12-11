@@ -1,18 +1,64 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
-/// Windows kumanda uygulamasının kökü: tema, Türkçe yerelleştirme, ilk ekran.
+import 'this_device/this_device_screen.dart';
+
+/// Windows kumanda uygulamasının kökü: tema, Türkçe yerelleştirme, gezinme.
+/// `ProviderScope` içinde çalışır (bkz. main.dart).
 class RcDesktopApp extends StatelessWidget {
   const RcDesktopApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        onGenerateTitle: (context) => RcLocalizations.of(context).appTitle,
-        locale: const Locale('tr'),
-        localizationsDelegates: RcLocalizations.localizationsDelegates,
-        supportedLocales: RcLocalizations.supportedLocales,
-        theme: buildRcTheme(Brightness.light),
-        darkTheme: buildRcTheme(Brightness.dark),
-        home: const DevicesScreen(),
-      );
+    onGenerateTitle: (context) => RcLocalizations.of(context).appTitle,
+    locale: const Locale('tr'),
+    localizationsDelegates: RcLocalizations.localizationsDelegates,
+    supportedLocales: RcLocalizations.supportedLocales,
+    theme: buildRcTheme(Brightness.light),
+    darkTheme: buildRcTheme(Brightness.dark),
+    home: const _Shell(),
+  );
+}
+
+/// Sol gezinme: "Cihazlar" (bu PC'den başka cihazları kontrol) ve "Bu cihaz" (bu PC'nin ajanı).
+class _Shell extends StatefulWidget {
+  const _Shell();
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  var _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            labelType: NavigationRailLabelType.all,
+            destinations: [
+              NavigationRailDestination(
+                icon: const Icon(Icons.devices),
+                label: Text(l10n.devicesTitle),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.computer),
+                label: Text(l10n.thisDeviceTitle),
+              ),
+            ],
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(
+            child: _index == 0
+                ? const DevicesScreen()
+                : const ThisDeviceScreen(),
+          ),
+        ],
+      ),
+    );
+  }
 }
