@@ -13,17 +13,17 @@ func TestConfigDefaultsAndValidation(t *testing.T) {
 		t.Fatalf("varsayılan: %+v %v", c, err)
 	}
 	cases := map[string]struct {
-		body    string
-		ok      bool
-		port    int
-		admin   int
+		body  string
+		ok    bool
+		port  int
+		admin int
 	}{
-		"yalnız port":   {`{"port":48000}`, true, 48000, 47801},
-		"ikisi":         {`{"port":48000,"adminPort":48001}`, true, 48000, 48001},
-		"sıfır port":    {`{"port":70000}`, false, 0, 0},
-		"negatif":       {`{"adminPort":-1}`, false, 0, 0},
-		"eşit":          {`{"port":47801}`, false, 0, 0},
-		"bozuk JSON":    {`{`, false, 0, 0},
+		"yalnız port": {`{"port":48000}`, true, 48000, 47801},
+		"ikisi":       {`{"port":48000,"adminPort":48001}`, true, 48000, 48001},
+		"sıfır port":  {`{"port":70000}`, false, 0, 0},
+		"negatif":     {`{"adminPort":-1}`, false, 0, 0},
+		"eşit":        {`{"port":47801}`, false, 0, 0},
+		"bozuk JSON":  {`{`, false, 0, 0},
 	}
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {

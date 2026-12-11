@@ -94,6 +94,17 @@
 - **Yazma:** tek `writeMu` (confirm goroutine'i ile döngü aynı anda yazabilir); her giden mesaj `protocol.Encode` doğrulamasından geçer.
 - **Testler:** `httptest` TLS sunucusu + gerçek kimlik sertifikası; istemci parmak izini `VerifyPeerCertificate` ile sabitler (kumandanın yapacağı gibi). Kapsam: ilk-mesaj kuralı, sürüm, hello zaman aşımı, QR ve SAS uçtan uca, ret, onay zaman aşımı, kopan SAS bağlantısı, iptal, yeniden bağlanmayla sıfırlanmayan sayaç, 2 MiB çerçeve, derin JSON, 50 rastgele çerçeve.
 
+### `internal/server` — yönetim kanalı (`admin.go`) ve ortak yazıcı (`wire.go`)
+
+- **`AdminServer`** ([ADR-0019](../../docs/adr/0019-local-admin-channel.md)): `/admin`; `Authorization: Bearer <admin.token>` yoksa/yanlışsa WebSocket yükseltmesinden **önce** HTTP 401 (sabit zamanlı karşılaştırma). `hello` gerekmez; yalnız `admin.*` metotları (dış kanal metotları burada `unknown_method`). Dinleyicinin `127.0.0.1`'e bağlanması `agent.Run`'ın işi.
+- **Metotlar:** `start` → `pairing.Manager.Start` + `QRUri` (6 haneli kodu **içermez**, yalnız QR sırrı) + `expiresAt` (RFC 3339 UTC); `cancel`; `decide` (bekleyen SAS yoksa `invalid_params`); `devices.list` (token özeti dışarı verilmez); `devices.revoke` → depodan sil + `ControlServer.CloseClient`.
+- **`Run(ctx)`:** `Manager.Events()`'in tek tüketicisi; olayları bağlı tüm yönetim istemcilerine `admin.pairing.sasPending|completed|failed` olarak yayar.
+- **`wire`:** kontrol ve yönetim bağlantılarının ortak, kilitli yazıcısı (`sendResult`, `sendError`, `sendEvent`).
+
+### `internal/netutil`
+
+- **`PrimaryIPv4()`:** varsayılan rotanın yerel adresi (`192.0.2.1`'e UDP "bağlantısı" — paket gönderilmez); loopback/link-local ise hata. QR URI'deki `host` budur.
+
 ### `internal/identity`
 
 - **`LoadOrCreate(dir)`:** `device.json` (`deviceId` UUID v4, `deviceName` = bilgisayar adı), `cert.pem` (ECDSA P-256, kendinden imzalı, CN `rcontrol-<deviceId>`, 20 yıl), `key.dpapi` (PKCS#8 özel anahtar, **makine kapsamlı DPAPI** ile şifreli — debug/test kullanıcısı ve SYSTEM aynı dosyayı çözebilir; dosyanın kendisini secdir DACL'si korur). Parmak izi = SHA-256(DER).
@@ -129,3 +140,4 @@
 | 2026-12-11 | Faz 1 / Task 5 | Kimlik (sertifika + DPAPI anahtar), yönetim token'ı, eşleşmiş cihaz deposu, ayarlar |
 | 2026-12-11 | Faz 1 / Task 6 | Eşleştirme durum makinesi: QR sırrı/kod ayrımı, deneme sayacı, SAS akışı ve PC onayı |
 | 2026-12-11 | Faz 1 / Task 7 | TLS WebSocket kontrol sunucusu: hello kapısı, eşleştirme metotları, device.info, iptal |
+| 2026-12-11 | Faz 1 / Task 8 | Yerel yönetim kanalı (eşleştirme başlatma/onay/iptal, cihaz listesi), QR URI, PrimaryIPv4 |

@@ -246,9 +246,9 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `netutil.PrimaryIPv4() (string, error)` — varsayılan rotanın yerel adresi (UDP "bağlantısı", paket gönderilmez); yalnız loopback/link-local varsa hata.
   - `admin.pairing.start` QR URI'yi Global Constraints biçimiyle üretir.
 
-- [ ] **Adım 1: Başarısız testler** — `TestAdminRejectsMissingOrWrongToken` (401); `TestAdminPairingStartReturnsValidQRUri` (URI ayrıştırılır; `fp` = kimlik parmak izi, `s` 43 karakter, `name` Türkçe ad URL-kodlu); `TestAdminSASPendingEventAndApprove` (kontrol + yönetim sunucusu birlikte; uçtan uca SAS); `TestAdminRejectFailsPairing` (`failed`, `reason: "rejected"`); `TestAdminDevicesListAndRevoke` (iptalden sonra açık kontrol bağlantısı kapanır); `TestAdminCancel`; `TestPrimaryIPv4NotLoopback`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./...` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): yerel yönetim kanalı (eşleştirme başlatma, onay, iptal)`
+- [x] **Adım 1: Başarısız testler** — `TestAdminRejectsMissingOrWrongToken` (401); `TestAdminPairingStartReturnsValidQRUri` (URI ayrıştırılır; `fp` = kimlik parmak izi, `s` 43 karakter, `name` Türkçe ad URL-kodlu); `TestAdminSASPendingEventAndApprove` (kontrol + yönetim sunucusu birlikte; uçtan uca SAS); `TestAdminRejectFailsPairing` (`failed`, `reason: "rejected"`); `TestAdminDevicesListAndRevoke` (iptalden sonra açık kontrol bağlantısı kapanır); `TestAdminCancel`; `TestPrimaryIPv4NotLoopback`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./...` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): yerel yönetim kanalı (eşleştirme başlatma, onay, iptal)`
 
 ---
 

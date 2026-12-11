@@ -150,16 +150,16 @@ func TestLargeIDExact(t *testing.T) {
 
 func TestEncodeRejectsInvalid(t *testing.T) {
 	cases := map[string]Message{
-		"negatif id":        {Kind: KindRequest, ID: -5, Method: "a"},
-		"id 2^53":           {Kind: KindRequest, ID: maxID + 1, Method: "a"},
-		"boş method":        {Kind: KindRequest, ID: 1},
-		"params dizi":       {Kind: KindRequest, ID: 1, Method: "a", Params: json.RawMessage("[1]")},
-		"params null":       {Kind: KindRequest, ID: 1, Method: "a", Params: json.RawMessage("null")},
-		"boş event":         {Kind: KindEvent},
-		"event data sayı":   {Kind: KindEvent, Event: "e", Data: json.RawMessage("5")},
-		"yanıt negatif id":  {Kind: KindResponse, ID: -1},
-		"geçersiz result":   {Kind: KindResponse, ID: 1, Result: json.RawMessage("{")},
-		"hata kodu boş":     {Kind: KindError, ID: 1, Error: &Error{Message: "x"}},
+		"negatif id":       {Kind: KindRequest, ID: -5, Method: "a"},
+		"id 2^53":          {Kind: KindRequest, ID: maxID + 1, Method: "a"},
+		"boş method":       {Kind: KindRequest, ID: 1},
+		"params dizi":      {Kind: KindRequest, ID: 1, Method: "a", Params: json.RawMessage("[1]")},
+		"params null":      {Kind: KindRequest, ID: 1, Method: "a", Params: json.RawMessage("null")},
+		"boş event":        {Kind: KindEvent},
+		"event data sayı":  {Kind: KindEvent, Event: "e", Data: json.RawMessage("5")},
+		"yanıt negatif id": {Kind: KindResponse, ID: -1},
+		"geçersiz result":  {Kind: KindResponse, ID: 1, Result: json.RawMessage("{")},
+		"hata kodu boş":    {Kind: KindError, ID: 1, Error: &Error{Message: "x"}},
 	}
 	for name, m := range cases {
 		t.Run(name, func(t *testing.T) {

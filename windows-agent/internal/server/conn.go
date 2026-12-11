@@ -19,15 +19,13 @@ import (
 
 // conn, tek bir kumanda bağlantısının durumudur.
 type conn struct {
-	s       *ControlServer
-	ws      *websocket.Conn
-	ctx     context.Context
-	writeMu sync.Mutex
+	*wire
+	s *ControlServer
 
-	mu        sync.Mutex
-	helloDone bool
-	clientID  string // eşleşmişse
-	flow      *pairing.Flow
+	mu         sync.Mutex
+	helloDone  bool
+	clientID   string // eşleşmişse
+	flow       *pairing.Flow
 	confirming bool
 }
 
@@ -38,7 +36,7 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 	}
 	ws.SetReadLimit(protocol.MaxMessageBytes)
 	ctx, cancel := context.WithCancel(r.Context())
-	c := &conn{s: s, ws: ws, ctx: ctx}
+	c := &conn{s: s, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}}
 	defer func() {
 		c.mu.Lock()
 		flow, clientID := c.flow, c.clientID
@@ -321,32 +319,4 @@ func (c *conn) startConfirm(id int64) {
 		}
 		c.sendResult(id, res)
 	}()
-}
-
-func (c *conn) write(m protocol.Message) {
-	b, err := protocol.Encode(m)
-	if err != nil {
-		c.s.d.Log.Error("mesaj kodlanamadı", "err", err)
-		return
-	}
-	c.writeMu.Lock()
-	defer c.writeMu.Unlock()
-	_ = c.ws.Write(c.ctx, websocket.MessageText, b)
-}
-
-func (c *conn) sendResult(id int64, v any) {
-	b, err := json.Marshal(v)
-	if err != nil {
-		c.sendError(id, newErr(protocol.CodeInternal, "yanıt kodlanamadı"))
-		return
-	}
-	c.write(protocol.Message{Kind: protocol.KindResponse, ID: id, Result: b})
-}
-
-func (c *conn) sendError(id int64, e *rpcError) {
-	pe := &protocol.Error{Code: e.code, Message: e.message}
-	if e.data != nil {
-		pe.Data, _ = json.Marshal(e.data)
-	}
-	c.write(protocol.Message{Kind: protocol.KindError, ID: id, Error: pe})
 }

@@ -12,8 +12,8 @@ import (
 
 type fakeClock struct{ t time.Time }
 
-func (c *fakeClock) now() time.Time          { return c.t }
-func (c *fakeClock) add(d time.Duration)     { c.t = c.t.Add(d) }
+func (c *fakeClock) now() time.Time      { return c.t }
+func (c *fakeClock) add(d time.Duration) { c.t = c.t.Add(d) }
 
 var phone = Client{ID: "7f3c9a2e-0b1d-4c5e-9f8a-1a2b3c4d5e6f", Name: "Çağrı'nın Telefonu", Platform: "android"}
 
