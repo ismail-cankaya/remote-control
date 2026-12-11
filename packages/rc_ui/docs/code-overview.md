@@ -49,7 +49,7 @@
 ### Durum (`lib/src/state/`)
 
 - **Bağımlılık noktaları** (uygulama ve testler `ProviderScope(overrides: …)` ile değiştirir): `pairedAgentStoreProvider` (varsayılan `SecurePairedAgentStore` — `flutter_secure_storage`; Android Keystore / Windows Kimlik Yöneticisi; anahtarlar `rc.pairedAgents.v1`, `rc.clientId.v1`; bozuk kayıt atlanır), `agentDiscoveryProvider` (varsayılan `BonsoirAgentDiscovery`), `agentGatewayProvider` (varsayılan `RcAgentGateway`, `rc_core` ile), `clientDescriptionProvider` (kumandanın adı/platformu/sürümü).
-- **`pairedAgentsProvider`** — `AsyncNotifier`: `add` (aynı `deviceId` varsa değiştirir) ve `remove`; her değişiklik önce depoya yazılır.
+- **`pairedAgentsProvider`** — `AsyncNotifier`: `add` (aynı `deviceId` varsa değiştirir) ve `remove`; her değişiklik önce depoya yazılır. mDNS'te eşleşmiş bir ajan **aynı parmak iziyle** farklı adres/portta görünürse (DHCP) kayıt güncellenir; parmak izi farklıysa dokunulmaz (sabitleme her bağlantıda yine uygulanır).
 - **`discoveredAgentsProvider`** — ağda bulunanlardan eşleşmiş olanları çıkarır.
 - **`deviceInfoProvider(deviceId)`** — `autoDispose.family`; **otomatik yeniden deneme kapalı** (`retry: null`): Riverpod 3 varsayılan olarak hatalı sağlayıcıyı yeniden dener; parmak izi uyuşmazlığında bu hem anlamsız hem de uyarıyı gizler. Yeniden deneme yalnız kullanıcının "Tekrar dene" düğmesiyle (`ref.invalidate`).
 - **`BonsoirAgentDiscovery`** — `_rcontrol._tcp`; bulunan hizmet çözülür, `toAgent` TXT'yi doğrular (`v=1`, `id`, 64 hex `fp`, adres, port); IPv4 adres tercih edilir. Keşif başlatılamazsa boş liste (elle ekleme çalışır).
@@ -69,3 +69,4 @@
 | 2026-12-11 | Faz 0 / Task 7 | Paket oluşturuldu: tema, Türkçe l10n, DevicesScreen |
 | 2026-12-11 | Faz 1 / Task 11 | Riverpod durumu, güvenli depo, mDNS keşfi, cihaz ekleme/SAS/ayrıntı ekranları |
 | 2026-12-11 | Faz 1 / Task 13 | "Bu cihaz" ekranının Türkçe metinleri (ARB) |
+| 2026-12-11 | Faz 1 / Son inceleme | Eşleşmiş ajanın adresi mDNS'ten (aynı parmak iziyle) güncellenir |

@@ -51,7 +51,8 @@ func (o Options) sddl() string {
 }
 
 // Ensure, path klasörünü yoksa korumalı DACL ile oluşturur. Varsa önce güvenilirliğini
-// denetler (reparse point değil, klasör, sahibi izinli) ve korumalı DACL'yi yeniden uygular.
+// denetler (reparse point değil, klasör, sahibi izinli; alt öğelerin hiçbiri bağlantı değil
+// ve hepsinin sahibi izinli) ve korumalı DACL'yi yeniden uygular.
 func Ensure(path string, opt Options) error {
 	sd, err := windows.SecurityDescriptorFromString(opt.sddl())
 	if err != nil {
@@ -89,16 +90,18 @@ func Ensure(path string, opt Options) error {
 	if attrs&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 || attrs&windows.FILE_ATTRIBUTE_DIRECTORY == 0 {
 		return fmt.Errorf("%w: %s bağlantı (junction/symlink) veya klasör değil", ErrUntrustedDir, path)
 	}
-	cur, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
-	if err != nil {
-		return err
-	}
-	owner, _, err := cur.Owner()
+	owner, err := ownerOf(path)
 	if err != nil {
 		return err
 	}
 	if !ownerAllowed(owner, opt.AllowedOwners) {
 		return fmt.Errorf("%w: %s sahibi %s; klasörü silip servisi yeniden başlatın", ErrUntrustedDir, path, owner)
+	}
+	// Klasör önceden (ör. Faz 0'da) standart kullanıcıların dosya oluşturabildiği izinlerle
+	// var olmuş olabilir: içine bırakılmış dosyalar (bilinen token özetli paired.json, kullanıcının
+	// anahtarıyla kimlik) DACL yeniden uygulansa da sahiplerinde kalır. Tüm alt öğeler denetlenir.
+	if err := checkChildren(path, opt); err != nil {
+		return err
 	}
 	dacl, _, err := sd.DACL()
 	if err != nil {
@@ -107,6 +110,52 @@ func Ensure(path string, opt Options) error {
 	if err := windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
 		windows.DACL_SECURITY_INFORMATION|windows.PROTECTED_DACL_SECURITY_INFORMATION, nil, nil, dacl, nil); err != nil {
 		return fmt.Errorf("klasör izinleri uygulanamadı: %w", err)
+	}
+	return nil
+}
+
+// ownerOf, yolun sahibini döner (testlerde değiştirilebilir).
+var ownerOf = func(path string) (*windows.SID, error) {
+	sd, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
+	if err != nil {
+		return nil, err
+	}
+	owner, _, err := sd.Owner()
+	return owner, err
+}
+
+// checkChildren, dir altındaki her öğenin reparse point olmadığını ve sahibinin izinli
+// olduğunu denetler; reparse point'lerin içine inilmez.
+func checkChildren(dir string, opt Options) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		child := filepath.Join(dir, e.Name())
+		p, err := windows.UTF16PtrFromString(child)
+		if err != nil {
+			return err
+		}
+		attrs, err := windows.GetFileAttributes(p)
+		if err != nil {
+			return err
+		}
+		if attrs&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+			return fmt.Errorf("%w: %s bir bağlantı (junction/symlink); klasörü silip servisi yeniden başlatın", ErrUntrustedDir, child)
+		}
+		owner, err := ownerOf(child)
+		if err != nil {
+			return err
+		}
+		if !ownerAllowed(owner, opt.AllowedOwners) {
+			return fmt.Errorf("%w: %s sahibi %s; klasörü silip servisi yeniden başlatın", ErrUntrustedDir, child, owner)
+		}
+		if attrs&windows.FILE_ATTRIBUTE_DIRECTORY != 0 {
+			if err := checkChildren(child, opt); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

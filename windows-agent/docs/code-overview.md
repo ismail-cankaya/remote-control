@@ -76,7 +76,7 @@
 ### `internal/secdir`
 
 - **Neden:** Standart kullanıcılar `%ProgramData%` altında klasör açabilir. Servis kurulmadan önce açılmış bir `RemoteControl` klasörü veya bağlantılı bir log dosyası, LocalSystem servisini saldırganın seçtiği yere yazdırmak için kullanılabilirdi (Faz 0 gözden geçirmesi, Önemli #4). Token ve sertifika bu klasörde duracağı için önce bu kapatıldı.
-- **`Ensure(path, opt)`:** Klasör yoksa `O:BA D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)` ile oluşturur (yalnız SYSTEM ve Administrators; devralma kapalı). Varsa: reparse point (junction/symlink) veya klasör değilse ya da sahibi SYSTEM/Administrators değilse `ErrUntrustedDir`; güvenilirse korumalı DACL'yi yeniden uygular. Belirteç `BA` sahibini atayamazsa (`ERROR_INVALID_OWNER`) sahipsiz SDDL ile yeniden dener.
+- **`Ensure(path, opt)`:** Klasör yoksa `O:BA D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)` ile oluşturur (yalnız SYSTEM ve Administrators; devralma kapalı). Varsa: reparse point (junction/symlink) veya klasör değilse ya da sahibi SYSTEM/Administrators değilse `ErrUntrustedDir`. Ardından **tüm alt öğeler** (özyinelemeli; bağlantıların içine inilmez) denetlenir: herhangi biri reparse point ise veya sahibi izinli değilse yine `ErrUntrustedDir` — klasör önceden standart kullanıcıların dosya bırakabildiği izinlerle var olmuş olabilir (Faz 0) ve bırakılmış `paired.json`/kimlik dosyaları DACL yeniden uygulansa da sahiplerinde kalırdı. Güvenilirse korumalı DACL'yi yeniden uygular. Belirteç `BA` sahibini atayamazsa (`ERROR_INVALID_OWNER`) sahipsiz SDDL ile yeniden dener.
 - **`OpenAppend(path)`:** `FILE_FLAG_OPEN_REPARSE_POINT` ile açar; tutamaç reparse point ise veya `NumberOfLinks > 1` ise `ErrUntrustedFile`.
 - **`WriteFileAtomic(path, data, extraACE)`:** Geçici dosyaya yazar, `MoveFileEx` ile yerine taşır. `extraACE` (ör. `admin.token` için `(A;;FR;;;IU)`) `SetNamedSecurityInfo` + `UNPROTECTED_DACL_SECURITY_INFORMATION` ile eklenir — `CreateFile`'a açık DACL verilince Windows klasörden devralınan ACE'leri eklemiyor (testle görüldü).
 - **Testler:** `Options.ExtraSDDL`/`AllowedOwners` ile geçerli kullanıcıya izin verilerek yönetici olmadan çalışır. Junction testi yetki istemez; sembolik bağ testi Geliştirici Modu kapalıysa atlanır.
@@ -156,3 +156,4 @@
 | 2026-12-11 | Faz 1 / Task 7 | TLS WebSocket kontrol sunucusu: hello kapısı, eşleştirme metotları, device.info, iptal |
 | 2026-12-11 | Faz 1 / Task 8 | Yerel yönetim kanalı (eşleştirme başlatma/onay/iptal, cihaz listesi), QR URI, PrimaryIPv4 |
 | 2026-12-11 | Faz 1 / Task 9 | agent.Run birleştirmesi, mDNS, güvenlik duvarı, servis sağlamlaştırma, rc-testagent |
+| 2026-12-11 | Faz 1 / Son inceleme | secdir: var olan klasörün alt öğeleri (bağlantı/yabancı sahip) denetlenir; gofmt |

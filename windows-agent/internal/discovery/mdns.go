@@ -31,7 +31,6 @@ func TXT(i Info) []string {
 	}
 }
 
-
 // Announce, ctx bitene kadar duyurur. Örnek adı cihaz adıdır.
 func Announce(ctx context.Context, i Info, port int) error {
 	instance := clipTo(i.Name, 63) // DNS etiket sınırı

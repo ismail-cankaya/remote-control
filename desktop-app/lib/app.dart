@@ -52,10 +52,13 @@ class _ShellState extends State<_Shell> {
             ],
           ),
           const VerticalDivider(width: 1),
+          // IndexedStack: iki sekme de canlı kalır. "Bu cihaz" açık eşleştirme oturumunu ve
+          // yönetim olaylarını dinlemeyi sürdürür; SAS onayı hangi sekmede olunursa olsun sorulur.
           Expanded(
-            child: _index == 0
-                ? const DevicesScreen()
-                : const ThisDeviceScreen(),
+            child: IndexedStack(
+              index: _index,
+              children: const [DevicesScreen(), ThisDeviceScreen()],
+            ),
           ),
         ],
       ),

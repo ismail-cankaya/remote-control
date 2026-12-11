@@ -195,3 +195,59 @@ func TestWriteFileAtomicWithoutExtraACE(t *testing.T) {
 		t.Fatalf("beklenmeyen IU ACE'si: %q", s)
 	}
 }
+
+// Var olan klasörün içine önceden bırakılmış yabancı sahipli dosya (örn. bilinen token
+// özetli paired.json veya kendi anahtarıyla kimlik) güvenilmez sayılır.
+func TestEnsureRejectsForeignOwnedChild(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "RemoteControl")
+	if err := os.MkdirAll(filepath.Join(dir, "logs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	planted := filepath.Join(dir, "logs", "service.log")
+	if err := os.WriteFile(planted, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	foreign, _ := windows.CreateWellKnownSid(windows.WinBuiltinUsersSid)
+	orig := ownerOf
+	t.Cleanup(func() { ownerOf = orig })
+	ownerOf = func(p string) (*windows.SID, error) {
+		if p == planted {
+			return foreign, nil
+		}
+		return orig(p)
+	}
+	err := Ensure(dir, testOptions(t))
+	if !errors.Is(err, ErrUntrustedDir) || !strings.Contains(err.Error(), "service.log") {
+		t.Fatalf("err = %v, want ErrUntrustedDir (service.log)", err)
+	}
+}
+
+func TestEnsureRejectsJunctionChild(t *testing.T) {
+	base := t.TempDir()
+	dir := filepath.Join(base, "RemoteControl")
+	target := filepath.Join(base, "hedef")
+	for _, d := range []string{dir, target} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if out, err := exec.Command("cmd", "/c", "mklink", "/J", filepath.Join(dir, "logs"), target).CombinedOutput(); err != nil {
+		t.Fatalf("junction oluşturulamadı: %v %s", err, out)
+	}
+	if err := Ensure(dir, testOptions(t)); !errors.Is(err, ErrUntrustedDir) {
+		t.Fatalf("err = %v, want ErrUntrustedDir", err)
+	}
+}
+
+func TestEnsureAcceptsOwnChildren(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "RemoteControl")
+	if err := Ensure(dir, testOptions(t)); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteFileAtomic(filepath.Join(dir, "paired.json"), []byte("{}"), ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := Ensure(dir, testOptions(t)); err != nil {
+		t.Fatalf("kendi dosyalarıyla var olan klasör reddedildi: %v", err)
+	}
+}

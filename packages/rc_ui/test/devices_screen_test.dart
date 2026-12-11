@@ -48,6 +48,29 @@ void main() {
     expect(find.widgetWithText(TextFormField, '192.168.1.30'), findsOneWidget);
   });
 
+  testWidgets('eşleşmiş PC yeni IP ile bulunursa adres güncellenir (aynı parmak izi)', (t) async {
+    final store = FakeStore([agent('pc-1', name: 'Ofis PC', host: '192.168.1.20')]);
+    final discovery = FakeDiscovery([
+      const DiscoveredAgent(deviceId: 'pc-1', name: 'Ofis PC', host: '192.168.1.99', port: 47801, fingerprint: fp),
+    ]);
+    await t.pumpWidget(app(const DevicesScreen(), store: store, discovery: discovery));
+    await settle(t);
+    expect(store.agents.single.host, '192.168.1.99');
+    expect(store.agents.single.port, 47801);
+    expect(store.agents.single.token, 't-pc-1');
+    expect(find.text('192.168.1.99:47801'), findsOneWidget);
+  });
+
+  testWidgets('parmak izi farklıysa adres güncellenmez', (t) async {
+    final store = FakeStore([agent('pc-1', name: 'Ofis PC', host: '192.168.1.20')]);
+    final discovery = FakeDiscovery([
+      DiscoveredAgent(deviceId: 'pc-1', name: 'Sahte PC', host: '192.168.1.66', port: 47800, fingerprint: 'cd' * 32),
+    ]);
+    await t.pumpWidget(app(const DevicesScreen(), store: store, discovery: discovery));
+    await settle(t);
+    expect(store.agents.single.host, '192.168.1.20');
+  });
+
   test('desteklenen tek dil Türkçe', () {
     expect(RcLocalizations.supportedLocales, [const Locale('tr')]);
   });

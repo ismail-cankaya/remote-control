@@ -27,7 +27,7 @@
 
 ### `RcDesktopApp` (`lib/app.dart`)
 
-- `MaterialApp`: başlık `RcLocalizations.appTitle` ("Uzaktan Kontrol"), `locale: tr`, `rc_ui` yerelleştirme delegeleri, açık/koyu tema `buildRcTheme`; kök `_Shell`: `NavigationRail` ile "Cihazlar" (`DevicesScreen`, QR tarayıcısız) ve "Bu cihaz" (`ThisDeviceScreen`).
+- `MaterialApp`: başlık `RcLocalizations.appTitle` ("Uzaktan Kontrol"), `locale: tr`, `rc_ui` yerelleştirme delegeleri, açık/koyu tema `buildRcTheme`; kök `_Shell`: `NavigationRail` ile "Cihazlar" (`DevicesScreen`, QR tarayıcısız) ve "Bu cihaz" (`ThisDeviceScreen`). Sekmeler `IndexedStack` içinde canlı kalır: açık eşleştirme oturumu sekme değişince kaybolmaz ve SAS onayı hangi sekmede olunursa olsun sorulur.
 - Uygulamaya özgü kod burada kalır; paylaşılabilecek her ekran/bileşen `rc_ui`'ye gider.
 - `mobile-app`'teki `RcMobileApp` ile aynı yapılandırma tekrar ediyor (≈10 satır). Plan: tekrar büyürse `rc_ui`'ye `RcMaterialApp` olarak taşınır.
 
@@ -48,3 +48,4 @@
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 8 | Uygulama iskeleti oluşturuldu |
 | 2026-12-11 | Faz 1 / Task 13 | "Bu cihaz" ekranı: QR/kod/geri sayım, SAS onayı, eşleşmiş kumandalar ve iptal; NavigationRail; ProviderScope |
+| 2026-12-11 | Faz 1 / Son inceleme | Sekmeler IndexedStack ile canlı: eşleştirme/SAS onayı sekme değişiminde kaybolmaz |

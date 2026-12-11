@@ -5,9 +5,9 @@ package main
 import (
 	"context"
 	"errors"
-	"log/slog"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"path/filepath"
 

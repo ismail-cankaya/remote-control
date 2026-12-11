@@ -51,8 +51,37 @@ final agentGatewayProvider = Provider<AgentGateway>((ref) {
 /// Eşleşmiş ajanlar; değişiklikler hemen depoya yazılır.
 class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
   @override
-  Future<List<PairedAgent>> build() =>
-      ref.watch(pairedAgentStoreProvider).load();
+  Future<List<PairedAgent>> build() {
+    // PC'nin IP'si değişirse (DHCP) mDNS'teki yeni adres benimsenir — yalnız TXT'deki
+    // parmak izi sabitlenenle aynıysa. Sabitleme her bağlantıda yine uygulanır.
+    ref.listen(_allDiscoveredProvider, (_, next) {
+      final found = next.value;
+      if (found != null && found.isNotEmpty) _refreshAddresses(found);
+    }, fireImmediately: true);
+    return ref.watch(pairedAgentStoreProvider).load();
+  }
+
+  Future<void> _refreshAddresses(List<DiscoveredAgent> found) async {
+    final current = await future;
+    var changed = false;
+    final updated = <PairedAgent>[];
+    for (final a in current) {
+      final d = found
+          .where(
+            (d) => d.deviceId == a.deviceId && d.fingerprint == a.fingerprint,
+          )
+          .firstOrNull;
+      if (d != null && (d.host != a.host || d.port != a.port)) {
+        updated.add(a.copyWith(host: d.host, port: d.port));
+        changed = true;
+      } else {
+        updated.add(a);
+      }
+    }
+    if (!changed) return;
+    await ref.read(pairedAgentStoreProvider).save(updated);
+    state = AsyncData(updated);
+  }
 
   /// Aynı `deviceId` varsa yenisiyle değiştirir (yeniden eşleştirme).
   Future<void> add(PairedAgent a) async {
