@@ -1,9 +1,156 @@
 {
   "@@locale": "tr",
   "appTitle": "Uzaktan Kontrol",
-  "@appTitle": { "description": "Uygulama ve pencere başlığı" },
+  "@appTitle": {
+    "description": "Uygulama ve pencere başlığı"
+  },
   "devicesTitle": "Cihazlar",
-  "@devicesTitle": { "description": "Cihaz listesi ekranının başlığı" },
+  "@devicesTitle": {
+    "description": "Cihaz listesi ekranının başlığı"
+  },
   "devicesEmpty": "Henüz eşleşmiş cihaz yok",
-  "@devicesEmpty": { "description": "Hiç eşleşmiş cihaz yokken gösterilen metin" }
+  "@devicesEmpty": {
+    "description": "Hiç eşleşmiş cihaz yokken gösterilen metin"
+  },
+  "pairedSection": "Eşleşmiş cihazlar",
+  "@pairedSection": {
+    "description": "Cihazlar ekranında eşleşmiş cihazlar bölümü"
+  },
+  "discoveredSection": "Ağda bulunanlar",
+  "@discoveredSection": {
+    "description": "Yerel ağda mDNS ile bulunan, henüz eşleşmemiş cihazlar"
+  },
+  "addDevice": "Cihaz ekle",
+  "@addDevice": {
+    "description": "Yeni cihaz ekleme düğmesi ve ekran başlığı"
+  },
+  "hostLabel": "Adres (IP)",
+  "@hostLabel": {
+    "description": "Elle eklemede adres alanı"
+  },
+  "portLabel": "Port",
+  "@portLabel": {
+    "description": "Elle eklemede port alanı"
+  },
+  "codeLabel": "Eşleştirme kodu",
+  "@codeLabel": {
+    "description": "PC'de gösterilen 6 haneli kod alanı"
+  },
+  "codeHint": "PC'deki \"Bu cihaz\" ekranında görünen 6 haneli kod",
+  "@codeHint": {
+    "description": "Kod alanı açıklaması"
+  },
+  "connect": "Bağlan",
+  "@connect": {
+    "description": "Elle eşleştirmeyi başlatan düğme"
+  },
+  "scanQr": "QR kodu tara",
+  "@scanQr": {
+    "description": "QR ile eşleştirme düğmesi"
+  },
+  "hostRequired": "Adres gerekli",
+  "@hostRequired": {
+    "description": "Adres boşken doğrulama hatası"
+  },
+  "portInvalid": "Port 1–65535 arasında olmalı",
+  "@portInvalid": {
+    "description": "Port doğrulama hatası"
+  },
+  "codeInvalid": "Kod 6 haneli olmalı",
+  "@codeInvalid": {
+    "description": "Kod doğrulama hatası"
+  },
+  "sasTitle": "Doğrulama kodu",
+  "@sasTitle": {
+    "description": "SAS penceresi başlığı"
+  },
+  "sasBody": "Bu kod PC ekranındaki kodla aynıysa onaylayın. Farklıysa iptal edin — bağlantıda araya giren biri olabilir.",
+  "@sasBody": {
+    "description": "SAS açıklaması"
+  },
+  "sasMatch": "Kodlar aynı",
+  "@sasMatch": {
+    "description": "SAS onay düğmesi"
+  },
+  "cancel": "İptal",
+  "@cancel": {
+    "description": "Genel iptal düğmesi"
+  },
+  "waitingForPc": "PC'de onay bekleniyor…",
+  "@waitingForPc": {
+    "description": "Kumanda SAS'ı onayladıktan sonra PC onayı beklenirken"
+  },
+  "deviceName": "Cihaz adı",
+  "@deviceName": {
+    "description": "Ayrıntı ekranı alanı"
+  },
+  "osVersion": "İşletim sistemi",
+  "@osVersion": {
+    "description": "Ayrıntı ekranı alanı"
+  },
+  "appVersion": "Uygulama sürümü",
+  "@appVersion": {
+    "description": "Ayrıntı ekranı alanı"
+  },
+  "address": "Adres",
+  "@address": {
+    "description": "Ayrıntı ekranı alanı"
+  },
+  "retry": "Tekrar dene",
+  "@retry": {
+    "description": "Hata sonrası yeniden deneme düğmesi"
+  },
+  "removeDevice": "Cihazı kaldır",
+  "@removeDevice": {
+    "description": "Eşleşmiş cihazı listeden silme"
+  },
+  "errUnreachable": "Cihaza ulaşılamadı",
+  "@errUnreachable": {
+    "description": "Ajan kapalı/ağ yok"
+  },
+  "errIdentityChanged": "Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.",
+  "@errIdentityChanged": {
+    "description": "Sertifika parmak izi sabitlenenle uyuşmadı"
+  },
+  "errRevoked": "Bu cihazla eşleştirme iptal edilmiş",
+  "@errRevoked": {
+    "description": "Ajan token'ı reddetti"
+  },
+  "errCommitment": "Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir",
+  "@errCommitment": {
+    "description": "SAS taahhüdü uyuşmadı"
+  },
+  "errRejected": "Eşleştirme reddedildi veya kodun süresi doldu",
+  "@errRejected": {
+    "description": "unauthorized (kalan deneme yok)"
+  },
+  "errBusy": "Cihaz şu an başka bir eşleştirmeyle meşgul",
+  "@errBusy": {
+    "description": "unavailable"
+  },
+  "errTimeout": "Cihaz yanıt vermedi",
+  "@errTimeout": {
+    "description": "İstek zaman aşımı"
+  },
+  "errClosed": "Bağlantı koptu",
+  "@errClosed": {
+    "description": "Bağlantı beklenmedik şekilde kapandı"
+  },
+  "errInvalidQr": "Geçersiz QR kodu",
+  "@errInvalidQr": {
+    "description": "QR içeriği eşleştirme URI'si değil"
+  },
+  "errUnexpected": "Beklenmeyen bir hata oluştu",
+  "@errUnexpected": {
+    "description": "Diğer hatalar"
+  },
+  "errWrongCode": "Kod yanlış. Kalan deneme: {remaining}",
+  "@errWrongCode": {
+    "description": "Yanlış kod; kalan deneme hakkı",
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  }
 }

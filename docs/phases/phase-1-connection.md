@@ -326,14 +326,14 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `AddDeviceScreen({QrScanner? qrScanner})` — `typedef QrScanner = Future<String?> Function(BuildContext context)`; `null` ise QR düğmesi gizli.
   - Ekran davranışları: `DevicesScreen` "Eşleşmiş cihazlar" ve "Ağda bulunanlar" bölümleri; bulunan cihaza dokununca adres önceden dolu `AddDeviceScreen`. `DeviceDetailScreen` `device.info` alanlarını gösterir; hata durumları: ulaşılamıyor ("Cihaza ulaşılamadı"), parmak izi değişti ("Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin."), token reddedildi ("Bu cihazla eşleştirme iptal edilmiş"). Bekleme göstergesi en fazla istek süresi kadar.
 
-- [ ] **Adım 1: Başarısız widget testleri** (sahte store/discovery/gateway ile `ProviderScope(overrides: …)`):
+- [x] **Adım 1: Başarısız widget testleri** (sahte store/discovery/gateway ile `ProviderScope(overrides: …)`):
   - `shows paired and discovered sections` (eşleşmiş cihaz "Ağda bulunanlar"da tekrar görünmez).
   - `manual add validates port and 6-digit code` (`0`, `70000`, `12a456` → Türkçe hata).
   - `qr button hidden without scanner`.
   - `sas dialog shows code and confirm returns agent`; `sas dialog cancel calls session.cancel`.
   - `device detail shows info`; `pin mismatch shows identity-changed warning and does not retry`; `unreachable shows error, no endless spinner`; `token rejected shows revoked message`.
-- [ ] **Adım 2:** `flutter test` → FAIL. **Adım 3:** Uygula; ARB'ye yeni metinler. **Adım 4:** `flutter test` PASS, `flutter analyze` temiz.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): Riverpod durumu, cihaz keşfi, eşleştirme ve cihaz ayrıntı ekranları`
+- [x] **Adım 2:** `flutter test` → FAIL. **Adım 3:** Uygula; ARB'ye yeni metinler. **Adım 4:** `flutter test` PASS, `flutter analyze` temiz.
+- [x] **Adım 5: Commit** — `feat(rc_ui): Riverpod durumu, cihaz keşfi, eşleştirme ve cihaz ayrıntı ekranları`
 
 ---
 

@@ -3,7 +3,7 @@
 ## Özet
 
 - **Ne yapar:** İki kumanda uygulamasının (`desktop-app`, `mobile-app`) paylaştığı arayüz katmanı: ekranlar, tema, Türkçe metinler. İleride platform çiftine göre giriş eşlemeleri de burada olacak ([ADR-0008](../../../docs/adr/0008-shared-dart-packages.md)).
-- **Şu anki kapsam (Faz 0):** Material 3 tema, gen-l10n ile Türkçe metinler, boş durumlu `DevicesScreen`.
+- **Şu anki kapsam (Faz 1):** Material 3 tema, Türkçe metinler, Riverpod durumu (eşleşmiş cihazlar güvenli depoda, mDNS keşfi, ajan kapısı), cihaz listesi, cihaz ekleme (QR + elle kod/SAS), SAS penceresi, cihaz ayrıntı ekranı ([ADR-0018](../../../docs/adr/0018-riverpod-state-management.md)).
 - **Çalıştırma:**
   ```powershell
   cd packages/rc_ui
@@ -18,9 +18,14 @@
   lib/l10n/rc_tr.arb                # Türkçe metinler (tek kaynak)
   lib/src/l10n/                     # flutter gen-l10n çıktısı (elle düzenlenmez, commit edilir)
   lib/src/theme.dart                # buildRcTheme
-  lib/src/screens/devices_screen.dart
+  lib/src/state/providers.dart      # Riverpod sağlayıcıları
+  lib/src/state/paired_agent_store.dart  # PairedAgentStore / SecurePairedAgentStore
+  lib/src/state/agent_discovery.dart     # DiscoveredAgent / BonsoirAgentDiscovery
+  lib/src/state/agent_gateway.dart       # AgentGateway / SasSession / RcAgentGateway
+  lib/src/screens/                  # devices, add_device, device_detail, sas_dialog, error_text
   l10n.yaml                         # gen-l10n ayarları
-  test/devices_screen_test.dart
+  test/fakes.dart                   # sahte depo/keşif/kapı + test uygulaması
+  test/*_test.dart                  # widget ve durum testleri
   ```
 
 ## Detaylı
@@ -41,12 +46,25 @@
 
 - Material 3, `ColorScheme.fromSeed` (tohum `#1E6FD9`). Açık/koyu tema aynı fonksiyondan.
 
-### `DevicesScreen`
+### Durum (`lib/src/state/`)
 
-- `AppBar` başlığı `devicesTitle` ("Cihazlar"), gövde ortasında `devicesEmpty` ("Henüz eşleşmiş cihaz yok"). Faz 1'de keşif ve eşleşmiş cihaz listesi buraya gelir.
+- **Bağımlılık noktaları** (uygulama ve testler `ProviderScope(overrides: …)` ile değiştirir): `pairedAgentStoreProvider` (varsayılan `SecurePairedAgentStore` — `flutter_secure_storage`; Android Keystore / Windows Kimlik Yöneticisi; anahtarlar `rc.pairedAgents.v1`, `rc.clientId.v1`; bozuk kayıt atlanır), `agentDiscoveryProvider` (varsayılan `BonsoirAgentDiscovery`), `agentGatewayProvider` (varsayılan `RcAgentGateway`, `rc_core` ile), `clientDescriptionProvider` (kumandanın adı/platformu/sürümü).
+- **`pairedAgentsProvider`** — `AsyncNotifier`: `add` (aynı `deviceId` varsa değiştirir) ve `remove`; her değişiklik önce depoya yazılır.
+- **`discoveredAgentsProvider`** — ağda bulunanlardan eşleşmiş olanları çıkarır.
+- **`deviceInfoProvider(deviceId)`** — `autoDispose.family`; **otomatik yeniden deneme kapalı** (`retry: null`): Riverpod 3 varsayılan olarak hatalı sağlayıcıyı yeniden dener; parmak izi uyuşmazlığında bu hem anlamsız hem de uyarıyı gizler. Yeniden deneme yalnız kullanıcının "Tekrar dene" düğmesiyle (`ref.invalidate`).
+- **`BonsoirAgentDiscovery`** — `_rcontrol._tcp`; bulunan hizmet çözülür, `toAgent` TXT'yi doğrular (`v=1`, `id`, 64 hex `fp`, adres, port); IPv4 adres tercih edilir. Keşif başlatılamazsa boş liste (elle ekleme çalışır).
+
+### Ekranlar (`lib/src/screens/`)
+
+- **`DevicesScreen({qrScanner})`** — "Eşleşmiş cihazlar" ve "Ağda bulunanlar" bölümleri; boşsa `devicesEmpty`. Bulunan cihaza dokunmak adresi dolu `AddDeviceScreen` açar; eşleşmişe dokunmak `DeviceDetailScreen`. "Cihaz ekle" düğmesi (FAB).
+- **`AddDeviceScreen({qrScanner, initialHost, initialPort})`** — `QrScanner` verilmişse "QR kodu tara" (yalnız mobil). Elle: adres, port (1–65535), 6 haneli kod doğrulanır → `beginSas` → `showSasDialog` → eşleşen ajan kaydedilir. Meşgul göstergesi yalnız bağlantı kurulurken.
+- **`showSasDialog`** — kodu "042 684" biçiminde gösterir; "Kodlar aynı" → "PC'de onay bekleniyor…" → ajan; "İptal" oturumu iptal eder (null).
+- **`DeviceDetailScreen(agent)`** — cihaz adı, işletim sistemi, uygulama sürümü, adres. Hata ekranı: ulaşılamıyor / zaman aşımı → "Tekrar dene"; kimlik değişti veya eşleştirme iptal edilmiş → yeniden deneme yok, "Cihazı kaldır".
+- **`describeError(l10n, e)`** — tüm `rc_core` hatalarının Türkçe karşılığı (tek yer).
 
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 7 | Paket oluşturuldu: tema, Türkçe l10n, DevicesScreen |
+| 2026-12-11 | Faz 1 / Task 11 | Riverpod durumu, güvenli depo, mDNS keşfi, cihaz ekleme/SAS/ayrıntı ekranları |

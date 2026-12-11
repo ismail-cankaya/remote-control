@@ -8,12 +8,18 @@ environment:
   flutter: ">=3.32.0"
 
 dependencies:
+  bonsoir: ^7.1.6
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl: any
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  intl: ^0.20.3 # flutter_localizations ile aynı kısıt
   material_ui: ^1.13.0
+  rc_core:
+    path: ../rc_core
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_test:

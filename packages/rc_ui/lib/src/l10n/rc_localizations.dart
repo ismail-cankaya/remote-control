@@ -108,6 +108,210 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Henüz eşleşmiş cihaz yok'**
   String get devicesEmpty;
+
+  /// Cihazlar ekranında eşleşmiş cihazlar bölümü
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihazlar'**
+  String get pairedSection;
+
+  /// Yerel ağda mDNS ile bulunan, henüz eşleşmemiş cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağda bulunanlar'**
+  String get discoveredSection;
+
+  /// Yeni cihaz ekleme düğmesi ve ekran başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ekle'**
+  String get addDevice;
+
+  /// Elle eklemede adres alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres (IP)'**
+  String get hostLabel;
+
+  /// Elle eklemede port alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Port'**
+  String get portLabel;
+
+  /// PC'de gösterilen 6 haneli kod alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme kodu'**
+  String get codeLabel;
+
+  /// Kod alanı açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'deki \"Bu cihaz\" ekranında görünen 6 haneli kod'**
+  String get codeHint;
+
+  /// Elle eşleştirmeyi başlatan düğme
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlan'**
+  String get connect;
+
+  /// QR ile eşleştirme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'QR kodu tara'**
+  String get scanQr;
+
+  /// Adres boşken doğrulama hatası
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres gerekli'**
+  String get hostRequired;
+
+  /// Port doğrulama hatası
+  ///
+  /// In tr, this message translates to:
+  /// **'Port 1–65535 arasında olmalı'**
+  String get portInvalid;
+
+  /// Kod doğrulama hatası
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod 6 haneli olmalı'**
+  String get codeInvalid;
+
+  /// SAS penceresi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrulama kodu'**
+  String get sasTitle;
+
+  /// SAS açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod PC ekranındaki kodla aynıysa onaylayın. Farklıysa iptal edin — bağlantıda araya giren biri olabilir.'**
+  String get sasBody;
+
+  /// SAS onay düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodlar aynı'**
+  String get sasMatch;
+
+  /// Genel iptal düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal'**
+  String get cancel;
+
+  /// Kumanda SAS'ı onayladıktan sonra PC onayı beklenirken
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de onay bekleniyor…'**
+  String get waitingForPc;
+
+  /// Ayrıntı ekranı alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz adı'**
+  String get deviceName;
+
+  /// Ayrıntı ekranı alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'İşletim sistemi'**
+  String get osVersion;
+
+  /// Ayrıntı ekranı alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama sürümü'**
+  String get appVersion;
+
+  /// Ayrıntı ekranı alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres'**
+  String get address;
+
+  /// Hata sonrası yeniden deneme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get retry;
+
+  /// Eşleşmiş cihazı listeden silme
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazı kaldır'**
+  String get removeDevice;
+
+  /// Ajan kapalı/ağ yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaza ulaşılamadı'**
+  String get errUnreachable;
+
+  /// Sertifika parmak izi sabitlenenle uyuşmadı
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.'**
+  String get errIdentityChanged;
+
+  /// Ajan token'ı reddetti
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazla eşleştirme iptal edilmiş'**
+  String get errRevoked;
+
+  /// SAS taahhüdü uyuşmadı
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir'**
+  String get errCommitment;
+
+  /// unauthorized (kalan deneme yok)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme reddedildi veya kodun süresi doldu'**
+  String get errRejected;
+
+  /// unavailable
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz şu an başka bir eşleştirmeyle meşgul'**
+  String get errBusy;
+
+  /// İstek zaman aşımı
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz yanıt vermedi'**
+  String get errTimeout;
+
+  /// Bağlantı beklenmedik şekilde kapandı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu'**
+  String get errClosed;
+
+  /// QR içeriği eşleştirme URI'si değil
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz QR kodu'**
+  String get errInvalidQr;
+
+  /// Diğer hatalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklenmeyen bir hata oluştu'**
+  String get errUnexpected;
+
+  /// Yanlış kod; kalan deneme hakkı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod yanlış. Kalan deneme: {remaining}'**
+  String errWrongCode(int remaining);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

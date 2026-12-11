@@ -1,22 +1,51 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
-Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
-    MaterialApp(
-      locale: const Locale('tr'),
-      localizationsDelegates: RcLocalizations.localizationsDelegates,
-      supportedLocales: RcLocalizations.supportedLocales,
-      theme: buildRcTheme(brightness),
-      home: home,
-    );
+import 'fakes.dart';
 
 void main() {
-  testWidgets('Cihazlar ekranı Türkçe başlık ve boş durum gösterir', (t) async {
-    await t.pumpWidget(_app(const DevicesScreen()));
-    await t.pumpAndSettle();
+  testWidgets('boş durumda Türkçe başlık ve boş metin', (t) async {
+    await t.pumpWidget(app(const DevicesScreen()));
+    await settle(t);
     expect(find.text('Cihazlar'), findsOneWidget);
     expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
+  });
+
+  testWidgets('shows paired and discovered sections', (t) async {
+    final store = FakeStore([agent('pc-1', name: 'Ofis PC')]);
+    final discovery = FakeDiscovery([
+      const DiscoveredAgent(
+        deviceId: 'pc-1',
+        name: 'Ofis PC',
+        host: '192.168.1.20',
+        port: 47800,
+        fingerprint: fp,
+      ),
+      const DiscoveredAgent(
+        deviceId: 'pc-2',
+        name: 'Salon PC',
+        host: '192.168.1.30',
+        port: 47800,
+        fingerprint: fp,
+      ),
+    ]);
+    await t.pumpWidget(
+      app(const DevicesScreen(), store: store, discovery: discovery),
+    );
+    await settle(t);
+    expect(find.text('Eşleşmiş cihazlar'), findsOneWidget);
+    expect(find.text('Ağda bulunanlar'), findsOneWidget);
+    expect(
+      find.text('Ofis PC'),
+      findsOneWidget,
+    ); // ağda bulunanlarda tekrar görünmez
+    expect(find.text('Salon PC'), findsOneWidget);
+
+    await t.tap(find.text('Salon PC'));
+    await settle(t);
+    expect(find.byType(AddDeviceScreen), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, '192.168.1.30'), findsOneWidget);
   });
 
   test('desteklenen tek dil Türkçe', () {
@@ -27,7 +56,9 @@ void main() {
     final dark = buildRcTheme(Brightness.dark);
     expect(dark.useMaterial3, isTrue);
     expect(dark.colorScheme.brightness, Brightness.dark);
-    expect(buildRcTheme(Brightness.light).colorScheme.brightness,
-        Brightness.light);
+    expect(
+      buildRcTheme(Brightness.light).colorScheme.brightness,
+      Brightness.light,
+    );
   });
 }
