@@ -1,6 +1,6 @@
 # ADR-0012: Eşleştirme kodu + sertifika sabitleme + token
 
-- **Durum:** Kabul edildi
+- **Durum:** Kabul edildi — elle kod girişi yolu [ADR-0017](0017-sas-pairing-for-manual-code-entry.md) ile ayrıntılandırıldı
 - **Tarih:** 2026-12-10
 - **Karar veren:** Öneri
 

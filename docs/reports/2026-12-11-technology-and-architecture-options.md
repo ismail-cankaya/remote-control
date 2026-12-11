@@ -242,7 +242,7 @@ Tasarımda iki eşleştirme yolu var:
 - **QR (telefon PC'yi eşler):** QR, sertifika parmak izini içerdiği için **ortadaki adam (MITM) saldırısına karşı güvenli**.
 - **Kodu elle girme (PC telefonu eşler):** Kumanda, sertifika parmak izini **önceden bilmiyor**. Aynı ağdaki kötü niyetli bir cihaz araya girerse, 6 haneli kod üzerinden basit bir doğrulama (ör. kodun HMAC'i) **çevrimdışı kaba kuvvetle** (10⁶ deneme, milisaniyeler) çözülebilir.
 
-**Öneri:** Elle kod girişinde bir **PAKE** (parola ile doğrulanmış anahtar değişimi — örn. **SPAKE2** veya **CPace**) kullan. PAKE, kısa bir kodla bile çevrimdışı kaba kuvvete dayanıklıdır ve iki tarafın gördüğü TLS parmak izlerini kod ile bağlar. Go, Kotlin ve Dart için uyumlu uygulama seçimi Faz 1'de yapılır. Alternatif (daha basit): eşleştirme sonunda iki ekranda **kısa doğrulama kodu** (parmak izinden türetilen 6 karakter) gösterilip kullanıcıya "aynı mı?" diye sorulur. → **Faz 1 başında ADR adayı.**
+**Öneri:** Elle kod girişinde bir **PAKE** (parola ile doğrulanmış anahtar değişimi — örn. **SPAKE2** veya **CPace**) kullan. PAKE, kısa bir kodla bile çevrimdışı kaba kuvvete dayanıklıdır ve iki tarafın gördüğü TLS parmak izlerini kod ile bağlar. Go, Kotlin ve Dart için uyumlu uygulama seçimi Faz 1'de yapılır. Alternatif (daha basit): eşleştirme sonunda iki ekranda **kısa doğrulama kodu** (parmak izinden türetilen 6 karakter) gösterilip kullanıcıya "aynı mı?" diye sorulur. → **Karar: kısa doğrulama kodu (SAS) — [ADR-0017](../adr/0017-sas-pairing-for-manual-code-entry.md), 2026-12-11.**
 
 ---
 
@@ -251,8 +251,8 @@ Tasarımda iki eşleştirme yolu var:
 | # | Konu | Ne zaman | Seçenekler |
 |---|---|---|---|
 | 1 | Android "gelişmiş mod" (Shizuku/ADB ile onaysız ekran + tam giriş) | Faz 6 sonrası | Ekle / ekleme |
-| 2 | Elle kod girişinde eşleştirme güvenliği | Faz 1 başı | PAKE (SPAKE2/CPace) / kısa doğrulama kodu |
-| 3 | Flutter durum yönetimi | Faz 1 başı | Riverpod (öneri) / Bloc |
+| 2 | Elle kod girişinde eşleştirme güvenliği | ✅ Karar: SAS (ADR-0017) | — |
+| 3 | Flutter durum yönetimi | ✅ Karar: Riverpod (ADR-0018) | — |
 | 4 | Windows yakalama/kodlama: FFmpeg alt süreci mi, native DXGI + Media Foundation mı | Faz 5 başı | Önce FFmpeg (öneri) |
 | 5 | `flutter_webrtc` Windows'ta yazılım çözme maliyeti | Faz 6 ölçüm, Faz 8 öncesi karar | Kabul / native çözücü eklentisi |
 | 6 | Yüksek bütünlüklü pencerelere giriş (UIPI) — `rc-session` yükseltilmiş mi çalışsın | Faz 5 | Yükseltilmiş yardımcı / kabul edilen sınırlama |

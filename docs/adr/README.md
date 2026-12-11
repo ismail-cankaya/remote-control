@@ -20,5 +20,8 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0014](0014-android-idle-reachability.md) | Android uykudayken erişilebilir | Kabul | Öneri |
 | [0015](0015-no-paid-code-signing.md) | Ücretli kod imzalama yok | Kabul | Öneri |
 | [0016](0016-documentation-structure.md) | Dokümantasyon yapısı, İngilizce adlar | Kabul | Kullanıcı |
+| [0017](0017-sas-pairing-for-manual-code-entry.md) | Elle kod girişinde SAS ile eşleştirme | Kabul | Kullanıcı |
+| [0018](0018-riverpod-state-management.md) | Flutter durum yönetimi Riverpod | Kabul | Öneri |
+| [0019](0019-local-admin-channel.md) | Masaüstü ↔ yerel servis yönetim kanalı | Kabul | Öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.
