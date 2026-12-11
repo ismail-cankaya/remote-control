@@ -6,8 +6,8 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 1 tamamlandı (yerelde `main`'e merge edildi, push edilmedi; elle demo bekliyor) — sıradaki: Faz 2 |
-| Aktif branch | `main` (yerel) |
+| Aktif faz | Faz 2 — 📝 Plan hazır, onay bekleniyor |
+| Aktif branch | `phase-2-pc-panel` |
 | Son güncelleme | 2026-12-11 |
 
 ## Faz Durumları
@@ -15,8 +15,8 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | Faz | Ad | Branch | Durum |
 |---|---|---|---|
 | 0 | [Temel iskelet](phases/phase-0-skeleton.md) | `phase-0-skeleton` | ✅ Tamamlandı (merge edildi) |
-| 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | ✅ Tamamlandı (yerelde merge edildi, push bekliyor) |
-| 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | ⏳ Bekliyor |
+| 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | ✅ Tamamlandı (merge edildi) |
+| 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | 📝 Plan hazır |
 | 3 | [PC dosya yönetimi](phases/phase-3-pc-files.md) | `phase-3-pc-files` | ⏳ Bekliyor |
 | 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ⏳ Bekliyor |
 | 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | ⏳ Bekliyor |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-1-connection` |
-| **Durum** | ✅ Tamamlandı — yerelde `main`'e merge edildi (2026-12-11); **push edilmedi** (kullanıcı kararı). Elle demo kullanıcıda. |
+| **Durum** | ✅ Tamamlandı — `main`'e merge edildi ve push edildi (2026-12-11, `6e2629d`). Elle demo kullanıcıda. |
 | **Projeler** | `protocol`, `windows-agent`, `packages/rc_core`, `packages/rc_ui`, `mobile-app`, `desktop-app` |
 
 ## Amaç

@@ -23,5 +23,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0017](0017-sas-pairing-for-manual-code-entry.md) | Elle kod girişinde SAS ile eşleştirme | Kabul | Kullanıcı |
 | [0018](0018-riverpod-state-management.md) | Flutter durum yönetimi Riverpod | Kabul | Öneri |
 | [0019](0019-local-admin-channel.md) | Masaüstü ↔ yerel servis yönetim kanalı | Kabul | Öneri |
+| [0020](0020-service-session-helper-ipc.md) | Servis ↔ `rc-session` IPC ve yaşam döngüsü | Önerildi | Öneri |
+| [0021](0021-pc-control-actions.md) | PC kontrol eylemleri (güç, işlemler, yetenekler) | Önerildi | Öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

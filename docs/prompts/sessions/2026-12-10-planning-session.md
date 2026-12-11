@@ -106,3 +106,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > phase-1-connection dalını yerelde main'e merge et, ama şimdilik hiçbir şeyi push etme (ne main'i ne de dalı).
 
 **Sonuç:** Faz 1 belgeleri "tamamlandı, yerelde merge edildi, push edilmedi" olarak güncellendi; `phase-1-connection` yerelde `main`'e fast-forward ile merge edildi. `main` ve dal push edilmedi.
+
+### 22 (2026-12-11)
+> Yerelde main'e merge ettiğin phase-1-connection işini artık origin'e push et. Kaldığın yerden devam et, sonraki fazla devam et.
+
+**Sonuç:** `main` (`6e2629d`) ve `phase-1-connection` `origin`'e push edildi. `phase-2-pc-panel` dalı açıldı; ADR-0020 (servis ↔ `rc-session` IPC) ve ADR-0021 (PC kontrol eylemleri) önerildi; Faz 2 ayrıntılı planı (11 görev) yazıldı, kullanıcı onayı bekleniyor.
