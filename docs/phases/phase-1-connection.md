@@ -194,7 +194,7 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - Hatalar: `ErrNoSession`, `ErrExpired`, `*WrongSecretError{Remaining int}`, `ErrTooManyAttempts`, `ErrBusy`, `ErrRejected`, `ErrBadState`.
   - Kurallar: deneme sayacı oturuma aittir; yanlış sır ve yanlış kod aynı sayaçtan düşer; reddetme ve `Confirm` zaman aşımı oturumu geçersiz kılar; QR sırrı `Begin`'i, kod `Claim`'i açmaz.
 
-- [ ] **Adım 1: Başarısız testler** (sahte saat + sabit rastgele okuyucu):
+- [x] **Adım 1: Başarısız testler** (sahte saat + sabit rastgele okuyucu):
   - `TestClaimWithQRSecret`, `TestClaimRejectsCode` (kod `Claim`'de geçmez), `TestBeginRejectsQRSecret`.
   - `TestFiveWrongAttemptsInvalidate` (kalan 4,3,2,1,0; 6. denemede doğru kod → `ErrTooManyAttempts`).
   - `TestExpiresAfterFiveMinutes` (4:59 geçerli, 5:00 `ErrExpired`).
@@ -202,8 +202,8 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `TestBeginWhileSASPendingIsBusy`, `TestRevealBeforeBeginIsBadState`.
   - `TestSASFlowMatchesVector` (rastgele okuyucu `basic` vektörünün Na'sını verir → SAS vektörle aynı).
   - `TestRejectInvalidatesSession`, `TestConfirmContextTimeoutInvalidates`, `TestEventsEmitted`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./internal/pairing` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): eşleştirme durum makinesi (QR sırrı ve SAS)`
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./internal/pairing` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): eşleştirme durum makinesi (QR sırrı ve SAS)`
 
 ---
 

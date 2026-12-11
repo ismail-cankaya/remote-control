@@ -50,6 +50,9 @@
 ### `internal/pairing`
 
 - **`sas.go`:** `Commitment(na)` ve `SAS(na, nc, fingerprint, clientID)` — `protocol/README.md` §6'nın birebir uygulaması; `protocol/vectors/sas/` vektörleriyle (Python başvurusu ve Dart ile aynı) test edilir.
+- **`manager.go` — `Manager`:** Ajandaki tek eşleştirme oturumu (ağdan bağımsız; saat ve rastgele kaynağı enjekte edilir). `Start` 6 haneli kod (`crypto/rand`, düzgün dağılım) + 32 baytlık QR sırrı üretir, önceki oturumu bitirir. `Claim` yalnız QR sırrını, `Begin` yalnız kodu kabul eder (ADR-0017: kodu ele geçiren SAS'ı atlayamaz). Sırlar sabit zamanlı karşılaştırılır; hatalı denemeler **oturumun** sayacından düşer (5 → oturum biter, yeniden bağlanmak sıfırlamaz). Süre 5 dk; bitmiş oturum sonraki çağrılara nedenini (`ErrExpired`, `ErrTooManyAttempts`, `ErrNoSession`) döner.
+- **`Flow`:** `Begin`'in döndürdüğü SAS akışı; yalnız onu başlatan bağlantı ilerletir. `Reveal(nc)` Na'yı açıklar, SAS'ı hesaplar, `sasPending` olayı yayar. `Confirm(ctx)` PC kararını (`Manager.Decide`) bekler — karar önce gelirse 1 tamponlu kanalda saklanır; ret, `ctx` zaman aşımı, `Cancel`/`Start` oturumu bitirir. `Abort` bağlantı kopunca çağrılır; eski bir akış yeni oturumu etkilemez (`m.sess != f.s` denetimi).
+- **Olaylar:** `Events()` tek tüketicili, 64 tamponlu kanal (yönetim kanalı tüketir; dolarsa olay düşer, eşleştirme hiç bloklanmaz).
 
 ### `cmd/rc-service`
 
@@ -112,3 +115,4 @@
 | 2026-12-11 | Faz 1 / Task 2 | Derinlik sınırı, kodlayıcı doğrulaması, `error.data: null`, fuzz testi, SAS/taahhüt |
 | 2026-12-11 | Faz 1 / Task 4 | secdir: korumalı veri klasörü, bağlantıya karşı log, olay günlüğü; debug yönetici ister |
 | 2026-12-11 | Faz 1 / Task 5 | Kimlik (sertifika + DPAPI anahtar), yönetim token'ı, eşleşmiş cihaz deposu, ayarlar |
+| 2026-12-11 | Faz 1 / Task 6 | Eşleştirme durum makinesi: QR sırrı/kod ayrımı, deneme sayacı, SAS akışı ve PC onayı |
