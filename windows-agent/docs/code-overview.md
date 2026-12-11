@@ -63,8 +63,8 @@
 ### `internal/service`
 
 - **`handler.Execute`** — Windows servis yöneticisinin çağırdığı yaşam döngüsü: `StartPending` → worker'ı goroutine'de başlat → `Running` ("servis başladı" + sürüm logu) → `Stop`/`Shutdown` gelince `StopPending`, `ctx` iptal, worker'ın dönmesini bekle, "servis durdu". Worker kendiliğinden hatayla dönerse çıkış kodu 1 (servis yöneticisi kurtarma ayarına göre yeniden başlatır).
-- **`Worker`** — `func(ctx, log) error`: servisin asıl işi için bağlanma noktası. Faz 0'da `Idle` (yalnız bekler); Faz 1'de ağ dinleyicisi buraya girer. Bu ayrım sayesinde yaşam döngüsü, Windows servis yöneticisi olmadan birim testlerle denenebiliyor (`handler_test.go`).
-- **`Install`** — otomatik başlangıç, görünen ad/açıklama, kurtarma: hata halinde 5 sn sonra yeniden başlat (3 kez, sayaç 24 saatte sıfırlanır), ardından başlatır. `SetRecoveryActionsOnNonCrashFailures(true)` da ayarlanır: worker hatayla dönünce `Execute` çıkış kodu 1 ile *temiz* durur ve bu bayrak olmadan servis yöneticisi yeniden başlatmaz. **`Uninstall`** — durdurur (en fazla 15 sn bekler) ve siler. `ErrAccessDenied`, `ErrAlreadyInstalled`, `ErrNotInstalled` tipli hataları döner.
+- **`Worker`** — `func(ctx, log) error`: servisin asıl işi; Faz 1'den itibaren `agent.Run`. Durdurmada worker en fazla 10 sn beklenir (aşılırsa çıkış 1); durdurma istenmeden dönen worker — `nil` dahil — hatadır (çıkış 1 → kurtarma yeniden başlatır). Bu ayrım sayesinde yaşam döngüsü, Windows servis yöneticisi olmadan birim testlerle denenebiliyor (`handler_test.go`).
+- **`Install`** — otomatik başlangıç, görünen ad/açıklama, kurtarma: hata halinde 5 sn sonra yeniden başlat (3 kez, sayaç 24 saatte sıfırlanır), ardından başlatır. `SetRecoveryActionsOnNonCrashFailures(true)` da ayarlanır: worker hatayla dönünce `Execute` çıkış kodu 1 ile *temiz* durur ve bu bayrak olmadan servis yöneticisi yeniden başlatmaz. Ardından güvenlik duvarına gelen kural ekler (`Remote Control Agent`, TCP `<port>`, **yalnız Private profil**, program = exe). Başlatmadan önceki bir adım başarısız olursa servis kaydı ve kural geri alınır. **`Uninstall`** — durdurur (en fazla 15 sn bekler), siler, kuralı ve olay günlüğü kaynağını kaldırır. Yalnız `ERROR_SERVICE_DOES_NOT_EXIST` → `ErrNotInstalled`; servis zamanında durmazsa veya silinmek üzere işaretliyse `ErrMarkedForDelete` ("bilgisayarı yeniden başlatın"). Tipli hatalar: `ErrAccessDenied`, `ErrAlreadyInstalled`, `ErrNotInstalled`, `ErrMarkedForDelete`.
 - **Bilinen sınırlama:** `Install`/`Uninstall` yönetici yetkisi ister; birim testleri yoktur, elle doğrulanır (Faz 0 Task 6 Adım 6).
 
 ### `internal/paths`, `internal/logging`
@@ -105,6 +105,20 @@
 
 - **`PrimaryIPv4()`:** varsayılan rotanın yerel adresi (`192.0.2.1`'e UDP "bağlantısı" — paket gönderilmez); loopback/link-local ise hata. QR URI'deki `host` budur.
 
+### `internal/agent`
+
+- **`Run(ctx, log, opt)`** — servisin worker'ı. Sıra: `secdir.Ensure` → `config.Load` → kimlik → eşleşmiş cihaz deposu → yönetim token'ı → dinleyiciler (dış: `tls.Listen`, TLS ≥ 1.2, varsayılan `:47800`; yönetim: **yalnız loopback** — başka adres verilirse başlamaz) → `AdminServer.Run` (olay yayını) → mDNS (hata yalnız uyarı: elle IP ile ekleme yine çalışır) → `OnReady`.
+- **Kapanış:** `http.Server.BaseContext` ajan bağlamından türer; WebSocket'e yükseltilen bağlantılar `Shutdown` tarafından izlenmediği için bu sayede onlar da iptalde kapanır. `Shutdown` 5 sn ile sınırlı.
+- **`OSVersion()`** — kayıt defterinden "Windows 11 Pro (26200)"; `ProductName` Windows 11'de de "Windows 10" yazdığı için derleme ≥ 22000 ise düzeltilir.
+
+### `internal/discovery`
+
+- **`Announce`** — `github.com/libp2p/zeroconf/v2` (bakımı süren çatal; `grandcat/zeroconf` 2019 tarihli bağımlılıklar getirdiği için seçilmedi) ile `_rcontrol._tcp`; örnek adı = cihaz adı (63 bayta kırpılır). **`TXT`** — `v`, `id`, `name`, `platform=windows`, `fp`; her dize ≤ 255 bayt, UTF-8 karakter sınırında kırpılır.
+
+### `cmd/rc-testagent` (yalnız geliştirme)
+
+- Ajanı servis olmadan, geçerli kullanıcının klasöründe çalıştırır (`secdir` sahiplik denetimi kullanıcıya izin verir). Varsayılan `127.0.0.1` dinler (0.0.0.0 güvenlik duvarı izni penceresi açardı), mDNS kapalı. Hazır olunca tek satır JSON (`port`, `adminPort`, `fingerprint`, `code`, `qrSecret`, `adminToken`…) yazar; `--auto-approve` SAS'ı PC adına onaylar; stdin kapanınca durur. `rc_core` birlikte çalışma testi bunu kullanır.
+
 ### `internal/identity`
 
 - **`LoadOrCreate(dir)`:** `device.json` (`deviceId` UUID v4, `deviceName` = bilgisayar adı), `cert.pem` (ECDSA P-256, kendinden imzalı, CN `rcontrol-<deviceId>`, 20 yıl), `key.dpapi` (PKCS#8 özel anahtar, **makine kapsamlı DPAPI** ile şifreli — debug/test kullanıcısı ve SYSTEM aynı dosyayı çözebilir; dosyanın kendisini secdir DACL'si korur). Parmak izi = SHA-256(DER).
@@ -141,3 +155,4 @@
 | 2026-12-11 | Faz 1 / Task 6 | Eşleştirme durum makinesi: QR sırrı/kod ayrımı, deneme sayacı, SAS akışı ve PC onayı |
 | 2026-12-11 | Faz 1 / Task 7 | TLS WebSocket kontrol sunucusu: hello kapısı, eşleştirme metotları, device.info, iptal |
 | 2026-12-11 | Faz 1 / Task 8 | Yerel yönetim kanalı (eşleştirme başlatma/onay/iptal, cihaz listesi), QR URI, PrimaryIPv4 |
+| 2026-12-11 | Faz 1 / Task 9 | agent.Run birleştirmesi, mDNS, güvenlik duvarı, servis sağlamlaştırma, rc-testagent |

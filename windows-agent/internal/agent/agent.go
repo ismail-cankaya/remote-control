@@ -1,0 +1,171 @@
+// Package agent, ajanın parçalarını birleştirir: güvenli veri klasörü, ayarlar, kimlik,
+// eşleşmiş cihazlar, kontrol ve yönetim dinleyicileri, mDNS duyurusu.
+package agent
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"time"
+
+	"golang.org/x/sys/windows/registry"
+
+	"remotecontrol/windows-agent/internal/config"
+	"remotecontrol/windows-agent/internal/discovery"
+	"remotecontrol/windows-agent/internal/identity"
+	"remotecontrol/windows-agent/internal/netutil"
+	"remotecontrol/windows-agent/internal/pairing"
+	"remotecontrol/windows-agent/internal/secdir"
+	"remotecontrol/windows-agent/internal/server"
+	"remotecontrol/windows-agent/internal/store"
+	"remotecontrol/windows-agent/internal/version"
+)
+
+// Options, ajanın çalışma ayarlarıdır. Boş adresler config.json'dan gelir.
+type Options struct {
+	DataDir        string
+	SecDir         secdir.Options
+	ListenAddr     string // varsayılan ":<port>"
+	AdminAddr      string // varsayılan "127.0.0.1:<adminPort>"; loopback olmak zorunda
+	DisableMDNS    bool
+	ConfirmTimeout time.Duration
+	OnReady        func(Ready) // dinleyiciler açıldıktan sonra çağrılır
+}
+
+// Ready, dinleyiciler açıldığında bildirilen bilgilerdir (rc-testagent ve testler için).
+type Ready struct {
+	Port, AdminPort int
+	Identity        *identity.Identity
+	AdminToken      string
+	Pairing         *pairing.Manager
+}
+
+// Run, ctx iptal edilene kadar ajanı çalıştırır; iptalde dinleyicileri ve açık bağlantıları
+// en fazla 5 sn içinde kapatıp nil döner. Başlangıç hataları hemen döner.
+func Run(ctx context.Context, log *slog.Logger, opt Options) error {
+	if err := secdir.Ensure(opt.DataDir, opt.SecDir); err != nil {
+		return err
+	}
+	cfg, err := config.Load(filepath.Join(opt.DataDir, "config.json"))
+	if err != nil {
+		return err
+	}
+	id, err := identity.LoadOrCreate(opt.DataDir)
+	if err != nil {
+		return err
+	}
+	st, err := store.Open(filepath.Join(opt.DataDir, "paired.json"))
+	if err != nil {
+		return err
+	}
+	adminToken, err := identity.LoadOrCreateAdminToken(opt.DataDir)
+	if err != nil {
+		return err
+	}
+	listenAddr := opt.ListenAddr
+	if listenAddr == "" {
+		listenAddr = ":" + strconv.Itoa(cfg.Port)
+	}
+	adminAddr := opt.AdminAddr
+	if adminAddr == "" {
+		adminAddr = "127.0.0.1:" + strconv.Itoa(cfg.AdminPort)
+	}
+	if host, _, err := net.SplitHostPort(adminAddr); err != nil || !net.ParseIP(host).IsLoopback() {
+		return fmt.Errorf("yönetim kanalı yalnız loopback adresine bağlanabilir: %q", adminAddr)
+	}
+
+	ln, err := tls.Listen("tcp", listenAddr, &tls.Config{Certificates: []tls.Certificate{id.Cert}, MinVersion: tls.VersionTLS12})
+	if err != nil {
+		return fmt.Errorf("dış kanal dinlenemedi (%s): %w", listenAddr, err)
+	}
+	aln, err := net.Listen("tcp", adminAddr)
+	if err != nil {
+		ln.Close()
+		return fmt.Errorf("yönetim kanalı dinlenemedi (%s): %w", adminAddr, err)
+	}
+	port := ln.Addr().(*net.TCPAddr).Port
+
+	pm := pairing.NewManager(id.Fingerprint, time.Now, rand.Reader)
+	control := server.NewControlServer(server.ControlDeps{
+		ID: id, Store: st, Pairing: pm, Log: log, AppVersion: version.Version,
+		OSVersion: OSVersion(), ConfirmTimeout: opt.ConfirmTimeout,
+	})
+	admin := server.NewAdminServer(server.AdminDeps{
+		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
+		Port: port, HostIP: netutil.PrimaryIPv4, Log: log,
+	})
+
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı
+	// runCtx'ten türediği için iptalde onlar da kapanır.
+	base := func(net.Listener) context.Context { return runCtx }
+	servers := []*http.Server{
+		{Handler: control.Handler(), BaseContext: base, ReadHeaderTimeout: 10 * time.Second},
+		{Handler: admin.Handler(), BaseContext: base, ReadHeaderTimeout: 10 * time.Second},
+	}
+	errc := make(chan error, 2)
+	for i, l := range []net.Listener{ln, aln} {
+		go func(s *http.Server, l net.Listener) {
+			if err := s.Serve(l); !errors.Is(err, http.ErrServerClosed) {
+				errc <- err
+			}
+		}(servers[i], l)
+	}
+	go admin.Run(runCtx)
+	if !opt.DisableMDNS {
+		go func() {
+			info := discovery.Info{DeviceID: id.DeviceID, Name: id.DeviceName, Fingerprint: id.FingerprintHex()}
+			if err := discovery.Announce(runCtx, info, port); err != nil {
+				log.Warn("mDNS duyurusu başlatılamadı (elle IP ile ekleme çalışır)", "err", err)
+			}
+		}()
+	}
+	log.Info("ajan dinliyor", "port", port, "adminAddr", aln.Addr().String(), "deviceId", id.DeviceID, "fingerprint", id.FingerprintHex())
+	if opt.OnReady != nil {
+		opt.OnReady(Ready{Port: port, AdminPort: aln.Addr().(*net.TCPAddr).Port, Identity: id, AdminToken: adminToken, Pairing: pm})
+	}
+
+	var runErr error
+	select {
+	case <-ctx.Done():
+	case runErr = <-errc:
+		log.Error("dinleyici durdu", "err", runErr)
+	}
+	cancel()
+	shutCtx, shutCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer shutCancel()
+	for _, s := range servers {
+		_ = s.Shutdown(shutCtx)
+	}
+	return runErr
+}
+
+// OSVersion, "Windows 11 Pro (26200)" biçiminde sürüm metni döner.
+func OSVersion() string {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows NT\CurrentVersion`, registry.QUERY_VALUE)
+	if err != nil {
+		return "Windows"
+	}
+	defer k.Close()
+	name, _, _ := k.GetStringValue("ProductName")
+	build, _, _ := k.GetStringValue("CurrentBuild")
+	if b, err := strconv.Atoi(build); err == nil && b >= 22000 {
+		name = strings.Replace(name, "Windows 10", "Windows 11", 1) // ProductName Windows 11'de de "Windows 10" der
+	}
+	if name == "" {
+		name = "Windows"
+	}
+	if build != "" {
+		name += " (" + build + ")"
+	}
+	return name
+}

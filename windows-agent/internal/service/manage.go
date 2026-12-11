@@ -18,6 +18,8 @@ var (
 	ErrAlreadyInstalled = errors.New("servis zaten kurulu")
 	// ErrNotInstalled: bu adla kayıtlı servis yok.
 	ErrNotInstalled = errors.New("servis kurulu değil")
+	// ErrMarkedForDelete: servis silinmek üzere işaretli; yeniden başlatma gerekir.
+	ErrMarkedForDelete = errors.New("servis silinmek üzere işaretli")
 )
 
 func connect() (*mgr.Mgr, error) {
@@ -29,8 +31,10 @@ func connect() (*mgr.Mgr, error) {
 }
 
 // Install, exePath'i otomatik başlayan bir servis olarak kaydeder, hata halinde
-// 5 sn sonra yeniden başlatma (3 kez) ayarlar ve servisi başlatır.
-func Install(exePath string) error {
+// 5 sn sonra yeniden başlatma (3 kez) ayarlar, güvenlik duvarında port için (yalnız Private)
+// gelen kural açar ve servisi başlatır. Başlatmadan önceki bir adım başarısız olursa
+// servis kaydı geri alınır.
+func Install(exePath string, port int) (err error) {
 	m, err := connect()
 	if err != nil {
 		return err
@@ -50,10 +54,20 @@ func Install(exePath string) error {
 	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
 		return ErrAccessDenied
 	}
+	if errors.Is(err, windows.ERROR_SERVICE_MARKED_FOR_DELETE) {
+		return ErrMarkedForDelete
+	}
 	if err != nil {
 		return fmt.Errorf("servis oluşturulamadı: %w", err)
 	}
 	defer s.Close()
+	started := false
+	defer func() {
+		if err != nil && !started {
+			_ = s.Delete() // yarım kurulum bırakma
+			_ = runNetsh(firewallArgs("delete", 0, ""))
+		}
+	}()
 	// Başlangıç hataları (örn. güvenilmeyen veri klasörü) log açılamadan olay günlüğüne yazılır.
 	_ = eventlog.InstallAsEventCreate(Name, eventlog.Error|eventlog.Warning|eventlog.Info)
 
@@ -66,8 +80,13 @@ func Install(exePath string) error {
 	if err := s.SetRecoveryActionsOnNonCrashFailures(true); err != nil {
 		return fmt.Errorf("kurtarma ayarları yapılamadı: %w", err)
 	}
+	_ = runNetsh(firewallArgs("delete", 0, "")) // önceki kurulumdan kalan kural
+	if err := runNetsh(firewallArgs("add", port, exePath)); err != nil {
+		return fmt.Errorf("güvenlik duvarı kuralı eklenemedi: %w", err)
+	}
+	started = true // bundan sonra servis kurulu kalır; başlatma hatası ayrıca bildirilir
 	if err := s.Start(); err != nil {
-		return fmt.Errorf("servis kuruldu ama başlatılamadı: %w", err)
+		return fmt.Errorf("servis kuruldu ama başlatılamadı (olay günlüğüne bakın): %w", err)
 	}
 	return nil
 }
@@ -81,14 +100,17 @@ func Uninstall() error {
 	defer m.Disconnect()
 
 	s, err := m.OpenService(Name)
-	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+	switch {
+	case errors.Is(err, windows.ERROR_ACCESS_DENIED):
 		return ErrAccessDenied
-	}
-	if err != nil {
+	case errors.Is(err, windows.ERROR_SERVICE_DOES_NOT_EXIST):
 		return ErrNotInstalled
+	case err != nil:
+		return fmt.Errorf("servis açılamadı: %w", err)
 	}
 	defer s.Close()
 
+	stopped := true
 	if st, err := s.Control(svc.Stop); err == nil {
 		deadline := time.Now().Add(15 * time.Second)
 		for st.State != svc.Stopped && time.Now().Before(deadline) {
@@ -97,13 +119,21 @@ func Uninstall() error {
 				break
 			}
 		}
+		stopped = st.State == svc.Stopped
 	}
 	if err := s.Delete(); err != nil {
 		if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
 			return ErrAccessDenied
 		}
+		if errors.Is(err, windows.ERROR_SERVICE_MARKED_FOR_DELETE) {
+			return ErrMarkedForDelete
+		}
 		return fmt.Errorf("servis silinemedi: %w", err)
 	}
 	_ = eventlog.Remove(Name)
+	_ = runNetsh(firewallArgs("delete", 0, ""))
+	if !stopped {
+		return ErrMarkedForDelete // durmadığı için kayıt ancak yeniden başlatmada silinir
+	}
 	return nil
 }

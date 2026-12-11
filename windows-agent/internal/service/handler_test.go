@@ -93,3 +93,53 @@ func TestHandlerWorkerErrorExitsNonZero(t *testing.T) {
 		t.Errorf("hata loglanmadı:\n%s", logs)
 	}
 }
+
+func TestStopDeadline(t *testing.T) {
+	worker := func(ctx context.Context, _ *slog.Logger) error {
+		time.Sleep(time.Hour) // ctx'i yok sayan worker
+		return nil
+	}
+	var buf bytes.Buffer
+	h := &handler{log: slog.New(slog.NewTextHandler(&buf, nil)), worker: worker, stopTimeout: 100 * time.Millisecond}
+	req := make(chan svc.ChangeRequest, 1)
+	status := make(chan svc.Status, 10)
+	done := make(chan uint32, 1)
+	go func() { _, code := h.Execute(nil, req, status); done <- code }()
+	req <- svc.ChangeRequest{Cmd: svc.Stop}
+	select {
+	case code := <-done:
+		if code != 1 {
+			t.Fatalf("çıkış kodu = %d, want 1", code)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("durdurma süre sınırı uygulanmadı")
+	}
+	if !strings.Contains(buf.String(), "zamanında durmadı") {
+		t.Fatalf("log: %s", buf.String())
+	}
+}
+
+func TestWorkerNilReturnIsFailure(t *testing.T) {
+	worker := func(context.Context, *slog.Logger) error { return nil } // durdurma istenmeden döndü
+	code, logs, _ := runHandler(t, worker, nil)
+	if code != 1 {
+		t.Fatalf("çıkış kodu = %d, want 1 (kurtarma yeniden başlatsın)", code)
+	}
+	if !strings.Contains(logs, "beklenmedik") {
+		t.Fatalf("log: %s", logs)
+	}
+}
+
+func TestFirewallArgs(t *testing.T) {
+	add := strings.Join(firewallArgs("add", 47800, `C:\Program Files\RC\rc-service.exe`), " ")
+	for _, want := range []string{"advfirewall firewall add rule", "name=Remote Control Agent", "dir=in", "action=allow",
+		"protocol=TCP", "localport=47800", "profile=private", `program=C:\Program Files\RC\rc-service.exe`} {
+		if !strings.Contains(add, want) {
+			t.Errorf("add argümanları %q içermeli: %s", want, add)
+		}
+	}
+	del := strings.Join(firewallArgs("delete", 0, ""), " ")
+	if del != "advfirewall firewall delete rule name=Remote Control Agent" {
+		t.Errorf("delete = %s", del)
+	}
+}

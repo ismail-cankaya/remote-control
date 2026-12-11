@@ -65,4 +65,6 @@ Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
 
 - **`rc-service debug` yönetici ister** (Faz 1'den itibaren). Yöneticisiz çalıştırma veri klasörünü kullanıcı sahipli oluşturur ve servis onu güvenilmez sayardı.
 - ⚠️ **Faz 0'dan kalan veri klasörünü bir kez silin:** Faz 0'da `debug` yöneticisiz çalıştığı için `C:\ProgramData\RemoteControl` klasörünün sahibi kullanıcınızdır; Faz 1 servisi bu klasörü bilerek reddeder (olay günlüğünde "Veri klasörü güvenli değil"). Yönetici PowerShell: `Remove-Item -Recurse -Force "$env:ProgramData\RemoteControl"` (yalnız eski log içerir).
+- **Güvenlik duvarı:** `install` TCP 47800 için yalnız **Özel (Private)** ağ profilinde gelen kural ekler. Wi-Fi ağınız "Ortak" ise telefon bağlanamaz: *Ayarlar → Ağ ve İnternet → Wi-Fi → (ağ) → Ağ profili türü → Özel*.
+- **`rc-testagent`** (geliştirme): `.\bin\rc-testagent.exe --data $env:TEMP\rc-test` — servis kurmadan ajanı çalıştırır, hazır olunca JSON satırı yazar.
 - Servis başlamazsa: **Olay Görüntüleyicisi → Windows Günlükleri → Uygulama**, kaynak `RemoteControlAgent`.

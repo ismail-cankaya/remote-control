@@ -22,7 +22,7 @@ komutlar:
   install     servisi kurar ve başlatır (yönetici gerekir)
   uninstall   servisi durdurur ve kaldırır (yönetici gerekir)
   run         servis olarak çalışır (Windows servis yöneticisi kullanır)
-  debug       konsolda servis gibi çalışır; Ctrl+C ile durur
+  debug       konsolda servis gibi çalışır; Ctrl+C ile durur (yönetici gerekir)
   version     sürümü yazdırır`
 
 // parseCommand, komut satırı argümanlarından (program adı hariç) komutu çıkarır.

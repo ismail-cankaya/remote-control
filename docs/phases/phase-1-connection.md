@@ -267,14 +267,14 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - Servis sağlamlaştırma (Faz 0 ertelenen bulguları): `Execute` durdurmada 10 sn sınır (aşılırsa çıkış 1); worker durdurma istenmeden `nil` dönerse hata sayılır (çıkış 1 → kurtarma yeniden başlatır); `Install` `Create` sonrası hata olursa servisi siler; güvenlik duvarı kuralı + olay günlüğü kaynağı ekler; `Uninstall` yalnız `ERROR_SERVICE_DOES_NOT_EXIST`'i `ErrNotInstalled` sayar, durdurma zaman aşımında `ErrMarkedForDelete` ("Servis silinmek üzere işaretlendi; bilgisayarı yeniden başlatın"); `install` sırasında `ERROR_SERVICE_MARKED_FOR_DELETE` → aynı mesaj; `run` konsoldan hata verirse stderr'e de yazar.
   - `firewallArgs(op string, port int, exe string) []string` (`netsh advfirewall firewall add|delete rule …`).
 
-- [ ] **Adım 1: Başarısız testler** — `TestTXTRecord`, `TestTXTLongTurkishNameTruncatedOnRuneBoundary`; `TestStopDeadline` (worker `ctx`'i yok sayar, sınır 100 ms → çıkış 1); `TestWorkerNilReturnIsFailure`; `TestFirewallArgs` (`profile=private`, `localport=47800`, `program=` exe); `TestAgentRunStartsAndStops` (geçici klasör, port 0, `ctx` iptali → 5 sn içinde döner, dinleyiciler kapanır).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./...` PASS; `build.ps1` PASS.
-- [ ] **Adım 5: Elle doğrulama (yönetici PowerShell — kullanıcı):**
+- [x] **Adım 1: Başarısız testler** — `TestTXTRecord`, `TestTXTLongTurkishNameTruncatedOnRuneBoundary`; `TestStopDeadline` (worker `ctx`'i yok sayar, sınır 100 ms → çıkış 1); `TestWorkerNilReturnIsFailure`; `TestFirewallArgs` (`profile=private`, `localport=47800`, `program=` exe); `TestAgentRunStartsAndStops` (geçici klasör, port 0, `ctx` iptali → 5 sn içinde döner, dinleyiciler kapanır).
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./...` PASS; `build.ps1` PASS.
+- [ ] **Adım 5: Elle doğrulama (yönetici PowerShell — kullanıcı):** _(kullanıcıda; önce Faz 0'dan kalan veri klasörü silinmeli — development-setup.md)_
   1. `rc-service install` → `sc.exe query RemoteControlAgent` RUNNING; `Get-NetFirewallRule -DisplayName "Remote Control Agent" | Select Profile` → `Private`.
   2. `(Get-Acl "$env:ProgramData\RemoteControl").Sddl` → `D:P` ile başlar, `SY` ve `BA` içerir, `BU`/`AU` içermez.
   3. `Test-NetConnection localhost -Port 47800` → `TcpTestSucceeded : True`; `netstat -ano | findstr 47801` → yalnız `127.0.0.1:47801`.
   4. `uninstall` → kural silinir.
-- [ ] **Adım 6: Commit** — `feat(windows-agent): ajan birleştirme, mDNS duyurusu, güvenlik duvarı ve servis sağlamlaştırma`
+- [x] **Adım 6: Commit** — `feat(windows-agent): ajan birleştirme, mDNS duyurusu, güvenlik duvarı ve servis sağlamlaştırma`
 
 ---
 

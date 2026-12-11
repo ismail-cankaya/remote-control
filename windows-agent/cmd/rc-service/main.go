@@ -1,9 +1,11 @@
 // rc-service, uzaktan kontrol ajanının Windows servisidir (LocalSystem).
-// Faz 0: kurulur, başlar, log yazar, durur. Ağ dinleyicisi Faz 1'de eklenir.
+// Faz 1: TLS kontrol kanalı, yerel yönetim kanalı, eşleştirme ve mDNS duyurusu (agent.Run).
 package main
 
 import (
+	"context"
 	"errors"
+	"log/slog"
 	"fmt"
 	"io"
 	"os"
@@ -13,6 +15,8 @@ import (
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/eventlog"
 
+	"remotecontrol/windows-agent/internal/agent"
+	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/logging"
 	"remotecontrol/windows-agent/internal/paths"
 	"remotecontrol/windows-agent/internal/secdir"
@@ -50,7 +54,13 @@ func realMain() int {
 			fmt.Fprintln(os.Stderr, "Program yolu bulunamadı:", err)
 			return 1
 		}
-		if err := service.Install(exe); err != nil {
+		port := config.DefaultPort
+		if dir, err := paths.DataDir(); err == nil {
+			if cfg, err := config.Load(filepath.Join(dir, "config.json")); err == nil {
+				port = cfg.Port
+			}
+		}
+		if err := service.Install(exe, port); err != nil {
 			fmt.Fprintln(os.Stderr, userMessage(err))
 			return 1
 		}
@@ -79,6 +89,8 @@ func userMessage(err error) string {
 		return "Servis zaten kurulu"
 	case errors.Is(err, service.ErrNotInstalled):
 		return "Servis kurulu değil"
+	case errors.Is(err, service.ErrMarkedForDelete):
+		return "Servis silinmek üzere işaretlendi; bilgisayarı yeniden başlatın"
 	}
 	return "Hata: " + err.Error()
 }
@@ -125,8 +137,12 @@ func runService(isDebug bool) int {
 	}
 	defer closer.Close()
 
-	if err := service.Run(isDebug, log, service.Idle); err != nil {
+	worker := func(ctx context.Context, log *slog.Logger) error {
+		return agent.Run(ctx, log, agent.Options{DataDir: dataDir, SecDir: secdir.ProductionOptions()})
+	}
+	if err := service.Run(isDebug, log, worker); err != nil {
 		log.Error("servis çalıştırılamadı", "err", err)
+		reportStartupError(isDebug, "Servis çalıştırılamadı: "+err.Error())
 		return 1
 	}
 	return 0

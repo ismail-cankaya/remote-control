@@ -3,7 +3,9 @@ package service
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"time"
 
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/debug"
@@ -18,7 +20,7 @@ const (
 )
 
 // Worker, servisin asıl işidir. ctx servis durdurulunca iptal edilir; Worker o zaman dönmelidir.
-// Faz 1'de ağ dinleyicisi burada çalışacak.
+// Faz 1'den itibaren agent.Run.
 type Worker func(ctx context.Context, log *slog.Logger) error
 
 // Idle, ctx iptal edilene kadar bekleyen Worker'dır (Faz 0).
@@ -37,13 +39,17 @@ func Run(isDebug bool, log *slog.Logger, worker Worker) error {
 }
 
 type handler struct {
-	log    *slog.Logger
-	worker Worker
+	log         *slog.Logger
+	worker      Worker
+	stopTimeout time.Duration // durdurmada worker'ı bekleme sınırı
 }
 
 // Execute, svc.Handler arayüzünü uygular.
 func (h *handler) Execute(_ []string, req <-chan svc.ChangeRequest, status chan<- svc.Status) (bool, uint32) {
 	status <- svc.Status{State: svc.StartPending}
+	if h.stopTimeout == 0 {
+		h.stopTimeout = 10 * time.Second
+	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -60,21 +66,27 @@ func (h *handler) Execute(_ []string, req <-chan svc.ChangeRequest, status chan<
 			case svc.Interrogate:
 				status <- c.CurrentStatus
 			case svc.Stop, svc.Shutdown:
-				status <- svc.Status{State: svc.StopPending}
+				status <- svc.Status{State: svc.StopPending, WaitHint: uint32(h.stopTimeout.Milliseconds())}
 				cancel()
-				if err := <-done; err != nil {
-					h.log.Error("worker hatayla durdu", "err", err)
+				select {
+				case err := <-done:
+					if err != nil {
+						h.log.Error("worker hatayla durdu", "err", err)
+					}
+				case <-time.After(h.stopTimeout):
+					h.log.Error("worker zamanında durmadı", "sınır", h.stopTimeout)
+					return false, 1
 				}
 				h.log.Info("servis durdu")
 				return false, 0
 			}
 		case err := <-done:
-			if err != nil {
-				h.log.Error("worker beklenmedik şekilde durdu", "err", err)
-				return false, 1
+			// Durdurma istenmeden dönen worker (nil dahil) hatadır: çıkış 1 → kurtarma yeniden başlatır.
+			if err == nil {
+				err = errors.New("worker durdurma istenmeden döndü")
 			}
-			h.log.Info("servis durdu")
-			return false, 0
+			h.log.Error("worker beklenmedik şekilde durdu", "err", err)
+			return false, 1
 		}
 	}
 }
