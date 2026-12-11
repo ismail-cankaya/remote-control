@@ -105,11 +105,11 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `Encode(m Message) ([]byte, error)` geçersiz mesajda `ErrInvalidMessage` sarar; `error.data` `null` ise yazılmaz.
   - `pairing.Commitment(na []byte) [32]byte`; `pairing.SAS(na, nc []byte, fingerprint [32]byte, clientID string) string` (6 hane, baştaki sıfırlarla).
 
-- [ ] **Adım 1: Başarısız testler** — vektör sayıları (12/21); `TestEncodeRejectsInvalid` (id −5, id 2^53, boş method, `Params: json.RawMessage("[1]")`, boş event); `TestErrorDataNullOmitted`; `TestSASVectors` ve `TestCommitmentVectors` (`protocol/vectors/sas/*.json`); `jsonEqual` `UseNumber` ile karşılaştırır (Faz 0 küçük bulgusu).
-- [ ] **Adım 2:** `go test ./internal/...` → FAIL (yeni vektörler + tanımsız `pairing`).
-- [ ] **Adım 3:** Uygula; `FuzzDecode` ekle (çözülebilen her mesaj yeniden kodlanabilir, panik yok; tohumlar = tüm vektörler).
-- [ ] **Adım 4:** `go test ./...` PASS; `go test ./internal/protocol -fuzz FuzzDecode -fuzztime 30s` → bulgu yok.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): protokol sınırları, kodlayıcı doğrulaması ve SAS`
+- [x] **Adım 1: Başarısız testler** — vektör sayıları (12/21); `TestEncodeRejectsInvalid` (id −5, id 2^53, boş method, `Params: json.RawMessage("[1]")`, boş event); `TestErrorDataNullOmitted`; `TestSASVectors` ve `TestCommitmentVectors` (`protocol/vectors/sas/*.json`); `jsonEqual` `UseNumber` ile karşılaştırır (Faz 0 küçük bulgusu).
+- [x] **Adım 2:** `go test ./internal/...` → FAIL (yeni vektörler + tanımsız `pairing`).
+- [x] **Adım 3:** Uygula; `FuzzDecode` ekle (çözülebilen her mesaj yeniden kodlanabilir, panik yok; tohumlar = tüm vektörler).
+- [x] **Adım 4:** `go test ./...` PASS; `go test ./internal/protocol -fuzz FuzzDecode -fuzztime 30s` → bulgu yok.
+- [x] **Adım 5: Commit** — `feat(windows-agent): protokol sınırları, kodlayıcı doğrulaması ve SAS`
 
 ---
 

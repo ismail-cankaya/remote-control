@@ -42,7 +42,14 @@
 - **`Decode`:** Önce `map[string]json.RawMessage`'a çözer — alanın *var olup olmadığını* (`result: null` ile `result` yok farkı) ayırt etmenin yolu budur. Sonra `protocol/README.md` §2'deki sırayı uygular.
 - **`id` doğrulaması:** `json.Decoder.UseNumber()` + `strconv.ParseInt` — `1.5`, `1e3`, negatif ve 2^53−1 üstü değerleri reddeder; float64'e dönüşüm olmadığı için büyük id'ler kayıpsızdır.
 - **Hatalar:** Tüm doğrulama hataları `ErrInvalidMessage`'ı sarmalar (`errors.Is(err, ErrInvalidMessage)`), mesaj kısmı Türkçe açıklama taşır. Hata kodu sabitleri `Code…` adlarıyla `errors.go`'da.
-- **`Encode`:** Kanonik biçim — istekte `params`, olayda `data` boşsa `{}`; yanıtta `Result` boşsa `null`; hata `data`'sı `omitempty`.
+- **`Encode`:** Kanonik biçim — istekte `params`, olayda `data` boşsa `{}`; yanıtta `Result` boşsa `null`; hata `data`'sı yoksa veya `null` ise yazılmaz. Önce `validate`: id aralığı, boş `method`/`event`/`error.code`, nesne olmayan `params`/`data`, geçersiz JSON `result` → `ErrInvalidMessage` (geçersiz mesaj ağa hiç çıkmaz).
+- **Sınırlar (`limits.go`):** `MaxMessageBytes` (1 MiB, WebSocket okuma sınırında kullanılır), `MaxDepth` (64). `checkDepth` ham baytta dize dışındaki `{`/`[` sayar ve `json.Unmarshal`'dan **önce** çalışır — Dart da aynı algoritmayı kullanır, böylece iki dil aynı girdide aynı kararı verir (Faz 0 gözden geçirmesi, Önemli #3).
+- **`error.data: null`:** Çözücü alan yokmuş gibi işler (Dart ile aynı kanonik çıktı).
+- **Fuzz:** `FuzzDecode` — çözülen her mesaj yeniden kodlanıp çözülebilmeli, panik yok. Çalıştırma: `go test ./internal/protocol -run '^$' -fuzz FuzzDecode -fuzztime 30s`.
+
+### `internal/pairing`
+
+- **`sas.go`:** `Commitment(na)` ve `SAS(na, nc, fingerprint, clientID)` — `protocol/README.md` §6'nın birebir uygulaması; `protocol/vectors/sas/` vektörleriyle (Python başvurusu ve Dart ile aynı) test edilir.
 
 ### `cmd/rc-service`
 
@@ -78,3 +85,4 @@
 | 2026-12-11 | Faz 0 / Task 5 | Go modülü, protokol zarfı, sürüm, rc-session taslağı, build.ps1 |
 | 2026-12-11 | Faz 0 / Task 6 | rc-service: Windows servisi, kurulum/kaldırma, yollar, loglama |
 | 2026-12-11 | Faz 0 / gözden geçirme | `null` error alanları geçersiz; çökmesiz hatalarda da yeniden başlatma |
+| 2026-12-11 | Faz 1 / Task 2 | Derinlik sınırı, kodlayıcı doğrulaması, `error.data: null`, fuzz testi, SAS/taahhüt |

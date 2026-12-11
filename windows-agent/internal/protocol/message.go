@@ -69,6 +69,9 @@ func invalid(format string, args ...any) error {
 
 // Decode, ham JSON'u bir Message'a çözer. Sınıflandırma sırası protocol/README.md §2'dedir.
 func Decode(raw []byte) (Message, error) {
+	if err := checkDepth(raw); err != nil {
+		return Message{}, err
+	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &fields); err != nil || fields == nil {
 		return Message{}, invalid("kök değer JSON nesnesi olmalı")
@@ -179,7 +182,9 @@ func decodeError(raw json.RawMessage) (*Error, error) {
 	if e.Message, ok = decodeString(fields["message"]); !ok {
 		return nil, invalid("error.message string olmalı")
 	}
-	e.Data = fields["data"]
+	if data, ok := fields["data"]; ok && string(bytes.TrimSpace(data)) != "null" {
+		e.Data = data // "data": null alan yokmuş gibi işlenir (§2)
+	}
 	return &e, nil
 }
 
@@ -194,7 +199,11 @@ func decodeString(raw json.RawMessage) (string, bool) {
 }
 
 // Encode, mesajı kanonik JSON biçimine kodlar (protocol/README.md §2, "Kodlayıcı").
+// Geçersiz mesajı kodlamayı reddeder: hata ErrInvalidMessage'ı sarar.
 func Encode(m Message) ([]byte, error) {
+	if err := validate(m); err != nil {
+		return nil, err
+	}
 	switch m.Kind {
 	case KindRequest:
 		return json.Marshal(struct {
@@ -212,20 +221,70 @@ func Encode(m Message) ([]byte, error) {
 			Result json.RawMessage `json:"result"`
 		}{m.ID, result})
 	case KindError:
-		if m.Error == nil {
-			return nil, invalid("KindError mesajında Error nil")
+		e := *m.Error
+		if string(bytes.TrimSpace(e.Data)) == "null" {
+			e.Data = nil
 		}
 		return json.Marshal(struct {
 			ID    int64  `json:"id"`
 			Error *Error `json:"error"`
-		}{m.ID, m.Error})
-	case KindEvent:
+		}{m.ID, &e})
+	default: // KindEvent (validate bilinmeyen türü reddeder)
 		return json.Marshal(struct {
 			Event string          `json:"event"`
 			Data  json.RawMessage `json:"data"`
 		}{m.Event, orEmptyObject(m.Data)})
 	}
-	return nil, invalid("bilinmeyen tür: %s", m.Kind)
+}
+
+func validate(m Message) error {
+	validID := m.ID >= 0 && m.ID <= maxID
+	switch m.Kind {
+	case KindRequest:
+		if !validID {
+			return invalid("geçersiz id: %d", m.ID)
+		}
+		if m.Method == "" {
+			return invalid("method boş olamaz")
+		}
+		return validObject("params", m.Params)
+	case KindResponse:
+		if !validID {
+			return invalid("geçersiz id: %d", m.ID)
+		}
+		if len(m.Result) > 0 && !json.Valid(m.Result) {
+			return invalid("result geçerli JSON değil")
+		}
+		return nil
+	case KindError:
+		if !validID {
+			return invalid("geçersiz id: %d", m.ID)
+		}
+		if m.Error == nil || m.Error.Code == "" {
+			return invalid("error.code boş olamaz")
+		}
+		if len(m.Error.Data) > 0 && !json.Valid(m.Error.Data) {
+			return invalid("error.data geçerli JSON değil")
+		}
+		return nil
+	case KindEvent:
+		if m.Event == "" {
+			return invalid("event boş olamaz")
+		}
+		return validObject("data", m.Data)
+	}
+	return invalid("bilinmeyen tür: %s", m.Kind)
+}
+
+func validObject(name string, raw json.RawMessage) error {
+	if len(raw) == 0 {
+		return nil
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &obj); err != nil || obj == nil {
+		return invalid("%s JSON nesnesi olmalı", name)
+	}
+	return nil
 }
 
 func orEmptyObject(raw json.RawMessage) json.RawMessage {
