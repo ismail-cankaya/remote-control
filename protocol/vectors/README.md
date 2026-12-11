@@ -20,4 +20,13 @@ Protokolü uygulayan her dilin (Go, Dart, Kotlin) testleri bu dosyaları okur. B
 
 - `raw` çözülmeye çalışıldığında uygulama tipli bir "geçersiz mesaj" hatası vermelidir (çökme değil).
 
-Sayılar: `valid/` = 9, `invalid/` = 15. Vektör eklenince testlerdeki sayılar da güncellenir.
+Sayılar: `valid/` = 12, `invalid/` = 21, `sas/` = 3. Vektör eklenince testlerdeki sayılar da güncellenir.
+
+## `sas/<ad>.json`
+
+```json
+{ "description": "…", "na": "<hex>", "nc": "<hex>", "fingerprint": "<hex64>", "clientId": "…", "commitment": "<hex>", "sas": "123456" }
+```
+
+- `computeCommitment(na)` = `commitment`, `computeSas(na, nc, fingerprint, clientId)` = `sas` olmalıdır ([§6](../README.md#6-sas-ve-taahhüt-algoritması)).
+- Başvuru: `python protocol/tools/sas_reference.py --check`.

@@ -1,0 +1,4 @@
+{
+  "description": "params null (nesne olmalı)",
+  "raw": "{\"id\":1,\"method\":\"a\",\"params\":null}"
+}

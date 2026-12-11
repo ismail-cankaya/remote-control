@@ -1,0 +1,19 @@
+{
+  "description": "error.data null → yok sayılır, kanonik biçimde yazılmaz",
+  "kind": "error",
+  "message": {
+    "id": 5,
+    "error": {
+      "code": "internal",
+      "message": "İç hata",
+      "data": null
+    }
+  },
+  "canonical": {
+    "id": 5,
+    "error": {
+      "code": "internal",
+      "message": "İç hata"
+    }
+  }
+}

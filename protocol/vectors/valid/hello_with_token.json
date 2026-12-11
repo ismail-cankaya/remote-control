@@ -1,0 +1,16 @@
+{
+  "description": "Token taşıyan hello isteği",
+  "kind": "request",
+  "message": {
+    "id": 1,
+    "method": "hello",
+    "params": {
+      "protocolVersion": 1,
+      "deviceId": "0b6c1f0e-7d2a-4f4e-9a51-3c2d1e0f9a8b",
+      "deviceName": "Çağrı'nın Telefonu",
+      "platform": "android",
+      "appVersion": "0.1.0",
+      "token": "q3J9xYc2V0N7m1aP5sL8dE4fG6hK0jW2zT9uR1oB3nA"
+    }
+  }
+}

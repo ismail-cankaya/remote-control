@@ -82,11 +82,11 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - §6 SAS ve taahhüt algoritması (ADR-0017 metni, bayt düzeyinde). §7 QR URI biçimi.
   - SAS vektör biçimi: `{"description","na","nc","fingerprint","clientId","commitment","sas"}` (na/nc/commitment hex, fingerprint hex64, sas 6 hane).
 
-- [ ] **Adım 1:** `protocol/README.md`'ye yukarıdaki bölümleri yaz; ad alanı tablosuna `admin.*` (Faz 1, yalnız yerel) satırını ekle.
-- [ ] **Adım 2:** `sas_reference.py` (yalnız standart kütüphane: `hashlib`, `hmac`) — `--write` vektörleri üretir, `--check` mevcut vektörleri doğrular. Girdiler sabit hex. `leading_zero` vektörü, SAS'ı `0` ile başlayan bir `clientId` aranarak bulunur; `unicode_client` `clientId` = `"telefon-Çağrı-İş"`.
-- [ ] **Adım 3:** Zarf vektörlerini yaz. `depth_64`/`depth_65` betikle üretilir (`params` içinde iç içe diziler). `id_too_large` = `9007199254740992`. `trailing_garbage` = `{"id":1,"method":"a"} x`.
-- [ ] **Adım 4:** `python protocol/tools/sas_reference.py --check` → `3/3 OK`. `vectors/README.md` sayıları: valid 12, invalid 21, sas 3.
-- [ ] **Adım 5: Commit** — `docs(protocol): Faz 1 metotları, sınırlar, SAS ve QR biçimi; test vektörleri`
+- [x] **Adım 1:** `protocol/README.md`'ye yukarıdaki bölümleri yaz; ad alanı tablosuna `admin.*` (Faz 1, yalnız yerel) satırını ekle.
+- [x] **Adım 2:** `sas_reference.py` (yalnız standart kütüphane: `hashlib`, `hmac`) — `--write` vektörleri üretir, `--check` mevcut vektörleri doğrular. Girdiler sabit hex. `leading_zero` vektörü, SAS'ı `0` ile başlayan bir `clientId` aranarak bulunur; `unicode_client` `clientId` = `"telefon-Çağrı-İş"`.
+- [x] **Adım 3:** Zarf vektörlerini yaz. `depth_64`/`depth_65` betikle üretilir (`params` içinde iç içe diziler). `id_too_large` = `9007199254740992`. `trailing_garbage` = `{"id":1,"method":"a"} x`.
+- [x] **Adım 4:** `python protocol/tools/sas_reference.py --check` → `3/3 OK`. `vectors/README.md` sayıları: valid 12, invalid 21, sas 3.
+- [x] **Adım 5: Commit** — `docs(protocol): Faz 1 metotları, sınırlar, SAS ve QR biçimi; test vektörleri`
 
 > Not: Bu commit'ten sonra Go ve Dart vektör sayısı testleri kırmızıdır; Task 2 ve 3 yeşile döndürür (iki görev de bu commit'in üzerine kurulur).
 
