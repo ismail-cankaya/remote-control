@@ -1,8 +1,8 @@
 # ADR-0020: Servis ↔ oturum yardımcısı (`rc-session`) IPC ve yaşam döngüsü
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-11
-- **Karar veren:** Öneri (kullanıcı onayı bekleniyor)
+- **Karar veren:** Öneri (kullanıcı planla birlikte onayladı)
 
 ## Bağlam
 [ADR-0005](0005-windows-agent-service-and-session-helper.md) servis (SYSTEM, Session 0) + kullanıcı oturumunda yardımcı mimarisini seçti; Faz 2'de yardımcı ilk kez iş yapar (kilitle, ses, medya tuşları, aktif pencere). İki süreç arasındaki kanal yerel olmalı ve oturumdaki başka bir süreç ne yardımcıyı ne de servisi taklit edebilmeli. Kullanıcı oturumu açılıp kapanırken, kilitlenirken ve yardımcı çökerken servis doğru yardımcıyla konuşmalı.

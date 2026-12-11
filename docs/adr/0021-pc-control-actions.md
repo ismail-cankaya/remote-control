@@ -1,8 +1,8 @@
 # ADR-0021: PC kontrol eylemlerinin uygulanışı (güç, işlemler, yetenekler)
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-11
-- **Karar veren:** Öneri (kullanıcı onayı bekleniyor; işlem sonlandırma kapsamı ve "zorla kapat" kullanıcıya soruldu)
+- **Karar veren:** Kullanıcı (işlem sonlandırma kapsamı: tüm işlemler; "zorla kapat": seçenek, varsayılan kapalı) / Öneri (geri kalanı)
 
 ## Bağlam
 Faz 2 telefondan PC'yi kapatma/yeniden başlatma/uyku/hazırda bekletme/oturumu kapatma/kilitleme, işlem sonlandırma ve sistem bilgisini getirir. PC çoğu zaman başında kimse yokken kontrol edilir; eylemler SYSTEM yetkisiyle çalışır ([ADR-0005](0005-windows-agent-service-and-session-helper.md)). Tasarım §5.5: hassas eylemler **kumandada** onaylanır, ajan ek onay istemez.
@@ -11,7 +11,7 @@ Faz 2 telefondan PC'yi kapatma/yeniden başlatma/uyku/hazırda bekletme/oturumu 
 - **Kapat / yeniden başlat:** `InitiateShutdownW` — gecikme `0…600` sn (arayüz: Hemen, 30 sn, 1 dk, 5 dk), Windows'un kendi uyarısında "Uzaktan Kontrol: <kumanda adı>" mesajı. Gecikme sürerken `power.cancel` (`AbortSystemShutdownW`) iptal eder. `force: true` açık uygulamaları kaydetmeden kapatır (`SHUTDOWN_FORCE_OTHERS`); varsayılan arayüzde **kapalı** — açık uygulama kapanmayı engellerse PC açık kalır ve kumanda bunu bilir (`power.state`).
 - **Uyku / hazırda beklet:** `SetSuspendState` yanıt gönderildikten ~1 sn sonra. Wake-on-LAN olmadığı için ([ADR-0004](0004-lan-and-vpn-only-networking.md)) arayüz "PC'yi telefondan uyandıramazsınız" uyarısı gösterir. Hazırda bekletme kapalıysa (`powercfg /h off`) yetenek `unsupported`.
 - **Oturumu kapat:** `WTSLogoffSession` (konsol oturumu). **Kilitle:** yardımcıda `LockWorkStation` ([ADR-0020](0020-service-session-helper-ipc.md)).
-- **İşlem sonlandırma:** `TerminateProcess`. Reddedilenler (`permission_denied`): PID 0 ve 4, Windows'un **kritik** işaretli işlemleri (`IsProcessCritical` — sonlandırılırsa mavi ekran), ajanın kendi süreçleri. Kapsam: **tüm oturumlardaki işlemler** (servisler dahil) — kişisel PC, eşleşmiş cihaz tam güvenilir.
+- **İşlem sonlandırma:** `TerminateProcess`. Reddedilenler (`permission_denied`): PID 0 ve 4, Windows'un **kritik** işaretli işlemleri (`IsProcessCritical` — sonlandırılırsa mavi ekran), ajanın kendi süreçleri. Kapsam: **tüm oturumlardaki işlemler** (servisler dahil) — kişisel PC, eşleşmiş cihaz tam güvenilir (**kullanıcı kararı**, 2026-12-11).
 - **Yetenekler:** `device.capabilities` her eylem için `available` | `no_session` | `unsupported` döner; oturum değişince eşleşmiş bağlantılara `device.capabilitiesChanged` olayı gider. Arayüz düğmeleri buna göre etkin/pasif olur.
 - **Sistem bilgisi:** `github.com/shirou/gopsutil/v4` (saf Go, cgo yok) + pil için `GetSystemPowerStatus`; kumanda panel açıkken `system.info`'yu 3 sn'de bir sorar (abonelik yok).
 

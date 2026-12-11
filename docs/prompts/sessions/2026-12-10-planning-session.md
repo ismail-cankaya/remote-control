@@ -111,3 +111,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Yerelde main'e merge ettiğin phase-1-connection işini artık origin'e push et. Kaldığın yerden devam et, sonraki fazla devam et.
 
 **Sonuç:** `main` (`6e2629d`) ve `phase-1-connection` `origin`'e push edildi. `phase-2-pc-panel` dalı açıldı; ADR-0020 (servis ↔ `rc-session` IPC) ve ADR-0021 (PC kontrol eylemleri) önerildi; Faz 2 ayrıntılı planı (11 görev) yazıldı, kullanıcı onayı bekleniyor.
+
+### 23 (2026-12-11)
+> (Seçimler) İşlem sonlandırma: Tüm işlemler · Zorla kapat: Seçenek, varsayılan kapalı · Plan: Onaylıyorum, tek seferde uygula
+
+**Sonuç:** ADR-0020 ve ADR-0021 kabul edildi; Faz 2 planı satır içi, TDD ve görev başına commit ile uygulanıyor.

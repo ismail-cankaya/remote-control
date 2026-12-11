@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-2-pc-panel` |
-| **Durum** | 📝 Plan hazır — kullanıcı onayı bekleniyor |
+| **Durum** | 🚧 Devam ediyor |
 | **Projeler** | `windows-agent`, `mobile-app`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -21,8 +21,8 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 
 | Konu | Öneri | Durum |
 |---|---|---|
-| Servis ↔ `rc-session` kanalı, hangi oturum, yeniden başlatma | [ADR-0020](../adr/0020-service-session-helper-ipc.md) | Önerildi |
-| Güç eylemleri, işlem sonlandırma kapsamı, yetenek bildirimi, sistem bilgisi kütüphanesi | [ADR-0021](../adr/0021-pc-control-actions.md) | Önerildi — kullanıcıya soruldu: işlem sonlandırma kapsamı, "zorla kapat" varsayılanı |
+| Servis ↔ `rc-session` kanalı, hangi oturum, yeniden başlatma | [ADR-0020](../adr/0020-service-session-helper-ipc.md) | ✅ Kabul |
+| Güç eylemleri, işlem sonlandırma kapsamı, yetenek bildirimi, sistem bilgisi kütüphanesi | [ADR-0021](../adr/0021-pc-control-actions.md) | ✅ Kabul — kullanıcı: tüm işlemler sonlandırılabilir (kritikler hariç); "zorla kapat" seçenek, varsayılan kapalı |
 | Tepsi simgesi | Faz 5'e ertelenir ("ekran izleniyor" göstergesiyle birlikte anlamlı) | Öneri |
 | Faz 1'den ertelenen küçük bulgular | Bu fazın dokunduğu yerlerde ele alınır: telefonda "Cihazı kaldır" onayı (Task 9), kumanda adı (Task 10). Diğerleri ertelenmiş kalır. | Öneri |
 
