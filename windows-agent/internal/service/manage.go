@@ -7,6 +7,7 @@ import (
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
+	"golang.org/x/sys/windows/svc/eventlog"
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
@@ -53,6 +54,8 @@ func Install(exePath string) error {
 		return fmt.Errorf("servis oluşturulamadı: %w", err)
 	}
 	defer s.Close()
+	// Başlangıç hataları (örn. güvenilmeyen veri klasörü) log açılamadan olay günlüğüne yazılır.
+	_ = eventlog.InstallAsEventCreate(Name, eventlog.Error|eventlog.Warning|eventlog.Info)
 
 	restart := mgr.RecoveryAction{Type: mgr.ServiceRestart, Delay: 5 * time.Second}
 	if err := s.SetRecoveryActions([]mgr.RecoveryAction{restart, restart, restart}, uint32((24 * time.Hour).Seconds())); err != nil {
@@ -101,5 +104,6 @@ func Uninstall() error {
 		}
 		return fmt.Errorf("servis silinemedi: %w", err)
 	}
+	_ = eventlog.Remove(Name)
 	return nil
 }

@@ -9,10 +9,13 @@ import (
 	"os"
 	"path/filepath"
 
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
+	"golang.org/x/sys/windows/svc/eventlog"
 
 	"remotecontrol/windows-agent/internal/logging"
 	"remotecontrol/windows-agent/internal/paths"
+	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/service"
 	"remotecontrol/windows-agent/internal/version"
 )
@@ -80,11 +83,36 @@ func userMessage(err error) string {
 	return "Hata: " + err.Error()
 }
 
+// reportStartupError, log dosyası açılamadan oluşan hatayı konsola ve (servis olarak
+// çalışırken) Windows olay günlüğüne yazar.
+func reportStartupError(isDebug bool, msg string) {
+	fmt.Fprintln(os.Stderr, msg)
+	if isDebug {
+		return
+	}
+	if el, err := eventlog.Open(service.Name); err == nil {
+		_ = el.Error(1, msg)
+		el.Close()
+	}
+}
+
 func runService(isDebug bool) int {
-	logDir, err := paths.LogDir()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
+	if isDebug && !windows.GetCurrentProcessToken().IsElevated() {
+		// Yöneticisiz debug, veri klasörünü kullanıcı sahipli oluşturur; servis onu güvenilmez sayar.
+		fmt.Fprintln(os.Stderr, "debug modu yönetici olarak çalıştırılmalı")
 		return 1
+	}
+	dataDir, err := paths.DataDir()
+	if err != nil {
+		reportStartupError(isDebug, err.Error())
+		return 1
+	}
+	logDir := filepath.Join(dataDir, "logs")
+	for _, dir := range []string{dataDir, logDir} {
+		if err := secdir.Ensure(dir, secdir.ProductionOptions()); err != nil {
+			reportStartupError(isDebug, "Veri klasörü güvenli değil: "+err.Error())
+			return 1
+		}
 	}
 	var extra []io.Writer
 	if isDebug {
@@ -92,7 +120,7 @@ func runService(isDebug bool) int {
 	}
 	log, closer, err := logging.Open(filepath.Join(logDir, "service.log"), extra...)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Log dosyası açılamadı:", err)
+		reportStartupError(isDebug, "Log dosyası açılamadı: "+err.Error())
 		return 1
 	}
 	defer closer.Close()

@@ -142,16 +142,16 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `secdir.OpenAppend(path string) (*os.File, error)` — `FILE_FLAG_OPEN_REPARSE_POINT` ile açar; tutamaç reparse point ise veya `NumberOfLinks > 1` ise `ErrUntrustedFile`.
   - Servis, `secdir.Ensure` veya log açma başarısızsa hatayı Windows olay günlüğüne (`eventlog`, kaynak `RemoteControlAgent`) yazar, çıkış kodu 1.
 
-- [ ] **Adım 1: Başarısız testler** (`t.TempDir()`):
+- [x] **Adım 1: Başarısız testler** (`t.TempDir()`):
   - `TestEnsureCreatesProtectedDACL` — oluşan klasörün SDDL'i `P` bayrağı ve SY/BA FA ACE'leri içerir; devralınan ACE yok.
   - `TestEnsureRejectsJunction` — `mklink /J` ile junction (yetki gerektirmez) → `ErrUntrustedDir`.
   - `TestEnsureRejectsForeignOwner` — `AllowedOwners` yalnız SYSTEM iken kullanıcının açtığı klasör → `ErrUntrustedDir`.
   - `TestOpenAppendRejectsSymlink` — dosya sembolik bağı; oluşturulamıyorsa `t.Skip("sembolik bağ oluşturulamadı: Geliştirici Modu kapalı")`.
   - `TestOpenAppendRejectsHardLink` — `os.Link` ile ikinci ad → `ErrUntrustedFile`.
   - `TestWriteFileAtomicAppliesExtraACE` — `(A;;FR;;;IU)` eklenmiş SDDL.
-- [ ] **Adım 2:** `go test ./internal/secdir` → FAIL. **Adım 3:** Uygula (`windows.SecurityDescriptorFromString`, `SetNamedSecurityInfo` + `PROTECTED_DACL_SECURITY_INFORMATION`, `GetFileInformationByHandle`). **Adım 4:** `go test ./...` PASS, `build.ps1` PASS.
-- [ ] **Adım 5:** Faz 0'daki `TestLoggingOpenCreatesDirAndAppends` yeşil kalır.
-- [ ] **Adım 6: Commit** — `feat(windows-agent): veri klasörü DACL ve bağlantıya karşı korumalı log`
+- [x] **Adım 2:** `go test ./internal/secdir` → FAIL. **Adım 3:** Uygula (`windows.SecurityDescriptorFromString`, `SetNamedSecurityInfo` + `PROTECTED_DACL_SECURITY_INFORMATION`, `GetFileInformationByHandle`). **Adım 4:** `go test ./...` PASS, `build.ps1` PASS.
+- [x] **Adım 5:** Faz 0'daki `TestLoggingOpenCreatesDirAndAppends` yeşil kalır.
+- [x] **Adım 6: Commit** — `feat(windows-agent): veri klasörü DACL ve bağlantıya karşı korumalı log`
 
 ---
 

@@ -68,7 +68,16 @@
 
 - `paths.DataDir()` → `%ProgramData%\RemoteControl` (`ProgramData` boşsa hata), `paths.LogDir()` → `…\logs`. Unicode klasör adları korunur (test: `TestDataDirUnicode`).
 - `logging.Open(path, extra...)` — klasörü oluşturur, dosyanın sonuna ekler; `extra` yazıcılara da aynı satırları gönderir.
-- **Dikkat (Faz 1):** `debug` modu normal kullanıcıyla çalışınca `%ProgramData%\RemoteControl` klasörünü o kullanıcı oluşturur. Faz 1'de bu klasöre sertifika ve token'lar konmadan önce klasör ACL'si yalnızca SYSTEM ve Administrators'a kısıtlanmalı.
+- **Log dosyası:** `logging.Open` dosyayı `secdir.OpenAppend` ile açar — log yolu sembolik bağ veya sabit bağ (hard link) ise reddeder; böylece SYSTEM yetkisiyle başka bir dosyaya yazdırılamaz.
+
+### `internal/secdir`
+
+- **Neden:** Standart kullanıcılar `%ProgramData%` altında klasör açabilir. Servis kurulmadan önce açılmış bir `RemoteControl` klasörü veya bağlantılı bir log dosyası, LocalSystem servisini saldırganın seçtiği yere yazdırmak için kullanılabilirdi (Faz 0 gözden geçirmesi, Önemli #4). Token ve sertifika bu klasörde duracağı için önce bu kapatıldı.
+- **`Ensure(path, opt)`:** Klasör yoksa `O:BA D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)` ile oluşturur (yalnız SYSTEM ve Administrators; devralma kapalı). Varsa: reparse point (junction/symlink) veya klasör değilse ya da sahibi SYSTEM/Administrators değilse `ErrUntrustedDir`; güvenilirse korumalı DACL'yi yeniden uygular. Belirteç `BA` sahibini atayamazsa (`ERROR_INVALID_OWNER`) sahipsiz SDDL ile yeniden dener.
+- **`OpenAppend(path)`:** `FILE_FLAG_OPEN_REPARSE_POINT` ile açar; tutamaç reparse point ise veya `NumberOfLinks > 1` ise `ErrUntrustedFile`.
+- **`WriteFileAtomic(path, data, extraACE)`:** Geçici dosyaya yazar, `MoveFileEx` ile yerine taşır. `extraACE` (ör. `admin.token` için `(A;;FR;;;IU)`) `SetNamedSecurityInfo` + `UNPROTECTED_DACL_SECURITY_INFORMATION` ile eklenir — `CreateFile`'a açık DACL verilince Windows klasörden devralınan ACE'leri eklemiyor (testle görüldü).
+- **Testler:** `Options.ExtraSDDL`/`AllowedOwners` ile geçerli kullanıcıya izin verilerek yönetici olmadan çalışır. Junction testi yetki istemez; sembolik bağ testi Geliştirici Modu kapalıysa atlanır.
+- **Başlangıç (`cmd/rc-service`):** Servis `DataDir` ve `logs` için `Ensure` çağırır; başarısızsa mesaj Windows olay günlüğüne (kaynak `RemoteControlAgent`, `install` kaydeder, `uninstall` siler) ve stderr'e yazılır, çıkış 1. `debug` modu yönetici yetkisi ister: yöneticisiz çalışma klasörü kullanıcı sahipli oluşturur ve servis onu güvenilmez sayardı.
 
 ### `internal/version`
 
@@ -86,3 +95,4 @@
 | 2026-12-11 | Faz 0 / Task 6 | rc-service: Windows servisi, kurulum/kaldırma, yollar, loglama |
 | 2026-12-11 | Faz 0 / gözden geçirme | `null` error alanları geçersiz; çökmesiz hatalarda da yeniden başlatma |
 | 2026-12-11 | Faz 1 / Task 2 | Derinlik sınırı, kodlayıcı doğrulaması, `error.data: null`, fuzz testi, SAS/taahhüt |
+| 2026-12-11 | Faz 1 / Task 4 | secdir: korumalı veri klasörü, bağlantıya karşı log, olay günlüğü; debug yönetici ister |
