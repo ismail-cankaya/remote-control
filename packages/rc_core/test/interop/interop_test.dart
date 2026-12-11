@@ -1,0 +1,148 @@
+@Tags(['interop'])
+library;
+
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:rc_core/rc_core.dart';
+import 'package:test/test.dart';
+
+/// Gerçek Go ajanını (`cmd/rc-testagent`) başlatır ve hazır satırını okur.
+Future<(Process, Map<String, Object?>)> startAgent(String dataDir) async {
+  final go =
+      Platform.environment['GO'] ??
+      (File(r'C:\Program Files\Go\bin\go.exe').existsSync()
+          ? r'C:\Program Files\Go\bin\go.exe'
+          : 'go');
+  final p = await Process.start(go, [
+    'run',
+    './cmd/rc-testagent',
+    '--data',
+    dataDir,
+    '--auto-approve',
+  ], workingDirectory: '../../windows-agent');
+  final stderrBuf = StringBuffer();
+  p.stderr.transform(utf8.decoder).listen(stderrBuf.write);
+  final line = await p.stdout
+      .transform(utf8.decoder)
+      .transform(const LineSplitter())
+      .first
+      .timeout(
+        const Duration(minutes: 2),
+        onTimeout: () =>
+            throw StateError('rc-testagent hazır olmadı:\n$stderrBuf'),
+      );
+  return (p, jsonDecode(line) as Map<String, Object?>);
+}
+
+const me = ClientIdentity(
+  clientId: 'interop-client',
+  name: 'Birlikte Çalışma',
+  platform: 'android',
+  appVersion: '0.1.0',
+);
+
+void main() {
+  late Process agent;
+  late Map<String, Object?> ready;
+  late Directory dir;
+
+  setUpAll(() async {
+    dir = await Directory.systemTemp.createTemp('rc-interop');
+    (agent, ready) = await startAgent('${dir.path}\\RemoteControl');
+  });
+  tearDownAll(() async {
+    await agent.stdin.close(); // stdin kapanınca ajan durur
+    await agent.exitCode.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        agent.kill();
+        return -1;
+      },
+    );
+    await dir.delete(recursive: true);
+  });
+
+  int port() => ready['port'] as int;
+
+  test('QR ve SAS eşleştirmesi, device.info, iptal', () async {
+    final admin = await AdminClient.connect(
+      port: ready['adminPort'] as int,
+      token: ready['adminToken'] as String,
+    );
+
+    // QR yolu (yeni oturum; QR'daki host LAN IP'si olabilir, ajan loopback'te dinliyor).
+    final offer = await admin.startPairing();
+    final u = PairingUri.parse(offer.qrUri);
+    expect(u.fingerprint, ready['fingerprint']);
+    final qr = PairingUri(
+      host: '127.0.0.1',
+      port: port(),
+      deviceId: u.deviceId,
+      fingerprint: u.fingerprint,
+      secret: u.secret,
+      name: u.name,
+    );
+    final a1 = await pairWithQr(qr, me);
+    expect(a1.deviceId, ready['deviceId']);
+    expect(a1.token, hasLength(43));
+
+    // Eşleşmiş bağlantı + device.info
+    final c = await connectPaired(a1, me);
+    final info = await deviceInfo(c);
+    expect(info.platform, 'windows');
+    expect(info.osVersion, startsWith('Windows'));
+    await c.close();
+
+    // SAS yolu: PC tarafındaki SAS ile kumandadaki aynı olmalı (auto-approve PC adına onaylar).
+    final offer2 = await admin.startPairing();
+    final sasEvent = admin.events.firstWhere(
+      (e) => e.event == 'admin.pairing.sasPending',
+    );
+    final p = await SasPairing.begin(
+      host: '127.0.0.1',
+      port: port(),
+      code: offer2.code,
+      me: const ClientIdentity(
+        clientId: 'interop-sas',
+        name: 'SAS Telefonu',
+        platform: 'android',
+        appVersion: '0.1.0',
+      ),
+    );
+    expect(
+      (await sasEvent.timeout(const Duration(seconds: 5))).data['sas'],
+      p.sas,
+    );
+    final a2 = await p.confirm();
+    expect(a2.fingerprint, ready['fingerprint']);
+
+    final devs = await admin.listDevices();
+    expect(
+      devs.map((d) => d.clientId),
+      containsAll(['interop-client', 'interop-sas']),
+    );
+
+    // İptal: eski token reddedilir.
+    await admin.revoke('interop-client');
+    await expectLater(
+      connectPaired(a1, me),
+      throwsA(
+        isA<RcPairingException>().having((e) => e.reason, 'reason', 'revoked'),
+      ),
+    );
+    await admin.close();
+  });
+
+  test('yanlış parmak izi ile bağlantı reddedilir', () async {
+    await expectLater(
+      RcConnection.connect(
+        host: '127.0.0.1',
+        port: port(),
+        pinnedFingerprint: '00' * 32,
+      ),
+      throwsA(isA<RcPinMismatchException>()),
+    );
+  });
+}

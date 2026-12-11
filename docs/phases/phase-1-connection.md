@@ -299,14 +299,14 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `class AdminClient { static Future<AdminClient> connect({int port = 47801, required String token}); Future<PairingOffer> startPairing(); Future<void> cancelPairing(); Future<void> decide(bool approve); Future<List<PairedClient>> listDevices(); Future<void> revoke(String clientId); Stream<RcEvent> get events; }`
   - `Future<String> readAdminToken({String? programData})` → `%ProgramData%\RemoteControl\admin.token`.
 
-- [ ] **Adım 1: Başarısız testler** (`fake_agent.dart`: fixture sertifikalı `HttpServer.bindSecure`):
+- [x] **Adım 1: Başarısız testler** (`fake_agent.dart`: fixture sertifikalı `HttpServer.bindSecure`):
   - `connection_test`: `pinned match`, `pin mismatch throws RcPinMismatchException`, `unpinned records fingerprint`, `request timeout`, `pending requests fail on close`, `remote error mapped`, `unreachable host fails within timeout` (kapalı port, ≤ 11 sn).
   - `pairing_uri_test`: geçerli; Türkçe ad; yanlış şema; `v=2`; kısa `fp`; eksik `s`; port aralık dışı.
   - `pairing_client_test`: QR eşleştirme; SAS akışı (sahte ajan vektör Na'sını kullanır → SAS vektörle aynı); taahhüt uyuşmazlığı; eşleştirme ortasında bağlantı kopması → `RcConnectionClosedException`.
   - `admin_client_test`: start/decide/list/revoke ve olay akışı.
-- [ ] **Adım 2:** `dart test` → FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test` PASS, `dart analyze` temiz.
-- [ ] **Adım 5: Birlikte çalışma testi** — `interop_test.dart` `go run ./cmd/rc-testagent --auto-approve` başlatır, gerçek Go ajanına karşı QR ve SAS eşleştirmesini ve `device.info`'yu doğrular. Çalıştır: `dart test --tags interop` → PASS.
-- [ ] **Adım 6: Commit** — `feat(rc_core): TLS sabitlemeli bağlantı, eşleştirme ve yönetim istemcisi`
+- [x] **Adım 2:** `dart test` → FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test` PASS, `dart analyze` temiz.
+- [x] **Adım 5: Birlikte çalışma testi** — `interop_test.dart` `go run ./cmd/rc-testagent --auto-approve` başlatır, gerçek Go ajanına karşı QR ve SAS eşleştirmesini ve `device.info`'yu doğrular. Çalıştır: `dart test --tags interop` → PASS.
+- [x] **Adım 6: Commit** — `feat(rc_core): TLS sabitlemeli bağlantı, eşleştirme ve yönetim istemcisi`
 
 ---
 

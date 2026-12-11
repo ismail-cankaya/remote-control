@@ -3,12 +3,13 @@
 ## Özet
 
 - **Ne yapar:** Kumanda uygulamalarının (`desktop-app`, `mobile-app`) ajanlarla konuşmak için kullandığı ortak Dart katmanı. Arayüz içermez; Flutter'a bağımlı değildir (saf Dart).
-- **Şu anki kapsam (Faz 1):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları.
+- **Şu anki kapsam (Faz 1):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi.
 - **Çalıştırma:**
   ```powershell
   cd packages/rc_core
   dart pub get
-  dart test        # protocol/vectors altındaki tüm vektörleri çalıştırır
+  dart test        # vektörler + sahte ajanla istemci testleri
+  dart test --tags interop --run-skipped   # gerçek Go ajanına karşı (go run ./cmd/rc-testagent)
   dart analyze
   ```
 - **Klasör yapısı:**
@@ -17,6 +18,12 @@
   lib/src/protocol/message.dart    # mesaj tipleri, kProtocolVersion, RcProtocolException
   lib/src/protocol/codec.dart      # decodeMessage / encodeMessage
   lib/src/protocol/error_codes.dart# RcErrorCode sabitleri
+  lib/src/protocol/limits.dart     # kMaxMessageBytes, kMaxDepth
+  lib/src/pairing/sas.dart         # computeCommitment, computeSas
+  lib/src/client/                  # bağlantı, hatalar, hello, eşleştirme, yönetim istemcisi
+  test/client/fake_agent.dart      # fixture sertifikalı betiklenebilir TLS ajanı
+  test/fixtures/                   # YALNIZ TEST sertifikaları (gizli değil)
+  test/interop/interop_test.dart   # gerçek Go ajanıyla birlikte çalışma (varsayılan atlanır)
   test/protocol/vectors_test.dart  # ../../protocol/vectors ile sözleşme testleri
   ```
 - **Ana akış:** WebSocket'ten gelen metin → `decodeMessage` → `RcRequest | RcResponse | RcErrorResponse | RcEvent` (sealed; `switch` ile eksiksiz işlenir). Gönderirken mesaj nesnesi → `encodeMessage` → metin.
@@ -51,6 +58,30 @@
 
 - `RcErrorCode` — protokoldeki 8 hata kodu `static const String` olarak. Kod içinde string yerine bu sabitler kullanılır.
 
+### `src/client/connection.dart` — `RcConnection`
+
+- `connect(host, port, {pinnedFingerprint, timeout})` → `wss://host:port/ws`. `HttpClient(SecurityContext(withTrustedRoots: false))`: güvenilir kök olmadığı için **her** sertifika `badCertificateCallback`'e düşer (CA imzalı bir sertifika da parmak izi denetimini atlayamaz). Geri çağrı SHA-256(DER)'i kaydeder; sabit parmak izi verilmişse yalnız eşleşeni kabul eder. Uyuşmazlık → `RcPinMismatchException(expected, actual)`; diğer bağlantı hataları → `RcUnreachableException`.
+- `request(method, [params])` 10 sn; `requestWithTimeout` (`pairing.confirm` 130 sn). Bağlantı kapanınca bekleyen tüm istekler `RcConnectionClosedException` ile biter. İstek/yanıt eşleştirmesi `channel.dart` (`RpcChannel`) içinde; yönetim istemcisi de aynısını kullanır.
+
+### `src/client/errors.dart`
+
+`sealed RcClientException`: `RcRemoteException(code, message, data)` (+ `remainingAttempts`), `RcTimeoutException`, `RcConnectionClosedException`, `RcUnreachableException`, `RcPinMismatchException`, `RcPairingException(reason)` — `commitment` | `revoked` | `protocol`. Arayüz Türkçe mesajı bu tiplere göre seçer.
+
+### `src/client/hello.dart`, `paired_agent.dart`, `pairing_uri.dart`
+
+- `ClientIdentity`, `hello()` → `HelloResult`; `connectPaired(agent, me)` sabit parmak izi + token ile bağlanır, `paired == false` ise `RcPairingException('revoked')`. `deviceInfo()` → `DeviceInfo`.
+- `PairedAgent` (`toJson`/`fromJson`, `copyWith` — IP değişince host güncellenir).
+- `PairingUri.parse` — `rcontrol://pair?v=1&…`; şema/sürüm/port/`fp` (64 küçük hex)/`s` (43 base64url) denetimi, hata → `FormatException`.
+
+### `src/client/pairing_client.dart`
+
+- `pairWithQr(uri, me)` — QR'daki parmak izine sabitlenmiş bağlantı, `pairing.claim`.
+- `SasPairing.begin` — sabitlemesiz bağlantı (parmak izi SAS ile doğrulanacak) → `pairing.begin` (taahhüt) → rastgele `Nc` ile `pairing.reveal` → `Na`'nın taahhüdü sabit zamanlı karşılaştırılır (uymazsa `commitment`) → `sas` bağlantıda görülen parmak iziyle hesaplanır. `confirm()` PC onayını bekler, `cancel()` bağlantıyı kapatır.
+
+### `src/client/admin_client.dart`
+
+`AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer`, `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
+
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
@@ -63,3 +94,4 @@
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 4 | Paket oluşturuldu; protokol v1 mesaj zarfı ve vektör testleri |
 | 2026-12-11 | Faz 1 / Task 3 | Derinlik/boyut sınırları, kodlayıcı doğrulaması, değiştirilemez gövdeler, SAS/taahhüt |
+| 2026-12-11 | Faz 1 / Task 10 | TLS sabitlemeli bağlantı, QR/SAS eşleştirme, yönetim istemcisi, Go ajanıyla birlikte çalışma testi |

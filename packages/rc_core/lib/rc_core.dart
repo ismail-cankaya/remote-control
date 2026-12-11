@@ -1,6 +1,13 @@
 /// Uzaktan kontrol sisteminin ortak protokol ve ağ katmanı.
 library;
 
+export 'src/client/admin_client.dart';
+export 'src/client/connection.dart';
+export 'src/client/errors.dart';
+export 'src/client/hello.dart';
+export 'src/client/paired_agent.dart';
+export 'src/client/pairing_client.dart';
+export 'src/client/pairing_uri.dart';
 export 'src/pairing/sas.dart';
 export 'src/protocol/codec.dart' show decodeMessage, encodeMessage;
 export 'src/protocol/error_codes.dart';

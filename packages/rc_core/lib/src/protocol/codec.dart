@@ -109,8 +109,9 @@ String _name(Map<String, Object?> root, String key) {
 }
 
 Map<String, Object?> _object(Map<String, Object?> root, String key) {
-  if (!root.containsKey(key))
+  if (!root.containsKey(key)) {
     return Map.unmodifiable(const <String, Object?>{});
+  }
   final value = root[key];
   if (value is! Map<String, Object?>) {
     throw RcProtocolException('$key JSON nesnesi olmalı');

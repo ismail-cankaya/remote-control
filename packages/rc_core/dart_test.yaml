@@ -1,0 +1,5 @@
+tags:
+  interop:
+    # Gerçek Go ajanı gerekir: `dart test --tags interop` ile çalıştırılır.
+    skip: "Birlikte çalışma testi; çalıştırmak için: dart test --tags interop --run-skipped"
+    timeout: 3x
