@@ -82,6 +82,18 @@
 - **Testler:** `Options.ExtraSDDL`/`AllowedOwners` ile geçerli kullanıcıya izin verilerek yönetici olmadan çalışır. Junction testi yetki istemez; sembolik bağ testi Geliştirici Modu kapalıysa atlanır.
 - **Başlangıç (`cmd/rc-service`):** Servis `DataDir` ve `logs` için `Ensure` çağırır; başarısızsa mesaj Windows olay günlüğüne (kaynak `RemoteControlAgent`, `install` kaydeder, `uninstall` siler) ve stderr'e yazılır, çıkış 1. `debug` modu yönetici yetkisi ister: yöneticisiz çalışma klasörü kullanıcı sahipli oluşturur ve servis onu güvenilmez sayardı.
 
+### `internal/server` — kontrol kanalı (`control.go`, `conn.go`, `registry.go`)
+
+- **Kütüphane:** `github.com/coder/websocket` (bağlam tabanlı, eşzamanlı yazmaya uygun, okuma sınırı destekli).
+- **Bağlantı yaşam döngüsü:** `Accept` → okuma sınırı `MaxMessageBytes` (aşılırsa kütüphane bağlantıyı kapatır) → `hello` gelene kadar her okuma `HelloTimeout` (10 sn) ile sınırlı → döngü. Döngü bitince (kopma/kapatma): süren SAS akışı `Flow.Abort` ile bitirilir, bağlantı iptal kaydından çıkarılır.
+- **Kapı:** İlk istek `hello` değilse `invalid_message` + kapat; çözülemeyen ilk mesaj da kapatır. `hello`'dan sonra çözülemeyen mesaj → `invalid_message` (`id: 0`), bağlantı açık kalır. İkili çerçeve ve geçersiz UTF-8 aynı şekilde. Kumandadan gelen yanıt/olaylar yok sayılır. Eşleşmemiş bağlantı yalnız `hello` + `pairing.*`; `device.info` → `unauthorized`; bilinmeyen → `unknown_method`.
+- **`hello`:** sürüm ≠ 1 → `unsupported_version` + kapat. Token geçerliyse bağlantı eşleşmiş sayılır ve `lastSeenAt` güncellenir; geçersizse `tokenRejected: true`. İkinci `hello` → `invalid_params`.
+- **Eşleştirme:** `pairing.claim`/`begin`/`reveal` sırayla işlenir. `pairing.confirm` ayrı goroutine'de PC kararını bekler (`ConfirmTimeout` 120 sn) — okuma döngüsü sürdüğü için bağlantı koparsa bağlam iptal olur ve akış biter. Başarıda `complete`: token (`identity.RandomToken`) → `store.Add` (yalnız özet) → bağlantı eşleşmiş. Hata eşlemesi `pairingErr` (§5.1 tablosu); yanlış sırda `data.remainingAttempts`.
+- **İstemci alanları:** `clientId` ≤ 64, `clientName` ≤ 200 bayt, `platform` ∈ `android|windows`; aksi `invalid_params`.
+- **`registry` / `CloseClient`:** eşleşmiş bağlantıları `clientId`'ye göre tutar; iptalde hepsini `StatusPolicyViolation` ile kapatır.
+- **Yazma:** tek `writeMu` (confirm goroutine'i ile döngü aynı anda yazabilir); her giden mesaj `protocol.Encode` doğrulamasından geçer.
+- **Testler:** `httptest` TLS sunucusu + gerçek kimlik sertifikası; istemci parmak izini `VerifyPeerCertificate` ile sabitler (kumandanın yapacağı gibi). Kapsam: ilk-mesaj kuralı, sürüm, hello zaman aşımı, QR ve SAS uçtan uca, ret, onay zaman aşımı, kopan SAS bağlantısı, iptal, yeniden bağlanmayla sıfırlanmayan sayaç, 2 MiB çerçeve, derin JSON, 50 rastgele çerçeve.
+
 ### `internal/identity`
 
 - **`LoadOrCreate(dir)`:** `device.json` (`deviceId` UUID v4, `deviceName` = bilgisayar adı), `cert.pem` (ECDSA P-256, kendinden imzalı, CN `rcontrol-<deviceId>`, 20 yıl), `key.dpapi` (PKCS#8 özel anahtar, **makine kapsamlı DPAPI** ile şifreli — debug/test kullanıcısı ve SYSTEM aynı dosyayı çözebilir; dosyanın kendisini secdir DACL'si korur). Parmak izi = SHA-256(DER).
@@ -116,3 +128,4 @@
 | 2026-12-11 | Faz 1 / Task 4 | secdir: korumalı veri klasörü, bağlantıya karşı log, olay günlüğü; debug yönetici ister |
 | 2026-12-11 | Faz 1 / Task 5 | Kimlik (sertifika + DPAPI anahtar), yönetim token'ı, eşleşmiş cihaz deposu, ayarlar |
 | 2026-12-11 | Faz 1 / Task 6 | Eşleştirme durum makinesi: QR sırrı/kod ayrımı, deneme sayacı, SAS akışı ve PC onayı |
+| 2026-12-11 | Faz 1 / Task 7 | TLS WebSocket kontrol sunucusu: hello kapısı, eşleştirme metotları, device.info, iptal |

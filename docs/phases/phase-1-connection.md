@@ -219,7 +219,7 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `NewControlServer(d ControlDeps) *ControlServer`; `(*ControlServer).Handler() http.Handler` (`/ws`); `(*ControlServer).CloseClient(clientID string)` (iptalde açık bağlantıları kapatır).
   - Bağlantı başına: okuma sınırı `MaxMessageBytes`; ilk mesaj `hello` değilse `invalid_message` + kapat; sürüm ≠ 1 → `unsupported_version` + kapat; eşleşmemişken `pairing.*` dışı → `unauthorized`; bilinmeyen → `unknown_method`; çözülemeyen mesaj → `invalid_message` (id bilinmiyorsa `id: 0`) ve bağlantı açık kalır; başarılı eşleştirmede `store.Add` ve aynı bağlantı eşleşmiş sayılır. Ad alanı yönlendirmesi metot tablosuyla (Faz 2 `power.*` vb. buraya eklenecek).
 
-- [ ] **Adım 1: Başarısız testler** (`httptest` TLS sunucusu, Task 5 kimliği, `coder/websocket` istemcisi parmak izi doğrulamalı):
+- [x] **Adım 1: Başarısız testler** (`httptest` TLS sunucusu, Task 5 kimliği, `coder/websocket` istemcisi parmak izi doğrulamalı):
   - `TestFirstMessageMustBeHello`, `TestHelloVersionMismatchCloses`, `TestHelloTimeoutCloses` (`HelloTimeout` 100 ms).
   - `TestUnpairedCannotCallDeviceInfo` → `unauthorized`.
   - `TestQRClaimThenReconnectWithToken` → `paired: true`, `device.info`'da `deviceName` "Çalışma Masası PC" bozulmadan.
@@ -228,8 +228,8 @@ Telefonun PC'yi güvenli şekilde bulup eşleşmesi ve bağlanması.
   - `TestAttemptsNotResetByReconnect` — 3 yanlış, yeniden bağlan, 2 yanlış → oturum geçersiz.
   - `TestOversizedFrameClosesConnection` (2 MiB) ve ardından yeni bağlantı kabul edilir.
   - `TestDeepJSONIsInvalidMessage`, `TestRandomFramesDoNotCrash` (50 rastgele çerçeve, sunucu ayakta).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./...` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): TLS WebSocket kontrol sunucusu, hello ve yetki kapısı`
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `go test -race ./...` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): TLS WebSocket kontrol sunucusu, hello ve yetki kapısı`
 
 ---
 
