@@ -101,3 +101,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Tamamdır devam et. Tek seferde yap
 
 **Sonuç:** Faz 1 planının 14 görevi tek oturumda, satır içi (TDD, görev başına commit) uygulandı: protokol sınırları ve SAS (Go + Dart), güvenli veri klasörü, kimlik ve depo, eşleştirme durum makinesi, TLS kontrol sunucusu, yerel yönetim kanalı, ajan birleştirme + mDNS + güvenlik duvarı, `rc_core` istemcisi (gerçek Go ajanına karşı birlikte çalışma testi), `rc_ui` ekranları, mobil QR tarama, masaüstü "Bu cihaz" ekranı. Son tam branch incelemesi yapıldı; elle demo kullanıcıya bırakıldı. Merge/push kullanıcı onayı bekliyor.
+
+### 21 (2026-12-11)
+> phase-1-connection dalını yerelde main'e merge et, ama şimdilik hiçbir şeyi push etme (ne main'i ne de dalı).
+
+**Sonuç:** Faz 1 belgeleri "tamamlandı, yerelde merge edildi, push edilmedi" olarak güncellendi; `phase-1-connection` yerelde `main`'e fast-forward ile merge edildi. `main` ve dal push edilmedi.
