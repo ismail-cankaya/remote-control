@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 1 — 🚧 Planlama |
+| Aktif faz | Faz 1 — 📝 Plan hazır, onay bekleniyor |
 | Aktif branch | `phase-1-connection` |
 | Son güncelleme | 2026-12-11 |
 
@@ -15,7 +15,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | Faz | Ad | Branch | Durum |
 |---|---|---|---|
 | 0 | [Temel iskelet](phases/phase-0-skeleton.md) | `phase-0-skeleton` | ✅ Tamamlandı (merge edildi) |
-| 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | 🚧 Planlama |
+| 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | 📝 Plan hazır |
 | 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | ⏳ Bekliyor |
 | 3 | [PC dosya yönetimi](phases/phase-3-pc-files.md) | `phase-3-pc-files` | ⏳ Bekliyor |
 | 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ⏳ Bekliyor |

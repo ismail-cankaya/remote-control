@@ -15,7 +15,7 @@ Elle kod girişinde **kısa doğrulama kodu (SAS) — sayı karşılaştırma** 
 3. İki taraf da `SAS = HMAC-SHA256(anahtar = Na ‖ Nc, mesaj = "rcontrol-sas-v1" ‖ parmak_izi(32 bayt) ‖ clientId(UTF-8))` hesaplar; ilk 4 bayt büyük sonlu `uint32` → `mod 1 000 000` → 6 hane (baştaki sıfırlarla). Kumanda TLS'te **gördüğü** parmak izini, ajan **kendi** parmak izini kullanır.
 4. Kod **her iki ekranda** gösterilir. Kullanıcı telefonda ve PC'de onaylar; ajan token'ı yalnızca PC tarafı onayından sonra verir.
 
-QR yolunda SAS gerekmez (parmak izi QR'dan sabitlenir); kod yine fiziksel erişimi kanıtlar. Aynı yöntem Faz 4'te (PC → telefon eşleştirmesi) kullanılır.
+QR yolunda SAS gerekmez (parmak izi QR'dan sabitlenir). Ancak QR yolu ekrandaki 6 haneli kodu **kullanmaz**: QR, yalnızca QR içinde bulunan 32 baytlık ayrı bir **QR sırrı** taşır (`pairing.claim`). 6 haneli kod yalnızca SAS yolunu (`pairing.begin`) açar. Böylece elle girilen kodu araya girerek ele geçiren biri, "QR yolundan geliyorum" diyerek SAS onayını atlayamaz. Aynı yöntem Faz 4'te (PC → telefon eşleştirmesi) kullanılır.
 
 ## Değerlendirilen Alternatifler
 - **PAKE (SPAKE2/CPace):** Karşılaştırma gerektirmez, ama Dart/Kotlin uygulamasını elle yazmak gerekir — kişisel projede kriptografi uygulamak riskli.

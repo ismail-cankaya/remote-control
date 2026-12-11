@@ -91,3 +91,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > evet, merge et ve push et. Ardından phase 1 planlaması yap
 
 **Sonuç:** `main` = `phase-0-skeleton` (`f9186d6`), ikisi de `origin`'e push edildi. `phase-1-connection` branch'i açıldı; Faz 1 planlaması başladı.
+
+### 19 (2026-12-11)
+> Güvenlik olarak uygun ise a adımı olsun.
+
+**Sonuç:** Elle kod girişinde SAS (sayı karşılaştırma) seçildi — ADR-0017; QR yolu ayrı bir QR sırrı kullanır (kod ele geçirilse de SAS atlanamaz). ADR-0018 (Riverpod) ve ADR-0019 (yerel yönetim kanalı) eklendi. Faz 1 ayrıntılı planı yazıldı: 14 görev (`docs/phases/phase-1-connection.md`).
