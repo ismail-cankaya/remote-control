@@ -143,3 +143,35 @@ func TestFirewallArgs(t *testing.T) {
 		t.Errorf("delete = %s", del)
 	}
 }
+
+func TestServiceForwardsSessionChange(t *testing.T) {
+	var buf bytes.Buffer
+	called := make(chan struct{}, 4)
+	h := &handler{
+		log:             slog.New(slog.NewTextHandler(&buf, nil)),
+		worker:          func(ctx context.Context, _ *slog.Logger) error { <-ctx.Done(); return nil },
+		onSessionChange: func() { called <- struct{}{} },
+	}
+	req := make(chan svc.ChangeRequest, 2)
+	status := make(chan svc.Status, 10)
+	done := make(chan uint32, 1)
+	go func() { _, code := h.Execute(nil, req, status); done <- code }()
+	req <- svc.ChangeRequest{Cmd: svc.SessionChange, EventType: 5} // WTS_SESSION_LOGON
+	select {
+	case <-called:
+	case <-time.After(2 * time.Second):
+		t.Fatal("onSessionChange çağrılmadı")
+	}
+	req <- svc.ChangeRequest{Cmd: svc.Stop}
+	<-done
+	close(status)
+	var accepts svc.Accepted
+	for s := range status {
+		if s.State == svc.Running {
+			accepts = s.Accepts
+		}
+	}
+	if accepts&svc.AcceptSessionChange == 0 {
+		t.Error("AcceptSessionChange bildirilmedi")
+	}
+}

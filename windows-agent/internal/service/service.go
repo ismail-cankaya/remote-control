@@ -30,8 +30,10 @@ func Idle(ctx context.Context, _ *slog.Logger) error {
 }
 
 // Run, servisi çalıştırır: isDebug ise konsolda (Ctrl+C durdurur), değilse Windows servis yöneticisi altında.
-func Run(isDebug bool, log *slog.Logger, worker Worker) error {
-	h := &handler{log: log, worker: worker}
+// onSessionChange (nil olabilir) her SERVICE_CONTROL_SESSIONCHANGE bildiriminde çağrılır; konsolda
+// bildirim gelmez, oturum yöneticisinin yoklaması devreye girer.
+func Run(isDebug bool, log *slog.Logger, worker Worker, onSessionChange func()) error {
+	h := &handler{log: log, worker: worker, onSessionChange: onSessionChange}
 	if isDebug {
 		return debug.Run(Name, h)
 	}
@@ -42,6 +44,8 @@ type handler struct {
 	log         *slog.Logger
 	worker      Worker
 	stopTimeout time.Duration // durdurmada worker'ı bekleme sınırı
+
+	onSessionChange func()
 }
 
 // Execute, svc.Handler arayüzünü uygular.
@@ -56,7 +60,7 @@ func (h *handler) Execute(_ []string, req <-chan svc.ChangeRequest, status chan<
 	done := make(chan error, 1)
 	go func() { done <- h.worker(ctx, h.log) }()
 
-	status <- svc.Status{State: svc.Running, Accepts: svc.AcceptStop | svc.AcceptShutdown}
+	status <- svc.Status{State: svc.Running, Accepts: svc.AcceptStop | svc.AcceptShutdown | svc.AcceptSessionChange}
 	h.log.Info("servis başladı", "version", version.Version)
 
 	for {
@@ -65,6 +69,11 @@ func (h *handler) Execute(_ []string, req <-chan svc.ChangeRequest, status chan<
 			switch c.Cmd {
 			case svc.Interrogate:
 				status <- c.CurrentStatus
+			case svc.SessionChange:
+				h.log.Info("oturum değişikliği", "event", c.EventType)
+				if h.onSessionChange != nil {
+					h.onSessionChange()
+				}
 			case svc.Stop, svc.Shutdown:
 				status <- svc.Status{State: svc.StopPending, WaitHint: uint32(h.stopTimeout.Milliseconds())}
 				cancel()

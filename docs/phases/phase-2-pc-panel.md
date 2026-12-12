@@ -124,9 +124,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - `type Platform interface { ConsoleSession() (id uint32, user *windows.SID, userName string, ok bool); Launch(sessionID uint32, exe string, args []string) (Process, error) }`; `type Process interface { PID() uint32; Wait() error; Kill() error }`; `WindowsPlatform{}` (`WTSGetActiveConsoleSessionId`, `WTSQueryUserToken`, `CreateEnvironmentBlock`, `CreateProcessAsUser`, masaüstü `winsta0\default`).
 - `session.NewManager(p Platform, helperExe string, log *slog.Logger, clock Clock) *Manager`; `Run(ctx)`; `Notify()`; `Helper() Helper` (yoksa nil); `type Helper interface { Call(ctx, method string, params any) (json.RawMessage, error); SessionID() uint32; UserName() string }`; `Changes() <-chan struct{}` (yardımcı geldi/gitti).
 
-- [ ] **Adım 1: Başarısız testler** (sahte Platform + sahte saat + gerçek `ipc`; sahte "yardımcı" test içinde `ipc.Dial` ile bağlanır): `TestLaunchesHelperForConsoleUser`, `TestNoHelperWithoutUser`, `TestLogoffStopsHelperAndNotifies`, `TestCrashRestartsWithBackoff` (1, 2, 4 sn), `TestBackoffResetsAfterStableMinute`, `TestSessionSwitchReplacesHelper`, `TestCallDuringLogoffFailsFast` (bekleyen `Call` → hata, asılı kalmaz), `TestServiceForwardsSessionChange` (`handler` `svc.SessionChange` → `onSessionChange` çağrılır).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS (`-count=3`).
-- [ ] **Adım 5: Commit** — `feat(windows-agent): oturum izleme ve rc-session yaşam döngüsü`
+- [x] **Adım 1: Başarısız testler** (sahte Platform + sahte saat + gerçek `ipc`; sahte "yardımcı" test içinde `ipc.Dial` ile bağlanır): `TestLaunchesHelperForConsoleUser`, `TestNoHelperWithoutUser`, `TestLogoffStopsHelperAndNotifies`, `TestCrashRestartsWithBackoff` (1, 2, 4 sn), `TestBackoffResetsAfterStableMinute`, `TestSessionSwitchReplacesHelper`, `TestCallDuringLogoffFailsFast` (bekleyen `Call` → hata, asılı kalmaz), `TestServiceForwardsSessionChange` (`handler` `svc.SessionChange` → `onSessionChange` çağrılır).
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS (`-count=3`).
+- [x] **Adım 5: Commit** — `feat(windows-agent): oturum izleme ve rc-session yaşam döngüsü`
 
 ### Task 6: `windows-agent` — `rc-session` yardımcısı (kilit, ses, medya tuşları)
 

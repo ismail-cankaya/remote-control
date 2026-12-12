@@ -140,7 +140,7 @@ func runService(isDebug bool) int {
 	worker := func(ctx context.Context, log *slog.Logger) error {
 		return agent.Run(ctx, log, agent.Options{DataDir: dataDir, SecDir: secdir.ProductionOptions()})
 	}
-	if err := service.Run(isDebug, log, worker); err != nil {
+	if err := service.Run(isDebug, log, worker, nil); err != nil {
 		log.Error("servis çalıştırılamadı", "err", err)
 		reportStartupError(isDebug, "Servis çalıştırılamadı: "+err.Error())
 		return 1

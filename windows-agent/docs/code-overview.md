@@ -66,6 +66,7 @@
 - **`Worker`** — `func(ctx, log) error`: servisin asıl işi; Faz 1'den itibaren `agent.Run`. Durdurmada worker en fazla 10 sn beklenir (aşılırsa çıkış 1); durdurma istenmeden dönen worker — `nil` dahil — hatadır (çıkış 1 → kurtarma yeniden başlatır). Bu ayrım sayesinde yaşam döngüsü, Windows servis yöneticisi olmadan birim testlerle denenebiliyor (`handler_test.go`).
 - **`Install`** — otomatik başlangıç, görünen ad/açıklama, kurtarma: hata halinde 5 sn sonra yeniden başlat (3 kez, sayaç 24 saatte sıfırlanır), ardından başlatır. `SetRecoveryActionsOnNonCrashFailures(true)` da ayarlanır: worker hatayla dönünce `Execute` çıkış kodu 1 ile *temiz* durur ve bu bayrak olmadan servis yöneticisi yeniden başlatmaz. Ardından güvenlik duvarına gelen kural ekler (`Remote Control Agent`, TCP `<port>`, **yalnız Private profil**, program = exe). Başlatmadan önceki bir adım başarısız olursa servis kaydı ve kural geri alınır. **`Uninstall`** — durdurur (en fazla 15 sn bekler), siler, kuralı ve olay günlüğü kaynağını kaldırır. Yalnız `ERROR_SERVICE_DOES_NOT_EXIST` → `ErrNotInstalled`; servis zamanında durmazsa veya silinmek üzere işaretliyse `ErrMarkedForDelete` ("bilgisayarı yeniden başlatın"). Tipli hatalar: `ErrAccessDenied`, `ErrAlreadyInstalled`, `ErrNotInstalled`, `ErrMarkedForDelete`.
 - **Bilinen sınırlama:** `Install`/`Uninstall` yönetici yetkisi ister; birim testleri yoktur, elle doğrulanır (Faz 0 Task 6 Adım 6).
+- `Run(isDebug, log, worker, onSessionChange)`: servis `AcceptSessionChange` bildirir; her `SessionChange` isteği `onSessionChange`'i çağırır (konsol/debug modunda bildirim yoktur).
 
 ### `internal/paths`, `internal/logging`
 
@@ -158,6 +159,12 @@
 - `Dial(name, checkServer)`: `GENERIC_READ|FILE_WRITE_DATA`, `SECURITY_IDENTIFICATION`; `GetNamedPipeServerProcessId` → `checkServer` (üretimde `ServerInSession0`). `ClientConn.Serve(ctx, Handler)`: her isteği kendi goroutine'inde işler.
 - `protocol.Error` artık `error` arayüzünü uygular.
 
+### `internal/session` — oturum izleme ve yardımcı yaşam döngüsü
+- `Manager.Run(ctx)`: her uyanışta `reconcile` — `Platform.ConsoleSession()` (etkin konsol oturumu + kullanıcı SID'i) ile çalışan yardımcıyı karşılaştırır; oturum/kullanıcı değişti veya kullanıcı yok → durdur; kullanıcı var ve yardımcı yok → başlat. Uyanma: `Notify()` (servis `SessionChange`), `PollInterval` (5 sn) yoklaması, yardımcının çıkışı, yeniden başlatma zamanı.
+- Başlatma: `ipc.RandomName` → `ipc.Listen(ad, kullanıcı SID)` → `Platform.Launch(oturum, exe, ["--pipe", ad])` → `Accept(10 sn, süreç PID'i)`. Başarısızlık ve çöküş geri çekilmeyle yeniden denenir: 1, 2, 4, 8, 16, 30 sn; `StableAfter` (60 sn) ayakta kalan yardımcının çöküşü sayacı sıfırlar; kasıtlı durdurma (oturum değişimi) sıfırlar.
+- `Helper()` bağlı yardımcı (`Call`, `SessionID`, `UserName`) veya nil; `Changes()` yardımcı gelip gidince sinyal (tek tüketici). Durdurmada bağlantı kapanır → bekleyen çağrılar hemen hata alır.
+- `WindowsPlatform`: `WTSGetActiveConsoleSessionId`, `WTSQueryUserToken` (SYSTEM gerekir), `CreateEnvironmentBlock`, `CreateProcessAsUser` (`winsta0\default`, `CREATE_NO_WINDOW`). `HelperExe()` servis exe'sinin klasöründeki `rc-session.exe`. Bu katman birim testli değil (SYSTEM ister); elle demoda doğrulanır.
+
 ### `cmd/rc-session`
 
 - Faz 0 taslağı: `--version` → `rc-session 0.1.0`; bayraksız çalıştırmada "henüz uygulanmadı (Faz 2)" yazıp 0 ile çıkar.
@@ -181,3 +188,4 @@
 | 2026-12-11 | Faz 2 / Task 2 | Güç denetleyicisi: gecikmeli kapatma/yeniden başlatma, iptal, uyku/hazırda bekletme, oturumu kapatma |
 | 2026-12-11 | Faz 2 / Task 3 | Sistem bilgisi (gopsutil v4) ve işlem listesi/sonlandırma (Toolhelp, kritik işlem koruması) |
 | 2026-12-11 | Faz 2 / Task 4 | Servis-yardımcı named pipe kanalı: rastgele ad, sertleştirilmiş DACL, iki uçlu PID/oturum doğrulaması, çerçeveli çağrılar |
+| 2026-12-11 | Faz 2 / Task 5 | Oturum yöneticisi (konsol oturumu uzlaştırma, geri çekilmeli yeniden başlatma), servis SessionChange bildirimi |
