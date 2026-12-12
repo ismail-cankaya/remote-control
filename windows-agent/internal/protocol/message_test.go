@@ -190,3 +190,10 @@ func TestDepthCheckIgnoresBracketsInStrings(t *testing.T) {
 		t.Fatalf("dize içindeki parantezler sayılmamalı: %v", err)
 	}
 }
+
+func TestErrorImplementsError(t *testing.T) {
+	var err error = &Error{Code: CodeUnavailable, Message: "Oturum açık değil"}
+	if err.Error() != "unavailable: Oturum açık değil" {
+		t.Errorf("Error() = %q", err.Error())
+	}
+}

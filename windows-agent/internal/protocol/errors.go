@@ -17,3 +17,6 @@ const (
 	CodeUnavailable        = "unavailable"
 	CodeInternal           = "internal"
 )
+
+// Error, *Error'ı Go hatası olarak kullanılabilir yapar ("kod: mesaj").
+func (e *Error) Error() string { return e.Code + ": " + e.Message }

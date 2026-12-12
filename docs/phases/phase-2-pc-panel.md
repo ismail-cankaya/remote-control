@@ -46,7 +46,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - Protokol sürümü `1` kalır (eklemeler geriye uyumlu). Yeni metotlar yalnız **eşleşmiş** bağlantıda; eşleşmemiş → `unauthorized`.
 - Yetenek değerleri: `available` | `no_session` | `unsupported`. Yetenek adları: `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`.
 - Güç: gecikme `0…600` sn (dışı `invalid_params`); Windows uyarı mesajı `Uzaktan Kontrol: <kumanda adı> tarafından <kapatma|yeniden başlatma> istendi`; uyku/hazırda bekletme yanıt gönderildikten **1 sn** sonra; bekleyen kapatma varken yeni kapatma/yeniden başlatma isteği öncekini değiştirir (önce iptal, sonra yeni).
-- IPC: boru adı `\\.\pipe\rcontrol-session-<32 hex>`; DACL `O:SY D:P(A;;GA;;;SY)(A;;GRGW;;;<kullanıcı SID>)`; çerçeve = 4 bayt LE uzunluk + zarf, ≤ 1 048 576 bayt; servis → yardımcı çağrı zaman aşımı **5 sn**; yardımcı yeniden başlatma geri çekilmesi 1, 2, 4, 8, 16, 30 sn (60 sn ayakta → sıfırla); oturum yoklaması **5 sn** (olaylara ek güvence).
+- IPC: boru adı `\\.\pipe\rcontrol-session-<32 hex>`; tek örnek; DACL `D:P(A;;GA;;;SY)(A;;0x12008b;;;<kullanıcı SID>)` (kullanıcıya yalnız `FILE_GENERIC_READ|FILE_WRITE_DATA`); çerçeve = 4 bayt LE uzunluk + zarf, ≤ 1 048 576 bayt; servis → yardımcı çağrı zaman aşımı **5 sn**; yardımcı yeniden başlatma geri çekilmesi 1, 2, 4, 8, 16, 30 sn (60 sn ayakta → sıfırla); oturum yoklaması **5 sn** (olaylara ek güvence).
 - Sistem bilgisi: kumanda `system.info`'yu panel görünürken **3 sn**'de bir sorar; ağ hızları iki örnek arasındaki farktan.
 - İşlem sonlandırma reddi (`permission_denied`): PID 0, 4; `IsProcessCritical`; ajanın kendi süreçleri (`rc-service`, `rc-session`, `rc-testagent`). Bulunamayan PID → `invalid_params`.
 - Arayüz metinleri Türkçe, yalnız `rc_ui` ARB üzerinden; Material importu `package:material_ui/material_ui.dart`.
@@ -112,9 +112,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - `ipc.Listen(name string, user *windows.SID) (*Listener, error)` (`FILE_FLAG_FIRST_PIPE_INSTANCE`, DACL Global Constraints'teki gibi); `(*Listener).Accept(ctx, expectPID uint32) (*Conn, error)` — PID uymazsa bağlantıyı kapatıp `ErrPeerMismatch`; `(*Conn).Call(ctx, method string, params any) (json.RawMessage, error)` (5 sn, `*protocol.Error` döndürebilir); `Close()`; `Done() <-chan struct{}`.
 - `ipc.Dial(name string, checkServer func(pid uint32) error) (*ClientConn, error)`; `ipc.ServerInSession0(pid uint32) error` (üretim denetimi); `(*ClientConn).Serve(ctx, h Handler) error`; `type Handler func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error)`.
 
-- [ ] **Adım 1: Başarısız testler** (aynı süreçte gerçek boru): `TestRoundTrip`, `TestRejectsUnexpectedPID` (`expectPID` = 1 → `ErrPeerMismatch`, istemcinin bağlantısı kapanır), `TestFirstInstanceOnly` (aynı adla ikinci `Listen` hata), `TestPipeDACL` (SDDL'de `SY` ve verilen SID, başka ACE yok), `TestClientRejectsServerCheck` (`checkServer` hata → `Dial` hata), `TestCallTimeout` (yanıtsız işleyici → 5 sn yerine test için kısaltılmış süreyle zaman aşımı), `TestOversizeFrameRejected`, `TestCallFailsWhenPeerCloses` (bekleyen çağrı hemen hata), `TestRandomNameUnique`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS (`-count=3`).
-- [ ] **Adım 5: Commit** — `feat(windows-agent): servis-yardımcı named pipe kanalı ve iki uçlu doğrulama`
+- [x] **Adım 1: Başarısız testler** (aynı süreçte gerçek boru): `TestRoundTrip`, `TestRejectsUnexpectedPID` (`expectPID` = 1 → `ErrPeerMismatch`, istemcinin bağlantısı kapanır), `TestFirstInstanceOnly` (aynı adla ikinci `Listen` hata), `TestPipeDACL` (SDDL'de `SY` ve verilen SID, başka ACE yok), `TestClientRejectsServerCheck` (`checkServer` hata → `Dial` hata), `TestCallTimeout` (yanıtsız işleyici → 5 sn yerine test için kısaltılmış süreyle zaman aşımı), `TestOversizeFrameRejected`, `TestCallFailsWhenPeerCloses` (bekleyen çağrı hemen hata), `TestRandomNameUnique`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS (`-count=3`).
+- [x] **Adım 5: Commit** — `feat(windows-agent): servis-yardımcı named pipe kanalı ve iki uçlu doğrulama`
 
 ### Task 5: `windows-agent` — oturum izleme ve yardımcı yaşam döngüsü
 

@@ -291,7 +291,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 
 [ADR-0020](../docs/adr/0020-service-session-helper-ipc.md). Ağa açık değildir; kumandalar kullanmaz.
 
-- **Boru:** `\\.\pipe\rcontrol-session-<32 hex>` — ad her yardımcı başlatmada rastgele; servis boruyu (`FILE_FLAG_FIRST_PIPE_INSTANCE`, DACL `O:SY D:P(A;;GA;;;SY)(A;;GRGW;;;<kullanıcı SID>)`) yardımcıyı başlatmadan önce oluşturur ve adı `rc-session --pipe <ad>` ile verir.
+- **Boru:** `\\.\pipe\rcontrol-session-<32 hex>` — ad her yardımcı başlatmada rastgele; servis boruyu (`FILE_FLAG_FIRST_PIPE_INSTANCE`, tek örnek, uzak istemci reddi, DACL `D:P(A;;GA;;;SY)(A;;0x12008b;;;<kullanıcı SID>)` — kullanıcıya `GENERIC_WRITE` verilmez, çünkü yeni boru örneği açma hakkını içerir) yardımcıyı başlatmadan önce oluşturur ve adı `rc-session --pipe <ad>` ile verir.
 - **Doğrulama:** servis istemci PID'ini başlattığı yardımcının PID'iyle karşılaştırır; yardımcı sunucunun Session 0'da olduğunu denetler.
 - **Çerçeve:** 4 bayt little-endian uzunluk + §2 mesaj zarfı (aynı kodlayıcı, ≤ 1 048 576 bayt, derinlik ≤ 64).
 - **Yön:** istekleri yalnız servis gönderir (zaman aşımı 5 sn); yardımcıdan gelen istekler yok sayılır.

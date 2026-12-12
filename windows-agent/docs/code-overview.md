@@ -151,6 +151,13 @@
 - `Manager.List(ctx)`: tek Toolhelp anlık görüntüsü + işlem başına `OpenProcess(QUERY_LIMITED)` → `GetProcessTimes`, `K32GetProcessMemoryInfo` (çalışma kümesi), `ProcessIdToSessionId`. CPU yüzdesi önceki listeye göre (PID + oluşturma zamanı anahtarı, yeniden kullanılan PID karışmaz).
 - `Kill(pid)`: sırayla korunan PID (0, 4, kendi, verilenler) → `ErrProtected`; açılamaz: 87 → `ErrNotFound`, 5 → `ErrAccessDenied`; çıkmış → `ErrNotFound`; ajan exe adı (`rc-service/rc-session/rc-testagent.exe`) → `ErrProtected`; `IsProcessCritical` doğrulanamaz → hata, kritik → `ErrProtected`; sonra `TerminateProcess`. Testler sonlandırma fonksiyonunu sahteyle değiştirir (kritik işlem asla gerçekten denenmez).
 
+### `internal/ipc` — servis ↔ yardımcı named pipe
+- `RandomName()` → `\\.\pipe\rcontrol-session-<32 hex>`. `Listen(name, userSID)`: `FILE_FLAG_FIRST_PIPE_INSTANCE`, tek örnek, `PIPE_REJECT_REMOTE_CLIENTS`, overlapped; DACL `D:P(A;;GA;;;SY)(A;;0x12008b;;;<kullanıcı>)` — kullanıcı yeni boru örneği açamaz.
+- `Listener.Accept(ctx, expectPID)`: `ConnectNamedPipe` (ctx ile iptal: `CancelIoEx`), `GetNamedPipeClientProcessId` ≠ beklenen → bağlantıyı keser, `ErrPeerMismatch`. Başarılıysa tutamaç `os.NewFile` ile Go poller'ına geçer (Close bekleyen okumayı keser).
+- `Conn.Call(ctx, method, params)`: 4 bayt LE uzunluk + protokol zarfı (`frame.go`, ≤ 1 MiB); `Timeout` (varsayılan 5 sn) → `ErrTimeout`; bağlantı kapanınca bekleyenler hemen `ErrClosed`; yardımcının hata yanıtı `*protocol.Error`. Yardımcıdan gelen istek/olay yok sayılır, bozuk çerçeve bağlantıyı keser.
+- `Dial(name, checkServer)`: `GENERIC_READ|FILE_WRITE_DATA`, `SECURITY_IDENTIFICATION`; `GetNamedPipeServerProcessId` → `checkServer` (üretimde `ServerInSession0`). `ClientConn.Serve(ctx, Handler)`: her isteği kendi goroutine'inde işler.
+- `protocol.Error` artık `error` arayüzünü uygular.
+
 ### `cmd/rc-session`
 
 - Faz 0 taslağı: `--version` → `rc-session 0.1.0`; bayraksız çalıştırmada "henüz uygulanmadı (Faz 2)" yazıp 0 ile çıkar.
@@ -173,3 +180,4 @@
 | 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |
 | 2026-12-11 | Faz 2 / Task 2 | Güç denetleyicisi: gecikmeli kapatma/yeniden başlatma, iptal, uyku/hazırda bekletme, oturumu kapatma |
 | 2026-12-11 | Faz 2 / Task 3 | Sistem bilgisi (gopsutil v4) ve işlem listesi/sonlandırma (Toolhelp, kritik işlem koruması) |
+| 2026-12-11 | Faz 2 / Task 4 | Servis-yardımcı named pipe kanalı: rastgele ad, sertleştirilmiş DACL, iki uçlu PID/oturum doğrulaması, çerçeveli çağrılar |

@@ -1,0 +1,128 @@
+//go:build windows
+
+package ipc
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"runtime"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+)
+
+const (
+	pipePrefix              = `\\.\pipe\rcontrol-session-`
+	pipeRejectRemoteClients = 0x00000008
+	pipeBufferSize          = 64 << 10
+
+	// userAccess, oturum kullanıcısına verilen haklardır: FILE_GENERIC_READ |
+	// FILE_WRITE_DATA. GENERIC_WRITE verilmez; o FILE_CREATE_PIPE_INSTANCE
+	// (FILE_APPEND_DATA) içerir ve kullanıcının aynı adla sunucu örneği
+	// açmasına izin verirdi.
+	userAccess   = 0x0012008B
+	clientAccess = windows.GENERIC_READ | windows.FILE_WRITE_DATA
+
+	securitySqosPresent    = 0x00100000
+	securityIdentification = 0x00010000
+)
+
+// RandomName, tahmin edilemeyen yeni bir boru adı üretir.
+func RandomName() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	return pipePrefix + hex.EncodeToString(b[:])
+}
+
+// pipeSDDL: sahip belirtilmez (servis SYSTEM olduğundan sahibi SYSTEM olur);
+// DACL korumalı, yalnız SYSTEM ve oturum kullanıcısı.
+func pipeSDDL(user *windows.SID) string {
+	return fmt.Sprintf("D:P(A;;GA;;;SY)(A;;%#x;;;%s)", userAccess, user.String())
+}
+
+func createPipe(name string, user *windows.SID) (windows.Handle, error) {
+	sd, err := windows.SecurityDescriptorFromString(pipeSDDL(user))
+	if err != nil {
+		return windows.InvalidHandle, fmt.Errorf("ipc: güvenlik tanımlayıcısı: %w", err)
+	}
+	sa := &windows.SecurityAttributes{Length: uint32(unsafe.Sizeof(windows.SecurityAttributes{})), SecurityDescriptor: sd}
+	n, err := windows.UTF16PtrFromString(name)
+	if err != nil {
+		return windows.InvalidHandle, err
+	}
+	h, err := windows.CreateNamedPipe(n,
+		windows.PIPE_ACCESS_DUPLEX|windows.FILE_FLAG_OVERLAPPED|windows.FILE_FLAG_FIRST_PIPE_INSTANCE,
+		windows.PIPE_TYPE_BYTE|windows.PIPE_READMODE_BYTE|windows.PIPE_WAIT|pipeRejectRemoteClients,
+		1, pipeBufferSize, pipeBufferSize, 0, sa)
+	if err != nil {
+		return windows.InvalidHandle, fmt.Errorf("ipc: CreateNamedPipe: %w", err)
+	}
+	return h, nil
+}
+
+// connectPipe bir istemci bağlanana veya ctx bitene kadar bekler.
+func connectPipe(ctx context.Context, h windows.Handle) error {
+	ev, err := windows.CreateEvent(nil, 1, 0, nil)
+	if err != nil {
+		return err
+	}
+	defer windows.CloseHandle(ev)
+	ov := &windows.Overlapped{HEvent: ev}
+	err = windows.ConnectNamedPipe(h, ov)
+	switch {
+	case err == nil, errors.Is(err, windows.ERROR_PIPE_CONNECTED):
+		return nil
+	case !errors.Is(err, windows.ERROR_IO_PENDING):
+		return fmt.Errorf("ipc: ConnectNamedPipe: %w", err)
+	}
+	done := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			windows.CancelIoEx(h, ov)
+		case <-done:
+		}
+	}()
+	var n uint32
+	err = windows.GetOverlappedResult(h, ov, &n, true)
+	close(done)
+	runtime.KeepAlive(ov)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("ipc: ConnectNamedPipe: %w", err)
+	}
+	return nil
+}
+
+func dialPipe(name string) (windows.Handle, error) {
+	n, err := windows.UTF16PtrFromString(name)
+	if err != nil {
+		return windows.InvalidHandle, err
+	}
+	h, err := windows.CreateFile(n, clientAccess, 0, nil, windows.OPEN_EXISTING,
+		windows.FILE_FLAG_OVERLAPPED|securitySqosPresent|securityIdentification, 0)
+	if err != nil {
+		return windows.InvalidHandle, fmt.Errorf("ipc: boruya bağlanılamadı: %w", err)
+	}
+	return h, nil
+}
+
+// ServerInSession0, boru sunucusunun Session 0'daki (servis) bir süreç
+// olduğunu doğrular; rc-session'ın üretim denetimidir.
+func ServerInSession0(pid uint32) error {
+	var s uint32
+	if err := windows.ProcessIdToSessionId(pid, &s); err != nil {
+		return fmt.Errorf("ipc: sunucu oturumu okunamadı: %w", err)
+	}
+	if s != 0 {
+		return fmt.Errorf("ipc: sunucu Session 0'da değil (oturum %d)", s)
+	}
+	return nil
+}
