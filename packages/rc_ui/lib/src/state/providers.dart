@@ -126,13 +126,3 @@ final discoveredAgentsProvider = Provider<List<DiscoveredAgent>>((ref) {
       if (!paired.contains(a.deviceId)) a,
   ];
 });
-
-/// Eşleşmiş ajanın `device.info` yanıtı. Hatalar otomatik yeniden denenmez: parmak izi
-/// uyuşmazlığında tekrar bağlanmak anlamsız (ve güvenlik uyarısını gizler); kullanıcı
-/// gerekirse "Tekrar dene" ile `ref.invalidate` çağırır.
-final deviceInfoProvider = FutureProvider.autoDispose
-    .family<DeviceInfo, String>((ref, deviceId) async {
-      final agents = await ref.watch(pairedAgentsProvider.future);
-      final a = agents.firstWhere((x) => x.deviceId == deviceId);
-      return ref.watch(agentGatewayProvider).deviceInfo(a);
-    }, retry: (_, _) => null);

@@ -193,4 +193,214 @@ class RcLocalizationsTr extends RcLocalizations {
   String lastSeen(String time) {
     return 'Son görülme: $time';
   }
+
+  @override
+  String get panelGeneralTab => 'Genel';
+
+  @override
+  String get panelProcessesTab => 'İşlemler';
+
+  @override
+  String get powerSection => 'Güç';
+
+  @override
+  String get actionShutdown => 'Kapat';
+
+  @override
+  String get actionRestart => 'Yeniden başlat';
+
+  @override
+  String get actionSleep => 'Uyku';
+
+  @override
+  String get actionHibernate => 'Hazırda beklet';
+
+  @override
+  String get actionLogoff => 'Oturumu kapat';
+
+  @override
+  String get actionLock => 'Kilitle';
+
+  @override
+  String get capNoSession => 'Oturum açık değil';
+
+  @override
+  String get capUnsupported => 'Bu bilgisayarda kullanılamıyor';
+
+  @override
+  String get confirmShutdownTitle => 'Bilgisayar kapatılsın mı?';
+
+  @override
+  String get confirmRestartTitle => 'Bilgisayar yeniden başlatılsın mı?';
+
+  @override
+  String get delayNow => 'Hemen';
+
+  @override
+  String get delay30s => '30 sn sonra';
+
+  @override
+  String get delay1m => '1 dk sonra';
+
+  @override
+  String get delay5m => '5 dk sonra';
+
+  @override
+  String get forceCloseApps => 'Açık uygulamaları zorla kapat';
+
+  @override
+  String get forceCloseAppsHint =>
+      'Kaydedilmemiş işler kaybolabilir. Kapalıyken bir uygulama işlemi engelleyebilir.';
+
+  @override
+  String get confirmSleepTitle => 'Bilgisayar uyutulsun mu?';
+
+  @override
+  String get confirmHibernateTitle => 'Bilgisayar hazırda bekletilsin mi?';
+
+  @override
+  String get cannotWakeWarning =>
+      'Bilgisayarı telefondan uyandıramazsınız; yeniden açmak için başına gitmeniz gerekir.';
+
+  @override
+  String get confirmLogoffTitle => 'Oturum kapatılsın mı?';
+
+  @override
+  String pendingShutdown(String time) {
+    return 'Bilgisayar $time saatinde kapanacak';
+  }
+
+  @override
+  String pendingRestart(String time) {
+    return 'Bilgisayar $time saatinde yeniden başlayacak';
+  }
+
+  @override
+  String get cancelShutdown => 'İptal et';
+
+  @override
+  String get shutdownScheduled => 'Kapatma zamanlandı';
+
+  @override
+  String get restartScheduled => 'Yeniden başlatma zamanlandı';
+
+  @override
+  String get shutdownCancelled => 'Kapatma iptal edildi';
+
+  @override
+  String get nothingToCancel => 'İptal edilecek kapatma yok';
+
+  @override
+  String get sleepStarted => 'Bilgisayar uyku moduna geçiyor';
+
+  @override
+  String get hibernateStarted => 'Bilgisayar hazırda bekletmeye geçiyor';
+
+  @override
+  String get logoffStarted => 'Oturum kapatılıyor';
+
+  @override
+  String get lockedDone => 'Bilgisayar kilitlendi';
+
+  @override
+  String get audioSection => 'Ses';
+
+  @override
+  String get muteAudio => 'Sesi kapat';
+
+  @override
+  String get unmuteAudio => 'Sesi aç';
+
+  @override
+  String get mediaPrevious => 'Önceki';
+
+  @override
+  String get mediaPlayPause => 'Oynat/Duraklat';
+
+  @override
+  String get mediaNext => 'Sonraki';
+
+  @override
+  String get mediaStop => 'Durdur';
+
+  @override
+  String get systemSection => 'Sistem';
+
+  @override
+  String get cpuLabel => 'İşlemci';
+
+  @override
+  String get memoryLabel => 'Bellek';
+
+  @override
+  String get networkLabel => 'Ağ';
+
+  @override
+  String get uptimeLabel => 'Açık kalma süresi';
+
+  @override
+  String get batteryLabel => 'Pil';
+
+  @override
+  String get activeWindowLabel => 'Etkin pencere';
+
+  @override
+  String cpuDetail(int percent, String model, int cores) {
+    return '%$percent · $model · $cores çekirdek';
+  }
+
+  @override
+  String usedOfTotal(String used, String total) {
+    return '$used / $total';
+  }
+
+  @override
+  String freeOfTotal(String free, String total) {
+    return '$free boş / $total';
+  }
+
+  @override
+  String networkRates(String rx, String tx) {
+    return '↓ $rx/sn · ↑ $tx/sn';
+  }
+
+  @override
+  String batteryCharging(int percent) {
+    return '%$percent · şarj oluyor';
+  }
+
+  @override
+  String batteryLevel(int percent) {
+    return '%$percent';
+  }
+
+  @override
+  String uptimeDays(int days, int hours) {
+    return '$days gün $hours sa';
+  }
+
+  @override
+  String uptimeHours(int hours, int minutes) {
+    return '$hours sa $minutes dk';
+  }
+
+  @override
+  String uptimeMinutes(int minutes) {
+    return '$minutes dk';
+  }
+
+  @override
+  String get reconnect => 'Yeniden bağlan';
+
+  @override
+  String removeDeviceConfirm(String name) {
+    return '$name kaldırılsın mı? Yeniden kullanmak için tekrar eşleştirmeniz gerekir.';
+  }
+
+  @override
+  String get removeAction => 'Kaldır';
+
+  @override
+  String get errProtocol =>
+      'Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.';
 }

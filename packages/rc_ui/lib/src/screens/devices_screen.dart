@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/providers.dart';
 import 'add_device_screen.dart';
-import 'device_detail_screen.dart';
+import 'panel/device_panel_screen.dart';
 
 /// Eşleşmiş cihazlar ve yerel ağda bulunan (henüz eşleşmemiş) ajanlar.
 class DevicesScreen extends ConsumerWidget {
@@ -61,7 +61,7 @@ class DevicesScreen extends ConsumerWidget {
                       subtitle: Text('${a.host}:${a.port}'),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
-                          builder: (_) => DeviceDetailScreen(agent: a),
+                          builder: (_) => DevicePanelScreen(agent: a),
                         ),
                       ),
                     ),

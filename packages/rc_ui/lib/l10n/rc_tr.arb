@@ -253,5 +253,330 @@
         "type": "String"
       }
     }
+  },
+  "panelGeneralTab": "Genel",
+  "@panelGeneralTab": {
+    "description": "Cihaz panelinin genel sekmesi"
+  },
+  "panelProcessesTab": "İşlemler",
+  "@panelProcessesTab": {
+    "description": "Cihaz panelinin işlemler sekmesi"
+  },
+  "powerSection": "Güç",
+  "@powerSection": {
+    "description": "Güç eylemleri bölümü"
+  },
+  "actionShutdown": "Kapat",
+  "@actionShutdown": {
+    "description": "Bilgisayarı kapatma eylemi"
+  },
+  "actionRestart": "Yeniden başlat",
+  "@actionRestart": {
+    "description": "Bilgisayarı yeniden başlatma eylemi"
+  },
+  "actionSleep": "Uyku",
+  "@actionSleep": {
+    "description": "Uyku moduna alma eylemi"
+  },
+  "actionHibernate": "Hazırda beklet",
+  "@actionHibernate": {
+    "description": "Hazırda bekletme eylemi"
+  },
+  "actionLogoff": "Oturumu kapat",
+  "@actionLogoff": {
+    "description": "Kullanıcı oturumunu kapatma eylemi"
+  },
+  "actionLock": "Kilitle",
+  "@actionLock": {
+    "description": "Bilgisayarı kilitleme eylemi"
+  },
+  "capNoSession": "Oturum açık değil",
+  "@capNoSession": {
+    "description": "Eylem kullanıcı oturumu gerektiriyor ve oturum yok"
+  },
+  "capUnsupported": "Bu bilgisayarda kullanılamıyor",
+  "@capUnsupported": {
+    "description": "Eylem bu cihazda desteklenmiyor"
+  },
+  "confirmShutdownTitle": "Bilgisayar kapatılsın mı?",
+  "@confirmShutdownTitle": {
+    "description": "Kapatma onay penceresi başlığı"
+  },
+  "confirmRestartTitle": "Bilgisayar yeniden başlatılsın mı?",
+  "@confirmRestartTitle": {
+    "description": "Yeniden başlatma onay penceresi başlığı"
+  },
+  "delayNow": "Hemen",
+  "@delayNow": {
+    "description": "Gecikmesiz kapatma seçeneği"
+  },
+  "delay30s": "30 sn sonra",
+  "@delay30s": {
+    "description": "30 saniye gecikmeli seçenek"
+  },
+  "delay1m": "1 dk sonra",
+  "@delay1m": {
+    "description": "1 dakika gecikmeli seçenek"
+  },
+  "delay5m": "5 dk sonra",
+  "@delay5m": {
+    "description": "5 dakika gecikmeli seçenek"
+  },
+  "forceCloseApps": "Açık uygulamaları zorla kapat",
+  "@forceCloseApps": {
+    "description": "Kaydedilmemiş işi olan uygulamaları beklemeden kapatma anahtarı"
+  },
+  "forceCloseAppsHint": "Kaydedilmemiş işler kaybolabilir. Kapalıyken bir uygulama işlemi engelleyebilir.",
+  "@forceCloseAppsHint": {
+    "description": "Zorla kapatma anahtarının açıklaması"
+  },
+  "confirmSleepTitle": "Bilgisayar uyutulsun mu?",
+  "@confirmSleepTitle": {
+    "description": "Uyku onay başlığı"
+  },
+  "confirmHibernateTitle": "Bilgisayar hazırda bekletilsin mi?",
+  "@confirmHibernateTitle": {
+    "description": "Hazırda bekletme onay başlığı"
+  },
+  "cannotWakeWarning": "Bilgisayarı telefondan uyandıramazsınız; yeniden açmak için başına gitmeniz gerekir.",
+  "@cannotWakeWarning": {
+    "description": "Uyku/hazırda bekletme uyarısı (Wake-on-LAN yok)"
+  },
+  "confirmLogoffTitle": "Oturum kapatılsın mı?",
+  "@confirmLogoffTitle": {
+    "description": "Oturumu kapatma onay başlığı"
+  },
+  "pendingShutdown": "Bilgisayar {time} saatinde kapanacak",
+  "@pendingShutdown": {
+    "description": "Bekleyen kapatma bandı",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingRestart": "Bilgisayar {time} saatinde yeniden başlayacak",
+  "@pendingRestart": {
+    "description": "Bekleyen yeniden başlatma bandı",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelShutdown": "İptal et",
+  "@cancelShutdown": {
+    "description": "Bekleyen kapatmayı iptal etme düğmesi"
+  },
+  "shutdownScheduled": "Kapatma zamanlandı",
+  "@shutdownScheduled": {
+    "description": "Kapatma isteği kabul edildi"
+  },
+  "restartScheduled": "Yeniden başlatma zamanlandı",
+  "@restartScheduled": {
+    "description": "Yeniden başlatma isteği kabul edildi"
+  },
+  "shutdownCancelled": "Kapatma iptal edildi",
+  "@shutdownCancelled": {
+    "description": "Bekleyen kapatma iptal edildi"
+  },
+  "nothingToCancel": "İptal edilecek kapatma yok",
+  "@nothingToCancel": {
+    "description": "İptal isteğinde bekleyen kapatma yoktu"
+  },
+  "sleepStarted": "Bilgisayar uyku moduna geçiyor",
+  "@sleepStarted": {
+    "description": "Uyku isteği kabul edildi"
+  },
+  "hibernateStarted": "Bilgisayar hazırda bekletmeye geçiyor",
+  "@hibernateStarted": {
+    "description": "Hazırda bekletme isteği kabul edildi"
+  },
+  "logoffStarted": "Oturum kapatılıyor",
+  "@logoffStarted": {
+    "description": "Oturumu kapatma isteği kabul edildi"
+  },
+  "lockedDone": "Bilgisayar kilitlendi",
+  "@lockedDone": {
+    "description": "Kilitleme başarılı"
+  },
+  "audioSection": "Ses",
+  "@audioSection": {
+    "description": "Ses denetimi bölümü"
+  },
+  "muteAudio": "Sesi kapat",
+  "@muteAudio": {
+    "description": "Sessize alma düğmesi"
+  },
+  "unmuteAudio": "Sesi aç",
+  "@unmuteAudio": {
+    "description": "Sesi açma düğmesi"
+  },
+  "mediaPrevious": "Önceki",
+  "@mediaPrevious": {
+    "description": "Önceki parça medya tuşu"
+  },
+  "mediaPlayPause": "Oynat/Duraklat",
+  "@mediaPlayPause": {
+    "description": "Oynat/duraklat medya tuşu"
+  },
+  "mediaNext": "Sonraki",
+  "@mediaNext": {
+    "description": "Sonraki parça medya tuşu"
+  },
+  "mediaStop": "Durdur",
+  "@mediaStop": {
+    "description": "Durdur medya tuşu"
+  },
+  "systemSection": "Sistem",
+  "@systemSection": {
+    "description": "Sistem bilgisi bölümü"
+  },
+  "cpuLabel": "İşlemci",
+  "@cpuLabel": {
+    "description": "İşlemci kartı"
+  },
+  "memoryLabel": "Bellek",
+  "@memoryLabel": {
+    "description": "Bellek kartı"
+  },
+  "networkLabel": "Ağ",
+  "@networkLabel": {
+    "description": "Ağ kartı"
+  },
+  "uptimeLabel": "Açık kalma süresi",
+  "@uptimeLabel": {
+    "description": "Bilgisayarın açık kaldığı süre"
+  },
+  "batteryLabel": "Pil",
+  "@batteryLabel": {
+    "description": "Pil kartı"
+  },
+  "activeWindowLabel": "Etkin pencere",
+  "@activeWindowLabel": {
+    "description": "Ön plandaki pencere"
+  },
+  "cpuDetail": "%{percent} · {model} · {cores} çekirdek",
+  "@cpuDetail": {
+    "description": "İşlemci kullanımı, modeli ve çekirdek sayısı",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "model": {
+        "type": "String"
+      },
+      "cores": {
+        "type": "int"
+      }
+    }
+  },
+  "usedOfTotal": "{used} / {total}",
+  "@usedOfTotal": {
+    "description": "Kullanılan / toplam",
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "freeOfTotal": "{free} boş / {total}",
+  "@freeOfTotal": {
+    "description": "Boş / toplam disk alanı",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "networkRates": "↓ {rx}/sn · ↑ {tx}/sn",
+  "@networkRates": {
+    "description": "Ağ alma/gönderme hızı",
+    "placeholders": {
+      "rx": {
+        "type": "String"
+      },
+      "tx": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryCharging": "%{percent} · şarj oluyor",
+  "@batteryCharging": {
+    "description": "Pil yüzdesi, şarj oluyor",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "batteryLevel": "%{percent}",
+  "@batteryLevel": {
+    "description": "Pil yüzdesi",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "uptimeDays": "{days} gün {hours} sa",
+  "@uptimeDays": {
+    "description": "Açık kalma süresi (gün)",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "uptimeHours": "{hours} sa {minutes} dk",
+  "@uptimeHours": {
+    "description": "Açık kalma süresi (saat)",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "uptimeMinutes": "{minutes} dk",
+  "@uptimeMinutes": {
+    "description": "Açık kalma süresi (dakika)",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reconnect": "Yeniden bağlan",
+  "@reconnect": {
+    "description": "Kopan bağlantıyı yeniden kurma düğmesi"
+  },
+  "removeDeviceConfirm": "{name} kaldırılsın mı? Yeniden kullanmak için tekrar eşleştirmeniz gerekir.",
+  "@removeDeviceConfirm": {
+    "description": "Cihazı kaldırma onayı",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAction": "Kaldır",
+  "@removeAction": {
+    "description": "Kaldırma onay düğmesi"
+  },
+  "errProtocol": "Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.",
+  "@errProtocol": {
+    "description": "Ajan yanıtı beklenen biçimde değil"
   }
 }

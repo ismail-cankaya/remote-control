@@ -426,6 +426,372 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Son görülme: {time}'**
   String lastSeen(String time);
+
+  /// Cihaz panelinin genel sekmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get panelGeneralTab;
+
+  /// Cihaz panelinin işlemler sekmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlemler'**
+  String get panelProcessesTab;
+
+  /// Güç eylemleri bölümü
+  ///
+  /// In tr, this message translates to:
+  /// **'Güç'**
+  String get powerSection;
+
+  /// Bilgisayarı kapatma eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get actionShutdown;
+
+  /// Bilgisayarı yeniden başlatma eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden başlat'**
+  String get actionRestart;
+
+  /// Uyku moduna alma eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku'**
+  String get actionSleep;
+
+  /// Hazırda bekletme eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırda beklet'**
+  String get actionHibernate;
+
+  /// Kullanıcı oturumunu kapatma eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumu kapat'**
+  String get actionLogoff;
+
+  /// Bilgisayarı kilitleme eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitle'**
+  String get actionLock;
+
+  /// Eylem kullanıcı oturumu gerektiriyor ve oturum yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum açık değil'**
+  String get capNoSession;
+
+  /// Eylem bu cihazda desteklenmiyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda kullanılamıyor'**
+  String get capUnsupported;
+
+  /// Kapatma onay penceresi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar kapatılsın mı?'**
+  String get confirmShutdownTitle;
+
+  /// Yeniden başlatma onay penceresi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar yeniden başlatılsın mı?'**
+  String get confirmRestartTitle;
+
+  /// Gecikmesiz kapatma seçeneği
+  ///
+  /// In tr, this message translates to:
+  /// **'Hemen'**
+  String get delayNow;
+
+  /// 30 saniye gecikmeli seçenek
+  ///
+  /// In tr, this message translates to:
+  /// **'30 sn sonra'**
+  String get delay30s;
+
+  /// 1 dakika gecikmeli seçenek
+  ///
+  /// In tr, this message translates to:
+  /// **'1 dk sonra'**
+  String get delay1m;
+
+  /// 5 dakika gecikmeli seçenek
+  ///
+  /// In tr, this message translates to:
+  /// **'5 dk sonra'**
+  String get delay5m;
+
+  /// Kaydedilmemiş işi olan uygulamaları beklemeden kapatma anahtarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık uygulamaları zorla kapat'**
+  String get forceCloseApps;
+
+  /// Zorla kapatma anahtarının açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilmemiş işler kaybolabilir. Kapalıyken bir uygulama işlemi engelleyebilir.'**
+  String get forceCloseAppsHint;
+
+  /// Uyku onay başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar uyutulsun mu?'**
+  String get confirmSleepTitle;
+
+  /// Hazırda bekletme onay başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar hazırda bekletilsin mi?'**
+  String get confirmHibernateTitle;
+
+  /// Uyku/hazırda bekletme uyarısı (Wake-on-LAN yok)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarı telefondan uyandıramazsınız; yeniden açmak için başına gitmeniz gerekir.'**
+  String get cannotWakeWarning;
+
+  /// Oturumu kapatma onay başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum kapatılsın mı?'**
+  String get confirmLogoffTitle;
+
+  /// Bekleyen kapatma bandı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar {time} saatinde kapanacak'**
+  String pendingShutdown(String time);
+
+  /// Bekleyen yeniden başlatma bandı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar {time} saatinde yeniden başlayacak'**
+  String pendingRestart(String time);
+
+  /// Bekleyen kapatmayı iptal etme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal et'**
+  String get cancelShutdown;
+
+  /// Kapatma isteği kabul edildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatma zamanlandı'**
+  String get shutdownScheduled;
+
+  /// Yeniden başlatma isteği kabul edildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden başlatma zamanlandı'**
+  String get restartScheduled;
+
+  /// Bekleyen kapatma iptal edildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatma iptal edildi'**
+  String get shutdownCancelled;
+
+  /// İptal isteğinde bekleyen kapatma yoktu
+  ///
+  /// In tr, this message translates to:
+  /// **'İptal edilecek kapatma yok'**
+  String get nothingToCancel;
+
+  /// Uyku isteği kabul edildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar uyku moduna geçiyor'**
+  String get sleepStarted;
+
+  /// Hazırda bekletme isteği kabul edildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar hazırda bekletmeye geçiyor'**
+  String get hibernateStarted;
+
+  /// Oturumu kapatma isteği kabul edildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum kapatılıyor'**
+  String get logoffStarted;
+
+  /// Kilitleme başarılı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar kilitlendi'**
+  String get lockedDone;
+
+  /// Ses denetimi bölümü
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses'**
+  String get audioSection;
+
+  /// Sessize alma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi kapat'**
+  String get muteAudio;
+
+  /// Sesi açma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi aç'**
+  String get unmuteAudio;
+
+  /// Önceki parça medya tuşu
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki'**
+  String get mediaPrevious;
+
+  /// Oynat/duraklat medya tuşu
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynat/Duraklat'**
+  String get mediaPlayPause;
+
+  /// Sonraki parça medya tuşu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki'**
+  String get mediaNext;
+
+  /// Durdur medya tuşu
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get mediaStop;
+
+  /// Sistem bilgisi bölümü
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get systemSection;
+
+  /// İşlemci kartı
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlemci'**
+  String get cpuLabel;
+
+  /// Bellek kartı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bellek'**
+  String get memoryLabel;
+
+  /// Ağ kartı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ'**
+  String get networkLabel;
+
+  /// Bilgisayarın açık kaldığı süre
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık kalma süresi'**
+  String get uptimeLabel;
+
+  /// Pil kartı
+  ///
+  /// In tr, this message translates to:
+  /// **'Pil'**
+  String get batteryLabel;
+
+  /// Ön plandaki pencere
+  ///
+  /// In tr, this message translates to:
+  /// **'Etkin pencere'**
+  String get activeWindowLabel;
+
+  /// İşlemci kullanımı, modeli ve çekirdek sayısı
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent} · {model} · {cores} çekirdek'**
+  String cpuDetail(int percent, String model, int cores);
+
+  /// Kullanılan / toplam
+  ///
+  /// In tr, this message translates to:
+  /// **'{used} / {total}'**
+  String usedOfTotal(String used, String total);
+
+  /// Boş / toplam disk alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'{free} boş / {total}'**
+  String freeOfTotal(String free, String total);
+
+  /// Ağ alma/gönderme hızı
+  ///
+  /// In tr, this message translates to:
+  /// **'↓ {rx}/sn · ↑ {tx}/sn'**
+  String networkRates(String rx, String tx);
+
+  /// Pil yüzdesi, şarj oluyor
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent} · şarj oluyor'**
+  String batteryCharging(int percent);
+
+  /// Pil yüzdesi
+  ///
+  /// In tr, this message translates to:
+  /// **'%{percent}'**
+  String batteryLevel(int percent);
+
+  /// Açık kalma süresi (gün)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün {hours} sa'**
+  String uptimeDays(int days, int hours);
+
+  /// Açık kalma süresi (saat)
+  ///
+  /// In tr, this message translates to:
+  /// **'{hours} sa {minutes} dk'**
+  String uptimeHours(int hours, int minutes);
+
+  /// Açık kalma süresi (dakika)
+  ///
+  /// In tr, this message translates to:
+  /// **'{minutes} dk'**
+  String uptimeMinutes(int minutes);
+
+  /// Kopan bağlantıyı yeniden kurma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden bağlan'**
+  String get reconnect;
+
+  /// Cihazı kaldırma onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kaldırılsın mı? Yeniden kullanmak için tekrar eşleştirmeniz gerekir.'**
+  String removeDeviceConfirm(String name);
+
+  /// Kaldırma onay düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get removeAction;
+
+  /// Ajan yanıtı beklenen biçimde değil
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.'**
+  String get errProtocol;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

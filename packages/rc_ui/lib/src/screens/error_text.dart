@@ -14,6 +14,13 @@ String describeError(RcLocalizations l10n, Object e) => switch (e) {
   RcRemoteException(code: 'unavailable') => l10n.errBusy,
   RcTimeoutException() => l10n.errTimeout,
   RcConnectionClosedException() => l10n.errClosed,
+  RcProtocolMismatchException() => l10n.errProtocol,
   FormatException() => l10n.errInvalidQr,
   _ => l10n.errUnexpected,
+};
+
+/// Panel eylemi hatası: ajanın Türkçe açıklaması varsa o, yoksa [describeError].
+String describeActionError(RcLocalizations l10n, Object e) => switch (e) {
+  RcRemoteException(:final message) when message.isNotEmpty => message,
+  _ => describeError(l10n, e),
 };

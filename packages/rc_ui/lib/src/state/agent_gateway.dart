@@ -1,6 +1,8 @@
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_core/rc_core.dart' as rc show deviceInfo, pairWithQr;
 
+import 'agent_session.dart';
+
 /// Kullanıcı onayını bekleyen SAS eşleştirmesi.
 abstract class SasSession {
   String get sas;
@@ -16,7 +18,9 @@ abstract class AgentGateway {
     required int port,
     required String code,
   });
-  Future<DeviceInfo> deviceInfo(PairedAgent a);
+
+  /// Eşleşmiş ajana bağlanır ve `device.info`'yu alır; bağlantı açık kalır.
+  Future<AgentSession> open(PairedAgent a);
 }
 
 /// `rc_core` ile gerçek uygulama.
@@ -45,12 +49,13 @@ class RcAgentGateway implements AgentGateway {
   );
 
   @override
-  Future<DeviceInfo> deviceInfo(PairedAgent a) async {
+  Future<AgentSession> open(PairedAgent a) async {
     final c = await connectPaired(a, await _identity());
     try {
-      return await rc.deviceInfo(c);
-    } finally {
+      return RcAgentSession(c, await rc.deviceInfo(c));
+    } catch (_) {
       await c.close();
+      rethrow;
     }
   }
 }
