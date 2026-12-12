@@ -138,6 +138,11 @@
 
 - `Version = "0.1.0"` — iki ikili dosya ortak kullanır.
 
+### `internal/power` — güç denetleyicisi
+- `Controller`: `Schedule(action, delay, force, requester)` (0–600 sn; bekleyen istek önce iptal edilir; Windows uyarı metni `Message`), `Cancel`, `State` (süresi geçen bekleyen kendiliğinden düşer), `Suspend` (`SuspendDelay` = 1 sn sonra, yanıt önce gitsin diye), `Logoff`, `HibernateAvailable`.
+- `OS` arayüzü: `WindowsOS` (SeShutdownPrivilege; `InitiateShutdownW`, `AbortSystemShutdownW` — 1116 → `ErrNoPending`, `SetSuspendState`, `WTSLogoffSession`, `GetPwrCapabilities` S4 + hiberfile) ve `DryRunOS` (yalnız loglar; `rc-testagent` ve testler).
+- Testler yalnız sahte OS ve sahte saatle; gerçek kapatma çağrısı yapılmaz.
+
 ### `cmd/rc-session`
 
 - Faz 0 taslağı: `--version` → `rc-session 0.1.0`; bayraksız çalıştırmada "henüz uygulanmadı (Faz 2)" yazıp 0 ile çıkar.
@@ -158,3 +163,4 @@
 | 2026-12-11 | Faz 1 / Task 9 | agent.Run birleştirmesi, mDNS, güvenlik duvarı, servis sağlamlaştırma, rc-testagent |
 | 2026-12-11 | Faz 1 / Son inceleme | secdir: var olan klasörün alt öğeleri (bağlantı/yabancı sahip) denetlenir; gofmt |
 | 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |
+| 2026-12-11 | Faz 2 / Task 2 | Güç denetleyicisi: gecikmeli kapatma/yeniden başlatma, iptal, uyku/hazırda bekletme, oturumu kapatma |

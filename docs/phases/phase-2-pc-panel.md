@@ -87,9 +87,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - `type OS interface { Shutdown(restart bool, delay time.Duration, force bool, message string) error; Abort() error; Suspend(hibernate bool) error; Logoff(sessionID uint32, force bool) error; HibernateAvailable() bool }`; `WindowsOS{}` (SeShutdownPrivilege etkinleştirir; `InitiateShutdownW`, `AbortSystemShutdownW`, `SetSuspendState`, `WTSLogoffSession`), `DryRunOS{Log *slog.Logger}` (yalnız loglar).
 - `func NewController(os OS, now func() time.Time, after func(time.Duration, func())) *Controller`; `Schedule(action Action, delay time.Duration, force bool, requester string) (time.Time, error)`; `Cancel() (bool, error)`; `State() *Pending`; `Suspend(hibernate bool) error` (1 sn sonra); `Logoff(sessionID uint32, force bool) error`; `ErrInvalidDelay`.
 
-- [ ] **Adım 1: Başarısız testler** (sahte OS + sahte saat): `TestScheduleRecordsPendingAndMessage` (mesaj `Uzaktan Kontrol: Telefon tarafından kapatma istendi`), `TestDelayOutOfRange` (−1, 601 → `ErrInvalidDelay`), `TestSecondScheduleReplacesPending` (Abort çağrılır), `TestCancelWithoutPending` (false, Abort çağrılmaz), `TestPendingClearsAfterDeadline`, `TestSuspendRunsAfterOneSecond` (`after` 1 sn ile çağrılır; hemen çağrılmaz), `TestForceFlagPassedThrough`.
-- [ ] **Adım 2:** `go test ./internal/power` → FAIL. **Adım 3:** Uygula. **Adım 4:** PASS, `go vet` temiz.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): güç denetleyicisi (gecikmeli kapatma, iptal, uyku, oturumu kapatma)`
+- [x] **Adım 1: Başarısız testler** (sahte OS + sahte saat): `TestScheduleRecordsPendingAndMessage` (mesaj `Uzaktan Kontrol: Telefon tarafından kapatma istendi`), `TestDelayOutOfRange` (−1, 601 → `ErrInvalidDelay`), `TestSecondScheduleReplacesPending` (Abort çağrılır), `TestCancelWithoutPending` (false, Abort çağrılmaz), `TestPendingClearsAfterDeadline`, `TestSuspendRunsAfterOneSecond` (`after` 1 sn ile çağrılır; hemen çağrılmaz), `TestForceFlagPassedThrough`.
+- [x] **Adım 2:** `go test ./internal/power` → FAIL. **Adım 3:** Uygula. **Adım 4:** PASS, `go vet` temiz.
+- [x] **Adım 5: Commit** — `feat(windows-agent): güç denetleyicisi (gecikmeli kapatma, iptal, uyku, oturumu kapatma)`
 
 ### Task 3: `windows-agent` — sistem bilgisi ve işlemler
 
