@@ -1,21 +1,78 @@
-// rc-session, servis tarafından kullanıcı oturumunda başlatılan yardımcıdır
-// (ekran, giriş, ses, tepsi simgesi). Faz 0'da yalnızca sürüm bilgisini verir; asıl iş Faz 2'de.
+// rc-session, servisin kullanıcı oturumunda başlattığı yardımcıdır: kilit,
+// oturumu kapatma, ses, medya tuşları ve aktif pencere (ADR-0005, ADR-0020).
+// Servis boruyu oluşturur ve adını --pipe ile verir; boru kapanınca çıkar.
 package main
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
+	"os"
+	"os/signal"
+	"os/user"
+	"path/filepath"
+	"strings"
 
+	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/helper"
+	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/logging"
 	"remotecontrol/windows-agent/internal/version"
 )
 
 func main() {
 	showVersion := flag.Bool("version", false, "sürümü yazdır ve çık")
+	pipe := flag.String("pipe", "", "servisin verdiği boru adı")
 	flag.Parse()
 
 	if *showVersion {
 		fmt.Println("rc-session " + version.Version)
 		return
 	}
-	fmt.Println("rc-session: henüz uygulanmadı (Faz 2)")
+	if !strings.HasPrefix(*pipe, `\\.\pipe\rcontrol-session-`) {
+		fmt.Fprintln(os.Stderr, "rc-session servis tarafından --pipe ile başlatılır")
+		os.Exit(2)
+	}
+	os.Exit(run(*pipe))
+}
+
+func run(pipe string) int {
+	logPath := filepath.Join(os.Getenv("LOCALAPPDATA"), "RemoteControl", "session.log")
+	log, closer, err := logging.Open(logPath)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "log açılamadı:", err)
+		return 1
+	}
+	defer closer.Close()
+
+	var sessionID uint32
+	_ = windows.ProcessIdToSessionId(windows.GetCurrentProcessId(), &sessionID)
+	userName := ""
+	if u, err := user.Current(); err == nil {
+		userName = u.Username
+		if i := strings.LastIndex(userName, `\`); i >= 0 {
+			userName = userName[i+1:]
+		}
+	}
+
+	ops := helper.NewWindowsOps()
+	defer ops.Close()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
+	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
+	err = helper.Run(ctx, pipe, helper.Handler(ops, sessionID, userName), ipc.ServerInSession0)
+	log.Info("rc-session duruyor", "err", err)
+	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {
+		return 1
+	}
+	return 0
+}
+
+// isPipeClosed: servis boruyu kapattı (normal çıkış).
+func isPipeClosed(err error) bool {
+	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, os.ErrClosed)
 }

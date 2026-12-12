@@ -165,9 +165,11 @@
 - `Helper()` bağlı yardımcı (`Call`, `SessionID`, `UserName`) veya nil; `Changes()` yardımcı gelip gidince sinyal (tek tüketici). Durdurmada bağlantı kapanır → bekleyen çağrılar hemen hata alır.
 - `WindowsPlatform`: `WTSGetActiveConsoleSessionId`, `WTSQueryUserToken` (SYSTEM gerekir), `CreateEnvironmentBlock`, `CreateProcessAsUser` (`winsta0\default`, `CREATE_NO_WINDOW`). `HelperExe()` servis exe'sinin klasöründeki `rc-session.exe`. Bu katman birim testli değil (SYSTEM ister); elle demoda doğrulanır.
 
-### `cmd/rc-session`
-
-- Faz 0 taslağı: `--version` → `rc-session 0.1.0`; bayraksız çalıştırmada "henüz uygulanmadı (Faz 2)" yazıp 0 ile çıkar.
+### `internal/helper` ve `cmd/rc-session` — oturum yardımcısı
+- `helper.Handler(ops, sessionID, user)` → `ipc.Handler`: `session.info` (`activeWindow` boşsa `null`), `session.lock`, `session.logoff {force}` (yanıttan 0,5 sn sonra), `audio.get|set|mute|mediaKey`. Parametreler sıkı denetlenir (`volume` 0–100 tam sayı, `muted` bool, `key` ∈ `MediaKeys`) → `invalid_params`; işletim sistemi hatası → `unavailable`; bilinmeyen metot → `unknown_method`.
+- `WindowsOps`: `LockWorkStation`; `ExitWindowsEx(EWX_LOGOFF | FORCEIFHUNG veya FORCE)`; `SendInput` medya tuşu (VK 0xB3/0xB0/0xB1/0xB2, bas-bırak); `GetForegroundWindow` + `GetWindowTextW`; Core Audio (`coreaudio_windows.go`): ham COM vtable çağrıları, tek kilitli OS iş parçacığında MTA, her çağrıda varsayılan çıkış aygıtı yeniden alınır (`IMMDeviceEnumerator` → `IMMDevice.Activate` → `IAudioEndpointVolume` ana seviye/sessiz).
+- `helper.Run(ctx, pipe, h, checkServer)`: `ipc.Dial` + `Serve`; boru kapanınca döner.
+- `rc-session --pipe <ad>`: ad önekini denetler (yoksa çıkış 2), log `%LOCALAPPDATA%\RemoteControl\session.log`, sunucu denetimi `ipc.ServerInSession0`; servis boruyu kapatınca çıkış 0.
 
 ## Değişiklik Geçmişi
 
@@ -189,3 +191,4 @@
 | 2026-12-11 | Faz 2 / Task 3 | Sistem bilgisi (gopsutil v4) ve işlem listesi/sonlandırma (Toolhelp, kritik işlem koruması) |
 | 2026-12-11 | Faz 2 / Task 4 | Servis-yardımcı named pipe kanalı: rastgele ad, sertleştirilmiş DACL, iki uçlu PID/oturum doğrulaması, çerçeveli çağrılar |
 | 2026-12-11 | Faz 2 / Task 5 | Oturum yöneticisi (konsol oturumu uzlaştırma, geri çekilmeli yeniden başlatma), servis SessionChange bildirimi |
+| 2026-12-11 | Faz 2 / Task 6 | rc-session: kilit, oturumu kapatma, Core Audio ses/sessiz, medya tuşları, aktif pencere |

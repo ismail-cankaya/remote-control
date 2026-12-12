@@ -136,9 +136,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - `type Ops interface { Lock() error; Volume() (int, bool, error); SetVolume(int) error; SetMuted(bool) error; MediaKey(key string) error; ActiveWindow() string }`; `WindowsOps{}`; `helper.Handler(ops Ops, sessionID uint32, user string) ipc.Handler` (`session.info`, `session.lock`, `audio.get|set|mute|mediaKey`; geçersiz parametre → `invalid_params`).
 - `rc-session --pipe <ad>`: `ipc.Dial(name, ipc.ServerInSession0)`; log `%LOCALAPPDATA%\RemoteControl\session.log`; boru kapanınca çıkar. Core Audio işlemleri COM için kilitli tek OS iş parçacığında.
 
-- [ ] **Adım 1: Başarısız testler:** `TestHandlerDispatch` (sahte Ops ile her metot), `TestVolumeRangeValidated` (−1, 101 → `invalid_params`), `TestMediaKeyMapping` (`playPause`→0xB3, `next`→0xB0, `previous`→0xB1, `stop`→0xB2; bilinmeyen → `invalid_params`; **SendInput çağrılmaz**), `TestCoreAudioReadWriteSameValue` (gerçek uç nokta yoksa `t.Skip`; okunan değer aynen yazılır, tekrar okunur), `TestHelperExitsWhenPipeCloses`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS; `build.ps1` `rc-session.exe` üretir.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): rc-session — kilit, ses ve medya tuşları`
+- [x] **Adım 1: Başarısız testler:** `TestHandlerDispatch` (sahte Ops ile her metot), `TestVolumeRangeValidated` (−1, 101 → `invalid_params`), `TestMediaKeyMapping` (`playPause`→0xB3, `next`→0xB0, `previous`→0xB1, `stop`→0xB2; bilinmeyen → `invalid_params`; **SendInput çağrılmaz**), `TestCoreAudioReadWriteSameValue` (gerçek uç nokta yoksa `t.Skip`; okunan değer aynen yazılır, tekrar okunur), `TestHelperExitsWhenPipeCloses`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS; `build.ps1` `rc-session.exe` üretir.
+- [x] **Adım 5: Commit** — `feat(windows-agent): rc-session — kilit, ses ve medya tuşları`
 
 ### Task 7: `windows-agent` — kontrol sunucusuna bağlama, yetenekler, birleştirme
 

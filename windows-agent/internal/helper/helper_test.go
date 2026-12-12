@@ -1,0 +1,223 @@
+package helper
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"sync"
+	"testing"
+	"time"
+
+	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/protocol"
+)
+
+type fakeOps struct {
+	mu      sync.Mutex
+	locks   int
+	volume  int
+	muted   bool
+	keys    []uint16
+	logoffs []bool
+	window  string
+	failVol error
+}
+
+func (f *fakeOps) Lock() error { f.mu.Lock(); f.locks++; f.mu.Unlock(); return nil }
+func (f *fakeOps) Volume() (int, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.volume, f.muted, f.failVol
+}
+func (f *fakeOps) SetVolume(v int) error { f.mu.Lock(); f.volume = v; f.mu.Unlock(); return nil }
+func (f *fakeOps) SetMuted(m bool) error { f.mu.Lock(); f.muted = m; f.mu.Unlock(); return nil }
+func (f *fakeOps) MediaKey(vk uint16) error {
+	f.mu.Lock()
+	f.keys = append(f.keys, vk)
+	f.mu.Unlock()
+	return nil
+}
+func (f *fakeOps) Logoff(force bool) error {
+	f.mu.Lock()
+	f.logoffs = append(f.logoffs, force)
+	f.mu.Unlock()
+	return nil
+}
+func (f *fakeOps) ActiveWindow() string { return f.window }
+
+func call(t *testing.T, h ipc.Handler, method, params string) (string, *protocol.Error) {
+	t.Helper()
+	if params == "" {
+		params = "{}"
+	}
+	res, perr := h(context.Background(), method, json.RawMessage(params))
+	if perr != nil {
+		return "", perr
+	}
+	b, err := json.Marshal(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b), nil
+}
+
+func TestHandlerDispatch(t *testing.T) {
+	ops := &fakeOps{volume: 35, window: "Belge1 - Word"}
+	h := Handler(ops, 1, "İsmail")
+	if got, _ := call(t, h, "session.info", ""); got != `{"sessionId":1,"user":"İsmail","activeWindow":"Belge1 - Word"}` {
+		t.Errorf("session.info = %s", got)
+	}
+	ops.window = ""
+	if got, _ := call(t, h, "session.info", ""); got != `{"sessionId":1,"user":"İsmail","activeWindow":null}` {
+		t.Errorf("boş pencere = %s", got)
+	}
+	if _, perr := call(t, h, "session.lock", ""); perr != nil || ops.locks != 1 {
+		t.Errorf("lock = %v, %d", perr, ops.locks)
+	}
+	if got, _ := call(t, h, "audio.get", ""); got != `{"volume":35,"muted":false}` {
+		t.Errorf("audio.get = %s", got)
+	}
+	if got, _ := call(t, h, "audio.set", `{"volume":60}`); got != `{"volume":60,"muted":false}` {
+		t.Errorf("audio.set = %s", got)
+	}
+	if got, _ := call(t, h, "audio.mute", `{"muted":true}`); got != `{"volume":60,"muted":true}` {
+		t.Errorf("audio.mute = %s", got)
+	}
+	if _, perr := call(t, h, "audio.mediaKey", `{"key":"next"}`); perr != nil {
+		t.Errorf("mediaKey = %v", perr)
+	}
+	if _, perr := call(t, h, "foo.bar", ""); perr == nil || perr.Code != protocol.CodeUnknownMethod {
+		t.Errorf("bilinmeyen = %v", perr)
+	}
+}
+
+func TestAudioErrorIsUnavailable(t *testing.T) {
+	ops := &fakeOps{failVol: errors.New("aygıt yok")}
+	if _, perr := call(t, Handler(ops, 1, "x"), "audio.get", ""); perr == nil || perr.Code != protocol.CodeUnavailable {
+		t.Errorf("err = %v", perr)
+	}
+}
+
+func TestVolumeRangeValidated(t *testing.T) {
+	ops := &fakeOps{volume: 35}
+	h := Handler(ops, 1, "x")
+	for _, p := range []string{`{"volume":-1}`, `{"volume":101}`, `{"volume":"50"}`, `{}`, `{"volume":50.5}`} {
+		if _, perr := call(t, h, "audio.set", p); perr == nil || perr.Code != protocol.CodeInvalidParams {
+			t.Errorf("%s: err = %v", p, perr)
+		}
+	}
+	if _, perr := call(t, h, "audio.mute", `{}`); perr == nil || perr.Code != protocol.CodeInvalidParams {
+		t.Errorf("mute eksik: %v", perr)
+	}
+	if ops.volume != 35 {
+		t.Errorf("geçersiz istek sesi değiştirdi: %d", ops.volume)
+	}
+}
+
+func TestMediaKeyMapping(t *testing.T) {
+	ops := &fakeOps{}
+	h := Handler(ops, 1, "x")
+	want := map[string]uint16{"playPause": 0xB3, "next": 0xB0, "previous": 0xB1, "stop": 0xB2}
+	for key, vk := range want {
+		ops.keys = nil
+		if _, perr := call(t, h, "audio.mediaKey", `{"key":"`+key+`"}`); perr != nil {
+			t.Fatalf("%s: %v", key, perr)
+		}
+		if len(ops.keys) != 1 || ops.keys[0] != vk {
+			t.Errorf("%s → %v, want %#x", key, ops.keys, vk)
+		}
+	}
+	ops.keys = nil
+	if _, perr := call(t, h, "audio.mediaKey", `{"key":"volumeUp"}`); perr == nil || perr.Code != protocol.CodeInvalidParams {
+		t.Errorf("bilinmeyen tuş: %v", perr)
+	}
+	if len(ops.keys) != 0 {
+		t.Error("bilinmeyen tuş gönderildi")
+	}
+}
+
+func TestLogoffRepliesBeforeLoggingOff(t *testing.T) {
+	ops := &fakeOps{}
+	h := Handler(ops, 1, "x")
+	if _, perr := call(t, h, "session.logoff", `{"force":true}`); perr != nil {
+		t.Fatal(perr)
+	}
+	ops.mu.Lock()
+	immediate := len(ops.logoffs)
+	ops.mu.Unlock()
+	if immediate != 0 {
+		t.Error("oturum yanıttan önce kapatılmamalı")
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		ops.mu.Lock()
+		n := len(ops.logoffs)
+		ops.mu.Unlock()
+		if n == 1 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("oturum kapatılmadı")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if !ops.logoffs[0] {
+		t.Error("force iletilmedi")
+	}
+}
+
+func TestCoreAudioReadWriteSameValue(t *testing.T) {
+	a := newCoreAudio()
+	defer a.close()
+	level, err := a.scalar()
+	if err != nil {
+		t.Skipf("ses uç noktası yok: %v", err)
+	}
+	if err := a.setScalar(level); err != nil {
+		t.Fatal(err)
+	}
+	again, err := a.scalar()
+	if err != nil || again != level {
+		t.Errorf("seviye %v → %v (%v)", level, again, err)
+	}
+	muted, err := a.muted()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.setMuted(muted); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestHelperExitsWhenPipeCloses(t *testing.T) {
+	tu, _ := windows.GetCurrentProcessToken().GetTokenUser()
+	sid, _ := tu.User.Sid.Copy()
+	name := ipc.RandomName()
+	l, err := ipc.Listen(name, sid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	done := make(chan error, 1)
+	go func() {
+		done <- Run(context.Background(), name, Handler(&fakeOps{}, 1, "x"), func(uint32) error { return nil })
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	conn, err := l.Accept(ctx, uint32(os.Getpid()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Call(ctx, "session.lock", nil); err != nil {
+		t.Fatal(err)
+	}
+	conn.Close()
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("yardımcı boru kapanınca çıkmadı")
+	}
+}

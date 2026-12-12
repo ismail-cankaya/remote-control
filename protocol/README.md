@@ -300,4 +300,5 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 |---|---|---|
 | `session.info` | `{}` | `{sessionId, user, activeWindow}` |
 | `session.lock` | `{}` | `{}` |
+| `session.logoff` | `{force: bool}` | `{}` — yanıt gönderildikten ~0,5 sn sonra `ExitWindowsEx` (zorlamasızda uygulamalar kaydetme fırsatı bulur) |
 | `audio.get` / `audio.set` / `audio.mute` / `audio.mediaKey` | §5.7 | §5.7 |
