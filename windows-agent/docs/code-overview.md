@@ -143,6 +143,14 @@
 - `OS` arayüzü: `WindowsOS` (SeShutdownPrivilege; `InitiateShutdownW`, `AbortSystemShutdownW` — 1116 → `ErrNoPending`, `SetSuspendState`, `WTSLogoffSession`, `GetPwrCapabilities` S4 + hiberfile) ve `DryRunOS` (yalnız loglar; `rc-testagent` ve testler).
 - Testler yalnız sahte OS ve sahte saatle; gerçek kapatma çağrısı yapılmaz.
 
+### `internal/sysinfo` — sistem bilgisi
+- `Collector.Collect(ctx)` → `Info` (§5.5 JSON). `gopsutil/v4` (WMI'sız yollar): `mem`, `cpu.Times` (yüzde iki örnek farkından; önceki örnek 10 sn'den eskiyse 250 ms arayla ikinci örnek), `cpu.Info` (model, önbellekli), `disk` (ortamsız sürücüler atlanır), `net.IOCounters` (hız önceki çağrıya göre; sayaç sıfırlanırsa 0), `host.Uptime`. Pil `GetSystemPowerStatus`, birim adı `GetVolumeInformation` (`platform_windows.go`).
+- `activeWindow` burada hep `nil`; sunucu yardımcıdan doldurur.
+
+### `internal/process` — işlemler
+- `Manager.List(ctx)`: tek Toolhelp anlık görüntüsü + işlem başına `OpenProcess(QUERY_LIMITED)` → `GetProcessTimes`, `K32GetProcessMemoryInfo` (çalışma kümesi), `ProcessIdToSessionId`. CPU yüzdesi önceki listeye göre (PID + oluşturma zamanı anahtarı, yeniden kullanılan PID karışmaz).
+- `Kill(pid)`: sırayla korunan PID (0, 4, kendi, verilenler) → `ErrProtected`; açılamaz: 87 → `ErrNotFound`, 5 → `ErrAccessDenied`; çıkmış → `ErrNotFound`; ajan exe adı (`rc-service/rc-session/rc-testagent.exe`) → `ErrProtected`; `IsProcessCritical` doğrulanamaz → hata, kritik → `ErrProtected`; sonra `TerminateProcess`. Testler sonlandırma fonksiyonunu sahteyle değiştirir (kritik işlem asla gerçekten denenmez).
+
 ### `cmd/rc-session`
 
 - Faz 0 taslağı: `--version` → `rc-session 0.1.0`; bayraksız çalıştırmada "henüz uygulanmadı (Faz 2)" yazıp 0 ile çıkar.
@@ -164,3 +172,4 @@
 | 2026-12-11 | Faz 1 / Son inceleme | secdir: var olan klasörün alt öğeleri (bağlantı/yabancı sahip) denetlenir; gofmt |
 | 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |
 | 2026-12-11 | Faz 2 / Task 2 | Güç denetleyicisi: gecikmeli kapatma/yeniden başlatma, iptal, uyku/hazırda bekletme, oturumu kapatma |
+| 2026-12-11 | Faz 2 / Task 3 | Sistem bilgisi (gopsutil v4) ve işlem listesi/sonlandırma (Toolhelp, kritik işlem koruması) |

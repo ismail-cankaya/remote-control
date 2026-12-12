@@ -99,9 +99,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - `sysinfo.NewCollector(osVersion string) *Collector`; `(*Collector).Collect(ctx) (Info, error)` — `Info` JSON etiketleri Task 1 biçiminde; ağ hızları önceki çağrıya göre (ilk çağrıda 0); `activeWindow` bu katmanda boş (Task 7'de yardımcıdan doldurulur).
 - `process.NewManager(protected []uint32) *Manager`; `List(ctx) ([]Info, error)` (CPU yüzdesi önceki listeye göre; önceki 10 sn'den eskiyse 250 ms arayla iki örnek); `Kill(pid uint32) error` — `ErrProtected`, `ErrNotFound`, `ErrAccessDenied`.
 
-- [ ] **Adım 1: Başarısız testler:** `TestCollectSaneValues` (çekirdek > 0, toplam bellek > kullanılan > 0, `C:` diski var, uptime > 0), `TestNetworkRatesFromSecondSample`, `TestListContainsSelf`, `TestKillChildProcess` (test kendi alt sürecini başlatır: `ping -n 60 127.0.0.1`, öldürür, çıktığını doğrular), `TestKillProtected` (kendi PID'i, 0, 4 → `ErrProtected`), `TestKillCriticalRefused` (`csrss.exe` → `ErrProtected` veya `ErrAccessDenied`, asla öldürülmez), `TestKillUnknownPID` (`ErrNotFound`).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula (`IsProcessCritical` kernel32'den). **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): sistem bilgisi ve işlem listesi/sonlandırma`
+- [x] **Adım 1: Başarısız testler:** `TestCollectSaneValues` (çekirdek > 0, toplam bellek > kullanılan > 0, `C:` diski var, uptime > 0), `TestNetworkRatesFromSecondSample`, `TestListContainsSelf`, `TestKillChildProcess` (test kendi alt sürecini başlatır: `ping -n 60 127.0.0.1`, öldürür, çıktığını doğrular), `TestKillProtected` (kendi PID'i, 0, 4 → `ErrProtected`), `TestKillCriticalRefused` (`csrss.exe` → `ErrProtected` veya `ErrAccessDenied`, asla öldürülmez), `TestKillUnknownPID` (`ErrNotFound`).
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula (`IsProcessCritical` kernel32'den). **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): sistem bilgisi ve işlem listesi/sonlandırma`
 
 ### Task 4: `windows-agent` — servis ↔ yardımcı named pipe kanalı
 
