@@ -1,0 +1,41 @@
+{
+  "description": "sistem bilgisi yanıtı (pilsiz masaüstü)",
+  "kind": "response",
+  "message": {
+    "id": 9,
+    "result": {
+      "hostname": "MASAUSTU",
+      "osVersion": "Windows 11 Pro (26200)",
+      "uptimeSeconds": 5400,
+      "cpu": {
+        "model": "AMD Ryzen 7 5800X",
+        "cores": 16,
+        "percent": 12.5
+      },
+      "memory": {
+        "totalBytes": 34359738368,
+        "usedBytes": 12884901888
+      },
+      "disks": [
+        {
+          "mount": "C:",
+          "label": "Sistem",
+          "totalBytes": 1000202039296,
+          "freeBytes": 402653184000
+        }
+      ],
+      "network": [
+        {
+          "name": "Wi-Fi",
+          "ipv4": [
+            "192.168.1.20"
+          ],
+          "rxBytesPerSec": 1200,
+          "txBytesPerSec": 800
+        }
+      ],
+      "battery": null,
+      "activeWindow": "Belge1 - Word"
+    }
+  }
+}

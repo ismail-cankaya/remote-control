@@ -95,3 +95,4 @@
 | 2026-12-11 | Faz 0 / Task 4 | Paket oluşturuldu; protokol v1 mesaj zarfı ve vektör testleri |
 | 2026-12-11 | Faz 1 / Task 3 | Derinlik/boyut sınırları, kodlayıcı doğrulaması, değiştirilemez gövdeler, SAS/taahhüt |
 | 2026-12-11 | Faz 1 / Task 10 | TLS sabitlemeli bağlantı, QR/SAS eşleştirme, yönetim istemcisi, Go ajanıyla birlikte çalışma testi |
+| 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |

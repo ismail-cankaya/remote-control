@@ -1,0 +1,11 @@
+{
+  "description": "korunan işlemi sonlandırma reddi",
+  "kind": "error",
+  "message": {
+    "id": 12,
+    "error": {
+      "code": "permission_denied",
+      "message": "Bu işlem sonlandırılamaz (kritik sistem işlemi)"
+    }
+  }
+}

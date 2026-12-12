@@ -157,3 +157,4 @@
 | 2026-12-11 | Faz 1 / Task 8 | Yerel yönetim kanalı (eşleştirme başlatma/onay/iptal, cihaz listesi), QR URI, PrimaryIPv4 |
 | 2026-12-11 | Faz 1 / Task 9 | agent.Run birleştirmesi, mDNS, güvenlik duvarı, servis sağlamlaştırma, rc-testagent |
 | 2026-12-11 | Faz 1 / Son inceleme | secdir: var olan klasörün alt öğeleri (bağlantı/yabancı sahip) denetlenir; gofmt |
+| 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |

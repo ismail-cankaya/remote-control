@@ -75,9 +75,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - `audio.get {}` → `{ "volume": 0..100, "muted": bool }`; `audio.set { "volume": 0..100 }` → aynı; `audio.mute { "muted": bool }` → aynı; `audio.mediaKey { "key": "playPause|next|previous|stop" }` → `{}`.
 - IPC (yalnız boru): `session.info {}` → `{ "sessionId", "user", "activeWindow" }`, `session.lock {}`, `audio.*` aynı biçim.
 
-- [ ] **Adım 1:** README bölümlerini ve hata eşlemesini yaz (oturum yok → `unavailable`, korunan işlem → `permission_denied`, geçersiz gecikme/PID → `invalid_params`).
-- [ ] **Adım 2:** Vektörleri ekle; Go `go test ./internal/protocol` ve Dart `dart test test/protocol` → PASS (vektör koşucuları yeni dosyaları otomatik alır).
-- [ ] **Adım 3: Commit** — `docs(protocol): Faz 2 metotları, yetenekler ve servis-yardımcı IPC çerçevesi`
+- [x] **Adım 1:** README bölümlerini ve hata eşlemesini yaz (oturum yok → `unavailable`, korunan işlem → `permission_denied`, geçersiz gecikme/PID → `invalid_params`).
+- [x] **Adım 2:** Vektörleri ekle; Go `go test ./internal/protocol` ve Dart `dart test test/protocol` → PASS (vektör koşucuları yeni dosyaları otomatik alır).
+- [x] **Adım 3: Commit** — `docs(protocol): Faz 2 metotları, yetenekler ve servis-yardımcı IPC çerçevesi`
 
 ### Task 2: `windows-agent` — güç denetleyicisi
 

@@ -1,0 +1,26 @@
+{
+  "description": "device.capabilities yanıtı: oturum yok, hazırda bekletme kapalı",
+  "kind": "response",
+  "message": {
+    "id": 3,
+    "result": {
+      "capabilities": {
+        "power.shutdown": "available",
+        "power.restart": "available",
+        "power.sleep": "available",
+        "power.hibernate": "unsupported",
+        "power.logoff": "no_session",
+        "power.lock": "no_session",
+        "system.info": "available",
+        "process.list": "available",
+        "process.kill": "available",
+        "audio.volume": "no_session",
+        "audio.media": "no_session"
+      },
+      "session": {
+        "active": false,
+        "user": null
+      }
+    }
+  }
+}

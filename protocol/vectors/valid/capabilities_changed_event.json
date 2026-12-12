@@ -1,0 +1,17 @@
+{
+  "description": "oturum açılınca yetenek değişikliği olayı",
+  "kind": "event",
+  "message": {
+    "event": "device.capabilitiesChanged",
+    "data": {
+      "capabilities": {
+        "power.lock": "available",
+        "audio.volume": "available"
+      },
+      "session": {
+        "active": true,
+        "user": "İsmail"
+      }
+    }
+  }
+}

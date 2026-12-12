@@ -1,0 +1,25 @@
+{
+  "description": "işlem listesi yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 10,
+    "result": {
+      "processes": [
+        {
+          "pid": 4242,
+          "name": "notepad.exe",
+          "cpuPercent": 0.4,
+          "memoryBytes": 15728640,
+          "sessionId": 1
+        },
+        {
+          "pid": 1312,
+          "name": "svchost.exe",
+          "cpuPercent": 0,
+          "memoryBytes": 8388608,
+          "sessionId": 0
+        }
+      ]
+    }
+  }
+}

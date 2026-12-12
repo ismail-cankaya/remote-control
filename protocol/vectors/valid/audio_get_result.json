@@ -1,0 +1,11 @@
+{
+  "description": "ses durumu yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 11,
+    "result": {
+      "volume": 35,
+      "muted": false
+    }
+  }
+}

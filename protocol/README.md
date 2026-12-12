@@ -136,9 +136,11 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `pairing.*` | Eşleştirme: QR sırrı veya kod + SAS, token üretimi | 1 |
 | `admin.*` | **Yalnız yerel yönetim kanalı** (eşleştirme başlatma/onay, eşleşmiş cihazlar, iptal) | 1 |
 | `device.*` | Cihaz bilgisi, yetenekler (`device.capabilities`) | 1–2 |
-| `power.*` | Kapat, yeniden başlat, uyku, kilitle | 2 |
+| `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle | 2 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
-| `audio.*` | Ses seviyesi, sessiz, medya tuşları | 2 |
+| `system.*` | Sistem bilgisi (`system.info`) | 2 |
+| `session.*` | Yalnız servis ↔ yardımcı IPC (§8) | 2 |
+| `audio.*` | Ses seviyesi, sessiz, medya tuşları (`audio.mediaKey`) | 2 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
 | `screen.*` | Ekran yayını başlat/durdur, monitör seçimi, WebRTC sinyalleşmesi | 5 |
 | `input.*` | Giriş olayları (yedek; asıl kanal WebRTC DataChannel) | 5 |
@@ -174,6 +176,16 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | Metot | `params` | `result` |
 |---|---|---|
 | `device.info` | `{}` | `{deviceId, deviceName, platform, osVersion, appVersion}` |
+| `device.capabilities` | `{}` | `{capabilities: {<ad>: durum}, session: {active, user}}` |
+
+| Olay | `data` |
+|---|---|
+| `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca eşleşmiş bağlantılara gönderilir |
+
+- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`.
+- `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`.
+- Bu bölümdeki ve §5.4–5.7'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
 
 ### 5.3 `admin.*` (yalnız `ws://127.0.0.1:47801/admin`)
 
@@ -192,6 +204,63 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.sasPending` | `{sas, clientName, platform}` |
 | `admin.pairing.completed` | `{clientId, name}` |
 | `admin.pairing.failed` | `{reason}` — `expired`, `attempts`, `rejected`, `cancelled`, `timeout` |
+
+### 5.4 `power.*` (Windows)
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `power.shutdown` | `{delaySeconds: 0..600, force: bool}` | `{scheduledAt}` (RFC 3339, UTC) |
+| `power.restart` | `{delaySeconds: 0..600, force: bool}` | `{scheduledAt}` |
+| `power.cancel` | `{}` | `{cancelled: bool}` — bekleyen kapatma yoksa `false` |
+| `power.state` | `{}` | `{pending: null \| {action: "shutdown"\|"restart", at}}` |
+| `power.sleep` | `{}` | `{}` — ajan yanıtı gönderdikten ~1 sn sonra uyur |
+| `power.hibernate` | `{}` | `{}` — aynı |
+| `power.logoff` | `{force: bool}` | `{}` — konsol oturumu |
+| `power.lock` | `{}` | `{}` — oturum yardımcısında |
+
+- `force: true`: açık uygulamalar kaydedilmeden kapatılır. `false`: bir uygulama engellerse kapatma gerçekleşmeyebilir.
+- Bekleyen kapatma/yeniden başlatma varken yeni istek öncekinin yerini alır.
+- Windows kullanıcıya `Uzaktan Kontrol: <kumanda adı> tarafından kapatma istendi` (veya `yeniden başlatma`) uyarısını gösterir.
+- `delaySeconds` aralık dışı → `invalid_params`; oturum gerektiren eylem ve oturum yok → `unavailable`; yetenek `unsupported` → `unavailable`.
+
+### 5.5 `system.info`
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `system.info` | `{}` | aşağıdaki nesne |
+
+```json
+{ "hostname": "MASAUSTU", "osVersion": "Windows 11 Pro (26200)", "uptimeSeconds": 5400,
+  "cpu": { "model": "AMD Ryzen 7 5800X", "cores": 16, "percent": 12.5 },
+  "memory": { "totalBytes": 34359738368, "usedBytes": 12884901888 },
+  "disks": [ { "mount": "C:", "label": "Sistem", "totalBytes": 1000202039296, "freeBytes": 402653184000 } ],
+  "network": [ { "name": "Wi-Fi", "ipv4": ["192.168.1.20"], "rxBytesPerSec": 1200, "txBytesPerSec": 800 } ],
+  "battery": null, "activeWindow": "Belge1 - Word" }
+```
+
+- `percent`: son iki örnek arası toplam CPU kullanımı (0–100). Ağ hızları önceki `system.info` çağrısına göre (ilk çağrıda 0).
+- `battery`: pil yoksa `null`, varsa `{percent, charging}`. `activeWindow`: oturum yoksa veya alınamazsa `null`.
+
+### 5.6 `process.*` (Windows)
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `process.list` | `{}` | `{processes: [{pid, name, cpuPercent, memoryBytes, sessionId}]}` |
+| `process.kill` | `{pid}` | `{}` |
+
+- `cpuPercent`: önceki listeye göre, tüm çekirdeklerin toplamına oranla (0–100).
+- Sonlandırılamayanlar → `permission_denied`: PID 0 ve 4, Windows'un kritik işaretli işlemleri, ajanın kendi süreçleri, işletim sisteminin erişimi reddettiği işlemler. Bulunamayan PID → `invalid_params`.
+
+### 5.7 `audio.*`
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `audio.get` | `{}` | `{volume: 0..100, muted: bool}` |
+| `audio.set` | `{volume: 0..100}` | `{volume, muted}` |
+| `audio.mute` | `{muted: bool}` | `{volume, muted}` |
+| `audio.mediaKey` | `{key: "playPause"\|"next"\|"previous"\|"stop"}` | `{}` |
+
+- Windows'ta varsayılan çıkış aygıtının ana ses seviyesi; oturum yardımcısında çalışır (oturum yoksa `unavailable`).
 
 ## 6. SAS ve Taahhüt Algoritması
 
@@ -217,3 +286,18 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 
 - `v` = `1`; `fp` 64 küçük harf hex; `s` QR sırrı (base64url, 43 karakter); `name` UTF-8, URL-kodlu.
 - Eksik alan, farklı şema/sürüm, geçersiz port veya parmak izi → kumanda URI'yi reddeder.
+
+## 8. Servis ↔ Oturum Yardımcısı IPC (Windows, yalnız yerel)
+
+[ADR-0020](../docs/adr/0020-service-session-helper-ipc.md). Ağa açık değildir; kumandalar kullanmaz.
+
+- **Boru:** `\\.\pipe\rcontrol-session-<32 hex>` — ad her yardımcı başlatmada rastgele; servis boruyu (`FILE_FLAG_FIRST_PIPE_INSTANCE`, DACL `O:SY D:P(A;;GA;;;SY)(A;;GRGW;;;<kullanıcı SID>)`) yardımcıyı başlatmadan önce oluşturur ve adı `rc-session --pipe <ad>` ile verir.
+- **Doğrulama:** servis istemci PID'ini başlattığı yardımcının PID'iyle karşılaştırır; yardımcı sunucunun Session 0'da olduğunu denetler.
+- **Çerçeve:** 4 bayt little-endian uzunluk + §2 mesaj zarfı (aynı kodlayıcı, ≤ 1 048 576 bayt, derinlik ≤ 64).
+- **Yön:** istekleri yalnız servis gönderir (zaman aşımı 5 sn); yardımcıdan gelen istekler yok sayılır.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `session.info` | `{}` | `{sessionId, user, activeWindow}` |
+| `session.lock` | `{}` | `{}` |
+| `audio.get` / `audio.set` / `audio.mute` / `audio.mediaKey` | §5.7 | §5.7 |
