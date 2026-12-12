@@ -246,10 +246,11 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Metot | `params` | `result` |
 |---|---|---|
 | `process.list` | `{}` | `{processes: [{pid, name, cpuPercent, memoryBytes, sessionId}]}` |
-| `process.kill` | `{pid}` | `{}` |
+| `process.kill` | `{pid, name?}` | `{}` |
 
 - `cpuPercent`: önceki listeye göre, tüm çekirdeklerin toplamına oranla (0–100).
 - Sonlandırılamayanlar → `permission_denied`: PID 0 ve 4, Windows'un kritik işaretli işlemleri, ajanın kendi süreçleri, işletim sisteminin erişimi reddettiği işlemler. Bulunamayan PID → `invalid_params`.
+- `name` (isteğe bağlı, ≤ 260): kumandanın listede gördüğü ad. Verilirse ve PID'nin şu anki adı farklıysa (büyük/küçük harf duyarsız) ajan sonlandırmaz → `invalid_params` ("İşlem değişti; listeyi yenileyin"). Kumandanın listesi eskiyken PID başka bir işleme geçmiş olabilir; `name` göndermeyen eski kumandalar için davranış aynıdır.
 
 ### 5.7 `audio.*`
 

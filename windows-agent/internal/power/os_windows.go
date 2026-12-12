@@ -14,17 +14,14 @@ import (
 var (
 	modAdvapi32  = windows.NewLazySystemDLL("advapi32.dll")
 	modPowrprof  = windows.NewLazySystemDLL("powrprof.dll")
-	procInitiate = modAdvapi32.NewProc("InitiateShutdownW")
+	procInitiate = modAdvapi32.NewProc("InitiateSystemShutdownExW")
 	procAbort    = modAdvapi32.NewProc("AbortSystemShutdownW")
 	procSuspend  = modPowrprof.NewProc("SetSuspendState")
 	procPwrCaps  = modPowrprof.NewProc("GetPwrCapabilities")
 )
 
 const (
-	shutdownForceOthers = 0x00000001
-	shutdownRestart     = 0x00000004
-	shutdownPoweroff    = 0x00000008
-	shtdnReasonPlanned  = 0x80000000 // SHTDN_REASON_FLAG_PLANNED | MAJOR_OTHER | MINOR_OTHER
+	shtdnReasonPlanned = 0x80000000 // SHTDN_REASON_FLAG_PLANNED | MAJOR_OTHER | MINOR_OTHER
 
 	errorNoShutdownInProgress = windows.Errno(1116)
 )
@@ -51,24 +48,38 @@ func enableShutdownPrivilege() error {
 	return nil
 }
 
+// systemShutdownArgs, InitiateSystemShutdownExW'nin dwTimeout,
+// bForceAppsClosed ve bRebootAfterShutdown değerleridir.
+//
+// InitiateShutdownW kullanılmaz: gecikme > 0 iken SHUTDOWN_FORCE_SELF ister,
+// SYSTEM'den çağrıldığında oturum açık kullanıcıyı "başka kullanıcı" sayıp
+// FORCE_OTHERS (uygulamaları zorla kapatma) olmadan reddeder.
+// InitiateSystemShutdownExW gecikmede Windows uyarısını gösterir,
+// AbortSystemShutdownW ile iptal edilir; zorlamasızken kaydedilmemiş işi olan
+// uygulama kapatmayı bekletebilir (ADR-0021).
+func systemShutdownArgs(restart bool, delay time.Duration, force bool) (timeout uint32, forceApps, reboot uintptr) {
+	timeout = uint32(delay / time.Second)
+	if force {
+		forceApps = 1
+	}
+	if restart {
+		reboot = 1
+	}
+	return
+}
+
 func (WindowsOS) Shutdown(restart bool, delay time.Duration, force bool, message string) error {
 	if err := enableShutdownPrivilege(); err != nil {
 		return err
-	}
-	flags := uint32(shutdownPoweroff)
-	if restart {
-		flags = shutdownRestart
-	}
-	if force {
-		flags |= shutdownForceOthers
 	}
 	msg, err := windows.UTF16PtrFromString(message)
 	if err != nil {
 		return err
 	}
-	r, _, _ := procInitiate.Call(0, uintptr(unsafe.Pointer(msg)), uintptr(delay/time.Second), uintptr(flags), uintptr(shtdnReasonPlanned))
-	if r != 0 {
-		return fmt.Errorf("InitiateShutdownW: %w", windows.Errno(r))
+	timeout, forceApps, reboot := systemShutdownArgs(restart, delay, force)
+	r, _, e := procInitiate.Call(0, uintptr(unsafe.Pointer(msg)), uintptr(timeout), forceApps, reboot, uintptr(shtdnReasonPlanned))
+	if r == 0 {
+		return fmt.Errorf("InitiateSystemShutdownExW: %w", e)
 	}
 	return nil
 }

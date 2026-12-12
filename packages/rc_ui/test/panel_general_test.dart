@@ -126,6 +126,27 @@ void main() {
     expect(find.text('Kapatma iptal edildi'), findsOneWidget);
   });
 
+  testWidgets('failed cancel does not claim nothing to cancel', (t) async {
+    final at = DateTime.now().toUtc().add(const Duration(minutes: 5));
+    final s = FakeAgentSession(pending: PowerPending(PowerAction.shutdown, at))
+      ..cancelError = const RcTimeoutException('power.cancel');
+    await open(t, session: s);
+    await t.tap(find.text('İptal et'));
+    await t.pump();
+    await t.pump();
+    expect(find.text('Cihaz yanıt vermedi'), findsOneWidget);
+    // Snackbar kuyruğundaki sonraki mesajlar da yanıltıcı olmamalı.
+    final seen = <String>{};
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(seconds: 1));
+      for (final e in find.byType(SnackBar).evaluate()) {
+        seen.add(((e.widget as SnackBar).content as Text).data!);
+      }
+    }
+    expect(seen, isNot(contains('İptal edilecek kapatma yok')));
+    expect(seen, isNot(contains('Kapatma iptal edildi')));
+  });
+
   testWidgets('scheduling with delay shows pending banner', (t) async {
     final s = FakeAgentSession();
     await open(t, session: s);

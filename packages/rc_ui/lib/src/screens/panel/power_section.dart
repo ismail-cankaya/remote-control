@@ -267,11 +267,12 @@ class PendingPowerBanner extends ConsumerWidget {
                 .read(agentSessionProvider(deviceId))
                 .requireValue;
             var cancelled = false;
-            await runAction(context, () async {
+            final ok = await runAction(context, () async {
               cancelled = await session.cancelPower();
             });
             ref.invalidate(powerStateProvider(deviceId));
-            if (context.mounted) {
+            // Hata zaten gösterildi; "iptal edilecek yok" demek yanıltır.
+            if (ok && context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(

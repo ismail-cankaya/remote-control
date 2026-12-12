@@ -21,6 +21,8 @@ var (
 	ErrProtected    = errors.New("process: korunan işlem")
 	ErrNotFound     = errors.New("process: işlem bulunamadı")
 	ErrAccessDenied = errors.New("process: erişim reddedildi")
+	// ErrChanged: PID artık beklenen ada sahip işleme ait değil (PID yeniden kullanıldı).
+	ErrChanged = errors.New("process: işlem değişti")
 )
 
 // Info, process.list öğesidir.
@@ -221,8 +223,10 @@ func nameOf(pid uint32) string {
 
 // Kill işlemi sonlandırır. Korunan, kritik veya ajana ait işlemler için
 // ErrProtected; bulunamayan için ErrNotFound; işletim sistemi reddederse
-// ErrAccessDenied.
-func (m *Manager) Kill(pid uint32) error {
+// ErrAccessDenied. expectName boş değilse ve PID'nin şu anki adı ondan farklıysa
+// (büyük/küçük harf duyarsız) ErrChanged: kumandanın listesi eskimiş, PID başka
+// bir işleme geçmiş olabilir. Ad, işlem tutamacı açıkken denetlenir.
+func (m *Manager) Kill(pid uint32, expectName string) error {
 	if m.protected[pid] {
 		return ErrProtected
 	}
@@ -241,7 +245,11 @@ func (m *Manager) Kill(pid uint32) error {
 	if windows.GetExitCodeProcess(h, &code) == nil && code != 259 /* STILL_ACTIVE */ {
 		return ErrNotFound
 	}
-	if isAgentBinary(nameOf(pid)) {
+	name := nameOf(pid)
+	if expectName != "" && !strings.EqualFold(name, expectName) {
+		return ErrChanged
+	}
+	if isAgentBinary(name) {
 		return ErrProtected
 	}
 	var critical int32

@@ -44,7 +44,7 @@ func TestKillChildProcess(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- cmd.Wait() }()
 	m := NewManager(nil)
-	if err := m.Kill(uint32(cmd.Process.Pid)); err != nil {
+	if err := m.Kill(uint32(cmd.Process.Pid), "PING.EXE"); err != nil {
 		cmd.Process.Kill()
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestKillProtected(t *testing.T) {
 	m := NewManager([]uint32{4242})
 	m.terminate = func(windows.Handle) error { t.Fatal("sonlandırma çağrılmamalı"); return nil }
 	for _, pid := range []uint32{0, 4, uint32(os.Getpid()), 4242} {
-		if err := m.Kill(pid); !errors.Is(err, ErrProtected) {
+		if err := m.Kill(pid, ""); !errors.Is(err, ErrProtected) {
 			t.Errorf("pid %d: err = %v", pid, err)
 		}
 	}
@@ -78,7 +78,7 @@ func TestKillCriticalRefused(t *testing.T) {
 	for _, p := range list {
 		if strings.EqualFold(p.Name, "csrss.exe") {
 			found = true
-			err := m.Kill(p.PID)
+			err := m.Kill(p.PID, "")
 			if !errors.Is(err, ErrProtected) && !errors.Is(err, ErrAccessDenied) {
 				t.Errorf("csrss %d: err = %v", p.PID, err)
 			}
@@ -106,7 +106,28 @@ func TestKillUnknownPID(t *testing.T) {
 	for used[pid] {
 		pid += 4
 	}
-	if err := m.Kill(pid); !errors.Is(err, ErrNotFound) {
+	if err := m.Kill(pid, ""); !errors.Is(err, ErrNotFound) {
 		t.Errorf("err = %v", err)
+	}
+}
+
+// Liste eskidiyse PID başka bir işleme geçmiş olabilir: beklenen ad uyuşmazsa
+// sonlandırılmaz.
+func TestKillNameMismatchRefused(t *testing.T) {
+	cmd := exec.Command("ping", "-n", "60", "127.0.0.1")
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer cmd.Process.Kill()
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	m := NewManager(nil)
+	if err := m.Kill(uint32(cmd.Process.Pid), "notepad.exe"); !errors.Is(err, ErrChanged) {
+		t.Fatalf("err = %v, want ErrChanged", err)
+	}
+	select {
+	case <-done:
+		t.Fatal("ad uyuşmadığı halde süreç sonlandı")
+	case <-time.After(300 * time.Millisecond):
 	}
 }

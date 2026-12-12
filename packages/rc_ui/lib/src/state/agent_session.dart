@@ -20,7 +20,7 @@ abstract class AgentSession {
   Future<void> lock();
   Future<SystemInfo> systemInfo();
   Future<List<ProcessInfo>> processes();
-  Future<void> killProcess(int pid);
+  Future<void> killProcess(int pid, {String? name});
   Future<AudioState> audio();
   Future<AudioState> setVolume(int volume);
   Future<AudioState> setMuted(bool muted);
@@ -66,7 +66,8 @@ class RcAgentSession implements AgentSession {
   @override
   Future<List<ProcessInfo>> processes() => _pc.processes();
   @override
-  Future<void> killProcess(int pid) => _pc.killProcess(pid);
+  Future<void> killProcess(int pid, {String? name}) =>
+      _pc.killProcess(pid, name: name);
   @override
   Future<AudioState> audio() => _pc.audio();
   @override

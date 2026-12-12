@@ -71,8 +71,9 @@
   - **Genel sekmesi** (`general_tab.dart`): bekleyen kapatma bandı ("İptal et" → `power.cancel`), cihaz bilgisi, güç, ses, sistem kartları.
   - **Güç** (`power_section.dart`): kapat/yeniden başlat → onay penceresi (Hemen / 30 sn / 1 dk / 5 dk, "Açık uygulamaları zorla kapat" varsayılan kapalı); uyku/hazırda beklet → "telefondan uyandıramazsınız" uyarılı onay; oturumu kapat → zorla seçenekli onay; kilit onaysız. Her düğme yeteneğe göre etkin.
   - **Ses** (`audio_section.dart`): seviye kaydırıcısı (bırakınca `audio.set`), sessiz düğmesi, medya tuşları; oturum yoksa yalnız gerekçe.
-  - **İşlemler** (`processes_tab.dart`): İşlemci/Bellek sıralaması (azalan), ad araması (`foldForSearch`: büyük/küçük harf ve Türkçe `İ/I/ı/i` duyarsız), onaylı "Sonlandır" (yalnız `process.kill` kullanılabilirken); korunan işlemde ajanın Türkçe mesajı gösterilir.
+  - **İşlemler** (`processes_tab.dart`): İşlemci/Bellek sıralaması (azalan), ad araması (`foldForSearch`: büyük/küçük harf ve Türkçe `İ/I/ı/i` duyarsız), onaylı "Sonlandır" (yalnız `process.kill` kullanılabilirken; listedeki ad da gönderilir, PID başka işleme geçtiyse ajan reddeder); korunan işlemde ajanın Türkçe mesajı gösterilir.
   - **Sistem** (`system_cards.dart`): işlemci, bellek, diskler, ağ hızı, açık kalma süresi, pil, etkin pencere. Biçimlendirme `format.dart`: 1024 tabanlı, ondalık virgül (`12,0 GB`).
+- **`runAction`** eylem başarılıysa true döner; bekleyen kapatma iptali yalnız başarıda "iptal edildi" / "iptal edilecek yok" der (hatada yalnız hata mesajı).
 - **`describeError(l10n, e)`** — tüm `rc_core` hatalarının Türkçe karşılığı (tek yer). **`describeActionError`** — panel eylemlerinde ajanın Türkçe hata mesajı varsa onu gösterir (ör. "Kullanıcı oturumu açık değil"), yoksa `describeError`.
 
 ## Değişiklik Geçmişi
@@ -85,3 +86,4 @@
 | 2026-12-11 | Faz 1 / Son inceleme | Eşleşmiş ajanın adresi mDNS'ten (aynı parmak iziyle) güncellenir |
 | 2026-12-11 | Faz 2 / Task 9 | Cihaz paneli: kalıcı oturum, yetenekler, güç onayları, bekleyen kapatma bandı, ses, sistem kartları; DeviceDetailScreen kaldırıldı |
 | 2026-12-11 | Faz 2 / Task 10 | İşlemler sekmesi (sıralama, Türkçe duyarsız arama, onaylı sonlandırma); "Bu cihazın adı" ayarı ve clientIdentityProvider |
+| 2026-12-11 | Faz 2 / Son inceleme | Sonlandırmada ad gönderilir; başarısız iptalde yanıltıcı mesaj yok |

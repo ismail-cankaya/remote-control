@@ -247,7 +247,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 			return nil, errUnavailable("İşlem sonlandırma bu cihazda yok")
 		}
 		var p struct {
-			PID *int64 `json:"pid"`
+			PID  *int64 `json:"pid"`
+			Name string `json:"name"` // isteğe bağlı: listede görülen ad
 		}
 		if err := decodeParams(msg.Params, &p); err != nil {
 			return nil, err
@@ -255,7 +256,10 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		if p.PID == nil || *p.PID < 0 || *p.PID > 0xFFFFFFFF {
 			return nil, newErr(protocol.CodeInvalidParams, "pid gerekli")
 		}
-		err := d.Processes.Kill(uint32(*p.PID))
+		if len(p.Name) > 260 {
+			return nil, newErr(protocol.CodeInvalidParams, "name en fazla 260 karakter")
+		}
+		err := d.Processes.Kill(uint32(*p.PID), p.Name)
 		switch {
 		case err == nil:
 			d.Log.Info("işlem sonlandırıldı", "pid", *p.PID, "by", c.requesterName())
@@ -266,6 +270,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 			return nil, newErr(protocol.CodePermissionDenied, "Windows bu işlemin sonlandırılmasına izin vermedi")
 		case errors.Is(err, process.ErrNotFound):
 			return nil, newErr(protocol.CodeInvalidParams, "İşlem bulunamadı")
+		case errors.Is(err, process.ErrChanged):
+			return nil, newErr(protocol.CodeInvalidParams, "İşlem değişti; listeyi yenileyin")
 		}
 		d.Log.Error("işlem sonlandırılamadı", "pid", *p.PID, "err", err)
 		return nil, newErr(protocol.CodeInternal, "İşlem sonlandırılamadı")

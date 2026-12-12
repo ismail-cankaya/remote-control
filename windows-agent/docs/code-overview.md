@@ -99,7 +99,7 @@
 - `ControlDeps` + `Power`, `SysInfo`, `Processes`, `Session` (`SessionGateway`: `Helper()`, `Changes()`). Nil olan özellik `unsupported`, yardımcı yoksa oturum gerektirenler `no_session`.
 - Faz 2 metotları (`isPCMethod`) eşleşme denetiminden sonra ayrı goroutine'de işlenir (`startPC`; bağlantı başına en fazla 8, dolunca okuma döngüsü bekler) — yavaş yardımcı bağlantıyı kilitlemez.
 - `capabilities()` → `device.capabilities`; `WatchCapabilities(ctx)` yardımcı gelip gidince tüm eşleşmiş bağlantılara `device.capabilitiesChanged` yayar (kayıt defteri artık `*conn` tutar).
-- Eşlemeler: `power.*` → `power.Controller` (uyarıdaki ad = depodaki kumanda adı; `ErrInvalidDelay` → `invalid_params`, `ErrUnsupported` → `unavailable`); `power.lock` → `session.lock`, `power.logoff` → `session.logoff`; `system.info` → `Collector` + yardımcıdan `activeWindow` (1 sn sınır); `process.kill` → `ErrProtected`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound` → `invalid_params`; `audio.*` parametreleri aynen yardımcıya. Yardımcının `*protocol.Error`'ı aynen, diğer hatalar `unavailable`.
+- Eşlemeler: `power.*` → `power.Controller` (uyarıdaki ad = depodaki kumanda adı; `ErrInvalidDelay` → `invalid_params`, `ErrUnsupported` → `unavailable`); `power.lock` → `session.lock`, `power.logoff` → `session.logoff`; `system.info` → `Collector` + yardımcıdan `activeWindow` (1 sn sınır); `process.kill {pid, name?}` → `ErrProtected`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound`/`ErrChanged` → `invalid_params`; `audio.*` parametreleri aynen yardımcıya. Yardımcının `*protocol.Error`'ı aynen, diğer hatalar `unavailable`.
 
 ### `internal/server` — yönetim kanalı (`admin.go`) ve ortak yazıcı (`wire.go`)
 
@@ -148,7 +148,7 @@
 
 ### `internal/power` — güç denetleyicisi
 - `Controller`: `Schedule(action, delay, force, requester)` (0–600 sn; bekleyen istek önce iptal edilir; Windows uyarı metni `Message`), `Cancel`, `State` (süresi geçen bekleyen kendiliğinden düşer), `Suspend` (`SuspendDelay` = 1 sn sonra, yanıt önce gitsin diye), `HibernateAvailable`. Oturumu kapatma ve kilit burada değil, oturum yardımcısında.
-- `OS` arayüzü: `WindowsOS` (SeShutdownPrivilege; `InitiateShutdownW`, `AbortSystemShutdownW` — 1116 → `ErrNoPending`, `SetSuspendState`, `GetPwrCapabilities` S4 + hiberfile) ve `DryRunOS` (yalnız loglar; `rc-testagent` ve testler).
+- `OS` arayüzü: `WindowsOS` (SeShutdownPrivilege; `InitiateSystemShutdownExW` — `InitiateShutdownW` gecikmede `FORCE_SELF`, oturum açıkken `FORCE_OTHERS` istediği için kullanılmaz; argümanlar `systemShutdownArgs`, `AbortSystemShutdownW` — 1116 → `ErrNoPending`, `SetSuspendState`, `GetPwrCapabilities` S4 + hiberfile) ve `DryRunOS` (yalnız loglar; `rc-testagent` ve testler).
 - Testler yalnız sahte OS ve sahte saatle; gerçek kapatma çağrısı yapılmaz.
 
 ### `internal/sysinfo` — sistem bilgisi
@@ -157,7 +157,7 @@
 
 ### `internal/process` — işlemler
 - `Manager.List(ctx)`: tek Toolhelp anlık görüntüsü + işlem başına `OpenProcess(QUERY_LIMITED)` → `GetProcessTimes`, `K32GetProcessMemoryInfo` (çalışma kümesi), `ProcessIdToSessionId`. CPU yüzdesi önceki listeye göre (PID + oluşturma zamanı anahtarı, yeniden kullanılan PID karışmaz).
-- `Kill(pid)`: sırayla korunan PID (0, 4, kendi, verilenler) → `ErrProtected`; açılamaz: 87 → `ErrNotFound`, 5 → `ErrAccessDenied`; çıkmış → `ErrNotFound`; ajan exe adı (`rc-service/rc-session/rc-testagent.exe`) → `ErrProtected`; `IsProcessCritical` doğrulanamaz → hata, kritik → `ErrProtected`; sonra `TerminateProcess`. Testler sonlandırma fonksiyonunu sahteyle değiştirir (kritik işlem asla gerçekten denenmez).
+- `Kill(pid, expectName)`: sırayla korunan PID (0, 4, kendi, verilenler) → `ErrProtected`; açılamaz: 87 → `ErrNotFound`, 5 → `ErrAccessDenied`; çıkmış → `ErrNotFound`; `expectName` verilmiş ve şu anki addan farklı (büyük/küçük harf duyarsız; PID yeniden kullanılmış) → `ErrChanged`; ajan exe adı (`rc-service/rc-session/rc-testagent.exe`) → `ErrProtected`; `IsProcessCritical` doğrulanamaz → hata, kritik → `ErrProtected`; sonra `TerminateProcess`. Testler sonlandırma fonksiyonunu sahteyle değiştirir (kritik işlem asla gerçekten denenmez).
 
 ### `internal/ipc` — servis ↔ yardımcı named pipe
 - `RandomName()` → `\\.\pipe\rcontrol-session-<32 hex>`. `Listen(name, userSID)`: `FILE_FLAG_FIRST_PIPE_INSTANCE`, tek örnek, `PIPE_REJECT_REMOTE_CLIENTS`, overlapped; DACL `D:P(A;;GA;;;SY)(A;;0x12008b;;;<kullanıcı>)` — kullanıcı yeni boru örneği açamaz.
@@ -200,3 +200,4 @@
 | 2026-12-11 | Faz 2 / Task 5 | Oturum yöneticisi (konsol oturumu uzlaştırma, geri çekilmeli yeniden başlatma), servis SessionChange bildirimi |
 | 2026-12-11 | Faz 2 / Task 6 | rc-session: kilit, oturumu kapatma, Core Audio ses/sessiz, medya tuşları, aktif pencere |
 | 2026-12-11 | Faz 2 / Task 7 | Kontrol sunucusu: güç, sistem bilgisi, işlem, ses metotları; yetenek bildirimi ve olayı; ajan/servis bağlantısı |
+| 2026-12-11 | Faz 2 / Son inceleme | Kapatma InitiateSystemShutdownExW ile (gecikmeli/zorlamasız istekler); process.kill isteğe bağlı name (PID yeniden kullanımı) |

@@ -73,7 +73,10 @@ class PcControl {
     return [for (final p in list) ProcessInfo.fromJson(p)];
   }
 
-  Future<void> killProcess(int pid) => _call('process.kill', {'pid': pid});
+  /// [name] listede görülen addır: verilirse ajan, PID başka bir işleme
+  /// geçmişse sonlandırmaz (`invalid_params`).
+  Future<void> killProcess(int pid, {String? name}) =>
+      _call('process.kill', {'pid': pid, 'name': ?name});
 
   Future<AudioState> audio() async =>
       AudioState.fromJson(await _call('audio.get'));

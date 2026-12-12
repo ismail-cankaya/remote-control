@@ -34,8 +34,9 @@ class PanelSection extends StatelessWidget {
   }
 }
 
-/// Eylemi çalıştırır; başarıda [success] (varsa), hatada Türkçe açıklama gösterir.
-Future<void> runAction(
+/// Eylemi çalıştırır; başarıda [success] (varsa), hatada Türkçe açıklama
+/// gösterir. Eylem başarılıysa true.
+Future<bool> runAction(
   BuildContext context,
   Future<void> Function() action, {
   String? success,
@@ -47,10 +48,12 @@ Future<void> runAction(
     if (success != null) {
       messenger.showSnackBar(SnackBar(content: Text(success)));
     }
+    return true;
   } catch (e) {
     messenger.showSnackBar(
       SnackBar(content: Text(describeActionError(l10n, e))),
     );
+    return false;
   }
 }
 

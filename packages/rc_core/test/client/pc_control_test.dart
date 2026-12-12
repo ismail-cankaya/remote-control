@@ -179,6 +179,9 @@ void main() {
     await pc.killProcess(4242);
     expect(requests.last.method, 'process.kill');
     expect(requests.last.params, {'pid': 4242});
+    // Listede görülen ad gönderilir: PID başka işleme geçtiyse ajan reddeder.
+    await pc.killProcess(4242, name: 'notepad.exe');
+    expect(requests.last.params, {'pid': 4242, 'name': 'notepad.exe'});
   });
 
   test('ses ve medya tuşları', () async {

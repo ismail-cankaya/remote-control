@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"os/exec"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -262,6 +264,30 @@ func TestKillProtectedIsPermissionDenied(t *testing.T) {
 		if e := errorOf(t, c.call("process.kill", p)); e.Code != protocol.CodeInvalidParams {
 			t.Errorf("%v: %s", p, e.Code)
 		}
+	}
+}
+
+func TestKillChangedProcessIsRefused(t *testing.T) {
+	pe := newPCEnv(t, false)
+	c := pe.paired()
+	cmd := exec.Command("ping", "-n", "60", "127.0.0.1")
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer cmd.Process.Kill()
+	exited := make(chan struct{})
+	go func() { cmd.Wait(); close(exited) }()
+	e := errorOf(t, c.call("process.kill", map[string]any{"pid": cmd.Process.Pid, "name": "notepad.exe"}))
+	if e.Code != protocol.CodeInvalidParams || !strings.Contains(e.Message, "değişti") {
+		t.Errorf("ad uyuşmazlığı: %s %q", e.Code, e.Message)
+	}
+	if e := errorOf(t, c.call("process.kill", map[string]any{"pid": cmd.Process.Pid, "name": 5})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("ad türü: %s", e.Code)
+	}
+	select {
+	case <-exited:
+		t.Fatal("süreç sonlandırılmamalıydı")
+	case <-time.After(300 * time.Millisecond):
 	}
 }
 

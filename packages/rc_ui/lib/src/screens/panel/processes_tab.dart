@@ -64,7 +64,7 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
         .requireValue;
     await runAction(
       context,
-      () => session.killProcess(p.pid),
+      () => session.killProcess(p.pid, name: p.name),
       success: l10n.processKilled,
     );
     ref.invalidate(processesProvider(widget.deviceId));

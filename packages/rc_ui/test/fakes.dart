@@ -142,6 +142,9 @@ class FakeAgentSession implements AgentSession {
 
   /// Verilirse eylemler (güç, ses, işlem) bu hatayı fırlatır.
   Object? actionError;
+
+  /// Verilirse yalnız `cancelPower` bu hatayı fırlatır.
+  Object? cancelError;
   final changes = StreamController<Capabilities>.broadcast();
   final _done = Completer<void>();
 
@@ -181,6 +184,7 @@ class FakeAgentSession implements AgentSession {
   @override
   Future<bool> cancelPower() async {
     await _act('cancelPower');
+    if (cancelError != null) throw cancelError!;
     final had = pending != null;
     pending = null;
     return had;
@@ -209,8 +213,8 @@ class FakeAgentSession implements AgentSession {
   }
 
   @override
-  Future<void> killProcess(int pid) async {
-    await _act('kill:$pid');
+  Future<void> killProcess(int pid, {String? name}) async {
+    await _act('kill:$pid:$name');
     procs = [
       for (final p in procs)
         if (p.pid != pid) p,

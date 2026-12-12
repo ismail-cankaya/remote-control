@@ -116,7 +116,7 @@ void main() {
     await settle(t);
     await t.tap(find.widgetWithText(FilledButton, 'Sonlandır'));
     await settle(t);
-    expect(s.calls, ['kill:20']);
+    expect(s.calls, ['kill:20:Chrome.exe']);
     expect(s.procCalls, greaterThan(before));
     expect(names(t), isNot(contains('Chrome.exe')));
     expect(find.text('İşlem sonlandırıldı'), findsOneWidget);
