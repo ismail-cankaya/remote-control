@@ -11,6 +11,10 @@ abstract class PairedAgentStore {
 
   /// Kumandanın kalıcı UUID'si; ilk çağrıda üretilir.
   Future<String> clientId();
+
+  /// Kullanıcının verdiği kumanda adı; verilmemişse null.
+  Future<String?> clientName();
+  Future<void> setClientName(String name);
 }
 
 /// İşletim sisteminin güvenli deposu (Android Keystore, Windows Kimlik Yöneticisi).
@@ -21,6 +25,7 @@ class SecurePairedAgentStore implements PairedAgentStore {
   final FlutterSecureStorage _s;
   static const _agentsKey = 'rc.pairedAgents.v1';
   static const _clientIdKey = 'rc.clientId.v1';
+  static const _clientNameKey = 'rc.clientName.v1';
 
   @override
   Future<List<PairedAgent>> load() async {
@@ -53,4 +58,14 @@ class SecurePairedAgentStore implements PairedAgentStore {
     await _s.write(key: _clientIdKey, value: created);
     return created;
   }
+
+  @override
+  Future<String?> clientName() async {
+    final n = await _s.read(key: _clientNameKey);
+    return (n == null || n.trim().isEmpty) ? null : n;
+  }
+
+  @override
+  Future<void> setClientName(String name) =>
+      _s.write(key: _clientNameKey, value: name);
 }

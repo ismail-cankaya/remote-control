@@ -117,3 +117,10 @@ final audioProvider = FutureProvider.autoDispose.family<AudioState, String>((
   final s = await ref.watch(agentSessionProvider(deviceId).future);
   return s.audio();
 }, retry: (_, _) => null);
+
+/// İşlem listesi: açılışta, yenile düğmesiyle ve sonlandırmadan sonra (`ref.invalidate`).
+final processesProvider = FutureProvider.autoDispose
+    .family<List<ProcessInfo>, String>((ref, deviceId) async {
+      final s = await ref.watch(agentSessionProvider(deviceId).future);
+      return s.processes();
+    }, retry: (_, _) => null);

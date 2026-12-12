@@ -3,7 +3,7 @@
 ## Özet
 
 - **Ne yapar:** PC'den diğer cihazları (Android telefon; Faz 8'de başka PC'ler) kontrol eden Windows uygulaması. Ayrıca "Bu cihaz" ayarlarıyla yerel `rc-service`'i yönetecek (Faz 1+).
-- **Şu anki kapsam (Faz 1):** Sol gezinme: **Cihazlar** (`rc_ui` — keşif, eşleştirme, cihaz bilgisi) ve **Bu cihaz** (yerel servise telefon eşleştirme: QR + 6 haneli kod + geri sayım, PC tarafı SAS onayı, eşleşmiş kumandalar ve erişim iptali).
+- **Şu anki kapsam (Faz 2):** Sol gezinme: **Cihazlar** (`rc_ui` — keşif, eşleştirme, cihaz paneli: güç, sistem bilgisi, ses, işlemler) ve **Bu cihaz** (yerel servise telefon eşleştirme: QR + 6 haneli kod + geri sayım, PC tarafı SAS onayı, eşleşmiş kumandalar ve erişim iptali).
 - **Çalıştırma:**
   ```powershell
   cd desktop-app
@@ -49,3 +49,4 @@
 | 2026-12-11 | Faz 0 / Task 8 | Uygulama iskeleti oluşturuldu |
 | 2026-12-11 | Faz 1 / Task 13 | "Bu cihaz" ekranı: QR/kod/geri sayım, SAS onayı, eşleşmiş kumandalar ve iptal; NavigationRail; ProviderScope |
 | 2026-12-11 | Faz 1 / Son inceleme | Sekmeler IndexedStack ile canlı: eşleştirme/SAS onayı sekme değişiminde kaybolmaz |
+| 2026-12-11 | Faz 2 / Task 10 | Cihaz paneli (rc_ui) uygulamada açılıyor; uygulama testi |

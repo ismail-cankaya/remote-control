@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/providers.dart';
 import 'add_device_screen.dart';
+import 'client_name_dialog.dart';
 import 'panel/device_panel_screen.dart';
 
 /// Eşleşmiş cihazlar ve yerel ağda bulunan (henüz eşleşmemiş) ajanlar.
@@ -42,7 +43,20 @@ class DevicesScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.devicesTitle)),
+      appBar: AppBar(
+        title: Text(l10n.devicesTitle),
+        actions: [
+          PopupMenuButton<void>(
+            tooltip: l10n.menuTooltip,
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                onTap: () => showClientNameDialog(context),
+                child: Text(l10n.clientNameMenu),
+              ),
+            ],
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.addDevice,
         onPressed: () => _openAdd(context),

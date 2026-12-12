@@ -176,9 +176,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 
 **Interfaces — Produces:** `processesProvider.family` (açılışta + yenile düğmesi + sonlandırmadan sonra); sıralama CPU/RAM; arama ad içinde, büyük/küçük harf ve Türkçe `İ/ı` duyarsız.
 
-- [ ] **Adım 1: Başarısız widget testleri:** `process list sorted by cpu and searchable` (`chrome` araması `Chrome.exe`'yi bulur; `İ` ↔ `i`), `kill asks confirmation then calls killProcess and refreshes`, `protected process shows permission message`, `process tab hidden for non-windows agent` (yetenek `process.list` yoksa), `client name can be changed and is used in hello`, uygulama testleri: panel her iki uygulamada açılır.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `rc_ui`, `mobile-app`, `desktop-app` `flutter test` + `flutter analyze` → PASS/temiz; `flutter build apk --debug` → PASS.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): işlemler sekmesi; panel uygulamalarda`
+- [x] **Adım 1: Başarısız widget testleri:** `process list sorted by cpu and searchable` (`chrome` araması `Chrome.exe`'yi bulur; `İ` ↔ `i`), `kill asks confirmation then calls killProcess and refreshes`, `protected process shows permission message`, `process tab hidden for non-windows agent` (yetenek `process.list` yoksa), `client name can be changed and is used in hello`, uygulama testleri: panel her iki uygulamada açılır.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `rc_ui`, `mobile-app`, `desktop-app` `flutter test` + `flutter analyze` → PASS/temiz; `flutter build apk --debug` → PASS.
+- [x] **Adım 5: Commit** — `feat(rc_ui): işlemler sekmesi; panel uygulamalarda`
 
 ### Task 11: Uçtan uca demo ve faz kapanışı
 

@@ -3,7 +3,7 @@
 ## Özet
 
 - **Ne yapar:** İki kumanda uygulamasının (`desktop-app`, `mobile-app`) paylaştığı arayüz katmanı: ekranlar, tema, Türkçe metinler. İleride platform çiftine göre giriş eşlemeleri de burada olacak ([ADR-0008](../../../docs/adr/0008-shared-dart-packages.md)).
-- **Şu anki kapsam (Faz 2):** Material 3 tema, Türkçe metinler, Riverpod durumu (eşleşmiş cihazlar güvenli depoda, mDNS keşfi, ajan kapısı, panel oturumu), cihaz listesi, cihaz ekleme (QR + elle kod/SAS), SAS penceresi, cihaz paneli (Genel: güç, sistem bilgisi, ses) ([ADR-0018](../../../docs/adr/0018-riverpod-state-management.md)).
+- **Şu anki kapsam (Faz 2):** Material 3 tema, Türkçe metinler, Riverpod durumu (eşleşmiş cihazlar güvenli depoda, mDNS keşfi, ajan kapısı, panel oturumu), cihaz listesi, cihaz ekleme (QR + elle kod/SAS), SAS penceresi, cihaz paneli (Genel: güç, sistem bilgisi, ses; İşlemler), kumanda adı ayarı ([ADR-0018](../../../docs/adr/0018-riverpod-state-management.md)).
 - **Çalıştırma:**
   ```powershell
   cd packages/rc_ui
@@ -24,8 +24,8 @@
   lib/src/state/agent_gateway.dart       # AgentGateway / SasSession / RcAgentGateway
   lib/src/state/agent_session.dart       # AgentSession / RcAgentSession (panel bağlantısı)
   lib/src/state/panel_providers.dart     # oturum, yetenek, sistem bilgisi, güç, ses sağlayıcıları
-  lib/src/screens/                  # devices, add_device, sas_dialog, error_text
-  lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, power/audio/system bölümleri
+  lib/src/screens/                  # devices, add_device, sas_dialog, client_name_dialog, error_text
+  lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, processes_tab, power/audio/system bölümleri
   l10n.yaml                         # gen-l10n ayarları
   test/fakes.dart                   # sahte depo/keşif/kapı + test uygulaması
   test/*_test.dart                  # widget ve durum testleri
@@ -51,24 +51,27 @@
 
 ### Durum (`lib/src/state/`)
 
-- **Bağımlılık noktaları** (uygulama ve testler `ProviderScope(overrides: …)` ile değiştirir): `pairedAgentStoreProvider` (varsayılan `SecurePairedAgentStore` — `flutter_secure_storage`; Android Keystore / Windows Kimlik Yöneticisi; anahtarlar `rc.pairedAgents.v1`, `rc.clientId.v1`; bozuk kayıt atlanır), `agentDiscoveryProvider` (varsayılan `BonsoirAgentDiscovery`), `agentGatewayProvider` (varsayılan `RcAgentGateway`, `rc_core` ile), `clientDescriptionProvider` (kumandanın adı/platformu/sürümü).
+- **Bağımlılık noktaları** (uygulama ve testler `ProviderScope(overrides: …)` ile değiştirir): `pairedAgentStoreProvider` (varsayılan `SecurePairedAgentStore` — `flutter_secure_storage`; Android Keystore / Windows Kimlik Yöneticisi; anahtarlar `rc.pairedAgents.v1`, `rc.clientId.v1`, `rc.clientName.v1`; bozuk kayıt atlanır), `agentDiscoveryProvider` (varsayılan `BonsoirAgentDiscovery`), `agentGatewayProvider` (varsayılan `RcAgentGateway`, `rc_core` ile), `clientDescriptionProvider` (kumandanın platformu/sürümü ve varsayılan adı: Android'de "Telefonum", Windows'ta bilgisayar adı).
+- **`clientNameProvider`** — kullanıcının verdiği ad (güvenli depoda) yoksa varsayılan; `set` boşlukları kırpar, boş adı reddeder, en fazla `kMaxClientNameLength` (64). **`clientIdentityProvider`** — her bağlantıda çağrılan kimlik üreticisi; `hello` (`deviceName`) ve eşleştirmede (`clientName`) güncel adı gönderir. `agentGatewayProvider` bunu kullanır.
 - **`pairedAgentsProvider`** — `AsyncNotifier`: `add` (aynı `deviceId` varsa değiştirir) ve `remove`; her değişiklik önce depoya yazılır. mDNS'te eşleşmiş bir ajan **aynı parmak iziyle** farklı adres/portta görünürse (DHCP) kayıt güncellenir; parmak izi farklıysa dokunulmaz (sabitleme her bağlantıda yine uygulanır).
 - **`discoveredAgentsProvider`** — ağda bulunanlardan eşleşmiş olanları çıkarır.
 - **`agentSessionProvider(deviceId)`** — `AsyncNotifier.autoDispose.family`: panel açıkken ajana **tek kalıcı bağlantı** (`AgentGateway.open` → `connectPaired` + `device.info` + `PcControl`). Panel kapanınca bağlantı kapatılır (`onDispose`). Bağlantı koparsa durum `AsyncError(RcConnectionClosedException)` olur; "Yeniden bağlan" `reconnect()` (= `invalidateSelf`). **Otomatik yeniden deneme kapalı** (`retry: null`): Riverpod 3 varsayılan olarak hatalı sağlayıcıyı yeniden dener; parmak izi uyuşmazlığında bu hem anlamsız hem de uyarıyı gizler. Panel sağlayıcılarının hepsi aynı kuralla.
 - **`capabilitiesProvider(deviceId)`** — ilk `device.capabilities` sorgusu + `device.capabilitiesChanged` olayları (sorgu yanıtından önce olay geldiyse olay kazanır). Düğmelerin etkinliği ve "Oturum açık değil" / "Bu bilgisayarda kullanılamıyor" gerekçesi buradan.
 - **`systemInfoProvider(deviceId)`** — yalnız dinleyen varken `kSystemInfoInterval` (3 sn) aralıkla `system.info` yoklar; önceki istek bitmeden yenisini göndermez. Panel kapanınca zamanlayıcı durur.
 - **`powerStateProvider` / `audioProvider`** — `FutureProvider`; güç eylemlerinden sonra `ref.invalidate` ile yenilenir.
+- **`processesProvider(deviceId)`** — açılışta, "Yenile" düğmesiyle ve sonlandırmadan sonra (`ref.invalidate`); yenilenirken eski liste görünür kalır.
 - **`BonsoirAgentDiscovery`** — `_rcontrol._tcp`; bulunan hizmet çözülür, `toAgent` TXT'yi doğrular (`v=1`, `id`, 64 hex `fp`, adres, port); IPv4 adres tercih edilir. Keşif başlatılamazsa boş liste (elle ekleme çalışır).
 
 ### Ekranlar (`lib/src/screens/`)
 
-- **`DevicesScreen({qrScanner})`** — "Eşleşmiş cihazlar" ve "Ağda bulunanlar" bölümleri; boşsa `devicesEmpty`. Bulunan cihaza dokunmak adresi dolu `AddDeviceScreen` açar; eşleşmişe dokunmak `DevicePanelScreen`. "Cihaz ekle" düğmesi (FAB).
+- **`DevicesScreen({qrScanner})`** — "Eşleşmiş cihazlar" ve "Ağda bulunanlar" bölümleri; boşsa `devicesEmpty`. Bulunan cihaza dokunmak adresi dolu `AddDeviceScreen` açar; eşleşmişe dokunmak `DevicePanelScreen`. "Cihaz ekle" düğmesi (FAB). Menüde "Bu cihazın adı" (`showClientNameDialog`).
 - **`AddDeviceScreen({qrScanner, initialHost, initialPort})`** — `QrScanner` verilmişse "QR kodu tara" (yalnız mobil). Elle: adres, port (1–65535), 6 haneli kod doğrulanır → `beginSas` → `showSasDialog` → eşleşen ajan kaydedilir. Meşgul göstergesi yalnız bağlantı kurulurken.
 - **`showSasDialog`** — kodu "042 684" biçiminde gösterir; "Kodlar aynı" → "PC'de onay bekleniyor…" → ajan; "İptal" oturumu iptal eder (null).
-- **`DevicePanelScreen(agent)`** (`screens/panel/`) — sekmeli cihaz paneli (Faz 2: Genel). Uygulama çubuğundaki "Cihazı kaldır" onay ister. Bağlantı hatası ekranı: ulaşılamıyor / zaman aşımı / bağlantı koptu → "Yeniden bağlan"; kimlik değişti veya eşleştirme iptal edilmiş → yeniden deneme yok, "Cihazı kaldır".
+- **`DevicePanelScreen(agent)`** (`screens/panel/`) — sekmeli cihaz paneli: Genel ve (ajan `process.list` sunuyorsa) İşlemler. Uygulama çubuğundaki "Cihazı kaldır" onay ister. Bağlantı hatası ekranı: ulaşılamıyor / zaman aşımı / bağlantı koptu → "Yeniden bağlan"; kimlik değişti veya eşleştirme iptal edilmiş → yeniden deneme yok, "Cihazı kaldır".
   - **Genel sekmesi** (`general_tab.dart`): bekleyen kapatma bandı ("İptal et" → `power.cancel`), cihaz bilgisi, güç, ses, sistem kartları.
   - **Güç** (`power_section.dart`): kapat/yeniden başlat → onay penceresi (Hemen / 30 sn / 1 dk / 5 dk, "Açık uygulamaları zorla kapat" varsayılan kapalı); uyku/hazırda beklet → "telefondan uyandıramazsınız" uyarılı onay; oturumu kapat → zorla seçenekli onay; kilit onaysız. Her düğme yeteneğe göre etkin.
   - **Ses** (`audio_section.dart`): seviye kaydırıcısı (bırakınca `audio.set`), sessiz düğmesi, medya tuşları; oturum yoksa yalnız gerekçe.
+  - **İşlemler** (`processes_tab.dart`): İşlemci/Bellek sıralaması (azalan), ad araması (`foldForSearch`: büyük/küçük harf ve Türkçe `İ/I/ı/i` duyarsız), onaylı "Sonlandır" (yalnız `process.kill` kullanılabilirken); korunan işlemde ajanın Türkçe mesajı gösterilir.
   - **Sistem** (`system_cards.dart`): işlemci, bellek, diskler, ağ hızı, açık kalma süresi, pil, etkin pencere. Biçimlendirme `format.dart`: 1024 tabanlı, ondalık virgül (`12,0 GB`).
 - **`describeError(l10n, e)`** — tüm `rc_core` hatalarının Türkçe karşılığı (tek yer). **`describeActionError`** — panel eylemlerinde ajanın Türkçe hata mesajı varsa onu gösterir (ör. "Kullanıcı oturumu açık değil"), yoksa `describeError`.
 
@@ -81,3 +84,4 @@
 | 2026-12-11 | Faz 1 / Task 13 | "Bu cihaz" ekranının Türkçe metinleri (ARB) |
 | 2026-12-11 | Faz 1 / Son inceleme | Eşleşmiş ajanın adresi mDNS'ten (aynı parmak iziyle) güncellenir |
 | 2026-12-11 | Faz 2 / Task 9 | Cihaz paneli: kalıcı oturum, yetenekler, güç onayları, bekleyen kapatma bandı, ses, sistem kartları; DeviceDetailScreen kaldırıldı |
+| 2026-12-11 | Faz 2 / Task 10 | İşlemler sekmesi (sıralama, Türkçe duyarsız arama, onaylı sonlandırma); "Bu cihazın adı" ayarı ve clientIdentityProvider |

@@ -30,6 +30,12 @@ class FakeStore implements PairedAgentStore {
   Future<void> save(List<PairedAgent> a) async => agents = [...a];
   @override
   Future<String> clientId() async => 'client-1';
+
+  String? name;
+  @override
+  Future<String?> clientName() async => name;
+  @override
+  Future<void> setClientName(String n) async => name = n;
 }
 
 class FakeDiscovery implements AgentDiscovery {

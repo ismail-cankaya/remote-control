@@ -8,8 +8,9 @@ import '../../state/providers.dart';
 import '../error_text.dart';
 import 'general_tab.dart';
 import 'panel_common.dart';
+import 'processes_tab.dart';
 
-/// Eşleşmiş bir ajanın kontrol paneli (Genel sekmesi; bağlantı panel açıkken kalır).
+/// Eşleşmiş bir ajanın kontrol paneli (Genel, İşlemler; bağlantı panel açıkken kalır).
 class DevicePanelScreen extends ConsumerWidget {
   const DevicePanelScreen({super.key, required this.agent});
   final PairedAgent agent;
@@ -33,9 +34,19 @@ class DevicePanelScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final session = ref.watch(agentSessionProvider(agent.deviceId));
-    final tabs = [Tab(text: l10n.panelGeneralTab)];
     final connected = session is AsyncData;
+    final caps = connected
+        ? ref.watch(capabilitiesProvider(agent.deviceId)).value
+        : null;
+    // İşlemler sekmesi yalnız ajan `process.list` sunuyorsa (Windows).
+    final showProcesses =
+        caps?.of(Cap.processList) == CapabilityState.available;
+    final tabs = [
+      Tab(text: l10n.panelGeneralTab),
+      if (showProcesses) Tab(text: l10n.panelProcessesTab),
+    ];
     return DefaultTabController(
+      key: ValueKey(tabs.length),
       length: tabs.length,
       child: Scaffold(
         appBar: AppBar(
@@ -50,7 +61,13 @@ class DevicePanelScreen extends ConsumerWidget {
           bottom: connected ? TabBar(tabs: tabs) : null,
         ),
         body: switch (session) {
-          AsyncData() => TabBarView(children: [GeneralTab(agent: agent)]),
+          AsyncData() => TabBarView(
+            children: [
+              GeneralTab(agent: agent),
+              if (showProcesses)
+                ProcessesTab(deviceId: agent.deviceId, caps: caps),
+            ],
+          ),
           AsyncError(:final error) => _ErrorView(
             message: describeError(l10n, error),
             // Kimlik değiştiyse veya eşleştirme iptal edildiyse yeniden bağlanmak çözmez.

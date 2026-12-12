@@ -7,7 +7,7 @@ import 'agent_discovery.dart';
 import 'agent_gateway.dart';
 import 'paired_agent_store.dart';
 
-/// Kumandanın kendini tanıtırken kullandığı ad/platform/sürüm (uygulama geçersiz kılabilir).
+/// Kumandanın platformu, sürümü ve varsayılan adı (uygulama geçersiz kılabilir).
 class ClientDescription {
   const ClientDescription({
     required this.name,
@@ -21,7 +21,7 @@ class ClientDescription {
 
 final clientDescriptionProvider = Provider<ClientDescription>(
   (ref) => ClientDescription(
-    name: Platform.isAndroid ? 'Android telefon' : Platform.localHostname,
+    name: Platform.isAndroid ? 'Telefonum' : Platform.localHostname,
     platform: Platform.isAndroid ? 'android' : 'windows',
     appVersion: '0.1.0',
   ),
@@ -35,18 +35,49 @@ final agentDiscoveryProvider = Provider<AgentDiscovery>(
   (ref) => BonsoirAgentDiscovery(),
 );
 
-final agentGatewayProvider = Provider<AgentGateway>((ref) {
+/// Kumanda adının en fazla uzunluğu (ajan 200'e kadar kabul eder).
+const kMaxClientNameLength = 64;
+
+/// Kumandanın PC'de görünen adı: kullanıcı verdiyse o, yoksa varsayılan.
+class ClientNameNotifier extends AsyncNotifier<String> {
+  @override
+  Future<String> build() async =>
+      await ref.watch(pairedAgentStoreProvider).clientName() ??
+      ref.watch(clientDescriptionProvider).name;
+
+  /// Boşlukları kırpar; boş ad kaydedilmez.
+  Future<void> set(String name) async {
+    final n = name.trim();
+    if (n.isEmpty) throw ArgumentError.value(name, 'name', 'boş olamaz');
+    final v = n.length > kMaxClientNameLength
+        ? n.substring(0, kMaxClientNameLength)
+        : n;
+    await ref.read(pairedAgentStoreProvider).setClientName(v);
+    state = AsyncData(v);
+  }
+}
+
+final clientNameProvider = AsyncNotifierProvider<ClientNameNotifier, String>(
+  ClientNameNotifier.new,
+);
+
+/// Her bağlantıda `hello` ve eşleştirmede gönderilen kimlik (güncel adla).
+final clientIdentityProvider = Provider<Future<ClientIdentity> Function()>((
+  ref,
+) {
   final store = ref.watch(pairedAgentStoreProvider);
   final d = ref.watch(clientDescriptionProvider);
-  return RcAgentGateway(
-    () async => ClientIdentity(
-      clientId: await store.clientId(),
-      name: d.name,
-      platform: d.platform,
-      appVersion: d.appVersion,
-    ),
+  return () async => ClientIdentity(
+    clientId: await store.clientId(),
+    name: await ref.read(clientNameProvider.future),
+    platform: d.platform,
+    appVersion: d.appVersion,
   );
 });
+
+final agentGatewayProvider = Provider<AgentGateway>(
+  (ref) => RcAgentGateway(ref.watch(clientIdentityProvider)),
+);
 
 /// Eşleşmiş ajanlar; değişiklikler hemen depoya yazılır.
 class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {

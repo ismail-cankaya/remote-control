@@ -578,5 +578,77 @@
   "errProtocol": "Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.",
   "@errProtocol": {
     "description": "Ajan yanıtı beklenen biçimde değil"
+  },
+  "menuTooltip": "Menü",
+  "@menuTooltip": {
+    "description": "Cihazlar ekranındaki menü düğmesi"
+  },
+  "clientNameMenu": "Bu cihazın adı",
+  "@clientNameMenu": {
+    "description": "Kumandanın PC'de görünen adını değiştirme menüsü"
+  },
+  "clientNameHint": "PC'deki eşleşmiş cihazlar listesinde bu adla görünür.",
+  "@clientNameHint": {
+    "description": "Kumanda adı alanının açıklaması"
+  },
+  "save": "Kaydet",
+  "@save": {
+    "description": "Kaydet düğmesi"
+  },
+  "refresh": "Yenile",
+  "@refresh": {
+    "description": "Listeyi yenileme düğmesi"
+  },
+  "searchProcesses": "İşlem ara",
+  "@searchProcesses": {
+    "description": "İşlem arama alanı"
+  },
+  "sortByCpu": "İşlemci",
+  "@sortByCpu": {
+    "description": "İşlemleri işlemci kullanımına göre sırala"
+  },
+  "sortByMemory": "Bellek",
+  "@sortByMemory": {
+    "description": "İşlemleri bellek kullanımına göre sırala"
+  },
+  "noMatchingProcess": "Eşleşen işlem yok",
+  "@noMatchingProcess": {
+    "description": "Aramaya uyan işlem yok"
+  },
+  "processDetail": "PID {pid} · %{cpu} · {memory}",
+  "@processDetail": {
+    "description": "İşlem satırı: PID, işlemci yüzdesi, bellek",
+    "placeholders": {
+      "pid": {
+        "type": "int"
+      },
+      "cpu": {
+        "type": "String"
+      },
+      "memory": {
+        "type": "String"
+      }
+    }
+  },
+  "killProcess": "Sonlandır",
+  "@killProcess": {
+    "description": "İşlemi sonlandırma düğmesi"
+  },
+  "confirmKillTitle": "{name} sonlandırılsın mı?",
+  "@confirmKillTitle": {
+    "description": "İşlem sonlandırma onayı",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmKillBody": "Kaydedilmemiş işler kaybolabilir.",
+  "@confirmKillBody": {
+    "description": "İşlem sonlandırma uyarısı"
+  },
+  "processKilled": "İşlem sonlandırıldı",
+  "@processKilled": {
+    "description": "İşlem sonlandırma başarılı"
   }
 }

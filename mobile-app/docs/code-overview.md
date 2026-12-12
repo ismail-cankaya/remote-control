@@ -5,7 +5,7 @@
 - **Ne yapar:** Tek APK'da iki rol ([ADR-0007](../../docs/adr/0007-kotlin-android-agent-in-single-apk.md)):
   - **Kumanda** (Flutter): telefondan PC'yi kontrol eder (Faz 1+).
   - **Ajan** (Kotlin, `android/`): telefonu PC'den kontrol edilebilir kılan foreground service (Faz 4+).
-- **Şu anki kapsam (Faz 1):** Kumanda: PC ajanını ağda bulur (mDNS), QR veya elle kod + SAS ile eşleşir, cihaz bilgisini gösterir (ekranlar ve durum `rc_ui`'de). Kimlik `io.rcontrol.mobile`, `minSdk 29`, etiket "Uzaktan Kontrol".
+- **Şu anki kapsam (Faz 2):** Kumanda: PC ajanını ağda bulur (mDNS), QR veya elle kod + SAS ile eşleşir; cihaz panelinden PC'yi yönetir (güç, sistem bilgisi, ses, işlemler) ve kendi adını değiştirir (ekranlar ve durum `rc_ui`'de). Kimlik `io.rcontrol.mobile`, `minSdk 29`, etiket "Uzaktan Kontrol".
 - **Çalıştırma:**
   ```powershell
   cd mobile-app
@@ -50,3 +50,4 @@
 |---|---|---|
 | 2026-12-11 | Faz 0 / Task 9 | Uygulama iskeleti; Android kimliği, minSdk 29, Türkçe etiket |
 | 2026-12-11 | Faz 1 / Task 12 | ProviderScope, QR tarayıcı (mobile_scanner), INTERNET/CAMERA/multicast izinleri |
+| 2026-12-11 | Faz 2 / Task 10 | Cihaz paneli (rc_ui) uygulamada açılıyor; uygulama testi |

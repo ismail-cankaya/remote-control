@@ -403,4 +403,51 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get errProtocol =>
       'Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.';
+
+  @override
+  String get menuTooltip => 'Menü';
+
+  @override
+  String get clientNameMenu => 'Bu cihazın adı';
+
+  @override
+  String get clientNameHint =>
+      'PC\'deki eşleşmiş cihazlar listesinde bu adla görünür.';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get refresh => 'Yenile';
+
+  @override
+  String get searchProcesses => 'İşlem ara';
+
+  @override
+  String get sortByCpu => 'İşlemci';
+
+  @override
+  String get sortByMemory => 'Bellek';
+
+  @override
+  String get noMatchingProcess => 'Eşleşen işlem yok';
+
+  @override
+  String processDetail(int pid, String cpu, String memory) {
+    return 'PID $pid · %$cpu · $memory';
+  }
+
+  @override
+  String get killProcess => 'Sonlandır';
+
+  @override
+  String confirmKillTitle(String name) {
+    return '$name sonlandırılsın mı?';
+  }
+
+  @override
+  String get confirmKillBody => 'Kaydedilmemiş işler kaybolabilir.';
+
+  @override
+  String get processKilled => 'İşlem sonlandırıldı';
 }

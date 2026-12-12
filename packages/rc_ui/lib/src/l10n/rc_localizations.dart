@@ -792,6 +792,90 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.'**
   String get errProtocol;
+
+  /// Cihazlar ekranındaki menü düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü'**
+  String get menuTooltip;
+
+  /// Kumandanın PC'de görünen adını değiştirme menüsü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın adı'**
+  String get clientNameMenu;
+
+  /// Kumanda adı alanının açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'deki eşleşmiş cihazlar listesinde bu adla görünür.'**
+  String get clientNameHint;
+
+  /// Kaydet düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// Listeyi yenileme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get refresh;
+
+  /// İşlem arama alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem ara'**
+  String get searchProcesses;
+
+  /// İşlemleri işlemci kullanımına göre sırala
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlemci'**
+  String get sortByCpu;
+
+  /// İşlemleri bellek kullanımına göre sırala
+  ///
+  /// In tr, this message translates to:
+  /// **'Bellek'**
+  String get sortByMemory;
+
+  /// Aramaya uyan işlem yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen işlem yok'**
+  String get noMatchingProcess;
+
+  /// İşlem satırı: PID, işlemci yüzdesi, bellek
+  ///
+  /// In tr, this message translates to:
+  /// **'PID {pid} · %{cpu} · {memory}'**
+  String processDetail(int pid, String cpu, String memory);
+
+  /// İşlemi sonlandırma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonlandır'**
+  String get killProcess;
+
+  /// İşlem sonlandırma onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sonlandırılsın mı?'**
+  String confirmKillTitle(String name);
+
+  /// İşlem sonlandırma uyarısı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilmemiş işler kaybolabilir.'**
+  String get confirmKillBody;
+
+  /// İşlem sonlandırma başarılı
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem sonlandırıldı'**
+  String get processKilled;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
