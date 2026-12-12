@@ -12,9 +12,19 @@ import (
 
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
+	"remotecontrol/windows-agent/internal/power"
+	"remotecontrol/windows-agent/internal/process"
 	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/session"
 	"remotecontrol/windows-agent/internal/store"
+	"remotecontrol/windows-agent/internal/sysinfo"
 )
+
+// SessionGateway, kullanıcı oturumundaki yardımcıya erişimdir (session.Manager).
+type SessionGateway interface {
+	Helper() session.Helper
+	Changes() <-chan struct{}
+}
 
 // ControlDeps, kontrol sunucusunun bağımlılıklarıdır. Sıfır süreler varsayılan alır.
 type ControlDeps struct {
@@ -27,6 +37,12 @@ type ControlDeps struct {
 	OSVersion      string
 	HelloTimeout   time.Duration // varsayılan 10 sn
 	ConfirmTimeout time.Duration // varsayılan 120 sn
+
+	// Faz 2 (nil olan özellik "unsupported" / oturum gerektirenler "no_session" bildirilir).
+	Power     *power.Controller
+	SysInfo   *sysinfo.Collector
+	Processes *process.Manager
+	Session   SessionGateway
 }
 
 // ControlServer, dış kontrol kanalıdır.

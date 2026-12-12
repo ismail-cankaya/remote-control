@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"golang.org/x/sys/windows/registry"
@@ -23,9 +24,13 @@ import (
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/netutil"
 	"remotecontrol/windows-agent/internal/pairing"
+	"remotecontrol/windows-agent/internal/power"
+	"remotecontrol/windows-agent/internal/process"
 	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/server"
+	"remotecontrol/windows-agent/internal/session"
 	"remotecontrol/windows-agent/internal/store"
+	"remotecontrol/windows-agent/internal/sysinfo"
 	"remotecontrol/windows-agent/internal/version"
 )
 
@@ -38,6 +43,22 @@ type Options struct {
 	DisableMDNS    bool
 	ConfirmTimeout time.Duration
 	OnReady        func(Ready) // dinleyiciler açıldıktan sonra çağrılır
+
+	// DryRunPower, güç eylemlerini yalnız loglar (rc-testagent ve testler).
+	DryRunPower bool
+	// HelperExe, oturum yardımcısı (rc-session.exe) yolu; boşsa oturum yöneticisi
+	// çalışmaz ve oturum gerektiren yetenekler "no_session" bildirilir.
+	HelperExe string
+	// SessionEvents, servisin SessionChange bildirimleridir (nil olabilir).
+	SessionEvents <-chan struct{}
+}
+
+// powerOS, güç eylemlerinin işletim sistemi katmanını seçer.
+func (o Options) powerOS(log *slog.Logger) power.OS {
+	if o.DryRunPower {
+		return power.DryRunOS{Log: log}
+	}
+	return power.WindowsOS{}
 }
 
 // Ready, dinleyiciler açıldığında bildirilen bilgilerdir (rc-testagent ve testler için).
@@ -94,17 +115,43 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	port := ln.Addr().(*net.TCPAddr).Port
 
 	pm := pairing.NewManager(id.Fingerprint, time.Now, rand.Reader)
-	control := server.NewControlServer(server.ControlDeps{
+	var bg sync.WaitGroup
+	defer bg.Wait() // oturum yardımcısı durdurulmadan dönme (cancel'dan sonra çalışır)
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	osVersion := OSVersion()
+	deps := server.ControlDeps{
 		ID: id, Store: st, Pairing: pm, Log: log, AppVersion: version.Version,
-		OSVersion: OSVersion(), ConfirmTimeout: opt.ConfirmTimeout,
-	})
+		OSVersion: osVersion, ConfirmTimeout: opt.ConfirmTimeout,
+		Power:     power.NewController(opt.powerOS(log), nil, nil),
+		SysInfo:   sysinfo.NewCollector(osVersion),
+		Processes: process.NewManager(nil),
+	}
+	if opt.HelperExe != "" {
+		m := session.NewManager(session.WindowsPlatform{}, opt.HelperExe, log, nil)
+		deps.Session = m
+		bg.Add(1)
+		go func() { defer bg.Done(); m.Run(runCtx) }()
+		if opt.SessionEvents != nil {
+			go func() {
+				for {
+					select {
+					case <-runCtx.Done():
+						return
+					case <-opt.SessionEvents:
+						m.Notify()
+					}
+				}
+			}()
+		}
+	}
+	control := server.NewControlServer(deps)
 	admin := server.NewAdminServer(server.AdminDeps{
 		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
 		Port: port, HostIP: netutil.PrimaryIPv4, Log: log,
 	})
 
-	runCtx, cancel := context.WithCancel(ctx)
-	defer cancel()
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı
 	// runCtx'ten türediği için iptalde onlar da kapanır.
 	base := func(net.Listener) context.Context { return runCtx }
@@ -121,6 +168,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}(servers[i], l)
 	}
 	go admin.Run(runCtx)
+	go control.WatchCapabilities(runCtx)
 	if !opt.DisableMDNS {
 		go func() {
 			info := discovery.Info{DeviceID: id.DeviceID, Name: id.DeviceName, Fingerprint: id.FingerprintHex()}

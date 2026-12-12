@@ -17,6 +17,7 @@ import (
 	"github.com/coder/websocket"
 	"golang.org/x/sys/windows"
 
+	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/secdir"
 )
 
@@ -36,7 +37,7 @@ func TestAgentRunStartsAndStops(t *testing.T) {
 	done := make(chan error, 1)
 	go func() {
 		done <- Run(ctx, quiet, Options{
-			DataDir: t.TempDir() + `\RemoteControl`, SecDir: testSecDir(t),
+			DataDir: t.TempDir() + `\RemoteControl`, SecDir: testSecDir(t), DryRunPower: true,
 			ListenAddr: "127.0.0.1:0", AdminAddr: "127.0.0.1:0", DisableMDNS: true,
 			OnReady: func(r Ready) { ready <- r },
 		})
@@ -108,5 +109,14 @@ func TestAgentRejectsNonLoopbackAdmin(t *testing.T) {
 func TestOSVersionNotEmpty(t *testing.T) {
 	if v := OSVersion(); v == "" || v == "Windows" {
 		t.Fatalf("OSVersion = %q", v)
+	}
+}
+
+func TestDryRunPowerNeverUsesWindowsOS(t *testing.T) {
+	if _, ok := (Options{DryRunPower: true}).powerOS(quiet).(power.DryRunOS); !ok {
+		t.Fatal("DryRunPower açıkken gerçek güç katmanı seçildi")
+	}
+	if _, ok := (Options{}).powerOS(quiet).(power.WindowsOS); !ok {
+		t.Fatal("üretimde WindowsOS bekleniyordu")
 	}
 }

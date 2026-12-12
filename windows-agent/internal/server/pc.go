@@ -1,0 +1,276 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"time"
+
+	"remotecontrol/windows-agent/internal/power"
+	"remotecontrol/windows-agent/internal/process"
+	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/session"
+)
+
+// maxPCConcurrent, bir bağlantıda aynı anda işlenen Faz 2 isteği sınırıdır;
+// dolunca okuma döngüsü bekler (geri basınç).
+const maxPCConcurrent = 8
+
+// activeWindowTimeout, system.info'da yardımcıdan pencere başlığı bekleme sınırıdır.
+const activeWindowTimeout = time.Second
+
+var pcMethodSet = map[string]bool{
+	"device.capabilities": true,
+	"power.shutdown":      true, "power.restart": true, "power.cancel": true, "power.state": true,
+	"power.sleep": true, "power.hibernate": true, "power.logoff": true, "power.lock": true,
+	"system.info":  true,
+	"process.list": true, "process.kill": true,
+	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
+}
+
+func isPCMethod(m string) bool { return pcMethodSet[m] }
+
+const (
+	capAvailable   = "available"
+	capNoSession   = "no_session"
+	capUnsupported = "unsupported"
+)
+
+func (s *ControlServer) helper() session.Helper {
+	if s.d.Session == nil {
+		return nil
+	}
+	return s.d.Session.Helper()
+}
+
+// capabilities, device.capabilities sonucunu üretir (protocol/README.md §5.2).
+func (s *ControlServer) capabilities() map[string]any {
+	h := s.helper()
+	avail := func(ok bool) string {
+		if ok {
+			return capAvailable
+		}
+		return capUnsupported
+	}
+	sess := capNoSession
+	if h != nil {
+		sess = capAvailable
+	}
+	pw := avail(s.d.Power != nil)
+	hib := avail(s.d.Power != nil && s.d.Power.HibernateAvailable())
+	var user any
+	if h != nil {
+		user = h.UserName()
+	}
+	return map[string]any{
+		"capabilities": map[string]string{
+			"power.shutdown": pw, "power.restart": pw, "power.sleep": pw, "power.hibernate": hib,
+			"power.logoff": sess, "power.lock": sess,
+			"system.info":  avail(s.d.SysInfo != nil),
+			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
+			"audio.volume": sess, "audio.media": sess,
+		},
+		"session": map[string]any{"active": h != nil, "user": user},
+	}
+}
+
+// WatchCapabilities, yardımcı gelip gidince eşleşmiş bağlantılara
+// device.capabilitiesChanged yayar; ctx bitince döner.
+func (s *ControlServer) WatchCapabilities(ctx context.Context) {
+	if s.d.Session == nil {
+		return
+	}
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-s.d.Session.Changes():
+			payload := s.capabilities()
+			s.reg.each(func(c *conn) { c.sendEvent("device.capabilitiesChanged", payload) })
+		}
+	}
+}
+
+// startPC, Faz 2 isteğini okuma döngüsünü bloklamadan işler.
+func (c *conn) startPC(msg protocol.Message) {
+	select {
+	case c.pcSem <- struct{}{}:
+	case <-c.ctx.Done():
+		return
+	}
+	go func() {
+		defer func() { <-c.pcSem }()
+		res, err := c.dispatchPC(msg)
+		if err != nil {
+			c.sendError(msg.ID, err)
+			return
+		}
+		c.sendResult(msg.ID, res)
+	}()
+}
+
+func errUnavailable(msg string) *rpcError { return newErr(protocol.CodeUnavailable, msg) }
+
+func (c *conn) requesterName() string {
+	c.mu.Lock()
+	id := c.clientID
+	c.mu.Unlock()
+	for _, d := range c.s.d.Store.List() {
+		if d.ClientID == id {
+			return d.Name
+		}
+	}
+	return "Kumanda"
+}
+
+// helperCall, oturum yardımcısına iletir; yardımcının protokol hatası aynen döner.
+func (c *conn) helperCall(ctx context.Context, method string, params any) (json.RawMessage, *rpcError) {
+	h := c.s.helper()
+	if h == nil {
+		return nil, errUnavailable("Kullanıcı oturumu açık değil")
+	}
+	res, err := h.Call(ctx, method, params)
+	if err != nil {
+		var pe *protocol.Error
+		if errors.As(err, &pe) {
+			return nil, newErr(pe.Code, pe.Message)
+		}
+		c.s.d.Log.Warn("oturum yardımcısı çağrısı başarısız", "method", method, "err", err)
+		return nil, errUnavailable("Oturum yardımcısı yanıt vermedi")
+	}
+	return res, nil
+}
+
+func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
+	d := c.s.d
+	switch msg.Method {
+	case "device.capabilities":
+		return c.s.capabilities(), nil
+	case "power.shutdown", "power.restart":
+		if d.Power == nil {
+			return nil, errUnavailable("Güç denetimi bu cihazda yok")
+		}
+		var p struct {
+			DelaySeconds int  `json:"delaySeconds"`
+			Force        bool `json:"force"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		action := power.ActionShutdown
+		if msg.Method == "power.restart" {
+			action = power.ActionRestart
+		}
+		at, err := d.Power.Schedule(action, time.Duration(p.DelaySeconds)*time.Second, p.Force, c.requesterName())
+		if errors.Is(err, power.ErrInvalidDelay) {
+			return nil, newErr(protocol.CodeInvalidParams, "delaySeconds 0-600 arasında olmalı")
+		}
+		if err != nil {
+			d.Log.Error("kapatma başlatılamadı", "action", action, "err", err)
+			return nil, newErr(protocol.CodeInternal, "Kapatma başlatılamadı")
+		}
+		d.Log.Info("kapatma zamanlandı", "action", action, "at", at, "force", p.Force, "by", c.requesterName())
+		return map[string]any{"scheduledAt": at.Format(time.RFC3339)}, nil
+	case "power.cancel":
+		if d.Power == nil {
+			return nil, errUnavailable("Güç denetimi bu cihazda yok")
+		}
+		ok, err := d.Power.Cancel()
+		if err != nil {
+			d.Log.Error("kapatma iptal edilemedi", "err", err)
+			return nil, newErr(protocol.CodeInternal, "Kapatma iptal edilemedi")
+		}
+		return map[string]any{"cancelled": ok}, nil
+	case "power.state":
+		if d.Power == nil {
+			return map[string]any{"pending": nil}, nil
+		}
+		p := d.Power.State()
+		if p == nil {
+			return map[string]any{"pending": nil}, nil
+		}
+		return map[string]any{"pending": map[string]any{"action": string(p.Action), "at": p.At.UTC().Format(time.RFC3339)}}, nil
+	case "power.sleep", "power.hibernate":
+		if d.Power == nil {
+			return nil, errUnavailable("Güç denetimi bu cihazda yok")
+		}
+		if err := d.Power.Suspend(msg.Method == "power.hibernate"); err != nil {
+			if errors.Is(err, power.ErrUnsupported) {
+				return nil, errUnavailable("Hazırda bekletme bu bilgisayarda kapalı")
+			}
+			return nil, newErr(protocol.CodeInternal, "Uyku başlatılamadı")
+		}
+		return struct{}{}, nil
+	case "power.logoff":
+		var p struct {
+			Force bool `json:"force"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		return c.helperCall(c.ctx, "session.logoff", map[string]bool{"force": p.Force})
+	case "power.lock":
+		return c.helperCall(c.ctx, "session.lock", nil)
+	case "system.info":
+		if d.SysInfo == nil {
+			return nil, errUnavailable("Sistem bilgisi bu cihazda yok")
+		}
+		info, err := d.SysInfo.Collect(c.ctx)
+		if err != nil {
+			return nil, newErr(protocol.CodeInternal, "Sistem bilgisi alınamadı")
+		}
+		if c.s.helper() != nil {
+			ctx, cancel := context.WithTimeout(c.ctx, activeWindowTimeout)
+			raw, rerr := c.helperCall(ctx, "session.info", nil)
+			cancel()
+			if rerr == nil {
+				var si struct {
+					ActiveWindow *string `json:"activeWindow"`
+				}
+				if json.Unmarshal(raw, &si) == nil {
+					info.ActiveWindow = si.ActiveWindow
+				}
+			}
+		}
+		return info, nil
+	case "process.list":
+		if d.Processes == nil {
+			return nil, errUnavailable("İşlem listesi bu cihazda yok")
+		}
+		list, err := d.Processes.List(c.ctx)
+		if err != nil {
+			return nil, newErr(protocol.CodeInternal, "İşlemler listelenemedi")
+		}
+		return map[string]any{"processes": list}, nil
+	case "process.kill":
+		if d.Processes == nil {
+			return nil, errUnavailable("İşlem sonlandırma bu cihazda yok")
+		}
+		var p struct {
+			PID *int64 `json:"pid"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		if p.PID == nil || *p.PID < 0 || *p.PID > 0xFFFFFFFF {
+			return nil, newErr(protocol.CodeInvalidParams, "pid gerekli")
+		}
+		err := d.Processes.Kill(uint32(*p.PID))
+		switch {
+		case err == nil:
+			d.Log.Info("işlem sonlandırıldı", "pid", *p.PID, "by", c.requesterName())
+			return struct{}{}, nil
+		case errors.Is(err, process.ErrProtected):
+			return nil, newErr(protocol.CodePermissionDenied, "Bu işlem sonlandırılamaz (korunan veya kritik sistem işlemi)")
+		case errors.Is(err, process.ErrAccessDenied):
+			return nil, newErr(protocol.CodePermissionDenied, "Windows bu işlemin sonlandırılmasına izin vermedi")
+		case errors.Is(err, process.ErrNotFound):
+			return nil, newErr(protocol.CodeInvalidParams, "İşlem bulunamadı")
+		}
+		d.Log.Error("işlem sonlandırılamadı", "pid", *p.PID, "err", err)
+		return nil, newErr(protocol.CodeInternal, "İşlem sonlandırılamadı")
+	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey":
+		return c.helperCall(c.ctx, msg.Method, msg.Params)
+	}
+	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+}

@@ -14,12 +14,10 @@ import (
 var (
 	modAdvapi32  = windows.NewLazySystemDLL("advapi32.dll")
 	modPowrprof  = windows.NewLazySystemDLL("powrprof.dll")
-	modWtsapi32  = windows.NewLazySystemDLL("wtsapi32.dll")
 	procInitiate = modAdvapi32.NewProc("InitiateShutdownW")
 	procAbort    = modAdvapi32.NewProc("AbortSystemShutdownW")
 	procSuspend  = modPowrprof.NewProc("SetSuspendState")
 	procPwrCaps  = modPowrprof.NewProc("GetPwrCapabilities")
-	procLogoff   = modWtsapi32.NewProc("WTSLogoffSession")
 )
 
 const (
@@ -100,16 +98,6 @@ func (WindowsOS) Suspend(hibernate bool) error {
 	r, _, e := procSuspend.Call(h, 0, 0)
 	if r == 0 {
 		return fmt.Errorf("SetSuspendState: %w", e)
-	}
-	return nil
-}
-
-// Logoff oturumu WTSLogoffSession ile kapatır. Bu API uygulamalara kaydetme
-// fırsatı vermez; zorlamasız oturum kapatma oturum yardımcısında yapılır.
-func (WindowsOS) Logoff(sessionID uint32, force bool) error {
-	r, _, e := procLogoff.Call(0, uintptr(sessionID), 0)
-	if r == 0 {
-		return fmt.Errorf("WTSLogoffSession: %w", e)
 	}
 	return nil
 }

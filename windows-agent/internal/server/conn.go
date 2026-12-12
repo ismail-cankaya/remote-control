@@ -27,6 +27,8 @@ type conn struct {
 	clientID   string // eşleşmişse
 	flow       *pairing.Flow
 	confirming bool
+
+	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
 }
 
 func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
@@ -36,7 +38,7 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 	}
 	ws.SetReadLimit(protocol.MaxMessageBytes)
 	ctx, cancel := context.WithCancel(r.Context())
-	c := &conn{s: s, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}}
+	c := &conn{s: s, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent)}
 	defer func() {
 		c.mu.Lock()
 		flow, clientID := c.flow, c.clientID
@@ -46,7 +48,7 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 		}
 		cancel()
 		if clientID != "" {
-			s.reg.remove(clientID, ws)
+			s.reg.remove(clientID, c)
 		}
 		ws.CloseNow()
 	}()
@@ -99,6 +101,14 @@ func (c *conn) handle(typ websocket.MessageType, data []byte) bool {
 
 	if msg.Method == "pairing.confirm" {
 		c.startConfirm(msg.ID)
+		return true
+	}
+	if isPCMethod(msg.Method) {
+		if err := c.requirePaired(); err != nil {
+			c.sendError(msg.ID, err)
+			return true
+		}
+		c.startPC(msg)
 		return true
 	}
 	result, rerr := c.dispatch(msg)
@@ -190,7 +200,7 @@ func (c *conn) markPaired(clientID string) {
 	c.mu.Lock()
 	c.clientID = clientID
 	c.mu.Unlock()
-	c.s.reg.add(clientID, c.ws)
+	c.s.reg.add(clientID, c)
 }
 
 type clientParams struct {

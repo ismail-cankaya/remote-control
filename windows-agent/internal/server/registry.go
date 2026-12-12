@@ -6,26 +6,41 @@ import (
 	"github.com/coder/websocket"
 )
 
-// registry, eşleşmiş bağlantıları clientId'ye göre tutar (iptalde kapatmak için).
+// registry, eşleşmiş bağlantıları clientId'ye göre tutar (iptalde kapatmak, olay yaymak için).
 type registry struct {
 	mu    sync.Mutex
-	conns map[string]map[*websocket.Conn]struct{}
+	conns map[string]map[*conn]struct{}
 }
 
 func newRegistry() *registry {
-	return &registry{conns: map[string]map[*websocket.Conn]struct{}{}}
+	return &registry{conns: map[string]map[*conn]struct{}{}}
 }
 
-func (r *registry) add(clientID string, c *websocket.Conn) {
+func (r *registry) add(clientID string, c *conn) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.conns[clientID] == nil {
-		r.conns[clientID] = map[*websocket.Conn]struct{}{}
+		r.conns[clientID] = map[*conn]struct{}{}
 	}
 	r.conns[clientID][c] = struct{}{}
 }
 
-func (r *registry) remove(clientID string, c *websocket.Conn) {
+// each, tüm eşleşmiş bağlantılarda fn'i çağırır (kilit dışında).
+func (r *registry) each(fn func(*conn)) {
+	r.mu.Lock()
+	var all []*conn
+	for _, set := range r.conns {
+		for c := range set {
+			all = append(all, c)
+		}
+	}
+	r.mu.Unlock()
+	for _, c := range all {
+		fn(c)
+	}
+}
+
+func (r *registry) remove(clientID string, c *conn) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	delete(r.conns[clientID], c)
@@ -40,6 +55,6 @@ func (r *registry) closeClient(clientID string) {
 	delete(r.conns, clientID)
 	r.mu.Unlock()
 	for c := range conns {
-		c.Close(websocket.StatusPolicyViolation, "eşleştirme iptal edildi")
+		c.ws.Close(websocket.StatusPolicyViolation, "eşleştirme iptal edildi")
 	}
 }

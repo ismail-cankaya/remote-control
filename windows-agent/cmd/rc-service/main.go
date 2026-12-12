@@ -21,6 +21,7 @@ import (
 	"remotecontrol/windows-agent/internal/paths"
 	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/service"
+	"remotecontrol/windows-agent/internal/session"
 	"remotecontrol/windows-agent/internal/version"
 )
 
@@ -137,10 +138,25 @@ func runService(isDebug bool) int {
 	}
 	defer closer.Close()
 
-	worker := func(ctx context.Context, log *slog.Logger) error {
-		return agent.Run(ctx, log, agent.Options{DataDir: dataDir, SecDir: secdir.ProductionOptions()})
+	helperExe, err := session.HelperExe()
+	if err != nil {
+		log.Warn("oturum yardımcısı yolu bulunamadı; kilit ve ses kullanılamayacak", "err", err)
+		helperExe = ""
 	}
-	if err := service.Run(isDebug, log, worker, nil); err != nil {
+	sessionEvents := make(chan struct{}, 1)
+	onSessionChange := func() {
+		select {
+		case sessionEvents <- struct{}{}:
+		default:
+		}
+	}
+	worker := func(ctx context.Context, log *slog.Logger) error {
+		return agent.Run(ctx, log, agent.Options{
+			DataDir: dataDir, SecDir: secdir.ProductionOptions(),
+			HelperExe: helperExe, SessionEvents: sessionEvents,
+		})
+	}
+	if err := service.Run(isDebug, log, worker, onSessionChange); err != nil {
 		log.Error("servis çalıştırılamadı", "err", err)
 		reportStartupError(isDebug, "Servis çalıştırılamadı: "+err.Error())
 		return 1

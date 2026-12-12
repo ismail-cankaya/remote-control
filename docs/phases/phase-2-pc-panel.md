@@ -146,9 +146,9 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 
 **Interfaces — Consumes:** Task 2–6. **Produces:** `ControlDeps` + `Power *power.Controller`, `SysInfo *sysinfo.Collector`, `Processes *process.Manager`, `Session SessionGateway` (`Helper() session.Helper`, `Changes() <-chan struct{}`, `Logoff(force bool) error`); `agent.Options` + `DryRunPower bool`, `HelperExe string` (boşsa oturum yöneticisi yok → `no_session`). `rc-testagent` her zaman `DryRunPower: true`.
 
-- [ ] **Adım 1: Başarısız testler:** `TestNewMethodsRequirePairing` (her yeni metot eşleşmemişte `unauthorized`), `TestCapabilitiesNoSession` (kilit/ses `no_session`, güç `available`, hazırda bekletme sahte OS'a göre), `TestCapabilitiesChangedEventOnHelperChange`, `TestShutdownScheduleAndState`, `TestShutdownInvalidDelay`, `TestKillProtectedIsPermissionDenied`, `TestAudioWithoutHelperUnavailable`, `TestAudioForwardedToHelper` (sahte yardımcı), `TestSystemInfoIncludesActiveWindowFromHelper`, `TestSleepRepliesBeforeSuspend`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula; servis `onSessionChange` → `Manager.Notify`. **Adım 4:** PASS; `build.ps1` exit 0.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): güç, sistem bilgisi, işlem ve ses metotları; yetenek bildirimi`
+- [x] **Adım 1: Başarısız testler:** `TestNewMethodsRequirePairing` (her yeni metot eşleşmemişte `unauthorized`), `TestCapabilitiesNoSession` (kilit/ses `no_session`, güç `available`, hazırda bekletme sahte OS'a göre), `TestCapabilitiesChangedEventOnHelperChange`, `TestShutdownScheduleAndState`, `TestShutdownInvalidDelay`, `TestKillProtectedIsPermissionDenied`, `TestAudioWithoutHelperUnavailable`, `TestAudioForwardedToHelper` (sahte yardımcı), `TestSystemInfoIncludesActiveWindowFromHelper`, `TestSleepRepliesBeforeSuspend`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula; servis `onSessionChange` → `Manager.Notify`. **Adım 4:** PASS; `build.ps1` exit 0.
+- [x] **Adım 5: Commit** — `feat(windows-agent): güç, sistem bilgisi, işlem ve ses metotları; yetenek bildirimi`
 
 ### Task 8: `rc_core` — PC kontrol istemcisi
 

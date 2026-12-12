@@ -1,5 +1,5 @@
 // Package power, PC'nin güç eylemlerini (kapatma, yeniden başlatma, uyku,
-// hazırda bekletme, oturumu kapatma) yönetir. İşletim sistemi çağrıları OS
+// hazırda bekletme) yönetir. Oturumu kapatma ve kilit oturum yardımcısındadır. İşletim sistemi çağrıları OS
 // arayüzünün arkasındadır; testler sahte bir uygulama kullanır.
 package power
 
@@ -39,7 +39,6 @@ type OS interface {
 	Shutdown(restart bool, delay time.Duration, force bool, message string) error
 	Abort() error
 	Suspend(hibernate bool) error
-	Logoff(sessionID uint32, force bool) error
 	HibernateAvailable() bool
 }
 
@@ -158,8 +157,3 @@ func (c *Controller) Suspend(hibernate bool) error {
 
 // HibernateAvailable hazırda bekletmenin açık olup olmadığını bildirir.
 func (c *Controller) HibernateAvailable() bool { return c.os.HibernateAvailable() }
-
-// Logoff verilen oturumu kapatır.
-func (c *Controller) Logoff(sessionID uint32, force bool) error {
-	return c.os.Logoff(sessionID, force)
-}

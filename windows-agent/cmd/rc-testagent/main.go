@@ -55,6 +55,7 @@ func main() {
 		ListenAddr:  *host + ":" + strconv.Itoa(*port),
 		AdminAddr:   "127.0.0.1:" + strconv.Itoa(*adminPort),
 		DisableMDNS: !*mdns,
+		DryRunPower: true, // test ajanı PC'yi asla gerçekten kapatmaz
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()
 			if err != nil {

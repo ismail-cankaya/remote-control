@@ -95,6 +95,12 @@
 - **Yazma:** tek `writeMu` (confirm goroutine'i ile döngü aynı anda yazabilir); her giden mesaj `protocol.Encode` doğrulamasından geçer.
 - **Testler:** `httptest` TLS sunucusu + gerçek kimlik sertifikası; istemci parmak izini `VerifyPeerCertificate` ile sabitler (kumandanın yapacağı gibi). Kapsam: ilk-mesaj kuralı, sürüm, hello zaman aşımı, QR ve SAS uçtan uca, ret, onay zaman aşımı, kopan SAS bağlantısı, iptal, yeniden bağlanmayla sıfırlanmayan sayaç, 2 MiB çerçeve, derin JSON, 50 rastgele çerçeve.
 
+### `internal/server` — PC kontrol metotları (`pc.go`)
+- `ControlDeps` + `Power`, `SysInfo`, `Processes`, `Session` (`SessionGateway`: `Helper()`, `Changes()`). Nil olan özellik `unsupported`, yardımcı yoksa oturum gerektirenler `no_session`.
+- Faz 2 metotları (`isPCMethod`) eşleşme denetiminden sonra ayrı goroutine'de işlenir (`startPC`; bağlantı başına en fazla 8, dolunca okuma döngüsü bekler) — yavaş yardımcı bağlantıyı kilitlemez.
+- `capabilities()` → `device.capabilities`; `WatchCapabilities(ctx)` yardımcı gelip gidince tüm eşleşmiş bağlantılara `device.capabilitiesChanged` yayar (kayıt defteri artık `*conn` tutar).
+- Eşlemeler: `power.*` → `power.Controller` (uyarıdaki ad = depodaki kumanda adı; `ErrInvalidDelay` → `invalid_params`, `ErrUnsupported` → `unavailable`); `power.lock` → `session.lock`, `power.logoff` → `session.logoff`; `system.info` → `Collector` + yardımcıdan `activeWindow` (1 sn sınır); `process.kill` → `ErrProtected`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound` → `invalid_params`; `audio.*` parametreleri aynen yardımcıya. Yardımcının `*protocol.Error`'ı aynen, diğer hatalar `unavailable`.
+
 ### `internal/server` — yönetim kanalı (`admin.go`) ve ortak yazıcı (`wire.go`)
 
 - **`AdminServer`** ([ADR-0019](../../docs/adr/0019-local-admin-channel.md)): `/admin`; `Authorization: Bearer <admin.token>` yoksa/yanlışsa WebSocket yükseltmesinden **önce** HTTP 401 (sabit zamanlı karşılaştırma). `hello` gerekmez; yalnız `admin.*` metotları (dış kanal metotları burada `unknown_method`). Dinleyicinin `127.0.0.1`'e bağlanması `agent.Run`'ın işi.
@@ -111,6 +117,7 @@
 - **`Run(ctx, log, opt)`** — servisin worker'ı. Sıra: `secdir.Ensure` → `config.Load` → kimlik → eşleşmiş cihaz deposu → yönetim token'ı → dinleyiciler (dış: `tls.Listen`, TLS ≥ 1.2, varsayılan `:47800`; yönetim: **yalnız loopback** — başka adres verilirse başlamaz) → `AdminServer.Run` (olay yayını) → mDNS (hata yalnız uyarı: elle IP ile ekleme yine çalışır) → `OnReady`.
 - **Kapanış:** `http.Server.BaseContext` ajan bağlamından türer; WebSocket'e yükseltilen bağlantılar `Shutdown` tarafından izlenmediği için bu sayede onlar da iptalde kapanır. `Shutdown` 5 sn ile sınırlı.
 - **`OSVersion()`** — kayıt defterinden "Windows 11 Pro (26200)"; `ProductName` Windows 11'de de "Windows 10" yazdığı için derleme ≥ 22000 ise düzeltilir.
+- Faz 2: `Options.DryRunPower` (güç yalnız loglanır; `rc-testagent` her zaman açık — `powerOS` testli), `HelperExe` (boşsa oturum yöneticisi yok), `SessionEvents` (servis `SessionChange` → `Manager.Notify`). `Run` oturum yöneticisi durmadan dönmez.
 
 ### `internal/discovery`
 
@@ -140,8 +147,8 @@
 - `Version = "0.1.0"` — iki ikili dosya ortak kullanır.
 
 ### `internal/power` — güç denetleyicisi
-- `Controller`: `Schedule(action, delay, force, requester)` (0–600 sn; bekleyen istek önce iptal edilir; Windows uyarı metni `Message`), `Cancel`, `State` (süresi geçen bekleyen kendiliğinden düşer), `Suspend` (`SuspendDelay` = 1 sn sonra, yanıt önce gitsin diye), `Logoff`, `HibernateAvailable`.
-- `OS` arayüzü: `WindowsOS` (SeShutdownPrivilege; `InitiateShutdownW`, `AbortSystemShutdownW` — 1116 → `ErrNoPending`, `SetSuspendState`, `WTSLogoffSession`, `GetPwrCapabilities` S4 + hiberfile) ve `DryRunOS` (yalnız loglar; `rc-testagent` ve testler).
+- `Controller`: `Schedule(action, delay, force, requester)` (0–600 sn; bekleyen istek önce iptal edilir; Windows uyarı metni `Message`), `Cancel`, `State` (süresi geçen bekleyen kendiliğinden düşer), `Suspend` (`SuspendDelay` = 1 sn sonra, yanıt önce gitsin diye), `HibernateAvailable`. Oturumu kapatma ve kilit burada değil, oturum yardımcısında.
+- `OS` arayüzü: `WindowsOS` (SeShutdownPrivilege; `InitiateShutdownW`, `AbortSystemShutdownW` — 1116 → `ErrNoPending`, `SetSuspendState`, `GetPwrCapabilities` S4 + hiberfile) ve `DryRunOS` (yalnız loglar; `rc-testagent` ve testler).
 - Testler yalnız sahte OS ve sahte saatle; gerçek kapatma çağrısı yapılmaz.
 
 ### `internal/sysinfo` — sistem bilgisi
@@ -192,3 +199,4 @@
 | 2026-12-11 | Faz 2 / Task 4 | Servis-yardımcı named pipe kanalı: rastgele ad, sertleştirilmiş DACL, iki uçlu PID/oturum doğrulaması, çerçeveli çağrılar |
 | 2026-12-11 | Faz 2 / Task 5 | Oturum yöneticisi (konsol oturumu uzlaştırma, geri çekilmeli yeniden başlatma), servis SessionChange bildirimi |
 | 2026-12-11 | Faz 2 / Task 6 | rc-session: kilit, oturumu kapatma, Core Audio ses/sessiz, medya tuşları, aktif pencere |
+| 2026-12-11 | Faz 2 / Task 7 | Kontrol sunucusu: güç, sistem bilgisi, işlem, ses metotları; yetenek bildirimi ve olayı; ajan/servis bağlantısı |

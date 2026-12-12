@@ -35,9 +35,4 @@ func (d DryRunOS) Suspend(hibernate bool) error {
 	return nil
 }
 
-func (d DryRunOS) Logoff(sessionID uint32, force bool) error {
-	d.log().Info("dry-run: oturumu kapatma", "session", sessionID, "force", force)
-	return nil
-}
-
 func (d DryRunOS) HibernateAvailable() bool { return d.Hibernate }

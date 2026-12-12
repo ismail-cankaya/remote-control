@@ -20,7 +20,6 @@ type fakeOS struct {
 	aborts    int
 	abortErr  error
 	suspends  []bool
-	logoffs   []uint32
 	hibernate bool
 	failNext  error
 }
@@ -48,13 +47,6 @@ func (f *fakeOS) Suspend(hibernate bool) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.suspends = append(f.suspends, hibernate)
-	return nil
-}
-
-func (f *fakeOS) Logoff(sessionID uint32, force bool) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.logoffs = append(f.logoffs, sessionID)
 	return nil
 }
 
@@ -240,12 +232,5 @@ func TestForceFlagPassedThrough(t *testing.T) {
 	c.Schedule(ActionRestart, 0, true, "x")
 	if !os.shutdowns[0].force {
 		t.Error("force iletilmedi")
-	}
-}
-
-func TestLogoffPassesSession(t *testing.T) {
-	c, os, _ := newTest()
-	if err := c.Logoff(3, true); err != nil || len(os.logoffs) != 1 || os.logoffs[0] != 3 {
-		t.Errorf("logoff = %v %v", err, os.logoffs)
 	}
 }
