@@ -82,6 +82,12 @@
 
 `AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer`, `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
 
+### `src/client/pc_control.dart`, `pc_models.dart` — PC kontrolü
+- `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid)`, `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`.
+- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState`, `Cap` sabitleri, `SystemInfo` (`CpuInfo`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?`, `activeWindow?`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
+- Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
+- Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
+
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
@@ -96,3 +102,4 @@
 | 2026-12-11 | Faz 1 / Task 3 | Derinlik/boyut sınırları, kodlayıcı doğrulaması, değiştirilemez gövdeler, SAS/taahhüt |
 | 2026-12-11 | Faz 1 / Task 10 | TLS sabitlemeli bağlantı, QR/SAS eşleştirme, yönetim istemcisi, Go ajanıyla birlikte çalışma testi |
 | 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |
+| 2026-12-11 | Faz 2 / Task 8 | PcControl istemcisi ve modelleri, RcProtocolMismatchException, PC kontrol birlikte çalışma testi |

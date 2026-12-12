@@ -63,3 +63,11 @@ final class RcPairingException extends RcClientException {
   @override
   String toString() => 'RcPairingException($reason)';
 }
+
+/// Ajanın yanıtı beklenen biçimde değil (eksik veya yanlış tipli alan).
+final class RcProtocolMismatchException extends RcClientException {
+  const RcProtocolMismatchException(this.detail);
+  final String detail;
+  @override
+  String toString() => 'RcProtocolMismatchException($detail)';
+}

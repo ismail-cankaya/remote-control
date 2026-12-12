@@ -135,6 +135,87 @@ void main() {
     await admin.close();
   });
 
+  test(
+    'PC kontrolü: yetenekler, sistem bilgisi, işlemler, güç (dry-run)',
+    () async {
+      final admin = await AdminClient.connect(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      await admin.close();
+      final agentInfo = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        const ClientIdentity(
+          clientId: 'interop-pc',
+          name: 'PC Kumandası',
+          platform: 'android',
+          appVersion: '0.1.0',
+        ),
+      );
+      final c = await connectPaired(
+        agentInfo,
+        const ClientIdentity(
+          clientId: 'interop-pc',
+          name: 'PC Kumandası',
+          platform: 'android',
+          appVersion: '0.1.0',
+        ),
+      );
+      final pc = PcControl(c);
+
+      // rc-testagent oturum yardımcısı çalıştırmaz.
+      final caps = await pc.capabilities();
+      expect(caps.of(Cap.powerShutdown), CapabilityState.available);
+      expect(caps.of(Cap.powerLock), CapabilityState.noSession);
+      expect(caps.of(Cap.audioVolume), CapabilityState.noSession);
+      expect(caps.sessionActive, isFalse);
+      await expectLater(
+        pc.audio(),
+        throwsA(
+          isA<RcRemoteException>().having((e) => e.code, 'code', 'unavailable'),
+        ),
+      );
+
+      final s = await pc.systemInfo();
+      expect(s.osVersion, startsWith('Windows'));
+      expect(s.cpu.cores, greaterThan(0));
+      expect(s.memory.totalBytes, greaterThan(s.memory.usedBytes));
+      expect(s.disks.map((d) => d.mount.toUpperCase()), contains('C:'));
+
+      final procs = await pc.processes();
+      final self = procs.where(
+        (p) => p.name.toLowerCase() == 'rc-testagent.exe',
+      );
+      expect(self, isNotEmpty);
+      await expectLater(
+        pc.killProcess(self.first.pid),
+        throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.code,
+            'code',
+            'permission_denied',
+          ),
+        ),
+      );
+
+      // Güç: rc-testagent her zaman dry-run; PC kapanmaz.
+      final at = await pc.shutdown(delaySeconds: 300);
+      expect(at.difference(DateTime.now().toUtc()).inSeconds, greaterThan(290));
+      expect((await pc.powerState())!.action, PowerAction.shutdown);
+      expect(await pc.cancelPower(), isTrue);
+      expect(await pc.powerState(), isNull);
+      await c.close();
+    },
+  );
+
   test('yanlış parmak izi ile bağlantı reddedilir', () async {
     await expectLater(
       RcConnection.connect(
