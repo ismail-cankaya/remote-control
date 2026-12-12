@@ -116,3 +116,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > (Seçimler) İşlem sonlandırma: Tüm işlemler · Zorla kapat: Seçenek, varsayılan kapalı · Plan: Onaylıyorum, tek seferde uygula
 
 **Sonuç:** ADR-0020 ve ADR-0021 kabul edildi; Faz 2 planı satır içi, TDD ve görev başına commit ile uygulanıyor.
+
+### 24 (2026-12-12)
+> İşlem yarıda kalmıştı. Kaldığın yerden devam et
+
+**Sonuç:** Faz 2'nin kalan görevleri tamamlandı: `rc_ui` cihaz paneli (Genel: güç onayları, bekleyen kapatma bandı, ses, sistem kartları; İşlemler: sıralama, Türkçe duyarsız arama, onaylı sonlandırma), "Bu cihazın adı" ayarı, panel iki uygulamada. Tüm doğrulamalar ve bağımsız son inceleme yapıldı; faz 👀 gözden geçirmede. Elle demo kullanıcıda; merge/push kullanıcı onayı bekliyor.

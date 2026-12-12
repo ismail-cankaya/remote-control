@@ -3,19 +3,19 @@
 | | |
 |---|---|
 | **Branch** | `phase-2-pc-panel` |
-| **Durum** | 🚧 Devam ediyor |
-| **Projeler** | `windows-agent`, `mobile-app`, `packages/rc_ui`, `protocol` |
+| **Durum** | 👀 Gözden geçirmede — kullanıcı onayı ve elle demo bekleniyor. Merge/push yapılmadı. |
+| **Projeler** | `windows-agent`, `packages/rc_core`, `packages/rc_ui`, `mobile-app`, `desktop-app`, `protocol` |
 
 ## Amaç
 Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yardımcısı (`rc-session`) ve servis ↔ yardımcı IPC ilk kez devreye girer.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] Kapat / yeniden başlat (gecikme + iptal) / uyku / hazırda beklet / oturumu kapat telefondan çalışıyor; onay penceresiyle.
-- [ ] Sistem bilgisi kartları (CPU, RAM, disk, ağ, çalışma süresi, pil).
-- [ ] İşlem listesi, arama, sonlandırma.
-- [ ] `rc-session` oturumda başlıyor, servisle named pipe üzerinden konuşuyor; kilitle, ses seviyesi, sessiz, medya tuşları çalışıyor.
-- [ ] Oturum yokken `device.capabilities` ekran/ses/kilit için "oturum yok" bildiriyor, arayüz butonları buna göre davranıyor.
-- [ ] **Telefondan yeniden başlatılan PC, oturum açılmadan tekrar erişilebilir.**
+- [ ] Kapat / yeniden başlat (gecikme + iptal) / uyku / hazırda beklet / oturumu kapat telefondan çalışıyor; onay penceresiyle. _(otomatik testlerle doğrulandı; gerçek cihazda elle demoda işaretlenecek)_
+- [x] Sistem bilgisi kartları (CPU, RAM, disk, ağ, çalışma süresi, pil). _(sysinfo testleri + gerçek ajana karşı interop + panel widget testleri)_
+- [x] İşlem listesi, arama, sonlandırma. _(process testleri gerçek alt süreci sonlandırır; korumalar interop'ta; İşlemler sekmesi widget testleri)_
+- [ ] `rc-session` oturumda başlıyor, servisle named pipe üzerinden konuşuyor; kilitle, ses seviyesi, sessiz, medya tuşları çalışıyor. _(boru, yardımcı ve Core Audio okuma/aynı değeri yazma testleri geçti; oturumda başlatma ve gerçek kilit/medya tuşları elle demoda)_
+- [x] Oturum yokken `device.capabilities` ekran/ses/kilit için "oturum yok" bildiriyor, arayüz butonları buna göre davranıyor. _(server testleri, interop'ta `no_session`, panel widget testleri; canlı oturum geçişi elle demoda)_
+- [ ] **Telefondan yeniden başlatılan PC, oturum açılmadan tekrar erişilebilir.** _(servis otomatik başlar, oturumsuz yetenekler testli; gerçek yeniden başlatma yalnız elle demoda)_
 
 ## Faz Başında Karara Bağlanacaklar
 
@@ -34,7 +34,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 
 **Architecture:** `rc-service` yeni modüller kazanır: `internal/power` (güç denetleyicisi, sahte işletim sistemi katmanıyla test edilir), `internal/sysinfo`, `internal/process`, `internal/ipc` (named pipe çerçevesi ve iki uçlu doğrulama), `internal/session` (etkin konsol oturumunu izler, `rc-session`'ı başlatır/yeniden başlatır). Kontrol sunucusu yeni metotları bu modüllere, oturum gerektirenleri IPC ile yardımcıya yönlendirir; `device.capabilities` ve `device.capabilitiesChanged` arayüzü yönlendirir. `rc-session` (`internal/helper`) kilit, Core Audio (küçük COM katmanı) ve medya tuşlarını uygular. Dart'ta `rc_core` tipli istemci API'si, `rc_ui` cihaz paneli (Genel / İşlemler sekmeleri) — panel her iki uygulamada da `DevicesScreen`'den açılır.
 
-**Tech Stack:** Go: `golang.org/x/sys/windows` (WTS, `CreateProcessAsUser`, named pipe, `InitiateShutdownW`, `SetSuspendState`, `LockWorkStation`, `SendInput`, COM çağrıları), `github.com/shirou/gopsutil/v4` (CPU, bellek, disk, ağ, işlemler; saf Go). Dart/Flutter: mevcut yığın (`flutter_riverpod`), yeni bağımlılık yok.
+**Tech Stack:** Go: `golang.org/x/sys/windows` (WTS, `CreateProcessAsUser`, named pipe, `InitiateSystemShutdownExW` (son incelemede `InitiateShutdownW` yerine), `SetSuspendState`, `LockWorkStation`, `SendInput`, COM çağrıları), `github.com/shirou/gopsutil/v4` (CPU, bellek, disk, ağ, işlemler; saf Go). Dart/Flutter: mevcut yığın (`flutter_riverpod`), yeni bağımlılık yok.
 
 **Spec:** [`docs/design/2026-12-10-remote-control-design.md`](../design/2026-12-10-remote-control-design.md) (§5.2 Windows ajanı, §5.3, §6 "Cihaz paneli") · ADR: [0005](../adr/0005-windows-agent-service-and-session-helper.md), [0020](../adr/0020-service-session-helper-ipc.md), [0021](../adr/0021-pc-control-actions.md) · Sözleşme: [`protocol/README.md`](../../protocol/README.md)
 
@@ -182,7 +182,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 
 ### Task 11: Uçtan uca demo ve faz kapanışı
 
-- [ ] **Adım 1:** Tüm doğrulamalar (Faz 1 listesi + yeni paketler); Geliştirici Modu açıksa `flutter build windows --debug`.
+- [x] **Adım 1:** Tüm doğrulamalar (Faz 1 listesi + yeni paketler); Geliştirici Modu açıksa `flutter build windows --debug`.
 - [ ] **Adım 2: Elle demo (kullanıcı — yönetici PowerShell, telefon aynı Wi-Fi'de):**
   1. `rc-service uninstall` → yeni derleme → `install`; oturum açıkken Görev Yöneticisi'nde `rc-session.exe` kullanıcı adınla çalışıyor.
   2. Telefonda panel: sistem kartları güncelleniyor; ses kaydırıcısı ve medya tuşları çalışıyor; "Kilitle" PC'yi kilitliyor.
@@ -191,11 +191,23 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
   5. "Yeniden başlat" (Hemen) → PC açılınca **oturum açmadan** telefon panele bağlanıyor; kilit/ses "Oturum açık değil"; oturum açınca kendiliğinden etkinleşiyor.
   6. Uyku → telefonda uyarı; PC'yi elle uyandır → panel yeniden bağlanıyor.
   7. Oturumu kapat, Kapat (gerekirse hazırda beklet).
-- [ ] **Adım 3:** Etiket denetimi: `git log main..phase-2-pc-panel --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
-- [ ] **Adım 4:** Kabul ölçütleri, ilerleme notları; `docs/README.md` Faz 2 = 👀.
-- [ ] **Adım 5:** Bağımsız tam branch gözden geçirmesi → Kritik/Önemli testle düzeltilir; küçükler kayda geçer.
-- [ ] **Adım 6: Commit** — `docs(phase-2): faz kapanışı, gözden geçirmeye hazır`. Merge/push yalnız kullanıcı onayıyla.
+- [x] **Adım 3:** Etiket denetimi: `git log main..phase-2-pc-panel --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
+- [x] **Adım 4:** Kabul ölçütleri, ilerleme notları; `docs/README.md` Faz 2 = 👀.
+- [x] **Adım 5:** Bağımsız tam branch gözden geçirmesi → Kritik/Önemli testle düzeltilir; küçükler kayda geçer.
+- [x] **Adım 6: Commit** — `docs(phase-2): faz kapanışı, gözden geçirmeye hazır`. Merge/push yalnız kullanıcı onayıyla.
 
 ## İlerleme Notları
 
+- 2026-12-11/12: 11 görev tek oturumda satır içi uygulandı (TDD, görev başına commit). Kararlar (ruling) ve gerekçeleri kullanıcı raporunda.
+- Otomatik doğrulama: `build.ps1` (go vet + tüm Go testleri + derleme; `rc-service.exe`, `rc-session.exe`, `rc-testagent.exe`), gofmt temiz; `rc_core` 99 test + gerçek Go ajanına karşı 3 interop testi; `rc_ui` 45, `desktop-app` 10, `mobile-app` 4 widget testi; üç Flutter projesinde `flutter analyze` temiz; `flutter build apk --debug` başarılı.
+- Son inceleme düzeltmelerinden sonra tümü yeniden çalıştırıldı: `build.ps1` 0 FAIL; interop 3/3; `rc_ui` 46, `desktop-app` 10, `mobile-app` 4.
+- Hiçbir test PC'yi kapatmadı/uyutmadı/kilitlemedi; güç yolları `DryRunOS`, ses testi aynı değeri geri yazdı.
+- Kullanıcıda kalanlar: Geliştirici Modu kapalı olduğundan `flutter build windows --debug` çalıştırılmadı; yönetici PowerShell ile `rc-service uninstall` → `install` ve Adım 2 elle demosu.
+
 ## Gözden Geçirme
+
+- **Son tam branch incelemesi (Opus, bağımsız):** Kritik 1, Önemli 2 — hepsi önce kırmızı testle düzeltildi (`fix(phase-2): son inceleme bulguları…`):
+  1. **Kritik:** Kapatma/yeniden başlatma `InitiateShutdownW` ile yapılıyordu; Microsoft belgesine göre gecikmeli (30 sn/1 dk/5 dk) ve "zorla kapat" kapalı istekler servis (SYSTEM) olarak reddedilirdi → `InitiateSystemShutdownExW` ([ADR-0021](../adr/0021-pc-control-actions.md) değişiklik notu). Gerçek çağrı elle demoda (Adım 2.4) doğrulanmalı.
+  2. **Önemli:** Liste eskiyken PID başka bir işleme geçmişse yanlış işlem sonlandırılabilirdi → `process.kill` isteğe bağlı `name`; uyuşmazsa `invalid_params` ("İşlem değişti; listeyi yenileyin").
+  3. **Önemli:** Bekleyen kapatmanın iptali başarısız olunca ardından "İptal edilecek kapatma yok" görünüyordu → yalnız hata mesajı.
+- Ertelenen küçük bulgular (10) kullanıcı raporunda listelendi; sonraki fazlarda ele alınabilir.
