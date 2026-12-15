@@ -42,6 +42,7 @@
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
 - İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır).
 - `minSdk = 29` (Android 10) — tasarım §3. `mobile_scanner` derlemede Android SDK Platform 35'i ister (Gradle ilk derlemede kendisi kurar). `targetSdk`/`compileSdk` Flutter varsayılanı (36).
+- `MainActivity.kt` — şablondaki boş `FlutterActivity`; yalnız paket adı `io.rcontrol.mobile`. Kotlin ajan kodu Faz 4'te bu pakete eklenecek.
 - Derleme Android Studio'nun gömülü JDK'sını ve `GRADLE_USER_HOME=D:\dev\gradle` önbelleğini kullanır.
 
 ## Değişiklik Geçmişi
@@ -51,3 +52,4 @@
 | 2026-12-11 | Faz 0 / Task 9 | Uygulama iskeleti; Android kimliği, minSdk 29, Türkçe etiket |
 | 2026-12-11 | Faz 1 / Task 12 | ProviderScope, QR tarayıcı (mobile_scanner), INTERNET/CAMERA/multicast izinleri |
 | 2026-12-11 | Faz 2 / Task 10 | Cihaz paneli (rc_ui) uygulamada açılıyor; uygulama testi |
+| 2026-12-15 | Faz 2 / Doküman tamamlama | `MainActivity.kt` açıklandı |

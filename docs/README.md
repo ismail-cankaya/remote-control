@@ -8,7 +8,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 |---|---|
 | Aktif faz | Faz 2 — 👀 Gözden geçirmede |
 | Aktif branch | `phase-2-pc-panel` |
-| Son güncelleme | 2026-12-12 |
+| Son güncelleme | 2026-12-15 |
 
 ## Faz Durumları
 

@@ -3,7 +3,7 @@
 ## Özet
 
 - **Ne yapar:** Kumanda uygulamalarının (`desktop-app`, `mobile-app`) ajanlarla konuşmak için kullandığı ortak Dart katmanı. Arayüz içermez; Flutter'a bağımlı değildir (saf Dart).
-- **Şu anki kapsam (Faz 1):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi.
+- **Şu anki kapsam (Faz 2):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi, PC kontrol istemcisi (`PcControl`: güç, sistem bilgisi, işlemler, ses, yetenekler).
 - **Çalıştırma:**
   ```powershell
   cd packages/rc_core
@@ -20,13 +20,25 @@
   lib/src/protocol/error_codes.dart# RcErrorCode sabitleri
   lib/src/protocol/limits.dart     # kMaxMessageBytes, kMaxDepth
   lib/src/pairing/sas.dart         # computeCommitment, computeSas
-  lib/src/client/                  # bağlantı, hatalar, hello, eşleştirme, yönetim istemcisi
+  lib/src/client/channel.dart      # RpcChannel: istek/yanıt eşleştirme, olay akışı
+  lib/src/client/connection.dart   # RcConnection: sabitlemeli wss:// bağlantı
+  lib/src/client/errors.dart       # RcClientException ailesi
+  lib/src/client/hello.dart        # ClientIdentity, hello, connectPaired, deviceInfo
+  lib/src/client/paired_agent.dart # PairedAgent (kalıcı kayıt modeli)
+  lib/src/client/pairing_uri.dart  # rcontrol://pair QR URI ayrıştırıcı
+  lib/src/client/pairing_client.dart # pairWithQr, SasPairing
+  lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
+  lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları
+  lib/src/client/pc_models.dart    # Capabilities, SystemInfo, ProcessInfo, AudioState…
+  test/client/*_test.dart          # bağlantı, eşleştirme, URI, yönetim ve PC kontrol testleri (sahte ajanla)
+  test/pairing/sas_test.dart       # SAS vektörleri
   test/client/fake_agent.dart      # fixture sertifikalı betiklenebilir TLS ajanı
   test/fixtures/                   # YALNIZ TEST sertifikaları (gizli değil)
   test/interop/interop_test.dart   # gerçek Go ajanıyla birlikte çalışma (varsayılan atlanır)
   test/protocol/vectors_test.dart  # ../../protocol/vectors ile sözleşme testleri
   ```
 - **Ana akış:** WebSocket'ten gelen metin → `decodeMessage` → `RcRequest | RcResponse | RcErrorResponse | RcEvent` (sealed; `switch` ile eksiksiz işlenir). Gönderirken mesaj nesnesi → `encodeMessage` → metin.
+- **Uygulama gözünden akış:** `RcConnection.connect` (parmak izi sabitli) → `hello` → eşleşmemişse `pairWithQr` / `SasPairing` ile token alınır ve `PairedAgent` olarak saklanır → sonraki açılışlarda `connectPaired` → `PcControl(conn)` üzerinden metot çağrıları; olaylar `conn.events`'ten gelir.
 
 ## Detaylı
 
@@ -63,6 +75,11 @@
 - `connect(host, port, {pinnedFingerprint, timeout})` → `wss://host:port/ws`. `HttpClient(SecurityContext(withTrustedRoots: false))`: güvenilir kök olmadığı için **her** sertifika `badCertificateCallback`'e düşer (CA imzalı bir sertifika da parmak izi denetimini atlayamaz). Geri çağrı SHA-256(DER)'i kaydeder; sabit parmak izi verilmişse yalnız eşleşeni kabul eder. Uyuşmazlık → `RcPinMismatchException(expected, actual)`; diğer bağlantı hataları → `RcUnreachableException`.
 - `request(method, [params])` 10 sn; `requestWithTimeout` (`pairing.confirm` 130 sn). Bağlantı kapanınca bekleyen tüm istekler `RcConnectionClosedException` ile biter. İstek/yanıt eşleştirmesi `channel.dart` (`RpcChannel`) içinde; yönetim istemcisi de aynısını kullanır.
 
+### `src/client/channel.dart` — `RpcChannel`
+
+- WebSocket'i dinler; giden isteklere artan `id` verir ve `Completer` tablosunda bekletir. Gelen `RcResponse`/`RcErrorResponse` aynı `id`'li bekleyeni tamamlar (hata → `RcRemoteException`); `RcEvent` yayın akışına (`events`) gider; çözülemeyen veya ikili mesaj yok sayılır.
+- Varsayılan zaman aşımı 10 sn (`RcTimeoutException`); bağlantı kapanınca (`done`) bekleyen her istek `RcConnectionClosedException` ile biter. `RcConnection` ve `AdminClient` aynı sınıfı kullanır — eşleştirme mantığı tek yerde.
+
 ### `src/client/errors.dart`
 
 `sealed RcClientException`: `RcRemoteException(code, message, data)` (+ `remainingAttempts`), `RcTimeoutException`, `RcConnectionClosedException`, `RcUnreachableException`, `RcPinMismatchException`, `RcPairingException(reason)` — `commitment` | `revoked` | `protocol`. Arayüz Türkçe mesajı bu tiplere göre seçer.
@@ -91,7 +108,7 @@
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
-- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (12/21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
+- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 20, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
 - Aynı vektörleri Go tarafı (`windows-agent/internal/protocol`) da çalıştırır — iki dilin protokolden sapması böylece yakalanır.
 
 ## Değişiklik Geçmişi
@@ -104,3 +121,4 @@
 | 2026-12-11 | Faz 2 / Task 1 | Vektör sayısı testi 20'ye güncellendi (Faz 2 protokol vektörleri) |
 | 2026-12-11 | Faz 2 / Task 8 | PcControl istemcisi ve modelleri, RcProtocolMismatchException, PC kontrol birlikte çalışma testi |
 | 2026-12-11 | Faz 2 / Son inceleme | killProcess listede görülen adı gönderir |
+| 2026-12-15 | Faz 2 / Doküman tamamlama | Kapsam Faz 2'ye güncellendi; dosya bazlı klasör haritası, uygulama akışı, `RpcChannel` bölümü; vektör sayıları düzeltildi (20/21) |

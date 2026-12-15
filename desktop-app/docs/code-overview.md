@@ -18,8 +18,9 @@
   lib/app.dart           # RcDesktopApp + NavigationRail kabuğu
   lib/this_device/       # "Bu cihaz": admin_gateway, this_device_screen, pairing_offer_card, paired_clients_list
   windows/runner/        # Flutter'ın ürettiği Win32 başlatıcı (pencere başlığı: main.cpp)
-  test/app_test.dart
-  test/this_device_screen_test.dart
+  test/app_test.dart                # kabuk: sekmeler, cihaz paneline geçiş
+  test/this_device_screen_test.dart # eşleştirme kartı, SAS onayı, iptal (FakeAdmin ile)
+  test/fake_admin.dart              # AdminGateway sahtesi: çağrıları kaydeder, olay yayınlar
   ```
 - **Bağımlılıklar:** `rc_core`, `rc_ui` (`path:` ile, [ADR-0008](../../docs/adr/0008-shared-dart-packages.md)), `material_ui`, `flutter_localizations`, `flutter_riverpod`, `qr_flutter`.
 
@@ -50,3 +51,4 @@
 | 2026-12-11 | Faz 1 / Task 13 | "Bu cihaz" ekranı: QR/kod/geri sayım, SAS onayı, eşleşmiş kumandalar ve iptal; NavigationRail; ProviderScope |
 | 2026-12-11 | Faz 1 / Son inceleme | Sekmeler IndexedStack ile canlı: eşleştirme/SAS onayı sekme değişiminde kaybolmaz |
 | 2026-12-11 | Faz 2 / Task 10 | Cihaz paneli (rc_ui) uygulamada açılıyor; uygulama testi |
+| 2026-12-15 | Faz 2 / Doküman tamamlama | Test dosyaları ve `FakeAdmin` açıklandı |

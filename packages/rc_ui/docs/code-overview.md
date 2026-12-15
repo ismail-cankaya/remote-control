@@ -73,6 +73,8 @@
   - **Ses** (`audio_section.dart`): seviye kaydırıcısı (bırakınca `audio.set`), sessiz düğmesi, medya tuşları; oturum yoksa yalnız gerekçe.
   - **İşlemler** (`processes_tab.dart`): İşlemci/Bellek sıralaması (azalan), ad araması (`foldForSearch`: büyük/küçük harf ve Türkçe `İ/I/ı/i` duyarsız), onaylı "Sonlandır" (yalnız `process.kill` kullanılabilirken; listedeki ad da gönderilir, PID başka işleme geçtiyse ajan reddeder); korunan işlemde ajanın Türkçe mesajı gösterilir.
   - **Sistem** (`system_cards.dart`): işlemci, bellek, diskler, ağ hızı, açık kalma süresi, pil, etkin pencere. Biçimlendirme `format.dart`: 1024 tabanlı, ondalık virgül (`12,0 GB`).
+- **Ortak panel parçaları** (`panel_common.dart`): `PanelSection` (başlıklı kart), `confirmDialog` (onay penceresi, onaylanırsa true), `runAction` (eylemi çalıştırır; başarıda isteğe bağlı bilgi mesajı, hatada `describeActionError` ile Türkçe açıklama).
+- **`showClientNameDialog`** (`client_name_dialog.dart`) — "Bu cihazın adı": mevcut adla dolu metin kutusu; kaydet `clientNameProvider.set` (boş ad kabul edilmez, en fazla 64 karakter).
 - **`runAction`** eylem başarılıysa true döner; bekleyen kapatma iptali yalnız başarıda "iptal edildi" / "iptal edilecek yok" der (hatada yalnız hata mesajı).
 - **`describeError(l10n, e)`** — tüm `rc_core` hatalarının Türkçe karşılığı (tek yer). **`describeActionError`** — panel eylemlerinde ajanın Türkçe hata mesajı varsa onu gösterir (ör. "Kullanıcı oturumu açık değil"), yoksa `describeError`.
 
@@ -87,3 +89,4 @@
 | 2026-12-11 | Faz 2 / Task 9 | Cihaz paneli: kalıcı oturum, yetenekler, güç onayları, bekleyen kapatma bandı, ses, sistem kartları; DeviceDetailScreen kaldırıldı |
 | 2026-12-11 | Faz 2 / Task 10 | İşlemler sekmesi (sıralama, Türkçe duyarsız arama, onaylı sonlandırma); "Bu cihazın adı" ayarı ve clientIdentityProvider |
 | 2026-12-11 | Faz 2 / Son inceleme | Sonlandırmada ad gönderilir; başarısız iptalde yanıltıcı mesaj yok |
+| 2026-12-15 | Faz 2 / Doküman tamamlama | `panel_common.dart` ve `client_name_dialog.dart` açıklamaları eklendi |

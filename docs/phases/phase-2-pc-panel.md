@@ -202,6 +202,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - Otomatik doğrulama: `build.ps1` (go vet + tüm Go testleri + derleme; `rc-service.exe`, `rc-session.exe`, `rc-testagent.exe`), gofmt temiz; `rc_core` 99 test + gerçek Go ajanına karşı 3 interop testi; `rc_ui` 45, `desktop-app` 10, `mobile-app` 4 widget testi; üç Flutter projesinde `flutter analyze` temiz; `flutter build apk --debug` başarılı.
 - Son inceleme düzeltmelerinden sonra tümü yeniden çalıştırıldı: `build.ps1` 0 FAIL; interop 3/3; `rc_ui` 46, `desktop-app` 10, `mobile-app` 4.
 - Hiçbir test PC'yi kapatmadı/uyutmadı/kilitlemedi; güç yolları `DryRunOS`, ses testi aynı değeri geri yazdı.
+- 2026-12-15: Kod açıklamaları denetlendi; eksikler tamamlandı (`windows-agent` özeti Faz 2 kapsamı ve tam klasör haritası, `rc_core` `RpcChannel` ve vektör sayıları, `rc_ui` ortak panel parçaları, uygulamaların test/Kotlin dosyaları). Kod değişmedi.
 - Kullanıcıda kalanlar: Geliştirici Modu kapalı olduğundan `flutter build windows --debug` çalıştırılmadı; yönetici PowerShell ile `rc-service uninstall` → `install` ve Adım 2 elle demosu.
 
 ## Gözden Geçirme

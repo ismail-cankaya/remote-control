@@ -5,31 +5,53 @@
 - **Ne yapar:** PC'yi kontrol edilebilir kılan Windows ajanı. İki ikili dosyadan oluşur ([ADR-0005](../../docs/adr/0005-windows-agent-service-and-session-helper.md)):
   - `rc-service.exe` — SYSTEM olarak çalışan Windows servisi; ağa açılan tek kapı (Faz 1+), güç/dosya/işlem işleri.
   - `rc-session.exe` — servis tarafından kullanıcı oturumunda başlatılan yardımcı; ekran, giriş, ses, tepsi simgesi (Faz 2+).
-- **Şu anki kapsam (Faz 0):** Go modülü, protokol v1 mesaj zarfı (`internal/protocol`), sürüm bilgisi, `rc-service` Windows servisi (kur/kaldır/çalıştır/log; henüz iş yapmıyor), `rc-session` taslağı.
-- **Dil ve kütüphaneler:** Go ([ADR-0006](../../docs/adr/0006-go-for-windows-agent.md)); standart kütüphane + `golang.org/x/sys/windows` (`svc`, `svc/mgr`, `svc/debug`) — Go ekibinin resmi Windows servis paketi.
+- **Şu anki kapsam (Faz 2):** Protokol v1 zarfı ve sınırlar; SYSTEM servisi (kur/kaldır/kurtarma, güvenlik duvarı kuralı, korumalı veri klasörü); cihaz kimliği (sertifika + DPAPI anahtar); TLS WebSocket kontrol sunucusu (`hello` kapısı, QR ve SAS eşleştirme, `device.info`); yerel yönetim kanalı (`127.0.0.1`, eşleştirme başlatma/onay/iptal); mDNS duyurusu; PC kontrol metotları (güç, sistem bilgisi, işlem listesi/sonlandırma, kilit, ses, medya tuşları) ve yetenek bildirimi; servis ↔ `rc-session` named pipe kanalı ve oturum izleme.
+- **Dil ve kütüphaneler:** Go ([ADR-0006](../../docs/adr/0006-go-for-windows-agent.md)); `golang.org/x/sys/windows` (servis, Win32 çağrıları), `github.com/coder/websocket` (WebSocket), `github.com/libp2p/zeroconf/v2` (mDNS), `github.com/shirou/gopsutil/v4` (sistem bilgisi). Her birinin seçilme nedeni ilgili bölümde.
 - **Çalıştırma:**
   ```powershell
   cd windows-agent
   .\scripts\build.ps1          # go vet + go test + go build -o bin/ ./cmd/...
   .\bin\rc-session.exe --version
-  .\bin\rc-service.exe debug      # konsolda servis gibi çalışır (Ctrl+C)
   # Yönetici PowerShell:
+  .\bin\rc-service.exe debug      # konsolda servis gibi çalışır (Ctrl+C)
   .\bin\rc-service.exe install    # kurar + başlatır
   .\bin\rc-service.exe uninstall  # durdurur + kaldırır
+  # Geliştirme (yönetici gerekmez; 127.0.0.1, rastgele portlar, güç eylemleri yalnız loglanır; hazır olunca portları JSON satırı olarak yazar):
+  .\bin\rc-testagent.exe --data $env:TEMP\rc-dev --auto-approve
   ```
 - **Log:** `%ProgramData%\RemoteControl\logs\service.log` (slog metin biçimi).
 - **Klasör yapısı:**
   ```
   cmd/rc-service/      # servis giriş noktası + komut satırı (install|uninstall|run|debug|version)
-  cmd/rc-session/      # oturum yardımcısı giriş noktası
-  internal/service/    # servis yaşam döngüsü (Execute), kurulum/kaldırma
+  cmd/rc-session/      # oturum yardımcısı (kullanıcı oturumunda; kilit, ses, medya tuşları)
+  cmd/rc-testagent/    # yalnız geliştirme: servissiz ajan (interop testleri bunu kullanır)
+  internal/agent/      # her şeyi birleştiren Run (servis worker'ı)
+  internal/service/    # servis yaşam döngüsü (Execute), kurulum/kaldırma, güvenlik duvarı
+  internal/server/     # TLS WebSocket kontrol sunucusu, PC metotları, yerel yönetim kanalı
+  internal/protocol/   # protokol v1 mesaj zarfı (Decode/Encode), sınırlar, hata kodları
+  internal/pairing/    # eşleştirme durum makinesi, SAS/taahhüt
+  internal/identity/   # cihaz kimliği, sertifika, DPAPI anahtar, yönetim token'ı
+  internal/store/      # eşleşmiş kumandalar (paired.json, yalnız token özeti)
+  internal/config/     # config.json (portlar)
+  internal/discovery/  # mDNS duyurusu (_rcontrol._tcp)
+  internal/netutil/    # birincil IPv4 adresi (QR için)
+  internal/secdir/     # korumalı veri klasörü, bağlantıya karşı güvenli dosya açma/yazma
   internal/paths/      # %ProgramData%\RemoteControl yolları
   internal/logging/    # dosyaya (ve debug'da konsola) yazan slog
-  internal/protocol/   # protokol v1 mesaj zarfı (Decode/Encode) + vektör testleri
+  internal/power/      # kapatma/yeniden başlatma/uyku/hazırda bekletme (+ DryRunOS)
+  internal/sysinfo/    # CPU, bellek, disk, ağ, pil, açık kalma süresi
+  internal/process/    # işlem listesi ve korumalı sonlandırma
+  internal/ipc/        # servis ↔ yardımcı named pipe (çerçeveli çağrılar)
+  internal/session/    # konsol oturumu izleme, rc-session başlatma/yeniden başlatma
+  internal/helper/     # rc-session'ın metot işleyicileri ve Windows uygulamaları (Core Audio, SendInput)
   internal/version/    # ikili dosyaların sürümü
   scripts/build.ps1    # vet + test + build (UTF-8 BOM'lu: Windows PowerShell 5.1 için)
   bin/                 # derleme çıktısı (git'e girmez)
   ```
+- **Ana akış:**
+  1. Servis başlar → `agent.Run`: veri klasörü korunur, kimlik/depolar yüklenir, kontrol (`:47800`, TLS) ve yönetim (`127.0.0.1:47801`) dinleyicileri açılır, mDNS duyurulur, oturum yöneticisi `rc-session`'ı kullanıcı oturumunda başlatır.
+  2. Kumanda bağlanır → sertifika parmak izini sabitler → ilk mesaj `hello`. Token geçerliyse bağlantı eşleşmiş sayılır; değilse yalnız `pairing.*` (QR sırrı veya kod + SAS, PC onayı yönetim kanalından).
+  3. Eşleşmiş bağlantıdaki istek → `internal/server` metodu: güç/sistem/işlem işleri doğrudan serviste; kilit/ses/medya tuşu/aktif pencere named pipe üzerinden `rc-session`'a iletilir. Yanıt aynı `id` ile döner; yardımcı gelip gidince `device.capabilitiesChanged` olayı yayılır.
 
 ## Detaylı
 
@@ -201,3 +223,4 @@
 | 2026-12-11 | Faz 2 / Task 6 | rc-session: kilit, oturumu kapatma, Core Audio ses/sessiz, medya tuşları, aktif pencere |
 | 2026-12-11 | Faz 2 / Task 7 | Kontrol sunucusu: güç, sistem bilgisi, işlem, ses metotları; yetenek bildirimi ve olayı; ajan/servis bağlantısı |
 | 2026-12-11 | Faz 2 / Son inceleme | Kapatma InitiateSystemShutdownExW ile (gecikmeli/zorlamasız istekler); process.kill isteğe bağlı name (PID yeniden kullanımı) |
+| 2026-12-15 | Faz 2 / Doküman tamamlama | Özet Faz 2 kapsamına güncellendi: tüm paketlerin klasör haritası, kütüphaneler, ana akış, rc-testagent çalıştırma |
