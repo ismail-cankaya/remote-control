@@ -6,7 +6,9 @@ package helper
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strconv"
+	"strings"
 	"time"
 
 	"remotecontrol/windows-agent/internal/ipc"
@@ -22,6 +24,61 @@ type Ops interface {
 	SetMuted(muted bool) error
 	MediaKey(vk uint16) error
 	ActiveWindow() string
+	// Recycle yolu kullanıcının Geri Dönüşüm Kutusu'na gönderir; geri
+	// dönüşüm mümkün değilse kalıcı silmez, ErrRecycleUnavailable döner.
+	Recycle(path string) error
+}
+
+// Recycle hataları; işleyici bunları yol başına sonuç koduna eşler.
+var (
+	ErrRecycleNotFound    = errors.New("helper: silinecek öğe yok")
+	ErrRecycleDenied      = errors.New("helper: silme izni yok")
+	ErrRecycleUnavailable = errors.New("helper: geri dönüşüm kutusuna gönderilemez")
+)
+
+// maxRecyclePaths, tek fs.recycle isteğindeki en fazla yol (§5.8 ile aynı).
+const maxRecyclePaths = 500
+
+type deleteResult struct {
+	Path string `json:"path"`
+	OK   bool   `json:"ok"`
+	Code string `json:"code,omitempty"`
+}
+
+// validAbs: sürücü harfli mutlak yol, ".." veya "." bileşeni yok. Servis
+// yolları zaten denetleyip çözer; bu yalnız savunma amaçlıdır.
+func validAbs(p string) bool {
+	if len(p) < 3 || p[1] != ':' || p[2] != '\\' || strings.ContainsAny(p, "/\x00") {
+		return false
+	}
+	c := p[0] | 0x20
+	if c < 'a' || c > 'z' {
+		return false
+	}
+	for _, part := range strings.Split(p[3:], `\`) {
+		if part == "." || part == ".." {
+			return false
+		}
+	}
+	return true
+}
+
+// recyclePrecheck, Windows'un sormadan kalıcı sileceği durumları reddeder:
+// geri dönüşüm kutusu olmayan (sabit olmayan) sürücü, kutusu kapalı
+// (NukeOnDelete) sürücü, kutu sınırından (maxBytes; -1 bilinmiyor) büyük
+// veya boyutu ölçülemeyen (size -1) öğe.
+func recyclePrecheck(fixed, nuke bool, maxBytes, size int64) error {
+	switch {
+	case !fixed:
+		return ErrRecycleUnavailable
+	case nuke:
+		return ErrRecycleUnavailable
+	case size < 0:
+		return ErrRecycleUnavailable
+	case maxBytes >= 0 && size > maxBytes:
+		return ErrRecycleUnavailable
+	}
+	return nil
 }
 
 // MediaKeys, audio.mediaKey anahtarlarının sanal tuş kodlarıdır.
@@ -112,6 +169,34 @@ func Handler(ops Ops, sessionID uint32, user string) ipc.Handler {
 			}
 			time.AfterFunc(logoffDelay, func() { _ = ops.Logoff(force) })
 			return struct{}{}, nil
+		case "fs.recycle":
+			var paths []string
+			if raw, ok := m["paths"]; !ok || json.Unmarshal(raw, &paths) != nil {
+				return nil, invalid("paths dize dizisi olmalı")
+			}
+			if len(paths) == 0 || len(paths) > maxRecyclePaths {
+				return nil, invalid("paths 1-500 yol içermeli")
+			}
+			for _, p := range paths {
+				if !validAbs(p) {
+					return nil, invalid("Geçersiz yol")
+				}
+			}
+			results := make([]deleteResult, 0, len(paths))
+			for _, p := range paths {
+				r := deleteResult{Path: p, OK: true}
+				switch err := ops.Recycle(p); {
+				case err == nil:
+				case errors.Is(err, ErrRecycleNotFound):
+					r.OK, r.Code = false, protocol.CodeNotFound
+				case errors.Is(err, ErrRecycleDenied):
+					r.OK, r.Code = false, protocol.CodePermissionDenied
+				default:
+					r.OK, r.Code = false, protocol.CodeUnavailable
+				}
+				results = append(results, r)
+			}
+			return map[string]any{"results": results}, nil
 		case "audio.get":
 			return state()
 		case "audio.set":

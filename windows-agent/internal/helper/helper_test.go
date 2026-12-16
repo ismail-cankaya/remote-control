@@ -16,14 +16,23 @@ import (
 )
 
 type fakeOps struct {
-	mu      sync.Mutex
-	locks   int
-	volume  int
-	muted   bool
-	keys    []uint16
-	logoffs []bool
-	window  string
-	failVol error
+	mu         sync.Mutex
+	locks      int
+	volume     int
+	muted      bool
+	keys       []uint16
+	logoffs    []bool
+	window     string
+	failVol    error
+	recycled   []string
+	recycleErr map[string]error
+}
+
+func (f *fakeOps) Recycle(p string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.recycled = append(f.recycled, p)
+	return f.recycleErr[p]
 }
 
 func (f *fakeOps) Lock() error { f.mu.Lock(); f.locks++; f.mu.Unlock(); return nil }
@@ -219,5 +228,96 @@ func TestHelperExitsWhenPipeCloses(t *testing.T) {
 	case <-done:
 	case <-time.After(3 * time.Second):
 		t.Fatal("yardımcı boru kapanınca çıkmadı")
+	}
+}
+
+func TestRecycleDispatch(t *testing.T) {
+	ops := &fakeOps{}
+	h := Handler(ops, 1, "x")
+	got, perr := call(t, h, "fs.recycle", `{"paths":["C:\\a\\b.txt","D:\\klasör"]}`)
+	if perr != nil {
+		t.Fatal(perr)
+	}
+	want := `{"results":[{"path":"C:\\a\\b.txt","ok":true},{"path":"D:\\klasör","ok":true}]}`
+	if got != want {
+		t.Errorf("fs.recycle = %s\nwant %s", got, want)
+	}
+	if len(ops.recycled) != 2 || ops.recycled[0] != `C:\a\b.txt` || ops.recycled[1] != `D:\klasör` {
+		t.Errorf("Recycle çağrıları = %q", ops.recycled)
+	}
+}
+
+func TestRecycleParamsValidated(t *testing.T) {
+	ops := &fakeOps{}
+	h := Handler(ops, 1, "x")
+	many := make([]string, 501)
+	for i := range many {
+		many[i] = `C:\a`
+	}
+	b, _ := json.Marshal(map[string]any{"paths": many})
+	for _, p := range []string{
+		`{}`,
+		`{"paths":[]}`,
+		`{"paths":"C:\\a"}`,
+		`{"paths":[1]}`,
+		`{"paths":["göreli\\yol"]}`,
+		`{"paths":["C:\\a\\..\\b"]}`,
+		`{"paths":["\\\\sunucu\\pay"]}`,
+		string(b),
+	} {
+		if _, perr := call(t, h, "fs.recycle", p); perr == nil || perr.Code != protocol.CodeInvalidParams {
+			t.Errorf("%s → %v", p, perr)
+		}
+	}
+	if len(ops.recycled) != 0 {
+		t.Errorf("geçersiz istekte Recycle çağrıldı: %q", ops.recycled)
+	}
+}
+
+func TestRecycleErrorMapping(t *testing.T) {
+	ops := &fakeOps{recycleErr: map[string]error{
+		`C:\yok`:   ErrRecycleNotFound,
+		`C:\kilit`: ErrRecycleDenied,
+		`C:\garip`: errors.New("beklenmeyen"),
+	}}
+	h := Handler(ops, 1, "x")
+	got, perr := call(t, h, "fs.recycle", `{"paths":["C:\\yok","C:\\kilit","C:\\garip","C:\\tamam"]}`)
+	if perr != nil {
+		t.Fatal(perr)
+	}
+	want := `{"results":[{"path":"C:\\yok","ok":false,"code":"not_found"},{"path":"C:\\kilit","ok":false,"code":"permission_denied"},{"path":"C:\\garip","ok":false,"code":"unavailable"},{"path":"C:\\tamam","ok":true}]}`
+	if got != want {
+		t.Errorf("sonuç = %s\nwant %s", got, want)
+	}
+}
+
+// Windows, geri dönüşüm kutusu olmayan sürücüde, kutu kapalıyken veya dosya
+// kutudan büyükse FOF_NOCONFIRMATION ile sormadan kalıcı siler; ön denetim
+// bunları "unavailable" yapar (ADR-0023: sessizce kalıcı silme yok).
+func TestRecyclePrecheck(t *testing.T) {
+	const mb = 1 << 20
+	cases := []struct {
+		name  string
+		fixed bool
+		nuke  bool
+		max   int64
+		size  int64
+		ok    bool
+	}{
+		{"sabit disk, sınır içinde", true, false, 100 * mb, 10 * mb, true},
+		{"sınır bilinmiyor", true, false, -1, 10 * mb, true},
+		{"çıkarılabilir sürücü", false, false, 100 * mb, 1, false},
+		{"kutu kapalı", true, true, 100 * mb, 1, false},
+		{"kutudan büyük", true, false, 100 * mb, 101 * mb, false},
+		{"boyut ölçülemedi", true, false, 100 * mb, -1, false},
+	}
+	for _, c := range cases {
+		err := recyclePrecheck(c.fixed, c.nuke, c.max, c.size)
+		if (err == nil) != c.ok {
+			t.Errorf("%s: err = %v", c.name, err)
+		}
+		if err != nil && !errors.Is(err, ErrRecycleUnavailable) {
+			t.Errorf("%s: err = %v, want ErrRecycleUnavailable", c.name, err)
+		}
 	}
 }

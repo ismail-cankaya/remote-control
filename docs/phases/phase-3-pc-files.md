@@ -107,9 +107,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Produces:** `Ops` + `Recycle(path string) error`; `WindowsOps.Recycle` → `SHFileOperationW(FO_DELETE, FOF_ALLOWUNDO|FOF_NOCONFIRMATION|FOF_NOERRORUI|FOF_SILENT)`; işleyicide `fs.recycle { paths }` → yol başına sonuç (`ok` / `permission_denied` / `not_found` / `unavailable`).
 
-- [ ] **Adım 1: Başarısız testler** (sahte Ops): `TestRecycleDispatch` (her yol için Recycle çağrılır, sonuçlar sırayla), `TestRecycleParamsValidated` (boş liste, 501 yol, göreli yol → `invalid_params`), `TestRecycleErrorMapping` (erişim reddi → `permission_denied`, yok → `not_found`). **Gerçek `SHFileOperationW` testte çağrılmaz.**
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): rc-session Geri Dönüşüm Kutusu'na silme`
+- [x] **Adım 1: Başarısız testler** (sahte Ops): `TestRecycleDispatch` (her yol için Recycle çağrılır, sonuçlar sırayla), `TestRecycleParamsValidated` (boş liste, 501 yol, göreli yol → `invalid_params`), `TestRecycleErrorMapping` (erişim reddi → `permission_denied`, yok → `not_found`). **Gerçek `SHFileOperationW` testte çağrılmaz.**
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): rc-session Geri Dönüşüm Kutusu'na silme`
 
 ### Task 5: `windows-agent` — kontrol sunucusuna bağlama, yetenekler
 
