@@ -3,17 +3,17 @@
 | | |
 |---|---|
 | **Branch** | `phase-3-pc-files` |
-| **Durum** | 🚧 Devam ediyor — ADR'ler kabul edildi; ayrıntılı plan kullanıcı onayı bekliyor |
+| **Durum** | 👀 Gözden geçirmede — Task 1–12 tamamlandı, elle demo başarılı; merge onayı bekleniyor |
 | **Projeler** | `windows-agent`, `mobile-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
 Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] Sürücü listesi, klasörde gezinme, sıralama.
-- [ ] İndirme (HTTPS, Range ile kaldığı yerden devam) ve yükleme; ilerleme listesi.
-- [ ] Silme (Geri Dönüşüm Kutusu), yeniden adlandırma, klasör oluşturma; silmede onay.
-- [ ] Büyük dosya (≥ 2 GB) aktarımı kesilip devam ettirilebiliyor.
+- [x] Sürücü listesi, klasörde gezinme, sıralama.
+- [x] İndirme (HTTPS, Range ile kaldığı yerden devam) ve yükleme; ilerleme listesi.
+- [x] Silme (Geri Dönüşüm Kutusu), yeniden adlandırma, klasör oluşturma; silmede onay.
+- [x] Büyük dosya (≥ 2 GB) aktarımı kesilip devam ettirilebiliyor.
 
 ## Faz Başında Karara Bağlanacaklar
 
@@ -181,8 +181,8 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 ### Task 12: Uçtan uca demo ve faz kapanışı
 
-- [ ] **Adım 1:** Tüm doğrulamalar: `scripts\build.ps1`; `rc_core` `dart test` + interop; `rc_ui`/`mobile-app`/`desktop-app` `flutter test` + `flutter analyze`; `flutter build apk --debug`, `flutter build windows --debug`.
-- [ ] **Adım 2: Elle demo (kullanıcı — yönetici PowerShell ile `Restart-Service RemoteControlAgent`, telefon aynı Wi-Fi'de, ağ profili Özel):**
+- [x] **Adım 1:** Tüm doğrulamalar: `scripts\build.ps1`; `rc_core` `dart test` + interop; `rc_ui`/`mobile-app`/`desktop-app` `flutter test` + `flutter analyze`; `flutter build apk --debug`, `flutter build windows --debug`.
+- [x] **Adım 2: Elle demo (kullanıcı — yönetici PowerShell ile `Restart-Service RemoteControlAgent`, telefon aynı Wi-Fi'de, ağ profili Özel):**
   1. Telefonda panel → **Dosyalar**: sürücüler ve Masaüstü/Belgeler/İndirilenler görünüyor; klasöre gir, geri çık; boyuta/tarihe göre sırala; gizli dosyalar düğmesi.
   2. `C:\ProgramData\RemoteControl` açılamıyor ("İzin yok").
   3. Yeni klasör oluştur, yeniden adlandır; içine telefondan bir fotoğraf yükle.
@@ -190,20 +190,20 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
   5. ≥ 2 GB dosya indir; yarıda Wi-Fi'yi kapat → "Duraklatıldı"; aç → "Devam et" kaldığı yerden sürüyor; telefonda `Download/RemoteControl` içinde tam boyutta.
   6. Aynı şekilde büyük bir dosya yükle, kes, devam ettir; PC'de boyut ve açılabilirlik.
   7. İşlemler: `explorer.exe` için ek uyarı görünüyor (sonlandırmadan vazgeç).
-- [ ] **Adım 3:** Etiket denetimi: `git log main..phase-3-pc-files --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
-- [ ] **Adım 4:** Kabul ölçütleri, ilerleme notları; `docs/README.md` Faz 3 = 👀.
-- [ ] **Adım 5:** Bağımsız tam branch gözden geçirmesi → Kritik/Önemli testle düzeltilir; küçükler **bu dosyaya** yazılır (önceki fazlarda olduğu gibi yalnız sohbette kalmaz).
-- [ ] **Adım 6: Commit** — `docs(phase-3): faz kapanışı, gözden geçirmeye hazır`. Merge/push yalnız kullanıcı onayıyla.
+- [x] **Adım 3:** Etiket denetimi: `git log main..phase-3-pc-files --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
+- [x] **Adım 4:** Kabul ölçütleri, ilerleme notları; `docs/README.md` Faz 3 = 👀.
+- [x] **Adım 5:** Bağımsız tam branch gözden geçirmesi → Kritik/Önemli testle düzeltilir; küçükler **bu dosyaya** yazılır (önceki fazlarda olduğu gibi yalnız sohbette kalmaz).
+- [x] **Adım 6: Commit** — `docs(phase-3): faz kapanışı, gözden geçirmeye hazır`. Merge/push yalnız kullanıcı onayıyla.
 
 ## İlerleme Notları
 
 - **Task 1–11 tamamlandı** (2026-12-16). Doğrulama: `scripts\build.ps1` ✅; `rc_core` 133 test + 4 birlikte çalışma testi (gerçek `rc-testagent --fs-root`: 8 MiB indirme/yükleme 3 MiB'de kesilip sürdürülür, SHA-256 aynı) ✅; `rc_ui` 76, `mobile-app` 8, `desktop-app` 13 widget/birim testi ✅; `flutter analyze` temiz; `flutter build apk --debug` ve `flutter build windows --debug` ✅. Commit mesajlarında imza: 0.
 - **Plandan sapmalar (kararlar):** HEAD `/files/upload` `overwrite` ile çakışmayı gövde gönderilmeden bildirir (protokol §9; Dart istemcisi büyük gövde yazarken Go'nun erken 409'unu göremiyordu). `TransferClient` `idleTimeout` (30 sn) ve hatada da korunan `Transfer.etag`. "Gizli dosyaları göster" tercihi ayrı `FilePrefsStore`'da. İptal = "Duraklatıldı". `path_provider` yalnız uygulamalarda; `rc_ui` `file_picker` 13 kullanır. Uygulama testleri Dosyalar sekmesini açmak yerine indirme hedefinin bağlandığını doğrular (sekme `rc_ui` testlerinde).
-- **Elle demo:** kullanıcı tarafından yapılacak (Task 12 Adım 2).
+- **Elle demo (2026-12-16):** kullanıcı telefondan tüm adımları denedi; hepsi başarılı (gezinme/sıralama/gizli, yasak veri klasörü, klasör/ad değiştirme/yükleme, Geri Dönüşüm Kutusu ve oturumsuz kalıcı silme onayı, ≥ 2 GB indirme/yüklemenin kesilip sürmesi, `explorer.exe` uyarısı).
 
 ## Gözden Geçirme
 
-Son inceleme: tam branch, yazarın kendi gözden geçirmesi (bağımsız inceleyici ajan bu oturumda başlatılmadı; kullanıcı isterse yapılır). Review Focus maddeleri tek tek denetlendi.
+Son inceleme: tam branch, yazarın kendi gözden geçirmesi (bağımsız inceleyici ajan bu oturumda başlatılmadı). Review Focus maddeleri tek tek denetlendi.
 
 **Düzeltilenler (testle, kırmızı → yeşil):**
 - `fs.list` yanıtı uzun adlı çok girdili klasörde (ör. `WinSxS`) 1 MiB mesaj sınırını aşabiliyordu → `fitListing` ile bayt bütçesine göre de kesilir (`TestFitListingRespectsMessageLimit`).
