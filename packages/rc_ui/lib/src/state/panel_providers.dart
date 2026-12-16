@@ -118,6 +118,20 @@ final audioProvider = FutureProvider.autoDispose.family<AudioState, String>((
   return s.audio();
 }, retry: (_, _) => null);
 
+/// Android ses akışları (yalnız `audio.streams` kullanılabilirken izlenir).
+final audioStreamsProvider = FutureProvider.autoDispose
+    .family<List<StreamVolume>, String>((ref, deviceId) async {
+      final s = await ref.watch(agentSessionProvider(deviceId).future);
+      return s.audioStreams();
+    }, retry: (_, _) => null);
+
+/// Android zil kipi (yalnız `audio.ringer` kullanılabilirken izlenir).
+final ringerModeProvider = FutureProvider.autoDispose
+    .family<RingerMode, String>((ref, deviceId) async {
+      final s = await ref.watch(agentSessionProvider(deviceId).future);
+      return s.ringerMode();
+    }, retry: (_, _) => null);
+
 /// İşlem listesi: açılışta, yenile düğmesiyle ve sonlandırmadan sonra (`ref.invalidate`).
 final processesProvider = FutureProvider.autoDispose
     .family<List<ProcessInfo>, String>((ref, deviceId) async {

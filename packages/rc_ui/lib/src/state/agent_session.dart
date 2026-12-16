@@ -26,6 +26,13 @@ abstract class AgentSession {
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
 
+  // Android ajanı (§5.7, §5.9)
+  Future<void> globalAction(GlobalAction a);
+  Future<List<StreamVolume>> audioStreams();
+  Future<List<StreamVolume>> setStream(AudioStream s, int volume);
+  Future<RingerMode> ringerMode();
+  Future<RingerMode> setRingerMode(RingerMode m);
+
   // Dosyalar (protocol/README.md §5.8)
   Future<FsRoots> fsRoots();
   Future<FsListing> fsList(String path, {bool showHidden = false});
@@ -91,6 +98,17 @@ class RcAgentSession implements AgentSession {
   Future<AudioState> setMuted(bool muted) => _pc.setMuted(muted);
   @override
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
+  @override
+  Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
+  @override
+  Future<List<StreamVolume>> audioStreams() => _pc.audioStreams();
+  @override
+  Future<List<StreamVolume>> setStream(AudioStream s, int volume) =>
+      _pc.setStream(s, volume);
+  @override
+  Future<RingerMode> ringerMode() => _pc.ringerMode();
+  @override
+  Future<RingerMode> setRingerMode(RingerMode m) => _pc.setRingerMode(m);
   @override
   Future<FsRoots> fsRoots() => _fs.roots();
   @override

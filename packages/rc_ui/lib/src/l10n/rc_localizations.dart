@@ -1356,6 +1356,174 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kapalı'**
   String get agentStopped;
+
+  /// Yetenek no_permission
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda izin verilmedi'**
+  String get capNoPermission;
+
+  /// Cihaz modeli
+  ///
+  /// In tr, this message translates to:
+  /// **'Model'**
+  String get modelLabel;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'İyi'**
+  String get batteryHealthGood;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşırı ısınmış'**
+  String get batteryHealthOverheat;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Arızalı'**
+  String get batteryHealthDead;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşırı gerilim'**
+  String get batteryHealthOverVoltage;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Soğuk'**
+  String get batteryHealthCold;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmiyor'**
+  String get batteryHealthUnknown;
+
+  /// Android kontrolleri bölümü başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon'**
+  String get androidSection;
+
+  /// Global eylemler kapalı
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda erişilebilirlik izni verilmedi'**
+  String get androidNoAccessibility;
+
+  /// Sessiz kip reddedildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda Rahatsız Etmeyin erişimi verilmedi'**
+  String get androidNoNotificationPolicy;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get gaBack;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran'**
+  String get gaHome;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Son uygulamalar'**
+  String get gaRecents;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get gaNotifications;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı ayarlar'**
+  String get gaQuickSettings;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Güç menüsü'**
+  String get gaPowerDialog;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı kilitle'**
+  String get gaLockScreen;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya'**
+  String get streamMedia;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil'**
+  String get streamRing;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim'**
+  String get streamNotification;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Alarm'**
+  String get streamAlarm;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama'**
+  String get streamCall;
+
+  /// Zil kipi
+  ///
+  /// In tr, this message translates to:
+  /// **'Normal'**
+  String get ringerNormal;
+
+  /// Zil kipi
+  ///
+  /// In tr, this message translates to:
+  /// **'Titreşim'**
+  String get ringerVibrate;
+
+  /// Zil kipi
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz'**
+  String get ringerSilent;
+
+  /// Zil kipi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil kipi'**
+  String get ringerLabel;
+
+  /// fs.recycle desteklenmeyen ajanda (Android) tek silme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.'**
+  String get filesNoBinBody;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

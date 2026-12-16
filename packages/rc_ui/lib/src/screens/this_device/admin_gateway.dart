@@ -16,7 +16,9 @@ abstract class AdminGateway {
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).
 /// Hata durumunda ekran "Yeniden dene" gösterir; yeniden deneme yalnız kullanıcıyla.
 final adminGatewayProvider = FutureProvider<AdminGateway>(
-  (ref) => throw UnimplementedError('adminGatewayProvider uygulamada override edilmeli'),
+  (ref) => throw UnimplementedError(
+    'adminGatewayProvider uygulamada override edilmeli',
+  ),
   retry: (_, _) => null,
 );
 

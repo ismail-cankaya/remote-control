@@ -720,4 +720,91 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get agentStopped => 'Kapalı';
+
+  @override
+  String get capNoPermission => 'Telefonda izin verilmedi';
+
+  @override
+  String get modelLabel => 'Model';
+
+  @override
+  String get batteryHealthGood => 'İyi';
+
+  @override
+  String get batteryHealthOverheat => 'Aşırı ısınmış';
+
+  @override
+  String get batteryHealthDead => 'Arızalı';
+
+  @override
+  String get batteryHealthOverVoltage => 'Aşırı gerilim';
+
+  @override
+  String get batteryHealthCold => 'Soğuk';
+
+  @override
+  String get batteryHealthUnknown => 'Bilinmiyor';
+
+  @override
+  String get androidSection => 'Telefon';
+
+  @override
+  String get androidNoAccessibility =>
+      'Telefonda erişilebilirlik izni verilmedi';
+
+  @override
+  String get androidNoNotificationPolicy =>
+      'Telefonda Rahatsız Etmeyin erişimi verilmedi';
+
+  @override
+  String get gaBack => 'Geri';
+
+  @override
+  String get gaHome => 'Ana ekran';
+
+  @override
+  String get gaRecents => 'Son uygulamalar';
+
+  @override
+  String get gaNotifications => 'Bildirimler';
+
+  @override
+  String get gaQuickSettings => 'Hızlı ayarlar';
+
+  @override
+  String get gaPowerDialog => 'Güç menüsü';
+
+  @override
+  String get gaLockScreen => 'Ekranı kilitle';
+
+  @override
+  String get streamMedia => 'Medya';
+
+  @override
+  String get streamRing => 'Zil';
+
+  @override
+  String get streamNotification => 'Bildirim';
+
+  @override
+  String get streamAlarm => 'Alarm';
+
+  @override
+  String get streamCall => 'Arama';
+
+  @override
+  String get ringerNormal => 'Normal';
+
+  @override
+  String get ringerVibrate => 'Titreşim';
+
+  @override
+  String get ringerSilent => 'Sessiz';
+
+  @override
+  String get ringerLabel => 'Zil kipi';
+
+  @override
+  String get filesNoBinBody =>
+      'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
@@ -97,10 +98,23 @@ class SystemCards extends ConsumerWidget {
             ),
             title: Text(l10n.batteryLabel),
             subtitle: Text(
-              b.charging
-                  ? l10n.batteryCharging(b.percent)
-                  : l10n.batteryLevel(b.percent),
+              [
+                if (b.charging)
+                  l10n.batteryCharging(b.percent)
+                else
+                  l10n.batteryLevel(b.percent),
+                // Yalnız Android: sıcaklık ve sağlık.
+                if (b.temperatureC case final c?)
+                  '${NumberFormat('0.0', 'tr').format(c)} °C',
+                if (b.health case final h?) batteryHealthLabel(l10n, h),
+              ].join(' · '),
             ),
+          ),
+        if (s.model case final m?)
+          ListTile(
+            leading: const Icon(Icons.smartphone),
+            title: Text(l10n.modelLabel),
+            subtitle: Text(m),
           ),
         if (s.activeWindow case final w?)
           ListTile(

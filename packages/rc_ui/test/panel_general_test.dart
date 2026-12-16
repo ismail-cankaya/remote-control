@@ -241,7 +241,9 @@ void main() {
   testWidgets('android: unknown cpu usage shows dash, no bar', (t) async {
     await open(
       t,
-      session: FakeAgentSession(sys: sampleSys(cpu: const CpuInfo('', 9, null))),
+      session: FakeAgentSession(
+        sys: sampleSys(cpu: const CpuInfo('', 9, null)),
+      ),
     );
     expect(find.text('— · 9 çekirdek'), findsOneWidget);
     expect(
