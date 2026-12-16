@@ -213,11 +213,11 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
 - `fun interface Router { suspend fun handle(conn: ConnectionContext, req: Message.Request): JsonElement }` — hata durumunda `RpcException` fırlatır.
 - `ConnectionContext(paired: Boolean, clientId: String?, send: suspend (Message) -> Unit)`.
 
-- [ ] **Adım 1: Sivri uç (ilk adım):**
+- [x] **Adım 1: Sivri uç (ilk adım):**
   - Ktor sürümünü sabitle.
   - En küçük `AgentServer` ile `flutter build apk --debug` çalıştır; APK boyut farkı (Task 2 APK'sına göre) **< 8 MB** olmalı.
   - Fark 8 MB'ı aşarsa veya Netty Android'de derlenmezse: dur, ADR-0024'teki yedek için kullanıcıya sor (durma koşulu).
-- [ ] **Adım 2: Başarısız testler** (JVM, `127.0.0.1`, rastgele port, parmak izi sabitlemeli Ktor istemcisi):
+- [x] **Adım 2: Başarısız testler** (JVM, `127.0.0.1`, rastgele port, parmak izi sabitlemeli Ktor istemcisi):
   - `first message must be hello` (→ `invalid_message` + kapanış);
   - `hello timeout closes after 10s` (sanal saat veya kısaltılmış `helloTimeout`);
   - `unsupported version`;
@@ -225,10 +225,10 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `unpaired call is unauthorized`;
   - `hello returns identity and paired=false`;
   - `FileKeyMaterial reloads same fingerprint`.
-- [ ] **Adım 3:** FAIL.
-- [ ] **Adım 4:** Uygula.
-- [ ] **Adım 5:** PASS.
-- [ ] **Adım 6: Commit** — `feat(mobile-app): agent-core TLS WebSocket sunucusu ve hello`
+- [x] **Adım 3:** FAIL.
+- [x] **Adım 4:** Uygula.
+- [x] **Adım 5:** PASS.
+- [x] **Adım 6: Commit** — `feat(mobile-app): agent-core TLS WebSocket sunucusu ve hello`
 
 ### Task 4: `agent-core` — eşleştirme (QR sırrı + SAS) ve eşleşmiş cihaz deposu
 

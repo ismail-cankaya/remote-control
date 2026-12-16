@@ -1,0 +1,72 @@
+package io.rcontrol.agent.server
+
+import io.rcontrol.agent.protocol.Codec
+import io.rcontrol.agent.protocol.ErrorCodes
+import io.rcontrol.agent.protocol.ErrorResponse
+import io.rcontrol.agent.protocol.Message
+import io.rcontrol.agent.protocol.ProtocolException
+import io.rcontrol.agent.protocol.Request
+import io.rcontrol.agent.protocol.Response
+import io.rcontrol.agent.protocol.RpcError
+import kotlinx.serialization.json.JsonElement
+import java.util.concurrent.CopyOnWriteArrayList
+
+/** Yöntem hatası; [closeAfter] ise yanıttan sonra bağlantı kapatılır. */
+class RpcException(
+    val code: String,
+    message: String,
+    val data: JsonElement? = null,
+    val closeAfter: Boolean = false,
+) : Exception(message)
+
+/** Eşleşmiş çağrıları işleyen yönlendirici; hata durumunda [RpcException] fırlatır. */
+fun interface Router {
+    suspend fun handle(conn: ConnectionContext, req: Request): JsonElement
+}
+
+/**
+ * Tek bir kumanda bağlantısı. [clientId] eşleşmiş bağlantıda doludur (hello token'ı veya
+ * başarılı eşleştirme ile). [send] eşzamanlı çağrılabilir.
+ */
+class ConnectionContext internal constructor(
+    private val sender: suspend (Message) -> Unit,
+    private val closer: suspend (String) -> Unit,
+) {
+    @Volatile
+    var clientId: String? = null
+        private set
+
+    val paired: Boolean get() = clientId != null
+
+    private val closeHandlers = CopyOnWriteArrayList<() -> Unit>()
+
+    fun markPaired(clientId: String) {
+        this.clientId = clientId
+    }
+
+    suspend fun send(m: Message) = sender(m)
+
+    suspend fun close(reason: String) = closer(reason)
+
+    /** Bağlantı kapanınca bir kez çağrılır (ör. SAS akışını bitirmek için). */
+    fun invokeOnClose(f: () -> Unit) {
+        closeHandlers += f
+    }
+
+    internal fun fireClosed() {
+        closeHandlers.forEach { runCatching(it) }
+    }
+}
+
+internal suspend fun ConnectionContext.sendError(id: Long, e: RpcException) =
+    send(ErrorResponse(id, RpcError(e.code, e.message ?: e.code, e.data)))
+
+internal suspend fun ConnectionContext.sendResult(id: Long, result: JsonElement) = send(Response(id, result))
+
+/** Gelen metin çerçevesini çözer; çözülemezse `invalid_message`. */
+internal fun decodeFrame(text: String?): Message =
+    try {
+        Codec.decode(text ?: throw ProtocolException(ErrorCodes.INVALID_MESSAGE, "metin çerçevesi değil"))
+    } catch (e: ProtocolException) {
+        throw RpcException(ErrorCodes.INVALID_MESSAGE, e.message ?: "geçersiz mesaj")
+    }

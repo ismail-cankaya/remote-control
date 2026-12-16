@@ -18,8 +18,35 @@ kotlin {
     }
 }
 
+// Ktor sürümü Faz 4 / Task 3'te sabitlendi (en son kararlı: 3.6.2, 2026-11-25).
+val ktorVersion = "3.6.2"
+val nettyVersion = "4.2.20.Final" // Ktor 3.6.2 ile gelen
+
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    api("io.ktor:ktor-server-netty:$ktorVersion") {
+        // Android'de kullanılmayan yerel kütüphaneler ve kodlayıcılar (APK boyutu; HTTP/3 kapalı).
+        exclude(group = "io.netty", module = "netty-codec-native-quic")
+        exclude(group = "io.netty", module = "netty-transport-native-epoll")
+        exclude(group = "io.netty", module = "netty-transport-native-kqueue")
+        exclude(group = "io.netty", module = "netty-codec-marshalling")
+        exclude(group = "io.netty", module = "netty-codec-protobuf")
+        exclude(group = "io.netty", module = "netty-codec-http3")
+        exclude(group = "io.netty", module = "netty-codec-classes-quic")
+        // Modül adıyla yükleme (EngineMain/HOCON) kullanılmıyor: yansıma ve HOCON gerekmez.
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
+        exclude(group = "com.typesafe", module = "config")
+    }
+    // Ktor, yerel taşıma olup olmadığını bu sınıflarla sorar (yerel kütüphaneler hariç tutuldu).
+    implementation("io.netty:netty-transport-classes-epoll:$nettyVersion")
+    implementation("io.netty:netty-transport-classes-kqueue:$nettyVersion")
+    implementation("io.ktor:ktor-server-websockets:$ktorVersion") {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
+        exclude(group = "com.typesafe", module = "config")
+    }
+
+    testImplementation("com.squareup.okhttp3:okhttp:4.12.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")

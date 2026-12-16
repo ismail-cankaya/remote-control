@@ -38,6 +38,19 @@ android {
     }
 }
 
+android {
+    packaging {
+        resources {
+            // Netty/Ktor jar'larındaki çakışan meta dosyaları (ajan çekirdeği, Faz 4).
+            excludes += setOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")
+        }
+    }
+}
+
+dependencies {
+    implementation(project(":agent-core"))
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17

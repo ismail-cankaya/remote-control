@@ -1,0 +1,82 @@
+package io.rcontrol.agent.server
+
+import io.rcontrol.agent.protocol.Codec
+import io.rcontrol.agent.protocol.Message
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import java.security.MessageDigest
+import java.security.cert.X509Certificate
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import javax.net.ssl.SSLContext
+import javax.net.ssl.X509TrustManager
+
+/** Parmak izini sabitleyen OkHttp istemcisi (kumandanın davranışı). */
+fun pinnedClient(fingerprint: ByteArray): OkHttpClient {
+    val tm = object : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = Unit
+        override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+            val fp = MessageDigest.getInstance("SHA-256").digest(chain[0].encoded)
+            if (!fp.contentEquals(fingerprint)) throw java.security.cert.CertificateException("parmak izi uyuşmuyor")
+        }
+        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+    }
+    val ctx = SSLContext.getInstance("TLS").apply { init(null, arrayOf(tm), null) }
+    return OkHttpClient.Builder()
+        .sslSocketFactory(ctx.socketFactory, tm)
+        .hostnameVerifier { _, _ -> true }
+        .readTimeout(0, TimeUnit.MILLISECONDS)
+        .build()
+}
+
+/** Test WebSocket'i: gelen metinleri kuyruğa alır, kapanışı bildirir. */
+class TestWs(client: OkHttpClient, url: String) {
+    val messages = LinkedBlockingQueue<String>()
+    val closed = CompletableFuture<Int>()
+    val ws: WebSocket = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            messages.add(text)
+        }
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+            webSocket.close(1000, null)
+            closed.complete(code)
+        }
+        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+            closed.complete(code)
+        }
+        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            closed.complete(-1)
+        }
+    })
+
+    private var nextId = 1L
+
+    fun send(raw: String) = check(ws.send(raw)) { "gönderilemedi" }
+
+    fun call(method: String, params: String = "{}"): Long {
+        val id = nextId++
+        send("""{"id":$id,"method":"$method","params":$params}""")
+        return id
+    }
+
+    fun next(timeoutMs: Long = 5000): Message =
+        Codec.decode(messages.poll(timeoutMs, TimeUnit.MILLISECONDS) ?: error("mesaj gelmedi"))
+
+    fun nextObject(timeoutMs: Long = 5000): JsonObject =
+        Json.parseToJsonElement(messages.poll(timeoutMs, TimeUnit.MILLISECONDS) ?: error("mesaj gelmedi")).jsonObject
+
+    fun hello(version: Int = 1, token: String? = null): Message {
+        val tok = token?.let { ""","token":"$it"""" } ?: ""
+        call("hello", """{"protocolVersion":$version,"deviceId":"c1","deviceName":"Test","platform":"windows","appVersion":"0.1.0"$tok}""")
+        return next()
+    }
+
+    fun awaitClosed(timeoutMs: Long = 5000): Int = closed.get(timeoutMs, TimeUnit.MILLISECONDS)
+}

@@ -25,6 +25,8 @@
   android/app/src/main/kotlin/io/rcontrol/mobile/ # Kotlin kodu (Faz 4'te ajan servisi buraya)
   android/agent-core/                             # Android ajanının saf Kotlin/JVM çekirdeği (Faz 4, ADR-0024)
     src/main/kotlin/io/rcontrol/agent/protocol/   # Message, Codec, ErrorCodes, Limits
+    src/main/kotlin/io/rcontrol/agent/server/     # AgentServer (Ktor/Netty TLS), HelloHandler, ConnectionContext, Router
+    src/main/kotlin/io/rcontrol/agent/identity/   # Identity, KeyMaterial, FileKeyMaterial (JVM/test)
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
   ```
@@ -55,6 +57,17 @@
 - `ErrorCodes`: §3'teki tüm kodlar (`ALL` Go `AllCodes` ile aynı sırada).
 - `VectorsTest`: `protocol/vectors/valid` (decode → encode → kanonik eşitlik → yeniden decode) ve `invalid` (`invalid_message`).
 
+### `agent-core` — sunucu ve kimlik (`io.rcontrol.agent.server`, `.identity`, Faz 4)
+
+- **Ktor 3.6.2 (Netty 4.2.20)**, yalnız `ktor-server-netty` + `ktor-server-websockets`. APK boyutu için hariç tutulanlar: Netty yerel kütüphaneleri (QUIC, epoll, kqueue), HTTP/3, marshalling/protobuf kodlayıcıları, `kotlin-reflect`, HOCON (`com.typesafe:config`). `netty-transport-classes-epoll/kqueue` açıkça eklenir (Ktor kanal türünü seçerken bu sınıfları sorar). Debug APK artışı ≈ 7,98 MB (sınır 8 MB, ADR-0024).
+- `AgentServer(cfg, key, hello, router, files)`: `start()` dinlenen portu döner (0 → rastgele), `stop()` açık bağlantıları kapatır ve portu bırakır (Windows dışı sistemlerde `SO_REUSEADDR`). TLS, Ktor'un `sslConnector`'ı yerine `channelPipelineConfig` ile hattın başına eklenen `SslHandler`'dır; `SSLContext` doğrudan `KeyMaterial.keyManagers` ile kurulur (Android Keystore anahtarı dışa aktarılamaz). HTTP/2 kapalı.
+- `/ws` bağlantı kuralları Go ajanıyla aynı: en fazla 1 MiB çerçeve (aşılırsa Ktor bağlantıyı kapatır); `hello` öncesi 10 sn (`ServerConfig.helloTimeout`); ilk mesaj `hello` değilse veya `hello` öncesi geçersiz mesaj → `invalid_message` + kapanış; sürüm uyuşmazlığı → `unsupported_version` + kapanış; ikinci `hello` → `invalid_params`; eşleşmemiş bağlantıda `pairing.*` dışı → `unauthorized`. Kumandadan gelen yanıt/olay yok sayılır.
+- İstekler `hello` dışında bağlantı başına en fazla 8 eşzamanlı eşyordamda işlenir (`pairing.confirm` 120 sn bekleyebilir). `Router.handle` hatası `RpcException(code, message, data?, closeAfter)`; diğer istisnalar `internal`.
+- `ConnectionContext`: `clientId`/`paired`, `markPaired`, eşzamanlı `send`, `close`, `invokeOnClose`. `AgentServer.connections` açık bağlantılar (olay yayını, iptal).
+- `HelloHandler(identity: () -> Identity, findClient: (token) -> clientId?)`: §4 yanıtı (`paired`, geçersiz token'da `tokenRejected`).
+- `FileKeyMaterial.loadOrCreate(dir, name)`: JVM/test kimliği — EC P-256 + kendinden imzalı sertifika `agent-identity.p12`'de (JDK `keytool` ile üretilir); `fingerprint` = SHA-256(DER).
+- Testler: `AgentServerTest` (OkHttp istemcisi, parmak izi sabitlemeli, `127.0.0.1`, rastgele port), `FileKeyMaterialTest`.
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -73,3 +86,4 @@
 | 2026-12-15 | Faz 2 / Doküman tamamlama | `MainActivity.kt` açıklandı |
 | 2026-12-16 | Faz 3 / Task 10 | `AndroidDownloadSink`, `DownloadsChannel.kt` (MediaStore), `mobileOverrides`; `path_provider` |
 | 2026-12-17 | Faz 4 / Task 2 | `:agent-core` modülü; kanonik protokol kodlayıcı ve vektör testleri |
+| 2026-12-17 | Faz 4 / Task 3 | Ktor/Netty TLS sunucusu, `hello`, bağlantı kuralları, `FileKeyMaterial`; uygulama `:agent-core`'a bağlı (Netty meta dosyaları paketten çıkarıldı) |
