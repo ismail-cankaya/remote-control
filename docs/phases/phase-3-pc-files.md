@@ -167,9 +167,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Produces:** Android: yarım dosyalar uygulamanın önbelleğinde (`path_provider`), bitince Kotlin kanalıyla `MediaStore.Downloads` → `Download/RemoteControl/<ad>` (akışla kopyalanır, aynı ad varsa `ad (1).uzantı`); Windows: yarım dosya `%LOCALAPPDATA%\RemoteControl\partial`, bitince kullanıcının İndirilenler klasörüne taşınır. Yükleme kaynağı `file_picker` (Android'de seçilen dosya önbelleğe kopyalanır — bilinen sınırlama).
 
-- [ ] **Adım 1: Başarısız testler:** Dart tarafında sahte kanal ile `finish` çağrısı ve ad çakışması; uygulama testleri: Dosyalar sekmesi iki uygulamada açılır.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `mobile-app`, `desktop-app` `flutter test` + `flutter analyze` → PASS/temiz; `flutter build apk --debug` ve `flutter build windows --debug` → PASS.
-- [ ] **Adım 5: Commit** — `feat(mobile-app): indirilenler hedefi ve dosya seçimi` (+ `desktop-app` aynı commit'te değilse ayrı `feat(desktop-app): …`)
+- [x] **Adım 1: Başarısız testler:** Dart tarafında sahte kanal ile `finish` çağrısı ve ad çakışması; uygulama testleri: Dosyalar sekmesi iki uygulamada açılır.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `mobile-app`, `desktop-app` `flutter test` + `flutter analyze` → PASS/temiz; `flutter build apk --debug` ve `flutter build windows --debug` → PASS.
+- [x] **Adım 5: Commit** — `feat(mobile-app): indirilenler hedefi ve dosya seçimi` (+ `desktop-app` aynı commit'te değilse ayrı `feat(desktop-app): …`)
 
 ### Task 11: `rc_ui` — kabuk süreçleri için ek uyarı (Faz 2 demo önerisi)
 

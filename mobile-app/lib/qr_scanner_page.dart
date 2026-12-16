@@ -7,7 +7,8 @@ bool isPairingQr(String? raw) => raw != null && raw.startsWith('rcontrol://');
 
 /// Tam ekran tarayıcıyı açar; ilk eşleştirme QR'ının metnini veya vazgeçilirse null döner.
 Future<String?> scanPairingQr(BuildContext context) =>
-    Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => const QrScannerPage()));
+    Navigator.of(context)
+        .push<String>(MaterialPageRoute(builder: (_) => const QrScannerPage()));
 
 class QrScannerPage extends StatefulWidget {
   const QrScannerPage({super.key});
@@ -16,7 +17,9 @@ class QrScannerPage extends StatefulWidget {
 }
 
 class _QrScannerPageState extends State<QrScannerPage> {
-  final _controller = MobileScannerController(formats: const [BarcodeFormat.qrCode]);
+  final _controller = MobileScannerController(
+    formats: const [BarcodeFormat.qrCode],
+  );
   var _done = false;
 
   @override
