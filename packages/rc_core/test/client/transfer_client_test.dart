@@ -419,6 +419,36 @@ void main() {
       expect(r.completed, isFalse);
     });
 
+    test('upload idles out after idleTimeout', () async {
+      // Ajan gövdeyi okumayı bırakır (ağ sessizce düştü): yazma beklemede kalır.
+      final gate = Completer<void>();
+      addTearDown(() => gate.isCompleted ? null : gate.complete());
+      srv.handler = (r) async {
+        if (r.method == 'HEAD') {
+          r.response.headers.set('upload-offset', '0');
+          return r.response.close();
+        }
+        final sub = r.listen(null);
+        sub.pause();
+        await gate.future;
+        await sub.cancel();
+      };
+      final quick = TransferClient(
+        tc.agent,
+        idleTimeout: const Duration(milliseconds: 300),
+      );
+      addTearDown(quick.close);
+      final big = File('${dir.path}/big.bin')
+        ..writeAsBytesSync(Uint8List(64 << 20));
+      await expectLater(
+        quick
+            .upload(big, r'C:\big.bin')
+            .done
+            .timeout(const Duration(seconds: 10)),
+        throwsA(isA<RcConnectionClosedException>()),
+      );
+    });
+
     test('boş dosya: size=0, gövdesiz PUT', () async {
       srv.handler = (r) {
         if (r.method == 'HEAD') r.response.headers.set('upload-offset', '0');

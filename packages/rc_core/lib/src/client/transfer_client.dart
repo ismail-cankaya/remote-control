@@ -303,7 +303,6 @@ class TransferClient {
         'size': '$size',
         'overwrite': overwrite ? '1' : '0',
       });
-      t._onCancel = req.abort;
       req.contentLength = size - offset;
       if (offset > 0) {
         req.headers.set(
@@ -313,13 +312,53 @@ class TransferClient {
       }
       var sent = offset;
       t._emit(sent, size);
-      await req.addStream(
-        local.openRead(offset).map((c) {
-          sent += c.length;
-          t._emit(sent, size);
-          return c;
-        }),
+      // Ajan gövdeyi okumayı bırakırsa (sessiz ağ kopuşu) yazma geri basınçla
+      // asılı kalır ve `abort` sonrası da `addStream` dönmez: dosya aboneliği
+      // elde tutulur, boşta kalma veya iptalde kapatılıp bekleme bırakılır.
+      final stopped = Completer<void>();
+      StreamSubscription<List<int>>? file;
+      Timer? idle;
+      void stop(Object reason) {
+        idle?.cancel();
+        file?.cancel();
+        req.abort(reason);
+        if (!stopped.isCompleted) stopped.completeError(reason);
+      }
+
+      void kick() {
+        idle?.cancel();
+        idle = Timer(
+          idleTimeout,
+          () => stop(TimeoutException('veri gönderilemedi', idleTimeout)),
+        );
+      }
+
+      late final StreamController<List<int>> body;
+      body = StreamController<List<int>>(
+        onListen: () => file = local
+            .openRead(offset)
+            .listen(
+              (c) {
+                kick();
+                sent += c.length;
+                t._emit(sent, size);
+                body.add(c);
+              },
+              onError: body.addError,
+              onDone: body.close,
+            ),
+        onPause: () => file?.pause(),
+        onResume: () => file?.resume(),
+        onCancel: () => file?.cancel(),
       );
+      t._onCancel = () => stop(const RcConnectionClosedException());
+      kick();
+      try {
+        final adding = req.addStream(body.stream)..ignore();
+        await Future.any([adding, stopped.future]);
+      } finally {
+        idle?.cancel();
+      }
       final res = await req.close().timeout(idleTimeout);
       final agentOffset = int.tryParse(
         res.headers.value('upload-offset') ?? '',
