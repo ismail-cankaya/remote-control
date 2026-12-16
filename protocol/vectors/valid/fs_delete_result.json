@@ -1,0 +1,20 @@
+{
+  "description": "kısmi başarılı silme yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 22,
+    "result": {
+      "results": [
+        {
+          "path": "C:\\Users\\ali\\Belgeler\\rapor.pdf",
+          "ok": true
+        },
+        {
+          "path": "C:\\ProgramData\\RemoteControl\\paired.json",
+          "ok": false,
+          "code": "permission_denied"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "description": "Geri Dönüşüm Kutusu'na silme isteği",
+  "kind": "request",
+  "message": {
+    "id": 22,
+    "method": "fs.delete",
+    "params": {
+      "paths": [
+        "C:\\Users\\ali\\Belgeler\\rapor.pdf",
+        "C:\\Users\\ali\\Belgeler\\Eski"
+      ],
+      "permanent": false
+    }
+  }
+}

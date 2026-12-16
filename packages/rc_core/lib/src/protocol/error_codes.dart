@@ -8,4 +8,20 @@ abstract final class RcErrorCode {
   static const String unsupportedVersion = 'unsupported_version';
   static const String unavailable = 'unavailable';
   static const String internal = 'internal';
+  static const String notFound = 'not_found';
+  static const String conflict = 'conflict';
+
+  /// README §3'teki tüm kodlar.
+  static const List<String> all = [
+    invalidMessage,
+    unknownMethod,
+    invalidParams,
+    unauthorized,
+    permissionDenied,
+    unsupportedVersion,
+    unavailable,
+    internal,
+    notFound,
+    conflict,
+  ];
 }

@@ -103,6 +103,8 @@ Bir uygulama mesaj **gönderirken**:
 | `permission_denied` | Eşleşmiş ama işletim sistemi izni yok (örn. Android Erişilebilirlik kapalı) |
 | `unsupported_version` | Protokol sürümleri uyuşmuyor |
 | `unavailable` | Yetenek şu an kullanılamıyor (örn. Windows'ta oturum açık değil) |
+| `not_found` | İstenen nesne (dosya/klasör yolu) yok |
+| `conflict` | Hedef zaten var veya aynı hedefe süren başka bir işlem var |
 | `internal` | Ajan tarafında beklenmeyen hata |
 
 ## 4. Sürümleme ve `hello`
@@ -183,9 +185,9 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`.
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`.
-- Bu bölümdeki ve §5.4–5.7'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
+- Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
 
 ### 5.3 `admin.*` (yalnız `ws://127.0.0.1:47801/admin`)
 
@@ -263,6 +265,28 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 - Windows'ta varsayılan çıkış aygıtının ana ses seviyesi; oturum yardımcısında çalışır (oturum yoksa `unavailable`).
 
+### 5.8 `fs.*` (dosyalar)
+
+[ADR-0022](../docs/adr/0022-file-transfer-protocol.md), [ADR-0023](../docs/adr/0023-file-system-access-scope.md). Akış (indirme/yükleme) WebSocket'te değil, §9'daki HTTPS uç noktalarındadır.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `fs.roots` | `{}` | `{separator, roots: [{path, label, kind, totalBytes?, freeBytes?}]}` |
+| `fs.list` | `{path, showHidden?: bool}` | `{path, entries: [Girdi], truncated: bool}` |
+| `fs.stat` | `{path}` | `Girdi` + `path` |
+| `fs.mkdir` | `{path}` | `{}` |
+| `fs.rename` | `{path, newName}` | `{path}` — yeni tam yol |
+| `fs.delete` | `{paths: [..], permanent: bool}` | `{results: [{path, ok, code?}]}` |
+
+- **Girdi:** `{name, type: "file"|"dir"|"link", linkTarget: "file"|"dir"|null, size, modified: "<RFC 3339 UTC>", hidden, readOnly}`. `size` klasörde `0`. Sıralama kumandanın işidir.
+- **`kind`:** `drive` | `desktop` | `documents` | `downloads`. Sürücülerde `totalBytes`/`freeBytes` vardır.
+- **`separator`:** ajanın yol ayırıcısı (Windows `\`, Android `/`). Kumanda yolu kendisi kurmaz; `fs.roots`/`fs.list`'ten gelen yolu `separator` ve girdinin `name`'i ile birleştirir.
+- **Yol kuralları:** mutlak yerel yol, UTF-8, ≤ 32 767 karakter. Göreli yol, `..` bileşeni, `\\?\` / `\\.\` / UNC öneki, akış adı (`dosya:akış`) → `invalid_params`. `newName` ayırıcı, `:` veya sondaki nokta/boşluk içeremez → `invalid_params`.
+- **Yasak yollar** (bağlar çözüldükten sonra): ajanın veri klasörü (her işlem) ve kurulum klasörü (yazma) → `permission_denied`. Kişisel kullanım: diğer yollar tam erişimdir.
+- `fs.list` en fazla 10 000 girdi döner; fazlası kesilir ve `truncated: true`. `showHidden` verilmezse `false` (gizli girdiler dönmez).
+- `fs.mkdir` / `fs.rename`: hedef varsa `conflict`; üst klasör veya kaynak yoksa `not_found`.
+- **`fs.delete`:** 1–500 yol. `permanent: false` → Windows'ta oturum yardımcısı ile kullanıcının Geri Dönüşüm Kutusu'na; oturum yoksa **istek bütünüyle** `unavailable` (`data: {reason: "no_session"}`) — ajan kendiliğinden kalıcı silmez. `permanent: true` → kalıcı silme; klasörler içeriğiyle, ama bağların **içine inilmez** (yalnız bağ silinir). Yol başına sonuç: `ok: true` veya `ok: false` + `code` (`not_found`, `permission_denied`, `invalid_params`, `unavailable`, `internal`).
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -303,3 +327,41 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `session.lock` | `{}` | `{}` |
 | `session.logoff` | `{force: bool}` | `{}` — yanıt gönderildikten ~0,5 sn sonra `ExitWindowsEx` (zorlamasızda uygulamalar kaydetme fırsatı bulur) |
 | `audio.get` / `audio.set` / `audio.mute` / `audio.mediaKey` | §5.7 | §5.7 |
+| `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
+
+## 9. Dosya Aktarımı (`/files`, HTTPS)
+
+[ADR-0022](../docs/adr/0022-file-transfer-protocol.md). Kontrol kanalıyla **aynı** TLS dinleyicisi ve sertifika (kumanda parmak izini aynı şekilde sabitler).
+
+- **Kimlik:** `Authorization: Bearer <eşleştirme token'ı>`. Yok, geçersiz veya eşleşmesi iptal edilmiş → `401`. Token loglara yazılmaz.
+- **Yol:** `path` sorgu parametresi, yüzde kodlu UTF-8; §5.8 yol kuralları ve yasak yollar aynen geçerlidir.
+- **Hata gövdesi:** `Content-Type: application/json`, `{code, message}` (§3 kodları). Eşleme: `invalid_params` 400, `unauthorized` 401, `permission_denied` 403, `not_found` 404, `conflict` 409, Range dışı 416, eşzamanlılık sınırı 429, `unavailable` 503, `internal` 500.
+- **Eşzamanlılık:** aynı eşleşmiş kumandadan en fazla 4 süren aktarım; fazlası `429`.
+
+### İndirme
+
+`GET /files/download?path=<yol>`
+
+- `200` tam içerik veya `Range: bytes=<başlangıç>-[<son>]` ile `206` (`Content-Range`). Tek aralık desteklenir.
+- `ETag`: boyut ve değişiklik zamanından türetilir. Devam eden kumanda `If-Range: <ETag>` gönderir; dosya değişmişse ajan `200` ile **baştan** verir ve kumanda yarım dosyayı atar.
+- `Content-Disposition: attachment; filename*=UTF-8''<ad>`. Klasör → `400` (`invalid_params`).
+
+### Yükleme (devam ettirilebilir)
+
+`HEAD /files/upload?path=<hedef>` → `200`, `Upload-Offset: <alınan bayt>` (yarım yükleme yoksa `0`).
+
+`PUT /files/upload?path=<hedef>&size=<toplam>&overwrite=0|1`
+
+- Gövde baştan ise `Content-Range` gerekmez; devamda `Content-Range: bytes <S>-<E>/<toplam>` ve `S` = ajandaki `Upload-Offset` olmalı, aksi `409` + doğru `Upload-Offset` başlığı.
+- Ajan hedefin yanında gizli `<ad>.rcpart` dosyasına yazar. Parça alındı, dosya tamamlanmadı → `204` + `Upload-Offset`. Son bayt gelince boyut doğrulanır, `.rcpart` hedefe taşınır → `201`.
+- Hedef varsa ve `overwrite=0` → `409` (`conflict`); aynı hedefe süren başka yükleme → `409`. Toplamı aşan gövde → `400`, hedef oluşmaz. Üst klasör yoksa → `404`.
+- 24 saattir dokunulmayan `.rcpart` dosyaları ajan tarafından silinir.
+
+**Örnek — kesilen yüklemenin devamı:**
+
+```
+PUT  /files/upload?path=C%3A%5CUsers%5Ca%5Cvideo.mp4&size=3000000000&overwrite=0   (bağlantı 1 200 000 000. baytta koptu)
+HEAD /files/upload?path=C%3A%5CUsers%5Ca%5Cvideo.mp4             → 200, Upload-Offset: 1200000000
+PUT  /files/upload?path=…&size=3000000000&overwrite=0
+     Content-Range: bytes 1200000000-2999999999/3000000000         → 201
+```

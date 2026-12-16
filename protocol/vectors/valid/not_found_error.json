@@ -1,0 +1,11 @@
+{
+  "description": "olmayan yol için not_found hatası",
+  "kind": "error",
+  "message": {
+    "id": 23,
+    "error": {
+      "code": "not_found",
+      "message": "Klasör bulunamadı"
+    }
+  }
+}

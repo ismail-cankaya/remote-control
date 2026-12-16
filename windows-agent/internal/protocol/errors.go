@@ -16,7 +16,16 @@ const (
 	CodeUnsupportedVersion = "unsupported_version"
 	CodeUnavailable        = "unavailable"
 	CodeInternal           = "internal"
+	CodeNotFound           = "not_found"
+	CodeConflict           = "conflict"
 )
+
+// AllCodes, README §3'teki tüm hata kodlarıdır.
+var AllCodes = []string{
+	CodeInvalidMessage, CodeUnknownMethod, CodeInvalidParams, CodeUnauthorized,
+	CodePermissionDenied, CodeUnsupportedVersion, CodeUnavailable, CodeInternal,
+	CodeNotFound, CodeConflict,
+}
 
 // Error, *Error'ı Go hatası olarak kullanılabilir yapar ("kod: mesaj").
 func (e *Error) Error() string { return e.Code + ": " + e.Message }

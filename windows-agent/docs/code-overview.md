@@ -63,7 +63,7 @@
 - **`error.code`/`error.message`:** `decodeString` ile çözülür; alan eksikse veya JSON `null` ise geçersiz (Go'nun `json.Unmarshal`'ı `null`'ı hatasız `""` yapar — Dart ile farkı Faz 0 gözden geçirmesi yakaladı, vektörler `error_code_null`, `error_message_null`).
 - **`Decode`:** Önce `map[string]json.RawMessage`'a çözer — alanın *var olup olmadığını* (`result: null` ile `result` yok farkı) ayırt etmenin yolu budur. Sonra `protocol/README.md` §2'deki sırayı uygular.
 - **`id` doğrulaması:** `json.Decoder.UseNumber()` + `strconv.ParseInt` — `1.5`, `1e3`, negatif ve 2^53−1 üstü değerleri reddeder; float64'e dönüşüm olmadığı için büyük id'ler kayıpsızdır.
-- **Hatalar:** Tüm doğrulama hataları `ErrInvalidMessage`'ı sarmalar (`errors.Is(err, ErrInvalidMessage)`), mesaj kısmı Türkçe açıklama taşır. Hata kodu sabitleri `Code…` adlarıyla `errors.go`'da.
+- **Hatalar:** Tüm doğrulama hataları `ErrInvalidMessage`'ı sarmalar (`errors.Is(err, ErrInvalidMessage)`), mesaj kısmı Türkçe açıklama taşır. Hata kodu sabitleri `Code…` adlarıyla `errors.go`'da (Faz 3: `CodeNotFound`, `CodeConflict`); `AllCodes` listesi `TestErrorCodesMatchReadme` ile README §3 tablosuna karşı denetlenir — şartnameye eklenen kod Go'da unutulamaz. Geçerli vektör sayısı 26.
 - **`Encode`:** Kanonik biçim — istekte `params`, olayda `data` boşsa `{}`; yanıtta `Result` boşsa `null`; hata `data`'sı yoksa veya `null` ise yazılmaz. Önce `validate`: id aralığı, boş `method`/`event`/`error.code`, nesne olmayan `params`/`data`, geçersiz JSON `result` → `ErrInvalidMessage` (geçersiz mesaj ağa hiç çıkmaz).
 - **Sınırlar (`limits.go`):** `MaxMessageBytes` (1 MiB, WebSocket okuma sınırında kullanılır), `MaxDepth` (64). `checkDepth` ham baytta dize dışındaki `{`/`[` sayar ve `json.Unmarshal`'dan **önce** çalışır — Dart da aynı algoritmayı kullanır, böylece iki dil aynı girdide aynı kararı verir (Faz 0 gözden geçirmesi, Önemli #3).
 - **`error.data: null`:** Çözücü alan yokmuş gibi işler (Dart ile aynı kanonik çıktı).
@@ -225,3 +225,4 @@
 | 2026-12-11 | Faz 2 / Son inceleme | Kapatma InitiateSystemShutdownExW ile (gecikmeli/zorlamasız istekler); process.kill isteğe bağlı name (PID yeniden kullanımı) |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Özet Faz 2 kapsamına güncellendi: tüm paketlerin klasör haritası, kütüphaneler, ana akış, rc-testagent çalıştırma |
 | 2026-12-16 | Faz 2 / Elle demo | `rc-session` sunucu denetimi oturumu borudan okur (`GetNamedPipeServerSessionId`); SYSTEM sürecini açmaya çalışıp "Erişim engellendi" ile çıkıyordu |
+| 2026-12-16 | Faz 3 / Task 1 | `not_found`, `conflict` hata kodları ve `AllCodes`; README §3 ile eşleşme testi; vektör sayısı 26 |

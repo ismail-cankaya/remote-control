@@ -36,6 +36,7 @@
   test/fixtures/                   # YALNIZ TEST sertifikaları (gizli değil)
   test/interop/interop_test.dart   # gerçek Go ajanıyla birlikte çalışma (varsayılan atlanır)
   test/protocol/vectors_test.dart  # ../../protocol/vectors ile sözleşme testleri
+  test/protocol/error_codes_test.dart # RcErrorCode.all ↔ README §3
   ```
 - **Ana akış:** WebSocket'ten gelen metin → `decodeMessage` → `RcRequest | RcResponse | RcErrorResponse | RcEvent` (sealed; `switch` ile eksiksiz işlenir). Gönderirken mesaj nesnesi → `encodeMessage` → metin.
 - **Uygulama gözünden akış:** `RcConnection.connect` (parmak izi sabitli) → `hello` → eşleşmemişse `pairWithQr` / `SasPairing` ile token alınır ve `PairedAgent` olarak saklanır → sonraki açılışlarda `connectPaired` → `PcControl(conn)` üzerinden metot çağrıları; olaylar `conn.events`'ten gelir.
@@ -68,7 +69,7 @@
 
 ### `src/protocol/error_codes.dart`
 
-- `RcErrorCode` — protokoldeki 8 hata kodu `static const String` olarak. Kod içinde string yerine bu sabitler kullanılır.
+- `RcErrorCode` — protokoldeki 10 hata kodu `static const String` olarak (Faz 3: `notFound`, `conflict`); `RcErrorCode.all` tam listedir ve `test/protocol/error_codes_test.dart` README §3 tablosuyla birebir eşleştiğini denetler. Kod içinde string yerine bu sabitler kullanılır.
 
 ### `src/client/connection.dart` — `RcConnection`
 
@@ -108,7 +109,7 @@
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
-- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 20, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
+- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 26, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
 - Aynı vektörleri Go tarafı (`windows-agent/internal/protocol`) da çalıştırır — iki dilin protokolden sapması böylece yakalanır.
 
 ## Değişiklik Geçmişi
@@ -122,3 +123,4 @@
 | 2026-12-11 | Faz 2 / Task 8 | PcControl istemcisi ve modelleri, RcProtocolMismatchException, PC kontrol birlikte çalışma testi |
 | 2026-12-11 | Faz 2 / Son inceleme | killProcess listede görülen adı gönderir |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Kapsam Faz 2'ye güncellendi; dosya bazlı klasör haritası, uygulama akışı, `RpcChannel` bölümü; vektör sayıları düzeltildi (20/21) |
+| 2026-12-16 | Faz 3 / Task 1 | `notFound`, `conflict`, `RcErrorCode.all`; README §3 eşleşme testi; vektör sayısı 26 |

@@ -1,0 +1,24 @@
+{
+  "description": "fs.roots yanıtı: sürücü ve kısayollar",
+  "kind": "response",
+  "message": {
+    "id": 20,
+    "result": {
+      "separator": "\\",
+      "roots": [
+        {
+          "path": "C:\\",
+          "label": "Yerel Disk (C:)",
+          "kind": "drive",
+          "totalBytes": 512110190592,
+          "freeBytes": 120034123776
+        },
+        {
+          "path": "C:\\Users\\ali\\Desktop",
+          "label": "Masaüstü",
+          "kind": "desktop"
+        }
+      ]
+    }
+  }
+}

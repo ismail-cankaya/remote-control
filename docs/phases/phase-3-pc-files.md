@@ -74,9 +74,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 - HTTP: `GET /files/download?path=…` (Range, `ETag`, `If-Range`, `Content-Disposition`); `HEAD /files/upload?path=…` → `Upload-Offset`; `PUT /files/upload?path=…&size=N&overwrite=0|1` (`Content-Range: bytes S-E/N` isteğe bağlı) → `201` tamamlandı | `204` parça alındı (+ `Upload-Offset`).
 - IPC: `fs.recycle { "paths": [..] }` → `{ "results": [ … ] }`.
 
-- [ ] **Adım 1:** README bölümlerini, hata/HTTP eşlemesini, yol kurallarını ve aktarım örneğini (kesilen yüklemenin devamı) yaz.
-- [ ] **Adım 2:** Vektörleri ekle; Go `go test ./internal/protocol` ve Dart `dart test test/protocol` → PASS (yeni hata kodları iki tarafın sabitlerine eklenir).
-- [ ] **Adım 3: Commit** — `docs(protocol): Faz 3 dosya metotları, /files aktarımı ve yeni hata kodları`
+- [x] **Adım 1:** README bölümlerini, hata/HTTP eşlemesini, yol kurallarını ve aktarım örneğini (kesilen yüklemenin devamı) yaz.
+- [x] **Adım 2:** Vektörleri ekle; Go `go test ./internal/protocol` ve Dart `dart test test/protocol` → PASS (yeni hata kodları iki tarafın sabitlerine eklenir).
+- [x] **Adım 3: Commit** — `docs(protocol): Faz 3 dosya metotları, /files aktarımı ve yeni hata kodları`
 
 ### Task 2: `windows-agent` — yol denetimi ve dosya işlemleri (`internal/fsops`)
 

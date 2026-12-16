@@ -1,0 +1,40 @@
+{
+  "description": "fs.list yanıtı: dosya, klasör ve bağ",
+  "kind": "response",
+  "message": {
+    "id": 21,
+    "result": {
+      "path": "C:\\Users\\ali\\Belgeler",
+      "entries": [
+        {
+          "name": "rapor.pdf",
+          "type": "file",
+          "linkTarget": null,
+          "size": 184320,
+          "modified": "2026-12-15T09:30:00Z",
+          "hidden": false,
+          "readOnly": false
+        },
+        {
+          "name": "Fotoğraflar",
+          "type": "dir",
+          "linkTarget": null,
+          "size": 0,
+          "modified": "2026-12-01T18:02:11Z",
+          "hidden": false,
+          "readOnly": false
+        },
+        {
+          "name": "Eski",
+          "type": "link",
+          "linkTarget": "dir",
+          "size": 0,
+          "modified": "2025-03-10T12:00:00Z",
+          "hidden": true,
+          "readOnly": false
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

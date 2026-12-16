@@ -1,0 +1,12 @@
+{
+  "description": "gizli dosyalar dahil klasör listesi isteği",
+  "kind": "request",
+  "message": {
+    "id": 21,
+    "method": "fs.list",
+    "params": {
+      "path": "C:\\Users\\ali\\Belgeler",
+      "showHidden": true
+    }
+  }
+}
