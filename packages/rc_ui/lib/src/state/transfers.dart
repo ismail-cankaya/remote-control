@@ -363,6 +363,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     ];
     if (t.isDownload && t.status != TransferStatus.done) {
       final f = t.local;
+      _deleteEtag(f);
       if (f != null) {
         try {
           if (f.existsSync()) f.deleteSync();
@@ -380,6 +381,37 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       for (final t in state)
         if (t.status != TransferStatus.done) t,
     ];
+  }
+
+  // ETag yan dosyası: uygulama kapanıp açılsa da yarım indirme sürer.
+  static File _etagFile(File partial) => File('${partial.path}.etag');
+
+  static String? _readEtag(File partial) {
+    try {
+      final f = _etagFile(partial);
+      if (!partial.existsSync() || !f.existsSync()) return null;
+      final v = f.readAsStringSync().trim();
+      return v.isEmpty ? null : v;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static void _writeEtag(File? partial, String etag) {
+    if (partial == null) return;
+    try {
+      _etagFile(partial).writeAsStringSync(etag);
+    } catch (_) {
+      // yalnız devam kolaylığı; yazılamazsa indirme baştan sürer
+    }
+  }
+
+  static void _deleteEtag(File? partial) {
+    if (partial == null) return;
+    try {
+      final f = _etagFile(partial);
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {}
   }
 
   void _pump() {
@@ -412,13 +444,21 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
           if (!ref.mounted || _get(id) == null) return;
           _set(id, (x) => x.copyWith(local: partial));
         }
-        h = gw.download(t.agent, t.remotePath, partial, etag: t.etag);
+        // Uygulama yeniden açıldıysa ETag yarım dosyanın yanındadır.
+        final etag = t.etag ?? _readEtag(partial);
+        h = gw.download(t.agent, t.remotePath, partial, etag: etag);
       } else {
         h = gw.upload(t.agent, t.local!, t.remotePath, overwrite: t.overwrite);
       }
       _handles[id] = h;
       DateTime? last;
+      var etagSaved = false;
+      final handle = h;
       final sub = h.progress.listen((p) {
+        if (t.isDownload && !etagSaved && handle.currentEtag != null) {
+          etagSaved = true;
+          _writeEtag(t.local ?? _get(id)?.local, handle.currentEtag!);
+        }
         final now = DateTime.now();
         if (last != null && now.difference(last!) < _progressInterval) return;
         last = now;
@@ -439,6 +479,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
         } else {
           String? saved;
           if (t.isDownload) {
+            _deleteEtag(t.local);
             saved = await ref
                 .read(downloadSinkProvider)
                 .finish(t.local!, t.name);

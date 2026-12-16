@@ -157,6 +157,34 @@ void main() {
     expect(h.local.existsSync(), isFalse);
   });
 
+  test('download resumes after app restart via etag next to partial', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    final h1 = gw.handles.single..currentEtag = '"e1"';
+    h1.local.writeAsBytesSync(List.filled(30, 1));
+    h1.emit(30, 100); // ETag yanıtla geldi; uygulama burada öldürülebilir
+    await flush();
+    expect(item(id).status, TransferStatus.running);
+
+    // Uygulama yeniden açıldı: liste boş, yarım dosya ve ETag diskte.
+    final c2 = ProviderContainer(
+      overrides: [
+        transferGatewayProvider.overrideWithValue(gw),
+        downloadSinkProvider.overrideWithValue(sink),
+      ],
+    );
+    addTearDown(c2.dispose);
+    c2.read(transfersProvider.notifier).download(pc, r'C:\a.txt', entry);
+    await flush();
+    final h2 = gw.handles.last;
+    expect(h2.local.path, h1.local.path);
+    expect(h2.etag, '"e1"');
+
+    h2.finish(const TransferResult(completed: true, etag: '"e1"'));
+    await flush();
+    expect(File('${h1.local.path}.etag').existsSync(), isFalse);
+  });
+
   test('changed remote file restarts with notice', () async {
     final id = n().download(pc, r'C:\a.txt', entry);
     await flush();
