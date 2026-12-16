@@ -287,7 +287,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `android.globalAction` | `{action}` | `{}` |
 
 - `action`: `back` | `home` | `recents` | `notifications` | `quickSettings` | `powerDialog` | `lockScreen` (erişilebilirlik `performGlobalAction`). Bilinmeyen değer → `invalid_params`.
-- Erişilebilirlik hizmeti etkin değil → `permission_denied`, `data: {reason: "accessibility"}`. Windows ajanında metot yoktur → `not_found`.
+- Erişilebilirlik hizmeti etkin değil → `permission_denied`, `data: {reason: "accessibility"}`. Windows ajanında metot yoktur → `unknown_method`.
 
 
 ### 5.8 `fs.*` (dosyalar)
