@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_channel_name">Uzaktan kontrol ajanı</string>
+    <string name="agent_notification_title">Uzaktan kontrol açık · %1$d bağlı cihaz</string>
+    <string name="agent_stop">Durdur</string>
+</resources>

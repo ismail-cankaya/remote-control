@@ -1,22 +1,11 @@
 package io.rcontrol.agent.testagent
 
-import io.rcontrol.agent.device.DeviceRouter
-import io.rcontrol.agent.fs.FsOps
-import io.rcontrol.agent.fs.FsRouter
+import io.rcontrol.agent.AgentCore
 import io.rcontrol.agent.fs.Root
 import io.rcontrol.agent.identity.FileKeyMaterial
 import io.rcontrol.agent.identity.Identity
-import io.rcontrol.agent.pairing.AdminApi
-import io.rcontrol.agent.pairing.JsonFilePairedStore
-import io.rcontrol.agent.pairing.PairingRouter
 import io.rcontrol.agent.pairing.PairingSession
-import io.rcontrol.agent.pairing.clientIdForToken
-import io.rcontrol.agent.server.AgentServer
-import io.rcontrol.agent.server.HelloHandler
-import io.rcontrol.agent.server.ServerConfig
 import io.rcontrol.agent.transfer.ActivityTracker
-import io.rcontrol.agent.transfer.FilesHandler
-import io.rcontrol.agent.transfer.UploadIndex
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,7 +19,6 @@ import java.net.NetworkInterface
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.SecureRandom
-import java.time.Instant
 import java.util.HexFormat
 import java.util.UUID
 import kotlin.system.exitProcess
@@ -58,38 +46,30 @@ fun main(args: Array<String>) {
     val identity = Identity(Files.readString(idFile).trim(), "JVM Test Ajanı", appVersion = "0.4.0-test")
 
     val random = SecureRandom()
-    val store = JsonFilePairedStore(dataDir.resolve("paired.json"))
-    val session = PairingSession(key.fingerprint, Instant::now, random)
     val platform = FakePlatform(identity, allFiles = fsRoot != null)
-    val fs = FsOps(
-        forbidden = listOf(dataDir),
-        roots = { listOfNotNull(fsRoot?.let { Root(it.toString(), "Test kökü", "drive", it.toFile().totalSpace, it.toFile().usableSpace) }) },
-    )
-    val device = DeviceRouter(platform, FsRouter(fs, { platform.permissions().allFiles }))
-    val router = PairingRouter(session, store, { identity }, Instant::now, device)
     val noWake = object : ActivityTracker {
         override fun begin() = AutoCloseable {}
     }
-    val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), noWake)
-    val server = AgentServer(
-        ServerConfig(host, opts["port"]?.toInt() ?: 0),
-        key,
-        HelloHandler({ identity }, store::clientIdForToken),
-        router,
-        files,
+    val hostIp = if (host == "0.0.0.0") lanIPv4() else host
+    val core = AgentCore(
+        dataDir = dataDir,
+        key = key,
+        platform = platform,
+        roots = { listOfNotNull(fsRoot?.let { Root(it.toString(), "Test kökü", "drive", it.toFile().totalSpace, it.toFile().usableSpace) }) },
+        activity = noWake,
+        host = host,
+        port = opts["port"]?.toInt() ?: 0,
+        hostIp = { hostIp },
+        random = random,
     )
-    store.addRevokeListener(server::closeClient)
+    val session = core.session
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     runBlocking {
-        val port = server.start()
-        val hostIp = if (host == "0.0.0.0") lanIPv4() else host
-        val admin = AdminApi(session, store, { identity }, key.fingerprint, { hostIp }, port)
+        val port = core.start()
         val adminToken = PairingSession.encode(ByteArray(32).also(random::nextBytes))
-        val adminServer = LocalAdminServer(admin, opts["admin-port"]?.toInt() ?: 0, adminToken)
+        val adminServer = LocalAdminServer(core.admin, opts["admin-port"]?.toInt() ?: 0, adminToken)
         val adminPort = adminServer.start()
-        scope.launch { device.broadcastCapabilityChanges { server.connections } }
-        files.cleanup()
 
         val offer = session.start()
         println(buildJsonObject {
@@ -116,7 +96,7 @@ fun main(args: Array<String>) {
         // stdin kapanınca dur.
         kotlinx.coroutines.withContext(Dispatchers.IO) { while (System.`in`.read() != -1) Unit }
         adminServer.stop()
-        server.stop()
+        core.stop()
     }
     exitProcess(0)
 }

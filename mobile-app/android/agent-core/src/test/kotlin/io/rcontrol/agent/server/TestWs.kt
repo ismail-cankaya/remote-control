@@ -37,7 +37,7 @@ fun pinnedClient(fingerprint: ByteArray): OkHttpClient {
 }
 
 /** Test WebSocket'i: gelen metinleri kuyruğa alır, kapanışı bildirir. */
-class TestWs(client: OkHttpClient, url: String) {
+class TestWs(val client: OkHttpClient, val url: String) {
     val messages = LinkedBlockingQueue<String>()
     val closed = CompletableFuture<Int>()
     val ws: WebSocket = client.newWebSocket(Request.Builder().url(url).build(), object : WebSocketListener() {
@@ -76,6 +76,11 @@ class TestWs(client: OkHttpClient, url: String) {
         val tok = token?.let { ""","token":"$it"""" } ?: ""
         call("hello", """{"protocolVersion":$version,"deviceId":"c1","deviceName":"Test","platform":"windows","appVersion":"0.1.0"$tok}""")
         return next()
+    }
+
+    /** İstemci tarafından kapatır. */
+    fun closeClient() {
+        ws.close(1000, null)
     }
 
     fun awaitClosed(timeoutMs: Long = 5000): Int = closed.get(timeoutMs, TimeUnit.MILLISECONDS)

@@ -39,6 +39,7 @@ class AgentServerTest {
         helloTimeout: Duration = 10.seconds,
         tokens: Map<String, String> = emptyMap(),
         router: Router = Router { _, _ -> JsonObject(mapOf("ok" to JsonPrimitive(true))) },
+        activity: io.rcontrol.agent.transfer.ActivityTracker? = null,
     ): TestWs = runBlocking {
         val key = FileKeyMaterial.loadOrCreate(dir, "Telefonum")
         val s = AgentServer(
@@ -47,10 +48,29 @@ class AgentServerTest {
             HelloHandler({ identity }, { tokens[it] }),
             router,
             files = null,
+            activity = activity,
         )
         server = s
         val port = s.start()
         TestWs(pinnedClient(key.fingerprint), "wss://127.0.0.1:$port/ws")
+    }
+
+    @Test
+    fun `paired connection keeps device awake until it closes`() {
+        val activity = io.rcontrol.agent.transfer.RefCountedActivity({}, {})
+        val unpaired = start(tokens = mapOf("tok" to "c1"), activity = activity)
+        unpaired.hello()
+        assertEquals(0, activity.active) // eşleşmemiş bağlantı uyanık tutmaz
+        val ws = TestWs(unpaired.client, unpaired.url)
+        assertEquals(0, server!!.pairedCount.value)
+        ws.hello(token = "tok")
+        assertEquals(1, activity.active)
+        assertEquals(1, server!!.pairedCount.value) // bildirimdeki "N bağlı cihaz"
+        ws.closeClient()
+        val deadline = System.currentTimeMillis() + 3000
+        while (activity.active != 0 && System.currentTimeMillis() < deadline) Thread.sleep(20)
+        assertEquals(0, activity.active)
+        assertEquals(0, server!!.pairedCount.value)
     }
 
     @Test

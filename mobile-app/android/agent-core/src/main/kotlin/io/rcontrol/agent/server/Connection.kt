@@ -1,5 +1,7 @@
 package io.rcontrol.agent.server
 
+import io.rcontrol.agent.transfer.ActivityTracker
+
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.protocol.ErrorResponse
@@ -40,8 +42,13 @@ class ConnectionContext internal constructor(
 
     private val closeHandlers = CopyOnWriteArrayList<() -> Unit>()
 
+    /** Eşleşince bir kez çağrılır (AgentServer: [holdWhileOpen] ile uyanık tutma). */
+    internal var onPaired: ((ConnectionContext) -> Unit)? = null
+
     fun markPaired(clientId: String) {
+        val first = this.clientId == null
         this.clientId = clientId
+        if (first) onPaired?.invoke(this)
     }
 
     suspend fun send(m: Message) = sender(m)
@@ -55,6 +62,22 @@ class ConnectionContext internal constructor(
 
     internal fun fireClosed() {
         closeHandlers.forEach { runCatching(it) }
+    }
+
+    /** [holdWhileOpen] tutuşu (bağlantı başına en fazla bir). */
+    internal var held: AutoCloseable? = null
+}
+
+/**
+ * Bağlantı açık kaldıkça [activity]'den bir tutuş alır (eşleşmiş bağlı kumanda cihazı uyanık
+ * tutar); bağlantı kapanınca bırakılır. İkinci çağrı etkisizdir.
+ */
+fun ConnectionContext.holdWhileOpen(activity: ActivityTracker) {
+    synchronized(this) {
+        if (held != null) return
+        val h = activity.begin()
+        held = h
+        invokeOnClose { h.close() }
     }
 }
 

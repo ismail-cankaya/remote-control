@@ -444,14 +444,14 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - Netty ile Keystore anahtarı uyumsuz çıkarsa yedek: `FileKeyMaterial` + Keystore AES ile sarılı anahtar;
   - hangisi seçildiyse deftere kural olarak yazılır.
 
-- [ ] **Adım 1: Başarısız testler** (`RefCountedActivity`) → FAIL:
+- [x] **Adım 1: Başarısız testler** (`RefCountedActivity`) → FAIL:
   - `first begin acquires, last close releases`;
   - `double close is idempotent`;
   - `connection drop closes its activities`;
   - `no activity → no lock`.
-- [ ] **Adım 2:** Uygula → PASS.
-- [ ] **Adım 3:** Servis, alıcı, Keystore ve NSD; `flutter build apk --debug` → başarılı. Cihazda doğrulama Task 14 demosunda (telefon bu oturumda bağlı değil).
-- [ ] **Adım 4: Commit** — `feat(mobile-app): ajan servisi, açılışta başlatma ve mDNS duyurusu`
+- [x] **Adım 2:** Uygula → PASS.
+- [x] **Adım 3:** Servis, alıcı, Keystore ve NSD; `flutter build apk --debug` → başarılı. Cihazda doğrulama Task 14 demosunda (telefon bu oturumda bağlı değil).
+- [x] **Adım 4: Commit** — `feat(mobile-app): ajan servisi, açılışta başlatma ve mDNS duyurusu`
 
 ### Task 10: Android platform uygulamaları — bilgi, ses, erişilebilirlik, depolama
 

@@ -22,15 +22,18 @@
   lib/qr_scanner_page.dart                        # QR tarayıcı (mobile_scanner), isPairingQr
   android/app/build.gradle.kts                    # namespace/applicationId io.rcontrol.mobile, minSdk 29
   android/app/src/main/AndroidManifest.xml        # etiket "Uzaktan Kontrol"
-  android/app/src/main/kotlin/io/rcontrol/mobile/ # Kotlin kodu (Faz 4'te ajan servisi buraya)
+  android/app/src/main/kotlin/io/rcontrol/mobile/ # MainActivity, DownloadsChannel
+  android/app/src/main/kotlin/io/rcontrol/mobile/agent/ # AgentService, BootReceiver, KeystoreKeyMaterial, NsdAnnouncer, WakeGuard, AgentPrefs, AndroidPlatform
   android/agent-core/                             # Android ajanının saf Kotlin/JVM çekirdeği (Faz 4, ADR-0024)
+    src/main/kotlin/io/rcontrol/agent/AgentCore.kt # çekirdeğin kurulumu (servis ve test ajanı ortak)
+    src/main/kotlin/io/rcontrol/agent/discovery/  # MdnsTxt (_rcontrol._tcp TXT kaydı)
     src/main/kotlin/io/rcontrol/agent/protocol/   # Message, Codec, ErrorCodes, Limits
     src/main/kotlin/io/rcontrol/agent/server/     # AgentServer (Ktor/Netty TLS), HelloHandler, ConnectionContext, Router
     src/main/kotlin/io/rcontrol/agent/identity/   # Identity, KeyMaterial, FileKeyMaterial (JVM/test)
     src/main/kotlin/io/rcontrol/agent/pairing/    # Sas, PairingSession, PairingRouter, PairedStore, AdminApi
     src/main/kotlin/io/rcontrol/agent/device/     # Platform (arayüz), DeviceRouter, yetenek tablosu
     src/main/kotlin/io/rcontrol/agent/fs/         # FsOps, FsRouter, Root/Entry/Listing, fitListing
-    src/main/kotlin/io/rcontrol/agent/transfer/   # FilesHandler (/files), UploadIndex, ActivityTracker
+    src/main/kotlin/io/rcontrol/agent/transfer/   # FilesHandler (/files), UploadIndex, ActivityTracker, RefCountedActivity
     src/main/kotlin/io/rcontrol/agent/testagent/  # JVM test ajanı: Main, FakePlatform, LocalAdminServer
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
@@ -69,6 +72,7 @@
 - `/ws` bağlantı kuralları Go ajanıyla aynı: en fazla 1 MiB çerçeve (aşılırsa Ktor bağlantıyı kapatır); `hello` öncesi 10 sn (`ServerConfig.helloTimeout`); ilk mesaj `hello` değilse veya `hello` öncesi geçersiz mesaj → `invalid_message` + kapanış; sürüm uyuşmazlığı → `unsupported_version` + kapanış; ikinci `hello` → `invalid_params`; eşleşmemiş bağlantıda `pairing.*` dışı → `unauthorized`. Kumandadan gelen yanıt/olay yok sayılır.
 - İstekler `hello` dışında bağlantı başına en fazla 8 eşzamanlı eşyordamda işlenir (`pairing.confirm` 120 sn bekleyebilir). `Router.handle` hatası `RpcException(code, message, data?, closeAfter)`; diğer istisnalar `internal`.
 - `ConnectionContext`: `clientId`/`paired`, `markPaired`, eşzamanlı `send`, `close`, `invokeOnClose`. `AgentServer.connections` açık bağlantılar (olay yayını, iptal).
+- `AgentServer(…, activity: ActivityTracker? = null)`: bağlantı eşleşince (`hello` token'ı veya eşleştirme tamamlanınca) `holdWhileOpen` ile bir tutuş alınır, bağlantı kapanınca bırakılır (Android: CPU kilidi yalnız bağlı kumanda varken). `pairedCount: StateFlow<Int>` eşleşmiş açık bağlantı sayısı (bildirimdeki "N bağlı cihaz").
 - `HelloHandler(identity: () -> Identity, findClient: (token) -> clientId?)`: §4 yanıtı (`paired`, geçersiz token'da `tokenRejected`).
 - `FileKeyMaterial.loadOrCreate(dir, name)`: JVM/test kimliği — EC P-256 + kendinden imzalı sertifika `agent-identity.p12`'de (JDK `keytool` ile üretilir); `fingerprint` = SHA-256(DER).
 - Testler: `AgentServerTest` (OkHttp istemcisi, parmak izi sabitlemeli, `127.0.0.1`, rastgele port), `FileKeyMaterialTest`.
@@ -112,6 +116,13 @@
 - `UploadIndex(path, now)`: yarım yüklemelerin kalıcı dizini (`{"<yarım dosya>": {size, created}}`), atomik yazma; bozuksa yok sayılır.
 - Task 3'teki `FilesHandler` arayüzünün adı `HttpRoutes` oldu (`AgentServer`'ın ek uç noktaları).
 
+### `agent-core` — kurulum, uyanık tutma, keşif (Faz 4)
+
+- `AgentCore(dataDir, key, platform, roots, forbidden, onChanged, activity, host = "0.0.0.0", port = 47800, hostIp)`: `JsonFilePairedStore` (`paired.json`), `PairingSession`, `FsOps` (`dataDir` her zaman yasak), `PairingRouter → DeviceRouter → FsRouter`, `FilesHandler` (`uploads.json`) ve `AgentServer`'ı kurar. `start()` portu döner; iptal dinleyicisi bağlantıları kapatır, `admin` (`AdminApi`) hazır olur, yetenek değişimleri yayılır, yarım yüklemeler saatte bir temizlenir. `stop()` eşleştirmeyi iptal eder, sunucuyu durdurur. Android servisi ve JVM test ajanı bunu kullanır.
+- `RefCountedActivity(onFirst, onLast) : ActivityTracker`: ilk tutuş `onFirst`, son tutuşun kapanması `onLast`; bir tutuşu iki kez kapatmak etkisiz; `active` sayaç. Test: `WakeGuardTest`.
+- `MdnsTxt`: `SERVICE_TYPE = "_rcontrol._tcp"`, `record(id, name, fp)` → `v, id, name, platform=android, fp` (Go `discovery.TXT` ile aynı; `name=` dahil ≤ 255 bayt, UTF-8 karakter sınırında kırpılır), `instanceName` ≤ 63 bayt. Test: `MdnsTxtTest`.
+- `AgentCoreTest`: veri klasörünün yasak olduğunu ve çekirdeğin başladığını doğrular (`Path` bir `Iterable<Path>` olduğundan `list + path` bileşenleri ekler; `listOf(path)` şart).
+
 ### `agent-core` — JVM test ajanı (`io.rcontrol.agent.testagent`, Faz 4)
 
 - `application` eklentisi: `.\gradlew :agent-core:installDist` → `mobile-app/build/agent-core/install/rc-testagent-jvm/` (`bin/rc-testagent-jvm(.bat)`, `lib/`). Yalnız testler içindir; gerçek cihaza dokunmaz.
@@ -119,12 +130,22 @@
 - `FakePlatform`: izinlerin hepsi verilmiş (dosyalar `--fs-root`'a bağlı), eylemleri yalnız kaydeder, ses bellekte; `system.info` Android biçiminde (`cpu.percent: null`, pil ayrıntılı, `model`).
 - `LocalAdminServer`: `AdminApi`'yi `ws://127.0.0.1:<adminPort>/admin` üzerinden `Bearer` ile sunar (yanlışsa 401), olayları iletir. Telefonda bu kanal yoktur.
 
+### Android ajan kabuğu (`io.rcontrol.mobile.agent`, Faz 4)
+
+- `AgentService`: `connectedDevice` ön plan servisi. `AgentService.start(ctx)` / `stop(ctx)`. Başlayınca: `AndroidPlatform`, `KeystoreKeyMaterial`, `WakeGuard` (Wi-Fi kilitleri alınır), `AgentCore` (`noBackupFilesDir/agent`, 0.0.0.0:47800, QR host'u etkin ağın IPv4'ü), `NsdAnnouncer`. Bildirim "Uzaktan kontrol açık · N bağlı cihaz" (`pairedCount` ile güncellenir) + "Durdur" (ajanı kapatır, `AgentPrefs.enabled = false`). `AgentService.state: StateFlow<AgentState>` (`running, port, connections, core, error`) — Task 11 platform kanalı bunu okur. Başlatma hatasında servis durur, `error` dolar.
+- `AgentPrefs`: `enabled` (kullanıcı açtıysa açılışta başlar), kalıcı `deviceId` (UUID).
+- `BootReceiver`: `BOOT_COMPLETED` ve `MY_PACKAGE_REPLACED`'te `enabled` ise servisi başlatır.
+- `KeystoreKeyMaterial.loadOrCreate(name)`: `AndroidKeyStore`'da EC P-256 (`PURPOSE_SIGN`, NONE/SHA-256/384/512), Keystore'un ürettiği kendinden imzalı sertifika (100 yıl); `KeyManagerFactory` Keystore girdisini doğrudan kullanır, anahtar dışa çıkmaz. Parmak izi = SHA-256(DER). Cihazda el sıkışma Task 14 demosunda doğrulanır.
+- `WakeGuard`: `PARTIAL_WAKE_LOCK` `RefCountedActivity` ile (bağlı eşleşmiş kumanda veya süren aktarım varken); `WIFI_MODE_FULL_LOW_LATENCY` Wi-Fi kilidi ve çoklu yayın kilidi servis boyunca.
+- `NsdAnnouncer`: `NsdManager` ile `_rcontrol._tcp` + `MdnsTxt` kaydı; servis durunca kaldırılır.
+- `AndroidPlatform`: kimlik (`Settings.Global.DEVICE_NAME` yoksa üretici + model; sürüm paket bilgisinden), `osVersion` "Android <sürüm> (API <n>)". Task 9 iskeleti: izinler verilmemiş sayılır, ses/eylem metotları Task 10'da doldurulur.
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
-- İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır).
+- İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır). Ajan (Faz 4): `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; `AgentService` (`foregroundServiceType="connectedDevice"`, dışa kapalı), `BootReceiver`. Metinler `res/values/strings.xml`, bildirim simgesi `res/drawable/ic_stat_agent.xml`.
 - `minSdk = 29` (Android 10) — tasarım §3. `mobile_scanner` derlemede Android SDK Platform 35'i ister (Gradle ilk derlemede kendisi kurar). `targetSdk`/`compileSdk` Flutter varsayılanı (36).
-- `MainActivity.kt` — `FlutterActivity`; paket `io.rcontrol.mobile`. `configureFlutterEngine` `DownloadsChannel`'ı kaydeder (Faz 3). Kotlin ajan kodu Faz 4'te bu pakete eklenecek.
+- `MainActivity.kt` — `FlutterActivity`; paket `io.rcontrol.mobile`. `configureFlutterEngine` `DownloadsChannel`'ı kaydeder (Faz 3). Ajan kodu `agent` alt paketinde.
 - Derleme Android Studio'nun gömülü JDK'sını ve `GRADLE_USER_HOME=D:\dev\gradle` önbelleğini kullanır.
 
 ## Değişiklik Geçmişi
@@ -143,3 +164,4 @@
 | 2026-12-17 | Faz 4 / Task 6 | `FsOps` / `FsRouter`: yol kuralları, yasak klasörler (bağ ve takma adlar çözülerek), `fitListing`, Geri Dönüşüm yok |
 | 2026-12-17 | Faz 4 / Task 7 | `/files` aktarımı (`FilesHandler`, `UploadIndex`, `ActivityTracker`); `HttpRoutes`; `FsOps.changed` |
 | 2026-12-17 | Faz 4 / Task 8 | JVM test ajanı (`application`, `installDist`), `FakePlatform`, `LocalAdminServer`; `PairingSession.encode` |
+| 2026-12-17 | Faz 4 / Task 9 | Ajan servisi, açılışta başlatma, Keystore kimliği, mDNS duyurusu, uyanık tutma; `AgentCore`, `RefCountedActivity`, `MdnsTxt`, `pairedCount` |

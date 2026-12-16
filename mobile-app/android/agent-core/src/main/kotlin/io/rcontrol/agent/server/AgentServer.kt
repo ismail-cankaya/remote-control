@@ -1,5 +1,6 @@
 package io.rcontrol.agent.server
 
+import io.rcontrol.agent.transfer.ActivityTracker
 import io.ktor.server.application.install
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.connector
@@ -22,6 +23,9 @@ import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.protocol.MAX_MESSAGE_BYTES
 import io.rcontrol.agent.protocol.Request
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -57,12 +61,23 @@ class AgentServer(
     private val hello: HelloHandler,
     private val router: Router,
     private val files: HttpRoutes?,
+    /** Eşleşmiş bağlantılar açık kaldıkça tutulur (Android: CPU kilidi); null → yok. */
+    private val activity: ActivityTracker? = null,
 ) {
     private var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
     private val conns = ConcurrentHashMap.newKeySet<ConnectionContext>()
 
     /** Açık bağlantılar (olay yayını ve iptal için). */
     val connections: Collection<ConnectionContext> get() = conns.toList()
+
+    private val paired = MutableStateFlow(0)
+
+    /** Eşleşmiş açık bağlantı sayısı (Android bildirimi: "N bağlı cihaz"). */
+    val pairedCount: StateFlow<Int> = paired.asStateFlow()
+
+    private fun recount() {
+        paired.value = conns.count { it.paired }
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
 
@@ -115,6 +130,10 @@ class AgentServer(
             sender = { m -> session.send(Frame.Text(Codec.encode(m))) },
             closer = { r -> session.close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, r)) },
         )
+        ctx.onPaired = { c ->
+            activity?.let(c::holdWhileOpen)
+            recount()
+        }
         conns += ctx
         val sem = Semaphore(MAX_CONCURRENT)
         var helloDone = false
@@ -166,6 +185,7 @@ class AgentServer(
             // kumanda kapattı veya 1 MiB sınırı aşıldı
         } finally {
             conns -= ctx
+            recount()
             jobs.cancel()
             ctx.fireClosed()
         }

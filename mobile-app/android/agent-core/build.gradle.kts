@@ -31,7 +31,8 @@ val ktorVersion = "3.6.2"
 val nettyVersion = "4.2.20.Final" // Ktor 3.6.2 ile gelen
 
 dependencies {
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    // api: Platform.systemInfo() JsonObject döndürür; uygulama modülü de kullanır.
+    api("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
     api("io.ktor:ktor-server-netty:$ktorVersion") {
         // Android'de kullanılmayan yerel kütüphaneler ve kodlayıcılar (APK boyutu; HTTP/3 kapalı).
         exclude(group = "io.netty", module = "netty-codec-native-quic")
