@@ -181,4 +181,26 @@ void main() {
     await flush();
     expect(gw.handles, hasLength(2));
   });
+
+  group('ad yardımcıları', () {
+    test('uniqueFileName adds (n) before extension', () {
+      final taken = {'rapor.pdf', 'rapor (1).pdf', 'README', 'a.tar.gz'};
+      expect(uniqueFileName('yeni.pdf', taken.contains), 'yeni.pdf');
+      expect(uniqueFileName('rapor.pdf', taken.contains), 'rapor (2).pdf');
+      expect(uniqueFileName('README', taken.contains), 'README (1)');
+      expect(uniqueFileName('a.tar.gz', taken.contains), 'a.tar (1).gz');
+      expect(uniqueFileName('.gizli', {'.gizli'}.contains), '.gizli (1)');
+    });
+
+    test('partialFileName is stable and distinct', () {
+      final m = DateTime.utc(2026, 1, 1);
+      final a = partialFileName('pc-1', r'C:\a.txt', 10, m);
+      expect(a, partialFileName('pc-1', r'C:\a.txt', 10, m));
+      expect(a, endsWith('.rcdl'));
+      expect(a, isNot(partialFileName('pc-1', r'C:\b.txt', 10, m)));
+      expect(a, isNot(partialFileName('pc-1', r'C:\a.txt', 11, m)));
+      expect(a, isNot(partialFileName('pc-2', r'C:\a.txt', 10, m)));
+      expect(a, matches(RegExp(r'^[0-9a-f]{16}\.rcdl$')));
+    });
+  });
 }

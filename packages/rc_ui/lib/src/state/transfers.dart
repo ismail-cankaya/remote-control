@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -44,6 +45,38 @@ abstract class DownloadSink {
 
   /// Tamamlanan dosyayı son yerine taşır; kullanıcıya gösterilecek yolu döner.
   Future<String> finish(File partial, String fileName);
+}
+
+/// Çakışmayan ad: `rapor.pdf` → `rapor (1).pdf`, `rapor (2).pdf`…
+/// (Android'deki Kotlin kanalı aynı kuralı uygular.)
+String uniqueFileName(String name, bool Function(String name) taken) {
+  if (!taken(name)) return name;
+  final dot = name.lastIndexOf('.');
+  final base = dot > 0 ? name.substring(0, dot) : name;
+  final ext = dot > 0 ? name.substring(dot) : '';
+  for (var i = 1; ; i++) {
+    final c = '$base ($i)$ext';
+    if (!taken(c)) return c;
+  }
+}
+
+/// Aynı uzak dosya (cihaz, yol, boyut, değişiklik zamanı) için hep aynı
+/// yarım dosya adı: FNV-1a 64 → 16 hex + `.rcdl`.
+String partialFileName(
+  String deviceId,
+  String remotePath,
+  int size,
+  DateTime modified,
+) {
+  final key =
+      '$deviceId\u0000$remotePath\u0000$size\u0000${modified.toUtc().microsecondsSinceEpoch}';
+  var h = BigInt.parse('cbf29ce484222325', radix: 16);
+  final prime = BigInt.parse('100000001b3', radix: 16);
+  final mask = (BigInt.one << 64) - BigInt.one;
+  for (final b in utf8.encode(key)) {
+    h = ((h ^ BigInt.from(b)) * prime) & mask;
+  }
+  return '${h.toRadixString(16).padLeft(16, '0')}.rcdl';
 }
 
 class PickedFile {
