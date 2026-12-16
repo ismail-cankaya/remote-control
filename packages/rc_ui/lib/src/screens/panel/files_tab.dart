@@ -1,0 +1,446 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../../l10n/rc_localizations.dart';
+import '../../state/files_providers.dart';
+import '../../state/panel_providers.dart';
+import '../error_text.dart';
+import 'file_actions.dart';
+import 'format.dart';
+import 'panel_common.dart';
+import 'processes_tab.dart' show foldForSearch;
+
+enum FileSort { name, size, date }
+
+/// Klasörler önce; sonra [sort] ölçütü (boyut ve tarih büyükten küçüğe),
+/// eşitlikte ad (Türkçe büyük/küçük harf duyarsız).
+List<FsEntry> sortEntries(List<FsEntry> all, FileSort sort) {
+  int byName(FsEntry a, FsEntry b) =>
+      foldForSearch(a.name).compareTo(foldForSearch(b.name));
+  final out = [...all];
+  out.sort((a, b) {
+    if (a.isDir != b.isDir) return a.isDir ? -1 : 1;
+    final c = switch (sort) {
+      FileSort.name => 0,
+      FileSort.size => a.isDir ? 0 : b.size.compareTo(a.size),
+      FileSort.date => b.modified.compareTo(a.modified),
+    };
+    return c != 0 ? c : byName(a, b);
+  });
+  return out;
+}
+
+/// Yol çubuğu parçaları: `C:\Users\ali` → `C:`, `Users`, `ali` (her biri
+/// tam yoluyla). `/` ayırıcılı yollar da desteklenir.
+List<({String label, String path})> pathCrumbs(String path) {
+  final win = RegExp(r'^[A-Za-z]:\\').hasMatch(path);
+  final sep = win ? r'\' : '/';
+  final head = win ? path.substring(0, 3) : '/';
+  final out = [(label: win ? path.substring(0, 2) : '/', path: head)];
+  var cur = head;
+  for (final part in path.substring(head.length).split(sep)) {
+    if (part.isEmpty) continue;
+    cur = cur.endsWith(sep) ? '$cur$part' : '$cur$sep$part';
+    out.add((label: part, path: cur));
+  }
+  return out;
+}
+
+/// Dosyalar sekmesi: kökler → klasörler, yol çubuğu, sıralama, gizli
+/// dosyalar, yeni klasör, ad değiştirme, (çoklu) silme.
+class FilesTab extends ConsumerStatefulWidget {
+  const FilesTab({
+    super.key,
+    required this.deviceId,
+    required this.caps,
+    this.onDownload,
+  });
+  final String deviceId;
+  final Capabilities? caps;
+
+  /// Verilirse öğe menüsünde "İndir" görünür (aktarım listesi, Task 9).
+  final void Function(String path, FsEntry entry)? onDownload;
+
+  @override
+  ConsumerState<FilesTab> createState() => _FilesTabState();
+}
+
+class _FilesTabState extends ConsumerState<FilesTab> {
+  String? _path; // null: kökler
+  var _sort = FileSort.name;
+  final _selected = <String>{}; // tam yollar
+
+  bool get _canWrite =>
+      widget.caps?.of(Cap.fsWrite) == CapabilityState.available;
+
+  String _join(String dir, String name) => ref
+      .read(agentSessionProvider(widget.deviceId))
+      .requireValue
+      .fsJoin(dir, name);
+
+  void _go(String? path) => setState(() {
+    _path = path;
+    _selected.clear();
+  });
+
+  void _up() {
+    final p = _path;
+    if (p == null) return;
+    final c = pathCrumbs(p);
+    _go(c.length > 1 ? c[c.length - 2].path : null);
+  }
+
+  void _refresh(bool hidden) => ref.invalidate(
+    fsListingProvider((
+      deviceId: widget.deviceId,
+      path: _path!,
+      showHidden: hidden,
+    )),
+  );
+
+  Future<void> _mkdir(bool hidden) async {
+    final l10n = RcLocalizations.of(context);
+    final name = await askFileName(
+      context,
+      title: l10n.filesNewFolder,
+      confirmLabel: l10n.filesCreate,
+    );
+    if (name == null || !mounted) return;
+    final s = ref.read(agentSessionProvider(widget.deviceId)).requireValue;
+    await runAction(
+      context,
+      () => s.fsMkdir(s.fsJoin(_path!, name)),
+      success: l10n.filesFolderCreated,
+    );
+    _refresh(hidden);
+  }
+
+  Future<void> _rename(FsEntry e, bool hidden) async {
+    final l10n = RcLocalizations.of(context);
+    final name = await askFileName(
+      context,
+      title: l10n.filesRename,
+      confirmLabel: l10n.filesSave,
+      initial: e.name,
+    );
+    if (name == null || name == e.name || !mounted) return;
+    final s = ref.read(agentSessionProvider(widget.deviceId)).requireValue;
+    await runAction(
+      context,
+      () => s.fsRename(s.fsJoin(_path!, e.name), name),
+      success: l10n.filesRenamed,
+    );
+    _refresh(hidden);
+  }
+
+  Future<void> _delete(List<String> paths, bool hidden) async {
+    final s = ref.read(agentSessionProvider(widget.deviceId)).requireValue;
+    final names = <String, String>{
+      for (final p in paths) p: pathCrumbs(p).last.label,
+    };
+    await deleteEntries(context, s, paths, (p) => names[p] ?? p);
+    if (!mounted) return;
+    setState(_selected.clear);
+    _refresh(hidden);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final hiddenAsync = ref.watch(showHiddenProvider(widget.deviceId));
+    final hidden = hiddenAsync.value ?? false;
+    return PopScope(
+      canPop: _path == null && _selected.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (_selected.isNotEmpty) {
+          setState(_selected.clear);
+        } else {
+          _up();
+        }
+      },
+      child: Column(
+        children: [
+          if (_selected.isNotEmpty)
+            _selectionBar(l10n, hidden)
+          else
+            _toolbar(l10n, hidden),
+          const Divider(height: 1),
+          Expanded(
+            child: _path == null
+                ? _roots(l10n)
+                : hiddenAsync.hasValue
+                ? _listing(l10n, hidden)
+                : const Center(child: CircularProgressIndicator()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _toolbar(RcLocalizations l10n, bool hidden) {
+    final crumbs = _path == null
+        ? const <({String label, String path})>[]
+        : pathCrumbs(_path!);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.filesUp,
+            icon: const Icon(Icons.arrow_upward),
+            onPressed: _path == null ? null : _up,
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              reverse: true, // derin yollarda son klasör görünür kalır
+              child: Row(
+                children: [
+                  TextButton(
+                    onPressed: () => _go(null),
+                    child: Text(l10n.filesRoots),
+                  ),
+                  for (final c in crumbs) ...[
+                    const Icon(Icons.chevron_right, size: 18),
+                    TextButton(
+                      onPressed: c.path == _path ? null : () => _go(c.path),
+                      child: Text(c.label),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (_path != null && _canWrite)
+            IconButton(
+              tooltip: l10n.filesNewFolder,
+              icon: const Icon(Icons.create_new_folder_outlined),
+              onPressed: () => _mkdir(hidden),
+            ),
+          if (_path != null)
+            PopupMenuButton<FileSort>(
+              tooltip: l10n.filesSort,
+              icon: const Icon(Icons.sort),
+              initialValue: _sort,
+              onSelected: (s) => setState(() => _sort = s),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: FileSort.name,
+                  child: Text(l10n.filesSortName),
+                ),
+                PopupMenuItem(
+                  value: FileSort.size,
+                  child: Text(l10n.filesSortSize),
+                ),
+                PopupMenuItem(
+                  value: FileSort.date,
+                  child: Text(l10n.filesSortDate),
+                ),
+              ],
+            ),
+          PopupMenuButton<String>(
+            tooltip: l10n.filesOptions,
+            icon: const Icon(Icons.tune),
+            onSelected: (v) {
+              if (v == 'hidden') {
+                ref
+                    .read(showHiddenProvider(widget.deviceId).notifier)
+                    .set(!hidden);
+              } else if (v == 'refresh') {
+                if (_path == null) {
+                  ref.invalidate(fsRootsProvider(widget.deviceId));
+                } else {
+                  _refresh(hidden);
+                }
+              }
+            },
+            itemBuilder: (_) => [
+              CheckedPopupMenuItem(
+                value: 'hidden',
+                checked: hidden,
+                child: Text(l10n.filesShowHidden),
+              ),
+              PopupMenuItem(value: 'refresh', child: Text(l10n.refresh)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _selectionBar(RcLocalizations l10n, bool hidden) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+    child: Row(
+      children: [
+        IconButton(
+          tooltip: l10n.filesClearSelection,
+          icon: const Icon(Icons.close),
+          onPressed: () => setState(_selected.clear),
+        ),
+        Expanded(child: Text(l10n.filesSelected(_selected.length))),
+        IconButton(
+          tooltip: l10n.filesDeleteSelected,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => _delete(_selected.toList(), hidden),
+        ),
+      ],
+    ),
+  );
+
+  Widget _roots(RcLocalizations l10n) {
+    final async = ref.watch(fsRootsProvider(widget.deviceId));
+    return switch (async) {
+      AsyncValue(:final value?) => ListView(
+        children: [
+          for (final r in value.roots)
+            ListTile(
+              leading: Icon(switch (r.kind) {
+                FsRootKind.drive => Icons.storage,
+                FsRootKind.desktop => Icons.desktop_windows_outlined,
+                FsRootKind.documents => Icons.description_outlined,
+                FsRootKind.downloads => Icons.download_outlined,
+                FsRootKind.other => Icons.folder_outlined,
+              }),
+              title: Text(r.label),
+              subtitle: Text(
+                r.totalBytes != null && r.freeBytes != null
+                    ? l10n.filesDriveSpace(
+                        formatBytes(r.freeBytes!),
+                        formatBytes(r.totalBytes!),
+                      )
+                    : r.path,
+              ),
+              onTap: () => _go(r.path),
+            ),
+        ],
+      ),
+      AsyncError(:final error) => _message(_listError(l10n, error)),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+
+  String _listError(RcLocalizations l10n, Object e) => switch (e) {
+    RcRemoteException(code: RcErrorCode.permissionDenied) =>
+      l10n.filesErrPermission,
+    RcRemoteException(code: RcErrorCode.notFound) => l10n.filesErrNotFound,
+    _ => describeError(l10n, e),
+  };
+
+  Widget _message(String text) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(text, textAlign: TextAlign.center),
+    ),
+  );
+
+  Widget _listing(RcLocalizations l10n, bool hidden) {
+    final async = ref.watch(
+      fsListingProvider((
+        deviceId: widget.deviceId,
+        path: _path!,
+        showHidden: hidden,
+      )),
+    );
+    return switch (async) {
+      AsyncValue(:final value?) => _entries(l10n, value, hidden),
+      AsyncError(:final error) => _message(_listError(l10n, error)),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+
+  Widget _entries(RcLocalizations l10n, FsListing listing, bool hidden) {
+    final items = sortEntries(listing.entries, _sort);
+    final dates = DateFormat('dd.MM.yyyy HH:mm');
+    final menu = _canWrite || widget.onDownload != null;
+    return Column(
+      children: [
+        if (listing.truncated)
+          MaterialBanner(
+            content: Text(l10n.filesTruncated),
+            actions: const [SizedBox.shrink()],
+          ),
+        Expanded(
+          child: items.isEmpty
+              ? _message(l10n.filesEmpty)
+              : ListView.builder(
+                  itemCount: items.length,
+                  itemBuilder: (_, i) {
+                    final e = items[i];
+                    final path = _join(listing.path, e.name);
+                    final selected = _selected.contains(path);
+                    final when = dates.format(e.modified.toLocal());
+                    return ListTile(
+                      dense: true,
+                      selected: selected,
+                      leading: Icon(
+                        selected
+                            ? Icons.check_circle
+                            : e.isDir
+                            ? (e.isLink
+                                  ? Icons.folder_special_outlined
+                                  : Icons.folder_outlined)
+                            : (e.isLink
+                                  ? Icons.link
+                                  : Icons.insert_drive_file_outlined),
+                      ),
+                      title: Text(e.name),
+                      subtitle: Text(
+                        e.isDir ? when : '${formatBytes(e.size)} · $when',
+                      ),
+                      onTap: () {
+                        if (_selected.isNotEmpty) {
+                          setState(
+                            () => selected
+                                ? _selected.remove(path)
+                                : _selected.add(path),
+                          );
+                        } else if (e.isDir) {
+                          _go(path);
+                        }
+                      },
+                      onLongPress: _canWrite
+                          ? () => setState(
+                              () => selected
+                                  ? _selected.remove(path)
+                                  : _selected.add(path),
+                            )
+                          : null,
+                      trailing: menu && _selected.isEmpty
+                          ? PopupMenuButton<String>(
+                              icon: const Icon(Icons.more_vert),
+                              onSelected: (v) => switch (v) {
+                                'download' => widget.onDownload!(path, e),
+                                'rename' => _rename(e, hidden),
+                                'delete' => _delete([path], hidden),
+                                _ => null,
+                              },
+                              itemBuilder: (_) => [
+                                if (widget.onDownload != null && !e.isDir)
+                                  PopupMenuItem(
+                                    value: 'download',
+                                    child: Text(l10n.filesDownload),
+                                  ),
+                                if (_canWrite) ...[
+                                  PopupMenuItem(
+                                    value: 'rename',
+                                    child: Text(l10n.filesRename),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text(l10n.filesDelete),
+                                  ),
+                                ],
+                              ],
+                            )
+                          : null,
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}

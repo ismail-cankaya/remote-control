@@ -10,6 +10,7 @@ export 'src/screens/sas_dialog.dart';
 export 'src/state/agent_discovery.dart';
 export 'src/state/agent_gateway.dart';
 export 'src/state/agent_session.dart';
+export 'src/state/files_providers.dart';
 export 'src/state/paired_agent_store.dart';
 export 'src/state/panel_providers.dart';
 export 'src/state/providers.dart';

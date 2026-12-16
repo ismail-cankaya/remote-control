@@ -82,6 +82,9 @@ const allCaps = [
   Cap.processKill,
   Cap.audioVolume,
   Cap.audioMedia,
+  Cap.fsRead,
+  Cap.fsWrite,
+  Cap.fsRecycle,
 ];
 
 const sessionCaps = {
@@ -89,6 +92,7 @@ const sessionCaps = {
   Cap.powerLock,
   Cap.audioVolume,
   Cap.audioMedia,
+  Cap.fsRecycle,
 };
 
 /// [session] false ise oturum gerektirenler no_session; [except] unsupported.
@@ -120,6 +124,54 @@ SystemInfo sampleSys({BatteryInfo? battery, String? window}) => SystemInfo(
   activeWindow: window,
 );
 
+FsEntry fsFile(
+  String name, {
+  int size = 100,
+  DateTime? modified,
+  bool hidden = false,
+}) => FsEntry(
+  name: name,
+  type: FsEntryType.file,
+  size: size,
+  modified: modified ?? DateTime.utc(2026, 1, 1),
+  hidden: hidden,
+  readOnly: false,
+);
+
+FsEntry fsDir(String name, {DateTime? modified}) => FsEntry(
+  name: name,
+  type: FsEntryType.dir,
+  size: 0,
+  modified: modified ?? DateTime.utc(2025, 6, 1),
+  hidden: false,
+  readOnly: false,
+);
+
+/// Sahte ajandaki klasör ağacı: yol → girdiler (`fsErrors`'taki yol hata verir).
+Map<String, List<FsEntry>> sampleTree() => {
+  r'C:\': [
+    fsDir('Users'),
+    fsDir('Zeta'),
+    fsDir('Gizli'),
+    fsFile('pagefile.sys', size: 1 << 30, hidden: true),
+    fsFile('b.txt', size: 5000, modified: DateTime.utc(2026, 1, 2)),
+    fsFile('a.txt', size: 200, modified: DateTime.utc(2026, 3, 1)),
+  ],
+  r'C:\Users': [fsDir('ali'), fsDir('Büyük')],
+  r'C:\Users\ali': [],
+  r'C:\Users\Büyük': [fsFile('1.bin')],
+  r'C:\Zeta': [],
+};
+
+class FakeFilePrefs implements FilePrefsStore {
+  final hidden = <String, bool>{};
+  @override
+  Future<bool> showHidden(String deviceId) async => hidden[deviceId] ?? false;
+  @override
+  Future<void> setShowHidden(String deviceId, bool value) async =>
+      hidden[deviceId] = value;
+}
+
 class FakeAgentSession implements AgentSession {
   FakeAgentSession({
     Capabilities? capabilities,
@@ -146,6 +198,111 @@ class FakeAgentSession implements AgentSession {
   /// Verilirse yalnız `cancelPower` bu hatayı fırlatır.
   Object? cancelError;
   final changes = StreamController<Capabilities>.broadcast();
+
+  // Dosyalar
+  Map<String, List<FsEntry>> tree = sampleTree();
+  Map<String, Object> fsErrors = {
+    r'C:\Gizli': const RcRemoteException(
+      'permission_denied',
+      'Bu konuma erişim yasak',
+    ),
+  };
+  Set<String> truncated = {r'C:\Users\Büyük'};
+
+  /// true ise Geri Dönüşüm Kutusu'na silme oturum yok hatası verir.
+  var recycleNoSession = false;
+
+  /// Bu yollar silinirken başarısız olur (yol → kod).
+  Map<String, String> deleteFailures = {};
+  final roots = const FsRoots(r'\', [
+    FsRoot(
+      path: r'C:\',
+      label: 'Yerel Disk (C:)',
+      kind: FsRootKind.drive,
+      totalBytes: 512110190592,
+      freeBytes: 120034123776,
+    ),
+    FsRoot(
+      path: r'C:\Users\ali\Desktop',
+      label: 'Masaüstü',
+      kind: FsRootKind.desktop,
+    ),
+  ]);
+
+  String _parent(String p) {
+    final i = p.lastIndexOf(r'\');
+    return i <= 2 ? p.substring(0, 3) : p.substring(0, i);
+  }
+
+  String _name(String p) => p.substring(p.lastIndexOf(r'\') + 1);
+
+  @override
+  Future<FsRoots> fsRoots() async => roots;
+
+  @override
+  Future<FsListing> fsList(String path, {bool showHidden = false}) async {
+    calls.add('list:$path:$showHidden');
+    final err = fsErrors[path];
+    if (err != null) throw err;
+    final entries = tree[path];
+    if (entries == null) {
+      throw const RcRemoteException('not_found', 'Bulunamadı');
+    }
+    return FsListing(path, [
+      for (final e in entries)
+        if (showHidden || !e.hidden) e,
+    ], truncated: truncated.contains(path));
+  }
+
+  @override
+  Future<void> fsMkdir(String path) async {
+    await _act('mkdir:$path');
+    tree[_parent(path)]!.add(fsDir(_name(path)));
+    tree[path] = [];
+  }
+
+  @override
+  Future<String> fsRename(String path, String newName) async {
+    await _act('rename:$path:$newName');
+    final list = tree[_parent(path)]!;
+    final i = list.indexWhere((e) => e.name == _name(path));
+    final old = list[i];
+    list[i] = FsEntry(
+      name: newName,
+      type: old.type,
+      size: old.size,
+      modified: old.modified,
+      hidden: old.hidden,
+      readOnly: old.readOnly,
+    );
+    return fsJoin(_parent(path), newName);
+  }
+
+  @override
+  Future<List<DeleteResult>> fsDelete(
+    List<String> paths, {
+    bool permanent = false,
+  }) async {
+    await _act('delete:${paths.join('|')}:$permanent');
+    if (!permanent && recycleNoSession) {
+      throw const RcNoSessionException('Kullanıcı oturumu açık değil', {
+        'reason': 'no_session',
+      });
+    }
+    final out = <DeleteResult>[];
+    for (final p in paths) {
+      final code = deleteFailures[p];
+      if (code == null) {
+        tree[_parent(p)]!.removeWhere((e) => e.name == _name(p));
+      }
+      out.add(DeleteResult(p, ok: code == null, code: code));
+    }
+    return out;
+  }
+
+  @override
+  String fsJoin(String dir, String name) =>
+      dir.endsWith(r'\') ? '$dir$name' : '$dir\\$name';
   final _done = Completer<void>();
 
   void drop() {
@@ -295,8 +452,10 @@ Widget app(
   PairedAgentStore? store,
   AgentDiscovery? discovery,
   AgentGateway? gateway,
+  FilePrefsStore? filePrefs,
 }) => ProviderScope(
   overrides: [
+    filePrefsStoreProvider.overrideWithValue(filePrefs ?? FakeFilePrefs()),
     pairedAgentStoreProvider.overrideWithValue(store ?? FakeStore()),
     agentDiscoveryProvider.overrideWithValue(discovery ?? FakeDiscovery()),
     agentGatewayProvider.overrideWithValue(gateway ?? FakeGateway()),

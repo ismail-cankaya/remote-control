@@ -50,6 +50,9 @@ abstract final class Cap {
   static const processKill = 'process.kill';
   static const audioVolume = 'audio.volume';
   static const audioMedia = 'audio.media';
+  static const fsRead = 'fs.read';
+  static const fsWrite = 'fs.write';
+  static const fsRecycle = 'fs.recycle';
 }
 
 enum CapabilityState {

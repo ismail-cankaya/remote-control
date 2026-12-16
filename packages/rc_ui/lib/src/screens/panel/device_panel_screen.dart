@@ -6,11 +6,12 @@ import '../../l10n/rc_localizations.dart';
 import '../../state/panel_providers.dart';
 import '../../state/providers.dart';
 import '../error_text.dart';
+import 'files_tab.dart';
 import 'general_tab.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart';
 
-/// Eşleşmiş bir ajanın kontrol paneli (Genel, İşlemler; bağlantı panel açıkken kalır).
+/// Eşleşmiş bir ajanın kontrol paneli (Genel, İşlemler, Dosyalar; bağlantı panel açıkken kalır).
 class DevicePanelScreen extends ConsumerWidget {
   const DevicePanelScreen({super.key, required this.agent});
   final PairedAgent agent;
@@ -41,9 +42,12 @@ class DevicePanelScreen extends ConsumerWidget {
     // İşlemler sekmesi yalnız ajan `process.list` sunuyorsa (Windows).
     final showProcesses =
         caps?.of(Cap.processList) == CapabilityState.available;
+    // Dosyalar sekmesi yalnız ajan `fs.read` sunuyorsa.
+    final showFiles = caps?.of(Cap.fsRead) == CapabilityState.available;
     final tabs = [
       Tab(text: l10n.panelGeneralTab),
       if (showProcesses) Tab(text: l10n.panelProcessesTab),
+      if (showFiles) Tab(text: l10n.panelFilesTab),
     ];
     return DefaultTabController(
       key: ValueKey(tabs.length),
@@ -66,6 +70,7 @@ class DevicePanelScreen extends ConsumerWidget {
               GeneralTab(agent: agent),
               if (showProcesses)
                 ProcessesTab(deviceId: agent.deviceId, caps: caps),
+              if (showFiles) FilesTab(deviceId: agent.deviceId, caps: caps),
             ],
           ),
           AsyncError(:final error) => _ErrorView(

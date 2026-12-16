@@ -450,4 +450,142 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get processKilled => 'İşlem sonlandırıldı';
+
+  @override
+  String get panelFilesTab => 'Dosyalar';
+
+  @override
+  String get filesRoots => 'Bu bilgisayar';
+
+  @override
+  String get filesUp => 'Üst klasör';
+
+  @override
+  String get filesSort => 'Sırala';
+
+  @override
+  String get filesSortName => 'Ada göre';
+
+  @override
+  String get filesSortSize => 'Boyuta göre';
+
+  @override
+  String get filesSortDate => 'Tarihe göre';
+
+  @override
+  String get filesOptions => 'Seçenekler';
+
+  @override
+  String get filesShowHidden => 'Gizli dosyaları göster';
+
+  @override
+  String get filesNewFolder => 'Yeni klasör';
+
+  @override
+  String get filesCreate => 'Oluştur';
+
+  @override
+  String get filesRename => 'Yeniden adlandır';
+
+  @override
+  String get filesSave => 'Kaydet';
+
+  @override
+  String get filesDelete => 'Sil';
+
+  @override
+  String get filesDownload => 'İndir';
+
+  @override
+  String get filesName => 'Ad';
+
+  @override
+  String get filesNameEmpty => 'Ad boş olamaz';
+
+  @override
+  String get filesNameInvalid =>
+      'Ad şu karakterleri içeremez: \\ / : * ? \" < > |';
+
+  @override
+  String get filesNameTrailing => 'Ad nokta veya boşlukla bitemez';
+
+  @override
+  String filesConfirmDeleteOne(String name) {
+    return '“$name” silinsin mi?';
+  }
+
+  @override
+  String filesConfirmDeleteMany(int count) {
+    return '$count öğe silinsin mi?';
+  }
+
+  @override
+  String get filesDeleteToBin =>
+      'Öğeler PC\'nin Geri Dönüşüm Kutusu\'na taşınır.';
+
+  @override
+  String get filesPermanentTitle => 'Kalıcı olarak silinecek';
+
+  @override
+  String get filesPermanentBody =>
+      'PC\'de açık bir kullanıcı oturumu olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler geri alınamayacak biçimde silinecek.';
+
+  @override
+  String get filesPermanentAction => 'Kalıcı olarak sil';
+
+  @override
+  String get filesDeleted => 'Silindi';
+
+  @override
+  String get filesDeleteFailedTitle => 'Bazı öğeler silinemedi';
+
+  @override
+  String get filesOk => 'Tamam';
+
+  @override
+  String filesSelected(int count) {
+    return '$count seçili';
+  }
+
+  @override
+  String get filesDeleteSelected => 'Seçilenleri sil';
+
+  @override
+  String get filesClearSelection => 'Seçimi kaldır';
+
+  @override
+  String get filesTruncated =>
+      'Klasörde çok fazla öğe var; yalnız ilk 10.000 öğe gösteriliyor.';
+
+  @override
+  String get filesEmpty => 'Klasör boş';
+
+  @override
+  String get filesFolderCreated => 'Klasör oluşturuldu';
+
+  @override
+  String get filesRenamed => 'Ad değiştirildi';
+
+  @override
+  String filesDriveSpace(String free, String total) {
+    return '$free boş / $total';
+  }
+
+  @override
+  String get filesErrPermission => 'Bu klasöre erişim izni yok';
+
+  @override
+  String get filesErrNotFound => 'Klasör bulunamadı';
+
+  @override
+  String get filesCodePermission => 'Erişim izni yok';
+
+  @override
+  String get filesCodeNotFound => 'Bulunamadı';
+
+  @override
+  String get filesCodeUnavailable => 'Şu an yapılamıyor';
+
+  @override
+  String get filesCodeOther => 'Silinemedi';
 }

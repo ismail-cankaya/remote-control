@@ -650,5 +650,196 @@
   "processKilled": "İşlem sonlandırıldı",
   "@processKilled": {
     "description": "İşlem sonlandırma başarılı"
+  },
+  "panelFilesTab": "Dosyalar",
+  "@panelFilesTab": {
+    "description": "Panel sekmesi: dosya gezgini"
+  },
+  "filesRoots": "Bu bilgisayar",
+  "@filesRoots": {
+    "description": "Yol çubuğunun ilk öğesi: sürücüler ve kısayollar"
+  },
+  "filesUp": "Üst klasör",
+  "@filesUp": {
+    "description": "Üst klasöre dön düğmesi"
+  },
+  "filesSort": "Sırala",
+  "@filesSort": {
+    "description": "Sıralama menüsü"
+  },
+  "filesSortName": "Ada göre",
+  "@filesSortName": {
+    "description": "Sıralama: ad"
+  },
+  "filesSortSize": "Boyuta göre",
+  "@filesSortSize": {
+    "description": "Sıralama: boyut (büyükten küçüğe)"
+  },
+  "filesSortDate": "Tarihe göre",
+  "@filesSortDate": {
+    "description": "Sıralama: değişiklik tarihi (yeniden eskiye)"
+  },
+  "filesOptions": "Seçenekler",
+  "@filesOptions": {
+    "description": "Dosyalar seçenek menüsü"
+  },
+  "filesShowHidden": "Gizli dosyaları göster",
+  "@filesShowHidden": {
+    "description": "Gizli dosyaları gösterme seçeneği"
+  },
+  "filesNewFolder": "Yeni klasör",
+  "@filesNewFolder": {
+    "description": "Yeni klasör düğmesi ve penceresi"
+  },
+  "filesCreate": "Oluştur",
+  "@filesCreate": {
+    "description": "Yeni klasör onayı"
+  },
+  "filesRename": "Yeniden adlandır",
+  "@filesRename": {
+    "description": "Ad değiştirme eylemi"
+  },
+  "filesSave": "Kaydet",
+  "@filesSave": {
+    "description": "Ad değiştirme onayı"
+  },
+  "filesDelete": "Sil",
+  "@filesDelete": {
+    "description": "Silme eylemi"
+  },
+  "filesDownload": "İndir",
+  "@filesDownload": {
+    "description": "İndirme eylemi"
+  },
+  "filesName": "Ad",
+  "@filesName": {
+    "description": "Ad alanı etiketi"
+  },
+  "filesNameEmpty": "Ad boş olamaz",
+  "@filesNameEmpty": {
+    "description": "Geçersiz ad: boş"
+  },
+  "filesNameInvalid": "Ad şu karakterleri içeremez: \\ / : * ? \" < > |",
+  "@filesNameInvalid": {
+    "description": "Geçersiz ad: yasak karakter"
+  },
+  "filesNameTrailing": "Ad nokta veya boşlukla bitemez",
+  "@filesNameTrailing": {
+    "description": "Geçersiz ad: sonda nokta/boşluk"
+  },
+  "filesConfirmDeleteOne": "“{name}” silinsin mi?",
+  "@filesConfirmDeleteOne": {
+    "description": "Tek öğe silme onayı",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "filesConfirmDeleteMany": "{count} öğe silinsin mi?",
+  "@filesConfirmDeleteMany": {
+    "description": "Çok öğe silme onayı",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesDeleteToBin": "Öğeler PC'nin Geri Dönüşüm Kutusu'na taşınır.",
+  "@filesDeleteToBin": {
+    "description": "Silme onayı açıklaması"
+  },
+  "filesPermanentTitle": "Kalıcı olarak silinecek",
+  "@filesPermanentTitle": {
+    "description": "Oturum yokken ikinci onay başlığı"
+  },
+  "filesPermanentBody": "PC'de açık bir kullanıcı oturumu olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler geri alınamayacak biçimde silinecek.",
+  "@filesPermanentBody": {
+    "description": "Oturum yokken ikinci onay açıklaması"
+  },
+  "filesPermanentAction": "Kalıcı olarak sil",
+  "@filesPermanentAction": {
+    "description": "Kalıcı silme onay düğmesi"
+  },
+  "filesDeleted": "Silindi",
+  "@filesDeleted": {
+    "description": "Silme başarılı"
+  },
+  "filesDeleteFailedTitle": "Bazı öğeler silinemedi",
+  "@filesDeleteFailedTitle": {
+    "description": "Kısmi silme hatası penceresi"
+  },
+  "filesOk": "Tamam",
+  "@filesOk": {
+    "description": "Bilgi penceresini kapatma"
+  },
+  "filesSelected": "{count} seçili",
+  "@filesSelected": {
+    "description": "Seçili öğe sayısı",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filesDeleteSelected": "Seçilenleri sil",
+  "@filesDeleteSelected": {
+    "description": "Seçili öğeleri silme düğmesi"
+  },
+  "filesClearSelection": "Seçimi kaldır",
+  "@filesClearSelection": {
+    "description": "Seçimden çıkma düğmesi"
+  },
+  "filesTruncated": "Klasörde çok fazla öğe var; yalnız ilk 10.000 öğe gösteriliyor.",
+  "@filesTruncated": {
+    "description": "Kesilmiş liste uyarısı"
+  },
+  "filesEmpty": "Klasör boş",
+  "@filesEmpty": {
+    "description": "Boş klasör"
+  },
+  "filesFolderCreated": "Klasör oluşturuldu",
+  "@filesFolderCreated": {
+    "description": "Klasör oluşturma başarılı"
+  },
+  "filesRenamed": "Ad değiştirildi",
+  "@filesRenamed": {
+    "description": "Ad değiştirme başarılı"
+  },
+  "filesDriveSpace": "{free} boş / {total}",
+  "@filesDriveSpace": {
+    "description": "Sürücü boş alanı",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "filesErrPermission": "Bu klasöre erişim izni yok",
+  "@filesErrPermission": {
+    "description": "Klasör listelenemedi: izin yok"
+  },
+  "filesErrNotFound": "Klasör bulunamadı",
+  "@filesErrNotFound": {
+    "description": "Klasör listelenemedi: yok"
+  },
+  "filesCodePermission": "Erişim izni yok",
+  "@filesCodePermission": {
+    "description": "Silinemeyen öğe nedeni: izin"
+  },
+  "filesCodeNotFound": "Bulunamadı",
+  "@filesCodeNotFound": {
+    "description": "Silinemeyen öğe nedeni: yok"
+  },
+  "filesCodeUnavailable": "Şu an yapılamıyor",
+  "@filesCodeUnavailable": {
+    "description": "Silinemeyen öğe nedeni: kullanılamıyor"
+  },
+  "filesCodeOther": "Silinemedi",
+  "@filesCodeOther": {
+    "description": "Silinemeyen öğe nedeni: diğer"
   }
 }

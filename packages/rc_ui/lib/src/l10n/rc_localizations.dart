@@ -876,6 +876,258 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'İşlem sonlandırıldı'**
   String get processKilled;
+
+  /// Panel sekmesi: dosya gezgini
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar'**
+  String get panelFilesTab;
+
+  /// Yol çubuğunun ilk öğesi: sürücüler ve kısayollar
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayar'**
+  String get filesRoots;
+
+  /// Üst klasöre dön düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Üst klasör'**
+  String get filesUp;
+
+  /// Sıralama menüsü
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırala'**
+  String get filesSort;
+
+  /// Sıralama: ad
+  ///
+  /// In tr, this message translates to:
+  /// **'Ada göre'**
+  String get filesSortName;
+
+  /// Sıralama: boyut (büyükten küçüğe)
+  ///
+  /// In tr, this message translates to:
+  /// **'Boyuta göre'**
+  String get filesSortSize;
+
+  /// Sıralama: değişiklik tarihi (yeniden eskiye)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarihe göre'**
+  String get filesSortDate;
+
+  /// Dosyalar seçenek menüsü
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçenekler'**
+  String get filesOptions;
+
+  /// Gizli dosyaları gösterme seçeneği
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizli dosyaları göster'**
+  String get filesShowHidden;
+
+  /// Yeni klasör düğmesi ve penceresi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni klasör'**
+  String get filesNewFolder;
+
+  /// Yeni klasör onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur'**
+  String get filesCreate;
+
+  /// Ad değiştirme eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden adlandır'**
+  String get filesRename;
+
+  /// Ad değiştirme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get filesSave;
+
+  /// Silme eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get filesDelete;
+
+  /// İndirme eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'İndir'**
+  String get filesDownload;
+
+  /// Ad alanı etiketi
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get filesName;
+
+  /// Geçersiz ad: boş
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad boş olamaz'**
+  String get filesNameEmpty;
+
+  /// Geçersiz ad: yasak karakter
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad şu karakterleri içeremez: \\ / : * ? \" < > |'**
+  String get filesNameInvalid;
+
+  /// Geçersiz ad: sonda nokta/boşluk
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad nokta veya boşlukla bitemez'**
+  String get filesNameTrailing;
+
+  /// Tek öğe silme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” silinsin mi?'**
+  String filesConfirmDeleteOne(String name);
+
+  /// Çok öğe silme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} öğe silinsin mi?'**
+  String filesConfirmDeleteMany(int count);
+
+  /// Silme onayı açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğeler PC\'nin Geri Dönüşüm Kutusu\'na taşınır.'**
+  String get filesDeleteToBin;
+
+  /// Oturum yokken ikinci onay başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak silinecek'**
+  String get filesPermanentTitle;
+
+  /// Oturum yokken ikinci onay açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de açık bir kullanıcı oturumu olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler geri alınamayacak biçimde silinecek.'**
+  String get filesPermanentBody;
+
+  /// Kalıcı silme onay düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı olarak sil'**
+  String get filesPermanentAction;
+
+  /// Silme başarılı
+  ///
+  /// In tr, this message translates to:
+  /// **'Silindi'**
+  String get filesDeleted;
+
+  /// Kısmi silme hatası penceresi
+  ///
+  /// In tr, this message translates to:
+  /// **'Bazı öğeler silinemedi'**
+  String get filesDeleteFailedTitle;
+
+  /// Bilgi penceresini kapatma
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get filesOk;
+
+  /// Seçili öğe sayısı
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} seçili'**
+  String filesSelected(int count);
+
+  /// Seçili öğeleri silme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilenleri sil'**
+  String get filesDeleteSelected;
+
+  /// Seçimden çıkma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi kaldır'**
+  String get filesClearSelection;
+
+  /// Kesilmiş liste uyarısı
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörde çok fazla öğe var; yalnız ilk 10.000 öğe gösteriliyor.'**
+  String get filesTruncated;
+
+  /// Boş klasör
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör boş'**
+  String get filesEmpty;
+
+  /// Klasör oluşturma başarılı
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör oluşturuldu'**
+  String get filesFolderCreated;
+
+  /// Ad değiştirme başarılı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad değiştirildi'**
+  String get filesRenamed;
+
+  /// Sürücü boş alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'{free} boş / {total}'**
+  String filesDriveSpace(String free, String total);
+
+  /// Klasör listelenemedi: izin yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasöre erişim izni yok'**
+  String get filesErrPermission;
+
+  /// Klasör listelenemedi: yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör bulunamadı'**
+  String get filesErrNotFound;
+
+  /// Silinemeyen öğe nedeni: izin
+  ///
+  /// In tr, this message translates to:
+  /// **'Erişim izni yok'**
+  String get filesCodePermission;
+
+  /// Silinemeyen öğe nedeni: yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Bulunamadı'**
+  String get filesCodeNotFound;
+
+  /// Silinemeyen öğe nedeni: kullanılamıyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an yapılamıyor'**
+  String get filesCodeUnavailable;
+
+  /// Silinemeyen öğe nedeni: diğer
+  ///
+  /// In tr, this message translates to:
+  /// **'Silinemedi'**
+  String get filesCodeOther;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

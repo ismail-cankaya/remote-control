@@ -147,9 +147,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Produces:** `fsListingProvider.family((deviceId, path, showHidden))`; sekme yalnız `fs.read` yeteneği varsa; kökler → klasör → üst klasöre dön, yol çubuğu (breadcrumb); sıralama ad / boyut / tarih (klasörler önce); "Gizli dosyaları göster" (varsayılan kapalı, cihaz başına hatırlanır); uzun basma/menü: yeniden adlandır, sil, indir; "Yeni klasör"; çoklu seçim + sil.
 
-- [ ] **Adım 1: Başarısız widget testleri** (sahte oturum): `roots then navigate into folder and back`, `sort by size keeps folders first`, `hidden files toggle`, `mkdir validates name and refreshes`, `rename rejects separators`, `delete asks confirmation and recycles`, `delete without session offers permanent delete` (ikinci onay "Kalıcı olarak silinecek"), `partial delete failures listed`, `forbidden folder shows permission message`, `truncated listing shows warning`, `files tab hidden without fs.read`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze` → PASS/temiz.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): dosyalar sekmesi — gezinme, klasör, ad değiştirme, silme`
+- [x] **Adım 1: Başarısız widget testleri** (sahte oturum): `roots then navigate into folder and back`, `sort by size keeps folders first`, `hidden files toggle`, `mkdir validates name and refreshes`, `rename rejects separators`, `delete asks confirmation and recycles`, `delete without session offers permanent delete` (ikinci onay "Kalıcı olarak silinecek"), `partial delete failures listed`, `forbidden folder shows permission message`, `truncated listing shows warning`, `files tab hidden without fs.read`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze` → PASS/temiz.
+- [x] **Adım 5: Commit** — `feat(rc_ui): dosyalar sekmesi — gezinme, klasör, ad değiştirme, silme`
 
 ### Task 9: `rc_ui` — aktarım listesi
 

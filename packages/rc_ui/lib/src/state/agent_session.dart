@@ -25,15 +25,30 @@ abstract class AgentSession {
   Future<AudioState> setVolume(int volume);
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
+
+  // Dosyalar (protocol/README.md §5.8)
+  Future<FsRoots> fsRoots();
+  Future<FsListing> fsList(String path, {bool showHidden = false});
+  Future<void> fsMkdir(String path);
+  Future<String> fsRename(String path, String newName);
+
+  /// Geri Dönüşüm Kutusu'na ([permanent] false) veya kalıcı siler; oturum
+  /// yoksa geri dönüşüm [RcNoSessionException] verir.
+  Future<List<DeleteResult>> fsDelete(
+    List<String> paths, {
+    bool permanent = false,
+  });
+  String fsJoin(String dir, String name);
   Future<void> close();
 }
 
 /// `rc_core` bağlantısı üzerinde gerçek uygulama.
 class RcAgentSession implements AgentSession {
-  RcAgentSession(this._c, this.info) : _pc = PcControl(_c);
+  RcAgentSession(this._c, this.info) : _pc = PcControl(_c), _fs = FsClient(_c);
 
   final RcConnection _c;
   final PcControl _pc;
+  final FsClient _fs;
   @override
   final DeviceInfo info;
 
@@ -76,6 +91,23 @@ class RcAgentSession implements AgentSession {
   Future<AudioState> setMuted(bool muted) => _pc.setMuted(muted);
   @override
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
+  @override
+  Future<FsRoots> fsRoots() => _fs.roots();
+  @override
+  Future<FsListing> fsList(String path, {bool showHidden = false}) =>
+      _fs.list(path, showHidden: showHidden);
+  @override
+  Future<void> fsMkdir(String path) => _fs.mkdir(path);
+  @override
+  Future<String> fsRename(String path, String newName) =>
+      _fs.rename(path, newName);
+  @override
+  Future<List<DeleteResult>> fsDelete(
+    List<String> paths, {
+    bool permanent = false,
+  }) => _fs.delete(paths, permanent: permanent);
+  @override
+  String fsJoin(String dir, String name) => _fs.join(dir, name);
   @override
   Future<void> close() => _c.close();
 }

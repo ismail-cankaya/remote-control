@@ -22,10 +22,11 @@
   lib/src/state/paired_agent_store.dart  # PairedAgentStore / SecurePairedAgentStore
   lib/src/state/agent_discovery.dart     # DiscoveredAgent / BonsoirAgentDiscovery
   lib/src/state/agent_gateway.dart       # AgentGateway / SasSession / RcAgentGateway
-  lib/src/state/agent_session.dart       # AgentSession / RcAgentSession (panel bağlantısı)
+  lib/src/state/agent_session.dart       # AgentSession / RcAgentSession (panel bağlantısı; PcControl + FsClient)
+  lib/src/state/files_providers.dart     # FilePrefsStore, showHidden, fsRoots/fsListing sağlayıcıları
   lib/src/state/panel_providers.dart     # oturum, yetenek, sistem bilgisi, güç, ses sağlayıcıları
   lib/src/screens/                  # devices, add_device, sas_dialog, client_name_dialog, error_text
-  lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, processes_tab, power/audio/system bölümleri
+  lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, processes_tab, files_tab + file_actions, power/audio/system bölümleri
   l10n.yaml                         # gen-l10n ayarları
   test/fakes.dart                   # sahte depo/keşif/kapı + test uygulaması
   test/*_test.dart                  # widget ve durum testleri
@@ -60,6 +61,7 @@
 - **`systemInfoProvider(deviceId)`** — yalnız dinleyen varken `kSystemInfoInterval` (3 sn) aralıkla `system.info` yoklar; önceki istek bitmeden yenisini göndermez. Panel kapanınca zamanlayıcı durur.
 - **`powerStateProvider` / `audioProvider`** — `FutureProvider`; güç eylemlerinden sonra `ref.invalidate` ile yenilenir.
 - **`processesProvider(deviceId)`** — açılışta, "Yenile" düğmesiyle ve sonlandırmadan sonra (`ref.invalidate`); yenilenirken eski liste görünür kalır.
+- **Dosyalar (`files_providers.dart`, Faz 3):** `filePrefsStoreProvider` (varsayılan `SecureFilePrefsStore`, anahtar `rc.files.showHidden.v1.<deviceId>`; ayrı tutulur ki `PairedAgentStore` uygulayanlar değişmesin), `showHiddenProvider(deviceId)` (varsayılan kapalı), `fsRootsProvider(deviceId)`, `fsListingProvider((deviceId, path, showHidden))` — işlemlerden sonra `ref.invalidate`. `AgentSession` `fsRoots/fsList/fsMkdir/fsRename/fsDelete/fsJoin` ile `FsClient`'a iletir.
 - **`BonsoirAgentDiscovery`** — `_rcontrol._tcp`; bulunan hizmet çözülür, `toAgent` TXT'yi doğrular (`v=1`, `id`, 64 hex `fp`, adres, port); IPv4 adres tercih edilir. Keşif başlatılamazsa boş liste (elle ekleme çalışır).
 
 ### Ekranlar (`lib/src/screens/`)
@@ -72,6 +74,8 @@
   - **Güç** (`power_section.dart`): kapat/yeniden başlat → onay penceresi (Hemen / 30 sn / 1 dk / 5 dk, "Açık uygulamaları zorla kapat" varsayılan kapalı); uyku/hazırda beklet → "telefondan uyandıramazsınız" uyarılı onay; oturumu kapat → zorla seçenekli onay; kilit onaysız. Her düğme yeteneğe göre etkin.
   - **Ses** (`audio_section.dart`): seviye kaydırıcısı (bırakınca `audio.set`), sessiz düğmesi, medya tuşları; oturum yoksa yalnız gerekçe.
   - **İşlemler** (`processes_tab.dart`): İşlemci/Bellek sıralaması (azalan), ad araması (`foldForSearch`: büyük/küçük harf ve Türkçe `İ/I/ı/i` duyarsız), onaylı "Sonlandır" (yalnız `process.kill` kullanılabilirken; listedeki ad da gönderilir, PID başka işleme geçtiyse ajan reddeder); korunan işlemde ajanın Türkçe mesajı gösterilir.
+  - **Dosyalar** (`files_tab.dart`, Faz 3): yalnız `fs.read` kullanılabilirken. Kökler (`fsRootsProvider`; sürücüde boş/toplam alan) → klasör (`fsListingProvider((deviceId, path, showHidden))`); "Üst klasör" düğmesi, sistem geri tuşu (`PopScope`) ve yol çubuğu (`pathCrumbs`: `C:\Users\ali` → `C:` › `Users` › `ali`; `/` ayırıcılı yollar da) ile geri dönüş. Sıralama `sortEntries`: klasörler (ve klasöre giden bağlar) önce; ad (Türkçe duyarsız) / boyut / tarih (büyükten küçüğe), eşitlikte ad. "Gizli dosyaları göster" (`showHiddenProvider`, cihaz başına `FilePrefsStore`'da). Kesilmiş listede (10 000) uyarı bandı. İzin yok / bulunamadı için ayrı mesaj. Yazma işlemleri (yeni klasör, öğe menüsü: yeniden adlandır, sil; uzun basma ile çoklu seçim + "Seçilenleri sil") yalnız `fs.write` varken. `onDownload` verilirse menüde "İndir" (Task 9).
+  - **Dosya işlemleri** (`file_actions.dart`): `validateFileName` (boş, `\ / : * ? " < > |`, denetim karakterleri, `.`/`..`, sonda nokta/boşluk) — geçersiz adda pencere kapanmaz; `askFileName` uzantıdan önceki kısmı seçili açar. `deleteEntries`: onay → Geri Dönüşüm Kutusu; `RcNoSessionException` gelirse ikinci onay ("Kalıcı olarak silinecek") → `permanent: true`; başarısız yollar nedenleriyle ("Erişim izni yok"…) listelenir.
   - **Sistem** (`system_cards.dart`): işlemci, bellek, diskler, ağ hızı, açık kalma süresi, pil, etkin pencere. Biçimlendirme `format.dart`: 1024 tabanlı, ondalık virgül (`12,0 GB`).
 - **Ortak panel parçaları** (`panel_common.dart`): `PanelSection` (başlıklı kart), `confirmDialog` (onay penceresi, onaylanırsa true), `runAction` (eylemi çalıştırır; başarıda isteğe bağlı bilgi mesajı, hatada `describeActionError` ile Türkçe açıklama).
 - **`showClientNameDialog`** (`client_name_dialog.dart`) — "Bu cihazın adı": mevcut adla dolu metin kutusu; kaydet `clientNameProvider.set` (boş ad kabul edilmez, en fazla 64 karakter).
@@ -90,3 +94,4 @@
 | 2026-12-11 | Faz 2 / Task 10 | İşlemler sekmesi (sıralama, Türkçe duyarsız arama, onaylı sonlandırma); "Bu cihazın adı" ayarı ve clientIdentityProvider |
 | 2026-12-11 | Faz 2 / Son inceleme | Sonlandırmada ad gönderilir; başarısız iptalde yanıltıcı mesaj yok |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | `panel_common.dart` ve `client_name_dialog.dart` açıklamaları eklendi |
+| 2026-12-16 | Faz 3 / Task 8 | Dosyalar sekmesi (gezinme, yol çubuğu, sıralama, gizliler, yeni klasör, ad değiştirme, onaylı/kalıcı/çoklu silme); `FilePrefsStore`, `AgentSession.fs*` |
