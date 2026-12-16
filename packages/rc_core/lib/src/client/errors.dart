@@ -20,6 +20,16 @@ final class RcRemoteException extends RcClientException {
   String toString() => 'RcRemoteException($code: $message)';
 }
 
+/// Ajan isteği kullanıcı oturumu olmadığı için yapamadı (`unavailable` +
+/// `data.reason: "no_session"`); ör. Geri Dönüşüm Kutusu'na silme.
+final class RcNoSessionException extends RcRemoteException {
+  const RcNoSessionException(String message, [Object? data])
+    : super('unavailable', message, data);
+
+  @override
+  String toString() => 'RcNoSessionException($message)';
+}
+
 /// İstek süresinde yanıt gelmedi.
 final class RcTimeoutException extends RcClientException {
   const RcTimeoutException(this.method);

@@ -4,6 +4,8 @@ library;
 export 'src/client/admin_client.dart';
 export 'src/client/connection.dart';
 export 'src/client/errors.dart';
+export 'src/client/fs_client.dart';
+export 'src/client/fs_models.dart';
 export 'src/client/hello.dart';
 export 'src/client/paired_agent.dart';
 export 'src/client/pairing_client.dart';

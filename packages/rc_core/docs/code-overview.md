@@ -3,7 +3,7 @@
 ## Özet
 
 - **Ne yapar:** Kumanda uygulamalarının (`desktop-app`, `mobile-app`) ajanlarla konuşmak için kullandığı ortak Dart katmanı. Arayüz içermez; Flutter'a bağımlı değildir (saf Dart).
-- **Şu anki kapsam (Faz 2):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi, PC kontrol istemcisi (`PcControl`: güç, sistem bilgisi, işlemler, ses, yetenekler).
+- **Şu anki kapsam (Faz 2):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi, PC kontrol istemcisi (`PcControl`: güç, sistem bilgisi, işlemler, ses, yetenekler); Faz 3: dosya işlemleri istemcisi (`FsClient`).
 - **Çalıştırma:**
   ```powershell
   cd packages/rc_core
@@ -29,6 +29,8 @@
   lib/src/client/pairing_client.dart # pairWithQr, SasPairing
   lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
   lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları
+  lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
+  lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
   lib/src/client/pc_models.dart    # Capabilities, SystemInfo, ProcessInfo, AudioState…
   test/client/*_test.dart          # bağlantı, eşleştirme, URI, yönetim ve PC kontrol testleri (sahte ajanla)
   test/pairing/sas_test.dart       # SAS vektörleri
@@ -106,6 +108,12 @@
 - Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
+### `src/client/fs_client.dart`, `fs_models.dart` — dosya işlemleri (Faz 3)
+- `FsClient(RcConnection)`: `roots()` → `FsRoots(separator, roots)` (bilinmeyen `kind` → `FsRootKind.other`; boyutlar yalnız sürücülerde), `list(path, {showHidden=false})` → `FsListing(path, entries, truncated)`, `stat(path)` → `FsEntry` (`path` dolu), `mkdir`, `rename(path, newName)` → yeni tam yol, `delete(paths, {permanent=false})` → yol başına `DeleteResult(path, ok, code?)`.
+- `FsEntry.isDir` klasörü ve klasöre giden bağlantıyı kapsar; `isLink` bağlantı. Bilinmeyen `type` → `RcProtocolMismatchException` (sessizce dosya sayılmaz).
+- `unavailable` + `data.reason: "no_session"` → `RcNoSessionException` (`RcRemoteException`'ın alt türü; arayüz kalıcı silmeyi sorar). Diğer hatalar `RcRemoteException` olarak aynen.
+- `join(dir, name)`: ayırıcı yolun biçiminden (`C:\…` → `\`, `/…` → `/`), belli değilse son `roots()` yanıtından.
+
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
@@ -124,3 +132,4 @@
 | 2026-12-11 | Faz 2 / Son inceleme | killProcess listede görülen adı gönderir |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Kapsam Faz 2'ye güncellendi; dosya bazlı klasör haritası, uygulama akışı, `RpcChannel` bölümü; vektör sayıları düzeltildi (20/21) |
 | 2026-12-16 | Faz 3 / Task 1 | `notFound`, `conflict`, `RcErrorCode.all`; README §3 eşleşme testi; vektör sayısı 26 |
+| 2026-12-16 | Faz 3 / Task 6 | `FsClient` ve dosya modelleri; `RcNoSessionException` |

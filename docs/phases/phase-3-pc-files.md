@@ -127,9 +127,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Produces:** `FsRoot`, `FsEntry` (`isDir`, `isLink`), `FsListing`, `DeleteResult`; `class FsClient { FsClient(RcConnection c); Future<FsRoots> roots(); Future<FsListing> list(String path, {bool showHidden = false}); Future<FsEntry> stat(String path); Future<void> mkdir(String path); Future<String> rename(String path, String newName); Future<List<DeleteResult>> delete(List<String> paths, {bool permanent = false}); String join(String dir, String name); }` — `unavailable` + `no_session` → `RcNoSessionException`; yanlış tipli yanıt → `RcProtocolMismatchException`.
 
-- [ ] **Adım 1: Başarısız testler** (sahte ajan): her metodun parametreleri ve ayrıştırması, `join` (`C:\` + `a` → `C:\a`; `C:\x` + `a` → `C:\x\a`; `/` ayırıcı), yeni hata kodları, `RcNoSessionException`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test`, `dart analyze` → PASS/temiz.
-- [ ] **Adım 5: Commit** — `feat(rc_core): dosya işlemleri istemcisi`
+- [x] **Adım 1: Başarısız testler** (sahte ajan): her metodun parametreleri ve ayrıştırması, `join` (`C:\` + `a` → `C:\a`; `C:\x` + `a` → `C:\x\a`; `/` ayırıcı), yeni hata kodları, `RcNoSessionException`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test`, `dart analyze` → PASS/temiz.
+- [x] **Adım 5: Commit** — `feat(rc_core): dosya işlemleri istemcisi`
 
 ### Task 7: `rc_core` — `TransferClient` (devam ettirilebilir indirme/yükleme)
 
