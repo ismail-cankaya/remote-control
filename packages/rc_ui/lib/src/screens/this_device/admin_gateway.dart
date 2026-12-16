@@ -1,0 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rc_core/rc_core.dart';
+
+/// Bu cihazın ajanının yönetim kanalı: Windows'ta yerel servis (ADR-0019, `RcAdminGateway`),
+/// Android'de platform kanalı (`ChannelAdminGateway`). Uygulama [adminGatewayProvider]'ı
+/// override eder; testlerde sahtesiyle değiştirilir.
+abstract class AdminGateway {
+  Future<PairingOffer> startPairing();
+  Future<void> cancelPairing();
+  Future<void> decide(bool approve);
+  Future<List<PairedClient>> listDevices();
+  Future<void> revoke(String clientId);
+  Stream<RcEvent> get events;
+}
+
+/// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).
+/// Hata durumunda ekran "Yeniden dene" gösterir; yeniden deneme yalnız kullanıcıyla.
+final adminGatewayProvider = FutureProvider<AdminGateway>(
+  (ref) => throw UnimplementedError('adminGatewayProvider uygulamada override edilmeli'),
+  retry: (_, _) => null,
+);
+
+/// Bu cihaza eşleşmiş kumandalar.
+final pairedClientsProvider = FutureProvider.autoDispose<List<PairedClient>>(
+  (ref) async => (await ref.watch(adminGatewayProvider.future)).listDevices(),
+  retry: (_, _) => null,
+);

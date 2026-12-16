@@ -14,7 +14,6 @@ dependencies:
   flutter_riverpod: ^3.5.0
   material_ui: ^1.13.0
   path_provider: ^2.1.6
-  qr_flutter: ^4.1.0
   rc_core:
     path: ../packages/rc_core
   rc_ui:

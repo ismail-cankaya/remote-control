@@ -3,15 +3,20 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
-import 'package:rc_ui/rc_ui.dart';
 
+import '../../l10n/rc_localizations.dart';
+import '../error_text.dart';
+import '../sas_dialog.dart';
 import 'admin_gateway.dart';
 import 'paired_clients_list.dart';
 import 'pairing_offer_card.dart';
 
-/// "Bu cihaz": bu bilgisayarın ajanına telefon eşleştirme, SAS onayı, erişim iptali.
+/// "Bu cihaz": bu cihazın ajanına kumanda eşleştirme, SAS onayı, erişim iptali.
+/// [header] listenin başına eklenir (telefonda ajan aç/kapa ve "İzinler" girişi).
 class ThisDeviceScreen extends ConsumerStatefulWidget {
-  const ThisDeviceScreen({super.key});
+  const ThisDeviceScreen({super.key, this.header});
+
+  final Widget? header;
   @override
   ConsumerState<ThisDeviceScreen> createState() => _ThisDeviceScreenState();
 }
@@ -159,6 +164,7 @@ class _ThisDeviceScreenState extends ConsumerState<ThisDeviceScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (widget.header case final h?) ...[h, const SizedBox(height: 16)],
         if (offer == null)
           Align(
             alignment: Alignment.centerLeft,

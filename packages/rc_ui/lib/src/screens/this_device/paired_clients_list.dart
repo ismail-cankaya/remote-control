@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rc_ui/rc_ui.dart';
 
+import '../../l10n/rc_localizations.dart';
+import '../error_text.dart';
 import 'admin_gateway.dart';
 
 String _time(DateTime t) {

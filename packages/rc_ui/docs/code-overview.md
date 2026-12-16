@@ -27,9 +27,11 @@
   lib/src/state/transfers.dart           # aktarım kuyruğu: TransferGateway, DownloadSink, UploadSource, transfersProvider
   lib/src/state/panel_providers.dart     # oturum, yetenek, sistem bilgisi, güç, ses sağlayıcıları
   lib/src/screens/                  # devices, add_device, sas_dialog, client_name_dialog, error_text
+  lib/src/screens/this_device/      # "Bu cihaz": admin_gateway (arayüz + sağlayıcılar), this_device_screen, pairing_offer_card, paired_clients_list
   lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, processes_tab, files_tab + file_actions + transfers_sheet, power/audio/system bölümleri
   l10n.yaml                         # gen-l10n ayarları
   test/fakes.dart                   # sahte depo/keşif/kapı + test uygulaması
+  test/fake_admin.dart              # AdminGateway sahtesi: çağrıları kaydeder, olay yayınlar
   test/*_test.dart                  # widget ve durum testleri
   ```
 
@@ -81,6 +83,11 @@
   - **Aktarımlar** (`transfers_sheet.dart`): Dosyalar araç çubuğunda "Aktarımlar" düğmesi (bekleyen+süren sayısı rozetle) alt sayfayı açar; satırda yön, ad, durum · aktarılan/toplam, hata/çakışma/yeniden başlama/kaydedilen yer, ilerleme çubuğu ve duruma göre İptal / Devam et / Kaldır / Yeniden dene / Üzerine yaz / Atla; "Bitenleri temizle". Dosya menüsündeki "İndir" (yalnız dosyalarda, `fs.read` yeterli) ve "Yükle" (`fs.write`; seçilenler geçerli klasöre) kuyruğa ekler.
   - **Sistem** (`system_cards.dart`): işlemci, bellek, diskler, ağ hızı, açık kalma süresi, pil, etkin pencere. Biçimlendirme `format.dart`: 1024 tabanlı, ondalık virgül (`12,0 GB`).
 - **Ortak panel parçaları** (`panel_common.dart`): `PanelSection` (başlıklı kart), `confirmDialog` (onay penceresi, onaylanırsa true), `runAction` (eylemi çalıştırır; başarıda isteğe bağlı bilgi mesajı, hatada `describeActionError` ile Türkçe açıklama).
+- **"Bu cihaz"** (`screens/this_device/`, Faz 4'te desktop-app'ten taşındı; telefon ve PC ortak):
+  - **`AdminGateway`** — bu cihazın ajanının yönetim kanalı (`startPairing`, `cancelPairing`, `decide`, `listDevices`, `revoke`, `events`). **`adminGatewayProvider`** (`FutureProvider`, otomatik yeniden deneme yok) uygulamada `overrideWith` ile verilir: desktop yerel servis (`RcAdminGateway`), mobil platform kanalı (`ChannelAdminGateway`); verilmezse hata. **`pairedClientsProvider`** — `admin.devices.list`.
+  - **`ThisDeviceScreen({header})`** — `header` listenin başına (telefonda ajan aç/kapa ve "İzinler"). "Yeni cihaz eşleştir" → `startPairing` → `PairingOfferCard`. Olaylar: `sasPending` → "Telefondaki kod ile aynı mı?" penceresi (SAS + istemci adı; Onayla/Reddet → `decide`); `completed` → kart kapanır, liste yenilenir, "<ad> eşleştirildi"; `failed` → açık SAS penceresi kapanır, "Eşleştirme tamamlanamadı". Kanal hata durumunda "Servis çalışmıyor…" + "Yeniden dene".
+  - **`PairingOfferCard`** — QR (`qr_flutter`, beyaz zemin: koyu temada da okunur), "042 684" biçiminde kod, saniyelik geri sayım; süre dolunca kart kapanır. "Eşleştirmeyi durdur" → `cancelPairing`.
+  - **`PairedClientsList`** — `pairedClientsProvider`; "İptal et" → onay penceresi → `revoke` → liste yenilenir.
 - **`showClientNameDialog`** (`client_name_dialog.dart`) — "Bu cihazın adı": mevcut adla dolu metin kutusu; kaydet `clientNameProvider.set` (boş ad kabul edilmez, en fazla 64 karakter).
 - **`runAction`** eylem başarılıysa true döner; bekleyen kapatma iptali yalnız başarıda "iptal edildi" / "iptal edilecek yok" der (hatada yalnız hata mesajı).
 - **`describeError(l10n, e)`** — tüm `rc_core` hatalarının Türkçe karşılığı (tek yer). **`describeActionError`** — panel eylemlerinde ajanın Türkçe hata mesajı varsa onu gösterir (ör. "Kullanıcı oturumu açık değil"), yoksa `describeError`.
@@ -102,3 +109,4 @@
 | 2026-12-16 | Faz 3 / Task 10 | `uniqueFileName`, `partialFileName` |
 | 2026-12-16 | Faz 3 / Task 11 | Kabuk süreçleri için ek sonlandırma uyarısı |
 | 2026-12-16 | Faz 3 / Son inceleme | ETag yan dosyası: uygulama yeniden açılınca indirme devam eder |
+| 2026-12-17 | Faz 4 / Task 11 | "Bu cihaz" ekranı (`ThisDeviceScreen({header})`, `AdminGateway`, `adminGatewayProvider`, `pairedClientsProvider`) desktop-app'ten taşındı; `qr_flutter` |
