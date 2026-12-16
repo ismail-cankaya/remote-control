@@ -9,7 +9,7 @@
   cd packages/rc_core
   dart pub get
   dart test        # vektörler + sahte ajanla istemci testleri
-  dart test --tags interop --run-skipped   # gerçek Go ajanına karşı (go run ./cmd/rc-testagent)
+  dart test --tags interop --run-skipped   # gerçek Go ve JVM ajanlarına karşı (RC_INTEROP_AGENTS=go,jvm)
   dart analyze
   ```
 - **Klasör yapısı:**
@@ -37,7 +37,7 @@
   test/pairing/sas_test.dart       # SAS vektörleri
   test/client/fake_agent.dart      # fixture sertifikalı betiklenebilir TLS ajanı
   test/fixtures/                   # YALNIZ TEST sertifikaları (gizli değil)
-  test/interop/interop_test.dart   # gerçek Go ajanıyla birlikte çalışma (varsayılan atlanır)
+  test/interop/interop_test.dart   # gerçek Go ve JVM (Android çekirdeği) ajanlarıyla birlikte çalışma (varsayılan atlanır)
   test/protocol/vectors_test.dart  # ../../protocol/vectors ile sözleşme testleri
   test/protocol/error_codes_test.dart # RcErrorCode.all ↔ README §3
   ```
@@ -122,12 +122,13 @@
 - **Boşta kalma:** `TransferClient(agent, {idleTimeout = 30 sn})` — yanıt başlığı veya indirme verisi bu süre gelmezse `RcConnectionClosedException` (RST'siz ağ kopuşunda askıda kalmaz; akış duraklatılmışken sayaç durur). Yüklemede gövde yazımı için ayrı süre yok (bilinen sınırlama).
 - `Transfer.etag`: yanıt gelince dolar, aktarım hatayla bitse de kalır — kopan indirme bununla sürdürülür.
 - `Transfer`: `progress` (yayın akışı, `TransferProgress(transferred, total)`, parça başına), `done` → `TransferResult(completed, etag, restarted)`; `cancel()` → `completed: false`, yarım dosya/parça kalır. Hatalar: HTTP hata gövdesi `{code,message}` → `RcRemoteException` (409 → `RcTransferConflict`), bağlantı hatası → `RcUnreachableException`, sertifika uyuşmazlığı → `RcPinMismatchException`, yarıda kopma → `RcConnectionClosedException`.
+- **İki ajan (Faz 4):** tüm grup `RC_INTEROP_AGENTS`'taki her ajan için tekrarlanır (varsayılan `go,jvm`). Go: `go run ./cmd/rc-testagent`. JVM: `mobile-app/android`'de `:agent-core:installDist` (bir kez), sonra `java -cp <install>/lib/* io.rcontrol.agent.testagent.MainKt` (JDK: `RC_JAVA_HOME`, Android Studio JBR veya `JAVA_HOME`). Platforma özgü testler koşulla eklenir (`--run-skipped` atlananları da koşturur): Go'da PC kontrolü, JVM'de Android kontrolü (yetenekler, medya sesi, kilit, desteklenmeyen kapatma). Dosya testinde `fs.recycle` Go'da `no_session`, JVM'de `unsupported`; JVM'de `permanent:false` silme `unavailable` + `no_recycle`; iki ajanda kalıcı silme.
 - Birlikte çalışma testi `rc-testagent --fs-root` ile: kök sınırı, 8 MiB indirme ve yüklemeyi ~3 MiB'de iptal edip sürdürür, SHA-256 karşılaştırır; var olan hedefe yükleme çakışma verir.
 
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
-- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 26, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
+- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 32, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
 - Aynı vektörleri Go tarafı (`windows-agent/internal/protocol`) da çalıştırır — iki dilin protokolden sapması böylece yakalanır.
 
 ## Değişiklik Geçmişi
@@ -146,3 +147,4 @@
 | 2026-12-16 | Faz 3 / Task 7 | `TransferClient`, `RcTransferConflict`, `pinnedHttpClient`; dosya interop testi |
 | 2026-12-16 | Faz 3 / Task 9 öncesi | `Transfer.etag` (hatada da), `idleTimeout` |
 | 2026-12-17 | Faz 4 / Task 1 | `CapabilityState.noPermission`; `Cap.androidGlobalAction`, `audioStreams`, `audioRinger`; 32 geçerli vektör |
+| 2026-12-17 | Faz 4 / Task 8 | Birlikte çalışma testleri Go ve JVM ajanına karşı (`AgentKind`, `RC_INTEROP_AGENTS`) |

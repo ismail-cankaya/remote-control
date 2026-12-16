@@ -11,24 +11,83 @@ import 'package:crypto/crypto.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:test/test.dart';
 
-/// Gerçek Go ajanını (`cmd/rc-testagent`) başlatır ve hazır satırını okur.
+/// Birlikte çalışma testlerinin koştuğu ajanlar: Go (`windows-agent/cmd/rc-testagent`)
+/// ve JVM (`mobile-app/android/agent-core`, Android ajanının çekirdeği).
+enum AgentKind { go, jvm }
+
+/// `RC_INTEROP_AGENTS` (virgülle ayrılmış; varsayılan `go,jvm`).
+List<AgentKind> interopAgents() =>
+    (Platform.environment['RC_INTEROP_AGENTS'] ?? 'go,jvm')
+        .split(',')
+        .map((s) => AgentKind.values.byName(s.trim()))
+        .toList();
+
+/// JDK 17+ (JVM test ajanı için): `RC_JAVA_HOME`, `JAVA_HOME` veya Android Studio'nun JBR'si.
+String javaHome() {
+  final env = Platform.environment;
+  const studio = r'C:\Program Files\Android\Android Studio\jbr';
+  return env['RC_JAVA_HOME'] ??
+      (Directory(studio).existsSync() ? studio : null) ??
+      env['JAVA_HOME'] ??
+      (throw StateError('JDK 17+ bulunamadı: RC_JAVA_HOME ayarlayın'));
+}
+
+Future<void>? _jvmBuild;
+
+/// JVM test ajanını (`:agent-core:installDist`) bir kez derler.
+Future<void> buildJvmAgent() => _jvmBuild ??= () async {
+  final dir = Directory('../../mobile-app/android').absolute.path;
+  final sep = Platform.pathSeparator;
+  final r = await Process.run(
+    Platform.isWindows ? '$dir${sep}gradlew.bat' : '$dir${sep}gradlew',
+    [':agent-core:installDist', '-q', '--console=plain'],
+    workingDirectory: dir,
+    environment: {'JAVA_HOME': javaHome()},
+    runInShell: Platform.isWindows,
+  );
+  if (r.exitCode != 0) {
+    throw StateError('JVM test ajanı derlenemedi:\n${r.stdout}\n${r.stderr}');
+  }
+}();
+
+/// Gerçek ajanı başlatır ve hazır satırını okur.
 Future<(Process, Map<String, Object?>)> startAgent(
   String dataDir, {
   String? fsRoot,
+  AgentKind kind = AgentKind.go,
 }) async {
-  final go =
-      Platform.environment['GO'] ??
-      (File(r'C:\Program Files\Go\bin\go.exe').existsSync()
-          ? r'C:\Program Files\Go\bin\go.exe'
-          : 'go');
-  final p = await Process.start(go, [
-    'run',
-    './cmd/rc-testagent',
+  final args = [
     '--data',
     dataDir,
     '--auto-approve',
     if (fsRoot != null) ...['--fs-root', fsRoot],
-  ], workingDirectory: '../../windows-agent');
+  ];
+  final Process p;
+  if (kind == AgentKind.go) {
+    final go =
+        Platform.environment['GO'] ??
+        (File(r'C:\Program Files\Go\bin\go.exe').existsSync()
+            ? r'C:\Program Files\Go\bin\go.exe'
+            : 'go');
+    p = await Process.start(go, [
+      'run',
+      './cmd/rc-testagent',
+      ...args,
+    ], workingDirectory: '../../windows-agent');
+  } else {
+    await buildJvmAgent();
+    final lib = Directory(
+      '../../mobile-app/build/agent-core/install/rc-testagent-jvm/lib',
+    ).absolute.path;
+    final java =
+        '${javaHome()}${Platform.pathSeparator}bin${Platform.pathSeparator}java';
+    p = await Process.start(java, [
+      '-cp',
+      '$lib${Platform.pathSeparator}*',
+      'io.rcontrol.agent.testagent.MainKt',
+      ...args,
+    ]);
+  }
   final stderrBuf = StringBuffer();
   p.stderr.transform(utf8.decoder).listen(stderrBuf.write);
   final line = await p.stdout
@@ -51,6 +110,12 @@ const me = ClientIdentity(
 );
 
 void main() {
+  for (final kind in interopAgents()) {
+    group(kind.name, () => agentTests(kind));
+  }
+}
+
+void agentTests(AgentKind kind) {
   late Process agent;
   late Map<String, Object?> ready;
   late Directory dir;
@@ -63,6 +128,7 @@ void main() {
     (agent, ready) = await startAgent(
       '${dir.path}\\RemoteControl',
       fsRoot: fsRoot,
+      kind: kind,
     );
   });
   tearDownAll(() async {
@@ -104,8 +170,11 @@ void main() {
     // Eşleşmiş bağlantı + device.info
     final c = await connectPaired(a1, me);
     final info = await deviceInfo(c);
-    expect(info.platform, 'windows');
-    expect(info.osVersion, startsWith('Windows'));
+    expect(info.platform, kind == AgentKind.go ? 'windows' : 'android');
+    expect(
+      info.osVersion,
+      startsWith(kind == AgentKind.go ? 'Windows' : 'Android'),
+    );
     await c.close();
 
     // SAS yolu: PC tarafındaki SAS ile kumandadaki aynı olmalı (auto-approve PC adına onaylar).
@@ -148,15 +217,111 @@ void main() {
     await admin.close();
   });
 
-  test(
-    'PC kontrolü: yetenekler, sistem bilgisi, işlemler, güç (dry-run)',
-    () async {
+  // --run-skipped atlananları da koşturduğu için platforma özgü testler koşulla eklenir.
+  if (kind == AgentKind.go) {
+    test(
+      'PC kontrolü: yetenekler, sistem bilgisi, işlemler, güç (dry-run)',
+      () async {
+        final admin = await AdminClient.connect(
+          port: ready['adminPort'] as int,
+          token: ready['adminToken'] as String,
+        );
+        final u = PairingUri.parse((await admin.startPairing()).qrUri);
+        await admin.close();
+        final agentInfo = await pairWithQr(
+          PairingUri(
+            host: '127.0.0.1',
+            port: port(),
+            deviceId: u.deviceId,
+            fingerprint: u.fingerprint,
+            secret: u.secret,
+            name: u.name,
+          ),
+          const ClientIdentity(
+            clientId: 'interop-pc',
+            name: 'PC Kumandası',
+            platform: 'android',
+            appVersion: '0.1.0',
+          ),
+        );
+        final c = await connectPaired(
+          agentInfo,
+          const ClientIdentity(
+            clientId: 'interop-pc',
+            name: 'PC Kumandası',
+            platform: 'android',
+            appVersion: '0.1.0',
+          ),
+        );
+        final pc = PcControl(c);
+
+        // rc-testagent oturum yardımcısı çalıştırmaz.
+        final caps = await pc.capabilities();
+        expect(caps.of(Cap.powerShutdown), CapabilityState.available);
+        expect(caps.of(Cap.powerLock), CapabilityState.noSession);
+        expect(caps.of(Cap.audioVolume), CapabilityState.noSession);
+        expect(caps.sessionActive, isFalse);
+        await expectLater(
+          pc.audio(),
+          throwsA(
+            isA<RcRemoteException>().having(
+              (e) => e.code,
+              'code',
+              'unavailable',
+            ),
+          ),
+        );
+
+        final s = await pc.systemInfo();
+        expect(s.osVersion, startsWith('Windows'));
+        expect(s.cpu.cores, greaterThan(0));
+        expect(s.memory.totalBytes, greaterThan(s.memory.usedBytes));
+        expect(s.disks.map((d) => d.mount.toUpperCase()), contains('C:'));
+
+        final procs = await pc.processes();
+        final self = procs.where(
+          (p) => p.name.toLowerCase() == 'rc-testagent.exe',
+        );
+        expect(self, isNotEmpty);
+        await expectLater(
+          pc.killProcess(self.first.pid),
+          throwsA(
+            isA<RcRemoteException>().having(
+              (e) => e.code,
+              'code',
+              'permission_denied',
+            ),
+          ),
+        );
+
+        // Güç: rc-testagent her zaman dry-run; PC kapanmaz.
+        final at = await pc.shutdown(delaySeconds: 300);
+        expect(
+          at.difference(DateTime.now().toUtc()).inSeconds,
+          greaterThan(290),
+        );
+        expect((await pc.powerState())!.action, PowerAction.shutdown);
+        expect(await pc.cancelPower(), isTrue);
+        expect(await pc.powerState(), isNull);
+        await c.close();
+      },
+    );
+  }
+
+  if (kind == AgentKind.jvm) {
+    test('Android kontrolü: yetenekler, ses, desteklenmeyen güç', () async {
       final admin = await AdminClient.connect(
         port: ready['adminPort'] as int,
         token: ready['adminToken'] as String,
       );
       final u = PairingUri.parse((await admin.startPairing()).qrUri);
       await admin.close();
+      const who = ClientIdentity(
+        clientId: 'interop-android',
+        name: 'Android Kumandası',
+        platform: 'windows',
+        appVersion: '0.1.0',
+      );
       final agentInfo = await pairWithQr(
         PairingUri(
           host: '127.0.0.1',
@@ -166,68 +331,30 @@ void main() {
           secret: u.secret,
           name: u.name,
         ),
-        const ClientIdentity(
-          clientId: 'interop-pc',
-          name: 'PC Kumandası',
-          platform: 'android',
-          appVersion: '0.1.0',
-        ),
+        who,
       );
-      final c = await connectPaired(
-        agentInfo,
-        const ClientIdentity(
-          clientId: 'interop-pc',
-          name: 'PC Kumandası',
-          platform: 'android',
-          appVersion: '0.1.0',
-        ),
-      );
+      final c = await connectPaired(agentInfo, who);
       final pc = PcControl(c);
-
-      // rc-testagent oturum yardımcısı çalıştırmaz.
       final caps = await pc.capabilities();
-      expect(caps.of(Cap.powerShutdown), CapabilityState.available);
-      expect(caps.of(Cap.powerLock), CapabilityState.noSession);
-      expect(caps.of(Cap.audioVolume), CapabilityState.noSession);
-      expect(caps.sessionActive, isFalse);
+      expect(caps.sessionActive, isTrue);
+      expect(caps.of(Cap.powerLock), CapabilityState.available);
+      expect(caps.of(Cap.androidGlobalAction), CapabilityState.available);
+      expect(caps.of(Cap.powerShutdown), CapabilityState.unsupported);
+      expect(caps.of(Cap.fsRecycle), CapabilityState.unsupported);
+      final a = await pc.setVolume(30);
+      expect(a.volume, 30);
+      expect((await pc.setMuted(true)).muted, isTrue);
+      expect((await pc.setMuted(false)).volume, 30);
+      await pc.lock();
       await expectLater(
-        pc.audio(),
+        pc.shutdown(delaySeconds: 300),
         throwsA(
           isA<RcRemoteException>().having((e) => e.code, 'code', 'unavailable'),
         ),
       );
-
-      final s = await pc.systemInfo();
-      expect(s.osVersion, startsWith('Windows'));
-      expect(s.cpu.cores, greaterThan(0));
-      expect(s.memory.totalBytes, greaterThan(s.memory.usedBytes));
-      expect(s.disks.map((d) => d.mount.toUpperCase()), contains('C:'));
-
-      final procs = await pc.processes();
-      final self = procs.where(
-        (p) => p.name.toLowerCase() == 'rc-testagent.exe',
-      );
-      expect(self, isNotEmpty);
-      await expectLater(
-        pc.killProcess(self.first.pid),
-        throwsA(
-          isA<RcRemoteException>().having(
-            (e) => e.code,
-            'code',
-            'permission_denied',
-          ),
-        ),
-      );
-
-      // Güç: rc-testagent her zaman dry-run; PC kapanmaz.
-      final at = await pc.shutdown(delaySeconds: 300);
-      expect(at.difference(DateTime.now().toUtc()).inSeconds, greaterThan(290));
-      expect((await pc.powerState())!.action, PowerAction.shutdown);
-      expect(await pc.cancelPower(), isTrue);
-      expect(await pc.powerState(), isNull);
       await c.close();
-    },
-  );
+    });
+  }
 
   test('yanlış parmak izi ile bağlantı reddedilir', () async {
     await expectLater(
@@ -268,15 +395,23 @@ void main() {
     final fs = FsClient(c);
     final caps = await PcControl(c).capabilities();
     expect(caps.of('fs.read'), CapabilityState.available);
-    expect(caps.of('fs.recycle'), CapabilityState.noSession);
+    expect(
+      caps.of('fs.recycle'),
+      kind == AgentKind.go
+          ? CapabilityState.noSession
+          : CapabilityState.unsupported,
+    );
 
     // Yalnız --fs-root kökü görünür; dışı yasak.
     final roots = await fs.roots();
     expect(roots.roots.map((r) => r.path.toLowerCase()), [
       fsRoot.toLowerCase(),
     ]);
+    // Go: --fs-root dışı yasak; JVM (Android kuralı): ajanın kendi veri klasörü yasak.
     await expectLater(
-      fs.list(r'C:\Windows'),
+      fs.list(
+        kind == AgentKind.go ? r'C:\Windows' : '${dir.path}\\RemoteControl',
+      ),
       throwsA(
         isA<RcRemoteException>().having(
           (e) => e.code,
@@ -343,6 +478,22 @@ void main() {
       tc.upload(local, dst).done,
       throwsA(isA<RcTransferConflict>()),
     );
+
+    // Silme: Android'de Geri Dönüşüm yok; kalıcı silme iki ajanda da çalışır.
+    if (kind == AgentKind.jvm) {
+      await expectLater(
+        fs.delete([dst]),
+        throwsA(
+          isA<RcRemoteException>()
+              .having((e) => e.code, 'code', 'unavailable')
+              .having((e) => (e.data as Map)['reason'], 'reason', 'no_recycle'),
+        ),
+      );
+      expect(File(dst).existsSync(), isTrue);
+    }
+    final del = await fs.delete([dst], permanent: true);
+    expect(del.single.ok, isTrue);
+    expect(File(dst).existsSync(), isFalse);
     await c.close();
   });
 }
