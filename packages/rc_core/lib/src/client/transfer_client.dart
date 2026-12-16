@@ -314,7 +314,9 @@ class TransferClient {
       t._emit(sent, size);
       // Ajan gövdeyi okumayı bırakırsa (sessiz ağ kopuşu) yazma geri basınçla
       // asılı kalır ve `abort` sonrası da `addStream` dönmez: dosya aboneliği
-      // elde tutulur, boşta kalma veya iptalde kapatılıp bekleme bırakılır.
+      // elde tutulur, boşta kalmada kapatılıp bekleme bırakılır. İptal yalnız
+      // isteği keser ve `addStream`'in bitmesini bekler: hemen dönülürse ajan
+      // kopan PUT'u fark etmeden gelen HEAD "hedef meşgul" (409) alır.
       final stopped = Completer<void>();
       StreamSubscription<List<int>>? file;
       Timer? idle;
@@ -351,7 +353,7 @@ class TransferClient {
         onResume: () => file?.resume(),
         onCancel: () => file?.cancel(),
       );
-      t._onCancel = () => stop(const RcConnectionClosedException());
+      t._onCancel = req.abort;
       kick();
       try {
         final adding = req.addStream(body.stream)..ignore();
