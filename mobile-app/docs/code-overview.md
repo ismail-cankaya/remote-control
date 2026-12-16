@@ -13,6 +13,7 @@
   flutter test
   flutter run                     # bağlı telefonda
   flutter build apk --debug       # build\app\outputs\flutter-apk\app-debug.apk
+  cd android; .\gradlew :agent-core:test   # ajan çekirdeği JVM testleri (JAVA_HOME = JDK 17+, ör. Android Studio jbr)
   ```
 - **Klasör yapısı:**
   ```
@@ -22,6 +23,9 @@
   android/app/build.gradle.kts                    # namespace/applicationId io.rcontrol.mobile, minSdk 29
   android/app/src/main/AndroidManifest.xml        # etiket "Uzaktan Kontrol"
   android/app/src/main/kotlin/io/rcontrol/mobile/ # Kotlin kodu (Faz 4'te ajan servisi buraya)
+  android/agent-core/                             # Android ajanının saf Kotlin/JVM çekirdeği (Faz 4, ADR-0024)
+    src/main/kotlin/io/rcontrol/agent/protocol/   # Message, Codec, ErrorCodes, Limits
+    src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
   ```
 - **Bağımlılıklar:** `rc_core`, `rc_ui` (`path:`), `material_ui`, `flutter_localizations`.
@@ -42,6 +46,15 @@
 - `mobileOverrides` (`app.dart`) `downloadSinkProvider`'ı verir; `main.dart` `ProviderScope`'a geçirir. Yükleme kaynağı `rc_ui` varsayılanı (`file_picker`; Android seçilen dosyayı önbelleğe kopyalar — büyük dosyada bilinen sınırlama).
 - **`DownloadsChannel.kt`:** `MediaStore.Downloads`'a `RELATIVE_PATH=Download/RemoteControl/`, `IS_PENDING=1` ile ekler, 64 KB tamponla akışla kopyalar, sonra `IS_PENDING=0`; hata olursa kaydı siler. Kendi dosyalarımızda aynı ad varsa `ad (1).uzantı` (Dart `uniqueFileName` ile aynı kural); başka uygulamanın aynı adlı dosyasında MediaStore adı kendisi değiştirir, dönen yol gerçek adı (sorgulanan `DISPLAY_NAME`) içerir. Kopyalama ayrı iş parçacığında; sonuç ana iş parçacığına gönderilir. `MainActivity.configureFlutterEngine` kanalı kaydeder. İzin gerekmez (minSdk 29).
 
+### `agent-core` — protokol (`io.rcontrol.agent.protocol`, Faz 4)
+
+- Saf Kotlin/JVM Gradle modülü (`:agent-core`); Android API'si kullanmaz. Bağımlılık: `kotlinx-serialization-json` 1.11.0; testler JUnit 5. Bayt kodu hedefi 17 (araç zinciri indirilmez; JDK 17+ ile derlenir).
+- `Message` (sealed): `Request(id, method, params: JsonObject?)`, `Response(id, result)`, `ErrorResponse(id, RpcError)`, `Event(event, data: JsonObject?)`. Çözülen istekte/olayda eksik `params`/`data` boş nesnedir. Çözülemeyen mesaja yanıtta `id` 0 (Go ile aynı).
+- `Codec.decode(raw)`: önce 1 MiB (`MAX_MESSAGE_BYTES`) ve derinlik 64 (`checkDepth`, Go ile aynı ham metin algoritması), sonra §2 sınıflandırma sırası. Hatalar `ProtocolException(code = invalid_message)`.
+- `Codec.encode(m)`: Go `protocol.Encode` ile aynı alan sırası (`id, method, params` / `id, result` / `id, error{code, message, data?}` / `event, data`); geçersiz mesajı reddeder. Go'dan tek fark: `<`, `>`, `&` kaçışlanmaz (JSON olarak eşit).
+- `ErrorCodes`: §3'teki tüm kodlar (`ALL` Go `AllCodes` ile aynı sırada).
+- `VectorsTest`: `protocol/vectors/valid` (decode → encode → kanonik eşitlik → yeniden decode) ve `invalid` (`invalid_message`).
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -59,3 +72,4 @@
 | 2026-12-11 | Faz 2 / Task 10 | Cihaz paneli (rc_ui) uygulamada açılıyor; uygulama testi |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | `MainActivity.kt` açıklandı |
 | 2026-12-16 | Faz 3 / Task 10 | `AndroidDownloadSink`, `DownloadsChannel.kt` (MediaStore), `mobileOverrides`; `path_provider` |
+| 2026-12-17 | Faz 4 / Task 2 | `:agent-core` modülü; kanonik protokol kodlayıcı ve vektör testleri |

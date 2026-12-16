@@ -185,15 +185,15 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
 - `data class RpcError(val code: String, val message: String, val data: JsonElement? = null)`.
 - `object ErrorCodes` — §3'teki tüm kodlar, `NOT_FOUND` ve `CONFLICT` dahil.
 
-- [ ] **Adım 1: Başarısız test** `VectorsTest`:
+- [x] **Adım 1: Başarısız test** `VectorsTest`:
   - `protocol/vectors/valid/*.json`: her biri decode → encode → beklenen kanonik çıktı (vektör README'sindeki kural);
   - `invalid/*` → beklenen kodla `ProtocolException`;
   - `sas/*` Task 4'te;
   - vektör kökü `System.getProperty("rc.vectors")` — Gradle'da `test { systemProperty("rc.vectors", rootDir.resolve("../../protocol/vectors")) }`.
-- [ ] **Adım 2:** `./gradlew :agent-core:test` → FAIL (sınıflar yok).
-- [ ] **Adım 3:** Uygula.
-- [ ] **Adım 4:** Testler PASS; `flutter build apk --debug` hâlâ başarılı (modül eklemesi Flutter derlemesini bozmaz).
-- [ ] **Adım 5: Commit** — `feat(mobile-app): agent-core modülü ve protokol kodlayıcı`
+- [x] **Adım 2:** `./gradlew :agent-core:test` → FAIL (sınıflar yok).
+- [x] **Adım 3:** Uygula.
+- [x] **Adım 4:** Testler PASS; `flutter build apk --debug` hâlâ başarılı (modül eklemesi Flutter derlemesini bozmaz).
+- [x] **Adım 5: Commit** — `feat(mobile-app): agent-core modülü ve protokol kodlayıcı`
 
 ### Task 3: `agent-core` — TLS sunucusu (Ktor/Netty), `hello` ve bağlantı kuralları (sivri uç dahil)
 
