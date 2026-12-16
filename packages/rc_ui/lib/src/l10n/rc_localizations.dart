@@ -1248,6 +1248,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{done} / {total}'**
   String transferProgress(String done, String total);
+
+  /// Kabuk süreci (explorer.exe, dwm.exe) sonlandırma uyarısı
+  ///
+  /// In tr, this message translates to:
+  /// **'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.'**
+  String get confirmKillShellBody;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

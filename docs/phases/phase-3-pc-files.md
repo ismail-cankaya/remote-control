@@ -175,9 +175,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Files:** Modify `packages/rc_ui/lib/src/screens/panel/processes_tab.dart`, `rc_tr.arb`, `test/panel_processes_test.dart`
 
-- [ ] **Adım 1: Başarısız test:** `killing explorer warns desktop will close` (`explorer.exe`, `dwm.exe`, büyük/küçük harf duyarsız → onay penceresinde ek uyarı "Masaüstü ve görev çubuğu kapanır"; diğer işlemlerde yok).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): kabuk süreçleri sonlandırılırken ek uyarı`
+- [x] **Adım 1: Başarısız test:** `killing explorer warns desktop will close` (`explorer.exe`, `dwm.exe`, büyük/küçük harf duyarsız → onay penceresinde ek uyarı "Masaüstü ve görev çubuğu kapanır"; diğer işlemlerde yok).
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(rc_ui): kabuk süreçleri sonlandırılırken ek uyarı`
 
 ### Task 12: Uçtan uca demo ve faz kapanışı
 

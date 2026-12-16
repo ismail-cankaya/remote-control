@@ -10,6 +10,12 @@ import 'panel_common.dart';
 
 enum ProcessSort { cpu, memory }
 
+/// Sonlandırılınca masaüstü/görev çubuğu kapanan Windows kabuk süreçleri.
+const _shellProcesses = {'explorer.exe', 'dwm.exe'};
+
+bool isShellProcess(String name) =>
+    _shellProcesses.contains(name.toLowerCase());
+
 /// Arama için katlama: büyük/küçük harf ve Türkçe `İ/I/ı/i` duyarsız.
 String foldForSearch(String s) => s
     .replaceAll('İ', 'i')
@@ -55,7 +61,9 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
     final ok = await confirmDialog(
       context,
       title: l10n.confirmKillTitle(p.name),
-      body: l10n.confirmKillBody,
+      body: isShellProcess(p.name)
+          ? l10n.confirmKillShellBody
+          : l10n.confirmKillBody,
       confirmLabel: l10n.killProcess,
     );
     if (!ok || !mounted) return;

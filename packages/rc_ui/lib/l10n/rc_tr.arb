@@ -944,5 +944,9 @@
         "type": "String"
       }
     }
+  },
+  "confirmKillShellBody": "Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.",
+  "@confirmKillShellBody": {
+    "description": "Kabuk süreci (explorer.exe, dwm.exe) sonlandırma uyarısı"
   }
 }

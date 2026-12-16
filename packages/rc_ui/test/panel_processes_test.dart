@@ -122,6 +122,48 @@ void main() {
     expect(find.text('İşlem sonlandırıldı'), findsOneWidget);
   });
 
+  testWidgets('killing explorer warns desktop will close', (t) async {
+    Future<void> askKill(String name) async {
+      await t.tap(
+        find.descendant(
+          of: find.widgetWithText(ListTile, name),
+          matching: find.byTooltip('Sonlandır'),
+        ),
+      );
+      await settle(t);
+    }
+
+    await openProcesses(
+      t,
+      session: FakeAgentSession(
+        procs: [
+          ..._procs,
+          const ProcessInfo(
+            pid: 50,
+            name: 'DWM.EXE',
+            cpuPercent: 0,
+            memoryBytes: 1,
+            sessionId: 1,
+          ),
+        ],
+      ),
+    );
+    const warning = 'Masaüstü ve görev çubuğu kapanır';
+    await askKill('explorer.exe');
+    expect(find.textContaining(warning), findsOneWidget);
+    await t.tap(find.text('İptal'));
+    await settle(t);
+
+    await askKill('DWM.EXE');
+    expect(find.textContaining(warning), findsOneWidget);
+    await t.tap(find.text('İptal'));
+    await settle(t);
+
+    await askKill('Chrome.exe');
+    expect(find.textContaining(warning), findsNothing);
+    expect(find.text('Kaydedilmemiş işler kaybolabilir.'), findsOneWidget);
+  });
+
   testWidgets('refresh button reloads list', (t) async {
     final s = await openProcesses(t);
     final before = s.procCalls;

@@ -656,4 +656,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String transferProgress(String done, String total) {
     return '$done / $total';
   }
+
+  @override
+  String get confirmKillShellBody =>
+      'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.';
 }
