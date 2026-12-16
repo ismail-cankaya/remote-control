@@ -45,6 +45,7 @@
   internal/session/    # konsol oturumu izleme, rc-session başlatma/yeniden başlatma
   internal/helper/     # rc-session'ın metot işleyicileri ve Windows uygulamaları (Core Audio, SendInput)
   internal/fsops/      # dosya işlemleri: yol denetimi (yasak/salt okunur/izinli kökler, bağlar), liste, klasör, ad değiştirme, kalıcı silme, kökler
+  internal/transfer/   # /files/download ve /files/upload: Range/If-Range, .rcpart ile devam ettirilebilir yükleme, token, eşzamanlılık sınırı, temizlik
   internal/version/    # ikili dosyaların sürümü
   scripts/build.ps1    # vet + test + build (UTF-8 BOM'lu: Windows PowerShell 5.1 için)
   bin/                 # derleme çıktısı (git'e girmez)
@@ -200,6 +201,15 @@
 - **Hata eşlemesi (`mapErr`):** dosya/yol yok, sürücü hazır değil → `ErrNotFound`; erişim reddi, paylaşım/kilit ihlali, yazma koruması, boş olmayan klasör → `ErrAccessDenied`; var → `ErrExists`; geçersiz ad → `ErrInvalidPath`.
 - **Testler:** tümü `t.TempDir()` içinde; junction'lar `mklink /J` ile (yönetici gerekmez). 8.3 testi birimde kısa adlar kapalıysa atlanır.
 
+### `internal/transfer` — `/files` aktarımı
+- Protokol §9, [ADR-0022](../../docs/adr/0022-file-transfer-protocol.md). `New(fs, auth, Options)` bir `http.Handler`'dır; kontrol sunucusu onu `/ws` ile aynı TLS dinleyicisinde `/files/` altına bağlar (Task 5).
+- **Kimlik:** `Authorization: Bearer <token>` → `auth(token)` (üretimde `PairedStore.FindByToken`, her istekte — iptal edilen cihaz bir sonraki istekte 401). Log satırı (`aktarım`) yöntem, uç nokta, yol, kumanda kimliği ve durumu yazar; `Authorization` asla yazılmaz.
+- **Eşzamanlılık:** kumanda başına `MaxPerClient` (4) süren `GET`/`PUT`; fazlası 429. `HEAD` sayılmaz.
+- **İndirme (`download.go`):** `Resolve` (bağlar izlenir, yasak kökler) → `os.Open` → `http.ServeContent` (tek aralık, `If-Range`, 416). `ETag` = `"<boyut hex>-<mtime ns hex>"`; dosya değişince `If-Range` uyuşmaz ve tam içerik (200) gider. `Content-Type` sabit `application/octet-stream`, `Content-Disposition` RFC 5987 adıyla. Klasör → 400.
+- **Yükleme (`upload.go`):** `ResolveEntry(path, write)` (üst klasör yoksa 404). Hedef başına kilit (`busy`, büyük/küçük harf duyarsız) → aynı hedefe ikinci yükleme 409. Hedef var ve `overwrite=0` (veya klasör) → 409. `<hedef>.rcpart` gizli öznitelikle açılır; `Content-Range` yoksa baştan (kesilir), varsa başlangıç diskteki `.rcpart` boyutuna eşit olmalı (değilse 409 + doğru `Upload-Offset`), toplam `size`'a eşit olmalı. Gövde `size-start+1` baytla sınırlı okunur: fazlası → `.rcpart` silinir, 400. Okuma yarıda koparsa yazılan baytlar `Sync` edilir ve kalır. Son bayt gelince `MoveFileEx(WRITE_THROUGH [+ REPLACE_EXISTING])`, gizli öznitelik kaldırılır → 201; eksikse 204 + `Upload-Offset`.
+- **Kayıt ve temizlik (`cleanup.go`):** `partIndex` (`IndexPath`, JSON) ajanın oluşturduğu `.rcpart` yollarını ve bildirilen toplam boyutu tutar — devamda boyut değişmişse 400; temizlik diskleri taramak yerine kayda bakar. `Cleanup()` süren yüklemelere dokunmadan `StaleAfter` (24 sa) boyunca değişmemiş `.rcpart`'ları siler, olmayanları kayıttan düşer.
+- **Testler:** `httptest` + geçici klasör; 3 GiB seyrek dosyada 2,5 GiB ofsetli aralık; bloklanan gövdelerle (`io.Pipe`) eşzamanlılık ve aynı hedef kilidi; sahte saatle temizlik ve kaydın yeni işleyicide okunması; token'ın loga girmediği.
+
 ### `internal/session` — oturum izleme ve yardımcı yaşam döngüsü
 - `Manager.Run(ctx)`: her uyanışta `reconcile` — `Platform.ConsoleSession()` (etkin konsol oturumu + kullanıcı SID'i) ile çalışan yardımcıyı karşılaştırır; oturum/kullanıcı değişti veya kullanıcı yok → durdur; kullanıcı var ve yardımcı yok → başlat. Uyanma: `Notify()` (servis `SessionChange`), `PollInterval` (5 sn) yoklaması, yardımcının çıkışı, yeniden başlatma zamanı.
 - Başlatma: `ipc.RandomName` → `ipc.Listen(ad, kullanıcı SID)` → `Platform.Launch(oturum, exe, ["--pipe", ad])` → `Accept(10 sn, süreç PID'i)`. Başarısızlık ve çöküş geri çekilmeyle yeniden denenir: 1, 2, 4, 8, 16, 30 sn; `StableAfter` (60 sn) ayakta kalan yardımcının çöküşü sayacı sıfırlar; kasıtlı durdurma (oturum değişimi) sıfırlar.
@@ -239,3 +249,4 @@
 | 2026-12-16 | Faz 2 / Elle demo | `rc-session` sunucu denetimi oturumu borudan okur (`GetNamedPipeServerSessionId`); SYSTEM sürecini açmaya çalışıp "Erişim engellendi" ile çıkıyordu |
 | 2026-12-16 | Faz 3 / Task 1 | `not_found`, `conflict` hata kodları ve `AllCodes`; README §3 ile eşleşme testi; vektör sayısı 26 |
 | 2026-12-16 | Faz 3 / Task 2 | `internal/fsops`: yol denetimi (bağlar ve kısa adlar çözülerek), liste, stat, klasör, ad değiştirme, kalıcı silme (bağları izlemez), kökler |
+| 2026-12-16 | Faz 3 / Task 3 | `internal/transfer`: Range/If-Range indirme, .rcpart ile devam ettirilebilir yükleme, token, eşzamanlılık sınırı, kalıcı kayıtla temizlik |
