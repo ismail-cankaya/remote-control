@@ -1,0 +1,31 @@
+{
+  "description": "audio.streams yanıtı (Android)",
+  "kind": "response",
+  "message": {
+    "id": 22,
+    "result": {
+      "streams": [
+        {
+          "stream": "media",
+          "volume": 60
+        },
+        {
+          "stream": "ring",
+          "volume": 80
+        },
+        {
+          "stream": "notification",
+          "volume": 80
+        },
+        {
+          "stream": "alarm",
+          "volume": 100
+        },
+        {
+          "stream": "call",
+          "volume": 40
+        }
+      ]
+    }
+  }
+}

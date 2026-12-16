@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-4-android-agent` |
-| **Durum** | 🚧 Devam ediyor — ADR'ler kabul edildi; ayrıntılı plan kullanıcı onayı bekliyor |
+| **Durum** | 🚧 Devam ediyor — ADR'ler ve plan kabul edildi; uygulanıyor |
 | **Projeler** | `mobile-app` (Kotlin ajan), `desktop-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -155,14 +155,14 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
 - `audio.ringerMode {}` ve `audio.setRingerMode {mode: "normal"|"vibrate"|"silent"}` → `{mode}`. İzinsiz `silent` → `permission_denied` (`data.reason: "notification_policy"`).
 - Dart: `CapabilityState.noPermission` (`'no_permission'`); `Cap.androidGlobalAction`, `Cap.audioStreams`, `Cap.audioRinger`.
 
-- [ ] **Adım 1:** README bölümlerini yaz.
-- [ ] **Adım 2: Başarısız testler** → FAIL:
+- [x] **Adım 1:** README bölümlerini yaz.
+- [x] **Adım 2: Başarısız testler** → FAIL:
   - Dart `test/protocol` vektör testi yeni dosyaları okur;
   - `CapabilityState.parse('no_permission') == noPermission`;
   - Go `TestSystemInfoHasModelNull`.
-- [ ] **Adım 3:** Uygula.
-- [ ] **Adım 4:** `go test ./internal/protocol ./internal/server` ve `dart test test/protocol test/client` → PASS.
-- [ ] **Adım 5: Commit** — `docs(protocol): Faz 4 Android yetenekleri, eylemler ve ses metotları`; `feat(rc_core)` ve `feat(windows-agent)` ayrı commit'ler.
+- [x] **Adım 3:** Uygula.
+- [x] **Adım 4:** `go test ./internal/protocol ./internal/server` ve `dart test test/protocol test/client` → PASS.
+- [x] **Adım 5: Commit** — `docs(protocol): Faz 4 Android yetenekleri, eylemler ve ses metotları`; `feat(rc_core)` ve `feat(windows-agent)` ayrı commit'ler.
 
 ### Task 2: `agent-core` — modül iskeleti ve kanonik protokol kodlayıcı
 

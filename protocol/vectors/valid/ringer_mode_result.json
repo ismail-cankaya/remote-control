@@ -1,0 +1,10 @@
+{
+  "description": "audio.ringerMode / audio.setRingerMode yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 23,
+    "result": {
+      "mode": "vibrate"
+    }
+  }
+}
