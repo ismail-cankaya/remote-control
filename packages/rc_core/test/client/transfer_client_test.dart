@@ -174,6 +174,46 @@ void main() {
       expect(f.lengthSync(), 100000);
     });
 
+    test(
+      'yarıda kopma: hata, ama ETag ve yarım dosya devam için kalır',
+      () async {
+        srv.handler = (r) async {
+          r.response.headers.set('etag', '"e1"');
+          r.response.contentLength = data.length;
+          r.response.add(data.sublist(0, 50000));
+          await r.response.flush();
+          await srv.server.close(force: true); // bağlantıyı yarıda kes
+        };
+        final f = File('${dir.path}/a.part');
+        final t = tc.download(r'C:\a', f);
+        await expectLater(t.done, throwsA(isA<RcConnectionClosedException>()));
+        expect(t.etag, '"e1"');
+        expect(f.lengthSync(), greaterThan(0));
+      },
+    );
+
+    test('veri gelmezse boşta kalma süresiyle kopar', () async {
+      final gate = Completer<void>();
+      addTearDown(() => gate.isCompleted ? null : gate.complete());
+      srv.handler = (r) async {
+        r.response.headers.set('etag', '"e1"');
+        r.response.contentLength = data.length;
+        r.response.add(data.sublist(0, 1000));
+        await r.response.flush();
+        await gate.future; // ağ sessizce düştü
+      };
+      final quick = TransferClient(
+        tc.agent,
+        idleTimeout: const Duration(milliseconds: 300),
+      );
+      addTearDown(quick.close);
+      final t = quick.download(r'C:\a', File('${dir.path}/a.part'));
+      await expectLater(
+        t.done.timeout(const Duration(seconds: 5)),
+        throwsA(isA<RcConnectionClosedException>()),
+      );
+    });
+
     test('hata gövdesi RcRemoteException olur', () async {
       srv.handler = (r) {
         r.response.statusCode = 403;

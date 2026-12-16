@@ -42,6 +42,11 @@ class Transfer {
   final _done = Completer<TransferResult>();
   void Function()? _onCancel;
   bool _cancelled = false;
+  String? _etag;
+
+  /// İndirmede ajanın bildirdiği ETag (yanıt gelince dolar). Aktarım hatayla
+  /// bitse de kalır: yarım dosya bununla sürdürülür.
+  String? get etag => _etag;
 
   Stream<TransferProgress> get progress => _progress.stream;
   Future<TransferResult> get done => _done.future;
@@ -74,7 +79,10 @@ class Transfer {
 /// (protocol/README.md §9). Bağlantı kontrol kanalıyla aynı parmak izine
 /// sabitlenir; kimlik eşleştirme token'ıdır.
 class TransferClient {
-  TransferClient(this.agent) {
+  /// [idleTimeout]: bu süre boyunca yanıt veya veri gelmezse aktarım
+  /// [RcConnectionClosedException] ile biter (RST'siz ağ kopuşunda askıda
+  /// kalmamak için); yarım dosya sürdürülebilir.
+  TransferClient(this.agent, {this.idleTimeout = const Duration(seconds: 30)}) {
     _client = pinnedHttpClient(
       agent.fingerprint,
       onCertificate: (fp) => _lastSeen = fp,
@@ -82,6 +90,7 @@ class TransferClient {
   }
 
   final PairedAgent agent;
+  final Duration idleTimeout;
   late final HttpClient _client;
   String? _lastSeen;
 
@@ -169,8 +178,9 @@ class TransferClient {
     }
     t._onCancel = req.abort;
     if (t._cancelled) req.abort();
-    final res = await req.close();
+    final res = await req.close().timeout(idleTimeout);
     final newEtag = res.headers.value(HttpHeaders.etagHeader);
+    t._etag = newEtag;
     final int start;
     int? total;
     if (res.statusCode == HttpStatus.partialContent && resume) {
@@ -211,30 +221,38 @@ class TransferClient {
     final finished = Completer<bool>();
     Future<void> writing = Future.value();
     late final StreamSubscription<List<int>> sub;
-    sub = res.listen(
-      (chunk) {
-        sub.pause();
-        writing = raf
-            .writeFrom(chunk)
-            .then(
-              (_) {
-                got += chunk.length;
-                t._emit(got, total);
-                if (!finished.isCompleted) sub.resume();
-              },
-              onError: (Object e, StackTrace st) {
-                if (!finished.isCompleted) finished.completeError(e, st);
-              },
-            );
-      },
-      onError: (Object e, StackTrace st) {
-        if (!finished.isCompleted) finished.completeError(e, st);
-      },
-      onDone: () => writing.then((_) {
-        if (!finished.isCompleted) finished.complete(true);
-      }),
-      cancelOnError: true,
-    );
+    sub = res
+        .timeout(
+          idleTimeout,
+          onTimeout: (sink) {
+            sink.addError(TimeoutException('veri gelmedi', idleTimeout));
+            sink.close();
+          },
+        )
+        .listen(
+          (chunk) {
+            sub.pause();
+            writing = raf
+                .writeFrom(chunk)
+                .then(
+                  (_) {
+                    got += chunk.length;
+                    t._emit(got, total);
+                    if (!finished.isCompleted) sub.resume();
+                  },
+                  onError: (Object e, StackTrace st) {
+                    if (!finished.isCompleted) finished.completeError(e, st);
+                  },
+                );
+          },
+          onError: (Object e, StackTrace st) {
+            if (!finished.isCompleted) finished.completeError(e, st);
+          },
+          onDone: () => writing.then((_) {
+            if (!finished.isCompleted) finished.complete(true);
+          }),
+          cancelOnError: true,
+        );
     t._onCancel = () {
       if (finished.isCompleted) return;
       unawaited(sub.cancel());
@@ -261,7 +279,7 @@ class TransferClient {
       'path': remotePath,
       'overwrite': overwrite ? '1' : '0',
     });
-    final res = await req.close();
+    final res = await req.close().timeout(idleTimeout);
     if (res.statusCode != HttpStatus.ok) throw await _error(res);
     await res.drain<void>();
     return int.tryParse(res.headers.value('upload-offset') ?? '') ??
@@ -302,7 +320,7 @@ class TransferClient {
           return c;
         }),
       );
-      final res = await req.close();
+      final res = await req.close().timeout(idleTimeout);
       final agentOffset = int.tryParse(
         res.headers.value('upload-offset') ?? '',
       );

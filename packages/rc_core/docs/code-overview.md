@@ -119,6 +119,8 @@
 - `TransferClient(PairedAgent)`: kontrol kanalıyla aynı sabitleme (`pinnedHttpClient`, `connection.dart`'ta paylaşılır), `Authorization: Bearer <token>`. `close()` istemciyi kapatır.
 - `download(remotePath, partial, {etag})` → `Transfer`: `partial` doluysa ve `etag` verildiyse `Range: bytes=<boyut>-` + `If-Range`; `206` sona eklenir (`Content-Range` başlangıcı denetlenir), `200` dosyayı baştan yazar (`restarted: true`), `416` baştan bir kez daha. ETag yoksa yarım dosyaya güvenilmez. Yazma `RandomAccessFile` ile, akış her parçada duraklatılır (geri basınç); eksik gövde → `RcConnectionClosedException`.
 - `upload(local, remotePath, {overwrite})`: önce `HEAD …&overwrite=` → ofset (ve çakışmada gövde gönderilmeden `RcTransferConflict`; PUT'un erken 409'u gerçek istemcide görülemiyordu); ofset > 0 ise `Content-Range`; `201` tamam, `409`/`204` + `Upload-Offset` bir kez ajanın ofsetinden yeniden.
+- **Boşta kalma:** `TransferClient(agent, {idleTimeout = 30 sn})` — yanıt başlığı veya indirme verisi bu süre gelmezse `RcConnectionClosedException` (RST'siz ağ kopuşunda askıda kalmaz; akış duraklatılmışken sayaç durur). Yüklemede gövde yazımı için ayrı süre yok (bilinen sınırlama).
+- `Transfer.etag`: yanıt gelince dolar, aktarım hatayla bitse de kalır — kopan indirme bununla sürdürülür.
 - `Transfer`: `progress` (yayın akışı, `TransferProgress(transferred, total)`, parça başına), `done` → `TransferResult(completed, etag, restarted)`; `cancel()` → `completed: false`, yarım dosya/parça kalır. Hatalar: HTTP hata gövdesi `{code,message}` → `RcRemoteException` (409 → `RcTransferConflict`), bağlantı hatası → `RcUnreachableException`, sertifika uyuşmazlığı → `RcPinMismatchException`, yarıda kopma → `RcConnectionClosedException`.
 - Birlikte çalışma testi `rc-testagent --fs-root` ile: kök sınırı, 8 MiB indirme ve yüklemeyi ~3 MiB'de iptal edip sürdürür, SHA-256 karşılaştırır; var olan hedefe yükleme çakışma verir.
 
@@ -142,3 +144,4 @@
 | 2026-12-16 | Faz 3 / Task 1 | `notFound`, `conflict`, `RcErrorCode.all`; README §3 eşleşme testi; vektör sayısı 26 |
 | 2026-12-16 | Faz 3 / Task 6 | `FsClient` ve dosya modelleri; `RcNoSessionException` |
 | 2026-12-16 | Faz 3 / Task 7 | `TransferClient`, `RcTransferConflict`, `pinnedHttpClient`; dosya interop testi |
+| 2026-12-16 | Faz 3 / Task 9 öncesi | `Transfer.etag` (hatada da), `idleTimeout` |
