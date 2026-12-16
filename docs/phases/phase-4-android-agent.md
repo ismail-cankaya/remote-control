@@ -469,15 +469,15 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `PermissionWatcher`: erişilebilirlik, tüm dosyalar, DND, pil ve bildirim izinlerindeki değişimleri `permissionChanges`'e yansıtır. Kaynaklar: `onResume` ve `Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES` üzerinde `ContentObserver`.
   - `RcAccessibilityService`: yalnız `performGlobalAction`; olay dinlemez, `canRetrieveWindowContent=false`.
 
-- [ ] **Adım 1: Başarısız testler** (`AndroidMappingTest`) → FAIL → uygula → PASS:
+- [x] **Adım 1: Başarısız testler** (`AndroidMappingTest`) → FAIL → uygula → PASS:
   - `toPercent rounds 1 of 15 to 7`;
   - `fromPercent(1, 15) == 1`;
   - `fromPercent(0) == 0`;
   - `fromPercent(100, 15) == 15`;
   - `ringer mapping all three`;
   - `unknown battery health → null`.
-- [ ] **Adım 2:** Platform sınıfları; `flutter build apk --debug` başarılı.
-- [ ] **Adım 3: Commit** — `feat(mobile-app): Android sistem bilgisi, ses, erişilebilirlik ve depolama`
+- [x] **Adım 2:** Platform sınıfları; `flutter build apk --debug` başarılı.
+- [x] **Adım 3: Commit** — `feat(mobile-app): Android sistem bilgisi, ses, erişilebilirlik ve depolama`
 
 ### Task 11: `rc_ui` — "Bu cihaz" ekranının taşınması; telefonda ajan kanalı ve izin ekranı
 

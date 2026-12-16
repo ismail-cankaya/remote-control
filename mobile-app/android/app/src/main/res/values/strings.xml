@@ -3,4 +3,6 @@
     <string name="agent_channel_name">Uzaktan kontrol ajanı</string>
     <string name="agent_notification_title">Uzaktan kontrol açık · %1$d bağlı cihaz</string>
     <string name="agent_stop">Durdur</string>
+    <string name="accessibility_label">Uzaktan Kontrol — sistem eylemleri</string>
+    <string name="accessibility_description">Bilgisayarınızdaki eşleşmiş Uzaktan Kontrol uygulamasının bu telefonda Geri, Ana ekran, Son uygulamalar, Bildirimler, Hızlı ayarlar, Güç menüsü ve Ekranı kilitle eylemlerini yapmasını sağlar. Ekran içeriğini okumaz, yazdıklarınızı veya olayları izlemez.</string>
 </resources>

@@ -23,7 +23,10 @@
   android/app/build.gradle.kts                    # namespace/applicationId io.rcontrol.mobile, minSdk 29
   android/app/src/main/AndroidManifest.xml        # etiket "Uzaktan Kontrol"
   android/app/src/main/kotlin/io/rcontrol/mobile/ # MainActivity, DownloadsChannel
-  android/app/src/main/kotlin/io/rcontrol/mobile/agent/ # AgentService, BootReceiver, KeystoreKeyMaterial, NsdAnnouncer, WakeGuard, AgentPrefs, AndroidPlatform
+  android/app/src/main/kotlin/io/rcontrol/mobile/agent/ # AgentService, BootReceiver, KeystoreKeyMaterial, NsdAnnouncer, WakeGuard, AgentPrefs,
+                                                  #   AndroidPlatform, SystemProbe, AudioControl, RcAccessibilityService, StorageRoots,
+                                                  #   PermissionWatcher, MediaScanNotifier
+  android/app/src/main/res/xml/accessibility_service_config.xml # erişilebilirlik: yalnız global eylemler
   android/agent-core/                             # Android ajanının saf Kotlin/JVM çekirdeği (Faz 4, ADR-0024)
     src/main/kotlin/io/rcontrol/agent/AgentCore.kt # çekirdeğin kurulumu (servis ve test ajanı ortak)
     src/main/kotlin/io/rcontrol/agent/discovery/  # MdnsTxt (_rcontrol._tcp TXT kaydı)
@@ -31,7 +34,7 @@
     src/main/kotlin/io/rcontrol/agent/server/     # AgentServer (Ktor/Netty TLS), HelloHandler, ConnectionContext, Router
     src/main/kotlin/io/rcontrol/agent/identity/   # Identity, KeyMaterial, FileKeyMaterial (JVM/test)
     src/main/kotlin/io/rcontrol/agent/pairing/    # Sas, PairingSession, PairingRouter, PairedStore, AdminApi
-    src/main/kotlin/io/rcontrol/agent/device/     # Platform (arayüz), DeviceRouter, yetenek tablosu
+    src/main/kotlin/io/rcontrol/agent/device/     # Platform (arayüz), DeviceRouter, yetenek tablosu, AndroidMapping
     src/main/kotlin/io/rcontrol/agent/fs/         # FsOps, FsRouter, Root/Entry/Listing, fitListing
     src/main/kotlin/io/rcontrol/agent/transfer/   # FilesHandler (/files), UploadIndex, ActivityTracker, RefCountedActivity
     src/main/kotlin/io/rcontrol/agent/testagent/  # JVM test ajanı: Main, FakePlatform, LocalAdminServer
@@ -116,6 +119,12 @@
 - `UploadIndex(path, now)`: yarım yüklemelerin kalıcı dizini (`{"<yarım dosya>": {size, created}}`), atomik yazma; bozuksa yok sayılır.
 - Task 3'teki `FilesHandler` arayüzünün adı `HttpRoutes` oldu (`AgentServer`'ın ek uç noktaları).
 
+### `agent-core` — Android eşlemeleri (`AndroidMapping`, Faz 4)
+
+- `toPercent(v, max)` / `fromPercent(p, max)`: ses adımı ↔ 0–100, yuvarlayarak; 0 yalnız 0'dan, 100 yalnız en üst adımdan (1–99 hiçbir zaman sessize veya en üste çevrilmez); `max ≤ 100` için gidiş-dönüş aynı adım.
+- `ringerFrom/ringerTo` (`RINGER_MODE_SILENT 0, VIBRATE 1, NORMAL 2`), `batteryHealth` (`BATTERY_HEALTH_*` → `good|overheat|dead|over_voltage|cold|unknown`; tanınmayan → null).
+- `volumeRoot(appFilesDir, pkg)`, `forbiddenDirs(pkg, dataDir, volumes)`. Test: `AndroidMappingTest`.
+
 ### `agent-core` — kurulum, uyanık tutma, keşif (Faz 4)
 
 - `AgentCore(dataDir, key, platform, roots, forbidden, onChanged, activity, host = "0.0.0.0", port = 47800, hostIp)`: `JsonFilePairedStore` (`paired.json`), `PairingSession`, `FsOps` (`dataDir` her zaman yasak), `PairingRouter → DeviceRouter → FsRouter`, `FilesHandler` (`uploads.json`) ve `AgentServer`'ı kurar. `start()` portu döner; iptal dinleyicisi bağlantıları kapatır, `admin` (`AdminApi`) hazır olur, yetenek değişimleri yayılır, yarım yüklemeler saatte bir temizlenir. `stop()` eşleştirmeyi iptal eder, sunucuyu durdurur. Android servisi ve JVM test ajanı bunu kullanır.
@@ -138,12 +147,18 @@
 - `KeystoreKeyMaterial.loadOrCreate(name)`: `AndroidKeyStore`'da EC P-256 (`PURPOSE_SIGN`, NONE/SHA-256/384/512), Keystore'un ürettiği kendinden imzalı sertifika (100 yıl); `KeyManagerFactory` Keystore girdisini doğrudan kullanır, anahtar dışa çıkmaz. Parmak izi = SHA-256(DER). Cihazda el sıkışma Task 14 demosunda doğrulanır.
 - `WakeGuard`: `PARTIAL_WAKE_LOCK` `RefCountedActivity` ile (bağlı eşleşmiş kumanda veya süren aktarım varken); `WIFI_MODE_FULL_LOW_LATENCY` Wi-Fi kilidi ve çoklu yayın kilidi servis boyunca.
 - `NsdAnnouncer`: `NsdManager` ile `_rcontrol._tcp` + `MdnsTxt` kaydı; servis durunca kaldırılır.
-- `AndroidPlatform`: kimlik (`Settings.Global.DEVICE_NAME` yoksa üretici + model; sürüm paket bilgisinden), `osVersion` "Android <sürüm> (API <n>)". Task 9 iskeleti: izinler verilmemiş sayılır, ses/eylem metotları Task 10'da doldurulur.
+- `AndroidPlatform(ctx, prefs, permissions, storage)`: kimlik (`Settings.Global.DEVICE_NAME` yoksa üretici + model; sürüm paket bilgisinden), `osVersion` "Android <sürüm> (API <n>)"; aşağıdakileri birleştirir.
+- `SystemProbe`: `system.info` — `cpu.model` (`Build.SOC_MODEL`, API 31+; yoksa boş), `cpu.percent` hep `null`; bellek `ActivityManager.MemoryInfo`; `disks` = `StorageRoots`'un `drive` kökleri (`StatFs`); `network` = IPv4'lü ağlar (`interfaceName`), hızlar cihazın toplam trafiğinden önceki çağrıya göre ve yalnız varsayılan ağda; `battery` yapışkan `ACTION_BATTERY_CHANGED`'den `percent`, `charging` (şarj/dolu), `temperatureC`, `health`; `model` "<Üretici> <model>".
+- `AudioControl`: akışlar `media→STREAM_MUSIC, ring, notification, alarm, call→STREAM_VOICE_CALL`; seviye `AndroidMapping` ile 0–100 ↔ adım (akışın en düşük adımının altına inilmez). Rahatsız Etmeyin nedeniyle `SecurityException` ve izinsiz "sessiz" → `PermissionDeniedException("notification_policy")`. Medya tuşları `dispatchMediaKeyEvent` (basma + bırakma).
+- `RcAccessibilityService`: yalnız `performGlobalAction` (`back, home, recents, notifications, quickSettings, powerDialog, lockScreen`); olay dinlemez (`accessibilityEventTypes` yok), `canRetrieveWindowContent=false`. Bağlanma/kopma `PermissionWatcher.notifyChanged()`. Bağlı değilse eylem `PermissionDeniedException("accessibility")`.
+- `StorageRoots`: birim kökleri `getExternalFilesDirs` → `AndroidMapping.volumeRoot` (minSdk 29'da `StorageVolume.directory` yok); kökler: "Dahili depolama", "SD kart" (`drive`, boyutlu), "İndirilenler", "Belgeler", "DCIM" (`pictures`). `forbidden()` = `AndroidMapping.forbiddenDirs` (iç veri + her birimde `Android/data|obb/<paket>`).
+- `PermissionWatcher`: beş izin — erişilebilirlik (hizmet bağlı mı), tüm dosyalar (`isExternalStorageManager`; Android 10'da `WRITE_EXTERNAL_STORAGE`), `isNotificationPolicyAccessGranted`, `isIgnoringBatteryOptimizations`, `areNotificationsEnabled`. Değişince `changes` yayar (→ `device.capabilitiesChanged`). Kaynaklar: `ENABLED_ACCESSIBILITY_SERVICES` `ContentObserver`, hizmet bağlanma/kopma, `MainActivity.onResume`.
+- `MediaScanNotifier`: `FsOps.onChanged` ve tamamlanan yüklemeler için `MediaScannerConnection.scanFile` (silinmiş yol kaydı kaldırır).
 
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
-- İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır). Ajan (Faz 4): `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; `AgentService` (`foregroundServiceType="connectedDevice"`, dışa kapalı), `BootReceiver`. Metinler `res/values/strings.xml`, bildirim simgesi `res/drawable/ic_stat_agent.xml`.
+- İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır). Ajan (Faz 4): `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; Dosyalar: `MANAGE_EXTERNAL_STORAGE`, `READ/WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=29`) + `requestLegacyExternalStorage`; `ACCESS_NOTIFICATION_POLICY` (sessiz kip). `AgentService` (`foregroundServiceType="connectedDevice"`, dışa kapalı), `RcAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE` ile korunur), `BootReceiver`. Metinler `res/values/strings.xml`, bildirim simgesi `res/drawable/ic_stat_agent.xml`.
 - `minSdk = 29` (Android 10) — tasarım §3. `mobile_scanner` derlemede Android SDK Platform 35'i ister (Gradle ilk derlemede kendisi kurar). `targetSdk`/`compileSdk` Flutter varsayılanı (36).
 - `MainActivity.kt` — `FlutterActivity`; paket `io.rcontrol.mobile`. `configureFlutterEngine` `DownloadsChannel`'ı kaydeder (Faz 3). Ajan kodu `agent` alt paketinde.
 - Derleme Android Studio'nun gömülü JDK'sını ve `GRADLE_USER_HOME=D:\dev\gradle` önbelleğini kullanır.
@@ -165,3 +180,4 @@
 | 2026-12-17 | Faz 4 / Task 7 | `/files` aktarımı (`FilesHandler`, `UploadIndex`, `ActivityTracker`); `HttpRoutes`; `FsOps.changed` |
 | 2026-12-17 | Faz 4 / Task 8 | JVM test ajanı (`application`, `installDist`), `FakePlatform`, `LocalAdminServer`; `PairingSession.encode` |
 | 2026-12-17 | Faz 4 / Task 9 | Ajan servisi, açılışta başlatma, Keystore kimliği, mDNS duyurusu, uyanık tutma; `AgentCore`, `RefCountedActivity`, `MdnsTxt`, `pairedCount` |
+| 2026-12-17 | Faz 4 / Task 10 | Android platformu: sistem bilgisi, ses, erişilebilirlik eylemleri, depolama kökleri, izin izleme, medya taraması; `AndroidMapping` |

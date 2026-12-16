@@ -37,6 +37,7 @@ class AgentService : Service() {
     private var core: AgentCore? = null
     private var guard: WakeGuard? = null
     private var nsd: NsdAnnouncer? = null
+    private var watcher: PermissionWatcher? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -57,7 +58,12 @@ class AgentService : Service() {
         s.launch {
             try {
                 val prefs = AgentPrefs(this@AgentService)
-                val platform = AndroidPlatform(applicationContext, prefs)
+                val storage = StorageRoots(applicationContext)
+                val w = PermissionWatcher(applicationContext)
+                kotlinx.coroutines.withContext(Dispatchers.Main) { w.start() }
+                watcher = w
+                val platform = AndroidPlatform(applicationContext, prefs, w, storage)
+                val scanner = MediaScanNotifier(applicationContext)
                 val key = KeystoreKeyMaterial.loadOrCreate(platform.identity.deviceName)
                 val g = WakeGuard(applicationContext).also { it.onServiceStart() }
                 guard = g
@@ -65,8 +71,9 @@ class AgentService : Service() {
                     dataDir = noBackupFilesDir.toPath().resolve("agent"),
                     key = key,
                     platform = platform,
-                    roots = { emptyList() }, // Task 10: StorageRoots
-                    forbidden = listOf(dataDir.toPath()),
+                    roots = storage::roots,
+                    forbidden = storage.forbidden(),
+                    onChanged = scanner::scan,
                     activity = g.activity,
                     hostIp = { lanIPv4(applicationContext) },
                 )
@@ -92,6 +99,7 @@ class AgentService : Service() {
         nsd?.stop()
         core?.let { c -> runBlocking { runCatching { c.stop() } } }
         guard?.onServiceStop()
+        watcher?.stop()
         scope?.cancel()
         core = null
         if (_state.value.error == null) _state.value = AgentState(running = false)
