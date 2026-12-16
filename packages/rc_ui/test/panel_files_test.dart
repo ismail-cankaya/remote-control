@@ -83,6 +83,25 @@ void main() {
     expect(find.widgetWithText(ListTile, 'a.txt'), findsOneWidget);
   });
 
+  testWidgets('android DCIM root has pictures icon', (t) async {
+    final s = FakeAgentSession()
+      ..roots = const FsRoots('/', [
+        FsRoot(
+          path: '/storage/emulated/0/DCIM',
+          label: 'DCIM',
+          kind: FsRootKind.pictures,
+        ),
+      ]);
+    await openFiles(t, session: s);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'DCIM'),
+        matching: find.byIcon(Icons.photo_library_outlined),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('sort by size keeps folders first', (t) async {
     await openFiles(t);
     await open(t, 'Yerel Disk (C:)');

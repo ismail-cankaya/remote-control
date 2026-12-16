@@ -715,11 +715,11 @@ abstract class RcLocalizations {
   /// **'Etkin pencere'**
   String get activeWindowLabel;
 
-  /// İşlemci kullanımı, modeli ve çekirdek sayısı
+  /// İşlemci çekirdek sayısı (sistem kartında yüzde ve modelle birleştirilir)
   ///
   /// In tr, this message translates to:
-  /// **'%{percent} · {model} · {cores} çekirdek'**
-  String cpuDetail(int percent, String model, int cores);
+  /// **'{cores} çekirdek'**
+  String cpuCores(int cores);
 
   /// Kullanılan / toplam
   ///

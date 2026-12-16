@@ -111,11 +111,15 @@ Capabilities caps({bool session = true, Set<String> except = const {}}) =>
       user: session ? 'İsmail' : null,
     );
 
-SystemInfo sampleSys({BatteryInfo? battery, String? window}) => SystemInfo(
+SystemInfo sampleSys({
+  BatteryInfo? battery,
+  String? window,
+  CpuInfo cpu = const CpuInfo('AMD Ryzen 7', 16, 12),
+}) => SystemInfo(
   hostname: 'MASAUSTU',
   osVersion: 'Windows 11 Pro (26200)',
   uptime: const Duration(seconds: 5400),
-  cpu: const CpuInfo('AMD Ryzen 7', 16, 12),
+  cpu: cpu,
   memory: const MemoryInfo(34359738368, 12884901888),
   disks: const [DiskInfo('C:', 'Sistem', 1000202039296, 402653184000)],
   network: const [
@@ -215,7 +219,7 @@ class FakeAgentSession implements AgentSession {
 
   /// Bu yollar silinirken başarısız olur (yol → kod).
   Map<String, String> deleteFailures = {};
-  final roots = const FsRoots(r'\', [
+  var roots = const FsRoots(r'\', [
     FsRoot(
       path: r'C:\',
       label: 'Yerel Disk (C:)',

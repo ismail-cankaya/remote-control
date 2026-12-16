@@ -360,6 +360,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                 FsRootKind.desktop => Icons.desktop_windows_outlined,
                 FsRootKind.documents => Icons.description_outlined,
                 FsRootKind.downloads => Icons.download_outlined,
+                FsRootKind.pictures => Icons.photo_library_outlined,
                 FsRootKind.other => Icons.folder_outlined,
               }),
               title: Text(r.label),

@@ -38,14 +38,20 @@ class SystemCards extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.memory),
           title: Text(l10n.cpuLabel),
+          // Android'de kullanım yüzdesi yok (null): "—", çubuk gösterilmez; model boş olabilir.
           subtitle: Text(
-            l10n.cpuDetail(s.cpu.percent.round(), s.cpu.model, s.cpu.cores),
+            [
+              if (s.cpu.percent case final p?) '%${p.round()}' else '—',
+              if (s.cpu.model.isNotEmpty) s.cpu.model,
+              l10n.cpuCores(s.cpu.cores),
+            ].join(' · '),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: LinearProgressIndicator(value: s.cpu.percent / 100),
-        ),
+        if (s.cpu.percent case final p?)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LinearProgressIndicator(value: p / 100),
+          ),
         ListTile(
           leading: const Icon(Icons.storage),
           title: Text(l10n.memoryLabel),

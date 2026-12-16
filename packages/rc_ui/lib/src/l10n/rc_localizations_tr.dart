@@ -345,8 +345,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get activeWindowLabel => 'Etkin pencere';
 
   @override
-  String cpuDetail(int percent, String model, int cores) {
-    return '%$percent · $model · $cores çekirdek';
+  String cpuCores(int cores) {
+    return '$cores çekirdek';
   }
 
   @override

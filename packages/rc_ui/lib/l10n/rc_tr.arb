@@ -456,19 +456,11 @@
   "@activeWindowLabel": {
     "description": "Ön plandaki pencere"
   },
-  "cpuDetail": "%{percent} · {model} · {cores} çekirdek",
-  "@cpuDetail": {
-    "description": "İşlemci kullanımı, modeli ve çekirdek sayısı",
+  "cpuCores": "{cores} çekirdek",
+  "@cpuCores": {
+    "description": "İşlemci çekirdek sayısı (sistem kartında yüzde ve modelle birleştirilir)",
     "placeholders": {
-      "percent": {
-        "type": "int"
-      },
-      "model": {
-        "type": "String"
-      },
-      "cores": {
-        "type": "int"
-      }
+      "cores": {"type": "int"}
     }
   },
   "usedOfTotal": "{used} / {total}",
