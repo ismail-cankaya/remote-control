@@ -157,6 +157,28 @@ void main() {
     expect(h.local.existsSync(), isFalse);
   });
 
+  test(
+    'removing running download deletes partial after handle completes',
+    () async {
+      gw.lingerOnCancel = true;
+      final id = n().download(pc, r'C:\a.txt', entry);
+      await flush();
+      final h = gw.handles.single..currentEtag = '"e1"';
+      h.emit(10, 100); // ETag yan dosyası yazılır
+      await flush();
+      h.local.writeAsBytesSync([1, 2]);
+      n().remove(id);
+      expect(c.read(transfersProvider), isEmpty);
+      expect(h.cancelled, isTrue);
+      // İstemci iptalden sonra son parçayı yazıp dosyayı kapatıyor.
+      h.local.writeAsBytesSync([1, 2, 3], mode: FileMode.append);
+      h.finish(const TransferResult(completed: false, etag: '"e1"'));
+      await flush();
+      expect(h.local.existsSync(), isFalse);
+      expect(File('${h.local.path}.etag').existsSync(), isFalse);
+    },
+  );
+
   test('download resumes after app restart via etag next to partial', () async {
     final id = n().download(pc, r'C:\a.txt', entry);
     await flush();

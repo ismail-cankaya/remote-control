@@ -561,7 +561,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - Normal/Titreşim/Sessiz seçimi; `silent` reddedilirse "Telefonda Rahatsız Etmeyin erişimi verilmedi".
 - Android'de İşlemler sekmesi ve PC güç düğmeleri gizli; "Kilitle" `power.lock` ile görünür.
 
-- [ ] **Adım 1: Başarısız testler** → FAIL:
+- [x] **Adım 1: Başarısız testler** → FAIL:
   - `android agent shows controls section not processes`;
   - `global action button calls globalAction(back)`;
   - `no_permission disables actions with hint`;
@@ -571,9 +571,9 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `pictures root has icon`;
   - `upload idles out after idleTimeout` (`rc_core`, sessiz sunucu);
   - `removing running download deletes partial after handle completes`.
-- [ ] **Adım 2:** Uygula.
-- [ ] **Adım 3:** PASS; `analyze` temiz.
-- [ ] **Adım 4: Commit** — `feat(rc_ui): Android ajanı için kontroller ve dosya silme`, `fix(rc_core): yüklemede boşta kalma süresi`, `fix(rc_ui): kaldırılan indirmenin yarım dosyası silinir`
+- [x] **Adım 2:** Uygula.
+- [x] **Adım 3:** PASS; `analyze` temiz.
+- [x] **Adım 4: Commit** — `feat(rc_ui): Android ajanı için kontroller ve dosya silme`, `fix(rc_core): yüklemede boşta kalma süresi`, `fix(rc_ui): kaldırılan indirmenin yarım dosyası silinir`
 
 ### Task 14: Uçtan uca demo ve faz kapanışı
 

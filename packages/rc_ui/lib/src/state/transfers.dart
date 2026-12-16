@@ -352,27 +352,41 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   }
 
   /// Listeden kaldırır ("Atla" dahil); süren aktarım iptal edilir, bitmemiş
-  /// indirmenin yarım dosyası silinir.
+  /// indirmenin yarım dosyası silinir. Süren indirmede silme tutamaç bitince
+  /// yapılır: istemci iptalden sonra son parçayı yazıp dosyayı kapatır (Windows'ta
+  /// açık dosya silinemez, erken silinen dosya yeniden oluşur).
   void remove(int id) {
     final t = _get(id);
     if (t == null) return;
-    _handles.remove(id)?.cancel();
+    final h = _handles.remove(id);
+    h?.cancel();
     state = [
       for (final x in state)
         if (x.id != id) x,
     ];
     if (t.isDownload && t.status != TransferStatus.done) {
       final f = t.local;
-      _deleteEtag(f);
-      if (f != null) {
-        try {
-          if (f.existsSync()) f.deleteSync();
-        } catch (_) {
-          // dosya kilitliyse kalır; uygulama önbelleği temizlenince gider
-        }
+      if (h == null) {
+        _deletePartial(f);
+      } else {
+        unawaited(
+          h.done
+              .then<void>((_) {}, onError: (_) {})
+              .whenComplete(() => _deletePartial(f)),
+        );
       }
     }
     _pump();
+  }
+
+  static void _deletePartial(File? f) {
+    _deleteEtag(f);
+    if (f == null) return;
+    try {
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {
+      // dosya kilitliyse kalır; uygulama önbelleği temizlenince gider
+    }
   }
 
   /// Bitenleri listeden temizler.

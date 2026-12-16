@@ -210,8 +210,8 @@ Son inceleme: tam branch, yazarın kendi gözden geçirmesi (bağımsız inceley
 - Review Focus 6: uygulama kapanınca ETag kayboluyor, aynı dosya baştan iniyordu → ETag yarım dosyanın yanında `.etag` dosyasında (`download resumes after app restart via etag next to partial`).
 
 **Ertelenen küçük bulgular:**
-1. Süren indirme listeden kaldırılınca yarım dosya henüz açık olabilir; silme sessizce başarısız olur ve önbellekte sahipsiz `.rcdl` kalır.
-2. Yüklemede yazma/boşta kalma süresi yok (indirmede 30 sn); sessiz ağ kopuşunda yükleme TCP zaman aşımına kadar asılı kalır.
+1. ~~Süren indirme listeden kaldırılınca yarım dosya henüz açık olabilir; silme sessizce başarısız olur ve önbellekte sahipsiz `.rcdl` kalır.~~ Faz 4 / Task 13'te düzeltildi (silme tutamaç bitince).
+2. ~~Yüklemede yazma/boşta kalma süresi yok (indirmede 30 sn); sessiz ağ kopuşunda yükleme TCP zaman aşımına kadar asılı kalır.~~ Faz 4 / Task 13'te düzeltildi (`upload idles out after idleTimeout`).
 3. Eşleşmesi iptal edilen cihazın o an süren GET/PUT'u kesilmez; bir sonraki istekte 401 alır (Review Focus 4'ün izin verdiği davranış).
 4. Kotlin `DownloadsChannel` için birim testi yok (ad kuralı Dart'takinin aynısı); yalnız derleme ve elle demoyla doğrulanır.
 5. HEAD ile PUT arasındaki yarışta (hedef meşgul / eski ofset) PUT'un 409'u bağlantı kopması olarak görünür → "Duraklatıldı"; "Devam et" yeniden HEAD yapıp düzelir.
