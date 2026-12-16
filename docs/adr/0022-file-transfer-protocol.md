@@ -1,8 +1,8 @@
 # ADR-0022: Dosya işlemleri ve devam ettirilebilir aktarım sözleşmesi
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-16
-- **Karar veren:** Öneri
+- **Karar veren:** Öneri (kullanıcı kabul etti, 2026-12-16)
 
 ## Bağlam
 Faz 3 telefondan PC dosyalarında gezinme, indirme/yükleme (≥ 2 GB, kesilirse kaldığı yerden), silme, yeniden adlandırma ve klasör oluşturmayı getirir. [ADR-0009](0009-tls-websocket-json-control-protocol.md) çerçeveyi belirledi: komutlar `wss://…/ws` üzerinde `fs.*`, akış `https://…/files/…` (Range, `Authorization: Bearer`). Açık kalanlar: yolun nasıl taşındığı, yüklemenin nasıl devam ettirileceği, çakışma ve kimlik doğrulama ayrıntıları. Faz 4'te Android ajanı **aynı sözleşmeyi** uygulayacak; bu yüzden Windows'a özgü olmamalı.

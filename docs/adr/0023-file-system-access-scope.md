@@ -1,8 +1,8 @@
 # ADR-0023: PC dosya sistemine erişim kapsamı ve yetkisi
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-16
-- **Karar veren:** Öneri (kapsam ve silme davranışı kullanıcıya soruluyor)
+- **Karar veren:** Kullanıcı (kapsam: tüm yerel sürücülere tam erişim, 2026-12-16) / Öneri (geri kalanı)
 
 ## Bağlam
 Dosya işlemleri oturum açılmamışken de çalışmalı (tasarım Hedef 5), bu yüzden `rc-service` (SYSTEM) üzerinden yapılır. SYSTEM tüm diske erişir: diğer kullanıcıların dosyaları, `C:\Windows`, ajanın kendi gizli verisi (`C:\ProgramData\RemoteControl`: kimlik anahtarı, `paired.json`, `admin.token`). Ayrıca:
@@ -18,6 +18,8 @@ Dosya işlemleri oturum açılmamışken de çalışmalı (tasarım Hedef 5), bu
 - **Silme:** Oturum açıksa `rc-session` üzerinden kullanıcının Geri Dönüşüm Kutusu'na (`IFileOperation`, `FOFX_RECYCLEONDELETE`). Oturum yoksa veya kullanıcının silme yetkisi yoksa ajan geri dönüşüme **göndermez**; `unavailable` + neden döner, arayüz "Kalıcı olarak silinsin mi?" sorar ve `permanent: true` ile servis siler. Kalıcı silme bağların **içine inmez**, yalnız bağı siler.
 - **Bağlar:** Listede `type: link` ve hedef türüyle gösterilir; içine girmek serbesttir (Explorer gibi), ama silme/yeniden adlandırma bağın kendisine uygulanır.
 - **Gizli ve sistem dosyaları:** Listede `hidden` işaretiyle gelir; arayüzde "Gizli dosyaları göster" varsayılan **kapalı**.
+
+> **Uygulama notu (2026-12-16, Faz 3 planı):** Geri dönüşüm için `IFileOperation` yerine aynı davranışı veren ve COM arayüz tablosu gerektirmeyen `SHFileOperationW` (`FO_DELETE`, `FOF_ALLOWUNDO|FOF_NOCONFIRMATION|FOF_NOERRORUI|FOF_SILENT`) kullanılır.
 
 ## Değerlendirilen Alternatifler
 - **Yalnız kullanıcı profili + veri sürücüleri (C:\Windows, Program Files hariç):** Daha güvenli, ama kişisel PC'de log/yapılandırma dosyalarına erişimi engeller ve "tam güvenilir cihaz" kararıyla çelişir.

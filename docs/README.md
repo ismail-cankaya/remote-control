@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 3 — 🚧 Devam ediyor (ADR önerileri onay bekliyor) |
+| Aktif faz | Faz 3 — 🚧 Devam ediyor (plan onay bekliyor) |
 | Aktif branch | `phase-3-pc-files` |
 | Son güncelleme | 2026-12-16 |
 
