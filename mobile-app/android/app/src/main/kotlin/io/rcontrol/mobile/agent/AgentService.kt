@@ -68,7 +68,7 @@ class AgentService : Service() {
                 val g = WakeGuard(applicationContext).also { it.onServiceStart() }
                 guard = g
                 val c = AgentCore(
-                    dataDir = noBackupFilesDir.toPath().resolve("agent"),
+                    dataDir = dataDir(applicationContext),
                     key = key,
                     platform = platform,
                     roots = storage::roots,
@@ -145,6 +145,9 @@ class AgentService : Service() {
 
         private val _state = MutableStateFlow(AgentState())
         val state: StateFlow<AgentState> = _state.asStateFlow()
+
+        /** Ajanın verileri (`paired.json`, `uploads.json`); yedeklenmez. */
+        fun dataDir(ctx: Context): java.nio.file.Path = ctx.noBackupFilesDir.toPath().resolve("agent")
 
         fun start(ctx: Context) {
             ctx.startForegroundService(Intent(ctx, AgentService::class.java))

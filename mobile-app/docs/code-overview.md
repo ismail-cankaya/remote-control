@@ -5,7 +5,7 @@
 - **Ne yapar:** Tek APK'da iki rol ([ADR-0007](../../docs/adr/0007-kotlin-android-agent-in-single-apk.md)):
   - **Kumanda** (Flutter): telefondan PC'yi kontrol eder (Faz 1+).
   - **Ajan** (Kotlin, `android/`): telefonu PC'den kontrol edilebilir kılan foreground service (Faz 4+).
-- **Şu anki kapsam (Faz 2):** Kumanda: PC ajanını ağda bulur (mDNS), QR veya elle kod + SAS ile eşleşir; cihaz panelinden PC'yi yönetir (güç, sistem bilgisi, ses, işlemler) ve kendi adını değiştirir (ekranlar ve durum `rc_ui`'de). Kimlik `io.rcontrol.mobile`, `minSdk 29`, etiket "Uzaktan Kontrol".
+- **Şu anki kapsam (Faz 4, sürüyor):** Kumanda: PC ajanını ağda bulur (mDNS), QR veya elle kod + SAS ile eşleşir; cihaz panelinden PC'yi yönetir (güç, sistem bilgisi, ses, işlemler, dosyalar) ve kendi adını değiştirir (ekranlar ve durum `rc_ui`'de). Ajan: "Bu cihaz" sekmesinden açılır; PC'den bu telefonun sistem eylemleri, sesi, bilgisi ve dosyaları yönetilir. Kimlik `io.rcontrol.mobile`, `minSdk 29`, etiket "Uzaktan Kontrol".
 - **Çalıştırma:**
   ```powershell
   cd mobile-app
@@ -20,6 +20,10 @@
   lib/main.dart                                   # runApp(ProviderScope(child: RcMobileApp()))
   lib/app.dart                                    # RcMobileApp: MaterialApp yapılandırması
   lib/qr_scanner_page.dart                        # QR tarayıcı (mobile_scanner), isPairingQr
+  lib/agent_channel_gateway.dart                  # AgentChannel (platform kanalı), AgentControl, ChannelAdminGateway, sağlayıcılar
+  lib/agent_header.dart                           # "Bu cihaz" başı: ajan aç/kapa, İzinler girişi
+  lib/permissions_screen.dart                     # İzinler ekranı (beş izin, "Ver")
+  android/app/src/main/kotlin/io/rcontrol/mobile/AgentChannel.kt # Flutter ↔ ajan kanalı
   android/app/build.gradle.kts                    # namespace/applicationId io.rcontrol.mobile, minSdk 29
   android/app/src/main/AndroidManifest.xml        # etiket "Uzaktan Kontrol"
   android/app/src/main/kotlin/io/rcontrol/mobile/ # MainActivity, DownloadsChannel
@@ -39,7 +43,9 @@
     src/main/kotlin/io/rcontrol/agent/transfer/   # FilesHandler (/files), UploadIndex, ActivityTracker, RefCountedActivity
     src/main/kotlin/io/rcontrol/agent/testagent/  # JVM test ajanı: Main, FakePlatform, LocalAdminServer
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
-  test/app_test.dart
+  test/app_test.dart                              # kabuk, "Bu cihaz", manifest
+  test/agent_channel_gateway_test.dart            # kanal: JSON çağrılar, hata, olaylar
+  test/permissions_screen_test.dart
   ```
 - **Bağımlılıklar:** `rc_core`, `rc_ui` (`path:`), `material_ui`, `flutter_localizations`.
 
@@ -47,8 +53,19 @@
 
 ### `RcMobileApp` (`lib/app.dart`)
 
-- `desktop-app`'teki `RcDesktopApp` ile aynı `MaterialApp` yapılandırması: başlık `appTitle`, `locale: tr`, `rc_ui` delegeleri, açık/koyu `buildRcTheme`, ilk ekran `DevicesScreen(qrScanner: scanPairingQr)`. Tekrar büyürse `rc_ui`'ye taşınacak.
+- `desktop-app`'teki `RcDesktopApp` ile aynı `MaterialApp` yapılandırması: başlık `appTitle`, `locale: tr`, `rc_ui` delegeleri, açık/koyu `buildRcTheme`. Kök `_Shell`: alt `NavigationBar` ile "Cihazlar" (`DevicesScreen(qrScanner: scanPairingQr)`) ve "Bu cihaz" (`ThisDeviceScreen(header: AgentHeader())`, `rc_ui`); iki sekme `IndexedStack` ile canlı (SAS onayı her sekmede sorulur).
+- `mobileOverrides`: `AndroidDownloadSink` ve `mobileAdminGateway` (`adminGatewayProvider` → `ChannelAdminGateway`).
 - `main()` uygulamayı `ProviderScope` içinde başlatır; sağlayıcıların varsayılanları gerçek bağımlılıklardır (`SecurePairedAgentStore`, `BonsoirAgentDiscovery`, `RcAgentGateway`). Testler `overrides` ile sahtelerini verir.
+
+### Ajan kanalı ve "Bu cihaz" (Faz 4)
+
+- **Kanal** (`AgentChannel.kt` ↔ `lib/agent_channel_gateway.dart`): MethodChannel `io.rcontrol.mobile/agent`, EventChannel `io.rcontrol.mobile/agent/events`.
+  - `admin` — argüman JSON `{method, params}`, sonuç JSON (§5.3 ile aynı ad/biçim). Ajan açıkken `AgentCore.admin`'e, kapalıyken `OfflineAdmin`'e (eşleşmiş liste ve iptal `paired.json`'dan; `admin.pairing.*` → `unavailable` "Önce ajanı açın"). `RpcException` → `PlatformException(code, message, data)` → Dart `RcRemoteException`.
+  - `agent.status` → `{running, port, connections}` (+ başlatma hatasında `error`), `agent.setEnabled {enabled}` (`AgentPrefs.enabled` + servisi başlat/durdur), `agent.permissions` → beş izin `granted|denied` (`PermissionWatcher.read`, ajan kapalıyken de), `agent.openPermission {name}`: erişilebilirlik ayarları; tüm dosyalar (`ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`, Android 10'da depolama izni isteği); Rahatsız Etmeyin erişimi; pil muafiyeti isteği; bildirimler (Android 13+ izin isteği, öncesinde uygulama bildirim ayarları); açılamazsa uygulama ayrıntıları.
+  - Olaylar JSON `{event, data}`: `admin.pairing.*` (ajan her açıldığında yeniden bağlanır), `agent.statusChanged` (çalışma/bağlantı sayısı değişimi), `agent.permissionsChanged` (`onResume`, izin isteği sonucu, erişilebilirlik hizmeti bağlanma/kopma).
+- **Dart:** `AgentChannel implements AgentControl` (`status`, `setEnabled`, `permissions` → ad→bool, `openPermission`, `statusChanged`, `permissionsChanged`, `events`); `ChannelAdminGateway implements AdminGateway` (yalnız `admin.*` olayları); `agentChannelProvider`, `agentControlProvider` (testlerde sahte), `mobileAdminGateway`.
+- **`AgentHeader`** — kart: "Bu telefonu uzaktan kontrole aç" anahtarı ("Açık · N bağlı cihaz" / "Kapalı"), "İzinler" girişi ("3/5 izin verildi") → `PermissionsScreen`. Durum değişince eşleşmiş liste yenilenir. Kanal hatasında satırlar boş kalır.
+- **`PermissionsScreen`** — beş satır (erişilebilirlik hizmeti, tüm dosyalara erişim, Rahatsız Etmeyin erişimi, pil kısıtlamasından muaf, bildirimler): simge, ad, açıklama; verilmişse "Verildi", değilse "Ver" → `openPermission`. `permissionsChanged` gelince yenilenir.
 
 ### QR tarama (`lib/qr_scanner_page.dart`)
 
@@ -86,7 +103,8 @@
 - `PairingSession(fingerprint, now, random)`: Go `pairing.Manager`'ın birebir karşılığı — `start()` → `PairingOffer(code, qrSecret, expiresAt)` (5 dk), oturuma ait 5 hatalı deneme (`unauthorized` + `remainingAttempts`), QR yolu (`claim`) yalnız sırrı, SAS yolu (`begin`) yalnız kodu kabul eder, aynı anda tek akış (`unavailable`). `PairingFlow.reveal(nc)` SAS'ı `AdminEvent.SasPending` ile bildirir; `confirm(timeout = 120 sn)` PC kararını bekler (karar önce gelebilir; ret → `unauthorized`, süre → `unavailable`, ikisinde de oturum biter); `abort()` bağlantı kopunca `cancelled`. Hatalar doğrudan `RpcException` (§5.1 tablosu). Olaylar `SharedFlow<AdminEvent>`.
 - `PairingRouter(session, store, identity, now, next)`: `pairing.claim|begin|reveal|confirm`; diğer metotlar `next`'e. Bağlantı başına akış, bağlantı kapanınca iptal. Başarıda 32 baytlık token (base64url, 43 karakter) üretir, depoya ekler ve aynı bağlantıyı eşleşmiş yapar. `clientId` ≤ 64, `clientName` ≤ 200, `platform` `android|windows`.
 - `PairedStore` / `JsonFilePairedStore(path)`: token'ın yalnız SHA-256 hex özeti; atomik yazma; aynı `clientId` yeniden eşleşince eskisinin yerini alır. `revoke` dinleyicileri (`AgentServer.closeClient`) açık bağlantıları kapatır. `clientIdForToken` = bul + `touch`.
-- `AdminApi(session, store, identity, fingerprint, hostIp, port)`: `call(method, params)` — `admin.pairing.start|cancel|decide`, `admin.devices.list|revoke`; `events: Flow<Event>` (`admin.pairing.sasPending|completed|failed`). §7 QR URI'si. Telefonda platform kanalı, JVM test ajanında yerel WebSocket bunu kullanacak.
+- `AdminApi(session, store, identity, fingerprint, hostIp, port)`: `call(method, params)` — `admin.pairing.start|cancel|decide`, `admin.devices.list|revoke`; `events: Flow<Event>` (`admin.pairing.sasPending|completed|failed`). §7 QR URI'si. Telefonda platform kanalı (`AgentChannel`), JVM test ajanında yerel WebSocket (`LocalAdminServer`) kullanır.
+- `OfflineAdmin(store)`: ajan kapalıyken `admin.devices.list|revoke` (aynı biçim, `devicesCall` ortak); `admin.pairing.*` → `unavailable` "Önce ajanı açın". Test: `OfflineAdminTest`.
 - `server/Params.kt`: `string`, `optString`, `optBool`, `optLong` (yanlış tip → `invalid_params`).
 
 ### `agent-core` — cihaz metotları (`io.rcontrol.agent.device`, Faz 4)
@@ -160,7 +178,7 @@
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
 - İzinler (`AndroidManifest.xml`): `INTERNET` (ajan bağlantısı), `CHANGE_WIFI_MULTICAST_STATE` (mDNS), `CAMERA` + `uses-feature camera required=false` (QR; kamerasız cihazda elle kod çalışır). Ajan (Faz 4): `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `ACCESS_WIFI_STATE`, `ACCESS_NETWORK_STATE`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; Dosyalar: `MANAGE_EXTERNAL_STORAGE`, `READ/WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=29`) + `requestLegacyExternalStorage`; `ACCESS_NOTIFICATION_POLICY` (sessiz kip). `AgentService` (`foregroundServiceType="connectedDevice"`, dışa kapalı), `RcAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE` ile korunur), `BootReceiver`. Metinler `res/values/strings.xml`, bildirim simgesi `res/drawable/ic_stat_agent.xml`.
 - `minSdk = 29` (Android 10) — tasarım §3. `mobile_scanner` derlemede Android SDK Platform 35'i ister (Gradle ilk derlemede kendisi kurar). `targetSdk`/`compileSdk` Flutter varsayılanı (36).
-- `MainActivity.kt` — `FlutterActivity`; paket `io.rcontrol.mobile`. `configureFlutterEngine` `DownloadsChannel`'ı kaydeder (Faz 3). Ajan kodu `agent` alt paketinde.
+- `MainActivity.kt` — `FlutterActivity`; paket `io.rcontrol.mobile`. `configureFlutterEngine` `DownloadsChannel`'ı (Faz 3) ve `AgentChannel`'ı kaydeder; `onResume` ve izin isteği sonucu `PermissionWatcher.notifyChanged()`. Ajan kodu `agent` alt paketinde.
 - Derleme Android Studio'nun gömülü JDK'sını ve `GRADLE_USER_HOME=D:\dev\gradle` önbelleğini kullanır.
 
 ## Değişiklik Geçmişi
@@ -181,3 +199,4 @@
 | 2026-12-17 | Faz 4 / Task 8 | JVM test ajanı (`application`, `installDist`), `FakePlatform`, `LocalAdminServer`; `PairingSession.encode` |
 | 2026-12-17 | Faz 4 / Task 9 | Ajan servisi, açılışta başlatma, Keystore kimliği, mDNS duyurusu, uyanık tutma; `AgentCore`, `RefCountedActivity`, `MdnsTxt`, `pairedCount` |
 | 2026-12-17 | Faz 4 / Task 10 | Android platformu: sistem bilgisi, ses, erişilebilirlik eylemleri, depolama kökleri, izin izleme, medya taraması; `AndroidMapping` |
+| 2026-12-17 | Faz 4 / Task 11 | Ajan platform kanalı (`AgentChannel`), "Bu cihaz" sekmesi (`AgentHeader`), `PermissionsScreen`; `OfflineAdmin`, `PermissionWatcher.read` |

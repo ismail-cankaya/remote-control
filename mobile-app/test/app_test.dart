@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
+import 'package:rc_mobile/agent_channel_gateway.dart';
 import 'package:rc_mobile/app.dart';
 import 'package:rc_ui/rc_ui.dart';
 
@@ -50,6 +53,49 @@ class _Discovery implements AgentDiscovery {
   Stream<List<DiscoveredAgent>> watch() => Stream.value(const []);
 }
 
+class _Agent implements AgentControl {
+  var enabled = true;
+  final status_ = StreamController<void>.broadcast();
+  @override
+  Future<AgentStatus> status() async =>
+      AgentStatus(running: enabled, port: 47800, connections: enabled ? 1 : 0);
+  @override
+  Future<void> setEnabled(bool v) async {
+    enabled = v;
+    status_.add(null);
+  }
+
+  @override
+  Future<Map<String, bool>> permissions() async => {
+    'accessibility': true,
+    'allFiles': true,
+    'notificationPolicy': false,
+    'batteryOptimization': true,
+    'notifications': false,
+  };
+  @override
+  Future<void> openPermission(String name) async {}
+  @override
+  Stream<void> get permissionsChanged => const Stream.empty();
+  @override
+  Stream<void> get statusChanged => status_.stream;
+}
+
+class _Admin implements AdminGateway {
+  @override
+  Stream<RcEvent> get events => const Stream.empty();
+  @override
+  Future<PairingOffer> startPairing() => throw UnimplementedError();
+  @override
+  Future<void> cancelPairing() async {}
+  @override
+  Future<void> decide(bool approve) async {}
+  @override
+  Future<List<PairedClient>> listDevices() async => const [];
+  @override
+  Future<void> revoke(String clientId) async {}
+}
+
 void main() {
   testWidgets('app opens devices screen inside ProviderScope', (t) async {
     await t.pumpWidget(
@@ -62,7 +108,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Cihazlar'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Cihazlar'), findsOneWidget);
     expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
     // Mobilde QR tarama sunulur.
     await t.tap(find.byTooltip('Cihaz ekle'));
@@ -89,11 +135,57 @@ void main() {
     expect(find.text('Yeniden bağlan'), findsOneWidget);
   });
 
+  testWidgets('Bu cihaz: ajan anahtarı, izin girişi, eşleşmiş kumandalar', (
+    t,
+  ) async {
+    final agent = _Agent();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pairedAgentStoreProvider.overrideWithValue(_Store()),
+          agentDiscoveryProvider.overrideWithValue(_Discovery()),
+          agentControlProvider.overrideWithValue(agent),
+          adminGatewayProvider.overrideWith((ref) async => _Admin()),
+        ],
+        child: const RcMobileApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Bu cihaz'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Bu telefonu uzaktan kontrole aç'), findsOneWidget);
+    expect(find.text('Açık · 1 bağlı cihaz'), findsOneWidget);
+    expect(find.text('İzinler'), findsOneWidget);
+    expect(find.text('3/5 izin verildi'), findsOneWidget);
+    expect(find.text('Yeni cihaz eşleştir'), findsOneWidget);
+
+    await t.tap(find.byType(Switch));
+    await t.pumpAndSettle();
+    expect(agent.enabled, isFalse);
+    expect(find.text('Kapalı'), findsOneWidget);
+
+    await t.tap(find.text('İzinler'));
+    await t.pumpAndSettle();
+    expect(find.text('Rahatsız Etmeyin erişimi'), findsOneWidget);
+  });
+
   test('manifest declares INTERNET in main', () {
     final m = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     expect(m, contains('android.permission.INTERNET'));
     expect(m, contains('android.permission.CAMERA'));
+    expect(m, contains('android:foregroundServiceType="connectedDevice"'));
+    expect(
+      m,
+      contains('android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE'),
+    );
+    expect(m, contains('android.permission.BIND_ACCESSIBILITY_SERVICE'));
+    expect(m, contains('android.intent.action.BOOT_COMPLETED'));
   });
 
   test('QR sonucu yalnız rcontrol:// kodlarını kabul eder', () {

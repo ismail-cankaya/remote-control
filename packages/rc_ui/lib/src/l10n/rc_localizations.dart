@@ -1254,6 +1254,108 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.'**
   String get confirmKillShellBody;
+
+  /// Telefondaki ajanın izin ekranı başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinler'**
+  String get permissionsTitle;
+
+  /// Bu cihaz ekranındaki İzinler girişi
+  ///
+  /// In tr, this message translates to:
+  /// **'{granted}/{total} izin verildi'**
+  String permissionsEntrySubtitle(int granted, int total);
+
+  /// İzin verilmiş
+  ///
+  /// In tr, this message translates to:
+  /// **'Verildi'**
+  String get permissionGranted;
+
+  /// İzni vermek için Ayarlar'ı açar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ver'**
+  String get permissionGrant;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Erişilebilirlik hizmeti'**
+  String get permAccessibility;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri, Ana ekran, Son uygulamalar ve ekranı kilitleme. Ekran içeriğini okumaz.'**
+  String get permAccessibilityHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm dosyalara erişim'**
+  String get permAllFiles;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardan telefondaki dosyaları gezme, indirme ve yükleme.'**
+  String get permAllFilesHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Rahatsız Etmeyin erişimi'**
+  String get permNotificationPolicy;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil kipini bilgisayardan sessize alma.'**
+  String get permNotificationPolicyHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Pil kısıtlamasından muaf'**
+  String get permBatteryOptimization;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kapalıyken de bağlantıların kopmaması için.'**
+  String get permBatteryOptimizationHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get permNotifications;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Ajan açıkken kalıcı bildirim ve Durdur düğmesi.'**
+  String get permNotificationsHint;
+
+  /// Ajan aç/kapa anahtarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonu uzaktan kontrole aç'**
+  String get agentSwitchTitle;
+
+  /// Ajan çalışıyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık · {connections} bağlı cihaz'**
+  String agentRunning(int connections);
+
+  /// Ajan kapalı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get agentStopped;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

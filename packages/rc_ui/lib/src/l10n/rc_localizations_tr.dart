@@ -660,4 +660,64 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get confirmKillShellBody =>
       'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.';
+
+  @override
+  String get permissionsTitle => 'İzinler';
+
+  @override
+  String permissionsEntrySubtitle(int granted, int total) {
+    return '$granted/$total izin verildi';
+  }
+
+  @override
+  String get permissionGranted => 'Verildi';
+
+  @override
+  String get permissionGrant => 'Ver';
+
+  @override
+  String get permAccessibility => 'Erişilebilirlik hizmeti';
+
+  @override
+  String get permAccessibilityHint =>
+      'Geri, Ana ekran, Son uygulamalar ve ekranı kilitleme. Ekran içeriğini okumaz.';
+
+  @override
+  String get permAllFiles => 'Tüm dosyalara erişim';
+
+  @override
+  String get permAllFilesHint =>
+      'Bilgisayardan telefondaki dosyaları gezme, indirme ve yükleme.';
+
+  @override
+  String get permNotificationPolicy => 'Rahatsız Etmeyin erişimi';
+
+  @override
+  String get permNotificationPolicyHint =>
+      'Zil kipini bilgisayardan sessize alma.';
+
+  @override
+  String get permBatteryOptimization => 'Pil kısıtlamasından muaf';
+
+  @override
+  String get permBatteryOptimizationHint =>
+      'Ekran kapalıyken de bağlantıların kopmaması için.';
+
+  @override
+  String get permNotifications => 'Bildirimler';
+
+  @override
+  String get permNotificationsHint =>
+      'Ajan açıkken kalıcı bildirim ve Durdur düğmesi.';
+
+  @override
+  String get agentSwitchTitle => 'Bu telefonu uzaktan kontrole aç';
+
+  @override
+  String agentRunning(int connections) {
+    return 'Açık · $connections bağlı cihaz';
+  }
+
+  @override
+  String get agentStopped => 'Kapalı';
 }

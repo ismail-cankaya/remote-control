@@ -74,22 +74,7 @@ class AdminApi(
             }
             EMPTY
         }
-        "admin.devices.list" -> buildJsonObject {
-            put("devices", JsonArray(store.list().map { d ->
-                buildJsonObject {
-                    put("clientId", JsonPrimitive(d.clientId))
-                    put("name", JsonPrimitive(d.name))
-                    put("platform", JsonPrimitive(d.platform))
-                    put("pairedAt", JsonPrimitive(rfc3339(d.pairedAt)))
-                    put("lastSeenAt", JsonPrimitive(rfc3339(d.lastSeenAt)))
-                }
-            }))
-        }
-        "admin.devices.revoke" -> {
-            if (!store.revoke(params.string("clientId"))) throw invalidParams("cihaz bulunamadı")
-            EMPTY
-        }
-        else -> throw RpcException(ErrorCodes.UNKNOWN_METHOD, "bilinmeyen metot: $method")
+        else -> devicesCall(store, method, params)
     }
 
     /** §7 QR URI'si. */
@@ -100,8 +85,41 @@ class AdminApi(
 
     private fun q(s: String) = URLEncoder.encode(s, Charsets.UTF_8)
 
-    private companion object {
+    internal companion object {
         val EMPTY = JsonObject(emptyMap())
         fun rfc3339(t: Instant) = t.truncatedTo(ChronoUnit.SECONDS).toString()
     }
+}
+
+/** `admin.devices.*` (ajan açık veya kapalı, aynı biçim). */
+internal fun devicesCall(store: PairedStore, method: String, params: JsonObject?): JsonElement = when (method) {
+    "admin.devices.list" -> buildJsonObject {
+        put("devices", JsonArray(store.list().map { d ->
+            buildJsonObject {
+                put("clientId", JsonPrimitive(d.clientId))
+                put("name", JsonPrimitive(d.name))
+                put("platform", JsonPrimitive(d.platform))
+                put("pairedAt", JsonPrimitive(AdminApi.rfc3339(d.pairedAt)))
+                put("lastSeenAt", JsonPrimitive(AdminApi.rfc3339(d.lastSeenAt)))
+            }
+        }))
+    }
+    "admin.devices.revoke" -> {
+        if (!store.revoke(params.string("clientId"))) throw invalidParams("cihaz bulunamadı")
+        JsonObject(emptyMap())
+    }
+    else -> throw RpcException(ErrorCodes.UNKNOWN_METHOD, "bilinmeyen metot: $method")
+}
+
+/**
+ * Ajan kapalıyken telefondaki "Bu cihaz" ekranının yönetim çağrıları: eşleşmiş kumandalar
+ * dosyadan listelenir ve iptal edilebilir; eşleştirme çalışan ajan ister (`unavailable`).
+ */
+class OfflineAdmin(private val store: PairedStore) {
+    fun call(method: String, params: JsonObject?): JsonElement =
+        if (method.startsWith("admin.pairing.")) {
+            throw RpcException(ErrorCodes.UNAVAILABLE, "Önce ajanı açın")
+        } else {
+            devicesCall(store, method, params)
+        }
 }

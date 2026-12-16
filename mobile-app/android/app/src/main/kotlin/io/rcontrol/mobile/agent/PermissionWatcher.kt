@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.asSharedFlow
  */
 class PermissionWatcher(private val ctx: Context) {
     @Volatile
-    var current: Permissions = read()
+    var current: Permissions = read(ctx)
         private set
 
     private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
@@ -46,33 +46,38 @@ class PermissionWatcher(private val ctx: Context) {
 
     /** İzinleri yeniden okur; değiştiyse yayar. */
     fun refresh() {
-        val p = read()
+        val p = read(ctx)
         if (p != current) {
             current = p
             _changes.tryEmit(Unit)
         }
     }
 
-    private fun read(): Permissions {
-        val nm = ctx.getSystemService(NotificationManager::class.java)
-        val pm = ctx.getSystemService(PowerManager::class.java)
-        return Permissions(
-            accessibility = RcAccessibilityService.connected,
-            allFiles = allFilesGranted(ctx),
-            notificationPolicy = nm.isNotificationPolicyAccessGranted,
-            batteryOptimization = pm.isIgnoringBatteryOptimizations(ctx.packageName),
-            notifications = nm.areNotificationsEnabled(),
-        )
-    }
-
     companion object {
+        /** Beş iznin şu anki durumu (ajan kapalıyken de okunabilir; izin ekranı). */
+        fun read(ctx: Context): Permissions {
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            val pm = ctx.getSystemService(PowerManager::class.java)
+            return Permissions(
+                accessibility = RcAccessibilityService.connected,
+                allFiles = allFilesGranted(ctx),
+                notificationPolicy = nm.isNotificationPolicyAccessGranted,
+                batteryOptimization = pm.isIgnoringBatteryOptimizations(ctx.packageName),
+                notifications = nm.areNotificationsEnabled(),
+            )
+        }
+
         @Volatile
         private var active: PermissionWatcher? = null
 
-        /** Ajan çalışıyorsa izinleri yeniden okutur (erişilebilirlik hizmeti, `onResume`). */
+        /** Bir izin değişmiş olabilir (erişilebilirlik hizmeti, `onResume`): ajan çalışıyorsa yeniden okur. */
         fun notifyChanged() {
             active?.refresh()
+            listeners.forEach { it() }
         }
+
+        /** Ajan açık olmasa da haber almak isteyenler (platform kanalı → `agent.permissionsChanged`). */
+        val listeners = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
         /** Android 11+: "Tüm dosyalara erişim"; Android 10: depolama izni (eski depolama kipi). */
         @Suppress("DEPRECATION")

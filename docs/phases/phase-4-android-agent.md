@@ -502,13 +502,13 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
 - Mobil kabuk iki bölüm: "Cihazlar" ve "Bu cihaz". "Bu cihaz": ajan aç/kapa, eşleştirme teklifi, eşleşmiş kumandalar, "İzinler" girişi.
 - `PermissionsScreen`: beş satır, her biri durum + "Ver".
 
-- [ ] **Adım 1: Başarısız testler** → FAIL:
+- [x] **Adım 1: Başarısız testler** → FAIL:
   - `rc_ui`: taşınan ekran testleri yeni yerden, sahte gateway ile → mevcut davranış;
   - `agent_channel_gateway_test`: `startPairing parses offer from channel`, `events stream maps sasPending`, `revoke calls admin.devices.revoke`;
   - `permissions_screen_test`: `shows granted and denied rows`, `Ver opens permission by name`, `refreshes on permissionsChanged`.
-- [ ] **Adım 2:** Uygula (Dart + Kotlin kanal).
-- [ ] **Adım 3:** `rc_ui`, `desktop-app`, `mobile-app` için `flutter test` + `analyze` → PASS. Masaüstü davranışı değişmez; `flutter build apk --debug` başarılı.
-- [ ] **Adım 4: Commit** — `refactor(rc_ui): Bu cihaz ekranı ortak pakete` ve `feat(mobile-app): ajan kanalı, Bu cihaz ve izin ekranı`
+- [x] **Adım 2:** Uygula (Dart + Kotlin kanal).
+- [x] **Adım 3:** `rc_ui`, `desktop-app`, `mobile-app` için `flutter test` + `analyze` → PASS. Masaüstü davranışı değişmez; `flutter build apk --debug` başarılı.
+- [x] **Adım 4: Commit** — `refactor(rc_ui): Bu cihaz ekranı ortak pakete` ve `feat(mobile-app): ajan kanalı, Bu cihaz ve izin ekranı`
 
 ### Task 12: `rc_core` — Android kontrol istemcisi ve model güncellemeleri
 
