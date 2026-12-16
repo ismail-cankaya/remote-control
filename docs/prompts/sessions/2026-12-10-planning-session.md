@@ -151,3 +151,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Telefondan bağlandım, demoda her şey tam gibi. Faz 2'yi kapatabiliriz, ardından Faz 3 planına başlayalım. Depodaki kurallar gereği merge ve push öncesinde benden onay iste.
 
 **Sonuç:** Düzeltme `4d487cd` ile commit edildi; Faz 2 belgeleri elle demo sonucuyla güncellendi (kabul ölçütleri tamam, demo bulguları kayıtlı). Merge/push kullanıcı onayı bekliyor.
+
+### 31 (2026-12-16)
+> Merge ve push etsin. (Bağlantı koptuğu için yarıda kaldın: Faz 2 belgelerini güncelle ve kapanışı bitir, merge ve push öncesinde benden onay iste, ardından Faz 3 planına başla.)
+
+**Sonuç:** `phase-2-pc-panel` `main`'e fast-forward merge edildi; `main` (`ecc898d`) ve `phase-2-pc-panel` `origin`'e push edildi. `phase-3-pc-files` dalı açıldı; ADR-0022 (dosya işlemleri ve devam ettirilebilir aktarım) ve ADR-0023 (dosya sistemi erişim kapsamı) önerildi, kullanıcı onayı bekleniyor. Ayrıntılı Faz 3 planı ADR kararlarından sonra yazılacak.

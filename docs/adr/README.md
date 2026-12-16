@@ -25,5 +25,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0019](0019-local-admin-channel.md) | Masaüstü ↔ yerel servis yönetim kanalı | Kabul | Öneri |
 | [0020](0020-service-session-helper-ipc.md) | Servis ↔ `rc-session` IPC ve yaşam döngüsü | Kabul | Öneri |
 | [0021](0021-pc-control-actions.md) | PC kontrol eylemleri (güç, işlemler, yetenekler) | Kabul | Kullanıcı |
+| [0022](0022-file-transfer-protocol.md) | Dosya işlemleri ve devam ettirilebilir aktarım | Önerildi | Öneri |
+| [0023](0023-file-system-access-scope.md) | PC dosya sistemine erişim kapsamı ve yetkisi | Önerildi | Öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

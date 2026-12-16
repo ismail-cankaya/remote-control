@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-2-pc-panel` |
-| **Durum** | 👀 Gözden geçirmede — elle demo tamamlandı (2026-12-16); merge/push kullanıcı onayı bekliyor. |
+| **Durum** | ✅ Tamamlandı — elle demo 2026-12-16; kullanıcı onayıyla `main`'e fast-forward merge edildi ve push edildi (`ecc898d`). |
 | **Projeler** | `windows-agent`, `packages/rc_core`, `packages/rc_ui`, `mobile-app`, `desktop-app`, `protocol` |
 
 ## Amaç
