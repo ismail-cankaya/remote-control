@@ -10,6 +10,12 @@ final class RcRemoteException extends RcClientException {
   final String message;
   final Object? data;
 
+  /// `data.reason` (ör. `accessibility`, `notification_policy`, `all_files`, `no_recycle`, `no_session`).
+  String? get reason => switch (data) {
+    {'reason': final String r} => r,
+    _ => null,
+  };
+
   /// Yanlış kod/sır hatasında kalan deneme hakkı (yoksa null).
   int? get remainingAttempts => switch (data) {
     {'remainingAttempts': final int n} => n,

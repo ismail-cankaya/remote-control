@@ -82,7 +82,10 @@ void main() {
   });
 
   test('no_permission durumu ve Android yetenek adları', () {
-    expect(CapabilityState.parse('no_permission'), CapabilityState.noPermission);
+    expect(
+      CapabilityState.parse('no_permission'),
+      CapabilityState.noPermission,
+    );
     expect(Cap.androidGlobalAction, 'android.globalAction');
     expect(Cap.audioStreams, 'audio.streams');
     expect(Cap.audioRinger, 'audio.ringer');
@@ -251,5 +254,41 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('globalAction sends protocol string', () async {
+    await pc.globalAction(GlobalAction.quickSettings);
+    await pc.globalAction(GlobalAction.lockScreen);
+    expect(requests.map((r) => (r.method, r.params['action'])), [
+      ('android.globalAction', 'quickSettings'),
+      ('android.globalAction', 'lockScreen'),
+    ]);
+  });
+
+  test('audio streams and ringer', () async {
+    responses['audio.streams'] = (_) => {
+      'streams': [
+        {'stream': 'media', 'volume': 60},
+        {'stream': 'ring', 'volume': 80},
+      ],
+    };
+    responses['audio.setStream'] = (r) => {
+      'stream': r.params['stream'],
+      'volume': 27,
+    };
+    responses['audio.ringerMode'] = (_) => {'mode': 'normal'};
+    responses['audio.setRingerMode'] = (r) => {'mode': r.params['mode']};
+    expect((await pc.audioStreams()).length, 2);
+    final after = await pc.setStream(AudioStream.ring, 25);
+    expect(requests.firstWhere((r) => r.method == 'audio.setStream').params, {
+      'stream': 'ring',
+      'volume': 25,
+    });
+    // setStream sonrası güncel liste: değişen akış gerçek değerle
+    expect(after.firstWhere((s) => s.stream == AudioStream.ring).volume, 27);
+    expect(await pc.ringerMode(), RingerMode.normal);
+    expect(await pc.setRingerMode(RingerMode.silent), RingerMode.silent);
+    expect(requests.last.params, {'mode': 'silent'});
+    expect(() => pc.setStream(AudioStream.media, 101), throwsArgumentError);
   });
 }

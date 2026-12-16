@@ -81,18 +81,21 @@ class Capabilities {
     required this.states,
     required this.sessionActive,
     this.user,
+    this.permissions,
   });
 
   factory Capabilities.fromJson(Object? json) {
     final m = asObject(json, 'yetenekler');
     final caps = asObject(m['capabilities'], 'capabilities');
     final session = asObject(m['session'], 'session');
+    final perms = m['permissions'];
     return Capabilities(
       states: {
         for (final e in caps.entries) e.key: CapabilityState.parse(e.value),
       },
       sessionActive: _bool(session, 'active'),
       user: _opt<String>(session, 'user'),
+      permissions: perms == null ? null : AgentPermissions.fromJson(perms),
     );
   }
 
@@ -100,15 +103,49 @@ class Capabilities {
   final bool sessionActive;
   final String? user;
 
+  /// Android ajanının izinleri; Windows ajanında null.
+  final AgentPermissions? permissions;
+
   CapabilityState of(String name) =>
       states[name] ?? CapabilityState.unsupported;
+}
+
+/// Android ajanının izinleri (§5.2 `permissions`); bilinmeyen değer verilmemiş sayılır.
+class AgentPermissions {
+  const AgentPermissions({
+    required this.accessibility,
+    required this.allFiles,
+    required this.notificationPolicy,
+    required this.batteryOptimization,
+    required this.notifications,
+  });
+
+  factory AgentPermissions.fromJson(Object? json) {
+    final m = asObject(json, 'permissions');
+    bool g(String k) => m[k] == 'granted';
+    return AgentPermissions(
+      accessibility: g('accessibility'),
+      allFiles: g('allFiles'),
+      notificationPolicy: g('notificationPolicy'),
+      batteryOptimization: g('batteryOptimization'),
+      notifications: g('notifications'),
+    );
+  }
+
+  final bool accessibility;
+  final bool allFiles;
+  final bool notificationPolicy;
+  final bool batteryOptimization;
+  final bool notifications;
 }
 
 class CpuInfo {
   const CpuInfo(this.model, this.cores, this.percent);
   final String model;
   final int cores;
-  final double percent;
+
+  /// Android'de null (toplam CPU kullanımı alınamaz); kumanda "—" gösterir.
+  final double? percent;
 }
 
 class MemoryInfo {
@@ -134,9 +171,20 @@ class NetInfo {
 }
 
 class BatteryInfo {
-  const BatteryInfo(this.percent, this.charging);
+  const BatteryInfo(
+    this.percent,
+    this.charging, {
+    this.temperatureC,
+    this.health,
+  });
   final int percent;
   final bool charging;
+
+  /// Yalnız Android.
+  final double? temperatureC;
+
+  /// Yalnız Android: `good|overheat|dead|over_voltage|cold|unknown`.
+  final String? health;
 }
 
 class SystemInfo {
@@ -150,6 +198,7 @@ class SystemInfo {
     required this.network,
     this.battery,
     this.activeWindow,
+    this.model,
   });
 
   factory SystemInfo.fromJson(Object? json) {
@@ -164,7 +213,7 @@ class SystemInfo {
       cpu: CpuInfo(
         _str(cpu, 'model'),
         _int(cpu, 'cores'),
-        _num(cpu, 'percent'),
+        _opt<num>(cpu, 'percent')?.toDouble(),
       ),
       memory: MemoryInfo(_int(mem, 'totalBytes'), _int(mem, 'usedBytes')),
       disks: _list(m, 'disks', (e) {
@@ -190,8 +239,14 @@ class SystemInfo {
       }),
       battery: bat == null
           ? null
-          : BatteryInfo(_int(bat, 'percent'), _bool(bat, 'charging')),
+          : BatteryInfo(
+              _int(bat, 'percent'),
+              _bool(bat, 'charging'),
+              temperatureC: _opt<num>(bat, 'temperatureC')?.toDouble(),
+              health: _opt<String>(bat, 'health'),
+            ),
       activeWindow: _opt<String>(m, 'activeWindow'),
+      model: _opt<String>(m, 'model'),
     );
   }
 
@@ -204,6 +259,9 @@ class SystemInfo {
   final List<NetInfo> network;
   final BatteryInfo? battery;
   final String? activeWindow;
+
+  /// Cihaz modeli (Android `"<üretici> <model>"`); Windows'ta null.
+  final String? model;
 }
 
 class ProcessInfo {
@@ -255,3 +313,54 @@ class PowerPending {
 
 /// Medya tuşları; [name] protokoldeki `key` değeridir.
 enum MediaKey { playPause, next, previous, stop }
+
+/// `android.globalAction` eylemleri; [name] protokoldeki `action` değeridir.
+enum GlobalAction {
+  back,
+  home,
+  recents,
+  notifications,
+  quickSettings,
+  powerDialog,
+  lockScreen,
+}
+
+/// Android ses akışları; [name] protokoldeki `stream` değeridir.
+enum AudioStream { media, ring, notification, alarm, call }
+
+class StreamVolume {
+  const StreamVolume(this.stream, this.volume);
+  final AudioStream stream;
+  final int volume;
+
+  /// `{stream, volume}`; tanınmayan akış null.
+  static StreamVolume? tryFromJson(Object? json) {
+    final m = asObject(json, 'stream');
+    final s = AudioStream.values
+        .where((a) => a.name == m['stream'])
+        .firstOrNull;
+    return s == null ? null : StreamVolume(s, _int(m, 'volume'));
+  }
+
+  /// `audio.streams` sonucu; kumandanın tanımadığı akışlar atlanır.
+  static List<StreamVolume> listFromJson(Object? json) => [
+    for (final e in _list(asObject(json, 'audio.streams'), 'streams', (e) => e))
+      ?tryFromJson(e),
+  ];
+}
+
+/// Zil kipi; [name] protokoldeki `mode` değeridir.
+enum RingerMode {
+  normal,
+  vibrate,
+  silent;
+
+  /// `{mode}`; bilinmeyen kip [RcProtocolMismatchException].
+  static RingerMode fromJson(Object? json) {
+    final v = asObject(json, 'ringer')['mode'];
+    return RingerMode.values.firstWhere(
+      (m) => m.name == v,
+      orElse: () => throw RcProtocolMismatchException('mode: $v'),
+    );
+  }
+}

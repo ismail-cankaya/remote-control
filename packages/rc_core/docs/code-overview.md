@@ -28,7 +28,7 @@
   lib/src/client/pairing_uri.dart  # rcontrol://pair QR URI ayrıştırıcı
   lib/src/client/pairing_client.dart # pairWithQr, SasPairing
   lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
-  lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları
+  lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları + Faz 4 Android metotları
   lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
   lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
   lib/src/client/transfer_client.dart # TransferClient: /files indirme/yükleme
@@ -86,7 +86,7 @@
 
 ### `src/client/errors.dart`
 
-`sealed RcClientException`: `RcRemoteException(code, message, data)` (+ `remainingAttempts`), `RcTimeoutException`, `RcConnectionClosedException`, `RcUnreachableException`, `RcPinMismatchException`, `RcPairingException(reason)` — `commitment` | `revoked` | `protocol`. Arayüz Türkçe mesajı bu tiplere göre seçer.
+`sealed RcClientException`: `RcRemoteException(code, message, data)` (+ `remainingAttempts`, `reason` = `data.reason`: `accessibility`, `notification_policy`, `all_files`, `no_recycle`, `no_session`), `RcTimeoutException`, `RcConnectionClosedException`, `RcUnreachableException`, `RcPinMismatchException`, `RcPairingException(reason)` — `commitment` | `revoked` | `protocol`. Arayüz Türkçe mesajı bu tiplere göre seçer.
 
 ### `src/client/hello.dart`, `paired_agent.dart`, `pairing_uri.dart`
 
@@ -104,13 +104,13 @@
 `AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer` (ayrıştırma `PairingOffer.fromResult`, `PairedClient.listFromResult` — telefondaki platform kanalı da kullanır), `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
 
 ### `src/client/pc_control.dart`, `pc_models.dart` — PC kontrolü
-- `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`.
-- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState` (`available`, `noSession`, `noPermission`, `unsupported`), `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`; Faz 4: `androidGlobalAction`, `audioStreams`, `audioRinger`), `SystemInfo` (`CpuInfo`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?`, `activeWindow?`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
+- `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`. Android (Faz 4): `globalAction(GlobalAction)` (`name` = protokol `action`), `audioStreams()` → `List<StreamVolume>`, `setStream(AudioStream, 0–100)` → güncel liste (ayarlanan akış ajanın gerçek değeriyle), `ringerMode()` / `setRingerMode(RingerMode)` → `RingerMode`.
+- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState` (`available`, `noSession`, `noPermission`, `unsupported`), `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`; Faz 4: `androidGlobalAction`, `audioStreams`, `audioRinger`), `SystemInfo` (`CpuInfo` — `percent` Android'de `null`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?` — Android'de `temperatureC`, `health`, `activeWindow?`, `model?`), `Capabilities.permissions` → `AgentPermissions?` (Android'in beş izni; Windows'ta null), `GlobalAction`, `AudioStream`, `StreamVolume` (`listFromJson` tanınmayan akışı atlar), `RingerMode` (bilinmeyen kip `RcProtocolMismatchException`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
 - Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
 ### `src/client/fs_client.dart`, `fs_models.dart` — dosya işlemleri (Faz 3)
-- `FsClient(RcConnection)`: `roots()` → `FsRoots(separator, roots)` (bilinmeyen `kind` → `FsRootKind.other`; boyutlar yalnız sürücülerde), `list(path, {showHidden=false})` → `FsListing(path, entries, truncated)`, `stat(path)` → `FsEntry` (`path` dolu), `mkdir`, `rename(path, newName)` → yeni tam yol, `delete(paths, {permanent=false})` → yol başına `DeleteResult(path, ok, code?)`.
+- `FsClient(RcConnection)`: `roots()` → `FsRoots(separator, roots)` (`drive`, `desktop`, `documents`, `downloads`, `pictures` — Android DCIM; bilinmeyen `kind` → `FsRootKind.other`; boyutlar yalnız sürücülerde), `list(path, {showHidden=false})` → `FsListing(path, entries, truncated)`, `stat(path)` → `FsEntry` (`path` dolu), `mkdir`, `rename(path, newName)` → yeni tam yol, `delete(paths, {permanent=false})` → yol başına `DeleteResult(path, ok, code?)`.
 - `FsEntry.isDir` klasörü ve klasöre giden bağlantıyı kapsar; `isLink` bağlantı. Bilinmeyen `type` → `RcProtocolMismatchException` (sessizce dosya sayılmaz).
 - `unavailable` + `data.reason: "no_session"` → `RcNoSessionException` (`RcRemoteException`'ın alt türü; arayüz kalıcı silmeyi sorar). Diğer hatalar `RcRemoteException` olarak aynen.
 - `join(dir, name)`: ayırıcı yolun biçiminden (`C:\…` → `\`, `/…` → `/`), belli değilse son `roots()` yanıtından.
@@ -149,3 +149,4 @@
 | 2026-12-17 | Faz 4 / Task 1 | `CapabilityState.noPermission`; `Cap.androidGlobalAction`, `audioStreams`, `audioRinger`; 32 geçerli vektör |
 | 2026-12-17 | Faz 4 / Task 8 | Birlikte çalışma testleri Go ve JVM ajanına karşı (`AgentKind`, `RC_INTEROP_AGENTS`) |
 | 2026-12-17 | Faz 4 / Task 11 | `PairingOffer.fromResult`, `PairedClient.listFromResult` (AdminClient ve mobil kanal ortak) |
+| 2026-12-17 | Faz 4 / Task 12 | Android kontrol metotları (`globalAction`, `audioStreams`, `setStream`, `ringerMode`, `setRingerMode`), `cpu.percent` null, `model`, pil ayrıntıları, `AgentPermissions`, `FsRootKind.pictures`, `RcRemoteException.reason`; vektör testleri (`pc_models_test`) |

@@ -528,12 +528,12 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
 - `Capabilities.permissions → AgentPermissions?`.
 - `RcRemoteException`'da `data.reason` okunabilir: `notification_policy`, `accessibility`, `no_recycle`.
 
-- [ ] **Adım 1: Başarısız testler** → FAIL → uygula → PASS:
+- [x] **Adım 1: Başarısız testler** → FAIL → uygula → PASS:
   - vektörlerden ayrıştırma: `system_info_android_result`, `audio_streams_result`, `ringer_mode_result`, `capabilities_android_result`;
   - `cpu percent null parses`;
   - `globalAction sends protocol string`;
   - `unknown stream → unsupported skipped`.
-- [ ] **Adım 2: Commit** — `feat(rc_core): Android kontrol metotları ve model alanları`
+- [x] **Adım 2: Commit** — `feat(rc_core): Android kontrol metotları ve model alanları`
 
 ### Task 13: `rc_ui` — Android ajanı için kumanda paneli; Faz 3 ertelenenleri
 
