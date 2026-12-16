@@ -39,6 +39,10 @@
 - **`PairingOfferCard`** — QR (`qr_flutter`, beyaz zemin: koyu temada da okunur), "042 684" biçiminde kod, saniyelik geri sayım; süre dolunca kart kapanır. "Eşleştirmeyi durdur" → `cancelPairing`.
 - **`PairedClientsList`** — `pairedClientsProvider` (`admin.devices.list`); "İptal et" → onay penceresi → `revoke` → liste yenilenir.
 
+### İndirme hedefi (`lib/download_sink_windows.dart`, Faz 3)
+- `WindowsDownloadSink` (`rc_ui` `DownloadSink`): yarım dosyalar `%LOCALAPPDATA%\RemoteControl\partial\<partialFileName>.rcdl`; `finish` kullanıcının İndirilenler klasörüne (`path_provider` `getDownloadsDirectory` → bilinen klasör, taşınmışsa yeni yeri) taşır, aynı ad varsa `ad (1).uzantı` (`uniqueFileName`); farklı sürücüde kopyala + sil. Testte kökler enjekte edilir.
+- `desktopOverrides` (`app.dart`) `downloadSinkProvider`'ı verir; `main.dart` `ProviderScope`'a geçirir. Yükleme kaynağı `rc_ui` varsayılanı (`file_picker`).
+
 ### `windows/runner/main.cpp`
 
 - Flutter şablonu; yalnızca pencere başlığı `L"Uzaktan Kontrol"` olarak değiştirildi.
@@ -52,3 +56,4 @@
 | 2026-12-11 | Faz 1 / Son inceleme | Sekmeler IndexedStack ile canlı: eşleştirme/SAS onayı sekme değişiminde kaybolmaz |
 | 2026-12-11 | Faz 2 / Task 10 | Cihaz paneli (rc_ui) uygulamada açılıyor; uygulama testi |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Test dosyaları ve `FakeAdmin` açıklandı |
+| 2026-12-16 | Faz 3 / Task 10 | `WindowsDownloadSink`, `desktopOverrides`; `path_provider` |

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_desktop/app.dart';
+import 'package:rc_desktop/download_sink_windows.dart';
 import 'package:rc_desktop/this_device/admin_gateway.dart';
 import 'package:rc_ui/rc_ui.dart';
 
@@ -144,5 +145,11 @@ void main() {
 
   test('rc_core bağlı: protokol sürümü 1', () {
     expect(kProtocolVersion, 1);
+  });
+
+  test('uygulama indirme hedefini Windows İndirilenler olarak verir', () {
+    final c = ProviderContainer(overrides: desktopOverrides);
+    addTearDown(c.dispose);
+    expect(c.read(downloadSinkProvider), isA<WindowsDownloadSink>());
   });
 }
