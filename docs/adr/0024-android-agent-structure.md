@@ -1,8 +1,8 @@
 # ADR-0024: Android ajanının yapısı, sunucu yığını ve yaşam döngüsü
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-16
-- **Karar veren:** Öneri (kullanıcı onayı bekleniyor)
+- **Karar veren:** Kullanıcı (2026-12-16)
 
 ## Bağlam
 Faz 4'te telefon **kontrol edilen** taraf olur. [ADR-0007](0007-kotlin-android-agent-in-single-apk.md) ajanın Kotlin ile aynı APK'da, foreground service olarak yazılacağını; [ADR-0014](0014-android-idle-reachability.md) Wi-Fi/multicast kilitlerini ve açılışta başlamayı; [ADR-0012](0012-pairing-and-certificate-pinning.md) / [ADR-0017](0017-sas-pairing-for-manual-code-entry.md) eşleştirmeyi belirledi. Açık kalanlar:

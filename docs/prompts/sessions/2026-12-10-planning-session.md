@@ -181,3 +181,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Faz 4 planlansın
 
 **Sonuç:** `phase-4-android-agent` dalı açıldı; ADR-0024 (ajan yapısı ve sunucu yığını), ADR-0025 (kontrol eylemleri ve protokol eklemeleri), ADR-0026 (dosya erişim kapsamı) önerildi, kullanıcı onayı bekleniyor. Ayrıntılı Faz 4 planı ADR kararlarından sonra yazılacak.
+
+### 37 (2026-12-16)
+> Onaylıyorum
+
+**Sonuç:** ADR-0024, 0025, 0026 kabul edildi (telefonda silme: yalnız iki adımlı onaylı kalıcı silme). Faz 4 ayrıntılı planı (14 görev) faz dosyasına yazıldı; kullanıcı onayı bekleniyor.

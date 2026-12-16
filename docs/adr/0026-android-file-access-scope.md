@@ -1,8 +1,8 @@
 # ADR-0026: Android dosya sistemine erişim kapsamı
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-16
-- **Karar veren:** Öneri (kullanıcı onayı bekleniyor — özellikle silme davranışı)
+- **Karar veren:** Kullanıcı (2026-12-16; silme: yalnız kalıcı silme, önerilen seçenek)
 
 ## Bağlam
 Kabul ölçütü "Dosyalar (tüm dosyalara erişim): gezinme, indir, yükle, sil, yeniden adlandır, klasör oluştur". Faz 3'teki `fs.*` ve `/files` protokolü ([ADR-0022](0022-file-transfer-protocol.md)) platformdan bağımsız tasarlandı (`separator`). Android'e özgü durumlar:

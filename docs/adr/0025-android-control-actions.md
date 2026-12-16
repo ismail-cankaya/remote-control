@@ -1,8 +1,8 @@
 # ADR-0025: Android kontrol eylemleri ve protokol eklemeleri
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-16
-- **Karar veren:** Öneri (kullanıcı onayı bekleniyor)
+- **Karar veren:** Kullanıcı (2026-12-16)
 
 ## Bağlam
 Kabul ölçütleri: cihaz bilgisi (pil, depolama, ağ, model); erişilebilirlik ile kilitle, güç menüsü, geri, ana ekran, son uygulamalar, bildirimler, hızlı ayarlar; ses seviyesi, sessiz/titreşim; her izin için durum ekranı. Kısıtlar:
