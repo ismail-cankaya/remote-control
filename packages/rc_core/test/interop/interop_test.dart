@@ -4,12 +4,18 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:rc_core/rc_core.dart';
 import 'package:test/test.dart';
 
 /// Gerçek Go ajanını (`cmd/rc-testagent`) başlatır ve hazır satırını okur.
-Future<(Process, Map<String, Object?>)> startAgent(String dataDir) async {
+Future<(Process, Map<String, Object?>)> startAgent(
+  String dataDir, {
+  String? fsRoot,
+}) async {
   final go =
       Platform.environment['GO'] ??
       (File(r'C:\Program Files\Go\bin\go.exe').existsSync()
@@ -21,6 +27,7 @@ Future<(Process, Map<String, Object?>)> startAgent(String dataDir) async {
     '--data',
     dataDir,
     '--auto-approve',
+    if (fsRoot != null) ...['--fs-root', fsRoot],
   ], workingDirectory: '../../windows-agent');
   final stderrBuf = StringBuffer();
   p.stderr.transform(utf8.decoder).listen(stderrBuf.write);
@@ -47,10 +54,16 @@ void main() {
   late Process agent;
   late Map<String, Object?> ready;
   late Directory dir;
+  late String fsRoot;
 
   setUpAll(() async {
     dir = await Directory.systemTemp.createTemp('rc-interop');
-    (agent, ready) = await startAgent('${dir.path}\\RemoteControl');
+    final files = Directory('${dir.path}\\files')..createSync();
+    fsRoot = files.resolveSymbolicLinksSync();
+    (agent, ready) = await startAgent(
+      '${dir.path}\\RemoteControl',
+      fsRoot: fsRoot,
+    );
   });
   tearDownAll(() async {
     await agent.stdin.close(); // stdin kapanınca ajan durur
@@ -225,5 +238,111 @@ void main() {
       ),
       throwsA(isA<RcPinMismatchException>()),
     );
+  });
+
+  test('dosyalar: fs.*, kesilip devam eden indirme ve yükleme', () async {
+    final admin = await AdminClient.connect(
+      port: ready['adminPort'] as int,
+      token: ready['adminToken'] as String,
+    );
+    final u = PairingUri.parse((await admin.startPairing()).qrUri);
+    await admin.close();
+    const who = ClientIdentity(
+      clientId: 'interop-files',
+      name: 'Dosya Kumandası',
+      platform: 'android',
+      appVersion: '0.1.0',
+    );
+    final paired = await pairWithQr(
+      PairingUri(
+        host: '127.0.0.1',
+        port: port(),
+        deviceId: u.deviceId,
+        fingerprint: u.fingerprint,
+        secret: u.secret,
+        name: u.name,
+      ),
+      who,
+    );
+    final c = await connectPaired(paired, who);
+    final fs = FsClient(c);
+    final caps = await PcControl(c).capabilities();
+    expect(caps.of('fs.read'), CapabilityState.available);
+    expect(caps.of('fs.recycle'), CapabilityState.noSession);
+
+    // Yalnız --fs-root kökü görünür; dışı yasak.
+    final roots = await fs.roots();
+    expect(roots.roots.map((r) => r.path.toLowerCase()), [
+      fsRoot.toLowerCase(),
+    ]);
+    await expectLater(
+      fs.list(r'C:\Windows'),
+      throwsA(
+        isA<RcRemoteException>().having(
+          (e) => e.code,
+          'code',
+          'permission_denied',
+        ),
+      ),
+    );
+
+    final content = Uint8List.fromList(
+      List.generate(8 << 20, (i) => (i * 7919 + (i >> 13)) & 0xff),
+    );
+    final digest = sha256.convert(content);
+    final src = fs.join(fsRoot, 'kaynak.bin');
+    File(src).writeAsBytesSync(content);
+    final listing = await fs.list(fsRoot);
+    expect(listing.entries.single.name, 'kaynak.bin');
+    expect(listing.entries.single.size, content.length);
+
+    final tc = TransferClient(paired);
+    addTearDown(tc.close);
+
+    // İndirme: ~3 MiB'de iptal, ETag ile devam.
+    final part = File('${dir.path}\\indirilen.part');
+    var t = tc.download(src, part);
+    t.progress.listen((p) {
+      if (p.transferred >= 3 << 20) t.cancel();
+    });
+    var r = await t.done;
+    expect(r.completed, isFalse);
+    final cut = part.lengthSync();
+    expect(cut, inInclusiveRange(3 << 20, (8 << 20) - 1));
+    final resumed = <TransferProgress>[];
+    t = tc.download(src, part, etag: r.etag);
+    t.progress.listen(resumed.add);
+    r = await t.done;
+    expect(r.completed, isTrue);
+    expect(r.restarted, isFalse);
+    expect(resumed.first.transferred, greaterThan(cut));
+    expect(sha256.convert(part.readAsBytesSync()), digest);
+
+    // Yükleme: ~3 MiB'de iptal, ajandaki yarım parçadan devam.
+    final dst = fs.join(fsRoot, 'yuklenen.bin');
+    final local = File('${dir.path}\\yerel.bin')..writeAsBytesSync(content);
+    t = tc.upload(local, dst);
+    t.progress.listen((p) {
+      if (p.transferred >= 3 << 20) t.cancel();
+    });
+    expect((await t.done).completed, isFalse);
+    expect(File(dst).existsSync(), isFalse);
+    final up = <TransferProgress>[];
+    t = tc.upload(local, dst);
+    t.progress.listen(up.add);
+    expect((await t.done).completed, isTrue);
+    expect(
+      up.first.transferred,
+      greaterThan(0),
+      reason: 'kaldığı yerden sürmeli',
+    );
+    expect(sha256.convert(File(dst).readAsBytesSync()), digest);
+
+    // Hedef var, overwrite kapalı → çakışma.
+    await expectLater(
+      tc.upload(local, dst).done,
+      throwsA(isA<RcTransferConflict>()),
+    );
+    await c.close();
   });
 }

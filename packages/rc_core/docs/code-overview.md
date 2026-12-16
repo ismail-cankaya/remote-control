@@ -3,7 +3,7 @@
 ## Özet
 
 - **Ne yapar:** Kumanda uygulamalarının (`desktop-app`, `mobile-app`) ajanlarla konuşmak için kullandığı ortak Dart katmanı. Arayüz içermez; Flutter'a bağımlı değildir (saf Dart).
-- **Şu anki kapsam (Faz 2):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi, PC kontrol istemcisi (`PcControl`: güç, sistem bilgisi, işlemler, ses, yetenekler); Faz 3: dosya işlemleri istemcisi (`FsClient`).
+- **Şu anki kapsam (Faz 2):** Protokol v1 mesaj zarfı (çözme/kodlama, derinlik ve boyut sınırları), SAS/taahhüt hesapları, sertifika sabitlemeli TLS WebSocket istemcisi, QR ve SAS eşleştirmesi, `device.info`, yerel yönetim kanalı istemcisi, PC kontrol istemcisi (`PcControl`: güç, sistem bilgisi, işlemler, ses, yetenekler); Faz 3: dosya işlemleri istemcisi (`FsClient`) ve devam ettirilebilir aktarım (`TransferClient`).
 - **Çalıştırma:**
   ```powershell
   cd packages/rc_core
@@ -31,6 +31,7 @@
   lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları
   lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
   lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
+  lib/src/client/transfer_client.dart # TransferClient: /files indirme/yükleme
   lib/src/client/pc_models.dart    # Capabilities, SystemInfo, ProcessInfo, AudioState…
   test/client/*_test.dart          # bağlantı, eşleştirme, URI, yönetim ve PC kontrol testleri (sahte ajanla)
   test/pairing/sas_test.dart       # SAS vektörleri
@@ -114,6 +115,13 @@
 - `unavailable` + `data.reason: "no_session"` → `RcNoSessionException` (`RcRemoteException`'ın alt türü; arayüz kalıcı silmeyi sorar). Diğer hatalar `RcRemoteException` olarak aynen.
 - `join(dir, name)`: ayırıcı yolun biçiminden (`C:\…` → `\`, `/…` → `/`), belli değilse son `roots()` yanıtından.
 
+### `src/client/transfer_client.dart` — `/files` aktarımı (Faz 3)
+- `TransferClient(PairedAgent)`: kontrol kanalıyla aynı sabitleme (`pinnedHttpClient`, `connection.dart`'ta paylaşılır), `Authorization: Bearer <token>`. `close()` istemciyi kapatır.
+- `download(remotePath, partial, {etag})` → `Transfer`: `partial` doluysa ve `etag` verildiyse `Range: bytes=<boyut>-` + `If-Range`; `206` sona eklenir (`Content-Range` başlangıcı denetlenir), `200` dosyayı baştan yazar (`restarted: true`), `416` baştan bir kez daha. ETag yoksa yarım dosyaya güvenilmez. Yazma `RandomAccessFile` ile, akış her parçada duraklatılır (geri basınç); eksik gövde → `RcConnectionClosedException`.
+- `upload(local, remotePath, {overwrite})`: önce `HEAD …&overwrite=` → ofset (ve çakışmada gövde gönderilmeden `RcTransferConflict`; PUT'un erken 409'u gerçek istemcide görülemiyordu); ofset > 0 ise `Content-Range`; `201` tamam, `409`/`204` + `Upload-Offset` bir kez ajanın ofsetinden yeniden.
+- `Transfer`: `progress` (yayın akışı, `TransferProgress(transferred, total)`, parça başına), `done` → `TransferResult(completed, etag, restarted)`; `cancel()` → `completed: false`, yarım dosya/parça kalır. Hatalar: HTTP hata gövdesi `{code,message}` → `RcRemoteException` (409 → `RcTransferConflict`), bağlantı hatası → `RcUnreachableException`, sertifika uyuşmazlığı → `RcPinMismatchException`, yarıda kopma → `RcConnectionClosedException`.
+- Birlikte çalışma testi `rc-testagent --fs-root` ile: kök sınırı, 8 MiB indirme ve yüklemeyi ~3 MiB'de iptal edip sürdürür, SHA-256 karşılaştırır; var olan hedefe yükleme çakışma verir.
+
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
@@ -133,3 +141,4 @@
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Kapsam Faz 2'ye güncellendi; dosya bazlı klasör haritası, uygulama akışı, `RpcChannel` bölümü; vektör sayıları düzeltildi (20/21) |
 | 2026-12-16 | Faz 3 / Task 1 | `notFound`, `conflict`, `RcErrorCode.all`; README §3 eşleşme testi; vektör sayısı 26 |
 | 2026-12-16 | Faz 3 / Task 6 | `FsClient` ve dosya modelleri; `RcNoSessionException` |
+| 2026-12-16 | Faz 3 / Task 7 | `TransferClient`, `RcTransferConflict`, `pinnedHttpClient`; dosya interop testi |

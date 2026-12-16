@@ -30,6 +30,15 @@ final class RcNoSessionException extends RcRemoteException {
   String toString() => 'RcNoSessionException($message)';
 }
 
+/// Yükleme hedefi var (`overwrite` kapalı) veya aynı hedefe başka yükleme
+/// sürüyor (HTTP 409).
+final class RcTransferConflict extends RcRemoteException {
+  const RcTransferConflict(String message) : super('conflict', message);
+
+  @override
+  String toString() => 'RcTransferConflict($message)';
+}
+
 /// İstek süresinde yanıt gelmedi.
 final class RcTimeoutException extends RcClientException {
   const RcTimeoutException(this.method);

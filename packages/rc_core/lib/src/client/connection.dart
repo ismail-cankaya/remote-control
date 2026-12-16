@@ -7,6 +7,21 @@ import '../protocol/message.dart';
 import 'channel.dart';
 import 'errors.dart';
 
+/// Güvenilir kök kullanmayan, yalnız [fingerprint] parmak izli sertifikayı
+/// kabul eden istemci (null: her sertifika; [onCertificate] görülen izi alır).
+/// Kontrol kanalı ve `/files` aktarımı aynı sabitlemeyi paylaşır.
+HttpClient pinnedHttpClient(
+  String? fingerprint, {
+  Duration timeout = const Duration(seconds: 10),
+  void Function(String fingerprint)? onCertificate,
+}) => HttpClient(context: SecurityContext(withTrustedRoots: false))
+  ..connectionTimeout = timeout
+  ..badCertificateCallback = (cert, _, _) {
+    final seen = sha256.convert(cert.der).toString();
+    onCertificate?.call(seen);
+    return fingerprint == null || seen == fingerprint;
+  };
+
 /// Ajanın dış kontrol kanalına (`wss://host:port/ws`) sertifika sabitlemeli bağlantı.
 class RcConnection {
   RcConnection._(this._ch, this.peerFingerprint);
@@ -26,12 +41,11 @@ class RcConnection {
     Duration timeout = const Duration(seconds: 10),
   }) async {
     String? seen;
-    final client = HttpClient(context: SecurityContext(withTrustedRoots: false))
-      ..connectionTimeout = timeout
-      ..badCertificateCallback = (cert, _, _) {
-        seen = sha256.convert(cert.der).toString();
-        return pinnedFingerprint == null || seen == pinnedFingerprint;
-      };
+    final client = pinnedHttpClient(
+      pinnedFingerprint,
+      timeout: timeout,
+      onCertificate: (fp) => seen = fp,
+    );
     final h = host.contains(':') ? '[$host]' : host;
     try {
       final ws = await WebSocket.connect(

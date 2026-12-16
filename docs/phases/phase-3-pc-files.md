@@ -137,9 +137,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Produces:** `class TransferClient { TransferClient(PairedAgent a, {required String token}); Transfer download(String remotePath, File partial, {String? etag}); Transfer upload(File local, String remotePath, {bool overwrite = false}); }`; `class Transfer { Stream<TransferProgress> get progress; Future<TransferResult> get done; void cancel(); }`; `TransferProgress{ transferred, total }`; `TransferResult{ etag, completed }`; hatalar: `RcTransferConflict` (409), `RcTransferChanged` (`If-Range` → 200: yarım dosya sıfırlandı ve baştan alındı bilgisi), `RcConnectionClosedException`.
 
-- [ ] **Adım 1: Başarısız testler** (yerel sahte HTTPS sunucusu): indirme baştan ve `partial` dosyası varsa `Range: bytes=<boyut>-` + `If-Range`; 200 gelirse yarım dosya kesilip baştan yazılır; yükleme `HEAD` → kalan parça `Content-Range`; 409 → `RcTransferConflict`; iptal akışı durdurur ve yarım dosya kalır; ilerleme olayları artan. Birlikte çalışma (gerçek `rc-testagent --fs-root`): 8 MiB dosya indir, 3 MiB'de iptal, devam et → SHA-256 aynı; aynı şekilde yükleme.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test`, `dart test --tags interop --run-skipped`, `dart analyze` → PASS/temiz.
-- [ ] **Adım 5: Commit** — `feat(rc_core): devam ettirilebilir dosya aktarımı`
+- [x] **Adım 1: Başarısız testler** (yerel sahte HTTPS sunucusu): indirme baştan ve `partial` dosyası varsa `Range: bytes=<boyut>-` + `If-Range`; 200 gelirse yarım dosya kesilip baştan yazılır; yükleme `HEAD` → kalan parça `Content-Range`; 409 → `RcTransferConflict`; iptal akışı durdurur ve yarım dosya kalır; ilerleme olayları artan. Birlikte çalışma (gerçek `rc-testagent --fs-root`): 8 MiB dosya indir, 3 MiB'de iptal, devam et → SHA-256 aynı; aynı şekilde yükleme.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `dart test`, `dart test --tags interop --run-skipped`, `dart analyze` → PASS/temiz.
+- [x] **Adım 5: Commit** — `feat(rc_core): devam ettirilebilir dosya aktarımı`
 
 ### Task 8: `rc_ui` — Dosyalar sekmesi (gezinme ve işlemler)
 
