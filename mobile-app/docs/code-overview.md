@@ -30,6 +30,7 @@
     src/main/kotlin/io/rcontrol/agent/pairing/    # Sas, PairingSession, PairingRouter, PairedStore, AdminApi
     src/main/kotlin/io/rcontrol/agent/device/     # Platform (arayüz), DeviceRouter, yetenek tablosu
     src/main/kotlin/io/rcontrol/agent/fs/         # FsOps, FsRouter, Root/Entry/Listing, fitListing
+    src/main/kotlin/io/rcontrol/agent/transfer/   # FilesHandler (/files), UploadIndex, ActivityTracker
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
   ```
@@ -97,6 +98,19 @@
 - `fitListing(l)`: Go `fitListing` ile aynı (ikili arama, 4 KB zarf payı, 1 MiB).
 - `FsRouter(fs, allFilesGranted, next)`: `fs.roots|list|stat|mkdir|rename|delete`. "Tüm dosyalara erişim" yoksa her `fs.*` → `permission_denied` + `reason: all_files`. `fs.delete`: 1–500 yol; `permanent` `true` değilse isteğin tamamı `unavailable` + `reason: no_recycle` (hiçbir şey silinmez); kalıcı silmede yol başına `{path, ok, code?}`.
 
+### `agent-core` — dosya aktarımı (`io.rcontrol.agent.transfer`, Faz 4)
+
+- `FilesHandler(fs, store, index, activity, maxPerClient = 4, staleAfter = 24 sa, now)` (`HttpRoutes`): Go `transfer.Handler`'ın karşılığı, protocol/README.md §9.
+  - Kimlik `Authorization: Bearer <token>` → `store.findByToken`; yok/iptal → 401 (aktarım sayılmaz).
+  - `GET /files/download`: `fs.resolve` (bağları izler); tek aralık `a-b`, `a-`, `-n` → 206 + `Content-Range`; birden çok aralık → 200 tam; aralık dışı → 416 + `Content-Range: bytes */<boyut>`; `If-Range` ETag'le uyuşmazsa 200 baştan. Güçlü `ETag` = `"<boyut hex>-<mtime ns hex>"`, `Last-Modified`, `Content-Disposition: attachment; filename*=UTF-8''<Go PathEscape>`. Klasör → 400. Gövde 64 KB parçalarla `FileChannel`'dan akar.
+  - `HEAD /files/upload?path[&overwrite]`: `Upload-Offset` = yarım dosya boyutu; `overwrite` verilirse çakışma ön denetimi (hedef var ve `overwrite=0`, hedef klasör ya da aynı hedefe süren yükleme → 409).
+  - `PUT /files/upload?path&size&overwrite`: aynı hedefe tek yükleme (409); `Content-Range` başlangıcı yarım dosya boyutu değilse 409 + doğru `Upload-Offset`; devamda toplam boyut dizindekinden farklıysa 400; gövde boyutu aşarsa yarım dosya silinir, 400; eksikse 204 + `Upload-Offset`; tamamsa yarım dosya hedefe taşınır (üzerine yazmada atomik), 201 ve `fs.changed` (medya taraması). Bağlantı koparsa yarım dosya devam için kalır.
+  - Yarım dosya: hedefin yanında gizli `.<ad>.rcpart`. Kumanda başına en fazla 4 süren aktarım (indirme + PUT), fazlası 429 (`unavailable`). Diğer yöntem 405, bilinmeyen uç nokta 404 (JSON `{code, message}`).
+  - Her indirme/PUT `ActivityTracker.begin()` … `close()` arasında çalışır (iptal ve hata dahil); Task 9'da CPU/Wi-Fi kilidi buna bağlanır.
+  - `cleanup()`: dizine kayıtlı, 24 saattir değişmemiş ve süren yüklemesi olmayan `.rcpart`'ları siler; kayıtsız dosyalara dokunmaz.
+- `UploadIndex(path, now)`: yarım yüklemelerin kalıcı dizini (`{"<yarım dosya>": {size, created}}`), atomik yazma; bozuksa yok sayılır.
+- Task 3'teki `FilesHandler` arayüzünün adı `HttpRoutes` oldu (`AgentServer`'ın ek uç noktaları).
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -119,3 +133,4 @@
 | 2026-12-17 | Faz 4 / Task 4 | Eşleştirme (QR + SAS), eşleşmiş cihaz deposu, `AdminApi`, `AgentServer.closeClient` |
 | 2026-12-17 | Faz 4 / Task 5 | `Platform` arayüzü, `DeviceRouter`, yetenek tablosu ve `device.capabilitiesChanged` yayını |
 | 2026-12-17 | Faz 4 / Task 6 | `FsOps` / `FsRouter`: yol kuralları, yasak klasörler (bağ ve takma adlar çözülerek), `fitListing`, Geri Dönüşüm yok |
+| 2026-12-17 | Faz 4 / Task 7 | `/files` aktarımı (`FilesHandler`, `UploadIndex`, `ActivityTracker`); `HttpRoutes`; `FsOps.changed` |

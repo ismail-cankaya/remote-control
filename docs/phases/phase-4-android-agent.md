@@ -375,7 +375,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - Son baytta boyut uyuşmazsa hedef oluşmaz.
   - Tamamlanınca `fs.onChanged` çağrılır.
 
-- [ ] **Adım 1: Başarısız testler** (Go `internal/transfer` testlerinin karşılıkları):
+- [x] **Adım 1: Başarısız testler** (Go `internal/transfer` testlerinin karşılıkları):
   - `download full and range`;
   - `if-range mismatch returns full 200`;
   - `416 out of range`;
@@ -389,10 +389,10 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `size mismatch leaves no target`;
   - `cleanup removes indexed parts older than 24h`;
   - `activity begin/close pairs balance` (iptal dahil her yolda).
-- [ ] **Adım 2:** FAIL.
-- [ ] **Adım 3:** Uygula.
-- [ ] **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(mobile-app): agent-core devam ettirilebilir dosya aktarımı`
+- [x] **Adım 2:** FAIL.
+- [x] **Adım 3:** Uygula.
+- [x] **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(mobile-app): agent-core devam ettirilebilir dosya aktarımı`
 
 ### Task 8: JVM test ajanı ve iki ajanlı birlikte çalışma testleri
 

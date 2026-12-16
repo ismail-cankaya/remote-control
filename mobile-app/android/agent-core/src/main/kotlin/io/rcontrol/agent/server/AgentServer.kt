@@ -41,8 +41,8 @@ data class ServerConfig(
     val helloTimeout: Duration = 10.seconds,
 )
 
-/** Dosya aktarımı uç noktaları (`/files/…`, Task 7). */
-fun interface FilesHandler {
+/** Ek HTTP uç noktaları (ör. `/files/…` aktarımı). */
+fun interface HttpRoutes {
     fun install(route: io.ktor.server.routing.Route)
 }
 
@@ -56,7 +56,7 @@ class AgentServer(
     private val key: KeyMaterial,
     private val hello: HelloHandler,
     private val router: Router,
-    private val files: FilesHandler?,
+    private val files: HttpRoutes?,
 ) {
     private var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
     private val conns = ConcurrentHashMap.newKeySet<ConnectionContext>()

@@ -35,6 +35,9 @@ class FsOps(
 ) {
     fun roots(): List<Root> = roots.invoke()
 
+    /** Aktarım gibi dış işlemlerin değiştirdiği yolları bildirir (medya taraması). */
+    fun changed(paths: List<Path>) = onChanged(paths)
+
     /** Biçim kuralları; gerçek yol çözümlemesi yapmaz. */
     fun clean(p: String): Path {
         if (p.isEmpty() || p.length > MAX_PATH_LEN || p.contains('\u0000')) throw invalid()
