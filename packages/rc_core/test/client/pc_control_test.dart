@@ -81,6 +81,13 @@ void main() {
     expect(c.user, isNull);
   });
 
+  test('no_permission durumu ve Android yetenek adları', () {
+    expect(CapabilityState.parse('no_permission'), CapabilityState.noPermission);
+    expect(Cap.androidGlobalAction, 'android.globalAction');
+    expect(Cap.audioStreams, 'audio.streams');
+    expect(Cap.audioRinger, 'audio.ringer');
+  });
+
   test('capabilityChanges olay akışı', () async {
     final next = pc.capabilityChanges.first;
     await conn.request('emit');

@@ -105,7 +105,7 @@
 
 ### `src/client/pc_control.dart`, `pc_models.dart` — PC kontrolü
 - `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`.
-- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState`, `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`), `SystemInfo` (`CpuInfo`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?`, `activeWindow?`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
+- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState` (`available`, `noSession`, `noPermission`, `unsupported`), `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`; Faz 4: `androidGlobalAction`, `audioStreams`, `audioRinger`), `SystemInfo` (`CpuInfo`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?`, `activeWindow?`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
 - Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
@@ -145,3 +145,4 @@
 | 2026-12-16 | Faz 3 / Task 6 | `FsClient` ve dosya modelleri; `RcNoSessionException` |
 | 2026-12-16 | Faz 3 / Task 7 | `TransferClient`, `RcTransferConflict`, `pinnedHttpClient`; dosya interop testi |
 | 2026-12-16 | Faz 3 / Task 9 öncesi | `Transfer.etag` (hatada da), `idleTimeout` |
+| 2026-12-17 | Faz 4 / Task 1 | `CapabilityState.noPermission`; `Cap.androidGlobalAction`, `audioStreams`, `audioRinger`; 32 geçerli vektör |

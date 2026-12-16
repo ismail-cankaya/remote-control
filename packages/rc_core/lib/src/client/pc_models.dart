@@ -53,17 +53,25 @@ abstract final class Cap {
   static const fsRead = 'fs.read';
   static const fsWrite = 'fs.write';
   static const fsRecycle = 'fs.recycle';
+  // Android ajanı (ADR-0025).
+  static const androidGlobalAction = 'android.globalAction';
+  static const audioStreams = 'audio.streams';
+  static const audioRinger = 'audio.ringer';
 }
 
 enum CapabilityState {
   available,
   noSession,
+
+  /// Android: gereken izin verilmemiş (telefonda verilebilir).
+  noPermission,
   unsupported;
 
   /// Tanınmayan değer [unsupported] sayılır.
   static CapabilityState parse(Object? v) => switch (v) {
     'available' => available,
     'no_session' => noSession,
+    'no_permission' => noPermission,
     _ => unsupported,
   };
 }
