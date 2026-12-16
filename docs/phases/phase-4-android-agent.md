@@ -298,7 +298,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - diğer `power.*` ve `process.*` → `unavailable`;
   - `audio.get/set/mute` medya akışına uygulanır; `mute` medyayı 0'a indirir, önceki değer hatırlanır.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `capabilities follow permissions` (her izin kombinasyonu için beklenen tablo);
   - `globalAction without accessibility → permission_denied reason accessibility`;
   - `silent without notification policy → permission_denied`;
@@ -307,10 +307,10 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `permission change emits capabilitiesChanged to paired connections only`;
   - `power.shutdown → unavailable`;
   - `system.info passes platform object through`.
-- [ ] **Adım 2:** FAIL.
-- [ ] **Adım 3:** Uygula.
-- [ ] **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(mobile-app): agent-core cihaz metotları ve yetenekler`
+- [x] **Adım 2:** FAIL.
+- [x] **Adım 3:** Uygula.
+- [x] **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(mobile-app): agent-core cihaz metotları ve yetenekler`
 
 ### Task 6: `agent-core` — dosya işlemleri (`fs.*`)
 
