@@ -44,6 +44,7 @@
   internal/ipc/        # servis ↔ yardımcı named pipe (çerçeveli çağrılar)
   internal/session/    # konsol oturumu izleme, rc-session başlatma/yeniden başlatma
   internal/helper/     # rc-session'ın metot işleyicileri ve Windows uygulamaları (Core Audio, SendInput)
+  internal/fsops/      # dosya işlemleri: yol denetimi (yasak/salt okunur/izinli kökler, bağlar), liste, klasör, ad değiştirme, kalıcı silme, kökler
   internal/version/    # ikili dosyaların sürümü
   scripts/build.ps1    # vet + test + build (UTF-8 BOM'lu: Windows PowerShell 5.1 için)
   bin/                 # derleme çıktısı (git'e girmez)
@@ -188,6 +189,17 @@
 - `Dial(name, checkServer)`: `GENERIC_READ|FILE_WRITE_DATA`, `SECURITY_IDENTIFICATION`; `GetNamedPipeServerProcessId` + `GetNamedPipeServerSessionId` (kernel32'den; `x/sys`'te yok) → `ServerInfo{PID, SessionID}` → `checkServer` (üretimde `ServerInSession0`: oturum 0 değilse ret). Oturum **borudan** okunur, sunucu süreci açılmaz: standart kullanıcıdaki `rc-session` SYSTEM servisinin sürecini sorgulayamaz (`ProcessIdToSessionId` "Erişim engellendi" verir — Faz 2 elle demosunda yakalandı). `ClientConn.Serve(ctx, Handler)`: her isteği kendi goroutine'inde işler.
 - `protocol.Error` artık `error` arayüzünü uygular.
 
+### `internal/fsops` — yol denetimi ve dosya işlemleri
+- [ADR-0023](../../docs/adr/0023-file-system-access-scope.md), protokol §5.8. Servis SYSTEM olarak her yerel sürücüye erişir; tek koruma bu paketin yol denetimidir.
+- **Biçim (`cleanPath`, `path.go`):** yalnız `X:\…` mutlak yolu; `/` → `\`; göreli, `C:göreli`, `\kök`, UNC, `\\?\`, `\\.\`, NUL, `..`/`.` bileşeni, akış adı (`:`), Windows'un sessizce kırptığı **sondaki nokta/boşluk** → `ErrInvalidPath`. Sondaki nokta kuralı önemlidir: `RemoteControl.` Windows'ta `RemoteControl`'e açılır ve sözlüksel denetimi atlatırdı.
+- **Kökler (`Options`):** `Forbidden` (her işlem; ajanın veri klasörü), `ReadOnly` (yazma; kurulum klasörü), `Allowed` (boş değilse yalnız bunlar; `rc-testagent --fs-root`). `New` kökleri hem temizlenmiş hem bağları çözülmüş biçimleriyle saklar. Karşılaştırma büyük/küçük harf duyarsız, bileşen sınırında (`Gizli` ≠ `GizliDegil`).
+- **`Resolve(p, write)`:** okunacak/listelenecek/indirilecek nesne — önce sözlüksel denetim, sonra `CreateFile(FILE_READ_ATTRIBUTES, BACKUP_SEMANTICS)` + `GetFinalPathNameByHandle` ile **tüm bağlar izlenerek** gerçek yol ve yeniden denetim. Junction veya 8.3 kısa adla yasak köke ulaşma böylece yakalanır. Ağ yolu (`\\?\UNC\`) → `ErrForbidden`.
+- **`ResolveEntry(p, write)`:** girdinin kendisi üzerinde çalışan işlemler (silme, ad değiştirme, oluşturma, stat): üst klasör çözülür, son bileşen `FILE_FLAG_OPEN_REPARSE_POINT` ile **izlenmeden** açılıp uzun adına çevrilir (kısa adla yasak klasörü silme engellenir); yoksa üst klasör + ad döner. Sürücü kökü girdi değildir.
+- **İşlemler (`ops.go`):** `FindFirstFile`/`FindNextFile` ile tek geçişte öznitelik, boyut, zaman ve yeniden ayrıştırma etiketi. Yalnız `IO_REPARSE_TAG_SYMLINK` ve `MOUNT_POINT` "bağ"dır (`type: link`, `linkTarget` hedefe `os.Stat` ile); OneDrive yer tutucuları gibi diğer etiketler normal dosya/klasör. `List` gizlileri `showHidden` ile süzer, `MaxEntries`'te (10 000) keser. `Mkdir`/`Rename` hedef varsa `ErrExists` (yalnız harf değişimi aynı dosyadır), `MoveFileEx(…, 0)` üzerine yazmaz. `DeletePermanent` salt okunur özniteliği kaldırarak özyinelemeli siler, **bağların içine inmez** (bağ `RemoveDirectory`/`DeleteFile` ile kaldırılır).
+- **`Roots()`:** `GetLogicalDrives` → sabit ve ortamı olan çıkarılabilir sürücüler (`Etiket (C:)`, boş etikette "Yerel Disk"/"Çıkarılabilir Disk", `GetDiskFreeSpaceEx`); ardından `ProfileDir` altındaki var olan Desktop/Documents/Downloads ("Masaüstü", "Belgeler", "İndirilenler"). `Allowed` varsa yalnız izinli kökler.
+- **Hata eşlemesi (`mapErr`):** dosya/yol yok, sürücü hazır değil → `ErrNotFound`; erişim reddi, paylaşım/kilit ihlali, yazma koruması, boş olmayan klasör → `ErrAccessDenied`; var → `ErrExists`; geçersiz ad → `ErrInvalidPath`.
+- **Testler:** tümü `t.TempDir()` içinde; junction'lar `mklink /J` ile (yönetici gerekmez). 8.3 testi birimde kısa adlar kapalıysa atlanır.
+
 ### `internal/session` — oturum izleme ve yardımcı yaşam döngüsü
 - `Manager.Run(ctx)`: her uyanışta `reconcile` — `Platform.ConsoleSession()` (etkin konsol oturumu + kullanıcı SID'i) ile çalışan yardımcıyı karşılaştırır; oturum/kullanıcı değişti veya kullanıcı yok → durdur; kullanıcı var ve yardımcı yok → başlat. Uyanma: `Notify()` (servis `SessionChange`), `PollInterval` (5 sn) yoklaması, yardımcının çıkışı, yeniden başlatma zamanı.
 - Başlatma: `ipc.RandomName` → `ipc.Listen(ad, kullanıcı SID)` → `Platform.Launch(oturum, exe, ["--pipe", ad])` → `Accept(10 sn, süreç PID'i)`. Başarısızlık ve çöküş geri çekilmeyle yeniden denenir: 1, 2, 4, 8, 16, 30 sn; `StableAfter` (60 sn) ayakta kalan yardımcının çöküşü sayacı sıfırlar; kasıtlı durdurma (oturum değişimi) sıfırlar.
@@ -226,3 +238,4 @@
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Özet Faz 2 kapsamına güncellendi: tüm paketlerin klasör haritası, kütüphaneler, ana akış, rc-testagent çalıştırma |
 | 2026-12-16 | Faz 2 / Elle demo | `rc-session` sunucu denetimi oturumu borudan okur (`GetNamedPipeServerSessionId`); SYSTEM sürecini açmaya çalışıp "Erişim engellendi" ile çıkıyordu |
 | 2026-12-16 | Faz 3 / Task 1 | `not_found`, `conflict` hata kodları ve `AllCodes`; README §3 ile eşleşme testi; vektör sayısı 26 |
+| 2026-12-16 | Faz 3 / Task 2 | `internal/fsops`: yol denetimi (bağlar ve kısa adlar çözülerek), liste, stat, klasör, ad değiştirme, kalıcı silme (bağları izlemez), kökler |
