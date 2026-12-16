@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-3-pc-files` |
-| **Durum** | 👀 Gözden geçirmede — Task 1–12 tamamlandı, elle demo başarılı; merge onayı bekleniyor |
+| **Durum** | ✅ Tamamlandı — elle demo 2026-12-16; kullanıcı onayıyla `main`'e fast-forward merge edildi ve push edildi. |
 | **Projeler** | `windows-agent`, `mobile-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
