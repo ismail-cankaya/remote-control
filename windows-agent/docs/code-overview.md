@@ -128,6 +128,7 @@
 ### `internal/server` — dosya metotları (`fs.go`, Faz 3)
 - `ControlDeps` + `FS *fsops.FS`, `Files http.Handler`. `Handler()` `Files` varsa `/files/`'ı `/ws` ile aynı mux'a bağlar (aynı TLS dinleyicisi ve sertifika). Yetenekler: `fs.read`/`fs.write` = `FS` varsa `available`, yoksa `unsupported`; `fs.recycle` = yardımcı varsa `available`, yoksa `no_session`.
 - `fs.*` metotları `pcMethodSet`'te: eşleşme denetiminden sonra Faz 2 metotları gibi ayrı goroutine'de (`dispatchFS`). Hata eşlemesi `fsErr`: `ErrInvalidPath` → `invalid_params`, `ErrForbidden`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound` → `not_found`, `ErrExists` → `conflict`, diğerleri `internal` (loglanır).
+- `fs.list` yanıtı `fitListing` ile tek mesaja sığdırılır (§1, 1 MiB − 4 KB zarf payı; ikili aramayla en uzun sığan önek, `truncated: true`) — uzun adlı çok girdili klasörde 10 000 girdi 1 MiB'yi aşabiliyordu.
 - `fs.stat` sonucu girdi + çözülmüş `path`; `fs.roots` `separator: "\\"`; `fs.mkdir`/`fs.rename`/silme kumanda adıyla loglanır.
 - **`fs.delete`:** 1–500 yol. `permanent: true` → yol başına `FS.DeletePermanent`, sonuç `{path, ok, code?}`. `permanent: false` → yardımcı yoksa istek bütünüyle `unavailable` + `data.reason: "no_session"` (dosyaya dokunulmaz); varsa her yol `ResolveEntry(write)` ile çözülür, yasak/geçersiz olanlar yardımcıya **hiç gitmeden** sonuç alır, kalanlar çözülmüş yollarıyla tek `fs.recycle` çağrısında gider; yanıt kumandanın yazdığı yollarla döner.
 
@@ -262,3 +263,4 @@
 | 2026-12-16 | Faz 3 / Task 4 | rc-session `fs.recycle`: kullanıcının Geri Dönüşüm Kutusu'na silme; kutusuz/kapalı/sınırı aşan durumlarda kalıcı silme yerine `unavailable` |
 | 2026-12-16 | Faz 3 / Task 5 | `fs.*` metotları, `/files` yolu, `fs.read|write|recycle` yetenekleri; ajan: veri klasörü yasak, kurulum klasörü salt okunur, yükleme temizliği; `rc-testagent --fs-root` |
 | 2026-12-16 | Faz 3 / Task 7 | `HEAD /files/upload` `overwrite` ile çakışma ön denetimi (gerçek istemcide erken 409 görünmüyordu) |
+| 2026-12-16 | Faz 3 / Son inceleme | `fs.list` 1 MiB mesaj sınırına göre de kesilir |

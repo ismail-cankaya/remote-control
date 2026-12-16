@@ -266,3 +266,39 @@ func TestFilesRouteUsesPairedToken(t *testing.T) {
 		t.Errorf("iptal edilen token → %d", s)
 	}
 }
+
+// Uzun adlı çok girdili klasörün yanıtı 1 MiB mesaj sınırını (§1) aşmamalı:
+// liste kesilir ve truncated işaretlenir.
+func TestFitListingRespectsMessageLimit(t *testing.T) {
+	long := strings.Repeat("ğ", 120) // UTF-8'de 240 bayt
+	var l fsops.Listing
+	l.Path = `C:\Windows\WinSxS`
+	l.Entries = []fsops.Entry{}
+	for i := 0; i < 10000; i++ {
+		l.Entries = append(l.Entries, fsops.Entry{Name: fmt.Sprintf("%s-%05d", long, i), Type: "file"})
+	}
+	got := fitListing(l, protocol.MaxMessageBytes)
+	b, err := protocol.Encode(protocol.Message{Kind: protocol.KindResponse, ID: 1 << 40, Result: mustRaw(t, got)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(b) > protocol.MaxMessageBytes {
+		t.Fatalf("yanıt %d bayt", len(b))
+	}
+	if !got.Truncated || len(got.Entries) == 0 || len(got.Entries) >= 10000 {
+		t.Fatalf("truncated=%v girdi=%d", got.Truncated, len(got.Entries))
+	}
+	small := fsops.Listing{Path: `C:\`, Entries: l.Entries[:3]}
+	if r := fitListing(small, protocol.MaxMessageBytes); r.Truncated || len(r.Entries) != 3 {
+		t.Errorf("küçük liste değişti: %+v", r)
+	}
+}
+
+func mustRaw(t *testing.T, v any) json.RawMessage {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}

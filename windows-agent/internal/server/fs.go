@@ -72,7 +72,7 @@ func (c *conn) dispatchFS(msg protocol.Message) (any, *rpcError) {
 		if err != nil {
 			return nil, c.fsError(msg.Method, err)
 		}
-		return l, nil
+		return fitListing(l, protocol.MaxMessageBytes), nil
 	case "fs.stat":
 		e, err := fs.Stat(p.Path)
 		if err != nil {
@@ -109,6 +109,36 @@ func (c *conn) dispatchFS(msg protocol.Message) (any, *rpcError) {
 		return c.recycle(p.Paths)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+}
+
+// envelopeReserve, yanıt zarfı (`id`, `result`) için ayrılan pay.
+const envelopeReserve = 4 << 10
+
+// fitListing, listeyi tek mesaja (§1, en çok max bayt) sığacak kadar keser ve
+// kesildiyse Truncated işaretler: uzun adlı çok girdili klasörde (ör. WinSxS)
+// 10 000 girdi 1 MiB'yi aşabilir.
+func fitListing(l fsops.Listing, max int) fsops.Listing {
+	budget := max - envelopeReserve
+	size := func(entries []fsops.Entry) int {
+		b, _ := json.Marshal(fsops.Listing{Path: l.Path, Entries: entries, Truncated: true})
+		return len(b)
+	}
+	if size(l.Entries) <= budget {
+		return l
+	}
+	// En uzun sığan önek: ikili arama.
+	lo, hi := 0, len(l.Entries)
+	for lo < hi {
+		mid := (lo + hi + 1) / 2
+		if size(l.Entries[:mid]) <= budget {
+			lo = mid
+		} else {
+			hi = mid - 1
+		}
+	}
+	l.Entries = l.Entries[:lo]
+	l.Truncated = true
+	return l
 }
 
 func (c *conn) deletePermanent(paths []string) any {
