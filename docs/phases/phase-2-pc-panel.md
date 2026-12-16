@@ -3,19 +3,19 @@
 | | |
 |---|---|
 | **Branch** | `phase-2-pc-panel` |
-| **Durum** | 👀 Gözden geçirmede — kullanıcı onayı ve elle demo bekleniyor. Merge/push yapılmadı. |
+| **Durum** | 👀 Gözden geçirmede — elle demo tamamlandı (2026-12-16); merge/push kullanıcı onayı bekliyor. |
 | **Projeler** | `windows-agent`, `packages/rc_core`, `packages/rc_ui`, `mobile-app`, `desktop-app`, `protocol` |
 
 ## Amaç
 Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yardımcısı (`rc-session`) ve servis ↔ yardımcı IPC ilk kez devreye girer.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] Kapat / yeniden başlat (gecikme + iptal) / uyku / hazırda beklet / oturumu kapat telefondan çalışıyor; onay penceresiyle. _(otomatik testlerle doğrulandı; gerçek cihazda elle demoda işaretlenecek)_
+- [x] Kapat / yeniden başlat (gecikme + iptal) / uyku / hazırda beklet / oturumu kapat telefondan çalışıyor; onay penceresiyle. _(otomatik testler + 2026-12-16 elle demo)_
 - [x] Sistem bilgisi kartları (CPU, RAM, disk, ağ, çalışma süresi, pil). _(sysinfo testleri + gerçek ajana karşı interop + panel widget testleri)_
 - [x] İşlem listesi, arama, sonlandırma. _(process testleri gerçek alt süreci sonlandırır; korumalar interop'ta; İşlemler sekmesi widget testleri)_
-- [ ] `rc-session` oturumda başlıyor, servisle named pipe üzerinden konuşuyor; kilitle, ses seviyesi, sessiz, medya tuşları çalışıyor. _(boru, yardımcı ve Core Audio okuma/aynı değeri yazma testleri geçti; oturumda başlatma ve gerçek kilit/medya tuşları elle demoda)_
+- [x] `rc-session` oturumda başlıyor, servisle named pipe üzerinden konuşuyor; kilitle, ses seviyesi, sessiz, medya tuşları çalışıyor. _(testler + 2026-12-16 elle demo; demoda bulunan sunucu denetimi hatası `4d487cd` ile düzeltildi)_
 - [x] Oturum yokken `device.capabilities` ekran/ses/kilit için "oturum yok" bildiriyor, arayüz butonları buna göre davranıyor. _(server testleri, interop'ta `no_session`, panel widget testleri; canlı oturum geçişi elle demoda)_
-- [ ] **Telefondan yeniden başlatılan PC, oturum açılmadan tekrar erişilebilir.** _(servis otomatik başlar, oturumsuz yetenekler testli; gerçek yeniden başlatma yalnız elle demoda)_
+- [x] **Telefondan yeniden başlatılan PC, oturum açılmadan tekrar erişilebilir.** _(2026-12-16 elle demo)_
 
 ## Faz Başında Karara Bağlanacaklar
 
@@ -23,7 +23,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 |---|---|---|
 | Servis ↔ `rc-session` kanalı, hangi oturum, yeniden başlatma | [ADR-0020](../adr/0020-service-session-helper-ipc.md) | ✅ Kabul |
 | Güç eylemleri, işlem sonlandırma kapsamı, yetenek bildirimi, sistem bilgisi kütüphanesi | [ADR-0021](../adr/0021-pc-control-actions.md) | ✅ Kabul — kullanıcı: tüm işlemler sonlandırılabilir (kritikler hariç); "zorla kapat" seçenek, varsayılan kapalı |
-| Tepsi simgesi | Faz 5'e ertelenir ("ekran izleniyor" göstergesiyle birlikte anlamlı) | Öneri |
+| Tepsi simgesi | Faz 5'e ertelenir ("ekran izleniyor" göstergesiyle birlikte anlamlı) | ✅ Faz 5'e ertelendi |
 | Faz 1'den ertelenen küçük bulgular | Bu fazın dokunduğu yerlerde ele alınır: telefonda "Cihazı kaldır" onayı (Task 9), kumanda adı (Task 10). Diğerleri ertelenmiş kalır. | Öneri |
 
 # Faz 2 Uygulama Planı
@@ -183,7 +183,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 ### Task 11: Uçtan uca demo ve faz kapanışı
 
 - [x] **Adım 1:** Tüm doğrulamalar (Faz 1 listesi + yeni paketler); Geliştirici Modu açıksa `flutter build windows --debug`.
-- [ ] **Adım 2: Elle demo (kullanıcı — yönetici PowerShell, telefon aynı Wi-Fi'de):**
+- [x] **Adım 2: Elle demo (kullanıcı — yönetici PowerShell, telefon aynı Wi-Fi'de):**
   1. `rc-service uninstall` → yeni derleme → `install`; oturum açıkken Görev Yöneticisi'nde `rc-session.exe` kullanıcı adınla çalışıyor.
   2. Telefonda panel: sistem kartları güncelleniyor; ses kaydırıcısı ve medya tuşları çalışıyor; "Kilitle" PC'yi kilitliyor.
   3. İşlemler: Not Defteri'ni bul, sonlandır; `csrss.exe` sonlandırma reddediliyor.
@@ -204,6 +204,10 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
 - Hiçbir test PC'yi kapatmadı/uyutmadı/kilitlemedi; güç yolları `DryRunOS`, ses testi aynı değeri geri yazdı.
 - 2026-12-15: Kod açıklamaları denetlendi; eksikler tamamlandı (`windows-agent` özeti Faz 2 kapsamı ve tam klasör haritası, `rc_core` `RpcChannel` ve vektör sayıları, `rc_ui` ortak panel parçaları, uygulamaların test/Kotlin dosyaları). Kod değişmedi.
 - Kullanıcıda kalanlar: Geliştirici Modu kapalı olduğundan `flutter build windows --debug` çalıştırılmadı; yönetici PowerShell ile `rc-service uninstall` → `install` ve Adım 2 elle demosu.
+- 2026-12-16: Geliştirici Modu açıldı → `flutter build windows --debug` başarılı (Faz 1'den beri bekleyen adım). `flutter build apk --debug` yeniden derlendi; servis kuruldu.
+- 2026-12-16: Elle demoda `rc-session` her başlatmada çıkıyordu (`session.log`: "sunucu oturumu okunamadı: Erişim engellendi"): `ServerInSession0`, SYSTEM servis sürecini `ProcessIdToSessionId` ile sorguluyordu; standart kullanıcı bunu açamaz. Testler bunu yakalamadı (yalnız aynı süreçte, ret yolu denendi). Düzeltme: oturum `GetNamedPipeServerSessionId` ile borudan okunur (`ipc.ServerInfo`); yeni testler `TestDialReportsServerSessionFromPipe`, `TestServerInSession0UsesPipeSession`; `build.ps1` 0 FAIL → `4d487cd`. Servis yeniden başlatılınca demo tamamlandı; kullanıcı: "her şey tam gibi".
+- 2026-12-16: Demoda İşlemler sekmesinden `explorer.exe` sonlandırıldı ve kullanıcı geri açamadı (yeniden başlatıldı). Kritik değil, beklenen davranış; ama bkz. Gözden Geçirme — kabuk süreçleri için uyarı önerisi.
+- Ağ notu: PC'nin Wi-Fi profili "Ortak" idi; güvenlik duvarı kuralı yalnız "Özel" profilde açık olduğundan telefonun bağlanması için profil Özel yapılmalı (`development-setup.md`'de zaten yazılı).
 
 ## Gözden Geçirme
 
@@ -211,4 +215,7 @@ Telefondan PC'nin güç, sistem bilgisi, işlemler ve ses kontrolü. Oturum yard
   1. **Kritik:** Kapatma/yeniden başlatma `InitiateShutdownW` ile yapılıyordu; Microsoft belgesine göre gecikmeli (30 sn/1 dk/5 dk) ve "zorla kapat" kapalı istekler servis (SYSTEM) olarak reddedilirdi → `InitiateSystemShutdownExW` ([ADR-0021](../adr/0021-pc-control-actions.md) değişiklik notu). Gerçek çağrı elle demoda (Adım 2.4) doğrulanmalı.
   2. **Önemli:** Liste eskiyken PID başka bir işleme geçmişse yanlış işlem sonlandırılabilirdi → `process.kill` isteğe bağlı `name`; uyuşmazsa `invalid_params` ("İşlem değişti; listeyi yenileyin").
   3. **Önemli:** Bekleyen kapatmanın iptali başarısız olunca ardından "İptal edilecek kapatma yok" görünüyordu → yalnız hata mesajı.
-- Ertelenen küçük bulgular (10) kullanıcı raporunda listelendi; sonraki fazlarda ele alınabilir.
+- Ertelenen küçük bulgular (10) kullanıcı raporunda listelendi; sonraki fazlarda ele alınabilir. ⚠️ Liste depoda yok (Faz 1'in 11 bulgusu da); kullanıcı paylaşınca buraya yazılıp fazlara dağıtılacak.
+- **Elle demo (2026-12-16, kullanıcı):** Kabul ölçütlerinin tamamı sağlandı. Demo bulguları:
+  1. **Düzeltildi:** `rc-session` sunucu denetimi SYSTEM sürecini açamıyordu → oturum borudan (`4d487cd`). Ders: güvenlik denetimleri gerçek yetki sınırında (standart kullanıcı ↔ SYSTEM) en az bir kez elle denenmeli; otomatik test aynı süreç içinde bu farkı göremez.
+  2. **Öneri (sonraki faz):** `explorer.exe`, `dwm.exe` gibi kabuk süreçleri sonlandırılmadan önce ek uyarı ("Masaüstü ve görev çubuğu kapanır") — kritik listesinde değiller, sonlandırma reddedilmemeli ama kullanıcı uyarılmalı. Faz 3 veya Faz 7 havuzu.

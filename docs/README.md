@@ -8,7 +8,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 |---|---|
 | Aktif faz | Faz 2 — 👀 Gözden geçirmede |
 | Aktif branch | `phase-2-pc-panel` |
-| Son güncelleme | 2026-12-15 |
+| Son güncelleme | 2026-12-16 |
 
 ## Faz Durumları
 
@@ -16,7 +16,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 |---|---|---|---|
 | 0 | [Temel iskelet](phases/phase-0-skeleton.md) | `phase-0-skeleton` | ✅ Tamamlandı (merge edildi) |
 | 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | ✅ Tamamlandı (merge edildi) |
-| 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) |
+| 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | 👀 Gözden geçirmede — elle demo tamam, merge onayı bekleniyor |
 | 3 | [PC dosya yönetimi](phases/phase-3-pc-files.md) | `phase-3-pc-files` | ⏳ Bekliyor |
 | 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ⏳ Bekliyor |
 | 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | ⏳ Bekliyor |
