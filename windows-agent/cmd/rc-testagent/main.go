@@ -1,7 +1,9 @@
 // rc-testagent, ajanı Windows servisi olmadan, geçerli kullanıcının bir klasöründe çalıştıran
 // GELİŞTİRME aracıdır (rc_core birlikte çalışma testleri). Kurulum paketine girmez.
 //
-//	rc-testagent --data <klasör> [--host 127.0.0.1] [--port 0] [--admin-port 0] [--auto-approve] [--mdns]
+//	rc-testagent --data <klasör> [--host 127.0.0.1] [--port 0] [--admin-port 0] [--auto-approve] [--mdns] [--fs-root <klasör>]
+//
+// Dosya erişimi yalnız --fs-root altındadır; verilmezse dosya yetenekleri kapalıdır.
 //
 // Hazır olunca stdout'a tek satır JSON yazar:
 // {port, adminPort, fingerprint, deviceId, deviceName, code, qrSecret, adminToken}.
@@ -33,6 +35,7 @@ func main() {
 	adminPort := flag.Int("admin-port", 0, "yönetim kanalı portu (0: rastgele)")
 	autoApprove := flag.Bool("auto-approve", false, "SAS eşleştirmelerini PC adına otomatik onayla")
 	mdns := flag.Bool("mdns", false, "mDNS ile duyur")
+	fsRoot := flag.String("fs-root", "", "dosya erişimine izin verilen tek kök (boşsa dosya erişimi kapalı)")
 	flag.Parse()
 	if *data == "" {
 		fmt.Fprintln(os.Stderr, "--data gerekli")
@@ -56,6 +59,8 @@ func main() {
 		AdminAddr:   "127.0.0.1:" + strconv.Itoa(*adminPort),
 		DisableMDNS: !*mdns,
 		DryRunPower: true, // test ajanı PC'yi asla gerçekten kapatmaz
+		DisableFS:   *fsRoot == "",
+		FSAllowed:   allowed(*fsRoot),
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()
 			if err != nil {
@@ -89,4 +94,11 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+func allowed(root string) []string {
+	if root == "" {
+		return nil
+	}
+	return []string{root}
 }

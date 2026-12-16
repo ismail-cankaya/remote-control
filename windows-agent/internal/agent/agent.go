@@ -31,6 +31,7 @@ import (
 	"remotecontrol/windows-agent/internal/session"
 	"remotecontrol/windows-agent/internal/store"
 	"remotecontrol/windows-agent/internal/sysinfo"
+	"remotecontrol/windows-agent/internal/transfer"
 	"remotecontrol/windows-agent/internal/version"
 )
 
@@ -51,7 +52,15 @@ type Options struct {
 	HelperExe string
 	// SessionEvents, servisin SessionChange bildirimleridir (nil olabilir).
 	SessionEvents <-chan struct{}
+
+	// DisableFS, dosya erişimini (fs.* ve /files) kapatır; yetenekler "unsupported".
+	DisableFS bool
+	// FSAllowed boş değilse dosya erişimi yalnız bu kökler altındadır (rc-testagent).
+	FSAllowed []string
 }
+
+// transferCleanupInterval, eski .rcpart dosyalarının temizlenme sıklığıdır.
+const transferCleanupInterval = 24 * time.Hour
 
 // powerOS, güç eylemlerinin işletim sistemi katmanını seçer.
 func (o Options) powerOS(log *slog.Logger) power.OS {
@@ -127,6 +136,30 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		Power:     power.NewController(opt.powerOS(log), nil, nil),
 		SysInfo:   sysinfo.NewCollector(osVersion),
 		Processes: process.NewManager(nil),
+	}
+	if !opt.DisableFS {
+		deps.FS = fileSystem(opt)
+		files := transfer.New(deps.FS, func(tok string) (string, bool) {
+			d, ok := st.FindByToken(tok)
+			return d.ClientID, ok
+		}, transfer.Options{IndexPath: filepath.Join(opt.DataDir, "uploads.json"), Log: log})
+		deps.Files = files
+		bg.Add(1)
+		go func() {
+			defer bg.Done()
+			t := time.NewTicker(transferCleanupInterval)
+			defer t.Stop()
+			for {
+				if err := files.Cleanup(); err != nil {
+					log.Warn("yarım yükleme temizliği", "err", err)
+				}
+				select {
+				case <-runCtx.Done():
+					return
+				case <-t.C:
+				}
+			}
+		}()
 	}
 	if opt.HelperExe != "" {
 		m := session.NewManager(session.WindowsPlatform{}, opt.HelperExe, log, nil)

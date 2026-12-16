@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"time"
 
+	"remotecontrol/windows-agent/internal/fsops"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/power"
@@ -43,6 +44,11 @@ type ControlDeps struct {
 	SysInfo   *sysinfo.Collector
 	Processes *process.Manager
 	Session   SessionGateway
+
+	// Faz 3: dosya işlemleri (fs.*) ve /files aktarımı. FS nil ise dosya
+	// yetenekleri "unsupported"; Files nil ise /files/ yolu yoktur.
+	FS    *fsops.FS
+	Files http.Handler
 }
 
 // ControlServer, dış kontrol kanalıdır.
@@ -68,10 +74,13 @@ func NewControlServer(d ControlDeps) *ControlServer {
 	return &ControlServer{d: d, reg: newRegistry()}
 }
 
-// Handler, /ws yolunu sunar.
+// Handler, /ws ve (varsa) /files/ yollarını sunar.
 func (s *ControlServer) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", s.serveWS)
+	if s.d.Files != nil {
+		mux.Handle("/files/", s.d.Files)
+	}
 	return mux
 }
 

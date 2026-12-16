@@ -125,6 +125,12 @@
 - `capabilities()` → `device.capabilities`; `WatchCapabilities(ctx)` yardımcı gelip gidince tüm eşleşmiş bağlantılara `device.capabilitiesChanged` yayar (kayıt defteri artık `*conn` tutar).
 - Eşlemeler: `power.*` → `power.Controller` (uyarıdaki ad = depodaki kumanda adı; `ErrInvalidDelay` → `invalid_params`, `ErrUnsupported` → `unavailable`); `power.lock` → `session.lock`, `power.logoff` → `session.logoff`; `system.info` → `Collector` + yardımcıdan `activeWindow` (1 sn sınır); `process.kill {pid, name?}` → `ErrProtected`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound`/`ErrChanged` → `invalid_params`; `audio.*` parametreleri aynen yardımcıya. Yardımcının `*protocol.Error`'ı aynen, diğer hatalar `unavailable`.
 
+### `internal/server` — dosya metotları (`fs.go`, Faz 3)
+- `ControlDeps` + `FS *fsops.FS`, `Files http.Handler`. `Handler()` `Files` varsa `/files/`'ı `/ws` ile aynı mux'a bağlar (aynı TLS dinleyicisi ve sertifika). Yetenekler: `fs.read`/`fs.write` = `FS` varsa `available`, yoksa `unsupported`; `fs.recycle` = yardımcı varsa `available`, yoksa `no_session`.
+- `fs.*` metotları `pcMethodSet`'te: eşleşme denetiminden sonra Faz 2 metotları gibi ayrı goroutine'de (`dispatchFS`). Hata eşlemesi `fsErr`: `ErrInvalidPath` → `invalid_params`, `ErrForbidden`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound` → `not_found`, `ErrExists` → `conflict`, diğerleri `internal` (loglanır).
+- `fs.stat` sonucu girdi + çözülmüş `path`; `fs.roots` `separator: "\\"`; `fs.mkdir`/`fs.rename`/silme kumanda adıyla loglanır.
+- **`fs.delete`:** 1–500 yol. `permanent: true` → yol başına `FS.DeletePermanent`, sonuç `{path, ok, code?}`. `permanent: false` → yardımcı yoksa istek bütünüyle `unavailable` + `data.reason: "no_session"` (dosyaya dokunulmaz); varsa her yol `ResolveEntry(write)` ile çözülür, yasak/geçersiz olanlar yardımcıya **hiç gitmeden** sonuç alır, kalanlar çözülmüş yollarıyla tek `fs.recycle` çağrısında gider; yanıt kumandanın yazdığı yollarla döner.
+
 ### `internal/server` — yönetim kanalı (`admin.go`) ve ortak yazıcı (`wire.go`)
 
 - **`AdminServer`** ([ADR-0019](../../docs/adr/0019-local-admin-channel.md)): `/admin`; `Authorization: Bearer <admin.token>` yoksa/yanlışsa WebSocket yükseltmesinden **önce** HTTP 401 (sabit zamanlı karşılaştırma). `hello` gerekmez; yalnız `admin.*` metotları (dış kanal metotları burada `unknown_method`). Dinleyicinin `127.0.0.1`'e bağlanması `agent.Run`'ın işi.
@@ -141,6 +147,7 @@
 - **`Run(ctx, log, opt)`** — servisin worker'ı. Sıra: `secdir.Ensure` → `config.Load` → kimlik → eşleşmiş cihaz deposu → yönetim token'ı → dinleyiciler (dış: `tls.Listen`, TLS ≥ 1.2, varsayılan `:47800`; yönetim: **yalnız loopback** — başka adres verilirse başlamaz) → `AdminServer.Run` (olay yayını) → mDNS (hata yalnız uyarı: elle IP ile ekleme yine çalışır) → `OnReady`.
 - **Kapanış:** `http.Server.BaseContext` ajan bağlamından türer; WebSocket'e yükseltilen bağlantılar `Shutdown` tarafından izlenmediği için bu sayede onlar da iptalde kapanır. `Shutdown` 5 sn ile sınırlı.
 - **`OSVersion()`** — kayıt defterinden "Windows 11 Pro (26200)"; `ProductName` Windows 11'de de "Windows 10" yazdığı için derleme ≥ 22000 ise düzeltilir.
+- Faz 3: `Options.DisableFS` (dosya erişimi kapalı) ve `FSAllowed` (yalnız bu kökler; `rc-testagent --fs-root`). `fileSystem(opt)` (`files.go`): `Forbidden` = `DataDir` (kimlik anahtarı, `paired.json`, `admin.token` telefondan okunamaz — `TestDataDirForbidden` gerçek `Run` + QR eşleştirmesiyle 403'ü doğrular), `ReadOnly` = çalışan ikilinin klasörü. `/files` işleyicisi `PairedStore.FindByToken` ile doğrular; yarım yükleme kaydı `DataDir\uploads.json`; `Cleanup` başlangıçta ve 24 saatte bir. Kısayollar için `profileDir`: konsol oturumunun token'ından (`WTSQueryUserToken`, yalnız SYSTEM) profil, yoksa `LogonUI\LastLoggedOnUserSID` → `ProfileList`.
 - Faz 2: `Options.DryRunPower` (güç yalnız loglanır; `rc-testagent` her zaman açık — `powerOS` testli), `HelperExe` (boşsa oturum yöneticisi yok), `SessionEvents` (servis `SessionChange` → `Manager.Notify`). `Run` oturum yöneticisi durmadan dönmez.
 
 ### `internal/discovery`
@@ -149,7 +156,7 @@
 
 ### `cmd/rc-testagent` (yalnız geliştirme)
 
-- Ajanı servis olmadan, geçerli kullanıcının klasöründe çalıştırır (`secdir` sahiplik denetimi kullanıcıya izin verir). Varsayılan `127.0.0.1` dinler (0.0.0.0 güvenlik duvarı izni penceresi açardı), mDNS kapalı. Hazır olunca tek satır JSON (`port`, `adminPort`, `fingerprint`, `code`, `qrSecret`, `adminToken`…) yazar; `--auto-approve` SAS'ı PC adına onaylar; stdin kapanınca durur. `rc_core` birlikte çalışma testi bunu kullanır.
+- Ajanı servis olmadan, geçerli kullanıcının klasöründe çalıştırır (`secdir` sahiplik denetimi kullanıcıya izin verir). Varsayılan `127.0.0.1` dinler (0.0.0.0 güvenlik duvarı izni penceresi açardı), mDNS kapalı. Hazır olunca tek satır JSON (`port`, `adminPort`, `fingerprint`, `code`, `qrSecret`, `adminToken`…) yazar; `--auto-approve` SAS'ı PC adına onaylar; `--fs-root <klasör>` dosya erişimini yalnız o köke açar (verilmezse dosya yetenekleri `unsupported`); stdin kapanınca durur. `rc_core` birlikte çalışma testi bunu kullanır.
 
 ### `internal/identity`
 
@@ -253,3 +260,4 @@
 | 2026-12-16 | Faz 3 / Task 2 | `internal/fsops`: yol denetimi (bağlar ve kısa adlar çözülerek), liste, stat, klasör, ad değiştirme, kalıcı silme (bağları izlemez), kökler |
 | 2026-12-16 | Faz 3 / Task 3 | `internal/transfer`: Range/If-Range indirme, .rcpart ile devam ettirilebilir yükleme, token, eşzamanlılık sınırı, kalıcı kayıtla temizlik |
 | 2026-12-16 | Faz 3 / Task 4 | rc-session `fs.recycle`: kullanıcının Geri Dönüşüm Kutusu'na silme; kutusuz/kapalı/sınırı aşan durumlarda kalıcı silme yerine `unavailable` |
+| 2026-12-16 | Faz 3 / Task 5 | `fs.*` metotları, `/files` yolu, `fs.read|write|recycle` yetenekleri; ajan: veri klasörü yasak, kurulum klasörü salt okunur, yükleme temizliği; `rc-testagent --fs-root` |

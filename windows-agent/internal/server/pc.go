@@ -26,6 +26,7 @@ var pcMethodSet = map[string]bool{
 	"system.info":  true,
 	"process.list": true, "process.kill": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
+	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 }
 
 func isPCMethod(m string) bool { return pcMethodSet[m] }
@@ -58,6 +59,10 @@ func (s *ControlServer) capabilities() map[string]any {
 	}
 	pw := avail(s.d.Power != nil)
 	hib := avail(s.d.Power != nil && s.d.Power.HibernateAvailable())
+	fsCap, recycleCap := capUnsupported, capUnsupported
+	if s.d.FS != nil {
+		fsCap, recycleCap = capAvailable, sess
+	}
 	var user any
 	if h != nil {
 		user = h.UserName()
@@ -69,6 +74,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"system.info":  avail(s.d.SysInfo != nil),
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"audio.volume": sess, "audio.media": sess,
+			"fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 		},
 		"session": map[string]any{"active": h != nil, "user": user},
 	}
@@ -277,6 +283,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return nil, newErr(protocol.CodeInternal, "İşlem sonlandırılamadı")
 	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey":
 		return c.helperCall(c.ctx, msg.Method, msg.Params)
+	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
+		return c.dispatchFS(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
 }

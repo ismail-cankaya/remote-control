@@ -117,9 +117,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Consumes:** Task 2–4. **Produces:** `ControlDeps` + `FS *fsops.FS`, `Files http.Handler`; `fs.*` metotları; `Handler()` mux'ına `/files/`; yetenekler `fs.read`, `fs.write`, `fs.recycle`. `agent.Run`: yasak kökler (`DataDir`, kurulum klasörü yazma), `.rcpart` temizliği başlangıçta + 24 saatte bir. `rc-testagent --fs-root <klasör>` (interop için yalnız bu kök altına izin; verilmezse dosya yetenekleri `unsupported`).
 
-- [ ] **Adım 1: Başarısız testler:** `TestFsMethodsRequirePairing`, `TestFsListAndStat`, `TestFsErrorCodes` (yasak → `permission_denied`, yok → `not_found`, var → `conflict`, biçim → `invalid_params`), `TestFsDeleteRecycleWithoutSession` (`unavailable`, `data.reason`, dosya yerinde), `TestFsDeleteRecycleForwarded` (sahte yardımcı), `TestFsDeletePermanentPartial` (biri yasak, biri başarılı → sonuçlar ayrı), `TestCapabilitiesFsRecycleNoSession`, `TestFilesRouteUsesPairedToken` (eşleşmiş token 200, iptal edilen 401), `TestDataDirForbidden` (gerçek `agent.Run` ile `paired.json` indirilemez → 403).
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS; `scripts\build.ps1` exit 0.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): fs metotları, /files yolu ve dosya yetenekleri`
+- [x] **Adım 1: Başarısız testler:** `TestFsMethodsRequirePairing`, `TestFsListAndStat`, `TestFsErrorCodes` (yasak → `permission_denied`, yok → `not_found`, var → `conflict`, biçim → `invalid_params`), `TestFsDeleteRecycleWithoutSession` (`unavailable`, `data.reason`, dosya yerinde), `TestFsDeleteRecycleForwarded` (sahte yardımcı), `TestFsDeletePermanentPartial` (biri yasak, biri başarılı → sonuçlar ayrı), `TestCapabilitiesFsRecycleNoSession`, `TestFilesRouteUsesPairedToken` (eşleşmiş token 200, iptal edilen 401), `TestDataDirForbidden` (gerçek `agent.Run` ile `paired.json` indirilemez → 403).
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** PASS; `scripts\build.ps1` exit 0.
+- [x] **Adım 5: Commit** — `feat(windows-agent): fs metotları, /files yolu ve dosya yetenekleri`
 
 ### Task 6: `rc_core` — `FsClient`
 

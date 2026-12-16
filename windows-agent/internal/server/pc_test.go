@@ -88,6 +88,12 @@ type pcEnv struct {
 
 func newPCEnv(t *testing.T, withHelper bool) *pcEnv {
 	t.Helper()
+	return newPCEnvWith(t, withHelper, nil)
+}
+
+// newPCEnvWith, Faz 2 bağımlılıklarına ek ayar (ör. dosya sistemi) uygular.
+func newPCEnvWith(t *testing.T, withHelper bool, extra func(*ControlDeps)) *pcEnv {
+	t.Helper()
 	pe := &pcEnv{sess: &fakeSession{changes: make(chan struct{}, 1)}, helper: &fakeHelper{results: map[string]string{}, errs: map[string]error{}}}
 	if withHelper {
 		pe.sess.helper = pe.helper
@@ -103,6 +109,9 @@ func newPCEnv(t *testing.T, withHelper bool) *pcEnv {
 		d.SysInfo = sysinfo.NewCollector("Windows test")
 		d.Processes = process.NewManager(nil)
 		d.Session = pe.sess
+		if extra != nil {
+			extra(d)
+		}
 	})
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
@@ -158,6 +167,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"power.hibernate": "unsupported", "power.logoff": "no_session", "power.lock": "no_session",
 		"system.info": "available", "process.list": "available", "process.kill": "available",
 		"audio.volume": "no_session", "audio.media": "no_session",
+		"fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 	}
 	for k, v := range want {
 		if cp[k] != v {
