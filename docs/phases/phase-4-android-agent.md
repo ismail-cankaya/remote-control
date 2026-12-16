@@ -334,7 +334,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `allFiles` izni yoksa her `fs.*` → `permission_denied`;
   - `onChanged` medya taraması içindir (Task 10'da bağlanır).
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `rejects relative, dotdot, empty component, NUL`;
   - `forbidden root and child`;
   - `forbidden through symlink` (geçici klasörde yasak köke bağ);
@@ -350,10 +350,10 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `recursive delete`;
   - `delete permanent:false → unavailable no_recycle`;
   - `onChanged called after mkdir/rename/delete`.
-- [ ] **Adım 2:** FAIL.
-- [ ] **Adım 3:** Uygula.
-- [ ] **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(mobile-app): agent-core dosya işlemleri`
+- [x] **Adım 2:** FAIL.
+- [x] **Adım 3:** Uygula.
+- [x] **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(mobile-app): agent-core dosya işlemleri`
 
 ### Task 7: `agent-core` — `/files` aktarımı
 

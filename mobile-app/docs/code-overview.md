@@ -29,6 +29,7 @@
     src/main/kotlin/io/rcontrol/agent/identity/   # Identity, KeyMaterial, FileKeyMaterial (JVM/test)
     src/main/kotlin/io/rcontrol/agent/pairing/    # Sas, PairingSession, PairingRouter, PairedStore, AdminApi
     src/main/kotlin/io/rcontrol/agent/device/     # Platform (arayüz), DeviceRouter, yetenek tablosu
+    src/main/kotlin/io/rcontrol/agent/fs/         # FsOps, FsRouter, Root/Entry/Listing, fitListing
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
   ```
@@ -86,6 +87,16 @@
 - `DeviceRouter(platform, next)`: `device.info|capabilities`, `system.info` (platform nesnesi aynen), `power.lock` (= `lockScreen`), `android.globalAction`, `audio.get|set|mute|mediaKey|streams|setStream|ringerMode|setRingerMode`. `audio.get/set/mute` medya akışında; `mute` önceki seviyeyi hatırlar (yoksa açınca 50). Ayarlayan metotlar cihazın yuvarladığı gerçek değeri döner. İzin eksik → `permission_denied` + `data.reason` (`accessibility`, `notification_policy`); `SecurityException` da `permission_denied`. Diğer `power.*`/`process.*` → `unavailable`; tanınmayanlar `next`'e.
 - `broadcastCapabilityChanges(connections)`: `permissionChanges`'te yalnız eşleşmiş bağlantılara `device.capabilitiesChanged`.
 
+### `agent-core` — dosya işlemleri (`io.rcontrol.agent.fs`, Faz 4)
+
+- `FsOps(forbidden, roots, maxEntries = 10 000, onChanged, separator)`:
+  - `clean(p)`: mutlak yol; `..`, `.`, ortada boş bileşen, NUL → `invalid_params` (sondaki ayırıcı kabul). JVM test ajanı Windows'ta çalışırsa yalnız sürücü harfli yollar.
+  - `resolve(p)` bağları izleyerek gerçek yola (gezinme, indirme); `resolveEntry(p)` son bileşeni izlemeden: gerçek üst klasör + ad (silme, ad değiştirme, oluşturma). İki durumda da hem sözcüksel hem çözülmüş yol `forbidden` köklerine (ve onların gerçek yollarına) karşı denetlenir → `permission_denied`. Böylece `/sdcard` gibi takma adlar ve bağ zincirleri yasak klasöre ulaşamaz.
+  - `list` (gizli = `.` ile başlayan; `maxEntries`'te `truncated`), `stat` (girdi + çözülmüş yol), `mkdir` (varsa `conflict`, üst yoksa `not_found`), `rename` (ad: `/` ve NUL yok, `.`/`..` değil, ≤ 255 bayt; hedef varsa `conflict`), `deletePermanent` (bağların içine inmez; yasak bir klasöre rastlarsa ona ve üst klasörlerine dokunmaz, `permission_denied`). Değişiklikten sonra `onChanged(paths)` (medya taraması, Task 10).
+  - Girdi: `{name, type: file|dir|link, linkTarget, size, modified (saniyeye kesilmiş UTC), hidden, readOnly}`.
+- `fitListing(l)`: Go `fitListing` ile aynı (ikili arama, 4 KB zarf payı, 1 MiB).
+- `FsRouter(fs, allFilesGranted, next)`: `fs.roots|list|stat|mkdir|rename|delete`. "Tüm dosyalara erişim" yoksa her `fs.*` → `permission_denied` + `reason: all_files`. `fs.delete`: 1–500 yol; `permanent` `true` değilse isteğin tamamı `unavailable` + `reason: no_recycle` (hiçbir şey silinmez); kalıcı silmede yol başına `{path, ok, code?}`.
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -107,3 +118,4 @@
 | 2026-12-17 | Faz 4 / Task 3 | Ktor/Netty TLS sunucusu, `hello`, bağlantı kuralları, `FileKeyMaterial`; uygulama `:agent-core`'a bağlı (Netty meta dosyaları paketten çıkarıldı) |
 | 2026-12-17 | Faz 4 / Task 4 | Eşleştirme (QR + SAS), eşleşmiş cihaz deposu, `AdminApi`, `AgentServer.closeClient` |
 | 2026-12-17 | Faz 4 / Task 5 | `Platform` arayüzü, `DeviceRouter`, yetenek tablosu ve `device.capabilitiesChanged` yayını |
+| 2026-12-17 | Faz 4 / Task 6 | `FsOps` / `FsRouter`: yol kuralları, yasak klasörler (bağ ve takma adlar çözülerek), `fitListing`, Geri Dönüşüm yok |
