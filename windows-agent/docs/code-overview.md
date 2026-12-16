@@ -185,7 +185,7 @@
 - `RandomName()` → `\\.\pipe\rcontrol-session-<32 hex>`. `Listen(name, userSID)`: `FILE_FLAG_FIRST_PIPE_INSTANCE`, tek örnek, `PIPE_REJECT_REMOTE_CLIENTS`, overlapped; DACL `D:P(A;;GA;;;SY)(A;;0x12008b;;;<kullanıcı>)` — kullanıcı yeni boru örneği açamaz.
 - `Listener.Accept(ctx, expectPID)`: `ConnectNamedPipe` (ctx ile iptal: `CancelIoEx`), `GetNamedPipeClientProcessId` ≠ beklenen → bağlantıyı keser, `ErrPeerMismatch`. Başarılıysa tutamaç `os.NewFile` ile Go poller'ına geçer (Close bekleyen okumayı keser).
 - `Conn.Call(ctx, method, params)`: 4 bayt LE uzunluk + protokol zarfı (`frame.go`, ≤ 1 MiB); `Timeout` (varsayılan 5 sn) → `ErrTimeout`; bağlantı kapanınca bekleyenler hemen `ErrClosed`; yardımcının hata yanıtı `*protocol.Error`. Yardımcıdan gelen istek/olay yok sayılır, bozuk çerçeve bağlantıyı keser.
-- `Dial(name, checkServer)`: `GENERIC_READ|FILE_WRITE_DATA`, `SECURITY_IDENTIFICATION`; `GetNamedPipeServerProcessId` → `checkServer` (üretimde `ServerInSession0`). `ClientConn.Serve(ctx, Handler)`: her isteği kendi goroutine'inde işler.
+- `Dial(name, checkServer)`: `GENERIC_READ|FILE_WRITE_DATA`, `SECURITY_IDENTIFICATION`; `GetNamedPipeServerProcessId` + `GetNamedPipeServerSessionId` (kernel32'den; `x/sys`'te yok) → `ServerInfo{PID, SessionID}` → `checkServer` (üretimde `ServerInSession0`: oturum 0 değilse ret). Oturum **borudan** okunur, sunucu süreci açılmaz: standart kullanıcıdaki `rc-session` SYSTEM servisinin sürecini sorgulayamaz (`ProcessIdToSessionId` "Erişim engellendi" verir — Faz 2 elle demosunda yakalandı). `ClientConn.Serve(ctx, Handler)`: her isteği kendi goroutine'inde işler.
 - `protocol.Error` artık `error` arayüzünü uygular.
 
 ### `internal/session` — oturum izleme ve yardımcı yaşam döngüsü
@@ -224,3 +224,4 @@
 | 2026-12-11 | Faz 2 / Task 7 | Kontrol sunucusu: güç, sistem bilgisi, işlem, ses metotları; yetenek bildirimi ve olayı; ajan/servis bağlantısı |
 | 2026-12-11 | Faz 2 / Son inceleme | Kapatma InitiateSystemShutdownExW ile (gecikmeli/zorlamasız istekler); process.kill isteğe bağlı name (PID yeniden kullanımı) |
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Özet Faz 2 kapsamına güncellendi: tüm paketlerin klasör haritası, kütüphaneler, ana akış, rc-testagent çalıştırma |
+| 2026-12-16 | Faz 2 / Elle demo | `rc-session` sunucu denetimi oturumu borudan okur (`GetNamedPipeServerSessionId`); SYSTEM sürecini açmaya çalışıp "Erişim engellendi" ile çıkıyordu |

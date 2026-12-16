@@ -203,7 +203,7 @@ func TestHelperExitsWhenPipeCloses(t *testing.T) {
 	defer l.Close()
 	done := make(chan error, 1)
 	go func() {
-		done <- Run(context.Background(), name, Handler(&fakeOps{}, 1, "x"), func(uint32) error { return nil })
+		done <- Run(context.Background(), name, Handler(&fakeOps{}, 1, "x"), func(ipc.ServerInfo) error { return nil })
 	}()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()

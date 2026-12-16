@@ -154,7 +154,7 @@ func (f *fakePlatform) Launch(session uint32, exe string, args []string) (Proces
 		return nil, errors.New("beklenmeyen argümanlar")
 	}
 	go func() {
-		c, err := ipc.Dial(args[1], func(pid uint32) error { return nil })
+		c, err := ipc.Dial(args[1], func(ipc.ServerInfo) error { return nil })
 		if err != nil {
 			p.crash()
 			return

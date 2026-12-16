@@ -155,7 +155,7 @@ func Handler(ops Ops, sessionID uint32, user string) ipc.Handler {
 }
 
 // Run boruya bağlanır ve istekleri boru kapanana veya ctx bitene kadar işler.
-func Run(ctx context.Context, pipe string, h ipc.Handler, checkServer func(pid uint32) error) error {
+func Run(ctx context.Context, pipe string, h ipc.Handler, checkServer func(ipc.ServerInfo) error) error {
 	c, err := ipc.Dial(pipe, checkServer)
 	if err != nil {
 		return err

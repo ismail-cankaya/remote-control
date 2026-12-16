@@ -23,20 +23,30 @@ type ClientConn struct {
 	wmu sync.Mutex
 }
 
-// Dial boruya bağlanır ve checkServer ile sunucu sürecini doğrular
-// (üretimde ServerInSession0).
-func Dial(name string, checkServer func(pid uint32) error) (*ClientConn, error) {
+// ServerInfo, boru sunucusu hakkında çekirdeğin bildirdiği bilgidir.
+type ServerInfo struct {
+	PID       uint32
+	SessionID uint32
+}
+
+// Dial boruya bağlanır ve checkServer ile sunucuyu doğrular (üretimde
+// ServerInSession0). PID ve oturum borudan okunur; sunucu süreci açılmaz.
+func Dial(name string, checkServer func(ServerInfo) error) (*ClientConn, error) {
 	h, err := dialPipe(name)
 	if err != nil {
 		return nil, err
 	}
-	var pid uint32
-	if err := windows.GetNamedPipeServerProcessId(h, &pid); err != nil {
+	var info ServerInfo
+	if err := windows.GetNamedPipeServerProcessId(h, &info.PID); err != nil {
 		windows.CloseHandle(h)
 		return nil, fmt.Errorf("ipc: sunucu süreci okunamadı: %w", err)
 	}
+	if info.SessionID, err = pipeServerSessionID(h); err != nil {
+		windows.CloseHandle(h)
+		return nil, fmt.Errorf("ipc: sunucu oturumu okunamadı: %w", err)
+	}
 	if checkServer != nil {
-		if err := checkServer(pid); err != nil {
+		if err := checkServer(info); err != nil {
 			windows.CloseHandle(h)
 			return nil, fmt.Errorf("ipc: sunucu doğrulanamadı: %w", err)
 		}

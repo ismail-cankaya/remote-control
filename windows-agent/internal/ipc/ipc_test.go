@@ -29,8 +29,8 @@ func userSID(t *testing.T) *windows.SID {
 	return sid
 }
 
-func selfCheck(pid uint32) error {
-	if pid != uint32(os.Getpid()) {
+func selfCheck(s ServerInfo) error {
+	if s.PID != uint32(os.Getpid()) {
 		return errors.New("beklenmeyen sunucu")
 	}
 	return nil
@@ -258,13 +258,46 @@ func TestClientRejectsServerCheck(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer l.Close()
-	if c, err := Dial(name, func(uint32) error { return errors.New("hayır") }); err == nil {
+	if c, err := Dial(name, func(ServerInfo) error { return errors.New("hayır") }); err == nil {
 		c.Close()
 		t.Fatal("Dial hata vermeliydi")
 	}
-	// Üretim denetimi: test süreci Session 0'da değildir.
-	if err := ServerInSession0(uint32(os.Getpid())); err == nil {
-		t.Error("ServerInSession0 kullanıcı oturumundaki süreci kabul etti")
+}
+
+// Dial, sunucunun PID'sini ve oturumunu borudan okuyup denetime verir.
+func TestDialReportsServerSessionFromPipe(t *testing.T) {
+	name := RandomName()
+	l, err := Listen(name, userSID(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	var want uint32
+	if err := windows.ProcessIdToSessionId(uint32(os.Getpid()), &want); err != nil {
+		t.Fatal(err)
+	}
+	var got ServerInfo
+	c, err := Dial(name, func(s ServerInfo) error { got = s; return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.Close()
+	if got.PID != uint32(os.Getpid()) || got.SessionID != want {
+		t.Errorf("ServerInfo = %+v, want PID %d oturum %d", got, os.Getpid(), want)
+	}
+}
+
+// Üretim denetimi sunucu sürecini açmaz: rc-session (standart kullanıcı)
+// SYSTEM servisinin sürecini sorgulayamaz ("Erişim engellendi"), oturum
+// bilgisi borudan gelir. Sorgulanamayan PID ile Session 0 kabul edilmeli.
+func TestServerInSession0UsesPipeSession(t *testing.T) {
+	const unqueryablePID = 0xFFFFFFF0
+	if err := ServerInSession0(ServerInfo{PID: unqueryablePID, SessionID: 0}); err != nil {
+		t.Errorf("Session 0 sunucusu reddedildi: %v", err)
+	}
+	// Test süreci kullanıcı oturumundadır; borudan gelen oturum 0 değilse ret.
+	if err := ServerInSession0(ServerInfo{PID: uint32(os.Getpid()), SessionID: 2}); err == nil {
+		t.Error("ServerInSession0 kullanıcı oturumundaki sunucuyu kabul etti")
 	}
 }
 

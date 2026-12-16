@@ -114,15 +114,25 @@ func dialPipe(name string) (windows.Handle, error) {
 	return h, nil
 }
 
-// ServerInSession0, boru sunucusunun Session 0'daki (servis) bir süreç
-// olduğunu doğrular; rc-session'ın üretim denetimidir.
-func ServerInSession0(pid uint32) error {
+var procGetNamedPipeServerSessionId = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetNamedPipeServerSessionId")
+
+// pipeServerSessionID boru sunucusunun oturumunu çekirdekten okur. Sunucu
+// sürecini açmaz: standart kullanıcı SYSTEM servisinin sürecini
+// sorgulayamaz (ProcessIdToSessionId "Erişim engellendi" verir).
+func pipeServerSessionID(h windows.Handle) (uint32, error) {
 	var s uint32
-	if err := windows.ProcessIdToSessionId(pid, &s); err != nil {
-		return fmt.Errorf("ipc: sunucu oturumu okunamadı: %w", err)
+	r, _, err := procGetNamedPipeServerSessionId.Call(uintptr(h), uintptr(unsafe.Pointer(&s)))
+	if r == 0 {
+		return 0, err
 	}
-	if s != 0 {
-		return fmt.Errorf("ipc: sunucu Session 0'da değil (oturum %d)", s)
+	return s, nil
+}
+
+// ServerInSession0, boru sunucusunun Session 0'da (servis) olduğunu
+// borudan okunan oturumla doğrular; rc-session'ın üretim denetimidir.
+func ServerInSession0(s ServerInfo) error {
+	if s.SessionID != 0 {
+		return fmt.Errorf("ipc: sunucu Session 0'da değil (oturum %d)", s.SessionID)
 	}
 	return nil
 }
