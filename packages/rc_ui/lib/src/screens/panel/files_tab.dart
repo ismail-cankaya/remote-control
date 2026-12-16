@@ -6,11 +6,13 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
+import '../../state/transfers.dart';
 import '../error_text.dart';
 import 'file_actions.dart';
 import 'format.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart' show foldForSearch;
+import 'transfers_sheet.dart';
 
 enum FileSort { name, size, date }
 
@@ -49,19 +51,12 @@ List<({String label, String path})> pathCrumbs(String path) {
 }
 
 /// Dosyalar sekmesi: kökler → klasörler, yol çubuğu, sıralama, gizli
-/// dosyalar, yeni klasör, ad değiştirme, (çoklu) silme.
+/// dosyalar, yeni klasör, ad değiştirme, (çoklu) silme, indirme/yükleme
+/// (aktarım listesi).
 class FilesTab extends ConsumerStatefulWidget {
-  const FilesTab({
-    super.key,
-    required this.deviceId,
-    required this.caps,
-    this.onDownload,
-  });
-  final String deviceId;
+  const FilesTab({super.key, required this.agent, required this.caps});
+  final PairedAgent agent;
   final Capabilities? caps;
-
-  /// Verilirse öğe menüsünde "İndir" görünür (aktarım listesi, Task 9).
-  final void Function(String path, FsEntry entry)? onDownload;
 
   @override
   ConsumerState<FilesTab> createState() => _FilesTabState();
@@ -76,7 +71,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
       widget.caps?.of(Cap.fsWrite) == CapabilityState.available;
 
   String _join(String dir, String name) => ref
-      .read(agentSessionProvider(widget.deviceId))
+      .read(agentSessionProvider(widget.agent.deviceId))
       .requireValue
       .fsJoin(dir, name);
 
@@ -94,7 +89,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
 
   void _refresh(bool hidden) => ref.invalidate(
     fsListingProvider((
-      deviceId: widget.deviceId,
+      deviceId: widget.agent.deviceId,
       path: _path!,
       showHidden: hidden,
     )),
@@ -108,7 +103,9 @@ class _FilesTabState extends ConsumerState<FilesTab> {
       confirmLabel: l10n.filesCreate,
     );
     if (name == null || !mounted) return;
-    final s = ref.read(agentSessionProvider(widget.deviceId)).requireValue;
+    final s = ref
+        .read(agentSessionProvider(widget.agent.deviceId))
+        .requireValue;
     await runAction(
       context,
       () => s.fsMkdir(s.fsJoin(_path!, name)),
@@ -126,7 +123,9 @@ class _FilesTabState extends ConsumerState<FilesTab> {
       initial: e.name,
     );
     if (name == null || name == e.name || !mounted) return;
-    final s = ref.read(agentSessionProvider(widget.deviceId)).requireValue;
+    final s = ref
+        .read(agentSessionProvider(widget.agent.deviceId))
+        .requireValue;
     await runAction(
       context,
       () => s.fsRename(s.fsJoin(_path!, e.name), name),
@@ -135,8 +134,39 @@ class _FilesTabState extends ConsumerState<FilesTab> {
     _refresh(hidden);
   }
 
+  void _download(String path, FsEntry e) {
+    ref.read(transfersProvider.notifier).download(widget.agent, path, e);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(RcLocalizations.of(context).transferAdded(e.name)),
+      ),
+    );
+  }
+
+  Future<void> _upload() async {
+    final l10n = RcLocalizations.of(context);
+    final dir = _path!;
+    final files = await ref.read(uploadSourceProvider).pick();
+    if (files.isEmpty || !mounted) return;
+    final n = ref.read(transfersProvider.notifier);
+    for (final f in files) {
+      n.upload(widget.agent, f, _join(dir, f.name));
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          files.length == 1
+              ? l10n.transferAdded(files.single.name)
+              : l10n.transferAddedMany(files.length),
+        ),
+      ),
+    );
+  }
+
   Future<void> _delete(List<String> paths, bool hidden) async {
-    final s = ref.read(agentSessionProvider(widget.deviceId)).requireValue;
+    final s = ref
+        .read(agentSessionProvider(widget.agent.deviceId))
+        .requireValue;
     final names = <String, String>{
       for (final p in paths) p: pathCrumbs(p).last.label,
     };
@@ -149,7 +179,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
-    final hiddenAsync = ref.watch(showHiddenProvider(widget.deviceId));
+    final hiddenAsync = ref.watch(showHiddenProvider(widget.agent.deviceId));
     final hidden = hiddenAsync.value ?? false;
     return PopScope(
       canPop: _path == null && _selected.isEmpty,
@@ -214,6 +244,13 @@ class _FilesTabState extends ConsumerState<FilesTab> {
               ),
             ),
           ),
+          _transfersButton(l10n),
+          if (_path != null && _canWrite)
+            IconButton(
+              tooltip: l10n.filesUpload,
+              icon: const Icon(Icons.upload_file_outlined),
+              onPressed: _upload,
+            ),
           if (_path != null && _canWrite)
             IconButton(
               tooltip: l10n.filesNewFolder,
@@ -247,11 +284,11 @@ class _FilesTabState extends ConsumerState<FilesTab> {
             onSelected: (v) {
               if (v == 'hidden') {
                 ref
-                    .read(showHiddenProvider(widget.deviceId).notifier)
+                    .read(showHiddenProvider(widget.agent.deviceId).notifier)
                     .set(!hidden);
               } else if (v == 'refresh') {
                 if (_path == null) {
-                  ref.invalidate(fsRootsProvider(widget.deviceId));
+                  ref.invalidate(fsRootsProvider(widget.agent.deviceId));
                 } else {
                   _refresh(hidden);
                 }
@@ -268,6 +305,27 @@ class _FilesTabState extends ConsumerState<FilesTab> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _transfersButton(RcLocalizations l10n) {
+    final active = ref
+        .watch(transfersProvider)
+        .where(
+          (t) =>
+              t.deviceId == widget.agent.deviceId &&
+              (t.status == TransferStatus.queued ||
+                  t.status == TransferStatus.running),
+        )
+        .length;
+    return IconButton(
+      tooltip: l10n.transfersTitle,
+      icon: Badge(
+        isLabelVisible: active > 0,
+        label: Text('$active'),
+        child: const Icon(Icons.swap_vert),
+      ),
+      onPressed: () => showTransfersSheet(context, widget.agent.deviceId),
     );
   }
 
@@ -291,7 +349,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   );
 
   Widget _roots(RcLocalizations l10n) {
-    final async = ref.watch(fsRootsProvider(widget.deviceId));
+    final async = ref.watch(fsRootsProvider(widget.agent.deviceId));
     return switch (async) {
       AsyncValue(:final value?) => ListView(
         children: [
@@ -339,7 +397,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   Widget _listing(RcLocalizations l10n, bool hidden) {
     final async = ref.watch(
       fsListingProvider((
-        deviceId: widget.deviceId,
+        deviceId: widget.agent.deviceId,
         path: _path!,
         showHidden: hidden,
       )),
@@ -354,7 +412,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   Widget _entries(RcLocalizations l10n, FsListing listing, bool hidden) {
     final items = sortEntries(listing.entries, _sort);
     final dates = DateFormat('dd.MM.yyyy HH:mm');
-    final menu = _canWrite || widget.onDownload != null;
+
     return Column(
       children: [
         if (listing.truncated)
@@ -408,17 +466,17 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                                   : _selected.add(path),
                             )
                           : null,
-                      trailing: menu && _selected.isEmpty
+                      trailing: (_canWrite || !e.isDir) && _selected.isEmpty
                           ? PopupMenuButton<String>(
                               icon: const Icon(Icons.more_vert),
                               onSelected: (v) => switch (v) {
-                                'download' => widget.onDownload!(path, e),
+                                'download' => _download(path, e),
                                 'rename' => _rename(e, hidden),
                                 'delete' => _delete([path], hidden),
                                 _ => null,
                               },
                               itemBuilder: (_) => [
-                                if (widget.onDownload != null && !e.isDir)
+                                if (!e.isDir)
                                   PopupMenuItem(
                                     value: 'download',
                                     child: Text(l10n.filesDownload),

@@ -841,5 +841,108 @@
   "filesCodeOther": "Silinemedi",
   "@filesCodeOther": {
     "description": "Silinemeyen öğe nedeni: diğer"
+  },
+  "filesUpload": "Yükle",
+  "@filesUpload": {
+    "description": "Bu klasöre dosya yükleme düğmesi"
+  },
+  "transfersTitle": "Aktarımlar",
+  "@transfersTitle": {
+    "description": "Aktarım listesi başlığı ve düğmesi"
+  },
+  "transfersEmpty": "Aktarım yok",
+  "@transfersEmpty": {
+    "description": "Boş aktarım listesi"
+  },
+  "transfersClear": "Bitenleri temizle",
+  "@transfersClear": {
+    "description": "Tamamlanan aktarımları listeden kaldırma"
+  },
+  "transferQueued": "Bekliyor",
+  "@transferQueued": {
+    "description": "Aktarım durumu"
+  },
+  "transferRunning": "Sürüyor",
+  "@transferRunning": {
+    "description": "Aktarım durumu"
+  },
+  "transferPaused": "Duraklatıldı",
+  "@transferPaused": {
+    "description": "Aktarım durumu"
+  },
+  "transferDone": "Tamamlandı",
+  "@transferDone": {
+    "description": "Aktarım durumu"
+  },
+  "transferFailed": "Hata",
+  "@transferFailed": {
+    "description": "Aktarım durumu"
+  },
+  "transferResume": "Devam et",
+  "@transferResume": {
+    "description": "Duraklatılmış aktarımı sürdür"
+  },
+  "transferRetry": "Yeniden dene",
+  "@transferRetry": {
+    "description": "Hatalı aktarımı yeniden dene"
+  },
+  "transferRemove": "Kaldır",
+  "@transferRemove": {
+    "description": "Aktarımı listeden kaldır"
+  },
+  "transferOverwrite": "Üzerine yaz",
+  "@transferOverwrite": {
+    "description": "Çakışmada üzerine yaz"
+  },
+  "transferSkip": "Atla",
+  "@transferSkip": {
+    "description": "Çakışmada atla"
+  },
+  "transferConflict": "PC'de bu adla bir dosya var",
+  "@transferConflict": {
+    "description": "Yükleme çakışması açıklaması"
+  },
+  "transferRestarted": "Dosya PC'de değişmişti; baştan indirildi",
+  "@transferRestarted": {
+    "description": "Değişen dosya bildirimi"
+  },
+  "transferSavedTo": "Kaydedildi: {path}",
+  "@transferSavedTo": {
+    "description": "İndirilen dosyanın yeri",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAdded": "{name} aktarım listesine eklendi",
+  "@transferAdded": {
+    "description": "Kuyruğa ekleme bildirimi",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAddedMany": "{count} dosya aktarım listesine eklendi",
+  "@transferAddedMany": {
+    "description": "Çoklu kuyruğa ekleme bildirimi",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferProgress": "{done} / {total}",
+  "@transferProgress": {
+    "description": "Aktarılan / toplam boyut",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
   }
 }

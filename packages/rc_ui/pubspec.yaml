@@ -9,6 +9,7 @@ environment:
 
 dependencies:
   bonsoir: ^7.1.6
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
   flutter_localizations:

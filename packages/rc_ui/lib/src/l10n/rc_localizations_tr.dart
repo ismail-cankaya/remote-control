@@ -588,4 +588,72 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get filesCodeOther => 'Silinemedi';
+
+  @override
+  String get filesUpload => 'Yükle';
+
+  @override
+  String get transfersTitle => 'Aktarımlar';
+
+  @override
+  String get transfersEmpty => 'Aktarım yok';
+
+  @override
+  String get transfersClear => 'Bitenleri temizle';
+
+  @override
+  String get transferQueued => 'Bekliyor';
+
+  @override
+  String get transferRunning => 'Sürüyor';
+
+  @override
+  String get transferPaused => 'Duraklatıldı';
+
+  @override
+  String get transferDone => 'Tamamlandı';
+
+  @override
+  String get transferFailed => 'Hata';
+
+  @override
+  String get transferResume => 'Devam et';
+
+  @override
+  String get transferRetry => 'Yeniden dene';
+
+  @override
+  String get transferRemove => 'Kaldır';
+
+  @override
+  String get transferOverwrite => 'Üzerine yaz';
+
+  @override
+  String get transferSkip => 'Atla';
+
+  @override
+  String get transferConflict => 'PC\'de bu adla bir dosya var';
+
+  @override
+  String get transferRestarted => 'Dosya PC\'de değişmişti; baştan indirildi';
+
+  @override
+  String transferSavedTo(String path) {
+    return 'Kaydedildi: $path';
+  }
+
+  @override
+  String transferAdded(String name) {
+    return '$name aktarım listesine eklendi';
+  }
+
+  @override
+  String transferAddedMany(int count) {
+    return '$count dosya aktarım listesine eklendi';
+  }
+
+  @override
+  String transferProgress(String done, String total) {
+    return '$done / $total';
+  }
 }

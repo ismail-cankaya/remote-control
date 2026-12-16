@@ -1128,6 +1128,126 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Silinemedi'**
   String get filesCodeOther;
+
+  /// Bu klasöre dosya yükleme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükle'**
+  String get filesUpload;
+
+  /// Aktarım listesi başlığı ve düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarımlar'**
+  String get transfersTitle;
+
+  /// Boş aktarım listesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarım yok'**
+  String get transfersEmpty;
+
+  /// Tamamlanan aktarımları listeden kaldırma
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitenleri temizle'**
+  String get transfersClear;
+
+  /// Aktarım durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get transferQueued;
+
+  /// Aktarım durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüyor'**
+  String get transferRunning;
+
+  /// Aktarım durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklatıldı'**
+  String get transferPaused;
+
+  /// Aktarım durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get transferDone;
+
+  /// Aktarım durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Hata'**
+  String get transferFailed;
+
+  /// Duraklatılmış aktarımı sürdür
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get transferResume;
+
+  /// Hatalı aktarımı yeniden dene
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden dene'**
+  String get transferRetry;
+
+  /// Aktarımı listeden kaldır
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get transferRemove;
+
+  /// Çakışmada üzerine yaz
+  ///
+  /// In tr, this message translates to:
+  /// **'Üzerine yaz'**
+  String get transferOverwrite;
+
+  /// Çakışmada atla
+  ///
+  /// In tr, this message translates to:
+  /// **'Atla'**
+  String get transferSkip;
+
+  /// Yükleme çakışması açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de bu adla bir dosya var'**
+  String get transferConflict;
+
+  /// Değişen dosya bildirimi
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya PC\'de değişmişti; baştan indirildi'**
+  String get transferRestarted;
+
+  /// İndirilen dosyanın yeri
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi: {path}'**
+  String transferSavedTo(String path);
+
+  /// Kuyruğa ekleme bildirimi
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} aktarım listesine eklendi'**
+  String transferAdded(String name);
+
+  /// Çoklu kuyruğa ekleme bildirimi
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dosya aktarım listesine eklendi'**
+  String transferAddedMany(int count);
+
+  /// Aktarılan / toplam boyut
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total}'**
+  String transferProgress(String done, String total);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

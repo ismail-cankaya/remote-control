@@ -70,7 +70,7 @@ class DevicePanelScreen extends ConsumerWidget {
               GeneralTab(agent: agent),
               if (showProcesses)
                 ProcessesTab(deviceId: agent.deviceId, caps: caps),
-              if (showFiles) FilesTab(deviceId: agent.deviceId, caps: caps),
+              if (showFiles) FilesTab(agent: agent, caps: caps),
             ],
           ),
           AsyncError(:final error) => _ErrorView(

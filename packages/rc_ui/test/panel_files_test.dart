@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -12,6 +14,8 @@ void main() {
     WidgetTester t, {
     FakeAgentSession? session,
     FakeFilePrefs? prefs,
+    FakeTransferGateway? transfers,
+    UploadSource? uploadSource,
   }) async {
     tall(t);
     final s = session ?? FakeAgentSession();
@@ -21,6 +25,9 @@ void main() {
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
         filePrefs: prefs,
+        transfers: transfers ?? FakeTransferGateway(),
+        downloadSink: FakeDownloadSink(Directory.systemTemp),
+        uploadSource: uploadSource,
       ),
     );
     await settle(t);
@@ -237,7 +244,74 @@ void main() {
     );
     await open(t, 'Yerel Disk (C:)');
     expect(find.byTooltip('Yeni klasör'), findsNothing);
-    expect(find.byIcon(Icons.more_vert), findsNothing);
+    expect(find.byTooltip('Yükle'), findsNothing);
+    // Klasörde menü yok; dosyada yalnız "İndir".
+    expect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Users'),
+        matching: find.byIcon(Icons.more_vert),
+      ),
+      findsNothing,
+    );
+    await t.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'a.txt'),
+        matching: find.byIcon(Icons.more_vert),
+      ),
+    );
+    await settle(t);
+    expect(find.text('İndir'), findsOneWidget);
+    expect(find.text('Sil'), findsNothing);
+  });
+
+  testWidgets('download from menu shows in transfers sheet', (t) async {
+    final gw = FakeTransferGateway();
+    await openFiles(t, transfers: gw);
+    await open(t, 'Yerel Disk (C:)');
+    await itemMenu(t, 'b.txt', 'İndir');
+    expect(find.text('b.txt aktarım listesine eklendi'), findsOneWidget);
+    expect(gw.handles.single.remotePath, r'C:\b.txt');
+    gw.handles.single.emit(2500, 5000);
+    await settle(t);
+
+    await t.tap(find.byTooltip('Aktarımlar'));
+    await settle(t);
+    expect(find.textContaining('Sürüyor'), findsOneWidget);
+    expect(find.textContaining('2,4 KB / 4,9 KB'), findsOneWidget);
+    await t.tap(find.widgetWithText(TextButton, 'İptal'));
+    await settle(t);
+    expect(gw.handles.single.cancelled, isTrue);
+    expect(find.textContaining('Duraklatıldı'), findsOneWidget);
+    await t.tap(find.text('Devam et'));
+    await settle(t);
+    expect(gw.handles, hasLength(2));
+  });
+
+  testWidgets('upload picks files into current folder', (t) async {
+    final gw = FakeTransferGateway();
+    final f = File('${Directory.systemTemp.path}/rc_ui_upload_test.bin')
+      ..writeAsBytesSync([1, 2, 3]);
+    addTearDown(() => f.existsSync() ? f.deleteSync() : null);
+    await openFiles(
+      t,
+      transfers: gw,
+      uploadSource: FakeUploadSource([PickedFile('u.bin', f)]),
+    );
+    await open(t, 'Yerel Disk (C:)');
+    await open(t, 'Users');
+    await t.tap(find.byTooltip('Yükle'));
+    await settle(t);
+    expect(gw.handles.single.kind, 'upload');
+    expect(gw.handles.single.remotePath, r'C:\Users\u.bin');
+
+    gw.handles.single.fail(const RcTransferConflict('Hedef zaten var'));
+    await settle(t);
+    await t.tap(find.byTooltip('Aktarımlar'));
+    await settle(t);
+    expect(find.textContaining('bu adla bir dosya var'), findsOneWidget);
+    await t.tap(find.text('Üzerine yaz'));
+    await settle(t);
+    expect(gw.handles.last.overwrite, isTrue);
   });
 
   testWidgets('files tab hidden without fs.read', (t) async {

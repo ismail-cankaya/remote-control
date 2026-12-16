@@ -1,0 +1,184 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import 'fakes.dart';
+
+void main() {
+  late Directory dir;
+  late FakeTransferGateway gw;
+  late FakeDownloadSink sink;
+  late ProviderContainer c;
+  final pc = agent('pc-1');
+
+  setUp(() {
+    dir = Directory.systemTemp.createTempSync('rc-ui-transfers');
+    gw = FakeTransferGateway();
+    sink = FakeDownloadSink(dir);
+    c = ProviderContainer(
+      overrides: [
+        transferGatewayProvider.overrideWithValue(gw),
+        downloadSinkProvider.overrideWithValue(sink),
+      ],
+    );
+    addTearDown(c.dispose);
+  });
+  tearDown(() => dir.deleteSync(recursive: true));
+
+  TransfersNotifier n() => c.read(transfersProvider.notifier);
+  TransferItem item(int id) =>
+      c.read(transfersProvider).firstWhere((t) => t.id == id);
+  Future<void> flush() =>
+      Future<void>.delayed(const Duration(milliseconds: 20));
+
+  final entry = fsFile('a.txt', size: 100);
+
+  test('download progresses and completes via sink', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    expect(item(id).status, TransferStatus.running); // boş yer var
+    await flush();
+    final h = gw.handles.single;
+    expect(h.kind, 'download');
+    expect(h.remotePath, r'C:\a.txt');
+    expect(h.etag, isNull);
+    h.emit(50, 100);
+    await flush();
+    expect(item(id).transferred, 50);
+    expect(item(id).total, 100);
+    h.finish(const TransferResult(completed: true, etag: '"e1"'));
+    await flush();
+    expect(item(id).status, TransferStatus.done);
+    expect(item(id).savedPath, 'İndirilenler/a.txt');
+    expect(sink.finished.single.$2, 'a.txt');
+    expect(sink.finished.single.$1.path, h.local.path);
+  });
+
+  test('connection loss pauses and resume continues from offset', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    final h1 = gw.handles.single..currentEtag = '"e1"';
+    h1.emit(40, 100);
+    h1.fail(const RcConnectionClosedException());
+    await flush();
+    expect(item(id).status, TransferStatus.paused);
+    expect(item(id).transferred, 40);
+
+    n().resume(id);
+    await flush();
+    final h2 = gw.handles.last;
+    expect(gw.handles, hasLength(2));
+    expect(h2.local.path, h1.local.path);
+    expect(h2.etag, '"e1"');
+    expect(item(id).status, TransferStatus.running);
+  });
+
+  test('unreachable agent also pauses', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    gw.handles.single.fail(RcUnreachableException('h', 1));
+    await flush();
+    expect(item(id).status, TransferStatus.paused);
+  });
+
+  test('upload conflict asks overwrite', () async {
+    final f = File('${dir.path}/u.bin')..writeAsBytesSync([1, 2, 3]);
+    final id = n().upload(pc, PickedFile('u.bin', f), r'C:\x\u.bin');
+    await flush();
+    final h1 = gw.handles.single;
+    expect(h1.kind, 'upload');
+    expect(h1.overwrite, isFalse);
+    expect(item(id).total, 3);
+    h1.fail(const RcTransferConflict('Hedef zaten var'));
+    await flush();
+    expect(item(id).status, TransferStatus.failed);
+    expect(item(id).conflict, isTrue);
+
+    n().overwrite(id);
+    await flush();
+    expect(gw.handles.last.overwrite, isTrue);
+    expect(item(id).conflict, isFalse);
+    gw.handles.last.finish(const TransferResult(completed: true));
+    await flush();
+    expect(item(id).status, TransferStatus.done);
+  });
+
+  test('skip removes conflicting upload', () async {
+    final f = File('${dir.path}/u.bin')..writeAsBytesSync([1]);
+    final id = n().upload(pc, PickedFile('u.bin', f), r'C:\u.bin');
+    await flush();
+    gw.handles.single.fail(const RcTransferConflict('var'));
+    await flush();
+    n().remove(id);
+    expect(c.read(transfersProvider), isEmpty);
+  });
+
+  test('queue runs two at a time', () async {
+    final ids = [
+      for (final p in ['a', 'b', 'c'])
+        n().download(pc, 'C:\\$p.txt', fsFile('$p.txt')),
+    ];
+    await flush();
+    expect(gw.handles, hasLength(2));
+    expect(item(ids[2]).status, TransferStatus.queued);
+    gw.handles.first.finish(const TransferResult(completed: true));
+    await flush();
+    expect(gw.handles, hasLength(3));
+    expect(item(ids[2]).status, TransferStatus.running);
+  });
+
+  test('cancel keeps partial and retry resumes', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    final h1 = gw.handles.single..currentEtag = '"e1"';
+    h1.local.writeAsBytesSync(List.filled(30, 1));
+    n().cancel(id);
+    await flush();
+    expect(h1.cancelled, isTrue);
+    expect(item(id).status, TransferStatus.paused);
+    expect(h1.local.existsSync(), isTrue);
+
+    n().resume(id);
+    await flush();
+    expect(gw.handles.last.etag, '"e1"');
+    expect(gw.handles.last.local.path, h1.local.path);
+  });
+
+  test('removing a paused download deletes its partial file', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    final h = gw.handles.single;
+    h.local.writeAsBytesSync([1]);
+    n().cancel(id);
+    await flush();
+    n().remove(id);
+    expect(h.local.existsSync(), isFalse);
+  });
+
+  test('changed remote file restarts with notice', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    gw.handles.single.finish(
+      const TransferResult(completed: true, etag: '"e2"', restarted: true),
+    );
+    await flush();
+    expect(item(id).status, TransferStatus.done);
+    expect(item(id).restarted, isTrue);
+  });
+
+  test('other errors fail and retry starts again', () async {
+    final id = n().download(pc, r'C:\a.txt', entry);
+    await flush();
+    gw.handles.single.fail(
+      const RcRemoteException('permission_denied', 'Bu konuma erişim yasak'),
+    );
+    await flush();
+    expect(item(id).status, TransferStatus.failed);
+    expect(item(id).error, isA<RcRemoteException>());
+    n().resume(id);
+    await flush();
+    expect(gw.handles, hasLength(2));
+  });
+}

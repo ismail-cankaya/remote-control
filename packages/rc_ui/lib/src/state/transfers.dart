@@ -1,0 +1,455 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rc_core/rc_core.dart';
+
+/// Süren bir aktarım (`rc_core` [Transfer] üzerinde ince katman; testler sahtesini verir).
+abstract class TransferHandle {
+  Stream<TransferProgress> get progress;
+  Future<TransferResult> get done;
+
+  /// İndirmede ajanın bildirdiği ETag; hata olsa da kalır.
+  String? get currentEtag;
+  void cancel();
+}
+
+/// Ajanın `/files` uçlarına erişim.
+abstract class TransferGateway {
+  TransferHandle download(
+    PairedAgent a,
+    String remotePath,
+    File partial, {
+    String? etag,
+  });
+  TransferHandle upload(
+    PairedAgent a,
+    File local,
+    String remotePath, {
+    bool overwrite = false,
+  });
+}
+
+/// İndirmelerin yarım dosyası ve son yeri (uygulamalar sağlar: Android
+/// MediaStore, Windows İndirilenler).
+abstract class DownloadSink {
+  /// Aynı dosya için hep aynı yarım dosya (devam edebilmek için).
+  Future<File> partialFile(
+    String deviceId,
+    String remotePath,
+    int size,
+    DateTime modified,
+  );
+
+  /// Tamamlanan dosyayı son yerine taşır; kullanıcıya gösterilecek yolu döner.
+  Future<String> finish(File partial, String fileName);
+}
+
+class PickedFile {
+  const PickedFile(this.name, this.file);
+  final String name;
+  final File file;
+}
+
+/// Yüklenecek dosyaların seçimi.
+abstract class UploadSource {
+  Future<List<PickedFile>> pick();
+}
+
+/// `file_picker` ile seçim (Android'de seçilenler önbelleğe kopyalanır).
+class FilePickerUploadSource implements UploadSource {
+  @override
+  Future<List<PickedFile>> pick() async {
+    final files = await FilePicker.pickFiles();
+    return [
+      for (final f in files)
+        if (f.path != null) PickedFile(f.name, File(f.path!)),
+    ];
+  }
+}
+
+class _RcHandle implements TransferHandle {
+  _RcHandle(this._t);
+  final Transfer _t;
+  @override
+  Stream<TransferProgress> get progress => _t.progress;
+  @override
+  Future<TransferResult> get done => _t.done;
+  @override
+  String? get currentEtag => _t.etag;
+  @override
+  void cancel() => _t.cancel();
+}
+
+/// `rc_core` [TransferClient] ile; ajan başına bir istemci.
+class RcTransferGateway implements TransferGateway {
+  final _clients = <String, TransferClient>{};
+
+  TransferClient _client(PairedAgent a) {
+    final key = '${a.deviceId}|${a.host}|${a.port}';
+    return _clients.putIfAbsent(key, () => TransferClient(a));
+  }
+
+  @override
+  TransferHandle download(
+    PairedAgent a,
+    String remotePath,
+    File partial, {
+    String? etag,
+  }) => _RcHandle(_client(a).download(remotePath, partial, etag: etag));
+
+  @override
+  TransferHandle upload(
+    PairedAgent a,
+    File local,
+    String remotePath, {
+    bool overwrite = false,
+  }) => _RcHandle(_client(a).upload(local, remotePath, overwrite: overwrite));
+
+  void close() {
+    for (final c in _clients.values) {
+      c.close();
+    }
+    _clients.clear();
+  }
+}
+
+final transferGatewayProvider = Provider<TransferGateway>((ref) {
+  final g = RcTransferGateway();
+  ref.onDispose(g.close);
+  return g;
+});
+
+/// Uygulama geçersiz kılmalıdır (Android/Windows hedefi farklı).
+final downloadSinkProvider = Provider<DownloadSink>(
+  (ref) => throw UnsupportedError('downloadSinkProvider uygulamada verilmeli'),
+);
+
+final uploadSourceProvider = Provider<UploadSource>(
+  (ref) => FilePickerUploadSource(),
+);
+
+enum TransferDirection { download, upload }
+
+enum TransferStatus { queued, running, paused, done, failed }
+
+class TransferItem {
+  const TransferItem({
+    required this.id,
+    required this.agent,
+    required this.direction,
+    required this.remotePath,
+    required this.name,
+    required this.status,
+    this.transferred = 0,
+    this.total,
+    this.modified,
+    this.local,
+    this.etag,
+    this.overwrite = false,
+    this.conflict = false,
+    this.restarted = false,
+    this.error,
+    this.savedPath,
+  });
+
+  final int id;
+  final PairedAgent agent;
+  final TransferDirection direction;
+  final String remotePath;
+  final String name;
+  final TransferStatus status;
+  final int transferred;
+  final int? total;
+
+  /// İndirmede uzak dosyanın değişiklik zamanı (yarım dosyanın adı için).
+  final DateTime? modified;
+
+  /// İndirmede yarım dosya, yüklemede kaynak dosya.
+  final File? local;
+  final String? etag;
+  final bool overwrite;
+
+  /// Yükleme hedefi var: "Üzerine yaz / Atla" sorulur.
+  final bool conflict;
+
+  /// Dosya PC'de değişmişti; indirme baştan yapıldı.
+  final bool restarted;
+  final Object? error;
+
+  /// İndirilen dosyanın kaydedildiği yer.
+  final String? savedPath;
+
+  String get deviceId => agent.deviceId;
+  bool get isDownload => direction == TransferDirection.download;
+
+  TransferItem copyWith({
+    TransferStatus? status,
+    int? transferred,
+    int? total,
+    File? local,
+    String? etag,
+    bool? overwrite,
+    bool? conflict,
+    bool? restarted,
+    Object? error,
+    bool clearError = false,
+    String? savedPath,
+  }) => TransferItem(
+    id: id,
+    agent: agent,
+    direction: direction,
+    remotePath: remotePath,
+    name: name,
+    status: status ?? this.status,
+    transferred: transferred ?? this.transferred,
+    total: total ?? this.total,
+    modified: modified,
+    local: local ?? this.local,
+    etag: etag ?? this.etag,
+    overwrite: overwrite ?? this.overwrite,
+    conflict: conflict ?? this.conflict,
+    restarted: restarted ?? this.restarted,
+    error: clearError ? null : (error ?? this.error),
+    savedPath: savedPath ?? this.savedPath,
+  );
+}
+
+/// Aktarım kuyruğu: en fazla [maxConcurrent] eşzamanlı. Bağlantı kopunca
+/// veya iptalde "duraklatıldı" (yarım dosya kalır, "Devam et" sürdürür);
+/// diğer hatalarda "hata" ("Yeniden dene"); yükleme çakışmasında
+/// "Üzerine yaz / Atla". Liste uygulama açıkken bellekte tutulur.
+class TransfersNotifier extends Notifier<List<TransferItem>> {
+  static const maxConcurrent = 2;
+  static const _progressInterval = Duration(milliseconds: 100);
+
+  final _handles = <int, TransferHandle>{};
+  var _nextId = 1;
+
+  @override
+  List<TransferItem> build() {
+    ref.onDispose(() {
+      for (final h in _handles.values) {
+        h.cancel();
+      }
+    });
+    return const [];
+  }
+
+  int download(PairedAgent a, String remotePath, FsEntry entry) => _add(
+    TransferItem(
+      id: _nextId++,
+      agent: a,
+      direction: TransferDirection.download,
+      remotePath: remotePath,
+      name: entry.name,
+      status: TransferStatus.queued,
+      total: entry.size,
+      modified: entry.modified,
+    ),
+  );
+
+  int upload(PairedAgent a, PickedFile f, String remotePath) => _add(
+    TransferItem(
+      id: _nextId++,
+      agent: a,
+      direction: TransferDirection.upload,
+      remotePath: remotePath,
+      name: f.name,
+      status: TransferStatus.queued,
+      total: f.file.existsSync() ? f.file.lengthSync() : null,
+      local: f.file,
+    ),
+  );
+
+  int _add(TransferItem t) {
+    state = [...state, t];
+    _pump();
+    return t.id;
+  }
+
+  TransferItem? _get(int id) {
+    for (final t in state) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
+  void _set(int id, TransferItem Function(TransferItem) f) {
+    state = [
+      for (final t in state)
+        if (t.id == id) f(t) else t,
+    ];
+  }
+
+  /// Süren aktarımı durdurur (yarım dosya kalır) veya bekleyeni duraklatır.
+  void cancel(int id) {
+    final h = _handles[id];
+    if (h != null) {
+      h.cancel(); // sonuç "duraklatıldı" olarak işlenir
+    } else if (_get(id)?.status == TransferStatus.queued) {
+      _set(id, (t) => t.copyWith(status: TransferStatus.paused));
+    }
+  }
+
+  /// Duraklatılmış veya hatalı aktarımı yeniden kuyruğa alır.
+  void resume(int id) {
+    final t = _get(id);
+    if (t == null ||
+        t.status == TransferStatus.running ||
+        t.status == TransferStatus.done) {
+      return;
+    }
+    _set(
+      id,
+      (t) => t.copyWith(
+        status: TransferStatus.queued,
+        conflict: false,
+        clearError: true,
+      ),
+    );
+    _pump();
+  }
+
+  /// Çakışan yüklemeyi üzerine yazarak yeniden başlatır.
+  void overwrite(int id) {
+    _set(id, (t) => t.copyWith(overwrite: true));
+    resume(id);
+  }
+
+  /// Listeden kaldırır ("Atla" dahil); süren aktarım iptal edilir, bitmemiş
+  /// indirmenin yarım dosyası silinir.
+  void remove(int id) {
+    final t = _get(id);
+    if (t == null) return;
+    _handles.remove(id)?.cancel();
+    state = [
+      for (final x in state)
+        if (x.id != id) x,
+    ];
+    if (t.isDownload && t.status != TransferStatus.done) {
+      final f = t.local;
+      if (f != null) {
+        try {
+          if (f.existsSync()) f.deleteSync();
+        } catch (_) {
+          // dosya kilitliyse kalır; uygulama önbelleği temizlenince gider
+        }
+      }
+    }
+    _pump();
+  }
+
+  /// Bitenleri listeden temizler.
+  void clearFinished() {
+    state = [
+      for (final t in state)
+        if (t.status != TransferStatus.done) t,
+    ];
+  }
+
+  void _pump() {
+    var running = state.where((t) => t.status == TransferStatus.running).length;
+    for (final t in state) {
+      if (running >= maxConcurrent) break;
+      if (t.status != TransferStatus.queued) continue;
+      running++;
+      _set(t.id, (t) => t.copyWith(status: TransferStatus.running));
+      unawaited(_run(t.id));
+    }
+  }
+
+  Future<void> _run(int id) async {
+    final gw = ref.read(transferGatewayProvider);
+    var t = _get(id)!;
+    TransferHandle? h;
+    try {
+      if (t.isDownload) {
+        var partial = t.local;
+        if (partial == null) {
+          partial = await ref
+              .read(downloadSinkProvider)
+              .partialFile(
+                t.deviceId,
+                t.remotePath,
+                t.total ?? 0,
+                t.modified ?? DateTime.fromMillisecondsSinceEpoch(0),
+              );
+          if (!ref.mounted || _get(id) == null) return;
+          _set(id, (x) => x.copyWith(local: partial));
+        }
+        h = gw.download(t.agent, t.remotePath, partial, etag: t.etag);
+      } else {
+        h = gw.upload(t.agent, t.local!, t.remotePath, overwrite: t.overwrite);
+      }
+      _handles[id] = h;
+      DateTime? last;
+      final sub = h.progress.listen((p) {
+        final now = DateTime.now();
+        if (last != null && now.difference(last!) < _progressInterval) return;
+        last = now;
+        _set(id, (x) => x.copyWith(transferred: p.transferred, total: p.total));
+      });
+      try {
+        final r = await h.done;
+        if (!ref.mounted || _get(id) == null) return;
+        t = _get(id)!;
+        if (!r.completed) {
+          _set(
+            id,
+            (x) => x.copyWith(
+              status: TransferStatus.paused,
+              etag: r.etag ?? h!.currentEtag,
+            ),
+          );
+        } else {
+          String? saved;
+          if (t.isDownload) {
+            saved = await ref
+                .read(downloadSinkProvider)
+                .finish(t.local!, t.name);
+            if (!ref.mounted || _get(id) == null) return;
+          }
+          _set(
+            id,
+            (x) => x.copyWith(
+              status: TransferStatus.done,
+              transferred: x.total ?? x.transferred,
+              etag: r.etag,
+              restarted: r.restarted,
+              savedPath: saved,
+            ),
+          );
+        }
+      } finally {
+        // Beklenmez: ilerleme aboneliğinin iptali sonucu etkilemez.
+        unawaited(sub.cancel());
+      }
+    } catch (e) {
+      if (!ref.mounted || _get(id) == null) return;
+      final etag = h?.currentEtag;
+      _set(
+        id,
+        (x) => switch (e) {
+          RcTransferConflict() => x.copyWith(
+            status: TransferStatus.failed,
+            conflict: true,
+            error: e,
+          ),
+          RcConnectionClosedException() || RcUnreachableException() =>
+            x.copyWith(status: TransferStatus.paused, etag: etag, error: e),
+          _ => x.copyWith(status: TransferStatus.failed, etag: etag, error: e),
+        },
+      );
+    } finally {
+      _handles.remove(id);
+      if (ref.mounted) _pump();
+    }
+  }
+}
+
+final transfersProvider =
+    NotifierProvider<TransfersNotifier, List<TransferItem>>(
+      TransfersNotifier.new,
+    );

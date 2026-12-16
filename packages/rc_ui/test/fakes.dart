@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -440,6 +441,103 @@ class FakeGateway implements AgentGateway {
   Future<PairedAgent> pairWithQr(String uri) async => agent('qr');
 }
 
+class FakeHandle implements TransferHandle {
+  FakeHandle(
+    this.kind,
+    this.remotePath,
+    this.local, {
+    this.etag,
+    this.overwrite = false,
+  });
+  final String kind;
+  final String remotePath;
+  final File local;
+
+  /// İstekte verilen ETag (devam için).
+  final String? etag;
+  final bool overwrite;
+  @override
+  String? currentEtag;
+  var cancelled = false;
+  final _progress = StreamController<TransferProgress>.broadcast();
+  final _done = Completer<TransferResult>();
+
+  void emit(int n, int? total) => _progress.add(TransferProgress(n, total));
+  void finish(TransferResult r) {
+    if (!_done.isCompleted) _done.complete(r);
+  }
+
+  void fail(Object e) {
+    if (!_done.isCompleted) _done.completeError(e);
+  }
+
+  @override
+  Stream<TransferProgress> get progress => _progress.stream;
+  @override
+  Future<TransferResult> get done => _done.future;
+  @override
+  void cancel() {
+    cancelled = true;
+    finish(TransferResult(completed: false, etag: currentEtag));
+  }
+}
+
+class FakeTransferGateway implements TransferGateway {
+  final handles = <FakeHandle>[];
+  @override
+  TransferHandle download(
+    PairedAgent a,
+    String remotePath,
+    File partial, {
+    String? etag,
+  }) {
+    final h = FakeHandle('download', remotePath, partial, etag: etag);
+    handles.add(h);
+    return h;
+  }
+
+  @override
+  TransferHandle upload(
+    PairedAgent a,
+    File local,
+    String remotePath, {
+    bool overwrite = false,
+  }) {
+    final h = FakeHandle('upload', remotePath, local, overwrite: overwrite);
+    handles.add(h);
+    return h;
+  }
+}
+
+class FakeDownloadSink implements DownloadSink {
+  FakeDownloadSink(this.dir);
+  final Directory dir;
+  final finished = <(File, String)>[];
+  @override
+  Future<File> partialFile(
+    String deviceId,
+    String remotePath,
+    int size,
+    DateTime modified,
+  ) async => File(
+    '${dir.path}/${deviceId}_${remotePath.hashCode}_${size}_'
+    '${modified.millisecondsSinceEpoch}.part',
+  );
+
+  @override
+  Future<String> finish(File partial, String fileName) async {
+    finished.add((partial, fileName));
+    return 'İndirilenler/$fileName';
+  }
+}
+
+class FakeUploadSource implements UploadSource {
+  FakeUploadSource(this.files);
+  final List<PickedFile> files;
+  @override
+  Future<List<PickedFile>> pick() async => files;
+}
+
 /// Paneldeki tüm bölümler ekrana sığsın (dokunma testleri için).
 void tall(WidgetTester t) {
   t.view.physicalSize = const Size(1000, 4000);
@@ -453,8 +551,16 @@ Widget app(
   AgentDiscovery? discovery,
   AgentGateway? gateway,
   FilePrefsStore? filePrefs,
+  TransferGateway? transfers,
+  DownloadSink? downloadSink,
+  UploadSource? uploadSource,
 }) => ProviderScope(
   overrides: [
+    if (transfers != null) transferGatewayProvider.overrideWithValue(transfers),
+    if (downloadSink != null)
+      downloadSinkProvider.overrideWithValue(downloadSink),
+    if (uploadSource != null)
+      uploadSourceProvider.overrideWithValue(uploadSource),
     filePrefsStoreProvider.overrideWithValue(filePrefs ?? FakeFilePrefs()),
     pairedAgentStoreProvider.overrideWithValue(store ?? FakeStore()),
     agentDiscoveryProvider.overrideWithValue(discovery ?? FakeDiscovery()),

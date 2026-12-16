@@ -157,9 +157,9 @@ Telefondan PC dosyalarında gezinme ve dosya aktarımı.
 
 **Interfaces — Produces:** `abstract class DownloadSink { Future<File> partialFile(String deviceId, String remotePath, int size, DateTime modified); Future<String> finish(File partial, String fileName); }` (uygulamalar sağlar); `abstract class UploadSource { Future<List<PickedFile>> pick(); }`; `transfersProvider` (`Notifier`): kuyruk (en fazla 2 eşzamanlı), durumlar `bekliyor | sürüyor | duraklatıldı | tamamlandı | hata`; bağlantı kopunca `duraklatıldı`; "Devam et", "İptal", "Yeniden dene"; çakışmada "Üzerine yaz / Atla".
 
-- [ ] **Adım 1: Başarısız testler:** `download progresses and completes via sink`, `connection loss pauses and resume continues from offset`, `upload conflict asks overwrite`, `queue runs two at a time`, `cancel keeps partial and retry resumes`, `changed remote file restarts with notice`.
-- [ ] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze` → PASS/temiz.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): dosya aktarım listesi (kuyruk, duraklatma, devam)`
+- [x] **Adım 1: Başarısız testler:** `download progresses and completes via sink`, `connection loss pauses and resume continues from offset`, `upload conflict asks overwrite`, `queue runs two at a time`, `cancel keeps partial and retry resumes`, `changed remote file restarts with notice`.
+- [x] **Adım 2:** FAIL. **Adım 3:** Uygula. **Adım 4:** `flutter test`, `flutter analyze` → PASS/temiz.
+- [x] **Adım 5: Commit** — `feat(rc_ui): dosya aktarım listesi (kuyruk, duraklatma, devam)`
 
 ### Task 10: Uygulamalar — indirme hedefi ve dosya seçimi
 
