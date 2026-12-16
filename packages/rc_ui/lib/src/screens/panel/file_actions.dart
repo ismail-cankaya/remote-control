@@ -111,8 +111,8 @@ String deleteFailureReason(RcLocalizations l10n, String? code) =>
     };
 
 /// Onay → Geri Dönüşüm Kutusu; PC'de oturum yoksa ikinci onayla kalıcı
-/// silme. Ajanda geri dönüşüm hiç yoksa ([recycle] false, ör. Android) tek onay
-/// doğrudan kalıcı silmedir. Başarısız öğeler listelenir. Bir şey silindiyse true.
+/// silme. Ajanda geri dönüşüm hiç yoksa ([recycle] false, ör. Android) iki onay
+/// ardından geri dönüşüm denenmeden doğrudan kalıcı silme (ADR-0026). Başarısız öğeler listelenir. Bir şey silindiyse true.
 Future<bool> deleteEntries(
   BuildContext context,
   AgentSession session,
@@ -124,22 +124,22 @@ Future<bool> deleteEntries(
   final what = paths.length == 1
       ? l10n.filesConfirmDeleteOne(nameOf(paths.single))
       : l10n.filesConfirmDeleteMany(paths.length);
+  final ok = await confirmDialog(
+    context,
+    title: what,
+    body: recycle ? l10n.filesDeleteToBin : l10n.filesNoBinBody,
+    confirmLabel: l10n.filesDelete,
+  );
+  if (!ok || !context.mounted) return false;
   if (!recycle) {
+    // ADR-0026: geri dönüşüm yok → ikinci onay, istek doğrudan kalıcı.
     final sure = await confirmDialog(
       context,
       title: l10n.filesPermanentTitle,
-      body: '$what\n${l10n.filesNoBinBody}',
+      body: l10n.filesPermanentNoBinBody,
       confirmLabel: l10n.filesPermanentAction,
     );
     if (!sure || !context.mounted) return false;
-  } else {
-    final ok = await confirmDialog(
-      context,
-      title: what,
-      body: l10n.filesDeleteToBin,
-      confirmLabel: l10n.filesDelete,
-    );
-    if (!ok || !context.mounted) return false;
   }
 
   List<DeleteResult>? results;

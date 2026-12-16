@@ -217,23 +217,37 @@ void main() {
   });
 
   testWidgets('delete without fs.recycle asks permanent directly', (t) async {
+    // ADR-0026: geri dönüşüm yok → iki adımlı onay, geri dönüşüm denenmeden kalıcı silme.
     final s = FakeAgentSession(capabilities: caps(except: {Cap.fsRecycle}));
     await openFiles(t, session: s);
     await open(t, 'Yerel Disk (C:)');
     await itemMenu(t, 'b.txt', 'Sil');
-    // Tek onay: Geri Dönüşüm sorulmaz, doğrudan kalıcı silme.
+    expect(find.text('“b.txt” silinsin mi?'), findsOneWidget);
+    expect(find.textContaining('geri dönüşüm kutusu yok'), findsOneWidget);
+    expect(find.textContaining("Geri Dönüşüm Kutusu'na taşınır"), findsNothing);
+    await t.tap(find.widgetWithText(FilledButton, 'Sil'));
+    await settle(t);
+    expect(s.calls.where((c) => c.startsWith('delete')), isEmpty);
     expect(find.text('Kalıcı olarak silinecek'), findsOneWidget);
-    expect(find.textContaining('“b.txt”'), findsOneWidget);
-    expect(
-      find.textContaining('Geri Dönüşüm Kutusu\'na taşınır'),
-      findsNothing,
-    );
     await t.tap(find.widgetWithText(FilledButton, 'Kalıcı olarak sil'));
     await settle(t);
     expect(s.calls.where((c) => c.startsWith('delete')), [
       r'delete:C:\b.txt:true',
     ]);
     expect(find.widgetWithText(ListTile, 'b.txt'), findsNothing);
+  });
+
+  testWidgets('delete without fs.recycle cancelled at second step', (t) async {
+    final s = FakeAgentSession(capabilities: caps(except: {Cap.fsRecycle}));
+    await openFiles(t, session: s);
+    await open(t, 'Yerel Disk (C:)');
+    await itemMenu(t, 'b.txt', 'Sil');
+    await t.tap(find.widgetWithText(FilledButton, 'Sil'));
+    await settle(t);
+    await t.tap(find.text('İptal'));
+    await settle(t);
+    expect(s.calls.where((c) => c.startsWith('delete')), isEmpty);
+    expect(find.widgetWithText(ListTile, 'b.txt'), findsOneWidget);
   });
 
   testWidgets('partial delete failures listed', (t) async {

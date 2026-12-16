@@ -807,4 +807,8 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get filesNoBinBody =>
       'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.';
+
+  @override
+  String get filesPermanentNoBinBody =>
+      'Öğeler geri alınamayacak biçimde silinecek.';
 }

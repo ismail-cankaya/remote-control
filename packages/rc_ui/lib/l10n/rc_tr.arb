@@ -1030,5 +1030,7 @@
   "ringerLabel": "Zil kipi",
   "@ringerLabel": {"description": "Zil kipi başlığı"},
   "filesNoBinBody": "Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.",
-  "@filesNoBinBody": {"description": "fs.recycle desteklenmeyen ajanda (Android) tek silme onayı"}
+  "@filesNoBinBody": {"description": "fs.recycle desteklenmeyen ajanda (Android) ilk silme onayı"},
+  "filesPermanentNoBinBody": "Öğeler geri alınamayacak biçimde silinecek.",
+  "@filesPermanentNoBinBody": {"description": "fs.recycle yokken ikinci (kalıcı silme) onayı"}
 }

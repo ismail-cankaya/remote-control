@@ -1519,11 +1519,17 @@ abstract class RcLocalizations {
   /// **'Zil kipi'**
   String get ringerLabel;
 
-  /// fs.recycle desteklenmeyen ajanda (Android) tek silme onayı
+  /// fs.recycle desteklenmeyen ajanda (Android) ilk silme onayı
   ///
   /// In tr, this message translates to:
   /// **'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.'**
   String get filesNoBinBody;
+
+  /// fs.recycle yokken ikinci (kalıcı silme) onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğeler geri alınamayacak biçimde silinecek.'**
+  String get filesPermanentNoBinBody;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
