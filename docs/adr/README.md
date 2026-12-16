@@ -27,5 +27,8 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0021](0021-pc-control-actions.md) | PC kontrol eylemleri (güç, işlemler, yetenekler) | Kabul | Kullanıcı |
 | [0022](0022-file-transfer-protocol.md) | Dosya işlemleri ve devam ettirilebilir aktarım | Kabul | Öneri |
 | [0023](0023-file-system-access-scope.md) | PC dosya sistemine erişim kapsamı ve yetkisi | Kabul | Kullanıcı |
+| [0024](0024-android-agent-structure.md) | Android ajanının yapısı, sunucu yığını ve yaşam döngüsü | Önerildi | — |
+| [0025](0025-android-control-actions.md) | Android kontrol eylemleri ve protokol eklemeleri | Önerildi | — |
+| [0026](0026-android-file-access-scope.md) | Android dosya sistemine erişim kapsamı | Önerildi | — |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

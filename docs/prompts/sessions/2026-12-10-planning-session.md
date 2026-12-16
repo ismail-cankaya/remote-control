@@ -176,3 +176,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Merge ve push etsin
 
 **Sonuç:** `phase-3-pc-files` `main`'e fast-forward merge edildi; `main` ve `phase-3-pc-files` `origin`'e push edildi.
+
+### 36 (2026-12-16)
+> Faz 4 planlansın
+
+**Sonuç:** `phase-4-android-agent` dalı açıldı; ADR-0024 (ajan yapısı ve sunucu yığını), ADR-0025 (kontrol eylemleri ve protokol eklemeleri), ADR-0026 (dosya erişim kapsamı) önerildi, kullanıcı onayı bekleniyor. Ayrıntılı Faz 4 planı ADR kararlarından sonra yazılacak.
