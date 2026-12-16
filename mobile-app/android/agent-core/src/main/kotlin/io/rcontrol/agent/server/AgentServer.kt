@@ -64,6 +64,13 @@ class AgentServer(
     /** Açık bağlantılar (olay yayını ve iptal için). */
     val connections: Collection<ConnectionContext> get() = conns.toList()
 
+    private val scope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    /** [clientId] kumandasının açık bağlantılarını kapatır (eşleştirme iptali). */
+    fun closeClient(clientId: String) {
+        conns.filter { it.clientId == clientId }.forEach { c -> scope.launch { runCatching { c.close("eşleştirme iptal edildi") } } }
+    }
+
     /** Sunucuyu başlatır ve dinlenen portu döner ([ServerConfig.port] 0 ise rastgele). */
     suspend fun start(): Int {
         val ssl = SSLContext.getInstance("TLS").apply { init(key.keyManagers, null, null) }

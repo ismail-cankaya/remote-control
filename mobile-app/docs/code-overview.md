@@ -27,6 +27,7 @@
     src/main/kotlin/io/rcontrol/agent/protocol/   # Message, Codec, ErrorCodes, Limits
     src/main/kotlin/io/rcontrol/agent/server/     # AgentServer (Ktor/Netty TLS), HelloHandler, ConnectionContext, Router
     src/main/kotlin/io/rcontrol/agent/identity/   # Identity, KeyMaterial, FileKeyMaterial (JVM/test)
+    src/main/kotlin/io/rcontrol/agent/pairing/    # Sas, PairingSession, PairingRouter, PairedStore, AdminApi
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
   ```
@@ -68,6 +69,15 @@
 - `FileKeyMaterial.loadOrCreate(dir, name)`: JVM/test kimliği — EC P-256 + kendinden imzalı sertifika `agent-identity.p12`'de (JDK `keytool` ile üretilir); `fingerprint` = SHA-256(DER).
 - Testler: `AgentServerTest` (OkHttp istemcisi, parmak izi sabitlemeli, `127.0.0.1`, rastgele port), `FileKeyMaterialTest`.
 
+### `agent-core` — eşleştirme (`io.rcontrol.agent.pairing`, Faz 4)
+
+- `Sas`: §6 taahhüt ve 6 haneli SAS (ortak `vectors/sas` ile doğrulanır).
+- `PairingSession(fingerprint, now, random)`: Go `pairing.Manager`'ın birebir karşılığı — `start()` → `PairingOffer(code, qrSecret, expiresAt)` (5 dk), oturuma ait 5 hatalı deneme (`unauthorized` + `remainingAttempts`), QR yolu (`claim`) yalnız sırrı, SAS yolu (`begin`) yalnız kodu kabul eder, aynı anda tek akış (`unavailable`). `PairingFlow.reveal(nc)` SAS'ı `AdminEvent.SasPending` ile bildirir; `confirm(timeout = 120 sn)` PC kararını bekler (karar önce gelebilir; ret → `unauthorized`, süre → `unavailable`, ikisinde de oturum biter); `abort()` bağlantı kopunca `cancelled`. Hatalar doğrudan `RpcException` (§5.1 tablosu). Olaylar `SharedFlow<AdminEvent>`.
+- `PairingRouter(session, store, identity, now, next)`: `pairing.claim|begin|reveal|confirm`; diğer metotlar `next`'e. Bağlantı başına akış, bağlantı kapanınca iptal. Başarıda 32 baytlık token (base64url, 43 karakter) üretir, depoya ekler ve aynı bağlantıyı eşleşmiş yapar. `clientId` ≤ 64, `clientName` ≤ 200, `platform` `android|windows`.
+- `PairedStore` / `JsonFilePairedStore(path)`: token'ın yalnız SHA-256 hex özeti; atomik yazma; aynı `clientId` yeniden eşleşince eskisinin yerini alır. `revoke` dinleyicileri (`AgentServer.closeClient`) açık bağlantıları kapatır. `clientIdForToken` = bul + `touch`.
+- `AdminApi(session, store, identity, fingerprint, hostIp, port)`: `call(method, params)` — `admin.pairing.start|cancel|decide`, `admin.devices.list|revoke`; `events: Flow<Event>` (`admin.pairing.sasPending|completed|failed`). §7 QR URI'si. Telefonda platform kanalı, JVM test ajanında yerel WebSocket bunu kullanacak.
+- `server/Params.kt`: `string`, `optString`, `optBool`, `optLong` (yanlış tip → `invalid_params`).
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -87,3 +97,4 @@
 | 2026-12-16 | Faz 3 / Task 10 | `AndroidDownloadSink`, `DownloadsChannel.kt` (MediaStore), `mobileOverrides`; `path_provider` |
 | 2026-12-17 | Faz 4 / Task 2 | `:agent-core` modülü; kanonik protokol kodlayıcı ve vektör testleri |
 | 2026-12-17 | Faz 4 / Task 3 | Ktor/Netty TLS sunucusu, `hello`, bağlantı kuralları, `FileKeyMaterial`; uygulama `:agent-core`'a bağlı (Netty meta dosyaları paketten çıkarıldı) |
+| 2026-12-17 | Faz 4 / Task 4 | Eşleştirme (QR + SAS), eşleşmiş cihaz deposu, `AdminApi`, `AgentServer.closeClient` |

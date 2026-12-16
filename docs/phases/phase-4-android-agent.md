@@ -251,7 +251,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `val events: Flow<Message.Event>`;
   - hem JVM test ajanının yerel WS'si hem Android platform kanalı bunu kullanır.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `SasVectorsTest`: `protocol/vectors/sas/*` dosyalarının üçü de;
   - `wrong code decrements remainingAttempts`;
   - `five failures end session`;
@@ -263,10 +263,10 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `rejected → unauthorized and session ends`;
   - `store keeps only hash`;
   - `revoke closes open connection`.
-- [ ] **Adım 2:** FAIL.
-- [ ] **Adım 3:** Uygula; `pairing.*` yönlendiriciye bağlanır, başarıda bağlantı eşleşmiş sayılır.
-- [ ] **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(mobile-app): agent-core eşleştirme ve eşleşmiş cihazlar`
+- [x] **Adım 2:** FAIL.
+- [x] **Adım 3:** Uygula; `pairing.*` yönlendiriciye bağlanır, başarıda bağlantı eşleşmiş sayılır.
+- [x] **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(mobile-app): agent-core eşleştirme ve eşleşmiş cihazlar`
 
 ### Task 5: `agent-core` — cihaz metotları, yetenekler ve platform arayüzleri
 
