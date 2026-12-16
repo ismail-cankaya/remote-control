@@ -101,7 +101,7 @@
 
 ### `src/client/admin_client.dart`
 
-`AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer`, `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
+`AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer` (ayrıştırma `PairingOffer.fromResult`, `PairedClient.listFromResult` — telefondaki platform kanalı da kullanır), `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
 
 ### `src/client/pc_control.dart`, `pc_models.dart` — PC kontrolü
 - `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`.
@@ -148,3 +148,4 @@
 | 2026-12-16 | Faz 3 / Task 9 öncesi | `Transfer.etag` (hatada da), `idleTimeout` |
 | 2026-12-17 | Faz 4 / Task 1 | `CapabilityState.noPermission`; `Cap.androidGlobalAction`, `audioStreams`, `audioRinger`; 32 geçerli vektör |
 | 2026-12-17 | Faz 4 / Task 8 | Birlikte çalışma testleri Go ve JVM ajanına karşı (`AgentKind`, `RC_INTEROP_AGENTS`) |
+| 2026-12-17 | Faz 4 / Task 11 | `PairingOffer.fromResult`, `PairedClient.listFromResult` (AdminClient ve mobil kanal ortak) |
