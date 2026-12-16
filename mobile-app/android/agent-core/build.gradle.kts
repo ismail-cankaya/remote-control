@@ -4,6 +4,14 @@
 plugins {
     id("org.jetbrains.kotlin.jvm")
     id("org.jetbrains.kotlin.plugin.serialization")
+    application
+}
+
+// JVM test ajanı (rc_core birlikte çalışma testleri): `:agent-core:installDist` →
+// mobile-app/build/agent-core/install/rc-testagent-jvm/.
+application {
+    mainClass.set("io.rcontrol.agent.testagent.MainKt")
+    applicationName = "rc-testagent-jvm"
 }
 
 // Android uygulamasıyla aynı bayt kodu hedefi (JDK 17+ ile derlenir; araç zinciri indirilmez).

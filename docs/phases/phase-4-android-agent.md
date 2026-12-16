@@ -411,11 +411,11 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `startAgent(dataDir, {fsRoot, kind: AgentKind.go|jvm})`;
   - `RC_INTEROP_AGENTS` (varsayılan `go,jvm`) ile tüm grup her ajan için tekrarlanır.
 
-- [ ] **Adım 1: Başarısız test:** interop grubunu `for (final kind in agents) group('$kind', …)` biçimine çevir → JVM ajanı yokken FAIL.
-- [ ] **Adım 2:** `Main.kt` + `installDist`. Ardından `dart test --tags interop --run-skipped` **iki ajan için de** PASS olmalı:
+- [x] **Adım 1: Başarısız test:** interop grubunu `for (final kind in agents) group('$kind', …)` biçimine çevir → JVM ajanı yokken FAIL.
+- [x] **Adım 2:** `Main.kt` + `installDist`. Ardından `dart test --tags interop --run-skipped` **iki ajan için de** PASS olmalı:
   - kapsam: QR, SAS, `fs.*`, 8 MiB kesilip sürdürülen indirme/yükleme, çakışma, SHA eşitliği;
   - uyuşmazlıkta Kotlin düzeltilir (Go referanstır); her düzeltme kendi kırmızı testiyle `agent-core`'a girer.
-- [ ] **Adım 3: Commit** — `test(rc_core): birlikte çalışma testleri JVM ajanına karşı da` ve `feat(mobile-app): JVM test ajanı`
+- [x] **Adım 3: Commit** — `test(rc_core): birlikte çalışma testleri JVM ajanına karşı da` ve `feat(mobile-app): JVM test ajanı`
 
 ### Task 9: Android kabuğu — servis, açılış, kimlik, keşif, kilitler
 

@@ -210,5 +210,8 @@ class PairingSession(
         private val BAD_STATE = Dead(ErrorCodes.INVALID_PARAMS, "eşleştirme adımı sıra dışı")
 
         internal fun b64(b: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(b)
+
+        /** base64url (dolgusuz). */
+        fun encode(b: ByteArray): String = b64(b)
     }
 }

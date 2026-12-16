@@ -31,6 +31,7 @@
     src/main/kotlin/io/rcontrol/agent/device/     # Platform (arayüz), DeviceRouter, yetenek tablosu
     src/main/kotlin/io/rcontrol/agent/fs/         # FsOps, FsRouter, Root/Entry/Listing, fitListing
     src/main/kotlin/io/rcontrol/agent/transfer/   # FilesHandler (/files), UploadIndex, ActivityTracker
+    src/main/kotlin/io/rcontrol/agent/testagent/  # JVM test ajanı: Main, FakePlatform, LocalAdminServer
     src/test/kotlin/…                             # JUnit 5; ortak vektörler (-Drc.vectors)
   test/app_test.dart
   ```
@@ -111,6 +112,13 @@
 - `UploadIndex(path, now)`: yarım yüklemelerin kalıcı dizini (`{"<yarım dosya>": {size, created}}`), atomik yazma; bozuksa yok sayılır.
 - Task 3'teki `FilesHandler` arayüzünün adı `HttpRoutes` oldu (`AgentServer`'ın ek uç noktaları).
 
+### `agent-core` — JVM test ajanı (`io.rcontrol.agent.testagent`, Faz 4)
+
+- `application` eklentisi: `.\gradlew :agent-core:installDist` → `mobile-app/build/agent-core/install/rc-testagent-jvm/` (`bin/rc-testagent-jvm(.bat)`, `lib/`). Yalnız testler içindir; gerçek cihaza dokunmaz.
+- `Main.kt`: Go `rc-testagent` ile aynı bayraklar (`--data` zorunlu, `--host`, `--port`, `--admin-port`, `--auto-approve`, `--fs-root`) ve aynı tek satırlık JSON hazır satırı (`port, adminPort, fingerprint, deviceId, deviceName, code, qrSecret, adminToken`); stdin kapanınca durur; çıktılar UTF-8. Çekirdeği gerçek bileşenlerle kurar: `FileKeyMaterial`, `JsonFilePairedStore`, `PairingSession`/`PairingRouter` → `DeviceRouter` → `FsRouter`, `FilesHandler`; iptal dinleyicisi bağlantıları kapatır. `--fs-root` yoksa "tüm dosyalara erişim" verilmemiş sayılır; yasak klasör ajanın veri klasörüdür (Android'deki kendi klasörünün eşi). `--auto-approve` SAS'ı 50 ms'de bir PC adına onaylar.
+- `FakePlatform`: izinlerin hepsi verilmiş (dosyalar `--fs-root`'a bağlı), eylemleri yalnız kaydeder, ses bellekte; `system.info` Android biçiminde (`cpu.percent: null`, pil ayrıntılı, `model`).
+- `LocalAdminServer`: `AdminApi`'yi `ws://127.0.0.1:<adminPort>/admin` üzerinden `Bearer` ile sunar (yanlışsa 401), olayları iletir. Telefonda bu kanal yoktur.
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -134,3 +142,4 @@
 | 2026-12-17 | Faz 4 / Task 5 | `Platform` arayüzü, `DeviceRouter`, yetenek tablosu ve `device.capabilitiesChanged` yayını |
 | 2026-12-17 | Faz 4 / Task 6 | `FsOps` / `FsRouter`: yol kuralları, yasak klasörler (bağ ve takma adlar çözülerek), `fitListing`, Geri Dönüşüm yok |
 | 2026-12-17 | Faz 4 / Task 7 | `/files` aktarımı (`FilesHandler`, `UploadIndex`, `ActivityTracker`); `HttpRoutes`; `FsOps.changed` |
+| 2026-12-17 | Faz 4 / Task 8 | JVM test ajanı (`application`, `installDist`), `FakePlatform`, `LocalAdminServer`; `PairingSession.encode` |
