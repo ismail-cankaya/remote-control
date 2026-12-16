@@ -123,7 +123,7 @@
 - `ControlDeps` + `Power`, `SysInfo`, `Processes`, `Session` (`SessionGateway`: `Helper()`, `Changes()`). Nil olan özellik `unsupported`, yardımcı yoksa oturum gerektirenler `no_session`.
 - Faz 2 metotları (`isPCMethod`) eşleşme denetiminden sonra ayrı goroutine'de işlenir (`startPC`; bağlantı başına en fazla 8, dolunca okuma döngüsü bekler) — yavaş yardımcı bağlantıyı kilitlemez.
 - `capabilities()` → `device.capabilities`; `WatchCapabilities(ctx)` yardımcı gelip gidince tüm eşleşmiş bağlantılara `device.capabilitiesChanged` yayar (kayıt defteri artık `*conn` tutar).
-- Eşlemeler: `power.*` → `power.Controller` (uyarıdaki ad = depodaki kumanda adı; `ErrInvalidDelay` → `invalid_params`, `ErrUnsupported` → `unavailable`); `power.lock` → `session.lock`, `power.logoff` → `session.logoff`; `system.info` → `Collector` + yardımcıdan `activeWindow` (1 sn sınır); `process.kill {pid, name?}` → `ErrProtected`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound`/`ErrChanged` → `invalid_params`; `audio.*` parametreleri aynen yardımcıya. Yardımcının `*protocol.Error`'ı aynen, diğer hatalar `unavailable`.
+- Eşlemeler: `power.*` → `power.Controller` (uyarıdaki ad = depodaki kumanda adı; `ErrInvalidDelay` → `invalid_params`, `ErrUnsupported` → `unavailable`); `power.lock` → `session.lock`, `power.logoff` → `session.logoff`; `system.info` → `Collector` + yardımcıdan `activeWindow` (1 sn sınır; `model` her zaman `null`); `process.kill {pid, name?}` → `ErrProtected`/`ErrAccessDenied` → `permission_denied`, `ErrNotFound`/`ErrChanged` → `invalid_params`; `audio.*` parametreleri aynen yardımcıya. Yardımcının `*protocol.Error`'ı aynen, diğer hatalar `unavailable`.
 
 ### `internal/server` — dosya metotları (`fs.go`, Faz 3)
 - `ControlDeps` + `FS *fsops.FS`, `Files http.Handler`. `Handler()` `Files` varsa `/files/`'ı `/ws` ile aynı mux'a bağlar (aynı TLS dinleyicisi ve sertifika). Yetenekler: `fs.read`/`fs.write` = `FS` varsa `available`, yoksa `unsupported`; `fs.recycle` = yardımcı varsa `available`, yoksa `no_session`.
@@ -264,3 +264,4 @@
 | 2026-12-16 | Faz 3 / Task 5 | `fs.*` metotları, `/files` yolu, `fs.read|write|recycle` yetenekleri; ajan: veri klasörü yasak, kurulum klasörü salt okunur, yükleme temizliği; `rc-testagent --fs-root` |
 | 2026-12-16 | Faz 3 / Task 7 | `HEAD /files/upload` `overwrite` ile çakışma ön denetimi (gerçek istemcide erken 409 görünmüyordu) |
 | 2026-12-16 | Faz 3 / Son inceleme | `fs.list` 1 MiB mesaj sınırına göre de kesilir |
+| 2026-12-17 | Faz 4 / Task 1 | `system.info` sonucunda `model: null` (Android ile ortak alan) |

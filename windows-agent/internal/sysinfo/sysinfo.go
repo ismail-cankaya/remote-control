@@ -28,6 +28,8 @@ type Info struct {
 	Network       []Net    `json:"network"`
 	Battery       *Battery `json:"battery"`
 	ActiveWindow  *string  `json:"activeWindow"`
+	// Model, cihaz modelidir; Windows ajanı bilmez ve null gönderir (§5.5).
+	Model *string `json:"model"`
 }
 
 type CPU struct {
