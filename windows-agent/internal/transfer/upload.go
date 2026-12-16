@@ -22,11 +22,28 @@ const partSuffix = ".rcpart"
 var contentRangeRe = regexp.MustCompile(`^bytes (\d+)-(\d+)/(\d+)$`)
 
 // uploadOffset (HEAD) yarım yüklemenin alınan bayt sayısını bildirir.
+// overwrite verilmişse PUT'un çakışma denetimini önceden yapar: PUT hatayı
+// gövdeyi okumadan verdiği için istemci yazarken bağlantı kopar ve yanıtı
+// göremeyebilir; çakışmayı gövde göndermeden burada öğrenir.
 func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request) {
-	target, err := h.fs.ResolveEntry(r.URL.Query().Get("path"), true)
+	q := r.URL.Query()
+	target, err := h.fs.ResolveEntry(q.Get("path"), true)
 	if err != nil {
 		writeFsErr(w, err)
 		return
+	}
+	if ow := q.Get("overwrite"); ow != "" {
+		h.mu.Lock()
+		busy := h.busy[strings.ToLower(target)]
+		h.mu.Unlock()
+		if busy {
+			writeErr(w, http.StatusConflict, protocol.CodeConflict, "Bu hedefe başka bir yükleme sürüyor")
+			return
+		}
+		if fi, err := os.Lstat(target); err == nil && (fi.IsDir() || ow != "1") {
+			writeErr(w, http.StatusConflict, protocol.CodeConflict, "Hedef zaten var")
+			return
+		}
 	}
 	var off int64
 	if fi, err := os.Stat(target + partSuffix); err == nil {

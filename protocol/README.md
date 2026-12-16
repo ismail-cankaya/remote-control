@@ -348,7 +348,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 
 ### Yükleme (devam ettirilebilir)
 
-`HEAD /files/upload?path=<hedef>` → `200`, `Upload-Offset: <alınan bayt>` (yarım yükleme yoksa `0`).
+`HEAD /files/upload?path=<hedef>[&overwrite=0|1]` → `200`, `Upload-Offset: <alınan bayt>` (yarım yükleme yoksa `0`). `overwrite` verilirse PUT'un çakışma denetimi önceden yapılır: hedef var ve `overwrite=0` (veya hedef klasör) ya da aynı hedefe başka yükleme sürüyor → `409`. Kumanda bunu göndermelidir: ajan PUT hatalarını gövdeyi okumadan verip bağlantıyı kapatabilir; büyük gövde yazan istemci yanıtı göremez.
 
 `PUT /files/upload?path=<hedef>&size=<toplam>&overwrite=0|1`
 

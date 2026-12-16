@@ -469,3 +469,32 @@ func TestTokenNotLogged(t *testing.T) {
 		t.Error("hiç log yok — test anlamsız")
 	}
 }
+
+// HEAD overwrite=0: hedef varsa gövde gönderilmeden 409 (ajan PUT'ta gövdeyi
+// okumadan yanıtladığı için istemci çakışmayı burada öğrenir).
+func TestUploadHeadReportsConflict(t *testing.T) {
+	e := newEnv(t, nil)
+	target := e.file("var.txt", "eski")
+	q := func(ow string) url.Values { v := pathQ(target); v.Set("overwrite", ow); return v }
+	if resp := e.do("HEAD", "/files/upload", q("0"), nil, nil); resp.StatusCode != 409 {
+		t.Errorf("hedef var, overwrite=0 → %d", resp.StatusCode)
+	}
+	if resp := e.do("HEAD", "/files/upload", q("1"), nil, nil); resp.StatusCode != 200 {
+		t.Errorf("overwrite=1 → %d", resp.StatusCode)
+	}
+	if n := offset(t, e, target); n != 0 { // overwrite verilmezse eski davranış
+		t.Errorf("offset %d", n)
+	}
+	dir := filepath.Join(e.root, "klasor")
+	os.Mkdir(dir, 0o755)
+	v := pathQ(dir)
+	v.Set("overwrite", "1")
+	if resp := e.do("HEAD", "/files/upload", v, nil, nil); resp.StatusCode != 409 {
+		t.Errorf("hedef klasör → %d", resp.StatusCode)
+	}
+	fresh := pathQ(filepath.Join(e.root, "yeni.txt"))
+	fresh.Set("overwrite", "0")
+	if resp := e.do("HEAD", "/files/upload", fresh, nil, nil); resp.StatusCode != 200 {
+		t.Errorf("yeni hedef → %d", resp.StatusCode)
+	}
+}
