@@ -236,16 +236,16 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - ctx bitince süreci öldürür ve bekler.
 - Son başarılı kodlayıcı sonraki çalıştırmada ilk denenir.
 
-- [ ] **Adım 1: Başarısız testler** (sahte `Starter`; gerçek FFmpeg yok):
+- [x] **Adım 1: Başarısız testler** (sahte `Starter`; gerçek FFmpeg yok):
   - `TestArgsBitrateAndMonitor` — `medium` → `-b:v 4000000`, `output_idx=1`, `-bf 0`, `-g 30`;
   - `TestFallsBackWhenEncoderExitsSilently` — nvenc çıkar, qsv yazar → `encoder == "h264_qsv"`, bir `encoderFailed` olayı;
   - `TestAllEncodersFail` → hata, dört olay;
   - `TestStopKillsProcess` — ctx iptal → `Kill` ve `Wait` çağrıldı, `Run` 1 sn içinde döner;
   - `TestRemembersLastGoodEncoder`.
-- [ ] **Adım 2:** `go test ./internal/screen/capture` → FAIL.
-- [ ] **Adım 3:** Uygula; `Starter`'ın Windows uygulaması `CreateProcess` + `STARTUPINFO.lpDesktop` (`capture/start_windows.go`), stdout borusu, stderr ilk 4 KiB günlüğe.
-- [ ] **Adım 4:** PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): FFmpeg yakalayıcı ve kodlayıcı sırası`.
+- [x] **Adım 2:** `go test ./internal/screen/capture` → FAIL.
+- [x] **Adım 3:** Uygula; `Starter`'ın Windows uygulaması `CreateProcess` + `STARTUPINFO.lpDesktop` (`capture/start_windows.go`), stdout borusu, stderr ilk 4 KiB günlüğe.
+- [x] **Adım 4:** PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): FFmpeg yakalayıcı ve kodlayıcı sırası`.
 
 ### Task 4: IPC — SYSTEM'e özel boru, bildirimler, medya çerçevesi
 

@@ -46,6 +46,7 @@
   internal/helper/     # rc-session'ın metot işleyicileri ve Windows uygulamaları (Core Audio, SendInput)
   internal/fsops/      # dosya işlemleri: yol denetimi (yasak/salt okunur/izinli kökler, bağlar), liste, klasör, ad değiştirme, kalıcı silme, kökler
   internal/transfer/   # /files/download ve /files/upload: Range/If-Range, .rcpart ile devam ettirilebilir yükleme, token, eşzamanlılık sınırı, temizlik
+  internal/screen/     # ekran yayını (Faz 5): capture (FFmpeg yakalayıcı), input (giriş eşleme), WebRTC yayını, yayın yöneticisi
   internal/version/    # ikili dosyaların sürümü
   scripts/build.ps1    # vet + test + build (UTF-8 BOM'lu: Windows PowerShell 5.1 için)
   bin/                 # derleme çıktısı (git'e girmez)
@@ -232,6 +233,12 @@
 - `helper.Run(ctx, pipe, h, checkServer)`: `ipc.Dial` + `Serve`; boru kapanınca döner.
 - `rc-session --pipe <ad>`: ad önekini denetler (yoksa çıkış 2), log `%LOCALAPPDATA%\RemoteControl\session.log`, sunucu denetimi `ipc.ServerInSession0`; servis boruyu kapatınca çıkış 0.
 
+### `internal/screen/capture` — FFmpeg yakalayıcı (Faz 5)
+- `Args(enc, monitor, q)`: `ddagrab=output_idx=<monitor>:framerate=30:draw_mouse=1` → kodlayıcı seçenekleri → `-bf 0 -g 30`, CBR (`-b:v`=`-maxrate`=bit hızı, `-bufsize`=yarısı) → `-f h264 -` (stdout). Kalite: `low` 2, `medium` 4, `high` 8 Mbit/sn. Hibrit GPU için QSV dışındaki kodlayıcılarda kareler `hwdownload,format=bgra` ile sistem belleğine iner.
+- `Runner.Run`: `EncoderOrder` (nvenc → qsv → amf → mf; son başarılı önce) sırayla dener. Bayt yazmadan çıkan kodlayıcı → `encoderFailed {encoder, message}` olayı ve sıradaki; stderr yakalama hatasıysa (ddagrab/DXGI: ekran kapalı, ekran koruyucu, kilit) `ErrCapture` — sıra ilerlemez, çağıran yeniden dener. Akış başladıktan sonra süreç çıkarsa `ErrExited`; ctx bitince süreç öldürülür, beklenir, hata `nil`.
+- `WindowsStarter`: `CreateProcess` + `STARTUPINFOEX` (`lpDesktop`, yalnız NUL/stdout/stderr tutamaçları miras — `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), askıda başlatılıp `KILL_ON_JOB_CLOSE` iş nesnesine konur (yardımcı ölürse FFmpeg de ölür). stderr'in ilk 4 KiB'ı saklanır ve günlüğe yazılır.
+- Testler sahte `Starter` ile; gerçek FFmpeg yalnız `-tags spike` testlerinde.
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -266,3 +273,4 @@
 | 2026-12-16 | Faz 3 / Son inceleme | `fs.list` 1 MiB mesaj sınırına göre de kesilir |
 | 2026-12-17 | Faz 4 / Task 1 | `system.info` sonucunda `model: null` (Android ile ortak alan) |
 | 2026-12-17 | Faz 5 / Task 2 | `build.ps1` FFmpeg n9.1 LGPL'i (BtbN `autobuild-2026-11-30-12-45`, SHA-256 sabit) `bin/ffmpeg.exe`'ye indirir; pion `webrtc/v4` v4.2.30; `internal/screen` sivri uç testi (`-tags spike`) |
+| 2026-12-17 | Faz 5 / Task 3 | `internal/screen/capture`: FFmpeg komut satırı (`Args`, kalite → bit hızı), kodlayıcı sırası ve son başarılının hatırlanması, yakalama hatası (`ErrCapture`) ile kodlayıcı hatasının ayrımı; `WindowsStarter` (masaüstü seçimi, yalnız stdio tutamaçları miras, KILL_ON_JOB_CLOSE iş nesnesi) |
