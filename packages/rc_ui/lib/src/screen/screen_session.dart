@@ -108,10 +108,15 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     );
     try {
       final s = await ref.read(agentSessionProvider(deviceId).future);
+      if (!ref.mounted) return;
       _session = s;
       _subs.add(s.screenEvents.listen(_onEvent));
       final offer = await s.screenStart(monitor: monitor, quality: quality);
-      if (!ref.mounted) return;
+      if (!ref.mounted) {
+        // Görünümden başlatma sürerken çıkıldı: ajanın kurduğu yayın sahipsiz kalmasın.
+        unawaited(s.screenStop().catchError((Object _) {}));
+        return;
+      }
       final peer = _peer = ref.read(screenPeerFactoryProvider)();
       _subs
         ..add(peer.state.listen(_onPeerState))

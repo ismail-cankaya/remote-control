@@ -293,4 +293,29 @@ void main() {
     expect(latencyMs(), 0);
     expect(latencyMs(jitterBufferDelay: 1, jitterBufferEmittedCount: 0), 0);
   });
+
+  testWidgets('leaving while start is pending stops the late stream', (
+    t,
+  ) async {
+    await openPanel(t);
+    session.startGate = Completer<void>();
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yayını başlat'));
+    await t.pump();
+    await t.pump();
+    expect(session.screenCalls, ['start:0:medium']);
+    await t.binding.handlePopRoute();
+    await settle(t);
+    session.startGate!.complete();
+    await settle(t);
+    final i = session.screenCalls.indexOf('started');
+    expect(i, isNonNegative);
+    expect(
+      session.screenCalls.sublist(i),
+      contains('stop'),
+      reason: 'ajan teklifi geldikten sonra yayın durdurulmalı',
+    );
+    expect(session.screenCalls, isNot(contains(startsWith('answer'))));
+  });
 }

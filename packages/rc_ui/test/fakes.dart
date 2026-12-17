@@ -507,6 +507,9 @@ class FakeAgentSession implements AgentSession {
   /// Verilirse `screenStart` bu hatayı fırlatır.
   Object? screenStartError;
 
+  /// Verilirse `screenStart` bu tamamlanana kadar bekler (sonra `started` kaydedilir).
+  Completer<void>? startGate;
+
   /// Sırayla `screenElevate` hataları (boşsa başarı).
   final elevateErrors = <Object>[];
 
@@ -521,6 +524,10 @@ class FakeAgentSession implements AgentSession {
     ScreenQuality quality = ScreenQuality.medium,
   }) async {
     screenCalls.add('start:$monitor:${quality.name}');
+    if (startGate case final g?) {
+      await g.future;
+      screenCalls.add('started');
+    }
     if (screenStartError != null) throw screenStartError!;
     return const ScreenOffer(
       sdp: 'v=0 teklif',
