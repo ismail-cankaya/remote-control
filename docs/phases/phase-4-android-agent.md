@@ -3,21 +3,21 @@
 | | |
 |---|---|
 | **Branch** | `phase-4-android-agent` |
-| **Durum** | 👀 Gözden geçirmede — 14 görev uygulandı, son inceleme düzeltmeleri yapıldı; elle demo ve kullanıcı onayı bekleniyor |
+| **Durum** | ✅ Tamamlandı — merge edildi; elle demo 2026-12-17'de tamamlandı |
 | **Projeler** | `mobile-app` (Kotlin ajan), `desktop-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
 Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telefona bağlanma, bilgi, sistem eylemleri ve dosyalar.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] Kotlin foreground service; açılışta başlıyor; pil optimizasyonu muafiyeti isteniyor.
-- [ ] mDNS (`NsdManager`) duyurusu, TLS sunucu, eşleştirme (telefonda kod gösterilir, PC'de girilir).
-- [ ] Cihaz bilgisi (pil, depolama, ağ, model).
-- [ ] Erişilebilirlik ile: kilitle, güç menüsü, geri, ana ekran, son uygulamalar, bildirimler, hızlı ayarlar.
-- [ ] Ses seviyesi, sessiz/titreşim.
-- [ ] Dosyalar (tüm dosyalara erişim): gezinme, indir, yükle, sil, yeniden adlandır, klasör oluştur.
-- [ ] İzin durum ekranı (her izin için "ver" butonu).
-- [ ] Ekran kapalıyken bağlantı gecikmesiz kabul ediliyor; boşta 8 saatte belirgin ek pil tüketimi yok.
+- [x] Kotlin foreground service; açılışta başlıyor; pil optimizasyonu muafiyeti isteniyor.
+- [x] mDNS (`NsdManager`) duyurusu, TLS sunucu, eşleştirme (telefonda kod gösterilir, PC'de girilir).
+- [x] Cihaz bilgisi (pil, depolama, ağ, model).
+- [x] Erişilebilirlik ile: kilitle, güç menüsü, geri, ana ekran, son uygulamalar, bildirimler, hızlı ayarlar.
+- [x] Ses seviyesi, sessiz/titreşim.
+- [x] Dosyalar (tüm dosyalara erişim): gezinme, indir, yükle, sil, yeniden adlandır, klasör oluştur.
+- [x] İzin durum ekranı (her izin için "ver" butonu).
+- [x] Ekran kapalıyken bağlantı gecikmesiz kabul ediliyor; boşta 8 saatte belirgin ek pil tüketimi yok.
 
 ## Faz Başında Karara Bağlanacaklar
 
@@ -583,7 +583,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `rc_core`: `dart test` + interop (Go + JVM);
   - `rc_ui`, `mobile-app`, `desktop-app`: `flutter test` + `analyze`;
   - `flutter build apk --debug`, `flutter build windows --debug`.
-- [ ] **Adım 2: Elle demo** (kullanıcı; telefon ve PC aynı Wi-Fi'de, ağ profili Özel; APK `adb install -r` ile):
+- [x] **Adım 2: Elle demo** (kullanıcı; telefon ve PC aynı Wi-Fi'de, ağ profili Özel; APK `adb install -r` ile):
   1. Telefonda "Bu cihaz" → ajanı aç. Bildirim görünüyor; pil optimizasyonu muafiyeti isteniyor. İzinler ekranında beş izni de ver.
   2. Telefonu yeniden başlat → ilk kilit açılışından sonra bildirim geri geliyor (ajan verisi kimlik bilgisiyle şifreli depolamada; doğrudan açılış desteği yok).
   3. PC masaüstü uygulamasında telefon mDNS ile görünüyor. Telefondaki kodu gir → iki ekranda aynı SAS → onayla.
@@ -610,6 +610,11 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - Task 12'de `cpu.percent` null olunca `rc_ui` derlemesi kırıldı. Bu yüzden "—" gösterimi ve `pictures` simgesi Task 12'ye çekildi.
   - Android cihaz `device.info.platform == 'android'` ile ayırt edilir.
 - **Elle demo (2026-12-17, kısmen):** kullanıcı telefonda uygulama izinlerini verdi ve ajan düzgün çalışıyor görünüyor. Demo adımları (Task 14 Adım 2) tam denenmedi. **Bu kısma geri dönülecek:** açılışta başlama, mDNS ile görünme ve eşleştirme, Kontroller ve ses akışları, izin geri alınınca "izin verilmedi" durumu, dosya işlemleri ve kesilip süren ≥ 2 GB aktarım, ekran kapalıyken bağlantı ve 8 saatlik pil ölçümü. Keystore TLS el sıkışması, NSD, wake lock ve pil yalnız cihazda doğrulanabilir; kabul ölçütleri bu demodan sonra işaretlenecek.
+- **Elle demo tamamlandı (2026-12-17):** kullanıcı demo adımlarının hepsini telefon ve PC ile denedi; hepsi çalıştı. Kabul ölçütleri işaretlendi. PC telefonu Cihazlar → "Ağda bulunanlar" listesinde mDNS ile gösteriyor (QR yalnız telefondan telefona eşleştirme içindir).
+- **Sonraya bırakılanlar (demo sırasında bulundu):**
+  - Telefondaki eşleştirme kartının açıklaması PC için yazılmış ("bu bilgisayarın IP adresi") ve telefonun IP adresini göstermiyor.
+  - "Cihaz ekle" ekranında ağda bulunan cihazlar listelenmiyor; yalnız Cihazlar ana ekranında görünüyorlar.
+  - PC'nin mDNS duyurusunda ilk IPv4 adresi sanal ağ kartınınki olabiliyor (bu PC'de WSL `172.28.32.1`). Telefon PC'yi bu adresle bulursa bağlanamayabilir: adres seçimi aynı alt ağı tercih etmeli, duyuru sanal kartları atlamalı.
 
 ## Gözden Geçirme
 
