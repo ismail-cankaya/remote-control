@@ -16,6 +16,7 @@ Bu kurallar kullanıcı tarafından belirlenmiştir ve her adımda uygulanır.
   Türler: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`.
 - ⚠️ **ÖNEMLİ: Hiçbir commit mesajında Claude / yapay zekâ etiketi (`Co-Authored-By: Claude ...`, "Generated with ..." vb.) yer almaz.**
 - ⚠️ **ÖNEMLİ: Push ve merge, kullanıcının açık onayı olmadan yapılmaz.** Faz bitince durum "👀 Gözden geçirmede" yapılır, kullanıcıya sunulur; onay gelirse merge/push edilir.
+- **Merge sırası (Faz 5'ten itibaren, 2026-12-17):** faz dalı önce `test` dalına, ardından `test` → `main` merge edilir. `main`'e faz dalından doğrudan merge yapılmaz; yeni faz dalı güncel `main`'den açılır. Her iki merge ve push için de kullanıcı onayı gerekir.
 
 ## 2. Çevik Çalışma
 
