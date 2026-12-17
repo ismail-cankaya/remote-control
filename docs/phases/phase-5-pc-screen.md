@@ -569,11 +569,11 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - "Bu cihaz" ekranında "Yönetici kontrolü onayı: Windows parolası / PC'de onay" seçimi.
 - Değişiklik anında kaydedilir; hata olursa önceki değere döner ve bildirim gösterilir.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `elevation method shown and changed` (sahte gateway);
   - `hidden when gateway returns null`.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** testler PASS; `flutter build apk --debug` ve `flutter build windows --debug` başarılı.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): yönetici kontrolü onay yöntemi ayarı`; `feat(desktop-app)` ve `feat(mobile-app)` ayrı.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** testler PASS; `flutter build apk --debug` ve `flutter build windows --debug` başarılı.
+- [x] **Adım 5: Commit** — `feat(rc_ui): yönetici kontrolü onay yöntemi ayarı`; `feat(desktop-app)` ve `feat(mobile-app)` ayrı.
 
 ### Task 14: Uçtan uca demo ve faz kapanışı
 

@@ -43,4 +43,21 @@ class FakeAdmin implements AdminGateway {
     calls.add('revoke $clientId');
     clients = [];
   }
+
+  /// null: ajan ayarı desteklemiyor (telefon).
+  AgentSettings? settings_ = const AgentSettings(
+    elevationMethod: ElevationMethod.password,
+  );
+
+  /// Verilirse `setElevationMethod` bu hatayı fırlatır.
+  Object? setError;
+
+  @override
+  Future<AgentSettings?> settings() async => settings_;
+  @override
+  Future<AgentSettings> setElevationMethod(ElevationMethod m) async {
+    calls.add('elevation ${m.name}');
+    if (setError != null) throw setError!;
+    return settings_ = AgentSettings(elevationMethod: m);
+  }
 }

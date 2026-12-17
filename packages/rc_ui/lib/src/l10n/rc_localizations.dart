@@ -1776,6 +1776,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yayın bir hata nedeniyle durdu'**
   String get screenStopError;
+
+  /// Bu cihaz: yönetici penceresi/güvenli masaüstü kontrolü için onay yöntemi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici kontrolü onayı'**
+  String get elevationMethodSection;
+
+  /// Onay yöntemi açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan yönetici pencerelerini ve UAC sorularını kontrol etmeden önce istenir.'**
+  String get elevationMethodHint;
+
+  /// Onay yöntemi: kumandada Windows parolası girilir
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows parolası'**
+  String get elevationMethodPassword;
+
+  /// Parola yöntemi açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Kumandada, PC\'de oturum açmış kullanıcının parolası girilir'**
+  String get elevationMethodPasswordHint;
+
+  /// Onay yöntemi: PC'nin başındaki kişi Evet der
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de onay'**
+  String get elevationMethodPrompt;
+
+  /// PC'de onay yöntemi açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'nin başındaki kişi 60 saniye içinde \"Evet\" der'**
+  String get elevationMethodPromptHint;
+
+  /// Ayar kaydı hatası
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kaydedilemedi: {error}'**
+  String settingSaveFailed(String error);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

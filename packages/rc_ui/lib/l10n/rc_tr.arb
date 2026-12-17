@@ -1114,5 +1114,19 @@
   "screenStopPaused": "Uygulama arka plana geçtiği için yayın durdu",
   "@screenStopPaused": {"description": "Uygulama arka plana geçti"},
   "screenStopError": "Yayın bir hata nedeniyle durdu",
-  "@screenStopError": {"description": "Durma nedeni: error ya da bilinmeyen"}
+  "@screenStopError": {"description": "Durma nedeni: error ya da bilinmeyen"},
+  "elevationMethodSection": "Yönetici kontrolü onayı",
+  "@elevationMethodSection": {"description": "Bu cihaz: yönetici penceresi/güvenli masaüstü kontrolü için onay yöntemi başlığı"},
+  "elevationMethodHint": "Uzaktan yönetici pencerelerini ve UAC sorularını kontrol etmeden önce istenir.",
+  "@elevationMethodHint": {"description": "Onay yöntemi açıklaması"},
+  "elevationMethodPassword": "Windows parolası",
+  "@elevationMethodPassword": {"description": "Onay yöntemi: kumandada Windows parolası girilir"},
+  "elevationMethodPasswordHint": "Kumandada, PC'de oturum açmış kullanıcının parolası girilir",
+  "@elevationMethodPasswordHint": {"description": "Parola yöntemi açıklaması"},
+  "elevationMethodPrompt": "PC'de onay",
+  "@elevationMethodPrompt": {"description": "Onay yöntemi: PC'nin başındaki kişi Evet der"},
+  "elevationMethodPromptHint": "PC'nin başındaki kişi 60 saniye içinde \"Evet\" der",
+  "@elevationMethodPromptHint": {"description": "PC'de onay yöntemi açıklaması"},
+  "settingSaveFailed": "Ayar kaydedilemedi: {error}",
+  "@settingSaveFailed": {"description": "Ayar kaydı hatası", "placeholders": {"error": {"type": "String"}}}
 }

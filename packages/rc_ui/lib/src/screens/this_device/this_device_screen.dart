@@ -189,7 +189,112 @@ class _ThisDeviceScreenState extends ConsumerState<ThisDeviceScreen> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const PairedClientsList(),
+        _ElevationMethodSetting(gw),
       ],
+    );
+  }
+}
+
+/// Yönetici kontrolü onay yöntemi (yalnız ayarı destekleyen ajanda; Windows).
+/// Seçim anında kaydedilir; hata olursa önceki değer kalır ve bildirim gösterilir.
+class _ElevationMethodSetting extends StatefulWidget {
+  const _ElevationMethodSetting(this.gw);
+  final AdminGateway gw;
+
+  @override
+  State<_ElevationMethodSetting> createState() =>
+      _ElevationMethodSettingState();
+}
+
+class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
+  ElevationMethod? _method;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(_ElevationMethodSetting old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.gw, widget.gw)) _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final s = await widget.gw.settings();
+      if (mounted) setState(() => _method = s?.elevationMethod);
+    } catch (_) {
+      if (mounted) setState(() => _method = null); // eski ajan: satır gizli
+    }
+  }
+
+  Future<void> _set(ElevationMethod m) async {
+    final prev = _method;
+    if (m == prev || _saving) return;
+    setState(() {
+      _method = m;
+      _saving = true;
+    });
+    try {
+      final s = await widget.gw.setElevationMethod(m);
+      if (mounted) setState(() => _method = s.elevationMethod);
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = RcLocalizations.of(context);
+      setState(() => _method = prev);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingSaveFailed(describeActionError(l10n, e))),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final method = _method;
+    if (method == null) return const SizedBox.shrink();
+    final l10n = RcLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.elevationMethodSection,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(l10n.elevationMethodHint),
+          RadioGroup<ElevationMethod>(
+            groupValue: method,
+            onChanged: (v) {
+              if (v != null) _set(v);
+            },
+            child: Column(
+              children: [
+                RadioListTile<ElevationMethod>(
+                  value: ElevationMethod.password,
+                  enabled: !_saving,
+                  title: Text(l10n.elevationMethodPassword),
+                  subtitle: Text(l10n.elevationMethodPasswordHint),
+                ),
+                RadioListTile<ElevationMethod>(
+                  value: ElevationMethod.prompt,
+                  enabled: !_saving,
+                  title: Text(l10n.elevationMethodPrompt),
+                  subtitle: Text(l10n.elevationMethodPromptHint),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

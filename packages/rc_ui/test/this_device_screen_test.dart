@@ -137,4 +137,66 @@ void main() {
     expect(fake.calls, contains('revoke c1'));
     expect(find.text('Çağrı Telefonu'), findsNothing);
   });
+
+  testWidgets('elevation method shown and changed', (t) async {
+    final fake = FakeAdmin();
+    await t.pumpWidget(app(connect: () async => fake));
+    await t.pumpAndSettle();
+    expect(find.text('Yönetici kontrolü onayı'), findsOneWidget);
+    final pw = find.widgetWithText(
+      RadioListTile<ElevationMethod>,
+      'Windows parolası',
+    );
+    final pr = find.widgetWithText(
+      RadioListTile<ElevationMethod>,
+      "PC'de onay",
+    );
+    expect(pw, findsOneWidget);
+    expect(pr, findsOneWidget);
+    expect(
+      t
+          .widget<RadioGroup<ElevationMethod>>(
+            find.byType(RadioGroup<ElevationMethod>),
+          )
+          .groupValue,
+      ElevationMethod.password,
+    );
+    await t.tap(pr);
+    await t.pumpAndSettle();
+    expect(fake.calls, contains('elevation prompt'));
+    expect(
+      t
+          .widget<RadioGroup<ElevationMethod>>(
+            find.byType(RadioGroup<ElevationMethod>),
+          )
+          .groupValue,
+      ElevationMethod.prompt,
+    );
+  });
+
+  testWidgets('elevation method reverts on error', (t) async {
+    final fake = FakeAdmin()
+      ..setError = const RcRemoteException('internal', 'disk dolu');
+    await t.pumpWidget(app(connect: () async => fake));
+    await t.pumpAndSettle();
+    await t.tap(find.text("PC'de onay"));
+    await t.pumpAndSettle();
+    expect(
+      t
+          .widget<RadioGroup<ElevationMethod>>(
+            find.byType(RadioGroup<ElevationMethod>),
+          )
+          .groupValue,
+      ElevationMethod.password,
+    );
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('hidden when gateway returns null', (t) async {
+    final fake = FakeAdmin()..settings_ = null;
+    await t.pumpWidget(app(connect: () async => fake));
+    await t.pumpAndSettle();
+    expect(find.text('Yönetici kontrolü onayı'), findsNothing);
+    expect(find.byType(RadioGroup<ElevationMethod>), findsNothing);
+  });
 }

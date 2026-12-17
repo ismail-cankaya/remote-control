@@ -950,4 +950,30 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenStopError => 'Yayın bir hata nedeniyle durdu';
+
+  @override
+  String get elevationMethodSection => 'Yönetici kontrolü onayı';
+
+  @override
+  String get elevationMethodHint =>
+      'Uzaktan yönetici pencerelerini ve UAC sorularını kontrol etmeden önce istenir.';
+
+  @override
+  String get elevationMethodPassword => 'Windows parolası';
+
+  @override
+  String get elevationMethodPasswordHint =>
+      'Kumandada, PC\'de oturum açmış kullanıcının parolası girilir';
+
+  @override
+  String get elevationMethodPrompt => 'PC\'de onay';
+
+  @override
+  String get elevationMethodPromptHint =>
+      'PC\'nin başındaki kişi 60 saniye içinde \"Evet\" der';
+
+  @override
+  String settingSaveFailed(String error) {
+    return 'Ayar kaydedilemedi: $error';
+  }
 }

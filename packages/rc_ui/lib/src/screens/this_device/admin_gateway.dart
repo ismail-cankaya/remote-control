@@ -11,6 +11,12 @@ abstract class AdminGateway {
   Future<List<PairedClient>> listDevices();
   Future<void> revoke(String clientId);
   Stream<RcEvent> get events;
+
+  /// Ajan ayarları (Faz 5); ajan desteklemiyorsa (telefon) null, ayar satırı gizlenir.
+  Future<AgentSettings?> settings();
+
+  /// Yönetici kontrolü onay yöntemi; ajan kaydeder ve güncel ayarı döner.
+  Future<AgentSettings> setElevationMethod(ElevationMethod m);
 }
 
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).
