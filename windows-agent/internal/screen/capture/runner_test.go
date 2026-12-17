@@ -284,3 +284,28 @@ func waitFor(t *testing.T, cond func() bool) {
 		time.Sleep(5 * time.Millisecond)
 	}
 }
+
+func TestRunNotifyReportsEncoderOnFirstBytes(t *testing.T) {
+	fs := &fakeStarter{procs: map[string]func() *fakeProc{"h264_nvenc": silent, "h264_qsv": streaming}}
+	r := &Runner{Exe: "ffmpeg.exe", Start: fs.start}
+	ctx, cancel := context.WithCancel(context.Background())
+	got := make(chan string, 2)
+	done := make(chan struct{})
+	go func() {
+		_, _ = r.RunNotify(ctx, 0, Medium, "", io.Discard, func(enc string) { got <- enc })
+		close(done)
+	}()
+	select {
+	case enc := <-got:
+		if enc != "h264_qsv" {
+			t.Fatalf("başlayan = %q", enc)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("started çağrılmadı")
+	}
+	cancel()
+	<-done
+	if len(got) != 0 {
+		t.Fatal("started birden çok çağrıldı")
+	}
+}

@@ -20,17 +20,28 @@ import (
 	"remotecontrol/windows-agent/internal/helper"
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/logging"
+	"remotecontrol/windows-agent/internal/screenhelper"
 	"remotecontrol/windows-agent/internal/version"
 )
 
 func main() {
 	showVersion := flag.Bool("version", false, "sürümü yazdır ve çık")
 	pipe := flag.String("pipe", "", "servisin verdiği boru adı")
+	screen := flag.Bool("screen", false, "ekran yardımcısı kipi (SYSTEM belirteciyle, servis başlatır)")
+	media := flag.String("media", "", "ekran yardımcısı medya borusu adı")
 	flag.Parse()
 
 	if *showVersion {
 		fmt.Println("rc-session " + version.Version)
 		return
+	}
+	if *screen {
+		if !strings.HasPrefix(*pipe, ipc.ScreenPipePrefix) || strings.HasPrefix(*pipe, ipc.MediaPipePrefix) ||
+			!strings.HasPrefix(*media, ipc.MediaPipePrefix) || !screenhelper.IsSystem() {
+			fmt.Fprintln(os.Stderr, "ekran yardımcısı servis tarafından SYSTEM belirteciyle --pipe ve --media ile başlatılır")
+			os.Exit(2)
+		}
+		os.Exit(runScreen(*pipe, *media))
 	}
 	if !strings.HasPrefix(*pipe, `\\.\pipe\rcontrol-session-`) {
 		fmt.Fprintln(os.Stderr, "rc-session servis tarafından --pipe ile başlatılır")

@@ -1,0 +1,455 @@
+// Package screenhelper, `rc-session --screen` ekran yardımcısıdır (ADR-0027, ADR-0028): yayın
+// süresince kullanıcı oturumunda SYSTEM belirteciyle çalışır, giriş masaüstünü izler, FFmpeg
+// yakalamasını o masaüstünde (yeniden) başlatır ve girişi uygular. Yönetici kontrolü
+// onaylanmadıysa güvenli masaüstü görüntüsünü ve yükseltilmiş pencereye girişi keser.
+package screenhelper
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"runtime"
+	"sync"
+	"time"
+
+	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/screen/capture"
+	"remotecontrol/windows-agent/internal/screen/input"
+)
+
+// Monitor, `screen.monitors` girdisidir (sanal masaüstü pikseli; index = ddagrab output_idx).
+type Monitor struct {
+	Index   int    `json:"index"`
+	Name    string `json:"name"`
+	X       int    `json:"x"`
+	Y       int    `json:"y"`
+	Width   int    `json:"width"`
+	Height  int    `json:"height"`
+	Primary bool   `json:"primary"`
+}
+
+// Capturer yakalamayı çalıştırır; ilk baytlarda started(kodlayıcı) çağrılır.
+type Capturer interface {
+	Run(ctx context.Context, monitor int, q capture.Quality, desktop string, out io.Writer, started func(encoder string)) (string, error)
+}
+
+// RunnerCapturer, capture.Runner'ı Capturer'a uyarlar.
+type RunnerCapturer struct{ R *capture.Runner }
+
+func (c RunnerCapturer) Run(ctx context.Context, monitor int, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
+	return c.R.RunNotify(ctx, monitor, q, desktop, out, started)
+}
+
+// Desktops giriş masaüstünü bildirir. Winlogon ve Screen-saver güvenli sayılır.
+type Desktops interface {
+	Current() (name string, secure bool)
+}
+
+// Gate, ön plan penceresinin yükseltilmiş (yönetici) olup olmadığını söyler.
+type Gate interface {
+	ForegroundElevated() bool
+}
+
+// Media, medya borusudur: H.264 baytları (io.Writer) ve yardımcı olayları.
+type Media interface {
+	io.Writer
+	WriteEvent(name string, data any) error
+}
+
+// Deps, yardımcının bağımlılıklarıdır.
+type Deps struct {
+	Capture  Capturer
+	Desktops Desktops
+	Gate     Gate
+	Injector input.Injector
+	Media    Media
+	Monitors func() ([]Monitor, error)
+	// SwitchDesktop, giriş iş parçacığını adı verilen masaüstüne taşır (SetThreadDesktop).
+	// Giriş iş parçacığında çağrılır.
+	SwitchDesktop func(name string) error
+	Poll          time.Duration // masaüstü yoklaması (250 ms)
+	Retry         time.Duration // yakalama hatasından sonra bekleme (1 sn)
+	Now           func() time.Time
+	Log           *slog.Logger
+}
+
+// ElevatedWindowEvery, `elevationRequired {elevated_window}` olayının en sık aralığıdır.
+const ElevatedWindowEvery = 5 * time.Second
+
+// StartWait, `screen.configure`'ın kodlayıcının açılmasını beklediği en uzun süredir.
+const StartWait = 5 * time.Second
+
+type config struct {
+	monitor Monitor
+	quality capture.Quality
+}
+
+type capRun struct {
+	cancel  context.CancelFunc
+	done    chan struct{}
+	started chan string
+}
+
+// Helper, ekran yardımcısının durumudur.
+type Helper struct {
+	d      Deps
+	mapper *input.Mapper
+	inputs chan func()
+	ctx    context.Context
+	stop   context.CancelFunc
+	inDone chan struct{}
+
+	mu             sync.Mutex
+	monitors       []Monitor
+	cfg            *config
+	approved       bool
+	desktop        string
+	secure         bool
+	run            *capRun
+	secureNotified bool
+	blockReason    string
+	lastElevEvent  time.Time
+}
+
+// New yardımcıyı kurar ve giriş iş parçacığını başlatır. Run çağrılmalıdır.
+func New(d Deps) *Helper {
+	if d.Poll <= 0 {
+		d.Poll = 250 * time.Millisecond
+	}
+	if d.Retry <= 0 {
+		d.Retry = time.Second
+	}
+	if d.Now == nil {
+		d.Now = time.Now
+	}
+	if d.Log == nil {
+		d.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	h := &Helper{d: d, inputs: make(chan func(), 512), ctx: ctx, stop: stop, inDone: make(chan struct{})}
+	h.mapper = input.NewMapper(d.Injector, h.currentMonitor)
+	h.mapper.Allow = h.allow
+	h.desktop, h.secure = d.Desktops.Current()
+	go h.inputLoop(h.desktop)
+	return h
+}
+
+// inputLoop, girişi tek bir OS iş parçacığında uygular (SetThreadDesktop iş parçacığına aittir).
+func (h *Helper) inputLoop(desktop string) {
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	defer close(h.inDone)
+	h.switchDesktop(desktop)
+	for {
+		select {
+		case f := <-h.inputs:
+			f()
+		case <-h.ctx.Done():
+			for {
+				select {
+				case f := <-h.inputs:
+					f()
+				default:
+					h.mapper.ReleaseAll()
+					return
+				}
+			}
+		}
+	}
+}
+
+func (h *Helper) switchDesktop(name string) {
+	if err := h.d.SwitchDesktop(name); err != nil {
+		h.d.Log.Warn("giriş masaüstü değiştirilemedi", "desktop", name, "err", err)
+	}
+}
+
+// onInput, f'yi giriş iş parçacığına sıralı olarak verir.
+func (h *Helper) onInput(f func()) {
+	select {
+	case h.inputs <- f:
+	case <-h.ctx.Done():
+	}
+}
+
+// Run masaüstünü yoklar; ctx bitince (kontrol borusu kapandı) basılı tuşları bırakır, yakalamayı
+// durdurur ve döner.
+func (h *Helper) Run(ctx context.Context) error {
+	t := time.NewTicker(h.d.Poll)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			h.shutdown()
+			return nil
+		case <-t.C:
+			h.poll()
+		}
+	}
+}
+
+func (h *Helper) shutdown() {
+	h.mu.Lock()
+	h.stopCaptureLocked()
+	h.mu.Unlock()
+	h.stop()
+	<-h.inDone
+}
+
+func (h *Helper) poll() {
+	name, secure := h.d.Desktops.Current()
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if name == h.desktop {
+		return
+	}
+	h.d.Log.Info("giriş masaüstü değişti", "from", h.desktop, "to", name, "secure", secure)
+	h.stopCaptureLocked()
+	h.desktop, h.secure = name, secure
+	if !secure {
+		h.secureNotified = false
+	}
+	h.onInputLocked(func() { h.switchDesktop(name) })
+	h.event("desktopChanged", map[string]bool{"secure": secure})
+	h.ensureCaptureLocked()
+}
+
+// onInputLocked: mu tutulurken giriş kuyruğuna ekler (kuyruk doluysa ayrı goroutine'de bekler).
+func (h *Helper) onInputLocked(f func()) {
+	select {
+	case h.inputs <- f:
+	default:
+		go h.onInput(f)
+	}
+}
+
+func (h *Helper) event(name string, data any) {
+	if err := h.d.Media.WriteEvent(name, data); err != nil {
+		h.d.Log.Warn("yardımcı olayı yazılamadı", "event", name, "err", err)
+	}
+}
+
+// ensureCaptureLocked, yapılandırılmışsa ve izin varsa yakalamayı başlatır.
+func (h *Helper) ensureCaptureLocked() {
+	if h.cfg == nil || h.run != nil {
+		return
+	}
+	if h.secure && !h.approved {
+		if !h.secureNotified {
+			h.secureNotified = true
+			h.event("elevationRequired", map[string]string{"reason": "secure_desktop"})
+		}
+		return
+	}
+	cctx, cancel := context.WithCancel(h.ctx)
+	r := &capRun{cancel: cancel, done: make(chan struct{}), started: make(chan string, 1)}
+	h.run = r
+	cfg, desktop := *h.cfg, `winsta0\`+h.desktop
+	go func() {
+		defer close(r.done)
+		for cctx.Err() == nil {
+			enc, err := h.d.Capture.Run(cctx, cfg.monitor.Index, cfg.quality, desktop, h.d.Media, func(e string) {
+				select {
+				case r.started <- e:
+				default:
+				}
+			})
+			if cctx.Err() != nil {
+				return
+			}
+			h.d.Log.Warn("yakalama durdu, yeniden denenecek", "encoder", enc, "err", err, "desktop", desktop)
+			select { // configure beklemesin: kodlayıcı henüz yok
+			case r.started <- "":
+			default:
+			}
+			wait := h.d.Retry
+			if errors.Is(err, capture.ErrNoEncoder) {
+				wait *= 10 // hiçbir kodlayıcı açılmadı: olay yağmuru olmasın
+			}
+			select {
+			case <-cctx.Done():
+				return
+			case <-time.After(wait):
+			}
+		}
+	}()
+}
+
+func (h *Helper) stopCaptureLocked() {
+	if h.run == nil {
+		return
+	}
+	h.run.cancel()
+	<-h.run.done
+	h.run = nil
+}
+
+func (h *Helper) currentMonitor() input.Monitor {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.cfg == nil {
+		return input.Monitor{}
+	}
+	m := h.cfg.monitor
+	return input.Monitor{X: m.X, Y: m.Y, W: m.Width, H: m.Height}
+}
+
+// allow, Mapper'ın giriş kapısıdır (giriş iş parçacığında çağrılır).
+func (h *Helper) allow() bool {
+	h.mu.Lock()
+	approved, secure := h.approved, h.secure
+	h.mu.Unlock()
+	if approved {
+		return true
+	}
+	if secure {
+		h.setBlock("secure_desktop")
+		return false
+	}
+	if h.d.Gate.ForegroundElevated() {
+		h.setBlock("elevated_window")
+		return false
+	}
+	return true
+}
+
+func (h *Helper) setBlock(reason string) {
+	h.mu.Lock()
+	h.blockReason = reason
+	h.mu.Unlock()
+}
+
+func (h *Helper) applyInput(e input.Event) {
+	if err := h.mapper.Apply(e); err != nil {
+		h.d.Log.Warn("giriş uygulanamadı", "t", e.Type, "err", err)
+	}
+	if !h.mapper.Blocked() {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.blockReason != "elevated_window" {
+		return // güvenli masaüstü olayı yakalama tarafında bir kez verilir
+	}
+	now := h.d.Now()
+	if !h.lastElevEvent.IsZero() && now.Sub(h.lastElevEvent) < ElevatedWindowEvery {
+		return
+	}
+	h.lastElevEvent = now
+	h.event("elevationRequired", map[string]string{"reason": "elevated_window"})
+}
+
+func invalid(msg string) *protocol.Error {
+	return &protocol.Error{Code: protocol.CodeInvalidParams, Message: msg}
+}
+
+// Handle, kontrol borusu işleyicisidir (ipc.Handler).
+func (h *Helper) Handle(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
+	switch method {
+	case "screen.input":
+		if e, ok := input.Parse(params); ok {
+			h.onInput(func() { h.applyInput(e) })
+		}
+		return nil, nil
+	case "screen.monitors":
+		ms, err := h.refreshMonitors()
+		if err != nil {
+			return nil, &protocol.Error{Code: protocol.CodeUnavailable, Message: "Monitörler okunamadı"}
+		}
+		return map[string]any{"monitors": ms}, nil
+	case "screen.configure":
+		return h.configure(params)
+	case "screen.setApproved":
+		var p struct {
+			Approved *bool `json:"approved"`
+		}
+		if err := json.Unmarshal(params, &p); err != nil || p.Approved == nil {
+			return nil, invalid("approved gerekli")
+		}
+		h.setApproved(*p.Approved)
+		return struct{}{}, nil
+	}
+	return nil, &protocol.Error{Code: protocol.CodeUnknownMethod, Message: "Bilinmeyen metot"}
+}
+
+func (h *Helper) refreshMonitors() ([]Monitor, error) {
+	ms, err := h.d.Monitors()
+	if err != nil {
+		h.d.Log.Warn("monitörler okunamadı", "err", err)
+		return nil, err
+	}
+	if ms == nil {
+		ms = []Monitor{}
+	}
+	h.mu.Lock()
+	h.monitors = ms
+	h.mu.Unlock()
+	return ms, nil
+}
+
+func (h *Helper) configure(params json.RawMessage) (any, *protocol.Error) {
+	var p struct {
+		Monitor *int   `json:"monitor"`
+		Quality string `json:"quality"`
+	}
+	if err := json.Unmarshal(params, &p); err != nil || p.Monitor == nil {
+		return nil, invalid("monitor ve quality gerekli")
+	}
+	q, ok := capture.ParseQuality(p.Quality)
+	if !ok {
+		return nil, invalid("quality low, medium veya high olmalı")
+	}
+	ms, err := h.refreshMonitors()
+	if err != nil {
+		return nil, &protocol.Error{Code: protocol.CodeUnavailable, Message: "Monitörler okunamadı"}
+	}
+	var mon *Monitor
+	for i := range ms {
+		if ms[i].Index == *p.Monitor {
+			mon = &ms[i]
+		}
+	}
+	if mon == nil {
+		return nil, invalid("monitör yok")
+	}
+	h.mu.Lock()
+	h.stopCaptureLocked()
+	h.cfg = &config{monitor: *mon, quality: q}
+	h.ensureCaptureLocked()
+	run := h.run
+	h.mu.Unlock()
+
+	enc := ""
+	if run != nil {
+		select {
+		case enc = <-run.started:
+			run.started <- enc // sonraki okuyucular için geri koy
+		case <-run.done:
+		case <-time.After(StartWait):
+		}
+	}
+	return ConfigureResult{Encoder: enc, Width: mon.Width, Height: mon.Height}, nil
+}
+
+// ConfigureResult, `screen.configure` yanıtıdır; kodlayıcı açılmadıysa (güvenli masaüstü onaysız,
+// ekran kapalı) Encoder boştur.
+type ConfigureResult struct {
+	Encoder string `json:"encoder"`
+	Width   int    `json:"width"`
+	Height  int    `json:"height"`
+}
+
+func (h *Helper) setApproved(v bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.approved = v
+	if v {
+		h.ensureCaptureLocked()
+		return
+	}
+	if h.secure {
+		h.stopCaptureLocked()
+	}
+}

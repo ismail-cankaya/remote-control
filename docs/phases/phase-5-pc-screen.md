@@ -326,14 +326,14 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - **`setApproved{true}`:** bekleyen güvenli masaüstü yakalaması başlar.
   - **Çıkış:** kontrol borusu kapanınca `ReleaseAll`, yakalayıcı durur, süreç çıkar.
 
-- [ ] **Adım 1: Başarısız testler** (sahte `Desktops`, `Gate`, yakalayıcı, enjektör; sahte saat):
+- [x] **Adım 1: Başarısız testler** (sahte `Desktops`, `Gate`, yakalayıcı, enjektör; sahte saat):
   - `TestDesktopSwitchRestartsCapture` — Default → Winlogon (onaylı) → Default: üç `Run` çağrısı, `desktop` değerleri sırayla, iki `desktopChanged` olayı;
   - `TestSecureDesktopWithoutApprovalWithholdsVideo` — `Run` çağrılmaz, tek `elevationRequired`; `setApproved` → `Run` çağrılır;
   - `TestElevatedForegroundBlocksInputUntilApproved` — rate limit dahil;
   - `TestPipeCloseReleasesKeys` — basılı Ctrl → boru kapanır → Ctrl ↑, yakalayıcı ctx iptal;
   - `TestConfigureRestartsWithNewMonitor`.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/screenhelper` PASS; `go vet` temiz.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): ekran yardımcısı, masaüstü izleme ve yönetici kapısı`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/screenhelper` PASS; `go vet` temiz.
+- [x] **Adım 5: Commit** — `feat(windows-agent): ekran yardımcısı, masaüstü izleme ve yönetici kapısı`.
 
 ### Task 7: WebRTC yayını — pion uç noktası
 

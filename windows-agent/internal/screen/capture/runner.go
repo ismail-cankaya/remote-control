@@ -66,6 +66,11 @@ func (r *Runner) order() []string {
 // kodlayıcı için `encoderFailed` olayı verilir ve sıradakine geçilir. ctx bitince süreç
 // öldürülüp beklenir ve hata nil döner.
 func (r *Runner) Run(ctx context.Context, monitor int, q Quality, desktop string, out io.Writer) (string, error) {
+	return r.RunNotify(ctx, monitor, q, desktop, out, nil)
+}
+
+// RunNotify, Run gibidir; ilk baytlar gelince started(kodlayıcı) bir kez çağrılır.
+func (r *Runner) RunNotify(ctx context.Context, monitor int, q Quality, desktop string, out io.Writer, started func(encoder string)) (string, error) {
 	for _, enc := range r.order() {
 		if ctx.Err() != nil {
 			return "", nil
@@ -75,8 +80,12 @@ func (r *Runner) Run(ctx context.Context, monitor int, q Quality, desktop string
 			r.event(EncoderFailed{Encoder: enc, Message: err.Error()})
 			continue
 		}
-		started, err := r.pump(ctx, p, out)
-		if started {
+		w := out
+		if started != nil {
+			w = &firstWrite{w: out, fn: func() { started(enc) }}
+		}
+		flowing, err := r.pump(ctx, p, w)
+		if flowing {
 			r.mu.Lock()
 			r.lastGood = enc
 			r.mu.Unlock()
@@ -141,6 +150,18 @@ func (r *Runner) pump(ctx context.Context, p Proc, out io.Writer) (started bool,
 		return true, ErrExited
 	}
 	return false, nil
+}
+
+// firstWrite, ilk Write'ta fn'i bir kez çağırır.
+type firstWrite struct {
+	w    io.Writer
+	fn   func()
+	once sync.Once
+}
+
+func (f *firstWrite) Write(p []byte) (int, error) {
+	f.once.Do(f.fn)
+	return f.w.Write(p)
 }
 
 // isCaptureError, FFmpeg hatasının yakalamadan (ddagrab/DXGI) mi geldiğini söyler.
