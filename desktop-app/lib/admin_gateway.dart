@@ -17,6 +17,20 @@ class RcAdminGateway implements AdminGateway {
   Future<void> revoke(String clientId) => _c.revoke(clientId);
   @override
   Stream<RcEvent> get events => _c.events;
+  @override
+  Future<AgentSettings?> settings() async {
+    try {
+      return await _c.settings();
+    } on RcRemoteException catch (e) {
+      // Faz 5 öncesi servis: ayar yok, satır gizlenir.
+      if (e.code == 'unknown_method') return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<AgentSettings> setElevationMethod(ElevationMethod m) =>
+      _c.setElevationMethod(m);
 }
 
 /// `adminGatewayProvider` override'ı. Token okunamazsa (servis kurulu değil / yetki yok) veya

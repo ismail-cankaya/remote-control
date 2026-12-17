@@ -35,6 +35,7 @@
 
 - Ekran (`ThisDeviceScreen`, `PairingOfferCard`, `PairedClientsList`), `AdminGateway` arayüzü ve `adminGatewayProvider` Faz 4'te telefonla ortak kullanılmak üzere `rc_ui`'ye taşındı (bkz. `packages/rc_ui/docs/code-overview.md`). Burada yalnız Windows'a özgü kanal kalır.
 - **`RcAdminGateway`** — `rc_core` `AdminClient` üzerinde ince katman. **`desktopAdminGateway`** (`desktopOverrides` içinde `adminGatewayProvider.overrideWith`): `readAdminToken()` (`%ProgramData%\RemoteControl\admin.token` — yalnız yöneticiler ve etkileşimli oturum okuyabilir, [ADR-0019](../../docs/adr/0019-local-admin-channel.md)) → `ws://127.0.0.1:47801/admin`. Token okunamaz/bağlanılamazsa hata durumu → "Servis çalışmıyor veya bu kullanıcının yetkisi yok" + "Yeniden dene". Bağlantı koparsa (servis yeniden başladı) sağlayıcı kendini yeniler. Otomatik yeniden deneme kapalı.
+- Faz 5: `settings()` → `AdminClient.settings()` (`admin.settings.get`; eski servis `unknown_method` dönerse null → ayar satırı gizli), `setElevationMethod` → `admin.settings.set`. Ekran yayını `rc_ui`'de; `flutter_webrtc` Windows eklentisi (libwebrtc ilk derlemede indirilir).
 
 ### İndirme hedefi (`lib/download_sink_windows.dart`, Faz 3)
 - `WindowsDownloadSink` (`rc_ui` `DownloadSink`): yarım dosyalar `%LOCALAPPDATA%\RemoteControl\partial\<partialFileName>.rcdl`; `finish` kullanıcının İndirilenler klasörüne (`path_provider` `getDownloadsDirectory` → bilinen klasör, taşınmışsa yeni yeri) taşır, aynı ad varsa `ad (1).uzantı` (`uniqueFileName`); farklı sürücüde kopyala + sil. Testte kökler enjekte edilir.
@@ -55,3 +56,4 @@
 | 2026-12-15 | Faz 2 / Doküman tamamlama | Test dosyaları ve `FakeAdmin` açıklandı |
 | 2026-12-16 | Faz 3 / Task 10 | `WindowsDownloadSink`, `desktopOverrides`; `path_provider` |
 | 2026-12-17 | Faz 4 / Task 11 | "Bu cihaz" ekranı rc_ui'ye taşındı; `lib/admin_gateway.dart` (`RcAdminGateway`, `desktopAdminGateway`); `qr_flutter` bağımlılığı kalktı |
+| 2026-12-18 | Faz 5 / Task 13 | `RcAdminGateway.settings/setElevationMethod` (yönetici kontrolü onay yöntemi); `flutter_webrtc` eklentisi kaydı |

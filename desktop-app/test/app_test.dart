@@ -120,6 +120,29 @@ void main() {
     },
   );
 
+  testWidgets('Bu cihaz ekranında yönetici onayı yöntemi değiştirilir', (
+    t,
+  ) async {
+    final fake = FakeAdmin();
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pairedAgentStoreProvider.overrideWithValue(_Store()),
+          agentDiscoveryProvider.overrideWithValue(_Discovery()),
+          adminGatewayProvider.overrideWith((ref) async => fake),
+        ],
+        child: const RcDesktopApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Bu cihaz'));
+    await t.pumpAndSettle();
+    expect(find.text('Yönetici kontrolü onayı'), findsOneWidget);
+    await t.tap(find.text("PC'de onay"));
+    await t.pumpAndSettle();
+    expect(fake.calls, contains('elevation prompt'));
+  });
+
   testWidgets('eşleşmiş cihaza dokununca panel açılır', (t) async {
     await t.pumpWidget(
       ProviderScope(

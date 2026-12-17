@@ -43,4 +43,15 @@ class FakeAdmin implements AdminGateway {
     calls.add('revoke $clientId');
     clients = [];
   }
+
+  var settings_ = const AgentSettings(
+    elevationMethod: ElevationMethod.password,
+  );
+  @override
+  Future<AgentSettings?> settings() async => settings_;
+  @override
+  Future<AgentSettings> setElevationMethod(ElevationMethod m) async {
+    calls.add('elevation ${m.name}');
+    return settings_ = AgentSettings(elevationMethod: m);
+  }
 }
