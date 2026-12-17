@@ -26,6 +26,22 @@ type fakeOps struct {
 	failVol    error
 	recycled   []string
 	recycleErr map[string]error
+	indicator  []string
+}
+
+func (f *fakeOps) ScreenIndicator(active bool, viewer string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if active {
+		f.indicator = append(f.indicator, "on "+viewer)
+	} else {
+		f.indicator = append(f.indicator, "off")
+	}
+	return nil
+}
+
+func (f *fakeOps) Monitors() (any, error) {
+	return []map[string]any{{"index": 0, "name": "D1", "primary": true}}, nil
 }
 
 func (f *fakeOps) Recycle(p string) error {
@@ -319,5 +335,25 @@ func TestRecyclePrecheck(t *testing.T) {
 		if err != nil && !errors.Is(err, ErrRecycleUnavailable) {
 			t.Errorf("%s: err = %v, want ErrRecycleUnavailable", c.name, err)
 		}
+	}
+}
+
+func TestScreenIndicatorAndMonitors(t *testing.T) {
+	ops := &fakeOps{}
+	h := Handler(ops, 1, "İsmail")
+	if _, perr := call(t, h, "screen.indicator", `{"active":true,"viewer":"Telefon"}`); perr != nil {
+		t.Fatal(perr)
+	}
+	if _, perr := call(t, h, "screen.indicator", `{"active":false}`); perr != nil {
+		t.Fatal(perr)
+	}
+	if _, perr := call(t, h, "screen.indicator", `{"viewer":"x"}`); perr == nil || perr.Code != protocol.CodeInvalidParams {
+		t.Errorf("active yok = %v", perr)
+	}
+	if len(ops.indicator) != 2 || ops.indicator[0] != "on Telefon" || ops.indicator[1] != "off" {
+		t.Errorf("gösterge = %v", ops.indicator)
+	}
+	if got, _ := call(t, h, "screen.monitors", ""); got != `{"monitors":[{"index":0,"name":"D1","primary":true}]}` {
+		t.Errorf("screen.monitors = %s", got)
 	}
 }

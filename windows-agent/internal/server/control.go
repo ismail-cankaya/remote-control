@@ -49,6 +49,9 @@ type ControlDeps struct {
 	// yetenekleri "unsupported"; Files nil ise /files/ yolu yoktur.
 	FS    *fsops.FS
 	Files http.Handler
+
+	// Faz 5: ekran yayını (screen.*). nil ya da FFmpeg yoksa screen.view/control "unsupported".
+	Screen ScreenService
 }
 
 // ControlServer, dış kontrol kanalıdır.

@@ -20,6 +20,7 @@ import (
 	"remotecontrol/windows-agent/internal/helper"
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/logging"
+	"remotecontrol/windows-agent/internal/screen/input"
 	"remotecontrol/windows-agent/internal/screenhelper"
 	"remotecontrol/windows-agent/internal/version"
 )
@@ -69,6 +70,10 @@ func run(pipe string) int {
 		}
 	}
 
+	// Fiziksel piksel: screen.monitors koordinatları ve gösterge boyutu DPI'dan bağımsız olsun.
+	if err := input.SetDPIAware(); err != nil {
+		log.Warn("DPI farkındalığı ayarlanamadı", "err", err)
+	}
 	ops := helper.NewWindowsOps()
 	defer ops.Close()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)

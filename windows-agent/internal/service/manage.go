@@ -84,6 +84,9 @@ func Install(exePath string, port int) (err error) {
 	if err := runNetsh(firewallArgs("add", port, exePath)); err != nil {
 		return fmt.Errorf("güvenlik duvarı kuralı eklenemedi: %w", err)
 	}
+	if err := runNetsh(firewallUDPArgs(exePath)); err != nil {
+		return fmt.Errorf("güvenlik duvarı UDP kuralı eklenemedi: %w", err)
+	}
 	started = true // bundan sonra servis kurulu kalır; başlatma hatası ayrıca bildirilir
 	if err := s.Start(); err != nil {
 		return fmt.Errorf("servis kuruldu ama başlatılamadı (olay günlüğüne bakın): %w", err)

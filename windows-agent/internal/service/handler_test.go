@@ -138,6 +138,16 @@ func TestFirewallArgs(t *testing.T) {
 			t.Errorf("add argümanları %q içermeli: %s", want, add)
 		}
 	}
+	udp := strings.Join(firewallUDPArgs(`C:\Program Files\RC\rc-service.exe`), " ")
+	for _, want := range []string{"advfirewall firewall add rule", "name=Remote Control Agent", "dir=in", "action=allow",
+		"protocol=UDP", "profile=private", `program=C:\Program Files\RC\rc-service.exe`} {
+		if !strings.Contains(udp, want) {
+			t.Errorf("UDP argümanları %q içermeli: %s", want, udp)
+		}
+	}
+	if strings.Contains(udp, "localport") {
+		t.Errorf("UDP kuralı port sınırlamamalı (WebRTC geçici portlar): %s", udp)
+	}
 	del := strings.Join(firewallArgs("delete", 0, ""), " ")
 	if del != "advfirewall firewall delete rule name=Remote Control Agent" {
 		t.Errorf("delete = %s", del)

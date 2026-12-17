@@ -56,7 +56,36 @@ func (WindowsPlatform) Launch(sessionID uint32, exe string, args []string) (Proc
 		return nil, fmt.Errorf("CreateEnvironmentBlock: %w", err)
 	}
 	defer windows.DestroyEnvironmentBlock(env)
+	return launchWithToken(tok, env, exe, args)
+}
 
+// LaunchSystem, exe'yi servisin kendi (SYSTEM) belirtecinin kopyasıyla sessionID oturumunda,
+// winsta0\default masaüstünde başlatır (ekran yardımcısı, ADR-0028). Oturumda kullanıcı
+// olması gerekmez (oturum açma ekranı). SeTcbPrivilege ister.
+func LaunchSystem(sessionID uint32, exe string, args []string) (Process, error) {
+	var self windows.Token
+	if err := windows.OpenProcessToken(windows.CurrentProcess(), windows.TOKEN_DUPLICATE|windows.TOKEN_QUERY, &self); err != nil {
+		return nil, fmt.Errorf("OpenProcessToken: %w", err)
+	}
+	defer self.Close()
+	var tok windows.Token
+	if err := windows.DuplicateTokenEx(self, windows.MAXIMUM_ALLOWED, nil, windows.SecurityImpersonation, windows.TokenPrimary, &tok); err != nil {
+		return nil, fmt.Errorf("DuplicateTokenEx: %w", err)
+	}
+	defer tok.Close()
+	sid := sessionID
+	if err := windows.SetTokenInformation(tok, windows.TokenSessionId, (*byte)(unsafe.Pointer(&sid)), uint32(unsafe.Sizeof(sid))); err != nil {
+		return nil, fmt.Errorf("SetTokenInformation(TokenSessionId): %w", err)
+	}
+	var env *uint16
+	if err := windows.CreateEnvironmentBlock(&env, tok, false); err != nil {
+		return nil, fmt.Errorf("CreateEnvironmentBlock: %w", err)
+	}
+	defer windows.DestroyEnvironmentBlock(env)
+	return launchWithToken(tok, env, exe, args)
+}
+
+func launchWithToken(tok windows.Token, env *uint16, exe string, args []string) (Process, error) {
 	parts := []string{syscall.EscapeArg(exe)}
 	for _, a := range args {
 		parts = append(parts, syscall.EscapeArg(a))

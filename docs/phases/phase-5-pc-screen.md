@@ -388,7 +388,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - `conn` kapanınca `Manager.ConnClosed(ref)`.
 - `screen.*` yalnız eşleşmiş bağlantıdan; diğerleri `unauthorized`.
 
-- [ ] **Adım 1: Başarısız testler** (sahte `Launcher`, sahte yardımcı boru ucu, gerçek pion istemci):
+- [x] **Adım 1: Başarısız testler** (sahte `Launcher`, sahte yardımcı boru ucu, gerçek pion istemci):
   - `TestStartStreamsAndStops` — `screen.start` → SDP; istemci cevap verir; RTP gelir; `screen.stop` → yardımcı süreci kapandı, gösterge `active:false`;
   - `TestSecondStartBusy`;
   - `TestOwnerDisconnectStops`;
@@ -397,9 +397,9 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - `TestLaunchFailureCleansUp` — boru dinleyicileri kapandı, gösterge hiç açılmadı;
   - `TestCapabilitiesScreenUnsupportedWithoutFFmpeg`;
   - `TestUnpairedScreenStartUnauthorized`.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula; gösterge penceresi: `WS_EX_TOPMOST|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE`, üst orta, yarı saydam koyu arka plan, beyaz metin, tıklamayı geçirmez.
-- [ ] **Adım 4:** `go test ./...` PASS; `scripts\build.ps1` başarılı.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): ekran yayını yöneticisi ve screen.* metotları`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula; gösterge penceresi: `WS_EX_TOPMOST|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE`, üst orta, yarı saydam koyu arka plan, beyaz metin, tıklamayı geçirmez.
+- [x] **Adım 4:** `go test ./...` PASS; `scripts\build.ps1` başarılı.
+- [x] **Adım 5: Commit** — `feat(windows-agent): ekran yayını yöneticisi ve screen.* metotları`.
 
 ### Task 9: Yönetici kontrolü onayı — ayar, parola, PC'de onay
 

@@ -168,6 +168,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"system.info": "available", "process.list": "available", "process.kill": "available",
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
+		"screen.view": "unsupported", "screen.control": "unsupported",
 	}
 	for k, v := range want {
 		if cp[k] != v {

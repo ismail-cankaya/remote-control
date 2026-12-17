@@ -1,0 +1,209 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"sync"
+	"testing"
+	"time"
+
+	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/screen"
+	"remotecontrol/windows-agent/internal/screen/capture"
+)
+
+type fakeScreen struct {
+	mu        sync.Mutex
+	available bool
+	startErr  error
+	calls     []string
+	owner     screen.Owner
+	closed    []screen.Owner
+	sessions  int
+}
+
+func (f *fakeScreen) log(s string) {
+	f.mu.Lock()
+	f.calls = append(f.calls, s)
+	f.mu.Unlock()
+}
+
+func (f *fakeScreen) Available() bool { return f.available }
+func (f *fakeScreen) Monitors(ctx context.Context) (json.RawMessage, error) {
+	f.log("monitors")
+	return json.RawMessage(`{"monitors":[]}`), nil
+}
+func (f *fakeScreen) Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality) (screen.StartResult, error) {
+	f.log("start " + string(q))
+	if f.startErr != nil {
+		return screen.StartResult{}, f.startErr
+	}
+	f.mu.Lock()
+	f.owner = owner
+	f.mu.Unlock()
+	return screen.StartResult{SDP: "v=0", Encoder: "h264_qsv", Width: 1920, Height: 1080, FPS: 30}, nil
+}
+func (f *fakeScreen) Answer(owner screen.Owner, sdp string) error {
+	f.log("answer " + sdp)
+	if sdp == "bozuk" {
+		return screen.ErrBadSDP
+	}
+	return nil
+}
+func (f *fakeScreen) Configure(ctx context.Context, owner screen.Owner, monitor *int, q *capture.Quality) (screen.ConfigureResult, error) {
+	f.log("configure")
+	return screen.ConfigureResult{}, screen.ErrNotStreaming
+}
+func (f *fakeScreen) Stop(owner screen.Owner) error {
+	f.log("stop")
+	f.owner.SendEvent("screen.stopped", map[string]string{"reason": "client"})
+	return nil
+}
+func (f *fakeScreen) ConnClosed(owner screen.Owner) {
+	f.mu.Lock()
+	f.closed = append(f.closed, owner)
+	f.mu.Unlock()
+}
+func (f *fakeScreen) SessionChanged() {
+	f.mu.Lock()
+	f.sessions++
+	f.mu.Unlock()
+}
+
+func newScreenEnv(t *testing.T, fs *fakeScreen) *pcEnv {
+	t.Helper()
+	return newPCEnvWith(t, true, func(d *ControlDeps) { d.Screen = fs })
+}
+
+var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.stop"}
+
+func TestUnpairedScreenStartUnauthorized(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	pe := newScreenEnv(t, fs)
+	c := pe.dial()
+	c.hello("")
+	for _, m := range screenMethods {
+		if e := errorOf(t, c.call(m, map[string]any{})); e.Code != protocol.CodeUnauthorized {
+			t.Errorf("%s: %s", m, e.Code)
+		}
+	}
+	if len(fs.calls) != 0 {
+		t.Fatalf("eşleşmemiş bağlantı yöneticiye ulaştı: %v", fs.calls)
+	}
+}
+
+func TestCapabilitiesScreenUnsupportedWithoutFFmpeg(t *testing.T) {
+	for _, tc := range []struct {
+		fs   *fakeScreen
+		want string
+	}{{nil, "unsupported"}, {&fakeScreen{available: false}, "unsupported"}, {&fakeScreen{available: true}, "available"}} {
+		pe := newPCEnvWith(t, true, func(d *ControlDeps) {
+			if tc.fs != nil {
+				d.Screen = tc.fs
+			}
+		})
+		cp, _ := caps(t, resultOf(t, pe.paired().call("device.capabilities", map[string]any{})))
+		if cp["screen.view"] != tc.want || cp["screen.control"] != tc.want {
+			t.Errorf("fs=%v: screen.view=%v screen.control=%v, want %s", tc.fs, cp["screen.view"], cp["screen.control"], tc.want)
+		}
+	}
+}
+
+func TestScreenStartAndErrors(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	pe := newScreenEnv(t, fs)
+	c := pe.paired()
+	r := resultOf(t, c.call("screen.start", map[string]any{"monitor": 0, "quality": "high"}))
+	if r["sdp"] != "v=0" || r["encoder"] != "h264_qsv" || r["fps"] != float64(30) {
+		t.Fatalf("sonuç = %v", r)
+	}
+	if e := errorOf(t, c.call("screen.start", map[string]any{"quality": "ultra"})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("geçersiz kalite: %s", e.Code)
+	}
+	if e := errorOf(t, c.call("screen.start", map[string]any{"monitor": -1})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("negatif monitör: %s", e.Code)
+	}
+	if e := errorOf(t, c.call("screen.answer", map[string]any{"sdp": "bozuk"})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("bozuk SDP: %s", e.Code)
+	}
+	if e := errorOf(t, c.call("screen.answer", map[string]any{})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("sdp yok: %s", e.Code)
+	}
+	e := errorOf(t, c.call("screen.configure", map[string]any{"quality": "low"}))
+	var d map[string]any
+	_ = json.Unmarshal(e.Data, &d)
+	if e.Code != protocol.CodeUnavailable || d["reason"] != "not_streaming" {
+		t.Errorf("configure: %s %v", e.Code, d)
+	}
+	resultOf(t, c.call("screen.stop", map[string]any{}))
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		found := false
+		for _, ev := range c.events {
+			if ev.Event == "screen.stopped" {
+				found = true
+			}
+		}
+		if found {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("screen.stopped olayı gelmedi")
+		}
+		if m, err := c.read(200 * time.Millisecond); err == nil && m.Kind == protocol.KindEvent {
+			c.events = append(c.events, m)
+		}
+	}
+	// Start'a verilen sahip, bağlantının adını taşır.
+	if fs.owner.Name() != "Test Telefonu" {
+		t.Errorf("sahip adı = %q", fs.owner.Name())
+	}
+}
+
+func TestScreenErrorMapping(t *testing.T) {
+	for _, tc := range []struct {
+		err    error
+		code   string
+		reason any
+	}{
+		{screen.ErrBusy, protocol.CodeUnavailable, "busy"},
+		{screen.ErrUnsupported, protocol.CodeUnavailable, "unsupported"},
+		{screen.ErrNoEncoder, protocol.CodeInternal, nil},
+		{screen.ErrNoConsole, protocol.CodeUnavailable, nil},
+	} {
+		fs := &fakeScreen{available: true, startErr: tc.err}
+		c := newScreenEnv(t, fs).paired()
+		e := errorOf(t, c.call("screen.start", map[string]any{}))
+		var d map[string]any
+		_ = json.Unmarshal(e.Data, &d)
+		if e.Code != tc.code || d["reason"] != tc.reason {
+			t.Errorf("%v: %s %v", tc.err, e.Code, d)
+		}
+	}
+}
+
+func TestScreenConnCloseAndSessionChangeReachManager(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	pe := newScreenEnv(t, fs)
+	c := pe.paired()
+	resultOf(t, c.call("screen.start", map[string]any{}))
+	pe.sess.set(nil) // oturum değişti
+	c.c.CloseNow()
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		fs.mu.Lock()
+		closed, sessions, owner := len(fs.closed), fs.sessions, fs.owner
+		var same bool
+		for _, o := range fs.closed { // eşleştirme bağlantısı da kapanmış olabilir
+			same = same || o == owner
+		}
+		fs.mu.Unlock()
+		if same && sessions >= 1 {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("closed=%d same=%v sessions=%d", closed, same, sessions)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}

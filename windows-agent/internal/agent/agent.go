@@ -166,6 +166,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Session = m
 		bg.Add(1)
 		go func() { defer bg.Done(); m.Run(runCtx) }()
+		sm := newScreenManager(opt.HelperExe, m, log)
+		deps.Screen = sm
+		defer sm.StopAll()
 		if opt.SessionEvents != nil {
 			go func() {
 				for {
@@ -174,6 +177,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 						return
 					case <-opt.SessionEvents:
 						m.Notify()
+						sm.SessionChanged()
 					}
 				}
 			}()

@@ -47,6 +47,9 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 			flow.Abort() // kopan bağlantının SAS akışı oturumu bitirir
 		}
 		cancel()
+		if s.d.Screen != nil {
+			s.d.Screen.ConnClosed(c) // bu bağlantının açtığı yayın durur
+		}
 		if clientID != "" {
 			s.reg.remove(clientID, c)
 		}

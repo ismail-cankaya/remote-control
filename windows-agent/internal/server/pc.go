@@ -27,6 +27,7 @@ var pcMethodSet = map[string]bool{
 	"process.list": true, "process.kill": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
+	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.stop": true,
 }
 
 func isPCMethod(m string) bool { return pcMethodSet[m] }
@@ -75,6 +76,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"audio.volume": sess, "audio.media": sess,
 			"fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 		},
 		"session": map[string]any{"active": h != nil, "user": user},
 	}
@@ -91,6 +93,9 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-s.d.Session.Changes():
+			if s.d.Screen != nil {
+				s.d.Screen.SessionChanged()
+			}
 			payload := s.capabilities()
 			s.reg.each(func(c *conn) { c.sendEvent("device.capabilitiesChanged", payload) })
 		}
@@ -285,6 +290,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.helperCall(c.ctx, msg.Method, msg.Params)
 	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
+	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.stop":
+		return c.dispatchScreen(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
 }
