@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 5 — 🚧 Devam ediyor (ADR-0027/0028 önerildi, kullanıcı onayı bekleniyor) |
+| Aktif faz | Faz 5 — 🚧 Devam ediyor (ADR-0027/0028 kabul edildi; uygulama planı yazılıyor) |
 | Aktif branch | `phase-5-pc-screen` |
 | Son güncelleme | 2026-12-17 |
 

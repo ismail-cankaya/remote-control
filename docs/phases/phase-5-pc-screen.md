@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-5-pc-screen` |
-| **Durum** | 🚧 Devam ediyor — ADR önerileri kullanıcı onayında |
+| **Durum** | 🚧 Devam ediyor — ADR'ler kabul edildi; uygulama planı yazılıyor |
 | **Projeler** | `windows-agent` (`rc-session`), `mobile-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -20,7 +20,7 @@ PC ekranını telefonda canlı görmek ve fare/klavye ile kontrol etmek.
 ## Faz Başında Karara Bağlanacaklar
 | Konu | Öneri | Durum |
 |---|---|---|
-| Yakalama/kodlama: FFmpeg alt süreci (`ddagrab` + NVENC/QSV/AMF/MF, LGPL) mi native mi; WebRTC (pion) servis tarafında, kodlanmış akış medya pipe'ıyla; `screen.*` sinyalleşme, giriş DataChannel'ı | [ADR-0027](../adr/0027-pc-screen-capture-and-encoding.md) | Önerildi |
+| Yakalama/kodlama: FFmpeg alt süreci (`ddagrab` + NVENC/QSV/AMF/MF, LGPL) mi native mi; WebRTC (pion) servis tarafında, kodlanmış akış medya pipe'ıyla; `screen.*` sinyalleşme, giriş DataChannel'ı | [ADR-0027](../adr/0027-pc-screen-capture-and-encoding.md) | ✅ Kabul |
 | Yüksek bütünlüklü pencereler (UIPI), UAC ve kilit ekranı: yayın sırasında SYSTEM belirteçli ekran yardımcısı kullanıcı oturumunda; yönetici kontrolü gerektiğinde Windows parolası veya PC'de onayla (yöntem önceden seçilir) | [ADR-0028](../adr/0028-secure-desktop-and-uipi.md) | ✅ Kabul |
 
 ## Adımlar

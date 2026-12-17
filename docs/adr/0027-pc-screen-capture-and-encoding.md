@@ -1,8 +1,8 @@
 # ADR-0027: PC ekran yakalama, kodlama ve WebRTC'nin yeri
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-17
-- **Karar veren:** —
+- **Karar veren:** Kullanıcı (2026-12-17: FFmpeg ile başlanır, WebRTC serviste; gerekirse sonradan düzenlenir)
 
 ## Bağlam
 Faz 5 kabul ölçütü: `rc-session` ekranı yakalar, H.264'e kodlar (donanım, yazılım yedeği) ve WebRTC ile gönderir; sinyalleşme servis üzerinden ([ADR-0010](0010-webrtc-for-screen-and-input.md)). Hedef LAN'da ~30 fps ve < 150 ms gecikme. Raporun açık konusu §8/4: yakalama ve kodlama FFmpeg alt süreciyle mi, native (DXGI Desktop Duplication + Media Foundation) mi yapılsın.
