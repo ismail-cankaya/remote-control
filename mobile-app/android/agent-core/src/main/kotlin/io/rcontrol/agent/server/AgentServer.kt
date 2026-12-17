@@ -43,6 +43,8 @@ data class ServerConfig(
     val host: String,
     val port: Int = 47800,
     val helloTimeout: Duration = 10.seconds,
+    /** Ping aralığı; bu sürede pong gelmezse bağlantı kapanır (sessiz kopuşta CPU kilidi bırakılır). */
+    val pingPeriod: Duration = 15.seconds,
 )
 
 /** Ek HTTP uç noktaları (ör. `/files/…` aktarımı). */
@@ -106,6 +108,9 @@ class AgentServer(
         }) {
             install(WebSockets) {
                 maxFrameSize = MAX_MESSAGE_BYTES.toLong()
+                // Sessizce kopan kumanda (kapak kapandı, Wi-Fi düştü) FIN göndermez: pong gelmezse kapat.
+                pingPeriodMillis = cfg.pingPeriod.inWholeMilliseconds
+                timeoutMillis = cfg.pingPeriod.inWholeMilliseconds
             }
             routing {
                 webSocket("/ws") { serve(this) }

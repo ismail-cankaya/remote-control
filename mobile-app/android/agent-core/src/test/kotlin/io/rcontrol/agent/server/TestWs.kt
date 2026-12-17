@@ -85,3 +85,63 @@ class TestWs(val client: OkHttpClient, val url: String) {
 
     fun awaitClosed(timeoutMs: Long = 5000): Int = closed.get(timeoutMs, TimeUnit.MILLISECONDS)
 }
+
+/**
+ * Ham TLS soketiyle WebSocket: el sıkışır, bir metin çerçevesi gönderir, sonra hiçbir şeye
+ * yanıt vermez (ping'e pong yok, FIN yok) — kapağı kapanan dizüstü / sessizce düşen Wi-Fi.
+ */
+class SilentWs(fingerprint: ByteArray, port: Int) : AutoCloseable {
+    private val socket: javax.net.ssl.SSLSocket
+
+    init {
+        val tm = object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) = Unit
+            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {
+                val fp = MessageDigest.getInstance("SHA-256").digest(chain[0].encoded)
+                if (!fp.contentEquals(fingerprint)) throw java.security.cert.CertificateException("parmak izi")
+            }
+            override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
+        }
+        val ctx = SSLContext.getInstance("TLS").apply { init(null, arrayOf(tm), null) }
+        socket = ctx.socketFactory.createSocket("127.0.0.1", port) as javax.net.ssl.SSLSocket
+        val out = socket.outputStream
+        out.write(
+            ("GET /ws HTTP/1.1\r\nHost: 127.0.0.1:$port\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
+                "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n").toByteArray(),
+        )
+        out.flush()
+        // Yanıt başlıklarını sonuna kadar oku.
+        val inp = socket.inputStream
+        var tail = 0
+        while (tail != 0x0d0a0d0a) {
+            val b = inp.read()
+            check(b >= 0) { "el sıkışma kesildi" }
+            tail = (tail shl 8) or b
+        }
+    }
+
+    /** Maskeli tek metin çerçevesi (≤ 65535 bayt). */
+    fun sendText(text: String) {
+        val payload = text.toByteArray()
+        val mask = byteArrayOf(1, 2, 3, 4)
+        val head = java.io.ByteArrayOutputStream()
+        head.write(0x81)
+        if (payload.size < 126) {
+            head.write(0x80 or payload.size)
+        } else {
+            head.write(0x80 or 126)
+            head.write(payload.size shr 8)
+            head.write(payload.size and 0xff)
+        }
+        head.write(mask)
+        payload.forEachIndexed { i, b -> head.write(b.toInt() xor mask[i % 4].toInt()) }
+        socket.outputStream.write(head.toByteArray())
+        socket.outputStream.flush()
+    }
+
+    fun hello(token: String) = sendText(
+        """{"id":1,"method":"hello","params":{"protocolVersion":1,"deviceId":"c1","deviceName":"Test","platform":"windows","appVersion":"0.1.0","token":"$token"}}""",
+    )
+
+    override fun close() = socket.close()
+}
