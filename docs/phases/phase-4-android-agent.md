@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-4-android-agent` |
-| **Durum** | 🚧 Devam ediyor — ADR'ler ve plan kabul edildi; uygulanıyor |
+| **Durum** | 👀 Gözden geçirmede — 14 görev uygulandı, son inceleme düzeltmeleri yapıldı; elle demo ve kullanıcı onayı bekleniyor |
 | **Projeler** | `mobile-app` (Kotlin ajan), `desktop-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -577,7 +577,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
 
 ### Task 14: Uçtan uca demo ve faz kapanışı
 
-- [ ] **Adım 1: Tüm doğrulamalar:**
+- [x] **Adım 1: Tüm doğrulamalar:**
   - `./gradlew :agent-core:test`;
   - `scripts\build.ps1`;
   - `rc_core`: `dart test` + interop (Go + JVM);
@@ -585,7 +585,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - `flutter build apk --debug`, `flutter build windows --debug`.
 - [ ] **Adım 2: Elle demo** (kullanıcı; telefon ve PC aynı Wi-Fi'de, ağ profili Özel; APK `adb install -r` ile):
   1. Telefonda "Bu cihaz" → ajanı aç. Bildirim görünüyor; pil optimizasyonu muafiyeti isteniyor. İzinler ekranında beş izni de ver.
-  2. Telefonu yeniden başlat → kilidi açmadan bildirim geri geliyor.
+  2. Telefonu yeniden başlat → ilk kilit açılışından sonra bildirim geri geliyor (ajan verisi kimlik bilgisiyle şifreli depolamada; doğrudan açılış desteği yok).
   3. PC masaüstü uygulamasında telefon mDNS ile görünüyor. Telefondaki kodu gir → iki ekranda aynı SAS → onayla.
   4. Genel: pil, depolama, ağ, model. Kontroller: geri, ana ekran, son uygulamalar, bildirimler, hızlı ayarlar, güç menüsü, kilitle; ses akışları; sessiz/titreşim/normal.
   5. Erişilebilirliği telefonda kapat → PC'de düğmeler "izin verilmedi"ye dönüyor; tekrar aç → geri geliyor.
@@ -596,11 +596,40 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
      - sil (kalıcı silme onayı);
      - ≥ 2 GB aktarımı Wi-Fi'yi kesip devam ettir.
   7. Ekran kapalıyken 10 dk bekle → PC'den bağlan, gecikme olmamalı. Boşta 8 saat sonra Ayarlar → Pil'de uygulamanın payını not et.
-- [ ] **Adım 3:** Etiket denetimi: `git log main..phase-4-android-agent --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
-- [ ] **Adım 4:** Kabul ölçütleri ve ilerleme notları; `docs/README.md`'de Faz 4 = 👀.
-- [ ] **Adım 5:** Bağımsız tam branch gözden geçirmesi. Kritik ve Önemli bulgular testle düzeltilir; küçükler bu dosyaya yazılır.
-- [ ] **Adım 6: Commit** — `docs(phase-4): faz kapanışı, gözden geçirmeye hazır`. Merge/push yalnız kullanıcı onayıyla.
+- [x] **Adım 3:** Etiket denetimi: `git log main..phase-4-android-agent --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
+- [x] **Adım 4:** Kabul ölçütleri ve ilerleme notları; `docs/README.md`'de Faz 4 = 👀.
+- [x] **Adım 5:** Bağımsız tam branch gözden geçirmesi. Kritik ve Önemli bulgular testle düzeltilir; küçükler bu dosyaya yazılır.
+- [x] **Adım 6: Commit** — `docs(phase-4): faz kapanışı, gözden geçirmeye hazır`. Merge/push yalnız kullanıcı onayıyla.
 
 ## İlerleme Notları
 
+- **Task 1–14 uygulandı** (2026-12-17). Doğrulama: `agent-core` 159 JVM testi ✅; `scripts\build.ps1` ✅; `rc_core` 153 test + 8 birlikte çalışma testi (aynı testler Go ajanına ve JVM test ajanına karşı) ✅; `rc_ui` 93, `mobile-app` 19, `desktop-app` 7 widget/birim testi ✅; `flutter analyze` temiz; `flutter build apk --debug` ve `flutter build windows --debug` ✅. Commit mesajlarında imza: 0.
+- **Plandan sapmalar (kararlar):** ayrıntılar commit'lerde ve kod açıklamalarında. Öne çıkanlar:
+  - Geri dönüşümü olmayan cihazda silme, planın "tek onay" ifadesi yerine ADR-0026'daki iki adımlı onayla yapılır ("silinsin mi?" → "Kalıcı olarak silinecek"). Geri dönüşüm hiç denenmez.
+  - Yüklemede boşta kalma bekçisi var. İptal ise gövde yazımının bitmesini bekler; hemen dönülürse Go ajanı kopan PUT'u fark etmeden "hedef meşgul" (409) veriyordu ve bunu birlikte çalışma testi yakaladı.
+  - Task 12'de `cpu.percent` null olunca `rc_ui` derlemesi kırıldı. Bu yüzden "—" gösterimi ve `pictures` simgesi Task 12'ye çekildi.
+  - Android cihaz `device.info.platform == 'android'` ile ayırt edilir.
+- **Elle demo:** bekliyor (kullanıcı). Keystore TLS el sıkışması, NSD, açılışta başlama, wake lock ve 8 saatlik pil ölçümü yalnız cihazda doğrulanabilir.
+
 ## Gözden Geçirme
+
+Son inceleme: tam branch, bağımsız inceleyici ajan (`51aa7cb..f339c31`). Kritik bulgu yok.
+
+**Düzeltilenler (testle, kırmızı → yeşil):**
+- **Önemli:** Kumanda sessizce koparsa (kapak kapandı, Wi-Fi düştü) bağlantı açık kalıyor ve CPU kilidi bütün gece tutuluyordu. Artık 15 sn'de bir ping atılıyor; pong gelmezse bağlantı kapanıyor (`silently dropped controller releases wake lock after ping timeout`).
+- **Önemli:** Başlatma sürerken "Durdur"a basılırsa Netty sunucusu bildirimsiz dinlemeye devam ediyor, sonraki başlatma "port meşgul" alıyordu. Artık `StartGuard` başlatmayı iptal edip bekliyor ve oluşmuş çekirdeği kapatıyor; sunucu bağlanmadan önce kaydediliyor; iptal hata sayılmıyor (`StartGuardTest`, 4 test).
+- **Önemli:** İzin durumu önbellekten okunuyordu; Ayarlar'dan uygulama açılmadan verilen izin görülmüyordu. Artık her okuma taze ve değişiklik `device.capabilitiesChanged` olarak yayılıyor (`LivePermissionsTest`).
+
+**Ertelenen küçük bulgular:**
+1. Eşleştirme, kapanmakta olan bir bağlantıda tamamlanırsa `holdWhileOpen` tutuşu servis durana kadar kalabilir (`Connection.fireClosed` sonrasında kayıt). Dar bir pencere.
+2. Taklit (emulated) depolama büyük/küçük harf duyarsız. `…/android/DATA/io.rcontrol.mobile` gibi bir yazımla uygulamanın harici klasörüne ulaşılabilir. Gerçek veri dahili `noBackupFilesDir`'de olduğu için etkisi düşük. Yasak liste servis başında hesaplanır; sonradan takılan SD kartta liste eksik kalır.
+3. Yükleme parça dosyası açılamazsa her hata 500 `internal` döner; Go 403/404'e eşler.
+4. Ses akışı kaydırıcısı ajanın gerçek değerini izlemez: reddedilen veya yuvarlanan değişiklikte istenen değer görünür.
+5. Ajan başlarken (çekirdek henüz yok) yapılan eşleştirme iptali `OfflineAdmin` deposuna gider. Canlı depo sonraki `touch`'ta eski listeyle üzerine yazarsa iptal geri gelebilir. Pencere dar.
+6. Eşleşmemiş bağlantıların sayısı sınırsız ve boşta kalma süreleri yok (Go'da da aynı); ping kısmen hafifletir.
+7. `AgentServer.scope` hiç iptal edilmez (yalnız `closeClient` işleri; sızıntı çok küçük).
+8. İnceleyicinin cihazda doğrulanmasını önerdikleri:
+   - Keystore + Netty TLS el sıkışması;
+   - Android 12+'da `START_STICKY` yeniden başlatmasında `ForegroundServiceStartNotAllowedException`;
+   - servis boyunca tutulan Wi-Fi kilitlerinin pile etkisi;
+   - `onDestroy`'daki `runBlocking` süresi.
