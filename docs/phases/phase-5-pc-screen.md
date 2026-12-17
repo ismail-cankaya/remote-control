@@ -488,7 +488,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - `PointerToPcMapper` — fare olayları doğrudan.
 - `key_codes.dart`: Flutter `PhysicalKeyboardKey` → W3C `code`; Task 5 tablosuyla aynı küme.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `direct tap clicks at position` — (100,50) / 200×100 alan → move(0.5,0.5), left↓, left↑;
   - `direct long press right clicks`;
   - `direct drag holds left button after threshold`;
@@ -499,8 +499,8 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - `mapperFor touch×android is null`;
   - `physical keys map to w3c codes` — `KeyA`, `ControlLeft`, `ArrowUp`, `F12`, `Numpad0`;
   - `input events encode like protocol vectors` (`protocol/vectors/input/*.json`).
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `flutter test test/screen_input_test.dart` PASS.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): giriş eşleme katmanı`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `flutter test test/screen_input_test.dart` PASS.
+- [x] **Adım 5: Commit** — `feat(rc_ui): giriş eşleme katmanı`.
 
 ### Task 12: `rc_ui` — Ekran görünümü, WebRTC, kontroller, yönetici onayı arayüzü
 

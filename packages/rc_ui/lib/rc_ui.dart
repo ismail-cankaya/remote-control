@@ -2,6 +2,11 @@
 library;
 
 export 'src/l10n/rc_localizations.dart';
+export 'src/screen/input/input_event.dart';
+export 'src/screen/input/key_codes.dart';
+export 'src/screen/input/mapper.dart';
+export 'src/screen/input/pointer_to_pc.dart';
+export 'src/screen/input/touch_to_pc.dart';
 export 'src/screens/add_device_screen.dart';
 export 'src/screens/devices_screen.dart';
 export 'src/screens/error_text.dart';

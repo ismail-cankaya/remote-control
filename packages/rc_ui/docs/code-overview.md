@@ -93,6 +93,15 @@
 - **`runAction`** eylem başarılıysa true döner; bekleyen kapatma iptali yalnız başarıda "iptal edildi" / "iptal edilecek yok" der (hatada yalnız hata mesajı).
 - **`describeError(l10n, e)`** — tüm `rc_core` hatalarının Türkçe karşılığı (tek yer). **`describeActionError`** — panel eylemlerinde ajanın Türkçe hata mesajı varsa onu gösterir (ör. "Kullanıcı oturumu açık değil"), yoksa `describeError`.
 
+### Ekran girişi eşleme (`lib/src/screen/input/`, Faz 5)
+Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çıkanı `input` DataChannel'ına JSON olarak yazar.
+- `InputEvent` → `toJson()` §10 biçimi: `InputMove(x, y)`, `InputButton(PcButton, down)`, `InputWheel(dx, dy)`, `InputKey(code, down)`, `InputText(s)`, `InputReleaseAll`. Adlar Flutter'ın `KeyEvent`/`TextInput`/`TargetPlatform` türleriyle çakışmasın diye `Input` önekli; hedef enum'u `ScreenTarget {windows, android}`.
+- `InputMapper.setViewport(alan, video)`: video alana `contain` sığdırılır (`videoRect`); `normalize` video dışında null. `mapperFor(ControllerKind, ScreenTarget, {touchMode})`: Windows hedefi için dokunma → `TouchToPcMapper`, işaretçi → `PointerToPcMapper`; Android hedefi null (Faz 6/8).
+- `TouchToPcMapper` (`down/move/up(id, konum, zaman)`, uzun basma için `tick(zaman)`): **doğrudan** — kısa dokunuş konumda sol tıklama, kımıldamadan ≥ 500 ms sağ tıklama (bir kez), 8 px'ten sonra sol basılı sürükleme, video dışında başlayan dokunuş yok sayılır; **touchpad** — imleç kumandada (0,5; 0,5'ten), hareket × 1,5 / alan boyutu göreli ve 0–1'e sıkışık, kısa dokunuş (≤ 300 ms) imleçte sol tıklama, iki parmak dokunuş sağ tıklama, 300 ms içinde ikinci dokunup sürükleme sol basılı sürükleme. İki kipte iki parmak kaydırma: ortalama konum her 24 px'te bir çentik (120; parmak aşağı → `dy` +, içerik parmakla kayar); ikinci parmak gelince basılı sol düğme bırakılır.
+- `PointerToPcMapper`: `move` (video dışı gönderilmez), `button`, `scroll(delta)` — Flutter pikseli × 1,2 (100 px = 120), `dy` işareti ters; çentik altı birikir.
+- `kW3cCodes` / `w3cCode(PhysicalKeyboardKey)`: ajanın tuş tablosuyla aynı 116 tuş (26 harf, 10 rakam, 10 numpad rakamı, F1–F24, 46 özel); tabloda olmayan tuş null (gönderilmez).
+- Test: `test/screen_input_test.dart` (dokunma kipleri, letterbox, tuşlar, `protocol/vectors/input/*.json` ile aynı kodlama).
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -113,3 +122,4 @@
 | 2026-12-17 | Faz 4 / Task 11 | "Bu cihaz" ekranı (`ThisDeviceScreen({header})`, `AdminGateway`, `adminGatewayProvider`, `pairedClientsProvider`) desktop-app'ten taşındı; `qr_flutter` |
 | 2026-12-17 | Faz 4 / Task 12 | CPU yüzdesi yokken "—" (`cpuCores`; `cpuDetail` kalktı), `pictures` kök simgesi; Task 11'de eklenen mobil ajan/izin metinleri (`agentSwitchTitle`, `agentRunning`, `agentStopped`, `permissionsTitle`, `perm*`) |
 | 2026-12-17 | Faz 4 / Task 13 | Android kumanda paneli (`AndroidControlsSection`, `audioStreamsProvider`, `ringerModeProvider`, `AgentSession` Android metotları), `PowerSection(hideUnsupported)`, `no_permission` gerekçesi, pil sıcaklığı/sağlığı ve model; `fs.recycle` yoksa doğrudan kalıcı silme (Task 14'te ADR-0026'ya göre iki onaylı); kaldırılan süren indirmenin yarım dosyası tutamaç bitince silinir |
+| 2026-12-18 | Faz 5 / Task 11 | Giriş eşleme katmanı (`lib/src/screen/input/`): `InputEvent` (§10), `mapperFor`, `TouchToPcMapper` (doğrudan / touchpad), `PointerToPcMapper`, `kW3cCodes` / `w3cCode` |
