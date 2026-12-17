@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -27,6 +28,7 @@ type fakeHelperProc struct {
 	media    *ipc.MediaWriter
 	pw       *io.PipeWriter
 	failCfg  bool
+	cfgResp  string // boş değilse screen.configure yanıtı
 }
 
 func (f *fakeHelperProc) PID() uint32 { return 4242 }
@@ -49,12 +51,15 @@ func (f *fakeHelperProc) Call(ctx context.Context, method string, params any) (j
 	b, _ := json.Marshal(params)
 	f.mu.Lock()
 	f.calls = append(f.calls, method+" "+string(b))
-	fail := f.failCfg
+	fail, resp := f.failCfg, f.cfgResp
 	f.mu.Unlock()
 	switch method {
 	case "screen.configure":
 		if fail {
 			return nil, errors.New("yardımcı yanıt vermedi")
+		}
+		if resp != "" {
+			return json.RawMessage(resp), nil
 		}
 		return json.RawMessage(`{"encoder":"h264_qsv","width":1920,"height":1080}`), nil
 	case "screen.monitors":
@@ -86,6 +91,7 @@ type fakeLauncher struct {
 	sessions []uint32
 	err      error
 	failCfg  bool
+	cfgResp  string
 }
 
 func (l *fakeLauncher) LaunchScreen(ctx context.Context, sessionID uint32) (*Launched, error) {
@@ -96,7 +102,7 @@ func (l *fakeLauncher) LaunchScreen(ctx context.Context, sessionID uint32) (*Lau
 		return nil, l.err
 	}
 	pr, pw := io.Pipe()
-	p := &fakeHelperProc{exit: make(chan struct{}), media: ipc.NewMediaWriter(pw), pw: pw, failCfg: l.failCfg}
+	p := &fakeHelperProc{exit: make(chan struct{}), media: ipc.NewMediaWriter(pw), pw: pw, failCfg: l.failCfg, cfgResp: l.cfgResp}
 	l.procs = append(l.procs, p)
 	go func() { // video: 30 fps
 		t := time.NewTicker(33 * time.Millisecond)
@@ -134,13 +140,19 @@ type fakeUserHelper struct {
 	mu      sync.Mutex
 	calls   []string
 	confirm func(ctx context.Context) (json.RawMessage, error)
+	slowOn  time.Duration // göstergeyi açma çağrısı bu kadar sürer
 }
 
 func (u *fakeUserHelper) Call(ctx context.Context, method string, params any) (json.RawMessage, error) {
 	b, _ := json.Marshal(params)
 	u.mu.Lock()
+	confirm, slow := u.confirm, u.slowOn
+	u.mu.Unlock()
+	if method == "screen.indicator" && slow > 0 && strings.Contains(string(b), `"active":true`) {
+		time.Sleep(slow) // kayıt etki sırasını yansıtır: yavaş açma, sonra gelen kapamadan sonra işlenir
+	}
+	u.mu.Lock()
 	u.calls = append(u.calls, method+" "+string(b))
-	confirm := u.confirm
 	u.mu.Unlock()
 	if method == "screen.confirm" && confirm != nil {
 		return confirm(ctx)
@@ -439,5 +451,77 @@ func TestMonitorsFromUserHelperWhenIdle(t *testing.T) {
 	raw, err := r.m.Monitors(context.Background())
 	if err != nil || string(raw) != `{"monitors":[{"index":0,"name":"","x":0,"y":0,"width":0,"height":0,"primary":true}]}` {
 		t.Fatalf("oturumsuz monitörler = %s, %v", raw, err)
+	}
+}
+
+// PC kilitli / UAC / ekran kapalı: yardımcı henüz yakalamıyor (kodlayıcı boş). Yayın yine başlar;
+// güvenli masaüstü isteği kumandaya ulaşır, onay sonrası görüntü gelir.
+func TestStartSucceedsWhileCapturePending(t *testing.T) {
+	r := newManagerRig(t)
+	r.l.cfgResp = `{"encoder":"","width":1920,"height":1080}`
+	owner := &fakeOwner{}
+	res, err := r.m.Start(context.Background(), owner, 0, capture.Low)
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	if res.Encoder != "" || res.Width != 1920 {
+		t.Fatalf("sonuç = %+v", res)
+	}
+	_ = r.l.last().media.WriteEvent("elevationRequired", map[string]string{"reason": "secure_desktop"})
+	waitEvent(t, owner, `screen.elevationRequired {"method":"password","reason":"secure_desktop"}`)
+	if !r.m.Active() {
+		t.Fatal("yayın etkin değil")
+	}
+}
+
+// Hiçbir kodlayıcı açılamadıysa yardımcı noEncoder bildirir → ErrNoEncoder.
+func TestStartFailsWhenNoEncoder(t *testing.T) {
+	r := newManagerRig(t)
+	r.l.cfgResp = `{"encoder":"","width":1920,"height":1080,"noEncoder":true}`
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); !errors.Is(err, ErrNoEncoder) {
+		t.Fatalf("err = %v", err)
+	}
+	waitExit(t, r.l.last())
+}
+
+// Yardımcı yayın kurulur kurulmaz çıkarsa gösterge açık kalmamalı (son çağrı active:false).
+func TestIndicatorOffWhenHelperExitsImmediately(t *testing.T) {
+	r := newManagerRig(t)
+	r.user.slowOn = 100 * time.Millisecond
+	r.m.beforePublish = func() { r.l.last().quit() }
+	_, _ = r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low)
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		calls := r.user.snapshot()
+		if len(calls) > 0 && !r.m.Active() {
+			last := calls[len(calls)-1]
+			if strings.Contains(last, `"active":false`) {
+				break
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("gösterge açık kaldı: %v", calls)
+			}
+		} else if time.Now().After(deadline) {
+			t.Fatalf("gösterge çağrıları = %v", calls)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+// Sahibin bağlantısı başlatma sürerken koparsa yayın kurulmaz; yardımcı kapanır, yeni yayın busy almaz.
+func TestConnClosedDuringStartAborts(t *testing.T) {
+	r := newManagerRig(t)
+	owner := &fakeOwner{}
+	r.m.beforePublish = func() { r.m.ConnClosed(owner) }
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err == nil {
+		t.Fatal("başlatma iptal edilmeliydi")
+	}
+	waitExit(t, r.l.last())
+	if r.m.Active() {
+		t.Fatal("sahipsiz yayın kaldı")
+	}
+	r.m.beforePublish = nil
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err != nil {
+		t.Fatalf("yeni yayın: %v", err)
 	}
 }

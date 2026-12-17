@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -67,6 +68,13 @@ func (d *fakeDesktops) set(name string, secure bool) {
 type fakeGate struct {
 	mu       sync.Mutex
 	elevated bool
+	atCursor bool // imlecin altındaki (arka plandaki) pencere yükseltilmiş
+}
+
+func (g *fakeGate) CursorElevated() bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.atCursor
 }
 
 func (g *fakeGate) ForegroundElevated() bool {
@@ -421,6 +429,14 @@ type flakyCapturer struct {
 	mu    sync.Mutex
 	calls int
 	fails int
+	err   error // nil: capture.ErrCapture
+}
+
+func (f *flakyCapturer) failErr() error {
+	if f.err != nil {
+		return f.err
+	}
+	return capture.ErrCapture
 }
 
 func (f *flakyCapturer) n() int { f.mu.Lock(); defer f.mu.Unlock(); return f.calls }
@@ -431,10 +447,78 @@ func (f *flakyCapturer) Run(ctx context.Context, monitor int, q capture.Quality,
 	n := f.calls
 	f.mu.Unlock()
 	if n <= f.fails {
-		return "", capture.ErrCapture
+		return "", f.failErr()
+	}
+	if started != nil {
+		started("h264_mf")
 	}
 	<-ctx.Done()
 	return "h264_mf", nil
 }
 
 var _ input.Injector = (*fakeInj)(nil)
+
+func flakyHelper(t *testing.T, c Capturer) *Helper {
+	t.Helper()
+	h := New(Deps{
+		Capture:       c,
+		Desktops:      &fakeDesktops{name: "Default"},
+		Gate:          &fakeGate{},
+		Injector:      &fakeInj{},
+		Media:         &fakeMedia{},
+		Monitors:      func() ([]Monitor, error) { return testMonitors, nil },
+		SwitchDesktop: func(string) error { return nil },
+		Poll:          5 * time.Millisecond,
+		Retry:         5 * time.Millisecond,
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+	go func() { _ = h.Run(ctx) }()
+	return h
+}
+
+// Ekran kapalıyken ilk yakalama denemeleri düşer; configure yeniden denemeleri bekler.
+func TestConfigureWaitsThroughCaptureRetries(t *testing.T) {
+	h := flakyHelper(t, &flakyCapturer{fails: 2})
+	b, _ := json.Marshal(map[string]any{"monitor": 0, "quality": "low"})
+	res, perr := h.Handle(context.Background(), "screen.configure", b)
+	if perr != nil {
+		t.Fatal(perr)
+	}
+	if r := res.(ConfigureResult); r.Encoder != "h264_mf" || r.NoEncoder {
+		t.Fatalf("configure = %+v", r)
+	}
+}
+
+func TestConfigureReportsNoEncoder(t *testing.T) {
+	h := flakyHelper(t, &flakyCapturer{fails: 1000, err: capture.ErrNoEncoder})
+	b, _ := json.Marshal(map[string]any{"monitor": 0, "quality": "low"})
+	res, perr := h.Handle(context.Background(), "screen.configure", b)
+	if perr != nil {
+		t.Fatal(perr)
+	}
+	if r := res.(ConfigureResult); r.Encoder != "" || !r.NoEncoder {
+		t.Fatalf("configure = %+v", r)
+	}
+}
+
+// Ön plan normal, imlecin altındaki arka plan penceresi yönetici: tıklama ve tekerlek engellenir,
+// hareket ve klavye geçer.
+func TestElevatedWindowUnderCursorBlocksClickAndWheel(t *testing.T) {
+	r := newRig(t, "Default", false)
+	r.call(t, "screen.configure", map[string]any{"monitor": 0, "quality": "medium"})
+	r.gate.mu.Lock()
+	r.gate.atCursor = true
+	r.gate.mu.Unlock()
+	r.input(t, `{"t":"move","x":0,"y":0}`)
+	r.input(t, `{"t":"button","b":"left","down":true}`)
+	r.input(t, `{"t":"button","b":"left","down":false}`)
+	r.input(t, `{"t":"wheel","dx":0,"dy":120}`)
+	r.input(t, `{"t":"key","code":"KeyA","down":true}`)
+	r.input(t, `{"t":"key","code":"KeyA","down":false}`)
+	eventually(t, "klavye geçti", func() bool { return len(r.inj.snapshot()) == 3 })
+	if log := r.inj.snapshot(); log[0] != "move 0,0" || strings.Contains(strings.Join(log, ";"), "button") || strings.Contains(strings.Join(log, ";"), "wheel") {
+		t.Fatalf("uygulanan = %v", log)
+	}
+	eventually(t, "elevated_window olayı", func() bool { return count(r.media.snapshot(), "elevationRequired") == 1 })
+}

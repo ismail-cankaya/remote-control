@@ -19,6 +19,9 @@ var (
 	procSetThreadDesktop         = user32.NewProc("SetThreadDesktop")
 	procGetUserObjectInformation = user32.NewProc("GetUserObjectInformationW")
 	procGetForegroundWindow      = user32.NewProc("GetForegroundWindow")
+	procGetCursorPos             = user32.NewProc("GetCursorPos")
+	procWindowFromPoint          = user32.NewProc("WindowFromPoint")
+	procGetAncestor              = user32.NewProc("GetAncestor")
 	procGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
 	kernel32                     = windows.NewLazySystemDLL("kernel32.dll")
 	procSetThreadExecutionState  = kernel32.NewProc("SetThreadExecutionState")
@@ -126,6 +129,30 @@ func (WinGate) ForegroundElevated() bool {
 	if hwnd == 0 {
 		return false
 	}
+	return windowElevated(hwnd)
+}
+
+// CursorElevated: imlecin altındaki üst düzey pencerenin süreci High ya da üstüyse true.
+// Pencere ya da süreç okunamazsa güvenli tarafta kalınır: true (imleç okunamazsa false).
+func (WinGate) CursorElevated() bool {
+	var pt struct{ X, Y int32 }
+	if r, _, _ := procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt))); r == 0 {
+		return false
+	}
+	// WindowFromPoint POINT'i değerle alır: x64'te tek 64 bitlik yazmaç (X düşük, Y yüksek).
+	packed := uint64(uint32(pt.X)) | uint64(uint32(pt.Y))<<32
+	hwnd, _, _ := procWindowFromPoint.Call(uintptr(packed))
+	if hwnd == 0 {
+		return false
+	}
+	const gaRoot = 2
+	if root, _, _ := procGetAncestor.Call(hwnd, gaRoot); root != 0 {
+		hwnd = root
+	}
+	return windowElevated(hwnd)
+}
+
+func windowElevated(hwnd uintptr) bool {
 	var pid uint32
 	procGetWindowThreadProcessId.Call(hwnd, uintptr(unsafe.Pointer(&pid)))
 	if pid == 0 {

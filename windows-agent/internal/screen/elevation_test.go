@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -251,5 +252,37 @@ func TestElevateWithoutStream(t *testing.T) {
 	_ = r.m.Stop(r.owner)
 	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); !errors.Is(err, ErrNotStreaming) {
 		t.Fatalf("yayın yok: %v", err)
+	}
+}
+
+// PC'de onay sorusu uzaktan izlenen masaüstünde açılır: soru beklerken kumandanın girişi PC'ye
+// gitmez (kumanda kendi isteğine "Evet" diyemez); basılı tuşlar soru açılmadan bırakılır.
+func TestPromptBlocksRemoteInputWhilePending(t *testing.T) {
+	r := newElevRig(t, "prompt")
+	asked := make(chan struct{})
+	answer := make(chan json.RawMessage)
+	r.user.setConfirm(func(ctx context.Context) (json.RawMessage, error) {
+		close(asked)
+		return <-answer, nil
+	})
+	done := make(chan error, 1)
+	go func() { done <- r.m.Elevate(context.Background(), r.owner, nil) }()
+	<-asked
+	a := r.m.cur
+	p := r.l.last()
+	r.m.onInput(a, []byte(`{"t":"move","x":0.5,"y":0.5}`))
+	r.m.onInput(a, []byte(`{"t":"button","b":"left","down":true}`))
+	_, notifies, _ := p.snapshot()
+	if want := []string{`screen.input {"t":"releaseAll"}`}; !slices.Equal(notifies, want) {
+		t.Fatalf("soru beklerken giriş iletildi: %v", notifies)
+	}
+	answer <- json.RawMessage(`{"approved":true}`)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	r.m.onInput(a, []byte(`{"t":"move","x":0.5,"y":0.5}`))
+	_, notifies, _ = p.snapshot()
+	if notifies[len(notifies)-1] != `screen.input {"t":"move","x":0.5,"y":0.5}` {
+		t.Fatalf("onaydan sonra giriş gitmedi: %v", notifies)
 	}
 }

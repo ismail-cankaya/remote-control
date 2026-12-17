@@ -49,7 +49,12 @@ type Desktops interface {
 
 // Gate, ön plan penceresinin yükseltilmiş (yönetici) olup olmadığını söyler.
 type Gate interface {
+	// ForegroundElevated: ön plan penceresi yönetici (High+) bütünlükte.
 	ForegroundElevated() bool
+	// CursorElevated: imlecin altındaki üst düzey pencere yönetici bütünlükte. SYSTEM'in
+	// SendInput'u UIPI'ye takılmaz; arka plandaki yönetici penceresine tıklama ve tekerlek de
+	// onaysız gitmemeli.
+	CursorElevated() bool
 }
 
 // Media, medya borusudur: H.264 baytları (io.Writer) ve yardımcı olayları.
@@ -260,14 +265,16 @@ func (h *Helper) ensureCaptureLocked() {
 				return
 			}
 			h.d.Log.Warn("yakalama durdu, yeniden denenecek", "encoder", enc, "err", err, "desktop", desktop)
-			select { // configure beklemesin: kodlayıcı henüz yok
-			case r.started <- "":
-			default:
-			}
 			wait := h.d.Retry
 			if errors.Is(err, capture.ErrNoEncoder) {
 				wait *= 10 // hiçbir kodlayıcı açılmadı: olay yağmuru olmasın
+				select {   // configure beklemesin: hiçbir kodlayıcı yok
+				case r.started <- noEncoderMark:
+				default:
+				}
 			}
+			// Yakalama hatası (ekran kapalı, masaüstü erişimi yok): configure StartWait'e kadar
+			// yeniden denemeleri bekler; süre dolarsa yayın görüntüsüz kurulur, görüntü sonra gelir.
 			select {
 			case <-cctx.Done():
 				return
@@ -297,7 +304,7 @@ func (h *Helper) currentMonitor() input.Monitor {
 }
 
 // allow, Mapper'ın giriş kapısıdır (giriş iş parçacığında çağrılır).
-func (h *Helper) allow() bool {
+func (h *Helper) allow(e input.Event) bool {
 	h.mu.Lock()
 	approved, secure := h.approved, h.secure
 	h.mu.Unlock()
@@ -309,6 +316,11 @@ func (h *Helper) allow() bool {
 		return false
 	}
 	if h.d.Gate.ForegroundElevated() {
+		h.setBlock("elevated_window")
+		return false
+	}
+	pointer := e.Type == input.TypeWheel || (e.Type == input.TypeButton && e.Down)
+	if pointer && h.d.Gate.CursorElevated() {
 		h.setBlock("elevated_window")
 		return false
 	}
@@ -425,20 +437,30 @@ func (h *Helper) configure(params json.RawMessage) (any, *protocol.Error) {
 	if run != nil {
 		select {
 		case enc = <-run.started:
-			run.started <- enc // sonraki okuyucular için geri koy
+			select { // sonraki okuyucular için geri koy (yakalama araya girdiyse gerek yok)
+			case run.started <- enc:
+			default:
+			}
 		case <-run.done:
 		case <-time.After(StartWait):
 		}
 	}
+	if enc == noEncoderMark {
+		return ConfigureResult{Width: mon.Width, Height: mon.Height, NoEncoder: true}, nil
+	}
 	return ConfigureResult{Encoder: enc, Width: mon.Width, Height: mon.Height}, nil
 }
 
-// ConfigureResult, `screen.configure` yanıtıdır; kodlayıcı açılmadıysa (güvenli masaüstü onaysız,
-// ekran kapalı) Encoder boştur.
+// noEncoderMark: started kanalında "hiçbir kodlayıcı açılamadı".
+const noEncoderMark = "\x00none"
+
+// ConfigureResult, `screen.configure` yanıtıdır. Encoder boşsa yakalama henüz başlamadı (güvenli
+// masaüstü onaysız, ekran kapalı) — hata değildir; NoEncoder hiçbir kodlayıcının açılmadığını bildirir.
 type ConfigureResult struct {
-	Encoder string `json:"encoder"`
-	Width   int    `json:"width"`
-	Height  int    `json:"height"`
+	Encoder   string `json:"encoder"`
+	Width     int    `json:"width"`
+	Height    int    `json:"height"`
+	NoEncoder bool   `json:"noEncoder,omitempty"`
 }
 
 func (h *Helper) setApproved(v bool) {

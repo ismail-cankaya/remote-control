@@ -79,7 +79,7 @@ type ManagerDeps struct {
 	Log             *slog.Logger
 	StopWait        time.Duration // yardımcının çıkmasını bekleme (3 sn), sonra Kill
 	CallTimeout     time.Duration // screen.configure (10 sn)
-	AnswerTimeout   time.Duration // teklif sonrası bağlantı kurulma sınırı (30 sn)
+	AnswerTimeout   time.Duration // teklif sonrası bağlantı kurulma sınırı (15 sn; sahipsiz yayın en geç bu kadar yaşar)
 
 	// Yönetici kontrolü onayı (elevation.go).
 	Verifier      Verifier
@@ -98,10 +98,13 @@ type StartResult struct {
 }
 
 // ConfigureResult, screen.configure sonucudur.
+// Encoder boşsa yakalama henüz başlamadı (güvenli masaüstü onaysız, ekran kapalı): yayın kurulur,
+// görüntü sonra gelir. NoEncoder: hiçbir kodlayıcı açılamadı (hata).
 type ConfigureResult struct {
-	Encoder string `json:"encoder"`
-	Width   int    `json:"width"`
-	Height  int    `json:"height"`
+	Encoder   string `json:"encoder"`
+	Width     int    `json:"width"`
+	Height    int    `json:"height"`
+	NoEncoder bool   `json:"noEncoder,omitempty"`
 }
 
 type active struct {
@@ -117,6 +120,9 @@ type active struct {
 	connected bool
 	approved  bool // yönetici kontrolü onaylı (yalnız bu yayın)
 	elevating bool
+	// prompting: PC'de onay sorusu açık. Soru izlenen masaüstündedir; kumandanın girişi
+	// iletilmez, yoksa kumanda kendi isteğine "Evet" diyebilirdi.
+	prompting bool
 }
 
 // Manager, tek ekran yayınını yönetir.
@@ -126,8 +132,14 @@ type Manager struct {
 	mu       sync.Mutex
 	cur      *active
 	starting bool
+	// startOwner: başlatma süren yayının sahibi; bağlantısı koparsa startAborted olur ve
+	// yayın m.cur'a yazılmadan kapatılır.
+	startOwner   Owner
+	startAborted bool
 
 	lock lockout // parola denemeleri (yayınlar arası)
+
+	beforePublish func() // test kancası: yayın m.cur'a yazılmadan hemen önce
 }
 
 // NewManager oluşturur.
@@ -142,7 +154,7 @@ func NewManager(d ManagerDeps) *Manager {
 		d.CallTimeout = 10 * time.Second
 	}
 	if d.AnswerTimeout <= 0 {
-		d.AnswerTimeout = 30 * time.Second
+		d.AnswerTimeout = 15 * time.Second
 	}
 	return &Manager{d: d}
 }
@@ -181,11 +193,11 @@ func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture
 		m.mu.Unlock()
 		return StartResult{}, ErrBusy
 	}
-	m.starting = true
+	m.starting, m.startOwner, m.startAborted = true, owner, false
 	m.mu.Unlock()
 	defer func() {
 		m.mu.Lock()
-		m.starting = false
+		m.starting, m.startOwner, m.startAborted = false, nil, false
 		m.mu.Unlock()
 	}()
 
@@ -230,8 +242,18 @@ func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture
 	if ctx.Err() != nil {
 		return fail(ctx.Err())
 	}
+	if m.beforePublish != nil {
+		m.beforePublish()
+	}
 
+	// Gösterge yayın görünür olmadan açılır: yardımcı hemen çıksa da kapanış açılıştan sonra gelir.
+	m.indicator(true, owner.Name())
 	m.mu.Lock()
+	if m.startAborted || ctx.Err() != nil {
+		m.mu.Unlock()
+		m.indicator(false, owner.Name())
+		return fail(ErrNotStreaming)
+	}
 	m.cur = a
 	m.mu.Unlock()
 	go a.stream.Pump(l.Media)
@@ -247,7 +269,6 @@ func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture
 			m.stopActive(a, "ice")
 		}
 	})
-	m.indicator(true, owner.Name())
 	m.d.Log.Info("ekran yayını başladı", "viewer", owner.Name(), "monitor", monitor, "quality", q, "encoder", cfg.Encoder, "helperPid", l.Proc.PID())
 	return StartResult{SDP: sdp, Encoder: cfg.Encoder, Width: cfg.Width, Height: cfg.Height, FPS: 30}, nil
 }
@@ -263,7 +284,7 @@ func (m *Manager) configure(ctx context.Context, a *active, monitor int, q captu
 	if err := json.Unmarshal(raw, &res); err != nil {
 		return ConfigureResult{}, fmt.Errorf("screen.configure yanıtı: %w", err)
 	}
-	if res.Encoder == "" {
+	if res.NoEncoder {
 		return ConfigureResult{}, ErrNoEncoder
 	}
 	return res, nil
@@ -335,6 +356,11 @@ func (m *Manager) Stop(owner Owner) error {
 
 // ConnClosed, kumanda bağlantısı kapanınca çağrılır; o bağlantının yayını durur.
 func (m *Manager) ConnClosed(owner Owner) {
+	m.mu.Lock()
+	if m.starting && m.startOwner == owner {
+		m.startAborted = true
+	}
+	m.mu.Unlock()
 	if a, err := m.owned(owner); err == nil {
 		go m.stopActive(a, "connection")
 	}
@@ -410,6 +436,11 @@ func (m *Manager) indicator(on bool, viewer string) {
 func (m *Manager) onInput(a *active, b []byte) {
 	if _, ok := input.Parse(b); !ok {
 		return // geçersiz giriş mesajı sessizce düşer (§10)
+	}
+	a.mu.Lock() // soru açılırken (prompting) araya giriş sızmasın
+	defer a.mu.Unlock()
+	if a.prompting {
+		return
 	}
 	if err := a.l.Control.Notify("screen.input", json.RawMessage(b)); err != nil {
 		m.d.Log.Debug("giriş iletilemedi", "err", err)

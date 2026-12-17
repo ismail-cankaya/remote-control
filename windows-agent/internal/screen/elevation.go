@@ -133,7 +133,18 @@ func (m *Manager) Elevate(ctx context.Context, owner Owner, password *string) er
 	method := m.elevationMethod()
 	switch method {
 	case "prompt":
+		// Soru açılmadan basılı tuş/düğme kalmasın; soru boyunca giriş düşer (onInput).
+		a.mu.Lock()
+		a.prompting = true
+		nerr := a.l.Control.Notify("screen.input", map[string]string{"t": "releaseAll"})
+		a.mu.Unlock()
+		if nerr != nil {
+			m.d.Log.Debug("giriş bırakılamadı", "err", nerr)
+		}
 		err = m.confirmOnPC(ctx, owner.Name())
+		a.mu.Lock()
+		a.prompting = false
+		a.mu.Unlock()
 	default:
 		err = m.checkPassword(a, password)
 	}

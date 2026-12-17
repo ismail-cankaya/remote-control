@@ -33,4 +33,5 @@ func TestReadOnlyWindowsQueries(t *testing.T) {
 	t.Logf("monitörler: %+v", ms)
 	name, secure := (&WinDesktops{}).Current()
 	t.Logf("masaüstü: %s güvenli=%v; SYSTEM=%v; yükseltilmiş ön plan=%v", name, secure, IsSystem(), WinGate{}.ForegroundElevated())
+	t.Logf("imleç altında yükseltilmiş=%v", WinGate{}.CursorElevated())
 }

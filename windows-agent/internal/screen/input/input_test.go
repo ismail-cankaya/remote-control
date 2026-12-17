@@ -179,7 +179,7 @@ func TestBlockedWhenNotAllowed(t *testing.T) {
 	m := NewMapper(inj, func() Monitor { return Monitor{W: 100, H: 100} })
 	_ = m.Apply(Event{Type: TypeKey, Code: "ControlLeft", Down: true})
 	allow := false
-	m.Allow = func() bool { return allow }
+	m.Allow = func(Event) bool { return allow }
 	inj.log = nil
 	_ = m.Apply(Event{Type: TypeMove, X: 0.5, Y: 0.5})
 	_ = m.Apply(Event{Type: TypeText, S: "x"})

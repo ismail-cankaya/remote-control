@@ -23,9 +23,9 @@ type Mapper struct {
 	inj Injector
 	mon func() Monitor
 
-	// Allow verilirse ve false dönerse olay uygulanmaz (yükseltilmiş ön plan, onaysız).
-	// Basılı tuş/düğmenin bırakılması ve ReleaseAll her zaman uygulanır.
-	Allow func() bool
+	// Allow verilirse ve olay için false dönerse olay uygulanmaz (yükseltilmiş pencere,
+	// onaysız). Basılı tuş/düğmenin bırakılması ve ReleaseAll her zaman uygulanır.
+	Allow func(Event) bool
 
 	mu      sync.Mutex
 	held    []string // basılış sırasıyla: "key:<code>" | "button:<b>"
@@ -72,7 +72,7 @@ func (m *Mapper) Apply(e Event) error {
 	if release && m.isHeld(id) < 0 {
 		return nil // basılı olmayanın bırakılması yok sayılır
 	}
-	if !release && m.Allow != nil && !m.Allow() {
+	if !release && m.Allow != nil && !m.Allow(e) {
 		m.blocked = true
 		return nil
 	}

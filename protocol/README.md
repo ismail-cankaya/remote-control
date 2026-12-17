@@ -339,7 +339,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 - **Monitörler:** `index` FFmpeg `ddagrab` `output_idx` ile aynıdır (ilk ekran kartının çıkışları). `x, y, width, height` sanal masaüstü pikseli; birincilin solundaki monitörde `x` negatiftir.
 - **Başlatma:** ajan WebRTC teklifini (offer) verir. Trickle yoktur: aday toplama bitince (en çok 2 sn) SDP adaylarla birlikte tek seferde gönderilir; kumanda da cevabını (answer) toplama bitince `screen.answer` ile gönderir. Yalnız UDP4 yerel adaylar; STUN/TURN yok. Video tek H.264 izi (`profile-level-id=42e01f`, `packetization-mode=1`), 30 fps, her saniye bir anahtar kare, B-kare yok. Giriş için `input` adlı sıralı, güvenilir DataChannel (§10).
-- **Kalite:** `low` 2, `medium` 4, `high` 8 Mbit/sn (varsayılan `medium`). Çözünürlük monitörün kendisi. `encoder`: seçilen FFmpeg kodlayıcısı (`h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_mf`).
+- **Kalite:** `low` 2, `medium` 4, `high` 8 Mbit/sn (varsayılan `medium`). Çözünürlük monitörün kendisi. `encoder`: seçilen FFmpeg kodlayıcısı (`h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_mf`). Yakalama henüz başlamadıysa (PC kilitli / UAC / oturum açma ekranı onaysız, ekran kapalı) `encoder` boş dizedir: yayın kurulur, görüntü onaydan ya da ekran açılınca gelir. Hiçbir kodlayıcı açılamazsa `internal`.
 - **Tek yayın:** aynı anda en fazla bir yayın; ikinci `screen.start` → `unavailable`, `data: {reason: "busy"}`. FFmpeg yoksa `unavailable`, `data: {reason: "unsupported"}`. Hiçbir kodlayıcı açılmazsa `internal`.
 - **`screen.answer`:** çözülemeyen SDP → `invalid_params`. Yayın yoksa `screen.answer`, `screen.configure`, `screen.stop` → `unavailable`, `data: {reason: "not_streaming"}`.
 - **Bitiş:** ICE `disconnected` 10 sn sürerse ya da `failed`/`closed` olursa, yayını açan bağlantı kapanırsa, konsol oturumu değişirse yayın durur ve sahibine (bağlantı açıksa) `screen.stopped` gönderilir. Yayın biterken basılı tuş ve düğmeler PC'de bırakılır.
@@ -410,7 +410,7 @@ Yayın süresince servis, kullanıcı oturumunda **SYSTEM belirteciyle** ayrı b
 | Metot | `params` | `result` |
 |---|---|---|
 | `screen.monitors` | `{}` | §5.10 ile aynı |
-| `screen.configure` | `{monitor, quality}` | `{encoder, width, height}` — yakalama (yeniden) başlar |
+| `screen.configure` | `{monitor, quality}` | `{encoder, width, height, noEncoder?}` — yakalama (yeniden) başlar; `encoder` boşsa yakalama bekliyor, `noEncoder: true` hiçbir kodlayıcı açılamadı |
 | `screen.setApproved` | `{approved: bool}` | `{}` |
 | `screen.input` (bildirim) | §10 olayı | — |
 
