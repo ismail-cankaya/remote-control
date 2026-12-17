@@ -609,7 +609,7 @@ Telefonun kontrol edilen taraf olması: PC'deki masaüstü uygulamasından telef
   - Yüklemede boşta kalma bekçisi var. İptal ise gövde yazımının bitmesini bekler; hemen dönülürse Go ajanı kopan PUT'u fark etmeden "hedef meşgul" (409) veriyordu ve bunu birlikte çalışma testi yakaladı.
   - Task 12'de `cpu.percent` null olunca `rc_ui` derlemesi kırıldı. Bu yüzden "—" gösterimi ve `pictures` simgesi Task 12'ye çekildi.
   - Android cihaz `device.info.platform == 'android'` ile ayırt edilir.
-- **Elle demo:** bekliyor (kullanıcı). Keystore TLS el sıkışması, NSD, açılışta başlama, wake lock ve 8 saatlik pil ölçümü yalnız cihazda doğrulanabilir.
+- **Elle demo (2026-12-17, kısmen):** kullanıcı telefonda uygulama izinlerini verdi ve ajan düzgün çalışıyor görünüyor. Demo adımları (Task 14 Adım 2) tam denenmedi. **Bu kısma geri dönülecek:** açılışta başlama, mDNS ile görünme ve eşleştirme, Kontroller ve ses akışları, izin geri alınınca "izin verilmedi" durumu, dosya işlemleri ve kesilip süren ≥ 2 GB aktarım, ekran kapalıyken bağlantı ve 8 saatlik pil ölçümü. Keystore TLS el sıkışması, NSD, wake lock ve pil yalnız cihazda doğrulanabilir; kabul ölçütleri bu demodan sonra işaretlenecek.
 
 ## Gözden Geçirme
 
