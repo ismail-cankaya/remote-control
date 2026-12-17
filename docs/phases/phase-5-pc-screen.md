@@ -577,7 +577,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 
 ### Task 14: Uçtan uca demo ve faz kapanışı
 
-- [ ] **Adım 1: Tüm doğrulamalar:**
+- [x] **Adım 1: Tüm doğrulamalar:**
   - `go test ./...`, `scripts\build.ps1`;
   - `rc_core`: `dart test` + birlikte çalışma (Go + JVM);
   - `rc_ui`, `mobile-app`, `desktop-app`: `flutter test` + `analyze`;
@@ -594,11 +594,46 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   8. "Bu cihaz"da yöntemi "PC'de onay" yap; 5. adımı tekrarla. PC'de "İzin ver" → kontrol açılıyor; "Reddet" → bant.
   9. Telefon uygulamasını kapat ya da Wi-Fi'yi kes → 15 sn içinde gösterge kayboluyor; Görev Yöneticisi'nde `ffmpeg.exe` ve ekran yardımcısı yok.
   10. **Ölçüm:** 1080p, Orta kalite. Göstergedeki FPS ve gecikmeyi not et. Uçtan uca gecikme için PC'de milisaniyeli sayaç açılır; PC ekranı ile telefon ekranı aynı karede fotoğraflanır (3 ölçüm). Hedef ~30 fps ve < 150 ms.
-- [ ] **Adım 3:** Etiket denetimi: `git log main..phase-5-pc-screen --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
-- [ ] **Adım 4:** Kabul ölçütleri, ölçüm sonuçları ve ilerleme notları; `docs/README.md`'de Faz 5 = 👀.
-- [ ] **Adım 5:** Bağımsız tam branch gözden geçirmesi. Kritik ve Önemli bulgular testle düzeltilir; küçükler bu dosyaya yazılır.
-- [ ] **Adım 6: Commit** — `docs(phase-5): faz kapanışı, gözden geçirmeye hazır`. Merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
+- [x] **Adım 3:** Etiket denetimi: `git log main..phase-5-pc-screen --format=%B | grep -ciE "claude|generated with|co-authored"` → `0`.
+- [x] **Adım 4:** Kabul ölçütleri, ölçüm sonuçları ve ilerleme notları; `docs/README.md`'de Faz 5 = 👀.
+- [x] **Adım 5:** Bağımsız tam branch gözden geçirmesi. Kritik ve Önemli bulgular testle düzeltilir; küçükler bu dosyaya yazılır.
+- [x] **Adım 6: Commit** — `docs(phase-5): faz kapanışı, gözden geçirmeye hazır`. Merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
 
 ## İlerleme Notları
 
+- **Task 1–13 uygulandı** (2026-12-17/18). Doğrulama (2026-12-18): `go vet` + `go test ./...` (26 paket) ✅; `scripts\build.ps1` ✅; `rc_core` 170 test ✅ + 9 birlikte çalışma testi (Go + JVM; ekran sinyalleşmesi Go'ya karşı sahte yardımcıyla) ✅; `rc_ui` 124, `desktop-app` 8, `mobile-app` 19 test ✅; `agent-core` 167 JVM testi ✅; `flutter analyze` / `dart analyze` temiz; `flutter build apk --debug` ✅, `flutter build windows --release` ✅. Commit mesajlarında imza: 0.
+- **Plandan sapmalar (kararlar)** — öne çıkanlar:
+  - Yönetici onayı penceresi (PC'de onay yöntemi) kullanıcı masaüstünde açılır; giriş masaüstü güvenliyken (UAC, kilit) onun arkasında kalır. **Bilinen sınır:** UAC/kilit sırasında "PC'de onay" yöntemi pratikte parola yöntemine düşer. İleride soru SYSTEM ekran yardımcısından giriş masaüstünde gösterilebilir.
+  - Parola denemesi kilidi yayın başına değil yöneticinin tamamına uygulanır (5 hatalı deneme → 5 dk); her `LogonUserW` hatası hatalı deneme sayılır.
+  - Cevap SDP'si trickle'sız; ICE zaman aşımları 5 + 5 sn. Erişim birimi tamamlama ≤ 33 ms ek gecikme getirir.
+  - Windows derlemesi `--release` ile doğrulandı: `--debug` çıktısındaki `rc_desktop.exe` açıktı (kilitli).
+  - `flutter_webrtc` Android'de yalnız normal düzey `MODIFY_AUDIO_SETTINGS` ekliyor; kamera/mikrofon istenmiyor.
+- **Kullanıcıya kalanlar:**
+  - **Servisi yeniden kur** (yönetici PowerShell: `rc-service uninstall` → `install`): yeni UDP güvenlik duvarı kuralı (WebRTC medyası) yalnız kurulumda eklenir.
+  - **FFmpeg spike'ı:** ekran açık ve kilitsizken `go test -tags spike ./internal/screen -run TestSpikeFFmpeg -v` — 2026-12-18'de de "Desktop duplication access denied" (ekran kilitli/koruyucu). Hibrit GPU'da nvenc için eklenen `hwdownload,format=bgra` bu testle doğrulanacak.
+  - **Elle demo** (Task 14 Adım 2) ve 1080p/Orta ölçüm (hedef ~30 fps, < 150 ms). Kabul ölçütleri demodan sonra işaretlenecek.
+- **Bilinen ara sıra hata (Faz 3'ten):** `rc_core` birlikte çalışma "kesilip devam eden … yükleme" testi bu dalda ≈ 5'te 1 HTTP 409 ile düşüyor. İptal edilen yüklemenin ajan tarafı kilidi, ikinci istek geldiğinde henüz bırakılmamış oluyor. Aktarım kodu bu fazda değişmedi.
+
 ## Gözden Geçirme
+
+Son inceleme: tam branch, bağımsız inceleyici ajan (`f4f0aba..ddaa706`). İnceleyici 2 Kritik ve 3 Önemli bulgu verdi; hepsi testle düzeltildi (`fe3f0ff`, `1981e62`).
+
+**Düzeltilenler (testle, kırmızı → yeşil):**
+- **Kritik:** PC kilitliyken, UAC sorusunda, oturum açma ekranında ya da ekran kapalıyken yayın hiç başlamıyordu: yardımcının "henüz yakalamıyorum" yanıtı (boş `encoder`) "kodlayıcı yok" sayılıyordu. Artık boş `encoder` = bekliyor (yayın kurulur, onay isteği kumandaya gider); yalnız `noEncoder` hata. `configure` ekran kapalıyken yakalama yeniden denemelerini bekliyor (`TestStartSucceedsWhileCapturePending`, `TestConfigureWaitsThroughCaptureRetries`, `TestConfigureReportsNoEncoder`).
+- **Kritik:** "PC'de onay" yönteminde soru penceresi izlenen masaüstünde açıldığı için kumanda kendi isteğine "Evet" diyebiliyordu. Artık soru açılmadan basılı tuşlar bırakılıyor ve soru boyunca kumandanın girişi PC'ye iletilmiyor (`TestPromptBlocksRemoteInputWhilePending`).
+- **Önemli:** Kapı yalnız ön plan penceresine bakıyordu; arka plandaki yönetici penceresine (yönetici Görev Yöneticisi) onaysız tıklanabiliyordu. Düğme basma ve tekerlekte imlecin altındaki pencere de denetleniyor (`TestElevatedWindowUnderCursorBlocksClickAndWheel`).
+- **Önemli:** Başlatma sürerken ekrandan çıkılırsa, istemci zaman aşımına düşerse ya da bağlantı tam o anda koparsa yayın 30 sn sahipsiz kalıp yeni yayına "meşgul" dedirtiyordu. Geç gelen teklif durduruluyor, ajan kopan sahibin başlatmasını iptal ediyor, istemci süresi 30 sn'ye çıktı, sahipsiz yayın sınırı 15 sn (`TestConnClosedDuringStartAborts`, `leaving while start is pending stops the late stream`).
+- **Önemli:** Yardımcı hemen çıkarsa "Ekran izleniyor" göstergesi yayın bittikten sonra açık kalabiliyordu. Gösterge artık yayın görünür olmadan açılıyor (`TestIndicatorOffWhenHelperExitsImmediately`).
+
+**Elle demoda denetlenecekler (inceleyicinin karara bırakmadığı):** çıkış yapıp yeniden girişte oturum kimliği aynı gelirse `session_change` olayı; %150 ölçekli ikincil monitörde tıklama konumu.
+
+**Ertelenen küçük bulgular:**
+1. Ekran yardımcısı kapanırken tuşlar FFmpeg durdurulduktan sonra bırakılıyor; FFmpeg takılır da servis yardımcıyı öldürürse tuşlar bırakılmaz. Önce `ReleaseAll` yapılmalı.
+2. Wi-Fi koptuğunda basılı tuşlar ICE `failed` olana kadar (~10 sn) basılı kalır; `disconnected`'da bırakılabilir.
+3. `touch_to_pc.dart` `up()` içindeki uzun basma yedeği ölü kod; ekran döndürülürse `normalize(startPos)!` hata verebilir.
+4. Sürükleme sırasında Doğrudan/Touchpad değiştirmek sol düğmeyi yayın sonuna kadar basılı bırakır.
+5. FFmpeg'e profil/düzey verilmiyor, SDP ise `42e01f` (Constrained Baseline 3.1) ilan ediyor. Demoda doğrulanmalı; ya profil sabitlenmeli ya ilan düzeltilmeli.
+6. Monitör listesi yalnız ilk ekran kartının çıkışlarını gösterir; hibrit dizüstünde harici GPU'ya bağlı monitör sessizce listede olmaz.
+7. Parolanın yalnız UTF-16 kopyası sıfırlanıyor; Go dizesi ve ham JSON bellekte kalır (dilin sınırı). Açıklama bunu abartmamalı.
+8. "PC'de onay" yöntemi kilit ekranında/UAC'de 60 sn bekleyip zaman aşımı veriyor; güvenli masaüstündeyse hemen gerekçeli hata dönmeli.
+9. Parola kilidi denetimi yayınlar arası atomik değil; yayın yeniden başlatılırken en çok bir ek deneme yapılabilir.

@@ -6,9 +6,9 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 5 — 🚧 Devam ediyor (ADR-0027/0028 kabul edildi; uygulama planı yazılıyor) |
+| Aktif faz | Faz 5 — 👀 Gözden geçirmede (uygulama tamam; elle demo ve ölçüm kullanıcıda) |
 | Aktif branch | `phase-5-pc-screen` |
-| Son güncelleme | 2026-12-17 |
+| Son güncelleme | 2026-12-18 |
 
 ## Faz Durumları
 
@@ -19,7 +19,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | ✅ Tamamlandı (merge edildi) |
 | 3 | [PC dosya yönetimi](phases/phase-3-pc-files.md) | `phase-3-pc-files` | ✅ Tamamlandı (merge edildi) |
 | 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ✅ Tamamlandı |
-| 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | 🚧 Devam ediyor |
+| 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | 👀 Gözden geçirmede |
 | 6 | [Android ekran yayını + kontrol](phases/phase-6-android-screen.md) | `phase-6-android-screen` | ⏳ Bekliyor |
 | 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ⏳ Bekliyor |
 | 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | ⏳ Bekliyor |
