@@ -26,6 +26,7 @@ import (
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
+	"remotecontrol/windows-agent/internal/screen"
 	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/server"
 	"remotecontrol/windows-agent/internal/session"
@@ -52,6 +53,9 @@ type Options struct {
 	HelperExe string
 	// SessionEvents, servisin SessionChange bildirimleridir (nil olabilir).
 	SessionEvents <-chan struct{}
+
+	// ScreenFake, ekran yayınını sahte yardımcıyla açar (yalnız rc-testagent).
+	ScreenFake bool
 
 	// DisableFS, dosya erişimini (fs.* ve /files) kapatır; yetenekler "unsupported".
 	DisableFS bool
@@ -186,6 +190,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				}
 			}()
 		}
+	}
+	if opt.ScreenFake {
+		sm := screen.NewFakeManager(settings.ElevationMethod, log)
+		deps.Screen = sm
+		defer sm.StopAll()
 	}
 	control := server.NewControlServer(deps)
 	admin := server.NewAdminServer(server.AdminDeps{

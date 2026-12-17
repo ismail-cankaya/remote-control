@@ -2,7 +2,10 @@
 // GELİŞTİRME aracıdır (rc_core birlikte çalışma testleri). Kurulum paketine girmez.
 //
 //	rc-testagent --data <klasör> [--host 127.0.0.1] [--port 0] [--admin-port 0] [--auto-approve] [--mdns] [--fs-root <klasör>]
+//	             [--screen-fake] [--elevation-method password|prompt]
 //
+// --screen-fake: screen.* gerçek WebRTC akışıyla ama sahte yardımcıyla (sentetik H.264, FFmpeg ve
+// giriş yok); yönetici parolası "test-parola", prompt yöntemi hep onaylanır.
 // Dosya erişimi yalnız --fs-root altındadır; verilmezse dosya yetenekleri kapalıdır.
 //
 // Hazır olunca stdout'a tek satır JSON yazar:
@@ -19,12 +22,14 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strconv"
 	"time"
 
 	"golang.org/x/sys/windows"
 
 	"remotecontrol/windows-agent/internal/agent"
+	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/secdir"
 )
 
@@ -36,10 +41,26 @@ func main() {
 	autoApprove := flag.Bool("auto-approve", false, "SAS eşleştirmelerini PC adına otomatik onayla")
 	mdns := flag.Bool("mdns", false, "mDNS ile duyur")
 	fsRoot := flag.String("fs-root", "", "dosya erişimine izin verilen tek kök (boşsa dosya erişimi kapalı)")
+	screenFake := flag.Bool("screen-fake", false, "ekran yayınını sahte yardımcıyla aç")
+	elevation := flag.String("elevation-method", "", "yönetici onay yöntemi: password | prompt (config.json'a yazılır)")
 	flag.Parse()
 	if *data == "" {
 		fmt.Fprintln(os.Stderr, "--data gerekli")
 		os.Exit(2)
+	}
+	if *elevation != "" {
+		if err := os.MkdirAll(*data, 0o700); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		s, err := config.OpenSettings(filepath.Join(*data, "config.json"))
+		if err == nil {
+			err = s.SetElevationMethod(*elevation)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
 	}
 	u, err := windows.GetCurrentProcessToken().GetTokenUser()
 	if err != nil {
@@ -61,6 +82,7 @@ func main() {
 		DryRunPower: true, // test ajanı PC'yi asla gerçekten kapatmaz
 		DisableFS:   *fsRoot == "",
 		FSAllowed:   allowed(*fsRoot),
+		ScreenFake:  *screenFake,
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()
 			if err != nil {
