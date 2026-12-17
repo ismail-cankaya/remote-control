@@ -1,0 +1,128 @@
+package input
+
+import (
+	"math"
+	"strings"
+	"sync"
+)
+
+// Monitor, yayınlanan monitörün sanal masaüstündeki yeridir (fiziksel piksel).
+type Monitor struct{ X, Y, W, H int }
+
+// Injector girişi PC'ye uygular (Windows: SendInput).
+type Injector interface {
+	Move(x, y int) error
+	Button(b string, down bool) error
+	Wheel(dx, dy int) error
+	Key(vk, scan uint16, extended, down bool) error
+	Text(s string) error
+}
+
+// Mapper olayları monitöre göre uygular ve basılı tuş/düğmeleri izler.
+type Mapper struct {
+	inj Injector
+	mon func() Monitor
+
+	// Allow verilirse ve false dönerse olay uygulanmaz (yükseltilmiş ön plan, onaysız).
+	// Basılı tuş/düğmenin bırakılması ve ReleaseAll her zaman uygulanır.
+	Allow func() bool
+
+	mu      sync.Mutex
+	held    []string // basılış sırasıyla: "key:<code>" | "button:<b>"
+	blocked bool
+}
+
+// NewMapper eşleyici kurar.
+func NewMapper(inj Injector, mon func() Monitor) *Mapper {
+	return &Mapper{inj: inj, mon: mon}
+}
+
+// Blocked, son olayın Allow yüzünden uygulanmadığını söyler.
+func (m *Mapper) Blocked() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.blocked
+}
+
+func (m *Mapper) isHeld(id string) int {
+	for i, h := range m.held {
+		if h == id {
+			return i
+		}
+	}
+	return -1
+}
+
+// Apply olayı uygular.
+func (m *Mapper) Apply(e Event) error {
+	if e.Type == TypeReleaseAll {
+		m.ReleaseAll()
+		return nil
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var id string
+	switch e.Type {
+	case TypeKey:
+		id = "key:" + e.Code
+	case TypeButton:
+		id = "button:" + e.B
+	}
+	release := id != "" && !e.Down
+	if release && m.isHeld(id) < 0 {
+		return nil // basılı olmayanın bırakılması yok sayılır
+	}
+	if !release && m.Allow != nil && !m.Allow() {
+		m.blocked = true
+		return nil
+	}
+	m.blocked = false
+	switch e.Type {
+	case TypeMove:
+		mon := m.mon()
+		x := mon.X + int(math.Round(clamp01(e.X)*float64(max(mon.W-1, 0))))
+		y := mon.Y + int(math.Round(clamp01(e.Y)*float64(max(mon.H-1, 0))))
+		return m.inj.Move(x, y)
+	case TypeWheel:
+		return m.inj.Wheel(e.DX, e.DY)
+	case TypeText:
+		return m.inj.Text(e.S)
+	case TypeButton:
+		m.track(id, e.Down)
+		return m.inj.Button(e.B, e.Down)
+	case TypeKey:
+		k, ok := Keys[e.Code]
+		if !ok {
+			return nil
+		}
+		m.track(id, e.Down)
+		return m.inj.Key(k.VK, k.Scan, k.Ext, e.Down)
+	}
+	return nil
+}
+
+func (m *Mapper) track(id string, down bool) {
+	i := m.isHeld(id)
+	switch {
+	case down && i < 0:
+		m.held = append(m.held, id)
+	case !down && i >= 0:
+		m.held = append(m.held[:i], m.held[i+1:]...)
+	}
+}
+
+// ReleaseAll basılı tuş ve düğmeleri ters sırayla bırakır.
+func (m *Mapper) ReleaseAll() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for i := len(m.held) - 1; i >= 0; i-- {
+		id := m.held[i]
+		if b, ok := strings.CutPrefix(id, "button:"); ok {
+			_ = m.inj.Button(b, false)
+		} else if c, ok := strings.CutPrefix(id, "key:"); ok {
+			k := Keys[c]
+			_ = m.inj.Key(k.VK, k.Scan, k.Ext, false)
+		}
+	}
+	m.held = nil
+}

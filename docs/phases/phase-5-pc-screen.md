@@ -295,7 +295,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - Numpad.
 - Süreç DPI farkındalığı: yardımcı açılışta `SetProcessDpiAwarenessContext(PER_MONITOR_AWARE_V2)`.
 
-- [ ] **Adım 1: Başarısız testler** (sahte `Injector`):
+- [x] **Adım 1: Başarısız testler** (sahte `Injector`):
   - `TestParseRejectsGarbage` — `invalid/` vektörleri `false`, `input/` vektörleri `true`;
   - `TestMoveMapsToMonitorPixels` — `Monitor{-1920,0,1920,1080}`, `x=0.5,y=0.5` → `(-960,540)`; `x=1.2` → sağ kenar `-1`;
   - `TestKeyTableExtended` — `ArrowLeft` extended, `Numpad4` değil; `AltRight` extended;
@@ -303,8 +303,8 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - `TestDuplicateUpIgnored`;
   - `TestBlockedWhenNotAllowed`;
   - `TestTextLimited` — 65 karakter → yok sayılır.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/screen/input` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): ekran girişi eşleme ve tuş tablosu`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/screen/input` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): ekran girişi eşleme ve tuş tablosu`.
 
 ### Task 6: Ekran yardımcısı — `rc-session --screen`
 

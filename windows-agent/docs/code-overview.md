@@ -224,6 +224,12 @@
 - `Conn.Notify(metot, params)`: olay zarfı (`id`'siz); `ClientConn.Serve` bildirimleri okuma döngüsünde **sırayla** işler, yanıt yazmaz (giriş olaylarının sırası korunur). `Call` ctx'te son tarih varsa onu kullanır (`screen.confirm` 60 sn).
 - Medya borusu: `ListenMedia` → `MediaListener.Accept(ctx, pid)` → `MediaReader.Next()` (tür, yük); `DialMedia` → `MediaWriter` (`WriteVideo`, `Write` = io.Writer, `WriteEvent`). Çerçeve 1 bayt tür + 4 bayt LE uzunluk + ≤ 1 MiB yük.
 
+### `internal/screen/input` — giriş eşleme (Faz 5)
+- `Parse(b)`: §10; ≤ 4096 bayt, nesne, `t` bilinmeli; `x`/`y` sayı (0–1'e sıkıştırılır), `dx`/`dy` tam sayı, `down` boolean, `b` ∈ left/right/middle, `code` `Keys`'te, `text` ≤ 64 karakter. Geçersiz → `false` (yok sayılır).
+- `Keys`: W3C `code` → `{VK, Scan (set 1), Ext (E0)}`; harfler, rakamlar, F1–F24, oklar, gezinme, değiştiriciler, noktalama, Numpad.
+- `Mapper.Apply`: `move` → `X + round(x·(W−1))` (monitör sanal masaüstü pikseli, negatif olabilir). Basılı tuş/düğmeler basılış sırasıyla tutulur; basılı olmayanın bırakılması yok sayılır; `ReleaseAll` (ve `releaseAll` olayı) ters sırayla bırakır. `Allow` false ise olay uygulanmaz ve `Blocked()` true — basılı olanın bırakılması yine uygulanır (takılı tuş kalmaz).
+- `SendInputInjector`: `MOUSEEVENTF_ABSOLUTE|VIRTUALDESK` (0–65535, `SM_*VIRTUALSCREEN`), tuşlar `KEYEVENTF_SCANCODE` (+`EXTENDEDKEY`), metin `KEYEVENTF_UNICODE`. `SetDPIAware()` → `PER_MONITOR_AWARE_V2`. Testler sahte `Injector` ile; gerçek `SendInput` çağrılmaz.
+
 ### `internal/session` — oturum izleme ve yardımcı yaşam döngüsü
 - `Manager.Run(ctx)`: her uyanışta `reconcile` — `Platform.ConsoleSession()` (etkin konsol oturumu + kullanıcı SID'i) ile çalışan yardımcıyı karşılaştırır; oturum/kullanıcı değişti veya kullanıcı yok → durdur; kullanıcı var ve yardımcı yok → başlat. Uyanma: `Notify()` (servis `SessionChange`), `PollInterval` (5 sn) yoklaması, yardımcının çıkışı, yeniden başlatma zamanı.
 - Başlatma: `ipc.RandomName` → `ipc.Listen(ad, kullanıcı SID)` → `Platform.Launch(oturum, exe, ["--pipe", ad])` → `Accept(10 sn, süreç PID'i)`. Başarısızlık ve çöküş geri çekilmeyle yeniden denenir: 1, 2, 4, 8, 16, 30 sn; `StableAfter` (60 sn) ayakta kalan yardımcının çöküşü sayacı sıfırlar; kasıtlı durdurma (oturum değişimi) sıfırlar.
@@ -280,3 +286,4 @@
 | 2026-12-17 | Faz 5 / Task 2 | `build.ps1` FFmpeg n9.1 LGPL'i (BtbN `autobuild-2026-11-30-12-45`, SHA-256 sabit) `bin/ffmpeg.exe`'ye indirir; pion `webrtc/v4` v4.2.30; `internal/screen` sivri uç testi (`-tags spike`) |
 | 2026-12-17 | Faz 5 / Task 3 | `internal/screen/capture`: FFmpeg komut satırı (`Args`, kalite → bit hızı), kodlayıcı sırası ve son başarılının hatırlanması, yakalama hatası (`ErrCapture`) ile kodlayıcı hatasının ayrımı; `WindowsStarter` (masaüstü seçimi, yalnız stdio tutamaçları miras, KILL_ON_JOB_CLOSE iş nesnesi) |
 | 2026-12-17 | Faz 5 / Task 4 | IPC: `ListenSystemOnly` (`D:P(A;;GA;;;SY)`), ekran boru adları, `Conn.Notify` (olay zarfı, sırayla işlenir, yanıtsız), `Call` ctx son tarihini kullanır; medya borusu (`MediaWriter`/`MediaReader`, 1 bayt tür + 4 bayt LE uzunluk, ≤ 1 MiB, büyük video bölünür) |
+| 2026-12-17 | Faz 5 / Task 5 | `internal/screen/input`: §10 ayrıştırma (sıkı türler, sınırlar), W3C kodu → VK/scancode/E0 tablosu, normalize konum → monitör pikseli, basılı tuş takibi ve ters sırayla bırakma, `Allow` kapısı; `SendInputInjector` (mutlak sanal masaüstü, scancode, Unicode metin), `SetDPIAware` |
