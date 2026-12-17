@@ -265,3 +265,4 @@
 | 2026-12-16 | Faz 3 / Task 7 | `HEAD /files/upload` `overwrite` ile çakışma ön denetimi (gerçek istemcide erken 409 görünmüyordu) |
 | 2026-12-16 | Faz 3 / Son inceleme | `fs.list` 1 MiB mesaj sınırına göre de kesilir |
 | 2026-12-17 | Faz 4 / Task 1 | `system.info` sonucunda `model: null` (Android ile ortak alan) |
+| 2026-12-17 | Faz 5 / Task 2 | `build.ps1` FFmpeg n9.1 LGPL'i (BtbN `autobuild-2026-11-30-12-45`, SHA-256 sabit) `bin/ffmpeg.exe`'ye indirir; pion `webrtc/v4` v4.2.30; `internal/screen` sivri uç testi (`-tags spike`) |
