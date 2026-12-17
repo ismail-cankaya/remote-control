@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-5-pc-screen` |
-| **Durum** | 🚧 Devam ediyor — ADR'ler kabul edildi; uygulama planı kullanıcı onayında |
+| **Durum** | 🚧 Devam ediyor — plan onaylandı (2026-12-17), Native yöntemle uygulanıyor |
 | **Projeler** | `windows-agent` (`rc-session`), `mobile-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
