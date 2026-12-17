@@ -13,6 +13,7 @@ import android.net.LinkProperties
 import android.os.IBinder
 import android.util.Log
 import io.rcontrol.agent.AgentCore
+import io.rcontrol.agent.StartGuard
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
 import kotlinx.coroutines.CoroutineScope
@@ -34,7 +35,9 @@ import java.util.HexFormat
  */
 class AgentService : Service() {
     private var scope: CoroutineScope? = null
-    private var core: AgentCore? = null
+
+    /** Başlatma sürerken "Durdur" gelirse yarıda kalan çekirdeği de kapatır (port açık kalmaz). */
+    private val starter = StartGuard<AgentCore> { it.stop() }
     private var guard: WakeGuard? = null
     private var nsd: NsdAnnouncer? = null
     private var watcher: PermissionWatcher? = null
@@ -48,20 +51,23 @@ class AgentService : Service() {
             return START_NOT_STICKY
         }
         startForeground(NOTIFICATION_ID, notification(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        if (core == null) launchCore()
+        if (!starter.active) launchCore()
         return START_STICKY
     }
 
     private fun launchCore() {
-        val s = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        scope = s
-        s.launch {
-            try {
+        val s = scope ?: CoroutineScope(SupervisorJob() + Dispatchers.IO).also { scope = it }
+        // Ana iş parçacığında (onStartCommand): başlatma işi Main'e geçmesin — onDestroy ana
+        // iş parçacığında bu işin bitmesini bekler, geçseydi kilitlenirdi.
+        val w = watcher ?: PermissionWatcher(applicationContext).also { it.start(); watcher = it }
+        starter.launch(s, onError = { e ->
+            Log.e(TAG, "ajan başlatılamadı", e)
+            _state.value = AgentState(running = false, error = e.message ?: e.javaClass.simpleName)
+            stopSelf()
+        }) {
+            run {
                 val prefs = AgentPrefs(this@AgentService)
                 val storage = StorageRoots(applicationContext)
-                val w = PermissionWatcher(applicationContext)
-                kotlinx.coroutines.withContext(Dispatchers.Main) { w.start() }
-                watcher = w
                 val platform = AndroidPlatform(applicationContext, prefs, w, storage)
                 val scanner = MediaScanNotifier(applicationContext)
                 val key = KeystoreKeyMaterial.loadOrCreate(platform.identity.deviceName)
@@ -77,8 +83,8 @@ class AgentService : Service() {
                     activity = g.activity,
                     hostIp = { lanIPv4(applicationContext) },
                 )
+                register(c)
                 val port = c.start()
-                core = c
                 nsd = NsdAnnouncer(applicationContext).also {
                     it.start(platform.identity.deviceId, platform.identity.deviceName, HexFormat.of().formatHex(key.fingerprint), port)
                 }
@@ -87,21 +93,17 @@ class AgentService : Service() {
                     _state.value = _state.value.copy(connections = n)
                     getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(n))
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "ajan başlatılamadı", e)
-                _state.value = AgentState(running = false, error = e.message ?: e.javaClass.simpleName)
-                stopSelf()
             }
         }
     }
 
     override fun onDestroy() {
+        // Başlatma sürüyorsa iptal edilip beklenir, oluşmuş çekirdek kapatılır.
+        runBlocking { starter.stop() }
         nsd?.stop()
-        core?.let { c -> runBlocking { runCatching { c.stop() } } }
         guard?.onServiceStop()
         watcher?.stop()
         scope?.cancel()
-        core = null
         if (_state.value.error == null) _state.value = AgentState(running = false)
         super.onDestroy()
     }

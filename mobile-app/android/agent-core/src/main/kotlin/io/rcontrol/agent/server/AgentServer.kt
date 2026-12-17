@@ -117,8 +117,9 @@ class AgentServer(
                 files?.install(this)
             }
         }
-        s.startSuspend(wait = false)
+        // Bağlamadan önce kaydedilir: başlatma yarıda iptal edilirse stop() yine kapatır.
         server = s
+        s.startSuspend(wait = false)
         return s.engine.resolvedConnectors().first().port
     }
 
