@@ -61,6 +61,7 @@ Future<(Process, Map<String, Object?>)> startAgent(
     dataDir,
     '--auto-approve',
     if (fsRoot != null) ...['--fs-root', fsRoot],
+    if (kind == AgentKind.go) '--screen-fake',
   ];
   final Process p;
   if (kind == AgentKind.go) {
@@ -219,6 +220,98 @@ void agentTests(AgentKind kind) {
 
   // --run-skipped atlananları da koşturduğu için platforma özgü testler koşulla eklenir.
   if (kind == AgentKind.go) {
+    test('ekran yayını sinyalleşmesi (sahte yardımcı)', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-screen',
+        name: 'Ekran Kumandası',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      final admin = await AdminClient.connect(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      expect(
+        (await admin.settings()).elevationMethod,
+        ElevationMethod.password,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final agentInfo = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(agentInfo, id);
+      final screen = ScreenClient(c);
+      final events = <ScreenEvent>[];
+      final sub = screen.events.listen(events.add);
+
+      final caps = await PcControl(c).capabilities();
+      expect(caps.of(Cap.screenView), CapabilityState.available);
+      expect((await screen.monitors()).single.width, 1280);
+
+      final offer = await screen.start(quality: ScreenQuality.low);
+      expect(offer.sdp, contains('m=video'));
+      expect(offer.sdp, contains('H264'));
+      expect(offer.fps, 30);
+
+      await expectLater(
+        screen.start(),
+        throwsA(
+          isA<RcRemoteException>().having((e) => e.reason, 'reason', 'busy'),
+        ),
+      );
+      await expectLater(
+        screen.answer('bu bir SDP değil'),
+        throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.code,
+            'code',
+            'invalid_params',
+          ),
+        ),
+      );
+      await expectLater(
+        screen.elevate(password: 'yanlış'),
+        throwsA(
+          isA<RcRemoteException>()
+              .having((e) => e.reason, 'reason', 'bad_password')
+              .having((e) => e.remainingAttempts, 'kalan', 4),
+        ),
+      );
+      await screen.elevate(password: 'test-parola');
+      await screen.stop();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(events.whereType<ScreenElevated>(), hasLength(1));
+      expect(events.whereType<ScreenStopped>().map((e) => e.reason), [
+        'client',
+      ]);
+      await expectLater(
+        screen.stop(),
+        throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.reason,
+            'reason',
+            'not_streaming',
+          ),
+        ),
+      );
+
+      // Ayar değişikliği olaylara yansır.
+      await admin.setElevationMethod(ElevationMethod.prompt);
+      expect((await admin.settings()).elevationMethod, ElevationMethod.prompt);
+      await admin.setElevationMethod(ElevationMethod.password);
+      await admin.close();
+      await sub.cancel();
+      await c.close();
+    });
+
     test(
       'PC kontrolü: yetenekler, sistem bilgisi, işlemler, güç (dry-run)',
       () async {

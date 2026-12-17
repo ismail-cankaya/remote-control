@@ -22,6 +22,12 @@ final class RcRemoteException extends RcClientException {
     _ => null,
   };
 
+  /// `locked_out` hatasında yeniden denemeye kalan saniye (yoksa null).
+  int? get retryAfter => switch (data) {
+    {'retryAfter': final int n} => n,
+    _ => null,
+  };
+
   @override
   String toString() => 'RcRemoteException($code: $message)';
 }

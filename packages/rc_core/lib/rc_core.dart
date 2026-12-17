@@ -12,6 +12,8 @@ export 'src/client/pairing_client.dart';
 export 'src/client/pairing_uri.dart';
 export 'src/client/pc_control.dart';
 export 'src/client/pc_models.dart' hide asObject, parseTime;
+export 'src/client/screen_client.dart';
+export 'src/client/screen_models.dart';
 export 'src/client/transfer_client.dart';
 export 'src/pairing/sas.dart';
 export 'src/protocol/codec.dart' show decodeMessage, encodeMessage;

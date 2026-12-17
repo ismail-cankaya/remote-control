@@ -3,6 +3,7 @@ import 'dart:io';
 import '../protocol/message.dart';
 import 'channel.dart';
 import 'errors.dart';
+import 'screen_models.dart';
 
 /// `admin.pairing.start` yanıtı.
 class PairingOffer {
@@ -88,6 +89,16 @@ class AdminClient {
 
   Future<List<PairedClient>> listDevices() async =>
       PairedClient.listFromResult(await _ch.request('admin.devices.list'));
+
+  /// `admin.settings.get` (Faz 5).
+  Future<AgentSettings> settings() async =>
+      AgentSettings.fromJson(await _ch.request('admin.settings.get'));
+
+  /// `admin.settings.set`; ajan `config.json`'a kaydeder.
+  Future<AgentSettings> setElevationMethod(ElevationMethod m) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {'elevationMethod': m.name}),
+      );
 
   Future<void> close() => _ch.close();
 }

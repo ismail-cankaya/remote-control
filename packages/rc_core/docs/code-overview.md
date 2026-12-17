@@ -125,6 +125,13 @@
 - **İki ajan (Faz 4):** tüm grup `RC_INTEROP_AGENTS`'taki her ajan için tekrarlanır (varsayılan `go,jvm`). Go: `go run ./cmd/rc-testagent`. JVM: `mobile-app/android`'de `:agent-core:installDist` (bir kez), sonra `java -cp <install>/lib/* io.rcontrol.agent.testagent.MainKt` (JDK: `RC_JAVA_HOME`, Android Studio JBR veya `JAVA_HOME`). Platforma özgü testler koşulla eklenir (`--run-skipped` atlananları da koşturur): Go'da PC kontrolü, JVM'de Android kontrolü (yetenekler, medya sesi, kilit, desteklenmeyen kapatma). Dosya testinde `fs.recycle` Go'da `no_session`, JVM'de `unsupported`; JVM'de `permanent:false` silme `unavailable` + `no_recycle`; iki ajanda kalıcı silme.
 - Birlikte çalışma testi `rc-testagent --fs-root` ile: kök sınırı, 8 MiB indirme ve yüklemeyi ~3 MiB'de iptal edip sürdürür, SHA-256 karşılaştırır; var olan hedefe yükleme çakışma verir.
 
+### `src/client/screen_client.dart`, `screen_models.dart` — ekran yayını sinyalleşmesi (Faz 5)
+- `ScreenClient(RcConnection)`: `monitors()`, `start({monitor, quality})` → `ScreenOffer` (20 sn süre: aday toplama + kodlayıcı açılışı), `answer(sdp)`, `configure({monitor?, quality?})` (yalnız verilen alanlar gönderilir), `elevate({password?})` (75 sn: PC sorusu 60 sn), `stop()`. Görüntü ve giriş WebRTC ile akar; bu sınıf WebRTC kurmaz.
+- `events`: bağlantı olaylarından yalnız `screen.*` → `ScreenStopped(reason)`, `ScreenDesktopChanged(secure)`, `ScreenElevationRequired(ElevationReason, ElevationMethod)` (bilinmeyen neden `other`, bilinmeyen yöntem `password`), `ScreenElevated`.
+- Hatalar `RcRemoteException`: `reason` (`busy`, `unsupported`, `not_streaming`, `bad_password`, `locked_out`, `rejected`, `timeout`, `no_session`), `remainingAttempts`, `retryAfter`.
+- `AdminClient.settings()` / `setElevationMethod(m)` → `AgentSettings(elevationMethod)`.
+- Birlikte çalışma (`interop_test`, yalnız Go, `rc-testagent --screen-fake`): yetenek `screen.view`, monitör, teklif SDP'si (`m=video`, `H264`), ikinci `start` → `busy`, bozuk cevap → `invalid_params`, yanlış parola → `bad_password` (kalan 4), doğru parola → `screen.elevated`, `stop` → `screen.stopped {client}`, ikinci `stop` → `not_streaming`, ayar değişikliği.
+
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
@@ -152,3 +159,4 @@
 | 2026-12-17 | Faz 4 / Task 12 | Android kontrol metotları (`globalAction`, `audioStreams`, `setStream`, `ringerMode`, `setRingerMode`), `cpu.percent` null, `model`, pil ayrıntıları, `AgentPermissions`, `FsRootKind.pictures`, `RcRemoteException.reason`; vektör testleri (`pc_models_test`) |
 | 2026-12-17 | Faz 4 / Task 13 | Yüklemede boşta kalma süresi (Faz 3 ertelenen bulgu 2) |
 | 2026-12-17 | Faz 5 / Task 1 | `Cap.screenView`, `Cap.screenControl`; vektör sayısı 40 |
+| 2026-12-18 | Faz 5 / Task 10 | `ScreenClient` (`screen.*` sinyalleşme + `ScreenEvent` olayları), `screen_models.dart` (`ScreenQuality`, `ElevationMethod`, `ElevationReason`, `MonitorInfo`, `ScreenOffer`, `ScreenConfig`, `AgentSettings`), `RcRemoteException.retryAfter`, `AdminClient.settings/setElevationMethod`; Go ajanına karşı ekran birlikte çalışma testi |

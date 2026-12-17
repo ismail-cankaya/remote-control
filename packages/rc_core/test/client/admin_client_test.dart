@@ -38,6 +38,10 @@ void main() {
               },
             ],
           },
+          'admin.settings.get' => {'elevationMethod': 'password'},
+          'admin.settings.set' => {
+            'elevationMethod': m.params['elevationMethod'],
+          },
           _ => <String, Object?>{},
         };
         serverWs.add(encodeMessage(RcResponse(m.id, result)));
@@ -92,5 +96,17 @@ void main() {
         .writeAsString('abc\n');
     expect(await readAdminToken(programData: dir.path), 'abc');
     await dir.delete(recursive: true);
+  });
+
+  test('ayarlar: get / set', () async {
+    final a = await AdminClient.connect(port: server.port, token: 'dogru');
+    expect((await a.settings()).elevationMethod, ElevationMethod.password);
+    final s = await a.setElevationMethod(ElevationMethod.prompt);
+    expect(s.elevationMethod, ElevationMethod.prompt);
+    expect(calls, [
+      'admin.settings.get {}',
+      'admin.settings.set {elevationMethod: prompt}',
+    ]);
+    await a.close();
   });
 }

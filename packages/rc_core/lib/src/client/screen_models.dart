@@ -1,0 +1,174 @@
+import 'errors.dart';
+import 'pc_models.dart' show asObject;
+
+/// Yayın kalitesi (protocol/README.md §5.10): low 2, medium 4, high 8 Mbit/sn.
+enum ScreenQuality { low, medium, high }
+
+/// Yönetici kontrolü onay yöntemi (PC'de seçilir, ADR-0028).
+enum ElevationMethod {
+  password,
+  prompt;
+
+  /// Bilinmeyen değer `password` sayılır.
+  static ElevationMethod parse(Object? v) =>
+      v == 'prompt' ? ElevationMethod.prompt : ElevationMethod.password;
+}
+
+/// `screen.elevationRequired` nedeni.
+enum ElevationReason { secureDesktop, elevatedWindow, other }
+
+/// PC'deki bir monitör; `x, y, width, height` sanal masaüstü pikseli.
+class MonitorInfo {
+  const MonitorInfo({
+    required this.index,
+    required this.name,
+    required this.x,
+    required this.y,
+    required this.width,
+    required this.height,
+    required this.primary,
+  });
+  final int index;
+  final String name;
+  final int x, y, width, height;
+  final bool primary;
+
+  factory MonitorInfo.fromJson(Object? json) {
+    if (asObject(json, 'monitör')
+        case {
+              'index': final int index,
+              'x': final int x,
+              'y': final int y,
+              'width': final int width,
+              'height': final int height,
+              'primary': final bool primary,
+            } &&
+            final m) {
+      return MonitorInfo(
+        index: index,
+        name: m['name'] is String ? m['name']! as String : '',
+        x: x,
+        y: y,
+        width: width,
+        height: height,
+        primary: primary,
+      );
+    }
+    throw const RcProtocolMismatchException('monitör alanları eksik');
+  }
+}
+
+/// `screen.start` sonucu: ajanın WebRTC teklifi.
+class ScreenOffer {
+  const ScreenOffer({
+    required this.sdp,
+    required this.encoder,
+    required this.width,
+    required this.height,
+    required this.fps,
+  });
+  final String sdp;
+  final String encoder;
+  final int width, height, fps;
+
+  factory ScreenOffer.fromJson(Object? json) {
+    if (asObject(json, 'screen.start') case {
+      'sdp': final String sdp,
+      'encoder': final String encoder,
+      'width': final int width,
+      'height': final int height,
+      'fps': final int fps,
+    }) {
+      return ScreenOffer(
+        sdp: sdp,
+        encoder: encoder,
+        width: width,
+        height: height,
+        fps: fps,
+      );
+    }
+    throw const RcProtocolMismatchException('screen.start alanları eksik');
+  }
+}
+
+/// `screen.configure` sonucu.
+class ScreenConfig {
+  const ScreenConfig({
+    required this.encoder,
+    required this.width,
+    required this.height,
+  });
+  final String encoder;
+  final int width, height;
+
+  factory ScreenConfig.fromJson(Object? json) {
+    if (asObject(json, 'screen.configure') case {
+      'encoder': final String encoder,
+      'width': final int width,
+      'height': final int height,
+    }) {
+      return ScreenConfig(encoder: encoder, width: width, height: height);
+    }
+    throw const RcProtocolMismatchException('screen.configure alanları eksik');
+  }
+}
+
+/// Ekran yayını olayları (§5.10).
+sealed class ScreenEvent {
+  const ScreenEvent();
+
+  /// `screen.*` olayı değilse null.
+  static ScreenEvent? tryParse(String event, Map<String, Object?> data) =>
+      switch (event) {
+        'screen.stopped' => ScreenStopped(
+          data['reason'] is String ? data['reason']! as String : 'error',
+        ),
+        'screen.desktopChanged' => ScreenDesktopChanged(data['secure'] == true),
+        'screen.elevationRequired' => ScreenElevationRequired(
+          switch (data['reason']) {
+            'secure_desktop' => ElevationReason.secureDesktop,
+            'elevated_window' => ElevationReason.elevatedWindow,
+            _ => ElevationReason.other,
+          },
+          ElevationMethod.parse(data['method']),
+        ),
+        'screen.elevated' => const ScreenElevated(),
+        _ => null,
+      };
+}
+
+/// Yayın bitti: `client`, `connection`, `ice`, `session_change`, `helper_exit`, `error`.
+final class ScreenStopped extends ScreenEvent {
+  const ScreenStopped(this.reason);
+  final String reason;
+}
+
+/// Giriş masaüstü değişti (UAC, kilit ekranı).
+final class ScreenDesktopChanged extends ScreenEvent {
+  const ScreenDesktopChanged(this.secure);
+  final bool secure;
+}
+
+/// Yönetici onayı gerekli.
+final class ScreenElevationRequired extends ScreenEvent {
+  const ScreenElevationRequired(this.reason, this.method);
+  final ElevationReason reason;
+  final ElevationMethod method;
+}
+
+/// Yönetici kontrolü onaylandı.
+final class ScreenElevated extends ScreenEvent {
+  const ScreenElevated();
+}
+
+/// Ajan ayarları (`admin.settings.*`).
+class AgentSettings {
+  const AgentSettings({required this.elevationMethod});
+  final ElevationMethod elevationMethod;
+
+  factory AgentSettings.fromJson(Object? json) => AgentSettings(
+    elevationMethod: ElevationMethod.parse(
+      asObject(json, 'admin.settings')['elevationMethod'],
+    ),
+  );
+}

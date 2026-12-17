@@ -1,0 +1,63 @@
+import 'connection.dart';
+import 'pc_models.dart' show asObject;
+import 'screen_models.dart';
+
+/// Ajanın ekran yayını sinyalleşmesi (protocol/README.md §5.10). Görüntü ve giriş
+/// WebRTC ile akar; bu sınıf yalnız WebSocket üzerindeki istek ve olayları taşır.
+class ScreenClient {
+  ScreenClient(this._c);
+
+  final RcConnection _c;
+
+  /// PC'de yönetici onayı `prompt` yöntemiyle beklenirken soru 60 sn açık kalır.
+  static const elevateTimeout = Duration(seconds: 75);
+
+  /// Teklif aday toplamayı (≤ 2 sn) ve kodlayıcı açılışını (≤ 5 sn) bekler.
+  static const startTimeout = Duration(seconds: 20);
+
+  Stream<ScreenEvent> get events => _c.events
+      .map((e) => ScreenEvent.tryParse(e.event, e.data))
+      .where((e) => e != null)
+      .cast<ScreenEvent>();
+
+  Future<List<MonitorInfo>> monitors() async {
+    final list = asObject(
+      await _c.request('screen.monitors'),
+      'screen.monitors',
+    )['monitors'];
+    if (list is! List) return const [];
+    return [for (final m in list) MonitorInfo.fromJson(m)];
+  }
+
+  Future<ScreenOffer> start({
+    int monitor = 0,
+    ScreenQuality quality = ScreenQuality.medium,
+  }) async => ScreenOffer.fromJson(
+    await _c.requestWithTimeout('screen.start', {
+      'monitor': monitor,
+      'quality': quality.name,
+    }, startTimeout),
+  );
+
+  Future<void> answer(String sdp) => _c.request('screen.answer', {'sdp': sdp});
+
+  Future<ScreenConfig> configure({
+    int? monitor,
+    ScreenQuality? quality,
+  }) async => ScreenConfig.fromJson(
+    await _c.requestWithTimeout('screen.configure', {
+      'monitor': ?monitor,
+      'quality': ?quality?.name,
+    }, startTimeout),
+  );
+
+  /// `password` yönteminde [password] gerekir; `prompt` yönteminde PC'deki kullanıcı
+  /// karar verene kadar (≤ 60 sn) bekler.
+  Future<void> elevate({String? password}) => _c.requestWithTimeout(
+    'screen.elevate',
+    {'password': ?password},
+    elevateTimeout,
+  );
+
+  Future<void> stop() => _c.request('screen.stop');
+}

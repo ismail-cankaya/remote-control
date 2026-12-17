@@ -448,7 +448,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - Hatalar mevcut `RcRemoteException` + `reason`. Ek alanlar: `remainingAttempts`, `retryAfter` (`data`'dan).
 - `AdminClient.settings()` → `AgentSettings(elevationMethod)`; `setElevationMethod(m)`.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `screen_client_test`: istek parametreleri vektörlerle aynı; olay ayrıştırma; `bad_password` `remainingAttempts`;
   - `interop_test` (Go `--screen-fake`):
     - `start` SDP `m=video` ve `H264` içerir;
@@ -456,8 +456,8 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
     - yanlış parola `bad_password` döner, doğrusu `screen.elevated` olayını getirir;
     - ikinci `start` `busy` döner;
     - `stop` `screen.stopped {client}` olayını getirir.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `dart test` ve `dart test --tags interop --run-skipped test/interop` PASS.
-- [ ] **Adım 5: Commit** — `feat(rc_core): ekran sinyalleşme istemcisi ve ajan ayarları`; `test(windows-agent)` test ajanı ayrı.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `dart test` ve `dart test --tags interop --run-skipped test/interop` PASS.
+- [x] **Adım 5: Commit** — `feat(rc_core): ekran sinyalleşme istemcisi ve ajan ayarları`; `test(windows-agent)` test ajanı ayrı.
 
 ### Task 11: `rc_ui` — giriş eşleme katmanı (saf Dart)
 
