@@ -144,6 +144,13 @@ class ChannelAdminGateway implements AdminGateway {
   @override
   Stream<RcEvent> get events =>
       _ch.events.where((e) => e.event.startsWith('admin.'));
+
+  /// Telefon ajanında yönetici onayı yok (Windows'a özgü); satır gizlenir.
+  @override
+  Future<AgentSettings?> settings() async => null;
+  @override
+  Future<AgentSettings> setElevationMethod(ElevationMethod m) =>
+      throw UnsupportedError('telefon ajanında yönetici onayı yok');
 }
 
 /// Uygulama ömrü boyunca tek kanal.

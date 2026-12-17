@@ -94,6 +94,11 @@ class _Admin implements AdminGateway {
   Future<List<PairedClient>> listDevices() async => const [];
   @override
   Future<void> revoke(String clientId) async {}
+  @override
+  Future<AgentSettings?> settings() async => null;
+  @override
+  Future<AgentSettings> setElevationMethod(ElevationMethod m) =>
+      throw UnimplementedError();
 }
 
 void main() {
