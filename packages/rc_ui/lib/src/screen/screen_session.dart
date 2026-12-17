@@ -1,0 +1,237 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../state/agent_session.dart';
+import '../state/panel_providers.dart';
+import 'input/input_event.dart';
+import 'screen_peer.dart';
+
+/// Yayının evresi.
+enum ScreenPhase { idle, connecting, live, stopped, error }
+
+/// Yerel durdurma nedeni: uygulama arka plana geçti.
+const kStopPaused = 'paused';
+
+/// Bekleyen yönetici onayı isteği.
+class ElevationNeed {
+  const ElevationNeed(this.reason, this.method);
+  final ElevationReason reason;
+  final ElevationMethod method;
+}
+
+class ScreenViewState {
+  const ScreenViewState({
+    this.phase = ScreenPhase.idle,
+    this.monitor = 0,
+    this.quality = ScreenQuality.medium,
+    this.offer,
+    this.stats,
+    this.elevation,
+    this.secure = false,
+    this.approved = false,
+    this.stopReason,
+    this.error,
+  });
+
+  final ScreenPhase phase;
+  final int monitor;
+  final ScreenQuality quality;
+  final ScreenOffer? offer;
+  final ScreenStats? stats;
+
+  /// Ajan onay istedi ve henüz verilmedi.
+  final ElevationNeed? elevation;
+
+  /// Giriş masaüstü güvenli (UAC, kilit ekranı); onaysızken görüntü gelmez.
+  final bool secure;
+  final bool approved;
+  final String? stopReason;
+  final Object? error;
+
+  ScreenViewState copyWith({
+    ScreenPhase? phase,
+    int? monitor,
+    ScreenQuality? quality,
+    ScreenOffer? offer,
+    ScreenStats? stats,
+    ElevationNeed? Function()? elevation,
+    bool? secure,
+    bool? approved,
+    String? stopReason,
+    Object? error,
+  }) => ScreenViewState(
+    phase: phase ?? this.phase,
+    monitor: monitor ?? this.monitor,
+    quality: quality ?? this.quality,
+    offer: offer ?? this.offer,
+    stats: stats ?? this.stats,
+    elevation: elevation == null ? this.elevation : elevation(),
+    secure: secure ?? this.secure,
+    approved: approved ?? this.approved,
+    stopReason: stopReason ?? this.stopReason,
+    error: error ?? this.error,
+  );
+}
+
+/// Bir cihazın ekran yayını: sinyalleşme (WebSocket) + WebRTC eşi.
+class ScreenSessionNotifier extends Notifier<ScreenViewState> {
+  ScreenSessionNotifier(this.deviceId);
+  final String deviceId;
+
+  ScreenPeer? _peer;
+  final _subs = <StreamSubscription<Object?>>[];
+  AgentSession? _session;
+
+  /// Canlı eş (video görünümü için).
+  ScreenPeer? get peer => _peer;
+
+  @override
+  ScreenViewState build() {
+    ref.onDispose(() => unawaited(_teardown(remote: true)));
+    return const ScreenViewState();
+  }
+
+  Future<void> start({
+    int monitor = 0,
+    ScreenQuality quality = ScreenQuality.medium,
+  }) async {
+    if (state.phase == ScreenPhase.connecting ||
+        state.phase == ScreenPhase.live) {
+      return;
+    }
+    state = ScreenViewState(
+      phase: ScreenPhase.connecting,
+      monitor: monitor,
+      quality: quality,
+    );
+    try {
+      final s = await ref.read(agentSessionProvider(deviceId).future);
+      _session = s;
+      _subs.add(s.screenEvents.listen(_onEvent));
+      final offer = await s.screenStart(monitor: monitor, quality: quality);
+      if (!ref.mounted) return;
+      final peer = _peer = ref.read(screenPeerFactoryProvider)();
+      _subs
+        ..add(peer.state.listen(_onPeerState))
+        ..add(
+          peer.stats.listen((st) {
+            if (ref.mounted) state = state.copyWith(stats: st);
+          }),
+        );
+      state = state.copyWith(offer: offer);
+      final answer = await peer.answer(offer.sdp);
+      if (!ref.mounted || _peer != peer) return;
+      await s.screenAnswer(answer);
+    } catch (e) {
+      if (!ref.mounted) return;
+      await _teardown(remote: true);
+      state = state.copyWith(phase: ScreenPhase.error, error: e);
+    }
+  }
+
+  void _onPeerState(PeerState p) {
+    if (!ref.mounted) return;
+    switch (p) {
+      case PeerState.connected:
+        if (state.phase == ScreenPhase.connecting) {
+          state = state.copyWith(phase: ScreenPhase.live);
+        }
+      case PeerState.failed || PeerState.closed:
+        if (state.phase == ScreenPhase.connecting ||
+            state.phase == ScreenPhase.live) {
+          unawaited(_finish('ice', remote: true));
+        }
+      case PeerState.connecting || PeerState.disconnected:
+        break;
+    }
+  }
+
+  void _onEvent(ScreenEvent e) {
+    if (!ref.mounted) return;
+    switch (e) {
+      case ScreenStopped(:final reason):
+        unawaited(_finish(reason, remote: false));
+      case ScreenDesktopChanged(:final secure):
+        state = state.copyWith(secure: secure);
+      case ScreenElevationRequired(:final reason, :final method):
+        if (!state.approved) {
+          state = state.copyWith(
+            elevation: () => ElevationNeed(reason, method),
+            secure: reason == ElevationReason.secureDesktop
+                ? true
+                : state.secure,
+          );
+        }
+      case ScreenElevated():
+        state = state.copyWith(approved: true, elevation: () => null);
+    }
+  }
+
+  /// Giriş olayını PC'ye gönderir.
+  void send(InputEvent e) => _peer?.send(e);
+
+  Future<void> configure({int? monitor, ScreenQuality? quality}) async {
+    final s = _session;
+    if (s == null) return;
+    await s.screenConfigure(monitor: monitor, quality: quality);
+    if (ref.mounted) {
+      state = state.copyWith(monitor: monitor, quality: quality);
+    }
+  }
+
+  /// Yönetici kontrolünü onaylatır; hata (`bad_password`, `locked_out`, `rejected`,
+  /// `timeout`…) çağırana fırlatılır.
+  Future<void> elevate({String? password}) async {
+    final s = _session;
+    if (s == null) throw const RcConnectionClosedException();
+    await s.screenElevate(password: password);
+  }
+
+  /// Onay penceresi kapatıldı; istek kalkar (bant gösterilir).
+  void dismissElevation() {
+    if (ref.mounted) state = state.copyWith(elevation: () => null);
+  }
+
+  /// Basılı tuşları bırakır ve yayını durdurur.
+  Future<void> stop([String reason = 'client']) =>
+      _finish(reason, remote: true);
+
+  Future<void> _finish(String reason, {required bool remote}) async {
+    if (state.phase == ScreenPhase.stopped) return;
+    if (ref.mounted) {
+      state = state.copyWith(phase: ScreenPhase.stopped, stopReason: reason);
+    }
+    await _teardown(remote: remote);
+  }
+
+  Future<void> _teardown({required bool remote}) async {
+    if (_peer == null && _subs.isEmpty) return; // zaten kapalı
+    final peer = _peer;
+    _peer = null;
+    peer?.send(const InputReleaseAll());
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+    _subs.clear();
+    if (remote) {
+      try {
+        await _session?.screenStop();
+      } catch (_) {} // yayın zaten durmuş olabilir
+    }
+    await peer?.close();
+  }
+}
+
+final screenSessionProvider = NotifierProvider.autoDispose
+    .family<ScreenSessionNotifier, ScreenViewState, String>(
+      ScreenSessionNotifier.new,
+    );
+
+/// Monitör listesi (Ekran sekmesi).
+final screenMonitorsProvider = FutureProvider.autoDispose
+    .family<List<MonitorInfo>, String>((ref, deviceId) async {
+      final s = await ref.watch(agentSessionProvider(deviceId).future);
+      return s.screenMonitors();
+    }, retry: (_, _) => null);

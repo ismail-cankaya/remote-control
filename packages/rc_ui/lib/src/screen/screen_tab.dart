@@ -1,0 +1,99 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../l10n/rc_localizations.dart';
+import 'screen_session.dart';
+import 'screen_view_screen.dart';
+
+/// Panelin Ekran sekmesi: monitör ve kalite seçimi, yayını başlatma; yayın bitince nedeni.
+class ScreenTab extends ConsumerStatefulWidget {
+  const ScreenTab({super.key, required this.deviceId});
+  final String deviceId;
+
+  @override
+  ConsumerState<ScreenTab> createState() => _ScreenTabState();
+}
+
+class _ScreenTabState extends ConsumerState<ScreenTab> {
+  int _monitor = 0;
+  ScreenQuality _quality = ScreenQuality.medium;
+  String? _lastStop;
+
+  Future<void> _start(List<MonitorInfo> monitors) async {
+    final reason = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (_) => ScreenViewScreen(
+          deviceId: widget.deviceId,
+          monitor: _monitor,
+          quality: _quality,
+          monitors: monitors,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() => _lastStop = reason ?? 'client');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final mons = ref.watch(screenMonitorsProvider(widget.deviceId));
+    final monitors = mons.value ?? const <MonitorInfo>[];
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l10n.screenTabHint),
+        const SizedBox(height: 16),
+        if (monitors.length > 1) ...[
+          Text(
+            l10n.screenMonitor,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          RadioGroup<int>(
+            groupValue: _monitor,
+            onChanged: (v) => setState(() => _monitor = v ?? 0),
+            child: Column(
+              children: [
+                for (final m in monitors)
+                  RadioListTile<int>(
+                    value: m.index,
+                    title: Text(
+                      l10n.screenMonitorLabel(m.index + 1, m.width, m.height),
+                    ),
+                    subtitle: m.primary ? Text(l10n.screenPrimary) : null,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        Text(l10n.screenQuality, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        SegmentedButton<ScreenQuality>(
+          segments: [
+            for (final q in ScreenQuality.values)
+              ButtonSegment(value: q, label: Text(qualityLabel(l10n, q))),
+          ],
+          selected: {_quality},
+          onSelectionChanged: (s) => setState(() => _quality = s.first),
+        ),
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          icon: const Icon(Icons.cast),
+          label: Text(l10n.screenStart),
+          onPressed: () => _start(monitors),
+        ),
+        if (_lastStop != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            describeStopReason(l10n, _lastStop),
+            key: const Key('screenStopReason'),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ],
+    );
+  }
+}

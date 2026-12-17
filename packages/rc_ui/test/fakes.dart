@@ -479,11 +479,115 @@ class FakeAgentSession implements AgentSession {
 
   @override
   Future<void> mediaKey(MediaKey key) => _act('media:${key.name}');
+
+  // Ekran yayını
+  var monitors = const [
+    MonitorInfo(
+      index: 0,
+      name: 'D1',
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+      primary: true,
+    ),
+    MonitorInfo(
+      index: 1,
+      name: 'D2',
+      x: -1280,
+      y: 0,
+      width: 1280,
+      height: 1024,
+      primary: false,
+    ),
+  ];
+  final screenCalls = <String>[];
+  final screenEventsCtl = StreamController<ScreenEvent>.broadcast();
+
+  /// Verilirse `screenStart` bu hatayı fırlatır.
+  Object? screenStartError;
+
+  /// Sırayla `screenElevate` hataları (boşsa başarı).
+  final elevateErrors = <Object>[];
+
+  /// Verilirse `screenElevate` bu tamamlanana kadar bekler.
+  Completer<void>? elevateGate;
+
+  @override
+  Future<List<MonitorInfo>> screenMonitors() async => monitors;
+  @override
+  Future<ScreenOffer> screenStart({
+    int monitor = 0,
+    ScreenQuality quality = ScreenQuality.medium,
+  }) async {
+    screenCalls.add('start:$monitor:${quality.name}');
+    if (screenStartError != null) throw screenStartError!;
+    return const ScreenOffer(
+      sdp: 'v=0 teklif',
+      encoder: 'h264_nvenc',
+      width: 1920,
+      height: 1080,
+      fps: 30,
+    );
+  }
+
+  @override
+  Future<void> screenAnswer(String sdp) async => screenCalls.add('answer:$sdp');
+  @override
+  Future<ScreenConfig> screenConfigure({
+    int? monitor,
+    ScreenQuality? quality,
+  }) async {
+    screenCalls.add('configure:$monitor:${quality?.name}');
+    return const ScreenConfig(encoder: 'h264_nvenc', width: 1920, height: 1080);
+  }
+
+  @override
+  Future<void> screenElevate({String? password}) async {
+    screenCalls.add('elevate:$password');
+    await elevateGate?.future;
+    if (elevateErrors.isNotEmpty) throw elevateErrors.removeAt(0);
+  }
+
+  @override
+  Future<void> screenStop() async => screenCalls.add('stop');
+  @override
+  Stream<ScreenEvent> get screenEvents => screenEventsCtl.stream;
+
   @override
   Future<void> close() async {
     closed = true;
     drop();
   }
+}
+
+/// Sahte WebRTC eşi: cevap verir, bağlandı der, gönderilen giriş olaylarını saklar.
+class FakeScreenPeer implements ScreenPeer {
+  final sent = <InputEvent>[];
+  final statsCtl = StreamController<ScreenStats>.broadcast();
+  final stateCtl = StreamController<PeerState>.broadcast();
+  String? offer;
+  var closed = false;
+
+  List<Map<String, Object?>> get sentJson => [for (final e in sent) e.toJson()];
+
+  @override
+  Future<String> answer(String offerSdp) async {
+    offer = offerSdp;
+    scheduleMicrotask(() => stateCtl.add(PeerState.connected));
+    return 'v=0 cevap';
+  }
+
+  @override
+  Widget view() => const ColoredBox(key: Key('fakeVideo'), color: Colors.black);
+  @override
+  void send(InputEvent e) => sent.add(e);
+  @override
+  Stream<ScreenStats> get stats => statsCtl.stream;
+  @override
+  Stream<PeerState> get state => stateCtl.stream;
+  @override
+  Future<void> close() async => closed = true;
 }
 
 class FakeGateway implements AgentGateway {
@@ -649,8 +753,11 @@ Widget app(
   TransferGateway? transfers,
   DownloadSink? downloadSink,
   UploadSource? uploadSource,
+  ScreenPeer Function()? screenPeer,
 }) => ProviderScope(
   overrides: [
+    if (screenPeer != null)
+      screenPeerFactoryProvider.overrideWithValue(screenPeer),
     if (transfers != null) transferGatewayProvider.overrideWithValue(transfers),
     if (downloadSink != null)
       downloadSinkProvider.overrideWithValue(downloadSink),

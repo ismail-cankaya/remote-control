@@ -28,7 +28,8 @@
   lib/src/state/panel_providers.dart     # oturum, yetenek, sistem bilgisi, güç, ses sağlayıcıları
   lib/src/screens/                  # devices, add_device, sas_dialog, client_name_dialog, error_text
   lib/src/screens/this_device/      # "Bu cihaz": admin_gateway (arayüz + sağlayıcılar), this_device_screen, pairing_offer_card, paired_clients_list
-  lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, processes_tab, files_tab + file_actions + transfers_sheet, power/audio/system bölümleri, android_controls_section
+  lib/src/screen/                   # Faz 5 ekran yayını: screen_peer, webrtc_screen_peer, screen_session, screen_tab, screen_view_screen, special_keys_bar, elevation_dialog, stats_overlay; input/ (giriş eşleme)
+  lib/src/screens/panel/            # cihaz paneli: device_panel_screen, general_tab, screen_tab (Ekran), processes_tab, files_tab + file_actions + transfers_sheet, power/audio/system bölümleri, android_controls_section
   l10n.yaml                         # gen-l10n ayarları
   test/fakes.dart                   # sahte depo/keşif/kapı + test uygulaması
   test/fake_admin.dart              # AdminGateway sahtesi: çağrıları kaydeder, olay yayınlar
@@ -102,6 +103,15 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 - `kW3cCodes` / `w3cCode(PhysicalKeyboardKey)`: ajanın tuş tablosuyla aynı 116 tuş (26 harf, 10 rakam, 10 numpad rakamı, F1–F24, 46 özel); tabloda olmayan tuş null (gönderilmez).
 - Test: `test/screen_input_test.dart` (dokunma kipleri, letterbox, tuşlar, `protocol/vectors/input/*.json` ile aynı kodlama).
 
+### Ekran yayını ve uzaktan kontrol (`lib/src/screen/`, Faz 5)
+- `AgentSession.screen*` (`screenMonitors/Start/Answer/Configure/Elevate/Stop`, `screenEvents`) → `rc_core` `ScreenClient`.
+- `ScreenPeer` (soyut): `answer(teklif)` → cevap SDP (trickle yok, aday toplama ≤ 3 sn), `view()`, `send(InputEvent)`, `stats` (saniyede bir `ScreenStats{fps, latencyMs}`), `state` (`PeerState`), `close`. Gerçeği `WebRtcScreenPeer` (`flutter_webrtc`; ICE sunucusu yok; `input` DataChannel'ı ajan açar; video `contain`). `screenPeerFactoryProvider` testte sahtesiyle değişir. `latencyMs(...)` = RTT/2 + titreşim tamponu/kare + çözme/kare — yakalama ve kodlama dahil değil.
+- `screenSessionProvider(deviceId)` (`ScreenSessionNotifier`, autoDispose): evreler `idle → connecting → live → stopped/error`; `start` (teklif → eş cevabı → `screen.answer`), `configure`, `elevate` (hata çağırana fırlar), `dismissElevation`, `send`, `stop([neden])` (önce `ReleaseAll`, sonra `screen.stop`). Olaylar: `screen.stopped` → `stopped` (ajana `stop` gönderilmez); `desktopChanged` → `secure`; `elevationRequired` → `elevation` (onaylıysa yok sayılır); `elevated` → `approved`. Eş `failed/closed` → `ice` nedeniyle durur.
+- `ScreenTab` (panelde yalnız `screen.view` `available` ise; Genel'den sonra): birden çok monitör varsa seçim, kalite (Düşük/Orta/Yüksek), "Yayını başlat" → `ScreenViewScreen` (tam ekran); dönünce durma nedeni metni (`describeStopReason`).
+- `ScreenViewScreen`: üst çubuk (monitör, kalite, Doğrudan/Touchpad, klavye, "30 fps · 42 ms", Durdur); `Listener` dokunmayı `TouchToPcMapper`'a (uzun basma için 100 ms tik), fare/kalemi `PointerToPcMapper`'a verir; donanım klavyesi `w3cCode` ile; `SpecialKeysBar` + `StickyModifiers` (tek dokunuş: bir sonraki tuş; 350 ms içinde çift: kilit, tuş PC'de basılı kalır); gizli `TextField` (görünmez yer tutucu karakterle: metin → `InputText` 64 karakterlik parçalar, silme → `Backspace`, satır sonu → `Enter`; değiştirici etkinken tek harf/rakam `KeyX`/`DigitN` kısayolu). Güvenli masaüstü + onaysız → video yerine açıklama ve "Onay ver". `elevationRequired` ilk gelişte onay penceresini kendisi açar, sonrakilerde bant. `AppLifecycleState.paused` → `ReleaseAll` + `stop('paused')`.
+- `showElevationDialog`: `password` (gizli alan, hata metinleri: kalan deneme / "4 dk 40 sn" kilit / reddedildi / zaman aşımı; alan kapanınca temizlenir) veya `prompt` (60 sn geri sayım, `screen.elevate` sonucu bekler). Vazgeçme/ret → bant "Yönetici kontrolü için onay gerekli · <neden>".
+- Test: `test/screen_view_test.dart` (sahte `FakeScreenPeer` ve `FakeAgentSession` ekran metotları).
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -123,3 +133,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-17 | Faz 4 / Task 12 | CPU yüzdesi yokken "—" (`cpuCores`; `cpuDetail` kalktı), `pictures` kök simgesi; Task 11'de eklenen mobil ajan/izin metinleri (`agentSwitchTitle`, `agentRunning`, `agentStopped`, `permissionsTitle`, `perm*`) |
 | 2026-12-17 | Faz 4 / Task 13 | Android kumanda paneli (`AndroidControlsSection`, `audioStreamsProvider`, `ringerModeProvider`, `AgentSession` Android metotları), `PowerSection(hideUnsupported)`, `no_permission` gerekçesi, pil sıcaklığı/sağlığı ve model; `fs.recycle` yoksa doğrudan kalıcı silme (Task 14'te ADR-0026'ya göre iki onaylı); kaldırılan süren indirmenin yarım dosyası tutamaç bitince silinir |
 | 2026-12-18 | Faz 5 / Task 11 | Giriş eşleme katmanı (`lib/src/screen/input/`): `InputEvent` (§10), `mapperFor`, `TouchToPcMapper` (doğrudan / touchpad), `PointerToPcMapper`, `kW3cCodes` / `w3cCode` |
+| 2026-12-18 | Faz 5 / Task 12 | Ekran yayını: `AgentSession.screen*`, `ScreenPeer` / `WebRtcScreenPeer` (`flutter_webrtc`), `screenSessionProvider`, Ekran sekmesi, `ScreenViewScreen`, özel tuş çubuğu, yönetici onayı penceresi, istatistikler |

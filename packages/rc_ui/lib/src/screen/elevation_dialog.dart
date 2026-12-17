@@ -1,0 +1,184 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../l10n/rc_localizations.dart';
+import '../screens/error_text.dart';
+
+/// Onay hatasının kullanıcı metni.
+String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
+  RcRemoteException(reason: 'bad_password', remainingAttempts: final int n) =>
+    l10n.elevationBadPassword(n),
+  RcRemoteException(reason: 'locked_out', retryAfter: final int s) =>
+    l10n.elevationLockedOut(s ~/ 60, s % 60),
+  RcRemoteException(reason: 'rejected') => l10n.elevationRejected,
+  RcRemoteException(reason: 'timeout') => l10n.elevationTimeout,
+  RcRemoteException(reason: 'no_session') => l10n.elevationNoSession,
+  _ => describeActionError(l10n, e),
+};
+
+/// Yönetici onayı penceresi. Onaylanırsa true; vazgeçilir ya da reddedilirse false
+/// (ikinci değer: son hata metni, bant için).
+Future<(bool, String?)> showElevationDialog(
+  BuildContext context, {
+  required ElevationMethod method,
+  required Future<void> Function(String? password) elevate,
+}) async {
+  final r = await showDialog<(bool, String?)>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => method == ElevationMethod.prompt
+        ? _PromptDialog(elevate: elevate)
+        : _PasswordDialog(elevate: elevate),
+  );
+  return r ?? (false, null);
+}
+
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog({required this.elevate});
+  final Future<void> Function(String? password) elevate;
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _ctl = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _ctl.clear(); // parola bellekte kalmasın
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy || _ctl.text.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final l10n = RcLocalizations.of(context);
+    try {
+      await widget.elevate(_ctl.text);
+      if (mounted) Navigator.of(context).pop((true, null));
+    } catch (e) {
+      if (!mounted) return;
+      _ctl.clear();
+      setState(() {
+        _busy = false;
+        _error = describeElevationError(l10n, e);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.elevationTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.elevationPasswordBody),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('elevationPassword'),
+            controller: _ctl,
+            obscureText: true,
+            autofocus: true,
+            enableSuggestions: false,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: l10n.elevationPasswordLabel,
+              errorText: _error,
+              errorMaxLines: 3,
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () => Navigator.of(context).pop((false, _error)),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(l10n.elevationConfirm),
+        ),
+      ],
+    );
+  }
+}
+
+class _PromptDialog extends StatefulWidget {
+  const _PromptDialog({required this.elevate});
+  final Future<void> Function(String? password) elevate;
+
+  @override
+  State<_PromptDialog> createState() => _PromptDialogState();
+}
+
+class _PromptDialogState extends State<_PromptDialog> {
+  static const total = 60;
+  int _left = total;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (_left > 0) setState(() => _left--);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _run());
+  }
+
+  Future<void> _run() async {
+    final l10n = RcLocalizations.of(context);
+    try {
+      await widget.elevate(null);
+      if (mounted) Navigator.of(context).pop((true, null));
+    } catch (e) {
+      if (mounted) {
+        Navigator.of(context).pop((false, describeElevationError(l10n, e)));
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.elevationTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(l10n.elevationPromptBody),
+          const SizedBox(height: 16),
+          LinearProgressIndicator(value: _left / total),
+          const SizedBox(height: 8),
+          Text(l10n.elevationWaiting(_left)),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop((false, null)),
+          child: Text(l10n.cancel),
+        ),
+      ],
+    );
+  }
+}

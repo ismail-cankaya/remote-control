@@ -1530,6 +1530,252 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Öğeler geri alınamayacak biçimde silinecek.'**
   String get filesPermanentNoBinBody;
+
+  /// Panel: ekran yayını sekmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran'**
+  String get panelScreenTab;
+
+  /// Monitör seçeneği
+  ///
+  /// In tr, this message translates to:
+  /// **'Monitör {n} · {width}×{height}'**
+  String screenMonitorLabel(int n, int width, int height);
+
+  /// Birincil monitör etiketi
+  ///
+  /// In tr, this message translates to:
+  /// **'birincil'**
+  String get screenPrimary;
+
+  /// Monitör seçici etiketi
+  ///
+  /// In tr, this message translates to:
+  /// **'Monitör'**
+  String get screenMonitor;
+
+  /// Kalite seçici etiketi
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalite'**
+  String get screenQuality;
+
+  /// Kalite: 2 Mbit/sn
+  ///
+  /// In tr, this message translates to:
+  /// **'Düşük'**
+  String get screenQualityLow;
+
+  /// Kalite: 4 Mbit/sn
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta'**
+  String get screenQualityMedium;
+
+  /// Kalite: 8 Mbit/sn
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüksek'**
+  String get screenQualityHigh;
+
+  /// Ekran sekmesi: yayını başlat düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayını başlat'**
+  String get screenStart;
+
+  /// Ekran görünümü: yayını durdur
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get screenStop;
+
+  /// Yayın kurulurken
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanılıyor…'**
+  String get screenConnecting;
+
+  /// Kare hızı ve tahmini gecikme
+  ///
+  /// In tr, this message translates to:
+  /// **'{fps} fps · {ms} ms'**
+  String screenStats(int fps, int ms);
+
+  /// Dokunma kipi: parmak neredeyse imleç orada
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrudan'**
+  String get screenModeDirect;
+
+  /// Dokunma kipi: ekran dokunmatik yüzey
+  ///
+  /// In tr, this message translates to:
+  /// **'Touchpad'**
+  String get screenModeTouchpad;
+
+  /// Yazılım klavyesini aç
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavye'**
+  String get screenKeyboard;
+
+  /// Ekran sekmesi açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'nin ekranını görüntüleyin ve fare ile klavyeyi uzaktan kullanın.'**
+  String get screenTabHint;
+
+  /// Onaysızken güvenli masaüstü görüntüsü yerine
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de güvenli masaüstü açık (UAC sorusu ya da kilit ekranı). Görmek ve kontrol etmek için yönetici onayı gerekli.'**
+  String get screenSecureDesktop;
+
+  /// Onay reddedildi/verilmedi bandı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici kontrolü için onay gerekli'**
+  String get screenElevationNeeded;
+
+  /// elevated_window nedeni
+  ///
+  /// In tr, this message translates to:
+  /// **'Öndeki pencere yönetici olarak çalışıyor; kontrol için onay gerekli.'**
+  String get screenElevatedWindow;
+
+  /// Yönetici onayı isteme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay ver'**
+  String get screenElevate;
+
+  /// Onay penceresi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici kontrolü'**
+  String get elevationTitle;
+
+  /// Parola yöntemi açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de oturum açmış kullanıcının Windows parolasını girin. Parola saklanmaz.'**
+  String get elevationPasswordBody;
+
+  /// Parola alanı
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows parolası'**
+  String get elevationPasswordLabel;
+
+  /// Parolayı gönder
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get elevationConfirm;
+
+  /// Yanlış parola
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola yanlış. Kalan deneme: {remaining}'**
+  String elevationBadPassword(int remaining);
+
+  /// Parola kilidi
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla hatalı deneme. {minutes} dk {seconds} sn sonra yeniden deneyin.'**
+  String elevationLockedOut(int minutes, int seconds);
+
+  /// PC'de onay yöntemi açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'nin başındaki kişi soruya \"Evet\" demeli.'**
+  String get elevationPromptBody;
+
+  /// Geri sayım
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de onay bekleniyor… {seconds} sn'**
+  String elevationWaiting(int seconds);
+
+  /// Onay reddedildi
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de reddedildi'**
+  String get elevationRejected;
+
+  /// 60 sn'de yanıt yok
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de yanıt verilmedi'**
+  String get elevationTimeout;
+
+  /// prompt yönteminde kullanıcı oturumu yok
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de oturum açık değil'**
+  String get elevationNoSession;
+
+  /// screen.start busy
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir ekran yayını sürüyor'**
+  String get screenErrBusy;
+
+  /// screen.start unsupported
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda ekran yayını kullanılamıyor'**
+  String get screenErrUnsupported;
+
+  /// screen.start internal
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de görüntü kodlayıcısı açılamadı'**
+  String get screenErrEncoder;
+
+  /// Durma nedeni: client
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayın durduruldu'**
+  String get screenStopClient;
+
+  /// Durma nedeni: connection
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu'**
+  String get screenStopConnection;
+
+  /// Durma nedeni: ice
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü bağlantısı koptu'**
+  String get screenStopIce;
+
+  /// Durma nedeni: session_change
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de oturum değişti'**
+  String get screenStopSession;
+
+  /// Durma nedeni: helper_exit
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'deki ekran yardımcısı kapandı'**
+  String get screenStopHelper;
+
+  /// Uygulama arka plana geçti
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama arka plana geçtiği için yayın durdu'**
+  String get screenStopPaused;
+
+  /// Durma nedeni: error ya da bilinmeyen
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayın bir hata nedeniyle durdu'**
+  String get screenStopError;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

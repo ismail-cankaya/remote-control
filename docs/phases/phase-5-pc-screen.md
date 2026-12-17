@@ -542,7 +542,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - **Güvenli masaüstü:** onaysızken video yerine açıklama gösterilir.
   - **Kapanış:** yayın durunca nedeni gösterilip sekmeye dönülür. Uygulama arka plana geçince yayın durur (`AppLifecycleState.paused`), giderken `ReleaseAll` gönderilir.
 
-- [ ] **Adım 1: Başarısız testler** (sahte `ScreenPeer`, sahte `ScreenClient`):
+- [x] **Adım 1: Başarısız testler** (sahte `ScreenPeer`, sahte `ScreenClient`):
   - `screen tab hidden without screen.view`;
   - `start shows live view and stats` — `fps 30 · 42 ms`;
   - `touch tap sends move and click` — sahte eşin aldığı olaylar;
@@ -554,8 +554,8 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - `prompt method shows waiting countdown`;
   - `stopped event returns to tab with reason`;
   - `app paused stops stream and releases keys`.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `flutter test` ve `flutter analyze` (rc_ui, desktop-app, mobile-app) PASS.
-- [ ] **Adım 5: Commit** — `feat(rc_ui): ekran görünümü ve uzaktan kontrol`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `flutter test` ve `flutter analyze` (rc_ui, desktop-app, mobile-app) PASS.
+- [x] **Adım 5: Commit** — `feat(rc_ui): ekran görünümü ve uzaktan kontrol`.
 
 ### Task 13: "Bu cihaz" onay yöntemi ayarı; uygulamaların bağlanması
 

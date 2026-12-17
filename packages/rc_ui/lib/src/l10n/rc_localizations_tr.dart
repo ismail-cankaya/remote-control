@@ -811,4 +811,143 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get filesPermanentNoBinBody =>
       'Öğeler geri alınamayacak biçimde silinecek.';
+
+  @override
+  String get panelScreenTab => 'Ekran';
+
+  @override
+  String screenMonitorLabel(int n, int width, int height) {
+    return 'Monitör $n · $width×$height';
+  }
+
+  @override
+  String get screenPrimary => 'birincil';
+
+  @override
+  String get screenMonitor => 'Monitör';
+
+  @override
+  String get screenQuality => 'Kalite';
+
+  @override
+  String get screenQualityLow => 'Düşük';
+
+  @override
+  String get screenQualityMedium => 'Orta';
+
+  @override
+  String get screenQualityHigh => 'Yüksek';
+
+  @override
+  String get screenStart => 'Yayını başlat';
+
+  @override
+  String get screenStop => 'Durdur';
+
+  @override
+  String get screenConnecting => 'Bağlanılıyor…';
+
+  @override
+  String screenStats(int fps, int ms) {
+    return '$fps fps · $ms ms';
+  }
+
+  @override
+  String get screenModeDirect => 'Doğrudan';
+
+  @override
+  String get screenModeTouchpad => 'Touchpad';
+
+  @override
+  String get screenKeyboard => 'Klavye';
+
+  @override
+  String get screenTabHint =>
+      'PC\'nin ekranını görüntüleyin ve fare ile klavyeyi uzaktan kullanın.';
+
+  @override
+  String get screenSecureDesktop =>
+      'PC\'de güvenli masaüstü açık (UAC sorusu ya da kilit ekranı). Görmek ve kontrol etmek için yönetici onayı gerekli.';
+
+  @override
+  String get screenElevationNeeded => 'Yönetici kontrolü için onay gerekli';
+
+  @override
+  String get screenElevatedWindow =>
+      'Öndeki pencere yönetici olarak çalışıyor; kontrol için onay gerekli.';
+
+  @override
+  String get screenElevate => 'Onay ver';
+
+  @override
+  String get elevationTitle => 'Yönetici kontrolü';
+
+  @override
+  String get elevationPasswordBody =>
+      'PC\'de oturum açmış kullanıcının Windows parolasını girin. Parola saklanmaz.';
+
+  @override
+  String get elevationPasswordLabel => 'Windows parolası';
+
+  @override
+  String get elevationConfirm => 'Onayla';
+
+  @override
+  String elevationBadPassword(int remaining) {
+    return 'Parola yanlış. Kalan deneme: $remaining';
+  }
+
+  @override
+  String elevationLockedOut(int minutes, int seconds) {
+    return 'Çok fazla hatalı deneme. $minutes dk $seconds sn sonra yeniden deneyin.';
+  }
+
+  @override
+  String get elevationPromptBody =>
+      'PC\'nin başındaki kişi soruya \"Evet\" demeli.';
+
+  @override
+  String elevationWaiting(int seconds) {
+    return 'PC\'de onay bekleniyor… $seconds sn';
+  }
+
+  @override
+  String get elevationRejected => 'PC\'de reddedildi';
+
+  @override
+  String get elevationTimeout => 'PC\'de yanıt verilmedi';
+
+  @override
+  String get elevationNoSession => 'PC\'de oturum açık değil';
+
+  @override
+  String get screenErrBusy => 'Başka bir ekran yayını sürüyor';
+
+  @override
+  String get screenErrUnsupported =>
+      'Bu bilgisayarda ekran yayını kullanılamıyor';
+
+  @override
+  String get screenErrEncoder => 'PC\'de görüntü kodlayıcısı açılamadı';
+
+  @override
+  String get screenStopClient => 'Yayın durduruldu';
+
+  @override
+  String get screenStopConnection => 'Bağlantı koptu';
+
+  @override
+  String get screenStopIce => 'Görüntü bağlantısı koptu';
+
+  @override
+  String get screenStopSession => 'PC\'de oturum değişti';
+
+  @override
+  String get screenStopHelper => 'PC\'deki ekran yardımcısı kapandı';
+
+  @override
+  String get screenStopPaused => 'Uygulama arka plana geçtiği için yayın durdu';
+
+  @override
+  String get screenStopError => 'Yayın bir hata nedeniyle durdu';
 }

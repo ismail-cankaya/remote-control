@@ -1,0 +1,535 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../l10n/rc_localizations.dart';
+import 'elevation_dialog.dart';
+import 'input/input_event.dart';
+import 'input/key_codes.dart';
+import 'input/pointer_to_pc.dart';
+import 'input/touch_to_pc.dart';
+import 'screen_session.dart';
+import 'special_keys_bar.dart';
+import 'stats_overlay.dart';
+
+/// Yazılım klavyesi alanındaki görünmez yer tutucu: silme tuşu onu siler.
+const _sentinel = '​';
+
+/// Durma nedeninin kullanıcı metni.
+String describeStopReason(RcLocalizations l10n, String? reason) =>
+    switch (reason) {
+      'client' => l10n.screenStopClient,
+      'connection' => l10n.screenStopConnection,
+      'ice' => l10n.screenStopIce,
+      'session_change' => l10n.screenStopSession,
+      'helper_exit' => l10n.screenStopHelper,
+      kStopPaused => l10n.screenStopPaused,
+      _ => l10n.screenStopError,
+    };
+
+/// Yayın başlatma hatasının kullanıcı metni.
+String describeScreenError(RcLocalizations l10n, Object e) => switch (e) {
+  RcRemoteException(reason: 'busy') => l10n.screenErrBusy,
+  RcRemoteException(reason: 'unsupported') => l10n.screenErrUnsupported,
+  RcRemoteException(code: 'internal') => l10n.screenErrEncoder,
+  _ => describeElevationError(l10n, e),
+};
+
+/// Tam ekran uzaktan görünüm ve kontrol. Yayın durunca nedeniyle (String) kapanır.
+class ScreenViewScreen extends ConsumerStatefulWidget {
+  const ScreenViewScreen({
+    super.key,
+    required this.deviceId,
+    this.monitor = 0,
+    this.quality = ScreenQuality.medium,
+    this.monitors = const [],
+  });
+  final String deviceId;
+  final int monitor;
+  final ScreenQuality quality;
+  final List<MonitorInfo> monitors;
+
+  @override
+  ConsumerState<ScreenViewScreen> createState() => _ScreenViewScreenState();
+}
+
+class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
+    with WidgetsBindingObserver {
+  late final StickyModifiers _mods = StickyModifiers(_send);
+  late TouchToPcMapper _touch = TouchToPcMapper(mode: TouchMode.direct);
+  final _pointer = PointerToPcMapper();
+  final _kbCtl = TextEditingController(text: _sentinel);
+  final _kbFocus = FocusNode();
+  final _videoFocus = FocusNode();
+  bool _popped = false;
+  bool _dialogOpen = false;
+  bool _autoShown = false;
+  String? _banner;
+
+  // Uzun basma için sanal saat: son dokunuşun zamanı + geçen tikler.
+  Timer? _tick;
+  Duration _downAt = Duration.zero;
+  int _ticks = 0;
+  final _mouseButtons = <int, int>{};
+
+  ScreenSessionNotifier get _n =>
+      ref.read(screenSessionProvider(widget.deviceId).notifier);
+
+  void _send(InputEvent e) => _n.send(e);
+  void _sendAll(List<InputEvent> es) => es.forEach(_send);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _n.start(monitor: widget.monitor, quality: widget.quality),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.paused) {
+      _mods.releaseAll();
+      unawaited(_n.stop(kStopPaused));
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _tick?.cancel();
+    _kbCtl.dispose();
+    _kbFocus.dispose();
+    _videoFocus.dispose();
+    _mods.dispose();
+    super.dispose();
+  }
+
+  // --- işaretçi ---
+
+  void _onDown(PointerDownEvent e) {
+    _videoFocus.requestFocus();
+    if (e.kind == PointerDeviceKind.touch) {
+      _sendAll(_touch.down(e.pointer, e.localPosition, e.timeStamp));
+      _downAt = e.timeStamp;
+      _ticks = 0;
+      _tick ??= Timer.periodic(const Duration(milliseconds: 100), (_) {
+        _ticks++;
+        _sendAll(_touch.tick(_downAt + Duration(milliseconds: 100 * _ticks)));
+      });
+      return;
+    }
+    _sendAll(_pointer.move(e.localPosition));
+    _mouseButtons[e.pointer] = e.buttons;
+    _sendAll(_buttons(0, e.buttons));
+  }
+
+  void _onMove(PointerMoveEvent e) {
+    if (e.kind == PointerDeviceKind.touch) {
+      _sendAll(_touch.move(e.pointer, e.localPosition, e.timeStamp));
+      return;
+    }
+    _sendAll(_pointer.move(e.localPosition));
+    final prev = _mouseButtons[e.pointer] ?? 0;
+    if (prev != e.buttons) {
+      _sendAll(_buttons(prev, e.buttons));
+      _mouseButtons[e.pointer] = e.buttons;
+    }
+  }
+
+  void _onUp(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.touch) {
+      _sendAll(_touch.up(e.pointer, e.timeStamp));
+      if (e is PointerUpEvent || e is PointerCancelEvent) {
+        // Başka parmak kalmadıysa tik durur.
+        _tick?.cancel();
+        _tick = null;
+      }
+      return;
+    }
+    final prev = _mouseButtons.remove(e.pointer) ?? 0;
+    _sendAll(_buttons(prev, 0));
+  }
+
+  List<InputEvent> _buttons(int prev, int now) => [
+    for (final (bit, b) in const [
+      (kPrimaryButton, PcButton.left),
+      (kSecondaryButton, PcButton.right),
+      (kMiddleMouseButton, PcButton.middle),
+    ])
+      if ((prev & bit) != (now & bit)) InputButton(b, (now & bit) != 0),
+  ];
+
+  void _onSignal(PointerSignalEvent e) {
+    if (e is PointerScrollEvent) _sendAll(_pointer.scroll(e.scrollDelta));
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    final code = w3cCode(e.physicalKey);
+    if (code == null) return KeyEventResult.ignored;
+    if (e is KeyDownEvent || e is KeyRepeatEvent) {
+      _send(InputKey(code, true));
+    } else if (e is KeyUpEvent) {
+      _send(InputKey(code, false));
+    }
+    return KeyEventResult.handled;
+  }
+
+  // --- yazılım klavyesi ---
+
+  void _onSoftText(String v) {
+    if (v == _sentinel) return;
+    if (v.isEmpty) {
+      _mods.press('Backspace');
+    } else {
+      final text = v.replaceAll(_sentinel, '');
+      for (final part in text.split('\n').indexed) {
+        if (part.$1 > 0) _mods.press('Enter');
+        _typeText(part.$2);
+      }
+    }
+    _kbCtl.value = const TextEditingValue(
+      text: _sentinel,
+      selection: TextSelection.collapsed(offset: 1),
+    );
+  }
+
+  void _typeText(String text) {
+    if (text.isEmpty) return;
+    // Değiştirici etkinken harf ve rakam kısayol olarak (Ctrl+C) gider.
+    if (_mods.anyActive && text.length == 1) {
+      final c = text.toUpperCase();
+      final code = RegExp(r'^[A-Z]$').hasMatch(c)
+          ? 'Key$c'
+          : RegExp(r'^[0-9]$').hasMatch(c)
+          ? 'Digit$c'
+          : null;
+      if (code != null) {
+        _mods.press(code);
+        return;
+      }
+    }
+    final runes = text.runes.toList();
+    for (var i = 0; i < runes.length; i += 64) {
+      _send(
+        InputText(
+          String.fromCharCodes(
+            runes.sublist(i, i + 64 > runes.length ? runes.length : i + 64),
+          ),
+        ),
+      );
+    }
+  }
+
+  // --- onay ---
+
+  Future<void> _askElevation(ElevationMethod method) async {
+    if (_dialogOpen) return;
+    _dialogOpen = true;
+    final (ok, err) = await showElevationDialog(
+      context,
+      method: method,
+      elevate: (pw) => _n.elevate(password: pw),
+    );
+    _dialogOpen = false;
+    if (!mounted) return;
+    if (!ok) _n.dismissElevation();
+    setState(() => _banner = ok ? null : (err ?? ''));
+  }
+
+  void _stop() {
+    _mods.releaseAll();
+    unawaited(_n.stop());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final st = ref.watch(screenSessionProvider(widget.deviceId));
+    ref.listen(screenSessionProvider(widget.deviceId), (prev, next) {
+      if (next.phase == ScreenPhase.stopped && !_popped) {
+        _popped = true;
+        Navigator.of(context).pop(next.stopReason);
+      }
+      final need = next.elevation;
+      if (need != null && prev?.elevation == null && !_autoShown) {
+        _autoShown = true;
+        unawaited(_askElevation(need.method));
+      } else if (need != null && prev?.elevation == null) {
+        setState(() => _banner ??= '');
+      }
+      if (next.approved && !(prev?.approved ?? false)) {
+        setState(() => _banner = null);
+      }
+    });
+    final method = st.elevation?.method ?? ElevationMethod.password;
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !_popped) {
+          _popped = true;
+          _stop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Column(
+            children: [
+              _TopBar(
+                st: st,
+                monitors: widget.monitors,
+                touchMode: _touch.mode,
+                onMode: (m) =>
+                    setState(() => _touch = TouchToPcMapper(mode: m)),
+                onKeyboard: () {
+                  _kbFocus.requestFocus();
+                  SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+                },
+                onMonitor: (m) => _n.configure(monitor: m),
+                onQuality: (q) => _n.configure(quality: q),
+                onStop: _stop,
+              ),
+              if (_banner != null)
+                MaterialBanner(
+                  content: Text(
+                    [
+                      l10n.screenElevationNeeded,
+                      if (_banner!.isNotEmpty) _banner!,
+                    ].join(' · '),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => _askElevation(method),
+                      child: Text(l10n.screenElevate),
+                    ),
+                  ],
+                ),
+              Expanded(child: _video(context, st, l10n, method)),
+              SpecialKeysBar(mods: _mods),
+              // Görünmez yazılım klavyesi alanı.
+              SizedBox(
+                height: 1,
+                child: Opacity(
+                  opacity: 0,
+                  child: TextField(
+                    key: const Key('softKeyboard'),
+                    controller: _kbCtl,
+                    focusNode: _kbFocus,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    keyboardType: TextInputType.multiline,
+                    maxLines: null,
+                    onChanged: _onSoftText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _video(
+    BuildContext context,
+    ScreenViewState st,
+    RcLocalizations l10n,
+    ElevationMethod method,
+  ) {
+    final white = Theme.of(context).textTheme.bodyLarge
+        ?.copyWith(color: Colors.white);
+    if (st.phase == ScreenPhase.error) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            describeScreenError(l10n, st.error!),
+            style: white,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    final peer = _n.peer;
+    if (st.phase == ScreenPhase.connecting || peer == null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 12),
+            Text(l10n.screenConnecting, style: white),
+          ],
+        ),
+      );
+    }
+    if (st.secure && !st.approved) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.admin_panel_settings,
+                color: Colors.white,
+                size: 48,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.screenSecureDesktop,
+                style: white,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => _askElevation(method),
+                child: Text(l10n.screenElevate),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final offer = st.offer;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final video = Size(
+          (offer?.width ?? 16).toDouble(),
+          (offer?.height ?? 9).toDouble(),
+        );
+        _touch.setViewport(c.biggest, video);
+        _pointer.setViewport(c.biggest, video);
+        return Focus(
+          focusNode: _videoFocus,
+          onKeyEvent: _onKey,
+          child: Listener(
+            key: const Key('screenVideo'),
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _onDown,
+            onPointerMove: _onMove,
+            onPointerHover: (e) => _sendAll(_pointer.move(e.localPosition)),
+            onPointerUp: _onUp,
+            onPointerCancel: _onUp,
+            onPointerSignal: _onSignal,
+            child: SizedBox.expand(child: peer.view()),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.st,
+    required this.monitors,
+    required this.touchMode,
+    required this.onMode,
+    required this.onKeyboard,
+    required this.onMonitor,
+    required this.onQuality,
+    required this.onStop,
+  });
+  final ScreenViewState st;
+  final List<MonitorInfo> monitors;
+  final TouchMode touchMode;
+  final ValueChanged<TouchMode> onMode;
+  final VoidCallback onKeyboard;
+  final ValueChanged<int> onMonitor;
+  final ValueChanged<ScreenQuality> onQuality;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return Material(
+      color: Colors.black87,
+      child: IconTheme(
+        data: const IconThemeData(color: Colors.white),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              if (monitors.length > 1)
+                PopupMenuButton<int>(
+                  tooltip: l10n.screenMonitor,
+                  icon: const Icon(Icons.monitor),
+                  onSelected: onMonitor,
+                  itemBuilder: (_) => [
+                    for (final m in monitors)
+                      CheckedPopupMenuItem(
+                        value: m.index,
+                        checked: m.index == st.monitor,
+                        child: Text(
+                          l10n.screenMonitorLabel(
+                            m.index + 1,
+                            m.width,
+                            m.height,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              PopupMenuButton<ScreenQuality>(
+                tooltip: l10n.screenQuality,
+                icon: const Icon(Icons.high_quality),
+                onSelected: onQuality,
+                itemBuilder: (_) => [
+                  for (final q in ScreenQuality.values)
+                    CheckedPopupMenuItem(
+                      value: q,
+                      checked: q == st.quality,
+                      child: Text(qualityLabel(l10n, q)),
+                    ),
+                ],
+              ),
+              IconButton(
+                tooltip: touchMode == TouchMode.direct
+                    ? l10n.screenModeDirect
+                    : l10n.screenModeTouchpad,
+                icon: Icon(
+                  touchMode == TouchMode.direct ? Icons.touch_app : Icons.mouse,
+                ),
+                onPressed: () => onMode(
+                  touchMode == TouchMode.direct
+                      ? TouchMode.touchpad
+                      : TouchMode.direct,
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.screenKeyboard,
+                icon: const Icon(Icons.keyboard),
+                onPressed: onKeyboard,
+              ),
+              StatsOverlay(stats: st.stats),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: onStop,
+                icon: const Icon(
+                  Icons.stop_circle_outlined,
+                  color: Colors.redAccent,
+                ),
+                label: Text(
+                  l10n.screenStop,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String qualityLabel(RcLocalizations l10n, ScreenQuality q) => switch (q) {
+  ScreenQuality.low => l10n.screenQualityLow,
+  ScreenQuality.medium => l10n.screenQualityMedium,
+  ScreenQuality.high => l10n.screenQualityHigh,
+};

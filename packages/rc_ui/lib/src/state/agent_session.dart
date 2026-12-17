@@ -46,16 +46,33 @@ abstract class AgentSession {
     bool permanent = false,
   });
   String fsJoin(String dir, String name);
+
+  // Ekran yayını (protocol/README.md §5.10)
+  Future<List<MonitorInfo>> screenMonitors();
+  Future<ScreenOffer> screenStart({
+    int monitor = 0,
+    ScreenQuality quality = ScreenQuality.medium,
+  });
+  Future<void> screenAnswer(String sdp);
+  Future<ScreenConfig> screenConfigure({int? monitor, ScreenQuality? quality});
+  Future<void> screenElevate({String? password});
+  Future<void> screenStop();
+  Stream<ScreenEvent> get screenEvents;
+
   Future<void> close();
 }
 
 /// `rc_core` bağlantısı üzerinde gerçek uygulama.
 class RcAgentSession implements AgentSession {
-  RcAgentSession(this._c, this.info) : _pc = PcControl(_c), _fs = FsClient(_c);
+  RcAgentSession(this._c, this.info)
+    : _pc = PcControl(_c),
+      _fs = FsClient(_c),
+      _screen = ScreenClient(_c);
 
   final RcConnection _c;
   final PcControl _pc;
   final FsClient _fs;
+  final ScreenClient _screen;
   @override
   final DeviceInfo info;
 
@@ -126,6 +143,27 @@ class RcAgentSession implements AgentSession {
   }) => _fs.delete(paths, permanent: permanent);
   @override
   String fsJoin(String dir, String name) => _fs.join(dir, name);
+  @override
+  Future<List<MonitorInfo>> screenMonitors() => _screen.monitors();
+  @override
+  Future<ScreenOffer> screenStart({
+    int monitor = 0,
+    ScreenQuality quality = ScreenQuality.medium,
+  }) => _screen.start(monitor: monitor, quality: quality);
+  @override
+  Future<void> screenAnswer(String sdp) => _screen.answer(sdp);
+  @override
+  Future<ScreenConfig> screenConfigure({
+    int? monitor,
+    ScreenQuality? quality,
+  }) => _screen.configure(monitor: monitor, quality: quality);
+  @override
+  Future<void> screenElevate({String? password}) =>
+      _screen.elevate(password: password);
+  @override
+  Future<void> screenStop() => _screen.stop();
+  @override
+  Stream<ScreenEvent> get screenEvents => _screen.events;
   @override
   Future<void> close() => _c.close();
 }

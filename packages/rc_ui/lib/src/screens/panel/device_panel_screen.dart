@@ -5,13 +5,14 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/panel_providers.dart';
 import '../../state/providers.dart';
+import '../../screen/screen_tab.dart';
 import '../error_text.dart';
 import 'files_tab.dart';
 import 'general_tab.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart';
 
-/// Eşleşmiş bir ajanın kontrol paneli (Genel, İşlemler, Dosyalar; bağlantı panel açıkken kalır).
+/// Eşleşmiş bir ajanın kontrol paneli (Genel, Ekran, İşlemler, Dosyalar; bağlantı panel açıkken kalır).
 class DevicePanelScreen extends ConsumerWidget {
   const DevicePanelScreen({super.key, required this.agent});
   final PairedAgent agent;
@@ -44,8 +45,11 @@ class DevicePanelScreen extends ConsumerWidget {
         caps?.of(Cap.processList) == CapabilityState.available;
     // Dosyalar sekmesi yalnız ajan `fs.read` sunuyorsa.
     final showFiles = caps?.of(Cap.fsRead) == CapabilityState.available;
+    // Ekran sekmesi yalnız ajan `screen.view` sunuyorsa (Faz 5: Windows).
+    final showScreen = caps?.of(Cap.screenView) == CapabilityState.available;
     final tabs = [
       Tab(text: l10n.panelGeneralTab),
+      if (showScreen) Tab(text: l10n.panelScreenTab),
       if (showProcesses) Tab(text: l10n.panelProcessesTab),
       if (showFiles) Tab(text: l10n.panelFilesTab),
     ];
@@ -68,6 +72,7 @@ class DevicePanelScreen extends ConsumerWidget {
           AsyncData() => TabBarView(
             children: [
               GeneralTab(agent: agent),
+              if (showScreen) ScreenTab(deviceId: agent.deviceId),
               if (showProcesses)
                 ProcessesTab(deviceId: agent.deviceId, caps: caps),
               if (showFiles) FilesTab(agent: agent, caps: caps),
