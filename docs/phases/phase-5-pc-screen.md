@@ -262,14 +262,14 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - `type MediaReader struct`: `Next() (kind byte, payload []byte, err error)`; çerçeve > 1 MiB → hata.
 - `ipc.ListenMedia(name string)` / `ipc.DialMedia(name string)` — aynı PID ve Session 0 doğrulaması.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `TestNotifyReachesHandlerWithoutReply` — yardımcı tarafı yanıt yazmaz;
   - `TestCallUsesContextDeadline` — 6 sn'lik ctx ile 5,5 sn'de yanıt → başarı;
   - `TestMediaRoundTrip` — video ve olay çerçeveleri sırayla;
   - `TestMediaRejectsOversizedFrame`;
   - `TestSystemOnlyDACL` — SDDL dizgisi.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/ipc` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): IPC bildirimleri ve medya borusu`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/ipc` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): IPC bildirimleri ve medya borusu`.
 
 ### Task 5: Giriş — olay ayrıştırma, tuş tablosu, koordinatlar, basılı tuş takibi
 

@@ -32,33 +32,43 @@ type ServerInfo struct {
 // Dial boruya bağlanır ve checkServer ile sunucuyu doğrular (üretimde
 // ServerInSession0). PID ve oturum borudan okunur; sunucu süreci açılmaz.
 func Dial(name string, checkServer func(ServerInfo) error) (*ClientConn, error) {
-	h, err := dialPipe(name)
+	h, err := dialChecked(name, checkServer)
 	if err != nil {
 		return nil, err
+	}
+	return &ClientConn{f: os.NewFile(uintptr(h), name)}, nil
+}
+
+// dialChecked boruya bağlanır, sunucu PID'ini ve oturumunu borudan okuyup denetler.
+func dialChecked(name string, checkServer func(ServerInfo) error) (windows.Handle, error) {
+	h, err := dialPipe(name)
+	if err != nil {
+		return windows.InvalidHandle, err
 	}
 	var info ServerInfo
 	if err := windows.GetNamedPipeServerProcessId(h, &info.PID); err != nil {
 		windows.CloseHandle(h)
-		return nil, fmt.Errorf("ipc: sunucu süreci okunamadı: %w", err)
+		return windows.InvalidHandle, fmt.Errorf("ipc: sunucu süreci okunamadı: %w", err)
 	}
 	if info.SessionID, err = pipeServerSessionID(h); err != nil {
 		windows.CloseHandle(h)
-		return nil, fmt.Errorf("ipc: sunucu oturumu okunamadı: %w", err)
+		return windows.InvalidHandle, fmt.Errorf("ipc: sunucu oturumu okunamadı: %w", err)
 	}
 	if checkServer != nil {
 		if err := checkServer(info); err != nil {
 			windows.CloseHandle(h)
-			return nil, fmt.Errorf("ipc: sunucu doğrulanamadı: %w", err)
+			return windows.InvalidHandle, fmt.Errorf("ipc: sunucu doğrulanamadı: %w", err)
 		}
 	}
-	return &ClientConn{f: os.NewFile(uintptr(h), name)}, nil
+	return h, nil
 }
 
 // Close bağlantıyı kapatır.
 func (c *ClientConn) Close() error { return c.f.Close() }
 
 // Serve istekleri h ile işler; boru kapanınca veya ctx bitince döner.
-// Her istek kendi goroutine'inde işlenir.
+// Her istek kendi goroutine'inde işlenir; bildirimler (olay zarfı) okuma döngüsünde sırayla
+// işlenir ve yanıtlanmaz — işleyici bildirimde bloklamamalıdır.
 func (c *ClientConn) Serve(ctx context.Context, h Handler) error {
 	var wg sync.WaitGroup
 	defer wg.Wait()
@@ -77,6 +87,11 @@ func (c *ClientConn) Serve(ctx context.Context, h Handler) error {
 		m, err := protocol.Decode(b)
 		if err != nil {
 			return err
+		}
+		if m.Kind == protocol.KindEvent {
+			// Bildirim: sırayla, okuma döngüsünde işlenir; yanıt yok.
+			_, _ = h(sctx, m.Event, m.Data)
+			continue
 		}
 		if m.Kind != protocol.KindRequest {
 			continue

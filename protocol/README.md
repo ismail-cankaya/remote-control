@@ -405,7 +405,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 
 Yayın süresince servis, kullanıcı oturumunda **SYSTEM belirteciyle** ayrı bir ekran yardımcısı başlatır ([ADR-0028](../docs/adr/0028-secure-desktop-and-uipi.md)): `rc-session --screen --pipe <kontrol> --media <medya>`. İki boru da servisin oluşturduğu, yalnız SYSTEM'e açık (`D:P(A;;GA;;;SY)`), tek örnekli borulardır; PID ve Session 0 doğrulaması yukarıdaki gibidir.
 
-- **Kontrol borusu** `\\.\pipe\rcontrol-screen-<32 hex>` — çerçeve ve zarf yukarıdakiyle aynı. İstekleri servis gönderir. `id`'siz istek **bildirimdir**: yanıtlanmaz.
+- **Kontrol borusu** `\\.\pipe\rcontrol-screen-<32 hex>` — çerçeve ve zarf yukarıdakiyle aynı. İstekleri servis gönderir. **Bildirim** olay zarfıdır (`{event, data}`, `id`'siz): yanıtlanmaz ve geliş sırasıyla işlenir.
 
 | Metot | `params` | `result` |
 |---|---|---|

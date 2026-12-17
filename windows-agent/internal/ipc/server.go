@@ -35,7 +35,14 @@ type Listener struct {
 // Listen boruyu oluşturur (FILE_FLAG_FIRST_PIPE_INSTANCE, tek örnek; DACL:
 // SYSTEM ve user). Aynı adla boru varsa hata döner.
 func Listen(name string, user *windows.SID) (*Listener, error) {
-	h, err := createPipe(name, user)
+	return listen(name, pipeSDDL(user))
+}
+
+// ListenSystemOnly, yalnız SYSTEM'in bağlanabildiği boruyu oluşturur (ekran yardımcısı).
+func ListenSystemOnly(name string) (*Listener, error) { return listen(name, systemOnlySDDL) }
+
+func listen(name, sddl string) (*Listener, error) {
+	h, err := createPipe(name, sddl)
 	if err != nil {
 		return nil, err
 	}
@@ -48,31 +55,40 @@ func (l *Listener) Name() string { return l.name }
 // Accept bir istemci bekler. İstemci süreci expectPID değilse bağlantıyı
 // keser ve ErrPeerMismatch döndürür. Başarılı olursa boru Conn'a geçer.
 func (l *Listener) Accept(ctx context.Context, expectPID uint32) (*Conn, error) {
-	l.mu.Lock()
-	h := l.h
-	l.mu.Unlock()
-	if h == windows.InvalidHandle {
-		return nil, ErrClosed
-	}
-	if err := connectPipe(ctx, h); err != nil {
+	h, err := l.acceptHandle(ctx, expectPID)
+	if err != nil {
 		return nil, err
 	}
-	var pid uint32
-	if err := windows.GetNamedPipeClientProcessId(h, &pid); err != nil || pid != expectPID {
-		windows.DisconnectNamedPipe(h)
-		return nil, fmt.Errorf("%w (pid %d, beklenen %d)", ErrPeerMismatch, pid, expectPID)
-	}
-	l.mu.Lock()
-	l.h = windows.InvalidHandle
-	l.mu.Unlock()
 	c := &Conn{
 		f:       os.NewFile(uintptr(h), l.name),
-		PID:     pid,
+		PID:     expectPID,
 		pending: map[int64]chan protocol.Message{},
 		done:    make(chan struct{}),
 	}
 	go c.readLoop()
 	return c, nil
+}
+
+// acceptHandle istemciyi bekler, PID'ini doğrular ve boru tutamacını devreder.
+func (l *Listener) acceptHandle(ctx context.Context, expectPID uint32) (windows.Handle, error) {
+	l.mu.Lock()
+	h := l.h
+	l.mu.Unlock()
+	if h == windows.InvalidHandle {
+		return windows.InvalidHandle, ErrClosed
+	}
+	if err := connectPipe(ctx, h); err != nil {
+		return windows.InvalidHandle, err
+	}
+	var pid uint32
+	if err := windows.GetNamedPipeClientProcessId(h, &pid); err != nil || pid != expectPID {
+		windows.DisconnectNamedPipe(h)
+		return windows.InvalidHandle, fmt.Errorf("%w (pid %d, beklenen %d)", ErrPeerMismatch, pid, expectPID)
+	}
+	l.mu.Lock()
+	l.h = windows.InvalidHandle
+	l.mu.Unlock()
+	return h, nil
 }
 
 // Close, Accept'e geçmemiş boruyu kapatır.
@@ -163,6 +179,9 @@ func (c *Conn) Call(ctx context.Context, method string, params any) (json.RawMes
 	if timeout <= 0 {
 		timeout = CallTimeout
 	}
+	if dl, ok := ctx.Deadline(); ok {
+		timeout = time.Until(dl) // ctx son tarihi (ör. screen.confirm 60 sn) Timeout'un yerine geçer
+	}
 	timer := time.NewTimer(timeout)
 	defer timer.Stop()
 	select {
@@ -180,6 +199,37 @@ func (c *Conn) Call(ctx context.Context, method string, params any) (json.RawMes
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+}
+
+// Notify yardımcıya bildirim gönderir: olay zarfı (`id`'siz), yanıt beklenmez. Yardımcı
+// bildirimleri geliş sırasıyla işler.
+func (c *Conn) Notify(method string, params any) error {
+	raw := json.RawMessage("{}")
+	if params != nil {
+		b, err := json.Marshal(params)
+		if err != nil {
+			return err
+		}
+		raw = b
+	}
+	c.mu.Lock()
+	closed := c.closed
+	c.mu.Unlock()
+	if closed {
+		return ErrClosed
+	}
+	b, err := protocol.Encode(protocol.Message{Kind: protocol.KindEvent, Event: method, Data: raw})
+	if err != nil {
+		return err
+	}
+	c.wmu.Lock()
+	err = writeFrame(c.f, b)
+	c.wmu.Unlock()
+	if err != nil {
+		c.Close()
+		return ErrClosed
+	}
+	return nil
 }
 
 func result(m protocol.Message) (json.RawMessage, error) {

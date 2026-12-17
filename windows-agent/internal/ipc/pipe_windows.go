@@ -31,13 +31,7 @@ const (
 )
 
 // RandomName, tahmin edilemeyen yeni bir boru adı üretir.
-func RandomName() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		panic(err)
-	}
-	return pipePrefix + hex.EncodeToString(b[:])
-}
+func RandomName() string { return pipePrefix + randomHex() }
 
 // pipeSDDL: sahip belirtilmez (servis SYSTEM olduğundan sahibi SYSTEM olur);
 // DACL korumalı, yalnız SYSTEM ve oturum kullanıcısı.
@@ -45,8 +39,32 @@ func pipeSDDL(user *windows.SID) string {
 	return fmt.Sprintf("D:P(A;;GA;;;SY)(A;;%#x;;;%s)", userAccess, user.String())
 }
 
-func createPipe(name string, user *windows.SID) (windows.Handle, error) {
-	sd, err := windows.SecurityDescriptorFromString(pipeSDDL(user))
+// systemOnlySDDL: yalnız SYSTEM (ekran yardımcısı boruları; yardımcı SYSTEM belirteciyle çalışır).
+const systemOnlySDDL = "D:P(A;;GA;;;SY)"
+
+const (
+	// ScreenPipePrefix, ekran yardımcısının kontrol borusunun önekidir.
+	ScreenPipePrefix = `\\.\pipe\rcontrol-screen-`
+	// MediaPipePrefix, ekran yardımcısının medya borusunun önekidir.
+	MediaPipePrefix = `\\.\pipe\rcontrol-screen-media-`
+)
+
+func randomHex() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	return hex.EncodeToString(b[:])
+}
+
+// RandomScreenName, ekran yardımcısı kontrol borusu için yeni ad üretir.
+func RandomScreenName() string { return ScreenPipePrefix + randomHex() }
+
+// RandomMediaName, ekran yardımcısı medya borusu için yeni ad üretir.
+func RandomMediaName() string { return MediaPipePrefix + randomHex() }
+
+func createPipe(name string, sddl string) (windows.Handle, error) {
+	sd, err := windows.SecurityDescriptorFromString(sddl)
 	if err != nil {
 		return windows.InvalidHandle, fmt.Errorf("ipc: güvenlik tanımlayıcısı: %w", err)
 	}
