@@ -351,14 +351,14 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - `(*Stream).Pump(src Source)` — `0x01` baytları `h264reader` ile NAL'lara böler; AUD/SPS/PPS'i sonraki kareyle birleştirip `Sample{Duration: 33ms}` olarak yazar; `0x02` olayları `OnHelperEvent`'e verir.
 - `(*Stream).Close() error`.
 
-- [ ] **Adım 1: Başarısız testler** (aynı süreçte pion istemci ucu; sahte `Source` elle yazılmış SPS/PPS/IDR/P NAL'ları üretir):
+- [x] **Adım 1: Başarısız testler** (aynı süreçte pion istemci ucu; sahte `Source` elle yazılmış SPS/PPS/IDR/P NAL'ları üretir):
   - `TestOfferHasH264AndDataChannelAndCandidates` — `m=video`, `H264/90000`, `m=application`, en az bir `a=candidate`, `a=end-of-candidates`;
   - `TestVideoReachesPeer` — istemci `OnTrack` → RTP okur, 2 sn içinde ≥ 1 paket;
   - `TestInputMessagesForwarded` — istemci DataChannel'dan 3 mesaj → `OnInput` aynı sırayla;
   - `TestHelperEventsForwarded`;
   - `TestPeerCloseReportsClosedState`.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/screen -run Stream` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): pion ile WebRTC ekran yayını`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./internal/screen -run Stream` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): pion ile WebRTC ekran yayını`.
 
 ### Task 8: Servis — yayın yöneticisi, SYSTEM başlatıcı, `screen.*`, gösterge
 

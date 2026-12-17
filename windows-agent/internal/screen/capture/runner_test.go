@@ -123,7 +123,7 @@ func (s *syncBuf) Len() int {
 
 var nal = []byte{0, 0, 0, 1, 0x67, 0x42}
 
-func silent() *fakeProc { return newFakeProc(nil, true, "Cannot load nvcuda.dll") }
+func silent() *fakeProc    { return newFakeProc(nil, true, "Cannot load nvcuda.dll") }
 func streaming() *fakeProc { return newFakeProc(nal, false, "") }
 
 func TestFallsBackWhenEncoderExitsSilently(t *testing.T) {

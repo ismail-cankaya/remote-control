@@ -12,12 +12,18 @@ import (
 
 type fakeInj struct{ log []string }
 
-func (f *fakeInj) Move(x, y int) error { f.log = append(f.log, fmt.Sprintf("move %d,%d", x, y)); return nil }
+func (f *fakeInj) Move(x, y int) error {
+	f.log = append(f.log, fmt.Sprintf("move %d,%d", x, y))
+	return nil
+}
 func (f *fakeInj) Button(b string, down bool) error {
 	f.log = append(f.log, fmt.Sprintf("button %s %v", b, down))
 	return nil
 }
-func (f *fakeInj) Wheel(dx, dy int) error { f.log = append(f.log, fmt.Sprintf("wheel %d,%d", dx, dy)); return nil }
+func (f *fakeInj) Wheel(dx, dy int) error {
+	f.log = append(f.log, fmt.Sprintf("wheel %d,%d", dx, dy))
+	return nil
+}
 func (f *fakeInj) Key(vk, scan uint16, ext, down bool) error {
 	f.log = append(f.log, fmt.Sprintf("key %#x %#x %v %v", vk, scan, ext, down))
 	return nil
