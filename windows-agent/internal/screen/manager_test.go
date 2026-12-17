@@ -131,15 +131,20 @@ func (p *pipeSource) Close() error                { return p.c.Close() }
 
 // fakeUserHelper: kullanıcı oturumundaki rc-session (gösterge).
 type fakeUserHelper struct {
-	mu    sync.Mutex
-	calls []string
+	mu      sync.Mutex
+	calls   []string
+	confirm func(ctx context.Context) (json.RawMessage, error)
 }
 
 func (u *fakeUserHelper) Call(ctx context.Context, method string, params any) (json.RawMessage, error) {
 	b, _ := json.Marshal(params)
 	u.mu.Lock()
 	u.calls = append(u.calls, method+" "+string(b))
+	confirm := u.confirm
 	u.mu.Unlock()
+	if method == "screen.confirm" && confirm != nil {
+		return confirm(ctx)
+	}
 	return json.RawMessage(`{}`), nil
 }
 

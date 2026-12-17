@@ -37,3 +37,15 @@ func TestSpikeIndicator(t *testing.T) {
 	}
 	t.Fatal("pencere kapanmadı")
 }
+
+// Gerçek soru kutusu: 1,5 sn'de kendiliğinden kapanır (yanıt verilmezse timedOut).
+func TestSpikeConfirmTimesOut(t *testing.T) {
+	ok, timedOut, err := (&WindowsOps{}).ConfirmElevation("Test Telefonu", 1500*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("approved=%v timedOut=%v", ok, timedOut)
+	if !timedOut && !ok {
+		t.Log("kullanıcı Hayır'a bastı")
+	}
+}

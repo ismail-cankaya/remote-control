@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/screen"
@@ -17,6 +18,7 @@ type ScreenService interface {
 	Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality) (screen.StartResult, error)
 	Answer(owner screen.Owner, sdp string) error
 	Configure(ctx context.Context, owner screen.Owner, monitor *int, q *capture.Quality) (screen.ConfigureResult, error)
+	Elevate(ctx context.Context, owner screen.Owner, password *string) error
 	Stop(owner screen.Owner) error
 	ConnClosed(owner screen.Owner)
 	SessionChanged()
@@ -34,7 +36,25 @@ func unavailableReason(msg, reason string) *rpcError {
 
 // screenErr, yönetici hatalarını protokol hatalarına eşler (protocol/README.md §5.10).
 func (c *conn) screenErr(err error) *rpcError {
+	var bp *screen.BadPasswordError
+	var lo *screen.LockedOutError
 	switch {
+	case errors.As(err, &bp):
+		return &rpcError{code: protocol.CodePermissionDenied, message: "Parola yanlış",
+			data: map[string]any{"reason": "bad_password", "remainingAttempts": bp.Remaining}}
+	case errors.As(err, &lo):
+		return &rpcError{code: protocol.CodeUnavailable, message: "Çok fazla hatalı deneme; daha sonra yeniden deneyin",
+			data: map[string]any{"reason": "locked_out", "retryAfter": int(math.Ceil(lo.RetryAfter.Seconds()))}}
+	case errors.Is(err, screen.ErrRejected):
+		return &rpcError{code: protocol.CodePermissionDenied, message: "PC'de reddedildi", data: map[string]string{"reason": "rejected"}}
+	case errors.Is(err, screen.ErrPromptTimeout):
+		return &rpcError{code: protocol.CodePermissionDenied, message: "PC'de yanıt verilmedi", data: map[string]string{"reason": "timeout"}}
+	case errors.Is(err, screen.ErrNoSession):
+		return unavailableReason("PC'de oturum açık değil", "no_session")
+	case errors.Is(err, screen.ErrPasswordRequired):
+		return newErr(protocol.CodeInvalidParams, "password gerekli")
+	case errors.Is(err, screen.ErrElevateBusy):
+		return unavailableReason("Onay isteği zaten sürüyor", "busy")
 	case errors.Is(err, screen.ErrBusy):
 		return unavailableReason("Başka bir ekran yayını sürüyor", "busy")
 	case errors.Is(err, screen.ErrUnsupported):
@@ -138,6 +158,20 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 			return nil, c.screenErr(err)
 		}
 		return res, nil
+	case "screen.elevate":
+		var p struct {
+			Password *string `json:"password"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		if p.Password != nil && len(*p.Password) > 1024 {
+			return nil, newErr(protocol.CodeInvalidParams, "password çok uzun")
+		}
+		if err := sc.Elevate(c.ctx, c, p.Password); err != nil {
+			return nil, c.screenErr(err)
+		}
+		return struct{}{}, nil
 	case "screen.stop":
 		if err := sc.Stop(c); err != nil {
 			return nil, c.screenErr(err)

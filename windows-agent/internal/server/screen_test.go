@@ -13,13 +13,14 @@ import (
 )
 
 type fakeScreen struct {
-	mu        sync.Mutex
-	available bool
-	startErr  error
-	calls     []string
-	owner     screen.Owner
-	closed    []screen.Owner
-	sessions  int
+	mu         sync.Mutex
+	available  bool
+	startErr   error
+	calls      []string
+	owner      screen.Owner
+	closed     []screen.Owner
+	sessions   int
+	elevateErr error
 }
 
 func (f *fakeScreen) log(s string) {
@@ -54,6 +55,13 @@ func (f *fakeScreen) Configure(ctx context.Context, owner screen.Owner, monitor 
 	f.log("configure")
 	return screen.ConfigureResult{}, screen.ErrNotStreaming
 }
+func (f *fakeScreen) Elevate(ctx context.Context, owner screen.Owner, password *string) error {
+	f.log("elevate")
+	f.mu.Lock()
+	err := f.elevateErr
+	f.mu.Unlock()
+	return err
+}
 func (f *fakeScreen) Stop(owner screen.Owner) error {
 	f.log("stop")
 	f.owner.SendEvent("screen.stopped", map[string]string{"reason": "client"})
@@ -75,7 +83,7 @@ func newScreenEnv(t *testing.T, fs *fakeScreen) *pcEnv {
 	return newPCEnvWith(t, true, func(d *ControlDeps) { d.Screen = fs })
 }
 
-var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.stop"}
+var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.stop"}
 
 func TestUnpairedScreenStartUnauthorized(t *testing.T) {
 	fs := &fakeScreen{available: true}
@@ -205,5 +213,41 @@ func TestScreenConnCloseAndSessionChangeReachManager(t *testing.T) {
 			t.Fatalf("closed=%d same=%v sessions=%d", closed, same, sessions)
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestScreenElevateErrorMapping(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	c := newScreenEnv(t, fs).paired()
+	for _, tc := range []struct {
+		err  error
+		code string
+		data string
+	}{
+		{nil, "", ""},
+		{&screen.BadPasswordError{Remaining: 3}, protocol.CodePermissionDenied, `{"reason":"bad_password","remainingAttempts":3}`},
+		{&screen.LockedOutError{RetryAfter: 299500 * time.Millisecond}, protocol.CodeUnavailable, `{"reason":"locked_out","retryAfter":300}`},
+		{screen.ErrRejected, protocol.CodePermissionDenied, `{"reason":"rejected"}`},
+		{screen.ErrPromptTimeout, protocol.CodePermissionDenied, `{"reason":"timeout"}`},
+		{screen.ErrNoSession, protocol.CodeUnavailable, `{"reason":"no_session"}`},
+		{screen.ErrNotStreaming, protocol.CodeUnavailable, `{"reason":"not_streaming"}`},
+		{screen.ErrPasswordRequired, protocol.CodeInvalidParams, ``},
+		{screen.ErrElevateBusy, protocol.CodeUnavailable, `{"reason":"busy"}`},
+	} {
+		fs.mu.Lock()
+		fs.elevateErr = tc.err
+		fs.mu.Unlock()
+		m := c.call("screen.elevate", map[string]any{"password": "x"})
+		if tc.err == nil {
+			resultOf(t, m)
+			continue
+		}
+		e := errorOf(t, m)
+		if e.Code != tc.code || string(e.Data) != tc.data {
+			t.Errorf("%v: %s %s", tc.err, e.Code, e.Data)
+		}
+	}
+	if e := errorOf(t, c.call("screen.elevate", map[string]any{"password": 5})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("sayı parola: %s", e.Code)
 	}
 }

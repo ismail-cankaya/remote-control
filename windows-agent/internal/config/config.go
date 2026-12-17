@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
+	"sync"
 )
 
 const (
@@ -13,15 +15,25 @@ const (
 	DefaultAdminPort = 47801
 )
 
+// Yönetici kontrolü onay yöntemleri (ADR-0028, protocol/README.md §5.3).
+const (
+	ElevationPassword = "password"
+	ElevationPrompt   = "prompt"
+)
+
+// ValidElevationMethod yöntem adını denetler.
+func ValidElevationMethod(m string) bool { return m == ElevationPassword || m == ElevationPrompt }
+
 // Config, ajanın ayarlarıdır. Dosyada olmayan alan varsayılanını alır.
 type Config struct {
-	Port      int `json:"port"`
-	AdminPort int `json:"adminPort"`
+	Port            int    `json:"port"`
+	AdminPort       int    `json:"adminPort"`
+	ElevationMethod string `json:"elevationMethod"`
 }
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
 func Load(path string) (Config, error) {
-	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort}
+	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return c, nil
@@ -37,8 +49,80 @@ func Load(path string) (Config, error) {
 			return Config{}, fmt.Errorf("config.json: geçersiz port %d", p)
 		}
 	}
+	if !ValidElevationMethod(c.ElevationMethod) {
+		return Config{}, fmt.Errorf("config.json: geçersiz elevationMethod %q", c.ElevationMethod)
+	}
 	if c.Port == c.AdminPort {
 		return Config{}, fmt.Errorf("config.json: port ve adminPort aynı olamaz (%d)", c.Port)
 	}
 	return c, nil
+}
+
+// Settings, PC'den değiştirilebilen ayarlardır (admin.settings.*). Değişiklik config.json'a
+// atomik yazılır; dosyadaki diğer alanlar korunur.
+type Settings struct {
+	path   string
+	mu     sync.Mutex
+	method string
+}
+
+// OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
+func OpenSettings(path string) (*Settings, error) {
+	c, err := Load(path)
+	if err != nil {
+		return nil, err
+	}
+	return &Settings{path: path, method: c.ElevationMethod}, nil
+}
+
+// ElevationMethod geçerli onay yöntemidir.
+func (s *Settings) ElevationMethod() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.method
+}
+
+// SetElevationMethod yöntemi değiştirir ve kaydeder; geçersiz değer hata döner, dosyaya dokunmaz.
+func (s *Settings) SetElevationMethod(m string) error {
+	if !ValidElevationMethod(m) {
+		return fmt.Errorf("geçersiz elevationMethod %q", m)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	raw := map[string]json.RawMessage{}
+	b, err := os.ReadFile(s.path)
+	switch {
+	case err == nil:
+		if err := json.Unmarshal(b, &raw); err != nil {
+			return fmt.Errorf("config.json çözülemedi: %w", err)
+		}
+	case !errors.Is(err, os.ErrNotExist):
+		return err
+	}
+	raw["elevationMethod"], _ = json.Marshal(m)
+	out, err := json.MarshalIndent(raw, "", "  ")
+	if err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(s.path), ".config-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(out); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp.Name(), s.path); err != nil {
+		return err
+	}
+	s.method = m
+	return nil
 }

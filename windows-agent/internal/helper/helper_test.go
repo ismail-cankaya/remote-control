@@ -27,6 +27,10 @@ type fakeOps struct {
 	recycled   []string
 	recycleErr map[string]error
 	indicator  []string
+
+	confirms        []string
+	confirmAns      bool
+	confirmTimedOut bool
 }
 
 func (f *fakeOps) ScreenIndicator(active bool, viewer string) error {
@@ -38,6 +42,13 @@ func (f *fakeOps) ScreenIndicator(active bool, viewer string) error {
 		f.indicator = append(f.indicator, "off")
 	}
 	return nil
+}
+
+func (f *fakeOps) ConfirmElevation(viewer string, timeout time.Duration) (bool, bool, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.confirms = append(f.confirms, viewer)
+	return f.confirmAns, f.confirmTimedOut, nil
 }
 
 func (f *fakeOps) Monitors() (any, error) {
@@ -355,5 +366,27 @@ func TestScreenIndicatorAndMonitors(t *testing.T) {
 	}
 	if got, _ := call(t, h, "screen.monitors", ""); got != `{"monitors":[{"index":0,"name":"D1","primary":true}]}` {
 		t.Errorf("screen.monitors = %s", got)
+	}
+}
+
+func TestScreenConfirm(t *testing.T) {
+	ops := &fakeOps{confirmAns: true}
+	h := Handler(ops, 1, "İsmail")
+	if got, _ := call(t, h, "screen.confirm", `{"viewer":"Telefon"}`); got != `{"approved":true}` {
+		t.Errorf("onay = %s", got)
+	}
+	ops.confirmAns = false
+	if got, _ := call(t, h, "screen.confirm", `{"viewer":"Telefon"}`); got != `{"approved":false,"reason":"rejected"}` {
+		t.Errorf("red = %s", got)
+	}
+	ops.confirmTimedOut = true
+	if got, _ := call(t, h, "screen.confirm", `{"viewer":"Telefon"}`); got != `{"approved":false,"reason":"timeout"}` {
+		t.Errorf("zaman aşımı = %s", got)
+	}
+	if _, perr := call(t, h, "screen.confirm", `{"viewer":3}`); perr == nil || perr.Code != protocol.CodeInvalidParams {
+		t.Errorf("geçersiz viewer = %v", perr)
+	}
+	if len(ops.confirms) != 3 || ops.confirms[0] != "Telefon" {
+		t.Errorf("sorular = %v", ops.confirms)
 	}
 }

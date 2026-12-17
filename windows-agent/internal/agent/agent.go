@@ -84,6 +84,10 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	if err := secdir.Ensure(opt.DataDir, opt.SecDir); err != nil {
 		return err
 	}
+	settings, err := config.OpenSettings(filepath.Join(opt.DataDir, "config.json"))
+	if err != nil {
+		return err
+	}
 	cfg, err := config.Load(filepath.Join(opt.DataDir, "config.json"))
 	if err != nil {
 		return err
@@ -166,7 +170,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Session = m
 		bg.Add(1)
 		go func() { defer bg.Done(); m.Run(runCtx) }()
-		sm := newScreenManager(opt.HelperExe, m, log)
+		sm := newScreenManager(opt.HelperExe, m, settings, log)
 		deps.Screen = sm
 		defer sm.StopAll()
 		if opt.SessionEvents != nil {
@@ -186,7 +190,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	control := server.NewControlServer(deps)
 	admin := server.NewAdminServer(server.AdminDeps{
 		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
-		Port: port, HostIP: netutil.PrimaryIPv4, Log: log,
+		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: settings,
 	})
 
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı

@@ -31,6 +31,16 @@ type Ops interface {
 	ScreenIndicator(active bool, viewer string) error
 	// Monitors, monitör listesidir (screen.monitors, yayın yokken).
 	Monitors() (any, error)
+	// ConfirmElevation, PC'de yönetici kontrolü sorusunu gösterir (screen.confirm).
+	ConfirmElevation(viewer string, timeout time.Duration) (approved, timedOut bool, err error)
+}
+
+// ConfirmTimeout, PC'deki yönetici kontrolü sorusunun süresidir.
+const ConfirmTimeout = 60 * time.Second
+
+type confirmResult struct {
+	Approved bool   `json:"approved"`
+	Reason   string `json:"reason,omitempty"`
 }
 
 // Recycle hataları; işleyici bunları yol başına sonuç koduna eşler.
@@ -217,6 +227,24 @@ func Handler(ops Ops, sessionID uint32, user string) ipc.Handler {
 				return nil, unavailable("Ekran göstergesi gösterilemedi")
 			}
 			return struct{}{}, nil
+		case "screen.confirm":
+			var viewer string
+			if raw, ok := m["viewer"]; ok && json.Unmarshal(raw, &viewer) != nil {
+				return nil, invalid("viewer dize olmalı")
+			}
+			if r := []rune(viewer); len(r) > 64 {
+				viewer = string(r[:64])
+			}
+			ok, timedOut, err := ops.ConfirmElevation(viewer, ConfirmTimeout)
+			switch {
+			case err != nil:
+				return nil, unavailable("Soru gösterilemedi")
+			case ok:
+				return confirmResult{Approved: true}, nil
+			case timedOut:
+				return confirmResult{Reason: "timeout"}, nil
+			}
+			return confirmResult{Reason: "rejected"}, nil
 		case "screen.monitors":
 			mons, err := ops.Monitors()
 			if err != nil {

@@ -418,7 +418,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
 - Yardımcı olayı `elevationRequired` sahibine `screen.elevationRequired {reason, method}` olarak gider; method config'den.
 - `admin.settings.get/set`. Geçersiz değer → `invalid_params`. Kayıt `config.json`'a atomik yazılır.
 
-- [ ] **Adım 1: Başarısız testler:**
+- [x] **Adım 1: Başarısız testler:**
   - `TestPasswordOK` → yardımcıya `setApproved true`, `screen.elevated` olayı;
   - `TestBadPasswordCountsDown` — `remainingAttempts` 4…0, 5.'de `locked_out` + `retryAfter`; 5 dk sonra yeniden denenir;
   - `TestPasswordNeverLogged` — hata ve günlük çıktısında parola dizgisi yok;
@@ -427,8 +427,8 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - `TestApprovalDropsWhenStreamEnds`;
   - `TestAdminSettingsRoundTrip`, `TestAdminSettingsInvalid`;
   - `TestElevateWithoutStream` → `not_streaming`.
-- [ ] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./...` PASS.
-- [ ] **Adım 5: Commit** — `feat(windows-agent): yönetici kontrolü onayı ve ayarı`.
+- [x] **Adım 2:** FAIL → **Adım 3:** uygula → **Adım 4:** `go test ./...` PASS.
+- [x] **Adım 5: Commit** — `feat(windows-agent): yönetici kontrolü onayı ve ayarı`.
 
 ### Task 10: `rc_core` — ekran sinyalleşme istemcisi, ayarlar; test ajanı ve birlikte çalışma
 

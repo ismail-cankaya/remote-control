@@ -399,7 +399,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `audio.get` / `audio.set` / `audio.mute` / `audio.mediaKey` | §5.7 | §5.7 |
 | `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
-| `screen.confirm` | `{viewer}` | `{approved: bool}` — PC'de yönetici kontrolü sorusu; zaman aşımı 60 sn (yanıt `approved: false`) |
+| `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 

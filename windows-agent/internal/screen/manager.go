@@ -80,6 +80,12 @@ type ManagerDeps struct {
 	StopWait        time.Duration // yardımcının çıkmasını bekleme (3 sn), sonra Kill
 	CallTimeout     time.Duration // screen.configure (10 sn)
 	AnswerTimeout   time.Duration // teklif sonrası bağlantı kurulma sınırı (30 sn)
+
+	// Yönetici kontrolü onayı (elevation.go).
+	Verifier      Verifier
+	ConsoleUser   func(sessionID uint32) (string, error) // "ALAN\\kullanıcı"
+	PromptTimeout time.Duration                          // PC'de soru (60 sn)
+	Now           func() time.Time
 }
 
 // StartResult, screen.start sonucudur.
@@ -109,6 +115,8 @@ type active struct {
 	monitor   int
 	quality   capture.Quality
 	connected bool
+	approved  bool // yönetici kontrolü onaylı (yalnız bu yayın)
+	elevating bool
 }
 
 // Manager, tek ekran yayınını yönetir.
@@ -118,6 +126,8 @@ type Manager struct {
 	mu       sync.Mutex
 	cur      *active
 	starting bool
+
+	lock lockout // parola denemeleri (yayınlar arası)
 }
 
 // NewManager oluşturur.
@@ -294,21 +304,6 @@ func (m *Manager) Configure(ctx context.Context, owner Owner, monitor *int, q *c
 	mon, qual := a.monitor, a.quality
 	a.mu.Unlock()
 	return m.configure(ctx, a, mon, qual)
-}
-
-// Elevated, yönetici onayını yardımcıya iletir ve sahibine screen.elevated gönderir.
-func (m *Manager) Elevated(ctx context.Context, owner Owner) error {
-	a, err := m.owned(owner)
-	if err != nil {
-		return err
-	}
-	cctx, cancel := context.WithTimeout(ctx, m.d.CallTimeout)
-	defer cancel()
-	if _, err := a.l.Control.Call(cctx, "screen.setApproved", map[string]bool{"approved": true}); err != nil {
-		return fmt.Errorf("screen.setApproved: %w", err)
-	}
-	owner.SendEvent("screen.elevated", struct{}{})
-	return nil
 }
 
 // Monitors monitör listesini döner: yayın varsa ekran yardımcısından, yoksa kullanıcı

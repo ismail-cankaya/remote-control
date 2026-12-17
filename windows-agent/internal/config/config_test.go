@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -37,5 +38,57 @@ func TestConfigDefaultsAndValidation(t *testing.T) {
 				t.Fatalf("config = %+v", c)
 			}
 		})
+	}
+}
+
+func TestSettingsDefaultAndRoundTrip(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"port": 47900, "gelecek": {"x": 1}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenSettings(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.ElevationMethod() != ElevationPassword {
+		t.Fatalf("varsayılan = %q", s.ElevationMethod())
+	}
+	if err := s.SetElevationMethod(ElevationPrompt); err != nil {
+		t.Fatal(err)
+	}
+	if s.ElevationMethod() != ElevationPrompt {
+		t.Fatal("bellekte değişmedi")
+	}
+	c, err := Load(path)
+	if err != nil || c.Port != 47900 || c.ElevationMethod != ElevationPrompt {
+		t.Fatalf("Load = %+v, %v", c, err)
+	}
+	b, _ := os.ReadFile(path)
+	if !strings.Contains(string(b), `"gelecek"`) {
+		t.Fatalf("bilinmeyen alan kayboldu: %s", b)
+	}
+	s2, _ := OpenSettings(path)
+	if s2.ElevationMethod() != ElevationPrompt {
+		t.Fatal("yeniden açınca kayıp")
+	}
+}
+
+func TestSettingsInvalid(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	s, err := OpenSettings(path) // dosya yok
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetElevationMethod("pin"); err == nil {
+		t.Fatal("geçersiz yöntem kabul edildi")
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatal("geçersiz değer dosya yazdı")
+	}
+	if err := os.WriteFile(path, []byte(`{"elevationMethod":"pin"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil {
+		t.Fatal("geçersiz elevationMethod yüklendi")
 	}
 }

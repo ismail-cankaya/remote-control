@@ -7,13 +7,14 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/screen"
 	"remotecontrol/windows-agent/internal/session"
 )
 
 // newScreenManager ekran yayını yöneticisini kurar: ekran yardımcısı rc-session.exe,
 // FFmpeg onunla aynı klasörde (ffmpeg.exe yoksa screen.* "unsupported").
-func newScreenManager(helperExe string, sess *session.Manager, log *slog.Logger) *screen.Manager {
+func newScreenManager(helperExe string, sess *session.Manager, settings *config.Settings, log *slog.Logger) *screen.Manager {
 	ffmpeg := filepath.Join(filepath.Dir(helperExe), "ffmpeg.exe")
 	return screen.NewManager(screen.ManagerDeps{
 		Launcher: &screen.WindowsLauncher{Exe: helperExe, Log: log},
@@ -31,6 +32,9 @@ func newScreenManager(helperExe string, sess *session.Manager, log *slog.Logger)
 			}
 			return nil
 		},
-		Log: log,
+		ElevationMethod: settings.ElevationMethod,
+		Verifier:        screen.LogonVerifier{},
+		ConsoleUser:     screen.ConsoleUser,
+		Log:             log,
 	})
 }

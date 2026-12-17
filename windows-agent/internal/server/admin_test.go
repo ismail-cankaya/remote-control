@@ -220,3 +220,53 @@ func TestAdminUnknownMethod(t *testing.T) {
 		t.Fatalf("yönetim kanalında yalnız admin.*: %s", e.Code)
 	}
 }
+
+type fakeSettings struct{ method string }
+
+func (f *fakeSettings) ElevationMethod() string { return f.method }
+func (f *fakeSettings) SetElevationMethod(m string) error {
+	if m != "password" && m != "prompt" {
+		return errBadMethod
+	}
+	f.method = m
+	return nil
+}
+
+type badMethod struct{}
+
+func (badMethod) Error() string { return "geçersiz" }
+
+var errBadMethod = badMethod{}
+
+func TestAdminSettingsRoundTrip(t *testing.T) {
+	a := newAdminEnv(t)
+	fs := &fakeSettings{method: "password"}
+	a.admin.d.Settings = fs
+	c, err := a.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := resultOf(t, c.call("admin.settings.get", map[string]any{})); r["elevationMethod"] != "password" {
+		t.Fatalf("get = %v", r)
+	}
+	if r := resultOf(t, c.call("admin.settings.set", map[string]any{"elevationMethod": "prompt"})); r["elevationMethod"] != "prompt" {
+		t.Fatalf("set = %v", r)
+	}
+	if fs.method != "prompt" {
+		t.Fatal("kaydedilmedi")
+	}
+}
+
+func TestAdminSettingsInvalid(t *testing.T) {
+	a := newAdminEnv(t)
+	a.admin.d.Settings = &fakeSettings{method: "password"}
+	c, err := a.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}} {
+		if e := errorOf(t, c.call("admin.settings.set", p)); e.Code != protocol.CodeInvalidParams {
+			t.Errorf("%v: %s", p, e.Code)
+		}
+	}
+}
