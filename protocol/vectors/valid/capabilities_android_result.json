@@ -1,0 +1,34 @@
+{
+  "description": "device.capabilities yanıtı (Android): erişilebilirlik kapalı, tüm dosyalara erişim verilmiş",
+  "kind": "response",
+  "message": {
+    "id": 4,
+    "result": {
+      "capabilities": {
+        "power.lock": "no_permission",
+        "android.globalAction": "no_permission",
+        "system.info": "available",
+        "audio.volume": "available",
+        "audio.media": "available",
+        "audio.streams": "available",
+        "audio.ringer": "available",
+        "fs.read": "available",
+        "fs.write": "available",
+        "fs.recycle": "unsupported",
+        "power.shutdown": "unsupported",
+        "process.list": "unsupported"
+      },
+      "session": {
+        "active": true,
+        "user": null
+      },
+      "permissions": {
+        "accessibility": "denied",
+        "allFiles": "granted",
+        "notificationPolicy": "denied",
+        "batteryOptimization": "granted",
+        "notifications": "granted"
+      }
+    }
+  }
+}

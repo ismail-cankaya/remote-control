@@ -345,8 +345,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get activeWindowLabel => 'Etkin pencere';
 
   @override
-  String cpuDetail(int percent, String model, int cores) {
-    return '%$percent · $model · $cores çekirdek';
+  String cpuCores(int cores) {
+    return '$cores çekirdek';
   }
 
   @override
@@ -660,4 +660,155 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get confirmKillShellBody =>
       'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.';
+
+  @override
+  String get permissionsTitle => 'İzinler';
+
+  @override
+  String permissionsEntrySubtitle(int granted, int total) {
+    return '$granted/$total izin verildi';
+  }
+
+  @override
+  String get permissionGranted => 'Verildi';
+
+  @override
+  String get permissionGrant => 'Ver';
+
+  @override
+  String get permAccessibility => 'Erişilebilirlik hizmeti';
+
+  @override
+  String get permAccessibilityHint =>
+      'Geri, Ana ekran, Son uygulamalar ve ekranı kilitleme. Ekran içeriğini okumaz.';
+
+  @override
+  String get permAllFiles => 'Tüm dosyalara erişim';
+
+  @override
+  String get permAllFilesHint =>
+      'Bilgisayardan telefondaki dosyaları gezme, indirme ve yükleme.';
+
+  @override
+  String get permNotificationPolicy => 'Rahatsız Etmeyin erişimi';
+
+  @override
+  String get permNotificationPolicyHint =>
+      'Zil kipini bilgisayardan sessize alma.';
+
+  @override
+  String get permBatteryOptimization => 'Pil kısıtlamasından muaf';
+
+  @override
+  String get permBatteryOptimizationHint =>
+      'Ekran kapalıyken de bağlantıların kopmaması için.';
+
+  @override
+  String get permNotifications => 'Bildirimler';
+
+  @override
+  String get permNotificationsHint =>
+      'Ajan açıkken kalıcı bildirim ve Durdur düğmesi.';
+
+  @override
+  String get agentSwitchTitle => 'Bu telefonu uzaktan kontrole aç';
+
+  @override
+  String agentRunning(int connections) {
+    return 'Açık · $connections bağlı cihaz';
+  }
+
+  @override
+  String get agentStopped => 'Kapalı';
+
+  @override
+  String get capNoPermission => 'Telefonda izin verilmedi';
+
+  @override
+  String get modelLabel => 'Model';
+
+  @override
+  String get batteryHealthGood => 'İyi';
+
+  @override
+  String get batteryHealthOverheat => 'Aşırı ısınmış';
+
+  @override
+  String get batteryHealthDead => 'Arızalı';
+
+  @override
+  String get batteryHealthOverVoltage => 'Aşırı gerilim';
+
+  @override
+  String get batteryHealthCold => 'Soğuk';
+
+  @override
+  String get batteryHealthUnknown => 'Bilinmiyor';
+
+  @override
+  String get androidSection => 'Telefon';
+
+  @override
+  String get androidNoAccessibility =>
+      'Telefonda erişilebilirlik izni verilmedi';
+
+  @override
+  String get androidNoNotificationPolicy =>
+      'Telefonda Rahatsız Etmeyin erişimi verilmedi';
+
+  @override
+  String get gaBack => 'Geri';
+
+  @override
+  String get gaHome => 'Ana ekran';
+
+  @override
+  String get gaRecents => 'Son uygulamalar';
+
+  @override
+  String get gaNotifications => 'Bildirimler';
+
+  @override
+  String get gaQuickSettings => 'Hızlı ayarlar';
+
+  @override
+  String get gaPowerDialog => 'Güç menüsü';
+
+  @override
+  String get gaLockScreen => 'Ekranı kilitle';
+
+  @override
+  String get streamMedia => 'Medya';
+
+  @override
+  String get streamRing => 'Zil';
+
+  @override
+  String get streamNotification => 'Bildirim';
+
+  @override
+  String get streamAlarm => 'Alarm';
+
+  @override
+  String get streamCall => 'Arama';
+
+  @override
+  String get ringerNormal => 'Normal';
+
+  @override
+  String get ringerVibrate => 'Titreşim';
+
+  @override
+  String get ringerSilent => 'Sessiz';
+
+  @override
+  String get ringerLabel => 'Zil kipi';
+
+  @override
+  String get filesNoBinBody =>
+      'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.';
+
+  @override
+  String get filesPermanentNoBinBody =>
+      'Öğeler geri alınamayacak biçimde silinecek.';
 }

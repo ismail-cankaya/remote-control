@@ -71,6 +71,49 @@ const sampleInfo = DeviceInfo(
   appVersion: '0.1.0',
 );
 
+const androidInfo = DeviceInfo(
+  deviceId: 'pc-1',
+  deviceName: 'Pixel 8',
+  platform: 'android',
+  osVersion: 'Android 15 (API 35)',
+  appVersion: '0.4.0',
+);
+
+/// capabilities_android_result vektörü gibi: [accessibility] false ise eylemler no_permission.
+Capabilities androidCaps({bool accessibility = true, bool allFiles = true}) {
+  CapabilityState g(bool b) =>
+      b ? CapabilityState.available : CapabilityState.noPermission;
+  return Capabilities(
+    states: {
+      Cap.powerLock: g(accessibility),
+      Cap.androidGlobalAction: g(accessibility),
+      Cap.systemInfo: CapabilityState.available,
+      Cap.audioVolume: CapabilityState.available,
+      Cap.audioMedia: CapabilityState.available,
+      Cap.audioStreams: CapabilityState.available,
+      Cap.audioRinger: CapabilityState.available,
+      Cap.fsRead: g(allFiles),
+      Cap.fsWrite: g(allFiles),
+      Cap.fsRecycle: CapabilityState.unsupported,
+      Cap.powerShutdown: CapabilityState.unsupported,
+      Cap.powerRestart: CapabilityState.unsupported,
+      Cap.powerSleep: CapabilityState.unsupported,
+      Cap.powerHibernate: CapabilityState.unsupported,
+      Cap.powerLogoff: CapabilityState.unsupported,
+      Cap.processList: CapabilityState.unsupported,
+      Cap.processKill: CapabilityState.unsupported,
+    },
+    sessionActive: true,
+    permissions: AgentPermissions(
+      accessibility: accessibility,
+      allFiles: allFiles,
+      notificationPolicy: false,
+      batteryOptimization: true,
+      notifications: true,
+    ),
+  );
+}
+
 const allCaps = [
   Cap.powerShutdown,
   Cap.powerRestart,
@@ -111,11 +154,15 @@ Capabilities caps({bool session = true, Set<String> except = const {}}) =>
       user: session ? 'İsmail' : null,
     );
 
-SystemInfo sampleSys({BatteryInfo? battery, String? window}) => SystemInfo(
+SystemInfo sampleSys({
+  BatteryInfo? battery,
+  String? window,
+  CpuInfo cpu = const CpuInfo('AMD Ryzen 7', 16, 12),
+}) => SystemInfo(
   hostname: 'MASAUSTU',
   osVersion: 'Windows 11 Pro (26200)',
   uptime: const Duration(seconds: 5400),
-  cpu: const CpuInfo('AMD Ryzen 7', 16, 12),
+  cpu: cpu,
   memory: const MemoryInfo(34359738368, 12884901888),
   disks: const [DiskInfo('C:', 'Sistem', 1000202039296, 402653184000)],
   network: const [
@@ -180,8 +227,47 @@ class FakeAgentSession implements AgentSession {
     this.audioState = const AudioState(35, false),
     this.pending,
     this.procs = const [],
+    this.info = sampleInfo,
   }) : currentCaps = capabilities ?? caps(),
        sys = sys ?? sampleSys();
+
+  @override
+  final DeviceInfo info;
+
+  // Android
+  var streams = const [
+    StreamVolume(AudioStream.media, 60),
+    StreamVolume(AudioStream.ring, 80),
+    StreamVolume(AudioStream.notification, 80),
+    StreamVolume(AudioStream.alarm, 100),
+    StreamVolume(AudioStream.call, 40),
+  ];
+  var ringer = RingerMode.normal;
+
+  /// Verilirse yalnız `setRingerMode` bu hatayı fırlatır.
+  Object? ringerError;
+
+  @override
+  Future<void> globalAction(GlobalAction a) => _act('global:${a.name}');
+  @override
+  Future<List<StreamVolume>> audioStreams() async => streams;
+  @override
+  Future<List<StreamVolume>> setStream(AudioStream s, int volume) async {
+    await _act('stream:${s.name}:$volume');
+    streams = [
+      for (final v in streams) v.stream == s ? StreamVolume(s, volume) : v,
+    ];
+    return streams;
+  }
+
+  @override
+  Future<RingerMode> ringerMode() async => ringer;
+  @override
+  Future<RingerMode> setRingerMode(RingerMode m) async {
+    calls.add('ringer:${m.name}');
+    if (ringerError != null) throw ringerError!;
+    return ringer = m;
+  }
 
   Capabilities currentCaps;
   SystemInfo sys;
@@ -215,7 +301,7 @@ class FakeAgentSession implements AgentSession {
 
   /// Bu yollar silinirken başarısız olur (yol → kod).
   Map<String, String> deleteFailures = {};
-  final roots = const FsRoots(r'\', [
+  var roots = const FsRoots(r'\', [
     FsRoot(
       path: r'C:\',
       label: 'Yerel Disk (C:)',
@@ -315,8 +401,6 @@ class FakeAgentSession implements AgentSession {
     if (actionError != null) throw actionError!;
   }
 
-  @override
-  DeviceInfo get info => sampleInfo;
   @override
   Future<void> get done => _done.future;
   @override
@@ -475,15 +559,25 @@ class FakeHandle implements TransferHandle {
   Stream<TransferProgress> get progress => _progress.stream;
   @override
   Future<TransferResult> get done => _done.future;
+
+  /// true ise iptal `done`'u hemen tamamlamaz (gerçek istemci son parçayı
+  /// yazıp dosyayı kapatana kadar sürer); test [finish] ile bitirir.
+  var lingerOnCancel = false;
+
   @override
   void cancel() {
     cancelled = true;
-    finish(TransferResult(completed: false, etag: currentEtag));
+    if (!lingerOnCancel) {
+      finish(TransferResult(completed: false, etag: currentEtag));
+    }
   }
 }
 
 class FakeTransferGateway implements TransferGateway {
   final handles = <FakeHandle>[];
+
+  /// Yeni tutamaçlara aktarılır (bkz. [FakeHandle.lingerOnCancel]).
+  var lingerOnCancel = false;
   @override
   TransferHandle download(
     PairedAgent a,
@@ -491,7 +585,8 @@ class FakeTransferGateway implements TransferGateway {
     File partial, {
     String? etag,
   }) {
-    final h = FakeHandle('download', remotePath, partial, etag: etag);
+    final h = FakeHandle('download', remotePath, partial, etag: etag)
+      ..lingerOnCancel = lingerOnCancel;
     handles.add(h);
     return h;
   }

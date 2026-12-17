@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rc_core/rc_core.dart';
-import 'package:rc_ui/rc_ui.dart';
+
+import '../../l10n/rc_localizations.dart';
+import '../sas_dialog.dart';
 
 /// Açık eşleştirme oturumu: QR, büyük kod ve geri sayım. Süre dolunca [onExpired].
 class PairingOfferCard extends StatefulWidget {

@@ -1,0 +1,146 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_mobile/agent_channel_gateway.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const methods = MethodChannel('test/agent');
+  final calls = <MethodCall>[];
+  late StreamController<Object?> events;
+  late AgentChannel ch;
+
+  void handle(Future<Object?> Function(MethodCall) f) =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(methods, (c) {
+            calls.add(c);
+            return f(c);
+          });
+
+  setUp(() {
+    calls.clear();
+    events = StreamController<Object?>.broadcast();
+    ch = AgentChannel(methods: methods, events: events.stream);
+  });
+  tearDown(() => events.close());
+
+  test('startPairing parses offer from channel', () async {
+    handle(
+      (c) async => jsonEncode({
+        'code': '042684',
+        'qrUri': 'rcontrol://pair?v=1',
+        'expiresAt': '2026-12-17T10:05:00Z',
+      }),
+    );
+    final offer = await ChannelAdminGateway(ch).startPairing();
+    expect(calls.single.method, 'admin');
+    expect(jsonDecode(calls.single.arguments as String), {
+      'method': 'admin.pairing.start',
+      'params': <String, Object?>{},
+    });
+    expect(offer.code, '042684');
+    expect(offer.qrUri, 'rcontrol://pair?v=1');
+    expect(offer.expiresAt, DateTime.utc(2026, 12, 17, 10, 5));
+  });
+
+  test('channel error becomes RcRemoteException', () async {
+    handle(
+      (c) async => throw PlatformException(
+        code: 'unavailable',
+        message: 'Önce ajanı açın',
+      ),
+    );
+    await expectLater(
+      ChannelAdminGateway(ch).startPairing(),
+      throwsA(
+        isA<RcRemoteException>()
+            .having((e) => e.code, 'code', 'unavailable')
+            .having((e) => e.message, 'message', 'Önce ajanı açın'),
+      ),
+    );
+  });
+
+  test('events stream maps sasPending', () async {
+    final gw = ChannelAdminGateway(ch);
+    final first = gw.events.first;
+    events.add(jsonEncode({'event': 'agent.statusChanged', 'data': {}}));
+    events.add(
+      jsonEncode({
+        'event': 'admin.pairing.sasPending',
+        'data': {'sas': '123456', 'clientName': 'PC', 'platform': 'windows'},
+      }),
+    );
+    final e = await first.timeout(const Duration(seconds: 1));
+    expect(e.event, 'admin.pairing.sasPending');
+    expect(e.data['sas'], '123456');
+  });
+
+  test('revoke calls admin.devices.revoke', () async {
+    handle((c) async => '{}');
+    await ChannelAdminGateway(ch).revoke('c1');
+    expect(jsonDecode(calls.single.arguments as String), {
+      'method': 'admin.devices.revoke',
+      'params': {'clientId': 'c1'},
+    });
+  });
+
+  test('listDevices parses clients', () async {
+    handle(
+      (c) async => jsonEncode({
+        'devices': [
+          {
+            'clientId': 'c1',
+            'name': 'Masaüstü',
+            'platform': 'windows',
+            'pairedAt': '2026-12-17T09:00:00Z',
+            'lastSeenAt': '2026-12-17T10:00:00Z',
+          },
+        ],
+      }),
+    );
+    final list = await ChannelAdminGateway(ch).listDevices();
+    expect(list.single.name, 'Masaüstü');
+  });
+
+  test('status, setEnabled and permissions', () async {
+    handle(
+      (c) async => switch (c.method) {
+        'agent.status' => jsonEncode({
+          'running': true,
+          'port': 47800,
+          'connections': 2,
+        }),
+        'agent.permissions' => jsonEncode({
+          'accessibility': 'granted',
+          'allFiles': 'denied',
+          'notificationPolicy': 'denied',
+          'batteryOptimization': 'granted',
+          'notifications': 'granted',
+        }),
+        _ => null,
+      },
+    );
+    final s = await ch.status();
+    expect((s.running, s.port, s.connections), (true, 47800, 2));
+    await ch.setEnabled(false);
+    expect(calls.last.method, 'agent.setEnabled');
+    expect(calls.last.arguments, {'enabled': false});
+    final p = await ch.permissions();
+    expect(p['accessibility'], isTrue);
+    expect(p['allFiles'], isFalse);
+    await ch.openPermission('allFiles');
+    expect(calls.last.arguments, {'name': 'allFiles'});
+  });
+
+  test('statusChanged and permissionsChanged streams', () async {
+    final s = ch.statusChanged.first;
+    final p = ch.permissionsChanged.first;
+    events.add(jsonEncode({'event': 'agent.statusChanged', 'data': {}}));
+    events.add(jsonEncode({'event': 'agent.permissionsChanged', 'data': {}}));
+    await s.timeout(const Duration(seconds: 1));
+    await p.timeout(const Duration(seconds: 1));
+  });
+}

@@ -6,9 +6,9 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 4 — ⏳ Bekliyor (Faz 3 tamamlandı) |
-| Aktif branch | `phase-3-pc-files` |
-| Son güncelleme | 2026-12-16 |
+| Aktif faz | Faz 4 — 👀 Gözden geçirmede (14 görev ve son inceleme düzeltmeleri bitti; elle demo ve merge onayı bekleniyor) |
+| Aktif branch | `phase-4-android-agent` |
+| Son güncelleme | 2026-12-17 |
 
 ## Faz Durumları
 
@@ -18,7 +18,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 1 | [Bağlantı + güvenlik (PC servisi)](phases/phase-1-connection.md) | `phase-1-connection` | ✅ Tamamlandı (merge edildi) |
 | 2 | [PC kontrol paneli](phases/phase-2-pc-panel.md) | `phase-2-pc-panel` | ✅ Tamamlandı (merge edildi) |
 | 3 | [PC dosya yönetimi](phases/phase-3-pc-files.md) | `phase-3-pc-files` | ✅ Tamamlandı (merge edildi) |
-| 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ⏳ Bekliyor |
+| 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | 👀 Gözden geçirmede |
 | 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | ⏳ Bekliyor |
 | 6 | [Android ekran yayını + kontrol](phases/phase-6-android-screen.md) | `phase-6-android-screen` | ⏳ Bekliyor |
 | 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ⏳ Bekliyor |

@@ -1,0 +1,52 @@
+package io.rcontrol.agent.device
+
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+
+const val CAP_AVAILABLE = "available"
+const val CAP_NO_PERMISSION = "no_permission"
+const val CAP_UNSUPPORTED = "unsupported"
+
+/** Android yetenek tablosu (ADR-0025, protocol/README.md §5.2). */
+fun capabilities(p: Permissions): Map<String, String> {
+    val acc = if (p.accessibility) CAP_AVAILABLE else CAP_NO_PERMISSION
+    val files = if (p.allFiles) CAP_AVAILABLE else CAP_NO_PERMISSION
+    return linkedMapOf(
+        "power.lock" to acc,
+        "android.globalAction" to acc,
+        "system.info" to CAP_AVAILABLE,
+        "audio.volume" to CAP_AVAILABLE,
+        "audio.media" to CAP_AVAILABLE,
+        "audio.streams" to CAP_AVAILABLE,
+        "audio.ringer" to CAP_AVAILABLE, // yalnız "silent" Rahatsız Etmeyin erişimi ister
+        "fs.read" to files,
+        "fs.write" to files,
+        "fs.recycle" to CAP_UNSUPPORTED,
+        "power.shutdown" to CAP_UNSUPPORTED,
+        "power.restart" to CAP_UNSUPPORTED,
+        "power.sleep" to CAP_UNSUPPORTED,
+        "power.hibernate" to CAP_UNSUPPORTED,
+        "power.logoff" to CAP_UNSUPPORTED,
+        "process.list" to CAP_UNSUPPORTED,
+        "process.kill" to CAP_UNSUPPORTED,
+    )
+}
+
+/** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
+fun capabilitiesResult(p: Permissions): JsonObject = buildJsonObject {
+    put("capabilities", JsonObject(capabilities(p).mapValues { JsonPrimitive(it.value) }))
+    put("session", buildJsonObject {
+        put("active", JsonPrimitive(true))
+        put("user", JsonNull)
+    })
+    fun g(b: Boolean) = JsonPrimitive(if (b) "granted" else "denied")
+    put("permissions", buildJsonObject {
+        put("accessibility", g(p.accessibility))
+        put("allFiles", g(p.allFiles))
+        put("notificationPolicy", g(p.notificationPolicy))
+        put("batteryOptimization", g(p.batteryOptimization))
+        put("notifications", g(p.notifications))
+    })
+}

@@ -1,0 +1,160 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+/// Telefondaki ajanın durumu (`agent.status`).
+class AgentStatus {
+  const AgentStatus({
+    required this.running,
+    required this.port,
+    required this.connections,
+  });
+  final bool running;
+  final int port;
+
+  /// Eşleşmiş bağlı kumanda sayısı.
+  final int connections;
+}
+
+/// Ajan izinlerinin kanal adları (protocol/README.md §5.2 `permissions`), ekrandaki sırayla.
+const agentPermissionNames = [
+  'accessibility',
+  'allFiles',
+  'notificationPolicy',
+  'batteryOptimization',
+  'notifications',
+];
+
+/// Telefondaki ajanın denetimi (açma/kapama, izinler); testlerde sahtesiyle değiştirilir.
+abstract class AgentControl {
+  Future<AgentStatus> status();
+  Future<void> setEnabled(bool enabled);
+
+  /// İzin adı → verildi mi ([agentPermissionNames]).
+  Future<Map<String, bool>> permissions();
+
+  /// İlgili Ayarlar ekranını açar veya izni ister.
+  Future<void> openPermission(String name);
+  Stream<void> get statusChanged;
+  Stream<void> get permissionsChanged;
+}
+
+/// Kotlin `AgentChannel` ile konuşur: MethodChannel `io.rcontrol.mobile/agent` +
+/// EventChannel `io.rcontrol.mobile/agent/events`. Yönetim çağrıları (`admin.*`) ve olaylar
+/// JSON dizgisi olarak taşınır (§5.3 ile aynı ad ve biçim); ajan hatası [RcRemoteException].
+class AgentChannel implements AgentControl {
+  AgentChannel({MethodChannel? methods, Stream<Object?>? events})
+    : _m = methods ?? const MethodChannel('io.rcontrol.mobile/agent'),
+      _raw =
+          events ??
+          const EventChannel('io.rcontrol.mobile/agent/events')
+              .receiveBroadcastStream();
+
+  final MethodChannel _m;
+  final Stream<Object?> _raw;
+
+  /// Tüm olaylar (`admin.*`, `agent.statusChanged`, `agent.permissionsChanged`).
+  late final Stream<RcEvent> events = _raw
+      .map((e) => jsonDecode(e as String))
+      .where((e) => e is Map && e['event'] is String)
+      .map(
+        (e) => RcEvent(
+          (e as Map)['event'] as String,
+          (e['data'] as Map?)?.cast<String, Object?>() ?? const {},
+        ),
+      )
+      .asBroadcastStream();
+
+  Future<T?> _invoke<T>(String method, [Object? args]) async {
+    try {
+      return await _m.invokeMethod<T>(method, args);
+    } on PlatformException catch (e) {
+      throw RcRemoteException(e.code, e.message ?? e.code, e.details);
+    }
+  }
+
+  /// `admin.*` çağrısı; sonuç JSON.
+  Future<Object?> admin(String method, [Map<String, Object?>? params]) async {
+    final r = await _invoke<String>(
+      'admin',
+      jsonEncode({'method': method, 'params': params ?? const {}}),
+    );
+    return r == null ? null : jsonDecode(r);
+  }
+
+  Future<Map<String, Object?>> _json(String method) async =>
+      (jsonDecode(await _invoke<String>(method) ?? '{}') as Map)
+          .cast<String, Object?>();
+
+  @override
+  Future<AgentStatus> status() async {
+    final s = await _json('agent.status');
+    return AgentStatus(
+      running: s['running'] == true,
+      port: (s['port'] as num?)?.toInt() ?? 0,
+      connections: (s['connections'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  Future<void> setEnabled(bool enabled) =>
+      _invoke<void>('agent.setEnabled', {'enabled': enabled});
+
+  @override
+  Future<Map<String, bool>> permissions() async {
+    final p = await _json('agent.permissions');
+    return {for (final n in agentPermissionNames) n: p[n] == 'granted'};
+  }
+
+  @override
+  Future<void> openPermission(String name) =>
+      _invoke<void>('agent.openPermission', {'name': name});
+
+  @override
+  Stream<void> get statusChanged =>
+      events.where((e) => e.event == 'agent.statusChanged');
+
+  @override
+  Stream<void> get permissionsChanged =>
+      events.where((e) => e.event == 'agent.permissionsChanged');
+}
+
+/// "Bu cihaz" ekranının telefondaki yönetim kanalı ([AdminGateway]).
+class ChannelAdminGateway implements AdminGateway {
+  ChannelAdminGateway(this._ch);
+  final AgentChannel _ch;
+
+  @override
+  Future<PairingOffer> startPairing() async =>
+      PairingOffer.fromResult(await _ch.admin('admin.pairing.start'));
+  @override
+  Future<void> cancelPairing() => _ch.admin('admin.pairing.cancel');
+  @override
+  Future<void> decide(bool approve) =>
+      _ch.admin('admin.pairing.decide', {'approve': approve});
+  @override
+  Future<List<PairedClient>> listDevices() async =>
+      PairedClient.listFromResult(await _ch.admin('admin.devices.list'));
+  @override
+  Future<void> revoke(String clientId) =>
+      _ch.admin('admin.devices.revoke', {'clientId': clientId});
+  @override
+  Stream<RcEvent> get events =>
+      _ch.events.where((e) => e.event.startsWith('admin.'));
+}
+
+/// Uygulama ömrü boyunca tek kanal.
+final agentChannelProvider = Provider<AgentChannel>((ref) => AgentChannel());
+
+/// Ajan denetimi (testlerde sahte).
+final agentControlProvider = Provider<AgentControl>(
+  (ref) => ref.watch(agentChannelProvider),
+);
+
+/// `rc_ui` `adminGatewayProvider` override'ı: platform kanalı.
+final mobileAdminGateway = adminGatewayProvider.overrideWith(
+  (ref) async => ChannelAdminGateway(ref.watch(agentChannelProvider)),
+);

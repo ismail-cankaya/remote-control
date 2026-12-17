@@ -9,7 +9,7 @@
   cd packages/rc_core
   dart pub get
   dart test        # vektörler + sahte ajanla istemci testleri
-  dart test --tags interop --run-skipped   # gerçek Go ajanına karşı (go run ./cmd/rc-testagent)
+  dart test --tags interop --run-skipped   # gerçek Go ve JVM ajanlarına karşı (RC_INTEROP_AGENTS=go,jvm)
   dart analyze
   ```
 - **Klasör yapısı:**
@@ -28,7 +28,7 @@
   lib/src/client/pairing_uri.dart  # rcontrol://pair QR URI ayrıştırıcı
   lib/src/client/pairing_client.dart # pairWithQr, SasPairing
   lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
-  lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları
+  lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları + Faz 4 Android metotları
   lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
   lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
   lib/src/client/transfer_client.dart # TransferClient: /files indirme/yükleme
@@ -37,7 +37,7 @@
   test/pairing/sas_test.dart       # SAS vektörleri
   test/client/fake_agent.dart      # fixture sertifikalı betiklenebilir TLS ajanı
   test/fixtures/                   # YALNIZ TEST sertifikaları (gizli değil)
-  test/interop/interop_test.dart   # gerçek Go ajanıyla birlikte çalışma (varsayılan atlanır)
+  test/interop/interop_test.dart   # gerçek Go ve JVM (Android çekirdeği) ajanlarıyla birlikte çalışma (varsayılan atlanır)
   test/protocol/vectors_test.dart  # ../../protocol/vectors ile sözleşme testleri
   test/protocol/error_codes_test.dart # RcErrorCode.all ↔ README §3
   ```
@@ -86,7 +86,7 @@
 
 ### `src/client/errors.dart`
 
-`sealed RcClientException`: `RcRemoteException(code, message, data)` (+ `remainingAttempts`), `RcTimeoutException`, `RcConnectionClosedException`, `RcUnreachableException`, `RcPinMismatchException`, `RcPairingException(reason)` — `commitment` | `revoked` | `protocol`. Arayüz Türkçe mesajı bu tiplere göre seçer.
+`sealed RcClientException`: `RcRemoteException(code, message, data)` (+ `remainingAttempts`, `reason` = `data.reason`: `accessibility`, `notification_policy`, `all_files`, `no_recycle`, `no_session`), `RcTimeoutException`, `RcConnectionClosedException`, `RcUnreachableException`, `RcPinMismatchException`, `RcPairingException(reason)` — `commitment` | `revoked` | `protocol`. Arayüz Türkçe mesajı bu tiplere göre seçer.
 
 ### `src/client/hello.dart`, `paired_agent.dart`, `pairing_uri.dart`
 
@@ -101,16 +101,16 @@
 
 ### `src/client/admin_client.dart`
 
-`AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer`, `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
+`AdminClient.connect(port: 47801, token)` → `ws://127.0.0.1:47801/admin` (`Authorization: Bearer`); `startPairing` → `PairingOffer` (ayrıştırma `PairingOffer.fromResult`, `PairedClient.listFromResult` — telefondaki platform kanalı da kullanır), `cancelPairing`, `decide`, `listDevices` → `PairedClient`, `revoke`, `events` (`admin.pairing.*`). `readAdminToken()` → `%ProgramData%\RemoteControl\admin.token`.
 
 ### `src/client/pc_control.dart`, `pc_models.dart` — PC kontrolü
-- `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`.
-- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState`, `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`), `SystemInfo` (`CpuInfo`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?`, `activeWindow?`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
+- `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`. Android (Faz 4): `globalAction(GlobalAction)` (`name` = protokol `action`), `audioStreams()` → `List<StreamVolume>`, `setStream(AudioStream, 0–100)` → güncel liste (ayarlanan akış ajanın gerçek değeriyle), `ringerMode()` / `setRingerMode(RingerMode)` → `RingerMode`.
+- Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState` (`available`, `noSession`, `noPermission`, `unsupported`), `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`; Faz 4: `androidGlobalAction`, `audioStreams`, `audioRinger`), `SystemInfo` (`CpuInfo` — `percent` Android'de `null`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?` — Android'de `temperatureC`, `health`, `activeWindow?`, `model?`), `Capabilities.permissions` → `AgentPermissions?` (Android'in beş izni; Windows'ta null), `GlobalAction`, `AudioStream`, `StreamVolume` (`listFromJson` tanınmayan akışı atlar), `RingerMode` (bilinmeyen kip `RcProtocolMismatchException`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
 - Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
 ### `src/client/fs_client.dart`, `fs_models.dart` — dosya işlemleri (Faz 3)
-- `FsClient(RcConnection)`: `roots()` → `FsRoots(separator, roots)` (bilinmeyen `kind` → `FsRootKind.other`; boyutlar yalnız sürücülerde), `list(path, {showHidden=false})` → `FsListing(path, entries, truncated)`, `stat(path)` → `FsEntry` (`path` dolu), `mkdir`, `rename(path, newName)` → yeni tam yol, `delete(paths, {permanent=false})` → yol başına `DeleteResult(path, ok, code?)`.
+- `FsClient(RcConnection)`: `roots()` → `FsRoots(separator, roots)` (`drive`, `desktop`, `documents`, `downloads`, `pictures` — Android DCIM; bilinmeyen `kind` → `FsRootKind.other`; boyutlar yalnız sürücülerde), `list(path, {showHidden=false})` → `FsListing(path, entries, truncated)`, `stat(path)` → `FsEntry` (`path` dolu), `mkdir`, `rename(path, newName)` → yeni tam yol, `delete(paths, {permanent=false})` → yol başına `DeleteResult(path, ok, code?)`.
 - `FsEntry.isDir` klasörü ve klasöre giden bağlantıyı kapsar; `isLink` bağlantı. Bilinmeyen `type` → `RcProtocolMismatchException` (sessizce dosya sayılmaz).
 - `unavailable` + `data.reason: "no_session"` → `RcNoSessionException` (`RcRemoteException`'ın alt türü; arayüz kalıcı silmeyi sorar). Diğer hatalar `RcRemoteException` olarak aynen.
 - `join(dir, name)`: ayırıcı yolun biçiminden (`C:\…` → `\`, `/…` → `/`), belli değilse son `roots()` yanıtından.
@@ -119,15 +119,16 @@
 - `TransferClient(PairedAgent)`: kontrol kanalıyla aynı sabitleme (`pinnedHttpClient`, `connection.dart`'ta paylaşılır), `Authorization: Bearer <token>`. `close()` istemciyi kapatır.
 - `download(remotePath, partial, {etag})` → `Transfer`: `partial` doluysa ve `etag` verildiyse `Range: bytes=<boyut>-` + `If-Range`; `206` sona eklenir (`Content-Range` başlangıcı denetlenir), `200` dosyayı baştan yazar (`restarted: true`), `416` baştan bir kez daha. ETag yoksa yarım dosyaya güvenilmez. Yazma `RandomAccessFile` ile, akış her parçada duraklatılır (geri basınç); eksik gövde → `RcConnectionClosedException`.
 - `upload(local, remotePath, {overwrite})`: önce `HEAD …&overwrite=` → ofset (ve çakışmada gövde gönderilmeden `RcTransferConflict`; PUT'un erken 409'u gerçek istemcide görülemiyordu); ofset > 0 ise `Content-Range`; `201` tamam, `409`/`204` + `Upload-Offset` bir kez ajanın ofsetinden yeniden.
-- **Boşta kalma:** `TransferClient(agent, {idleTimeout = 30 sn})` — yanıt başlığı veya indirme verisi bu süre gelmezse `RcConnectionClosedException` (RST'siz ağ kopuşunda askıda kalmaz; akış duraklatılmışken sayaç durur). Yüklemede gövde yazımı için ayrı süre yok (bilinen sınırlama).
+- **Boşta kalma:** `TransferClient(agent, {idleTimeout = 30 sn})` — yanıt başlığı veya indirme verisi bu süre gelmezse `RcConnectionClosedException` (RST'siz ağ kopuşunda askıda kalmaz; akış duraklatılmışken sayaç durur). Yüklemede de aynı süre: gövde parçası `idleTimeout` boyunca gönderilemezse (ajan okumayı bıraktı) dosya aboneliği kapatılır, istek kesilir → `RcConnectionClosedException`; iptal ise yalnız isteği keser ve gövde yazımının bitmesini bekler (hemen dönülürse ajan kopan PUT'u fark etmeden gelen HEAD 409 alıyordu; birlikte çalışma testi yakaladı).
 - `Transfer.etag`: yanıt gelince dolar, aktarım hatayla bitse de kalır — kopan indirme bununla sürdürülür.
 - `Transfer`: `progress` (yayın akışı, `TransferProgress(transferred, total)`, parça başına), `done` → `TransferResult(completed, etag, restarted)`; `cancel()` → `completed: false`, yarım dosya/parça kalır. Hatalar: HTTP hata gövdesi `{code,message}` → `RcRemoteException` (409 → `RcTransferConflict`), bağlantı hatası → `RcUnreachableException`, sertifika uyuşmazlığı → `RcPinMismatchException`, yarıda kopma → `RcConnectionClosedException`.
+- **İki ajan (Faz 4):** tüm grup `RC_INTEROP_AGENTS`'taki her ajan için tekrarlanır (varsayılan `go,jvm`). Go: `go run ./cmd/rc-testagent`. JVM: `mobile-app/android`'de `:agent-core:installDist` (bir kez), sonra `java -cp <install>/lib/* io.rcontrol.agent.testagent.MainKt` (JDK: `RC_JAVA_HOME`, Android Studio JBR veya `JAVA_HOME`). Platforma özgü testler koşulla eklenir (`--run-skipped` atlananları da koşturur): Go'da PC kontrolü, JVM'de Android kontrolü (yetenekler, medya sesi, kilit, desteklenmeyen kapatma). Dosya testinde `fs.recycle` Go'da `no_session`, JVM'de `unsupported`; JVM'de `permanent:false` silme `unavailable` + `no_recycle`; iki ajanda kalıcı silme.
 - Birlikte çalışma testi `rc-testagent --fs-root` ile: kök sınırı, 8 MiB indirme ve yüklemeyi ~3 MiB'de iptal edip sürdürür, SHA-256 karşılaştırır; var olan hedefe yükleme çakışma verir.
 
 ### Testler — `test/protocol/vectors_test.dart`
 
 - Depo kökündeki `protocol/vectors/valid` ve `invalid` dosyalarını okur (test çalışma dizini paket köküdür, yol `../../protocol/vectors`).
-- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 26, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
+- Her geçerli vektör: tür doğru mu, kanonik kodlama doğru mu, gidiş-dönüş aynı mı. Her geçersiz vektör: `RcProtocolException` fırlatılıyor mu. Vektör sayıları (geçerli 32, geçersiz 21, SAS 3) da kontrol edilir; yeni vektör eklenince sayı güncellenir.
 - Aynı vektörleri Go tarafı (`windows-agent/internal/protocol`) da çalıştırır — iki dilin protokolden sapması böylece yakalanır.
 
 ## Değişiklik Geçmişi
@@ -145,3 +146,8 @@
 | 2026-12-16 | Faz 3 / Task 6 | `FsClient` ve dosya modelleri; `RcNoSessionException` |
 | 2026-12-16 | Faz 3 / Task 7 | `TransferClient`, `RcTransferConflict`, `pinnedHttpClient`; dosya interop testi |
 | 2026-12-16 | Faz 3 / Task 9 öncesi | `Transfer.etag` (hatada da), `idleTimeout` |
+| 2026-12-17 | Faz 4 / Task 1 | `CapabilityState.noPermission`; `Cap.androidGlobalAction`, `audioStreams`, `audioRinger`; 32 geçerli vektör |
+| 2026-12-17 | Faz 4 / Task 8 | Birlikte çalışma testleri Go ve JVM ajanına karşı (`AgentKind`, `RC_INTEROP_AGENTS`) |
+| 2026-12-17 | Faz 4 / Task 11 | `PairingOffer.fromResult`, `PairedClient.listFromResult` (AdminClient ve mobil kanal ortak) |
+| 2026-12-17 | Faz 4 / Task 12 | Android kontrol metotları (`globalAction`, `audioStreams`, `setStream`, `ringerMode`, `setRingerMode`), `cpu.percent` null, `model`, pil ayrıntıları, `AgentPermissions`, `FsRootKind.pictures`, `RcRemoteException.reason`; vektör testleri (`pc_models_test`) |
+| 2026-12-17 | Faz 4 / Task 13 | Yüklemede boşta kalma süresi (Faz 3 ertelenen bulgu 2) |

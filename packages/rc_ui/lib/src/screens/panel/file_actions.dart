@@ -111,29 +111,42 @@ String deleteFailureReason(RcLocalizations l10n, String? code) =>
     };
 
 /// Onay → Geri Dönüşüm Kutusu; PC'de oturum yoksa ikinci onayla kalıcı
-/// silme. Başarısız öğeler listelenir. Bir şey silindiyse true.
+/// silme. Ajanda geri dönüşüm hiç yoksa ([recycle] false, ör. Android) iki onay
+/// ardından geri dönüşüm denenmeden doğrudan kalıcı silme (ADR-0026). Başarısız öğeler listelenir. Bir şey silindiyse true.
 Future<bool> deleteEntries(
   BuildContext context,
   AgentSession session,
   List<String> paths,
-  String Function(String path) nameOf,
-) async {
+  String Function(String path) nameOf, {
+  bool recycle = true,
+}) async {
   final l10n = RcLocalizations.of(context);
+  final what = paths.length == 1
+      ? l10n.filesConfirmDeleteOne(nameOf(paths.single))
+      : l10n.filesConfirmDeleteMany(paths.length);
   final ok = await confirmDialog(
     context,
-    title: paths.length == 1
-        ? l10n.filesConfirmDeleteOne(nameOf(paths.single))
-        : l10n.filesConfirmDeleteMany(paths.length),
-    body: l10n.filesDeleteToBin,
+    title: what,
+    body: recycle ? l10n.filesDeleteToBin : l10n.filesNoBinBody,
     confirmLabel: l10n.filesDelete,
   );
   if (!ok || !context.mounted) return false;
+  if (!recycle) {
+    // ADR-0026: geri dönüşüm yok → ikinci onay, istek doğrudan kalıcı.
+    final sure = await confirmDialog(
+      context,
+      title: l10n.filesPermanentTitle,
+      body: l10n.filesPermanentNoBinBody,
+      confirmLabel: l10n.filesPermanentAction,
+    );
+    if (!sure || !context.mounted) return false;
+  }
 
   List<DeleteResult>? results;
   var permanent = false;
   final done = await runAction(context, () async {
     try {
-      results = await session.fsDelete(paths);
+      results = await session.fsDelete(paths, permanent: !recycle);
     } on RcNoSessionException {
       permanent = true;
     }

@@ -715,11 +715,11 @@ abstract class RcLocalizations {
   /// **'Etkin pencere'**
   String get activeWindowLabel;
 
-  /// İşlemci kullanımı, modeli ve çekirdek sayısı
+  /// İşlemci çekirdek sayısı (sistem kartında yüzde ve modelle birleştirilir)
   ///
   /// In tr, this message translates to:
-  /// **'%{percent} · {model} · {cores} çekirdek'**
-  String cpuDetail(int percent, String model, int cores);
+  /// **'{cores} çekirdek'**
+  String cpuCores(int cores);
 
   /// Kullanılan / toplam
   ///
@@ -1254,6 +1254,282 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.'**
   String get confirmKillShellBody;
+
+  /// Telefondaki ajanın izin ekranı başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinler'**
+  String get permissionsTitle;
+
+  /// Bu cihaz ekranındaki İzinler girişi
+  ///
+  /// In tr, this message translates to:
+  /// **'{granted}/{total} izin verildi'**
+  String permissionsEntrySubtitle(int granted, int total);
+
+  /// İzin verilmiş
+  ///
+  /// In tr, this message translates to:
+  /// **'Verildi'**
+  String get permissionGranted;
+
+  /// İzni vermek için Ayarlar'ı açar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ver'**
+  String get permissionGrant;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Erişilebilirlik hizmeti'**
+  String get permAccessibility;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri, Ana ekran, Son uygulamalar ve ekranı kilitleme. Ekran içeriğini okumaz.'**
+  String get permAccessibilityHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm dosyalara erişim'**
+  String get permAllFiles;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardan telefondaki dosyaları gezme, indirme ve yükleme.'**
+  String get permAllFilesHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Rahatsız Etmeyin erişimi'**
+  String get permNotificationPolicy;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil kipini bilgisayardan sessize alma.'**
+  String get permNotificationPolicyHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Pil kısıtlamasından muaf'**
+  String get permBatteryOptimization;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kapalıyken de bağlantıların kopmaması için.'**
+  String get permBatteryOptimizationHint;
+
+  /// İzin adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get permNotifications;
+
+  /// İzin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Ajan açıkken kalıcı bildirim ve Durdur düğmesi.'**
+  String get permNotificationsHint;
+
+  /// Ajan aç/kapa anahtarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonu uzaktan kontrole aç'**
+  String get agentSwitchTitle;
+
+  /// Ajan çalışıyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık · {connections} bağlı cihaz'**
+  String agentRunning(int connections);
+
+  /// Ajan kapalı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get agentStopped;
+
+  /// Yetenek no_permission
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda izin verilmedi'**
+  String get capNoPermission;
+
+  /// Cihaz modeli
+  ///
+  /// In tr, this message translates to:
+  /// **'Model'**
+  String get modelLabel;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'İyi'**
+  String get batteryHealthGood;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşırı ısınmış'**
+  String get batteryHealthOverheat;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Arızalı'**
+  String get batteryHealthDead;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşırı gerilim'**
+  String get batteryHealthOverVoltage;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Soğuk'**
+  String get batteryHealthCold;
+
+  /// Pil sağlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmiyor'**
+  String get batteryHealthUnknown;
+
+  /// Android kontrolleri bölümü başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon'**
+  String get androidSection;
+
+  /// Global eylemler kapalı
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda erişilebilirlik izni verilmedi'**
+  String get androidNoAccessibility;
+
+  /// Sessiz kip reddedildi
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda Rahatsız Etmeyin erişimi verilmedi'**
+  String get androidNoNotificationPolicy;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get gaBack;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran'**
+  String get gaHome;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Son uygulamalar'**
+  String get gaRecents;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get gaNotifications;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı ayarlar'**
+  String get gaQuickSettings;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Güç menüsü'**
+  String get gaPowerDialog;
+
+  /// Global eylem
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı kilitle'**
+  String get gaLockScreen;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Medya'**
+  String get streamMedia;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil'**
+  String get streamRing;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim'**
+  String get streamNotification;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Alarm'**
+  String get streamAlarm;
+
+  /// Ses akışı
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama'**
+  String get streamCall;
+
+  /// Zil kipi
+  ///
+  /// In tr, this message translates to:
+  /// **'Normal'**
+  String get ringerNormal;
+
+  /// Zil kipi
+  ///
+  /// In tr, this message translates to:
+  /// **'Titreşim'**
+  String get ringerVibrate;
+
+  /// Zil kipi
+  ///
+  /// In tr, this message translates to:
+  /// **'Sessiz'**
+  String get ringerSilent;
+
+  /// Zil kipi başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil kipi'**
+  String get ringerLabel;
+
+  /// fs.recycle desteklenmeyen ajanda (Android) ilk silme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.'**
+  String get filesNoBinBody;
+
+  /// fs.recycle yokken ikinci (kalıcı silme) onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğeler geri alınamayacak biçimde silinecek.'**
+  String get filesPermanentNoBinBody;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

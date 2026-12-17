@@ -12,7 +12,15 @@ import 'panel_common.dart';
 /// Kapat / yeniden başlat / uyku / hazırda beklet / oturumu kapat / kilitle.
 /// Hassas eylemler kumandada onaylanır (tasarım §5.5); kilit onaysızdır.
 class PowerSection extends ConsumerWidget {
-  const PowerSection({super.key, required this.deviceId, required this.caps});
+  const PowerSection({
+    super.key,
+    required this.deviceId,
+    required this.caps,
+    this.hideUnsupported = false,
+  });
+
+  /// Android: desteklenmeyen (PC'ye özgü) düğmeler hiç gösterilmez.
+  final bool hideUnsupported;
   final String deviceId;
   final Capabilities? caps;
 
@@ -30,6 +38,9 @@ class PowerSection extends ConsumerWidget {
       Future<void> Function() onTap,
     ) {
       final state = caps?.of(cap);
+      if (hideUnsupported && state == CapabilityState.unsupported) {
+        return const SizedBox.shrink();
+      }
       final enabled = state == CapabilityState.available;
       return ListTile(
         leading: Icon(icon),

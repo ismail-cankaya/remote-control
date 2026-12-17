@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
+import 'admin_gateway.dart';
 import 'download_sink_windows.dart';
-import 'this_device/this_device_screen.dart';
 
 /// Uygulamaya özgü bağımlılıklar (main.dart `ProviderScope`'a verir).
 final desktopOverrides = [
   downloadSinkProvider.overrideWithValue(WindowsDownloadSink()),
+  desktopAdminGateway,
 ];
 
 /// Windows kumanda uygulamasının kökü: tema, Türkçe yerelleştirme, gezinme.

@@ -3,8 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rc_core/rc_core.dart';
-import 'package:rc_desktop/this_device/admin_gateway.dart';
-import 'package:rc_desktop/this_device/this_device_screen.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'fake_admin.dart';

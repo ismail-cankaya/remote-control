@@ -14,6 +14,22 @@ class PairingOffer {
   final String code;
   final String qrUri;
   final DateTime expiresAt;
+
+  /// `admin.pairing.start` sonucu; biçim dışıysa [RcPairingException].
+  factory PairingOffer.fromResult(Object? r) {
+    if (r case {
+      'code': final String code,
+      'qrUri': final String uri,
+      'expiresAt': final String exp,
+    }) {
+      return PairingOffer(
+        code: code,
+        qrUri: uri,
+        expiresAt: DateTime.parse(exp),
+      );
+    }
+    throw const RcPairingException('protocol');
+  }
 }
 
 /// Ajandaki eşleşmiş bir kumanda.
@@ -30,6 +46,9 @@ class PairedClient {
   final String platform;
   final DateTime pairedAt;
   final DateTime lastSeenAt;
+
+  /// `admin.devices.list` sonucu; biçim dışıysa [RcPairingException].
+  static List<PairedClient> listFromResult(Object? r) => _pairedClients(r);
 }
 
 /// Yerel servisin yönetim kanalı (`ws://127.0.0.1:47801/admin`, ADR-0019).
@@ -58,21 +77,8 @@ class AdminClient {
   Stream<RcEvent> get events => _ch.events;
   Future<void> get done => _ch.done;
 
-  Future<PairingOffer> startPairing() async {
-    final r = await _ch.request('admin.pairing.start');
-    if (r case {
-      'code': final String code,
-      'qrUri': final String uri,
-      'expiresAt': final String exp,
-    }) {
-      return PairingOffer(
-        code: code,
-        qrUri: uri,
-        expiresAt: DateTime.parse(exp),
-      );
-    }
-    throw const RcPairingException('protocol');
-  }
+  Future<PairingOffer> startPairing() async =>
+      PairingOffer.fromResult(await _ch.request('admin.pairing.start'));
 
   Future<void> cancelPairing() => _ch.request('admin.pairing.cancel');
   Future<void> decide(bool approve) =>
@@ -80,31 +86,34 @@ class AdminClient {
   Future<void> revoke(String clientId) =>
       _ch.request('admin.devices.revoke', {'clientId': clientId});
 
-  Future<List<PairedClient>> listDevices() async {
-    final r = await _ch.request('admin.devices.list');
-    if (r case {'devices': final List<Object?> list}) {
-      return [
-        for (final d in list)
-          if (d case {
-            'clientId': final String id,
-            'name': final String name,
-            'platform': final String platform,
-            'pairedAt': final String p,
-            'lastSeenAt': final String l,
-          })
-            PairedClient(
-              clientId: id,
-              name: name,
-              platform: platform,
-              pairedAt: DateTime.parse(p),
-              lastSeenAt: DateTime.parse(l),
-            ),
-      ];
-    }
-    throw const RcPairingException('protocol');
-  }
+  Future<List<PairedClient>> listDevices() async =>
+      PairedClient.listFromResult(await _ch.request('admin.devices.list'));
 
   Future<void> close() => _ch.close();
+}
+
+/// `admin.devices.list` sonucu; biçim dışıysa [RcPairingException].
+List<PairedClient> _pairedClients(Object? r) {
+  if (r case {'devices': final List<Object?> list}) {
+    return [
+      for (final d in list)
+        if (d case {
+          'clientId': final String id,
+          'name': final String name,
+          'platform': final String platform,
+          'pairedAt': final String p,
+          'lastSeenAt': final String l,
+        })
+          PairedClient(
+            clientId: id,
+            name: name,
+            platform: platform,
+            pairedAt: DateTime.parse(p),
+            lastSeenAt: DateTime.parse(l),
+          ),
+    ];
+  }
+  throw const RcPairingException('protocol');
 }
 
 /// `%ProgramData%\RemoteControl\admin.token` dosyasını okur.

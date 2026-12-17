@@ -138,11 +138,12 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `pairing.*` | Eşleştirme: QR sırrı veya kod + SAS, token üretimi | 1 |
 | `admin.*` | **Yalnız yerel yönetim kanalı** (eşleştirme başlatma/onay, eşleşmiş cihazlar, iptal) | 1 |
 | `device.*` | Cihaz bilgisi, yetenekler (`device.capabilities`) | 1–2 |
-| `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle | 2 |
+| `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle (Android'de yalnız `power.lock`) | 2, 4 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
 | `system.*` | Sistem bilgisi (`system.info`) | 2 |
 | `session.*` | Yalnız servis ↔ yardımcı IPC (§8) | 2 |
-| `audio.*` | Ses seviyesi, sessiz, medya tuşları (`audio.mediaKey`) | 2 |
+| `audio.*` | Ses seviyesi, sessiz, medya tuşları (`audio.mediaKey`); Android'de ses akışları ve zil kipi | 2, 4 |
+| `android.*` | Android sistem eylemleri (`android.globalAction`) | 4 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
 | `screen.*` | Ekran yayını başlat/durdur, monitör seçimi, WebRTC sinyalleşmesi | 5 |
 | `input.*` | Giriş olayları (yedek; asıl kanal WebRTC DataChannel) | 5 |
@@ -178,15 +179,17 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | Metot | `params` | `result` |
 |---|---|---|
 | `device.info` | `{}` | `{deviceId, deviceName, platform, osVersion, appVersion}` |
-| `device.capabilities` | `{}` | `{capabilities: {<ad>: durum}, session: {active, user}}` |
+| `device.capabilities` | `{}` | `{capabilities: {<ad>: durum}, session: {active, user}, permissions?}` |
 
 | Olay | `data` |
 |---|---|
-| `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca eşleşmiş bağlantılara gönderilir |
+| `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
-- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
+- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (Android: gereken izin verilmemiş; telefonda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
 - **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`.
-- `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`.
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`. `fs.recycle` her zaman `unsupported`; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
+- `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
 
 ### 5.3 `admin.*` (yalnız `ws://127.0.0.1:47801/admin`)
@@ -207,7 +210,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.completed` | `{clientId, name}` |
 | `admin.pairing.failed` | `{reason}` — `expired`, `attempts`, `rejected`, `cancelled`, `timeout` |
 
-### 5.4 `power.*` (Windows)
+### 5.4 `power.*` (Windows; Android'de yalnız `power.lock`)
 
 | Metot | `params` | `result` |
 |---|---|---|
@@ -224,6 +227,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - Bekleyen kapatma/yeniden başlatma varken yeni istek öncekinin yerini alır.
 - Windows kullanıcıya `Uzaktan Kontrol: <kumanda adı> tarafından kapatma istendi` (veya `yeniden başlatma`) uyarısını gösterir.
 - `delaySeconds` aralık dışı → `invalid_params`; oturum gerektiren eylem ve oturum yok → `unavailable`; yetenek `unsupported` → `unavailable`.
+- **Android:** yalnız `power.lock` vardır (erişilebilirlik `GLOBAL_ACTION_LOCK_SCREEN`); diğer `power.*` metotları → `unavailable`. Erişilebilirlik izni yoksa → `permission_denied`, `data: {reason: "accessibility"}`.
 
 ### 5.5 `system.info`
 
@@ -237,11 +241,13 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
   "memory": { "totalBytes": 34359738368, "usedBytes": 12884901888 },
   "disks": [ { "mount": "C:", "label": "Sistem", "totalBytes": 1000202039296, "freeBytes": 402653184000 } ],
   "network": [ { "name": "Wi-Fi", "ipv4": ["192.168.1.20"], "rxBytesPerSec": 1200, "txBytesPerSec": 800 } ],
-  "battery": null, "activeWindow": "Belge1 - Word" }
+  "battery": null, "activeWindow": "Belge1 - Word", "model": null }
 ```
 
 - `percent`: son iki örnek arası toplam CPU kullanımı (0–100). Ağ hızları önceki `system.info` çağrısına göre (ilk çağrıda 0).
-- `battery`: pil yoksa `null`, varsa `{percent, charging}`. `activeWindow`: oturum yoksa veya alınamazsa `null`.
+- `battery`: pil yoksa `null`, varsa `{percent, charging}`; Android ayrıca `temperatureC` (sayı) ve `health` (`good`|`overheat`|`dead`|`over_voltage`|`cold`|`unknown`) ekler. `activeWindow`: oturum yoksa veya alınamazsa `null` (Android'de her zaman `null`).
+- `model`: cihaz modeli (Android: `"<üretici> <model>"`), bilinmiyorsa `null` (Windows ajanı `null` gönderir).
+- **Android:** `cpu.percent` `null` olabilir (Android 8+ uygulamalara toplam CPU kullanımını vermez); `cpu.model` boş olabilir. `disks`: dahili depolama ve takılı SD kartlar. Kumanda `null` yüzdeyi "—" gösterir.
 
 ### 5.6 `process.*` (Windows)
 
@@ -263,7 +269,26 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `audio.mute` | `{muted: bool}` | `{volume, muted}` |
 | `audio.mediaKey` | `{key: "playPause"\|"next"\|"previous"\|"stop"}` | `{}` |
 
+| `audio.streams` | `{}` | `{streams: [{stream, volume: 0..100}]}` (Android) |
+| `audio.setStream` | `{stream, volume: 0..100}` | `{stream, volume}` (Android) |
+| `audio.ringerMode` | `{}` | `{mode}` (Android) |
+| `audio.setRingerMode` | `{mode: "normal"\|"vibrate"\|"silent"}` | `{mode}` (Android) |
+
 - Windows'ta varsayılan çıkış aygıtının ana ses seviyesi; oturum yardımcısında çalışır (oturum yoksa `unavailable`).
+- **Android:** `audio.get`/`set`/`mute` medya akışına (`STREAM_MUSIC`) uygulanır; `audio.mediaKey` medya oturumuna tuş gönderir.
+- `stream`: `media` | `ring` | `notification` | `alarm` | `call`. Seviye 0–100'e ölçeklenir; ajan en yakın adıma yuvarlar ve gerçek değeri döner. Bilinmeyen `stream`/`mode` → `invalid_params`.
+- `audio.setRingerMode {mode: "silent"}` ve "Rahatsız Etmeyin" izni (`notificationPolicy`) yok → `permission_denied`, `data: {reason: "notification_policy"}`.
+- Yetenekler: `audio.streams` (akışlar), `audio.ringer` (zil kipi).
+
+### 5.9 `android.*` (Android)
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `android.globalAction` | `{action}` | `{}` |
+
+- `action`: `back` | `home` | `recents` | `notifications` | `quickSettings` | `powerDialog` | `lockScreen` (erişilebilirlik `performGlobalAction`). Bilinmeyen değer → `invalid_params`.
+- Erişilebilirlik hizmeti etkin değil → `permission_denied`, `data: {reason: "accessibility"}`. Windows ajanında metot yoktur → `unknown_method`.
+
 
 ### 5.8 `fs.*` (dosyalar)
 
@@ -279,13 +304,15 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `fs.delete` | `{paths: [..], permanent: bool}` | `{results: [{path, ok, code?}]}` |
 
 - **Girdi:** `{name, type: "file"|"dir"|"link", linkTarget: "file"|"dir"|null, size, modified: "<RFC 3339 UTC>", hidden, readOnly}`. `size` klasörde `0`. Sıralama kumandanın işidir.
-- **`kind`:** `drive` | `desktop` | `documents` | `downloads`. Sürücülerde `totalBytes`/`freeBytes` vardır.
+- **`kind`:** `drive` | `desktop` | `documents` | `downloads` | `pictures`. Sürücülerde `totalBytes`/`freeBytes` vardır. Android kökleri ([ADR-0026](../docs/adr/0026-android-file-access-scope.md)): dahili depolama ve SD kartlar (`drive`), İndirilenler (`downloads`), Belgeler (`documents`), DCIM (`pictures`). Kumanda tanımadığı türü klasör sayar.
 - **`separator`:** ajanın yol ayırıcısı (Windows `\`, Android `/`). Kumanda yolu kendisi kurmaz; `fs.roots`/`fs.list`'ten gelen yolu `separator` ve girdinin `name`'i ile birleştirir.
 - **Yol kuralları:** mutlak yerel yol, UTF-8, ≤ 32 767 karakter. Göreli yol, `..` bileşeni, `\\?\` / `\\.\` / UNC öneki, akış adı (`dosya:akış`) → `invalid_params`. `newName` ayırıcı, `:` veya sondaki nokta/boşluk içeremez → `invalid_params`.
 - **Yasak yollar** (bağlar çözüldükten sonra): ajanın veri klasörü (her işlem) ve kurulum klasörü (yazma) → `permission_denied`. Kişisel kullanım: diğer yollar tam erişimdir.
+- **Android yol kuralları:** `/` ayırıcı, mutlak yol; `..`, boş bileşen, NUL → `invalid_params`. Uygulamanın kendi klasörleri (`/data/data/io.rcontrol.mobile`, `/data/user/0/io.rcontrol.mobile`, `<harici>/Android/data/io.rcontrol.mobile`, `<harici>/Android/obb/io.rcontrol.mobile`) bağlar ve takma adlar (`/sdcard`, `/storage/self/primary`) çözüldükten sonra → `permission_denied`. Gizli = adı `.` ile başlayan girdi. "Tüm dosyalara erişim" yoksa tüm `fs.*` → `permission_denied`, `data: {reason: "all_files"}`.
 - `fs.list` en fazla 10 000 girdi döner; fazlası kesilir ve `truncated: true`. `showHidden` verilmezse `false` (gizli girdiler dönmez).
 - `fs.mkdir` / `fs.rename`: hedef varsa `conflict`; üst klasör veya kaynak yoksa `not_found`.
 - **`fs.delete`:** 1–500 yol. `permanent: false` → Windows'ta oturum yardımcısı ile kullanıcının Geri Dönüşüm Kutusu'na; oturum yoksa **istek bütünüyle** `unavailable` (`data: {reason: "no_session"}`) — ajan kendiliğinden kalıcı silmez. `permanent: true` → kalıcı silme; klasörler içeriğiyle, ama bağların **içine inilmez** (yalnız bağ silinir). Yol başına sonuç: `ok: true` veya `ok: false` + `code` (`not_found`, `permission_denied`, `invalid_params`, `unavailable`, `internal`).
+- **Android'de Geri Dönüşüm yok:** `permanent: false` → **istek bütünüyle** `unavailable`, `data: {reason: "no_recycle"}`; hiçbir şey silinmez. Kumanda `fs.recycle` yeteneği `unsupported` ise yalnız iki adımlı onaylı kalıcı silmeyi sunar. Silinen/eklenen dosyalar için medya taraması yapılır.
 
 ## 6. SAS ve Taahhüt Algoritması
 

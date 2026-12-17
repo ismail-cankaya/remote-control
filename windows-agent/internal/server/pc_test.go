@@ -396,3 +396,12 @@ func (b blockingHelper) Call(ctx context.Context, method string, params any) (js
 }
 func (blockingHelper) SessionID() uint32 { return 1 }
 func (blockingHelper) UserName() string  { return "x" }
+
+func TestSystemInfoHasModelNull(t *testing.T) {
+	pe := newPCEnv(t, false)
+	c := pe.paired()
+	r := resultOf(t, c.call("system.info", map[string]any{}))
+	if v, ok := r["model"]; !ok || v != nil {
+		t.Errorf("model = %v (var: %v), want null", v, ok)
+	}
+}

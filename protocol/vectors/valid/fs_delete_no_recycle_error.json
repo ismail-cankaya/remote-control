@@ -1,0 +1,14 @@
+{
+  "description": "Android'de geri dönüşüme silme isteği reddi",
+  "kind": "error",
+  "message": {
+    "id": 25,
+    "error": {
+      "code": "unavailable",
+      "message": "Bu cihazda Geri Dönüşüm Kutusu yok; kalıcı silmeyi kullanın",
+      "data": {
+        "reason": "no_recycle"
+      }
+    }
+  }
+}

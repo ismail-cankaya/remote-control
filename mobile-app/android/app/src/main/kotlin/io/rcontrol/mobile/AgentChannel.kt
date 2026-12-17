@@ -1,0 +1,185 @@
+package io.rcontrol.mobile
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.rcontrol.agent.device.Permissions
+import io.rcontrol.agent.pairing.JsonFilePairedStore
+import io.rcontrol.agent.pairing.OfflineAdmin
+import io.rcontrol.agent.protocol.Codec
+import io.rcontrol.agent.server.RpcException
+import io.rcontrol.mobile.agent.AgentPrefs
+import io.rcontrol.mobile.agent.AgentService
+import io.rcontrol.mobile.agent.PermissionWatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * Flutter ↔ telefondaki ajan (Faz 4). MethodChannel `io.rcontrol.mobile/agent`:
+ * - `admin` (JSON `{method, params}` → JSON sonuç): `admin.*` (§5.3). Ajan kapalıyken liste ve
+ *   iptal dosyadan, eşleştirme `unavailable`. Hata → `PlatformException(code, message, data)`.
+ * - `agent.status` → `{running, port, connections}`, `agent.setEnabled {enabled}`,
+ *   `agent.permissions` → beş izin `granted|denied`, `agent.openPermission {name}`.
+ * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
+ * `agent.statusChanged`, `agent.permissionsChanged`.
+ */
+class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+    private val ctx = activity.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val main = Handler(Looper.getMainLooper())
+    private var sink: EventChannel.EventSink? = null
+    private var adminEvents: Job? = null
+    private val onPermissions: () -> Unit = { main.post { emit("agent.permissionsChanged") } }
+
+    fun register(messenger: BinaryMessenger) {
+        MethodChannel(messenger, METHODS).setMethodCallHandler(this)
+        EventChannel(messenger, EVENTS).setStreamHandler(this)
+        PermissionWatcher.listeners += onPermissions
+        // Durum değişimi → statusChanged; ajan açıldıkça yönetim olaylarını yeniden dinle.
+        scope.launch {
+            AgentService.state.distinctUntilChangedBy { Triple(it.running, it.connections, it.core) }.collect { st ->
+                emit("agent.statusChanged")
+                adminEvents?.cancel()
+                adminEvents = st.core?.let { core ->
+                    scope.launch { core.admin.events.collect { e -> sink?.success(Codec.encode(e)) } }
+                }
+            }
+        }
+    }
+
+    fun dispose() {
+        PermissionWatcher.listeners -= onPermissions
+        scope.cancel()
+    }
+
+    private fun emit(event: String) {
+        sink?.success(buildJsonObject {
+            put("event", JsonPrimitive(event))
+            put("data", JsonObject(emptyMap()))
+        }.toString())
+    }
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+        sink = events
+    }
+
+    override fun onCancel(arguments: Any?) {
+        sink = null
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "admin" -> scope.launch { admin(call.arguments as? String, result) }
+            "agent.status" -> {
+                val s = AgentService.state.value
+                result.success(buildJsonObject {
+                    put("running", JsonPrimitive(s.running))
+                    put("port", JsonPrimitive(s.port))
+                    put("connections", JsonPrimitive(s.connections))
+                    s.error?.let { put("error", JsonPrimitive(it)) }
+                }.toString())
+            }
+            "agent.setEnabled" -> {
+                val on = call.argument<Boolean>("enabled") ?: return result.error("invalid_params", "enabled gerekli", null)
+                AgentPrefs(ctx).enabled = on
+                if (on) AgentService.start(ctx) else AgentService.stop(ctx)
+                result.success(null)
+            }
+            "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))
+            "agent.openPermission" -> {
+                val name = call.argument<String>("name") ?: return result.error("invalid_params", "name gerekli", null)
+                if (openPermission(name)) result.success(null) else result.error("invalid_params", "bilinmeyen izin: $name", null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    private suspend fun admin(raw: String?, result: MethodChannel.Result) {
+        try {
+            val req = Json.parseToJsonElement(raw ?: "{}").jsonObject
+            val method = req["method"]?.jsonPrimitive?.content ?: throw RpcException("invalid_params", "method gerekli")
+            val params = req["params"] as? JsonObject
+            val out = withContext(Dispatchers.IO) {
+                val core = AgentService.state.value.core
+                if (core != null) {
+                    core.admin.call(method, params)
+                } else {
+                    OfflineAdmin(JsonFilePairedStore(AgentService.dataDir(ctx).resolve("paired.json"))).call(method, params)
+                }
+            }
+            result.success(out.toString())
+        } catch (e: RpcException) {
+            result.error(e.code, e.message, e.data?.toString())
+        } catch (e: Exception) {
+            result.error("internal", e.message ?: "beklenmeyen hata", null)
+        }
+    }
+
+    private fun permissionsJson(p: Permissions): String {
+        fun g(b: Boolean) = JsonPrimitive(if (b) "granted" else "denied")
+        return buildJsonObject {
+            put("accessibility", g(p.accessibility))
+            put("allFiles", g(p.allFiles))
+            put("notificationPolicy", g(p.notificationPolicy))
+            put("batteryOptimization", g(p.batteryOptimization))
+            put("notifications", g(p.notifications))
+        }.toString()
+    }
+
+    /** İlgili Ayarlar ekranını açar ya da çalışma zamanı iznini ister. */
+    private fun openPermission(name: String): Boolean {
+        val pkg = Uri.parse("package:${ctx.packageName}")
+        val intent = when (name) {
+            "accessibility" -> Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            "allFiles" ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg)
+                } else {
+                    activity.requestPermissions(
+                        arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE), REQUEST_CODE,
+                    )
+                    return true
+                }
+            "notificationPolicy" -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            "batteryOptimization" -> @Suppress("BatteryLife") Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+            "notifications" ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_CODE)
+                    return true
+                } else {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
+                }
+            else -> return false
+        }
+        return runCatching { activity.startActivity(intent) }
+            .recoverCatching { activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) }
+            .isSuccess
+    }
+
+    companion object {
+        const val METHODS = "io.rcontrol.mobile/agent"
+        const val EVENTS = "io.rcontrol.mobile/agent/events"
+        private const val REQUEST_CODE = 4780
+    }
+}

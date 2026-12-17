@@ -1,0 +1,11 @@
+{
+  "description": "android.globalAction isteği: son uygulamalar",
+  "kind": "request",
+  "message": {
+    "id": 21,
+    "method": "android.globalAction",
+    "params": {
+      "action": "recents"
+    }
+  }
+}

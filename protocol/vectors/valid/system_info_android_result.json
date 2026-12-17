@@ -1,0 +1,47 @@
+{
+  "description": "system.info yanıtı (Android): CPU yüzdesi yok, pil ayrıntılı, model var",
+  "kind": "response",
+  "message": {
+    "id": 24,
+    "result": {
+      "hostname": "Pixel 8",
+      "osVersion": "Android 15 (API 35)",
+      "uptimeSeconds": 86400,
+      "cpu": {
+        "model": "",
+        "cores": 9,
+        "percent": null
+      },
+      "memory": {
+        "totalBytes": 8000000000,
+        "usedBytes": 5000000000
+      },
+      "disks": [
+        {
+          "mount": "/storage/emulated/0",
+          "label": "Dahili depolama",
+          "totalBytes": 128000000000,
+          "freeBytes": 40000000000
+        }
+      ],
+      "network": [
+        {
+          "name": "wlan0",
+          "ipv4": [
+            "192.168.1.31"
+          ],
+          "rxBytesPerSec": 0,
+          "txBytesPerSec": 0
+        }
+      ],
+      "battery": {
+        "percent": 76,
+        "charging": false,
+        "temperatureC": 31.5,
+        "health": "good"
+      },
+      "activeWindow": null,
+      "model": "Google Pixel 8"
+    }
+  }
+}

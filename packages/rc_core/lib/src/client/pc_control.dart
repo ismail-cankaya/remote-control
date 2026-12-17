@@ -2,7 +2,7 @@ import 'connection.dart';
 import 'errors.dart';
 import 'pc_models.dart';
 
-/// Windows ajanının PC kontrol metotları (protocol/README.md §5.2–5.7).
+/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9): Windows ve Android.
 /// Eşleşmiş bir [RcConnection] üzerinde çalışır.
 class PcControl {
   PcControl(this._c);
@@ -93,4 +93,32 @@ class PcControl {
 
   Future<void> mediaKey(MediaKey key) =>
       _call('audio.mediaKey', {'key': key.name});
+
+  /// Android: erişilebilirlik ile sistem eylemi (izin yoksa `permission_denied`, `reason: accessibility`).
+  Future<void> globalAction(GlobalAction a) =>
+      _call('android.globalAction', {'action': a.name});
+
+  Future<List<StreamVolume>> audioStreams() async =>
+      StreamVolume.listFromJson(await _call('audio.streams'));
+
+  /// Akışı ayarlar ve güncel listeyi döner (ayarlanan akış ajanın yuvarladığı gerçek değerle).
+  Future<List<StreamVolume>> setStream(AudioStream s, int volume) async {
+    if (volume < 0 || volume > 100) {
+      throw ArgumentError.value(volume, 'volume', '0-100 olmalı');
+    }
+    final set = StreamVolume.tryFromJson(
+      await _call('audio.setStream', {'stream': s.name, 'volume': volume}),
+    );
+    return [
+      for (final v in await audioStreams())
+        v.stream == s && set != null ? set : v,
+    ];
+  }
+
+  Future<RingerMode> ringerMode() async =>
+      RingerMode.fromJson(await _call('audio.ringerMode'));
+
+  /// `silent` ve "Rahatsız Etmeyin" izni yok → `permission_denied`, `reason: notification_policy`.
+  Future<RingerMode> setRingerMode(RingerMode m) async =>
+      RingerMode.fromJson(await _call('audio.setRingerMode', {'mode': m.name}));
 }

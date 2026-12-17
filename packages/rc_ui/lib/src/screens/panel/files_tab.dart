@@ -170,7 +170,14 @@ class _FilesTabState extends ConsumerState<FilesTab> {
     final names = <String, String>{
       for (final p in paths) p: pathCrumbs(p).last.label,
     };
-    await deleteEntries(context, s, paths, (p) => names[p] ?? p);
+    await deleteEntries(
+      context,
+      s,
+      paths,
+      (p) => names[p] ?? p,
+      // Android'de geri dönüşüm yok (unsupported); PC'de oturum yoksa (no_session) ikinci onay.
+      recycle: widget.caps?.of(Cap.fsRecycle) != CapabilityState.unsupported,
+    );
     if (!mounted) return;
     setState(_selected.clear);
     _refresh(hidden);
@@ -360,6 +367,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                 FsRootKind.desktop => Icons.desktop_windows_outlined,
                 FsRootKind.documents => Icons.description_outlined,
                 FsRootKind.downloads => Icons.download_outlined,
+                FsRootKind.pictures => Icons.photo_library_outlined,
                 FsRootKind.other => Icons.folder_outlined,
               }),
               title: Text(r.label),

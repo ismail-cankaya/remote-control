@@ -19,6 +19,9 @@ enum FsRootKind {
   desktop,
   documents,
   downloads,
+
+  /// Android DCIM.
+  pictures,
   other;
 
   static FsRootKind parse(Object? v) => switch (v) {
@@ -26,6 +29,7 @@ enum FsRootKind {
     'desktop' => desktop,
     'documents' => documents,
     'downloads' => downloads,
+    'pictures' => pictures,
     _ => other,
   };
 }

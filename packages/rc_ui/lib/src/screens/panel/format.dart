@@ -21,5 +21,18 @@ String formatUptime(RcLocalizations l10n, Duration d) {
   return l10n.uptimeMinutes(d.inMinutes);
 }
 
-String capabilityReason(RcLocalizations l10n, CapabilityState s) =>
-    s == CapabilityState.noSession ? l10n.capNoSession : l10n.capUnsupported;
+String capabilityReason(RcLocalizations l10n, CapabilityState s) => switch (s) {
+  CapabilityState.noSession => l10n.capNoSession,
+  CapabilityState.noPermission => l10n.capNoPermission,
+  _ => l10n.capUnsupported,
+};
+
+/// Android pil sağlığı (`good|overheat|dead|over_voltage|cold|unknown`).
+String batteryHealthLabel(RcLocalizations l10n, String h) => switch (h) {
+  'good' => l10n.batteryHealthGood,
+  'overheat' => l10n.batteryHealthOverheat,
+  'dead' => l10n.batteryHealthDead,
+  'over_voltage' => l10n.batteryHealthOverVoltage,
+  'cold' => l10n.batteryHealthCold,
+  _ => l10n.batteryHealthUnknown,
+};

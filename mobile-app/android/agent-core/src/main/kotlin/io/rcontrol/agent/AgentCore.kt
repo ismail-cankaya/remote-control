@@ -1,0 +1,105 @@
+package io.rcontrol.agent
+
+import io.rcontrol.agent.device.DeviceRouter
+import io.rcontrol.agent.device.Platform
+import io.rcontrol.agent.fs.FsOps
+import io.rcontrol.agent.fs.FsRouter
+import io.rcontrol.agent.fs.Root
+import io.rcontrol.agent.identity.KeyMaterial
+import io.rcontrol.agent.pairing.AdminApi
+import io.rcontrol.agent.pairing.JsonFilePairedStore
+import io.rcontrol.agent.pairing.PairingRouter
+import io.rcontrol.agent.pairing.PairingSession
+import io.rcontrol.agent.pairing.clientIdForToken
+import io.rcontrol.agent.server.AgentServer
+import io.rcontrol.agent.server.HelloHandler
+import io.rcontrol.agent.server.ServerConfig
+import io.rcontrol.agent.transfer.ActivityTracker
+import io.rcontrol.agent.transfer.FilesHandler
+import io.rcontrol.agent.transfer.UploadIndex
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import java.nio.file.Files
+import java.nio.file.Path
+import java.security.SecureRandom
+import java.time.Instant
+import kotlin.time.Duration.Companion.hours
+
+/**
+ * Ajan çekirdeğinin kurulumu: eşleştirme → cihaz → dosya yönlendiricileri, `/files`, TLS sunucusu
+ * ve yönetim API'si. Android servisi ve JVM test ajanı aynı kurulumu kullanır; platforma özgü
+ * olan yalnız [platform], [key], kökler ve [activity]'dir. Veriler [dataDir]'dedir
+ * (`paired.json`, `uploads.json`) ve [dataDir] dosya işlemlerine her zaman yasaktır.
+ */
+class AgentCore(
+    private val dataDir: Path,
+    private val key: KeyMaterial,
+    private val platform: Platform,
+    roots: () -> List<Root>,
+    forbidden: List<Path> = emptyList(),
+    onChanged: (List<Path>) -> Unit = {},
+    activity: ActivityTracker,
+    host: String = "0.0.0.0",
+    port: Int = 47800,
+    private val hostIp: () -> String?,
+    random: SecureRandom = SecureRandom(),
+) {
+    init {
+        Files.createDirectories(dataDir)
+    }
+
+    val store = JsonFilePairedStore(dataDir.resolve("paired.json"))
+    val session = PairingSession(key.fingerprint, Instant::now, random)
+    val fs = FsOps(forbidden = forbidden + listOf(dataDir), roots = roots, onChanged = onChanged) // Path bir Iterable: listOf şart
+    private val device = DeviceRouter(platform, FsRouter(fs, { platform.permissions().allFiles }))
+    private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
+    private val server = AgentServer(
+        ServerConfig(host, port),
+        key,
+        HelloHandler({ platform.identity }, store::clientIdForToken),
+        PairingRouter(session, store, { platform.identity }, Instant::now, device),
+        files,
+        activity,
+    )
+    private var scope: CoroutineScope? = null
+
+    /** Eşleşmiş açık bağlantı sayısı. */
+    val pairedCount: StateFlow<Int> get() = server.pairedCount
+
+    /** [start] sonrası dolu. */
+    lateinit var admin: AdminApi
+        private set
+
+    /** Dinlenen port ([start] sonrası). */
+    var port: Int = 0
+        private set
+
+    /** Sunucuyu başlatır; iptal edilen kumandanın bağlantıları kapanır, yarım yüklemeler saatlik temizlenir. */
+    suspend fun start(): Int {
+        store.addRevokeListener(server::closeClient)
+        port = server.start()
+        admin = AdminApi(session, store, { platform.identity }, key.fingerprint, hostIp, port)
+        val s = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        scope = s
+        s.launch { device.broadcastCapabilityChanges { server.connections } }
+        s.launch {
+            while (true) {
+                runCatching { files.cleanup() }
+                delay(1.hours)
+            }
+        }
+        return port
+    }
+
+    suspend fun stop() {
+        scope?.cancel()
+        scope = null
+        runCatching { session.cancel() }
+        server.stop()
+    }
+}

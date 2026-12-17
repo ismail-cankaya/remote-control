@@ -238,6 +238,22 @@ void main() {
     expect(find.text('↓ 1,2 KB/sn · ↑ 800 B/sn'), findsOneWidget);
   });
 
+  testWidgets('android: unknown cpu usage shows dash, no bar', (t) async {
+    await open(
+      t,
+      session: FakeAgentSession(
+        sys: sampleSys(cpu: const CpuInfo('', 9, null)),
+      ),
+    );
+    expect(find.text('— · 9 çekirdek'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is LinearProgressIndicator && w.value != null,
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('polling every 3 s stops when panel closed', (t) async {
     tall(t);
     final s = FakeAgentSession();

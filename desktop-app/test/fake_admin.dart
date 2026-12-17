@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:rc_core/rc_core.dart';
-import 'package:rc_desktop/this_device/admin_gateway.dart';
+import 'package:rc_ui/rc_ui.dart';
 
 class FakeAdmin implements AdminGateway {
   final calls = <String>[];

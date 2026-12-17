@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_desktop/app.dart';
 import 'package:rc_desktop/download_sink_windows.dart';
-import 'package:rc_desktop/this_device/admin_gateway.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'fake_admin.dart';
