@@ -21,7 +21,7 @@ PC ekranını telefonda canlı görmek ve fare/klavye ile kontrol etmek.
 | Konu | Öneri | Durum |
 |---|---|---|
 | Yakalama/kodlama: FFmpeg alt süreci (`ddagrab` + NVENC/QSV/AMF/MF, LGPL) mi native mi; WebRTC (pion) servis tarafında, kodlanmış akış medya pipe'ıyla; `screen.*` sinyalleşme, giriş DataChannel'ı | [ADR-0027](../adr/0027-pc-screen-capture-and-encoding.md) | Önerildi |
-| Yüksek bütünlüklü pencereler (UIPI), UAC ve kilit ekranı: yayın sırasında SYSTEM belirteçli ekran yardımcısı kullanıcı oturumunda | [ADR-0028](../adr/0028-secure-desktop-and-uipi.md) | Önerildi |
+| Yüksek bütünlüklü pencereler (UIPI), UAC ve kilit ekranı: yayın sırasında SYSTEM belirteçli ekran yardımcısı kullanıcı oturumunda; yönetici kontrolü gerektiğinde Windows parolası veya PC'de onayla (yöntem önceden seçilir) | [ADR-0028](../adr/0028-secure-desktop-and-uipi.md) | ✅ Kabul |
 
 ## Adımlar
 > Ayrıntılı uygulama planı bu faz başlarken buraya yazılır (çevik: önceki fazın gözden geçirmesinden çıkanlara göre). Örnek biçim: [Faz 0](phase-0-skeleton.md).

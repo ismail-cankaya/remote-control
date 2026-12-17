@@ -1,8 +1,8 @@
 # ADR-0028: Güvenli masaüstü (UAC, kilit ekranı) ve yükseltilmiş pencerelere giriş
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-17
-- **Karar veren:** —
+- **Karar veren:** Kullanıcı (2026-12-17: SYSTEM ekran yardımcısı; yönetici kontrolü Windows parolası veya PC ekranında onayla, yöntem önceden seçilir; onay gerektiğinde sorulur)
 
 ## Bağlam
 `rc-session` kullanıcının belirteciyle, normal bütünlük düzeyinde çalışır ([ADR-0005](0005-windows-agent-service-and-session-helper.md)). Bunun iki sonucu var (raporun açık konusu §8/6):
@@ -25,7 +25,13 @@ Servis zaten SYSTEM olarak çalışıyor.
    - Değişince (`Default` ↔ `Winlogon`) FFmpeg'i yeni masaüstünde yeniden başlatır (`STARTUPINFO.lpDesktop`) ve kendi giriş iş parçacığını `SetThreadDesktop` ile taşır.
    - Kumandaya `screen.desktopChanged` olayı gider; kısa donma kabul edilir.
 3. **Giriş:** SYSTEM bütünlüğünde `SendInput` UIPI'ye takılmaz; yükseltilmiş pencereler, UAC sorusu ve oturum açma ekranı (parola yazma dahil) kontrol edilebilir.
-4. **Güvenlik sınırı:**
+4. **Yönetici kontrolü onayı (kullanıcı kararı):**
+   - **Ne zaman:** Normal yayın ve kontrol onaysızdır. Onay yalnız **gerektiğinde** sorulur: giriş masaüstü güvenli masaüstüne geçtiğinde (UAC sorusu, kilit ekranı) ya da kumanda yükseltilmiş bir pencereye giriş göndermek istediğinde. Bir kez verilen onay **o yayın boyunca** geçerlidir; yayın bitince düşer.
+   - **Onay yolları:** iki yol da vardır; **hangisinin geçerli olduğu PC'de önceden seçilir.** Ayar servis yapılandırmasındadır (`admin.*` ile masaüstü uygulamasının "Bu cihaz" ekranından değiştirilir); varsayılan "Windows parolası". Kumanda bu ayarı değiştiremez.
+     - **Windows parolası:** Kumanda kullanıcıdan PC'nin Windows parolasını ister ve `screen.elevate {password}` ile gönderir. Servis parolayı etkin oturum kullanıcısı için `LogonUserW` ile doğrular; parolayı saklamaz veya günlüğe yazmaz. Art arda 5 hatalı denemeden sonra o yayında 5 dakika kilit uygulanır.
+     - **PC ekranında onay:** `rc-session`, kullanıcı masaüstünde "<kumanda adı> yönetici kontrolü istiyor — İzin ver / Reddet" penceresini gösterir. PC başında kimse yoksa yanıt gelmez ve 60 saniyede istek reddedilir. Kilit ekranındayken kullanıcı masaüstü görünmediği için bu yol kullanılamaz; kumandaya bunun gerekçesi gösterilir.
+   - **Onaysız durum:** Güvenli masaüstü görüntüsü gönderilmez; kumandaya "Yönetici kontrolü için onay gerekli" bandı gösterilir. Yükseltilmiş pencerelere giriş, kullanıcı bütünlüğünde gönderilir; UIPI bunları engeller.
+5. **Güvenlik sınırı:**
    - Ekran kipine yalnız servis bağlanabilir (pipe ACL'si: SYSTEM).
    - Komutlar yalnız eşleşmiş ve `screen.control` yetkisi olan kumandadan gelir.
    - Yayın açıkken PC'de "ekran izleniyor" göstergesi her masaüstünde görünür; güvenli masaüstünde gösterge yoktur, bu bilinen bir sınırlamadır.
@@ -49,6 +55,6 @@ Servis zaten SYSTEM olarak çalışıyor.
   - Masaüstü değişiminde yaklaşık 0,5–1 sn kesinti olur.
   - Oturum açma ekranında ses ve pano yoktur.
 - Etkilenen projeler:
-  - `windows-agent`: servis ekran kipi başlatıcısı, `rc-session --screen`, masaüstü izleme.
-  - `protocol`: `screen.desktopChanged`.
-  - `packages/rc_ui`: masaüstü değişiminde bilgi bandı.
+  - `windows-agent`: servis ekran kipi başlatıcısı, `rc-session --screen`, masaüstü izleme, `LogonUserW` doğrulaması, PC'de onay penceresi, onay yöntemi ayarı.
+  - `protocol`: `screen.desktopChanged`, `screen.elevate`, onay gerekli bildirimi, `admin` onay yöntemi ayarı.
+  - `packages/rc_ui`: masaüstü değişiminde bilgi bandı, parola penceresi, onay bekleme durumu, "Bu cihaz" ekranında onay yöntemi seçimi.
