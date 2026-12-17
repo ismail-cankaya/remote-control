@@ -9,23 +9,23 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
+import io.rcontrol.agent.device.LivePermissions
 import io.rcontrol.agent.device.Permissions
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 
 /**
- * Ajanın beş iznini okur ve değişince [changes]'e yayar. Kaynaklar: erişilebilirlik hizmetinin
- * bağlanması/kopması, `ENABLED_ACCESSIBILITY_SERVICES` ayarı ve uygulamanın öne gelmesi
- * (`MainActivity.onResume` → [notifyChanged]; izin ekranından dönüş).
+ * Ajanın beş iznini okur ve değişince [changes]'e yayar. [current] her okumada tazedir
+ * ([LivePermissions]): sistem Ayarları'ndan verilen/geri alınan izin bir sonraki istekte görülür.
+ * Ayrıca anında haber kaynakları: erişilebilirlik hizmetinin bağlanması/kopması,
+ * `ENABLED_ACCESSIBILITY_SERVICES` ayarı ve uygulamanın öne gelmesi (`MainActivity.onResume` →
+ * [notifyChanged]; izin ekranından dönüş).
  */
 class PermissionWatcher(private val ctx: Context) {
-    @Volatile
-    var current: Permissions = read(ctx)
-        private set
+    private val live = LivePermissions { read(ctx) }
 
-    private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
-    val changes: SharedFlow<Unit> = _changes.asSharedFlow()
+    val current: Permissions get() = live.current()
+
+    val changes: SharedFlow<Unit> = live.changes
 
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) = refresh()
@@ -46,11 +46,7 @@ class PermissionWatcher(private val ctx: Context) {
 
     /** İzinleri yeniden okur; değiştiyse yayar. */
     fun refresh() {
-        val p = read(ctx)
-        if (p != current) {
-            current = p
-            _changes.tryEmit(Unit)
-        }
+        live.current()
     }
 
     companion object {
