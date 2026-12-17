@@ -1,0 +1,8 @@
+{
+  "description": "sol düğme basıldı",
+  "message": {
+    "t": "button",
+    "b": "left",
+    "down": true
+  }
+}

@@ -172,14 +172,14 @@ PC ekranını telefonda canlı görmek ve fare/klavye ile kontrol etmek.
     - `0x02`: yardımcı olayı JSON `{event, data}` — `desktopChanged {secure}`, `elevationRequired {reason}`, `encoderFailed {encoder, message}`.
   - **Kullanıcı yardımcısına:** `screen.indicator {active, viewer}` → `{}`; `screen.confirm {viewer}` → `{approved}` (en çok 60 sn).
 
-- [ ] **Adım 1:** README bölümlerini ve vektörleri yaz.
-- [ ] **Adım 2: Başarısız testler** → FAIL:
+- [x] **Adım 1:** README bölümlerini ve vektörleri yaz.
+- [x] **Adım 2: Başarısız testler** → FAIL:
   - Dart vektör testi yeni `valid/` dosyalarını okur;
   - `Capabilities` `screen.view` ve `screen.control`'ü ayrıştırır;
   - Go `TestVectorsDecode` yeni dosyaları okur.
-- [ ] **Adım 3:** Uygula.
-- [ ] **Adım 4:** `go test ./internal/protocol` ve `dart test test/protocol test/client` → PASS.
-- [ ] **Adım 5: Commit** — `docs(protocol): Faz 5 ekran yayını, giriş ve yönetici kontrolü`; `feat(rc_core)` ayrı commit.
+- [x] **Adım 3:** Uygula.
+- [x] **Adım 4:** `go test ./internal/protocol` ve `dart test test/protocol test/client` → PASS.
+- [x] **Adım 5: Commit** — `docs(protocol): Faz 5 ekran yayını, giriş ve yönetici kontrolü`; `feat(rc_core)` ayrı commit.
 
 ### Task 2: Sivri uç — FFmpeg ve pion bu PC'de, sürümler sabitlenir
 

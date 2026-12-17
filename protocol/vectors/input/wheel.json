@@ -1,0 +1,8 @@
+{
+  "description": "bir çentik yukarı",
+  "message": {
+    "t": "wheel",
+    "dx": 0,
+    "dy": 120
+  }
+}

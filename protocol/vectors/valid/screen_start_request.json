@@ -1,0 +1,12 @@
+{
+  "description": "ekran yayını başlatma isteği",
+  "kind": "request",
+  "message": {
+    "id": 41,
+    "method": "screen.start",
+    "params": {
+      "monitor": 0,
+      "quality": "medium"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "description": "screen.monitors yanıtı: birincilin solunda ikinci monitör (negatif koordinat)",
+  "kind": "response",
+  "message": {
+    "id": 40,
+    "result": {
+      "monitors": [
+        {
+          "index": 0,
+          "name": "\\\\.\\DISPLAY1",
+          "x": 0,
+          "y": 0,
+          "width": 2560,
+          "height": 1440,
+          "primary": true
+        },
+        {
+          "index": 1,
+          "name": "\\\\.\\DISPLAY2",
+          "x": -1920,
+          "y": 0,
+          "width": 1920,
+          "height": 1080,
+          "primary": false
+        }
+      ]
+    }
+  }
+}

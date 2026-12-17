@@ -1,0 +1,8 @@
+{
+  "description": "sol Ctrl bırakıldı",
+  "message": {
+    "t": "key",
+    "code": "ControlLeft",
+    "down": false
+  }
+}

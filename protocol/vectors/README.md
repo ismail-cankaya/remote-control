@@ -20,7 +20,7 @@ Protokolü uygulayan her dilin (Go, Dart, Kotlin) testleri bu dosyaları okur. B
 
 - `raw` çözülmeye çalışıldığında uygulama tipli bir "geçersiz mesaj" hatası vermelidir (çökme değil).
 
-Sayılar: `valid/` = 32, `invalid/` = 21, `sas/` = 3. Vektör eklenince testlerdeki sayılar da güncellenir.
+Sayılar: `valid/` = 40, `invalid/` = 21, `sas/` = 3, `input/` = 6, `input/invalid/` = 9. Vektör eklenince testlerdeki sayılar da güncellenir.
 
 ## `sas/<ad>.json`
 
@@ -30,3 +30,15 @@ Sayılar: `valid/` = 32, `invalid/` = 21, `sas/` = 3. Vektör eklenince testlerd
 
 - `computeCommitment(na)` = `commitment`, `computeSas(na, nc, fingerprint, clientId)` = `sas` olmalıdır ([§6](../README.md#6-sas-ve-taahhüt-algoritması)).
 - Başvuru: `python protocol/tools/sas_reference.py --check`.
+
+## `input/<ad>.json` ve `input/invalid/<ad>.json`
+
+Giriş DataChannel mesajları ([§10](../README.md#10-giriş-datachannelı-input)).
+
+```json
+{ "description": "…", "message": { "t": "move", "x": 0.5, "y": 0.5 } }
+{ "description": "…", "raw": "<ham metin>" }
+```
+
+- `input/` mesajları ayrıştırılabilmeli ve aynı JSON'a yeniden kodlanabilmelidir.
+- `input/invalid/` metinleri yok sayılmalıdır (hata ya da çökme değil).

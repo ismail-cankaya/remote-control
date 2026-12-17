@@ -1,0 +1,10 @@
+{
+  "description": "admin.settings.get yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 43,
+    "result": {
+      "elevationMethod": "password"
+    }
+  }
+}

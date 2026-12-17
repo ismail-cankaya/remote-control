@@ -1,0 +1,10 @@
+{
+  "description": "yayın bitti: kumandanın bağlantısı koptu",
+  "kind": "event",
+  "message": {
+    "event": "screen.stopped",
+    "data": {
+      "reason": "connection"
+    }
+  }
+}

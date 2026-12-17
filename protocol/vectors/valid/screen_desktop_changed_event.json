@@ -1,0 +1,10 @@
+{
+  "description": "giriş masaüstü değişti: UAC sorusu (güvenli masaüstü)",
+  "kind": "event",
+  "message": {
+    "event": "screen.desktopChanged",
+    "data": {
+      "secure": true
+    }
+  }
+}

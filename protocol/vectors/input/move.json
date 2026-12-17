@@ -1,0 +1,8 @@
+{
+  "description": "monitör içinde normalize konum",
+  "message": {
+    "t": "move",
+    "x": 0.5,
+    "y": 0.25
+  }
+}

@@ -145,8 +145,8 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `audio.*` | Ses seviyesi, sessiz, medya tuşları (`audio.mediaKey`); Android'de ses akışları ve zil kipi | 2, 4 |
 | `android.*` | Android sistem eylemleri (`android.globalAction`) | 4 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
-| `screen.*` | Ekran yayını başlat/durdur, monitör seçimi, WebRTC sinyalleşmesi | 5 |
-| `input.*` | Giriş olayları (yedek; asıl kanal WebRTC DataChannel) | 5 |
+| `screen.*` | Ekran yayını başlat/durdur, monitör ve kalite, WebRTC sinyalleşmesi, yönetici kontrolü onayı (§5.10) | 5 |
+| (DataChannel `input`) | Fare, klavye ve metin girişi — WebSocket metodu değil, §10 | 5 |
 
 ### 5.1 `pairing.*` (dış kanal, eşleşmemiş bağlantı da çağırabilir)
 
@@ -186,7 +186,8 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (Android: gereken izin verilmemiş; telefonda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`.
+- **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`. `fs.recycle` her zaman `unsupported`; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
@@ -203,6 +204,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.decide` | `{approve: bool}` | `{}` |
 | `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
+| `admin.settings.get` | `{}` | `{elevationMethod}` |
+| `admin.settings.set` | `{elevationMethod: "password"\|"prompt"}` | `{elevationMethod}` — `config.json`'a kaydedilir; geçersiz değer → `invalid_params` |
 
 | Olay | `data` |
 |---|---|
@@ -314,6 +317,46 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **`fs.delete`:** 1–500 yol. `permanent: false` → Windows'ta oturum yardımcısı ile kullanıcının Geri Dönüşüm Kutusu'na; oturum yoksa **istek bütünüyle** `unavailable` (`data: {reason: "no_session"}`) — ajan kendiliğinden kalıcı silmez. `permanent: true` → kalıcı silme; klasörler içeriğiyle, ama bağların **içine inilmez** (yalnız bağ silinir). Yol başına sonuç: `ok: true` veya `ok: false` + `code` (`not_found`, `permission_denied`, `invalid_params`, `unavailable`, `internal`).
 - **Android'de Geri Dönüşüm yok:** `permanent: false` → **istek bütünüyle** `unavailable`, `data: {reason: "no_recycle"}`; hiçbir şey silinmez. Kumanda `fs.recycle` yeteneği `unsupported` ise yalnız iki adımlı onaylı kalıcı silmeyi sunar. Silinen/eklenen dosyalar için medya taraması yapılır.
 
+### 5.10 `screen.*` (Windows ekran yayını)
+
+[ADR-0010](../docs/adr/0010-webrtc-for-screen-and-input.md), [ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md), [ADR-0028](../docs/adr/0028-secure-desktop-and-uipi.md). Yalnız **eşleşmiş** bağlantı; aksi `unauthorized`. Görüntü ve giriş WebRTC ile akar; WebSocket yalnız sinyalleşmeyi taşır.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `screen.monitors` | `{}` | `{monitors: [{index, name, x, y, width, height, primary}]}` |
+| `screen.start` | `{monitor: int, quality: "low"\|"medium"\|"high"}` | `{sdp, encoder, width, height, fps}` |
+| `screen.answer` | `{sdp}` | `{}` |
+| `screen.configure` | `{monitor?, quality?}` | `{encoder, width, height}` |
+| `screen.elevate` | `{password?: string}` | `{}` |
+| `screen.stop` | `{}` | `{}` |
+
+| Olay | `data` |
+|---|---|
+| `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `error` |
+| `screen.desktopChanged` | `{secure: bool}` — giriş masaüstü değişti (UAC sorusu, kilit ekranı, Ctrl+Alt+Del) |
+| `screen.elevationRequired` | `{reason: "secure_desktop"\|"elevated_window", method: "password"\|"prompt"}` |
+| `screen.elevated` | `{}` — yönetici kontrolü onaylandı |
+
+- **Monitörler:** `index` FFmpeg `ddagrab` `output_idx` ile aynıdır (ilk ekran kartının çıkışları). `x, y, width, height` sanal masaüstü pikseli; birincilin solundaki monitörde `x` negatiftir.
+- **Başlatma:** ajan WebRTC teklifini (offer) verir. Trickle yoktur: aday toplama bitince (en çok 2 sn) SDP adaylarla birlikte tek seferde gönderilir; kumanda da cevabını (answer) toplama bitince `screen.answer` ile gönderir. Yalnız UDP4 yerel adaylar; STUN/TURN yok. Video tek H.264 izi (`profile-level-id=42e01f`, `packetization-mode=1`), 30 fps, her saniye bir anahtar kare, B-kare yok. Giriş için `input` adlı sıralı, güvenilir DataChannel (§10).
+- **Kalite:** `low` 2, `medium` 4, `high` 8 Mbit/sn (varsayılan `medium`). Çözünürlük monitörün kendisi. `encoder`: seçilen FFmpeg kodlayıcısı (`h264_nvenc`, `h264_qsv`, `h264_amf`, `h264_mf`).
+- **Tek yayın:** aynı anda en fazla bir yayın; ikinci `screen.start` → `unavailable`, `data: {reason: "busy"}`. FFmpeg yoksa `unavailable`, `data: {reason: "unsupported"}`. Hiçbir kodlayıcı açılmazsa `internal`.
+- **`screen.answer`:** çözülemeyen SDP → `invalid_params`. Yayın yoksa `screen.answer`, `screen.configure`, `screen.stop` → `unavailable`, `data: {reason: "not_streaming"}`.
+- **Bitiş:** ICE `disconnected` 10 sn sürerse ya da `failed`/`closed` olursa, yayını açan bağlantı kapanırsa, konsol oturumu değişirse yayın durur ve sahibine (bağlantı açıksa) `screen.stopped` gönderilir. Yayın biterken basılı tuş ve düğmeler PC'de bırakılır.
+- **Yönetici kontrolü (ADR-0028):** onay yalnız gerektiğinde istenir — güvenli masaüstü (UAC sorusu, kilit ekranı) ya da yükseltilmiş (yönetici) ön plan penceresi. Onaysızken güvenli masaüstü görüntüsü gönderilmez ve yükseltilmiş pencereye giriş uygulanmaz; ajan `screen.elevationRequired` gönderir. Onay o yayın boyunca geçerlidir.
+  - Yöntem PC'de önceden seçilir (`admin.settings`, varsayılan `password`) ve olayda `method` olarak bildirilir.
+  - `password`: `screen.elevate {password}` — etkin oturum kullanıcısının Windows parolası. Parola saklanmaz ve günlüğe yazılmaz. 5 hatalı denemede o yayında 5 dakika kilit.
+  - `prompt`: `screen.elevate {}` — PC ekranında 60 sn'lik "İzin ver / Reddet" sorusu; yanıt kullanıcı karar verene kadar bekletilir.
+
+| Durum | Hata |
+|---|---|
+| Yanlış parola | `permission_denied`, `data: {reason: "bad_password", remainingAttempts: n}` |
+| PC'de reddedildi / 60 sn'de yanıt yok | `permission_denied`, `data: {reason: "rejected"}` / `{reason: "timeout"}` |
+| Kilitli | `unavailable`, `data: {reason: "locked_out", retryAfter: <sn>}` |
+| `prompt` yönteminde kullanıcı oturumu yok | `unavailable`, `data: {reason: "no_session"}` |
+| Yayın yok | `unavailable`, `data: {reason: "not_streaming"}` |
+| `password` yönteminde parola yok | `invalid_params` |
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -355,6 +398,26 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `session.logoff` | `{force: bool}` | `{}` — yanıt gönderildikten ~0,5 sn sonra `ExitWindowsEx` (zorlamasızda uygulamalar kaydetme fırsatı bulur) |
 | `audio.get` / `audio.set` / `audio.mute` / `audio.mediaKey` | §5.7 | §5.7 |
 | `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
+| `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
+| `screen.confirm` | `{viewer}` | `{approved: bool}` — PC'de yönetici kontrolü sorusu; zaman aşımı 60 sn (yanıt `approved: false`) |
+
+### 8.1 Ekran yardımcısı (`rc-session --screen`)
+
+Yayın süresince servis, kullanıcı oturumunda **SYSTEM belirteciyle** ayrı bir ekran yardımcısı başlatır ([ADR-0028](../docs/adr/0028-secure-desktop-and-uipi.md)): `rc-session --screen --pipe <kontrol> --media <medya>`. İki boru da servisin oluşturduğu, yalnız SYSTEM'e açık (`D:P(A;;GA;;;SY)`), tek örnekli borulardır; PID ve Session 0 doğrulaması yukarıdaki gibidir.
+
+- **Kontrol borusu** `\\.\pipe\rcontrol-screen-<32 hex>` — çerçeve ve zarf yukarıdakiyle aynı. İstekleri servis gönderir. `id`'siz istek **bildirimdir**: yanıtlanmaz.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `screen.monitors` | `{}` | §5.10 ile aynı |
+| `screen.configure` | `{monitor, quality}` | `{encoder, width, height}` — yakalama (yeniden) başlar |
+| `screen.setApproved` | `{approved: bool}` | `{}` |
+| `screen.input` (bildirim) | §10 olayı | — |
+
+- **Medya borusu** `\\.\pipe\rcontrol-screen-media-<32 hex>` — yalnız yardımcıdan servise. Çerçeve: 1 bayt tür + 4 bayt little-endian uzunluk + yük (≤ 1 048 576 bayt).
+  - `0x01`: H.264 Annex-B baytları (sıralı akış; NAL sınırı gözetilmez).
+  - `0x02`: yardımcı olayı, JSON `{event, data}`: `desktopChanged {secure}`, `elevationRequired {reason}`, `encoderFailed {encoder, message}`.
+- Kontrol borusu kapanınca yardımcı basılı tuşları bırakır, yakalamayı durdurur ve çıkar.
 
 ## 9. Dosya Aktarımı (`/files`, HTTPS)
 
@@ -392,3 +455,22 @@ HEAD /files/upload?path=C%3A%5CUsers%5Ca%5Cvideo.mp4             → 200, Upload
 PUT  /files/upload?path=…&size=3000000000&overwrite=0
      Content-Range: bytes 1200000000-2999999999/3000000000         → 201
 ```
+
+## 10. Giriş DataChannel'ı (`input`)
+
+`screen.start` ile kurulan WebRTC bağlantısındaki `input` DataChannel'ı (sıralı, güvenilir). Her mesaj tek bir JSON nesnesi içeren **metin** mesajıdır, ≤ 4096 bayt. Yanıt yoktur.
+
+| `t` | Alanlar | Anlam |
+|---|---|---|
+| `move` | `x`, `y`: 0–1 | Seçili monitör içinde normalize imleç konumu (sol üst 0,0) |
+| `button` | `b`: `left`\|`right`\|`middle`, `down`: bool | Fare düğmesi |
+| `wheel` | `dx`, `dy`: tamsayı | Kaydırma; 120 = bir çentik, pozitif `dy` yukarı, pozitif `dx` sağa |
+| `key` | `code`: W3C `KeyboardEvent.code`, `down`: bool | Fiziksel tuş (ör. `KeyA`, `ControlLeft`, `ArrowUp`, `F12`, `Numpad0`) |
+| `text` | `s`: ≤ 64 karakter | Unicode metin olarak yazılır (klavye düzeninden bağımsız) |
+| `releaseAll` | — | Basılı tüm tuş ve düğmeleri bırak |
+
+- Aralık dışı `x`/`y` 0–1'e sıkıştırılır.
+- Bozuk JSON, nesne olmayan mesaj, tanınmayan `t`/`b`/`code`, eksik ya da yanlış türde alan ve sınır aşımı **sessizce yok sayılır**; bağlantı kapanmaz.
+- Ajan basılı tuşları izler; yayın biterken hepsini ters sırayla bırakır.
+- Onaysızken yükseltilmiş ön plan penceresine giriş uygulanmaz (§5.10).
+- Vektörler: `vectors/input/*.json` (`{description, message}`, geçerli) ve `vectors/input/invalid/*.json` (`{description, raw}`, yok sayılmalı).

@@ -1,0 +1,11 @@
+{
+  "description": "güvenli masaüstü için yönetici onayı gerekli (parola yöntemi)",
+  "kind": "event",
+  "message": {
+    "event": "screen.elevationRequired",
+    "data": {
+      "reason": "secure_desktop",
+      "method": "password"
+    }
+  }
+}

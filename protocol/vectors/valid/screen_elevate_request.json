@@ -1,0 +1,11 @@
+{
+  "description": "yönetici kontrolü onayı: Windows parolasıyla",
+  "kind": "request",
+  "message": {
+    "id": 42,
+    "method": "screen.elevate",
+    "params": {
+      "password": "örnek-parola"
+    }
+  }
+}

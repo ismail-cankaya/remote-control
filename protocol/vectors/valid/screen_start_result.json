@@ -1,0 +1,14 @@
+{
+  "description": "ekran yayını başlatma yanıtı: ajanın SDP teklifi ve seçilen kodlayıcı",
+  "kind": "response",
+  "message": {
+    "id": 41,
+    "result": {
+      "sdp": "v=0\r\no=- 1 2 IN IP4 0.0.0.0\r\ns=-\r\nt=0 0\r\nm=video 9 UDP/TLS/RTP/SAVPF 102\r\na=rtpmap:102 H264/90000\r\na=candidate:1 1 udp 2130706431 192.168.1.29 50000 typ host\r\na=end-of-candidates\r\n",
+      "encoder": "h264_nvenc",
+      "width": 2560,
+      "height": 1440,
+      "fps": 30
+    }
+  }
+}
