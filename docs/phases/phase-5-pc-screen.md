@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-5-pc-screen` |
-| **Durum** | ⏳ Bekliyor |
+| **Durum** | 🚧 Devam ediyor — ADR önerileri kullanıcı onayında |
 | **Projeler** | `windows-agent` (`rc-session`), `mobile-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -18,7 +18,10 @@ PC ekranını telefonda canlı görmek ve fare/klavye ile kontrol etmek.
 - [ ] Giriş eşleme katmanı `rc_ui`'de kontrol eden × kontrol edilen çiftine göre (Faz 8'e hazır).
 
 ## Faz Başında Karara Bağlanacaklar
-- [ ] Yakalama/kodlama: FFmpeg alt süreci mi native mi; yüksek bütünlüklü pencerelere giriş (UIPI) — bkz. [rapor §8](../reports/2026-12-11-technology-and-architecture-options.md#8-açık-konular-adr-adayları)
+| Konu | Öneri | Durum |
+|---|---|---|
+| Yakalama/kodlama: FFmpeg alt süreci (`ddagrab` + NVENC/QSV/AMF/MF, LGPL) mi native mi; WebRTC (pion) servis tarafında, kodlanmış akış medya pipe'ıyla; `screen.*` sinyalleşme, giriş DataChannel'ı | [ADR-0027](../adr/0027-pc-screen-capture-and-encoding.md) | Önerildi |
+| Yüksek bütünlüklü pencereler (UIPI), UAC ve kilit ekranı: yayın sırasında SYSTEM belirteçli ekran yardımcısı kullanıcı oturumunda | [ADR-0028](../adr/0028-secure-desktop-and-uipi.md) | Önerildi |
 
 ## Adımlar
 > Ayrıntılı uygulama planı bu faz başlarken buraya yazılır (çevik: önceki fazın gözden geçirmesinden çıkanlara göre). Örnek biçim: [Faz 0](phase-0-skeleton.md).
