@@ -151,3 +151,4 @@
 | 2026-12-17 | Faz 4 / Task 11 | `PairingOffer.fromResult`, `PairedClient.listFromResult` (AdminClient ve mobil kanal ortak) |
 | 2026-12-17 | Faz 4 / Task 12 | Android kontrol metotları (`globalAction`, `audioStreams`, `setStream`, `ringerMode`, `setRingerMode`), `cpu.percent` null, `model`, pil ayrıntıları, `AgentPermissions`, `FsRootKind.pictures`, `RcRemoteException.reason`; vektör testleri (`pc_models_test`) |
 | 2026-12-17 | Faz 4 / Task 13 | Yüklemede boşta kalma süresi (Faz 3 ertelenen bulgu 2) |
+| 2026-12-17 | Faz 5 / Task 1 | `Cap.screenView`, `Cap.screenControl`; vektör sayısı 40 |

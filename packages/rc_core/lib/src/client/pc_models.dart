@@ -57,6 +57,9 @@ abstract final class Cap {
   static const androidGlobalAction = 'android.globalAction';
   static const audioStreams = 'audio.streams';
   static const audioRinger = 'audio.ringer';
+  // Ekran yayını (Faz 5, protocol/README.md §5.10).
+  static const screenView = 'screen.view';
+  static const screenControl = 'screen.control';
 }
 
 enum CapabilityState {

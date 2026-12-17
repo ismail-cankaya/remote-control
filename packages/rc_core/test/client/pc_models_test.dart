@@ -100,6 +100,20 @@ void main() {
     expect(c.permissions, isNull);
   });
 
+  test('screen capabilities parse', () {
+    final c = Capabilities.fromJson({
+      'capabilities': {
+        'screen.view': 'available',
+        'screen.control': 'unsupported',
+      },
+      'session': {'active': false, 'user': null},
+    });
+    expect(Cap.screenView, 'screen.view');
+    expect(Cap.screenControl, 'screen.control');
+    expect(c.of(Cap.screenView), CapabilityState.available);
+    expect(c.of(Cap.screenControl), CapabilityState.unsupported);
+  });
+
   test('pictures root kind', () {
     expect(FsRootKind.parse('pictures'), FsRootKind.pictures);
   });
