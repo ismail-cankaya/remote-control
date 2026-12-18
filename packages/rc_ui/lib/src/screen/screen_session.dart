@@ -177,6 +177,8 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
         }
       case ScreenElevated():
         state = state.copyWith(approved: true, elevation: () => null);
+      case ScreenConsentPending() || ScreenResized():
+        break; // Android hedefi (Faz 6 Task 10)
     }
   }
 
