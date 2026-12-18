@@ -34,7 +34,7 @@ Servis zaten SYSTEM olarak çalışıyor.
 5. **Güvenlik sınırı:**
    - Ekran kipine yalnız servis bağlanabilir (pipe ACL'si: SYSTEM).
    - Komutlar yalnız eşleşmiş ve `screen.control` yetkisi olan kumandadan gelir.
-   - Yayın açıkken PC'de "ekran izleniyor" göstergesi her masaüstünde görünür; güvenli masaüstünde gösterge yoktur, bu bilinen bir sınırlamadır.
+   - Yayın açıkken PC'de "ekran izleniyor" göstergesi her masaüstünde görünür; güvenli masaüstünde gösterge yoktur, bu bilinen bir sınırlamadır. İstisna: PC'de izin verilmişse "yönetici olarak bağlan" yayınında onaydan sonra gösterge kapanır ([ADR-0029](0029-hidden-indicator-for-admin-sessions.md)).
 
 ## Değerlendirilen Alternatifler
 - **Kabul edilen sınırlama (yardımcı kullanıcı belirteciyle):**

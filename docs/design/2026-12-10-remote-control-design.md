@@ -191,7 +191,7 @@ Her cihazda iki rol var:
 - Eşleştirme denemelerinde hız sınırı (örn. 5 yanlış denemeden sonra kod geçersiz).
 - Ajan tarafında **eşleşmiş cihazlar listesi** ve tek tıkla **iptal (revoke)**.
 - Hassas eylemler (kapat, yeniden başlat, dosya silme, işlem sonlandırma) **kumandada** onay ister. **[Öneri]** Ajan tarafında ek onay istenmez (kullanıcının kendi cihazları).
-- **İzleme görünürlüğü:** Ekran yayını sırasında Windows'ta tray simgesi/kenar göstergesi, Android'de sistemin kendi ekran kaydı göstergesi + bildirim.
+- **İzleme görünürlüğü:** Ekran yayını sırasında Windows'ta tray simgesi/kenar göstergesi, Android'de sistemin kendi ekran kaydı göstergesi + bildirim. İstisna (Windows): PC'de önceden izin verilmişse, yönetici onayıyla (Windows parolası / PC'de onay) açılan "yönetici olarak bağlan" yayınında gösterge onaydan sonra kapanır; her böyle bağlantı ajan günlüğüne yazılır ([ADR-0029](../adr/0029-hidden-indicator-for-admin-sessions.md)).
 - Ajan **UPnP/port yönlendirme yapmaz**. Dokümantasyonda "portu internete açma, VPN kullan" uyarısı yer alır.
 
 ## 6. Kullanıcı Arayüzü (Flutter Kumanda)

@@ -614,7 +614,7 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - **Elle demo** (Task 14 Adım 2) ve 1080p/Orta ölçüm (hedef ~30 fps, < 150 ms). Kabul ölçütleri demodan sonra işaretlenecek.
 - **Elle demo (2026-12-18):** kullanıcı testleri yaptı, çalışıyor. İstekleri:
   - Ekran görünümünde tam ekran: eklendi (sistem çubukları gizli, altta tuş çubuğu, sağ üstte menü düğmesi).
-  - Yönetici olarak bağlanınca PC'deki "ekran izleniyor" göstergesinin kapanması: izleme görünürlüğü ilkesini değiştirdiği için [ADR-0029](../adr/0029-hidden-indicator-for-admin-sessions.md) önerildi, kullanıcı kararı bekleniyor.
+  - Yönetici olarak bağlanınca PC'deki "ekran izleniyor" göstergesinin kapanması: [ADR-0029](../adr/0029-hidden-indicator-for-admin-sessions.md) kabul edildi (kullanıcı PC'de izin anahtarını seçti, varsayılan kapalı) ve uygulandı. Telefonda Ekran sekmesinde "Yönetici olarak bağlan"; PC'de "Bu cihaz" → "Yönetici bağlantısında göstergeyi gizlemeye izin ver". Onaydan önce gösterge açık; onaydan sonra kapanır; her böyle bağlantı `service.log`'a yazılır.
 - **Bilinen ara sıra hata (Faz 3'ten):** `rc_core` birlikte çalışma "kesilip devam eden … yükleme" testi bu dalda ≈ 5'te 1 HTTP 409 ile düşüyor. İptal edilen yüklemenin ajan tarafı kilidi, ikinci istek geldiğinde henüz bırakılmamış oluyor. Aktarım kodu bu fazda değişmedi.
 
 ## Gözden Geçirme
