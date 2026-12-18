@@ -5,6 +5,8 @@
     <!-- Telefondaki ajan (Faz 4, ADR-0024): ön plan servisi, açılışta başlatma, uyanık tutma -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Ekran yayını (Faz 6, ADR-0030) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -50,7 +52,16 @@
         <service
             android:name=".agent.AgentService"
             android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
+            android:foregroundServiceType="connectedDevice|mediaProjection" />
+        <activity
+            android:name=".screen.ConsentActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity="io.rcontrol.mobile.consent"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".agent.RcAccessibilityService"
             android:exported="true"

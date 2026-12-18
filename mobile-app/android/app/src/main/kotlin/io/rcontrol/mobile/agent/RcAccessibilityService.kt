@@ -5,8 +5,9 @@ import android.view.accessibility.AccessibilityEvent
 import io.rcontrol.agent.device.GlobalAction
 
 /**
- * Yalnız sistem eylemleri için erişilebilirlik hizmeti (ADR-0025): `performGlobalAction`.
- * Olay dinlemez, pencere içeriğini okumaz (`accessibility_service_config.xml`).
+ * Erişilebilirlik hizmeti: sistem eylemleri (ADR-0025), PC'den dokunma ve yazma ile ekran kaydı
+ * onayının dar pencerede otomatik verilmesi (ADR-0030 §9, ADR-0031). Yalnız pencere durum
+ * olaylarını alır; pencere içeriğini kaydetmez, günlüğe yazmaz.
  */
 class RcAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
@@ -26,7 +27,9 @@ class RcAccessibilityService : AccessibilityService() {
         super.onDestroy()
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event != null) io.rcontrol.mobile.screen.ConsentClicker.onEvent(this, event)
+    }
     override fun onInterrupt() = Unit
 
     companion object {

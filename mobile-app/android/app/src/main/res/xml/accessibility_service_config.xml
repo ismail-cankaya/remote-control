@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Yalnız performGlobalAction (ADR-0025): accessibilityEventTypes verilmez (= hiçbir olay), pencere içeriği okunmaz. -->
+<!-- ADR-0025 sistem eylemleri; ADR-0030 dokunma (canPerformGestures) ve odaktaki alan (canRetrieveWindowContent);
+     ADR-0031 onay penceresi (yalnız pencere durum olayları). İçerik kaydedilmez. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault"
-    android:canRetrieveWindowContent="false"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:canPerformGestures="true"
+    android:canRetrieveWindowContent="true"
     android:notificationTimeout="0"
     android:description="@string/accessibility_description" />

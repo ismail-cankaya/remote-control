@@ -44,13 +44,28 @@ class AgentService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
+
+    @Volatile
+    private var projectionType = false
+
+    /** Ön plan türüne mediaProjection'ı ekler/çıkarır (ADR-0030 §5). */
+    private fun updateForeground() {
+        val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
+            (if (projectionType) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0)
+        startForeground(NOTIFICATION_ID, notification(_state.value.connections), type)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             AgentPrefs(this).enabled = false
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, notification(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        updateForeground()
         if (!starter.active) launchCore()
         return START_STICKY
     }
@@ -98,6 +113,7 @@ class AgentService : Service() {
     }
 
     override fun onDestroy() {
+        instance = null
         // Başlatma sürüyorsa iptal edilip beklenir, oluşmuş çekirdek kapatılır.
         runBlocking { starter.stop() }
         nsd?.stop()
@@ -144,6 +160,19 @@ class AgentService : Service() {
         private const val CHANNEL = "agent"
         private const val NOTIFICATION_ID = 47800
         private const val ACTION_STOP = "io.rcontrol.mobile.agent.STOP"
+
+        @Volatile
+        private var instance: AgentService? = null
+
+        /** Ajan çalışmıyorsa false (projeksiyon ön plan servisi olmadan alınamaz). */
+        fun setProjectionForeground(on: Boolean): Boolean {
+            val s = instance ?: return false
+            s.projectionType = on
+            s.updateForeground()
+            return true
+        }
+
+        val running: Boolean get() = instance != null
 
         private val _state = MutableStateFlow(AgentState())
         val state: StateFlow<AgentState> = _state.asStateFlow()

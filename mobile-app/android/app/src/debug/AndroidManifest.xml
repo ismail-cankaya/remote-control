@@ -4,4 +4,17 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application>
+        <!-- Faz 6 Task 1 telefon denemesi; yalnız debug derlemesinde, ayrı simgeyle. -->
+        <activity
+            android:name="io.rcontrol.mobile.SpikeActivity"
+            android:exported="true"
+            android:label="RC Deneme"
+            android:taskAffinity="io.rcontrol.mobile.spike">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>
