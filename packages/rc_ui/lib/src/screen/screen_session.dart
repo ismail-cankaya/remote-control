@@ -33,6 +33,8 @@ class ScreenViewState {
     this.approved = false,
     this.stopReason,
     this.error,
+    this.consentPending = false,
+    this.consentAuto = false,
   });
 
   final ScreenPhase phase;
@@ -50,6 +52,12 @@ class ScreenViewState {
   final String? stopReason;
   final Object? error;
 
+  /// Android: telefonda ekran kaydı onayı bekleniyor (teklif gelince kalkar).
+  final bool consentPending;
+
+  /// Android: otomatik onay deneniyor (ADR-0031).
+  final bool consentAuto;
+
   ScreenViewState copyWith({
     ScreenPhase? phase,
     int? monitor,
@@ -61,6 +69,8 @@ class ScreenViewState {
     bool? approved,
     String? stopReason,
     Object? error,
+    bool? consentPending,
+    bool? consentAuto,
   }) => ScreenViewState(
     phase: phase ?? this.phase,
     monitor: monitor ?? this.monitor,
@@ -72,6 +82,8 @@ class ScreenViewState {
     approved: approved ?? this.approved,
     stopReason: stopReason ?? this.stopReason,
     error: error ?? this.error,
+    consentPending: consentPending ?? this.consentPending,
+    consentAuto: consentAuto ?? this.consentAuto,
   );
 }
 
@@ -131,7 +143,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
             if (ref.mounted) state = state.copyWith(stats: st);
           }),
         );
-      state = state.copyWith(offer: offer);
+      state = state.copyWith(offer: offer, consentPending: false);
       final answer = await peer.answer(offer.sdp);
       if (!ref.mounted || _peer != peer) return;
       await s.screenAnswer(answer);
@@ -177,8 +189,24 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
         }
       case ScreenElevated():
         state = state.copyWith(approved: true, elevation: () => null);
-      case ScreenConsentPending() || ScreenResized():
-        break; // Android hedefi (Faz 6 Task 10)
+      case ScreenConsentPending(:final auto):
+        if (state.phase == ScreenPhase.connecting && state.offer == null) {
+          state = state.copyWith(consentPending: true, consentAuto: auto);
+        }
+      case ScreenResized(:final width, :final height):
+        // Android döndü: görüntü ve giriş eşlemesi yeni boyutla.
+        final o = state.offer;
+        if (o != null) {
+          state = state.copyWith(
+            offer: ScreenOffer(
+              sdp: o.sdp,
+              encoder: o.encoder,
+              width: width,
+              height: height,
+              fps: o.fps,
+            ),
+          );
+        }
     }
   }
 

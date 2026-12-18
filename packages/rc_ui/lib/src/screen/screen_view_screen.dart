@@ -7,10 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../screens/error_text.dart';
+import '../state/agent_session.dart';
+import '../state/panel_providers.dart';
+import 'android_side_bar.dart';
 import 'elevation_dialog.dart';
 import 'input/input_event.dart';
 import 'input/key_codes.dart';
 import 'input/pointer_to_pc.dart';
+import 'input/touch_to_android.dart';
 import 'input/touch_to_pc.dart';
 import 'screen_peer.dart';
 import 'screen_session.dart';
@@ -28,6 +33,7 @@ String describeStopReason(RcLocalizations l10n, String? reason) =>
       'ice' => l10n.screenStopIce,
       'session_change' => l10n.screenStopSession,
       'helper_exit' => l10n.screenStopHelper,
+      'projection_revoked' => l10n.screenStopProjectionRevoked,
       kStopPaused => l10n.screenStopPaused,
       _ => l10n.screenStopError,
     };
@@ -38,11 +44,15 @@ String describeScreenError(RcLocalizations l10n, Object e) => switch (e) {
   RcRemoteException(reason: 'indicator_not_allowed') =>
     l10n.screenErrIndicatorNotAllowed,
   RcRemoteException(reason: 'unsupported') => l10n.screenErrUnsupported,
+  RcRemoteException(reason: 'consent_denied') => l10n.screenErrConsentDenied,
+  RcRemoteException(reason: 'consent_timeout') => l10n.screenErrConsentTimeout,
   RcRemoteException(code: 'internal') => l10n.screenErrEncoder,
   _ => describeElevationError(l10n, e),
 };
 
 /// Tam ekran uzaktan görünüm ve kontrol. Yayın durunca nedeniyle (String) kapanır.
+/// Android hedefinde (ADR-0030 §7–8) özel tuş çubuğu ve dokunma kipi yoktur; sağda sistem
+/// eylemleri çubuğu durur, yazdırılabilir karakterler metin olarak gider.
 class ScreenViewScreen extends ConsumerStatefulWidget {
   const ScreenViewScreen({
     super.key,
@@ -69,6 +79,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   late final StickyModifiers _mods = StickyModifiers(_send);
   late TouchToPcMapper _touch = TouchToPcMapper(mode: TouchMode.direct);
   final _pointer = PointerToPcMapper();
+  final _touchAndroid = TouchToAndroidMapper();
+  // Android: metin olarak gönderilen tuşların bırakılması yutulur.
+  final _textKeys = <PhysicalKeyboardKey>{};
   final _kbCtl = TextEditingController(text: _sentinel);
   final _kbFocus = FocusNode();
   final _videoFocus = FocusNode();
@@ -90,6 +103,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       ref.read(screenSessionProvider(widget.deviceId).notifier);
 
   void _send(InputEvent e) => _n.send(e);
+
+  bool get _android =>
+      ref.read(agentSessionProvider(widget.deviceId)).value?.info.platform ==
+      'android';
   void _sendAll(List<InputEvent> es) => es.forEach(_send);
 
   @override
@@ -139,6 +156,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
 
   void _onDown(PointerDownEvent e) {
     _videoFocus.requestFocus();
+    if (e.kind == PointerDeviceKind.touch && _android) {
+      _sendAll(_touchAndroid.down(e.pointer, e.localPosition));
+      return;
+    }
     if (e.kind == PointerDeviceKind.touch) {
       _sendAll(_touch.down(e.pointer, e.localPosition, e.timeStamp));
       _downAt = e.timeStamp;
@@ -155,6 +176,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   void _onMove(PointerMoveEvent e) {
+    if (e.kind == PointerDeviceKind.touch && _android) {
+      _sendAll(_touchAndroid.move(e.pointer, e.localPosition));
+      return;
+    }
     if (e.kind == PointerDeviceKind.touch) {
       _sendAll(_touch.move(e.pointer, e.localPosition, e.timeStamp));
       return;
@@ -168,6 +193,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   void _onUp(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.touch && _android) {
+      _sendAll(_touchAndroid.up(e.pointer));
+      return;
+    }
     if (e.kind == PointerDeviceKind.touch) {
       _sendAll(_touch.up(e.pointer, e.timeStamp));
       if (e is PointerUpEvent || e is PointerCancelEvent) {
@@ -195,6 +224,25 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    if (_android) {
+      // Telefonda klavye düzeni yok: yazdırılabilir karakter (Ctrl/Alt/Meta yokken) metin.
+      final ch = e.character;
+      final hw = HardwareKeyboard.instance;
+      if ((e is KeyDownEvent || e is KeyRepeatEvent) &&
+          ch != null &&
+          ch.isNotEmpty &&
+          ch.runes.every((r) => r >= 0x20 && r != 0x7f) &&
+          !hw.isControlPressed &&
+          !hw.isAltPressed &&
+          !hw.isMetaPressed) {
+        _textKeys.add(e.physicalKey);
+        _send(InputText(ch));
+        return KeyEventResult.handled;
+      }
+      if (e is KeyUpEvent && _textKeys.remove(e.physicalKey)) {
+        return KeyEventResult.handled;
+      }
+    }
     final code = w3cCode(e.physicalKey);
     if (code == null) return KeyEventResult.ignored;
     if (e is KeyDownEvent || e is KeyRepeatEvent) {
@@ -272,10 +320,29 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     unawaited(_n.stop());
   }
 
+  /// Android yan çubuğu: sistem eylemi ya da kilit; hata kısa bildirimle gösterilir.
+  void _sideAction(Future<void> Function(AgentSession s) f) {
+    unawaited(() async {
+      try {
+        await f(await ref.read(agentSessionProvider(widget.deviceId).future));
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(describeActionError(RcLocalizations.of(context), e)),
+          ),
+        );
+      }
+    }());
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final st = ref.watch(screenSessionProvider(widget.deviceId));
+    final android =
+        ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
+        'android';
     ref.listen(screenSessionProvider(widget.deviceId), (prev, next) {
       if (next.phase == ScreenPhase.stopped && !_popped) {
         _popped = true;
@@ -302,6 +369,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       st: st,
       monitors: widget.monitors,
       touchMode: _touch.mode,
+      showTouchMode: !android,
       onMode: (m) => setState(() => _touch = TouchToPcMapper(mode: m)),
       onKeyboard: () {
         _kbFocus.requestFocus();
@@ -342,33 +410,44 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   ],
                 ),
               Expanded(
-                child: _full
-                    ? Stack(
-                        children: [
-                          Positioned.fill(
-                            child: _video(context, st, l10n, method),
-                          ),
-                          if (_menu)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: topBar,
-                            ),
-                          Positioned(
-                            top: _menu ? 52 : 4,
-                            right: 4,
-                            child: _MenuButton(
-                              open: _menu,
-                              stats: _menu ? null : st.stats,
-                              onTap: () => setState(() => _menu = !_menu),
-                            ),
-                          ),
-                        ],
-                      )
-                    : _video(context, st, l10n, method),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _full
+                          ? Stack(
+                              children: [
+                                Positioned.fill(
+                                  child: _video(context, st, l10n, method),
+                                ),
+                                if (_menu)
+                                  Positioned(
+                                    top: 0,
+                                    left: 0,
+                                    right: 0,
+                                    child: topBar,
+                                  ),
+                                Positioned(
+                                  top: _menu ? 52 : 4,
+                                  right: 4,
+                                  child: _MenuButton(
+                                    open: _menu,
+                                    stats: _menu ? null : st.stats,
+                                    onTap: () => setState(() => _menu = !_menu),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : _video(context, st, l10n, method),
+                    ),
+                    if (android)
+                      AndroidSideBar(
+                        onAction: (g) => _sideAction((s) => s.globalAction(g)),
+                        onLock: () => _sideAction((s) => s.lock()),
+                      ),
+                  ],
+                ),
               ),
-              SpecialKeysBar(mods: _mods),
+              if (!android) SpecialKeysBar(mods: _mods),
               // Görünmez yazılım klavyesi alanı.
               SizedBox(
                 height: 1,
@@ -421,7 +500,16 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
           children: [
             const CircularProgressIndicator(),
             const SizedBox(height: 12),
-            Text(l10n.screenConnecting, style: white),
+            Text(
+              st.consentPending
+                  ? l10n.screenConsentPending
+                  : l10n.screenConnecting,
+              style: white,
+            ),
+            if (st.consentPending && st.consentAuto) ...[
+              const SizedBox(height: 4),
+              Text(l10n.screenConsentAuto, style: white),
+            ],
           ],
         ),
       );
@@ -463,6 +551,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         );
         _touch.setViewport(c.biggest, video);
         _pointer.setViewport(c.biggest, video);
+        _touchAndroid.setViewport(c.biggest, video);
         return Focus(
           focusNode: _videoFocus,
           onKeyEvent: _onKey,
@@ -524,6 +613,7 @@ class _TopBar extends StatelessWidget {
     required this.st,
     required this.monitors,
     required this.touchMode,
+    this.showTouchMode = true,
     required this.onMode,
     required this.onKeyboard,
     required this.onMonitor,
@@ -537,6 +627,7 @@ class _TopBar extends StatelessWidget {
   final ScreenViewState st;
   final List<MonitorInfo> monitors;
   final TouchMode touchMode;
+  final bool showTouchMode;
   final ValueChanged<TouchMode> onMode;
   final VoidCallback onKeyboard;
   final ValueChanged<int> onMonitor;
@@ -587,19 +678,22 @@ class _TopBar extends StatelessWidget {
                     ),
                 ],
               ),
-              IconButton(
-                tooltip: touchMode == TouchMode.direct
-                    ? l10n.screenModeDirect
-                    : l10n.screenModeTouchpad,
-                icon: Icon(
-                  touchMode == TouchMode.direct ? Icons.touch_app : Icons.mouse,
+              if (showTouchMode)
+                IconButton(
+                  tooltip: touchMode == TouchMode.direct
+                      ? l10n.screenModeDirect
+                      : l10n.screenModeTouchpad,
+                  icon: Icon(
+                    touchMode == TouchMode.direct
+                        ? Icons.touch_app
+                        : Icons.mouse,
+                  ),
+                  onPressed: () => onMode(
+                    touchMode == TouchMode.direct
+                        ? TouchMode.touchpad
+                        : TouchMode.direct,
+                  ),
                 ),
-                onPressed: () => onMode(
-                  touchMode == TouchMode.direct
-                      ? TouchMode.touchpad
-                      : TouchMode.direct,
-                ),
-              ),
               IconButton(
                 tooltip: l10n.screenKeyboard,
                 icon: const Icon(Icons.keyboard),

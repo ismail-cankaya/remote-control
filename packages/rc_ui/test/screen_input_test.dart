@@ -130,7 +130,7 @@ void main() {
     expect(js(m.up(1, ms * 1050)).first, mv(0.5, 0.5));
   });
 
-  test('mapperFor touch×android is null', () {
+  test('mapperFor: Android hedefi', () {
     expect(
       mapperFor(ControllerKind.touch, ScreenTarget.windows),
       isA<TouchToPcMapper>(),
@@ -139,8 +139,31 @@ void main() {
       mapperFor(ControllerKind.pointer, ScreenTarget.windows),
       isA<PointerToPcMapper>(),
     );
-    expect(mapperFor(ControllerKind.touch, ScreenTarget.android), isNull);
-    expect(mapperFor(ControllerKind.pointer, ScreenTarget.android), isNull);
+    expect(
+      mapperFor(ControllerKind.touch, ScreenTarget.android),
+      isA<TouchToAndroidMapper>(),
+    );
+    expect(
+      mapperFor(ControllerKind.pointer, ScreenTarget.android),
+      isA<PointerToPcMapper>(),
+    );
+  });
+
+  test('touch→android: sol düğme basılı kalır, ikinci parmak yok sayılır', () {
+    final m = TouchToAndroidMapper()
+      ..setViewport(const Size(100, 200), const Size(100, 200));
+    expect(js(m.down(1, const Offset(50, 100))), [
+      mv(0.5, 0.5),
+      {'t': 'button', 'b': 'left', 'down': true},
+    ]);
+    expect(m.down(2, const Offset(10, 10)), isEmpty);
+    expect(js(m.move(1, const Offset(50, 300))), [mv(0.5, 1.0)]);
+    expect(m.move(2, const Offset(20, 20)), isEmpty);
+    expect(m.up(2), isEmpty);
+    expect(js(m.up(1)), [
+      {'t': 'button', 'b': 'left', 'down': false},
+    ]);
+    expect(m.down(3, const Offset(500, 500)), isEmpty, reason: 'video dışı');
   });
 
   test('pointer mapper: move, buttons, wheel notches', () {

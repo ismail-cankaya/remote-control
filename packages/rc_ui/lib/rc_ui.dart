@@ -2,10 +2,12 @@
 library;
 
 export 'src/l10n/rc_localizations.dart';
+export 'src/screen/android_side_bar.dart';
 export 'src/screen/input/input_event.dart';
 export 'src/screen/input/key_codes.dart';
 export 'src/screen/input/mapper.dart';
 export 'src/screen/input/pointer_to_pc.dart';
+export 'src/screen/input/touch_to_android.dart';
 export 'src/screen/input/touch_to_pc.dart';
 export 'src/screen/screen_peer.dart';
 export 'src/screen/screen_session.dart';

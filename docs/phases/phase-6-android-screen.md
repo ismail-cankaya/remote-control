@@ -454,7 +454,7 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
 - Modify ARB (sona ekleme): `screenConsentPending`, `screenConsentAuto`, `screenErrConsentDenied`, `screenErrConsentTimeout`, `screenStopProjectionRevoked`, `androidBack`, `androidHome`, `androidRecents`, `androidNotifications`, `androidLock`.
 - Test `test/screen_view_test.dart`; `test/fakes.dart` (`FakeAgentSession.info` Android varyantı, `globalAction` kaydı).
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - 'android: consent pending shown until offer': olay → metin görünür; teklif → kaybolur.
   - 'android: side bar actions': her düğme `globalAction(back|home|recents|notifications)` ve `lock` kaydeder.
   - 'android: no special keys or touch mode toggle'.
@@ -462,8 +462,8 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
   - 'android: resized updates mapping': `ScreenResized(2400,1080)` sonrası video alanının ortasına tıklama `InputMove(0.5,0.5)`.
   - 'consent denied / timeout / projection revoked texts'.
   - 'windows target unchanged': mevcut testler aynen geçer.
-- [ ] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** `flutter test`, `flutter analyze` temiz.
-- [ ] **Step 5:** Commit `feat(rc_ui): Android ekran görünümü, yan çubuk ve onay bekleniyor durumu`.
+- [x] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** `flutter test`, `flutter analyze` temiz.
+- [x] **Step 5:** Commit `feat(rc_ui): Android ekran görünümü, yan çubuk ve onay bekleniyor durumu`.
 
 ### Task 11: `desktop-app` — Android cihaz için Ekran sekmesi
 

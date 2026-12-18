@@ -507,6 +507,15 @@ class FakeAgentSession implements AgentSession {
   /// Verilirse `screenStart` bu hatayı fırlatır.
   Object? screenStartError;
 
+  /// `screenStart` teklifi.
+  var screenOffer = const ScreenOffer(
+    sdp: 'v=0 teklif',
+    encoder: 'h264_nvenc',
+    width: 1920,
+    height: 1080,
+    fps: 30,
+  );
+
   /// Verilirse `screenStart` bu tamamlanana kadar bekler (sonra `started` kaydedilir).
   Completer<void>? startGate;
 
@@ -532,13 +541,7 @@ class FakeAgentSession implements AgentSession {
       screenCalls.add('started');
     }
     if (screenStartError != null) throw screenStartError!;
-    return const ScreenOffer(
-      sdp: 'v=0 teklif',
-      encoder: 'h264_nvenc',
-      width: 1920,
-      height: 1080,
-      fps: 30,
-    );
+    return screenOffer;
   }
 
   @override

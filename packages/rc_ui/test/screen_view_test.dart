@@ -426,4 +426,189 @@ void main() {
       findsOneWidget,
     );
   });
+
+  group('android', () {
+    Future<void> openAndroid(WidgetTester t, {bool gate = false}) async {
+      t.view.physicalSize = const Size(1000, 800);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      session =
+          FakeAgentSession(
+              info: androidInfo,
+              capabilities: Capabilities(
+                states: {
+                  ...androidCaps().states,
+                  Cap.screenView: CapabilityState.available,
+                  Cap.screenControl: CapabilityState.available,
+                },
+                sessionActive: true,
+              ),
+            )
+            ..monitors = const [
+              MonitorInfo(
+                index: 0,
+                name: 'Telefon ekranı',
+                x: 0,
+                y: 0,
+                width: 1080,
+                height: 2400,
+                primary: true,
+              ),
+            ]
+            ..screenOffer = const ScreenOffer(
+              sdp: 'v=0 teklif',
+              encoder: 'h264_hw',
+              width: 864,
+              height: 1920,
+              fps: 30,
+            );
+      if (gate) session.startGate = Completer<void>();
+      peer = FakeScreenPeer();
+      await t.pumpWidget(
+        app(
+          DevicePanelScreen(agent: a),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [session]),
+          screenPeer: () => peer,
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Ekran'));
+      await settle(t);
+    }
+
+    Future<void> startAndroid(WidgetTester t) async {
+      await openAndroid(t);
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+    }
+
+    testWidgets('tab hides admin connect and monitors', (t) async {
+      await openAndroid(t);
+      expect(find.text('Yönetici olarak bağlan'), findsNothing);
+      expect(find.textContaining('Monitör'), findsNothing);
+    });
+
+    testWidgets('consent pending shown until offer', (t) async {
+      await openAndroid(t, gate: true);
+      await t.tap(find.text('Yayını başlat'));
+      await t.pump();
+      await t.pump();
+      session.screenEventsCtl.add(const ScreenConsentPending(true));
+      await t.pump();
+      await t.pump();
+      expect(find.text('Telefonda onay bekleniyor'), findsOneWidget);
+      expect(find.text('Otomatik onay deneniyor…'), findsOneWidget);
+      session.startGate!.complete();
+      await settle(t);
+      expect(find.text('Telefonda onay bekleniyor'), findsNothing);
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    });
+
+    testWidgets('side bar actions', (t) async {
+      await startAndroid(t);
+      for (final label in [
+        'Geri',
+        'Ana ekran',
+        'Son uygulamalar',
+        'Bildirimler',
+        'Kilitle',
+      ]) {
+        await t.tap(find.byTooltip(label));
+        await t.pump();
+      }
+      expect(session.calls, [
+        'global:back',
+        'global:home',
+        'global:recents',
+        'global:notifications',
+        'lock',
+      ]);
+    });
+
+    testWidgets('no special keys or touch mode toggle', (t) async {
+      await startAndroid(t);
+      expect(find.byType(SpecialKeysBar), findsNothing);
+      expect(find.byTooltip('Doğrudan'), findsNothing);
+      expect(find.byTooltip('Touchpad'), findsNothing);
+    });
+
+    testWidgets('typed character goes as text', (t) async {
+      await startAndroid(t);
+      await t.tapAt(t.getCenter(find.byKey(const Key('screenVideo'))));
+      await t.pump();
+      peer.sent.clear();
+      await t.sendKeyEvent(LogicalKeyboardKey.keyA, character: 'a');
+      await t.sendKeyEvent(LogicalKeyboardKey.backspace);
+      await t.pump();
+      expect(peer.sentJson, [
+        {'t': 'text', 's': 'a'},
+        {'t': 'key', 'code': 'Backspace', 'down': true},
+        {'t': 'key', 'code': 'Backspace', 'down': false},
+      ]);
+    });
+
+    testWidgets('touch long press holds instead of right click', (t) async {
+      await startAndroid(t);
+      final g = await t.startGesture(
+        t.getCenter(find.byKey(const Key('screenVideo'))),
+      );
+      await t.pump(const Duration(milliseconds: 800));
+      await g.up();
+      await t.pump();
+      final bs = [
+        for (final j in peer.sentJson)
+          if (j['t'] == 'button') j,
+      ];
+      expect(bs, [
+        {'t': 'button', 'b': 'left', 'down': true},
+        {'t': 'button', 'b': 'left', 'down': false},
+      ]);
+    });
+
+    testWidgets('resized updates mapping', (t) async {
+      await startAndroid(t);
+      session.screenEventsCtl.add(const ScreenResized(1920, 864));
+      await t.pump();
+      await t.pump();
+      peer.sent.clear();
+      // Yatay videoda alanın ortası videonun da ortası; dikey videoda (864×1920) sol
+      // kenara yakın bir nokta yatayda içeride kalır.
+      final r = t.getRect(find.byKey(const Key('screenVideo')));
+      await t.tapAt(Offset(r.left + r.width * 0.25, r.center.dy));
+      await t.pump();
+      final mv = peer.sentJson.firstWhere((j) => j['t'] == 'move');
+      expect(mv['x'] as double, closeTo(0.25, 0.01));
+      expect(mv['y'] as double, closeTo(0.5, 0.01));
+    });
+
+    testWidgets('consent denied, timeout and revoked texts', (t) async {
+      await openAndroid(t);
+      session.screenStartError = const RcRemoteException(
+        'permission_denied',
+        'reddedildi',
+        {'reason': 'consent_denied'},
+      );
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      expect(
+        find.text('Telefonda ekran kaydı onayı reddedildi.'),
+        findsOneWidget,
+      );
+      final l10n = RcLocalizations.of(t.element(find.byType(ScreenViewScreen)));
+      expect(
+        describeScreenError(
+          l10n,
+          const RcRemoteException('permission_denied', 'x', {
+            'reason': 'consent_timeout',
+          }),
+        ),
+        'Telefonda 60 saniye içinde onay verilmedi.',
+      );
+      expect(
+        describeStopReason(l10n, 'projection_revoked'),
+        'Ekran paylaşımı telefonda durduruldu.',
+      );
+    });
+  });
 }

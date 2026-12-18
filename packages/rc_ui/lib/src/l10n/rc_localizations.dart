@@ -1914,6 +1914,66 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ayar kaydedilemedi: {error}'**
   String screenSettingSaveFailed(String error);
+
+  /// Android: screen.consentPending
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda onay bekleniyor'**
+  String get screenConsentPending;
+
+  /// Android: otomatik onay açık
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik onay deneniyor…'**
+  String get screenConsentAuto;
+
+  /// screen.start consent_denied
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda ekran kaydı onayı reddedildi.'**
+  String get screenErrConsentDenied;
+
+  /// screen.start consent_timeout
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda 60 saniye içinde onay verilmedi.'**
+  String get screenErrConsentTimeout;
+
+  /// screen.stopped projection_revoked
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran paylaşımı telefonda durduruldu.'**
+  String get screenStopProjectionRevoked;
+
+  /// Android yan çubuğu
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get androidBack;
+
+  /// Android yan çubuğu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran'**
+  String get androidHome;
+
+  /// Android yan çubuğu
+  ///
+  /// In tr, this message translates to:
+  /// **'Son uygulamalar'**
+  String get androidRecents;
+
+  /// Android yan çubuğu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get androidNotifications;
+
+  /// Android yan çubuğu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitle'**
+  String get androidLock;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

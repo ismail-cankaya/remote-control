@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'pointer_to_pc.dart';
+import 'touch_to_android.dart';
 import 'touch_to_pc.dart';
 
 /// Kumandanın giriş türü.
@@ -47,8 +48,9 @@ abstract class InputMapper {
       p.dy <= _video.bottom;
 }
 
-/// Desteklenen eşleştirme yoksa null (Android hedefi Faz 6/8).
-InputMapper? mapperFor(
+/// Kumanda ve hedef için eşleyici. Fareyle Android'e PC eşleyicisi kullanılır (ajan sağ
+/// düğmeyi Geri, tekerleği kaydırma yapar); dokunmayla Android'e [TouchToAndroidMapper].
+InputMapper mapperFor(
   ControllerKind c,
   ScreenTarget t, {
   TouchMode touchMode = TouchMode.direct,
@@ -56,6 +58,6 @@ InputMapper? mapperFor(
   (ControllerKind.touch, ScreenTarget.windows) => TouchToPcMapper(
     mode: touchMode,
   ),
-  (ControllerKind.pointer, ScreenTarget.windows) => PointerToPcMapper(),
-  _ => null,
+  (ControllerKind.pointer, _) => PointerToPcMapper(),
+  (ControllerKind.touch, ScreenTarget.android) => TouchToAndroidMapper(),
 };

@@ -1032,4 +1032,37 @@ class RcLocalizationsTr extends RcLocalizations {
   String screenSettingSaveFailed(String error) {
     return 'Ayar kaydedilemedi: $error';
   }
+
+  @override
+  String get screenConsentPending => 'Telefonda onay bekleniyor';
+
+  @override
+  String get screenConsentAuto => 'Otomatik onay deneniyor…';
+
+  @override
+  String get screenErrConsentDenied =>
+      'Telefonda ekran kaydı onayı reddedildi.';
+
+  @override
+  String get screenErrConsentTimeout =>
+      'Telefonda 60 saniye içinde onay verilmedi.';
+
+  @override
+  String get screenStopProjectionRevoked =>
+      'Ekran paylaşımı telefonda durduruldu.';
+
+  @override
+  String get androidBack => 'Geri';
+
+  @override
+  String get androidHome => 'Ana ekran';
+
+  @override
+  String get androidRecents => 'Son uygulamalar';
+
+  @override
+  String get androidNotifications => 'Bildirimler';
+
+  @override
+  String get androidLock => 'Kilitle';
 }

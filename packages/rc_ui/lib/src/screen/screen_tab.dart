@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../state/panel_providers.dart';
 import 'screen_session.dart';
 import 'screen_view_screen.dart';
 
@@ -21,6 +22,10 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
   bool _admin = false; // "yönetici olarak bağlan" (ADR-0029)
   String? _lastStop;
 
+  bool get _isAndroid =>
+      ref.read(agentSessionProvider(widget.deviceId)).value?.info.platform ==
+      'android';
+
   Future<void> _start(List<MonitorInfo> monitors) async {
     final reason = await Navigator.of(context).push<String>(
       MaterialPageRoute(
@@ -30,7 +35,7 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           monitor: _monitor,
           quality: _quality,
           monitors: monitors,
-          hideIndicator: _admin,
+          hideIndicator: _admin && !_isAndroid,
         ),
       ),
     );
@@ -43,12 +48,16 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
     final l10n = RcLocalizations.of(context);
     final mons = ref.watch(screenMonitorsProvider(widget.deviceId));
     final monitors = mons.value ?? const <MonitorInfo>[];
+    // Android: tek ekran, gösterge gizlenemez (ADR-0030 §6).
+    final android =
+        ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
+        'android';
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(l10n.screenTabHint),
         const SizedBox(height: 16),
-        if (monitors.length > 1) ...[
+        if (!android && monitors.length > 1) ...[
           Text(
             l10n.screenMonitor,
             style: Theme.of(context).textTheme.titleSmall,
@@ -82,13 +91,14 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           onSelectionChanged: (s) => setState(() => _quality = s.first),
         ),
         const SizedBox(height: 8),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _admin,
-          onChanged: (v) => setState(() => _admin = v),
-          title: Text(l10n.screenAdminConnect),
-          subtitle: Text(l10n.screenAdminConnectHint),
-        ),
+        if (!android)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _admin,
+            onChanged: (v) => setState(() => _admin = v),
+            title: Text(l10n.screenAdminConnect),
+            subtitle: Text(l10n.screenAdminConnectHint),
+          ),
         const SizedBox(height: 16),
         FilledButton.icon(
           icon: const Icon(Icons.cast),
