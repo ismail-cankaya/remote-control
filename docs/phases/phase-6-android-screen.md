@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-6-android-screen` |
-| **Durum** | 🚧 Devam ediyor — plan yazıldı, kullanıcı gözden geçirmesi bekleniyor |
+| **Durum** | 🚧 Devam ediyor — Task 2–11 tamam, son inceleme düzeltildi; telefon denemesi (Task 1) ve elle demo (Task 12) bekleniyor |
 | **Projeler** | `mobile-app`, `desktop-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -477,7 +477,7 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
 
 ### Task 12: Elle demo, ölçüm ve faz kapanışı
 
-- [ ] **Step 1:** Tam doğrulama:
+- [x] **Step 1:** Tam doğrulama:
   - `./gradlew :agent-core:test`;
   - `flutter build apk --debug`;
   - Dart testleri ve analiz (rc_core, rc_ui, desktop, mobile);
@@ -497,5 +497,8 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
 - [ ] **Step 5:** Commit `docs(phase-6): faz kapanışı, gözden geçirmeye hazır`.
 
 ## İlerleme Notları
+
+- **2026-12-18 — Task 2–11 tamam.** Tam doğrulama: Go 26 paket, `build.ps1`, rc_core 177, rc_ui 141, desktop 9, mobile 22, agent-core 223, birlikte çalışma 10, APK debug. Telefon denemesi (Task 1 Step 2–3) ve elle demo (Task 12 Step 2–5) kullanıcıyı bekliyor.
+- **Son inceleme (Opus, tüm dal):** düzeltilenler — uzun basılı sürüklemede 60 sn'yi aşan vuruş süresi (çökme) ve ekran olay döngüsünün hataya dayanıklılığı; otomatik onayın yalnız sistem arayüzü penceresine basması; onay sırasında durdurmada bekleme iptali (eski isteğin yenisini silmemesi); ajan kapanınca projeksiyonun durması; 30 dk'yı aşan yayında uyandırma kilidinin yenilenmesi. Ertelenen küçük bulgular: yayın başında gereksiz `screen.resized`, kurulum sırasında projeksiyon kaybında siyah yayın, `end()` ile giriş döngüsü yarışı, `consentPending.auto`'nun erişilebilirliği hesaba katmaması, otomatik onay günlüğünde kumanda adı/zaman eksikliği, DataChannel `dispose` eksikliği.
 
 ## Gözden Geçirme

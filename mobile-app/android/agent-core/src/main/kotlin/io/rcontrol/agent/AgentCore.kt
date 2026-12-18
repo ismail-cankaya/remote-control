@@ -22,6 +22,7 @@ import io.rcontrol.agent.server.ServerConfig
 import io.rcontrol.agent.transfer.ActivityTracker
 import io.rcontrol.agent.transfer.FilesHandler
 import io.rcontrol.agent.transfer.UploadIndex
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -67,7 +68,10 @@ class AgentCore(
     val session = PairingSession(key.fingerprint, Instant::now, random)
     val fs = FsOps(forbidden = forbidden + listOf(dataDir), roots = roots, onChanged = onChanged) // Path bir Iterable: listOf şart
     /** Ekran yayınının uzun ömürlü kapsamı; [stop] yalnız çocuklarını iptal eder. */
-    private val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val screenScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default +
+            CoroutineExceptionHandler { _, e -> System.err.println("ekran yayını hatası: $e") },
+    )
     private val screens = screen?.let {
         ScreenManager(it, gestures, screenSettings, screenScope, System::currentTimeMillis, viewerName = { c ->
             store.list().firstOrNull { p -> p.clientId == c.clientId }?.name ?: "Kumanda"

@@ -76,10 +76,11 @@ class GestureMapper(private val size: () -> DisplaySize, private val now: () -> 
             if (hypot(p.x - downPx.x, p.y - downPx.y) < SLOP * min(s.width, s.height)) return emptyList()
             stroking = true
             lastSegAt = t
-            return listOf(Gesture.StrokeStart(downPx, p, t - downAt))
+            // Android tek vuruşu 60 sn ile sınırlar (addStroke hata verir): süreler kısıtlanır.
+            return listOf(Gesture.StrokeStart(downPx, p, min(t - downAt, MAX_LONG_PRESS_MS)))
         }
         if (t - lastSegAt < MIN_SEGMENT_MS) return emptyList()
-        val ms = t - lastSegAt
+        val ms = min(t - lastSegAt, MAX_SEGMENT_MS)
         lastSegAt = t
         return listOf(Gesture.StrokeMove(p, ms))
     }
@@ -131,6 +132,7 @@ class GestureMapper(private val size: () -> DisplaySize, private val now: () -> 
         const val LONG_PRESS_MS = 500L
         const val MAX_LONG_PRESS_MS = 3_000L
         const val MIN_SEGMENT_MS = 30L
+        const val MAX_SEGMENT_MS = 1_000L
 
         /** Kayma eşiği: kısa kenarın oranı. */
         const val SLOP = 0.02f

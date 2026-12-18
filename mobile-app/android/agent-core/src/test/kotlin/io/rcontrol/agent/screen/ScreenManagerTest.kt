@@ -64,7 +64,12 @@ class FakePort : ScreenPort {
 
     override suspend fun requestConsent(auto: Boolean): Consent {
         calls += "consent:$auto"
-        val r = consent.await()
+        val r = try {
+            consent.await()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            calls += "consentCancelled"
+            throw e
+        }
         if (r == Consent.GRANTED) projection = true
         return r
     }
@@ -173,7 +178,9 @@ class ScreenManagerTest {
         advanceTimeBy(60_001)
         val e2 = r2.await().exceptionOrNull() as RpcException
         assertEquals("consent_timeout", reason(e2))
-        assertEquals("awake:false", port.calls.last())
+        runCurrent()
+        assertTrue("consentCancelled" in port.calls, "süresi dolan bekleme iptal edilir")
+        assertEquals("awake:false", port.calls.filter { it.startsWith("awake") }.last())
     }
 
     @Test
@@ -199,10 +206,11 @@ class ScreenManagerTest {
         runCurrent()
         o.ctx.fireClosed()
         runCurrent()
-        port.consent.complete(Consent.GRANTED)
+        // Onay beklemesi iptal edilir: geç gelen onay projeksiyon almaz.
+        assertTrue("consentCancelled" in port.calls)
         assertTrue(r.await().isFailure)
         assertFalse(port.calls.any { it.startsWith("open") })
-        assertTrue("stopProjection" in port.calls, "açık tut kapalı: geç gelen projeksiyon durdurulur")
+        assertFalse(port.projection)
         assertEquals("awake:false", port.calls.filter { it.startsWith("awake") }.last())
         port.consent = CompletableDeferred()
         started(m, Owner()) // busy değil
@@ -333,5 +341,33 @@ class ScreenManagerTest {
         assertEquals("setQuality:high:1080x2400", port.calls.last())
         assertEquals("h264_hw", r["encoder"]!!.jsonPrimitive.content)
         assertEquals(2400, r["height"]!!.jsonPrimitive.int)
+    }
+
+    @Test
+    fun stopDuringConsentEndsStartPromptly() = runTest {
+        val m = manager()
+        val o = Owner()
+        val r = async { runCatching { m.start(o.ctx, Quality.LOW) } }
+        runCurrent()
+        m.stop(o.ctx)
+        runCurrent()
+        assertTrue("consentCancelled" in port.calls)
+        val e = r.await().exceptionOrNull() as RpcException
+        assertEquals("not_streaming", reason(e))
+        assertEquals(0L, testScheduler.currentTime, "60 sn beklenmez")
+    }
+
+    @Test
+    fun gestureErrorDoesNotKillStream() = runTest {
+        var fail = true
+        val m = ScreenManager(
+            port, { g -> if (fail) { fail = false; error("addStroke") }; gestures += g; true },
+            settings, backgroundScope, { testScheduler.currentTime },
+        )
+        started(m, Owner())
+        port.listener!!.onInput("""{"t":"button","b":"right","down":true}""")
+        port.listener!!.onInput("""{"t":"button","b":"middle","down":true}""")
+        runCurrent()
+        assertEquals(listOf<Gesture>(Gesture.Global(GlobalAction.HOME)), gestures.toList())
     }
 }

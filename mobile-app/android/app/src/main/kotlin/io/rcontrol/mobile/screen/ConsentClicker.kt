@@ -35,6 +35,11 @@ object ConsentClicker {
         armedUntil = 0
     }
 
+    /** Yalnız [untilMs] ile kurulmuşsa kapatır (eski isteğin bitişi yenisini kapatmasın). */
+    fun disarm(untilMs: Long) {
+        if (armedUntil == untilMs) armedUntil = 0
+    }
+
     fun armed(now: Long = System.currentTimeMillis()) = now < armedUntil
 
     fun onEvent(s: AccessibilityService, e: AccessibilityEvent) {
@@ -42,7 +47,10 @@ object ConsentClicker {
         val pkg = e.packageName?.toString().orEmpty()
         lastSeen += "$pkg/${e.className};"
         if (!shouldClick(pkg, System.currentTimeMillis(), armedUntil, allowedPackages)) return
+        // Olayın paketi değil, aranan pencerenin kendisi sistem arayüzü olmalı (ön plandaki bir
+        // uygulamanın iletişim kutusuna basılmasın).
         val root = s.rootInActiveWindow ?: return
+        if (root.packageName?.toString() !in allowedPackages) return
         val btn = find(root) ?: return
         if (btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
             disarm()

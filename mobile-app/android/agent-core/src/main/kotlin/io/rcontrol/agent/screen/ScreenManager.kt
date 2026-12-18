@@ -4,7 +4,12 @@ import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.protocol.Event
 import io.rcontrol.agent.server.ConnectionContext
 import io.rcontrol.agent.server.RpcException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -40,7 +45,11 @@ class ScreenManager(
 ) {
     private sealed interface State
     private object Idle : State
-    private class Consenting(val owner: ConnectionContext) : State
+    private class Consenting(val owner: ConnectionContext) : State {
+        /** Telefondaki onay beklemesi; yayın durdurulunca ya da bağlantı kapanınca iptal edilir. */
+        @Volatile
+        var wait: Deferred<Consent>? = null
+    }
 
     private sealed interface Item {
         data class Input(val raw: String) : Item
@@ -96,7 +105,16 @@ class ScreenManager(
             if (!port.hasProjection()) {
                 val auto = settings.autoConsent()
                 owner.send(Event("screen.consentPending", buildJsonObject { put("auto", auto) }))
-                val c = withTimeoutOrNull(consentTimeoutMs) { port.requestConsent(auto) } ?: Consent.TIMEOUT
+                val w = scope.async { port.requestConsent(auto) }
+                consenting.wait = w
+                if (mutex.withLock { state !== consenting }) w.cancel()
+                val c = try {
+                    withTimeoutOrNull(consentTimeoutMs) { w.await() } ?: Consent.TIMEOUT.also { w.cancel() }
+                } catch (e: CancellationException) {
+                    // Bekleme iptal edildi (stop / bağlantı kapandı); çağrının kendisi sürüyorsa.
+                    if (!currentCoroutineContext().isActive) throw e
+                    throw notStreaming()
+                }
                 when (c) {
                     Consent.GRANTED -> granted = true
                     Consent.DENIED -> throw reasonError(ErrorCodes.PERMISSION_DENIED, "Telefonda reddedildi", "consent_denied")
@@ -177,6 +195,7 @@ class ScreenManager(
 
     private suspend fun abortConsent(c: Consenting) {
         val ours = mutex.withLock { (state === c).also { if (it) state = Idle } }
+        c.wait?.cancel()
         if (ours) port.setAwake(false)
     }
 
@@ -198,10 +217,19 @@ class ScreenManager(
 
     private fun launchJobs(s: Streaming) {
         s.jobs += scope.launch {
-            for (it in s.items) handle(s, it)
+            for (it in s.items) {
+                // Tek bir olayın hatası (ör. Android'in reddettiği hareket, kapanmış bağlantı)
+                // yayını ve süreci düşürmez.
+                try {
+                    handle(s, it)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                }
+            }
         }
         s.jobs += scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            port.displayChanges.collect { s.items.send(Item.Display(it)) }
+            port.displayChanges.collect { s.items.trySend(Item.Display(it)) }
         }
         s.jobs += scope.launch(start = CoroutineStart.UNDISPATCHED) {
             port.projectionRevoked.first()

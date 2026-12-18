@@ -68,13 +68,15 @@ object ProjectionHolder {
     ): Boolean? {
         val d = CompletableDeferred<Pair<Int, Intent?>>()
         pending = d
-        if (auto) ConsentClicker.arm(System.currentTimeMillis() + 10_000)
+        val until = System.currentTimeMillis() + 10_000
+        if (auto) ConsentClicker.arm(until)
         show(Intent(ctx, ConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         val r = try {
             withTimeoutOrNull(timeoutMs) { d.await() }
         } finally {
-            pending = null
-            ConsentClicker.disarm()
+            // Yalnız kendi isteğini temizler: arada başlayan yeni isteğin beklemesi silinmez.
+            if (pending === d) pending = null
+            ConsentClicker.disarm(until)
         }
         if (r == null) return null
         val (code, data) = r

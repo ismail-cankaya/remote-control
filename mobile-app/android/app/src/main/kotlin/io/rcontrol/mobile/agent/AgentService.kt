@@ -139,6 +139,8 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         instance = null
+        // "Açık tut" açık olsa da ajan kapanınca projeksiyon bildirimsiz kalmaz (ADR-0031 §3).
+        ProjectionHolder.stop()
         // Başlatma sürüyorsa iptal edilip beklenir, oluşmuş çekirdek kapatılır.
         runBlocking { starter.stop() }
         nsd?.stop()

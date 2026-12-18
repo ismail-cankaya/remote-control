@@ -101,8 +101,22 @@ class AndroidScreenPort(private val ctx: Context) : ScreenPort {
         AgentService.setScreenNote(null)
     }
 
+    /** Kilit süreli alınır (sızıntıya karşı) ve yayın sürdükçe yenilenir (ADR-0030 §2). */
+    private val renew = object : Runnable {
+        override fun run() {
+            wake.acquire(MAX_AWAKE_MS)
+            main.postDelayed(this, RENEW_MS)
+        }
+    }
+
     override fun setAwake(on: Boolean) {
-        if (on) wake.acquire(MAX_AWAKE_MS) else if (wake.isHeld) wake.release()
+        main.removeCallbacks(renew)
+        if (on) {
+            wake.acquire(MAX_AWAKE_MS)
+            main.postDelayed(renew, RENEW_MS)
+        } else if (wake.isHeld) {
+            wake.release()
+        }
     }
 
     private fun notifyConsent(intent: Intent) {
@@ -130,6 +144,7 @@ class AndroidScreenPort(private val ctx: Context) : ScreenPort {
         private const val CONSENT_CHANNEL = "screen_consent"
         private const val CONSENT_NOTIFICATION = 47801
         private const val MAX_AWAKE_MS = 30 * 60_000L
+        private const val RENEW_MS = 20 * 60_000L
 
         /** Süren yayın var mı ("açık tut" kapatılınca projeksiyon hemen durabilir mi). */
         @Volatile

@@ -107,4 +107,13 @@ class GestureMapperTest {
     fun upWithoutDownIgnored() {
         assertEquals(emptyList<Gesture>(), on(up))
     }
+
+    @Test
+    fun longHoldThenDragCapsStrokeDurations() {
+        on(InputMsg.Move(0.5, 0.5), down)
+        t += 70_000
+        assertEquals(listOf(Gesture.StrokeStart(Px(540f, 1200f), Px(540f, 1440f), 3_000)), on(InputMsg.Move(0.5, 0.6)))
+        t += 90_000
+        assertEquals(listOf(Gesture.StrokeMove(Px(540f, 1680f), 1_000)), on(InputMsg.Move(0.5, 0.7)))
+    }
 }
