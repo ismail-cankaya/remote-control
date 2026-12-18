@@ -14,10 +14,8 @@ import android.os.IBinder
 import android.util.Log
 import io.rcontrol.agent.AgentCore
 import io.rcontrol.agent.StartGuard
-import io.rcontrol.agent.device.GlobalAction
-import io.rcontrol.agent.screen.Gesture
-import io.rcontrol.agent.screen.GestureSink
 import io.rcontrol.mobile.screen.AndroidScreenPort
+import io.rcontrol.mobile.screen.GestureExecutor
 import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
@@ -122,10 +120,7 @@ class AgentService : Service() {
                     activity = g.activity,
                     hostIp = { lanIPv4(applicationContext) },
                     screen = AndroidScreenPort(applicationContext),
-                    gestures = GestureSink { g ->
-                        // Dokunma ve yazma Task 8'de; şimdilik yalnız sistem eylemleri.
-                        g is Gesture.Global && RcAccessibilityService.perform(g.action)
-                    },
+                    gestures = GestureExecutor,
                     screenSettings = prefs,
                 )
                 register(c)

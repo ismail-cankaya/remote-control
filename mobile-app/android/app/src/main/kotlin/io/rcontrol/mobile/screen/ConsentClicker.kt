@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import io.rcontrol.agent.screen.shouldClick
 
 /**
  * Ekran kaydı onay penceresine otomatik basma (ADR-0031). Yalnız [arm] ile açılan dar pencerede
@@ -12,8 +13,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 object ConsentClicker {
     private const val TAG = "ConsentClicker"
 
-    /** Onay penceresini gösteren paketler (Task 1 denemesiyle doğrulanır). */
-    val allowedPackages = setOf("com.android.systemui", "android")
+    /** Onay penceresini gösteren paket (ADR-0031: yalnız sistem arayüzü; Task 1 denemesiyle doğrulanır). */
+    val allowedPackages = setOf("com.android.systemui")
     private val buttonIds = listOf("android:id/button1")
     private val buttonTexts = listOf("Şimdi başlat", "Başlat", "Start now", "Start")
 
@@ -40,13 +41,13 @@ object ConsentClicker {
         if (e.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || !armed()) return
         val pkg = e.packageName?.toString().orEmpty()
         lastSeen += "$pkg/${e.className};"
-        if (pkg !in allowedPackages) return
+        if (!shouldClick(pkg, System.currentTimeMillis(), armedUntil, allowedPackages)) return
         val root = s.rootInActiveWindow ?: return
         val btn = find(root) ?: return
         if (btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
             disarm()
             lastSeen += "tıklandı:${btn.text};"
-            Log.i(TAG, "ekran kaydı onayı otomatik verildi")
+            Log.i(TAG, "ekran kaydı onayı otomatik verildi ($pkg)")
         }
     }
 

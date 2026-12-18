@@ -408,13 +408,13 @@ sealed interface EditOp { data class Insert(val s: String) : EditOp; data class 
 fun applyEdit(text: String, selStart: Int, selEnd: Int, op: EditOp): Pair<String, Int>   // (yeni metin, imleç)
 fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<String>): Boolean
 ```
-- [ ] **Step 1: Failing tests** `agent-core/…/screen/TextOpsTest.kt`:
+- [x] **Step 1: Failing tests** `agent-core/…/screen/TextOpsTest.kt`:
   - `"abc"`, imleç 3, Insert("d") → `("abcd", 4)`; seçim 1..2, Insert("X") → `("aXc", 2)`;
   - BACKSPACE imleç 0 → değişmez; DELETE sonda → değişmez;
   - LEFT 0'da 0 kalır; END → uzunluk.
   - `shouldClick`: süre içinde ve doğru paket → true; süre geçmiş ya da başka paket → false.
-- [ ] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** PASS; `flutter build apk --debug` başarılı.
-- [ ] **Step 5:** Commit `feat(mobile-app): erişilebilirlikle dokunma, metin ve otomatik onay`.
+- [x] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** PASS; `flutter build apk --debug` başarılı.
+- [x] **Step 5:** Commit `feat(mobile-app): erişilebilirlikle dokunma, metin ve otomatik onay`.
 
 ### Task 9: `mobile-app` (Dart) — "Bu cihaz"da ekran paylaşımı ayarları
 

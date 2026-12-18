@@ -38,6 +38,9 @@ class RcAccessibilityService : AccessibilityService() {
 
         val connected: Boolean get() = instance != null
 
+        /** Bağlı hizmet (dokunma ve yazma için); bağlı değilse null. */
+        val service: RcAccessibilityService? get() = instance
+
         /** Hizmet bağlı değilse false. */
         fun perform(a: GlobalAction): Boolean {
             val s = instance ?: return false
