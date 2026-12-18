@@ -12,9 +12,10 @@ class ScreenClient {
   /// PC'de yönetici onayı `prompt` yöntemiyle beklenirken soru 60 sn açık kalır.
   static const elevateTimeout = Duration(seconds: 75);
 
-  /// Ajanın en kötü süresinin üstünde: yardımcı boruları (≤ 10 sn) + configure (≤ 10 sn) +
-  /// aday toplama (≤ 2 sn). Kumanda erken vazgeçerse ajan yayını sahipsiz kurardı.
-  static const startTimeout = Duration(seconds: 30);
+  /// Ajanın en kötü süresinin üstünde. PC: yardımcı boruları (≤ 10 sn) + configure (≤ 10 sn) +
+  /// aday toplama (≤ 2 sn); Android: telefonda onay (≤ 60 sn) + kurulum. Kumanda erken
+  /// vazgeçerse ajan yayını sahipsiz kurardı.
+  static const startTimeout = Duration(seconds: 75);
 
   Stream<ScreenEvent> get events => _c.events
       .map((e) => ScreenEvent.tryParse(e.event, e.data))

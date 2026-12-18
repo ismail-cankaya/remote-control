@@ -61,7 +61,7 @@ Future<(Process, Map<String, Object?>)> startAgent(
     dataDir,
     '--auto-approve',
     if (fsRoot != null) ...['--fs-root', fsRoot],
-    if (kind == AgentKind.go) '--screen-fake',
+    '--screen-fake', // Go: sahte yardımcı; JVM: sahte telefon ekranı
   ];
   final Process p;
   if (kind == AgentKind.go) {
@@ -402,6 +402,74 @@ void agentTests(AgentKind kind) {
   }
 
   if (kind == AgentKind.jvm) {
+    test('Android ekran yayını: onay olayı, tek yayın, yeniden başlatma', () async {
+      final admin = await AdminClient.connect(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      Future<RcConnection> pairAndConnect(String id) async {
+        final u = PairingUri.parse((await admin.startPairing()).qrUri);
+        final who = ClientIdentity(
+          clientId: id,
+          name: 'Ekran $id',
+          platform: 'windows',
+          appVersion: '0.1.0',
+        );
+        final info = await pairWithQr(
+          PairingUri(
+            host: '127.0.0.1',
+            port: port(),
+            deviceId: u.deviceId,
+            fingerprint: u.fingerprint,
+            secret: u.secret,
+            name: u.name,
+          ),
+          who,
+        );
+        return connectPaired(info, who);
+      }
+
+      final c = await pairAndConnect('interop-ascreen-1');
+      final c2 = await pairAndConnect('interop-ascreen-2');
+      await admin.close();
+      final screen = ScreenClient(c);
+      final events = <ScreenEvent>[];
+      final sub = screen.events.listen(events.add);
+
+      final caps = await PcControl(c).capabilities();
+      expect(caps.of(Cap.screenView), CapabilityState.available);
+      final mons = await screen.monitors();
+      expect([mons.single.width, mons.single.height], [1080, 2400]);
+
+      final offer = await screen.start(quality: ScreenQuality.medium);
+      expect(events.first, isA<ScreenConsentPending>());
+      expect((events.first as ScreenConsentPending).auto, isFalse);
+      expect(offer.sdp, contains('H264'));
+      expect([offer.width, offer.height], [864, 1920]);
+
+      await expectLater(
+        ScreenClient(c2).start(),
+        throwsA(
+          isA<RcRemoteException>().having((e) => e.reason, 'reason', 'busy'),
+        ),
+      );
+      await screen.answer(offer.sdp);
+      await screen.stop();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      expect(events.whereType<ScreenStopped>().map((e) => e.reason), [
+        'client',
+      ]);
+
+      // Durduktan sonra yeniden başlar ("açık tut" kapalı: yeniden onay ister).
+      events.clear();
+      await screen.start(quality: ScreenQuality.low);
+      expect(events.whereType<ScreenConsentPending>(), hasLength(1));
+      await screen.stop();
+      await sub.cancel();
+      await c.close();
+      await c2.close();
+    });
+
     test('Android kontrolü: yetenekler, ses, desteklenmeyen güç', () async {
       final admin = await AdminClient.connect(
         port: ready['adminPort'] as int,

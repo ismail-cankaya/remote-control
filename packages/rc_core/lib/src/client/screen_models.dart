@@ -135,11 +135,17 @@ sealed class ScreenEvent {
           ElevationMethod.parse(data['method']),
         ),
         'screen.elevated' => const ScreenElevated(),
+        'screen.consentPending' => ScreenConsentPending(data['auto'] == true),
+        'screen.resized' => switch (data) {
+          {'width': final int w, 'height': final int h} => ScreenResized(w, h),
+          _ => null,
+        },
         _ => null,
       };
 }
 
-/// Yayın bitti: `client`, `connection`, `ice`, `session_change`, `helper_exit`, `error`.
+/// Yayın bitti: `client`, `connection`, `ice`, `session_change`, `helper_exit`, `error`,
+/// `projection_revoked` (Android: telefonda paylaşım durduruldu).
 final class ScreenStopped extends ScreenEvent {
   const ScreenStopped(this.reason);
   final String reason;
@@ -161,6 +167,18 @@ final class ScreenElevationRequired extends ScreenEvent {
 /// Yönetici kontrolü onaylandı.
 final class ScreenElevated extends ScreenEvent {
   const ScreenElevated();
+}
+
+/// Android: telefonda ekran kaydı onayı bekleniyor; [auto] ise otomatik onay açık (ADR-0031).
+final class ScreenConsentPending extends ScreenEvent {
+  const ScreenConsentPending(this.auto);
+  final bool auto;
+}
+
+/// Android: telefon döndü; yayın boyutu artık [width]×[height].
+final class ScreenResized extends ScreenEvent {
+  const ScreenResized(this.width, this.height);
+  final int width, height;
 }
 
 /// Ajan ayarları (`admin.settings.*`).

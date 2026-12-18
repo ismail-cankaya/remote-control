@@ -324,17 +324,17 @@ class ScreenManager(port: ScreenPort, gestures: GestureSink, settings: ScreenSet
 - Modify `screen_client.dart`: `startTimeout` 75 sn (Android onayı 60 sn + kurulum; PC kendi sınırlarıyla daha erken yanıtlar).
 - Test `test/client/screen_client_test.dart`; birlikte çalışma `test/interop/android_screen_interop_test.dart` (JVM test ajanına karşı, `@Tags(['interop'])`).
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - vektörlerden iki yeni olay ayrışır;
   - `ScreenClient.startTimeout == Duration(seconds: 75)`;
   - interop: `screen.start` → önce `ScreenConsentPending`, sonra teklif;
   - interop: ikinci bağlantıdan `start` → `RcRemoteException(reason: 'busy')`;
   - interop: `stop` sonrası yeni `start` başarılı;
   - interop: `screen.monitors` tek ekran.
-- [ ] **Step 2:** `dart test` ve `dart test --tags interop --run-skipped` → FAIL.
-- [ ] **Step 3:** Implement.
-- [ ] **Step 4:** İkisi PASS.
-- [ ] **Step 5:** Commit `feat(rc_core): Android ekran olayları ve onay zaman aşımı`.
+- [x] **Step 2:** `dart test` ve `dart test --tags interop --run-skipped` → FAIL.
+- [x] **Step 3:** Implement.
+- [x] **Step 4:** İkisi PASS.
+- [x] **Step 5:** Commit `feat(rc_core): Android ekran olayları ve onay zaman aşımı`.
 
 ### Task 6: `app` — WebRTC akışı ve yakalayıcı
 
