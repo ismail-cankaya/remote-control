@@ -1818,6 +1818,24 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ayar kaydedilemedi: {error}'**
   String settingSaveFailed(String error);
+
+  /// Ekran görünümü: tam ekrana geç (sistem çubukları gizlenir)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran'**
+  String get screenFullscreen;
+
+  /// Ekran görünümü: tam ekrandan çık
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekrandan çık'**
+  String get screenExitFullscreen;
+
+  /// Tam ekranda üst çubuğu açan küçük düğme
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü'**
+  String get screenMenu;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

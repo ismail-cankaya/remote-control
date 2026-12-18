@@ -1128,5 +1128,11 @@
   "elevationMethodPromptHint": "PC'nin başındaki kişi 60 saniye içinde \"Evet\" der",
   "@elevationMethodPromptHint": {"description": "PC'de onay yöntemi açıklaması"},
   "settingSaveFailed": "Ayar kaydedilemedi: {error}",
-  "@settingSaveFailed": {"description": "Ayar kaydı hatası", "placeholders": {"error": {"type": "String"}}}
+  "@settingSaveFailed": {"description": "Ayar kaydı hatası", "placeholders": {"error": {"type": "String"}}},
+  "screenFullscreen": "Tam ekran",
+  "@screenFullscreen": {"description": "Ekran görünümü: tam ekrana geç (sistem çubukları gizlenir)"},
+  "screenExitFullscreen": "Tam ekrandan çık",
+  "@screenExitFullscreen": {"description": "Ekran görünümü: tam ekrandan çık"},
+  "screenMenu": "Menü",
+  "@screenMenu": {"description": "Tam ekranda üst çubuğu açan küçük düğme"}
 }

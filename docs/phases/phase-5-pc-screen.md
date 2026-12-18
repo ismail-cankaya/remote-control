@@ -612,6 +612,9 @@ Kodlayıcıya göre başlangıç değerleri (sivri uçta doğrulanır, düzeltil
   - **Servisi yeniden kur** (yönetici PowerShell: `rc-service uninstall` → `install`): yeni UDP güvenlik duvarı kuralı (WebRTC medyası) yalnız kurulumda eklenir.
   - **FFmpeg spike'ı:** ekran açık ve kilitsizken `go test -tags spike ./internal/screen -run TestSpikeFFmpeg -v` — 2026-12-18'de de "Desktop duplication access denied" (ekran kilitli/koruyucu). Hibrit GPU'da nvenc için eklenen `hwdownload,format=bgra` bu testle doğrulanacak.
   - **Elle demo** (Task 14 Adım 2) ve 1080p/Orta ölçüm (hedef ~30 fps, < 150 ms). Kabul ölçütleri demodan sonra işaretlenecek.
+- **Elle demo (2026-12-18):** kullanıcı testleri yaptı, çalışıyor. İstekleri:
+  - Ekran görünümünde tam ekran: eklendi (sistem çubukları gizli, altta tuş çubuğu, sağ üstte menü düğmesi).
+  - Yönetici olarak bağlanınca PC'deki "ekran izleniyor" göstergesinin kapanması: izleme görünürlüğü ilkesini değiştirdiği için [ADR-0029](../adr/0029-hidden-indicator-for-admin-sessions.md) önerildi, kullanıcı kararı bekleniyor.
 - **Bilinen ara sıra hata (Faz 3'ten):** `rc_core` birlikte çalışma "kesilip devam eden … yükleme" testi bu dalda ≈ 5'te 1 HTTP 409 ile düşüyor. İptal edilen yüklemenin ajan tarafı kilidi, ikinci istek geldiğinde henüz bırakılmamış oluyor. Aktarım kodu bu fazda değişmedi.
 
 ## Gözden Geçirme

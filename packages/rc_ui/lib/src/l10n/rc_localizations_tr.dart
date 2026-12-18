@@ -976,4 +976,13 @@ class RcLocalizationsTr extends RcLocalizations {
   String settingSaveFailed(String error) {
     return 'Ayar kaydedilemedi: $error';
   }
+
+  @override
+  String get screenFullscreen => 'Tam ekran';
+
+  @override
+  String get screenExitFullscreen => 'Tam ekrandan çık';
+
+  @override
+  String get screenMenu => 'Menü';
 }

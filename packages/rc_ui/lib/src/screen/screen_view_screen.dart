@@ -12,6 +12,7 @@ import 'input/input_event.dart';
 import 'input/key_codes.dart';
 import 'input/pointer_to_pc.dart';
 import 'input/touch_to_pc.dart';
+import 'screen_peer.dart';
 import 'screen_session.dart';
 import 'special_keys_bar.dart';
 import 'stats_overlay.dart';
@@ -66,6 +67,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   final _kbFocus = FocusNode();
   final _videoFocus = FocusNode();
   bool _popped = false;
+  // Tam ekran: sistem çubukları gizli, üst çubuk yerine küçük menü düğmesi (_menu: açık mı).
+  bool _full = false;
+  bool _menu = false;
   bool _dialogOpen = false;
   bool _autoShown = false;
   String? _banner;
@@ -99,8 +103,19 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
   }
 
+  void _setFull(bool v) {
+    setState(() {
+      _full = v;
+      _menu = false;
+    });
+    SystemChrome.setEnabledSystemUIMode(
+      v ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+    );
+  }
+
   @override
   void dispose() {
+    if (_full) SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
     _kbCtl.dispose();
@@ -268,6 +283,21 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       }
     });
     final method = st.elevation?.method ?? ElevationMethod.password;
+    final topBar = _TopBar(
+      st: st,
+      monitors: widget.monitors,
+      touchMode: _touch.mode,
+      onMode: (m) => setState(() => _touch = TouchToPcMapper(mode: m)),
+      onKeyboard: () {
+        _kbFocus.requestFocus();
+        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+      },
+      onMonitor: (m) => _n.configure(monitor: m),
+      onQuality: (q) => _n.configure(quality: q),
+      onStop: _stop,
+      fullscreen: _full,
+      onFullscreen: () => _setFull(!_full),
+    );
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop && !_popped) {
@@ -280,20 +310,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         body: SafeArea(
           child: Column(
             children: [
-              _TopBar(
-                st: st,
-                monitors: widget.monitors,
-                touchMode: _touch.mode,
-                onMode: (m) =>
-                    setState(() => _touch = TouchToPcMapper(mode: m)),
-                onKeyboard: () {
-                  _kbFocus.requestFocus();
-                  SystemChannels.textInput.invokeMethod<void>('TextInput.show');
-                },
-                onMonitor: (m) => _n.configure(monitor: m),
-                onQuality: (q) => _n.configure(quality: q),
-                onStop: _stop,
-              ),
+              if (!_full) topBar,
               if (_banner != null)
                 MaterialBanner(
                   content: Text(
@@ -309,7 +326,33 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                     ),
                   ],
                 ),
-              Expanded(child: _video(context, st, l10n, method)),
+              Expanded(
+                child: _full
+                    ? Stack(
+                        children: [
+                          Positioned.fill(
+                            child: _video(context, st, l10n, method),
+                          ),
+                          if (_menu)
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: topBar,
+                            ),
+                          Positioned(
+                            top: _menu ? 52 : 4,
+                            right: 4,
+                            child: _MenuButton(
+                              open: _menu,
+                              stats: _menu ? null : st.stats,
+                              onTap: () => setState(() => _menu = !_menu),
+                            ),
+                          ),
+                        ],
+                      )
+                    : _video(context, st, l10n, method),
+              ),
               SpecialKeysBar(mods: _mods),
               // Görünmez yazılım klavyesi alanı.
               SizedBox(
@@ -425,6 +468,42 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 }
 
+/// Tam ekranda sağ üstte duran yarı saydam düğme: kapalıyken istatistikleri de gösterir.
+class _MenuButton extends StatelessWidget {
+  const _MenuButton({
+    required this.open,
+    required this.stats,
+    required this.onTap,
+  });
+  final bool open;
+  final ScreenStats? stats;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return Material(
+      color: Colors.black54,
+      shape: const StadiumBorder(),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            StatsOverlay(stats: stats),
+            IconButton(
+              tooltip: l10n.screenMenu,
+              color: Colors.white,
+              icon: Icon(open ? Icons.close : Icons.menu),
+              onPressed: onTap,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.st,
@@ -435,7 +514,11 @@ class _TopBar extends StatelessWidget {
     required this.onMonitor,
     required this.onQuality,
     required this.onStop,
+    required this.fullscreen,
+    required this.onFullscreen,
   });
+  final bool fullscreen;
+  final VoidCallback onFullscreen;
   final ScreenViewState st;
   final List<MonitorInfo> monitors;
   final TouchMode touchMode;
@@ -506,6 +589,15 @@ class _TopBar extends StatelessWidget {
                 tooltip: l10n.screenKeyboard,
                 icon: const Icon(Icons.keyboard),
                 onPressed: onKeyboard,
+              ),
+              IconButton(
+                tooltip: fullscreen
+                    ? l10n.screenExitFullscreen
+                    : l10n.screenFullscreen,
+                icon: Icon(
+                  fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                ),
+                onPressed: onFullscreen,
               ),
               StatsOverlay(stats: st.stats),
               const SizedBox(width: 8),

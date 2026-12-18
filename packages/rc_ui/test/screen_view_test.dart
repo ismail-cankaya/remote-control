@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -317,5 +318,65 @@ void main() {
       reason: 'ajan teklifi geldikten sonra yayın durdurulmalı',
     );
     expect(session.screenCalls, isNot(contains(startsWith('answer'))));
+  });
+
+  List<String> mockSystemUi(WidgetTester t) {
+    final modes = <String>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'SystemChrome.setEnabledSystemUIMode') {
+          modes.add(call.arguments as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    return modes;
+  }
+
+  testWidgets('fullscreen hides top bar and keeps keys bar', (t) async {
+    final modes = mockSystemUi(t);
+    await startStream(t);
+    await t.tap(find.byTooltip('Tam ekran'));
+    await settle(t);
+    expect(modes.last, 'SystemUiMode.immersiveSticky');
+    expect(find.text('Durdur'), findsNothing);
+    expect(find.text('Esc'), findsOneWidget);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    expect(find.byTooltip('Menü'), findsOneWidget);
+  });
+
+  testWidgets('menu button shows controls in fullscreen', (t) async {
+    final modes = mockSystemUi(t);
+    await startStream(t);
+    await t.tap(find.byTooltip('Tam ekran'));
+    await settle(t);
+    await t.tap(find.byTooltip('Menü'));
+    await settle(t);
+    expect(find.text('Durdur'), findsOneWidget);
+    await t.tap(find.byTooltip('Tam ekrandan çık'));
+    await settle(t);
+    expect(modes.last, 'SystemUiMode.edgeToEdge');
+    expect(find.text('Durdur'), findsOneWidget);
+    expect(find.byTooltip('Menü'), findsNothing);
+  });
+
+  testWidgets('leaving fullscreen view restores system ui', (t) async {
+    final modes = mockSystemUi(t);
+    await startStream(t);
+    await t.tap(find.byTooltip('Tam ekran'));
+    await settle(t);
+    await t.tap(find.byTooltip('Menü'));
+    await settle(t);
+    await t.tap(find.text('Durdur'));
+    await settle(t);
+    expect(find.text('Yayını başlat'), findsOneWidget);
+    expect(modes.last, 'SystemUiMode.edgeToEdge');
   });
 }
