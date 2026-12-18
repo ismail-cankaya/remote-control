@@ -58,3 +58,4 @@
 | 2026-12-17 | Faz 4 / Task 11 | "Bu cihaz" ekranı rc_ui'ye taşındı; `lib/admin_gateway.dart` (`RcAdminGateway`, `desktopAdminGateway`); `qr_flutter` bağımlılığı kalktı |
 | 2026-12-18 | Faz 5 / Task 13 | `RcAdminGateway.settings/setElevationMethod` (yönetici kontrolü onay yöntemi); `flutter_webrtc` eklentisi kaydı |
 | 2026-12-18 | Faz 5 / ADR-0029 | `RcAdminGateway.setAllowHiddenIndicator` |
+| 2026-12-18 | Faz 6 / Task 11 | `test/android_screen_test.dart`: Android cihaz panelinde Ekran sekmesi, yan çubuklu görünüm (kod değişikliği yok; panel `rc_ui`'den) |

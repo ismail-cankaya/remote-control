@@ -471,9 +471,9 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
 - Test `desktop-app/test/…`: Android cihaz paneli `screen.view` `available` iken Ekran sekmesini gösterir ve görünüm yan çubukla açılır (sahte oturum).
 - Kod değişikliği beklenmez (panel `rc_ui`'den gelir). Gerekirse yalnız kayıt/yapılandırma.
 
-- [ ] **Step 1:** Test yaz → çalıştır. Geçerse kod değişmez; geçmezse eksik bağlantıyı ekle.
-- [ ] **Step 2:** `flutter test`, `flutter analyze`, `flutter build windows --release` (çalışan `rc_desktop.exe` varsa debug derleme kilitlenir).
-- [ ] **Step 3:** Commit `test(desktop-app): Android cihaz için Ekran sekmesi`.
+- [x] **Step 1:** Test yaz → çalıştır. Geçerse kod değişmez; geçmezse eksik bağlantıyı ekle.
+- [x] **Step 2:** `flutter test`, `flutter analyze`, `flutter build windows --release` (çalışan `rc_desktop.exe` varsa debug derleme kilitlenir).
+- [x] **Step 3:** Commit `test(desktop-app): Android cihaz için Ekran sekmesi`.
 
 ### Task 12: Elle demo, ölçüm ve faz kapanışı
 
