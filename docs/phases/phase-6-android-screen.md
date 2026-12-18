@@ -354,9 +354,9 @@ class ScreenManager(port: ScreenPort, gestures: GestureSink, settings: ScreenSet
   - `encoder` adı = seçilen kodlayıcının adı (`"h264_hw"` / `"vp8_sw"`).
 - Test: yalnız derleme (Android sınıfları JVM'de çalışmaz). Saf kısımlar (`targetSize`, `bitrate`) Task 4'te test edildi.
 
-- [ ] **Step 1:** Implement; `flutter build apk --debug` başarılı.
-- [ ] **Step 2:** `./gradlew :app:dependencies --configuration debugRuntimeClasspath | grep webrtc-sdk` → tek satır `io.github.webrtc-sdk:android:150.7871.10`.
-- [ ] **Step 3:** Commit `feat(mobile-app): WebRTC akışı ve ekran yakalayıcı`.
+- [x] **Step 1:** Implement; `flutter build apk --debug` başarılı.
+- [x] **Step 2:** `./gradlew :app:dependencies --configuration debugRuntimeClasspath | grep webrtc-sdk` → tek satır `io.github.webrtc-sdk:android:150.7871.10`.
+- [x] **Step 3:** Commit `feat(mobile-app): WebRTC akışı ve ekran yakalayıcı`.
 
 ### Task 7: `app` — `AndroidScreenPort`, "açık tut", uyandırma, bildirim, servis bağlantısı
 

@@ -49,6 +49,9 @@ android {
 
 dependencies {
     implementation(project(":agent-core"))
+    // Ekran yayını (ADR-0030 §3): flutter_webrtc 1.8.0 ile aynı koordinat ve sürüm — tek libwebrtc
+    // kopyası. flutter_webrtc güncellenirse bu sürüm de birlikte güncellenir.
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
 }
 
 kotlin {

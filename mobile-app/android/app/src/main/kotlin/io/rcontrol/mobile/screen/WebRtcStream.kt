@@ -1,0 +1,219 @@
+package io.rcontrol.mobile.screen
+
+import android.content.Context
+import android.util.Log
+import io.rcontrol.agent.screen.DisplaySize
+import io.rcontrol.agent.screen.Ice
+import io.rcontrol.agent.screen.MediaSession
+import io.rcontrol.agent.screen.Quality
+import io.rcontrol.agent.screen.StreamListener
+import io.rcontrol.agent.screen.bitrate
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import org.webrtc.DataChannel
+import org.webrtc.EglBase
+import org.webrtc.HardwareVideoEncoderFactory
+import org.webrtc.IceCandidate
+import org.webrtc.MediaConstraints
+import org.webrtc.MediaStream
+import org.webrtc.PeerConnection
+import org.webrtc.PeerConnectionFactory
+import org.webrtc.RtpTransceiver
+import org.webrtc.SdpObserver
+import org.webrtc.SessionDescription
+import org.webrtc.SoftwareVideoEncoderFactory
+import org.webrtc.SurfaceTextureHelper
+import org.webrtc.VideoCodecInfo
+import org.webrtc.VideoEncoder
+import org.webrtc.VideoEncoderFactory
+import org.webrtc.VideoSource
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+/**
+ * Telefon ekranının WebRTC yayını (ADR-0030 §3–4): tek video izi (yalnız gönderim) ve `input`
+ * DataChannel'ı. Kodlayıcı donanım H.264'tür; cihazda yoksa yazılım VP8. ICE sunucusu yoktur
+ * (yerel ağ), adaylar yalnız UDP; teklif adaylar toplanınca ya da 2 sn sonra döner.
+ */
+class WebRtcStream private constructor(
+    private val pc: PeerConnection,
+    private val source: VideoSource,
+    private val helper: SurfaceTextureHelper,
+    private val capturer: RcScreenCapturer,
+    private val transceiver: RtpTransceiver,
+    private val channel: DataChannel,
+    override val encoder: String,
+    override val offerSdp: String,
+    @Volatile override var size: DisplaySize,
+) : MediaSession {
+    override suspend fun answer(sdp: String) {
+        try {
+            pc.await { o -> setRemoteDescription(o, SessionDescription(SessionDescription.Type.ANSWER, sdp)) }
+        } catch (e: SdpException) {
+            throw IllegalArgumentException(e.message)
+        }
+    }
+
+    override fun setQuality(q: Quality, size: DisplaySize): DisplaySize {
+        capturer.changeCaptureFormat(size.width, size.height, FPS)
+        applyBitrate(transceiver, q)
+        this.size = size
+        return size
+    }
+
+    override fun close() {
+        runCatching { capturer.stopCapture() }
+        runCatching { capturer.dispose() }
+        runCatching { channel.unregisterObserver() }
+        runCatching { pc.close() }
+        runCatching { pc.dispose() }
+        runCatching { source.dispose() }
+        runCatching { helper.dispose() }
+    }
+
+    private class SdpException(message: String) : Exception(message)
+
+    companion object {
+        private const val TAG = "WebRtcStream"
+        const val FPS = 30
+        private const val GATHER_TIMEOUT_MS = 2_000L
+
+        private var factory: PeerConnectionFactory? = null
+        private var egl: EglBase? = null
+        private var encoderName = ""
+
+        /** Fabrika süreç başına bir kez; flutter_webrtc ile aynı libwebrtc kopyası (ADR-0030 §3). */
+        @Synchronized
+        private fun factory(ctx: Context): Pair<PeerConnectionFactory, EglBase> {
+            factory?.let { return it to egl!! }
+            PeerConnectionFactory.initialize(
+                PeerConnectionFactory.InitializationOptions.builder(ctx.applicationContext).createInitializationOptions(),
+            )
+            val e = EglBase.create()
+            val (enc, name) = chooseEncoder(e)
+            val f = PeerConnectionFactory.builder().setVideoEncoderFactory(enc).createPeerConnectionFactory()
+            Log.i(TAG, "kodlayıcı: $name")
+            factory = f
+            egl = e
+            encoderName = name
+            return f to e
+        }
+
+        /** Donanım H.264 (Constrained Baseline) varsa o, yoksa yazılım VP8; teklifte tek kodlayıcı ailesi. */
+        private fun chooseEncoder(e: EglBase): Pair<VideoEncoderFactory, String> {
+            val hw = HardwareVideoEncoderFactory(e.eglBaseContext, false, false)
+            val h264 = hw.supportedCodecs.filter { it.name.equals("H264", ignoreCase = true) }
+            if (h264.isNotEmpty()) return only(hw, h264) to "h264_hw"
+            val sw = SoftwareVideoEncoderFactory()
+            return only(sw, sw.supportedCodecs.filter { it.name.equals("VP8", ignoreCase = true) }) to "vp8_sw"
+        }
+
+        private fun only(base: VideoEncoderFactory, codecs: List<VideoCodecInfo>) = object : VideoEncoderFactory {
+            override fun createEncoder(info: VideoCodecInfo): VideoEncoder? = base.createEncoder(info)
+            override fun getSupportedCodecs(): Array<VideoCodecInfo> = codecs.toTypedArray()
+        }
+
+        /** Yakalamayı başlatır ve teklifi hazırlar. */
+        suspend fun open(ctx: Context, q: Quality, size: DisplaySize, dpi: Int, l: StreamListener): WebRtcStream {
+            val (f, e) = factory(ctx)
+            val gathered = CompletableDeferred<Unit>()
+            val cfg = PeerConnection.RTCConfiguration(emptyList()).apply {
+                sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
+                tcpCandidatePolicy = PeerConnection.TcpCandidatePolicy.DISABLED
+                continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_ONCE
+            }
+            val pc = f.createPeerConnection(cfg, observer(l, gathered)) ?: error("PeerConnection kurulamadı")
+            val source = f.createVideoSource(true)
+            val helper = SurfaceTextureHelper.create("rc-capture", e.eglBaseContext)
+            val capturer = RcScreenCapturer(dpi)
+            try {
+                capturer.initialize(helper, ctx, source.capturerObserver)
+                capturer.startCapture(size.width, size.height, FPS)
+                val track = f.createVideoTrack("screen", source)
+                val tr = pc.addTransceiver(
+                    track,
+                    RtpTransceiver.RtpTransceiverInit(RtpTransceiver.RtpTransceiverDirection.SEND_ONLY, listOf("rc")),
+                )
+                applyBitrate(tr, q)
+                val dc = pc.createDataChannel("input", DataChannel.Init().apply { ordered = true })
+                dc.registerObserver(object : DataChannel.Observer {
+                    override fun onBufferedAmountChange(previous: Long) = Unit
+                    override fun onStateChange() = Unit
+                    override fun onMessage(b: DataChannel.Buffer) {
+                        if (b.binary) return
+                        val bytes = ByteArray(b.data.remaining())
+                        b.data.get(bytes)
+                        l.onInput(String(bytes, Charsets.UTF_8))
+                    }
+                })
+                val offer = pc.awaitSdp { o -> createOffer(o, MediaConstraints()) }
+                pc.await { o -> setLocalDescription(o, offer) }
+                withTimeoutOrNull(GATHER_TIMEOUT_MS) { gathered.await() }
+                val sdp = pc.localDescription?.description ?: offer.description
+                return WebRtcStream(pc, source, helper, capturer, tr, dc, encoderName, sdp, size)
+            } catch (t: Throwable) {
+                runCatching { capturer.stopCapture() }
+                runCatching { pc.dispose() }
+                runCatching { source.dispose() }
+                runCatching { helper.dispose() }
+                throw t
+            }
+        }
+
+        private fun applyBitrate(tr: RtpTransceiver, q: Quality) {
+            val sender = tr.sender
+            val p = sender.parameters
+            p.encodings.forEach {
+                it.maxBitrateBps = bitrate(q)
+                it.maxFramerate = FPS
+            }
+            sender.parameters = p
+        }
+
+        private fun observer(l: StreamListener, gathered: CompletableDeferred<Unit>) = object : PeerConnection.Observer {
+            override fun onIceConnectionChange(s: PeerConnection.IceConnectionState) {
+                when (s) {
+                    PeerConnection.IceConnectionState.CONNECTED, PeerConnection.IceConnectionState.COMPLETED -> l.onIce(Ice.CONNECTED)
+                    PeerConnection.IceConnectionState.DISCONNECTED -> l.onIce(Ice.DISCONNECTED)
+                    PeerConnection.IceConnectionState.FAILED -> l.onIce(Ice.FAILED)
+                    PeerConnection.IceConnectionState.CLOSED -> l.onIce(Ice.CLOSED)
+                    else -> Unit
+                }
+            }
+
+            override fun onIceGatheringChange(s: PeerConnection.IceGatheringState) {
+                if (s == PeerConnection.IceGatheringState.COMPLETE) gathered.complete(Unit)
+            }
+
+            override fun onSignalingChange(s: PeerConnection.SignalingState) = Unit
+            override fun onIceConnectionReceivingChange(receiving: Boolean) = Unit
+            override fun onIceCandidate(c: IceCandidate) = Unit
+            override fun onIceCandidatesRemoved(c: Array<out IceCandidate>) = Unit
+            override fun onAddStream(s: MediaStream) = Unit
+            override fun onRemoveStream(s: MediaStream) = Unit
+            override fun onDataChannel(dc: DataChannel) = Unit
+            override fun onRenegotiationNeeded() = Unit
+        }
+
+        private suspend fun PeerConnection.awaitSdp(call: PeerConnection.(SdpObserver) -> Unit): SessionDescription =
+            suspendCancellableCoroutine { cont ->
+                call(object : SdpObserver {
+                    override fun onCreateSuccess(d: SessionDescription) = cont.resume(d)
+                    override fun onSetSuccess() = Unit
+                    override fun onCreateFailure(err: String?) = cont.resumeWithException(SdpException(err ?: "teklif kurulamadı"))
+                    override fun onSetFailure(err: String?) = Unit
+                })
+            }
+
+        private suspend fun PeerConnection.await(call: PeerConnection.(SdpObserver) -> Unit): Unit =
+            suspendCancellableCoroutine { cont ->
+                call(object : SdpObserver {
+                    override fun onCreateSuccess(d: SessionDescription) = Unit
+                    override fun onSetSuccess() = cont.resume(Unit)
+                    override fun onCreateFailure(err: String?) = Unit
+                    override fun onSetFailure(err: String?) = cont.resumeWithException(SdpException(err ?: "SDP uygulanamadı"))
+                })
+            }
+    }
+}
