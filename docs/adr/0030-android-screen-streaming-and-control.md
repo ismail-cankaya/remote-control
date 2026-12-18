@@ -1,8 +1,8 @@
 # ADR-0030: Android ekran yayını, uzaktan kontrol ve kilitli telefona erişim
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-18
-- **Karar veren:** Kullanıcı (yol seçimi: "açık tut" + otomatik onay, 2026-12-18); teknik ayrıntılar Öneri
+- **Karar veren:** Kullanıcı (yol seçimi ve tasarım onayı, 2026-12-18)
 
 ## Bağlam
 - Faz 6'da PC, telefon ekranını canlı görüp fare/klavyeyle kontrol eder ([ADR-0010](0010-webrtc-for-screen-and-input.md)). Kullanıcının tipik durumu: **telefon uzakta, ekranı kapalı ve kilitli.**

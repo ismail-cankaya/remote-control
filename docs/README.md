@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 6 — 🚧 Devam ediyor (tasarım: ADR-0030, ADR-0031 önerildi) |
+| Aktif faz | Faz 6 — 🚧 Devam ediyor (tasarım kabul edildi, plan yazılıyor) |
 | Aktif branch | `phase-6-android-screen` |
 | Son güncelleme | 2026-12-18 |
 

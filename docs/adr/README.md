@@ -33,7 +33,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0027](0027-pc-screen-capture-and-encoding.md) | PC ekran yakalama, kodlama ve WebRTC'nin yeri | Kabul | Kullanıcı |
 | [0028](0028-secure-desktop-and-uipi.md) | Güvenli masaüstü (UAC, kilit ekranı) ve yükseltilmiş pencerelere giriş | Kabul | Kullanıcı |
 | [0029](0029-hidden-indicator-for-admin-sessions.md) | Yönetici bağlantısında "ekran izleniyor" göstergesini gizleme | Kabul | Kullanıcı |
-| [0030](0030-android-screen-streaming-and-control.md) | Android ekran yayını, uzaktan kontrol ve kilitli telefona erişim | Önerildi | Kullanıcı (yol) |
-| [0031](0031-android-auto-consent.md) | Android ekran kaydı onayının otomatik verilmesi | Önerildi | Kullanıcı (yol) |
+| [0030](0030-android-screen-streaming-and-control.md) | Android ekran yayını, uzaktan kontrol ve kilitli telefona erişim | Kabul | Kullanıcı |
+| [0031](0031-android-auto-consent.md) | Android ekran kaydı onayının otomatik verilmesi | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

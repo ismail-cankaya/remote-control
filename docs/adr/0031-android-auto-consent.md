@@ -1,8 +1,8 @@
 # ADR-0031: Android ekran kaydı onayının otomatik verilmesi
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-18
-- **Karar veren:** Kullanıcı (yol seçimi, 2026-12-18); uygulama ayrıntıları Öneri
+- **Karar veren:** Kullanıcı (yol seçimi ve tasarım onayı, 2026-12-18)
 
 ## Bağlam
 - Telefon genelde uzakta ve kilitli ([ADR-0030](0030-android-screen-streaming-and-control.md)). "Açık tut" modu bir kez onayla yetiyor ama yeniden başlatma ya da sistemin projeksiyonu durdurması sonrası telefonda yeniden onay gerekir.
