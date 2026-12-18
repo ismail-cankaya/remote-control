@@ -31,6 +31,9 @@ class RcAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setElevationMethod(ElevationMethod m) =>
       _c.setElevationMethod(m);
+  @override
+  Future<AgentSettings> setAllowHiddenIndicator(bool allow) =>
+      _c.setAllowHiddenIndicator(allow);
 }
 
 /// `adminGatewayProvider` override'ı. Token okunamazsa (servis kurulu değil / yetki yok) veya
