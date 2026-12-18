@@ -9,8 +9,11 @@ const val CAP_AVAILABLE = "available"
 const val CAP_NO_PERMISSION = "no_permission"
 const val CAP_UNSUPPORTED = "unsupported"
 
-/** Android yetenek tablosu (ADR-0025, protocol/README.md §5.2). */
-fun capabilities(p: Permissions): Map<String, String> {
+/**
+ * Android yetenek tablosu (ADR-0025, ADR-0030, protocol/README.md §5.2). [screen]: ekran yayını
+ * kurulu mu (yoksa `screen.*` desteklenmez); dokunma erişilebilirlik ister.
+ */
+fun capabilities(p: Permissions, screen: Boolean = false): Map<String, String> {
     val acc = if (p.accessibility) CAP_AVAILABLE else CAP_NO_PERMISSION
     val files = if (p.allFiles) CAP_AVAILABLE else CAP_NO_PERMISSION
     return linkedMapOf(
@@ -31,12 +34,14 @@ fun capabilities(p: Permissions): Map<String, String> {
         "power.logoff" to CAP_UNSUPPORTED,
         "process.list" to CAP_UNSUPPORTED,
         "process.kill" to CAP_UNSUPPORTED,
+        "screen.view" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED,
+        "screen.control" to if (screen) acc else CAP_UNSUPPORTED,
     )
 }
 
 /** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
-fun capabilitiesResult(p: Permissions): JsonObject = buildJsonObject {
-    put("capabilities", JsonObject(capabilities(p).mapValues { JsonPrimitive(it.value) }))
+fun capabilitiesResult(p: Permissions, screen: Boolean = false): JsonObject = buildJsonObject {
+    put("capabilities", JsonObject(capabilities(p, screen).mapValues { JsonPrimitive(it.value) }))
     put("session", buildJsonObject {
         put("active", JsonPrimitive(true))
         put("user", JsonNull)

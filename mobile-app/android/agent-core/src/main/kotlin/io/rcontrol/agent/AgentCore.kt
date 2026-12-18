@@ -11,6 +11,11 @@ import io.rcontrol.agent.pairing.JsonFilePairedStore
 import io.rcontrol.agent.pairing.PairingRouter
 import io.rcontrol.agent.pairing.PairingSession
 import io.rcontrol.agent.pairing.clientIdForToken
+import io.rcontrol.agent.screen.GestureSink
+import io.rcontrol.agent.screen.ScreenManager
+import io.rcontrol.agent.screen.ScreenPort
+import io.rcontrol.agent.screen.ScreenRouter
+import io.rcontrol.agent.screen.ScreenSettings
 import io.rcontrol.agent.server.AgentServer
 import io.rcontrol.agent.server.HelloHandler
 import io.rcontrol.agent.server.ServerConfig
@@ -21,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -33,7 +39,8 @@ import kotlin.time.Duration.Companion.hours
 /**
  * Ajan çekirdeğinin kurulumu: eşleştirme → cihaz → dosya yönlendiricileri, `/files`, TLS sunucusu
  * ve yönetim API'si. Android servisi ve JVM test ajanı aynı kurulumu kullanır; platforma özgü
- * olan yalnız [platform], [key], kökler ve [activity]'dir. Veriler [dataDir]'dedir
+ * olan yalnız [platform], [key], kökler, [activity] ve ekran yayını ([screen], [gestures],
+ * [screenSettings]; [screen] null ise `screen.*` desteklenmez)'dir. Veriler [dataDir]'dedir
  * (`paired.json`, `uploads.json`) ve [dataDir] dosya işlemlerine her zaman yasaktır.
  */
 class AgentCore(
@@ -48,6 +55,9 @@ class AgentCore(
     port: Int = 47800,
     private val hostIp: () -> String?,
     random: SecureRandom = SecureRandom(),
+    screen: ScreenPort? = null,
+    gestures: GestureSink = GestureSink { false },
+    screenSettings: ScreenSettings = ScreenSettings.OFF,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -56,7 +66,18 @@ class AgentCore(
     val store = JsonFilePairedStore(dataDir.resolve("paired.json"))
     val session = PairingSession(key.fingerprint, Instant::now, random)
     val fs = FsOps(forbidden = forbidden + listOf(dataDir), roots = roots, onChanged = onChanged) // Path bir Iterable: listOf şart
-    private val device = DeviceRouter(platform, FsRouter(fs, { platform.permissions().allFiles }))
+    /** Ekran yayınının uzun ömürlü kapsamı; [stop] yalnız çocuklarını iptal eder. */
+    private val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val screens = screen?.let {
+        ScreenManager(it, gestures, screenSettings, screenScope, System::currentTimeMillis, viewerName = { c ->
+            store.list().firstOrNull { p -> p.clientId == c.clientId }?.name ?: "Kumanda"
+        })
+    }
+    private val device = DeviceRouter(
+        platform,
+        ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
+        screen = screen != null,
+    )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
     private val server = AgentServer(
         ServerConfig(host, port),
@@ -99,6 +120,7 @@ class AgentCore(
     suspend fun stop() {
         scope?.cancel()
         scope = null
+        screenScope.coroutineContext.cancelChildren()
         runCatching { session.cancel() }
         server.stop()
     }

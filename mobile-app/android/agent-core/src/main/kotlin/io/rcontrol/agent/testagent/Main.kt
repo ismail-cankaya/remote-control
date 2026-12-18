@@ -61,6 +61,7 @@ fun main(args: Array<String>) {
         port = opts["port"]?.toInt() ?: 0,
         hostIp = { hostIp },
         random = random,
+        screen = if (opts["screen-fake"] != null) FakeScreenPort() else null,
     )
     val session = core.session
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -106,7 +107,7 @@ private fun parseArgs(args: Array<String>): Map<String, String> {
     var i = 0
     while (i < args.size) {
         val a = args[i].removePrefix("--")
-        if (a == "auto-approve" || a == "mdns") {
+        if (a == "auto-approve" || a == "mdns" || a == "screen-fake") {
             out[a] = "true"
             i++
         } else {

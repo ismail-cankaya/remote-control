@@ -24,6 +24,8 @@ import kotlinx.serialization.json.longOrNull
 class DeviceRouter(
     private val platform: Platform,
     private val next: Router = Router { _, req -> throw RpcException(ErrorCodes.UNKNOWN_METHOD, "bilinmeyen metot: ${req.method}") },
+    /** Ekran yayını kurulu mu (`screen.*` yetenekleri). */
+    private val screen: Boolean = false,
 ) : Router {
     /** `audio.mute` öncesi medya seviyesi. */
     @Volatile
@@ -42,7 +44,7 @@ class DeviceRouter(
                     put("appVersion", JsonPrimitive(id.appVersion))
                 }
             }
-            "device.capabilities" -> capabilitiesResult(platform.permissions())
+            "device.capabilities" -> capabilitiesResult(platform.permissions(), screen)
             "system.info" -> platform.systemInfo()
             "power.lock" -> globalAction(GlobalAction.LOCK_SCREEN)
             "android.globalAction" -> globalAction(enumParam(p, "action", GlobalAction.entries) { it.wire })
@@ -98,7 +100,7 @@ class DeviceRouter(
     /** İzin değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */
     suspend fun broadcastCapabilityChanges(connections: () -> Collection<ConnectionContext>) {
         platform.permissionChanges.collect {
-            val ev = Event("device.capabilitiesChanged", capabilitiesResult(platform.permissions()))
+            val ev = Event("device.capabilitiesChanged", capabilitiesResult(platform.permissions(), screen))
             connections().filter { it.paired }.forEach { c -> runCatching { c.send(ev) } }
         }
     }

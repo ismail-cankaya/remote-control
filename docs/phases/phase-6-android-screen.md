@@ -284,7 +284,7 @@ class ScreenManager(port: ScreenPort, gestures: GestureSink, settings: ScreenSet
 ```
 - Owner = `ConnectionContext`; olaylar `conn.send(Event(...))`; kapanış `conn.invokeOnClose`.
 
-- [ ] **Step 1: Failing tests** (`ScreenManagerTest`, sahte port ve sanal zaman `runTest`):
+- [x] **Step 1: Failing tests** (`ScreenManagerTest`, sahte port ve sanal zaman `runTest`):
   - `startAsksConsentAndSendsPending`: ekran 1080×2400, projeksiyon yok, autoConsent açık → `setAwake(true)`; sahibine `screen.consentPending {auto: true}`; `requestConsent(true)`; GRANTED → `open(MEDIUM, 864×1920)` → sonuç `{sdp, encoder: "h264_hw", width: 864, height: 1920, fps: 30}` (`encoder` sahte oturumdan).
   - `keepSharingSkipsConsent`: `hasProjection()=true` → `requestConsent` çağrılmaz, `consentPending` gönderilmez.
   - `consentDeniedAndTimeout`: DENIED → `RpcException(PERMISSION_DENIED, data reason "consent_denied")`; TIMEOUT → `"consent_timeout"`; ikisinde de `setAwake(false)`.
@@ -306,14 +306,14 @@ class ScreenManager(port: ScreenPort, gestures: GestureSink, settings: ScreenSet
   - `fs.list` sonraki yönlendiriciye geçer.
   - `screen` yoksa (`port == null`) `screen.*` → `unavailable {reason: "unsupported"}`.
 - `CapabilitiesTest`: `screen.view` her zaman `available`; `screen.control` erişilebilirliğe bağlı.
-- [ ] **Step 2:** `./gradlew :agent-core:test` → yeni testler FAIL.
-- [ ] **Step 3:** Implement. `ScreenManager` tek kilit (Mutex) ile durum: `Idle | Consent(owner, job) | Streaming(owner, session, mapper)`. `FakeScreenPort` (test ajanı):
+- [x] **Step 2:** `./gradlew :agent-core:test` → yeni testler FAIL.
+- [x] **Step 3:** Implement. `ScreenManager` tek kilit (Mutex) ile durum: `Idle | Consent(owner, job) | Streaming(owner, session, mapper)`. `FakeScreenPort` (test ajanı):
   - onay 200 ms'de GRANTED;
   - `offerSdp` = sabit geçerli bir H.264 teklif metni (`v=0` …);
   - `answer` her SDP'yi kabul eder;
   - `displayChanges` yok.
-- [ ] **Step 4:** `./gradlew :agent-core:test` → hepsi PASS.
-- [ ] **Step 5:** Commit `feat(mobile-app): ekran yayını durum makinesi ve screen.* yönlendiricisi`.
+- [x] **Step 4:** `./gradlew :agent-core:test` → hepsi PASS.
+- [x] **Step 5:** Commit `feat(mobile-app): ekran yayını durum makinesi ve screen.* yönlendiricisi`.
 
 ### Task 5: `rc_core` — Android olayları, zaman aşımı, birlikte çalışma
 

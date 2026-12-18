@@ -1,0 +1,337 @@
+package io.rcontrol.agent.screen
+
+import io.rcontrol.agent.device.GlobalAction
+import io.rcontrol.agent.protocol.ErrorCodes
+import io.rcontrol.agent.protocol.Event
+import io.rcontrol.agent.protocol.Message
+import io.rcontrol.agent.server.ConnectionContext
+import io.rcontrol.agent.server.RpcException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.int
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import java.util.concurrent.CopyOnWriteArrayList
+
+class FakeSession(override var size: DisplaySize, private val log: MutableList<String>) : MediaSession {
+    override val offerSdp = "v=0 fake"
+    override val encoder = "h264_hw"
+    var closed = false
+    var answered: String? = null
+
+    override suspend fun answer(sdp: String) {
+        require(sdp != "bozuk") { "bozuk SDP" }
+        answered = sdp
+    }
+
+    override fun setQuality(q: Quality, size: DisplaySize): DisplaySize {
+        log += "setQuality:${q.wire}:${size.width}x${size.height}"
+        this.size = size
+        return size
+    }
+
+    override fun close() {
+        closed = true
+        log += "close"
+    }
+}
+
+class FakePort : ScreenPort {
+    var display = DisplaySize(1080, 2400)
+    val calls = CopyOnWriteArrayList<String>()
+    val displayFlow = MutableSharedFlow<DisplaySize>(extraBufferCapacity = 8)
+    val revokedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 8)
+    var projection = false
+    var consent = CompletableDeferred<Consent>()
+    var session: FakeSession? = null
+    var listener: StreamListener? = null
+
+    override fun displaySize() = display
+    override val displayChanges get() = displayFlow
+    override val projectionRevoked get() = revokedFlow
+    override fun hasProjection() = projection
+
+    override suspend fun requestConsent(auto: Boolean): Consent {
+        calls += "consent:$auto"
+        val r = consent.await()
+        if (r == Consent.GRANTED) projection = true
+        return r
+    }
+
+    override suspend fun open(q: Quality, size: DisplaySize, viewer: String, l: StreamListener): MediaSession {
+        calls += "open:${q.wire}:${size.width}x${size.height}:$viewer"
+        listener = l
+        return FakeSession(size, calls).also { session = it }
+    }
+
+    override fun stopProjection() {
+        calls += "stopProjection"
+        projection = false
+    }
+
+    override fun setAwake(on: Boolean) {
+        calls += "awake:$on"
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ScreenManagerTest {
+    private val port = FakePort()
+    private val gestures = CopyOnWriteArrayList<Gesture>()
+    private var keep = false
+    private var auto = true
+    private val settings = object : ScreenSettings {
+        override fun keepSharing() = keep
+        override fun autoConsent() = auto
+    }
+
+    private class Owner {
+        val sent = CopyOnWriteArrayList<Message>()
+        val ctx = ConnectionContext({ sent += it }, {}).apply { markPaired("c-1") }
+        fun events() = sent.filterIsInstance<Event>()
+        fun event(name: String) = events().last { it.event == name }
+    }
+
+    private fun TestScope.manager() = ScreenManager(
+        port, { gestures += it; true }, settings, backgroundScope, { testScheduler.currentTime },
+        viewerName = { "Masaüstü" },
+    )
+
+    /** Onayla başlatır ve teklif sonucunu döner. */
+    private suspend fun TestScope.started(m: ScreenManager, o: Owner, q: Quality = Quality.MEDIUM): JsonObject {
+        val r = async { m.start(o.ctx, q) }
+        runCurrent()
+        if (!port.projection) port.consent.complete(Consent.GRANTED)
+        return r.await()
+    }
+
+    private fun reason(e: RpcException) = (e.data as JsonObject)["reason"]!!.jsonPrimitive.content
+
+    @Test
+    fun targetSizeTable() {
+        val p = DisplaySize(1080, 2400)
+        assertEquals(DisplaySize(576, 1280), targetSize(p, Quality.LOW))
+        assertEquals(DisplaySize(864, 1920), targetSize(p, Quality.MEDIUM))
+        assertEquals(DisplaySize(1080, 2400), targetSize(p, Quality.HIGH))
+        assertEquals(DisplaySize(720, 1280), targetSize(DisplaySize(720, 1280), Quality.MEDIUM))
+        assertEquals(DisplaySize(1920, 864), targetSize(DisplaySize(2400, 1080), Quality.MEDIUM))
+        assertEquals(listOf(2_000_000, 4_000_000, 8_000_000), Quality.entries.map(::bitrate))
+    }
+
+    @Test
+    fun startAsksConsentAndSendsPending() = runTest {
+        val m = manager()
+        val o = Owner()
+        val r = async { m.start(o.ctx, Quality.MEDIUM) }
+        runCurrent()
+        assertEquals(listOf("awake:true", "consent:true"), port.calls.toList())
+        assertEquals("true", o.event("screen.consentPending").data!!["auto"]!!.jsonPrimitive.content)
+        port.consent.complete(Consent.GRANTED)
+        val res = r.await()
+        assertEquals("open:medium:864x1920:Masaüstü", port.calls.last())
+        assertEquals("v=0 fake", res["sdp"]!!.jsonPrimitive.content)
+        assertEquals("h264_hw", res["encoder"]!!.jsonPrimitive.content)
+        assertEquals(listOf(864, 1920, 30), listOf("width", "height", "fps").map { res[it]!!.jsonPrimitive.int })
+    }
+
+    @Test
+    fun keepSharingSkipsConsent() = runTest {
+        port.projection = true
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        assertFalse(port.calls.any { it.startsWith("consent") })
+        assertTrue(o.events().none { it.event == "screen.consentPending" })
+    }
+
+    @Test
+    fun consentDeniedAndTimeout() = runTest {
+        val m = manager()
+        val o = Owner()
+        val r = async { runCatching { m.start(o.ctx, Quality.LOW) } }
+        runCurrent()
+        port.consent.complete(Consent.DENIED)
+        val e = r.await().exceptionOrNull() as RpcException
+        assertEquals(ErrorCodes.PERMISSION_DENIED, e.code)
+        assertEquals("consent_denied", reason(e))
+        assertEquals("awake:false", port.calls.last())
+
+        port.consent = CompletableDeferred()
+        val r2 = async { runCatching { m.start(o.ctx, Quality.LOW) } }
+        runCurrent()
+        advanceTimeBy(60_001)
+        val e2 = r2.await().exceptionOrNull() as RpcException
+        assertEquals("consent_timeout", reason(e2))
+        assertEquals("awake:false", port.calls.last())
+    }
+
+    @Test
+    fun secondStartIsBusy() = runTest {
+        val m = manager()
+        val a = Owner()
+        val b = Owner()
+        val r = async { m.start(a.ctx, Quality.LOW) }
+        runCurrent()
+        val e = assertThrows<RpcException> { m.start(b.ctx, Quality.LOW) }
+        assertEquals(ErrorCodes.UNAVAILABLE, e.code)
+        assertEquals("busy", reason(e))
+        port.consent.complete(Consent.GRANTED)
+        r.await()
+        assertEquals("busy", reason(assertThrows<RpcException> { m.start(b.ctx, Quality.LOW) }))
+    }
+
+    @Test
+    fun ownerClosedDuringConsent() = runTest {
+        val m = manager()
+        val o = Owner()
+        val r = async { runCatching { m.start(o.ctx, Quality.LOW) } }
+        runCurrent()
+        o.ctx.fireClosed()
+        runCurrent()
+        port.consent.complete(Consent.GRANTED)
+        assertTrue(r.await().isFailure)
+        assertFalse(port.calls.any { it.startsWith("open") })
+        assertTrue("stopProjection" in port.calls, "açık tut kapalı: geç gelen projeksiyon durdurulur")
+        assertEquals("awake:false", port.calls.filter { it.startsWith("awake") }.last())
+        port.consent = CompletableDeferred()
+        started(m, Owner()) // busy değil
+    }
+
+    @Test
+    fun answerTimeoutStops() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        advanceTimeBy(15_001)
+        assertTrue(port.session!!.closed)
+        assertEquals("error", o.event("screen.stopped").data!!["reason"]!!.jsonPrimitive.content)
+        assertEquals("awake:false", port.calls.filter { it.startsWith("awake") }.last())
+    }
+
+    @Test
+    fun answerAndOwnership() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        assertEquals(ErrorCodes.INVALID_PARAMS, assertThrows<RpcException> { m.answer(o.ctx, "bozuk") }.code)
+        m.answer(o.ctx, "v=0 cevap")
+        assertEquals("v=0 cevap", port.session!!.answered)
+        val other = Owner()
+        assertEquals("not_streaming", reason(assertThrows<RpcException> { m.answer(other.ctx, "v=0") }))
+        assertEquals("not_streaming", reason(assertThrows<RpcException> { m.stop(other.ctx) }))
+    }
+
+    @Test
+    fun iceDisconnectedGrace() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        port.listener!!.onIce(Ice.CONNECTED)
+        port.listener!!.onIce(Ice.DISCONNECTED)
+        advanceTimeBy(9_000)
+        port.listener!!.onIce(Ice.CONNECTED)
+        advanceTimeBy(20_000)
+        assertFalse(port.session!!.closed)
+        port.listener!!.onIce(Ice.DISCONNECTED)
+        advanceTimeBy(10_001)
+        assertTrue(port.session!!.closed)
+        assertEquals("ice", o.event("screen.stopped").data!!["reason"]!!.jsonPrimitive.content)
+
+        val o2 = Owner()
+        started(m, o2)
+        port.listener!!.onIce(Ice.FAILED)
+        runCurrent()
+        assertTrue(port.session!!.closed)
+    }
+
+    @Test
+    fun stopKeepsProjectionWhenKeepSharing() = runTest {
+        keep = true
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        m.stop(o.ctx)
+        assertTrue(port.session!!.closed)
+        assertFalse("stopProjection" in port.calls)
+        assertEquals("client", o.event("screen.stopped").data!!["reason"]!!.jsonPrimitive.content)
+        assertEquals("awake:false", port.calls.filter { it.startsWith("awake") }.last())
+
+        keep = false
+        started(m, o) // projeksiyon sürüyor: onay yok
+        m.stop(o.ctx)
+        assertTrue("stopProjection" in port.calls)
+    }
+
+    @Test
+    fun connectionCloseStopsSilently() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        o.ctx.fireClosed()
+        runCurrent()
+        assertTrue(port.session!!.closed)
+        assertTrue(o.events().none { it.event == "screen.stopped" })
+    }
+
+    @Test
+    fun projectionRevokedStops() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        port.projection = false
+        port.revokedFlow.emit(Unit)
+        runCurrent()
+        assertTrue(port.session!!.closed)
+        assertEquals("projection_revoked", o.event("screen.stopped").data!!["reason"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun rotationSendsResizedAndCancelsStroke() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        port.listener!!.onInput("""{"t":"move","x":0.5,"y":0.5}""")
+        port.listener!!.onInput("""{"t":"button","b":"left","down":true}""")
+        port.listener!!.onInput("""{"t":"move","x":0.5,"y":0.7}""")
+        runCurrent()
+        port.display = DisplaySize(2400, 1080)
+        port.displayFlow.emit(port.display)
+        runCurrent()
+        assertTrue(gestures.last() is Gesture.StrokeEnd, "süren vuruş biter")
+        assertEquals("setQuality:medium:1920x864", port.calls.last())
+        val e = o.event("screen.resized").data!!
+        assertEquals(listOf(1920, 864), listOf(e["width"]!!.jsonPrimitive.int, e["height"]!!.jsonPrimitive.int))
+    }
+
+    @Test
+    fun inputGoesToGestures() = runTest {
+        val m = manager()
+        started(m, Owner())
+        port.listener!!.onInput("""{"t":"button","b":"right","down":true}""")
+        port.listener!!.onInput("bozuk")
+        runCurrent()
+        assertEquals(listOf<Gesture>(Gesture.Global(GlobalAction.BACK)), gestures.toList())
+    }
+
+    @Test
+    fun configureChangesQuality() = runTest {
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        val r = m.configure(o.ctx, Quality.HIGH)
+        assertEquals("setQuality:high:1080x2400", port.calls.last())
+        assertEquals("h264_hw", r["encoder"]!!.jsonPrimitive.content)
+        assertEquals(2400, r["height"]!!.jsonPrimitive.int)
+    }
+}

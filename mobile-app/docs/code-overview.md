@@ -207,3 +207,4 @@
 | 2026-12-18 | Faz 5 / ADR-0029 | `ChannelAdminGateway.setAllowHiddenIndicator` desteklenmiyor (telefon ajanında gösterge ayarı yok) |
 | 2026-12-18 | Faz 6 / Task 1 | `screen/ProjectionHolder` (tek MediaProjection + VirtualDisplay), `ConsentActivity` (kilit üstünde onay), `ConsentClicker` (ADR-0031 dar pencere); servis türü `connectedDevice|mediaProjection`; erişilebilirlik dokunma + pencere içeriği; debug `SpikeActivity` ("RC Deneme") |
 | 2026-12-18 | Faz 6 / Task 3 | `agent-core/screen`: `parseInput` (§10, Go ile aynı tuş kümesi) ve `GestureMapper` (dokunma, uzun basma, canlı vuruş, tekerlek, Geri/Ana ekran, düzenleme tuşları) |
+| 2026-12-18 | Faz 6 / Task 4 | `agent-core/screen`: `ScreenPort`/`MediaSession` arayüzleri, `ScreenManager` (tek yayın, onay 60 sn, cevap 15 sn, ICE 10 sn toleransı, açık tut, döndürme → `screen.resized`), `ScreenRouter` (`screen.*`); yetenekler `screen.view`/`screen.control`; test ajanına `--screen-fake` (`FakeScreenPort`) |

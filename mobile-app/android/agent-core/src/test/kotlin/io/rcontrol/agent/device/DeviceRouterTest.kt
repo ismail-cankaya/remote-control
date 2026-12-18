@@ -57,7 +57,7 @@ class FakePlatform : Platform {
 
 class DeviceRouterTest {
     private val p = FakePlatform()
-    private val router = DeviceRouter(p)
+    private val router = DeviceRouter(p, screen = true)
     private val sent = mutableListOf<Message>()
     private val conn = ConnectionContext({ sent += it }, {}).apply { markPaired("c-1") }
 
@@ -67,6 +67,14 @@ class DeviceRouterTest {
 
     private fun error(method: String, params: String = "{}"): RpcException =
         runCatching { call(method, params) }.exceptionOrNull() as? RpcException ?: error("hata beklenirdi: $method")
+
+    @Test
+    fun `screen caps unsupported without screen port`() {
+        p.perms = Permissions(true, true, true, batteryOptimization = false, notifications = true)
+        val caps = capabilities(p.perms, screen = false)
+        assertEquals("unsupported", caps["screen.view"])
+        assertEquals("unsupported", caps["screen.control"])
+    }
 
     @Test
     fun `capabilities follow permissions`() {
@@ -87,6 +95,7 @@ class DeviceRouterTest {
                     "power.sleep" to "unsupported", "power.hibernate" to "unsupported",
                     "power.logoff" to "unsupported",
                     "process.list" to "unsupported", "process.kill" to "unsupported",
+                    "screen.view" to "available", "screen.control" to a,
                 ),
                 caps,
             )
