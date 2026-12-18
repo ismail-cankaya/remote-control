@@ -198,5 +198,39 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Yönetici kontrolü onayı'), findsNothing);
     expect(find.byType(RadioGroup<ElevationMethod>), findsNothing);
+    expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  testWidgets('hidden indicator permission defaults off and toggles', (
+    t,
+  ) async {
+    final fake = FakeAdmin();
+    await t.pumpWidget(app(connect: () async => fake));
+    await t.pumpAndSettle();
+    final sw = find.widgetWithText(
+      SwitchListTile,
+      'Yönetici bağlantısında göstergeyi gizlemeye izin ver',
+    );
+    expect(sw, findsOneWidget);
+    expect(t.widget<SwitchListTile>(sw).value, isFalse);
+    await t.tap(sw);
+    await t.pumpAndSettle();
+    expect(fake.calls, contains('hidden true'));
+    expect(t.widget<SwitchListTile>(sw).value, isTrue);
+  });
+
+  testWidgets('hidden indicator permission reverts on error', (t) async {
+    final fake = FakeAdmin()
+      ..setError = const RcRemoteException('internal', 'disk dolu');
+    await t.pumpWidget(app(connect: () async => fake));
+    await t.pumpAndSettle();
+    final sw = find.widgetWithText(
+      SwitchListTile,
+      'Yönetici bağlantısında göstergeyi gizlemeye izin ver',
+    );
+    await t.tap(sw);
+    await t.pumpAndSettle();
+    expect(t.widget<SwitchListTile>(sw).value, isFalse);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }

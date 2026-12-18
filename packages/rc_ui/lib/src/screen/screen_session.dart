@@ -93,9 +93,11 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     return const ScreenViewState();
   }
 
+  /// [hideIndicator]: "yönetici olarak bağlan" (ADR-0029).
   Future<void> start({
     int monitor = 0,
     ScreenQuality quality = ScreenQuality.medium,
+    bool hideIndicator = false,
   }) async {
     if (state.phase == ScreenPhase.connecting ||
         state.phase == ScreenPhase.live) {
@@ -111,7 +113,11 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       if (!ref.mounted) return;
       _session = s;
       _subs.add(s.screenEvents.listen(_onEvent));
-      final offer = await s.screenStart(monitor: monitor, quality: quality);
+      final offer = await s.screenStart(
+        monitor: monitor,
+        quality: quality,
+        hideIndicator: hideIndicator,
+      );
       if (!ref.mounted) {
         // Görünümden başlatma sürerken çıkıldı: ajanın kurduğu yayın sahipsiz kalmasın.
         unawaited(s.screenStop().catchError((Object _) {}));

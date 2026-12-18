@@ -18,6 +18,7 @@ class ScreenTab extends ConsumerStatefulWidget {
 class _ScreenTabState extends ConsumerState<ScreenTab> {
   int _monitor = 0;
   ScreenQuality _quality = ScreenQuality.medium;
+  bool _admin = false; // "yönetici olarak bağlan" (ADR-0029)
   String? _lastStop;
 
   Future<void> _start(List<MonitorInfo> monitors) async {
@@ -29,6 +30,7 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           monitor: _monitor,
           quality: _quality,
           monitors: monitors,
+          hideIndicator: _admin,
         ),
       ),
     );
@@ -79,7 +81,15 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           selected: {_quality},
           onSelectionChanged: (s) => setState(() => _quality = s.first),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 8),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          value: _admin,
+          onChanged: (v) => setState(() => _admin = v),
+          title: Text(l10n.screenAdminConnect),
+          subtitle: Text(l10n.screenAdminConnectHint),
+        ),
+        const SizedBox(height: 16),
         FilledButton.icon(
           icon: const Icon(Icons.cast),
           label: Text(l10n.screenStart),

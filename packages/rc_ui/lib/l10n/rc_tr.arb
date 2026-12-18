@@ -1134,5 +1134,17 @@
   "screenExitFullscreen": "Tam ekrandan çık",
   "@screenExitFullscreen": {"description": "Ekran görünümü: tam ekrandan çık"},
   "screenMenu": "Menü",
-  "@screenMenu": {"description": "Tam ekranda üst çubuğu açan küçük düğme"}
+  "@screenMenu": {"description": "Tam ekranda üst çubuğu açan küçük düğme"},
+  "screenAdminConnect": "Yönetici olarak bağlan",
+  "@screenAdminConnect": {"description": "Ekran sekmesi: göstergesiz yönetici bağlantısı seçeneği (ADR-0029)"},
+  "screenAdminConnectHint": "Onay (Windows parolası ya da PC'de onay) verilince PC'deki \"ekran izleniyor\" göstergesi kapanır. PC'de izin verilmiş olmalı.",
+  "@screenAdminConnectHint": {"description": "Yönetici olarak bağlan açıklaması"},
+  "screenErrIndicatorNotAllowed": "PC göstergeyi gizlemeye izin vermiyor. PC'de \"Bu cihaz\" ekranından izin verilebilir.",
+  "@screenErrIndicatorNotAllowed": {"description": "screen.start indicator_not_allowed"},
+  "screenIndicatorHidden": "PC'deki gösterge kapatıldı",
+  "@screenIndicatorHidden": {"description": "Yönetici bağlantısı onaylandı, gösterge kapandı"},
+  "allowHiddenIndicator": "Yönetici bağlantısında göstergeyi gizlemeye izin ver",
+  "@allowHiddenIndicator": {"description": "Bu cihaz: ADR-0029 izin anahtarı"},
+  "allowHiddenIndicatorHint": "Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.",
+  "@allowHiddenIndicatorHint": {"description": "İzin anahtarı açıklaması"}
 }

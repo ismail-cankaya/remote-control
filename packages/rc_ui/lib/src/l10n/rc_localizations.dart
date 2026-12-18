@@ -1836,6 +1836,42 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Menü'**
   String get screenMenu;
+
+  /// Ekran sekmesi: göstergesiz yönetici bağlantısı seçeneği (ADR-0029)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici olarak bağlan'**
+  String get screenAdminConnect;
+
+  /// Yönetici olarak bağlan açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay (Windows parolası ya da PC\'de onay) verilince PC\'deki \"ekran izleniyor\" göstergesi kapanır. PC\'de izin verilmiş olmalı.'**
+  String get screenAdminConnectHint;
+
+  /// screen.start indicator_not_allowed
+  ///
+  /// In tr, this message translates to:
+  /// **'PC göstergeyi gizlemeye izin vermiyor. PC\'de \"Bu cihaz\" ekranından izin verilebilir.'**
+  String get screenErrIndicatorNotAllowed;
+
+  /// Yönetici bağlantısı onaylandı, gösterge kapandı
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'deki gösterge kapatıldı'**
+  String get screenIndicatorHidden;
+
+  /// Bu cihaz: ADR-0029 izin anahtarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici bağlantısında göstergeyi gizlemeye izin ver'**
+  String get allowHiddenIndicator;
+
+  /// İzin anahtarı açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.'**
+  String get allowHiddenIndicatorHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

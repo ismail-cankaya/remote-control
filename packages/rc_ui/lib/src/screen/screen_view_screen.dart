@@ -35,6 +35,8 @@ String describeStopReason(RcLocalizations l10n, String? reason) =>
 /// Yayın başlatma hatasının kullanıcı metni.
 String describeScreenError(RcLocalizations l10n, Object e) => switch (e) {
   RcRemoteException(reason: 'busy') => l10n.screenErrBusy,
+  RcRemoteException(reason: 'indicator_not_allowed') =>
+    l10n.screenErrIndicatorNotAllowed,
   RcRemoteException(reason: 'unsupported') => l10n.screenErrUnsupported,
   RcRemoteException(code: 'internal') => l10n.screenErrEncoder,
   _ => describeElevationError(l10n, e),
@@ -48,7 +50,11 @@ class ScreenViewScreen extends ConsumerStatefulWidget {
     this.monitor = 0,
     this.quality = ScreenQuality.medium,
     this.monitors = const [],
+    this.hideIndicator = false,
   });
+
+  /// "Yönetici olarak bağlan": onaydan sonra PC'deki gösterge kapanır (ADR-0029).
+  final bool hideIndicator;
   final String deviceId;
   final int monitor;
   final ScreenQuality quality;
@@ -91,7 +97,11 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _n.start(monitor: widget.monitor, quality: widget.quality),
+      (_) => _n.start(
+        monitor: widget.monitor,
+        quality: widget.quality,
+        hideIndicator: widget.hideIndicator,
+      ),
     );
   }
 
@@ -280,6 +290,11 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       }
       if (next.approved && !(prev?.approved ?? false)) {
         setState(() => _banner = null);
+        if (widget.hideIndicator) {
+          ScaffoldMessenger.maybeOf(
+            context,
+          )?.showSnackBar(SnackBar(content: Text(l10n.screenIndicatorHidden)));
+        }
       }
     });
     final method = st.elevation?.method ?? ElevationMethod.password;

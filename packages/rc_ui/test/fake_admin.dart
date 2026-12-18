@@ -58,6 +58,19 @@ class FakeAdmin implements AdminGateway {
   Future<AgentSettings> setElevationMethod(ElevationMethod m) async {
     calls.add('elevation ${m.name}');
     if (setError != null) throw setError!;
-    return settings_ = AgentSettings(elevationMethod: m);
+    return settings_ = AgentSettings(
+      elevationMethod: m,
+      allowHiddenIndicator: settings_!.allowHiddenIndicator,
+    );
+  }
+
+  @override
+  Future<AgentSettings> setAllowHiddenIndicator(bool allow) async {
+    calls.add('hidden $allow');
+    if (setError != null) throw setError!;
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      allowHiddenIndicator: allow,
+    );
   }
 }

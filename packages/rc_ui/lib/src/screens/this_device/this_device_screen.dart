@@ -208,6 +208,7 @@ class _ElevationMethodSetting extends StatefulWidget {
 
 class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
   ElevationMethod? _method;
+  bool _hidden = false; // ADR-0029 izni
   bool _saving = false;
 
   @override
@@ -225,7 +226,12 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
   Future<void> _load() async {
     try {
       final s = await widget.gw.settings();
-      if (mounted) setState(() => _method = s?.elevationMethod);
+      if (mounted) {
+        setState(() {
+          _method = s?.elevationMethod;
+          _hidden = s?.allowHiddenIndicator ?? false;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _method = null); // eski ajan: satır gizli
     }
@@ -245,6 +251,30 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
       if (!mounted) return;
       final l10n = RcLocalizations.of(context);
       setState(() => _method = prev);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(l10n.settingSaveFailed(describeActionError(l10n, e))),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _setHidden(bool v) async {
+    final prev = _hidden;
+    if (v == prev || _saving) return;
+    setState(() {
+      _hidden = v;
+      _saving = true;
+    });
+    try {
+      final s = await widget.gw.setAllowHiddenIndicator(v);
+      if (mounted) setState(() => _hidden = s.allowHiddenIndicator);
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = RcLocalizations.of(context);
+      setState(() => _hidden = prev);
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           content: Text(l10n.settingSaveFailed(describeActionError(l10n, e))),
@@ -292,6 +322,12 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
                 ),
               ],
             ),
+          ),
+          SwitchListTile(
+            value: _hidden,
+            onChanged: _saving ? null : _setHidden,
+            title: Text(l10n.allowHiddenIndicator),
+            subtitle: Text(l10n.allowHiddenIndicatorHint),
           ),
         ],
       ),

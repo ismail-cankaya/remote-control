@@ -985,4 +985,26 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenMenu => 'Menü';
+
+  @override
+  String get screenAdminConnect => 'Yönetici olarak bağlan';
+
+  @override
+  String get screenAdminConnectHint =>
+      'Onay (Windows parolası ya da PC\'de onay) verilince PC\'deki \"ekran izleniyor\" göstergesi kapanır. PC\'de izin verilmiş olmalı.';
+
+  @override
+  String get screenErrIndicatorNotAllowed =>
+      'PC göstergeyi gizlemeye izin vermiyor. PC\'de \"Bu cihaz\" ekranından izin verilebilir.';
+
+  @override
+  String get screenIndicatorHidden => 'PC\'deki gösterge kapatıldı';
+
+  @override
+  String get allowHiddenIndicator =>
+      'Yönetici bağlantısında göstergeyi gizlemeye izin ver';
+
+  @override
+  String get allowHiddenIndicatorHint =>
+      'Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.';
 }

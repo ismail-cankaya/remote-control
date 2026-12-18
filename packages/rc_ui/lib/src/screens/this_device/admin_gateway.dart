@@ -17,6 +17,9 @@ abstract class AdminGateway {
 
   /// Yönetici kontrolü onay yöntemi; ajan kaydeder ve güncel ayarı döner.
   Future<AgentSettings> setElevationMethod(ElevationMethod m);
+
+  /// Yönetici bağlantısında göstergeyi gizleme izni (ADR-0029).
+  Future<AgentSettings> setAllowHiddenIndicator(bool allow);
 }
 
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).

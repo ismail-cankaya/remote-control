@@ -52,6 +52,7 @@ abstract class AgentSession {
   Future<ScreenOffer> screenStart({
     int monitor = 0,
     ScreenQuality quality = ScreenQuality.medium,
+    bool hideIndicator = false,
   });
   Future<void> screenAnswer(String sdp);
   Future<ScreenConfig> screenConfigure({int? monitor, ScreenQuality? quality});
@@ -149,7 +150,12 @@ class RcAgentSession implements AgentSession {
   Future<ScreenOffer> screenStart({
     int monitor = 0,
     ScreenQuality quality = ScreenQuality.medium,
-  }) => _screen.start(monitor: monitor, quality: quality);
+    bool hideIndicator = false,
+  }) => _screen.start(
+    monitor: monitor,
+    quality: quality,
+    hideIndicator: hideIndicator,
+  );
   @override
   Future<void> screenAnswer(String sdp) => _screen.answer(sdp);
   @override

@@ -379,4 +379,51 @@ void main() {
     expect(find.text('Yayını başlat'), findsOneWidget);
     expect(modes.last, 'SystemUiMode.edgeToEdge');
   });
+
+  testWidgets('admin connect passes hideIndicator and asks approval', (
+    t,
+  ) async {
+    await openPanel(t);
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yönetici olarak bağlan'));
+    await t.pump();
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    expect(session.screenCalls.first, 'start:0:medium:hidden');
+    session.screenEventsCtl.add(
+      const ScreenElevationRequired(
+        ElevationReason.adminSession,
+        ElevationMethod.password,
+      ),
+    );
+    await settle(t);
+    expect(find.text('Yönetici kontrolü'), findsOneWidget);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    session.screenEventsCtl.add(const ScreenElevated());
+    await settle(t);
+    expect(find.text("PC'deki gösterge kapatıldı"), findsOneWidget);
+  });
+
+  testWidgets('indicator not allowed error shown', (t) async {
+    await openPanel(t);
+    session.screenStartError = const RcRemoteException(
+      'permission_denied',
+      'izin yok',
+      {'reason': 'indicator_not_allowed'},
+    );
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yönetici olarak bağlan'));
+    await t.pump();
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    expect(
+      find.textContaining('göstergeyi gizlemeye izin vermiyor'),
+      findsOneWidget,
+    );
+  });
 }

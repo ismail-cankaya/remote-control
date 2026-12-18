@@ -522,8 +522,11 @@ class FakeAgentSession implements AgentSession {
   Future<ScreenOffer> screenStart({
     int monitor = 0,
     ScreenQuality quality = ScreenQuality.medium,
+    bool hideIndicator = false,
   }) async {
-    screenCalls.add('start:$monitor:${quality.name}');
+    screenCalls.add(
+      'start:$monitor:${quality.name}${hideIndicator ? ':hidden' : ''}',
+    );
     if (startGate case final g?) {
       await g.future;
       screenCalls.add('started');
