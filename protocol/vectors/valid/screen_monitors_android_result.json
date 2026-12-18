@@ -1,0 +1,20 @@
+{
+  "description": "Android: screen.monitors tek ekran döner (o anki yönde)",
+  "kind": "response",
+  "message": {
+    "id": 41,
+    "result": {
+      "monitors": [
+        {
+          "index": 0,
+          "name": "Telefon ekranı",
+          "x": 0,
+          "y": 0,
+          "width": 1080,
+          "height": 2400,
+          "primary": true
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "Android: ekran kaydı onayı bekleniyor (otomatik onay deneniyor)",
+  "kind": "event",
+  "message": {
+    "event": "screen.consentPending",
+    "data": {
+      "auto": true
+    }
+  }
+}

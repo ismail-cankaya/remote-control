@@ -188,7 +188,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (Android: gereken izin verilmemiş; telefonda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
 - **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
-- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`. `fs.recycle` her zaman `unsupported`; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -317,7 +317,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **`fs.delete`:** 1–500 yol. `permanent: false` → Windows'ta oturum yardımcısı ile kullanıcının Geri Dönüşüm Kutusu'na; oturum yoksa **istek bütünüyle** `unavailable` (`data: {reason: "no_session"}`) — ajan kendiliğinden kalıcı silmez. `permanent: true` → kalıcı silme; klasörler içeriğiyle, ama bağların **içine inilmez** (yalnız bağ silinir). Yol başına sonuç: `ok: true` veya `ok: false` + `code` (`not_found`, `permission_denied`, `invalid_params`, `unavailable`, `internal`).
 - **Android'de Geri Dönüşüm yok:** `permanent: false` → **istek bütünüyle** `unavailable`, `data: {reason: "no_recycle"}`; hiçbir şey silinmez. Kumanda `fs.recycle` yeteneği `unsupported` ise yalnız iki adımlı onaylı kalıcı silmeyi sunar. Silinen/eklenen dosyalar için medya taraması yapılır.
 
-### 5.10 `screen.*` (Windows ekran yayını)
+### 5.10 `screen.*` (ekran yayını: Windows ve Android)
 
 [ADR-0010](../docs/adr/0010-webrtc-for-screen-and-input.md), [ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md), [ADR-0028](../docs/adr/0028-secure-desktop-and-uipi.md). Yalnız **eşleşmiş** bağlantı; aksi `unauthorized`. Görüntü ve giriş WebRTC ile akar; WebSocket yalnız sinyalleşmeyi taşır.
 
@@ -332,10 +332,12 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 | Olay | `data` |
 |---|---|
-| `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `error` |
+| `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `projection_revoked` (Android: ekran paylaşımı telefonda ya da sistemce durduruldu), `error` |
 | `screen.desktopChanged` | `{secure: bool}` — giriş masaüstü değişti (UAC sorusu, kilit ekranı, Ctrl+Alt+Del) |
 | `screen.elevationRequired` | `{reason: "secure_desktop"\|"elevated_window"\|"admin_session", method: "password"\|"prompt"}` |
 | `screen.elevated` | `{}` — yönetici kontrolü onaylandı |
+| `screen.consentPending` | `{auto: bool}` — Android: telefonda ekran kaydı onayı bekleniyor; `auto` otomatik onay deneniyor (ADR-0031) |
+| `screen.resized` | `{width, height}` — Android: telefon döndü, yayın boyutu değişti |
 
 - **Monitörler:** `index` FFmpeg `ddagrab` `output_idx` ile aynıdır (ilk ekran kartının çıkışları). `x, y, width, height` sanal masaüstü pikseli; birincilin solundaki monitörde `x` negatiftir.
 - **Başlatma:** ajan WebRTC teklifini (offer) verir. Trickle yoktur: aday toplama bitince (en çok 2 sn) SDP adaylarla birlikte tek seferde gönderilir; kumanda da cevabını (answer) toplama bitince `screen.answer` ile gönderir. Yalnız UDP4 yerel adaylar; STUN/TURN yok. Video tek H.264 izi (`profile-level-id=42e01f`, `packetization-mode=1`), 30 fps, her saniye bir anahtar kare, B-kare yok. Giriş için `input` adlı sıralı, güvenilir DataChannel (§10).
@@ -343,6 +345,14 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **Tek yayın:** aynı anda en fazla bir yayın; ikinci `screen.start` → `unavailable`, `data: {reason: "busy"}`. FFmpeg yoksa `unavailable`, `data: {reason: "unsupported"}`. Hiçbir kodlayıcı açılmazsa `internal`.
 - **`screen.answer`:** çözülemeyen SDP → `invalid_params`. Yayın yoksa `screen.answer`, `screen.configure`, `screen.stop` → `unavailable`, `data: {reason: "not_streaming"}`.
 - **Bitiş:** ICE `disconnected` 10 sn sürerse ya da `failed`/`closed` olursa, yayını açan bağlantı kapanırsa, konsol oturumu değişirse yayın durur ve sahibine (bağlantı açıksa) `screen.stopped` gönderilir. Yayın biterken basılı tuş ve düğmeler PC'de bırakılır.
+- **Android ([ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md), [ADR-0031](../docs/adr/0031-android-auto-consent.md)):** metotlar ve WebRTC kuralları aynıdır; farklar:
+  - `screen.monitors` tek ekran döner: `{index: 0, name: "Telefon ekranı", x: 0, y: 0, width, height, primary: true}` (o anki yönde). `screen.start.monitor` ya da `screen.configure.monitor` 0 değilse `invalid_params`.
+  - **Onay:** projeksiyon yoksa `screen.start` önce telefonda ekran kaydı onayı ister ve sahibine `screen.consentPending {auto}` gönderir. Onay en çok 60 sn beklenir; reddedilirse `permission_denied`, `data: {reason: "consent_denied"}`, süre dolarsa `{reason: "consent_timeout"}`. Projeksiyon "Ekran paylaşımını açık tut" ile sürüyorsa onay istenmez. Otomatik onay yalnız telefonda izin açık, erişilebilirlik bağlı ve ajanın isteğinden sonraki 10 sn içinde.
+  - **"Açık tut" ([ADR-0013](../docs/adr/0013-android-screen-sharing-consent-mode.md)):** açıksa yayın bitince WebRTC kapanır ama projeksiyon sürer; kapalıysa projeksiyon da durur. Projeksiyon telefonda ya da sistemce durdurulursa yayın `screen.stopped {reason: "projection_revoked"}` ile biter; sonraki yayın yeniden onay ister.
+  - **Uyandırma:** `screen.start` başında ekran uyandırılır ve yayın boyunca açık tutulur; yayın bitince bırakılır. Kilit ekranı yayında görünür; ajan PIN saklamaz, girmez.
+  - **Kalite:** uzun kenar `low` 1280, `medium` 1920, `high` doğal piksel (büyütme yok, çift sayıya yuvarlanır); bit hızı PC ile aynı. 30 fps. `encoder`: `h264_hw` (donanım H.264) ya da `vp8_sw` (donanım H.264 yoksa; video izi VP8).
+  - **Döndürme:** telefon dönünce yayın boyutu değişir ve sahibine `screen.resized {width, height}` gönderilir.
+  - `screen.start {hideIndicator: true}` → `permission_denied`, `data: {reason: "indicator_not_allowed"}`. `screen.elevate` → `unknown_method`.
 - **Yönetici olarak bağlanma (ADR-0029):** `screen.start {hideIndicator: true}`. PC'de `allowHiddenIndicator` kapalıysa → `permission_denied`, `data: {reason: "indicator_not_allowed"}` (yayın kurulmaz). Açıksa yayın normal kurulur, "ekran izleniyor" göstergesi açılır ve ajan hemen `screen.elevationRequired {reason: "admin_session"}` gönderir. `screen.elevate` başarılı olunca gösterge kapanır (ajan günlüğüne yazılır); onay yoksa ya da reddedilirse gösterge açık kalır.
 - **Yönetici kontrolü (ADR-0028):** onay yalnız gerektiğinde istenir — güvenli masaüstü (UAC sorusu, kilit ekranı) ya da yükseltilmiş (yönetici) ön plan penceresi. Onaysızken güvenli masaüstü görüntüsü gönderilmez ve yükseltilmiş pencereye giriş uygulanmaz; ajan `screen.elevationRequired` gönderir. Onay o yayın boyunca geçerlidir.
   - Yöntem PC'de önceden seçilir (`admin.settings`, varsayılan `password`) ve olayda `method` olarak bildirilir.
@@ -353,6 +363,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|
 | Yanlış parola | `permission_denied`, `data: {reason: "bad_password", remainingAttempts: n}` |
 | PC'de reddedildi / 60 sn'de yanıt yok | `permission_denied`, `data: {reason: "rejected"}` / `{reason: "timeout"}` |
+| Android: telefonda onay reddedildi / 60 sn'de verilmedi | `permission_denied`, `data: {reason: "consent_denied"}` / `{reason: "consent_timeout"}` |
 | Kilitli | `unavailable`, `data: {reason: "locked_out", retryAfter: <sn>}` |
 | `prompt` yönteminde kullanıcı oturumu yok | `unavailable`, `data: {reason: "no_session"}` |
 | Yayın yok | `unavailable`, `data: {reason: "not_streaming"}` |
@@ -474,4 +485,10 @@ PUT  /files/upload?path=…&size=3000000000&overwrite=0
 - Bozuk JSON, nesne olmayan mesaj, tanınmayan `t`/`b`/`code`, eksik ya da yanlış türde alan ve sınır aşımı **sessizce yok sayılır**; bağlantı kapanmaz.
 - Ajan basılı tuşları izler; yayın biterken hepsini ters sırayla bırakır.
 - Onaysızken yükseltilmiş ön plan penceresine giriş uygulanmaz (§5.10).
+- **Android'de** (ajanda çevrilir, ADR-0030 §7):
+  - Sol düğme bas-bırak, kayma kısa kenarın %2'sinden azsa: 500 ms'den kısa → dokunma, uzun → uzun basma (basılı süre kadar, en çok 3000 ms). Kayma eşiği aşarsa canlı vuruş (sürükleme/kaydırma): başlangıç basma anından bugüne, ara parçalar en az 30 ms arayla, bırakınca biter.
+  - `wheel`: 120 birim = ekran yüksekliğinin %10'u kadar, imleç konumunda 100 ms kaydırma; pozitif `dy` (tekerlek yukarı) içeriği aşağı kaydırır.
+  - Sağ düğme = Geri, orta düğme = Ana ekran; `Escape` = Geri.
+  - `text` ve `Backspace`, `Delete`, `Enter`, `NumpadEnter`, `ArrowLeft`, `ArrowRight`, `Home`, `End` odaktaki düzenlenebilir alana uygulanır; diğer tuşlar yok sayılır. Odakta alan yoksa yok sayılır.
+  - `releaseAll` ve döndürme süren vuruşu bitirir.
 - Vektörler: `vectors/input/*.json` (`{description, message}`, geçerli) ve `vectors/input/invalid/*.json` (`{description, raw}`, yok sayılmalı).

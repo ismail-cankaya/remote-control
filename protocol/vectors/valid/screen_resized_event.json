@@ -1,0 +1,11 @@
+{
+  "description": "Android: telefon döndü, yayın boyutu değişti",
+  "kind": "event",
+  "message": {
+    "event": "screen.resized",
+    "data": {
+      "width": 1920,
+      "height": 864
+    }
+  }
+}
