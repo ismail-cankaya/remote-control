@@ -100,6 +100,14 @@ class AdminClient {
         await _ch.request('admin.settings.set', {'elevationMethod': m.name}),
       );
 
+  /// Yönetici bağlantısında göstergeyi gizleme izni (ADR-0029); varsayılan kapalı.
+  Future<AgentSettings> setAllowHiddenIndicator(bool allow) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {
+          'allowHiddenIndicator': allow,
+        }),
+      );
+
   Future<void> close() => _ch.close();
 }
 

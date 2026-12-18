@@ -126,7 +126,7 @@
 - Birlikte çalışma testi `rc-testagent --fs-root` ile: kök sınırı, 8 MiB indirme ve yüklemeyi ~3 MiB'de iptal edip sürdürür, SHA-256 karşılaştırır; var olan hedefe yükleme çakışma verir.
 
 ### `src/client/screen_client.dart`, `screen_models.dart` — ekran yayını sinyalleşmesi (Faz 5)
-- `ScreenClient(RcConnection)`: `monitors()`, `start({monitor, quality})` → `ScreenOffer` (30 sn süre: ajanın en kötü süresi ≈ 22 sn; `encoder` boşsa görüntü onaydan / ekran açılınca gelir), `answer(sdp)`, `configure({monitor?, quality?})` (yalnız verilen alanlar gönderilir), `elevate({password?})` (75 sn: PC sorusu 60 sn), `stop()`. Görüntü ve giriş WebRTC ile akar; bu sınıf WebRTC kurmaz.
+- `ScreenClient(RcConnection)`: `monitors()`, `start({monitor, quality, hideIndicator})` → `ScreenOffer` (30 sn süre: ajanın en kötü süresi ≈ 22 sn; `encoder` boşsa görüntü onaydan / ekran açılınca gelir), `answer(sdp)`, `configure({monitor?, quality?})` (yalnız verilen alanlar gönderilir), `elevate({password?})` (75 sn: PC sorusu 60 sn), `stop()`. Görüntü ve giriş WebRTC ile akar; bu sınıf WebRTC kurmaz.
 - `events`: bağlantı olaylarından yalnız `screen.*` → `ScreenStopped(reason)`, `ScreenDesktopChanged(secure)`, `ScreenElevationRequired(ElevationReason, ElevationMethod)` (bilinmeyen neden `other`, bilinmeyen yöntem `password`), `ScreenElevated`.
 - Hatalar `RcRemoteException`: `reason` (`busy`, `unsupported`, `not_streaming`, `bad_password`, `locked_out`, `rejected`, `timeout`, `no_session`), `remainingAttempts`, `retryAfter`.
 - `AdminClient.settings()` / `setElevationMethod(m)` → `AgentSettings(elevationMethod)`.
@@ -161,3 +161,4 @@
 | 2026-12-17 | Faz 5 / Task 1 | `Cap.screenView`, `Cap.screenControl`; vektör sayısı 40 |
 | 2026-12-18 | Faz 5 / Task 10 | `ScreenClient` (`screen.*` sinyalleşme + `ScreenEvent` olayları), `screen_models.dart` (`ScreenQuality`, `ElevationMethod`, `ElevationReason`, `MonitorInfo`, `ScreenOffer`, `ScreenConfig`, `AgentSettings`), `RcRemoteException.retryAfter`, `AdminClient.settings/setElevationMethod`; Go ajanına karşı ekran birlikte çalışma testi |
 | 2026-12-18 | Faz 5 / Son inceleme | `ScreenClient.startTimeout` 30 sn (ajanın en kötü süresinin üstünde) |
+| 2026-12-18 | Faz 5 / ADR-0029 | `ScreenClient.start(hideIndicator)`, `ElevationReason.adminSession`, `AgentSettings.allowHiddenIndicator`, `AdminClient.setAllowHiddenIndicator` |

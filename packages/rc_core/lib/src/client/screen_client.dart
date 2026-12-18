@@ -30,13 +30,17 @@ class ScreenClient {
     return [for (final m in list) MonitorInfo.fromJson(m)];
   }
 
+  /// [hideIndicator]: "yönetici olarak bağlan" (ADR-0029). PC izin vermiyorsa
+  /// `permission_denied {reason: indicator_not_allowed}`.
   Future<ScreenOffer> start({
     int monitor = 0,
     ScreenQuality quality = ScreenQuality.medium,
+    bool hideIndicator = false,
   }) async => ScreenOffer.fromJson(
     await _c.requestWithTimeout('screen.start', {
       'monitor': monitor,
       'quality': quality.name,
+      if (hideIndicator) 'hideIndicator': true,
     }, startTimeout),
   );
 

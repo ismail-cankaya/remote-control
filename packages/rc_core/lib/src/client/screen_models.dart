@@ -15,7 +15,8 @@ enum ElevationMethod {
 }
 
 /// `screen.elevationRequired` nedeni.
-enum ElevationReason { secureDesktop, elevatedWindow, other }
+/// `adminSession`: "yönetici olarak bağlan" (ADR-0029) — onaydan sonra PC'deki gösterge kapanır.
+enum ElevationReason { secureDesktop, elevatedWindow, adminSession, other }
 
 /// PC'deki bir monitör; `x, y, width, height` sanal masaüstü pikseli.
 class MonitorInfo {
@@ -128,6 +129,7 @@ sealed class ScreenEvent {
           switch (data['reason']) {
             'secure_desktop' => ElevationReason.secureDesktop,
             'elevated_window' => ElevationReason.elevatedWindow,
+            'admin_session' => ElevationReason.adminSession,
             _ => ElevationReason.other,
           },
           ElevationMethod.parse(data['method']),
@@ -163,12 +165,21 @@ final class ScreenElevated extends ScreenEvent {
 
 /// Ajan ayarları (`admin.settings.*`).
 class AgentSettings {
-  const AgentSettings({required this.elevationMethod});
+  const AgentSettings({
+    required this.elevationMethod,
+    this.allowHiddenIndicator = false,
+  });
   final ElevationMethod elevationMethod;
 
-  factory AgentSettings.fromJson(Object? json) => AgentSettings(
-    elevationMethod: ElevationMethod.parse(
-      asObject(json, 'admin.settings')['elevationMethod'],
-    ),
-  );
+  /// Yönetici onaylı yayında "ekran izleniyor" göstergesi gizlenebilir (ADR-0029);
+  /// alanı bilmeyen eski ajanda false.
+  final bool allowHiddenIndicator;
+
+  factory AgentSettings.fromJson(Object? json) {
+    final m = asObject(json, 'admin.settings');
+    return AgentSettings(
+      elevationMethod: ElevationMethod.parse(m['elevationMethod']),
+      allowHiddenIndicator: m['allowHiddenIndicator'] == true,
+    );
+  }
 }

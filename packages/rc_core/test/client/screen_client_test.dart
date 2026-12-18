@@ -158,4 +158,30 @@ void main() {
     expect(ElevationMethod.parse('prompt'), ElevationMethod.prompt);
     expect(ElevationMethod.parse('bilinmeyen'), ElevationMethod.password);
   });
+
+  test('start: hideIndicator yalnız istenince gönderilir', () async {
+    responses['screen.start'] = (_) => vector('screen_start_result')['result'];
+    await screen.start(hideIndicator: true);
+    expect(requests.last.params, {
+      'monitor': 0,
+      'quality': 'medium',
+      'hideIndicator': true,
+    });
+    await screen.start();
+    expect(requests.last.params, {'monitor': 0, 'quality': 'medium'});
+  });
+
+  test('admin_session onay nedeni', () async {
+    final got = <ScreenEvent>[];
+    final sub = screen.events.listen(got.add);
+    agent.conns.single.event('screen.elevationRequired', {
+      'reason': 'admin_session',
+      'method': 'prompt',
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await sub.cancel();
+    final er = got.single as ScreenElevationRequired;
+    expect(er.reason, ElevationReason.adminSession);
+    expect(er.method, ElevationMethod.prompt);
+  });
 }

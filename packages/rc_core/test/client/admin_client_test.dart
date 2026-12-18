@@ -40,7 +40,8 @@ void main() {
           },
           'admin.settings.get' => {'elevationMethod': 'password'},
           'admin.settings.set' => {
-            'elevationMethod': m.params['elevationMethod'],
+            'elevationMethod': m.params['elevationMethod'] ?? 'password',
+            'allowHiddenIndicator': m.params['allowHiddenIndicator'] ?? false,
           },
           _ => <String, Object?>{},
         };
@@ -107,6 +108,17 @@ void main() {
       'admin.settings.get {}',
       'admin.settings.set {elevationMethod: prompt}',
     ]);
+    await a.close();
+  });
+
+  test('ayarlar: göstergeyi gizleme izni', () async {
+    final a = await AdminClient.connect(port: server.port, token: 'dogru');
+    final before = await a.settings();
+    expect(before.allowHiddenIndicator, isFalse, reason: 'alan yoksa kapalı');
+    final s = await a.setAllowHiddenIndicator(true);
+    expect(s.allowHiddenIndicator, isTrue);
+    expect(s.elevationMethod, ElevationMethod.password);
+    expect(calls.last, 'admin.settings.set {allowHiddenIndicator: true}');
     await a.close();
   });
 }
