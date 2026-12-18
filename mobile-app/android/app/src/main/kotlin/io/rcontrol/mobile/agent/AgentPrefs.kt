@@ -1,10 +1,14 @@
 package io.rcontrol.mobile.agent
 
 import android.content.Context
+import io.rcontrol.agent.screen.ScreenSettings
 import java.util.UUID
 
-/** Ajanın kalıcı ayarları: açık mı (açılışta başlatma) ve kalıcı cihaz kimliği. */
-class AgentPrefs(ctx: Context) {
+/**
+ * Ajanın kalıcı ayarları: açık mı (açılışta başlatma), kalıcı cihaz kimliği ve ekran paylaşımı
+ * ayarları (ADR-0030 §1, ADR-0031; ikisi de varsayılan kapalı, yalnız telefondan değişir).
+ */
+class AgentPrefs(ctx: Context) : ScreenSettings {
     private val p = ctx.applicationContext.getSharedPreferences("agent", Context.MODE_PRIVATE)
 
     /** Kullanıcı ajanı açtıysa true; telefon açılınca ve uygulama güncellenince yeniden başlar. */
@@ -17,4 +21,18 @@ class AgentPrefs(ctx: Context) {
         @Synchronized get() = p.getString("deviceId", null) ?: UUID.randomUUID().toString().also {
             p.edit().putString("deviceId", it).apply()
         }
+
+    /** "Ekran paylaşımını açık tut": yayın bitince projeksiyon beklemede kalır. */
+    var keepSharingEnabled: Boolean
+        get() = p.getBoolean("keepSharing", false)
+        set(v) = p.edit().putBoolean("keepSharing", v).apply()
+
+    /** "Ekran kaydı onayını otomatik ver" (ADR-0031). */
+    var autoConsentEnabled: Boolean
+        get() = p.getBoolean("autoConsent", false)
+        set(v) = p.edit().putBoolean("autoConsent", v).apply()
+
+    override fun keepSharing() = keepSharingEnabled
+
+    override fun autoConsent() = autoConsentEnabled
 }

@@ -18,6 +18,8 @@ import io.rcontrol.agent.pairing.OfflineAdmin
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.mobile.agent.AgentPrefs
+import io.rcontrol.mobile.screen.AndroidScreenPort
+import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.agent.PermissionWatcher
 import kotlinx.coroutines.CoroutineScope
@@ -106,6 +108,20 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 if (on) AgentService.start(ctx) else AgentService.stop(ctx)
                 result.success(null)
             }
+            "agent.screenSettings" -> result.success(screenSettingsJson())
+            "agent.setScreenSettings" -> {
+                val prefs = AgentPrefs(ctx)
+                call.argument<Boolean>("keepSharing")?.let { keep ->
+                    prefs.keepSharingEnabled = keep
+                    // "Açık tut" kapatıldı ve yayın yok: beklemedeki projeksiyon hemen durur.
+                    if (!keep && !AndroidScreenPort.streaming && ProjectionHolder.hasProjection()) {
+                        ProjectionHolder.stop()
+                        AgentService.setScreenNote(null)
+                    }
+                }
+                call.argument<Boolean>("autoConsent")?.let { prefs.autoConsentEnabled = it }
+                result.success(screenSettingsJson())
+            }
             "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))
             "agent.openPermission" -> {
                 val name = call.argument<String>("name") ?: return result.error("invalid_params", "name gerekli", null)
@@ -134,6 +150,14 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
         } catch (e: Exception) {
             result.error("internal", e.message ?: "beklenmeyen hata", null)
         }
+    }
+
+    private fun screenSettingsJson(): String {
+        val p = AgentPrefs(ctx)
+        return buildJsonObject {
+            put("keepSharing", JsonPrimitive(p.keepSharingEnabled))
+            put("autoConsent", JsonPrimitive(p.autoConsentEnabled))
+        }.toString()
     }
 
     private fun permissionsJson(p: Permissions): String {

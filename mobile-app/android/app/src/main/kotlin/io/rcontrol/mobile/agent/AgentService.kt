@@ -14,6 +14,11 @@ import android.os.IBinder
 import android.util.Log
 import io.rcontrol.agent.AgentCore
 import io.rcontrol.agent.StartGuard
+import io.rcontrol.agent.device.GlobalAction
+import io.rcontrol.agent.screen.Gesture
+import io.rcontrol.agent.screen.GestureSink
+import io.rcontrol.mobile.screen.AndroidScreenPort
+import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +37,9 @@ import java.util.HexFormat
  * Telefondaki ajan (ADR-0024): `connectedDevice` türünde ön plan servisi. Açıkken bildirim
  * "Uzaktan kontrol açık · N bağlı cihaz" ve "Durdur" eylemi gösterir; 47800'de dinler, mDNS ile
  * duyurur, Wi-Fi kilitlerini tutar. CPU kilidi yalnız bağlı kumanda / süren aktarım varken.
+ * Ekran paylaşılırken (ADR-0030 §13) tür `mediaProjection`'ı da içerir ve bildirim "Ekran
+ * paylaşılıyor · <kumanda>" ya da "Ekran paylaşımı açık (beklemede)" olur; "Durdur" o zaman
+ * paylaşımı durdurur.
  */
 class AgentService : Service() {
     private var scope: CoroutineScope? = null
@@ -56,7 +64,16 @@ class AgentService : Service() {
     private fun updateForeground() {
         val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or
             (if (projectionType) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION else 0)
-        startForeground(NOTIFICATION_ID, notification(_state.value.connections), type)
+        startForeground(NOTIFICATION_ID, notification(), type)
+    }
+
+    @Volatile
+    private var screenNote: ScreenNote? = null
+
+    /** Ekran paylaşımı bildirimi; null: paylaşım yok. */
+    sealed interface ScreenNote {
+        data class Sharing(val viewer: String) : ScreenNote
+        data object Standby : ScreenNote
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -64,6 +81,13 @@ class AgentService : Service() {
             AgentPrefs(this).enabled = false
             stopSelf()
             return START_NOT_STICKY
+        }
+        if (intent?.action == ACTION_STOP_SCREEN) {
+            // Projeksiyon durunca süren yayın `projection_revoked` ile biter.
+            ProjectionHolder.stop()
+            screenNote = null
+            updateForeground()
+            return START_STICKY
         }
         updateForeground()
         if (!starter.active) launchCore()
@@ -97,6 +121,12 @@ class AgentService : Service() {
                     onChanged = scanner::scan,
                     activity = g.activity,
                     hostIp = { lanIPv4(applicationContext) },
+                    screen = AndroidScreenPort(applicationContext),
+                    gestures = GestureSink { g ->
+                        // Dokunma ve yazma Task 8'de; şimdilik yalnız sistem eylemleri.
+                        g is Gesture.Global && RcAccessibilityService.perform(g.action)
+                    },
+                    screenSettings = prefs,
                 )
                 register(c)
                 val port = c.start()
@@ -106,7 +136,7 @@ class AgentService : Service() {
                 _state.value = AgentState(running = true, port = port, connections = 0, core = c)
                 c.pairedCount.collect { n ->
                     _state.value = _state.value.copy(connections = n)
-                    getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(n))
+                    getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification())
                 }
             }
         }
@@ -124,7 +154,8 @@ class AgentService : Service() {
         super.onDestroy()
     }
 
-    private fun notification(connections: Int): Notification {
+    private fun notification(): Notification {
+        val connections = _state.value.connections
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(
@@ -134,12 +165,23 @@ class AgentService : Service() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
+        val note = screenNote
         val stop = PendingIntent.getService(
-            this, 1, Intent(this, AgentService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
+            this, if (note == null) 1 else 2,
+            Intent(this, AgentService::class.java).setAction(if (note == null) ACTION_STOP else ACTION_STOP_SCREEN),
+            PendingIntent.FLAG_IMMUTABLE,
         )
+        val agentLine = getString(R.string.agent_notification_title, connections)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.agent_notification_title, connections))
+            .setContentTitle(
+                when (note) {
+                    null -> agentLine
+                    is ScreenNote.Sharing -> getString(R.string.screen_sharing_title, note.viewer)
+                    ScreenNote.Standby -> getString(R.string.screen_standby_title)
+                },
+            )
+            .apply { if (note != null) setContentText(agentLine) }
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, getString(R.string.agent_stop), stop).build())
@@ -160,6 +202,7 @@ class AgentService : Service() {
         private const val CHANNEL = "agent"
         private const val NOTIFICATION_ID = 47800
         private const val ACTION_STOP = "io.rcontrol.mobile.agent.STOP"
+        private const val ACTION_STOP_SCREEN = "io.rcontrol.mobile.agent.STOP_SCREEN"
 
         @Volatile
         private var instance: AgentService? = null
@@ -168,8 +211,16 @@ class AgentService : Service() {
         fun setProjectionForeground(on: Boolean): Boolean {
             val s = instance ?: return false
             s.projectionType = on
+            if (!on) s.screenNote = null // projeksiyon bitti (telefonda ya da sistemce durduruldu)
             s.updateForeground()
             return true
+        }
+
+        /** Ekran paylaşımı bildirimini günceller (ajan çalışmıyorsa etkisiz). */
+        fun setScreenNote(n: ScreenNote?) {
+            val s = instance ?: return
+            s.screenNote = n
+            s.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, s.notification())
         }
 
         val running: Boolean get() = instance != null

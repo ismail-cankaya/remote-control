@@ -56,19 +56,26 @@ object ProjectionHolder {
 
     /**
      * Onay ister ve en çok [timeoutMs] bekler. [auto] ise onay penceresine erişilebilirlik
-     * hizmeti 10 sn içinde basar (ADR-0031). Verilirse projeksiyon alınır.
+     * hizmeti 10 sn içinde basar (ADR-0031). Verilirse projeksiyon alınır. [show], [ConsentActivity]
+     * niyetini gösterir (varsayılan: doğrudan başlatır; arka plandan başlatılamıyorsa bildirim).
      * @return true: verildi; false: reddedildi; null: süre doldu.
      */
-    suspend fun requestConsent(ctx: Context, auto: Boolean, timeoutMs: Long = 60_000): Boolean? {
+    suspend fun requestConsent(
+        ctx: Context,
+        auto: Boolean,
+        timeoutMs: Long = 60_000,
+        show: (Intent) -> Unit = { ctx.startActivity(it) },
+    ): Boolean? {
         val d = CompletableDeferred<Pair<Int, Intent?>>()
         pending = d
         if (auto) ConsentClicker.arm(System.currentTimeMillis() + 10_000)
-        ctx.startActivity(
-            Intent(ctx, ConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
-        )
-        val r = withTimeoutOrNull(timeoutMs) { d.await() }
-        pending = null
-        ConsentClicker.disarm()
+        show(Intent(ctx, ConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        val r = try {
+            withTimeoutOrNull(timeoutMs) { d.await() }
+        } finally {
+            pending = null
+            ConsentClicker.disarm()
+        }
         if (r == null) return null
         val (code, data) = r
         if (code != Activity.RESULT_OK || data == null) return false

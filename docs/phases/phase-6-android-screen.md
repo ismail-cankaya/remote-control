@@ -381,8 +381,8 @@ class ScreenManager(port: ScreenPort, gestures: GestureSink, settings: ScreenSet
   - "açık tut" kapatılırsa ve yayın yoksa projeksiyon hemen durur.
 - Modify `res/values/strings.xml`: bildirim metinleri.
 
-- [ ] **Step 1:** Implement; `flutter build apk --debug` başarılı; `./gradlew :agent-core:test` hâlâ PASS.
-- [ ] **Step 2:** Commit `feat(mobile-app): ekran yayını servis bağlantısı, açık tut ve uyandırma`.
+- [x] **Step 1:** Implement; `flutter build apk --debug` başarılı; `./gradlew :agent-core:test` hâlâ PASS.
+- [x] **Step 2:** Commit `feat(mobile-app): ekran yayını servis bağlantısı, açık tut ve uyandırma`.
 
 ### Task 8: `app` — erişilebilirlik: hareket, metin, otomatik onay
 
