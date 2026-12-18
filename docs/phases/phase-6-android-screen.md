@@ -180,9 +180,9 @@ ADR-0030 §14. Sonuç bu dosyaya yazılır. Tutmayan madde kullanıcıya sorulur
 - §10'a "Android'de" alt maddesi (Global Constraints'teki giriş kuralları).
 - Create `protocol/vectors/valid/{screen_consent_pending_event,screen_resized_event,screen_monitors_android_result}.json`.
 
-- [ ] **Step 1:** Vektörleri ekle; Go `go test ./internal/protocol/...` ve `rc_core` vektör testi bunları kanonik kodlayıcıdan geçirir (mevcut `valid/` döngüsü).
-- [ ] **Step 2:** Çalıştır: `cd windows-agent && go test ./internal/protocol/...` ve `cd packages/rc_core && dart test test/protocol` → PASS.
-- [ ] **Step 3:** Commit `docs(protocol): Android ekran yayını, onay ve döndürme olayları`.
+- [x] **Step 1:** Vektörleri ekle; Go `go test ./internal/protocol/...` ve `rc_core` vektör testi bunları kanonik kodlayıcıdan geçirir (mevcut `valid/` döngüsü).
+- [x] **Step 2:** Çalıştır: `cd windows-agent && go test ./internal/protocol/...` ve `cd packages/rc_core && dart test test/protocol` → PASS.
+- [x] **Step 3:** Commit `docs(protocol): Android ekran yayını, onay ve döndürme olayları`.
 
 ### Task 3: `agent-core` — giriş ayrıştırıcı ve `GestureMapper`
 
@@ -223,7 +223,7 @@ class GestureMapper(private val size: () -> DisplaySize, private val now: () -> 
 data class DisplaySize(val width: Int, val height: Int)
 ```
 
-- [ ] **Step 1: Failing tests.**
+- [x] **Step 1: Failing tests.**
   - `InputTest`: `protocol/vectors/input/*.json` hepsi çözülür; `vectors/input/invalid/*.json` hepsi `null` döner.
   - `GestureMapperTest` (sahte saat; ekran 1080×2400, eşik 21,6 px):
     - `tapUnder500ms`: move(0.5,0.5), down, +100 ms up → `[Tap(540,1200)]`.
@@ -235,10 +235,10 @@ data class DisplaySize(val width: Int, val height: Int)
     - `editKeysAndText`: `Key("Backspace", true)` → `EditKey(BACKSPACE)`; `down=false` → nothing; `Key("KeyA", true)` → nothing; `Text("ğü")` → `Text("ğü")`; `NumpadEnter` → `ENTER`.
     - `releaseAllEndsStroke` and `cancelEndsStroke`: süren vuruşta `ReleaseAll` / `cancel()` → `[StrokeEnd(last)]`; vuruş yokken `[]`.
     - `upWithoutDownIgnored`.
-- [ ] **Step 2:** `./gradlew :agent-core:test --tests '*GestureMapperTest' --tests '*InputTest'` → FAIL (sınıflar yok).
-- [ ] **Step 3:** Implement (Global Constraints'teki giriş kuralları).
-- [ ] **Step 4:** Testler → PASS.
-- [ ] **Step 5:** Commit `feat(mobile-app): giriş ayrıştırıcı ve dokunma hareketi çevirici`.
+- [x] **Step 2:** `./gradlew :agent-core:test --tests '*GestureMapperTest' --tests '*InputTest'` → FAIL (sınıflar yok).
+- [x] **Step 3:** Implement (Global Constraints'teki giriş kuralları).
+- [x] **Step 4:** Testler → PASS.
+- [x] **Step 5:** Commit `feat(mobile-app): giriş ayrıştırıcı ve dokunma hareketi çevirici`.
 
 ### Task 4: `agent-core` — `ScreenPort`, `ScreenManager`, `screen.*` yönlendiricisi, yetenekler
 

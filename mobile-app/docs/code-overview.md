@@ -206,3 +206,4 @@
 | 2026-12-18 | Faz 5 / Task 13 | `ChannelAdminGateway.settings()` null; `flutter_webrtc` (PC ekranı izleme; birleşik manifeste yalnız normal düzey `MODIFY_AUDIO_SETTINGS` eklenir, kamera/mikrofon istenmez) |
 | 2026-12-18 | Faz 5 / ADR-0029 | `ChannelAdminGateway.setAllowHiddenIndicator` desteklenmiyor (telefon ajanında gösterge ayarı yok) |
 | 2026-12-18 | Faz 6 / Task 1 | `screen/ProjectionHolder` (tek MediaProjection + VirtualDisplay), `ConsentActivity` (kilit üstünde onay), `ConsentClicker` (ADR-0031 dar pencere); servis türü `connectedDevice|mediaProjection`; erişilebilirlik dokunma + pencere içeriği; debug `SpikeActivity` ("RC Deneme") |
+| 2026-12-18 | Faz 6 / Task 3 | `agent-core/screen`: `parseInput` (§10, Go ile aynı tuş kümesi) ve `GestureMapper` (dokunma, uzun basma, canlı vuruş, tekerlek, Geri/Ana ekran, düzenleme tuşları) |
