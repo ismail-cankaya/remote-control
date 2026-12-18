@@ -429,12 +429,12 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
 - Modify `packages/rc_ui/lib/l10n/rc_tr.arb` (yalnız sona ekleme + `flutter gen-l10n`): `screenShareSection`, `keepSharing`, `keepSharingHint`, `autoConsent`, `autoConsentHint`, `autoConsentNeedsAccessibility`.
 - Test `mobile-app/test/app_test.dart` (sahte `AgentControl`).
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - "ekran paylaşımı ayarları varsayılan kapalı ve değişir": iki anahtar kapalı; birine dokununca sahte `setScreenSettings(keepSharing: true)` çağrılır ve anahtar açık kalır.
   - "hata olursa geri döner": anahtar kapalı kalır, `SnackBar` var.
   - "erişilebilirlik kapalıyken otomatik onay devre dışı".
-- [ ] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** `flutter test` ve `flutter analyze` temiz.
-- [ ] **Step 5:** Commit `feat(mobile-app): Bu cihaz ekranında ekran paylaşımı ayarları`.
+- [x] **Step 2:** FAIL → **Step 3:** implement → **Step 4:** `flutter test` ve `flutter analyze` temiz.
+- [x] **Step 5:** Commit `feat(mobile-app): Bu cihaz ekranında ekran paylaşımı ayarları`.
 
 ### Task 10: `rc_ui` — Android hedefli ekran görünümü
 

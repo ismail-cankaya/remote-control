@@ -1146,5 +1146,19 @@
   "allowHiddenIndicator": "Yönetici bağlantısında göstergeyi gizlemeye izin ver",
   "@allowHiddenIndicator": {"description": "Bu cihaz: ADR-0029 izin anahtarı"},
   "allowHiddenIndicatorHint": "Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.",
-  "@allowHiddenIndicatorHint": {"description": "İzin anahtarı açıklaması"}
+  "@allowHiddenIndicatorHint": {"description": "İzin anahtarı açıklaması"},
+  "screenShareSection": "Ekran paylaşımı",
+  "@screenShareSection": {"description": "Bu cihaz (telefon): ekran paylaşımı kartı başlığı"},
+  "keepSharing": "Ekran paylaşımını açık tut",
+  "@keepSharing": {"description": "ADR-0030 §1 açık tut anahtarı"},
+  "keepSharingHint": "Bir kez onaylarsınız; PC bağlanmadığında yakalama bekler. Ekran kaydı simgesi açık kalır.",
+  "@keepSharingHint": {"description": "Açık tut açıklaması"},
+  "autoConsent": "Ekran kaydı onayını otomatik ver",
+  "@autoConsent": {"description": "ADR-0031 anahtarı"},
+  "autoConsentHint": "PC ekranı istediğinde onay penceresine otomatik basılır. Erişilebilirlik izni gerekir.",
+  "@autoConsentHint": {"description": "Otomatik onay açıklaması"},
+  "autoConsentNeedsAccessibility": "Erişilebilirlik izni kapalı",
+  "@autoConsentNeedsAccessibility": {"description": "Otomatik onay devre dışıyken not"},
+  "screenSettingSaveFailed": "Ayar kaydedilemedi: {error}",
+  "@screenSettingSaveFailed": {"description": "Ekran paylaşımı ayarı kaydedilemedi", "placeholders": {"error": {"type": "String"}}}
 }

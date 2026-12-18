@@ -6,8 +6,10 @@ import 'package:rc_ui/rc_ui.dart';
 
 import 'agent_channel_gateway.dart';
 import 'permissions_screen.dart';
+import 'screen_share_settings.dart';
 
-/// "Bu cihaz" ekranının telefondaki başı: ajan aç/kapa ve "İzinler" girişi.
+/// "Bu cihaz" ekranının telefondaki başı: ajan aç/kapa, "İzinler" girişi ve altında ekran
+/// paylaşımı ayarları.
 /// Ajan durumu değişince eşleşmiş kumanda listesi de yenilenir.
 class AgentHeader extends ConsumerStatefulWidget {
   const AgentHeader({super.key});
@@ -64,7 +66,7 @@ class _AgentHeaderState extends ConsumerState<AgentHeader> {
     final l10n = RcLocalizations.of(context);
     final s = _status;
     final perms = _perms;
-    return Card(
+    final card = Card(
       child: Column(
         children: [
           SwitchListTile(
@@ -106,6 +108,15 @@ class _AgentHeaderState extends ConsumerState<AgentHeader> {
           ),
         ],
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        ScreenShareSettingsCard(
+          accessibility: perms?['accessibility'] ?? false,
+        ),
+      ],
     );
   }
 }

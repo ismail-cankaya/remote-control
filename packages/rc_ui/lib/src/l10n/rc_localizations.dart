@@ -1872,6 +1872,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.'**
   String get allowHiddenIndicatorHint;
+
+  /// Bu cihaz (telefon): ekran paylaşımı kartı başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran paylaşımı'**
+  String get screenShareSection;
+
+  /// ADR-0030 §1 açık tut anahtarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran paylaşımını açık tut'**
+  String get keepSharing;
+
+  /// Açık tut açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir kez onaylarsınız; PC bağlanmadığında yakalama bekler. Ekran kaydı simgesi açık kalır.'**
+  String get keepSharingHint;
+
+  /// ADR-0031 anahtarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kaydı onayını otomatik ver'**
+  String get autoConsent;
+
+  /// Otomatik onay açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'PC ekranı istediğinde onay penceresine otomatik basılır. Erişilebilirlik izni gerekir.'**
+  String get autoConsentHint;
+
+  /// Otomatik onay devre dışıyken not
+  ///
+  /// In tr, this message translates to:
+  /// **'Erişilebilirlik izni kapalı'**
+  String get autoConsentNeedsAccessibility;
+
+  /// Ekran paylaşımı ayarı kaydedilemedi
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kaydedilemedi: {error}'**
+  String screenSettingSaveFailed(String error);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

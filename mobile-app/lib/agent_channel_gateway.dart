@@ -28,7 +28,28 @@ const agentPermissionNames = [
   'notifications',
 ];
 
-/// Telefondaki ajanın denetimi (açma/kapama, izinler); testlerde sahtesiyle değiştirilir.
+/// Telefonun ekran paylaşımı ayarları (ADR-0030 §1, ADR-0031); ikisi de varsayılan kapalı.
+class ScreenShareSettings {
+  const ScreenShareSettings({
+    required this.keepSharing,
+    required this.autoConsent,
+  });
+
+  /// "Ekran paylaşımını açık tut".
+  final bool keepSharing;
+
+  /// "Ekran kaydı onayını otomatik ver".
+  final bool autoConsent;
+
+  factory ScreenShareSettings.fromJson(Map<String, Object?> j) =>
+      ScreenShareSettings(
+        keepSharing: j['keepSharing'] == true,
+        autoConsent: j['autoConsent'] == true,
+      );
+}
+
+/// Telefondaki ajanın denetimi (açma/kapama, izinler, ekran paylaşımı ayarları); testlerde
+/// sahtesiyle değiştirilir.
 abstract class AgentControl {
   Future<AgentStatus> status();
   Future<void> setEnabled(bool enabled);
@@ -38,6 +59,14 @@ abstract class AgentControl {
 
   /// İlgili Ayarlar ekranını açar veya izni ister.
   Future<void> openPermission(String name);
+
+  Future<ScreenShareSettings> screenSettings();
+
+  /// Verilen alanları değiştirir; güncel ayarları döner.
+  Future<ScreenShareSettings> setScreenSettings({
+    bool? keepSharing,
+    bool? autoConsent,
+  });
   Stream<void> get statusChanged;
   Stream<void> get permissionsChanged;
 }
@@ -112,6 +141,24 @@ class AgentChannel implements AgentControl {
   @override
   Future<void> openPermission(String name) =>
       _invoke<void>('agent.openPermission', {'name': name});
+
+  @override
+  Future<ScreenShareSettings> screenSettings() async =>
+      ScreenShareSettings.fromJson(await _json('agent.screenSettings'));
+
+  @override
+  Future<ScreenShareSettings> setScreenSettings({
+    bool? keepSharing,
+    bool? autoConsent,
+  }) async {
+    final r = await _invoke<String>('agent.setScreenSettings', {
+      'keepSharing': ?keepSharing,
+      'autoConsent': ?autoConsent,
+    });
+    return ScreenShareSettings.fromJson(
+      (jsonDecode(r ?? '{}') as Map).cast<String, Object?>(),
+    );
+  }
 
   @override
   Stream<void> get statusChanged =>

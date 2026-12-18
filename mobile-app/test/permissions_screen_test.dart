@@ -24,6 +24,14 @@ class FakeAgent implements AgentControl {
   @override
   Future<void> openPermission(String name) async => opened.add(name);
   @override
+  Future<ScreenShareSettings> screenSettings() async =>
+      const ScreenShareSettings(keepSharing: false, autoConsent: false);
+  @override
+  Future<ScreenShareSettings> setScreenSettings({
+    bool? keepSharing,
+    bool? autoConsent,
+  }) => throw UnimplementedError();
+  @override
   Stream<void> get permissionsChanged => permsChanged.stream;
   @override
   Stream<void> get statusChanged => statusCtl.stream;

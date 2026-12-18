@@ -139,3 +139,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-18 | Faz 5 / Son inceleme | Başlatma sürerken görünümden çıkılırsa geç gelen yayın durdurulur |
 | 2026-12-18 | Faz 5 / Demo sonrası | Ekran görünümünde tam ekran (sistem çubukları gizli, menü düğmesi, tuş çubuğu kalır) |
 | 2026-12-18 | Faz 5 / ADR-0029 | "Yönetici olarak bağlan" (Ekran sekmesi) ve "Bu cihaz"da göstergeyi gizleme izni; `AdminGateway.setAllowHiddenIndicator` |
+| 2026-12-18 | Faz 6 / Task 9 | ARB: `screenShareSection`, `keepSharing`, `keepSharingHint`, `autoConsent`, `autoConsentHint`, `autoConsentNeedsAccessibility`, `screenSettingSaveFailed` |

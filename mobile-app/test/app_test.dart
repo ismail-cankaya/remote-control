@@ -55,6 +55,29 @@ class _Discovery implements AgentDiscovery {
 
 class _Agent implements AgentControl {
   var enabled = true;
+  var accessibility = true;
+  var screen = const ScreenShareSettings(
+    keepSharing: false,
+    autoConsent: false,
+  );
+  Object? failSave;
+  final saved = <(bool?, bool?)>[];
+  @override
+  Future<ScreenShareSettings> screenSettings() async => screen;
+  @override
+  Future<ScreenShareSettings> setScreenSettings({
+    bool? keepSharing,
+    bool? autoConsent,
+  }) async {
+    saved.add((keepSharing, autoConsent));
+    final f = failSave;
+    if (f != null) throw f;
+    return screen = ScreenShareSettings(
+      keepSharing: keepSharing ?? screen.keepSharing,
+      autoConsent: autoConsent ?? screen.autoConsent,
+    );
+  }
+
   final status_ = StreamController<void>.broadcast();
   @override
   Future<AgentStatus> status() async =>
@@ -67,7 +90,7 @@ class _Agent implements AgentControl {
 
   @override
   Future<Map<String, bool>> permissions() async => {
-    'accessibility': true,
+    'accessibility': accessibility,
     'allFiles': true,
     'notificationPolicy': false,
     'batteryOptimization': true,
@@ -172,7 +195,7 @@ void main() {
     expect(find.text('3/5 izin verildi'), findsOneWidget);
     expect(find.text('Yeni cihaz eşleştir'), findsOneWidget);
 
-    await t.tap(find.byType(Switch));
+    await t.tap(find.byType(Switch).first);
     await t.pumpAndSettle();
     expect(agent.enabled, isFalse);
     expect(find.text('Kapalı'), findsOneWidget);
@@ -182,12 +205,89 @@ void main() {
     expect(find.text('Rahatsız Etmeyin erişimi'), findsOneWidget);
   });
 
+  Future<void> openThisDevice(WidgetTester t, _Agent agent) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pairedAgentStoreProvider.overrideWithValue(_Store()),
+          agentDiscoveryProvider.overrideWithValue(_Discovery()),
+          agentControlProvider.overrideWithValue(agent),
+          adminGatewayProvider.overrideWith((ref) async => _Admin()),
+        ],
+        child: const RcMobileApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Bu cihaz'),
+      ),
+    );
+    await t.pumpAndSettle();
+  }
+
+  SwitchListTile tile(WidgetTester t, String title) => t.widget(
+    find.ancestor(of: find.text(title), matching: find.byType(SwitchListTile)),
+  );
+
+  testWidgets('ekran paylaşımı ayarları varsayılan kapalı ve değişir', (
+    t,
+  ) async {
+    final agent = _Agent();
+    await openThisDevice(t, agent);
+    const keep = 'Ekran paylaşımını açık tut';
+    const auto = 'Ekran kaydı onayını otomatik ver';
+    await t.scrollUntilVisible(find.text(auto), 200);
+    expect(tile(t, keep).value, isFalse);
+    expect(tile(t, auto).value, isFalse);
+    await t.tap(find.text(keep));
+    await t.pumpAndSettle();
+    expect(agent.saved, [(true, null)]);
+    expect(tile(t, keep).value, isTrue);
+    await t.tap(find.text(auto));
+    await t.pumpAndSettle();
+    expect(agent.saved.last, (null, true));
+    expect(tile(t, auto).value, isTrue);
+  });
+
+  testWidgets('ekran paylaşımı ayarı kaydedilemezse geri döner', (t) async {
+    final agent = _Agent()
+      ..failSave = const RcRemoteException('internal', 'disk dolu');
+    await openThisDevice(t, agent);
+    const keep = 'Ekran paylaşımını açık tut';
+    await t.scrollUntilVisible(find.text(keep), 200);
+    await t.tap(find.text(keep));
+    await t.pumpAndSettle();
+    expect(tile(t, keep).value, isFalse);
+    expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
+  });
+
+  testWidgets('erişilebilirlik kapalıyken otomatik onay devre dışı', (t) async {
+    final agent = _Agent()..accessibility = false;
+    await openThisDevice(t, agent);
+    const auto = 'Ekran kaydı onayını otomatik ver';
+    await t.scrollUntilVisible(find.text(auto), 200);
+    expect(tile(t, auto).onChanged, isNull);
+    expect(find.text('Erişilebilirlik izni kapalı'), findsOneWidget);
+    expect(tile(t, 'Ekran paylaşımını açık tut').onChanged, isNotNull);
+  });
+
   test('manifest declares INTERNET in main', () {
     final m = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     expect(m, contains('android.permission.INTERNET'));
     expect(m, contains('android.permission.CAMERA'));
-    expect(m, contains('android:foregroundServiceType="connectedDevice"'));
+    expect(
+      m,
+      contains(
+        'android:foregroundServiceType="connectedDevice|mediaProjection"',
+      ),
+    );
+    expect(
+      m,
+      contains('android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION'),
+    );
     expect(
       m,
       contains('android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE'),

@@ -1007,4 +1007,29 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get allowHiddenIndicatorHint =>
       'Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.';
+
+  @override
+  String get screenShareSection => 'Ekran paylaşımı';
+
+  @override
+  String get keepSharing => 'Ekran paylaşımını açık tut';
+
+  @override
+  String get keepSharingHint =>
+      'Bir kez onaylarsınız; PC bağlanmadığında yakalama bekler. Ekran kaydı simgesi açık kalır.';
+
+  @override
+  String get autoConsent => 'Ekran kaydı onayını otomatik ver';
+
+  @override
+  String get autoConsentHint =>
+      'PC ekranı istediğinde onay penceresine otomatik basılır. Erişilebilirlik izni gerekir.';
+
+  @override
+  String get autoConsentNeedsAccessibility => 'Erişilebilirlik izni kapalı';
+
+  @override
+  String screenSettingSaveFailed(String error) {
+    return 'Ayar kaydedilemedi: $error';
+  }
 }
