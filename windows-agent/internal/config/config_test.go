@@ -92,3 +92,35 @@ func TestSettingsInvalid(t *testing.T) {
 		t.Fatal("geçersiz elevationMethod yüklendi")
 	}
 }
+
+func TestAllowHiddenIndicatorDefaultsOffAndPersists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"elevationMethod": "prompt", "gelecek": 1}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenSettings(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.AllowHiddenIndicator() {
+		t.Fatal("varsayılan kapalı olmalı")
+	}
+	if err := s.SetAllowHiddenIndicator(true); err != nil {
+		t.Fatal(err)
+	}
+	if !s.AllowHiddenIndicator() {
+		t.Fatal("bellekte değişmedi")
+	}
+	c, err := Load(path)
+	if err != nil || !c.AllowHiddenIndicator || c.ElevationMethod != ElevationPrompt {
+		t.Fatalf("Load = %+v, %v", c, err)
+	}
+	b, _ := os.ReadFile(path)
+	if !strings.Contains(string(b), `"gelecek"`) {
+		t.Fatalf("bilinmeyen alan kayboldu: %s", b)
+	}
+	s2, _ := OpenSettings(path)
+	if !s2.AllowHiddenIndicator() || s2.ElevationMethod() != ElevationPrompt {
+		t.Fatal("yeniden açınca kayıp")
+	}
+}

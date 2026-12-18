@@ -221,7 +221,16 @@ func TestAdminUnknownMethod(t *testing.T) {
 	}
 }
 
-type fakeSettings struct{ method string }
+type fakeSettings struct {
+	method string
+	hidden bool
+}
+
+func (f *fakeSettings) AllowHiddenIndicator() bool { return f.hidden }
+func (f *fakeSettings) SetAllowHiddenIndicator(v bool) error {
+	f.hidden = v
+	return nil
+}
 
 func (f *fakeSettings) ElevationMethod() string { return f.method }
 func (f *fakeSettings) SetElevationMethod(m string) error {
@@ -264,9 +273,29 @@ func TestAdminSettingsInvalid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}} {
+	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}} {
 		if e := errorOf(t, c.call("admin.settings.set", p)); e.Code != protocol.CodeInvalidParams {
 			t.Errorf("%v: %s", p, e.Code)
 		}
+	}
+}
+
+func TestAdminSettingsAllowHiddenIndicator(t *testing.T) {
+	a := newAdminEnv(t)
+	fs := &fakeSettings{method: "password"}
+	a.admin.d.Settings = fs
+	c, err := a.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := resultOf(t, c.call("admin.settings.get", map[string]any{})); r["allowHiddenIndicator"] != false {
+		t.Fatalf("get = %v", r)
+	}
+	r := resultOf(t, c.call("admin.settings.set", map[string]any{"allowHiddenIndicator": true}))
+	if r["allowHiddenIndicator"] != true || r["elevationMethod"] != "password" {
+		t.Fatalf("set = %v", r)
+	}
+	if !fs.hidden || fs.method != "password" {
+		t.Fatalf("kaydedilen = %+v", fs)
 	}
 }

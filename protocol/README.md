@@ -204,8 +204,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.decide` | `{approve: bool}` | `{}` |
 | `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
-| `admin.settings.get` | `{}` | `{elevationMethod}` |
-| `admin.settings.set` | `{elevationMethod: "password"\|"prompt"}` | `{elevationMethod}` — `config.json`'a kaydedilir; geçersiz değer → `invalid_params` |
+| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator}` |
+| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool}` (en az biri) | `{elevationMethod, allowHiddenIndicator}` — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029) |
 
 | Olay | `data` |
 |---|---|
@@ -324,7 +324,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Metot | `params` | `result` |
 |---|---|---|
 | `screen.monitors` | `{}` | `{monitors: [{index, name, x, y, width, height, primary}]}` |
-| `screen.start` | `{monitor: int, quality: "low"\|"medium"\|"high"}` | `{sdp, encoder, width, height, fps}` |
+| `screen.start` | `{monitor: int, quality: "low"\|"medium"\|"high", hideIndicator?: bool}` | `{sdp, encoder, width, height, fps}` |
 | `screen.answer` | `{sdp}` | `{}` |
 | `screen.configure` | `{monitor?, quality?}` | `{encoder, width, height}` |
 | `screen.elevate` | `{password?: string}` | `{}` |
@@ -334,7 +334,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|
 | `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `error` |
 | `screen.desktopChanged` | `{secure: bool}` — giriş masaüstü değişti (UAC sorusu, kilit ekranı, Ctrl+Alt+Del) |
-| `screen.elevationRequired` | `{reason: "secure_desktop"\|"elevated_window", method: "password"\|"prompt"}` |
+| `screen.elevationRequired` | `{reason: "secure_desktop"\|"elevated_window"\|"admin_session", method: "password"\|"prompt"}` |
 | `screen.elevated` | `{}` — yönetici kontrolü onaylandı |
 
 - **Monitörler:** `index` FFmpeg `ddagrab` `output_idx` ile aynıdır (ilk ekran kartının çıkışları). `x, y, width, height` sanal masaüstü pikseli; birincilin solundaki monitörde `x` negatiftir.
@@ -343,6 +343,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **Tek yayın:** aynı anda en fazla bir yayın; ikinci `screen.start` → `unavailable`, `data: {reason: "busy"}`. FFmpeg yoksa `unavailable`, `data: {reason: "unsupported"}`. Hiçbir kodlayıcı açılmazsa `internal`.
 - **`screen.answer`:** çözülemeyen SDP → `invalid_params`. Yayın yoksa `screen.answer`, `screen.configure`, `screen.stop` → `unavailable`, `data: {reason: "not_streaming"}`.
 - **Bitiş:** ICE `disconnected` 10 sn sürerse ya da `failed`/`closed` olursa, yayını açan bağlantı kapanırsa, konsol oturumu değişirse yayın durur ve sahibine (bağlantı açıksa) `screen.stopped` gönderilir. Yayın biterken basılı tuş ve düğmeler PC'de bırakılır.
+- **Yönetici olarak bağlanma (ADR-0029):** `screen.start {hideIndicator: true}`. PC'de `allowHiddenIndicator` kapalıysa → `permission_denied`, `data: {reason: "indicator_not_allowed"}` (yayın kurulmaz). Açıksa yayın normal kurulur, "ekran izleniyor" göstergesi açılır ve ajan hemen `screen.elevationRequired {reason: "admin_session"}` gönderir. `screen.elevate` başarılı olunca gösterge kapanır (ajan günlüğüne yazılır); onay yoksa ya da reddedilirse gösterge açık kalır.
 - **Yönetici kontrolü (ADR-0028):** onay yalnız gerektiğinde istenir — güvenli masaüstü (UAC sorusu, kilit ekranı) ya da yükseltilmiş (yönetici) ön plan penceresi. Onaysızken güvenli masaüstü görüntüsü gönderilmez ve yükseltilmiş pencereye giriş uygulanmaz; ajan `screen.elevationRequired` gönderir. Onay o yayın boyunca geçerlidir.
   - Yöntem PC'de önceden seçilir (`admin.settings`, varsayılan `password`) ve olayda `method` olarak bildirilir.
   - `password`: `screen.elevate {password}` — etkin oturum kullanıcısının Windows parolası. Parola saklanmaz ve günlüğe yazılmaz. 5 hatalı denemede o yayında 5 dakika kilit.

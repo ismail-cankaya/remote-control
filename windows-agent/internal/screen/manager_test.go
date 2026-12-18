@@ -232,7 +232,7 @@ func waitExit(t *testing.T, p *fakeHelperProc) {
 func TestStartStreamsAndStops(t *testing.T) {
 	r := newManagerRig(t)
 	owner := &fakeOwner{}
-	res, err := r.m.Start(context.Background(), owner, 0, capture.Medium)
+	res, err := r.m.Start(context.Background(), owner, 0, capture.Medium, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -303,10 +303,10 @@ func TestStartStreamsAndStops(t *testing.T) {
 
 func TestSecondStartBusy(t *testing.T) {
 	r := newManagerRig(t)
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); !errors.Is(err, ErrBusy) {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); !errors.Is(err, ErrBusy) {
 		t.Fatalf("err = %v, want ErrBusy", err)
 	}
 }
@@ -314,7 +314,7 @@ func TestSecondStartBusy(t *testing.T) {
 func TestOwnerDisconnectStops(t *testing.T) {
 	r := newManagerRig(t)
 	owner := &fakeOwner{}
-	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	r.m.ConnClosed(&fakeOwner{}) // başkası: etkisiz
@@ -327,7 +327,7 @@ func TestOwnerDisconnectStops(t *testing.T) {
 		t.Fatal("yayın durmadı")
 	}
 	// Yeni yayın busy almaz.
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
 		t.Fatalf("yeni yayın: %v", err)
 	}
 }
@@ -335,7 +335,7 @@ func TestOwnerDisconnectStops(t *testing.T) {
 func TestSessionChangeStops(t *testing.T) {
 	r := newManagerRig(t)
 	owner := &fakeOwner{}
-	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	r.m.SessionChanged() // aynı oturum: etkisiz
@@ -348,7 +348,7 @@ func TestSessionChangeStops(t *testing.T) {
 	r.m.SessionChanged()
 	waitEvent(t, owner, `screen.stopped {"reason":"session_change"}`)
 	waitExit(t, r.l.last())
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	if s := r.l.sessions; s[len(s)-1] != 3 {
@@ -359,7 +359,7 @@ func TestSessionChangeStops(t *testing.T) {
 func TestHelperExitStops(t *testing.T) {
 	r := newManagerRig(t)
 	owner := &fakeOwner{}
-	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	r.l.last().quit() // yardımcı kendiliğinden çıktı
@@ -373,7 +373,7 @@ func TestHelperEventsReachOwner(t *testing.T) {
 	r := newManagerRig(t)
 	r.m.d.ElevationMethod = func() string { return "prompt" }
 	owner := &fakeOwner{}
-	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	p := r.l.last()
@@ -392,12 +392,12 @@ func TestHelperEventsReachOwner(t *testing.T) {
 func TestLaunchFailureCleansUp(t *testing.T) {
 	r := newManagerRig(t)
 	r.l.err = errors.New("CreateProcessAsUser")
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err == nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err == nil {
 		t.Fatal("hata bekleniyordu")
 	}
 	r.l.err = nil
 	r.l.failCfg = true
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err == nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err == nil {
 		t.Fatal("configure hatası bekleniyordu")
 	}
 	waitExit(t, r.l.last())
@@ -408,7 +408,7 @@ func TestLaunchFailureCleansUp(t *testing.T) {
 		t.Fatal("yayın etkin kaldı")
 	}
 	r.l.failCfg = false
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
 		t.Fatalf("sonraki yayın: %v", err)
 	}
 }
@@ -419,7 +419,7 @@ func TestAnswerAndConfigureRequireOwnerStream(t *testing.T) {
 	if err := r.m.Answer(owner, "x"); !errors.Is(err, ErrNotStreaming) {
 		t.Fatalf("Answer = %v", err)
 	}
-	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	if err := r.m.Answer(&fakeOwner{}, "x"); !errors.Is(err, ErrNotStreaming) {
@@ -460,7 +460,7 @@ func TestStartSucceedsWhileCapturePending(t *testing.T) {
 	r := newManagerRig(t)
 	r.l.cfgResp = `{"encoder":"","width":1920,"height":1080}`
 	owner := &fakeOwner{}
-	res, err := r.m.Start(context.Background(), owner, 0, capture.Low)
+	res, err := r.m.Start(context.Background(), owner, 0, capture.Low, false)
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
@@ -478,7 +478,7 @@ func TestStartSucceedsWhileCapturePending(t *testing.T) {
 func TestStartFailsWhenNoEncoder(t *testing.T) {
 	r := newManagerRig(t)
 	r.l.cfgResp = `{"encoder":"","width":1920,"height":1080,"noEncoder":true}`
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); !errors.Is(err, ErrNoEncoder) {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); !errors.Is(err, ErrNoEncoder) {
 		t.Fatalf("err = %v", err)
 	}
 	waitExit(t, r.l.last())
@@ -489,7 +489,7 @@ func TestIndicatorOffWhenHelperExitsImmediately(t *testing.T) {
 	r := newManagerRig(t)
 	r.user.slowOn = 100 * time.Millisecond
 	r.m.beforePublish = func() { r.l.last().quit() }
-	_, _ = r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low)
+	_, _ = r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false)
 	deadline := time.Now().Add(3 * time.Second)
 	for {
 		calls := r.user.snapshot()
@@ -513,7 +513,7 @@ func TestConnClosedDuringStartAborts(t *testing.T) {
 	r := newManagerRig(t)
 	owner := &fakeOwner{}
 	r.m.beforePublish = func() { r.m.ConnClosed(owner) }
-	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low); err == nil {
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err == nil {
 		t.Fatal("başlatma iptal edilmeliydi")
 	}
 	waitExit(t, r.l.last())
@@ -521,7 +521,7 @@ func TestConnClosedDuringStartAborts(t *testing.T) {
 		t.Fatal("sahipsiz yayın kaldı")
 	}
 	r.m.beforePublish = nil
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
 		t.Fatalf("yeni yayın: %v", err)
 	}
 }

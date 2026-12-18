@@ -32,9 +32,10 @@ func newScreenManager(helperExe string, sess *session.Manager, settings *config.
 			}
 			return nil
 		},
-		ElevationMethod: settings.ElevationMethod,
-		Verifier:        screen.LogonVerifier{},
-		ConsoleUser:     screen.ConsoleUser,
-		Log:             log,
+		ElevationMethod:      settings.ElevationMethod,
+		AllowHiddenIndicator: settings.AllowHiddenIndicator,
+		Verifier:             screen.LogonVerifier{},
+		ConsoleUser:          screen.ConsoleUser,
+		Log:                  log,
 	})
 }

@@ -23,6 +23,8 @@ var (
 	ErrUnsupported  = errors.New("screen: FFmpeg yok")
 	ErrNoConsole    = errors.New("screen: konsol oturumu yok")
 	ErrNoEncoder    = errors.New("screen: hiçbir kodlayıcı açılmadı")
+	// ErrIndicatorNotAllowed: göstergesiz (yönetici) bağlantıya PC'de izin verilmemiş (ADR-0029).
+	ErrIndicatorNotAllowed = errors.New("screen: PC göstergeyi gizlemeye izin vermiyor")
 )
 
 // Control, ekran yardımcısının kontrol borusudur (ipc.Conn uyar).
@@ -76,10 +78,13 @@ type ManagerDeps struct {
 	ConsoleSession  func() (uint32, bool) // konsol oturumu (kullanıcı girmemiş olabilir)
 	UserHelper      func() UserHelper     // nil dönebilir
 	ElevationMethod func() string         // "password" | "prompt"; nil → "password"
-	Log             *slog.Logger
-	StopWait        time.Duration // yardımcının çıkmasını bekleme (3 sn), sonra Kill
-	CallTimeout     time.Duration // screen.configure (10 sn)
-	AnswerTimeout   time.Duration // teklif sonrası bağlantı kurulma sınırı (15 sn; sahipsiz yayın en geç bu kadar yaşar)
+	// AllowHiddenIndicator: yönetici onaylı yayında göstergenin gizlenmesine PC'de izin var mı
+	// (ADR-0029); nil → hayır.
+	AllowHiddenIndicator func() bool
+	Log                  *slog.Logger
+	StopWait             time.Duration // yardımcının çıkmasını bekleme (3 sn), sonra Kill
+	CallTimeout          time.Duration // screen.configure (10 sn)
+	AnswerTimeout        time.Duration // teklif sonrası bağlantı kurulma sınırı (15 sn; sahipsiz yayın en geç bu kadar yaşar)
 
 	// Yönetici kontrolü onayı (elevation.go).
 	Verifier      Verifier
@@ -119,7 +124,9 @@ type active struct {
 	quality   capture.Quality
 	connected bool
 	approved  bool // yönetici kontrolü onaylı (yalnız bu yayın)
-	elevating bool
+	// hideIndicator: "yönetici olarak bağlan" — onaydan sonra gösterge kapanır (ADR-0029).
+	hideIndicator bool
+	elevating     bool
 	// prompting: PC'de onay sorusu açık. Soru izlenen masaüstündedir; kumandanın girişi
 	// iletilmez, yoksa kumanda kendi isteğine "Evet" diyebilirdi.
 	prompting bool
@@ -184,7 +191,13 @@ func (m *Manager) userHelper() UserHelper {
 }
 
 // Start yayını açar: yardımcıyı başlatır, yakalamayı yapılandırır ve WebRTC teklifini döner.
-func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture.Quality) (StartResult, error) {
+// hideIndicator ("yönetici olarak bağlan", ADR-0029): PC'de izin yoksa ErrIndicatorNotAllowed.
+// İzin varsa gösterge yine açılır, sahibine hemen admin_session onay isteği gider; onaydan sonra
+// gösterge kapanır.
+func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture.Quality, hideIndicator bool) (StartResult, error) {
+	if hideIndicator && (m.d.AllowHiddenIndicator == nil || !m.d.AllowHiddenIndicator()) {
+		return StartResult{}, ErrIndicatorNotAllowed
+	}
 	if !m.Available() {
 		return StartResult{}, ErrUnsupported
 	}
@@ -210,7 +223,7 @@ func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture
 		m.d.Log.Error("ekran yardımcısı başlatılamadı", "err", err)
 		return StartResult{}, fmt.Errorf("ekran yardımcısı başlatılamadı: %w", err)
 	}
-	a := &active{owner: owner, l: l, sessionID: sid, exited: make(chan struct{}), monitor: monitor, quality: q}
+	a := &active{owner: owner, l: l, sessionID: sid, exited: make(chan struct{}), monitor: monitor, quality: q, hideIndicator: hideIndicator}
 	go func() {
 		_ = l.Proc.Wait()
 		close(a.exited)
@@ -257,6 +270,9 @@ func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture
 	m.cur = a
 	m.mu.Unlock()
 	go a.stream.Pump(l.Media)
+	if hideIndicator {
+		owner.SendEvent("screen.elevationRequired", map[string]string{"reason": "admin_session", "method": m.elevationMethod()})
+	}
 	go func() {
 		<-a.exited
 		m.stopActive(a, "helper_exit")

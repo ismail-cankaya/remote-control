@@ -34,8 +34,12 @@ func (f *fakeScreen) Monitors(ctx context.Context) (json.RawMessage, error) {
 	f.log("monitors")
 	return json.RawMessage(`{"monitors":[]}`), nil
 }
-func (f *fakeScreen) Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality) (screen.StartResult, error) {
-	f.log("start " + string(q))
+func (f *fakeScreen) Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality, hide bool) (screen.StartResult, error) {
+	if hide {
+		f.log("start " + string(q) + " hidden")
+	} else {
+		f.log("start " + string(q))
+	}
 	if f.startErr != nil {
 		return screen.StartResult{}, f.startErr
 	}
@@ -178,6 +182,7 @@ func TestScreenErrorMapping(t *testing.T) {
 		{screen.ErrUnsupported, protocol.CodeUnavailable, "unsupported"},
 		{screen.ErrNoEncoder, protocol.CodeInternal, nil},
 		{screen.ErrNoConsole, protocol.CodeUnavailable, nil},
+		{screen.ErrIndicatorNotAllowed, protocol.CodePermissionDenied, "indicator_not_allowed"},
 	} {
 		fs := &fakeScreen{available: true, startErr: tc.err}
 		c := newScreenEnv(t, fs).paired()
@@ -249,5 +254,16 @@ func TestScreenElevateErrorMapping(t *testing.T) {
 	}
 	if e := errorOf(t, c.call("screen.elevate", map[string]any{"password": 5})); e.Code != protocol.CodeInvalidParams {
 		t.Errorf("sayı parola: %s", e.Code)
+	}
+}
+
+func TestScreenStartHideIndicatorPassedThrough(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	c := newScreenEnv(t, fs).paired()
+	resultOf(t, c.call("screen.start", map[string]any{"quality": "low", "hideIndicator": true}))
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	if fs.calls[len(fs.calls)-1] != "start low hidden" {
+		t.Fatalf("çağrılar = %v", fs.calls)
 	}
 }

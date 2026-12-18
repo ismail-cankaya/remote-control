@@ -63,7 +63,7 @@ func newElevRig(t *testing.T, method string) *erig {
 	r.m.d.ElevationMethod = func() string { return r.method }
 	r.m.d.Log = slog.New(slog.NewTextHandler(r.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	r.m.d.PromptTimeout = 200 * time.Millisecond
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	return r
@@ -119,7 +119,7 @@ func TestBadPasswordCountsDown(t *testing.T) {
 	}
 	// Yayını yeniden başlatmak kilidi sıfırlamaz.
 	_ = r.m.Stop(r.owner)
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	r.clock.add(2 * time.Minute)
@@ -236,7 +236,7 @@ func TestApprovalDropsWhenStreamEnds(t *testing.T) {
 	if r.m.Approved() {
 		t.Fatal("yayın bitince onay kalmamalı")
 	}
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low); err != nil {
+	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, false); err != nil {
 		t.Fatal(err)
 	}
 	if r.m.Approved() || approvedCalls(r.l.last()) != 0 {
@@ -284,5 +284,88 @@ func TestPromptBlocksRemoteInputWhilePending(t *testing.T) {
 	_, notifies, _ = p.snapshot()
 	if notifies[len(notifies)-1] != `screen.input {"t":"move","x":0.5,"y":0.5}` {
 		t.Fatalf("onaydan sonra giriş gitmedi: %v", notifies)
+	}
+}
+
+// Gizli gösterge izni yoksa yönetici olarak bağlanma reddedilir; yardımcı hiç başlatılmaz.
+func TestHiddenIndicatorNotAllowed(t *testing.T) {
+	r := newManagerRig(t)
+	r.m.d.AllowHiddenIndicator = func() bool { return false }
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, true); !errors.Is(err, ErrIndicatorNotAllowed) {
+		t.Fatalf("err = %v", err)
+	}
+	r.l.mu.Lock()
+	n := len(r.l.procs)
+	r.l.mu.Unlock()
+	if n != 0 {
+		t.Fatal("yardımcı başlatıldı")
+	}
+}
+
+func hiddenRig(t *testing.T) *erig {
+	t.Helper()
+	r := &erig{mrig: newManagerRig(t), v: &fakeVerifier{good: secret}, clock: &fakeClock{t: time.Unix(1_800_000_000, 0)}, method: "password", logs: &bytes.Buffer{}, owner: &fakeOwner{}}
+	r.m.d.Verifier = r.v
+	r.m.d.ConsoleUser = func(uint32) (string, error) { return `PC\ismail`, nil }
+	r.m.d.Now = r.clock.now
+	r.m.d.ElevationMethod = func() string { return r.method }
+	r.m.d.Log = slog.New(slog.NewTextHandler(r.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	r.m.d.AllowHiddenIndicator = func() bool { return true }
+	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, true); err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func lastIndicator(u *fakeUserHelper) string {
+	calls := u.snapshot()
+	for i := len(calls) - 1; i >= 0; i-- {
+		if strings.HasPrefix(calls[i], "screen.indicator") {
+			return calls[i]
+		}
+	}
+	return ""
+}
+
+// Yönetici bağlantısı: gösterge önce açılır, hemen onay istenir; onaydan sonra gösterge kapanır
+// ve göstergesiz yayın günlüğe yazılır.
+func TestHiddenIndicatorTurnsOffAfterApproval(t *testing.T) {
+	r := hiddenRig(t)
+	waitEvent(t, r.owner, `screen.elevationRequired {"method":"password","reason":"admin_session"}`)
+	if !strings.Contains(lastIndicator(r.user), `"active":true`) {
+		t.Fatalf("gösterge onaydan önce açık olmalı: %v", r.user.snapshot())
+	}
+	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
+		t.Fatal(err)
+	}
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":false`) {
+		t.Fatalf("gösterge kapanmadı: %v", r.user.snapshot())
+	}
+	if !r.m.Active() {
+		t.Fatal("yayın durmamalı")
+	}
+	if !strings.Contains(r.logs.String(), "göstergesiz") {
+		t.Fatalf("günlükte yok: %s", r.logs.String())
+	}
+}
+
+func TestHiddenIndicatorStaysOnWhenNotApproved(t *testing.T) {
+	r := hiddenRig(t)
+	if err := r.m.Elevate(context.Background(), r.owner, pw("yanlış")); err == nil {
+		t.Fatal("hata bekleniyordu")
+	}
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("gösterge kapandı: %v", r.user.snapshot())
+	}
+}
+
+// Normal bağlantıda onay göstergeyi kapatmaz.
+func TestNormalSessionApprovalKeepsIndicator(t *testing.T) {
+	r := newElevRig(t, "password")
+	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
+		t.Fatal(err)
+	}
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("gösterge kapandı: %v", r.user.snapshot())
 	}
 }

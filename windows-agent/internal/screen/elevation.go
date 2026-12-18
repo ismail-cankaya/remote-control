@@ -159,8 +159,13 @@ func (m *Manager) Elevate(ctx context.Context, owner Owner, password *string) er
 	}
 	a.mu.Lock()
 	a.approved = true
+	hide := a.hideIndicator
 	a.mu.Unlock()
 	m.d.Log.Info("yönetici kontrolü onaylandı", "method", method, "viewer", owner.Name())
+	if hide {
+		m.indicator(false, owner.Name())
+		m.d.Log.Info("göstergesiz yayın (yönetici bağlantısı)", "method", method, "viewer", owner.Name())
+	}
 	owner.SendEvent("screen.elevated", struct{}{})
 	return nil
 }

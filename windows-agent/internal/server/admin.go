@@ -39,6 +39,8 @@ type AdminDeps struct {
 type SettingsStore interface {
 	ElevationMethod() string
 	SetElevationMethod(m string) error
+	AllowHiddenIndicator() bool
+	SetAllowHiddenIndicator(v bool) error
 }
 
 // AdminServer, yalnız 127.0.0.1'e bağlanması gereken yönetim kanalıdır.
@@ -172,21 +174,37 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 		}
 		if msg.Method == "admin.settings.set" {
 			var p struct {
-				ElevationMethod *string `json:"elevationMethod"`
+				ElevationMethod      *string `json:"elevationMethod"`
+				AllowHiddenIndicator *bool   `json:"allowHiddenIndicator"`
 			}
 			if err := decodeParams(msg.Params, &p); err != nil {
 				return nil, err
 			}
-			if p.ElevationMethod == nil || (*p.ElevationMethod != "password" && *p.ElevationMethod != "prompt") {
+			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil {
+				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod ya da allowHiddenIndicator gerekli")
+			}
+			if p.ElevationMethod != nil && *p.ElevationMethod != "password" && *p.ElevationMethod != "prompt" {
 				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod password ya da prompt olmalı")
 			}
-			if err := a.d.Settings.SetElevationMethod(*p.ElevationMethod); err != nil {
-				a.d.Log.Error("ayar kaydedilemedi", "err", err)
-				return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+			if p.ElevationMethod != nil {
+				if err := a.d.Settings.SetElevationMethod(*p.ElevationMethod); err != nil {
+					a.d.Log.Error("ayar kaydedilemedi", "err", err)
+					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+				}
+				a.d.Log.Info("yönetici kontrolü onay yöntemi değişti", "method", *p.ElevationMethod)
 			}
-			a.d.Log.Info("yönetici kontrolü onay yöntemi değişti", "method", *p.ElevationMethod)
+			if p.AllowHiddenIndicator != nil {
+				if err := a.d.Settings.SetAllowHiddenIndicator(*p.AllowHiddenIndicator); err != nil {
+					a.d.Log.Error("ayar kaydedilemedi", "err", err)
+					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+				}
+				a.d.Log.Info("yönetici bağlantısında göstergeyi gizleme izni değişti", "allow", *p.AllowHiddenIndicator)
+			}
 		}
-		return map[string]string{"elevationMethod": a.d.Settings.ElevationMethod()}, nil
+		return map[string]any{
+			"elevationMethod":      a.d.Settings.ElevationMethod(),
+			"allowHiddenIndicator": a.d.Settings.AllowHiddenIndicator(),
+		}, nil
 	case "admin.devices.list":
 		devs := []map[string]any{}
 		for _, d := range a.d.Store.List() {

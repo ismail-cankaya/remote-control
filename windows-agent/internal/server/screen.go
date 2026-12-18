@@ -15,7 +15,7 @@ import (
 type ScreenService interface {
 	Available() bool
 	Monitors(ctx context.Context) (json.RawMessage, error)
-	Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality) (screen.StartResult, error)
+	Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality, hideIndicator bool) (screen.StartResult, error)
 	Answer(owner screen.Owner, sdp string) error
 	Configure(ctx context.Context, owner screen.Owner, monitor *int, q *capture.Quality) (screen.ConfigureResult, error)
 	Elevate(ctx context.Context, owner screen.Owner, password *string) error
@@ -55,6 +55,8 @@ func (c *conn) screenErr(err error) *rpcError {
 		return newErr(protocol.CodeInvalidParams, "password gerekli")
 	case errors.Is(err, screen.ErrElevateBusy):
 		return unavailableReason("Onay isteği zaten sürüyor", "busy")
+	case errors.Is(err, screen.ErrIndicatorNotAllowed):
+		return &rpcError{code: protocol.CodePermissionDenied, message: "PC göstergeyi gizlemeye izin vermiyor", data: map[string]string{"reason": "indicator_not_allowed"}}
 	case errors.Is(err, screen.ErrBusy):
 		return unavailableReason("Başka bir ekran yayını sürüyor", "busy")
 	case errors.Is(err, screen.ErrUnsupported):
@@ -98,8 +100,9 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 		return raw, nil
 	case "screen.start":
 		var p struct {
-			Monitor *int    `json:"monitor"`
-			Quality *string `json:"quality"`
+			Monitor       *int    `json:"monitor"`
+			Quality       *string `json:"quality"`
+			HideIndicator bool    `json:"hideIndicator"`
 		}
 		if err := decodeParams(msg.Params, &p); err != nil {
 			return nil, err
@@ -115,7 +118,7 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 		if rerr != nil {
 			return nil, rerr
 		}
-		res, err := sc.Start(c.ctx, c, mon, q)
+		res, err := sc.Start(c.ctx, c, mon, q, p.HideIndicator)
 		if err != nil {
 			return nil, c.screenErr(err)
 		}

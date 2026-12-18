@@ -29,6 +29,9 @@ type Config struct {
 	Port            int    `json:"port"`
 	AdminPort       int    `json:"adminPort"`
 	ElevationMethod string `json:"elevationMethod"`
+	// AllowHiddenIndicator: yönetici onaylı ("yönetici olarak bağlan") yayında "ekran izleniyor"
+	// göstergesi gizlenebilir (ADR-0029). Varsayılan kapalı; yalnız PC'den değişir.
+	AllowHiddenIndicator bool `json:"allowHiddenIndicator"`
 }
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
@@ -64,6 +67,7 @@ type Settings struct {
 	path   string
 	mu     sync.Mutex
 	method string
+	hidden bool
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -72,7 +76,7 @@ func OpenSettings(path string) (*Settings, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Settings{path: path, method: c.ElevationMethod}, nil
+	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -89,6 +93,34 @@ func (s *Settings) SetElevationMethod(m string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if err := s.writeField("elevationMethod", m); err != nil {
+		return err
+	}
+	s.method = m
+	return nil
+}
+
+// AllowHiddenIndicator, yönetici onaylı yayında göstergenin gizlenmesine izin verilip verilmediğidir.
+func (s *Settings) AllowHiddenIndicator() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.hidden
+}
+
+// SetAllowHiddenIndicator izni değiştirir ve kaydeder.
+func (s *Settings) SetAllowHiddenIndicator(v bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.writeField("allowHiddenIndicator", v); err != nil {
+		return err
+	}
+	s.hidden = v
+	return nil
+}
+
+// writeField, config.json'da tek alanı değiştirir (diğer alanlar korunur); geçici dosya + Rename.
+// s.mu tutulurken çağrılır.
+func (s *Settings) writeField(key string, value any) error {
 	raw := map[string]json.RawMessage{}
 	b, err := os.ReadFile(s.path)
 	switch {
@@ -99,7 +131,7 @@ func (s *Settings) SetElevationMethod(m string) error {
 	case !errors.Is(err, os.ErrNotExist):
 		return err
 	}
-	raw["elevationMethod"], _ = json.Marshal(m)
+	raw[key], _ = json.Marshal(value)
 	out, err := json.MarshalIndent(raw, "", "  ")
 	if err != nil {
 		return err
@@ -120,9 +152,5 @@ func (s *Settings) SetElevationMethod(m string) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	if err := os.Rename(tmp.Name(), s.path); err != nil {
-		return err
-	}
-	s.method = m
-	return nil
+	return os.Rename(tmp.Name(), s.path)
 }
