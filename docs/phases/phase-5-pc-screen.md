@@ -3,19 +3,19 @@
 | | |
 |---|---|
 | **Branch** | `phase-5-pc-screen` |
-| **Durum** | 🚧 Devam ediyor — plan onaylandı (2026-12-17), Native yöntemle uygulanıyor |
+| **Durum** | ✅ Tamamlandı — elle testler 2026-12-18 (kullanıcı: "Testleri yaptım çalışıyor"); tam ekran ve ADR-0029 eklendi; kullanıcı onayıyla `test`, sonra `main`'e merge edildi ve push edildi. |
 | **Projeler** | `windows-agent` (`rc-session`), `mobile-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
 PC ekranını telefonda canlı görmek ve fare/klavye ile kontrol etmek.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] `rc-session`: ekran yakalama → H.264 (donanım, yazılım yedeği) → WebRTC; sinyalleşme servis üzerinden.
-- [ ] Monitör seçimi; kalite seçimi; FPS/gecikme göstergesi.
-- [ ] DataChannel üzerinden fare (doğrudan + touchpad modları) ve klavye (özel tuş çubuğu dahil).
-- [ ] Yayın sırasında PC'de "ekran izleniyor" göstergesi.
-- [ ] LAN'da ~30 fps, < 150 ms gecikme hedefi ölçüldü ve not edildi.
-- [ ] Giriş eşleme katmanı `rc_ui`'de kontrol eden × kontrol edilen çiftine göre (Faz 8'e hazır).
+- [x] `rc-session`: ekran yakalama → H.264 (donanım, yazılım yedeği) → WebRTC; sinyalleşme servis üzerinden.
+- [x] Monitör seçimi; kalite seçimi; FPS/gecikme göstergesi.
+- [x] DataChannel üzerinden fare (doğrudan + touchpad modları) ve klavye (özel tuş çubuğu dahil).
+- [x] Yayın sırasında PC'de "ekran izleniyor" göstergesi.
+- [ ] LAN'da ~30 fps, < 150 ms gecikme hedefi ölçüldü ve not edildi. — Kullanıcı elle testte çalıştığını doğruladı; sayısal değer kaydedilmedi (istatistik katmanından okunup sonra eklenebilir).
+- [x] Giriş eşleme katmanı `rc_ui`'de kontrol eden × kontrol edilen çiftine göre (Faz 8'e hazır).
 
 ## Faz Başında Karara Bağlanacaklar
 | Konu | Öneri | Durum |
