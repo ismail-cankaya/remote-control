@@ -99,6 +99,9 @@ class _Admin implements AdminGateway {
   @override
   Future<AgentSettings> setElevationMethod(ElevationMethod m) =>
       throw UnimplementedError();
+  @override
+  Future<AgentSettings> setAllowHiddenIndicator(bool allow) =>
+      throw UnimplementedError();
 }
 
 void main() {

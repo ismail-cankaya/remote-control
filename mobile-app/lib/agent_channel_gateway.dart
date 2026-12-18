@@ -151,6 +151,9 @@ class ChannelAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setElevationMethod(ElevationMethod m) =>
       throw UnsupportedError('telefon ajanında yönetici onayı yok');
+  @override
+  Future<AgentSettings> setAllowHiddenIndicator(bool allow) =>
+      throw UnsupportedError('telefon ajanında ekran göstergesi ayarı yok');
 }
 
 /// Uygulama ömrü boyunca tek kanal.

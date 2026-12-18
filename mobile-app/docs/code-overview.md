@@ -204,3 +204,4 @@
 | 2026-12-17 | Faz 4 / Son inceleme | `StartGuard`: başlatma sırasında durdurmada sunucu kapanır; `AgentServer` sunucuyu bağlamadan önce kaydeder |
 | 2026-12-17 | Faz 4 / Son inceleme | İzinler her okumada taze (`LivePermissions`) |
 | 2026-12-18 | Faz 5 / Task 13 | `ChannelAdminGateway.settings()` null; `flutter_webrtc` (PC ekranı izleme; birleşik manifeste yalnız normal düzey `MODIFY_AUDIO_SETTINGS` eklenir, kamera/mikrofon istenmez) |
+| 2026-12-18 | Faz 5 / ADR-0029 | `ChannelAdminGateway.setAllowHiddenIndicator` desteklenmiyor (telefon ajanında gösterge ayarı yok) |
