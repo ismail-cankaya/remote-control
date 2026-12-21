@@ -63,14 +63,14 @@ func realMain() int {
 		}
 		if err := service.Install(exe, port); err != nil {
 			fmt.Fprintln(os.Stderr, userMessage(err))
-			return 1
+			return exitCode(err)
 		}
 		fmt.Printf("Servis kuruldu ve başlatıldı: %s\n", service.Name)
 		return 0
 	case cmdUninstall:
 		if err := service.Uninstall(); err != nil {
 			fmt.Fprintln(os.Stderr, userMessage(err))
-			return 1
+			return exitCode(err)
 		}
 		fmt.Printf("Servis kaldırıldı: %s\n", service.Name)
 		return 0
@@ -80,6 +80,25 @@ func realMain() int {
 		return runService(true)
 	}
 	return 2
+}
+
+// exitCode, install/uninstall hatasının çıkış kodudur; kurulum paketi bunlara göre davranır
+// (installer/remote-control.iss): 0 tamam, 1 diğer, 2 kullanım, 3 kurulu değil,
+// 4 silinmek üzere işaretli (yeniden başlatma gerekir), 5 yönetici gerekli, 6 zaten kurulu.
+func exitCode(err error) int {
+	switch {
+	case err == nil:
+		return 0
+	case errors.Is(err, service.ErrNotInstalled):
+		return 3
+	case errors.Is(err, service.ErrMarkedForDelete):
+		return 4
+	case errors.Is(err, service.ErrAccessDenied):
+		return 5
+	case errors.Is(err, service.ErrAlreadyInstalled):
+		return 6
+	}
+	return 1
 }
 
 func userMessage(err error) string {

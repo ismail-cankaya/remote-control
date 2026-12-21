@@ -46,11 +46,19 @@ func Install(exePath string, port int) (err error) {
 		return ErrAlreadyInstalled
 	}
 
-	s, err := m.CreateService(Name, exePath, mgr.Config{
-		StartType:   mgr.StartAutomatic,
-		DisplayName: DisplayName,
-		Description: Description,
-	}, "run")
+	// Kaldırmadan hemen sonra (güncelleme) eski kayıt kısa süre "silinmek üzere işaretli"
+	// kalabilir: tutamaçlar kapanınca silinir, o yüzden kısa süre yeniden denenir.
+	var s *mgr.Service
+	err = retryWhile(func() error {
+		var e error
+		s, e = m.CreateService(Name, exePath, mgr.Config{
+			StartType:   mgr.StartAutomatic,
+			DisplayName: DisplayName,
+			Description: Description,
+		}, "run")
+		return e
+	}, func(e error) bool { return errors.Is(e, windows.ERROR_SERVICE_MARKED_FOR_DELETE) },
+		markedForDeleteWait, 250*time.Millisecond)
 	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
 		return ErrAccessDenied
 	}
@@ -94,7 +102,11 @@ func Install(exePath string, port int) (err error) {
 	return nil
 }
 
-// Uninstall, servisi durdurur (çalışıyorsa, en fazla 15 sn bekler) ve kaydını siler.
+// markedForDeleteWait, silinen servis kaydının gerçekten kalkmasının beklendiği en uzun süre.
+const markedForDeleteWait = 10 * time.Second
+
+// Uninstall, servisi durdurur (çalışıyorsa, en fazla 15 sn bekler), kaydını siler ve
+// kaydın kalkmasını bekler (en fazla 10 sn): hemen ardından Install çalışabilir.
 func Uninstall() error {
 	m, err := connect()
 	if err != nil {
@@ -111,7 +123,12 @@ func Uninstall() error {
 	case err != nil:
 		return fmt.Errorf("servis açılamadı: %w", err)
 	}
-	defer s.Close()
+	closed := false
+	defer func() {
+		if !closed {
+			s.Close()
+		}
+	}()
 
 	stopped := true
 	if st, err := s.Control(svc.Stop); err == nil {
@@ -133,10 +150,24 @@ func Uninstall() error {
 		}
 		return fmt.Errorf("servis silinemedi: %w", err)
 	}
+	s.Close() // kendi tutamacımız da kaydın silinmesini bekletir
+	closed = true
 	_ = eventlog.Remove(Name)
 	_ = runNetsh(firewallArgs("delete", 0, ""))
 	if !stopped {
 		return ErrMarkedForDelete // durmadığı için kayıt ancak yeniden başlatmada silinir
+	}
+	errStill := errors.New("kayıt duruyor")
+	err = retryWhile(func() error {
+		s2, err := m.OpenService(Name)
+		if err != nil {
+			return nil // kayıt kalktı (ya da açılamıyor: bekleyecek bir şey yok)
+		}
+		s2.Close()
+		return errStill
+	}, func(e error) bool { return e == errStill }, markedForDeleteWait, 250*time.Millisecond)
+	if err != nil {
+		return ErrMarkedForDelete // başka bir tutamaç (örn. açık Hizmetler penceresi) bekletiyor
 	}
 	return nil
 }
