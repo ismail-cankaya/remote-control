@@ -323,6 +323,30 @@ class ScreenManagerTest {
     }
 
     @Test
+    fun displayChangeWithSameSizeIsIgnored() = runTest {
+        // Android `onDisplayChanged` boyut değişmeden de gelir (parlaklık, yenileme hızı);
+        // ilk gelen değer de aynı boyutsa yakalama yeniden kurulmaz, `screen.resized` gitmez.
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        port.listener!!.onInput("""{"t":"move","x":0.5,"y":0.5}""")
+        port.listener!!.onInput("""{"t":"button","b":"left","down":true}""")
+        runCurrent()
+        val before = gestures.size
+        port.displayFlow.emit(port.display)
+        runCurrent()
+        assertTrue(port.calls.none { it.startsWith("setQuality") }, "yakalama yeniden kurulmadı")
+        assertTrue(o.events().none { it.event == "screen.resized" })
+        assertEquals(before, gestures.size, "süren vuruş kesilmedi")
+        // Gerçek döndürmeden sonra aynı boyutun tekrarı da yok sayılır.
+        port.display = DisplaySize(2400, 1080)
+        port.displayFlow.emit(port.display)
+        port.displayFlow.emit(port.display)
+        runCurrent()
+        assertEquals(1, o.events().count { it.event == "screen.resized" })
+    }
+
+    @Test
     fun inputGoesToGestures() = runTest {
         val m = manager()
         started(m, Owner())

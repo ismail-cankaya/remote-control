@@ -64,6 +64,9 @@ class ScreenManager(
         lateinit var session: MediaSession
         var connected = false
         var grace: Job? = null
+
+        /** Yakalamanın kurulduğu ekran boyutu; aynı boyutla gelen değişim yok sayılır. */
+        var display: DisplaySize? = null
     }
 
     private val mutex = Mutex()
@@ -123,7 +126,9 @@ class ScreenManager(
             }
             if (mutex.withLock { state !== consenting }) throw notStreaming()
             val s = Streaming(owner, q)
-            s.session = port.open(q, targetSize(port.displaySize(), q), viewerName(owner), listener(s))
+            val display = port.displaySize()
+            s.display = display
+            s.session = port.open(q, targetSize(display, q), viewerName(owner), listener(s))
             val ok = mutex.withLock {
                 if (state === consenting) {
                     state = s
@@ -248,6 +253,9 @@ class ScreenManager(
                 s.mapper.on(m).forEach { gestures.perform(it) }
             }
             is Item.Display -> {
+                // `onDisplayChanged` boyut değişmeden de gelir (parlaklık, yenileme hızı).
+                if (item.size == s.display) return
+                s.display = item.size
                 s.mapper.cancel().forEach { gestures.perform(it) }
                 val size = s.session.setQuality(s.quality, targetSize(item.size, s.quality))
                 s.owner.send(
