@@ -91,7 +91,7 @@
 ### `src/client/hello.dart`, `paired_agent.dart`, `pairing_uri.dart`
 
 - `ClientIdentity`, `hello()` → `HelloResult`; `connectPaired(agent, me)` sabit parmak izi + token ile bağlanır, `paired == false` ise `RcPairingException('revoked')`. `deviceInfo()` → `DeviceInfo`.
-- `PairedAgent` (`toJson`/`fromJson`, `copyWith` — IP değişince host güncellenir).
+- `PairedAgent` (`toJson`/`fromJson`, `copyWith`). Birincil `host`/`port` + en çok 4 `altAddresses` (`AgentAddress` = `({host, port})`; ör. evde yerel IP, dışarıda Tailscale). `addresses` birincil önde tekrarsız liste; `withPrimary` (eski birincil ek adreslerin başına), `mergeAddresses` (birincil değişmez). `altAddresses` olmayan eski JSON okunur, bozuk ek adres atlanır (`test/paired_agent_test.dart`).
 - `PairingUri.parse` — `rcontrol://pair?v=1&…`; şema/sürüm/port/`fp` (64 küçük hex)/`s` (43 base64url) denetimi, hata → `FormatException`.
 
 ### `src/client/pairing_client.dart`
