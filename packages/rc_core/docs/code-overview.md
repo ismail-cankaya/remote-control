@@ -164,3 +164,4 @@
 | 2026-12-18 | Faz 5 / ADR-0029 | `ScreenClient.start(hideIndicator)`, `ElevationReason.adminSession`, `AgentSettings.allowHiddenIndicator`, `AdminClient.setAllowHiddenIndicator` |
 | 2026-12-18 | Faz 6 / Task 5 | `ScreenConsentPending`, `ScreenResized`; `startTimeout` 30 → 75 sn; JVM ajanına karşı Android ekran birlikte çalışma testi (`--screen-fake`) |
 | 2026-12-21 | Faz 7 / Task 6 | Birlikte çalışma: kopan kumanda aynı kimlikle yeniden bağlanıp yayını "meşgul" almadan başlatır (Go, JVM) |
+| 2026-12-21 | Faz 7 / Task 8 sonrası + inceleme | `PairedAgent.altAddresses`/`addresses`/`withPrimary`/`mergeAddresses` (çoklu adres). `RcConnection.connect(keepAlive:)` — `WebSocket.pingInterval` varsayılan 10 sn; pong gelmezse kanal kapanır, sessiz kopma fark edilir (`connection_test` veriyi yutan TCP aracıyla; birlikte çalışma testi ajanların pong verdiğini doğrular) |

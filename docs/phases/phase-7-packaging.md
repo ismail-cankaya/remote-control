@@ -80,8 +80,8 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - [ ] **Step 2:** Ölçüm: PC→telefon ve telefon→PC yayında fps, gecikme, `rc_desktop.exe` ve ajan CPU %; sonuçlar "İlerleme Notları"na.
 
 ### Task 10: Faz kapanışı
-- [ ] **Step 1:** Tam doğrulama: Go `go test ./...`, `agent-core` testleri, Dart testleri ve analiz, birlikte çalışma, `installer/build.ps1`, `flutter build apk --release`.
-- [ ] **Step 2:** Son inceleme (bağımsız inceleyici), bulgular testle düzeltilir.
+- [ ] **Step 1:** (release APK dışında ✅ — anahtar kullanıcıda) Tam doğrulama: Go `go test ./...`, `agent-core` testleri, Dart testleri ve analiz, birlikte çalışma, `installer/build.ps1`, `flutter build apk --release`.
+- [x] **Step 2:** Son inceleme (bağımsız inceleyici), bulgular testle düzeltilir.
 - [ ] **Step 3:** Commit `docs(phase-7): faz kapanışı, gözden geçirmeye hazır`; merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
 
 ## İlerleme Notları
@@ -103,5 +103,27 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - **~~Açık bulgu~~ Düzeltildi (`b94c854`, aşağıda): eşleşmiş cihazın tek adresi var.** `PairedAgentsNotifier._refreshAddresses` mDNS'te bulunan adresi kayda yazar; telefon evde Wi-Fi'ye girince Tailscale adresi yerel IP'yle değişir, dışarıda bağlantı "Cihaza ulaşılamadı" olur ve yeniden eşleştirmek gerekir. Kılavuzda "bilinen sınır" olarak yazıldı. Öneri (Task 9'dan önce, kullanıcı onayıyla; gerekirse ADR): kayıt bilinen adresleri liste olarak tutar (mDNS + elle girilen), bağlanırken son başarılı adres önce, sonra diğerleri denenir; parmak izi sabitlemesi aynı kaldığı için güvenlik değişmez.
 - **2026-12-21 — 409 bulgusu düzeltildi (`d53dbc3`).** Kök neden doğrulandı: aynı kumandanın kesilen PUT'u ajanda kapanmadan gelen HEAD/PUT "başka bir yükleme" sanılıyordu. İki ajanda da hedef kilidi sahibini tutar; aynı kumanda en çok 3 sn bekler (sonra ofset doğru), başka kumanda hemen 409. Önce kırmızı testler (Go 2, Kotlin 2), sonra düzeltme; mevcut "aynı hedefe eşzamanlı yükleme" testleri başka kumandayla/kısa beklemeyle korundu. `protocol/README.md` §9 güncellendi. Doğrulama: Go `transfer` 5 tekrar yeşil, `go test ./...` yeşil; `agent-core` 228 test; birlikte çalışma `dosyalar` Go ajanıyla 6/6 (önce ~1/3 kırmızıydı), tam birlikte çalışma 12/12.
 - **2026-12-21 — Çoklu adres (`b94c854`).** `PairedAgent.altAddresses` (en çok 4; eski kayıt uyumlu). mDNS yeni adresi birincil yapar, eskisi ek kalır; aynı kimlikle yeniden eşleştirme adresleri birleştirir. Panel bütün adresleri **aynı anda** dener (sırayla denemek dışarıda her açılışta 10 sn zaman aşımı beklerdi); açılan birincil olur; hepsi başarısızsa birincilin hatası (eski IP'deki başka cihazın parmak izi "kimlik değişti" demesin). Panel ve aktarımlar güncel kaydı kullanır (yoksa dışarıda aktarım eski yerel IP'ye giderdi). Protokol, ajan ve güvenlik (parmak izi sabitlemesi) değişmedi; ADR gerekmedi. Kılavuzdaki "bilinen sınır" kaldırıldı. Doğrulama: rc_core yeni 5 test, rc_ui 168 (3 kez yeşil), desktop 9, mobile 22; analiz temiz. Gerçek Tailscale denemesi Task 9'da.
+- **2026-12-21 — Task 10 Step 1 (release APK hariç) ve Step 2.** Doğrulama: Go `go vet`/`go test ./...` 27 paket; `agent-core` 228; rc_core 184 + birlikte çalışma 14/14 (Go+JVM); rc_ui 174, desktop 9, mobile 22; `flutter analyze` temiz; `installer\build.ps1` uçtan uca (son kodla yeniden derlendi); `flutter build apk --debug` ✅; `--release` anahtar olmadığı için beklendiği gibi açıklamayla durur. Bağımsız inceleme (`main...phase-7-packaging`) 7 önemli bulgu verdi; hepsi doğrulandı ve düzeltildi (aşağıda).
 
 ## Gözden Geçirme
+
+### Bağımsız inceleme (2026-12-21, `main...phase-7-packaging`)
+
+| # | Bulgu | Düzeltme |
+|---|---|---|
+| 1 | Ekran yayını başlarken bağlantı koparsa süren isteğin kapanma hatası `interrupted`'ı `error` ile eziyor, yeniden bağlanınca yayın başlamıyordu | Başlatma kuşak numarası; kopma/durdurma süren denemeyi geçersiz kılar (testli) |
+| 2 | Kotlin `waitFree` hedefi `withTimeoutOrNull` içinde ayırıyordu; zaman aşımı dönüşten hemen önce tetiklenirse hedef kalıcı kilitli kalırdı | Ayırma kilit altında, zaman aşımı yalnız beklemeyi sarar |
+| 3 | Silinmek üzere işaretli servis `OpenService`'te başarılı göründüğünden `install` yeniden denemeye ulaşmadan kod 6 dönüyordu | Doğrudan `CreateService`; `SERVICE_EXISTS` → 6, işaretli → yeniden dene / 4 (testli) |
+| 4 | Kurulum iptal edilir ya da yarıda kalırsa kaldırılan servis geri kurulmuyordu | Eski servisin `ImagePath`'i okunur; `ssPostInstall`'a ulaşılmadıysa `DeinitializeSetup` geri kurar (elle denenecek) |
+| 5 | Kontrol oturumu yeniden bağlandıktan sonra kopan aktarım hiç kendiliğinden sürmüyordu | Bağlantı ayaktaysa 2 sn sonra bir kez sürer (testli) |
+| 6 | WebSocket'te canlılık yoklaması yoktu; sessiz kopma dakikalarca fark edilmiyor, yeniden bağlanma başlamıyordu | Kumanda 10 sn aralıkla ping; pong gelmezse kapanır (yarı açık TCP testi; iki ajanın pong verdiği birlikte çalışma testi) |
+| 7 | Kopma sonrası yeniden başlatma, ajan eski yayını tutarken `busy` alıp düşüyordu | Yalnız kopma sonrası başlatmada `busy` için 2 sn arayla 20 sn yeniden deneme (testli). Alternatif (ajanın aynı kumandaya yayını devretmesi) iki ajanı ve protokolü değiştireceği için yapılmadı |
+
+### Kullanıcıyı bekleyenler
+
+- **Task 1 Step 1–2:** fare kayması yeniden üretimi (ikinci monitör), `screen.log` ile kök neden.
+- **Task 5 Step 2–3:** imza anahtarının üretimi ve `key.properties` (kılavuz §8); sonra `flutter build apk --release`, `apksigner verify`; telefonda debug uygulamayı kaldırıp imzalı APK'yı kurma ve yeniden eşleştirme.
+- **Task 9:** kurulum paketi + imzalı APK ile mobil veri ve Tailscale üzerinden uçtan uca deneme (çoklu adres, otomatik yeniden bağlanma, ping ile sessiz kopma, aktarım sürdürme dahil) ve ölçümler.
+- **Kurulum iptali (bulgu 4):** kurulumu başlatıp dosya kopyalanırken iptal edince servisin yine çalıştığı denetlenir.
+- **Task 10 Step 1'in release APK kısmı ve Step 3:** yukarıdakiler bitince faz kapanış commit'i; merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
+

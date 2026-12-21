@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2, 3, 4, 6, 7, 8 tamam; Task 5 imza anahtarı kullanıcıda) |
+| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2–4, 6–8 ve bağımsız inceleme tamam; Task 1, 5, 9 ve kapanış kullanıcıyı bekliyor) |
 | Aktif branch | `phase-7-packaging` |
 | Son güncelleme | 2026-12-21 |
 

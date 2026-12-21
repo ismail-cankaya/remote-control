@@ -25,3 +25,10 @@ Kumandada (`rc_ui` → `desktop-app`, `mobile-app`) cihaz paneli ajana tek kalı
 - Olumlu: kısa kopmalar kullanıcıya hissettirilmeden kapanır; ekran ve aktarım kaldığı yerden devam eder; güvenlik hataları yine durdurur.
 - Olumsuz / maliyet: `rc_ui`'de bağlantı durum makinesi büyür (yeniden bağlanıyor durumu, sağlayıcıların yeniden kurulması); test için sahte saat ve kopma senaryoları gerekir.
 - Etkilenen projeler: `packages/rc_ui` (oturum sağlayıcısı, panel, ekran görünümü, aktarımlar, l10n), `packages/rc_core` (gerekirse hata türlerinin ayrıştırılması), `desktop-app` ve `mobile-app` testleri.
+
+## Uygulama notları (2026-12-21, Faz 7 incelemesi)
+- **Kopmanın fark edilmesi:** kumanda kontrol WebSocket'inde 10 sn aralıkla ping gönderir (`RcConnection.connect(keepAlive:)`); pong gelmezse bağlantı kapanır ve yeniden bağlanma başlar. Wi-Fi düşmesi, ağ değişimi, PC'nin uykuya girmesi gibi yarı açık TCP kopmaları böylece saniyeler içinde fark edilir. Ajanlar ping'e kendiliğinden pong verir; ajan tarafında değişiklik yoktur.
+- **Ekranın yeniden başlatılması (§4):** ajan eski bağlantının yayınını ICE zaman aşımına (~10 sn) dek tutabildiğinden, kopma sonrası başlatma `busy` alırsa 2 sn arayla en çok 20 sn yeniden denenir.
+- **Aktarımlar (§5):** kontrol oturumu yeniden bağlandıktan sonra kopan aktarım da (HTTP bağlantısı kopmayı geç fark edebilir), bağlantı ayaktaysa 2 sn sonra bir kez sürer.
+- **Birden çok adres:** eşleşmiş cihazın bilinen bütün adresleri (yerel IP, Tailscale) bağlanırken aynı anda denenir; açılan birincil olur.
+
