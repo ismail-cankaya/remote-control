@@ -114,7 +114,7 @@ class ScreenManager(
             if (!port.hasProjection()) {
                 val auto = settings.autoConsent()
                 owner.send(Event("screen.consentPending", buildJsonObject { put("auto", auto) }))
-                val w = scope.async { port.requestConsent(auto) }
+                val w = scope.async { port.requestConsent(auto, viewerName(owner)) }
                 consenting.wait = w
                 if (mutex.withLock { state !== consenting }) w.cancel()
                 val c = try {
@@ -246,6 +246,9 @@ class ScreenManager(
             port.projectionRevoked.first()
             end(s, "projection_revoked")
         }
+        // Kurulum sırasında (dinleyen yokken) duran projeksiyonun olayı kaçmış olabilir;
+        // dinleyici kurulduktan sonra durum bir kez denetlenir: yayın siyah görüntüyle kalmaz.
+        if (!port.hasProjection()) s.jobs += scope.launch { end(s, "projection_revoked") }
         s.jobs += scope.launch {
             delay(answerTimeoutMs)
             if (!s.connected) end(s, "error")

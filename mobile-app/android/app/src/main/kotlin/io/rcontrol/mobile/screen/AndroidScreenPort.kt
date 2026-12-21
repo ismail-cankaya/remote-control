@@ -65,9 +65,9 @@ class AndroidScreenPort(private val ctx: Context) : ScreenPort {
 
     override fun hasProjection() = ProjectionHolder.hasProjection()
 
-    override suspend fun requestConsent(auto: Boolean): Consent {
+    override suspend fun requestConsent(auto: Boolean, viewer: String): Consent {
         val r = try {
-            ProjectionHolder.requestConsent(ctx, auto) { intent ->
+            ProjectionHolder.requestConsent(ctx, auto, viewer) { intent ->
                 // Erişilebilirlik bağlıyken arka plandan etkinlik başlatmaya izin var; değilse
                 // kullanıcı bildirime dokunarak açar.
                 if (RcAccessibilityService.connected) ctx.startActivity(intent) else notifyConsent(intent)

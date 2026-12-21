@@ -67,7 +67,7 @@ class SpikeActivity : Activity() {
         scope.launch {
             delay(15_000)
             val t0 = System.currentTimeMillis()
-            val r = runCatching { ProjectionHolder.requestConsent(applicationContext, auto) }
+            val r = runCatching { ProjectionHolder.requestConsent(applicationContext, auto, "deneme") }
             write("(a) auto=$auto sonuç=${r.getOrElse { "hata: $it" }} (true=verildi, false=reddedildi, null=60 sn doldu) " +
                 "süre=${System.currentTimeMillis() - t0} ms; görülen pencereler: ${ConsentClicker.lastSeen}; " +
                 "projeksiyon=${ProjectionHolder.hasProjection()}")

@@ -72,8 +72,11 @@ interface ScreenPort {
     val projectionRevoked: Flow<Unit>
     fun hasProjection(): Boolean
 
-    /** Telefonda ekran kaydı onayı ister (en çok 60 sn); verilirse projeksiyon alınır. */
-    suspend fun requestConsent(auto: Boolean): Consent
+    /**
+     * Telefonda ekran kaydı onayı ister (en çok 60 sn); verilirse projeksiyon alınır.
+     * [viewer]: isteyen kumandanın adı (otomatik onay günlüğü).
+     */
+    suspend fun requestConsent(auto: Boolean, viewer: String): Consent
 
     /** [viewer]: bildirimde gösterilen kumanda adı. */
     suspend fun open(q: Quality, size: DisplaySize, viewer: String, l: StreamListener): MediaSession
@@ -91,6 +94,8 @@ fun interface GestureSink {
 /** Telefondaki ekran paylaşımı ayarları (ADR-0013, ADR-0031); ikisi de varsayılan kapalı. */
 interface ScreenSettings {
     fun keepSharing(): Boolean
+
+    /** Otomatik onay gerçekten verilebilir mi (ayar açık ve uygulanabilir: erişilebilirlik bağlı). */
     fun autoConsent(): Boolean
 
     companion object {

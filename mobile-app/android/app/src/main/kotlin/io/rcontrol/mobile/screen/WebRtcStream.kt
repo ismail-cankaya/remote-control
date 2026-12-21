@@ -66,6 +66,9 @@ class WebRtcStream private constructor(
         runCatching { capturer.stopCapture() }
         runCatching { capturer.dispose() }
         runCatching { channel.unregisterObserver() }
+        // DataChannel'ın yerel nesnesi PeerConnection.dispose ile silinmez: ayrıca kapatılır.
+        runCatching { channel.close() }
+        runCatching { channel.dispose() }
         runCatching { pc.close() }
         runCatching { pc.dispose() }
         runCatching { source.dispose() }
@@ -127,6 +130,7 @@ class WebRtcStream private constructor(
             val source = f.createVideoSource(true)
             val helper = SurfaceTextureHelper.create("rc-capture", e.eglBaseContext)
             val capturer = RcScreenCapturer(dpi)
+            var dc: DataChannel? = null
             try {
                 capturer.initialize(helper, ctx, source.capturerObserver)
                 capturer.startCapture(size.width, size.height, FPS)
@@ -136,8 +140,9 @@ class WebRtcStream private constructor(
                     RtpTransceiver.RtpTransceiverInit(RtpTransceiver.RtpTransceiverDirection.SEND_ONLY, listOf("rc")),
                 )
                 applyBitrate(tr, q)
-                val dc = pc.createDataChannel("input", DataChannel.Init().apply { ordered = true })
-                dc.registerObserver(object : DataChannel.Observer {
+                val ch = pc.createDataChannel("input", DataChannel.Init().apply { ordered = true })
+                dc = ch
+                ch.registerObserver(object : DataChannel.Observer {
                     override fun onBufferedAmountChange(previous: Long) = Unit
                     override fun onStateChange() = Unit
                     override fun onMessage(b: DataChannel.Buffer) {
@@ -151,9 +156,16 @@ class WebRtcStream private constructor(
                 pc.await { o -> setLocalDescription(o, offer) }
                 withTimeoutOrNull(GATHER_TIMEOUT_MS) { gathered.await() }
                 val sdp = pc.localDescription?.description ?: offer.description
-                return WebRtcStream(pc, source, helper, capturer, tr, dc, encoderName, sdp, size)
+                return WebRtcStream(pc, source, helper, capturer, tr, ch, encoderName, sdp, size)
             } catch (t: Throwable) {
                 runCatching { capturer.stopCapture() }
+                runCatching { capturer.dispose() }
+                dc?.let { c ->
+                    runCatching { c.unregisterObserver() }
+                    runCatching { c.close() }
+                    runCatching { c.dispose() }
+                }
+                runCatching { pc.close() }
                 runCatching { pc.dispose() }
                 runCatching { source.dispose() }
                 runCatching { helper.dispose() }

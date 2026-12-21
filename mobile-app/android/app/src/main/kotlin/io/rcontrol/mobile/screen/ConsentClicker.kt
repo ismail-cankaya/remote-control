@@ -21,12 +21,17 @@ object ConsentClicker {
     @Volatile
     private var armedUntil = 0L
 
+    @Volatile
+    private var viewer = ""
+
     /** Deneme günlüğü: kurulu pencerede görülen paket/sınıf ve sonuç. */
     @Volatile
     var lastSeen: String = ""
         private set
 
-    fun arm(untilMs: Long) {
+    /** [viewer]: onayı isteyen kumanda (günlük). */
+    fun arm(untilMs: Long, viewer: String) {
+        this.viewer = viewer
         armedUntil = untilMs
         lastSeen = ""
     }
@@ -54,8 +59,9 @@ object ConsentClicker {
         val btn = find(root) ?: return
         if (btn.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
             disarm()
-            lastSeen += "tıklandı:${btn.text};"
-            Log.i(TAG, "ekran kaydı onayı otomatik verildi ($pkg)")
+            val at = java.time.Instant.now()
+            lastSeen += "tıklandı:${btn.text}@$at;"
+            Log.i(TAG, "ekran kaydı onayı otomatik verildi: kumanda=$viewer zaman=$at paket=$pkg")
         }
     }
 

@@ -24,7 +24,7 @@ class FakeScreenPort : ScreenPort {
     override val projectionRevoked: Flow<Unit> = emptyFlow()
     override fun hasProjection() = projection
 
-    override suspend fun requestConsent(auto: Boolean): Consent {
+    override suspend fun requestConsent(auto: Boolean, viewer: String): Consent {
         delay(200)
         projection = true
         return Consent.GRANTED

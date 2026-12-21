@@ -34,5 +34,6 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
 
     override fun keepSharing() = keepSharingEnabled
 
-    override fun autoConsent() = autoConsentEnabled
+    /** Otomatik onay yalnız erişilebilirlik hizmeti bağlıyken verilebilir (basacak olan o). */
+    override fun autoConsent() = autoConsentEnabled && RcAccessibilityService.connected
 }

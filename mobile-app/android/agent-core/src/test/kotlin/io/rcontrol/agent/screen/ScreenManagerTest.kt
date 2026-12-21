@@ -56,13 +56,17 @@ class FakePort : ScreenPort {
     var consent = CompletableDeferred<Consent>()
     var session: FakeSession? = null
     var listener: StreamListener? = null
+    var onOpen: (() -> Unit)? = null
 
     override fun displaySize() = display
     override val displayChanges get() = displayFlow
     override val projectionRevoked get() = revokedFlow
     override fun hasProjection() = projection
 
-    override suspend fun requestConsent(auto: Boolean): Consent {
+    var consentViewer: String? = null
+
+    override suspend fun requestConsent(auto: Boolean, viewer: String): Consent {
+        consentViewer = viewer
         calls += "consent:$auto"
         val r = try {
             consent.await()
@@ -77,6 +81,7 @@ class FakePort : ScreenPort {
     override suspend fun open(q: Quality, size: DisplaySize, viewer: String, l: StreamListener): MediaSession {
         calls += "open:${q.wire}:${size.width}x${size.height}:$viewer"
         listener = l
+        onOpen?.invoke()
         return FakeSession(size, calls).also { session = it }
     }
 
@@ -142,6 +147,7 @@ class ScreenManagerTest {
         runCurrent()
         assertEquals(listOf("awake:true", "consent:true"), port.calls.toList())
         assertEquals("true", o.event("screen.consentPending").data!!["auto"]!!.jsonPrimitive.content)
+        assertEquals("Masaüstü", port.consentViewer, "otomatik onay günlüğü için kumanda adı")
         port.consent.complete(Consent.GRANTED)
         val res = r.await()
         assertEquals("open:medium:864x1920:Masaüstü", port.calls.last())
@@ -389,6 +395,23 @@ class ScreenManagerTest {
             release.countDown()
             scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
         }
+    }
+
+    @Test
+    fun projectionLostDuringSetupEndsStream() = runTest {
+        // Projeksiyon kurulum sırasında (open sürerken) durursa olayı dinleyen henüz yoktur;
+        // yayın siyah görüntüyle kalmamalı.
+        port.projection = true
+        port.onOpen = {
+            port.projection = false
+            port.revokedFlow.tryEmit(Unit) // dinleyen yok: kaybolur
+        }
+        val m = manager()
+        val o = Owner()
+        started(m, o)
+        runCurrent()
+        assertEquals("projection_revoked", o.event("screen.stopped").data!!["reason"]!!.jsonPrimitive.content)
+        assertTrue(port.session!!.closed)
     }
 
     @Test

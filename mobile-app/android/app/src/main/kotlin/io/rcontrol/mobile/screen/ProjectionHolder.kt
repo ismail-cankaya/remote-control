@@ -56,20 +56,21 @@ object ProjectionHolder {
 
     /**
      * Onay ister ve en çok [timeoutMs] bekler. [auto] ise onay penceresine erişilebilirlik
-     * hizmeti 10 sn içinde basar (ADR-0031). Verilirse projeksiyon alınır. [show], [ConsentActivity]
+     * hizmeti 10 sn içinde basar (ADR-0031); günlüğe [viewer] (isteyen kumanda) yazılır. Verilirse projeksiyon alınır. [show], [ConsentActivity]
      * niyetini gösterir (varsayılan: doğrudan başlatır; arka plandan başlatılamıyorsa bildirim).
      * @return true: verildi; false: reddedildi; null: süre doldu.
      */
     suspend fun requestConsent(
         ctx: Context,
         auto: Boolean,
+        viewer: String,
         timeoutMs: Long = 60_000,
         show: (Intent) -> Unit = { ctx.startActivity(it) },
     ): Boolean? {
         val d = CompletableDeferred<Pair<Int, Intent?>>()
         pending = d
         val until = System.currentTimeMillis() + 10_000
-        if (auto) ConsentClicker.arm(until)
+        if (auto) ConsentClicker.arm(until, viewer)
         show(Intent(ctx, ConsentActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
         val r = try {
             withTimeoutOrNull(timeoutMs) { d.await() }
