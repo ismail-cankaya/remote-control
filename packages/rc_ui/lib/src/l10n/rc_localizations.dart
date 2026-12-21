@@ -250,7 +250,7 @@ abstract class RcLocalizations {
   /// Ajan kapalı/ağ yok
   ///
   /// In tr, this message translates to:
-  /// **'Cihaza ulaşılamadı'**
+  /// **'Cihaza ulaşılamadı. Cihazın açık olduğunu, aynı ağda ya da VPN\'de bulunduğunu ve uygulamanın çalıştığını denetleyin.'**
   String get errUnreachable;
 
   /// Sertifika parmak izi sabitlenenle uyuşmadı
@@ -262,49 +262,49 @@ abstract class RcLocalizations {
   /// Ajan token'ı reddetti
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazla eşleştirme iptal edilmiş'**
+  /// **'Bu cihazla eşleşme iptal edilmiş. Cihazı listeden kaldırıp yeniden eşleştirin.'**
   String get errRevoked;
 
   /// SAS taahhüdü uyuşmadı
   ///
   /// In tr, this message translates to:
-  /// **'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir'**
+  /// **'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.'**
   String get errCommitment;
 
   /// unauthorized (kalan deneme yok)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleştirme reddedildi veya kodun süresi doldu'**
+  /// **'Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir eşleştirme kodu oluşturup yeniden deneyin.'**
   String get errRejected;
 
-  /// unavailable
+  /// unavailable (eşleştirme sırasında)
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz şu an başka bir eşleştirmeyle meşgul'**
+  /// **'Cihaz şu an başka bir eşleştirmeyle meşgul. Biraz bekleyip yeniden deneyin.'**
   String get errBusy;
 
   /// İstek zaman aşımı
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz yanıt vermedi'**
+  /// **'Cihaz zamanında yanıt vermedi. Bağlantınızı denetleyip yeniden deneyin.'**
   String get errTimeout;
 
   /// Bağlantı beklenmedik şekilde kapandı
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı koptu'**
+  /// **'Bağlantı koptu. Yeniden bağlanmayı deneyin.'**
   String get errClosed;
 
   /// QR içeriği eşleştirme URI'si değil
   ///
   /// In tr, this message translates to:
-  /// **'Geçersiz QR kodu'**
+  /// **'Geçersiz QR kodu. Cihazın eşleştirme ekranındaki kodu okutun.'**
   String get errInvalidQr;
 
   /// Diğer hatalar
   ///
   /// In tr, this message translates to:
-  /// **'Beklenmeyen bir hata oluştu'**
+  /// **'Beklenmeyen bir hata oluştu. Yeniden deneyin; sürerse uygulamayı yeniden başlatın.'**
   String get errUnexpected;
 
   /// Yanlış kod; kalan deneme hakkı
@@ -370,7 +370,7 @@ abstract class RcLocalizations {
   /// Yerel yönetim kanalına bağlanılamadı
   ///
   /// In tr, this message translates to:
-  /// **'Servis çalışmıyor veya bu kullanıcının yetkisi yok'**
+  /// **'Arka plan servisine bağlanılamadı: servis çalışmıyor ya da bu Windows kullanıcısının yetkisi yok. PC\'yi yeniden başlatın; düzelmezse uygulamayı yeniden kurun.'**
   String get serviceUnavailable;
 
   /// Servise yeniden bağlanma düğmesi
@@ -817,10 +817,70 @@ abstract class RcLocalizations {
   /// **'Kaldır'**
   String get removeAction;
 
+  /// RcPairingException(protocol)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme beklenmedik biçimde bitti. Yeniden deneyin; sürerse iki uygulamayı da güncelleyin.'**
+  String get errPairingFailed;
+
+  /// unauthorized (eşleştirme dışında)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz bu kumandayı artık tanımıyor (eşleşme kaldırılmış). Cihazı listeden kaldırıp yeniden eşleştirin.'**
+  String get errNotPaired;
+
+  /// unsupported_version
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazdaki uygulama bu sürümle konuşamıyor. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
+  String get errVersion;
+
+  /// invalid_message / invalid_params / unknown_method
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz isteği anlamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
+  String get errBadRequest;
+
+  /// permission_denied (ajan açıklaması yoksa)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz bu işleme izin vermedi. Gerekli izni cihazda verip yeniden deneyin.'**
+  String get errPermission;
+
+  /// not_found (ajan açıklaması yoksa)
+  ///
+  /// In tr, this message translates to:
+  /// **'İstenen öğe cihazda bulunamadı; silinmiş ya da taşınmış olabilir. Listeyi yenileyin.'**
+  String get errNotFound;
+
+  /// conflict (ajan açıklaması yoksa)
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem başka bir işlemle çakıştı ya da aynı adla bir öğe var. Biraz bekleyip yeniden deneyin.'**
+  String get errConflict;
+
+  /// unavailable (eşleştirme dışında)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz bu işlemi şu an yapamıyor. Biraz sonra yeniden deneyin.'**
+  String get errUnavailable;
+
+  /// unavailable + no_session
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de oturum açmış kullanıcı yok. Bu işlem için PC\'de bir kullanıcının oturum açması gerekiyor.'**
+  String get errNoSession;
+
+  /// internal (ajan açıklaması yoksa)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazda bir hata oluştu. Yeniden deneyin; sürerse cihazdaki uygulamayı yeniden başlatın.'**
+  String get errInternal;
+
   /// Ajan yanıtı beklenen biçimde değil
   ///
   /// In tr, this message translates to:
-  /// **'Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.'**
+  /// **'Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
   String get errProtocol;
 
   /// Cihazlar ekranındaki menü düğmesi

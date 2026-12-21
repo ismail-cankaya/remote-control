@@ -34,7 +34,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      find.text('Servis çalışmıyor veya bu kullanıcının yetkisi yok'),
+      find.textContaining('Arka plan servisine bağlanılamadı'),
       findsOneWidget,
     );
     await t.tap(find.text('Yeniden dene'));

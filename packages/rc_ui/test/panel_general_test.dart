@@ -134,7 +134,7 @@ void main() {
     await t.tap(find.text('İptal et'));
     await t.pump();
     await t.pump();
-    expect(find.text('Cihaz yanıt vermedi'), findsOneWidget);
+    expect(find.textContaining('Cihaz zamanında yanıt vermedi'), findsOneWidget);
     // Snackbar kuyruğundaki sonraki mesajlar da yanıltıcı olmamalı.
     final seen = <String>{};
     for (var i = 0; i < 12; i++) {
@@ -285,7 +285,7 @@ void main() {
         openError: const RcUnreachableException('192.168.1.20', 47800),
       ),
     );
-    expect(find.text('Cihaza ulaşılamadı'), findsOneWidget);
+    expect(find.textContaining('Cihaza ulaşılamadı'), findsOneWidget);
     gw.openError = null;
     await t.tap(find.text('Yeniden bağlan'));
     await settle(t);
@@ -359,7 +359,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
     await settle(t);
-    expect(find.text('Cihaza ulaşılamadı'), findsOneWidget);
+    expect(find.textContaining('Cihaza ulaşılamadı'), findsOneWidget);
     expect(find.text('Yeniden bağlan'), findsOneWidget);
   });
 
@@ -370,7 +370,7 @@ void main() {
       store: store,
       gateway: FakeGateway(openError: const RcPairingException('revoked')),
     );
-    expect(find.text('Bu cihazla eşleştirme iptal edilmiş'), findsOneWidget);
+    expect(find.textContaining('Bu cihazla eşleşme iptal edilmiş'), findsOneWidget);
     await t.tap(find.widgetWithText(OutlinedButton, 'Cihazı kaldır'));
     await settle(t);
     await t.tap(find.widgetWithText(FilledButton, 'Kaldır'));

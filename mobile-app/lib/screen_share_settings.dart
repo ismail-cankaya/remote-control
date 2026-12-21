@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'agent_channel_gateway.dart';
@@ -57,11 +56,11 @@ class _ScreenShareSettingsCardState
     } catch (e) {
       if (!mounted) return;
       setState(() => _s = before);
-      final msg = e is RcRemoteException ? e.message : '$e';
+      final l10n = RcLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            RcLocalizations.of(context).screenSettingSaveFailed(msg),
+            l10n.screenSettingSaveFailed(describeActionError(l10n, e)),
           ),
         ),
       );

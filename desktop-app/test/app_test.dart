@@ -72,7 +72,7 @@ void main() {
       await t.tap(find.text('Bu cihaz'));
       await t.pumpAndSettle();
       expect(
-        find.text('Servis çalışmıyor veya bu kullanıcının yetkisi yok'),
+        find.textContaining('Arka plan servisine bağlanılamadı'),
         findsOneWidget,
       );
     },
@@ -161,7 +161,7 @@ void main() {
     await t.tap(find.text('Çalışma Masası PC'));
     await t.pumpAndSettle();
     expect(find.byType(DevicePanelScreen), findsOneWidget);
-    expect(find.text('Cihaza ulaşılamadı'), findsOneWidget);
+    expect(find.textContaining('Cihaza ulaşılamadı'), findsOneWidget);
     expect(find.text('Yeniden bağlan'), findsOneWidget);
   });
 

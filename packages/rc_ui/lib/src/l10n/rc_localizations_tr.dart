@@ -89,36 +89,43 @@ class RcLocalizationsTr extends RcLocalizations {
   String get removeDevice => 'Cihazı kaldır';
 
   @override
-  String get errUnreachable => 'Cihaza ulaşılamadı';
+  String get errUnreachable =>
+      'Cihaza ulaşılamadı. Cihazın açık olduğunu, aynı ağda ya da VPN\'de bulunduğunu ve uygulamanın çalıştığını denetleyin.';
 
   @override
   String get errIdentityChanged =>
       'Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.';
 
   @override
-  String get errRevoked => 'Bu cihazla eşleştirme iptal edilmiş';
+  String get errRevoked =>
+      'Bu cihazla eşleşme iptal edilmiş. Cihazı listeden kaldırıp yeniden eşleştirin.';
 
   @override
   String get errCommitment =>
-      'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir';
+      'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.';
 
   @override
-  String get errRejected => 'Eşleştirme reddedildi veya kodun süresi doldu';
+  String get errRejected =>
+      'Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir eşleştirme kodu oluşturup yeniden deneyin.';
 
   @override
-  String get errBusy => 'Cihaz şu an başka bir eşleştirmeyle meşgul';
+  String get errBusy =>
+      'Cihaz şu an başka bir eşleştirmeyle meşgul. Biraz bekleyip yeniden deneyin.';
 
   @override
-  String get errTimeout => 'Cihaz yanıt vermedi';
+  String get errTimeout =>
+      'Cihaz zamanında yanıt vermedi. Bağlantınızı denetleyip yeniden deneyin.';
 
   @override
-  String get errClosed => 'Bağlantı koptu';
+  String get errClosed => 'Bağlantı koptu. Yeniden bağlanmayı deneyin.';
 
   @override
-  String get errInvalidQr => 'Geçersiz QR kodu';
+  String get errInvalidQr =>
+      'Geçersiz QR kodu. Cihazın eşleştirme ekranındaki kodu okutun.';
 
   @override
-  String get errUnexpected => 'Beklenmeyen bir hata oluştu';
+  String get errUnexpected =>
+      'Beklenmeyen bir hata oluştu. Yeniden deneyin; sürerse uygulamayı yeniden başlatın.';
 
   @override
   String errWrongCode(int remaining) {
@@ -155,7 +162,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get serviceUnavailable =>
-      'Servis çalışmıyor veya bu kullanıcının yetkisi yok';
+      'Arka plan servisine bağlanılamadı: servis çalışmıyor ya da bu Windows kullanıcısının yetkisi yok. PC\'yi yeniden başlatın; düzelmezse uygulamayı yeniden kurun.';
 
   @override
   String get serviceRetry => 'Yeniden dene';
@@ -418,8 +425,48 @@ class RcLocalizationsTr extends RcLocalizations {
   String get removeAction => 'Kaldır';
 
   @override
+  String get errPairingFailed =>
+      'Eşleştirme beklenmedik biçimde bitti. Yeniden deneyin; sürerse iki uygulamayı da güncelleyin.';
+
+  @override
+  String get errNotPaired =>
+      'Cihaz bu kumandayı artık tanımıyor (eşleşme kaldırılmış). Cihazı listeden kaldırıp yeniden eşleştirin.';
+
+  @override
+  String get errVersion =>
+      'Cihazdaki uygulama bu sürümle konuşamıyor. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
+
+  @override
+  String get errBadRequest =>
+      'Cihaz isteği anlamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
+
+  @override
+  String get errPermission =>
+      'Cihaz bu işleme izin vermedi. Gerekli izni cihazda verip yeniden deneyin.';
+
+  @override
+  String get errNotFound =>
+      'İstenen öğe cihazda bulunamadı; silinmiş ya da taşınmış olabilir. Listeyi yenileyin.';
+
+  @override
+  String get errConflict =>
+      'İşlem başka bir işlemle çakıştı ya da aynı adla bir öğe var. Biraz bekleyip yeniden deneyin.';
+
+  @override
+  String get errUnavailable =>
+      'Cihaz bu işlemi şu an yapamıyor. Biraz sonra yeniden deneyin.';
+
+  @override
+  String get errNoSession =>
+      'PC\'de oturum açmış kullanıcı yok. Bu işlem için PC\'de bir kullanıcının oturum açması gerekiyor.';
+
+  @override
+  String get errInternal =>
+      'Cihazda bir hata oluştu. Yeniden deneyin; sürerse cihazdaki uygulamayı yeniden başlatın.';
+
+  @override
   String get errProtocol =>
-      'Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.';
+      'Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
 
   @override
   String get menuTooltip => 'Menü';

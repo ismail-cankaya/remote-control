@@ -104,7 +104,7 @@
   "@removeDevice": {
     "description": "Eşleşmiş cihazı listeden silme"
   },
-  "errUnreachable": "Cihaza ulaşılamadı",
+  "errUnreachable": "Cihaza ulaşılamadı. Cihazın açık olduğunu, aynı ağda ya da VPN'de bulunduğunu ve uygulamanın çalıştığını denetleyin.",
   "@errUnreachable": {
     "description": "Ajan kapalı/ağ yok"
   },
@@ -112,35 +112,35 @@
   "@errIdentityChanged": {
     "description": "Sertifika parmak izi sabitlenenle uyuşmadı"
   },
-  "errRevoked": "Bu cihazla eşleştirme iptal edilmiş",
+  "errRevoked": "Bu cihazla eşleşme iptal edilmiş. Cihazı listeden kaldırıp yeniden eşleştirin.",
   "@errRevoked": {
     "description": "Ajan token'ı reddetti"
   },
-  "errCommitment": "Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir",
+  "errCommitment": "Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.",
   "@errCommitment": {
     "description": "SAS taahhüdü uyuşmadı"
   },
-  "errRejected": "Eşleştirme reddedildi veya kodun süresi doldu",
+  "errRejected": "Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir eşleştirme kodu oluşturup yeniden deneyin.",
   "@errRejected": {
     "description": "unauthorized (kalan deneme yok)"
   },
-  "errBusy": "Cihaz şu an başka bir eşleştirmeyle meşgul",
+  "errBusy": "Cihaz şu an başka bir eşleştirmeyle meşgul. Biraz bekleyip yeniden deneyin.",
   "@errBusy": {
-    "description": "unavailable"
+    "description": "unavailable (eşleştirme sırasında)"
   },
-  "errTimeout": "Cihaz yanıt vermedi",
+  "errTimeout": "Cihaz zamanında yanıt vermedi. Bağlantınızı denetleyip yeniden deneyin.",
   "@errTimeout": {
     "description": "İstek zaman aşımı"
   },
-  "errClosed": "Bağlantı koptu",
+  "errClosed": "Bağlantı koptu. Yeniden bağlanmayı deneyin.",
   "@errClosed": {
     "description": "Bağlantı beklenmedik şekilde kapandı"
   },
-  "errInvalidQr": "Geçersiz QR kodu",
+  "errInvalidQr": "Geçersiz QR kodu. Cihazın eşleştirme ekranındaki kodu okutun.",
   "@errInvalidQr": {
     "description": "QR içeriği eşleştirme URI'si değil"
   },
-  "errUnexpected": "Beklenmeyen bir hata oluştu",
+  "errUnexpected": "Beklenmeyen bir hata oluştu. Yeniden deneyin; sürerse uygulamayı yeniden başlatın.",
   "@errUnexpected": {
     "description": "Diğer hatalar"
   },
@@ -189,7 +189,7 @@
   "@back": {
     "description": "Onay penceresinde vazgeçme"
   },
-  "serviceUnavailable": "Servis çalışmıyor veya bu kullanıcının yetkisi yok",
+  "serviceUnavailable": "Arka plan servisine bağlanılamadı: servis çalışmıyor ya da bu Windows kullanıcısının yetkisi yok. PC'yi yeniden başlatın; düzelmezse uygulamayı yeniden kurun.",
   "@serviceUnavailable": {
     "description": "Yerel yönetim kanalına bağlanılamadı"
   },
@@ -592,7 +592,47 @@
   "@removeAction": {
     "description": "Kaldırma onay düğmesi"
   },
-  "errProtocol": "Cihazın yanıtı anlaşılamadı. Uygulamaları güncelleyin.",
+  "errPairingFailed": "Eşleştirme beklenmedik biçimde bitti. Yeniden deneyin; sürerse iki uygulamayı da güncelleyin.",
+  "@errPairingFailed": {
+    "description": "RcPairingException(protocol)"
+  },
+  "errNotPaired": "Cihaz bu kumandayı artık tanımıyor (eşleşme kaldırılmış). Cihazı listeden kaldırıp yeniden eşleştirin.",
+  "@errNotPaired": {
+    "description": "unauthorized (eşleştirme dışında)"
+  },
+  "errVersion": "Cihazdaki uygulama bu sürümle konuşamıyor. İki taraftaki uygulamayı da aynı sürüme güncelleyin.",
+  "@errVersion": {
+    "description": "unsupported_version"
+  },
+  "errBadRequest": "Cihaz isteği anlamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.",
+  "@errBadRequest": {
+    "description": "invalid_message / invalid_params / unknown_method"
+  },
+  "errPermission": "Cihaz bu işleme izin vermedi. Gerekli izni cihazda verip yeniden deneyin.",
+  "@errPermission": {
+    "description": "permission_denied (ajan açıklaması yoksa)"
+  },
+  "errNotFound": "İstenen öğe cihazda bulunamadı; silinmiş ya da taşınmış olabilir. Listeyi yenileyin.",
+  "@errNotFound": {
+    "description": "not_found (ajan açıklaması yoksa)"
+  },
+  "errConflict": "İşlem başka bir işlemle çakıştı ya da aynı adla bir öğe var. Biraz bekleyip yeniden deneyin.",
+  "@errConflict": {
+    "description": "conflict (ajan açıklaması yoksa)"
+  },
+  "errUnavailable": "Cihaz bu işlemi şu an yapamıyor. Biraz sonra yeniden deneyin.",
+  "@errUnavailable": {
+    "description": "unavailable (eşleştirme dışında)"
+  },
+  "errNoSession": "PC'de oturum açmış kullanıcı yok. Bu işlem için PC'de bir kullanıcının oturum açması gerekiyor.",
+  "@errNoSession": {
+    "description": "unavailable + no_session"
+  },
+  "errInternal": "Cihazda bir hata oluştu. Yeniden deneyin; sürerse cihazdaki uygulamayı yeniden başlatın.",
+  "@errInternal": {
+    "description": "internal (ajan açıklaması yoksa)"
+  },
+  "errProtocol": "Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.",
   "@errProtocol": {
     "description": "Ajan yanıtı beklenen biçimde değil"
   },

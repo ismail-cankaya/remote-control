@@ -41,7 +41,7 @@ class _SasDialogState extends State<_SasDialog> {
       if (mounted) {
         setState(() {
           _waiting = false;
-          _error = describeError(RcLocalizations.of(context), e);
+          _error = describePairingError(RcLocalizations.of(context), e);
         });
       }
     }
