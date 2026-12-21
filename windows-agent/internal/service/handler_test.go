@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"golang.org/x/sys/windows/svc"
+
+	"remotecontrol/windows-agent/internal/version"
 )
 
 func runHandler(t *testing.T, worker Worker, send func(chan<- svc.ChangeRequest)) (exitCode uint32, logs string, states []svc.State) {
@@ -57,7 +59,7 @@ func TestHandlerStopCancelsWorker(t *testing.T) {
 	if code != 0 {
 		t.Errorf("çıkış kodu = %d, want 0", code)
 	}
-	for _, want := range []string{"servis başladı", "version=0.1.0", "servis durdu"} {
+	for _, want := range []string{"servis başladı", "version=" + version.Version, "servis durdu"} {
 		if !strings.Contains(logs, want) {
 			t.Errorf("loglarda %q yok:\n%s", want, logs)
 		}

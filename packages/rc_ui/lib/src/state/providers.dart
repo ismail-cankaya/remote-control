@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../version.dart';
 import 'agent_discovery.dart';
 import 'agent_gateway.dart';
 import 'paired_agent_store.dart';
@@ -23,7 +24,7 @@ final clientDescriptionProvider = Provider<ClientDescription>(
   (ref) => ClientDescription(
     name: Platform.isAndroid ? 'Telefonum' : Platform.localHostname,
     platform: Platform.isAndroid ? 'android' : 'windows',
-    appVersion: '0.1.0',
+    appVersion: rcAppVersion,
   ),
 );
 
