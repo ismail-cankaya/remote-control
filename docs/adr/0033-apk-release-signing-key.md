@@ -15,6 +15,8 @@
 5. **Geçiş:** telefondaki mevcut (hata ayıklama imzalı) kurulumun üstüne sürüm APK'sı kurulamaz; bir kez kaldırıp kurmak ve eşleştirmeyi yenilemek gerekir. Kılavuzda anlatılır.
 6. **Dağıtım biçimi:** tek evrensel APK (`flutter build apk --release`); ABI'ye bölmek gerekmiyor.
 
+7. **Küçültme (uygulamada eklendi, 2026-12-21):** release derlemesinde R8 küçültmesi kapalı. Ajan çekirdeğindeki Ktor/Netty isteğe bağlı sınıflara (HTTP/3, tcnative) başvurduğu için R8 derlemeyi durduruyor; yansıma ve JNI kullanan bu kütüphaneler ile WebRTC için kural yazmak çalışma anında kırılma riski taşıyor. Bedeli daha büyük APK (~132 MB evrensel).
+
 ## Değerlendirilen Alternatifler
 - **Hata ayıklama anahtarıyla devam:** makine değişince ya da anahtar silinince güncelleme kırılır; "imzalı APK" kabul ölçütünü karşılamaz.
 - **Şifrelenmiş anahtar deposunu repoya koymak:** yedek kolaylaşır, ama sızma riski ve depo herkese açılırsa saldırı yüzeyi; kişisel proje için repo dışı + yedek yeterli.
