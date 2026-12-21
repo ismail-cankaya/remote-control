@@ -390,6 +390,14 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String reconnectingAttempt(int n) {
+    return 'Yeniden bağlanıyor… ($n. deneme)';
+  }
+
+  @override
+  String get retryNow => 'Şimdi dene';
+
+  @override
   String get reconnect => 'Yeniden bağlan';
 
   @override

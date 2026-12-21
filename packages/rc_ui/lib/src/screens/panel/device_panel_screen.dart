@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/panel_providers.dart';
 import '../../state/providers.dart';
+import '../../state/reconnect.dart';
 import '../../screen/screen_tab.dart';
 import '../error_text.dart';
 import 'files_tab.dart';
@@ -13,9 +14,35 @@ import 'panel_common.dart';
 import 'processes_tab.dart';
 
 /// Eşleşmiş bir ajanın kontrol paneli (Genel, Ekran, İşlemler, Dosyalar; bağlantı panel açıkken kalır).
-class DevicePanelScreen extends ConsumerWidget {
+class DevicePanelScreen extends ConsumerStatefulWidget {
   const DevicePanelScreen({super.key, required this.agent});
   final PairedAgent agent;
+
+  @override
+  ConsumerState<DevicePanelScreen> createState() => _DevicePanelScreenState();
+}
+
+class _DevicePanelScreenState extends ConsumerState<DevicePanelScreen> {
+  // Uygulama ön plana dönünce bekleyen yeniden bağlanma hemen denenir (ADR-0034 §2).
+  late final _lifecycle = AppLifecycleListener(
+    onResume: () => ref
+        .read(agentSessionProvider(widget.agent.deviceId).notifier)
+        .retryNow(),
+  );
+
+  PairedAgent get agent => widget.agent;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final l10n = RcLocalizations.of(context);
@@ -33,9 +60,10 @@ class DevicePanelScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final session = ref.watch(agentSessionProvider(agent.deviceId));
+    final link = ref.watch(linkStatusProvider(agent.deviceId));
     final connected = session is AsyncData;
     final caps = connected
         ? ref.watch(capabilitiesProvider(agent.deviceId)).value
@@ -69,13 +97,26 @@ class DevicePanelScreen extends ConsumerWidget {
           bottom: connected ? TabBar(tabs: tabs) : null,
         ),
         body: switch (session) {
-          AsyncData() => TabBarView(
+          AsyncData() => Column(
             children: [
-              GeneralTab(agent: agent),
-              if (showScreen) ScreenTab(deviceId: agent.deviceId),
-              if (showProcesses)
-                ProcessesTab(deviceId: agent.deviceId, caps: caps),
-              if (showFiles) FilesTab(agent: agent, caps: caps),
+              if (link.reconnecting)
+                _ReconnectBanner(
+                  attempt: link.attempt,
+                  onRetry: () => ref
+                      .read(agentSessionProvider(agent.deviceId).notifier)
+                      .retryNow(),
+                ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    GeneralTab(agent: agent),
+                    if (showScreen) ScreenTab(deviceId: agent.deviceId),
+                    if (showProcesses)
+                      ProcessesTab(deviceId: agent.deviceId, caps: caps),
+                    if (showFiles) FilesTab(agent: agent, caps: caps),
+                  ],
+                ),
+              ),
             ],
           ),
           AsyncError(:final error) => _ErrorView(
@@ -91,6 +132,42 @@ class DevicePanelScreen extends ConsumerWidget {
           ),
           _ => const Center(child: CircularProgressIndicator()),
         },
+      ),
+    );
+  }
+}
+
+/// Bağlantı koptuğunda panelin üstünde: deneme sayısı ve "Şimdi dene".
+class _ReconnectBanner extends StatelessWidget {
+  const _ReconnectBanner({required this.attempt, required this.onRetry});
+  final int attempt;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.reconnectingAttempt(attempt),
+                style: TextStyle(color: scheme.onSecondaryContainer),
+              ),
+            ),
+            TextButton(onPressed: onRetry, child: Text(l10n.retryNow)),
+          ],
+        ),
       ),
     );
   }

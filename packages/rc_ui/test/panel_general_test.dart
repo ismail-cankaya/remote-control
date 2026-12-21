@@ -278,13 +278,15 @@ void main() {
     expect(s.sysCalls, after);
   });
 
-  testWidgets('connection lost shows reconnect', (t) async {
-    final s1 = FakeAgentSession();
-    final s2 = FakeAgentSession();
-    final gw = await open(t, gateway: FakeGateway(sessions: [s1, s2]));
-    s1.drop();
-    await settle(t);
-    expect(find.text('Bağlantı koptu'), findsOneWidget);
+  testWidgets('failed first connect reconnects on button', (t) async {
+    final gw = await open(
+      t,
+      gateway: FakeGateway(
+        openError: const RcUnreachableException('192.168.1.20', 47800),
+      ),
+    );
+    expect(find.text('Cihaza ulaşılamadı'), findsOneWidget);
+    gw.openError = null;
     await t.tap(find.text('Yeniden bağlan'));
     await settle(t);
     expect(gw.openCalls, 2);

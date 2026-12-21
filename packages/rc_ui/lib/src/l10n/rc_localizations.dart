@@ -769,6 +769,18 @@ abstract class RcLocalizations {
   /// **'{minutes} dk'**
   String uptimeMinutes(int minutes);
 
+  /// Bağlantı kopunca panelin üstündeki şerit; n deneme sayısı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden bağlanıyor… ({n}. deneme)'**
+  String reconnectingAttempt(int n);
+
+  /// Yeniden bağlanma beklemesini atlayıp hemen deneme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi dene'**
+  String get retryNow;
+
   /// Kopan bağlantıyı yeniden kurma düğmesi
   ///
   /// In tr, this message translates to:

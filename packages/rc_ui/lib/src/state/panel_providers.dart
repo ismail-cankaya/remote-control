@@ -5,38 +5,106 @@ import 'package:rc_core/rc_core.dart';
 
 import 'agent_session.dart';
 import 'providers.dart';
+import 'reconnect.dart';
 
 /// Sistem bilgisi yoklama aralığı (panel görünürken).
 const kSystemInfoInterval = Duration(seconds: 3);
 
-/// Panel açıkken ajana tek kalıcı bağlantı. Bağlantı koparsa hata durumuna geçer
-/// ([RcConnectionClosedException]); [reconnect] yeniden bağlanır. Hatalar otomatik
-/// yeniden denenmez (parmak izi uyuşmazlığında yeniden bağlanmak uyarıyı gizler).
+/// Panel açıkken ajana tek kalıcı bağlantı. Kurulu bağlantı koparsa ya da yeniden kurulurken
+/// geçici bir hata alınırsa ([isTransient]) artan aralıklarla kendiliğinden yeniden bağlanır
+/// (ADR-0034); bu sırada durum son oturumda kalır (panel son bilinen içeriği gösterir) ve
+/// [linkStatusProvider] deneme sayısını verir. Kalıcı hatada (parmak izi, iptal, yetki) hata
+/// durumuna geçer ve denemez. İlk açılışın hatası da hata ekranındadır ([reconnect] ile denenir).
 class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   AgentSessionNotifier(this.deviceId);
   final String deviceId;
 
+  AgentSession? _current;
+  Timer? _retry;
+  var _attempt = 0;
+  var _opening = false;
+  late LinkStatusNotifier _link;
+
   @override
   Future<AgentSession> build() async {
-    final agents = await ref.read(pairedAgentsProvider.future);
-    final a = agents.firstWhere((x) => x.deviceId == deviceId);
-    final s = await ref.read(agentGatewayProvider).open(a);
+    // Şerit durumu oturum yaşadıkça yaşar (yalnız bu sağlayıcı yazar).
+    _link = ref.watch(linkStatusProvider(deviceId).notifier);
+    ref.onDispose(() {
+      _retry?.cancel();
+      _retry = null;
+      _current?.close();
+      _current = null;
+    });
+    _attempt = 0;
+    final s = await _open();
     if (!ref.mounted) {
       await s.close();
       throw const RcConnectionClosedException();
     }
-    ref.onDispose(s.close);
-    s.done.then((_) {
-      if (ref.mounted && identical(state.value, s)) {
-        state = AsyncError(
-          const RcConnectionClosedException(),
-          StackTrace.current,
-        );
-      }
-    });
+    _adopt(s);
     return s;
   }
 
+  Future<AgentSession> _open() async {
+    final agents = await ref.read(pairedAgentsProvider.future);
+    final a = agents.firstWhere((x) => x.deviceId == deviceId);
+    return ref.read(agentGatewayProvider).open(a);
+  }
+
+  void _adopt(AgentSession s) {
+    _current = s;
+    s.done.then((_) {
+      if (ref.mounted && identical(_current, s)) _schedule();
+    });
+  }
+
+  void _schedule() {
+    _attempt++;
+    _link.set(LinkStatus(_attempt));
+    _retry?.cancel();
+    _retry = Timer(ref.read(reconnectDelayProvider)(_attempt), _tryNow);
+  }
+
+  /// Bekleyen yeniden bağlanma denemesini hemen yapar ("Şimdi dene", ön plana dönüş).
+  void retryNow() {
+    final t = _retry;
+    if (t == null) return;
+    t.cancel();
+    _tryNow();
+  }
+
+  Future<void> _tryNow() async {
+    _retry = null;
+    if (_opening) return;
+    _opening = true;
+    try {
+      final s = await _open();
+      if (!ref.mounted) {
+        await s.close();
+        return;
+      }
+      final old = _current;
+      _adopt(s);
+      old?.close();
+      _attempt = 0;
+      _link.set(LinkStatus.up);
+      state = AsyncData(s);
+    } catch (e, st) {
+      if (!ref.mounted) return;
+      if (isTransient(e)) {
+        _schedule();
+      } else {
+        _link.set(LinkStatus.up);
+        _current?.close();
+        _current = null;
+        state = AsyncError(e, st);
+      }
+    } finally {
+      _opening = false;
+    }
+  }
+
+  /// Hata ekranındaki "Yeniden bağlan": bağlantıyı baştan kurar.
   void reconnect() => ref.invalidateSelf();
 }
 
@@ -77,7 +145,10 @@ final capabilitiesProvider = StreamProvider.autoDispose
 final systemInfoProvider = StreamProvider.autoDispose
     .family<SystemInfo, String>((ref, deviceId) {
       final s = ref.watch(agentSessionProvider(deviceId)).value;
-      if (s == null) return const Stream.empty();
+      // Yeniden bağlanırken kopan oturum yoklanmaz; son bilgi ekranda kalır.
+      if (s == null || ref.watch(linkStatusProvider(deviceId)).reconnecting) {
+        return const Stream.empty();
+      }
       final c = StreamController<SystemInfo>();
       var busy = false;
       Future<void> tick() async {

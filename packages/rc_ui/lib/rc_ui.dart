@@ -30,5 +30,6 @@ export 'src/state/files_providers.dart';
 export 'src/state/paired_agent_store.dart';
 export 'src/state/panel_providers.dart';
 export 'src/state/providers.dart';
+export 'src/state/reconnect.dart';
 export 'src/state/transfers.dart';
 export 'src/theme.dart';

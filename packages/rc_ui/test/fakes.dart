@@ -611,7 +611,9 @@ class FakeGateway implements AgentGateway {
     this.sas,
   }) : sessions = sessions ?? [FakeAgentSession()];
   final List<FakeAgentSession> sessions;
-  final Object? openError;
+
+  /// Değiştirilebilir: yeniden bağlanma testleri denemeler arasında hatayı değiştirir.
+  Object? openError;
   final Duration openDelay;
   final SasSession? sas;
   var openCalls = 0;
@@ -776,6 +778,10 @@ Widget app(
       downloadSinkProvider.overrideWithValue(downloadSink),
     if (uploadSource != null)
       uploadSourceProvider.overrideWithValue(uploadSource),
+    // Yeniden bağlanma beklemesi sapmasız: 1, 2, 4, … sn (testler belirli).
+    reconnectDelayProvider.overrideWithValue(
+      (n) => reconnectDelay(n, jitter: 0.5),
+    ),
     filePrefsStoreProvider.overrideWithValue(filePrefs ?? FakeFilePrefs()),
     pairedAgentStoreProvider.overrideWithValue(store ?? FakeStore()),
     agentDiscoveryProvider.overrideWithValue(discovery ?? FakeDiscovery()),

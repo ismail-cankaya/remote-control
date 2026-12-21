@@ -550,6 +550,19 @@
       }
     }
   },
+  "reconnectingAttempt": "Yeniden bağlanıyor… ({n}. deneme)",
+  "@reconnectingAttempt": {
+    "description": "Bağlantı kopunca panelin üstündeki şerit; n deneme sayısı",
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "retryNow": "Şimdi dene",
+  "@retryNow": {
+    "description": "Yeniden bağlanma beklemesini atlayıp hemen deneme düğmesi"
+  },
   "reconnect": "Yeniden bağlan",
   "@reconnect": {
     "description": "Kopan bağlantıyı yeniden kurma düğmesi"
