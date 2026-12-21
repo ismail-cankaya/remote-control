@@ -331,3 +331,4 @@
 | 2026-12-21 | Faz 6 / Fare kayması teşhisi | Ekran yardımcısı teşhis loglaması: yayın monitörü, DXGI bağdaştırıcı/çıkış/DPI listesi, sanal ekran, tıklama hedefi ↔ gerçek imleç; `Mapper.ReleaseAll` hata döner ve loglanır |
 | 2026-12-21 | Faz 7 / Task 2 | Ekran yardımcısı kapanışta önce tuşları bırakır, sonra yakalamayı durdurur; ICE `disconnected`'da `releaseAll` |
 | 2026-12-21 | Faz 7 / Task 3 | `internal/version` `0.7.0`; `version_test.go` sürümü `desktop-app`/`mobile-app` `pubspec.yaml` ve rc_ui `rcAppVersion` ile karşılaştırır. Kurulum paketi derlemesi `installer/build.ps1` (ajan betiğini çağırır) |
+| 2026-12-21 | Faz 7 / Task 4 | `rc-service` `exitCode` (kurulum paketiyle sözleşme: 3 kurulu değil, 4 işaretli, 5 yönetici, 6 zaten kurulu); `service.retryWhile`: `Install` işaretli kayıtta yeniden dener, `Uninstall` kaydın kalkmasını bekler. Kurulum paketi `installer/remote-control.iss` |
