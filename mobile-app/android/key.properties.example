@@ -1,0 +1,6 @@
+# Sürüm APK imzası (ADR-0033). Bu dosyayı key.properties adıyla kopyalayıp doldurun.
+# key.properties git'e girmez; anahtar deposu repo dışında durur. "~" kullanıcı klasörüdür.
+storeFile=~/.rc-keys/rc-release.jks
+storePassword=
+keyAlias=rc-release
+keyPassword=
