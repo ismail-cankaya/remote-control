@@ -5,6 +5,10 @@ build/
 *.exe
 *.log
 
+# Kurulum paketi derleme çıktıları
+installer/stage/
+installer/dist/
+
 # IDE
 .idea/
 
