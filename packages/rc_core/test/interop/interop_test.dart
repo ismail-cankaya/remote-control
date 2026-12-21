@@ -517,6 +517,50 @@ void agentTests(AgentKind kind) {
     });
   }
 
+  test(
+    'kopan kumanda yeniden bağlanınca yayını yeniden başlatabilir (ADR-0034)',
+    () async {
+      const who = ClientIdentity(
+        clientId: 'interop-reconnect',
+        name: 'Yeniden Bağlanan',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      final admin = await AdminClient.connect(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      await admin.close();
+      final paired = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        who,
+      );
+
+      // Yayın sürerken bağlantı kopar.
+      final c1 = await connectPaired(paired, who);
+      await ScreenClient(c1).start(quality: ScreenQuality.high, monitor: 0);
+      await c1.close();
+      await c1.done;
+
+      // Kumanda hemen yeniden bağlanır: kimlik aynı, yayın "meşgul" almadan yeniden başlar.
+      final c2 = await connectPaired(paired, who);
+      expect((await deviceInfo(c2)).deviceId, ready['deviceId']);
+      final screen = ScreenClient(c2);
+      final offer = await screen.start(quality: ScreenQuality.high, monitor: 0);
+      expect(offer.sdp, contains('m=video'));
+      await screen.stop();
+      await c2.close();
+    },
+  );
+
   test('yanlış parmak izi ile bağlantı reddedilir', () async {
     await expectLater(
       RcConnection.connect(
