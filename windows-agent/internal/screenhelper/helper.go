@@ -203,12 +203,14 @@ func (h *Helper) Run(ctx context.Context) error {
 	}
 }
 
+// shutdown önce girişi kapatır (kuyruk boşalır, basılı tuşlar bırakılır), sonra yakalamayı
+// durdurur: FFmpeg'in durması takılır da servis yardımcıyı öldürürse PC'de tuş basılı kalmaz.
 func (h *Helper) shutdown() {
+	h.stop()
+	<-h.inDone
 	h.mu.Lock()
 	h.stopCaptureLocked()
 	h.mu.Unlock()
-	h.stop()
-	<-h.inDone
 }
 
 func (h *Helper) poll() {
