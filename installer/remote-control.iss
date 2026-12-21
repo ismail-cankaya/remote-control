@@ -89,6 +89,40 @@ begin
   Result := Verb + '-MpPreference -ExclusionPath ''' + ExpandConstant('{app}') + '''';
 end;
 
+var
+  // PrepareToInstall'da kaldırılan servisin exe'si; kurulum ssPostInstall'a ulaşmadan
+  // biterse (iptal, kopyalama hatası) servis bununla geri kurulur.
+  OldServiceExe: String;
+  ServiceRemoved: Boolean;
+  ServiceReplaced: Boolean;
+
+// Kayıtlı servisin exe yolu (ImagePath: "C:\...\rc-service.exe" run); yoksa ''.
+function ServiceImagePath(): String;
+var
+  Raw: String;
+  P: Integer;
+begin
+  Result := '';
+  if not RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Services\RemoteControlAgent', 'ImagePath', Raw) then
+    Exit;
+  Raw := Trim(Raw);
+  if (Length(Raw) > 0) and (Raw[1] = '"') then
+  begin
+    Delete(Raw, 1, 1);
+    P := Pos('"', Raw);
+    if P > 0 then
+      Result := Copy(Raw, 1, P - 1);
+  end
+  else
+  begin
+    P := Pos(' ', Raw);
+    if P > 0 then
+      Result := Copy(Raw, 1, P - 1)
+    else
+      Result := Raw;
+  end;
+end;
+
 // Kurulu servis (geliştirme klasöründen kurulmuş olsa da) dosyalar kopyalanmadan kaldırılır;
 // eşleşmeler ve kimlik %ProgramData%'da olduğu için korunur.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -96,10 +130,28 @@ var
   Code: Integer;
 begin
   Result := '';
+  OldServiceExe := ServiceImagePath();
   ExtractTemporaryFile('rc-service.exe');
   Code := RunService(ExpandConstant('{tmp}\rc-service.exe'), 'uninstall');
-  if (Code <> 0) and (Code <> 3) then
+  if Code = 0 then
+    ServiceRemoved := True
+  else if Code <> 3 then
     Result := 'Kurulu Remote Control servisi kaldırılamadı. ' + ServiceMessage(Code);
+end;
+
+// Kurulum iptal edildi ya da yarıda kaldıysa (Inno dosyaları geri alır, servis kaydını
+// almaz) kaldırılan servis eski exe'siyle geri kurulur: uzaktan yönetilen PC erişilemez kalmasın.
+procedure DeinitializeSetup();
+var
+  Code: Integer;
+begin
+  if ServiceRemoved and not ServiceReplaced and (OldServiceExe <> '') and FileExists(OldServiceExe) then
+  begin
+    Code := RunService(OldServiceExe, 'install');
+    if Code <> 0 then
+      SuppressibleMsgBox('Kurulum tamamlanmadı ve önceki Remote Control servisi geri kurulamadı. ' +
+        ServiceMessage(Code), mbError, MB_OK, IDOK);
+  end;
 end;
 
 procedure ApplyDefender();
@@ -131,6 +183,8 @@ begin
   begin
     // İstisna servis başlamadan: Defender ilk çalıştırmada engellemesin.
     ApplyDefender();
+    // Dosyalar yerinde; bundan sonra eski servis geri kurulmaz (yeni exe kurulur).
+    ServiceReplaced := True;
     Code := RunService(ExpandConstant('{app}\rc-service.exe'), 'install');
     if Code <> 0 then
       SuppressibleMsgBox('Remote Control servisi kurulamadı. ' + ServiceMessage(Code), mbError, MB_OK, IDOK);
