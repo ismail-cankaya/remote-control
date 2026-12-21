@@ -39,10 +39,10 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - [ ] **Step 3:** Düzeltme testle (`fix(windows-agent): …`), ardından kullanıcı aynı denemeyi tekrarlar.
 
 ### Task 2: Ekran yardımcısı sağlamlaştırma (ertelenen bulgular)
-- [ ] **Step 1:** Kapanışta önce giriş kapanır ve `ReleaseAll`, sonra yakalama durur (test: yakalama takılsa da tuşlar bırakılır).
-- [ ] **Step 2:** ICE `disconnected` olunca yardımcıya `releaseAll` (yayın sürer).
-- [ ] **Step 3:** `rc_ui`: kip değişince ve ekran görünümü kapanınca süren sürükleme bırakılır; dokunma zamanlayıcısı yalnız son parmak kalkınca durur.
-- [ ] **Step 4:** Faz 6'nın ertelenen küçük bulguları (yukarıdaki liste) tek tek; değmeyenler gerekçesiyle "kapsam dışı" işaretlenir.
+- [x] **Step 1:** Kapanışta önce giriş kapanır ve `ReleaseAll`, sonra yakalama durur (test: yakalama takılsa da tuşlar bırakılır).
+- [x] **Step 2:** ICE `disconnected` olunca yardımcıya `releaseAll` (yayın sürer).
+- [x] **Step 3:** `rc_ui`: kip değişince ve ekran görünümü kapanınca süren sürükleme bırakılır; dokunma zamanlayıcısı yalnız son parmak kalkınca durur (incelemede etkisiz çıktı: ikinci parmak değince uzun basma zaten kapalı; değiştirilmedi).
+- [x] **Step 4:** Faz 6'nın ertelenen küçük bulguları (yukarıdaki liste) tek tek; değmeyenler gerekçesiyle "kapsam dışı" işaretlenir.
 
 ### Task 3: Sürüm tek kaynak ve derleme betikleri
 - [ ] **Step 1:** Ajan sürümü (`internal/version`) ile `desktop-app`/`mobile-app` `pubspec.yaml` sürümleri `0.7.0`'a; uyuşmazlığı yakalayan küçük test/betik denetimi.
@@ -87,5 +87,7 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 ## İlerleme Notları
 
 - **2026-12-21 — Faz başladı.** Faz 6 `test` ve `main`'e merge edildi (yerelde; push bu ağda GitHub'a TLS bağlantısı kesildiği için yapılamadı). `phase-7-packaging` `main`'den açıldı. ADR-0032–0034 kullanıcı onayıyla kabul edildi. Inno Setup'ın winget kurulumu aynı nedenle başarısız oldu (indirme GitHub'dan).
+
+- **2026-12-21 — Task 2 tamam.** Commit'ler: `66c0634` (kapanışta önce `ReleaseAll`), `58e5517` (ICE `disconnected` → `releaseAll`), `710f5c1` (rc_ui: kip değişimi/Durdur/arka plan sürüklemeyi bırakır), `d9082da` (aynı boyutlu ekran olayı yok sayılır), `95ca341` (`end` ile giriş döngüsü yarışı — gerçek iş parçacıklı testle yeniden üretildi), `ea9d661` (kurulumda projeksiyon kaybı, otomatik onay yalnız erişilebilirlik bağlıyken, onay günlüğünde kumanda/zaman, DataChannel kapatma). Doğrulama: Go `screen`, `screenhelper`; `agent-core` 226 test; rc_ui 145, desktop 9, mobile 22 test; `flutter analyze` temiz; birlikte çalışma 10/10; `flutter build apk --debug` ✅. Uygulama modülündeki (`app`) değişikliklerin birim testi yok (Robolectric yok); derleme ve elle demoda doğrulanacak.
 
 ## Gözden Geçirme
