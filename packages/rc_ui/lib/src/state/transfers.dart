@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import 'providers.dart';
+import 'reconnect.dart';
 
 /// Süren bir aktarım (`rc_core` [Transfer] üzerinde ince katman; testler sahtesini verir).
 abstract class TransferHandle {
@@ -272,6 +273,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   static const _progressInterval = Duration(milliseconds: 100);
 
   final _handles = <int, TransferHandle>{};
+  final _autoTimers = <int, Timer>{};
   var _nextId = 1;
 
   @override
@@ -279,6 +281,9 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     ref.onDispose(() {
       for (final h in _handles.values) {
         h.cancel();
+      }
+      for (final t in _autoTimers.values) {
+        t.cancel();
       }
     });
     return const [];
@@ -343,7 +348,6 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   /// Duraklatılmış veya hatalı aktarımı yeniden kuyruğa alır.
   void resume(int id) => _resume(id, auto: false);
 
-  /// Ajana yeniden bağlanınca: kopma yüzünden duraklayan aktarımları bir kez sürdürür.
   /// Aktarım başlarken ajanın **güncel** kaydı: panel bağlanırken birincil adres
   /// değişmiş olabilir (ör. evdeki IP'den Tailscale'e); eski adrese gidilmez.
   PairedAgent _agentOf(TransferItem t) =>
@@ -354,12 +358,31 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
           .firstOrNull ??
       t.agent;
 
+  /// Ajana yeniden bağlanınca: kopma yüzünden duraklayan aktarımları bir kez sürdürür.
   void resumeInterrupted(String deviceId) {
     for (final t in state) {
       if (t.deviceId == deviceId && t.interrupted && !t.autoResumed) {
         _resume(t.id, auto: true);
       }
     }
+  }
+
+  /// Aktarımın HTTP bağlantısı kopmayı kontrol oturumundan geç fark edebilir (TCP zaman
+  /// aşımı): oturum çoktan yeniden bağlanmış, [resumeInterrupted] çağrılmış olur. O yüzden
+  /// kopma yüzünden duraklayan aktarım, bağlantı ayaktaysa kısa beklemeyle bir kez
+  /// sürdürülür. Yeniden bağlanma sürüyorsa bırakılır: bağlanınca [resumeInterrupted] sürdürür.
+  void _scheduleAutoResume(int id) {
+    final t = _get(id);
+    if (t == null || !t.interrupted || t.autoResumed) return;
+    _autoTimers.remove(id)?.cancel();
+    _autoTimers[id] = Timer(ref.read(transferAutoResumeDelayProvider), () {
+      _autoTimers.remove(id);
+      if (!ref.mounted) return;
+      final x = _get(id);
+      if (x == null || !x.interrupted || x.autoResumed) return;
+      if (ref.read(linkStatusProvider(x.deviceId)).reconnecting) return;
+      _resume(id, auto: true);
+    });
   }
 
   void _resume(int id, {required bool auto}) {
@@ -571,12 +594,19 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
           _ => x.copyWith(status: TransferStatus.failed, etag: etag, error: e),
         },
       );
+      _scheduleAutoResume(id);
     } finally {
       _handles.remove(id);
       if (ref.mounted) _pump();
     }
   }
 }
+
+/// Bağlantı ayaktayken kopma yüzünden duraklayan aktarımın kendiliğinden sürdürülmeden
+/// önceki beklemesi (testlerde kısaltılır).
+final transferAutoResumeDelayProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 2),
+);
 
 final transfersProvider =
     NotifierProvider<TransfersNotifier, List<TransferItem>>(

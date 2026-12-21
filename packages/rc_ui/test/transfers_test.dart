@@ -313,4 +313,71 @@ void main() {
       expect(gw.hosts, ['100.64.0.7:47800']);
     },
   );
+
+  group('bağlantı ayaktayken geç kopan aktarım', () {
+    late ProviderContainer c3;
+    setUp(() {
+      c3 = ProviderContainer(
+        overrides: [
+          transferGatewayProvider.overrideWithValue(gw),
+          downloadSinkProvider.overrideWithValue(sink),
+          pairedAgentStoreProvider.overrideWithValue(store),
+          agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+          transferAutoResumeDelayProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      addTearDown(c3.dispose);
+    });
+    TransfersNotifier n3() => c3.read(transfersProvider.notifier);
+    TransferItem item3(int id) =>
+        c3.read(transfersProvider).firstWhere((t) => t.id == id);
+    Future<void> wait() =>
+        Future<void>.delayed(const Duration(milliseconds: 60));
+
+    test('kısa beklemeyle bir kez sürer', () async {
+      final id = n3().download(pc, r'C:\a.txt', entry);
+      await flush();
+      gw.handles.single.fail(const RcConnectionClosedException());
+      await flush();
+      expect(item3(id).status, TransferStatus.paused);
+      await wait();
+      expect(gw.handles, hasLength(2));
+      expect(item3(id).status, TransferStatus.running);
+      // Yine koparsa ikinci kez kendiliğinden sürmez.
+      gw.handles.last.fail(const RcConnectionClosedException());
+      await wait();
+      expect(gw.handles, hasLength(2));
+      expect(item3(id).status, TransferStatus.paused);
+    });
+
+    test(
+      'yeniden bağlanma sürerken beklenir (resumeInterrupted sürdürür)',
+      () async {
+        // Panel açık ve bağlantı yeniden kuruluyor: şerit durumu dinleniyor.
+        final sub = c3.listen(linkStatusProvider('pc-1'), (_, _) {});
+        addTearDown(sub.close);
+        c3.read(linkStatusProvider('pc-1').notifier).set(const LinkStatus(1));
+        final id = n3().download(pc, r'C:\a.txt', entry);
+        await flush();
+        gw.handles.single.fail(const RcConnectionClosedException());
+        await wait();
+        expect(gw.handles, hasLength(1));
+        expect(item3(id).status, TransferStatus.paused);
+        n3().resumeInterrupted('pc-1');
+        await flush();
+        expect(gw.handles, hasLength(2));
+      },
+    );
+
+    test('kullanıcı duraklattıysa ve diğer hatalarda sürmez', () async {
+      final id = n3().download(pc, r'C:\a.txt', entry);
+      await flush();
+      n3().cancel(id);
+      await wait();
+      expect(gw.handles, hasLength(1));
+      expect(item3(id).status, TransferStatus.paused);
+    });
+  });
 }
