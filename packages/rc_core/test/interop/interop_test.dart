@@ -572,6 +572,20 @@ void agentTests(AgentKind kind) {
     );
   });
 
+  // Kumanda sessiz kopmayı ping/pong ile fark eder (ADR-0034); ajan pong vermezse
+  // canlı bağlantı da kapanırdı.
+  test('ajan ping\'e pong verir: boştaki bağlantı açık kalır', () async {
+    final c = await RcConnection.connect(
+      host: '127.0.0.1',
+      port: port(),
+      pinnedFingerprint: ready['fingerprint'] as String,
+      keepAlive: const Duration(milliseconds: 150),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    expect(c.isClosed, isFalse);
+    await c.close();
+  });
+
   test('dosyalar: fs.*, kesilip devam eden indirme ve yükleme', () async {
     final admin = await AdminClient.connect(
       port: ready['adminPort'] as int,

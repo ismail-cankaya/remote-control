@@ -28,17 +28,26 @@ class RcConnection {
 
   final RpcChannel _ch;
 
+  /// Varsayılan canlılık yoklaması aralığı ([connect]).
+  static const defaultKeepAlive = Duration(seconds: 10);
+
   /// Ajanın TLS sertifikasının SHA-256(DER) parmak izi (64 küçük harf hex).
   final String peerFingerprint;
 
   /// [pinnedFingerprint] verilirse yalnız o sertifika kabul edilir ([RcPinMismatchException]);
   /// verilmezse her sertifika kabul edilir ve [peerFingerprint] kaydedilir (SAS ile doğrulanır).
   /// Güvenilir kök sertifika kullanılmaz: CA imzalı bir sertifika da parmak izi denetiminden geçer.
+  ///
+  /// [keepAlive]: bu aralıkla ping gönderilir; aralık içinde pong gelmezse bağlantı
+  /// kapanır ve [done] tamamlanır. Wi-Fi düşmesi, ağ değişimi, PC'nin uykuya girmesi
+  /// gibi sessiz kopmalar (yarı açık TCP) böylece saniyeler içinde fark edilir ve
+  /// kumanda yeniden bağlanır (ADR-0034). Ajanlar ping'e kendiliğinden pong verir.
   static Future<RcConnection> connect({
     required String host,
     required int port,
     String? pinnedFingerprint,
     Duration timeout = const Duration(seconds: 10),
+    Duration keepAlive = defaultKeepAlive,
   }) async {
     String? seen;
     final client = pinnedHttpClient(
@@ -52,6 +61,7 @@ class RcConnection {
         'wss://$h:$port/ws',
         customClient: client,
       ).timeout(timeout);
+      ws.pingInterval = keepAlive;
       return RcConnection._(RpcChannel(ws), seen!);
     } catch (e) {
       if (pinnedFingerprint != null &&

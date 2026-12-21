@@ -185,23 +185,29 @@ void main() {
     expect(er.method, ElevationMethod.prompt);
   });
 
-  test('Android olayları: onay bekleniyor, döndürme; 75 sn başlatma sınırı', () async {
-    final got = <ScreenEvent>[];
-    final sub = screen.events.listen(got.add);
-    final c = agent.conns.single;
-    for (final name in ['screen_consent_pending_event', 'screen_resized_event']) {
-      final v = vector(name);
-      c.event(v['event']! as String, v['data']! as Map<String, Object?>);
-    }
-    c.event('screen.consentPending', {});
-    c.event('screen.resized', {'width': 'x'}); // bozuk: yok sayılır
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    await sub.cancel();
-    expect(got, hasLength(3));
-    expect((got[0] as ScreenConsentPending).auto, isTrue);
-    final r = got[1] as ScreenResized;
-    expect([r.width, r.height], [1920, 864]);
-    expect((got[2] as ScreenConsentPending).auto, isFalse);
-    expect(ScreenClient.startTimeout, const Duration(seconds: 75));
-  });
+  test(
+    'Android olayları: onay bekleniyor, döndürme; 75 sn başlatma sınırı',
+    () async {
+      final got = <ScreenEvent>[];
+      final sub = screen.events.listen(got.add);
+      final c = agent.conns.single;
+      for (final name in [
+        'screen_consent_pending_event',
+        'screen_resized_event',
+      ]) {
+        final v = vector(name);
+        c.event(v['event']! as String, v['data']! as Map<String, Object?>);
+      }
+      c.event('screen.consentPending', {});
+      c.event('screen.resized', {'width': 'x'}); // bozuk: yok sayılır
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await sub.cancel();
+      expect(got, hasLength(3));
+      expect((got[0] as ScreenConsentPending).auto, isTrue);
+      final r = got[1] as ScreenResized;
+      expect([r.width, r.height], [1920, 864]);
+      expect((got[2] as ScreenConsentPending).auto, isFalse);
+      expect(ScreenClient.startTimeout, const Duration(seconds: 75));
+    },
+  );
 }
