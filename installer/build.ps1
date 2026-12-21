@@ -56,6 +56,6 @@ $iscc = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { throw "Inno Setup 6 (ISCC.exe) bulunamadı: winget install --id JRSoftware.InnoSetup -e" }
 New-Item -ItemType Directory -Force $dist | Out-Null
-& $iscc "/DAppVersion=$version" "/DStageDir=$stage" "/O$dist" $iss
+& $iscc /Q "/DAppVersion=$version" "/DStageDir=$stage" "/O$dist" $iss
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Kurulum paketi: $(Join-Path $dist "RemoteControl-Setup-$version.exe")"
