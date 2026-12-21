@@ -3,26 +3,26 @@
 | | |
 |---|---|
 | **Branch** | `phase-6-android-screen` |
-| **Durum** | 🚧 Devam ediyor — Task 2–11 tamam, son inceleme düzeltildi; telefon denemesi (Task 1) ve elle demo (Task 12) bekleniyor |
+| **Durum** | ✅ Tamamlandı — elle demo tamam (2026-12-21), `test` ve `main`'e merge edildi |
 | **Projeler** | `mobile-app`, `desktop-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
 Telefon ekranını PC'de canlı görmek ve fare/klavye ile kontrol etmek.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] MediaProjection → MediaCodec H.264 → WebRTC; ekran döndürmede çözünürlük güncelleniyor.
-- [ ] "Telefonda onay bekleniyor" durumu kumandada gösteriliyor.
-- [ ] "Ekran paylaşımını açık tut" ayarı (varsayılan kapalı) iki moda göre doğru çalışıyor.
-- [ ] Erişilebilirlik `dispatchGesture` ile dokunma, uzun basma, kaydırma, sürükleme; odaktaki alana metin yazma.
-- [ ] Yan çubuk: geri / ana ekran / son uygulamalar / bildirimler / kilitle.
+- [x] MediaProjection → MediaCodec H.264 → WebRTC; ekran döndürmede çözünürlük güncelleniyor.
+- [x] "Telefonda onay bekleniyor" durumu kumandada gösteriliyor.
+- [x] "Ekran paylaşımını açık tut" ayarı (varsayılan kapalı) iki moda göre doğru çalışıyor.
+- [x] Erişilebilirlik `dispatchGesture` ile dokunma, uzun basma, kaydırma, sürükleme; odaktaki alana metin yazma.
+- [x] Yan çubuk: geri / ana ekran / son uygulamalar / bildirimler / kilitle.
 
 ## Faz Başında Karara Bağlanacaklar
 | Konu | Öneri | Durum |
 |---|---|---|
 | Telefon uzakta ve kilitli (kullanıcı, 2026-12-18): "açık tut" + otomatik onay; uyandırma, PIN yayında elle; libwebrtc tek kopya (`flutter_webrtc`'nin getirdiği); `screen.consentPending`; giriş çevirisi ajanda; yan çubuk mevcut metotlarla; telefonda ilk iş deneme | [ADR-0030](../adr/0030-android-screen-streaming-and-control.md) | ✅ Kabul |
 | Onay penceresine erişilebilirlikle otomatik "Başlat": telefonda varsayılanı kapalı izin, yalnız ajanın isteğinden sonraki 10 sn | [ADR-0031](../adr/0031-android-auto-consent.md) | ✅ Kabul |
-| `flutter_webrtc` Windows'ta yazılım çözme maliyeti | Demoda ölçülür (ADR-0030 §12) | ⏳ |
-| Android gelişmiş mod (Shizuku/ADB) | Faz sonunda değerlendirilir ([rapor §8](../reports/2026-12-11-technology-and-architecture-options.md#8-açık-konular-adr-adayları)) | ⏳ |
+| `flutter_webrtc` Windows'ta yazılım çözme maliyeti | Demoda ölçülür (ADR-0030 §12) | ⏳ Ölçülmedi — Faz 7'ye devredildi |
+| Android gelişmiş mod (Shizuku/ADB) | Faz sonunda değerlendirilir ([rapor §8](../reports/2026-12-11-technology-and-architecture-options.md#8-açık-konular-adr-adayları)) | ⏸ Ertelendi (Task 12 Step 4 notu) |
 
 # Faz 6 Uygulama Planı
 
@@ -145,6 +145,8 @@ ADR-0030 §14. Sonuç bu dosyaya yazılır. Tutmayan madde kullanıcıya sorulur
 - Modify `AndroidManifest.xml`: `FOREGROUND_SERVICE_MEDIA_PROJECTION`, `WAKE_LOCK`, `ConsentActivity`; servis türü `connectedDevice|mediaProjection`. Debug manifest'e `SpikeActivity`.
 - Modify `res/xml/accessibility_service_config.xml`: `canPerformGestures="true"`, `canRetrieveWindowContent="true"`, `accessibilityEventTypes="typeWindowStateChanged"`.
 - Modify `res/values/strings.xml`: erişilebilirlik açıklaması. Yeni metin: "Uzaktan kontrol: sistem eylemleri, PC'den dokunma ve yazma, ekran kaydı onayının otomatik verilmesi (yalnız izin verildiyse)".
+
+> **Atlandı (2026-12-21):** ayrı telefon denemesi yapılmadı; aynı soruları (onay, kilit, uyandırma, kodlayıcı) Task 12 elle demosu kapsadı ve kullanıcı demonun tamam olduğunu bildirdi.
 
 - [ ] **Step 1:** Yukarıdakileri yaz; `cd mobile-app && flutter build apk --debug` başarılı.
 - [ ] **Step 2:** Kullanıcıya deneme adımlarını ver ve sonuçları al:
@@ -483,7 +485,7 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
   - Dart testleri ve analiz (rc_core, rc_ui, desktop, mobile);
   - birlikte çalışma;
   - Go `go test ./...` (protokol vektörleri).
-- [ ] **Step 2:** Kullanıcıya elle demo adımları (PC'de masaüstü uygulaması, telefon uzakta):
+- [x] **Step 2:** Kullanıcıya elle demo adımları (PC'de masaüstü uygulaması, telefon uzakta):
   1. "açık tut" kapalı + otomatik onay kapalı → "Telefonda onay bekleniyor", telefonda onay, yayın.
   2. Otomatik onay açık, telefon kilitli → uyanma, (Task 1'e göre) otomatik onay, kilit ekranında PIN'i tıklayarak gir.
   3. "açık tut" açık → yayını kapat-aç, onay sorulmuyor; bildirimden "Durdur" → PC'de "Telefonda paylaşım durduruldu".
@@ -492,14 +494,17 @@ fun shouldClick(pkg: String, nowMs: Long, armedUntilMs: Long, allowed: Set<Strin
   6. Yan çubuğun beş düğmesi.
   7. Telefonu döndür → görüntü ve dokunma doğru.
   8. Ölçüm: istatistik katmanından fps ve gecikme; Görev Yöneticisi'nde `rc_desktop.exe` CPU % (1080p, 30 fps).
-- [ ] **Step 3:** Sonuçlar "İlerleme Notları"na; kabul ölçütleri işaretlenir.
-- [ ] **Step 4:** Shizuku/ADB gelişmiş mod için kısa değerlendirme notu (karar kullanıcıya).
-- [ ] **Step 5:** Commit `docs(phase-6): faz kapanışı, gözden geçirmeye hazır`.
+- [x] **Step 3:** Sonuçlar "İlerleme Notları"na; kabul ölçütleri işaretlenir.
+- [x] **Step 4:** Shizuku/ADB gelişmiş mod için kısa değerlendirme notu (karar kullanıcıya).
+- [x] **Step 5:** Commit `docs(phase-6): faz tamamlandı, test ve main'e merge edildi` (kullanıcı demoyu onaylayıp merge'e izin verdi).
 
 ## İlerleme Notları
 
 - **2026-12-18 — Task 2–11 tamam.** Tam doğrulama: Go 26 paket, `build.ps1`, rc_core 177, rc_ui 141, desktop 9, mobile 22, agent-core 223, birlikte çalışma 10, APK debug. Telefon denemesi (Task 1 Step 2–3) ve elle demo (Task 12 Step 2–5) kullanıcıyı bekliyor.
 - **Son inceleme (Opus, tüm dal):** düzeltilenler — uzun basılı sürüklemede 60 sn'yi aşan vuruş süresi (çökme) ve ekran olay döngüsünün hataya dayanıklılığı; otomatik onayın yalnız sistem arayüzü penceresine basması; onay sırasında durdurmada bekleme iptali (eski isteğin yenisini silmemesi); ajan kapanınca projeksiyonun durması; 30 dk'yı aşan yayında uyandırma kilidinin yenilenmesi. Ertelenen küçük bulgular: yayın başında gereksiz `screen.resized`, kurulum sırasında projeksiyon kaybında siyah yayın, `end()` ile giriş döngüsü yarışı, `consentPending.auto`'nun erişilebilirliği hesaba katmaması, otomatik onay günlüğünde kumanda adı/zaman eksikliği, DataChannel `dispose` eksikliği.
 - **2026-12-21 — Faz 5 hatası incelemesi: telefondan PC kontrolünden sonra fare tıklamaları kayıyor.** Belirti: tıklamalar hem PC'nin kendi faresinde hem uzaktan kontrolde imlecin olduğu yerden başka yerde çalışıyordu; yalnız yeniden başlatma düzeltti. `screen.log`/`service.log` (18–19 Aralık, 5 yayın): hepsi temiz kapanmış (`reason=client`, yardımcı ~80 ms'de çıkmış, öldürülmemiş), giriş/masaüstü/DPI uyarısı yok → takılı tuş/düğme yolları elendi; bozulma Windows'un ekran/imleç durumunda. Şüpheli yayın 18 Aralık 23:52 (monitör 1 = ikinci monitör, yönetici onaylı); 45 sn sonra telefondan yeniden başlatma. PC karma GPU'lu (Intel Iris Xe ekranı sürüyor, NVIDIA RTX 3070 Ti kodluyor). Teşhis loglaması eklendi; sıradaki adım ikinci monitör bağlıyken (a) yalnız izleme, (b) tıklayarak deneme ve `screen.log`'daki `ekran teşhisi`/`tıklama` satırları.
+- **2026-12-21 — Elle demo ve kapanış.** Kullanıcı Task 12 elle demosunun tamam olduğunu bildirdi ve merge'e onay verdi; ayrıntılı sonuç ve ölçüm (fps, gecikme, `rc_desktop.exe` CPU) verilmedi — ölçüm Faz 7'nin uçtan uca testine devredildi. Kabul ölçütleri bu bildirime göre işaretlendi.
+- **Shizuku/ADB gelişmiş mod değerlendirmesi:** kazancı, onay penceresini atlamak ve daha güçlü giriş (`input` komutu) olabilir; ama Android 14+'te projeksiyon onayını kaldırıp kaldırmadığı belirsiz, her yeniden başlatmada PC'den ADB/kablosuz hata ayıklama kurulumu ister ve kullanıcı için ek bir uygulama (Shizuku) demektir. Otomatik onay (ADR-0031) + "açık tut" uzaktaki kilitli telefon senaryosunu zaten karşıladığı için **öneri: ertelemek**; ihtiyaç doğarsa ayrı ADR ile ele alınır. Karar kullanıcıda.
+- **Açık konu — fare kayması (Faz 5):** PC kontrolünden sonra tıklamaların kayması teşhis aşamasında; ikinci monitörle (a) yalnız izleme, (b) tıklayarak deneme Faz 7'ye taşındı.
 
 ## Gözden Geçirme
