@@ -97,6 +97,10 @@ class ScreenViewState {
 }
 
 /// Bir cihazın ekran yayını: sinyalleşme (WebSocket) + WebRTC eşi.
+/// Kopma sonrası yeniden başlatmada `busy` için yeniden deneme aralığı ve süresi.
+const kScreenBusyRetry = Duration(seconds: 2);
+const kScreenBusyRetryFor = Duration(seconds: 20);
+
 class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   ScreenSessionNotifier(this.deviceId);
   final String deviceId;
@@ -170,11 +174,15 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       if (stale()) return;
       _session = s;
       _subs.add(s.screenEvents.listen(_onEvent));
-      final offer = await s.screenStart(
+      final offer = await _startWithRetry(
+        s,
         monitor: monitor,
         quality: quality,
         hideIndicator: hideIndicator,
+        resumed: resumed,
+        stale: stale,
       );
+      if (offer == null) return; // beklerken geçersiz oldu
       if (stale()) {
         // Görünümden çıkıldı ya da bağlantı koptu: ajanın kurduğu yayın sahipsiz kalmasın.
         unawaited(s.screenStop().catchError((Object _) {}));
@@ -196,6 +204,39 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       if (stale()) return;
       await _teardown(remote: true);
       state = state.copyWith(phase: ScreenPhase.error, error: e);
+    }
+  }
+
+  /// Kopmadan sonra yeniden başlatmada ajan eski bağlantının yayınını henüz kapatmamış
+  /// olabilir (eski bağlantı ajanda yarı açık; ICE zaman aşımı ~10 sn): `busy` gelirse
+  /// [kScreenBusyRetry] arayla en çok [kScreenBusyRetryFor] boyunca yeniden denenir.
+  /// Deneme geçersiz olursa (kopma, durdurma, görünümden çıkış) null.
+  Future<ScreenOffer?> _startWithRetry(
+    AgentSession s, {
+    required int monitor,
+    required ScreenQuality quality,
+    required bool hideIndicator,
+    required bool resumed,
+    required bool Function() stale,
+  }) async {
+    var waited = Duration.zero;
+    while (true) {
+      try {
+        return await s.screenStart(
+          monitor: monitor,
+          quality: quality,
+          hideIndicator: hideIndicator,
+        );
+      } on RcRemoteException catch (e) {
+        final retry =
+            resumed &&
+            e.reason == 'busy' &&
+            waited + kScreenBusyRetry <= kScreenBusyRetryFor;
+        if (!retry) rethrow;
+      }
+      await Future<void>.delayed(kScreenBusyRetry);
+      waited += kScreenBusyRetry;
+      if (stale()) return null;
     }
   }
 

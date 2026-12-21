@@ -515,9 +515,54 @@ void main() {
       expect(peers, hasLength(2));
     });
 
+    testWidgets('agent still busy with old stream: restart retries', (t) async {
+      await liveOnMonitor2High(t);
+      // Ajan eski bağlantının yayınını henüz kapatmadı (ICE zaman aşımı ~10 sn).
+      s2.screenStartError = const RcRemoteException('unavailable', 'Meşgul', {
+        'reason': 'busy',
+      });
+      s1.drop();
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      // settle değil: dönen gösterge pumpAndSettle'ı deneme süresinin ötesine sarar.
+      for (var i = 0; i < 5; i++) {
+        await t.pump();
+      }
+      expect(find.text('Yayın kesildi'), findsNothing);
+      expect(s2.screenCalls.where((c) => c.startsWith('start')), hasLength(1));
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+      expect(s2.screenCalls.where((c) => c.startsWith('start')), hasLength(2));
+      s2.screenStartError = null; // eski yayın kapandı
+      await t.pump(const Duration(seconds: 2));
+      await settle(t);
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    });
+
+    testWidgets('busy restart gives up after 20 s', (t) async {
+      await liveOnMonitor2High(t);
+      s2.screenStartError = const RcRemoteException('unavailable', 'Meşgul', {
+        'reason': 'busy',
+      });
+      s1.drop();
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(seconds: 2));
+      }
+      await settle(t);
+      expect(find.text('Yayın kesildi'), findsOneWidget);
+      final starts = s2.screenCalls.where((c) => c.startsWith('start')).length;
+      await t.pump(const Duration(minutes: 1));
+      expect(s2.screenCalls.where((c) => c.startsWith('start')).length, starts);
+    });
+
     testWidgets('failed restart offers manual restart', (t) async {
       await liveOnMonitor2High(t);
-      s2.screenStartError = const RcRemoteException('busy', 'Meşgul');
+      s2.screenStartError = const RcRemoteException(
+        'internal',
+        'Kodlayıcı yok',
+      );
       s1.drop();
       await t.pump();
       await t.pump(const Duration(seconds: 1));
