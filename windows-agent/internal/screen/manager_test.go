@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -523,5 +524,25 @@ func TestConnClosedDuringStartAborts(t *testing.T) {
 	r.m.beforePublish = nil
 	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
 		t.Fatalf("yeni yayın: %v", err)
+	}
+}
+
+// ICE `disconnected` (Wi-Fi koptu): `failed`'ı (~10 sn) beklemeden basılı tuşlar bırakılır,
+// yayın sürer (bağlantı geri gelebilir).
+func TestICEDisconnectedReleasesKeys(t *testing.T) {
+	r := newManagerRig(t)
+	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, false); err != nil {
+		t.Fatal(err)
+	}
+	r.m.mu.Lock()
+	a := r.m.cur
+	r.m.mu.Unlock()
+	r.m.onState(a, webrtc.PeerConnectionStateDisconnected)
+	_, notifies, _ := r.l.last().snapshot()
+	if !slices.Contains(notifies, `screen.input {"t":"releaseAll"}`) {
+		t.Fatalf("releaseAll gönderilmedi: %v", notifies)
+	}
+	if !r.m.Active() {
+		t.Fatal("disconnected yayını durdurdu")
 	}
 }

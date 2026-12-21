@@ -469,6 +469,12 @@ func (m *Manager) onState(a *active, st webrtc.PeerConnectionState) {
 		a.mu.Lock()
 		a.connected = true
 		a.mu.Unlock()
+	case webrtc.PeerConnectionStateDisconnected:
+		// Kumanda sustu (Wi-Fi koptu): `failed`'ı (~10 sn) beklemeden basılı tuşlar bırakılır;
+		// bağlantı geri gelebileceği için yayın sürer.
+		if err := a.l.Control.Notify("screen.input", map[string]string{"t": "releaseAll"}); err != nil {
+			m.d.Log.Debug("releaseAll iletilemedi", "err", err)
+		}
 	case webrtc.PeerConnectionStateFailed, webrtc.PeerConnectionStateClosed:
 		go m.stopActive(a, "ice")
 	}
