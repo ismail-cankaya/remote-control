@@ -134,7 +134,10 @@ void main() {
     await t.tap(find.text('İptal et'));
     await t.pump();
     await t.pump();
-    expect(find.textContaining('Cihaz zamanında yanıt vermedi'), findsOneWidget);
+    expect(
+      find.textContaining('Cihaz zamanında yanıt vermedi'),
+      findsOneWidget,
+    );
     // Snackbar kuyruğundaki sonraki mesajlar da yanıltıcı olmamalı.
     final seen = <String>{};
     for (var i = 0; i < 12; i++) {
@@ -370,7 +373,10 @@ void main() {
       store: store,
       gateway: FakeGateway(openError: const RcPairingException('revoked')),
     );
-    expect(find.textContaining('Bu cihazla eşleşme iptal edilmiş'), findsOneWidget);
+    expect(
+      find.textContaining('Bu cihazla eşleşme iptal edilmiş'),
+      findsOneWidget,
+    );
     await t.tap(find.widgetWithText(OutlinedButton, 'Cihazı kaldır'));
     await settle(t);
     await t.tap(find.widgetWithText(FilledButton, 'Kaldır'));

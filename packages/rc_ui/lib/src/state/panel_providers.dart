@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import 'agent_session.dart';
+import 'open_any_address.dart';
 import 'providers.dart';
 import 'reconnect.dart';
 import 'transfers.dart';
@@ -46,10 +47,21 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
     return s;
   }
 
+  /// Bütün bilinen adresler aynı anda denenir; açılan birincil değilse birincil yapılır
+  /// (aktarımlar ve sonraki açılış önce onu kullanır).
   Future<AgentSession> _open() async {
     final agents = await ref.read(pairedAgentsProvider.future);
     final a = agents.firstWhere((x) => x.deviceId == deviceId);
-    return ref.read(agentGatewayProvider).open(a);
+    final (session, address) = await openAnyAddress(
+      ref.read(agentGatewayProvider),
+      a,
+    );
+    if (address != a.addresses.first) {
+      unawaited(
+        ref.read(pairedAgentsProvider.notifier).promote(deviceId, address),
+      );
+    }
+    return session;
   }
 
   void _adopt(AgentSession s) {

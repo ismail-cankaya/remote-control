@@ -30,7 +30,15 @@ class _DevicePanelScreenState extends ConsumerState<DevicePanelScreen> {
         .retryNow(),
   );
 
-  PairedAgent get agent => widget.agent;
+  /// Güncel kayıt: bağlanırken birincil adres değişebilir (adres, aktarımlar).
+  /// `build` [pairedAgentsProvider]'ı izler; değişince yeniden çizilir.
+  PairedAgent get agent =>
+      ref
+          .read(pairedAgentsProvider)
+          .value
+          ?.where((a) => a.deviceId == widget.agent.deviceId)
+          .firstOrNull ??
+      widget.agent;
 
   @override
   void initState() {
@@ -62,6 +70,7 @@ class _DevicePanelScreenState extends ConsumerState<DevicePanelScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
+    ref.watch(pairedAgentsProvider);
     final session = ref.watch(agentSessionProvider(agent.deviceId));
     final link = ref.watch(linkStatusProvider(agent.deviceId));
     final connected = session is AsyncData;

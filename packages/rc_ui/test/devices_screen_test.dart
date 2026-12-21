@@ -70,6 +70,10 @@ void main() {
       expect(store.agents.single.host, '192.168.1.99');
       expect(store.agents.single.port, 47801);
       expect(store.agents.single.token, 't-pc-1');
+      // Eski adres (ör. Tailscale) unutulmaz: ek adres olarak kalır.
+      expect(store.agents.single.altAddresses, [
+        (host: '192.168.1.20', port: 47800),
+      ]);
       expect(find.text('192.168.1.99:47801'), findsOneWidget);
     },
   );

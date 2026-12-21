@@ -54,7 +54,9 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
       await action();
     } catch (e) {
       if (mounted) {
-        setState(() => _error = describePairingError(RcLocalizations.of(context), e));
+        setState(
+          () => _error = describePairingError(RcLocalizations.of(context), e),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);

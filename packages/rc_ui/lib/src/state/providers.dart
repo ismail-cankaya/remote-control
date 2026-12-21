@@ -104,7 +104,8 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
           )
           .firstOrNull;
       if (d != null && (d.host != a.host || d.port != a.port)) {
-        updated.add(a.copyWith(host: d.host, port: d.port));
+        // Eski adres (ör. Tailscale) ek adres olarak kalır; dışarıda yine denenir.
+        updated.add(a.withPrimary((host: d.host, port: d.port)));
         changed = true;
       } else {
         updated.add(a);
@@ -115,13 +116,31 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
     state = AsyncData(updated);
   }
 
-  /// Aynı `deviceId` varsa yenisiyle değiştirir (yeniden eşleştirme).
+  /// Aynı `deviceId` varsa yenisiyle değiştirir (yeniden eşleştirme). Kimlik (parmak izi)
+  /// aynıysa eski kaydın adresleri ek adres olarak korunur: cihazı Tailscale adresiyle
+  /// yeniden eşleştirmek evdeki adresini unutturmaz.
   Future<void> add(PairedAgent a) async {
+    final current = await future;
+    final old = current
+        .where(
+          (x) => x.deviceId == a.deviceId && x.fingerprint == a.fingerprint,
+        )
+        .firstOrNull;
     final list = [
-      for (final x in await future)
+      for (final x in current)
         if (x.deviceId != a.deviceId) x,
-      a,
+      old == null ? a : a.mergeAddresses(old.addresses),
     ];
+    await ref.read(pairedAgentStoreProvider).save(list);
+    state = AsyncData(list);
+  }
+
+  /// Bağlanılan [address]'i birincil yapar (son başarılı adres önce denenir).
+  Future<void> promote(String deviceId, AgentAddress address) async {
+    final current = await future;
+    final i = current.indexWhere((x) => x.deviceId == deviceId);
+    if (i < 0 || current[i].addresses.first == address) return;
+    final list = [...current]..[i] = current[i].withPrimary(address);
     await ref.read(pairedAgentStoreProvider).save(list);
     state = AsyncData(list);
   }

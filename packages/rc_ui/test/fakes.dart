@@ -619,13 +619,23 @@ class FakeGateway implements AgentGateway {
   var openCalls = 0;
   final sasCalls = <String>[];
 
+  /// Adrese özgü hata (`host:port` → hata); [openError]'dan önce bakılır.
+  final hostErrors = <String, Object>{};
+
+  /// Açılmaya çalışılan adresler (`host:port`), sırayla.
+  final openedHosts = <String>[];
+
   FakeAgentSession get session =>
       sessions[(openCalls - 1).clamp(0, sessions.length - 1)];
 
   @override
   Future<AgentSession> open(PairedAgent a) async {
     openCalls++;
+    final key = '${a.host}:${a.port}';
+    openedHosts.add(key);
     await Future<void>.delayed(openDelay);
+    final hostError = hostErrors[key];
+    if (hostError != null) throw hostError;
     if (openError != null) throw openError!;
     return session;
   }
@@ -695,6 +705,9 @@ class FakeHandle implements TransferHandle {
 class FakeTransferGateway implements TransferGateway {
   final handles = <FakeHandle>[];
 
+  /// Her aktarımın gittiği adres (`host:port`), sırayla.
+  final hosts = <String>[];
+
   /// Yeni tutamaçlara aktarılır (bkz. [FakeHandle.lingerOnCancel]).
   var lingerOnCancel = false;
   @override
@@ -704,6 +717,7 @@ class FakeTransferGateway implements TransferGateway {
     File partial, {
     String? etag,
   }) {
+    hosts.add('${a.host}:${a.port}');
     final h = FakeHandle('download', remotePath, partial, etag: etag)
       ..lingerOnCancel = lingerOnCancel;
     handles.add(h);
@@ -717,6 +731,7 @@ class FakeTransferGateway implements TransferGateway {
     String remotePath, {
     bool overwrite = false,
   }) {
+    hosts.add('${a.host}:${a.port}');
     final h = FakeHandle('upload', remotePath, local, overwrite: overwrite);
     handles.add(h);
     return h;

@@ -12,16 +12,20 @@ void main() {
   late FakeTransferGateway gw;
   late FakeDownloadSink sink;
   late ProviderContainer c;
+  late FakeStore store;
   final pc = agent('pc-1');
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('rc-ui-transfers');
     gw = FakeTransferGateway();
     sink = FakeDownloadSink(dir);
+    store = FakeStore([pc]);
     c = ProviderContainer(
       overrides: [
         transferGatewayProvider.overrideWithValue(gw),
         downloadSinkProvider.overrideWithValue(sink),
+        pairedAgentStoreProvider.overrideWithValue(store),
+        agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
       ],
     );
     addTearDown(c.dispose);
@@ -233,6 +237,8 @@ void main() {
       overrides: [
         transferGatewayProvider.overrideWithValue(gw),
         downloadSinkProvider.overrideWithValue(sink),
+        pairedAgentStoreProvider.overrideWithValue(store),
+        agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
       ],
     );
     addTearDown(c2.dispose);
@@ -293,4 +299,18 @@ void main() {
       expect(a, matches(RegExp(r'^[0-9a-f]{16}\.rcdl$')));
     });
   });
+
+  test(
+    'aktarım ajanın güncel adresine gider (panel adres değiştirdiyse)',
+    () async {
+      await c.read(pairedAgentsProvider.future);
+      await c.read(pairedAgentsProvider.notifier).promote('pc-1', (
+        host: '100.64.0.7',
+        port: 47800,
+      ));
+      n().download(pc, r'C:\a.txt', entry);
+      await flush();
+      expect(gw.hosts, ['100.64.0.7:47800']);
+    },
+  );
 }

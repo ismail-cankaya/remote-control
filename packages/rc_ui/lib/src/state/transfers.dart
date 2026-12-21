@@ -6,6 +6,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import 'providers.dart';
+
 /// Süren bir aktarım (`rc_core` [Transfer] üzerinde ince katman; testler sahtesini verir).
 abstract class TransferHandle {
   Stream<TransferProgress> get progress;
@@ -342,6 +344,16 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   void resume(int id) => _resume(id, auto: false);
 
   /// Ajana yeniden bağlanınca: kopma yüzünden duraklayan aktarımları bir kez sürdürür.
+  /// Aktarım başlarken ajanın **güncel** kaydı: panel bağlanırken birincil adres
+  /// değişmiş olabilir (ör. evdeki IP'den Tailscale'e); eski adrese gidilmez.
+  PairedAgent _agentOf(TransferItem t) =>
+      ref
+          .read(pairedAgentsProvider)
+          .value
+          ?.where((a) => a.deviceId == t.deviceId)
+          .firstOrNull ??
+      t.agent;
+
   void resumeInterrupted(String deviceId) {
     for (final t in state) {
       if (t.deviceId == deviceId && t.interrupted && !t.autoResumed) {
@@ -484,9 +496,14 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
         }
         // Uygulama yeniden açıldıysa ETag yarım dosyanın yanındadır.
         final etag = t.etag ?? _readEtag(partial);
-        h = gw.download(t.agent, t.remotePath, partial, etag: etag);
+        h = gw.download(_agentOf(t), t.remotePath, partial, etag: etag);
       } else {
-        h = gw.upload(t.agent, t.local!, t.remotePath, overwrite: t.overwrite);
+        h = gw.upload(
+          _agentOf(t),
+          t.local!,
+          t.remotePath,
+          overwrite: t.overwrite,
+        );
       }
       _handles[id] = h;
       DateTime? last;
