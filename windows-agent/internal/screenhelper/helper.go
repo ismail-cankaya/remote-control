@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"runtime"
@@ -74,10 +75,15 @@ type Deps struct {
 	// SwitchDesktop, giriş iş parçacığını adı verilen masaüstüne taşır (SetThreadDesktop).
 	// Giriş iş parçacığında çağrılır.
 	SwitchDesktop func(name string) error
-	Poll          time.Duration // masaüstü yoklaması (250 ms)
-	Retry         time.Duration // yakalama hatasından sonra bekleme (1 sn)
-	Now           func() time.Time
-	Log           *slog.Logger
+	// Diagnose, ekran düzeninin teşhis satırlarını verir (ekran kartları, çıkışlar, DPI,
+	// sanal ekran); screen.configure'da loglanır. İsteğe bağlı.
+	Diagnose func() []string
+	// Cursor, imlecin fiziksel konumudur (teşhis: tıklama hedefiyle karşılaştırılır). İsteğe bağlı.
+	Cursor func() (x, y int, ok bool)
+	Poll   time.Duration // masaüstü yoklaması (250 ms)
+	Retry  time.Duration // yakalama hatasından sonra bekleme (1 sn)
+	Now    func() time.Time
+	Log    *slog.Logger
 }
 
 // ElevatedWindowEvery, `elevationRequired {elevated_window}` olayının en sık aralığıdır.
@@ -157,7 +163,9 @@ func (h *Helper) inputLoop(desktop string) {
 				case f := <-h.inputs:
 					f()
 				default:
-					h.mapper.ReleaseAll()
+					if err := h.mapper.ReleaseAll(); err != nil {
+						h.d.Log.Warn("basılı tuşlar bırakılamadı", "err", err)
+					}
 					return
 				}
 			}
@@ -334,10 +342,14 @@ func (h *Helper) setBlock(reason string) {
 }
 
 func (h *Helper) applyInput(e input.Event) {
-	if err := h.mapper.Apply(e); err != nil {
+	err := h.mapper.Apply(e)
+	if err != nil {
 		h.d.Log.Warn("giriş uygulanamadı", "t", e.Type, "err", err)
 	}
 	if !h.mapper.Blocked() {
+		if e.Type == input.TypeButton {
+			h.logButton(e, err)
+		}
 		return
 	}
 	h.mu.Lock()
@@ -351,6 +363,36 @@ func (h *Helper) applyInput(e input.Event) {
 	}
 	h.lastElevEvent = now
 	h.event("elevationRequired", map[string]string{"reason": "elevated_window"})
+}
+
+// logButton, uygulanan düğme olayını son hareket hedefi ve gerçek imleç konumuyla loglar
+// (teşhis: tıklama kayması).
+func (h *Helper) logButton(e input.Event, err error) {
+	target, cursor := "-", "-"
+	if x, y, ok := h.mapper.LastTarget(); ok {
+		target = fmt.Sprintf("%d,%d", x, y)
+	}
+	if h.d.Cursor != nil {
+		if x, y, ok := h.d.Cursor(); ok {
+			cursor = fmt.Sprintf("%d,%d", x, y)
+		}
+	}
+	attrs := []any{"b", e.B, "down", e.Down, "target", target, "cursor", cursor}
+	if err != nil {
+		attrs = append(attrs, "err", err)
+	}
+	h.d.Log.Info("tıklama", attrs...)
+}
+
+func (h *Helper) logDisplay(mon Monitor, ms []Monitor) {
+	h.d.Log.Info("yayın monitörü", "index", mon.Index, "name", mon.Name, "x", mon.X, "y", mon.Y,
+		"width", mon.Width, "height", mon.Height, "monitors", fmt.Sprintf("%+v", ms))
+	if h.d.Diagnose == nil {
+		return
+	}
+	for _, l := range h.d.Diagnose() {
+		h.d.Log.Info("ekran teşhisi", "line", l)
+	}
 }
 
 func invalid(msg string) *protocol.Error {
@@ -426,6 +468,7 @@ func (h *Helper) configure(params json.RawMessage) (any, *protocol.Error) {
 	if mon == nil {
 		return nil, invalid("monitör yok")
 	}
+	h.logDisplay(*mon, ms)
 	h.mu.Lock()
 	h.stopCaptureLocked()
 	h.cfg = &config{monitor: *mon, quality: q}

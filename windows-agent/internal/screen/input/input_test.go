@@ -208,3 +208,33 @@ func TestTextLimited(t *testing.T) {
 		t.Fatal("65 karakter kabul edildi")
 	}
 }
+
+// failInj, Button çağrılarında hata verir.
+type failInj struct{ fakeInj }
+
+func (f *failInj) Button(b string, down bool) error {
+	_ = f.fakeInj.Button(b, down)
+	return fmt.Errorf("SendInput reddetti")
+}
+
+func TestReleaseAllReturnsInjectionErrors(t *testing.T) {
+	inj := &failInj{}
+	m := NewMapper(inj, func() Monitor { return Monitor{W: 100, H: 100} })
+	_ = m.Apply(Event{Type: TypeButton, B: "left", Down: true})
+	_ = m.Apply(Event{Type: TypeKey, Code: "ShiftLeft", Down: true})
+	err := m.ReleaseAll()
+	if err == nil || !strings.Contains(err.Error(), "button:left") {
+		t.Fatalf("ReleaseAll hatası = %v", err)
+	}
+}
+
+func TestLastTargetIsLastMovePixel(t *testing.T) {
+	m := NewMapper(&fakeInj{}, func() Monitor { return Monitor{X: -1280, Y: 0, W: 1281, H: 1025} })
+	if _, _, ok := m.LastTarget(); ok {
+		t.Fatal("hareket yokken hedef var")
+	}
+	_ = m.Apply(Event{Type: TypeMove, X: 0.5, Y: 1})
+	if x, y, ok := m.LastTarget(); !ok || x != -640 || y != 1024 {
+		t.Fatalf("LastTarget = %d,%d,%v", x, y, ok)
+	}
+}

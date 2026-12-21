@@ -1,6 +1,8 @@
 package input
 
 import (
+	"errors"
+	"fmt"
 	"math"
 	"strings"
 	"sync"
@@ -30,6 +32,9 @@ type Mapper struct {
 	mu      sync.Mutex
 	held    []string // basılış sırasıyla: "key:<code>" | "button:<b>"
 	blocked bool
+
+	lastX, lastY int // son move hedefi (sanal masaüstü pikseli; teşhis)
+	hasLast      bool
 }
 
 // NewMapper eşleyici kurar.
@@ -44,6 +49,13 @@ func (m *Mapper) Blocked() bool {
 	return m.blocked
 }
 
+// LastTarget, son `move` olayının hedef pikselidir (teşhis); hareket yoksa ok false.
+func (m *Mapper) LastTarget() (x, y int, ok bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.lastX, m.lastY, m.hasLast
+}
+
 func (m *Mapper) isHeld(id string) int {
 	for i, h := range m.held {
 		if h == id {
@@ -56,8 +68,7 @@ func (m *Mapper) isHeld(id string) int {
 // Apply olayı uygular.
 func (m *Mapper) Apply(e Event) error {
 	if e.Type == TypeReleaseAll {
-		m.ReleaseAll()
-		return nil
+		return m.ReleaseAll()
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -82,6 +93,7 @@ func (m *Mapper) Apply(e Event) error {
 		mon := m.mon()
 		x := mon.X + int(math.Round(clamp01(e.X)*float64(max(mon.W-1, 0))))
 		y := mon.Y + int(math.Round(clamp01(e.Y)*float64(max(mon.H-1, 0))))
+		m.lastX, m.lastY, m.hasLast = x, y, true
 		return m.inj.Move(x, y)
 	case TypeWheel:
 		return m.inj.Wheel(e.DX, e.DY)
@@ -111,18 +123,25 @@ func (m *Mapper) track(id string, down bool) {
 	}
 }
 
-// ReleaseAll basılı tuş ve düğmeleri ters sırayla bırakır.
-func (m *Mapper) ReleaseAll() {
+// ReleaseAll basılı tuş ve düğmeleri ters sırayla bırakır; uygulanamayan bırakmaları
+// (hangi tuş/düğme olduğuyla) birleşik hata olarak döner.
+func (m *Mapper) ReleaseAll() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	var errs []error
 	for i := len(m.held) - 1; i >= 0; i-- {
 		id := m.held[i]
+		var err error
 		if b, ok := strings.CutPrefix(id, "button:"); ok {
-			_ = m.inj.Button(b, false)
+			err = m.inj.Button(b, false)
 		} else if c, ok := strings.CutPrefix(id, "key:"); ok {
 			k := Keys[c]
-			_ = m.inj.Key(k.VK, k.Scan, k.Ext, false)
+			err = m.inj.Key(k.VK, k.Scan, k.Ext, false)
+		}
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", id, err))
 		}
 	}
 	m.held = nil
+	return errors.Join(errs...)
 }

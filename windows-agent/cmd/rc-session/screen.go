@@ -71,6 +71,8 @@ func runScreen(pipe, media string) int {
 		Media:         mw,
 		Monitors:      screenhelper.DXGIMonitors,
 		SwitchDesktop: td.Switch,
+		Diagnose:      screenhelper.DisplayDiagnostics,
+		Cursor:        screenhelper.PhysicalCursor,
 		Log:           log,
 	})
 
