@@ -45,6 +45,22 @@ class TouchToPcMapper extends InputMapper {
   /// Touchpad kipinde imleç konumu.
   (double, double) get cursor => (_cx, _cy);
 
+  /// Ekranda parmak yok.
+  bool get idle => _pts.isEmpty;
+
+  /// Süren hareketi bırakır (kip değişimi, yayının durması): sürükleme basılı tuttuğu sol
+  /// düğmeyi bırakır; kalan parmakların sonraki olayları yok sayılır.
+  List<InputEvent> cancel() {
+    final out = <InputEvent>[
+      if (_dragging) const InputButton(PcButton.left, false),
+    ];
+    _pts.clear();
+    _start.clear();
+    _lastTapUp = null;
+    _reset();
+    return out;
+  }
+
   bool _moved(int id) => (_pts[id]! - _start[id]!).distance > dragThreshold;
 
   void _reset() {

@@ -61,6 +61,32 @@ void main() {
     expect(js(m.up(1, ms * 1000)), [btn('left', false)]);
   });
 
+  test('cancel releases a held drag and resets', () {
+    final m = direct();
+    expect(m.idle, isTrue);
+    m.down(1, const Offset(20, 20), Duration.zero);
+    m.move(1, const Offset(40, 20), ms * 20); // sürükleme: sol basılı
+    expect(m.idle, isFalse);
+    expect(js(m.cancel()), [btn('left', false)]);
+    expect(m.idle, isTrue);
+    expect(
+      m.up(1, ms * 100),
+      isEmpty,
+      reason: 'iptalden sonra parmak kalkışı yok sayılır',
+    );
+    expect(m.cancel(), isEmpty, reason: 'basılı düğme yokken boş');
+  });
+
+  test('idle only when every finger lifted', () {
+    final m = direct();
+    m.down(1, const Offset(20, 20), Duration.zero);
+    m.down(2, const Offset(80, 20), ms * 10);
+    m.up(1, ms * 50);
+    expect(m.idle, isFalse);
+    m.up(2, ms * 60);
+    expect(m.idle, isTrue);
+  });
+
   test('two finger scroll emits wheel 120 per 24px', () {
     for (final mode in TouchMode.values) {
       final m = TouchToPcMapper(mode: mode)

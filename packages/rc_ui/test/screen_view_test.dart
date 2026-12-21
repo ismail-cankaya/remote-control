@@ -94,6 +94,46 @@ void main() {
     ]);
   });
 
+  List<Map<String, Object?>> buttons() => [
+    for (final j in peer.sentJson)
+      if (j['t'] == 'button') j,
+  ];
+
+  Future<TestGesture> dragOnVideo(WidgetTester t) async {
+    final c = t.getCenter(find.byKey(const Key('screenVideo')));
+    final g = await t.startGesture(c);
+    await g.moveTo(c + const Offset(40, 0));
+    await t.pump();
+    expect(buttons(), [
+      {'t': 'button', 'b': 'left', 'down': true},
+    ]);
+    return g;
+  }
+
+  testWidgets('switching touch mode mid-drag releases left button', (t) async {
+    await startStream(t);
+    final g = await dragOnVideo(t);
+    await t.tap(find.byTooltip('Doğrudan'));
+    await t.pump();
+    expect(buttons().last, {'t': 'button', 'b': 'left', 'down': false});
+    await g.up();
+    await t.pump();
+    expect(
+      buttons(),
+      hasLength(2),
+      reason: 'parmak kalkınca ikinci bırakma yok',
+    );
+  });
+
+  testWidgets('stop mid-drag releases left button', (t) async {
+    await startStream(t);
+    final g = await dragOnVideo(t);
+    await t.tap(find.text('Durdur'));
+    await settle(t);
+    expect(buttons().last, {'t': 'button', 'b': 'left', 'down': false});
+    await g.up();
+  });
+
   testWidgets('sticky ctrl applies to next key then releases', (t) async {
     await startStream(t);
     await t.tap(find.text('Ctrl'));

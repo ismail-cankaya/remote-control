@@ -125,6 +125,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.paused) {
+      _sendAll(_touch.cancel());
       _mods.releaseAll();
       unawaited(_n.stop(kStopPaused));
     }
@@ -316,6 +317,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   void _stop() {
+    _sendAll(_touch.cancel());
     _mods.releaseAll();
     unawaited(_n.stop());
   }
@@ -370,7 +372,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       monitors: widget.monitors,
       touchMode: _touch.mode,
       showTouchMode: !android,
-      onMode: (m) => setState(() => _touch = TouchToPcMapper(mode: m)),
+      onMode: (m) {
+        _sendAll(
+          _touch.cancel(),
+        ); // süren sürükleme sol düğmeyi basılı bırakmasın
+        setState(() => _touch = TouchToPcMapper(mode: m));
+      },
       onKeyboard: () {
         _kbFocus.requestFocus();
         SystemChannels.textInput.invokeMethod<void>('TextInput.show');
