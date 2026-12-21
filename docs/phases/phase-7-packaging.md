@@ -45,11 +45,11 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - [x] **Step 4:** Faz 6'nın ertelenen küçük bulguları (yukarıdaki liste) tek tek; değmeyenler gerekçesiyle "kapsam dışı" işaretlenir.
 
 ### Task 3: Sürüm tek kaynak ve derleme betikleri
-- [ ] **Step 1:** Ajan sürümü (`internal/version`) ile `desktop-app`/`mobile-app` `pubspec.yaml` sürümleri `0.7.0`'a; uyuşmazlığı yakalayan küçük test/betik denetimi.
-- [ ] **Step 2:** `installer/build.ps1`: `windows-agent\scripts\build.ps1` → `flutter build windows --release` → çıktıları `installer/stage/`'e toplar (sürüm uyuşmazlığında durur). `installer/stage/` ve `installer/dist/` `.gitignore`'a.
+- [x] **Step 1:** Ajan sürümü (`internal/version`) ile `desktop-app`/`mobile-app` `pubspec.yaml` sürümleri `0.7.0`'a; uyuşmazlığı yakalayan küçük test/betik denetimi.
+- [x] **Step 2:** `installer/build.ps1`: `windows-agent\scripts\build.ps1` → `flutter build windows --release` → çıktıları `installer/stage/`'e toplar (sürüm uyuşmazlığında durur). `installer/stage/` ve `installer/dist/` `.gitignore`'a.
 
 ### Task 4: Windows kurulum paketi (ADR-0032)
-- [ ] **Step 1:** Inno Setup 6 kurulumu (winget GitHub'dan indiriyor; bu ağda GitHub erişimi kesik — kullanıcıyla kaynak seçilir).
+- [x] **Step 1:** Inno Setup 6 kurulumu: GitHub erişimi dönünce winget ile 6.7.3 kuruldu (kullanıcı klasörüne: `%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe`; `installer/build.ps1` her iki yeri arar).
 - [ ] **Step 2:** `installer/remote-control.iss`: x64, yönetici; `%ProgramFiles%\RemoteControl` (+ `app\`); kurulu servisi durdur + `rc-service uninstall`, kopyala, `rc-service install`; Başlat menüsü + isteğe bağlı masaüstü kısayolu; açıklamalı Defender istisnası seçeneği (varsayılan işaretsiz).
 - [ ] **Step 3:** Kaldırıcı: servis durdur + `rc-service uninstall`, eklendiyse Defender istisnasını sil, `%ProgramData%\RemoteControl` için soru (varsayılan koru).
 - [ ] **Step 4:** Gerekirse `rc-service`'e kurulum dostu ayrıntılar (çıkış kodları, `uninstall`'da servis durdurma bekleme, "silinmek üzere işaretli" durumunda yeniden deneme) — testle.
@@ -61,11 +61,11 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - [ ] **Step 3:** `flutter build apk --release` → `apksigner verify --print-certs` ile imza doğrulanır; kullanıcı telefonda bir kez kaldır-kur ve yeniden eşleştirme yapar.
 
 ### Task 6: Otomatik yeniden bağlanma (ADR-0034)
-- [ ] **Step 1:** `rc_ui`: oturum durum makinesi — `bağlı` / `yeniden bağlanıyor(n)` / `kalıcı hata`; artan aralık (sahte saatle test), geçici ve kalıcı hata ayrımı, ön plana dönüşte ve "Şimdi dene"de hemen deneme, panelden çıkınca durma.
-- [ ] **Step 2:** Panel: son bilinen içerik + "Yeniden bağlanıyor…" şeridi; yeniden bağlanınca sağlayıcılar tazelenir.
-- [ ] **Step 3:** Ekran görünümü: kopmada yayın açıksa yeniden bağlanınca bir kez aynı monitör/kaliteyle yeniden başlatma; olmazsa "Yayın kesildi — Yeniden başlat".
-- [ ] **Step 4:** Aktarımlar: yarım kalanlar bir kez otomatik sürdürülür; olmazsa "Sürdür".
-- [ ] **Step 5:** `rc_core` birlikte çalışma testi: ajan bağlantıyı kapatır → kumanda yeniden bağlanır.
+- [x] **Step 1:** `rc_ui`: oturum durum makinesi — `bağlı` / `yeniden bağlanıyor(n)` / `kalıcı hata`; artan aralık (sahte saatle test), geçici ve kalıcı hata ayrımı, ön plana dönüşte ve "Şimdi dene"de hemen deneme, panelden çıkınca durma.
+- [x] **Step 2:** Panel: son bilinen içerik + "Yeniden bağlanıyor…" şeridi; yeniden bağlanınca sağlayıcılar tazelenir.
+- [x] **Step 3:** Ekran görünümü: kopmada yayın açıksa yeniden bağlanınca bir kez aynı monitör/kaliteyle yeniden başlatma; olmazsa "Yayın kesildi — Yeniden başlat".
+- [x] **Step 4:** Aktarımlar: yarım kalanlar bir kez otomatik sürdürülür; olmazsa "Devam et" (mevcut düğme).
+- [x] **Step 5:** `rc_core` birlikte çalışma testi: yayın sürerken kumanda bağlantısı kopar → aynı kimlikle hemen yeniden bağlanır ve yayını "meşgul" almadan başlatır (Go ve JVM ajanı).
 
 ### Task 7: Anlaşılır Türkçe hata mesajları
 - [ ] **Step 1:** Her `RcClientException` türü (ve sık `RcRemoteException` kodları) için tek eşleme işlevi ve l10n metinleri: ne oldu + ne yapılmalı. Ham `toString()` arayüzde görünmez (test: bütün türler eşlenmiş).
@@ -89,5 +89,9 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - **2026-12-21 — Faz başladı.** Faz 6 `test` ve `main`'e merge edildi (yerelde; push bu ağda GitHub'a TLS bağlantısı kesildiği için yapılamadı). `phase-7-packaging` `main`'den açıldı. ADR-0032–0034 kullanıcı onayıyla kabul edildi. Inno Setup'ın winget kurulumu aynı nedenle başarısız oldu (indirme GitHub'dan).
 
 - **2026-12-21 — Task 2 tamam.** Commit'ler: `66c0634` (kapanışta önce `ReleaseAll`), `58e5517` (ICE `disconnected` → `releaseAll`), `710f5c1` (rc_ui: kip değişimi/Durdur/arka plan sürüklemeyi bırakır), `d9082da` (aynı boyutlu ekran olayı yok sayılır), `95ca341` (`end` ile giriş döngüsü yarışı — gerçek iş parçacıklı testle yeniden üretildi), `ea9d661` (kurulumda projeksiyon kaybı, otomatik onay yalnız erişilebilirlik bağlıyken, onay günlüğünde kumanda/zaman, DataChannel kapatma). Doğrulama: Go `screen`, `screenhelper`; `agent-core` 226 test; rc_ui 145, desktop 9, mobile 22 test; `flutter analyze` temiz; birlikte çalışma 10/10; `flutter build apk --debug` ✅. Uygulama modülündeki (`app`) değişikliklerin birim testi yok (Robolectric yok); derleme ve elle demoda doğrulanacak.
+
+- **2026-12-21 — Task 3 tamam.** `c70db83`: sürüm `0.7.0` (ajan `internal/version`, `desktop-app`/`mobile-app` `0.7.0+7`, rc_ui `rcAppVersion` — kumandanın `hello`'daki sürümü artık sabit `0.1.0` değil); `internal/version` testi dört kaynağı karşılaştırır (servis testindeki sabit `version=0.1.0` da düzeltildi). `a081f0e`: `installer/build.ps1` sürümü denetler, ajan betiğini (vet, test, FFmpeg, derleme) ve `flutter build windows --release`'i çalıştırır, `installer/stage/`'e kurulumdaki yerleşimle toplar (`rc-service.exe`, `rc-session.exe`, `ffmpeg.exe` + lisans, `app\`, `VERSION`); `remote-control.iss` eklenince Inno Setup ile `installer/dist/`'e derler. Denendi: tam derleme ✅ (`rc_desktop.exe` ürün sürümü `0.7.0+7`), `pubspec` `0.7.1` yapılınca betik "Sürüm uyuşmuyor" ile 1 koduyla durdu.
+- **2026-12-21 — Task 6 tamam.** `6f3b7cd` (rc_ui: kurulu bağlantı koparsa 1, 2, 4, 8, 16, 30 sn ±%20 aralıkla yeniden bağlanma; yalnız `RcConnectionClosed`/`RcUnreachable`/`RcTimeout`; panelde son içerik + "Yeniden bağlanıyor… (n. deneme)" + "Şimdi dene"; ön plana dönüşte hemen deneme; panelden çıkınca durur; kalıcı hatada hata ekranı; beklerken sistem bilgisi yoklanmaz), `b169a8d` (ekran yayını kopunca `interrupted` evresi, yeniden bağlanınca bir kez aynı monitör/kalite/gizli gösterge isteğiyle başlatma; tutmazsa "Yayın kesildi" + "Yeniden başlat"), `bbc8774` (kopma yüzünden duraklayan aktarımlar yeniden bağlanınca bir kez sürer; kullanıcının duraklattıkları sürmez), `23a2e53` (birlikte çalışma testi). İlk açılıştaki bağlantı hatası bilerek kendiliğinden denenmez (hata ekranı + "Yeniden bağlan"). Bilinen sınır: ICE yayını WebSocket kopmadan önce düşürürse görünüm bugünkü gibi "ice" nedeniyle kapanır. Doğrulama: rc_ui 158, desktop 9, mobile 22 test (3 kez art arda yeşil); `flutter analyze` temiz; birlikte çalışma Go+JVM yeni test ✅.
+- **Açık bulgu (önceden var): duraklatılan yükleme hemen sürdürülünce 409.** Birlikte çalışma `dosyalar` testi Go ajanında ~1/3 kırmızı (değişiklik geri alınınca da): istemci yüklemeyi iptal edip hemen sürdürünce ajan eski PUT'u henüz bitirmemiş oluyor ve `HEAD upload` "aynı hedefe başka yükleme" diye 409 veriyor; kullanıcı "Duraklat"tan hemen sonra "Devam et"e basarsa çakışma ("Üzerine yaz / Atla") görür. Otomatik sürdürmede bekleme ≥ 1 sn olduğu için olası değil. Öneri: ajan aynı kumandanın aynı hedefe yeni `HEAD`'inde eski yüklemenin bitmesini kısa süre bekler (testle) — Task 10 incelemesinden önce ele alınacak.
 
 ## Gözden Geçirme

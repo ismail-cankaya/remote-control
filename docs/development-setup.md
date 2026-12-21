@@ -60,6 +60,7 @@ Faz 0 sırasında henüz tamamlanmamış olanlar (kullanıcı yapacak):
 | `desktop-app` | `flutter test` | `flutter run -d windows` · `flutter build windows --debug` → `build\windows\x64\runner\Debug\rc_desktop.exe` |
 | `mobile-app` | `flutter test` | `flutter run` (telefon) · `flutter build apk --debug` → `build\app\outputs\flutter-apk\app-debug.apk` |
 | `windows-agent` | `go test ./...` | `.\scripts\build.ps1` → `bin\rc-service.exe`, `bin\rc-session.exe`; yönetici PowerShell: `rc-service.exe debug` (konsol), `install` / `uninstall`; log `%ProgramData%\RemoteControl\logs\service.log` |
+| `installer` | — | `.\installer\build.ps1` (kök klasörden): sürüm denetimi + ajan + `flutter build windows --release` → `installer\stage\`; Inno Setup betiği varsa `installer\dist\RemoteControl-Setup-<sürüm>.exe` |
 
 ## Faz 1 Notları
 
