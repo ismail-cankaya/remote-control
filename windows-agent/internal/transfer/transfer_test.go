@@ -25,6 +25,9 @@ import (
 
 const goodToken = "iyi-token-0123456789"
 
+// otherToken başka bir kumandanın (pc-2) token'ıdır.
+const otherToken = "diger-token-0123456789"
+
 type env struct {
 	t    *testing.T
 	root string
@@ -62,6 +65,9 @@ func newEnv(t *testing.T, mod func(*Options)) *env {
 	h := New(fs, func(tok string) (string, bool) {
 		if tok == goodToken {
 			return "telefon-1", true
+		}
+		if tok == otherToken {
+			return "pc-2", true
 		}
 		return "", false
 	}, o)
@@ -381,7 +387,7 @@ func waitActive(t *testing.T, h *Handler, n int) {
 }
 
 func TestUploadConcurrentSameTarget(t *testing.T) {
-	e := newEnv(t, nil)
+	e := newEnv(t, func(o *Options) { o.SameClientWait = 50 * time.Millisecond })
 	target := filepath.Join(e.root, "ayni.bin")
 	finish := blockedPut(e, target)
 	waitActive(t, e.h, 1)
@@ -496,5 +502,72 @@ func TestUploadHeadReportsConflict(t *testing.T) {
 	fresh.Set("overwrite", "0")
 	if resp := e.do("HEAD", "/files/upload", fresh, nil, nil); resp.StatusCode != 200 {
 		t.Errorf("yeni hedef → %d", resp.StatusCode)
+	}
+}
+
+// Duraklat → hemen Devam et: istemci eski PUT'u kesip hemen HEAD ve yeni PUT
+// gönderir; ajan eski PUT'u henüz bitirmemiş olabilir. Aynı kumandanın isteği
+// eskinin bitmesini bekler ve doğru ofseti alır (önceden 409 "başka bir yükleme").
+func TestUploadSameClientWaitsForPreviousPut(t *testing.T) {
+	e := newEnv(t, nil)
+	target := filepath.Join(e.root, "sur.bin")
+	finish := blockedPut(e, target)
+	waitActive(t, e.h, 1)
+	go func() {
+		time.Sleep(150 * time.Millisecond)
+		finish()
+	}()
+	v := pathQ(target)
+	v.Set("overwrite", "0")
+	resp := e.do("HEAD", "/files/upload", v, nil, nil)
+	if resp.StatusCode != 200 || resp.Header.Get("Upload-Offset") != "3" {
+		t.Fatalf("HEAD → %d, ofset %q", resp.StatusCode, resp.Header.Get("Upload-Offset"))
+	}
+	rest := strings.Repeat("x", 97)
+	if resp := put(e, target, 100, false, rest, "bytes 3-99/100"); resp.StatusCode/100 != 2 {
+		t.Fatalf("sürdürme PUT → %d %s", resp.StatusCode, body(t, resp))
+	}
+	if got, _ := os.ReadFile(target); string(got) != "ilk"+rest {
+		t.Errorf("içerik %q", got)
+	}
+}
+
+// Yeni PUT da eskisini bekler (HEAD olmadan doğrudan sürdürme).
+func TestUploadSameClientPutWaitsForPreviousPut(t *testing.T) {
+	e := newEnv(t, nil)
+	target := filepath.Join(e.root, "sur2.bin")
+	finish := blockedPut(e, target)
+	waitActive(t, e.h, 1)
+	go func() {
+		time.Sleep(150 * time.Millisecond)
+		finish()
+	}()
+	rest := strings.Repeat("y", 97)
+	if resp := put(e, target, 100, false, rest, "bytes 3-99/100"); resp.StatusCode/100 != 2 {
+		t.Fatalf("sürdürme PUT → %d %s", resp.StatusCode, body(t, resp))
+	}
+}
+
+// Başka bir kumanda beklemez: hemen 409.
+func TestUploadOtherClientConflictImmediately(t *testing.T) {
+	e := newEnv(t, nil)
+	target := filepath.Join(e.root, "baskasi.bin")
+	finish := blockedPut(e, target)
+	defer finish()
+	waitActive(t, e.h, 1)
+	v := pathQ(target)
+	v.Set("overwrite", "1")
+	start := time.Now()
+	resp := e.do("HEAD", "/files/upload", v, nil, map[string]string{"Authorization": "Bearer " + otherToken})
+	if resp.StatusCode != 409 {
+		t.Fatalf("başka kumanda HEAD → %d", resp.StatusCode)
+	}
+	resp = e.do("PUT", "/files/upload", pathQ(target, "size", "100"), strings.NewReader("z"),
+		map[string]string{"Authorization": "Bearer " + otherToken})
+	if resp.StatusCode != 409 || errCode(t, resp) != "conflict" {
+		t.Fatalf("başka kumanda PUT → %d", resp.StatusCode)
+	}
+	if d := time.Since(start); d > time.Second {
+		t.Errorf("başka kumanda %v bekledi", d)
 	}
 }

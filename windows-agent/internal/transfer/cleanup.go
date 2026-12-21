@@ -99,10 +99,7 @@ func (h *Handler) Cleanup() error {
 	changed := false
 	var errs []error
 	for part := range x.parts {
-		h.mu.Lock()
-		busy := h.busy[lowerTarget(part)]
-		h.mu.Unlock()
-		if busy {
+		if h.isBusy(lowerTarget(part)) {
 			continue
 		}
 		fi, err := os.Stat(part)

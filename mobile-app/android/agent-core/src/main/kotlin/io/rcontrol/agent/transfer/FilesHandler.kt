@@ -22,6 +22,8 @@ import io.rcontrol.agent.pairing.PairedStore
 import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.server.HttpRoutes
 import io.rcontrol.agent.server.RpcException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
@@ -60,14 +62,21 @@ class FilesHandler(
     private val maxPerClient: Int = 4,
     private val staleAfter: Duration = Duration.ofHours(24),
     private val now: () -> Instant = Instant::now,
+    /** Aynı kumandanın aynı hedefe yeni HEAD/PUT'unun süren eski yüklemeyi bekleme süresi
+     *  (Duraklat → hemen Devam et'te eski PUT henüz kapanmamış olabilir). Başka kumanda beklemez. */
+    private val sameClientWait: Duration = Duration.ofSeconds(3),
 ) : HttpRoutes {
+    private class ActiveUpload(val owner: String) {
+        val done = CompletableDeferred<Unit>()
+    }
+
     private val active = HashMap<String, Int>()
-    private val busy = HashSet<String>()
+    private val busy = HashMap<String, ActiveUpload>()
     private val lock = Any()
 
     override fun install(route: Route) {
         route.get("/files/download") { authorized(call)?.let { download(call, it) } }
-        route.head("/files/upload") { if (authorized(call) != null) uploadOffset(call) }
+        route.head("/files/upload") { authorized(call)?.let { uploadOffset(call, it) } }
         route.put("/files/upload") { authorized(call)?.let { upload(call, it) } }
         route.route("/files/{...}") {
             handle {
@@ -192,7 +201,33 @@ class FilesHandler(
 
     private fun partOf(target: Path): Path = target.resolveSibling(".${target.fileName}$PART_SUFFIX")
 
-    private suspend fun uploadOffset(call: ApplicationCall) {
+    /**
+     * Hedefte süren yükleme yoksa ya da aynı kumandanınki [sameClientWait] içinde biterse true;
+     * [claim] ise hedefi [client] adına ayırır. Başka kumandanın yüklemesi sürüyorsa hemen false.
+     */
+    private suspend fun waitFree(key: String, client: String, claim: Boolean): Boolean =
+        withTimeoutOrNull(sameClientWait.toMillis()) {
+            var free: Boolean? = null
+            while (free == null) {
+                val u = synchronized(lock) {
+                    val cur = busy[key]
+                    if (cur == null && claim) busy[key] = ActiveUpload(client)
+                    cur
+                }
+                free = when {
+                    u == null -> true
+                    u.owner != client -> false
+                    else -> null.also { u.done.await() }
+                }
+            }
+            free
+        } ?: false
+
+    private fun free(key: String) {
+        synchronized(lock) { busy.remove(key) }?.done?.complete(Unit)
+    }
+
+    private suspend fun uploadOffset(call: ApplicationCall, client: String) {
         val q = call.request.queryParameters
         val target = try {
             fs.resolveEntry(q["path"].orEmpty())
@@ -200,8 +235,11 @@ class FilesHandler(
             return fsError(call, e)
         }
         val part = partOf(target)
+        // Aynı kumandanın kesilmiş ama henüz kapanmamış PUT'u bitene kadar beklenir;
+        // yoksa ofset eksik okunur ya da çakışma sanılır.
+        val free = waitFree(part.toString().key(), client, claim = false)
         q["overwrite"]?.let { ow ->
-            if (synchronized(lock) { part.toString().key() in busy }) {
+            if (!free) {
                 return error(call, 409, ErrorCodes.CONFLICT, "Bu hedefe başka bir yükleme sürüyor")
             }
             if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) && (Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS) || ow != "1")) {
@@ -225,12 +263,13 @@ class FilesHandler(
         val overwrite = q["overwrite"] == "1"
         val part = partOf(target)
         val key = part.toString().key()
-        val claimed = synchronized(lock) { busy.add(key) }
-        if (!claimed) return@transfer error(call, 409, ErrorCodes.CONFLICT, "Bu hedefe başka bir yükleme sürüyor")
+        if (!waitFree(key, client, claim = true)) {
+            return@transfer error(call, 409, ErrorCodes.CONFLICT, "Bu hedefe başka bir yükleme sürüyor")
+        }
         try {
             receive(call, target, part, size, overwrite)
         } finally {
-            synchronized(lock) { busy.remove(key) }
+            free(key)
         }
     }
 

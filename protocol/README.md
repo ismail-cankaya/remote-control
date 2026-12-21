@@ -456,7 +456,7 @@ Yayın süresince servis, kullanıcı oturumunda **SYSTEM belirteciyle** ayrı b
 
 - Gövde baştan ise `Content-Range` gerekmez; devamda `Content-Range: bytes <S>-<E>/<toplam>` ve `S` = ajandaki `Upload-Offset` olmalı, aksi `409` + doğru `Upload-Offset` başlığı.
 - Ajan hedefin yanında gizli `<ad>.rcpart` dosyasına yazar. Parça alındı, dosya tamamlanmadı → `204` + `Upload-Offset`. Son bayt gelince boyut doğrulanır, `.rcpart` hedefe taşınır → `201`.
-- Hedef varsa ve `overwrite=0` → `409` (`conflict`); aynı hedefe süren başka yükleme → `409`. Toplamı aşan gövde → `400`, hedef oluşmaz. Üst klasör yoksa → `404`.
+- Hedef varsa ve `overwrite=0` → `409` (`conflict`); aynı hedefe **başka kumandanın** süren yüklemesi → hemen `409`. Aynı kumandanın süren (ör. duraklatılıp kesilmiş ama ajanda henüz kapanmamış) yüklemesi varsa ajan, yeni `HEAD`/`PUT`'u o bitene kadar en çok 3 sn bekletir; sonra ofset doğru okunur. 3 sn'de bitmezse `409`. Toplamı aşan gövde → `400`, hedef oluşmaz. Üst klasör yoksa → `404`.
 - 24 saattir dokunulmayan `.rcpart` dosyaları ajan tarafından silinir.
 
 **Örnek — kesilen yüklemenin devamı:**

@@ -25,18 +25,18 @@ var contentRangeRe = regexp.MustCompile(`^bytes (\d+)-(\d+)/(\d+)$`)
 // overwrite verilmişse PUT'un çakışma denetimini önceden yapar: PUT hatayı
 // gövdeyi okumadan verdiği için istemci yazarken bağlantı kopar ve yanıtı
 // göremeyebilir; çakışmayı gövde göndermeden burada öğrenir.
-func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request, client string) {
 	q := r.URL.Query()
 	target, err := h.fs.ResolveEntry(q.Get("path"), true)
 	if err != nil {
 		writeFsErr(w, err)
 		return
 	}
+	// Aynı kumandanın süren yüklemesi (kesilmiş ama henüz kapanmamış PUT) bitene
+	// kadar beklenir; yoksa ofset eksik okunur ya da çakışma sanılır.
+	free := h.waitFree(r.Context(), strings.ToLower(target), client, false)
 	if ow := q.Get("overwrite"); ow != "" {
-		h.mu.Lock()
-		busy := h.busy[strings.ToLower(target)]
-		h.mu.Unlock()
-		if busy {
+		if !free {
 			writeErr(w, http.StatusConflict, protocol.CodeConflict, "Bu hedefe başka bir yükleme sürüyor")
 			return
 		}
@@ -55,7 +55,7 @@ func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request) {
 
 // upload (PUT) gövdeyi .rcpart dosyasına yazar; son bayt gelince boyutu
 // doğrular ve dosyayı hedefe taşır.
-func (h *Handler) upload(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) upload(w http.ResponseWriter, r *http.Request, client string) {
 	q := r.URL.Query()
 	target, err := h.fs.ResolveEntry(q.Get("path"), true)
 	if err != nil {
@@ -70,15 +70,11 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request) {
 	overwrite := q.Get("overwrite") == "1"
 
 	key := strings.ToLower(target)
-	h.mu.Lock()
-	if h.busy[key] {
-		h.mu.Unlock()
+	if !h.waitFree(r.Context(), key, client, true) {
 		writeErr(w, http.StatusConflict, protocol.CodeConflict, "Bu hedefe başka bir yükleme sürüyor")
 		return
 	}
-	h.busy[key] = true
-	h.mu.Unlock()
-	defer func() { h.mu.Lock(); delete(h.busy, key); h.mu.Unlock() }()
+	defer h.free(key)
 
 	if fi, err := os.Lstat(target); err == nil && (fi.IsDir() || !overwrite) {
 		writeErr(w, http.StatusConflict, protocol.CodeConflict, "Hedef zaten var")

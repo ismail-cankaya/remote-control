@@ -4,6 +4,7 @@
 package transfer
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -26,8 +27,12 @@ type Options struct {
 	StaleAfter time.Duration
 	// IndexPath, yarım yüklemelerin kalıcı kaydı (boşsa yalnız bellekte).
 	IndexPath string
-	Now       func() time.Time
-	Log       *slog.Logger
+	// SameClientWait, aynı kumandanın aynı hedefe yeni HEAD/PUT'unun süren eski
+	// yüklemenin bitmesini bekleme süresi (0 → 3 sn). Duraklat → hemen Devam et'te
+	// eski PUT henüz kapanmamış olabilir. Başka kumanda beklemez.
+	SameClientWait time.Duration
+	Now            func() time.Time
+	Log            *slog.Logger
 }
 
 // Handler, /files/ altındaki istekleri işler.
@@ -38,8 +43,8 @@ type Handler struct {
 	log  *slog.Logger
 
 	mu     sync.Mutex
-	active map[string]int  // kumanda → süren aktarım
-	busy   map[string]bool // küçük harfli hedef → süren yükleme
+	active map[string]int           // kumanda → süren aktarım
+	busy   map[string]*activeUpload // küçük harfli hedef → süren yükleme
 	index  *partIndex
 }
 
@@ -52,6 +57,9 @@ func New(fs *fsops.FS, auth func(string) (string, bool), o Options) *Handler {
 	if o.StaleAfter <= 0 {
 		o.StaleAfter = 24 * time.Hour
 	}
+	if o.SameClientWait <= 0 {
+		o.SameClientWait = 3 * time.Second
+	}
 	if o.Now == nil {
 		o.Now = time.Now
 	}
@@ -61,7 +69,7 @@ func New(fs *fsops.FS, auth func(string) (string, bool), o Options) *Handler {
 	}
 	return &Handler{
 		fs: fs, auth: auth, opts: o, log: log,
-		active: map[string]int{}, busy: map[string]bool{},
+		active: map[string]int{}, busy: map[string]*activeUpload{},
 		index: loadIndex(o.IndexPath, log),
 	}
 }
@@ -93,14 +101,14 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		defer h.release(client)
 		h.download(rec, r)
 	case r.URL.Path == "/files/upload" && r.Method == http.MethodHead:
-		h.uploadOffset(rec, r)
+		h.uploadOffset(rec, r, client)
 	case r.URL.Path == "/files/upload" && r.Method == http.MethodPut:
 		if !h.acquire(client) {
 			writeErr(rec, http.StatusTooManyRequests, protocol.CodeUnavailable, "Aynı anda en fazla 4 aktarım")
 			return
 		}
 		defer h.release(client)
-		h.upload(rec, r)
+		h.upload(rec, r, client)
 	case r.URL.Path == "/files/download" || r.URL.Path == "/files/upload":
 		writeErr(rec, http.StatusMethodNotAllowed, protocol.CodeInvalidParams, "Desteklenmeyen yöntem")
 	default:
@@ -177,3 +185,57 @@ func (r *recorder) Write(b []byte) (int, error) {
 }
 
 func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
+
+// activeUpload, bir hedefe süren yüklemedir; done yükleme bitince kapanır.
+type activeUpload struct {
+	owner string
+	done  chan struct{}
+}
+
+// waitFree, hedefte süren yükleme yoksa ya da aynı kumandanınki SameClientWait
+// içinde biterse true döner; claim true ise hedefi client adına ayırır. Başka
+// kumandanın yüklemesi sürüyorsa beklemeden false döner.
+func (h *Handler) waitFree(ctx context.Context, key, client string, claim bool) bool {
+	timer := time.NewTimer(h.opts.SameClientWait)
+	defer timer.Stop()
+	for {
+		h.mu.Lock()
+		u := h.busy[key]
+		if u == nil {
+			if claim {
+				h.busy[key] = &activeUpload{owner: client, done: make(chan struct{})}
+			}
+			h.mu.Unlock()
+			return true
+		}
+		h.mu.Unlock()
+		if u.owner != client {
+			return false
+		}
+		select {
+		case <-u.done:
+		case <-timer.C:
+			return false
+		case <-ctx.Done():
+			return false
+		}
+	}
+}
+
+// free, claim'le ayrılan hedefi bırakır ve bekleyenleri uyandırır.
+func (h *Handler) free(key string) {
+	h.mu.Lock()
+	u := h.busy[key]
+	delete(h.busy, key)
+	h.mu.Unlock()
+	if u != nil {
+		close(u.done)
+	}
+}
+
+// isBusy, hedefte süren yükleme var mı (temizlik için).
+func (h *Handler) isBusy(key string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.busy[key] != nil
+}

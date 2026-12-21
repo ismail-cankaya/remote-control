@@ -233,7 +233,7 @@ class FilesHandlerTest {
     }
 
     /** Gövdesi yavaş akan PUT: aktarım sürerken eşzamanlılık denetlenir. */
-    private fun slowPut(target: Path, token: String = "tok"): Pair<Thread, CountDownLatch> {
+    private fun slowPut(target: Path, token: String = "tok", abort: Boolean = false): Pair<Thread, CountDownLatch> {
         val started = CountDownLatch(1)
         val release = CountDownLatch(1)
         val body = object : okhttp3.RequestBody() {
@@ -243,6 +243,7 @@ class FilesHandlerTest {
                 sink.write(ByteArray(5)); sink.flush()
                 started.countDown()
                 release.await(10, TimeUnit.SECONDS)
+                if (abort) throw java.io.IOException("istemci duraklattı")
                 sink.write(ByteArray(5))
             }
         }
@@ -259,14 +260,46 @@ class FilesHandlerTest {
     }
 
     @Test
-    fun `second concurrent upload same target → 409`() {
+    fun `other client's concurrent upload same target → 409 at once`() {
         val target = root.resolve("ayni.bin")
         val (t, release) = slowPut(target)
-        head(target, overwrite = "0").use { assertEquals(409, it.code) }
-        put(target, 10, ByteArray(10)).use { assertEquals(409, it.code) }
+        val start = System.currentTimeMillis()
+        exec(req("/files/upload", "path" to target.toString(), "overwrite" to "0", token = "tok2").head().build())
+            .use { assertEquals(409, it.code) }
+        exec(req("/files/upload", "path" to target.toString(), "size" to "10", "overwrite" to "0", token = "tok2")
+            .put(ByteArray(10).toRequestBody("application/octet-stream".toMediaType())).build())
+            .use { assertEquals(409, it.code) }
+        assertTrue(System.currentTimeMillis() - start < 1000, "başka kumanda beklememeli")
         release.countDown()
         t.join(5000)
         assertEquals(10, Files.size(target))
+        awaitBalanced()
+    }
+
+    /** Duraklat → hemen Devam et: aynı kumandanın HEAD'i kesilen PUT'un bitmesini bekler. */
+    @Test
+    fun `same client head waits for interrupted put`() {
+        val target = root.resolve("sur.bin")
+        val (t, release) = slowPut(target, abort = true)
+        Thread { Thread.sleep(150); release.countDown() }.start()
+        head(target, overwrite = "0").use { r ->
+            assertEquals(200, r.code)
+            assertEquals("5", r.header("Upload-Offset"))
+        }
+        put(target, 10, ByteArray(5) { 7 }, contentRange = "bytes 5-9/10").use { assertEquals(201, it.code) }
+        t.join(5000)
+        assertEquals(10, Files.size(target))
+        awaitBalanced()
+    }
+
+    /** Aynı kumandanın yeni PUT'u da eskisini bekler. */
+    @Test
+    fun `same client put waits for interrupted put`() {
+        val target = root.resolve("sur2.bin")
+        val (t, release) = slowPut(target, abort = true)
+        Thread { Thread.sleep(150); release.countDown() }.start()
+        put(target, 10, ByteArray(5) { 7 }, contentRange = "bytes 5-9/10").use { assertEquals(201, it.code) }
+        t.join(5000)
         awaitBalanced()
     }
 
