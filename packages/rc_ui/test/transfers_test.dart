@@ -75,6 +75,46 @@ void main() {
     expect(item(id).status, TransferStatus.running);
   });
 
+  test('reconnect resumes interrupted transfers once', () async {
+    final other = agent('pc-2');
+    final id = n().download(pc, r'C:\a.txt', entry);
+    final idOther = n().download(other, r'C:\b.txt', entry);
+    await flush();
+    final h1 = gw.handles.first..currentEtag = '"e1"';
+    gw.handles[1].fail(const RcConnectionClosedException());
+    h1.fail(const RcConnectionClosedException());
+    final idCancelled = n().download(pc, r'C:\c.txt', entry);
+    await flush();
+    n().cancel(idCancelled); // kullanıcı duraklattı: kendiliğinden sürmez
+    await flush();
+    expect(item(id).status, TransferStatus.paused);
+
+    n().resumeInterrupted('pc-1');
+    await flush();
+    expect(item(id).status, TransferStatus.running);
+    expect(gw.handles.last.etag, '"e1"');
+    expect(item(idOther).status, TransferStatus.paused);
+    expect(item(idCancelled).status, TransferStatus.paused);
+
+    // Yine koparsa ikinci kez kendiliğinden sürmez ("Devam et" kalır).
+    gw.handles.last.fail(const RcConnectionClosedException());
+    await flush();
+    final count = gw.handles.length;
+    n().resumeInterrupted('pc-1');
+    await flush();
+    expect(gw.handles, hasLength(count));
+    expect(item(id).status, TransferStatus.paused);
+
+    // Elle sürdürülüp yeniden koparsa sonraki yeniden bağlanmada yine bir kez sürer.
+    n().resume(id);
+    await flush();
+    gw.handles.last.fail(const RcConnectionClosedException());
+    await flush();
+    n().resumeInterrupted('pc-1');
+    await flush();
+    expect(item(id).status, TransferStatus.running);
+  });
+
   test('unreachable agent also pauses', () async {
     final id = n().download(pc, r'C:\a.txt', entry);
     await flush();

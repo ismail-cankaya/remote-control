@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -137,6 +140,45 @@ void main() {
       await settle(t);
       expect(gw.openCalls, 3);
       expect(find.textContaining('Yeniden bağlanıyor'), findsNothing);
+    });
+
+    testWidgets('reconnect resumes transfers cut by the drop', (t) async {
+      tall(t);
+      final s1 = FakeAgentSession();
+      final gw = FakeGateway(sessions: [s1, FakeAgentSession()]);
+      final tg = FakeTransferGateway();
+      final dir = Directory.systemTemp.createTempSync('rc-ui-reconnect');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      await t.pumpWidget(
+        app(
+          DevicePanelScreen(agent: a),
+          store: FakeStore([a]),
+          gateway: gw,
+          transfers: tg,
+          downloadSink: FakeDownloadSink(dir),
+        ),
+      );
+      await settle(t);
+      final c = ProviderScope.containerOf(
+        t.element(find.byType(DevicePanelScreen)),
+      );
+      final n = c.read(transfersProvider.notifier);
+      await t.runAsync(() async {
+        n.download(a, r'C:\a.txt', fsFile('a.txt', size: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        tg.handles.single.fail(const RcConnectionClosedException());
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      expect(c.read(transfersProvider).single.status, TransferStatus.paused);
+      s1.drop();
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await settle(t);
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      expect(tg.handles, hasLength(2));
+      expect(c.read(transfersProvider).single.status, TransferStatus.running);
     });
 
     testWidgets('leaving the panel stops retrying', (t) async {

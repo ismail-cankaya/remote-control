@@ -185,6 +185,7 @@ class TransferItem {
     this.restarted = false,
     this.error,
     this.savedPath,
+    this.autoResumed = false,
   });
 
   final int id;
@@ -214,6 +215,15 @@ class TransferItem {
   /// İndirilen dosyanın kaydedildiği yer.
   final String? savedPath;
 
+  /// Kopmadan sonra yeniden bağlanınca bir kez kendiliğinden sürdürüldü (ADR-0034 §5);
+  /// yine koparsa elle "Devam et" beklenir. Elle sürdürünce sıfırlanır.
+  final bool autoResumed;
+
+  /// Bağlantı kopması ya da ulaşılamama yüzünden duraklatıldı (kullanıcı duraklatmadı).
+  bool get interrupted =>
+      status == TransferStatus.paused &&
+      (error is RcConnectionClosedException || error is RcUnreachableException);
+
   String get deviceId => agent.deviceId;
   bool get isDownload => direction == TransferDirection.download;
 
@@ -229,6 +239,7 @@ class TransferItem {
     Object? error,
     bool clearError = false,
     String? savedPath,
+    bool? autoResumed,
   }) => TransferItem(
     id: id,
     agent: agent,
@@ -246,6 +257,7 @@ class TransferItem {
     restarted: restarted ?? this.restarted,
     error: clearError ? null : (error ?? this.error),
     savedPath: savedPath ?? this.savedPath,
+    autoResumed: autoResumed ?? this.autoResumed,
   );
 }
 
@@ -327,7 +339,18 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   }
 
   /// Duraklatılmış veya hatalı aktarımı yeniden kuyruğa alır.
-  void resume(int id) {
+  void resume(int id) => _resume(id, auto: false);
+
+  /// Ajana yeniden bağlanınca: kopma yüzünden duraklayan aktarımları bir kez sürdürür.
+  void resumeInterrupted(String deviceId) {
+    for (final t in state) {
+      if (t.deviceId == deviceId && t.interrupted && !t.autoResumed) {
+        _resume(t.id, auto: true);
+      }
+    }
+  }
+
+  void _resume(int id, {required bool auto}) {
     final t = _get(id);
     if (t == null ||
         t.status == TransferStatus.running ||
@@ -340,6 +363,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
         status: TransferStatus.queued,
         conflict: false,
         clearError: true,
+        autoResumed: auto,
       ),
     );
     _pump();

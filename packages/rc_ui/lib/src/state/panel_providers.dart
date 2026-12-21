@@ -6,6 +6,7 @@ import 'package:rc_core/rc_core.dart';
 import 'agent_session.dart';
 import 'providers.dart';
 import 'reconnect.dart';
+import 'transfers.dart';
 
 /// Sistem bilgisi yoklama aralığı (panel görünürken).
 const kSystemInfoInterval = Duration(seconds: 3);
@@ -90,6 +91,7 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
       // Önce yeni oturum: şeridin kalkmasını dinleyenler (ekran yayını) onu okur.
       state = AsyncData(s);
       _link.set(LinkStatus.up);
+      ref.read(transfersProvider.notifier).resumeInterrupted(deviceId);
     } catch (e, st) {
       if (!ref.mounted) return;
       if (isTransient(e)) {
