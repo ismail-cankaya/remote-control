@@ -106,6 +106,10 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   AgentSession? _session;
   var _hideIndicator = false;
 
+  /// Başlatma denemesinin kuşağı: kopma süren denemeyi geçersiz kılar; onun geç
+  /// gelen sonucu (çoğunlukla kapanma hatası) askıdaki ya da yeni denemeyi ezmez.
+  var _gen = 0;
+
   /// Canlı eş (video görünümü için).
   ScreenPeer? get peer => _peer;
 
@@ -124,6 +128,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     final p = state.phase;
     if (next.reconnecting) {
       if (p == ScreenPhase.connecting || p == ScreenPhase.live) {
+        _gen++;
         state = state.copyWith(phase: ScreenPhase.interrupted);
         unawaited(_teardown(remote: false));
       }
@@ -152,6 +157,8 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       return;
     }
     _hideIndicator = hideIndicator;
+    final gen = ++_gen;
+    bool stale() => !ref.mounted || gen != _gen;
     state = ScreenViewState(
       phase: ScreenPhase.connecting,
       monitor: monitor,
@@ -160,7 +167,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     );
     try {
       final s = await ref.read(agentSessionProvider(deviceId).future);
-      if (!ref.mounted) return;
+      if (stale()) return;
       _session = s;
       _subs.add(s.screenEvents.listen(_onEvent));
       final offer = await s.screenStart(
@@ -168,8 +175,8 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
         quality: quality,
         hideIndicator: hideIndicator,
       );
-      if (!ref.mounted) {
-        // Görünümden başlatma sürerken çıkıldı: ajanın kurduğu yayın sahipsiz kalmasın.
+      if (stale()) {
+        // Görünümden çıkıldı ya da bağlantı koptu: ajanın kurduğu yayın sahipsiz kalmasın.
         unawaited(s.screenStop().catchError((Object _) {}));
         return;
       }
@@ -183,10 +190,10 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
         );
       state = state.copyWith(offer: offer, consentPending: false);
       final answer = await peer.answer(offer.sdp);
-      if (!ref.mounted || _peer != peer) return;
+      if (stale() || _peer != peer) return;
       await s.screenAnswer(answer);
     } catch (e) {
-      if (!ref.mounted) return;
+      if (stale()) return;
       await _teardown(remote: true);
       state = state.copyWith(phase: ScreenPhase.error, error: e);
     }
@@ -287,6 +294,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
 
   Future<void> _finish(String reason, {required bool remote}) async {
     if (state.phase == ScreenPhase.stopped) return;
+    _gen++; // süren başlatma denemesi artık geçersiz
     if (ref.mounted) {
       state = state.copyWith(phase: ScreenPhase.stopped, stopReason: reason);
     }

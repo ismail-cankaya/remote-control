@@ -541,6 +541,41 @@ void main() {
     });
   });
 
+  testWidgets('drop while starting restarts after reconnect', (t) async {
+    t.view.physicalSize = const Size(1000, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final gate = Completer<void>();
+    final s1 = FakeAgentSession(capabilities: screenCaps())
+      ..startGate = gate
+      ..screenStartError = const RcConnectionClosedException();
+    final s2 = FakeAgentSession(capabilities: screenCaps());
+    await t.pumpWidget(
+      app(
+        DevicePanelScreen(agent: a),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [s1, s2]),
+        screenPeer: FakeScreenPeer.new,
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yayını başlat'));
+    await t.pump();
+    // Başlatma sürerken bağlantı kopar; süren istek kapanma hatasıyla biter.
+    s1.drop();
+    await t.pump();
+    gate.complete();
+    await t.pump();
+    await t.pump();
+    expect(find.text('Bağlantı koptu — yeniden bağlanıyor…'), findsOneWidget);
+    await t.pump(const Duration(seconds: 1));
+    await settle(t);
+    expect(s2.screenCalls, ['start:0:medium', 'answer:v=0 cevap']);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+  });
+
   group('android', () {
     Future<void> openAndroid(WidgetTester t, {bool gate = false}) async {
       t.view.physicalSize = const Size(1000, 800);
