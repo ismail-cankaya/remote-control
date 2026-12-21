@@ -205,23 +205,24 @@ class FilesHandler(
      * Hedefte süren yükleme yoksa ya da aynı kumandanınki [sameClientWait] içinde biterse true;
      * [claim] ise hedefi [client] adına ayırır. Başka kumandanın yüklemesi sürüyorsa hemen false.
      */
-    private suspend fun waitFree(key: String, client: String, claim: Boolean): Boolean =
-        withTimeoutOrNull(sameClientWait.toMillis()) {
-            var free: Boolean? = null
-            while (free == null) {
-                val u = synchronized(lock) {
-                    val cur = busy[key]
-                    if (cur == null && claim) busy[key] = ActiveUpload(client)
-                    cur
-                }
-                free = when {
-                    u == null -> true
-                    u.owner != client -> false
-                    else -> null.also { u.done.await() }
+    private suspend fun waitFree(key: String, client: String, claim: Boolean): Boolean {
+        val deadline = System.nanoTime() + sameClientWait.toNanos()
+        while (true) {
+            // Ayırma zaman aşımı bloğunun dışında, kilit altında: withTimeoutOrNull bloğun
+            // dönüşünden hemen önce de iptal edebilir; içeride ayrılan hedef sahipsiz kalırdı.
+            val u = synchronized(lock) {
+                busy[key] ?: run {
+                    if (claim) busy[key] = ActiveUpload(client)
+                    null
                 }
             }
-            free
-        } ?: false
+            if (u == null) return true
+            if (u.owner != client) return false
+            val leftMs = (deadline - System.nanoTime()) / 1_000_000
+            if (leftMs <= 0) return false
+            withTimeoutOrNull(leftMs) { u.done.await() } ?: return false
+        }
+    }
 
     private fun free(key: String) {
         synchronized(lock) { busy.remove(key) }?.done?.complete(Unit)
