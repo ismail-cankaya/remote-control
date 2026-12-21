@@ -41,15 +41,12 @@ func Install(exePath string, port int) (err error) {
 	}
 	defer m.Disconnect()
 
-	if s, err := m.OpenService(Name); err == nil {
-		s.Close()
-		return ErrAlreadyInstalled
-	}
-
-	// Kaldırmadan hemen sonra (güncelleme) eski kayıt kısa süre "silinmek üzere işaretli"
-	// kalabilir: tutamaçlar kapanınca silinir, o yüzden kısa süre yeniden denenir.
+	// Ön OpenService denetimi yok: silinmek üzere işaretli kayıt OpenService'te başarılı
+	// görünür ve "zaten kurulu" sanılırdı. CreateService ayırır: kurulu → SERVICE_EXISTS,
+	// işaretli → MARKED_FOR_DELETE (kaldırmadan hemen sonra, tutamaçlar kapanınca kalkar;
+	// kısa süre yeniden denenir).
 	var s *mgr.Service
-	err = retryWhile(func() error {
+	err = createWithRetry(func() error {
 		var e error
 		s, e = m.CreateService(Name, exePath, mgr.Config{
 			StartType:   mgr.StartAutomatic,
@@ -57,16 +54,9 @@ func Install(exePath string, port int) (err error) {
 			Description: Description,
 		}, "run")
 		return e
-	}, func(e error) bool { return errors.Is(e, windows.ERROR_SERVICE_MARKED_FOR_DELETE) },
-		markedForDeleteWait, 250*time.Millisecond)
-	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
-		return ErrAccessDenied
-	}
-	if errors.Is(err, windows.ERROR_SERVICE_MARKED_FOR_DELETE) {
-		return ErrMarkedForDelete
-	}
+	}, markedForDeleteWait, 250*time.Millisecond)
 	if err != nil {
-		return fmt.Errorf("servis oluşturulamadı: %w", err)
+		return err
 	}
 	defer s.Close()
 	started := false
@@ -100,6 +90,29 @@ func Install(exePath string, port int) (err error) {
 		return fmt.Errorf("servis kuruldu ama başlatılamadı (olay günlüğüne bakın): %w", err)
 	}
 	return nil
+}
+
+// createWithRetry, create'i kayıt "silinmek üzere işaretli" olduğu sürece timeout'a kadar
+// yeniden dener ve sonucu createErr ile eşler.
+func createWithRetry(create func() error, timeout, interval time.Duration) error {
+	return createErr(retryWhile(create,
+		func(e error) bool { return errors.Is(e, windows.ERROR_SERVICE_MARKED_FOR_DELETE) },
+		timeout, interval))
+}
+
+// createErr, CreateService hatasını çıkış koduna bağlanan hatalara çevirir.
+func createErr(err error) error {
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, windows.ERROR_SERVICE_EXISTS):
+		return ErrAlreadyInstalled
+	case errors.Is(err, windows.ERROR_SERVICE_MARKED_FOR_DELETE):
+		return ErrMarkedForDelete
+	case errors.Is(err, windows.ERROR_ACCESS_DENIED):
+		return ErrAccessDenied
+	}
+	return fmt.Errorf("servis oluşturulamadı: %w", err)
 }
 
 // markedForDeleteWait, silinen servis kaydının gerçekten kalkmasının beklendiği en uzun süre.
