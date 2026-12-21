@@ -35,5 +35,8 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0029](0029-hidden-indicator-for-admin-sessions.md) | Yönetici bağlantısında "ekran izleniyor" göstergesini gizleme | Kabul | Kullanıcı |
 | [0030](0030-android-screen-streaming-and-control.md) | Android ekran yayını, uzaktan kontrol ve kilitli telefona erişim | Kabul | Kullanıcı |
 | [0031](0031-android-auto-consent.md) | Android ekran kaydı onayının otomatik verilmesi | Kabul | Kullanıcı |
+| [0032](0032-windows-installer-inno-setup.md) | Windows kurulum paketi Inno Setup 6 ile | Kabul | Kullanıcı |
+| [0033](0033-apk-release-signing-key.md) | APK sürüm imzası: kendi anahtar, repo dışında | Kabul | Kullanıcı |
+| [0034](0034-automatic-reconnect.md) | Bağlantı kopunca otomatik yeniden bağlanma | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

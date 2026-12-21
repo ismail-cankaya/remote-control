@@ -274,5 +274,5 @@ Ayrıntılar: [`docs/development-guidelines.md`](../development-guidelines.md). 
 - Protokol tiplerinin elle mi şemadan mı üretileceği.
 - Kalite/bit hızı uyarlama stratejisi.
 - Test stratejisi ayrıntıları (protokol için birim testleri, ajanlar için entegrasyon testleri beklenir).
-- Windows kurulum paketi aracı (Inno Setup, WiX, MSIX vb.).
+- Windows kurulum paketi aracı (Inno Setup, WiX, MSIX vb.). → Karar: [ADR-0032](../adr/0032-windows-installer-inno-setup.md) (Inno Setup 6).
 - Verilerin (token'lar, eşleşmiş cihazlar, sertifikalar) saklanacağı yer — işletim sisteminin güvenli deposu tercih edilir (Windows DPAPI, Android Keystore).
