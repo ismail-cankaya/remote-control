@@ -1,0 +1,135 @@
+# Kullanım Kılavuzu
+
+Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı ekran ve fare/klavye), PC'den Android telefonu (dosyalar, ses, ekran) yönetirsiniz. Cihazlar birbirine **doğrudan** bağlanır: aracı sunucu yoktur. Evde aynı ağda, dışarıdan ise kendi VPN'inizle (Tailscale önerilir) çalışır.
+
+İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Güncelleme](#5-güncelleme) · [Kaldırma](#6-kaldırma) · [Sorun giderme](#7-sorun-giderme) · [APK imza anahtarı](#8-apk-imza-anahtarı-geliştirici)
+
+---
+
+## 1. PC kurulumu
+
+1. `RemoteControl-Setup-<sürüm>.exe` dosyasını çalıştırın.
+2. **SmartScreen uyarısı:** Kurulum paketi ticari bir sertifikayla imzalı olmadığı için Windows "Windows kişisel bilgisayarınızı korudu" diyebilir. **Ek bilgi → Yine de çalıştır** ile devam edin. Dosyayı yalnız kendi derlediğiniz ya da güvendiğiniz kaynaktan aldıysanız yapın.
+3. Yönetici onayı (UAC) isteyecektir: servis kurulacağı için gereklidir.
+4. Kurulum seçenekleri:
+   - **Masaüstü kısayolu** (isteğe bağlı).
+   - **Windows Defender istisnası** (varsayılan kapalı). Defender ekran yakalama ve giriş bileşenlerini yanlışlıkla şüpheli görüp silerse işaretleyin; yalnız kurulum klasörünü (`C:\Program Files\RemoteControl`) istisnaya ekler. Sorun yaşamıyorsanız işaretlemeyin.
+5. Kurulum bitince arka plan servisi (**Remote Control Agent**) çalışır durumdadır ve PC açılışında kendiliğinden başlar. Masaüstü uygulaması (**Remote Control**) Başlat menüsündedir.
+
+Kurulum Windows güvenlik duvarına gelen bağlantı kuralını **yalnız Özel (Private) ağ profili** için ekler. Ortak ağlarda (kafe, otel) PC'ye dışarıdan bağlanılamaz; bu bilinçlidir.
+
+> Ev ağınızın profili "Ortak" görünüyorsa telefon bağlanamaz: **Ayarlar → Ağ ve İnternet → Wi-Fi (ya da Ethernet) → ağınız → Ağ profili türü → Özel**.
+
+## 2. Telefon kurulumu
+
+1. `app-release.apk` dosyasını telefona kopyalayın ve açın.
+2. Android "bilinmeyen uygulamaları yükleme" izni isteyecektir: dosyayı açtığınız uygulamaya (ör. Dosyalar) bu izni verin.
+3. Uygulamayı açın. **Bu cihaz → İzinler** ekranında izinler listelenir; her birinin yanındaki **Ver** düğmesi ilgili Android ayarını açar:
+
+| İzin | Ne için | Gerekli mi |
+|---|---|---|
+| Bildirimler | Ajan açıkken kalıcı bildirim ve **Durdur** düğmesi | Önerilir |
+| Pil kısıtlamasından muaf | Ekran kapalıyken bağlantı kopmasın | Önerilir |
+| Tüm dosyalara erişim | PC'den telefondaki dosyaları gezme, indirme, yükleme | Dosya özelliği için |
+| Rahatsız Etmeyin erişimi | Zil kipini PC'den sessize alma | Yalnız o özellik için |
+| Erişilebilirlik hizmeti | Geri, Ana ekran, Son uygulamalar, kilitleme; ekran kaydı onayını otomatik verme | Yalnız o özellikler için |
+
+Erişilebilirlik hizmeti ekran içeriğini okumaz; yalnız sistem tuşlarına basar.
+
+4. Telefonu PC'den yönetmek istiyorsanız **Bu cihaz → "Bu telefonu uzaktan kontrole aç"** anahtarını açın. Ajan açıkken bildirim çubuğunda "Uzaktan kontrol açık" görünür; bildirimdeki **Durdur** ile kapatabilirsiniz.
+
+**Ekran paylaşımı (PC'den telefon ekranı):** Android her yayında ekran kaydı onayı ister. **Bu cihaz → Ekran paylaşımı** altında:
+- **Ekran paylaşımını açık tut:** bir kez onaylarsınız; ekran kaydı simgesi açık kalır, pil biraz daha harcanır.
+- **Ekran kaydı onayını otomatik ver:** onay penceresine otomatik basılır (erişilebilirlik izni gerekir).
+
+## 3. Eşleştirme
+
+Bir cihazı yönetebilmek için önce bir kez eşleştirirsiniz. Eşleştirme **yönetilecek cihazda** başlatılır:
+
+1. Yönetilecek cihazda **Bu cihaz → Yeni cihaz eşleştir**. Ekranda bir QR kodu ve 6 haneli kod çıkar (süreli).
+2. Kumanda olacak cihazda **Cihazlar → Cihaz ekle**:
+   - telefondan **QR kodu tara**, ya da
+   - **Adres (IP)**, **Port** (varsayılan `47800`) ve 6 haneli kodu elle girin.
+3. Her iki ekranda bir **doğrulama kodu** çıkar. **Kodlar aynıysa** ikisinde de onaylayın. Kodlar farklıysa iptal edin: bağlantıda araya giren biri olabilir.
+4. Cihaz kumandanın **Eşleşmiş cihazlar** listesine eklenir; bundan sonra kod gerekmez.
+
+Eşleşmiş cihazları yönetilen cihazdaki **Bu cihaz** ekranında görür, **İptal et** ile erişimlerini kaldırabilirsiniz. Kaldırılan kumanda yeniden bağlanmak için baştan eşleştirilmelidir.
+
+Kumanda cihazın adını **Cihazlar → menü → Bu cihazın adı** ile değiştirebilirsiniz; bu ad karşı taraftaki eşleşmiş cihazlar listesinde görünür.
+
+## 4. Evde ve dışarıda kullanım
+
+### Evde (aynı ağ)
+
+Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşleşmiş cihaza dokunun: panel açılır.
+
+### Dışarıdan (VPN ile — Tailscale önerilir)
+
+1. [Tailscale](https://tailscale.com)'i hem PC'ye hem telefona kurun ve **aynı hesapla** giriş yapın.
+2. PC'nin Tailscale adresini (`100.x.y.z`) Tailscale uygulamasından öğrenin.
+3. Cihazı Tailscale adresiyle eşleştirin: PC'de **Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse kaydı bu adresle güncellenir; eşleşme sayısı artmaz.
+
+   > **Bilinen sınır (bu sürüm):** Eşleşmiş bir cihazın tek adresi tutulur. Telefon evde aynı Wi-Fi'ye girince uygulama cihazı ağda bulur ve adresi yerel IP'ye çevirir; dışarı çıktığınızda bağlantı "Cihaza ulaşılamadı" der ve adımı yinelemeniz gerekir. Sonraki sürümde düzeltilecek.
+4. **Tailscale ağ bağdaştırıcısının profili Özel olmalı**, yoksa güvenlik duvarı bağlantıyı engeller. PC'de yönetici PowerShell'de:
+   ```powershell
+   Set-NetConnectionProfile -InterfaceAlias Tailscale -NetworkCategory Private
+   ```
+
+> ⚠️ **Portu internete açmayın.** Modemde 47800 (ya da başka bir port) için port yönlendirme yapmayın, PC'yi doğrudan internete açmayın. Remote Control yalnız ev ağında ve VPN içinde kullanılmak üzere tasarlandı. Dışarıdan erişim için her zaman VPN kullanın.
+
+### Bağlantı koparsa
+
+Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması bağlantıyı koparabilir. Panel kendiliğinden yeniden bağlanmayı dener (1, 2, 4… en fazla 30 sn arayla) ve **"Yeniden bağlanıyor… (n. deneme)"** gösterir; **Şimdi dene** ile beklemeden deneyebilirsiniz. Ekran yayını ve kopma yüzünden duran dosya aktarımları yeniden bağlanınca bir kez kendiliğinden sürer.
+
+## 5. Güncelleme
+
+- **PC:** Yeni `RemoteControl-Setup-<sürüm>.exe`'yi eskisinin üzerine kurun. Servis durdurulup yenisi kurulur; eşleşmeler ve ayarlar korunur. Açık masaüstü uygulaması kurulum sırasında kapatılır.
+- **Telefon:** Yeni APK'yı eskisinin üzerine kurun. Aynı imza anahtarıyla imzalı olduğu sürece eşleşmeler korunur.
+- İki tarafı **aynı sürümde** tutun. "Uygulamaları aynı sürüme güncelleyin" uyarısı görürseniz bir taraf eski kalmıştır.
+
+## 6. Kaldırma
+
+- **PC:** **Ayarlar → Uygulamalar → Yüklü uygulamalar → Remote Control → Kaldır.** Servis ve güvenlik duvarı kuralı kaldırılır; Defender istisnası eklendiyse o da silinir. Kaldırıcı, eşleşmeleri ve PC kimliğini tutan `C:\ProgramData\RemoteControl` klasörünün silinip silinmeyeceğini sorar (varsayılan: **koru**). Korursanız yeniden kurduğunuzda eşleşmeler geri gelir; silerseniz tüm cihazları yeniden eşleştirmeniz gerekir.
+- **Telefon:** Uygulamayı Android'den kaldırın. Telefonun eşleşmeleri ve kimliği silinir; PC'deki eşleşmeyi de **Bu cihaz** ekranından **İptal et** ile kaldırın.
+
+## 7. Sorun giderme
+
+| Belirti | Ne yapılmalı |
+|---|---|
+| "Cihaza ulaşılamadı" | Cihaz açık mı, aynı ağda ya da VPN'de mi? PC'de servis çalışıyor mu (aşağıya bakın)? Ağ profili **Özel** mi? Telefonda ajan açık mı? |
+| Evde cihaz listede görünmüyor | Otomatik bulma bazı modemlerde çalışmaz: **Cihaz ekle**'de IP ve `47800` portuyla ekleyin. |
+| "Cihazın kimliği değişti" | PC ya da telefon yeniden kuruldu ve veriler silindi (ya da ağda araya giren biri var). Güvendiğiniz bir ağdaysanız cihazı listeden kaldırıp yeniden eşleştirin. |
+| "Cihaz bu kumandayı artık tanımıyor" | Karşı taraf eşleşmeyi iptal etmiş: yeniden eşleştirin. |
+| PC'de "Arka plan servisine bağlanılamadı" | PC'yi yeniden başlatın; düzelmezse kurulum paketini yeniden çalıştırın. |
+| PC ekranı siyah / yayın başlamıyor | PC kilit ekranındaysa ya da yönetici penceresi açıksa **Yönetici olarak bağlan** gerekir (Windows parolası ya da PC'de onay). |
+| Telefon ekranı yayını başlamıyor | Telefonda ekran kaydı onayını verin ya da **Ekran paylaşımını açık tut** seçeneğini açın. |
+| Ekran kapanınca telefona bağlanılamıyor | **İzinler**'de **Pil kısıtlamasından muaf** iznini verin. |
+
+**Servis çalışıyor mu?** Yönetici olmayan bir komut isteminde:
+```
+sc query RemoteControlAgent
+```
+`STATE : 4 RUNNING` görmelisiniz. Değilse: `services.msc` → **Remote Control Agent** → Başlat.
+
+**Loglar (PC):**
+
+| Dosya | İçerik |
+|---|---|
+| `C:\ProgramData\RemoteControl\logs\service.log` | Arka plan servisi: bağlantılar, eşleştirme, dosya işlemleri |
+| `C:\ProgramData\RemoteControl\logs\screen.log` | Ekran yayını ve fare/klavye girişi |
+| `%LOCALAPPDATA%\RemoteControl\session.log` | Oturum yardımcısı (kullanıcı oturumundaki işler) |
+
+Sorun bildirirken bu dosyaları ekleyin; paylaşmadan önce göz atın (cihaz adları ve IP adresleri içerir).
+
+## 8. APK imza anahtarı (geliştirici)
+
+Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-0033). Android, bir uygulamanın güncellemesini **yalnız aynı anahtarla** imzalıysa kabul eder.
+
+1. Anahtarı bir kez oluşturun (şifreleri siz belirlersiniz):
+   ```
+   mkdir %USERPROFILE%\.rc-keys
+   "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore %USERPROFILE%\.rc-keys\rc-release.jks -alias rc-release -keyalg RSA -keysize 4096 -validity 10000
+   ```
+2. `mobile-app\android\key.properties.example` dosyasını `mobile-app\android\key.properties` adıyla kopyalayıp şifreleri yazın. Bu dosya git'e girmez.
+3. Derleme: `mobile-app` klasöründe `flutter build apk --release`. `key.properties` yoksa derleme "Sürüm APK'sı imzalanamıyor" hatasıyla durur.
+4. **Yedek:** `rc-release.jks` dosyasını ve şifreleri ikinci bir yerde saklayın (parola yöneticisi + harici disk). Anahtar kaybolursa telefondaki uygulama güncellenemez: kaldırıp yeniden kurmak ve tüm eşleşmeleri baştan yapmak gerekir.

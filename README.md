@@ -11,4 +11,6 @@ Kişisel uzaktan kontrol sistemi: telefondan Windows PC'yi (güç, dosyalar, iş
 | `packages/rc_ui/` | Flutter — ortak ekranlar, tema, Türkçe metinler |
 | `protocol/` | Protokol şartnamesi ve test vektörleri |
 
+**Kurulum ve kullanım: [docs/user-guide.md](docs/user-guide.md)**
+
 Gidişat, tasarım, kararlar ve kurallar: **[docs/README.md](docs/README.md)**

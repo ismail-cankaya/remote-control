@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2, 3, 4, 6, 7 tamam; Task 5 imza anahtarı kullanıcıda) |
+| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2, 3, 4, 6, 7, 8 tamam; Task 5 imza anahtarı kullanıcıda) |
 | Aktif branch | `phase-7-packaging` |
 | Son güncelleme | 2026-12-21 |
 
@@ -36,6 +36,7 @@ Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede 
 | [`reports/`](reports/) | Araştırma ve karşılaştırma raporları (örn. [teknoloji ve mimari seçenekleri](reports/2026-12-11-technology-and-architecture-options.md)) |
 | [`adr/`](adr/) | Mimari karar kayıtları (ADR) — her karar ayrı dosya: bağlam, karar, alternatifler, sonuçlar |
 | [`development-guidelines.md`](development-guidelines.md) | Branch, commit, onay, dokümantasyon kuralları |
+| [`user-guide.md`](user-guide.md) | Kullanım kılavuzu: kurulum, eşleştirme, VPN, güncelleme, kaldırma, sorun giderme |
 
 ## Projeler ve Kod Açıklamaları
 
