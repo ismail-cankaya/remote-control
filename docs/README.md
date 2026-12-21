@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 7 — 🚧 Devam ediyor (ADR'ler kabul edildi, plan yazıldı) |
+| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2, 3, 4, 6, 7 tamam; Task 5 imza anahtarı kullanıcıda) |
 | Aktif branch | `phase-7-packaging` |
 | Son güncelleme | 2026-12-21 |
 
