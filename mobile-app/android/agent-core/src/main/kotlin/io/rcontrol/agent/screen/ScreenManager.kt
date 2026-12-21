@@ -67,6 +67,12 @@ class ScreenManager(
 
         /** Yakalamanın kurulduğu ekran boyutu; aynı boyutla gelen değişim yok sayılır. */
         var display: DisplaySize? = null
+
+        /** [mapper] ve hareket uygulaması tek sırada: giriş döngüsü ile [end] yarışmasın. */
+        val gestureLock = Mutex()
+
+        /** [gestureLock] altında: yayın bitti, gelen giriş uygulanmaz. */
+        var ended = false
     }
 
     private val mutex = Mutex()
@@ -250,13 +256,17 @@ class ScreenManager(
         when (item) {
             is Item.Input -> {
                 val m = parseInput(item.raw) ?: return
-                s.mapper.on(m).forEach { gestures.perform(it) }
+                s.gestureLock.withLock {
+                    if (!s.ended) s.mapper.on(m).forEach { gestures.perform(it) }
+                }
             }
             is Item.Display -> {
                 // `onDisplayChanged` boyut değişmeden de gelir (parlaklık, yenileme hızı).
                 if (item.size == s.display) return
                 s.display = item.size
-                s.mapper.cancel().forEach { gestures.perform(it) }
+                s.gestureLock.withLock {
+                    if (!s.ended) s.mapper.cancel().forEach { gestures.perform(it) }
+                }
                 val size = s.session.setQuality(s.quality, targetSize(item.size, s.quality))
                 s.owner.send(
                     Event(
@@ -289,7 +299,11 @@ class ScreenManager(
     private suspend fun end(s: Streaming, reason: String) {
         val ours = mutex.withLock { (state === s).also { if (it) state = Idle } }
         if (!ours) return
-        s.mapper.cancel().forEach { gestures.perform(it) }
+        // Süren hareket bitince vuruş kapanır; sonra gelen giriş uygulanmaz.
+        s.gestureLock.withLock {
+            s.ended = true
+            s.mapper.cancel().forEach { gestures.perform(it) }
+        }
         runCatching { s.session.close() }
         port.setAwake(false)
         if (!settings.keepSharing()) port.stopProjection()

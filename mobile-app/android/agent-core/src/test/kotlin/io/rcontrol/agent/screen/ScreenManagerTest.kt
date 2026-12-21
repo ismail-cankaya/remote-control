@@ -347,6 +347,51 @@ class ScreenManagerTest {
     }
 
     @Test
+    fun endWaitsForGestureInProgressAndStopsInput() {
+        // Gerçek iş parçacıkları: giriş döngüsü bir hareketi uygularken yayın biterse
+        // `end` vuruşu ancak o hareket bitince kapatır ve sonra gelen giriş uygulanmaz.
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default)
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val log = CopyOnWriteArrayList<String>()
+        val sink = GestureSink { g ->
+            if (g is Gesture.StrokeStart) {
+                log += "start>"
+                entered.countDown()
+                release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                log += "<start"
+            } else {
+                log += g::class.simpleName!!
+            }
+            true
+        }
+        port.projection = true
+        val m = ScreenManager(port, sink, settings, scope, { System.currentTimeMillis() })
+        val o = Owner()
+        try {
+            kotlinx.coroutines.runBlocking {
+                m.start(o.ctx, Quality.MEDIUM)
+                val l = port.listener!!
+                l.onInput("""{"t":"move","x":0.2,"y":0.2}""")
+                l.onInput("""{"t":"button","b":"left","down":true}""")
+                l.onInput("""{"t":"move","x":0.6,"y":0.6}""")
+                assertTrue(entered.await(5, java.util.concurrent.TimeUnit.SECONDS), "vuruş başlamadı")
+                l.onInput("""{"t":"button","b":"right","down":true}""") // bitişten sonra gelmeli: uygulanmaz
+                val stopping = scope.async { m.stop(o.ctx) }
+                Thread.sleep(200)
+                assertEquals(listOf("start>"), log.toList(), "end, süren hareketi beklemeden vuruşu kapattı")
+                release.countDown()
+                stopping.await()
+                Thread.sleep(100)
+                assertEquals(listOf("start>", "<start", "StrokeEnd"), log.toList())
+            }
+        } finally {
+            release.countDown()
+            scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+        }
+    }
+
+    @Test
     fun inputGoesToGestures() = runTest {
         val m = manager()
         started(m, Owner())
