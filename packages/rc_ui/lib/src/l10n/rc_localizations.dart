@@ -775,6 +775,24 @@ abstract class RcLocalizations {
   /// **'Yeniden bağlanıyor… ({n}. deneme)'**
   String reconnectingAttempt(int n);
 
+  /// Ekran yayını sırasında bağlantı koptu; yeniden bağlanınca yayın sürecek
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu — yeniden bağlanıyor…'**
+  String get screenReconnecting;
+
+  /// Kopmadan sonra yayın yeniden başlatılamadı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayın kesildi'**
+  String get screenInterrupted;
+
+  /// Kesilen ekran yayınını aynı monitör ve kaliteyle yeniden başlatma düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden başlat'**
+  String get screenRestart;
+
   /// Yeniden bağlanma beklemesini atlayıp hemen deneme düğmesi
   ///
   /// In tr, this message translates to:

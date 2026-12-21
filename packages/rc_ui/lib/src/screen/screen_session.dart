@@ -5,11 +5,13 @@ import 'package:rc_core/rc_core.dart';
 
 import '../state/agent_session.dart';
 import '../state/panel_providers.dart';
+import '../state/reconnect.dart';
 import 'input/input_event.dart';
 import 'screen_peer.dart';
 
-/// Yayının evresi.
-enum ScreenPhase { idle, connecting, live, stopped, error }
+/// Yayının evresi. [interrupted]: bağlantı koptu, yeniden bağlanınca yayın kendiliğinden
+/// yeniden başlatılacak (ADR-0034 §4).
+enum ScreenPhase { idle, connecting, live, interrupted, stopped, error }
 
 /// Yerel durdurma nedeni: uygulama arka plana geçti.
 const kStopPaused = 'paused';
@@ -35,6 +37,7 @@ class ScreenViewState {
     this.error,
     this.consentPending = false,
     this.consentAuto = false,
+    this.resumed = false,
   });
 
   final ScreenPhase phase;
@@ -58,6 +61,10 @@ class ScreenViewState {
   /// Android: otomatik onay deneniyor (ADR-0031).
   final bool consentAuto;
 
+  /// Yayın kopmadan sonra kendiliğinden yeniden başlatıldı; hata olursa "Yayın kesildi"
+  /// ve "Yeniden başlat" gösterilir.
+  final bool resumed;
+
   ScreenViewState copyWith({
     ScreenPhase? phase,
     int? monitor,
@@ -71,6 +78,7 @@ class ScreenViewState {
     Object? error,
     bool? consentPending,
     bool? consentAuto,
+    bool? resumed,
   }) => ScreenViewState(
     phase: phase ?? this.phase,
     monitor: monitor ?? this.monitor,
@@ -84,6 +92,7 @@ class ScreenViewState {
     error: error ?? this.error,
     consentPending: consentPending ?? this.consentPending,
     consentAuto: consentAuto ?? this.consentAuto,
+    resumed: resumed ?? this.resumed,
   );
 }
 
@@ -95,6 +104,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   ScreenPeer? _peer;
   final _subs = <StreamSubscription<Object?>>[];
   AgentSession? _session;
+  var _hideIndicator = false;
 
   /// Canlı eş (video görünümü için).
   ScreenPeer? get peer => _peer;
@@ -102,23 +112,51 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   @override
   ScreenViewState build() {
     ref.onDispose(() => unawaited(_teardown(remote: true)));
+    ref.listen(linkStatusProvider(deviceId), _onLink);
     return const ScreenViewState();
   }
 
-  /// [hideIndicator]: "yönetici olarak bağlan" (ADR-0029).
+  /// Bağlantı kopunca yayın askıya alınır (ajan kopan sahibin yayınını zaten kapatır);
+  /// yeniden bağlanınca bir kez aynı monitör ve kaliteyle başlatılır. Yönetici onayı
+  /// taşınmaz: gerekirse ajan yeniden ister (ADR-0034 §4).
+  void _onLink(LinkStatus? prev, LinkStatus next) {
+    if (!ref.mounted) return;
+    final p = state.phase;
+    if (next.reconnecting) {
+      if (p == ScreenPhase.connecting || p == ScreenPhase.live) {
+        state = state.copyWith(phase: ScreenPhase.interrupted);
+        unawaited(_teardown(remote: false));
+      }
+    } else if (p == ScreenPhase.interrupted) {
+      unawaited(
+        start(
+          monitor: state.monitor,
+          quality: state.quality,
+          hideIndicator: _hideIndicator,
+          resumed: true,
+        ),
+      );
+    }
+  }
+
+  /// [hideIndicator]: "yönetici olarak bağlan" (ADR-0029). [resumed]: kopmadan sonra
+  /// yeniden başlatma (kendiliğinden ya da "Yeniden başlat").
   Future<void> start({
     int monitor = 0,
     ScreenQuality quality = ScreenQuality.medium,
     bool hideIndicator = false,
+    bool resumed = false,
   }) async {
     if (state.phase == ScreenPhase.connecting ||
         state.phase == ScreenPhase.live) {
       return;
     }
+    _hideIndicator = hideIndicator;
     state = ScreenViewState(
       phase: ScreenPhase.connecting,
       monitor: monitor,
       quality: quality,
+      resumed: resumed,
     );
     try {
       final s = await ref.read(agentSessionProvider(deviceId).future);
@@ -209,6 +247,14 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
         }
     }
   }
+
+  /// Kesilen yayını aynı monitör ve kaliteyle yeniden başlatır ("Yeniden başlat").
+  Future<void> restart() => start(
+    monitor: state.monitor,
+    quality: state.quality,
+    hideIndicator: _hideIndicator,
+    resumed: true,
+  );
 
   /// Giriş olayını PC'ye gönderir.
   void send(InputEvent e) => _peer?.send(e);

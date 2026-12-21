@@ -559,6 +559,18 @@
       }
     }
   },
+  "screenReconnecting": "Bağlantı koptu — yeniden bağlanıyor…",
+  "@screenReconnecting": {
+    "description": "Ekran yayını sırasında bağlantı koptu; yeniden bağlanınca yayın sürecek"
+  },
+  "screenInterrupted": "Yayın kesildi",
+  "@screenInterrupted": {
+    "description": "Kopmadan sonra yayın yeniden başlatılamadı"
+  },
+  "screenRestart": "Yeniden başlat",
+  "@screenRestart": {
+    "description": "Kesilen ekran yayınını aynı monitör ve kaliteyle yeniden başlatma düğmesi"
+  },
   "retryNow": "Şimdi dene",
   "@retryNow": {
     "description": "Yeniden bağlanma beklemesini atlayıp hemen deneme düğmesi"

@@ -395,6 +395,15 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String get screenReconnecting => 'Bağlantı koptu — yeniden bağlanıyor…';
+
+  @override
+  String get screenInterrupted => 'Yayın kesildi';
+
+  @override
+  String get screenRestart => 'Yeniden başlat';
+
+  @override
   String get retryNow => 'Şimdi dene';
 
   @override

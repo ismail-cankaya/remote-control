@@ -487,6 +487,31 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   ) {
     final white = Theme.of(context).textTheme.bodyLarge
         ?.copyWith(color: Colors.white);
+    if (st.phase == ScreenPhase.error && st.resumed) {
+      // Kopmadan sonra yeniden başlatma tutmadı (ADR-0034 §4).
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.screenInterrupted, style: white),
+              const SizedBox(height: 8),
+              Text(
+                describeScreenError(l10n, st.error!),
+                style: white,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => unawaited(_n.restart()),
+                child: Text(l10n.screenRestart),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (st.phase == ScreenPhase.error) {
       return Center(
         child: Padding(
@@ -508,7 +533,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
             const CircularProgressIndicator(),
             const SizedBox(height: 12),
             Text(
-              st.consentPending
+              st.phase == ScreenPhase.interrupted
+                  ? l10n.screenReconnecting
+                  : st.consentPending
                   ? l10n.screenConsentPending
                   : l10n.screenConnecting,
               style: white,

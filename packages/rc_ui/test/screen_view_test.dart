@@ -467,6 +467,80 @@ void main() {
     );
   });
 
+  group('connection drop', () {
+    late FakeAgentSession s1;
+    late FakeAgentSession s2;
+    late List<FakeScreenPeer> peers;
+
+    Future<void> liveOnMonitor2High(WidgetTester t) async {
+      t.view.physicalSize = const Size(1000, 800);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      s1 = FakeAgentSession(capabilities: screenCaps());
+      s2 = FakeAgentSession(capabilities: screenCaps());
+      peers = [];
+      await t.pumpWidget(
+        app(
+          DevicePanelScreen(agent: a),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [s1, s2]),
+          screenPeer: () {
+            final p = FakeScreenPeer();
+            peers.add(p);
+            return p;
+          },
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Ekran'));
+      await settle(t);
+      await t.tap(find.text('Monitör 2 · 1280×1024'));
+      await t.tap(find.text('Yüksek'));
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    }
+
+    testWidgets('restarts once with same monitor and quality', (t) async {
+      await liveOnMonitor2High(t);
+      s1.drop();
+      await t.pump();
+      await t.pump();
+      expect(find.text('Bağlantı koptu — yeniden bağlanıyor…'), findsOneWidget);
+      expect(peers.first.closed, isTrue);
+      await t.pump(const Duration(seconds: 1));
+      await settle(t);
+      expect(s2.screenCalls, ['start:1:high', 'answer:v=0 cevap']);
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+      expect(peers, hasLength(2));
+    });
+
+    testWidgets('failed restart offers manual restart', (t) async {
+      await liveOnMonitor2High(t);
+      s2.screenStartError = const RcRemoteException('busy', 'Meşgul');
+      s1.drop();
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await settle(t);
+      expect(find.text('Yayın kesildi'), findsOneWidget);
+      expect(find.text('Yeniden başlat'), findsOneWidget);
+      await t.pump(const Duration(minutes: 1));
+      // Kendiliğinden yalnız bir kez (başarısız başlatma kendi `stop`'unu gönderir).
+      expect(s2.screenCalls.where((c) => c.startsWith('start')), [
+        'start:1:high',
+      ]);
+      s2.screenStartError = null;
+      await t.tap(find.text('Yeniden başlat'));
+      await settle(t);
+      expect(s2.screenCalls.where((c) => c != 'stop'), [
+        'start:1:high',
+        'start:1:high',
+        'answer:v=0 cevap',
+      ]);
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    });
+  });
+
   group('android', () {
     Future<void> openAndroid(WidgetTester t, {bool gate = false}) async {
       t.view.physicalSize = const Size(1000, 800);

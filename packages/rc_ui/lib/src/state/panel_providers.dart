@@ -87,8 +87,9 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
       _adopt(s);
       old?.close();
       _attempt = 0;
-      _link.set(LinkStatus.up);
+      // Önce yeni oturum: şeridin kalkmasını dinleyenler (ekran yayını) onu okur.
       state = AsyncData(s);
+      _link.set(LinkStatus.up);
     } catch (e, st) {
       if (!ref.mounted) return;
       if (isTransient(e)) {
