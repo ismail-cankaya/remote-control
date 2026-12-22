@@ -201,6 +201,9 @@ class ChannelAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setAllowHiddenIndicator(bool allow) =>
       throw UnsupportedError('telefon ajanında ekran göstergesi ayarı yok');
+  @override
+  Future<AgentSettings> setAllowSas(bool allow) =>
+      throw UnsupportedError('telefon ajanında Ctrl+Alt+Del yok');
 }
 
 /// Uygulama ömrü boyunca tek kanal.

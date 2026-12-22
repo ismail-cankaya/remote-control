@@ -209,6 +209,7 @@ class _ElevationMethodSetting extends StatefulWidget {
 class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
   ElevationMethod? _method;
   bool _hidden = false; // ADR-0029 izni
+  bool _sas = false;
   bool _saving = false;
 
   @override
@@ -230,6 +231,7 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
         setState(() {
           _method = s?.elevationMethod;
           _hidden = s?.allowHiddenIndicator ?? false;
+          _sas = s?.allowSas ?? false;
         });
       }
     } catch (_) {
@@ -261,20 +263,25 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
     }
   }
 
-  Future<void> _setHidden(bool v) async {
-    final prev = _hidden;
+  /// Anahtarı hemen çevirir, ajan kaydedemezse eski haline döndürür.
+  Future<void> _toggle(
+    bool prev,
+    bool v,
+    void Function(bool v) apply,
+    Future<bool> Function() save,
+  ) async {
     if (v == prev || _saving) return;
     setState(() {
-      _hidden = v;
+      apply(v);
       _saving = true;
     });
     try {
-      final s = await widget.gw.setAllowHiddenIndicator(v);
-      if (mounted) setState(() => _hidden = s.allowHiddenIndicator);
+      final saved = await save();
+      if (mounted) setState(() => apply(saved));
     } catch (e) {
       if (!mounted) return;
       final l10n = RcLocalizations.of(context);
-      setState(() => _hidden = prev);
+      setState(() => apply(prev));
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           content: Text(l10n.settingSaveFailed(describeActionError(l10n, e))),
@@ -284,6 +291,21 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
       if (mounted) setState(() => _saving = false);
     }
   }
+
+  Future<void> _setHidden(bool v) => _toggle(
+    _hidden,
+    v,
+    (x) => _hidden = x,
+    () async =>
+        (await widget.gw.setAllowHiddenIndicator(v)).allowHiddenIndicator,
+  );
+
+  Future<void> _setSas(bool v) => _toggle(
+    _sas,
+    v,
+    (x) => _sas = x,
+    () async => (await widget.gw.setAllowSas(v)).allowSas,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -328,6 +350,12 @@ class _ElevationMethodSettingState extends State<_ElevationMethodSetting> {
             onChanged: _saving ? null : _setHidden,
             title: Text(l10n.allowHiddenIndicator),
             subtitle: Text(l10n.allowHiddenIndicatorHint),
+          ),
+          SwitchListTile(
+            value: _sas,
+            onChanged: _saving ? null : _setSas,
+            title: Text(l10n.allowSas),
+            subtitle: Text(l10n.allowSasHint),
           ),
         ],
       ),

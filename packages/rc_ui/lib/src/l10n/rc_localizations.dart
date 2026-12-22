@@ -1915,6 +1915,60 @@ abstract class RcLocalizations {
   /// **'Klavye yakalanamadı; sistem kısayolları bu PC\'de kalır'**
   String get screenCaptureFailed;
 
+  /// No description provided for @screenCaptureStart.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyeyi yakala'**
+  String get screenCaptureStart;
+
+  /// No description provided for @screenCaptureStop.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyeyi bırak'**
+  String get screenCaptureStop;
+
+  /// No description provided for @screenCaptureHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bırakmak için sağ Ctrl'**
+  String get screenCaptureHint;
+
+  /// No description provided for @screenLockPc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı PC\'yi kilitle'**
+  String get screenLockPc;
+
+  /// No description provided for @screenSendSas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ctrl+Alt+Del gönder'**
+  String get screenSendSas;
+
+  /// No description provided for @errSasNotAllowed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı PC\'de izin kapalı. O PC\'de açın: Bu cihaz → Uzaktan Ctrl+Alt+Del\'e izin ver.'**
+  String get errSasNotAllowed;
+
+  /// No description provided for @errSasUnsupported.
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı PC\'deki sürüm bunu desteklemiyor; o PC\'yi güncelleyin.'**
+  String get errSasUnsupported;
+
+  /// No description provided for @allowSas.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan Ctrl+Alt+Del\'e izin ver'**
+  String get allowSas;
+
+  /// No description provided for @allowSasHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıksa başka bir PC\'den yönetirken \"Ctrl+Alt+Del gönder\" çalışır. Bunun için bu PC\'nin Windows ilkesi (SoftwareSASGeneration) değiştirilir; kapatınca eski haline döner.'**
+  String get allowSasHint;
+
   /// Ekran görünümü: tam ekrana geç (sistem çubukları gizlenir)
   ///
   /// In tr, this message translates to:

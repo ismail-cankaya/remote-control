@@ -22,6 +22,7 @@ import 'input/touch_to_android.dart';
 import 'input/touch_to_pc.dart';
 import 'screen_peer.dart';
 import 'screen_session.dart';
+import 'screen_top_bar.dart';
 import 'special_keys_bar.dart';
 import 'stats_overlay.dart';
 
@@ -209,6 +210,26 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     await _shell?.stopCapture();
   }
 
+  /// Masaüstünden Windows PC kontrolü (yakalama, PC düğmeleri).
+  bool get _pc => _shell != null && !_android;
+
+  void _toggleCapture() {
+    if (_captured) {
+      unawaited(_stopCapture());
+    } else {
+      _videoFocus.requestFocus();
+      unawaited(_startCapture());
+    }
+  }
+
+  /// Tam ekranda üst çubuk, imleç üst kenara gelince açılır, çubuğun altına inince kapanır.
+  void _onHover(PointerHoverEvent e) {
+    _sendAll(_pointer.move(e.localPosition));
+    if (!_full || !_pc) return;
+    final atTop = e.localPosition.dy <= 2;
+    if (atTop != _menu) setState(() => _menu = atTop);
+  }
+
   void _setFull(bool v) {
     setState(() {
       _full = v;
@@ -217,9 +238,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     SystemChrome.setEnabledSystemUIMode(
       v ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
     );
-    if (v && _shell != null) {
-      _videoFocus.requestFocus();
-      unawaited(_startCapture());
+    if (_shell case final shell?) {
+      unawaited(shell.setFullscreen(v));
+      if (v) {
+        _videoFocus.requestFocus();
+        unawaited(_startCapture());
+      }
     }
   }
 
@@ -233,6 +257,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
     _videoFocus.removeListener(_onVideoFocus);
     if (_captured || _captureStarting) unawaited(_shell?.stopCapture());
+    if (_full) unawaited(_shell?.setFullscreen(false));
     _kbCtl.dispose();
     _kbFocus.dispose();
     _videoFocus.dispose();
@@ -424,16 +449,18 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   /// Android yan çubuğu: sistem eylemi ya da kilit; hata kısa bildirimle gösterilir.
-  void _sideAction(Future<void> Function(AgentSession s) f) {
+  void _sideAction(
+    Future<void> Function(AgentSession s) f, {
+    String Function(RcLocalizations l10n, Object e) describe =
+        describeActionError,
+  }) {
     unawaited(() async {
       try {
         await f(await ref.read(agentSessionProvider(widget.deviceId).future));
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-            content: Text(describeActionError(RcLocalizations.of(context), e)),
-          ),
+          SnackBar(content: Text(describe(RcLocalizations.of(context), e))),
         );
       }
     }());
@@ -469,7 +496,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       }
     });
     final method = st.elevation?.method ?? ElevationMethod.password;
-    final topBar = _TopBar(
+    final pc = _shell != null && !android;
+    final topBar = ScreenTopBar(
+      pc: pc,
+      captured: _captured,
+      onCapture: _toggleCapture,
+      onLock: () => _sideAction((s) => s.lock()),
+      onSas: () =>
+          _sideAction((s) => s.screenSendSas(), describe: describeSasError),
       st: st,
       monitors: widget.monitors,
       touchMode: _touch.mode,
@@ -535,15 +569,17 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                                     right: 0,
                                     child: topBar,
                                   ),
-                                Positioned(
-                                  top: _menu ? 52 : 4,
-                                  right: 4,
-                                  child: _MenuButton(
-                                    open: _menu,
-                                    stats: _menu ? null : st.stats,
-                                    onTap: () => setState(() => _menu = !_menu),
+                                if (!pc)
+                                  Positioned(
+                                    top: _menu ? 52 : 4,
+                                    right: 4,
+                                    child: _MenuButton(
+                                      open: _menu,
+                                      stats: _menu ? null : st.stats,
+                                      onTap: () =>
+                                          setState(() => _menu = !_menu),
+                                    ),
                                   ),
-                                ),
                               ],
                             )
                           : _video(context, st, l10n, method),
@@ -556,7 +592,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   ],
                 ),
               ),
-              if (!android) SpecialKeysBar(mods: _mods),
+              if (!android && !pc) SpecialKeysBar(mods: _mods),
               // Görünmez yazılım klavyesi alanı.
               SizedBox(
                 height: 1,
@@ -700,7 +736,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
               behavior: HitTestBehavior.opaque,
               onPointerDown: _onDown,
               onPointerMove: _onMove,
-              onPointerHover: (e) => _sendAll(_pointer.move(e.localPosition)),
+              onPointerHover: _onHover,
               onPointerUp: _onUp,
               onPointerCancel: _onUp,
               onPointerSignal: _onSignal,
@@ -748,130 +784,3 @@ class _MenuButton extends StatelessWidget {
     );
   }
 }
-
-class _TopBar extends StatelessWidget {
-  const _TopBar({
-    required this.st,
-    required this.monitors,
-    required this.touchMode,
-    this.showTouchMode = true,
-    required this.onMode,
-    required this.onKeyboard,
-    required this.onMonitor,
-    required this.onQuality,
-    required this.onStop,
-    required this.fullscreen,
-    required this.onFullscreen,
-  });
-  final bool fullscreen;
-  final VoidCallback onFullscreen;
-  final ScreenViewState st;
-  final List<MonitorInfo> monitors;
-  final TouchMode touchMode;
-  final bool showTouchMode;
-  final ValueChanged<TouchMode> onMode;
-  final VoidCallback onKeyboard;
-  final ValueChanged<int> onMonitor;
-  final ValueChanged<ScreenQuality> onQuality;
-  final VoidCallback onStop;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = RcLocalizations.of(context);
-    return Material(
-      color: Colors.black87,
-      child: IconTheme(
-        data: const IconThemeData(color: Colors.white),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              if (monitors.length > 1)
-                PopupMenuButton<int>(
-                  tooltip: l10n.screenMonitor,
-                  icon: const Icon(Icons.monitor),
-                  onSelected: onMonitor,
-                  itemBuilder: (_) => [
-                    for (final m in monitors)
-                      CheckedPopupMenuItem(
-                        value: m.index,
-                        checked: m.index == st.monitor,
-                        child: Text(
-                          l10n.screenMonitorLabel(
-                            m.index + 1,
-                            m.width,
-                            m.height,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              PopupMenuButton<ScreenQuality>(
-                tooltip: l10n.screenQuality,
-                icon: const Icon(Icons.high_quality),
-                onSelected: onQuality,
-                itemBuilder: (_) => [
-                  for (final q in ScreenQuality.values)
-                    CheckedPopupMenuItem(
-                      value: q,
-                      checked: q == st.quality,
-                      child: Text(qualityLabel(l10n, q)),
-                    ),
-                ],
-              ),
-              if (showTouchMode)
-                IconButton(
-                  tooltip: touchMode == TouchMode.direct
-                      ? l10n.screenModeDirect
-                      : l10n.screenModeTouchpad,
-                  icon: Icon(
-                    touchMode == TouchMode.direct
-                        ? Icons.touch_app
-                        : Icons.mouse,
-                  ),
-                  onPressed: () => onMode(
-                    touchMode == TouchMode.direct
-                        ? TouchMode.touchpad
-                        : TouchMode.direct,
-                  ),
-                ),
-              IconButton(
-                tooltip: l10n.screenKeyboard,
-                icon: const Icon(Icons.keyboard),
-                onPressed: onKeyboard,
-              ),
-              IconButton(
-                tooltip: fullscreen
-                    ? l10n.screenExitFullscreen
-                    : l10n.screenFullscreen,
-                icon: Icon(
-                  fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
-                ),
-                onPressed: onFullscreen,
-              ),
-              StatsOverlay(stats: st.stats),
-              const SizedBox(width: 8),
-              TextButton.icon(
-                onPressed: onStop,
-                icon: const Icon(
-                  Icons.stop_circle_outlined,
-                  color: Colors.redAccent,
-                ),
-                label: Text(
-                  l10n.screenStop,
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-String qualityLabel(RcLocalizations l10n, ScreenQuality q) => switch (q) {
-  ScreenQuality.low => l10n.screenQualityLow,
-  ScreenQuality.medium => l10n.screenQualityMedium,
-  ScreenQuality.high => l10n.screenQualityHigh,
-};

@@ -1046,6 +1046,36 @@ class RcLocalizationsTr extends RcLocalizations {
       'Klavye yakalanamadı; sistem kısayolları bu PC\'de kalır';
 
   @override
+  String get screenCaptureStart => 'Klavyeyi yakala';
+
+  @override
+  String get screenCaptureStop => 'Klavyeyi bırak';
+
+  @override
+  String get screenCaptureHint => 'Bırakmak için sağ Ctrl';
+
+  @override
+  String get screenLockPc => 'Karşı PC\'yi kilitle';
+
+  @override
+  String get screenSendSas => 'Ctrl+Alt+Del gönder';
+
+  @override
+  String get errSasNotAllowed =>
+      'Karşı PC\'de izin kapalı. O PC\'de açın: Bu cihaz → Uzaktan Ctrl+Alt+Del\'e izin ver.';
+
+  @override
+  String get errSasUnsupported =>
+      'Karşı PC\'deki sürüm bunu desteklemiyor; o PC\'yi güncelleyin.';
+
+  @override
+  String get allowSas => 'Uzaktan Ctrl+Alt+Del\'e izin ver';
+
+  @override
+  String get allowSasHint =>
+      'Açıksa başka bir PC\'den yönetirken \"Ctrl+Alt+Del gönder\" çalışır. Bunun için bu PC\'nin Windows ilkesi (SoftwareSASGeneration) değiştirilir; kapatınca eski haline döner.';
+
+  @override
   String get screenFullscreen => 'Tam ekran';
 
   @override

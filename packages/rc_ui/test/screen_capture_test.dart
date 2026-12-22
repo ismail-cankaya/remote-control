@@ -255,4 +255,128 @@ void main() {
     expect(ofType('key'), hasLength(2));
     expect(ofType('releaseAll'), isEmpty);
   });
+
+  group('üst çubuk', () {
+    const hint = 'Bırakmak için sağ Ctrl';
+
+    testWidgets('Windows hedefinde PC düğmeleri; telefon düğmeleri yok', (
+      t,
+    ) async {
+      await start(t);
+      expect(find.byTooltip('Ctrl+Alt+Del gönder'), findsOneWidget);
+      expect(find.byTooltip('Klavyeyi yakala'), findsOneWidget);
+      expect(find.text(hint), findsNothing);
+      expect(find.byType(SpecialKeysBar), findsNothing);
+      expect(find.byTooltip('Klavye'), findsNothing);
+      expect(find.byIcon(Icons.touch_app), findsNothing);
+      await t.tap(find.byTooltip('Karşı PC\'yi kilitle'));
+      await settle(t);
+      expect(session.calls, contains('lock'));
+    });
+
+    testWidgets('yakalama düğmesi başlatır, ipucu gösterir ve bırakır', (
+      t,
+    ) async {
+      await start(t);
+      await t.tap(find.byTooltip('Klavyeyi yakala'));
+      await settle(t);
+      expect(shell.capturing, isTrue);
+      expect(find.text(hint), findsOneWidget);
+      await t.tap(find.byTooltip('Klavyeyi bırak'));
+      await settle(t);
+      expect(shell.capturing, isFalse);
+      expect(find.text(hint), findsNothing);
+    });
+
+    testWidgets('Ctrl+Alt+Del: izin yok ve eski sürüm anlaşılır; yayın sürer', (
+      t,
+    ) async {
+      await start(t);
+      final sas = find.byTooltip('Ctrl+Alt+Del gönder');
+      await t.tap(sas);
+      await settle(t);
+      expect(session.screenCalls.last, 'sas');
+      expect(find.byType(SnackBar), findsNothing);
+
+      session.sasError = const RcRemoteException('permission_denied', 'x', {
+        'reason': 'sas_not_allowed',
+      });
+      await t.tap(sas);
+      await settle(t);
+      expect(
+        find.text(
+          "Karşı PC'de izin kapalı. O PC'de açın: Bu cihaz → "
+          "Uzaktan Ctrl+Alt+Del'e izin ver.",
+        ),
+        findsOneWidget,
+      );
+      ScaffoldMessenger.of(t.element(sas)).clearSnackBars();
+      await settle(t);
+
+      session.sasError = const RcRemoteException('unknown_method', 'x');
+      await t.tap(sas);
+      await settle(t);
+      expect(
+        find.text(
+          "Karşı PC'deki sürüm bunu desteklemiyor; o PC'yi güncelleyin.",
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    });
+
+    testWidgets('tam ekran pencereyi büyütür, çıkınca ve kapanınca döner', (
+      t,
+    ) async {
+      await start(t);
+      await t.tap(find.byTooltip('Tam ekran'));
+      await settle(t);
+      expect(shell.calls, contains('fullscreen:true'));
+      session.screenEventsCtl.add(const ScreenStopped('error'));
+      await settle(t);
+      expect(shell.calls.last, 'fullscreen:false');
+    });
+
+    testWidgets('tam ekranda gizlenir, imleç üst kenardayken açılır', (
+      t,
+    ) async {
+      await start(t);
+      await t.tap(find.byTooltip('Tam ekran'));
+      await settle(t);
+      final bar = find.byTooltip('Ctrl+Alt+Del gönder');
+      expect(bar, findsNothing);
+      expect(find.byIcon(Icons.menu), findsNothing);
+      final g = await t.createGesture(kind: PointerDeviceKind.mouse);
+      await g.addPointer(location: const Offset(500, 400));
+      await g.moveTo(const Offset(500, 1));
+      await settle(t);
+      expect(bar, findsOneWidget);
+      await g.moveTo(t.getCenter(bar)); // çubuğun üstünde açık kalır
+      await settle(t);
+      expect(bar, findsOneWidget);
+      await g.moveTo(const Offset(500, 300));
+      await settle(t);
+      expect(bar, findsNothing);
+      await g.moveTo(const Offset(500, 0));
+      await settle(t);
+      await t.tap(find.byTooltip('Tam ekrandan çık'));
+      await settle(t);
+      expect(shell.calls, contains('fullscreen:false'));
+      expect(bar, findsOneWidget);
+      await g.removePointer();
+    });
+
+    testWidgets('Android hedefinde PC düğmeleri yok', (t) async {
+      await start(t, info: androidInfo);
+      expect(find.byTooltip('Ctrl+Alt+Del gönder'), findsNothing);
+      expect(find.byTooltip('Klavyeyi yakala'), findsNothing);
+    });
+
+    testWidgets('kabuk yoksa çubuk değişmez', (t) async {
+      await start(t, desktop: false);
+      expect(find.byTooltip('Ctrl+Alt+Del gönder'), findsNothing);
+      expect(find.byType(SpecialKeysBar), findsOneWidget);
+      expect(find.byTooltip('Klavye'), findsOneWidget);
+    });
+  });
 }

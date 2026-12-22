@@ -46,6 +46,13 @@ String describeActionError(RcLocalizations l10n, Object e) => switch (e) {
   _ => describeError(l10n, e),
 };
 
+/// Ctrl+Alt+Del gönderme hatası: izin kapalı ya da karşı sürüm eski (0.8.0 öncesi).
+String describeSasError(RcLocalizations l10n, Object e) => switch (e) {
+  RcRemoteException(reason: 'sas_not_allowed') => l10n.errSasNotAllowed,
+  RcRemoteException(code: RcErrorCode.unknownMethod) => l10n.errSasUnsupported,
+  _ => describeActionError(l10n, e),
+};
+
 String _client(RcLocalizations l10n, RcClientException e) => switch (e) {
   RcRemoteException() => _remote(l10n, e),
   RcTimeoutException() => l10n.errTimeout,

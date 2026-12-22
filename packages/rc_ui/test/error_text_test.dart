@@ -112,4 +112,15 @@ void main() {
       l10n.errUnexpected,
     );
   });
+
+  test('Ctrl+Alt+Del: izin kapalı, eski sürüm ve diğer hatalar', () {
+    String text(String code, [Map<String, Object?>? d]) =>
+        describeSasError(l10n, RcRemoteException(code, 'ham', d));
+    expect(
+      text('permission_denied', {'reason': 'sas_not_allowed'}),
+      l10n.errSasNotAllowed,
+    );
+    expect(text('unknown_method'), l10n.errSasUnsupported);
+    expect(text('permission_denied'), 'ham');
+  });
 }

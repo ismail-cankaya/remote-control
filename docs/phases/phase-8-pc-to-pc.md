@@ -166,15 +166,15 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 ### Task 8: rc_ui — üst çubuk, tam ekran ve Ctrl+Alt+Del izni
 **Files:** Create `packages/rc_ui/lib/src/screen/screen_top_bar.dart` (`_TopBar` buraya taşınır); Modify `screen_view_screen.dart`, `state/agent_session.dart` (`screenSendSas()`), `screens/error_text.dart`, `screens/this_device/{admin_gateway,this_device_screen}.dart` (`setAllowSas`), `desktop-app/lib/admin_gateway.dart`, `mobile-app` `ChannelAdminGateway`, sahte sınıflar, ARB; Test `screen_capture_test.dart`, `this_device_screen_test.dart`, `error_text_test.dart`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - `DesktopShell` varken ve hedef Windows iken: "Kilitle" → `lock()`, "Ctrl+Alt+Del gönder" → `screenSendSas()`, yakalama düğmesi/simgesi ve "Bırakmak için sağ Ctrl" ipucu (yalnız yakalarken); özel tuş çubuğu, dokunma kipi ve yazılım klavyesi düğmeleri yok
   - `sas_not_allowed` → "Karşı PC'de izin kapalı: Bu cihaz → Uzaktan Ctrl+Alt+Del"; `unknown_method` → "Karşı PC'deki sürüm bunu desteklemiyor"; yayın sürer
   - tam ekran `setFullscreen(true/false)` çağırır; görünüm kapanınca pencere eski haline döner
   - tam ekranda üst çubuk gizli; imleç üst 2 pikselde → görünür; çubuğun altına inince gizlenir
   - "Bu cihaz"da "Uzaktan Ctrl+Alt+Del'e izin ver" anahtarı kapalı başlar, kaydedilir, hatada eski haline döner
   - telefon (`DesktopShell` null): bugünkü çubuk ve menü düğmesi aynen
-- [ ] **Step 2:** FAIL → uygulama → üç uygulamanın testleri ve `flutter analyze` PASS.
-- [ ] **Step 3:** Commit `feat(rc_ui): PC kontrolü için üst çubuk, Ctrl+Alt+Del ve tam ekran davranışı`
+- [x] **Step 2:** FAIL → uygulama → üç uygulamanın testleri ve `flutter analyze` PASS.
+- [x] **Step 3:** Commit `feat(rc_ui): PC kontrolü için üst çubuk, Ctrl+Alt+Del ve tam ekran davranışı`
 
 ### Task 9: Kendine bağlanmanın engellenmesi
 **Files:** Modify `packages/rc_ui/lib/src/state/providers.dart`, `screen/screen_tab.dart`, ARB; Test `state_test.dart`, `screen_view_test.dart`

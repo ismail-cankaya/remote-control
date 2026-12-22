@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/panel_providers.dart';
 import 'screen_session.dart';
+import 'screen_top_bar.dart';
 import 'screen_view_screen.dart';
 
 /// Panelin Ekran sekmesi: monitör ve kalite seçimi, yayını başlatma; yayın bitince nedeni.

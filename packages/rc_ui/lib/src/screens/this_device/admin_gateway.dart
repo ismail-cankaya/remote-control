@@ -20,6 +20,9 @@ abstract class AdminGateway {
 
   /// Yönetici bağlantısında göstergeyi gizleme izni (ADR-0029).
   Future<AgentSettings> setAllowHiddenIndicator(bool allow);
+
+  /// Uzaktan Ctrl+Alt+Del izni (ADR-0035).
+  Future<AgentSettings> setAllowSas(bool allow);
 }
 
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).

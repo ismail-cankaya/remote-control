@@ -233,4 +233,28 @@ void main() {
     expect(t.widget<SwitchListTile>(sw).value, isFalse);
     expect(find.byType(SnackBar), findsOneWidget);
   });
+
+  testWidgets('uzaktan Ctrl+Alt+Del izni kapalı başlar ve kaydedilir', (
+    t,
+  ) async {
+    final fake = FakeAdmin();
+    await t.pumpWidget(app(connect: () async => fake));
+    await t.pumpAndSettle();
+    final sw = find.widgetWithText(
+      SwitchListTile,
+      "Uzaktan Ctrl+Alt+Del'e izin ver",
+    );
+    await t.ensureVisible(sw);
+    await t.pumpAndSettle();
+    expect(t.widget<SwitchListTile>(sw).value, isFalse);
+    await t.tap(sw);
+    await t.pumpAndSettle();
+    expect(fake.calls, contains('sas true'));
+    expect(t.widget<SwitchListTile>(sw).value, isTrue);
+    fake.setError = const RcRemoteException('internal', 'disk dolu');
+    await t.tap(sw);
+    await t.pumpAndSettle();
+    expect(t.widget<SwitchListTile>(sw).value, isTrue);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
 }

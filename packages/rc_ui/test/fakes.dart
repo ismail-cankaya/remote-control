@@ -562,6 +562,14 @@ class FakeAgentSession implements AgentSession {
     if (elevateErrors.isNotEmpty) throw elevateErrors.removeAt(0);
   }
 
+  /// Verilirse `screenSendSas` bu hatayı fırlatır.
+  Object? sasError;
+  @override
+  Future<void> screenSendSas() async {
+    screenCalls.add('sas');
+    if (sasError case final e?) throw e;
+  }
+
   @override
   Future<void> screenStop() async => screenCalls.add('stop');
   @override

@@ -66,4 +66,13 @@ class FakeAdmin implements AdminGateway {
       allowHiddenIndicator: allow,
     );
   }
+
+  @override
+  Future<AgentSettings> setAllowSas(bool allow) async {
+    calls.add('sas $allow');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_.elevationMethod,
+      allowSas: allow,
+    );
+  }
 }

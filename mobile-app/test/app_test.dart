@@ -125,6 +125,8 @@ class _Admin implements AdminGateway {
   @override
   Future<AgentSettings> setAllowHiddenIndicator(bool allow) =>
       throw UnimplementedError();
+  @override
+  Future<AgentSettings> setAllowSas(bool allow) => throw UnimplementedError();
 }
 
 void main() {
