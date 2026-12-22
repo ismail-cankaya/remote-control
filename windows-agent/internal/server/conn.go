@@ -27,6 +27,7 @@ type conn struct {
 	clientID   string // eşleşmişse
 	flow       *pairing.Flow
 	confirming bool
+	clipWatch  bool // `clipboard.changed` istedi
 
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
 }

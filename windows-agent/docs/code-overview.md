@@ -282,6 +282,11 @@
 - `helper.Run(ctx, pipe, h, checkServer)`: `ipc.Dial` + `Serve`; boru kapanınca döner.
 - `rc-session --pipe <ad>`: ad önekini denetler (yoksa çıkış 2), log `%LOCALAPPDATA%\RemoteControl\session.log`, sunucu denetimi `ipc.ServerInSession0`; servis boruyu kapatınca çıkış 0.
 
+### `internal/driversetup` — kol sürücüsü kurulumu (ADR-0044)
+- `Installer.Install`: sabit sürümler (`Usbip`, `Viiper`) indirilir; SHA-256 ve imza ikisi için de sürücüye dokunulmadan denetlenir; usbip sessiz kurulur. İlerleme `{exe klasörü}\drivers\status.json`'dadır, aynı anda tek kurulum olur.
+- `rc-service install-gamepad-driver` çıkış kodları `cmd/rc-service/gamepad_driver.go`'dadır; kurulum paketi ve masaüstü bunlara göre davranır. Ağdan ya da yönetim kanalından çağrılamaz.
+- **Denenmedi (gerçek Windows):** gerçek sürücü kurulumu. Wine'da VIIPER'ın imzası doğrulanamadı; nedeni bilinmiyor.
+
 ### `internal/gamepad` — oyun kolu (Faz 13, ADR-0040)
 - `Manager`: kumanda başına bir, toplam dört kol. `Start` sürücüyü seçer (`Backend` sırası: VIIPER, ViGEmBus), kolu takar, görüntüsüz WebRTC teklifini döner. Sürücüye yazma ayrı goroutine'dedir (`box`: yalnız en yeni durum); 500 ms sessizlikte düğmeler bırakılır, titreşim 150 ms'de bir yinelenir.
 - `Viiper`: VIIPER sunucusunun belgelenmiş TCP arayüzü (kaynağından kod alınmadı). Sunucuyu kullanıcı oturumunda `helper.WindowsViiper` başlatır (`gamepad.viiper`, kapılar 47811/47812, yalnız 127.0.0.1; iş nesnesiyle `rc-session`'a bağlı). Sunucuya bilgisayarın ağ adresinden ulaşılabiliyorsa `ErrExposed`.
@@ -294,6 +299,7 @@
 - `Manager.Get(allowSensitive)` ve `Set(text, sensitive)`: en çok 128 KiB düz metin; satır sonu ağda `\n`, panoda `\r\n`. İşler tek sıradadır; panonun sahibi yanıt vermezse 3 sn sonra `ErrBusy` döner ve yenileri birikmez. Pano başka programda açıksa ~1 sn denenir.
 - **Hassas içerik:** `ExcludeClipboardContentFromMonitorProcessing` ya da `CanIncludeInClipboardHistory`/`CanUploadToCloudClipboard` = 0. İzinsiz okunmaz; yazarken üçü de konur.
 - `helper.WithClipboard` metotları yardımcıda işler. İzni (`allowClipboard`, varsayılan açık) servis denetler; değişince yetenekler yayılır. Metin günlüğe yazılmaz, yalnız yön ve karakter sayısı yazılır.
+- **İzleme (ADR-0043):** `Watch` pano değişince `Changes`'e yazar; `RemoteControlClipboard` biçimi taşıyan metin (bizim yazdığımız) yerel sayılmaz. Servis `clipboard.wait` ile bekler (`server/clipboard.go` `WatchClipboard`), 200 ms içindeki değişiklikleri birleştirir ve isteyen bağlantılara yalnız kimlik yollar.
 - Wine'da canlı denendi (`RC_LIVE_WINDOWS=1`, `go test ./internal/clipboard -run Canlı`; panoyu değiştirir). **Denenmedi (gerçek Windows):** diğer programlarla alışveriş, parola yöneticisi, Win+V geçmişi, yönetici programı, kilitli ekran.
 
 ### `internal/apps`, `internal/winlist` — uygulamalar ve pencereler (Faz 10, ADR-0037)
@@ -375,3 +381,4 @@
 | 2026-12-22 | Faz 12 / Task 1 | Yetenek `notification.read`: her zaman `unsupported` |
 | 2026-12-22 | Faz 13 / Task 3 | Yeni `internal/gamepad`; `server/gamepad.go`, `helper.WithGamepad`, `rc-testagent --gamepad-fake`; `gamepad.control` yeteneği |
 | 2026-12-22 | Faz 13 / inceleme | Hazır görünen sürücü kol açamazsa sıradaki denenir; `Start` kapanan eski kolu bekler; `inUse` soranın kolunu saymaz |
+| 2026-12-22 | Pano eşitleme ve kol kurulumu | `clipboard.Watch`, `clipboard.watch`/`clipboard.changed`, `admin.clipboard.changed`; yeni `internal/driversetup`, `install-gamepad-driver` ve `gamepad-driver-status` komutları; sürüm 1.4.1 |

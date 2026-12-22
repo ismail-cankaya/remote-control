@@ -46,5 +46,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0040](0040-gamepad.md) | Telefonu PC'de oyun kolu olarak kullanma | Kabul | Kullanıcı |
 | [0041](0041-bluetooth-input-device.md) | Telefonu Bluetooth klavye, fare ve oyun kolu olarak kullanma | Kabul edildi | Kullanıcı |
 | [0042](0042-bluetooth-transport.md) | Ağ yokken bağlantının Bluetooth'tan yürümesi | Öneri (onay bekliyor) | Kullanıcı |
+| [0043](0043-automatic-clipboard-sync.md) | Panonun kendiliğinden eşitlenmesi (ADR-0038'in bir bölümünün yerine) | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0044](0044-gamepad-driver-setup.md) | Oyun kolu sürücüsünü uygulamadan kurma (ADR-0040 §7 yerine) | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

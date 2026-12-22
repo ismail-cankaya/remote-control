@@ -3,6 +3,7 @@
 - **Durum:** Kabul (kullanıcı, 2026-12-22)
 - **Tarih:** 2026-12-22
 - **Karar veren:** Kullanıcı
+- **Güncelleme:** 1, 2, 4 (soru sorma) ve 7. maddelerin yerine [ADR-0043](0043-automatic-clipboard-sync.md) geçti: eşitleme kendiliğindendir.
 
 ## Bağlam
 Kullanıcı Faz 11 için pano paylaşımını seçti. Beklenen: telefonda kopyalananı bilgisayara yapıştırmak, tersi de olmak üzere.

@@ -82,7 +82,13 @@ func run(pipe string) int {
 
 	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
 	h := helper.WithApps(helper.NewWindowsApps(log), log, helper.Handler(ops, sessionID, userName))
-	h = helper.WithClipboard(clipboard.New(), log, h)
+	changes := clipboard.NewChanges()
+	go func() {
+		if err := clipboard.Watch(ctx, changes); err != nil && ctx.Err() == nil {
+			log.Warn("pano izlenemiyor; kopyalananlar kendiliğinden aktarılmaz", "err", err)
+		}
+	}()
+	h = helper.WithClipboard(clipboard.New(), changes, log, h)
 	h = helper.WithGamepad(&helper.WindowsViiper{Log: log}, log, h)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)

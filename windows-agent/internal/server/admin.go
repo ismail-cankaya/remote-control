@@ -91,6 +91,21 @@ func (a *AdminServer) Run(ctx context.Context) {
 	}
 }
 
+// ClipboardChanged, bu PC'de metin kopyalandığını yönetim istemcilerine (masaüstü uygulaması)
+// bildirir. İçerik gitmez: uygulama kendi oturumunun panosunu okur, başka bir Windows
+// kullanıcısının uygulaması metni göremez.
+func (a *AdminServer) ClipboardChanged() {
+	a.mu.Lock()
+	targets := make([]*wire, 0, len(a.conns))
+	for w := range a.conns {
+		targets = append(targets, w)
+	}
+	a.mu.Unlock()
+	for _, w := range targets {
+		w.sendEvent("admin.clipboard.changed", map[string]any{})
+	}
+}
+
 func eventPayload(ev pairing.Event) (string, map[string]any) {
 	switch ev.Kind {
 	case pairing.EventSASPending:

@@ -15,6 +15,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/driversetup"
 )
 
 // VIIPER kendi varsayılan kapılarında (3241, 3242) bütün ağ arayüzlerini dinler; bizim
@@ -45,7 +47,15 @@ func listening(addr string) bool {
 	return true
 }
 
+// viiperExe önce bizim kurduğumuzu (Program Files, yalnız yönetici yazar), yoksa kullanıcının
+// kendi kurduğunu bulur.
 func viiperExe() (string, error) {
+	if self, err := os.Executable(); err == nil {
+		p := filepath.Join(filepath.Dir(self), driversetup.DirName, driversetup.ViiperExe)
+		if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {
+			return p, nil
+		}
+	}
 	if dir := os.Getenv("LOCALAPPDATA"); dir != "" {
 		p := filepath.Join(dir, "VIIPER", "viiper.exe")
 		if st, err := os.Stat(p); err == nil && st.Mode().IsRegular() {

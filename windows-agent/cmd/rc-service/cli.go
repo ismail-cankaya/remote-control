@@ -15,6 +15,8 @@ const (
 	cmdDebug      command = "debug"
 	cmdVersion    command = "version"
 	cmdExportLogs command = "export-logs"
+	cmdPadInstall command = "install-gamepad-driver"
+	cmdPadStatus  command = "gamepad-driver-status"
 )
 
 const usage = `kullanım: rc-service <komut>
@@ -26,6 +28,10 @@ komutlar:
   debug       konsolda servis gibi çalışır; Ctrl+C ile durur (yönetici gerekir)
   export-logs <yeni zip yolu>
               günlükleri yeni bir zip dosyasına kopyalar (yönetici gerekir)
+  install-gamepad-driver
+              oyun kolu sürücüsünü indirir, denetler ve kurar (yönetici gerekir)
+  gamepad-driver-status
+              oyun kolu sürücüsünün durumunu JSON olarak yazdırır
   version     sürümü yazdırır`
 
 // parseCommand, komut satırı argümanlarından (program adı hariç) komutu çıkarır.
@@ -44,6 +50,10 @@ func parseCommand(args []string) (command, error) {
 		return cmdDebug, nil
 	case "export-logs":
 		return cmdExportLogs, nil
+	case "install-gamepad-driver":
+		return cmdPadInstall, nil
+	case "gamepad-driver-status":
+		return cmdPadStatus, nil
 	case "version", "--version", "-version":
 		return cmdVersion, nil
 	}

@@ -66,6 +66,7 @@ type ControlServer struct {
 	reg *registry
 	// capsDirty: yetenekler ayarla değişti, yayılacak.
 	capsDirty chan struct{}
+	clip      clipState
 }
 
 // NewControlServer, varsayılanları doldurarak sunucuyu kurar.

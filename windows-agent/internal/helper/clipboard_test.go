@@ -34,8 +34,9 @@ func (f *fakeClipboard) Set(text string, sensitive bool) error {
 
 func TestPanoMetotları(t *testing.T) {
 	f := &fakeClipboard{}
+	changes := clipboard.NewChanges()
 	var log bytes.Buffer
-	h := WithClipboard(f, slog.New(slog.NewTextHandler(&log, nil)), Handler(&fakeOps{volume: 7}, 1, "u"))
+	h := WithClipboard(f, changes, slog.New(slog.NewTextHandler(&log, nil)), Handler(&fakeOps{volume: 7}, 1, "u"))
 	call := func(method, params string) (string, *protocol.Error) {
 		r, perr := h(context.Background(), method, json.RawMessage(params))
 		b, _ := json.Marshal(r)
@@ -54,6 +55,13 @@ func TestPanoMetotları(t *testing.T) {
 		if got, perr := call("clipboard.get", tc.params); perr != nil || got != tc.want {
 			t.Errorf("get %s = %s, %v", tc.params, got, perr)
 		}
+	}
+	changes.Mark(true)
+	if got, perr := call("clipboard.wait", `{"after":0}`); perr != nil || got != `{"id":1,"local":true}` {
+		t.Errorf("wait = %s, %v", got, perr)
+	}
+	if _, perr := call("clipboard.wait", `{"after":"x"}`); perr == nil || perr.Code != protocol.CodeInvalidParams {
+		t.Errorf("geçersiz after: %v", perr)
 	}
 	for _, p := range []string{`{"text":"a\nb"}`, `{"text":"gizli-metin","sensitive":true}`} {
 		if _, perr := call("clipboard.set", p); perr != nil {

@@ -29,7 +29,7 @@ var pcMethodSet = map[string]bool{
 	"process.list": true, "process.kill": true,
 	"app.list": true, "app.icons": true, "app.launch": true,
 	"window.list": true, "window.activate": true, "window.close": true,
-	"clipboard.get": true, "clipboard.set": true,
+	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
@@ -333,6 +333,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 			c.s.logAppAction(msg, c.requesterName())
 		}
 		return res, err
+	case "clipboard.watch":
+		return c.watchClipboard()
 	case "clipboard.get", "clipboard.set":
 		return c.clipboard(msg)
 	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
@@ -347,13 +349,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 
 // clipboard izni denetler ve yardımcıya iletir. Günlüğe yalnız yön ve uzunluk yazılır.
 func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
-	denied := func() *rpcError {
-		e := newErr(protocol.CodePermissionDenied, "Pano paylaşımı bu bilgisayarda kapalı")
-		e.data = map[string]any{"reason": "clipboard_not_allowed"}
-		return e
-	}
 	if !c.s.clipboardAllowed() {
-		return nil, denied()
+		return nil, clipboardDenied()
 	}
 	var p struct {
 		Text string `json:"text"`
@@ -370,7 +367,7 @@ func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
 	}
 	// İzin okuma sürerken kapatıldıysa metin gönderilmez.
 	if !c.s.clipboardAllowed() {
-		return nil, denied()
+		return nil, clipboardDenied()
 	}
 	if msg.Method == "clipboard.get" {
 		_ = json.Unmarshal(res, &p)

@@ -134,7 +134,7 @@ var pcMethods = []string{
 	"power.hibernate", "power.logoff", "power.lock", "system.info", "process.list", "process.kill",
 	"audio.get", "audio.set", "audio.mute", "audio.mediaKey",
 	"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close",
-	"clipboard.get", "clipboard.set",
+	"clipboard.get", "clipboard.set", "clipboard.watch",
 }
 
 func TestNewMethodsRequirePairing(t *testing.T) {

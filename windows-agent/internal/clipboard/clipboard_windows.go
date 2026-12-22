@@ -53,6 +53,10 @@ const (
 	fmtCloud   = "CanUploadToCloudClipboard"
 )
 
+// fmtOwn, Remote Control'ün başka bir cihazdan alıp yazdığı içeriğin işaretidir: izleyici onu yeni
+// bir kopyalama saymaz. Masaüstü uygulaması da aynı adı yazar (desktop-app/windows/runner/clipboard.cpp).
+const fmtOwn = "RemoteControlClipboard"
+
 // New oturumdaki panonun yöneticisidir.
 func New() *Manager { return newManager(winClipboard{}, callTimeout) }
 
@@ -216,6 +220,9 @@ func (winClipboard) write(text string, sensitive bool, deadline time.Time) error
 				procEmptyClipboard.Call() // yarım ya da işaretsiz içerik kalmasın
 			}
 		}()
+		if err := put(format(fmtOwn), []byte{1}); err != nil {
+			return err
+		}
 		if sensitive {
 			for _, name := range []string{fmtExclude, fmtHistory, fmtCloud} {
 				if err := put(format(name), make([]byte, 4)); err != nil {

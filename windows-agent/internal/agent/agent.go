@@ -237,6 +237,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	}
 	go admin.Run(runCtx)
 	go control.WatchCapabilities(runCtx)
+	go control.WatchClipboard(runCtx, admin.ClipboardChanged)
 	if !opt.DisableMDNS {
 		go func() {
 			info := discovery.Info{DeviceID: id.DeviceID, Name: id.DeviceName, Fingerprint: id.FingerprintHex()}

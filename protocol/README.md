@@ -214,6 +214,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 | Olay | `data` |
 |---|---|
+| `admin.clipboard.changed` | `{}` — bu PC'de metin kopyalandı; masaüstü uygulaması kendi panosunu okuyup cihazlara yollar (ADR-0043) |
 | `admin.pairing.sasPending` | `{sas, clientName, platform}` |
 | `admin.pairing.completed` | `{clientId, name}` |
 | `admin.pairing.failed` | `{reason}` — `expired`, `attempts`, `rejected`, `cancelled`, `timeout` |
@@ -407,15 +408,17 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 ### 5.13 `clipboard.*` (pano metni)
 
-[ADR-0038](../docs/adr/0038-clipboard-sharing.md). Yalnız düz metin; yalnız kullanıcı isteyince çağrılır. Android ajanı yalnız `clipboard.set` destekler (sistem arka planda pano okutmaz); `clipboard.get` → `unavailable`, `data: {reason: "unsupported"}`.
+[ADR-0038](../docs/adr/0038-clipboard-sharing.md), [ADR-0043](../docs/adr/0043-automatic-clipboard-sync.md). Yalnız düz metin; kumanda panoları kendiliğinden eşitler. Android ajanı yalnız `clipboard.set` destekler (sistem arka planda pano okutmaz); `clipboard.get` → `unavailable`, `data: {reason: "unsupported"}`.
 
 | Metot | `params` | `result` |
 |---|---|---|
 | `clipboard.get` | `{allowSensitive?: bool}` | `{text, sensitive: bool}` · panoda metin yoksa `{empty: true}` · içerik hassas işaretliyse ve `allowSensitive` `true` değilse `{sensitive: true}` (metinsiz) |
 | `clipboard.set` | `{text, sensitive?: bool}` | `{}` |
+| `clipboard.watch` | `{}` | `{id, ageMs}` — bu cihazda en son kopyalanan metnin kimliği ve yaşı; bilinmiyorsa `{}`. Bu bağlantıya `clipboard.changed` olaylarını açar. Yalnız Windows ajanı; önceki sürümler ve Android `unknown_method` verir |
 
 - **`text`:** 1–131 072 bayt UTF-8; satır sonu `\n`; NUL içeremez. Aykırıysa `invalid_params`. Windows ajanı panoya `\r\n` ile yazar, okurken `\n`'e çevirir.
 - **`sensitive`:** kaynak uygulama içeriği parola gibi işaretlemiş. Yazarken hedefte de işaretlenir (Windows pano geçmişi ve bulut panosu, Android önizlemesi).
+- **Olay `clipboard.changed` `{id}`:** cihazda metin kopyalandı. Metni taşımaz; kumanda `clipboard.get` ile ister. Uzaktan yazılan metin (Windows'ta `RemoteControlClipboard` biçimi) olay üretmez. "Pano paylaşımı" kapalıyken gönderilmez.
 - Pano metni hiçbir günlüğe ve hata iletisine yazılmaz.
 
 | Durum | Hata |
@@ -527,6 +530,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
+| `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)

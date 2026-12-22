@@ -90,6 +90,10 @@ func realMain() int {
 		}
 		fmt.Println("Günlükler kopyalandı:", target)
 		return 0
+	case cmdPadInstall:
+		return installGamepadDriver()
+	case cmdPadStatus:
+		return gamepadDriverStatus()
 	case cmdRun:
 		return runService(false)
 	case cmdDebug:

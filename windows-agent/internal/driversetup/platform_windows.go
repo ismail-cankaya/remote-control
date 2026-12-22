@@ -1,0 +1,88 @@
+//go:build windows
+
+package driversetup
+
+import (
+	"errors"
+	"os/exec"
+	"syscall"
+	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
+)
+
+// usbip-win2'nin Inno Setup kimliği (userspace/innosetup/setup.iss AppGUID).
+const usbipUninstallKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{199505b0-b93d-4521-a8c7-897818e0205a}_is1`
+
+const mutexName = `Global\RemoteControlGamepadDriverSetup`
+
+// Windows, gerçek [Platform].
+type Windows struct{}
+
+func (Windows) Lock() (func(), bool) {
+	name, _ := windows.UTF16PtrFromString(mutexName)
+	h, err := windows.CreateMutex(nil, false, name)
+	if err != nil { // ERROR_ALREADY_EXISTS dahil
+		if h != 0 {
+			windows.CloseHandle(h)
+		}
+		return nil, false
+	}
+	return func() { windows.CloseHandle(h) }, true
+}
+
+// Running, şu an bir kurulum sürüyor mu. Yönetici olmayan da sorabilir.
+func Running() bool {
+	name, _ := windows.UTF16PtrFromString(mutexName)
+	h, err := windows.OpenMutex(windows.SYNCHRONIZE, false, name)
+	if err == nil {
+		windows.CloseHandle(h)
+		return true
+	}
+	return errors.Is(err, windows.ERROR_ACCESS_DENIED)
+}
+
+// BootTime, Windows'un son yeniden başlatılmasıdır (hızlı başlatmayla kapatıp açmak sayılmaz).
+func BootTime() time.Time { return time.Now().Add(-windows.DurationSinceBoot()) }
+
+func (Windows) UsbipVersion() string {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, usbipUninstallKey, registry.QUERY_VALUE)
+	if err != nil {
+		return ""
+	}
+	defer k.Close()
+	v, _, _ := k.GetStringValue("DisplayVersion")
+	return v
+}
+
+func (Windows) CheckSignature(path string) error {
+	p, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return err
+	}
+	file := &windows.WinTrustFileInfo{Size: uint32(unsafe.Sizeof(windows.WinTrustFileInfo{})), FilePath: p}
+	data := &windows.WinTrustData{
+		Size: uint32(unsafe.Sizeof(windows.WinTrustData{})), UIChoice: windows.WTD_UI_NONE,
+		RevocationChecks: windows.WTD_REVOKE_NONE, UnionChoice: windows.WTD_CHOICE_FILE,
+		FileOrCatalogOrBlobOrSgnrOrCert: unsafe.Pointer(file), StateAction: windows.WTD_STATEACTION_VERIFY,
+	}
+	err = windows.WinVerifyTrustEx(windows.InvalidHWND, &windows.WINTRUST_ACTION_GENERIC_VERIFY_V2, data)
+	data.StateAction = windows.WTD_STATEACTION_CLOSE
+	_ = windows.WinVerifyTrustEx(windows.InvalidHWND, &windows.WINTRUST_ACTION_GENERIC_VERIFY_V2, data)
+	if errors.Is(err, syscall.Errno(windows.TRUST_E_NOSIGNATURE)) {
+		return nil
+	}
+	return err
+}
+
+func (Windows) Run(path string, args ...string) (int, error) {
+	cmd := exec.Command(path, args...)
+	err := cmd.Run()
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		return exit.ExitCode(), nil
+	}
+	return 0, err
+}

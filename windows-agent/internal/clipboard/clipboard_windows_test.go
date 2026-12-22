@@ -3,6 +3,7 @@
 package clipboard
 
 import (
+	"context"
 	"errors"
 	"os"
 	"strings"
@@ -94,5 +95,44 @@ func TestCanlıBoşVeMeşgul(t *testing.T) {
 	close(release)
 	if err := m.Set("x", false); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCanlıİzleme(t *testing.T) {
+	m := live(t)
+	c := NewChanges()
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- Watch(ctx, c) }()
+	time.Sleep(300 * time.Millisecond)
+	next := func(after uint64, local bool) uint64 {
+		t.Helper()
+		time.Sleep(200 * time.Millisecond)
+		w, stop := context.WithTimeout(ctx, 2*time.Second)
+		defer stop()
+		got := c.Wait(w, after)
+		if got.ID == after || got.Local != local {
+			t.Fatalf("%d sonrası = %+v, beklenen yerel=%v", after, got, local)
+		}
+		return got.ID
+	}
+	copied := func() {
+		if err := with(func() error { procEmptyClipboard.Call(); return put(cfUnicodeText, []byte{'x', 0, 0, 0}) }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	copied()
+	id := next(0, true)
+	if err := m.Set("uzaktan", false); err != nil { // kendi yazdığımız
+		t.Fatal(err)
+	}
+	id = next(id, false)
+	copied()
+	next(id, true)
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("izleme durmadı")
 	}
 }

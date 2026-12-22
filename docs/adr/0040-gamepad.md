@@ -3,6 +3,7 @@
 - **Durum:** Kabul
 - **Tarih:** 2026-12-22
 - **Karar veren:** Kullanıcı (2026-12-22: önce VIIPER, yedek ViGEmBus; Uçuş ve Dövüş / klasik profilleri de var; makro yok; PC'deki sürücü denemesi kodlamadan sonra)
+- **Güncelleme:** 7. maddenin yerine [ADR-0044](0044-gamepad-driver-setup.md) geçti: sürücü isteğe bağlı olarak kurulumda ya da ayarlardan kurulur.
 
 ## Bağlam
 Kullanıcı Faz 13 için gamepad'i seçti ("Gamepad'e geçelim"); ardından güncel bir sürücü sordu ve "pc remote uygulamasındaki gibi oyunlara özel kontroller olsun gamepad eyme direksiyon vb gibi" dedi. Beklenti şöyle yorumlandı: PC'nin ya da televizyonun karşısındaki kullanıcı, telefonun dokunmatik ekranını oyun kolu olarak kullanır ve oyun onu gerçek bir kol gibi görür.

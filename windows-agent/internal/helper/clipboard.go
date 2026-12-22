@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"remotecontrol/windows-agent/internal/clipboard"
@@ -19,9 +20,12 @@ type ClipboardOps interface {
 	Set(text string, sensitive bool) error
 }
 
+// clipboardWait, değişiklik yoksa `clipboard.wait`in yanıtlanacağı süredir; servis yeniden sorar.
+const clipboardWait = 30 * time.Second
+
 // WithClipboard `clipboard.*` metotlarını işler, diğerlerini next'e bırakır. Metin günlüğe
-// yazılmaz.
-func WithClipboard(ops ClipboardOps, log *slog.Logger, next ipc.Handler) ipc.Handler {
+// yazılmaz. changes, `clipboard.wait`in beklediği değişikliklerdir (içerik taşımaz).
+func WithClipboard(ops ClipboardOps, changes *clipboard.Changes, log *slog.Logger, next ipc.Handler) ipc.Handler {
 	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
 		if !strings.HasPrefix(method, "clipboard.") {
 			return next(ctx, method, params)
@@ -46,6 +50,15 @@ func WithClipboard(ops ClipboardOps, log *slog.Logger, next ipc.Handler) ipc.Han
 				return map[string]any{"sensitive": true}, nil
 			}
 			return map[string]any{"empty": true}, nil
+		case "clipboard.wait":
+			var after uint64
+			if raw, ok := m["after"]; ok && json.Unmarshal(raw, &after) != nil {
+				return nil, invalid("after sayı olmalı")
+			}
+			wctx, cancel := context.WithTimeout(ctx, clipboardWait)
+			defer cancel()
+			c := changes.Wait(wctx, after)
+			return map[string]any{"id": c.ID, "local": c.Local}, nil
 		case "clipboard.set":
 			var text string
 			if raw, ok := m["text"]; !ok || json.Unmarshal(raw, &text) != nil || text == "" {
