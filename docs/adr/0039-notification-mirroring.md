@@ -1,6 +1,6 @@
 # ADR-0039: Bildirim yansıtma (telefon bildirimleri PC'de)
 
-- **Durum:** Öneri (kullanıcı onayı bekleniyor)
+- **Durum:** Kabul (2026-12-22, kullanıcı: "Onaylıyorum, başla")
 - **Tarih:** 2026-12-22
 - **Karar veren:** Kullanıcı
 
@@ -14,7 +14,7 @@ Kısıtlar:
 - **Bağlantıyı PC kurar.** Telefondaki ajan kumandanın bağlanmasını bekler. Bugün masaüstü uygulaması yalnız açık cihaz sayfası için bağlantı tutar ve pencere kapanınca program biter. Bildirim almak için bağlantı arka planda sürmelidir.
 - **Windows'ta gösterim.** Paketlenmemiş uygulamada zengin bildirim için Başlat menüsünde kimlikli kısayol gerekir ([AppUserModelID](https://learn.microsoft.com/windows/win32/shell/enable-desktop-toast-with-appusermodelid)). `Shell_NotifyIcon` için belgede böyle bir şart yoktur; görev çubuğunda simge ister, başlık 63, metin 255 karakterle sınırlıdır ([NOTIFYICONDATAW](https://learn.microsoft.com/windows/win32/api/shellapi/ns-shellapi-notifyicondataw)).
 
-## Karar (öneri)
+## Karar
 1. **Yön: yalnız telefon → Windows PC.** Telefonun gerçek bildirimleri. PC bildirimlerini telefona, telefondan telefona yansıtma yoktur.
 2. **İki anahtar, ikisi de başta kapalı.**
    - Telefonda **Bildirim paylaşımı**: Android erişim izniyle birlikte açılır; kapalıyken ajan hiçbir kumandaya bildirim vermez.

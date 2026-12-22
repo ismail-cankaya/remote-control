@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-12-notification-mirroring` (temel: `phase-11-clipboard-sharing` = `0f00139`) |
-| **Durum** | ⏳ Plan ve [ADR-0039](../adr/0039-notification-mirroring.md) kullanıcı onayı bekliyor; kod yazılmadı |
+| **Durum** | 🚧 Devam ediyor — plan ve [ADR-0039](../adr/0039-notification-mirroring.md) onaylandı (2026-12-22) |
 | **Projeler** | `mobile-app`, `desktop-app`, `windows-agent` (yalnız yetenek), `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
@@ -22,13 +22,13 @@ Telefona gelen bildirimi Windows PC'de görmek ve oradan kapatmak.
 ## Kapsam Dışı
 PC'den yanıtlama, bildirim düğmeleri ve resimleri, geçmiş, PC → telefon ve telefon → telefon yansıtma, arama yanıtlama, uygulama kapalıyken (Çıkış) bildirim alma.
 
-## Karar Bekleyenler
+## Kararlar
 | Konu | Öneri | Durum |
 |---|---|---|
-| Pencere kapatılınca | Yansıtma açıksa saat yanına iner, bağlantı sürer (ADR §3) | ⏳ |
-| PC'den ne yapılabilir | Yalnız kapatma; yanıtlama sonra (ADR §6) | ⏳ |
-| Hangi uygulamalar | Hepsi gelir, telefonda tek tek kapatılır (ADR §5) | ⏳ |
-| İlk hâl | İki anahtar da kapalı (ADR §2) | ⏳ |
+| Pencere kapatılınca | Yansıtma açıksa saat yanına iner, bağlantı sürer (ADR §3) | ✅ |
+| PC'den ne yapılabilir | Yalnız kapatma; yanıtlama sonra (ADR §6) | ✅ |
+| Hangi uygulamalar | Hepsi gelir, telefonda tek tek kapatılır (ADR §5) | ✅ |
+| İlk hâl | İki anahtar da kapalı (ADR §2) | ✅ |
 
 # Uygulama Planı
 
@@ -65,7 +65,7 @@ PC'den yanıtlama, bildirim düğmeleri ve resimleri, geçmiş, PC → telefon v
 ---
 
 ### Task 0: Hazırlık
-- [ ] **Step 1:** Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-12): faz başladı`
+- [x] **Step 1:** Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-12): faz başladı`
 
 ### Task 1: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md`, `protocol/vectors/`, `packages/rc_core/lib/src/client/`, `windows-agent/internal/server/pc.go` (yetenek)
@@ -112,5 +112,6 @@ PC'den yanıtlama, bildirim düğmeleri ve resimleri, geçmiş, PC → telefon v
 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı. Android kısıtları resmî belgelerden, Windows sayfaları GitHub kaynağından okundu. Doğrulanamayan: mağaza dışı uygulamada bildirim erişimi (Task 8).
+- **2026-12-22 — Onay.** Kullanıcı planı ve dört öneriyi onayladı.
 
 ## Gözden Geçirme

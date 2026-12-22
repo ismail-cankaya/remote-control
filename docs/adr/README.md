@@ -42,6 +42,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0036](0036-ui-navigation-and-theming.md) | Arayüz gezinmesi, temalar ve kumanda tercihleri | Kabul | Kullanıcı |
 | [0037](0037-apps-menu.md) | Uygulamalar menüsü: açma, pencereler arası geçiş, kapatma | Kabul | Kullanıcı |
 | [0038](0038-clipboard-sharing.md) | Pano paylaşımı: elle, yalnız metin, iki yön | Kabul | Kullanıcı |
-| [0039](0039-notification-mirroring.md) | Bildirim yansıtma: telefon bildirimleri PC'de | Öneri | Kullanıcı |
+| [0039](0039-notification-mirroring.md) | Bildirim yansıtma: telefon bildirimleri PC'de | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.
