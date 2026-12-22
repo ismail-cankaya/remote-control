@@ -48,6 +48,12 @@ type Alert struct {
 	Label   string    `json:"label,omitempty"`
 	Free    uint64    `json:"freeBytes,omitempty"`
 	Percent int       `json:"percent,omitempty"`
+	Name    string    `json:"name,omitempty"`
+	// ExitCode biten işlemin çıkış kodudur; 0 gönderilmez.
+	ExitCode uint32 `json:"exitCode,omitempty"`
+
+	// client doluysa uyarı yalnız o kumandayadır.
+	client string
 }
 
 // Options, bağımlılıklardır.
@@ -56,8 +62,10 @@ type Options struct {
 	Auth    func(token string) (clientID string, ok bool)
 	Disks   func() []sysinfo.Disk
 	Battery func() *sysinfo.Battery
-	Now     func() time.Time
-	Log     *slog.Logger
+	// WaitExit işlem bitişini izler (process.WaitExit).
+	WaitExit WaitFunc
+	Now      func() time.Time
+	Log      *slog.Logger
 }
 
 // Hub uyarıları üretir, son bir günü bellekte tutar ve bekleyen kumandalara verir.
@@ -76,6 +84,7 @@ type Hub struct {
 	lowDisks map[string]bool
 	// batteryAt, pil boşalırken uyarısı verilen son düzeydir; 0: yok.
 	batteryAt int
+	jobs      map[jobKey]*waiter
 }
 
 type waiter struct{ cancel context.CancelFunc }
@@ -90,6 +99,7 @@ func New(o Options) *Hub {
 	return &Hub{
 		o: o, epoch: hex.EncodeToString(b), poke: make(chan struct{}, 1), changed: make(chan struct{}),
 		waiting: map[string]*waiter{}, lowDisks: map[string]bool{},
+		jobs: map[jobKey]*waiter{},
 	}
 }
 
@@ -159,10 +169,10 @@ func (h *Hub) add(a Alert) {
 }
 
 // since h.mu altında çağrılır.
-func (h *Hub) since(after uint64, kinds []string) []Alert {
+func (h *Hub) since(client string, after uint64, kinds []string) []Alert {
 	out := []Alert{}
 	for _, a := range h.list {
-		if a.ID > after && slices.Contains(kinds, a.Kind) && h.o.Now().Sub(a.At) < keepFor {
+		if (a.client == "" || a.client == client) && a.ID > after && slices.Contains(kinds, a.Kind) && h.o.Now().Sub(a.At) < keepFor {
 			out = append(out, a)
 		}
 	}
@@ -233,7 +243,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var last uint64
 	for {
 		h.mu.Lock()
-		out, last = h.since(after, kinds), h.last
+		out, last = h.since(client, after, kinds), h.last
 		ch := h.changed
 		h.lastPoll = h.o.Now()
 		h.mu.Unlock()

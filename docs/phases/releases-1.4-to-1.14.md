@@ -28,7 +28,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.8.1 | Yenileri ev ağında otomatik | aynı | ✅ |
 | 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ✅ |
 | 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ✅ |
-| 1.9.1 | Biten iş bildirimi | aynı | ⏳ |
+| 1.9.1 | Biten iş bildirimi | aynı | ✅ |
 | 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ⏳ |
 | 1.10.1 | Bildirimin diğer düğmeleri | aynı | ⏳ |
 | 1.11.0 | Paylaş menüsünden tek dosya | `feature/share-files-to-pc` | ⏳ |
@@ -102,3 +102,6 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 ### 1.9.0
 - [ ] Ayarlar → Cihazlar → bilgisayar → **Telefona gelen uyarılar**: açınca sessiz bildirim çıkıyor, hepsi kapanınca gidiyor.
 - [ ] Dizüstü şarjdan çekiliyken %20'ye inince (uygulama kapalıyken de) telefona bildirim geliyor.
+
+### 1.9.1
+- [ ] Uygulamalar → İşlemler'de bir programın ziline dokunup programı kapatınca telefona "… bitti" bildirimi geliyor.

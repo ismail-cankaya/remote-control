@@ -388,3 +388,4 @@
 | 2026-12-23 | 1.8.0 | Yedekleme için yükleme ekleri: `parents`, `modified`, `Existing-*` (`transfer/upload.go`, `fsops.EnsureParent`) |
 | 2026-12-23 | 1.8.2 | Yüklemeden önce boş yer denetimi (`HEAD …&size=`) |
 | 2026-12-23 | 1.9.0 | Uyarılar: `alerts` paketi, `GET /alerts` |
+| 2026-12-23 | 1.9.1 | Biten işlem uyarısı: `process.watch`, `alerts/jobs.go`, `process/wait.go` |

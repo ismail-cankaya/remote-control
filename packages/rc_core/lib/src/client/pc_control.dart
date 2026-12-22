@@ -83,6 +83,25 @@ class PcControl {
   Future<void> killProcess(int pid, {String? name}) =>
       _call('process.kill', {'pid': pid, 'name': ?name});
 
+  /// İşlemin bitişini izler ya da bırakır; [pid] verilmezse yalnız izlenenleri döner.
+  Future<Set<int>> watchProcess({
+    int? pid,
+    String? name,
+    bool on = true,
+  }) async {
+    final r = await _call('process.watch', {
+      if (pid != null) ...{'pid': pid, 'name': ?name, 'on': on},
+    });
+    final pids = asObject(r, 'process.watch')['pids'];
+    if (pids is! List) {
+      throw const RcProtocolMismatchException('pids liste değil');
+    }
+    return {
+      for (final p in pids)
+        if (p is int) p,
+    };
+  }
+
   Future<AudioState> audio() async =>
       AudioState.fromJson(await _call('audio.get'));
 

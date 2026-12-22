@@ -78,6 +78,10 @@ class PcAlertService : Service() {
                 Formatter.formatShortFileSize(this, a.freeBytes),
             ) to "disk${a.mount}"
             "battery" -> getString(R.string.alert_battery, a.percent) to "battery"
+            "job" -> (
+                if (a.exitCode == 0L) getString(R.string.alert_job, a.name)
+                else getString(R.string.alert_job_code, a.name, a.exitCode)
+            ) to "job${a.id}"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)

@@ -2903,4 +2903,22 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get pcAlertsNoPermission =>
       'Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin';
+
+  @override
+  String get pcAlertJob => 'İzlenen işlem bitince';
+
+  @override
+  String get pcAlertJobSubtitle =>
+      'Uygulamalar → İşlemler’de zile dokunduğunuz işlemler';
+
+  @override
+  String get processWatch => 'Bitince haber ver';
+
+  @override
+  String get processUnwatch => 'Haber vermekten vazgeç';
+
+  @override
+  String processWatched(String name) {
+    return '$name bitince bildirim gelecek';
+  }
 }

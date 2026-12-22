@@ -264,10 +264,13 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|---|
 | `process.list` | `{}` | `{processes: [{pid, name, cpuPercent, memoryBytes, sessionId}]}` |
 | `process.kill` | `{pid, name?}` | `{}` |
+| `process.watch` | `{pid?, name?, on?: bool}` | `{pids: [..]}` — bu kumandanın izledikleri (1.9.1) |
 
 - `cpuPercent`: önceki listeye göre, tüm çekirdeklerin toplamına oranla (0–100).
 - Sonlandırılamayanlar → `permission_denied`: PID 0 ve 4, Windows'un kritik işaretli işlemleri, ajanın kendi süreçleri, işletim sisteminin erişimi reddettiği işlemler. Bulunamayan PID → `invalid_params`.
 - `name` (isteğe bağlı, ≤ 260): kumandanın listede gördüğü ad. Verilirse ve PID'nin şu anki adı farklıysa (büyük/küçük harf duyarsız) ajan sonlandırmaz → `invalid_params` ("İşlem değişti; listeyi yenileyin"). Kumandanın listesi eskiyken PID başka bir işleme geçmiş olabilir; `name` göndermeyen eski kumandalar için davranış aynıdır.
+
+- `process.watch`: `pid` verilirse `on` ile bitişinin izlenmesi açılır/kapanır, verilmezse yalnız liste döner. İşlem bitince izleyen kumandaya `/alerts` üzerinden `job` uyarısı gider (§13). Kumanda başına en çok 20 (fazlası `unavailable`); ajan yeniden başlayınca izleme düşer. Yetenek `process.watch`.
 
 ### 5.7 `audio.*`
 
@@ -685,6 +688,7 @@ Vektörler: `vectors/gamepad.json`.
   { "id": 11, "kind": "battery", "at": "2026-12-23T09:50:00Z", "percent": 19 } ] }
 ```
 
+- `kind: "job"` (1.9.1): `process.watch` ile izlenen işlem bitti; `name` ve 0 değilse `exitCode` taşır, yalnız izleyen kumandaya gider.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.
 - Kumanda başına tek istek bekler; yenisi eskisini boş yanıtla bitirir.

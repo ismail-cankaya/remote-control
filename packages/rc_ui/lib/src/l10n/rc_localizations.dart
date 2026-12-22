@@ -5148,6 +5148,36 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin'**
   String get pcAlertsNoPermission;
+
+  /// Biten iş bildirimi (1.9.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzlenen işlem bitince'**
+  String get pcAlertJob;
+
+  /// Biten iş bildirimi (1.9.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamalar → İşlemler’de zile dokunduğunuz işlemler'**
+  String get pcAlertJobSubtitle;
+
+  /// Biten iş bildirimi (1.9.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitince haber ver'**
+  String get processWatch;
+
+  /// Biten iş bildirimi (1.9.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Haber vermekten vazgeç'**
+  String get processUnwatch;
+
+  /// Biten iş bildirimi (1.9.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bitince bildirim gelecek'**
+  String processWatched(String name);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

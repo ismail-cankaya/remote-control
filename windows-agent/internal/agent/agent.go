@@ -189,9 +189,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				d, ok := st.FindByToken(tok)
 				return d.ClientID, ok
 			},
-			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, Log: log,
+			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, WaitExit: process.WaitExit, Log: log,
 		})
-		deps.Alerts = al
+		deps.Alerts, deps.Jobs = al, al
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
 		deps.Audio = audio.New(audio.Options{

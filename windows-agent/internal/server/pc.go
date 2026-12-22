@@ -7,6 +7,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/clipboard"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
@@ -26,7 +27,7 @@ var pcMethodSet = map[string]bool{
 	"power.shutdown":      true, "power.restart": true, "power.cancel": true, "power.state": true,
 	"power.sleep": true, "power.hibernate": true, "power.logoff": true, "power.lock": true,
 	"system.info":  true,
-	"process.list": true, "process.kill": true,
+	"process.list": true, "process.kill": true, "process.watch": true,
 	"app.list": true, "app.icons": true, "app.launch": true,
 	"window.list": true, "window.activate": true, "window.close": true,
 	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true,
@@ -90,7 +91,8 @@ func (s *ControlServer) capabilities() map[string]any {
 			"power.logoff": sess, "power.lock": sess,
 			"system.info":  avail(s.d.SysInfo != nil),
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
-			"audio.volume": sess, "audio.media": sess, "audio.stream": stream,
+			"process.watch": avail(s.d.Jobs != nil),
+			"audio.volume":  sess, "audio.media": sess, "audio.stream": stream,
 			"input.keys": sess, "pointer.show": sess,
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip,
@@ -163,6 +165,51 @@ func (c *conn) startPC(msg protocol.Message) {
 }
 
 func errUnavailable(msg string) *rpcError { return newErr(protocol.CodeUnavailable, msg) }
+
+// JobWatcher, işlemlerin bitişini kumanda adına izler (alerts.Hub).
+type JobWatcher interface {
+	Watch(client string, pid uint32, name string) error
+	Unwatch(client string, pid uint32)
+	Watched(client string) []uint32
+}
+
+// watchProcess (process.watch) izlemeyi açar/kapatır; pid verilmezse yalnız izlenenleri döner.
+func (c *conn) watchProcess(msg protocol.Message) (any, *rpcError) {
+	jobs := c.s.d.Jobs
+	if jobs == nil {
+		return nil, errUnavailable("İşlem izleme bu cihazda yok")
+	}
+	var p struct {
+		PID  *int64 `json:"pid"`
+		Name string `json:"name"`
+		On   bool   `json:"on"`
+	}
+	if err := decodeParams(msg.Params, &p); err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	client := c.clientID
+	c.mu.Unlock()
+	if p.PID != nil {
+		if *p.PID <= 0 || *p.PID > 0xFFFFFFFF || len(p.Name) > 260 {
+			return nil, newErr(protocol.CodeInvalidParams, "Geçersiz pid ya da name")
+		}
+		if p.On {
+			switch err := jobs.Watch(client, uint32(*p.PID), p.Name); {
+			case err == nil:
+			case errors.Is(err, process.ErrNotFound), errors.Is(err, process.ErrChanged):
+				return nil, newErr(protocol.CodeInvalidParams, "İşlem bitmiş; listeyi yenileyin")
+			case errors.Is(err, alerts.ErrTooMany):
+				return nil, newErr(protocol.CodeUnavailable, "Aynı anda en çok 20 işlem izlenebilir")
+			default:
+				return nil, newErr(protocol.CodePermissionDenied, "Bu işlem izlenemez")
+			}
+		} else {
+			jobs.Unwatch(client, uint32(*p.PID))
+		}
+	}
+	return map[string]any{"pids": jobs.Watched(client)}, nil
+}
 
 func (c *conn) requesterName() string {
 	c.mu.Lock()
@@ -332,6 +379,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		}
 		d.Log.Error("işlem sonlandırılamadı", "pid", *p.PID, "err", err)
 		return nil, newErr(protocol.CodeInternal, "İşlem sonlandırılamadı")
+	case "process.watch":
+		return c.watchProcess(msg)
 	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey", "app.list", "app.icons", "window.list", "window.activate",
 		"pointer.move", "pointer.hide":
 		return c.helperCall(c.ctx, msg.Method, msg.Params)

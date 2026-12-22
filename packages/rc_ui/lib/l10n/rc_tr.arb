@@ -2248,5 +2248,15 @@
   "pcAlertsOld": "Bilgisayardaki uygulamayı güncelleyin",
   "@pcAlertsOld": {"description": "Bilgisayar uyarıları (1.9)"},
   "pcAlertsNoPermission": "Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin",
-  "@pcAlertsNoPermission": {"description": "Bilgisayar uyarıları (1.9)"}
+  "@pcAlertsNoPermission": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertJob": "İzlenen işlem bitince",
+  "@pcAlertJob": {"description": "Biten iş bildirimi (1.9.1)"},
+  "pcAlertJobSubtitle": "Uygulamalar → İşlemler’de zile dokunduğunuz işlemler",
+  "@pcAlertJobSubtitle": {"description": "Biten iş bildirimi (1.9.1)"},
+  "processWatch": "Bitince haber ver",
+  "@processWatch": {"description": "Biten iş bildirimi (1.9.1)"},
+  "processUnwatch": "Haber vermekten vazgeç",
+  "@processUnwatch": {"description": "Biten iş bildirimi (1.9.1)"},
+  "processWatched": "{name} bitince bildirim gelecek",
+  "@processWatched": {"description": "Biten iş bildirimi (1.9.1)", "placeholders": {"name": {"type": "String"}}}
 }

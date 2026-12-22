@@ -131,7 +131,7 @@ func (pe *pcEnv) paired() *client {
 
 var pcMethods = []string{
 	"device.capabilities", "power.shutdown", "power.restart", "power.cancel", "power.state", "power.sleep",
-	"power.hibernate", "power.logoff", "power.lock", "system.info", "process.list", "process.kill",
+	"power.hibernate", "power.logoff", "power.lock", "system.info", "process.list", "process.kill", "process.watch",
 	"audio.get", "audio.set", "audio.mute", "audio.mediaKey", "input.keys", "pointer.move", "pointer.hide",
 	"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close",
 	"clipboard.get", "clipboard.set", "clipboard.watch",
@@ -168,7 +168,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 	want := map[string]string{
 		"power.shutdown": "available", "power.restart": "available", "power.sleep": "available",
 		"power.hibernate": "unsupported", "power.logoff": "no_session", "power.lock": "no_session",
-		"system.info": "available", "process.list": "available", "process.kill": "available",
+		"system.info": "available", "process.list": "available", "process.kill": "available", "process.watch": "unsupported",
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"audio.stream": "unsupported", "input.keys": "no_session", "pointer.show": "no_session", "app.launch": "no_session", "window.control": "no_session",
 		"clipboard.read": "no_session", "clipboard.write": "no_session",

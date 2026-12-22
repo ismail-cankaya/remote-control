@@ -4,6 +4,8 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/panel_providers.dart';
+import '../../state/pc_alerts.dart';
+import '../../state/providers.dart';
 import '../error_text.dart';
 import 'format.dart';
 import 'panel_common.dart';
@@ -76,6 +78,37 @@ Future<void> killProcessWithConfirm(
   if (context.mounted) ref.invalidate(processesProvider(deviceId));
 }
 
+/// İşlem bitince telefona bildirim ister ya da vazgeçer. İsterken uyarı türü de açılır.
+Future<void> toggleProcessWatch(
+  BuildContext context,
+  WidgetRef ref,
+  String deviceId,
+  ProcessInfo p, {
+  required bool on,
+}) async {
+  final l10n = RcLocalizations.of(context);
+  final alerts = ref.read(pcAlertsProvider)!;
+  final agent = ref.read(pairedAgentProvider(deviceId));
+  final session = ref.read(agentSessionProvider(deviceId)).requireValue;
+  if (agent == null) return;
+  var allowed = true;
+  await runAction(context, () async {
+    if (on) allowed = await alerts.ask();
+    await session.watchProcess(pid: p.pid, name: p.name, on: on);
+    if (!on) return;
+    final kinds = (await alerts.get(deviceId)).kinds;
+    if (!kinds.contains(PcAlertKind.job)) {
+      await alerts.set(agent, {...kinds, PcAlertKind.job});
+    }
+  }, success: on && allowed ? l10n.processWatched(p.name) : null);
+  if (!context.mounted) return;
+  ref.invalidate(watchedProcessesProvider(deviceId));
+  if (!allowed) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.pcAlertsNoPermission)));
+  }
+}
+
 /// İşlemler sekmesi: sıralama, arama, onaylı sonlandırma.
 class ProcessesTab extends ConsumerStatefulWidget {
   const ProcessesTab({super.key, required this.deviceId, required this.caps});
@@ -96,6 +129,11 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
     final async = ref.watch(processesProvider(widget.deviceId));
     final canKill =
         widget.caps?.of(Cap.processKill) == CapabilityState.available;
+    final watched =
+        ref.watch(pcAlertsProvider) != null &&
+            widget.caps?.of(Cap.processWatch) == CapabilityState.available
+        ? ref.watch(watchedProcessesProvider(widget.deviceId)).value
+        : null;
     return Column(
       children: [
         Padding(
@@ -140,7 +178,7 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
         ),
         Expanded(
           child: switch (async) {
-            AsyncValue(:final value?) => _list(l10n, value, canKill),
+            AsyncValue(:final value?) => _list(l10n, value, canKill, watched),
             AsyncError(:final error) => Center(
               child: Text(describeError(l10n, error)),
             ),
@@ -151,7 +189,13 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
     );
   }
 
-  Widget _list(RcLocalizations l10n, List<ProcessInfo> all, bool canKill) {
+  /// [watched] null: işlem izleme yok (masaüstü ya da eski ajan).
+  Widget _list(
+    RcLocalizations l10n,
+    List<ProcessInfo> all,
+    bool canKill,
+    Set<int>? watched,
+  ) {
     final items = filterProcesses(all, _query, _sort);
     if (items.isEmpty) return Center(child: Text(l10n.noMatchingProcess));
     return ListView.builder(
@@ -165,14 +209,34 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
           subtitle: Text(
             l10n.processDetail(p.pid, cpu, formatBytes(p.memoryBytes)),
           ),
-          trailing: canKill
-              ? IconButton(
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (watched != null)
+                IconButton(
+                  tooltip: watched.contains(p.pid)
+                      ? l10n.processUnwatch
+                      : l10n.processWatch,
+                  isSelected: watched.contains(p.pid),
+                  icon: const Icon(Icons.notifications_none),
+                  selectedIcon: const Icon(Icons.notifications_active),
+                  onPressed: () => toggleProcessWatch(
+                    context,
+                    ref,
+                    widget.deviceId,
+                    p,
+                    on: !watched.contains(p.pid),
+                  ),
+                ),
+              if (canKill)
+                IconButton(
                   tooltip: l10n.killProcess,
                   icon: const Icon(Icons.close),
                   onPressed: () =>
                       killProcessWithConfirm(context, ref, widget.deviceId, p),
-                )
-              : null,
+                ),
+            ],
+          ),
         );
       },
     );

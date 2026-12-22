@@ -44,12 +44,14 @@ class PcAlertSettings extends ConsumerWidget {
             title: switch (k) {
               PcAlertKind.disk => l10n.pcAlertDisk,
               PcAlertKind.battery => l10n.pcAlertBattery,
+              PcAlertKind.job => l10n.pcAlertJob,
             },
             subtitle: switch ((k, state?.error)) {
               (PcAlertKind.disk, 'old') => l10n.pcAlertsOld,
               (PcAlertKind.disk, 'unpaired') => l10n.backupUnpaired,
               (PcAlertKind.disk, _) => l10n.pcAlertDiskSubtitle,
               (PcAlertKind.battery, _) => l10n.pcAlertBatterySubtitle,
+              (PcAlertKind.job, _) => l10n.pcAlertJobSubtitle,
             },
             value: state?.kinds.contains(k) ?? false,
             onChanged: state == null ? null : (v) => toggle(k, v),

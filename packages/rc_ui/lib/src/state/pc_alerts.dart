@@ -4,11 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import 'panel_providers.dart';
 import 'photo_backup.dart' show backupTargetJson;
 import 'providers.dart';
 
 /// Bilgisayarın telefona bildirebildiği olaylar (protokol §13).
-enum PcAlertKind { disk, battery }
+enum PcAlertKind { disk, battery, job }
 
 /// Açık uyarılar. [error]: unpaired ya da old (ajan uyarı vermiyor).
 typedef PcAlertState = ({Set<PcAlertKind> kinds, String? error});
@@ -75,6 +76,13 @@ final pcAlertStateProvider = FutureProvider.autoDispose
       (ref, id) async => ref.watch(pcAlertsProvider)?.get(id),
       retry: (_, _) => null,
     );
+
+/// Bitişi izlenen işlemlerin PID'leri.
+final watchedProcessesProvider = FutureProvider.autoDispose
+    .family<Set<int>, String>((ref, id) async {
+      final s = await ref.watch(agentSessionProvider(id).future);
+      return s.watchProcess();
+    }, retry: (_, _) => null);
 
 /// Uygulama açıkken eşleşmeleri dinleyiciye bildirir. Telefon kabuğu dinler.
 final pcAlertsSyncProvider = Provider<void>((ref) {

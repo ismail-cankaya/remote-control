@@ -151,6 +151,7 @@ const allCaps = [
   Cap.systemInfo,
   Cap.processList,
   Cap.processKill,
+  Cap.processWatch,
   Cap.audioVolume,
   Cap.audioMedia,
   Cap.fsRead,
@@ -725,6 +726,20 @@ class FakeAgentSession implements AgentSession {
   Future<List<ProcessInfo>> processes() async {
     procCalls++;
     return procs;
+  }
+
+  final watched = <int>{};
+  @override
+  Future<Set<int>> watchProcess({
+    int? pid,
+    String? name,
+    bool on = true,
+  }) async {
+    if (pid != null) {
+      await _act('watch:$pid:$name:$on');
+      on ? watched.add(pid) : watched.remove(pid);
+    }
+    return {...watched};
   }
 
   @override

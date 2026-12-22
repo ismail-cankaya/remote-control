@@ -55,6 +55,8 @@ type ControlDeps struct {
 
 	// Alerts, uyarıları veren /alerts yoludur (ADR-0050); nil → alerts.watch "unsupported".
 	Alerts http.Handler
+	// Jobs işlem bitişini izler (process.watch); nil → "unsupported".
+	Jobs JobWatcher
 
 	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
 	AllowClipboard func() bool

@@ -14,7 +14,8 @@ Kullanıcı bilgisayarın diski dolduğunda, pili azaldığında ya da bir işi 
    - Pil: şarj olmazken %20 ve %10'da birer kez.
 3. **Kaçan uyarı:** ajan son bir günün en çok 50 uyarısını bellekte tutar. Telefon ulaşınca gördüğü son numaradan sonrasını alır.
 4. **Ayar telefondadır**, bilgisayar ve uyarı türü başına; hepsi varsayılan kapalıdır. Bu bilgiler eşleşmiş telefona zaten açıktır (`system.info`), bilgisayarda ayrıca izin gerekmez.
-5. Adres ve token, otomatik yedekteki gibi Android Keystore ile şifreli dosyadadır; eşleştirme silinince silinir.
+5. **Biten iş** (1.9.1): İşlemler listesinde zile dokunulan işlemin bitişi izlenir ve yalnız o telefona bildirilir. Hangi işin önemli olduğunu uygulama tahmin etmez. İzleme ajanın belleğindedir; bilgisayar yeniden başlayınca düşer.
+6. Adres ve token, otomatik yedekteki gibi Android Keystore ile şifreli dosyadadır; eşleştirme silinince silinir.
 
 ## Değerlendirilen Alternatifler
 - **Bulut bildirimi (FCM):** pili daha az kullanır; aracı sunucu ve hesap gerektirir.

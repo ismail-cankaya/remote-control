@@ -23,7 +23,7 @@ data class AlertSubscription(
     val hosts: List<Pair<String, Int>>,
     val fingerprint: String,
     val token: String,
-    /** disk, battery… */
+    /** disk, battery, job. */
     val kinds: Set<String>,
     /** Görülen son uyarı; ajan yeniden başlayınca [epoch] değişir ve numaralar baştan başlar. */
     val epoch: String = "",
@@ -40,6 +40,9 @@ data class PcAlert(
     val label: String = "",
     val freeBytes: Long = 0,
     val percent: Int = 0,
+    /** Biten işlemin adı ve çıkış kodu. */
+    val name: String = "",
+    val exitCode: Long = 0,
 )
 
 @Serializable
