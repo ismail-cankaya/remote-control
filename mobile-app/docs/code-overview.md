@@ -242,3 +242,4 @@
 | 2026-12-22 | Faz 11 / inceleme | Pano aktarımı günlüğe kumanda adı ve karakter sayısıyla yazılır (metin yazılmaz) |
 | 2026-12-22 | Faz 12 / Task 2 | `agent-core/notify`: `NotificationHub` (süzme, abonelik, sınırlı kuyruk), `NotificationRouter`, `notification.read` yeteneği; `ConnectionContext.invokeOnClose` kapanmış bağlantıda hemen çalışır |
 | 2026-12-22 | Faz 12 / Task 3 | `RcNotificationListener`, `PhoneNotifications`, bildirim ayarı kanalı; `NotificationShareRows`, `NotificationAppsScreen` |
+| 2026-12-22 | Faz 12 / inceleme | Sesli bildirim sessiz güncellemeyle kaybolmaz; okunamayan bildirim atlanır |

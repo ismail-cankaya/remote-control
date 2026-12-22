@@ -188,6 +188,27 @@ class NotificationTest {
     }
 
     @Test
+    fun `audible event survives silent update and refresh`() {
+        val gate = CompletableDeferred<Unit>()
+        val c = Client("c", gate)
+        hub.subscribe(c.conn)
+        hub.posted(note("ilk"))
+        Thread.sleep(50) // "ilk" gönderimde bekliyor, sonrakiler kuyrukta
+        hub.posted(note("k", alertOnce = true))
+        hub.posted(note("k", text = "yeni", alertOnce = true))
+        gate.complete(Unit)
+        eventually("k") { c.events.size == 2 }
+        assertEquals("yeni", c.events[1].data!!["text"]!!.jsonPrimitive.content)
+        assertFalse(c.events[1].data!!["silent"]!!.jsonPrimitive.boolean)
+
+        hub.posted(note("sesli"))
+        port.open = listOf(note("sesli"))
+        hub.refresh()
+        val item = call(c, "list")["items"]!!.jsonArray.single().jsonObject
+        assertFalse(item["silent"]!!.jsonPrimitive.boolean)
+    }
+
+    @Test
     fun `list is newest first and bounded`() {
         val c = Client("c")
         repeat(150) { hub.posted(note("k$it", time = it.toLong())) }

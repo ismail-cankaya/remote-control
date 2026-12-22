@@ -189,6 +189,80 @@ void main() {
     await t.pump(kAlertGap);
   });
 
+  testWidgets('liste beklenirken kapatılırsa abonelik biter', (t) async {
+    final s = phone()..notificationsGate = Completer<void>();
+    final c = await open(t, FakeGateway(sessions: [s]));
+    await openPageNoSettle(t, c);
+    expect(s.calls.last, 'notifications');
+    await t.tap(find.text('Bildirimleri bu PC\'de göster'));
+    await settle(t);
+    expect(s.calls.last, 'subscribe:false');
+  });
+
+  testWidgets('yeniden eşleştirilen telefona bağlanır', (t) async {
+    final s = phone();
+    final gw = FakeGateway(
+      sessions: [s],
+      openError: const RcPairingException('revoked'),
+    );
+    final c = await open(t, gw);
+    await t.pump(const Duration(minutes: 2));
+    final n = gw.openCalls;
+    gw.openError = null;
+    await c
+        .read(pairedAgentsProvider.notifier)
+        .add(
+          PairedAgent(
+            deviceId: a.deviceId,
+            name: a.name,
+            host: a.host,
+            port: a.port,
+            fingerprint: a.fingerprint,
+            token: 'yeni-anahtar',
+          ),
+        );
+    await settle(t);
+    expect(gw.openCalls, n + 1);
+    expect(s.calls, contains('subscribe:true'));
+  });
+
+  testWidgets('kopukken aynı sohbete gelen mesaj uyarır', (t) async {
+    final s1 = phone()..phoneNotifications = [note('k'), note('eski')];
+    final s2 = phone()
+      ..phoneNotifications = [
+        note('k', text: 'Neredesin?', time: DateTime.utc(2026, 12, 22, 11)),
+        note('eski'),
+      ];
+    final gw = FakeGateway(sessions: [s1, s2]);
+    await open(t, gw);
+    s1.drop();
+    await t.pump();
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    await t.pump();
+    expect(tray.shown.map((x) => x.$2), ['Neredesin?']);
+    await t.pump(kAlertGap);
+  });
+
+  testWidgets('arada kapanıp açılan paylaşımda yeniden abone olur; '
+      'kapanınca bekleyen uyarı çıkmaz', (t) async {
+    final s = phone();
+    await open(t, FakeGateway(sessions: [s]));
+    s.changes.add(withNotifications(androidCaps()));
+    await settle(t);
+    expect(s.calls.where((x) => x == 'subscribe:true'), hasLength(2));
+    s.post(note('1'));
+    s.post(note('2'));
+    await t.pump();
+    s.changes.add(
+      withNotifications(androidCaps(), CapabilityState.noPermission),
+    );
+    await t.pump();
+    await t.pump(kAlertGap);
+    await t.pump(kAlertGap);
+    expect(tray.shown, hasLength(1));
+  });
+
   testWidgets('üstte tam sayfa varken de çalışır', (t) async {
     final s1 = phone();
     final s2 = phone();

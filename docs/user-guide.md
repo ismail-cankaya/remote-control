@@ -214,9 +214,9 @@ Android telefonunuzun bildirimlerini PC'de Windows uyarısı olarak görebilirsi
 Bilmeniz gerekenler:
 
 - Paylaşım açıkken **bildirimlerin içeriği, mesaj ve banka bildirimleri de içinde olmak üzere, bunu isteyen bütün eşleşmiş bilgisayarlara** gider. İstemediğiniz uygulamaları telefonda **Bildirimi gönderilen uygulamalar** listesinden kapatın.
-- Bildirimler hiçbir yere kaydedilmez; bölümde yalnız o an telefonda açık olanlar görünür. **Kapat** (✕) bildirimi telefonda da kapatır. PC'den yanıt yazılamaz.
+- Uygulama bildirimleri kaydetmez, ama Windows'un çıkardığı uyarı **Bildirim Merkezi**'nde kalabilir; istemiyorsanız **Uyarıda içeriği gizle**'yi açın. Bölümde yalnız o an telefonda açık olanlar görünür. **Kapat** (✕) bildirimi telefonda da kapatır. PC'den yanıt yazılamaz.
 - PC'de bu ayar açıkken pencereyi kapatmak uygulamayı bitirmez: saatin yanındaki simgede çalışmayı sürdürür. Tamamen kapatmak için simgeye sağ tıklayıp **Çıkış**'ı seçin.
 - PC'nin ekranını başkaları da görüyorsa PC'de **Ayarlar → Uygulama → Uyarıda içeriği gizle**'yi açın; uyarıda yalnız uygulama adı yazar. Aynı yerde **Windows açılınca başlat** vardır.
 - Windows'ta **Rahatsız Etmeyin** açıkken uyarı çıkmaz; bildirim yine **Bildirimler** bölümündedir.
 - Müzik ve sürüyor bildirimleri, sessiz bildirimler ve doğrulama kodları uyarı çıkarmayabilir ya da eksik görünebilir; Android bazı içerikleri kendisi gizler.
-- Sürekli bağlantı telefonun pilini bir miktar daha kullanır.
+- PC açık olduğu sürece bağlantı da açık kalır ve telefonun derin uykuya geçmesini engeller; pil belirgin biçimde daha hızlı bitebilir.

@@ -57,8 +57,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   NotificationsNotifier(this.deviceId);
   final String deviceId;
 
-  /// Son yayımlanan durum (`onDispose` içinde `state` okunamaz).
-  var _status = NotificationsStatus.loading;
   AgentSession? _session;
   StreamSubscription<Capabilities>? _caps;
   StreamSubscription<NotificationEvent>? _events;
@@ -78,20 +76,36 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   final _icons = <String, Uint8List?>{};
   var _loadingIcons = false;
 
+  late NotificationAlerts _alerts;
+
   @override
   NotificationsState build() {
+    _alerts = ref.read(notificationAlertsProvider);
     ref.onDispose(() {
+      _alerts.dropDevice(deviceId);
       _round++;
       _reopen?.cancel();
       _retry?.cancel();
       _caps?.cancel();
       _events?.cancel();
       final s = _session;
-      if (s != null && _status == NotificationsStatus.ready) {
+      // Yanıt beklenirken de: cihaz sayfası bağlantıyı açık tutuyor olabilir.
+      if (s != null && _events != null) {
         unawaited(s.subscribeNotifications(false).catchError((Object _) {}));
       }
     });
     ref.listen(agentSessionProvider(deviceId), (_, next) => _onSession(next));
+    // Yeniden eşleştirildi: eski kimliğin kalıcı hatası geçersizdir.
+    ref.listen(
+      pairedAgentProvider(deviceId).select((a) => (a?.token, a?.fingerprint)),
+      (_, now) {
+        if (now.$1 != null &&
+            ref.read(agentSessionProvider(deviceId)).hasError) {
+          ref.read(agentSessionProvider(deviceId).notifier).reconnect();
+          ref.read(agentSessionProvider(deviceId));
+        }
+      },
+    );
     final now = ref.read(agentSessionProvider(deviceId));
     scheduleMicrotask(() {
       if (ref.mounted) _onSession(now);
@@ -100,7 +114,6 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   void _publish(NotificationsStatus status) {
-    _status = status;
     state = NotificationsState(
       status: status,
       items: _items.values.toList()..sort((a, b) => b.time.compareTo(a.time)),
@@ -121,6 +134,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     if (!isTransient(v.error)) {
       // Kimlik değişti ya da eşleştirme iptal edildi: denenmez, eski içerik de kalmaz.
       _items.clear();
+      _alerts.dropDevice(deviceId);
       _seeded = false;
       _publish(NotificationsStatus.loading);
       return;
@@ -162,8 +176,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   void _onCaps(Capabilities c) {
     switch (c.of(Cap.notificationRead)) {
       case CapabilityState.available:
-        // Yetenek başka nedenle değişti; abonelik sürüyor.
-        if (_status == NotificationsStatus.ready && _events != null) return;
+        // Zaten aboneyken de: paylaşım arada kapanıp açıldıysa telefon aboneliği bitirmiştir.
         _start();
       case CapabilityState.unsupported:
         _stop(NotificationsStatus.unsupported);
@@ -178,15 +191,17 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     _events?.cancel();
     _events = null;
     _items.clear();
+    _alerts.dropDevice(deviceId);
     _seeded = false; // yeniden açılınca eskiler uyarı çıkarmaz
     _publish(why);
   }
 
   Future<void> _start() async {
     final s = _session;
-    if (s == null || _touched != null) return; // zaten isteniyor
+    if (s == null) return;
     final round = _round;
     final touched = _touched = <String>{};
+    _retry?.cancel();
     _events?.cancel();
     _events = s.notificationEvents.listen(_onEvent, onError: (Object _) {});
     bool stale() =>
@@ -197,14 +212,17 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       final list = await s.notifications();
       if (stale()) return;
       _touched = null;
-      final before = {..._items.keys};
+      final before = {for (final n in _items.values) n.key: n.time};
       final keep = {for (final n in list) n.key, ...touched};
       _items.removeWhere((k, _) => !keep.contains(k));
       for (final n in list.reversed) {
         if (touched.contains(n.key)) continue;
         _items[n.key] = n;
-        // Bağlantı kopukken gelmiş.
-        if (_seeded && !n.silent && !before.contains(n.key)) _alert(n);
+        // Bağlantı kopukken gelmiş; sohbetler aynı anahtarla güncellenir.
+        final seen = before[n.key];
+        if (_seeded && !n.silent && (seen == null || n.time.isAfter(seen))) {
+          _alert(n);
+        }
       }
       _seeded = true;
       _publish(NotificationsStatus.ready);
@@ -240,7 +258,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
       case NotificationRemoved(:final key):
         _touched?.add(key);
         _items.remove(key);
-        ref.read(notificationAlertsProvider).drop(deviceId, key);
+        _alerts.drop(deviceId, key);
     }
     if (_seeded) {
       _publish(NotificationsStatus.ready);
@@ -248,8 +266,7 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     }
   }
 
-  void _alert(PhoneNotification n) =>
-      ref.read(notificationAlertsProvider).add(deviceId, n);
+  void _alert(PhoneNotification n) => _alerts.add(deviceId, n);
 
   /// Telefonda da kapatır; satır telefondan haber gelince kalkar.
   Future<void> dismiss(String key) async {
@@ -272,7 +289,10 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
         final got = await s.notificationIcons(want);
         if (!ref.mounted) return;
         for (final p in want) {
-          _icons[p] = got[p];
+          // Bildirim bu arada kapandıysa telefon simge vermez: sonra yeniden istenir.
+          if (got[p] != null || _items.values.any((n) => n.package == p)) {
+            _icons[p] = got[p];
+          }
         }
         if (_seeded) _publish(NotificationsStatus.ready);
       }
@@ -375,6 +395,10 @@ class NotificationAlerts {
 
   /// Telefonda kapatılan bildirim için bekleyen uyarı çıkmaz.
   void drop(String deviceId, String key) => _queue.remove((deviceId, key));
+
+  /// Yansıtma ya da paylaşım kapandı: bekleyen içerik gösterilmez.
+  void dropDevice(String deviceId) =>
+      _queue.removeWhere((k, _) => k.$1 == deviceId);
 
   void dispose() => _timer?.cancel();
 

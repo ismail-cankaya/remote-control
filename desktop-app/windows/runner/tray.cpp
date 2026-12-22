@@ -212,11 +212,12 @@ LRESULT Tray::Handle(HWND window, UINT message, WPARAM wparam,
 bool ClaimSingleInstance(bool quit) {
   // Tutamaç süreç bitene kadar açık kalır.
   const HANDLE mutex = ::CreateMutexW(nullptr, FALSE, kMutexName);
-  if (mutex == nullptr) return !quit;
   // Öteki uygulama açılıyor ya da kapanıyor olabilir: penceresi görünene veya kilidi bırakana
   // kadar beklenir.
   for (int i = 0; i < 100; ++i) {
-    const DWORD wait = ::WaitForSingleObject(mutex, 0);
+    // Kilit başka kullanıcınınsa açılamayabilir (kaldırma başka hesapla); pencere yine aranır.
+    const DWORD wait =
+        mutex == nullptr ? WAIT_FAILED : ::WaitForSingleObject(mutex, 0);
     if (wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED) {
       if (quit) ::ReleaseMutex(mutex);
       return !quit;
@@ -229,9 +230,14 @@ bool ClaimSingleInstance(bool quit) {
         return !quit;  // ulaşılamıyor (ör. yönetici olarak açılmış)
       }
       // Kaldırma programı dosyalar bırakılsın diye bekler.
-      if (quit) ::WaitForSingleObject(mutex, 5000);
+      if (quit && mutex != nullptr) {
+        ::WaitForSingleObject(mutex, 5000);
+      } else if (quit) {
+        ::Sleep(2000);
+      }
       return false;
     }
+    if (mutex == nullptr) break;
     ::Sleep(50);
   }
   return !quit;

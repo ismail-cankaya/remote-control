@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-12-notification-mirroring` (temel: `phase-11-clipboard-sharing` = `0f00139`) |
-| **Durum** | 🚧 Devam ediyor — plan ve [ADR-0039](../adr/0039-notification-mirroring.md) onaylandı (2026-12-22) |
+| **Durum** | 👀 Gözden geçirmede — kod bitti, görev 8–9 açık; plan ve [ADR-0039](../adr/0039-notification-mirroring.md) onaylandı (2026-12-22) |
 | **Projeler** | `mobile-app`, `desktop-app`, `windows-agent` (yalnız yetenek), `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
@@ -101,11 +101,13 @@ Kesin hâli: `protocol/README.md` §5.14.
 
 ### Task 7: Kılavuz, doğrulama ve inceleme
 - [x] **Step 1:** `docs/user-guide.md`; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-12): bildirim kılavuzu ve doğrulama`
-- [ ] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
+- [x] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
 
 ### Task 8: Gerçek cihazda deneme (kullanıcının PC'si ve telefonu gerekir)
 - [ ] **Telefon:** mağaza dışı APK'ya bildirim erişimi verilebiliyor mu; doğrulama kodu bildirimi; yeniden başlatma sonrası dinleyici; bir günlük pil etkisi.
 - [ ] **PC:** `flutter build windows`; uyarı, Rahatsız Etmeyin, tam ekran oyun, kilit ekranı, oturum açılışında başlama, Gezgin'in yeniden başlaması.
+- [ ] **Pil (karar gerekir):** her eşleşmiş bağlantı telefonda `PARTIAL_WAKE_LOCK` tutar (`WakeGuard`); yansıtma bunu gün boyu sürdürür. Ölçülür; kabul edilemezse kilidin yalnız istek sürerken tutulması ADR ile önerilir.
+- [ ] **Diğer:** grup özeti kalıyor mu; uygulama adı ve simgesi doğru mu; Windows uyarısı Bildirim Merkezi'nde kalıyor mu; uygulama saat yanındayken kurulum güncellemesi ve kaldırma; başka yönetici hesabıyla kaldırma (Run kaydı kullanıcıda kalabilir).
 
 ### Task 9: Demo (kullanıcıyla)
 - [ ] **Step 1:** Kabul ölçütleri denenir. **Step 2:** Kapanış belgeleri; merge ve push yalnız kullanıcı onayıyla.
@@ -115,5 +117,6 @@ Kesin hâli: `protocol/README.md` §5.14.
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı. Android kısıtları resmî belgelerden, Windows sayfaları GitHub kaynağından okundu. Doğrulanamayan: mağaza dışı uygulamada bildirim erişimi (Task 8).
 - **2026-12-22 — Onay.** Kullanıcı planı ve dört öneriyi onayladı.
+- **2026-12-22 — Kod bitti (görev 1–7).** Bağımsız incelemenin dar bulguları testleriyle düzeltildi. Windows uygulaması derlenmedi: `tray` Wine'da çalıştırıldı, `flutter_window.cpp` ve `main.cpp` yalnız sözdizimi denetiminden geçti, kurulum betiği derlenmedi. Android `app` modülündeki dinleyicinin birim testi yok; APK derlendi, telefonda denenmedi. Açık: görev 8 ve 9.
 
 ## Gözden Geçirme

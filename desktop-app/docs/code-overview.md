@@ -87,3 +87,4 @@
 | 2026-12-22 | Faz 11 / Task 6 | `RcAdminGateway.setAllowClipboard` |
 | 2026-12-22 | Faz 11 / inceleme | Pano sonucu ortak nesnede (`ClipboardJob`), ileti veri taşımaz; geç kalan yazma yapılmaz |
 | 2026-12-22 | Faz 12 / Task 5 | `runner/tray.{h,cpp}`, `WindowsTray`; tek uygulama, `--hidden`, `--quit`; pencere kapanınca saat yanına iner; kaldırma programı çalışan uygulamayı kapatır |
+| 2026-12-22 | Faz 12 / inceleme | Simge penceresi kurulamazsa pencere görünür; `--quit` kilit açılamasa da iletilir |

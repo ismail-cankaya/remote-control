@@ -22,8 +22,8 @@ class NotificationHub(
     private val scope: CoroutineScope,
 ) {
     private class Subscriber(val conn: ConnectionContext) {
-        /** Anahtar başına bekleyen son olay. */
-        val pending = LinkedHashMap<String, Event>()
+        /** Anahtar başına bekleyen son durum; null: kaldırıldı. */
+        val pending = LinkedHashMap<String, Item?>()
         val wake = Channel<Unit>(Channel.CONFLATED)
         var job: Job? = null
     }
@@ -109,19 +109,24 @@ class NotificationHub(
     private fun put(n: PhoneNotification, silent: Boolean) {
         val item = n.toItem(silent)
         val old = visible.put(item.key, item)
-        // Yalnız zamanı ya da sessizliği değişen sessiz güncelleme gönderilmez.
-        if (old != null && silent && old.copy(timeMs = item.timeMs, silent = item.silent) == item) return
-        emit(item.key, item.event())
+        // Yalnız zamanı ya da sessizliği değişen sessiz güncelleme gönderilmez. Eski kayıt durur:
+        // o sırada bağlı olmayan kumanda bildirimin sesli olduğunu listeden öğrenir.
+        if (old != null && silent && old.copy(timeMs = item.timeMs, silent = item.silent) == item) {
+            visible[item.key] = old
+            return
+        }
+        emit(item.key, item)
     }
 
     private fun drop(key: String) {
-        if (visible.remove(key) != null) emit(key, removedEvent(key))
+        if (visible.remove(key) != null) emit(key, null)
     }
 
-    private fun emit(key: String, e: Event) {
+    private fun emit(key: String, item: Item?) {
         subscribers.values.toList().forEach { s ->
-            s.pending.remove(key) // sıranın sonuna
-            s.pending[key] = e
+            val waiting = s.pending.remove(key) // sıranın sonuna
+            // Sesli olay gönderilmeden sessiz güncellendiyse uyarı kaybolmaz.
+            s.pending[key] = if (item != null && waiting?.silent == false) item.copy(silent = false) else item
             if (s.pending.size > MAX_PENDING) {
                 // Eksik listeyle sürmektense bağlantı kapanır; kumanda yeniden bağlanıp listeyi alır.
                 subscribers.remove(s.conn)
@@ -137,7 +142,7 @@ class NotificationHub(
     /** Aboneliği kapatır; bekleyen kaldırma olayları yine gider. */
     private fun finish(s: Subscriber) {
         subscribers.remove(s.conn)
-        s.pending.entries.removeIf { it.value.event != REMOVED }
+        s.pending.entries.removeIf { it.value != null }
         s.wake.trySend(Unit)
         s.wake.close()
     }
@@ -149,7 +154,7 @@ class NotificationHub(
                     val e = synchronized(lock) {
                         val first = s.pending.entries.firstOrNull() ?: return@synchronized null
                         s.pending.remove(first.key)
-                        first.value
+                        first.value?.event() ?: removedEvent(first.key)
                     } ?: break
                     s.conn.send(e)
                 }

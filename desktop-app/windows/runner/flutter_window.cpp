@@ -148,7 +148,7 @@ void FlutterWindow::OnTrayCall(
 
   if (call.method_name() == "setActive" && on != nullptr) {
     tray_.SetActive(*on);
-    if (*on) {
+    if (tray_.active()) {
       ::KillTimer(GetHandle(), kHiddenStartTimer);
     } else if (hidden_) {
       OpenWindow();

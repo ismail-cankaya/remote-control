@@ -47,7 +47,8 @@ class RcNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
         // Paylaşım kapalıyken bildirim okunmaz bile.
         if (!AgentPrefs(this).notificationSharing) return
-        PhoneNotifications.hub(this).posted(read(sbn, rankingMap))
+        val hub = PhoneNotifications.hub(this)
+        read(sbn, rankingMap)?.let(hub::posted) ?: hub.removed(sbn.key)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
@@ -56,10 +57,14 @@ class RcNotificationListener : NotificationListenerService() {
 
     internal fun active(): List<PhoneNotification> {
         val ranking = currentRanking ?: return emptyList()
-        return activeNotifications.orEmpty().map { read(it, ranking) }
+        return activeNotifications.orEmpty().mapNotNull { read(it, ranking) }
     }
 
-    private fun read(sbn: StatusBarNotification, map: RankingMap): PhoneNotification {
+    /** Uygulamanın bozuk ya da açılamayan ek verisi (BadParcelableException) yalnız onu atlatır. */
+    private fun read(sbn: StatusBarNotification, map: RankingMap): PhoneNotification? =
+        runCatching { convert(sbn, map) }.getOrNull()
+
+    private fun convert(sbn: StatusBarNotification, map: RankingMap): PhoneNotification {
         val n = sbn.notification
         val x = n.extras ?: Bundle.EMPTY
         val r = Ranking().takeIf { map.getRanking(sbn.key, it) }
