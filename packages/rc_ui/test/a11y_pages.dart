@@ -15,6 +15,8 @@ final _pcCaps = Capabilities(
     Cap.screenControl: CapabilityState.available,
     Cap.appLaunch: CapabilityState.available,
     Cap.windowControl: CapabilityState.available,
+    Cap.clipboardRead: CapabilityState.available,
+    Cap.clipboardWrite: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',
@@ -98,7 +100,10 @@ Future<NavNotifier> pumpShell(
         osVersion: 'Android 16',
         appVersion: '0.9.0',
       ),
-      capabilities: androidCaps(),
+      capabilities: withClipboard(
+        androidCaps(),
+        read: CapabilityState.unsupported,
+      ),
     ),
   };
   await t.pumpWidget(
@@ -134,6 +139,7 @@ Future<NavNotifier> pumpShell(
                     elevationMethod: ElevationMethod.password,
                     port: 47800,
                     appVersion: '0.9.0',
+                    allowClipboard: true,
                   ),
         ),
         if (!phone) desktopShellProvider.overrideWithValue(FakeDesktopShell()),

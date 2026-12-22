@@ -21,6 +21,7 @@ import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
 import 'app_actions.dart';
 import 'apps_page.dart';
+import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'phone_overview.dart' show MeterBar;
 import 'process_table.dart' show KillButton;
@@ -68,6 +69,8 @@ class PcOverview extends ConsumerWidget {
               caps: c,
             ),
           },
+      if (c != null && hasClipboard(c))
+        ClipboardBox(deviceId: deviceId, caps: c, showIcon: false),
       if (android) AndroidAudioSection(deviceId: deviceId, caps: caps),
       DeviceInfoCard(deviceId: deviceId),
     ];

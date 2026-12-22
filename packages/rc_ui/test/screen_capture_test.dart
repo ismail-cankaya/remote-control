@@ -13,6 +13,7 @@ void main() {
   late FakeAgentSession session;
   late FakeScreenPeer peer;
   late FakeDesktopShell shell;
+  late FakeLocalClipboard local;
 
   const video = Key('screenVideo');
   const releaseAll = {'t': 'releaseAll'};
@@ -22,6 +23,7 @@ void main() {
     DeviceInfo info = sampleInfo,
     bool desktop = true,
     AppPrefs prefs = const AppPrefs(),
+    bool withPano = false,
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
@@ -33,6 +35,8 @@ void main() {
           ...caps().states,
           Cap.screenView: CapabilityState.available,
           Cap.screenControl: CapabilityState.available,
+          if (withPano) Cap.clipboardRead: CapabilityState.available,
+          if (withPano) Cap.clipboardWrite: CapabilityState.available,
         },
         sessionActive: true,
         user: 'İsmail',
@@ -40,6 +44,7 @@ void main() {
     );
     peer = FakeScreenPeer();
     shell = FakeDesktopShell();
+    local = FakeLocalClipboard();
     await t.pumpWidget(
       app(
         DeviceHarness(a),
@@ -47,6 +52,7 @@ void main() {
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,
         desktopShell: desktop ? shell : null,
+        clipboard: local,
         prefs: prefs,
       ),
     );
@@ -103,6 +109,34 @@ void main() {
     ]);
     await click(t); // zaten yakalıyor
     expect(shell.calls, ['start']);
+  });
+
+  testWidgets('Pano menüsü: aktarım yakalamayı bitirir; eski ajanda yok', (
+    t,
+  ) async {
+    await start(t);
+    expect(find.byTooltip('Pano'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await start(t, withPano: true);
+    await click(t);
+    expect(shell.calls, ['start']);
+    local.content = const ClipboardContent(text: 'gizli', sensitive: true);
+    await t.tap(find.byTooltip('Pano'));
+    await settle(t);
+    expect(local.reads, isEmpty);
+    await t.tap(find.text('Gönder'));
+    await settle(t);
+    // Soru açıkken tuşlar bu PC'de kalır.
+    expect(shell.calls, ['start', 'stop']);
+    await t.tap(find.text('Aktar'));
+    await settle(t);
+    expect(session.sentClipboard, [('gizli', true)]);
+    session.remoteClipboard = const ClipboardContent(text: 'x');
+    await t.tap(find.byTooltip('Pano'));
+    await settle(t);
+    await t.tap(find.text('Al'));
+    await settle(t);
+    expect(local.writes, [('x', false)]);
   });
 
   testWidgets('yakalanan tuş bir kez gider; Flutter\'dan gelen gönderilmez', (

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../screens/device/clipboard_box.dart';
 import '../screens/error_text.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
@@ -554,7 +555,21 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     final showStats = ref.watch(appPrefsProvider.select((p) => p.showStats));
     final method = st.elevation?.method ?? ElevationMethod.password;
     final pc = _shell != null && !android;
+    final caps = ref.watch(capabilitiesProvider(widget.deviceId)).value;
+    VoidCallback? clipboard(
+      String cap,
+      Future<void> Function(ClipboardActions a) run,
+    ) => caps?.of(cap) != CapabilityState.available
+        ? null
+        : () async {
+            // Gizli içerik sorusu açılırsa tuşlar karşı PC'ye gitmesin.
+            await _stopCapture();
+            if (!context.mounted) return;
+            await run(ClipboardActions(context, ref, widget.deviceId));
+          };
     final topBar = ScreenTopBar(
+      onClipboardSend: clipboard(Cap.clipboardWrite, (a) => a.send()),
+      onClipboardReceive: clipboard(Cap.clipboardRead, (a) => a.receive()),
       pc: pc,
       captured: _captured,
       onCapture: _toggleCapture,

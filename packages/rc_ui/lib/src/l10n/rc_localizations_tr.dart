@@ -1798,4 +1798,89 @@ class RcLocalizationsTr extends RcLocalizations {
   String appGone(String name) {
     return '$name PC\'nin listesinde yok; liste yenileniyor';
   }
+
+  @override
+  String get clipboardTitle => 'Pano';
+
+  @override
+  String get clipboardHint =>
+      'Bu cihazda kopyaladığınız metni gönderin ya da karşı cihazdakini alın';
+
+  @override
+  String get clipboardHintSendOnly =>
+      'Bu cihazda kopyaladığınız metni telefona gönderin. Android, telefonun panosunu uzaktan okutmaz';
+
+  @override
+  String get clipboardSend => 'Gönder';
+
+  @override
+  String get clipboardReceive => 'Al';
+
+  @override
+  String clipboardSendTo(String device) {
+    return 'Panoyu gönder: $device';
+  }
+
+  @override
+  String clipboardReceiveFrom(String device) {
+    return 'Panoyu al: $device';
+  }
+
+  @override
+  String clipboardSent(int count, String device) {
+    return '$count karakter $device panosuna kopyalandı';
+  }
+
+  @override
+  String clipboardReceived(int count) {
+    return '$count karakter bu cihazın panosuna kopyalandı';
+  }
+
+  @override
+  String get clipboardLocalEmpty => 'Bu cihazın panosunda metin yok';
+
+  @override
+  String clipboardRemoteEmpty(String device) {
+    return '$device panosunda metin yok';
+  }
+
+  @override
+  String get clipboardTooLarge => 'Panodaki metin çok uzun (en çok 128 KB)';
+
+  @override
+  String get clipboardLocalBusy =>
+      'Bu cihazın panosu başka bir programda açık. Yeniden deneyin';
+
+  @override
+  String get clipboardLocalFailed => 'Bu cihazın panosuna erişilemedi';
+
+  @override
+  String get clipboardRemoteOff => 'Karşı cihazda Pano paylaşımı kapalı';
+
+  @override
+  String get clipboardSensitiveTitle => 'Gizli içerik aktarılsın mı?';
+
+  @override
+  String clipboardSensitiveSend(String device) {
+    return 'Bu cihazın panosundaki metin gizli olarak işaretlenmiş; parola olabilir. $device cihazına gönderilirse orada yapıştırılabilir.';
+  }
+
+  @override
+  String clipboardSensitiveReceive(String device) {
+    return '$device panosundaki metin gizli olarak işaretlenmiş; parola olabilir. Alınırsa bu cihazda yapıştırılabilir.';
+  }
+
+  @override
+  String get clipboardTransfer => 'Aktar';
+
+  @override
+  String get allowClipboard => 'Pano paylaşımı';
+
+  @override
+  String get allowClipboardHint =>
+      'Eşleşmiş cihazlar bu PC\'de kopyalanan metni alabilir ve panosuna metin yazabilir';
+
+  @override
+  String get allowClipboardPhoneHint =>
+      'Eşleşmiş cihazlar bu telefonun panosuna metin yazabilir';
 }

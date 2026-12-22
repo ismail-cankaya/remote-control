@@ -91,8 +91,8 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 
 ### Task 6: Arayüz
 **Files:** Create `rc_ui/lib/src/screens/device/clipboard_box.dart`; Modify `phone_overview.dart`, `pc_overview.dart`, uzak ekran araç çubuğu, `access_settings.dart`, ARB, `test/fakes.dart`; Test yeni ve ilgili testler
-- [ ] **Step 1:** Kırmızı testler: kendiliğinden okuma yok; Gönder ve Al; "n karakter kopyalandı" iletisi içerik göstermez; hassas soru, vazgeçme ve onay; boş pano, büyük metin, meşgul pano, kapalı izin iletileri; art arda dokunma; Android hedefinde Al yerine açıklama; eski ajanda kutu yok; erişim anahtarı.
-- [ ] **Step 2:** Uygulama; a11y, büyük yazı ve görsel testlere eklenir. Android 13+'ta alınan metin için ikinci bir ileti gösterilmez (sistem kendi gösterir). Commit `feat(rc_ui): Pano kutusu ve pano izni`
+- [x] **Step 1:** Kırmızı testler: kendiliğinden okuma yok; Gönder ve Al; "n karakter kopyalandı" iletisi içerik göstermez; hassas soru, vazgeçme ve onay; boş pano, büyük metin, meşgul pano, kapalı izin iletileri; art arda dokunma; Android hedefinde Al yerine açıklama; eski ajanda kutu yok; erişim anahtarı.
+- [x] **Step 2:** Uygulama; a11y, büyük yazı ve görsel testlere eklenir. Android 13+'ta alınan metin için ikinci bir ileti gösterilmez (sistem kendi gösterir). Commit `feat(rc_ui): Pano kutusu ve pano izni`
 
 ### Task 7: Kılavuz, doğrulama ve inceleme
 - [ ] **Step 1:** `docs/user-guide.md`: kullanım, Android kısıtı, hassas içerik ve Win+V notu; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-11): pano kılavuzu ve doğrulama`

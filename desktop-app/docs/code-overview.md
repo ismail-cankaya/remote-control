@@ -76,3 +76,4 @@
 | 2026-12-22 | Faz 9 / Task 12 | Günlük dışa aktarma: `runner/log_export.{h,cpp}` (`rc-service.exe export-logs` UAC ile, ayrı iş parçacığında), kanal metotları `canExportLogs`, `exportLogs` |
 | 2026-12-22 | Faz 9 / Task 14 | İndirme klasörü `\` ile bitse de yolda tek ayırıcı; sürüm 0.9.0 |
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
+| 2026-12-22 | Faz 11 / Task 6 | `RcAdminGateway.setAllowClipboard` |

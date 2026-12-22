@@ -221,6 +221,11 @@ class ChannelAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setAllowSas(bool allow) =>
       throw UnsupportedError('telefon ajanında Ctrl+Alt+Del yok');
+
+  /// Telefonda anahtar [AgentControl.setClipboardAllowed] ile değişir.
+  @override
+  Future<AgentSettings> setAllowClipboard(bool allow) =>
+      throw UnsupportedError('telefonda AgentControl kullanılır');
 }
 
 /// Uygulama ömrü boyunca tek kanal.

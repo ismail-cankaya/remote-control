@@ -230,3 +230,4 @@
 | 2026-12-22 | Faz 9 / Task 14 | Sürüm 0.9.0 |
 | 2026-12-22 | Faz 11 / Task 4 | `clipboard.set`, `clipboard.read`/`write` yetenekleri, `TextClipboard`, `AgentPrefs.clipboardEnabled` |
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
+| 2026-12-22 | Faz 11 / Task 6 | Erişim ayarlarında **Pano paylaşımı** anahtarı (`clipboardAllowedProvider`) |

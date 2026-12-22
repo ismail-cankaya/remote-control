@@ -28,6 +28,12 @@ final agentPermissionsProvider = FutureProvider.autoDispose<Map<String, bool>>((
   return a.permissions();
 }, retry: (_, _) => null);
 
+/// "Pano paylaşımı" anahtarı (ADR-0038).
+final clipboardAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(agentControlProvider).clipboardAllowed(),
+  retry: (_, _) => null,
+);
+
 String _statusText(RcLocalizations l10n, AgentStatus s) =>
     s.running ? l10n.agentRunning(s.connections) : l10n.agentStopped;
 
@@ -50,7 +56,7 @@ class AgentStatusRow extends ConsumerWidget {
   }
 }
 
-/// Ayarlar → Bu telefona erişim'in telefona özgü satırları: uzaktan kontrol anahtarı, izinler
+/// Ayarlar → Bu telefona erişim'in telefona özgü satırları: uzaktan kontrol ve pano anahtarları, izinler
 /// ve ekran paylaşımı.
 class AgentAccessRows extends ConsumerWidget {
   const AgentAccessRows({super.key});
@@ -60,6 +66,7 @@ class AgentAccessRows extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final s = ref.watch(agentStatusProvider).value;
     final perms = ref.watch(agentPermissionsProvider).value;
+    final clipboard = ref.watch(clipboardAllowedProvider).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -80,6 +87,23 @@ class AgentAccessRows extends ConsumerWidget {
                             container.read(agentControlProvider).setEnabled(v),
                       );
                       container.invalidate(agentStatusProvider);
+                    },
+            ),
+            SwitchRow(
+              title: l10n.allowClipboard,
+              subtitle: l10n.allowClipboardPhoneHint,
+              value: clipboard ?? false,
+              onChanged: clipboard == null
+                  ? null
+                  : (v) async {
+                      final container = ProviderScope.containerOf(context);
+                      await saveSetting(
+                        context,
+                        () => container
+                            .read(agentControlProvider)
+                            .setClipboardAllowed(v),
+                      );
+                      container.invalidate(clipboardAllowedProvider);
                     },
             ),
             NavRow(

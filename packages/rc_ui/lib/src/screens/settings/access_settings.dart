@@ -198,6 +198,15 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
         SettingsGroup(
           title: l10n.advancedPermissions,
           children: [
+            if (s.allowClipboard case final allow?)
+              SwitchRow(
+                title: l10n.allowClipboard,
+                subtitle: l10n.allowClipboardHint,
+                value: allow,
+                onChanged: _saving
+                    ? null
+                    : (v) => _save((gw) => gw.setAllowClipboard(v)),
+              ),
             SwitchRow(
               title: l10n.allowSas,
               subtitle: l10n.allowSasHint,

@@ -258,6 +258,46 @@ class FakeFilePrefs implements FilePrefsStore {
       hidden[deviceId] = value;
 }
 
+/// Ajan ve yerel kanal gibi: hassas metin izinsiz gelmez.
+ClipboardContent hideSensitive(ClipboardContent c, bool allow) =>
+    c.sensitive && !allow ? const ClipboardContent(sensitive: true) : c;
+
+class FakeLocalClipboard implements LocalClipboard {
+  var content = const ClipboardContent();
+
+  /// Android 13+: kopyalamayı sistem bildirir.
+  var notifies = false;
+  Object? error;
+  final reads = <bool>[];
+  final writes = <(String, bool)>[];
+
+  @override
+  Future<ClipboardContent> read({bool allowSensitive = false}) async {
+    reads.add(allowSensitive);
+    if (error case final e?) throw e;
+    return hideSensitive(content, allowSensitive);
+  }
+
+  @override
+  Future<bool> write(String text, {bool sensitive = false}) async {
+    if (error case final e?) throw e;
+    writes.add((text, sensitive));
+    return notifies;
+  }
+}
+
+/// Pano paylaşan ajan; Android ajanı panosunu okutmaz.
+Capabilities withClipboard(
+  Capabilities c, {
+  CapabilityState read = CapabilityState.available,
+  CapabilityState write = CapabilityState.available,
+}) => Capabilities(
+  states: {...c.states, Cap.clipboardRead: read, Cap.clipboardWrite: write},
+  sessionActive: c.sessionActive,
+  user: c.user,
+  permissions: c.permissions,
+);
+
 class FakeAgentSession implements AgentSession {
   FakeAgentSession({
     Capabilities? capabilities,
@@ -355,6 +395,26 @@ class FakeAgentSession implements AgentSession {
   Future<void> closeWindow(String id) async {
     await _act('close:$id');
     if (!closeAsks) openWindows.removeWhere((w) => w.id == id);
+  }
+
+  // Pano
+  var remoteClipboard = const ClipboardContent();
+  final sentClipboard = <(String, bool)>[];
+
+  /// Verilirse pano çağrıları bu tamamlanana kadar bekler.
+  Completer<void>? clipboardGate;
+
+  @override
+  Future<ClipboardContent> clipboard({bool allowSensitive = false}) async {
+    await _act('clipboard:$allowSensitive');
+    return hideSensitive(remoteClipboard, allowSensitive);
+  }
+
+  @override
+  Future<void> setClipboard(String text, {bool sensitive = false}) async {
+    await clipboardGate?.future;
+    await _act('setClipboard');
+    sentClipboard.add((text, sensitive));
   }
 
   Capabilities currentCaps;
@@ -937,10 +997,12 @@ Widget app(
   AppPrefs prefs = const AppPrefs(),
   AppPrefsStore? prefsStore,
   Future<bool> Function()? metered,
+  LocalClipboard? clipboard,
 }) => ProviderScope(
   overrides: [
     initialAppPrefsProvider.overrideWithValue(prefs),
     appPrefsStoreProvider.overrideWithValue(prefsStore ?? FakePrefsStore()),
+    localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),
     if (admin != null) adminGatewayProvider.overrideWith((_) => admin),
     if (desktopShell != null)
       desktopShellProvider.overrideWithValue(desktopShell),

@@ -68,6 +68,15 @@ class FakeAdmin implements AdminGateway {
   }
 
   @override
+  Future<AgentSettings> setAllowClipboard(bool allow) async {
+    calls.add('clipboard $allow');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_.elevationMethod,
+      allowClipboard: allow,
+    );
+  }
+
+  @override
   Future<AgentSettings> setAllowSas(bool allow) async {
     calls.add('sas $allow');
     return settings_ = AgentSettings(

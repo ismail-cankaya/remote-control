@@ -24,6 +24,7 @@ export 'src/screen/stats_overlay.dart';
 export 'src/screens/add_device_screen.dart';
 export 'src/screens/device/app_actions.dart';
 export 'src/screens/device/apps_page.dart';
+export 'src/screens/device/clipboard_box.dart';
 export 'src/screens/device/device_page.dart';
 export 'src/screens/device/pc_overview.dart';
 export 'src/screens/device/phone_overview.dart';

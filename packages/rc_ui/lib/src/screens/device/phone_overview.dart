@@ -13,6 +13,7 @@ import '../../widgets/rc_box.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../panel/system_cards.dart';
+import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'screen_hero.dart';
 
@@ -97,6 +98,7 @@ class PhoneOverview extends ConsumerWidget {
             );
           },
         ),
+        if (hasClipboard(caps)) ClipboardBox(deviceId: deviceId, caps: caps!),
         const SizedBox(height: 12),
         SystemCards(deviceId: deviceId),
         DeviceInfoCard(deviceId: deviceId),

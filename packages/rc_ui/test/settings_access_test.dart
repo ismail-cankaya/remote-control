@@ -45,6 +45,7 @@ void main() {
       .groupValue;
   const hidden = 'Yönetici bağlantısında göstergeyi gizleme';
   const sas = 'Uzaktan Ctrl+Alt+Del';
+  const clipboard = 'Pano paylaşımı';
 
   testWidgets('hizmete ulaşılamıyorsa hata ve Yeniden dene', (t) async {
     var attempts = 0;
@@ -118,6 +119,29 @@ void main() {
     expect(fake.calls, contains('sas true'));
     expect(sw(t, sas), isTrue);
     expect(method(t), ElevationMethod.prompt);
+  });
+
+  testWidgets('pano paylaşımı kaydedilir; eski ajanda satır yok', (t) async {
+    final fake = FakeAdmin();
+    await open(t, () async => fake);
+    expect(find.text(clipboard), findsNothing);
+    expect(find.text(sas), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    fake.settings_ = const AgentSettings(
+      elevationMethod: ElevationMethod.password,
+      allowClipboard: true,
+    );
+    await open(t, () async => fake);
+    expect(sw(t, clipboard), isTrue);
+    await t.tap(find.text(clipboard));
+    await settle(t);
+    expect(fake.calls, contains('clipboard false'));
+    expect(sw(t, clipboard), isFalse);
+    fake.setError = const RcRemoteException('internal', 'disk dolu');
+    await t.tap(find.text(clipboard));
+    await settle(t);
+    expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
+    expect(sw(t, clipboard), isFalse);
   });
 
   testWidgets('kaydedilemezse eski değer kalır, neden görünür', (t) async {

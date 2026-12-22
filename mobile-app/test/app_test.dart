@@ -137,6 +137,9 @@ class _Admin implements AdminGateway {
       throw UnimplementedError();
   @override
   Future<AgentSettings> setAllowSas(bool allow) => throw UnimplementedError();
+  @override
+  Future<AgentSettings> setAllowClipboard(bool allow) =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -311,6 +314,22 @@ void main() {
     await t.tap(find.text(keep));
     await t.pumpAndSettle();
     expect(tile(t, keep).value, isFalse);
+    expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
+  });
+
+  testWidgets('pano paylaşımı açık gelir ve kapatılır', (t) async {
+    final agent = _Agent();
+    await openAccess(t, agent);
+    const title = 'Pano paylaşımı';
+    expect(tile(t, title).value, isTrue);
+    await t.tap(find.text(title));
+    await t.pumpAndSettle();
+    expect(agent.clipboard, isFalse);
+    expect(tile(t, title).value, isFalse);
+    agent.failSave = const RcRemoteException('internal', 'disk dolu');
+    await t.tap(find.text(title));
+    await t.pumpAndSettle();
+    expect(tile(t, title).value, isFalse);
     expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
   });
 

@@ -23,6 +23,9 @@ abstract class AdminGateway {
 
   /// Uzaktan Ctrl+Alt+Del izni (ADR-0035).
   Future<AgentSettings> setAllowSas(bool allow);
+
+  /// Pano paylaşımı izni (ADR-0038).
+  Future<AgentSettings> setAllowClipboard(bool allow);
 }
 
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).

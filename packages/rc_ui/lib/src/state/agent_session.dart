@@ -36,6 +36,10 @@ abstract class AgentSession {
   Future<void> activateWindow(String id);
   Future<void> closeWindow(String id);
 
+  // Pano (§5.13)
+  Future<ClipboardContent> clipboard({bool allowSensitive = false});
+  Future<void> setClipboard(String text, {bool sensitive = false});
+
   // Android ajanı (§5.7, §5.9)
   Future<void> globalAction(GlobalAction a);
   Future<List<StreamVolume>> audioStreams();
@@ -142,6 +146,12 @@ class RcAgentSession implements AgentSession {
   Future<void> activateWindow(String id) => _pc.activateWindow(id);
   @override
   Future<void> closeWindow(String id) => _pc.closeWindow(id);
+  @override
+  Future<ClipboardContent> clipboard({bool allowSensitive = false}) =>
+      _pc.clipboard(allowSensitive: allowSensitive);
+  @override
+  Future<void> setClipboard(String text, {bool sensitive = false}) =>
+      _pc.setClipboard(text, sensitive: sensitive);
   @override
   Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
   @override

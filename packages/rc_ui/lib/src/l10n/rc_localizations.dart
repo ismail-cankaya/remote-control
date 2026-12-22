@@ -3246,6 +3246,138 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{name} PC\'nin listesinde yok; liste yenileniyor'**
   String appGone(String name);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pano'**
+  String get clipboardTitle;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda kopyaladığınız metni gönderin ya da karşı cihazdakini alın'**
+  String get clipboardHint;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda kopyaladığınız metni telefona gönderin. Android, telefonun panosunu uzaktan okutmaz'**
+  String get clipboardHintSendOnly;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get clipboardSend;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Al'**
+  String get clipboardReceive;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoyu gönder: {device}'**
+  String clipboardSendTo(String device);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoyu al: {device}'**
+  String clipboardReceiveFrom(String device);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} karakter {device} panosuna kopyalandı'**
+  String clipboardSent(int count, String device);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} karakter bu cihazın panosuna kopyalandı'**
+  String clipboardReceived(int count);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın panosunda metin yok'**
+  String get clipboardLocalEmpty;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} panosunda metin yok'**
+  String clipboardRemoteEmpty(String device);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Panodaki metin çok uzun (en çok 128 KB)'**
+  String get clipboardTooLarge;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın panosu başka bir programda açık. Yeniden deneyin'**
+  String get clipboardLocalBusy;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın panosuna erişilemedi'**
+  String get clipboardLocalFailed;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı cihazda Pano paylaşımı kapalı'**
+  String get clipboardRemoteOff;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizli içerik aktarılsın mı?'**
+  String get clipboardSensitiveTitle;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın panosundaki metin gizli olarak işaretlenmiş; parola olabilir. {device} cihazına gönderilirse orada yapıştırılabilir.'**
+  String clipboardSensitiveSend(String device);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} panosundaki metin gizli olarak işaretlenmiş; parola olabilir. Alınırsa bu cihazda yapıştırılabilir.'**
+  String clipboardSensitiveReceive(String device);
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktar'**
+  String get clipboardTransfer;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pano paylaşımı'**
+  String get allowClipboard;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihazlar bu PC\'de kopyalanan metni alabilir ve panosuna metin yazabilir'**
+  String get allowClipboardHint;
+
+  /// Pano (Faz 11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihazlar bu telefonun panosuna metin yazabilir'**
+  String get allowClipboardPhoneHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

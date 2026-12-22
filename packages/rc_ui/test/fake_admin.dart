@@ -62,6 +62,7 @@ class FakeAdmin implements AdminGateway {
       elevationMethod: m,
       allowHiddenIndicator: settings_!.allowHiddenIndicator,
       allowSas: settings_!.allowSas,
+      allowClipboard: settings_!.allowClipboard,
     );
   }
 
@@ -73,6 +74,19 @@ class FakeAdmin implements AdminGateway {
       elevationMethod: settings_!.elevationMethod,
       allowHiddenIndicator: allow,
       allowSas: settings_!.allowSas,
+      allowClipboard: settings_!.allowClipboard,
+    );
+  }
+
+  @override
+  Future<AgentSettings> setAllowClipboard(bool allow) async {
+    calls.add('clipboard $allow');
+    if (setError != null) throw setError!;
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      allowHiddenIndicator: settings_!.allowHiddenIndicator,
+      allowSas: settings_!.allowSas,
+      allowClipboard: allow,
     );
   }
 
@@ -84,6 +98,7 @@ class FakeAdmin implements AdminGateway {
       elevationMethod: settings_!.elevationMethod,
       allowHiddenIndicator: settings_!.allowHiddenIndicator,
       allowSas: allow,
+      allowClipboard: settings_!.allowClipboard,
     );
   }
 }

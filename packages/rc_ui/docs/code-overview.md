@@ -121,6 +121,7 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 - Test: `test/screen_view_test.dart` (sahte `FakeScreenPeer` ve `FakeAgentSession` ekran metotları).
 
 ### Uygulamalar (Faz 10)
+- `screens/device/clipboard_box.dart` (Faz 11): **Pano** kutusu ve `ClipboardActions` (Gönder, Al). Panolar yalnız düğmeyle okunur; `needsConsent` ise önce sorulur; iletiler yalnız karakter sayısını yazar; `clipboardBusyProvider` aynı anda tek aktarım sağlar. Uzak ekran üst çubuğundaki **Pano** menüsü aynı eylemleri kullanır ve klavye yakalamayı bitirir. `hasClipboard` false ise (Faz 11 öncesi ajan) görünmez.
 - `state/local_clipboard.dart` (Faz 11): bu cihazın panosu. `LocalClipboard.read({allowSensitive})` → `ClipboardContent`, `write` → sistem kendisi bildiriyorsa true. `ChannelLocalClipboard` iki uygulamada da `rc/clipboard` kanalını kullanır; 3 sn'de yanıt gelmezse `LocalClipboardException('busy')`.
 - `state/apps_providers.dart`: `windowsProvider` (3 sn, yalnız görünürken), `appsProvider` (Türkçe sıralı; `ready: false` iken 1 sn'de bir yeniden sorar, yenilemede eski liste kalır), `appIconsProvider` (görünen satırlar ister; 24'lük parçalar, son istenen önce, gelmeyen bir kez yinelenir), `launchGuardProvider` (2 sn çift açma koruması), `pinnedOf`, `compareTurkish`. `state/poll.dart` `pollWhileVisible`: sistem bilgisiyle ortak yoklama.
 - `screens/device/app_actions.dart` `AppActions`: açma, geçiş, kapatma (1,5 sn sonra denetler), sabitleme; bildirimler. `apps_page.dart` `AppsPage(dense)`: arama, Açık, Sabitlenenler, Tüm uygulamalar; `AppIcon`, `CompactAppRow` (PC Genel bakış kutusu `_AppsBox`).
@@ -181,3 +182,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 10 / Task 6–7 | Uygulamalar bölümü (`AppsPage`, `AppActions`, `apps_providers`, `pollWhileVisible`), sabitleme (`AppPrefs.pinnedApps`), telefon ve PC Genel bakış kutuları; a11y ve görsel testlerde yeni sayfa |
 | 2026-12-22 | Faz 10 / inceleme | Eskimiş kimlikte kendi iletisi; tarama hatası görünür; simge istekleri satır sayar, geçici hatada yinelenir |
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
+| 2026-12-22 | Faz 11 / Task 6 | `ClipboardBox`, `ClipboardActions`, uzak ekranda Pano menüsü, `AccessSettings`'te **Pano paylaşımı** |
