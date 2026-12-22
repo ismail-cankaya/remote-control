@@ -6,6 +6,8 @@ import io.rcontrol.agent.fs.FsOps
 import io.rcontrol.agent.fs.FsRouter
 import io.rcontrol.agent.fs.Root
 import io.rcontrol.agent.identity.KeyMaterial
+import io.rcontrol.agent.notify.NotificationHub
+import io.rcontrol.agent.notify.NotificationRouter
 import io.rcontrol.agent.pairing.AdminApi
 import io.rcontrol.agent.pairing.JsonFilePairedStore
 import io.rcontrol.agent.pairing.PairingRouter
@@ -42,7 +44,8 @@ import kotlin.time.Duration.Companion.hours
  * Ajan çekirdeğinin kurulumu: eşleştirme → cihaz → dosya yönlendiricileri, `/files`, TLS sunucusu
  * ve yönetim API'si. Android servisi ve JVM test ajanı aynı kurulumu kullanır; platforma özgü
  * olan yalnız [platform], [key], kökler, [activity] ve ekran yayını ([screen], [gestures],
- * [screenSettings]; [screen] null ise `screen.*` desteklenmez)'dir. Veriler [dataDir]'dedir
+ * [screenSettings]; [screen] null ise `screen.*` desteklenmez) ve
+ * [notifications] (null ise `notification.*` desteklenmez)'dir. Veriler [dataDir]'dedir
  * (`paired.json`, `uploads.json`) ve [dataDir] dosya işlemlerine her zaman yasaktır.
  */
 class AgentCore(
@@ -60,6 +63,7 @@ class AgentCore(
     screen: ScreenPort? = null,
     gestures: GestureSink = GestureSink { false },
     screenSettings: ScreenSettings = ScreenSettings.OFF,
+    private val notifications: NotificationHub? = null,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -81,8 +85,13 @@ class AgentCore(
 
     private val device = DeviceRouter(
         platform,
-        ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
+        NotificationRouter(
+            notifications,
+            platform::permissions,
+            ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
+        ),
         screen = screen != null,
+        notify = notifications != null,
         clientName = ::clientName,
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
@@ -109,7 +118,10 @@ class AgentCore(
 
     /** Sunucuyu başlatır; iptal edilen kumandanın bağlantıları kapanır, yarım yüklemeler saatlik temizlenir. */
     suspend fun start(): Int {
-        store.addRevokeListener(server::closeClient)
+        store.addRevokeListener { id ->
+            notifications?.unsubscribeClient(id)
+            server.closeClient(id)
+        }
         port = server.start()
         admin = AdminApi(session, store, { platform.identity }, key.fingerprint, hostIp, port)
         val s = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -128,6 +140,7 @@ class AgentCore(
         scope?.cancel()
         scope = null
         screenScope.coroutineContext.cancelChildren()
+        notifications?.unsubscribeAll()
         runCatching { session.cancel() }
         server.stop()
     }

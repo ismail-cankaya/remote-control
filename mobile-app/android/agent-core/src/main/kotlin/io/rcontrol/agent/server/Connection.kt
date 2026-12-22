@@ -11,7 +11,6 @@ import io.rcontrol.agent.protocol.Request
 import io.rcontrol.agent.protocol.Response
 import io.rcontrol.agent.protocol.RpcError
 import kotlinx.serialization.json.JsonElement
-import java.util.concurrent.CopyOnWriteArrayList
 
 /** Yöntem hatası; [closeAfter] ise yanıttan sonra bağlantı kapatılır. */
 class RpcException(
@@ -40,7 +39,7 @@ class ConnectionContext internal constructor(
 
     val paired: Boolean get() = clientId != null
 
-    private val closeHandlers = CopyOnWriteArrayList<() -> Unit>()
+    private val closeHandlers = ArrayList<() -> Unit>()
 
     /** Eşleşince bir kez çağrılır (AgentServer: [holdWhileOpen] ile uyanık tutma). */
     internal var onPaired: ((ConnectionContext) -> Unit)? = null
@@ -55,13 +54,23 @@ class ConnectionContext internal constructor(
 
     suspend fun close(reason: String) = closer(reason)
 
-    /** Bağlantı kapanınca bir kez çağrılır (ör. SAS akışını bitirmek için). */
+    private var closed = false
+
+    /** Bağlantı kapanınca bir kez çağrılır (ör. SAS akışını bitirmek için); kapanmışsa hemen. */
     fun invokeOnClose(f: () -> Unit) {
-        closeHandlers += f
+        val now = synchronized(closeHandlers) {
+            if (!closed) closeHandlers += f
+            closed
+        }
+        if (now) f()
     }
 
     internal fun fireClosed() {
-        closeHandlers.forEach { runCatching(it) }
+        val handlers = synchronized(closeHandlers) {
+            closed = true
+            closeHandlers.toList().also { closeHandlers.clear() }
+        }
+        handlers.forEach { runCatching(it) }
     }
 
     /** [holdWhileOpen] tutuşu (bağlantı başına en fazla bir). */

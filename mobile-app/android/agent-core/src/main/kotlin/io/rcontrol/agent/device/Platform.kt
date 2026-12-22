@@ -13,6 +13,10 @@ data class Permissions(
     val notifications: Boolean,
     /** "Pano paylaşımı" anahtarı (ADR-0038): Android izni değil, bu uygulamanın ayarı. */
     val clipboard: Boolean = true,
+    /** "Bildirim paylaşımı" anahtarı (ADR-0039). */
+    val notificationSharing: Boolean = false,
+    /** Android bildirim erişimi (`NotificationListenerService`). */
+    val notificationAccess: Boolean = false,
 )
 
 /** `android.globalAction` eylemleri; [wire] protokol dizgisi. */

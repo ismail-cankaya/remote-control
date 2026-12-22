@@ -76,8 +76,8 @@ Kesin hâli: `protocol/README.md` §5.14.
 
 ### Task 2: Android ajanı — süzme ve abonelik
 **Files:** Create `agent-core/…/notify/` (`NotificationHub`, `NotificationRouter`); Test `agent-core`
-- [ ] **Step 1:** Kırmızı testler: süzme kuralları; uygulama kapatma; güncelleme ve kaldırma; abone olmayana olay yok; iptal ve kopma; yavaş kumanda; liste sınırı; içerik günlükte yok.
-- [ ] **Step 2:** Uygulama. Commit `feat(mobile-app): bildirim süzme ve abonelik`
+- [x] **Step 1:** Kırmızı testler: süzme kuralları; uygulama kapatma; güncelleme ve kaldırma; abone olmayana olay yok; iptal ve kopma; yavaş kumanda; liste sınırı; içerik günlükte yok.
+- [x] **Step 2:** Uygulama. Commit `feat(mobile-app): bildirim süzme ve abonelik`
 
 ### Task 3: Android dinleyici ve izin
 **Files:** Create `app/…/agent/RcNotificationListener.kt`; Modify manifest, `AgentPrefs`, `PermissionWatcher`, `AgentChannel`, `permissions_screen.dart`, `agent_header.dart`
