@@ -174,7 +174,13 @@ void main() {
   testWidgets('kaldırma onay ister ve listeye döner', (t) async {
     final c = await open(
       t,
-      initial: const AppPrefs(deviceQuality: {'a': ScreenQuality.low}),
+      initial: const AppPrefs(
+        deviceQuality: {'a': ScreenQuality.low},
+        pinnedApps: {
+          'a': ['x'],
+          'b': ['y'],
+        },
+      ),
     );
     await t.tap(find.text('Kaldır'));
     await settle(t);
@@ -190,6 +196,9 @@ void main() {
     expect(c.read(navProvider).settingsDeviceId, isNull);
     expect(find.text('Salon PC'), findsOneWidget);
     expect(prefs.last.deviceQuality, isEmpty);
+    expect(prefs.last.pinnedApps, {
+      'b': ['y'],
+    });
   });
 
   group('Ekran ve kontrol', () {

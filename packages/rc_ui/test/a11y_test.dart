@@ -19,7 +19,7 @@ void main() {
           t,
           phone: phone,
           size: phone ? _phone : _pc,
-          prefs: AppPrefs(mode: mode),
+          prefs: AppPrefs(mode: mode, pinnedApps: samplePins),
         );
         final problems = <String>[];
         await visitPages(

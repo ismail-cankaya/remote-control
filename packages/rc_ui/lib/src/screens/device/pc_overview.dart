@@ -5,6 +5,8 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
+import '../../state/app_prefs.dart';
+import '../../state/apps_providers.dart';
 import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../theme.dart';
@@ -17,6 +19,8 @@ import '../panel/audio_section.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
+import 'app_actions.dart';
+import 'apps_page.dart';
 import 'device_info_card.dart';
 import 'phone_overview.dart' show MeterBar;
 import 'process_table.dart' show KillButton;
@@ -51,6 +55,7 @@ class PcOverview extends ConsumerWidget {
                 s.state,
               ),
             ),
+            DeviceSection.apps => _AppsBox(deviceId: deviceId, caps: c),
             DeviceSection.processes => _ProcessesBox(
               deviceId: deviceId,
               caps: c,
@@ -222,6 +227,74 @@ class _SystemBox extends ConsumerWidget {
                   ]) ...[w, const SizedBox(height: 14)],
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Sabitlenen uygulamalar ve açık pencereler; dokununca açar ya da geçer.
+class _AppsBox extends ConsumerWidget {
+  const _AppsBox({required this.deviceId, required this.caps});
+  final String deviceId;
+  final Capabilities caps;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final act = AppActions(context, ref, deviceId, offerScreen: false);
+    final windows = caps.of(Cap.windowControl) == CapabilityState.available
+        ? ref.watch(windowsProvider(deviceId))
+        : null;
+    // Sabitlenen yoksa liste istenmez.
+    final hasPins = ref.watch(
+      appPrefsProvider.select(
+        (p) => p.pinnedApps[deviceId]?.isNotEmpty == true,
+      ),
+    );
+    final pinned =
+        hasPins && caps.of(Cap.appLaunch) == CapabilityState.available
+        ? pinnedOf(
+            ref.watch(appPrefsProvider),
+            deviceId,
+            ref.watch(appsProvider(deviceId)).value?.apps ?? const [],
+          )
+        : const <AppInfo>[];
+    return RcBox(
+      title: l10n.sectionApps,
+      trailing: TextButton(
+        onPressed: () =>
+            ref.read(navProvider.notifier).openSection(DeviceSection.apps),
+        child: Text(l10n.showAll),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final a in pinned.take(6))
+            CompactAppRow(
+              deviceId: deviceId,
+              appId: a.id,
+              label: a.name,
+              tooltip: l10n.launchApp(a.name),
+              onTap: () => act.launch(a),
+            ),
+          if (pinned.isNotEmpty) const Divider(),
+          ...switch (windows) {
+            null => const <Widget>[],
+            AsyncValue(value: []) => [Text(l10n.noOpenWindows)],
+            AsyncValue(:final value?) => [
+              for (final w in value.take(4))
+                CompactAppRow(
+                  deviceId: deviceId,
+                  appId: w.appId,
+                  label: w.title,
+                  tooltip: l10n.switchToWindow(w.title),
+                  onTap: () => act.activate(w),
+                ),
+            ],
+            AsyncError(:final error) => [Text(describeError(l10n, error))],
+            _ => const [LinearProgressIndicator()],
+          },
+        ],
       ),
     );
   }

@@ -20,6 +20,9 @@ const _full = AppPrefs(
   discovery: false,
   askOnMobileData: false,
   quality: ScreenQuality.high,
+  pinnedApps: {
+    'pc-1': ['steam:570', 'start:Word'],
+  },
   deviceQuality: {'pc-1': ScreenQuality.low},
   startFullscreen: true,
   showStats: false,

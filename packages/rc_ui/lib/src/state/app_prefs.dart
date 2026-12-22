@@ -31,6 +31,7 @@ class AppPrefs {
     this.askOnMobileData = true,
     this.quality = ScreenQuality.medium,
     this.deviceQuality = const {},
+    this.pinnedApps = const {},
     this.startFullscreen = false,
     this.showStats = true,
     this.touchMode = TouchMode.direct,
@@ -52,6 +53,9 @@ class AppPrefs {
 
   /// Cihaza özel kalite (deviceId → kalite); yoksa [quality].
   final Map<String, ScreenQuality> deviceQuality;
+
+  /// Cihazda sabitlenmiş uygulamalar (deviceId → uygulama kimlikleri, sabitleme sırasıyla).
+  final Map<String, List<String>> pinnedApps;
   final bool startFullscreen;
   final bool showStats;
   final TouchMode touchMode;
@@ -69,6 +73,7 @@ class AppPrefs {
     bool? askOnMobileData,
     ScreenQuality? quality,
     Map<String, ScreenQuality>? deviceQuality,
+    Map<String, List<String>>? pinnedApps,
     bool? startFullscreen,
     bool? showStats,
     TouchMode? touchMode,
@@ -85,6 +90,7 @@ class AppPrefs {
     askOnMobileData: askOnMobileData ?? this.askOnMobileData,
     quality: quality ?? this.quality,
     deviceQuality: deviceQuality ?? this.deviceQuality,
+    pinnedApps: pinnedApps ?? this.pinnedApps,
     startFullscreen: startFullscreen ?? this.startFullscreen,
     showStats: showStats ?? this.showStats,
     touchMode: touchMode ?? this.touchMode,
@@ -105,6 +111,7 @@ class AppPrefs {
     'deviceQuality': {
       for (final e in deviceQuality.entries) e.key: e.value.name,
     },
+    'pinnedApps': pinnedApps,
     'startFullscreen': startFullscreen,
     'showStats': showStats,
     'touchMode': touchMode.name,
@@ -142,6 +149,12 @@ class AppPrefs {
             if (key is String)
               for (final q in ScreenQuality.values)
                 if (q.name == value) key: q,
+      },
+      pinnedApps: {
+        if (json['pinnedApps'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String && value is List)
+              key: value.whereType<String>().toList(),
       },
       startFullscreen: flag('startFullscreen', d.startFullscreen),
       showStats: flag('showStats', d.showStats),

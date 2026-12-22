@@ -26,7 +26,7 @@ void main() {
           t,
           phone: phone,
           size: phone ? const Size(390, 844) : const Size(1280, 800),
-          prefs: AppPrefs(mode: mode),
+          prefs: AppPrefs(mode: mode, pinnedApps: samplePins),
           pendingPower: false,
         );
         Future<void> shot(String page) async {
@@ -45,6 +45,8 @@ void main() {
           await shot('menu');
           nav.setMenu(false);
         }
+        nav.openSection(DeviceSection.apps);
+        await shot('apps');
         nav.openSettings(phone ? null : SettingsSection.look);
         await shot('settings');
       });

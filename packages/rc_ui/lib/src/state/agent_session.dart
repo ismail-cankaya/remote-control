@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:rc_core/rc_core.dart';
 
 /// Eşleşmiş bir ajanla açık bağlantı (cihaz paneli açıkken yaşar).
@@ -25,6 +27,14 @@ abstract class AgentSession {
   Future<AudioState> setVolume(int volume);
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
+
+  // Uygulamalar ve pencereler (§5.11, §5.12)
+  Future<AppList> apps({bool refresh = false});
+  Future<Map<String, Uint8List?>> appIcons(List<String> ids);
+  Future<void> launchApp(String id);
+  Future<List<WindowInfo>> windows();
+  Future<void> activateWindow(String id);
+  Future<void> closeWindow(String id);
 
   // Android ajanı (§5.7, §5.9)
   Future<void> globalAction(GlobalAction a);
@@ -119,6 +129,19 @@ class RcAgentSession implements AgentSession {
   Future<AudioState> setMuted(bool muted) => _pc.setMuted(muted);
   @override
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
+  @override
+  Future<AppList> apps({bool refresh = false}) => _pc.apps(refresh: refresh);
+  @override
+  Future<Map<String, Uint8List?>> appIcons(List<String> ids) =>
+      _pc.appIcons(ids);
+  @override
+  Future<void> launchApp(String id) => _pc.launchApp(id);
+  @override
+  Future<List<WindowInfo>> windows() => _pc.windows();
+  @override
+  Future<void> activateWindow(String id) => _pc.activateWindow(id);
+  @override
+  Future<void> closeWindow(String id) => _pc.closeWindow(id);
   @override
   Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
   @override

@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
+import '../../state/apps_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
@@ -41,7 +42,15 @@ class PhoneOverview extends ConsumerWidget {
         ? ref.watch(audioProvider(deviceId)).value
         : null;
 
+    final windows = caps?.of(Cap.windowControl) == CapabilityState.available
+        ? ref.watch(windowsProvider(deviceId)).value
+        : null;
+
     String hint(DeviceSection s) => switch (s) {
+      DeviceSection.apps =>
+        windows == null
+            ? l10n.overviewApps
+            : l10n.overviewWindows(windows.length),
       DeviceSection.files => l10n.overviewFiles,
       DeviceSection.processes => l10n.overviewProcesses,
       DeviceSection.keys => l10n.overviewKeys,

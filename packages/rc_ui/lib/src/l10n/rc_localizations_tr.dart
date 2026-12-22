@@ -1702,4 +1702,90 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get pickFolder => 'Klasör seçin';
+
+  @override
+  String get sectionApps => 'Uygulamalar';
+
+  @override
+  String get searchApps => 'Uygulama veya pencere ara';
+
+  @override
+  String get openWindowsHeader => 'Açık';
+
+  @override
+  String get pinnedAppsHeader => 'Sabitlenenler';
+
+  @override
+  String get allAppsHeader => 'Tüm uygulamalar';
+
+  @override
+  String get appsScanning => 'PC\'deki uygulamalar taranıyor…';
+
+  @override
+  String get noApps => 'Uygulama bulunamadı';
+
+  @override
+  String get noMatchingApp => 'Eşleşen uygulama ya da pencere yok';
+
+  @override
+  String get noOpenWindows => 'Açık pencere yok';
+
+  @override
+  String get windowActive => 'Önde';
+
+  @override
+  String get windowMinimized => 'Simge durumunda';
+
+  @override
+  String launchApp(String name) {
+    return '$name uygulamasını aç';
+  }
+
+  @override
+  String appLaunching(String name) {
+    return '$name açılıyor';
+  }
+
+  @override
+  String switchToWindow(String title) {
+    return '$title penceresine geç';
+  }
+
+  @override
+  String windowActivated(String title) {
+    return '$title öne getirildi';
+  }
+
+  @override
+  String closeWindow(String title) {
+    return '$title penceresini kapat';
+  }
+
+  @override
+  String windowStillOpen(String title) {
+    return '$title hâlâ açık; PC\'de yanıt bekliyor olabilir';
+  }
+
+  @override
+  String pinApp(String name) {
+    return '$name uygulamasını sabitle';
+  }
+
+  @override
+  String unpinApp(String name) {
+    return '$name sabitlemesini kaldır';
+  }
+
+  @override
+  String pinLimit(int count) {
+    return 'En çok $count uygulama sabitlenebilir';
+  }
+
+  @override
+  String get overviewApps => 'Aç ve pencereler arasında geç';
+
+  @override
+  String overviewWindows(int count) {
+    return '$count açık';
+  }
 }

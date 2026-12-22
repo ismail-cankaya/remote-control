@@ -13,10 +13,16 @@ final _pcCaps = Capabilities(
     ...caps().states,
     Cap.screenView: CapabilityState.available,
     Cap.screenControl: CapabilityState.available,
+    Cap.appLaunch: CapabilityState.available,
+    Cap.windowControl: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',
 );
+
+const samplePins = {
+  'pc': ['Google Chrome', 'Dota 2'],
+};
 
 /// Üç eşleşmiş cihaz: açık PC (`pc`), ağda olmayan PC (`salon`), telefon (`tel`).
 Future<NavNotifier> pumpShell(
@@ -24,7 +30,7 @@ Future<NavNotifier> pumpShell(
   required bool phone,
   required Size size,
   double textScale = 1,
-  AppPrefs prefs = const AppPrefs(),
+  AppPrefs prefs = const AppPrefs(pinnedApps: samplePins),
   bool pendingPower = true,
 }) async {
   t.view.physicalSize = size;
@@ -34,25 +40,56 @@ Future<NavNotifier> pumpShell(
   addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
   // Her açılışta yeni oturum: kapanan oturum yeniden kullanılmaz.
   final sessions = {
-    'pc': () => FakeAgentSession(
-      capabilities: _pcCaps,
-      pending: pendingPower
-          ? PowerPending(
-              PowerAction.shutdown,
-              DateTime.now().add(const Duration(hours: 1)),
-            )
-          : null,
-      procs: [
-        for (var i = 0; i < 30; i++)
-          ProcessInfo(
-            pid: 100 + i,
-            name: 'islem$i.exe',
-            cpuPercent: 30.0 - i,
-            memoryBytes: (i + 1) * 50000000,
-            sessionId: 1,
-          ),
-      ],
-    ),
+    'pc': () =>
+        FakeAgentSession(
+            capabilities: _pcCaps,
+            pending: pendingPower
+                ? PowerPending(
+                    PowerAction.shutdown,
+                    DateTime.now().add(const Duration(hours: 1)),
+                  )
+                : null,
+            procs: [
+              for (var i = 0; i < 30; i++)
+                ProcessInfo(
+                  pid: 100 + i,
+                  name: 'islem$i.exe',
+                  cpuPercent: 30.0 - i,
+                  memoryBytes: (i + 1) * 50000000,
+                  sessionId: 1,
+                ),
+            ],
+          )
+          ..openWindows = const [
+            WindowInfo(
+              id: 'w1',
+              title: 'Aylık rapor.docx - Word',
+              app: 'Microsoft Word',
+              active: true,
+            ),
+            WindowInfo(id: 'w2', title: 'Yeni sekme', app: 'Google Chrome'),
+            WindowInfo(
+              id: 'w3',
+              title: 'Bütçe 2026 ve uzun bir dosya adı.xlsx - Excel',
+              app: 'Microsoft Excel',
+              minimized: true,
+            ),
+          ]
+          ..appList = AppList([
+            for (final (name, source) in const [
+              ('Ayarlar', AppSource.start),
+              ('Çizim', AppSource.start),
+              ('Dota 2', AppSource.steam),
+              ('Fortnite', AppSource.epic),
+              ('Google Chrome', AppSource.start),
+              ('Hesap Makinesi', AppSource.start),
+              ('Microsoft Excel', AppSource.start),
+              ('Microsoft Word', AppSource.start),
+              ('Not Defteri', AppSource.start),
+              ('Windows Terminal', AppSource.start),
+            ])
+              AppInfo(id: name, name: name, source: source),
+          ], ready: true),
     'tel': () => FakeAgentSession(
       info: const DeviceInfo(
         deviceId: 'tel',

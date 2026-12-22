@@ -257,6 +257,7 @@ Future<void> confirmRemoveDevice(
     prefs.changeQuietly(
       (p) => p.copyWith(
         deviceQuality: {...p.deviceQuality}..remove(agent.deviceId),
+        pinnedApps: {...p.pinnedApps}..remove(agent.deviceId),
       ),
     );
   }

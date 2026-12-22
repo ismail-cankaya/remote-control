@@ -3102,6 +3102,138 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Klasör seçin'**
   String get pickFolder;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamalar'**
+  String get sectionApps;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama veya pencere ara'**
+  String get searchApps;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get openWindowsHeader;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabitlenenler'**
+  String get pinnedAppsHeader;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm uygulamalar'**
+  String get allAppsHeader;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'deki uygulamalar taranıyor…'**
+  String get appsScanning;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama bulunamadı'**
+  String get noApps;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen uygulama ya da pencere yok'**
+  String get noMatchingApp;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık pencere yok'**
+  String get noOpenWindows;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Önde'**
+  String get windowActive;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Simge durumunda'**
+  String get windowMinimized;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} uygulamasını aç'**
+  String launchApp(String name);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} açılıyor'**
+  String appLaunching(String name);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} penceresine geç'**
+  String switchToWindow(String title);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} öne getirildi'**
+  String windowActivated(String title);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} penceresini kapat'**
+  String closeWindow(String title);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} hâlâ açık; PC\'de yanıt bekliyor olabilir'**
+  String windowStillOpen(String title);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} uygulamasını sabitle'**
+  String pinApp(String name);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sabitlemesini kaldır'**
+  String unpinApp(String name);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok {count} uygulama sabitlenebilir'**
+  String pinLimit(int count);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç ve pencereler arasında geç'**
+  String get overviewApps;
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} açık'**
+  String overviewWindows(int count);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -6,6 +6,7 @@ import 'package:rc_core/rc_core.dart';
 import 'agent_session.dart';
 import 'app_prefs.dart';
 import 'open_any_address.dart';
+import 'poll.dart';
 import 'providers.dart';
 import 'reconnect.dart';
 import 'transfers.dart';
@@ -194,52 +195,15 @@ final capabilitiesProvider = StreamProvider.autoDispose
     }, retry: (_, _) => null);
 
 /// Sistem bilgisi; yalnız dinleyen varken [kSystemInfoInterval] aralıkla yoklanır.
-final systemInfoProvider = StreamProvider.autoDispose.family<SystemInfo, String>(
-  (ref, deviceId) {
-    final s = ref.watch(agentSessionProvider(deviceId)).value;
-    // Yeniden bağlanırken kopan oturum yoklanmaz; son bilgi ekranda kalır.
-    if (s == null || ref.watch(linkStatusProvider(deviceId)).reconnecting) {
-      return const Stream.empty();
-    }
-    final c = StreamController<SystemInfo>();
-    var busy = false;
-    Future<void> tick() async {
-      if (busy) return;
-      busy = true;
-      try {
-        final info = await s.systemInfo();
-        if (!c.isClosed) c.add(info);
-      } catch (e, st) {
-        if (!c.isClosed) c.addError(e, st);
-      } finally {
-        busy = false;
+final systemInfoProvider = StreamProvider.autoDispose
+    .family<SystemInfo, String>((ref, deviceId) {
+      final s = ref.watch(agentSessionProvider(deviceId)).value;
+      // Yeniden bağlanırken kopan oturum yoklanmaz; son bilgi ekranda kalır.
+      if (s == null || ref.watch(linkStatusProvider(deviceId)).reconnecting) {
+        return const Stream.empty();
       }
-    }
-
-    Timer? timer;
-    void start() {
-      if (timer != null) return;
-      tick();
-      timer = Timer.periodic(kSystemInfoInterval, (_) => tick());
-    }
-
-    // Sayfa görünmüyorsa (başka sekme) dinleyenler duraklar; yoklama da durur.
-    void stop() {
-      timer?.cancel();
-      timer = null;
-    }
-
-    start();
-    ref.onCancel(stop);
-    ref.onResume(start);
-    ref.onDispose(() {
-      stop();
-      c.close();
-    });
-    return c.stream;
-  },
-  retry: (_, _) => null,
-);
+      return pollWhileVisible(ref, kSystemInfoInterval, s.systemInfo);
+    }, retry: (_, _) => null);
 
 /// Bekleyen kapatma; eylemlerden sonra `ref.invalidate` ile yenilenir.
 final powerStateProvider = FutureProvider.autoDispose

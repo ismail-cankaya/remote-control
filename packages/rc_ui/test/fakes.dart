@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
 
@@ -165,6 +166,17 @@ const sessionCaps = {
   Cap.fsRecycle,
 };
 
+/// Uygulamalar bölümü olan PC.
+Capabilities withApps(Capabilities c, {bool session = true}) => Capabilities(
+  states: {
+    ...c.states,
+    for (final k in [Cap.appLaunch, Cap.windowControl])
+      k: session ? CapabilityState.available : CapabilityState.noSession,
+  },
+  sessionActive: c.sessionActive,
+  user: c.user,
+);
+
 /// [session] false ise oturum gerektirenler no_session; [except] unsupported.
 Capabilities caps({bool session = true, Set<String> except = const {}}) =>
     Capabilities(
@@ -293,6 +305,49 @@ class FakeAgentSession implements AgentSession {
     calls.add('ringer:${m.name}');
     if (ringerError != null) throw ringerError!;
     return ringer = m;
+  }
+
+  // Uygulamalar
+  var appList = const AppList([], ready: true);
+
+  /// Verilirse her `apps` çağrısı sıradakini döner, bitince [appList].
+  final appLists = <AppList>[];
+  var openWindows = <WindowInfo>[];
+  var windowCalls = 0;
+  final iconRequests = <List<String>>[];
+  Map<String, Uint8List?> Function(List<String> ids) icons = (ids) => {
+    for (final id in ids) id: null,
+  };
+
+  /// true: kapatılan pencere açık kalır ("kaydedilsin mi?").
+  var closeAsks = false;
+
+  @override
+  Future<AppList> apps({bool refresh = false}) async {
+    calls.add('apps:$refresh');
+    return appLists.isEmpty ? appList : appLists.removeAt(0);
+  }
+
+  @override
+  Future<Map<String, Uint8List?>> appIcons(List<String> ids) async {
+    iconRequests.add(ids);
+    return icons(ids);
+  }
+
+  @override
+  Future<void> launchApp(String id) => _act('launch:$id');
+  @override
+  Future<List<WindowInfo>> windows() async {
+    windowCalls++;
+    return [...openWindows];
+  }
+
+  @override
+  Future<void> activateWindow(String id) => _act('activate:$id');
+  @override
+  Future<void> closeWindow(String id) async {
+    await _act('close:$id');
+    if (!closeAsks) openWindows.removeWhere((w) => w.id == id);
   }
 
   Capabilities currentCaps;

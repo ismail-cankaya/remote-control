@@ -19,6 +19,7 @@ import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
 import '../settings/device_settings.dart';
+import 'apps_page.dart';
 
 /// Seçili cihaz: bağlantı bu sayfa durdukça açıktır. İçerik `navProvider.section`'a göredir;
 /// Genel bakış'ı kabuk verir ([overview]; telefon ve PC farklı yerleşir).
@@ -167,6 +168,11 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     return switch (section) {
       DeviceSection.overview => const SizedBox.shrink(),
       DeviceSection.screen => ScreenTab(deviceId: _id),
+      DeviceSection.apps => AppsPage(
+        deviceId: _id,
+        caps: caps,
+        dense: widget.processes != null,
+      ),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
       DeviceSection.processes =>
         widget.processes?.call(context, caps) ??

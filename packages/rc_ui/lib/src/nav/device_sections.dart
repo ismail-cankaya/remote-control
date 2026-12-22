@@ -4,7 +4,16 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 
 /// Cihaz bölümleri; sıra menüdeki ve kutulardaki sıradır.
-enum DeviceSection { overview, screen, files, processes, keys, audio, power }
+enum DeviceSection {
+  overview,
+  screen,
+  apps,
+  files,
+  processes,
+  keys,
+  audio,
+  power,
+}
 
 /// Bir bölümün tanımı: kutusu ve menü satırı buradan üretilir (ADR-0036 §2).
 @immutable
@@ -37,6 +46,13 @@ final deviceSections = <SectionDef>[
     icon: Icons.desktop_windows_outlined,
     label: (l) => l.panelScreenTab,
     caps: const [Cap.screenView],
+  ),
+  SectionDef(
+    id: DeviceSection.apps,
+    icon: Icons.apps,
+    label: (l) => l.sectionApps,
+    caps: const [Cap.appLaunch, Cap.windowControl],
+    platforms: const {'windows'},
   ),
   SectionDef(
     id: DeviceSection.files,
