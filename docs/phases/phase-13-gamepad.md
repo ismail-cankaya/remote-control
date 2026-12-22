@@ -67,7 +67,7 @@ Kesin hâli: `protocol/README.md` §5.15 ve §11. Taslaktan farkı: `gamepad.ice
 ### Task 1: Sürücü denemesi (kullanıcının PC'si gerekir)
 Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - [ ] **Step 1:** Kurulumdan önce: Windows sürümü, VIIPER ve usbip-win2'nin güncel sürüm notları, imzalar ve Microsoft'un engel listesi denetlenir; geri yükleme noktası oluşturulur.
-- [ ] **Step 2:** Kullanıcı onaylarsa VIIPER'ı kurar. Deneme programı servisten bir kol açar; `joy.cpl` ve bir oyunda görünüyor mu, titreşim geliyor mu, kolun açılması kaç saniye sürüyor, sunucu hangi arayüzü dinliyor bakılır. Kol art arda 50 kez açılıp kapatılır, PC uykudan uyandırılır.
+- [ ] **Step 2:** Kullanıcı onaylarsa VIIPER'ı kurar. Deneme programı servisten bir kol açar; `joy.cpl` ve bir oyunda görünüyor mu, titreşim geliyor mu, kolun açılması kaç saniye sürüyor, sunucu hangi arayüzü dinliyor bakılır. Kol art arda 50 kez açılıp kapatılır, PC uykudan uyandırılır. Ayrıca: usbip-win2 kurulu değilken sayfa ne yazıyor (şu an "hazır" deyip açarken hata verir), `usbip.exe` özel kapıyla ve yönetici olmadan bağlanıyor mu, ikinci bir VIIPER örneği açıkken ne oluyor, VIIPER'ın kendi ayar dosyası otomatik takmayı kapatabiliyor mu.
 - [ ] **Step 3:** Sorun çıkarsa VIIPER kaldırılıp aynı deneme ViGEmBus ile yapılır.
 
 **Sıra (kullanıcı kararı):** Task 2–8 bu denemeden önce yapılır; deneme kullanıcının PC'sindeki oturumda yapılana kadar sürücü kısmı **denenmemiştir**.
@@ -103,8 +103,8 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - [x] **Step 2:** Uygulama; sürüklemeden de (düğmelerle) taşınabilir. Commit `feat(rc_ui): oyun kolu düzenleyicisi`
 
 ### Task 8: Kılavuz, doğrulama ve inceleme
-- [ ] **Step 1:** `docs/user-guide.md` (kurulum, kaldırma, uyarılar); tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-13): oyun kolu kılavuzu ve doğrulama`
-- [ ] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
+- [x] **Step 1:** `docs/user-guide.md` (kurulum, kaldırma, uyarılar); tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-13): oyun kolu kılavuzu ve doğrulama`
+- [x] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
 
 ### Task 9: Gerçek cihazda deneme (kullanıcının PC'si ve telefonu gerekir)
 - [ ] Gecikme ölçümü (Wi-Fi 5 GHz ve 2,4 GHz), bir saatlik oyun, telefonun ısınması ve pili, iki telefon, eğme ve nişan hassasiyeti (en az bir yarış ve bir nişancı oyunu), uyku sonrası, sürücü kaldırılınca davranış.
@@ -119,5 +119,6 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - **2026-12-22 — Plan genişletildi.** Kullanıcının isteğiyle oyun profilleri ve kişisel düzen eklendi; ilk sürücü önerisi VIIPER oldu, ViGEmBus yedeğe geçti. PC Remote'un resmî sayfaları açılamadı, özellikleri ikincil kaynaklardan. Kod yazılmadı.
 - **2026-12-22 — Onay.** Kullanıcı planı dört öneriyle onayladı; PC denemesi sona kaldı.
 - **2026-12-22 — Telefon tarafı (Task 4–7).** Dört görev aynı dosyaları paylaştığı için tek commit oldu. Eğme ve nişan yönleri yalnız hesapla sınandı; gerçek telefonda denenmedi.
+- **2026-12-22 — Bağımsız inceleme.** Düzeltildi: VIIPER kol açamazsa ViGEmBus denenir; kapanan kol yeni açılışı engellemez; boyut değişince takılı kalan düğme; yeniden bağlanınca basılı düğmenin gitmemesi; uçuşta düz duruşun erken alınması; WebRTC eşinin bırakılması; düzenleyicide ikinci parmak. Açık: aynı bırakma eksiği ekran yayını eşinde de (`WebRtcScreenPeer`, Faz 13 öncesi) var.
 
 ## Gözden Geçirme

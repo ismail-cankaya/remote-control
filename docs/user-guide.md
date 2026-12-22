@@ -248,7 +248,7 @@ Bunlar sizde çalışmazsa daha eski olan [ViGEmBus](https://github.com/nefarius
 | Genel | Bütün düğmeler |
 | Yarış | Telefonu direksiyon gibi eğin. Gaz ve fren, parmağınızı yukarı kaydırdıkça artar. **Ortala** o anki açıyı düz kabul eder |
 | Nişancı | LT basılıyken telefonu çevirerek nişan alın; sağ çubuk da çalışır |
-| Uçuş | Telefonu eğerek yönlendirin. Gaz kolu bıraktığınız yerde kalır |
+| Uçuş | Telefonu eğerek yönlendirin. Gaz kolu bıraktığınız yerde kalır. Kol bağlandığı andaki duruş düz sayılır; değiştirmek için **Ortala** |
 | Dövüş / klasik | Büyük yön tuşları ve altı büyük düğme |
 
 - Çıkmak için üst ortadaki üç noktaya ya da geri tuşuna basıp **Kolu kapat**'ı seçin.
