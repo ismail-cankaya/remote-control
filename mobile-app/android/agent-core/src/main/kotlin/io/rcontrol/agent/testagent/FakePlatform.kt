@@ -78,4 +78,6 @@ class FakePlatform(override val identity: Identity, allFiles: Boolean) : Platfor
     }
 
     override fun mediaKey(k: MediaKey) = Unit
+
+    override fun setClipboard(text: String, sensitive: Boolean) = Unit
 }

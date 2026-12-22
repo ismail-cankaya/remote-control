@@ -18,7 +18,7 @@ import kotlinx.serialization.json.longOrNull
 
 /**
  * Android ajanının cihaz metotları (ADR-0025): `device.*`, `system.info`, `power.lock`,
- * `android.globalAction`, `audio.*`. Diğer `power.*` / `process.*` → `unavailable`;
+ * `android.globalAction`, `audio.*`, `clipboard.set`. Diğer `power.*` / `process.*` → `unavailable`;
  * tanınmayan metotlar [next]'e (ör. `fs.*`).
  */
 class DeviceRouter(
@@ -90,6 +90,10 @@ class DeviceRouter(
                 permitted { platform.setRingerMode(m) }
                 ringerJson(platform.ringerMode())
             }
+            "clipboard.set" -> setClipboard(p)
+            "clipboard.get" -> throw RpcException(
+                ErrorCodes.UNAVAILABLE, "Android, arka plandaki uygulamaya panoyu okutmaz", reason("unsupported"),
+            )
             "power.shutdown", "power.restart", "power.cancel", "power.state", "power.sleep",
             "power.hibernate", "power.logoff", "process.list", "process.kill",
             -> throw RpcException(ErrorCodes.UNAVAILABLE, "Bu işlem telefonda desteklenmiyor")
@@ -108,6 +112,23 @@ class DeviceRouter(
     private fun globalAction(a: GlobalAction): JsonElement {
         if (!platform.permissions().accessibility) throw denied("accessibility")
         permitted { platform.globalAction(a) }
+        return EMPTY
+    }
+
+    private fun setClipboard(p: JsonObject?): JsonElement {
+        if (!platform.permissions().clipboard) {
+            throw RpcException(ErrorCodes.PERMISSION_DENIED, "Pano paylaşımı bu telefonda kapalı", reason("clipboard_not_allowed"))
+        }
+        val text = p.optString("text") ?: throw invalidParams("text gerekli")
+        if (text.isEmpty() || '\u0000' in text || text.toByteArray().size > MAX_CLIPBOARD_BYTES) {
+            throw invalidParams("text 1 bayt - 128 KiB olmalı ve NUL içermemeli")
+        }
+        val sensitive = p.optBool("sensitive") ?: false
+        try {
+            platform.setClipboard(text, sensitive)
+        } catch (e: RuntimeException) {
+            throw RpcException(ErrorCodes.UNAVAILABLE, "Panoya yazılamadı (${e.javaClass.simpleName})")
+        }
         return EMPTY
     }
 
@@ -144,9 +165,14 @@ class DeviceRouter(
         /** Hatırlanan seviye yokken sesi açınca kullanılan medya seviyesi. */
         const val DEFAULT_UNMUTE = 50
 
+        /** protocol/README.md §5.13. */
+        const val MAX_CLIPBOARD_BYTES = 128 shl 10
+
+        fun reason(r: String) = JsonObject(mapOf("reason" to JsonPrimitive(r)))
+
         fun denied(reason: String) = RpcException(
             ErrorCodes.PERMISSION_DENIED, "Telefonda izin verilmedi ($reason)",
-            JsonObject(mapOf("reason" to JsonPrimitive(reason))),
+            reason(reason),
         )
 
         fun <T> enumParam(p: JsonObject?, key: String, values: List<T>, wire: (T) -> String): T {

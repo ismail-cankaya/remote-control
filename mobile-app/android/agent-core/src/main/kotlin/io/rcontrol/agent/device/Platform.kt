@@ -11,6 +11,8 @@ data class Permissions(
     val notificationPolicy: Boolean,
     val batteryOptimization: Boolean,
     val notifications: Boolean,
+    /** "Pano paylaşımı" anahtarı (ADR-0038): Android izni değil, bu uygulamanın ayarı. */
+    val clipboard: Boolean = true,
 )
 
 /** `android.globalAction` eylemleri; [wire] protokol dizgisi. */
@@ -56,4 +58,10 @@ interface Platform {
     fun ringerMode(): RingerMode
     fun setRingerMode(m: RingerMode)
     fun mediaKey(k: MediaKey)
+
+    /**
+     * Metni telefonun panosuna yazar (ADR-0038); [sensitive] sistem önizlemesinde gizletir.
+     * Android arka planda pano okutmadığı için okuma yoktur.
+     */
+    fun setClipboard(text: String, sensitive: Boolean)
 }

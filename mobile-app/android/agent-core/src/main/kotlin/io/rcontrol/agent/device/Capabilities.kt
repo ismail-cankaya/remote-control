@@ -34,6 +34,8 @@ fun capabilities(p: Permissions, screen: Boolean = false): Map<String, String> {
         "power.logoff" to CAP_UNSUPPORTED,
         "process.list" to CAP_UNSUPPORTED,
         "process.kill" to CAP_UNSUPPORTED,
+        "clipboard.read" to CAP_UNSUPPORTED, // Android 10+ arka planda pano okutmaz
+        "clipboard.write" to if (p.clipboard) CAP_AVAILABLE else CAP_NO_PERMISSION,
         "screen.view" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED,
         "screen.control" to if (screen) acc else CAP_UNSUPPORTED,
     )

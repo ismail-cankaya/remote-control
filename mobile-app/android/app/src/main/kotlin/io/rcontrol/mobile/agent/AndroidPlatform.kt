@@ -28,6 +28,7 @@ class AndroidPlatform(
     private val model = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
     private val probe = SystemProbe(ctx, storage)
     private val audio = AudioControl(ctx)
+    private val clipboard = TextClipboard(ctx)
 
     override val permissionChanges: Flow<Unit> = permissions.changes
     override fun permissions() = permissions.current
@@ -43,6 +44,7 @@ class AndroidPlatform(
     override fun ringerMode() = audio.ringerMode()
     override fun setRingerMode(m: RingerMode) = audio.setRingerMode(m)
     override fun mediaKey(k: MediaKey) = audio.mediaKey(k)
+    override fun setClipboard(text: String, sensitive: Boolean) = clipboard.write(text, sensitive)
 
     companion object {
         fun deviceName(ctx: Context): String =

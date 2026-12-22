@@ -20,6 +20,10 @@ class FakeAgent implements AgentControl {
   final statusCtl = StreamController<void>.broadcast();
 
   @override
+  Future<bool> clipboardAllowed() async => true;
+  @override
+  Future<bool> setClipboardAllowed(bool allowed) async => allowed;
+  @override
   Future<Map<String, bool>> permissions() async => {...perms};
   @override
   Future<void> openPermission(String name) async => opened.add(name);

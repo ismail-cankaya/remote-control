@@ -67,6 +67,10 @@ abstract class AgentControl {
     bool? keepSharing,
     bool? autoConsent,
   });
+
+  /// "Pano paylaşımı" anahtarı (ADR-0038): kumanda bu telefonun panosuna yazabilir.
+  Future<bool> clipboardAllowed();
+  Future<bool> setClipboardAllowed(bool allowed);
   Stream<void> get statusChanged;
   Stream<void> get permissionsChanged;
 }
@@ -163,6 +167,15 @@ class AgentChannel implements AgentControl {
       (jsonDecode(r ?? '{}') as Map).cast<String, Object?>(),
     );
   }
+
+  @override
+  Future<bool> clipboardAllowed() async =>
+      await _invoke<bool>('agent.clipboardAllowed') ?? true;
+
+  @override
+  Future<bool> setClipboardAllowed(bool allowed) async =>
+      await _invoke<bool>('agent.setClipboardAllowed', {'allowed': allowed}) ??
+      allowed;
 
   @override
   Stream<void> get statusChanged =>

@@ -6,7 +6,8 @@ import java.util.UUID
 
 /**
  * Ajanın kalıcı ayarları: açık mı (açılışta başlatma), kalıcı cihaz kimliği ve ekran paylaşımı
- * ayarları (ADR-0030 §1, ADR-0031; ikisi de varsayılan kapalı, yalnız telefondan değişir).
+ * ayarları (ADR-0030 §1, ADR-0031; ikisi de varsayılan kapalı) ve pano paylaşımı. Hepsi yalnız
+ * telefondan değişir.
  */
 class AgentPrefs(ctx: Context) : ScreenSettings {
     private val p = ctx.applicationContext.getSharedPreferences("agent", Context.MODE_PRIVATE)
@@ -31,6 +32,11 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
     var autoConsentEnabled: Boolean
         get() = p.getBoolean("autoConsent", false)
         set(v) = p.edit().putBoolean("autoConsent", v).apply()
+
+    /** "Pano paylaşımı" (ADR-0038): kumanda panoya yazabilir; varsayılan açık. */
+    var clipboardEnabled: Boolean
+        get() = p.getBoolean("clipboard", true)
+        set(v) = p.edit().putBoolean("clipboard", v).apply()
 
     override fun keepSharing() = keepSharingEnabled
 

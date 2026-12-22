@@ -53,6 +53,11 @@ class FakePlatform : Platform {
     override fun mediaKey(k: MediaKey) {
         keys += k
     }
+    val clips = mutableListOf<Pair<String, Boolean>>()
+    override fun setClipboard(text: String, sensitive: Boolean) {
+        failAction?.let { throw it }
+        clips += text to sensitive
+    }
 }
 
 class DeviceRouterTest {
@@ -77,6 +82,37 @@ class DeviceRouterTest {
     }
 
     @Test
+    fun `clipboard set writes text and keeps sensitive flag`() {
+        call("clipboard.set", """{"text":"Çağrı\n🙂"}""")
+        call("clipboard.set", """{"text":"p","sensitive":true}""")
+        assertEquals(listOf("Çağrı\n🙂" to false, "p" to true), p.clips)
+        val max = "ş".repeat(64 shl 10)
+        call("clipboard.set", """{"text":"$max"}""")
+        for (bad in listOf("{}", """{"text":""}""", """{"text":3}""", """{"text":"a\u0000"}""", """{"text":"${max}a"}""", """{"text":"a","sensitive":1}""")) {
+            assertEquals("invalid_params", error("clipboard.set", bad).code)
+        }
+        assertEquals(3, p.clips.size)
+        p.failAction = IllegalStateException("gizli")
+        val e = error("clipboard.set", """{"text":"gizli"}""")
+        assertEquals("unavailable", e.code)
+        assertFalse("gizli" in e.message.orEmpty())
+    }
+
+    @Test
+    fun `clipboard get unsupported and switch off denies set`() {
+        val e = error("clipboard.get")
+        assertEquals("unavailable", e.code)
+        assertEquals("unsupported", e.data!!.jsonObject["reason"]!!.jsonPrimitive.content)
+        p.perms = p.perms.copy(clipboard = false)
+        assertEquals("no_permission", capabilities(p.perms)["clipboard.write"])
+        assertEquals("unsupported", capabilities(p.perms)["clipboard.read"])
+        val d = error("clipboard.set", """{"text":"a"}""")
+        assertEquals("permission_denied", d.code)
+        assertEquals("clipboard_not_allowed", d.data!!.jsonObject["reason"]!!.jsonPrimitive.content)
+        assertTrue(p.clips.isEmpty())
+    }
+
+    @Test
     fun `capabilities follow permissions`() {
         for (acc in listOf(true, false)) for (files in listOf(true, false)) for (dnd in listOf(true, false)) {
             p.perms = Permissions(acc, files, dnd, batteryOptimization = false, notifications = true)
@@ -95,6 +131,7 @@ class DeviceRouterTest {
                     "power.sleep" to "unsupported", "power.hibernate" to "unsupported",
                     "power.logoff" to "unsupported",
                     "process.list" to "unsupported", "process.kill" to "unsupported",
+                    "clipboard.read" to "unsupported", "clipboard.write" to "available",
                     "screen.view" to "available", "screen.control" to a,
                 ),
                 caps,

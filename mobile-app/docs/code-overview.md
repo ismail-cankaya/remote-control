@@ -112,6 +112,8 @@
 - `Platform` arayüzü: Android'e özgü her şey (`identity`, `osVersion`, `permissions()`, `permissionChanges: Flow<Unit>`, `systemInfo()`, `globalAction`, `audioStreams`/`setStream` (0–100), `ringerMode`/`setRingerMode`, `mediaKey`). `app` modülü gerçeğini verir (Task 10); izin çalışırken geri alınmışsa `PermissionDeniedException(reason)` fırlatır. Enum'lar (`GlobalAction`, `Stream`, `RingerMode`, `MediaKey`) `wire` alanıyla protokol dizgisine eşlenir.
 - `capabilities(Permissions)` / `capabilitiesResult`: ADR-0025 tablosu — `power.lock` ve `android.globalAction` erişilebilirliğe, `fs.read|write` tüm dosyalara erişime bağlı (`no_permission`); `audio.*` ve `system.info` her zaman `available`; `fs.recycle`, diğer `power.*`, `process.*` `unsupported`. Sonuçta `session: {active: true, user: null}` ve `permissions` (`granted|denied`).
 - `DeviceRouter(platform, next)`: `device.info|capabilities`, `system.info` (platform nesnesi aynen), `power.lock` (= `lockScreen`), `android.globalAction`, `audio.get|set|mute|mediaKey|streams|setStream|ringerMode|setRingerMode`. `audio.get/set/mute` medya akışında; `mute` önceki seviyeyi hatırlar (yoksa açınca 50). Ayarlayan metotlar cihazın yuvarladığı gerçek değeri döner. İzin eksik → `permission_denied` + `data.reason` (`accessibility`, `notification_policy`); `SecurityException` da `permission_denied`. Diğer `power.*`/`process.*` → `unavailable`; tanınmayanlar `next`'e.
+- **Pano (Faz 11, ADR-0038):** `clipboard.set` metni `Platform.setClipboard`'a verir (1 bayt–128 KiB, NUL yok; hassas işareti taşınır). `clipboard.get` → `unavailable` + `unsupported`: Android 10+ arka planda pano okutmaz. "Pano paylaşımı" anahtarı `Permissions.clipboard`'dır (`AgentPrefs.clipboardEnabled`, varsayılan açık); kapalıysa `permission_denied` + `clipboard_not_allowed`. Anahtar `agent.clipboardAllowed` / `agent.setClipboardAllowed` ile değişir ve `PermissionWatcher` yeni yetenekleri yayar.
+- `TextClipboard` (`app`): telefonun panosu; hassas işaret `android.content.extra.IS_SENSITIVE`. Okumada önce tanıma bakılır, metin ancak gerekince okunur. **Denenmedi (gerçek telefon):** uygulama arka plandayken yazma.
 - `broadcastCapabilityChanges(connections)`: `permissionChanges`'te yalnız eşleşmiş bağlantılara `device.capabilitiesChanged`.
 
 ### `agent-core` — dosya işlemleri (`io.rcontrol.agent.fs`, Faz 4)
@@ -225,3 +227,4 @@
 | 2026-12-22 | Faz 9 / Task 11 | `AgentStatusRow`, `AgentAccessRows`, `ScreenShareSettingsGroup`; ajan durumu provider olarak |
 | 2026-12-22 | Faz 9 / Task 13 | `PermissionsScreen` ortak ayar satırlarıyla |
 | 2026-12-22 | Faz 9 / Task 14 | Sürüm 0.9.0 |
+| 2026-12-22 | Faz 11 / Task 4 | `clipboard.set`, `clipboard.read`/`write` yetenekleri, `TextClipboard`, `AgentPrefs.clipboardEnabled` |

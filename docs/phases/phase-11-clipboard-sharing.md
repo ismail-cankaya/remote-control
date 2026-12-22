@@ -80,9 +80,9 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 - [x] **Step 2:** Uygulama. Commit `feat(windows-agent): clipboard metotları ve pano izni`
 
 ### Task 4: Android ajanı
-**Files:** Modify `agent-core` (`DeviceRouter`, `Capabilities`, `Platform`, `AdminApi`, sahte platform), `app` (`AndroidPlatform`, `AgentPrefs`); Test `agent-core` ve `app`
-- [ ] **Step 1:** Kırmızı testler: `clipboard.set` yazar ve hassas işaretini taşır; `clipboard.get` → `unavailable`; anahtar kapalı; yetenekler; sınır.
-- [ ] **Step 2:** Uygulama: `setPrimaryClip`, hassassa `android.content.extra.IS_SENSITIVE`. Commit `feat(mobile-app): PC'den gelen metni panoya yazma`
+**Files:** Modify `agent-core` (`DeviceRouter`, `Capabilities`, `Platform`, sahte platform), `app` (`AndroidPlatform`, `AgentPrefs`, `AgentChannel`); Test `agent-core` ve `app`
+- [x] **Step 1:** Kırmızı testler: `clipboard.set` yazar ve hassas işaretini taşır; `clipboard.get` → `unavailable`; anahtar kapalı; yetenekler; sınır.
+- [x] **Step 2:** Uygulama: `setPrimaryClip`, hassassa `android.content.extra.IS_SENSITIVE`. Commit `feat(mobile-app): PC'den gelen metni panoya yazma`
 
 ### Task 5: Kumandanın kendi panosu
 **Files:** Create `rc_ui` içinde `LocalClipboard` arayüzü ve sağlayıcısı, `mobile-app` Kotlin kanalı, `desktop-app/windows/runner/clipboard.{h,cpp}`; Test sahte kanal ile

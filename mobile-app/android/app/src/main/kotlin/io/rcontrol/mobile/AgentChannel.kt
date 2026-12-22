@@ -124,6 +124,13 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 call.argument<Boolean>("autoConsent")?.let { prefs.autoConsentEnabled = it }
                 result.success(screenSettingsJson())
             }
+            "agent.clipboardAllowed" -> result.success(AgentPrefs(ctx).clipboardEnabled)
+            "agent.setClipboardAllowed" -> {
+                val on = call.argument<Boolean>("allowed") ?: return result.error("invalid_params", "allowed gerekli", null)
+                AgentPrefs(ctx).clipboardEnabled = on
+                PermissionWatcher.notifyChanged() // bağlı kumandalara yeni yetenekler gider
+                result.success(on)
+            }
             "network.metered" ->
                 result.success(ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
             "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))

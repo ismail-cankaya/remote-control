@@ -78,6 +78,16 @@ class _Agent implements AgentControl {
     );
   }
 
+  var clipboard = true;
+  @override
+  Future<bool> clipboardAllowed() async => clipboard;
+  @override
+  Future<bool> setClipboardAllowed(bool allowed) async {
+    final f = failSave;
+    if (f != null) throw f;
+    return clipboard = allowed;
+  }
+
   final status_ = StreamController<void>.broadcast();
   @override
   Future<AgentStatus> status() async =>
