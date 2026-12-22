@@ -1,5 +1,5 @@
 // rc-session, servisin kullanıcı oturumunda başlattığı yardımcıdır: kilit,
-// oturumu kapatma, ses, medya tuşları, uygulamalar ve pencereler (ADR-0005, ADR-0020, ADR-0037).
+// oturumu kapatma, ses, medya tuşları, uygulamalar, pencereler ve pano (ADR-0005, ADR-0020, ADR-0037, ADR-0038).
 // Servis boruyu oluşturur ve adını --pipe ile verir; boru kapanınca çıkar.
 package main
 
@@ -17,6 +17,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"remotecontrol/windows-agent/internal/clipboard"
 	"remotecontrol/windows-agent/internal/helper"
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/logging"
@@ -81,6 +82,7 @@ func run(pipe string) int {
 
 	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
 	h := helper.WithApps(helper.NewWindowsApps(log), log, helper.Handler(ops, sessionID, userName))
+	h = helper.WithClipboard(clipboard.New(), log, h)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)
 	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {
