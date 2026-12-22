@@ -84,14 +84,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `RcColors rcPalette(RcThemeId id, Brightness b)`
 - `ThemeData buildRcTheme(Brightness b, [RcThemeId id = RcThemeId.classic])`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - `rcPalette` her tema ve mod için `docs/design/ui-redesign/palettes.json` ile birebir aynı (test dosyayı okur)
   - `rcPalette(classic, dark).ground == Color(0xFF000000)`
   - on paletin hepsinde şu çiftler ≥ 4,5:1: `ink`/`ground`, `ink`/`surface`, `ink`/`raised`, `muted`/`ground`, `muted`/`surface`, `onAccent`/`accent`, `onSelected`/`selected`, `danger`/`surface`, `danger`/`dangerSurface`, `onHero`/`hero`, `heroMuted`/`hero`, `onHeroButton`/`heroButton`
   - `buildRcTheme(dark).scaffoldBackgroundColor` = `ground`, `colorScheme.primary` = `accent`, `colorScheme.error` = `danger`, yazı ailesi `packages/rc_ui/Manrope`
-- [ ] **Step 2:** `flutter test test/theme_test.dart` → FAIL
-- [ ] **Step 3:** Uygulama. Yazı tipi resmî Manrope deposundan bir kez indirilir; lisans `LicenseRegistry`'ye eklenir. Bir palet çifti testten geçmezse renk kodda değiştirilmez, kullanıcıya bildirilir.
-- [ ] **Step 4:** Tam Dart doğrulaması → PASS. Commit `feat(rc_ui): beş tema ve Manrope yazı tipi`
+- [x] **Step 2:** `flutter test test/theme_test.dart` → FAIL
+- [x] **Step 3:** Uygulama. Yazı tipi resmî Manrope deposundan bir kez indirilir; lisans `LicenseRegistry`'ye eklenir. Bir palet çifti testten geçmezse renk kodda değiştirilmez, kullanıcıya bildirilir.
+- [x] **Step 4:** Tam Dart doğrulaması → PASS. Commit `feat(rc_ui): beş tema ve Manrope yazı tipi`
 
 ### Task 2: Kumanda tercihleri
 **Files:** Create `state/app_prefs.dart`; Modify `rc_ui.dart`, uygulamaların `main.dart` ve `app.dart`'ı, `test/fakes.dart`; Test `test/app_prefs_test.dart`, uygulamaların `app_test.dart`'ı
@@ -335,5 +335,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Taslaktan farklar: ek adres silinebilir (yanlış yazılan adres kalıcı olmasın); "Yayın bilgisini göster" açık başlar (bugünkü davranış); günlük dışa aktarma yalnız PC'de.
 - **2026-12-22 — Bulut ortamında başladı (Task 0).** Faz 8 `main`'de doğrulandı (`b94cf5b`). Bulut oturumu yalnız `claude/jolly-euler-nn6luj` dalına yazabildiği için çalışma orada. Ortam Linux, Flutter 3.50.2.
 - **Başlangıç durumu (Linux):** `rc_core` 186, `rc_ui` 215, `mobile-app` 22 test geçiyor. `desktop-app` 12 geçiyor, 1 kalıyor (`partial file lives under partial root`: `\\` yol ayırıcısı, yalnız Windows'ta geçer). `windows-agent`: `GOOS=windows go vet ./...` temiz; Windows paketleri Linux'ta doğrudan koşmaz.
+- Task 1: Manrope dosyaları GitHub deposu yerine Google Fonts'un resmî dağıtımından (fonts.gstatic.com, v23) alındı; bulut oturumunun GitHub erişimi yalnız bu depoya açık. Lisans metni aynı (OFL 1.1).
 
 ## Gözden Geçirme

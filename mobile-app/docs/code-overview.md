@@ -217,3 +217,4 @@
 | 2026-12-21 | Faz 7 / Task 5 | `app/build.gradle.kts`: `key.properties` (şablon `key.properties.example`) varsa release imzası, yoksa release görevleri durur; R8 küçültmesi kapalı (ADR-0033 §7) |
 | 2026-12-21 | Faz 7 / 409 + inceleme | `FilesHandler`: `busy` sahibi kumanda + `CompletableDeferred`; `waitFree` aynı kumandada eski yüklemeyi `sameClientWait` (3 sn) bekler, ayırma kilit altında ve zaman aşımı bloğunun dışında; başka kumanda hemen 409 |
 | 2026-12-22 | Faz 8 / Task 8 | `ChannelAdminGateway.setAllowSas`: telefonda desteklenmez (ayar satırı zaten gizli) |
+| 2026-12-22 | Faz 9 / Task 1 | `main` yazı tipi lisansını kaydeder |
