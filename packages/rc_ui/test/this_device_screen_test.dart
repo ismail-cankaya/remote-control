@@ -13,7 +13,7 @@ Widget app({required Future<AdminGateway> Function() connect}) => ProviderScope(
     locale: const Locale('tr'),
     localizationsDelegates: RcLocalizations.localizationsDelegates,
     supportedLocales: RcLocalizations.supportedLocales,
-    home: const Scaffold(body: ThisDeviceScreen()),
+    home: const PairingHost(child: Scaffold(body: ThisDeviceScreen())),
   ),
 );
 

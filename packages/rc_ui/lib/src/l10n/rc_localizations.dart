@@ -2148,6 +2148,30 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ses ve medya'**
   String get sectionAudio;
+
+  /// Cihazın ağ durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı'**
+  String get presenceConnected;
+
+  /// Cihazın ağ durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağda'**
+  String get presenceOnNetwork;
+
+  /// Cihazın ağ durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağda görünmüyor'**
+  String get presenceNotSeen;
+
+  /// Cihazın ağ durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum bilinmiyor'**
+  String get presenceUnknown;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

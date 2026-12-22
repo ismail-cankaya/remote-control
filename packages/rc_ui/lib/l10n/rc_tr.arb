@@ -1262,5 +1262,13 @@
   "sectionKeys": "Telefon tuşları",
   "@sectionKeys": {"description": "Cihaz bölümü (kutu ve menü)"},
   "sectionAudio": "Ses ve medya",
-  "@sectionAudio": {"description": "Cihaz bölümü (kutu ve menü)"}
+  "@sectionAudio": {"description": "Cihaz bölümü (kutu ve menü)"},
+  "presenceConnected": "Bağlı",
+  "@presenceConnected": {"description": "Cihazın ağ durumu"},
+  "presenceOnNetwork": "Ağda",
+  "@presenceOnNetwork": {"description": "Cihazın ağ durumu"},
+  "presenceNotSeen": "Ağda görünmüyor",
+  "@presenceNotSeen": {"description": "Cihazın ağ durumu"},
+  "presenceUnknown": "Durum bilinmiyor",
+  "@presenceUnknown": {"description": "Cihazın ağ durumu"}
 }
