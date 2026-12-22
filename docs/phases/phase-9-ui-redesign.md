@@ -351,7 +351,8 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 Bulut oturumu Linux'ta çalıştı; aşağıdakiler burada derlenemedi ya da denenemedi.
 
 - [ ] **Windows uygulaması:** `flutter build windows` (Task 12'nin C++ değişiklikleri dahil) ve `installer\build.ps1`.
-- [ ] **Windows'ta testler:** `go test ./...` (Wine'da başlangıçtaki hatalar dışında yeni hata yok), `desktop-app` testleri (`partial file lives under partial root` yalnız Windows'ta geçer), `test/golden` ilk çalıştırma.
+- [ ] **Windows'ta testler:** `go test ./...` (Wine'da başlangıçtaki hatalar dışında yeni hata yok), `desktop-app` testleri (`partial file lives under partial root` yalnız Windows'ta geçer), `test/golden`.
+  - `test/golden` Windows'ta ilk çalıştırmada 4 testte kaldı (%1,05–2,66 ham fark): yalnız harf kenarı yumuşatması farklı. Karşılaştırma düzeltildi; Windows test motoruyla Wine'da geçiyor, gerçek Windows'ta düzeltmeden sonra denenmedi.
 - [x] **Android:** `flutter build apk --release` bulutta derlendi (0.9.0, `network.metered` dahil; ortama `dl.google.com` ve `jitpack.io` izni eklendi). Tek kullanımlık anahtarla imzalandı: telefona kurulacak APK kendi anahtarınızla yeniden derlenmeli.
 - [ ] **Gerçek cihaz davranışı:** günlük dışa aktarmada UAC onayı ve iptali, klasör seçimi, tam ekran, klavye yakalama, telefon izinleri, mobil veri sorusu.
 - [ ] **Task 15:** kullanıcıyla demo.

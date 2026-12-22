@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
@@ -7,13 +5,15 @@ import 'package:rc_ui/rc_ui.dart';
 import '../a11y_pages.dart';
 import '../fakes.dart' show settle;
 import 'golden_fonts.dart';
+import 'tolerant_comparator.dart';
 
-/// Yeniden üretmek için: `flutter test --update-goldens test/golden`.
+/// Yeniden üretmek için (yalnız Linux'ta; referanslar oranın yazı çizimiyle):
+/// `flutter test --update-goldens test/golden`.
 void main() {
   setUpAll(() async {
     await loadRealFonts();
     final local = goldenFileComparator as LocalFileComparator;
-    goldenFileComparator = _Tolerant(
+    goldenFileComparator = TolerantComparator(
       local.basedir.resolve('pages_golden_test.dart'),
     );
   });
@@ -49,23 +49,5 @@ void main() {
         await shot('settings');
       });
     }
-  }
-}
-
-/// Yazı kenarı yumuşatması işletim sistemine göre az değişir: noktaların %1'ine kadar fark
-/// kabul edilir.
-class _Tolerant extends LocalFileComparator {
-  _Tolerant(super.testFile);
-
-  @override
-  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
-    final r = await GoldenFileComparator.compareLists(
-      imageBytes,
-      await getGoldenBytes(golden),
-    );
-    final ok = r.passed || r.diffPercent <= 0.01;
-    if (!ok) fail(await generateFailureOutput(r, golden, basedir));
-    r.dispose();
-    return ok;
   }
 }
