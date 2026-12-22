@@ -262,7 +262,7 @@ Ayrıntılar: [`docs/development-guidelines.md`](../development-guidelines.md). 
 
 - Faz başına branch (`phase-<N>-<short-name>`), adım başına commit (Conventional Commits, kapsam = proje).
 - ⚠️ **Hiçbir commit mesajında Claude / yapay zekâ etiketi yer almaz.**
-- ⚠️ **Push ve merge, kullanıcının açık onayı olmadan yapılmaz.**
+- ⚠️ **`test` ve `main` dallarına merge ve push, kullanıcının açık onayı olmadan yapılmaz.** Çalışma dalında commit ve push için onay gerekmez (2026-12-22).
 - Çevik ilkeler: her faz sonunda çalışan çıktı + kullanıcıyla gözden geçirme; küçük, test edilmiş adımlar.
 - Gidişat [`docs/README.md`](../README.md) üzerinden takip edilir: faz dosyaları (`docs/phases/`), promptlar (`docs/prompts/`), mimari kararlar (`docs/adr/`).
 - Her projenin kodu kendi `docs/code-overview.md` dosyasında özet + detaylı anlatılır ve her adımda güncellenir.

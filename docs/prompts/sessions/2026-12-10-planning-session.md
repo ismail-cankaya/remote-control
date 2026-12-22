@@ -320,3 +320,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Push et, menüyü de ekle
 
 **Sonuç:** `feature/auto-clipboard-and-gamepad-setup` birleştirilmeden GitHub'a gönderildi. Android'in metin seçme ve paylaşma menülerine **Bilgisayara gönder** eklendi (ADR-0043 §9). Gerçek telefonda denenmedi.
+
+### 62 (2026-12-22)
+> Bilgisayarım açık olduğu sürece buluttaki claudeden çalışma yapma. Hepsini push et ve yerelde çalış. Commit atarken de benim kurallara uy. Commit ve push için onayımı almama gerek yok sadece test ve main e alırken onayımı alırsın. Bir de yeni ekleyebileceğimiz özellikleri planlamanı istiyoruz ne tasarlayabiliriz
+
+**Sonuç:** Çalışma yerele taşındı; push kuralı `AGENTS.md`, geliştirme kuralları ve tasarım dokümanında güncellendi. 1.4.1 kurulum paketi ve imzalı APK derlendi (paket betiğindeki `#13#10` ile başlayan satır düzeltildi). Sürücü dosyalarının özeti ve imzası gerçek Windows'ta doğrulandı. `rc_ui`'nin 4 görsel testi Windows'ta kalıyor; `fix/windows-golden-tests` düzeltmesi ayrı kopyada bu dala uyarlanınca geçti, dala alınmadı. Yeni özellik planı açık.

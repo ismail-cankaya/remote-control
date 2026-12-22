@@ -28,5 +28,6 @@ Kurulacaklar: usbip-win2 (çekirdek sürücüsü, BSD-2-Clause) ve VIIPER (tek d
 ## Sonuçlar
 - Olumlu: elle indirme yok; dosyanın doğruluğu denetleniyor.
 - Olumsuz: sürücü güncellemesi bizim sürümümüze bağlıdır; resmî adres kapanırsa kurulum çalışmaz.
-- **Gerçek Windows'ta denenmedi:** sürücü kurulumu, UAC ve kurulum paketinin derlenmesi. VIIPER dosyasının imzası Wine'da doğrulanamadı (`TRUST_E_CERT_SIGNATURE`); nedeni Wine mı dosya mı bilinmiyor. Windows'ta da öyleyse 3. madde kurulumu durdurur ve yeni karar gerekir.
+- **İmza denetimi gerçek Windows'ta doğrulandı (2026-12-23):** resmî adresten inen iki dosyanın SHA-256 özeti koddakiyle aynı, `CheckSignature` ikisini de kabul ediyor, Authenticode durumu `Valid` (usbip-win2: Cloudyne Systems / GlobalSign EV; VIIPER: Peter Repukat / Certum). Wine'daki `TRUST_E_CERT_SIGNATURE` dosyadan kaynaklanmıyor. Kurulum paketi de derlendi.
+- **Gerçek Windows'ta denenmedi:** sürücünün kurulması ve UAC.
 - Etkilenen projeler: `windows-agent`, `desktop-app`, `packages/rc_ui`, `installer`.
