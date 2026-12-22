@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-14-bluetooth-input` (temel: `phase-13-gamepad` = `75a3dd3`) |
-| **Durum** | 🚧 Devam ediyor (telefon denemesi bekleniyor) — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
+| **Durum** | 🚧 Devam ediyor (kod önce yazılıyor, cihaz denemesi ertelendi) — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
 | **Projeler** | `mobile-app`, `packages/rc_ui` |
 
 ## Amaç
@@ -29,7 +29,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 | Faz ayrımı | İki faz; önce bu | ✅ Onaylandı (2026-12-22) |
 | Kol | Eklenir, sınırı sayfada yazar; oyunda önerilen yol Wi-Fi kolu (ADR §1) | ✅ Onaylandı (2026-12-22) |
 | Klavye düzeni | Türkçe Q varsayılan, İngilizce (ABD) seçilebilir (ADR §4) | ✅ Onaylandı (2026-12-22) |
-| İlk deneme | Kodlamadan önce kullanıcının telefonunda küçük APK (Task 1) | ✅ Onaylandı (2026-12-22) |
+| İlk deneme | Küçük APK hazır; deneme ertelendi, kod önce yazılıyor (Task 1) | Kullanıcı istedi (2026-12-22) |
 
 # Uygulama Planı
 
@@ -50,10 +50,10 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 ### Task 0: Hazırlık
 - [x] Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-14): faz başladı`
 
-### Task 1: Telefon denemesi (kullanıcının telefonu ve PC'si gerekir) — geçilmeden devam edilmez
+### Task 1: Telefon denemesi (kullanıcının telefonu ve PC'si gerekir) — ertelendi, diğer görevler bunu beklemez
 - [x] **Step 1:** Yalnız profili açan, kayıt olan ve harf, fare hareketi, kol düğmesi gönderen küçük APK (bulutta derlenir, depoya girmez).
 - [ ] **Step 2:** Kullanıcı dener: telefon modeli ve Android sürümü, profil var mı, Windows eşlemesi, önceden eşliyken davranış, kopunca basılı tuş, kilit ekranı, `joy.cpl`, bir oyun.
-- [ ] **Step 3:** Profil yoksa faz durur; sonuç ADR'ye yazılır, BLE seçeneği kullanıcıya sorulur.
+- [ ] **Step 3:** Profil yoksa özellik o telefonda kullanılamaz (sayfa nedenini yazar) ve faz burada durur; sonuç ADR'ye yazılır, BLE seçeneği kullanıcıya sorulur.
 
 ### Task 2: Raporlar ve tuş düzenleri
 **Files:** Create `packages/rc_ui/lib/src/bluetooth_input/{hid_reports,key_layouts}.dart`
@@ -82,5 +82,6 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, hiçbir şey cihazda denenmedi. Microsoft ve Android kaynak kodu sayfalarının bir kısmı arama özetinden okundu. Doğrulanamayan: kullanıcının telefonunda profilin açık olması, Windows'un tanımı saklama davranışı, ani kopmada tuşun bırakılması, gecikme.
 - **2026-12-22 — Faz onaylandı.** Kullanıcı planı kararlarıyla onayladı. Sıradaki iş Task 1; telefon denemesi geçilmeden Task 2'ye başlanmaz.
 - **2026-12-22 — Deneme APK'sı hazır (Task 1, Step 1).** Ayrı uygulama ("BT Deneme", `io.rcontrol.bttest`), hata ayıklama imzalı, internet izni yok; depoya girmedi. Bulutta sınanan: HID tanımındaki rapor boyları, tuş tablosu, bağlantı yokken düğmelerin uygulamayı düşürmemesi (Robolectric, API 29 ve 34). **Denenmedi:** gerçek telefon, Windows eşlemesi, tuşların PC'de çıkışı. Step 2 kullanıcıyı bekliyor.
+- **2026-12-22 — Deneme ertelendi.** Kullanıcının bilgisayarı yanında değil; geliştirmeye başlanmasını istedi. Task 2–5 cihaz denemesi olmadan yapılır, sonuç kodu değiştirebilir.
 
 ## Gözden Geçirme
