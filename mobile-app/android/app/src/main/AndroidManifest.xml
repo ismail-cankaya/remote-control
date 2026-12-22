@@ -19,6 +19,8 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <!-- Zil kipini "sessiz" yapmak (Rahatsız Etmeyin erişimi) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Oyun kolunun titreşimi (ADR-0040). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- QR ile eşleştirme (mobile_scanner); kamera zorunlu değil, elle kod girilebilir -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
