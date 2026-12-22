@@ -120,7 +120,7 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 - `class KeyCaptureLogic { void Start(const std::vector<uint16_t>& codes); void Stop(); KeyVerdict OnKey(const RawKey&, bool our_window_foreground); };`
 - `class KeyboardHook { bool Start(HWND window, std::vector<uint16_t> codes); void Stop(); };` Her iletilen tuş pencereye `WM_APP + 1` (`wparam` = kod, `lparam` = down), masaüstü değişimi `WM_APP + 2` olarak gelir.
 
-- [ ] **Step 1:** Kırmızı C++ testleri (`key_capture_logic_test`, `EXCLUDE_FROM_ALL`; hata varsa çıkış kodu 1):
+- [x] **Step 1:** Kırmızı C++ testleri (`key_capture_logic_test`, `EXCLUDE_FROM_ALL`; hata varsa çıkış kodu 1):
   - etkin değil ya da ön planda değil → yutma yok, iletme yok
   - `extra == 0x52434931` → yutma yok, iletme yok
   - AltGr'nin sahte sol Ctrl'si (`scan 0x21D`) → yut, iletme
@@ -128,10 +128,10 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
   - listede olmayan kod (ses, Pause) → yutma yok, iletme yok
   - `Start`'tan önce basılmış tuşun bırakılması → yutma yok, iletme yok
   - yutulmuş tuşun bırakılması, pencere ön planda olmasa da → yut
-- [ ] **Step 2:** `cmake --build build/windows/x64 --config Release --target key_capture_logic_test` → derleme hatası/FAIL.
-- [ ] **Step 3:** Mantık ve kanca. Kanca iş parçacığı: `THREAD_PRIORITY_HIGHEST`, kendi mesaj döngüsü, `SetWindowsHookExW(WH_KEYBOARD_LL)` ve `SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH)`. Kanca işlevi yalnız `OnKey` + `PostMessage` yapar. `Stop` iş parçacığını bekler; pencere kapanırken de çağrılır.
-- [ ] **Step 4:** Test hedefi PASS; `flutter build windows --release` ✅.
-- [ ] **Step 5:** Commit `feat(desktop-app): düşük seviyeli klavye kancası`
+- [x] **Step 2:** `cmake --build build/windows/x64 --config Release --target key_capture_logic_test` → derleme hatası/FAIL.
+- [x] **Step 3:** Mantık ve kanca. Kanca iş parçacığı: `THREAD_PRIORITY_HIGHEST`, kendi mesaj döngüsü, `SetWindowsHookExW(WH_KEYBOARD_LL)` ve `SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH)`. Kanca işlevi yalnız `OnKey` + `PostMessage` yapar. `Stop` iş parçacığını bekler; pencere kapanırken de çağrılır.
+- [x] **Step 4:** Test hedefi PASS; `flutter build windows --release` ✅.
+- [x] **Step 5:** Commit `feat(desktop-app): düşük seviyeli klavye kancası`
 
 ### Task 6: desktop-app — kanal ve gerçek tam ekran
 **Files:** Create `desktop-app/lib/desktop_shell_windows.dart`, `packages/rc_ui/lib/src/screen/desktop_shell.dart`; Modify `runner/flutter_window.{h,cpp}`, `runner/win32_window.{h,cpp}`, `desktop-app/lib/app.dart`; Test `desktop-app/test/desktop_shell_windows_test.dart`

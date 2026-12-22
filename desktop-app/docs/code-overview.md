@@ -59,3 +59,4 @@
 | 2026-12-18 | Faz 5 / Task 13 | `RcAdminGateway.settings/setElevationMethod` (yönetici kontrolü onay yöntemi); `flutter_webrtc` eklentisi kaydı |
 | 2026-12-18 | Faz 5 / ADR-0029 | `RcAdminGateway.setAllowHiddenIndicator` |
 | 2026-12-18 | Faz 6 / Task 11 | `test/android_screen_test.dart`: Android cihaz panelinde Ekran sekmesi, yan çubuklu görünüm (kod değişikliği yok; panel `rc_ui`'den) |
+| 2026-12-22 | Faz 8 / Task 5 | `windows/runner/key_capture_logic` (yutma/iletme kararı; saf, `key_capture_logic_test` hedefiyle testli: işaretli giriş, AltGr'nin sahte Ctrl'si, yakalamadan önce basılı tuş, scancode düzeltmeleri) ve `keyboard_hook` (kendi iş parçacığında `WH_KEYBOARD_LL` + masaüstü değişimi olayı; tuşlar pencereye `WM_APP + 1`/`+ 2`) |

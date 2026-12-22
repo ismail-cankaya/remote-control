@@ -8,6 +8,8 @@ project(runner LANGUAGES CXX)
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
+  "key_capture_logic.cpp"
+  "keyboard_hook.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
@@ -38,3 +40,12 @@ target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
+
+# Klavye yakalama mantığının testi; yalnız istenince derlenir:
+# cmake --build build/windows/x64 --config Release --target key_capture_logic_test
+add_executable(key_capture_logic_test EXCLUDE_FROM_ALL
+  "key_capture_logic.cpp"
+  "test/key_capture_logic_test.cpp"
+)
+apply_standard_settings(key_capture_logic_test)
+target_compile_options(key_capture_logic_test PRIVATE /utf-8)
