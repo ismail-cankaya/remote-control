@@ -245,3 +245,10 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Evet, Faz 10'a başla
 
 **Sonuç:** ADR-0037 ve plan kabul edildi. Faz 9'un `main`'e alınması beklenmeden kodlama `phase-10-apps-menu` dalında başladı; gerçek PC denemesi sona kaldı.
+
+### 49 (2026-12-22)
+> Testleri düzelt
+
+> Pano paylaşımı
+
+**Sonuç:** Windows'ta kalan görsel testler ayrı dalda düzeltildi (`fix/windows-golden-tests`). Faz 11 konusu seçildi; ADR-0038 önerisi ve Faz 11 planı (görev 0–9) yazıldı, ikisi de kullanıcı onayını bekliyor.

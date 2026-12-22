@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-10-apps-menu` (temel: `release/1.0.0` = `9e06b73`) |
-| **Durum** | 🚧 Devam ediyor — plan ve [ADR-0037](../adr/0037-apps-menu.md) onaylandı (2026-12-22) |
+| **Durum** | 👀 Gözden geçirmede (gerçek PC denemesi ve demo açık) — plan ve [ADR-0037](../adr/0037-apps-menu.md) onaylandı (2026-12-22) |
 | **Projeler** | `windows-agent`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
