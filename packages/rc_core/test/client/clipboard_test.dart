@@ -29,6 +29,8 @@ void main() {
       <String, Object?>{},
       {'text': 3},
       {'text': ''},
+      {'text': 'a'},
+      {'text': 'a', 'sensitive': 'evet'},
       {'sensitive': 'evet'},
       7,
     ]) {

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-11-clipboard-sharing` (temel: `phase-10-apps-menu` = `2decb43`) |
-| **Durum** | 🚧 Devam ediyor — plan ve [ADR-0038](../adr/0038-clipboard-sharing.md) onaylandı (2026-12-22) |
+| **Durum** | 👀 Gözden geçirmede — kod tamam, gerçek cihaz denemesi (Task 8) ve demo (Task 9) açık; plan ve [ADR-0038](../adr/0038-clipboard-sharing.md) onaylandı (2026-12-22) |
 | **Projeler** | `windows-agent`, `mobile-app`, `desktop-app`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
@@ -80,7 +80,7 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 - [x] **Step 2:** Uygulama. Commit `feat(windows-agent): clipboard metotları ve pano izni`
 
 ### Task 4: Android ajanı
-**Files:** Modify `agent-core` (`DeviceRouter`, `Capabilities`, `Platform`, sahte platform), `app` (`AndroidPlatform`, `AgentPrefs`, `AgentChannel`); Test `agent-core` ve `app`
+**Files:** Modify `agent-core` (`DeviceRouter`, `Capabilities`, `Platform`, sahte platform), `app` (`AndroidPlatform`, `AgentPrefs`, `AgentChannel`); Test `agent-core`
 - [x] **Step 1:** Kırmızı testler: `clipboard.set` yazar ve hassas işaretini taşır; `clipboard.get` → `unavailable`; anahtar kapalı; yetenekler; sınır.
 - [x] **Step 2:** Uygulama: `setPrimaryClip`, hassassa `android.content.extra.IS_SENSITIVE`. Commit `feat(mobile-app): PC'den gelen metni panoya yazma`
 
@@ -95,14 +95,15 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 - [x] **Step 2:** Uygulama; a11y, büyük yazı ve görsel testlere eklenir. Android 13+'ta alınan metin için ikinci bir ileti gösterilmez (sistem kendi gösterir). Commit `feat(rc_ui): Pano kutusu ve pano izni`
 
 ### Task 7: Kılavuz, doğrulama ve inceleme
-- [ ] **Step 1:** `docs/user-guide.md`: kullanım, Android kısıtı, hassas içerik ve Win+V notu; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-11): pano kılavuzu ve doğrulama`
-- [ ] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
+- [x] **Step 1:** `docs/user-guide.md`: kullanım, Android kısıtı, hassas içerik ve Win+V notu; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-11): pano kılavuzu ve doğrulama`
+- [x] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
 
 ### Task 8: Gerçek cihazda deneme (kullanıcının PC'si ve telefonu gerekir)
 Bulut ortamı bunları göstermez:
 - [ ] **PC:** `flutter build windows`; Not Defteri, tarayıcı ve Word'den okuma ve yazma; panoyu meşgul tutan program; yönetici programından kopyalanan metin; kilitli ekran.
 - [ ] **PC, hassas içerik:** parola yöneticisi işareti; Win+V geçmişinde görünmeme.
 - [ ] **Telefon:** uygulama arka plandayken PC'den **Gönder** panoya yazıyor mu (belgede yazmıyor; çalışmazsa çözüm kullanıcıya sorulur); sistem uyarısı ve önizleme; farklı Android sürümü varsa orada da.
+- [ ] **Yanıtsız program:** panonun sahibi donmuşken Gönder ve Al "meşgul" diyor, diğer programların panosu kilitlenmiyor.
 - [ ] **PC ↔ PC:** iki yön (ikinci PC gerekir).
 
 ### Task 9: Demo (kullanıcıyla)
@@ -113,5 +114,9 @@ Bulut ortamı bunları göstermez:
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı. Android kısıtları ve Windows pano işaretleri resmî belgelerden okundu; Windows sayfaları ağ izni nedeniyle belgelerin GitHub kaynağından okundu.
 - **2026-12-22 — Plan onaylandı ve faz başladı.** Kullanıcı: "Onaylıyorum, başla" (dört öneriyle). Başlangıç: Faz 10 sonundaki doğrulama (`2decb43`).
+- **2026-12-22 — Doğrulama (bulut).** Dart: rc_core 202 (1 atlandı), rc_ui 411 (görsel testler dahil), mobile-app 25, desktop-app 18 geçti; 1 bilinen Linux hatası (`download_sink_windows_test`). `agent-core` testleri geçti, hata ayıklama APK'sı derlendi. Go: `vet` temiz; Wine'da pano canlı testi ve yardımcı testleri geçti, kalan hatalar önceden bilinenler (`TestProcessListReturnsProcesses`, `TestSystemOnlyDACL`). Masaüstü C++ panosu MinGW ile derlenip Wine'da geçti; `flutter build windows` yapılamadı.
+- **2026-12-22 — Bağımsız inceleme.** Yüksek önemde bulgu yok; dokuz bulgu düzeltildi: aşırı büyük istek yardımcı bağlantısını düşürmüyor; "meşgul" denilen yazma sonradan yapılmıyor; donmuş programın panosu açılmıyor; işaretsiz yanıt reddediliyor; yalnız gerçek aktarım günlüğe yazılıyor (Android dahil); masaüstünde yabancı pencere iletisi etkisiz; yetenek yayını ayar yanıtını bekletmiyor; Android hedefinde ne yapılacağı yazıyor; protokol metni düzeltildi.
+- **Kabul edilen kenar durum:** gizli içerik sorusu açıkken pano değişirse yeni içerik aktarılır; işareti korunur.
+- **Test edilmeyen:** Android `TextClipboard` ve `ClipboardChannel` yalnız derlendi (`app` modülünde birim testi altyapısı yok); gerçek telefonda denenecek (Task 8).
 
 ## Gözden Geçirme

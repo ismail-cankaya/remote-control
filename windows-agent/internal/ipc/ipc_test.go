@@ -321,6 +321,27 @@ func TestCallTimeout(t *testing.T) {
 	}
 }
 
+// Büyük istek reddedilir ama yardımcı bağlantısı kopmaz.
+func TestOversizeCallKeepsConnection(t *testing.T) {
+	conn, _, _ := pair(t, func(ctx context.Context, m string, p json.RawMessage) (any, *protocol.Error) {
+		return struct{}{}, nil
+	})
+	// json `<` karakterini 6 bayta çıkarır.
+	big := map[string]string{"text": strings.Repeat("<", 200<<10)}
+	if _, err := conn.Call(context.Background(), "clipboard.set", big); !errors.Is(err, ErrFrameTooLarge) {
+		t.Fatalf("err = %v", err)
+	}
+	if err := conn.Notify("x", big); !errors.Is(err, ErrFrameTooLarge) {
+		t.Fatalf("err = %v", err)
+	}
+	// Sınırdaki pano metni en kötü kaçışla da geçer.
+	for _, c := range []string{"<", "\x01"} {
+		if _, err := conn.Call(context.Background(), "clipboard.set", map[string]string{"text": strings.Repeat(c, 128<<10)}); err != nil {
+			t.Fatalf("%q: %v", c, err)
+		}
+	}
+}
+
 func TestOversizeFrameRejected(t *testing.T) {
 	name := RandomName()
 	l, err := Listen(name, userSID(t))

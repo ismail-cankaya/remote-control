@@ -231,3 +231,4 @@
 | 2026-12-22 | Faz 11 / Task 4 | `clipboard.set`, `clipboard.read`/`write` yetenekleri, `TextClipboard`, `AgentPrefs.clipboardEnabled` |
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
 | 2026-12-22 | Faz 11 / Task 6 | Erişim ayarlarında **Pano paylaşımı** anahtarı (`clipboardAllowedProvider`) |
+| 2026-12-22 | Faz 11 / inceleme | Pano aktarımı günlüğe kumanda adı ve karakter sayısıyla yazılır (metin yazılmaz) |

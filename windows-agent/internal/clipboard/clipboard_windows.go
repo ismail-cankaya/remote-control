@@ -32,6 +32,8 @@ var (
 	procSetClipboardData           = user32.NewProc("SetClipboardData")
 	procIsClipboardFormatAvailable = user32.NewProc("IsClipboardFormatAvailable")
 	procRegisterClipboardFormat    = user32.NewProc("RegisterClipboardFormatW")
+	procGetClipboardOwner          = user32.NewProc("GetClipboardOwner")
+	procIsHungAppWindow            = user32.NewProc("IsHungAppWindow")
 	procCreateWindowEx             = user32.NewProc("CreateWindowExW")
 	procDestroyWindow              = user32.NewProc("DestroyWindow")
 
@@ -59,6 +61,9 @@ type winClipboard struct{}
 // with panoyu açar ve f'yi aynı iş parçacığında çalıştırır. Yazabilmek için panonun sahibi
 // bir pencere olmalıdır; bunun için görünmez bir ileti penceresi açılır.
 func with(f func() error) error {
+	if ownerHung() {
+		return ErrBusy
+	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	class, _ := windows.UTF16PtrFromString("STATIC")
@@ -72,6 +77,17 @@ func with(f func() error) error {
 	}
 	defer procCloseClipboard.Call()
 	return f()
+}
+
+// ownerHung: panonun sahibi yanıt vermiyor. Böyle bir panoyu açıp veri beklemek onu bütün
+// programlara kapatırdı.
+func ownerHung() bool {
+	owner, _, _ := procGetClipboardOwner.Call()
+	if owner == 0 {
+		return false
+	}
+	r, _, _ := procIsHungAppWindow.Call(owner)
+	return r != 0
 }
 
 func format(name string) uintptr {
@@ -177,15 +193,23 @@ func put(f uintptr, b []byte) error {
 	return nil // blok artık Windows'undur
 }
 
-func (winClipboard) write(text string, sensitive bool) error {
+func (winClipboard) write(text string, sensitive bool, deadline time.Time) error {
 	u := toUTF16(text)
 	b := make([]byte, 0, 2*len(u))
 	for _, c := range u {
 		b = append(b, byte(c), byte(c>>8))
 	}
+	late := func() bool { return !time.Now().Before(deadline) }
 	return with(func() (err error) {
+		if late() {
+			return ErrBusy
+		}
 		if r, _, e := procEmptyClipboard.Call(); r == 0 {
 			return fmt.Errorf("EmptyClipboard: %w", e)
+		}
+		// Eski sahip burada bekletmiş olabilir; geciken metin sonradan panoya düşmez.
+		if late() {
+			return ErrBusy
 		}
 		defer func() {
 			if err != nil {

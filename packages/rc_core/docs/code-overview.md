@@ -175,3 +175,4 @@
 | 2026-12-22 | Faz 9 / Task 14 | `PairedAgent.withExtra`: elle eklenen adres birincilin ardına |
 | 2026-12-22 | Faz 10 / Task 2 | `app_models.dart`; `PcControl.apps`, `appIcons`, `launchApp`, `windows`, `activateWindow`, `closeWindow`; `Cap.appLaunch`, `Cap.windowControl` |
 | 2026-12-22 | Faz 11 / Task 1 | `clipboard_models.dart`; `PcControl.clipboard`, `setClipboard`; `Cap.clipboardRead`, `clipboardWrite`; `AgentSettings.allowClipboard`, `AdminClient.setAllowClipboard` |
+| 2026-12-22 | Faz 11 / inceleme | `sensitive` alanı olmayan pano metni reddedilir |

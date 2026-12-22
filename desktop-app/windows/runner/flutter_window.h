@@ -6,9 +6,11 @@
 #include <flutter/flutter_view_controller.h>
 #include <flutter/method_channel.h>
 
+#include <atomic>
 #include <memory>
 #include <string>
 
+#include "clipboard.h"
 #include "keyboard_hook.h"
 #include "win32_window.h"
 
@@ -55,6 +57,13 @@ class FlutterWindow : public Win32Window {
   // Yanıt bekleyen pano işi; aynı anda en çok bir tane.
   std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
       clipboard_result_;
+
+  // Süren işin sonucu; iş parçacığıyla ortak. İleti yalnız "bak" der, veri taşımaz.
+  struct ClipboardJob {
+    std::atomic<bool> done{false};
+    ClipboardResult result;
+  };
+  std::shared_ptr<ClipboardJob> clipboard_job_;
   KeyboardHook keyboard_hook_;
   bool capturing_ = false;
 

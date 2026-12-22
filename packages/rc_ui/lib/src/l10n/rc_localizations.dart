@@ -3262,7 +3262,7 @@ abstract class RcLocalizations {
   /// Pano (Faz 11)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazda kopyaladığınız metni telefona gönderin. Android, telefonun panosunu uzaktan okutmaz'**
+  /// **'Bu cihazda kopyaladığınız metni telefona gönderin. Android panosunu uzaktan okutmaz; telefondaki metin için telefondaki uygulamadan Gönder\'e basın'**
   String get clipboardHintSendOnly;
 
   /// Pano (Faz 11)

@@ -54,7 +54,7 @@ class FakePlatform : Platform {
         keys += k
     }
     val clips = mutableListOf<Pair<String, Boolean>>()
-    override fun setClipboard(text: String, sensitive: Boolean) {
+    override fun setClipboard(text: String, sensitive: Boolean, by: String) {
         failAction?.let { throw it }
         clips += text to sensitive
     }

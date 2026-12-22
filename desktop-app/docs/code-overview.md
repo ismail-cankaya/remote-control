@@ -77,3 +77,4 @@
 | 2026-12-22 | Faz 9 / Task 14 | İndirme klasörü `\` ile bitse de yolda tek ayırıcı; sürüm 0.9.0 |
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
 | 2026-12-22 | Faz 11 / Task 6 | `RcAdminGateway.setAllowClipboard` |
+| 2026-12-22 | Faz 11 / inceleme | Pano sonucu ortak nesnede (`ClipboardJob`), ileti veri taşımaz; geç kalan yazma yapılmaz |

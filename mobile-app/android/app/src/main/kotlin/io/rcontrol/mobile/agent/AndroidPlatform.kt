@@ -3,6 +3,7 @@ package io.rcontrol.mobile.agent
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import io.rcontrol.agent.device.GlobalAction
 import io.rcontrol.agent.device.MediaKey
 import io.rcontrol.agent.device.PermissionDeniedException
@@ -44,7 +45,10 @@ class AndroidPlatform(
     override fun ringerMode() = audio.ringerMode()
     override fun setRingerMode(m: RingerMode) = audio.setRingerMode(m)
     override fun mediaKey(k: MediaKey) = audio.mediaKey(k)
-    override fun setClipboard(text: String, sensitive: Boolean) = clipboard.write(text, sensitive)
+    override fun setClipboard(text: String, sensitive: Boolean, by: String) {
+        clipboard.write(text, sensitive)
+        Log.i("AndroidPlatform", "pano aktarımı: gelen, karakter=${text.codePointCount(0, text.length)} kumanda=$by")
+    }
 
     companion object {
         fun deviceName(ctx: Context): String =

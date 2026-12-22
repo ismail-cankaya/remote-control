@@ -9,7 +9,6 @@
 #include <variant>
 #include <vector>
 
-#include "clipboard.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "log_export.h"
 
@@ -17,7 +16,7 @@ namespace {
 
 // Dışa aktarma bitti; wparam LogExportResult. keyboard_hook.h iletileriyle çakışmaz.
 constexpr UINT kLogExportDoneMessage = WM_APP + 40;
-// Pano işi bitti; lparam sahipliği devredilen ClipboardResult*.
+// Pano işi bitti; sonuç clipboard_job_'dadır.
 constexpr UINT kClipboardDoneMessage = WM_APP + 41;
 
 std::wstring WideFromUtf8(const std::string& text) {
@@ -208,18 +207,17 @@ void FlutterWindow::OnClipboardCall(
   }
   clipboard_result_ = std::move(result);
   const bool sensitive = flag(read ? "allowSensitive" : "sensitive");
-  // İş parçacığı bu nesneye dokunmaz: pencere bu arada kapanırsa sonuç silinir.
-  std::thread([window = GetHandle(), read, sensitive, text = std::move(text)] {
-    auto done = std::make_unique<ClipboardResult>();
+  clipboard_job_ = std::make_shared<ClipboardJob>();
+  // İş parçacığı bu nesneye dokunmaz: pencere bu arada kapanırsa ileti boşa gider.
+  std::thread([window = GetHandle(), job = clipboard_job_, read, sensitive,
+               text = std::move(text)] {
     if (read) {
-      *done = ReadClipboardText(sensitive);
+      job->result = ReadClipboardText(sensitive);
     } else {
-      done->status = WriteClipboardText(text, sensitive);
+      job->result.status = WriteClipboardText(text, sensitive);
     }
-    if (::PostMessageW(window, kClipboardDoneMessage, 0,
-                       reinterpret_cast<LPARAM>(done.get()))) {
-      done.release();
-    }
+    job->done = true;
+    ::PostMessageW(window, kClipboardDoneMessage, 0, 0);
   }).detach();
 }
 
@@ -262,9 +260,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case kClipboardDoneMessage: {
       using flutter::EncodableMap;
       using flutter::EncodableValue;
-      const std::unique_ptr<ClipboardResult> done(
-          reinterpret_cast<ClipboardResult*>(lparam));
-      if (!clipboard_result_) return 0;
+      // Başka bir programın gönderdiği ileti iş bitmeden bir şey yapmaz.
+      if (!clipboard_result_ || !clipboard_job_ || !clipboard_job_->done) {
+        return 0;
+      }
+      const auto job = std::move(clipboard_job_);
+      const ClipboardResult* done = &job->result;
       const auto result = std::move(clipboard_result_);
       switch (done->status) {
         case ClipboardStatus::kOk:

@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"remotecontrol/windows-agent/internal/protocol"
@@ -39,6 +40,23 @@ func TestClipboardForwardedAndNotLogged(t *testing.T) {
 	resultOf(t, c.call("clipboard.set", map[string]any{"text": "gizli-ş", "sensitive": true}))
 	if lc := pe.helper.lastCall(); lc.method != "clipboard.set" || !strings.Contains(lc.params, "gizli-ş") || !strings.Contains(lc.params, `"sensitive":true`) {
 		t.Fatalf("yardımcıya giden = %+v", lc)
+	}
+	before := strings.Count(log.String(), "pano aktarımı")
+	for _, r := range []string{`{"empty":true}`, `{"sensitive":true}`} {
+		pe.helper.mu.Lock()
+		pe.helper.results["clipboard.get"] = r
+		pe.helper.mu.Unlock()
+		resultOf(t, c.call("clipboard.get", map[string]any{}))
+	}
+	if n := strings.Count(log.String(), "pano aktarımı"); n != before {
+		t.Fatalf("aktarım olmadan günlük: %d → %d", before, n)
+	}
+	calls := len(pe.helper.calls)
+	if e := errorOf(t, c.call("clipboard.set", map[string]any{"text": strings.Repeat("a", 128<<10+1)})); e.Code != protocol.CodeInvalidParams {
+		t.Fatalf("büyük metin = %+v", e)
+	}
+	if len(pe.helper.calls) != calls {
+		t.Fatal("büyük metin yardımcıya gitti")
 	}
 	pe.helper.errs["clipboard.set"] = &protocol.Error{Code: protocol.CodeUnavailable, Message: "x"}
 	errorOf(t, c.call("clipboard.set", map[string]any{"text": "gizli-ş"}))
@@ -81,4 +99,18 @@ func TestClipboardNotAllowed(t *testing.T) {
 	set("true")
 	c.waitEvent("device.capabilitiesChanged")
 	resultOf(t, c.call("clipboard.get", map[string]any{}))
+}
+
+// İzin, okuma sürerken kapatılırsa metin gönderilmez.
+func TestClipboardTurnedOffDuringRead(t *testing.T) {
+	var asked atomic.Int32
+	pe := newPCEnvWith(t, true, func(d *ControlDeps) {
+		d.AllowClipboard = func() bool { return asked.Add(1) == 1 }
+	})
+	pe.helper.results["clipboard.get"] = `{"text":"gizli-metin","sensitive":false}`
+	c := pe.paired()
+	asked.Store(0)
+	if e := errorOf(t, c.call("clipboard.get", map[string]any{})); string(e.Data) != `{"reason":"clipboard_not_allowed"}` {
+		t.Fatalf("hata = %+v", e)
+	}
 }

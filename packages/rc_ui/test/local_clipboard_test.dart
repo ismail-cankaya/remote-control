@@ -59,6 +59,9 @@ void main() {
     }
     handle((_) async => throw PlatformException(code: 'bad_args'));
     await expectLater(clipboard.write('p'), failsWith('failed'));
+    // Metin olmayan içerik yerel tarafta "boş"tur; biçimsiz yanıt hata sayılır.
+    handle((_) async => {'text': 'a'});
+    await expectLater(clipboard.read(), failsWith('failed'));
     handle((_) async => <String, Object?>{});
     await expectLater(clipboard.read(), failsWith('failed'));
     handle(null);

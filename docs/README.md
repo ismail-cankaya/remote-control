@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 11 — 🚧 Pano paylaşımı · Faz 10 — 👀 Uygulamalar menüsü kodlandı, gerçek PC denemesi açık (`phase-10-apps-menu`) · Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
+| Aktif faz | Faz 11 — 👀 Pano paylaşımı kodlandı, gerçek PC ve telefon denemesi açık · Faz 10 — 👀 Uygulamalar menüsü kodlandı, gerçek PC denemesi açık (`phase-10-apps-menu`) · Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
 | Aktif branch | `phase-11-clipboard-sharing` (Faz 10: `phase-10-apps-menu`; Faz 9: `release/1.0.0`) |
 | Son güncelleme | 2026-12-22 |
 
@@ -25,7 +25,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | 🚧 Devam ediyor |
 | 9 | [Arayüz yenileme](phases/phase-9-ui-redesign.md) | `phase-9-ui-redesign` | 👀 Gözden geçirmede |
 | 10 | [Uygulamalar menüsü](phases/phase-10-apps-menu.md) | `phase-10-apps-menu` | 👀 Gözden geçirmede |
-| 11 | [Pano paylaşımı](phases/phase-11-clipboard-sharing.md) | `phase-11-clipboard-sharing` | 🚧 Devam ediyor |
+| 11 | [Pano paylaşımı](phases/phase-11-clipboard-sharing.md) | `phase-11-clipboard-sharing` | 👀 Gözden geçirmede |
 
 Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) · ✅ Tamamlandı (merge edildi)
 

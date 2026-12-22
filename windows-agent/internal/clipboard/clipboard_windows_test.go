@@ -38,6 +38,13 @@ func TestCanlıPano(t *testing.T) {
 	if c, err := m.Get(true); err != nil || !c.Sensitive || c.Text != "gizli" {
 		t.Fatalf("izinli hassas: %v", err)
 	}
+	// Süresi geçen yazma panoyu değiştirmez.
+	if err := (winClipboard{}).write("geç", false, time.Now()); !errors.Is(err, ErrBusy) {
+		t.Fatalf("geç yazma: %v", err)
+	}
+	if c, _ := m.Get(true); c.Text != "gizli" {
+		t.Fatal("geç yazma panoyu değiştirdi")
+	}
 	// Yeni içerik işareti taşımaz.
 	if err := m.Set("açık", false); err != nil {
 		t.Fatal(err)

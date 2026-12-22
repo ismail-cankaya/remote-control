@@ -7,6 +7,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"remotecontrol/windows-agent/internal/clipboard"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -93,17 +94,28 @@ func (s *ControlServer) capabilities() map[string]any {
 	}
 }
 
-// WatchCapabilities, yardımcı gelip gidince eşleşmiş bağlantılara
+// capabilitiesDirty yayını WatchCapabilities'e bırakır; yavaş bir bağlantı çağıranı bekletmez.
+func (s *ControlServer) capabilitiesDirty() {
+	select {
+	case s.capsDirty <- struct{}{}:
+	default: // bekleyen yayın güncel durumu taşıyacak
+	}
+}
+
+// WatchCapabilities, yardımcı gelip gidince ya da ayar değişince eşleşmiş bağlantılara
 // device.capabilitiesChanged yayar; ctx bitince döner.
 func (s *ControlServer) WatchCapabilities(ctx context.Context) {
-	if s.d.Session == nil {
-		return
+	var changes <-chan struct{}
+	if s.d.Session != nil {
+		changes = s.d.Session.Changes()
 	}
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-s.d.Session.Changes():
+		case <-s.capsDirty:
+			s.broadcastCapabilities()
+		case <-changes:
 			if s.d.Screen != nil {
 				s.d.Screen.SessionChanged()
 			}
@@ -338,6 +350,15 @@ func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
 	if !c.s.clipboardAllowed() {
 		return nil, denied()
 	}
+	var p struct {
+		Text string `json:"text"`
+	}
+	if msg.Method == "clipboard.set" {
+		// Kalan denetimler yardımcıdadır; büyük metin boruya verilmez.
+		if json.Unmarshal(msg.Params, &p) != nil || len(p.Text) > clipboard.MaxBytes {
+			return nil, newErr(protocol.CodeInvalidParams, "text en çok 128 KiB metin olmalı")
+		}
+	}
 	res, err := c.helperCall(c.ctx, msg.Method, msg.Params)
 	if err != nil {
 		return nil, err
@@ -346,14 +367,12 @@ func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
 	if !c.s.clipboardAllowed() {
 		return nil, denied()
 	}
-	src := res
-	if msg.Method == "clipboard.set" {
-		src = msg.Params
+	if msg.Method == "clipboard.get" {
+		_ = json.Unmarshal(res, &p)
 	}
-	var p struct {
-		Text string `json:"text"`
+	if p.Text == "" { // boş ya da onay bekleyen pano: aktarım olmadı
+		return res, nil
 	}
-	_ = json.Unmarshal(src, &p)
 	c.s.d.Log.Info("pano aktarımı", "method", msg.Method, "chars", utf8.RuneCountInString(p.Text), "by", c.requesterName())
 	return res, nil
 }

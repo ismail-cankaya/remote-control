@@ -183,3 +183,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 10 / inceleme | Eskimiş kimlikte kendi iletisi; tarama hatası görünür; simge istekleri satır sayar, geçici hatada yinelenir |
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
 | 2026-12-22 | Faz 11 / Task 6 | `ClipboardBox`, `ClipboardActions`, uzak ekranda Pano menüsü, `AccessSettings`'te **Pano paylaşımı** |
+| 2026-12-22 | Faz 11 / inceleme | Android hedefinde Pano kutusu ne yapılacağını yazar |

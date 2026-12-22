@@ -28,7 +28,8 @@ type Content struct {
 // system, işletim sisteminin panosudur; çağrılar engelleyebilir.
 type system interface {
 	read(allowSensitive bool) (Content, error)
-	write(text string, sensitive bool) error
+	// write deadline geçtiyse metni yazmaz: çağıran ErrBusy almıştır.
+	write(text string, sensitive bool, deadline time.Time) error
 }
 
 // Manager pano işlerini tek sıraya koyar. Panonun sahibi olan program yanıt vermezse iş
@@ -50,7 +51,8 @@ func (m *Manager) Get(allowSensitive bool) (Content, error) {
 
 // Set metni panoya yazar.
 func (m *Manager) Set(text string, sensitive bool) error {
-	_, err := run(m, func() (struct{}, error) { return struct{}{}, m.sys.write(text, sensitive) })
+	deadline := time.Now().Add(m.timeout)
+	_, err := run(m, func() (struct{}, error) { return struct{}{}, m.sys.write(text, sensitive, deadline) })
 	return err
 }
 

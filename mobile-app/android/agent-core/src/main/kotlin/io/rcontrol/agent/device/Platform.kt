@@ -61,7 +61,7 @@ interface Platform {
 
     /**
      * Metni telefonun panosuna yazar (ADR-0038); [sensitive] sistem önizlemesinde gizletir.
-     * Android arka planda pano okutmadığı için okuma yoktur.
+     * [by] günlük için kumanda adıdır; metin günlüğe yazılmaz. Android arka planda pano okutmadığı için okuma yoktur.
      */
-    fun setClipboard(text: String, sensitive: Boolean)
+    fun setClipboard(text: String, sensitive: Boolean, by: String)
 }

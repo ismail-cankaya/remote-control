@@ -17,6 +17,7 @@ import io.rcontrol.agent.screen.ScreenPort
 import io.rcontrol.agent.screen.ScreenRouter
 import io.rcontrol.agent.screen.ScreenSettings
 import io.rcontrol.agent.server.AgentServer
+import io.rcontrol.agent.server.ConnectionContext
 import io.rcontrol.agent.server.HelloHandler
 import io.rcontrol.agent.server.ServerConfig
 import io.rcontrol.agent.transfer.ActivityTracker
@@ -73,14 +74,16 @@ class AgentCore(
             CoroutineExceptionHandler { _, e -> System.err.println("ekran yayını hatası: $e") },
     )
     private val screens = screen?.let {
-        ScreenManager(it, gestures, screenSettings, screenScope, System::currentTimeMillis, viewerName = { c ->
-            store.list().firstOrNull { p -> p.clientId == c.clientId }?.name ?: "Kumanda"
-        })
+        ScreenManager(it, gestures, screenSettings, screenScope, System::currentTimeMillis, viewerName = ::clientName)
     }
+    private fun clientName(c: ConnectionContext) =
+        store.list().firstOrNull { it.clientId == c.clientId }?.name ?: "Kumanda"
+
     private val device = DeviceRouter(
         platform,
         ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
         screen = screen != null,
+        clientName = ::clientName,
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
     private val server = AgentServer(

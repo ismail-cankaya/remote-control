@@ -196,7 +196,7 @@ void main() {
     expect(button('Gönder'), findsOneWidget);
     expect(button('Al'), findsNothing);
     expect(
-      find.textContaining('telefonun panosunu uzaktan okutmaz'),
+      find.textContaining('telefondaki uygulamadan Gönder'),
       findsOneWidget,
     );
   });

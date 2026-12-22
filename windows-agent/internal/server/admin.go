@@ -220,7 +220,7 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
 				}
 				a.d.Log.Info("pano paylaşımı izni değişti", "allow", *p.AllowClipboard)
-				a.d.Control.broadcastCapabilities()
+				a.d.Control.capabilitiesDirty()
 			}
 		}
 		return map[string]any{

@@ -9,6 +9,9 @@ namespace {
 // Aktarım sınırı 128 KiB UTF-8 (protocol/README.md §5.13); kesin denetim Dart'tadır.
 constexpr size_t kMaxBytes = 128 * 1024;
 
+// Dart 3 sn bekler (ChannelLocalClipboard); bundan geç kalan yazma yapılmaz.
+constexpr ULONGLONG kWriteLimitMs = 2500;
+
 // "Cloud Clipboard and Clipboard History Formats": ilkinin varlığı, diğer ikisinin 0 değeri.
 constexpr const wchar_t* kExcludeFormat =
     L"ExcludeClipboardContentFromMonitorProcessing";
@@ -19,6 +22,12 @@ constexpr const wchar_t* kCloudFormat = L"CanUploadToCloudClipboard";
 class OpenedClipboard {
  public:
   OpenedClipboard() {
+    // Yanıt vermeyen sahibin panosunu açıp beklemek onu bütün programlara kapatırdı.
+    const HWND owner = ::GetClipboardOwner();
+    if (owner != nullptr && ::IsHungAppWindow(owner)) {
+      hung_ = true;
+      return;
+    }
     window_ = ::CreateWindowExW(0, L"STATIC", nullptr, 0, 0, 0, 0, 0,
                                 HWND_MESSAGE, nullptr, nullptr, nullptr);
     if (window_ == nullptr) return;
@@ -41,13 +50,14 @@ class OpenedClipboard {
 
   ClipboardStatus status() const {
     if (open_) return ClipboardStatus::kOk;
-    return window_ == nullptr ? ClipboardStatus::kFailed
-                              : ClipboardStatus::kBusy;
+    return window_ == nullptr && !hung_ ? ClipboardStatus::kFailed
+                                        : ClipboardStatus::kBusy;
   }
 
  private:
   HWND window_ = nullptr;
   bool open_ = false;
+  bool hung_ = false;
 };
 
 // Biçimin en çok max baytını kopyalar.
@@ -179,6 +189,7 @@ ClipboardResult ReadClipboardText(bool allow_sensitive) {
 }
 
 ClipboardStatus WriteClipboardText(const std::string& text, bool sensitive) {
+  const ULONGLONG start = ::GetTickCount64();
   const int size = static_cast<int>(text.size());
   const int length =
       ::MultiByteToWideChar(CP_UTF8, 0, text.data(), size, nullptr, 0);
@@ -190,6 +201,8 @@ ClipboardStatus WriteClipboardText(const std::string& text, bool sensitive) {
   const OpenedClipboard clipboard;
   if (clipboard.status() != ClipboardStatus::kOk) return clipboard.status();
   if (!::EmptyClipboard()) return ClipboardStatus::kFailed;
+  // Eski sahip bekletmiş olabilir: kullanıcı "meşgul" iletisini gördükten sonra yazılmaz.
+  if (::GetTickCount64() - start > kWriteLimitMs) return ClipboardStatus::kBusy;
   bool ok = true;
   if (sensitive) {
     const DWORD zero = 0;

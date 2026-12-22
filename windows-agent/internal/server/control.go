@@ -61,6 +61,8 @@ type ControlDeps struct {
 type ControlServer struct {
 	d   ControlDeps
 	reg *registry
+	// capsDirty: yetenekler ayarla değişti, yayılacak.
+	capsDirty chan struct{}
 }
 
 // NewControlServer, varsayılanları doldurarak sunucuyu kurar.
@@ -77,7 +79,7 @@ func NewControlServer(d ControlDeps) *ControlServer {
 	if d.Log == nil {
 		d.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	return &ControlServer{d: d, reg: newRegistry()}
+	return &ControlServer{d: d, reg: newRegistry(), capsDirty: make(chan struct{}, 1)}
 }
 
 // Handler, /ws ve (varsa) /files/ yollarını sunar.

@@ -170,6 +170,9 @@ func (c *Conn) Call(ctx context.Context, method string, params any) (json.RawMes
 	c.wmu.Lock()
 	err = writeFrame(c.f, b)
 	c.wmu.Unlock()
+	if errors.Is(err, ErrFrameTooLarge) {
+		return nil, err // hiçbir şey yazılmadı; bağlantı sağlam
+	}
 	if err != nil {
 		c.Close()
 		return nil, ErrClosed
@@ -225,6 +228,9 @@ func (c *Conn) Notify(method string, params any) error {
 	c.wmu.Lock()
 	err = writeFrame(c.f, b)
 	c.wmu.Unlock()
+	if errors.Is(err, ErrFrameTooLarge) {
+		return err
+	}
 	if err != nil {
 		c.Close()
 		return ErrClosed

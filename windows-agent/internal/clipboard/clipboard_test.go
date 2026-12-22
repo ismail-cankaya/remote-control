@@ -61,7 +61,7 @@ func (f *fakeSystem) read(bool) (Content, error) {
 	<-f.gate
 	return Content{Text: "x"}, nil
 }
-func (f *fakeSystem) write(string, bool) error { f.calls <- "write"; return nil }
+func (f *fakeSystem) write(string, bool, time.Time) error { f.calls <- "write"; return nil }
 
 func TestYanıtsızProgramBiriktirmez(t *testing.T) {
 	f := &fakeSystem{gate: make(chan struct{}), calls: make(chan string, 10)}

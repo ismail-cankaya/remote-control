@@ -23,9 +23,11 @@ class ClipboardContent {
 
   factory ClipboardContent.fromJson(Object? json) {
     final m = asObject(json, 'clipboard.get');
-    final sensitive = m['sensitive'] == true;
+    final flag = m['sensitive'];
+    final sensitive = flag == true;
     final text = m['text'];
-    if (text is String && text.isNotEmpty) {
+    // İşareti olmayan metin "hassas değil" sayılmaz.
+    if (text is String && text.isNotEmpty && flag is bool) {
       return ClipboardContent(text: text, sensitive: sensitive);
     }
     if (text == null && (sensitive || m['empty'] == true)) {

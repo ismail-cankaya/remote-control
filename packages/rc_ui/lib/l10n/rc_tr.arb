@@ -1619,7 +1619,7 @@
   "@clipboardTitle": {"description": "Pano (Faz 11)"},
   "clipboardHint": "Bu cihazda kopyaladığınız metni gönderin ya da karşı cihazdakini alın",
   "@clipboardHint": {"description": "Pano (Faz 11)"},
-  "clipboardHintSendOnly": "Bu cihazda kopyaladığınız metni telefona gönderin. Android, telefonun panosunu uzaktan okutmaz",
+  "clipboardHintSendOnly": "Bu cihazda kopyaladığınız metni telefona gönderin. Android panosunu uzaktan okutmaz; telefondaki metin için telefondaki uygulamadan Gönder'e basın",
   "@clipboardHintSendOnly": {"description": "Pano (Faz 11)"},
   "clipboardSend": "Gönder",
   "@clipboardSend": {"description": "Pano (Faz 11)"},

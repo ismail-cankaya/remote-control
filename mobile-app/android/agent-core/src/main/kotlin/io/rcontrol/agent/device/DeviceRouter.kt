@@ -26,6 +26,8 @@ class DeviceRouter(
     private val next: Router = Router { _, req -> throw RpcException(ErrorCodes.UNKNOWN_METHOD, "bilinmeyen metot: ${req.method}") },
     /** Ekran yayını kurulu mu (`screen.*` yetenekleri). */
     private val screen: Boolean = false,
+    /** Günlükteki kumanda adı. */
+    private val clientName: (ConnectionContext) -> String = { it.clientId ?: "?" },
 ) : Router {
     /** `audio.mute` öncesi medya seviyesi. */
     @Volatile
@@ -90,7 +92,7 @@ class DeviceRouter(
                 permitted { platform.setRingerMode(m) }
                 ringerJson(platform.ringerMode())
             }
-            "clipboard.set" -> setClipboard(p)
+            "clipboard.set" -> setClipboard(p, clientName(conn))
             "clipboard.get" -> throw RpcException(
                 ErrorCodes.UNAVAILABLE, "Android, arka plandaki uygulamaya panoyu okutmaz", reason("unsupported"),
             )
@@ -115,7 +117,7 @@ class DeviceRouter(
         return EMPTY
     }
 
-    private fun setClipboard(p: JsonObject?): JsonElement {
+    private fun setClipboard(p: JsonObject?, by: String): JsonElement {
         if (!platform.permissions().clipboard) {
             throw RpcException(ErrorCodes.PERMISSION_DENIED, "Pano paylaşımı bu telefonda kapalı", reason("clipboard_not_allowed"))
         }
@@ -125,7 +127,7 @@ class DeviceRouter(
         }
         val sensitive = p.optBool("sensitive") ?: false
         try {
-            platform.setClipboard(text, sensitive)
+            platform.setClipboard(text, sensitive, by)
         } catch (e: RuntimeException) {
             throw RpcException(ErrorCodes.UNAVAILABLE, "Panoya yazılamadı (${e.javaClass.simpleName})")
         }

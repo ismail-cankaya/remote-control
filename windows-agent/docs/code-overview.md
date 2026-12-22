@@ -363,3 +363,4 @@
 | 2026-12-22 | Faz 10 / inceleme | Okunamayan kaynağın son listesi korunur; açık sorusu olan pencereye ikinci `WM_CLOSE` gönderilmez; `shellcom.AllowForeground`; pencere listesinde tek sıra |
 | 2026-12-22 | Faz 11 / Task 2 | Yeni `internal/clipboard`; `helper.WithClipboard`, `rc-session` bağlantısı |
 | 2026-12-22 | Faz 11 / Task 3 | `clipboard.get`/`set`, `clipboard.read`/`write` yetenekleri, `allowClipboard` ayarı; ayar değişince `device.capabilitiesChanged` |
+| 2026-12-22 | Faz 11 / inceleme | Büyük istek yardımcı bağlantısını kapatmaz (`ErrFrameTooLarge`); pano: süresi geçen yazma yapılmaz, donmuş sahibin panosu açılmaz; yetenek yayını `capsDirty` ile `WatchCapabilities`'te |

@@ -1808,7 +1808,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get clipboardHintSendOnly =>
-      'Bu cihazda kopyaladığınız metni telefona gönderin. Android, telefonun panosunu uzaktan okutmaz';
+      'Bu cihazda kopyaladığınız metni telefona gönderin. Android panosunu uzaktan okutmaz; telefondaki metin için telefondaki uygulamadan Gönder\'e basın';
 
   @override
   String get clipboardSend => 'Gönder';
