@@ -99,6 +99,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   bool _full = false;
   bool _menu = false;
   bool _dialogOpen = false;
+  ModalRoute<Object?>? _elevationRoute;
   bool _autoShown = false;
   String? _banner;
 
@@ -183,10 +184,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     if (!_videoFocus.hasFocus) unawaited(_stopCapture());
   }
 
+  /// Üstte bir pencere var (parola, eşleştirme onayı): klavye onundur, karşıya tuş gitmez.
+  bool get _covered =>
+      _dialogOpen || !(ModalRoute.of(context)?.isCurrent ?? true);
+
   Future<void> _startCapture() async {
     final shell = _shell;
     if (shell == null || _android || _captured || _captureStarting) return;
-    if (_dialogOpen ||
+    if (_covered ||
         !_controllable(ref.read(screenSessionProvider(widget.deviceId)))) {
       return;
     }
@@ -261,7 +266,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     );
     if (_shell case final shell?) {
       unawaited(shell.setFullscreen(v));
-      if (v) {
+      if (v && !_covered) {
         _videoFocus.requestFocus();
         unawaited(_startCapture());
       }
@@ -372,6 +377,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    if (_covered && e is! KeyUpEvent) return KeyEventResult.ignored;
     if (_android) {
       // Telefonda klavye düzeni yok: yazdırılabilir karakter (Ctrl/Alt/Meta yokken) metin.
       final ch = e.character;
@@ -450,6 +456,19 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
   }
 
+  /// Görünümü kapatır. Üstünde başka pencere (eşleştirme onayı) varsa o açık kalır; yayınla
+  /// ilgili parola penceresi ise görünümle birlikte kapanır.
+  void _close(String? reason) {
+    final nav = Navigator.of(context);
+    if (_elevationRoute case final r? when r.isActive) nav.removeRoute(r);
+    final route = ModalRoute.of(context);
+    if (route == null || route.isCurrent) {
+      nav.pop(reason);
+    } else {
+      nav.removeRoute(route, reason);
+    }
+  }
+
   // --- onay ---
 
   Future<void> _askElevation(ElevationMethod method) async {
@@ -462,7 +481,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       context,
       method: method,
       elevate: (pw) => _n.elevate(password: pw),
+      onRoute: (r) => _elevationRoute = r,
     );
+    _elevationRoute = null;
     _dialogOpen = false;
     if (!mounted) return;
     if (!ok) _n.dismissElevation();
@@ -512,7 +533,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       }
       if (next.phase == ScreenPhase.stopped && !_popped) {
         _popped = true;
-        Navigator.of(context).pop(next.stopReason);
+        _close(next.stopReason);
       }
       final need = next.elevation;
       if (need != null && prev?.elevation == null && !_autoShown) {

@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"golang.org/x/sys/windows"
 )
 
 // exportTarget, "export-logs <yol>" komutunun hedefini denetler: tam yol ve .zip.
@@ -43,15 +45,36 @@ func exportWith(logDir, target string, write func(io.Writer, []logFile) error) e
 	if len(files) == 0 {
 		return errors.New("günlük dosyası yok")
 	}
-	f, err := os.OpenFile(target, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	f, err := createNew(target)
 	if err != nil {
 		return err
 	}
-	if err := errors.Join(write(f, files), f.Close()); err != nil {
-		_ = os.Remove(target) // yarım kalan dosya bu çağrıda oluşturuldu
-		return err
+	if err := write(f, files); err != nil {
+		return errors.Join(err, deleteOpen(f), f.Close())
 	}
-	return nil
+	return f.Close()
+}
+
+// createNew hedefi yalnız yoksa oluşturur. Silme hakkıyla açılır: yarım kalan dosya
+// [deleteOpen] ile yolundan değil tutamacından silinir.
+func createNew(path string) (*os.File, error) {
+	name, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return nil, err
+	}
+	h, err := windows.CreateFile(name, windows.GENERIC_WRITE|windows.DELETE, windows.FILE_SHARE_READ, nil,
+		windows.CREATE_NEW, windows.FILE_ATTRIBUTE_NORMAL|windows.FILE_FLAG_OPEN_REPARSE_POINT, 0)
+	if err != nil {
+		return nil, &os.PathError{Op: "create", Path: path, Err: err}
+	}
+	return os.NewFile(uintptr(h), path), nil
+}
+
+// deleteOpen açık dosyayı kapanınca silinecek diye işaretler. Yönetici haklarıyla yol üzerinden
+// silmek güvenli değildir: üst klasör bu arada başka yere bağlanmışsa oradaki dosya silinir.
+func deleteOpen(f *os.File) error {
+	del := byte(1) // FILE_DISPOSITION_INFO.DeleteFile
+	return windows.SetFileInformationByHandle(windows.Handle(f.Fd()), windows.FileDispositionInfo, &del, 1)
 }
 
 // findLogs yalnız klasörün kendisindeki normal *.log dosyalarını döner; bağlantılar atlanır.

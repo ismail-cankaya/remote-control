@@ -26,7 +26,7 @@ void main() {
           pairedAgentStoreProvider.overrideWithValue(FakeStore()),
           agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
           if (!phone) desktopShellProvider.overrideWithValue(shell),
-          folderPickerProvider.overrideWithValue(() async => folder),
+          folderPickerProvider.overrideWithValue((_) async => folder),
           clientDescriptionProvider.overrideWithValue(
             ClientDescription(
               name: 'x',

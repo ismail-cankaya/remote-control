@@ -85,23 +85,76 @@ void main() {
       ('kayıt yok', () async => null),
       ('bozuk JSON', () async => '{bozuk'),
       ('liste', () async => '[]'),
-      ('depo hatası', () async => throw StateError('x')),
-      ('anında hata', () => throw StateError('x')),
     ]) {
       test('$name → varsayılan', () async {
         expect(await loadAppPrefs(_Reader(f)), const AppPrefs());
       });
     }
-    testWidgets('depo yanıt vermiyorsa 2 sn sonra varsayılan', (t) async {
-      AppPrefs? got;
+    for (final (name, f) in <(String, Future<String?> Function())>[
+      ('depo hatası', () async => throw StateError('x')),
+      ('anında hata', () => throw StateError('x')),
+    ]) {
+      test('$name → okunamadı', () async {
+        expect(await loadAppPrefs(_Reader(f)), isNull);
+      });
+    }
+    testWidgets('depo yanıt vermiyorsa 2 sn sonra okunamadı', (t) async {
+      AppPrefs? got = _full;
       unawaited(
         loadAppPrefs(_Reader(() => Completer<String?>().future))
             .then((p) => got = p),
       );
       await t.pump(const Duration(milliseconds: 1900));
-      expect(got, isNull);
+      expect(got, _full);
       await t.pump(const Duration(milliseconds: 200));
-      expect(got, const AppPrefs());
+      expect(got, isNull);
+    });
+  });
+
+  group('açılışta okunamayan kayıt', () {
+    (ProviderContainer, FakePrefsStore) make(FakePrefsStore store) {
+      final c = ProviderContainer(
+        overrides: [
+          initialAppPrefsProvider.overrideWithValue(null),
+          appPrefsStoreProvider.overrideWithValue(store),
+        ],
+      );
+      addTearDown(c.dispose);
+      return (c, store);
+    }
+
+    test('geç gelen kayıt uygulanır; ilk değişiklik onu silmez', () async {
+      final (c, store) = make(FakePrefsStore(jsonEncode(_full.toJson())));
+      expect(c.read(appPrefsProvider), const AppPrefs());
+      await c
+          .read(appPrefsProvider.notifier)
+          .change((p) => p.copyWith(lastDeviceId: () => 'yeni'));
+      final want = _full.copyWith(lastDeviceId: () => 'yeni');
+      expect(store.last, want);
+      expect(c.read(appPrefsProvider), want);
+    });
+
+    test('kayıt hiç açılamıyorsa yeni kayıt yazılır', () async {
+      final (c, store) = make(_BrokenRead());
+      await c
+          .read(appPrefsProvider.notifier)
+          .change((p) => p.copyWith(theme: RcThemeId.night));
+      expect(store.last.theme, RcThemeId.night);
+    });
+
+    testWidgets('depo hiç yanıt vermiyorsa üzerine yazılmaz', (t) async {
+      final (c, store) = make(_HungRead());
+      Object? error;
+      unawaited(
+        c
+            .read(appPrefsProvider.notifier)
+            .change((p) => p.copyWith(theme: RcThemeId.night))
+            .then<void>((_) {}, onError: (Object e) => error = e),
+      );
+      await t.pump(const Duration(seconds: 11));
+      await t.pump(const Duration(seconds: 11));
+      expect(error, isA<TimeoutException>());
+      expect(store.writes, isEmpty);
     });
   });
 
@@ -166,4 +219,14 @@ void main() {
       expect(store.last, c.read(appPrefsProvider));
     });
   });
+}
+
+class _BrokenRead extends FakePrefsStore {
+  @override
+  Future<String?> read() async => throw StateError('anahtar yok');
+}
+
+class _HungRead extends FakePrefsStore {
+  @override
+  Future<String?> read() => Completer<String?>().future;
 }

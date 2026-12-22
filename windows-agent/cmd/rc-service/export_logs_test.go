@@ -138,6 +138,35 @@ func TestExportLogsFailureLeavesNothing(t *testing.T) {
 	}
 }
 
+func TestExportLogsCleanupStaysInFolder(t *testing.T) {
+	// Yazma sürerken üst klasör değiştirilirse aynı adlı başka dosya silinmez.
+	base, logs := t.TempDir(), t.TempDir()
+	writeFile(t, filepath.Join(logs, "service.log"), "x")
+	dir, moved := filepath.Join(base, "d"), filepath.Join(base, "eski")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(dir, "g.zip")
+	swapped := false
+	broken := func(io.Writer, []logFile) error {
+		if os.Rename(dir, moved) == nil {
+			swapped = true
+			writeFile(t, target, "başkasının dosyası")
+		}
+		return io.ErrShortWrite
+	}
+	if err := exportWith(logs, target, broken); err == nil {
+		t.Fatal("yazma hatası dönmedi")
+	}
+	if !swapped {
+		t.Skip("açık dosyanın klasörü taşınamadı")
+	}
+	if b, _ := os.ReadFile(target); string(b) != "başkasının dosyası" {
+		t.Fatalf("başka dosya silindi: %q", b)
+	}
+	// Taşınan yarım zip'in silindiğine bakılmaz: Wine, tutamaçla silmeyi de eski yoldan yapar.
+}
+
 func TestExportTarget(t *testing.T) {
 	dir := t.TempDir()
 	if _, err := exportTarget([]string{"export-logs"}); err == nil || !strings.Contains(err.Error(), "kullanım") {

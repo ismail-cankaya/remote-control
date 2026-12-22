@@ -224,3 +224,4 @@
 | 2026-12-22 | Faz 9 / Task 9 | `network.metered` kanalı, `meteredProvider` ve `localPortProvider` override'ları |
 | 2026-12-22 | Faz 9 / Task 11 | `AgentStatusRow`, `AgentAccessRows`, `ScreenShareSettingsGroup`; ajan durumu provider olarak |
 | 2026-12-22 | Faz 9 / Task 13 | `PermissionsScreen` ortak ayar satırlarıyla |
+| 2026-12-22 | Faz 9 / Task 14 | Sürüm 0.9.0 |

@@ -24,13 +24,17 @@ Future<(bool, String?)> showElevationDialog(
   BuildContext context, {
   required ElevationMethod method,
   required Future<void> Function(String? password) elevate,
+  void Function(ModalRoute<Object?> route)? onRoute,
 }) async {
   final r = await showDialog<(bool, String?)>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => method == ElevationMethod.prompt
-        ? _PromptDialog(elevate: elevate)
-        : _PasswordDialog(elevate: elevate),
+    builder: (c) {
+      if (ModalRoute.of(c) case final r?) onRoute?.call(r);
+      return method == ElevationMethod.prompt
+          ? _PromptDialog(elevate: elevate)
+          : _PasswordDialog(elevate: elevate);
+    },
   );
   return r ?? (false, null);
 }

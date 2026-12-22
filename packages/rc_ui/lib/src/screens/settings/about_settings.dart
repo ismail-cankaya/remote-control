@@ -108,11 +108,21 @@ class _LogExportRowState extends ConsumerState<_LogExportRow> {
     final l10n = RcLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final shell = ref.read(desktopShellProvider)!;
-    final dir = await ref.read(folderPickerProvider)();
-    if (dir == null || !mounted) return;
+    setState(() => _busy = true); // pencere açıkken ikinci kez başlatılmasın
+    final String? dir;
+    try {
+      dir = await ref.read(folderPickerProvider)(l10n.pickFolder);
+    } catch (_) {
+      if (mounted) setState(() => _busy = false);
+      rethrow;
+    }
+    if (!mounted) return;
+    if (dir == null) {
+      setState(() => _busy = false);
+      return;
+    }
     final sep = dir.endsWith(r'\') ? '' : r'\';
     final path = '$dir$sep${_name(DateTime.now())}';
-    setState(() => _busy = true);
     final result = await shell.exportLogs(path);
     if (mounted) {
       setState(() {

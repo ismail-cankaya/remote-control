@@ -34,6 +34,9 @@ class AudioSection extends ConsumerWidget {
       );
     }
     final session = ref.read(agentSessionProvider(deviceId)).requireValue;
+    // Genel bakış aynı değeri gösterir ve bu bölüm yeniden açılınca ondan başlar.
+    final container = ProviderScope.containerOf(context, listen: false);
+    void refresh() => container.invalidate(audioProvider(deviceId));
     return PanelSection(
       title: l10n.audioSection,
       children: [
@@ -42,8 +45,15 @@ class AudioSection extends ConsumerWidget {
             AsyncData(:final value) => _VolumeControl(
               key: ValueKey(deviceId),
               initial: value,
-              onVolume: (v) => runAction(context, () => session.setVolume(v)),
-              onMuted: (m) => session.setMuted(m),
+              onVolume: (v) => runAction(context, () async {
+                await session.setVolume(v);
+                refresh();
+              }),
+              onMuted: (m) async {
+                final s = await session.setMuted(m);
+                refresh();
+                return s;
+              },
             ),
             AsyncError() => ListTile(
               enabled: false,

@@ -19,9 +19,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get devicesEmpty => 'Henüz eşleşmiş cihaz yok';
 
   @override
-  String get pairedSection => 'Eşleşmiş cihazlar';
-
-  @override
   String get discoveredSection => 'Ağda bulunanlar';
 
   @override
@@ -202,9 +199,6 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
-  String get panelGeneralTab => 'Genel';
-
-  @override
   String get panelProcessesTab => 'İşlemler';
 
   @override
@@ -340,9 +334,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get memoryLabel => 'Bellek';
 
   @override
-  String get networkLabel => 'Ağ';
-
-  @override
   String get uptimeLabel => 'Açık kalma süresi';
 
   @override
@@ -469,12 +460,6 @@ class RcLocalizationsTr extends RcLocalizations {
       'Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
 
   @override
-  String get menuTooltip => 'Menü';
-
-  @override
-  String get clientNameMenu => 'Bu cihazın adı';
-
-  @override
   String get clientNameHint =>
       'PC\'deki eşleşmiş cihazlar listesinde bu adla görünür.';
 
@@ -535,12 +520,6 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get filesSortDate => 'Tarihe göre';
-
-  @override
-  String get filesOptions => 'Seçenekler';
-
-  @override
-  String get filesShowHidden => 'Gizli dosyaları göster';
 
   @override
   String get filesNewFolder => 'Yeni klasör';
@@ -1635,7 +1614,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get logExportFailed =>
-      'Günlük dışa aktarılamadı. Seçtiğiniz klasöre yazılabildiğinden emin olun.';
+      'Günlük dışa aktarılamadı. Bu PC\'de yazılabilen bir klasör seçin; ağ sürücüsüne kaydedilemez.';
 
   @override
   String get showInFolder => 'Klasörde göster';
@@ -1720,4 +1699,7 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get helpPermissions3 =>
       'Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.';
+
+  @override
+  String get pickFolder => 'Klasör seçin';
 }

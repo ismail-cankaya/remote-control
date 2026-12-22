@@ -9,10 +9,13 @@ import '../../widgets/settings_group.dart';
 import '../client_name_dialog.dart';
 import 'look_settings.dart';
 
-/// Klasör seçme penceresi; seçilmezse null.
-final folderPickerProvider = Provider<Future<String?> Function()>(
+/// Verilen başlıkla klasör seçme penceresi; seçilmezse null.
+final folderPickerProvider = Provider<Future<String?> Function(String title)>(
   (ref) =>
-      () async => (await FilePicker.pickDirectory())?.toFilePath(),
+      (title) async => (await FilePicker.pickDirectory(
+        dialogTitle: title,
+        windowsOptions: const WindowsOptions(lockParentWindow: true),
+      ))?.toFilePath(),
 );
 
 /// Ayarlar → Uygulama: ad, açılış sayfası, indirme klasörü (PC), sıralama.
@@ -58,7 +61,9 @@ class AppSettings extends ConsumerWidget {
                 subtitle: l10n.downloadDirSubtitle,
                 value: p.downloadDir ?? l10n.downloadDirDefault,
                 onTap: () async {
-                  final dir = await ref.read(folderPickerProvider)();
+                  final dir = await ref.read(folderPickerProvider)(
+                    l10n.pickFolder,
+                  );
                   if (dir == null || !context.mounted) return;
                   await savePref(
                     context,

@@ -289,6 +289,11 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
 
   final _handles = <int, TransferHandle>{};
   final _autoTimers = <int, Timer>{};
+
+  /// Mobil veriye geçildiği için durdurulan, henüz bitmemiş tutamaçlar.
+  final _held = <int>{};
+  Timer? _netTimer;
+  var _netChecking = false;
   var _nextId = 1;
 
   @override
@@ -300,6 +305,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       for (final t in _autoTimers.values) {
         t.cancel();
       }
+      _netTimer?.cancel();
     });
     return const [];
   }
@@ -425,6 +431,47 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     _resume(id, auto: true);
   }
 
+  /// Ağ, aktarım sürerken Wi‑Fi'den mobil veriye geçebilir ve bağlantı (ör. VPN üzerinden)
+  /// kopmayabilir. Onaysız aktarım sürdükçe ya da mobil veri yüzünden bekledikçe ağ türüne
+  /// aralıklarla bakılır: ölçülüyse durdurulur, değilse bekleyen sürdürülür.
+  bool _watched(TransferItem t) =>
+      (t.status == TransferStatus.running && !t.mobileOk) ||
+      (t.interrupted && t.error is MobileDataHold && !t.autoResumed);
+
+  void _watchNetwork() {
+    if (_netTimer != null || !state.any(_watched)) return;
+    _netTimer = Timer.periodic(
+      ref.read(transferNetworkCheckProvider),
+      (_) => unawaited(_checkNetwork()),
+    );
+  }
+
+  Future<void> _checkNetwork() async {
+    if (_netChecking) return;
+    if (!state.any(_watched)) {
+      _netTimer?.cancel();
+      _netTimer = null;
+      return;
+    }
+    _netChecking = true;
+    final bool hold;
+    try {
+      hold = await ref.read(mobileDataAskProvider)();
+    } finally {
+      _netChecking = false;
+    }
+    if (!ref.mounted) return;
+    for (final t in state.where(_watched).toList()) {
+      if (t.status == TransferStatus.running) {
+        final h = _handles[t.id];
+        if (hold && h != null && _held.add(t.id)) h.cancel();
+      } else if (!hold &&
+          !ref.read(linkStatusProvider(t.deviceId)).reconnecting) {
+        _resume(t.id, auto: true);
+      }
+    }
+  }
+
   void _resume(int id, {required bool auto, bool mobileOk = false}) {
     final t = _get(id);
     if (t == null ||
@@ -537,6 +584,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       _set(t.id, (t) => t.copyWith(status: TransferStatus.running));
       unawaited(_run(t.id));
     }
+    _watchNetwork();
   }
 
   Future<void> _run(int id) async {
@@ -558,6 +606,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
               error: const MobileDataHold(),
             ),
           );
+          _watchNetwork();
           return;
         }
       }
@@ -610,6 +659,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
             (x) => x.copyWith(
               status: TransferStatus.paused,
               etag: r.etag ?? h!.currentEtag,
+              error: _held.contains(id) ? const MobileDataHold() : null,
             ),
           );
         } else {
@@ -647,14 +697,19 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
             conflict: true,
             error: e,
           ),
-          RcConnectionClosedException() || RcUnreachableException() =>
-            x.copyWith(status: TransferStatus.paused, etag: etag, error: e),
+          RcConnectionClosedException() ||
+          RcUnreachableException() => x.copyWith(
+            status: TransferStatus.paused,
+            etag: etag,
+            error: _held.contains(id) ? const MobileDataHold() : e,
+          ),
           _ => x.copyWith(status: TransferStatus.failed, etag: etag, error: e),
         },
       );
       _scheduleAutoResume(id);
     } finally {
       _handles.remove(id);
+      _held.remove(id);
       if (ref.mounted) _pump();
     }
   }
@@ -664,6 +719,11 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
 /// önceki beklemesi (testlerde kısaltılır).
 final transferAutoResumeDelayProvider = Provider<Duration>(
   (ref) => const Duration(seconds: 2),
+);
+
+/// Aktarım sürerken ağ türüne bakma aralığı (testlerde kısaltılır).
+final transferNetworkCheckProvider = Provider<Duration>(
+  (ref) => const Duration(seconds: 5),
 );
 
 final transfersProvider =

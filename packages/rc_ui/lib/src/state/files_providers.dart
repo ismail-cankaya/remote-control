@@ -40,8 +40,14 @@ class ShowHiddenNotifier extends AsyncNotifier<bool> {
   Future<bool> build() => ref.read(filePrefsStoreProvider).showHidden(deviceId);
 
   Future<void> set(bool value) async {
+    final old = state;
     state = AsyncData(value);
-    await ref.read(filePrefsStoreProvider).setShowHidden(deviceId, value);
+    try {
+      await ref.read(filePrefsStoreProvider).setShowHidden(deviceId, value);
+    } catch (_) {
+      if (ref.mounted) state = old;
+      rethrow;
+    }
   }
 }
 

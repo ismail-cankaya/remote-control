@@ -109,12 +109,6 @@ abstract class RcLocalizations {
   /// **'Henüz eşleşmiş cihaz yok'**
   String get devicesEmpty;
 
-  /// Cihazlar ekranında eşleşmiş cihazlar bölümü
-  ///
-  /// In tr, this message translates to:
-  /// **'Eşleşmiş cihazlar'**
-  String get pairedSection;
-
   /// Yerel ağda mDNS ile bulunan, henüz eşleşmemiş cihazlar
   ///
   /// In tr, this message translates to:
@@ -427,12 +421,6 @@ abstract class RcLocalizations {
   /// **'Son görülme: {time}'**
   String lastSeen(String time);
 
-  /// Cihaz panelinin genel sekmesi
-  ///
-  /// In tr, this message translates to:
-  /// **'Genel'**
-  String get panelGeneralTab;
-
   /// Cihaz panelinin işlemler sekmesi
   ///
   /// In tr, this message translates to:
@@ -691,12 +679,6 @@ abstract class RcLocalizations {
   /// **'Bellek'**
   String get memoryLabel;
 
-  /// Ağ kartı
-  ///
-  /// In tr, this message translates to:
-  /// **'Ağ'**
-  String get networkLabel;
-
   /// Bilgisayarın açık kaldığı süre
   ///
   /// In tr, this message translates to:
@@ -883,18 +865,6 @@ abstract class RcLocalizations {
   /// **'Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
   String get errProtocol;
 
-  /// Cihazlar ekranındaki menü düğmesi
-  ///
-  /// In tr, this message translates to:
-  /// **'Menü'**
-  String get menuTooltip;
-
-  /// Kumandanın PC'de görünen adını değiştirme menüsü
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu cihazın adı'**
-  String get clientNameMenu;
-
   /// Kumanda adı alanının açıklaması
   ///
   /// In tr, this message translates to:
@@ -1008,18 +978,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Tarihe göre'**
   String get filesSortDate;
-
-  /// Dosyalar seçenek menüsü
-  ///
-  /// In tr, this message translates to:
-  /// **'Seçenekler'**
-  String get filesOptions;
-
-  /// Gizli dosyaları gösterme seçeneği
-  ///
-  /// In tr, this message translates to:
-  /// **'Gizli dosyaları göster'**
-  String get filesShowHidden;
 
   /// Yeni klasör düğmesi ve penceresi
   ///
@@ -2998,7 +2956,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Hakkında
   ///
   /// In tr, this message translates to:
-  /// **'Günlük dışa aktarılamadı. Seçtiğiniz klasöre yazılabildiğinden emin olun.'**
+  /// **'Günlük dışa aktarılamadı. Bu PC\'de yazılabilen bir klasör seçin; ağ sürücüsüne kaydedilemez.'**
   String get logExportFailed;
 
   /// Ayarlar - Hakkında
@@ -3138,6 +3096,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.'**
   String get helpPermissions3;
+
+  /// Klasör seçme penceresinin başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör seçin'**
+  String get pickFolder;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

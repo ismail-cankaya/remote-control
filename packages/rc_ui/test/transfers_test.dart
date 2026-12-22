@@ -397,6 +397,9 @@ void main() {
           transferAutoResumeDelayProvider.overrideWithValue(
             const Duration(milliseconds: 20),
           ),
+          transferNetworkCheckProvider.overrideWithValue(
+            const Duration(milliseconds: 10),
+          ),
         ],
       );
       addTearDown(c4.dispose);
@@ -427,6 +430,24 @@ void main() {
         expect(item4(id).status, TransferStatus.running);
       },
     );
+
+    test('süren aktarım mobil veriye geçince durur, Wi-Fi\'de sürer', () async {
+      // VPN üzerinden bağlantı ağ değişince kopmayabilir.
+      metered = () async => false;
+      final id = n4().download(pc, r'C:\a.txt', entry);
+      final ok = n4().download(pc, r'C:\b.txt', entry, mobileOk: true);
+      await wait();
+      expect(item4(id).status, TransferStatus.running);
+      metered = () async => true;
+      await wait();
+      expect(item4(id).status, TransferStatus.paused);
+      expect(item4(id).error, isA<MobileDataHold>());
+      expect(item4(ok).status, TransferStatus.running);
+      metered = () async => false;
+      await wait();
+      expect(item4(id).status, TransferStatus.running);
+      expect(gw.handles, hasLength(3));
+    });
 
     test('sıradakiler ağ değişince mobil veride başlamaz', () async {
       metered = () async => false;

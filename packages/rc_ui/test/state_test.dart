@@ -164,7 +164,7 @@ void main() {
       for (final a in store.agents.single.addresses) {
         await n.removeAddress('pc-1', a);
       }
-      expect(store.agents.single.addresses, [ip(4)]);
+      expect(store.agents.single.addresses, [ip(1)]);
     });
 
     test('oturum açılınca tür bir kez kaydedilir', () async {

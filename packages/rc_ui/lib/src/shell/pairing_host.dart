@@ -51,7 +51,7 @@ class PairingHost extends ConsumerStatefulWidget {
 class _PairingHostState extends ConsumerState<PairingHost> {
   StreamSubscription<RcEvent>? _events;
   AdminGateway? _subscribed;
-  NavigatorState? _sasDialog; // açık SAS penceresinin navigator'ı
+  ModalRoute<Object?>? _sasDialog; // açık SAS penceresi
 
   @override
   void initState() {
@@ -79,8 +79,10 @@ class _PairingHostState extends ConsumerState<PairingHost> {
           ?.showSnackBar(SnackBar(content: Text(text)));
 
   void _closeSasDialog() {
-    _sasDialog?.pop();
+    final r = _sasDialog;
     _sasDialog = null;
+    // Üstünde başka pencere olabilir: yalnız SAS penceresi kapanır.
+    if (r != null && r.isActive) r.navigator?.removeRoute(r);
   }
 
   Future<void> _onEvent(AdminGateway gw, RcEvent e) async {
@@ -118,7 +120,7 @@ class _PairingHostState extends ConsumerState<PairingHost> {
       context: context,
       barrierDismissible: false,
       builder: (c) {
-        _sasDialog = Navigator.of(c);
+        _sasDialog = ModalRoute.of(c);
         void close(bool approve) {
           _sasDialog = null;
           Navigator.of(c).pop(approve);
