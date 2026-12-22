@@ -130,6 +130,29 @@ class _Admin implements AdminGateway {
 }
 
 void main() {
+  testWidgets('kayıtlı mod ve tema ilk karede uygulanır', (t) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          initialAppPrefsProvider.overrideWithValue(
+            const AppPrefs(mode: ThemeMode.dark, theme: RcThemeId.forest),
+          ),
+          pairedAgentStoreProvider.overrideWithValue(_Store()),
+          agentDiscoveryProvider.overrideWithValue(_Discovery()),
+        ],
+        child: const RcMobileApp(),
+      ),
+    );
+    expect(
+      t.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    expect(
+      Theme.of(t.element(find.byType(Scaffold).first)).scaffoldBackgroundColor,
+      rcPalette(RcThemeId.forest, Brightness.dark).ground,
+    );
+  });
+
   testWidgets('app opens devices screen inside ProviderScope', (t) async {
     await t.pumpWidget(
       ProviderScope(

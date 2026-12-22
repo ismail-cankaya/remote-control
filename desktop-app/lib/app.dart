@@ -18,15 +18,7 @@ class RcDesktopApp extends StatelessWidget {
   const RcDesktopApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    onGenerateTitle: (context) => RcLocalizations.of(context).appTitle,
-    locale: const Locale('tr'),
-    localizationsDelegates: RcLocalizations.localizationsDelegates,
-    supportedLocales: RcLocalizations.supportedLocales,
-    theme: buildRcTheme(Brightness.light),
-    darkTheme: buildRcTheme(Brightness.dark),
-    home: const _Shell(),
-  );
+  Widget build(BuildContext context) => const RcApp(home: _Shell());
 }
 
 /// Sol gezinme: "Cihazlar" (bu PC'den başka cihazları kontrol) ve "Bu cihaz" (bu PC'nin ajanı).

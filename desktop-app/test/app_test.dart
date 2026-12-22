@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_desktop/app.dart';
 import 'package:rc_desktop/download_sink_windows.dart';
@@ -52,6 +53,29 @@ class _Discovery implements AgentDiscovery {
 }
 
 void main() {
+  testWidgets('kayıtlı mod ve tema ilk karede uygulanır', (t) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          initialAppPrefsProvider.overrideWithValue(
+            const AppPrefs(mode: ThemeMode.dark, theme: RcThemeId.forest),
+          ),
+          pairedAgentStoreProvider.overrideWithValue(_Store()),
+          agentDiscoveryProvider.overrideWithValue(_Discovery()),
+        ],
+        child: const RcDesktopApp(),
+      ),
+    );
+    expect(
+      t.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    expect(
+      Theme.of(t.element(find.byType(Scaffold).first)).scaffoldBackgroundColor,
+      rcPalette(RcThemeId.forest, Brightness.dark).ground,
+    );
+  });
+
   testWidgets(
     'uygulama Cihazlar ekranıyla açılır, Bu cihaz sekmesine geçilir',
     (t) async {

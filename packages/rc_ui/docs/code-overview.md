@@ -160,3 +160,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 8 / Task 9 | `localDeviceIdProvider`: PC, bulunan cihazlarda kendini listelemez; eşleşmiş kendi PC'sinde "Yayını başlat" kapalıdır |
 | 2026-12-22 | Faz 8 / inceleme | PC tam ekranında görüntü yokken üst çubuk hep açık; dokunmatik yüzey kaydırması (`PointerPanZoom`) tekerleğe çevrilir; yakalama başlarken basılı değiştiriciler yeniden gönderilir |
 | 2026-12-22 | Faz 9 / Task 1 | Beş temalı `RcColors`/`rcPalette`, `buildRcTheme(mod, tema)`, gömülü Manrope ve lisans kaydı |
+| 2026-12-22 | Faz 9 / Task 2 | `AppPrefs` (tek JSON kaydı `rc.appPrefs.v1`), `loadAppPrefs` (bozuk/yanıtsız depoda varsayılan), `appPrefsProvider.change` (sıralı yazma, hatada geri alma); ortak kök `RcApp` ve `runRcApp` |

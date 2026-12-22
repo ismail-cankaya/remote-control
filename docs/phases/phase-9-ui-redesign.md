@@ -120,14 +120,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `initialAppPrefsProvider` (`Provider<AppPrefs>`; `main` override eder, varsayılan `AppPrefs()`), `appPrefsStoreProvider`
 - `appPrefsProvider`: `NotifierProvider<AppPrefsNotifier, AppPrefs>`; `Future<void> change(AppPrefs Function(AppPrefs) f)`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - her alan `toJson` → `fromJson` sonrası aynı; bilinmeyen anahtar yok sayılır; tek alan bozuksa yalnız o alan varsayılana döner
   - `loadAppPrefs`: kayıt yok, `"{bozuk"`, `read` hata atıyor, `read` hiç bitmiyor (sahte saat, 2 sn) → `AppPrefs()`
   - `change` durumu hemen değiştirir; `write` hata atarsa durum eski değere döner ve hata çağırana ulaşır
   - art arda iki `change` sırayla yazılır; son yazılan JSON iki değişikliği de içerir
   - iki uygulamada: tercih `mode: dark, theme: forest` iken `MaterialApp.themeMode == ThemeMode.dark` ve zemin Orman karanlık
-- [ ] **Step 2:** FAIL → uygulama. `main`: `WidgetsFlutterBinding.ensureInitialized()`, `loadAppPrefs`, sonra `runApp`; böylece ilk karede yanlış tema görünmez.
-- [ ] **Step 3:** Tam Dart doğrulaması → PASS. Commit `feat(rc_ui): kumanda tercihleri ve tema seçiminin saklanması`
+- [x] **Step 2:** FAIL → uygulama. `main`: `WidgetsFlutterBinding.ensureInitialized()`, `loadAppPrefs`, sonra `runApp`; böylece ilk karede yanlış tema görünmez.
+- [x] **Step 3:** Tam Dart doğrulaması → PASS. Commit `feat(rc_ui): kumanda tercihleri ve tema seçiminin saklanması`
 
 ### Task 3: Cihaz kaydı ve ağ durumu
 **Files:** Modify `packages/rc_core/lib/src/client/paired_agent.dart`, `packages/rc_ui/lib/src/state/{providers,panel_providers}.dart`; Test `packages/rc_core/test/client/paired_agent_test.dart` (yoksa oluşturulur), `packages/rc_ui/test/state_test.dart`
