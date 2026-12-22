@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../screens/this_device/admin_gateway.dart';
 import '../version.dart';
 import 'agent_discovery.dart';
 import 'agent_gateway.dart';
@@ -164,7 +165,17 @@ final _allDiscoveredProvider = StreamProvider<List<DiscoveredAgent>>(
   (ref) => ref.watch(agentDiscoveryProvider).watch(),
 );
 
-/// Ağda bulunan ama henüz eşleşmemiş ajanlar.
+/// Bu cihazda çalışan ajanın kimliği; servis yoksa, eskiyse ya da telefondaysa null.
+final localDeviceIdProvider = FutureProvider<String?>((ref) async {
+  try {
+    final gw = await ref.watch(adminGatewayProvider.future);
+    return (await gw.settings())?.deviceId;
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Ağda bulunan ama henüz eşleşmemiş ajanlar; bu cihazın kendisi listelenmez (ADR-0035).
 final discoveredAgentsProvider = Provider<List<DiscoveredAgent>>((ref) {
   final all = ref.watch(_allDiscoveredProvider).value ?? const [];
   final paired = {
@@ -172,8 +183,9 @@ final discoveredAgentsProvider = Provider<List<DiscoveredAgent>>((ref) {
         in ref.watch(pairedAgentsProvider).value ?? const <PairedAgent>[])
       a.deviceId,
   };
+  final local = ref.watch(localDeviceIdProvider).value;
   return [
     for (final a in all)
-      if (!paired.contains(a.deviceId)) a,
+      if (a.deviceId != local && !paired.contains(a.deviceId)) a,
   ];
 });

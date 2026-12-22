@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
+import 'fake_admin.dart';
 import 'fakes.dart';
 
 Capabilities screenCaps({bool view = true}) => Capabilities(
@@ -28,7 +29,11 @@ void main() {
   late FakeAgentSession session;
   late FakeScreenPeer peer;
 
-  Future<void> openPanel(WidgetTester t, {bool view = true}) async {
+  Future<void> openPanel(
+    WidgetTester t, {
+    bool view = true,
+    AdminGateway? admin,
+  }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -40,6 +45,7 @@ void main() {
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,
+        admin: admin,
       ),
     );
     await settle(t);
@@ -56,6 +62,30 @@ void main() {
   testWidgets('screen tab hidden without screen.view', (t) async {
     await openPanel(t, view: false);
     expect(find.text('Ekran'), findsNothing);
+  });
+
+  testWidgets("bu PC'nin kendi ekranı başlatılamaz", (t) async {
+    await openPanel(t, admin: adminOf('pc-1'));
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    expect(
+      find.text("Bu PC'nin kendi ekranı kontrol edilemez."),
+      findsOneWidget,
+    );
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    expect(session.screenCalls, isEmpty);
+    expect(find.byKey(const Key('fakeVideo')), findsNothing);
+  });
+
+  testWidgets('başka bir PC başlatılabilir', (t) async {
+    await openPanel(t, admin: adminOf('pc-2'));
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    expect(find.textContaining('kendi ekranı'), findsNothing);
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
   });
 
   testWidgets('start shows live view and stats', (t) async {

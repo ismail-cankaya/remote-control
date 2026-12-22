@@ -4,6 +4,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/panel_providers.dart';
+import '../state/providers.dart';
 import 'screen_session.dart';
 import 'screen_top_bar.dart';
 import 'screen_view_screen.dart';
@@ -53,6 +54,8 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
     final android =
         ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
         'android';
+    // Kendi ekranını kontrol sonsuz ayna ve klavye döngüsü olur (ADR-0035).
+    final self = ref.watch(localDeviceIdProvider).value == widget.deviceId;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -104,8 +107,12 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
         FilledButton.icon(
           icon: const Icon(Icons.cast),
           label: Text(l10n.screenStart),
-          onPressed: () => _start(monitors),
+          onPressed: self ? null : () => _start(monitors),
         ),
+        if (self) ...[
+          const SizedBox(height: 8),
+          Text(l10n.screenSelf, textAlign: TextAlign.center),
+        ],
         if (_lastStop != null) ...[
           const SizedBox(height: 16),
           Text(

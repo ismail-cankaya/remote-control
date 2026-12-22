@@ -87,3 +87,10 @@ class FakeAdmin implements AdminGateway {
     );
   }
 }
+
+/// Kimliği [deviceId] olan yerel ajan.
+FakeAdmin adminOf(String deviceId) => FakeAdmin()
+  ..settings_ = AgentSettings(
+    elevationMethod: ElevationMethod.password,
+    deviceId: deviceId,
+  );

@@ -1076,6 +1076,9 @@ class RcLocalizationsTr extends RcLocalizations {
       'Açıksa başka bir PC\'den yönetirken \"Ctrl+Alt+Del gönder\" çalışır. Bunun için bu PC\'nin Windows ilkesi (SoftwareSASGeneration) değiştirilir; kapatınca eski haline döner.';
 
   @override
+  String get screenSelf => 'Bu PC\'nin kendi ekranı kontrol edilemez.';
+
+  @override
   String get screenFullscreen => 'Tam ekran';
 
   @override

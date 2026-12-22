@@ -181,8 +181,8 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 
 **Interfaces — Produces:** `final localDeviceIdProvider = FutureProvider<String?>` (`adminGatewayProvider` → `settings()?.deviceId`; hata → null)
 
-- [ ] **Step 1:** Kırmızı testler: yerel kimlikteki ajan `discoveredAgentsProvider`'da yok, diğerleri var; servis yoksa liste değişmez; önceden eşleşmiş kendi PC'sinde "Yayını başlat" kapalı ve "Bu PC'nin kendi ekranı kontrol edilemez" yazar.
-- [ ] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): PC kendini listelemez ve kendi ekranını kontrol edemez`
+- [x] **Step 1:** Kırmızı testler: yerel kimlikteki ajan `discoveredAgentsProvider`'da yok, diğerleri var; servis yoksa liste değişmez; önceden eşleşmiş kendi PC'sinde "Yayını başlat" kapalı ve "Bu PC'nin kendi ekranı kontrol edilemez" yazar.
+- [x] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): PC kendini listelemez ve kendi ekranını kontrol edemez`
 
 ### Task 10: Kılavuz, sürüm ve doğrulama
 - [ ] **Step 1:** `docs/user-guide.md`: "Bir PC'den başka PC'yi kontrol" (iki PC'ye kurulum, eşleştirme, tıklayınca yakalama, sağ Ctrl, Ctrl+Alt+Del izni, Win+L ve Ctrl+Alt+Del'in yerelde kalması). Sürüm dört kaynakta `0.8.0`.

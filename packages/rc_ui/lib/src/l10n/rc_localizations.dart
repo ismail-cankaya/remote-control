@@ -1969,6 +1969,12 @@ abstract class RcLocalizations {
   /// **'Açıksa başka bir PC\'den yönetirken \"Ctrl+Alt+Del gönder\" çalışır. Bunun için bu PC\'nin Windows ilkesi (SoftwareSASGeneration) değiştirilir; kapatınca eski haline döner.'**
   String get allowSasHint;
 
+  /// No description provided for @screenSelf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu PC\'nin kendi ekranı kontrol edilemez.'**
+  String get screenSelf;
+
   /// Ekran görünümü: tam ekrana geç (sistem çubukları gizlenir)
   ///
   /// In tr, this message translates to:

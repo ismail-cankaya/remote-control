@@ -830,8 +830,10 @@ Widget app(
   UploadSource? uploadSource,
   ScreenPeer Function()? screenPeer,
   DesktopShell? desktopShell,
+  AdminGateway? admin,
 }) => ProviderScope(
   overrides: [
+    if (admin != null) adminGatewayProvider.overrideWith((_) => admin),
     if (desktopShell != null)
       desktopShellProvider.overrideWithValue(desktopShell),
     if (screenPeer != null)
