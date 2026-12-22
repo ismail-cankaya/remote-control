@@ -1,0 +1,117 @@
+# Faz 10 — Uygulamalar Menüsü
+
+| | |
+|---|---|
+| **Branch** | `phase-10-apps-menu` (Faz 9 `main`'e alındıktan sonra güncel `main`'den açılır) |
+| **Durum** | ⏳ Bekliyor — plan ve [ADR-0037](../adr/0037-apps-menu.md) kullanıcı onayında |
+| **Projeler** | `windows-agent`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
+
+## Amaç
+Telefondan ya da başka PC'den, Windows PC'deki açık pencereler arasında geçmek ve yüklü uygulama ile oyunları açmak.
+
+## Kabul Ölçütleri (faz sonu demo)
+- [ ] Uygulamalar bölümü telefonda ve PC'de kutu ve menü satırı olarak görünüyor; Android hedefinde görünmüyor.
+- [ ] Üstte açık pencereler var; dokununca PC'de o pencere öne geliyor (simge durumunda küçültülmüşse de).
+- [ ] Altta Başlat menüsü ve Store uygulamaları ile Steam ve Epic oyunları simgeleriyle listeleniyor; Türkçe harflerle aranabiliyor.
+- [ ] Listeden seçilen uygulama ve oyun PC'de açılıyor ve Açık bölümünde beliriyor.
+- [ ] Kapatma, kaydedilmemiş belgede uygulamanın kendi sorusunu çıkarıyor; iş kaybolmuyor. *(öneri)*
+- [ ] Yıldızlanan uygulamalar başta ve Genel bakış kutusunda; uygulama yeniden açılınca korunuyor. *(öneri)*
+- [ ] Oturum kapalıyken, yönetici penceresinde ve eski ajanda anlaşılır davranış var.
+
+## Kapsam Dışı
+Android'de uygulama açma, tarayıcı sekmeleri, pencere önizleme resmi, pencereyi taşıma ve boyutlandırma, komut veya argümanla çalıştırma, zorla kapatma (İşlemler'de var).
+
+## Faz Başında Karara Bağlanacaklar
+| Konu | Kaynak | Durum |
+|---|---|---|
+| Üstte açık pencereler ve geçiş, altta yüklü uygulama ve oyunlar | Kullanıcı, 2026-12-22 | ✅ Kullanıcının isteği |
+| "Sekmeler arası geçiş" = uygulama pencereleri arasında geçiş | Yorum | Onay bekliyor |
+| Önce yalnız Windows; normal kapatma; elle sabitleme | ADR-0037 §1, §7, §9 | Öneri, onay bekliyor |
+| Kaynaklar, protokol, güvenlik | [ADR-0037](../adr/0037-apps-menu.md) | Onay bekliyor |
+
+# Uygulama Planı
+
+**Global Constraints**
+- ADR-0037 onaylanmadan ve Faz 9 `main`'e alınmadan kod yazılmaz.
+- Yeni paket yok. Ağdan gelen değer hiçbir zaman yol, komut ya da argüman olarak kullanılmaz.
+- Metinler Türkçe ve ARB'de; renkler `RcColors`'tan; dokunma alanı ≥ 44 px, PC sık listesinde 32 px; durum yalnız renkle anlatılmaz.
+- Her görevin commit'i bu dosyadaki kutucuğu ve değişen projenin `docs/code-overview.md`'sini içerir. Push ve merge ayrıca onay ister.
+- "Tam doğrulama": dört Dart projesinde `flutter analyze` ve `flutter test`; `windows-agent`'ta `go vet ./...` ve `go test ./...`.
+
+**Review Focus**
+1. Kumanda listede olmayan ya da bozuk bir kimlik gönderirse hiçbir şey çalışmaz.
+2. Liste eskiyken pencere kapanıp tutamacı başka pencereye verilmişse yanlış pencere kapanmaz.
+3. Yavaş tarama veya yanıtsız uygulama yardımcıyı kilitlemez; ses, kilitleme ve ekran onayı çalışmayı sürdürür.
+4. Bozuk Steam ya da Epic dosyası yalnız o kaynağı düşürür.
+5. Kaldırılan uygulamanın sabitlemesi hata üretmez.
+
+## Protokol taslağı
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `app.list` | `{refresh?: bool}` | `{ready: bool, apps: [{id, name, source}]}` — `source`: `start` \| `steam` \| `epic`; ilk tarama sürüyorsa `ready: false` ve boş liste, kumanda 1 sn sonra yeniden sorar |
+| `app.icons` | `{ids: [..]}` (1–24) | `{icons: {<id>: <PNG, base64>}}` — 48 px; simgesi olmayan yazılmaz, yanıt 512 KiB'ı aşacaksa kalanlar yazılmaz |
+| `app.launch` | `{id}` | `{}` — açma isteği Windows'a verildi |
+| `window.list` | `{}` | `{windows: [{id, title, app, appId?, active, minimized}]}` |
+| `window.activate` | `{id}` | `{}` ya da `permission_denied` |
+| `window.close` | `{id}` | `{}` — kapatma istendi; pencere açık kalabilir |
+
+Sınırlar: en çok 2000 uygulama ve 200 pencere; ad ve başlık en çok 260 karakter; kimlik en çok 512. Bilinmeyen kimlik → `invalid_params`. Oturum yok → `unavailable`.
+
+---
+
+### Task 0: Hazırlık
+- [ ] **Step 1:** ADR-0037 ve plan onayı kaydedilir; Faz 9'un `main`'de olduğu doğrulanır; dal açılır; başlangıç doğrulaması kaydedilir. Commit `docs(phase-10): faz başladı`
+
+### Task 1: Gerçek PC'de deneme (kullanıcının bilgisayarı gerekir)
+Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı değiştirebilir.
+- [ ] **Step 1:** Küçük deneme programı `windows-agent/cmd/rc-appspike`: `shell:AppsFolder` listesi ve süresi, simge alma, Steam ve Epic listesi, bir uygulamayı açma, bir pencereyi öne getirme ve kapatma. Kullanıcı oturumunda, konsol önde değilken çalıştırılır.
+- [ ] **Step 2:** Ölçülür: liste süresi, eksik ve gereksiz kayıtlar, öne getirme başarısı (normal, küçültülmüş, tam ekran oyun, yönetici penceresi).
+- [ ] **Step 3:** Sonuçlar buraya ve ADR'ye yazılır. Öne getirme çalışmıyorsa çözüm kullanıcıya sorulur. Deneme programı silinir. Commit `docs(phase-10): uygulama listesi ve pencere geçişi denemesi`
+
+### Task 2: Protokol ve ortak istemci
+**Files:** Modify `protocol/README.md`, `packages/rc_core/lib/src/client/` (`pc_models`, `pc_client`, `Cap`); Test `rc_core/test/client/`
+- [ ] **Step 1:** Kırmızı testler: modeller eksik, fazla ve hatalı alanlarda; `ready: false`; bozuk base64 yalnız o simgeyi düşürür.
+- [ ] **Step 2:** Uygulama ve şartname (§5.11 `app.*`, §5.12 `window.*`, §8 yardımcı metotları). Commit `feat(rc_core): uygulama ve pencere istemcisi`
+
+### Task 3: Uygulama kaynakları (Go)
+**Files:** Create `windows-agent/internal/apps/` (`apps.go`, `steam.go`, `epic.go`, `start_windows.go`) ve testleri
+**Produces:** `type App struct { ID, Name, Source string }`; `type Source interface { List(ctx) ([]App, error); Launch(id string) error }`; `func Merge(lists ...[]App) []App`
+- [ ] **Step 1:** Kırmızı testler (örnek dosyalarla): Steam birden çok kütüphane, yarım kalmış kurulum, bozuk dosya, sayısal olmayan kimlik; Epic oyun ve eklenti ayrımı, eksik alan; birleştirmede yineleme, eleme kuralları, Türkçe sıralama; sınırlar.
+- [ ] **Step 2:** Uygulama. Kabuk çağrıları kendi COM iş parçacığında çalışır; dosyalar boyut sınırıyla okunur. Commit `feat(windows-agent): yüklü uygulama ve oyun listesi`
+
+### Task 4: Pencereler (Go)
+**Files:** Create `windows-agent/internal/winlist/` (`filter.go`, `winlist_windows.go`) ve testleri
+- [ ] **Step 1:** Kırmızı testler: süzme kuralı (gizli, araç penceresi, sahipli, başka masaüstünde gizlenmiş, başlıksız); kimlik biçimi; tutamaç aynı ama işlem farklıysa ret; yanıtsız pencerede beklenmez.
+- [ ] **Step 2:** Uygulama: listeleme, öne getirme (Task 1'de seçilen yöntem), `WM_CLOSE`. Commit `feat(windows-agent): açık pencereler, geçiş ve kapatma`
+
+### Task 5: Yardımcı ve servis
+**Files:** Modify `internal/helper/helper.go`, `cmd/rc-session`, `internal/server/pc.go` ve testleri
+- [ ] **Step 1:** Kırmızı testler: eşleşmemiş bağlantı `unauthorized`; oturum yok `unavailable`; yetenekler; parametre sınırları; yavaş tarama sürerken `session.lock` yanıtlanır; aynı anda iki tarama başlamaz; günlükte pencere başlığı yok.
+- [ ] **Step 2:** Uygulama: tarama arka planda bir kez yapılır, sonuç bellekte tutulur, `refresh` ile yenilenir. Commit `feat(windows-agent): app ve window metotları`
+
+### Task 6: Uygulamalar sayfası
+**Files:** Create `rc_ui/lib/src/screens/device/apps_page.dart`, `state/apps_providers.dart`; Modify `nav/device_sections.dart`, `state/agent_session.dart`, `test/fakes.dart`, ARB; Test `test/apps_page_test.dart`
+- [ ] **Step 1:** Kırmızı testler: Açık bölümü sayfa görünürken 3 sn'de bir yenilenir, görünmezken durur; dokununca geçiş; açma sonrası liste yenilenir; art arda dokunma iki kez açmaz; arama ("ı/i" ve "İ" dahil); tarama sürerken durum yazısı; hata ve oturumsuz durum; simge yalnız görünen satırlar için istenir.
+- [ ] **Step 2:** Uygulama. Telefonda geçişten sonra bildirimde **Ekranı aç** düğmesi çıkar. Commit `feat(rc_ui): Uygulamalar sayfası`
+
+### Task 7: Kapatma, sabitleme ve kutular *(öneri maddeleri)*
+**Files:** Modify `apps_page.dart`, `state/app_prefs.dart`, `phone_overview.dart`, `pc_overview.dart`; Test ilgili test dosyaları
+- [ ] **Step 1:** Kırmızı testler: kapatma sonrası pencere durursa "PC'de yanıt bekliyor olabilir" yazısı; sabitleme cihaz başına, en çok 24; kaldırılmış uygulama sessizce atlanır; cihaz silinince kaydı da silinir; telefon kutusu "n açık", PC kutusu sabitlenenler ve açık pencereler.
+- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): uygulama sabitleme, kapatma ve Genel bakış kutusu`
+
+### Task 8: Erişilebilirlik, kılavuz ve doğrulama
+- [ ] **Step 1:** Yeni sayfa a11y, büyük yazı ve görsel testlere eklenir; PC'de Tab, ok ve Enter ile kullanılır.
+- [ ] **Step 2:** `docs/user-guide.md`, sürüm `0.10.0`, tam doğrulama, `flutter build windows`, `flutter build apk --release`.
+- [ ] **Step 3:** Bağımsız inceleme; bulgular testle düzeltilir. Commit `docs(phase-10): kılavuz, sürüm 0.10.0 ve doğrulama`
+
+### Task 9: Demo (kullanıcıyla)
+- [ ] **Step 1:** Kabul ölçütleri telefonda ve ikinci PC'de denenir; Steam, Epic ve Store'dan birer uygulama, yönetici penceresi, kilitli ekran, 0.9.0 ajan.
+- [ ] **Step 2:** Kapanış belgeleri; merge ve push yalnız kullanıcı onayıyla.
+
+---
+
+## İlerleme Notları
+- **2026-12-22 — Plan yazıldı.** Kod yazılmadı; ADR-0037 ve plan kullanıcı onayını bekliyor.
+
+## Gözden Geçirme
