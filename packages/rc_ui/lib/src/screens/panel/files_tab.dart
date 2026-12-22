@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/app_prefs.dart';
 import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../state/transfers.dart';
@@ -13,8 +14,6 @@ import 'format.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart' show foldForSearch;
 import 'transfers_sheet.dart';
-
-enum FileSort { name, size, date }
 
 /// Klasörler önce; sonra [sort] ölçütü (boyut ve tarih büyükten küçüğe),
 /// eşitlikte ad (Türkçe büyük/küçük harf duyarsız).

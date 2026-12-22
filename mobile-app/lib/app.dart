@@ -20,15 +20,7 @@ class RcMobileApp extends StatelessWidget {
   const RcMobileApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    onGenerateTitle: (context) => RcLocalizations.of(context).appTitle,
-    locale: const Locale('tr'),
-    localizationsDelegates: RcLocalizations.localizationsDelegates,
-    supportedLocales: RcLocalizations.supportedLocales,
-    theme: buildRcTheme(Brightness.light),
-    darkTheme: buildRcTheme(Brightness.dark),
-    home: const _Shell(),
-  );
+  Widget build(BuildContext context) => const RcApp(home: _Shell());
 }
 
 /// Alt gezinme: "Cihazlar" (bu telefondan PC'leri kontrol) ve "Bu cihaz" (telefonun ajanı:

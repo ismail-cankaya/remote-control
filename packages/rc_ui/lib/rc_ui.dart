@@ -1,6 +1,7 @@
 /// Kumanda uygulamalarının ortak ekranları, durumu, teması ve Türkçe metinleri.
 library;
 
+export 'src/app.dart';
 export 'src/l10n/rc_localizations.dart';
 export 'src/version.dart';
 export 'src/screen/android_side_bar.dart';
@@ -29,6 +30,7 @@ export 'src/screens/this_device/this_device_screen.dart';
 export 'src/state/agent_discovery.dart';
 export 'src/state/agent_gateway.dart';
 export 'src/state/agent_session.dart';
+export 'src/state/app_prefs.dart';
 export 'src/state/files_providers.dart';
 export 'src/state/paired_agent_store.dart';
 export 'src/state/panel_providers.dart';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +38,31 @@ class FakeStore implements PairedAgentStore {
   Future<String?> clientName() async => name;
   @override
   Future<void> setClientName(String n) async => name = n;
+}
+
+/// Tercih deposu: yazılanları sırayla saklar.
+class FakePrefsStore implements AppPrefsStore {
+  FakePrefsStore([this.value]);
+  String? value;
+  final writes = <String>[];
+
+  /// Verilirse `write` bu hatayı fırlatır.
+  Object? writeError;
+
+  /// Verilirse `write` bu tamamlanana kadar bekler.
+  Completer<void>? gate;
+
+  AppPrefs get last => AppPrefs.fromJson(jsonDecode(writes.last));
+
+  @override
+  Future<String?> read() async => value;
+  @override
+  Future<void> write(String json) async {
+    await gate?.future;
+    if (writeError case final e?) throw e;
+    writes.add(json);
+    value = json;
+  }
 }
 
 class FakeDiscovery implements AgentDiscovery {
@@ -831,8 +857,12 @@ Widget app(
   ScreenPeer Function()? screenPeer,
   DesktopShell? desktopShell,
   AdminGateway? admin,
+  AppPrefs prefs = const AppPrefs(),
+  AppPrefsStore? prefsStore,
 }) => ProviderScope(
   overrides: [
+    initialAppPrefsProvider.overrideWithValue(prefs),
+    appPrefsStoreProvider.overrideWithValue(prefsStore ?? FakePrefsStore()),
     if (admin != null) adminGatewayProvider.overrideWith((_) => admin),
     if (desktopShell != null)
       desktopShellProvider.overrideWithValue(desktopShell),
@@ -852,13 +882,7 @@ Widget app(
     agentDiscoveryProvider.overrideWithValue(discovery ?? FakeDiscovery()),
     agentGatewayProvider.overrideWithValue(gateway ?? FakeGateway()),
   ],
-  child: MaterialApp(
-    locale: const Locale('tr'),
-    localizationsDelegates: RcLocalizations.localizationsDelegates,
-    supportedLocales: RcLocalizations.supportedLocales,
-    theme: buildRcTheme(Brightness.light),
-    home: home,
-  ),
+  child: RcApp(home: home),
 );
 
 Future<void> settle(WidgetTester t) async {

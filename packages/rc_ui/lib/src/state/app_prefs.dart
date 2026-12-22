@@ -1,0 +1,236 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../screen/input/touch_to_pc.dart';
+import '../theme/rc_palettes.dart';
+
+/// Uygulama açılınca gösterilen sayfa.
+enum StartPage { devices, lastDevice }
+
+/// Dosya listesinin sıralaması.
+enum FileSort { name, size, date }
+
+/// Kumanda tercihleri (ADR-0036 §6): tek kayıt, değişmez. Bu cihaza erişim ayarları burada
+/// değildir; onlar ajanda durur.
+@immutable
+class AppPrefs {
+  const AppPrefs({
+    this.mode = ThemeMode.system,
+    this.theme = RcThemeId.classic,
+    this.startPage = StartPage.devices,
+    this.lastDeviceId,
+    this.fileSort = FileSort.name,
+    this.downloadDir,
+    this.autoReconnect = true,
+    this.discovery = true,
+    this.askOnMobileData = true,
+    this.quality = ScreenQuality.medium,
+    this.deviceQuality = const {},
+    this.startFullscreen = false,
+    this.showStats = true,
+    this.touchMode = TouchMode.direct,
+    this.sideMenuOpen = true,
+  });
+
+  final ThemeMode mode;
+  final RcThemeId theme;
+  final StartPage startPage;
+  final String? lastDeviceId;
+  final FileSort fileSort;
+
+  /// Yalnız PC: indirme klasörü; null ise İndirilenler.
+  final String? downloadDir;
+  final bool autoReconnect;
+  final bool discovery;
+  final bool askOnMobileData;
+  final ScreenQuality quality;
+
+  /// Cihaza özel kalite (deviceId → kalite); yoksa [quality].
+  final Map<String, ScreenQuality> deviceQuality;
+  final bool startFullscreen;
+  final bool showStats;
+  final TouchMode touchMode;
+  final bool sideMenuOpen;
+
+  AppPrefs copyWith({
+    ThemeMode? mode,
+    RcThemeId? theme,
+    StartPage? startPage,
+    String? Function()? lastDeviceId,
+    FileSort? fileSort,
+    String? Function()? downloadDir,
+    bool? autoReconnect,
+    bool? discovery,
+    bool? askOnMobileData,
+    ScreenQuality? quality,
+    Map<String, ScreenQuality>? deviceQuality,
+    bool? startFullscreen,
+    bool? showStats,
+    TouchMode? touchMode,
+    bool? sideMenuOpen,
+  }) => AppPrefs(
+    mode: mode ?? this.mode,
+    theme: theme ?? this.theme,
+    startPage: startPage ?? this.startPage,
+    lastDeviceId: lastDeviceId == null ? this.lastDeviceId : lastDeviceId(),
+    fileSort: fileSort ?? this.fileSort,
+    downloadDir: downloadDir == null ? this.downloadDir : downloadDir(),
+    autoReconnect: autoReconnect ?? this.autoReconnect,
+    discovery: discovery ?? this.discovery,
+    askOnMobileData: askOnMobileData ?? this.askOnMobileData,
+    quality: quality ?? this.quality,
+    deviceQuality: deviceQuality ?? this.deviceQuality,
+    startFullscreen: startFullscreen ?? this.startFullscreen,
+    showStats: showStats ?? this.showStats,
+    touchMode: touchMode ?? this.touchMode,
+    sideMenuOpen: sideMenuOpen ?? this.sideMenuOpen,
+  );
+
+  Map<String, Object?> toJson() => {
+    'mode': mode.name,
+    'theme': theme.name,
+    'startPage': startPage.name,
+    'lastDeviceId': ?lastDeviceId,
+    'fileSort': fileSort.name,
+    'downloadDir': ?downloadDir,
+    'autoReconnect': autoReconnect,
+    'discovery': discovery,
+    'askOnMobileData': askOnMobileData,
+    'quality': quality.name,
+    'deviceQuality': {
+      for (final e in deviceQuality.entries) e.key: e.value.name,
+    },
+    'startFullscreen': startFullscreen,
+    'showStats': showStats,
+    'touchMode': touchMode.name,
+    'sideMenuOpen': sideMenuOpen,
+  };
+
+  /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
+  factory AppPrefs.fromJson(Object? json) {
+    const d = AppPrefs();
+    if (json is! Map) return d;
+    T pick<T extends Enum>(String key, List<T> values, T fallback) =>
+        values.where((v) => v.name == json[key]).firstOrNull ?? fallback;
+    bool flag(String key, bool fallback) => switch (json[key]) {
+      final bool v => v,
+      _ => fallback,
+    };
+    String? text(String key) => switch (json[key]) {
+      final String v when v.isNotEmpty => v,
+      _ => null,
+    };
+    return AppPrefs(
+      mode: pick('mode', ThemeMode.values, d.mode),
+      theme: pick('theme', RcThemeId.values, d.theme),
+      startPage: pick('startPage', StartPage.values, d.startPage),
+      lastDeviceId: text('lastDeviceId'),
+      fileSort: pick('fileSort', FileSort.values, d.fileSort),
+      downloadDir: text('downloadDir'),
+      autoReconnect: flag('autoReconnect', d.autoReconnect),
+      discovery: flag('discovery', d.discovery),
+      askOnMobileData: flag('askOnMobileData', d.askOnMobileData),
+      quality: pick('quality', ScreenQuality.values, d.quality),
+      deviceQuality: {
+        if (json['deviceQuality'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String)
+              for (final q in ScreenQuality.values)
+                if (q.name == value) key: q,
+      },
+      startFullscreen: flag('startFullscreen', d.startFullscreen),
+      showStats: flag('showStats', d.showStats),
+      touchMode: pick('touchMode', TouchMode.values, d.touchMode),
+      sideMenuOpen: flag('sideMenuOpen', d.sideMenuOpen),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is AppPrefs && jsonEncode(toJson()) == jsonEncode(other.toJson());
+
+  @override
+  int get hashCode => jsonEncode(toJson()).hashCode;
+}
+
+/// Tercih kaydının deposu (testlerde sahtesi).
+abstract class AppPrefsStore {
+  Future<String?> read();
+  Future<void> write(String json);
+}
+
+/// Eşleşme kayıtlarıyla aynı güvenli depo; yeni bağımlılık gerekmez (ADR-0036 §6).
+class SecureAppPrefsStore implements AppPrefsStore {
+  SecureAppPrefsStore([FlutterSecureStorage? storage])
+    : _s = storage ?? const FlutterSecureStorage();
+  final FlutterSecureStorage _s;
+  static const _key = 'rc.appPrefs.v1';
+
+  @override
+  Future<String?> read() => _s.read(key: _key);
+  @override
+  Future<void> write(String json) => _s.write(key: _key, value: json);
+}
+
+/// Açılışta tercihleri okur. Kayıt yok, bozuk, depo hatalı ya da [timeout] içinde yanıt
+/// vermiyorsa varsayılanlar döner: uygulama her durumda açılır.
+Future<AppPrefs> loadAppPrefs(
+  AppPrefsStore store, {
+  Duration timeout = const Duration(seconds: 2),
+}) async {
+  try {
+    final raw = await store.read().timeout(timeout);
+    return raw == null ? const AppPrefs() : AppPrefs.fromJson(jsonDecode(raw));
+  } catch (_) {
+    return const AppPrefs();
+  }
+}
+
+/// `main`'in `runApp`'tan önce okuduğu tercihler (ilk karede doğru tema için).
+final initialAppPrefsProvider = Provider<AppPrefs>((ref) => const AppPrefs());
+
+final appPrefsStoreProvider = Provider<AppPrefsStore>(
+  (ref) => SecureAppPrefsStore(),
+);
+
+/// Güncel tercihler. [change] durumu hemen değiştirir, kaydı sırayla yazar; yazılamazsa
+/// yalnız o değişiklik geri alınır ve hata çağırana ulaşır.
+class AppPrefsNotifier extends Notifier<AppPrefs> {
+  late AppPrefs _saved;
+  final _pending = <AppPrefs Function(AppPrefs)>[];
+  Future<void> _tail = Future.value();
+
+  @override
+  AppPrefs build() => _saved = ref.watch(initialAppPrefsProvider);
+
+  Future<void> change(AppPrefs Function(AppPrefs) f) {
+    _pending.add(f);
+    state = f(state);
+    final store = ref.read(appPrefsStoreProvider);
+    final run = _tail.then((_) async {
+      final next = f(_saved);
+      try {
+        await store.write(jsonEncode(next.toJson()));
+        _saved = next;
+      } finally {
+        _pending.remove(f);
+        if (ref.mounted) state = _pending.fold(_saved, (p, g) => g(p));
+      }
+    });
+    _tail = run.catchError((Object _) {});
+    return run;
+  }
+
+  /// Kaydedilemezse önemsenmeyen değişiklikler (son cihaz, menü durumu).
+  void changeQuietly(AppPrefs Function(AppPrefs) f) =>
+      unawaited(change(f).catchError((Object _) {}));
+}
+
+final appPrefsProvider = NotifierProvider<AppPrefsNotifier, AppPrefs>(
+  AppPrefsNotifier.new,
+);
