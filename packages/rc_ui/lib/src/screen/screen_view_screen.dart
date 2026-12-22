@@ -9,6 +9,7 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 import '../screens/error_text.dart';
 import '../state/agent_session.dart';
+import '../state/app_prefs.dart';
 import '../state/panel_providers.dart';
 import 'android_side_bar.dart';
 import 'desktop_shell.dart';
@@ -81,7 +82,11 @@ class ScreenViewScreen extends ConsumerStatefulWidget {
 class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     with WidgetsBindingObserver {
   late final StickyModifiers _mods = StickyModifiers(_send);
-  late TouchToPcMapper _touch = TouchToPcMapper(mode: TouchMode.direct);
+  late TouchToPcMapper _touch = TouchToPcMapper(
+    mode: ref.read(appPrefsProvider).touchMode,
+  );
+  // "Tam ekran başlat": görüntü ilk canlandığında bir kez.
+  late bool _fullPending = ref.read(appPrefsProvider).startFullscreen;
   final _pointer = PointerToPcMapper();
   final _touchAndroid = TouchToAndroidMapper();
   // Android: metin olarak gönderilen tuşların bırakılması yutulur.
@@ -498,6 +503,13 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         'android';
     ref.listen(screenSessionProvider(widget.deviceId), (prev, next) {
       if (!_controllable(next)) unawaited(_stopCapture());
+      if (next.phase == ScreenPhase.live && _fullPending) {
+        _fullPending = false;
+        // Görüntü ağaca girdikten sonra: odak ve klavye yakalama onunla başlar.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_popped && !_full) _setFull(true);
+        });
+      }
       if (next.phase == ScreenPhase.stopped && !_popped) {
         _popped = true;
         Navigator.of(context).pop(next.stopReason);
@@ -518,6 +530,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         }
       }
     });
+    final showStats = ref.watch(appPrefsProvider.select((p) => p.showStats));
     final method = st.elevation?.method ?? ElevationMethod.password;
     final pc = _shell != null && !android;
     final topBar = ScreenTopBar(
@@ -536,11 +549,15 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
           _touch.cancel(),
         ); // süren sürükleme sol düğmeyi basılı bırakmasın
         setState(() => _touch = TouchToPcMapper(mode: m));
+        ref
+            .read(appPrefsProvider.notifier)
+            .changeQuietly((p) => p.copyWith(touchMode: m));
       },
       onKeyboard: () {
         _kbFocus.requestFocus();
         SystemChannels.textInput.invokeMethod<void>('TextInput.show');
       },
+      showStats: showStats,
       onMonitor: (m) => _n.configure(monitor: m),
       onQuality: (q) => _n.configure(quality: q),
       onStop: _stop,
@@ -600,7 +617,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                                     right: 4,
                                     child: _MenuButton(
                                       open: _menu,
-                                      stats: _menu ? null : st.stats,
+                                      stats: _menu || !showStats
+                                          ? null
+                                          : st.stats,
                                       onTap: () =>
                                           setState(() => _menu = !_menu),
                                     ),

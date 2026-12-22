@@ -268,14 +268,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 
 **Interfaces — Consumes:** Task 2 `AppPrefs`, Task 3 `rename`, `addAddress`, `removeAddress`. **Produces:** `ScreenQuality qualityFor(AppPrefs p, String deviceId)`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - kalite önceliği: cihaza özel → varsayılan → Orta; ekrandaki seçim yalnız o yayını etkiler
   - `startFullscreen` yayını tam ekran açar; `showStats: false` fps yazısını gizler; `touchMode` telefonda ilk kip olur ve çubuktan değişince hatırlanır
   - "Klavyeyi bırakma tuşu: Sağ Ctrl" yalnız PC'de ve yalnız gösterilir
   - cihaz ayarları: `192.168.1.300`, boş alan ve 0 veya 65536 portu reddedilir; port boşsa 47800; beşinci adresten sonrası "En çok 5 adres eklenebilir"; ek adres silinebilir
   - Görünen ad her yerde kullanılır, boş bırakılınca cihazın kendi adına döner; kaldırma onay ister ve Cihazlar'a döner
   - üst çubuk temada `hero` ve `onHero` renklerini kullanır; Faz 8 klavye yakalama, tam ekran ve Ctrl+Alt+Del testleri değişmeden geçer
-- [ ] **Step 2:** FAIL → uygulama → tam Dart doğrulaması PASS. Commit `feat(rc_ui): ekran ve cihaz ayarları`
+- [x] **Step 2:** FAIL → uygulama → tam Dart doğrulaması PASS. Commit `feat(rc_ui): ekran ve cihaz ayarları`
 
 ### Task 11: Erişim ayarları ve ajan bilgisi
 **Files:** Create `screens/settings/access_settings.dart`; Modify `screens/this_device/this_device_screen.dart`, `mobile-app/lib/{app,agent_header,screen_share_settings}.dart`, `packages/rc_core/lib/src/client/screen_models.dart`, `windows-agent/internal/server/admin.go`, `protocol/README.md` §5.3; Test `windows-agent/internal/server/admin_test.go`, `packages/rc_core/test/client/admin_client_test.dart`, `test/{settings_access_test,this_device_screen_test}.dart`, `mobile-app/test/app_test.dart`

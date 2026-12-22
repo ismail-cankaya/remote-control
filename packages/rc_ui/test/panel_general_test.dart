@@ -321,20 +321,15 @@ void main() {
     expect(find.text('Kullanıcı oturumu açık değil'), findsOneWidget);
   });
 
-  testWidgets('remove device asks confirmation', (t) async {
-    final store = FakeStore([a]);
-    await open(t, store: store);
-    await t.tap(find.byTooltip('Cihazı kaldır'));
-    await settle(t);
-    expect(find.textContaining('kaldırılsın mı?'), findsOneWidget);
-    await t.tap(find.text('İptal'));
-    await settle(t);
-    expect(store.agents, hasLength(1));
-    await t.tap(find.byTooltip('Cihazı kaldır'));
-    await settle(t);
-    await t.tap(find.widgetWithText(FilledButton, 'Kaldır'));
-    await settle(t);
-    expect(store.agents, isEmpty);
+  testWidgets('cihaz ayarları düğmesi o cihazın ayarlarını açar', (t) async {
+    await open(t);
+    await t.tap(find.byTooltip('Cihaz ayarları'));
+    await t.pump();
+    final nav = ProviderScope.containerOf(t.element(find.byType(DeviceHarness)))
+        .read(navProvider);
+    expect(nav.page, RcPage.settings);
+    expect(nav.settings, SettingsSection.devices);
+    expect(nav.settingsDeviceId, 'pc-1');
   });
 
   testWidgets('pin mismatch shows identity warning and does not retry', (

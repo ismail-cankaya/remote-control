@@ -11,13 +11,17 @@ import '../../widgets/settings_group.dart';
 import '../../widgets/side_item.dart';
 import 'app_settings.dart';
 import 'connection_settings.dart';
+import 'device_settings.dart';
 import 'look_settings.dart';
+import 'screen_settings.dart';
 
 /// İki uygulamada ortak bölümler; uygulamaya özgü olanlar `SettingsPage.extra` ile gelir.
-final _common = <SettingsSection, WidgetBuilder>{
+Map<SettingsSection, WidgetBuilder> _common(bool wide) => {
   SettingsSection.look: (_) => const LookSettings(),
   SettingsSection.app: (_) => const AppSettings(),
   SettingsSection.connection: (_) => const ConnectionSettings(),
+  SettingsSection.screen: (_) => const ScreenSettings(),
+  SettingsSection.devices: (_) => DevicesSettings(wide: wide),
 };
 
 /// Bölüm listesindeki kümeler (dar yerleşimde ayrı kutular).
@@ -67,7 +71,7 @@ class SettingsPage extends ConsumerWidget {
     final nav = ref.watch(navProvider);
     final go = ref.read(navProvider.notifier);
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
-    final content = {..._common, ...extra};
+    final content = {..._common(wide), ...extra};
     final p = pagePadding(context);
     final open = content.containsKey(nav.settings) ? nav.settings : null;
 

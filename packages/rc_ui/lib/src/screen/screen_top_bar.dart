@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../theme/rc_colors.dart';
 import 'input/touch_to_pc.dart';
 import 'screen_session.dart';
 import 'stats_overlay.dart';
@@ -25,7 +26,11 @@ class ScreenTopBar extends StatelessWidget {
     this.onCapture,
     this.onLock,
     this.onSas,
+    this.showStats = true,
   });
+
+  /// Kare hızı ve gecikme yazısı.
+  final bool showStats;
 
   /// Masaüstünden Windows PC kontrolü: dokunmatik ve yazılım klavyesi düğmeleri yerine
   /// yakalama, kilitleme ve Ctrl+Alt+Del.
@@ -49,10 +54,11 @@ class ScreenTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
+    final c = RcColors.of(context);
     return Material(
-      color: Colors.black87,
+      color: c.hero,
       child: IconTheme(
-        data: const IconThemeData(color: Colors.white),
+        data: IconThemeData(color: c.onHero),
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -114,14 +120,20 @@ class ScreenTopBar extends StatelessWidget {
                   isSelected: captured,
                   icon: Icon(
                     captured ? Icons.keyboard : Icons.keyboard_outlined,
-                    color: captured ? Colors.lightGreenAccent : null,
                   ),
+                  // Açık durumu simge, zemin ve yanındaki yazı birlikte anlatır.
+                  style: captured
+                      ? IconButton.styleFrom(
+                          backgroundColor: c.heroButton,
+                          foregroundColor: c.onHeroButton,
+                        )
+                      : null,
                   onPressed: onCapture,
                 ),
                 if (captured)
                   Text(
                     l10n.screenCaptureHint,
-                    style: const TextStyle(color: Colors.white),
+                    style: TextStyle(color: c.onHero),
                   ),
                 IconButton(
                   tooltip: l10n.screenLockPc,
@@ -148,18 +160,12 @@ class ScreenTopBar extends StatelessWidget {
                 ),
                 onPressed: onFullscreen,
               ),
-              StatsOverlay(stats: st.stats),
+              if (showStats) StatsOverlay(stats: st.stats, color: c.onHero),
               const SizedBox(width: 8),
               TextButton.icon(
                 onPressed: onStop,
-                icon: const Icon(
-                  Icons.stop_circle_outlined,
-                  color: Colors.redAccent,
-                ),
-                label: Text(
-                  l10n.screenStop,
-                  style: const TextStyle(color: Colors.white),
-                ),
+                icon: Icon(Icons.stop_circle_outlined, color: c.onHero),
+                label: Text(l10n.screenStop, style: TextStyle(color: c.onHero)),
               ),
             ],
           ),

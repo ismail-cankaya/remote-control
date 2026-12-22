@@ -1,5 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
@@ -116,9 +116,9 @@ void main() {
 
   testWidgets('cihaz silinince Cihazlar listesine dönülür', (t) async {
     final s = await open(t, FakeAgentSession());
-    await t.tap(find.byTooltip('Cihazı kaldır'));
-    await settle(t);
-    await t.tap(find.widgetWithText(FilledButton, 'Kaldır'));
+    await ProviderScope.containerOf(t.element(find.byType(DevicePage)))
+        .read(pairedAgentsProvider.notifier)
+        .remove('pc-1');
     await settle(t);
     expect(find.text('Cihazlar listesi'), findsOneWidget);
     expect(s.closed, isTrue);

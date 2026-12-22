@@ -5,7 +5,12 @@ import 'screen_peer.dart';
 
 /// "30 fps · 42 ms" (gecikme: ağ + tampon + çözme; yakalama ve kodlama dahil değil).
 class StatsOverlay extends StatelessWidget {
-  const StatsOverlay({super.key, required this.stats});
+  const StatsOverlay({
+    super.key,
+    required this.stats,
+    this.color = Colors.white,
+  });
+  final Color color;
   final ScreenStats? stats;
 
   @override
@@ -15,7 +20,7 @@ class StatsOverlay extends StatelessWidget {
     return Text(
       RcLocalizations.of(context).screenStats(s.fps, s.latencyMs),
       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-        color: Colors.white,
+        color: color,
         fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
