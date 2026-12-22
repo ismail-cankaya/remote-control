@@ -15,6 +15,16 @@ import 'shortcuts.dart';
 /// Uygulama açılınca gösterilen sayfa.
 enum StartPage { devices, lastDevice }
 
+/// Bilgisayarın sesinde bekletme: azı gecikmeyi, çoğu kesilmeyi azaltır (ADR-0047 §8).
+enum PcAudioDelay {
+  low(50),
+  balanced(120),
+  smooth(400);
+
+  const PcAudioDelay(this.bufferMs);
+  final int bufferMs;
+}
+
 /// Dosya listesinin sıralaması.
 enum FileSort { name, size, date }
 
@@ -48,6 +58,8 @@ class AppPrefs {
     this.padVibration = true,
     this.btKeyLayout = BtKeyLayout.turkishQ,
     this.btHost,
+    this.pcAudioDelay = PcAudioDelay.balanced,
+    this.pcAudioLow = false,
   });
 
   final ThemeMode mode;
@@ -96,6 +108,10 @@ class AppPrefs {
   /// Bluetooth ile son bağlanılan bilgisayarın adresi.
   final String? btHost;
 
+  /// Bilgisayarın sesini dinleme (ADR-0047): bekletme ve düşük kalite (az veri).
+  final PcAudioDelay pcAudioDelay;
+  final bool pcAudioLow;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -122,6 +138,8 @@ class AppPrefs {
     bool? padVibration,
     BtKeyLayout? btKeyLayout,
     String? btHost,
+    PcAudioDelay? pcAudioDelay,
+    bool? pcAudioLow,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -149,6 +167,8 @@ class AppPrefs {
     padVibration: padVibration ?? this.padVibration,
     btKeyLayout: btKeyLayout ?? this.btKeyLayout,
     btHost: btHost ?? this.btHost,
+    pcAudioDelay: pcAudioDelay ?? this.pcAudioDelay,
+    pcAudioLow: pcAudioLow ?? this.pcAudioLow,
   );
 
   Map<String, Object?> toJson() => {
@@ -182,6 +202,8 @@ class AppPrefs {
     'padVibration': padVibration,
     'btKeyLayout': btKeyLayout.name,
     'btHost': ?btHost,
+    'pcAudioDelay': pcAudioDelay.name,
+    'pcAudioLow': pcAudioLow,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -252,6 +274,8 @@ class AppPrefs {
       padVibration: flag('padVibration', d.padVibration),
       btKeyLayout: pick('btKeyLayout', BtKeyLayout.values, d.btKeyLayout),
       btHost: text('btHost'),
+      pcAudioDelay: pick('pcAudioDelay', PcAudioDelay.values, d.pcAudioDelay),
+      pcAudioLow: flag('pcAudioLow', d.pcAudioLow),
     );
   }
 

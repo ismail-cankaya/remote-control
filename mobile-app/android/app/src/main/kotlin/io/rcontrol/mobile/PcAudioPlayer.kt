@@ -25,6 +25,7 @@ import io.rcontrol.agent.audio.PcmSink
 class PcAudioPlayer(
     private val context: Context,
     target: PcAudioTarget,
+    bufferMs: Int,
     private val onStatus: (PcAudioStatus) -> Unit,
 ) {
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -58,7 +59,7 @@ class PcAudioPlayer(
         override fun onReceive(c: Context, i: Intent) = stop()
     }
 
-    private val session = PcAudioSession(target, BUFFER_MS, ::openTrack, { s ->
+    private val session = PcAudioSession(target, bufferMs, ::openTrack, { s ->
         if (s is PcAudioStatus.Failed || s == PcAudioStatus.Stopped) main.post(::release)
         onStatus(s)
     })
@@ -115,9 +116,5 @@ class PcAudioPlayer(
                 t.release()
             }
         }
-    }
-
-    private companion object {
-        const val BUFFER_MS = 100
     }
 }

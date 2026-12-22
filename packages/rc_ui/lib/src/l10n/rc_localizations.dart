@@ -4722,6 +4722,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kapalıyken eşleşmiş bir cihaz bu PC\'nin sesini dinlemek isterse burada izin sorulur'**
   String get allowAudioHint;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gecikme'**
+  String get pcAudioDelay;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kesiliyorsa Kesintisiz\'i, video izliyorsanız Az\'ı seçin'**
+  String get pcAudioDelayHint;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Az'**
+  String get pcAudioDelayLow;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dengeli'**
+  String get pcAudioDelayBalanced;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kesintisiz'**
+  String get pcAudioDelaySmooth;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Az veri kullan'**
+  String get pcAudioLow;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB'**
+  String get pcAudioLowHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

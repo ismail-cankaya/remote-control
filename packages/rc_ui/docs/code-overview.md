@@ -237,3 +237,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.5.1 | `KeyShortcut`, `comboKeys`, tuş birleşimi seçme penceresi |
 | 2026-12-23 | 1.5.2 | Kısayol sayfaları, sürükleyerek sıralama, tuş birleşimi simgeleri (`shortcutIcons`) |
 | 2026-12-23 | 1.6.0 | Bilgisayarın sesi kutusu (`PcAudioBox`, `state/pc_audio.dart`), **Sesi sormadan dinleme** ayarı |
+| 2026-12-23 | 1.6.2 | Bilgisayarın sesinde gecikme ve kalite seçimi (`PcAudioDelay`) |

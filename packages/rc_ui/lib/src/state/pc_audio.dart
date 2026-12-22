@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import 'app_prefs.dart';
 import 'providers.dart';
 
 enum PcAudioStatus { stopped, connecting, playing, reconnecting, failed }
@@ -45,7 +46,11 @@ class PcAudioState {
 
 /// Bilgisayarın sesini bu cihazda çalan taraf (Android `PcAudioChannel`, ADR-0047).
 abstract interface class PcAudioPlayer {
-  Future<void> start(PairedAgent agent);
+  Future<void> start(
+    PairedAgent agent, {
+    required int bufferMs,
+    required bool low,
+  });
   Future<void> stop();
 
   /// Durum değişince (dinlenince önce şimdiki durum: ses uygulama kapalıyken de sürebilir).
@@ -58,15 +63,20 @@ class ChannelPcAudioPlayer implements PcAudioPlayer {
   static const _events = EventChannel('rc/pcAudio/status');
 
   @override
-  Future<void> start(PairedAgent agent) =>
-      _methods.invokeMethod<void>('start', {
-        'deviceId': agent.deviceId,
-        'name': agent.name,
-        'host': agent.host,
-        'port': agent.port,
-        'fingerprint': agent.fingerprint,
-        'token': agent.token,
-      });
+  Future<void> start(
+    PairedAgent agent, {
+    required int bufferMs,
+    required bool low,
+  }) => _methods.invokeMethod<void>('start', {
+    'bufferMs': bufferMs,
+    'low': low,
+    'deviceId': agent.deviceId,
+    'name': agent.name,
+    'host': agent.host,
+    'port': agent.port,
+    'fingerprint': agent.fingerprint,
+    'token': agent.token,
+  });
 
   @override
   Future<void> stop() => _methods.invokeMethod<void>('stop');
@@ -82,6 +92,13 @@ final pcAudioPlayerProvider = Provider<PcAudioPlayer?>((_) => null);
 class PcAudioNotifier extends Notifier<PcAudioState> {
   @override
   PcAudioState build() {
+    // Ayar dinlerken değişirse yayın yeni ayarla yeniden açılır; PC yeniden sormaz.
+    ref.listen(appPrefsProvider.select((p) => (p.pcAudioDelay, p.pcAudioLow)), (
+      _,
+      _,
+    ) {
+      if (state.deviceId case final id? when state.active) unawaited(start(id));
+    });
     final player = ref.watch(pcAudioPlayerProvider);
     if (player != null) {
       final sub = player.events.listen((e) => state = e);
@@ -95,7 +112,12 @@ class PcAudioNotifier extends Notifier<PcAudioState> {
     state = PcAudioState(deviceId: deviceId, status: PcAudioStatus.connecting);
     try {
       final agents = await ref.read(pairedAgentsProvider.future);
-      await player.start(agents.firstWhere((a) => a.deviceId == deviceId));
+      final prefs = ref.read(appPrefsProvider);
+      await player.start(
+        agents.firstWhere((a) => a.deviceId == deviceId),
+        bufferMs: prefs.pcAudioDelay.bufferMs,
+        low: prefs.pcAudioLow,
+      );
     } on Exception {
       state = PcAudioState(
         deviceId: deviceId,

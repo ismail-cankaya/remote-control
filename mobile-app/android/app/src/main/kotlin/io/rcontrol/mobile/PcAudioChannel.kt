@@ -41,7 +41,9 @@ class PcAudioChannel(private val activity: Activity) : MethodChannel.MethodCallH
                         port = call.argument<Int>("port")!!,
                         fingerprint = call.argument<String>("fingerprint")!!,
                         token = call.argument<String>("token")!!,
+                        lowQuality = call.argument<Boolean>("low") == true,
                     ),
+                    (call.argument<Int>("bufferMs") ?: 120).coerceIn(20, 1000),
                 )
                 result.success(null)
             }

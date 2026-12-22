@@ -195,7 +195,8 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.audio => SectionBody(
         children: [
           AudioSection(deviceId: _id, caps: caps),
-          if (hasPcAudio(ref, caps)) PcAudioBox(deviceId: _id, caps: caps),
+          if (hasPcAudio(ref, caps))
+            PcAudioBox(deviceId: _id, caps: caps, options: true),
           if (android) AndroidAudioSection(deviceId: _id, caps: caps),
         ],
       ),

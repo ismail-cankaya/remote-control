@@ -43,6 +43,8 @@ final _full = AppPrefs(
   padVibration: false,
   btKeyLayout: BtKeyLayout.usEnglish,
   btHost: 'AA:BB',
+  pcAudioDelay: PcAudioDelay.smooth,
+  pcAudioLow: true,
 );
 
 class _Reader implements AppPrefsStore {

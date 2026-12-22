@@ -163,7 +163,7 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 
 **Kısayollar** bölümünde uygulama açma, medya, ses ve kilit düğmeleri tek dokunuşla çalışır. **Düzenle** ile düğme ekler ya da kaldırırsınız; düğmeler bu kumandada, cihaz başına saklanır.
 
-- **Bilgisayarın sesi** (telefonda, Genel bakış ve Ses): bilgisayarda çalan sesi telefondan dinlersiniz. Her seferinde bilgisayarda izin sorulur; sorulmasını istemiyorsanız bilgisayarda **Ayarlar → Erişim → Sesi sormadan dinleme** seçeneğini açın. Dinleme sürdükçe bilgisayar ekranının üstünde gösterge görünür. Ses ekran kapalıyken de çalar; bildirimdeki **Durdur** ile kapatırsınız.
+- **Bilgisayarın sesi** (telefonda, Genel bakış ve Ses): bilgisayarda çalan sesi telefondan dinlersiniz. Her seferinde bilgisayarda izin sorulur; sorulmasını istemiyorsanız bilgisayarda **Ayarlar → Erişim → Sesi sormadan dinleme** seçeneğini açın. Dinleme sürdükçe bilgisayar ekranının üstünde gösterge görünür. Ses ekran kapalıyken de çalar; bildirimdeki **Durdur** ile kapatırsınız. **Ses** bölümünde gecikmeyi ve kaliteyi seçersiniz.
 
 
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.

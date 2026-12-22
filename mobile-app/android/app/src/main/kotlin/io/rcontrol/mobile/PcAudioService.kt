@@ -43,17 +43,17 @@ class PcAudioService : Service() {
         val request = Center.takeRequest()
         when {
             intent?.action == ACTION_STOP -> stopSelf()
-            request != null -> play(request)
+            request != null -> play(request, Center.bufferMs)
             player == null -> stopSelf()
         }
         return START_NOT_STICKY
     }
 
-    private fun play(target: PcAudioTarget) {
+    private fun play(target: PcAudioTarget, bufferMs: Int) {
         val old = player
         val main = Handler(Looper.getMainLooper())
         lateinit var p: PcAudioPlayer
-        p = PcAudioPlayer(this, target) { s ->
+        p = PcAudioPlayer(this, target, bufferMs) { s ->
             main.post {
                 if (player !== p) return@post
                 Center.update(s)
@@ -129,6 +129,8 @@ class PcAudioService : Service() {
         /** Arayüz açıkken durum değişince çağrılır. */
         var onChange: (() -> Unit)? = null
         private var request: PcAudioTarget? = null
+        var bufferMs = 0
+            private set
         val pending get() = request != null
 
         /** `startForeground` çağırmış servis. */
@@ -141,10 +143,11 @@ class PcAudioService : Service() {
             onChange?.invoke()
         }
 
-        fun start(ctx: Context, device: String, deviceName: String, target: PcAudioTarget) {
+        fun start(ctx: Context, device: String, deviceName: String, target: PcAudioTarget, buffer: Int) {
             deviceId = device
             name = deviceName
             request = target
+            bufferMs = buffer
             update(PcAudioStatus.Connecting)
             try {
                 ctx.startForegroundService(Intent(ctx, PcAudioService::class.java))

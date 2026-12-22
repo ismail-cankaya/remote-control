@@ -21,7 +21,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.5.2 | Sıralama, simge, birden çok sayfa | aynı | ✅ |
 | 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ✅ |
 | 1.6.1 | Ekran kapalıyken de çalar, bildirimden durdurulur | aynı | ✅ |
-| 1.6.2 | Gecikme ve kalite ayarı | aynı | ⏳ |
+| 1.6.2 | Gecikme ve kalite ayarı | aynı | ✅ |
 | 1.7.0 | Sunum kumandası: slayt geçişi, süre sayacı | `feature/presentation-remote` | ⏳ |
 | 1.7.1 | Ekranda işaretçi | aynı | ⏳ |
 | 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ⏳ |
@@ -76,3 +76,6 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 - [ ] Dinlerken ekranı kapatınca ve başka uygulamaya geçince ses sürüyor; bildirimdeki **Durdur** bitiriyor.
 - [ ] Telefon çalınca ya da başka müzik uygulaması açılınca dinleme bitiyor; kulaklık çıkınca hoparlörden çalmıyor.
 - [ ] Uygulamayı kapatıp açınca anahtar süren dinlemeyi doğru gösteriyor.
+
+### 1.6.2
+- [ ] Ses bölümünde Gecikme (Az, Dengeli, Kesintisiz) ve **Az veri kullan** dinlerken değişiyor; PC yeniden sormuyor, ses kısa bir aradan sonra sürüyor.

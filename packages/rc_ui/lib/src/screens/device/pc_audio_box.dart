@@ -5,9 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/app_prefs.dart';
 import '../../state/pc_audio.dart';
 import '../../widgets/rc_box.dart';
+import '../../widgets/settings_group.dart';
 import '../panel/format.dart';
+import '../settings/look_settings.dart' show savePref;
 
 /// Bu cihaz bilgisayarın sesini çalabiliyor ve ajan akışı tanıyor mu.
 bool hasPcAudio(WidgetRef ref, Capabilities? caps) =>
@@ -17,7 +20,15 @@ bool hasPcAudio(WidgetRef ref, Capabilities? caps) =>
 
 /// **Bilgisayarın sesi** kutusu: dinlemeyi açıp kapatır ve durumunu yazar (ADR-0047).
 class PcAudioBox extends ConsumerWidget {
-  const PcAudioBox({super.key, required this.deviceId, required this.caps});
+  const PcAudioBox({
+    super.key,
+    required this.deviceId,
+    required this.caps,
+    this.options = false,
+  });
+
+  /// Gecikme ve kalite seçimleri (Ses bölümünde).
+  final bool options;
   final String deviceId;
   final Capabilities caps;
 
@@ -61,6 +72,43 @@ class PcAudioBox extends ConsumerWidget {
             unawaited(v ? n.start(deviceId) : n.stop());
           },
         ),
+      ),
+      child: options ? const _Options() : null,
+    );
+  }
+}
+
+class _Options extends ConsumerWidget {
+  const _Options();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final prefs = ref.watch(appPrefsProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        children: [
+          ChoiceRow<PcAudioDelay>(
+            title: l10n.pcAudioDelay,
+            subtitle: l10n.pcAudioDelayHint,
+            value: prefs.pcAudioDelay,
+            options: {
+              PcAudioDelay.low: l10n.pcAudioDelayLow,
+              PcAudioDelay.balanced: l10n.pcAudioDelayBalanced,
+              PcAudioDelay.smooth: l10n.pcAudioDelaySmooth,
+            },
+            onChanged: (v) =>
+                savePref(context, ref, (p) => p.copyWith(pcAudioDelay: v)),
+          ),
+          SwitchRow(
+            title: l10n.pcAudioLow,
+            subtitle: l10n.pcAudioLowHint,
+            value: prefs.pcAudioLow,
+            onChanged: (v) =>
+                savePref(context, ref, (p) => p.copyWith(pcAudioLow: v)),
+          ),
+        ],
       ),
     );
   }

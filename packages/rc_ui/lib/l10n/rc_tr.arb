@@ -2106,5 +2106,19 @@
   "allowAudio": "Sesi sormadan dinleme",
   "@allowAudio": {"description": "Bilgisayarın sesi (1.6)"},
   "allowAudioHint": "Kapalıyken eşleşmiş bir cihaz bu PC'nin sesini dinlemek isterse burada izin sorulur",
-  "@allowAudioHint": {"description": "Bilgisayarın sesi (1.6)"}
+  "@allowAudioHint": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioDelay": "Gecikme",
+  "@pcAudioDelay": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioDelayHint": "Ses kesiliyorsa Kesintisiz'i, video izliyorsanız Az'ı seçin",
+  "@pcAudioDelayHint": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioDelayLow": "Az",
+  "@pcAudioDelayLow": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioDelayBalanced": "Dengeli",
+  "@pcAudioDelayBalanced": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioDelaySmooth": "Kesintisiz",
+  "@pcAudioDelaySmooth": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioLow": "Az veri kullan",
+  "@pcAudioLow": {"description": "Bilgisayarın sesi (1.6)"},
+  "pcAudioLowHint": "Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB",
+  "@pcAudioLowHint": {"description": "Bilgisayarın sesi (1.6)"}
 }

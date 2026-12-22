@@ -16,8 +16,12 @@ class FakePcAudio implements PcAudioPlayer {
   @override
   Stream<PcAudioState> get events => controller.stream;
   @override
-  Future<void> start(PairedAgent agent) async {
-    calls.add('start ${agent.host}');
+  Future<void> start(
+    PairedAgent agent, {
+    required int bufferMs,
+    required bool low,
+  }) async {
+    calls.add('start ${agent.host} $bufferMs $low');
     if (error case final e?) throw e;
   }
 
@@ -32,16 +36,19 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     CapabilityState cap = CapabilityState.available,
+    bool options = false,
   }) => tester.pumpWidget(
     ProviderScope(
       overrides: [
         pcAudioPlayerProvider.overrideWithValue(player),
+        appPrefsStoreProvider.overrideWithValue(FakePrefsStore()),
         pairedAgentStoreProvider.overrideWithValue(FakeStore([agent('pc')])),
       ],
       child: RcApp(
         home: Scaffold(
           body: PcAudioBox(
             deviceId: 'pc',
+            options: options,
             caps: Capabilities(
               states: {Cap.audioStream: cap},
               sessionActive: true,
@@ -109,6 +116,22 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('Bilgisayarın sesi alınamadı'), findsOneWidget);
+  });
+
+  testWidgets('kalite dinlerken değişince yayın yeniden açılır', (
+    tester,
+  ) async {
+    await pump(tester, options: true);
+    await tester.tap(find.text('Az veri kullan'));
+    await tester.pumpAndSettle();
+    expect(player.calls, isEmpty); // dinlenmiyorken yalnız kaydedilir
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(player.calls.last, endsWith(' 120 true'));
+    await tester.tap(find.text('Az veri kullan'));
+    await tester.pumpAndSettle();
+    expect(player.calls, hasLength(2));
+    expect(player.calls.last, endsWith(' 120 false'));
   });
 
   testWidgets('oturum yoksa anahtar yoktur', (tester) async {

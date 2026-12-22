@@ -2643,4 +2643,27 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get allowAudioHint =>
       'Kapalıyken eşleşmiş bir cihaz bu PC\'nin sesini dinlemek isterse burada izin sorulur';
+
+  @override
+  String get pcAudioDelay => 'Gecikme';
+
+  @override
+  String get pcAudioDelayHint =>
+      'Ses kesiliyorsa Kesintisiz\'i, video izliyorsanız Az\'ı seçin';
+
+  @override
+  String get pcAudioDelayLow => 'Az';
+
+  @override
+  String get pcAudioDelayBalanced => 'Dengeli';
+
+  @override
+  String get pcAudioDelaySmooth => 'Kesintisiz';
+
+  @override
+  String get pcAudioLow => 'Az veri kullan';
+
+  @override
+  String get pcAudioLowHint =>
+      'Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB';
 }
