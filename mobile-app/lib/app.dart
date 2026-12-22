@@ -20,7 +20,8 @@ class RcMobileApp extends StatelessWidget {
   const RcMobileApp({super.key});
 
   @override
-  Widget build(BuildContext context) => const RcApp(home: _Shell());
+  Widget build(BuildContext context) =>
+      const RcApp(home: PairingHost(child: _Shell()));
 }
 
 /// Alt gezinme: "Cihazlar" (bu telefondan PC'leri kontrol) ve "Bu cihaz" (telefonun ajanı:

@@ -18,7 +18,8 @@ class RcDesktopApp extends StatelessWidget {
   const RcDesktopApp({super.key});
 
   @override
-  Widget build(BuildContext context) => const RcApp(home: _Shell());
+  Widget build(BuildContext context) =>
+      const RcApp(home: PairingHost(child: _Shell()));
 }
 
 /// Sol gezinme: "Cihazlar" (bu PC'den başka cihazları kontrol) ve "Bu cihaz" (bu PC'nin ajanı).

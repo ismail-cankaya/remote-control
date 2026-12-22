@@ -191,14 +191,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `PairingHost({required Widget child})`, `pairingOfferProvider` (`NotifierProvider<PairingOfferNotifier, PairingOffer?>`; `start()`, `stop()`)
 - `TransfersPage()`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - `RcBox.disabledReason` verilince neden yazılır, dokunma çalışmaz, anlam ağacında devre dışı görünür
   - `PairingHost` altında "Bu cihaz" hiç açılmadan `admin.pairing.sasPending` gelir → onay penceresi; "Onayla" → `decide true`
   - uzaktan görünüm (`Navigator` ile açılmış sayfa) üstteyken de pencere görünür
   - `admin.pairing.failed` pencereyi kapatır ve `pairingOfferProvider` null olur
   - Aktarımlar: iki cihazın aktarımı tek listede, satırda cihaz adı var; "Sürdür", "Üzerine yaz", "Kaldır" bugünkü gibi; boşken "Aktarım yok"
-- [ ] **Step 2:** FAIL → uygulama. Eşleştirme olaylarını dinleme `ThisDeviceScreen`'den `PairingHost`'a taşınır; metinler değişmez.
-- [ ] **Step 3:** Tam Dart doğrulaması → PASS. Commit `refactor(rc_ui): ortak kutular, Aktarımlar sayfası ve eşleştirme onayı`
+- [x] **Step 2:** FAIL → uygulama. Eşleştirme olaylarını dinleme `ThisDeviceScreen`'den `PairingHost`'a taşınır; metinler değişmez.
+- [x] **Step 3:** Tam Dart doğrulaması → PASS. Commit `refactor(rc_ui): ortak kutular, Aktarımlar sayfası ve eşleştirme onayı`
 
 ### Task 6: Ayarlar iskeleti ve Görünüm
 **Files:** Create `screens/settings/{settings_page,look_settings}.dart`; Test `test/settings_page_test.dart`
@@ -338,5 +338,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 1: Manrope dosyaları GitHub deposu yerine Google Fonts'un resmî dağıtımından (fonts.gstatic.com, v23) alındı; bulut oturumunun GitHub erişimi yalnız bu depoya açık. Lisans metni aynı (OFL 1.1).
 - Task 3: ağ durumu `ref.exists` yerine `openSessionsProvider` ile öğrenilir (oturum sağlayıcısı açılış ve kapanışı oraya yazar); amaç aynı: durum göstermek oturum başlatmaz, açık da tutmaz. Sahte ajan aynı `deviceId` ile duyuru yaparsa "Ağda" sayılmaz (parmak izi karşılaştırılır).
 - Task 4: `NavNotifier.addBackHandler` eklendi; Dosyalar gibi kendi iç geri adımı olan bölümler geri tuşunu buradan önce alır. `deviceSections` etiketleri işlev olduğu için `const` değil `final`.
+- Task 5: onay penceresi geri tuşuyla kapanmaz (yanıtsız istek kalmasın); yeni istek gelirse eskisinin penceresi kapanır, eski kod yenisinin yerine onaylanamaz.
 
 ## Gözden Geçirme

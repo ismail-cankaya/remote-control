@@ -1,0 +1,122 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme.dart';
+import '../theme/rc_colors.dart';
+
+/// Kabuğun sayfalara verdiği bilgi: başlığın soluna konacak düğme (PC'de yan menü kapalıyken
+/// menüyü açan düğme).
+class ShellScope extends InheritedWidget {
+  const ShellScope({super.key, this.leading, required super.child});
+  final Widget? leading;
+
+  static ShellScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ShellScope>();
+
+  @override
+  bool updateShouldNotify(ShellScope old) => old.leading != leading;
+}
+
+/// Sayfa kenar boşluğu.
+double pagePadding(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 900 ? 28 : 16;
+
+/// Başlıklı sayfa: solda düğme, başlık ve altındaki durum, sağda eylemler; altında [child].
+class PageFrame extends StatelessWidget {
+  const PageFrame({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.actions = const [],
+    required this.child,
+  });
+  final String title;
+  final Widget? subtitle;
+
+  /// Sayfanın kendi düğmesi (geri, telefon menüsü); kabuğunkinden sonra gelir.
+  final Widget? leading;
+  final List<Widget> actions;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = pagePadding(context);
+    final shell = ShellScope.of(context)?.leading;
+    final big = leading == null;
+    final text = Theme.of(context).textTheme;
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(p, 12, p, 12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  for (final w in [shell, leading])
+                    if (w != null) ...[w, const SizedBox(width: 12)],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: big ? text.headlineMedium : text.titleLarge,
+                          ),
+                        ),
+                        ?subtitle,
+                      ],
+                    ),
+                  ),
+                  for (final a in actions) ...[const SizedBox(width: 8), a],
+                ],
+              ),
+            ),
+          ),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+/// Başlıktaki kare düğme (menü, geri, seçenekler).
+class SquareButton extends StatelessWidget {
+  const SquareButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.primary = false,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = RcColors.of(context);
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 20),
+      style: IconButton.styleFrom(
+        fixedSize: const Size.square(kTouchTarget),
+        minimumSize: const Size.square(kTouchTarget),
+        backgroundColor: primary ? c.accent : c.raised,
+        foregroundColor: primary ? c.onAccent : c.ink,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(kButtonRadius),
+        ),
+      ),
+    );
+  }
+}

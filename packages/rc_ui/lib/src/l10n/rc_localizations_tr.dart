@@ -1175,4 +1175,16 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get sectionAudio => 'Ses ve medya';
+
+  @override
+  String get presenceConnected => 'Bağlı';
+
+  @override
+  String get presenceOnNetwork => 'Ağda';
+
+  @override
+  String get presenceNotSeen => 'Ağda görünmüyor';
+
+  @override
+  String get presenceUnknown => 'Durum bilinmiyor';
 }

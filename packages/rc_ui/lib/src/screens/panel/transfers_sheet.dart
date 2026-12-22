@@ -63,7 +63,7 @@ class TransfersSheet extends ConsumerWidget {
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
-                  children: [for (final t in items) _row(context, l10n, n, t)],
+                  children: [for (final t in items) TransferRow(t)],
                 ),
               ),
           ],
@@ -71,13 +71,20 @@ class TransfersSheet extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Widget _row(
-    BuildContext context,
-    RcLocalizations l10n,
-    TransfersNotifier n,
-    TransferItem t,
-  ) {
+/// Tek aktarım: ad, durum, ilerleme ve eylemler. [deviceName] verilirse satırda yazılır
+/// (bütün cihazların aktarımlarını gösteren sayfa).
+class TransferRow extends ConsumerWidget {
+  const TransferRow(this.item, {super.key, this.deviceName});
+  final TransferItem item;
+  final String? deviceName;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final n = ref.read(transfersProvider.notifier);
+    final t = item;
     final status = switch (t.status) {
       TransferStatus.queued => l10n.transferQueued,
       TransferStatus.running => l10n.transferRunning,
@@ -87,6 +94,7 @@ class TransfersSheet extends ConsumerWidget {
     };
     final total = t.total;
     final details = <String>[
+      ?deviceName,
       status,
       if (total != null && t.status != TransferStatus.done)
         l10n.transferProgress(formatBytes(t.transferred), formatBytes(total)),
