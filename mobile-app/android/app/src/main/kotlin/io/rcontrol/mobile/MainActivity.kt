@@ -15,6 +15,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         DownloadsChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
+        ClipboardChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 

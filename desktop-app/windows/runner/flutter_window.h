@@ -41,8 +41,20 @@ class FlutterWindow : public Win32Window {
   // Yakalama etkinse bitirir ve Dart'a bildirir.
   void DeactivateCapture();
 
+  // `rc/clipboard` kanalı (rc_ui LocalClipboard, ADR-0038). İş ayrı iş parçacığındadır:
+  // panonun sahibi yanıt vermezse arayüz durmaz.
+  void OnClipboardCall(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       shell_channel_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      clipboard_channel_;
+
+  // Yanıt bekleyen pano işi; aynı anda en çok bir tane.
+  std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+      clipboard_result_;
   KeyboardHook keyboard_hook_;
   bool capturing_ = false;
 

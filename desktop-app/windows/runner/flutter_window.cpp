@@ -9,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+#include "clipboard.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "log_export.h"
 
@@ -16,6 +17,8 @@ namespace {
 
 // Dışa aktarma bitti; wparam LogExportResult. keyboard_hook.h iletileriyle çakışmaz.
 constexpr UINT kLogExportDoneMessage = WM_APP + 40;
+// Pano işi bitti; lparam sahipliği devredilen ClipboardResult*.
+constexpr UINT kClipboardDoneMessage = WM_APP + 41;
 
 std::wstring WideFromUtf8(const std::string& text) {
   if (text.empty()) return L"";
@@ -61,6 +64,15 @@ bool FlutterWindow::OnCreate() {
   shell_channel_->SetMethodCallHandler(
       [this](const auto& call, auto result) {
         OnShellCall(call, std::move(result));
+      });
+
+  clipboard_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "rc/clipboard",
+          &flutter::StandardMethodCodec::GetInstance());
+  clipboard_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        OnClipboardCall(call, std::move(result));
       });
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -159,6 +171,58 @@ void FlutterWindow::ExportLogs(
   }).detach();
 }
 
+void FlutterWindow::OnClipboardCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  using flutter::EncodableMap;
+  using flutter::EncodableValue;
+  const auto* args = std::get_if<EncodableMap>(call.arguments());
+  const auto arg = [args](const char* name) -> const EncodableValue* {
+    if (args == nullptr) return nullptr;
+    const auto it = args->find(EncodableValue(name));
+    return it == args->end() ? nullptr : &it->second;
+  };
+  const auto flag = [&arg](const char* name) {
+    const EncodableValue* v = arg(name);
+    const bool* value = v == nullptr ? nullptr : std::get_if<bool>(v);
+    return value != nullptr && *value;
+  };
+  const bool read = call.method_name() == "read";
+  if (!read && call.method_name() != "write") {
+    result->NotImplemented();
+    return;
+  }
+  std::string text;
+  if (!read) {
+    const EncodableValue* v = arg("text");
+    const auto* value = v == nullptr ? nullptr : std::get_if<std::string>(v);
+    if (value == nullptr || value->empty()) {
+      result->Error("bad_args", "text gerekli");
+      return;
+    }
+    text = *value;
+  }
+  if (clipboard_result_) {
+    result->Error("busy");
+    return;
+  }
+  clipboard_result_ = std::move(result);
+  const bool sensitive = flag(read ? "allowSensitive" : "sensitive");
+  // İş parçacığı bu nesneye dokunmaz: pencere bu arada kapanırsa sonuç silinir.
+  std::thread([window = GetHandle(), read, sensitive, text = std::move(text)] {
+    auto done = std::make_unique<ClipboardResult>();
+    if (read) {
+      *done = ReadClipboardText(sensitive);
+    } else {
+      done->status = WriteClipboardText(text, sensitive);
+    }
+    if (::PostMessageW(window, kClipboardDoneMessage, 0,
+                       reinterpret_cast<LPARAM>(done.get()))) {
+      done.release();
+    }
+  }).detach();
+}
+
 void FlutterWindow::DeactivateCapture() {
   if (!capturing_) return;
   capturing_ = false;
@@ -171,6 +235,8 @@ void FlutterWindow::OnDestroy() {
   keyboard_hook_.Stop();
   log_export_result_ = nullptr;
   shell_channel_ = nullptr;
+  clipboard_result_ = nullptr;
+  clipboard_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -193,6 +259,40 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
             LogExportResultName(static_cast<LogExportResult>(wparam))));
       }
       return 0;
+    case kClipboardDoneMessage: {
+      using flutter::EncodableMap;
+      using flutter::EncodableValue;
+      const std::unique_ptr<ClipboardResult> done(
+          reinterpret_cast<ClipboardResult*>(lparam));
+      if (!clipboard_result_) return 0;
+      const auto result = std::move(clipboard_result_);
+      switch (done->status) {
+        case ClipboardStatus::kOk:
+          result->Success(EncodableValue(EncodableMap{
+              {EncodableValue("text"), EncodableValue(done->text)},
+              {EncodableValue("sensitive"), EncodableValue(done->sensitive)},
+          }));
+          break;
+        case ClipboardStatus::kEmpty:
+          result->Success(EncodableValue(
+              EncodableMap{{EncodableValue("empty"), EncodableValue(true)}}));
+          break;
+        case ClipboardStatus::kSensitive:
+          result->Success(EncodableValue(EncodableMap{
+              {EncodableValue("sensitive"), EncodableValue(true)}}));
+          break;
+        case ClipboardStatus::kBusy:
+          result->Error("busy");
+          break;
+        case ClipboardStatus::kTooLarge:
+          result->Error("too_large");
+          break;
+        case ClipboardStatus::kFailed:
+          result->Error("failed");
+          break;
+      }
+      return 0;
+    }
     case KeyboardHook::kDesktopSwitchMessage:
       DeactivateCapture();
       return 0;

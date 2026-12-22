@@ -121,6 +121,7 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 - Test: `test/screen_view_test.dart` (sahte `FakeScreenPeer` ve `FakeAgentSession` ekran metotları).
 
 ### Uygulamalar (Faz 10)
+- `state/local_clipboard.dart` (Faz 11): bu cihazın panosu. `LocalClipboard.read({allowSensitive})` → `ClipboardContent`, `write` → sistem kendisi bildiriyorsa true. `ChannelLocalClipboard` iki uygulamada da `rc/clipboard` kanalını kullanır; 3 sn'de yanıt gelmezse `LocalClipboardException('busy')`.
 - `state/apps_providers.dart`: `windowsProvider` (3 sn, yalnız görünürken), `appsProvider` (Türkçe sıralı; `ready: false` iken 1 sn'de bir yeniden sorar, yenilemede eski liste kalır), `appIconsProvider` (görünen satırlar ister; 24'lük parçalar, son istenen önce, gelmeyen bir kez yinelenir), `launchGuardProvider` (2 sn çift açma koruması), `pinnedOf`, `compareTurkish`. `state/poll.dart` `pollWhileVisible`: sistem bilgisiyle ortak yoklama.
 - `screens/device/app_actions.dart` `AppActions`: açma, geçiş, kapatma (1,5 sn sonra denetler), sabitleme; bildirimler. `apps_page.dart` `AppsPage(dense)`: arama, Açık, Sabitlenenler, Tüm uygulamalar; `AppIcon`, `CompactAppRow` (PC Genel bakış kutusu `_AppsBox`).
 - `AppPrefs.pinnedApps`: deviceId → kimlikler; cihaz kaldırılınca silinir.
@@ -179,3 +180,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 9 / Task 14 | Bağımsız inceleme düzeltmeleri: üstte pencere varken uzak görüntü klavyeyi almaz (`_covered`), `transferNetworkCheckProvider` (süren aktarımda ağ türü), okunamayan tercih kaydı (`loadAppPrefs` null), `ServiceError` önceliği, canlı İşlemler kutusu; sürüm 0.9.0 |
 | 2026-12-22 | Faz 10 / Task 6–7 | Uygulamalar bölümü (`AppsPage`, `AppActions`, `apps_providers`, `pollWhileVisible`), sabitleme (`AppPrefs.pinnedApps`), telefon ve PC Genel bakış kutuları; a11y ve görsel testlerde yeni sayfa |
 | 2026-12-22 | Faz 10 / inceleme | Eskimiş kimlikte kendi iletisi; tarama hatası görünür; simge istekleri satır sayar, geçici hatada yinelenir |
+| 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |

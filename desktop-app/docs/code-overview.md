@@ -41,6 +41,10 @@
 - `WindowsDownloadSink` (`rc_ui` `DownloadSink`): yarım dosyalar `%LOCALAPPDATA%\RemoteControl\partial\<partialFileName>.rcdl`; `finish` kullanıcının İndirilenler klasörüne (`path_provider` `getDownloadsDirectory` → bilinen klasör, taşınmışsa yeni yeri) taşır, aynı ad varsa `ad (1).uzantı` (`uniqueFileName`); farklı sürücüde kopyala + sil. Testte kökler enjekte edilir.
 - `desktopOverrides` (`app.dart`) `downloadSinkProvider`'ı verir; `main.dart` `ProviderScope`'a geçirir. Yükleme kaynağı `rc_ui` varsayılanı (`file_picker`).
 
+### `windows/runner/clipboard.{h,cpp}` (Faz 11)
+- Bu PC'nin panosu: `ReadClipboardText(allow_sensitive)`, `WriteClipboardText(text, sensitive)`. Kurallar `windows-agent/internal/clipboard` ile aynıdır. `flutter_window.cpp` `rc/clipboard` kanalını ayrı iş parçacığında, aynı anda tek iş olarak yürütür.
+- Test hedefi `clipboard_test` (`canli` argümanı panoyu değiştirir). Bulutta MinGW ile derlendi ve Wine'da geçti; `flutter build windows` ile derleme ve gerçek Windows **denenmedi**.
+
 ### `windows/runner/main.cpp`
 
 - Flutter şablonu; yalnızca pencere başlığı `L"Uzaktan Kontrol"` olarak değiştirildi.
@@ -71,3 +75,4 @@
 | 2026-12-22 | Faz 9 / Task 9 | `WindowsDownloadSink.customDir`: seçilen indirme klasörü; kullanılamıyorsa İndirilenler |
 | 2026-12-22 | Faz 9 / Task 12 | Günlük dışa aktarma: `runner/log_export.{h,cpp}` (`rc-service.exe export-logs` UAC ile, ayrı iş parçacığında), kanal metotları `canExportLogs`, `exportLogs` |
 | 2026-12-22 | Faz 9 / Task 14 | İndirme klasörü `\` ile bitse de yolda tek ayırıcı; sürüm 0.9.0 |
+| 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |

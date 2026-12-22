@@ -7,6 +7,7 @@ project(runner LANGUAGES CXX)
 #
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
+  "clipboard.cpp"
   "flutter_window.cpp"
   "key_capture_logic.cpp"
   "keyboard_hook.cpp"
@@ -62,3 +63,13 @@ add_executable(log_export_test EXCLUDE_FROM_ALL
 apply_standard_settings(log_export_test)
 target_compile_options(log_export_test PRIVATE /utf-8)
 target_compile_definitions(log_export_test PRIVATE "NOMINMAX")
+
+# Pano testleri; yalnız istenince derlenir (`canli` argümanı kullanıcının panosunu değiştirir):
+# cmake --build build/windows/x64 --config Release --target clipboard_test
+add_executable(clipboard_test EXCLUDE_FROM_ALL
+  "clipboard.cpp"
+  "test/clipboard_test.cpp"
+)
+apply_standard_settings(clipboard_test)
+target_compile_options(clipboard_test PRIVATE /utf-8)
+target_compile_definitions(clipboard_test PRIVATE "NOMINMAX")

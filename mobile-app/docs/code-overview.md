@@ -74,6 +74,7 @@
 ### İndirme hedefi (`lib/download_sink_android.dart`, Faz 3)
 - `AndroidDownloadSink` (`rc_ui` `DownloadSink`): yarım dosyalar uygulama önbelleğinde `<cache>/partial/<partialFileName>.rcdl` (`path_provider`; aynı uzak dosya hep aynı yarım dosya → devam). `finish` → `io.rcontrol.mobile/downloads` kanalı `saveToDownloads {path, name}` → kaydedilen yer (`Download/RemoteControl/<ad>`); başarıda yarım dosya silinir, hatada kalır.
 - `mobileOverrides` (`app.dart`) `downloadSinkProvider`'ı verir; `main.dart` `ProviderScope`'a geçirir. Yükleme kaynağı `rc_ui` varsayılanı (`file_picker`; Android seçilen dosyayı önbelleğe kopyalar — büyük dosyada bilinen sınırlama).
+- **`ClipboardChannel.kt` (Faz 11):** kumanda telefonken kendi panosu; `rc/clipboard` kanalı, `TextClipboard` üzerinde. Android 13+'ta `write` → `notified: true` (kopyalamayı sistem bildirir).
 - **`DownloadsChannel.kt`:** `MediaStore.Downloads`'a `RELATIVE_PATH=Download/RemoteControl/`, `IS_PENDING=1` ile ekler, 64 KB tamponla akışla kopyalar, sonra `IS_PENDING=0`; hata olursa kaydı siler. Kendi dosyalarımızda aynı ad varsa `ad (1).uzantı` (Dart `uniqueFileName` ile aynı kural); başka uygulamanın aynı adlı dosyasında MediaStore adı kendisi değiştirir, dönen yol gerçek adı (sorgulanan `DISPLAY_NAME`) içerir. Kopyalama ayrı iş parçacığında; sonuç ana iş parçacığına gönderilir. `MainActivity.configureFlutterEngine` kanalı kaydeder. İzin gerekmez (minSdk 29).
 
 ### `agent-core` — protokol (`io.rcontrol.agent.protocol`, Faz 4)
@@ -228,3 +229,4 @@
 | 2026-12-22 | Faz 9 / Task 13 | `PermissionsScreen` ortak ayar satırlarıyla |
 | 2026-12-22 | Faz 9 / Task 14 | Sürüm 0.9.0 |
 | 2026-12-22 | Faz 11 / Task 4 | `clipboard.set`, `clipboard.read`/`write` yetenekleri, `TextClipboard`, `AgentPrefs.clipboardEnabled` |
+| 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |

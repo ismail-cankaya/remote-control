@@ -86,8 +86,8 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 
 ### Task 5: Kumandanın kendi panosu
 **Files:** Create `rc_ui` içinde `LocalClipboard` arayüzü ve sağlayıcısı, `mobile-app` Kotlin kanalı, `desktop-app/windows/runner/clipboard.{h,cpp}`; Test sahte kanal ile
-- [ ] **Step 1:** Kırmızı testler: okuma `{text, sensitive}` döner; boş pano; metin olmayan içerik; yazmada hassas işareti. Android'de önce `getPrimaryClipDescription()` ile işarete bakılır (sistem uyarısı çıkmaz), metin sonra okunur.
-- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): yerel pano kanalı`
+- [x] **Step 1:** Kırmızı testler: okuma `{text, sensitive}` döner; boş pano; metin olmayan içerik; yazmada hassas işareti. Android'de önce `getPrimaryClipDescription()` ile işarete bakılır (sistem uyarısı çıkmaz), metin sonra okunur.
+- [x] **Step 2:** Uygulama. Commit `feat(rc_ui): yerel pano kanalı`
 
 ### Task 6: Arayüz
 **Files:** Create `rc_ui/lib/src/screens/device/clipboard_box.dart`; Modify `phone_overview.dart`, `pc_overview.dart`, uzak ekran araç çubuğu, `access_settings.dart`, ARB, `test/fakes.dart`; Test yeni ve ilgili testler

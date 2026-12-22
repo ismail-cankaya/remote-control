@@ -58,6 +58,7 @@ export 'src/state/agent_session.dart';
 export 'src/state/app_prefs.dart';
 export 'src/state/apps_providers.dart';
 export 'src/state/files_providers.dart';
+export 'src/state/local_clipboard.dart';
 export 'src/state/network_info.dart';
 export 'src/state/paired_agent_store.dart';
 export 'src/state/panel_providers.dart';
