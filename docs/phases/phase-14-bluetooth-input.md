@@ -51,7 +51,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 - [x] Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-14): faz başladı`
 
 ### Task 1: Telefon denemesi (kullanıcının telefonu ve PC'si gerekir) — geçilmeden devam edilmez
-- [ ] **Step 1:** Yalnız profili açan, kayıt olan ve harf, fare hareketi, kol düğmesi gönderen küçük APK (bulutta derlenir, depoya girmez).
+- [x] **Step 1:** Yalnız profili açan, kayıt olan ve harf, fare hareketi, kol düğmesi gönderen küçük APK (bulutta derlenir, depoya girmez).
 - [ ] **Step 2:** Kullanıcı dener: telefon modeli ve Android sürümü, profil var mı, Windows eşlemesi, önceden eşliyken davranış, kopunca basılı tuş, kilit ekranı, `joy.cpl`, bir oyun.
 - [ ] **Step 3:** Profil yoksa faz durur; sonuç ADR'ye yazılır, BLE seçeneği kullanıcıya sorulur.
 
@@ -81,5 +81,6 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, hiçbir şey cihazda denenmedi. Microsoft ve Android kaynak kodu sayfalarının bir kısmı arama özetinden okundu. Doğrulanamayan: kullanıcının telefonunda profilin açık olması, Windows'un tanımı saklama davranışı, ani kopmada tuşun bırakılması, gecikme.
 - **2026-12-22 — Faz onaylandı.** Kullanıcı planı kararlarıyla onayladı. Sıradaki iş Task 1; telefon denemesi geçilmeden Task 2'ye başlanmaz.
+- **2026-12-22 — Deneme APK'sı hazır (Task 1, Step 1).** Ayrı uygulama ("BT Deneme", `io.rcontrol.bttest`), hata ayıklama imzalı, internet izni yok; depoya girmedi. Bulutta sınanan: HID tanımındaki rapor boyları, tuş tablosu, bağlantı yokken düğmelerin uygulamayı düşürmemesi (Robolectric, API 29 ve 34). **Denenmedi:** gerçek telefon, Windows eşlemesi, tuşların PC'de çıkışı. Step 2 kullanıcıyı bekliyor.
 
 ## Gözden Geçirme
