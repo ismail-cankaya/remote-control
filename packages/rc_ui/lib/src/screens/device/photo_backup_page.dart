@@ -182,7 +182,7 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
 
     Widget message(String text, {String? action, VoidCallback? onAction}) =>
         Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
