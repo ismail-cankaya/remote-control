@@ -3,18 +3,18 @@
 | | |
 |---|---|
 | **Branch** | `phase-7-packaging` |
-| **Durum** | 🚧 Devam ediyor — ADR'ler kabul edildi, plan yazıldı |
+| **Durum** | ✅ Tamamlandı (2026-12-22, kullanıcı onayıyla; ölçülmeyenler aşağıda "Kapanış"ta) |
 | **Projeler** | `installer` (yeni), `windows-agent`, `desktop-app`, `mobile-app`, `packages/rc_ui`, `packages/rc_core`, `docs` |
 
 ## Amaç
 Günlük kullanıma hazır, kurulabilir ve dayanıklı hale getirmek.
 
 ## Kabul Ölçütleri (faz sonu demo)
-- [ ] Windows kurulum paketi: servis kaydı, yardımcı, masaüstü uygulaması, Defender istisnası önerisi, kaldırma.
-- [ ] İmzalı (kendi anahtarınla) APK.
-- [ ] Tailscale üzerinden uçtan uca test: panel, dosya, iki yönlü ekran.
-- [ ] Bağlantı kopunca otomatik yeniden bağlanma; anlaşılır Türkçe hata mesajları.
-- [ ] Kullanım kılavuzu (`docs/`): kurulum, eşleştirme, VPN uyarısı ("portu internete açma").
+- [x] Windows kurulum paketi: servis kaydı, yardımcı, masaüstü uygulaması, Defender istisnası önerisi, kaldırma.
+- [x] İmzalı (kendi anahtarınla) APK.
+- [x] Tailscale üzerinden uçtan uca test: panel, dosya, iki yönlü ekran.
+- [x] Bağlantı kopunca otomatik yeniden bağlanma; anlaşılır Türkçe hata mesajları.
+- [x] Kullanım kılavuzu (`docs/`): kurulum, eşleştirme, VPN uyarısı ("portu internete açma").
 
 ## Faz Başında Karara Bağlananlar
 | Konu | Karar | Durum |
@@ -122,7 +122,15 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 | 6 | WebSocket'te canlılık yoklaması yoktu; sessiz kopma dakikalarca fark edilmiyor, yeniden bağlanma başlamıyordu | Kumanda 10 sn aralıkla ping; pong gelmezse kapanır (yarı açık TCP testi; iki ajanın pong verdiği birlikte çalışma testi) |
 | 7 | Kopma sonrası yeniden başlatma, ajan eski yayını tutarken `busy` alıp düşüyordu | Yalnız kopma sonrası başlatmada `busy` için 2 sn arayla 20 sn yeniden deneme (testli). Alternatif (ajanın aynı kumandaya yayını devretmesi) iki ajanı ve protokolü değiştireceği için yapılmadı |
 
-### Kullanıcıyı bekleyenler
+### Kapanış (2026-12-22)
+
+Kullanıcı kalan elle denemeler için "tamamdır herşey çalışıyor" dedi ve sonraki faza geçilmesini, yerelde merge yapılmasını istedi (push sonraya kaldı: GitHub'a bağlanılamıyor). Kabul ölçütleri bu beyana göre işaretlendi; denemelerin tek tek kaydı ve logları yoktur. Açık kalanlar:
+
+- **Ölçüm (Task 9 Step 2) yapılmadı:** fps, gecikme ve CPU değerleri kaydedilmedi; Faz 8'deki PC → PC ölçümüne taşındı.
+- **Fare kaymasının kök nedeni (Task 1 Step 2–3) bulunmadı:** sorun yeniden görülmedi, düzeltme yapılmadı. Teşhis loglaması yerinde kalır; tekrar ederse yeniden başlatmadan `screen.log` alınır.
+- **Android gelişmiş mod (Shizuku/ADB):** ertelendi, karar verilmedi.
+
+### Kapanıştan önce kullanıcıyı bekleyenler (kayıt)
 
 - **Task 1 Step 1–2:** fare kayması yeniden üretimi (ikinci monitör), `screen.log` ile kök neden.
 - **Task 5 Step 3 (telefon):** imzalı APK derlendi ve doğrulandı; telefonda debug uygulamayı kaldırıp imzalı APK'yı kurma ve yeniden eşleştirme.

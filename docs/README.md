@@ -6,9 +6,9 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2–4, 6–8, imzalı APK ve bağımsız inceleme tamam; `test`/`main`'e ara merge yapıldı; Task 1, telefonda APK kurulumu, Task 9 ve kapanış kullanıcıyı bekliyor) |
-| Aktif branch | `phase-7-packaging` |
-| Son güncelleme | 2026-12-21 |
+| Aktif faz | Faz 8 — ⏳ Başlıyor (Faz 7 tamamlandı; yerelde merge edildi, push bekliyor) |
+| Aktif branch | `phase-8-pc-to-pc` |
+| Son güncelleme | 2026-12-22 |
 
 ## Faz Durumları
 
@@ -21,7 +21,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 4 | [Android ajanı (panel + dosya)](phases/phase-4-android-agent.md) | `phase-4-android-agent` | ✅ Tamamlandı |
 | 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | ✅ Tamamlandı (merge edildi) |
 | 6 | [Android ekran yayını + kontrol](phases/phase-6-android-screen.md) | `phase-6-android-screen` | ✅ Tamamlandı (merge edildi) |
-| 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | 🚧 Devam ediyor |
+| 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ✅ Tamamlandı (merge edildi) |
 | 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | ⏳ Bekliyor |
 
 Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) · ✅ Tamamlandı (merge edildi)
