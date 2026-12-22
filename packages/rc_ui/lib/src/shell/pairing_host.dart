@@ -127,6 +127,7 @@ class _PairingHostState extends ConsumerState<PairingHost> {
         return PopScope(
           canPop: false, // geri tuşu yanıtsız bırakmasın; Reddet açıkça seçilir
           child: AlertDialog(
+            scrollable: true,
             title: Text(l10n.sasApproveTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,

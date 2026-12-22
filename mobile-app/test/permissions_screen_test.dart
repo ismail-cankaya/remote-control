@@ -44,12 +44,7 @@ class FakeAgent implements AgentControl {
 
 Widget app(FakeAgent a) => ProviderScope(
   overrides: [agentControlProvider.overrideWithValue(a)],
-  child: MaterialApp(
-    locale: const Locale('tr'),
-    localizationsDelegates: RcLocalizations.localizationsDelegates,
-    supportedLocales: RcLocalizations.supportedLocales,
-    home: const PermissionsScreen(),
-  ),
+  child: const RcApp(home: PermissionsScreen()),
 );
 
 void main() {
@@ -74,7 +69,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('Tüm dosyalara erişim'),
-          matching: find.byType(ListTile),
+          matching: find.byType(SettingRow),
         ),
         matching: find.widgetWithText(FilledButton, 'Ver'),
       ),

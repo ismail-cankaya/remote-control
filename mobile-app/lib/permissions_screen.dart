@@ -68,16 +68,29 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final perms = _perms;
+    final p = pagePadding(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.permissionsTitle)),
-      body: perms == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              children: [
-                for (final name in agentPermissionNames)
-                  _tile(context, l10n, name, perms[name] ?? false),
-              ],
-            ),
+      body: PageFrame(
+        title: l10n.permissionsTitle,
+        leading: SquareButton(
+          icon: Icons.arrow_back,
+          tooltip: l10n.goBack,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        child: perms == null
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: EdgeInsets.fromLTRB(p, 0, p, 24),
+                children: [
+                  SettingsGroup(
+                    children: [
+                      for (final name in agentPermissionNames)
+                        _tile(context, l10n, name, perms[name] ?? false),
+                    ],
+                  ),
+                ],
+              ),
+      ),
     );
   }
 
@@ -88,25 +101,28 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
     bool granted,
   ) {
     final (title, hint, icon) = _row(l10n, name);
-    final scheme = Theme.of(context).colorScheme;
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(title),
-      subtitle: Text(hint),
-      isThreeLine: true,
-      trailing: granted
+    return SettingRow(
+      leading: IconTileBox(icon, active: granted),
+      title: title,
+      subtitle: hint,
+      end: granted
           ? Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.check_circle, color: scheme.primary, size: 18),
+                Icon(
+                  Icons.check_circle,
+                  color: RcColors.of(context).online,
+                  size: 18,
+                ),
                 const SizedBox(width: 4),
                 Text(l10n.permissionGranted),
               ],
             )
-          : FilledButton(
+          : SoftButton(
+              label: l10n.permissionGrant,
+              semanticLabel: '$title: ${l10n.permissionGrant}',
               onPressed: () =>
                   ref.read(agentControlProvider).openPermission(name),
-              child: Text(l10n.permissionGrant),
             ),
     );
   }

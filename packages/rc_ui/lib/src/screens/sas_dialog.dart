@@ -57,6 +57,7 @@ class _SasDialogState extends State<_SasDialog> {
     final l10n = RcLocalizations.of(context);
     final theme = Theme.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.sasTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

@@ -1,0 +1,71 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import '../a11y_pages.dart';
+import '../fakes.dart' show settle;
+import 'golden_fonts.dart';
+
+/// Yeniden üretmek için: `flutter test --update-goldens test/golden`.
+void main() {
+  setUpAll(() async {
+    await loadRealFonts();
+    final local = goldenFileComparator as LocalFileComparator;
+    goldenFileComparator = _Tolerant(
+      local.basedir.resolve('pages_golden_test.dart'),
+    );
+  });
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    for (final phone in [true, false]) {
+      final where = phone ? 'phone' : 'pc';
+      testWidgets('$where ${mode.name}', (t) async {
+        final nav = await pumpShell(
+          t,
+          phone: phone,
+          size: phone ? const Size(390, 844) : const Size(1280, 800),
+          prefs: AppPrefs(mode: mode),
+          pendingPower: false,
+        );
+        Future<void> shot(String page) async {
+          await settle(t);
+          await expectLater(
+            find.byType(RcApp),
+            matchesGoldenFile('images/${where}_${page}_${mode.name}.png'),
+          );
+        }
+
+        await shot('devices');
+        nav.openDevice('pc');
+        await shot('overview');
+        if (phone) {
+          nav.setMenu(true);
+          await shot('menu');
+          nav.setMenu(false);
+        }
+        nav.openSettings(phone ? null : SettingsSection.look);
+        await shot('settings');
+      });
+    }
+  }
+}
+
+/// Yazı kenarı yumuşatması işletim sistemine göre az değişir: noktaların %1'ine kadar fark
+/// kabul edilir.
+class _Tolerant extends LocalFileComparator {
+  _Tolerant(super.testFile);
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final r = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    final ok = r.passed || r.diffPercent <= 0.01;
+    if (!ok) fail(await generateFailureOutput(r, golden, basedir));
+    r.dispose();
+    return ok;
+  }
+}

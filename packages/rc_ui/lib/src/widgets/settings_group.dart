@@ -299,7 +299,7 @@ class ChoiceRow<T> extends StatelessWidget {
   );
 }
 
-/// Yan yana seçenek düğmeleri; büyük yazıda alt alta.
+/// Yan yana seçenek düğmeleri; büyük yazıda alt alta liste.
 class RcChoice<T> extends StatelessWidget {
   const RcChoice({
     super.key,
@@ -312,22 +312,39 @@ class RcChoice<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => SegmentedButton<T>(
-    direction: MediaQuery.textScalerOf(context).scale(1) >= 1.4
-        ? Axis.vertical
-        : Axis.horizontal,
-    showSelectedIcon: false,
-    expandedInsets: EdgeInsets.zero,
-    segments: [
-      for (final e in options.entries)
-        ButtonSegment(
-          value: e.key,
-          label: Text(e.value, textAlign: TextAlign.center),
+  Widget build(BuildContext context) {
+    if (MediaQuery.textScalerOf(context).scale(1) >= 1.4) {
+      return RadioGroup<T>(
+        groupValue: value,
+        onChanged: (v) {
+          if (v is T) onChanged(v);
+        },
+        child: Column(
+          children: [
+            for (final e in options.entries)
+              RadioListTile<T>(
+                value: e.key,
+                contentPadding: EdgeInsets.zero,
+                title: Text(e.value),
+              ),
+          ],
         ),
-    ],
-    selected: {value},
-    onSelectionChanged: (s) => onChanged(s.first),
-  );
+      );
+    }
+    return SegmentedButton<T>(
+      showSelectedIcon: false,
+      expandedInsets: EdgeInsets.zero,
+      segments: [
+        for (final e in options.entries)
+          ButtonSegment(
+            value: e.key,
+            label: Text(e.value, textAlign: TextAlign.center),
+          ),
+      ],
+      selected: {value},
+      onSelectionChanged: (s) => onChanged(s.first),
+    );
+  }
 }
 
 /// Sağında düğmesi olan satır. [disabledReason] verilirse düğme pasif ve neden yazılır.

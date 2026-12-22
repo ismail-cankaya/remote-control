@@ -53,7 +53,7 @@ class SideItem extends StatelessWidget {
                 ? c.selected
                 : raised
                 ? c.raised
-                : Colors.transparent,
+                : c.surface.withValues(alpha: 0),
             borderRadius: BorderRadius.circular(kButtonRadius),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

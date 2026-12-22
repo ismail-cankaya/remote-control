@@ -63,6 +63,8 @@ ThemeData buildRcTheme(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: c.ground,
+    // Klavye odağı: varsayılan %12 gri, kutu zeminlerinde seçilmiyor.
+    focusColor: c.accent.withValues(alpha: 0.28),
     fontFamily: 'Manrope',
     package: 'rc_ui',
     extensions: [c],
@@ -105,7 +107,12 @@ ThemeData buildRcTheme(
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(shape: button, minimumSize: minSize),
+      style: TextButton.styleFrom(
+        shape: button,
+        minimumSize: minSize,
+        // Vurgu rengi yazı olarak her zeminde yeterli karşıtlık vermez.
+        foregroundColor: c.onSelected,
+      ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(

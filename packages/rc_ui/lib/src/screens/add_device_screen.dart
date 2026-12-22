@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/agent_gateway.dart';
 import '../state/providers.dart';
+import '../widgets/page_frame.dart';
+import '../widgets/rc_box.dart';
 import 'error_text.dart';
 import 'sas_dialog.dart';
 
@@ -119,76 +121,92 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
+    final p = pagePadding(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addDevice)),
-      body: Form(
-        key: _form,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (widget.qrScanner != null) ...[
-              FilledButton.tonalIcon(
-                onPressed: _busy ? null : _qr,
-                icon: const Icon(Icons.qr_code_scanner),
-                label: Text(l10n.scanQr),
-              ),
-              const SizedBox(height: 24),
-            ],
-            TextFormField(
-              key: const Key('host'),
-              controller: _host,
-              decoration: InputDecoration(labelText: l10n.hostLabel),
-              keyboardType: TextInputType.url,
-              validator: (v) =>
-                  (v ?? '').trim().isEmpty ? l10n.hostRequired : null,
+      body: PageFrame(
+        title: l10n.addDevice,
+        leading: SquareButton(
+          icon: Icons.arrow_back,
+          tooltip: l10n.goBack,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(p, 0, p, 24),
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: RcBox(child: _fields(l10n)),
             ),
-            TextFormField(
-              key: const Key('port'),
-              controller: _port,
-              decoration: InputDecoration(labelText: l10n.portLabel),
-              keyboardType: TextInputType.number,
-              validator: (v) {
-                final p = int.tryParse((v ?? '').trim());
-                return p == null || p < 1 || p > 65535
-                    ? l10n.portInvalid
-                    : null;
-              },
-            ),
-            TextFormField(
-              key: const Key('code'),
-              controller: _code,
-              decoration: InputDecoration(
-                labelText: l10n.codeLabel,
-                helperText: l10n.codeHint,
-              ),
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [LengthLimitingTextInputFormatter(6)],
-              validator: (v) => RegExp(r'^\d{6}$').hasMatch((v ?? '').trim())
-                  ? null
-                  : l10n.codeInvalid,
-            ),
-            const SizedBox(height: 16),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Text(
-                  _error!,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
-            FilledButton(
-              onPressed: _busy ? null : _manual,
-              child: _busy
-                  ? const SizedBox.square(
-                      dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(l10n.connect),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _fields(RcLocalizations l10n) => Form(
+    key: _form,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.qrScanner != null) ...[
+          FilledButton.tonalIcon(
+            onPressed: _busy ? null : _qr,
+            icon: const Icon(Icons.qr_code_scanner),
+            label: Text(l10n.scanQr),
+          ),
+          const SizedBox(height: 24),
+        ],
+        TextFormField(
+          key: const Key('host'),
+          controller: _host,
+          decoration: InputDecoration(labelText: l10n.hostLabel),
+          keyboardType: TextInputType.url,
+          validator: (v) => (v ?? '').trim().isEmpty ? l10n.hostRequired : null,
+        ),
+        TextFormField(
+          key: const Key('port'),
+          controller: _port,
+          decoration: InputDecoration(labelText: l10n.portLabel),
+          keyboardType: TextInputType.number,
+          validator: (v) {
+            final p = int.tryParse((v ?? '').trim());
+            return p == null || p < 1 || p > 65535 ? l10n.portInvalid : null;
+          },
+        ),
+        TextFormField(
+          key: const Key('code'),
+          controller: _code,
+          decoration: InputDecoration(
+            labelText: l10n.codeLabel,
+            helperText: l10n.codeHint,
+          ),
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          inputFormatters: [LengthLimitingTextInputFormatter(6)],
+          validator: (v) => RegExp(r'^\d{6}$').hasMatch((v ?? '').trim())
+              ? null
+              : l10n.codeInvalid,
+        ),
+        const SizedBox(height: 16),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: Text(
+              _error!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+        FilledButton(
+          onPressed: _busy ? null : _manual,
+          child: _busy
+              ? const SizedBox.square(
+                  dimension: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : Text(l10n.connect),
+        ),
+      ],
+    ),
+  );
 }
