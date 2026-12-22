@@ -246,3 +246,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.9.0 | Cihaz ayarlarında **Telefona gelen uyarılar** (`pc_alert_settings.dart`) |
 | 2026-12-23 | 1.9.1 | İşlemler listesinde **Bitince haber ver** zili |
 | 2026-12-23 | 1.10.0 | Bildirimler sayfasında yanıt kutusu |
+| 2026-12-23 | 1.11.0 | `SendFilesSheet` |

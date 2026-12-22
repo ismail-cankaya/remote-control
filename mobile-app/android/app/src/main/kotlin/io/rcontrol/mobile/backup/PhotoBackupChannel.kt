@@ -9,9 +9,25 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.rcontrol.agent.backup.BackupItem
+import io.rcontrol.agent.backup.BackupProgress
 import io.rcontrol.agent.backup.BackupTarget
 import io.rcontrol.mobile.backup.PhotoBackupService.Center
 import java.util.concurrent.Executors
+
+/** Dart `backupTargetJson`. */
+internal fun target(m: Map<String, Any?>) = BackupTarget(
+    deviceId = m["deviceId"] as String,
+    hosts = (m["hosts"] as List<*>).map { h -> (h as Map<*, *>).let { it["host"] as String to (it["port"] as Number).toInt() } },
+    fingerprint = m["fingerprint"] as String,
+    token = m["token"] as String,
+    folder = m["folder"] as String,
+)
+
+/** Dart `BackupStatus.fromEvent`. */
+internal fun BackupProgress.toMap(deviceId: String?) = mapOf(
+    "deviceId" to deviceId, "total" to total, "done" to done, "failed" to failed,
+    "name" to name, "fraction" to fraction, "finished" to finished, "error" to error,
+)
 
 /** Fotoğraf yedeklemenin Flutter tarafı (rc_ui `PhotoBackup`, ADR-0049). */
 class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
@@ -90,14 +106,6 @@ class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodC
         permission = null
     }
 
-    private fun target(m: Map<String, Any?>) = BackupTarget(
-        deviceId = m["deviceId"] as String,
-        hosts = (m["hosts"] as List<*>).map { h -> (h as Map<*, *>).let { it["host"] as String to (it["port"] as Number).toInt() } },
-        fingerprint = m["fingerprint"] as String,
-        token = m["token"] as String,
-        folder = m["folder"] as String,
-    )
-
     private fun later(result: MethodChannel.Result, block: () -> Any?) = work.execute {
         val r = runCatching(block)
         main.post {
@@ -112,14 +120,7 @@ class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodC
     override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
         val send = {
             val p = Center.progress
-            events.success(
-                p?.let {
-                    mapOf(
-                        "deviceId" to Center.deviceId, "total" to it.total, "done" to it.done, "failed" to it.failed,
-                        "name" to it.name, "fraction" to it.fraction, "finished" to it.finished, "error" to it.error,
-                    )
-                },
-            )
+            events.success(p?.toMap(Center.deviceId))
         }
         Center.onChange = send
         send()

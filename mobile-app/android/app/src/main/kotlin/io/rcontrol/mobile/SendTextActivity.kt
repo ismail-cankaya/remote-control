@@ -1,22 +1,39 @@
 package io.rcontrol.mobile
 
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.rcontrol.mobile.backup.target
+import io.rcontrol.mobile.backup.toMap
+import io.rcontrol.mobile.share.ShareService
+import io.rcontrol.mobile.share.SharedFiles
+import kotlin.concurrent.thread
 
 /**
  * Metin seçme (`ACTION_PROCESS_TEXT`) ve paylaşma (`ACTION_SEND`) menüsündeki "Bilgisayara gönder"
- * (ADR-0043 §9). Öbür uygulamanın üstünde saydam açılır; işi Dart'taki `sendTextMain` yapar
- * (rc_ui `SendTextSheet`). Metin günlüğe yazılmaz.
+ * (ADR-0043 §9, dosyalar ADR-0052). Öbür uygulamanın üstünde saydam açılır; işi Dart'taki
+ * `sendTextMain` yapar (rc_ui `SendTextSheet`, `SendFilesSheet`). İçerik günlüğe yazılmaz.
  */
 class SendTextActivity : FlutterActivity() {
+    private var files: List<Uri> = emptyList()
+    private var names: List<String> = emptyList()
+    private var job = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Android etkinliği yeniden kurdu: aynı metin ikinci kez gönderilmesin.
+        // Android etkinliği yeniden kurdu: aynı içerik ikinci kez gönderilmesin.
         if (savedInstanceState != null) finish()
+    }
+
+    override fun onDestroy() {
+        ShareService.Center.forget(job)
+        super.onDestroy()
     }
 
     override fun getDartEntrypointFunctionName() = "sendTextMain"
@@ -25,9 +42,30 @@ class SendTextActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rc/send_text").setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rc/send_text")
+        channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "text" -> result.success(text())
+                "files" -> thread { // adı öbür uygulama verir: yavaş olabilir
+                    val uris = SharedFiles.of(this, intent)
+                    val found = SharedFiles(this).let { s -> uris.map(s::name) }
+                    runOnUiThread {
+                        files = uris
+                        names = found
+                        result.success(found)
+                    }
+                }
+                "metered" -> result.success(getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
+                "send" -> try {
+                    val to = target(call.arguments()!!).copy(monthly = false)
+                    job = ShareService.Center.start(
+                        applicationContext, to, call.argument<String>("name")!!, files, names.joinToString(", "),
+                    ) { p -> channel.invokeMethod("progress", p.toMap(to.deviceId)) }
+                    result.success(null)
+                } catch (e: RuntimeException) {
+                    Log.w("Share", "başlatılamadı", e)
+                    result.error("failed", null, null)
+                }
                 "close" -> {
                     result.success(null)
                     finish()

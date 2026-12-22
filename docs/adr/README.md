@@ -50,10 +50,11 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0044](0044-gamepad-driver-setup.md) | Oyun kolu sürücüsünü uygulamadan kurma (ADR-0040 §7 yerine) | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0045](0045-open-remote-files.md) | Uzak dosyayı dokunarak açma | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0046](0046-shortcut-panel.md) | Kısayol paneli | Kabul | Kullanıcı; ayrıntılar öneri |
-| [0047](0047-0047-pc-audio-streaming.md.md) | Bilgisayarın sesini telefonda dinleme | Kabul | Kullanıcı; ayrıntılar öneri |
-| [0048](0048-0048-presentation-remote.md.md) | Sunum kumandası | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0047](0047-pc-audio-streaming.md) | Bilgisayarın sesini telefonda dinleme | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0048](0048-presentation-remote.md) | Sunum kumandası | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0049](0049-photo-backup.md) | Fotoğraf yedekleme | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0050](0050-pc-alerts.md) | Bilgisayar uyarıları | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0051](0051-notification-reply.md) | Bildirime bilgisayardan yanıt | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0052](0052-share-files-to-pc.md) | Paylaş menüsünden bilgisayara dosya | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

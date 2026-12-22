@@ -2957,4 +2957,39 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get replyNotAllowed =>
       'Telefonda Ayarlar → Erişim’den bilgisayardan yanıt ve düğmeleri açın';
+
+  @override
+  String get sendFilesPick =>
+      'Hangi bilgisayara gitsin? İndirilenler klasörüne konur.';
+
+  @override
+  String sendFilesCount(int count) {
+    return '$count dosya';
+  }
+
+  @override
+  String get sendFilesNone => 'Gönderilecek dosya yok.';
+
+  @override
+  String sendFilesDone(String device) {
+    return '$device bilgisayarının İndirilenler klasörüne gönderildi';
+  }
+
+  @override
+  String sendFilesPartly(int done, int failed) {
+    return '$done dosya gönderildi, $failed dosya gönderilemedi';
+  }
+
+  @override
+  String get sendFilesCancelled => 'Gönderme durduruldu';
+
+  @override
+  String get sendFilesNoConnection => 'Bağlantı koptu; dosya gönderilemedi';
+
+  @override
+  String get sendFilesNoFolder =>
+      'Bilgisayarda İndirilenler klasörüne ulaşılamadı';
+
+  @override
+  String get sendFilesBackground => 'Arka planda sürdür';
 }

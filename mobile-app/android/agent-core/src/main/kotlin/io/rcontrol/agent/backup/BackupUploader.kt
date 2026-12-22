@@ -23,8 +23,10 @@ data class BackupTarget(
     val hosts: List<Pair<String, Int>>,
     val fingerprint: String,
     val token: String,
-    /** Bilgisayardaki klasör; içinde `yıl-ay` klasörleri açılır. */
+    /** Bilgisayardaki klasör. */
     val folder: String,
+    /** Klasörün içinde `yıl-ay` klasörleri açılır. */
+    val monthly: Boolean = true,
 )
 
 /** Yedeklenecek fotoğraf ya da video. [taken] çekim zamanıdır (epoch ms). */
@@ -56,11 +58,14 @@ fun windowsFileName(name: String): String {
 private val MONTH = DateTimeFormatter.ofPattern("yyyy-MM")
 
 /** [n]. ad denemesi: `IMG.jpg`, `IMG (1).jpg`… */
-fun backupPath(folder: String, item: BackupItem, n: Int, zone: ZoneId = ZoneId.systemDefault()): String {
+fun backupPath(
+    folder: String, item: BackupItem, n: Int, zone: ZoneId = ZoneId.systemDefault(), monthly: Boolean = true,
+): String {
     val name = windowsFileName(item.name)
     val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
     val file = if (n == 0) name else "${name.substring(0, dot)} ($n)${name.substring(dot)}"
-    return "${folder.trimEnd('\\')}\\${MONTH.format(Instant.ofEpochMilli(item.taken).atZone(zone))}\\$file"
+    val month = if (monthly) "${MONTH.format(Instant.ofEpochMilli(item.taken).atZone(zone))}\\" else ""
+    return "${folder.trimEnd('\\')}\\$month$file"
 }
 
 /**
@@ -94,7 +99,7 @@ class BackupUploader(
      */
     fun upload(item: BackupItem, onProgress: (Long) -> Unit): String {
         for (n in 0..99) {
-            val path = backupPath(target.folder, item, n)
+            val path = backupPath(target.folder, item, n, monthly = target.monthly)
             val head = request("HEAD", path, "overwrite" to "0", "parents" to "1", "size" to "${item.size}")
             val status = head.responseCode
             if (status == 409) {

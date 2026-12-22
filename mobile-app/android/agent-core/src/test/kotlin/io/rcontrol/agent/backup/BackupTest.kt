@@ -173,4 +173,12 @@ class BackupTest {
         val i = item("IMG", byteArrayOf())
         assertEquals("D:\\2026-12\\IMG (2)", backupPath("D:\\", i, 2, ZoneOffset.UTC))
     }
+
+    @Test
+    fun `shared files go straight into the folder`() {
+        val items = listOf(BackupItem(0, "rapor.pdf", 3, taken) { ByteArrayInputStream(byteArrayOf(1, 2, 3)) })
+        val end = BackupRun(target.copy(folder = "C:\\İndirilenler", monthly = false), items, log, {}).run()
+        assertEquals(1, end.done)
+        assertEquals(setOf("C:\\İndirilenler\\rapor.pdf"), files.keys.toSet())
+    }
 }

@@ -267,3 +267,4 @@
 | 2026-12-23 | 1.9.0 | Uyarı dinleyicisi: `agent-core/alerts`, `alerts/PcAlertService.kt`; ortak şifreli kayıt `SealedList` |
 | 2026-12-23 | 1.10.0 | Bildirime yanıt: `notification.action`, **Bilgisayardan yanıt** ayarı |
 | 2026-12-23 | 1.10.1 | Bildirimin yanıt dışındaki düğmeleri de bilgisayara gider |
+| 2026-12-23 | 1.11.0 | Paylaş menüsünden dosya: `share/ShareService` |

@@ -31,7 +31,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.9.1 | Biten iş bildirimi | aynı | ✅ |
 | 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ✅ |
 | 1.10.1 | Bildirimin diğer düğmeleri | aynı | ✅ |
-| 1.11.0 | Paylaş menüsünden tek dosya | `feature/share-files-to-pc` | ⏳ |
+| 1.11.0 | Paylaş menüsünden tek dosya | `feature/share-files-to-pc` | ✅ |
 | 1.11.1 | Çoklu dosya, hedef cihaz seçimi | aynı | ⏳ |
 | 1.12.0 | Panoda görsel: PC → telefon | `feature/clipboard-images` | ⏳ |
 | 1.12.1 | Panoda görsel: telefon → PC | aynı | ⏳ |
@@ -111,3 +111,6 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.10.1
 - [ ] Bir e-posta ya da mesaj bildirimindeki "Okundu" ya da "Arşivle" düğmesi bilgisayardan basınca telefonda da işliyor.
+
+### 1.11.0
+- [ ] Galeriden bir fotoğraf ve dosya yöneticisinden bir PDF paylaş menüsündeki **Bilgisayara gönder** ile İndirilenler'e gidiyor; pencere kapatılınca büyük bir video da tamamlanıyor.

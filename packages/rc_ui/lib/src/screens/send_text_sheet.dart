@@ -163,6 +163,25 @@ class _SendTextSheetState extends ConsumerState<SendTextSheet> {
         close,
       ];
     }
+    return SendSheetFrame(onClose: widget.onClose, children: body);
+  }
+}
+
+enum _Refusal { empty, tooLarge }
+
+/// "Bilgisayara gönder" penceresinin çerçevesi: altta duran kutu; dışına dokununca kapanır.
+class SendSheetFrame extends StatelessWidget {
+  const SendSheetFrame({
+    super.key,
+    required this.onClose,
+    required this.children,
+  });
+  final VoidCallback onClose;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = RcColors.of(context);
     return Scaffold(
       backgroundColor: c.surface.withValues(alpha: 0),
       body: Stack(
@@ -170,7 +189,7 @@ class _SendTextSheetState extends ConsumerState<SendTextSheet> {
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: widget.onClose,
+              onTap: onClose,
               child: ExcludeSemantics(
                 child: ColoredBox(
                   color: Theme.of(context).colorScheme.scrim
@@ -198,10 +217,10 @@ class _SendTextSheetState extends ConsumerState<SendTextSheet> {
                         spacing: 12,
                         children: [
                           Text(
-                            l10n.sendTextTitle,
+                            RcLocalizations.of(context).sendTextTitle,
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          ...body,
+                          ...children,
                         ],
                       ),
                     ),
@@ -215,5 +234,3 @@ class _SendTextSheetState extends ConsumerState<SendTextSheet> {
     );
   }
 }
-
-enum _Refusal { empty, tooLarge }

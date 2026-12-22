@@ -20,6 +20,11 @@
     <string name="backup_channel">Fotoğraf yedekleme</string>
     <string name="backup_title">Fotoğraflar yedekleniyor</string>
     <string name="backup_progress">%1$d / %2$d</string>
+    <string name="share_channel">Bilgisayara dosya gönderme</string>
+    <string name="share_title">%1$s bilgisayarına gönderiliyor</string>
+    <string name="share_done">%1$s bilgisayarına gönderildi</string>
+    <string name="share_partly">%1$d dosya gönderildi, %2$d gönderilemedi</string>
+    <string name="share_failed">%1$s bilgisayarına gönderilemedi</string>
     <string name="alert_channel">Bilgisayar uyarıları</string>
     <string name="alert_service_channel">Uyarı dinleyicisi</string>
     <string name="alert_service_title">Bilgisayar uyarıları açık</string>

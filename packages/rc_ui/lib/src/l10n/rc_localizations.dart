@@ -5232,6 +5232,60 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Telefonda Ayarlar → Erişim’den bilgisayardan yanıt ve düğmeleri açın'**
   String get replyNotAllowed;
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi bilgisayara gitsin? İndirilenler klasörüne konur.'**
+  String get sendFilesPick;
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dosya'**
+  String sendFilesCount(int count);
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilecek dosya yok.'**
+  String get sendFilesNone;
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} bilgisayarının İndirilenler klasörüne gönderildi'**
+  String sendFilesDone(String device);
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} dosya gönderildi, {failed} dosya gönderilemedi'**
+  String sendFilesPartly(int done, int failed);
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderme durduruldu'**
+  String get sendFilesCancelled;
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu; dosya gönderilemedi'**
+  String get sendFilesNoConnection;
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda İndirilenler klasörüne ulaşılamadı'**
+  String get sendFilesNoFolder;
+
+  /// Paylaş menüsünden dosya gönderme (1.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka planda sürdür'**
+  String get sendFilesBackground;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

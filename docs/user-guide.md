@@ -189,6 +189,10 @@ Telefonda **Ayarlar → Erişim → Bilgisayardan yanıt** açıkken, bilgisayar
 
 Aynı ayar açıkken "Okundu olarak işaretle", "Arşivle" gibi diğer bildirim düğmelerine de bilgisayardan basabilirsiniz.
 
+### Paylaş menüsünden dosya gönderme
+
+Telefonda bir dosyayı ya da fotoğrafı paylaşırken **Bilgisayara gönder**'i, sonra bilgisayarı seçin. Dosya bilgisayarın İndirilenler klasörüne gider; pencereyi kapatsanız da gönderme sürer.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 
