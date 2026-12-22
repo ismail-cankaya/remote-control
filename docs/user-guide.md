@@ -2,7 +2,7 @@
 
 Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı ekran ve fare/klavye), PC'den Android telefonu (dosyalar, ses, ekran) ya da başka bir Windows PC'yi yönetirsiniz. Cihazlar birbirine **doğrudan** bağlanır: aracı sunucu yoktur. Evde aynı ağda, dışarıdan ise kendi VPN'inizle (Tailscale önerilir) çalışır.
 
-İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici)
+İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici) · [Arayüz ve Ayarlar](#10-arayüz-ve-ayarlar)
 
 ---
 
@@ -24,7 +24,7 @@ Kurulum Windows güvenlik duvarına gelen bağlantı kuralını **yalnız Özel 
 
 1. `app-release.apk` dosyasını telefona kopyalayın ve açın.
 2. Android "bilinmeyen uygulamaları yükleme" izni isteyecektir: dosyayı açtığınız uygulamaya (ör. Dosyalar) bu izni verin.
-3. Uygulamayı açın. **Bu cihaz → İzinler** ekranında izinler listelenir; her birinin yanındaki **Ver** düğmesi ilgili Android ayarını açar:
+3. Uygulamayı açın. **Ayarlar → Bu telefona erişim → İzinler** ekranında izinler listelenir; her birinin yanındaki **Ver** düğmesi ilgili Android ayarını açar:
 
 | İzin | Ne için | Gerekli mi |
 |---|---|---|
@@ -38,7 +38,7 @@ Erişilebilirlik hizmeti ekran içeriğini okumaz; yalnız sistem tuşlarına ba
 
 4. Telefonu PC'den yönetmek istiyorsanız **Bu cihaz → "Bu telefonu uzaktan kontrole aç"** anahtarını açın. Ajan açıkken bildirim çubuğunda "Uzaktan kontrol açık" görünür; bildirimdeki **Durdur** ile kapatabilirsiniz.
 
-**Ekran paylaşımı (PC'den telefon ekranı):** Android her yayında ekran kaydı onayı ister. **Bu cihaz → Ekran paylaşımı** altında:
+**Ekran paylaşımı (PC'den telefon ekranı):** Android her yayında ekran kaydı onayı ister. **Ayarlar → Bu telefona erişim** altında:
 - **Ekran paylaşımını açık tut:** bir kez onaylarsınız; ekran kaydı simgesi açık kalır, pil biraz daha harcanır.
 - **Ekran kaydı onayını otomatik ver:** onay penceresine otomatik basılır (erişilebilirlik izni gerekir).
 
@@ -51,23 +51,23 @@ Bir cihazı yönetebilmek için önce bir kez eşleştirirsiniz. Eşleştirme **
    - telefondan **QR kodu tara**, ya da
    - **Adres (IP)**, **Port** (varsayılan `47800`) ve 6 haneli kodu elle girin.
 3. Her iki ekranda bir **doğrulama kodu** çıkar. **Kodlar aynıysa** ikisinde de onaylayın. Kodlar farklıysa iptal edin: bağlantıda araya giren biri olabilir.
-4. Cihaz kumandanın **Eşleşmiş cihazlar** listesine eklenir; bundan sonra kod gerekmez.
+4. Cihaz kumandanın **Cihazlar** sayfasına eklenir; bundan sonra kod gerekmez.
 
-Eşleşmiş cihazları yönetilen cihazdaki **Bu cihaz** ekranında görür, **İptal et** ile erişimlerini kaldırabilirsiniz. Kaldırılan kumanda yeniden bağlanmak için baştan eşleştirilmelidir.
+Kumandaları yönetilen cihazda **Ayarlar → Bu PC'ye erişim** (telefonda **Bu telefona erişim**) bölümünde görür, **İptal et** ile erişimlerini kaldırabilirsiniz. Kaldırılan kumanda yeniden bağlanmak için baştan eşleştirilmelidir.
 
-Kumanda cihazın adını **Cihazlar → menü → Bu cihazın adı** ile değiştirebilirsiniz; bu ad karşı taraftaki eşleşmiş cihazlar listesinde görünür.
+Kumanda cihazın adını **Ayarlar → Uygulama** bölümünde değiştirebilirsiniz; bu ad karşı taraftaki eşleşmiş cihazlar listesinde görünür.
 
 ## 4. Evde ve dışarıda kullanım
 
 ### Evde (aynı ağ)
 
-Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşleşmiş cihaza dokunun: panel açılır.
+Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşleşmiş cihaza dokunun: Genel bakış açılır ve özellikler kutularda görünür.
 
 ### Dışarıdan (VPN ile — Tailscale önerilir)
 
 1. [Tailscale](https://tailscale.com)'i hem PC'ye hem telefona kurun ve **aynı hesapla** giriş yapın.
 2. PC'nin Tailscale adresini (`100.x.y.z`) Tailscale uygulamasından öğrenin.
-3. Cihazı bir kez Tailscale adresiyle de eşleştirin: PC'de **Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse yeni kayıt açılmaz; uygulama evdeki ve Tailscale adresini birlikte saklar. Bağlanırken bilinen bütün adresler aynı anda denenir ve hangisi açılırsa o kullanılır: evde yerel ağdan, dışarıda Tailscale'den bağlanır.
+3. Cihazı bir kez Tailscale adresiyle de eşleştirin: PC'de **Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse yeni kayıt açılmaz; uygulama evdeki ve Tailscale adresini birlikte saklar. Bağlanırken bilinen bütün adresler aynı anda denenir ve hangisi açılırsa o kullanılır: evde yerel ağdan, dışarıda Tailscale'den bağlanır. Eşleşmiş bir cihaza adresi yeniden eşleştirmeden de ekleyebilirsiniz: **Ayarlar → Cihazlar → cihaz**.
 4. **Tailscale ağ bağdaştırıcısının profili Özel olmalı**, yoksa güvenlik duvarı bağlantıyı engeller. PC'de yönetici PowerShell'de:
    ```powershell
    Set-NetConnectionProfile -InterfaceAlias Tailscale -NetworkCategory Private
@@ -77,7 +77,7 @@ Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşle�
 
 ### Bağlantı koparsa
 
-Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması bağlantıyı koparabilir. Panel kendiliğinden yeniden bağlanmayı dener (1, 2, 4… en fazla 30 sn arayla) ve **"Yeniden bağlanıyor… (n. deneme)"** gösterir; **Şimdi dene** ile beklemeden deneyebilirsiniz. Ekran yayını ve kopma yüzünden duran dosya aktarımları yeniden bağlanınca bir kez kendiliğinden sürer.
+Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması bağlantıyı koparabilir. Uygulama kendiliğinden yeniden bağlanmayı dener (1, 2, 4… en fazla 30 sn arayla) ve **"Yeniden bağlanıyor… (n. deneme)"** gösterir; **Şimdi dene** ile beklemeden deneyebilirsiniz. Ekran yayını ve kopma yüzünden duran dosya aktarımları yeniden bağlanınca bir kez kendiliğinden sürer.
 
 ## 5. Bir PC'den başka PC'yi kontrol
 
@@ -93,7 +93,7 @@ Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması ba�
 | Klavyeyi geri almak | **Sağ Ctrl**'ye tek başına basıp bırakın. Sağ Ctrl'si olmayan klavyelerde **Ctrl+Alt+Shift+K**. Üst çubuktaki klavye düğmesi de aynı işi yapar. |
 | Tam ekran | Üst çubuktaki düğme. Çubuk gizlenir; imleci ekranın üst kenarına götürünce açılır. |
 | Karşı PC'yi kilitlemek | Üst çubuktaki kilit düğmesi. |
-| Karşı PC'ye Ctrl+Alt+Del | Üst çubuktaki **Ctrl+Alt+Del gönder**. Önce karşı PC'de **Bu cihaz → "Uzaktan Ctrl+Alt+Del'e izin ver"** açılmalıdır (varsayılan kapalı). |
+| Karşı PC'ye Ctrl+Alt+Del | Üst çubuktaki **Ctrl+Alt+Del gönder**. Önce karşı PC'de **Ayarlar → Bu PC'ye erişim → "Uzaktan Ctrl+Alt+Del'e izin ver"** açılmalıdır (varsayılan kapalı). |
 
 **Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC'de çalışır:** Windows bu ikisini hiçbir uygulamaya bırakmaz. Karşı PC için üst çubuktaki düğmeleri kullanın.
 
@@ -108,7 +108,7 @@ Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açıl�
 ## 7. Kaldırma
 
 - **PC:** **Ayarlar → Uygulamalar → Yüklü uygulamalar → Remote Control → Kaldır.** Servis ve güvenlik duvarı kuralı kaldırılır; Defender istisnası eklendiyse o da silinir. Kaldırıcı, eşleşmeleri ve PC kimliğini tutan `C:\ProgramData\RemoteControl` klasörünün silinip silinmeyeceğini sorar (varsayılan: **koru**). Korursanız yeniden kurduğunuzda eşleşmeler geri gelir; silerseniz tüm cihazları yeniden eşleştirmeniz gerekir.
-- **Telefon:** Uygulamayı Android'den kaldırın. Telefonun eşleşmeleri ve kimliği silinir; PC'deki eşleşmeyi de **Bu cihaz** ekranından **İptal et** ile kaldırın.
+- **Telefon:** Uygulamayı Android'den kaldırın. Telefonun eşleşmeleri ve kimliği silinir; PC'deki eşleşmeyi de **Ayarlar → Bu PC'ye erişim** bölümünden **İptal et** ile kaldırın.
 
 ## 8. Sorun giderme
 
@@ -120,7 +120,7 @@ Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açıl�
 | "Cihaz bu kumandayı artık tanımıyor" | Karşı taraf eşleşmeyi iptal etmiş: yeniden eşleştirin. |
 | PC'de "Arka plan servisine bağlanılamadı" | PC'yi yeniden başlatın; düzelmezse kurulum paketini yeniden çalıştırın. |
 | PC ekranı siyah / yayın başlamıyor | PC kilit ekranındaysa ya da yönetici penceresi açıksa **Yönetici olarak bağlan** gerekir (Windows parolası ya da PC'de onay). |
-| Karşı PC'de "Ctrl+Alt+Del gönder" çalışmıyor | Karşı PC'de **Bu cihaz → "Uzaktan Ctrl+Alt+Del'e izin ver"** açık mı, sürümü 0.8.0 ya da üstü mü? |
+| Karşı PC'de "Ctrl+Alt+Del gönder" çalışmıyor | Karşı PC'de **Ayarlar → Bu PC'ye erişim → "Uzaktan Ctrl+Alt+Del'e izin ver"** açık mı, sürümü 0.8.0 ya da üstü mü? |
 | Telefon ekranı yayını başlamıyor | Telefonda ekran kaydı onayını verin ya da **Ekran paylaşımını açık tut** seçeneğini açın. |
 | Ekran kapanınca telefona bağlanılamıyor | **İzinler**'de **Pil kısıtlamasından muaf** iznini verin. |
 
@@ -138,7 +138,7 @@ sc query RemoteControlAgent
 | `C:\ProgramData\RemoteControl\logs\screen.log` | Ekran yayını ve fare/klavye girişi |
 | `%LOCALAPPDATA%\RemoteControl\session.log` | Oturum yardımcısı (kullanıcı oturumundaki işler) |
 
-Sorun bildirirken bu dosyaları ekleyin; paylaşmadan önce göz atın (cihaz adları ve IP adresleri içerir).
+Hepsini tek zip'te toplamak için: **Ayarlar → Hakkında → Dışa aktar** (Windows yönetici onayı ister). Sorun bildirirken bu zip'i ekleyin; paylaşmadan önce göz atın (cihaz adları ve IP adresleri içerir).
 
 ## 9. APK imza anahtarı (geliştirici)
 
@@ -152,3 +152,24 @@ Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-00
 2. `mobile-app\android\key.properties.example` dosyasını `mobile-app\android\key.properties` adıyla kopyalayıp şifreleri yazın. Bu dosya git'e girmez.
 3. Derleme: `mobile-app` klasöründe `flutter build apk --release`. `key.properties` yoksa derleme "Sürüm APK'sı imzalanamıyor" hatasıyla durur.
 4. **Yedek:** `rc-release.jks` dosyasını ve şifreleri ikinci bir yerde saklayın (parola yöneticisi + harici disk). Anahtar kaybolursa telefondaki uygulama güncellenemez: kaldırıp yeniden kurmak ve tüm eşleşmeleri baştan yapmak gerekir.
+
+## 10. Arayüz ve Ayarlar
+
+Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Dosyalar, İşlemler, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. Telefon yönetirken İşlemler yerine **Telefon tuşları** görünür.
+
+- **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
+- **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
+
+**Ayarlar** bölümleri:
+
+| Bölüm | Neler var |
+|---|---|
+| Görünüm | Sistem, Aydınlık ya da Karanlık mod; beş tema: Klasik, Grafit, Gece, Orman, Kehribar |
+| Uygulama | Bu kumandanın adı, açılış sayfası, dosya sıralaması; PC'de indirme klasörü |
+| Bağlantı | Otomatik yeniden bağlanma, ağda cihaz arama, bu cihazın adresi ve portu; telefonda mobil veri uyarısı |
+| Ekran ve kontrol | Varsayılan kalite, dokunma şekli, tam ekran başlatma, yayın bilgisi |
+| Cihazlar | Eşleşmiş her cihaz için ad, adresler, kalite, gizli dosyalar ve cihazı kaldırma |
+| Bu PC'ye erişim / Bu telefona erişim | Bu cihazı yönetebilen kumandalar ve izinleri. Yalnız cihazın kendisinden değiştirilir |
+| Hakkında | Sürüm, hizmet durumu, kılavuz, lisanslar; PC'de günlükleri dışa aktarma |
+
+**Mobil veri:** telefon ölçülü bir ağdayken aktarım başlatırsanız önce sorulur. Aktarım sürerken Wi-Fi'den mobil veriye geçilirse aktarım bekletilir, kendiliğinden sürmez.
