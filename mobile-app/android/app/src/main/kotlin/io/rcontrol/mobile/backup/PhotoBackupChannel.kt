@@ -101,7 +101,8 @@ class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodC
     private fun later(result: MethodChannel.Result, block: () -> Any?) = work.execute {
         val r = runCatching(block)
         main.post {
-            r.onSuccess(result::success).onFailure {
+            // Unit platform kanalından geçmez.
+            r.onSuccess { result.success(if (it is Unit) null else it) }.onFailure {
                 Log.w("PhotoBackup", "okunamadı", it)
                 result.error("failed", null, null)
             }
