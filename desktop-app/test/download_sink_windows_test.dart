@@ -63,6 +63,13 @@ void main() {
       expect(part.existsSync(), isFalse);
     });
 
+    test(r'yolu \ ile biten klasör: yolda çift ayırıcı olmaz', () async {
+      custom = (Directory('${tmp.path}\\Ozel\\')..createSync()).path;
+      final saved = await sink.finish(part, 'a.txt');
+      expect(saved, '${custom}a.txt');
+      expect(File(saved).readAsStringSync(), 'yen');
+    });
+
     test('klasör artık yoksa İndirilenler; yeniden oluşturulmaz', () async {
       custom = '${tmp.path}\\silindi';
       final saved = await sink.finish(part, 'a.txt');

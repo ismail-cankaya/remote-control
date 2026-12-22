@@ -27,7 +27,8 @@ class ThisDeviceScreen extends ConsumerWidget {
     final p = pagePadding(context);
     return PageFrame(
       title: l10n.thisDeviceTitle,
-      child: gateway.isLoading && !gateway.hasValue
+      // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
+      child: gateway.isLoading && !gateway.hasValue && !gateway.hasError
           ? const Center(child: CircularProgressIndicator())
           : ListView(
               padding: EdgeInsets.fromLTRB(p, 0, p, 24),
@@ -36,7 +37,7 @@ class ThisDeviceScreen extends ConsumerWidget {
                   alignment: AlignmentDirectional.topStart,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 860),
-                    child: gateway.hasValue
+                    child: gateway.hasValue && !gateway.hasError
                         ? Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [

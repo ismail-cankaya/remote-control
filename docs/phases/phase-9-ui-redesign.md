@@ -302,7 +302,7 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - [x] **Step 2:** Dart kırmızı testleri: sürüm `rcAppVersion`; hizmet "Çalışıyor" ve sürümü, ulaşılamazsa "Çalışmıyor"; lisans sayfası Manrope'u içerir; Yardım'da beş başlık (eşleştirme, bağlantı sorunları, ekran ve klavye, dosyalar, telefon izinleri); telefonda günlük satırı yok.
 - [x] **Step 3:** Dart: "Dışa aktar" önce kayıt yerini sorar. `done` → "Günlük kaydedildi" ve yolu, "Klasörde göster" düğmesi; `cancelled` → sessiz; `failed` → hata; `unavailable` → satır pasif, "Kurulu sürümde kullanılabilir".
 - [x] **Step 4:** FAIL → uygulama. C++: `ShellExecuteExW` ve `runas`; `rc-service.exe` yalnız uygulamanın üst klasöründe aranır (`{app}\app\rc_desktop.exe` → `{app}\rc-service.exe`); `ERROR_CANCELLED` → `cancelled`; bekleme arayüz iş parçacığını durdurmaz; yol Windows kurallarına göre tırnaklanır (sonu `\` olan ve boşluk içeren yol testte).
-- [x] **Step 5:** Tam Dart doğrulaması, `go test ./...`, `flutter build windows` → PASS. Commit `feat(desktop-app): Hakkında sayfası ve günlüğü dışa aktarma`
+- [ ] **Step 5:** Tam Dart doğrulaması, `go test ./...`, `flutter build windows` → PASS (`flutter build windows` açık iş). Commit `feat(desktop-app): Hakkında sayfası ve günlüğü dışa aktarma`
 
 ### Task 13: Kalan ekranlar, erişilebilirlik ve görsel testler
 **Files:** Modify `screens/{add_device_screen,sas_dialog}.dart`, `screens/panel/{files_tab,file_actions,transfers_sheet,power_section,audio_section,android_controls_section,system_cards}.dart`, `mobile-app/lib/{qr_scanner_page,permissions_screen}.dart`; Test `test/a11y_test.dart`, `test/golden/`
@@ -317,9 +317,9 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - [x] **Step 4:** Commit `feat(rc_ui): kalan ekranlar, erişilebilirlik ve görsel testler`
 
 ### Task 14: Kılavuz, sürüm ve doğrulama
-- [ ] **Step 1:** `docs/user-guide.md` yeni gezinme ve Ayarlar'a göre güncellenir. Sürüm `0.9.0` (`internal/version/version_test.go`'nun denetlediği bütün kaynaklar).
+- [x] **Step 1:** `docs/user-guide.md` yeni gezinme ve Ayarlar'a göre güncellenir. Sürüm `0.9.0` (`internal/version/version_test.go`'nun denetlediği bütün kaynaklar).
 - [ ] **Step 2:** Tam doğrulama: tam Dart doğrulaması, `go vet` ve `go test ./...`, `agent-core` testleri, C++ test hedefi, `installer\build.ps1`, `flutter build apk --release`.
-- [ ] **Step 3:** Bağımsız inceleme (`main...phase-9-ui-redesign`); bulgular testle düzeltilir. Commit `docs(phase-9): kılavuz, sürüm 0.9.0 ve doğrulama`
+- [x] **Step 3:** Bağımsız inceleme (`main...phase-9-ui-redesign`); bulgular testle düzeltilir. Commit `docs(phase-9): kılavuz, sürüm 0.9.0 ve doğrulama`
 
 ### Task 15: Demo (kullanıcıyla)
 - [ ] **Step 1:** Telefon: menü hareketi, geri tuşu, beş tema, izinler, mobil veri sorusu, gerçek yeniden bağlanma.
@@ -356,3 +356,23 @@ Bulut oturumu Linux'ta çalıştı; aşağıdakiler burada derlenemedi ya da den
 - [ ] **Faz 8:** iki PC'li demo (görev 11) hâlâ açık.
 
 ## Gözden Geçirme
+
+**Bağımsız inceleme (2026-12-22):** iki ayrı inceleyici `b94cf5b..HEAD` farkını okudu; biri arayüzü ve durumu, diğeri ajanı, masaüstü, mobil kodu ve kılavuzu. Bulgular testle düzeltildi (`packages/rc_ui/test/review_fixes_test.dart` ve ilgili testler).
+
+| Önem | Bulgu | Sonuç |
+|---|---|---|
+| Yüksek | "Tam ekran başlat" açıkken yayın, parola penceresi üstündeyken canlı olursa odağı alıyor ve tuşlar karşı PC'ye gidiyordu | Üstte pencere varken görüntü odağı ve klavyeyi almaz |
+| Yüksek | Hizmet sonradan durunca Bu cihaz ve erişim sayfaları "çalışıyor" diyor, yeniden deneme sunmuyordu | Önce hataya bakılır |
+| Yüksek | Bağlantı kopmadan (ör. VPN) mobil veriye geçilince süren aktarım durmuyordu | Aktarım sürerken 5 saniyede bir ağ türüne bakılır; ölçülüyse bekletilir, Wi-Fi'de sürer |
+| Yüksek | Tercih deposu açılışta geç yanıt verirse ilk değişiklik bütün tercihleri siliyordu | Okunamayan kayıt yazmadan önce yeniden okunur |
+| Orta | Eşleştirme sorusu açıkken yayın biterse uzak görünüm kapanmıyordu | Yalnız ilgili pencere kapatılır |
+| Orta | Ses değişince Genel bakış eski değeri gösteriyordu | Değişiklikten sonra yenilenir |
+| Orta | PC'deki İşlemler kutusu canlı değildi | Sistem bilgisiyle birlikte yenilenir |
+| Düşük | Elle eklenen adres, yeni adres öğrenilince ilk düşendi | Birincil adresin ardına eklenir |
+| Düşük | Gizli dosya tercihi kaydedilemezse geri dönmüyordu; aynı ayar Dosyalar menüsünde de vardı | Geri döner; ayar yalnız Ayarlar → Cihazlar'da |
+| Düşük | Kapanırken yakalanan telefon menüsü gezinme durumuyla uyuşmuyordu | Durum birlikte güncellenir |
+| Düşük | Yönetici haklarıyla çalışan günlük dışa aktarma, yarım dosyayı yoluyla siliyordu | Açık tutamaçla silinir |
+| Düşük | Klasör seçme penceresi İngilizce başlıklıydı ve iki kez açılabiliyordu; indirme yolunda çift `\` | Düzeltildi |
+| – | Kılavuzda beş yanlış ifade | Düzeltildi |
+
+**Bilinen sınırlar:** Günlük, seçilen klasör başka yere bağlıysa (junction) oraya yazılır; var olan dosyanın üzerine hiç yazılmaz ve Windows onayı gerekir. Ağ sürücüsüne dışa aktarılamaz (yönetici oturumu kullanıcının bağladığı sürücüleri görmez); hata metni bunu söyler.

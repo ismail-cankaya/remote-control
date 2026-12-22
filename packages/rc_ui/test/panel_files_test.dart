@@ -129,9 +129,11 @@ void main() {
     expect(find.text('pagefile.sys'), findsNothing);
     expect(s.calls.last, r'list:C:\:false');
 
-    await t.tap(find.byTooltip('Seçenekler'));
-    await settle(t);
-    await t.tap(find.text('Gizli dosyaları göster'));
+    // Ayar yalnız Ayarlar → Cihazlar'dadır; açık liste değişikliği izler.
+    expect(find.text('Gizli dosyaları göster'), findsNothing);
+    await ProviderScope.containerOf(t.element(find.byTooltip('Yenile').last))
+        .read(showHiddenProvider('pc-1').notifier)
+        .set(true);
     await settle(t);
     expect(find.text('pagefile.sys'), findsOneWidget);
     expect(prefs.hidden['pc-1'], isTrue);

@@ -206,7 +206,7 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
         if (a.addresses.length > PairedAgent.maxAltAddresses) {
           throw const TooManyAddressesException();
         }
-        return a.mergeAddresses([address]);
+        return a.withExtra(address);
       });
 
   /// Adresi siler; cihazın son adresi silinmez.

@@ -237,6 +237,12 @@ class _ProcessesBox extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final async = ref.watch(processesProvider(deviceId));
+    // Kutu canlıdır: sistem bilgisi her yenilendiğinde (yalnız sayfa görünürken) liste de yenilenir.
+    ref.listen(systemInfoProvider(deviceId), (prev, next) {
+      if (prev?.value != null && next is AsyncData && !async.isLoading) {
+        ref.invalidate(processesProvider(deviceId));
+      }
+    });
     final canKill = caps.of(Cap.processKill) == CapabilityState.available;
     return RcBox(
       title: l10n.panelProcessesTab,

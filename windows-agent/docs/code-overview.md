@@ -338,3 +338,4 @@
 | 2026-12-22 | Faz 8 / Task 10 | `internal/version` `0.8.0` (dört kaynakta aynı) |
 | 2026-12-22 | Faz 9 / Task 11 | `admin.settings` yanıtında `port` ve `appVersion` |
 | 2026-12-22 | Faz 9 / Task 12 | `rc-service export-logs <yeni zip yolu>` (`cmd/rc-service/export_logs.go`): yalnız günlük klasöründeki normal `*.log` dosyaları, var olan hedefin üzerine yazmaz |
+| 2026-12-22 | Faz 9 / Task 14 | `export-logs` yarım dosyayı yoldan değil açık tutamaçtan siler; sürüm 0.9.0 |

@@ -106,6 +106,7 @@ class AndroidAudioSection extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final session = ref.read(agentSessionProvider(deviceId)).requireValue;
+    final container = ProviderScope.containerOf(context, listen: false);
     return PanelSection(
       title: l10n.androidSection,
       children: [
@@ -117,10 +118,10 @@ class AndroidAudioSection extends ConsumerWidget {
                   _StreamSlider(
                     key: ValueKey(v.stream),
                     stream: v,
-                    onEnd: (x) => runAction(
-                      context,
-                      () => session.setStream(v.stream, x),
-                    ),
+                    onEnd: (x) => runAction(context, () async {
+                      await session.setStream(v.stream, x);
+                      container.invalidate(audioStreamsProvider(deviceId));
+                    }),
                   ),
               ],
             ),

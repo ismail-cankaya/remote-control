@@ -12,10 +12,6 @@
   "@devicesEmpty": {
     "description": "Hiç eşleşmiş cihaz yokken gösterilen metin"
   },
-  "pairedSection": "Eşleşmiş cihazlar",
-  "@pairedSection": {
-    "description": "Cihazlar ekranında eşleşmiş cihazlar bölümü"
-  },
   "discoveredSection": "Ağda bulunanlar",
   "@discoveredSection": {
     "description": "Yerel ağda mDNS ile bulunan, henüz eşleşmemiş cihazlar"
@@ -254,10 +250,6 @@
       }
     }
   },
-  "panelGeneralTab": "Genel",
-  "@panelGeneralTab": {
-    "description": "Cihaz panelinin genel sekmesi"
-  },
   "panelProcessesTab": "İşlemler",
   "@panelProcessesTab": {
     "description": "Cihaz panelinin işlemler sekmesi"
@@ -439,10 +431,6 @@
   "memoryLabel": "Bellek",
   "@memoryLabel": {
     "description": "Bellek kartı"
-  },
-  "networkLabel": "Ağ",
-  "@networkLabel": {
-    "description": "Ağ kartı"
   },
   "uptimeLabel": "Açık kalma süresi",
   "@uptimeLabel": {
@@ -636,14 +624,6 @@
   "@errProtocol": {
     "description": "Ajan yanıtı beklenen biçimde değil"
   },
-  "menuTooltip": "Menü",
-  "@menuTooltip": {
-    "description": "Cihazlar ekranındaki menü düğmesi"
-  },
-  "clientNameMenu": "Bu cihazın adı",
-  "@clientNameMenu": {
-    "description": "Kumandanın PC'de görünen adını değiştirme menüsü"
-  },
   "clientNameHint": "PC'deki eşleşmiş cihazlar listesinde bu adla görünür.",
   "@clientNameHint": {
     "description": "Kumanda adı alanının açıklaması"
@@ -735,14 +715,6 @@
   "filesSortDate": "Tarihe göre",
   "@filesSortDate": {
     "description": "Sıralama: değişiklik tarihi (yeniden eskiye)"
-  },
-  "filesOptions": "Seçenekler",
-  "@filesOptions": {
-    "description": "Dosyalar seçenek menüsü"
-  },
-  "filesShowHidden": "Gizli dosyaları göster",
-  "@filesShowHidden": {
-    "description": "Gizli dosyaları gösterme seçeneği"
   },
   "filesNewFolder": "Yeni klasör",
   "@filesNewFolder": {
@@ -1545,7 +1517,7 @@
   "@logExportUnavailable": {"description": "Ayarlar - Hakkında"},
   "logExportDone": "Günlük kaydedildi: {path}",
   "@logExportDone": {"description": "Ayarlar - Hakkında", "placeholders": {"path": {"type": "String"}}},
-  "logExportFailed": "Günlük dışa aktarılamadı. Seçtiğiniz klasöre yazılabildiğinden emin olun.",
+  "logExportFailed": "Günlük dışa aktarılamadı. Bu PC'de yazılabilen bir klasör seçin; ağ sürücüsüne kaydedilemez.",
   "@logExportFailed": {"description": "Ayarlar - Hakkında"},
   "showInFolder": "Klasörde göster",
   "@showInFolder": {"description": "Ayarlar - Hakkında"},
@@ -1592,5 +1564,7 @@
   "helpPermissions2": "İzinler aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları için gerekir; ekran içeriğini okumaz.",
   "@helpPermissions2": {"description": "Yardım"},
   "helpPermissions3": "Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.",
-  "@helpPermissions3": {"description": "Yardım"}
+  "@helpPermissions3": {"description": "Yardım"},
+  "pickFolder": "Klasör seçin",
+  "@pickFolder": {"description": "Klasör seçme penceresinin başlığı"}
 }

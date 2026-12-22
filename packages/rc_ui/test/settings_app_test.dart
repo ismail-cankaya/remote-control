@@ -26,7 +26,7 @@ void main() {
           pairedAgentStoreProvider.overrideWithValue(store),
           agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
           appPrefsStoreProvider.overrideWithValue(prefs),
-          folderPickerProvider.overrideWithValue(() async => picked),
+          folderPickerProvider.overrideWithValue((_) async => picked),
           localAddressesProvider.overrideWith((ref) async => addresses),
           localPortProvider.overrideWith((ref) async => port),
           clientDescriptionProvider.overrideWithValue(

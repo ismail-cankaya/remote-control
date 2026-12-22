@@ -63,11 +63,9 @@ class _PhoneMenuState extends ConsumerState<PhoneMenu>
   void _dragEnd(DragEndDetails d) {
     final v = d.primaryVelocity ?? 0;
     final open = v.abs() >= _fling ? v > 0 : _open.value >= 0.5;
-    if (open) {
-      _settle(true);
-    } else {
-      ref.read(navProvider.notifier).setMenu(false); // dinleyici kapatır
-    }
+    // Kapanırken yakalanıp açılan menüde gezinme durumu da "açık"a döner.
+    ref.read(navProvider.notifier).setMenu(open);
+    _settle(open);
   }
 
   @override

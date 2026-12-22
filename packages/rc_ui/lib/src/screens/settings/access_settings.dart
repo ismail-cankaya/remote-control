@@ -33,13 +33,14 @@ class AccessSettings extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ?header,
-        if (gateway.hasValue) ...[
+        // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
+        if (gateway.hasError)
+          const ServiceError()
+        else if (gateway.hasValue) ...[
           const _Controllers(),
           const _AgentPermissions(),
-        ] else if (gateway.isLoading)
-          const Center(child: CircularProgressIndicator())
-        else
-          const ServiceError(),
+        ] else
+          const Center(child: CircularProgressIndicator()),
       ],
     );
   }

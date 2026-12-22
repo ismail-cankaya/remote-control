@@ -76,6 +76,11 @@ class PairedAgent {
   PairedAgent withPrimary(AgentAddress address) =>
       _withAddresses([address, ...addresses]);
 
+  /// Kullanıcının elle eklediği adres: birincilin hemen ardına girer; sonradan öğrenilen
+  /// adresler sınırı aşınca önce eskiler düşer.
+  PairedAgent withExtra(AgentAddress address) =>
+      _withAddresses([addresses.first, address, ...addresses.skip(1)]);
+
   /// Ek adresleri [more] ile birleştirir (birincil değişmez); ör. yeniden eşleştirmede
   /// eski kaydın adresleri korunur.
   PairedAgent mergeAddresses(Iterable<AgentAddress> more) =>

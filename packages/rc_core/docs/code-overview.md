@@ -168,3 +168,4 @@
 | 2026-12-22 | Faz 8 / Task 3 | `ScreenClient.sendSas`, `AgentSettings.allowSas`/`deviceId`, `AdminClient.setAllowSas` |
 | 2026-12-22 | Faz 9 / Task 3 | `PairedAgent.platform`, `osVersion`, `customName`, `displayName`, `withoutAddress`; eski kayıtlar okunur |
 | 2026-12-22 | Faz 9 / Task 11 | `AgentSettings.port`, `appVersion` (0.9.0 öncesi ajanda null) |
+| 2026-12-22 | Faz 9 / Task 14 | `PairedAgent.withExtra`: elle eklenen adres birincilin ardına |

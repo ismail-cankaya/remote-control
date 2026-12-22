@@ -67,13 +67,13 @@ class WindowsDownloadSink implements DownloadSink {
   }
 
   Future<String> _moveInto(Directory dir, File partial, String fileName) async {
+    // Seçilen klasörün yolu `\` ile bitebilir (sürücü kökünde hep biter).
+    final base = dir.path.endsWith('\\') ? dir.path : '${dir.path}\\';
     final name = uniqueFileName(
       fileName,
-      (n) =>
-          File('${dir.path}\\$n').existsSync() ||
-          Directory('${dir.path}\\$n').existsSync(),
+      (n) => File('$base$n').existsSync() || Directory('$base$n').existsSync(),
     );
-    final target = '${dir.path}\\$name';
+    final target = '$base$name';
     try {
       await partial.rename(target);
     } on FileSystemException {

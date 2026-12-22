@@ -177,22 +177,31 @@ class SecureAppPrefsStore implements AppPrefsStore {
   Future<void> write(String json) => _s.write(key: _key, value: json);
 }
 
-/// Açılışta tercihleri okur. Kayıt yok, bozuk, depo hatalı ya da [timeout] içinde yanıt
-/// vermiyorsa varsayılanlar döner: uygulama her durumda açılır.
-Future<AppPrefs> loadAppPrefs(
+/// Açılışta tercihleri okur. Kayıt yok ya da bozuksa varsayılanlar döner. Depo hata verir ya da
+/// [timeout] içinde yanıt vermezse null döner: uygulama varsayılanlarla açılır, ama sağlam
+/// olabilecek kaydın üzerine okunmadan yazılmaz ([AppPrefsNotifier]).
+Future<AppPrefs?> loadAppPrefs(
   AppPrefsStore store, {
   Duration timeout = const Duration(seconds: 2),
 }) async {
   try {
-    final raw = await store.read().timeout(timeout);
-    return raw == null ? const AppPrefs() : AppPrefs.fromJson(jsonDecode(raw));
+    return _parse(await store.read().timeout(timeout));
   } catch (_) {
+    return null;
+  }
+}
+
+AppPrefs _parse(String? raw) {
+  try {
+    return raw == null ? const AppPrefs() : AppPrefs.fromJson(jsonDecode(raw));
+  } on FormatException {
     return const AppPrefs();
   }
 }
 
-/// `main`'in `runApp`'tan önce okuduğu tercihler (ilk karede doğru tema için).
-final initialAppPrefsProvider = Provider<AppPrefs>((ref) => const AppPrefs());
+/// `main`'in `runApp`'tan önce okuduğu tercihler (ilk karede doğru tema için); okunamadıysa
+/// null.
+final initialAppPrefsProvider = Provider<AppPrefs?>((ref) => const AppPrefs());
 
 final appPrefsStoreProvider = Provider<AppPrefsStore>(
   (ref) => SecureAppPrefsStore(),
@@ -205,16 +214,44 @@ class AppPrefsNotifier extends Notifier<AppPrefs> {
   final _pending = <AppPrefs Function(AppPrefs)>[];
   Future<void> _tail = Future.value();
 
+  /// Açılışta kayıt okunamadı: ilk yazmadan önce yeniden okunur.
+  bool _unread = false;
+
   @override
-  AppPrefs build() => _saved = ref.watch(initialAppPrefsProvider);
+  AppPrefs build() {
+    final initial = ref.watch(initialAppPrefsProvider);
+    _saved = initial ?? const AppPrefs();
+    _unread = initial == null;
+    if (_unread) {
+      final store = ref.read(appPrefsStoreProvider);
+      _tail = _tail.then((_) => _reread(store)).catchError((Object _) {});
+    }
+    return _saved;
+  }
+
+  /// Geç yanıt veren depodaki kaydı alır. Yanıt yine gelmezse hata fırlatır (yazılmaz); depo
+  /// hata verirse kayıt okunamaz sayılır ve sonraki yazma onu yeniler.
+  Future<void> _reread(AppPrefsStore store) async {
+    if (!_unread) return;
+    try {
+      _saved = _parse(await store.read().timeout(const Duration(seconds: 10)));
+    } on TimeoutException {
+      rethrow;
+    } catch (_) {
+      // ör. anahtar deposu sıfırlanmış: eski kayıt artık açılamaz
+    }
+    _unread = false;
+    if (ref.mounted) state = _pending.fold(_saved, (p, g) => g(p));
+  }
 
   Future<void> change(AppPrefs Function(AppPrefs) f) {
     _pending.add(f);
     state = f(state);
     final store = ref.read(appPrefsStoreProvider);
     final run = _tail.then((_) async {
-      final next = f(_saved);
       try {
+        await _reread(store);
+        final next = f(_saved);
         await store.write(jsonEncode(next.toJson()));
         _saved = next;
       } finally {

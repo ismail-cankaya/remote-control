@@ -36,7 +36,7 @@ Kurulum Windows güvenlik duvarına gelen bağlantı kuralını **yalnız Özel 
 
 Erişilebilirlik hizmeti ekran içeriğini okumaz; yalnız sistem tuşlarına basar.
 
-4. Telefonu PC'den yönetmek istiyorsanız **Bu cihaz → "Bu telefonu uzaktan kontrole aç"** anahtarını açın. Ajan açıkken bildirim çubuğunda "Uzaktan kontrol açık" görünür; bildirimdeki **Durdur** ile kapatabilirsiniz.
+4. Telefonu PC'den yönetmek istiyorsanız **Ayarlar → Bu telefona erişim → "Bu telefonu uzaktan kontrole aç"** anahtarını açın. Ajan açıkken bildirim çubuğunda "Uzaktan kontrol açık" görünür; bildirimdeki **Durdur** ile kapatabilirsiniz.
 
 **Ekran paylaşımı (PC'den telefon ekranı):** Android her yayında ekran kaydı onayı ister. **Ayarlar → Bu telefona erişim** altında:
 - **Ekran paylaşımını açık tut:** bir kez onaylarsınız; ekran kaydı simgesi açık kalır, pil biraz daha harcanır.
@@ -93,7 +93,7 @@ Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması ba�
 | Klavyeyi geri almak | **Sağ Ctrl**'ye tek başına basıp bırakın. Sağ Ctrl'si olmayan klavyelerde **Ctrl+Alt+Shift+K**. Üst çubuktaki klavye düğmesi de aynı işi yapar. |
 | Tam ekran | Üst çubuktaki düğme. Çubuk gizlenir; imleci ekranın üst kenarına götürünce açılır. |
 | Karşı PC'yi kilitlemek | Üst çubuktaki kilit düğmesi. |
-| Karşı PC'ye Ctrl+Alt+Del | Üst çubuktaki **Ctrl+Alt+Del gönder**. Önce karşı PC'de **Ayarlar → Bu PC'ye erişim → "Uzaktan Ctrl+Alt+Del'e izin ver"** açılmalıdır (varsayılan kapalı). |
+| Karşı PC'ye Ctrl+Alt+Del | Üst çubuktaki **Ctrl+Alt+Del gönder**. Önce karşı PC'de **Ayarlar → Bu PC'ye erişim → Uzaktan Ctrl+Alt+Del** açılmalıdır (varsayılan kapalı). |
 
 **Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC'de çalışır:** Windows bu ikisini hiçbir uygulamaya bırakmaz. Karşı PC için üst çubuktaki düğmeleri kullanın.
 
@@ -120,7 +120,7 @@ Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açıl�
 | "Cihaz bu kumandayı artık tanımıyor" | Karşı taraf eşleşmeyi iptal etmiş: yeniden eşleştirin. |
 | PC'de "Arka plan servisine bağlanılamadı" | PC'yi yeniden başlatın; düzelmezse kurulum paketini yeniden çalıştırın. |
 | PC ekranı siyah / yayın başlamıyor | PC kilit ekranındaysa ya da yönetici penceresi açıksa **Yönetici olarak bağlan** gerekir (Windows parolası ya da PC'de onay). |
-| Karşı PC'de "Ctrl+Alt+Del gönder" çalışmıyor | Karşı PC'de **Ayarlar → Bu PC'ye erişim → "Uzaktan Ctrl+Alt+Del'e izin ver"** açık mı, sürümü 0.8.0 ya da üstü mü? |
+| Karşı PC'de "Ctrl+Alt+Del gönder" çalışmıyor | Karşı PC'de **Ayarlar → Bu PC'ye erişim → Uzaktan Ctrl+Alt+Del** açık mı, sürümü 0.8.0 ya da üstü mü? |
 | Telefon ekranı yayını başlamıyor | Telefonda ekran kaydı onayını verin ya da **Ekran paylaşımını açık tut** seçeneğini açın. |
 | Ekran kapanınca telefona bağlanılamıyor | **İzinler**'de **Pil kısıtlamasından muaf** iznini verin. |
 
@@ -138,7 +138,7 @@ sc query RemoteControlAgent
 | `C:\ProgramData\RemoteControl\logs\screen.log` | Ekran yayını ve fare/klavye girişi |
 | `%LOCALAPPDATA%\RemoteControl\session.log` | Oturum yardımcısı (kullanıcı oturumundaki işler) |
 
-Hepsini tek zip'te toplamak için: **Ayarlar → Hakkında → Dışa aktar** (Windows yönetici onayı ister). Sorun bildirirken bu zip'i ekleyin; paylaşmadan önce göz atın (cihaz adları ve IP adresleri içerir).
+İlk iki dosyayı tek zip'te toplamak için: **Ayarlar → Hakkında → Dışa aktar** (Windows yönetici onayı ister; bu PC'deki bir klasör seçin). `session.log` zip'e girmez, gerekirse ayrıca ekleyin. Paylaşmadan önce göz atın (cihaz adları, IP adresleri, Windows kullanıcı adı ve aktarılan, silinen ya da adı değişen dosyaların tam yollarını içerir).
 
 ## 9. APK imza anahtarı (geliştirici)
 
@@ -155,7 +155,7 @@ Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-00
 
 ## 10. Arayüz ve Ayarlar
 
-Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Dosyalar, İşlemler, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. Telefon yönetirken İşlemler yerine **Telefon tuşları** görünür.
+Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Dosyalar, İşlemler, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. Telefon yönetirken İşlemler ve Güç yerine **Telefon tuşları** görünür.
 
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
@@ -167,9 +167,9 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 | Görünüm | Sistem, Aydınlık ya da Karanlık mod; beş tema: Klasik, Grafit, Gece, Orman, Kehribar |
 | Uygulama | Bu kumandanın adı, açılış sayfası, dosya sıralaması; PC'de indirme klasörü |
 | Bağlantı | Otomatik yeniden bağlanma, ağda cihaz arama, bu cihazın adresi ve portu; telefonda mobil veri uyarısı |
-| Ekran ve kontrol | Varsayılan kalite, dokunma şekli, tam ekran başlatma, yayın bilgisi |
+| Ekran ve kontrol | Varsayılan kalite, telefonda dokunma şekli, tam ekran başlatma, yayın bilgisi |
 | Cihazlar | Eşleşmiş her cihaz için ad, adresler, kalite, gizli dosyalar ve cihazı kaldırma |
 | Bu PC'ye erişim / Bu telefona erişim | Bu cihazı yönetebilen kumandalar ve izinleri. Yalnız cihazın kendisinden değiştirilir |
-| Hakkında | Sürüm, hizmet durumu, kılavuz, lisanslar; PC'de günlükleri dışa aktarma |
+| Hakkında | Sürüm, yardım, lisanslar; PC'de hizmet durumu ve günlükleri dışa aktarma |
 
-**Mobil veri:** telefon ölçülü bir ağdayken aktarım başlatırsanız önce sorulur. Aktarım sürerken Wi-Fi'den mobil veriye geçilirse aktarım bekletilir, kendiliğinden sürmez.
+**Mobil veri:** telefon ölçülü bir ağdayken aktarım başlatırsanız önce sorulur. Aktarım sürerken Wi-Fi'den mobil veriye geçilirse aktarım birkaç saniye içinde bekletilir; Wi-Fi'ye dönünce sürer.

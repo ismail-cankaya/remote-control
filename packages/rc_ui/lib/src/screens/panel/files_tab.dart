@@ -311,30 +311,17 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                 ),
               ],
             ),
-          PopupMenuButton<String>(
-            tooltip: l10n.filesOptions,
-            icon: const Icon(Icons.tune),
-            onSelected: (v) {
-              if (v == 'hidden') {
-                ref
-                    .read(showHiddenProvider(widget.agent.deviceId).notifier)
-                    .set(!hidden);
-              } else if (v == 'refresh') {
-                if (_path == null) {
-                  ref.invalidate(fsRootsProvider(widget.agent.deviceId));
-                } else {
-                  _refresh(hidden);
-                }
+          // Gizli dosyalar: Ayarlar → Cihazlar (aynı ayar iki yerde durmaz).
+          IconButton(
+            tooltip: l10n.refresh,
+            icon: const Icon(Icons.refresh),
+            onPressed: () {
+              if (_path == null) {
+                ref.invalidate(fsRootsProvider(widget.agent.deviceId));
+              } else {
+                _refresh(hidden);
               }
             },
-            itemBuilder: (_) => [
-              CheckedPopupMenuItem(
-                value: 'hidden',
-                checked: hidden,
-                child: Text(l10n.filesShowHidden),
-              ),
-              PopupMenuItem(value: 'refresh', child: Text(l10n.refresh)),
-            ],
           ),
         ],
       ),
