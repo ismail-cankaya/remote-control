@@ -29,6 +29,7 @@ private class FakePort : HidPort {
     override fun askPermission() { log += "ask" }
     override fun enabled() = radio
     override fun openProfile(): Boolean { log += "profile"; return profile }
+    override fun closeProfile() { log += "closeProfile" }
     override fun register(): Boolean { log += "register"; return registerOk }
     override fun unregister() { log += "unregister"; connected.clear() }
     override fun hosts() = bonded
@@ -197,6 +198,7 @@ class HidMachineTest {
         assertFalse(m.send(1, byteArrayOf(5)))
         m.answer(false)
         assertEquals("disconnect $PC", p.log.last())
+        m.onConnection(PC, false)
         assertNull(p.state.pending)
         link()
         m.answer(true)
@@ -216,6 +218,9 @@ class HidMachineTest {
     @Test fun `baglantiyi kesmeden once birakir`() {
         live()
         m.disconnect()
+        assertEquals(releases, p.log)
+        assertFalse(m.send(1, byteArrayOf(5)))
+        p.pass(HidMachine.RELEASE_MS)
         assertEquals(releases + "disconnect $PC", p.log)
         assertEquals(HidPhase.ready to null, phase to p.state.notice)
         m.onConnection(PC, false)
@@ -225,6 +230,7 @@ class HidMachineTest {
     @Test fun `kullanici kestikten sonra kendiliginden baglanirsa sorulur`() {
         live()
         m.disconnect()
+        p.pass(HidMachine.RELEASE_MS)
         m.onConnection(PC, false)
         link()
         assertEquals(HidPhase.ready, phase)
@@ -235,7 +241,78 @@ class HidMachineTest {
     @Test fun `baska bilgisayara gecerken eskisini birakir`() {
         live()
         m.connect(OTHER)
+        assertEquals(HidPhase.connecting, phase)
+        p.pass(HidMachine.RELEASE_MS)
+        assertEquals(releases + "disconnect $PC", p.log) // önce eskisi kopar
+        m.onConnection(PC, false)
         assertEquals(releases + "disconnect $PC" + "connect $OTHER", p.log)
+        assertEquals(HidPhase.connecting to null, phase to p.state.notice)
+        link(OTHER)
+        assertEquals(HidPhase.connected, phase)
+    }
+
+    @Test fun `eskisinin koptugu haberi gelmezse de yenisine baglanir`() {
+        live()
+        m.connect(OTHER)
+        p.pass(HidMachine.RELEASE_MS + HidMachine.CUT_MS)
+        assertEquals("connect $OTHER", p.log.last())
+    }
+
+    @Test fun `onay bekleyen varken baskasi secilirse once o kopar`() {
+        ready()
+        link()
+        p.log.clear()
+        m.connect(OTHER)
+        assertEquals(listOf("disconnect $PC"), p.log)
+        m.onConnection(PC, false)
+        assertEquals("connect $OTHER", p.log.last())
+    }
+
+    @Test fun `kesip hemen yeniden baglanma eski baglantiya guvenmez`() {
+        live()
+        m.disconnect()
+        m.connect(PC)
+        assertEquals(HidPhase.connecting, phase)
+        p.pass(HidMachine.RELEASE_MS)
+        m.onConnection(PC, false)
+        assertEquals("connect $PC", p.log.last())
+        assertEquals(HidPhase.connecting to null, phase to p.state.notice)
+    }
+
+    @Test fun `birakinca rapor sorgusu bos doner, fare hareketi yinelenmez`() {
+        live()
+        m.send(2, byteArrayOf(1, 9))
+        assertArrayEquals(byteArrayOf(1, 0), m.report(PC, 2))
+        m.send(1, byteArrayOf(5))
+        m.onHidden()
+        assertArrayEquals(byteArrayOf(0), m.report(PC, 1))
+        m.onVisible()
+        assertArrayEquals(byteArrayOf(0, 0), m.report(PC, 2))
+    }
+
+    @Test fun `bluetooth acilinca eski profil nesnesine guvenilmez`() {
+        live()
+        p.radio = false
+        m.onRadio(false)
+        assertEquals("closeProfile", p.log.last())
+        p.radio = true
+        p.registerOk = false // eski nesneyle kayıt tutmazdı
+        m.onRadio(true)
+        assertEquals("profile", p.log.last())
+        assertEquals(HidPhase.starting, phase)
+        p.registerOk = true
+        m.onProfile()
+        m.onRegistered(true)
+        assertEquals(HidPhase.ready, phase)
+    }
+
+    @Test fun `onay beklerken gelen caps lock isigi kabulden sonra gecerlidir`() {
+        ready()
+        link()
+        m.onLeds(PC, 2)
+        assertFalse(p.state.capsLock)
+        m.answer(true)
+        assertTrue(p.state.capsLock)
     }
 
     @Test fun `arka planda birakir ve kaydi siler, donunce ayni bilgisayara baglanir`() {

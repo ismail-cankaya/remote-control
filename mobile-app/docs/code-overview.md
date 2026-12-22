@@ -255,3 +255,4 @@
 | 2026-12-22 | Faz 13 / Task 6 | `GamepadChannel`, `VIBRATE` izni |
 | 2026-12-22 | Faz 14 / Task 3 | `HidMachine`, `BluetoothInputChannel`; Bluetooth izinleri (tarama ve konum yok). Gerçek telefonda denenmedi |
 | 2026-12-22 | Faz 14 / Task 4 | `mobileOverrides`: `btInputDeviceProvider` |
+| 2026-12-22 | Faz 14 / inceleme | `HidMachine`: kesme boş raporlardan 200 ms sonra, yeni bilgisayara eskisi kopunca bağlanır; Bluetooth kapanınca profil bırakılıp yeniden istenir; onay bekleyenin Caps Lock ışığı izlenir |

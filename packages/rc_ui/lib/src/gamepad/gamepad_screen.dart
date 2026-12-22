@@ -45,6 +45,9 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
   bool _background = false;
   bool _menuOpen = false;
 
+  /// Ekran kapanıyor: kapanma geçişi sürerken gelen eğim kolu yeniden oynatmaz.
+  bool _closing = false;
+
   /// Kol bağlanınca telefonun duruşu düz sayılır: açılırken telefon henüz dikey olabilir.
   bool _needCenter = true;
 
@@ -80,13 +83,23 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
     super.dispose();
   }
 
-  void _onInput() => _session.send(_input.report);
+  void _onInput() {
+    if (!_closing) _session.send(_input.report);
+  }
+
+  void _close() {
+    if (_closing) return;
+    unawaited(_motion?.cancel());
+    _motion = null;
+    _input.releaseAll();
+    _closing = true;
+  }
 
   Future<void> _startMotion() async {
     final gyro = widget.layout.usesGyro;
     if (!gyro && !widget.layout.usesTilt) return;
     final has = await _device.hasMotion(gyro: gyro);
-    if (!mounted || _background || _motion != null) return;
+    if (!mounted || _closing || _background || _motion != null) return;
     if (!has) {
       setState(() => _noMotion = true);
       _input.layout = widget.layout.withoutMotion();
@@ -165,7 +178,7 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
         // Oyunda kenardan yanlışlıkla geri kaydırılabilir: önce menü.
         canPop: failed,
         onPopInvokedWithResult: (popped, _) {
-          if (!popped) unawaited(_menu());
+          popped ? _close() : unawaited(_menu());
         },
         child: Scaffold(
           backgroundColor: c.ground,
@@ -219,7 +232,9 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
                     message: s.error != null
                         ? describePadError(l10n, s.error!)
                         : describePadStop(l10n, s.reason),
-                    onRetry: () => unawaited(_session.start()),
+                    onRetry: s.canRetry
+                        ? () => unawaited(_session.start())
+                        : null,
                   ),
               ],
             ),
@@ -266,7 +281,7 @@ class _PadSurface extends StatelessWidget {
 class _StoppedCard extends StatelessWidget {
   const _StoppedCard({required this.message, required this.onRetry});
   final String message;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -298,10 +313,11 @@ class _StoppedCard extends StatelessWidget {
                           onPressed: () => Navigator.pop(context),
                           child: Text(l10n.padClose),
                         ),
-                        FilledButton(
-                          onPressed: onRetry,
-                          child: Text(l10n.reconnect),
-                        ),
+                        if (onRetry != null)
+                          FilledButton(
+                            onPressed: onRetry,
+                            child: Text(l10n.reconnect),
+                          ),
                       ],
                     ),
                   ],

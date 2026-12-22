@@ -35,6 +35,7 @@ class PadSessionState {
     this.player,
     this.reason,
     this.error,
+    this.canRetry = true,
   });
   final PadPhase phase;
   final int? player;
@@ -42,6 +43,9 @@ class PadSessionState {
   /// Durma nedeni (protokol §5.15 ya da [kPadPaused]).
   final String? reason;
   final Object? error;
+
+  /// Durmuşken "Yeniden bağlan" işe yarar.
+  final bool canRetry;
 }
 
 /// Bir PC'deki kolun ömrü: sinyalleşme, WebRTC eşi, gönderim ve titreşim.

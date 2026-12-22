@@ -60,7 +60,7 @@ class BluetoothInputChannel(private val activity: Activity) :
     private val machine = HidMachine(this)
     private var descriptor = ByteArray(0)
     private var hid: BluetoothHidDevice? = null
-    private var disposed = false
+    private var listener: Listener? = null
     private var state = HidState()
     private var sink: EventChannel.EventSink? = null
     private var methods: MethodChannel? = null
@@ -79,9 +79,10 @@ class BluetoothInputChannel(private val activity: Activity) :
         }
     }
 
-    private val service = object : BluetoothProfile.ServiceListener {
+    /** Her istek kendi dinleyicisini taşır: bırakılmış nesnenin geç yanıtı yok sayılır. */
+    private inner class Listener : BluetoothProfile.ServiceListener {
         override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-            if (disposed) {
+            if (this !== listener) {
                 adapter?.closeProfileProxy(profile, proxy)
                 return
             }
@@ -90,7 +91,8 @@ class BluetoothInputChannel(private val activity: Activity) :
         }
 
         override fun onServiceDisconnected(profile: Int) {
-            hid = null
+            if (this !== listener) return
+            closeProfile()
             machine.onProfileLost()
         }
     }
@@ -110,15 +112,17 @@ class BluetoothInputChannel(private val activity: Activity) :
         override fun onGetReport(device: BluetoothDevice, type: Byte, id: Byte, bufferSize: Int) {
             val input = type == BluetoothHidDevice.REPORT_TYPE_INPUT
             val data = if (input) machine.report(device.address, id.toInt()) else null
-            if (data == null) {
-                hid?.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID)
-            } else {
-                hid?.replyReport(device, type, id, data)
+            guarded {
+                if (data == null) {
+                    hid?.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID)
+                } else {
+                    hid?.replyReport(device, type, id, data)
+                }
             }
         }
 
         override fun onSetReport(device: BluetoothDevice, type: Byte, id: Byte, data: ByteArray) {
-            hid?.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS)
+            guarded { hid?.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS) }
             if (type == BluetoothHidDevice.REPORT_TYPE_OUTPUT) leds(device, data)
         }
 
@@ -148,15 +152,11 @@ class BluetoothInputChannel(private val activity: Activity) :
 
     fun dispose() {
         machine.close()
-        disposed = true
         sink = null
         methods?.setMethodCallHandler(null)
         events?.setStreamHandler(null)
         app.unregisterReceiver(receiver)
-        main.postDelayed({
-            hid?.let { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, it) }
-            hid = null
-        }, TEARDOWN_MS)
+        main.postDelayed(::closeProfile, TEARDOWN_MS)
     }
 
     fun onStart() = machine.onVisible()
@@ -232,11 +232,15 @@ class BluetoothInputChannel(private val activity: Activity) :
     override fun enabled() = adapter?.isEnabled == true
 
     override fun openProfile(): Boolean {
-        hid?.let {
-            main.post { machine.onProfile() }
-            return true
-        }
-        return adapter?.getProfileProxy(app, service, BluetoothProfile.HID_DEVICE) == true
+        closeProfile()
+        val l = Listener().also { listener = it }
+        return adapter?.getProfileProxy(app, l, BluetoothProfile.HID_DEVICE) == true
+    }
+
+    override fun closeProfile() {
+        listener = null
+        hid?.let { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, it) }
+        hid = null
     }
 
     override fun register(): Boolean = guarded {

@@ -29,6 +29,9 @@ interface HidPort {
     /** Profili ister; yanıt [HidMachine.onProfile]. Profil yoksa false. */
     fun openProfile(): Boolean
 
+    /** Profili bırakır; eski nesnenin geç yanıtı artık gelmez. */
+    fun closeProfile()
+
     /** Yanıt [HidMachine.onRegistered]. */
     fun register(): Boolean
     fun unregister()
@@ -59,7 +62,13 @@ class HidMachine(private val port: HidPort) {
 
         /** Silinen kaydın yanıtı gelmezse yeniden kayıt bu kadar bekler. */
         const val LEAVE_MS = 1000L
+
+        /** Kesilen bilgisayarın koptuğu haberi gelmezse yenisine bu kadar sonra bağlanılır. */
+        const val CUT_MS = 2000L
         private const val CAPS_BIT = 2
+
+        /** Farenin rapor kimliği: hareketi görelidir, yinelenmez. */
+        private const val MOUSE_ID = 2
     }
 
     private enum class Link { NONE, CONNECTING, CONNECTED }
@@ -85,7 +94,15 @@ class HidMachine(private val port: HidPort) {
     private var pending: String? = null
     private var resume: String? = null
     private var notice: HidNotice? = null
-    private var caps = false
+
+    /** Caps Lock ışığı yanan bilgisayarlar; onay bekleyenin ışığı da izlenir. */
+    private val capsOn = mutableSetOf<String>()
+
+    /** Kesilmekte olan bilgisayarlar ve bekleyen zamanlayıcıları. */
+    private val cutting = mutableMapOf<String, () -> Unit>()
+
+    /** Kesilme bitince bağlanılacak bilgisayar. */
+    private var next: String? = null
 
     private var cancelStart: (() -> Unit)? = null
     private var cancelConnect: (() -> Unit)? = null
@@ -157,19 +174,43 @@ class HidMachine(private val port: HidPort) {
         }
         val other = pending
         pending = null
-        if (other != null && other != address) port.disconnect(other)
+        if (other != null && other != address) cut(other, 0)
         selected = address
         trusted = true
         notice = null
+        link = Link.CONNECTING
+        cancelConnect = port.after(CONNECT_MS) {
+            port.disconnect(address)
+            fail(HidNotice.connectFailed)
+        }
+        if (cutting.isEmpty()) begin(address) else next = address
+        emit()
+    }
+
+    private fun begin(address: String) {
         if (port.isConnected(address)) {
             connected()
-        } else {
-            link = Link.CONNECTING
-            cancelConnect = port.after(CONNECT_MS) {
-                port.disconnect(address)
-                fail(HidNotice.connectFailed)
-            }
-            if (!port.connect(address)) fail(HidNotice.connectFailed)
+        } else if (!port.connect(address)) {
+            fail(HidNotice.connectFailed)
+        }
+    }
+
+    /** Bilgisayarı [wait] ms sonra keser: boş raporların telsizden çıkması için. */
+    private fun cut(address: String, wait: Long) {
+        if (address in cutting) return
+        fun now() {
+            cutting[address] = port.after(CUT_MS) { cutDone(address) }
+            port.disconnect(address)
+        }
+        if (wait == 0L) now() else cutting[address] = port.after(wait, ::now)
+    }
+
+    private fun cutDone(address: String) {
+        cutting.remove(address)?.invoke()
+        if (cutting.isNotEmpty()) return
+        next?.let {
+            next = null
+            begin(it)
         }
         emit()
     }
@@ -187,7 +228,7 @@ class HidMachine(private val port: HidPort) {
         val p = pending ?: return
         if (accept) return connect(p)
         pending = null
-        port.disconnect(p)
+        cut(p, 0)
         emit()
     }
 
@@ -195,7 +236,7 @@ class HidMachine(private val port: HidPort) {
         val to = selected
         if (!active || link != Link.CONNECTED || to == null || id !in idle) return false
         val ok = port.send(to, id, report)
-        if (ok) last[id] = report
+        if (ok) last[id] = if (id == MOUSE_ID) report.copyOf(1).copyOf(report.size) else report
         return ok
     }
 
@@ -220,7 +261,15 @@ class HidMachine(private val port: HidPort) {
     }
 
     fun onRadio(on: Boolean) {
-        if (!on) lostAll()
+        if (!on) {
+            // Eski profil nesnesi açılışta hemen çalışmayabilir: yenisi istenir.
+            profile = false
+            profileMissing = false
+            failed = false
+            retried = false
+            port.closeProfile()
+            lostAll()
+        }
         step()
     }
 
@@ -246,12 +295,15 @@ class HidMachine(private val port: HidPort) {
 
     fun onConnection(address: String, on: Boolean) {
         if (!on) {
+            capsOn -= address
+            if (address in cutting) return cutDone(address)
             if (address == pending) pending = null
             if (address == selected && link != Link.NONE) {
                 fail(if (link == Link.CONNECTED) HidNotice.lost else HidNotice.connectFailed)
             }
             return emit()
         }
+        if (address in cutting) return
         when {
             !active || leaving -> port.disconnect(address)
             address == selected && (trusted || link != Link.NONE) -> connected()
@@ -263,8 +315,7 @@ class HidMachine(private val port: HidPort) {
 
     /** Bilgisayarın klavye ışıkları. */
     fun onLeds(address: String, bits: Int) {
-        if (address != selected) return
-        caps = bits and CAPS_BIT != 0
+        if (bits and CAPS_BIT != 0) capsOn += address else capsOn -= address
         emit()
     }
 
@@ -319,7 +370,6 @@ class HidMachine(private val port: HidPort) {
     private fun fail(why: HidNotice) {
         cancelConnect?.invoke()
         link = Link.NONE
-        caps = false
         last.clear()
         notice = why
         emit()
@@ -329,6 +379,7 @@ class HidMachine(private val port: HidPort) {
     private fun release() {
         val to = selected ?: return
         if (link == Link.CONNECTED) idle.forEach { (id, r) -> port.send(to, id, r) }
+        last.clear()
     }
 
     /** Seçili bilgisayardan ayrılır. */
@@ -337,10 +388,10 @@ class HidMachine(private val port: HidPort) {
         if (link == Link.NONE || to == null) return
         release()
         cancelConnect?.invoke()
+        next = null
+        val was = link
         link = Link.NONE
-        caps = false
-        last.clear()
-        port.disconnect(to)
+        if (was == Link.CONNECTED) cut(to, RELEASE_MS) else if (to !in cutting) port.disconnect(to)
     }
 
     /** Bırakır ve kısa süre sonra kaydı siler; arada dönülürse kayıt sürer. */
@@ -351,6 +402,7 @@ class HidMachine(private val port: HidPort) {
         cancelRelease?.invoke()
         pending?.let(port::disconnect)
         pending = null
+        next = null
         if (link == Link.CONNECTING) {
             selected?.let(port::disconnect)
             link = Link.NONE
@@ -383,7 +435,10 @@ class HidMachine(private val port: HidPort) {
         registered = false
         link = Link.NONE
         pending = null
-        caps = false
+        next = null
+        cutting.values.forEach { it() }
+        cutting.clear()
+        capsOn.clear()
         last.clear()
     }
 
@@ -403,6 +458,7 @@ class HidMachine(private val port: HidPort) {
         val hosts = if (port.present && port.permitted() && port.enabled()) port.hosts() else emptyList()
         fun host(address: String?) =
             address?.let { a -> hosts.firstOrNull { it.address == a } ?: HidHost(a, "", false) }
+        val caps = link == Link.CONNECTED && selected in capsOn
         port.changed(
             HidState(phase(), hosts, hosts.firstOrNull { it.address == selected }, host(pending), notice, caps),
         )

@@ -224,3 +224,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Faz 13 / inceleme | Basılı düğme yeniden bağlanınca gider, boyut değişince bırakılır; uçuşta düz duruş bağlanınca alınır; WebRTC eşi `dispose` edilir |
 | 2026-12-22 | Faz 14 / Task 2 | `bluetooth_input/`: HID tanımı ve raporları, Türkçe Q ve İngilizce düzenler, gönderim sırası, dokunmatik yüzey, kanal arayüzü |
 | 2026-12-22 | Faz 14 / Task 4 | `BluetoothInputPage`, `btInputProvider`, `btPadProvider`, `PadLink`, `PadLayoutPicker`; özel tuş çubuğunun dokunma alanı 44'e çıktı |
+| 2026-12-22 | Faz 14 / inceleme | Kol kapanırken hareket durur ve en son boş rapor gider; durma nedeni ve düğmesi Bluetooth durumuna uyar; Ctrl + simge doğru kısayol gönderir |

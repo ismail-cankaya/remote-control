@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-14-bluetooth-input` (temel: `phase-13-gamepad` = `75a3dd3`) |
-| **Durum** | 🚧 Kod tamam; cihaz denemesi ve bağımsız inceleme açık — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
+| **Durum** | 🚧 Kod ve bağımsız inceleme tamam; bilgisayarla deneme açık — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
 | **Projeler** | `mobile-app`, `packages/rc_ui` |
 
 ## Amaç
@@ -72,7 +72,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 
 ### Task 5: Kılavuz, doğrulama ve inceleme
 - [x] Kılavuz (eşleme, eski eşlemeyi silme, Steam Input, erişimi kaldırma); tam doğrulama; APK. Commit `docs(phase-14): Bluetooth giriş kılavuzu ve doğrulama`
-- [ ] Bağımsız inceleme (kod yalnız yazan tarafından gözden geçirildi).
+- [x] Bağımsız inceleme ve düzeltmeler (sonuç: Gözden Geçirme).
 
 ### Task 6: Demo (kullanıcıyla)
 - [ ] Kabul ölçütleri denenir; gecikme ve pil not edilir. Merge ve push yalnız kullanıcı onayıyla.
@@ -89,3 +89,18 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 - **2026-12-22 — Telefon kısmı denendi (Task 1, Step 2'nin bir bölümü).** Deneme uygulamasının raporu, kullanıcının ekran görüntüsünden başka bir oturumda aktarıldı: Samsung SM-A346E, Android 16 (API 36); HID profili var, kayıt tamam, görünürlük ve bağlanma istendi. Rapor "Bağlanıyor…" satırında bitiyor, bilgisayar yanında değildi. Bilgisayara bağlanma, tuş, fare ve kol hâlâ denenmedi; Step 2 açık kalır.
 
 ## Gözden Geçirme
+
+**2026-12-22 — Bağımsız inceleme (`75a3dd3..32b3346`).** Kodu yazan bağlamı görmeyen ayrı bir ajan yaptı: 1 kritik, 1 önemli, 6 küçük bulgu. Hepsi kodda doğrulandı ya da makul bulundu ve düzeltildi; onaylı karar değişmedi.
+
+| # | Önem | Bulgu | Düzeltme |
+|---|---|---|---|
+| 1 | Kritik | Yarış ya da Uçuş düzeninde kol kapanırken gelen son eğim yeniden gidiyor, direksiyon ve gaz PC'de basılı kalıyordu | Ekran kapanırken hareket durur, en son boş kol raporu gider |
+| 2 | Önemli | Sayfa açıkken Bluetooth kapatılıp açılınca "açılamadı"da kalabiliyordu | Eski profil nesnesi bırakılır, yenisi istenir |
+| 3 | Küçük | Kol ekranında neden yanlış, "Yeniden bağlan" bazı durumlarda etkisizdi | Neden duruma göre yazılır; düğme Bluetooth'u açar, yeniden dener ya da görünmez |
+| 4 | Küçük | Ctrl + simge yanlış kısayol gönderiyordu (Ctrl + `@` → Ctrl + Q) | Simgenin kendi Shift ya da AltGr'si de basılır; Ctrl yalnız ilk karaktere uygulanır |
+| 5 | Küçük | Yeni onaylanan bilgisayarda Caps Lock durumu kayboluyordu | Onay beklerken gelen ışık saklanır |
+| 6 | Küçük | Boş raporların hemen ardından bağlantı kesiliyordu | Gönderim hemen durur, kesme 200 ms bekler |
+| 7 | Küçük | Eski bilgisayar kopmadan yenisine bağlanılıyordu | Kopma beklenir (en çok 2 sn) |
+| 8 | Küçük | Rapor sorgusu bırakılmış tuşu ve eski fare hareketini döndürebiliyordu | Bırakınca silinir, hareket saklanmaz |
+
+6 ve 7 gerçek cihazda ayrıca denenmelidir. Testler: `rc_ui` 520, `rc_core` 212 (1 atlandı), `mobile-app` 27, `agent-core` 274 geçti; APK derlendi; `desktop-app`'teki Windows yolu testi Linux'ta yine kalıyor. Düzeltmeler ikinci bir incelemeden geçmedi.

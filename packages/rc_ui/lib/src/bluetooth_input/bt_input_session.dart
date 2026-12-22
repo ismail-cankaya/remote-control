@@ -10,6 +10,9 @@ import 'bt_sender.dart';
 
 /// Kolun durma nedeni: Bluetooth bağlantısı yok.
 const kPadBluetooth = 'bluetooth';
+const kPadBluetoothOff = 'bluetooth_off';
+const kPadBluetoothFailed = 'bluetooth_failed';
+const kPadBluetoothPermission = 'bluetooth_permission';
 
 /// "Bluetooth ile kumanda" sayfasının ömrü: açılınca telefonu klavye olarak kaydeder,
 /// kapanınca tuşları bırakıp kaydı siler (ADR-0041).
@@ -54,7 +57,6 @@ class BtInputSession extends Notifier<BtInputState> {
     state = s;
   }
 
-  Future<void> connect(String address) => _device.connect(address);
   Future<void> disconnect() => _device.disconnect();
 }
 
@@ -70,18 +72,33 @@ class BtPadLink extends Notifier<PadSessionState> implements PadLink {
 
   @override
   PadSessionState build() {
-    final phase = ref.watch(btInputProvider.select((s) => s.phase));
+    final (phase, hasHost) = ref.watch(
+      btInputProvider.select((s) => (s.phase, s.host != null)),
+    );
+    final sender = ref.read(btInputProvider.notifier).sender;
+    // Kol ekranı nasıl kapanırsa kapansın PC'de çubuk ya da düğme basılı kalmaz.
+    ref.onDispose(() => sender.pad(PadReport.neutral));
     switch (phase) {
       case BtPhase.connected:
         // Kopma sırasında basılı kalan düğmeler yeniden bağlanınca gider.
-        ref.read(btInputProvider.notifier).sender.pad(_report);
+        sender.pad(_report);
         return const PadSessionState(phase: PadPhase.live);
       case BtPhase.starting || BtPhase.connecting:
         return const PadSessionState(phase: PadPhase.connecting);
       default:
-        return const PadSessionState(
+        return PadSessionState(
           phase: PadPhase.stopped,
-          reason: kPadBluetooth,
+          reason: switch (phase) {
+            BtPhase.off => kPadBluetoothOff,
+            BtPhase.failed => kPadBluetoothFailed,
+            BtPhase.permission => kPadBluetoothPermission,
+            _ => kPadBluetooth,
+          },
+          canRetry: switch (phase) {
+            BtPhase.unsupported => false,
+            BtPhase.ready => hasHost,
+            _ => true,
+          },
         );
     }
   }
@@ -89,8 +106,18 @@ class BtPadLink extends Notifier<PadSessionState> implements PadLink {
   @override
   Future<void> start() async {
     final s = ref.read(btInputProvider);
-    if (s.phase != BtPhase.ready || s.host == null) return;
-    await ref.read(btInputProvider.notifier).connect(s.host!.address);
+    final device = ref.read(btInputDeviceProvider)!;
+    switch (s.phase) {
+      case BtPhase.ready:
+        if (s.host case final h?) await device.connect(h.address);
+      case BtPhase.off:
+        await device.enableBluetooth();
+      case BtPhase.failed:
+        await device.retry();
+      case BtPhase.permission:
+        await device.requestPermission();
+      default:
+    }
   }
 
   @override

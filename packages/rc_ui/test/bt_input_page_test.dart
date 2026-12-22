@@ -276,6 +276,31 @@ void main() {
       );
     });
 
+    for (final (char, mods, usage) in [
+      ('+', 1 | HidMod.shift, 0x21),
+      ('@', 1 | HidMod.altGr, 0x14),
+    ]) {
+      testWidgets("Ctrl + $char kendi Shift ya da AltGr'siyle gider", (
+        t,
+      ) async {
+        final d = await keyboard(t);
+        await t.tap(find.text('Ctrl'));
+        await t.pump();
+        await type(t, char);
+        expect(d.sent.map((r) => r.$2), anyElement(equals(_key(mods, usage))));
+        expect(d.sent.last.$2, _key(0));
+      });
+    }
+
+    testWidgets('Ctrl yalnız ilk karaktere uygulanır', (t) async {
+      final d = await keyboard(t);
+      await t.tap(find.text('Ctrl'));
+      await t.pump();
+      await type(t, 'cv');
+      final pressed = d.sent.map((r) => r.$2).where((b) => b[2] != 0);
+      expect(pressed, [_key(1, 0x06), _key(0, 0x19)]);
+    });
+
     testWidgets('Caps Lock açıkken harf doğru büyüklükte çıkar', (t) async {
       final d = await keyboard(t);
       d.emit(
@@ -329,6 +354,59 @@ void main() {
       expect(d.sent, _reports(_idle));
       expect(pad.keepOn.last, isTrue);
       expect(d.calls, ['open null']);
+    });
+
+    for (final profile in [PadProfile.race, PadProfile.flight]) {
+      testWidgets('${profile.name}: kapanırken gelen eğim basılı kalmaz', (
+        t,
+      ) async {
+        final (d, pad, _) = await _open(
+          t,
+          _live,
+          prefs: AppPrefs(padLayoutId: profile.name),
+        );
+        await t.tap(find.text('Kol'));
+        await settle(t);
+        await t.tap(find.text('Kolu aç'));
+        await settle(t);
+        void tilt() => pad.motionCtl.add(const GravitySample(-9, 1, 1));
+        tilt();
+        await _flush(t);
+        final idle = [...hidIdle[HidId.pad]!];
+        expect(d.sent.last.$2, isNot(idle));
+        await t.tap(find.byTooltip('Kol menüsü'));
+        await settle(t);
+        await t.tap(find.text('Kolu kapat'));
+        for (var i = 0; i < 60; i++) {
+          tilt();
+          await t.pump(const Duration(milliseconds: 20));
+        }
+        expect(find.byType(GamepadScreen), findsNothing);
+        expect(d.sent.lastWhere((r) => r.$1 == HidId.pad).$2, idle);
+      });
+    }
+
+    testWidgets('durma nedeni ve düğmesi duruma uyar', (t) async {
+      final (d, _, _) = await _open(t, _live);
+      await t.tap(find.text('Kol'));
+      await settle(t);
+      await t.tap(find.text('Kolu aç'));
+      await settle(t);
+      for (final (phase, text, call) in [
+        (BtPhase.off, 'Bluetooth kapalı', 'enable'),
+        (BtPhase.failed, 'Bluetooth klavye açılamadı', 'retry'),
+        (BtPhase.permission, 'Bluetooth izni gerekli', 'permission'),
+      ]) {
+        d.emit(BtInputState(phase: phase));
+        await settle(t);
+        expect(find.text(text), findsOneWidget);
+        await t.tap(find.text('Yeniden bağlan'));
+        expect(d.calls.last, call);
+      }
+      d.emit(const BtInputState(phase: BtPhase.ready));
+      await settle(t);
+      expect(find.text('Yeniden bağlan'), findsNothing);
+      expect(find.text('Kolu kapat'), findsOneWidget);
     });
 
     testWidgets('kopunca nedeni yazar, aynı bilgisayara bağlanır', (t) async {

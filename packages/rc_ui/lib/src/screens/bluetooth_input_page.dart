@@ -7,6 +7,7 @@ import '../bluetooth_input/bt_device.dart';
 import '../bluetooth_input/bt_input_session.dart';
 import '../bluetooth_input/bt_sender.dart';
 import '../bluetooth_input/bt_touchpad.dart';
+import '../bluetooth_input/hid_reports.dart';
 import '../bluetooth_input/key_layouts.dart';
 import '../gamepad/gamepad_screen.dart';
 import '../gamepad/pad_device.dart';
@@ -547,17 +548,40 @@ class _KeyboardTabState extends ConsumerState<_KeyboardTab> {
 
   void _type(String text) {
     final layout = ref.read(appPrefsProvider).btKeyLayout;
-    // Değiştirici etkinken karakter kısayol olarak gider (Ctrl+C); tuşu PC'nin düzeni belirler.
+    // Değiştirici etkinken ilk karakter kısayol olarak gider (Ctrl+C); tuşu PC'nin düzeni
+    // belirler. "Bir kez" olanlar onunla biter, gerisi düz yazılır.
     if (_mods.anyActive) {
-      final s = strokesFor(layout, text);
-      if (s != null && s.length == 1) {
-        final code = _codes[s.single.usage];
-        if (code != null) return _mods.press(code);
+      final first = String.fromCharCode(text.runes.first);
+      final s = strokesFor(layout, first);
+      final code = s?.length == 1 ? _codes[s!.single.usage] : null;
+      if (code != null) {
+        _shortcut(code, s!.single);
+        text = text.substring(first.length);
+        if (text.isEmpty) return;
       }
     }
     final missing = widget.sender.type(layout, text);
     if (missing.isNotEmpty || _missing.isNotEmpty) {
       setState(() => _missing = missing);
+    }
+  }
+
+  /// Simgenin kendi Shift ya da AltGr'si de basılır (Ctrl + `+`); harfte büyüklük sayılmaz.
+  void _shortcut(String code, KeyStroke s) {
+    final own =
+        [
+          if (!s.letter && s.mods & HidMod.shift != 0) 'ShiftLeft',
+          if (s.mods & HidMod.altGr != 0) 'AltRight',
+        ]..removeWhere(
+          (c) =>
+              StickyModifiers.codes.contains(c) && _mods.of(c) != ModState.off,
+        );
+    for (final c in own) {
+      widget.sender.key(c, true);
+    }
+    _mods.press(code);
+    for (final c in own) {
+      widget.sender.key(c, false);
     }
   }
 

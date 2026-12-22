@@ -2,7 +2,12 @@ import '../l10n/rc_localizations.dart';
 
 import 'package:rc_core/rc_core.dart';
 
-import '../bluetooth_input/bt_input_session.dart' show kPadBluetooth;
+import '../bluetooth_input/bt_input_session.dart'
+    show
+        kPadBluetooth,
+        kPadBluetoothFailed,
+        kPadBluetoothOff,
+        kPadBluetoothPermission;
 import '../screens/error_text.dart';
 import 'gamepad_session.dart';
 import 'pad_layout.dart';
@@ -68,6 +73,9 @@ String describePadError(RcLocalizations l, Object e) => switch (e) {
 String describePadStop(RcLocalizations l, String? reason) => switch (reason) {
   kPadPaused => l.padStoppedPaused,
   kPadBluetooth => l.btPadStopped,
+  kPadBluetoothOff => l.btOff,
+  kPadBluetoothFailed => l.btFailed,
+  kPadBluetoothPermission => l.btPermission,
   'replaced' => l.padStoppedReplaced,
   'ice' => l.padStoppedIce,
   'driver' => l.padStoppedDriver,
