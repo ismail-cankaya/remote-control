@@ -18,7 +18,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.4.3 | Dosyaya dokununca açma, 1 günlük önbellek | `feature/open-remote-files` | ✅ |
 | 1.5.0 | Kısayol paneli: hazır düğmeler (uygulama aç, medya, kilitle) | `feature/shortcut-panel` | ✅ |
 | 1.5.1 | Kendi tuş birleşimlerin | aynı | ✅ |
-| 1.5.2 | Sıralama, simge, birden çok sayfa | aynı | ⏳ |
+| 1.5.2 | Sıralama, simge, birden çok sayfa | aynı | ✅ |
 | 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ⏳ |
 | 1.6.1 | Ekran kapalıyken de çalar, bildirimden durdurulur | aynı | ⏳ |
 | 1.6.2 | Gecikme ve kalite ayarı | aynı | ⏳ |
@@ -62,3 +62,6 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.5.1
 - [ ] Düzenle → Ekle → Tuşlar ile Ctrl+C, Alt+Tab, Win+D, Win+Shift+S birleşimleri çalışıyor; basılı kalan tuş yok.
+
+### 1.5.2
+- [ ] Düzenle'de düğme sürükleyip sıralama (telefonda ve PC'de), simge seçme, sayfa ekleme, adlandırma ve kaldırma; uygulamayı kapatıp açınca düzen korunuyor.

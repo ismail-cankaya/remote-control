@@ -39,7 +39,7 @@ void main() {
         'pc-1': [
           ShortcutPage([
             AppShortcut('id:word', 'Word'),
-            KeyShortcut(['ControlLeft', 'KeyC'], ''),
+            KeyShortcut(['ControlLeft', 'KeyC'], '', icon: 'copy'),
             ActionShortcut(ShortcutAction.lock),
           ], name: 'İş'),
         ],
@@ -178,5 +178,54 @@ void main() {
     await t.tap(find.text('Ekle'));
     await settle(t);
     expect(find.text('Tuşlar'), findsNothing);
+  });
+
+  testWidgets('sayfa eklenir, düğme sıralanır, sayfa kaldırılır', (t) async {
+    const lock = ActionShortcut(ShortcutAction.lock);
+    const mute = ActionShortcut(ShortcutAction.mute);
+    final (_, store) = await open(
+      t,
+      prefs: const AppPrefs(
+        shortcuts: {
+          'pc-1': [
+            ShortcutPage([lock, mute]),
+          ],
+        },
+      ),
+    );
+    await t.tap(find.text('Düzenle'));
+    await settle(t);
+    await t.timedDrag(
+      find.byIcon(Icons.drag_handle).first,
+      const Offset(0, 90),
+      const Duration(milliseconds: 500),
+    );
+    await settle(t);
+    expect(store.last.shortcuts['pc-1']!.single.items, [mute, lock]);
+
+    await t.tap(find.text('Sayfa ekle'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'Oyun');
+    await t.tap(find.widgetWithText(FilledButton, 'Bitti'));
+    await settle(t);
+    expect(find.text('Sayfa 1'), findsOneWidget);
+    expect(
+      t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Oyun')).selected,
+      isTrue,
+    );
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Sesi aç/kapat').last);
+    await settle(t);
+    expect(store.last.shortcuts['pc-1']!.map((p) => p.items), [
+      [mute, lock],
+      [mute],
+    ]);
+
+    await t.tap(find.text('Sayfayı kaldır'));
+    await settle(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Kaldır'));
+    await settle(t);
+    expect(store.last.shortcuts['pc-1']!.single.items, [mute, lock]);
   });
 }

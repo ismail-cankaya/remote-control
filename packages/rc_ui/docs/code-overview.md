@@ -235,3 +235,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.4.3 | `FileViewer` (fotoğraf, video, varsayılan uygulama), `ViewCache` (1 gün), `openKindOf`, `localFileOpenerProvider` (ADR-0045) |
 | 2026-12-23 | 1.5.0 | `ShortcutsPage`, `ShortcutsBox`, `Shortcut`/`ShortcutPage`, `DeviceSection.shortcuts`, `AppPrefs.shortcuts` (ADR-0046) |
 | 2026-12-23 | 1.5.1 | `KeyShortcut`, `comboKeys`, tuş birleşimi seçme penceresi |
+| 2026-12-23 | 1.5.2 | Kısayol sayfaları, sürükleyerek sıralama, tuş birleşimi simgeleri (`shortcutIcons`) |

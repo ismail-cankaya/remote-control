@@ -2583,4 +2583,28 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get shortcutKeysNote =>
       'Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.';
+
+  @override
+  String get shortcutPageAdd => 'Sayfa ekle';
+
+  @override
+  String get shortcutPageRename => 'Sayfayı adlandır';
+
+  @override
+  String get shortcutPageRemove => 'Sayfayı kaldır';
+
+  @override
+  String shortcutPageRemoveTitle(String name) {
+    return '“$name” sayfası ve düğmeleri kaldırılsın mı?';
+  }
+
+  @override
+  String shortcutPageNumber(int n) {
+    return 'Sayfa $n';
+  }
+
+  @override
+  String shortcutIcon(int n) {
+    return 'Simge $n';
+  }
 }

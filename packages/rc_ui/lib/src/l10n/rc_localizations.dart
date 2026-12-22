@@ -4620,6 +4620,42 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.'**
   String get shortcutKeysNote;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa ekle'**
+  String get shortcutPageAdd;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfayı adlandır'**
+  String get shortcutPageRename;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfayı kaldır'**
+  String get shortcutPageRemove;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” sayfası ve düğmeleri kaldırılsın mı?'**
+  String shortcutPageRemoveTitle(String name);
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa {n}'**
+  String shortcutPageNumber(int n);
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Simge {n}'**
+  String shortcutIcon(int n);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

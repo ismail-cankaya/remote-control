@@ -15,6 +15,8 @@ Kullanıcı sık yaptığı işleri tek dokunuşla yapmak istiyor: uygulama açm
 
 5. **Tuş birleşimi** (1.5.1): Ctrl, Shift, Alt, Win ve bir tuş, en çok dört tuş. Ajanın yeni `input.keys` metodu yalnız bilinen tuş kodlarını kabul eder; basılanları hata olsa da bırakır. Kumanda ekran denetiminde aynı tuşları zaten gönderebildiği için ayrı izin yoktur. Yönetici pencereleri birleşimi almaz.
 
+6. **Sayfalar ve sıra** (1.5.2): cihaz başına en çok sekiz adlandırılabilir sayfa; düğmeler sürüklenerek sıralanır. Tuş birleşimine hazır simgelerden biri seçilir; uygulama ve eylemler kendi simgesini kullanır.
+
 ## Değerlendirilen Alternatifler
 - **Kısayolları PC'de saklamak:** bütün kumandalar aynı paneli görürdü; yeni protokol ve eşitleme gerekir, telefon ile PC'nin istediği düğmeler farklıdır.
 - **Komut satırı düğmesi:** kullanıcı istemedi; çalınan bir telefonla her şeyi çalıştırır.

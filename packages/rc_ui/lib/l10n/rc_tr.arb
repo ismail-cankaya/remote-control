@@ -2072,5 +2072,17 @@
   "shortcutName": "Ad (isteğe bağlı)",
   "@shortcutName": {"description": "Kısayol paneli"},
   "shortcutKeysNote": "Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.",
-  "@shortcutKeysNote": {"description": "Kısayol paneli"}
+  "@shortcutKeysNote": {"description": "Kısayol paneli"},
+  "shortcutPageAdd": "Sayfa ekle",
+  "@shortcutPageAdd": {"description": "Kısayol paneli"},
+  "shortcutPageRename": "Sayfayı adlandır",
+  "@shortcutPageRename": {"description": "Kısayol paneli"},
+  "shortcutPageRemove": "Sayfayı kaldır",
+  "@shortcutPageRemove": {"description": "Kısayol paneli"},
+  "shortcutPageRemoveTitle": "“{name}” sayfası ve düğmeleri kaldırılsın mı?",
+  "@shortcutPageRemoveTitle": {"description": "Kısayol paneli", "placeholders": {"name": {"type": "String"}}},
+  "shortcutPageNumber": "Sayfa {n}",
+  "@shortcutPageNumber": {"description": "Kısayol paneli", "placeholders": {"n": {"type": "int"}}},
+  "shortcutIcon": "Simge {n}",
+  "@shortcutIcon": {"description": "Kısayol paneli", "placeholders": {"n": {"type": "int"}}}
 }

@@ -22,6 +22,10 @@ import 'apps_page.dart' show AppIcon;
 List<ShortcutPage> shortcutsOf(AppPrefs p, String deviceId) =>
     p.shortcuts[deviceId] ?? defaultShortcuts;
 
+/// Sayfanın adı; adsızsa sırası.
+String pageName(RcLocalizations l, ShortcutPage p, int index) =>
+    p.name.isEmpty ? l.shortcutPageNumber(index + 1) : p.name;
+
 String shortcutLabel(RcLocalizations l, Shortcut s) => switch (s) {
   AppShortcut(:final name) => name,
   KeyShortcut(:final keys, :final name) =>
@@ -153,7 +157,10 @@ class ShortcutIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (shortcut) {
     AppShortcut(:final id) => AppIcon(deviceId: deviceId, appId: id, size: 28),
-    KeyShortcut() => const Icon(Icons.keyboard_outlined, size: 28),
+    KeyShortcut(:final icon) => Icon(
+      shortcutIcons[icon] ?? Icons.keyboard_outlined,
+      size: 28,
+    ),
     ActionShortcut(:final action) => Icon(switch (action) {
       ShortcutAction.playPause => Icons.play_arrow,
       ShortcutAction.previous => Icons.skip_previous,
@@ -166,7 +173,8 @@ class ShortcutIcon extends StatelessWidget {
   };
 }
 
-/// Kısayollar bölümü: düğmeler; **Düzenle** ile ekleme ve kaldırma.
+/// Kısayollar bölümü: düğmeler; **Düzenle** ile ekleme, sıralama,
+/// kaldırma ve sayfalar.
 class ShortcutsPage extends ConsumerStatefulWidget {
   const ShortcutsPage({super.key, required this.deviceId, required this.caps});
   final String deviceId;
@@ -179,16 +187,31 @@ class ShortcutsPage extends ConsumerStatefulWidget {
 class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
   var _editing = false;
 
+  var _page = 0;
+
+  List<ShortcutPage> get _pages =>
+      shortcutsOf(ref.read(appPrefsProvider), widget.deviceId);
+
   /// null: hazır düzene döner.
-  Future<void> _save(List<Shortcut>? next) => savePref(context, ref, (p) {
+  Future<void> _save(List<ShortcutPage>? next) => savePref(context, ref, (p) {
     final all = {...p.shortcuts};
     if (next == null) {
       all.remove(widget.deviceId);
     } else {
-      all[widget.deviceId] = [ShortcutPage(next)];
+      all[widget.deviceId] = next;
     }
     return p.copyWith(shortcuts: all);
   });
+
+  Future<void> _saveItems(List<Shortcut> items) {
+    final pages = [..._pages];
+    final at = _page.clamp(0, pages.length);
+    final name = at < pages.length ? pages[at].name : '';
+    pages.replaceRange(at, at < pages.length ? at + 1 : at, [
+      ShortcutPage(items, name: name),
+    ]);
+    return _save(pages);
+  }
 
   Future<void> _add(List<Shortcut> now) async {
     final s = await showDialog<Shortcut>(
@@ -196,19 +219,57 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
       builder: (_) => _AddDialog(deviceId: widget.deviceId, caps: widget.caps),
     );
     if (s == null || !mounted || now.contains(s)) return;
-    await _save([...now, s]);
+    await _saveItems([...now, s]);
+  }
+
+  /// [rename] değilse yeni sayfa ekler ve ona geçer.
+  Future<void> _editPage({required bool rename}) async {
+    final pages = _pages;
+    final l10n = RcLocalizations.of(context);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => _PageNameDialog(
+        title: rename ? l10n.shortcutPageRename : l10n.shortcutPageAdd,
+        initial: rename ? pages[_page].name : '',
+      ),
+    );
+    if (name == null || !mounted) return;
+    if (rename) {
+      await _save([
+        for (final (i, p) in pages.indexed)
+          i == _page ? ShortcutPage(p.items, name: name) : p,
+      ]);
+    } else {
+      await _save([...pages, ShortcutPage(const [], name: name)]);
+      if (mounted) setState(() => _page = pages.length);
+    }
+  }
+
+  Future<void> _removePage() async {
+    final l10n = RcLocalizations.of(context);
+    final pages = _pages;
+    if (pages[_page].items.isNotEmpty &&
+        !await confirmDialog(
+          context,
+          title: l10n.shortcutPageRemoveTitle(
+            pageName(l10n, pages[_page], _page),
+          ),
+          confirmLabel: l10n.shortcutRemove,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    await _save([...pages]..removeAt(_page));
+    if (mounted) setState(() => _page = 0);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final p = pagePadding(context);
-    final list =
-        shortcutsOf(
-          ref.watch(appPrefsProvider),
-          widget.deviceId,
-        ).firstOrNull?.items ??
-        const [];
+    final pages = shortcutsOf(ref.watch(appPrefsProvider), widget.deviceId);
+    if (_page >= pages.length) _page = 0;
+    final list = pages.isEmpty ? const <Shortcut>[] : pages[_page].items;
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 3.0);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -218,7 +279,15 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
           child: Wrap(
             spacing: 8,
             runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              if (pages.length > 1)
+                for (final (i, page) in pages.indexed)
+                  ChoiceChip(
+                    label: Text(pageName(l10n, page, i)),
+                    selected: i == _page,
+                    onSelected: (_) => setState(() => _page = i),
+                  ),
               if (_editing) ...[
                 FilledButton.icon(
                   onPressed: list.length >= kMaxShortcuts
@@ -231,6 +300,21 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
                   onPressed: () => _save(null),
                   child: Text(l10n.shortcutReset),
                 ),
+                if (pages.length < kMaxShortcutPages)
+                  TextButton(
+                    onPressed: () => _editPage(rename: false),
+                    child: Text(l10n.shortcutPageAdd),
+                  ),
+                if (pages.isNotEmpty)
+                  TextButton(
+                    onPressed: () => _editPage(rename: true),
+                    child: Text(l10n.shortcutPageRename),
+                  ),
+                if (pages.length > 1)
+                  TextButton(
+                    onPressed: _removePage,
+                    child: Text(l10n.shortcutPageRemove),
+                  ),
               ],
               OutlinedButton(
                 onPressed: () => setState(() => _editing = !_editing),
@@ -243,9 +327,15 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
           child: list.isEmpty
               ? Center(child: Text(l10n.shortcutsEmpty))
               : _editing
-              ? ListView.builder(
+              ? ReorderableListView.builder(
                   padding: EdgeInsets.fromLTRB(p, 0, p, 24),
                   itemCount: list.length,
+                  buildDefaultDragHandles: false,
+                  onReorderItem: (from, to) {
+                    final next = [...list];
+                    next.insert(to, next.removeAt(from));
+                    _saveItems(next);
+                  },
                   itemBuilder: (_, i) => ListTile(
                     key: ValueKey('${list[i].toJson()}'),
                     leading: ShortcutIcon(
@@ -259,10 +349,22 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
                         Text(comboLabel(keys)),
                       _ => null,
                     },
-                    trailing: IconButton(
-                      tooltip: l10n.shortcutRemove,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => _save([...list]..removeAt(i)),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: l10n.shortcutRemove,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _saveItems([...list]..removeAt(i)),
+                        ),
+                        ReorderableDragStartListener(
+                          index: i,
+                          child: const SizedBox.square(
+                            dimension: 48,
+                            child: Icon(Icons.drag_handle),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -290,6 +392,48 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
   }
 }
 
+class _PageNameDialog extends StatefulWidget {
+  const _PageNameDialog({required this.title, required this.initial});
+  final String title;
+  final String initial;
+
+  @override
+  State<_PageNameDialog> createState() => _PageNameDialogState();
+}
+
+class _PageNameDialogState extends State<_PageNameDialog> {
+  late final _name = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    void done() => Navigator.pop(context, _name.text.trim());
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 24,
+        decoration: InputDecoration(labelText: l10n.shortcutName),
+        onSubmitted: (_) => done(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: done, child: Text(l10n.shortcutDone)),
+      ],
+    );
+  }
+}
+
 enum _Kind { action, keys, app }
 
 class _AddDialog extends ConsumerStatefulWidget {
@@ -305,6 +449,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
   var _kind = _Kind.action;
   final _mods = <String>{'ControlLeft'};
   var _key = 'KeyC';
+  String? _icon;
   final _name = TextEditingController();
   var _query = '';
 
@@ -384,11 +529,15 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
             onPressed: _mods.length >= kMaxShortcutKeys
                 ? null
                 : () => done(
-                    KeyShortcut([
-                      for (final m in comboModifiers.keys)
-                        if (_mods.contains(m)) m,
-                      _key,
-                    ], _name.text.trim()),
+                    KeyShortcut(
+                      [
+                        for (final m in comboModifiers.keys)
+                          if (_mods.contains(m)) m,
+                        _key,
+                      ],
+                      _name.text.trim(),
+                      icon: _icon,
+                    ),
                   ),
             child: Text(l10n.shortcutAdd),
           ),
@@ -427,6 +576,26 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
         maxLength: 40,
         decoration: InputDecoration(labelText: l10n.shortcutName),
       ),
+      Wrap(
+        children: [
+          for (final MapEntry(:key, :value) in shortcutIcons.entries)
+            IconButton(
+              tooltip: l10n.shortcutIcon(
+                shortcutIcons.keys.toList().indexOf(key) + 1,
+              ),
+              isSelected: (_icon ?? 'keyboard') == key,
+              style: IconButton.styleFrom(
+                backgroundColor: (_icon ?? 'keyboard') == key
+                    ? RcColors.of(context).raised
+                    : null,
+              ),
+              icon: Icon(value),
+              onPressed: () =>
+                  setState(() => _icon = key == 'keyboard' ? null : key),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
       Text(l10n.shortcutKeysNote, style: Theme.of(context).textTheme.bodySmall),
     ],
   );

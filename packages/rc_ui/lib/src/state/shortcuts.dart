@@ -12,8 +12,11 @@ enum ShortcutAction {
   lock,
 }
 
-/// Bir cihazdaki en çok kısayol.
+/// Bir sayfadaki en çok kısayol.
 const kMaxShortcuts = 24;
+
+/// Bir cihazdaki en çok kısayol sayfası.
+const kMaxShortcutPages = 8;
 
 /// Tuş bileşimindeki en çok tuş (ajanın sınırı, protokol §5.7).
 const kMaxShortcutKeys = 4;
@@ -39,7 +42,13 @@ sealed class Shortcut {
               keys.every(
                 (k) => comboModifiers.containsKey(k) || comboKeys.contains(k),
               ) =>
-        KeyShortcut(keys.cast<String>(), name),
+        KeyShortcut(
+          keys.cast<String>(),
+          name,
+          icon: shortcutIcons.containsKey(json['icon'])
+              ? json['icon'] as String
+              : null,
+        ),
       {'action': final String a} => switch (ShortcutAction.values
           .where((v) => v.name == a)
           .firstOrNull) {
@@ -71,15 +80,18 @@ class AppShortcut extends Shortcut {
 }
 
 class KeyShortcut extends Shortcut {
-  const KeyShortcut(this.keys, this.name);
+  const KeyShortcut(this.keys, this.name, {this.icon});
 
   /// W3C tuş kodları; değiştiriciler önce.
   final List<String> keys;
   final String name;
+
+  /// [shortcutIcons] adı; null: klavye.
+  final String? icon;
   @override
   String get cap => Cap.inputKeys;
   @override
-  Map<String, Object?> toJson() => {'keys': keys, 'name': name};
+  Map<String, Object?> toJson() => {'keys': keys, 'name': name, 'icon': ?icon};
 }
 
 class ActionShortcut extends Shortcut {
@@ -135,6 +147,26 @@ const defaultShortcuts = [
     ActionShortcut(ShortcutAction.lock),
   ]),
 ];
+
+/// Tuş birleşimine seçilebilen simgeler.
+const shortcutIcons = <String, IconData>{
+  'keyboard': Icons.keyboard_outlined,
+  'copy': Icons.content_copy,
+  'paste': Icons.content_paste,
+  'cut': Icons.content_cut,
+  'undo': Icons.undo,
+  'redo': Icons.redo,
+  'save': Icons.save_outlined,
+  'search': Icons.search,
+  'camera': Icons.screenshot_monitor_outlined,
+  'windows': Icons.grid_view_outlined,
+  'desktop': Icons.desktop_windows_outlined,
+  'fullscreen': Icons.fullscreen,
+  'close': Icons.close,
+  'mic': Icons.mic_off_outlined,
+  'refresh': Icons.refresh,
+  'star': Icons.star_outline,
+};
 
 /// Değiştirici tuşların kodu → etiketi.
 const comboModifiers = {
