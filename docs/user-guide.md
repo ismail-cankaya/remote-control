@@ -203,3 +203,20 @@ Bilmeniz gerekenler:
 - Parola yöneticisi gibi bir uygulama metni gizli işaretlediyse önce sorulur. Aktarılan metin karşı tarafta da gizli işaretlenir: Windows pano geçmişine (Win+V), Android'de kopyalama önizlemesine düşmemesi için. İşaret koymayan bir uygulamadan kopyalanan parola ayırt edilemez ve sorulmadan aktarılır.
 - Karşı cihazda **Ayarlar → Bu PC'ye / telefona erişim → Pano paylaşımı** kapatılırsa hiçbir eşleşmiş cihaz panoya erişemez. İlk kurulumda açıktır.
 - Pano kutusu görünmüyorsa karşı cihazdaki uygulama eski sürümdür; güncelleyin.
+
+## 13. Telefon bildirimleri (Windows PC)
+
+Android telefonunuzun bildirimlerini PC'de Windows uyarısı olarak görebilirsiniz. İki tarafta da kapalı gelir.
+
+1. **Telefonda:** **Ayarlar → Bu telefona erişim → Bildirim paylaşımı**'nı açın. "Android bildirim erişimi gerekli" satırındaki **Ver**'e basıp açılan ekranda Uzaktan Kontrol'e izin verin. Android "Kısıtlanmış ayar" derse uygulama bilgisi ekranındaki üç nokta menüsünden kısıtlı ayarlara izin verip yeniden deneyin.
+2. **PC'de:** telefonu açın, **Bildirimler** bölümünde **Bildirimleri bu PC'de göster**'i açın.
+
+Bilmeniz gerekenler:
+
+- Paylaşım açıkken **bildirimlerin içeriği, mesaj ve banka bildirimleri de içinde olmak üzere, bunu isteyen bütün eşleşmiş bilgisayarlara** gider. İstemediğiniz uygulamaları telefonda **Bildirimi gönderilen uygulamalar** listesinden kapatın.
+- Bildirimler hiçbir yere kaydedilmez; bölümde yalnız o an telefonda açık olanlar görünür. **Kapat** (✕) bildirimi telefonda da kapatır. PC'den yanıt yazılamaz.
+- PC'de bu ayar açıkken pencereyi kapatmak uygulamayı bitirmez: saatin yanındaki simgede çalışmayı sürdürür. Tamamen kapatmak için simgeye sağ tıklayıp **Çıkış**'ı seçin.
+- PC'nin ekranını başkaları da görüyorsa PC'de **Ayarlar → Uygulama → Uyarıda içeriği gizle**'yi açın; uyarıda yalnız uygulama adı yazar. Aynı yerde **Windows açılınca başlat** vardır.
+- Windows'ta **Rahatsız Etmeyin** açıkken uyarı çıkmaz; bildirim yine **Bildirimler** bölümündedir.
+- Müzik ve sürüyor bildirimleri, sessiz bildirimler ve doğrulama kodları uyarı çıkarmayabilir ya da eksik görünebilir; Android bazı içerikleri kendisi gizler.
+- Sürekli bağlantı telefonun pilini bir miktar daha kullanır.
