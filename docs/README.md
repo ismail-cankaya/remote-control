@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 8 — ⏳ Başlıyor (Faz 7 tamamlandı; yerelde merge edildi, push bekliyor) |
+| Aktif faz | Faz 8 — 🚧 Devam ediyor (ADR-0035 kullanıcı onayını bekliyor; Faz 7 yerelde merge edildi, push bekliyor) |
 | Aktif branch | `phase-8-pc-to-pc` |
 | Son güncelleme | 2026-12-22 |
 
@@ -22,7 +22,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 5 | [PC ekran yayını + kontrol](phases/phase-5-pc-screen.md) | `phase-5-pc-screen` | ✅ Tamamlandı (merge edildi) |
 | 6 | [Android ekran yayını + kontrol](phases/phase-6-android-screen.md) | `phase-6-android-screen` | ✅ Tamamlandı (merge edildi) |
 | 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ✅ Tamamlandı (merge edildi) |
-| 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | ⏳ Bekliyor |
+| 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | 🚧 Devam ediyor |
 
 Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) · ✅ Tamamlandı (merge edildi)
 
