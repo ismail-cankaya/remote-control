@@ -93,16 +93,16 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 
 ### Task 6: Uygulamalar sayfası
 **Files:** Create `rc_ui/lib/src/screens/device/apps_page.dart`, `state/apps_providers.dart`; Modify `nav/device_sections.dart`, `state/agent_session.dart`, `test/fakes.dart`, ARB; Test `test/apps_page_test.dart`
-- [ ] **Step 1:** Kırmızı testler: Açık bölümü sayfa görünürken 3 sn'de bir yenilenir, görünmezken durur; dokununca geçiş; açma sonrası liste yenilenir; art arda dokunma iki kez açmaz; arama ("ı/i" ve "İ" dahil); tarama sürerken durum yazısı; hata ve oturumsuz durum; simge yalnız görünen satırlar için istenir.
-- [ ] **Step 2:** Uygulama. Telefonda geçişten sonra bildirimde **Ekranı aç** düğmesi çıkar. Commit `feat(rc_ui): Uygulamalar sayfası`
+- [x] **Step 1:** Kırmızı testler: Açık bölümü sayfa görünürken 3 sn'de bir yenilenir, görünmezken durur; dokununca geçiş; açma sonrası liste yenilenir; art arda dokunma iki kez açmaz; arama ("ı/i" ve "İ" dahil); tarama sürerken durum yazısı; hata ve oturumsuz durum; simge yalnız görünen satırlar için istenir.
+- [x] **Step 2:** Uygulama. Telefonda geçişten sonra bildirimde **Ekranı aç** düğmesi çıkar. Commit `feat(rc_ui): Uygulamalar sayfası`
 
 ### Task 7: Kapatma, sabitleme ve kutular
 **Files:** Modify `apps_page.dart`, `state/app_prefs.dart`, `phone_overview.dart`, `pc_overview.dart`; Test ilgili test dosyaları
-- [ ] **Step 1:** Kırmızı testler: kapatma sonrası pencere durursa "PC'de yanıt bekliyor olabilir" yazısı; sabitleme cihaz başına, en çok 24; kaldırılmış uygulama sessizce atlanır; cihaz silinince kaydı da silinir; telefon kutusu "n açık", PC kutusu sabitlenenler ve açık pencereler.
-- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): uygulama sabitleme, kapatma ve Genel bakış kutusu`
+- [x] **Step 1:** Kırmızı testler: kapatma sonrası pencere durursa "PC'de yanıt bekliyor olabilir" yazısı; sabitleme cihaz başına, en çok 24; kaldırılmış uygulama sessizce atlanır; cihaz silinince kaydı da silinir; telefon kutusu "n açık", PC kutusu sabitlenenler ve açık pencereler.
+- [x] **Step 2:** Uygulama. Commit `feat(rc_ui): uygulama sabitleme, kapatma ve Genel bakış kutusu`
 
 ### Task 8: Erişilebilirlik, kılavuz ve doğrulama
-- [ ] **Step 1:** Yeni sayfa a11y, büyük yazı ve görsel testlere eklenir; PC'de Tab, ok ve Enter ile kullanılır.
+- [x] **Step 1:** Yeni sayfa a11y, büyük yazı ve görsel testlere eklenir; PC'de Tab, ok ve Enter ile kullanılır.
 - [ ] **Step 2:** `docs/user-guide.md`, sürüm `0.10.0`, tam doğrulama, `flutter build windows`, `flutter build apk --release`.
 - [ ] **Step 3:** Bağımsız inceleme; bulgular testle düzeltilir. Commit `docs(phase-10): kılavuz, sürüm 0.10.0 ve doğrulama`
 

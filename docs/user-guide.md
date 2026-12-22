@@ -155,7 +155,7 @@ Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-00
 
 ## 10. Arayüz ve Ayarlar
 
-Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Dosyalar, İşlemler, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. Telefon yönetirken İşlemler ve Güç yerine **Telefon tuşları** görünür.
+Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Uygulamalar, Dosyalar, İşlemler, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. Telefon yönetirken Uygulamalar, İşlemler ve Güç yerine **Telefon tuşları** görünür.
 
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
@@ -173,3 +173,17 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 | Hakkında | Sürüm, yardım, lisanslar; PC'de hizmet durumu ve günlükleri dışa aktarma |
 
 **Mobil veri:** telefon ölçülü bir ağdayken aktarım başlatırsanız önce sorulur. Aktarım sürerken Wi-Fi'den mobil veriye geçilirse aktarım birkaç saniye içinde bekletilir; Wi-Fi'ye dönünce sürer.
+
+## 11. Uygulamalar (Windows PC)
+
+**Uygulamalar** iki kısımdır:
+
+- **Açık:** PC'deki pencereler. Dokununca o pencere öne gelir; telefonda çıkan bildirimdeki **Ekranı aç** ile ekrana geçersiniz. Çarpı, pencerenin kendi çarpısıyla aynıdır: program "kaydedilsin mi?" diye sorarsa pencere açık kalır ve soruyu PC'de (ya da Ekran'dan) yanıtlarsınız.
+- **Tüm uygulamalar:** Başlat menüsündeki ve Microsoft Store'daki uygulamalar ile Steam ve Epic oyunları. Dokununca PC'de açılır. İlk açılışta PC birkaç saniye tarayabilir; yeni yüklediğiniz uygulama görünmüyorsa **Yenile**'ye basın.
+
+Yıldızladığınız uygulamalar **Sabitlenenler**'de ve PC'deki Genel bakış kutusunda çıkar (cihaz başına en çok 24; yalnız o kumandada saklanır).
+
+- Bölüm görünmüyorsa PC'deki ajan eskidir, güncelleyin. Pasifse PC'de oturum açık değildir.
+- Yönetici izni isteyen uygulamada Windows'un sorusu PC'de çıkar.
+- Yönetici olarak çalışan pencereye geçilemeyebilir ya da pencere kapatılamayabilir; neden yazılır.
+- Eşleşmiş her kumanda açık pencerelerin başlıklarını görür.
