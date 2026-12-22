@@ -118,6 +118,10 @@ class AgentChannel implements AgentControl {
       (jsonDecode(await _invoke<String>(method) ?? '{}') as Map)
           .cast<String, Object?>();
 
+  /// Etkin ağ ölçülü mü (mobil veri)?
+  Future<bool> metered() async =>
+      await _invoke<bool>('network.metered') ?? true;
+
   @override
   Future<AgentStatus> status() async {
     final s = await _json('agent.status');

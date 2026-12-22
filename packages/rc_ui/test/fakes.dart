@@ -859,6 +859,7 @@ Widget app(
   AdminGateway? admin,
   AppPrefs prefs = const AppPrefs(),
   AppPrefsStore? prefsStore,
+  Future<bool> Function()? metered,
 }) => ProviderScope(
   overrides: [
     initialAppPrefsProvider.overrideWithValue(prefs),
@@ -869,6 +870,7 @@ Widget app(
     if (screenPeer != null)
       screenPeerFactoryProvider.overrideWithValue(screenPeer),
     if (transfers != null) transferGatewayProvider.overrideWithValue(transfers),
+    if (metered != null) meteredProvider.overrideWithValue(metered),
     if (downloadSink != null)
       downloadSinkProvider.overrideWithValue(downloadSink),
     if (uploadSource != null)

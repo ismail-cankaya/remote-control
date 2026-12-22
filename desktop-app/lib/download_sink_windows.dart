@@ -10,11 +10,15 @@ class WindowsDownloadSink implements DownloadSink {
   WindowsDownloadSink({
     Directory? partialRoot,
     Future<Directory> Function()? downloads,
+    this.customDir,
   }) : _partialRoot = partialRoot ?? _defaultPartialRoot(),
        _downloads = downloads ?? _defaultDownloads;
 
   final Directory _partialRoot;
   final Future<Directory> Function() _downloads;
+
+  /// Kullanıcının seçtiği indirme klasörü; null ise İndirilenler.
+  final String? Function()? customDir;
 
   static Directory _defaultPartialRoot() {
     final base =
@@ -46,8 +50,23 @@ class WindowsDownloadSink implements DownloadSink {
 
   @override
   Future<String> finish(File partial, String fileName) async {
+    final custom = customDir?.call();
+    if (custom != null) {
+      try {
+        // Klasör yeniden oluşturulmaz: çıkarılmış diskin harfi başka diske geçmiş olabilir.
+        if (await Directory(custom).exists()) {
+          return await _moveInto(Directory(custom), partial, fileName);
+        }
+      } on FileSystemException {
+        // yazılamıyor: İndirilenler'e gider, satır gerçek yeri gösterir
+      }
+    }
     final dir = await _downloads();
     await dir.create(recursive: true);
+    return _moveInto(dir, partial, fileName);
+  }
+
+  Future<String> _moveInto(Directory dir, File partial, String fileName) async {
     final name = uniqueFileName(
       fileName,
       (n) =>
@@ -59,8 +78,18 @@ class WindowsDownloadSink implements DownloadSink {
       await partial.rename(target);
     } on FileSystemException {
       // Farklı sürücü: kopyala ve sil.
-      await partial.copy(target);
-      await partial.delete();
+      try {
+        await partial.copy(target);
+      } on FileSystemException {
+        final half = File(target);
+        if (half.existsSync()) half.deleteSync();
+        rethrow;
+      }
+      try {
+        await partial.delete();
+      } on FileSystemException {
+        // dosya yerinde; önbellekteki kopya kalabilir
+      }
     }
     return target;
   }

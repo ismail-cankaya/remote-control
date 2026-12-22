@@ -12,6 +12,7 @@ import '../../state/transfers.dart';
 import '../error_text.dart';
 import 'file_actions.dart';
 import 'format.dart';
+import 'mobile_data.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart' show foldForSearch;
 import 'transfers_sheet.dart';
@@ -64,7 +65,7 @@ class FilesTab extends ConsumerStatefulWidget {
 
 class _FilesTabState extends ConsumerState<FilesTab> {
   String? _path; // null: kökler
-  var _sort = FileSort.name;
+  late var _sort = ref.read(appPrefsProvider).fileSort;
   final _selected = <String>{}; // tam yollar
 
   late final NavNotifier _nav = ref.read(navProvider.notifier);
@@ -161,8 +162,12 @@ class _FilesTabState extends ConsumerState<FilesTab> {
     _refresh(hidden);
   }
 
-  void _download(String path, FsEntry e) {
-    ref.read(transfersProvider.notifier).download(widget.agent, path, e);
+  Future<void> _download(String path, FsEntry e) async {
+    final mobile = await askMobileData(context, ref);
+    if (mobile == null || !mounted) return;
+    ref
+        .read(transfersProvider.notifier)
+        .download(widget.agent, path, e, mobileOk: mobile);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(RcLocalizations.of(context).transferAdded(e.name)),
@@ -175,9 +180,14 @@ class _FilesTabState extends ConsumerState<FilesTab> {
     final dir = _path!;
     final files = await ref.read(uploadSourceProvider).pick();
     if (files.isEmpty || !mounted) return;
+    final mobile = await askMobileData(
+      context,
+      ref,
+    ); // seçimin tamamı için bir kez
+    if (mobile == null || !mounted) return;
     final n = ref.read(transfersProvider.notifier);
     for (final f in files) {
-      n.upload(widget.agent, f, _join(dir, f.name));
+      n.upload(widget.agent, f, _join(dir, f.name), mobileOk: mobile);
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

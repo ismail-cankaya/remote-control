@@ -1180,7 +1180,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get presenceConnected => 'Bağlı';
 
   @override
-  String get presenceOnNetwork => 'Ağda';
+  String get presenceOnNetwork => 'Ağda görünüyor';
 
   @override
   String get presenceNotSeen => 'Ağda görünmüyor';
@@ -1350,4 +1350,112 @@ class RcLocalizationsTr extends RcLocalizations {
   String killNamed(String name) {
     return '$name: Sonlandır';
   }
+
+  @override
+  String get pairAction => 'Eşleştir';
+
+  @override
+  String pairNamed(String name) {
+    return '$name: Eşleştir';
+  }
+
+  @override
+  String openSectionOf(String name, String section) {
+    return '$name: $section';
+  }
+
+  @override
+  String get appGeneral => 'Genel';
+
+  @override
+  String get clientNameTitle => 'Bu kumandanın adı';
+
+  @override
+  String get clientNameSubtitle => 'Bağlandığın cihazlarda bu adla görünürsün';
+
+  @override
+  String get startPageTitle => 'Açılış sayfası';
+
+  @override
+  String get startPageDevices => 'Cihazlar';
+
+  @override
+  String get startPageLast => 'Son cihaz';
+
+  @override
+  String get appFiles => 'Dosyalar';
+
+  @override
+  String get downloadDirTitle => 'İndirme klasörü';
+
+  @override
+  String get downloadDirSubtitle => 'İnen dosyaların kaydedildiği yer';
+
+  @override
+  String get downloadDirDefault => 'İndirilenler';
+
+  @override
+  String get downloadDirReset => 'İndirilenler\'e kaydet';
+
+  @override
+  String get downloadDirResetAction => 'Geri al';
+
+  @override
+  String get fileSortTitle => 'Sıralama';
+
+  @override
+  String get fileSortSubtitle => 'Dosyalar bu sırayla açılır';
+
+  @override
+  String get autoReconnectTitle => 'Otomatik yeniden bağlan';
+
+  @override
+  String get autoReconnectSubtitle => 'Bağlantı koparsa kendiliğinden dener';
+
+  @override
+  String get discoveryTitle => 'Ağdaki cihazları bul';
+
+  @override
+  String get discoverySubtitle =>
+      'Kapalıyken yalnız eklediğin adresler kullanılır';
+
+  @override
+  String get askMobileTitle => 'Mobil veride sor';
+
+  @override
+  String get askMobileSubtitle => 'Dosya aktarmadan önce onay ister';
+
+  @override
+  String get thisPcSection => 'Bu PC';
+
+  @override
+  String get thisPhoneSection => 'Bu telefon';
+
+  @override
+  String get addressTitle => 'Adres';
+
+  @override
+  String get addressSubtitle => 'Elle eklerken kullanılır';
+
+  @override
+  String get portTitle => 'Port';
+
+  @override
+  String get noNetwork => 'Ağ bağlantısı yok';
+
+  @override
+  String get mobileDataTitle => 'Mobil veri kullanılsın mı?';
+
+  @override
+  String get mobileDataBody =>
+      'Bu ağ ölçülü görünüyor. Aktarım mobil verini kullanabilir.';
+
+  @override
+  String get mobileDataUse => 'Kullan';
+
+  @override
+  String get giveUp => 'Vazgeç';
+
+  @override
+  String get transferOnMobile => 'Mobil veride bekletildi';
 }

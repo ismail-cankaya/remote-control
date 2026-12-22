@@ -12,6 +12,14 @@ export 'qr_scanner_page.dart' show isPairingQr;
 final mobileOverrides = [
   downloadSinkProvider.overrideWithValue(AndroidDownloadSink()),
   mobileAdminGateway,
+  meteredProvider.overrideWith(
+    (ref) => ref.watch(agentChannelProvider).metered,
+  ),
+  // Uzaktan kontrol kapalıyken port dinlenmez.
+  localPortProvider.overrideWith((ref) async {
+    final s = await ref.watch(agentControlProvider).status();
+    return s.running && s.port > 0 ? s.port : null;
+  }),
 ];
 
 /// Android uygulamasının kökü: tema, Türkçe yerelleştirme, telefon kabuğu.

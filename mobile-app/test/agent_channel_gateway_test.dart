@@ -105,6 +105,13 @@ void main() {
     expect(list.single.name, 'Masaüstü');
   });
 
+  test('metered: kanal yanıtı; yanıt yoksa ölçülü sayılır', () async {
+    handle((c) async => c.method == 'network.metered' ? false : null);
+    expect(await ch.metered(), isFalse);
+    handle((c) async => null);
+    expect(await ch.metered(), isTrue);
+  });
+
   test('status, setEnabled and permissions', () async {
     handle(
       (c) async => switch (c.method) {

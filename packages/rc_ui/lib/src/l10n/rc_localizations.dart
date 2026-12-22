@@ -2158,7 +2158,7 @@ abstract class RcLocalizations {
   /// Cihazın ağ durumu
   ///
   /// In tr, this message translates to:
-  /// **'Ağda'**
+  /// **'Ağda görünüyor'**
   String get presenceOnNetwork;
 
   /// Cihazın ağ durumu
@@ -2466,6 +2466,210 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{name}: Sonlandır'**
   String killNamed(String name);
+
+  /// Cihazlar sayfası: ağda bulunan cihazı eşleştirme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştir'**
+  String get pairAction;
+
+  /// Cihazlar sayfası: ağda bulunan cihazı eşleştirme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: Eşleştir'**
+  String pairNamed(String name);
+
+  /// Cihazlar sayfası: ağda bulunan cihazı eşleştirme düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: {section}'**
+  String openSectionOf(String name, String section);
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get appGeneral;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kumandanın adı'**
+  String get clientNameTitle;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlandığın cihazlarda bu adla görünürsün'**
+  String get clientNameSubtitle;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılış sayfası'**
+  String get startPageTitle;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazlar'**
+  String get startPageDevices;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Son cihaz'**
+  String get startPageLast;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar'**
+  String get appFiles;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirme klasörü'**
+  String get downloadDirTitle;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'İnen dosyaların kaydedildiği yer'**
+  String get downloadDirSubtitle;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilenler'**
+  String get downloadDirDefault;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilenler\'e kaydet'**
+  String get downloadDirReset;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get downloadDirResetAction;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralama'**
+  String get fileSortTitle;
+
+  /// Ayarlar - Uygulama
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar bu sırayla açılır'**
+  String get fileSortSubtitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik yeniden bağlan'**
+  String get autoReconnectTitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koparsa kendiliğinden dener'**
+  String get autoReconnectSubtitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağdaki cihazları bul'**
+  String get discoveryTitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıyken yalnız eklediğin adresler kullanılır'**
+  String get discoverySubtitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Mobil veride sor'**
+  String get askMobileTitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya aktarmadan önce onay ister'**
+  String get askMobileSubtitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu PC'**
+  String get thisPcSection;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefon'**
+  String get thisPhoneSection;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres'**
+  String get addressTitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle eklerken kullanılır'**
+  String get addressSubtitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Port'**
+  String get portTitle;
+
+  /// Ayarlar - Bağlantı
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ bağlantısı yok'**
+  String get noNetwork;
+
+  /// Aktarımda mobil veri onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Mobil veri kullanılsın mı?'**
+  String get mobileDataTitle;
+
+  /// Aktarımda mobil veri onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ağ ölçülü görünüyor. Aktarım mobil verini kullanabilir.'**
+  String get mobileDataBody;
+
+  /// Aktarımda mobil veri onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullan'**
+  String get mobileDataUse;
+
+  /// Aktarımda mobil veri onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get giveUp;
+
+  /// Aktarımda mobil veri onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Mobil veride bekletildi'**
+  String get transferOnMobile;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

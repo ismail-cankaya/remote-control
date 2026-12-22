@@ -380,4 +380,91 @@ void main() {
       expect(item3(id).status, TransferStatus.paused);
     });
   });
+
+  group('mobil veri', () {
+    late ProviderContainer c4;
+    Future<bool> Function() metered = () async => true;
+    setUp(() {
+      metered = () async => true;
+      c4 = ProviderContainer(
+        overrides: [
+          transferGatewayProvider.overrideWithValue(gw),
+          downloadSinkProvider.overrideWithValue(sink),
+          pairedAgentStoreProvider.overrideWithValue(store),
+          agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+          appPrefsStoreProvider.overrideWithValue(FakePrefsStore()),
+          meteredProvider.overrideWithValue(() => metered()),
+          transferAutoResumeDelayProvider.overrideWithValue(
+            const Duration(milliseconds: 20),
+          ),
+        ],
+      );
+      addTearDown(c4.dispose);
+    });
+    TransfersNotifier n4() => c4.read(transfersProvider.notifier);
+    TransferItem item4(int id) =>
+        c4.read(transfersProvider).firstWhere((t) => t.id == id);
+    Future<void> wait() =>
+        Future<void>.delayed(const Duration(milliseconds: 60));
+
+    test(
+      'ölçülü ağda kopan aktarım kendiliğinden sürmez; Wi-Fi\'de sürer',
+      () async {
+        metered = () async => false;
+        final id = n4().download(pc, r'C:\a.txt', entry);
+        await flush();
+        metered = () async => true;
+        gw.handles.single.fail(const RcConnectionClosedException());
+        await wait();
+        n4().resumeInterrupted('pc-1');
+        await wait();
+        expect(gw.handles, hasLength(1));
+        expect(item4(id).status, TransferStatus.paused);
+        metered = () async => false;
+        n4().resumeInterrupted('pc-1');
+        await flush();
+        expect(gw.handles, hasLength(2));
+        expect(item4(id).status, TransferStatus.running);
+      },
+    );
+
+    test('sıradakiler ağ değişince mobil veride başlamaz', () async {
+      metered = () async => false;
+      final ids = [
+        for (final f in ['a', 'b', 'c']) n4().download(pc, 'C:\\$f.txt', entry),
+      ];
+      await flush();
+      expect(gw.handles, hasLength(2));
+      metered = () async => true;
+      gw.handles.first.finish(const TransferResult(completed: true));
+      await wait();
+      expect(gw.handles, hasLength(2));
+      expect(item4(ids[2]).status, TransferStatus.paused);
+      expect(item4(ids[2]).error, isA<MobileDataHold>());
+      n4().resume(ids[2], mobileOk: true);
+      await flush();
+      expect(item4(ids[2]).status, TransferStatus.running);
+    });
+
+    test(
+      'onaylı aktarım başlar; ağ türü okunamazsa onaysız başlamaz',
+      () async {
+        metered = () async => throw StateError('kanal yok');
+        final held = n4().download(pc, r'C:\a.txt', entry);
+        final ok = n4().download(pc, r'C:\b.txt', entry, mobileOk: true);
+        await flush();
+        expect(item4(held).status, TransferStatus.paused);
+        expect(item4(ok).status, TransferStatus.running);
+      },
+    );
+
+    test('soru kapalıysa ağ türüne bakılmaz', () async {
+      await c4
+          .read(appPrefsProvider.notifier)
+          .change((p) => p.copyWith(askOnMobileData: false));
+      final id = n4().download(pc, r'C:\a.txt', entry);
+      await flush();
+      expect(item4(id).status, TransferStatus.running);
+    });
+  });
 }

@@ -58,6 +58,7 @@ Future<bool> confirmDialog(
   required String title,
   String? body,
   required String confirmLabel,
+  String? cancelLabel,
 }) async {
   final l10n = RcLocalizations.of(context);
   final ok = await showDialog<bool>(
@@ -68,7 +69,7 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l10n.cancel),
+          child: Text(cancelLabel ?? l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),

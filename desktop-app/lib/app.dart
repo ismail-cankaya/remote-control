@@ -7,7 +7,11 @@ import 'download_sink_windows.dart';
 
 /// Uygulamaya özgü bağımlılıklar (main.dart `ProviderScope`'a verir).
 final desktopOverrides = [
-  downloadSinkProvider.overrideWithValue(WindowsDownloadSink()),
+  downloadSinkProvider.overrideWith(
+    (ref) => WindowsDownloadSink(
+      customDir: () => ref.read(appPrefsProvider).downloadDir,
+    ),
+  ),
   desktopAdminGateway,
   desktopShellProvider.overrideWith((_) => WindowsDesktopShell()),
 ];

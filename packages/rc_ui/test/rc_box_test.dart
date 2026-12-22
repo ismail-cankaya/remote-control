@@ -57,7 +57,7 @@ void main() {
       ),
     );
     expect(find.text('Bağlı'), findsOneWidget);
-    expect(find.text('Ağda'), findsOneWidget);
+    expect(find.text('Ağda görünüyor'), findsOneWidget);
     expect(find.text('Ağda görünmüyor'), findsOneWidget);
     expect(find.text('Durum bilinmiyor'), findsNothing);
     expect(find.byTooltip('Durum bilinmiyor'), findsOneWidget);

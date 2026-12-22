@@ -9,11 +9,15 @@ import '../../version.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../../widgets/side_item.dart';
+import 'app_settings.dart';
+import 'connection_settings.dart';
 import 'look_settings.dart';
 
 /// İki uygulamada ortak bölümler; uygulamaya özgü olanlar `SettingsPage.extra` ile gelir.
 final _common = <SettingsSection, WidgetBuilder>{
   SettingsSection.look: (_) => const LookSettings(),
+  SettingsSection.app: (_) => const AppSettings(),
+  SettingsSection.connection: (_) => const ConnectionSettings(),
 };
 
 /// Bölüm listesindeki kümeler (dar yerleşimde ayrı kutular).

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import 'agent_session.dart';
+import 'app_prefs.dart';
 import 'open_any_address.dart';
 import 'providers.dart';
 import 'reconnect.dart';
@@ -97,6 +98,17 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   }
 
   void _schedule() {
+    // "Otomatik yeniden bağlan" kapalı: hata ekranında kullanıcı kendisi bağlanır.
+    if (!ref.read(appPrefsProvider).autoReconnect) {
+      _link.set(LinkStatus.up);
+      _current?.close();
+      _current = null;
+      state = AsyncError(
+        const RcConnectionClosedException(),
+        StackTrace.current,
+      );
+      return;
+    }
     _attempt++;
     _link.set(LinkStatus(_attempt));
     _retry?.cancel();

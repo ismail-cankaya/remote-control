@@ -217,15 +217,17 @@ void main() {
 
   testWidgets('client name can be changed and is used in hello', (t) async {
     final store = FakeStore();
-    await t.pumpWidget(app(const DevicesScreen(), store: store));
+    await t.pumpWidget(
+      app(const Scaffold(body: SettingsPage(wide: false)), store: store),
+    );
     await settle(t);
-    final c = ProviderScope.containerOf(t.element(find.byType(DevicesScreen)));
+    final c = ProviderScope.containerOf(t.element(find.byType(SettingsPage)));
     final defaultName = c.read(clientDescriptionProvider).name;
     expect((await c.read(clientIdentityProvider)()).name, defaultName);
 
-    await t.tap(find.byTooltip('Menü'));
+    await t.tap(find.text('Uygulama'));
     await settle(t);
-    await t.tap(find.text('Bu cihazın adı'));
+    await t.tap(find.text('Bu kumandanın adı'));
     await settle(t);
     expect(find.widgetWithText(TextField, defaultName), findsOneWidget);
 

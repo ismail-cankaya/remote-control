@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
@@ -70,7 +71,6 @@ void main() {
       app(const DevicesScreen(), store: store, discovery: discovery),
     );
     await settle(t);
-    expect(find.text('Eşleşmiş cihazlar'), findsOneWidget);
     expect(find.text('Ağda bulunanlar'), findsOneWidget);
     expect(
       find.text('Ofis PC'),
@@ -78,7 +78,7 @@ void main() {
     ); // ağda bulunanlarda tekrar görünmez
     expect(find.text('Salon PC'), findsOneWidget);
 
-    await t.tap(find.text('Salon PC'));
+    await t.tap(find.text('Eşleştir'));
     await settle(t);
     expect(find.byType(AddDeviceScreen), findsOneWidget);
     expect(find.widgetWithText(TextFormField, '192.168.1.30'), findsOneWidget);
@@ -110,7 +110,6 @@ void main() {
       expect(store.agents.single.altAddresses, [
         (host: '192.168.1.20', port: 47800),
       ]);
-      expect(find.text('192.168.1.99:47801'), findsOneWidget);
     },
   );
 
@@ -132,6 +131,65 @@ void main() {
     );
     await settle(t);
     expect(store.agents.single.host, '192.168.1.20');
+  });
+
+  testWidgets('tür simgesi, durum ve kısayollar', (t) async {
+    t.view.physicalSize = const Size(400, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final store = FakeStore([
+      agent('w', name: 'Ofis PC').copyWith(platform: 'windows'),
+      agent('p', name: 'Telefon').copyWith(platform: 'android'),
+      agent('x', name: 'Eski kayıt'),
+    ]);
+    await t.pumpWidget(
+      app(
+        const DevicesScreen(),
+        store: store,
+        prefs: const AppPrefs(lastDeviceId: 'p'),
+        discovery: FakeDiscovery([
+          const DiscoveredAgent(
+            deviceId: 'w',
+            name: 'Ofis PC',
+            host: '192.168.1.20',
+            port: 47800,
+            fingerprint: fp,
+          ),
+        ]),
+      ),
+    );
+    await settle(t);
+    Finder inCard(String name, Finder f) =>
+        find.descendant(of: find.widgetWithText(DeviceCard, name), matching: f);
+    expect(inCard('Ofis PC', find.byIcon(Icons.computer)), findsOneWidget);
+    expect(inCard('Telefon', find.byIcon(Icons.smartphone)), findsOneWidget);
+    expect(
+      inCard('Eski kayıt', find.byIcon(Icons.devices_other)),
+      findsOneWidget,
+    );
+    expect(inCard('Ofis PC', find.text('Ağda görünüyor')), findsOneWidget);
+    expect(inCard('Telefon', find.text('Ağda görünmüyor')), findsOneWidget);
+    expect(find.byType(PopupMenuButton<void>), findsNothing);
+    expect(find.byTooltip('Cihaz ekle'), findsOneWidget);
+
+    final c = ProviderScope.containerOf(t.element(find.byType(DevicesScreen)));
+    // Dar ekranda kısayollar son kullanılan cihazda.
+    expect(find.text('Ekran'), findsOneWidget);
+    for (final (label, s) in [
+      ('Ekran', DeviceSection.screen),
+      ('Dosyalar', DeviceSection.files),
+    ]) {
+      await t.tap(inCard('Telefon', find.text(label)));
+      await t.pump();
+      expect(c.read(navProvider).deviceId, 'p');
+      expect(c.read(navProvider).section, s);
+      c.read(navProvider.notifier).closeDevice();
+      await t.pump();
+    }
+    // Ağda görünmeyen cihaz da açılır (VPN).
+    await t.tap(find.text('Eski kayıt'));
+    await t.pump();
+    expect(c.read(navProvider).deviceId, 'x');
   });
 
   test('desteklenen tek dil Türkçe', () {

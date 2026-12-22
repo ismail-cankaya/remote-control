@@ -1,13 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
+import '../state/app_prefs.dart';
 import '../state/providers.dart';
+import '../theme/rc_colors.dart';
+import '../widgets/device_icon.dart';
+import '../widgets/page_frame.dart';
+import '../widgets/settings_group.dart';
+import '../widgets/status_dot.dart';
 import 'add_device_screen.dart';
-import 'client_name_dialog.dart';
 
-/// Eşleşmiş cihazlar ve yerel ağda bulunan (henüz eşleşmemiş) ajanlar.
+/// Eşleşmiş cihazlar (tür, ağ durumu, kısayollar) ve ağda bulunan, henüz eşleşmemiş ajanlar.
 class DevicesScreen extends ConsumerWidget {
   const DevicesScreen({super.key, this.qrScanner});
 
@@ -17,76 +24,201 @@ class DevicesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
+    final c = RcColors.of(context);
     final paired = ref.watch(pairedAgentsProvider).value ?? const [];
     final discovered = ref.watch(discoveredAgentsProvider);
-    final theme = Theme.of(context);
+    final last = ref.watch(appPrefsProvider.select((p) => p.lastDeviceId));
+    // Telefonda kısayollar yalnız son kullanılan (yoksa ilk) cihazda açık.
+    final lead =
+        paired.where((a) => a.deviceId == last).firstOrNull ??
+        paired.firstOrNull;
+    final p = pagePadding(context);
 
-    Widget header(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        text,
-        style: theme.textTheme.titleSmall?.copyWith(
-          color: theme.colorScheme.primary,
+    return PageFrame(
+      title: l10n.devicesTitle,
+      actions: [
+        SquareButton(
+          icon: Icons.add,
+          tooltip: l10n.addDevice,
+          primary: true,
+          onPressed: () => openAddDevice(context, qrScanner: qrScanner),
         ),
+      ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final scale = MediaQuery.textScalerOf(context).scale(1);
+          final columns = ((box.maxWidth - 2 * p) / (300 * scale))
+              .floor()
+              .clamp(1, 3);
+          final wide = columns > 1;
+          final width = (box.maxWidth - 2 * p - 16 * (columns - 1)) / columns;
+          return ListView(
+            padding: EdgeInsets.fromLTRB(p, 0, p, 24),
+            children: [
+              if (paired.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    l10n.devicesEmpty,
+                    style: TextStyle(color: c.muted),
+                  ),
+                )
+              else
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  children: [
+                    for (final a in paired)
+                      SizedBox(
+                        width: width,
+                        child: DeviceCard(a, shortcuts: wide || a == lead),
+                      ),
+                  ],
+                ),
+              if (discovered.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                GroupTitle(l10n.discoveredSection),
+                for (final d in discovered)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        const IconTileBox(Icons.wifi_find, active: false),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                d.name,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              Text(
+                                d.host,
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(color: c.muted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        SoftButton(
+                          label: l10n.pairAction,
+                          semanticLabel: l10n.pairNamed(d.name),
+                          onPressed: () => openAddDevice(
+                            context,
+                            qrScanner: qrScanner,
+                            host: d.host,
+                            port: d.port,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          );
+        },
       ),
     );
+  }
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.devicesTitle),
-        actions: [
-          PopupMenuButton<void>(
-            tooltip: l10n.menuTooltip,
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                onTap: () => showClientNameDialog(context),
-                child: Text(l10n.clientNameMenu),
-              ),
-            ],
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: l10n.addDevice,
-        onPressed: () => openAddDevice(context, qrScanner: qrScanner),
-        child: const Icon(Icons.add),
-      ),
-      body: paired.isEmpty && discovered.isEmpty
-          ? Center(child: Text(l10n.devicesEmpty))
-          : ListView(
-              children: [
-                if (paired.isNotEmpty) ...[
-                  header(l10n.pairedSection),
-                  for (final a in paired)
-                    ListTile(
-                      leading: const Icon(Icons.computer),
-                      title: Text(a.displayName),
-                      subtitle: Text('${a.host}:${a.port}'),
-                      onTap: () =>
-                          ref.read(navProvider.notifier).openDevice(a.deviceId),
-                    ),
-                ] else
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(l10n.devicesEmpty),
+/// Eşleşmiş cihazın kutusu. Ağda görünmeyen cihaza da dokunulur: VPN'de mDNS çalışmaz.
+class DeviceCard extends ConsumerWidget {
+  const DeviceCard(this.agent, {super.key, this.shortcuts = false});
+  final PairedAgent agent;
+
+  /// Ekran ve Dosyalar düğmeleri.
+  final bool shortcuts;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final c = RcColors.of(context);
+    final presence = ref.watch(presenceProvider(agent.deviceId));
+    void open([DeviceSection s = DeviceSection.overview]) =>
+        ref.read(navProvider.notifier).openDevice(agent.deviceId, section: s);
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MergeSemantics(
+            child: Semantics(
+              button: true,
+              child: InkWell(
+                onTap: open,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      IconTileBox(
+                        deviceIcon(agent.platform),
+                        active:
+                            presence == Presence.connected ||
+                            presence == Presence.onNetwork,
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              agent.displayName,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            StatusDot(presence),
+                          ],
+                        ),
+                      ),
+                      Icon(Icons.chevron_right, color: c.muted),
+                    ],
                   ),
-                if (discovered.isNotEmpty) ...[
-                  header(l10n.discoveredSection),
-                  for (final d in discovered)
-                    ListTile(
-                      leading: const Icon(Icons.wifi_find),
-                      title: Text(d.name),
-                      subtitle: Text('${d.host}:${d.port}'),
-                      onTap: () => openAddDevice(
-                        context,
-                        qrScanner: qrScanner,
-                        host: d.host,
-                        port: d.port,
+                ),
+              ),
+            ),
+          ),
+          if (shortcuts)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: () => open(DeviceSection.screen),
+                      icon: const Icon(
+                        Icons.desktop_windows_outlined,
+                        size: 18,
+                      ),
+                      label: Text(
+                        l10n.panelScreenTab,
+                        semanticsLabel: l10n.openSectionOf(
+                          agent.displayName,
+                          l10n.panelScreenTab,
+                        ),
                       ),
                     ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: SoftButton(
+                      icon: Icons.folder_outlined,
+                      label: l10n.panelFilesTab,
+                      semanticLabel: l10n.openSectionOf(
+                        agent.displayName,
+                        l10n.panelFilesTab,
+                      ),
+                      onPressed: () => open(DeviceSection.files),
+                    ),
+                  ),
                 ],
-              ],
+              ),
             ),
+        ],
+      ),
     );
   }
 }
