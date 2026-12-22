@@ -187,3 +187,19 @@ Yıldızladığınız uygulamalar **Sabitlenenler**'de ve PC'deki Genel bakış 
 - Yönetici izni isteyen uygulamada Windows'un sorusu PC'de çıkar.
 - Yönetici olarak çalışan pencereye geçilemeyebilir ya da pencere kapatılamayabilir; neden yazılır.
 - Eşleşmiş her kumanda açık pencerelerin başlıklarını görür.
+
+## 12. Pano
+
+Bir cihazda kopyaladığınız metni öbür cihazda yapıştırmak için cihazın **Genel bakış** sayfasındaki **Pano** kutusunu ya da ekran izlerken üst çubuktaki **Pano** düğmesini kullanın:
+
+- **Gönder:** önünüzdeki cihazın panosundaki metin karşı cihazın panosuna geçer.
+- **Al:** karşı PC'nin panosundaki metin önünüzdeki cihaza geçer.
+
+Bilmeniz gerekenler:
+
+- Aktarım yalnız siz düğmeye basınca olur; cihazlar panoyu kendiliğinden paylaşmaz.
+- Yalnız düz metin aktarılır (en çok 128 KB). Resim, dosya ve yazı biçimi aktarılmaz.
+- PC'den telefon yönetirken yalnız **Gönder** vardır: Android, telefonun panosunu uzaktan okutmaz. Telefondaki metni PC'ye almak için telefondaki uygulamada PC'yi açıp **Gönder**'e basın.
+- Parola yöneticisi gibi bir uygulama metni gizli işaretlediyse önce sorulur. Aktarılan metin karşı tarafta da gizli işaretlenir: Windows pano geçmişine (Win+V), Android'de kopyalama önizlemesine düşmemesi için. İşaret koymayan bir uygulamadan kopyalanan parola ayırt edilemez ve sorulmadan aktarılır.
+- Karşı cihazda **Ayarlar → Bu PC'ye / telefona erişim → Pano paylaşımı** kapatılırsa hiçbir eşleşmiş cihaz panoya erişemez. İlk kurulumda açıktır.
+- Pano kutusu görünmüyorsa karşı cihazdaki uygulama eski sürümdür; güncelleyin.
