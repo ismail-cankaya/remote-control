@@ -71,3 +71,33 @@ func TestPanoGörseliParçaParça(t *testing.T) {
 		t.Fatalf("geçersiz: %v", perr)
 	}
 }
+
+func TestPanoyaGörselYazma(t *testing.T) {
+	f := &fakeClipboard{}
+	h := WithClipboard(f, clipboard.NewChanges(), slog.New(slog.DiscardHandler), Handler(&fakeOps{}, 1, "u"))
+	send := func(id string, offset, size int, data string) *protocol.Error {
+		b, _ := json.Marshal(map[string]any{"id": id, "offset": offset, "size": size, "data": []byte(data)})
+		_, perr := h(context.Background(), "clipboard.setImage", b)
+		return perr
+	}
+	if perr := send("a", 0, 6, "abc"); perr != nil || f.image.PNG != nil {
+		t.Fatalf("yarım: %v", perr)
+	}
+	if perr := send("a", 3, 6, "def"); perr != nil || string(f.image.PNG) != "abcdef" {
+		t.Fatalf("%q %v", f.image.PNG, perr)
+	}
+	if perr := send("a", 0, 6, "abc"); perr != nil {
+		t.Fatal(perr)
+	}
+	for i, perr := range []*protocol.Error{
+		send("b", 3, 6, "def"), send("a", 2, 6, "x"), send("a", 3, 6, "defg"), send("a", 3, 6, ""), send("a", 0, 17<<20, "a"), send("", 0, 1, "a"),
+	} {
+		if perr == nil || perr.Code != protocol.CodeInvalidParams {
+			t.Errorf("%d: %v", i, perr)
+		}
+	}
+	f.err = clipboard.ErrUnsupported
+	if perr := send("c", 0, 1, "x"); perr == nil || string(perr.Data) != `{"reason":"unsupported"}` {
+		t.Fatalf("tür: %+v", perr)
+	}
+}

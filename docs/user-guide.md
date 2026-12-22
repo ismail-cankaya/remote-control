@@ -199,6 +199,8 @@ Birden çok dosyayı birlikte de gönderebilirsiniz. Son gönderdiğiniz bilgisa
 
 Cihazın **Pano** kutusundaki görsel anahtarını açınca bilgisayarda kopyaladığınız görsel ve ekran alıntıları telefonun panosuna da gelir. Telefondaki uygulama kapalıyken de gelmesi için aynı anahtarı bilgisayardaki uygulamada telefonunuz için açın.
 
+Telefonda kopyaladığınız görsel de uygulama açıkken ya da açtığınız anda bilgisayarın panosuna gider.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

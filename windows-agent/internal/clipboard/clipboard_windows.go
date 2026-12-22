@@ -242,6 +242,31 @@ func (winClipboard) write(text string, sensitive bool, deadline time.Time) error
 	for _, c := range u {
 		b = append(b, byte(c), byte(c>>8))
 	}
+	return replace(deadline, func() error {
+		if sensitive {
+			for _, name := range []string{fmtExclude, fmtHistory, fmtCloud} {
+				if err := put(format(name), make([]byte, 4)); err != nil {
+					return err
+				}
+			}
+		}
+		return put(cfUnicodeText, b)
+	})
+}
+
+func (winClipboard) writeImage(png, dib []byte, deadline time.Time) error {
+	return replace(deadline, func() error {
+		if len(png) > 0 {
+			if err := put(format(fmtPNG), png); err != nil {
+				return err
+			}
+		}
+		return put(cfDIB, dib)
+	})
+}
+
+// replace panoyu boşaltır, kendi işaretimizi koyar ve fill ile doldurur.
+func replace(deadline time.Time, fill func() error) error {
 	late := func() bool { return !time.Now().Before(deadline) }
 	return with(func() (err error) {
 		if late() {
@@ -250,7 +275,7 @@ func (winClipboard) write(text string, sensitive bool, deadline time.Time) error
 		if r, _, e := procEmptyClipboard.Call(); r == 0 {
 			return fmt.Errorf("EmptyClipboard: %w", e)
 		}
-		// Eski sahip burada bekletmiş olabilir; geciken metin sonradan panoya düşmez.
+		// Eski sahip burada bekletmiş olabilir; geciken içerik sonradan panoya düşmez.
 		if late() {
 			return ErrBusy
 		}
@@ -262,13 +287,6 @@ func (winClipboard) write(text string, sensitive bool, deadline time.Time) error
 		if err := put(format(fmtOwn), []byte{1}); err != nil {
 			return err
 		}
-		if sensitive {
-			for _, name := range []string{fmtExclude, fmtHistory, fmtCloud} {
-				if err := put(format(name), make([]byte, 4)); err != nil {
-					return err
-				}
-			}
-		}
-		return put(cfUnicodeText, b)
+		return fill()
 	})
 }

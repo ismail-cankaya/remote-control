@@ -390,3 +390,4 @@
 | 2026-12-23 | 1.9.0 | Uyarılar: `alerts` paketi, `GET /alerts` |
 | 2026-12-23 | 1.9.1 | Biten işlem uyarısı: `process.watch`, `alerts/jobs.go`, `process/wait.go` |
 | 2026-12-23 | 1.12.0 | Pano görseli: `clipboard.image` |
+| 2026-12-23 | 1.12.1 | Gelen görseli panoya yazma: `clipboard.setImage` |

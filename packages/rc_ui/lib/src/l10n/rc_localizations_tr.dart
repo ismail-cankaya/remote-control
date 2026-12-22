@@ -3013,4 +3013,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String clipboardLastImageTooLarge(String time) {
     return 'Son: $time · Görsel çok büyük, aktarılmadı (en çok 16 MB)';
   }
+
+  @override
+  String get clipboardImagesBoth => 'Görselleri de eşitle';
 }

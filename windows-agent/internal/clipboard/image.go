@@ -5,7 +5,10 @@ import (
 	"encoding/binary"
 	"errors"
 	"image"
+	"image/draw"
+	_ "image/jpeg"
 	"image/png"
+	"time"
 )
 
 const (
@@ -57,6 +60,52 @@ func (m *Manager) GetImage() (Image, error) {
 		return Image{}, ErrTooLarge
 	}
 	return Image{PNG: b}, nil
+}
+
+// SetImage PNG ya da JPEG'i panoya yazar. Açılamayan görsel ErrUnsupported verir.
+func (m *Manager) SetImage(b []byte) error {
+	c, kind, err := image.DecodeConfig(bytes.NewReader(b))
+	if err != nil || c.Width <= 0 || c.Height <= 0 {
+		return ErrUnsupported
+	}
+	if len(b) > MaxImageBytes || c.Width > maxPixels || c.Height > maxPixels || c.Width*c.Height > maxPixels {
+		return ErrTooLarge
+	}
+	img, _, err := image.Decode(bytes.NewReader(b))
+	if err != nil {
+		return ErrUnsupported
+	}
+	if kind != "png" {
+		b = nil // JPEG yalnız açılmış hâliyle gider: konum gibi ek bilgileri taşınmaz
+	}
+	dib := toDIB(img)
+	deadline := time.Now().Add(m.timeout)
+	_, err = run(m, func() (struct{}, error) { return struct{}{}, m.sys.writeImage(b, dib, deadline) })
+	return err
+}
+
+// toDIB 32 bitlik CF_DIB kurar; saydam yerler beyaz olur.
+func toDIB(src image.Image) []byte {
+	r := src.Bounds()
+	w, h := r.Dx(), r.Dy()
+	flat := image.NewRGBA(image.Rect(0, 0, w, h))
+	draw.Draw(flat, flat.Rect, image.White, image.Point{}, draw.Src)
+	draw.Draw(flat, flat.Rect, src, r.Min, draw.Over)
+	le := binary.LittleEndian
+	b := make([]byte, 40+4*w*h)
+	le.PutUint32(b, 40)
+	le.PutUint32(b[4:], uint32(w))
+	le.PutUint32(b[8:], uint32(h)) // artı: alt satırdan başlar
+	le.PutUint16(b[12:], 1)
+	le.PutUint16(b[14:], 32)
+	le.PutUint32(b[20:], uint32(4*w*h))
+	for y := range h {
+		s, d := flat.Pix[y*flat.Stride:], b[40+(h-1-y)*4*w:]
+		for x := range w {
+			d[4*x], d[4*x+1], d[4*x+2] = s[4*x+2], s[4*x+1], s[4*x]
+		}
+	}
+	return b
 }
 
 const (

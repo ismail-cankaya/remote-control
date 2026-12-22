@@ -29,6 +29,8 @@ type Content struct {
 type system interface {
 	read(allowSensitive bool) (Content, error)
 	readImage() (rawImage, error)
+	// writeImage, png boş olabilir; dib her programın anladığı biçimdir.
+	writeImage(png, dib []byte, deadline time.Time) error
 	// write deadline geçtiyse metni yazmaz: çağıran ErrBusy almıştır.
 	write(text string, sensitive bool, deadline time.Time) error
 }

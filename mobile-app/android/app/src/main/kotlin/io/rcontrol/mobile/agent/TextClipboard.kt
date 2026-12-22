@@ -31,14 +31,18 @@ class TextClipboard(ctx: Context) {
     }
 
     /**
-     * Panodaki metin kopyalandığı an (epoch ms); metin yoksa ya da onu biz yazdıysak null. Yalnız
+     * Panodaki metin ya da görselin kopyalandığı an (epoch ms); yoksa ya da onu biz yazdıysak null. Yalnız
      * tanıma bakar: Android metnin okunduğunu haber vermez.
      */
-    fun copiedAt(): Long? {
+    fun copiedAt(): Copied? {
         val d = cm.primaryClipDescription ?: return null
-        if (!d.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) && !d.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)) return null
-        return if (d.label == OWN_LABEL) null else d.timestamp
+        val text = d.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) || d.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)
+        if (!text && !d.hasMimeType("image/*")) return null
+        return if (d.label == OWN_LABEL) null else Copied(d.timestamp, image = !text)
     }
+
+    /** [image]: metin değil görsel (ADR-0053). */
+    class Copied(val at: Long, val image: Boolean)
 
     /** Pano değişince [f]; Android yalnız uygulama odaktayken çağırır. Dönen işlev dinlemeyi bitirir. */
     fun listen(f: () -> Unit): () -> Unit {
@@ -63,8 +67,6 @@ class TextClipboard(ctx: Context) {
         lastAt = now
     }
 
-    private fun isSensitive(d: ClipDescription) = d.extras?.getBoolean(IS_SENSITIVE) == true
-
     companion object {
         /** Bizim yazdığımız içeriğin etiketi; yeni kopyalama sayılmaz. */
         internal const val OWN_LABEL = "RemoteControl"
@@ -76,5 +78,7 @@ class TextClipboard(ctx: Context) {
         /** `ClipDescription.EXTRA_IS_SENSITIVE` (API 33); eski sürümler de aynı anahtarı taşır. */
         private const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
         private val EMPTY = Content(null, false)
+
+        internal fun isSensitive(d: ClipDescription) = d.extras?.getBoolean(IS_SENSITIVE) == true
     }
 }

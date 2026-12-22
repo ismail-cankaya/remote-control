@@ -4,7 +4,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"hash/crc32"
+	"image"
 	"image/color"
+	"image/jpeg"
 	"image/png"
 	"testing"
 	"time"
@@ -106,5 +109,47 @@ func TestGörselOkuma(t *testing.T) {
 	f.image = rawImage{sensitive: true}
 	if i, err := m.GetImage(); err != nil || !i.Sensitive || i.PNG != nil {
 		t.Fatalf("hassas = %+v, %v", i, err)
+	}
+}
+
+func TestGörselYazma(t *testing.T) {
+	f := &fakeSystem{calls: make(chan string, 10)}
+	m := newManager(f, time.Second)
+	src, err := dibToPNG(dib(24, false, false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.SetImage(src); err != nil || !f.wrote.png {
+		t.Fatalf("png = %v, %v", f.wrote.png, err)
+	}
+	// Yazılan DIB geri okununca aynı görseldir.
+	back, err := dibToPNG(f.wrote.data)
+	if err != nil || !bytes.Equal(back, src) {
+		t.Fatalf("gidiş dönüş farklı: %v", err)
+	}
+	img, _ := png.Decode(bytes.NewReader(src))
+	var j bytes.Buffer
+	if err := jpeg.Encode(&j, img, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.SetImage(j.Bytes()); err != nil || f.wrote.png {
+		t.Fatalf("jpeg = %v, %v", f.wrote.png, err)
+	}
+	clear := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+	if d := toDIB(clear); d[40] != 0xFF || d[41] != 0xFF || d[42] != 0xFF {
+		t.Fatal("saydam yer beyaz değil")
+	}
+	for _, bad := range [][]byte{nil, []byte("görsel değil"), src[:len(src)/2]} {
+		if err := m.SetImage(bad); !errors.Is(err, ErrUnsupported) {
+			t.Errorf("bozuk: %v", err)
+		}
+	}
+	// Küçük dosya, dev boyut: açılmadan reddedilir.
+	bomb := bytes.Clone(src)
+	binary.BigEndian.PutUint32(bomb[16:], 1<<20)
+	binary.BigEndian.PutUint32(bomb[20:], 1<<20)
+	binary.BigEndian.PutUint32(bomb[29:], crc32.ChecksumIEEE(bomb[12:29]))
+	if err := m.SetImage(bomb); !errors.Is(err, ErrTooLarge) {
+		t.Errorf("dev boyut: %v", err)
 	}
 }

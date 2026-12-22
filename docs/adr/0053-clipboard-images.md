@@ -17,7 +17,7 @@ Pano yalnız düz metin taşıyor. Ekran alıntısı gibi görseller için dosya
 6. **İki yol:** telefondaki uygulama PC'den ister; masaüstü uygulaması kendi panosunu okuyup telefona yollar (telefon arka plandayken). İkisi aynı görseli getirirse ikincisi yazılmaz.
 7. **Telefonda** görsel önbelleğe yazılır, panoya adresi konur. Yalnız son görsel saklanır; okuma iznini yapıştıran uygulamaya Android verir.
 8. **Yetki:** var olan **Pano paylaşımı** izni görseli de keser. Gizli işaretli içerik aktarılmaz.
-9. **Telefondan bilgisayara** (1.12.1): Android'in kuralı metindekiyle aynıdır; görsel ancak uygulama öndeyken okunur.
+9. **Telefondan bilgisayara** (1.12.1): Android'in kuralı metindekiyle aynıdır; görsel ancak uygulama öndeyken okunur. PNG olduğu gibi, öbür türler JPEG olarak gider; bilgisayarda panoya `CF_DIB` (PNG ise ayrıca `PNG`) yazılır, fotoğrafın konum gibi ek bilgileri taşınmaz. Bir PC'nin masaüstü uygulaması kendi görselini öteki PC'ye de aynı yolla gönderir.
 
 ## Değerlendirilen Alternatifler
 - **Yönetim kanalından okumak:** masaüstü uygulamasına C++ kodu gerekmezdi; ama aynı PC'deki başka Windows kullanıcısının uygulaması da içeriği görebilirdi (ADR-0043).

@@ -19,6 +19,7 @@ type ClipboardOps interface {
 	Get(allowSensitive bool) (clipboard.Content, error)
 	Set(text string, sensitive bool) error
 	GetImage() (clipboard.Image, error)
+	SetImage(image []byte) error
 }
 
 // clipboardWait, değişiklik yoksa `clipboard.wait`in yanıtlanacağı süredir; servis yeniden sorar.
@@ -28,6 +29,7 @@ const clipboardWait = 30 * time.Second
 // yazılmaz. changes, `clipboard.wait`in beklediği değişikliklerdir (içerik taşımaz).
 func WithClipboard(ops ClipboardOps, changes *clipboard.Changes, log *slog.Logger, next ipc.Handler) ipc.Handler {
 	images := &imageReader{ops: ops, changes: changes}
+	incoming := &imageWriter{ops: ops}
 	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
 		if !strings.HasPrefix(method, "clipboard.") {
 			return next(ctx, method, params)
@@ -54,6 +56,8 @@ func WithClipboard(ops ClipboardOps, changes *clipboard.Changes, log *slog.Logge
 			return map[string]any{"empty": true}, nil
 		case "clipboard.image":
 			return images.read(log, params)
+		case "clipboard.setImage":
+			return incoming.write(log, params)
 		case "clipboard.wait":
 			var after uint64
 			if raw, ok := m["after"]; ok && json.Unmarshal(raw, &after) != nil {
@@ -90,8 +94,10 @@ func clipboardErr(log *slog.Logger, method string, err error) *protocol.Error {
 	switch {
 	case errors.Is(err, clipboard.ErrBusy):
 		e.Message, e.Data = "Pano başka bir programda açık; yeniden deneyin", json.RawMessage(`{"reason":"busy"}`)
-	case errors.Is(err, clipboard.ErrTooLarge) && strings.HasPrefix(method, "clipboard.image"):
-		e.Message, e.Data = "Panodaki görsel çok büyük (en çok 16 MB)", json.RawMessage(`{"reason":"too_large"}`)
+	case errors.Is(err, clipboard.ErrUnsupported):
+		e.Message, e.Data = "Görselin türü desteklenmiyor", json.RawMessage(`{"reason":"unsupported"}`)
+	case errors.Is(err, clipboard.ErrTooLarge) && method != "clipboard.get":
+		e.Message, e.Data = "Görsel çok büyük (en çok 16 MB)", json.RawMessage(`{"reason":"too_large"}`)
 	case errors.Is(err, clipboard.ErrTooLarge):
 		e.Message, e.Data = "Panodaki metin çok uzun (en çok 128 KB)", json.RawMessage(`{"reason":"too_large"}`)
 	}

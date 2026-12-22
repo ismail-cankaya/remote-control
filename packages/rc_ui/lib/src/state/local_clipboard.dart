@@ -75,7 +75,8 @@ class ChannelLocalClipboard implements LocalClipboard {
 
   @override
   Future<ClipboardImage> readImage() async {
-    final m = await _call('readImage', const {});
+    // Büyük fotoğrafı telefonda çevirmek sürer.
+    final m = await _call('readImage', const {}, _timeout * 5);
     if (m['sensitive'] == true) return const ClipboardImage(sensitive: true);
     final data =
         m['png'] ??
@@ -123,13 +124,14 @@ class ChannelLocalClipboard implements LocalClipboard {
 
   Future<Map<String, Object?>> _call(
     String method,
-    Map<String, Object?> args,
-  ) async {
+    Map<String, Object?> args, [
+    Duration? timeout,
+  ]) async {
     try {
       final r = await _channel
           .invokeMapMethod<String, Object?>(method, args)
           .timeout(
-            _timeout,
+            timeout ?? _timeout,
             onTimeout: () => throw const LocalClipboardException('busy'),
           );
       return r ?? const {};

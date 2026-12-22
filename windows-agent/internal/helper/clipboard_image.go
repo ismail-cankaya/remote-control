@@ -70,3 +70,53 @@ func (r *imageReader) read(log *slog.Logger, params json.RawMessage) (any, *prot
 	end := min(p.Offset+imageChunk, len(r.png))
 	return map[string]any{"id": r.id, "size": len(r.png), "data": r.png[p.Offset:end]}, nil // []byte → base64
 }
+
+// imageWriter gelen parçaları birleştirir, son parçada panoya yazar. Aynı anda tek aktarım
+// tutulur.
+type imageWriter struct {
+	ops ClipboardOps
+
+	mu   sync.Mutex
+	id   string
+	size int
+	buf  []byte
+	drop *time.Timer
+}
+
+func (w *imageWriter) write(log *slog.Logger, params json.RawMessage) (any, *protocol.Error) {
+	var p struct {
+		ID     string `json:"id"`
+		Offset int    `json:"offset"`
+		Size   int    `json:"size"`
+		Data   []byte `json:"data"` // base64
+	}
+	if json.Unmarshal(params, &p) != nil || p.ID == "" || p.Offset < 0 || p.Size < 1 || p.Size > clipboard.MaxImageBytes || len(p.Data) == 0 {
+		return nil, invalid("id, offset, size (en çok 16 MiB) ve data gerekli")
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if p.Offset == 0 {
+		w.id, w.size, w.buf = p.ID, p.Size, make([]byte, 0, p.Size)
+	}
+	if w.buf == nil || p.ID != w.id || p.Size != w.size || p.Offset != len(w.buf) || p.Offset+len(p.Data) > w.size {
+		return nil, invalid("parça sırası bozuk")
+	}
+	w.buf = append(w.buf, p.Data...)
+	if w.drop != nil {
+		w.drop.Stop()
+	}
+	if len(w.buf) < w.size {
+		w.drop = time.AfterFunc(imageKeep, func() {
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			w.buf = nil
+		})
+		return struct{}{}, nil
+	}
+	image := w.buf
+	w.buf = nil
+	if err := w.ops.SetImage(image); err != nil {
+		return nil, clipboardErr(log, "clipboard.setImage", err)
+	}
+	return struct{}{}, nil
+}

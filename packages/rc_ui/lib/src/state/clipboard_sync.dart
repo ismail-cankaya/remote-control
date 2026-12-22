@@ -338,6 +338,7 @@ class ClipboardSync extends Notifier<void> {
     }
     if (m.id == _local?.$1) return false;
     _local = (m.id, DateTime.now().subtract(m.age));
+    _localImage = m.image;
     return true;
   }
 

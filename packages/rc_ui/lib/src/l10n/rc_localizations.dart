@@ -5316,6 +5316,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Son: {time} · Görsel çok büyük, aktarılmadı (en çok 16 MB)'**
   String clipboardLastImageTooLarge(String time);
+
+  /// Pano kutusunda görsel anahtarı, iki yön
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselleri de eşitle'**
+  String get clipboardImagesBoth;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

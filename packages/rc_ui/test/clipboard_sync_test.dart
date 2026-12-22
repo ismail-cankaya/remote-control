@@ -123,6 +123,31 @@ void main() {
     );
   });
 
+  testWidgets('telefonda kopyalanan görsel bilgisayara gider', (t) async {
+    final jpeg = Uint8List.fromList([7, 8]);
+    s = FakeAgentSession(capabilities: withClipboard(caps(), image: true));
+    final c = await open(t);
+    Future<void> copy(String id) async {
+      local
+        ..image = ClipboardImage(data: jpeg)
+        ..marked = ClipboardMark(id, Duration.zero, image: true);
+      local.changes_.add(null);
+      await settle(t);
+    }
+
+    await copy('1');
+    expect(s.sentImages, isEmpty); // başta kapalı
+    await c
+        .read(appPrefsProvider.notifier)
+        .change((p) => p.copyWith(clipboardImages: {'pc-1'}));
+    await copy('2');
+    expect(s.sentImages, [jpeg]);
+    expect(local.reads, isEmpty); // metin okunmaz
+    await phoneCopies(t, '3', 'metin');
+    expect(s.sentClipboard, [('metin', false)]);
+    expect(s.sentImages, hasLength(1));
+  });
+
   testWidgets('bilgisayarda kopyalanan görsel telefona gönderilir', (t) async {
     final png = Uint8List.fromList([4, 5]);
     s = FakeAgentSession(

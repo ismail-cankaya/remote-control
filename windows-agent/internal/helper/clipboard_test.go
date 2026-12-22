@@ -33,6 +33,10 @@ func (f *fakeClipboard) GetImage() (clipboard.Image, error) {
 	f.reads++
 	return f.image, f.err
 }
+func (f *fakeClipboard) SetImage(b []byte) error {
+	f.image = clipboard.Image{PNG: b}
+	return f.err
+}
 func (f *fakeClipboard) Set(text string, sensitive bool) error {
 	f.sets = append(f.sets, fmt.Sprint(text, "|", sensitive))
 	return f.err

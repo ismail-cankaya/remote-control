@@ -55,6 +55,12 @@ type fakeSystem struct {
 	gate  chan struct{}
 	calls chan string
 	image rawImage
+	wrote rawImage // data: DIB, png: PNG de yazıldı
+}
+
+func (f *fakeSystem) writeImage(png, dib []byte, _ time.Time) error {
+	f.wrote = rawImage{data: dib, png: len(png) > 0}
+	return nil
 }
 
 func (f *fakeSystem) readImage() (rawImage, error) { return f.image, nil }

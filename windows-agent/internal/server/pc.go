@@ -30,7 +30,7 @@ var pcMethodSet = map[string]bool{
 	"process.list": true, "process.kill": true, "process.watch": true,
 	"app.list": true, "app.icons": true, "app.launch": true,
 	"window.list": true, "window.activate": true, "window.close": true,
-	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true, "clipboard.image": true,
+	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true, "clipboard.image": true, "clipboard.setImage": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"input.keys": true, "pointer.move": true, "pointer.hide": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
@@ -95,7 +95,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"audio.volume":  sess, "audio.media": sess, "audio.stream": stream,
 			"input.keys": sess, "pointer.show": sess,
 			"app.launch": sess, "window.control": sess,
-			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip,
+			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"alerts.watch": avail(s.d.Alerts != nil),
@@ -392,7 +392,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return res, err
 	case "clipboard.watch":
 		return c.watchClipboard()
-	case "clipboard.get", "clipboard.set", "clipboard.image":
+	case "clipboard.get", "clipboard.set", "clipboard.image", "clipboard.setImage":
 		return c.clipboard(msg)
 	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
@@ -425,6 +425,16 @@ func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
 	// İzin okuma sürerken kapatıldıysa metin gönderilmez.
 	if !c.s.clipboardAllowed() {
 		return nil, clipboardDenied()
+	}
+	if msg.Method == "clipboard.setImage" {
+		var q struct {
+			Offset int `json:"offset"`
+			Size   int `json:"size"`
+		}
+		if json.Unmarshal(msg.Params, &q) == nil && q.Offset == 0 {
+			c.s.d.Log.Info("pano görseli alınıyor", "bytes", q.Size, "by", c.requesterName())
+		}
+		return res, nil
 	}
 	if msg.Method == "clipboard.image" {
 		var r struct {

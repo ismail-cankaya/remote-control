@@ -55,10 +55,10 @@ class ClipboardBox extends ConsumerWidget {
       appPrefsProvider.select((p) => !p.clipboardOff.contains(deviceId)),
     );
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
-    // Telefon görseli PC'den alır, PC telefona gönderir.
+    final canSend = caps.of(Cap.clipboardImageWrite) == available;
+    // Masaüstü başka cihazdan görsel almaz (ADR-0053).
     final images =
-        caps.of(phone ? Cap.clipboardImageRead : Cap.clipboardImageWrite) ==
-        available;
+        canSend || (phone && caps.of(Cap.clipboardImageRead) == available);
     final imagesOn = ref.watch(
       appPrefsProvider.select((p) => p.clipboardImages.contains(deviceId)),
     );
@@ -101,9 +101,11 @@ class ClipboardBox extends ConsumerWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            phone
-                                ? l10n.clipboardImagesToPhone
-                                : l10n.clipboardImagesFromPc,
+                            !phone
+                                ? l10n.clipboardImagesFromPc
+                                : canSend
+                                ? l10n.clipboardImagesBoth
+                                : l10n.clipboardImagesToPhone,
                           ),
                         ),
                         Switch(

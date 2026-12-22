@@ -2304,5 +2304,7 @@
   "clipboardImagesFromPc": "Bu bilgisayarda kopyalanan görseller de gitsin",
   "@clipboardImagesFromPc": {"description": "Pano kutusunda görsel anahtarı (bilgisayarda)"},
   "clipboardLastImageTooLarge": "Son: {time} · Görsel çok büyük, aktarılmadı (en çok 16 MB)",
-  "@clipboardLastImageTooLarge": {"description": "Pano kutusunda son aktarım", "placeholders": {"time": {"type": "String"}}}
+  "@clipboardLastImageTooLarge": {"description": "Pano kutusunda son aktarım", "placeholders": {"time": {"type": "String"}}},
+  "clipboardImagesBoth": "Görselleri de eşitle",
+  "@clipboardImagesBoth": {"description": "Pano kutusunda görsel anahtarı, iki yön"}
 }
