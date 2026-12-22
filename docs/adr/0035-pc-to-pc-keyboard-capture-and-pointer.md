@@ -1,8 +1,8 @@
 # ADR-0035: PC'den PC'ye kontrol: klavye yakalama, imleç ve tam ekran
 
-- **Durum:** Önerildi
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-22
-- **Karar veren:** Kullanıcı (onay bekleniyor)
+- **Karar veren:** Kullanıcı (2026-12-22)
 
 ## Bağlam
 Faz 8'de masaüstü uygulaması başka bir Windows PC'yi kontrol edecek. Panel, dosyalar, ekran yayını ve fare/klavye eşlemesi platformdan bağımsız yazıldığı için büyük ölçüde hazır; ama iki PC arasında henüz denenmedi. Kullanıcının isteği (2026-12-22): kontroller **sanal makinedeki kontroller gibi** olsun (VirtualBox/VMware penceresi). Koddaki eksikler:
@@ -16,7 +16,7 @@ Faz 8'de masaüstü uygulaması başka bir Windows PC'yi kontrol edecek. Panel, 
 ## Karar
 1. **Klavye yakalama:** `desktop-app/windows/runner` içinde C++ ile düşük seviyeli klavye kancası (`WH_KEYBOARD_LL`).
    - Kanca kendi iş parçacığında çalışır; Dart'ın ya da arayüzün takılması bütün PC'nin klavyesini yavaşlatmaz. Kancada yalnız "yut ve kuyruğa koy" kararı verilir; tuşlar bir platform kanalıyla Dart'a gider.
-   - `rc_ui` yalnız soyut bir arayüz görür (`KeyboardCapture`; `desktop-app` sağlar, telefonda yoktur).
+   - `rc_ui` yalnız soyut bir arayüz görür (`DesktopShell`: yakalama ve tam ekran; `desktop-app` sağlar, telefonda yoktur).
 2. **Ne zaman etkin:** yalnız hedef Windows iken, yayın sürerken, pencere ön planda ve görüntü alanı odaktayken. Sanal makinedeki gibi **görüntüye tıklayınca** başlar (tıklama karşıya da gider); tam ekrana geçince kendiliğinden başlar.
    - Kanca, ön plandaki pencerenin bizim penceremiz olduğunu her tuşta kendisi de denetler.
    - Odak kaybında, pencere/iletişim kutusu açılınca, kopmada ve bırakmada karşıya `releaseAll` gider; takılı tuş kalmaz.

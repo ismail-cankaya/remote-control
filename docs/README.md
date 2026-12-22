@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 8 — 🚧 Devam ediyor (ADR-0035 kullanıcı onayını bekliyor; Faz 7 yerelde merge edildi, push bekliyor) |
+| Aktif faz | Faz 8 — 🚧 Devam ediyor (ADR-0035 kabul edildi, plan yazıldı; Faz 7 yerelde merge edildi, push bekliyor) |
 | Aktif branch | `phase-8-pc-to-pc` |
 | Son güncelleme | 2026-12-22 |
 

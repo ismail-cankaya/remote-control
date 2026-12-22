@@ -196,3 +196,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Bu şekir olabilir. Aynı sanal sistemdeki kontroller gibi olsun istiyorum
 
 **Sonuç:** ADR-0035 önerisi sanal makine davranışına göre güncellendi (tıklayınca yakalama, sağ Ctrl ile bırakma, Ctrl+Alt+Del ve Kilitle düğmeleri, tam ekranda gizlenen üst çubuk); güncel hali kullanıcı onayını bekliyor.
+
+### 40 (2026-12-22)
+> Bu hâliyle onaylı
+
+**Sonuç:** ADR-0035 (varsayılanı kapalı Ctrl+Alt+Del izni dahil) kabul edildi; Faz 8 ayrıntılı planı (11 görev) faz dosyasına yazıldı.

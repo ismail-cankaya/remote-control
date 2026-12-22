@@ -38,6 +38,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0032](0032-windows-installer-inno-setup.md) | Windows kurulum paketi Inno Setup 6 ile | Kabul | Kullanıcı |
 | [0033](0033-apk-release-signing-key.md) | APK sürüm imzası: kendi anahtar, repo dışında | Kabul | Kullanıcı |
 | [0034](0034-automatic-reconnect.md) | Bağlantı kopunca otomatik yeniden bağlanma | Kabul | Kullanıcı |
-| [0035](0035-pc-to-pc-keyboard-capture-and-pointer.md) | PC'den PC'ye kontrol: klavye yakalama, imleç ve tam ekran | Önerildi | Kullanıcı (onay bekleniyor) |
+| [0035](0035-pc-to-pc-keyboard-capture-and-pointer.md) | PC'den PC'ye kontrol: klavye yakalama, imleç ve tam ekran | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.
