@@ -276,6 +276,17 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
     await s.dismissNotification(key);
   }
 
+  /// Bildirimin düğmesine basar ya da yanıt verir.
+  Future<void> act(
+    PhoneNotification n,
+    NotificationAction a, {
+    String? text,
+  }) async {
+    final s = _session;
+    if (s == null) throw const RcConnectionClosedException();
+    await s.notificationAction(n, a, text: text);
+  }
+
   Future<void> _loadIcons() async {
     if (_loadingIcons) return;
     _loadingIcons = true;

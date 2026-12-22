@@ -4,6 +4,21 @@ import 'app_models.dart' show parsePngMap;
 import 'errors.dart';
 import 'pc_models.dart' show asObject, parseTime;
 
+/// Bildirimin telefondaki düğmesi; [reply]: metin ister (ADR-0051).
+class NotificationAction {
+  const NotificationAction(this.index, this.label, {this.reply = false});
+  final int index;
+  final String label;
+  final bool reply;
+
+  static NotificationAction? tryFromJson(Object? json) => switch (json) {
+    {'index': final int i, 'label': final String l, 'reply': final bool r}
+        when l.isNotEmpty =>
+      NotificationAction(i, l, reply: r),
+    _ => null,
+  };
+}
+
 /// Telefonda açık olan bir bildirim (protocol/README.md §5.14). `toString` içerik yazmaz.
 class PhoneNotification {
   const PhoneNotification({
@@ -15,6 +30,7 @@ class PhoneNotification {
     required this.time,
     this.silent = false,
     this.clearable = true,
+    this.actions = const [],
   });
 
   factory PhoneNotification.fromJson(Object? json) {
@@ -45,6 +61,11 @@ class PhoneNotification {
       time: parseTime(m['time'], 'time'),
       silent: flag('silent'),
       clearable: flag('clearable'),
+      actions: [
+        if (m['actions'] case final List<Object?> list)
+          for (final a in list.take(maxActions))
+            ?NotificationAction.tryFromJson(a),
+      ],
     );
   }
 
@@ -66,6 +87,7 @@ class PhoneNotification {
   }
 
   static const maxItems = 100;
+  static const maxActions = 5;
 
   /// Android'in bildirim kimliği; aynı kimlikle gelen yenisi günceller.
   final String key;
@@ -80,6 +102,9 @@ class PhoneNotification {
 
   /// Kapatılabilir mi.
   final bool clearable;
+
+  /// Telefonda izin verilmişse kumandadan basılabilen düğmeler.
+  final List<NotificationAction> actions;
 
   @override
   String toString() => 'PhoneNotification($package)';

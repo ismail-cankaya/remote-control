@@ -2921,4 +2921,40 @@ class RcLocalizationsTr extends RcLocalizations {
   String processWatched(String name) {
     return '$name bitince bildirim gelecek';
   }
+
+  @override
+  String get allowReply => 'Bilgisayardan yanıt';
+
+  @override
+  String get allowReplyHint =>
+      'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir';
+
+  @override
+  String replyHint(String name) {
+    return '$name için yanıt';
+  }
+
+  @override
+  String get replySend => 'Yanıtı gönder';
+
+  @override
+  String replySent(String name) {
+    return 'Yanıt gönderildi: $name';
+  }
+
+  @override
+  String notificationActionDone(String name) {
+    return 'Telefonda yapıldı: $name';
+  }
+
+  @override
+  String get notificationChanged =>
+      'Bildirim değişmiş ya da kapanmış; gönderilmedi';
+
+  @override
+  String get notificationLocked => 'Bu düğme için telefonun kilidini açın';
+
+  @override
+  String get replyNotAllowed =>
+      'Telefonda Ayarlar → Erişim’den bilgisayardan yanıtı açın';
 }

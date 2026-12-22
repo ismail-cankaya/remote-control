@@ -338,7 +338,9 @@ PhoneNotification note(
   DateTime? time,
   bool silent = false,
   bool clearable = true,
+  List<NotificationAction> actions = const [],
 }) => PhoneNotification(
+  actions: actions,
   key: key,
   package: 'com.$app',
   app: app,
@@ -447,6 +449,16 @@ class FakeAgentSession implements AgentSession {
     final list = phoneNotifications;
     await notificationsGate?.future;
     return list;
+  }
+
+  @override
+  Future<void> notificationAction(
+    PhoneNotification n,
+    NotificationAction a, {
+    String? text,
+  }) async {
+    calls.add('action:${n.key}:${a.label}:$text');
+    if (notificationsError case final e?) throw e;
   }
 
   @override

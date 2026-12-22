@@ -29,7 +29,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ✅ |
 | 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ✅ |
 | 1.9.1 | Biten iş bildirimi | aynı | ✅ |
-| 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ⏳ |
+| 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ✅ |
 | 1.10.1 | Bildirimin diğer düğmeleri | aynı | ⏳ |
 | 1.11.0 | Paylaş menüsünden tek dosya | `feature/share-files-to-pc` | ⏳ |
 | 1.11.1 | Çoklu dosya, hedef cihaz seçimi | aynı | ⏳ |
@@ -105,3 +105,6 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.9.1
 - [ ] Uygulamalar → İşlemler'de bir programın ziline dokunup programı kapatınca telefona "… bitti" bildirimi geliyor.
+
+### 1.10.0
+- [ ] Telefonda **Bilgisayardan yanıt** açıkken bir WhatsApp ya da SMS bildirimine bilgisayardan yanıt gidiyor; ayar kapalıyken düğme görünmüyor.

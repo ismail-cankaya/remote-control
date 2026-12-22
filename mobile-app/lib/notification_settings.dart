@@ -66,6 +66,22 @@ class NotificationShareRows extends ConsumerWidget {
             ),
           ),
         if (on)
+          SwitchRow(
+            title: l10n.allowReply,
+            subtitle: l10n.allowReplyHint,
+            value: s!.actions,
+            onChanged: (v) async {
+              final container = ProviderScope.containerOf(context);
+              await saveSetting(
+                context,
+                () => container
+                    .read(agentControlProvider)
+                    .setNotificationActions(v),
+              );
+              container.invalidate(notificationSettingsProvider);
+            },
+          ),
+        if (on)
           NavRow(
             title: l10n.notificationAppsTitle,
             onTap: () => Navigator.of(context).push(

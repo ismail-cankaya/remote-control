@@ -265,3 +265,4 @@
 | 2026-12-23 | 1.8.1 | Ev ağında otomatik yedek: `backup/AutoBackup.kt` (JobScheduler, Keystore), `agent-core/backup/AutoBackup.kt` |
 | 2026-12-23 | 1.8.2 | Yedekte videolar, yarım kalan liste ve geçmiş (`BackupDb` v2) |
 | 2026-12-23 | 1.9.0 | Uyarı dinleyicisi: `agent-core/alerts`, `alerts/PcAlertService.kt`; ortak şifreli kayıt `SealedList` |
+| 2026-12-23 | 1.10.0 | Bildirime yanıt: `notification.action`, **Bilgisayardan yanıt** ayarı |

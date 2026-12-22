@@ -1,6 +1,7 @@
 package io.rcontrol.agent.notify
 
 import io.rcontrol.agent.protocol.Event
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -30,12 +31,20 @@ class PhoneNotification(
     val category: String? = null,
     /** Güncellemede yeniden uyarma (`FLAG_ONLY_ALERT_ONCE`). */
     val alertOnce: Boolean = false,
+    val actions: List<PhoneAction> = emptyList(),
 ) {
     override fun toString() = "PhoneNotification($packageName)"
 }
 
-/** Paylaşım ayarları: [enabled] "Bildirim paylaşımı" anahtarı, [muted] kapatılmış paketler. */
-data class NotificationSettings(val enabled: Boolean, val muted: Set<String> = emptySet())
+/** Bildirimin düğmesi. [index] uygulamanın düğme sırası, [reply]: metin ister. */
+data class PhoneAction(val index: Int, val label: String, val reply: Boolean)
+
+/** Düğmeye neden basılamadı. */
+enum class ActionFailure { GONE, LOCKED }
+
+/** Paylaşım ayarları: [enabled] "Bildirim paylaşımı" anahtarı, [muted] kapatılmış paketler,
+ * [actions] kumanda yanıt verip düğmelere basabilir (ADR-0051). */
+data class NotificationSettings(val enabled: Boolean, val muted: Set<String> = emptySet(), val actions: Boolean = false)
 
 /** Android tarafı; `app` modülünde bildirim dinleyicisi, testlerde sahte. */
 interface NotificationPort {
@@ -44,6 +53,9 @@ interface NotificationPort {
     /** Telefonda açık bildirimler; dinleyici bağlı değilse boş. */
     fun active(): List<PhoneNotification>
     fun cancel(key: String)
+
+    /** Düğmeye basar; [text] yanıt düğmesinin metnidir. Olmazsa nedeni döner. */
+    fun act(key: String, action: PhoneAction, text: String?): ActionFailure? = ActionFailure.GONE
 
     /** Uygulama simgesi (PNG); yoksa null. */
     fun icon(packageName: String): ByteArray?
@@ -59,6 +71,7 @@ internal data class Item(
     val timeMs: Long,
     val silent: Boolean,
     val clearable: Boolean,
+    val actions: List<PhoneAction> = emptyList(),
 ) {
     fun json(): JsonObject = buildJsonObject {
         put("key", JsonPrimitive(key))
@@ -69,6 +82,15 @@ internal data class Item(
         put("time", JsonPrimitive(Instant.ofEpochMilli(timeMs).toString()))
         put("silent", JsonPrimitive(silent))
         put("clearable", JsonPrimitive(clearable))
+        if (actions.isNotEmpty()) {
+            put("actions", JsonArray(actions.map {
+                buildJsonObject {
+                    put("index", JsonPrimitive(it.index))
+                    put("label", JsonPrimitive(it.label))
+                    put("reply", JsonPrimitive(it.reply))
+                }
+            }))
+        }
     }
 
     fun event() = Event("notification.posted", json())
@@ -88,12 +110,19 @@ internal fun PhoneNotification.shareable(s: NotificationSettings, own: String): 
         !secret && !ongoing && !groupSummary && !media && category !in busyCategories &&
         key.isNotEmpty() && key.toByteArray().size <= MAX_KEY_BYTES
 
-internal fun PhoneNotification.toItem(silent: Boolean = this.silent) = Item(
+private const val MAX_ACTIONS = 5
+
+internal fun PhoneNotification.toItem(silent: Boolean = this.silent, withActions: Boolean = false) = Item(
     key, packageName, clip(app.ifBlank { packageName }, 256), clip(title, 1024), clip(text, 4096), timeMs, silent, clearable,
+    if (withActions) {
+        actions.filter { it.label.isNotBlank() }.take(MAX_ACTIONS).map { it.copy(label = clip(it.label, 128)) }
+    } else {
+        emptyList()
+    },
 )
 
 /** [s]'yi en çok [max] UTF-8 bayta indirir; karakteri bölmez, kesilirse "…" ekler. */
-internal fun clip(s: String, max: Int): String {
+fun clip(s: String, max: Int): String {
     if (s.length <= max / 3) return s
     var bytes = 0
     var fit = 0 // "…" (3 bayt) için yer kalan son sınır

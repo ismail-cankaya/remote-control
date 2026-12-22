@@ -53,6 +53,11 @@ abstract class AgentSession {
   Future<void> subscribeNotifications(bool on);
   Future<List<PhoneNotification>> notifications();
   Future<void> dismissNotification(String key);
+  Future<void> notificationAction(
+    PhoneNotification n,
+    NotificationAction a, {
+    String? text,
+  });
   Future<Map<String, Uint8List?>> notificationIcons(List<String> packages);
 
   // Android ajanı (§5.7, §5.9)
@@ -198,6 +203,12 @@ class RcAgentSession implements AgentSession {
   Future<List<PhoneNotification>> notifications() => _pc.notifications();
   @override
   Future<void> dismissNotification(String key) => _pc.dismissNotification(key);
+  @override
+  Future<void> notificationAction(
+    PhoneNotification n,
+    NotificationAction a, {
+    String? text,
+  }) => _pc.notificationAction(n, a, text: text);
   @override
   Future<Map<String, Uint8List?>> notificationIcons(List<String> packages) =>
       _pc.notificationIcons(packages);

@@ -8,6 +8,8 @@ import io.rcontrol.agent.server.Router
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.agent.server.invalidParams
 import io.rcontrol.agent.server.optBool
+import io.rcontrol.agent.server.optLong
+import io.rcontrol.agent.server.optString
 import io.rcontrol.agent.server.string
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -51,6 +53,30 @@ class NotificationRouter(
                 hub.cancel(key)
                 EMPTY
             }
+            "notification.action" -> {
+                checkAllowed()
+                if (!hub.settings().actions) {
+                    throw RpcException(
+                        ErrorCodes.PERMISSION_DENIED, "Bilgisayardan yanıt bu telefonda kapalı", reason("actions_not_allowed"),
+                    )
+                }
+                val item = hub.find(p.string("key")) ?: throw gone()
+                val index = p.optLong("index") ?: throw invalidParams("index gerekli")
+                val label = p.string("label")
+                // Kumandanın gördüğü bildirim değiştiyse yanıt başka kişiye gidebilir.
+                if (item.title != p.string("title")) throw gone()
+                val action = item.actions.firstOrNull { it.index.toLong() == index && it.label == label } ?: throw gone()
+                val text = p.optString("text")
+                if (action.reply != (text != null)) throw invalidParams("text yalnız yanıt düğmesinde ve gerekli")
+                if (text != null && (text.isBlank() || text.length > MAX_REPLY)) throw invalidParams("text 1-$MAX_REPLY karakter olmalı")
+                when (hub.act(item.key, action, text)) {
+                    null -> EMPTY
+                    ActionFailure.GONE -> throw gone()
+                    ActionFailure.LOCKED -> throw RpcException(
+                        ErrorCodes.UNAVAILABLE, "Bu düğme için telefonun kilidini açın", reason("locked"),
+                    )
+                }
+            }
             "notification.icons" -> {
                 checkAllowed()
                 val packages = (p?.get("packages") as? JsonArray)
@@ -84,8 +110,11 @@ class NotificationRouter(
         }
     }
 
+    private fun gone() = RpcException(ErrorCodes.CONFLICT, "Bildirim değişmiş ya da kapanmış", reason("changed"))
+
     private companion object {
         const val MAX_ICONS = 24
+        const val MAX_REPLY = 4000
         val EMPTY = JsonObject(emptyMap())
         fun reason(r: String) = JsonObject(mapOf("reason" to JsonPrimitive(r)))
     }

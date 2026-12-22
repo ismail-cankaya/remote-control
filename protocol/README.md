@@ -462,6 +462,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `notification.subscribe` | `{on: bool}` | `{}` — olaylar bu bağlantıya açılır/kapanır |
 | `notification.list` | `{}` | `{items: [Bildirim]}` — yeniden eskiye, en çok 100; yanıt 900 KiB'ı aşarsa eskiler düşer |
 | `notification.dismiss` | `{key}` | `{}` — telefonda da kapatır; bildirim artık yoksa da `{}` |
+| `notification.action` | `{key, title, index, label, text?}` | `{}` — bildirimin düğmesine basar, `text` yanıttır (1.10.0) |
 | `notification.icons` | `{packages: [..]}` (1–24) | `{icons: {<paket>: base64 PNG \| null}}` — yalnız listedeki bildirimlerin uygulamaları; diğerleri `null` |
 
 | Olay (yalnız abone bağlantıya) | `data` |
@@ -470,6 +471,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `notification.removed` | `{key}` |
 
 - **`Bildirim`:** `{key, package, app, title, text, time, silent, clearable}`. `app` ≤ 256, `title` ≤ 1024, `text` ≤ 4096 bayt UTF-8 (aşan "…" ile kesilir; `title` ve `text` boş olabilir). `time` RFC 3339 UTC. `silent: true` → kumanda uyarı çıkarmaz.
+- **Düğmeler** ([ADR-0051](../docs/adr/0051-notification-reply.md)): telefonda **Bilgisayardan yanıt** açıksa `Bildirim` ayrıca `actions: [{index, label, reply: bool}]` (en çok 5) taşır. `notification.action`'da `title`, `index` ve `label` kumandanın gördüğü değerlerdir; `text` (1–4000 karakter) yalnız ve mutlaka `reply: true` düğmesinde verilir.
 - **Gönderilmeyenler:** gizli (`VISIBILITY_SECRET`), süren (ön plan servisi, müzik, ilerleme), grup özeti, ajanın kendi bildirimi ve telefonda kapatılmış uygulamalarınki.
 - **Abonelik** bağlantı kapanınca, eşleştirme iptal edilince ve paylaşım kapatılınca biter; paylaşım kapanınca açık bildirimler için `notification.removed` gelir. Kumanda `device.capabilitiesChanged` ile `available` görünce yeniden abone olur.
 - Aynı `key` için bekleyen olayın yerini yenisi alır; 256'dan çok olay birikirse ajan bağlantıyı kapatır.
@@ -480,6 +482,9 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|
 | Telefonda "Bildirim paylaşımı" kapalı | `permission_denied`, `data: {reason: "notifications_not_allowed"}` |
 | Android bildirim erişimi verilmemiş | `permission_denied`, `data: {reason: "notification_access"}` |
+| Bilgisayardan yanıt kapalı | `permission_denied`, `data: {reason: "actions_not_allowed"}` |
+| Bildirim ya da düğme değişmiş/kapanmış | `conflict`, `data: {reason: "changed"}` |
+| Düğme telefon kilitliyken çalışmaz | `unavailable`, `data: {reason: "locked"}` |
 | Bildirim kapatılamaz (`clearable: false`) | `unavailable`, `data: {reason: "not_clearable"}` |
 
 ### 5.15 `gamepad.*` (oyun kolu, Windows)

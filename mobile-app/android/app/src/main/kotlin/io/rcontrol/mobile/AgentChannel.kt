@@ -145,6 +145,12 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 PermissionWatcher.notifyChanged()
                 result.success(notificationSettingsJson())
             }
+            "agent.setNotificationActions" -> {
+                val on = call.argument<Boolean>("enabled") ?: return result.error("invalid_params", "enabled gerekli", null)
+                AgentPrefs(ctx).notificationActions = on
+                PhoneNotifications.hub(ctx).refresh() // düğmeler açık bildirimlerde görünür/kaybolur
+                result.success(notificationSettingsJson())
+            }
             "agent.notificationApps" -> scope.launch {
                 val apps = withContext(Dispatchers.IO) { PhoneNotifications.apps(ctx) }
                 result.success(JsonArray(apps.map {
@@ -205,6 +211,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
 
     private fun notificationSettingsJson() = buildJsonObject {
         put("enabled", JsonPrimitive(AgentPrefs(ctx).notificationSharing))
+        put("actions", JsonPrimitive(AgentPrefs(ctx).notificationActions))
         put("access", JsonPrimitive(RcNotificationListener.accessGranted(ctx)))
     }.toString()
 

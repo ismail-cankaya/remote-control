@@ -43,6 +43,11 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
         get() = p.getBoolean("notifications", false)
         set(v) = p.edit().putBoolean("notifications", v).apply()
 
+    /** "Bilgisayardan yanıt" (ADR-0051): kumanda bildirime yanıt verebilir; varsayılan kapalı. */
+    var notificationActions: Boolean
+        get() = p.getBoolean("notificationActions", false)
+        set(v) = p.edit().putBoolean("notificationActions", v).apply()
+
     /** Bildirimi hiç gönderilmeyen paketler. */
     val mutedNotificationApps: Set<String>
         get() = p.getStringSet("mutedNotifications", null)?.toSet().orEmpty()

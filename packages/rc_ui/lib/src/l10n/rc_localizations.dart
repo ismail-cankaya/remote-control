@@ -5178,6 +5178,60 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{name} bitince bildirim gelecek'**
   String processWatched(String name);
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardan yanıt'**
+  String get allowReply;
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir'**
+  String get allowReplyHint;
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için yanıt'**
+  String replyHint(String name);
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtı gönder'**
+  String get replySend;
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıt gönderildi: {name}'**
+  String replySent(String name);
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda yapıldı: {name}'**
+  String notificationActionDone(String name);
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim değişmiş ya da kapanmış; gönderilmedi'**
+  String get notificationChanged;
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu düğme için telefonun kilidini açın'**
+  String get notificationLocked;
+
+  /// Bildirime yanıt (1.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda Ayarlar → Erişim’den bilgisayardan yanıtı açın'**
+  String get replyNotAllowed;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

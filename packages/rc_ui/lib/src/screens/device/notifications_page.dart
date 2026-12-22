@@ -94,6 +94,68 @@ class _NotificationCard extends ConsumerStatefulWidget {
 class _NotificationCardState extends ConsumerState<_NotificationCard> {
   var _busy = false;
 
+  /// Yanıt yazılıyor; bildirim güncellense de yazılan metin durur.
+  NotificationAction? _replying;
+
+  /// Yanıtın yazılmaya başlandığı bildirim: başlığı değiştiyse telefon reddeder.
+  PhoneNotification? _replyTo;
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _act(
+    PhoneNotification n,
+    NotificationAction a, {
+    String? text,
+  }) async {
+    final l10n = RcLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(notificationsProvider(widget.deviceId).notifier)
+          .act(n, a, text: text);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            text == null
+                ? l10n.notificationActionDone(a.label)
+                : l10n.replySent(n.title.isEmpty ? n.app : n.title),
+          ),
+        ),
+      );
+      if (mounted && text != null) {
+        _text.clear();
+        setState(() => _replying = null);
+      }
+    } catch (e) {
+      final reason = e is RcRemoteException ? e.reason : null;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (reason) {
+            'changed' => l10n.notificationChanged,
+            'locked' => l10n.notificationLocked,
+            'actions_not_allowed' => l10n.replyNotAllowed,
+            _ => describeActionError(l10n, e),
+          }),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _send() {
+    final text = _text.text.trim();
+    final a = _replying;
+    if (a == null || text.isEmpty || _busy) return;
+    _act(_replyTo!, a, text: text);
+  }
+
   Future<void> _dismiss() async {
     final l10n = RcLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -144,60 +206,122 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
       notificationsProvider(widget.deviceId).select((s) => s.icons[n.package]),
     );
     final fallback = Icon(Icons.notifications_outlined, color: c.muted);
+    final replying = _replying;
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: ExcludeSemantics(
+            child: SizedBox.square(
+              dimension: 28,
+              child: png == null
+                  ? fallback
+                  : Image.memory(
+                      png,
+                      gaplessPlayback: true,
+                      errorBuilder: (_, _, _) => fallback,
+                    ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: MergeSemantics(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${n.app} · ${_time(context, n.time)}',
+                    style: text.bodySmall?.copyWith(color: c.muted),
+                  ),
+                  if (n.title.isNotEmpty) Text(n.title, style: text.titleSmall),
+                  if (n.text.isNotEmpty)
+                    Text(n.text, maxLines: 8, overflow: TextOverflow.ellipsis),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (n.clearable)
+          IconButton(
+            tooltip: l10n.dismissNotification(
+              n.title.isEmpty ? n.app : n.title,
+            ),
+            icon: const Icon(Icons.close),
+            onPressed: _busy ? null : _dismiss,
+          ),
+      ],
+    );
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: ExcludeSemantics(
-                child: SizedBox.square(
-                  dimension: 28,
-                  child: png == null
-                      ? fallback
-                      : Image.memory(
-                          png,
-                          gaplessPlayback: true,
-                          errorBuilder: (_, _, _) => fallback,
+            row,
+            if (replying != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(42, 8, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _text,
+                        autofocus: true,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: 4000,
+                        textInputAction: TextInputAction.send,
+                        decoration: InputDecoration(
+                          counterText: '',
+                          hintText: l10n.replyHint(
+                            _replyTo!.title.isEmpty
+                                ? _replyTo!.app
+                                : _replyTo!.title,
+                          ),
                         ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: MergeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${n.app} · ${_time(context, n.time)}',
-                        style: text.bodySmall?.copyWith(color: c.muted),
+                        onSubmitted: (_) => _send(),
                       ),
-                      if (n.title.isNotEmpty)
-                        Text(n.title, style: text.titleSmall),
-                      if (n.text.isNotEmpty)
-                        Text(
-                          n.text,
-                          maxLines: 8,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.giveUp,
+                      icon: const Icon(Icons.close),
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _replying = null),
+                    ),
+                    IconButton.filled(
+                      tooltip: l10n.replySend,
+                      icon: const Icon(Icons.send),
+                      onPressed: _busy ? null : _send,
+                    ),
+                  ],
                 ),
-              ),
-            ),
-            if (n.clearable)
-              IconButton(
-                tooltip: l10n.dismissNotification(
-                  n.title.isEmpty ? n.app : n.title,
+              )
+            else if (n.actions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(30, 4, 8, 0),
+                child: Wrap(
+                  spacing: 4,
+                  children: [
+                    for (final a in n.actions)
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : a.reply
+                            ? () => setState(() {
+                                _replying = a;
+                                _replyTo = n;
+                              })
+                            : () => _act(n, a),
+                        child: Text(a.label),
+                      ),
+                  ],
                 ),
-                icon: const Icon(Icons.close),
-                onPressed: _busy ? null : _dismiss,
               ),
           ],
         ),

@@ -53,8 +53,12 @@ class NotificationShareSettings {
   const NotificationShareSettings({
     required this.enabled,
     required this.access,
+    this.actions = false,
   });
   final bool enabled;
+
+  /// Bilgisayardan yanıta izin (ADR-0051).
+  final bool actions;
 
   /// Android'in "bildirim erişimi" verilmiş mi.
   final bool access;
@@ -63,6 +67,7 @@ class NotificationShareSettings {
       NotificationShareSettings(
         enabled: j['enabled'] == true,
         access: j['access'] == true,
+        actions: j['actions'] == true,
       );
 }
 
@@ -101,6 +106,7 @@ abstract class AgentControl {
   /// Bildirim paylaşımı; Android erişimi `openPermission('notificationAccess')` ile istenir.
   Future<NotificationShareSettings> notificationSettings();
   Future<NotificationShareSettings> setNotificationSharing(bool enabled);
+  Future<void> setNotificationActions(bool enabled);
   Future<List<NotificationApp>> notificationApps();
   Future<void> setNotificationMuted(String package, bool muted);
   Stream<void> get statusChanged;
@@ -221,6 +227,10 @@ class AgentChannel implements AgentControl {
   ) async => NotificationShareSettings.fromJson(
     await _json('agent.setNotificationSharing', {'enabled': enabled}),
   );
+
+  @override
+  Future<void> setNotificationActions(bool enabled) =>
+      _json('agent.setNotificationActions', {'enabled': enabled});
 
   @override
   Future<List<NotificationApp>> notificationApps() async {

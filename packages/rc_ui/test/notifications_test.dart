@@ -58,6 +58,35 @@ void main() {
     await settle(t);
   }
 
+  testWidgets('bildirime yanıt verilir; değişmişse metin durur', (t) async {
+    const reply = NotificationAction(1, 'Yanıtla', reply: true);
+    final s = phone()
+      ..phoneNotifications = [
+        note('k', actions: const [reply]),
+        note('b', title: 'Ali'),
+      ];
+    final c = await open(t, FakeGateway(sessions: [s]));
+    await openPage(t, c);
+    await t.tap(find.text('Yanıtla'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), ' Olur, 8 gibi ');
+    // Yazarken yeni mesaj gelse de metin durur.
+    s.post(note('k', text: 'yeni', actions: const [reply]));
+    await settle(t);
+    s.notificationsError = const RcRemoteException('conflict', 'değişti', {
+      'reason': 'changed',
+    });
+    await t.tap(find.byTooltip('Yanıtı gönder'));
+    await settle(t);
+    expect(find.textContaining('gönderilmedi'), findsOneWidget);
+    expect(find.text(' Olur, 8 gibi '), findsOneWidget);
+    s.notificationsError = null;
+    await t.tap(find.byTooltip('Yanıtı gönder'));
+    await settle(t);
+    expect(s.calls.last, 'action:k:Yanıtla:Olur, 8 gibi');
+    expect(find.byType(TextField), findsNothing);
+  });
+
   testWidgets('kapalıyken bağlanılmaz, simge yok; cihaz sayfası da istemez', (
     t,
   ) async {

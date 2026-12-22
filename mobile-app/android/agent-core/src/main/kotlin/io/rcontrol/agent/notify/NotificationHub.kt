@@ -37,7 +37,7 @@ class NotificationHub(
     fun posted(n: PhoneNotification) {
         val s = port.settings()
         synchronized(lock) {
-            if (n.shareable(s, own)) put(n, n.silent || (n.alertOnce && n.key in visible)) else drop(n.key)
+            if (n.shareable(s, own)) put(n, n.silent || (n.alertOnce && n.key in visible), s.actions) else drop(n.key)
         }
     }
 
@@ -54,7 +54,7 @@ class NotificationHub(
             val now = if (s.enabled) port.active().filter { it.shareable(s, own) } else emptyList()
             val keys = now.mapTo(HashSet()) { it.key }
             visible.keys.filter { it !in keys }.forEach(::drop)
-            now.forEach { put(it, silent = true) }
+            now.forEach { put(it, silent = true, s.actions) }
             if (!s.enabled) subscribers.values.toList().forEach { finish(it) }
         }
     }
@@ -72,6 +72,8 @@ class NotificationHub(
     internal fun find(key: String): Item? = synchronized(lock) { visible[key] }
 
     fun cancel(key: String) = port.cancel(key)
+
+    fun act(key: String, action: PhoneAction, text: String?) = port.act(key, action, text)
 
     /** Yalnız bildirimi görünen uygulamanın simgesi: yüklü uygulamalar yoklanamaz. */
     fun icon(packageName: String): ByteArray? {
@@ -106,8 +108,8 @@ class NotificationHub(
 
     // --- kilit içinde çağrılanlar ---
 
-    private fun put(n: PhoneNotification, silent: Boolean) {
-        val item = n.toItem(silent)
+    private fun put(n: PhoneNotification, silent: Boolean, actions: Boolean) {
+        val item = n.toItem(silent, actions)
         val old = visible.put(item.key, item)
         // Yalnız zamanı ya da sessizliği değişen sessiz güncelleme gönderilmez. Eski kayıt durur:
         // o sırada bağlı olmayan kumanda bildirimin sesli olduğunu listeden öğrenir.

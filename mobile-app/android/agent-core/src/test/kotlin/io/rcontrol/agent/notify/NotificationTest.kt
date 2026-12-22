@@ -37,7 +37,8 @@ private fun note(
     key: String, pkg: String = "com.a", title: String = "gizli-baslik", text: String = "gizli-metin", time: Long = 1_000,
     silent: Boolean = false, clearable: Boolean = true, secret: Boolean = false, ongoing: Boolean = false,
     summary: Boolean = false, media: Boolean = false, category: String? = null, alertOnce: Boolean = false,
-) = PhoneNotification(key, pkg, "A", title, text, time, silent, clearable, secret, ongoing, summary, media, category, alertOnce)
+    actions: List<PhoneAction> = emptyList(),
+) = PhoneNotification(key, pkg, "A", title, text, time, silent, clearable, secret, ongoing, summary, media, category, alertOnce, actions)
 
 private class FakePort : NotificationPort {
     @Volatile var s = NotificationSettings(true)
@@ -46,6 +47,9 @@ private class FakePort : NotificationPort {
     override fun settings() = s
     override fun active() = open
     override fun cancel(key: String) { cancelled += key }
+    val acted = mutableListOf<String>()
+    var failure: ActionFailure? = null
+    override fun act(key: String, action: PhoneAction, text: String?) = failure.also { acted += "$key:${action.index}:$text" }
     override fun icon(packageName: String) = if (packageName == "com.big") ByteArray(40 shl 10) else byteArrayOf(1, 2)
 }
 
@@ -99,6 +103,37 @@ class NotificationTest {
         eventually("ok") { c.events.isNotEmpty() }
         assertEquals(listOf("posted:ok"), c.keys())
         assertEquals(listOf("ok"), keys(c))
+    }
+
+    @Test
+    fun `reply only when allowed and unchanged`() {
+        val c = Client("c")
+        val n = note("k", title = "Ayşe", actions = listOf(PhoneAction(0, "", false), PhoneAction(1, "Yanıtla", true), PhoneAction(2, "Okundu", false)))
+        port.open = listOf(n)
+        hub.posted(n)
+        fun actions() = call(c, "list")["items"]!!.jsonArray[0].jsonObject["actions"]?.jsonArray?.size
+        fun p(title: String = "Ayşe", index: Int = 1, label: String = "Yanıtla", text: String? = "olur") =
+            """{"key":"k","title":"$title","index":$index,"label":"$label"${if (text == null) "" else ",\"text\":\"$text\""}}"""
+        assertNull(actions()) // varsayılan kapalı
+        assertEquals("actions_not_allowed", reason(error(c, "action", p())))
+        port.s = NotificationSettings(true, actions = true)
+        hub.refresh()
+        assertEquals(2, actions()) // adsız düğme gitmez
+        call(c, "action", p())
+        call(c, "action", p(index = 2, label = "Okundu", text = null))
+        assertEquals(listOf("k:1:olur", "k:2:null"), port.acted)
+        for (bad in listOf(p(title = "Ali"), p(index = 2), p(label = "Sil"), p().replace("\"k\"", "\"yok\""))) {
+            assertEquals("changed", reason(error(c, "action", bad)), bad)
+        }
+        for (bad in listOf(p(text = null), p(text = " "), p(text = "x".repeat(4001)), p(index = 2, label = "Okundu"))) {
+            assertEquals(ErrorCodes.INVALID_PARAMS, error(c, "action", bad).code)
+        }
+        port.failure = ActionFailure.LOCKED
+        assertEquals("locked", reason(error(c, "action", p())))
+        port.s = NotificationSettings(true)
+        hub.refresh()
+        assertNull(actions())
+        assertEquals(3, port.acted.size)
     }
 
     @Test

@@ -89,6 +89,13 @@ class _Agent implements AgentControl {
   Future<NotificationShareSettings> setNotificationSharing(bool on) async =>
       notify = NotificationShareSettings(enabled: on, access: notify.access);
   @override
+  Future<void> setNotificationActions(bool on) async =>
+      notify = NotificationShareSettings(
+        enabled: notify.enabled,
+        access: notify.access,
+        actions: on,
+      );
+  @override
   Future<List<NotificationApp>> notificationApps() async => apps;
   @override
   Future<void> setNotificationMuted(String package, bool muted) async =>
@@ -164,8 +171,7 @@ class _Admin implements AdminGateway {
   Future<AgentSettings> setAllowClipboard(bool allow) =>
       throw UnimplementedError();
   @override
-  Future<AgentSettings> setAllowAudio(bool allow) =>
-      throw UnimplementedError();
+  Future<AgentSettings> setAllowAudio(bool allow) => throw UnimplementedError();
 }
 
 void main() {

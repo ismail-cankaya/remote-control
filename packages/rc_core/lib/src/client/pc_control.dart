@@ -230,6 +230,20 @@ class PcControl {
   Future<void> dismissNotification(String key) =>
       _call('notification.dismiss', {'key': key});
 
+  /// Bildirimin düğmesine basar; yanıt düğmesinde [text] gerekir. Bildirim bu arada
+  /// değiştiyse `conflict` (`reason: changed`), telefon kilitliyse `unavailable` (`locked`).
+  Future<void> notificationAction(
+    PhoneNotification n,
+    NotificationAction a, {
+    String? text,
+  }) => _call('notification.action', {
+    'key': n.key,
+    'title': n.title,
+    'index': a.index,
+    'label': a.label,
+    'text': ?text,
+  });
+
   /// Bildirimi açık olan uygulamaların simgeleri; en çok [maxIconIds].
   Future<Map<String, Uint8List?>> notificationIcons(
     List<String> packages,

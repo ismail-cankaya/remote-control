@@ -1,20 +1,27 @@
 package io.rcontrol.mobile.agent
 
+import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.RemoteInput
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Build
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import io.rcontrol.agent.notify.ActionFailure
 import io.rcontrol.agent.notify.NotificationHub
 import io.rcontrol.agent.notify.NotificationPort
 import io.rcontrol.agent.notify.NotificationSettings
+import io.rcontrol.agent.notify.PhoneAction
 import io.rcontrol.agent.notify.PhoneNotification
+import io.rcontrol.agent.notify.clip
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -85,7 +92,37 @@ class RcNotificationListener : NotificationListenerService() {
             media = x.containsKey(Notification.EXTRA_MEDIA_SESSION),
             category = n.category,
             alertOnce = has(Notification.FLAG_ONLY_ALERT_ONCE),
+            actions = n.actions.orEmpty().mapIndexedNotNull { i, a ->
+                if (a.actionIntent == null || freeForm(a) == null) null
+                else PhoneAction(i, a.title?.toString().orEmpty(), reply = true)
+            },
         )
+    }
+
+    /** Serbest metin alan giriş; düğme yanıt istemiyorsa null. */
+    private fun freeForm(a: Notification.Action): RemoteInput? = a.remoteInputs?.firstOrNull { it.allowFreeFormInput }
+
+    /** Uygulamanın kendi düğmesini çalıştırır; metin yalnız o uygulamaya gider. */
+    internal fun act(key: String, action: PhoneAction, text: String?): ActionFailure? {
+        val a = activeNotifications.orEmpty().firstOrNull { it.key == key }?.notification?.actions?.getOrNull(action.index)
+        if (a == null || clip(a.title?.toString().orEmpty(), 128) != action.label) return ActionFailure.GONE
+        if (Build.VERSION.SDK_INT >= 31 && a.isAuthenticationRequired &&
+            getSystemService(KeyguardManager::class.java).isDeviceLocked
+        ) {
+            return ActionFailure.LOCKED
+        }
+        val fill = Intent()
+        if (action.reply) {
+            val input = freeForm(a) ?: return ActionFailure.GONE
+            RemoteInput.addResultsToIntent(a.remoteInputs, fill, Bundle().apply { putCharSequence(input.resultKey, text) })
+            RemoteInput.setResultsSource(fill, RemoteInput.SOURCE_FREE_FORM_INPUT)
+        }
+        return try {
+            a.actionIntent.send(this, 0, fill)
+            null
+        } catch (_: PendingIntent.CanceledException) {
+            ActionFailure.GONE
+        }
     }
 
     private fun text(x: Bundle): String {
@@ -127,11 +164,15 @@ object PhoneNotifications {
 
     private class Port(private val ctx: Context) : NotificationPort {
         private val prefs = AgentPrefs(ctx)
-        override fun settings() = NotificationSettings(prefs.notificationSharing, prefs.mutedNotificationApps)
+        override fun settings() = NotificationSettings(prefs.notificationSharing, prefs.mutedNotificationApps, prefs.notificationActions)
         override fun active() = runCatching { RcNotificationListener.instance?.active() }.getOrNull().orEmpty()
         override fun cancel(key: String) {
             runCatching { RcNotificationListener.instance?.cancelNotification(key) }
         }
+
+        override fun act(key: String, action: PhoneAction, text: String?): ActionFailure? =
+            runCatching { (RcNotificationListener.instance ?: return ActionFailure.GONE).act(key, action, text) }
+                .getOrDefault(ActionFailure.GONE)
 
         override fun icon(packageName: String): ByteArray? = runCatching {
             val d = ctx.packageManager.getApplicationIcon(packageName)
