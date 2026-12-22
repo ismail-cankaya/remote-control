@@ -1,0 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Windows'un bildirim alanındaki (saat yanı) simge ve uyarılar (ADR-0039 §3, §7). Telefonda
+/// yoktur.
+abstract class DesktopTray {
+  /// true: simge görünür ve pencereyi kapatmak uygulamayı gizler. false: pencereyi kapatmak
+  /// uygulamayı bitirir; gizli açılmışsa pencere gösterilir.
+  Future<void> setActive(bool on);
+
+  /// Windows uyarısı; Rahatsız Etmeyin açıkken çıkmaz. Uyarıya dokununca pencere öne gelir ve
+  /// [clicks] [tag]'i verir.
+  Future<void> notify({
+    required String title,
+    required String body,
+    required String tag,
+  });
+
+  Stream<String> get clicks;
+
+  /// Windows açılınca gizli başlasın mı.
+  Future<bool> autoStart();
+  Future<void> setAutoStart(bool on);
+}
+
+/// Masaüstü uygulaması override eder; null ise (telefon) bildirim yansıtma yoktur.
+final desktopTrayProvider = Provider<DesktopTray?>((_) => null);

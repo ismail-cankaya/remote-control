@@ -286,6 +286,57 @@ class FakeLocalClipboard implements LocalClipboard {
   }
 }
 
+class FakeTray implements DesktopTray {
+  final active = <bool>[];
+  final shown = <(String title, String body, String tag)>[];
+  final clicks_ = StreamController<String>.broadcast();
+  var auto = false;
+  @override
+  Future<void> setActive(bool on) async => active.add(on);
+  @override
+  Future<void> notify({
+    required String title,
+    required String body,
+    required String tag,
+  }) async => shown.add((title, body, tag));
+  @override
+  Stream<String> get clicks => clicks_.stream;
+  @override
+  Future<bool> autoStart() async => auto;
+  @override
+  Future<void> setAutoStart(bool on) async => auto = on;
+}
+
+/// Bildirim paylaşan telefon.
+Capabilities withNotifications(
+  Capabilities c, [
+  CapabilityState s = CapabilityState.available,
+]) => Capabilities(
+  states: {...c.states, Cap.notificationRead: s},
+  sessionActive: c.sessionActive,
+  user: c.user,
+  permissions: c.permissions,
+);
+
+PhoneNotification note(
+  String key, {
+  String app = 'Sohbet',
+  String title = 'Ayşe',
+  String text = 'Akşam görüşelim mi?',
+  DateTime? time,
+  bool silent = false,
+  bool clearable = true,
+}) => PhoneNotification(
+  key: key,
+  package: 'com.$app',
+  app: app,
+  title: title,
+  text: text,
+  time: time ?? DateTime.utc(2026, 12, 22, 10),
+  silent: silent,
+  clearable: clearable,
+);
+
 /// Pano paylaşan ajan; Android ajanı panosunu okutmaz.
 Capabilities withClipboard(
   Capabilities c, {
@@ -346,6 +397,57 @@ class FakeAgentSession implements AgentSession {
     if (ringerError != null) throw ringerError!;
     return ringer = m;
   }
+
+  // Bildirimler
+  var phoneNotifications = <PhoneNotification>[];
+  final notificationEvents_ = StreamController<NotificationEvent>.broadcast();
+  Object? notificationsError;
+
+  /// Verilirse `notifications` bu tamamlanana kadar bekler.
+  Completer<void>? notificationsGate;
+  Uint8List? notificationIcon;
+
+  void post(PhoneNotification n) {
+    phoneNotifications = [
+      n,
+      ...phoneNotifications.where((x) => x.key != n.key),
+    ];
+    notificationEvents_.add(NotificationPosted(n));
+  }
+
+  void unpost(String key) {
+    phoneNotifications = [...phoneNotifications.where((x) => x.key != key)];
+    notificationEvents_.add(NotificationRemoved(key));
+  }
+
+  @override
+  Stream<NotificationEvent> get notificationEvents =>
+      notificationEvents_.stream;
+  @override
+  Future<void> subscribeNotifications(bool on) async {
+    calls.add('subscribe:$on');
+    if (notificationsError case final e? when on) throw e;
+  }
+
+  @override
+  Future<List<PhoneNotification>> notifications() async {
+    calls.add('notifications');
+    final list = phoneNotifications;
+    await notificationsGate?.future;
+    return list;
+  }
+
+  @override
+  Future<void> dismissNotification(String key) async {
+    calls.add('dismiss:$key');
+    if (notificationsError case final e?) throw e;
+    unpost(key);
+  }
+
+  @override
+  Future<Map<String, Uint8List?>> notificationIcons(List<String> p) async => {
+    for (final x in p) x: notificationIcon,
+  };
 
   // Uygulamalar
   var appList = const AppList([], ready: true);
@@ -998,12 +1100,14 @@ Widget app(
   AppPrefsStore? prefsStore,
   Future<bool> Function()? metered,
   LocalClipboard? clipboard,
+  DesktopTray? tray,
 }) => ProviderScope(
   overrides: [
     initialAppPrefsProvider.overrideWithValue(prefs),
     appPrefsStoreProvider.overrideWithValue(prefsStore ?? FakePrefsStore()),
     localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),
     if (admin != null) adminGatewayProvider.overrideWith((_) => admin),
+    if (tray != null) desktopTrayProvider.overrideWithValue(tray),
     if (desktopShell != null)
       desktopShellProvider.overrideWithValue(desktopShell),
     if (screenPeer != null)

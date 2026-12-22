@@ -29,7 +29,7 @@ class PhoneOverview extends ConsumerWidget {
     final info = ref.watch(agentSessionProvider(deviceId)).value?.info;
     final android = info?.platform == 'android';
     final p = pagePadding(context);
-    final sections = visibleSections(caps, info?.platform);
+    final sections = visibleSections(caps, info?.platform, pc: false);
     final screen = sections
         .where((s) => s.def.id == DeviceSection.screen)
         .firstOrNull;

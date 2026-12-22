@@ -32,7 +32,10 @@ Future<NavNotifier> pumpShell(
   required bool phone,
   required Size size,
   double textScale = 1,
-  AppPrefs prefs = const AppPrefs(pinnedApps: samplePins),
+  AppPrefs prefs = const AppPrefs(
+    pinnedApps: samplePins,
+    mirrorDevices: {'tel'},
+  ),
   bool pendingPower = true,
 }) async {
   t.view.physicalSize = size;
@@ -92,19 +95,40 @@ Future<NavNotifier> pumpShell(
             ])
               AppInfo(id: name, name: name, source: source),
           ], ready: true),
-    'tel': () => FakeAgentSession(
-      info: const DeviceInfo(
-        deviceId: 'tel',
-        deviceName: 'Galaxy telefon',
-        platform: 'android',
-        osVersion: 'Android 16',
-        appVersion: '0.9.0',
-      ),
-      capabilities: withClipboard(
-        androidCaps(),
-        read: CapabilityState.unsupported,
-      ),
-    ),
+    'tel': () =>
+        FakeAgentSession(
+            info: const DeviceInfo(
+              deviceId: 'tel',
+              deviceName: 'Galaxy telefon',
+              platform: 'android',
+              osVersion: 'Android 16',
+              appVersion: '0.9.0',
+            ),
+            capabilities: withNotifications(
+              withClipboard(androidCaps(), read: CapabilityState.unsupported),
+            ),
+          )
+          ..phoneNotifications = [
+            // Yerel saat: görsel testler saat diliminden etkilenmez.
+            note('1', time: DateTime(2026, 1, 5, 10, 30)),
+            note(
+              '2',
+              app: 'Posta',
+              title: 'Toplantı saati değişti',
+              text:
+                  'Yarınki toplantı 14.00 yerine 15.30\'da başlayacak. Uygun '
+                  'olmayan varsa bugün haber versin.',
+              time: DateTime(2026, 1, 5, 9, 12),
+            ),
+            note(
+              '3',
+              app: 'Müzik',
+              title: 'Çalıyor',
+              text: 'Uzun ince bir yoldayım',
+              time: DateTime(2026, 1, 5, 8, 40),
+              clearable: false,
+            ),
+          ],
   };
   await t.pumpWidget(
     ProviderScope(
@@ -142,6 +166,7 @@ Future<NavNotifier> pumpShell(
                     allowClipboard: true,
                   ),
         ),
+        if (!phone) desktopTrayProvider.overrideWithValue(FakeTray()),
         if (!phone) desktopShellProvider.overrideWithValue(FakeDesktopShell()),
         clientDescriptionProvider.overrideWithValue(
           ClientDescription(
@@ -193,7 +218,9 @@ Future<void> visitPages(
 
   await at('Cihazlar');
   for (final s in DeviceSection.values) {
-    if (s == DeviceSection.keys) continue;
+    if (s == DeviceSection.keys || s == DeviceSection.notifications) {
+      continue;
+    }
     nav.openDevice('pc', section: s);
     await at('PC ${s.name}');
   }
@@ -205,6 +232,7 @@ Future<void> visitPages(
     DeviceSection.overview,
     DeviceSection.keys,
     DeviceSection.audio,
+    if (!phone) DeviceSection.notifications,
   ]) {
     nav.openDevice('tel', section: s);
     await at('telefon ${s.name}');

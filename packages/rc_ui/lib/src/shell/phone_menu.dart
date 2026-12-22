@@ -242,7 +242,11 @@ class _Sections extends ConsumerWidget {
     final caps = session is AsyncData
         ? ref.watch(capabilitiesProvider(deviceId)).value
         : null;
-    final sections = visibleSections(caps, session.value?.info.platform);
+    final sections = visibleSections(
+      caps,
+      session.value?.info.platform,
+      pc: false,
+    );
     return LayoutBuilder(
       builder: (context, box) {
         final two = MediaQuery.textScalerOf(context).scale(1) < 1.4;

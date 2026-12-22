@@ -127,6 +127,15 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 - `screens/device/app_actions.dart` `AppActions`: açma, geçiş, kapatma (1,5 sn sonra denetler), sabitleme; bildirimler. `apps_page.dart` `AppsPage(dense)`: arama, Açık, Sabitlenenler, Tüm uygulamalar; `AppIcon`, `CompactAppRow` (PC Genel bakış kutusu `_AppsBox`).
 - `AppPrefs.pinnedApps`: deviceId → kimlikler; cihaz kaldırılınca silinir.
 
+### Bildirim yansıtma (Faz 12, ADR-0039)
+
+Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon başına kapalı başlar (`AppPrefs.mirrorDevices`).
+
+- **`notificationsProvider(deviceId)`** (`state/notification_mirror.dart`): izlendiği sürece `agentSessionProvider`'ı ayakta tutar (cihaz sayfasıyla aynı bağlantı), önce abone olur, sonra listeyi ister; liste beklenirken gelen olay listeden günceldir. Yetenek `available` olunca yeniden abone olur. Geçici hatada ADR-0034 aralıklarıyla **"Otomatik yeniden bağlan" kapalıyken ve ilk açılışta da** dener; kalıcı hatada durur. İçerik yalnız bellektedir.
+- **Uyarı kuralı:** ilk listedekiler ve `silent` olanlar uyarmaz; kopukluktan sonra yalnız önceden bilinmeyenler uyarır; `NotificationAlerts` ilkini hemen, `kAlertGap` içindekileri tek uyarıda gösterir; pencere öndeyken bakılan telefonun listesi uyarmaz. `hideNotificationContent` açıksa yalnız uygulama adı görünür.
+- **`notificationMirrorProvider`** `PcShell`'de izlenir: açık telefonları bağlı tutar, `DesktopTray.setActive` ile simgeyi açıp kapatır, uyarıya tıklanınca telefonun **Bildirimler** bölümünü açar.
+- **`NotificationsPage`**: anahtar, açık bildirimler, **Kapat**; anahtar kapalıyken telefondan içerik istenmez. Bölüm `SectionDef.pcOnly` olduğundan telefondaki kumandada görünmez. Ayarlar → Uygulama'da `NotificationSettingsGroup` (içeriği gizle, Windows açılınca başlat).
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -184,3 +193,5 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
 | 2026-12-22 | Faz 11 / Task 6 | `ClipboardBox`, `ClipboardActions`, uzak ekranda Pano menüsü, `AccessSettings`'te **Pano paylaşımı** |
 | 2026-12-22 | Faz 11 / inceleme | Android hedefinde Pano kutusu ne yapılacağını yazar |
+| 2026-12-22 | Faz 12 / Task 4 | `notification_mirror.dart`, `desktop_tray.dart`; `AppPrefs.mirrorDevices`/`hideNotificationContent`; `AgentSession` bildirim metotları |
+| 2026-12-22 | Faz 12 / Task 6 | `NotificationsPage`, `DeviceSection.notifications` (yalnız PC), bildirim ayarları |

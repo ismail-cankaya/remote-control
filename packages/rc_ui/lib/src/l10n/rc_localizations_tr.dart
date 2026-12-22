@@ -1883,4 +1883,86 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get allowClipboardPhoneHint =>
       'Eşleşmiş cihazlar bu telefonun panosuna metin yazabilir';
+
+  @override
+  String get sectionNotifications => 'Bildirimler';
+
+  @override
+  String get overviewNotifications => 'Telefondaki bildirimler';
+
+  @override
+  String get mirrorSwitch => 'Bildirimleri bu PC\'de göster';
+
+  @override
+  String get mirrorSwitchHint =>
+      'Yeni bildirimler Windows uyarısı olarak çıkar. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür';
+
+  @override
+  String get mirrorOffHint => 'Kapalıyken telefondan hiçbir bildirim alınmaz.';
+
+  @override
+  String get noNotifications => 'Telefonda açık bildirim yok';
+
+  @override
+  String get notificationsNoPermission =>
+      'Telefonda bildirim paylaşımı kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim → Bildirim paylaşımı\'nı açın ve istenen Android iznini verin.';
+
+  @override
+  String get notificationsUnsupported =>
+      'Telefondaki uygulama bildirim paylaşımını desteklemiyor. Uygulamayı güncelleyin.';
+
+  @override
+  String dismissNotification(String title) {
+    return 'Kapat: $title';
+  }
+
+  @override
+  String get notificationNotClearable => 'Bu bildirim uzaktan kapatılamaz';
+
+  @override
+  String newNotifications(int count) {
+    return '$count yeni bildirim';
+  }
+
+  @override
+  String newNotificationFrom(String device) {
+    return 'Yeni bildirim · $device';
+  }
+
+  @override
+  String get notificationSettings => 'Bildirimler';
+
+  @override
+  String get hideNotificationContent => 'Uyarıda içeriği gizle';
+
+  @override
+  String get hideNotificationContentHint =>
+      'Windows uyarısında yalnız uygulama adı görünür';
+
+  @override
+  String get startWithWindows => 'Windows açılınca başlat';
+
+  @override
+  String get startWithWindowsHint => 'Pencere açılmadan, saatin yanında başlar';
+
+  @override
+  String get startWithWindowsNeedsMirror =>
+      'Önce bir telefonun Bildirimler bölümünden bildirimleri açın';
+
+  @override
+  String get allowNotifications => 'Bildirim paylaşımı';
+
+  @override
+  String get allowNotificationsHint =>
+      'Bunu isteyen eşleşmiş bilgisayarlar bu telefonun bildirimlerini görür ve kapatabilir. Mesaj ve banka bildirimlerinin içeriği de görünür';
+
+  @override
+  String get notificationAccessNeeded => 'Android bildirim erişimi gerekli';
+
+  @override
+  String get notificationAccessNeededHint =>
+      'Açılan ekranda Uzaktan Kontrol\'e izin verin. Android \"Kısıtlanmış ayar\" derse uygulama bilgisi ekranındaki üç nokta menüsünden kısıtlı ayarlara izin verin';
+
+  @override
+  String get notificationAppsTitle => 'Bildirimi gönderilen uygulamalar';
 }

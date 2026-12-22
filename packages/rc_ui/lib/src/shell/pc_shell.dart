@@ -13,6 +13,7 @@ import '../screens/panel/format.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/app_prefs.dart';
+import '../state/notification_mirror.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
@@ -93,6 +94,8 @@ class _PcShellState extends ConsumerState<PcShell> {
       navProvider.select((n) => (n.page, n.deviceId, n.menuOpen)),
     );
     final pinned = ref.watch(appPrefsProvider.select((p) => p.sideMenuOpen));
+    // Bildirim yansıtma kabuk durdukça yaşar; pencere gizliyken de.
+    ref.watch(notificationMirrorProvider);
     final size = MediaQuery.sizeOf(context);
     _narrow = size.width < kNarrowPc;
     final open = _narrow ? overlay : pinned;

@@ -32,6 +32,8 @@ class AppPrefs {
     this.quality = ScreenQuality.medium,
     this.deviceQuality = const {},
     this.pinnedApps = const {},
+    this.mirrorDevices = const {},
+    this.hideNotificationContent = false,
     this.startFullscreen = false,
     this.showStats = true,
     this.touchMode = TouchMode.direct,
@@ -56,6 +58,12 @@ class AppPrefs {
 
   /// Cihazda sabitlenmiş uygulamalar (deviceId → uygulama kimlikleri, sabitleme sırasıyla).
   final Map<String, List<String>> pinnedApps;
+
+  /// Bildirimleri bu PC'de gösterilen telefonlar (deviceId; ADR-0039).
+  final Set<String> mirrorDevices;
+
+  /// Windows uyarısında yalnız uygulama adı görünür.
+  final bool hideNotificationContent;
   final bool startFullscreen;
   final bool showStats;
   final TouchMode touchMode;
@@ -74,6 +82,8 @@ class AppPrefs {
     ScreenQuality? quality,
     Map<String, ScreenQuality>? deviceQuality,
     Map<String, List<String>>? pinnedApps,
+    Set<String>? mirrorDevices,
+    bool? hideNotificationContent,
     bool? startFullscreen,
     bool? showStats,
     TouchMode? touchMode,
@@ -91,6 +101,9 @@ class AppPrefs {
     quality: quality ?? this.quality,
     deviceQuality: deviceQuality ?? this.deviceQuality,
     pinnedApps: pinnedApps ?? this.pinnedApps,
+    mirrorDevices: mirrorDevices ?? this.mirrorDevices,
+    hideNotificationContent:
+        hideNotificationContent ?? this.hideNotificationContent,
     startFullscreen: startFullscreen ?? this.startFullscreen,
     showStats: showStats ?? this.showStats,
     touchMode: touchMode ?? this.touchMode,
@@ -112,6 +125,8 @@ class AppPrefs {
       for (final e in deviceQuality.entries) e.key: e.value.name,
     },
     'pinnedApps': pinnedApps,
+    'mirrorDevices': mirrorDevices.toList(),
+    'hideNotificationContent': hideNotificationContent,
     'startFullscreen': startFullscreen,
     'showStats': showStats,
     'touchMode': touchMode.name,
@@ -156,6 +171,14 @@ class AppPrefs {
             if (key is String && value is List)
               key: value.whereType<String>().toList(),
       },
+      mirrorDevices: {
+        if (json['mirrorDevices'] case final List<Object?> l)
+          ...l.whereType<String>(),
+      },
+      hideNotificationContent: flag(
+        'hideNotificationContent',
+        d.hideNotificationContent,
+      ),
       startFullscreen: flag('startFullscreen', d.startFullscreen),
       showStats: flag('showStats', d.showStats),
       touchMode: pick('touchMode', TouchMode.values, d.touchMode),

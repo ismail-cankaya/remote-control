@@ -23,6 +23,8 @@ const _full = AppPrefs(
   pinnedApps: {
     'pc-1': ['steam:570', 'start:Word'],
   },
+  mirrorDevices: {'tel-1'},
+  hideNotificationContent: true,
   deviceQuality: {'pc-1': ScreenQuality.low},
   startFullscreen: true,
   showStats: false,

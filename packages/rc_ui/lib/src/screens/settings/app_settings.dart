@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/app_prefs.dart';
+import '../../state/desktop_tray.dart';
+import '../../state/notification_mirror.dart';
 import '../../state/providers.dart';
 import '../../widgets/settings_group.dart';
 import '../client_name_dialog.dart';
@@ -17,6 +19,58 @@ final folderPickerProvider = Provider<Future<String?> Function(String title)>(
         windowsOptions: const WindowsOptions(lockParentWindow: true),
       ))?.toFilePath(),
 );
+
+/// "Windows açılınca başlat" (kayıt defterinde durur).
+final autoStartProvider = FutureProvider.autoDispose<bool>(
+  (ref) async => await ref.watch(desktopTrayProvider)?.autoStart() ?? false,
+  retry: (_, _) => null,
+);
+
+/// Yalnız masaüstünde: bildirim uyarıları ve açılışta başlatma (ADR-0039).
+class NotificationSettingsGroup extends ConsumerWidget {
+  const NotificationSettingsGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tray = ref.watch(desktopTrayProvider);
+    if (tray == null) return const SizedBox.shrink();
+    final l10n = RcLocalizations.of(context);
+    final auto = ref.watch(autoStartProvider).value;
+    final mirroring = ref.watch(mirroredDevicesProvider).isNotEmpty;
+    return SettingsGroup(
+      title: l10n.notificationSettings,
+      children: [
+        SwitchRow(
+          title: l10n.hideNotificationContent,
+          subtitle: l10n.hideNotificationContentHint,
+          value: ref.watch(
+            appPrefsProvider.select((p) => p.hideNotificationContent),
+          ),
+          onChanged: (v) => savePref(
+            context,
+            ref,
+            (p) => p.copyWith(hideNotificationContent: v),
+          ),
+        ),
+        SwitchRow(
+          title: l10n.startWithWindows,
+          subtitle: mirroring || (auto ?? false)
+              ? l10n.startWithWindowsHint
+              : l10n.startWithWindowsNeedsMirror,
+          value: auto ?? false,
+          // Yansıtma kapalıyken yalnız kapatılabilir.
+          onChanged: auto == null || !(mirroring || auto)
+              ? null
+              : (v) async {
+                  final container = ProviderScope.containerOf(context);
+                  await saveSetting(context, () => tray.setAutoStart(v));
+                  container.invalidate(autoStartProvider);
+                },
+        ),
+      ],
+    );
+  }
+}
 
 /// Ayarlar → Uygulama: ad, açılış sayfası, indirme klasörü (PC), sıralama.
 class AppSettings extends ConsumerWidget {
@@ -97,6 +151,7 @@ class AppSettings extends ConsumerWidget {
             ),
           ],
         ),
+        const NotificationSettingsGroup(),
       ],
     );
   }

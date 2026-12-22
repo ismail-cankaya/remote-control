@@ -20,6 +20,7 @@ import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
 import '../settings/device_settings.dart';
 import 'apps_page.dart';
+import 'notifications_page.dart';
 
 /// Seçili cihaz: bağlantı bu sayfa durdukça açıktır. İçerik `navProvider.section`'a göredir;
 /// Genel bakış'ı kabuk verir ([overview]; telefon ve PC farklı yerleşir).
@@ -151,9 +152,13 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     final state = visibleSections(
       caps,
       platform,
+      pc: widget.processes != null,
     ).where((s) => s.def.id == section).firstOrNull;
-    // Telefon tuşları kendi nedenini (erişilebilirlik izni) düğmeleriyle birlikte gösterir.
-    if (state != null && !state.enabled && section != DeviceSection.keys) {
+    // Telefon tuşları ve Bildirimler kendi nedenini gösterir.
+    if (state != null &&
+        !state.enabled &&
+        section != DeviceSection.keys &&
+        section != DeviceSection.notifications) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -177,6 +182,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.processes =>
         widget.processes?.call(context, caps) ??
             ProcessesTab(deviceId: _id, caps: caps),
+      DeviceSection.notifications => NotificationsPage(deviceId: _id),
       DeviceSection.keys => SectionBody(
         children: [
           AndroidKeysSection(deviceId: _id, caps: caps),

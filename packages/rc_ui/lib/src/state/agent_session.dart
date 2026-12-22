@@ -40,6 +40,13 @@ abstract class AgentSession {
   Future<ClipboardContent> clipboard({bool allowSensitive = false});
   Future<void> setClipboard(String text, {bool sensitive = false});
 
+  // Telefon bildirimleri (§5.14)
+  Stream<NotificationEvent> get notificationEvents;
+  Future<void> subscribeNotifications(bool on);
+  Future<List<PhoneNotification>> notifications();
+  Future<void> dismissNotification(String key);
+  Future<Map<String, Uint8List?>> notificationIcons(List<String> packages);
+
   // Android ajanı (§5.7, §5.9)
   Future<void> globalAction(GlobalAction a);
   Future<List<StreamVolume>> audioStreams();
@@ -152,6 +159,18 @@ class RcAgentSession implements AgentSession {
   @override
   Future<void> setClipboard(String text, {bool sensitive = false}) =>
       _pc.setClipboard(text, sensitive: sensitive);
+  @override
+  Stream<NotificationEvent> get notificationEvents => _pc.notificationEvents;
+  @override
+  Future<void> subscribeNotifications(bool on) =>
+      _pc.subscribeNotifications(on);
+  @override
+  Future<List<PhoneNotification>> notifications() => _pc.notifications();
+  @override
+  Future<void> dismissNotification(String key) => _pc.dismissNotification(key);
+  @override
+  Future<Map<String, Uint8List?>> notificationIcons(List<String> packages) =>
+      _pc.notificationIcons(packages);
   @override
   Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
   @override

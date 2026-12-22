@@ -26,7 +26,11 @@ void main() {
           t,
           phone: phone,
           size: phone ? const Size(390, 844) : const Size(1280, 800),
-          prefs: AppPrefs(mode: mode, pinnedApps: samplePins),
+          prefs: AppPrefs(
+            mode: mode,
+            pinnedApps: samplePins,
+            mirrorDevices: const {'tel'},
+          ),
           pendingPower: false,
         );
         Future<void> shot(String page) async {
@@ -47,6 +51,10 @@ void main() {
         }
         nav.openSection(DeviceSection.apps);
         await shot('apps');
+        if (!phone) {
+          nav.openDevice('tel', section: DeviceSection.notifications);
+          await shot('notifications');
+        }
         nav.openSettings(phone ? null : SettingsSection.look);
         await shot('settings');
       });

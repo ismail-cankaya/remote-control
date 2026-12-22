@@ -258,6 +258,7 @@ Future<void> confirmRemoveDevice(
       (p) => p.copyWith(
         deviceQuality: {...p.deviceQuality}..remove(agent.deviceId),
         pinnedApps: {...p.pinnedApps}..remove(agent.deviceId),
+        mirrorDevices: {...p.mirrorDevices}..remove(agent.deviceId),
       ),
     );
   }

@@ -62,6 +62,12 @@ class PcOverview extends ConsumerWidget {
               caps: c,
             ),
             DeviceSection.files => _FilesBox(deviceId: deviceId),
+            DeviceSection.notifications => RcBox(
+              icon: s.def.icon,
+              title: s.def.label(RcLocalizations.of(context)),
+              subtitle: RcLocalizations.of(context).overviewNotifications,
+              onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
+            ),
             DeviceSection.audio => AudioSection(deviceId: deviceId, caps: c),
             DeviceSection.power => _PowerBox(deviceId: deviceId, caps: c),
             DeviceSection.keys => AndroidKeysSection(

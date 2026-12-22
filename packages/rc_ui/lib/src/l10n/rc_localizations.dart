@@ -3378,6 +3378,144 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Eşleşmiş cihazlar bu telefonun panosuna metin yazabilir'**
   String get allowClipboardPhoneHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get sectionNotifications;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondaki bildirimler'**
+  String get overviewNotifications;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimleri bu PC\'de göster'**
+  String get mirrorSwitch;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bildirimler Windows uyarısı olarak çıkar. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür'**
+  String get mirrorSwitchHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıyken telefondan hiçbir bildirim alınmaz.'**
+  String get mirrorOffHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda açık bildirim yok'**
+  String get noNotifications;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda bildirim paylaşımı kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim → Bildirim paylaşımı\'nı açın ve istenen Android iznini verin.'**
+  String get notificationsNoPermission;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondaki uygulama bildirim paylaşımını desteklemiyor. Uygulamayı güncelleyin.'**
+  String get notificationsUnsupported;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat: {title}'**
+  String dismissNotification(String title);
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bildirim uzaktan kapatılamaz'**
+  String get notificationNotClearable;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} yeni bildirim'**
+  String newNotifications(int count);
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bildirim · {device}'**
+  String newNotificationFrom(String device);
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notificationSettings;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyarıda içeriği gizle'**
+  String get hideNotificationContent;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows uyarısında yalnız uygulama adı görünür'**
+  String get hideNotificationContentHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows açılınca başlat'**
+  String get startWithWindows;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pencere açılmadan, saatin yanında başlar'**
+  String get startWithWindowsHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir telefonun Bildirimler bölümünden bildirimleri açın'**
+  String get startWithWindowsNeedsMirror;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim paylaşımı'**
+  String get allowNotifications;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunu isteyen eşleşmiş bilgisayarlar bu telefonun bildirimlerini görür ve kapatabilir. Mesaj ve banka bildirimlerinin içeriği de görünür'**
+  String get allowNotificationsHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Android bildirim erişimi gerekli'**
+  String get notificationAccessNeeded;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılan ekranda Uzaktan Kontrol\'e izin verin. Android \"Kısıtlanmış ayar\" derse uygulama bilgisi ekranındaki üç nokta menüsünden kısıtlı ayarlara izin verin'**
+  String get notificationAccessNeededHint;
+
+  /// Bildirimler (Faz 12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimi gönderilen uygulamalar'**
+  String get notificationAppsTitle;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
