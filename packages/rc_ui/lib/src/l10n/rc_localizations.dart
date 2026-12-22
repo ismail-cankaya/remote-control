@@ -5106,6 +5106,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın'**
   String get backupNoSpace;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefona gelen uyarılar'**
+  String get pcAlertsTitle;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Disk dolunca'**
+  String get pcAlertDisk;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'10 GB’tan ya da diskin %10’undan az yer kalınca'**
+  String get pcAlertDiskSubtitle;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pil azalınca'**
+  String get pcAlertBattery;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dizüstü şarjda değilken %20 ve %10’da'**
+  String get pcAlertBatterySubtitle;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki uygulamayı güncelleyin'**
+  String get pcAlertsOld;
+
+  /// Bilgisayar uyarıları (1.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin'**
+  String get pcAlertsNoPermission;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

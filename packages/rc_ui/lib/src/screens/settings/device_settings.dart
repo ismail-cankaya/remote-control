@@ -15,6 +15,7 @@ import '../client_name_dialog.dart';
 import '../panel/panel_common.dart';
 import 'address_dialog.dart';
 import 'look_settings.dart';
+import 'pc_alert_settings.dart';
 
 /// Ayarlar → Cihazlar. Dar yerleşimde önce cihaz seçilir; geniş yerleşimde cihazlar üstte
 /// düğme olarak durur ve biri hep açıktır.
@@ -178,6 +179,7 @@ class DeviceSettings extends ConsumerWidget {
             ),
           ],
         ),
+        PcAlertSettings(agent),
         SettingsGroup(
           children: [
             ActionRow(

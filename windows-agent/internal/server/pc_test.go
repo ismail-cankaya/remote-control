@@ -175,7 +175,8 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"notification.read": "unsupported",
 		"gamepad.control":   "unsupported",
 		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
-		"screen.view": "unsupported", "screen.control": "unsupported",
+		"alerts.watch": "unsupported",
+		"screen.view":  "unsupported", "screen.control": "unsupported",
 	}
 	for k, v := range want {
 		if cp[k] != v {

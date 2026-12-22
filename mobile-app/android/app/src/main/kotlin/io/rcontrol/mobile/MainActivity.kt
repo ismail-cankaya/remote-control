@@ -10,6 +10,7 @@ class MainActivity : FlutterActivity() {
     private var clipboard: ClipboardChannel? = null
     private var pcAudio: PcAudioChannel? = null
     private var backup: io.rcontrol.mobile.backup.PhotoBackupChannel? = null
+    private var alerts: io.rcontrol.mobile.alerts.PcAlertsChannel? = null
     private var visible = false
 
     override fun onStart() {
@@ -47,6 +48,7 @@ class MainActivity : FlutterActivity() {
         }
         pcAudio = PcAudioChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         backup = io.rcontrol.mobile.backup.PhotoBackupChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        alerts = io.rcontrol.mobile.alerts.PcAlertsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
@@ -63,6 +65,8 @@ class MainActivity : FlutterActivity() {
         pcAudio = null
         backup?.dispose()
         backup = null
+        alerts?.dispose()
+        alerts = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -70,6 +74,7 @@ class MainActivity : FlutterActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         bluetooth?.onPermissionResult()
         backup?.onPermissionResult(requestCode)
+        alerts?.onPermissionResult(requestCode)
         io.rcontrol.mobile.agent.PermissionWatcher.notifyChanged()
     }
 }

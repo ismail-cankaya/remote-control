@@ -1,12 +1,9 @@
 package io.rcontrol.agent.backup
 
+import io.rcontrol.agent.store.SealedList
+import io.rcontrol.agent.store.Sealer
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import java.io.File
-import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption.ATOMIC_MOVE
-import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 
 /** Otomatik yedeğin çalıştığı ağ: açıldığı anda bağlı olunan Wi-Fi'ın ağ geçidi ve öneki. */
 @Serializable
@@ -53,59 +50,12 @@ data class AutoBackupEntry(
         )
 }
 
-/** Dosyayı şifreleyip çözer (Android'de Keystore anahtarıyla). */
-interface Sealer {
-    fun seal(plain: ByteArray): ByteArray
-
-    /** Çözülemezse [java.security.GeneralSecurityException]. */
-    fun open(sealed: ByteArray): ByteArray
-}
-
-/** Otomatik yedek ayarları. Token içerdiğinden dosya şifrelidir; okunamazsa özellik kapalı sayılır. */
-class AutoBackupStore(private val file: File, private val sealer: Sealer) {
-    private val json = Json { ignoreUnknownKeys = true }
-
-    @Synchronized
-    fun list(): List<AutoBackupEntry> = try {
-        if (!file.exists()) emptyList() else json.decodeFromString(sealer.open(file.readBytes()).decodeToString())
-    } catch (_: IOException) {
-        emptyList()
-    } catch (_: java.security.GeneralSecurityException) {
-        emptyList()
-    } catch (_: IllegalArgumentException) { // bozuk JSON
-        emptyList()
-    }
-
-    fun get(deviceId: String): AutoBackupEntry? = list().firstOrNull { it.target.deviceId == deviceId }
-
-    @Synchronized
-    fun put(entry: AutoBackupEntry) = write(list().filter { it.target.deviceId != entry.target.deviceId } + entry)
-
-    @Synchronized
-    fun remove(deviceId: String) = write(list().filter { it.target.deviceId != deviceId })
-
-    /** Kayıt hâlâ varsa değiştirir; arada kapatılmışsa geri getirmez. */
-    @Synchronized
-    fun update(deviceId: String, change: (AutoBackupEntry) -> AutoBackupEntry) {
-        get(deviceId)?.let { put(change(it)) }
-    }
-
+/** Otomatik yedek ayarları; okunamazsa özellik kapalı sayılır. */
+class AutoBackupStore(file: File, sealer: Sealer) :
+    SealedList<AutoBackupEntry>(file, sealer, AutoBackupEntry.serializer(), { it.target.deviceId }) {
     /** Eşleşmeleri kumandayla eşitler: listede olmayan cihazın yedeği ve token'ı silinir. */
-    @Synchronized
     fun sync(paired: List<BackupTarget>) {
-        val old = list()
         val byId = paired.associateBy { it.deviceId }
-        val next = old.mapNotNull { e -> byId[e.target.deviceId]?.let(e::refreshed) }
-        if (next != old) write(next)
-    }
-
-    private fun write(entries: List<AutoBackupEntry>) {
-        if (entries.isEmpty()) {
-            file.delete()
-            return
-        }
-        val tmp = File(file.path + ".tmp")
-        tmp.writeBytes(sealer.seal(json.encodeToString(entries).encodeToByteArray()))
-        Files.move(tmp.toPath(), file.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
+        rewrite { e -> byId[e.target.deviceId]?.let(e::refreshed) }
     }
 }

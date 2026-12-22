@@ -37,6 +37,34 @@ func battery() *Battery {
 	return &Battery{Percent: int(s.BatteryLifePercent), Charging: s.BatteryFlag&batteryFlagCharging != 0}
 }
 
+// Power anlık pil durumudur; pil yoksa nil.
+func Power() *Battery { return battery() }
+
+// FixedDisks yalnız sabit disklerdir: takılan bellekler, CD ve bağlı görüntüler "dolu" uyarısı vermesin.
+func FixedDisks() []Disk {
+	var out []Disk
+	mask, err := windows.GetLogicalDrives()
+	if err != nil {
+		return nil
+	}
+	for i := range 26 {
+		if mask&(1<<i) == 0 {
+			continue
+		}
+		mount := string(rune('A'+i)) + ":"
+		root, _ := windows.UTF16PtrFromString(mount + `\`)
+		if windows.GetDriveType(root) != windows.DRIVE_FIXED {
+			continue
+		}
+		var free, total uint64
+		if windows.GetDiskFreeSpaceEx(root, nil, &total, &free) != nil || total == 0 {
+			continue
+		}
+		out = append(out, Disk{Mount: mount, Label: volumeLabel(mount), TotalBytes: total, FreeBytes: free})
+	}
+	return out
+}
+
 func volumeLabel(mount string) string {
 	root, err := windows.UTF16PtrFromString(mount + `\`)
 	if err != nil {

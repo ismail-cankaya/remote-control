@@ -53,6 +53,9 @@ type ControlDeps struct {
 	// Audio, bilgisayarın sesini veren /audio/ yoludur (ADR-0047); nil → audio.stream "unsupported".
 	Audio http.Handler
 
+	// Alerts, uyarıları veren /alerts yoludur (ADR-0050); nil → alerts.watch "unsupported".
+	Alerts http.Handler
+
 	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
 	AllowClipboard func() bool
 
@@ -98,6 +101,9 @@ func (s *ControlServer) Handler() http.Handler {
 	}
 	if s.d.Audio != nil {
 		mux.Handle("/audio/", s.d.Audio)
+	}
+	if s.d.Alerts != nil {
+		mux.Handle("/alerts", s.d.Alerts)
 	}
 	return mux
 }

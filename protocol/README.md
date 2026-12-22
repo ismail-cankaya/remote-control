@@ -672,3 +672,20 @@ Vektörler: `vectors/gamepad.json`.
 - PC'de izin sorulursa yanıt en çok 65 saniye bekler. Reddedildi ya da süre doldu → `403` (`permission_denied`); aynı cihaz 30 saniye sormadan `403` alır.
 - Açık oturum yok → `503`; üç cihaz dinliyor → `429`; bilinmeyen `quality` → `400`.
 - Aynı kumandanın yeni isteği eskisinin yerine geçer.
+
+## 13. Uyarılar (`/alerts`, HTTPS, Windows, 1.9.0)
+
+[ADR-0050](../docs/adr/0050-pc-alerts.md). Yetenek `alerts.watch`. Kimlik `/files` ile aynıdır (`Authorization: Bearer <token>`).
+
+`GET /alerts?epoch=<e>&after=<n>&kinds=disk,battery&wait=<saniye>` → uyarı varsa hemen, yoksa çıkınca ya da `wait` (en çok 240) dolunca:
+
+```json
+{ "epoch": "9f3c…", "last": 12, "alerts": [
+  { "id": 12, "kind": "disk", "at": "2026-12-23T10:00:00Z", "mount": "C:", "label": "Windows", "freeBytes": 5000000000 },
+  { "id": 11, "kind": "battery", "at": "2026-12-23T09:50:00Z", "percent": 19 } ] }
+```
+
+- Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
+- Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.
+- Kumanda başına tek istek bekler; yenisi eskisini boş yanıtla bitirir.
+- `401`: eşleşme yok. `404`: ajan uyarı vermiyor.

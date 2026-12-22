@@ -19,6 +19,7 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
+	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/audio"
 	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/discovery"
@@ -183,6 +184,16 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}
 		m := session.NewManager(session.WindowsPlatform{}, opt.HelperExe, log, nil)
 		deps.Session = m
+		al := alerts.New(alerts.Options{
+			Auth: func(tok string) (string, bool) {
+				d, ok := st.FindByToken(tok)
+				return d.ClientID, ok
+			},
+			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, Log: log,
+		})
+		deps.Alerts = al
+		bg.Add(1)
+		go func() { defer bg.Done(); al.Run(runCtx) }()
 		deps.Audio = audio.New(audio.Options{
 			Auth: func(tok string) (string, string, bool) {
 				d, ok := st.FindByToken(tok)

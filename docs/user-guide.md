@@ -177,6 +177,10 @@ Aynı bölümdeki **Ev ağında kendiliğinden yedekle**, evdeyken açıldığı
 
 **Videolar da yedeklensin** videoları da ekler. Yedek yarım kaldıysa **sürdür** düğmesi kaldığı yerden devam eder. **Yedekleme geçmişi** neyin ne zaman, hangi klasöre kopyalandığını gösterir.
 
+### Bilgisayar uyarıları
+
+Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Telefona gelen uyarılar** bölümünden **Disk dolunca** ve **Pil azalınca** seçeneklerini ayrı ayrı açabilirsiniz. Açıkken telefonda sessiz bir **Bilgisayar uyarıları açık** bildirimi durur; uygulama kapalı olsa da uyarılar gelir.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

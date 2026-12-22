@@ -1,0 +1,260 @@
+// Package alerts, bilgisayarın uyarılarını (dolan disk, azalan pil) kumandaya uzun
+// yoklamayla verir: GET /alerts (protocol/README.md §13, ADR-0050).
+package alerts
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"log/slog"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/sysinfo"
+)
+
+// Uyarı türleri.
+const (
+	KindDisk    = "disk"
+	KindBattery = "battery"
+)
+
+const (
+	checkEvery = time.Minute
+	// idleAfter süresince kimse yoklamazsa disk ve pile bakılmaz.
+	idleAfter = 15 * time.Minute
+	maxWait   = 4 * time.Minute
+	keep      = 50
+	keepFor   = 24 * time.Hour
+	// diskFloor, büyük disklerde "az yer" sınırıdır; küçük disklerde sınır %10'dur.
+	diskFloor = 10 << 30
+)
+
+// batteryLevels, pil boşalırken uyarı verilen yüzdelerdir.
+var batteryLevels = []int{20, 10}
+
+// Alert tek uyarıdır; kullanılmayan alanlar gönderilmez.
+type Alert struct {
+	ID      uint64    `json:"id"`
+	Kind    string    `json:"kind"`
+	At      time.Time `json:"at"`
+	Mount   string    `json:"mount,omitempty"`
+	Label   string    `json:"label,omitempty"`
+	Free    uint64    `json:"freeBytes,omitempty"`
+	Percent int       `json:"percent,omitempty"`
+}
+
+// Options, bağımlılıklardır.
+type Options struct {
+	// Auth eşleştirme token'ını kumanda kimliğine çevirir.
+	Auth    func(token string) (clientID string, ok bool)
+	Disks   func() []sysinfo.Disk
+	Battery func() *sysinfo.Battery
+	Now     func() time.Time
+	Log     *slog.Logger
+}
+
+// Hub uyarıları üretir, son bir günü bellekte tutar ve bekleyen kumandalara verir.
+type Hub struct {
+	o Options
+	// epoch, ajanın her başlayışında değişir: numaralar baştan başladığını kumanda böyle anlar.
+	epoch string
+	poke  chan struct{}
+
+	mu       sync.Mutex
+	last     uint64
+	list     []Alert
+	changed  chan struct{} // yeni uyarıda kapanır ve yenilenir
+	lastPoll time.Time
+	waiting  map[string]*waiter
+	lowDisks map[string]bool
+	// batteryAt, pil boşalırken uyarısı verilen son düzeydir; 0: yok.
+	batteryAt int
+}
+
+type waiter struct{ cancel context.CancelFunc }
+
+// New uyarı merkezini kurar.
+func New(o Options) *Hub {
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	b := make([]byte, 8)
+	_, _ = rand.Read(b)
+	return &Hub{
+		o: o, epoch: hex.EncodeToString(b), poke: make(chan struct{}, 1), changed: make(chan struct{}),
+		waiting: map[string]*waiter{}, lowDisks: map[string]bool{},
+	}
+}
+
+// Run, ctx bitene dek dakikada bir denetler.
+func (h *Hub) Run(ctx context.Context) {
+	t := time.NewTicker(checkEvery)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		case <-h.poke:
+		}
+		h.mu.Lock()
+		idle := h.o.Now().Sub(h.lastPoll) > idleAfter
+		h.mu.Unlock()
+		if !idle {
+			h.check()
+		}
+	}
+}
+
+func (h *Hub) check() {
+	disks, bat := h.o.Disks(), h.o.Battery()
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, d := range disks {
+		limit := min(d.TotalBytes/10, diskFloor)
+		switch {
+		case d.FreeBytes < limit && !h.lowDisks[d.Mount]:
+			h.lowDisks[d.Mount] = true
+			h.add(Alert{Kind: KindDisk, Mount: d.Mount, Label: d.Label, Free: d.FreeBytes})
+		case d.FreeBytes > limit+limit/5: // sınırda gidip gelirken yinelenmesin
+			delete(h.lowDisks, d.Mount)
+		}
+	}
+	if bat == nil {
+		return
+	}
+	if bat.Charging || bat.Percent > batteryLevels[0]+5 {
+		h.batteryAt = 0
+		return
+	}
+	for i := len(batteryLevels) - 1; i >= 0; i-- { // en düşük düzey önce
+		l := batteryLevels[i]
+		if bat.Percent <= l {
+			if h.batteryAt == 0 || l < h.batteryAt {
+				h.batteryAt = l
+				h.add(Alert{Kind: KindBattery, Percent: bat.Percent})
+			}
+			return
+		}
+	}
+}
+
+// add h.mu altında çağrılır.
+func (h *Hub) add(a Alert) {
+	h.last++
+	a.ID, a.At = h.last, h.o.Now().UTC().Truncate(time.Second)
+	h.list = append(h.list, a)
+	if len(h.list) > keep {
+		h.list = slices.Delete(h.list, 0, len(h.list)-keep)
+	}
+	close(h.changed)
+	h.changed = make(chan struct{})
+}
+
+// since h.mu altında çağrılır.
+func (h *Hub) since(after uint64, kinds []string) []Alert {
+	out := []Alert{}
+	for _, a := range h.list {
+		if a.ID > after && slices.Contains(kinds, a.Kind) && h.o.Now().Sub(a.At) < keepFor {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+func writeErr(w http.ResponseWriter, status int, code, msg string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"code": code, "message": msg})
+}
+
+// ServeHTTP GET /alerts?epoch=&after=&kinds=disk,battery&wait=240
+func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	var client string
+	if ok && tok != "" {
+		client, ok = h.o.Auth(tok)
+	}
+	if !ok || tok == "" {
+		writeErr(w, http.StatusUnauthorized, protocol.CodeUnauthorized, "Eşleşme gerekli")
+		return
+	}
+	if r.Method != http.MethodGet {
+		writeErr(w, http.StatusMethodNotAllowed, protocol.CodeInvalidParams, "Desteklenmeyen yöntem")
+		return
+	}
+	q := r.URL.Query()
+	after, _ := strconv.ParseUint(q.Get("after"), 10, 64)
+	if q.Get("epoch") != h.epoch {
+		after = 0
+	}
+	secs, err := strconv.Atoi(q.Get("wait"))
+	if err != nil || secs < 0 {
+		writeErr(w, http.StatusBadRequest, protocol.CodeInvalidParams, "Geçersiz wait")
+		return
+	}
+	wait := min(time.Duration(min(secs, 3600))*time.Second, maxWait)
+	kinds := strings.Split(q.Get("kinds"), ",")
+
+	// Kumanda başına tek bekleyen: ağ değişince eskisi asılı kalmasın.
+	ctx, cancel := context.WithTimeout(r.Context(), wait)
+	defer cancel()
+	h.mu.Lock()
+	if old := h.waiting[client]; old != nil {
+		old.cancel()
+	}
+	me := &waiter{cancel}
+	h.waiting[client] = me
+	first := h.o.Now().Sub(h.lastPoll) > idleAfter
+	h.lastPoll = h.o.Now()
+	h.mu.Unlock()
+	defer func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if h.waiting[client] == me {
+			delete(h.waiting, client)
+		}
+	}()
+	if first {
+		select {
+		case h.poke <- struct{}{}:
+		default:
+		}
+	}
+
+	var out []Alert
+	var last uint64
+	for {
+		h.mu.Lock()
+		out, last = h.since(after, kinds), h.last
+		ch := h.changed
+		h.lastPoll = h.o.Now()
+		h.mu.Unlock()
+		if len(out) > 0 {
+			break
+		}
+		select {
+		case <-ch:
+			continue
+		case <-ctx.Done():
+		}
+		break
+	}
+	if r.Context().Err() != nil {
+		return
+	}
+	// Beklerken eşleştirme kaldırılmış olabilir.
+	if _, ok := h.o.Auth(tok); !ok {
+		writeErr(w, http.StatusUnauthorized, protocol.CodeUnauthorized, "Eşleşme gerekli")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]any{"epoch": h.epoch, "last": last, "alerts": out})
+}

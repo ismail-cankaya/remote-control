@@ -387,3 +387,4 @@
 | 2026-12-23 | 1.7.1 | Sunum işaretçisi: `pointer.*` (`helper/pointer.go`, `pointer_windows.go`) |
 | 2026-12-23 | 1.8.0 | Yedekleme için yükleme ekleri: `parents`, `modified`, `Existing-*` (`transfer/upload.go`, `fsops.EnsureParent`) |
 | 2026-12-23 | 1.8.2 | Yüklemeden önce boş yer denetimi (`HEAD …&size=`) |
+| 2026-12-23 | 1.9.0 | Uyarılar: `alerts` paketi, `GET /alerts` |

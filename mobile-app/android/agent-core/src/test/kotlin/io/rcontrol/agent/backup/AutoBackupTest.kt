@@ -1,5 +1,6 @@
 package io.rcontrol.agent.backup
 
+import io.rcontrol.agent.store.Sealer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

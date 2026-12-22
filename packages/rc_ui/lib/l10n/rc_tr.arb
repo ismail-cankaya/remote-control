@@ -2234,5 +2234,19 @@
   "backupHistoryEmpty": "Bu bilgisayara henüz bir şey yedeklenmedi",
   "@backupHistoryEmpty": {"description": "Fotoğraf yedeği (1.8.2)"},
   "backupNoSpace": "Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın",
-  "@backupNoSpace": {"description": "Fotoğraf yedeği (1.8.2)"}
+  "@backupNoSpace": {"description": "Fotoğraf yedeği (1.8.2)"},
+  "pcAlertsTitle": "Telefona gelen uyarılar",
+  "@pcAlertsTitle": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertDisk": "Disk dolunca",
+  "@pcAlertDisk": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertDiskSubtitle": "10 GB’tan ya da diskin %10’undan az yer kalınca",
+  "@pcAlertDiskSubtitle": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertBattery": "Pil azalınca",
+  "@pcAlertBattery": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertBatterySubtitle": "Dizüstü şarjda değilken %20 ve %10’da",
+  "@pcAlertBatterySubtitle": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertsOld": "Bilgisayardaki uygulamayı güncelleyin",
+  "@pcAlertsOld": {"description": "Bilgisayar uyarıları (1.9)"},
+  "pcAlertsNoPermission": "Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin",
+  "@pcAlertsNoPermission": {"description": "Bilgisayar uyarıları (1.9)"}
 }

@@ -96,7 +96,8 @@ func (s *ControlServer) capabilities() map[string]any {
 			"clipboard.read": clip, "clipboard.write": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
-			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
+			"alerts.watch": avail(s.d.Alerts != nil),
+			"screen.view":  avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
 		},
 		"session": map[string]any{"active": h != nil, "user": user},

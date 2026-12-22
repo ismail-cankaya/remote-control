@@ -2880,4 +2880,27 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get backupNoSpace =>
       'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın';
+
+  @override
+  String get pcAlertsTitle => 'Telefona gelen uyarılar';
+
+  @override
+  String get pcAlertDisk => 'Disk dolunca';
+
+  @override
+  String get pcAlertDiskSubtitle =>
+      '10 GB’tan ya da diskin %10’undan az yer kalınca';
+
+  @override
+  String get pcAlertBattery => 'Pil azalınca';
+
+  @override
+  String get pcAlertBatterySubtitle => 'Dizüstü şarjda değilken %20 ve %10’da';
+
+  @override
+  String get pcAlertsOld => 'Bilgisayardaki uygulamayı güncelleyin';
+
+  @override
+  String get pcAlertsNoPermission =>
+      'Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin';
 }

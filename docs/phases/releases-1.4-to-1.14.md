@@ -27,7 +27,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ✅ |
 | 1.8.1 | Yenileri ev ağında otomatik | aynı | ✅ |
 | 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ✅ |
-| 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ⏳ |
+| 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ✅ |
 | 1.9.1 | Biten iş bildirimi | aynı | ⏳ |
 | 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ⏳ |
 | 1.10.1 | Bildirimin diğer düğmeleri | aynı | ⏳ |
@@ -98,3 +98,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 ### 1.8.2
 - [ ] **Videolar da yedeklensin** açılınca videolar listeye giriyor; büyük bir video giderken Wi-Fi'ı kapatıp açınca ya da **sürdür** deyince baştan başlamıyor.
 - [ ] **Yedekleme geçmişi** kopyalananları günüyle ve bilgisayardaki yoluyla gösteriyor.
+
+### 1.9.0
+- [ ] Ayarlar → Cihazlar → bilgisayar → **Telefona gelen uyarılar**: açınca sessiz bildirim çıkıyor, hepsi kapanınca gidiyor.
+- [ ] Dizüstü şarjdan çekiliyken %20'ye inince (uygulama kapalıyken de) telefona bildirim geliyor.
