@@ -41,6 +41,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0035](0035-pc-to-pc-keyboard-capture-and-pointer.md) | PC'den PC'ye kontrol: klavye yakalama, imleç ve tam ekran | Kabul | Kullanıcı |
 | [0036](0036-ui-navigation-and-theming.md) | Arayüz gezinmesi, temalar ve kumanda tercihleri | Kabul | Kullanıcı |
 | [0037](0037-apps-menu.md) | Uygulamalar menüsü: açma, pencereler arası geçiş, kapatma | Kabul | Kullanıcı |
-| [0038](0038-clipboard-sharing.md) | Pano paylaşımı: elle, yalnız metin, iki yön | Önerildi | Kullanıcı (bekliyor) |
+| [0038](0038-clipboard-sharing.md) | Pano paylaşımı: elle, yalnız metin, iki yön | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

@@ -1,8 +1,8 @@
 # ADR-0038: Pano paylaşımı (cihazlar arasında kopyala ve yapıştır)
 
-- **Durum:** Önerildi — kullanıcı onayı bekliyor
+- **Durum:** Kabul (kullanıcı, 2026-12-22)
 - **Tarih:** 2026-12-22
-- **Karar veren:** Kullanıcı (bekliyor)
+- **Karar veren:** Kullanıcı
 
 ## Bağlam
 Kullanıcı Faz 11 için pano paylaşımını seçti. Beklenen: telefonda kopyalananı bilgisayara yapıştırmak, tersi de olmak üzere.

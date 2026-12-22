@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-11-clipboard-sharing` (temel: `phase-10-apps-menu` = `2decb43`) |
-| **Durum** | ⏳ Bekliyor — plan ve [ADR-0038](../adr/0038-clipboard-sharing.md) kullanıcı onayını bekliyor; kod yazılmadı |
+| **Durum** | 🚧 Devam ediyor — plan ve [ADR-0038](../adr/0038-clipboard-sharing.md) onaylandı (2026-12-22) |
 | **Projeler** | `windows-agent`, `mobile-app`, `desktop-app`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
@@ -22,13 +22,13 @@ Bir cihazda kopyalanan metni öbür cihazda yapıştırmak: telefon ↔ PC ve PC
 ## Kapsam Dışı
 Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android paylaşım ve metin seçme menüsü, telefonun panosunu PC'den okumak.
 
-## Karara Bağlanacaklar
+## Karara Bağlananlar
 | Konu | Öneri | Durum |
 |---|---|---|
-| Elle mi, kendiliğinden mi | Elle (ADR §1) | ⏳ Kullanıcı |
-| İçerik türü | Yalnız metin (ADR §3) | ⏳ Kullanıcı |
-| Hassas içerik | Sorarak aktar (ADR §4) | ⏳ Kullanıcı |
-| **Pano paylaşımı** anahtarının ilk hâli | Açık (ADR §6) | ⏳ Kullanıcı |
+| Elle mi, kendiliğinden mi | Elle (ADR §1) | ✅ Kabul |
+| İçerik türü | Yalnız metin (ADR §3) | ✅ Kabul |
+| Hassas içerik | Sorarak aktar (ADR §4) | ✅ Kabul |
+| **Pano paylaşımı** anahtarının ilk hâli | Açık (ADR §6) | ✅ Kabul |
 
 # Uygulama Planı
 
@@ -62,7 +62,7 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 ---
 
 ### Task 0: Hazırlık
-- [ ] **Step 1:** Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü); başlangıç doğrulaması yazılır. Commit `docs(phase-11): faz başladı`
+- [x] **Step 1:** Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü); başlangıç doğrulaması yazılır. Commit `docs(phase-11): faz başladı`
 
 ### Task 1: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md` (§5, §5.2, §5.3, §8 ve yeni pano bölümü), `protocol/vectors/`, `packages/rc_core/lib/src/client/`; Test `rc_core/test/client/`
@@ -112,5 +112,6 @@ Bulut ortamı bunları göstermez:
 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı. Android kısıtları ve Windows pano işaretleri resmî belgelerden okundu; Windows sayfaları ağ izni nedeniyle belgelerin GitHub kaynağından okundu.
+- **2026-12-22 — Plan onaylandı ve faz başladı.** Kullanıcı: "Onaylıyorum, başla" (dört öneriyle). Başlangıç: Faz 10 sonundaki doğrulama (`2decb43`).
 
 ## Gözden Geçirme
