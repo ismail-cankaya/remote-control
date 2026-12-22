@@ -87,6 +87,31 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
+  testWidgets('bildirimin diğer düğmesine basılır', (t) async {
+    final s = phone()
+      ..phoneNotifications = [
+        note(
+          'k',
+          actions: const [
+            NotificationAction(1, 'Yanıtla', reply: true),
+            NotificationAction(2, 'Okundu olarak işaretle'),
+          ],
+        ),
+      ];
+    final c = await open(t, FakeGateway(sessions: [s]));
+    await openPage(t, c);
+    await t.tap(find.text('Okundu olarak işaretle'));
+    await settle(t);
+    expect(s.calls.last, 'action:k:Okundu olarak işaretle:null');
+    expect(find.textContaining('Telefonda yapıldı'), findsOneWidget);
+    s.notificationsError = const RcRemoteException('unavailable', 'kilitli', {
+      'reason': 'locked',
+    });
+    await t.tap(find.text('Okundu olarak işaretle'));
+    await settle(t);
+    expect(find.textContaining('kilidini açın'), findsOneWidget);
+  });
+
   testWidgets('kapalıyken bağlanılmaz, simge yok; cihaz sayfası da istemez', (
     t,
   ) async {

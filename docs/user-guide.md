@@ -187,6 +187,8 @@ Uzun süren bir iş için **Uygulamalar → İşlemler** listesinde işlemin yan
 
 Telefonda **Ayarlar → Erişim → Bilgisayardan yanıt** açıkken, bilgisayardaki **Bildirimler** sayfasında mesaj bildirimlerinin altında yanıt düğmesi çıkar. Yazdığınızı telefondaki mesaj uygulaması gönderir.
 
+Aynı ayar açıkken "Okundu olarak işaretle", "Arşivle" gibi diğer bildirim düğmelerine de bilgisayardan basabilirsiniz.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

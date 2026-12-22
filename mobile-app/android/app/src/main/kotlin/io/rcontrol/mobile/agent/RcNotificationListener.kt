@@ -93,8 +93,15 @@ class RcNotificationListener : NotificationListenerService() {
             category = n.category,
             alertOnce = has(Notification.FLAG_ONLY_ALERT_ONCE),
             actions = n.actions.orEmpty().mapIndexedNotNull { i, a ->
-                if (a.actionIntent == null || freeForm(a) == null) null
-                else PhoneAction(i, a.title?.toString().orEmpty(), reply = true)
+                val reply = freeForm(a) != null
+                when {
+                    a.actionIntent == null || a.isContextual -> null
+                    // Metin ister ama serbest yazı almaz (yalnız hazır seçenekler).
+                    !reply && !a.remoteInputs.isNullOrEmpty() -> null
+                    // Telefonda ekran açar; bilgisayardan basmanın yararı yok.
+                    !reply && Build.VERSION.SDK_INT >= 31 && a.actionIntent.isActivity -> null
+                    else -> PhoneAction(i, a.title?.toString().orEmpty(), reply)
+                }
             },
         )
     }

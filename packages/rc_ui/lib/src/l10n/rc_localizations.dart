@@ -5182,13 +5182,13 @@ abstract class RcLocalizations {
   /// Bildirime yanıt (1.10)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardan yanıt'**
+  /// **'Bilgisayardan yanıt ve düğmeler'**
   String get allowReply;
 
   /// Bildirime yanıt (1.10)
   ///
   /// In tr, this message translates to:
-  /// **'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir'**
+  /// **'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir ve bildirimin düğmelerine basabilir'**
   String get allowReplyHint;
 
   /// Bildirime yanıt (1.10)
@@ -5230,7 +5230,7 @@ abstract class RcLocalizations {
   /// Bildirime yanıt (1.10)
   ///
   /// In tr, this message translates to:
-  /// **'Telefonda Ayarlar → Erişim’den bilgisayardan yanıtı açın'**
+  /// **'Telefonda Ayarlar → Erişim’den bilgisayardan yanıt ve düğmeleri açın'**
   String get replyNotAllowed;
 }
 

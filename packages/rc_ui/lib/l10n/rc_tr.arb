@@ -2259,9 +2259,9 @@
   "@processUnwatch": {"description": "Biten iş bildirimi (1.9.1)"},
   "processWatched": "{name} bitince bildirim gelecek",
   "@processWatched": {"description": "Biten iş bildirimi (1.9.1)", "placeholders": {"name": {"type": "String"}}},
-  "allowReply": "Bilgisayardan yanıt",
+  "allowReply": "Bilgisayardan yanıt ve düğmeler",
   "@allowReply": {"description": "Bildirime yanıt (1.10)"},
-  "allowReplyHint": "Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir",
+  "allowReplyHint": "Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir ve bildirimin düğmelerine basabilir",
   "@allowReplyHint": {"description": "Bildirime yanıt (1.10)"},
   "replyHint": "{name} için yanıt",
   "@replyHint": {"description": "Bildirime yanıt (1.10)", "placeholders": {"name": {"type": "String"}}},
@@ -2275,6 +2275,6 @@
   "@notificationChanged": {"description": "Bildirime yanıt (1.10)"},
   "notificationLocked": "Bu düğme için telefonun kilidini açın",
   "@notificationLocked": {"description": "Bildirime yanıt (1.10)"},
-  "replyNotAllowed": "Telefonda Ayarlar → Erişim’den bilgisayardan yanıtı açın",
+  "replyNotAllowed": "Telefonda Ayarlar → Erişim’den bilgisayardan yanıt ve düğmeleri açın",
   "@replyNotAllowed": {"description": "Bildirime yanıt (1.10)"}
 }

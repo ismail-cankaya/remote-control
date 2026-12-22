@@ -8,7 +8,7 @@
 ADR-0039 yanıtı sonraya bırakmıştı: düğmeler uygulamadan uygulamaya değişir ve yanlış kişiye yanıt riski vardır.
 
 ## Karar
-1. **Ayrı izin:** telefonda **Bilgisayardan yanıt** anahtarı, varsayılan kapalı. Bildirimleri görmek yanıt verme hakkı vermez. Kapalıyken düğmeler bilgisayara hiç gitmez ve istek reddedilir.
+1. **Ayrı izin:** telefonda **Bilgisayardan yanıt ve düğmeler** anahtarı, varsayılan kapalı. Bildirimleri görmek yanıt verme hakkı vermez. Kapalıyken düğmeler bilgisayara hiç gitmez ve istek reddedilir.
 2. **Uygulamanın kendi yanıt düğmesi kullanılır** (`RemoteInput`); mesajı WhatsApp gibi uygulama kendisi gönderir. Yanıt düğmesi olmayan bildirime yanıt verilemez.
 3. **Yanlış kişiye gitmemesi için** kumanda, gördüğü bildirimin kimliğini, başlığını ve düğmenin adını gönderir. Biri değişmişse telefon göndermez, bilgisayarda yazılan metin durur.
 4. Uygulama kilitliyken kullanılamaz dediği düğmeyi (`isAuthenticationRequired`) telefon kilitliyken çalıştırmaz.

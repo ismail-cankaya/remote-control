@@ -114,6 +114,8 @@ class _NotificationCardState extends ConsumerState<_NotificationCard> {
   }) async {
     final l10n = RcLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // Yeni sonuç öncekinin iletisini beklemesin.
+    messenger.removeCurrentSnackBar();
     setState(() => _busy = true);
     try {
       await ref

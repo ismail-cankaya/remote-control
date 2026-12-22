@@ -2923,11 +2923,11 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
-  String get allowReply => 'Bilgisayardan yanıt';
+  String get allowReply => 'Bilgisayardan yanıt ve düğmeler';
 
   @override
   String get allowReplyHint =>
-      'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir';
+      'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir ve bildirimin düğmelerine basabilir';
 
   @override
   String replyHint(String name) {
@@ -2956,5 +2956,5 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get replyNotAllowed =>
-      'Telefonda Ayarlar → Erişim’den bilgisayardan yanıtı açın';
+      'Telefonda Ayarlar → Erişim’den bilgisayardan yanıt ve düğmeleri açın';
 }
