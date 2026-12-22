@@ -52,6 +52,9 @@ class Win32Window {
   // If true, closing this window will quit the application.
   void SetQuitOnClose(bool quit_on_close);
 
+  // Bulunduğu monitöre kenarlıksız yayar ya da önceki yer ve stiline döndürür.
+  void SetFullscreen(bool on);
+
   // Return a RECT representing the bounds of the current client area.
   RECT GetClientArea();
 
@@ -97,6 +100,11 @@ class Win32Window {
 
   // window handle for hosted content.
   HWND child_content_ = nullptr;
+
+  // Tam ekrandan dönüş için saklananlar.
+  bool fullscreen_ = false;
+  LONG_PTR windowed_style_ = 0;
+  WINDOWPLACEMENT windowed_placement_ = {sizeof(WINDOWPLACEMENT)};
 };
 
 #endif  // RUNNER_WIN32_WINDOW_H_

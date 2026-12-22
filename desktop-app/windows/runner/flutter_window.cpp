@@ -1,6 +1,11 @@
 #include "flutter_window.h"
 
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
+#include <utility>
+#include <variant>
+#include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -27,6 +32,15 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
+  shell_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "rc/desktop_shell",
+          &flutter::StandardMethodCodec::GetInstance());
+  shell_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        OnShellCall(call, std::move(result));
+      });
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
   });
@@ -39,7 +53,66 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
+void FlutterWindow::OnShellCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  using flutter::EncodableList;
+  using flutter::EncodableMap;
+  using flutter::EncodableValue;
+  const auto* args = std::get_if<EncodableMap>(call.arguments());
+  const auto arg = [args](const char* name) -> const EncodableValue* {
+    if (args == nullptr) return nullptr;
+    const auto it = args->find(EncodableValue(name));
+    return it == args->end() ? nullptr : &it->second;
+  };
+
+  if (call.method_name() == "startCapture") {
+    const EncodableValue* codes = arg("codes");
+    const auto* list =
+        codes == nullptr ? nullptr : std::get_if<EncodableList>(codes);
+    if (list == nullptr) {
+      result->Error("bad_args", "codes gerekli");
+      return;
+    }
+    std::vector<uint16_t> keys;
+    for (const EncodableValue& v : *list) {
+      if (const auto* code = std::get_if<int32_t>(&v)) {
+        keys.push_back(static_cast<uint16_t>(*code));
+      }
+    }
+    // Pencere bu arada arkaya düştüyse WM_ACTIVATE kaçmış olur: başlatma.
+    capturing_ = ::GetForegroundWindow() == GetHandle() &&
+                 keyboard_hook_.Start(GetHandle(), std::move(keys));
+    result->Success(EncodableValue(capturing_));
+  } else if (call.method_name() == "stopCapture") {
+    capturing_ = false;
+    keyboard_hook_.Stop();
+    result->Success();
+  } else if (call.method_name() == "setFullscreen") {
+    const EncodableValue* on = arg("on");
+    const bool* value = on == nullptr ? nullptr : std::get_if<bool>(on);
+    if (value == nullptr) {
+      result->Error("bad_args", "on gerekli");
+      return;
+    }
+    SetFullscreen(*value);
+    result->Success();
+  } else {
+    result->NotImplemented();
+  }
+}
+
+void FlutterWindow::DeactivateCapture() {
+  if (!capturing_) return;
+  capturing_ = false;
+  keyboard_hook_.Stop();
+  if (shell_channel_) shell_channel_->InvokeMethod("deactivated", nullptr);
+}
+
 void FlutterWindow::OnDestroy() {
+  capturing_ = false;
+  keyboard_hook_.Stop();
+  shell_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -51,6 +124,27 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  switch (message) {
+    case WM_ACTIVATE:
+      if (LOWORD(wparam) == WA_INACTIVE) DeactivateCapture();
+      break;
+    case KeyboardHook::kDesktopSwitchMessage:
+      DeactivateCapture();
+      return 0;
+    case KeyboardHook::kKeyMessage:
+      if (capturing_ && shell_channel_) {
+        shell_channel_->InvokeMethod(
+            "key",
+            std::make_unique<flutter::EncodableValue>(flutter::EncodableMap{
+                {flutter::EncodableValue("code"),
+                 flutter::EncodableValue(static_cast<int32_t>(wparam))},
+                {flutter::EncodableValue("down"),
+                 flutter::EncodableValue(lparam != 0)},
+            }));
+      }
+      return 0;
+  }
+
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

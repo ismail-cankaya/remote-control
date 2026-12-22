@@ -249,6 +249,33 @@ void Win32Window::SetChildContent(HWND content) {
   SetFocus(child_content_);
 }
 
+void Win32Window::SetFullscreen(bool on) {
+  if (on == fullscreen_ || window_handle_ == nullptr) return;
+  if (on) {
+    MONITORINFO monitor = {sizeof(MONITORINFO)};
+    windowed_style_ = GetWindowLongPtr(window_handle_, GWL_STYLE);
+    if (!GetWindowPlacement(window_handle_, &windowed_placement_) ||
+        !GetMonitorInfo(
+            MonitorFromWindow(window_handle_, MONITOR_DEFAULTTONEAREST),
+            &monitor)) {
+      return;
+    }
+    fullscreen_ = true;
+    SetWindowLongPtr(window_handle_, GWL_STYLE,
+                     windowed_style_ & ~WS_OVERLAPPEDWINDOW);
+    const RECT& r = monitor.rcMonitor;
+    SetWindowPos(window_handle_, HWND_TOP, r.left, r.top, r.right - r.left,
+                 r.bottom - r.top, SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+    return;
+  }
+  fullscreen_ = false;
+  SetWindowLongPtr(window_handle_, GWL_STYLE, windowed_style_);
+  SetWindowPlacement(window_handle_, &windowed_placement_);
+  SetWindowPos(window_handle_, nullptr, 0, 0, 0, 0,
+               SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER |
+                   SWP_FRAMECHANGED);
+}
+
 RECT Win32Window::GetClientArea() {
   RECT frame;
   GetClientRect(window_handle_, &frame);

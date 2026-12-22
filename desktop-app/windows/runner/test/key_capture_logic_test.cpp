@@ -1,6 +1,7 @@
 // KeyCaptureLogic testleri; bağımlılıksız küçük koşucu. Hata varsa çıkış kodu 1.
 // cmake --build desktop-app/build/windows/x64 --config Release --target key_capture_logic_test
 #include "../key_capture_logic.h"
+#include "../keyboard_hook.h"
 
 #include <cstdio>
 
@@ -117,6 +118,24 @@ void SwallowedKeyUpIsSwallowedInOtherWindow() {
   CHECK(v.swallow && !v.forward);
 }
 
+// Gerçek kanca kurulur ve hemen kaldırılır. Pencere ön planda olmadığı için hiçbir tuş yutulmaz.
+void HookStartsAndStops() {
+  HWND window = ::CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0,
+                                  HWND_MESSAGE, nullptr, nullptr, nullptr);
+  CHECK(window != nullptr);
+  {
+    KeyboardHook hook;
+    CHECK(hook.Start(window, {kA}));
+    CHECK(hook.Start(window, {kA}));  // yeniden başlatma
+    KeyboardHook second;
+    CHECK(!second.Start(window, {kA}));
+    hook.Stop();
+    hook.Stop();
+    CHECK(second.Start(window, {kA}));
+  }
+  ::DestroyWindow(window);
+}
+
 }  // namespace
 
 int main() {
@@ -130,6 +149,7 @@ int main() {
   KeyHeldBeforeStartStaysLocal();
   OrphanUpPasses();
   SwallowedKeyUpIsSwallowedInOtherWindow();
+  HookStartsAndStops();
   std::printf(failures == 0 ? "tamam\n" : "%d hata\n", failures);
   return failures == 0 ? 0 : 1;
 }

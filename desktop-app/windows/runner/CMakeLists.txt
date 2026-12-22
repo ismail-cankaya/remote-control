@@ -45,7 +45,9 @@ add_dependencies(${BINARY_NAME} flutter_assemble)
 # cmake --build build/windows/x64 --config Release --target key_capture_logic_test
 add_executable(key_capture_logic_test EXCLUDE_FROM_ALL
   "key_capture_logic.cpp"
+  "keyboard_hook.cpp"
   "test/key_capture_logic_test.cpp"
 )
 apply_standard_settings(key_capture_logic_test)
 target_compile_options(key_capture_logic_test PRIVATE /utf-8)
+target_compile_definitions(key_capture_logic_test PRIVATE "NOMINMAX")

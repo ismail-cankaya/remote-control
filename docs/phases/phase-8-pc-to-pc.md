@@ -141,10 +141,10 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 - `final desktopShellProvider = Provider<DesktopShell?>((_) => null);` (`desktopOverrides` `WindowsDesktopShell` verir)
 - Kanal `rc/desktop_shell`: Dart → yerel `startCapture {codes}` → bool, `stopCapture`, `setFullscreen {on}`; yerel → Dart `key {code, down}`, `deactivated`
 
-- [ ] **Step 1:** Kırmızı Dart testleri (sahte kanal): metot adları ve parametreler; gelen `key`/`deactivated` akışlara düşer; kanal hatasında `startCapture` → `false`.
-- [ ] **Step 2:** Uygulama. `deactivated`: `WM_ACTIVATE` (inactive) ve `WM_APP + 2`; ikisinde de yerel taraf önce kancayı durdurur. Tam ekran: `WINDOWPLACEMENT` ve stil saklanır, `WS_OVERLAPPEDWINDOW` kaldırılır, pencere bulunduğu monitörün `rcMonitor`'una yayılır; çıkışta ikisi geri yüklenir; art arda aynı çağrı etkisizdir.
-- [ ] **Step 3:** `flutter test`, `flutter analyze`, `flutter build windows --release` → PASS.
-- [ ] **Step 4:** Commit `feat(desktop-app): klavye yakalama kanalı ve kenarlıksız tam ekran`
+- [x] **Step 1:** Kırmızı Dart testleri (sahte kanal): metot adları ve parametreler; gelen `key`/`deactivated` akışlara düşer; kanal hatasında `startCapture` → `false`.
+- [x] **Step 2:** Uygulama. `deactivated`: `WM_ACTIVATE` (inactive) ve `WM_APP + 2`; ikisinde de yerel taraf önce kancayı durdurur. Tam ekran: `WINDOWPLACEMENT` ve stil saklanır, `WS_OVERLAPPEDWINDOW` kaldırılır, pencere bulunduğu monitörün `rcMonitor`'una yayılır; çıkışta ikisi geri yüklenir; art arda aynı çağrı etkisizdir.
+- [x] **Step 3:** `flutter test`, `flutter analyze`, `flutter build windows --release` → PASS.
+- [x] **Step 4:** Commit `feat(desktop-app): klavye yakalama kanalı ve kenarlıksız tam ekran`
 
 ### Task 7: rc_ui — ekran görünümünde yakalama ve imleç
 **Files:** Modify `packages/rc_ui/lib/src/screen/screen_view_screen.dart`, ARB; Test `packages/rc_ui/test/screen_capture_test.dart` (sahte `DesktopShell`, `fakes.dart`)
