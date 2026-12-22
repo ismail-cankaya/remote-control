@@ -24,6 +24,8 @@ List<ShortcutPage> shortcutsOf(AppPrefs p, String deviceId) =>
 
 String shortcutLabel(RcLocalizations l, Shortcut s) => switch (s) {
   AppShortcut(:final name) => name,
+  KeyShortcut(:final keys, :final name) =>
+    name.isEmpty ? comboLabel(keys) : name,
   ActionShortcut(:final action) => switch (action) {
     ShortcutAction.playPause => l.mediaPlayPause,
     ShortcutAction.previous => l.mediaPrevious,
@@ -56,6 +58,8 @@ Future<void> runShortcut(
     switch (s) {
       case AppShortcut():
         break;
+      case KeyShortcut(:final keys):
+        await session.sendKeys(keys);
       case ActionShortcut(:final action):
         switch (action) {
           case ShortcutAction.playPause:
@@ -98,8 +102,15 @@ class ShortcutButton extends ConsumerWidget {
     final state = caps.of(shortcut.cap);
     final ok = state == CapabilityState.available;
     final c = RcColors.of(context);
+    final hint = switch (shortcut) {
+      _ when !ok => capabilityReason(l10n, state),
+      KeyShortcut(:final keys, :final name) when name.isNotEmpty => comboLabel(
+        keys,
+      ),
+      _ => '',
+    };
     return Tooltip(
-      message: ok ? '' : capabilityReason(l10n, state),
+      message: hint,
       child: FilledButton(
         style: FilledButton.styleFrom(
           backgroundColor: c.raised,
@@ -142,6 +153,7 @@ class ShortcutIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (shortcut) {
     AppShortcut(:final id) => AppIcon(deviceId: deviceId, appId: id, size: 28),
+    KeyShortcut() => const Icon(Icons.keyboard_outlined, size: 28),
     ActionShortcut(:final action) => Icon(switch (action) {
       ShortcutAction.playPause => Icons.play_arrow,
       ShortcutAction.previous => Icons.skip_previous,
@@ -241,6 +253,12 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
                       shortcut: list[i],
                     ),
                     title: Text(shortcutLabel(l10n, list[i])),
+                    subtitle: switch (list[i]) {
+                      KeyShortcut(:final keys, :final name)
+                          when name.isNotEmpty =>
+                        Text(comboLabel(keys)),
+                      _ => null,
+                    },
                     trailing: IconButton(
                       tooltip: l10n.shortcutRemove,
                       icon: const Icon(Icons.delete_outline),
@@ -272,7 +290,7 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
   }
 }
 
-enum _Kind { action, app }
+enum _Kind { action, keys, app }
 
 class _AddDialog extends ConsumerStatefulWidget {
   const _AddDialog({required this.deviceId, required this.caps});
@@ -285,13 +303,23 @@ class _AddDialog extends ConsumerStatefulWidget {
 
 class _AddDialogState extends ConsumerState<_AddDialog> {
   var _kind = _Kind.action;
+  final _mods = <String>{'ControlLeft'};
+  var _key = 'KeyC';
+  final _name = TextEditingController();
   var _query = '';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     void done(Shortcut s) => Navigator.pop(context, s);
     final hasApps = widget.caps.of(Cap.appLaunch) == CapabilityState.available;
+    final hasKeys = widget.caps.of(Cap.inputKeys) == CapabilityState.available;
     return AlertDialog(
       title: Text(l10n.shortcutAdd),
       content: SizedBox(
@@ -307,6 +335,11 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
                   value: _Kind.action,
                   label: Text(l10n.shortcutKindAction),
                 ),
+                if (hasKeys)
+                  ButtonSegment(
+                    value: _Kind.keys,
+                    label: Text(l10n.shortcutKindKeys),
+                  ),
                 if (hasApps)
                   ButtonSegment(
                     value: _Kind.app,
@@ -333,6 +366,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
                         ),
                   ],
                 ),
+                _Kind.keys => _keys(l10n),
                 _Kind.app => _apps(l10n, done),
               },
             ),
@@ -344,9 +378,58 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
+        if (_kind == _Kind.keys)
+          FilledButton(
+            // Üç değiştirici ve bir tuş: ajanın sınırı.
+            onPressed: _mods.length >= kMaxShortcutKeys
+                ? null
+                : () => done(
+                    KeyShortcut([
+                      for (final m in comboModifiers.keys)
+                        if (_mods.contains(m)) m,
+                      _key,
+                    ], _name.text.trim()),
+                  ),
+            child: Text(l10n.shortcutAdd),
+          ),
       ],
     );
   }
+
+  Widget _keys(RcLocalizations l10n) => ListView(
+    children: [
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final MapEntry(:key, :value) in comboModifiers.entries)
+            FilterChip(
+              label: Text(value),
+              selected: _mods.contains(key),
+              onSelected: (v) =>
+                  setState(() => v ? _mods.add(key) : _mods.remove(key)),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        initialValue: _key,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: l10n.shortcutKey),
+        items: [
+          for (final k in comboKeys)
+            DropdownMenuItem(value: k, child: Text(keyLabel(k))),
+        ],
+        onChanged: (v) => setState(() => _key = v!),
+      ),
+      const SizedBox(height: 12),
+      TextField(
+        controller: _name,
+        maxLength: 40,
+        decoration: InputDecoration(labelText: l10n.shortcutName),
+      ),
+      Text(l10n.shortcutKeysNote, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 
   Widget _apps(RcLocalizations l10n, void Function(Shortcut) done) {
     final apps = ref.watch(appsProvider(widget.deviceId));

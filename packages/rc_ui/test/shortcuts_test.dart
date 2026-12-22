@@ -39,6 +39,7 @@ void main() {
         'pc-1': [
           ShortcutPage([
             AppShortcut('id:word', 'Word'),
+            KeyShortcut(['ControlLeft', 'KeyC'], ''),
             ActionShortcut(ShortcutAction.lock),
           ], name: 'İş'),
         ],
@@ -53,6 +54,14 @@ void main() {
               {'action': 'format'},
               {'cmd': 'shutdown /s'},
               {'app': '', 'name': 'x'},
+              {
+                'keys': ['Power'],
+                'name': '',
+              },
+              {
+                'keys': ['KeyA', 'KeyA'],
+                'name': '',
+              },
               7,
               {'action': 'mute'},
             ],
@@ -127,5 +136,47 @@ void main() {
     await t.tap(find.text('Hazır düzene dön'));
     await settle(t);
     expect(store.last.shortcuts, isEmpty);
+  });
+
+  testWidgets('tuş birleşimi eklenir ve gönderilir', (t) async {
+    final c = withApps(caps());
+    final (s, store) = await open(
+      t,
+      capabilities: Capabilities(
+        states: {...c.states, Cap.inputKeys: CapabilityState.available},
+        sessionActive: true,
+        user: c.user,
+      ),
+    );
+    await t.tap(find.text('Düzenle'));
+    await settle(t);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Tuşlar'));
+    await settle(t);
+    await t.tap(find.widgetWithText(FilterChip, 'Shift'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'Düz yapıştır');
+    await t.tap(find.widgetWithText(FilledButton, 'Ekle').last);
+    await settle(t);
+    expect(find.text('Ctrl + Shift + C'), findsOneWidget);
+    expect(
+      store.last.shortcuts['pc-1']!.single.items.last,
+      const KeyShortcut(['ControlLeft', 'ShiftLeft', 'KeyC'], 'Düz yapıştır'),
+    );
+    await t.tap(find.text('Bitti'));
+    await settle(t);
+    await t.tap(find.text('Düz yapıştır'));
+    await settle(t);
+    expect(s.calls, contains('keys:ControlLeft+ShiftLeft+KeyC'));
+  });
+
+  testWidgets('eski ajanda tuş birleşimi seçeneği yok', (t) async {
+    await open(t);
+    await t.tap(find.text('Düzenle'));
+    await settle(t);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    expect(find.text('Tuşlar'), findsNothing);
   });
 }

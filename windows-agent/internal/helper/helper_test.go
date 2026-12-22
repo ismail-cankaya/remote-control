@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -13,6 +14,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/screen/input"
 )
 
 type fakeOps struct {
@@ -21,6 +23,7 @@ type fakeOps struct {
 	volume     int
 	muted      bool
 	keys       []uint16
+	combos     [][]string
 	logoffs    []bool
 	window     string
 	failVol    error
@@ -49,6 +52,14 @@ func (f *fakeOps) ConfirmElevation(viewer string, timeout time.Duration) (bool, 
 	defer f.mu.Unlock()
 	f.confirms = append(f.confirms, viewer)
 	return f.confirmAns, f.confirmTimedOut, nil
+}
+
+func (f *fakeOps) Keys(codes []string) error {
+	if len(codes) == 0 || codes[0] == "Yok" {
+		return input.ErrCombo
+	}
+	f.combos = append(f.combos, codes)
+	return nil
 }
 
 func (f *fakeOps) Monitors() (any, error) {
@@ -172,6 +183,22 @@ func TestMediaKeyMapping(t *testing.T) {
 	}
 	if len(ops.keys) != 0 {
 		t.Error("bilinmeyen tuş gönderildi")
+	}
+}
+
+func TestInputKeys(t *testing.T) {
+	ops := &fakeOps{}
+	h := Handler(ops, 1, "x")
+	if _, perr := call(t, h, "input.keys", `{"keys":["ControlLeft","KeyC"]}`); perr != nil {
+		t.Fatal(perr)
+	}
+	if len(ops.combos) != 1 || strings.Join(ops.combos[0], "+") != "ControlLeft+KeyC" {
+		t.Errorf("bileşim = %v", ops.combos)
+	}
+	for _, p := range []string{`{}`, `{"keys":"KeyA"}`, `{"keys":[1]}`, `{"keys":[]}`, `{"keys":["Yok"]}`} {
+		if _, perr := call(t, h, "input.keys", p); perr == nil || perr.Code != protocol.CodeInvalidParams {
+			t.Errorf("%s: %v", p, perr)
+		}
 	}
 }
 

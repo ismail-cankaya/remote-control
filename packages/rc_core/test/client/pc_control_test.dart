@@ -204,6 +204,10 @@ void main() {
     expect((await pc.audio()).volume, 35);
     expect((await pc.setVolume(60)).volume, 60);
     expect((await pc.setMuted(true)).muted, isTrue);
+    await pc.sendKeys(['ControlLeft', 'KeyC']);
+    expect(requests.last.params, {
+      'keys': ['ControlLeft', 'KeyC'],
+    });
     await pc.mediaKey(MediaKey.playPause);
     expect(requests.last.params, {'key': 'playPause'});
     await pc.mediaKey(MediaKey.previous);

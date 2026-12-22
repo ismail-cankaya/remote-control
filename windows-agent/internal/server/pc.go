@@ -31,7 +31,8 @@ var pcMethodSet = map[string]bool{
 	"window.list": true, "window.activate": true, "window.close": true,
 	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
-	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
+	"input.keys": true,
+	"fs.roots":   true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
 	"gamepad.status": true, "gamepad.start": true, "gamepad.answer": true, "gamepad.stop": true,
 }
@@ -86,6 +87,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"system.info":  avail(s.d.SysInfo != nil),
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"audio.volume": sess, "audio.media": sess,
+			"input.keys": sess,
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
@@ -327,7 +329,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return nil, newErr(protocol.CodeInternal, "İşlem sonlandırılamadı")
 	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey", "app.list", "app.icons", "window.list", "window.activate":
 		return c.helperCall(c.ctx, msg.Method, msg.Params)
-	case "app.launch", "window.close":
+	case "app.launch", "window.close", "input.keys":
 		res, err := c.helperCall(c.ctx, msg.Method, msg.Params)
 		if err == nil {
 			c.s.logAppAction(msg, c.requesterName())
@@ -381,6 +383,11 @@ func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
 
 // logAppAction açılan uygulamanın kimliğini yazar; pencerenin yalnız kapatıldığı yazılır.
 func (s *ControlServer) logAppAction(msg protocol.Message, by string) {
+	if msg.Method == "input.keys" {
+		// Tuşlar yazılmaz: kullanıcının ne yaptığı günlüğe girmez.
+		s.d.Log.Info("kısayol tuşları gönderildi", "by", by)
+		return
+	}
 	if msg.Method != "app.launch" {
 		s.d.Log.Info("pencere kapatma istendi", "by", by)
 		return

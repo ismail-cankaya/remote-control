@@ -8,6 +8,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/screen/input"
 )
 
 var (
@@ -93,6 +95,8 @@ func (o *WindowsOps) MediaKey(vk uint16) error {
 	}
 	return nil
 }
+
+func (o *WindowsOps) Keys(codes []string) error { return input.Combo(input.SendInputInjector{}, codes) }
 
 // ActiveWindow ön plandaki pencerenin başlığıdır (yoksa "").
 func (o *WindowsOps) ActiveWindow() string {

@@ -2064,5 +2064,13 @@
   "shortcutKindAction": "Eylem",
   "@shortcutKindAction": {"description": "Kısayol paneli"},
   "shortcutKindApp": "Uygulama",
-  "@shortcutKindApp": {"description": "Kısayol paneli"}
+  "@shortcutKindApp": {"description": "Kısayol paneli"},
+  "shortcutKindKeys": "Tuşlar",
+  "@shortcutKindKeys": {"description": "Kısayol paneli"},
+  "shortcutKey": "Tuş",
+  "@shortcutKey": {"description": "Kısayol paneli"},
+  "shortcutName": "Ad (isteğe bağlı)",
+  "@shortcutName": {"description": "Kısayol paneli"},
+  "shortcutKeysNote": "Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.",
+  "@shortcutKeysNote": {"description": "Kısayol paneli"}
 }

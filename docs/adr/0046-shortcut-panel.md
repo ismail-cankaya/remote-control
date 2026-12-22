@@ -13,6 +13,8 @@ Kullanıcı sık yaptığı işleri tek dokunuşla yapmak istiyor: uygulama açm
 3. **Kayıt kumandadadır** (`AppPrefs.shortcuts`), cihaz başına sayfa listesi; her sayfada en çok 24 düğme. Ajan kısayolları bilmez, yalnız tek tek eylemi görür. Tanınmayan ya da bozuk düğme okunurken atlanır.
 4. **Hazır düzen:** kullanıcı düzenlemediyse medya, ses ve kilit düğmeleri görünür.
 
+5. **Tuş birleşimi** (1.5.1): Ctrl, Shift, Alt, Win ve bir tuş, en çok dört tuş. Ajanın yeni `input.keys` metodu yalnız bilinen tuş kodlarını kabul eder; basılanları hata olsa da bırakır. Kumanda ekran denetiminde aynı tuşları zaten gönderebildiği için ayrı izin yoktur. Yönetici pencereleri birleşimi almaz.
+
 ## Değerlendirilen Alternatifler
 - **Kısayolları PC'de saklamak:** bütün kumandalar aynı paneli görürdü; yeni protokol ve eşitleme gerekir, telefon ile PC'nin istediği düğmeler farklıdır.
 - **Komut satırı düğmesi:** kullanıcı istemedi; çalınan bir telefonla her şeyi çalıştırır.

@@ -2570,4 +2570,17 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get shortcutKindApp => 'Uygulama';
+
+  @override
+  String get shortcutKindKeys => 'Tuşlar';
+
+  @override
+  String get shortcutKey => 'Tuş';
+
+  @override
+  String get shortcutName => 'Ad (isteğe bağlı)';
+
+  @override
+  String get shortcutKeysNote =>
+      'Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.';
 }

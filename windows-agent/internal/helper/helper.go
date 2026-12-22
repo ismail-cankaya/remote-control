@@ -13,6 +13,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/screen/input"
 )
 
 // Ops, oturumdaki işletim sistemi işlemleridir.
@@ -23,6 +24,8 @@ type Ops interface {
 	SetVolume(volume int) error
 	SetMuted(muted bool) error
 	MediaKey(vk uint16) error
+	// Keys tuş bileşimini basıp bırakır (input.keys); tanınmayan tuş → input.ErrCombo.
+	Keys(codes []string) error
 	ActiveWindow() string
 	// Recycle yolu kullanıcının Geri Dönüşüm Kutusu'na gönderir; geri
 	// dönüşüm mümkün değilse kalıcı silmez, ErrRecycleUnavailable döner.
@@ -286,6 +289,18 @@ func Handler(ops Ops, sessionID uint32, user string) ipc.Handler {
 			}
 			if err := ops.MediaKey(vk); err != nil {
 				return nil, unavailable("Medya tuşu gönderilemedi")
+			}
+			return struct{}{}, nil
+		case "input.keys":
+			var codes []string
+			if raw, ok := m["keys"]; !ok || json.Unmarshal(raw, &codes) != nil {
+				return nil, invalid("keys dize dizisi olmalı")
+			}
+			switch err := ops.Keys(codes); {
+			case errors.Is(err, input.ErrCombo):
+				return nil, invalid("keys 1-4 farklı ve bilinen tuş içermeli")
+			case err != nil:
+				return nil, unavailable("Tuşlar gönderilemedi")
 			}
 			return struct{}{}, nil
 		}

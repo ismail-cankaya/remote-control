@@ -382,3 +382,4 @@
 | 2026-12-22 | Faz 13 / Task 3 | Yeni `internal/gamepad`; `server/gamepad.go`, `helper.WithGamepad`, `rc-testagent --gamepad-fake`; `gamepad.control` yeteneği |
 | 2026-12-22 | Faz 13 / inceleme | Hazır görünen sürücü kol açamazsa sıradaki denenir; `Start` kapanan eski kolu bekler; `inUse` soranın kolunu saymaz |
 | 2026-12-22 | Pano eşitleme ve kol kurulumu | `clipboard.Watch`, `clipboard.watch`/`clipboard.changed`, `admin.clipboard.changed`; yeni `internal/driversetup`, `install-gamepad-driver` ve `gamepad-driver-status` komutları; sürüm 1.4.1 |
+| 2026-12-23 | 1.5.1 | `input.keys` metodu ve yeteneği; `screen/input.Combo` (basılanları her durumda bırakır) |

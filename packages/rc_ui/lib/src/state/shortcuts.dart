@@ -15,7 +15,10 @@ enum ShortcutAction {
 /// Bir cihazdaki en çok kısayol.
 const kMaxShortcuts = 24;
 
-/// Kısayol panelindeki bir düğme (ADR-0046): uygulama ya da hazır eylem. Serbest
+/// Tuş bileşimindeki en çok tuş (ajanın sınırı, protokol §5.7).
+const kMaxShortcutKeys = 4;
+
+/// Kısayol panelindeki bir düğme (ADR-0046): uygulama, tuş birleşimi ya da hazır eylem. Serbest
 /// komut ya da metin yoktur.
 @immutable
 sealed class Shortcut {
@@ -29,6 +32,14 @@ sealed class Shortcut {
     return switch (json) {
       {'app': final String id, 'name': final String name} when id.isNotEmpty =>
         AppShortcut(id, name),
+      {'keys': final List<Object?> keys, 'name': final String name}
+          when keys.isNotEmpty &&
+              keys.length <= kMaxShortcutKeys &&
+              keys.toSet().length == keys.length &&
+              keys.every(
+                (k) => comboModifiers.containsKey(k) || comboKeys.contains(k),
+              ) =>
+        KeyShortcut(keys.cast<String>(), name),
       {'action': final String a} => switch (ShortcutAction.values
           .where((v) => v.name == a)
           .firstOrNull) {
@@ -57,6 +68,18 @@ class AppShortcut extends Shortcut {
   String get cap => Cap.appLaunch;
   @override
   Map<String, Object?> toJson() => {'app': id, 'name': name};
+}
+
+class KeyShortcut extends Shortcut {
+  const KeyShortcut(this.keys, this.name);
+
+  /// W3C tuş kodları; değiştiriciler önce.
+  final List<String> keys;
+  final String name;
+  @override
+  String get cap => Cap.inputKeys;
+  @override
+  Map<String, Object?> toJson() => {'keys': keys, 'name': name};
 }
 
 class ActionShortcut extends Shortcut {
@@ -112,3 +135,38 @@ const defaultShortcuts = [
     ActionShortcut(ShortcutAction.lock),
   ]),
 ];
+
+/// Değiştirici tuşların kodu → etiketi.
+const comboModifiers = {
+  'ControlLeft': 'Ctrl',
+  'ShiftLeft': 'Shift',
+  'AltLeft': 'Alt',
+  'MetaLeft': 'Win',
+};
+
+/// Seçilebilen asıl tuşlar, listedeki sırasıyla.
+final comboKeys = <String>[
+  for (var c = 0x41; c <= 0x5a; c++) 'Key${String.fromCharCode(c)}',
+  for (var d = 0; d <= 9; d++) 'Digit$d',
+  for (var f = 1; f <= 12; f++) 'F$f',
+  'Escape', 'Tab', 'Enter', 'Space', 'Backspace', 'Delete', 'Insert', //
+  'Home', 'End', 'PageUp', 'PageDown', //
+  'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PrintScreen',
+];
+
+/// Tuş kodunun etiketi (`KeyC` → `C`).
+String keyLabel(String code) =>
+    comboModifiers[code] ??
+    switch (code) {
+      'Escape' => 'Esc',
+      'Space' => 'Boşluk',
+      'ArrowUp' => '↑',
+      'ArrowDown' => '↓',
+      'ArrowLeft' => '←',
+      'ArrowRight' => '→',
+      _ when code.startsWith('Key') => code.substring(3),
+      _ when code.startsWith('Digit') => code.substring(5),
+      _ => code,
+    };
+
+String comboLabel(List<String> keys) => keys.map(keyLabel).join(' + ');

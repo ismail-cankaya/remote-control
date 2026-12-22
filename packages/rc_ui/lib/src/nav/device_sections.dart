@@ -69,7 +69,7 @@ final deviceSections = <SectionDef>[
     id: DeviceSection.shortcuts,
     icon: Icons.bolt_outlined,
     label: (l) => l.sectionShortcuts,
-    caps: const [Cap.appLaunch],
+    caps: const [Cap.appLaunch, Cap.inputKeys],
     platforms: const {'windows'},
   ),
   SectionDef(

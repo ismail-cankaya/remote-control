@@ -27,6 +27,7 @@ abstract class AgentSession {
   Future<AudioState> setVolume(int volume);
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
+  Future<void> sendKeys(List<String> codes);
 
   // Uygulamalar ve pencereler (§5.11, §5.12)
   Future<AppList> apps({bool refresh = false});
@@ -153,6 +154,8 @@ class RcAgentSession implements AgentSession {
   Future<AudioState> setMuted(bool muted) => _pc.setMuted(muted);
   @override
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
+  @override
+  Future<void> sendKeys(List<String> codes) => _pc.sendKeys(codes);
   @override
   Future<AppList> apps({bool refresh = false}) => _pc.apps(refresh: refresh);
   @override

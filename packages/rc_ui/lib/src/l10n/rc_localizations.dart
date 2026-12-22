@@ -4596,6 +4596,30 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Uygulama'**
   String get shortcutKindApp;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Tuşlar'**
+  String get shortcutKindKeys;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Tuş'**
+  String get shortcutKey;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad (isteğe bağlı)'**
+  String get shortcutName;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.'**
+  String get shortcutKeysNote;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

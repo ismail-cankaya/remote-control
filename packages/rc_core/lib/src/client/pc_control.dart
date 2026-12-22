@@ -99,6 +99,10 @@ class PcControl {
   Future<void> mediaKey(MediaKey key) =>
       _call('audio.mediaKey', {'key': key.name});
 
+  /// Tuş bileşimini basıp bırakır: 1–4 farklı W3C tuş kodu (`ControlLeft`, `KeyC`).
+  Future<void> sendKeys(List<String> codes) =>
+      _call('input.keys', {'keys': codes});
+
   /// Android: erişilebilirlik ile sistem eylemi (izin yoksa `permission_denied`, `reason: accessibility`).
   Future<void> globalAction(GlobalAction a) =>
       _call('android.globalAction', {'action': a.name});

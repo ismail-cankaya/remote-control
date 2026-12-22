@@ -61,6 +61,7 @@ abstract final class Cap {
   static const screenView = 'screen.view';
   static const screenControl = 'screen.control';
   // Uygulamalar (Faz 10, §5.11–5.12).
+  static const inputKeys = 'input.keys'; // kısayol paneli (1.5)
   static const appLaunch = 'app.launch';
   static const windowControl = 'window.control';
   // Pano (Faz 11, §5.13).
