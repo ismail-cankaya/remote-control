@@ -201,4 +201,9 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 
 - **2026-12-22 — Faz başladı.** Faz 7 yerelde `test` ve `main`'e birleştirildi (push bekliyor); `phase-8-pc-to-pc` `main`'den açıldı. ADR-0035 önerildi; kullanıcının "sanal sistemdeki kontroller gibi" isteğiyle güncellendi ve kabul edildi. Ayrıntılı plan (11 görev) yazıldı.
 
+- **2026-12-22 — Task 1–10 kod ve otomatik testleriyle tamam; Task 11 (iki PC ile demo) kullanıcıyı bekliyor.** Bağımsız inceleme: kritik bulgu yok; tam ekranda görüntü yokken çıkış yolu, dokunmatik yüzeyle kaydırma, yakalamayı başlatan Ctrl+tık ve Unicode metin girişi testle düzeltildi.
+  - Gerçek makinede sınanmadı: klavye kancası, Win+L/UAC sonrası, `SendSAS` ve ilke, tam ekran.
+  - Ertelenen küçük bulgular: `Ctrl+Alt+Shift+K` uzun basılı tutulursa karşıya `k` gidebilir; yakalarken imleç siyah kenarlarda kaybolur; yerel servis yanıt vermeden kendi PC'sinde "Yayını başlat" açık kalır.
+  - Demoya eklenecek: tam ekrandayken karşıda UAC ve ağ kopması, dokunmatik yüzeyle kaydırma, farklı en-boy oranlı ekran.
+
 ## Gözden Geçirme

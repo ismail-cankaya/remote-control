@@ -62,3 +62,4 @@
 | 2026-12-22 | Faz 8 / Task 5 | `windows/runner/key_capture_logic` (yutma/iletme kararı; saf, `key_capture_logic_test` hedefiyle testli: işaretli giriş, AltGr'nin sahte Ctrl'si, yakalamadan önce basılı tuş, scancode düzeltmeleri) ve `keyboard_hook` (kendi iş parçacığında `WH_KEYBOARD_LL` + masaüstü değişimi olayı; tuşlar pencereye `WM_APP + 1`/`+ 2`) |
 | 2026-12-22 | Faz 8 / Task 6 | `lib/desktop_shell_windows.dart` (`WindowsDesktopShell`, kanal `rc/desktop_shell`) ↔ `runner/flutter_window.cpp` (`startCapture`/`stopCapture`/`setFullscreen`; `key`/`deactivated`): pencere arkaya düşünce ve giriş masaüstü değişince yakalama yerel tarafta biter. `Win32Window::SetFullscreen` kenarlıksız tam ekran |
 | 2026-12-22 | Faz 8 / Task 8 | `RcAdminGateway.setAllowSas` |
+| 2026-12-22 | Faz 8 / inceleme | `KeyCaptureLogic`: `VK_PACKET` (Unicode metin girişi) yakalanmaz |

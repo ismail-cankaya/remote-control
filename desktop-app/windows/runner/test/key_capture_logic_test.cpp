@@ -118,6 +118,15 @@ void SwallowedKeyUpIsSwallowedInOtherWindow() {
   CHECK(v.swallow && !v.forward);
 }
 
+// Parola yöneticisi, dikte ve dokunmatik klavye: scan alanı tuş değil, karakterdir.
+void UnicodePacketPasses() {
+  KeyCaptureLogic l;
+  Start(l);
+  CHECK(Passed(l.OnKey(Key(0xE7, 0x1E, false, false), true)));
+  CHECK(Passed(l.OnKey(Key(0xE7, 0x1E, false, true), true)));
+  CHECK(Sent(l.OnKey(ADown(), true), kA, true));  // gerçek A etkilenmez
+}
+
 // Gerçek kanca kurulur ve hemen kaldırılır. Pencere ön planda olmadığı için hiçbir tuş yutulmaz.
 void HookStartsAndStops() {
   HWND window = ::CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0,
@@ -149,6 +158,7 @@ int main() {
   KeyHeldBeforeStartStaysLocal();
   OrphanUpPasses();
   SwallowedKeyUpIsSwallowedInOtherWindow();
+  UnicodePacketPasses();
   HookStartsAndStops();
   std::printf(failures == 0 ? "tamam\n" : "%d hata\n", failures);
   return failures == 0 ? 0 : 1;

@@ -7,6 +7,9 @@ constexpr uint16_t kExtendedBit = 0x100;
 // AltGr'li düzenlerde (Türkçe) Windows'un sağ Alt'tan önce ürettiği sahte sol Ctrl.
 constexpr uint16_t kAltGrFakeCtrl = 0x21D;
 
+// VK_PACKET: SendInput'un Unicode metni; scan alanı tuş kodu değil, karakterdir.
+constexpr uint32_t kVkPacket = 0xE7;
+
 // Kancanın scancode'unu ortak tabloya (protocol/vectors/scan_codes.json) uydurur.
 uint16_t Normalize(const RawKey& key) {
   if (key.scan == 0x36) return 0x36;                 // sağ Shift "extended" gelir
@@ -30,7 +33,7 @@ void KeyCaptureLogic::Stop() { active_ = false; }
 KeyVerdict KeyCaptureLogic::OnKey(const RawKey& key,
                                   bool our_window_foreground) {
   const KeyVerdict pass;
-  if (!active_ || key.extra == kInputMark) return pass;
+  if (!active_ || key.extra == kInputMark || key.vk == kVkPacket) return pass;
   const uint16_t code = Normalize(key);
 
   if (key.up) {

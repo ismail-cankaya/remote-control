@@ -115,6 +115,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   int _captureGen = 0; // durdurma, süren başlatmayı geçersiz kılar
   // Flutter'dan basılı gönderilen tuşlar: araya yakalama girse de bırakılmaları gider.
   final _flutterKeys = <String>{};
+  static const _modifierCodes = {
+    'ControlLeft',
+    'ControlRight',
+    'ShiftLeft',
+    'ShiftRight',
+    'AltLeft',
+    'AltRight',
+  };
   // Tam ekran geçişinde görüntü (ve odağı) yeniden kurulmadan taşınsın.
   final _videoKey = GlobalKey();
 
@@ -179,6 +187,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
     // Buraya kadar basılı gönderilenler bırakılır; bundan sonrası kancadan gelir.
     _send(const InputReleaseAll());
+    // Fiziksel olarak basılı duran değiştirici sürer: Ctrl+tık, yakalamayı başlatan tıkta da
+    // Ctrl+tıktır. Bırakılması yerelde kalır ve Flutter'dan gider.
+    for (final k in HardwareKeyboard.instance.physicalKeysPressed) {
+      final code = w3cCode(k);
+      if (code == null || !_modifierCodes.contains(code)) continue;
+      _flutterKeys.add(code);
+      _send(InputKey(code, true));
+    }
     final gen = ++_captureGen;
     _captureStarting = true;
     final ok = await shell.startCapture(kScanCodes.keys);
@@ -341,6 +357,13 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       _captureKeys.beforePointer();
       _sendAll(_pointer.scroll(e.scrollDelta));
     }
+  }
+
+  /// Dizüstü dokunmatik yüzeyi: parmak hareketi, tekerlek deltasının tersidir.
+  void _onPanZoom(PointerPanZoomUpdateEvent e) {
+    if (e.panDelta == Offset.zero) return;
+    _captureKeys.beforePointer();
+    _sendAll(_pointer.scroll(-e.panDelta));
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -562,7 +585,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                                 Positioned.fill(
                                   child: _video(context, st, l10n, method),
                                 ),
-                                if (_menu)
+                                // Görüntü yokken (güvenli masaüstü, kopma, hata) çubuk
+                                // hep açık: tam ekrandan çıkış yolu kalsın.
+                                if (_menu || (pc && !_controllable(st)))
                                   Positioned(
                                     top: 0,
                                     left: 0,
@@ -740,6 +765,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
               onPointerUp: _onUp,
               onPointerCancel: _onUp,
               onPointerSignal: _onSignal,
+              onPointerPanZoomUpdate: _onPanZoom,
               child: SizedBox.expand(child: peer.view()),
             ),
           ),

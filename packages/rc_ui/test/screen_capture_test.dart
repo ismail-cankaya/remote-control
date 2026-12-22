@@ -256,7 +256,66 @@ void main() {
     expect(ofType('releaseAll'), isEmpty);
   });
 
+  testWidgets('Ctrl basılıyken ilk tıklama karşıda da Ctrl+tık olur', (
+    t,
+  ) async {
+    await start(t);
+    // Görüntüyü odakla, yakalamayı bırak.
+    await click(t);
+    shell.deactivatedCtl.add(null);
+    await settle(t);
+    peer.sent.clear();
+    await t.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await click(t);
+    await t.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    expect(peer.sentJson.where((j) => j['t'] != 'move'), [
+      {'t': 'key', 'code': 'ControlLeft', 'down': true},
+      releaseAll,
+      {'t': 'key', 'code': 'ControlLeft', 'down': true},
+      {'t': 'button', 'b': 'left', 'down': true},
+      {'t': 'button', 'b': 'left', 'down': false},
+      {'t': 'key', 'code': 'ControlLeft', 'down': false},
+    ]);
+  });
+
+  testWidgets('dokunmatik yüzeyle kaydırma gönderilir', (t) async {
+    await start(t);
+    final g = await t.createGesture(kind: PointerDeviceKind.trackpad);
+    final at = t.getCenter(find.byKey(video));
+    await g.panZoomStart(at);
+    await g.panZoomUpdate(at, pan: const Offset(0, -100)); // parmaklar yukarı
+    await g.panZoomEnd();
+    await t.pump();
+    // Aşağı kaydırma: fare tekerleğinde de aşağı eksidir.
+    expect(ofType('wheel'), hasLength(1));
+    expect(ofType('wheel').single['dy'], -120);
+  });
+
   group('üst çubuk', () {
+    testWidgets('tam ekranda güvenli masaüstünde çubuk açık', (t) async {
+      await start(t);
+      await t.tap(find.byTooltip('Tam ekran'));
+      await settle(t);
+      expect(find.byTooltip('Tam ekrandan çık'), findsNothing);
+      session.screenEventsCtl.add(const ScreenDesktopChanged(true));
+      await settle(t);
+      expect(find.byTooltip('Tam ekrandan çık'), findsOneWidget);
+      session.screenEventsCtl.add(const ScreenDesktopChanged(false));
+      await settle(t);
+      expect(find.byTooltip('Tam ekrandan çık'), findsNothing);
+    });
+
+    testWidgets('tam ekranda bağlantı kopunca çubuk açık', (t) async {
+      await start(t);
+      await t.tap(find.byTooltip('Tam ekran'));
+      await settle(t);
+      session.drop();
+      await t.pump();
+      await t.pump();
+      expect(find.byTooltip('Tam ekrandan çık'), findsOneWidget);
+      expect(find.text('Durdur'), findsOneWidget);
+    });
+
     const hint = 'Bırakmak için sağ Ctrl';
 
     testWidgets('Windows hedefinde PC düğmeleri; telefon düğmeleri yok', (
