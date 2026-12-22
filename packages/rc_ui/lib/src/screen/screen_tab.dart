@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../state/app_prefs.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import 'screen_session.dart';
@@ -20,7 +21,11 @@ class ScreenTab extends ConsumerStatefulWidget {
 
 class _ScreenTabState extends ConsumerState<ScreenTab> {
   int _monitor = 0;
-  ScreenQuality _quality = ScreenQuality.medium;
+
+  /// Yalnız bu yayının kalitesi; seçilmediyse cihazın ya da genel varsayılan.
+  ScreenQuality? _picked;
+  ScreenQuality get _quality =>
+      _picked ?? qualityFor(ref.read(appPrefsProvider), widget.deviceId);
   bool _admin = false; // "yönetici olarak bağlan" (ADR-0029)
   String? _lastStop;
 
@@ -48,6 +53,7 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
+    ref.watch(appPrefsProvider); // varsayılan kalite değişince
     final mons = ref.watch(screenMonitorsProvider(widget.deviceId));
     final monitors = mons.value ?? const <MonitorInfo>[];
     // Android: tek ekran, gösterge gizlenemez (ADR-0030 §6).
@@ -92,7 +98,7 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
               ButtonSegment(value: q, label: Text(qualityLabel(l10n, q))),
           ],
           selected: {_quality},
-          onSelectionChanged: (s) => setState(() => _quality = s.first),
+          onSelectionChanged: (s) => setState(() => _picked = s.first),
         ),
         const SizedBox(height: 8),
         if (!android)

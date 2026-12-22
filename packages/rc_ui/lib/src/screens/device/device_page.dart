@@ -16,9 +16,9 @@ import '../panel/android_controls_section.dart';
 import '../panel/audio_section.dart';
 import '../panel/files_tab.dart';
 import '../panel/format.dart';
-import '../panel/panel_common.dart';
 import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
+import '../settings/device_settings.dart';
 
 /// Seçili cihaz: bağlantı bu sayfa durdukça açıktır. İçerik `navProvider.section`'a göredir;
 /// Genel bakış'ı kabuk verir ([overview]; telefon ve PC farklı yerleşir).
@@ -63,18 +63,6 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     super.dispose();
   }
 
-  Future<void> _remove(PairedAgent agent) async {
-    final l10n = RcLocalizations.of(context);
-    final ok = await confirmDialog(
-      context,
-      title: l10n.removeDevice,
-      body: l10n.removeDeviceConfirm(agent.displayName),
-      confirmLabel: l10n.removeAction,
-    );
-    // Silinince gezinme durumu kendiliğinden Cihazlar listesine döner.
-    if (ok) await ref.read(pairedAgentsProvider.notifier).remove(_id);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
@@ -108,9 +96,11 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       leading: widget.leading,
       actions: [
         IconButton(
-          tooltip: l10n.removeDevice,
-          icon: const Icon(Icons.delete_outline),
-          onPressed: () => _remove(agent),
+          tooltip: l10n.deviceSettings,
+          icon: const Icon(Icons.tune),
+          onPressed: () => ref
+              .read(navProvider.notifier)
+              .openSettings(SettingsSection.devices, deviceId: _id),
         ),
       ],
       child: switch (session) {
@@ -139,7 +129,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               !(error is RcPairingException && error.reason == 'revoked'),
           onRetry: () =>
               ref.read(agentSessionProvider(_id).notifier).reconnect(),
-          onRemove: () => _remove(agent),
+          onRemove: () => confirmRemoveDevice(context, ref, agent),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },

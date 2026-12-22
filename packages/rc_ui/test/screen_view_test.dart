@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/screen/screen_top_bar.dart';
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -33,6 +35,8 @@ void main() {
     WidgetTester t, {
     bool view = true,
     AdminGateway? admin,
+    AppPrefs prefs = const AppPrefs(),
+    FakePrefsStore? prefsStore,
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
@@ -46,6 +50,8 @@ void main() {
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,
         admin: admin,
+        prefs: prefs,
+        prefsStore: prefsStore,
       ),
     );
     await settle(t);
@@ -58,6 +64,103 @@ void main() {
     await t.tap(find.text('Yayını başlat'));
     await settle(t);
   }
+
+  group('ayarlar', () {
+    Future<void> start(
+      WidgetTester t,
+      AppPrefs prefs, {
+      FakePrefsStore? store,
+      String? pick,
+    }) async {
+      await openPanel(t, prefs: prefs, prefsStore: store);
+      await t.tap(find.text('Ekran'));
+      await settle(t);
+      if (pick != null) {
+        await t.tap(find.text(pick));
+        await settle(t);
+      }
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+    }
+
+    testWidgets('kalite: cihaza özel, sonra varsayılan', (t) async {
+      await start(
+        t,
+        const AppPrefs(
+          quality: ScreenQuality.high,
+          deviceQuality: {'pc-1': ScreenQuality.low},
+        ),
+      );
+      expect(session.screenCalls.first, 'start:0:low');
+      await t.pumpWidget(const SizedBox());
+      await start(t, const AppPrefs(quality: ScreenQuality.high));
+      expect(session.screenCalls.first, 'start:0:high');
+    });
+
+    testWidgets('ekrandaki seçim yalnız o yayını etkiler', (t) async {
+      final store = FakePrefsStore();
+      await start(t, const AppPrefs(), store: store, pick: 'Yüksek');
+      expect(session.screenCalls.first, 'start:0:high');
+      final c = ProviderScope.containerOf(t.element(find.byType(RcApp)));
+      expect(c.read(appPrefsProvider).quality, ScreenQuality.medium);
+      expect(c.read(appPrefsProvider).deviceQuality, isEmpty);
+    });
+
+    testWidgets('tam ekran başlat', (t) async {
+      await start(t, const AppPrefs(startFullscreen: true));
+      expect(find.byType(ScreenTopBar), findsNothing);
+      expect(find.byTooltip('Menü'), findsOneWidget);
+      // Çıkılınca kendiliğinden geri dönmez.
+      await t.tap(find.byTooltip('Menü'));
+      await settle(t);
+      await t.tap(find.byTooltip('Tam ekrandan çık'));
+      await settle(t);
+      expect(find.byType(ScreenTopBar), findsOneWidget);
+    });
+
+    testWidgets('yayın bilgisi gizlenir', (t) async {
+      for (final show in [true, false]) {
+        await start(t, AppPrefs(showStats: show));
+        peer.statsCtl.add(const ScreenStats(fps: 30, latencyMs: 42));
+        await t.pump();
+        await t.pump();
+        expect(
+          find.textContaining('fps'),
+          show ? findsOneWidget : findsNothing,
+        );
+        await t.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('dokunma şekli ilk kip olur, değişince hatırlanır', (t) async {
+      final store = FakePrefsStore();
+      await start(
+        t,
+        const AppPrefs(touchMode: TouchMode.touchpad),
+        store: store,
+      );
+      final bar = find.byType(ScreenTopBar);
+      expect(t.widget<ScreenTopBar>(bar).touchMode, TouchMode.touchpad);
+      t.widget<ScreenTopBar>(bar).onMode(TouchMode.direct);
+      await settle(t);
+      expect(t.widget<ScreenTopBar>(bar).touchMode, TouchMode.direct);
+      expect(store.last.touchMode, TouchMode.direct);
+    });
+
+    testWidgets('üst çubuk temanın kahraman renginde', (t) async {
+      await start(t, const AppPrefs(theme: RcThemeId.forest));
+      final c = RcColors.of(t.element(find.byType(ScreenTopBar)));
+      final m = t.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(ScreenTopBar),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      expect(m.color, c.hero);
+    });
+  });
 
   testWidgets('screen tab hidden without screen.view', (t) async {
     await openPanel(t, view: false);

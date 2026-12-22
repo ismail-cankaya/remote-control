@@ -21,6 +21,7 @@ void main() {
     WidgetTester t, {
     DeviceInfo info = sampleInfo,
     bool desktop = true,
+    AppPrefs prefs = const AppPrefs(),
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
@@ -46,6 +47,7 @@ void main() {
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,
         desktopShell: desktop ? shell : null,
+        prefs: prefs,
       ),
     );
     await settle(t);
@@ -231,6 +233,12 @@ void main() {
     peer.sent.clear();
     await t.sendKeyEvent(LogicalKeyboardKey.keyA);
     expect(ofType('key'), hasLength(2));
+  });
+
+  testWidgets('"Tam ekran başlat" pencereyi büyütür ve yakalar', (t) async {
+    await start(t, prefs: const AppPrefs(startFullscreen: true));
+    expect(shell.calls, contains('fullscreen:true'));
+    expect(shell.capturing, isTrue);
   });
 
   testWidgets('tam ekrana geçince başlar', (t) async {

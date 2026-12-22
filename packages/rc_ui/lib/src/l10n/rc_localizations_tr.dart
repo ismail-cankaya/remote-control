@@ -1458,4 +1458,105 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get transferOnMobile => 'Mobil veride bekletildi';
+
+  @override
+  String get screenOpening => 'Ekranı açarken';
+
+  @override
+  String get defaultQuality => 'Varsayılan kalite';
+
+  @override
+  String get startFullscreenTitle => 'Tam ekran başlat';
+
+  @override
+  String get showStatsTitle => 'Yayın bilgisini göster';
+
+  @override
+  String get showStatsSubtitle => 'Kare hızı ve gecikme';
+
+  @override
+  String get controlSection => 'Kontrol';
+
+  @override
+  String get releaseKeyTitle => 'Klavyeyi bırakma tuşu';
+
+  @override
+  String get releaseKeySubtitle => 'Yakalanan klavyeyi bu PC\'ye geri verir';
+
+  @override
+  String get releaseKeyValue => 'Sağ Ctrl';
+
+  @override
+  String get touchModeTitle => 'Dokunma şekli';
+
+  @override
+  String get touchModeSubtitle => 'PC ekranını kontrol ederken';
+
+  @override
+  String get touchModeDirect => 'Doğrudan';
+
+  @override
+  String get touchModeTouchpad => 'Dokunmatik yüzey';
+
+  @override
+  String get deviceSettings => 'Cihaz ayarları';
+
+  @override
+  String get addressLastGood => 'Son başarılı';
+
+  @override
+  String get addressOther => 'Diğer adres';
+
+  @override
+  String get addressVpn => 'VPN';
+
+  @override
+  String addressRemove(String address) {
+    return '$address adresini sil';
+  }
+
+  @override
+  String get addressNew => 'Yeni adres';
+
+  @override
+  String get addressNewSubtitle => 'Ev dışında kullanmak için';
+
+  @override
+  String get addressAdd => 'Ekle';
+
+  @override
+  String addressLimit(int count) {
+    return 'En çok $count adres eklenebilir';
+  }
+
+  @override
+  String get addressInvalid => 'Geçerli bir IP adresi ya da ad girin';
+
+  @override
+  String get addressPortHelp => 'Boş bırakılırsa 47800';
+
+  @override
+  String get forThisDevice => 'Bu cihaz için';
+
+  @override
+  String get displayNameTitle => 'Görünen ad';
+
+  @override
+  String get displayNameHint => 'Boş bırakılırsa cihazın kendi adı kullanılır';
+
+  @override
+  String get deviceQualityTitle => 'Ekran kalitesi';
+
+  @override
+  String get deviceQualityDefault => 'Varsayılan';
+
+  @override
+  String get hiddenFilesTitle => 'Gizli dosyaları göster';
+
+  @override
+  String get hiddenFilesSubtitle => 'Dosyalar bölümünde';
+
+  @override
+  String get removeDeviceSubtitle =>
+      'Yeniden kullanmak için eşleştirmen gerekir';
 }

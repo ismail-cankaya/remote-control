@@ -2670,6 +2670,198 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Mobil veride bekletildi'**
   String get transferOnMobile;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı açarken'**
+  String get screenOpening;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılan kalite'**
+  String get defaultQuality;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran başlat'**
+  String get startFullscreenTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Yayın bilgisini göster'**
+  String get showStatsTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Kare hızı ve gecikme'**
+  String get showStatsSubtitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol'**
+  String get controlSection;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavyeyi bırakma tuşu'**
+  String get releaseKeyTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakalanan klavyeyi bu PC\'ye geri verir'**
+  String get releaseKeySubtitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağ Ctrl'**
+  String get releaseKeyValue;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokunma şekli'**
+  String get touchModeTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'PC ekranını kontrol ederken'**
+  String get touchModeSubtitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğrudan'**
+  String get touchModeDirect;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokunmatik yüzey'**
+  String get touchModeTouchpad;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ayarları'**
+  String get deviceSettings;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Son başarılı'**
+  String get addressLastGood;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer adres'**
+  String get addressOther;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'VPN'**
+  String get addressVpn;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'{address} adresini sil'**
+  String addressRemove(String address);
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni adres'**
+  String get addressNew;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev dışında kullanmak için'**
+  String get addressNewSubtitle;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get addressAdd;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok {count} adres eklenebilir'**
+  String addressLimit(int count);
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir IP adresi ya da ad girin'**
+  String get addressInvalid;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş bırakılırsa 47800'**
+  String get addressPortHelp;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz için'**
+  String get forThisDevice;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen ad'**
+  String get displayNameTitle;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş bırakılırsa cihazın kendi adı kullanılır'**
+  String get displayNameHint;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kalitesi'**
+  String get deviceQualityTitle;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılan'**
+  String get deviceQualityDefault;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizli dosyaları göster'**
+  String get hiddenFilesTitle;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar bölümünde'**
+  String get hiddenFilesSubtitle;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden kullanmak için eşleştirmen gerekir'**
+  String get removeDeviceSubtitle;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
