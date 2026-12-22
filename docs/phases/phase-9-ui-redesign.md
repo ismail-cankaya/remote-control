@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-9-ui-redesign`; bulut oturumunda `claude/jolly-euler-nn6luj` (güncel `main` `b94cf5b`'den) |
-| **Durum** | 🚧 Devam ediyor — plan ve ADR-0036 onaylandı (kullanıcı, 2026-12-22: "Onaylı, tek oturumda") |
+| **Durum** | 👀 Gözden geçirmede — Task 0–14 kodu ve bağımsız inceleme bitti; Windows derlemesi ve demo (Task 15) [açık](#açık-işler) |
 | **Projeler** | `packages/rc_ui`, `packages/rc_core`, `desktop-app`, `mobile-app`, `windows-agent`, `protocol` |
 
 ## Amaç
@@ -345,12 +345,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 12: "Dışa aktar" dosya adı yerine klasör sorar ve zamanlı yeni ad üretir (`RemoteControl-gunluk-….zip`): yönetici hakkıyla çalışan komut var olan dosyanın üzerine yazmaz. `flutter build windows` ve gerçek UAC sorusu Linux ortamında denenemedi — açık iş. Yapılanlar: Go testleri ve `log_export_test` Wine ile geçti, `flutter_window.cpp` mingw ile söz dizimi denetiminden geçti.
 - Task 13: Erişilebilirlik testlerinin bulduğu ve düzeltilenler: bağlantı düğmesi yazısı 4,16–4,43:1 karşıtlıktaydı; yazı 2,0 iken bağlantı hatası ekranı ve seçenek düğmeleri taşıyordu. Taslaktan bilinçli farklar: PC Genel bakış kutuları üç sütun (ajanın bildirdiği cihaz bilgisi de kutu); Cihazlar sayfasında arama alanı ve cihaz başına üç nokta menüsü yok (seçenekler Cihaz ayarları'nda); başlıkta ayrı Kilitle düğmesi yok (Güç kutusunda). Görsel testlerde simgeler kare çizilir (test ortamında simge yazı tipi yok); görüntüler Linux'ta üretildi, %1 fark kabul edilir, Windows'ta ilk çalıştırma açık iş.
 
+- **Task 14 doğrulaması (Linux):** `rc_core` 188, `rc_ui` 371, `mobile-app` 24 test geçti. `desktop-app` 18 geçti, 1 kaldı (başlangıçta da kalan, yalnız Windows'ta geçen test). `GOOS=windows go vet ./...` temiz; Wine'daki Go hataları başlangıçtakilerle aynı, `cmd/rc-service` bütünüyle geçti. C++ testleri (`key_capture_logic`, `log_export`) mingw ve Wine ile geçti. `agent-core` 228 test: ilk koşuda `fifth transfer → 429` bir kez düştü, sonraki üç koşuda geçti; bu fazda dokunulmayan kod, kararsız test.
+
 ## Açık İşler
 Bulut oturumu Linux'ta çalıştı; aşağıdakiler burada derlenemedi ya da denenemedi.
 
 - [ ] **Windows uygulaması:** `flutter build windows` (Task 12'nin C++ değişiklikleri dahil) ve `installer\build.ps1`.
 - [ ] **Windows'ta testler:** `go test ./...` (Wine'da başlangıçtaki hatalar dışında yeni hata yok), `desktop-app` testleri (`partial file lives under partial root` yalnız Windows'ta geçer), `test/golden` ilk çalıştırma.
-- [ ] **Android:** `flutter build apk --release` ve `AgentChannel.kt` içindeki `network.metered` derlemesi (Android SDK'sı yok).
+- [x] **Android:** `flutter build apk --release` bulutta derlendi (0.9.0, `network.metered` dahil; ortama `dl.google.com` ve `jitpack.io` izni eklendi). Tek kullanımlık anahtarla imzalandı: telefona kurulacak APK kendi anahtarınızla yeniden derlenmeli.
 - [ ] **Gerçek cihaz davranışı:** günlük dışa aktarmada UAC onayı ve iptali, klasör seçimi, tam ekran, klavye yakalama, telefon izinleri, mobil veri sorusu.
 - [ ] **Task 15:** kullanıcıyla demo.
 - [ ] **Faz 8:** iki PC'li demo (görev 11) hâlâ açık.
