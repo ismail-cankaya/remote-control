@@ -17,6 +17,7 @@ class RcApp extends ConsumerWidget {
       appPrefsProvider.select((p) => (p.mode, p.theme)),
     );
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => RcLocalizations.of(context).appTitle,
       locale: const Locale('tr'),
       localizationsDelegates: RcLocalizations.localizationsDelegates,

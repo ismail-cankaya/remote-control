@@ -41,7 +41,7 @@ void main() {
     peer = FakeScreenPeer();
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,
@@ -527,7 +527,7 @@ void main() {
       peers = [];
       await t.pumpWidget(
         app(
-          DevicePanelScreen(agent: a),
+          DeviceHarness(a),
           store: FakeStore([a]),
           gateway: FakeGateway(sessions: [s1, s2]),
           screenPeer: () {
@@ -643,7 +643,7 @@ void main() {
     final s2 = FakeAgentSession(capabilities: screenCaps());
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s1, s2]),
         screenPeer: FakeScreenPeer.new,
@@ -706,7 +706,7 @@ void main() {
       peer = FakeScreenPeer();
       await t.pumpWidget(
         app(
-          DevicePanelScreen(agent: a),
+          DeviceHarness(a),
           store: FakeStore([a]),
           gateway: FakeGateway(sessions: [session]),
           screenPeer: () => peer,

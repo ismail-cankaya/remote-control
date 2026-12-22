@@ -184,7 +184,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Çalışma Masası PC'));
     await t.pumpAndSettle();
-    expect(find.byType(DevicePanelScreen), findsOneWidget);
+    expect(find.byType(DevicePage), findsOneWidget);
     expect(find.textContaining('Cihaza ulaşılamadı'), findsOneWidget);
     expect(find.text('Yeniden bağlan'), findsOneWidget);
   });

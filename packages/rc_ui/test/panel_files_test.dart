@@ -21,7 +21,7 @@ void main() {
     final s = session ?? FakeAgentSession();
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
         filePrefs: prefs,
@@ -371,7 +371,7 @@ void main() {
     tall(t);
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(
           sessions: [

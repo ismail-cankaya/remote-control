@@ -2328,6 +2328,96 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kehribar'**
   String get themeAmber;
+
+  /// Telefon menüsü ve yan menü
+  ///
+  /// In tr, this message translates to:
+  /// **'Menü'**
+  String get menuTitle;
+
+  /// Telefon menüsü ve yan menü
+  ///
+  /// In tr, this message translates to:
+  /// **'Menüyü kapat'**
+  String get menuClose;
+
+  /// Telefon menüsü ve yan menü
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm cihazlar'**
+  String get allDevices;
+
+  /// Telefon menüsü ve yan menü
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer cihazlar'**
+  String get otherDevices;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı aç'**
+  String get openScreen;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek ekran'**
+  String get screenOne;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} monitör'**
+  String screenMany(int n);
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'{quality} kalite'**
+  String screenQualityOf(String quality);
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Göz at, indir, yükle'**
+  String get overviewFiles;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Listele, sonlandır'**
+  String get overviewProcesses;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri, ana ekran, kilit'**
+  String get overviewKeys;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat, uyku, kilitle'**
+  String get overviewPower;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses düzeyi ve medya'**
+  String get overviewAudio;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz'**
+  String get deviceSection;
+
+  /// Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'%{value}'**
+  String percentValue(int value);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

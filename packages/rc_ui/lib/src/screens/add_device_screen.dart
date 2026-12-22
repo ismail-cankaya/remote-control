@@ -11,6 +11,22 @@ import 'sas_dialog.dart';
 /// QR tarayıcı (yalnız mobil); taranan metni veya vazgeçilirse null döner.
 typedef QrScanner = Future<String?> Function(BuildContext context);
 
+/// Cihaz ekleme ekranını açar; [host] verilirse adres dolu gelir (ağda bulunan cihaz).
+Future<void> openAddDevice(
+  BuildContext context, {
+  QrScanner? qrScanner,
+  String? host,
+  int? port,
+}) => Navigator.of(context, rootNavigator: true).push(
+  MaterialPageRoute<void>(
+    builder: (_) => AddDeviceScreen(
+      qrScanner: qrScanner,
+      initialHost: host,
+      initialPort: port,
+    ),
+  ),
+);
+
 /// Cihaz ekleme: QR (tarayıcı verilmişse) veya adres + port + 6 haneli kod (SAS).
 class AddDeviceScreen extends ConsumerStatefulWidget {
   const AddDeviceScreen({

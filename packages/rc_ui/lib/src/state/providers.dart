@@ -238,6 +238,15 @@ final pairedAgentsProvider =
       PairedAgentsNotifier.new,
     );
 
+/// Tek cihazın güncel kaydı; silindiyse null.
+final pairedAgentProvider = Provider.family<PairedAgent?, String>(
+  (ref, deviceId) => ref
+      .watch(pairedAgentsProvider)
+      .value
+      ?.where((a) => a.deviceId == deviceId)
+      .firstOrNull,
+);
+
 final _allDiscoveredProvider = StreamProvider<List<DiscoveredAgent>>(
   // "Ağdaki cihazları bul" kapalıyken mDNS hiç dinlenmez.
   (ref) => ref.watch(appPrefsProvider.select((p) => p.discovery))

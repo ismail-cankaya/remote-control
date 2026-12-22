@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../nav/nav_state.dart';
 import '../state/providers.dart';
 import 'add_device_screen.dart';
 import 'client_name_dialog.dart';
-import 'panel/device_panel_screen.dart';
 
 /// Eşleşmiş cihazlar ve yerel ağda bulunan (henüz eşleşmemiş) ajanlar.
 class DevicesScreen extends ConsumerWidget {
@@ -13,17 +13,6 @@ class DevicesScreen extends ConsumerWidget {
 
   /// Verilirse cihaz ekleme ekranında QR düğmesi görünür (mobil).
   final QrScanner? qrScanner;
-
-  void _openAdd(BuildContext context, {String? host, int? port}) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => AddDeviceScreen(
-            qrScanner: qrScanner,
-            initialHost: host,
-            initialPort: port,
-          ),
-        ),
-      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,7 +48,7 @@ class DevicesScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.addDevice,
-        onPressed: () => _openAdd(context),
+        onPressed: () => openAddDevice(context, qrScanner: qrScanner),
         child: const Icon(Icons.add),
       ),
       body: paired.isEmpty && discovered.isEmpty
@@ -71,13 +60,10 @@ class DevicesScreen extends ConsumerWidget {
                   for (final a in paired)
                     ListTile(
                       leading: const Icon(Icons.computer),
-                      title: Text(a.name),
+                      title: Text(a.displayName),
                       subtitle: Text('${a.host}:${a.port}'),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => DevicePanelScreen(agent: a),
-                        ),
-                      ),
+                      onTap: () =>
+                          ref.read(navProvider.notifier).openDevice(a.deviceId),
                     ),
                 ] else
                   Padding(
@@ -91,8 +77,12 @@ class DevicesScreen extends ConsumerWidget {
                       leading: const Icon(Icons.wifi_find),
                       title: Text(d.name),
                       subtitle: Text('${d.host}:${d.port}'),
-                      onTap: () =>
-                          _openAdd(context, host: d.host, port: d.port),
+                      onTap: () => openAddDevice(
+                        context,
+                        qrScanner: qrScanner,
+                        host: d.host,
+                        port: d.port,
+                      ),
                     ),
                 ],
               ],

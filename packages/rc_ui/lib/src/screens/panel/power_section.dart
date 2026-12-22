@@ -264,7 +264,7 @@ class PendingPowerBanner extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       color: scheme.tertiaryContainer,
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: const Icon(Icons.schedule),
         title: Text(

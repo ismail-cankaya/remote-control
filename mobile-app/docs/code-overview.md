@@ -220,3 +220,4 @@
 | 2026-12-22 | Faz 9 / Task 1 | `main` yazı tipi lisansını kaydeder |
 | 2026-12-22 | Faz 9 / Task 2 | `main` → `runRcApp`; kök `RcApp` (kayıtlı mod ve tema) |
 | 2026-12-22 | Faz 9 / Task 5 | eşleştirme onayı `PairingHost` ile her sayfada |
+| 2026-12-22 | Faz 9 / Task 7 | `PhoneShell` kabuğu, Ayarlar sayfası |

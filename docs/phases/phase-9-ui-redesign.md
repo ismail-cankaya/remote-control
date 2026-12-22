@@ -218,7 +218,7 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `DevicePage({required String deviceId, required Widget Function(BuildContext, Capabilities?) overview})`: bugünkü `DevicePanelScreen`'in bağlantı, yeniden bağlanma şeridi, ön plana dönüş ve hata davranışı; içerik `navProvider.section`'a göre
 - `PhoneShell({QrScanner? qrScanner, required Widget thisDevice, required Widget settings})`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - alt menü: Cihazlar, Aktarımlar, Bu cihaz, Ayarlar; sayfa değişince cihaz oturumu kapanmaz; Cihazlar listesine dönünce veya başka cihaz seçilince `FakeAgentSession` kapanır
   - Windows hedefi: büyük Ekran kutusu ile Dosyalar, İşlemler, Ses ve medya, Güç; Android hedefi: İşlemler yerine Telefon tuşları, Güç yok
   - `noPermission` Dosyalar kutusu "Telefonda izin verilmemiş" nedeniyle pasif
@@ -226,9 +226,9 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
   - sürükleme: menü parmağı izler; genişliğin yarısından az bırakılınca açık kalır, fazlasında kapanır; hızlı sola kaydırma kapatır; sistem geri tuşu kapatır
   - menüde seçili cihazın bölümleri, diğer cihazlar, genel sayfalar; pasif bölüm nedeniyle görünür
   - parmak izi uyuşmazlığında "Yeniden bağlan" yok, "Cihazı kaldır" var (bugünkü kural)
-- [ ] **Step 2:** FAIL → uygulama. Geri tuşu `PopScope` ile `NavNotifier.back()`'e bağlanır.
-- [ ] **Step 3:** Eski `DevicePanelScreen` testleri `DevicePage`'e uyarlanır: sekmeye dokunma yerine `openSection`; davranış beklentileri silinmez. Mobil uygulama yeni kabuğa geçer; masaüstü bu adımda eskisini kullanır.
-- [ ] **Step 4:** Tam Dart doğrulaması → PASS. Commit `feat(mobile-app): kutulu cihaz sayfası ve tam ekran menü`
+- [x] **Step 2:** FAIL → uygulama. Geri tuşu `PopScope` ile `NavNotifier.back()`'e bağlanır.
+- [x] **Step 3:** Eski `DevicePanelScreen` testleri `DevicePage`'e uyarlanır: sekmeye dokunma yerine `openSection`; davranış beklentileri silinmez. Mobil uygulama yeni kabuğa geçer; masaüstü bu adımda eskisini kullanır.
+- [x] **Step 4:** Tam Dart doğrulaması → PASS. Commit `feat(mobile-app): kutulu cihaz sayfası ve tam ekran menü`
 
 ### Task 8: PC kabuğu, Genel bakış ve İşlemler tablosu
 **Files:** Create `shell/pc_shell.dart`, `screens/device/pc_overview.dart`, `screens/device/process_table.dart`; Modify `desktop-app/lib/app.dart`, `screens/panel/processes_tab.dart`; Delete `screens/panel/{device_panel_screen,general_tab}.dart` (artık kullanılmıyorsa); Test `test/{pc_shell_test,pc_overview_test,panel_processes_test}.dart`, `desktop-app/test/app_test.dart`
@@ -339,5 +339,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 3: ağ durumu `ref.exists` yerine `openSessionsProvider` ile öğrenilir (oturum sağlayıcısı açılış ve kapanışı oraya yazar); amaç aynı: durum göstermek oturum başlatmaz, açık da tutmaz. Sahte ajan aynı `deviceId` ile duyuru yaparsa "Ağda" sayılmaz (parmak izi karşılaştırılır).
 - Task 4: `NavNotifier.addBackHandler` eklendi; Dosyalar gibi kendi iç geri adımı olan bölümler geri tuşunu buradan önce alır. `deviceSections` etiketleri işlev olduğu için `const` değil `final`.
 - Task 5: onay penceresi geri tuşuyla kapanmaz (yanıtsız istek kalmasın); yeni istek gelirse eskisinin penceresi kapanır, eski kod yenisinin yerine onaylanamaz.
+- Task 7: eski panel dosyaları bu görevde silindi (masaüstü de `DevicePage` kullanıyor), Task 8 bekletilmedi. Kutuların altındaki metinler sabit kısa açıklama; "3 sürücü", "142 çalışıyor" için ek sorgu yapılmadı (Ses kutusu canlı yüzdeyi gösterir). Telefon tuşları izin yokken de açılır: düğmeler pasif ve erişilebilirlik nedeni yazılı.
 
 ## Gözden Geçirme

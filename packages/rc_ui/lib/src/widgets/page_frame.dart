@@ -51,15 +51,18 @@ class PageFrame extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(p, 12, p, 12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                children: [
-                  for (final w in [shell, leading])
-                    if (w != null) ...[w, const SizedBox(width: 12)],
-                  Expanded(
+            child: Row(
+              // Düğmeler başlığın satır sayısından bağımsız aynı yerde kalır.
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final w in [shell, leading])
+                  if (w != null) ...[w, const SizedBox(width: 12)],
+                Expanded(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: kTouchTarget),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Semantics(
@@ -75,9 +78,9 @@ class PageFrame extends StatelessWidget {
                       ],
                     ),
                   ),
-                  for (final a in actions) ...[const SizedBox(width: 8), a],
-                ],
-              ),
+                ),
+                for (final a in actions) ...[const SizedBox(width: 8), a],
+              ],
             ),
           ),
           Expanded(child: child),

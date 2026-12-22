@@ -1,0 +1,225 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../../l10n/rc_localizations.dart';
+import '../../nav/device_sections.dart';
+import '../../nav/nav_state.dart';
+import '../../state/panel_providers.dart';
+import '../../theme/rc_colors.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/rc_box.dart';
+import '../panel/format.dart';
+import '../panel/power_section.dart';
+import '../panel/system_cards.dart';
+import 'device_info_card.dart';
+import 'screen_hero.dart';
+
+/// Telefonda Genel bakış: büyük Ekran kutusu, iki ölçer, bölüm kutuları ve altta ayrıntılar.
+class PhoneOverview extends ConsumerWidget {
+  const PhoneOverview({super.key, required this.deviceId, required this.caps});
+  final String deviceId;
+  final Capabilities? caps;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final info = ref.watch(agentSessionProvider(deviceId)).value?.info;
+    final android = info?.platform == 'android';
+    final p = pagePadding(context);
+    final sections = visibleSections(caps, info?.platform);
+    final screen = sections
+        .where((s) => s.def.id == DeviceSection.screen)
+        .firstOrNull;
+    final boxes = [
+      for (final s in sections)
+        if (s.def.id != DeviceSection.overview &&
+            s.def.id != DeviceSection.screen)
+          s,
+    ];
+    final audio = caps?.of(Cap.audioVolume) == CapabilityState.available
+        ? ref.watch(audioProvider(deviceId)).value
+        : null;
+
+    String hint(DeviceSection s) => switch (s) {
+      DeviceSection.files => l10n.overviewFiles,
+      DeviceSection.processes => l10n.overviewProcesses,
+      DeviceSection.keys => l10n.overviewKeys,
+      DeviceSection.power => l10n.overviewPower,
+      DeviceSection.audio =>
+        audio == null
+            ? l10n.overviewAudio
+            : audio.muted
+            ? l10n.ringerSilent
+            : l10n.percentValue(audio.volume),
+      _ => '',
+    };
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(p, 0, p, 24),
+      children: [
+        if (!android) PendingPowerBanner(deviceId: deviceId),
+        if (screen != null) ...[
+          ScreenHero(deviceId: deviceId, state: screen.state, android: android),
+          const SizedBox(height: 16),
+        ],
+        OverviewMeters(deviceId: deviceId, android: android),
+        LayoutBuilder(
+          builder: (context, box) {
+            final scale = MediaQuery.textScalerOf(context).scale(1);
+            final n = scale >= 1.6
+                ? 1
+                : (box.maxWidth / 280).ceil().clamp(2, 4);
+            return _Grid(
+              columns: n,
+              children: [
+                for (final s in boxes)
+                  RcBox(
+                    icon: s.def.icon,
+                    title: s.def.label(l10n),
+                    subtitle: hint(s.def.id),
+                    disabledReason: s.enabled
+                        ? null
+                        : capabilityReason(l10n, s.state),
+                    onTap: () =>
+                        ref.read(navProvider.notifier).openSection(s.def.id),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        SystemCards(deviceId: deviceId),
+        DeviceInfoCard(deviceId: deviceId),
+      ],
+    );
+  }
+}
+
+/// Satırdaki kutular aynı yükseklikte.
+class _Grid extends StatelessWidget {
+  const _Grid({required this.columns, required this.children});
+  final int columns;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < children.length; i += columns)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var k = i; k < i + columns; k++) ...[
+                  if (k > i) const SizedBox(width: 12),
+                  Expanded(
+                    child: k < children.length
+                        ? children[k]
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
+/// İki küçük ölçer: PC'de işlemci ve bellek, telefonda pil ve bellek. Bilinmeyen çizilmez.
+class OverviewMeters extends ConsumerWidget {
+  const OverviewMeters({
+    super.key,
+    required this.deviceId,
+    required this.android,
+  });
+  final String deviceId;
+  final bool android;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final s = ref.watch(systemInfoProvider(deviceId)).value;
+    if (s == null) return const SizedBox.shrink();
+    final meters = [
+      if (android)
+        if (s.battery case final b?) (l10n.batteryLabel, b.percent),
+      if (!android)
+        if (s.cpu.percent case final v?) (l10n.cpuLabel, v.round()),
+      if (s.memory.totalBytes > 0)
+        (
+          l10n.memoryLabel,
+          (s.memory.usedBytes * 100 / s.memory.totalBytes).round(),
+        ),
+    ];
+    if (meters.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+      child: Row(
+        children: [
+          for (final (i, (label, value)) in meters.indexed) ...[
+            if (i > 0) const SizedBox(width: 24),
+            Expanded(
+              child: MeterBar(
+                label: label,
+                value: l10n.percentValue(value),
+                fraction: value / 100,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Etiket, değer ve ince çubuk.
+class MeterBar extends StatelessWidget {
+  const MeterBar({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.fraction,
+  });
+  final String label;
+  final String value;
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodySmall?.copyWith(
+                    color: RcColors.of(context).muted,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(value, style: text.labelLarge),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ExcludeSemantics(
+            child: LinearProgressIndicator(
+              value: fraction.clamp(0, 1).toDouble(),
+              minHeight: 5,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

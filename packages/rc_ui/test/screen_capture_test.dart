@@ -41,7 +41,7 @@ void main() {
     shell = FakeDesktopShell();
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,

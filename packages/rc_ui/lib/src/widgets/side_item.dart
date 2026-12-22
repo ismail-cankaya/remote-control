@@ -14,6 +14,8 @@ class SideItem extends StatelessWidget {
     this.trailing,
     this.indent = 0,
     this.disabledReason,
+    this.raised = false,
+    this.minHeight = 40,
   });
   final IconData icon;
   final String label;
@@ -21,6 +23,10 @@ class SideItem extends StatelessWidget {
   final VoidCallback onTap;
   final Widget? trailing;
   final double indent;
+
+  /// true: seçili değilken de zeminli (telefon menüsündeki kutucuklar).
+  final bool raised;
+  final double minHeight;
 
   /// Verilirse satır pasiftir ve neden altında yazılır.
   final String? disabledReason;
@@ -43,13 +49,17 @@ class SideItem extends StatelessWidget {
           selected: selected,
           enabled: !off,
           child: Material(
-            color: selected ? c.selected : Colors.transparent,
+            color: selected
+                ? c.selected
+                : raised
+                ? c.raised
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(kButtonRadius),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: off ? null : onTap,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(minHeight: minHeight),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
