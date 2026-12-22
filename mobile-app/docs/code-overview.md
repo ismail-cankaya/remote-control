@@ -262,3 +262,4 @@
 | 2026-12-23 | 1.6.0 | Bilgisayarın sesini çalma: `agent-core/audio` (akış, kuyruk), `PcAudioPlayer.kt`, `PcAudioChannel.kt` |
 | 2026-12-23 | 1.6.1 | `PcAudioService.kt`: bilgisayarın sesi ön plan servisinde, bildirimden durdurulur |
 | 2026-12-23 | 1.8.0 | Fotoğraf yedeği: `agent-core/backup`, `backup/PhotoBackupService.kt`, `PhotoLibrary.kt`, `BackupDb.kt` |
+| 2026-12-23 | 1.8.1 | Ev ağında otomatik yedek: `backup/AutoBackup.kt` (JobScheduler, Keystore), `agent-core/backup/AutoBackup.kt` |

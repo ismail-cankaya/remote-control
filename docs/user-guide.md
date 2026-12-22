@@ -173,6 +173,8 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 
 Telefonda bilgisayarı açıp **Fotoğraf yedeği** bölümüne girin ve fotoğraflara izin verin. **Yedeklenmeyenleri yedekle** hepsini, fotoğraflara dokunup seçerseniz yalnız seçtiklerinizi kopyalar. Fotoğraflar bilgisayarda `Resimler\Telefon yedeği` içinde aylara ayrılır; klasörü **Değiştir** ile seçebilirsiniz. Hiçbir fotoğraf silinmez.
 
+Aynı bölümdeki **Ev ağında kendiliğinden yedekle**, evdeyken açıldığında bundan sonra çekilen fotoğrafları siz bir şey yapmadan kopyalar. Evden uzaktayken ve mobil veriyle çalışmaz.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

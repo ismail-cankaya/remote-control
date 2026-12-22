@@ -5016,6 +5016,60 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{name}, yedeklendi'**
   String photoBackedUp(String name);
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev ağında kendiliğinden yedekle'**
+  String get autoBackupTitle;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bundan sonra çekilen fotoğraflar, telefon şu an bağlı olduğunuz Wi-Fi’dayken bilgisayara kopyalanır'**
+  String get autoBackupSubtitle;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer klasörler de'**
+  String get autoBackupAllFolders;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran görüntüleri, indirilen ve uygulamalardan gelen fotoğraflar'**
+  String get autoBackupAllFoldersSubtitle;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendiliğinden yedek için bütün fotoğraflara izin verin'**
+  String get autoBackupAccess;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce evinizdeki Wi-Fi’a bağlanın'**
+  String get autoBackupWifi;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar telefonla aynı ağda değil; evdeyken açın'**
+  String get autoBackupAway;
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Son yedek {when}: {n} fotoğraf'**
+  String autoBackupLast(String when, int n);
+
+  /// Otomatik fotoğraf yedeği (1.8.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{when} tarihindeki yedek bitmedi; kalanlar sonra sürer'**
+  String autoBackupUnfinished(String when);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

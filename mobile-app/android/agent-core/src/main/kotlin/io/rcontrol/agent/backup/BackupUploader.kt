@@ -1,10 +1,12 @@
 package io.rcontrol.agent.backup
 
 import io.rcontrol.agent.audio.PinnedTrust
+import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLConnection
 import java.net.URLEncoder
 import java.security.SecureRandom
 import java.time.Instant
@@ -15,6 +17,7 @@ import javax.net.ssl.SSLContext
 import kotlin.math.abs
 
 /** Yedeğin gideceği bilgisayar; [hosts] birincil adres önde olmak üzere `adres to port`. */
+@Serializable
 data class BackupTarget(
     val deviceId: String,
     val hosts: List<Pair<String, Int>>,
@@ -57,7 +60,12 @@ fun backupPath(folder: String, item: BackupItem, n: Int, zone: ZoneId = ZoneId.s
  * Bilgisayara `/files/upload` ile yedekler (protokol §9). Yarım kalan yükleme kaldığı yerden
  * sürer, var olan dosyanın üzerine yazılmaz, hiçbir şey silinmez. Bağlantı parmak izine sabitlidir.
  */
-class BackupUploader(private val target: BackupTarget, private val address: Pair<String, Int>) {
+class BackupUploader(
+    private val target: BackupTarget,
+    private val address: Pair<String, Int>,
+    /** Otomatik yedek bağlantıyı Wi-Fi'a sabitler. */
+    private val connect: (URL) -> URLConnection = URL::openConnection,
+) {
     @Volatile
     private var current: HttpURLConnection? = null
 
@@ -148,7 +156,7 @@ class BackupUploader(private val target: BackupTarget, private val address: Pair
     private fun request(method: String, path: String, vararg query: Pair<String, String>): HttpURLConnection {
         if (cancelled) throw IOException("durduruldu")
         val q = (listOf("path" to path) + query).joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
-        val c = URL("https", address.first, address.second, "/files/upload?$q").openConnection() as HttpsURLConnection
+        val c = connect(URL("https", address.first, address.second, "/files/upload?$q")) as HttpsURLConnection
         c.sslSocketFactory = sockets
         c.setHostnameVerifier { _, _ -> true } // kimlik parmak iziyle doğrulanır
         c.requestMethod = method

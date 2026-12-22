@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
@@ -101,7 +102,46 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
       ref,
       (p) => p.copyWith(backupFolders: {...p.backupFolders, _id: f}),
     );
+    final auto = ref.read(autoBackupProvider(_id)).value;
+    if (auto != null) {
+      unawaited(_setAuto(allFolders: auto.allFolders, folder: f));
+    }
   }
+
+  /// Otomatik yedeği açar ya da ayarını değiştirir; bütün fotoğraflara izin gerekir.
+  Future<void> _setAuto({required bool allFolders, String? folder}) async {
+    await runAction(context, () async {
+      final String to =
+          folder ?? await ref.read(backupFolderProvider(_id).future);
+      final agent = ref.read(pairedAgentProvider(_id));
+      if (agent == null) return;
+      Future<String?> set() =>
+          _backup.setAuto(agent, to, allFolders: allFolders);
+      var error = await set();
+      if (error == 'access') {
+        await _backup.ask();
+        error = await set();
+      }
+      if (!mounted) return;
+      ref.invalidate(autoBackupProvider(_id));
+      if (error == null) return;
+      final l10n = RcLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(switch (error) {
+            'access' => l10n.autoBackupAccess,
+            'wifi' => l10n.autoBackupWifi,
+            _ => l10n.autoBackupAway,
+          }),
+        ),
+      );
+    });
+  }
+
+  Future<void> _autoOff() => runAction(context, () async {
+    await _backup.autoOff(_id);
+    if (mounted) ref.invalidate(autoBackupProvider(_id));
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +263,14 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
+                AutoBackupBox(
+                  state: ref.watch(autoBackupProvider(_id)).value,
+                  onChanged: !folder.hasValue
+                      ? null
+                      : (on) => on ? _setAuto(allFolders: false) : _autoOff(),
+                  onAllFolders: (v) => _setAuto(allFolders: v),
+                ),
+                const SizedBox(height: 12),
               ],
             ),
           ),
@@ -292,6 +340,70 @@ class BackupStatusView extends StatelessWidget {
                   : ((finished + s.fraction) / s.total).clamp(0, 1).toDouble(),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Ev ağında kendiliğinden yedekleme ayarı ve son sonucu.
+class AutoBackupBox extends StatelessWidget {
+  const AutoBackupBox({
+    super.key,
+    required this.state,
+    required this.onChanged,
+    required this.onAllFolders,
+  });
+  final AutoBackupState? state;
+  final ValueChanged<bool>? onChanged;
+  final ValueChanged<bool> onAllFolders;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final s = state;
+    final last = switch (s) {
+      AutoBackupState(lastAt: final at?) => switch (s.lastError) {
+        null => l10n.autoBackupLast(
+          DateFormat('dd.MM.yyyy HH:mm').format(at),
+          s.lastDone,
+        ),
+        'access' => l10n.autoBackupAccess,
+        'unpaired' => l10n.backupUnpaired,
+        'forbidden' || 'folder' => l10n.backupBadFolder,
+        _ => l10n.autoBackupUnfinished(
+          DateFormat('dd.MM.yyyy HH:mm').format(at),
+        ),
+      },
+      _ => null,
+    };
+    return RcBox(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SwitchListTile(
+            title: Text(l10n.autoBackupTitle),
+            subtitle: Text(l10n.autoBackupSubtitle),
+            value: s != null,
+            onChanged: onChanged,
+          ),
+          if (s != null)
+            SwitchListTile(
+              title: Text(l10n.autoBackupAllFolders),
+              subtitle: Text(l10n.autoBackupAllFoldersSubtitle),
+              value: s.allFolders,
+              onChanged: onAllFolders,
+            ),
+          if (last != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text(
+                last,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: RcColors.of(context).muted),
+              ),
+            ),
         ],
       ),
     );

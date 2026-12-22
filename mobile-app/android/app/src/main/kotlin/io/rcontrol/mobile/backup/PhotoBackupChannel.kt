@@ -63,16 +63,15 @@ class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodC
             }
             "thumbnail" -> later(result) { library.thumbnail(call.argument<Number>("id")!!.toLong()) }
             "start" -> {
-                val target = BackupTarget(
-                    deviceId = call.argument<String>("deviceId")!!,
-                    hosts = call.argument<List<Map<String, Any>>>("hosts")!!.map { it["host"] as String to (it["port"] as Number).toInt() },
-                    fingerprint = call.argument<String>("fingerprint")!!,
-                    token = call.argument<String>("token")!!,
-                    folder = call.argument<String>("folder")!!,
-                )
                 val ids = call.argument<List<Number>>("ids")?.map { it.toLong() }?.toSet()
-                result.success(Center.start(ctx, Center.Request(target, ids)))
+                result.success(Center.start(ctx, Center.Request(target(call.arguments()!!), ids)))
             }
+            "auto" -> later(result) { AutoBackup.state(ctx, call.argument<String>("deviceId")!!) }
+            "autoSet" -> later(result) {
+                AutoBackup.set(ctx, target(call.arguments()!!), call.argument<Boolean>("allFolders")!!)
+            }
+            "autoOff" -> later(result) { AutoBackup.off(ctx, call.argument<String>("deviceId")!!) }
+            "autoSync" -> later(result) { AutoBackup.sync(ctx, call.argument<List<Map<String, Any?>>>("agents")!!.map(::target)) }
             "cancel" -> {
                 Center.cancel()
                 result.success(null)
@@ -86,6 +85,14 @@ class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodC
         permission?.success(library.allowed())
         permission = null
     }
+
+    private fun target(m: Map<String, Any?>) = BackupTarget(
+        deviceId = m["deviceId"] as String,
+        hosts = (m["hosts"] as List<*>).map { h -> (h as Map<*, *>).let { it["host"] as String to (it["port"] as Number).toInt() } },
+        fingerprint = m["fingerprint"] as String,
+        token = m["token"] as String,
+        folder = m["folder"] as String,
+    )
 
     private fun later(result: MethodChannel.Result, block: () -> Any?) = work.execute {
         val r = runCatching(block)

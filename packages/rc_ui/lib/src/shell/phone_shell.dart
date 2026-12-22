@@ -10,6 +10,7 @@ import '../screens/devices_screen.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/clipboard_sync.dart';
+import '../state/photo_backup.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/page_frame.dart';
 import 'lazy_stack.dart';
@@ -34,21 +35,21 @@ class PhoneShell extends ConsumerStatefulWidget {
 }
 
 class _PhoneShellState extends ConsumerState<PhoneShell> {
-  ProviderSubscription<void>? _clipboard;
+  ProviderSubscription<void>? _clipboard, _backup;
 
   @override
   void initState() {
     super.initState();
     // `ref.watch` değil: üstte tam sayfa varken durdurulurdu (bkz. PcShell).
-    _clipboard = ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).listen(clipboardSyncProvider, (_, _) {});
+    final container = ProviderScope.containerOf(context, listen: false);
+    _clipboard = container.listen(clipboardSyncProvider, (_, _) {});
+    _backup = container.listen(autoBackupSyncProvider, (_, _) {});
   }
 
   @override
   void dispose() {
     _clipboard?.close();
+    _backup?.close();
     super.dispose();
   }
 

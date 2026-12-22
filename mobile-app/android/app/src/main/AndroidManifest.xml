@@ -100,6 +100,10 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaProjection" />
         <service
+            android:name=".backup.AutoBackupJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
             android:name=".backup.PhotoBackupService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />

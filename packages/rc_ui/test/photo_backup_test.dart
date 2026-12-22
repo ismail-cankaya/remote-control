@@ -43,6 +43,28 @@ class _Backup implements PhotoBackup {
 
   @override
   Future<void> cancel() async => calls.add('cancel');
+  AutoBackupState? state;
+  final results = <String?>[];
+  @override
+  Future<AutoBackupState?> auto(String deviceId) async => state;
+  @override
+  Future<String?> setAuto(
+    PairedAgent agent,
+    String folder, {
+    required bool allFolders,
+  }) async {
+    calls.add('auto:$folder:$allFolders');
+    final error = results.isEmpty ? null : results.removeAt(0);
+    if (error == null) state = AutoBackupState(allFolders: allFolders);
+    return error;
+  }
+
+  @override
+  Future<void> autoOff(String deviceId) async => state = null;
+  @override
+  Future<void> syncAuto(List<PairedAgent> agents) async =>
+      calls.add('sync:${agents.map((a) => a.deviceId).join(',')}');
+
   @override
   Stream<BackupStatus?> get progress => events.stream;
 }
@@ -133,8 +155,51 @@ void main() {
     await settle(t);
     expect(find.text('Bütün fotoğraflar yedeklendi'), findsOneWidget);
     expect(find.text('4 fotoğraf yedeklendi'), findsOneWidget);
-    expect(find.byIcon(Icons.cloud_done_outlined), findsWidgets);
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await settle(t);
+    expect(find.byIcon(Icons.cloud_done_outlined), findsNWidgets(5));
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('otomatik yedek açılır, ayarlanır, kapanır', (t) async {
+    backup.results.addAll(['access', null]);
+    await pump(t);
+    expect(find.text('Diğer klasörler de'), findsNothing);
+    await t.tap(find.text('Ev ağında kendiliğinden yedekle'));
+    await settle(t);
+    await t.tap(find.text('Diğer klasörler de'));
+    await settle(t);
+    expect(backup.calls, hasLength(3)); // izin istendikten sonra yinelendi
+    expect(backup.calls.last, endsWith(':true'));
+    await t.tap(find.text('Ev ağında kendiliğinden yedekle'));
+    await settle(t);
+    expect(backup.state, isNull);
+
+    backup.results.add('away');
+    await t.tap(find.text('Ev ağında kendiliğinden yedekle'));
+    await settle(t);
+    expect(find.textContaining('aynı ağda değil'), findsOneWidget);
+    expect(backup.state, isNull);
+  });
+
+  test('eşleşmeler otomatik yedeğe bildirilir', () async {
+    final c = ProviderContainer(
+      overrides: [
+        pairedAgentStoreProvider.overrideWithValue(
+          FakeStore([agent('a'), agent('b')]),
+        ),
+        photoBackupProvider.overrideWithValue(backup),
+        agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(autoBackupSyncProvider, (_, _) {});
+    await c.read(pairedAgentsProvider.future);
+    await pumpEventQueue();
+    await c.read(pairedAgentsProvider.notifier).remove('a');
+    await pumpEventQueue();
+    expect(backup.calls.first, 'sync:a,b');
+    expect(backup.calls.last, 'sync:b');
   });
 
   testWidgets('klasör seçilir ve hatırlanır', (t) async {

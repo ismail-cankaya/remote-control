@@ -2822,4 +2822,39 @@ class RcLocalizationsTr extends RcLocalizations {
   String photoBackedUp(String name) {
     return '$name, yedeklendi';
   }
+
+  @override
+  String get autoBackupTitle => 'Ev ağında kendiliğinden yedekle';
+
+  @override
+  String get autoBackupSubtitle =>
+      'Bundan sonra çekilen fotoğraflar, telefon şu an bağlı olduğunuz Wi-Fi’dayken bilgisayara kopyalanır';
+
+  @override
+  String get autoBackupAllFolders => 'Diğer klasörler de';
+
+  @override
+  String get autoBackupAllFoldersSubtitle =>
+      'Ekran görüntüleri, indirilen ve uygulamalardan gelen fotoğraflar';
+
+  @override
+  String get autoBackupAccess =>
+      'Kendiliğinden yedek için bütün fotoğraflara izin verin';
+
+  @override
+  String get autoBackupWifi => 'Önce evinizdeki Wi-Fi’a bağlanın';
+
+  @override
+  String get autoBackupAway =>
+      'Bilgisayar telefonla aynı ağda değil; evdeyken açın';
+
+  @override
+  String autoBackupLast(String when, int n) {
+    return 'Son yedek $when: $n fotoğraf';
+  }
+
+  @override
+  String autoBackupUnfinished(String when) {
+    return '$when tarihindeki yedek bitmedi; kalanlar sonra sürer';
+  }
 }

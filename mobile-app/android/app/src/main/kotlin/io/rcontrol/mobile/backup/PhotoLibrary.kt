@@ -17,13 +17,25 @@ import java.io.FileNotFoundException
 class PhotoLibrary(private val ctx: Context) {
     private val images: Uri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
 
-    fun photos(): List<BackupItem> {
+    /** [addedSince] (epoch ms) verilirse yalnız sonra eklenenler; [cameraOnly]: yalnız kamera klasörü. */
+    fun photos(addedSince: Long? = null, cameraOnly: Boolean = false): List<BackupItem> {
         val out = mutableListOf<BackupItem>()
         val columns = arrayOf(
             MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.SIZE,
             MediaStore.MediaColumns.DATE_TAKEN, MediaStore.MediaColumns.DATE_MODIFIED,
         )
-        ctx.contentResolver.query(images, columns, null, null, null)?.use { c ->
+        val where = mutableListOf<String>()
+        val args = mutableListOf<String>()
+        if (addedSince != null) {
+            where += "${MediaStore.MediaColumns.DATE_ADDED} >= ?"
+            args += "${addedSince / 1000}"
+        }
+        if (cameraOnly) {
+            // Bazı telefonlar ekran görüntülerini de DCIM altında tutar.
+            where += "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE 'DCIM/%'"
+            where += "${MediaStore.MediaColumns.RELATIVE_PATH} NOT LIKE '%screenshot%'"
+        }
+        ctx.contentResolver.query(images, columns, where.joinToString(" AND ").ifEmpty { null }, args.toTypedArray(), null)?.use { c ->
             while (c.moveToNext()) {
                 val id = c.getLong(0)
                 val size = c.getLong(2)
@@ -57,6 +69,11 @@ class PhotoLibrary(private val ctx: Context) {
         Build.VERSION.SDK_INT >= 33 -> granted(Manifest.permission.READ_MEDIA_IMAGES)
         else -> granted(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
+
+    /** Sonradan çekilenler de okunabiliyor mu; "yalnız seçtiklerim" yetmez. */
+    fun allowedAll(): Boolean = granted(
+        if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE,
+    )
 
     private fun granted(p: String) = ctx.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
 

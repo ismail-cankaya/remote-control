@@ -4,6 +4,8 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.URL
+import java.net.URLConnection
 
 /** Yedeklenenlerin kaydı (cihaz başına). */
 interface BackupLog {
@@ -34,6 +36,7 @@ class BackupRun(
     private val onProgress: (BackupProgress) -> Unit,
     private val retryDelaysMs: List<Long> = listOf(2_000, 5_000, 15_000),
     private val reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
+    private val connect: (URL) -> URLConnection = URL::openConnection,
 ) {
     @Volatile
     private var cancelled = false
@@ -79,7 +82,7 @@ class BackupRun(
     private fun withRetries(item: BackupItem): String? {
         var attempt = 0
         while (!cancelled) {
-            val up = uploader ?: target.hosts.firstOrNull(reachable)?.let { BackupUploader(target, it) }?.also { uploader = it }
+            val up = uploader ?: target.hosts.firstOrNull(reachable)?.let { BackupUploader(target, it, connect) }?.also { uploader = it }
             if (cancelled) up?.cancel()
             if (up != null) {
                 try {
@@ -122,8 +125,10 @@ class BackupRun(
 }
 
 /** Adreste dinleyen var mı; kimlik yükleme sırasında doğrulanır. */
-fun canConnect(address: Pair<String, Int>): Boolean = try {
-    Socket().use { it.connect(InetSocketAddress(address.first, address.second), 3_000) }
+fun canConnect(address: Pair<String, Int>): Boolean = canConnect(address, ::Socket)
+
+fun canConnect(address: Pair<String, Int>, socket: () -> Socket): Boolean = try {
+    socket().use { it.connect(InetSocketAddress(address.first, address.second), 3_000) }
     true
 } catch (_: IOException) {
     false

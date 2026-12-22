@@ -143,6 +143,7 @@ class PhotoBackupService : Service() {
         /** Süren yedekleme varsa false. */
         fun start(ctx: Context, r: Request): Boolean {
             if (running) return false
+            AutoBackupJob.pause() // aynı dosyayı iki yandan göndermesin
             request = r
             deviceId = r.target.deviceId
             cancelled = false

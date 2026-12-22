@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 
 import 'app_prefs.dart';
 import 'files_providers.dart';
+import 'providers.dart';
 
 /// Telefondaki bir fotoğraf.
 @immutable
@@ -73,6 +76,25 @@ class BackupStatus {
   }
 }
 
+/// Ev ağında otomatik yedeğin durumu; kapalıysa kayıt yoktur (null).
+@immutable
+class AutoBackupState {
+  const AutoBackupState({
+    required this.allFolders,
+    this.lastAt,
+    this.lastDone = 0,
+    this.lastError,
+  });
+
+  /// Kamera dışındaki klasörler de.
+  final bool allFolders;
+  final DateTime? lastAt;
+  final int lastDone;
+
+  /// [BackupStatus.error] değerleri, access ya da partly.
+  final String? lastError;
+}
+
 /// Telefonun fotoğraflarını okuyup yedekleyen taraf (Android `PhotoBackupChannel`, ADR-0049).
 abstract interface class PhotoBackup {
   /// Fotoğrafları okuma izni.
@@ -89,6 +111,19 @@ abstract interface class PhotoBackup {
   /// [ids] null: yedeklenmemişlerin hepsi. Süren yedekleme varsa false.
   Future<bool> start(PairedAgent agent, String folder, List<int>? ids);
   Future<void> cancel();
+
+  Future<AutoBackupState?> auto(String deviceId);
+
+  /// Açar ya da ayarını değiştirir. Açılamazsa nedeni: access, wifi, away.
+  Future<String?> setAuto(
+    PairedAgent agent,
+    String folder, {
+    required bool allFolders,
+  });
+  Future<void> autoOff(String deviceId);
+
+  /// Eşleşmelerin güncel hali; listede olmayanın otomatik yedeği silinir.
+  Future<void> syncAuto(List<PairedAgent> agents);
   Stream<BackupStatus?> get progress;
 }
 
@@ -145,6 +180,41 @@ class ChannelPhotoBackup implements PhotoBackup {
   Future<void> cancel() => _m.invokeMethod<void>('cancel');
 
   @override
+  Future<AutoBackupState?> auto(String deviceId) async {
+    final m = await _m.invokeMapMethod<String, Object?>('auto', {
+      'deviceId': deviceId,
+    });
+    if (m == null) return null;
+    final at = m['lastAt']! as int;
+    return AutoBackupState(
+      allFolders: m['allFolders'] == true,
+      lastAt: at == 0 ? null : DateTime.fromMillisecondsSinceEpoch(at),
+      lastDone: m['lastDone']! as int,
+      lastError: m['lastError'] as String?,
+    );
+  }
+
+  @override
+  Future<String?> setAuto(
+    PairedAgent agent,
+    String folder, {
+    required bool allFolders,
+  }) => _m.invokeMethod<String>('autoSet', {
+    ...backupTargetJson(agent, folder),
+    'allFolders': allFolders,
+  });
+
+  @override
+  Future<void> autoOff(String deviceId) =>
+      _m.invokeMethod<void>('autoOff', {'deviceId': deviceId});
+
+  @override
+  Future<void> syncAuto(List<PairedAgent> agents) =>
+      _m.invokeMethod<void>('autoSync', {
+        'agents': [for (final a in agents) backupTargetJson(a, '')],
+      });
+
+  @override
   Stream<BackupStatus?> get progress =>
       _e.receiveBroadcastStream().map(BackupStatus.fromEvent);
 }
@@ -166,6 +236,24 @@ final backupStatusProvider = StreamProvider<BackupStatus?>(
   (ref) =>
       ref.watch(photoBackupProvider)?.progress ?? const Stream<Never>.empty(),
 );
+
+final autoBackupProvider = FutureProvider.autoDispose
+    .family<AutoBackupState?, String>(
+      (ref, id) async => ref.watch(photoBackupProvider)?.auto(id),
+      retry: (_, _) => null,
+    );
+
+/// Uygulama açıkken eşleşmelerin token ve adreslerini otomatik yedeğe bildirir; eşleşmesi
+/// silinen bilgisayarın yedeği kapanır. Telefon kabuğu dinler.
+final autoBackupSyncProvider = Provider<void>((ref) {
+  final b = ref.watch(photoBackupProvider);
+  if (b == null) return;
+  ref.listen(pairedAgentsProvider, fireImmediately: true, (_, next) {
+    if (next case AsyncData(:final value) when !next.isLoading) {
+      unawaited(b.syncAuto(value).catchError((Object _) {}));
+    }
+  });
+});
 
 /// Fotoğraf okuma izni ve sayılar; izin yoksa null.
 final photoScanProvider = FutureProvider.autoDispose
