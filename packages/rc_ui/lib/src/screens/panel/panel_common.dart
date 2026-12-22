@@ -19,12 +19,7 @@ class PanelSection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              title,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
-            ),
+            child: Text(title, style: theme.textTheme.titleMedium),
           ),
           ...children,
           const SizedBox(height: 4),

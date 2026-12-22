@@ -5,8 +5,12 @@ import 'package:rc_ui/rc_ui.dart';
 
 import 'fakes.dart';
 
-Capabilities withScreen(Capabilities c) => Capabilities(
-  states: {...c.states, Cap.screenView: CapabilityState.available},
+Capabilities withScreen(Capabilities c, {bool control = false}) => Capabilities(
+  states: {
+    ...c.states,
+    Cap.screenView: CapabilityState.available,
+    if (control) Cap.screenControl: CapabilityState.available,
+  },
   sessionActive: c.sessionActive,
   user: c.user,
   permissions: c.permissions,

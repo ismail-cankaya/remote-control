@@ -1352,5 +1352,21 @@
   "deviceSection": "Cihaz",
   "@deviceSection": {"description": "Genel bakış"},
   "percentValue": "%{value}",
-  "@percentValue": {"description": "Genel bakış", "placeholders": {"value": {"type": "int"}}}
+  "@percentValue": {"description": "Genel bakış", "placeholders": {"value": {"type": "int"}}},
+  "sideMenuShow": "Yan menüyü aç (Ctrl+B)",
+  "@sideMenuShow": {"description": "PC yan menüsü"},
+  "sideMenuHide": "Yan menüyü kapat (Ctrl+B)",
+  "@sideMenuHide": {"description": "PC yan menüsü"},
+  "showAll": "Tümü",
+  "@showAll": {"description": "PC Genel bakış"},
+  "diskFree": "{free} boş",
+  "@diskFree": {"description": "PC Genel bakış", "placeholders": {"free": {"type": "String"}}},
+  "columnName": "Ad",
+  "@columnName": {"description": "İşlemler tablosu"},
+  "columnPid": "PID",
+  "@columnPid": {"description": "İşlemler tablosu"},
+  "sortBy": "{column} sütununa göre sırala",
+  "@sortBy": {"description": "İşlemler tablosu", "placeholders": {"column": {"type": "String"}}},
+  "killNamed": "{name}: Sonlandır",
+  "@killNamed": {"description": "İşlemler tablosu", "placeholders": {"name": {"type": "String"}}}
 }

@@ -134,30 +134,35 @@ class AndroidAudioSection extends ConsumerWidget {
           switch (ref.watch(ringerModeProvider(deviceId))) {
             AsyncData(:final value) => Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(l10n.ringerLabel),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SegmentedButton<RingerMode>(
-                      segments: [
-                        ButtonSegment(
-                          value: RingerMode.normal,
-                          label: Text(l10n.ringerNormal),
-                        ),
-                        ButtonSegment(
-                          value: RingerMode.vibrate,
-                          label: Text(l10n.ringerVibrate),
-                        ),
-                        ButtonSegment(
-                          value: RingerMode.silent,
-                          label: Text(l10n.ringerSilent),
-                        ),
-                      ],
-                      selected: {value},
-                      onSelectionChanged: (sel) =>
-                          _setRinger(context, ref, sel.single),
+                  const SizedBox(height: 8),
+                  SegmentedButton<RingerMode>(
+                    showSelectedIcon: false,
+                    style: const ButtonStyle(
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 6),
+                      ),
                     ),
+                    segments: [
+                      ButtonSegment(
+                        value: RingerMode.normal,
+                        label: Text(l10n.ringerNormal),
+                      ),
+                      ButtonSegment(
+                        value: RingerMode.vibrate,
+                        label: Text(l10n.ringerVibrate),
+                      ),
+                      ButtonSegment(
+                        value: RingerMode.silent,
+                        label: Text(l10n.ringerSilent),
+                      ),
+                    ],
+                    selected: {value},
+                    onSelectionChanged: (sel) =>
+                        _setRinger(context, ref, sel.single),
                   ),
                 ],
               ),

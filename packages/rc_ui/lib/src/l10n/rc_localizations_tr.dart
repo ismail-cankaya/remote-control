@@ -1320,4 +1320,34 @@ class RcLocalizationsTr extends RcLocalizations {
   String percentValue(int value) {
     return '%$value';
   }
+
+  @override
+  String get sideMenuShow => 'Yan menüyü aç (Ctrl+B)';
+
+  @override
+  String get sideMenuHide => 'Yan menüyü kapat (Ctrl+B)';
+
+  @override
+  String get showAll => 'Tümü';
+
+  @override
+  String diskFree(String free) {
+    return '$free boş';
+  }
+
+  @override
+  String get columnName => 'Ad';
+
+  @override
+  String get columnPid => 'PID';
+
+  @override
+  String sortBy(String column) {
+    return '$column sütununa göre sırala';
+  }
+
+  @override
+  String killNamed(String name) {
+    return '$name: Sonlandır';
+  }
 }

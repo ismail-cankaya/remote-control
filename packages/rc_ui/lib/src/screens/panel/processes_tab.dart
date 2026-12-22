@@ -8,7 +8,7 @@ import '../error_text.dart';
 import 'format.dart';
 import 'panel_common.dart';
 
-enum ProcessSort { cpu, memory }
+enum ProcessSort { cpu, memory, name }
 
 /// Sonlandırılınca masaüstü/görev çubuğu kapanan Windows kabuk süreçleri.
 const _shellProcesses = {'explorer.exe', 'dwm.exe'};
@@ -23,7 +23,7 @@ String foldForSearch(String s) => s
     .toLowerCase()
     .replaceAll('ı', 'i');
 
-/// [all] içinden [query] ile eşleşenler, [sort] ölçütüne göre azalan.
+/// [all] içinden [query] ile eşleşenler; işlemci ve bellek azalan, ad A'dan Z'ye.
 List<ProcessInfo> filterProcesses(
   List<ProcessInfo> all,
   String query,
@@ -35,11 +35,45 @@ List<ProcessInfo> filterProcesses(
       if (q.isEmpty || foldForSearch(p.name).contains(q)) p,
   ];
   out.sort(
-    (a, b) => sort == ProcessSort.cpu
-        ? b.cpuPercent.compareTo(a.cpuPercent)
-        : b.memoryBytes.compareTo(a.memoryBytes),
+    (a, b) => switch (sort) {
+      ProcessSort.cpu => b.cpuPercent.compareTo(a.cpuPercent),
+      ProcessSort.memory => b.memoryBytes.compareTo(a.memoryBytes),
+      ProcessSort.name => foldForSearch(
+        a.name,
+      ).compareTo(foldForSearch(b.name)),
+    },
   );
   return out;
+}
+
+/// `12,3`
+String cpuText(double percent) =>
+    percent.toStringAsFixed(1).replaceAll('.', ',');
+
+/// Onay ister, sonlandırır ve listeyi yeniler.
+Future<void> killProcessWithConfirm(
+  BuildContext context,
+  WidgetRef ref,
+  String deviceId,
+  ProcessInfo p,
+) async {
+  final l10n = RcLocalizations.of(context);
+  final ok = await confirmDialog(
+    context,
+    title: l10n.confirmKillTitle(p.name),
+    body: isShellProcess(p.name)
+        ? l10n.confirmKillShellBody
+        : l10n.confirmKillBody,
+    confirmLabel: l10n.killProcess,
+  );
+  if (!ok || !context.mounted) return;
+  final session = ref.read(agentSessionProvider(deviceId)).requireValue;
+  await runAction(
+    context,
+    () => session.killProcess(p.pid, name: p.name),
+    success: l10n.processKilled,
+  );
+  if (context.mounted) ref.invalidate(processesProvider(deviceId));
 }
 
 /// İşlemler sekmesi: sıralama, arama, onaylı sonlandırma.
@@ -55,28 +89,6 @@ class ProcessesTab extends ConsumerStatefulWidget {
 class _ProcessesTabState extends ConsumerState<ProcessesTab> {
   var _sort = ProcessSort.cpu;
   var _query = '';
-
-  Future<void> _kill(ProcessInfo p) async {
-    final l10n = RcLocalizations.of(context);
-    final ok = await confirmDialog(
-      context,
-      title: l10n.confirmKillTitle(p.name),
-      body: isShellProcess(p.name)
-          ? l10n.confirmKillShellBody
-          : l10n.confirmKillBody,
-      confirmLabel: l10n.killProcess,
-    );
-    if (!ok || !mounted) return;
-    final session = ref
-        .read(agentSessionProvider(widget.deviceId))
-        .requireValue;
-    await runAction(
-      context,
-      () => session.killProcess(p.pid, name: p.name),
-      success: l10n.processKilled,
-    );
-    ref.invalidate(processesProvider(widget.deviceId));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +158,7 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
       itemCount: items.length,
       itemBuilder: (_, i) {
         final p = items[i];
-        final cpu = p.cpuPercent.toStringAsFixed(1).replaceAll('.', ',');
+        final cpu = cpuText(p.cpuPercent);
         return ListTile(
           dense: true,
           title: Text(p.name),
@@ -157,7 +169,8 @@ class _ProcessesTabState extends ConsumerState<ProcessesTab> {
               ? IconButton(
                   tooltip: l10n.killProcess,
                   icon: const Icon(Icons.close),
-                  onPressed: () => _kill(p),
+                  onPressed: () =>
+                      killProcessWithConfirm(context, ref, widget.deviceId, p),
                 )
               : null,
         );

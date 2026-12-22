@@ -99,7 +99,11 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       title: overview ? agent.displayName : def.label(l10n),
       subtitle: StatusDot(
         presence,
-        detail: overview ? null : agent.displayName,
+        detail: !overview
+            ? agent.displayName
+            : MediaQuery.sizeOf(context).width >= 900
+            ? [?agent.osVersion, agent.host].join(' · ')
+            : null,
       ),
       leading: widget.leading,
       actions: [
