@@ -10,6 +10,9 @@ abstract interface class FileShare {
   /// Pencere kapansa da süren gönderimi başlatır; [folder] bilgisayardaki klasördür.
   Future<void> send(PairedAgent to, String folder);
 
+  /// Son gönderilen bilgisayarın kimliği.
+  Future<String?> last();
+
   /// Son [send]'in ilerlemesi.
   Stream<BackupStatus> get progress;
 }
@@ -32,6 +35,9 @@ class ChannelFileShare implements FileShare {
         ...backupTargetJson(to, folder),
         'name': to.displayName,
       });
+
+  @override
+  Future<String?> last() => _channel.invokeMethod<String>('last');
 
   @override
   Stream<BackupStatus> get progress => _progress.stream;

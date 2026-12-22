@@ -8,6 +8,9 @@ import 'package:rc_ui/rc_ui.dart';
 import 'fakes.dart';
 
 class _Share implements FileShare {
+  String? lastPc;
+  @override
+  Future<String?> last() async => lastPc;
   final sent = <(String, String)>[];
   final events = StreamController<BackupStatus>.broadcast(sync: true);
   @override
@@ -35,10 +38,11 @@ void main() {
     List<String> names = const ['rapor.pdf'],
     List<PairedAgent>? agents,
     bool metered = false,
+    String? last,
     double textScale = 1,
   }) async {
     closed = 0;
-    share = _Share();
+    share = _Share()..lastPc = last;
     s = FakeAgentSession()
       ..roots = const FsRoots(r'\', [
         FsRoot(path: r'C:\', label: 'C', kind: FsRootKind.drive),
@@ -116,6 +120,43 @@ void main() {
     await t.pump(kSentVisible);
     expect(closed, 0);
     expect(find.text('Tekrar dene'), findsOneWidget);
+  });
+
+  testWidgets('çok dosya; son kullanılan bilgisayar başta; eksik kalan yazar', (
+    t,
+  ) async {
+    await open(
+      t,
+      names: ['a.jpg', 'b.jpg', 'c.jpg'],
+      agents: [
+        agent('pc-1', name: 'Ev PC'),
+        agent('pc-2', name: 'İş PC'),
+      ],
+      last: 'pc-2',
+    );
+    expect(find.text('3 dosya: a.jpg, b.jpg, c.jpg'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.text('İş PC')).dy,
+      lessThan(t.getTopLeft(find.text('Ev PC')).dy),
+    );
+    expect(find.text('Son gönderilen'), findsOneWidget);
+    await t.tap(find.text('İş PC'));
+    await work(t);
+    expect(share.sent.single.$1, 'pc-2');
+    share.events.add(const BackupStatus(deviceId: 'pc-2', total: 3, done: 1));
+    await t.pump();
+    expect(find.textContaining('1 / 3'), findsOneWidget);
+    share.events.add(
+      const BackupStatus(
+        deviceId: 'pc-2',
+        total: 3,
+        done: 2,
+        failed: 1,
+        finished: true,
+      ),
+    );
+    await t.pump();
+    expect(find.textContaining('1 dosya gönderilemedi'), findsOneWidget);
   });
 
   testWidgets('eşleşme yok; büyük yazıda taşmaz', (t) async {

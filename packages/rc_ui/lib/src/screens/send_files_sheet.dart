@@ -37,6 +37,9 @@ class _SendFilesSheetState extends ConsumerState<SendFilesSheet> {
   PairedAgent? _to;
   Object? _error;
 
+  /// Son gönderilen bilgisayar; listenin başındadır.
+  String? _last;
+
   /// Ölçülü ağda onay bekleniyor.
   var _askData = false;
   BackupStatus? _status;
@@ -69,6 +72,10 @@ class _SendFilesSheetState extends ConsumerState<SendFilesSheet> {
         for (final a in await ref.read(pairedAgentStoreProvider).load())
           if (a.platform != 'android') a,
       ];
+      final last = await widget.share.last();
+      final i = pcs.indexWhere((a) => a.deviceId == last);
+      if (i > 0) pcs = [pcs[i], ...pcs.take(i), ...pcs.skip(i + 1)];
+      _last = i < 0 ? null : last;
     } catch (_) {
       // depo okunamadı: eşleşme yokmuş gibi uygulamaya yönlendirilir
     }
@@ -148,7 +155,7 @@ class _SendFilesSheetState extends ConsumerState<SendFilesSheet> {
     final what = Text(
       widget.names.length == 1
           ? widget.names.single
-          : l10n.sendFilesCount(widget.names.length),
+          : '${l10n.sendFilesCount(widget.names.length)}: ${widget.names.join(', ')}',
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(color: c.muted),
@@ -169,6 +176,9 @@ class _SendFilesSheetState extends ConsumerState<SendFilesSheet> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.computer),
             title: Text(a.displayName),
+            subtitle: a.deviceId == _last && pcs.length > 1
+                ? Text(l10n.sendFilesLast)
+                : null,
             onTap: () => _send(a),
           ),
         close,
@@ -215,6 +225,8 @@ class _SendFilesSheetState extends ConsumerState<SendFilesSheet> {
       body = [
         what,
         line(l10n.sendTextSending(to.displayName)),
+        if (s != null && s.total > 1)
+          Text(l10n.sendFilesProgress(s.done + s.failed, s.total)),
         LinearProgressIndicator(
           value: s == null || s.total == 0
               ? null

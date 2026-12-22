@@ -5286,6 +5286,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Arka planda sürdür'**
   String get sendFilesBackground;
+
+  /// Çoklu gönderimde ilerleme
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} dosya'**
+  String sendFilesProgress(int done, int total);
+
+  /// Paylaş menüsünde listenin başındaki bilgisayar
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gönderilen'**
+  String get sendFilesLast;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

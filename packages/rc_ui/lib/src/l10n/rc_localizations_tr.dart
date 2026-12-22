@@ -2992,4 +2992,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get sendFilesBackground => 'Arka planda sürdür';
+
+  @override
+  String sendFilesProgress(int done, int total) {
+    return '$done / $total dosya';
+  }
+
+  @override
+  String get sendFilesLast => 'Son gönderilen';
 }

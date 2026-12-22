@@ -56,11 +56,13 @@ class SendTextActivity : FlutterActivity() {
                     }
                 }
                 "metered" -> result.success(getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
+                "last" -> result.success(prefs().getString("last", null))
                 "send" -> try {
                     val to = target(call.arguments()!!).copy(monthly = false)
                     job = ShareService.Center.start(
                         applicationContext, to, call.argument<String>("name")!!, files, names.joinToString(", "),
                     ) { p -> channel.invokeMethod("progress", p.toMap(to.deviceId)) }
+                    prefs().edit().putString("last", to.deviceId).apply()
                     result.success(null)
                 } catch (e: RuntimeException) {
                     Log.w("Share", "başlatılamadı", e)
@@ -74,6 +76,9 @@ class SendTextActivity : FlutterActivity() {
             }
         }
     }
+
+    /** Son gönderilen bilgisayar; listede başa gelir. */
+    private fun prefs() = getSharedPreferences("share", MODE_PRIVATE)
 
     private fun text(): String {
         val key = if (intent.action == Intent.ACTION_PROCESS_TEXT) Intent.EXTRA_PROCESS_TEXT else Intent.EXTRA_TEXT

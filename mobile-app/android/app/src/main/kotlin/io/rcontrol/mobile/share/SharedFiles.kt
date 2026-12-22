@@ -14,6 +14,7 @@ import android.webkit.MimeTypeMap
 import io.rcontrol.agent.backup.BackupItem
 import java.io.File
 import java.io.FileNotFoundException
+import java.util.concurrent.ConcurrentHashMap
 
 /** Başka uygulamanın paylaştığı dosyaları okur (ADR-0052). */
 class SharedFiles(private val ctx: Context) {
@@ -34,7 +35,7 @@ class SharedFiles(private val ctx: Context) {
      */
     fun item(uri: Uri): BackupItem {
         val name = name(uri)
-        val modified = info(uri)?.second ?: System.currentTimeMillis()
+        val modified = info(uri)?.second ?: seen.getOrPut(uri) { System.currentTimeMillis() }
         val size = resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: AssetFileDescriptor.UNKNOWN_LENGTH
         if (size != AssetFileDescriptor.UNKNOWN_LENGTH) return BackupItem(0, name, size, modified) { open(uri) }
         val copy = File.createTempFile("share", null, dir(ctx).apply { mkdirs() })
@@ -58,16 +59,26 @@ class SharedFiles(private val ctx: Context) {
     private fun Cursor.column(name: String) = getColumnIndex(name).takeIf { it >= 0 && !isNull(it) }
 
     companion object {
+        /** Zamanı bilinmeyenler: yeniden denenince aynı dosya sayılıp ikinci kez gönderilmesin. */
+        private val seen = ConcurrentHashMap<Uri, Long>()
+
         /**
          * Paylaşılan dosyalar. Yalnız `content://` alınır ve bu uygulamanın kendi içeriği alınmaz:
          * başka uygulama buradan özel dosyalarımızı göndertemesin.
          */
         fun of(ctx: Context, intent: Intent): List<Uri> {
-            if (intent.action != Intent.ACTION_SEND) return emptyList()
             @Suppress("DEPRECATION")
-            val one = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            else intent.getParcelableExtra(Intent.EXTRA_STREAM)
-            return listOfNotNull(one).filter {
+            val all: List<Uri?> = when (intent.action) {
+                Intent.ACTION_SEND -> listOf(
+                    if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                    else intent.getParcelableExtra(Intent.EXTRA_STREAM),
+                )
+                Intent.ACTION_SEND_MULTIPLE ->
+                    if (Build.VERSION.SDK_INT >= 33) intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java).orEmpty()
+                    else intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+                else -> emptyList()
+            }
+            return all.filterNotNull().distinct().filter {
                 it.scheme == ContentResolver.SCHEME_CONTENT && it.authority?.substringAfterLast('@')?.startsWith(ctx.packageName) == false
             }
         }

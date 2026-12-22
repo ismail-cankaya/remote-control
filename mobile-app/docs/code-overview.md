@@ -268,3 +268,4 @@
 | 2026-12-23 | 1.10.0 | Bildirime yanıt: `notification.action`, **Bilgisayardan yanıt** ayarı |
 | 2026-12-23 | 1.10.1 | Bildirimin yanıt dışındaki düğmeleri de bilgisayara gider |
 | 2026-12-23 | 1.11.0 | Paylaş menüsünden dosya: `share/ShareService` |
+| 2026-12-23 | 1.11.1 | Paylaş menüsünde çoklu dosya (`SEND_MULTIPLE`) |

@@ -2294,5 +2294,9 @@
   "sendFilesNoFolder": "Bilgisayarda İndirilenler klasörüne ulaşılamadı",
   "@sendFilesNoFolder": {"description": "Paylaş menüsünden dosya gönderme (1.11)"},
   "sendFilesBackground": "Arka planda sürdür",
-  "@sendFilesBackground": {"description": "Paylaş menüsünden dosya gönderme (1.11)"}
+  "@sendFilesBackground": {"description": "Paylaş menüsünden dosya gönderme (1.11)"},
+  "sendFilesProgress": "{done} / {total} dosya",
+  "@sendFilesProgress": {"description": "Çoklu gönderimde ilerleme", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "sendFilesLast": "Son gönderilen",
+  "@sendFilesLast": {"description": "Paylaş menüsünde listenin başındaki bilgisayar"}
 }
