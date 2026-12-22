@@ -57,8 +57,8 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 
 ### Task 5: İmzalı APK (ADR-0033)
 - [x] **Step 1:** `build.gradle.kts`: `key.properties` varsa `release` imza ayarı; yoksa `release` görevleri anlaşılır hatayla durur. `key.properties.example`, `.gitignore`'a `key.properties`.
-- [ ] **Step 2:** Kullanıcı anahtarı kendi üretir (komut kılavuzda; şifreleri kullanıcı girer) ve yedekler.
-- [ ] **Step 3:** `flutter build apk --release` → `apksigner verify --print-certs` ile imza doğrulanır; kullanıcı telefonda bir kez kaldır-kur ve yeniden eşleştirme yapar.
+- [x] **Step 2:** Kullanıcı anahtarı kendi üretir (komut kılavuzda; şifreleri kullanıcı girer) ve yedekler.
+- [ ] **Step 3:** (derleme ve imza doğrulaması ✅; telefonda kaldır-kur kullanıcıda) `flutter build apk --release` → `apksigner verify --print-certs` ile imza doğrulanır; kullanıcı telefonda bir kez kaldır-kur ve yeniden eşleştirme yapar.
 
 ### Task 6: Otomatik yeniden bağlanma (ADR-0034)
 - [x] **Step 1:** `rc_ui`: oturum durum makinesi — `bağlı` / `yeniden bağlanıyor(n)` / `kalıcı hata`; artan aralık (sahte saatle test), geçici ve kalıcı hata ayrımı, ön plana dönüşte ve "Şimdi dene"de hemen deneme, panelden çıkınca durma.
@@ -80,7 +80,7 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - [ ] **Step 2:** Ölçüm: PC→telefon ve telefon→PC yayında fps, gecikme, `rc_desktop.exe` ve ajan CPU %; sonuçlar "İlerleme Notları"na.
 
 ### Task 10: Faz kapanışı
-- [ ] **Step 1:** (release APK dışında ✅ — anahtar kullanıcıda) Tam doğrulama: Go `go test ./...`, `agent-core` testleri, Dart testleri ve analiz, birlikte çalışma, `installer/build.ps1`, `flutter build apk --release`.
+- [x] **Step 1:** Tam doğrulama: Go `go test ./...`, `agent-core` testleri, Dart testleri ve analiz, birlikte çalışma, `installer/build.ps1`, `flutter build apk --release`.
 - [x] **Step 2:** Son inceleme (bağımsız inceleyici), bulgular testle düzeltilir.
 - [ ] **Step 3:** Commit `docs(phase-7): faz kapanışı, gözden geçirmeye hazır`; merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
 
@@ -105,6 +105,9 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 - **2026-12-21 — Çoklu adres (`b94c854`).** `PairedAgent.altAddresses` (en çok 4; eski kayıt uyumlu). mDNS yeni adresi birincil yapar, eskisi ek kalır; aynı kimlikle yeniden eşleştirme adresleri birleştirir. Panel bütün adresleri **aynı anda** dener (sırayla denemek dışarıda her açılışta 10 sn zaman aşımı beklerdi); açılan birincil olur; hepsi başarısızsa birincilin hatası (eski IP'deki başka cihazın parmak izi "kimlik değişti" demesin). Panel ve aktarımlar güncel kaydı kullanır (yoksa dışarıda aktarım eski yerel IP'ye giderdi). Protokol, ajan ve güvenlik (parmak izi sabitlemesi) değişmedi; ADR gerekmedi. Kılavuzdaki "bilinen sınır" kaldırıldı. Doğrulama: rc_core yeni 5 test, rc_ui 168 (3 kez yeşil), desktop 9, mobile 22; analiz temiz. Gerçek Tailscale denemesi Task 9'da.
 - **2026-12-21 — Task 10 Step 1 (release APK hariç) ve Step 2.** Doğrulama: Go `go vet`/`go test ./...` 27 paket; `agent-core` 228; rc_core 184 + birlikte çalışma 14/14 (Go+JVM); rc_ui 174, desktop 9, mobile 22; `flutter analyze` temiz; `installer\build.ps1` uçtan uca (son kodla yeniden derlendi); `flutter build apk --debug` ✅; `--release` anahtar olmadığı için beklendiği gibi açıklamayla durur. Bağımsız inceleme (`main...phase-7-packaging`) 7 önemli bulgu verdi; hepsi doğrulandı ve düzeltildi (aşağıda).
 
+- **2026-12-22 — Ara merge ve push.** Kullanıcının isteğiyle `phase-7-packaging` (`04402f9`) `test`'e, sonra `main`'e ileri sarılarak birleştirildi; üç dal origin'e push edildi. Faz kapanmadı; kalan adımlar aşağıda.
+- **2026-12-22 — Task 5 Step 2–3 (telefon hariç).** Kullanıcı anahtarı (`%USERPROFILE%\.rc-keys\rc-release.jks`, RSA 4096) ve `key.properties`'i kendisi oluşturdu; asistan dosyayı açmadı. `flutter build apk --release` ✅ (~126 MB); `apksigner verify --print-certs`: "Verifies", v2 imzası, tek imzacı, sertifika SHA-256 `3efcb0ddb90b2156f22c9896c0c92bb74f6a45014a21847d8ed78751d855fac5` (debug anahtarı değil). Kalan: telefonda debug uygulamayı kaldırıp imzalı APK'yı kurma ve yeniden eşleştirme.
+
 ## Gözden Geçirme
 
 ### Bağımsız inceleme (2026-12-21, `main...phase-7-packaging`)
@@ -122,8 +125,8 @@ Her task kendi commit'iyle biter; kod task'larında önce test (kırmızı → y
 ### Kullanıcıyı bekleyenler
 
 - **Task 1 Step 1–2:** fare kayması yeniden üretimi (ikinci monitör), `screen.log` ile kök neden.
-- **Task 5 Step 2–3:** imza anahtarının üretimi ve `key.properties` (kılavuz §8); sonra `flutter build apk --release`, `apksigner verify`; telefonda debug uygulamayı kaldırıp imzalı APK'yı kurma ve yeniden eşleştirme.
+- **Task 5 Step 3 (telefon):** imzalı APK derlendi ve doğrulandı; telefonda debug uygulamayı kaldırıp imzalı APK'yı kurma ve yeniden eşleştirme.
 - **Task 9:** kurulum paketi + imzalı APK ile mobil veri ve Tailscale üzerinden uçtan uca deneme (çoklu adres, otomatik yeniden bağlanma, ping ile sessiz kopma, aktarım sürdürme dahil) ve ölçümler.
 - **Kurulum iptali (bulgu 4):** kurulumu başlatıp dosya kopyalanırken iptal edince servisin yine çalıştığı denetlenir.
-- **Task 10 Step 1'in release APK kısmı ve Step 3:** yukarıdakiler bitince faz kapanış commit'i; merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
+- **Task 10 Step 3:** yukarıdakiler bitince faz kapanış commit'i; merge (`test`, sonra `main`) ve push yalnız kullanıcı onayıyla.
 

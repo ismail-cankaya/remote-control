@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2–4, 6–8 ve bağımsız inceleme tamam; Task 1, 5, 9 ve kapanış kullanıcıyı bekliyor) |
+| Aktif faz | Faz 7 — 🚧 Devam ediyor (Task 2–4, 6–8, imzalı APK ve bağımsız inceleme tamam; `test`/`main`'e ara merge yapıldı; Task 1, telefonda APK kurulumu, Task 9 ve kapanış kullanıcıyı bekliyor) |
 | Aktif branch | `phase-7-packaging` |
 | Son güncelleme | 2026-12-21 |
 
