@@ -672,6 +672,21 @@ class FakeDesktopShell implements DesktopShell {
   Stream<void> get deactivated => deactivatedCtl.stream;
   @override
   Future<void> setFullscreen(bool on) async => calls.add('fullscreen:$on');
+
+  var canExport = true;
+  var exportResult = LogExportResult.done;
+  final exported = <String>[];
+  final shown = <String>[];
+  @override
+  Future<bool> canExportLogs() async => canExport;
+  @override
+  Future<LogExportResult> exportLogs(String path) async {
+    exported.add(path);
+    return exportResult;
+  }
+
+  @override
+  Future<void> showInFolder(String path) async => shown.add(path);
 }
 
 class FakeGateway implements AgentGateway {

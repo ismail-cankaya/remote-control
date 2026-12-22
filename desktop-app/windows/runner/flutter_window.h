@@ -7,6 +7,7 @@
 #include <flutter/method_channel.h>
 
 #include <memory>
+#include <string>
 
 #include "keyboard_hook.h"
 #include "win32_window.h"
@@ -44,6 +45,15 @@ class FlutterWindow : public Win32Window {
       shell_channel_;
   KeyboardHook keyboard_hook_;
   bool capturing_ = false;
+
+  // Günlüğü ayrı iş parçacığında dışa aktarır: UAC sorusu arayüzü durdurmaz.
+  void ExportLogs(
+      const std::string& path,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+
+  // Yanıt bekleyen dışa aktarma; aynı anda en çok bir tane.
+  std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+      log_export_result_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

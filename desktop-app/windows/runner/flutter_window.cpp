@@ -3,11 +3,33 @@
 #include <flutter/standard_method_codec.h>
 
 #include <optional>
+#include <string>
+#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "log_export.h"
+
+namespace {
+
+// Dışa aktarma bitti; wparam LogExportResult. keyboard_hook.h iletileriyle çakışmaz.
+constexpr UINT kLogExportDoneMessage = WM_APP + 40;
+
+std::wstring WideFromUtf8(const std::string& text) {
+  if (text.empty()) return L"";
+  const int size = static_cast<int>(text.size());
+  const int length = ::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
+                                           text.data(), size, nullptr, 0);
+  if (length <= 0) return L"";
+  std::wstring wide(static_cast<size_t>(length), L'\0');
+  ::MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), size,
+                        wide.data(), length);
+  return wide;
+}
+
+}  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -97,9 +119,44 @@ void FlutterWindow::OnShellCall(
     }
     SetFullscreen(*value);
     result->Success();
+  } else if (call.method_name() == "canExportLogs") {
+    result->Success(EncodableValue(!FindService().empty()));
+  } else if (call.method_name() == "exportLogs") {
+    const EncodableValue* path = arg("path");
+    const auto* value =
+        path == nullptr ? nullptr : std::get_if<std::string>(path);
+    if (value == nullptr) {
+      result->Error("bad_args", "path gerekli");
+      return;
+    }
+    ExportLogs(*value, std::move(result));
   } else {
     result->NotImplemented();
   }
+}
+
+void FlutterWindow::ExportLogs(
+    const std::string& path,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  const auto reply = [&result](LogExportResult r) {
+    result->Success(flutter::EncodableValue(LogExportResultName(r)));
+  };
+  const std::wstring service = FindService();
+  if (service.empty()) {
+    reply(LogExportResult::kUnavailable);
+    return;
+  }
+  const std::wstring target = WideFromUtf8(path);
+  if (target.empty() || log_export_result_) {
+    reply(LogExportResult::kFailed);
+    return;
+  }
+  log_export_result_ = std::move(result);
+  // İş parçacığı bu nesneye dokunmaz: pencere bu arada kapanırsa ileti boşa gider.
+  std::thread([window = GetHandle(), service, target] {
+    const LogExportResult r = RunLogExport(window, service, target);
+    ::PostMessageW(window, kLogExportDoneMessage, static_cast<WPARAM>(r), 0);
+  }).detach();
 }
 
 void FlutterWindow::DeactivateCapture() {
@@ -112,6 +169,7 @@ void FlutterWindow::DeactivateCapture() {
 void FlutterWindow::OnDestroy() {
   capturing_ = false;
   keyboard_hook_.Stop();
+  log_export_result_ = nullptr;
   shell_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -128,6 +186,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_ACTIVATE:
       if (LOWORD(wparam) == WA_INACTIVE) DeactivateCapture();
       break;
+    case kLogExportDoneMessage:
+      if (log_export_result_) {
+        const auto result = std::move(log_export_result_);
+        result->Success(flutter::EncodableValue(
+            LogExportResultName(static_cast<LogExportResult>(wparam))));
+      }
+      return 0;
     case KeyboardHook::kDesktopSwitchMessage:
       DeactivateCapture();
       return 0;

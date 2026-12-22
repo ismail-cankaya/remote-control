@@ -2922,6 +2922,222 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Uzaktan kontrol'**
   String get remoteControlSection;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm'**
+  String get aboutVersion;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama'**
+  String get aboutApp;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka plan hizmeti'**
+  String get aboutService;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışıyor'**
+  String get aboutServiceRunning;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışmıyor'**
+  String get aboutServiceStopped;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Yardım'**
+  String get aboutHelp;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Yardım konuları'**
+  String get helpTopics;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Tanılama günlüğü'**
+  String get logExport;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici onayı ister; dosya bu PC\'de kalır'**
+  String get logExportHint;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktar'**
+  String get logExportAction;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulu sürümde kullanılabilir'**
+  String get logExportUnavailable;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük kaydedildi: {path}'**
+  String logExportDone(String path);
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük dışa aktarılamadı. Seçtiğiniz klasöre yazılabildiğinden emin olun.'**
+  String get logExportFailed;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörde göster'**
+  String get showInFolder;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Yasal'**
+  String get aboutLegal;
+
+  /// Ayarlar - Hakkında
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık kaynak lisansları'**
+  String get licenses;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme'**
+  String get helpPairing;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetilecek cihazda Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.'**
+  String get helpPairing1;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Kumanda olacak cihazda Cihazlar sayfasında \"Cihaz ekle\"yi seçin; telefonda QR kodunu tarayın ya da adresi, portu ve 6 haneli kodu girin.'**
+  String get helpPairing2;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'İki ekranda çıkan doğrulama kodu aynıysa onaylayın. Farklıysa iptal edin: araya giren biri olabilir.'**
+  String get helpPairing3;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı sorunları'**
+  String get helpConnection;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetilecek cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de ağ profilinin Özel olması gerekir: Windows Ayarları, Ağ ve İnternet.'**
+  String get helpConnection1;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz listede görünmüyorsa adresiyle ekleyin. Adres, o cihazda Ayarlar → Bağlantı bölümünde yazar; port 47800\'dür.'**
+  String get helpConnection2;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev dışında Tailscale gibi bir VPN kullanın ve VPN adresini Ayarlar → Cihazlar bölümünde ek adres olarak girin. Modemde port açmayın.'**
+  String get helpConnection3;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran ve klavye'**
+  String get helpScreen;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'den PC\'ye bağlanırken görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye tek başına basıp bırakın; Sağ Ctrl yoksa Ctrl+Alt+Shift+K.'**
+  String get helpScreen1;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC\'de çalışır. Karşı PC için ekranın üst çubuğundaki düğmeleri kullanın.'**
+  String get helpScreen2;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit ekranı ya da yönetici penceresi açıkken görüntü gelmiyorsa \"Yönetici olarak bağlan\" seçeneğini kullanın.'**
+  String get helpScreen3;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar'**
+  String get helpFiles;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyaları iki yönde aktarabilirsiniz. Aktarımlar sayfası bütün cihazlardaki aktarımları gösterir.'**
+  String get helpFiles1;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koparsa aktarım yeniden bağlanınca kaldığı yerden sürer. Mobil veride önce size sorulur.'**
+  String get helpFiles2;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" izni verilmelidir.'**
+  String get helpFiles3;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon izinleri'**
+  String get helpPermissions;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu yönetmek için telefonda Ayarlar → Bu telefona erişim bölümünden uzaktan kontrolü açın.'**
+  String get helpPermissions1;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinler aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları için gerekir; ekran içeriğini okumaz.'**
+  String get helpPermissions2;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.'**
+  String get helpPermissions3;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

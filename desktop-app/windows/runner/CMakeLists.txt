@@ -10,6 +10,7 @@ add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "key_capture_logic.cpp"
   "keyboard_hook.cpp"
+  "log_export.cpp"
   "main.cpp"
   "utils.cpp"
   "win32_window.cpp"
@@ -51,3 +52,13 @@ add_executable(key_capture_logic_test EXCLUDE_FROM_ALL
 apply_standard_settings(key_capture_logic_test)
 target_compile_options(key_capture_logic_test PRIVATE /utf-8)
 target_compile_definitions(key_capture_logic_test PRIVATE "NOMINMAX")
+
+# Günlük dışa aktarmanın yol ve tırnaklama testleri; yalnız istenince derlenir:
+# cmake --build build/windows/x64 --config Release --target log_export_test
+add_executable(log_export_test EXCLUDE_FROM_ALL
+  "log_export.cpp"
+  "test/log_export_test.cpp"
+)
+apply_standard_settings(log_export_test)
+target_compile_options(log_export_test PRIVATE /utf-8)
+target_compile_definitions(log_export_test PRIVATE "NOMINMAX")

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_desktop/desktop_shell_windows.dart';
+import 'package:rc_ui/rc_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,6 +62,25 @@ void main() {
       {'on': true},
       {'on': false},
     ]);
+  });
+
+  test('günlük dışa aktarma: yol gider, sonuç adıyla döner', () async {
+    for (final r in LogExportResult.values) {
+      reply = (_) => r.name;
+      expect(await shell.exportLogs(r'C:\a b\g.zip'), r);
+    }
+    expect(calls.first.method, 'exportLogs');
+    expect(calls.first.arguments, {'path': r'C:\a b\g.zip'});
+    reply = (_) => 'baska';
+    expect(await shell.exportLogs('x'), LogExportResult.failed);
+    reply = (_) => throw PlatformException(code: 'x');
+    expect(await shell.exportLogs('x'), LogExportResult.failed);
+    expect(await shell.canExportLogs(), isFalse);
+    reply = (_) => true;
+    expect(await shell.canExportLogs(), isTrue);
+    messenger.setMockMethodCallHandler(channel, null); // yerel taraf yok
+    expect(await shell.exportLogs('x'), LogExportResult.unavailable);
+    expect(await shell.canExportLogs(), isFalse);
   });
 
   test('yerelden gelen tuş ve deactivated akışlara düşer', () async {

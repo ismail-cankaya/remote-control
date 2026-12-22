@@ -74,6 +74,22 @@ func realMain() int {
 		}
 		fmt.Printf("Servis kaldırıldı: %s\n", service.Name)
 		return 0
+	case cmdExportLogs:
+		target, err := exportTarget(os.Args[1:])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 2
+		}
+		dir, err := paths.LogDir()
+		if err == nil {
+			err = exportLogs(dir, target)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Günlükler kopyalanamadı:", err)
+			return 1
+		}
+		fmt.Println("Günlükler kopyalandı:", target)
+		return 0
 	case cmdRun:
 		return runService(false)
 	case cmdDebug:

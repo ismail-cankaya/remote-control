@@ -9,11 +9,12 @@ import (
 type command string
 
 const (
-	cmdInstall   command = "install"
-	cmdUninstall command = "uninstall"
-	cmdRun       command = "run"
-	cmdDebug     command = "debug"
-	cmdVersion   command = "version"
+	cmdInstall    command = "install"
+	cmdUninstall  command = "uninstall"
+	cmdRun        command = "run"
+	cmdDebug      command = "debug"
+	cmdVersion    command = "version"
+	cmdExportLogs command = "export-logs"
 )
 
 const usage = `kullanım: rc-service <komut>
@@ -23,6 +24,8 @@ komutlar:
   uninstall   servisi durdurur ve kaldırır (yönetici gerekir)
   run         servis olarak çalışır (Windows servis yöneticisi kullanır)
   debug       konsolda servis gibi çalışır; Ctrl+C ile durur (yönetici gerekir)
+  export-logs <yeni zip yolu>
+              günlükleri yeni bir zip dosyasına kopyalar (yönetici gerekir)
   version     sürümü yazdırır`
 
 // parseCommand, komut satırı argümanlarından (program adı hariç) komutu çıkarır.
@@ -39,6 +42,8 @@ func parseCommand(args []string) (command, error) {
 		return cmdRun, nil
 	case "debug":
 		return cmdDebug, nil
+	case "export-logs":
+		return cmdExportLogs, nil
 	case "version", "--version", "-version":
 		return cmdVersion, nil
 	}
