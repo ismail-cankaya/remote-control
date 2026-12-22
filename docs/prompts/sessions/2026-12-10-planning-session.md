@@ -276,3 +276,10 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Gamepad'e geçelim
 
 **Sonuç:** `phase-12-notification-mirroring` push edildi (`27e2d45`). Faz 13 konusu seçildi; ADR-0040 önerisi ve faz planı yazıldı, onay bekliyor.
+
+### 54 (2026-12-22)
+> Sürücü kısmında güncel bir sürücü var mı? Bununla ilgili andoridte pc remote diye bir uygulama var. Burada oyunlara özel gamepad ayarları da var bunu bir araştır
+
+> Evet planı güncelle. Bir de pc remote uygulamasındaki gibi oyunlara özel kontroller olsun gamepad eyme direksiyon vb gibi
+
+**Sonuç:** ADR-0040 önerisi ve Faz 13 planı güncellendi: önce VIIPER, yedek ViGEmBus; oyun profilleri ve kişisel düzen eklendi. Onay bekliyor.
