@@ -138,7 +138,7 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `class TooManyAddressesException implements Exception`
 - `enum Presence { connected, onNetwork, notSeen, unknown }`; `presenceProvider`: `Provider.family<Presence, String>`
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - üç yeni alanı olmayan eski JSON okunur; alanlar `withPrimary` ve `mergeAddresses` sonrası korunur; yeniden eşleştirmede `customName` korunur
   - `promote` ve `setInfo` aynı anda çağrılır (yazması geciken sahte depo) → depoda hem yeni birincil adres hem platform var
   - `rename('  ')` → `customName` null; 64 karakterden uzun ad kırpılır
@@ -146,8 +146,8 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
   - oturum açılınca `platform` ve `osVersion` bir kez kaydedilir; değer aynıysa depoya yazılmaz
   - `presenceProvider`: oturum varsa `connected`; mDNS'te varsa `onNetwork`; yoksa `notSeen`; `discovery: false` iken `unknown`
   - `discovery: false` iken `AgentDiscovery.watch()` çağrılmaz ve bulunanlar listesi boş
-- [ ] **Step 2:** FAIL → uygulama. Bütün kayıt değişiklikleri notifier içinde tek sıradan geçer (bekleyen `Future` zinciri). `presenceProvider` oturum başlatmaz: yalnız açık cihazın durumuna bakar (`ref.exists`).
-- [ ] **Step 3:** Tam Dart doğrulaması → PASS. Commit `feat(rc_core): cihaz türü, görünen ad ve ağ durumu`
+- [x] **Step 2:** FAIL → uygulama. Bütün kayıt değişiklikleri notifier içinde tek sıradan geçer (bekleyen `Future` zinciri). `presenceProvider` oturum başlatmaz: yalnız açık cihazın durumuna bakar (`ref.exists`).
+- [x] **Step 3:** Tam Dart doğrulaması → PASS. Commit `feat(rc_core): cihaz türü, görünen ad ve ağ durumu`
 
 ### Task 4: Gezinme durumu ve bölüm listesi
 **Files:** Create `nav/nav_state.dart`, `nav/device_sections.dart`; Test `test/nav_state_test.dart`, `test/device_sections_test.dart`
@@ -336,5 +336,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - **2026-12-22 — Bulut ortamında başladı (Task 0).** Faz 8 `main`'de doğrulandı (`b94cf5b`). Bulut oturumu yalnız `claude/jolly-euler-nn6luj` dalına yazabildiği için çalışma orada. Ortam Linux, Flutter 3.50.2.
 - **Başlangıç durumu (Linux):** `rc_core` 186, `rc_ui` 215, `mobile-app` 22 test geçiyor. `desktop-app` 12 geçiyor, 1 kalıyor (`partial file lives under partial root`: `\\` yol ayırıcısı, yalnız Windows'ta geçer). `windows-agent`: `GOOS=windows go vet ./...` temiz; Windows paketleri Linux'ta doğrudan koşmaz.
 - Task 1: Manrope dosyaları GitHub deposu yerine Google Fonts'un resmî dağıtımından (fonts.gstatic.com, v23) alındı; bulut oturumunun GitHub erişimi yalnız bu depoya açık. Lisans metni aynı (OFL 1.1).
+- Task 3: ağ durumu `ref.exists` yerine `openSessionsProvider` ile öğrenilir (oturum sağlayıcısı açılış ve kapanışı oraya yazar); amaç aynı: durum göstermek oturum başlatmaz, açık da tutmaz. Sahte ajan aynı `deviceId` ile duyuru yaparsa "Ağda" sayılmaz (parmak izi karşılaştırılır).
 
 ## Gözden Geçirme
