@@ -11,6 +11,7 @@ enum DeviceSection {
   shortcuts,
   presentation,
   files,
+  photoBackup,
   gamepad,
   notifications,
   keys,
@@ -86,6 +87,14 @@ final deviceSections = <SectionDef>[
     icon: Icons.folder_outlined,
     label: (l) => l.panelFilesTab,
     caps: const [Cap.fsRead],
+  ),
+  SectionDef(
+    id: DeviceSection.photoBackup,
+    icon: Icons.photo_library_outlined,
+    label: (l) => l.sectionPhotoBackup,
+    caps: const [Cap.backupPhotos],
+    platforms: const {'windows'},
+    phoneOnly: true,
   ),
   SectionDef(
     id: DeviceSection.gamepad,

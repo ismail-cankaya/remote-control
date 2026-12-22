@@ -169,6 +169,10 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 - **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Ortadaki alana basılı tutup sürüklerseniz bilgisayarın ekranında kırmızı bir işaretçi görünür. Sunum penceresi bilgisayarda önde olmalıdır.
 
 
+### Fotoğraf yedeği
+
+Telefonda bilgisayarı açıp **Fotoğraf yedeği** bölümüne girin ve fotoğraflara izin verin. **Yedeklenmeyenleri yedekle** hepsini, fotoğraflara dokunup seçerseniz yalnız seçtiklerinizi kopyalar. Fotoğraflar bilgisayarda `Resimler\Telefon yedeği` içinde aylara ayrılır; klasörü **Değiştir** ile seçebilirsiniz. Hiçbir fotoğraf silinmez.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

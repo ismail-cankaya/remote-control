@@ -2723,4 +2723,103 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get pointerPad => 'İşaretçi: basılı tutup sürükleyin';
+
+  @override
+  String get sectionPhotoBackup => 'Fotoğraf yedeği';
+
+  @override
+  String get overviewPhotoBackup => 'Fotoğrafları bilgisayara kopyala';
+
+  @override
+  String get folderPickTitle => 'Klasör seçin';
+
+  @override
+  String get folderPickThis => 'Bu klasörü seç';
+
+  @override
+  String get folderEmpty => 'İçinde klasör yok';
+
+  @override
+  String get change => 'Değiştir';
+
+  @override
+  String get backupPermission =>
+      'Fotoğraflarınızı bilgisayara yedeklemek için fotoğraflara erişim izni gerekir. Telefondaki fotoğraflar değiştirilmez ve silinmez.';
+
+  @override
+  String get backupAllow => 'İzin ver';
+
+  @override
+  String get backupNoAccess =>
+      'Fotoğraflara izin verilmedi. Telefonun Ayarlar bölümünden uygulamaya Fotoğraflar iznini verebilirsiniz';
+
+  @override
+  String get backupReadFailed => 'Fotoğraflar okunamadı';
+
+  @override
+  String get backupAllDone => 'Bütün fotoğraflar yedeklendi';
+
+  @override
+  String backupMissing(int n) {
+    return '$n fotoğraf yedeklenmedi';
+  }
+
+  @override
+  String backupTotal(int n) {
+    return 'Telefonda $n fotoğraf var';
+  }
+
+  @override
+  String backupFolder(String path) {
+    return 'Bilgisayardaki klasör: $path';
+  }
+
+  @override
+  String get backupStartAll => 'Yedeklenmeyenleri yedekle';
+
+  @override
+  String backupStartSelected(int n) {
+    return 'Seçilen $n fotoğrafı yedekle';
+  }
+
+  @override
+  String get backupStop => 'Durdur';
+
+  @override
+  String backupRunning(int done, int total) {
+    return '$done / $total yedeklendi';
+  }
+
+  @override
+  String backupDone(int n) {
+    return '$n fotoğraf yedeklendi';
+  }
+
+  @override
+  String backupPartly(int done, int failed) {
+    return '$done fotoğraf yedeklendi, $failed fotoğraf okunamadı';
+  }
+
+  @override
+  String backupCancelled(int n) {
+    return 'Durduruldu; $n fotoğraf yedeklendi';
+  }
+
+  @override
+  String backupNoConnection(int n) {
+    return 'Bilgisayara ulaşılamadı; $n fotoğraf yedeklendi, kalanlar sonra sürer';
+  }
+
+  @override
+  String get backupUnpaired =>
+      'Bilgisayar eşleştirmeyi kaldırmış; yeniden eşleştirin';
+
+  @override
+  String get backupBadFolder =>
+      'Bilgisayardaki klasöre yazılamıyor; başka klasör seçin';
+
+  @override
+  String photoBackedUp(String name) {
+    return '$name, yedeklendi';
+  }
 }

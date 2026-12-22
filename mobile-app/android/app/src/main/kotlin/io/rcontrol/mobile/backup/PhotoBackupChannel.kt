@@ -1,0 +1,124 @@
+package io.rcontrol.mobile.backup
+
+import android.app.Activity
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import io.rcontrol.agent.backup.BackupItem
+import io.rcontrol.agent.backup.BackupTarget
+import io.rcontrol.mobile.backup.PhotoBackupService.Center
+import java.util.concurrent.Executors
+
+/** Fotoğraf yedeklemenin Flutter tarafı (rc_ui `PhotoBackup`, ADR-0049). */
+class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+    private val ctx = activity.applicationContext
+    private val main = Handler(Looper.getMainLooper())
+    private val work = Executors.newFixedThreadPool(3)
+    private val library = PhotoLibrary(ctx)
+    private var methods: MethodChannel? = null
+    private var events: EventChannel? = null
+    private var permission: MethodChannel.Result? = null
+
+    /** Son okunan liste; sayfalar bundan verilir. */
+    @Volatile
+    private var photos: List<BackupItem> = emptyList()
+
+    fun register(messenger: BinaryMessenger) {
+        methods = MethodChannel(messenger, NAME).also { it.setMethodCallHandler(this) }
+        events = EventChannel(messenger, "$NAME/progress").also { it.setStreamHandler(this) }
+    }
+
+    fun dispose() {
+        onCancel(null)
+        methods?.setMethodCallHandler(null)
+        events?.setStreamHandler(null)
+        permission = null
+        work.shutdown()
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "allowed" -> result.success(library.allowed())
+            "ask" -> {
+                permission?.success(library.allowed())
+                permission = result
+                activity.requestPermissions(PhotoLibrary.PERMISSIONS, REQUEST)
+            }
+            "scan" -> later(result) {
+                val device = call.argument<String>("deviceId")!!
+                val done = BackupDb.get(ctx).keys(device)
+                val all = library.photos()
+                photos = all
+                mapOf("total" to all.size, "missing" to all.count { it.key !in done })
+            }
+            "page" -> later(result) {
+                val done = BackupDb.get(ctx).keys(call.argument<String>("deviceId")!!)
+                photos.drop(call.argument<Int>("offset")!!).take(call.argument<Int>("limit")!!).map {
+                    mapOf("id" to it.id, "name" to it.name, "size" to it.size, "taken" to it.taken, "done" to (it.key in done))
+                }
+            }
+            "thumbnail" -> later(result) { library.thumbnail(call.argument<Number>("id")!!.toLong()) }
+            "start" -> {
+                val target = BackupTarget(
+                    deviceId = call.argument<String>("deviceId")!!,
+                    hosts = call.argument<List<Map<String, Any>>>("hosts")!!.map { it["host"] as String to (it["port"] as Number).toInt() },
+                    fingerprint = call.argument<String>("fingerprint")!!,
+                    token = call.argument<String>("token")!!,
+                    folder = call.argument<String>("folder")!!,
+                )
+                val ids = call.argument<List<Number>>("ids")?.map { it.toLong() }?.toSet()
+                result.success(Center.start(ctx, Center.Request(target, ids)))
+            }
+            "cancel" -> {
+                Center.cancel()
+                result.success(null)
+            }
+            else -> result.notImplemented()
+        }
+    }
+
+    fun onPermissionResult(code: Int) {
+        if (code != REQUEST) return
+        permission?.success(library.allowed())
+        permission = null
+    }
+
+    private fun later(result: MethodChannel.Result, block: () -> Any?) = work.execute {
+        val r = runCatching(block)
+        main.post {
+            r.onSuccess(result::success).onFailure {
+                Log.w("PhotoBackup", "okunamadı", it)
+                result.error("failed", null, null)
+            }
+        }
+    }
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+        val send = {
+            val p = Center.progress
+            events.success(
+                p?.let {
+                    mapOf(
+                        "deviceId" to Center.deviceId, "total" to it.total, "done" to it.done, "failed" to it.failed,
+                        "name" to it.name, "fraction" to it.fraction, "finished" to it.finished, "error" to it.error,
+                    )
+                },
+            )
+        }
+        Center.onChange = send
+        send()
+    }
+
+    override fun onCancel(arguments: Any?) {
+        Center.onChange = null
+    }
+
+    private companion object {
+        const val NAME = "rc/photoBackup"
+        const val REQUEST = 47803
+    }
+}

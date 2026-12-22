@@ -240,3 +240,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.6.2 | Bilgisayarın sesinde gecikme ve kalite seçimi (`PcAudioDelay`) |
 | 2026-12-23 | 1.7.0 | Sunum bölümü (`PresentationPage`, `state/presentation.dart`): slayt geçişi, süre sayacı |
 | 2026-12-23 | 1.7.1 | Sunumda işaretçi alanı (`PointerPad`) |
+| 2026-12-23 | 1.8.0 | **Fotoğraf yedeği** bölümü (`photo_backup_page.dart`), klasör seçici (`folder_picker.dart`) |

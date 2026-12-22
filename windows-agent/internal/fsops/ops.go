@@ -172,6 +172,40 @@ func (f *FS) Mkdir(p string) error {
 	return mapErr(windows.CreateDirectory(u, nil))
 }
 
+// maxNewParents, EnsureParent'ın tek seferde oluşturacağı en çok klasördür.
+const maxNewParents = 4
+
+// EnsureParent, p'nin eksik üst klasörlerini (en çok maxNewParents) oluşturur. Her klasör
+// Mkdir'in yol denetiminden geçer.
+func (f *FS) EnsureParent(p string) error {
+	c, err := cleanPath(p)
+	if err != nil {
+		return err
+	}
+	var missing []string
+	for dir := c; ; {
+		i := strings.LastIndexByte(dir, '\\')
+		if i < 3 {
+			break // sürücü kökü
+		}
+		dir = dir[:i]
+		if _, err := f.Resolve(dir, true); err == nil {
+			break
+		} else if !errors.Is(err, ErrNotFound) {
+			return err
+		}
+		if missing = append(missing, dir); len(missing) > maxNewParents {
+			return ErrNotFound
+		}
+	}
+	for i := len(missing) - 1; i >= 0; i-- {
+		if err := f.Mkdir(missing[i]); err != nil && !errors.Is(err, ErrExists) {
+			return err
+		}
+	}
+	return nil
+}
+
 // Rename girdiyi aynı klasörde yeni ada taşır; yeni tam yolu döner.
 func (f *FS) Rename(p, newName string) (string, error) {
 	if !validName(newName) {

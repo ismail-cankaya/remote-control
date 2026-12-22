@@ -22,6 +22,7 @@ import 'apps_section.dart';
 import 'gamepad_page.dart';
 import 'pc_audio_box.dart';
 import 'notifications_page.dart';
+import 'photo_backup_page.dart';
 import 'presentation_page.dart';
 import 'shortcuts_page.dart';
 
@@ -184,6 +185,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.shortcuts => ShortcutsPage(deviceId: _id, caps: caps),
       DeviceSection.presentation => PresentationPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
+      DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
       DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),
       DeviceSection.keys => SectionBody(

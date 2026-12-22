@@ -56,6 +56,7 @@ class PhoneOverview extends ConsumerWidget {
       DeviceSection.shortcuts => l10n.overviewShortcuts,
       DeviceSection.presentation => l10n.overviewPresentation,
       DeviceSection.files => l10n.overviewFiles,
+      DeviceSection.photoBackup => l10n.overviewPhotoBackup,
       DeviceSection.keys => l10n.overviewKeys,
       DeviceSection.gamepad => l10n.overviewGamepad,
       DeviceSection.power => l10n.overviewPower,

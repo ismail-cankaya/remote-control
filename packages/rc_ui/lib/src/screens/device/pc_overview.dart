@@ -77,6 +77,7 @@ class PcOverview extends ConsumerWidget {
             DeviceSection.screen ||
             DeviceSection.gamepad ||
             DeviceSection.presentation ||
+            DeviceSection.photoBackup ||
             DeviceSection.apps => null,
             _ when !s.enabled && s.def.id != DeviceSection.keys => RcBox(
               icon: s.def.icon,

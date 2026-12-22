@@ -17,4 +17,7 @@
     <string name="pc_audio_playing">Bu telefonda çalıyor</string>
     <string name="pc_audio_connecting">Bağlanıyor; bilgisayarda izin istenebilir</string>
     <string name="pc_audio_reconnecting">Bağlantı koptu, yeniden deneniyor</string>
+    <string name="backup_channel">Fotoğraf yedekleme</string>
+    <string name="backup_title">Fotoğraflar yedekleniyor</string>
+    <string name="backup_progress">%1$d / %2$d</string>
 </resources>

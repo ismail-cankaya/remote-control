@@ -58,6 +58,7 @@ func (f *FS) Roots() ([]Root, error) {
 				{"desktop", "Desktop", "Masaüstü"},
 				{"documents", "Documents", "Belgeler"},
 				{"downloads", "Downloads", "İndirilenler"},
+				{"pictures", "Pictures", "Resimler"},
 			} {
 				p, err := f.Resolve(joinPath(prof, k.sub), false)
 				if err != nil {

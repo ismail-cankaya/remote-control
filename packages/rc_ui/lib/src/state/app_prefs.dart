@@ -64,6 +64,7 @@ class AppPrefs {
     this.pcAudioDelay = PcAudioDelay.balanced,
     this.pcAudioLow = false,
     this.presentationMinutes = 0,
+    this.backupFolders = const {},
   });
 
   final ThemeMode mode;
@@ -119,6 +120,9 @@ class AppPrefs {
   /// Planlanan sunum süresi (dakika); 0: sınır yok.
   final int presentationMinutes;
 
+  /// Fotoğraf yedeğinin bilgisayardaki klasörü (deviceId → yol, ADR-0049).
+  final Map<String, String> backupFolders;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -148,6 +152,7 @@ class AppPrefs {
     PcAudioDelay? pcAudioDelay,
     bool? pcAudioLow,
     int? presentationMinutes,
+    Map<String, String>? backupFolders,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -178,6 +183,7 @@ class AppPrefs {
     pcAudioDelay: pcAudioDelay ?? this.pcAudioDelay,
     pcAudioLow: pcAudioLow ?? this.pcAudioLow,
     presentationMinutes: presentationMinutes ?? this.presentationMinutes,
+    backupFolders: backupFolders ?? this.backupFolders,
   );
 
   Map<String, Object?> toJson() => {
@@ -214,6 +220,7 @@ class AppPrefs {
     'pcAudioDelay': pcAudioDelay.name,
     'pcAudioLow': pcAudioLow,
     'presentationMinutes': presentationMinutes,
+    'backupFolders': backupFolders,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -289,6 +296,11 @@ class AppPrefs {
       presentationMinutes: switch (json['presentationMinutes']) {
         final int v when kPresentationMinutes.contains(v) => v,
         _ => d.presentationMinutes,
+      },
+      backupFolders: {
+        if (json['backupFolders'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String && value is String) key: value,
       },
     );
   }

@@ -174,7 +174,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"clipboard.read": "no_session", "clipboard.write": "no_session",
 		"notification.read": "unsupported",
 		"gamepad.control":   "unsupported",
-		"fs.read":           "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
+		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 		"screen.view": "unsupported", "screen.control": "unsupported",
 	}
 	for k, v := range want {

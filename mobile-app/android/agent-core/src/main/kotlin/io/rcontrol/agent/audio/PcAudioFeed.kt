@@ -114,7 +114,7 @@ class PcAudioFeed private constructor(
     }
 }
 
-private class PinnedTrust(private val fingerprint: String) : X509TrustManager {
+internal class PinnedTrust(private val fingerprint: String) : X509TrustManager {
     override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) =
         throw CertificateException("İstemci sertifikası beklenmez")
 

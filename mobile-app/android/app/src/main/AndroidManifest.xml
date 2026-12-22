@@ -17,8 +17,13 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Dosyalar (ADR-0026): Android 11+ "tüm dosyalara erişim", Android 10 eski depolama izinleri -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- Fotoğraf yedekleme (ADR-0049); kullanıcı bölümü açınca istenir. Konum: fotoğrafın içindeki konum bilgisi korunsun -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Zil kipini "sessiz" yapmak (Rahatsız Etmeyin erişimi) -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Oyun kolunun titreşimi (ADR-0040). -->
@@ -94,6 +99,10 @@
             android:name=".agent.AgentService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaProjection" />
+        <service
+            android:name=".backup.PhotoBackupService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service
             android:name=".PcAudioService"
             android:exported="false"

@@ -95,7 +95,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
-			"fs.read":           fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"backup.photos":     fsCap, "fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
 		},

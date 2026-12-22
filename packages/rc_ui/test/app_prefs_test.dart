@@ -46,6 +46,7 @@ final _full = AppPrefs(
   pcAudioDelay: PcAudioDelay.smooth,
   pcAudioLow: true,
   presentationMinutes: 20,
+  backupFolders: {'pc': r'D:\Yedek'},
 );
 
 class _Reader implements AppPrefsStore {

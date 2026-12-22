@@ -261,3 +261,4 @@
 | 2026-12-23 | 1.4.3 | `AndroidFileOpener`, `openFile` kanalı ve `FileProvider` (yalnız `<cache>/view`); `main` önbellek temizliğini başlatır |
 | 2026-12-23 | 1.6.0 | Bilgisayarın sesini çalma: `agent-core/audio` (akış, kuyruk), `PcAudioPlayer.kt`, `PcAudioChannel.kt` |
 | 2026-12-23 | 1.6.1 | `PcAudioService.kt`: bilgisayarın sesi ön plan servisinde, bildirimden durdurulur |
+| 2026-12-23 | 1.8.0 | Fotoğraf yedeği: `agent-core/backup`, `backup/PhotoBackupService.kt`, `PhotoLibrary.kt`, `BackupDb.kt` |

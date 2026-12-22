@@ -24,7 +24,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.6.2 | Gecikme ve kalite ayarı | aynı | ✅ |
 | 1.7.0 | Sunum kumandası: slayt geçişi, süre sayacı | `feature/presentation-remote` | ✅ |
 | 1.7.1 | Ekranda işaretçi | aynı | ✅ |
-| 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ⏳ |
+| 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ✅ |
 | 1.8.1 | Yenileri ev ağında otomatik | aynı | ⏳ |
 | 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ⏳ |
 | 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ⏳ |
@@ -86,3 +86,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.7.1
 - [ ] Sunum'da işaretçi alanına basılı tutunca bilgisayarda kırmızı nokta parmağı izliyor, bırakınca kayboluyor; iki ekranlı PowerPoint sunucu görünümünde izleyici ekranında görünüyor.
+
+### 1.8.0
+- [ ] Fotoğraf yedeği: izin verince fotoğraflar ızgarada görünüyor; birkaçını seçip yedekleyince bilgisayarda `Resimler\Telefon yedeği\yıl-ay` içinde, çekim tarihi ve konum bilgisiyle duruyor.
+- [ ] Yedek sürerken uygulamayı kapatınca bildirimden ilerleme görünüyor ve sürüyor; ikinci kez yedekleyince aynı fotoğraf tekrar kopyalanmıyor.

@@ -52,5 +52,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0046](0046-shortcut-panel.md) | Kısayol paneli | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0047](0047-0047-pc-audio-streaming.md.md) | Bilgisayarın sesini telefonda dinleme | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0048](0048-0048-presentation-remote.md.md) | Sunum kumandası | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0049](0049-photo-backup.md) | Fotoğraf yedekleme | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

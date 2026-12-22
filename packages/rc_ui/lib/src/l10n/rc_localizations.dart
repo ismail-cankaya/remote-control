@@ -4866,6 +4866,156 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'İşaretçi: basılı tutup sürükleyin'**
   String get pointerPad;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraf yedeği'**
+  String get sectionPhotoBackup;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğrafları bilgisayara kopyala'**
+  String get overviewPhotoBackup;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör seçin'**
+  String get folderPickTitle;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasörü seç'**
+  String get folderPickThis;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'İçinde klasör yok'**
+  String get folderEmpty;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get change;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflarınızı bilgisayara yedeklemek için fotoğraflara erişim izni gerekir. Telefondaki fotoğraflar değiştirilmez ve silinmez.'**
+  String get backupPermission;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin ver'**
+  String get backupAllow;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflara izin verilmedi. Telefonun Ayarlar bölümünden uygulamaya Fotoğraflar iznini verebilirsiniz'**
+  String get backupNoAccess;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar okunamadı'**
+  String get backupReadFailed;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün fotoğraflar yedeklendi'**
+  String get backupAllDone;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} fotoğraf yedeklenmedi'**
+  String backupMissing(int n);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda {n} fotoğraf var'**
+  String backupTotal(int n);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki klasör: {path}'**
+  String backupFolder(String path);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedeklenmeyenleri yedekle'**
+  String get backupStartAll;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen {n} fotoğrafı yedekle'**
+  String backupStartSelected(int n);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get backupStop;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} yedeklendi'**
+  String backupRunning(int done, int total);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} fotoğraf yedeklendi'**
+  String backupDone(int n);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} fotoğraf yedeklendi, {failed} fotoğraf okunamadı'**
+  String backupPartly(int done, int failed);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Durduruldu; {n} fotoğraf yedeklendi'**
+  String backupCancelled(int n);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara ulaşılamadı; {n} fotoğraf yedeklendi, kalanlar sonra sürer'**
+  String backupNoConnection(int n);
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar eşleştirmeyi kaldırmış; yeniden eşleştirin'**
+  String get backupUnpaired;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki klasöre yazılamıyor; başka klasör seçin'**
+  String get backupBadFolder;
+
+  /// Fotoğraf yedeği (1.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, yedeklendi'**
+  String photoBackedUp(String name);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

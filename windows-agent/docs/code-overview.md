@@ -385,3 +385,4 @@
 | 2026-12-23 | 1.5.1 | `input.keys` metodu ve yeteneği; `screen/input.Combo` (basılanları her durumda bırakır) |
 | 2026-12-23 | 1.6.0 | Bilgisayarın sesi: WASAPI yakalama (`helper/loopback_windows.go`), `GET /audio/stream` (`internal/audio`), izin sorusu ve gösterge |
 | 2026-12-23 | 1.7.1 | Sunum işaretçisi: `pointer.*` (`helper/pointer.go`, `pointer_windows.go`) |
+| 2026-12-23 | 1.8.0 | Yedekleme için yükleme ekleri: `parents`, `modified`, `Existing-*` (`transfer/upload.go`, `fsops.EnsureParent`) |
