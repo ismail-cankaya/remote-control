@@ -68,6 +68,7 @@ abstract final class Cap {
   static const clipboardWrite = 'clipboard.write';
   // Bildirim yansıtma (Faz 12, §5.14; yalnız Android).
   static const notificationRead = 'notification.read';
+  static const gamepadControl = 'gamepad.control';
 }
 
 enum CapabilityState {

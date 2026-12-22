@@ -147,9 +147,11 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `app.*` | Yüklü uygulama ve oyunlar: liste, simge, açma (PC, §5.11) | 10 |
 | `window.*` | Açık pencereler: liste, öne getirme, kapatma (PC, §5.12) | 10 |
 | `clipboard.*` | Pano metnini okuma ve yazma (§5.13) | 11 |
+| `gamepad.*` | Telefonu PC'de oyun kolu olarak kullanma (§5.15) | 13 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
 | `screen.*` | Ekran yayını başlat/durdur, monitör ve kalite, WebRTC sinyalleşmesi, yönetici kontrolü onayı (§5.10) | 5 |
 | (DataChannel `input`) | Fare, klavye ve metin girişi — WebSocket metodu değil, §10 | 5 |
+| (DataChannel `gamepad`) | Kol durumu ve titreşim (ikili) — §11 | 13 |
 
 ### 5.1 `pairing.*` (dış kanal, eşleşmemiş bağlantı da çağırabilir)
 
@@ -189,9 +191,9 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
-- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -453,6 +455,34 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Android bildirim erişimi verilmemiş | `permission_denied`, `data: {reason: "notification_access"}` |
 | Bildirim kapatılamaz (`clearable: false`) | `unavailable`, `data: {reason: "not_clearable"}` |
 
+### 5.15 `gamepad.*` (oyun kolu, Windows)
+
+[ADR-0040](../docs/adr/0040-gamepad.md). Yalnız **eşleşmiş** bağlantı. PC'ye sanal bir Xbox 360 kolu takılır; kol durumu ve titreşim görüntüsüz bir WebRTC bağlantısının `gamepad` DataChannel'ından akar (§11).
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `gamepad.status` | `{}` | `{driver: "ready"\|"missing"\|"error", backend: "viiper"\|"vigem"\|null, problem: "exposed"\|"no_session"\|"failed"\|null, inUse, max}` |
+| `gamepad.start` | `{}` | `{gamepadId, player: 1–4 \| null, sdp}`; sürücü oyuncu numarasını söylemiyorsa `player` `null` |
+| `gamepad.answer` | `{gamepadId, sdp}` | `{}` |
+| `gamepad.stop` | `{gamepadId}` | `{}` |
+
+| Olay | `data` |
+|---|---|
+| `gamepad.stopped` | `{gamepadId, reason}` — `client`, `replaced` (aynı kumanda yeni kol açtı), `ice` (WebRTC koptu ya da 15 sn'de kurulmadı), `driver` (sürücü yanıt vermedi), `error` (ajan duruyor). Yalnız kolu açan bağlantıya gider |
+
+- **Sinyalleşme** `screen.*` ile aynıdır: teklifi ajan verir, trickle yoktur, yalnız UDP4 yerel adaylar. `gamepad.start` kolun Windows'a takılmasını bekler; kumanda en az 60 sn bekler.
+- **Sayı:** kumanda (`clientId`) başına bir kol, toplam dört. Aynı kumandanın yeni `gamepad.start` isteği önceki kolunu kapatır.
+- **Bitiş:** `gamepad.stop`, bağlantının kapanması, eşleştirmenin iptali ya da WebRTC kopması kolu PC'den çıkarır.
+- **`problem`:** `exposed` VIIPER sunucusu ağdan ulaşılabiliyor (kullanılmaz), `no_session` PC'de oturum açık değil (VIIPER kullanıcı oturumunda çalışır), `failed` sürücü çalışmıyor.
+
+| Durum | Hata |
+|---|---|
+| Sürücü kurulu değil | `unavailable`, `data: {reason: "driver_missing"}` |
+| Sürücü çalışmadı / ağa açık / oturum yok | `unavailable`, `data: {reason: "driver_error"}` / `{reason: "exposed"}` / `{reason: "no_session"}` |
+| Dört kol dolu | `unavailable`, `data: {reason: "limit"}` |
+| Bu bağlantının böyle bir kolu yok | `unavailable`, `data: {reason: "not_active"}` |
+| Çözülemeyen SDP, eksik alan | `invalid_params` |
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -497,6 +527,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
+| `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 
@@ -577,3 +608,27 @@ PUT  /files/upload?path=…&size=3000000000&overwrite=0
   - `text` ve `Backspace`, `Delete`, `Enter`, `NumpadEnter`, `ArrowLeft`, `ArrowRight`, `Home`, `End` odaktaki düzenlenebilir alana uygulanır; diğer tuşlar yok sayılır. Odakta alan yoksa yok sayılır.
   - `releaseAll` ve döndürme süren vuruşu bitirir.
 - Vektörler: `vectors/input/*.json` (`{description, message}`, geçerli) ve `vectors/input/invalid/*.json` (`{description, raw}`, yok sayılmalı).
+
+## 11. Oyun kolu DataChannel'ı (`gamepad`)
+
+`gamepad.start` ile kurulan bağlantının tek kanalıdır; **sırasız ve yeniden göndermesizdir** (`maxRetransmits: 0`). Mesajlar ikili ve küçük uçludur. Uzunluğu, sürümü ya da türü uymayan mesaj sessizce yok sayılır.
+
+**Kol durumu** (telefon → PC, tam 18 bayt):
+
+| Konum | Tür | Alan |
+|---|---|---|
+| 0 | `u8` | sürüm = 1 |
+| 1 | `u8` | tür = 1 |
+| 2 | `u32` | sıra numarası; her mesajda bir artar, başa dönebilir |
+| 6 | `u16` | düğmeler |
+| 8, 9 | `u8` | LT, RT (0–255) |
+| 10, 12, 14, 16 | `i16` | LX, LY, RX, RY (−32768…32767; sağ ve yukarı artı) |
+
+Düğme bitleri: `0x0001` yukarı, `0x0002` aşağı, `0x0004` sol, `0x0008` sağ, `0x0010` Start, `0x0020` Back, `0x0040` L3, `0x0080` R3, `0x0100` LB, `0x0200` RB, `0x0400` Guide, `0x1000` A, `0x2000` B, `0x4000` X, `0x8000` Y. `0x0800` yok sayılır.
+
+- Her mesaj kolun **tam** durumudur. Ajan, son işlediğinden eski sıra numaralı mesajı atar.
+- Kumanda durum değişince hemen, değişmese de en çok 100 ms'de bir gönderir. Ajan 500 ms mesaj almazsa bütün düğmeleri bırakır; kol takılı kalır.
+
+**Titreşim** (PC → telefon, 4 bayt): sürüm = 1, tür = 2, büyük motor `u8`, küçük motor `u8`. Ajan süren titreşimi 150 ms'de bir yineler; telefon 500 ms mesaj almazsa titreşimi durdurur.
+
+Vektörler: `vectors/gamepad.json`.
