@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -71,6 +72,64 @@ class WindowsDesktopShell implements DesktopShell {
       return LogExportResult.failed;
     } on MissingPluginException {
       return LogExportResult.unavailable;
+    }
+  }
+
+  /// Kurulu düzende uygulamanın bir üst klasöründeki hizmet programı (runner'daki
+  /// `ServicePathFor` ile aynı kural; PATH'e bakılmaz).
+  static String? _service() {
+    final app = File(Platform.resolvedExecutable).parent;
+    if (app.path.split(Platform.pathSeparator).last.toLowerCase() != 'app') {
+      return null;
+    }
+    final exe = File(
+      '${app.parent.path}${Platform.pathSeparator}rc-service.exe',
+    );
+    return exe.existsSync() ? exe.path : null;
+  }
+
+  @override
+  Future<PadSetupStatus?> padDriverStatus() async {
+    final exe = _service();
+    if (exe == null) return null;
+    try {
+      final r = await Process.run(exe, [
+        'gamepad-driver-status',
+      ], stdoutEncoding: utf8);
+      if (r.exitCode != 0) return null;
+      return switch (jsonDecode(r.stdout as String)) {
+        final Map<Object?, Object?> m => PadSetupStatus.fromJson(m),
+        _ => null,
+      };
+    } on ProcessException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Çıkış kodları: windows-agent/cmd/rc-service/gamepad_driver.go; -1 onay verilmedi.
+  static PadSetupResult padSetupResult(int? code) => switch (code) {
+    0 => PadSetupResult.done,
+    10 => PadSetupResult.restart,
+    11 => PadSetupResult.offline,
+    12 => PadSetupResult.untrusted,
+    13 => PadSetupResult.installer,
+    14 => PadSetupResult.busy,
+    -1 => PadSetupResult.cancelled,
+    _ => PadSetupResult.failed,
+  };
+
+  @override
+  Future<PadSetupResult> installPadDriver() async {
+    try {
+      return padSetupResult(
+        await _channel.invokeMethod<int>('installGamepadDriver'),
+      );
+    } on PlatformException {
+      return PadSetupResult.failed;
+    } on MissingPluginException {
+      return PadSetupResult.failed;
     }
   }
 

@@ -23,6 +23,14 @@ std::wstring ServicePathFor(const std::wstring& app_exe);
 // Bu uygulamanın yanındaki rc-service.exe; yoksa boş.
 std::wstring FindService();
 
+// rc-service.exe'yi yönetici onayıyla (UAC) çalıştırır ve bitmesini bekler. Çıkış kodunu, onay
+// verilmediyse kElevationCancelled, başlatılamadıysa kElevationFailed döner. Arayüz iş
+// parçacığında çağrılmaz.
+constexpr int kElevationCancelled = -1;
+constexpr int kElevationFailed = -2;
+int RunServiceElevated(HWND owner, const std::wstring& service,
+                       const std::wstring& parameters);
+
 // Komutu çalıştırır ve bitmesini bekler. Arayüz iş parçacığında çağrılmaz.
 LogExportResult RunLogExport(HWND owner, const std::wstring& service,
                              const std::wstring& target);

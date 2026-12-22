@@ -91,6 +91,12 @@ class FlutterWindow : public Win32Window {
   // Yanıt bekleyen dışa aktarma; aynı anda en çok bir tane.
   std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
       log_export_result_;
+
+  // Oyun kolu sürücüsünü yönetici onayıyla kurar (ADR-0044); sonuç çıkış kodudur.
+  void InstallGamepadDriver(
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+      pad_setup_result_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

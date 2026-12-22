@@ -26,7 +26,8 @@ void main() {
     WidgetTester t,
     FakeGateway gw, {
     bool on = true,
-    AppPrefs base = const AppPrefs(),
+    // Pano eşitleme kapalı: bağlantıyı burada yalnız bildirimler açsın.
+    AppPrefs base = const AppPrefs(clipboardOff: {'pc-1'}),
   }) async {
     t.view.physicalSize = const Size(1300, 1600);
     t.view.devicePixelRatio = 1;
@@ -415,7 +416,7 @@ void main() {
     await t.tap(find.text('Windows açılınca başlat'));
     await settle(t);
     expect(tray.auto, isFalse); // önce yansıtma açılmalı
-    expect(find.textContaining('Önce bir telefonun'), findsOneWidget);
+    expect(find.textContaining('Önce bir telefonla'), findsOneWidget);
     await t.tap(find.text('Uyarıda içeriği gizle'));
     await settle(t);
     expect(prefs.last.hideNotificationContent, isTrue);

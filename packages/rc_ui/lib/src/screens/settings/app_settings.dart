@@ -36,7 +36,7 @@ class NotificationSettingsGroup extends ConsumerWidget {
     if (tray == null) return const SizedBox.shrink();
     final l10n = RcLocalizations.of(context);
     final auto = ref.watch(autoStartProvider).value;
-    final mirroring = ref.watch(mirroredDevicesProvider).isNotEmpty;
+    final mirroring = ref.watch(backgroundDevicesProvider).isNotEmpty;
     return SettingsGroup(
       title: l10n.notificationSettings,
       children: [
@@ -58,7 +58,7 @@ class NotificationSettingsGroup extends ConsumerWidget {
               ? l10n.startWithWindowsHint
               : l10n.startWithWindowsNeedsMirror,
           value: auto ?? false,
-          // Yansıtma kapalıyken yalnız kapatılabilir.
+          // Arka planda iş yokken yalnız kapatılabilir.
           onChanged: auto == null || !(mirroring || auto)
               ? null
               : (v) async {

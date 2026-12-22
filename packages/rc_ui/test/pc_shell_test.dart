@@ -43,7 +43,8 @@ void main() {
         ),
         store: FakeStore([agent('a'), agent('b', name: 'Salon PC')]),
         gateway: gw,
-        prefs: prefs,
+        // Pano eşitleme bağlantıları açık tutmasın.
+        prefs: prefs.copyWith(clipboardOff: {'a', 'b'}),
         prefsStore: prefsStore,
         transfers: FakeTransferGateway(),
         downloadSink: FakeDownloadSink(dir),

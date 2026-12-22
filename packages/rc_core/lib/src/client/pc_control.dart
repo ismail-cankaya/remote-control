@@ -163,6 +163,18 @@ class PcControl {
 
   /// Karşı cihazın panosuna yazar. Sınırı aşan ya da boş metin gönderilmez; hata iletisi
   /// metni içermez.
+  /// [clipboardChanges] olaylarını bu bağlantıya açar ve karşı cihazda en son ne zaman metin
+  /// kopyalandığını döner (ADR-0043). Eski ajan `unknown_method` verir.
+  Future<ClipboardMark?> watchClipboard() async =>
+      ClipboardMark.fromJson(await _call('clipboard.watch'));
+
+  /// Karşı cihazda metin kopyalandı; değer kopyalamanın kimliğidir, metin gelmez.
+  Stream<String> get clipboardChanges => _c.events
+      .where((e) => e.event == 'clipboard.changed')
+      .map((e) => e.data['id'])
+      .where((id) => id is String)
+      .cast<String>();
+
   Future<void> setClipboard(String text, {bool sensitive = false}) async {
     final t = normalizeClipboardText(text);
     if (t.isEmpty || !clipboardTextFits(t)) {

@@ -63,11 +63,10 @@ std::wstring FindService() {
   return path;
 }
 
-LogExportResult RunLogExport(HWND owner, const std::wstring& service,
-                             const std::wstring& target) {
+int RunServiceElevated(HWND owner, const std::wstring& service,
+                       const std::wstring& parameters) {
   const HRESULT com = ::CoInitializeEx(
       nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-  const std::wstring parameters = L"export-logs " + QuoteArgument(target);
   SHELLEXECUTEINFOW info = {};
   info.cbSize = sizeof(info);
   info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC | SEE_MASK_FLAG_NO_UI;
@@ -76,19 +75,29 @@ LogExportResult RunLogExport(HWND owner, const std::wstring& service,
   info.lpFile = service.c_str();
   info.lpParameters = parameters.c_str();
   info.nShow = SW_HIDE;
-  LogExportResult result = LogExportResult::kFailed;
+  int result = kElevationFailed;
   if (!::ShellExecuteExW(&info)) {
-    if (::GetLastError() == ERROR_CANCELLED) {
-      result = LogExportResult::kCancelled;
-    }
+    if (::GetLastError() == ERROR_CANCELLED) result = kElevationCancelled;
   } else if (info.hProcess != nullptr) {
     DWORD code = 1;
     if (::WaitForSingleObject(info.hProcess, INFINITE) == WAIT_OBJECT_0 &&
-        ::GetExitCodeProcess(info.hProcess, &code) && code == 0) {
-      result = LogExportResult::kDone;
+        ::GetExitCodeProcess(info.hProcess, &code)) {
+      result = static_cast<int>(code);
     }
     ::CloseHandle(info.hProcess);
   }
   if (SUCCEEDED(com)) ::CoUninitialize();
   return result;
+}
+
+LogExportResult RunLogExport(HWND owner, const std::wstring& service,
+                             const std::wstring& target) {
+  switch (RunServiceElevated(owner, service,
+                             L"export-logs " + QuoteArgument(target))) {
+    case 0:
+      return LogExportResult::kDone;
+    case kElevationCancelled:
+      return LogExportResult::kCancelled;
+  }
+  return LogExportResult::kFailed;
 }

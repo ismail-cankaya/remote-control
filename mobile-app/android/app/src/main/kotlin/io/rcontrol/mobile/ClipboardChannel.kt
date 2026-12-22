@@ -10,18 +10,28 @@ import io.rcontrol.mobile.agent.TextClipboard
 /**
  * Kumanda telefonken kendi panosu (rc_ui `LocalClipboard`, ADR-0038): `read {allowSensitive}` →
  * `{text, sensitive}` | `{empty}` | `{sensitive}`; `write {text, sensitive}` → `{notified}`
- * (Android 13+ kopyalamayı kendisi bildirir). Yalnız kullanıcı düğmeye basınca çağrılır.
+ * (Android 13+ kopyalamayı kendisi bildirir); `mark` → `{id, ageMs}` | `{}` (metni okumaz).
+ *
+ * Panoya bakma zamanı gelince Dart'a `changed` gönderilir (ADR-0043): uygulama odağı aldığında ve
+ * öndeyken kopyalandığında. Android 10+ odakta olmayan uygulamaya panoyu göstermez ve değişikliği
+ * haber vermez; başka uygulamada kopyalanan metin bu yüzden uygulama öne gelince görülür.
  */
-class ClipboardChannel(ctx: Context) : MethodChannel.MethodCallHandler {
+class ClipboardChannel(messenger: BinaryMessenger, ctx: Context) : MethodChannel.MethodCallHandler {
     companion object {
         const val NAME = "rc/clipboard"
-
-        fun register(messenger: BinaryMessenger, context: Context) {
-            MethodChannel(messenger, NAME).setMethodCallHandler(ClipboardChannel(context))
-        }
     }
 
     private val clipboard = TextClipboard(ctx)
+    private val channel = MethodChannel(messenger, NAME).also { it.setMethodCallHandler(this) }
+    private val stopListening = clipboard.listen { check() }
+
+    /** Odak geldi: arada kopyalanmış olabilir. */
+    fun check() = channel.invokeMethod("changed", null)
+
+    fun dispose() {
+        stopListening()
+        channel.setMethodCallHandler(null)
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
@@ -42,6 +52,11 @@ class ClipboardChannel(ctx: Context) : MethodChannel.MethodCallHandler {
                     clipboard.write(text, call.argument<Boolean>("sensitive") == true)
                     result.success(mapOf("notified" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)))
                 }
+                "mark" -> result.success(
+                    clipboard.copiedAt()?.let {
+                        mapOf("id" to it.toString(), "ageMs" to (System.currentTimeMillis() - it).coerceAtLeast(0))
+                    } ?: emptyMap<String, Any>(),
+                )
                 else -> result.notImplemented()
             }
         } catch (e: RuntimeException) {

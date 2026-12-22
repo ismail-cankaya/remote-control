@@ -9,6 +9,7 @@ import '../screens/device/phone_overview.dart';
 import '../screens/devices_screen.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
+import '../state/clipboard_sync.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/page_frame.dart';
 import 'lazy_stack.dart';
@@ -17,7 +18,7 @@ import 'phone_menu.dart';
 
 /// Telefon kabuğu: alt menü ve cihaz içinde tam ekran menü (ADR-0036 §3). Geri tuşu
 /// [NavNotifier.back]'e bağlıdır.
-class PhoneShell extends ConsumerWidget {
+class PhoneShell extends ConsumerStatefulWidget {
   const PhoneShell({
     super.key,
     this.qrScanner,
@@ -29,7 +30,30 @@ class PhoneShell extends ConsumerWidget {
   final Widget settings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PhoneShell> createState() => _PhoneShellState();
+}
+
+class _PhoneShellState extends ConsumerState<PhoneShell> {
+  ProviderSubscription<void>? _clipboard;
+
+  @override
+  void initState() {
+    super.initState();
+    // `ref.watch` değil: üstte tam sayfa varken durdurulurdu (bkz. PcShell).
+    _clipboard = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).listen(clipboardSyncProvider, (_, _) {});
+  }
+
+  @override
+  void dispose() {
+    _clipboard?.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final (page, device, menuOpen, canBack) = ref.watch(
       navProvider.select((n) => (n.page, n.deviceId, n.menuOpen, n.canGoBack)),
@@ -56,7 +80,7 @@ class PhoneShell extends ConsumerWidget {
                       index: page.index,
                       builders: [
                         (_) => device == null
-                            ? DevicesScreen(qrScanner: qrScanner)
+                            ? DevicesScreen(qrScanner: widget.qrScanner)
                             : DevicePage(
                                 key: ValueKey(device),
                                 deviceId: device,
@@ -69,8 +93,8 @@ class PhoneShell extends ConsumerWidget {
                                     PhoneOverview(deviceId: device, caps: caps),
                               ),
                         (_) => const TransfersPage(),
-                        (_) => thisDevice,
-                        (_) => settings,
+                        (_) => widget.thisDevice,
+                        (_) => widget.settings,
                       ],
                     ),
                     bottomNavigationBar: NavigationBar(
@@ -110,7 +134,7 @@ class PhoneShell extends ConsumerWidget {
                   ),
                 ),
               ),
-              PhoneMenu(qrScanner: qrScanner),
+              PhoneMenu(qrScanner: widget.qrScanner),
             ],
           ),
         ),

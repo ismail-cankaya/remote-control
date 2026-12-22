@@ -13,6 +13,7 @@ import '../screens/panel/format.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/app_prefs.dart';
+import '../state/clipboard_sync.dart';
 import '../state/notification_mirror.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
@@ -40,15 +41,15 @@ class PcShell extends ConsumerStatefulWidget {
 class _PcShellState extends ConsumerState<PcShell> {
   var _narrow = false;
   ProviderSubscription<void>? _mirror;
+  ProviderSubscription<void>? _clipboard;
 
   @override
   void initState() {
     super.initState();
     // Kabuk durdukça yaşar. `ref.watch` değil: üstte tam sayfa varken durdurulurdu.
-    _mirror = ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).listen(notificationMirrorProvider, (_, _) {});
+    final container = ProviderScope.containerOf(context, listen: false);
+    _mirror = container.listen(notificationMirrorProvider, (_, _) {});
+    _clipboard = container.listen(clipboardSyncProvider, (_, _) {});
     // Odak nerede olursa olsun çalışır; üstte pencere ya da uzak ekran varken karışmaz.
     HardwareKeyboard.instance.addHandler(_onKey);
   }
@@ -56,6 +57,7 @@ class _PcShellState extends ConsumerState<PcShell> {
   @override
   void dispose() {
     _mirror?.close();
+    _clipboard?.close();
     HardwareKeyboard.instance.removeHandler(_onKey);
     super.dispose();
   }

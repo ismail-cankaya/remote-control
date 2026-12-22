@@ -12,6 +12,7 @@ import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
 import '../this_device/this_device_screen.dart';
+import 'pad_driver_settings.dart';
 
 String _time(DateTime t) {
   final l = t.toLocal();
@@ -41,6 +42,7 @@ class AccessSettings extends ConsumerWidget {
           const _AgentPermissions(),
         ] else
           const Center(child: CircularProgressIndicator()),
+        const PadDriverSettings(),
       ],
     );
   }

@@ -26,14 +26,8 @@ class ScreenTopBar extends StatelessWidget {
     this.onCapture,
     this.onLock,
     this.onSas,
-    this.onClipboardSend,
-    this.onClipboardReceive,
     this.showStats = true,
   });
-
-  /// Pano aktarımı; null olan yön menüde görünmez, ikisi de null ise düğme yoktur.
-  final VoidCallback? onClipboardSend;
-  final VoidCallback? onClipboardReceive;
 
   /// Kare hızı ve gecikme yazısı.
   final bool showStats;
@@ -156,21 +150,6 @@ class ScreenTopBar extends StatelessWidget {
                   tooltip: l10n.screenKeyboard,
                   icon: const Icon(Icons.keyboard),
                   onPressed: onKeyboard,
-                ),
-              if (onClipboardSend != null || onClipboardReceive != null)
-                PopupMenuButton<VoidCallback>(
-                  tooltip: l10n.clipboardTitle,
-                  icon: const Icon(Icons.content_paste),
-                  onSelected: (f) => f(),
-                  itemBuilder: (_) => [
-                    if (onClipboardSend case final f?)
-                      PopupMenuItem(value: f, child: Text(l10n.clipboardSend)),
-                    if (onClipboardReceive case final f?)
-                      PopupMenuItem(
-                        value: f,
-                        child: Text(l10n.clipboardReceive),
-                      ),
-                  ],
                 ),
               IconButton(
                 tooltip: fullscreen

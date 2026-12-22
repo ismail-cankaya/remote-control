@@ -88,3 +88,4 @@
 | 2026-12-22 | Faz 11 / inceleme | Pano sonucu ortak nesnede (`ClipboardJob`), ileti veri taşımaz; geç kalan yazma yapılmaz |
 | 2026-12-22 | Faz 12 / Task 5 | `runner/tray.{h,cpp}`, `WindowsTray`; tek uygulama, `--hidden`, `--quit`; pencere kapanınca saat yanına iner; kaldırma programı çalışan uygulamayı kapatır |
 | 2026-12-22 | Faz 12 / inceleme | Simge penceresi kurulamazsa pencere görünür; `--quit` kilit açılamasa da iletilir |
+| 2026-12-22 | Pano eşitleme ve kol kurulumu | Pano yazarken `RemoteControlClipboard` işareti; `RunServiceElevated`, `installGamepadDriver` kanalı, `WindowsDesktopShell.padDriverStatus`/`installPadDriver`; sürüm 1.4.1 |

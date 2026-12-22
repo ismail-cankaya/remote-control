@@ -7,7 +7,7 @@ import 'package:rc_ui/rc_ui.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('test/clipboard');
-  const clipboard = ChannelLocalClipboard(channel, Duration(milliseconds: 20));
+  final clipboard = ChannelLocalClipboard(channel, Duration(milliseconds: 20));
   final calls = <MethodCall>[];
 
   void handle(Future<Object?>? Function(MethodCall c)? f) =>
@@ -23,6 +23,32 @@ void main() {
           );
   setUp(calls.clear);
   tearDown(() => handle(null));
+
+  test(
+    'mark: kimlik ve yaş; bizim yazdığımız ya da kanal yoksa null',
+    () async {
+      handle((c) async => {'id': '17', 'ageMs': 2000});
+      final m = await clipboard.mark();
+      expect((m!.id, m.age), ('17', const Duration(seconds: 2)));
+      handle((c) async => <String, Object?>{});
+      expect(await clipboard.mark(), isNull);
+      handle(null);
+      expect(await clipboard.mark(), isNull);
+    },
+  );
+
+  test('platformun changed çağrısı changes akışına düşer', () async {
+    final got = expectLater(clipboard.changes, emits(null));
+    await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .handlePlatformMessage(
+          'test/clipboard',
+          const StandardMethodCodec().encodeMethodCall(
+            const MethodCall('changed'),
+          ),
+          (_) {},
+        );
+    await got;
+  });
 
   Matcher failsWith(String reason) => throwsA(
     isA<LocalClipboardException>().having((e) => e.reason, 'reason', reason),

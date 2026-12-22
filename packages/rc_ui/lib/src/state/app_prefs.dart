@@ -35,6 +35,7 @@ class AppPrefs {
     this.deviceQuality = const {},
     this.pinnedApps = const {},
     this.mirrorDevices = const {},
+    this.clipboardOff = const {},
     this.hideNotificationContent = false,
     this.startFullscreen = false,
     this.showStats = true,
@@ -69,6 +70,9 @@ class AppPrefs {
   /// Bildirimleri bu PC'de gösterilen telefonlar (deviceId; ADR-0039).
   final Set<String> mirrorDevices;
 
+  /// Panosu kendiliğinden eşitlenmeyen cihazlar (deviceId; ADR-0043). Varsayılan: hepsi eşitlenir.
+  final Set<String> clipboardOff;
+
   /// Windows uyarısında yalnız uygulama adı görünür.
   final bool hideNotificationContent;
   final bool startFullscreen;
@@ -101,6 +105,7 @@ class AppPrefs {
     Map<String, ScreenQuality>? deviceQuality,
     Map<String, List<String>>? pinnedApps,
     Set<String>? mirrorDevices,
+    Set<String>? clipboardOff,
     bool? hideNotificationContent,
     bool? startFullscreen,
     bool? showStats,
@@ -125,6 +130,7 @@ class AppPrefs {
     deviceQuality: deviceQuality ?? this.deviceQuality,
     pinnedApps: pinnedApps ?? this.pinnedApps,
     mirrorDevices: mirrorDevices ?? this.mirrorDevices,
+    clipboardOff: clipboardOff ?? this.clipboardOff,
     hideNotificationContent:
         hideNotificationContent ?? this.hideNotificationContent,
     startFullscreen: startFullscreen ?? this.startFullscreen,
@@ -154,6 +160,7 @@ class AppPrefs {
     },
     'pinnedApps': pinnedApps,
     'mirrorDevices': mirrorDevices.toList(),
+    'clipboardOff': clipboardOff.toList(),
     'hideNotificationContent': hideNotificationContent,
     'startFullscreen': startFullscreen,
     'showStats': showStats,
@@ -206,6 +213,10 @@ class AppPrefs {
       },
       mirrorDevices: {
         if (json['mirrorDevices'] case final List<Object?> l)
+          ...l.whereType<String>(),
+      },
+      clipboardOff: {
+        if (json['clipboardOff'] case final List<Object?> l)
           ...l.whereType<String>(),
       },
       hideNotificationContent: flag(

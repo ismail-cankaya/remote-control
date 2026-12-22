@@ -11,6 +11,7 @@ import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import 'agent_session.dart';
 import 'app_prefs.dart';
+import 'clipboard_sync.dart';
 import 'desktop_tray.dart';
 import 'panel_providers.dart';
 import 'providers.dart';
@@ -320,6 +321,19 @@ final mirroredDevicesProvider = Provider<List<String>>((ref) {
   ];
 });
 
+/// Pencere kapalıyken de bağlı kalınan telefonlar: bildirimleri yansıtılanlar ve panosu
+/// eşitlenenler (ADR-0043). Boş değilse pencereyi kapatmak uygulamayı saat yanına indirir.
+final backgroundDevicesProvider = Provider<Set<String>>((ref) {
+  if (ref.watch(desktopTrayProvider) == null) return const {};
+  final agents = ref.watch(pairedAgentsProvider).value ?? const [];
+  final clipboard = ref.watch(clipboardDevicesProvider);
+  return {
+    ...ref.watch(mirroredDevicesProvider),
+    for (final a in agents)
+      if (a.platform == 'android' && clipboard.contains(a.deviceId)) a.deviceId,
+  };
+});
+
 /// Yansıtma: açık telefonların bildirimlerini izler, simgeyi açıp kapatır ve uyarıya dokununca
 /// telefonun Bildirimler bölümünü açar. Kabuk açık olduğu sürece (pencere gizliyken de) yaşar.
 class NotificationMirror extends Notifier<void> {
@@ -343,6 +357,7 @@ class NotificationMirror extends Notifier<void> {
       _active = null;
     });
     ref.listen(mirroredDevicesProvider, (_, now) => _sync(tray, now));
+    ref.listen(backgroundDevicesProvider, (_, _) => _syncNow(tray));
     // Eşleşme kayıtları okunmadan "kapalı" denmez: gizli açılan pencere görünüp kaybolmasın.
     ref.listen(pairedAgentsProvider, (_, _) => _syncNow(tray));
     scheduleMicrotask(() {
@@ -362,9 +377,10 @@ class NotificationMirror extends Notifier<void> {
     for (final id in now) {
       _watched[id] ??= ref.listen(notificationsProvider(id), (_, _) {});
     }
-    if (_active == now.isNotEmpty) return;
-    _active = now.isNotEmpty;
-    unawaited(tray.setActive(now.isNotEmpty).catchError((Object _) {}));
+    final active = ref.read(backgroundDevicesProvider).isNotEmpty;
+    if (_active == active) return;
+    _active = active;
+    unawaited(tray.setActive(active).catchError((Object _) {}));
   }
 }
 

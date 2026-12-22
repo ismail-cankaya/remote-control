@@ -5,6 +5,7 @@ import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.PersistableBundle
+import android.os.SystemClock
 
 /** Telefonun panosundaki düz metin (ADR-0038). Metin günlüğe yazılmaz. */
 class TextClipboard(ctx: Context) {
@@ -29,17 +30,49 @@ class TextClipboard(ctx: Context) {
         return if (text == null) EMPTY else Content(text, sensitive)
     }
 
-    fun write(text: String, sensitive: Boolean) {
-        val clip = ClipData.newPlainText("RemoteControl", text)
+    /**
+     * Panodaki metin kopyalandığı an (epoch ms); metin yoksa ya da onu biz yazdıysak null. Yalnız
+     * tanıma bakar: Android metnin okunduğunu haber vermez.
+     */
+    fun copiedAt(): Long? {
+        val d = cm.primaryClipDescription ?: return null
+        if (!d.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) && !d.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML)) return null
+        return if (d.label == OWN_LABEL) null else d.timestamp
+    }
+
+    /** Pano değişince [f]; Android yalnız uygulama odaktayken çağırır. Dönen işlev dinlemeyi bitirir. */
+    fun listen(f: () -> Unit): () -> Unit {
+        val l = ClipboardManager.OnPrimaryClipChangedListener(f)
+        cm.addPrimaryClipChangedListener(l)
+        return { cm.removePrimaryClipChangedListener(l) }
+    }
+
+    /**
+     * PC'de kopyalanan metin telefona iki yoldan gelebilir (bu uygulamanın PC bağlantısı ve PC'nin
+     * bu telefona bağlantısı); ikincisi yazılmaz.
+     */
+    fun write(text: String, sensitive: Boolean) = synchronized(lock) {
+        val now = SystemClock.elapsedRealtime()
+        if (text == lastText && now - lastAt < REPEAT_MS) return@synchronized
+        val clip = ClipData.newPlainText(OWN_LABEL, text)
         if (sensitive) {
             clip.description.extras = PersistableBundle().apply { putBoolean(IS_SENSITIVE, true) }
         }
         cm.setPrimaryClip(clip)
+        lastText = text
+        lastAt = now
     }
 
     private fun isSensitive(d: ClipDescription) = d.extras?.getBoolean(IS_SENSITIVE) == true
 
     private companion object {
+        /** Bizim yazdığımız metnin etiketi; yeni kopyalama sayılmaz. */
+        const val OWN_LABEL = "RemoteControl"
+        const val REPEAT_MS = 5_000L
+        val lock = Any()
+        var lastText: String? = null
+        var lastAt = 0L
+
         /** `ClipDescription.EXTRA_IS_SENSITIVE` (API 33); eski sürümler de aynı anahtarı taşır. */
         const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
         val EMPTY = Content(null, false)

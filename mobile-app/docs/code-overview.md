@@ -82,7 +82,7 @@
 - `mobileOverrides` (`app.dart`) `downloadSinkProvider`'ı verir; `main.dart` `ProviderScope`'a geçirir. Yükleme kaynağı `rc_ui` varsayılanı (`file_picker`; Android seçilen dosyayı önbelleğe kopyalar — büyük dosyada bilinen sınırlama).
 - **`GamepadChannel.kt` (Faz 13):** oyun kolunun telefon tarafı: `rc/gamepad` (`hasMotion`, `vibrate`, `keepScreenOn`) ve `rc/gamepad/motion` (yerçekimi ve istenirse jiroskop; yalnız dinlenirken çalışır).
 - **`BluetoothInputChannel.kt` (Faz 14, ADR-0041):** telefonun Bluetooth klavye, fare ve kol olması: `rc/btinput` (`open`, `close`, `retry`, `requestPermission`, `openSettings`, `enableBluetooth`, `discoverable`, `connect`, `disconnect`, `answer`, `send`) ve `rc/btinput/state`. Yalnız Android çağrılarını yapar; kararlar `HidMachine`'dedir. `MainActivity` `onStart`/`onStop` ile görünürlüğü bildirir. Raporlar ve adresler günlüğe yazılmaz.
-- **`ClipboardChannel.kt` (Faz 11):** kumanda telefonken kendi panosu; `rc/clipboard` kanalı, `TextClipboard` üzerinde. Android 13+'ta `write` → `notified: true` (kopyalamayı sistem bildirir).
+- **`ClipboardChannel.kt` (Faz 11):** kumanda telefonken kendi panosu; `rc/clipboard` kanalı, `TextClipboard` üzerinde. Android 13+'ta `write` → `notified: true` (kopyalamayı sistem bildirir). Uygulama odağı alınca ve öndeyken kopyalanınca Dart'a `changed` gider; `mark` metni okumadan kopyalamanın kimliğini ve yaşını verir (ADR-0043).
 - **`DownloadsChannel.kt`:** `MediaStore.Downloads`'a `RELATIVE_PATH=Download/RemoteControl/`, `IS_PENDING=1` ile ekler, 64 KB tamponla akışla kopyalar, sonra `IS_PENDING=0`; hata olursa kaydı siler. Kendi dosyalarımızda aynı ad varsa `ad (1).uzantı` (Dart `uniqueFileName` ile aynı kural); başka uygulamanın aynı adlı dosyasında MediaStore adı kendisi değiştirir, dönen yol gerçek adı (sorgulanan `DISPLAY_NAME`) içerir. Kopyalama ayrı iş parçacığında; sonuç ana iş parçacığına gönderilir. `MainActivity.configureFlutterEngine` kanalı kaydeder. İzin gerekmez (minSdk 29).
 
 ### `agent-core` — protokol (`io.rcontrol.agent.protocol`, Faz 4)
@@ -124,7 +124,7 @@
 - **Pano (Faz 11, ADR-0038):** `clipboard.set` metni `Platform.setClipboard`'a verir (1 bayt–128 KiB, NUL yok; hassas işareti taşınır). `clipboard.get` → `unavailable` + `unsupported`: Android 10+ arka planda pano okutmaz. "Pano paylaşımı" anahtarı `Permissions.clipboard`'dır (`AgentPrefs.clipboardEnabled`, varsayılan açık); kapalıysa `permission_denied` + `clipboard_not_allowed`. Anahtar `agent.clipboardAllowed` / `agent.setClipboardAllowed` ile değişir ve `PermissionWatcher` yeni yetenekleri yayar.
 - **Bildirimler (Faz 12, ADR-0039):** `NotificationHub` yalnız paylaşılabilen açık bildirimleri bellekte tutar; süzme `shareable()`'dadır. Android çağrıları ağ beklemez: her abonenin olayları kendi işinde gider, anahtar başına son olay bekler, 256'yı aşan bağlantı kapanır. Paylaşım kapanınca liste ve abonelikler biter. İçerik günlüğe ve `toString`'e yazılmaz.
 - `RcNotificationListener` ve `PhoneNotifications` (`app`): sistem bağlar, ajan kapalıyken de yaşayabilir; paylaşım kapalıyken bildirim okunmaz. **Denenmedi (gerçek telefon).**
-- `TextClipboard` (`app`): telefonun panosu; hassas işaret `android.content.extra.IS_SENSITIVE`. Okumada önce tanıma bakılır, metin ancak gerekince okunur. **Denenmedi (gerçek telefon):** uygulama arka plandayken yazma.
+- `TextClipboard` (`app`): telefonun panosu; hassas işaret `android.content.extra.IS_SENSITIVE`. Okumada önce tanıma bakılır, metin ancak gerekince okunur. Bizim yazdığımız metin `RemoteControl` etiketlidir ve yeni kopyalama sayılmaz; aynı metnin 5 sn içindeki ikinci yazımı atlanır (iki yoldan gelebilir). **Denenmedi (gerçek telefon):** uygulama arka plandayken yazma.
 - `broadcastCapabilityChanges(connections)`: `permissionChanges`'te yalnız eşleşmiş bağlantılara `device.capabilitiesChanged`.
 
 ### `agent-core` — dosya işlemleri (`io.rcontrol.agent.fs`, Faz 4)
@@ -256,3 +256,4 @@
 | 2026-12-22 | Faz 14 / Task 3 | `HidMachine`, `BluetoothInputChannel`; Bluetooth izinleri (tarama ve konum yok). Gerçek telefonda denenmedi |
 | 2026-12-22 | Faz 14 / Task 4 | `mobileOverrides`: `btInputDeviceProvider` |
 | 2026-12-22 | Faz 14 / inceleme | `HidMachine`: kesme boş raporlardan 200 ms sonra, yeni bilgisayara eskisi kopunca bağlanır; Bluetooth kapanınca profil bırakılıp yeniden istenir; onay bekleyenin Caps Lock ışığı izlenir |
+| 2026-12-22 | Pano eşitleme | `ClipboardChannel`: `mark`, `changed`; `MainActivity.onWindowFocusChanged`; `TextClipboard`: `copiedAt`, `listen`, yinelenen yazma; sürüm 1.4.1 |

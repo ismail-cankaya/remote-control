@@ -1,0 +1,16 @@
+Remote Control - üçüncü taraf programlar
+
+Aşağıdaki programlar Remote Control paketinin içinde DEĞİLDİR. Yalnız siz "Oyun kolu sürücüsü"
+kurulumunu seçerseniz kendi resmî sayfalarından indirilir ve ayrı programlar olarak çalışır.
+
+VIIPER 0.10.1
+  Copyright (C) 2025-2026 Peter Repukat
+  Lisans: GNU General Public License v3.0 (GPL-3.0)
+  Lisans metni: https://www.gnu.org/licenses/gpl-3.0.html
+  Kaynak kod ve sürüm: https://github.com/Alia5/VIIPER
+
+usbip-win2 0.9.8.1
+  Lisans: BSD 2-Clause
+  Kaynak kod, lisans ve sürüm: https://github.com/vadimgrn/usbip-win2
+
+Paketteki FFmpeg'in lisansı: ffmpeg-LICENSE.txt

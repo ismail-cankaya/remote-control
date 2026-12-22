@@ -40,6 +40,10 @@ abstract class AgentSession {
   Future<ClipboardContent> clipboard({bool allowSensitive = false});
   Future<void> setClipboard(String text, {bool sensitive = false});
 
+  /// Karşı cihazda kopyalananların haberini açar; [clipboardChanges] kimlik verir.
+  Future<ClipboardMark?> watchClipboard();
+  Stream<String> get clipboardChanges;
+
   // Telefon bildirimleri (§5.14)
   Stream<NotificationEvent> get notificationEvents;
   Future<void> subscribeNotifications(bool on);
@@ -168,6 +172,10 @@ class RcAgentSession implements AgentSession {
   @override
   Future<void> setClipboard(String text, {bool sensitive = false}) =>
       _pc.setClipboard(text, sensitive: sensitive);
+  @override
+  Future<ClipboardMark?> watchClipboard() => _pc.watchClipboard();
+  @override
+  Stream<String> get clipboardChanges => _pc.clipboardChanges;
   @override
   Stream<NotificationEvent> get notificationEvents => _pc.notificationEvents;
   @override

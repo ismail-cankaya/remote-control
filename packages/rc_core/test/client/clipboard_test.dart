@@ -41,6 +41,23 @@ void main() {
     }
   });
 
+  test('clipboard.watch yanıtı', () {
+    final m = ClipboardMark.fromJson({'id': 'x', 'ageMs': 1500});
+    expect(m!.id, 'x');
+    expect(m.age, const Duration(milliseconds: 1500));
+    expect(ClipboardMark.fromJson(<String, Object?>{}), isNull);
+    for (final bad in [
+      {'id': 'x'},
+      {'id': 3, 'ageMs': 1},
+      7,
+    ]) {
+      expect(
+        () => ClipboardMark.fromJson(bad),
+        throwsA(isA<RcProtocolMismatchException>()),
+      );
+    }
+  });
+
   test('metin toString çıktısında yok', () {
     expect(
       const ClipboardContent(text: 'parola123').toString(),

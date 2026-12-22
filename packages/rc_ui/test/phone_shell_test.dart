@@ -27,6 +27,8 @@ void main() {
         ),
         store: FakeStore([agent('a'), agent('b', name: 'Salon PC')]),
         gateway: gw,
+        // Pano eşitleme bağlantıları açık tutmasın.
+        prefs: const AppPrefs(clipboardOff: {'a', 'b'}),
       ),
     );
     await settle(t);

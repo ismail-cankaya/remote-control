@@ -47,3 +47,27 @@ class ClipboardContent {
   String toString() =>
       'ClipboardContent(${text?.length ?? 0} karakter, sensitive: $sensitive)';
 }
+
+/// Bir cihazda kopyalanan son metin (`clipboard.watch`); içerik taşımaz.
+class ClipboardMark {
+  const ClipboardMark(this.id, this.age);
+
+  /// `clipboard.watch` yanıtı; o cihazda kopyalanmış metin bilinmiyorsa null.
+  static ClipboardMark? fromJson(Object? json) {
+    final m = asObject(json, 'clipboard.watch');
+    return switch ((m['id'], m['ageMs'])) {
+      (null, _) => null,
+      (final String id, final num age) => ClipboardMark(
+        id,
+        Duration(milliseconds: age.toInt()),
+      ),
+      _ => throw const RcProtocolMismatchException(
+        'clipboard.watch yanıtı geçersiz',
+      ),
+    };
+  }
+
+  /// Her kopyalamada değişir.
+  final String id;
+  final Duration age;
+}

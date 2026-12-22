@@ -251,11 +251,6 @@ class _DriverBox extends StatelessWidget {
       ),
       PadDriver.missing => _box(l10n, l10n.padDriverMissing, [
         Text(l10n.padDriverMissingHint),
-        const SelectableText('1. github.com/vadimgrn/usbip-win2'),
-        const SelectableText('2. github.com/Alia5/VIIPER'),
-        Text(l10n.padDriverMissingOld),
-        const SelectableText('github.com/nefarius/ViGEmBus'),
-        Text(l10n.padDriverMissingSteps),
       ]),
       PadDriver.error => _box(l10n, l10n.padDriverError, [
         Text(switch (s.problem) {

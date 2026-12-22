@@ -1803,75 +1803,125 @@ class RcLocalizationsTr extends RcLocalizations {
   String get clipboardTitle => 'Pano';
 
   @override
-  String get clipboardHint =>
-      'Bu cihazda kopyaladığınız metni gönderin ya da karşı cihazdakini alın';
-
-  @override
-  String get clipboardHintSendOnly =>
-      'Bu cihazda kopyaladığınız metni telefona gönderin. Android panosunu uzaktan okutmaz; telefondaki metin için telefondaki uygulamadan Gönder\'e basın';
-
-  @override
-  String get clipboardSend => 'Gönder';
-
-  @override
-  String get clipboardReceive => 'Al';
-
-  @override
-  String clipboardSendTo(String device) {
-    return 'Panoyu gönder: $device';
+  String clipboardAuto(String device) {
+    return 'Panoyu eşitle: $device';
   }
 
   @override
-  String clipboardReceiveFrom(String device) {
-    return 'Panoyu al: $device';
+  String get clipboardHintPhone =>
+      'Bilgisayarda kopyaladığınız metin bu telefona gelir. Telefonda kopyaladığınız metin, bu uygulama açıkken ya da açtığınız anda bilgisayara gider.';
+
+  @override
+  String get clipboardHintPc =>
+      'Bir cihazda kopyaladığınız metin öbürüne de kopyalanır.';
+
+  @override
+  String get clipboardHintToPhone =>
+      'Bu PC\'de kopyaladığınız metin telefona da kopyalanır. Telefondan buraya gelmesi için telefondaki uygulamada bu PC eşleşmiş olmalıdır.';
+
+  @override
+  String get clipboardAutoOff => 'Bu cihazla kapalı';
+
+  @override
+  String clipboardLastSent(String time, String device) {
+    return 'Son: $time · $device cihazına gönderildi';
   }
 
   @override
-  String clipboardSent(int count, String device) {
-    return '$count karakter $device panosuna kopyalandı';
+  String clipboardLastReceived(String time, String device) {
+    return 'Son: $time · $device cihazından alındı';
   }
 
   @override
-  String clipboardReceived(int count) {
-    return '$count karakter bu cihazın panosuna kopyalandı';
+  String clipboardLastSensitive(String time) {
+    return 'Son: $time · Gizli işaretli metin aktarılmadı';
   }
 
   @override
-  String get clipboardLocalEmpty => 'Bu cihazın panosunda metin yok';
-
-  @override
-  String clipboardRemoteEmpty(String device) {
-    return '$device panosunda metin yok';
+  String clipboardLastTooLarge(String time) {
+    return 'Son: $time · Metin çok uzun, aktarılmadı (en çok 128 KB)';
   }
 
   @override
-  String get clipboardTooLarge => 'Panodaki metin çok uzun (en çok 128 KB)';
+  String clipboardLastFailed(String time) {
+    return 'Son: $time · Metin aktarılamadı';
+  }
 
   @override
-  String get clipboardLocalBusy =>
-      'Bu cihazın panosu başka bir programda açık. Yeniden deneyin';
+  String get startWithWindowsNeedsMirror =>
+      'Önce bir telefonla pano eşitlemeyi ya da bildirimleri açın';
 
   @override
-  String get clipboardLocalFailed => 'Bu cihazın panosuna erişilemedi';
+  String get padDriverMissingHint =>
+      'Sürücüyü bilgisayardan kurun: bilgisayardaki Remote Control\'de Ayarlar → Bu PC\'ye erişim → Oyun kolu sürücüsü → Kur. Bitince bilgisayarı yeniden başlatıp buradan yeniden denetleyin.';
+
+  @override
+  String get padSetupGroup => 'Oyun kolu';
+
+  @override
+  String get padSetupTitle => 'Oyun kolu sürücüsü';
+
+  @override
+  String get padSetupHint =>
+      'Telefonu oyun kolu olarak kullanmak için gerekir. Resmî adreslerinden indirilir ve kurulur.';
+
+  @override
+  String get padSetupInstalled => 'Kurulu';
+
+  @override
+  String get padSetupRestart =>
+      'Kuruldu. Kullanmak için bilgisayarı yeniden başlatın.';
+
+  @override
+  String get padSetupAction => 'Kur';
+
+  @override
+  String get padSetupRetry => 'Yeniden dene';
+
+  @override
+  String get padSetupWaiting => 'Windows yönetici onayı bekleniyor…';
+
+  @override
+  String padSetupDownloading(int percent) {
+    return 'İndiriliyor: %$percent';
+  }
+
+  @override
+  String get padSetupInstalling =>
+      'Kuruluyor… Bu sırada USB aygıtları kısa süre kopabilir.';
+
+  @override
+  String get padSetupConfirmTitle => 'Oyun kolu sürücüsü kurulsun mu?';
+
+  @override
+  String get padSetupConfirmBody =>
+      'GitHub\'daki resmî sayfalarından iki program indirilir (yaklaşık 40 MB) ve kurulur:\n\n• usbip-win2 0.9.8.1 — sürücü (BSD-2-Clause)\n• VIIPER 0.10.1 — kol sunucusu (GPL-3.0)\n\nWindows yönetici onayı ister. Kurulurken USB aygıtları (klavye, fare, disk) kısa süre kopabilir; açık dosyalarınızı kaydedin. Sonunda bilgisayarı yeniden başlatmanız gerekir.\n\nSürücü Windows çekirdeğinde çalışır; hatalı bir sürüm mavi ekrana yol açabilir. Önce bir geri yükleme noktası oluşturmanız önerilir.';
+
+  @override
+  String get padSetupCancelled =>
+      'Yönetici onayı verilmedi; hiçbir şey kurulmadı.';
+
+  @override
+  String get padSetupOffline =>
+      'İndirilemedi. İnternet bağlantısını denetleyip yeniden deneyin.';
+
+  @override
+  String get padSetupUntrusted =>
+      'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.';
+
+  @override
+  String get padSetupInstallerFailed =>
+      'Sürücünün kurulum programı hata verdi. Bilgisayarı yeniden başlatıp yeniden deneyin.';
+
+  @override
+  String get padSetupBusy =>
+      'Başka bir sürücü kurulumu sürüyor. Bitince yeniden deneyin.';
+
+  @override
+  String get padSetupFailed => 'Sürücü kurulamadı.';
 
   @override
   String get clipboardRemoteOff => 'Karşı cihazda Pano paylaşımı kapalı';
-
-  @override
-  String get clipboardSensitiveTitle => 'Gizli içerik aktarılsın mı?';
-
-  @override
-  String clipboardSensitiveSend(String device) {
-    return 'Bu cihazın panosundaki metin gizli olarak işaretlenmiş; parola olabilir. $device cihazına gönderilirse orada yapıştırılabilir.';
-  }
-
-  @override
-  String clipboardSensitiveReceive(String device) {
-    return '$device panosundaki metin gizli olarak işaretlenmiş; parola olabilir. Alınırsa bu cihazda yapıştırılabilir.';
-  }
-
-  @override
-  String get clipboardTransfer => 'Aktar';
 
   @override
   String get allowClipboard => 'Pano paylaşımı';
@@ -1946,10 +1996,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get startWithWindowsHint => 'Pencere açılmadan, saatin yanında başlar';
 
   @override
-  String get startWithWindowsNeedsMirror =>
-      'Önce bir telefonun Bildirimler bölümünden bildirimleri açın';
-
-  @override
   String get allowNotifications => 'Bildirim paylaşımı';
 
   @override
@@ -1980,18 +2026,6 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padDriverMissing => 'PC\'de kol sürücüsü kurulu değil';
-
-  @override
-  String get padDriverMissingHint =>
-      'Oyunların telefonu kol olarak görmesi için PC\'ye bir sürücü kurulması gerekir. Remote Control sürücüyü kendisi kurmaz. PC\'de şu iki sayfadan sırayla kurun:';
-
-  @override
-  String get padDriverMissingOld =>
-      'Bunlar sizde çalışmazsa daha eski olan şu sürücüyü kurabilirsiniz (artık güncellenmiyor):';
-
-  @override
-  String get padDriverMissingSteps =>
-      'Kurulumdan sonra PC\'yi yeniden başlatın ve buradan yeniden denetleyin. Ayrıntılı adımlar kullanım kılavuzundadır.';
 
   @override
   String get padDriverError => 'Kol sürücüsü çalışmadı';

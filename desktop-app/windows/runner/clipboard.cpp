@@ -18,6 +18,10 @@ constexpr const wchar_t* kExcludeFormat =
 constexpr const wchar_t* kHistoryFormat = L"CanIncludeInClipboardHistory";
 constexpr const wchar_t* kCloudFormat = L"CanUploadToCloudClipboard";
 
+// Başka cihazdan alınan metnin işareti: yardımcının pano izleyicisi onu yeni bir kopyalama
+// saymaz (windows-agent/internal/clipboard fmtOwn).
+constexpr const wchar_t* kOwnFormat = L"RemoteControlClipboard";
+
 // Panoyu açık tutar; yazabilmek için panonun sahibi görünmez bir pencere olur.
 class OpenedClipboard {
  public:
@@ -203,7 +207,9 @@ ClipboardStatus WriteClipboardText(const std::string& text, bool sensitive) {
   if (!::EmptyClipboard()) return ClipboardStatus::kFailed;
   // Eski sahip bekletmiş olabilir: kullanıcı "meşgul" iletisini gördükten sonra yazılmaz.
   if (::GetTickCount64() - start > kWriteLimitMs) return ClipboardStatus::kBusy;
-  bool ok = true;
+  const DWORD own = 1;
+  bool ok =
+      PutData(::RegisterClipboardFormatW(kOwnFormat), &own, sizeof(own));
   if (sensitive) {
     const DWORD zero = 0;
     for (const wchar_t* name : {kExcludeFormat, kHistoryFormat, kCloudFormat}) {

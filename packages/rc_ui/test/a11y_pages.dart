@@ -154,6 +154,7 @@ Future<NavNotifier> pumpShell(
           ]),
         ),
         agentGatewayProvider.overrideWithValue(_Gateway(sessions)),
+        localClipboardProvider.overrideWithValue(FakeLocalClipboard()),
         padDeviceProvider.overrideWithValue(FakePadDevice()),
         gamepadPeerFactoryProvider.overrideWithValue(FakeGamepadPeer.new),
         if (phone) btInputDeviceProvider.overrideWithValue(FakeBtInputDevice()),
@@ -171,7 +172,10 @@ Future<NavNotifier> pumpShell(
                   ),
         ),
         if (!phone) desktopTrayProvider.overrideWithValue(FakeTray()),
-        if (!phone) desktopShellProvider.overrideWithValue(FakeDesktopShell()),
+        if (!phone)
+          desktopShellProvider.overrideWithValue(
+            FakeDesktopShell()..padStatus = const PadSetupStatus(),
+          ),
         clientDescriptionProvider.overrideWithValue(
           ClientDescription(
             name: 'Kumandam',

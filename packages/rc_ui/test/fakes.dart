@@ -284,6 +284,14 @@ class FakeLocalClipboard implements LocalClipboard {
     writes.add((text, sensitive));
     return notifies;
   }
+
+  /// Telefonda kopyalanan metin; null: panodaki metni biz yazdık.
+  ClipboardMark? marked;
+  final changes_ = StreamController<void>.broadcast();
+  @override
+  Stream<void> get changes => changes_.stream;
+  @override
+  Future<ClipboardMark?> mark() async => marked;
 }
 
 class FakeTray implements DesktopTray {
@@ -520,6 +528,18 @@ class FakeAgentSession implements AgentSession {
     await clipboardGate?.future;
     await _act('setClipboard');
     sentClipboard.add((text, sensitive));
+  }
+
+  /// `clipboard.watch` yanıtı; [watchError] verilirse fırlatılır.
+  ClipboardMark? remoteMark;
+  Object? watchError;
+  final clipboardChanges_ = StreamController<String>.broadcast();
+  @override
+  Stream<String> get clipboardChanges => clipboardChanges_.stream;
+  @override
+  Future<ClipboardMark?> watchClipboard() async {
+    if (watchError case final e?) throw e;
+    return remoteMark;
   }
 
   Capabilities currentCaps;
@@ -1036,6 +1056,16 @@ class FakeDesktopShell implements DesktopShell {
 
   @override
   Future<void> showInFolder(String path) async => shown.add(path);
+
+  PadSetupStatus? padStatus;
+  Completer<PadSetupResult>? padInstall;
+  @override
+  Future<PadSetupStatus?> padDriverStatus() async => padStatus;
+  @override
+  Future<PadSetupResult> installPadDriver() {
+    calls.add('installPadDriver');
+    return (padInstall = Completer()).future;
+  }
 }
 
 class FakeGateway implements AgentGateway {

@@ -3253,113 +3253,191 @@ abstract class RcLocalizations {
   /// **'Pano'**
   String get clipboardTitle;
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazda kopyaladığınız metni gönderin ya da karşı cihazdakini alın'**
-  String get clipboardHint;
+  /// **'Panoyu eşitle: {device}'**
+  String clipboardAuto(String device);
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazda kopyaladığınız metni telefona gönderin. Android panosunu uzaktan okutmaz; telefondaki metin için telefondaki uygulamadan Gönder\'e basın'**
-  String get clipboardHintSendOnly;
+  /// **'Bilgisayarda kopyaladığınız metin bu telefona gelir. Telefonda kopyaladığınız metin, bu uygulama açıkken ya da açtığınız anda bilgisayara gider.'**
+  String get clipboardHintPhone;
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Gönder'**
-  String get clipboardSend;
+  /// **'Bir cihazda kopyaladığınız metin öbürüne de kopyalanır.'**
+  String get clipboardHintPc;
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Al'**
-  String get clipboardReceive;
+  /// **'Bu PC\'de kopyaladığınız metin telefona da kopyalanır. Telefondan buraya gelmesi için telefondaki uygulamada bu PC eşleşmiş olmalıdır.'**
+  String get clipboardHintToPhone;
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Panoyu gönder: {device}'**
-  String clipboardSendTo(String device);
+  /// **'Bu cihazla kapalı'**
+  String get clipboardAutoOff;
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Panoyu al: {device}'**
-  String clipboardReceiveFrom(String device);
+  /// **'Son: {time} · {device} cihazına gönderildi'**
+  String clipboardLastSent(String time, String device);
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'{count} karakter {device} panosuna kopyalandı'**
-  String clipboardSent(int count, String device);
+  /// **'Son: {time} · {device} cihazından alındı'**
+  String clipboardLastReceived(String time, String device);
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'{count} karakter bu cihazın panosuna kopyalandı'**
-  String clipboardReceived(int count);
+  /// **'Son: {time} · Gizli işaretli metin aktarılmadı'**
+  String clipboardLastSensitive(String time);
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazın panosunda metin yok'**
-  String get clipboardLocalEmpty;
+  /// **'Son: {time} · Metin çok uzun, aktarılmadı (en çok 128 KB)'**
+  String clipboardLastTooLarge(String time);
 
-  /// Pano (Faz 11)
+  /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'{device} panosunda metin yok'**
-  String clipboardRemoteEmpty(String device);
+  /// **'Son: {time} · Metin aktarılamadı'**
+  String clipboardLastFailed(String time);
 
-  /// Pano (Faz 11)
+  /// Açılışta başlatma
   ///
   /// In tr, this message translates to:
-  /// **'Panodaki metin çok uzun (en çok 128 KB)'**
-  String get clipboardTooLarge;
+  /// **'Önce bir telefonla pano eşitlemeyi ya da bildirimleri açın'**
+  String get startWithWindowsNeedsMirror;
 
-  /// Pano (Faz 11)
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazın panosu başka bir programda açık. Yeniden deneyin'**
-  String get clipboardLocalBusy;
+  /// **'Sürücüyü bilgisayardan kurun: bilgisayardaki Remote Control\'de Ayarlar → Bu PC\'ye erişim → Oyun kolu sürücüsü → Kur. Bitince bilgisayarı yeniden başlatıp buradan yeniden denetleyin.'**
+  String get padDriverMissingHint;
 
-  /// Pano (Faz 11)
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazın panosuna erişilemedi'**
-  String get clipboardLocalFailed;
+  /// **'Oyun kolu'**
+  String get padSetupGroup;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun kolu sürücüsü'**
+  String get padSetupTitle;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu oyun kolu olarak kullanmak için gerekir. Resmî adreslerinden indirilir ve kurulur.'**
+  String get padSetupHint;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulu'**
+  String get padSetupInstalled;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuruldu. Kullanmak için bilgisayarı yeniden başlatın.'**
+  String get padSetupRestart;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur'**
+  String get padSetupAction;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden dene'**
+  String get padSetupRetry;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows yönetici onayı bekleniyor…'**
+  String get padSetupWaiting;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndiriliyor: %{percent}'**
+  String padSetupDownloading(int percent);
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuruluyor… Bu sırada USB aygıtları kısa süre kopabilir.'**
+  String get padSetupInstalling;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun kolu sürücüsü kurulsun mu?'**
+  String get padSetupConfirmTitle;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'GitHub\'daki resmî sayfalarından iki program indirilir (yaklaşık 40 MB) ve kurulur:\n\n• usbip-win2 0.9.8.1 — sürücü (BSD-2-Clause)\n• VIIPER 0.10.1 — kol sunucusu (GPL-3.0)\n\nWindows yönetici onayı ister. Kurulurken USB aygıtları (klavye, fare, disk) kısa süre kopabilir; açık dosyalarınızı kaydedin. Sonunda bilgisayarı yeniden başlatmanız gerekir.\n\nSürücü Windows çekirdeğinde çalışır; hatalı bir sürüm mavi ekrana yol açabilir. Önce bir geri yükleme noktası oluşturmanız önerilir.'**
+  String get padSetupConfirmBody;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici onayı verilmedi; hiçbir şey kurulmadı.'**
+  String get padSetupCancelled;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilemedi. İnternet bağlantısını denetleyip yeniden deneyin.'**
+  String get padSetupOffline;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.'**
+  String get padSetupUntrusted;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürücünün kurulum programı hata verdi. Bilgisayarı yeniden başlatıp yeniden deneyin.'**
+  String get padSetupInstallerFailed;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir sürücü kurulumu sürüyor. Bitince yeniden deneyin.'**
+  String get padSetupBusy;
+
+  /// Oyun kolu sürücüsü kurulumu (ADR-0044)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürücü kurulamadı.'**
+  String get padSetupFailed;
 
   /// Pano (Faz 11)
   ///
   /// In tr, this message translates to:
   /// **'Karşı cihazda Pano paylaşımı kapalı'**
   String get clipboardRemoteOff;
-
-  /// Pano (Faz 11)
-  ///
-  /// In tr, this message translates to:
-  /// **'Gizli içerik aktarılsın mı?'**
-  String get clipboardSensitiveTitle;
-
-  /// Pano (Faz 11)
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu cihazın panosundaki metin gizli olarak işaretlenmiş; parola olabilir. {device} cihazına gönderilirse orada yapıştırılabilir.'**
-  String clipboardSensitiveSend(String device);
-
-  /// Pano (Faz 11)
-  ///
-  /// In tr, this message translates to:
-  /// **'{device} panosundaki metin gizli olarak işaretlenmiş; parola olabilir. Alınırsa bu cihazda yapıştırılabilir.'**
-  String clipboardSensitiveReceive(String device);
-
-  /// Pano (Faz 11)
-  ///
-  /// In tr, this message translates to:
-  /// **'Aktar'**
-  String get clipboardTransfer;
 
   /// Pano (Faz 11)
   ///
@@ -3484,12 +3562,6 @@ abstract class RcLocalizations {
   /// Bildirimler (Faz 12)
   ///
   /// In tr, this message translates to:
-  /// **'Önce bir telefonun Bildirimler bölümünden bildirimleri açın'**
-  String get startWithWindowsNeedsMirror;
-
-  /// Bildirimler (Faz 12)
-  ///
-  /// In tr, this message translates to:
   /// **'Bildirim paylaşımı'**
   String get allowNotifications;
 
@@ -3546,24 +3618,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'PC\'de kol sürücüsü kurulu değil'**
   String get padDriverMissing;
-
-  /// Oyun kolu
-  ///
-  /// In tr, this message translates to:
-  /// **'Oyunların telefonu kol olarak görmesi için PC\'ye bir sürücü kurulması gerekir. Remote Control sürücüyü kendisi kurmaz. PC\'de şu iki sayfadan sırayla kurun:'**
-  String get padDriverMissingHint;
-
-  /// Oyun kolu
-  ///
-  /// In tr, this message translates to:
-  /// **'Bunlar sizde çalışmazsa daha eski olan şu sürücüyü kurabilirsiniz (artık güncellenmiyor):'**
-  String get padDriverMissingOld;
-
-  /// Oyun kolu
-  ///
-  /// In tr, this message translates to:
-  /// **'Kurulumdan sonra PC\'yi yeniden başlatın ve buradan yeniden denetleyin. Ayrıntılı adımlar kullanım kılavuzundadır.'**
-  String get padDriverMissingSteps;
 
   /// Oyun kolu
   ///

@@ -7,6 +7,7 @@ class MainActivity : FlutterActivity() {
     private var agent: AgentChannel? = null
     private var gamepad: GamepadChannel? = null
     private var bluetooth: BluetoothInputChannel? = null
+    private var clipboard: ClipboardChannel? = null
     private var visible = false
 
     override fun onStart() {
@@ -27,10 +28,16 @@ class MainActivity : FlutterActivity() {
         io.rcontrol.mobile.agent.PermissionWatcher.notifyChanged()
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        // Pano onResume'da değil, ancak odak gelince okunabilir (Android 10+).
+        if (hasFocus) clipboard?.check()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         DownloadsChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
-        ClipboardChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
+        clipboard = ClipboardChannel(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         gamepad = GamepadChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         bluetooth = BluetoothInputChannel(this).also {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
@@ -46,6 +53,8 @@ class MainActivity : FlutterActivity() {
         gamepad = null
         bluetooth?.dispose()
         bluetooth = null
+        clipboard?.dispose()
+        clipboard = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

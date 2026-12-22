@@ -86,7 +86,7 @@ void main() {
       r.session.padStatus = const GamepadStatus(driver: PadDriver.missing);
       await r.open(t);
       expect(find.text('PC\'de kol sürücüsü kurulu değil'), findsOneWidget);
-      expect(find.textContaining('Alia5/VIIPER'), findsOneWidget);
+      expect(find.textContaining('Oyun kolu sürücüsü → Kur'), findsOneWidget);
       FilledButton open() => t.widget(
         find.ancestor(
           of: find.text('Kolu aç'),

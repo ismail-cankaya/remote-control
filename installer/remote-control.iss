@@ -41,11 +41,17 @@ Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Masaüstü kısayolu oluştur"; Flags: unchecked
 Name: "defender"; Description: "Kurulum klasörünü Microsoft Defender taramasından hariç tut (yalnız bu klasör). Program imzasız ve ekranı yakalayıp fare/klavye gönderdiği için Defender onu yanlışlıkla uzaktan erişim aracı sanıp engelleyebilir; engellenirse bunu seçin."; GroupDescription: "Microsoft Defender:"; Flags: unchecked
+Name: "gamepad"; Description: "Oyun kolu sürücüsünü indir ve kur (telefonu oyun kolu olarak kullanmak için; yaklaşık 40 MB). usbip-win2 ve VIIPER resmî GitHub sayfalarından indirilir. Kurulurken USB aygıtları kısa süre kopabilir ve sonunda bilgisayarı yeniden başlatmanız gerekir. Sürücü Windows çekirdeğinde çalışır; hatalı bir sürüm mavi ekrana yol açabilir. Sonradan Ayarlar'dan da kurulabilir."; GroupDescription: "Oyun kolu:"; Flags: unchecked; Check: PadDriverMissing
 
 [Files]
 ; rc-service.exe ayrı: kurulumdan önce eski servisi kaldırmak için geçici klasöre de çıkarılır.
 Source: "{#StageDir}\rc-service.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "\rc-service.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[UninstallDelete]
+; İndirilen VIIPER ve kurulum durumu. usbip-win2 ayrı bir programdır; Windows'un uygulama
+; listesinden kaldırılır.
+Type: filesandordirs; Name: "{app}\drivers"
 
 [Icons]
 Name: "{autoprograms}\Remote Control"; Filename: "{app}\app\rc_desktop.exe"
@@ -95,6 +101,8 @@ var
   OldServiceExe: String;
   ServiceRemoved: Boolean;
   ServiceReplaced: Boolean;
+  // Kol sürücüsü yeniden başlatma istiyor (rc-service çıkış kodu 10).
+  PadNeedsRestart: Boolean;
 
 // Kayıtlı servisin exe yolu (ImagePath: "C:\...\rc-service.exe" run); yoksa ''.
 function ServiceImagePath(): String;
@@ -175,6 +183,56 @@ begin
   end;
 end;
 
+// usbip-win2 kurulu değilse kol seçeneği görünür (kayıt anahtarı kurulum programının AppId'si).
+function PadDriverMissing(): Boolean;
+begin
+  Result := not RegKeyExists(HKLM64,
+    'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{199505b0-b93d-4521-a8c7-897818e0205a}_is1') or
+    not FileExists(ExpandConstant('{autopf}\RemoteControl\drivers\viiper.exe'));
+end;
+
+function PadDriverMessage(Code: Integer): String;
+begin
+  case Code of
+    11: Result := 'Dosyalar indirilemedi; internet bağlantısını denetleyin.';
+    12: Result := 'İndirilen dosya güvenlik denetiminden geçmedi.';
+    13: Result := 'Sürücünün kurulum programı hata verdi.';
+    14: Result := 'Başka bir sürücü kurulumu sürüyor.';
+  else
+    Result := 'Kurulum tamamlanamadı (kod ' + IntToStr(Code) + ').';
+  end;
+end;
+
+// Uygulamanın ayarlarındaki "Kur" ile aynı komut (ADR-0044). Hata Remote Control kurulumunu bozmaz.
+procedure InstallPadDriver();
+var
+  Code: Integer;
+  Page: TOutputMarqueeProgressWizardPage;
+begin
+  if not WizardIsTaskSelected('gamepad') then
+    Exit;
+  Page := CreateOutputMarqueeProgressPage('Oyun kolu sürücüsü',
+    'Sürücü indiriliyor ve kuruluyor. Bağlantı hızına göre birkaç dakika sürebilir.');
+  Page.Show;
+  try
+    Page.Animate;
+    Code := RunService(ExpandConstant('{app}\rc-service.exe'), 'install-gamepad-driver');
+  finally
+    Page.Hide;
+  end;
+  if Code = 10 then
+    PadNeedsRestart := True
+  else if Code <> 0 then
+    SuppressibleMsgBox('Remote Control kuruldu ama oyun kolu sürücüsü kurulamadı. ' + PadDriverMessage(Code) +
+      #13#10#13#10 + 'Sonra yeniden denemek için: Ayarlar > Bu PC''ye erişim > Oyun kolu sürücüsü.',
+      mbInformation, MB_OK, IDOK);
+end;
+
+function NeedRestart(): Boolean;
+begin
+  Result := PadNeedsRestart;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Code: Integer;
@@ -188,6 +246,7 @@ begin
     Code := RunService(ExpandConstant('{app}\rc-service.exe'), 'install');
     if Code <> 0 then
       SuppressibleMsgBox('Remote Control servisi kurulamadı. ' + ServiceMessage(Code), mbError, MB_OK, IDOK);
+    InstallPadDriver();
   end;
 end;
 

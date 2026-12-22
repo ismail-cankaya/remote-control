@@ -39,6 +39,10 @@ void Live() {
   ClipboardResult r = ReadClipboardText(false);
   CHECK(r.status == ClipboardStatus::kOk && r.text == text && !r.sensitive);
 
+  // İzleyici bu işarete bakar (windows-agent/internal/clipboard).
+  CHECK(::IsClipboardFormatAvailable(
+      ::RegisterClipboardFormatW(L"RemoteControlClipboard")));
+
   CHECK(WriteClipboardText("gizli", true) == ClipboardStatus::kOk);
   r = ReadClipboardText(false);
   CHECK(r.status == ClipboardStatus::kSensitive && r.text.empty());

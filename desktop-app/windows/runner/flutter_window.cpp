@@ -18,6 +18,8 @@ namespace {
 constexpr UINT kLogExportDoneMessage = WM_APP + 40;
 // Pano işi bitti; sonuç clipboard_job_'dadır.
 constexpr UINT kClipboardDoneMessage = WM_APP + 41;
+// Kol sürücüsü kurulumu bitti; wparam çıkış kodu (int).
+constexpr UINT kPadSetupDoneMessage = WM_APP + 42;
 // Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
 constexpr UINT_PTR kHiddenStartTimer = 1;
 constexpr UINT kHiddenStartMs = 30000;
@@ -225,6 +227,8 @@ void FlutterWindow::OnShellCall(
       return;
     }
     ExportLogs(*value, std::move(result));
+  } else if (call.method_name() == "installGamepadDriver") {
+    InstallGamepadDriver(std::move(result));
   } else {
     result->NotImplemented();
   }
@@ -251,6 +255,21 @@ void FlutterWindow::ExportLogs(
   std::thread([window = GetHandle(), service, target] {
     const LogExportResult r = RunLogExport(window, service, target);
     ::PostMessageW(window, kLogExportDoneMessage, static_cast<WPARAM>(r), 0);
+  }).detach();
+}
+
+void FlutterWindow::InstallGamepadDriver(
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  const std::wstring service = FindService();
+  if (service.empty() || pad_setup_result_) {
+    result->Success(flutter::EncodableValue(kElevationFailed));
+    return;
+  }
+  pad_setup_result_ = std::move(result);
+  std::thread([window = GetHandle(), service] {
+    const int code =
+        RunServiceElevated(window, service, L"install-gamepad-driver");
+    ::PostMessageW(window, kPadSetupDoneMessage, static_cast<WPARAM>(code), 0);
   }).detach();
 }
 
@@ -316,6 +335,7 @@ void FlutterWindow::OnDestroy() {
   capturing_ = false;
   keyboard_hook_.Stop();
   log_export_result_ = nullptr;
+  pad_setup_result_ = nullptr;
   shell_channel_ = nullptr;
   clipboard_result_ = nullptr;
   clipboard_channel_ = nullptr;
@@ -363,6 +383,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         const auto result = std::move(log_export_result_);
         result->Success(flutter::EncodableValue(
             LogExportResultName(static_cast<LogExportResult>(wparam))));
+      }
+      return 0;
+    case kPadSetupDoneMessage:
+      if (pad_setup_result_) {
+        const auto result = std::move(pad_setup_result_);
+        result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
       return 0;
     case kClipboardDoneMessage: {
