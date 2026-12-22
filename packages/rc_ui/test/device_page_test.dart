@@ -45,14 +45,16 @@ void main() {
     expect(find.text('2 monitör · Orta kalite'), findsOneWidget);
     expect(
       [for (final b in t.widgetList<RcBox>(find.byType(RcBox))) b.title],
-      ['Dosyalar', 'İşlemler', 'Ses ve medya', 'Güç'],
+      ['Uygulamalar', 'Dosyalar', 'Ses ve medya', 'Güç'],
     );
     await t.tap(find.text('Ekranı aç'));
     await settle(t);
     expect(find.text('Yayını başlat'), findsOneWidget);
   });
 
-  testWidgets('Android: Telefon tuşları var, İşlemler ve Güç yok', (t) async {
+  testWidgets('Android: Telefon tuşları var, Uygulamalar ve Güç yok', (
+    t,
+  ) async {
     await open(
       t,
       FakeAgentSession(info: androidInfo, capabilities: androidCaps()),

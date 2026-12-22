@@ -41,6 +41,7 @@ export 'src/screens/bluetooth_input_page.dart';
 export 'src/screens/device/gamepad_page.dart';
 export 'src/screens/device/app_actions.dart';
 export 'src/screens/device/apps_page.dart';
+export 'src/screens/device/apps_section.dart';
 export 'src/screens/device/clipboard_box.dart';
 export 'src/screens/device/device_page.dart';
 export 'src/screens/device/pc_overview.dart';

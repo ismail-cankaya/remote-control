@@ -54,7 +54,8 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('İşlemler'));
+    // Eski ajan: uygulama yeteneği yok, bölüm doğrudan İşlemler'i gösterir.
+    await t.tap(find.text('Uygulamalar'));
     await settle(t);
     return s;
   }
@@ -212,7 +213,7 @@ void main() {
     );
     await settle(t);
     expect(find.byType(PhoneOverview), findsOneWidget);
-    expect(find.text('İşlemler'), findsNothing);
+    expect(find.text('Uygulamalar'), findsNothing);
   });
 
   testWidgets('client name can be changed and is used in hello', (t) async {

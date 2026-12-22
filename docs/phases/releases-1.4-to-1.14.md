@@ -14,7 +14,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
 | 1.4.1 | Pano eşitleme, kol sürücüsü, simge yenileme, Windows'ta görsel testler | `feature/auto-clipboard-and-gamepad-setup` | Hazır; `test`'e birleştirme onay bekliyor |
-| 1.4.2 | Uygulamalar içinde Uygulamalar / İşlemler geçişi | `feature/processes-in-apps-page` | 🚧 |
+| 1.4.2 | Uygulamalar içinde Uygulamalar / İşlemler geçişi | `feature/processes-in-apps-page` | ✅ |
 | 1.4.3 | Dosyayı indirmeden açma | `feature/open-remote-files` | ⏳ |
 | 1.5 | Kısayol paneli | `feature/shortcut-panel` | ⏳ |
 | 1.6 | PC sesi telefonda | `feature/pc-audio-streaming` | ⏳ |
@@ -33,3 +33,6 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 - [ ] Kurulumu mevcut sürümün üstüne yapınca görev çubuğu ve masaüstü kısayolunda yeni logo görünüyor.
 - [ ] Oyun kolu sürücüsü: kurulumdaki seçenek ve Ayarlar'daki **Kur**, UAC onayı, yeniden başlatma.
 - [ ] Pano iki yönde kendiliğinden eşitleniyor; Android'de **Bilgisayara gönder** menüde.
+
+### 1.4.2
+- [ ] Uygulamalar açılınca uygulamalar görünüyor; **İşlemler** geçişi listeyi açıyor, sonlandırma çalışıyor (telefon ve PC).

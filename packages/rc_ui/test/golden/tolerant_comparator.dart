@@ -1,20 +1,17 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Referans resimler Linux'ta üretilir. Windows harf kenarlarını başka yumuşatır; bu yüzden
-/// oradaki ham fark %1'i aşar ama yerleşim ve renkler aynıdır.
+/// Referans resimler Linux ya da Windows'ta üretilir. İkisi harf kenarlarını başka yumuşatır; bu yüzden
+/// ham fark %1'i aşar ama yerleşim ve renkler aynıdır.
 ///
-/// Her işletim sisteminde [visibleDiff] en çok %0,4 olabilir. Linux'ta ayrıca ham fark %1'i
-/// geçemez.
+/// Her işletim sisteminde [visibleDiff] en çok %0,4 olabilir.
 class TolerantComparator extends LocalFileComparator {
   TolerantComparator(super.testFile);
 
   static const maxVisible = 0.004;
-  static const maxRawOnLinux = 0.01;
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
@@ -26,10 +23,7 @@ class TolerantComparator extends LocalFileComparator {
         await Pixels.decode(imageBytes),
         await Pixels.decode(want),
       );
-      if (visible <= maxVisible &&
-          (!Platform.isLinux || r.diffPercent <= maxRawOnLinux)) {
-        return true;
-      }
+      if (visible <= maxVisible) return true;
       final percent = (visible * 100).toStringAsFixed(2);
       fail(
         '${await generateFailureOutput(r, golden, basedir)}\n'

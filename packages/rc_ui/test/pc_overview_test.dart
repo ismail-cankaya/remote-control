@@ -162,7 +162,7 @@ void main() {
       final s = await open(t);
       ProviderScope.containerOf(t.element(find.byType(PcShell)))
           .read(navProvider.notifier)
-          .openSection(DeviceSection.processes);
+          .openSection(DeviceSection.apps, appsView: AppsView.processes);
       await settle(t);
       return s;
     }

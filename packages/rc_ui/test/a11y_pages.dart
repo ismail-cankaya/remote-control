@@ -256,6 +256,10 @@ Future<void> visitPages(
     }
     nav.openDevice('pc', section: s);
     await at('PC ${s.name}');
+    if (s == DeviceSection.apps) {
+      nav.setAppsView(AppsView.processes);
+      await at('PC İşlemler');
+    }
   }
   nav.openSection(DeviceSection.files);
   await settle(t);

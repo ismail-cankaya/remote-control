@@ -17,9 +17,8 @@ import '../panel/audio_section.dart';
 import '../panel/files_tab.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
-import '../panel/processes_tab.dart';
 import '../settings/device_settings.dart';
-import 'apps_page.dart';
+import 'apps_section.dart';
 import 'gamepad_page.dart';
 import 'notifications_page.dart';
 
@@ -174,15 +173,12 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     return switch (section) {
       DeviceSection.overview => const SizedBox.shrink(),
       DeviceSection.screen => ScreenTab(deviceId: _id),
-      DeviceSection.apps => AppsPage(
+      DeviceSection.apps => AppsSection(
         deviceId: _id,
         caps: caps,
-        dense: widget.processes != null,
+        processes: widget.processes,
       ),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
-      DeviceSection.processes =>
-        widget.processes?.call(context, caps) ??
-            ProcessesTab(deviceId: _id, caps: caps),
       DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),
       DeviceSection.keys => SectionBody(

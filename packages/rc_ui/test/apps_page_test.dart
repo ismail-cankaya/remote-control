@@ -347,13 +347,51 @@ void main() {
     );
     expect(find.text('Oturum açık değil'), findsWidgets);
     expect(
-      visibleSections(caps(), 'windows').map((s) => s.def.id),
-      isNot(contains(DeviceSection.apps)),
-    );
-    expect(
       visibleSections(withApps(caps()), 'android').map((s) => s.def.id),
       isNot(contains(DeviceSection.apps)),
     );
+  });
+
+  testWidgets('Uygulamalar ile açılır; geçiş İşlemler\'i gösterir', (t) async {
+    final c = await open(t, session());
+    final nav = c.read(navProvider.notifier);
+    final toggle = find.byType(SegmentedButton<AppsView>);
+    expect(find.byType(AppsPage), findsOneWidget);
+    expect(find.text('İşlem ara'), findsNothing);
+
+    await t.tap(find.descendant(of: toggle, matching: find.text('İşlemler')));
+    await settle(t);
+    expect(find.text('İşlem ara'), findsOneWidget);
+    expect(find.byType(AppsPage), findsNothing);
+
+    // Bölümden çıkıp dönünce yine Uygulamalar.
+    nav.openSection(DeviceSection.files);
+    await settle(t);
+    nav.openSection(DeviceSection.apps);
+    await settle(t);
+    expect(find.byType(AppsPage), findsOneWidget);
+  });
+
+  testWidgets(
+    'oturum yokken Uygulamalar nedenini, İşlemler listesini gösterir',
+    (t) async {
+      final c = await open(
+        t,
+        FakeAgentSession(
+          capabilities: withApps(caps(session: false), session: false),
+        ),
+      );
+      expect(find.text('Oturum açık değil'), findsOneWidget);
+      c.read(navProvider.notifier).setAppsView(AppsView.processes);
+      await settle(t);
+      expect(find.text('İşlem ara'), findsOneWidget);
+    },
+  );
+
+  testWidgets('eski ajanda geçiş yok, yalnız İşlemler', (t) async {
+    await open(t, FakeAgentSession(capabilities: caps()));
+    expect(find.byType(SegmentedButton<AppsView>), findsNothing);
+    expect(find.text('İşlem ara'), findsOneWidget);
   });
 
   testWidgets('telefon kutusu açık pencere sayısını yazar', (t) async {

@@ -3,6 +3,7 @@
 - **Durum:** Kabul (kullanıcı, 2026-12-22)
 - **Tarih:** 2026-12-22
 - **Karar veren:** Kullanıcı
+- **Güncelleme (2026-12-23, 1.4.2):** kullanıcının isteğiyle İşlemler ayrı bölüm olmaktan çıktı, Uygulamalar'ın ikinci görünümü oldu (**Uygulamalar | İşlemler**). Bölüm her açılışta Uygulamalar ile başlar. PC'deki Genel bakış'ta canlı İşlemler kutusu durur, **Tümü** bu görünümü açar. Uygulama yeteneği olmayan eski ajanda yalnız İşlemler görünür.
 
 ## Bağlam
 Kullanıcı isteği: "Uygulama menüsünde bilgisayarımda yüklü olan uygulama ve oyunlar gözüksün. Üst kısımda açık olan uygulamalar gözükebilir ve sekmeler arası geçişler yapılabilir. Aşağıda ise Başlat menüsü gibi uygulamalar kısmı olabilir."

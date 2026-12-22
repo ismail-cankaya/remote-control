@@ -2344,12 +2344,6 @@ abstract class RcLocalizations {
   /// Genel bakış
   ///
   /// In tr, this message translates to:
-  /// **'Listele, sonlandır'**
-  String get overviewProcesses;
-
-  /// Genel bakış
-  ///
-  /// In tr, this message translates to:
   /// **'Geri, ana ekran, kilit'**
   String get overviewKeys;
 
@@ -3226,7 +3220,7 @@ abstract class RcLocalizations {
   /// Uygulamalar
   ///
   /// In tr, this message translates to:
-  /// **'Aç ve pencereler arasında geç'**
+  /// **'Aç, pencerelere geç, işlemleri gör'**
   String get overviewApps;
 
   /// Uygulamalar

@@ -9,6 +9,9 @@ import 'device_sections.dart';
 /// Genel sayfalar (telefonda alt menü).
 enum RcPage { devices, transfers, thisDevice, settings }
 
+/// Uygulamalar bölümünün iki görünümü.
+enum AppsView { apps, processes }
+
 /// Ayarlar'ın bölümleri (tasarım §5).
 enum SettingsSection { look, app, connection, screen, devices, access, about }
 
@@ -19,6 +22,7 @@ class NavState {
     this.page = RcPage.devices,
     this.deviceId,
     this.section = DeviceSection.overview,
+    this.appsView = AppsView.apps,
     this.settings,
     this.settingsDeviceId,
     this.menuOpen = false,
@@ -29,6 +33,9 @@ class NavState {
   /// Seçili cihaz; oturumu seçili kaldığı sürece açıktır (ADR-0036 §4). Null: Cihazlar listesi.
   final String? deviceId;
   final DeviceSection section;
+
+  /// Uygulamalar'da seçili görünüm; bölüm her açıldığında [AppsView.apps] ile başlar.
+  final AppsView appsView;
 
   /// Açık Ayarlar bölümü; null: bölüm listesi (geniş yerleşimde Görünüm).
   final SettingsSection? settings;
@@ -46,6 +53,7 @@ class NavState {
     RcPage? page,
     String? Function()? deviceId,
     DeviceSection? section,
+    AppsView? appsView,
     SettingsSection? Function()? settings,
     String? Function()? settingsDeviceId,
     bool? menuOpen,
@@ -53,6 +61,7 @@ class NavState {
     page: page ?? this.page,
     deviceId: deviceId == null ? this.deviceId : deviceId(),
     section: section ?? this.section,
+    appsView: appsView ?? this.appsView,
     settings: settings == null ? this.settings : settings(),
     settingsDeviceId: settingsDeviceId == null
         ? this.settingsDeviceId
@@ -66,6 +75,7 @@ class NavState {
       other.page == page &&
       other.deviceId == deviceId &&
       other.section == section &&
+      other.appsView == appsView &&
       other.settings == settings &&
       other.settingsDeviceId == settingsDeviceId &&
       other.menuOpen == menuOpen;
@@ -75,6 +85,7 @@ class NavState {
     page,
     deviceId,
     section,
+    appsView,
     settings,
     settingsDeviceId,
     menuOpen,
@@ -150,6 +161,7 @@ class NavNotifier extends Notifier<NavState> {
         page: RcPage.devices,
         deviceId: () => id,
         section: section,
+        appsView: AppsView.apps,
         menuOpen: false,
       ),
     );
@@ -160,8 +172,16 @@ class NavNotifier extends Notifier<NavState> {
     }
   }
 
-  void openSection(DeviceSection s) =>
-      _go(state.copyWith(page: RcPage.devices, section: s, menuOpen: false));
+  void openSection(DeviceSection s, {AppsView appsView = AppsView.apps}) => _go(
+    state.copyWith(
+      page: RcPage.devices,
+      section: s,
+      appsView: appsView,
+      menuOpen: false,
+    ),
+  );
+
+  void setAppsView(AppsView v) => _go(state.copyWith(appsView: v));
 
   /// Cihazlar listesine döner; cihazın oturumu kapanır.
   void closeDevice() => _go(

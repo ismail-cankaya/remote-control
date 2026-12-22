@@ -231,3 +231,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Pano eşitleme ve kol kurulumu | `ClipboardSync`, `ClipboardBox` anahtarı, `backgroundDevicesProvider`, `PadDriverSettings`; Gönder/Al ve ekran üst çubuğundaki Pano menüsü kalktı; sürüm 1.4.1 |
 | 2026-12-22 | Bilgisayara gönder | `screens/send_text_sheet.dart`: metni seçilen PC'nin panosuna yazar; eşleşme deposunu yalnız okur (ana uygulamayla aynı anda çalışabilir) |
 | 2026-12-23 | 1.4.1 | `test/golden/tolerant_comparator.dart`: Windows'un farklı harf kenarı yumuşatması elenir; kayma ve renk değişimi yakalanır. Referans resimler yalnız Linux'ta üretilir |
+| 2026-12-23 | 1.4.2 | `AppsSection`: Uygulamalar / İşlemler geçişi (`AppsView`, `NavNotifier.setAppsView`); `DeviceSection.processes` kalktı. Görsel referanslar Windows'ta da üretilebilir |

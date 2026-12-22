@@ -390,7 +390,7 @@ void main() {
     );
     await settle(t);
     expect(find.text('Dosyalar'), findsNothing);
-    expect(find.text('İşlemler'), findsOneWidget);
+    expect(find.text('Uygulamalar'), findsOneWidget);
   });
 
   testWidgets('ölçülü ağda indirme ve yükleme sorar; çoklu seçimde bir kez', (

@@ -178,8 +178,8 @@ void main() {
     Finder m(String s) => find.descendant(of: menu, matching: find.text(s));
     for (final s in [
       'Genel bakış',
+      'Uygulamalar',
       'Dosyalar',
-      'İşlemler',
       'Güç',
       'Diğer cihazlar',
       'Salon PC',

@@ -135,7 +135,8 @@ void main() {
       t,
     ) async {
       final nav = await pumpShell(t, phone: false, size: _pc);
-      nav.openDevice('pc', section: DeviceSection.processes);
+      nav.openDevice('pc', section: DeviceSection.apps);
+      nav.setAppsView(AppsView.processes);
       await settle(t);
       await tabTo(t, find.byType(KillButton));
       final before = FocusManager.instance.primaryFocus!.rect.top;

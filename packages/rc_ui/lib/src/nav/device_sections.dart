@@ -9,7 +9,6 @@ enum DeviceSection {
   screen,
   apps,
   files,
-  processes,
   gamepad,
   notifications,
   keys,
@@ -61,7 +60,8 @@ final deviceSections = <SectionDef>[
     id: DeviceSection.apps,
     icon: Icons.apps,
     label: (l) => l.sectionApps,
-    caps: const [Cap.appLaunch, Cap.windowControl],
+    // İşlemler bu sayfanın ikinci görünümüdür; eski ajanda yalnız o vardır.
+    caps: const [Cap.appLaunch, Cap.windowControl, Cap.processList],
     platforms: const {'windows'},
   ),
   SectionDef(
@@ -69,13 +69,6 @@ final deviceSections = <SectionDef>[
     icon: Icons.folder_outlined,
     label: (l) => l.panelFilesTab,
     caps: const [Cap.fsRead],
-  ),
-  SectionDef(
-    id: DeviceSection.processes,
-    icon: Icons.format_list_bulleted,
-    label: (l) => l.panelProcessesTab,
-    caps: const [Cap.processList],
-    platforms: const {'windows'},
   ),
   SectionDef(
     id: DeviceSection.gamepad,

@@ -330,3 +330,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > bir de masaüstü uygulamasında logo görev çubuğu ve masaüstü kısayolunda güncellenmedi sadece setup dosyasında güncellendi. Son olarak bu özellikler dışında başka ne özellik ekleyebiliriz
 
 **Sonuç:** Derlenen, kurulu ve paketteki `rc_desktop.exe` yeni simgeyi taşıyor, eskisi hiçbirinde yok; kısayollar da doğru exe'yi gösteriyor. Kalan açıklama Explorer'ın simge önbelleği. Kurulum artık bitince Windows'a yenileme bildirimi gönderiyor (`ChangesAssociations`); etkisi kullanıcının PC'sinde henüz denenmedi. Özellik fikirleri ayrı oturumda.
+
+### 64 (2026-12-23)
+> Bu planlar da olsun. Ayrıca dosyalar kısmında dosyaları görüntüleyebiliyorum ancak üzerine tıkladığımda dosya açılmıyor. Dosya inmeden de açılmasını istiyorum. Bunu 1.4.3 te yap. Diğer planları da sırasıyla ekle
+
+**Sonuç:** 1.4.1–1.14 planı ve ilerlemesi `docs/phases/releases-1.4-to-1.14.md` dosyasında; her sürüm kendi dalında yapılıyor.

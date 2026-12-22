@@ -157,7 +157,7 @@ Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-00
 
 ## 10. Arayüz ve Ayarlar
 
-Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Uygulamalar, Dosyalar, İşlemler, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. Telefon yönetirken Uygulamalar, İşlemler ve Güç yerine **Telefon tuşları** görünür.
+Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Uygulamalar, Dosyalar, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. **Uygulamalar**'ın üstündeki geçiş çalışan **İşlemler**'i gösterir. Telefon yönetirken Uygulamalar ve Güç yerine **Telefon tuşları** görünür.
 
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.

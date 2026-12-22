@@ -1281,9 +1281,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get overviewFiles => 'Göz at, indir, yükle';
 
   @override
-  String get overviewProcesses => 'Listele, sonlandır';
-
-  @override
   String get overviewKeys => 'Geri, ana ekran, kilit';
 
   @override
@@ -1782,7 +1779,7 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
-  String get overviewApps => 'Aç ve pencereler arasında geç';
+  String get overviewApps => 'Aç, pencerelere geç, işlemleri gör';
 
   @override
   String overviewWindows(int count) {

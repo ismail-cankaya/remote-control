@@ -21,6 +21,7 @@ import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
 import 'app_actions.dart';
 import 'apps_page.dart';
+import 'apps_section.dart';
 import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'phone_overview.dart' show MeterBar;
@@ -32,6 +33,29 @@ class PcOverview extends ConsumerWidget {
   const PcOverview({super.key, required this.deviceId, required this.caps});
   final String deviceId;
   final Capabilities? caps;
+
+  /// Uygulamalar bölümünün iki görünümü burada ayrı kutudur; her birinin durumu kendisinindir.
+  List<Widget> _appsBoxes(BuildContext context, Capabilities c) {
+    final l10n = RcLocalizations.of(context);
+    Widget? box(String title, CapabilityState s, Widget Function() enabled) =>
+        switch (s) {
+          CapabilityState.unsupported => null,
+          CapabilityState.available => enabled(),
+          _ => RcBox(title: title, disabledReason: capabilityReason(l10n, s)),
+        };
+    return [
+      ?box(
+        l10n.sectionApps,
+        appsState(c),
+        () => _AppsBox(deviceId: deviceId, caps: c),
+      ),
+      ?box(
+        l10n.panelProcessesTab,
+        c.of(Cap.processList),
+        () => _ProcessesBox(deviceId: deviceId, caps: c),
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -45,11 +69,13 @@ class PcOverview extends ConsumerWidget {
     final c = caps;
     final boxes = [
       if (c != null)
-        for (final s in sections)
+        for (final s in sections) ...[
+          if (s.def.id == DeviceSection.apps) ..._appsBoxes(context, c),
           ?switch (s.def.id) {
             DeviceSection.overview ||
             DeviceSection.screen ||
-            DeviceSection.gamepad => null,
+            DeviceSection.gamepad ||
+            DeviceSection.apps => null,
             _ when !s.enabled && s.def.id != DeviceSection.keys => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),
@@ -57,11 +83,6 @@ class PcOverview extends ConsumerWidget {
                 RcLocalizations.of(context),
                 s.state,
               ),
-            ),
-            DeviceSection.apps => _AppsBox(deviceId: deviceId, caps: c),
-            DeviceSection.processes => _ProcessesBox(
-              deviceId: deviceId,
-              caps: c,
             ),
             DeviceSection.files => _FilesBox(deviceId: deviceId),
             DeviceSection.notifications => RcBox(
@@ -77,6 +98,7 @@ class PcOverview extends ConsumerWidget {
               caps: c,
             ),
           },
+        ],
       if (c != null && hasClipboard(c))
         ClipboardBox(deviceId: deviceId, caps: c, showIcon: false),
       if (android) AndroidAudioSection(deviceId: deviceId, caps: caps),
@@ -333,8 +355,9 @@ class _ProcessesBox extends ConsumerWidget {
     return RcBox(
       title: l10n.panelProcessesTab,
       trailing: TextButton(
-        onPressed: () =>
-            ref.read(navProvider.notifier).openSection(DeviceSection.processes),
+        onPressed: () => ref
+            .read(navProvider.notifier)
+            .openSection(DeviceSection.apps, appsView: AppsView.processes),
         child: Text(l10n.showAll),
       ),
       child: switch (async) {

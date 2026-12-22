@@ -10,8 +10,8 @@ void main() {
   test('Windows ve Android bölümleri', () {
     expect(ids(visibleSections(caps(), 'windows')), [
       DeviceSection.overview,
+      DeviceSection.apps, // eski ajan: yalnız İşlemler görünümü
       DeviceSection.files,
-      DeviceSection.processes,
       DeviceSection.audio,
       DeviceSection.power,
     ]); // sahte Windows ajanı ekran yeteneği bildirmiyor
