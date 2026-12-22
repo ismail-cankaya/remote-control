@@ -1166,4 +1166,13 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get androidLock => 'Kilitle';
+
+  @override
+  String get sectionOverview => 'Genel bakış';
+
+  @override
+  String get sectionKeys => 'Telefon tuşları';
+
+  @override
+  String get sectionAudio => 'Ses ve medya';
 }

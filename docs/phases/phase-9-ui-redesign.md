@@ -171,14 +171,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 | `audio` | Ses ve medya | `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer` | ikisi |
 | `power` | Güç | `power.*` (altısı) | windows |
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - `back()` sırası: açık telefon menüsü kapanır → bölümden `overview` → Cihazlar listesi → false; Ayarlar'da cihaz ayarı → bölüm listesi → Cihazlar sayfası; Aktarımlar → Cihazlar sayfası (seçili cihaz korunur)
   - `openDevice('b')` bölümü `overview` yapar, menüyü kapatır ve `lastDeviceId = 'b'` yazar
   - açık cihaz `pairedAgentsProvider`'dan silinince `deviceId == null`
   - açılış: `startPage: lastDevice` ve kayıtlı cihaz → o cihaz; cihaz artık kayıtlı değilse → Cihazlar
   - `visibleSections`: `unsupported` listede yok; `noPermission` ve `noSession` listede ama açılamaz; birkaç yetenekten biri `available` ise açık; `caps == null` → yalnız `overview`
   - açık bölüm yetenek değişince listeden düşerse bölüm `overview` olur; bağlantı koptuğunda (caps geçici null) bölüm değişmez
-- [ ] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): gezinme durumu ve tek bölüm listesi`
+- [x] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): gezinme durumu ve tek bölüm listesi`
 
 ### Task 5: Ortak parçalar, Aktarımlar sayfası, eşleştirme onayı
 **Files:** Create `widgets/{rc_box,status_dot,settings_group}.dart`, `screens/transfers_page.dart`, `shell/pairing_host.dart`; Modify `screens/panel/transfers_sheet.dart` (liste gövdesi ortaklaşır), `screens/this_device/this_device_screen.dart`; Test `test/transfers_page_test.dart`, `test/pairing_host_test.dart`, `test/this_device_screen_test.dart`
@@ -337,5 +337,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - **Başlangıç durumu (Linux):** `rc_core` 186, `rc_ui` 215, `mobile-app` 22 test geçiyor. `desktop-app` 12 geçiyor, 1 kalıyor (`partial file lives under partial root`: `\\` yol ayırıcısı, yalnız Windows'ta geçer). `windows-agent`: `GOOS=windows go vet ./...` temiz; Windows paketleri Linux'ta doğrudan koşmaz.
 - Task 1: Manrope dosyaları GitHub deposu yerine Google Fonts'un resmî dağıtımından (fonts.gstatic.com, v23) alındı; bulut oturumunun GitHub erişimi yalnız bu depoya açık. Lisans metni aynı (OFL 1.1).
 - Task 3: ağ durumu `ref.exists` yerine `openSessionsProvider` ile öğrenilir (oturum sağlayıcısı açılış ve kapanışı oraya yazar); amaç aynı: durum göstermek oturum başlatmaz, açık da tutmaz. Sahte ajan aynı `deviceId` ile duyuru yaparsa "Ağda" sayılmaz (parmak izi karşılaştırılır).
+- Task 4: `NavNotifier.addBackHandler` eklendi; Dosyalar gibi kendi iç geri adımı olan bölümler geri tuşunu buradan önce alır. `deviceSections` etiketleri işlev olduğu için `const` değil `final`.
 
 ## Gözden Geçirme

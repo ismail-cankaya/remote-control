@@ -162,3 +162,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 9 / Task 1 | Beş temalı `RcColors`/`rcPalette`, `buildRcTheme(mod, tema)`, gömülü Manrope ve lisans kaydı |
 | 2026-12-22 | Faz 9 / Task 2 | `AppPrefs` (tek JSON kaydı `rc.appPrefs.v1`), `loadAppPrefs` (bozuk/yanıtsız depoda varsayılan), `appPrefsProvider.change` (sıralı yazma, hatada geri alma); ortak kök `RcApp` ve `runRcApp` |
 | 2026-12-22 | Faz 9 / Task 3 | `PairedAgentsNotifier` değişiklikleri tek sıradan geçer (yarış kaybı yok); `setInfo`, `rename`, `addAddress`, `removeAddress`; `openSessionsProvider`, `presenceProvider`; `discovery` kapalıyken mDNS dinlenmez |
+| 2026-12-22 | Faz 9 / Task 4 | `nav/nav_state.dart` (tek gezinme durumu, geri sırası, açılış cihazı) ve `nav/device_sections.dart` (tek bölüm listesi, `visibleSections`) |
