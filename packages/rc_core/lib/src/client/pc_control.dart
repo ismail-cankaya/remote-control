@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
+import 'app_models.dart';
 import 'connection.dart';
 import 'errors.dart';
 import 'pc_models.dart';
 
-/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9): Windows ve Android.
+/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9, §5.11, §5.12): Windows ve Android.
 /// Eşleşmiş bir [RcConnection] üzerinde çalışır.
 class PcControl {
   PcControl(this._c);
@@ -121,4 +124,30 @@ class PcControl {
   /// `silent` ve "Rahatsız Etmeyin" izni yok → `permission_denied`, `reason: notification_policy`.
   Future<RingerMode> setRingerMode(RingerMode m) async =>
       RingerMode.fromJson(await _call('audio.setRingerMode', {'mode': m.name}));
+
+  /// Yüklü uygulamalar. `ready` false ise PC hâlâ tarıyordur; ~1 sn sonra yeniden sorulur.
+  Future<AppList> apps({bool refresh = false}) async =>
+      AppList.fromJson(await _call('app.list', {if (refresh) 'refresh': true}));
+
+  static const maxIconIds = 24;
+
+  /// En çok [maxIconIds] uygulamanın simgesi (bkz. [parseAppIcons]).
+  Future<Map<String, Uint8List?>> appIcons(List<String> ids) async {
+    if (ids.isEmpty || ids.length > maxIconIds) {
+      throw ArgumentError.value(ids.length, 'ids', '1-$maxIconIds olmalı');
+    }
+    return parseAppIcons(await _call('app.icons', {'ids': ids}));
+  }
+
+  Future<void> launchApp(String id) => _call('app.launch', {'id': id});
+
+  /// Açık pencereler, en son kullanılan başta.
+  Future<List<WindowInfo>> windows() async =>
+      WindowInfo.listFromJson(await _call('window.list'));
+
+  Future<void> activateWindow(String id) =>
+      _call('window.activate', {'id': id});
+
+  /// Normal kapatma isteği; pencere "kaydedilsin mi?" diye sorup açık kalabilir.
+  Future<void> closeWindow(String id) => _call('window.close', {'id': id});
 }

@@ -2,6 +2,7 @@
 library;
 
 export 'src/client/admin_client.dart';
+export 'src/client/app_models.dart';
 export 'src/client/connection.dart';
 export 'src/client/errors.dart';
 export 'src/client/fs_client.dart';

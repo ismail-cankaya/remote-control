@@ -1,0 +1,26 @@
+{
+  "description": "açık pencereler yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 61,
+    "result": {
+      "windows": [
+        {
+          "id": "a0b1c-1f4-1dc72f0a3b5c000",
+          "title": "Belge1 - Word",
+          "app": "Microsoft Word",
+          "appId": "start:Word",
+          "active": true,
+          "minimized": false
+        },
+        {
+          "id": "5061e-2ac-1dc72f0a3b5d000",
+          "title": "Adsız - Not Defteri",
+          "app": "Not Defteri",
+          "active": false,
+          "minimized": true
+        }
+      ]
+    }
+  }
+}

@@ -144,6 +144,8 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `session.*` | Yalnız servis ↔ yardımcı IPC (§8) | 2 |
 | `audio.*` | Ses seviyesi, sessiz, medya tuşları (`audio.mediaKey`); Android'de ses akışları ve zil kipi | 2, 4 |
 | `android.*` | Android sistem eylemleri (`android.globalAction`) | 4 |
+| `app.*` | Yüklü uygulama ve oyunlar: liste, simge, açma (PC, §5.11) | 10 |
+| `window.*` | Açık pencereler: liste, öne getirme, kapatma (PC, §5.12) | 10 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
 | `screen.*` | Ekran yayını başlat/durdur, monitör ve kalite, WebRTC sinyalleşmesi, yönetici kontrolü onayı (§5.10) | 5 |
 | (DataChannel `input`) | Fare, klavye ve metin girişi — WebSocket metodu değil, §10 | 5 |
@@ -186,7 +188,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (Android: gereken izin verilmemiş; telefonda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`). Son ikisini 0.10.0 öncesi ajan ve Android bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
@@ -372,6 +374,33 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Yayın yok | `unavailable`, `data: {reason: "not_streaming"}` |
 | `password` yönteminde parola yok | `invalid_params` |
 
+### 5.11 `app.*` (yüklü uygulama ve oyunlar, Windows)
+
+[ADR-0037](../docs/adr/0037-apps-menu.md). Oturum gerekir; yoksa `unavailable`.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `app.list` | `{refresh?: bool}` | `{ready: bool, apps: [{id, name, source}]}` — `source`: `start` (Başlat menüsü, Store), `steam`, `epic` |
+| `app.icons` | `{ids: [..]}` (1–24) | `{icons: {<id>: <PNG, base64> \| null}}` |
+| `app.launch` | `{id}` | `{}` — açma isteği Windows'a verildi; uygulamanın açıldığı anlamına gelmez |
+
+- **Liste:** ajan arka planda tarar. `ready: false`: tarama sürüyor, `apps` varsa önceki listedir; kumanda ~1 sn sonra yeniden sorar. `refresh: true` ya da liste 5 dakikadan eskiyse yeni tarama başlar. En çok 2000 uygulama; yanıt ~900 KiB'ı aşacaksa kalanlar yazılmaz. Sıra ada göredir ve dile özgü değildir; kumanda kendisi sıralar.
+- **`id`** opaktır (en çok 512 karakter) ve yalnız listeden alınır. Kumanda yol, komut ya da argüman gönderemez: listede olmayan `id` → `invalid_params`.
+- **Simgeler:** 48×48 PNG. `null`: simge yok. Yanıtta hiç olmayan `id`: süre ya da boyut (512 KiB) yetmedi, sonra yeniden istenebilir.
+- **`app.launch`:** uygulama oturumdaki kullanıcının normal hakkıyla açılır. Yönetici onayı gerekiyorsa soru PC'de çıkar. Windows açmayı reddederse `permission_denied`, başka hatada `unavailable`. Liste henüz hazır değilse `unavailable`.
+
+### 5.12 `window.*` (açık pencereler, Windows)
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `window.list` | `{}` | `{windows: [{id, title, app, appId?, active, minimized}]}` — en son kullanılan başta, en çok 200 |
+| `window.activate` | `{id}` | `{}` — pencere öne geldi |
+| `window.close` | `{id}` | `{}` — kapatma istendi; pencere açık kalabilir (ör. "kaydedilsin mi?") |
+
+- Görev çubuğunda görünecek pencereler listelenir; başka sanal masaüstündekiler yazılmaz. `app`: programın adı; `appId`: varsa `app.list`'teki `id` (simge için). `title` ve `app` en çok 260 karakter.
+- **`id`** pencereye ve onu açan işleme bağlıdır. Pencere kapanmış ya da tutamacı başka pencereye geçmişse → `invalid_params`.
+- Yönetici olarak çalışan pencere listelenir; Windows işlemi reddederse `permission_denied`, `data: {reason: "elevated_window"}`. Windows pencereyi başka nedenle öne getirmediyse `unavailable`, `data: {reason: "not_foreground"}`.
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -415,6 +444,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
+| `app.*` / `window.*` | §5.11, §5.12 | §5.11, §5.12 |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 

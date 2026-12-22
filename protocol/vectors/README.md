@@ -20,7 +20,7 @@ Protokolü uygulayan her dilin (Go, Dart, Kotlin) testleri bu dosyaları okur. B
 
 - `raw` çözülmeye çalışıldığında uygulama tipli bir "geçersiz mesaj" hatası vermelidir (çökme değil).
 
-Sayılar: `valid/` = 40, `invalid/` = 21, `sas/` = 3, `input/` = 6, `input/windows/` = 1, `input/invalid/` = 9. Vektör eklenince testlerdeki sayılar da güncellenir.
+Sayılar: `valid/` = 45, `invalid/` = 21, `sas/` = 3, `input/` = 6, `input/windows/` = 1, `input/invalid/` = 9. Vektör eklenince testlerdeki sayılar da güncellenir.
 
 ## `sas/<ad>.json`
 

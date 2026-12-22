@@ -72,8 +72,8 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 
 ### Task 2: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md`, `packages/rc_core/lib/src/client/` (`pc_models`, `pc_client`, `Cap`); Test `rc_core/test/client/`
-- [ ] **Step 1:** Kırmızı testler: modeller eksik, fazla ve hatalı alanlarda; `ready: false`; bozuk base64 yalnız o simgeyi düşürür.
-- [ ] **Step 2:** Uygulama ve şartname (§5.11 `app.*`, §5.12 `window.*`, §8 yardımcı metotları). Commit `feat(rc_core): uygulama ve pencere istemcisi`
+- [x] **Step 1:** Kırmızı testler: modeller eksik, fazla ve hatalı alanlarda; `ready: false`; bozuk base64 yalnız o simgeyi düşürür.
+- [x] **Step 2:** Uygulama ve şartname (§5.11 `app.*`, §5.12 `window.*`, §8 yardımcı metotları). Commit `feat(rc_core): uygulama ve pencere istemcisi`
 
 ### Task 3: Uygulama kaynakları (Go)
 **Files:** Create `windows-agent/internal/apps/` (`apps.go`, `steam.go`, `epic.go`, `start_windows.go`) ve testleri

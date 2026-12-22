@@ -28,6 +28,7 @@
   lib/src/client/pairing_uri.dart  # rcontrol://pair QR URI ayrıştırıcı
   lib/src/client/pairing_client.dart # pairWithQr, SasPairing
   lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
+  lib/src/client/app_models.dart   # AppList, AppInfo, WindowInfo, simge ayrıştırma (Faz 10)
   lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları + Faz 4 Android metotları
   lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
   lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
@@ -107,6 +108,7 @@
 - `PcControl(RcConnection)`: `capabilities()`, `capabilityChanges` (olay `device.capabilitiesChanged`), `shutdown/restart({delaySeconds, force})` → `DateTime` (UTC; 0–600 dışı `ArgumentError`), `cancelPower()`, `powerState()` → `PowerPending?`, `sleep/hibernate/logoff({force})/lock`, `systemInfo()`, `processes()`, `killProcess(pid, {name})` (ad verilirse ajan PID başka işleme geçtiyse reddeder), `audio/setVolume(0–100)/setMuted`, `mediaKey(MediaKey)`. Android (Faz 4): `globalAction(GlobalAction)` (`name` = protokol `action`), `audioStreams()` → `List<StreamVolume>`, `setStream(AudioStream, 0–100)` → güncel liste (ayarlanan akış ajanın gerçek değeriyle), `ringerMode()` / `setRingerMode(RingerMode)` → `RingerMode`.
 - Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState` (`available`, `noSession`, `noPermission`, `unsupported`), `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`; Faz 4: `androidGlobalAction`, `audioStreams`, `audioRinger`), `SystemInfo` (`CpuInfo` — `percent` Android'de `null`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?` — Android'de `temperatureC`, `health`, `activeWindow?`, `model?`), `Capabilities.permissions` → `AgentPermissions?` (Android'in beş izni; Windows'ta null), `GlobalAction`, `AudioStream`, `StreamVolume` (`listFromJson` tanınmayan akışı atlar), `RingerMode` (bilinmeyen kip `RcProtocolMismatchException`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
 - Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
+- **Uygulamalar (Faz 10, `app_models.dart`):** `apps({refresh})` → `AppList(apps, ready)` (`ready: false` = PC tarıyor), `appIcons(ids)` (1–24) → kimlik → PNG ya da null, `launchApp(id)`, `windows()` → `WindowInfo`, `activateWindow(id)`, `closeWindow(id)`. Bozuk kayıt ya da simge yalnız kendini düşürür; `AppSource` tanınmayan kaynakta `other`.
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
 ### `src/client/fs_client.dart`, `fs_models.dart` — dosya işlemleri (Faz 3)
@@ -169,3 +171,4 @@
 | 2026-12-22 | Faz 9 / Task 3 | `PairedAgent.platform`, `osVersion`, `customName`, `displayName`, `withoutAddress`; eski kayıtlar okunur |
 | 2026-12-22 | Faz 9 / Task 11 | `AgentSettings.port`, `appVersion` (0.9.0 öncesi ajanda null) |
 | 2026-12-22 | Faz 9 / Task 14 | `PairedAgent.withExtra`: elle eklenen adres birincilin ardına |
+| 2026-12-22 | Faz 10 / Task 2 | `app_models.dart`; `PcControl.apps`, `appIcons`, `launchApp`, `windows`, `activateWindow`, `closeWindow`; `Cap.appLaunch`, `Cap.windowControl` |

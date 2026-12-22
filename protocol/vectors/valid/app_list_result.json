@@ -1,0 +1,27 @@
+{
+  "description": "uygulama listesi yanıtı: Başlat menüsü, Store ve Steam",
+  "kind": "response",
+  "message": {
+    "id": 60,
+    "result": {
+      "ready": true,
+      "apps": [
+        {
+          "id": "start:Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
+          "name": "Hesap Makinesi",
+          "source": "start"
+        },
+        {
+          "id": "start:Chrome",
+          "name": "Google Chrome",
+          "source": "start"
+        },
+        {
+          "id": "steam:570",
+          "name": "Dota 2",
+          "source": "steam"
+        }
+      ]
+    }
+  }
+}
