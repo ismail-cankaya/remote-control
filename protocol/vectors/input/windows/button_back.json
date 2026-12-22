@@ -1,0 +1,8 @@
+{
+  "description": "geri yan düğmesi basıldı (yalnız Windows hedefi; Android yok sayar)",
+  "message": {
+    "t": "button",
+    "b": "back",
+    "down": true
+  }
+}

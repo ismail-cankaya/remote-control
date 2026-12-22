@@ -475,7 +475,7 @@ PUT  /files/upload?path=…&size=3000000000&overwrite=0
 | `t` | Alanlar | Anlam |
 |---|---|---|
 | `move` | `x`, `y`: 0–1 | Seçili monitör içinde normalize imleç konumu (sol üst 0,0) |
-| `button` | `b`: `left`\|`right`\|`middle`, `down`: bool | Fare düğmesi |
+| `button` | `b`: `left`\|`right`\|`middle`\|`back`\|`forward`, `down`: bool | Fare düğmesi; `back`/`forward` yan düğmelerdir (yalnız Windows; Android ve 0.8.0 öncesi ajan yok sayar) |
 | `wheel` | `dx`, `dy`: tamsayı | Kaydırma; 120 = bir çentik, pozitif `dy` yukarı, pozitif `dx` sağa |
 | `key` | `code`: W3C `KeyboardEvent.code`, `down`: bool | Fiziksel tuş (ör. `KeyA`, `ControlLeft`, `ArrowUp`, `F12`, `Numpad0`) |
 | `text` | `s`: ≤ 64 karakter | Unicode metin olarak yazılır (klavye düzeninden bağımsız) |

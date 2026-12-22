@@ -29,7 +29,7 @@ const (
 type Event struct {
 	Type   string
 	X, Y   float64 // move: 0–1 (sıkıştırılmış)
-	B      string  // button: left|right|middle
+	B      string  // button: left|right|middle|back|forward
 	Down   bool    // button, key
 	DX, DY int     // wheel
 	Code   string  // key: W3C KeyboardEvent.code (Keys'te var)
@@ -59,7 +59,9 @@ func Parse(b []byte) (Event, bool) {
 		if !str(m["b"], &e.B) || !boolean(m["down"], &e.Down) {
 			return Event{}, false
 		}
-		if e.B != "left" && e.B != "right" && e.B != "middle" {
+		switch e.B {
+		case "left", "right", "middle", "back", "forward":
+		default:
 			return Event{}, false
 		}
 	case TypeWheel:

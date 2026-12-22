@@ -20,7 +20,7 @@ Protokolü uygulayan her dilin (Go, Dart, Kotlin) testleri bu dosyaları okur. B
 
 - `raw` çözülmeye çalışıldığında uygulama tipli bir "geçersiz mesaj" hatası vermelidir (çökme değil).
 
-Sayılar: `valid/` = 40, `invalid/` = 21, `sas/` = 3, `input/` = 6, `input/invalid/` = 9. Vektör eklenince testlerdeki sayılar da güncellenir.
+Sayılar: `valid/` = 40, `invalid/` = 21, `sas/` = 3, `input/` = 6, `input/windows/` = 1, `input/invalid/` = 9. Vektör eklenince testlerdeki sayılar da güncellenir.
 
 ## `sas/<ad>.json`
 
@@ -41,4 +41,5 @@ Giriş DataChannel mesajları ([§10](../README.md#10-giriş-datachannelı-input
 ```
 
 - `input/` mesajları ayrıştırılabilmeli ve aynı JSON'a yeniden kodlanabilmelidir.
+- `input/windows/` mesajları yalnız Windows ajanında geçerlidir (Go ve Dart testleri okur); Android ajanı yok sayar.
 - `input/invalid/` metinleri yok sayılmalıdır (hata ya da çökme değil).

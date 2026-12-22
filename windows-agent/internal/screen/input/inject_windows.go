@@ -28,6 +28,8 @@ const (
 	mouseeventfRightUp     = 0x0010
 	mouseeventfMiddleDown  = 0x0020
 	mouseeventfMiddleUp    = 0x0040
+	mouseeventfXDown       = 0x0080
+	mouseeventfXUp         = 0x0100
 	mouseeventfWheel       = 0x0800
 	mouseeventfHWheel      = 0x1000
 	mouseeventfVirtualDesk = 0x4000
@@ -42,6 +44,11 @@ const (
 	smYVirtualScreen  = 77
 	smCXVirtualScreen = 78
 	smCYVirtualScreen = 79
+
+	// InputMark, uyguladığımız girişin dwExtraInfo işaretidir. Kumandanın klavye kancası
+	// (desktop-app/windows/runner/key_capture_logic) işaretli tuşu yakalamaz: iki PC birbirini
+	// izlerken tuş döngüsü olmaz (ADR-0035 §4). İki tarafta aynı kalmalıdır.
+	InputMark uintptr = 0x52434931
 
 	dpiAwarenessPerMonitorV2 = ^uintptr(3) // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4
 )
@@ -73,12 +80,14 @@ type keybdInput struct {
 
 func mouse(m mouseInput) winInput {
 	in := winInput{typ: inputMouse}
+	m.extra = InputMark
 	*(*mouseInput)(unsafe.Pointer(&in.u[0])) = m
 	return in
 }
 
 func keybd(k keybdInput) winInput {
 	in := winInput{typ: inputKeyboard}
+	k.extra = InputMark
 	*(*keybdInput)(unsafe.Pointer(&in.u[0])) = k
 	return in
 }
@@ -124,27 +133,34 @@ func (SendInputInjector) Move(x, y int) error {
 }
 
 func (SendInputInjector) Button(b string, down bool) error {
-	var f uint32
-	switch b {
-	case "left":
-		f = mouseeventfLeftUp
-		if down {
-			f = mouseeventfLeftDown
-		}
-	case "right":
-		f = mouseeventfRightUp
-		if down {
-			f = mouseeventfRightDown
-		}
-	case "middle":
-		f = mouseeventfMiddleUp
-		if down {
-			f = mouseeventfMiddleDown
-		}
-	default:
+	m, ok := buttonInput(b, down)
+	if !ok {
 		return nil
 	}
-	return send(mouse(mouseInput{flags: f}))
+	return send(mouse(m))
+}
+
+// buttonInput düğmenin SendInput bayraklarıdır; yan düğmeler (geri, ileri) XBUTTON1/2'dir.
+func buttonInput(b string, down bool) (mouseInput, bool) {
+	var downFlag, upFlag, data uint32
+	switch b {
+	case "left":
+		downFlag, upFlag = mouseeventfLeftDown, mouseeventfLeftUp
+	case "right":
+		downFlag, upFlag = mouseeventfRightDown, mouseeventfRightUp
+	case "middle":
+		downFlag, upFlag = mouseeventfMiddleDown, mouseeventfMiddleUp
+	case "back":
+		downFlag, upFlag, data = mouseeventfXDown, mouseeventfXUp, 1
+	case "forward":
+		downFlag, upFlag, data = mouseeventfXDown, mouseeventfXUp, 2
+	default:
+		return mouseInput{}, false
+	}
+	if down {
+		return mouseInput{flags: downFlag, mouseData: data}, true
+	}
+	return mouseInput{flags: upFlag, mouseData: data}, true
 }
 
 func (SendInputInjector) Wheel(dx, dy int) error {

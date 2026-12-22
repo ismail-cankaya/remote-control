@@ -238,3 +238,27 @@ func TestLastTargetIsLastMovePixel(t *testing.T) {
 		t.Fatalf("LastTarget = %d,%d,%v", x, y, ok)
 	}
 }
+
+func TestParseSideButtons(t *testing.T) {
+	for _, f := range vectorDir(t, filepath.Join("input", "windows")) {
+		var v struct {
+			Message json.RawMessage `json:"message"`
+		}
+		b, _ := os.ReadFile(f)
+		if err := json.Unmarshal(b, &v); err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := Parse(v.Message); !ok {
+			t.Errorf("%s: geçerli vektör reddedildi", filepath.Base(f))
+		}
+	}
+	for _, b := range []string{"back", "forward"} {
+		e, ok := Parse([]byte(`{"t":"button","b":"` + b + `","down":true}`))
+		if !ok || e.B != b || !e.Down {
+			t.Errorf("%s = %+v %v", b, e, ok)
+		}
+	}
+	if _, ok := Parse([]byte(`{"t":"button","b":"x1","down":true}`)); ok {
+		t.Error("tanınmayan düğme kabul edildi")
+	}
+}
