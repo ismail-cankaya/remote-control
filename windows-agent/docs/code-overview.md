@@ -339,3 +339,4 @@
 | 2026-12-22 | Faz 9 / Task 11 | `admin.settings` yanıtında `port` ve `appVersion` |
 | 2026-12-22 | Faz 9 / Task 12 | `rc-service export-logs <yeni zip yolu>` (`cmd/rc-service/export_logs.go`): yalnız günlük klasöründeki normal `*.log` dosyaları, var olan hedefin üzerine yazmaz |
 | 2026-12-22 | Faz 9 / Task 14 | `export-logs` yarım dosyayı yoldan değil açık tutamaçtan siler; sürüm 0.9.0 |
+| 2026-12-22 | Faz 10 / Task 3 | Yeni `internal/apps` (Steam, Epic, Başlat menüsü/Store, birleştirme, katalog, açma, simge) ve `internal/shellcom` |

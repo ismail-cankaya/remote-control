@@ -78,8 +78,8 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 ### Task 3: Uygulama kaynakları (Go)
 **Files:** Create `windows-agent/internal/apps/` (`apps.go`, `steam.go`, `epic.go`, `start_windows.go`) ve testleri
 **Produces:** `type App struct { ID, Name, Source string }`; `type Source interface { List(ctx) ([]App, error); Launch(id string) error }`; `func Merge(lists ...[]App) []App`
-- [ ] **Step 1:** Kırmızı testler (örnek dosyalarla): Steam birden çok kütüphane, yarım kalmış kurulum, bozuk dosya, sayısal olmayan kimlik; Epic oyun ve eklenti ayrımı, eksik alan; birleştirmede yineleme, eleme kuralları, Türkçe sıralama; sınırlar.
-- [ ] **Step 2:** Uygulama. Kabuk çağrıları kendi COM iş parçacığında çalışır; dosyalar boyut sınırıyla okunur. Commit `feat(windows-agent): yüklü uygulama ve oyun listesi`
+- [x] **Step 1:** Kırmızı testler (örnek dosyalarla): Steam birden çok kütüphane, yarım kalmış kurulum, bozuk dosya, sayısal olmayan kimlik; Epic oyun ve eklenti ayrımı, eksik alan; birleştirmede yineleme, eleme kuralları, Türkçe sıralama; sınırlar.
+- [x] **Step 2:** Uygulama. Kabuk çağrıları kendi COM iş parçacığında çalışır; dosyalar boyut sınırıyla okunur. Commit `feat(windows-agent): yüklü uygulama ve oyun listesi`
 
 ### Task 4: Pencereler (Go)
 **Files:** Create `windows-agent/internal/winlist/` (`filter.go`, `winlist_windows.go`) ve testleri
