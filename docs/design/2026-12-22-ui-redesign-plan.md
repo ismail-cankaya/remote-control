@@ -142,7 +142,7 @@ Bunlar yalnız planda durur; arayüze yapıldıklarında eklenir.
 
 | Özellik | Yapılınca arayüzdeki yeri | Önce netleşmesi gereken |
 |---|---|---|
-| Uygulamalar menüsü | Kutu + arama yapılan liste | Yalnız açma mı, kapatma ve sık kullanılanlar da mı? Ajan ve protokol işi gerekir |
+| Uygulamalar menüsü | Kutu + arama yapılan liste | Faz 10 olarak planlandı: [ADR-0037 önerisi](../adr/0037-apps-menu.md), [plan](../phases/phase-10-apps-menu.md) |
 | Gamepad | Kutu + yatay tam ekran | Telefon dokunmatik gamepad mi olacak, fiziksel gamepad mi aktarılacak? Windows'ta sanal gamepad sürücüsü araştırılmalı |
 | Hesap | Ayarlar'ın en üstü | Ne için kullanılacağı ve sunucu gerekip gerekmediği |
 | Güvenlik ağı: bir cihazın hangi sitelere girip giremeyeceğini yönetmek | Kutu + yan menü satırı | Kullanıcı kararı (2026-12-22): ayrı bir projeye benziyor, şimdilik yalnız planda kalır; ayrıntısı sonra ele alınır |
