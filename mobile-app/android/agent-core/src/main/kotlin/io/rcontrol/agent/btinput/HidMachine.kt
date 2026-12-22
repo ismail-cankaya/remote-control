@@ -1,0 +1,402 @@
+package io.rcontrol.agent.btinput
+
+/** Telefonla eşlenmiş aygıt. */
+data class HidHost(val address: String, val name: String, val computer: Boolean)
+
+/** Adlar Dart `BtPhase` ile aynıdır. */
+enum class HidPhase { starting, unsupported, permission, off, failed, ready, connecting, connected }
+
+/** Adlar Dart `BtNotice` ile aynıdır. */
+enum class HidNotice { connectFailed, lost }
+
+data class HidState(
+    val phase: HidPhase = HidPhase.starting,
+    val hosts: List<HidHost> = emptyList(),
+    val host: HidHost? = null,
+    val pending: HidHost? = null,
+    val notice: HidNotice? = null,
+    val capsLock: Boolean = false,
+)
+
+/** Android'in Bluetooth HID Device profili; çağrılar ana iş parçacığındadır. */
+interface HidPort {
+    /** Telefonda Bluetooth var. */
+    val present: Boolean
+    fun permitted(): Boolean
+    fun askPermission()
+    fun enabled(): Boolean
+
+    /** Profili ister; yanıt [HidMachine.onProfile]. Profil yoksa false. */
+    fun openProfile(): Boolean
+
+    /** Yanıt [HidMachine.onRegistered]. */
+    fun register(): Boolean
+    fun unregister()
+    fun hosts(): List<HidHost>
+    fun isConnected(address: String): Boolean
+    fun connect(address: String): Boolean
+    fun disconnect(address: String)
+    fun send(address: String, id: Int, report: ByteArray): Boolean
+
+    /** [block]'u sonra çalıştırır; dönen işlev iptal eder. */
+    fun after(ms: Long, block: () -> Unit): () -> Unit
+    fun changed(state: HidState)
+}
+
+/**
+ * Bluetooth klavye, fare ve kolun ömrü (ADR-0041): izin, kayıt, bağlanma, arka plan ve bırakma.
+ * Kayıt yalnız sayfa açık ve uygulama görünürken durur. Girdi yalnız kullanıcının seçtiği
+ * bilgisayara gider; ondan ayrılırken önce boş raporlar yollanır.
+ */
+class HidMachine(private val port: HidPort) {
+    companion object {
+        const val PROFILE_MS = 5000L
+        const val REGISTER_MS = 5000L
+        const val CONNECT_MS = 20_000L
+
+        /** Boş raporların telsizden çıkması için kesmeden önce beklenen süre. */
+        const val RELEASE_MS = 200L
+
+        /** Silinen kaydın yanıtı gelmezse yeniden kayıt bu kadar bekler. */
+        const val LEAVE_MS = 1000L
+        private const val CAPS_BIT = 2
+    }
+
+    private enum class Link { NONE, CONNECTING, CONNECTED }
+
+    private var idle: Map<Int, ByteArray> = emptyMap()
+    private val last = mutableMapOf<Int, ByteArray>()
+    private var opened = false
+    private var visible = false
+
+    private var profile = false
+    private var profileMissing = false
+    private var requested = false
+    private var registered = false
+    private var leaving = false
+    private var failed = false
+    private var retried = false
+
+    private var selected: String? = null
+    private var link = Link.NONE
+    private var pending: String? = null
+    private var resume: String? = null
+    private var notice: HidNotice? = null
+    private var caps = false
+
+    private var cancelStart: (() -> Unit)? = null
+    private var cancelConnect: (() -> Unit)? = null
+    private var cancelLeave: (() -> Unit)? = null
+    private var cancelRelease: (() -> Unit)? = null
+
+    private val active get() = opened && visible
+
+    // --- arayüz ---
+
+    fun open(idle: Map<Int, ByteArray>, known: String?) {
+        this.idle = idle
+        opened = true
+        failed = false
+        retried = false
+        profileMissing = false
+        notice = null
+        if (link == Link.NONE) selected = known
+        if (port.present && !port.permitted()) port.askPermission()
+        step()
+    }
+
+    /** Sayfa kapandı: bırakır, keser, kaydı siler. */
+    fun close() {
+        if (!opened) return
+        opened = false
+        resume = null
+        leave()
+        port.changed(HidState())
+    }
+
+    fun onVisible() {
+        visible = true
+        retried = false
+        step()
+        // Kayıt daha silinmeden dönüldü: kopan ya da yarım kalan bağlantı yeniden kurulur.
+        if (active && registered) {
+            val to = resume
+            resume = null
+            if (to != null && link == Link.NONE) connect(to)
+        }
+    }
+
+    fun onHidden() {
+        if (!visible) return
+        visible = false
+        if (!opened) return
+        if (link != Link.NONE) resume = selected
+        leave()
+        emit()
+    }
+
+    /** İzin, eşleme ya da ayar değişmiş olabilir. */
+    fun refresh() = step()
+
+    fun retry() {
+        failed = false
+        retried = false
+        profileMissing = false
+        step()
+    }
+
+    fun connect(address: String) {
+        if (!active || !registered || leaving) return
+        if (link != Link.NONE) {
+            if (address == selected) return
+            drop()
+        }
+        val other = pending
+        pending = null
+        if (other != null && other != address) port.disconnect(other)
+        selected = address
+        notice = null
+        if (port.isConnected(address)) {
+            connected()
+        } else {
+            link = Link.CONNECTING
+            cancelConnect = port.after(CONNECT_MS) {
+                port.disconnect(address)
+                fail(HidNotice.connectFailed)
+            }
+            if (!port.connect(address)) fail(HidNotice.connectFailed)
+        }
+        emit()
+    }
+
+    fun disconnect() {
+        drop()
+        notice = null
+        emit()
+    }
+
+    /** Kendiliğinden bağlanan bilgisayar için kullanıcının kararı. */
+    fun answer(accept: Boolean) {
+        val p = pending ?: return
+        if (accept) return connect(p)
+        pending = null
+        port.disconnect(p)
+        emit()
+    }
+
+    fun send(id: Int, report: ByteArray): Boolean {
+        val to = selected
+        if (!active || link != Link.CONNECTED || to == null || id !in idle) return false
+        val ok = port.send(to, id, report)
+        if (ok) last[id] = report
+        return ok
+    }
+
+    /** Bilgisayar raporu kendisi isterse son durum; tanımsız kimlikte null. */
+    fun report(id: Int): ByteArray? = last[id] ?: idle[id]
+
+    // --- Android'den ---
+
+    fun onProfile() {
+        cancelStart?.invoke()
+        profile = true
+        profileMissing = false
+        step()
+    }
+
+    /** Bluetooth hizmeti kapandı; kayıt da gitti. */
+    fun onProfileLost() {
+        profile = false
+        lostAll()
+        step()
+    }
+
+    fun onRadio(on: Boolean) {
+        if (!on) lostAll()
+        step()
+    }
+
+    fun onRegistered(on: Boolean) {
+        if (on) {
+            if (leaving || !requested) return
+            cancelStart?.invoke()
+            registered = true
+            resume?.let {
+                resume = null
+                return connect(it)
+            }
+            return step()
+        }
+        if (leaving) return left()
+        if (!requested) return
+        lostAll()
+        // Dönüşte eski kaydın silinme haberi gecikebilir: bir kez yeniden denenir.
+        if (active && retried) failed = true
+        retried = true
+        step()
+    }
+
+    fun onConnection(address: String, on: Boolean) {
+        if (!on) {
+            if (address == pending) pending = null
+            if (address == selected && link != Link.NONE) {
+                fail(if (link == Link.CONNECTED) HidNotice.lost else HidNotice.connectFailed)
+            }
+            return emit()
+        }
+        when {
+            !active || leaving -> port.disconnect(address)
+            address == selected -> connected()
+            link != Link.NONE -> port.disconnect(address)
+            else -> pending = address
+        }
+        emit()
+    }
+
+    /** Bilgisayarın klavye ışıkları. */
+    fun onLeds(address: String, bits: Int) {
+        if (address != selected) return
+        caps = bits and CAPS_BIT != 0
+        emit()
+    }
+
+    // --- iç ---
+
+    private fun step() {
+        if (active) {
+            cancelRelease?.invoke()
+            cancelRelease = null
+            advance()
+        }
+        emit()
+    }
+
+    private fun advance() {
+        if (!port.present || !port.permitted() || !port.enabled()) return
+        if (failed || profileMissing || leaving || requested) return
+        if (!profile) {
+            cancelStart?.invoke()
+            if (!port.openProfile()) {
+                profileMissing = true
+            } else if (!profile) {
+                cancelStart = port.after(PROFILE_MS) {
+                    profileMissing = true
+                    emit()
+                }
+            }
+            return
+        }
+        requested = true
+        cancelStart?.invoke()
+        cancelStart = port.after(REGISTER_MS) {
+            port.unregister()
+            lostAll()
+            failed = true
+            emit()
+        }
+        if (!port.register()) {
+            lostAll()
+            failed = true
+        }
+    }
+
+    private fun connected() {
+        cancelConnect?.invoke()
+        link = Link.CONNECTED
+        pending = null
+        notice = null
+        last.clear()
+    }
+
+    private fun fail(why: HidNotice) {
+        cancelConnect?.invoke()
+        link = Link.NONE
+        caps = false
+        last.clear()
+        notice = why
+        emit()
+    }
+
+    /** Boş raporlar; bağlantı kesilmeden hemen önce. */
+    private fun release() {
+        val to = selected ?: return
+        if (link == Link.CONNECTED) idle.forEach { (id, r) -> port.send(to, id, r) }
+    }
+
+    /** Seçili bilgisayardan ayrılır. */
+    private fun drop() {
+        val to = selected
+        if (link == Link.NONE || to == null) return
+        release()
+        cancelConnect?.invoke()
+        link = Link.NONE
+        caps = false
+        last.clear()
+        port.disconnect(to)
+    }
+
+    /** Bırakır ve kısa süre sonra kaydı siler; arada dönülürse kayıt sürer. */
+    private fun leave() {
+        release()
+        cancelConnect?.invoke()
+        cancelStart?.invoke()
+        cancelRelease?.invoke()
+        pending?.let(port::disconnect)
+        pending = null
+        if (link == Link.CONNECTING) {
+            selected?.let(port::disconnect)
+            link = Link.NONE
+        }
+        if (requested && !registered) return unregister()
+        if (requested) cancelRelease = port.after(RELEASE_MS, ::unregister)
+    }
+
+    private fun unregister() {
+        cancelRelease = null
+        if (!requested) return
+        leaving = true
+        lostAll()
+        cancelLeave = port.after(LEAVE_MS, ::left)
+        port.unregister()
+        emit()
+    }
+
+    private fun left() {
+        cancelLeave?.invoke()
+        leaving = false
+        step()
+    }
+
+    private fun lostAll() {
+        cancelStart?.invoke()
+        cancelConnect?.invoke()
+        if (link == Link.CONNECTED && active) notice = HidNotice.lost
+        requested = false
+        registered = false
+        link = Link.NONE
+        pending = null
+        caps = false
+        last.clear()
+    }
+
+    private fun phase() = when {
+        !port.present || profileMissing -> HidPhase.unsupported
+        !port.permitted() -> HidPhase.permission
+        !port.enabled() -> HidPhase.off
+        failed -> HidPhase.failed
+        !visible || !registered -> HidPhase.starting
+        link == Link.CONNECTING -> HidPhase.connecting
+        link == Link.CONNECTED -> HidPhase.connected
+        else -> HidPhase.ready
+    }
+
+    private fun emit() {
+        if (!opened) return
+        val hosts = if (port.present && port.permitted() && port.enabled()) port.hosts() else emptyList()
+        fun host(address: String?) =
+            address?.let { a -> hosts.firstOrNull { it.address == a } ?: HidHost(a, "", false) }
+        port.changed(
+            HidState(phase(), hosts, hosts.firstOrNull { it.address == selected }, host(pending), notice, caps),
+        )
+    }
+}

@@ -6,6 +6,20 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var agent: AgentChannel? = null
     private var gamepad: GamepadChannel? = null
+    private var bluetooth: BluetoothInputChannel? = null
+    private var visible = false
+
+    override fun onStart() {
+        super.onStart()
+        visible = true
+        bluetooth?.onStart()
+    }
+
+    override fun onStop() {
+        visible = false
+        bluetooth?.onStop()
+        super.onStop()
+    }
 
     override fun onResume() {
         super.onResume()
@@ -18,6 +32,10 @@ class MainActivity : FlutterActivity() {
         DownloadsChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         ClipboardChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         gamepad = GamepadChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        bluetooth = BluetoothInputChannel(this).also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+            if (visible) it.onStart()
+        }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
@@ -26,11 +44,14 @@ class MainActivity : FlutterActivity() {
         agent = null
         gamepad?.dispose()
         gamepad = null
+        bluetooth?.dispose()
+        bluetooth = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        bluetooth?.onPermissionResult()
         io.rcontrol.mobile.agent.PermissionWatcher.notifyChanged()
     }
 }

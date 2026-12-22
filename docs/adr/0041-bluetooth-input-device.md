@@ -37,3 +37,7 @@ Android bunun için [`BluetoothHidDevice`](https://developer.android.com/referen
 - **Olumsuz:** telefona bağlıdır; ekran kapalıyken çalışmaz; bazı oyunlar kolu görmez; ajanın izin denetimi yoktur.
 - **Risk:** kullanıcının telefonunda profil kapalı olabilir. Bu yüzden Faz 14'ün ilk işi küçük bir denemedir, sonuç olumsuzsa faz durur.
 - **Etkilenen projeler:** `mobile-app`, `packages/rc_ui`. Ajanlar ve protokol değişmez.
+
+## Uygulama notu (2026-12-22)
+- §7 "kendiliğinden bağlanmaz": uygulama arka plandan dönünce, kullanıcının o oturumda zaten seçtiği bilgisayara yeniden bağlanır. Sayfa yeniden açılınca bağlanmaz, son bilgisayar için tek dokunuşluk düğme gösterilir.
+- Bağlantıyı bilgisayar başlatırsa: son seçilen bilgisayarsa kabul edilir, değilse kullanıcıya sorulur ve yanıta kadar girdi gönderilmez.

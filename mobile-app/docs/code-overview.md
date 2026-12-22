@@ -81,6 +81,7 @@
 - `AndroidDownloadSink` (`rc_ui` `DownloadSink`): yarım dosyalar uygulama önbelleğinde `<cache>/partial/<partialFileName>.rcdl` (`path_provider`; aynı uzak dosya hep aynı yarım dosya → devam). `finish` → `io.rcontrol.mobile/downloads` kanalı `saveToDownloads {path, name}` → kaydedilen yer (`Download/RemoteControl/<ad>`); başarıda yarım dosya silinir, hatada kalır.
 - `mobileOverrides` (`app.dart`) `downloadSinkProvider`'ı verir; `main.dart` `ProviderScope`'a geçirir. Yükleme kaynağı `rc_ui` varsayılanı (`file_picker`; Android seçilen dosyayı önbelleğe kopyalar — büyük dosyada bilinen sınırlama).
 - **`GamepadChannel.kt` (Faz 13):** oyun kolunun telefon tarafı: `rc/gamepad` (`hasMotion`, `vibrate`, `keepScreenOn`) ve `rc/gamepad/motion` (yerçekimi ve istenirse jiroskop; yalnız dinlenirken çalışır).
+- **`BluetoothInputChannel.kt` (Faz 14, ADR-0041):** telefonun Bluetooth klavye, fare ve kol olması: `rc/btinput` (`open`, `close`, `retry`, `requestPermission`, `openSettings`, `enableBluetooth`, `discoverable`, `connect`, `disconnect`, `answer`, `send`) ve `rc/btinput/state`. Yalnız Android çağrılarını yapar; kararlar `HidMachine`'dedir. `MainActivity` `onStart`/`onStop` ile görünürlüğü bildirir. Raporlar ve adresler günlüğe yazılmaz.
 - **`ClipboardChannel.kt` (Faz 11):** kumanda telefonken kendi panosu; `rc/clipboard` kanalı, `TextClipboard` üzerinde. Android 13+'ta `write` → `notified: true` (kopyalamayı sistem bildirir).
 - **`DownloadsChannel.kt`:** `MediaStore.Downloads`'a `RELATIVE_PATH=Download/RemoteControl/`, `IS_PENDING=1` ile ekler, 64 KB tamponla akışla kopyalar, sonra `IS_PENDING=0`; hata olursa kaydı siler. Kendi dosyalarımızda aynı ad varsa `ad (1).uzantı` (Dart `uniqueFileName` ile aynı kural); başka uygulamanın aynı adlı dosyasında MediaStore adı kendisi değiştirir, dönen yol gerçek adı (sorgulanan `DISPLAY_NAME`) içerir. Kopyalama ayrı iş parçacığında; sonuç ana iş parçacığına gönderilir. `MainActivity.configureFlutterEngine` kanalı kaydeder. İzin gerekmez (minSdk 29).
 
@@ -154,6 +155,13 @@
 - `toPercent(v, max)` / `fromPercent(p, max)`: ses adımı ↔ 0–100, yuvarlayarak; 0 yalnız 0'dan, 100 yalnız en üst adımdan (1–99 hiçbir zaman sessize veya en üste çevrilmez); `max ≤ 100` için gidiş-dönüş aynı adım.
 - `ringerFrom/ringerTo` (`RINGER_MODE_SILENT 0, VIBRATE 1, NORMAL 2`), `batteryHealth` (`BATTERY_HEALTH_*` → `good|overheat|dead|over_voltage|cold|unknown`; tanınmayan → null).
 - `volumeRoot(appFilesDir, pkg)`, `forbiddenDirs(pkg, dataDir, volumes)`. Test: `AndroidMappingTest`.
+
+### `agent-core` — Bluetooth girişi (`io.rcontrol.agent.btinput`, Faz 14)
+
+- `HidMachine(port)`: Android'siz durum makinesi. Sıra: Bluetooth var mı → izin → açık mı → profil (5 sn yanıt yoksa `unsupported`) → kayıt (5 sn, yoksa `failed`) → `ready` → `connecting` (20 sn) → `connected`. Beklenmeyen kayıt silinmesi bir kez yeniden denenir.
+- Girdi yalnız kullanıcının seçtiği bilgisayara gider. Kendiliğinden bağlanan bilgisayar son seçilen değilse `pending` olur ve `answer(true)` gelene kadar veri almaz; başkası bağlıyken gelen kesilir.
+- `onHidden`, `disconnect`, `close`: önce boş raporlar, sonra ayrılma (kayıt 200 ms sonra silinir). `onVisible` kaydı yeniler ve kullanıcının bu oturumda seçtiği bilgisayara yeniden bağlanır.
+- `HidPort`: Android tarafı; testte sahtesi (`HidMachineTest`).
 
 ### `agent-core` — kurulum, uyanık tutma, keşif (Faz 4)
 
@@ -245,3 +253,4 @@
 | 2026-12-22 | Faz 12 / Task 3 | `RcNotificationListener`, `PhoneNotifications`, bildirim ayarı kanalı; `NotificationShareRows`, `NotificationAppsScreen` |
 | 2026-12-22 | Faz 12 / inceleme | Sesli bildirim sessiz güncellemeyle kaybolmaz; okunamayan bildirim atlanır |
 | 2026-12-22 | Faz 13 / Task 6 | `GamepadChannel`, `VIBRATE` izni |
+| 2026-12-22 | Faz 14 / Task 3 | `HidMachine`, `BluetoothInputChannel`; Bluetooth izinleri (tarama ve konum yok). Gerçek telefonda denenmedi |

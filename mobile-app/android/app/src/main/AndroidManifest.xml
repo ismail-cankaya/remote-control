@@ -21,6 +21,12 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Oyun kolunun titreşimi (ADR-0040). -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Bluetooth klavye, fare ve kol (ADR-0041); tarama ve konum izni istenmez -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <!-- QR ile eşleştirme (mobile_scanner); kamera zorunlu değil, elle kod girilebilir -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

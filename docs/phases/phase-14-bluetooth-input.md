@@ -62,8 +62,8 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 
 ### Task 3: Android kanalı
 **Files:** Create `mobile-app/android/app/src/main/kotlin/io/rcontrol/mobile/BluetoothInputChannel.kt`; Modify `MainActivity.kt`, `AndroidManifest.xml`
-- [ ] **Step 1:** Durum makinesi testleri (saf Kotlin): profil yok, izin yok, Bluetooth kapalı, kayıt, bağlanma, kopma, arka plan, dönüş.
-- [ ] **Step 2:** Kanal: izinler, görünürlük, eşlenmiş liste, bağlanma, rapor gönderme, bırakma. Commit `feat(mobile-app): Bluetooth HID kanalı`
+- [x] **Step 1:** Durum makinesi testleri (saf Kotlin): profil yok, izin yok, Bluetooth kapalı, kayıt, bağlanma, kopma, arka plan, dönüş.
+- [x] **Step 2:** Kanal: izinler, görünürlük, eşlenmiş liste, bağlanma, rapor gönderme, bırakma. Commit `feat(mobile-app): Bluetooth HID kanalı`
 
 ### Task 4: Sayfa
 **Files:** Create `packages/rc_ui/lib/src/screens/bluetooth_input_page.dart`; Modify cihaz listesi, `gamepad/`, ARB
