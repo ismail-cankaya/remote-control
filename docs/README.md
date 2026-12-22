@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 8 — 🚧 Devam ediyor (görev 1–10 tamam, iki PC ile demo kullanıcıyı bekliyor; push bekliyor) |
+| Aktif faz | Faz 8 — 🚧 Kod merge edildi (`test`, `main`); iki PC ile demo (görev 11) bekliyor |
 | Aktif branch | `phase-8-pc-to-pc` |
 | Son güncelleme | 2026-12-22 |
 

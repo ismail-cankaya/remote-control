@@ -206,4 +206,6 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
   - Ertelenen küçük bulgular: `Ctrl+Alt+Shift+K` uzun basılı tutulursa karşıya `k` gidebilir; yakalarken imleç siyah kenarlarda kaybolur; yerel servis yanıt vermeden kendi PC'sinde "Yayını başlat" açık kalır.
   - Demoya eklenecek: tam ekrandayken karşıda UAC ve ağ kopması, dokunmatik yüzeyle kaydırma, farklı en-boy oranlı ekran.
 
+- **2026-12-22 — Demo beklenmeden merge.** Kullanıcının isteğiyle `test` ve `main`'e birleştirilip push edildi (iş buluttan sürecek). Task 11 açık: iki PC ile demo ve ölçüm yapılmadı.
+
 ## Gözden Geçirme
