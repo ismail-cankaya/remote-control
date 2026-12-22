@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-9-ui-redesign` (Faz 8 `main`'e birleştirildikten sonra açılır) |
-| **Durum** | ⏳ Bekliyor — plan ve ADR-0036 kullanıcı onayında |
+| **Branch** | `phase-9-ui-redesign`; bulut oturumunda `claude/jolly-euler-nn6luj` (güncel `main` `b94cf5b`'den) |
+| **Durum** | 🚧 Devam ediyor — plan ve ADR-0036 onaylandı (kullanıcı, 2026-12-22: "Onaylı, tek oturumda") |
 | **Projeler** | `packages/rc_ui`, `packages/rc_core`, `desktop-app`, `mobile-app`, `windows-agent`, `protocol` |
 
 ## Amaç
@@ -22,7 +22,7 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 | Konu | Kaynak | Durum |
 |---|---|---|
 | Kutular + yan menü, Ayarlar'ın yedi bölümü, beş tema (varsayılan Klasik), Faz 9 | [Tasarım belgesi](../design/2026-12-22-ui-redesign-plan.md) | ✅ Kabul (kullanıcı, 2026-12-22) |
-| Gezinme, oturum ömrü, tercihlerin yeri, ajan eki, günlük dışa aktarma | [ADR-0036](../adr/0036-ui-navigation-and-theming.md) | ⏳ Kullanıcı onayı bekliyor |
+| Gezinme, oturum ömrü, tercihlerin yeri, ajan eki, günlük dışa aktarma | [ADR-0036](../adr/0036-ui-navigation-and-theming.md) | ✅ Kabul (kullanıcı, 2026-12-22) |
 
 # Faz 9 Uygulama Planı
 
@@ -71,9 +71,9 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 ---
 
 ### Task 0: Hazırlık
-- [ ] **Step 1:** Kullanıcının ADR-0036 ve plan onayı kaydedilir: ADR durumu ve `docs/adr/README.md` satırı "Kabul".
-- [ ] **Step 2:** Faz 8'in `main`'e birleştirildiği doğrulanır (`git merge-base --is-ancestor phase-8-pc-to-pc main` → çıkış 0), `phase-9-ui-redesign` güncel `main`'den açılır, `docs/README.md` güncellenir.
-- [ ] **Step 3:** Tam Dart doğrulaması ve `windows-agent`'ta `go test ./...` → PASS (başlangıç durumu). Commit `docs(phase-9): faz başladı`
+- [x] **Step 1:** Kullanıcının ADR-0036 ve plan onayı kaydedilir: ADR durumu ve `docs/adr/README.md` satırı "Kabul".
+- [x] **Step 2:** Faz 8'in `main`'e birleştirildiği doğrulanır (`git merge-base --is-ancestor phase-8-pc-to-pc main` → çıkış 0), `phase-9-ui-redesign` güncel `main`'den açılır, `docs/README.md` güncellenir.
+- [x] **Step 3:** Tam Dart doğrulaması ve `windows-agent`'ta `go test ./...` → PASS (başlangıç durumu). Commit `docs(phase-9): faz başladı`
 
 ### Task 1: Temalar ve yazı tipi
 **Files:** Create `theme/rc_palettes.dart`, `theme/rc_colors.dart`, `packages/rc_ui/fonts/` (Manrope 400, 500, 600, 700, 800 ve `OFL.txt`); Modify `theme.dart`, `rc_ui.dart`, `packages/rc_ui/pubspec.yaml`, uygulamaların `app.dart`'ı; Test `packages/rc_ui/test/theme_test.dart`
@@ -333,5 +333,7 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 
 - **2026-12-22 — Plan yazıldı.** Uygulama başlamadı; ADR-0036 ve plan kullanıcı onayını bekliyor.
 - Taslaktan farklar: ek adres silinebilir (yanlış yazılan adres kalıcı olmasın); "Yayın bilgisini göster" açık başlar (bugünkü davranış); günlük dışa aktarma yalnız PC'de.
+- **2026-12-22 — Bulut ortamında başladı (Task 0).** Faz 8 `main`'de doğrulandı (`b94cf5b`). Bulut oturumu yalnız `claude/jolly-euler-nn6luj` dalına yazabildiği için çalışma orada. Ortam Linux, Flutter 3.50.2.
+- **Başlangıç durumu (Linux):** `rc_core` 186, `rc_ui` 215, `mobile-app` 22 test geçiyor. `desktop-app` 12 geçiyor, 1 kalıyor (`partial file lives under partial root`: `\\` yol ayırıcısı, yalnız Windows'ta geçer). `windows-agent`: `GOOS=windows go vet ./...` temiz; Windows paketleri Linux'ta doğrudan koşmaz.
 
 ## Gözden Geçirme

@@ -1,8 +1,8 @@
 # ADR-0036: Arayüz gezinmesi, temalar ve kumanda tercihleri
 
-- **Durum:** Önerildi
+- **Durum:** Kabul (kullanıcı, 2026-12-22)
 - **Tarih:** 2026-12-22
-- **Karar veren:** Tasarım: Kullanıcı (taslaklar ve Ayarlar bölümleri onaylandı). Teknik kararlar: Öneri, onay bekliyor
+- **Karar veren:** Tasarım: Kullanıcı
 
 ## Bağlam
 Cihaz paneli özellikleri üst sekmelerde gösteriyor; yeni özellikler (uygulamalar menüsü, gamepad, güvenlik ağı) sığmaz. PC uygulaması telefon ekranlarını geniş pencerede kullanıyor. Ayarlar dağınık (üç nokta menüsü, "Bu cihaz", izinler ekranı) ve tema seçilemiyor. Onaylanan tasarım: [arayüz yenileme planı](../design/2026-12-22-ui-redesign-plan.md).
