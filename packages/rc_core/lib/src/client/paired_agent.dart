@@ -16,6 +16,9 @@ class PairedAgent {
     required this.fingerprint,
     required this.token,
     this.altAddresses = const [],
+    this.platform,
+    this.osVersion,
+    this.customName,
   });
 
   /// En çok kaç ek adres tutulur (en eskisi düşer).
@@ -29,6 +32,16 @@ class PairedAgent {
   final String token;
   final List<AgentAddress> altAddresses;
 
+  /// Cihazın türü (`windows`, `android`) ve işletim sistemi; ilk bağlantıda öğrenilir.
+  final String? platform;
+  final String? osVersion;
+
+  /// Kullanıcının verdiği görünen ad; yoksa cihazın kendi adı ([name]).
+  final String? customName;
+
+  /// Arayüzde gösterilen ad.
+  String get displayName => customName ?? name;
+
   /// Birincil adres önde, tekrarsız bütün adresler.
   List<AgentAddress> get addresses {
     final out = <AgentAddress>[(host: host, port: port)];
@@ -38,14 +51,25 @@ class PairedAgent {
     return out;
   }
 
-  PairedAgent copyWith({String? name, String? host, int? port}) => PairedAgent(
+  PairedAgent copyWith({
+    String? name,
+    String? host,
+    int? port,
+    List<AgentAddress>? altAddresses,
+    String? platform,
+    String? osVersion,
+    String? Function()? customName,
+  }) => PairedAgent(
     deviceId: deviceId,
     name: name ?? this.name,
     host: host ?? this.host,
     port: port ?? this.port,
     fingerprint: fingerprint,
     token: token,
-    altAddresses: altAddresses,
+    altAddresses: altAddresses ?? this.altAddresses,
+    platform: platform ?? this.platform,
+    osVersion: osVersion ?? this.osVersion,
+    customName: customName == null ? this.customName : customName(),
   );
 
   /// [address]'i birincil yapar; eski birincil ek adreslerin başına geçer.
@@ -57,19 +81,24 @@ class PairedAgent {
   PairedAgent mergeAddresses(Iterable<AgentAddress> more) =>
       _withAddresses([...addresses, ...more]);
 
+  /// [address]'i listeden çıkarır; tek adres kaldıysa değişmez.
+  PairedAgent withoutAddress(AgentAddress address) {
+    final rest = [
+      for (final a in addresses)
+        if (a != address) a,
+    ];
+    return rest.isEmpty ? this : _withAddresses(rest);
+  }
+
   PairedAgent _withAddresses(List<AgentAddress> all) {
     final unique = <AgentAddress>[];
     for (final a in all) {
       if (!unique.contains(a)) unique.add(a);
     }
     final primary = unique.first;
-    return PairedAgent(
-      deviceId: deviceId,
-      name: name,
+    return copyWith(
       host: primary.host,
       port: primary.port,
-      fingerprint: fingerprint,
-      token: token,
       altAddresses: unique.skip(1).take(maxAltAddresses).toList(),
     );
   }
@@ -85,9 +114,14 @@ class PairedAgent {
       'altAddresses': [
         for (final a in altAddresses) {'host': a.host, 'port': a.port},
       ],
+    'platform': ?platform,
+    'osVersion': ?osVersion,
+    'customName': ?customName,
   };
 
-  /// `altAddresses` olmayan eski kayıtlar da okunur; bozuk ek adres atlanır.
+  static String? _text(Object? v) => v is String && v.isNotEmpty ? v : null;
+
+  /// `altAddresses` ve sonraki alanları olmayan eski kayıtlar da okunur; bozuk ek adres atlanır.
   factory PairedAgent.fromJson(Map<String, Object?> j) => PairedAgent(
     deviceId: j['deviceId'] as String,
     name: j['name'] as String,
@@ -101,5 +135,8 @@ class PairedAgent {
           if (e case {'host': final String h, 'port': final int p})
             (host: h, port: p),
     ],
+    platform: _text(j['platform']),
+    osVersion: _text(j['osVersion']),
+    customName: _text(j['customName']),
   );
 }

@@ -61,4 +61,39 @@ void main() {
       (host: '100.64.0.7', port: 47800),
     ]);
   });
+
+  test(
+    'tür, sürüm ve görünen ad: eski kayıtta yok, değişikliklerde korunur',
+    () {
+      final old = PairedAgent.fromJson(a.toJson());
+      expect((old.platform, old.osVersion, old.customName), (null, null, null));
+      expect(old.displayName, 'PC');
+      final b = a.copyWith(
+        platform: 'windows',
+        osVersion: 'Windows 11',
+        customName: () => 'Salon',
+      );
+      for (final x in [
+        b.withPrimary((host: '100.64.0.7', port: 47800)),
+        b.mergeAddresses([(host: '100.64.0.7', port: 47800)]),
+        PairedAgent.fromJson(b.toJson()),
+      ]) {
+        expect(
+          (x.platform, x.osVersion, x.displayName),
+          ('windows', 'Windows 11', 'Salon'),
+        );
+      }
+      expect(b.copyWith(customName: () => null).displayName, 'PC');
+    },
+  );
+
+  test(
+    'withoutAddress son adresi silmez, birincil silinince sıradaki geçer',
+    () {
+      const lan = (host: '192.168.1.5', port: 47800);
+      const vpn = (host: '100.64.0.7', port: 47800);
+      expect(a.withoutAddress(lan).addresses, [lan]);
+      expect(a.mergeAddresses([vpn]).withoutAddress(lan).addresses, [vpn]);
+    },
+  );
 }

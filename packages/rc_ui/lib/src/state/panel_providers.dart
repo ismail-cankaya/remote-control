@@ -26,14 +26,21 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   var _attempt = 0;
   var _opening = false;
   late LinkStatusNotifier _link;
+  late OpenSessionsNotifier _openSessions;
 
   @override
   Future<AgentSession> build() async {
     // Şerit durumu oturum yaşadıkça yaşar (yalnız bu sağlayıcı yazar).
     _link = ref.watch(linkStatusProvider(deviceId).notifier);
+    _openSessions = ref.read(openSessionsProvider.notifier);
     ref.onDispose(() {
       _retry?.cancel();
       _retry = null;
+      if (_current case final s?) {
+        // onDispose içinde başka sağlayıcı değiştirilemez.
+        final open = _openSessions;
+        scheduleMicrotask(() => open.down(deviceId, s));
+      }
       _current?.close();
       _current = null;
     });
@@ -58,7 +65,23 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
     );
     if (address != a.addresses.first) {
       unawaited(
-        ref.read(pairedAgentsProvider.notifier).promote(deviceId, address),
+        ref
+            .read(pairedAgentsProvider.notifier)
+            .promote(deviceId, address)
+            .catchError((Object _) {}),
+      );
+    }
+    final info = session.info;
+    if (a.platform != info.platform || a.osVersion != info.osVersion) {
+      unawaited(
+        ref
+            .read(pairedAgentsProvider.notifier)
+            .setInfo(
+              deviceId,
+              platform: info.platform,
+              osVersion: info.osVersion,
+            )
+            .catchError((Object _) {}), // sonraki bağlantıda yeniden denenir
       );
     }
     return session;
@@ -66,7 +89,9 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
 
   void _adopt(AgentSession s) {
     _current = s;
+    _openSessions.up(deviceId, s);
     s.done.then((_) {
+      _openSessions.down(deviceId, s);
       if (ref.mounted && identical(_current, s)) _schedule();
     });
   }
