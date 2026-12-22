@@ -185,9 +185,9 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 - [x] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): PC kendini listelemez ve kendi ekranını kontrol edemez`
 
 ### Task 10: Kılavuz, sürüm ve doğrulama
-- [ ] **Step 1:** `docs/user-guide.md`: "Bir PC'den başka PC'yi kontrol" (iki PC'ye kurulum, eşleştirme, tıklayınca yakalama, sağ Ctrl, Ctrl+Alt+Del izni, Win+L ve Ctrl+Alt+Del'in yerelde kalması). Sürüm dört kaynakta `0.8.0`.
-- [ ] **Step 2:** Tam doğrulama: `go vet` + `go test ./...`, `agent-core`, rc_core + birlikte çalışma, rc_ui, desktop, mobile, `flutter analyze`, C++ test hedefi, `installer\build.ps1`, `flutter build apk --release`.
-- [ ] **Step 3:** Bağımsız inceleme (`main...phase-8-pc-to-pc`); bulgular testle düzeltilir. Commit `docs(phase-8): kılavuz, sürüm 0.8.0 ve doğrulama`
+- [x] **Step 1:** `docs/user-guide.md`: "Bir PC'den başka PC'yi kontrol" (iki PC'ye kurulum, eşleştirme, tıklayınca yakalama, sağ Ctrl, Ctrl+Alt+Del izni, Win+L ve Ctrl+Alt+Del'in yerelde kalması). Sürüm dört kaynakta `0.8.0`.
+- [x] **Step 2:** Tam doğrulama: `go vet` + `go test ./...`, `agent-core`, rc_core + birlikte çalışma, rc_ui, desktop, mobile, `flutter analyze`, C++ test hedefi, `installer\build.ps1`, `flutter build apk --release`.
+- [x] **Step 3:** Bağımsız inceleme (`main...phase-8-pc-to-pc`); bulgular testle düzeltilir. Commit `docs(phase-8): kılavuz, sürüm 0.8.0 ve doğrulama`
 
 ### Task 11: İki PC ile demo ve ölçüm (kullanıcıyla)
 - [ ] **Step 1:** Kurulum paketi iki PC'ye kurulur; keşif, eşleştirme, panel, dosya (indirme/yükleme/sürdürme).
