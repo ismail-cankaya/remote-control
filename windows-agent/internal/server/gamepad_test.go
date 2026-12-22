@@ -16,7 +16,7 @@ type fakeGamepad struct {
 	startErr error
 }
 
-func (f *fakeGamepad) Status(context.Context) gamepad.Status {
+func (f *fakeGamepad) Status(context.Context, string) gamepad.Status {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	b := "viiper"
@@ -68,7 +68,7 @@ func newGamepadEnv(t *testing.T) (*pcEnv, *fakeGamepad) {
 	return newPCEnvWith(t, true, func(d *ControlDeps) { d.Gamepad = g }), g
 }
 
-func inUse(g *fakeGamepad) int { return g.Status(context.Background()).InUse }
+func inUse(g *fakeGamepad) int { return g.Status(context.Background(), "").InUse }
 
 func TestGamepadRequiresPairing(t *testing.T) {
 	pe, g := newGamepadEnv(t)

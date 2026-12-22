@@ -102,6 +102,10 @@ func (s *ControlServer) CloseClient(clientID string) {
 		s.d.Gamepad.RevokeClient(clientID)
 	}
 	s.reg.closeClient(clientID)
+	if s.d.Gamepad != nil {
+		// Bağlantı kapanırken araya giren kol açma isteği de geçersizdir.
+		s.d.Gamepad.RevokeClient(clientID)
+	}
 }
 
 // rpcError, işleyicilerin döndürdüğü protokol hatasıdır.

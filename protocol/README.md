@@ -471,7 +471,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `gamepad.stopped` | `{gamepadId, reason}` — `client`, `replaced` (aynı kumanda yeni kol açtı), `ice` (WebRTC koptu ya da 15 sn'de kurulmadı), `driver` (sürücü yanıt vermedi), `error` (ajan duruyor). Yalnız kolu açan bağlantıya gider |
 
 - **Sinyalleşme** `screen.*` ile aynıdır: teklifi ajan verir, trickle yoktur, yalnız UDP4 yerel adaylar. `gamepad.start` kolun Windows'a takılmasını bekler; kumanda en az 60 sn bekler.
-- **Sayı:** kumanda (`clientId`) başına bir kol, toplam dört. Aynı kumandanın yeni `gamepad.start` isteği önceki kolunu kapatır.
+- **Sayı:** kumanda (`clientId`) başına bir kol, toplam dört. `inUse` soranın kendi kolunu saymaz. Aynı kumandanın yeni `gamepad.start` isteği önceki kolunu kapatır.
 - **Bitiş:** `gamepad.stop`, bağlantının kapanması, eşleştirmenin iptali ya da WebRTC kopması kolu PC'den çıkarır.
 - **`problem`:** `exposed` VIIPER sunucusu ağdan ulaşılabiliyor (kullanılmaz), `no_session` PC'de oturum açık değil (VIIPER kullanıcı oturumunda çalışır), `failed` sürücü çalışmıyor.
 

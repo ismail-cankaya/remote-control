@@ -16,6 +16,7 @@ import (
 )
 
 type fakePad struct {
+	slow    time.Duration
 	mu      sync.Mutex
 	reports []Report
 	closed  int
@@ -34,7 +35,13 @@ func (p *fakePad) Submit(r Report) error {
 }
 func (p *fakePad) Player() int           { return 2 }
 func (p *fakePad) Rumble() <-chan Rumble { return p.rumble }
-func (p *fakePad) Close() error          { p.mu.Lock(); p.closed++; p.mu.Unlock(); return nil }
+func (p *fakePad) Close() error {
+	time.Sleep(p.slow)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.closed++
+	return nil
+}
 func (p *fakePad) last() (Report, int) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -49,6 +56,7 @@ type fakeBackend struct {
 	name     string
 	probe    error
 	open     error
+	slow     time.Duration // Close bu kadar sürer
 	block    chan struct{} // doluysa Open bağlam bitene kadar bekler
 	mu       sync.Mutex
 	pads     []*fakePad
@@ -69,7 +77,7 @@ func (b *fakeBackend) Open(ctx context.Context) (Pad, error) {
 	if b.open != nil {
 		return nil, b.open
 	}
-	p := &fakePad{rumble: make(chan Rumble, 1)}
+	p := &fakePad{rumble: make(chan Rumble, 1), slow: b.slow}
 	b.pads = append(b.pads, p)
 	return p, nil
 }
@@ -227,7 +235,7 @@ func TestOverWebRTC(t *testing.T) {
 	if err := m.Stop(o, res.GamepadID); err != nil {
 		t.Fatal(err)
 	}
-	if !p.isClosed() || m.Status(context.Background()).InUse != 0 {
+	if !p.isClosed() || m.Status(context.Background(), "").InUse != 0 {
 		t.Fatal("kol çıkarılmadı")
 	}
 	eventually(t, "olay", func() bool { return o.reason() == "client" })
@@ -271,7 +279,7 @@ func TestLimitReplaceAndRevoke(t *testing.T) {
 	if _, err := m.Start(ctx, &fakeOwner{id: "0"}); err != nil {
 		t.Fatal(err)
 	}
-	if !b.pads[0].isClosed() || m.Status(ctx).InUse != MaxPads {
+	if !b.pads[0].isClosed() || m.Status(ctx, "x").InUse != MaxPads || m.Status(ctx, "0").InUse != MaxPads-1 {
 		t.Fatal("eski kol çıkarılmadı")
 	}
 	m.RevokeClient("1")
@@ -302,7 +310,7 @@ func TestBackendChoice(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			m := NewManager(Deps{Backends: []Backend{&fakeBackend{name: "viiper", probe: tc.first}, &fakeBackend{name: "vigem", probe: tc.second}}})
-			s := m.Status(ctx)
+			s := m.Status(ctx, "")
 			str := func(p *string) string {
 				if p == nil {
 					return ""
@@ -316,11 +324,46 @@ func TestBackendChoice(t *testing.T) {
 			if (err == nil) != (tc.driver == "ready") {
 				t.Fatalf("Start: %v", err)
 			}
-			if err != nil && m.Status(ctx).InUse != 0 {
+			if err != nil && m.Status(ctx, "").InUse != 0 {
 				t.Fatal("başarısız kol yer tuttu")
 			}
 			m.StopAll()
 		})
+	}
+}
+
+// Hazır görünen VIIPER kolu takamazsa (usbip-win2 yok) yedek sürücü denenir.
+func TestOpenFallsBack(t *testing.T) {
+	broken := errors.New("409")
+	second := &fakeBackend{name: "vigem"}
+	m := NewManager(Deps{Backends: []Backend{&fakeBackend{name: "viiper", open: broken}, second}})
+	defer m.StopAll()
+	if _, err := m.Start(context.Background(), &fakeOwner{id: "a"}); err != nil || second.openings != 1 {
+		t.Fatalf("yedek denenmedi: %v", err)
+	}
+	second.open = ErrDriverMissing
+	if _, err := m.Start(context.Background(), &fakeOwner{id: "b"}); !errors.Is(err, broken) {
+		t.Fatalf("anlamlı hata: %v", err)
+	}
+}
+
+// Sürücü eski kolu yavaş bırakırken aynı kumanda yeniden açarsa bekler, "dolu" demez.
+func TestStartWaitsForClosingPad(t *testing.T) {
+	b := &fakeBackend{name: "viiper", slow: 200 * time.Millisecond}
+	m := NewManager(Deps{Backends: []Backend{b}})
+	defer m.StopAll()
+	o := &fakeOwner{id: "a"}
+	res, err := m.Start(context.Background(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	go m.Stop(o, res.GamepadID)
+	time.Sleep(50 * time.Millisecond)
+	if _, err := m.Start(context.Background(), o); err != nil {
+		t.Fatal(err)
+	}
+	if !b.pads[0].isClosed() {
+		t.Fatal("eski kol kapanmadan yenisi açıldı")
 	}
 }
 
@@ -365,7 +408,7 @@ func TestRevokeWhileOpening(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("açılış iptal edilmedi")
 	}
-	if m.Status(context.Background()).InUse != 0 {
+	if m.Status(context.Background(), "").InUse != 0 {
 		t.Fatal("yer kaldı")
 	}
 }

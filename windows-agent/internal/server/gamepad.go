@@ -10,7 +10,7 @@ import (
 
 // GamepadService, oyun kolu yöneticisidir (gamepad.Manager).
 type GamepadService interface {
-	Status(ctx context.Context) gamepad.Status
+	Status(ctx context.Context, clientID string) gamepad.Status
 	Start(ctx context.Context, owner gamepad.Owner) (gamepad.StartResult, error)
 	Answer(owner gamepad.Owner, id, sdp string) error
 	Stop(owner gamepad.Owner, id string) error
@@ -59,7 +59,7 @@ func (c *conn) dispatchGamepad(msg protocol.Message) (any, *rpcError) {
 	}
 	switch msg.Method {
 	case "gamepad.status":
-		return g.Status(c.ctx), nil
+		return g.Status(c.ctx, c.ClientID()), nil
 	case "gamepad.start":
 		res, err := g.Start(c.ctx, c)
 		if err != nil {

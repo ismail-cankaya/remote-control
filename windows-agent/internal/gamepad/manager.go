@@ -72,6 +72,8 @@ type active struct {
 	cancel context.CancelFunc
 	// box, sürücüye verilecek en yeni durumdur (tek yer).
 	box chan Report
+	// done, kol sürücüden çıkıp yeri boşalınca kapanır.
+	done chan struct{}
 
 	mu        sync.Mutex
 	pad       Pad
@@ -117,11 +119,40 @@ func (m *Manager) ready(ctx context.Context) (Backend, error) {
 	return nil, res
 }
 
-// Status sürücünün durumunu ve açık kol sayısını döner.
-func (m *Manager) Status(ctx context.Context) Status {
+// open tercih sırasıyla kol açmayı dener: hazır görünen sürücü kolu takamazsa (ör. VIIPER var
+// ama usbip-win2 kurulu değil) sıradakine geçilir.
+func (m *Manager) open(ctx context.Context) (Pad, string, error) {
+	res := ErrDriverMissing
+	for _, b := range m.d.Backends {
+		err := b.Probe(ctx)
+		if err == nil {
+			var pad Pad
+			if pad, err = b.Open(ctx); err == nil {
+				return pad, b.Name(), nil
+			}
+		}
+		if ctx.Err() != nil {
+			return nil, "", err
+		}
+		if !errors.Is(err, ErrDriverMissing) {
+			m.d.Log.Warn("oyun kolu açılamadı", "backend", b.Name(), "err", err)
+			if errors.Is(res, ErrDriverMissing) {
+				res = err
+			}
+		}
+	}
+	return nil, "", res
+}
+
+// Status sürücünün durumunu ve başka kumandaların açık kol sayısını döner (soranın kendi eski
+// kolu Start'ta zaten değişir).
+func (m *Manager) Status(ctx context.Context, clientID string) Status {
 	b, err := m.ready(ctx)
 	m.mu.Lock()
 	st := Status{InUse: len(m.pads), Max: MaxPads}
+	if m.pads[clientID] != nil {
+		st.InUse--
+	}
 	m.mu.Unlock()
 	str := func(s string) *string { return &s }
 	switch {
@@ -142,17 +173,22 @@ func (m *Manager) Status(ctx context.Context) Status {
 // Start kolu PC'ye takar ve WebRTC teklifini döner. Kumandanın önceki kolu (ör. yarı açık
 // kalmış eski bağlantıdan) önce kapanır.
 func (m *Manager) Start(ctx context.Context, owner Owner) (StartResult, error) {
-	m.mu.Lock()
-	old := m.pads[owner.ClientID()]
-	m.mu.Unlock()
-	if old != nil {
-		old.stop("replaced")
-	}
-
 	pctx, cancel := context.WithCancel(context.Background())
-	a := &active{m: m, owner: owner, ctx: pctx, cancel: cancel, box: make(chan Report, 1)}
+	a := &active{m: m, owner: owner, ctx: pctx, cancel: cancel, box: make(chan Report, 1), done: make(chan struct{})}
 	m.mu.Lock()
-	if m.closed || m.pads[owner.ClientID()] != nil || len(m.pads) >= MaxPads {
+	for old := m.pads[owner.ClientID()]; old != nil; old = m.pads[owner.ClientID()] {
+		m.mu.Unlock()
+		old.stop("replaced")
+		// Kapanmakta olabilir; yerini sürücü kolu bırakınca verir.
+		select {
+		case <-old.done:
+		case <-ctx.Done():
+			cancel()
+			return StartResult{}, ctx.Err()
+		}
+		m.mu.Lock()
+	}
+	if m.closed || len(m.pads) >= MaxPads {
 		m.mu.Unlock()
 		cancel()
 		return StartResult{}, ErrLimit
@@ -171,11 +207,7 @@ func (m *Manager) Start(ctx context.Context, owner Owner) (StartResult, error) {
 	defer ocancel()
 	defer context.AfterFunc(pctx, ocancel)()
 
-	b, err := m.ready(octx)
-	if err != nil {
-		return fail(err)
-	}
-	pad, err := b.Open(octx)
+	pad, backend, err := m.open(octx)
 	if err != nil {
 		return fail(err)
 	}
@@ -208,7 +240,7 @@ func (m *Manager) Start(ctx context.Context, owner Owner) (StartResult, error) {
 			a.stop("ice")
 		}
 	})
-	m.d.Log.Info("oyun kolu takıldı", "id", a.id, "backend", b.Name(), "by", owner.Name())
+	m.d.Log.Info("oyun kolu takıldı", "id", a.id, "backend", backend, "by", owner.Name())
 	res := StartResult{GamepadID: a.id, SDP: sdp}
 	if n := pad.Player(); n > 0 {
 		res.Player = &n
@@ -327,6 +359,7 @@ func (a *active) stop(reason string) {
 		delete(a.m.pads, a.owner.ClientID())
 	}
 	a.m.mu.Unlock()
+	close(a.done)
 	if p != nil {
 		go p.close() // pion geri çağrısından da gelinebilir
 		a.m.d.Log.Info("oyun kolu çıkarıldı", "id", a.id, "reason", reason)

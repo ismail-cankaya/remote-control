@@ -374,3 +374,4 @@
 | 2026-12-22 | Faz 11 / inceleme | Büyük istek yardımcı bağlantısını kapatmaz (`ErrFrameTooLarge`); pano: süresi geçen yazma yapılmaz, donmuş sahibin panosu açılmaz; yetenek yayını `capsDirty` ile `WatchCapabilities`'te |
 | 2026-12-22 | Faz 12 / Task 1 | Yetenek `notification.read`: her zaman `unsupported` |
 | 2026-12-22 | Faz 13 / Task 3 | Yeni `internal/gamepad`; `server/gamepad.go`, `helper.WithGamepad`, `rc-testagent --gamepad-fake`; `gamepad.control` yeteneği |
+| 2026-12-22 | Faz 13 / inceleme | Hazır görünen sürücü kol açamazsa sıradaki denenir; `Start` kapanan eski kolu bekler; `inUse` soranın kolunu saymaz |
