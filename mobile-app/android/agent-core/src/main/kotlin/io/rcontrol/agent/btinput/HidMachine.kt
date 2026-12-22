@@ -78,6 +78,9 @@ class HidMachine(private val port: HidPort) {
     private var retried = false
 
     private var selected: String? = null
+
+    /** [selected] kendiliğinden bağlanırsa sorulmaz; kullanıcı bağlantıyı kesince biter. */
+    private var trusted = false
     private var link = Link.NONE
     private var pending: String? = null
     private var resume: String? = null
@@ -101,6 +104,7 @@ class HidMachine(private val port: HidPort) {
         profileMissing = false
         notice = null
         if (link == Link.NONE) selected = known
+        trusted = true
         if (port.present && !port.permitted()) port.askPermission()
         step()
     }
@@ -155,6 +159,7 @@ class HidMachine(private val port: HidPort) {
         pending = null
         if (other != null && other != address) port.disconnect(other)
         selected = address
+        trusted = true
         notice = null
         if (port.isConnected(address)) {
             connected()
@@ -171,6 +176,8 @@ class HidMachine(private val port: HidPort) {
 
     fun disconnect() {
         drop()
+        trusted = false
+        resume = null
         notice = null
         emit()
     }
@@ -192,8 +199,9 @@ class HidMachine(private val port: HidPort) {
         return ok
     }
 
-    /** Bilgisayar raporu kendisi isterse son durum; tanımsız kimlikte null. */
-    fun report(id: Int): ByteArray? = last[id] ?: idle[id]
+    /** Bilgisayar raporu kendisi isterse son durum; seçili olmayan yalnız boş rapor görür. */
+    fun report(address: String, id: Int): ByteArray? =
+        (if (address == selected && link == Link.CONNECTED) last[id] else null) ?: idle[id]
 
     // --- Android'den ---
 
@@ -246,7 +254,7 @@ class HidMachine(private val port: HidPort) {
         }
         when {
             !active || leaving -> port.disconnect(address)
-            address == selected -> connected()
+            address == selected && (trusted || link != Link.NONE) -> connected()
             link != Link.NONE -> port.disconnect(address)
             else -> pending = address
         }

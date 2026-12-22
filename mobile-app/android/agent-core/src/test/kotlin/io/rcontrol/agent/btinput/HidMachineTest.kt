@@ -165,9 +165,10 @@ class HidMachineTest {
         assertTrue(m.send(1, byteArrayOf(5)))
         assertFalse(m.send(9, byteArrayOf(5)))
         assertEquals("send $PC 1 5", p.log.last())
-        assertArrayEquals(byteArrayOf(5), m.report(1))
-        assertArrayEquals(byteArrayOf(0, 0), m.report(2))
-        assertNull(m.report(9))
+        assertArrayEquals(byteArrayOf(5), m.report(PC, 1))
+        assertArrayEquals(byteArrayOf(0, 0), m.report(PC, 2))
+        assertNull(m.report(PC, 9))
+        assertArrayEquals(byteArrayOf(0), m.report(OTHER, 1))
     }
 
     @Test fun `baglanamama ve kopma ayri bildirilir`() {
@@ -219,6 +220,16 @@ class HidMachineTest {
         assertEquals(HidPhase.ready to null, phase to p.state.notice)
         m.onConnection(PC, false)
         assertNull(p.state.notice)
+    }
+
+    @Test fun `kullanici kestikten sonra kendiliginden baglanirsa sorulur`() {
+        live()
+        m.disconnect()
+        m.onConnection(PC, false)
+        link()
+        assertEquals(HidPhase.ready, phase)
+        assertEquals(PC, p.state.pending?.address)
+        assertFalse(m.send(1, byteArrayOf(5)))
     }
 
     @Test fun `baska bilgisayara gecerken eskisini birakir`() {

@@ -108,7 +108,8 @@ class BluetoothInputChannel(private val activity: Activity) :
         }
 
         override fun onGetReport(device: BluetoothDevice, type: Byte, id: Byte, bufferSize: Int) {
-            val data = if (type == BluetoothHidDevice.REPORT_TYPE_INPUT) machine.report(id.toInt()) else null
+            val input = type == BluetoothHidDevice.REPORT_TYPE_INPUT
+            val data = if (input) machine.report(device.address, id.toInt()) else null
             if (data == null) {
                 hid?.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID)
             } else {
