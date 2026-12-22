@@ -118,5 +118,6 @@ Bulut ortamı bunları göstermez:
 - **2026-12-22 — Bağımsız inceleme.** Yüksek önemde bulgu yok; dokuz bulgu düzeltildi: aşırı büyük istek yardımcı bağlantısını düşürmüyor; "meşgul" denilen yazma sonradan yapılmıyor; donmuş programın panosu açılmıyor; işaretsiz yanıt reddediliyor; yalnız gerçek aktarım günlüğe yazılıyor (Android dahil); masaüstünde yabancı pencere iletisi etkisiz; yetenek yayını ayar yanıtını bekletmiyor; Android hedefinde ne yapılacağı yazıyor; protokol metni düzeltildi.
 - **Kabul edilen kenar durum:** gizli içerik sorusu açıkken pano değişirse yeni içerik aktarılır; işareti korunur.
 - **Test edilmeyen:** Android `TextClipboard` ve `ClipboardChannel` yalnız derlendi (`app` modülünde birim testi altyapısı yok); gerçek telefonda denenecek (Task 8).
+- **2026-12-22 — Eşitleme kendiliğinden oldu (ADR-0043).** Gönder ve Al kalktı; Task 8'deki Gönder/Al denemeleri yerine kılavuzun 12. bölümündeki tablo denenir.
 
 ## Gözden Geçirme

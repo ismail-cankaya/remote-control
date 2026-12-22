@@ -14,6 +14,7 @@ Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı 
 4. Kurulum seçenekleri:
    - **Masaüstü kısayolu** (isteğe bağlı).
    - **Windows Defender istisnası** (varsayılan kapalı). Defender ekran yakalama ve giriş bileşenlerini yanlışlıkla şüpheli görüp silerse işaretleyin; yalnız kurulum klasörünü (`C:\Program Files\RemoteControl`) istisnaya ekler. Sorun yaşamıyorsanız işaretlemeyin.
+   - **Oyun kolu sürücüsünü indir ve kur** (varsayılan kapalı). Telefonu [oyun kolu](#14-oyun-kolu-telefondan) olarak kullanacaksanız işaretleyin; internet ve sonunda yeniden başlatma ister. Sonradan Ayarlar'dan da kurulur.
 5. Kurulum bitince arka plan servisi (**Remote Control Agent**) çalışır durumdadır ve PC açılışında kendiliğinden başlar. Masaüstü uygulaması (**Remote Control**) Başlat menüsündedir.
 
 Kurulum Windows güvenlik duvarına gelen bağlantı kuralını **yalnız Özel (Private) ağ profili** için ekler. Ortak ağlarda (kafe, otel) PC'ye dışarıdan bağlanılamaz; bu bilinçlidir.
@@ -108,7 +109,7 @@ Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açıl�
 
 ## 7. Kaldırma
 
-- **PC:** **Ayarlar → Uygulamalar → Yüklü uygulamalar → Remote Control → Kaldır.** Servis ve güvenlik duvarı kuralı kaldırılır; Defender istisnası eklendiyse o da silinir. Kaldırıcı, eşleşmeleri ve PC kimliğini tutan `C:\ProgramData\RemoteControl` klasörünün silinip silinmeyeceğini sorar (varsayılan: **koru**). Korursanız yeniden kurduğunuzda eşleşmeler geri gelir; silerseniz tüm cihazları yeniden eşleştirmeniz gerekir.
+- **PC:** **Ayarlar → Uygulamalar → Yüklü uygulamalar → Remote Control → Kaldır.** Servis ve güvenlik duvarı kuralı kaldırılır; Defender istisnası eklendiyse o da silinir. Oyun kolu sürücüsünü kurduysanız **USBip** listede ayrıca durur, oradan kaldırın. Kaldırıcı, eşleşmeleri ve PC kimliğini tutan `C:\ProgramData\RemoteControl` klasörünün silinip silinmeyeceğini sorar (varsayılan: **koru**). Korursanız yeniden kurduğunuzda eşleşmeler geri gelir; silerseniz tüm cihazları yeniden eşleştirmeniz gerekir.
 - **Telefon:** Uygulamayı Android'den kaldırın. Telefonun eşleşmeleri ve kimliği silinir; PC'deki eşleşmeyi de **Ayarlar → Bu PC'ye erişim** bölümünden **İptal et** ile kaldırın.
 
 ## 8. Sorun giderme
@@ -191,18 +192,28 @@ Yıldızladığınız uygulamalar **Sabitlenenler**'de ve PC'deki Genel bakış 
 
 ## 12. Pano
 
-Bir cihazda kopyaladığınız metni öbür cihazda yapıştırmak için cihazın **Genel bakış** sayfasındaki **Pano** kutusunu ya da ekran izlerken üst çubuktaki **Pano** düğmesini kullanın:
+Bir cihazda kopyaladığınız metin eşleşmiş öbür cihazlara da kendiliğinden kopyalanır; öbür tarafta yapıştırmanız yeter. İlk kurulumda açıktır.
 
-- **Gönder:** önünüzdeki cihazın panosundaki metin karşı cihazın panosuna geçer.
-- **Al:** karşı PC'nin panosundaki metin önünüzdeki cihaza geçer.
+| Kopyaladığınız yer | Ne olur |
+|---|---|
+| Bilgisayar | Metin telefona hemen gelir; telefondaki uygulama arka planda olabilir |
+| Telefon, Remote Control açıkken | Bilgisayara hemen gider |
+| Telefon, başka bir uygulamada | Remote Control'ü öne getirdiğiniz anda bilgisayara gider |
+
+Telefondaki sınırı Android koyar: panoyu yalnız ekrandaki uygulama okuyabilir.
+
+Çalışması için:
+
+- İki tarafta da bu sürüm kurulu olmalı. Telefondaki uygulamada bilgisayar, bilgisayardaki uygulamada telefon **eşleştirilmiş** olmalı (iki yön için iki eşleştirme).
+- Bilgisayardaki pencereyi kapatabilirsiniz; uygulama saatin yanında çalışmayı sürdürür. Bilgisayar açılınca başlaması için **Ayarlar → Uygulama → Windows açılınca başlat**.
 
 Bilmeniz gerekenler:
 
-- Aktarım yalnız siz düğmeye basınca olur; cihazlar panoyu kendiliğinden paylaşmaz.
 - Yalnız düz metin aktarılır (en çok 128 KB). Resim, dosya ve yazı biçimi aktarılmaz.
-- PC'den telefon yönetirken yalnız **Gönder** vardır: Android, telefonun panosunu uzaktan okutmaz. Telefondaki metni PC'ye almak için telefondaki uygulamada PC'yi açıp **Gönder**'e basın.
-- Parola yöneticisi gibi bir uygulama metni gizli işaretlediyse önce sorulur. Aktarılan metin karşı tarafta da gizli işaretlenir: Windows pano geçmişine (Win+V), Android'de kopyalama önizlemesine düşmemesi için. İşaret koymayan bir uygulamadan kopyalanan parola ayırt edilemez ve sorulmadan aktarılır.
-- Karşı cihazda **Ayarlar → Bu PC'ye / telefona erişim → Pano paylaşımı** kapatılırsa hiçbir eşleşmiş cihaz panoya erişemez. İlk kurulumda açıktır.
+- **Parolalar:** parola yöneticisi gibi bir uygulama metni gizli işaretlediyse aktarılmaz. İşaret koymayan bir uygulamadan kopyalanan parola ayırt edilemez ve **öbür cihazlara gider**.
+- Bağlantı sonradan kurulursa iki cihazdan hangisinde en son kopyaladıysanız o aktarılır; 5 dakikadan eski metin aktarılmaz.
+- **Bir cihazla kapatmak için** o cihazın **Genel bakış** sayfasındaki **Pano** anahtarını kapatın. Aynı kutuda son aktarımın saati ve sonucu yazar; metnin kendisi hiçbir yerde gösterilmez ve günlüğe yazılmaz.
+- **Bütün cihazlara kapatmak için** o cihazda **Ayarlar → Bu PC'ye / telefona erişim → Pano paylaşımı**'nı kapatın.
 - Pano kutusu görünmüyorsa karşı cihazdaki uygulama eski sürümdür; güncelleyin.
 
 ## 13. Telefon bildirimleri (Windows PC)
@@ -230,15 +241,23 @@ Telefonu PC'deki oyunlar için kol olarak kullanabilirsiniz. Oyun onu Xbox 360 k
 
 ### PC'yi hazırlama (bir kez)
 
-Remote Control sürücü kurmaz; sürücüyü siz kurarsınız. Diğer özellikler bu sürücü olmadan da çalışır.
+Kol bir Windows sürücüsü ister. Remote Control onu resmî sayfalarından indirip kurar; diğer özellikler sürücü olmadan da çalışır. İki yoldan biri yeter:
 
-1. [usbip-win2](https://github.com/vadimgrn/usbip-win2/releases) kurulumunu indirip çalıştırın. Yönetici izni ve yeniden başlatma ister.
-2. [VIIPER](https://github.com/Alia5/VIIPER/releases)'ı kurun. `viiper.exe` dosyası `%LOCALAPPDATA%\VIIPER` klasöründe olmalıdır. Windows açılışında başlamasına gerek yok; Remote Control gerektiğinde kendisi başlatır.
-3. Telefonda PC'yi açıp **Oyun kolu** bölümüne girin. "Kol sürücüsü hazır" yazmalıdır.
+- **Kurulum sırasında:** Remote Control kurulumunda **Oyun kolu sürücüsünü indir ve kur** seçeneğini işaretleyin.
+- **Sonradan:** bilgisayardaki uygulamada **Ayarlar → Bu PC'ye erişim → Oyun kolu sürücüsü → Kur**. Windows yönetici onayı ister.
 
-Bunlar sizde çalışmazsa daha eski olan [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) 1.22.0'ı kurabilirsiniz; artık güncellenmiyor. İkisini birden kurmanız gerekmez.
+Kurmadan önce açık dosyalarınızı kaydedin: kurulum sırasında USB aygıtları (klavye, fare, disk) kısa süre kopabilir. Bitince bilgisayarı yeniden başlatın. Sonra telefonda PC'yi açıp **Oyun kolu** bölümüne girin; "Kol sürücüsü hazır" yazmalıdır.
 
-**Kaldırma:** VIIPER, usbip-win2 ve ViGEmBus Remote Control ile birlikte kaldırılmaz. **Ayarlar → Uygulamalar → Yüklü uygulamalar** listesinden kaldırın; `%LOCALAPPDATA%\VIIPER` klasörü kaldıysa silin.
+| İleti | Ne yapmalı |
+|---|---|
+| Yönetici onayı verilmedi | Yeniden deneyip Windows'un sorusuna **Evet** deyin |
+| İndirilemedi | İnternet bağlantısını ve güvenlik duvarını denetleyin |
+| Dosya güvenlik denetiminden geçmedi | Hiçbir şey kurulmadı. Yeniden deneyin; sürerse uygulamanın yeni sürümünü bekleyin |
+| Kurulum programı hata verdi | Bilgisayarı yeniden başlatıp yeniden deneyin |
+
+Kurulanlar: [usbip-win2](https://github.com/vadimgrn/usbip-win2) 0.9.8.1 (sürücü) ve [VIIPER](https://github.com/Alia5/VIIPER) 0.10.1 (kol sunucusu). Bunlar sizde çalışmazsa daha eski olan [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) 1.22.0'ı elle kurabilirsiniz; artık güncellenmiyor.
+
+**Kaldırma:** VIIPER Remote Control ile birlikte kaldırılır. usbip-win2 ve ViGEmBus kaldırılmaz; **Ayarlar → Uygulamalar → Yüklü uygulamalar** listesinden kaldırın.
 
 ### Oynama
 

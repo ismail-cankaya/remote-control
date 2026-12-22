@@ -120,5 +120,6 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - **2026-12-22 — Onay.** Kullanıcı planı dört öneriyle onayladı; PC denemesi sona kaldı.
 - **2026-12-22 — Telefon tarafı (Task 4–7).** Dört görev aynı dosyaları paylaştığı için tek commit oldu. Eğme ve nişan yönleri yalnız hesapla sınandı; gerçek telefonda denenmedi.
 - **2026-12-22 — Bağımsız inceleme.** Düzeltildi: VIIPER kol açamazsa ViGEmBus denenir; kapanan kol yeni açılışı engellemez; boyut değişince takılı kalan düğme; yeniden bağlanınca basılı düğmenin gitmemesi; uçuşta düz duruşun erken alınması; WebRTC eşinin bırakılması; düzenleyicide ikinci parmak. Açık: aynı bırakma eksiği ekran yayını eşinde de (`WebRtcScreenPeer`, Faz 13 öncesi) var.
+- **2026-12-22 — Sürücü uygulamadan kuruluyor (ADR-0044).** PC denemesinde kurulum paketi seçeneği ve ayarlardaki **Kur** da denenir.
 
 ## Gözden Geçirme
