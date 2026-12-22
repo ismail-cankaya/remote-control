@@ -170,6 +170,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 			}
 		}()
 	}
+	deps.AllowClipboard = settings.AllowClipboard
 	var adminSettings server.SettingsStore = settings
 	if opt.HelperExe != "" {
 		adminSettings = sasSettings{settings, sas.RegistryPolicy{}}

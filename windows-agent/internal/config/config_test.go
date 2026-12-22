@@ -148,3 +148,21 @@ func TestAllowSasDefaultsOffAndPersists(t *testing.T) {
 		t.Fatalf("kalıcı değil: %v %v", s2.AllowSas(), s2.SasTouched())
 	}
 }
+
+func TestAllowClipboardDefaultsOnAndPersists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	// Faz 11 öncesi dosya: alan yok.
+	if err := os.WriteFile(path, []byte(`{"port":47800,"allowSas":true}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenSettings(path)
+	if err != nil || !s.AllowClipboard() {
+		t.Fatalf("varsayılan kapalı: %v", err)
+	}
+	if err := s.SetAllowClipboard(false); err != nil {
+		t.Fatal(err)
+	}
+	if s, err = OpenSettings(path); err != nil || s.AllowClipboard() || !s.AllowSas() {
+		t.Fatalf("kalıcı değil: %v", err)
+	}
+}

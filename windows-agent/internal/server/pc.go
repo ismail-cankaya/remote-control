@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
+	"unicode/utf8"
 
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
@@ -27,6 +28,7 @@ var pcMethodSet = map[string]bool{
 	"process.list": true, "process.kill": true,
 	"app.list": true, "app.icons": true, "app.launch": true,
 	"window.list": true, "window.activate": true, "window.close": true,
+	"clipboard.get": true, "clipboard.set": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
@@ -35,9 +37,10 @@ var pcMethodSet = map[string]bool{
 func isPCMethod(m string) bool { return pcMethodSet[m] }
 
 const (
-	capAvailable   = "available"
-	capNoSession   = "no_session"
-	capUnsupported = "unsupported"
+	capAvailable    = "available"
+	capNoSession    = "no_session"
+	capNoPermission = "no_permission"
+	capUnsupported  = "unsupported"
 )
 
 func (s *ControlServer) helper() session.Helper {
@@ -60,6 +63,10 @@ func (s *ControlServer) capabilities() map[string]any {
 	if h != nil {
 		sess = capAvailable
 	}
+	clip := capNoPermission
+	if s.clipboardAllowed() {
+		clip = sess
+	}
 	pw := avail(s.d.Power != nil)
 	hib := avail(s.d.Power != nil && s.d.Power.HibernateAvailable())
 	fsCap, recycleCap := capUnsupported, capUnsupported
@@ -78,6 +85,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"audio.volume": sess, "audio.media": sess,
 			"app.launch": sess, "window.control": sess,
+			"clipboard.read": clip, "clipboard.write": clip,
 			"fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 		},
@@ -99,10 +107,19 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 			if s.d.Screen != nil {
 				s.d.Screen.SessionChanged()
 			}
-			payload := s.capabilities()
-			s.reg.each(func(c *conn) { c.sendEvent("device.capabilitiesChanged", payload) })
+			s.broadcastCapabilities()
 		}
 	}
+}
+
+// broadcastCapabilities güncel yetenekleri eşleşmiş bağlantılara yayar.
+func (s *ControlServer) broadcastCapabilities() {
+	payload := s.capabilities()
+	s.reg.each(func(c *conn) { c.sendEvent("device.capabilitiesChanged", payload) })
+}
+
+func (s *ControlServer) clipboardAllowed() bool {
+	return s.d.AllowClipboard != nil && s.d.AllowClipboard()
 }
 
 // startPC, Faz 2 isteğini okuma döngüsünü bloklamadan işler.
@@ -301,12 +318,44 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 			c.s.logAppAction(msg, c.requesterName())
 		}
 		return res, err
+	case "clipboard.get", "clipboard.set":
+		return c.clipboard(msg)
 	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
 	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop":
 		return c.dispatchScreen(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+}
+
+// clipboard izni denetler ve yardımcıya iletir. Günlüğe yalnız yön ve uzunluk yazılır.
+func (c *conn) clipboard(msg protocol.Message) (any, *rpcError) {
+	denied := func() *rpcError {
+		e := newErr(protocol.CodePermissionDenied, "Pano paylaşımı bu bilgisayarda kapalı")
+		e.data = map[string]any{"reason": "clipboard_not_allowed"}
+		return e
+	}
+	if !c.s.clipboardAllowed() {
+		return nil, denied()
+	}
+	res, err := c.helperCall(c.ctx, msg.Method, msg.Params)
+	if err != nil {
+		return nil, err
+	}
+	// İzin okuma sürerken kapatıldıysa metin gönderilmez.
+	if !c.s.clipboardAllowed() {
+		return nil, denied()
+	}
+	src := res
+	if msg.Method == "clipboard.set" {
+		src = msg.Params
+	}
+	var p struct {
+		Text string `json:"text"`
+	}
+	_ = json.Unmarshal(src, &p)
+	c.s.d.Log.Info("pano aktarımı", "method", msg.Method, "chars", utf8.RuneCountInString(p.Text), "by", c.requesterName())
+	return res, nil
 }
 
 // logAppAction açılan uygulamanın kimliğini yazar; pencerenin yalnız kapatıldığı yazılır.

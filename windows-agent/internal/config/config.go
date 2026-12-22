@@ -35,13 +35,16 @@ type Config struct {
 	// AllowSas: kumanda uzaktan Ctrl+Alt+Del gönderebilir (ADR-0035). Varsayılan kapalı;
 	// yalnız PC'den değişir.
 	AllowSas bool `json:"allowSas"`
+	// AllowClipboard: kumandalar pano metnini okuyup yazabilir (ADR-0038). Varsayılan açık;
+	// yalnız PC'den değişir.
+	AllowClipboard bool `json:"allowClipboard"`
 	// SasPolicyTouched: SoftwareSASGeneration ilkesindeki biti ajan açtı (geri alınacak).
 	SasPolicyTouched bool `json:"sasPolicyTouched"`
 }
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
 func Load(path string) (Config, error) {
-	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword}
+	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, AllowClipboard: true}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return c, nil
@@ -75,6 +78,7 @@ type Settings struct {
 	hidden bool
 	sas    bool
 	sasPol bool
+	clip   bool
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -84,7 +88,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -138,6 +142,14 @@ func (s *Settings) SasTouched() bool { return s.boolean(&s.sasPol) }
 // SetSasTouched işareti kaydeder.
 func (s *Settings) SetSasTouched(v bool) error {
 	return s.setBoolean("sasPolicyTouched", &s.sasPol, v)
+}
+
+// AllowClipboard, pano paylaşımı iznidir.
+func (s *Settings) AllowClipboard() bool { return s.boolean(&s.clip) }
+
+// SetAllowClipboard izni kaydeder.
+func (s *Settings) SetAllowClipboard(v bool) error {
+	return s.setBoolean("allowClipboard", &s.clip, v)
 }
 
 func (s *Settings) boolean(f *bool) bool {

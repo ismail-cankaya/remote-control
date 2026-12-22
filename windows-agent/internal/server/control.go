@@ -50,6 +50,9 @@ type ControlDeps struct {
 	FS    *fsops.FS
 	Files http.Handler
 
+	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
+	AllowClipboard func() bool
+
 	// Faz 5: ekran yayını (screen.*). nil ya da FFmpeg yoksa screen.view/control "unsupported".
 	Screen ScreenService
 }

@@ -45,6 +45,7 @@
   internal/session/    # konsol oturumu izleme, rc-session başlatma/yeniden başlatma
   internal/helper/     # rc-session'ın metot işleyicileri ve Windows uygulamaları (Core Audio, SendInput)
   internal/apps/       # yüklü uygulama ve oyunlar: Başlat menüsü/Store, Steam, Epic; katalog, açma, simge (Faz 10)
+  internal/clipboard/  # oturum panosu: düz metin okuma ve yazma, hassas işaretleri (Faz 11)
   internal/winlist/    # açık pencereler: liste, öne getirme, kapatma (Faz 10)
   internal/shellcom/   # kabuk COM çağrıları için küçük yardımcılar
   internal/fsops/      # dosya işlemleri: yol denetimi (yasak/salt okunur/izinli kökler, bağlar), liste, klasör, ad değiştirme, kalıcı silme, kökler
@@ -281,6 +282,12 @@
 - `helper.Run(ctx, pipe, h, checkServer)`: `ipc.Dial` + `Serve`; boru kapanınca döner.
 - `rc-session --pipe <ad>`: ad önekini denetler (yoksa çıkış 2), log `%LOCALAPPDATA%\RemoteControl\session.log`, sunucu denetimi `ipc.ServerInSession0`; servis boruyu kapatınca çıkış 0.
 
+### `internal/clipboard` — pano (Faz 11, ADR-0038)
+- `Manager.Get(allowSensitive)` ve `Set(text, sensitive)`: en çok 128 KiB düz metin; satır sonu ağda `\n`, panoda `\r\n`. İşler tek sıradadır; panonun sahibi yanıt vermezse 3 sn sonra `ErrBusy` döner ve yenileri birikmez. Pano başka programda açıksa ~1 sn denenir.
+- **Hassas içerik:** `ExcludeClipboardContentFromMonitorProcessing` ya da `CanIncludeInClipboardHistory`/`CanUploadToCloudClipboard` = 0. İzinsiz okunmaz; yazarken üçü de konur.
+- `helper.WithClipboard` metotları yardımcıda işler. İzni (`allowClipboard`, varsayılan açık) servis denetler; değişince yetenekler yayılır. Metin günlüğe yazılmaz, yalnız yön ve karakter sayısı yazılır.
+- Wine'da canlı denendi (`RC_LIVE_WINDOWS=1`, `go test ./internal/clipboard -run Canlı`; panoyu değiştirir). **Denenmedi (gerçek Windows):** diğer programlarla alışveriş, parola yöneticisi, Win+V geçmişi, yönetici programı, kilitli ekran.
+
 ### `internal/apps`, `internal/winlist` — uygulamalar ve pencereler (Faz 10, ADR-0037)
 - **Kaynaklar:** `StartMenu` (`shell:AppsFolder`, `IShellItem2`), `Steam` (`libraryfolders.vdf` + `appmanifest_*.acf`; yarım kurulum, Proton ve Redistributables elenir), `Epic` (`Manifests\*.item`; eklenti ve yarım kurulum elenir). `Sources()` bu PC'ninkileri döner. `Merge` mağaza kaydını Başlat menüsü kısayoluna tercih eder, kaldırma/yardım/belge kısayollarını atar, 2000 kayıt ve ~900 KiB ile sınırlar.
 - **`Catalog`:** arka planda tek tarama; çağıran beklemez (`ready: false`). 5 dk'dan eski liste yeniden taranır. Kaynak başına hata yalnız o kaynağı düşürür; 30 sn takılan kaynak bitene kadar yeniden başlatılmaz. `ForWindow` pencereyi uygulamayla eşler (AUMID → oyun klasörü → tek uygulamaya giden `.exe`).
@@ -354,3 +361,5 @@
 | 2026-12-22 | Faz 10 / Task 4 | Yeni `internal/winlist`: görev çubuğu pencereleri, kimlik denetimi, öne getirme (`foregroundMethods`, gerçek Windows'ta denenmedi), `WM_CLOSE`; canlı test `RC_LIVE_WINDOWS=1` |
 | 2026-12-22 | Faz 10 / Task 5 | `helper.WithApps`, `WindowsApps`; serviste `app.*`/`window.*` metotları ve `app.launch`, `window.control` yetenekleri; yardımcı hatasının `data`'sı kumandaya iletilir |
 | 2026-12-22 | Faz 10 / inceleme | Okunamayan kaynağın son listesi korunur; açık sorusu olan pencereye ikinci `WM_CLOSE` gönderilmez; `shellcom.AllowForeground`; pencere listesinde tek sıra |
+| 2026-12-22 | Faz 11 / Task 2 | Yeni `internal/clipboard`; `helper.WithClipboard`, `rc-session` bağlantısı |
+| 2026-12-22 | Faz 11 / Task 3 | `clipboard.get`/`set`, `clipboard.read`/`write` yetenekleri, `allowClipboard` ayarı; ayar değişince `device.capabilitiesChanged` |

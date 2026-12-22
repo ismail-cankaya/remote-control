@@ -109,6 +109,7 @@ func newPCEnvWith(t *testing.T, withHelper bool, extra func(*ControlDeps)) *pcEn
 		d.SysInfo = sysinfo.NewCollector("Windows test")
 		d.Processes = process.NewManager(nil)
 		d.Session = pe.sess
+		d.AllowClipboard = func() bool { return true }
 		if extra != nil {
 			extra(d)
 		}
@@ -133,6 +134,7 @@ var pcMethods = []string{
 	"power.hibernate", "power.logoff", "power.lock", "system.info", "process.list", "process.kill",
 	"audio.get", "audio.set", "audio.mute", "audio.mediaKey",
 	"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close",
+	"clipboard.get", "clipboard.set",
 }
 
 func TestNewMethodsRequirePairing(t *testing.T) {
@@ -169,6 +171,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"system.info": "available", "process.list": "available", "process.kill": "available",
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"app.launch": "no_session", "window.control": "no_session",
+		"clipboard.read": "no_session", "clipboard.write": "no_session",
 		"fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 		"screen.view": "unsupported", "screen.control": "unsupported",
 	}
@@ -317,7 +320,7 @@ func TestAudioWithoutHelperUnavailable(t *testing.T) {
 	pe := newPCEnv(t, false)
 	c := pe.paired()
 	for _, m := range []string{"audio.get", "audio.set", "audio.mute", "audio.mediaKey", "power.lock", "power.logoff",
-		"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close"} {
+		"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close", "clipboard.get", "clipboard.set"} {
 		if e := errorOf(t, c.call(m, map[string]any{})); e.Code != protocol.CodeUnavailable {
 			t.Errorf("%s: %s", m, e.Code)
 		}

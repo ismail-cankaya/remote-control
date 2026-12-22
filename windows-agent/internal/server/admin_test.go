@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -227,6 +228,13 @@ type fakeSettings struct {
 	hidden bool
 	sas    bool
 	sasErr error
+	noClip atomic.Bool
+}
+
+func (f *fakeSettings) AllowClipboard() bool { return !f.noClip.Load() }
+func (f *fakeSettings) SetAllowClipboard(v bool) error {
+	f.noClip.Store(!v)
+	return nil
 }
 
 func (f *fakeSettings) AllowSas() bool { return f.sas }
@@ -308,7 +316,7 @@ func TestAdminSettingsInvalid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}, {"allowSas": 1}} {
+	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}, {"allowSas": 1}, {"allowClipboard": "hayır"}} {
 		if e := errorOf(t, c.call("admin.settings.set", p)); e.Code != protocol.CodeInvalidParams {
 			t.Errorf("%v: %s", p, e.Code)
 		}

@@ -44,6 +44,8 @@ type SettingsStore interface {
 	SetAllowHiddenIndicator(v bool) error
 	AllowSas() bool
 	SetAllowSas(v bool) error // Windows ilkesini de değiştirir (sas.SetAllow)
+	AllowClipboard() bool
+	SetAllowClipboard(v bool) error
 }
 
 // AdminServer, yalnız 127.0.0.1'e bağlanması gereken yönetim kanalıdır.
@@ -180,12 +182,13 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 				ElevationMethod      *string `json:"elevationMethod"`
 				AllowHiddenIndicator *bool   `json:"allowHiddenIndicator"`
 				AllowSas             *bool   `json:"allowSas"`
+				AllowClipboard       *bool   `json:"allowClipboard"`
 			}
 			if err := decodeParams(msg.Params, &p); err != nil {
 				return nil, err
 			}
-			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil {
-				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod, allowHiddenIndicator ya da allowSas gerekli")
+			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil && p.AllowClipboard == nil {
+				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod, allowHiddenIndicator, allowSas ya da allowClipboard gerekli")
 			}
 			if p.ElevationMethod != nil && *p.ElevationMethod != "password" && *p.ElevationMethod != "prompt" {
 				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod password ya da prompt olmalı")
@@ -211,11 +214,20 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 				}
 				a.d.Log.Info("uzaktan Ctrl+Alt+Del izni değişti", "allow", *p.AllowSas)
 			}
+			if p.AllowClipboard != nil {
+				if err := a.d.Settings.SetAllowClipboard(*p.AllowClipboard); err != nil {
+					a.d.Log.Error("ayar kaydedilemedi", "err", err)
+					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+				}
+				a.d.Log.Info("pano paylaşımı izni değişti", "allow", *p.AllowClipboard)
+				a.d.Control.broadcastCapabilities()
+			}
 		}
 		return map[string]any{
 			"elevationMethod":      a.d.Settings.ElevationMethod(),
 			"allowHiddenIndicator": a.d.Settings.AllowHiddenIndicator(),
 			"allowSas":             a.d.Settings.AllowSas(),
+			"allowClipboard":       a.d.Settings.AllowClipboard(),
 			"deviceId":             a.d.ID.DeviceID,
 			"port":                 a.d.Port,
 			"appVersion":           version.Version,

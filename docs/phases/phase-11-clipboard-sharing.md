@@ -71,13 +71,13 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 
 ### Task 2: Windows panosu
 **Files:** Create `windows-agent/internal/clipboard/` (`text.go`, `clipboard_windows.go`) ve testleri; Modify `internal/helper/`, `cmd/rc-session`
-- [ ] **Step 1:** Kırmızı testler: satır sonu çevirisi, bozuk UTF-16, sınır; üç hassas işaretin her biri; pano meşgulken kısa aralıklarla en çok 1 sn deneme, sonra `busy`; aynı anda tek pano işi ve süre sınırı (yanıtsız program metni geç üretirse yardımcı takılmaz).
-- [ ] **Step 2:** Uygulama: `CF_UNICODETEXT` okuma ve yazma kilitli bir iş parçacığında. Commit `feat(windows-agent): pano okuma ve yazma`
+- [x] **Step 1:** Kırmızı testler: satır sonu çevirisi, bozuk UTF-16, sınır; üç hassas işaretin her biri; pano meşgulken kısa aralıklarla en çok 1 sn deneme, sonra `busy`; aynı anda tek pano işi ve süre sınırı (yanıtsız program metni geç üretirse yardımcı takılmaz).
+- [x] **Step 2:** Uygulama: `CF_UNICODETEXT` okuma ve yazma kilitli bir iş parçacığında. Commit `feat(windows-agent): pano okuma ve yazma`
 
 ### Task 3: Windows servisi ve anahtar
 **Files:** Modify `internal/server/{pc,admin}.go`, `internal/config/config.go` ve testleri
-- [ ] **Step 1:** Kırmızı testler: eşleşmemiş bağlantı; oturum yok; anahtar kapalı (get ve set); anahtar değişince olay; eski `config.json`'da alan yoksa açık; günlükte metin yok.
-- [ ] **Step 2:** Uygulama. Commit `feat(windows-agent): clipboard metotları ve pano izni`
+- [x] **Step 1:** Kırmızı testler: eşleşmemiş bağlantı; oturum yok; anahtar kapalı (get ve set); anahtar değişince olay; eski `config.json`'da alan yoksa açık; günlükte metin yok.
+- [x] **Step 2:** Uygulama. Commit `feat(windows-agent): clipboard metotları ve pano izni`
 
 ### Task 4: Android ajanı
 **Files:** Modify `agent-core` (`DeviceRouter`, `Capabilities`, `Platform`, `AdminApi`, sahte platform), `app` (`AndroidPlatform`, `AgentPrefs`); Test `agent-core` ve `app`
