@@ -91,8 +91,8 @@ Kesin hâli: `protocol/README.md` §5.14.
 
 ### Task 5: Windows uyarısı ve bildirim alanı simgesi
 **Files:** Create `desktop-app/windows/runner/tray.{h,cpp}` ve testi; Modify `flutter_window.cpp`, `main.cpp`; Create `desktop-app/lib/tray_windows.dart`
-- [ ] **Step 1:** Simge, menü (**Aç**, **Çıkış**), uyarı, tıklama; Gezgin yeniden başlayınca simge geri gelir; pencereyi kapatma yalnız yansıtma açıkken gizler; ikinci kez açılınca var olan pencere öne gelir; **Windows açılınca başlat**.
-- [ ] **Step 2:** Uzun metin yarım karakter bırakmadan kesilir; testler Wine'da. Commit `feat(desktop-app): bildirim alanı simgesi ve uyarı`
+- [x] **Step 1:** Simge, menü (**Aç**, **Çıkış**), uyarı, tıklama; Gezgin yeniden başlayınca simge geri gelir; pencereyi kapatma yalnız yansıtma açıkken gizler; ikinci kez açılınca var olan pencere öne gelir; **Windows açılınca başlat**.
+- [x] **Step 2:** Uzun metin yarım karakter bırakmadan kesilir; testler Wine'da. Commit `feat(desktop-app): bildirim alanı simgesi ve uyarı`
 
 ### Task 6: Arayüz
 **Files:** Create `rc_ui/lib/src/screens/device/notifications_page.dart`; Modify `device_sections.dart`, genel bakış, ayarlar, ARB
@@ -100,7 +100,7 @@ Kesin hâli: `protocol/README.md` §5.14.
 - [x] **Step 2:** Uygulama; a11y, büyük yazı ve görsel testlere eklenir. Commit `feat(rc_ui): Bildirimler bölümü`
 
 ### Task 7: Kılavuz, doğrulama ve inceleme
-- [ ] **Step 1:** `docs/user-guide.md`; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-12): bildirim kılavuzu ve doğrulama`
+- [x] **Step 1:** `docs/user-guide.md`; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-12): bildirim kılavuzu ve doğrulama`
 - [ ] **Step 2:** Bağımsız inceleme; bulgular testle düzeltilir.
 
 ### Task 8: Gerçek cihazda deneme (kullanıcının PC'si ve telefonu gerekir)

@@ -17,6 +17,9 @@ abstract class DesktopTray {
 
   Stream<String> get clicks;
 
+  /// Pencere kapatılıp saat yanına indi.
+  Stream<void> get hidden;
+
   /// Windows açılınca gizli başlasın mı.
   Future<bool> autoStart();
   Future<void> setAutoStart(bool on);

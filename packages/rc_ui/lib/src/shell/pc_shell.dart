@@ -39,16 +39,23 @@ class PcShell extends ConsumerStatefulWidget {
 
 class _PcShellState extends ConsumerState<PcShell> {
   var _narrow = false;
+  ProviderSubscription<void>? _mirror;
 
   @override
   void initState() {
     super.initState();
+    // Kabuk durdukça yaşar. `ref.watch` değil: üstte tam sayfa varken durdurulurdu.
+    _mirror = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).listen(notificationMirrorProvider, (_, _) {});
     // Odak nerede olursa olsun çalışır; üstte pencere ya da uzak ekran varken karışmaz.
     HardwareKeyboard.instance.addHandler(_onKey);
   }
 
   @override
   void dispose() {
+    _mirror?.close();
     HardwareKeyboard.instance.removeHandler(_onKey);
     super.dispose();
   }
@@ -94,8 +101,6 @@ class _PcShellState extends ConsumerState<PcShell> {
       navProvider.select((n) => (n.page, n.deviceId, n.menuOpen)),
     );
     final pinned = ref.watch(appPrefsProvider.select((p) => p.sideMenuOpen));
-    // Bildirim yansıtma kabuk durdukça yaşar; pencere gizliyken de.
-    ref.watch(notificationMirrorProvider);
     final size = MediaQuery.sizeOf(context);
     _narrow = size.width < kNarrowPc;
     final open = _narrow ? overlay : pinned;

@@ -18,6 +18,9 @@ namespace {
 constexpr UINT kLogExportDoneMessage = WM_APP + 40;
 // Pano işi bitti; sonuç clipboard_job_'dadır.
 constexpr UINT kClipboardDoneMessage = WM_APP + 41;
+// Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
+constexpr UINT_PTR kHiddenStartTimer = 1;
+constexpr UINT kHiddenStartMs = 30000;
 
 std::wstring WideFromUtf8(const std::string& text) {
   if (text.empty()) return L"";
@@ -33,8 +36,9 @@ std::wstring WideFromUtf8(const std::string& text) {
 
 }  // namespace
 
-FlutterWindow::FlutterWindow(const flutter::DartProject& project)
-    : project_(project) {}
+FlutterWindow::FlutterWindow(const flutter::DartProject& project,
+                             bool start_hidden)
+    : project_(project), hidden_(start_hidden) {}
 
 FlutterWindow::~FlutterWindow() {}
 
@@ -74,8 +78,29 @@ bool FlutterWindow::OnCreate() {
         OnClipboardCall(call, std::move(result));
       });
 
+  tray_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "rc/tray",
+          &flutter::StandardMethodCodec::GetInstance());
+  tray_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        OnTrayCall(call, std::move(result));
+      });
+  tray_.Create({
+      [this] { OpenWindow(); },
+      [this] {
+        // Simge kalkınca WM_CLOSE pencereyi gizlemez, uygulamayı bitirir.
+        tray_.SetActive(false);
+        ::PostMessageW(GetHandle(), WM_CLOSE, 0, 0);
+      },
+      [this](const std::string& tag) { SendTray("clicked", tag); },
+  });
+  if (hidden_) {
+    ::SetTimer(GetHandle(), kHiddenStartTimer, kHiddenStartMs, nullptr);
+  }
+
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
-    this->Show();
+    if (!hidden_) this->Show();
   });
 
   // Flutter can complete the first frame before the "show window" callback is
@@ -84,6 +109,65 @@ bool FlutterWindow::OnCreate() {
   flutter_controller_->ForceRedraw();
 
   return true;
+}
+
+void FlutterWindow::OpenWindow() {
+  const HWND window = GetHandle();
+  if (window == nullptr) return;
+  hidden_ = false;
+  ::KillTimer(window, kHiddenStartTimer);
+  // SW_SHOW: ekranı kaplayan pencere öyle geri gelir.
+  ::ShowWindow(window, ::IsIconic(window) ? SW_RESTORE : SW_SHOW);
+  ::SetForegroundWindow(window);
+}
+
+void FlutterWindow::SendTray(const char* method, const std::string& tag) {
+  if (!tray_channel_) return;
+  tray_channel_->InvokeMethod(method,
+                              std::make_unique<flutter::EncodableValue>(tag));
+}
+
+void FlutterWindow::OnTrayCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  using flutter::EncodableMap;
+  using flutter::EncodableValue;
+  const auto* args = std::get_if<EncodableMap>(call.arguments());
+  const auto arg = [args](const char* name) -> const EncodableValue* {
+    if (args == nullptr) return nullptr;
+    const auto it = args->find(EncodableValue(name));
+    return it == args->end() ? nullptr : &it->second;
+  };
+  const auto text = [&arg](const char* name) -> std::string {
+    const EncodableValue* v = arg(name);
+    const auto* s = v == nullptr ? nullptr : std::get_if<std::string>(v);
+    return s == nullptr ? std::string() : *s;
+  };
+  const EncodableValue* on_value = arg("on");
+  const bool* on = on_value == nullptr ? nullptr : std::get_if<bool>(on_value);
+
+  if (call.method_name() == "setActive" && on != nullptr) {
+    tray_.SetActive(*on);
+    if (*on) {
+      ::KillTimer(GetHandle(), kHiddenStartTimer);
+    } else if (hidden_) {
+      OpenWindow();
+    }
+    result->Success();
+  } else if (call.method_name() == "notify") {
+    result->Success(EncodableValue(tray_.Notify(
+        WideFromUtf8(text("title")), WideFromUtf8(text("body")), text("tag"))));
+  } else if (call.method_name() == "autoStart") {
+    result->Success(EncodableValue(AutoStartEnabled()));
+  } else if (call.method_name() == "setAutoStart" && on != nullptr) {
+    if (SetAutoStart(*on)) {
+      result->Success();
+    } else {
+      result->Error("failed");
+    }
+  } else {
+    result->NotImplemented();
+  }
 }
 
 void FlutterWindow::OnShellCall(
@@ -235,6 +319,8 @@ void FlutterWindow::OnDestroy() {
   shell_channel_ = nullptr;
   clipboard_result_ = nullptr;
   clipboard_channel_ = nullptr;
+  tray_channel_ = nullptr;
+  tray_.Destroy();
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
   }
@@ -250,6 +336,28 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_ACTIVATE:
       if (LOWORD(wparam) == WA_INACTIVE) DeactivateCapture();
       break;
+    case WM_CLOSE:
+      if (!tray_.active()) break;
+      // Bildirimler sürsün: uygulama kapanmaz, saat yanına iner. Tam ekran önce biter; sonradan
+      // bitirilirse pencere yeniden görünürdü.
+      SetFullscreen(false);
+      hidden_ = true;
+      ::ShowWindow(hwnd, SW_HIDE);
+      SendTray("hidden", "");
+      return 0;
+    case WM_ENDSESSION:
+      if (wparam == FALSE) break;
+      tray_.SetActive(false);
+      // Kurulum programı dosyaları değiştirebilsin diye kapanmamızı istiyor.
+      if ((lparam & ENDSESSION_CLOSEAPP) != 0) {
+        ::DestroyWindow(hwnd);
+        return 0;
+      }
+      break;
+    case WM_TIMER:
+      if (wparam != kHiddenStartTimer) break;
+      OpenWindow();
+      return 0;
     case kLogExportDoneMessage:
       if (log_export_result_) {
         const auto result = std::move(log_export_result_);

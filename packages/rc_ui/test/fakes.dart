@@ -301,6 +301,9 @@ class FakeTray implements DesktopTray {
   }) async => shown.add((title, body, tag));
   @override
   Stream<String> get clicks => clicks_.stream;
+  final hidden_ = StreamController<void>.broadcast();
+  @override
+  Stream<void> get hidden => hidden_.stream;
   @override
   Future<bool> autoStart() async => auto;
   @override

@@ -13,6 +13,7 @@ add_executable(${BINARY_NAME} WIN32
   "keyboard_hook.cpp"
   "log_export.cpp"
   "main.cpp"
+  "tray.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
@@ -73,3 +74,14 @@ add_executable(clipboard_test EXCLUDE_FROM_ALL
 apply_standard_settings(clipboard_test)
 target_compile_options(clipboard_test PRIVATE /utf-8)
 target_compile_definitions(clipboard_test PRIVATE "NOMINMAX")
+
+# Bildirim alanı testleri; yalnız istenince derlenir (`canli` argümanı görev çubuğuna kısa süre
+# simge ekler):
+# cmake --build build/windows/x64 --config Release --target tray_test
+add_executable(tray_test EXCLUDE_FROM_ALL
+  "tray.cpp"
+  "test/tray_test.cpp"
+)
+apply_standard_settings(tray_test)
+target_compile_options(tray_test PRIVATE /utf-8)
+target_compile_definitions(tray_test PRIVATE "NOMINMAX")

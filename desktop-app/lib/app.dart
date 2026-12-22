@@ -4,6 +4,7 @@ import 'package:rc_ui/rc_ui.dart';
 import 'admin_gateway.dart';
 import 'desktop_shell_windows.dart';
 import 'download_sink_windows.dart';
+import 'tray_windows.dart';
 
 /// Uygulamaya özgü bağımlılıklar (main.dart `ProviderScope`'a verir).
 final desktopOverrides = [
@@ -14,6 +15,7 @@ final desktopOverrides = [
   ),
   desktopAdminGateway,
   desktopShellProvider.overrideWith((_) => WindowsDesktopShell()),
+  desktopTrayProvider.overrideWith((_) => WindowsTray()),
 ];
 
 /// Windows kumanda uygulamasının kökü: tema, Türkçe yerelleştirme, yan menülü kabuk.

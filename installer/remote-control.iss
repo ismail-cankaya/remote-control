@@ -198,6 +198,9 @@ var
 begin
   if CurUninstallStep = usUninstall then
   begin
+    // Uygulama penceresi kapalıyken de saat yanında çalışıyor olabilir (ADR-0039).
+    Exec(ExpandConstant('{app}\app\rc_desktop.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'RemoteControl');
     Code := RunService(ExpandConstant('{app}\rc-service.exe'), 'uninstall');
     if (Code <> 0) and (Code <> 3) then
       SuppressibleMsgBox('Servis kaldırılamadı. ' + ServiceMessage(Code), mbError, MB_OK, IDOK);

@@ -43,6 +43,14 @@
 
 ### `windows/runner/clipboard.{h,cpp}` (Faz 11)
 - Bu PC'nin panosu: `ReadClipboardText(allow_sensitive)`, `WriteClipboardText(text, sensitive)`. Kurallar `windows-agent/internal/clipboard` ile aynıdır. `flutter_window.cpp` `rc/clipboard` kanalını ayrı iş parçacığında, aynı anda tek iş olarak yürütür.
+
+### Bildirim alanı simgesi ve uyarı (`runner/tray.{h,cpp}`, `lib/tray_windows.dart`, Faz 12, ADR-0039)
+
+- `Tray`: kendi gizli üst düzey penceresi (`RemoteControlTray`), simge, **Aç**/**Çıkış** menüsü, uyarı (`NIIF_RESPECT_QUIET_TIME`: Rahatsız Etmeyin açıkken çıkmaz). `TaskbarCreated` gelince ve ekleme başarısızsa 2 sn'de bir simge yeniden eklenir. Uzun metin `CutText` ile vekil çift bölünmeden kesilir.
+- **Kapatma:** simge açıkken `WM_CLOSE` tam ekranı bitirip pencereyi gizler ve Dart'a `hidden` der (izlenen ekran yayını durur); simge yokken uygulama biter. Kurulum programının kapatma isteği (`WM_ENDSESSION` + `ENDSESSION_CLOSEAPP`) uygulamayı bitirir.
+- **Tek uygulama:** `ClaimSingleInstance` — ikinci kez açılan uygulama var olanın penceresini öne getirip çıkar; `--quit` (kaldırma programı) var olanı kapatır.
+- **Windows açılınca başlat:** `HKCU\…\Run\RemoteControl` = `"<exe>" --hidden`. Gizli açılışta pencere, yansıtma kapalıysa ya da Dart 30 sn içinde simgeyi açmazsa görünür.
+- `rc/tray` kanalı: `setActive {on}`, `notify {title, body, tag}`, `autoStart`, `setAutoStart {on}`; Dart'a `clicked` (etiket: telefonun `deviceId`'si) ve `hidden`. Test: `tray_test` hedefi (`canli` argümanı görev çubuğunu kullanır).
 - Test hedefi `clipboard_test` (`canli` argümanı panoyu değiştirir). Bulutta MinGW ile derlendi ve Wine'da geçti; `flutter build windows` ile derleme ve gerçek Windows **denenmedi**.
 
 ### `windows/runner/main.cpp`
@@ -78,3 +86,4 @@
 | 2026-12-22 | Faz 11 / Task 5 | Yerel pano: `LocalClipboard` ve `rc/clipboard` kanalı |
 | 2026-12-22 | Faz 11 / Task 6 | `RcAdminGateway.setAllowClipboard` |
 | 2026-12-22 | Faz 11 / inceleme | Pano sonucu ortak nesnede (`ClipboardJob`), ileti veri taşımaz; geç kalan yazma yapılmaz |
+| 2026-12-22 | Faz 12 / Task 5 | `runner/tray.{h,cpp}`, `WindowsTray`; tek uygulama, `--hidden`, `--quit`; pencere kapanınca saat yanına iner; kaldırma programı çalışan uygulamayı kapatır |

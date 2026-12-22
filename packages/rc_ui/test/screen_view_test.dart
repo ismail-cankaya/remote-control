@@ -37,6 +37,7 @@ void main() {
     AdminGateway? admin,
     AppPrefs prefs = const AppPrefs(),
     FakePrefsStore? prefsStore,
+    FakeTray? tray,
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
@@ -52,13 +53,14 @@ void main() {
         admin: admin,
         prefs: prefs,
         prefsStore: prefsStore,
+        tray: tray,
       ),
     );
     await settle(t);
   }
 
-  Future<void> startStream(WidgetTester t) async {
-    await openPanel(t);
+  Future<void> startStream(WidgetTester t, {FakeTray? tray}) async {
+    await openPanel(t, tray: tray);
     await t.tap(find.text('Ekran'));
     await settle(t);
     await t.tap(find.text('Yayını başlat'));
@@ -426,6 +428,15 @@ void main() {
     expect(session.screenCalls.last, 'stop');
     expect(peer.sentJson.last, {'t': 'releaseAll'});
     expect(find.text('Yayın durduruldu'), findsOneWidget);
+  });
+
+  testWidgets('pencere saat yanına inince yayın durur', (t) async {
+    final tray = FakeTray();
+    await startStream(t, tray: tray);
+    expect(session.screenCalls.last, isNot('stop'));
+    tray.hidden_.add(null);
+    await settle(t);
+    expect(session.screenCalls.last, 'stop');
   });
 
   testWidgets('app paused stops stream and releases keys', (t) async {

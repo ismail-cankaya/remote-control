@@ -195,3 +195,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Faz 11 / inceleme | Android hedefinde Pano kutusu ne yapılacağını yazar |
 | 2026-12-22 | Faz 12 / Task 4 | `notification_mirror.dart`, `desktop_tray.dart`; `AppPrefs.mirrorDevices`/`hideNotificationContent`; `AgentSession` bildirim metotları |
 | 2026-12-22 | Faz 12 / Task 6 | `NotificationsPage`, `DeviceSection.notifications` (yalnız PC), bildirim ayarları |
+| 2026-12-22 | Faz 12 / Task 5 | Pencere saat yanına inince ekran yayını durur (`DesktopTray.hidden`); yansıtma üstte tam sayfa varken de sürer |

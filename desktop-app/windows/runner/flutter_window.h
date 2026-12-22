@@ -12,13 +12,16 @@
 
 #include "clipboard.h"
 #include "keyboard_hook.h"
+#include "tray.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
 class FlutterWindow : public Win32Window {
  public:
   // Creates a new FlutterWindow hosting a Flutter view running |project|.
-  explicit FlutterWindow(const flutter::DartProject& project);
+  // |start_hidden|: "Windows açılınca başlat"; pencere yansıtma açıksa görünmez.
+  explicit FlutterWindow(const flutter::DartProject& project,
+                         bool start_hidden = false);
   virtual ~FlutterWindow();
 
  protected:
@@ -48,6 +51,19 @@ class FlutterWindow : public Win32Window {
   void OnClipboardCall(
       const flutter::MethodCall<flutter::EncodableValue>& call,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+
+  // `rc/tray` kanalı (rc_ui DesktopTray, ADR-0039).
+  void OnTrayCall(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  void OpenWindow();
+  void SendTray(const char* method, const std::string& tag);
+
+  Tray tray_;
+  // Pencere gizli (gizli açıldı ya da kapatılıp saat yanına indi).
+  bool hidden_;
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      tray_channel_;
 
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       shell_channel_;

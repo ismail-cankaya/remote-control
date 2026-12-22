@@ -189,6 +189,43 @@ void main() {
     await t.pump(kAlertGap);
   });
 
+  testWidgets('üstte tam sayfa varken de çalışır', (t) async {
+    final s1 = phone();
+    final s2 = phone();
+    final gw = FakeGateway(sessions: [s1, s2]);
+    await open(t, gw);
+    t
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute<void>(builder: (_) => const HelpPage()));
+    await settle(t);
+    s1.drop();
+    await t.pump();
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    await t.pump();
+    expect(gw.openCalls, 2);
+    s2.post(note('1'));
+    await t.pump();
+    expect(tray.shown, hasLength(1));
+    await t.pump(kAlertGap);
+  });
+
+  testWidgets('gizli açılış: pencere hiç görünmeden bağlanır', (t) async {
+    for (final x in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+      t.binding.handleAppLifecycleStateChanged(x);
+    }
+    final s = phone();
+    await open(t, FakeGateway(sessions: [s]));
+    expect(tray.active, [true]);
+    s.post(note('1'));
+    await t.pump();
+    expect(tray.shown, hasLength(1));
+    for (final x in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      t.binding.handleAppLifecycleStateChanged(x);
+    }
+    await t.pump(kAlertGap);
+  });
+
   testWidgets('ilk açılış hatası denenir; kalıcı hata denenmez', (t) async {
     final s = phone();
     final gw = FakeGateway(

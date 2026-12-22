@@ -1,0 +1,268 @@
+#include "tray.h"
+
+#include <strsafe.h>
+#include <windowsx.h>
+
+#include <utility>
+
+#include "resource.h"
+
+namespace {
+
+constexpr wchar_t kClassName[] = L"RemoteControlTray";
+constexpr wchar_t kMutexName[] = L"Local\\RemoteControlDesktop";
+constexpr wchar_t kRunKey[] =
+    L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+constexpr wchar_t kAppName[] = L"Uzaktan Kontrol";
+
+constexpr UINT kIconMessage = WM_APP + 1;
+constexpr UINT kOpenMessage = WM_APP + 2;  // ikinci kez açıldı
+constexpr UINT kQuitMessage = WM_APP + 3;  // --quit
+constexpr UINT kIconId = 1;
+constexpr UINT_PTR kRetryTimer = 1;
+constexpr UINT kRetryMs = 2000;
+constexpr UINT kMenuOpen = 1;
+constexpr UINT kMenuQuit = 2;
+
+HICON LoadAppIcon(int width_metric, int height_metric) {
+  return static_cast<HICON>(::LoadImageW(
+      ::GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+      ::GetSystemMetrics(width_metric), ::GetSystemMetrics(height_metric), 0));
+}
+
+std::wstring AutoStartCommand() {
+  std::wstring path(MAX_PATH, L'\0');
+  for (;;) {
+    const DWORD n = ::GetModuleFileNameW(nullptr, path.data(),
+                                         static_cast<DWORD>(path.size()));
+    if (n == 0) return L"";
+    if (n < path.size()) {
+      path.resize(n);
+      return L"\"" + path + L"\" --hidden";
+    }
+    path.resize(path.size() * 2);
+  }
+}
+
+}  // namespace
+
+Tray::~Tray() { Destroy(); }
+
+bool Tray::Create(Events events) {
+  events_ = std::move(events);
+  // Gezgin yeniden başlayınca bütün üst düzey pencerelere gönderilir.
+  taskbar_created_ = ::RegisterWindowMessageW(L"TaskbarCreated");
+  WNDCLASSW wc{};
+  wc.lpfnWndProc = WndProc;
+  wc.hInstance = ::GetModuleHandleW(nullptr);
+  wc.lpszClassName = kClassName;
+  ::RegisterClassW(&wc);
+  ::CreateWindowExW(0, kClassName, L"", WS_POPUP, 0, 0, 0, 0, nullptr, nullptr,
+                    wc.hInstance, this);
+  if (window_ == nullptr) return false;
+  small_icon_ = LoadAppIcon(SM_CXSMICON, SM_CYSMICON);
+  large_icon_ = LoadAppIcon(SM_CXICON, SM_CYICON);
+  return true;
+}
+
+void Tray::Destroy() {
+  SetActive(false);
+  if (window_ != nullptr) ::DestroyWindow(window_);
+  window_ = nullptr;
+  if (small_icon_ != nullptr) ::DestroyIcon(small_icon_);
+  if (large_icon_ != nullptr) ::DestroyIcon(large_icon_);
+  small_icon_ = large_icon_ = nullptr;
+}
+
+NOTIFYICONDATAW Tray::Data() const {
+  NOTIFYICONDATAW d{};
+  d.cbSize = sizeof(d);
+  d.hWnd = window_;
+  d.uID = kIconId;
+  return d;
+}
+
+bool Tray::Add() {
+  NOTIFYICONDATAW d = Data();
+  d.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
+  d.uCallbackMessage = kIconMessage;
+  d.hIcon = small_icon_;
+  ::StringCchCopyW(d.szTip, ARRAYSIZE(d.szTip), kAppName);
+  // Oturum açılırken görev çubuğu geç yanıt verebilir: simge eklenmiş olsa da hata döner.
+  if (!::Shell_NotifyIconW(NIM_ADD, &d) &&
+      !::Shell_NotifyIconW(NIM_MODIFY, &d)) {
+    ::SetTimer(window_, kRetryTimer, kRetryMs, nullptr);
+    return false;
+  }
+  ::KillTimer(window_, kRetryTimer);
+  d.uVersion = NOTIFYICON_VERSION_4;
+  ::Shell_NotifyIconW(NIM_SETVERSION, &d);
+  return true;
+}
+
+void Tray::SetActive(bool on) {
+  if (window_ == nullptr || on == active_) return;
+  active_ = on;
+  if (on) {
+    added_ = Add();
+    return;
+  }
+  ::KillTimer(window_, kRetryTimer);
+  NOTIFYICONDATAW d = Data();
+  ::Shell_NotifyIconW(NIM_DELETE, &d);
+  added_ = false;
+}
+
+bool Tray::Notify(const std::wstring& title, const std::wstring& body,
+                  const std::string& tag) {
+  if (!added_) return false;
+  NOTIFYICONDATAW d = Data();
+  d.uFlags = NIF_INFO;
+  d.dwInfoFlags = NIIF_USER | NIIF_LARGE_ICON | NIIF_RESPECT_QUIET_TIME;
+  d.hBalloonIcon = large_icon_;
+  ::StringCchCopyW(d.szInfoTitle, ARRAYSIZE(d.szInfoTitle),
+                   CutText(title, ARRAYSIZE(d.szInfoTitle) - 1).c_str());
+  // Boş metin uyarıyı göstermek yerine kaldırır.
+  ::StringCchCopyW(
+      d.szInfo, ARRAYSIZE(d.szInfo),
+      body.empty() ? L" " : CutText(body, ARRAYSIZE(d.szInfo) - 1).c_str());
+  if (!::Shell_NotifyIconW(NIM_MODIFY, &d)) return false;
+  tag_ = tag;
+  return true;
+}
+
+void Tray::ShowMenu(int x, int y) {
+  const HMENU menu = ::CreatePopupMenu();
+  if (menu == nullptr) return;
+  ::AppendMenuW(menu, MF_STRING, kMenuOpen, L"A\u00e7");
+  ::AppendMenuW(menu, MF_STRING, kMenuQuit, L"\u00c7\u0131k\u0131\u015f");
+  ::SetMenuDefaultItem(menu, kMenuOpen, FALSE);
+  // Öne alınmazsa başka yere tıklayınca menü kapanmaz.
+  ::SetForegroundWindow(window_);
+  const UINT align = ::GetSystemMetrics(SM_MENUDROPALIGNMENT) != 0
+                         ? TPM_RIGHTALIGN
+                         : TPM_LEFTALIGN;
+  const int picked = ::TrackPopupMenuEx(
+      menu, align | TPM_BOTTOMALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD, x, y,
+      window_, nullptr);
+  ::DestroyMenu(menu);
+  if (window_ != nullptr) ::PostMessageW(window_, WM_NULL, 0, 0);
+  if (picked == static_cast<int>(kMenuOpen) && events_.open) events_.open();
+  if (picked == static_cast<int>(kMenuQuit) && events_.quit) events_.quit();
+}
+
+LRESULT CALLBACK Tray::WndProc(HWND window, UINT message, WPARAM wparam,
+                               LPARAM lparam) noexcept {
+  if (message == WM_NCCREATE) {
+    auto* create = reinterpret_cast<CREATESTRUCTW*>(lparam);
+    auto* self = static_cast<Tray*>(create->lpCreateParams);
+    self->window_ = window;
+    ::SetWindowLongPtrW(window, GWLP_USERDATA,
+                        reinterpret_cast<LONG_PTR>(self));
+  }
+  auto* self =
+      reinterpret_cast<Tray*>(::GetWindowLongPtrW(window, GWLP_USERDATA));
+  if (self == nullptr) return ::DefWindowProcW(window, message, wparam, lparam);
+  return self->Handle(window, message, wparam, lparam);
+}
+
+LRESULT Tray::Handle(HWND window, UINT message, WPARAM wparam,
+                     LPARAM lparam) noexcept {
+  if (message == taskbar_created_ && taskbar_created_ != 0) {
+    if (active_) added_ = Add();
+    return 0;
+  }
+  switch (message) {
+    case kIconMessage:
+      if (!active_) return 0;
+      // NOTIFYICON_VERSION_4: olay LOWORD(lparam), yer wparam.
+      switch (LOWORD(lparam)) {
+        case NIN_SELECT:
+        case NIN_KEYSELECT:
+          if (events_.open) events_.open();
+          break;
+        case WM_CONTEXTMENU:
+          ShowMenu(GET_X_LPARAM(wparam), GET_Y_LPARAM(wparam));
+          break;
+        case NIN_BALLOONUSERCLICK:
+          if (events_.open) events_.open();
+          if (events_.clicked) events_.clicked(tag_);
+          break;
+      }
+      return 0;
+    case kOpenMessage:
+      if (events_.open) events_.open();
+      return 0;
+    case kQuitMessage:
+      if (events_.quit) events_.quit();
+      return 0;
+    case WM_TIMER:
+      if (wparam == kRetryTimer && active_ && !added_) added_ = Add();
+      return 0;
+    case WM_CLOSE:
+      return 0;  // yalnız Destroy() kapatır
+    case WM_NCDESTROY:
+      ::SetWindowLongPtrW(window, GWLP_USERDATA, 0);
+      window_ = nullptr;
+      break;
+  }
+  return ::DefWindowProcW(window, message, wparam, lparam);
+}
+
+bool ClaimSingleInstance(bool quit) {
+  // Tutamaç süreç bitene kadar açık kalır.
+  const HANDLE mutex = ::CreateMutexW(nullptr, FALSE, kMutexName);
+  if (mutex == nullptr) return !quit;
+  // Öteki uygulama açılıyor ya da kapanıyor olabilir: penceresi görünene veya kilidi bırakana
+  // kadar beklenir.
+  for (int i = 0; i < 100; ++i) {
+    const DWORD wait = ::WaitForSingleObject(mutex, 0);
+    if (wait == WAIT_OBJECT_0 || wait == WAIT_ABANDONED) {
+      if (quit) ::ReleaseMutex(mutex);
+      return !quit;
+    }
+    if (const HWND other = ::FindWindowW(kClassName, nullptr)) {
+      DWORD pid = 0;
+      ::GetWindowThreadProcessId(other, &pid);
+      ::AllowSetForegroundWindow(pid);
+      if (!::PostMessageW(other, quit ? kQuitMessage : kOpenMessage, 0, 0)) {
+        return !quit;  // ulaşılamıyor (ör. yönetici olarak açılmış)
+      }
+      // Kaldırma programı dosyalar bırakılsın diye bekler.
+      if (quit) ::WaitForSingleObject(mutex, 5000);
+      return false;
+    }
+    ::Sleep(50);
+  }
+  return !quit;
+}
+
+std::wstring CutText(const std::wstring& text, size_t max) {
+  if (text.size() <= max) return text;
+  if (max == 0) return L"";
+  size_t end = max - 1;
+  if (end > 0 && IS_HIGH_SURROGATE(text[end - 1])) --end;
+  return text.substr(0, end) + L"\u2026";
+}
+
+bool AutoStartEnabled(const wchar_t* name) {
+  wchar_t value[1024];
+  DWORD size = sizeof(value);
+  return ::RegGetValueW(HKEY_CURRENT_USER, kRunKey, name, RRF_RT_REG_SZ,
+                        nullptr, value, &size) == ERROR_SUCCESS &&
+         ::lstrcmpiW(value, AutoStartCommand().c_str()) == 0;
+}
+
+bool SetAutoStart(bool on, const wchar_t* name) {
+  if (!on) {
+    const LSTATUS r = ::RegDeleteKeyValueW(HKEY_CURRENT_USER, kRunKey, name);
+    return r == ERROR_SUCCESS || r == ERROR_FILE_NOT_FOUND;
+  }
+  const std::wstring command = AutoStartCommand();
+  if (command.empty()) return false;
+  return ::RegSetKeyValueW(HKEY_CURRENT_USER, kRunKey, name, REG_SZ,
+                           command.c_str(),
+                           static_cast<DWORD>((command.size() + 1) *
+                                              sizeof(wchar_t))) ==
+         ERROR_SUCCESS;
+}

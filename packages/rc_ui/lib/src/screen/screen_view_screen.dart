@@ -11,6 +11,7 @@ import '../screens/device/clipboard_box.dart';
 import '../screens/error_text.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
+import '../state/desktop_tray.dart';
 import '../state/panel_providers.dart';
 import 'android_side_bar.dart';
 import 'desktop_shell.dart';
@@ -157,6 +158,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         ..add(shell.deactivated.listen((_) => unawaited(_stopCapture())));
       _videoFocus.addListener(_onVideoFocus);
     }
+    // Pencere kapatıldı, uygulama saat yanında sürüyor: yayın görünmeden sürmez.
+    if (ref.read(desktopTrayProvider) case final tray?) {
+      _shellSubs.add(tray.hidden.listen((_) => _onBackground()));
+    }
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _n.start(
         monitor: widget.monitor,
@@ -168,11 +173,13 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.paused) {
-      _sendAll(_touch.cancel());
-      _mods.releaseAll();
-      unawaited(_n.stop(kStopPaused));
-    }
+    if (s == AppLifecycleState.paused) _onBackground();
+  }
+
+  void _onBackground() {
+    _sendAll(_touch.cancel());
+    _mods.releaseAll();
+    unawaited(_n.stop(kStopPaused));
   }
 
   // --- klavye yakalama ---
