@@ -11,10 +11,10 @@ import 'fakes.dart';
 
 class FakePcAudio implements PcAudioPlayer {
   final calls = <String>[];
-  final controller = StreamController<(PcAudioStatus, String?)>.broadcast();
+  final controller = StreamController<PcAudioState>.broadcast();
   Object? error;
   @override
-  Stream<(PcAudioStatus, String?)> get events => controller.stream;
+  Stream<PcAudioState> get events => controller.stream;
   @override
   Future<void> start(PairedAgent agent) async {
     calls.add('start ${agent.host}');
@@ -66,7 +66,7 @@ void main() {
       (PcAudioStatus.failed, 'denied', 'Bilgisayarda izin verilmedi'),
       (PcAudioStatus.failed, 'x', 'Bilgisayarın sesi alınamadı'),
     ]) {
-      player.controller.add((s, e));
+      player.controller.add(PcAudioState(deviceId: 'pc', status: s, error: e));
       await tester.pump();
       await tester.pump();
       expect(find.text(text), findsOneWidget);
@@ -78,6 +78,28 @@ void main() {
     await tester.tap(find.byType(Switch));
     await tester.pump();
     expect(player.calls.last, 'stop');
+  });
+
+  testWidgets('uygulama kapalıyken süren dinleme açık görünür', (tester) async {
+    await pump(tester);
+    player.controller.add(
+      PcAudioState.fromEvent(const {
+        'deviceId': 'pc',
+        'status': 'playing',
+        'code': null,
+      }),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+    // Başka bilgisayar dinleniyorsa bu kutu kapalıdır.
+    player.controller.add(
+      const PcAudioState(deviceId: 'pc2', status: PcAudioStatus.playing),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(PcAudioState.fromEvent('x').active, isFalse);
   });
 
   testWidgets('başlatılamazsa hata yazar', (tester) async {

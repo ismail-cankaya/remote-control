@@ -20,7 +20,6 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         visible = false
         bluetooth?.onStop()
-        pcAudio?.stop()
         super.onStop()
     }
 
@@ -45,7 +44,7 @@ class MainActivity : FlutterActivity() {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
             if (visible) it.onStart()
         }
-        pcAudio = PcAudioChannel(applicationContext).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        pcAudio = PcAudioChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 

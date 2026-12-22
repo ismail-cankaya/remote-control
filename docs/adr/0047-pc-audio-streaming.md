@@ -14,6 +14,7 @@ Kullanıcı bilgisayarda çalan sesi telefondan duymak istiyor. Ses, görüşme 
 4. **Gösterge:** dinleme sürdükçe ekranın üstünde "Bilgisayarın sesi dinleniyor — <cihaz>" yazar; ekran göstergesiyle aynı pencereyi paylaşır.
 5. **Bitirme:** eşleştirme iptal edilince ya da ayarla açılmış yayında ayar kapatılınca en geç birkaç saniyede biter. En çok üç cihaz aynı anda dinler.
 6. **Telefon:** akışı Android tarafı okur ve çalar; Flutter yalnız başlatır ve durumu gösterir. Kısa bir bekleme kuyruğu (100 ms) ağ dalgalanmasını örter; kuyruk taşarsa eskiler atılır, gecikme birikmez. Başka uygulama ses odağını alırsa ya da kulaklık çıkarsa dinleme biter.
+7. **Arka planda çalma** (1.6.1): çalan taraf `mediaPlayback` türünde ön plan servisidir; ekran kapanınca ve uygulama arka plana geçince ses sürer. Bildirimde **Durdur** vardır. Yalnız dinleme sürerken CPU ve Wi-Fi açık tutulur, en çok 12 saat. Kullanıcı başlatmadan hiç açılmaz, telefon yeniden başlayınca dönmez.
 
 ## Değerlendirilen Alternatifler
 - **Ekran yayınındaki WebRTC bağlantısına ses izi eklemek:** ekran yayını olmadan dinlenemez, Opus kodlayıcı (cgo) ya da FFmpeg gerekir.

@@ -12,4 +12,9 @@
     <string name="screen_consent_channel">Ekran paylaşımı isteği</string>
     <string name="screen_consent_title">PC ekranınızı görmek istiyor</string>
     <string name="screen_consent_text">Ekran kaydı onayı için dokunun</string>
+    <string name="pc_audio_channel">Bilgisayarın sesi</string>
+    <string name="pc_audio_title">Bilgisayarın sesi · %1$s</string>
+    <string name="pc_audio_playing">Bu telefonda çalıyor</string>
+    <string name="pc_audio_connecting">Bağlanıyor; bilgisayarda izin istenebilir</string>
+    <string name="pc_audio_reconnecting">Bağlantı koptu, yeniden deneniyor</string>
 </resources>

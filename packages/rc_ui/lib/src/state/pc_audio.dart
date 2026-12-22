@@ -24,6 +24,21 @@ class PcAudioState {
   /// connection.
   final String? error;
 
+  factory PcAudioState.fromEvent(Object? e) {
+    if (e is! Map) return const PcAudioState();
+    String? text(String key) => switch (e[key]) {
+      final String v => v,
+      _ => null,
+    };
+    return PcAudioState(
+      deviceId: text('deviceId'),
+      status:
+          PcAudioStatus.values.asNameMap()[text('status')] ??
+          PcAudioStatus.stopped,
+      error: text('code'),
+    );
+  }
+
   bool get active =>
       status != PcAudioStatus.stopped && status != PcAudioStatus.failed;
 }
@@ -33,8 +48,8 @@ abstract interface class PcAudioPlayer {
   Future<void> start(PairedAgent agent);
   Future<void> stop();
 
-  /// (durum, hata kodu).
-  Stream<(PcAudioStatus, String?)> get events;
+  /// Durum değişince (dinlenince önce şimdiki durum: ses uygulama kapalıyken de sürebilir).
+  Stream<PcAudioState> get events;
 }
 
 class ChannelPcAudioPlayer implements PcAudioPlayer {
@@ -45,6 +60,8 @@ class ChannelPcAudioPlayer implements PcAudioPlayer {
   @override
   Future<void> start(PairedAgent agent) =>
       _methods.invokeMethod<void>('start', {
+        'deviceId': agent.deviceId,
+        'name': agent.name,
         'host': agent.host,
         'port': agent.port,
         'fingerprint': agent.fingerprint,
@@ -55,19 +72,8 @@ class ChannelPcAudioPlayer implements PcAudioPlayer {
   Future<void> stop() => _methods.invokeMethod<void>('stop');
 
   @override
-  Stream<(PcAudioStatus, String?)> get events =>
-      _events.receiveBroadcastStream().map(
-        (e) => switch (e) {
-          {'status': final String s} => (
-            PcAudioStatus.values.asNameMap()[s] ?? PcAudioStatus.stopped,
-            switch (e['code']) {
-              final String c => c,
-              _ => null,
-            },
-          ),
-          _ => (PcAudioStatus.stopped, null),
-        },
-      );
+  Stream<PcAudioState> get events =>
+      _events.receiveBroadcastStream().map(PcAudioState.fromEvent);
 }
 
 /// Telefonda [ChannelPcAudioPlayer]; null: bu cihaz bilgisayar sesi çalmaz (masaüstü).
@@ -78,14 +84,7 @@ class PcAudioNotifier extends Notifier<PcAudioState> {
   PcAudioState build() {
     final player = ref.watch(pcAudioPlayerProvider);
     if (player != null) {
-      final sub = player.events.listen((e) {
-        final (status, error) = e;
-        state = PcAudioState(
-          deviceId: state.deviceId,
-          status: status,
-          error: error,
-        );
-      });
+      final sub = player.events.listen((e) => state = e);
       ref.onDispose(sub.cancel);
     }
     return const PcAudioState();

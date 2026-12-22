@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <!-- Ekran yayını (Faz 6, ADR-0030) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- Bilgisayarın sesi ekran kapalıyken de çalar (ADR-0047) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -92,6 +94,10 @@
             android:name=".agent.AgentService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice|mediaProjection" />
+        <service
+            android:name=".PcAudioService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <activity
             android:name=".screen.ConsentActivity"
             android:exported="false"
