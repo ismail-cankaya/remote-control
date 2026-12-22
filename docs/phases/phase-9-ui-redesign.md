@@ -357,6 +357,8 @@ Bulut oturumu Linux'ta çalıştı; aşağıdakiler burada derlenemedi ya da den
 - [ ] **Task 15:** kullanıcıyla demo.
 - [ ] **Faz 8:** iki PC'li demo (görev 11) hâlâ açık.
 
+**Uygulama simgesi (2026-12-22, `feat/app-logo`):** kullanıcı 1 numaralı tasarımı seçti (lacivert zemin, beyaz imleç, mavi sinyal). Kaynak `branding/app-icon.svg`; `python branding/build_icons.py <klasör>` Windows `.ico` ve Android `mipmap` PNG'lerini üretir. Android uyarlanabilir simgesi `res/drawable/ic_launcher_foreground.xml`'dedir: çizim güvenli alana küçültüldü, Android 13+ tek renkli simge aynı çizimi kullanır. Tasarım değişirse ikisi birlikte güncellenir.
+
 ## Gözden Geçirme
 
 **Bağımsız inceleme (2026-12-22):** iki ayrı inceleyici `b94cf5b..HEAD` farkını okudu; biri arayüzü ve durumu, diğeri ajanı, masaüstü, mobil kodu ve kılavuzu. Bulgular testle düzeltildi (`packages/rc_ui/test/review_fixes_test.dart` ve ilgili testler).
