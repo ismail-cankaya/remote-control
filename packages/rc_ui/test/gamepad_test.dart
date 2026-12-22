@@ -177,6 +177,34 @@ void main() {
       await t.dragFrom(b, const Offset(-60, 0));
       await t.pump();
       expect(find.text('B'), findsOneWidget);
+      // İkinci parmak sürüklenen parçayı oynatmaz.
+      final canvas = find.byKey(const Key('padEditorCanvas'));
+      double x() =>
+          (t
+                      .widget<CustomPaint>(
+                        find
+                            .descendant(
+                              of: canvas,
+                              matching: find.byType(CustomPaint),
+                            )
+                            .first,
+                      )
+                      .painter!
+                  as PadPainter)
+              .layout
+              .places[PadControl.b]!
+              .x;
+      final g1 = await t.startGesture(b - const Offset(60, 0), pointer: 11);
+      final g2 = await t.startGesture(box.center, pointer: 12);
+      final before = x();
+      await g2.moveBy(const Offset(40, 0));
+      await t.pump();
+      expect(x(), before);
+      await g2.up();
+      await g1.moveBy(const Offset(-20, 0));
+      await t.pump();
+      expect(x(), lessThan(before));
+      await g1.up();
       await t.tap(find.byTooltip('Geri'));
       await settle(t);
       expect(find.text('Değişiklikler kaydedilmedi'), findsOneWidget);
@@ -292,6 +320,48 @@ void main() {
       await settle(t);
       expect(r.peers, hasLength(2));
       expect(find.text('1. oyuncu'), findsOneWidget);
+    });
+
+    testWidgets('basılı tutulan düğme yeniden bağlanınca gider', (t) async {
+      await r.open(t);
+      await r.play(t);
+      await t.startGesture(r.at(t, PadControl.a));
+      r.peer.stateCtl.add(PeerState.failed);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      await settle(t);
+      expect(r.peers, hasLength(2));
+      expect(r.peer.sent.map(buttons).toSet(), {PadButton.a.bit});
+    });
+
+    testWidgets('dokunurken alan değişirse düğme bırakılır', (t) async {
+      await r.open(t);
+      await r.play(t);
+      final g = await t.startGesture(r.at(t, PadControl.a));
+      expect(buttons(r.peer.sent.last), PadButton.a.bit);
+      t.view.physicalSize = const Size(600, 330);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(buttons(r.peer.sent.last), 0);
+      await g.up();
+    });
+
+    testWidgets('uçuş: düz duruş kol bağlanınca alınır', (t) async {
+      r.session.padGate = Completer();
+      await r.open(t, saved: const AppPrefs(padLayoutId: 'flight'));
+      await r.play(t);
+      r.device.motionCtl.add(const GravitySample(0, 0, 9.8)); // yatık
+      await t.pump();
+      r.session.padGate!.complete();
+      await settle(t);
+      r.device.motionCtl.add(const GravitySample(0, 9.8, 0)); // dik
+      await t.pump();
+      int ly() =>
+          ByteData.sublistView(r.peer.sent.last).getInt16(12, Endian.little);
+      expect(ly(), 0);
+      r.device.motionCtl.add(const GravitySample(0, 7, 7));
+      await t.pump();
+      expect(ly(), 32767);
     });
 
     testWidgets('PC kolu çıkarırsa ve kol açılamazsa nedeni yazılır', (

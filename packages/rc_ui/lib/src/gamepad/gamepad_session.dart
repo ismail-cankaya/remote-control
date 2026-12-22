@@ -54,6 +54,9 @@ class GamepadSessionNotifier extends Notifier<PadSessionState> {
   /// Kol bu ekranda en az bir kez çalıştı: ilk kurulum hatasında yinelemeden neden gösterilir.
   bool _wasLive = false;
 
+  /// Kolun son durumu: bağlanınca basılı tutulan düğmeler hemen gider.
+  PadReport _report = PadReport.neutral;
+
   /// Süren denemenin kuşağı; geçersizleşen denemenin geç sonucu yok sayılır.
   int _gen = 0;
 
@@ -122,7 +125,7 @@ class GamepadSessionNotifier extends Notifier<PadSessionState> {
             if (stale()) return;
             switch (p) {
               case PeerState.connected:
-                _sender ??= PadSender(peer.send);
+                _sender ??= PadSender(peer.send)..update(_report);
                 _retries = 0;
                 _wasLive = true;
                 state = PadSessionState(
@@ -165,8 +168,11 @@ class GamepadSessionNotifier extends Notifier<PadSessionState> {
     state = PadSessionState(phase: PadPhase.stopped, reason: reason);
   }
 
-  /// Kolun yeni durumu; canlı değilken düşer.
-  void send(PadReport r) => _sender?.update(r);
+  /// Kolun yeni durumu; canlı değilken bağlanınca gider.
+  void send(PadReport r) {
+    _report = r;
+    _sender?.update(r);
+  }
 
   /// Düğmeleri bırakır ve kolu PC'den çıkarır.
   Future<void> stop([String reason = 'client']) async {

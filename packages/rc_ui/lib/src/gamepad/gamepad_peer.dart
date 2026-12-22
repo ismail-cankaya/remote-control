@@ -54,6 +54,7 @@ class WebRtcGamepadPeer implements GamepadPeer {
     });
     if (_closed) {
       await pc.close();
+      await pc.dispose();
       throw StateError('kapandı');
     }
     _pc = pc;
@@ -124,10 +125,12 @@ class WebRtcGamepadPeer implements GamepadPeer {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
-    try {
-      await _dc?.close();
-      await _pc?.close();
-    } catch (_) {}
+    // dispose olmadan yerel eş ve olay kanalları bellekte kalır.
+    for (final f in [_dc?.close, _pc?.close, _pc?.dispose]) {
+      try {
+        await f?.call();
+      } catch (_) {}
+    }
     await _state.close();
     await _rumble.close();
   }

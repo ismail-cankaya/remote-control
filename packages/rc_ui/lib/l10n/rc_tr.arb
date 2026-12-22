@@ -1723,7 +1723,7 @@
   "@padDriverMissingSteps": {"description": "Oyun kolu"},
   "padDriverError": "Kol sürücüsü çalışmadı",
   "@padDriverError": {"description": "Oyun kolu"},
-  "padDriverErrorHint": "PC'yi yeniden başlatıp yeniden deneyin. Sürerse sürücüyü kaldırıp yeniden kurun.",
+  "padDriverErrorHint": "PC'yi yeniden başlatıp yeniden deneyin. VIIPER kullanıyorsanız usbip-win2'nin de kurulu olduğundan emin olun. Sürerse sürücüyü kaldırıp yeniden kurun.",
   "@padDriverErrorHint": {"description": "Oyun kolu"},
   "padDriverExposed": "Kol sunucusu (VIIPER) ağdaki diğer cihazlara açık. PC'de VIIPER'ı kapatın; Remote Control onu yalnız bu PC'ye açık olarak kendisi başlatır.",
   "@padDriverExposed": {"description": "Oyun kolu"},

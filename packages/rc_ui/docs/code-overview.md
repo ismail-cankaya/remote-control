@@ -207,3 +207,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Faz 12 / Task 5 | Pencere saat yanına inince ekran yayını durur (`DesktopTray.hidden`); yansıtma üstte tam sayfa varken de sürer |
 | 2026-12-22 | Faz 12 / inceleme | Yeniden eşleştirmede bağlanır, `available` gelince hep yeniden abone olur, kopukken güncellenen sohbet uyarır, kapanınca bekleyen uyarı silinir |
 | 2026-12-22 | Faz 13 / Task 4–7 | `gamepad/` (düzen, giriş, oturum, ekran, düzenleyici), `GamepadPage`, `DeviceSection.gamepad`, `AppPrefs.padLayouts`/`padLayoutId`/`padVibration`; `AgentSession` kol metotları |
+| 2026-12-22 | Faz 13 / inceleme | Basılı düğme yeniden bağlanınca gider, boyut değişince bırakılır; uçuşta düz duruş bağlanınca alınır; WebRTC eşi `dispose` edilir |

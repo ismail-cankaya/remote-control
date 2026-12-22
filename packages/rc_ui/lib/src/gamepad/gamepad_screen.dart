@@ -37,6 +37,9 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
   bool _background = false;
   bool _menuOpen = false;
 
+  /// Kol bağlanınca telefonun duruşu düz sayılır: açılırken telefon henüz dikey olabilir.
+  bool _needCenter = true;
+
   GamepadSessionNotifier get _session =>
       ref.read(gamepadSessionProvider(widget.deviceId).notifier);
 
@@ -82,6 +85,7 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.paused && !_background) {
       _background = true;
+      _needCenter = true;
       unawaited(_motion?.cancel());
       _motion = null;
       _input.releaseAll();
@@ -126,6 +130,11 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
     final l10n = RcLocalizations.of(context);
     final c = RcColors.of(context);
     final s = ref.watch(gamepadSessionProvider(widget.deviceId));
+    ref.listen(gamepadSessionProvider(widget.deviceId), (_, next) {
+      if (next.phase != PadPhase.live || !_needCenter) return;
+      _needCenter = false;
+      _input.resetPitch();
+    });
     final failed = s.phase == PadPhase.stopped || s.phase == PadPhase.error;
     final status = switch (s.phase) {
       PadPhase.live => switch (s.player) {

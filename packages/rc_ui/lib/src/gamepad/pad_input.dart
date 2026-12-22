@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
@@ -56,13 +57,26 @@ class PadInput extends ChangeNotifier {
   Map<PadControl, Rect> _rects = const {};
   Map<PadControl, Rect> get rects => _rects;
 
-  /// Yerleşim sırasında çağrılır; dinleyicilere haber vermez.
+  /// Yerleşim sırasında çağrılır; basılı düğme varsa bırakıldığı sonradan bildirilir.
   void resize(Size area) {
     if (area == _area) return;
     _area = area;
     _rects = _layout.rects(area);
+    if (_touches.isEmpty) return;
     _touches.clear();
     _values.clear();
+    // Yerleşim sürerken haber verilemez; düğme PC'de basılı kalmasın.
+    scheduleMicrotask(() {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   final _touches = <int, PadControl>{};
@@ -246,6 +260,13 @@ class PadInput extends ChangeNotifier {
     _rollCenter = _roll;
     _pitchCenter = _up == null ? null : _pitch;
     _applyTilt();
+    notifyListeners();
+  }
+
+  /// Sonraki örnekteki duruş burnun düz hâli olur (oyun başlarken).
+  void resetPitch() {
+    _pitchCenter = null;
+    _tilt = Offset(_tilt.dx, 0);
     notifyListeners();
   }
 

@@ -105,7 +105,9 @@ class LayoutEditorScreen extends ConsumerStatefulWidget {
 
 class _LayoutEditorScreenState extends ConsumerState<LayoutEditorScreen> {
   late final _e = PadEditor(widget.layout);
-  bool _dragging = false;
+
+  /// Parçayı sürükleyen parmak.
+  int? _drag;
 
   @override
   void dispose() {
@@ -235,17 +237,17 @@ class _LayoutEditorScreenState extends ConsumerState<LayoutEditorScreen> {
     behavior: HitTestBehavior.opaque,
     onPointerDown: (e) {
       final hit = _hit(e.localPosition, area);
-      if (hit == null || _dragging) return;
-      _dragging = true;
+      if (hit == null || _drag != null) return;
+      _drag = e.pointer;
       _e
         ..select(hit)
         ..beginDrag();
     },
     onPointerMove: (e) {
-      if (_dragging) _e.moveBy(e.localDelta, area, step: false);
+      if (e.pointer == _drag) _e.moveBy(e.localDelta, area, step: false);
     },
-    onPointerUp: (_) => _endDrag(),
-    onPointerCancel: (_) => _endDrag(),
+    onPointerUp: _endDrag,
+    onPointerCancel: _endDrag,
     child: DecoratedBox(
       decoration: BoxDecoration(border: Border.all(color: c.muted)),
       child: CustomPaint(
@@ -261,9 +263,9 @@ class _LayoutEditorScreenState extends ConsumerState<LayoutEditorScreen> {
     ),
   );
 
-  void _endDrag() {
-    if (!_dragging) return;
-    _dragging = false;
+  void _endDrag(PointerEvent e) {
+    if (e.pointer != _drag) return;
+    _drag = null;
     _e.endDrag();
   }
 

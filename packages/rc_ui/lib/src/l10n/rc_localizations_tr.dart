@@ -1998,7 +1998,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padDriverErrorHint =>
-      'PC\'yi yeniden başlatıp yeniden deneyin. Sürerse sürücüyü kaldırıp yeniden kurun.';
+      'PC\'yi yeniden başlatıp yeniden deneyin. VIIPER kullanıyorsanız usbip-win2\'nin de kurulu olduğundan emin olun. Sürerse sürücüyü kaldırıp yeniden kurun.';
 
   @override
   String get padDriverExposed =>
