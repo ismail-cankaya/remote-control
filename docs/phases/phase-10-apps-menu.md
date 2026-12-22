@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-10-apps-menu` (Faz 9 `main`'e alındıktan sonra güncel `main`'den açılır) |
-| **Durum** | ⏳ Bekliyor — plan ve [ADR-0037](../adr/0037-apps-menu.md) kullanıcı onayında |
+| **Branch** | `phase-10-apps-menu` (temel: `release/1.0.0` = `9e06b73`) |
+| **Durum** | 🚧 Devam ediyor — plan ve [ADR-0037](../adr/0037-apps-menu.md) onaylandı (2026-12-22) |
 | **Projeler** | `windows-agent`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
@@ -14,8 +14,8 @@ Telefondan ya da başka PC'den, Windows PC'deki açık pencereler arasında geç
 - [ ] Üstte açık pencereler var; dokununca PC'de o pencere öne geliyor (simge durumunda küçültülmüşse de).
 - [ ] Altta Başlat menüsü ve Store uygulamaları ile Steam ve Epic oyunları simgeleriyle listeleniyor; Türkçe harflerle aranabiliyor.
 - [ ] Listeden seçilen uygulama ve oyun PC'de açılıyor ve Açık bölümünde beliriyor.
-- [ ] Kapatma, kaydedilmemiş belgede uygulamanın kendi sorusunu çıkarıyor; iş kaybolmuyor. *(öneri)*
-- [ ] Yıldızlanan uygulamalar başta ve Genel bakış kutusunda; uygulama yeniden açılınca korunuyor. *(öneri)*
+- [ ] Kapatma, kaydedilmemiş belgede uygulamanın kendi sorusunu çıkarıyor; iş kaybolmuyor.
+- [ ] Yıldızlanan uygulamalar başta ve Genel bakış kutusunda; uygulama yeniden açılınca korunuyor.
 - [ ] Oturum kapalıyken, yönetici penceresinde ve eski ajanda anlaşılır davranış var.
 
 ## Kapsam Dışı
@@ -25,14 +25,15 @@ Android'de uygulama açma, tarayıcı sekmeleri, pencere önizleme resmi, pencer
 | Konu | Kaynak | Durum |
 |---|---|---|
 | Üstte açık pencereler ve geçiş, altta yüklü uygulama ve oyunlar | Kullanıcı, 2026-12-22 | ✅ Kullanıcının isteği |
-| "Sekmeler arası geçiş" = uygulama pencereleri arasında geçiş | Yorum | Onay bekliyor |
-| Önce yalnız Windows; normal kapatma; elle sabitleme | ADR-0037 §1, §7, §9 | Öneri, onay bekliyor |
-| Kaynaklar, protokol, güvenlik | [ADR-0037](../adr/0037-apps-menu.md) | Onay bekliyor |
+| "Sekmeler arası geçiş" = uygulama pencereleri arasında geçiş | Yorum | ✅ Kabul |
+| Önce yalnız Windows; normal kapatma; elle sabitleme | ADR-0037 §1, §7, §9 | ✅ Kabul |
+| Kaynaklar, protokol, güvenlik | [ADR-0037](../adr/0037-apps-menu.md) | ✅ Kabul |
 
 # Uygulama Planı
 
 **Global Constraints**
-- ADR-0037 onaylanmadan ve Faz 9 `main`'e alınmadan kod yazılmaz.
+- **Sıra değişikliği (kullanıcı, 2026-12-22):** Faz 9'un `main`'e alınması beklenmez; iş ayrı dalda ilerler ve `release/1.0.0`'a girmez. Task 1 (gerçek PC'de deneme) sona kalır.
+- Gerçek Windows'ta doğrulanmamış davranışlar **denenmedi** diye işaretlenir ve tek yerde toplanır ki sonradan kolay değişsin.
 - Yeni paket yok. Ağdan gelen değer hiçbir zaman yol, komut ya da argüman olarak kullanılmaz.
 - Metinler Türkçe ve ARB'de; renkler `RcColors`'tan; dokunma alanı ≥ 44 px, PC sık listesinde 32 px; durum yalnız renkle anlatılmaz.
 - Her görevin commit'i bu dosyadaki kutucuğu ve değişen projenin `docs/code-overview.md`'sini içerir. Push ve merge ayrıca onay ister.
@@ -61,10 +62,10 @@ Sınırlar: en çok 2000 uygulama ve 200 pencere; ad ve başlık en çok 260 kar
 ---
 
 ### Task 0: Hazırlık
-- [ ] **Step 1:** ADR-0037 ve plan onayı kaydedilir; Faz 9'un `main`'de olduğu doğrulanır; dal açılır; başlangıç doğrulaması kaydedilir. Commit `docs(phase-10): faz başladı`
+- [x] **Step 1:** ADR-0037 ve plan onayı kaydedilir; dal açılır; başlangıç doğrulaması kaydedilir. Commit `docs(phase-10): faz başladı`
 
-### Task 1: Gerçek PC'de deneme (kullanıcının bilgisayarı gerekir)
-Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı değiştirebilir.
+### Task 1: Gerçek PC'de deneme (kullanıcının bilgisayarı gerekir) — kodlamadan sonraya kaldı
+Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı değiştirebilir. **Denenmedi.**
 - [ ] **Step 1:** Küçük deneme programı `windows-agent/cmd/rc-appspike`: `shell:AppsFolder` listesi ve süresi, simge alma, Steam ve Epic listesi, bir uygulamayı açma, bir pencereyi öne getirme ve kapatma. Kullanıcı oturumunda, konsol önde değilken çalıştırılır.
 - [ ] **Step 2:** Ölçülür: liste süresi, eksik ve gereksiz kayıtlar, öne getirme başarısı (normal, küçültülmüş, tam ekran oyun, yönetici penceresi).
 - [ ] **Step 3:** Sonuçlar buraya ve ADR'ye yazılır. Öne getirme çalışmıyorsa çözüm kullanıcıya sorulur. Deneme programı silinir. Commit `docs(phase-10): uygulama listesi ve pencere geçişi denemesi`
@@ -95,7 +96,7 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 - [ ] **Step 1:** Kırmızı testler: Açık bölümü sayfa görünürken 3 sn'de bir yenilenir, görünmezken durur; dokununca geçiş; açma sonrası liste yenilenir; art arda dokunma iki kez açmaz; arama ("ı/i" ve "İ" dahil); tarama sürerken durum yazısı; hata ve oturumsuz durum; simge yalnız görünen satırlar için istenir.
 - [ ] **Step 2:** Uygulama. Telefonda geçişten sonra bildirimde **Ekranı aç** düğmesi çıkar. Commit `feat(rc_ui): Uygulamalar sayfası`
 
-### Task 7: Kapatma, sabitleme ve kutular *(öneri maddeleri)*
+### Task 7: Kapatma, sabitleme ve kutular
 **Files:** Modify `apps_page.dart`, `state/app_prefs.dart`, `phone_overview.dart`, `pc_overview.dart`; Test ilgili test dosyaları
 - [ ] **Step 1:** Kırmızı testler: kapatma sonrası pencere durursa "PC'de yanıt bekliyor olabilir" yazısı; sabitleme cihaz başına, en çok 24; kaldırılmış uygulama sessizce atlanır; cihaz silinince kaydı da silinir; telefon kutusu "n açık", PC kutusu sabitlenenler ve açık pencereler.
 - [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): uygulama sabitleme, kapatma ve Genel bakış kutusu`
@@ -113,5 +114,6 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı; ADR-0037 ve plan kullanıcı onayını bekliyor.
+- **2026-12-22 — Plan onaylandı ve faz başladı.** Kullanıcı: "İkisi de onaylı", sonra "Evet, Faz 10'a başla".
 
 ## Gözden Geçirme

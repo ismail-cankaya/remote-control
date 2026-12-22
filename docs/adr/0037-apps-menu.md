@@ -1,8 +1,8 @@
 # ADR-0037: Uygulamalar menüsü (açma, pencereler arası geçiş, kapatma)
 
-- **Durum:** Önerildi
+- **Durum:** Kabul (kullanıcı, 2026-12-22)
 - **Tarih:** 2026-12-22
-- **Karar veren:** Kapsam: Kullanıcı (2026-12-22) · Teknik tasarım ve "öneri" işaretli maddeler: kullanıcı onayı bekliyor
+- **Karar veren:** Kullanıcı
 
 ## Bağlam
 Kullanıcı isteği: "Uygulama menüsünde bilgisayarımda yüklü olan uygulama ve oyunlar gözüksün. Üst kısımda açık olan uygulamalar gözükebilir ve sekmeler arası geçişler yapılabilir. Aşağıda ise Başlat menüsü gibi uygulamalar kısmı olabilir."
@@ -24,9 +24,9 @@ Bugün uzaktan uygulama açılamıyor; İşlemler sayfası yalnız zorla sonland
 4. **Açma yalnız listeden.** Kumanda yol ya da komut değil, listedeki kimliği gönderir. Yardımcı kimliği kendi listesinde bulur; yoksa `invalid_params`. Argüman kabul edilmez.
 5. **Yetki.** Uygulama oturumdaki kullanıcının normal hakkıyla açılır. Yönetici hakkı isteyen uygulamada Windows onayı PC'de çıkar; uzaktan atlanmaz. Kullanıcı oturumu yoksa bölüm nedeniyle birlikte pasiftir.
 6. **Açık pencereler.** Görev çubuğunda görünecek üst pencereler listelenir. Pencere kimliği tutamaç, işlem numarası ve işlem başlangıcından oluşur; geçişte ve kapatmada yeniden denetlenir. Böylece eski listeden yanlış pencereye işlem yapılmaz.
-7. **Kapatma (öneri).** Pencerenin çarpısına basmakla aynıdır (`WM_CLOSE`): uygulama "kaydedilsin mi?" diye sorabilir ve açık kalabilir. Kumanda pencerenin kapandığını varsaymaz, listeyi yeniler. Zorla sonlandırma yalnız İşlemler sayfasında kalır.
+7. **Kapatma.** Pencerenin çarpısına basmakla aynıdır (`WM_CLOSE`): uygulama "kaydedilsin mi?" diye sorabilir ve açık kalabilir. Kumanda pencerenin kapandığını varsaymaz, listeyi yeniler. Zorla sonlandırma yalnız İşlemler sayfasında kalır.
 8. **Yönetici olarak çalışan pencereler** listelenir. Geçiş ya da kapatma mümkün değilse işlem `permission_denied` döner ve nedeni yazılır; SYSTEM yardımcısıyla aşılmaz.
-9. **Sabitleme (öneri).** Kullanıcı uygulamaları yıldızlar; sabitlenenler Uygulamalar'ın başında ve Genel bakış kutusunda görünür. Cihaz başına kumanda tercihlerinde (`AppPrefs`) saklanır; başka kumandaya geçmez.
+9. **Sabitleme.** Kullanıcı uygulamaları yıldızlar; sabitlenenler Uygulamalar'ın başında ve Genel bakış kutusunda görünür. Cihaz başına kumanda tercihlerinde (`AppPrefs`) saklanır; başka kumandaya geçmez.
 10. **Protokol.** Yeni metotlar: `app.list`, `app.icons`, `app.launch`, `window.list`, `window.activate`, `window.close`. Yeni yetenekler: `app.launch`, `window.control`. Protokol sürümü artmaz: eski ajan yetenekleri bildirmez, bölüm görünmez.
 11. **Simgeler** listeden ayrı, görünen satırlar için parça parça istenir ve kumandada yalnız bellekte tutulur.
 12. **Güvenlik.** Yalnız eşleşmiş kumanda kullanır; ek izin anahtarı yoktur (işlem sonlandırma ve güç eylemleriyle aynı). Servis günlüğüne açılan uygulamanın kimliği yazılır, pencere başlığı yazılmaz.
@@ -41,6 +41,6 @@ Bugün uzaktan uygulama açılamıyor; İşlemler sayfası yalnız zorla sonland
 
 ## Sonuçlar
 - Olumlu: uygulama ve oyunlar ekranı açmadan başlatılır; pencere geçişi tek dokunuştur.
-- Olumsuz / maliyet: Steam ve Epic dosya biçimleri belgelenmiş bir arayüz değildir, değişirse o kaynak listeden düşer (diğerleri çalışır). Öne getirme Windows kısıtına takılabilir; önce gerçek PC'de denenir (plan, Task 1).
+- Olumsuz / maliyet: Steam ve Epic dosya biçimleri belgelenmiş bir arayüz değildir, değişirse o kaynak listeden düşer (diğerleri çalışır). Öne getirme Windows kısıtına takılabilir; gerçek PC'de henüz denenmedi (plan, Task 1).
 - Gizlilik: açık pencere başlıkları kumandada görünür. Bugün yalnız etkin pencerenin başlığı görünüyor.
 - Etkilenen projeler: `windows-agent`, `protocol`, `packages/rc_core`, `packages/rc_ui`.

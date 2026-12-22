@@ -6,8 +6,8 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
-| Aktif branch | `claude/jolly-euler-nn6luj` (bulut oturumunda `phase-9-ui-redesign` yerine) |
+| Aktif faz | Faz 10 — 🚧 Uygulamalar menüsü (`phase-10-apps-menu`) · Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
+| Aktif branch | `phase-10-apps-menu` (Faz 9: `release/1.0.0`) |
 | Son güncelleme | 2026-12-22 |
 
 ## Faz Durumları
@@ -24,7 +24,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ✅ Tamamlandı (merge edildi) |
 | 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | 🚧 Devam ediyor |
 | 9 | [Arayüz yenileme](phases/phase-9-ui-redesign.md) | `phase-9-ui-redesign` | 👀 Gözden geçirmede |
-| 10 | [Uygulamalar menüsü](phases/phase-10-apps-menu.md) | `phase-10-apps-menu` | ⏳ Bekliyor (plan ve ADR-0037 onayda; Faz 9 `main`'e alındıktan sonra) |
+| 10 | [Uygulamalar menüsü](phases/phase-10-apps-menu.md) | `phase-10-apps-menu` | 🚧 Devam ediyor |
 
 Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) · ✅ Tamamlandı (merge edildi)
 
