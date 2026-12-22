@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/providers.dart';
 
-/// "Bu cihazın adı": kumandanın PC'de görünen adını değiştirir.
+/// "Bu kumandanın adı": kumandanın PC'de görünen adını değiştirir.
 Future<void> showClientNameDialog(BuildContext context) async {
   final container = ProviderScope.containerOf(context);
   final current = await container.read(clientNameProvider.future);
@@ -38,7 +38,7 @@ class _ClientNameDialogState extends State<_ClientNameDialog> {
     final l10n = RcLocalizations.of(context);
     final valid = _c.text.trim().isNotEmpty;
     return AlertDialog(
-      title: Text(l10n.clientNameMenu),
+      title: Text(l10n.clientNameTitle),
       content: TextField(
         controller: _c,
         autofocus: true,

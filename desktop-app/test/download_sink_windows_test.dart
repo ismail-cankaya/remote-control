@@ -41,4 +41,41 @@ void main() {
     expect(part.existsSync(), isFalse);
     expect(File('${downloads.path}\\rapor.pdf').readAsStringSync(), 'eski');
   });
+
+  group('seçilen klasör', () {
+    String? custom;
+    late File part;
+    setUp(() async {
+      sink = WindowsDownloadSink(
+        partialRoot: Directory('${tmp.path}\\partial'),
+        downloads: () async => downloads,
+        customDir: () => custom,
+      );
+      part = await sink.partialFile('pc-1', r'C:\a.txt', 3, DateTime.utc(2026));
+      part.writeAsStringSync('yen');
+    });
+
+    test('dosya oraya taşınır', () async {
+      custom = (Directory('${tmp.path}\\Özel')..createSync()).path;
+      final saved = await sink.finish(part, 'a.txt');
+      expect(saved, '$custom\\a.txt');
+      expect(File(saved).readAsStringSync(), 'yen');
+      expect(part.existsSync(), isFalse);
+    });
+
+    test('klasör artık yoksa İndirilenler; yeniden oluşturulmaz', () async {
+      custom = '${tmp.path}\\silindi';
+      final saved = await sink.finish(part, 'a.txt');
+      expect(saved, '${downloads.path}\\a.txt');
+      expect(File(saved).readAsStringSync(), 'yen');
+      expect(Directory(custom!).existsSync(), isFalse);
+    });
+
+    test('klasöre yazılamıyorsa İndirilenler', () async {
+      // Klasörün yerinde dosya var: taşıma ve kopyalama başarısız olur.
+      custom = (File('${tmp.path}\\dosya')..createSync()).path;
+      final saved = await sink.finish(part, 'a.txt');
+      expect(saved, '${downloads.path}\\a.txt');
+    });
+  });
 }

@@ -253,15 +253,15 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `localPortProvider`: `FutureProvider.autoDispose<int?>` (telefonda `AgentStatus.port`; PC'de Task 11'e kadar null)
 - `WindowsDownloadSink({..., String? Function()? customDir})`
 
-- [ ] **Step 1:** Cihazlar kırmızı testleri: tür simgesi (`platform` yoksa genel cihaz simgesi), `StatusDot`, Ekran ve Dosyalar kısayolu doğru bölümü açar; `notSeen` cihaza dokunulunca yine bağlanır; altta eşleşmemiş cihazlar ve "Cihaz ekle"; üç nokta menüsü yok.
-- [ ] **Step 2:** Uygulama ve Bağlantı kırmızı testleri:
+- [x] **Step 1:** Cihazlar kırmızı testleri: tür simgesi (`platform` yoksa genel cihaz simgesi), `StatusDot`, Ekran ve Dosyalar kısayolu doğru bölümü açar; `notSeen` cihaza dokunulunca yine bağlanır; altta eşleşmemiş cihazlar ve "Cihaz ekle"; üç nokta menüsü yok.
+- [x] **Step 2:** Uygulama ve Bağlantı kırmızı testleri:
   - ad, açılış sayfası ve sıralama kaydedilir; `FilesTab` seçilen sıralamayla açılır
   - indirme klasörü yalnız PC'de; `finish` dosyayı seçilen klasöre taşır; klasör artık yoksa (`FileSystemException`) dosya İndirilenler'e gider ve aktarım satırı gerçek yeri gösterir
   - `autoReconnect: false`: kopmada zamanlayıcı kurulmaz, hata ekranında "Yeniden bağlan" görünür; `true`: bugünkü aralıklar
   - ölçülü ağda ve `askOnMobileData: true` iken yeni indirme veya yükleme "Mobil veri kullanılsın mı?" sorar; çoklu seçimde bir kez; "Vazgeç" kuyruğa eklemez; ağ türü okunamazsa sorulur
   - ölçülü ağda kopan aktarım kendiliğinden sürmez, "Sürdür" ile sorarak sürer
   - `localPortProvider` null iken Port satırı yok; adres bulunamazsa "Ağ bağlantısı yok"
-- [ ] **Step 3:** FAIL → uygulama → tam Dart doğrulaması ve `flutter build apk --debug` PASS. Commit `feat(rc_ui): yeni Cihazlar sayfası, Uygulama ve Bağlantı ayarları`
+- [x] **Step 3:** FAIL → uygulama → tam Dart doğrulaması ve `flutter build apk --debug` PASS. Commit `feat(rc_ui): yeni Cihazlar sayfası, Uygulama ve Bağlantı ayarları`
 
 ### Task 10: Ekran ve cihaz ayarları, görünüm çubuğu
 **Files:** Create `screens/settings/{screen_settings,device_settings}.dart`; Modify `screen/{screen_tab,screen_view_screen,screen_top_bar,stats_overlay}.dart`; Test `test/{settings_screen_test,settings_devices_test,screen_view_test,screen_capture_test}.dart`
@@ -340,5 +340,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 4: `NavNotifier.addBackHandler` eklendi; Dosyalar gibi kendi iç geri adımı olan bölümler geri tuşunu buradan önce alır. `deviceSections` etiketleri işlev olduğu için `const` değil `final`.
 - Task 5: onay penceresi geri tuşuyla kapanmaz (yanıtsız istek kalmasın); yeni istek gelirse eskisinin penceresi kapanır, eski kod yenisinin yerine onaylanamaz.
 - Task 7: eski panel dosyaları bu görevde silindi (masaüstü de `DevicePage` kullanıyor), Task 8 bekletilmedi. Kutuların altındaki metinler sabit kısa açıklama; "3 sürücü", "142 çalışıyor" için ek sorgu yapılmadı (Ses kutusu canlı yüzdeyi gösterir). Telefon tuşları izin yokken de açılır: düğmeler pasif ve erişilebilirlik nedeni yazılı.
+- Task 9: Kuyrukta bekleyen aktarımlar da ölçülü ağa geçilince başlamaz ("Mobil veride bekletildi"); Wi‑Fi'de yeniden bağlanınca sürer. Seçilen indirme klasörü yoksa yeniden oluşturulmaz. `flutter build apk` bu ortamda yapılamadı (Android SDK indirilemiyor); Kotlin değişikliği (`network.metered`) derlenmedi — açık iş.
 
 ## Gözden Geçirme

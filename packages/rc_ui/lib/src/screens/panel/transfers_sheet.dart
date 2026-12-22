@@ -5,6 +5,7 @@ import '../../l10n/rc_localizations.dart';
 import '../../state/transfers.dart';
 import '../error_text.dart';
 import 'format.dart';
+import 'mobile_data.dart';
 
 /// Cihazın aktarım listesini alt sayfada açar.
 Future<void> showTransfersSheet(BuildContext context, String deviceId) =>
@@ -102,6 +103,7 @@ class TransferRow extends ConsumerWidget {
         l10n.transferConflict
       else if (t.status == TransferStatus.failed && t.error != null)
         describeActionError(l10n, t.error!),
+      if (t.error is MobileDataHold) l10n.transferOnMobile,
       if (t.restarted) l10n.transferRestarted,
       if (t.savedPath != null) l10n.transferSavedTo(t.savedPath!),
     ];
@@ -109,19 +111,33 @@ class TransferRow extends ConsumerWidget {
         t.status == TransferStatus.running || t.status == TransferStatus.paused;
     Widget action(String label, VoidCallback f) =>
         TextButton(onPressed: f, child: Text(label));
+    Future<void> ask(void Function(bool mobileOk) go) async {
+      final mobile = await askMobileData(context, ref);
+      if (mobile != null) go(mobile);
+    }
+
     final actions = switch (t.status) {
       TransferStatus.queued ||
       TransferStatus.running => [action(l10n.cancel, () => n.cancel(t.id))],
       TransferStatus.paused => [
-        action(l10n.transferResume, () => n.resume(t.id)),
+        action(
+          l10n.transferResume,
+          () => ask((m) => n.resume(t.id, mobileOk: m)),
+        ),
         action(l10n.transferRemove, () => n.remove(t.id)),
       ],
       TransferStatus.failed when t.conflict => [
-        action(l10n.transferOverwrite, () => n.overwrite(t.id)),
+        action(
+          l10n.transferOverwrite,
+          () => ask((m) => n.overwrite(t.id, mobileOk: m)),
+        ),
         action(l10n.transferSkip, () => n.remove(t.id)),
       ],
       TransferStatus.failed => [
-        action(l10n.transferRetry, () => n.resume(t.id)),
+        action(
+          l10n.transferRetry,
+          () => ask((m) => n.resume(t.id, mobileOk: m)),
+        ),
         action(l10n.transferRemove, () => n.remove(t.id)),
       ],
       TransferStatus.done => <Widget>[],

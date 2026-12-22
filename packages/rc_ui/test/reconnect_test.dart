@@ -47,6 +47,30 @@ void main() {
       return gw;
     }
 
+    testWidgets('otomatik bağlanma kapalı: denemez, düğme çıkar', (t) async {
+      final s1 = FakeAgentSession();
+      final gw = FakeGateway(sessions: [s1, FakeAgentSession()]);
+      tall(t);
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a),
+          store: FakeStore([a]),
+          gateway: gw,
+          prefs: const AppPrefs(autoReconnect: false),
+        ),
+      );
+      await settle(t);
+      s1.drop();
+      await settle(t);
+      await t.pump(const Duration(minutes: 2));
+      expect(gw.openCalls, 1);
+      expect(find.textContaining('Yeniden bağlanıyor'), findsNothing);
+      await t.tap(find.text('Yeniden bağlan'));
+      await settle(t);
+      expect(gw.openCalls, 2);
+      expect(find.byType(PhoneOverview), findsOneWidget);
+    });
+
     testWidgets('drop keeps content, shows banner, reconnects by itself', (
       t,
     ) async {

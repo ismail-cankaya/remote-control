@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import 'network_info.dart';
 import 'providers.dart';
 import 'reconnect.dart';
 
@@ -166,6 +167,11 @@ final uploadSourceProvider = Provider<UploadSource>(
   (ref) => FilePickerUploadSource(),
 );
 
+/// Aktarım mobil veri onayı olmadığı için başlatılmadı.
+class MobileDataHold implements Exception {
+  const MobileDataHold();
+}
+
 enum TransferDirection { download, upload }
 
 enum TransferStatus { queued, running, paused, done, failed }
@@ -189,6 +195,7 @@ class TransferItem {
     this.error,
     this.savedPath,
     this.autoResumed = false,
+    this.mobileOk = false,
   });
 
   final int id;
@@ -222,10 +229,16 @@ class TransferItem {
   /// yine koparsa elle "Devam et" beklenir. Elle sürdürünce sıfırlanır.
   final bool autoResumed;
 
-  /// Bağlantı kopması ya da ulaşılamama yüzünden duraklatıldı (kullanıcı duraklatmadı).
+  /// Kullanıcı bu aktarım için mobil veriye onay verdi; kendiliğinden sürdürmede geçmez.
+  final bool mobileOk;
+
+  /// Bağlantı kopması, ulaşılamama ya da mobil veri yüzünden duraklatıldı (kullanıcı
+  /// duraklatmadı).
   bool get interrupted =>
       status == TransferStatus.paused &&
-      (error is RcConnectionClosedException || error is RcUnreachableException);
+      (error is RcConnectionClosedException ||
+          error is RcUnreachableException ||
+          error is MobileDataHold);
 
   String get deviceId => agent.deviceId;
   bool get isDownload => direction == TransferDirection.download;
@@ -243,6 +256,7 @@ class TransferItem {
     bool clearError = false,
     String? savedPath,
     bool? autoResumed,
+    bool? mobileOk,
   }) => TransferItem(
     id: id,
     agent: agent,
@@ -261,6 +275,7 @@ class TransferItem {
     error: clearError ? null : (error ?? this.error),
     savedPath: savedPath ?? this.savedPath,
     autoResumed: autoResumed ?? this.autoResumed,
+    mobileOk: mobileOk ?? this.mobileOk,
   );
 }
 
@@ -289,7 +304,13 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     return const [];
   }
 
-  int download(PairedAgent a, String remotePath, FsEntry entry) => _add(
+  /// [mobileOk]: kullanıcı mobil veriye onay verdi. Verilmediyse aktarım ölçülü ağda başlamaz.
+  int download(
+    PairedAgent a,
+    String remotePath,
+    FsEntry entry, {
+    bool mobileOk = false,
+  }) => _add(
     TransferItem(
       id: _nextId++,
       agent: a,
@@ -299,10 +320,16 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       status: TransferStatus.queued,
       total: entry.size,
       modified: entry.modified,
+      mobileOk: mobileOk,
     ),
   );
 
-  int upload(PairedAgent a, PickedFile f, String remotePath) => _add(
+  int upload(
+    PairedAgent a,
+    PickedFile f,
+    String remotePath, {
+    bool mobileOk = false,
+  }) => _add(
     TransferItem(
       id: _nextId++,
       agent: a,
@@ -312,6 +339,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       status: TransferStatus.queued,
       total: f.file.existsSync() ? f.file.lengthSync() : null,
       local: f.file,
+      mobileOk: mobileOk,
     ),
   );
 
@@ -346,7 +374,8 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   }
 
   /// Duraklatılmış veya hatalı aktarımı yeniden kuyruğa alır.
-  void resume(int id) => _resume(id, auto: false);
+  void resume(int id, {bool mobileOk = false}) =>
+      _resume(id, auto: false, mobileOk: mobileOk);
 
   /// Aktarım başlarken ajanın **güncel** kaydı: panel bağlanırken birincil adres
   /// değişmiş olabilir (ör. evdeki IP'den Tailscale'e); eski adrese gidilmez.
@@ -362,7 +391,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   void resumeInterrupted(String deviceId) {
     for (final t in state) {
       if (t.deviceId == deviceId && t.interrupted && !t.autoResumed) {
-        _resume(t.id, auto: true);
+        unawaited(_autoResume(t.id));
       }
     }
   }
@@ -379,13 +408,24 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       _autoTimers.remove(id);
       if (!ref.mounted) return;
       final x = _get(id);
-      if (x == null || !x.interrupted || x.autoResumed) return;
-      if (ref.read(linkStatusProvider(x.deviceId)).reconnecting) return;
-      _resume(id, auto: true);
+      if (x == null || ref.read(linkStatusProvider(x.deviceId)).reconnecting) {
+        return;
+      }
+      unawaited(_autoResume(id));
     });
   }
 
-  void _resume(int id, {required bool auto}) {
+  /// Kendiliğinden sürdürme hakkı yalnız gerçekten sürdürülünce harcanır: mobil veride bekleyen
+  /// aktarım Wi‑Fi'ye dönülünce yine sürer.
+  Future<void> _autoResume(int id) async {
+    if (await ref.read(mobileDataAskProvider)()) return;
+    if (!ref.mounted) return;
+    final t = _get(id);
+    if (t == null || !t.interrupted || t.autoResumed) return;
+    _resume(id, auto: true);
+  }
+
+  void _resume(int id, {required bool auto, bool mobileOk = false}) {
     final t = _get(id);
     if (t == null ||
         t.status == TransferStatus.running ||
@@ -399,15 +439,16 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
         conflict: false,
         clearError: true,
         autoResumed: auto,
+        mobileOk: mobileOk,
       ),
     );
     _pump();
   }
 
   /// Çakışan yüklemeyi üzerine yazarak yeniden başlatır.
-  void overwrite(int id) {
+  void overwrite(int id, {bool mobileOk = false}) {
     _set(id, (t) => t.copyWith(overwrite: true));
-    resume(id);
+    resume(id, mobileOk: mobileOk);
   }
 
   /// Listeden kaldırır ("Atla" dahil); süren aktarım iptal edilir, bitmemiş
@@ -503,6 +544,23 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     var t = _get(id)!;
     TransferHandle? h;
     try {
+      // Sıradaki aktarım beklerken ağ Wi‑Fi'den mobil veriye geçmiş olabilir.
+      if (!t.mobileOk) {
+        final hold = await ref.read(mobileDataAskProvider)();
+        if (!ref.mounted) return;
+        t = _get(id) ?? t;
+        if (_get(id)?.status != TransferStatus.running) return;
+        if (hold) {
+          _set(
+            id,
+            (x) => x.copyWith(
+              status: TransferStatus.paused,
+              error: const MobileDataHold(),
+            ),
+          );
+          return;
+        }
+      }
       if (t.isDownload) {
         var partial = t.local;
         if (partial == null) {

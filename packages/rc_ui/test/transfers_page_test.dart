@@ -13,7 +13,10 @@ void main() {
   final salon = agent('b', name: 'Salon PC').copyWith(customName: () => 'Oda');
   late FakeTransferGateway gw;
 
-  Future<TransfersNotifier> open(WidgetTester t) async {
+  Future<TransfersNotifier> open(
+    WidgetTester t, {
+    Future<bool> Function()? metered,
+  }) async {
     final dir = Directory.systemTemp.createTempSync('rc_tp');
     addTearDown(() => dir.deleteSync(recursive: true));
     gw = FakeTransferGateway();
@@ -22,6 +25,7 @@ void main() {
         const Scaffold(body: TransfersPage()),
         store: FakeStore([pc, salon]),
         transfers: gw,
+        metered: metered,
         downloadSink: FakeDownloadSink(dir),
       ),
     );
@@ -44,6 +48,24 @@ void main() {
     expect(find.text('b.txt'), findsOneWidget);
     expect(find.textContaining('Çalışma PC'), findsOneWidget);
     expect(find.textContaining('Oda'), findsOneWidget); // görünen ad
+  });
+
+  testWidgets('ölçülü ağda bekleyen satır; Devam et sorar', (t) async {
+    final n = await open(t, metered: () async => true);
+    n.download(pc, r'C:\a.txt', fsFile('a.txt'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Mobil veride bekletildi'), findsOneWidget);
+    await t.tap(find.text('Devam et'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Vazgeç'));
+    await t.pumpAndSettle();
+    expect(gw.handles, isEmpty);
+    await t.tap(find.text('Devam et'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Kullan'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(gw.handles, hasLength(1));
   });
 
   testWidgets('sürdür, üzerine yaz, kaldır', (t) async {

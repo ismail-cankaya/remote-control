@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -387,5 +389,69 @@ void main() {
     await settle(t);
     expect(find.text('Dosyalar'), findsNothing);
     expect(find.text('İşlemler'), findsOneWidget);
+  });
+
+  testWidgets('ölçülü ağda indirme ve yükleme sorar; çoklu seçimde bir kez', (
+    t,
+  ) async {
+    tall(t);
+    final gw = FakeTransferGateway();
+    final dir = Directory.systemTemp.createTempSync('rc_mob');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [FakeAgentSession()]),
+        transfers: gw,
+        downloadSink: FakeDownloadSink(dir),
+        uploadSource: FakeUploadSource([
+          PickedFile('x.txt', File('x')),
+          PickedFile('y.txt', File('y')),
+        ]),
+        metered: () async => true,
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Dosyalar'));
+    await settle(t);
+    await open(t, 'Masaüstü');
+    await t.tap(find.byTooltip('Yükle'));
+    await settle(t);
+    expect(find.text('Mobil veri kullanılsın mı?'), findsOneWidget);
+    await t.tap(find.text('Vazgeç'));
+    await settle(t);
+    expect(gw.handles, isEmpty);
+    final c = ProviderScope.containerOf(t.element(find.byType(DeviceHarness)));
+    expect(c.read(transfersProvider), isEmpty);
+    await t.tap(find.byTooltip('Yükle'));
+    await settle(t);
+    await t.tap(find.text('Kullan'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Mobil veri kullanılsın mı?'), findsNothing);
+    expect(gw.handles, hasLength(2));
+  });
+
+  testWidgets('seçilen sıralamayla açılır', (t) async {
+    tall(t);
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.files),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [FakeAgentSession()]),
+        prefs: const AppPrefs(fileSort: FileSort.date),
+      ),
+    );
+    await settle(t);
+    await open(t, 'Yerel Disk (C:)');
+    expect(
+      t
+          .widget<PopupMenuButton<FileSort>>(
+            find.byType(PopupMenuButton<FileSort>),
+          )
+          .initialValue,
+      FileSort.date,
+    );
   });
 }

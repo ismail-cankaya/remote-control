@@ -3,6 +3,7 @@ package io.rcontrol.mobile
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -43,6 +44,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *   iptal dosyadan, eşleştirme `unavailable`. Hata → `PlatformException(code, message, data)`.
  * - `agent.status` → `{running, port, connections}`, `agent.setEnabled {enabled}`,
  *   `agent.permissions` → beş izin `granted|denied`, `agent.openPermission {name}`.
+ * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
  * `agent.statusChanged`, `agent.permissionsChanged`.
  */
@@ -122,6 +124,8 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 call.argument<Boolean>("autoConsent")?.let { prefs.autoConsentEnabled = it }
                 result.success(screenSettingsJson())
             }
+            "network.metered" ->
+                result.success(ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
             "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))
             "agent.openPermission" -> {
                 val name = call.argument<String>("name") ?: return result.error("invalid_params", "name gerekli", null)

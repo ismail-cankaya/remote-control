@@ -68,3 +68,4 @@
 | 2026-12-22 | Faz 9 / Task 5 | eşleştirme onayı `PairingHost` ile her sayfada |
 | 2026-12-22 | Faz 9 / Task 7 | cihaz sayfası ortak `DevicePage` ile (yan menülü kabuk Task 8) |
 | 2026-12-22 | Faz 9 / Task 8 | `PcShell` kabuğu, Ayarlar sayfası |
+| 2026-12-22 | Faz 9 / Task 9 | `WindowsDownloadSink.customDir`: seçilen indirme klasörü; kullanılamıyorsa İndirilenler |
