@@ -59,13 +59,13 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 ---
 
 ### Task 1: Ajan — yan düğmeler ve giriş işareti
-**Files:** Modify `windows-agent/internal/screen/input/{event,inject_windows}.go`, `protocol/README.md` §10; Create `protocol/vectors/input/button_back.json`; Test `input_test.go`, `inject_windows_test.go`
+**Files:** Modify `windows-agent/internal/screen/input/{event,inject_windows}.go`, `protocol/README.md` §10; Create `protocol/vectors/input/windows/button_back.json`; Test `input_test.go`, `inject_windows_test.go`
 
 **Interfaces — Produces:** `button.b` ∈ `left|right|middle|back|forward`; `const InputMark uintptr = 0x52434931`
 
 - [ ] **Step 1:** Kırmızı testler: `TestParseSideButtons` (`{"t":"button","b":"back","down":true}` ve `forward` çözülür, `"b":"x1"` yok sayılır); `TestInputsCarryMark` (`mouse(mouseInput{})` ve `keybd(keybdInput{})` sonucunda `extra == InputMark`); `TestSideButtonFlags` (`buttonInput("back", true)` → flags `0x0080`, mouseData `1`; `("forward", false)` → `0x0100`, `2`).
 - [ ] **Step 2:** `go test ./internal/screen/input` → FAIL.
-- [ ] **Step 3:** `func buttonInput(b string, down bool) (mouseInput, bool)` ayrılır, `Button` onu kullanır; işaret `mouse()` ve `keybd()` içinde konur. Vektör `button.json` biçiminde eklenir.
+- [ ] **Step 3:** `func buttonInput(b string, down bool) (mouseInput, bool)` ayrılır, `Button` onu kullanır; işaret `mouse()` ve `keybd()` içinde konur. Vektör `button.json` biçiminde, ayrı `windows/` klasöründedir: `agent-core` testi `vectors/input/*.json`'un tamamını geçerli sayar, Android ise `back`/`forward`'ı bilerek yok sayar. Go ve Dart testleri bu klasörü de okur; `protocol/vectors/README.md`'ye yazılır.
 - [ ] **Step 4:** `go test ./internal/screen/...` ve `agent-core` testleri → PASS (Android `back`/`forward`'ı yok sayar).
 - [ ] **Step 5:** Commit `feat(windows-agent): fare yan düğmeleri ve giriş işareti`
 
