@@ -205,11 +205,11 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 
 **Interfaces — Produces:**
 - `SettingsPage({required bool wide, Map<SettingsSection, WidgetBuilder> extra = const {}})`: `extra` uygulamaya özgü bölüm içeriğidir; içeriği olmayan bölüm listede görünmez
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - dar: bölüm listesi, dokununca bölüm sayfası, geri ile liste; geniş: bölümler solda, içerik sağda, ilk açılışta Görünüm seçili
   - "Karanlık" ve "Orman" seçilince tema hemen değişir ve tercih yazılır; seçili tema onay simgesiyle de belli olur
   - kaydetme hatasında seçim eski hâline döner ve "Ayar kaydedilemedi" görünür
-- [ ] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): Ayarlar sayfası ve Görünüm bölümü`
+- [x] **Step 2:** FAIL → uygulama → PASS. Commit `feat(rc_ui): Ayarlar sayfası ve Görünüm bölümü`
 
 ### Task 7: Cihaz sayfası ve telefon kabuğu
 **Files:** Create `screens/device/{device_page,phone_overview}.dart`, `shell/{phone_shell,phone_menu}.dart`; Modify `mobile-app/lib/app.dart`, ARB; Test `test/{device_page_test,phone_shell_test}.dart`, `mobile-app/test/app_test.dart`

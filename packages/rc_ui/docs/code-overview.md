@@ -164,3 +164,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 9 / Task 3 | `PairedAgentsNotifier` değişiklikleri tek sıradan geçer (yarış kaybı yok); `setInfo`, `rename`, `addAddress`, `removeAddress`; `openSessionsProvider`, `presenceProvider`; `discovery` kapalıyken mDNS dinlenmez |
 | 2026-12-22 | Faz 9 / Task 4 | `nav/nav_state.dart` (tek gezinme durumu, geri sırası, açılış cihazı) ve `nav/device_sections.dart` (tek bölüm listesi, `visibleSections`) |
 | 2026-12-22 | Faz 9 / Task 5 | `widgets/` (`RcBox`, `StatusDot`, `PageFrame`, `SettingsGroup` ve satırları, `saveSetting`), `screens/transfers_page.dart` (bütün cihazların aktarımları), `shell/pairing_host.dart` (eşleştirme onayı kabuğun kökünde; `pairingOfferProvider`) |
+| 2026-12-22 | Faz 9 / Task 6 | `screens/settings/{settings_page,look_settings}.dart` (dar ve geniş Ayarlar; mod ve tema, `savePref`), `widgets/side_item.dart` |

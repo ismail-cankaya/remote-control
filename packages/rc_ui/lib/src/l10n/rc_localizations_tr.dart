@@ -1187,4 +1187,86 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get presenceUnknown => 'Durum bilinmiyor';
+
+  @override
+  String get settingsTitle => 'Ayarlar';
+
+  @override
+  String get settingsLook => 'Görünüm';
+
+  @override
+  String get settingsApp => 'Uygulama';
+
+  @override
+  String get settingsAppHint => 'Ad, açılış, dosyalar';
+
+  @override
+  String get settingsConnection => 'Bağlantı';
+
+  @override
+  String get settingsConnectionHint => 'Yeniden bağlanma, ağ, adres';
+
+  @override
+  String get settingsScreen => 'Ekran ve kontrol';
+
+  @override
+  String get settingsScreenHint => 'Kalite ve kontrol';
+
+  @override
+  String settingsDevicesHint(int count) {
+    return '$count eşleşmiş cihaz';
+  }
+
+  @override
+  String get settingsAccessPc => 'Bu PC\'ye erişim';
+
+  @override
+  String get settingsAccessPhone => 'Bu telefona erişim';
+
+  @override
+  String get settingsAccessPcHint => 'Kumandalar ve yönetici onayı';
+
+  @override
+  String get settingsAccessPhoneHint => 'Kumandalar, izinler, ekran paylaşımı';
+
+  @override
+  String get settingsAbout => 'Hakkında';
+
+  @override
+  String settingsAboutHint(String version) {
+    return 'Sürüm $version';
+  }
+
+  @override
+  String get goBack => 'Geri';
+
+  @override
+  String get lookMode => 'Mod';
+
+  @override
+  String get lookSystem => 'Sistem';
+
+  @override
+  String get lookLight => 'Aydınlık';
+
+  @override
+  String get lookDark => 'Karanlık';
+
+  @override
+  String get lookTheme => 'Tema';
+
+  @override
+  String get themeClassic => 'Klasik';
+
+  @override
+  String get themeGraphite => 'Grafit';
+
+  @override
+  String get themeNight => 'Gece';
+
+  @override
+  String get themeForest => 'Orman';
+
+  @override
+  String get themeAmber => 'Kehribar';
 }
