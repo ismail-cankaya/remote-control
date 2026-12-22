@@ -9,8 +9,109 @@ import '../../state/panel_providers.dart';
 import 'format.dart';
 import 'panel_common.dart';
 
+/// Tek güç eylemi; liste (bölüm sayfası) ve düğmeler (PC Genel bakış) aynı eylemleri çizer.
+class PowerItem {
+  const PowerItem(this.icon, this.label, this.cap, this.run);
+  final IconData icon;
+  final String label;
+  final String cap;
+  final Future<void> Function() run;
+}
+
 /// Kapat / yeniden başlat / uyku / hazırda beklet / oturumu kapat / kilitle.
 /// Hassas eylemler kumandada onaylanır (tasarım §5.5); kilit onaysızdır.
+List<PowerItem> powerItems(
+  BuildContext context,
+  WidgetRef ref,
+  String deviceId,
+) {
+  final l10n = RcLocalizations.of(context);
+  AgentSession session() =>
+      ref.read(agentSessionProvider(deviceId)).requireValue;
+
+  Future<void> schedule(PowerAction action) async {
+    final restart = action == PowerAction.restart;
+    final choice = await showDialog<({int delay, bool force})>(
+      context: context,
+      builder: (_) => _ScheduleDialog(restart: restart),
+    );
+    if (choice == null || !context.mounted) return;
+    await runAction(
+      context,
+      () => restart
+          ? session().restart(delaySeconds: choice.delay, force: choice.force)
+          : session().shutdown(delaySeconds: choice.delay, force: choice.force),
+      success: restart ? l10n.restartScheduled : l10n.shutdownScheduled,
+    );
+    if (context.mounted) ref.invalidate(powerStateProvider(deviceId));
+  }
+
+  Future<void> suspend(bool hibernate) async {
+    final label = hibernate ? l10n.actionHibernate : l10n.actionSleep;
+    final ok = await confirmDialog(
+      context,
+      title: hibernate ? l10n.confirmHibernateTitle : l10n.confirmSleepTitle,
+      body: l10n.cannotWakeWarning,
+      confirmLabel: label,
+    );
+    if (!ok || !context.mounted) return;
+    await runAction(
+      context,
+      () => hibernate ? session().hibernate() : session().sleep(),
+      success: hibernate ? l10n.hibernateStarted : l10n.sleepStarted,
+    );
+  }
+
+  Future<void> logoff() async {
+    final force = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _LogoffDialog(),
+    );
+    if (force == null || !context.mounted) return;
+    await runAction(
+      context,
+      () => session().logoff(force: force),
+      success: l10n.logoffStarted,
+    );
+  }
+
+  return [
+    PowerItem(
+      Icons.power_settings_new,
+      l10n.actionShutdown,
+      Cap.powerShutdown,
+      () => schedule(PowerAction.shutdown),
+    ),
+    PowerItem(
+      Icons.restart_alt,
+      l10n.actionRestart,
+      Cap.powerRestart,
+      () => schedule(PowerAction.restart),
+    ),
+    PowerItem(
+      Icons.bedtime_outlined,
+      l10n.actionSleep,
+      Cap.powerSleep,
+      () => suspend(false),
+    ),
+    PowerItem(
+      Icons.ac_unit,
+      l10n.actionHibernate,
+      Cap.powerHibernate,
+      () => suspend(true),
+    ),
+    PowerItem(Icons.logout, l10n.actionLogoff, Cap.powerLogoff, logoff),
+    PowerItem(
+      Icons.lock_outline,
+      l10n.actionLock,
+      Cap.powerLock,
+      () =>
+          runAction(context, () => session().lock(), success: l10n.lockedDone),
+    ),
+  ];
+}
+
+/// Güç eylemleri listesi; kullanılamayan nedeniyle pasif.
 class PowerSection extends ConsumerWidget {
   const PowerSection({
     super.key,
@@ -27,119 +128,21 @@ class PowerSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    AgentSession session() =>
-        ref.read(agentSessionProvider(deviceId)).requireValue;
-    void refreshPending() => ref.invalidate(powerStateProvider(deviceId));
-
-    Widget tile(
-      IconData icon,
-      String label,
-      String cap,
-      Future<void> Function() onTap,
-    ) {
-      final state = caps?.of(cap);
-      if (hideUnsupported && state == CapabilityState.unsupported) {
-        return const SizedBox.shrink();
-      }
-      final enabled = state == CapabilityState.available;
-      return ListTile(
-        leading: Icon(icon),
-        title: Text(label),
-        subtitle: state == null || enabled
-            ? null
-            : Text(capabilityReason(l10n, state)),
-        enabled: enabled,
-        onTap: onTap,
-      );
-    }
-
-    Future<void> schedule(PowerAction action) async {
-      final restart = action == PowerAction.restart;
-      final choice = await showDialog<({int delay, bool force})>(
-        context: context,
-        builder: (_) => _ScheduleDialog(restart: restart),
-      );
-      if (choice == null || !context.mounted) return;
-      await runAction(
-        context,
-        () => restart
-            ? session().restart(delaySeconds: choice.delay, force: choice.force)
-            : session().shutdown(
-                delaySeconds: choice.delay,
-                force: choice.force,
-              ),
-        success: restart ? l10n.restartScheduled : l10n.shutdownScheduled,
-      );
-      refreshPending();
-    }
-
-    Future<void> suspend(bool hibernate) async {
-      final label = hibernate ? l10n.actionHibernate : l10n.actionSleep;
-      final ok = await confirmDialog(
-        context,
-        title: hibernate ? l10n.confirmHibernateTitle : l10n.confirmSleepTitle,
-        body: l10n.cannotWakeWarning,
-        confirmLabel: label,
-      );
-      if (!ok || !context.mounted) return;
-      await runAction(
-        context,
-        () => hibernate ? session().hibernate() : session().sleep(),
-        success: hibernate ? l10n.hibernateStarted : l10n.sleepStarted,
-      );
-    }
-
-    Future<void> logoff() async {
-      final force = await showDialog<bool>(
-        context: context,
-        builder: (_) => const _LogoffDialog(),
-      );
-      if (force == null || !context.mounted) return;
-      await runAction(
-        context,
-        () => session().logoff(force: force),
-        success: l10n.logoffStarted,
-      );
-    }
-
     return PanelSection(
       title: l10n.powerSection,
       children: [
-        tile(
-          Icons.power_settings_new,
-          l10n.actionShutdown,
-          Cap.powerShutdown,
-          () => schedule(PowerAction.shutdown),
-        ),
-        tile(
-          Icons.restart_alt,
-          l10n.actionRestart,
-          Cap.powerRestart,
-          () => schedule(PowerAction.restart),
-        ),
-        tile(
-          Icons.bedtime_outlined,
-          l10n.actionSleep,
-          Cap.powerSleep,
-          () => suspend(false),
-        ),
-        tile(
-          Icons.ac_unit,
-          l10n.actionHibernate,
-          Cap.powerHibernate,
-          () => suspend(true),
-        ),
-        tile(Icons.logout, l10n.actionLogoff, Cap.powerLogoff, logoff),
-        tile(
-          Icons.lock_outline,
-          l10n.actionLock,
-          Cap.powerLock,
-          () => runAction(
-            context,
-            () => session().lock(),
-            success: l10n.lockedDone,
-          ),
-        ),
+        for (final i in powerItems(context, ref, deviceId))
+          if (caps?.of(i.cap) case final state
+              when !hideUnsupported || state != CapabilityState.unsupported)
+            ListTile(
+              leading: Icon(i.icon),
+              title: Text(i.label),
+              subtitle: state == null || state == CapabilityState.available
+                  ? null
+                  : Text(capabilityReason(l10n, state)),
+              enabled: state == CapabilityState.available,
+              onTap: i.run,
+            ),
       ],
     );
   }

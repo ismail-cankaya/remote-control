@@ -195,18 +195,18 @@ class MeterBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          // Sığmazsa değer alt satıra iner.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
             children: [
-              Expanded(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodySmall?.copyWith(
-                    color: RcColors.of(context).muted,
-                  ),
+              Text(
+                label,
+                style: text.bodySmall?.copyWith(
+                  color: RcColors.of(context).muted,
                 ),
               ),
-              const SizedBox(width: 8),
               Text(value, style: text.labelLarge),
             ],
           ),

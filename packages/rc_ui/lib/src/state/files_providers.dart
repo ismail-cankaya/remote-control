@@ -67,3 +67,18 @@ final fsListingProvider = FutureProvider.autoDispose
       final s = await ref.watch(agentSessionProvider(k.deviceId).future);
       return s.fsList(k.path, showHidden: k.showHidden);
     }, retry: (_, _) => null);
+
+/// Dosyalar bölümünün bir sonraki açılışta başlayacağı klasör (Genel bakış'taki kısayol).
+class FilesOpenAt {
+  (String, String)? _at;
+  void set(String deviceId, String path) => _at = (deviceId, path);
+
+  /// Klasörü bir kez verir; başka cihaz içinse yok sayar.
+  String? take(String deviceId) {
+    final at = _at;
+    _at = null;
+    return at?.$1 == deviceId ? at!.$2 : null;
+  }
+}
+
+final filesOpenAtProvider = Provider<FilesOpenAt>((ref) => FilesOpenAt());

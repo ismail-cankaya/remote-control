@@ -168,9 +168,9 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('Telefonum'));
+    await t.tap(find.text('Telefonum').first);
     await t.pumpAndSettle();
-    await t.tap(find.text('Ekran'));
+    await t.tap(find.text('Ekran').first);
     await t.pumpAndSettle();
     expect(find.text('Yönetici olarak bağlan'), findsNothing);
     await t.tap(find.text('Yayını başlat'));

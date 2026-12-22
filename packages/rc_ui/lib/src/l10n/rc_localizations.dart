@@ -2418,6 +2418,54 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'%{value}'**
   String percentValue(int value);
+
+  /// PC yan menüsü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yan menüyü aç (Ctrl+B)'**
+  String get sideMenuShow;
+
+  /// PC yan menüsü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yan menüyü kapat (Ctrl+B)'**
+  String get sideMenuHide;
+
+  /// PC Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get showAll;
+
+  /// PC Genel bakış
+  ///
+  /// In tr, this message translates to:
+  /// **'{free} boş'**
+  String diskFree(String free);
+
+  /// İşlemler tablosu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get columnName;
+
+  /// İşlemler tablosu
+  ///
+  /// In tr, this message translates to:
+  /// **'PID'**
+  String get columnPid;
+
+  /// İşlemler tablosu
+  ///
+  /// In tr, this message translates to:
+  /// **'{column} sütununa göre sırala'**
+  String sortBy(String column);
+
+  /// İşlemler tablosu
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: Sonlandır'**
+  String killNamed(String name);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

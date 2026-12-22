@@ -52,8 +52,21 @@ class _Discovery implements AgentDiscovery {
   Stream<List<DiscoveredAgent>> watch() => Stream.value(const []);
 }
 
+void _wide(WidgetTester t) {
+  t.view.physicalSize = const Size(1280, 900);
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+}
+
+/// Yan menüdeki satır.
+Finder _menu(String label) => find.descendant(
+  of: find.byKey(const Key('sideMenu')),
+  matching: find.text(label),
+);
+
 void main() {
   testWidgets('kayıtlı mod ve tema ilk karede uygulanır', (t) async {
+    _wide(t);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -79,6 +92,7 @@ void main() {
   testWidgets(
     'uygulama Cihazlar ekranıyla açılır, Bu cihaz sekmesine geçilir',
     (t) async {
+      _wide(t);
       await t.pumpWidget(
         ProviderScope(
           overrides: [
@@ -93,7 +107,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
-      await t.tap(find.text('Bu cihaz'));
+      await t.tap(_menu('Bu cihaz'));
       await t.pumpAndSettle();
       expect(
         find.textContaining('Arka plan servisine bağlanılamadı'),
@@ -105,6 +119,7 @@ void main() {
   testWidgets(
     'sekme değişince eşleştirme kaybolmaz; SAS onayı Cihazlar sekmesindeyken de sorulur',
     (t) async {
+      _wide(t);
       final fake = FakeAdmin();
       await t.pumpWidget(
         ProviderScope(
@@ -117,13 +132,13 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.text('Bu cihaz'));
+      await t.tap(_menu('Bu cihaz'));
       await t.pumpAndSettle();
       await t.tap(find.text('Yeni cihaz eşleştir'));
       await t.pumpAndSettle();
       expect(find.text('042 684'), findsOneWidget);
 
-      await t.tap(find.text('Cihazlar').first);
+      await t.tap(_menu('Tüm cihazlar'));
       await t.pumpAndSettle();
       fake.events_.add(
         const RcEvent('admin.pairing.sasPending', {
@@ -138,7 +153,7 @@ void main() {
       await t.pumpAndSettle();
       expect(fake.calls, contains('decide false'));
 
-      await t.tap(find.text('Bu cihaz'));
+      await t.tap(_menu('Bu cihaz'));
       await t.pumpAndSettle();
       expect(find.text('042 684'), findsOneWidget); // oturum hâlâ açık
     },
@@ -147,6 +162,7 @@ void main() {
   testWidgets('Bu cihaz ekranında yönetici onayı yöntemi değiştirilir', (
     t,
   ) async {
+    _wide(t);
     final fake = FakeAdmin();
     await t.pumpWidget(
       ProviderScope(
@@ -159,7 +175,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('Bu cihaz'));
+    await t.tap(_menu('Bu cihaz'));
     await t.pumpAndSettle();
     expect(find.text('Yönetici kontrolü onayı'), findsOneWidget);
     await t.tap(find.text("PC'de onay"));
@@ -168,6 +184,7 @@ void main() {
   });
 
   testWidgets('eşleşmiş cihaza dokununca panel açılır', (t) async {
+    _wide(t);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -182,7 +199,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(find.text('Çalışma Masası PC'));
+    await t.tap(_menu('Çalışma Masası PC'));
     await t.pumpAndSettle();
     expect(find.byType(DevicePage), findsOneWidget);
     expect(find.textContaining('Cihaza ulaşılamadı'), findsOneWidget);

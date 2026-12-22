@@ -235,14 +235,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 
 **Interfaces — Produces:** `PcShell({required Widget thisDevice, required Widget settings})`; genişlik < 900 px → dar
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - 1280 px: menüde Tüm cihazlar, cihazlar, seçili cihazın bölümleri; altta Aktarımlar (süren aktarım sayısıyla), Bu cihaz, Ayarlar
   - düğme ve `Ctrl+B` menüyü tamamen kapatır (genişlik 0), içerik genişler, düğme başlığın soluna geçer; `sideMenuOpen` yazılır ve sonraki açılışta uygulanır
   - 800 px: menü kapalı başlar, içeriğin üzerine açılır, seçimden sonra ve `Esc` ile kapanır; bu durum `sideMenuOpen`'ı değiştirmez
   - uzaktan görünüm açıkken `Ctrl+B` menüyü değiştirmez, karşıya gider
   - Genel bakış: ses kaydırma `setVolume`, güç düğmeleri bugünkü onaylarla, işlem sonlandırma onay penceresiyle; bekleyen kapatma bandı görünür
   - İşlemler tablosu: Ad, CPU, Bellek sütunları; başlığa tıklayınca sıralar; arama ve onay bugünkü gibi; satır yüksekliği 32
-- [ ] **Step 2:** FAIL → uygulama → tam Dart doğrulaması PASS. Commit `feat(desktop-app): yan menü, canlı Genel bakış ve İşlemler tablosu`
+- [x] **Step 2:** FAIL → uygulama → tam Dart doğrulaması PASS. Commit `feat(desktop-app): yan menü, canlı Genel bakış ve İşlemler tablosu`
 
 ### Task 9: Cihazlar sayfası, Uygulama ve Bağlantı ayarları
 **Files:** Create `screens/settings/{app_settings,connection_settings}.dart`, `state/network_info.dart`; Modify `screens/devices_screen.dart`, `state/{panel_providers,transfers}.dart`, `screens/panel/files_tab.dart`, `desktop-app/lib/{app,download_sink_windows}.dart`, `mobile-app/lib/app.dart`, `mobile-app/.../AgentChannel.kt`; Test `test/{devices_screen_test,settings_app_test,settings_connection_test,reconnect_test,transfers_test}.dart`, `desktop-app/test/download_sink_windows_test.dart`

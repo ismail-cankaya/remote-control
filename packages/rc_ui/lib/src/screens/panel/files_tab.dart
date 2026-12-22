@@ -73,6 +73,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   void initState() {
     super.initState();
     _nav.addBackHandler(_back);
+    _path = ref.read(filesOpenAtProvider).take(widget.agent.deviceId);
   }
 
   @override
