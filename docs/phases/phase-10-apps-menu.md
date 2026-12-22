@@ -83,8 +83,8 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 
 ### Task 4: Pencereler (Go)
 **Files:** Create `windows-agent/internal/winlist/` (`filter.go`, `winlist_windows.go`) ve testleri
-- [ ] **Step 1:** Kırmızı testler: süzme kuralı (gizli, araç penceresi, sahipli, başka masaüstünde gizlenmiş, başlıksız); kimlik biçimi; tutamaç aynı ama işlem farklıysa ret; yanıtsız pencerede beklenmez.
-- [ ] **Step 2:** Uygulama: listeleme, öne getirme (Task 1'de seçilen yöntem), `WM_CLOSE`. Commit `feat(windows-agent): açık pencereler, geçiş ve kapatma`
+- [x] **Step 1:** Kırmızı testler: süzme kuralı (gizli, araç penceresi, sahipli, başka masaüstünde gizlenmiş, başlıksız); kimlik biçimi; tutamaç aynı ama işlem farklıysa ret; yanıtsız pencerede beklenmez.
+- [x] **Step 2:** Uygulama: listeleme, öne getirme (Task 1'de seçilen yöntem), `WM_CLOSE`. Commit `feat(windows-agent): açık pencereler, geçiş ve kapatma`
 
 ### Task 5: Yardımcı ve servis
 **Files:** Modify `internal/helper/helper.go`, `cmd/rc-session`, `internal/server/pc.go` ve testleri
