@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'errors.dart';
 import 'pc_models.dart';
@@ -50,7 +51,7 @@ class ClipboardContent {
 
 /// Bir cihazda kopyalanan son metin (`clipboard.watch`); içerik taşımaz.
 class ClipboardMark {
-  const ClipboardMark(this.id, this.age);
+  const ClipboardMark(this.id, this.age, {this.image = false});
 
   /// `clipboard.watch` yanıtı; o cihazda kopyalanmış metin bilinmiyorsa null.
   static ClipboardMark? fromJson(Object? json) {
@@ -60,6 +61,7 @@ class ClipboardMark {
       (final String id, final num age) => ClipboardMark(
         id,
         Duration(milliseconds: age.toInt()),
+        image: m['kind'] == 'image',
       ),
       _ => throw const RcProtocolMismatchException(
         'clipboard.watch yanıtı geçersiz',
@@ -70,4 +72,21 @@ class ClipboardMark {
   /// Her kopyalamada değişir.
   final String id;
   final Duration age;
+
+  /// Metin değil görsel (ADR-0053).
+  final bool image;
+}
+
+/// Aktarılabilen en büyük pano görseli (bayt, protocol/README.md §5.13).
+const kMaxClipboardImageBytes = 16 << 20;
+
+/// Panodaki görsel: PNG ya da JPEG. [data] null: görsel yok ya da içerik gizli işaretli.
+class ClipboardImage {
+  const ClipboardImage({this.data, this.sensitive = false});
+  final Uint8List? data;
+  final bool sensitive;
+
+  @override
+  String toString() =>
+      'ClipboardImage(${data?.length ?? 0} bayt, sensitive: $sensitive)';
 }

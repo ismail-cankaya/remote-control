@@ -30,6 +30,7 @@ final _full = AppPrefs(
     ],
   },
   mirrorDevices: {'tel-1'},
+  clipboardImages: {'pc-3'},
   hideNotificationContent: true,
   deviceQuality: {'pc-1': ScreenQuality.low},
   startFullscreen: true,

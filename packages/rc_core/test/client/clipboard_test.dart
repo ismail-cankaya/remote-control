@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:rc_core/rc_core.dart';
 import 'package:test/test.dart';
@@ -119,5 +120,46 @@ void main() {
     expect(requests[1].$2, {'allowSensitive': true});
     expect(requests[2].$2, {'text': 'a\nb 🙂'});
     expect(requests[3].$2, {'text': 'p', 'sensitive': true});
+  });
+
+  test('görsel parça parça gelir ve gider', () async {
+    final image = Uint8List.fromList(
+      List.generate(PcControl.imageChunk * 2 + 7, (i) => i % 251),
+    );
+    final got = BytesBuilder();
+    final agent = await FakeAgent.start((r, c) {
+      final p = r.params;
+      if (r.method == 'clipboard.setImage') {
+        expect((p['offset'], p['size']), (got.length, image.length));
+        got.add(base64.decode(p['data']! as String));
+        return <String, Object?>{};
+      }
+      final at = p['offset']! as int;
+      expect(p['id'], at == 0 ? null : 9);
+      final end = (at + PcControl.imageChunk).clamp(0, image.length);
+      return {
+        'id': 9,
+        'size': image.length,
+        'data': base64.encode(image.sublist(at, end)),
+      };
+    });
+    final conn = await RcConnection.connect(
+      host: '127.0.0.1',
+      port: agent.port,
+      pinnedFingerprint: agent.fingerprint,
+    );
+    addTearDown(() async {
+      await conn.close();
+      await agent.close();
+    });
+    final pc = PcControl(conn);
+    expect((await pc.clipboardImage()).data, image);
+    await pc.setClipboardImage(image);
+    expect(got.takeBytes(), image);
+    await expectLater(pc.setClipboardImage(Uint8List(0)), throwsArgumentError);
+    expect(
+      ClipboardMark.fromJson({'id': 'x', 'ageMs': 1, 'kind': 'image'})!.image,
+      isTrue,
+    );
   });
 }

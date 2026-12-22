@@ -54,7 +54,10 @@ func TestMeşgulPanoYinelenir(t *testing.T) {
 type fakeSystem struct {
 	gate  chan struct{}
 	calls chan string
+	image rawImage
 }
+
+func (f *fakeSystem) readImage() (rawImage, error) { return f.image, nil }
 
 func (f *fakeSystem) read(bool) (Content, error) {
 	f.calls <- "read"

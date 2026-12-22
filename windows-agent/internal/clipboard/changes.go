@@ -8,9 +8,11 @@ import (
 // Change, panonun kaçıncı değişikliği olduğudur. İçerik taşımaz.
 type Change struct {
 	ID uint64
-	// Local: metni bu bilgisayarda biri kopyaladı. false: Remote Control'ün yazdığı metin ya da
-	// metin olmayan içerik; bunlar başka cihaza haber verilmez (döngü olmaz).
+	// Local: metni ya da görseli bu bilgisayarda biri kopyaladı. false: Remote Control'ün yazdığı ya da
+	// başka türden içerik; bunlar başka cihaza haber verilmez (döngü olmaz).
 	Local bool
+	// Image: metin yok, görsel var.
+	Image bool
 }
 
 // Changes son değişikliği tutar ve bekleyenlere haber verir.
@@ -24,10 +26,23 @@ type Changes struct {
 func NewChanges() *Changes { return &Changes{next: make(chan struct{})} }
 
 // Mark yeni bir değişikliği bildirir.
-func (c *Changes) Mark(local bool) {
+func (c *Changes) Mark(local bool) { c.mark(Change{Local: local}) }
+
+// MarkImage bu bilgisayarda kopyalanan görseli bildirir.
+func (c *Changes) MarkImage() { c.mark(Change{Local: true, Image: true}) }
+
+// Current son değişikliktir.
+func (c *Changes) Current() Change {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.cur = Change{ID: c.cur.ID + 1, Local: local}
+	return c.cur
+}
+
+func (c *Changes) mark(n Change) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n.ID = c.cur.ID + 1
+	c.cur = n
 	close(c.next)
 	c.next = make(chan struct{})
 }

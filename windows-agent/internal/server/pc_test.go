@@ -134,7 +134,7 @@ var pcMethods = []string{
 	"power.hibernate", "power.logoff", "power.lock", "system.info", "process.list", "process.kill", "process.watch",
 	"audio.get", "audio.set", "audio.mute", "audio.mediaKey", "input.keys", "pointer.move", "pointer.hide",
 	"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close",
-	"clipboard.get", "clipboard.set", "clipboard.watch",
+	"clipboard.get", "clipboard.set", "clipboard.watch", "clipboard.image",
 }
 
 func TestNewMethodsRequirePairing(t *testing.T) {
@@ -171,7 +171,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"system.info": "available", "process.list": "available", "process.kill": "available", "process.watch": "unsupported",
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"audio.stream": "unsupported", "input.keys": "no_session", "pointer.show": "no_session", "app.launch": "no_session", "window.control": "no_session",
-		"clipboard.read": "no_session", "clipboard.write": "no_session",
+		"clipboard.read": "no_session", "clipboard.write": "no_session", "clipboard.imageRead": "no_session",
 		"notification.read": "unsupported",
 		"gamepad.control":   "unsupported",
 		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
@@ -323,7 +323,7 @@ func TestAudioWithoutHelperUnavailable(t *testing.T) {
 	pe := newPCEnv(t, false)
 	c := pe.paired()
 	for _, m := range []string{"audio.get", "audio.set", "audio.mute", "audio.mediaKey", "input.keys", "pointer.move", "power.lock", "power.logoff",
-		"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close", "clipboard.get", "clipboard.set"} {
+		"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close", "clipboard.get", "clipboard.set", "clipboard.image"} {
 		if e := errorOf(t, c.call(m, map[string]any{})); e.Code != protocol.CodeUnavailable {
 			t.Errorf("%s: %s", m, e.Code)
 		}

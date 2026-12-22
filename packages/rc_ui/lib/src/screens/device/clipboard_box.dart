@@ -55,6 +55,13 @@ class ClipboardBox extends ConsumerWidget {
       appPrefsProvider.select((p) => !p.clipboardOff.contains(deviceId)),
     );
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
+    // Telefon görseli PC'den alır, PC telefona gönderir.
+    final images =
+        caps.of(phone ? Cap.clipboardImageRead : Cap.clipboardImageWrite) ==
+        available;
+    final imagesOn = ref.watch(
+      appPrefsProvider.select((p) => p.clipboardImages.contains(deviceId)),
+    );
     final last = ref.watch(
       clipboardSyncStatusProvider.select((m) => m[deviceId]),
     );
@@ -83,15 +90,47 @@ class ClipboardBox extends ConsumerWidget {
           ),
         ),
       ),
-      child: !on || last == null
+      child: !on || (last == null && !images)
           ? null
-          : Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _last(l10n, last, name),
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: RcColors.of(context).muted),
-              ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (images)
+                  MergeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            phone
+                                ? l10n.clipboardImagesToPhone
+                                : l10n.clipboardImagesFromPc,
+                          ),
+                        ),
+                        Switch(
+                          value: imagesOn,
+                          onChanged: (v) => savePref(
+                            context,
+                            ref,
+                            (p) => p.copyWith(
+                              clipboardImages: v
+                                  ? {...p.clipboardImages, deviceId}
+                                  : ({...p.clipboardImages}..remove(deviceId)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (last != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      _last(l10n, last, name),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: RcColors.of(context).muted),
+                    ),
+                  ),
+              ],
             ),
     );
   }
@@ -108,6 +147,7 @@ class ClipboardBox extends ConsumerWidget {
       ClipboardOutcome.received => l10n.clipboardLastReceived(time, name),
       ClipboardOutcome.sensitive => l10n.clipboardLastSensitive(time),
       ClipboardOutcome.tooLarge => l10n.clipboardLastTooLarge(time),
+      ClipboardOutcome.imageTooLarge => l10n.clipboardLastImageTooLarge(time),
       ClipboardOutcome.failed => l10n.clipboardLastFailed(time),
     };
   }

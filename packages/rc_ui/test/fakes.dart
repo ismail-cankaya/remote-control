@@ -286,6 +286,20 @@ class FakeLocalClipboard implements LocalClipboard {
     return notifies;
   }
 
+  var image = const ClipboardImage();
+  final images = <Uint8List>[];
+  @override
+  Future<ClipboardImage> readImage() async {
+    if (error case final e?) throw e;
+    return image;
+  }
+
+  @override
+  Future<void> writeImage(Uint8List image) async {
+    if (error case final e?) throw e;
+    images.add(image);
+  }
+
   /// Telefonda kopyalanan metin; null: panodaki metni biz yazdık.
   ClipboardMark? marked;
   final changes_ = StreamController<void>.broadcast();
@@ -356,8 +370,15 @@ Capabilities withClipboard(
   Capabilities c, {
   CapabilityState read = CapabilityState.available,
   CapabilityState write = CapabilityState.available,
+  bool image = false,
 }) => Capabilities(
-  states: {...c.states, Cap.clipboardRead: read, Cap.clipboardWrite: write},
+  states: {
+    ...c.states,
+    Cap.clipboardRead: read,
+    Cap.clipboardWrite: write,
+    if (image) Cap.clipboardImageRead: read,
+    if (image) Cap.clipboardImageWrite: write,
+  },
   sessionActive: c.sessionActive,
   user: c.user,
   permissions: c.permissions,
@@ -549,6 +570,23 @@ class FakeAgentSession implements AgentSession {
   final clipboardChanges_ = StreamController<String>.broadcast();
   @override
   Stream<String> get clipboardChanges => clipboardChanges_.stream;
+  final clipboardImageChanges_ = StreamController<String>.broadcast();
+  @override
+  Stream<String> get clipboardImageChanges => clipboardImageChanges_.stream;
+  var remoteImage = const ClipboardImage();
+  final sentImages = <Uint8List>[];
+  @override
+  Future<ClipboardImage> clipboardImage() async {
+    await _act('clipboardImage');
+    return remoteImage;
+  }
+
+  @override
+  Future<void> setClipboardImage(Uint8List image) async {
+    await _act('setClipboardImage');
+    sentImages.add(image);
+  }
+
   @override
   Future<ClipboardMark?> watchClipboard() async {
     if (watchError case final e?) throw e;

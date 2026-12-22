@@ -21,7 +21,14 @@ const kClipboardFresh = Duration(minutes: 5);
 const kClipboardRetry = Duration(milliseconds: 400);
 
 /// Son aktarımın sonucu; metin tutulmaz.
-enum ClipboardOutcome { sent, received, sensitive, tooLarge, failed }
+enum ClipboardOutcome {
+  sent,
+  received,
+  sensitive,
+  tooLarge,
+  imageTooLarge,
+  failed,
+}
 
 @immutable
 class ClipboardSyncStatus {
@@ -58,6 +65,8 @@ final clipboardDevicesProvider = Provider<List<String>>((ref) {
 class _Link {
   AgentSession? session;
   var canPush = false;
+  var canPushImage = false;
+  var canPullImage = false;
   var watching = false;
 
   /// Bağlantı koptu; sağlayıcı yeniden bağlanmayı deniyor.
@@ -74,7 +83,7 @@ class _Link {
 
   void detach() {
     session = null;
-    canPush = watching = ready = false;
+    canPush = watching = ready = canPushImage = canPullImage = false;
     for (final s in subs) {
       s.cancel();
     }
@@ -97,6 +106,9 @@ class ClipboardSync extends Notifier<void> {
 
   /// Bu cihazda son kopyalanan: kimliği ve zamanı.
   (String, DateTime)? _local;
+
+  /// [_local] metin değil görsel.
+  var _localImage = false;
   var _copies = 0;
   Future<void> _tail = Future.value();
   late LocalClipboard _clipboard;
@@ -124,6 +136,7 @@ class ClipboardSync extends Notifier<void> {
           admin = next.value?.events.listen((e) {
             if (e.event != 'admin.clipboard.changed') return;
             _local = ('pc${++_copies}', DateTime.now());
+            _localImage = e.data['kind'] == 'image';
             _enqueue(_pushAll);
           }, onError: (Object _) {});
         },
@@ -253,6 +266,11 @@ class ClipboardSync extends Notifier<void> {
         _enqueue(() => _pull(id, link, s, change));
       }, onError: (Object _) {}),
     );
+    link.subs.add(
+      s.clipboardImageChanges.listen((change) {
+        _enqueue(() => _pullImage(id, link, s, change));
+      }, onError: (Object _) {}),
+    );
     var gotEvent = false;
     void onCaps(Capabilities c) {
       final read = c.of(Cap.clipboardRead) == CapabilityState.available;
@@ -260,6 +278,12 @@ class ClipboardSync extends Notifier<void> {
       final start = (read && !link.watching) || (write && !link.canPush);
       link.watching = read;
       link.canPush = write;
+      link.canPushImage =
+          c.of(Cap.clipboardImageWrite) == CapabilityState.available;
+      // Masaüstü başka bilgisayardan görsel almaz: kendi panosuna yazamaz.
+      link.canPullImage =
+          ref.read(desktopTrayProvider) == null &&
+          c.of(Cap.clipboardImageRead) == CapabilityState.available;
       if (!read && !write) link.ready = false;
       if (start) _enqueue(() => _start(id, link, s));
     }
@@ -300,7 +324,7 @@ class ClipboardSync extends Notifier<void> {
         (remote == null || age <= remote.age)) {
       await _push({id: link});
     } else if (remote != null && _fresh(remote.age)) {
-      await _pull(id, link, s, remote.id);
+      await (remote.image ? _pullImage : _pull)(id, link, s, remote.id);
     }
   }
 
@@ -332,6 +356,7 @@ class ClipboardSync extends Notifier<void> {
   Future<void> _push(Map<String, _Link> to) async {
     final mark = _local?.$1;
     if (mark == null || to.isEmpty) return;
+    if (_localImage) return _pushImage(mark, to);
     void done(ClipboardOutcome o) {
       for (final e in to.entries) {
         e.value.sentMark = mark;
@@ -399,6 +424,92 @@ class ClipboardSync extends Notifier<void> {
     if (text == null) return;
     try {
       await _retryBusy(() => _clipboard.write(text));
+      _local = null;
+      _report(id, ClipboardOutcome.received);
+    } on LocalClipboardException {
+      _report(id, ClipboardOutcome.failed);
+    }
+  }
+
+  bool _imagesOn(String id) =>
+      ref.read(appPrefsProvider).clipboardImages.contains(id);
+
+  Future<void> _pushImage(String mark, Map<String, _Link> all) async {
+    final to = {
+      for (final e in all.entries)
+        if (e.value.canPushImage && _imagesOn(e.key)) e.key: e.value,
+    };
+    if (to.isEmpty) return;
+    void done(ClipboardOutcome o) {
+      for (final e in to.entries) {
+        e.value.sentMark = mark;
+        _report(e.key, o);
+      }
+    }
+
+    final ClipboardImage c;
+    try {
+      c = await _retryBusy(_clipboard.readImage);
+    } on LocalClipboardException catch (e) {
+      return done(
+        e.reason == 'too_large'
+            ? ClipboardOutcome.imageTooLarge
+            : ClipboardOutcome.failed,
+      );
+    }
+    if (c.sensitive) return done(ClipboardOutcome.sensitive);
+    final data = c.data;
+    if (data == null) return;
+    await Future.wait([
+      for (final MapEntry(key: id, value: link) in to.entries)
+        if (link.session case final s?)
+          () async {
+            try {
+              await s.setClipboardImage(data);
+              link.sentMark = mark;
+              _report(id, ClipboardOutcome.sent);
+            } on RcRemoteException {
+              link.sentMark = mark;
+              _report(id, ClipboardOutcome.failed);
+            } catch (_) {
+              // Bağlantı koptu: yeni oturumda gönderilir.
+            }
+          }(),
+    ]);
+  }
+
+  Future<void> _pullImage(
+    String id,
+    _Link link,
+    AgentSession s,
+    String change,
+  ) async {
+    if (!identical(link.session, s) ||
+        change == link.receivedId ||
+        !link.canPullImage ||
+        !_imagesOn(id)) {
+      return;
+    }
+    final ClipboardImage c;
+    try {
+      c = await _retryBusy(s.clipboardImage);
+    } on RcRemoteException catch (e) {
+      link.receivedId = change;
+      // Okurken yenisi kopyalandı: onun haberi sıradadır.
+      if (e.reason == 'changed') return;
+      return _report(
+        id,
+        e.reason == 'too_large'
+            ? ClipboardOutcome.imageTooLarge
+            : ClipboardOutcome.failed,
+      );
+    }
+    if (!ref.mounted || !identical(link.session, s)) return;
+    link.receivedId = change;
+    if (c.sensitive) return _report(id, ClipboardOutcome.sensitive);
+    if (c.data == null) return;
+    try {
+      await _clipboard.writeImage(c.data!);
       _local = null;
       _report(id, ClipboardOutcome.received);
     } on LocalClipboardException {

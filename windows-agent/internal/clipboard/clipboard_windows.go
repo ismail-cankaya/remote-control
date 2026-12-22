@@ -16,6 +16,7 @@ import (
 const callTimeout = 3 * time.Second
 
 const (
+	cfDIB         = 8 // Windows CF_BITMAP'ten kendisi de üretir
 	cfUnicodeText = 13
 	gmemMoveable  = 0x0002
 	hwndMessage   = ^uintptr(2) // HWND_MESSAGE (-3)
@@ -56,6 +57,9 @@ const (
 // fmtOwn, Remote Control'ün başka bir cihazdan alıp yazdığı içeriğin işaretidir: izleyici onu yeni
 // bir kopyalama saymaz. Masaüstü uygulaması da aynı adı yazar (desktop-app/windows/runner/clipboard.cpp).
 const fmtOwn = "RemoteControlClipboard"
+
+// fmtPNG, tarayıcıların ve ekran alıntısının koyduğu sıkıştırılmış görseldir.
+const fmtPNG = "PNG"
 
 // New oturumdaki panonun yöneticisidir.
 func New() *Manager { return newManager(winClipboard{}, callTimeout) }
@@ -173,6 +177,41 @@ func (winClipboard) read(allowSensitive bool) (c Content, err error) {
 		c.Sensitive = false // boş metin: panoda aktarılacak bir şey yok
 	}
 	return c, nil
+}
+
+// readImage görseli olduğu gibi kopyalar: varsa PNG, yoksa DIB. Metin de varsa görsel sayılmaz
+// (Word, Excel ikisini birden koyar).
+func (winClipboard) readImage() (r rawImage, err error) {
+	pngFormat := format(fmtPNG)
+	has := func() bool { return !available(cfUnicodeText) && (available(pngFormat) || available(cfDIB)) }
+	if !has() {
+		return rawImage{}, nil
+	}
+	err = with(func() error {
+		if !has() {
+			return nil
+		}
+		if r.sensitive = isSensitive(); r.sensitive {
+			return nil
+		}
+		f, max := uintptr(cfDIB), maxRaw
+		if r.png = available(pngFormat); r.png {
+			f, max = pngFormat, MaxImageBytes
+		}
+		b, size, err := data(f, max)
+		if err != nil {
+			return err
+		}
+		if size > max {
+			return ErrTooLarge
+		}
+		r.data = b
+		return nil
+	})
+	if err != nil {
+		return rawImage{}, err
+	}
+	return r, nil
 }
 
 func put(f uintptr, b []byte) error {

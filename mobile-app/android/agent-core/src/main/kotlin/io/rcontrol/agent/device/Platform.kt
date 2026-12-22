@@ -68,4 +68,7 @@ interface Platform {
      * [by] günlük için kumanda adıdır; metin günlüğe yazılmaz. Android arka planda pano okutmadığı için okuma yoktur.
      */
     fun setClipboard(text: String, sensitive: Boolean, by: String)
+
+    /** PNG ya da JPEG; açılamıyorsa [IllegalArgumentException]. */
+    fun setClipboardImage(image: ByteArray, by: String)
 }

@@ -5,12 +5,13 @@ import android.os.Build
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import io.rcontrol.mobile.agent.ImageClipboard
 import io.rcontrol.mobile.agent.TextClipboard
 
 /**
  * Kumanda telefonken kendi panosu (rc_ui `LocalClipboard`, ADR-0038): `read {allowSensitive}` →
  * `{text, sensitive}` | `{empty}` | `{sensitive}`; `write {text, sensitive}` → `{notified}`
- * (Android 13+ kopyalamayı kendisi bildirir); `mark` → `{id, ageMs}` | `{}` (metni okumaz).
+ * (Android 13+ kopyalamayı kendisi bildirir); `writeImage {image}` (ADR-0053); `mark` → `{id, ageMs}` | `{}` (metni okumaz).
  *
  * Panoya bakma zamanı gelince Dart'a `changed` gönderilir (ADR-0043): uygulama odağı aldığında ve
  * öndeyken kopyalandığında. Android 10+ odakta olmayan uygulamaya panoyu göstermez ve değişikliği
@@ -22,6 +23,7 @@ class ClipboardChannel(messenger: BinaryMessenger, ctx: Context) : MethodChannel
     }
 
     private val clipboard = TextClipboard(ctx)
+    private val images = ImageClipboard(ctx)
     private val channel = MethodChannel(messenger, NAME).also { it.setMethodCallHandler(this) }
     private val stopListening = clipboard.listen { check() }
 
@@ -51,6 +53,11 @@ class ClipboardChannel(messenger: BinaryMessenger, ctx: Context) : MethodChannel
                     if (text.isNullOrEmpty()) return result.error("bad_args", "text gerekli", null)
                     clipboard.write(text, call.argument<Boolean>("sensitive") == true)
                     result.success(mapOf("notified" to (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)))
+                }
+                "writeImage" -> {
+                    val image = call.argument<ByteArray>("image") ?: return result.error("bad_args", "image gerekli", null)
+                    images.write(image)
+                    result.success(emptyMap<String, Any>())
                 }
                 "mark" -> result.success(
                     clipboard.copiedAt()?.let {

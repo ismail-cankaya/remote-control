@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'app_models.dart';
@@ -198,11 +200,72 @@ class PcControl {
       ClipboardMark.fromJson(await _call('clipboard.watch'));
 
   /// Karşı cihazda metin kopyalandı; değer kopyalamanın kimliğidir, metin gelmez.
-  Stream<String> get clipboardChanges => _c.events
-      .where((e) => e.event == 'clipboard.changed')
+  Stream<String> get clipboardChanges => _clipboardIds(image: false);
+
+  /// Karşı cihazda görsel kopyalandı (ADR-0053).
+  Stream<String> get clipboardImageChanges => _clipboardIds(image: true);
+
+  Stream<String> _clipboardIds({required bool image}) => _c.events
+      .where(
+        (e) =>
+            e.event == 'clipboard.changed' &&
+            (e.data['kind'] == 'image') == image,
+      )
       .map((e) => e.data['id'])
       .where((id) => id is String)
       .cast<String>();
+
+  /// Görsel mesaj sınırına sığmaz; bu boyda parçalarla taşınır.
+  static const imageChunk = 512 << 10;
+
+  /// Karşı cihazın panosundaki görsel. Okurken değişirse `conflict` verir.
+  Future<ClipboardImage> clipboardImage() async {
+    Object? id;
+    final all = BytesBuilder(copy: false);
+    while (true) {
+      final m = await _call('clipboard.image', {
+        'id': ?id,
+        'offset': all.length,
+      });
+      if (m['sensitive'] == true) return const ClipboardImage(sensitive: true);
+      if (m['empty'] == true) return const ClipboardImage();
+      final size = m['size'];
+      final data = m['data'];
+      if (size is! int || size > kMaxClipboardImageBytes || data is! String) {
+        throw const RcProtocolMismatchException('clipboard.image geçersiz');
+      }
+      final Uint8List part;
+      try {
+        part = base64.decode(data);
+      } on FormatException {
+        throw const RcProtocolMismatchException('clipboard.image geçersiz');
+      }
+      id = m['id'];
+      all.add(part);
+      if (part.isEmpty || all.length > size) {
+        throw const RcProtocolMismatchException('clipboard.image geçersiz');
+      }
+      if (all.length == size) return ClipboardImage(data: all.takeBytes());
+    }
+  }
+
+  /// Karşı cihazın panosuna PNG ya da JPEG yazar.
+  Future<void> setClipboardImage(Uint8List image) async {
+    if (image.isEmpty || image.length > kMaxClipboardImageBytes) {
+      throw ArgumentError('pano görseli en çok 16 MiB olmalı');
+    }
+    final id = Random.secure().nextInt(1 << 32).toRadixString(16);
+    for (var at = 0; at < image.length; at += imageChunk) {
+      await _call('clipboard.setImage', {
+        'id': id,
+        'offset': at,
+        'size': image.length,
+        'data': base64.encode(
+          Uint8List.sublistView(image, at, min(at + imageChunk, image.length)),
+        ),
+      });
+    }
+  }
 
   Future<void> setClipboard(String text, {bool sensitive = false}) async {
     final t = normalizeClipboardText(text);

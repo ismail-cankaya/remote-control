@@ -50,6 +50,7 @@ class AppPrefs {
     this.pinnedApps = const {},
     this.shortcuts = const {},
     this.mirrorDevices = const {},
+    this.clipboardImages = const {},
     this.clipboardOff = const {},
     this.hideNotificationContent = false,
     this.startFullscreen = false,
@@ -92,6 +93,9 @@ class AppPrefs {
 
   /// Bildirimleri bu PC'de gösterilen telefonlar (deviceId; ADR-0039).
   final Set<String> mirrorDevices;
+
+  /// Pano görselleri de eşitlenen cihazlar (ADR-0053); başta kapalı.
+  final Set<String> clipboardImages;
 
   /// Panosu kendiliğinden eşitlenmeyen cihazlar (deviceId; ADR-0043). Varsayılan: hepsi eşitlenir.
   final Set<String> clipboardOff;
@@ -142,6 +146,7 @@ class AppPrefs {
     Map<String, List<String>>? pinnedApps,
     Map<String, List<ShortcutPage>>? shortcuts,
     Set<String>? mirrorDevices,
+    Set<String>? clipboardImages,
     Set<String>? clipboardOff,
     bool? hideNotificationContent,
     bool? startFullscreen,
@@ -173,6 +178,7 @@ class AppPrefs {
     pinnedApps: pinnedApps ?? this.pinnedApps,
     shortcuts: shortcuts ?? this.shortcuts,
     mirrorDevices: mirrorDevices ?? this.mirrorDevices,
+    clipboardImages: clipboardImages ?? this.clipboardImages,
     clipboardOff: clipboardOff ?? this.clipboardOff,
     hideNotificationContent:
         hideNotificationContent ?? this.hideNotificationContent,
@@ -212,6 +218,7 @@ class AppPrefs {
         e.key: [for (final p in e.value) p.toJson()],
     },
     'mirrorDevices': mirrorDevices.toList(),
+    'clipboardImages': clipboardImages.toList(),
     'clipboardOff': clipboardOff.toList(),
     'hideNotificationContent': hideNotificationContent,
     'startFullscreen': startFullscreen,
@@ -273,6 +280,11 @@ class AppPrefs {
           for (final MapEntry(:key, :value) in m.entries)
             if (key is String && value is List)
               key: [for (final p in value) ?ShortcutPage.tryParse(p)],
+      },
+      clipboardImages: {
+        if (json['clipboardImages'] case final List<Object?> l)
+          for (final x in l)
+            if (x is String) x,
       },
       mirrorDevices: {
         if (json['mirrorDevices'] case final List<Object?> l)

@@ -56,5 +56,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0050](0050-pc-alerts.md) | Bilgisayar uyarıları | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0051](0051-notification-reply.md) | Bildirime bilgisayardan yanıt | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0052](0052-share-files-to-pc.md) | Paylaş menüsünden bilgisayara dosya | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0053](0053-clipboard-images.md) | Panoda görsel | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

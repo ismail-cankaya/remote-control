@@ -183,3 +183,4 @@
 | 2026-12-22 | Faz 13 / Task 2 | `GamepadClient`, `PadReport`, `PadRumble`, `PadButton`; `Cap.gamepadControl` |
 | 2026-12-22 | Pano eşitleme | `ClipboardMark`, `PcControl.watchClipboard`, `clipboardChanges` |
 | 2026-12-23 | 1.5.1 | `PcControl.sendKeys`, `Cap.inputKeys` |
+| 2026-12-23 | 1.12.0 | `clipboardImage`, `setClipboardImage` |

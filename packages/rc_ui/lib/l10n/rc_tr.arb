@@ -1629,11 +1629,11 @@
   "@clipboardLastSent": {"description": "Pano eşitleme (ADR-0043)", "placeholders": {"time": {"type": "String"}, "device": {"type": "String"}}},
   "clipboardLastReceived": "Son: {time} · {device} cihazından alındı",
   "@clipboardLastReceived": {"description": "Pano eşitleme (ADR-0043)", "placeholders": {"time": {"type": "String"}, "device": {"type": "String"}}},
-  "clipboardLastSensitive": "Son: {time} · Gizli işaretli metin aktarılmadı",
+  "clipboardLastSensitive": "Son: {time} · Gizli işaretli içerik aktarılmadı",
   "@clipboardLastSensitive": {"description": "Pano eşitleme (ADR-0043)", "placeholders": {"time": {"type": "String"}}},
   "clipboardLastTooLarge": "Son: {time} · Metin çok uzun, aktarılmadı (en çok 128 KB)",
   "@clipboardLastTooLarge": {"description": "Pano eşitleme (ADR-0043)", "placeholders": {"time": {"type": "String"}}},
-  "clipboardLastFailed": "Son: {time} · Metin aktarılamadı",
+  "clipboardLastFailed": "Son: {time} · Aktarılamadı",
   "@clipboardLastFailed": {"description": "Pano eşitleme (ADR-0043)", "placeholders": {"time": {"type": "String"}}},
   "startWithWindowsNeedsMirror": "Önce bir telefonla pano eşitlemeyi ya da bildirimleri açın",
   "@startWithWindowsNeedsMirror": {"description": "Açılışta başlatma"},
@@ -2298,5 +2298,11 @@
   "sendFilesProgress": "{done} / {total} dosya",
   "@sendFilesProgress": {"description": "Çoklu gönderimde ilerleme", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "sendFilesLast": "Son gönderilen",
-  "@sendFilesLast": {"description": "Paylaş menüsünde listenin başındaki bilgisayar"}
+  "@sendFilesLast": {"description": "Paylaş menüsünde listenin başındaki bilgisayar"},
+  "clipboardImagesToPhone": "Bilgisayarda kopyalanan görseller de bu telefona gelsin",
+  "@clipboardImagesToPhone": {"description": "Pano kutusunda görsel anahtarı (telefonda)"},
+  "clipboardImagesFromPc": "Bu bilgisayarda kopyalanan görseller de gitsin",
+  "@clipboardImagesFromPc": {"description": "Pano kutusunda görsel anahtarı (bilgisayarda)"},
+  "clipboardLastImageTooLarge": "Son: {time} · Görsel çok büyük, aktarılmadı (en çok 16 MB)",
+  "@clipboardLastImageTooLarge": {"description": "Pano kutusunda son aktarım", "placeholders": {"time": {"type": "String"}}}
 }

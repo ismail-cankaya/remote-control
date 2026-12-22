@@ -65,16 +65,16 @@ class TextClipboard(ctx: Context) {
 
     private fun isSensitive(d: ClipDescription) = d.extras?.getBoolean(IS_SENSITIVE) == true
 
-    private companion object {
-        /** Bizim yazdığımız metnin etiketi; yeni kopyalama sayılmaz. */
-        const val OWN_LABEL = "RemoteControl"
-        const val REPEAT_MS = 5_000L
-        val lock = Any()
-        var lastText: String? = null
-        var lastAt = 0L
+    companion object {
+        /** Bizim yazdığımız içeriğin etiketi; yeni kopyalama sayılmaz. */
+        internal const val OWN_LABEL = "RemoteControl"
+        private const val REPEAT_MS = 5_000L
+        private val lock = Any()
+        private var lastText: String? = null
+        private var lastAt = 0L
 
         /** `ClipDescription.EXTRA_IS_SENSITIVE` (API 33); eski sürümler de aynı anahtarı taşır. */
-        const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
-        val EMPTY = Content(null, false)
+        private const val IS_SENSITIVE = "android.content.extra.IS_SENSITIVE"
+        private val EMPTY = Content(null, false)
     }
 }

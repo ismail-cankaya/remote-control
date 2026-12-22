@@ -4,6 +4,7 @@
 #include "../clipboard.h"
 
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 namespace {
@@ -78,10 +79,31 @@ void Live() {
   CHECK(WriteClipboardText("x", false) == ClipboardStatus::kOk);
 }
 
+void Bmp() {
+  BITMAPINFOHEADER h{};
+  h.biSize = sizeof(h);
+  h.biWidth = 1;
+  h.biHeight = 1;
+  h.biPlanes = 1;
+  h.biBitCount = 32;
+  std::vector<char> dib(sizeof(h) + 4);
+  std::memcpy(dib.data(), &h, sizeof(h));
+  std::vector<uint8_t> bmp = BmpFromDib(dib);
+  CHECK(bmp.size() == 14 + dib.size() && bmp[0] == 'B' && bmp[1] == 'M');
+  CHECK(bmp[10] == 14 + 40);
+  h.biCompression = BI_BITFIELDS;
+  dib.resize(sizeof(h) + 16);
+  std::memcpy(dib.data(), &h, sizeof(h));
+  CHECK(BmpFromDib(dib)[10] == 14 + 52);
+  CHECK(BmpFromDib(std::vector<char>(10)).empty());
+  CHECK(BmpFromDib(std::vector<char>(100)).empty());
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   Lines();
+  Bmp();
   if (argc > 1 && std::string(argv[1]) == "canli") Live();
   std::printf(failures == 0 ? "tamam\n" : "%d hata\n", failures);
   return failures == 0 ? 0 : 1;

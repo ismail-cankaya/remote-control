@@ -4,17 +4,20 @@ import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.protocol.Event
 import io.rcontrol.agent.protocol.Request
 import io.rcontrol.agent.server.ConnectionContext
-import io.rcontrol.agent.server.RpcException
 import io.rcontrol.agent.server.Router
+import io.rcontrol.agent.server.RpcException
 import io.rcontrol.agent.server.invalidParams
 import io.rcontrol.agent.server.optBool
+import io.rcontrol.agent.server.optLong
 import io.rcontrol.agent.server.optString
+import io.rcontrol.agent.server.string
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.longOrNull
+import java.util.Base64
 
 /**
  * Android ajanının cihaz metotları (ADR-0025): `device.*`, `system.info`, `power.lock`,
@@ -95,6 +98,7 @@ class DeviceRouter(
                 ringerJson(platform.ringerMode())
             }
             "clipboard.set" -> setClipboard(p, clientName(conn))
+            "clipboard.setImage" -> setClipboardImage(conn, p)
             "clipboard.get" -> throw RpcException(
                 ErrorCodes.UNAVAILABLE, "Android, arka plandaki uygulamaya panoyu okutmaz", reason("unsupported"),
             )
@@ -119,10 +123,33 @@ class DeviceRouter(
         return EMPTY
     }
 
-    private fun setClipboard(p: JsonObject?, by: String): JsonElement {
+    private fun checkClipboard() {
         if (!platform.permissions().clipboard) {
             throw RpcException(ErrorCodes.PERMISSION_DENIED, "Pano paylaşımı bu telefonda kapalı", reason("clipboard_not_allowed"))
         }
+    }
+
+    private val inbox = ImageInbox()
+
+    private fun setClipboardImage(conn: ConnectionContext, p: JsonObject?): JsonElement {
+        checkClipboard()
+        val id = p.string("id")
+        val offset = p.optLong("offset")?.takeIf { it in 0..ImageInbox.MAX_BYTES } ?: throw invalidParams("offset gerekli")
+        val size = p.optLong("size")?.takeIf { it in 1..ImageInbox.MAX_BYTES } ?: throw invalidParams("size 1 bayt - 16 MiB olmalı")
+        try {
+            val image = inbox.add(id, offset.toInt(), size.toInt(), Base64.getDecoder().decode(p.string("data")))
+            if (image != null) platform.setClipboardImage(image, clientName(conn))
+            else if (offset == 0L) conn.invokeOnClose { inbox.drop(id) }
+        } catch (e: IllegalArgumentException) {
+            throw invalidParams(e.message ?: "görsel açılamadı")
+        } catch (e: RuntimeException) {
+            throw RpcException(ErrorCodes.UNAVAILABLE, "Panoya yazılamadı (${e.javaClass.simpleName})")
+        }
+        return EMPTY
+    }
+
+    private fun setClipboard(p: JsonObject?, by: String): JsonElement {
+        checkClipboard()
         val text = p.optString("text") ?: throw invalidParams("text gerekli")
         if (text.isEmpty() || '\u0000' in text || text.toByteArray().size > MAX_CLIPBOARD_BYTES) {
             throw invalidParams("text 1 bayt - 128 KiB olmalı ve NUL içermemeli")

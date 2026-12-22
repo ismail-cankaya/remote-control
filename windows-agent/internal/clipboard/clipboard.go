@@ -28,6 +28,7 @@ type Content struct {
 // system, işletim sisteminin panosudur; çağrılar engelleyebilir.
 type system interface {
 	read(allowSensitive bool) (Content, error)
+	readImage() (rawImage, error)
 	// write deadline geçtiyse metni yazmaz: çağıran ErrBusy almıştır.
 	write(text string, sensitive bool, deadline time.Time) error
 }

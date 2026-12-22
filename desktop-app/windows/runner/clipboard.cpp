@@ -9,6 +9,10 @@ namespace {
 // Aktarım sınırı 128 KiB UTF-8 (protocol/README.md §5.13); kesin denetim Dart'tadır.
 constexpr size_t kMaxBytes = 128 * 1024;
 
+// Görsel sınırları (windows-agent/internal/clipboard/image.go): PNG 16 MiB, açık hâli 8K ekran.
+constexpr size_t kMaxImageBytes = 16 * 1024 * 1024;
+constexpr size_t kMaxDibBytes = size_t{7680} * 4320 * 4 + 4096;
+
 // Dart 3 sn bekler (ChannelLocalClipboard); bundan geç kalan yazma yapılmaz.
 constexpr ULONGLONG kWriteLimitMs = 2500;
 
@@ -189,6 +193,70 @@ ClipboardResult ReadClipboardText(bool allow_sensitive) {
   result.text.resize(static_cast<size_t>(length));
   ::WideCharToMultiByte(CP_UTF8, 0, wide.data(), size, result.text.data(),
                         length, nullptr, nullptr);
+  return result;
+}
+
+std::vector<uint8_t> BmpFromDib(const std::vector<char>& dib) {
+  BITMAPINFOHEADER header;
+  if (dib.size() < sizeof(header)) return {};
+  std::memcpy(&header, dib.data(), sizeof(header));
+  if (header.biSize < sizeof(header) || header.biClrUsed > 256) return {};
+  size_t offset = static_cast<size_t>(header.biSize) +
+                  header.biClrUsed * sizeof(RGBQUAD);
+  if (header.biClrUsed == 0 && header.biBitCount <= 8) {
+    offset += (size_t{1} << header.biBitCount) * sizeof(RGBQUAD);
+  }
+  // Maskeler yalnız eski başlıkta ayrı durur.
+  if (header.biCompression == BI_BITFIELDS &&
+      header.biSize == sizeof(BITMAPINFOHEADER)) {
+    offset += 3 * sizeof(DWORD);
+  }
+  if (offset >= dib.size()) return {};
+  BITMAPFILEHEADER file{};
+  file.bfType = 0x4D42;  // "BM"
+  file.bfSize = static_cast<DWORD>(sizeof(file) + dib.size());
+  file.bfOffBits = static_cast<DWORD>(sizeof(file) + offset);
+  std::vector<uint8_t> out(sizeof(file) + dib.size());
+  std::memcpy(out.data(), &file, sizeof(file));
+  std::memcpy(out.data() + sizeof(file), dib.data(), dib.size());
+  return out;
+}
+
+ClipboardResult ReadClipboardImage() {
+  ClipboardResult result;
+  const UINT png = ::RegisterClipboardFormatW(L"PNG");
+  std::vector<char> data;
+  {
+    const OpenedClipboard clipboard;
+    result.status = clipboard.status();
+    if (result.status != ClipboardStatus::kOk) return result;
+    result.png = ::IsClipboardFormatAvailable(png) != 0;
+    if (::IsClipboardFormatAvailable(CF_UNICODETEXT) ||
+        (!result.png && !::IsClipboardFormatAvailable(CF_DIB))) {
+      result.status = ClipboardStatus::kEmpty;
+      return result;
+    }
+    if (IsSensitive()) {
+      result.sensitive = true;
+      result.status = ClipboardStatus::kSensitive;
+      return result;
+    }
+    const size_t max = result.png ? kMaxImageBytes : kMaxDibBytes;
+    if (!ReadData(result.png ? png : CF_DIB, max + 1, &data)) {
+      result.status = ClipboardStatus::kFailed;
+      return result;
+    }
+    if (data.size() > max) {
+      result.status = ClipboardStatus::kTooLarge;
+      return result;
+    }
+  }
+  if (result.png) {
+    result.image.assign(data.begin(), data.end());
+  } else {
+    result.image = BmpFromDib(data);
+  }
+  if (result.image.empty()) result.status = ClipboardStatus::kFailed;
   return result;
 }
 

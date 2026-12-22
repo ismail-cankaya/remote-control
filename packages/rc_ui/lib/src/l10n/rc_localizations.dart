@@ -3292,7 +3292,7 @@ abstract class RcLocalizations {
   /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Son: {time} · Gizli işaretli metin aktarılmadı'**
+  /// **'Son: {time} · Gizli işaretli içerik aktarılmadı'**
   String clipboardLastSensitive(String time);
 
   /// Pano eşitleme (ADR-0043)
@@ -3304,7 +3304,7 @@ abstract class RcLocalizations {
   /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Son: {time} · Metin aktarılamadı'**
+  /// **'Son: {time} · Aktarılamadı'**
   String clipboardLastFailed(String time);
 
   /// Açılışta başlatma
@@ -5298,6 +5298,24 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Son gönderilen'**
   String get sendFilesLast;
+
+  /// Pano kutusunda görsel anahtarı (telefonda)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda kopyalanan görseller de bu telefona gelsin'**
+  String get clipboardImagesToPhone;
+
+  /// Pano kutusunda görsel anahtarı (bilgisayarda)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda kopyalanan görseller de gitsin'**
+  String get clipboardImagesFromPc;
+
+  /// Pano kutusunda son aktarım
+  ///
+  /// In tr, this message translates to:
+  /// **'Son: {time} · Görsel çok büyük, aktarılmadı (en çok 16 MB)'**
+  String clipboardLastImageTooLarge(String time);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

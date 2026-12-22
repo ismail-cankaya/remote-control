@@ -53,6 +53,11 @@ class FakePlatform : Platform {
     override fun mediaKey(k: MediaKey) {
         keys += k
     }
+    val images = mutableListOf<ByteArray>()
+    override fun setClipboardImage(image: ByteArray, by: String) {
+        failAction?.let { throw it }
+        images += image
+    }
     val clips = mutableListOf<Pair<String, Boolean>>()
     override fun setClipboard(text: String, sensitive: Boolean, by: String) {
         failAction?.let { throw it }
@@ -99,6 +104,24 @@ class DeviceRouterTest {
     }
 
     @Test
+    fun `clipboard image comes in ordered pieces`() {
+        fun b64(s: String) = java.util.Base64.getEncoder().encodeToString(s.toByteArray())
+        fun part(offset: Int, data: String, id: String = "a", size: Int = 6) =
+            """{"id":"$id","offset":$offset,"size":$size,"data":"${b64(data)}"}"""
+        call("clipboard.setImage", part(0, "abc"))
+        assertTrue(p.images.isEmpty())
+        call("clipboard.setImage", part(3, "def"))
+        assertEquals("abcdef", String(p.images.single()))
+        call("clipboard.setImage", part(0, "abc"))
+        for (bad in listOf(part(2, "x"), part(3, "defg"), part(3, "d", id = "b"), part(0, "a", size = 17 shl 20), """{"id":"a"}""")) {
+            assertEquals("invalid_params", error("clipboard.setImage", bad).code, bad)
+        }
+        p.perms = p.perms.copy(clipboard = false)
+        assertEquals("permission_denied", error("clipboard.setImage", part(3, "def")).code)
+        assertEquals(1, p.images.size)
+    }
+
+    @Test
     fun `clipboard get unsupported and switch off denies set`() {
         val e = error("clipboard.get")
         assertEquals("unavailable", e.code)
@@ -131,7 +154,7 @@ class DeviceRouterTest {
                     "power.sleep" to "unsupported", "power.hibernate" to "unsupported",
                     "power.logoff" to "unsupported",
                     "process.list" to "unsupported", "process.kill" to "unsupported",
-                    "clipboard.read" to "unsupported", "clipboard.write" to "available",
+                    "clipboard.read" to "unsupported", "clipboard.write" to "available", "clipboard.imageWrite" to "available",
                     "screen.view" to "available", "screen.control" to a,
                 ),
                 caps,

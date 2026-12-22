@@ -214,7 +214,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 | Olay | `data` |
 |---|---|
-| `admin.clipboard.changed` | `{}` — bu PC'de metin kopyalandı; masaüstü uygulaması kendi panosunu okuyup cihazlara yollar (ADR-0043) |
+| `admin.clipboard.changed` | `{kind: "text"\|"image"}` — bu PC'de metin ya da görsel kopyalandı; masaüstü uygulaması kendi panosunu okuyup cihazlara yollar (ADR-0043) |
 | `admin.pairing.sasPending` | `{sas, clientName, platform}` |
 | `admin.pairing.completed` | `{clientId, name}` |
 | `admin.pairing.failed` | `{reason}` — `expired`, `attempts`, `rejected`, `cancelled`, `timeout` |
@@ -440,9 +440,11 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `clipboard.set` | `{text, sensitive?: bool}` | `{}` |
 | `clipboard.watch` | `{}` | `{id, ageMs}` — bu cihazda en son kopyalanan metnin kimliği ve yaşı; bilinmiyorsa `{}`. Bu bağlantıya `clipboard.changed` olaylarını açar. Yalnız Windows ajanı; önceki sürümler ve Android `unknown_method` verir |
 
+- **Görsel** ([ADR-0053](../docs/adr/0053-clipboard-images.md), 1.12.0): `clipboard.image` `{offset, id?}` → `{id, size, data}`; `data` base64, en çok 512 KiB. İlk istek `offset: 0`, sonrakiler dönen `id` ve alınan bayt sayısıyla. Görsel yoksa `{empty: true}`, gizli işaretliyse `{sensitive: true}`; araya yeni kopyalama girdiyse `conflict`, `data: {reason: "changed"}`. Biçim PNG, en çok 16 MiB. Yetenek `clipboard.imageRead` (Windows).
+- `clipboard.setImage` `{id, offset, size, data}` → `{}`: PNG ya da JPEG parçaları sırayla; son parçada panoya yazılır. `id` aktarım başına rastgeledir; sıra bozulursa `invalid_params`. Yetenek `clipboard.imageWrite` (Android).
 - **`text`:** 1–131 072 bayt UTF-8; satır sonu `\n`; NUL içeremez. Aykırıysa `invalid_params`. Windows ajanı panoya `\r\n` ile yazar, okurken `\n`'e çevirir.
 - **`sensitive`:** kaynak uygulama içeriği parola gibi işaretlemiş. Yazarken hedefte de işaretlenir (Windows pano geçmişi ve bulut panosu, Android önizlemesi).
-- **Olay `clipboard.changed` `{id}`:** cihazda metin kopyalandı. Metni taşımaz; kumanda `clipboard.get` ile ister. Uzaktan yazılan metin (Windows'ta `RemoteControlClipboard` biçimi) olay üretmez. "Pano paylaşımı" kapalıyken gönderilmez.
+- **Olay `clipboard.changed` `{id, kind}`:** cihazda metin (`"text"`) ya da görsel (`"image"`, 1.12.0) kopyalandı; `kind` yoksa metindir. `clipboard.watch` yanıtı da `kind` taşır. Metni taşımaz; kumanda `clipboard.get` ile ister. Uzaktan yazılan metin (Windows'ta `RemoteControlClipboard` biçimi) olay üretmez. "Pano paylaşımı" kapalıyken gönderilmez.
 - Pano metni hiçbir günlüğe ve hata iletisine yazılmaz.
 
 | Durum | Hata |

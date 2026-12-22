@@ -48,6 +48,11 @@ abstract class AgentSession {
   Future<ClipboardMark?> watchClipboard();
   Stream<String> get clipboardChanges;
 
+  /// Pano görselleri (ADR-0053).
+  Stream<String> get clipboardImageChanges;
+  Future<ClipboardImage> clipboardImage();
+  Future<void> setClipboardImage(Uint8List image);
+
   // Telefon bildirimleri (§5.14)
   Stream<NotificationEvent> get notificationEvents;
   Future<void> subscribeNotifications(bool on);
@@ -194,6 +199,13 @@ class RcAgentSession implements AgentSession {
   Future<ClipboardMark?> watchClipboard() => _pc.watchClipboard();
   @override
   Stream<String> get clipboardChanges => _pc.clipboardChanges;
+  @override
+  Stream<String> get clipboardImageChanges => _pc.clipboardImageChanges;
+  @override
+  Future<ClipboardImage> clipboardImage() => _pc.clipboardImage();
+  @override
+  Future<void> setClipboardImage(Uint8List image) =>
+      _pc.setClipboardImage(image);
   @override
   Stream<NotificationEvent> get notificationEvents => _pc.notificationEvents;
   @override

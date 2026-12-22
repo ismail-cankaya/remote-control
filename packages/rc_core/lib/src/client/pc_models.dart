@@ -72,6 +72,8 @@ abstract final class Cap {
   // Pano (Faz 11, §5.13).
   static const clipboardRead = 'clipboard.read';
   static const clipboardWrite = 'clipboard.write';
+  static const clipboardImageRead = 'clipboard.imageRead';
+  static const clipboardImageWrite = 'clipboard.imageWrite';
   // Bildirim yansıtma (Faz 12, §5.14; yalnız Android).
   static const notificationRead = 'notification.read';
   static const gamepadControl = 'gamepad.control';

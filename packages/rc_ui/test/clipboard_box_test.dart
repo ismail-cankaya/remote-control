@@ -63,15 +63,30 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('görsel anahtarı yalnız destekleyen cihazda; başta kapalı', (
+    t,
+  ) async {
+    await open(t);
+    expect(inBox(find.byType(Switch)), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await open(t, capabilities: withClipboard(caps(), image: true));
+    final images = inBox(find.byType(Switch)).last;
+    expect(t.widget<Switch>(images).value, isFalse);
+    await t.tap(images);
+    await settle(t);
+    expect(prefs.last.clipboardImages, {'pc-1'});
+  });
+
   testWidgets('son aktarım yazar; kapalıyken yazmaz', (t) async {
     final c = await open(t);
     expect(inBox(find.textContaining('Son:')), findsNothing);
     for (final (o, text) in [
       (ClipboardOutcome.sent, '$_device cihazına gönderildi'),
       (ClipboardOutcome.received, '$_device cihazından alındı'),
-      (ClipboardOutcome.sensitive, 'Gizli işaretli metin aktarılmadı'),
+      (ClipboardOutcome.sensitive, 'Gizli işaretli içerik aktarılmadı'),
       (ClipboardOutcome.tooLarge, 'çok uzun'),
-      (ClipboardOutcome.failed, 'Metin aktarılamadı'),
+      (ClipboardOutcome.imageTooLarge, 'Görsel çok büyük'),
+      (ClipboardOutcome.failed, 'Aktarılamadı'),
     ]) {
       c.read(clipboardSyncStatusProvider.notifier).set('pc-1', o);
       await settle(t);

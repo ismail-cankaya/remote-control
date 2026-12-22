@@ -61,7 +61,12 @@ func Watch(ctx context.Context, c *Changes) error {
 			return ctx.Err()
 		}
 		if m.message == wmClipboardUpdate {
-			c.Mark(available(cfUnicodeText) && !available(format(fmtOwn)))
+			own, text := available(format(fmtOwn)), available(cfUnicodeText)
+			if !own && !text && (available(format(fmtPNG)) || available(cfDIB)) {
+				c.MarkImage()
+			} else {
+				c.Mark(text && !own)
+			}
 			continue
 		}
 		procDispatchMessage.Call(uintptr(unsafe.Pointer(&m)))

@@ -37,6 +37,7 @@ fun capabilities(p: Permissions, screen: Boolean = false, notify: Boolean = fals
         "process.kill" to CAP_UNSUPPORTED,
         "clipboard.read" to CAP_UNSUPPORTED, // Android 10+ arka planda pano okutmaz
         "clipboard.write" to if (p.clipboard) CAP_AVAILABLE else CAP_NO_PERMISSION,
+        "clipboard.imageWrite" to if (p.clipboard) CAP_AVAILABLE else CAP_NO_PERMISSION,
         "notification.read" to when {
             !notify -> CAP_UNSUPPORTED
             p.notificationSharing && p.notificationAccess -> CAP_AVAILABLE

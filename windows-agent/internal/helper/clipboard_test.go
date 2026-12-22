@@ -15,6 +15,8 @@ import (
 )
 
 type fakeClipboard struct {
+	image   clipboard.Image
+	reads   int
 	content clipboard.Content
 	err     error
 	sets    []string
@@ -26,6 +28,10 @@ func (f *fakeClipboard) Get(allow bool) (clipboard.Content, error) {
 		c.Text = ""
 	}
 	return c, f.err
+}
+func (f *fakeClipboard) GetImage() (clipboard.Image, error) {
+	f.reads++
+	return f.image, f.err
 }
 func (f *fakeClipboard) Set(text string, sensitive bool) error {
 	f.sets = append(f.sets, fmt.Sprint(text, "|", sensitive))
@@ -57,7 +63,7 @@ func TestPanoMetotları(t *testing.T) {
 		}
 	}
 	changes.Mark(true)
-	if got, perr := call("clipboard.wait", `{"after":0}`); perr != nil || got != `{"id":1,"local":true}` {
+	if got, perr := call("clipboard.wait", `{"after":0}`); perr != nil || got != `{"id":1,"image":false,"local":true}` {
 		t.Errorf("wait = %s, %v", got, perr)
 	}
 	if _, perr := call("clipboard.wait", `{"after":"x"}`); perr == nil || perr.Code != protocol.CodeInvalidParams {

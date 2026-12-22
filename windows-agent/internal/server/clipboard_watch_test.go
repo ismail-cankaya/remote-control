@@ -25,7 +25,7 @@ func (h *watchHelper) Call(ctx context.Context, method string, params any) (json
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	return json.RawMessage(fmt.Sprintf(`{"id":%d,"local":%v}`, c.ID, c.Local)), nil
+	return json.RawMessage(fmt.Sprintf(`{"id":%d,"local":%v,"image":%v}`, c.ID, c.Local, c.Image)), nil
 }
 
 func TestClipboardWatch(t *testing.T) {
@@ -37,8 +37,8 @@ func TestClipboardWatch(t *testing.T) {
 	pe.sess.set(h)
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	local := make(chan struct{}, 10)
-	go pe.control.WatchClipboard(ctx, func() { local <- struct{}{} })
+	local := make(chan string, 10)
+	go pe.control.WatchClipboard(ctx, func(kind string) { local <- kind })
 
 	c, quiet := pe.paired(), pe.paired()
 	if r := resultOf(t, c.call("clipboard.watch", map[string]any{})); len(r) != 0 {
@@ -49,13 +49,22 @@ func TestClipboardWatch(t *testing.T) {
 	h.changes.Mark(true)
 	ev := c.waitEvent("clipboard.changed")
 	var data map[string]string
-	if err := json.Unmarshal(ev.Data, &data); err != nil || len(data) != 1 || data["id"] == "" {
+	if err := json.Unmarshal(ev.Data, &data); err != nil || len(data) != 2 || data["id"] == "" || data["kind"] != "text" {
 		t.Fatalf("olay = %s", ev.Data)
 	}
-	<-local
+	if k := <-local; k != "text" {
+		t.Fatalf("yerel haber = %s", k)
+	}
 	r := resultOf(t, quiet.call("clipboard.watch", map[string]any{}))
 	if r["id"] != data["id"] || r["ageMs"].(float64) < 0 {
 		t.Fatalf("son değişiklik = %v", r)
+	}
+	h.changes.MarkImage()
+	if ev := c.waitEvent("clipboard.changed"); !strings.Contains(string(ev.Data), `"kind":"image"`) {
+		t.Fatalf("görsel olayı = %s", ev.Data)
+	}
+	if k := <-local; k != "image" {
+		t.Fatalf("yerel haber = %s", k)
 	}
 	// Uzaktan yazılan metin haber verilmez ve eski kopyalamayı geçersiz kılar.
 	h.changes.Mark(false)

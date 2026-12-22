@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,5 +96,40 @@ void main() {
     await expectLater(clipboard.read(), failsWith('failed'));
     handle((_) => Completer<Object?>().future);
     await expectLater(clipboard.read(), failsWith('busy'));
+  });
+
+  test('görsel: PNG olduğu gibi, BMP çevrilerek okunur', () async {
+    final png = Uint8List.fromList([1, 2, 3]);
+    handle((c) async => {'png': png});
+    expect((await clipboard.readImage()).data, png);
+    handle((c) async => {'sensitive': true});
+    expect((await clipboard.readImage()).sensitive, isTrue);
+    handle((c) async => {'empty': true});
+    expect((await clipboard.readImage()).data, isNull);
+
+    // 1×1, 32 bit, dördüncü baytı 0: Windows'ta saydam değil, kırmızıdır.
+    final b = ByteData(58)
+      ..setUint16(0, 0x4D42, Endian.little)
+      ..setUint32(2, 58, Endian.little)
+      ..setUint32(10, 54, Endian.little)
+      ..setUint32(14, 40, Endian.little)
+      ..setInt32(18, 1, Endian.little)
+      ..setInt32(22, 1, Endian.little)
+      ..setUint16(26, 1, Endian.little)
+      ..setUint16(28, 32, Endian.little)
+      ..setUint8(56, 0xFF);
+    handle((c) async => {'bmp': b.buffer.asUint8List()});
+    final data = (await clipboard.readImage()).data!;
+    final image = (await (await ui.instantiateImageCodec(
+      data,
+    )).getNextFrame()).image;
+    final px = await image.toByteData();
+    expect(px!.buffer.asUint8List(), [0xFF, 0, 0, 0xFF]);
+
+    handle((c) async => {'bmp': png});
+    await expectLater(
+      clipboard.readImage(),
+      throwsA(isA<LocalClipboardException>()),
+    );
   });
 }

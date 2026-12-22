@@ -1831,7 +1831,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String clipboardLastSensitive(String time) {
-    return 'Son: $time · Gizli işaretli metin aktarılmadı';
+    return 'Son: $time · Gizli işaretli içerik aktarılmadı';
   }
 
   @override
@@ -1841,7 +1841,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String clipboardLastFailed(String time) {
-    return 'Son: $time · Metin aktarılamadı';
+    return 'Son: $time · Aktarılamadı';
   }
 
   @override
@@ -3000,4 +3000,17 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get sendFilesLast => 'Son gönderilen';
+
+  @override
+  String get clipboardImagesToPhone =>
+      'Bilgisayarda kopyalanan görseller de bu telefona gelsin';
+
+  @override
+  String get clipboardImagesFromPc =>
+      'Bu bilgisayarda kopyalanan görseller de gitsin';
+
+  @override
+  String clipboardLastImageTooLarge(String time) {
+    return 'Son: $time · Görsel çok büyük, aktarılmadı (en çok 16 MB)';
+  }
 }

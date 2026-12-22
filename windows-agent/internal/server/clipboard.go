@@ -27,6 +27,8 @@ type clipState struct {
 	mu sync.Mutex
 	id string
 	at time.Time
+	// kind: "text" ya da "image".
+	kind string
 }
 
 func clipboardDenied() *rpcError {
@@ -37,7 +39,7 @@ func clipboardDenied() *rpcError {
 
 // WatchClipboard, bu PC'de metin kopyalanınca isteyen kumandalara `clipboard.changed`, yerel
 // uygulamaya da onLocal ile haber verir (ADR-0043); ctx bitince döner. Metin okunmaz.
-func (s *ControlServer) WatchClipboard(ctx context.Context, onLocal func()) {
+func (s *ControlServer) WatchClipboard(ctx context.Context, onLocal func(kind string)) {
 	var last session.Helper
 	var seen uint64
 	sleep := func(d time.Duration) {
@@ -50,7 +52,7 @@ func (s *ControlServer) WatchClipboard(ctx context.Context, onLocal func()) {
 		h := s.helper()
 		if h != last { // yeni yardımcı baştan sayar
 			last, seen = h, 0
-			s.setClipboardChange(false)
+			s.setClipboardChange("")
 		}
 		if h == nil {
 			sleep(clipboardRetry)
@@ -65,12 +67,15 @@ func (s *ControlServer) WatchClipboard(ctx context.Context, onLocal func()) {
 		if id == seen {
 			continue
 		}
-		id, local, err := clipboardChange(ctx, h, seen) // beklerken gelen daha yenisi
+		id, kind, err := clipboardChange(ctx, h, seen) // beklerken gelen daha yenisi
 		if err != nil {
 			continue
 		}
 		seen = id
-		change := s.setClipboardChange(local && s.clipboardAllowed())
+		if !s.clipboardAllowed() {
+			kind = ""
+		}
+		change := s.setClipboardChange(kind)
 		if change == "" {
 			continue
 		}
@@ -79,37 +84,45 @@ func (s *ControlServer) WatchClipboard(ctx context.Context, onLocal func()) {
 			want := c.clipWatch
 			c.mu.Unlock()
 			if want {
-				c.sendEvent("clipboard.changed", map[string]any{"id": change})
+				c.sendEvent("clipboard.changed", map[string]any{"id": change, "kind": kind})
 			}
 		})
 		if onLocal != nil {
-			onLocal()
+			onLocal(kind)
 		}
 	}
 }
 
-// clipboardChange, after'dan sonraki son değişikliği yardımcıdan bekler.
-func clipboardChange(ctx context.Context, h session.Helper, after uint64) (id uint64, local bool, err error) {
+// clipboardChange, after'dan sonraki son değişikliği yardımcıdan bekler; bu PC'de kopyalanmadıysa
+// kind boştur.
+func clipboardChange(ctx context.Context, h session.Helper, after uint64) (id uint64, kind string, err error) {
 	ctx, cancel := context.WithTimeout(ctx, clipboardWaitTimeout)
 	defer cancel()
 	raw, err := h.Call(ctx, "clipboard.wait", map[string]any{"after": after})
 	if err != nil {
-		return 0, false, err
+		return 0, "", err
 	}
 	var r struct {
 		ID    uint64 `json:"id"`
 		Local bool   `json:"local"`
+		Image bool   `json:"image"`
 	}
 	err = json.Unmarshal(raw, &r)
-	return r.ID, r.Local, err
+	switch {
+	case r.Local && r.Image:
+		kind = "image"
+	case r.Local:
+		kind = "text"
+	}
+	return r.ID, kind, err
 }
 
-// setClipboardChange son değişikliği kaydeder ve kimliğini döner; local değilse boş.
-func (s *ControlServer) setClipboardChange(local bool) string {
+// setClipboardChange son değişikliği kaydeder ve kimliğini döner; kind boşsa boş.
+func (s *ControlServer) setClipboardChange(kind string) string {
 	s.clip.mu.Lock()
 	defer s.clip.mu.Unlock()
-	s.clip.id = ""
-	if local {
+	s.clip.id, s.clip.kind = "", kind
+	if kind != "" {
 		s.clip.at = s.d.Now()
 		s.clip.id = strconv.FormatInt(s.clip.at.UnixNano(), 36)
 	}
@@ -131,5 +144,5 @@ func (c *conn) watchClipboard() (any, *rpcError) {
 	if s.clip.id == "" {
 		return struct{}{}, nil
 	}
-	return map[string]any{"id": s.clip.id, "ageMs": max(0, s.d.Now().Sub(s.clip.at).Milliseconds())}, nil
+	return map[string]any{"id": s.clip.id, "kind": s.clip.kind, "ageMs": max(0, s.d.Now().Sub(s.clip.at).Milliseconds())}, nil
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,12 @@ abstract class LocalClipboard {
 
   /// Dönen değer true ise kopyalamayı sistem kendisi bildirir (Android 13+).
   Future<bool> write(String text, {bool sensitive = false});
+
+  /// Panodaki görsel (ADR-0053).
+  Future<ClipboardImage> readImage();
+
+  /// Yalnız telefon: PNG ya da JPEG'i panoya koyar.
+  Future<void> writeImage(Uint8List image);
 
   /// Yalnız telefon: panoya bakmanın zamanı geldi (uygulama öne geldi ya da öndeyken
   /// kopyalandı). Masaüstünde haber bu PC'nin ajanından gelir (`admin.clipboard.changed`).
@@ -65,6 +72,40 @@ class ChannelLocalClipboard implements LocalClipboard {
         'sensitive': sensitive,
       }))['notified'] ==
       true;
+
+  @override
+  Future<ClipboardImage> readImage() async {
+    final m = await _call('readImage', const {});
+    if (m['sensitive'] == true) return const ClipboardImage(sensitive: true);
+    final data =
+        m['png'] ??
+        switch (m['bmp']) {
+          final Uint8List bmp => await _toPng(bmp),
+          _ => null,
+        };
+    if (data is! Uint8List) return const ClipboardImage();
+    if (data.length > kMaxClipboardImageBytes) {
+      throw const LocalClipboardException('too_large');
+    }
+    return ClipboardImage(data: data);
+  }
+
+  static Future<Uint8List> _toPng(Uint8List bmp) async {
+    try {
+      final codec = await ui.instantiateImageCodec(bmp);
+      final image = (await codec.getNextFrame()).image;
+      codec.dispose();
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      return png!.buffer.asUint8List();
+    } catch (_) {
+      throw const LocalClipboardException('failed');
+    }
+  }
+
+  @override
+  Future<void> writeImage(Uint8List image) =>
+      _call('writeImage', {'image': image});
 
   @override
   Stream<void> get changes => _changes.stream;

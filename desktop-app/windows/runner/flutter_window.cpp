@@ -289,7 +289,8 @@ void FlutterWindow::OnClipboardCall(
     const bool* value = v == nullptr ? nullptr : std::get_if<bool>(v);
     return value != nullptr && *value;
   };
-  const bool read = call.method_name() == "read";
+  const bool image = call.method_name() == "readImage";
+  const bool read = image || call.method_name() == "read";
   if (!read && call.method_name() != "write") {
     result->NotImplemented();
     return;
@@ -312,9 +313,11 @@ void FlutterWindow::OnClipboardCall(
   const bool sensitive = flag(read ? "allowSensitive" : "sensitive");
   clipboard_job_ = std::make_shared<ClipboardJob>();
   // İş parçacığı bu nesneye dokunmaz: pencere bu arada kapanırsa ileti boşa gider.
-  std::thread([window = GetHandle(), job = clipboard_job_, read, sensitive,
+  std::thread([window = GetHandle(), job = clipboard_job_, read, image, sensitive,
                text = std::move(text)] {
-    if (read) {
+    if (image) {
+      job->result = ReadClipboardImage();
+    } else if (read) {
       job->result = ReadClipboardText(sensitive);
     } else {
       job->result.status = WriteClipboardText(text, sensitive);
@@ -403,6 +406,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       const auto result = std::move(clipboard_result_);
       switch (done->status) {
         case ClipboardStatus::kOk:
+          if (!job->result.image.empty()) {
+            result->Success(EncodableValue(EncodableMap{
+                {EncodableValue(done->png ? "png" : "bmp"),
+                 EncodableValue(std::move(job->result.image))},
+            }));
+            break;
+          }
           result->Success(EncodableValue(EncodableMap{
               {EncodableValue("text"), EncodableValue(done->text)},
               {EncodableValue("sensitive"), EncodableValue(done->sensitive)},

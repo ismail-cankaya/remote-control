@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,6 +95,57 @@ void main() {
     await settle(t);
     expect(s.sentClipboard, isEmpty);
     expect(local.reads, isEmpty);
+  });
+
+  testWidgets('görsel yalnız açıksa gelir; bilgisayardan telefona gider', (
+    t,
+  ) async {
+    final png = Uint8List.fromList([1, 2, 3]);
+    s = FakeAgentSession(capabilities: withClipboard(caps(), image: true))
+      ..remoteImage = ClipboardImage(data: png);
+    final c = await open(t);
+    s.clipboardImageChanges_.add('g1');
+    await settle(t);
+    expect(local.images, isEmpty); // başta kapalı
+    await c
+        .read(appPrefsProvider.notifier)
+        .change((p) => p.copyWith(clipboardImages: {'pc-1'}));
+    s.clipboardImageChanges_.add('g2');
+    await settle(t);
+    expect(local.images, [png]);
+    s.remoteImage = const ClipboardImage(sensitive: true);
+    s.clipboardImageChanges_.add('g3');
+    await settle(t);
+    expect(local.images, hasLength(1));
+    expect(
+      c.read(clipboardSyncStatusProvider)['pc-1']!.outcome,
+      ClipboardOutcome.sensitive,
+    );
+  });
+
+  testWidgets('bilgisayarda kopyalanan görsel telefona gönderilir', (t) async {
+    final png = Uint8List.fromList([4, 5]);
+    s = FakeAgentSession(
+      info: androidInfo,
+      capabilities: withClipboard(androidCaps(), image: true),
+    );
+    local.image = ClipboardImage(data: png);
+    await open(
+      t,
+      pc: true,
+      agents: [agent('tel').copyWith(platform: 'android')],
+      prefs: const AppPrefs(clipboardImages: {'tel'}),
+    );
+    admin.events_.add(
+      const RcEvent('admin.clipboard.changed', {'kind': 'image'}),
+    );
+    await settle(t);
+    expect(s.sentImages, [png]);
+    expect(s.sentClipboard, isEmpty);
+    // Bilgisayar başka cihazdan görsel almaz.
+    s.clipboardImageChanges_.add('g');
+    await settle(t);
+    expect(local.images, isEmpty);
   });
 
   testWidgets('telefonda kopyalanan bir kez gider', (t) async {

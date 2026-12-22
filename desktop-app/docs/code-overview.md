@@ -90,3 +90,4 @@
 | 2026-12-22 | Faz 12 / inceleme | Simge penceresi kurulamazsa pencere görünür; `--quit` kilit açılamasa da iletilir |
 | 2026-12-22 | Pano eşitleme ve kol kurulumu | Pano yazarken `RemoteControlClipboard` işareti; `RunServiceElevated`, `installGamepadDriver` kanalı, `WindowsDesktopShell.padDriverStatus`/`installPadDriver`; sürüm 1.4.1 |
 | 2026-12-23 | 1.4.3 | `WindowsFileOpener`: önbellekteki dosyayı `Zone.Identifier` ile işaretleyip `ShellExecuteW` ile varsayılan uygulamada açar; `main` önbellek temizliğini başlatır |
+| 2026-12-23 | 1.12.0 | Panodaki görseli okuma |

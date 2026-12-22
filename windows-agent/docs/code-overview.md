@@ -389,3 +389,4 @@
 | 2026-12-23 | 1.8.2 | Yüklemeden önce boş yer denetimi (`HEAD …&size=`) |
 | 2026-12-23 | 1.9.0 | Uyarılar: `alerts` paketi, `GET /alerts` |
 | 2026-12-23 | 1.9.1 | Biten işlem uyarısı: `process.watch`, `alerts/jobs.go`, `process/wait.go` |
+| 2026-12-23 | 1.12.0 | Pano görseli: `clipboard.image` |

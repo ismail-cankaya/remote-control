@@ -195,6 +195,10 @@ Telefonda bir dosyayı ya da fotoğrafı paylaşırken **Bilgisayara gönder**'i
 
 Birden çok dosyayı birlikte de gönderebilirsiniz. Son gönderdiğiniz bilgisayar listenin başında durur.
 
+### Panoda görsel
+
+Cihazın **Pano** kutusundaki görsel anahtarını açınca bilgisayarda kopyaladığınız görsel ve ekran alıntıları telefonun panosuna da gelir. Telefondaki uygulama kapalıyken de gelmesi için aynı anahtarı bilgisayardaki uygulamada telefonunuz için açın.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

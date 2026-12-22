@@ -30,6 +30,7 @@ class AndroidPlatform(
     private val probe = SystemProbe(ctx, storage)
     private val audio = AudioControl(ctx)
     private val clipboard = TextClipboard(ctx)
+    private val imageClipboard = ImageClipboard(ctx)
 
     override val permissionChanges: Flow<Unit> = permissions.changes
     override fun permissions() = permissions.current
@@ -48,6 +49,11 @@ class AndroidPlatform(
     override fun setClipboard(text: String, sensitive: Boolean, by: String) {
         clipboard.write(text, sensitive)
         Log.i("AndroidPlatform", "pano aktarımı: gelen, karakter=${text.codePointCount(0, text.length)} kumanda=$by")
+    }
+
+    override fun setClipboardImage(image: ByteArray, by: String) {
+        imageClipboard.write(image)
+        Log.i("AndroidPlatform", "pano görseli: gelen, bayt=${image.size} kumanda=$by")
     }
 
     companion object {
