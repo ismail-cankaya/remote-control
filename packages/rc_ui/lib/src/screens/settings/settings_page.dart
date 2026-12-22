@@ -9,13 +9,14 @@ import '../../version.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../../widgets/side_item.dart';
+import 'access_settings.dart';
 import 'app_settings.dart';
 import 'connection_settings.dart';
 import 'device_settings.dart';
 import 'look_settings.dart';
 import 'screen_settings.dart';
 
-/// İki uygulamada ortak bölümler; uygulamaya özgü olanlar `SettingsPage.extra` ile gelir.
+/// İki uygulamada ortak bölümler.
 Map<SettingsSection, WidgetBuilder> _common(bool wide) => {
   SettingsSection.look: (_) => const LookSettings(),
   SettingsSection.app: (_) => const AppSettings(),
@@ -39,9 +40,15 @@ const _clusters = [
 /// Ayarlar. Dar yerleşimde bölüm listesi ve bölüm sayfası, geniş yerleşimde bölümler solda,
 /// içerik sağda. İçeriği olmayan bölüm listede görünmez.
 class SettingsPage extends ConsumerWidget {
-  const SettingsPage({super.key, required this.wide, this.extra = const {}});
+  const SettingsPage({
+    super.key,
+    required this.wide,
+    this.access = const AccessSettings(),
+  });
   final bool wide;
-  final Map<SettingsSection, WidgetBuilder> extra;
+
+  /// "Bu PC'ye / telefona erişim" bölümü: telefonda uygulamanın kendi satırları da vardır.
+  final Widget access;
 
   static IconData _icon(SettingsSection s) => switch (s) {
     SettingsSection.look => Icons.palette_outlined,
@@ -71,7 +78,7 @@ class SettingsPage extends ConsumerWidget {
     final nav = ref.watch(navProvider);
     final go = ref.read(navProvider.notifier);
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
-    final content = {..._common(wide), ...extra};
+    final content = {..._common(wide), SettingsSection.access: (_) => access};
     final p = pagePadding(context);
     final open = content.containsKey(nav.settings) ? nav.settings : null;
 

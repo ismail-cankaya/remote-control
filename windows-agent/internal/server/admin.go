@@ -18,6 +18,7 @@ import (
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/store"
+	"remotecontrol/windows-agent/internal/version"
 )
 
 // AdminDeps, yerel yönetim kanalının bağımlılıklarıdır (ADR-0019).
@@ -27,7 +28,7 @@ type AdminDeps struct {
 	Store   *store.PairedStore
 	Control *ControlServer
 	ID      *identity.Identity
-	Port    int // QR URI'ye yazılan dış kanal portu
+	Port    int // dinlenen dış kanal portu: QR URI'ye yazılır, ayarlarda gösterilir
 	HostIP  func() (string, error)
 	Log     *slog.Logger
 
@@ -216,6 +217,8 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 			"allowHiddenIndicator": a.d.Settings.AllowHiddenIndicator(),
 			"allowSas":             a.d.Settings.AllowSas(),
 			"deviceId":             a.d.ID.DeviceID,
+			"port":                 a.d.Port,
+			"appVersion":           version.Version,
 		}, nil
 	case "admin.devices.list":
 		devs := []map[string]any{}

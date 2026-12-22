@@ -171,7 +171,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get pairingFailed => 'Eşleştirme tamamlanamadı';
 
   @override
-  String get noPairedClients => 'Bu bilgisayara eşleşmiş cihaz yok';
+  String get noPairedClients => 'Eşleşmiş kumanda yok';
 
   @override
   String get pairingExpired => 'Kodun süresi doldu';
@@ -1062,18 +1062,18 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errSasNotAllowed =>
-      'Karşı PC\'de izin kapalı. O PC\'de açın: Bu cihaz → Uzaktan Ctrl+Alt+Del\'e izin ver.';
+      'Karşı PC\'de izin kapalı. O PC\'de açın: Ayarlar → Bu PC\'ye erişim → Uzaktan Ctrl+Alt+Del.';
 
   @override
   String get errSasUnsupported =>
       'Karşı PC\'deki sürüm bunu desteklemiyor; o PC\'yi güncelleyin.';
 
   @override
-  String get allowSas => 'Uzaktan Ctrl+Alt+Del\'e izin ver';
+  String get allowSas => 'Uzaktan Ctrl+Alt+Del';
 
   @override
   String get allowSasHint =>
-      'Açıksa başka bir PC\'den yönetirken \"Ctrl+Alt+Del gönder\" çalışır. Bunun için bu PC\'nin Windows ilkesi (SoftwareSASGeneration) değiştirilir; kapatınca eski haline döner.';
+      'Başka bir PC\'den gönderilebilir. Windows ilkesini değiştirir; kapatınca geri alınır';
 
   @override
   String get screenSelf => 'Bu PC\'nin kendi ekranı kontrol edilemez.';
@@ -1096,18 +1096,18 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenErrIndicatorNotAllowed =>
-      'PC göstergeyi gizlemeye izin vermiyor. PC\'de \"Bu cihaz\" ekranından izin verilebilir.';
+      'PC göstergeyi gizlemeye izin vermiyor. PC\'de Ayarlar → Bu PC\'ye erişim bölümünden izin verilebilir.';
 
   @override
   String get screenIndicatorHidden => 'PC\'deki gösterge kapatıldı';
 
   @override
   String get allowHiddenIndicator =>
-      'Yönetici bağlantısında göstergeyi gizlemeye izin ver';
+      'Yönetici bağlantısında göstergeyi gizleme';
 
   @override
   String get allowHiddenIndicatorHint =>
-      'Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.';
+      '\"Ekran izleniyor\" göstergesi gizlenebilir; her bağlantı günlüğe yazılır';
 
   @override
   String get screenShareSection => 'Ekran paylaşımı';
@@ -1559,4 +1559,39 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get removeDeviceSubtitle =>
       'Yeniden kullanmak için eşleştirmen gerekir';
+
+  @override
+  String get pairedControllers => 'Eşleşmiş kumandalar';
+
+  @override
+  String get newController => 'Yeni kumanda';
+
+  @override
+  String get newControllerHint => 'QR kodu ya da 6 haneli kodla';
+
+  @override
+  String revokeFor(String name) {
+    return '$name: erişimi iptal et';
+  }
+
+  @override
+  String get advancedPermissions => 'Gelişmiş izinler';
+
+  @override
+  String get accessSettings => 'Erişim ayarları';
+
+  @override
+  String get accessSettingsPcHint =>
+      'Kumandalar, yönetici onayı, gelişmiş izinler';
+
+  @override
+  String get serviceRunning => 'Arka plan hizmeti çalışıyor';
+
+  @override
+  String pairedCount(int count) {
+    return '$count eşleşmiş kumanda';
+  }
+
+  @override
+  String get remoteControlSection => 'Uzaktan kontrol';
 }

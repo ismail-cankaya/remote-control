@@ -9,7 +9,7 @@ void main() {
   Future<FakePrefsStore> open(
     WidgetTester t, {
     required bool wide,
-    Map<SettingsSection, WidgetBuilder> extra = const {},
+    Widget access = const Text('erişim içeriği'),
   }) async {
     t.view.physicalSize = wide ? const Size(1280, 800) : const Size(400, 800);
     t.view.devicePixelRatio = 1;
@@ -18,7 +18,7 @@ void main() {
     await t.pumpWidget(
       app(
         Scaffold(
-          body: SettingsPage(wide: wide, extra: extra),
+          body: SettingsPage(wide: wide, access: access),
         ),
         prefsStore: store,
       ),
@@ -31,11 +31,7 @@ void main() {
       Theme.of(t.element(find.byType(SettingsPage)));
 
   testWidgets('dar: liste, bölüm sayfası, geri', (t) async {
-    await open(
-      t,
-      wide: false,
-      extra: {SettingsSection.access: (_) => const Text('erişim içeriği')},
-    );
+    await open(t, wide: false);
     expect(find.text('Ayarlar'), findsOneWidget);
     expect(find.text('Sistem, Klasik'), findsOneWidget);
     await t.tap(find.textContaining('erişim'));
@@ -47,17 +43,8 @@ void main() {
     expect(find.text('Ayarlar'), findsOneWidget);
   });
 
-  testWidgets('içeriği olmayan bölüm listede yok', (t) async {
-    await open(t, wide: false);
-    expect(find.textContaining('erişim'), findsNothing);
-  });
-
   testWidgets('geniş: bölümler solda, ilk açılışta Görünüm', (t) async {
-    await open(
-      t,
-      wide: true,
-      extra: {SettingsSection.access: (_) => const Text('erişim içeriği')},
-    );
+    await open(t, wide: true);
     expect(find.text('Görünüm'), findsNWidgets(2)); // satır ve içerik başlığı
     expect(find.text('Kehribar'), findsOneWidget);
     await t.tap(find.textContaining('erişim'));
