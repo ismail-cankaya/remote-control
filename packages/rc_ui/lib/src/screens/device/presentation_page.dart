@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 
 import '../../gamepad/pad_device.dart';
 import '../../l10n/rc_localizations.dart';
+import '../../state/agent_session.dart';
 import '../../state/app_prefs.dart';
 import '../../state/panel_providers.dart';
 import '../../state/presentation.dart';
@@ -18,8 +21,13 @@ import '../settings/look_settings.dart' show savePref;
 /// Tuşlar `input.keys` ile gider; PowerPoint, Google Slaytlar, LibreOffice ve PDF
 /// görüntüleyicilerin ortak tuşlarıdır (ADR-0048).
 class PresentationPage extends ConsumerStatefulWidget {
-  const PresentationPage({super.key, required this.deviceId});
+  const PresentationPage({
+    super.key,
+    required this.deviceId,
+    required this.caps,
+  });
   final String deviceId;
+  final Capabilities caps;
 
   @override
   ConsumerState<PresentationPage> createState() => _PresentationPageState();
@@ -122,6 +130,11 @@ class _PresentationPageState extends ConsumerState<PresentationPage> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                if (widget.caps.of(Cap.pointerShow) ==
+                    CapabilityState.available) ...[
+                  PointerPad(deviceId: widget.deviceId),
+                  const SizedBox(height: 12),
+                ],
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -153,6 +166,121 @@ class _PresentationPageState extends ConsumerState<PresentationPage> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Sunum ekranının küçük karşılığı: parmak basılı kaldıkça bilgisayarda kırmızı nokta aynı yerde
+/// görünür. Yanıt beklenirken gelen hareketlerden yalnız sonuncusu gönderilir.
+class PointerPad extends ConsumerStatefulWidget {
+  const PointerPad({super.key, required this.deviceId});
+  final String deviceId;
+
+  @override
+  ConsumerState<PointerPad> createState() => _PointerPadState();
+}
+
+class _PointerPadState extends ConsumerState<PointerPad> {
+  AgentSession? _session;
+  Offset? _next;
+  var _down = false;
+  var _sending = false;
+
+  @override
+  void dispose() {
+    _down = false;
+    _next = null;
+    super.dispose();
+  }
+
+  void _move(Offset local, Size size) {
+    if (!_down) setState(() => _down = true);
+    _session = ref.read(agentSessionProvider(widget.deviceId)).value;
+    _next = Offset(
+      (local.dx / size.width).clamp(0, 1).toDouble(),
+      (local.dy / size.height).clamp(0, 1).toDouble(),
+    );
+    unawaited(_pump());
+  }
+
+  void _up() {
+    if (!_down) return;
+    setState(() => _down = false);
+    _next = null;
+    unawaited(_pump());
+  }
+
+  /// Sıradaki konumu gönderir; parmak kalktıysa sonunda gizler. Hata önemsenmez: PC hareketsiz
+  /// işaretçiyi kendisi gizler.
+  Future<void> _pump() async {
+    final s = _session;
+    if (_sending || s == null) return;
+    _sending = true;
+    try {
+      while (_next != null) {
+        final p = _next!;
+        _next = null;
+        await s.movePointer(p.dx, p.dy);
+      }
+      if (!_down) await s.hidePointer();
+    } on Exception {
+      // bağlantı koptu
+    } finally {
+      _sending = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final c = RcColors.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: LayoutBuilder(
+            builder: (_, box) => Semantics(
+              label: l10n.pointerPad,
+              child: Listener(
+                onPointerDown: (e) => _move(e.localPosition, box.biggest),
+                onPointerMove: (e) => _move(e.localPosition, box.biggest),
+                onPointerUp: (_) => _up(),
+                onPointerCancel: (_) => _up(),
+                // Sürükleme sayfayı kaydırmasın.
+                child: RawGestureDetector(
+                  gestures: {
+                    EagerGestureRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          EagerGestureRecognizer
+                        >(EagerGestureRecognizer.new, (_) {}),
+                  },
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: _down ? c.danger : c.line),
+                    ),
+                    child: ExcludeSemantics(
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text(
+                            l10n.pointerPad,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: c.muted),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

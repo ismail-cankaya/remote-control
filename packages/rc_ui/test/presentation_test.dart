@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'fakes.dart';
@@ -14,12 +15,15 @@ void main() {
     now = DateTime(2026);
   });
 
-  Future<void> pump(WidgetTester t, {double scale = 1, Size? size}) async {
-    if (size != null) {
-      t.view.physicalSize = size;
-      t.view.devicePixelRatio = 1;
-      addTearDown(t.view.reset);
-    }
+  Future<void> pump(
+    WidgetTester t, {
+    double scale = 1,
+    Size size = const Size(400, 800),
+    bool pointer = true,
+  }) async {
+    t.view.physicalSize = size;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -39,7 +43,17 @@ void main() {
               body: Consumer(
                 builder: (_, ref, _) =>
                     ref.watch(agentSessionProvider('pc')).hasValue
-                    ? const PresentationPage(deviceId: 'pc')
+                    ? PresentationPage(
+                        deviceId: 'pc',
+                        caps: Capabilities(
+                          states: {
+                            Cap.pointerShow: pointer
+                                ? CapabilityState.available
+                                : CapabilityState.unsupported,
+                          },
+                          sessionActive: true,
+                        ),
+                      )
                     : const SizedBox(),
               ),
             ),
@@ -67,6 +81,38 @@ void main() {
       await t.pump();
       expect(session.calls.last, keys);
     }
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('işaretçi parmağı izler, kalkınca gizlenir', (t) async {
+    await pump(t);
+    final box = t.getRect(find.byType(PointerPad));
+    final pad = t.getRect(
+      find.descendant(
+        of: find.byType(PointerPad),
+        matching: find.byType(RawGestureDetector),
+      ),
+    );
+    expect(box.contains(pad.center), isTrue);
+    final g = await t.startGesture(pad.center);
+    await t.pump();
+    await g.moveTo(pad.topLeft + const Offset(1, 1));
+    await g.moveTo(pad.bottomRight + const Offset(50, 50)); // dışarı taşma
+    await t.pump();
+    await g.up();
+    await t.pump();
+    final p = session.calls.where((c) => c.startsWith('pointer')).toList();
+    expect(p.first, 'pointer:0.50,0.50');
+    expect(p[p.length - 2], 'pointer:1.00,1.00');
+    expect(p.last, 'pointerHide');
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('eski ajanda işaretçi alanı yoktur', (t) async {
+    await pump(t, pointer: false);
+    expect(find.byType(PointerPad), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pump(const Duration(seconds: 1));
   });

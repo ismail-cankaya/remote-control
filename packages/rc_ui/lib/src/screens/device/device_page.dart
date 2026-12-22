@@ -182,7 +182,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         processes: widget.processes,
       ),
       DeviceSection.shortcuts => ShortcutsPage(deviceId: _id, caps: caps),
-      DeviceSection.presentation => PresentationPage(deviceId: _id),
+      DeviceSection.presentation => PresentationPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
       DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),

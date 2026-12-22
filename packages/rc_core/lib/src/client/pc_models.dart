@@ -63,6 +63,7 @@ abstract final class Cap {
   static const screenControl = 'screen.control';
   // Uygulamalar (Faz 10, §5.11–5.12).
   static const inputKeys = 'input.keys'; // kısayol paneli (1.5)
+  static const pointerShow = 'pointer.show'; // sunum işaretçisi (1.7.1)
   static const appLaunch = 'app.launch';
   static const windowControl = 'window.control';
   // Pano (Faz 11, §5.13).

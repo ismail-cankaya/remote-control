@@ -754,6 +754,11 @@ class FakeAgentSession implements AgentSession {
   Future<void> mediaKey(MediaKey key) => _act('media:${key.name}');
   @override
   Future<void> sendKeys(List<String> codes) => _act('keys:${codes.join('+')}');
+  @override
+  Future<void> movePointer(double x, double y) =>
+      _act('pointer:${x.toStringAsFixed(2)},${y.toStringAsFixed(2)}');
+  @override
+  Future<void> hidePointer() => _act('pointerHide');
 
   // Ekran yayını
   var monitors = const [

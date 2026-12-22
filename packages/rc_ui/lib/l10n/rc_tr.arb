@@ -2152,5 +2152,7 @@
   "timerLeft": "Kalan {time}",
   "@timerLeft": {"description": "Sunum (1.7)", "placeholders": {"time": {"type": "String"}}},
   "timerOver": "Süre {time} aşıldı",
-  "@timerOver": {"description": "Sunum (1.7)", "placeholders": {"time": {"type": "String"}}}
+  "@timerOver": {"description": "Sunum (1.7)", "placeholders": {"time": {"type": "String"}}},
+  "pointerPad": "İşaretçi: basılı tutup sürükleyin",
+  "@pointerPad": {"description": "Sunum (1.7.1)"}
 }

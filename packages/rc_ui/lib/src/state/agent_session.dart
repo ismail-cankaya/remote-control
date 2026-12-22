@@ -28,6 +28,8 @@ abstract class AgentSession {
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
   Future<void> sendKeys(List<String> codes);
+  Future<void> movePointer(double x, double y);
+  Future<void> hidePointer();
 
   // Uygulamalar ve pencereler (§5.11, §5.12)
   Future<AppList> apps({bool refresh = false});
@@ -156,6 +158,10 @@ class RcAgentSession implements AgentSession {
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
   @override
   Future<void> sendKeys(List<String> codes) => _pc.sendKeys(codes);
+  @override
+  Future<void> movePointer(double x, double y) => _pc.movePointer(x, y);
+  @override
+  Future<void> hidePointer() => _pc.hidePointer();
   @override
   Future<AppList> apps({bool refresh = false}) => _pc.apps(refresh: refresh);
   @override

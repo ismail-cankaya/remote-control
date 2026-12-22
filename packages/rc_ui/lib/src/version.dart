@@ -1,3 +1,3 @@
 /// Kumanda uygulamalarının sürümü: ajana `hello`'da gönderilir. Ajan sürümü ve `pubspec.yaml`
 /// sürümleriyle aynı tutulur (`windows-agent/internal/version` testi denetler).
-const rcAppVersion = '1.7.0';
+const rcAppVersion = '1.7.1';

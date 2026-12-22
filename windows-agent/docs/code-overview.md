@@ -384,3 +384,4 @@
 | 2026-12-22 | Pano eşitleme ve kol kurulumu | `clipboard.Watch`, `clipboard.watch`/`clipboard.changed`, `admin.clipboard.changed`; yeni `internal/driversetup`, `install-gamepad-driver` ve `gamepad-driver-status` komutları; sürüm 1.4.1 |
 | 2026-12-23 | 1.5.1 | `input.keys` metodu ve yeteneği; `screen/input.Combo` (basılanları her durumda bırakır) |
 | 2026-12-23 | 1.6.0 | Bilgisayarın sesi: WASAPI yakalama (`helper/loopback_windows.go`), `GET /audio/stream` (`internal/audio`), izin sorusu ve gösterge |
+| 2026-12-23 | 1.7.1 | Sunum işaretçisi: `pointer.*` (`helper/pointer.go`, `pointer_windows.go`) |

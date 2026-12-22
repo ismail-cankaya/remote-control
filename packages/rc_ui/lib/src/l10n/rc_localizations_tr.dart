@@ -2720,4 +2720,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String timerOver(String time) {
     return 'Süre $time aşıldı';
   }
+
+  @override
+  String get pointerPad => 'İşaretçi: basılı tutup sürükleyin';
 }

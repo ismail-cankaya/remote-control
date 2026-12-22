@@ -103,6 +103,12 @@ class PcControl {
   Future<void> sendKeys(List<String> codes) =>
       _call('input.keys', {'keys': codes});
 
+  /// Sunum işaretçisini gösterir ya da taşır; [x], [y] sunum ekranında 0–1.
+  Future<void> movePointer(double x, double y) =>
+      _call('pointer.move', {'x': x, 'y': y});
+
+  Future<void> hidePointer() => _call('pointer.hide');
+
   /// Android: erişilebilirlik ile sistem eylemi (izin yoksa `permission_denied`, `reason: accessibility`).
   Future<void> globalAction(GlobalAction a) =>
       _call('android.globalAction', {'action': a.name});

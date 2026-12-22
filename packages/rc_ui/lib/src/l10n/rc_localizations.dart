@@ -4860,6 +4860,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Süre {time} aşıldı'**
   String timerOver(String time);
+
+  /// Sunum (1.7.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'İşaretçi: basılı tutup sürükleyin'**
+  String get pointerPad;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
