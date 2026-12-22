@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../theme/rc_palettes.dart';
 import '../sas_dialog.dart';
 
 /// Açık eşleştirme oturumu: QR, büyük kod ve geri sayım. Süre dolunca [onExpired].
@@ -65,7 +66,7 @@ class _PairingOfferCardState extends State<PairingOfferCard> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Container(
-              color: Colors.white, // QR koyu temada da okunabilsin
+              color: kQrBackground,
               padding: const EdgeInsets.all(8),
               child: QrImageView(data: widget.offer.qrUri, size: 200),
             ),

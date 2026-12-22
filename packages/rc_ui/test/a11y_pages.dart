@@ -1,0 +1,212 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import 'fake_admin.dart';
+import 'fakes.dart' hide app;
+
+/// Erişilebilirlik ve görsel testlerin ortak örnek verisi.
+final _pcCaps = Capabilities(
+  states: {
+    ...caps().states,
+    Cap.screenView: CapabilityState.available,
+    Cap.screenControl: CapabilityState.available,
+  },
+  sessionActive: true,
+  user: 'ali',
+);
+
+/// Üç eşleşmiş cihaz: açık PC (`pc`), ağda olmayan PC (`salon`), telefon (`tel`).
+Future<NavNotifier> pumpShell(
+  WidgetTester t, {
+  required bool phone,
+  required Size size,
+  double textScale = 1,
+  AppPrefs prefs = const AppPrefs(),
+  bool pendingPower = true,
+}) async {
+  t.view.physicalSize = size;
+  t.view.devicePixelRatio = 1;
+  t.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(t.view.reset);
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  // Her açılışta yeni oturum: kapanan oturum yeniden kullanılmaz.
+  final sessions = {
+    'pc': () => FakeAgentSession(
+      capabilities: _pcCaps,
+      pending: pendingPower
+          ? PowerPending(
+              PowerAction.shutdown,
+              DateTime.now().add(const Duration(hours: 1)),
+            )
+          : null,
+      procs: [
+        for (var i = 0; i < 30; i++)
+          ProcessInfo(
+            pid: 100 + i,
+            name: 'islem$i.exe',
+            cpuPercent: 30.0 - i,
+            memoryBytes: (i + 1) * 50000000,
+            sessionId: 1,
+          ),
+      ],
+    ),
+    'tel': () => FakeAgentSession(
+      info: const DeviceInfo(
+        deviceId: 'tel',
+        deviceName: 'Galaxy telefon',
+        platform: 'android',
+        osVersion: 'Android 16',
+        appVersion: '0.9.0',
+      ),
+      capabilities: androidCaps(),
+    ),
+  };
+  await t.pumpWidget(
+    ProviderScope(
+      overrides: [
+        initialAppPrefsProvider.overrideWithValue(prefs),
+        pairedAgentStoreProvider.overrideWithValue(
+          FakeStore([
+            agent('pc', name: 'Çalışma PC').copyWith(platform: 'windows'),
+            agent('salon', name: 'Salon PC').copyWith(platform: 'windows'),
+            agent('tel', name: 'Galaxy telefon').copyWith(platform: 'android'),
+          ]),
+        ),
+        agentDiscoveryProvider.overrideWithValue(
+          FakeDiscovery(const [
+            DiscoveredAgent(
+              deviceId: 'yeni',
+              name: 'Yeni PC',
+              host: '192.168.1.44',
+              port: 47800,
+              fingerprint: 'ab',
+            ),
+          ]),
+        ),
+        agentGatewayProvider.overrideWithValue(_Gateway(sessions)),
+        filePrefsStoreProvider.overrideWithValue(FakeFilePrefs()),
+        localAddressesProvider.overrideWith((ref) async => ['192.168.1.20']),
+        adminGatewayProvider.overrideWith(
+          (ref) async => FakeAdmin()
+            ..settings_ = phone
+                ? null
+                : const AgentSettings(
+                    elevationMethod: ElevationMethod.password,
+                    port: 47800,
+                    appVersion: '0.9.0',
+                  ),
+        ),
+        if (!phone) desktopShellProvider.overrideWithValue(FakeDesktopShell()),
+        clientDescriptionProvider.overrideWithValue(
+          ClientDescription(
+            name: 'Kumandam',
+            platform: phone ? 'android' : 'windows',
+            appVersion: '0.9.0',
+          ),
+        ),
+      ],
+      child: RcApp(
+        home: phone
+            ? const PhoneShell(
+                thisDevice: ThisDeviceScreen(),
+                settings: SettingsPage(wide: false),
+              )
+            : const PcShell(
+                thisDevice: ThisDeviceScreen(),
+                settings: SettingsPage(wide: true),
+              ),
+      ),
+    ),
+  );
+  await settle(t);
+  return ProviderScope.containerOf(
+    t.element(find.byType(phone ? PhoneShell : PcShell)),
+  ).read(navProvider.notifier);
+}
+
+class _Gateway extends FakeGateway {
+  _Gateway(this.byId);
+  final Map<String, FakeAgentSession Function()> byId;
+  @override
+  Future<AgentSession> open(PairedAgent a) async =>
+      byId[a.deviceId]?.call() ??
+      (throw RcUnreachableException(a.host, a.port));
+}
+
+/// Bütün sayfaları sırayla açar ve her birinde [visit]'i çağırır.
+Future<void> visitPages(
+  WidgetTester t,
+  NavNotifier nav, {
+  required bool phone,
+  required Future<void> Function(String page) visit,
+}) async {
+  Future<void> at(String name) async {
+    await settle(t);
+    await visit(name);
+  }
+
+  await at('Cihazlar');
+  for (final s in DeviceSection.values) {
+    if (s == DeviceSection.keys) continue;
+    nav.openDevice('pc', section: s);
+    await at('PC ${s.name}');
+  }
+  nav.openSection(DeviceSection.files);
+  await settle(t);
+  await t.tap(find.text('Yerel Disk (C:)'));
+  await at('PC klasör');
+  for (final s in [
+    DeviceSection.overview,
+    DeviceSection.keys,
+    DeviceSection.audio,
+  ]) {
+    nav.openDevice('tel', section: s);
+    await at('telefon ${s.name}');
+  }
+  nav.openDevice('salon');
+  await at('ulaşılamayan cihaz');
+  if (phone) {
+    nav.openDevice('pc');
+    nav.setMenu(true);
+    await at('menü');
+    nav.setMenu(false);
+  }
+  nav.openPage(RcPage.transfers);
+  await at('Aktarımlar');
+  nav.openPage(RcPage.thisDevice);
+  await at('Bu cihaz');
+  await t.tap(find.text('Yeni cihaz eşleştir'));
+  await at('eşleştirme');
+  final scroll = find
+      .descendant(
+        of: find.byType(ThisDeviceScreen),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  await t.scrollUntilVisible(
+    find.text('Eşleştirmeyi durdur'),
+    100,
+    scrollable: scroll,
+  );
+  await t.tap(find.text('Eşleştirmeyi durdur'));
+  await settle(t);
+  nav.openPage(RcPage.settings);
+  await at('Ayarlar');
+  for (final s in SettingsSection.values) {
+    nav.openSettings(s, deviceId: s == SettingsSection.devices ? 'pc' : null);
+    await at('Ayarlar ${s.name}');
+  }
+  final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
+  for (final (name, page) in [
+    ('Yardım', const HelpPage() as Widget),
+    ('Cihaz ekle', const AddDeviceScreen(initialHost: '192.168.1.44')),
+  ]) {
+    navigator.push(MaterialPageRoute<void>(builder: (_) => page));
+    await at(name);
+    navigator.pop();
+    await settle(t);
+  }
+}

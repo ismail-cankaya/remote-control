@@ -229,3 +229,6 @@ const _amberDark = RcColors(
   heroButton: Color(0xFFF5B14C),
   onHeroButton: Color(0xFF2B1A00),
 );
+
+/// QR kodunun zemini: tarayıcılar koyu temada da beyaz üzerine siyah bekler.
+const kQrBackground = Color(0xFFFFFFFF);

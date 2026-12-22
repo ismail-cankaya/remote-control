@@ -79,6 +79,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.elevationTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

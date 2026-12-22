@@ -307,14 +307,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 ### Task 13: Kalan ekranlar, erişilebilirlik ve görsel testler
 **Files:** Modify `screens/{add_device_screen,sas_dialog}.dart`, `screens/panel/{files_tab,file_actions,transfers_sheet,power_section,audio_section,android_controls_section,system_cards}.dart`, `mobile-app/lib/{qr_scanner_page,permissions_screen}.dart`; Test `test/a11y_test.dart`, `test/golden/`
 
-- [ ] **Step 1:** Kırmızı testler (her sayfa × telefon 360×640 ve PC 1280×800):
+- [x] **Step 1:** Kırmızı testler (her sayfa × telefon 360×640 ve PC 1280×800):
   - `textContrastGuideline`, `androidTapTargetGuideline` (telefon) ve `labeledTapTargetGuideline`
   - metin ölçeği 2,0 iken ve PC 640×480 iken taşma hatası yok
   - PC'de menü, kutular ve ayarlar yalnız `Tab`, `Enter` ve ok tuşlarıyla kullanılabilir; odak görünür
   - `lib/` içinde `Colors.` ve `Color(0x` yalnız `theme/` ile ekran görünümünde (kaynak tarayan test)
-- [ ] **Step 2:** FAIL → kalan ekranlar yeni renk ve parçalara geçer → PASS.
-- [ ] **Step 3:** Görsel testler: Cihazlar, telefon ve PC Genel bakış, telefon menüsü, Ayarlar; Klasik aydınlık ve karanlık. Görseller taslaklarla yan yana incelenir, farklar bu dosyaya yazılır.
-- [ ] **Step 4:** Commit `feat(rc_ui): kalan ekranlar, erişilebilirlik ve görsel testler`
+- [x] **Step 2:** FAIL → kalan ekranlar yeni renk ve parçalara geçer → PASS.
+- [x] **Step 3:** Görsel testler: Cihazlar, telefon ve PC Genel bakış, telefon menüsü, Ayarlar; Klasik aydınlık ve karanlık. Görseller taslaklarla yan yana incelenir, farklar bu dosyaya yazılır.
+- [x] **Step 4:** Commit `feat(rc_ui): kalan ekranlar, erişilebilirlik ve görsel testler`
 
 ### Task 14: Kılavuz, sürüm ve doğrulama
 - [ ] **Step 1:** `docs/user-guide.md` yeni gezinme ve Ayarlar'a göre güncellenir. Sürüm `0.9.0` (`internal/version/version_test.go`'nun denetlediği bütün kaynaklar).
@@ -343,5 +343,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 9: Kuyrukta bekleyen aktarımlar da ölçülü ağa geçilince başlamaz ("Mobil veride bekletildi"); Wi‑Fi'de yeniden bağlanınca sürer. Seçilen indirme klasörü yoksa yeniden oluşturulmaz. `flutter build apk` bu ortamda yapılamadı (Android SDK indirilemiyor); Kotlin değişikliği (`network.metered`) derlenmedi — açık iş.
 - Task 11: Windows ajanı anlık bağlı kumanda sayısını yerel kanalda bildirmiyor; PC'deki Bu cihaz sayfası eşleşmiş kumanda sayısını gösterir (telefonda bağlı sayı gösterilir).
 - Task 12: "Dışa aktar" dosya adı yerine klasör sorar ve zamanlı yeni ad üretir (`RemoteControl-gunluk-….zip`): yönetici hakkıyla çalışan komut var olan dosyanın üzerine yazmaz. `flutter build windows` ve gerçek UAC sorusu Linux ortamında denenemedi — açık iş. Yapılanlar: Go testleri ve `log_export_test` Wine ile geçti, `flutter_window.cpp` mingw ile söz dizimi denetiminden geçti.
+- Task 13: Erişilebilirlik testlerinin bulduğu ve düzeltilenler: bağlantı düğmesi yazısı 4,16–4,43:1 karşıtlıktaydı; yazı 2,0 iken bağlantı hatası ekranı ve seçenek düğmeleri taşıyordu. Taslaktan bilinçli farklar: PC Genel bakış kutuları üç sütun (ajanın bildirdiği cihaz bilgisi de kutu); Cihazlar sayfasında arama alanı ve cihaz başına üç nokta menüsü yok (seçenekler Cihaz ayarları'nda); başlıkta ayrı Kilitle düğmesi yok (Güç kutusunda). Görsel testlerde simgeler kare çizilir (test ortamında simge yazı tipi yok); görüntüler Linux'ta üretildi, %1 fark kabul edilir, Windows'ta ilk çalıştırma açık iş.
 
 ## Gözden Geçirme

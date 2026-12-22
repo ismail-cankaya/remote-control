@@ -225,7 +225,7 @@ class _HoverRowState extends State<_HoverRow> {
     onEnter: (_) => setState(() => _over = true),
     onExit: (_) => setState(() => _over = false),
     child: ColoredBox(
-      color: _over ? RcColors.of(context).selected : Colors.transparent,
+      color: RcColors.of(context).selected.withValues(alpha: _over ? 1 : 0),
       child: widget.child,
     ),
   );
