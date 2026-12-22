@@ -188,10 +188,10 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 |---|---|
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
-- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı"; cihazda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
-- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -423,6 +423,35 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Pano ~1 sn boyunca başka programda açık | `unavailable`, `data: {reason: "busy"}` |
 | Kullanıcı oturumu yok | `unavailable` |
 | İşletim sistemi panoya erişimi reddetti | `unavailable` (`data` yok) |
+
+### 5.14 `notification.*` (telefon bildirimleri, Android)
+
+[ADR-0039](../docs/adr/0039-notification-mirroring.md). Yalnız Android ajanı; Windows ajanı `unknown_method` döner. Yetenek `notification.read`: telefonda **Bildirim paylaşımı** açık ve Android bildirim erişimi verilmişse `available`, değilse `no_permission`.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `notification.subscribe` | `{on: bool}` | `{}` — olaylar bu bağlantıya açılır/kapanır |
+| `notification.list` | `{}` | `{items: [Bildirim]}` — yeniden eskiye, en çok 100; yanıt 900 KiB'ı aşarsa eskiler düşer |
+| `notification.dismiss` | `{key}` | `{}` — telefonda da kapatır; bildirim artık yoksa da `{}` |
+| `notification.icons` | `{packages: [..]}` (1–24) | `{icons: {<paket>: base64 PNG \| null}}` — yalnız listedeki bildirimlerin uygulamaları; diğerleri `null` |
+
+| Olay (yalnız abone bağlantıya) | `data` |
+|---|---|
+| `notification.posted` | `Bildirim` — aynı `key` güncellemedir |
+| `notification.removed` | `{key}` |
+
+- **`Bildirim`:** `{key, package, app, title, text, time, silent, clearable}`. `app` ≤ 256, `title` ≤ 1024, `text` ≤ 4096 bayt UTF-8 (aşan "…" ile kesilir; `title` ve `text` boş olabilir). `time` RFC 3339 UTC. `silent: true` → kumanda uyarı çıkarmaz.
+- **Gönderilmeyenler:** gizli (`VISIBILITY_SECRET`), süren (ön plan servisi, müzik, ilerleme), grup özeti, ajanın kendi bildirimi ve telefonda kapatılmış uygulamalarınki.
+- **Abonelik** bağlantı kapanınca, eşleştirme iptal edilince ve paylaşım kapatılınca biter; paylaşım kapanınca açık bildirimler için `notification.removed` gelir. Kumanda `device.capabilitiesChanged` ile `available` görünce yeniden abone olur.
+- Aynı `key` için bekleyen olayın yerini yenisi alır; 256'dan çok olay birikirse ajan bağlantıyı kapatır.
+- Kumanda önce abone olur, sonra listeyi ister; liste beklenirken gelen olay listedekinden günceldir.
+- Bildirim içeriği hiçbir günlüğe, hata iletisine ve diske yazılmaz.
+
+| Durum | Hata |
+|---|---|
+| Telefonda "Bildirim paylaşımı" kapalı | `permission_denied`, `data: {reason: "notifications_not_allowed"}` |
+| Android bildirim erişimi verilmemiş | `permission_denied`, `data: {reason: "notification_access"}` |
+| Bildirim kapatılamaz (`clearable: false`) | `unavailable`, `data: {reason: "not_clearable"}` |
 
 ## 6. SAS ve Taahhüt Algoritması
 

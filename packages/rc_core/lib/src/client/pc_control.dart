@@ -4,9 +4,10 @@ import 'app_models.dart';
 import 'clipboard_models.dart';
 import 'connection.dart';
 import 'errors.dart';
+import 'notification_models.dart';
 import 'pc_models.dart';
 
-/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9, §5.11–5.13): Windows ve Android.
+/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9, §5.11–5.14): Windows ve Android.
 /// Eşleşmiş bir [RcConnection] üzerinde çalışır.
 class PcControl {
   PcControl(this._c);
@@ -168,5 +169,39 @@ class PcControl {
       throw ArgumentError('pano metni 1-$kMaxClipboardBytes bayt olmalı');
     }
     await _call('clipboard.set', {'text': t, if (sensitive) 'sensitive': true});
+  }
+
+  /// Telefonun bildirim olayları; yalnız [subscribeNotifications] sonrası gelir.
+  Stream<NotificationEvent> get notificationEvents => _c.events
+      .map((e) => parseNotificationEvent(e.event, e.data))
+      .where((e) => e != null)
+      .cast<NotificationEvent>();
+
+  /// Bu bağlantı için bildirim olaylarını açar ya da kapatır (Android).
+  Future<void> subscribeNotifications(bool on) =>
+      _call('notification.subscribe', {'on': on});
+
+  /// Telefonda o an açık olan bildirimler, yeniden eskiye.
+  Future<List<PhoneNotification>> notifications() async =>
+      PhoneNotification.listFromJson(await _call('notification.list'));
+
+  /// Bildirimi telefonda da kapatır; zaten kapanmışsa hata vermez.
+  Future<void> dismissNotification(String key) =>
+      _call('notification.dismiss', {'key': key});
+
+  /// Bildirimi açık olan uygulamaların simgeleri; en çok [maxIconIds].
+  Future<Map<String, Uint8List?>> notificationIcons(
+    List<String> packages,
+  ) async {
+    if (packages.isEmpty || packages.length > maxIconIds) {
+      throw ArgumentError.value(
+        packages.length,
+        'packages',
+        '1-$maxIconIds olmalı',
+      );
+    }
+    return parseNotificationIcons(
+      await _call('notification.icons', {'packages': packages}),
+    );
   }
 }

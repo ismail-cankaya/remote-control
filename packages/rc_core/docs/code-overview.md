@@ -30,6 +30,7 @@
   lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
   lib/src/client/app_models.dart   # AppList, AppInfo, WindowInfo, simge ayrıştırma (Faz 10)
   lib/src/client/clipboard_models.dart # ClipboardContent, sınır ve satır sonu (Faz 11)
+  lib/src/client/notification_models.dart # PhoneNotification, NotificationEvent (Faz 12)
   lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları + Faz 4 Android metotları
   lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
   lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
@@ -110,6 +111,7 @@
 - Modeller: `Capabilities` (`of(Cap.x)`; tanınmayan durum ve eksik ad `unsupported`), `CapabilityState` (`available`, `noSession`, `noPermission`, `unsupported`), `Cap` sabitleri (Faz 3: `fsRead`, `fsWrite`, `fsRecycle`; Faz 4: `androidGlobalAction`, `audioStreams`, `audioRinger`), `SystemInfo` (`CpuInfo` — `percent` Android'de `null`, `MemoryInfo`, `DiskInfo`, `NetInfo`, `BatteryInfo?` — Android'de `temperatureC`, `health`, `activeWindow?`, `model?`), `Capabilities.permissions` → `AgentPermissions?` (Android'in beş izni; Windows'ta null), `GlobalAction`, `AudioStream`, `StreamVolume` (`listFromJson` tanınmayan akışı atlar), `RingerMode` (bilinmeyen kip `RcProtocolMismatchException`), `ProcessInfo`, `AudioState`, `PowerPending`/`PowerAction`, `MediaKey` (`name` = protokol anahtarı).
 - Ayrıştırma sıkıdır: eksik veya yanlış tipli alan → yeni `RcProtocolMismatchException(detail)` (`errors.dart`).
 - **Pano (Faz 11, `clipboard_models.dart`):** `clipboard({allowSensitive})` → `ClipboardContent` (`needsConsent`: hassas, metin gelmedi), `setClipboard(text, {sensitive})`. Metin en çok 128 KiB; hata iletisinde ve `toString`'de metin yoktur.
+- **Bildirimler (Faz 12, `notification_models.dart`, §5.14):** önce `subscribeNotifications(true)`, sonra `notifications()`; `notificationEvents` yalnız abonelikten sonra gelir. Bozuk kayıt atlanır; `toString` içerik yazmaz.
 - **Uygulamalar (Faz 10, `app_models.dart`):** `apps({refresh})` → `AppList(apps, ready)` (`ready: false` = PC tarıyor), `appIcons(ids)` (1–24) → kimlik → PNG ya da null, `launchApp(id)`, `windows()` → `WindowInfo`, `activateWindow(id)`, `closeWindow(id)`. Bozuk kayıt ya da simge yalnız kendini düşürür; `AppSource` tanınmayan kaynakta `other`.
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
@@ -176,3 +178,4 @@
 | 2026-12-22 | Faz 10 / Task 2 | `app_models.dart`; `PcControl.apps`, `appIcons`, `launchApp`, `windows`, `activateWindow`, `closeWindow`; `Cap.appLaunch`, `Cap.windowControl` |
 | 2026-12-22 | Faz 11 / Task 1 | `clipboard_models.dart`; `PcControl.clipboard`, `setClipboard`; `Cap.clipboardRead`, `clipboardWrite`; `AgentSettings.allowClipboard`, `AdminClient.setAllowClipboard` |
 | 2026-12-22 | Faz 11 / inceleme | `sensitive` alanı olmayan pano metni reddedilir |
+| 2026-12-22 | Faz 12 / Task 1 | `notification_models.dart`; `PcControl.notificationEvents`, `subscribeNotifications`, `notifications`, `dismissNotification`, `notificationIcons`; `Cap.notificationRead` |

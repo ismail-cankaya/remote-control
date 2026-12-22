@@ -66,6 +66,8 @@ abstract final class Cap {
   // Pano (Faz 11, §5.13).
   static const clipboardRead = 'clipboard.read';
   static const clipboardWrite = 'clipboard.write';
+  // Bildirim yansıtma (Faz 12, §5.14; yalnız Android).
+  static const notificationRead = 'notification.read';
 }
 
 enum CapabilityState {

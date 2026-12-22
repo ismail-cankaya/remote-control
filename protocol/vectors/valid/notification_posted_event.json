@@ -1,0 +1,17 @@
+{
+  "description": "telefona gelen bildirim",
+  "kind": "event",
+  "message": {
+    "event": "notification.posted",
+    "data": {
+      "key": "0|com.example.chat|7|null|10123",
+      "package": "com.example.chat",
+      "app": "Sohbet",
+      "title": "Ayşe",
+      "text": "Akşam görüşelim mi? 🙂",
+      "time": "2026-12-22T10:15:30Z",
+      "silent": false,
+      "clearable": true
+    }
+  }
+}

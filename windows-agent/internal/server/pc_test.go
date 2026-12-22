@@ -172,7 +172,8 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"app.launch": "no_session", "window.control": "no_session",
 		"clipboard.read": "no_session", "clipboard.write": "no_session",
-		"fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
+		"notification.read": "unsupported",
+		"fs.read":           "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 		"screen.view": "unsupported", "screen.control": "unsupported",
 	}
 	for k, v := range want {

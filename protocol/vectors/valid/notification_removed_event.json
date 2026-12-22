@@ -1,0 +1,10 @@
+{
+  "description": "telefonda kapanan bildirim",
+  "kind": "event",
+  "message": {
+    "event": "notification.removed",
+    "data": {
+      "key": "0|com.example.chat|7|null|10123"
+    }
+  }
+}

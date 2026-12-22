@@ -66,7 +66,12 @@ class AppList {
 /// `app.icons` yanıtı: kimlik → PNG; null değer o uygulamanın simgesi yok demektir. Bozuk
 /// simge de null sayılır. Yanıtta olmayan kimlik daha sonra yeniden istenebilir.
 Map<String, Uint8List?> parseAppIcons(Object? json) {
-  final icons = asObject(asObject(json, 'app.icons')['icons'], 'icons');
+  return parsePngMap(asObject(json, 'app.icons')['icons']);
+}
+
+/// Kimlik → base64 PNG nesnesi; PNG olmayan değer null olur.
+Map<String, Uint8List?> parsePngMap(Object? json) {
+  final icons = asObject(json, 'icons');
   return {for (final e in icons.entries) e.key: _png(e.value)};
 }
 

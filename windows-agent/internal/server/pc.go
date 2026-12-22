@@ -87,7 +87,8 @@ func (s *ControlServer) capabilities() map[string]any {
 			"audio.volume": sess, "audio.media": sess,
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip,
-			"fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
+			"fs.read":           fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 		},
 		"session": map[string]any{"active": h != nil, "user": user},

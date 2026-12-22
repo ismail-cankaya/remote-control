@@ -50,6 +50,8 @@ PC'den yanıtlama, bildirim düğmeleri ve resimleri, geçmiş, PC → telefon v
 
 ## Protokol taslağı
 
+Kesin hâli: `protocol/README.md` §5.14.
+
 | Metot | `params` | `result` |
 |---|---|---|
 | `notification.subscribe` | `{on: bool}` | `{}` |
@@ -69,8 +71,8 @@ PC'den yanıtlama, bildirim düğmeleri ve resimleri, geçmiş, PC → telefon v
 
 ### Task 1: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md`, `protocol/vectors/`, `packages/rc_core/lib/src/client/`, `windows-agent/internal/server/pc.go` (yetenek)
-- [ ] **Step 1:** Kırmızı testler: model, eksik alan, sınırlar, olaylar, `toString`'de içerik yok.
-- [ ] **Step 2:** Uygulama ve şartname. Commit `feat(rc_core): bildirim istemcisi`
+- [x] **Step 1:** Kırmızı testler: model, eksik alan, sınırlar, olaylar, `toString`'de içerik yok.
+- [x] **Step 2:** Uygulama ve şartname. Commit `feat(rc_core): bildirim istemcisi`
 
 ### Task 2: Android ajanı — süzme ve abonelik
 **Files:** Create `agent-core/…/notify/` (`NotificationHub`, `NotificationRouter`); Test `agent-core`
