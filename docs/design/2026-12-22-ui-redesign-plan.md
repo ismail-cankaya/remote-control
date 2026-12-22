@@ -1,6 +1,6 @@
 # Arayüz Yenileme Planı
 
-**Durum:** Tasarım kabul edildi (kullanıcı, 2026-12-22). Kod yazılmadı. Teknik kararlar: [ADR-0036](../adr/0036-ui-navigation-and-theming.md) (onay bekliyor). Uygulama planı: [Faz 9](../phases/phase-9-ui-redesign.md).
+**Durum:** Tasarım kabul edildi (kullanıcı, 2026-12-22). Teknik kararlar: [ADR-0036](../adr/0036-ui-navigation-and-theming.md) (kabul). Uygulama planı: [Faz 9](../phases/phase-9-ui-redesign.md).
 **Düzenlenebilir taslaklar:** <https://claude.ai/artifact/Rog8V1WfoXT1E75hh6tC3k> (yalnız sahibi görür)
 
 ## 1. İstek
