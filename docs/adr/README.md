@@ -44,5 +44,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0038](0038-clipboard-sharing.md) | Pano paylaşımı: elle, yalnız metin, iki yön | Kabul | Kullanıcı |
 | [0039](0039-notification-mirroring.md) | Bildirim yansıtma: telefon bildirimleri PC'de | Kabul | Kullanıcı |
 | [0040](0040-gamepad.md) | Telefonu PC'de oyun kolu olarak kullanma | Kabul | Kullanıcı |
+| [0041](0041-bluetooth-input-device.md) | Telefonu Bluetooth klavye, fare ve oyun kolu olarak kullanma | Öneri (onay bekliyor) | Kullanıcı |
+| [0042](0042-bluetooth-transport.md) | Ağ yokken bağlantının Bluetooth'tan yürümesi | Öneri (onay bekliyor) | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

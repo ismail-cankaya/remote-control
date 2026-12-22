@@ -288,3 +288,10 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Onaylıyorum, başla
 
 **Sonuç:** Faz 13 kodlaması başladı; sürücü denemesi kullanıcının PC'sinde sonra yapılacak.
+
+### 56 (2026-12-22)
+> Başka ne özellik eklenebilir? Benim aklımda Bluetooth bağlantısı da eklemek var
+
+> İkisini de planla
+
+**Sonuç:** İki yol araştırıldı; ADR-0041 ve ADR-0042 önerileri ile Faz 14 (Bluetooth klavye, fare, kol) ve Faz 15 (Bluetooth üzerinden bağlantı) planları yazıldı. Kod yazılmadı, onay bekliyor.
