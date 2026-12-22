@@ -65,5 +65,9 @@ class ScreenClient {
     elevateTimeout,
   );
 
+  /// PC'ye Ctrl+Alt+Del gönderir (ADR-0035). PC'de izin kapalıysa `permission_denied
+  /// {reason: sas_not_allowed}`; 0.8.0 öncesi ajan `unknown_method` döner.
+  Future<void> sendSas() => _c.request('screen.sendSas');
+
   Future<void> stop() => _c.request('screen.stop');
 }

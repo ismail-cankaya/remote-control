@@ -108,6 +108,11 @@ class AdminClient {
         }),
       );
 
+  /// Uzaktan Ctrl+Alt+Del izni (ADR-0035); varsayılan kapalı.
+  Future<AgentSettings> setAllowSas(bool allow) async => AgentSettings.fromJson(
+    await _ch.request('admin.settings.set', {'allowSas': allow}),
+  );
+
   Future<void> close() => _ch.close();
 }
 

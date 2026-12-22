@@ -87,6 +87,27 @@ void main() {
     expect(requests.last.params, isEmpty);
   });
 
+  test('sendSas: istek adı ve izinsiz hata nedeni', () async {
+    await screen.sendSas();
+    expect(requests.last.method, 'screen.sendSas');
+    expect(requests.last.params, isEmpty);
+    responses['screen.sendSas'] = (_) => throw FakeError(
+      'permission_denied',
+      'izin yok',
+      {'reason': 'sas_not_allowed'},
+    );
+    await expectLater(
+      screen.sendSas(),
+      throwsA(
+        isA<RcRemoteException>().having(
+          (e) => e.reason,
+          'reason',
+          'sas_not_allowed',
+        ),
+      ),
+    );
+  });
+
   test('elevate: bad_password kalan deneme, locked_out retryAfter', () async {
     var n = 0;
     responses['screen.elevate'] = (_) {

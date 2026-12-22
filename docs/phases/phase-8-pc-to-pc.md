@@ -90,9 +90,9 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 
 **Interfaces — Produces:** `ScreenClient.sendSas() → Future<void>`; `AgentSettings.allowSas` (bool, eksikse false), `AgentSettings.deviceId` (String?, eksikse null); `AdminClient.setAllowSas(bool) → Future<AgentSettings>`
 
-- [ ] **Step 1:** Kırmızı testler: istek adı `screen.sendSas`; eski ajan yanıtı (`allowSas`/`deviceId` yok) → `false`/`null`; `setAllowSas(true)` parametresi `{allowSas: true}`. Birlikte çalışma (Go ajanı): yayın sürerken `sendSas` → `RcRemoteException(reason: 'sas_not_allowed')`; yönetim kanalındaki `deviceId`, `device.info` ile aynı.
-- [ ] **Step 2–4:** FAIL → uygulama → `dart test` ve birlikte çalışma testleri PASS.
-- [ ] **Step 5:** Commit `feat(rc_core): screen.sendSas, allowSas ve deviceId`
+- [x] **Step 1:** Kırmızı testler: istek adı `screen.sendSas`; eski ajan yanıtı (`allowSas`/`deviceId` yok) → `false`/`null`; `setAllowSas(true)` parametresi `{allowSas: true}`. Birlikte çalışma (Go ajanı): yayın sürerken `sendSas` → `RcRemoteException(reason: 'sas_not_allowed')`; yönetim kanalındaki `deviceId`, `device.info` ile aynı.
+- [x] **Step 2–4:** FAIL → uygulama → `dart test` ve birlikte çalışma testleri PASS.
+- [x] **Step 5:** Commit `feat(rc_core): screen.sendSas, allowSas ve deviceId`
 
 ### Task 4: rc_ui — scancode tablosu ve ana tuş mantığı
 **Files:** Create `packages/rc_ui/lib/src/screen/input/{scan_codes,capture_keys}.dart`, `protocol/vectors/scan_codes.json`; Modify `input_event.dart` (`PcButton.back`, `PcButton.forward`), `screen_view_screen.dart` (`_buttons`: `kBackMouseButton`, `kForwardMouseButton`); Test `packages/rc_ui/test/capture_keys_test.dart`, `windows-agent/internal/screen/input/input_test.go`

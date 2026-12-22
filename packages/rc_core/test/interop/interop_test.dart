@@ -231,11 +231,11 @@ void agentTests(AgentKind kind) {
         port: ready['adminPort'] as int,
         token: ready['adminToken'] as String,
       );
-      expect(
-        (await admin.settings()).elevationMethod,
-        ElevationMethod.password,
-      );
+      final settings = await admin.settings();
+      expect(settings.elevationMethod, ElevationMethod.password);
+      expect(settings.allowSas, isFalse);
       final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      expect(settings.deviceId, u.deviceId);
       final agentInfo = await pairWithQr(
         PairingUri(
           host: '127.0.0.1',
@@ -258,6 +258,17 @@ void agentTests(AgentKind kind) {
 
       final offer = await screen.start(quality: ScreenQuality.low);
       expect(offer.sdp, contains('m=video'));
+      // Ctrl+Alt+Del izni PC'de varsayılan olarak kapalı (ADR-0035).
+      await expectLater(
+        screen.sendSas(),
+        throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.reason,
+            'reason',
+            'sas_not_allowed',
+          ),
+        ),
+      );
       expect(offer.sdp, contains('H264'));
       expect(offer.fps, 30);
 

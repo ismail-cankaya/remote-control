@@ -42,6 +42,8 @@ void main() {
           'admin.settings.set' => {
             'elevationMethod': m.params['elevationMethod'] ?? 'password',
             'allowHiddenIndicator': m.params['allowHiddenIndicator'] ?? false,
+            'allowSas': m.params['allowSas'] ?? false,
+            'deviceId': 'pc-1',
           },
           _ => <String, Object?>{},
         };
@@ -108,6 +110,18 @@ void main() {
       'admin.settings.get {}',
       'admin.settings.set {elevationMethod: prompt}',
     ]);
+    await a.close();
+  });
+
+  test('ayarlar: Ctrl+Alt+Del izni ve ajan kimliği', () async {
+    final a = await AdminClient.connect(port: server.port, token: 'dogru');
+    final old = await a.settings(); // 0.8.0 öncesi ajan: alanlar yok
+    expect(old.allowSas, isFalse);
+    expect(old.deviceId, isNull);
+    final s = await a.setAllowSas(true);
+    expect(s.allowSas, isTrue);
+    expect(s.deviceId, 'pc-1');
+    expect(calls.last, 'admin.settings.set {allowSas: true}');
     await a.close();
   });
 

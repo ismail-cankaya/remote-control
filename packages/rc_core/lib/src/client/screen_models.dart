@@ -186,6 +186,8 @@ class AgentSettings {
   const AgentSettings({
     required this.elevationMethod,
     this.allowHiddenIndicator = false,
+    this.allowSas = false,
+    this.deviceId,
   });
   final ElevationMethod elevationMethod;
 
@@ -193,11 +195,22 @@ class AgentSettings {
   /// alanı bilmeyen eski ajanda false.
   final bool allowHiddenIndicator;
 
+  /// Kumanda uzaktan Ctrl+Alt+Del gönderebilir (ADR-0035); eski ajanda false.
+  final bool allowSas;
+
+  /// Bu ajanın kimliği; eski ajanda null.
+  final String? deviceId;
+
   factory AgentSettings.fromJson(Object? json) {
     final m = asObject(json, 'admin.settings');
     return AgentSettings(
       elevationMethod: ElevationMethod.parse(m['elevationMethod']),
       allowHiddenIndicator: m['allowHiddenIndicator'] == true,
+      allowSas: m['allowSas'] == true,
+      deviceId: switch (m['deviceId']) {
+        final String id when id.isNotEmpty => id,
+        _ => null,
+      },
     );
   }
 }
