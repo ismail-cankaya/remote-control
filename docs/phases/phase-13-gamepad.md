@@ -83,24 +83,24 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - [x] **Step 2:** Görüntüsüz WebRTC bağlantısı, yönetici, VIIPER istemcisi ve ViGEmBus yedeği. Commit `feat(windows-agent): oyun kolu`
 
 ### Task 4: Telefon bağlantısı
-**Files:** Create `packages/rc_ui/lib/src/gamepad/{gamepad_state,gamepad_session}.dart`; Test sahte bağlantıyla
-- [ ] **Step 1:** Kırmızı testler: aynı anda çok parmak, çubuk ölü bölgesi ve daire sınırı, 100 ms yineleme, arka planda bırakma, yeniden bağlanma.
-- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): oyun kolu bağlantısı`
+**Files:** Create `packages/rc_ui/lib/src/gamepad/{pad_input,pad_layout,pad_sender,pad_device,gamepad_peer,gamepad_session}.dart`; Test sahte bağlantıyla
+- [x] **Step 1:** Kırmızı testler: aynı anda çok parmak, çubuk ölü bölgesi ve daire sınırı, 100 ms yineleme, arka planda bırakma, yeniden bağlanma.
+- [x] **Step 2:** Uygulama. Commit `feat(rc_ui): oyun kolu bağlantısı`
 
 ### Task 5: Kol ekranı ve genel profil
 **Files:** Create `packages/rc_ui/lib/src/screens/device/gamepad_page.dart`, `packages/rc_ui/lib/src/gamepad/gamepad_screen.dart`; Modify `device_sections.dart`, ARB
-- [ ] **Step 1:** Kırmızı testler: sürücü yok, dolu, bağlı, koptu; yalnız Windows cihazda ve telefondaki kumandada görünür; yatay ekran, çentik ve geri tuşu.
-- [ ] **Step 2:** Uygulama: tam ekran kol, titreşim ayarı, ekranın açık kalması, çevrim içi oyun uyarısı; a11y ve görsel testler. Commit `feat(rc_ui): Oyun kolu bölümü`
+- [x] **Step 1:** Kırmızı testler: sürücü yok, dolu, bağlı, koptu; yalnız Windows cihazda ve telefondaki kumandada görünür; yatay ekran, çentik ve geri tuşu.
+- [x] **Step 2:** Uygulama: tam ekran kol, titreşim ayarı, ekranın açık kalması, çevrim içi oyun uyarısı; a11y ve görsel testler. Commit `feat(rc_ui): Oyun kolu bölümü`
 
 ### Task 6: Oyun profilleri ve hareket
-**Files:** Create `packages/rc_ui/lib/src/gamepad/{gamepad_layout,motion}.dart`, `mobile-app/android/app/…/MotionChannel.kt`
-- [ ] **Step 1:** Kırmızı testler: eğme açısından çubuğa (iki yatay yön, ölü bölge, en büyük açı, ortalama), pedallar, jiroskoptan sağ çubuğa (dururken sıfır, hassasiyet, ters eksen, nişan düğmesi), algılayıcısız telefon, ekran kapanınca algılayıcının durması.
-- [ ] **Step 2:** Yarış, Nişancı, Uçuş ve Dövüş / klasik. Commit `feat(rc_ui): oyun profilleri`
+**Files:** Create `mobile-app/android/app/…/GamepadChannel.kt`; Modify `pad_input.dart`, `pad_layout.dart`
+- [x] **Step 1:** Kırmızı testler: eğme açısından çubuğa (iki yatay yön, ölü bölge, en büyük açı, ortalama), pedallar, jiroskoptan sağ çubuğa (dururken sıfır, hassasiyet, ters eksen, nişan düğmesi), algılayıcısız telefon, ekran kapanınca algılayıcının durması.
+- [x] **Step 2:** Yarış, Nişancı, Uçuş ve Dövüş / klasik. Commit `feat(rc_ui): oyun profilleri`
 
 ### Task 7: Kendi düzenin
 **Files:** Create `packages/rc_ui/lib/src/gamepad/layout_editor.dart`; Modify kayıt deposu, ARB
-- [ ] **Step 1:** Kırmızı testler: kopyalama, taşıma, boyut, saydamlık, gizleme, geri alma, ekran dışına çıkmama, başka ekran oranında açma, adla kayıt, bozuk kaydın atlanması, ilk hâline döndürme.
-- [ ] **Step 2:** Uygulama; sürüklemeden de (düğmelerle) taşınabilir. Commit `feat(rc_ui): oyun kolu düzenleyicisi`
+- [x] **Step 1:** Kırmızı testler: kopyalama, taşıma, boyut, saydamlık, gizleme, geri alma, ekran dışına çıkmama, başka ekran oranında açma, adla kayıt, bozuk kaydın atlanması, ilk hâline döndürme.
+- [x] **Step 2:** Uygulama; sürüklemeden de (düğmelerle) taşınabilir. Commit `feat(rc_ui): oyun kolu düzenleyicisi`
 
 ### Task 8: Kılavuz, doğrulama ve inceleme
 - [ ] **Step 1:** `docs/user-guide.md` (kurulum, kaldırma, uyarılar); tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-13): oyun kolu kılavuzu ve doğrulama`
@@ -118,5 +118,6 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, sürücü kurulmadı. Sürücü bilgisi GitHub'daki proje sayfalarından, Microsoft belgeleri GitHub kaynağından okundu; libvirtualhid fiyatı ve ViGEmBus'ın kapanış açıklaması yalnız arama özetinden. Doğrulanamayan: engel listesi, oyun yapımcılarının resmî tutumu.
 - **2026-12-22 — Plan genişletildi.** Kullanıcının isteğiyle oyun profilleri ve kişisel düzen eklendi; ilk sürücü önerisi VIIPER oldu, ViGEmBus yedeğe geçti. PC Remote'un resmî sayfaları açılamadı, özellikleri ikincil kaynaklardan. Kod yazılmadı.
 - **2026-12-22 — Onay.** Kullanıcı planı dört öneriyle onayladı; PC denemesi sona kaldı.
+- **2026-12-22 — Telefon tarafı (Task 4–7).** Dört görev aynı dosyaları paylaştığı için tek commit oldu. Eğme ve nişan yönleri yalnız hesapla sınandı; gerçek telefonda denenmedi.
 
 ## Gözden Geçirme

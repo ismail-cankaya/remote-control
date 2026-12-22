@@ -2,7 +2,7 @@
 
 Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı ekran ve fare/klavye), PC'den Android telefonu (dosyalar, ses, ekran) ya da başka bir Windows PC'yi yönetirsiniz. Cihazlar birbirine **doğrudan** bağlanır: aracı sunucu yoktur. Evde aynı ağda, dışarıdan ise kendi VPN'inizle (Tailscale önerilir) çalışır.
 
-İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici) · [Arayüz ve Ayarlar](#10-arayüz-ve-ayarlar)
+İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici) · [Arayüz ve Ayarlar](#10-arayüz-ve-ayarlar) · [Oyun kolu](#14-oyun-kolu-telefondan)
 
 ---
 
@@ -220,3 +220,47 @@ Bilmeniz gerekenler:
 - Windows'ta **Rahatsız Etmeyin** açıkken uyarı çıkmaz; bildirim yine **Bildirimler** bölümündedir.
 - Müzik ve sürüyor bildirimleri, sessiz bildirimler ve doğrulama kodları uyarı çıkarmayabilir ya da eksik görünebilir; Android bazı içerikleri kendisi gizler.
 - PC açık olduğu sürece bağlantı da açık kalır ve telefonun derin uykuya geçmesini engeller; pil belirgin biçimde daha hızlı bitebilir.
+
+## 14. Oyun kolu (telefondan)
+
+Telefonu PC'deki oyunlar için kol olarak kullanabilirsiniz. Oyun onu Xbox 360 kolu olarak görür; görüntü PC'nin kendi ekranındadır.
+
+> Kol sürücüleri henüz gerçek bir PC'de denenmedi. Kurmadan önce sistem geri yükleme noktası oluşturun; sürücüler Windows çekirdeğinde çalışır ve hatalı bir sürüm mavi ekrana yol açabilir.
+
+### PC'yi hazırlama (bir kez)
+
+Remote Control sürücü kurmaz; sürücüyü siz kurarsınız. Diğer özellikler bu sürücü olmadan da çalışır.
+
+1. [usbip-win2](https://github.com/vadimgrn/usbip-win2/releases) kurulumunu indirip çalıştırın. Yönetici izni ve yeniden başlatma ister.
+2. [VIIPER](https://github.com/Alia5/VIIPER/releases)'ı kurun. `viiper.exe` dosyası `%LOCALAPPDATA%\VIIPER` klasöründe olmalıdır. Windows açılışında başlamasına gerek yok; Remote Control gerektiğinde kendisi başlatır.
+3. Telefonda PC'yi açıp **Oyun kolu** bölümüne girin. "Kol sürücüsü hazır" yazmalıdır.
+
+Bunlar sizde çalışmazsa daha eski olan [ViGEmBus](https://github.com/nefarius/ViGEmBus/releases) 1.22.0'ı kurabilirsiniz; artık güncellenmiyor. İkisini birden kurmanız gerekmez.
+
+**Kaldırma:** VIIPER, usbip-win2 ve ViGEmBus Remote Control ile birlikte kaldırılmaz. **Ayarlar → Uygulamalar → Yüklü uygulamalar** listesinden kaldırın; `%LOCALAPPDATA%\VIIPER` klasörü kaldıysa silin.
+
+### Oynama
+
+**Oyun kolu** bölümünde bir düzen seçip **Kolu aç**'a basın.
+
+| Düzen | Nasıl çalışır |
+|---|---|
+| Genel | Bütün düğmeler |
+| Yarış | Telefonu direksiyon gibi eğin. Gaz ve fren, parmağınızı yukarı kaydırdıkça artar. **Ortala** o anki açıyı düz kabul eder |
+| Nişancı | LT basılıyken telefonu çevirerek nişan alın; sağ çubuk da çalışır |
+| Uçuş | Telefonu eğerek yönlendirin. Gaz kolu bıraktığınız yerde kalır |
+| Dövüş / klasik | Büyük yön tuşları ve altı büyük düğme |
+
+- Çıkmak için üst ortadaki üç noktaya ya da geri tuşuna basıp **Kolu kapat**'ı seçin.
+- Uygulama arka plana geçince düğmeler bırakılır ve kol PC'den çıkar; geri dönünce yeniden bağlanır.
+- Telefonda hareket algılayıcısı yoksa Yarış ve Uçuş düzenlerinde dokunmatik çubuk çıkar.
+- Aynı PC'ye en çok dört telefon bağlanabilir.
+
+### Kendi düzeniniz
+
+1. Bir düzeni seçip **Seçili düzeni kopyala**'ya basın ve oyunun adını yazın.
+2. Düğmeleri sürükleyin ya da alttaki oklarla taşıyın. Aynı satırdan boyutunu değiştirebilir, düğmeyi gizleyebilir ya da gizli bir düğmeyi gösterebilirsiniz.
+3. **Düzen ayarları**'nda saydamlık, çubuk ve nişan hassasiyeti ile en büyük eğim vardır.
+4. **Kaydet**'e basın. Düzenler yalnız bu telefonda durur.
+
+> ⚠️ **Çevrim içi oyunlar:** bazı oyunların hile koruması sanal kolları reddeder ya da hesaba yaptırım uygulayabilir. Remote Control sanal kolu gizlemez. Emin değilseniz çevrim içi oyunlarda kullanmayın.
