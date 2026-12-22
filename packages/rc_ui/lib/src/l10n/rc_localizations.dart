@@ -2172,6 +2172,162 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Durum bilinmiyor'**
   String get presenceUnknown;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar'**
+  String get settingsTitle;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm'**
+  String get settingsLook;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama'**
+  String get settingsApp;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad, açılış, dosyalar'**
+  String get settingsAppHint;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı'**
+  String get settingsConnection;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden bağlanma, ağ, adres'**
+  String get settingsConnectionHint;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran ve kontrol'**
+  String get settingsScreen;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalite ve kontrol'**
+  String get settingsScreenHint;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} eşleşmiş cihaz'**
+  String settingsDevicesHint(int count);
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu PC\'ye erişim'**
+  String get settingsAccessPc;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefona erişim'**
+  String get settingsAccessPhone;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Kumandalar ve yönetici onayı'**
+  String get settingsAccessPcHint;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Kumandalar, izinler, ekran paylaşımı'**
+  String get settingsAccessPhoneHint;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkında'**
+  String get settingsAbout;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm {version}'**
+  String settingsAboutHint(String version);
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri'**
+  String get goBack;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Mod'**
+  String get lookMode;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem'**
+  String get lookSystem;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Aydınlık'**
+  String get lookLight;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Karanlık'**
+  String get lookDark;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Tema'**
+  String get lookTheme;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasik'**
+  String get themeClassic;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Grafit'**
+  String get themeGraphite;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Gece'**
+  String get themeNight;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Orman'**
+  String get themeForest;
+
+  /// Ayarlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Kehribar'**
+  String get themeAmber;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
