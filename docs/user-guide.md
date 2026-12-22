@@ -166,6 +166,9 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 - **Bilgisayarın sesi** (telefonda, Genel bakış ve Ses): bilgisayarda çalan sesi telefondan dinlersiniz. Her seferinde bilgisayarda izin sorulur; sorulmasını istemiyorsanız bilgisayarda **Ayarlar → Erişim → Sesi sormadan dinleme** seçeneğini açın. Dinleme sürdükçe bilgisayar ekranının üstünde gösterge görünür. Ses ekran kapalıyken de çalar; bildirimdeki **Durdur** ile kapatırsınız. **Ses** bölümünde gecikmeyi ve kaliteyi seçersiniz.
 
 
+- **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Sunum penceresi bilgisayarda önde olmalıdır.
+
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

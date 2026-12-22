@@ -4764,6 +4764,102 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB'**
   String get pcAudioLowHint;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunum'**
+  String get sectionPresentation;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Slayt geçişi, süre sayacı'**
+  String get overviewPresentation;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Baştan başlat'**
+  String get presentationStart;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Buradan başlat'**
+  String get presentationStartHere;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı karart'**
+  String get presentationBlack;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitir'**
+  String get presentationEnd;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki'**
+  String get presentationPrevious;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki'**
+  String get presentationNext;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayacı başlat'**
+  String get timerStart;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayacı duraklat'**
+  String get timerPause;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayacı sıfırla'**
+  String get timerReset;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlanan süre'**
+  String get timerPlan;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı yok'**
+  String get timerNoPlan;
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dakika'**
+  String timerMinutes(int n);
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan {time}'**
+  String timerLeft(String time);
+
+  /// Sunum (1.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre {time} aşıldı'**
+  String timerOver(String time);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

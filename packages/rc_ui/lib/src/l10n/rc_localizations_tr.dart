@@ -2666,4 +2666,58 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get pcAudioLowHint =>
       'Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB';
+
+  @override
+  String get sectionPresentation => 'Sunum';
+
+  @override
+  String get overviewPresentation => 'Slayt geçişi, süre sayacı';
+
+  @override
+  String get presentationStart => 'Baştan başlat';
+
+  @override
+  String get presentationStartHere => 'Buradan başlat';
+
+  @override
+  String get presentationBlack => 'Ekranı karart';
+
+  @override
+  String get presentationEnd => 'Bitir';
+
+  @override
+  String get presentationPrevious => 'Önceki';
+
+  @override
+  String get presentationNext => 'Sonraki';
+
+  @override
+  String get timerStart => 'Sayacı başlat';
+
+  @override
+  String get timerPause => 'Sayacı duraklat';
+
+  @override
+  String get timerReset => 'Sayacı sıfırla';
+
+  @override
+  String get timerPlan => 'Planlanan süre';
+
+  @override
+  String get timerNoPlan => 'Süre sınırı yok';
+
+  @override
+  String timerMinutes(int n) {
+    return '$n dakika';
+  }
+
+  @override
+  String timerLeft(String time) {
+    return 'Kalan $time';
+  }
+
+  @override
+  String timerOver(String time) {
+    return 'Süre $time aşıldı';
+  }
 }

@@ -9,6 +9,7 @@ enum DeviceSection {
   screen,
   apps,
   shortcuts,
+  presentation,
   files,
   gamepad,
   notifications,
@@ -71,6 +72,14 @@ final deviceSections = <SectionDef>[
     label: (l) => l.sectionShortcuts,
     caps: const [Cap.appLaunch, Cap.inputKeys],
     platforms: const {'windows'},
+  ),
+  SectionDef(
+    id: DeviceSection.presentation,
+    icon: Icons.co_present_outlined,
+    label: (l) => l.sectionPresentation,
+    caps: const [Cap.inputKeys],
+    platforms: const {'windows'},
+    phoneOnly: true,
   ),
   SectionDef(
     id: DeviceSection.files,

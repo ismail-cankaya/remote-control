@@ -15,6 +15,9 @@ import 'shortcuts.dart';
 /// Uygulama açılınca gösterilen sayfa.
 enum StartPage { devices, lastDevice }
 
+/// Planlanan sunum süresi seçenekleri (dakika); 0: sınır yok.
+const kPresentationMinutes = [0, 5, 10, 15, 20, 30, 45, 60, 90];
+
 /// Bilgisayarın sesinde bekletme: azı gecikmeyi, çoğu kesilmeyi azaltır (ADR-0047 §8).
 enum PcAudioDelay {
   low(50),
@@ -60,6 +63,7 @@ class AppPrefs {
     this.btHost,
     this.pcAudioDelay = PcAudioDelay.balanced,
     this.pcAudioLow = false,
+    this.presentationMinutes = 0,
   });
 
   final ThemeMode mode;
@@ -112,6 +116,9 @@ class AppPrefs {
   final PcAudioDelay pcAudioDelay;
   final bool pcAudioLow;
 
+  /// Planlanan sunum süresi (dakika); 0: sınır yok.
+  final int presentationMinutes;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -140,6 +147,7 @@ class AppPrefs {
     String? btHost,
     PcAudioDelay? pcAudioDelay,
     bool? pcAudioLow,
+    int? presentationMinutes,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -169,6 +177,7 @@ class AppPrefs {
     btHost: btHost ?? this.btHost,
     pcAudioDelay: pcAudioDelay ?? this.pcAudioDelay,
     pcAudioLow: pcAudioLow ?? this.pcAudioLow,
+    presentationMinutes: presentationMinutes ?? this.presentationMinutes,
   );
 
   Map<String, Object?> toJson() => {
@@ -204,6 +213,7 @@ class AppPrefs {
     'btHost': ?btHost,
     'pcAudioDelay': pcAudioDelay.name,
     'pcAudioLow': pcAudioLow,
+    'presentationMinutes': presentationMinutes,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -276,6 +286,10 @@ class AppPrefs {
       btHost: text('btHost'),
       pcAudioDelay: pick('pcAudioDelay', PcAudioDelay.values, d.pcAudioDelay),
       pcAudioLow: flag('pcAudioLow', d.pcAudioLow),
+      presentationMinutes: switch (json['presentationMinutes']) {
+        final int v when kPresentationMinutes.contains(v) => v,
+        _ => d.presentationMinutes,
+      },
     );
   }
 

@@ -22,7 +22,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ✅ |
 | 1.6.1 | Ekran kapalıyken de çalar, bildirimden durdurulur | aynı | ✅ |
 | 1.6.2 | Gecikme ve kalite ayarı | aynı | ✅ |
-| 1.7.0 | Sunum kumandası: slayt geçişi, süre sayacı | `feature/presentation-remote` | ⏳ |
+| 1.7.0 | Sunum kumandası: slayt geçişi, süre sayacı | `feature/presentation-remote` | ✅ |
 | 1.7.1 | Ekranda işaretçi | aynı | ⏳ |
 | 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ⏳ |
 | 1.8.1 | Yenileri ev ağında otomatik | aynı | ⏳ |
@@ -79,3 +79,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.6.2
 - [ ] Ses bölümünde Gecikme (Az, Dengeli, Kesintisiz) ve **Az veri kullan** dinlerken değişiyor; PC yeniden sormuyor, ses kısa bir aradan sonra sürüyor.
+
+### 1.7.0
+- [ ] Telefonda **Sunum**: PowerPoint açıkken Baştan başlat, Sonraki, Önceki, Ekranı karart, Bitir çalışıyor.
+- [ ] Süre sayacı: planlanan süre dolunca telefon titriyor; sayfadan çıkıp dönünce sayaç sürüyor; ekran kendiliğinden kapanmıyor.

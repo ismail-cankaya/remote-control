@@ -45,6 +45,7 @@ final _full = AppPrefs(
   btHost: 'AA:BB',
   pcAudioDelay: PcAudioDelay.smooth,
   pcAudioLow: true,
+  presentationMinutes: 20,
 );
 
 class _Reader implements AppPrefsStore {
