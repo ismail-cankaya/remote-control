@@ -20,6 +20,7 @@ import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
 import '../settings/device_settings.dart';
 import 'apps_page.dart';
+import 'gamepad_page.dart';
 import 'notifications_page.dart';
 
 /// Seçili cihaz: bağlantı bu sayfa durdukça açıktır. İçerik `navProvider.section`'a göredir;
@@ -182,6 +183,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.processes =>
         widget.processes?.call(context, caps) ??
             ProcessesTab(deviceId: _id, caps: caps),
+      DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),
       DeviceSection.keys => SectionBody(
         children: [

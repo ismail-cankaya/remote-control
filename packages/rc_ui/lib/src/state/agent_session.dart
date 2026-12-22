@@ -84,6 +84,13 @@ abstract class AgentSession {
   Future<void> screenStop();
   Stream<ScreenEvent> get screenEvents;
 
+  // Oyun kolu (ADR-0040)
+  Future<GamepadStatus> gamepadStatus();
+  Future<GamepadOffer> gamepadStart();
+  Future<void> gamepadAnswer(String id, String sdp);
+  Future<void> gamepadStop(String id);
+  Stream<GamepadStopped> get gamepadStopped;
+
   Future<void> close();
 }
 
@@ -92,12 +99,14 @@ class RcAgentSession implements AgentSession {
   RcAgentSession(this._c, this.info)
     : _pc = PcControl(_c),
       _fs = FsClient(_c),
-      _screen = ScreenClient(_c);
+      _screen = ScreenClient(_c),
+      _gamepad = GamepadClient(_c);
 
   final RcConnection _c;
   final PcControl _pc;
   final FsClient _fs;
   final ScreenClient _screen;
+  final GamepadClient _gamepad;
   @override
   final DeviceInfo info;
 
@@ -227,6 +236,16 @@ class RcAgentSession implements AgentSession {
   Future<void> screenStop() => _screen.stop();
   @override
   Stream<ScreenEvent> get screenEvents => _screen.events;
+  @override
+  Future<GamepadStatus> gamepadStatus() => _gamepad.status();
+  @override
+  Future<GamepadOffer> gamepadStart() => _gamepad.start();
+  @override
+  Future<void> gamepadAnswer(String id, String sdp) => _gamepad.answer(id, sdp);
+  @override
+  Future<void> gamepadStop(String id) => _gamepad.stop(id);
+  @override
+  Stream<GamepadStopped> get gamepadStopped => _gamepad.stopped;
   @override
   Future<void> close() => _c.close();
 }

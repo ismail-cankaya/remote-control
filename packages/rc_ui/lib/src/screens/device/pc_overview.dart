@@ -47,7 +47,9 @@ class PcOverview extends ConsumerWidget {
       if (c != null)
         for (final s in sections)
           ?switch (s.def.id) {
-            DeviceSection.overview || DeviceSection.screen => null,
+            DeviceSection.overview ||
+            DeviceSection.screen ||
+            DeviceSection.gamepad => null,
             _ when !s.enabled && s.def.id != DeviceSection.keys => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),

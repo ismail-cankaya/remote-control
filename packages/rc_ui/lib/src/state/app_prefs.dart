@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../gamepad/pad_layout.dart';
 import '../screen/input/touch_to_pc.dart';
 import '../theme/rc_palettes.dart';
 
@@ -38,6 +39,9 @@ class AppPrefs {
     this.showStats = true,
     this.touchMode = TouchMode.direct,
     this.sideMenuOpen = true,
+    this.padLayouts = const [],
+    this.padLayoutId,
+    this.padVibration = true,
   });
 
   final ThemeMode mode;
@@ -69,6 +73,11 @@ class AppPrefs {
   final TouchMode touchMode;
   final bool sideMenuOpen;
 
+  /// Kullanıcının oyun kolu düzenleri (ADR-0040 §3) ve seçili düzenin kimliği.
+  final List<PadLayout> padLayouts;
+  final String? padLayoutId;
+  final bool padVibration;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -88,6 +97,9 @@ class AppPrefs {
     bool? showStats,
     TouchMode? touchMode,
     bool? sideMenuOpen,
+    List<PadLayout>? padLayouts,
+    String? padLayoutId,
+    bool? padVibration,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -108,6 +120,9 @@ class AppPrefs {
     showStats: showStats ?? this.showStats,
     touchMode: touchMode ?? this.touchMode,
     sideMenuOpen: sideMenuOpen ?? this.sideMenuOpen,
+    padLayouts: padLayouts ?? this.padLayouts,
+    padLayoutId: padLayoutId ?? this.padLayoutId,
+    padVibration: padVibration ?? this.padVibration,
   );
 
   Map<String, Object?> toJson() => {
@@ -131,6 +146,9 @@ class AppPrefs {
     'showStats': showStats,
     'touchMode': touchMode.name,
     'sideMenuOpen': sideMenuOpen,
+    'padLayouts': [for (final l in padLayouts) l.toJson()],
+    'padLayoutId': ?padLayoutId,
+    'padVibration': padVibration,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -183,6 +201,12 @@ class AppPrefs {
       showStats: flag('showStats', d.showStats),
       touchMode: pick('touchMode', TouchMode.values, d.touchMode),
       sideMenuOpen: flag('sideMenuOpen', d.sideMenuOpen),
+      padLayouts: [
+        if (json['padLayouts'] case final List<Object?> l)
+          for (final e in l) ?PadLayout.tryParse(e),
+      ],
+      padLayoutId: text('padLayoutId'),
+      padVibration: flag('padVibration', d.padVibration),
     );
   }
 

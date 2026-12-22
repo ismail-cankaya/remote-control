@@ -3516,6 +3516,540 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bildirimi gönderilen uygulamalar'**
   String get notificationAppsTitle;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun kolu'**
+  String get sectionGamepad;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu kol olarak kullan'**
+  String get overviewGamepad;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kolu aç'**
+  String get padOpen;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol sürücüsü hazır'**
+  String get padDriverReady;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de kol sürücüsü kurulu değil'**
+  String get padDriverMissing;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunların telefonu kol olarak görmesi için PC\'ye bir sürücü kurulması gerekir. Remote Control sürücüyü kendisi kurmaz. PC\'de şu iki sayfadan sırayla kurun:'**
+  String get padDriverMissingHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunlar sizde çalışmazsa daha eski olan şu sürücüyü kurabilirsiniz (artık güncellenmiyor):'**
+  String get padDriverMissingOld;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulumdan sonra PC\'yi yeniden başlatın ve buradan yeniden denetleyin. Ayrıntılı adımlar kullanım kılavuzundadır.'**
+  String get padDriverMissingSteps;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol sürücüsü çalışmadı'**
+  String get padDriverError;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'yi yeniden başlatıp yeniden deneyin. Sürerse sürücüyü kaldırıp yeniden kurun.'**
+  String get padDriverErrorHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol sunucusu (VIIPER) ağdaki diğer cihazlara açık. PC\'de VIIPER\'ı kapatın; Remote Control onu yalnız bu PC\'ye açık olarak kendisi başlatır.'**
+  String get padDriverExposed;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'de açık bir kullanıcı oturumu yok. PC\'de oturum açıp yeniden deneyin.'**
+  String get padDriverNoSession;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu PC\'deki sürüm oyun kolunu desteklemiyor. PC\'deki uygulamayı güncelleyin.'**
+  String get padUnsupported;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'PC\'ye en çok {max} kol bağlanabilir ve hepsi kullanılıyor. Başka bir telefonda kolu kapatın.'**
+  String padLimit(int max);
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden denetle'**
+  String get padCheckAgain;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır düzenler'**
+  String get padProfiles;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Benim düzenlerim'**
+  String get padMine;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir hazır düzeni kopyalayıp düğmelerin yerini, boyutunu ve hassasiyetini oyununuza göre değiştirebilirsiniz.'**
+  String get padMineEmpty;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili düzeni kopyala'**
+  String get padCopy;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni düzen'**
+  String get padCopyTitle;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunun adını yazabilirsiniz.'**
+  String get padCopyHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get padEdit;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get padDelete;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} silinsin mi?'**
+  String padDeleteTitle(String name);
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzen bu telefondan silinir.'**
+  String get padDeleteBody;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} seçenekleri'**
+  String padMore(String name);
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel'**
+  String get padGeneral;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün düğmeler'**
+  String get padGeneralHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarış'**
+  String get padRace;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu direksiyon gibi eğin; gaz ve fren kademeli'**
+  String get padRaceHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Nişancı'**
+  String get padShooter;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'LT basılıyken telefonu çevirerek nişan alın'**
+  String get padShooterHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Uçuş'**
+  String get padFlight;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Eğerek yönlendirin; gaz kolu bırakınca yerinde kalır'**
+  String get padFlightHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Dövüş / klasik'**
+  String get padFight;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyük yön tuşları ve altı büyük düğme'**
+  String get padFightHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Titreşim'**
+  String get padVibration;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunun titreşimi telefonda hissedilir'**
+  String get padVibrationHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Çevrim içi oyunlar: bazı oyunların hile koruması sanal kolları reddeder ya da hesaba yaptırım uygulayabilir. Emin değilseniz çevrim içi oyunlarda kullanmayın.'**
+  String get padOnlineWarning;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanıyor…'**
+  String get padConnecting;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu, yeniden deneniyor…'**
+  String get padInterrupted;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'{n}. oyuncu'**
+  String padPlayer(int n);
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı'**
+  String get padConnected;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama arka plana geçtiği için kol kapatıldı.'**
+  String get padStoppedPaused;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol bu telefonda yeniden açıldığı için kapandı.'**
+  String get padStoppedReplaced;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'PC ile bağlantı kurulamadı. Telefon ve PC aynı ağda mı?'**
+  String get padStoppedIce;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol sürücüsü PC\'de durdu.'**
+  String get padStoppedDriver;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol kapandı.'**
+  String get padStopped;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol menüsü'**
+  String get padMenu;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyuna dön'**
+  String get padResume;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kolu kapat'**
+  String get padClose;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortala'**
+  String get padCenter;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda gereken hareket algılayıcısı yok; dokunmatik çubuğu kullanın.'**
+  String get padNoMotion;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sol çubuk'**
+  String get padStickLeft;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağ çubuk'**
+  String get padStickRight;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yön tuşları'**
+  String get padDpad;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Gaz'**
+  String get padGas;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Fren'**
+  String get padBrake;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Gaz kolu'**
+  String get padThrottle;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana düğme'**
+  String get padGuide;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'L3 (sol çubuğa basma)'**
+  String get padButtonL3;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'R3 (sağ çubuğa basma)'**
+  String get padButtonR3;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlenen parça'**
+  String get padEditorPart;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} (gizli)'**
+  String padHiddenPart(String name);
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Küçült'**
+  String get padSmaller;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyüt'**
+  String get padLarger;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sola taşı'**
+  String get padLeft;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağa taşı'**
+  String get padRight;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yukarı taşı'**
+  String get padUp;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşağı taşı'**
+  String get padDown;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizle'**
+  String get padHide;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Göster'**
+  String get padShow;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get padUndo;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk hâline döndür'**
+  String get padReset;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzen ayarları'**
+  String get padSettings;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzen kaydedildi.'**
+  String get padSaved;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikler kaydedilmedi'**
+  String get padDiscardTitle;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarsanız yaptığınız değişiklikler silinir.'**
+  String get padDiscardBody;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydetmeden çık'**
+  String get padDiscard;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Saydamlık'**
+  String get padOpacity;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Çubuk hassasiyeti'**
+  String get padStickSens;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'En büyük eğim'**
+  String get padTiltMax;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'{n}°'**
+  String padDegrees(int n);
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yatay nişan hassasiyeti'**
+  String get padGyroSensX;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Dikey nişan hassasiyeti'**
+  String get padGyroSensY;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Nişan her zaman açık'**
+  String get padGyroAlways;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıyken yalnız LT basılıyken nişan alınır'**
+  String get padGyroAlwaysHint;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Dikey ekseni ters çevir'**
+  String get padInvertY;
+
+  /// Oyun kolu
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get padDone;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

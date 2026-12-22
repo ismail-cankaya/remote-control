@@ -1965,4 +1965,299 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get notificationAppsTitle => 'Bildirimi gönderilen uygulamalar';
+
+  @override
+  String get sectionGamepad => 'Oyun kolu';
+
+  @override
+  String get overviewGamepad => 'Telefonu kol olarak kullan';
+
+  @override
+  String get padOpen => 'Kolu aç';
+
+  @override
+  String get padDriverReady => 'Kol sürücüsü hazır';
+
+  @override
+  String get padDriverMissing => 'PC\'de kol sürücüsü kurulu değil';
+
+  @override
+  String get padDriverMissingHint =>
+      'Oyunların telefonu kol olarak görmesi için PC\'ye bir sürücü kurulması gerekir. Remote Control sürücüyü kendisi kurmaz. PC\'de şu iki sayfadan sırayla kurun:';
+
+  @override
+  String get padDriverMissingOld =>
+      'Bunlar sizde çalışmazsa daha eski olan şu sürücüyü kurabilirsiniz (artık güncellenmiyor):';
+
+  @override
+  String get padDriverMissingSteps =>
+      'Kurulumdan sonra PC\'yi yeniden başlatın ve buradan yeniden denetleyin. Ayrıntılı adımlar kullanım kılavuzundadır.';
+
+  @override
+  String get padDriverError => 'Kol sürücüsü çalışmadı';
+
+  @override
+  String get padDriverErrorHint =>
+      'PC\'yi yeniden başlatıp yeniden deneyin. Sürerse sürücüyü kaldırıp yeniden kurun.';
+
+  @override
+  String get padDriverExposed =>
+      'Kol sunucusu (VIIPER) ağdaki diğer cihazlara açık. PC\'de VIIPER\'ı kapatın; Remote Control onu yalnız bu PC\'ye açık olarak kendisi başlatır.';
+
+  @override
+  String get padDriverNoSession =>
+      'PC\'de açık bir kullanıcı oturumu yok. PC\'de oturum açıp yeniden deneyin.';
+
+  @override
+  String get padUnsupported =>
+      'Bu PC\'deki sürüm oyun kolunu desteklemiyor. PC\'deki uygulamayı güncelleyin.';
+
+  @override
+  String padLimit(int max) {
+    return 'PC\'ye en çok $max kol bağlanabilir ve hepsi kullanılıyor. Başka bir telefonda kolu kapatın.';
+  }
+
+  @override
+  String get padCheckAgain => 'Yeniden denetle';
+
+  @override
+  String get padProfiles => 'Hazır düzenler';
+
+  @override
+  String get padMine => 'Benim düzenlerim';
+
+  @override
+  String get padMineEmpty =>
+      'Bir hazır düzeni kopyalayıp düğmelerin yerini, boyutunu ve hassasiyetini oyununuza göre değiştirebilirsiniz.';
+
+  @override
+  String get padCopy => 'Seçili düzeni kopyala';
+
+  @override
+  String get padCopyTitle => 'Yeni düzen';
+
+  @override
+  String get padCopyHint => 'Oyunun adını yazabilirsiniz.';
+
+  @override
+  String get padEdit => 'Düzenle';
+
+  @override
+  String get padDelete => 'Sil';
+
+  @override
+  String padDeleteTitle(String name) {
+    return '$name silinsin mi?';
+  }
+
+  @override
+  String get padDeleteBody => 'Düzen bu telefondan silinir.';
+
+  @override
+  String padMore(String name) {
+    return '$name seçenekleri';
+  }
+
+  @override
+  String get padGeneral => 'Genel';
+
+  @override
+  String get padGeneralHint => 'Bütün düğmeler';
+
+  @override
+  String get padRace => 'Yarış';
+
+  @override
+  String get padRaceHint =>
+      'Telefonu direksiyon gibi eğin; gaz ve fren kademeli';
+
+  @override
+  String get padShooter => 'Nişancı';
+
+  @override
+  String get padShooterHint => 'LT basılıyken telefonu çevirerek nişan alın';
+
+  @override
+  String get padFlight => 'Uçuş';
+
+  @override
+  String get padFlightHint =>
+      'Eğerek yönlendirin; gaz kolu bırakınca yerinde kalır';
+
+  @override
+  String get padFight => 'Dövüş / klasik';
+
+  @override
+  String get padFightHint => 'Büyük yön tuşları ve altı büyük düğme';
+
+  @override
+  String get padVibration => 'Titreşim';
+
+  @override
+  String get padVibrationHint => 'Oyunun titreşimi telefonda hissedilir';
+
+  @override
+  String get padOnlineWarning =>
+      'Çevrim içi oyunlar: bazı oyunların hile koruması sanal kolları reddeder ya da hesaba yaptırım uygulayabilir. Emin değilseniz çevrim içi oyunlarda kullanmayın.';
+
+  @override
+  String get padConnecting => 'Bağlanıyor…';
+
+  @override
+  String get padInterrupted => 'Bağlantı koptu, yeniden deneniyor…';
+
+  @override
+  String padPlayer(int n) {
+    return '$n. oyuncu';
+  }
+
+  @override
+  String get padConnected => 'Bağlı';
+
+  @override
+  String get padStoppedPaused =>
+      'Uygulama arka plana geçtiği için kol kapatıldı.';
+
+  @override
+  String get padStoppedReplaced =>
+      'Kol bu telefonda yeniden açıldığı için kapandı.';
+
+  @override
+  String get padStoppedIce =>
+      'PC ile bağlantı kurulamadı. Telefon ve PC aynı ağda mı?';
+
+  @override
+  String get padStoppedDriver => 'Kol sürücüsü PC\'de durdu.';
+
+  @override
+  String get padStopped => 'Kol kapandı.';
+
+  @override
+  String get padMenu => 'Kol menüsü';
+
+  @override
+  String get padResume => 'Oyuna dön';
+
+  @override
+  String get padClose => 'Kolu kapat';
+
+  @override
+  String get padCenter => 'Ortala';
+
+  @override
+  String get padNoMotion =>
+      'Bu telefonda gereken hareket algılayıcısı yok; dokunmatik çubuğu kullanın.';
+
+  @override
+  String get padStickLeft => 'Sol çubuk';
+
+  @override
+  String get padStickRight => 'Sağ çubuk';
+
+  @override
+  String get padDpad => 'Yön tuşları';
+
+  @override
+  String get padGas => 'Gaz';
+
+  @override
+  String get padBrake => 'Fren';
+
+  @override
+  String get padThrottle => 'Gaz kolu';
+
+  @override
+  String get padGuide => 'Ana düğme';
+
+  @override
+  String get padButtonL3 => 'L3 (sol çubuğa basma)';
+
+  @override
+  String get padButtonR3 => 'R3 (sağ çubuğa basma)';
+
+  @override
+  String get padEditorPart => 'Düzenlenen parça';
+
+  @override
+  String padHiddenPart(String name) {
+    return '$name (gizli)';
+  }
+
+  @override
+  String get padSmaller => 'Küçült';
+
+  @override
+  String get padLarger => 'Büyüt';
+
+  @override
+  String get padLeft => 'Sola taşı';
+
+  @override
+  String get padRight => 'Sağa taşı';
+
+  @override
+  String get padUp => 'Yukarı taşı';
+
+  @override
+  String get padDown => 'Aşağı taşı';
+
+  @override
+  String get padHide => 'Gizle';
+
+  @override
+  String get padShow => 'Göster';
+
+  @override
+  String get padUndo => 'Geri al';
+
+  @override
+  String get padReset => 'İlk hâline döndür';
+
+  @override
+  String get padSettings => 'Düzen ayarları';
+
+  @override
+  String get padSaved => 'Düzen kaydedildi.';
+
+  @override
+  String get padDiscardTitle => 'Değişiklikler kaydedilmedi';
+
+  @override
+  String get padDiscardBody => 'Çıkarsanız yaptığınız değişiklikler silinir.';
+
+  @override
+  String get padDiscard => 'Kaydetmeden çık';
+
+  @override
+  String get padOpacity => 'Saydamlık';
+
+  @override
+  String get padStickSens => 'Çubuk hassasiyeti';
+
+  @override
+  String get padTiltMax => 'En büyük eğim';
+
+  @override
+  String padDegrees(int n) {
+    return '$n°';
+  }
+
+  @override
+  String get padGyroSensX => 'Yatay nişan hassasiyeti';
+
+  @override
+  String get padGyroSensY => 'Dikey nişan hassasiyeti';
+
+  @override
+  String get padGyroAlways => 'Nişan her zaman açık';
+
+  @override
+  String get padGyroAlwaysHint =>
+      'Kapalıyken yalnız LT basılıyken nişan alınır';
+
+  @override
+  String get padInvertY => 'Dikey ekseni ters çevir';
+
+  @override
+  String get padDone => 'Tamam';
 }

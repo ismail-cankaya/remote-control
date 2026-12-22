@@ -191,6 +191,7 @@ class NavNotifier extends Notifier<NavState> {
     if (visibleSections(
       caps,
       platform,
+      pc: null,
     ).every((s) => s.def.id != state.section)) {
       state = state.copyWith(section: DeviceSection.overview);
     }

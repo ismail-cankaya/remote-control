@@ -55,6 +55,7 @@ class PhoneOverview extends ConsumerWidget {
       DeviceSection.files => l10n.overviewFiles,
       DeviceSection.processes => l10n.overviewProcesses,
       DeviceSection.keys => l10n.overviewKeys,
+      DeviceSection.gamepad => l10n.overviewGamepad,
       DeviceSection.power => l10n.overviewPower,
       DeviceSection.audio =>
         audio == null

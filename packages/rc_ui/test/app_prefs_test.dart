@@ -9,7 +9,7 @@ import 'package:rc_ui/rc_ui.dart';
 
 import 'fakes.dart';
 
-const _full = AppPrefs(
+final _full = AppPrefs(
   mode: ThemeMode.dark,
   theme: RcThemeId.forest,
   startPage: StartPage.lastDevice,
@@ -30,6 +30,11 @@ const _full = AppPrefs(
   showStats: false,
   touchMode: TouchMode.touchpad,
   sideMenuOpen: false,
+  padLayouts: [
+    PadLayout.preset(PadProfile.race).copyWith(id: 'k1', name: 'Ralli'),
+  ],
+  padLayoutId: 'k1',
+  padVibration: false,
 );
 
 class _Reader implements AppPrefsStore {

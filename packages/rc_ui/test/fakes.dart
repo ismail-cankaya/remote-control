@@ -828,6 +828,41 @@ class FakeAgentSession implements AgentSession {
   @override
   Stream<ScreenEvent> get screenEvents => screenEventsCtl.stream;
 
+  // Oyun kolu
+  final padCalls = <String>[];
+  final padStoppedCtl = StreamController<GamepadStopped>.broadcast();
+  var padStatus = const GamepadStatus(
+    driver: PadDriver.ready,
+    backend: 'viiper',
+  );
+  Object? padStartError;
+
+  /// Verilirse `gamepadStart` bu tamamlanana kadar bekler.
+  Completer<void>? padGate;
+  var _padId = 0;
+
+  @override
+  Future<GamepadStatus> gamepadStatus() async {
+    padCalls.add('status');
+    return padStatus;
+  }
+
+  @override
+  Future<GamepadOffer> gamepadStart() async {
+    padCalls.add('start');
+    await padGate?.future;
+    if (padStartError case final e?) throw e;
+    return GamepadOffer(id: '${++_padId}', sdp: 'v=0 teklif', player: 1);
+  }
+
+  @override
+  Future<void> gamepadAnswer(String id, String sdp) async =>
+      padCalls.add('answer:$id');
+  @override
+  Future<void> gamepadStop(String id) async => padCalls.add('stop:$id');
+  @override
+  Stream<GamepadStopped> get gamepadStopped => padStoppedCtl.stream;
+
   @override
   Future<void> close() async {
     closed = true;
@@ -862,6 +897,47 @@ class FakeScreenPeer implements ScreenPeer {
   Stream<PeerState> get state => stateCtl.stream;
   @override
   Future<void> close() async => closed = true;
+}
+
+/// Sahte kol eşi: bağlandı der, gönderilen durumları saklar.
+class FakeGamepadPeer implements GamepadPeer {
+  final sent = <Uint8List>[];
+  final rumbleCtl = StreamController<PadRumble>.broadcast();
+  final stateCtl = StreamController<PeerState>.broadcast();
+  var closed = false;
+
+  @override
+  Future<String> answer(String offerSdp) async {
+    scheduleMicrotask(() => stateCtl.add(PeerState.connected));
+    return 'v=0 cevap';
+  }
+
+  @override
+  void send(Uint8List message) => sent.add(message);
+  @override
+  Stream<PadRumble> get rumble => rumbleCtl.stream;
+  @override
+  Stream<PeerState> get state => stateCtl.stream;
+  @override
+  Future<void> close() async => closed = true;
+}
+
+/// Sahte telefon: algılayıcı örnekleri testten verilir.
+class FakePadDevice implements PadDevice {
+  FakePadDevice({this.motionAvailable = true});
+  bool motionAvailable;
+  final motionCtl = StreamController<MotionSample>.broadcast();
+  final vibrations = <PadRumble>[];
+  final keepOn = <bool>[];
+
+  @override
+  Future<bool> hasMotion({required bool gyro}) async => motionAvailable;
+  @override
+  Stream<MotionSample> motion({required bool gyro}) => motionCtl.stream;
+  @override
+  Future<void> vibrate(PadRumble r) async => vibrations.add(r);
+  @override
+  Future<void> keepScreenOn(bool on) async => keepOn.add(on);
 }
 
 /// Masaüstü penceresi: çağrıları sırayla kaydeder ([onStop], yakalamanın bittiği andır).
@@ -1104,11 +1180,16 @@ Widget app(
   Future<bool> Function()? metered,
   LocalClipboard? clipboard,
   DesktopTray? tray,
+  GamepadPeer Function()? gamepadPeer,
+  PadDevice? padDevice,
 }) => ProviderScope(
   overrides: [
     initialAppPrefsProvider.overrideWithValue(prefs),
     appPrefsStoreProvider.overrideWithValue(prefsStore ?? FakePrefsStore()),
     localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),
+    padDeviceProvider.overrideWithValue(padDevice ?? FakePadDevice()),
+    if (gamepadPeer != null)
+      gamepadPeerFactoryProvider.overrideWithValue(gamepadPeer),
     if (admin != null) adminGatewayProvider.overrideWith((_) => admin),
     if (tray != null) desktopTrayProvider.overrideWithValue(tray),
     if (desktopShell != null)

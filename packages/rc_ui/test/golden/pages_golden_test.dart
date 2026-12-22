@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -55,11 +56,43 @@ void main() {
           nav.openDevice('tel', section: DeviceSection.notifications);
           await shot('notifications');
         }
+        if (phone) {
+          nav.openDevice('pc', section: DeviceSection.gamepad);
+          await shot('gamepad');
+        }
         nav.openSettings(phone ? null : SettingsSection.look);
         await shot('settings');
       });
     }
   }
+
+  testWidgets('oyun kolu düzenleri', (t) async {
+    final nav = await pumpShell(t, phone: true, size: const Size(844, 390));
+    nav.openDevice('pc');
+    await settle(t);
+    final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
+    Future<void> shot(String name, Widget page) async {
+      unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => page)));
+      await settle(t);
+      await expectLater(
+        find.byType(RcApp),
+        matchesGoldenFile('images/pad_$name.png'),
+      );
+      navigator.pop();
+      await settle(t);
+    }
+
+    for (final p in PadProfile.values) {
+      final l = PadLayout.preset(p);
+      await shot(p.name, GamepadScreen(deviceId: 'pc', layout: l));
+    }
+    await shot(
+      'editor',
+      LayoutEditorScreen(
+        layout: PadLayout.preset(PadProfile.general).copyWith(name: 'Oyunum'),
+      ),
+    );
+  });
 }
 
 /// Yazı kenarı yumuşatması işletim sistemine göre az değişir: noktaların %1'ine kadar fark

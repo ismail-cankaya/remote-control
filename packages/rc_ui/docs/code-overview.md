@@ -127,6 +127,15 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 - `screens/device/app_actions.dart` `AppActions`: açma, geçiş, kapatma (1,5 sn sonra denetler), sabitleme; bildirimler. `apps_page.dart` `AppsPage(dense)`: arama, Açık, Sabitlenenler, Tüm uygulamalar; `AppIcon`, `CompactAppRow` (PC Genel bakış kutusu `_AppsBox`).
 - `AppPrefs.pinnedApps`: deviceId → kimlikler; cihaz kaldırılınca silinir.
 
+### Oyun kolu (Faz 13, ADR-0040) — `gamepad/`
+- `PadLayout` (`pad_layout.dart`): hazır profiller ve kullanıcının düzenleri. Yerler güvenli alanın oranı, ölçüler 760×360 tuvale göredir; `rects(Size)` en az 44 birimlik, ekrandan taşmayan alanları verir. Kullanıcınınkiler `AppPrefs.padLayouts`'ta; bozuk kayıt atlanır.
+- `PadInput`: dokunma ve hareketten `PadReport` üretir; arayüzden bağımsızdır. Eğme yalnız `usesTilt`, jiroskop yalnız `usesGyro` profillerinde.
+- `gamepadSessionProvider(deviceId)`: kolun ömrü. `PadSender` değişimi hemen, iki kez daha ve en geç 100 ms'de bir yollar; `PadVibrator` titreşimi 500 ms haber gelmezse durdurur. WebRTC koparsa 1 sn arayla en çok 5 kez, kontrol bağlantısı koparsa bağlantı dönünce yeniden açılır.
+- `GamepadScreen`: yatay tam ekran; arka planda kol PC'den çıkar, dönünce açılır. Geri tuşu önce menüyü açar. Çizim `PadPainter`'dadır, yalnız o katman yenilenir.
+- `LayoutEditorScreen` / `PadEditor`: tuval oyundaki alanın küçültülmüşüdür; parçalar sürüklenerek ya da düğmelerle taşınır.
+- `PadDevice`: algılayıcı, titreşim ve ekranı açık tutma (`rc/gamepad`, `rc/gamepad/motion`).
+- `DeviceSection.gamepad` yalnız telefondaki kumandada (`SectionDef.phoneOnly`).
+
 ### Bildirim yansıtma (Faz 12, ADR-0039)
 
 Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon başına kapalı başlar (`AppPrefs.mirrorDevices`).
@@ -197,3 +206,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Faz 12 / Task 6 | `NotificationsPage`, `DeviceSection.notifications` (yalnız PC), bildirim ayarları |
 | 2026-12-22 | Faz 12 / Task 5 | Pencere saat yanına inince ekran yayını durur (`DesktopTray.hidden`); yansıtma üstte tam sayfa varken de sürer |
 | 2026-12-22 | Faz 12 / inceleme | Yeniden eşleştirmede bağlanır, `available` gelince hep yeniden abone olur, kopukken güncellenen sohbet uyarır, kapanınca bekleyen uyarı silinir |
+| 2026-12-22 | Faz 13 / Task 4–7 | `gamepad/` (düzen, giriş, oturum, ekran, düzenleyici), `GamepadPage`, `DeviceSection.gamepad`, `AppPrefs.padLayouts`/`padLayoutId`/`padVibration`; `AgentSession` kol metotları |

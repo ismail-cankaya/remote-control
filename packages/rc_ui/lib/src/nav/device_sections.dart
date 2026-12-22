@@ -10,6 +10,7 @@ enum DeviceSection {
   apps,
   files,
   processes,
+  gamepad,
   notifications,
   keys,
   audio,
@@ -26,6 +27,7 @@ class SectionDef {
     this.caps = const [],
     this.platforms = const {'windows', 'android'},
     this.pcOnly = false,
+    this.phoneOnly = false,
   });
   final DeviceSection id;
   final IconData icon;
@@ -37,6 +39,9 @@ class SectionDef {
 
   /// Yalnız PC'deki kumandada görünür.
   final bool pcOnly;
+
+  /// Yalnız telefondaki kumandada görünür.
+  final bool phoneOnly;
 }
 
 /// Bütün bölümler. Yeni özellik buraya, **yapıldığında** eklenir.
@@ -71,6 +76,14 @@ final deviceSections = <SectionDef>[
     label: (l) => l.panelProcessesTab,
     caps: const [Cap.processList],
     platforms: const {'windows'},
+  ),
+  SectionDef(
+    id: DeviceSection.gamepad,
+    icon: Icons.sports_esports_outlined,
+    label: (l) => l.sectionGamepad,
+    caps: const [Cap.gamepadControl],
+    platforms: const {'windows'},
+    phoneOnly: true,
   ),
   SectionDef(
     id: DeviceSection.notifications,
@@ -124,14 +137,16 @@ class SectionState {
 }
 
 /// Ajanın desteklemediği bölüm görünmez; geçici olarak kullanılamayan (oturum ya da izin yok)
-/// nedeniyle görünür. Yetenekler bilinmiyorken yalnız Genel bakış. [pc]: kumanda PC mi.
+/// nedeniyle görünür. Yetenekler bilinmiyorken yalnız Genel bakış. [pc]: kumanda PC mi (null: ikisinin
+/// bölümleri de).
 List<SectionState> visibleSections(
   Capabilities? caps,
   String? platform, {
-  bool pc = true,
+  bool? pc = true,
 }) => [
   for (final d in deviceSections)
-    if ((pc || !d.pcOnly) &&
+    if ((pc != false || !d.pcOnly) &&
+        (pc != true || !d.phoneOnly) &&
         (platform == null || d.platforms.contains(platform)))
       if (_state(d, caps) case final s when s != CapabilityState.unsupported)
         SectionState(d, s),

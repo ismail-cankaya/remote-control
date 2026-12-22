@@ -2,6 +2,15 @@
 library;
 
 export 'src/app.dart';
+export 'src/gamepad/gamepad_peer.dart';
+export 'src/gamepad/gamepad_screen.dart';
+export 'src/gamepad/gamepad_session.dart';
+export 'src/gamepad/layout_editor.dart';
+export 'src/gamepad/pad_device.dart';
+export 'src/gamepad/pad_input.dart';
+export 'src/gamepad/pad_layout.dart';
+export 'src/gamepad/pad_painter.dart';
+export 'src/gamepad/pad_sender.dart';
 export 'src/l10n/rc_localizations.dart';
 export 'src/nav/device_sections.dart';
 export 'src/nav/nav_state.dart';
@@ -22,6 +31,7 @@ export 'src/screen/screen_view_screen.dart';
 export 'src/screen/special_keys_bar.dart';
 export 'src/screen/stats_overlay.dart';
 export 'src/screens/add_device_screen.dart';
+export 'src/screens/device/gamepad_page.dart';
 export 'src/screens/device/app_actions.dart';
 export 'src/screens/device/apps_page.dart';
 export 'src/screens/device/clipboard_box.dart';

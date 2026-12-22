@@ -17,6 +17,7 @@ final _pcCaps = Capabilities(
     Cap.windowControl: CapabilityState.available,
     Cap.clipboardRead: CapabilityState.available,
     Cap.clipboardWrite: CapabilityState.available,
+    Cap.gamepadControl: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',
@@ -153,6 +154,8 @@ Future<NavNotifier> pumpShell(
           ]),
         ),
         agentGatewayProvider.overrideWithValue(_Gateway(sessions)),
+        padDeviceProvider.overrideWithValue(FakePadDevice()),
+        gamepadPeerFactoryProvider.overrideWithValue(FakeGamepadPeer.new),
         filePrefsStoreProvider.overrideWithValue(FakeFilePrefs()),
         localAddressesProvider.overrideWith((ref) async => ['192.168.1.20']),
         adminGatewayProvider.overrideWith(
@@ -218,7 +221,9 @@ Future<void> visitPages(
 
   await at('Cihazlar');
   for (final s in DeviceSection.values) {
-    if (s == DeviceSection.keys || s == DeviceSection.notifications) {
+    if (s == DeviceSection.keys ||
+        s == DeviceSection.notifications ||
+        (!phone && s == DeviceSection.gamepad)) {
       continue;
     }
     nav.openDevice('pc', section: s);
@@ -236,6 +241,31 @@ Future<void> visitPages(
   ]) {
     nav.openDevice('tel', section: s);
     await at('telefon ${s.name}');
+  }
+  final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
+  if (phone) {
+    nav.openDevice('pc', section: DeviceSection.gamepad);
+    await settle(t);
+    for (final (name, page) in [
+      (
+        'Kol',
+        GamepadScreen(
+          deviceId: 'pc',
+          layout: PadLayout.preset(PadProfile.general),
+        ) as Widget,
+      ),
+      (
+        'Kol düzenleyici',
+        LayoutEditorScreen(
+          layout: PadLayout.preset(PadProfile.race).copyWith(name: 'Ralli'),
+        ),
+      ),
+    ]) {
+      navigator.push(MaterialPageRoute<void>(builder: (_) => page));
+      await at(name);
+      navigator.pop();
+      await settle(t);
+    }
   }
   nav.openDevice('salon');
   await at('ulaşılamayan cihaz');
@@ -270,7 +300,6 @@ Future<void> visitPages(
     nav.openSettings(s, deviceId: s == SettingsSection.devices ? 'pc' : null);
     await at('Ayarlar ${s.name}');
   }
-  final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
   for (final (name, page) in [
     ('Yardım', const HelpPage() as Widget),
     ('Cihaz ekle', const AddDeviceScreen(initialHost: '192.168.1.44')),
