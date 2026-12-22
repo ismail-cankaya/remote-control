@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-13-gamepad` (temel: `phase-12-notification-mirroring` = `27e2d45`) |
-| **Durum** | ⏳ Bekliyor — plan ve [ADR-0040](../adr/0040-gamepad.md) kullanıcı onayı bekliyor |
+| **Durum** | 🚧 Devam ediyor — [ADR-0040](../adr/0040-gamepad.md) |
 | **Projeler** | `windows-agent`, `mobile-app`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
 ## Amaç
@@ -26,12 +26,12 @@ Ekran yayını üstünde kol, telefona takılı fiziksel kol, klavye/fareye çev
 ## Kararlar
 | Konu | Öneri | Durum |
 |---|---|---|
-| Kullanım | Telefon dokunmatik kol olur, oyun PC ekranında oynanır (ADR §1) | ⏳ |
-| Sürücü | Önce VIIPER + usbip-win2 (bakımı sürüyor, ücretsiz), yedek ViGEmBus (ADR §5) | ⏳ |
-| Kurulum | Sürücüyü kullanıcı resmî sayfadan kendisi kurar (ADR §7) | ⏳ |
-| Hazır profiller | Genel, Yarış, Nişancı; ek öneri Uçuş ve Dövüş / klasik (ADR §2) | ⏳ |
-| Kendi düzenin | Yer, boyut, saydamlık, hassasiyet; oyun adıyla kayıt, makro yok (ADR §3) | ⏳ |
-| Çevrim içi oyunlar | Uyarı gösterilir, koruma aşılmaz (ADR §12) | ⏳ |
+| Kullanım | Telefon dokunmatik kol olur, oyun PC ekranında oynanır (ADR §1) | ✅ |
+| Sürücü | Önce VIIPER + usbip-win2 (bakımı sürüyor, ücretsiz), yedek ViGEmBus (ADR §5) | ✅ |
+| Kurulum | Sürücüyü kullanıcı resmî sayfadan kendisi kurar (ADR §7) | ✅ |
+| Hazır profiller | Genel, Yarış, Nişancı, Uçuş ve Dövüş / klasik (ADR §2) | ✅ |
+| Kendi düzenin | Yer, boyut, saydamlık, hassasiyet; oyun adıyla kayıt, makro yok (ADR §3) | ✅ |
+| Çevrim içi oyunlar | Uyarı gösterilir, koruma aşılmaz (ADR §12) | ✅ |
 
 # Uygulama Planı
 
@@ -55,22 +55,14 @@ Ekran yayını üstünde kol, telefona takılı fiziksel kol, klavye/fareye çev
 
 ## Protokol taslağı
 
-| Metot | `params` | `result` |
-|---|---|---|
-| `gamepad.status` | `{}` | `{driver: "ready" \| "missing" \| "error", backend: "viiper" \| "vigem" \| null, inUse, max: 4}` |
-| `gamepad.start` | `{}` | `{gamepadId, player, sdp}`; `player` 1–4, bilinmiyorsa `null` |
-| `gamepad.answer` / `gamepad.ice` | `screen.*` karşılıklarıyla aynı biçim | `{}` |
-| `gamepad.stop` | `{gamepadId}` | `{}` |
+Kesin hâli: `protocol/README.md` §5.15 ve §11. Taslaktan farkı: `gamepad.ice` yok, adaylar ekran yayınındaki gibi SDP ile gider; `gamepad.status` arıza nedenini (`problem`) de bildirir.
 
-- Olaylar: `gamepad.ice`, `gamepad.stopped` `{gamepadId, reason}`; yalnız kolu açan bağlantıya gider.
-- Hatalar: sürücü yoksa `unavailable` `{reason: "driver_missing"}`, dört kol doluysa `{reason: "limit"}`.
-- DataChannel `gamepad` (sırasız, yeniden gönderme yok), ikili ve küçük uçlu. Telefon → PC, 18 bayt: sürüm `u8`, tür `u8`, sıra `u32`, düğmeler `u16`, LT `u8`, RT `u8`, LX, LY, RX, RY `i16`. PC → telefon titreşim, 4 bayt: sürüm `u8`, tür `u8`, büyük motor `u8`, küçük motor `u8`.
 - Yetenek `gamepad.control`. Eski ajan bildirmez, kumanda `unsupported` sayar.
 
 ---
 
 ### Task 0: Hazırlık
-- [ ] **Step 1:** Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-13): faz başladı`
+- [x] **Step 1:** Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-13): faz başladı`
 
 ### Task 1: Sürücü denemesi (kullanıcının PC'si gerekir)
 Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
@@ -78,7 +70,7 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 - [ ] **Step 2:** Kullanıcı onaylarsa VIIPER'ı kurar. Deneme programı servisten bir kol açar; `joy.cpl` ve bir oyunda görünüyor mu, titreşim geliyor mu, kolun açılması kaç saniye sürüyor, sunucu hangi arayüzü dinliyor bakılır. Kol art arda 50 kez açılıp kapatılır, PC uykudan uyandırılır.
 - [ ] **Step 3:** Sorun çıkarsa VIIPER kaldırılıp aynı deneme ViGEmBus ile yapılır.
 
-Kullanıcı isterse Task 2–6 bu denemeden önce yapılabilir; o zaman Task 3'ün sürücü kısmı denenmemiş kalır.
+**Sıra (kullanıcı kararı):** Task 2–8 bu denemeden önce yapılır; deneme kullanıcının PC'sindeki oturumda yapılana kadar sürücü kısmı **denenmemiştir**.
 
 ### Task 2: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md`, `protocol/vectors/`, `packages/rc_core/lib/src/client/`
@@ -103,7 +95,7 @@ Kullanıcı isterse Task 2–6 bu denemeden önce yapılabilir; o zaman Task 3'�
 ### Task 6: Oyun profilleri ve hareket
 **Files:** Create `packages/rc_ui/lib/src/gamepad/{gamepad_layout,motion}.dart`, `mobile-app/android/app/…/MotionChannel.kt`
 - [ ] **Step 1:** Kırmızı testler: eğme açısından çubuğa (iki yatay yön, ölü bölge, en büyük açı, ortalama), pedallar, jiroskoptan sağ çubuğa (dururken sıfır, hassasiyet, ters eksen, nişan düğmesi), algılayıcısız telefon, ekran kapanınca algılayıcının durması.
-- [ ] **Step 2:** Yarış ve Nişancı; onaylanırsa Uçuş ve Dövüş / klasik. Commit `feat(rc_ui): oyun profilleri`
+- [ ] **Step 2:** Yarış, Nişancı, Uçuş ve Dövüş / klasik. Commit `feat(rc_ui): oyun profilleri`
 
 ### Task 7: Kendi düzenin
 **Files:** Create `packages/rc_ui/lib/src/gamepad/layout_editor.dart`; Modify kayıt deposu, ARB
@@ -125,5 +117,6 @@ Kullanıcı isterse Task 2–6 bu denemeden önce yapılabilir; o zaman Task 3'�
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, sürücü kurulmadı. Sürücü bilgisi GitHub'daki proje sayfalarından, Microsoft belgeleri GitHub kaynağından okundu; libvirtualhid fiyatı ve ViGEmBus'ın kapanış açıklaması yalnız arama özetinden. Doğrulanamayan: engel listesi, oyun yapımcılarının resmî tutumu.
 - **2026-12-22 — Plan genişletildi.** Kullanıcının isteğiyle oyun profilleri ve kişisel düzen eklendi; ilk sürücü önerisi VIIPER oldu, ViGEmBus yedeğe geçti. PC Remote'un resmî sayfaları açılamadı, özellikleri ikincil kaynaklardan. Kod yazılmadı.
+- **2026-12-22 — Onay.** Kullanıcı planı dört öneriyle onayladı; PC denemesi sona kaldı.
 
 ## Gözden Geçirme

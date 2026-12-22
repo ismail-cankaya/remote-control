@@ -1,8 +1,8 @@
 # ADR-0040: Telefonu PC'de oyun kolu olarak kullanma
 
-- **Durum:** Öneri (kullanıcı onayı bekleniyor)
+- **Durum:** Kabul
 - **Tarih:** 2026-12-22
-- **Karar veren:** Kullanıcı
+- **Karar veren:** Kullanıcı (2026-12-22: önce VIIPER, yedek ViGEmBus; Uçuş ve Dövüş / klasik profilleri de var; makro yok; PC'deki sürücü denemesi kodlamadan sonra)
 
 ## Bağlam
 Kullanıcı Faz 13 için gamepad'i seçti ("Gamepad'e geçelim"); ardından güncel bir sürücü sordu ve "pc remote uygulamasındaki gibi oyunlara özel kontroller olsun gamepad eyme direksiyon vb gibi" dedi. Beklenti şöyle yorumlandı: PC'nin ya da televizyonun karşısındaki kullanıcı, telefonun dokunmatik ekranını oyun kolu olarak kullanır ve oyun onu gerçek bir kol gibi görür.
@@ -35,21 +35,22 @@ HIDMaestro da var: kendi imzaladığı sertifikayı kullanır; bilgisayarın ser
 
 **Doğrulanamayanlar:** VIIPER'ın ağda hangi arayüzü dinlediği, bir oyunda kolun göründüğü ve hile korumalarının VIIPER'a tepkisi doğrulanmadı. ViGEmBus'ın resmî kapanış açıklaması bulut ortamından açılmadı, yalnız arama özeti görüldü. ViGEmBus'ın ya da usbip-win2'nin Microsoft'un engellenen sürücüler listesinde olup olmadığına bakılamadı. İkisi de PC'de kurulumdan önce denetlenecek (plan Task 1).
 
-## Karar (öneri)
+## Karar
 1. **Ne:** telefonda yatay, tam ekran dokunmatik kol. PC'de sanal **Xbox 360** kolu görünür: iki çubuk, yön tuşları, A/B/X/Y, LB/RB, LT/RT, çubuk basma, Start/Back. Oyunun titreşimi telefona gelir. Ekran yayını açılmaz; oyun PC'nin kendi ekranında oynanır.
 2. **Oyunlara özel profiller.** Hepsi aynı Xbox kolunu sürer, yalnız telefondaki yüzey değişir; böylece her oyunda ayrı PC desteği gerekmez:
    - **Genel:** bütün düğmeler.
    - **Yarış:** telefonu direksiyon gibi eğmek sol çubuğun yatay eksenidir; gaz ve fren parmağı kaydırdıkça artan pedallar (RT/LT), vites ve el freni düğmeleri. En büyük açı, ölü bölge ve **ortala** düğmesi.
    - **Nişancı:** telefonu çevirmek sağ çubuğu oynatır; yalnız nişan düğmesi basılıyken ya da hep açık seçilir. Dikey ve yatay hassasiyet, ters eksen.
-   - **Ek öneriler:** **Uçuş** (iki eksende eğme ve sabit kalan gaz kolu) ve **Dövüş / klasik** (büyük yön tuşları ve altı büyük düğme).
+   - **Uçuş:** iki eksende eğme ve bırakılınca yerinde kalan gaz kolu.
+   - **Dövüş / klasik:** büyük yön tuşları ve altı büyük düğme.
 3. **Kendi düzenin.** Hazır profil kopyalanır; düğmelerin yeri, boyutu, saydamlığı ve hassasiyeti değiştirilir, istenmeyen düğme gizlenir, düzen **oyun adıyla** kaydedilir. Hazır profiller silinmez, **ilk hâline döndür** vardır. Düzenler telefonda durur. Makro (tek dokunuşla tuş dizisi) yoktur: çevrim içi oyunlarda yaptırım riskini artırır.
 4. **Hareket algılayıcı** Android'den kendi Kotlin kodumuzla okunur, yeni paket gerekmez. Yalnız kol ekranı açıkken çalışır. Algılayıcısı olmayan telefonda profil dokunmatik çubukla çalışır.
 5. **Sürücü: önce VIIPER + usbip-win2, yedek ViGEmBus 1.22.0.** Gerekçe: birincisinin bakımı sürüyor. Bedeli: daha yeni ve daha geniş bir çekirdek sürücüsü, son sürümlerinde düzeltilmiş mavi ekran hataları. Sürücüye giden kod tek arayüzün (`gamepad.Backend`) arkasındadır; PC'de hangisi kuruluysa o kullanılır, ikisi de varsa VIIPER. İkisini birden kurmak gerekmez.
-6. **VIIPER ile yalnız TCP üzerinden konuşulur**, libVIIPER'a bağlanılmaz ve GPL'li deposundan kod alınmaz; küçük istemciyi kendimiz yazarız. Sunucu yalnız `127.0.0.1`'i dinleyecek biçimde başlatılır; ağa açık kaldığı görülürse kol açılmaz ve nedeni yazılır.
+6. **VIIPER ile yalnız TCP üzerinden konuşulur**, libVIIPER'a bağlanılmaz ve GPL'li deposundan kod alınmaz; küçük istemciyi kendimiz yazarız. Sunucuyu biz başlatırız: ayrı kapılarda (47811, 47812) ve yalnız `127.0.0.1`'de. Kullanıcının VIIPER'ı oturum açılışında kendiliğinden başlatması gerekmez. Ağa açık kaldığı görülürse kol açılmaz ve nedeni yazılır.
 7. **Sürücüyü biz kurmayız ve paketimize koymayız.** Kol sayfası sürücü yoksa bunu söyler ve resmî sayfanın adresini gösterir; kullanıcı PC'de kendisi kurar. Başka hiçbir özellik sürücüye bağlı değildir.
 8. **Taşıma: görüntüsüz WebRTC.** Var olan WebSocket üzerinden kurulan, sırasız ve yeniden göndermesiz ayrı DataChannel. Her mesaj kolun **tam durumudur** ve sıra numarası taşır: kayıp paket sonrakiyle telafi edilir, eski paket atılır. Profil hesabı (eğme, hassasiyet) telefonda yapılır.
 9. **Basılı kalma koruması:** telefon değişmese de durumu 100 ms'de bir yollar. 500 ms veri gelmezse PC bütün düğmeleri bırakır; sayfa kapanınca, telefon arka plana geçince ya da eşleştirme iptal edilince kol PC'den çıkar.
-10. **Süreç:** WebRTC'nin bulunduğu `rc-service` seçilen sürücü katmanıyla konuşur. Oyunun kolu gördüğü ilk iş olarak PC'de denenir; olmazsa kol `rc-session`'a taşınır. Kurulu VIIPER sunucusunu gerekirse kullanıcı hesabıyla çalışan `rc-session` başlatır.
+10. **Süreç:** WebRTC'nin bulunduğu `rc-service` seçilen sürücü katmanıyla konuşur. Oyunun kolu gördüğü ilk iş olarak PC'de denenir; olmazsa kol `rc-session`'a taşınır. VIIPER'ı kullanıcı hesabıyla çalışan `rc-session` başlatır ve kendisiyle birlikte kapatır: program kullanıcının yazabildiği klasörde durduğundan SYSTEM yetkili servis onu çalıştırmaz.
 11. **Sayı:** her telefon bir kol, aynı anda en çok dört (XInput'un [sınırı](https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/xinput/getting-started-with-xinput.md)).
 12. **Hile koruması aşılmaz.** Sanal kolu gizleyen hiçbir şey yapılmaz. Sayfada ve kılavuzda "bazı çevrim içi oyunlar sanal kolu reddedebilir ya da hesabınıza yaptırım uygulayabilir" uyarısı durur.
 13. **Yetenek `gamepad.control`:** Windows ajanı `available`, Android ajanı `unsupported` bildirir. Sürücünün durumu `gamepad.status` yanıtındadır; böylece bölüm görünür ve nasıl kurulacağını anlatır.

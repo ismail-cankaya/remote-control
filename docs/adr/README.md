@@ -43,6 +43,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0037](0037-apps-menu.md) | Uygulamalar menüsü: açma, pencereler arası geçiş, kapatma | Kabul | Kullanıcı |
 | [0038](0038-clipboard-sharing.md) | Pano paylaşımı: elle, yalnız metin, iki yön | Kabul | Kullanıcı |
 | [0039](0039-notification-mirroring.md) | Bildirim yansıtma: telefon bildirimleri PC'de | Kabul | Kullanıcı |
-| [0040](0040-gamepad.md) | Telefonu PC'de oyun kolu olarak kullanma | Öneri (onay bekliyor) | Kullanıcı |
+| [0040](0040-gamepad.md) | Telefonu PC'de oyun kolu olarak kullanma | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.
