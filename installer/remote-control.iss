@@ -34,6 +34,9 @@ SolidCompression=yes
 ; Açık masaüstü uygulaması dosyaları kilitlemesin (Yeniden Başlatma Yöneticisi kapatır).
 CloseApplications=yes
 RestartApplications=no
+; Kurulum bitince Explorer'a SHCNE_ASSOCCHANGED gider: exe aynı yolda değişince görev çubuğu ve
+; kısayollar önbellekteki eski simgeyi göstermesin.
+ChangesAssociations=yes
 
 [Languages]
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"

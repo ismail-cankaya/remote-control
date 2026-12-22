@@ -325,3 +325,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Bilgisayarım açık olduğu sürece buluttaki claudeden çalışma yapma. Hepsini push et ve yerelde çalış. Commit atarken de benim kurallara uy. Commit ve push için onayımı almama gerek yok sadece test ve main e alırken onayımı alırsın. Bir de yeni ekleyebileceğimiz özellikleri planlamanı istiyoruz ne tasarlayabiliriz
 
 **Sonuç:** Çalışma yerele taşındı; push kuralı `AGENTS.md`, geliştirme kuralları ve tasarım dokümanında güncellendi. 1.4.1 kurulum paketi ve imzalı APK derlendi (paket betiğindeki `#13#10` ile başlayan satır düzeltildi). Sürücü dosyalarının özeti ve imzası gerçek Windows'ta doğrulandı. `rc_ui`'nin 4 görsel testi Windows'ta kalıyor; `fix/windows-golden-tests` düzeltmesi ayrı kopyada bu dala uyarlanınca geçti, dala alınmadı. Yeni özellik planı açık.
+
+### 63 (2026-12-23)
+> bir de masaüstü uygulamasında logo görev çubuğu ve masaüstü kısayolunda güncellenmedi sadece setup dosyasında güncellendi. Son olarak bu özellikler dışında başka ne özellik ekleyebiliriz
+
+**Sonuç:** Derlenen, kurulu ve paketteki `rc_desktop.exe` yeni simgeyi taşıyor, eskisi hiçbirinde yok; kısayollar da doğru exe'yi gösteriyor. Kalan açıklama Explorer'ın simge önbelleği. Kurulum artık bitince Windows'a yenileme bildirimi gönderiyor (`ChangesAssociations`); etkisi kullanıcının PC'sinde henüz denenmedi. Özellik fikirleri ayrı oturumda.
