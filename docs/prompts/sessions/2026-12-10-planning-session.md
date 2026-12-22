@@ -201,3 +201,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Bu hâliyle onaylı
 
 **Sonuç:** ADR-0035 (varsayılanı kapalı Ctrl+Alt+Del izni dahil) kabul edildi; Faz 8 ayrıntılı planı (11 görev) faz dosyasına yazıldı.
+
+### 41 (2026-12-22)
+> Onaylı, bu oturumda
+
+**Sonuç:** Faz 8 planı bu oturumda uygulanıyor; Task 1–9 kod ve otomatik testleriyle tamamlandı, kılavuz ve sürüm `0.8.0` güncellendi. Bağımsız inceleme ve iki PC ile demo sırada.

@@ -1,8 +1,8 @@
 # Kullanım Kılavuzu
 
-Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı ekran ve fare/klavye), PC'den Android telefonu (dosyalar, ses, ekran) yönetirsiniz. Cihazlar birbirine **doğrudan** bağlanır: aracı sunucu yoktur. Evde aynı ağda, dışarıdan ise kendi VPN'inizle (Tailscale önerilir) çalışır.
+Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı ekran ve fare/klavye), PC'den Android telefonu (dosyalar, ses, ekran) ya da başka bir Windows PC'yi yönetirsiniz. Cihazlar birbirine **doğrudan** bağlanır: aracı sunucu yoktur. Evde aynı ağda, dışarıdan ise kendi VPN'inizle (Tailscale önerilir) çalışır.
 
-İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Güncelleme](#5-güncelleme) · [Kaldırma](#6-kaldırma) · [Sorun giderme](#7-sorun-giderme) · [APK imza anahtarı](#8-apk-imza-anahtarı-geliştirici)
+İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici)
 
 ---
 
@@ -79,18 +79,38 @@ Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşle�
 
 Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması bağlantıyı koparabilir. Panel kendiliğinden yeniden bağlanmayı dener (1, 2, 4… en fazla 30 sn arayla) ve **"Yeniden bağlanıyor… (n. deneme)"** gösterir; **Şimdi dene** ile beklemeden deneyebilirsiniz. Ekran yayını ve kopma yüzünden duran dosya aktarımları yeniden bağlanınca bir kez kendiliğinden sürer.
 
-## 5. Güncelleme
+## 5. Bir PC'den başka PC'yi kontrol
+
+1. Kurulum paketini **iki PC'ye de** kurun (aynı sürüm). Kontrol yetkisi tek yönlüdür: B'nin de A'yı yönetmesini istiyorsanız ters yönde ayrıca eşleştirin.
+2. Yönetilecek PC'de **Bu cihaz → Yeni cihaz eşleştir**, yönetecek PC'de **Cihazlar → Cihaz ekle** ile [eşleştirin](#3-eşleştirme). PC kendini bulunan cihazlar arasında göstermez.
+3. Cihaza tıklayın → **Ekran → Yayını başlat**.
+
+**Klavye ve fare, sanal makinedeki gibi çalışır:**
+
+| İşlem | Nasıl |
+|---|---|
+| Klavyeyi karşıya vermek | Görüntüye tıklayın ya da tam ekrana geçin. Artık Win, Alt+Tab, Alt+F4, Ctrl+Esc, Ctrl+Shift+Esc de karşı PC'de çalışır; yalnız karşı PC'nin imleci görünür. |
+| Klavyeyi geri almak | **Sağ Ctrl**'ye tek başına basıp bırakın. Sağ Ctrl'si olmayan klavyelerde **Ctrl+Alt+Shift+K**. Üst çubuktaki klavye düğmesi de aynı işi yapar. |
+| Tam ekran | Üst çubuktaki düğme. Çubuk gizlenir; imleci ekranın üst kenarına götürünce açılır. |
+| Karşı PC'yi kilitlemek | Üst çubuktaki kilit düğmesi. |
+| Karşı PC'ye Ctrl+Alt+Del | Üst çubuktaki **Ctrl+Alt+Del gönder**. Önce karşı PC'de **Bu cihaz → "Uzaktan Ctrl+Alt+Del'e izin ver"** açılmalıdır (varsayılan kapalı). |
+
+**Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC'de çalışır:** Windows bu ikisini hiçbir uygulamaya bırakmaz. Karşı PC için üst çubuktaki düğmeleri kullanın.
+
+Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açılınca klavye kendiliğinden size döner; sürdürmek için görüntüye yeniden tıklayın.
+
+## 6. Güncelleme
 
 - **PC:** Yeni `RemoteControl-Setup-<sürüm>.exe`'yi eskisinin üzerine kurun. Servis durdurulup yenisi kurulur; eşleşmeler ve ayarlar korunur. Açık masaüstü uygulaması kurulum sırasında kapatılır.
 - **Telefon:** Yeni APK'yı eskisinin üzerine kurun. Aynı imza anahtarıyla imzalı olduğu sürece eşleşmeler korunur.
 - İki tarafı **aynı sürümde** tutun. "Uygulamaları aynı sürüme güncelleyin" uyarısı görürseniz bir taraf eski kalmıştır.
 
-## 6. Kaldırma
+## 7. Kaldırma
 
 - **PC:** **Ayarlar → Uygulamalar → Yüklü uygulamalar → Remote Control → Kaldır.** Servis ve güvenlik duvarı kuralı kaldırılır; Defender istisnası eklendiyse o da silinir. Kaldırıcı, eşleşmeleri ve PC kimliğini tutan `C:\ProgramData\RemoteControl` klasörünün silinip silinmeyeceğini sorar (varsayılan: **koru**). Korursanız yeniden kurduğunuzda eşleşmeler geri gelir; silerseniz tüm cihazları yeniden eşleştirmeniz gerekir.
 - **Telefon:** Uygulamayı Android'den kaldırın. Telefonun eşleşmeleri ve kimliği silinir; PC'deki eşleşmeyi de **Bu cihaz** ekranından **İptal et** ile kaldırın.
 
-## 7. Sorun giderme
+## 8. Sorun giderme
 
 | Belirti | Ne yapılmalı |
 |---|---|
@@ -100,6 +120,7 @@ Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması ba�
 | "Cihaz bu kumandayı artık tanımıyor" | Karşı taraf eşleşmeyi iptal etmiş: yeniden eşleştirin. |
 | PC'de "Arka plan servisine bağlanılamadı" | PC'yi yeniden başlatın; düzelmezse kurulum paketini yeniden çalıştırın. |
 | PC ekranı siyah / yayın başlamıyor | PC kilit ekranındaysa ya da yönetici penceresi açıksa **Yönetici olarak bağlan** gerekir (Windows parolası ya da PC'de onay). |
+| Karşı PC'de "Ctrl+Alt+Del gönder" çalışmıyor | Karşı PC'de **Bu cihaz → "Uzaktan Ctrl+Alt+Del'e izin ver"** açık mı, sürümü 0.8.0 ya da üstü mü? |
 | Telefon ekranı yayını başlamıyor | Telefonda ekran kaydı onayını verin ya da **Ekran paylaşımını açık tut** seçeneğini açın. |
 | Ekran kapanınca telefona bağlanılamıyor | **İzinler**'de **Pil kısıtlamasından muaf** iznini verin. |
 
@@ -119,7 +140,7 @@ sc query RemoteControlAgent
 
 Sorun bildirirken bu dosyaları ekleyin; paylaşmadan önce göz atın (cihaz adları ve IP adresleri içerir).
 
-## 8. APK imza anahtarı (geliştirici)
+## 9. APK imza anahtarı (geliştirici)
 
 Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-0033). Android, bir uygulamanın güncellemesini **yalnız aynı anahtarla** imzalıysa kabul eder.
 
