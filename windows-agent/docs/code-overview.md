@@ -44,6 +44,9 @@
   internal/ipc/        # servis ↔ yardımcı named pipe (çerçeveli çağrılar)
   internal/session/    # konsol oturumu izleme, rc-session başlatma/yeniden başlatma
   internal/helper/     # rc-session'ın metot işleyicileri ve Windows uygulamaları (Core Audio, SendInput)
+  internal/apps/       # yüklü uygulama ve oyunlar: Başlat menüsü/Store, Steam, Epic; katalog, açma, simge (Faz 10)
+  internal/winlist/    # açık pencereler: liste, öne getirme, kapatma (Faz 10)
+  internal/shellcom/   # kabuk COM çağrıları için küçük yardımcılar
   internal/fsops/      # dosya işlemleri: yol denetimi (yasak/salt okunur/izinli kökler, bağlar), liste, klasör, ad değiştirme, kalıcı silme, kökler
   internal/transfer/   # /files/download ve /files/upload: Range/If-Range, .rcpart ile devam ettirilebilir yükleme, token, eşzamanlılık sınırı, temizlik
   internal/screenhelper/ # rc-session --screen: masaüstü izleme, yakalama, giriş, yönetici kapısı (SYSTEM)
@@ -278,6 +281,14 @@
 - `helper.Run(ctx, pipe, h, checkServer)`: `ipc.Dial` + `Serve`; boru kapanınca döner.
 - `rc-session --pipe <ad>`: ad önekini denetler (yoksa çıkış 2), log `%LOCALAPPDATA%\RemoteControl\session.log`, sunucu denetimi `ipc.ServerInSession0`; servis boruyu kapatınca çıkış 0.
 
+### `internal/apps`, `internal/winlist` — uygulamalar ve pencereler (Faz 10, ADR-0037)
+- **Kaynaklar:** `StartMenu` (`shell:AppsFolder`, `IShellItem2`), `Steam` (`libraryfolders.vdf` + `appmanifest_*.acf`; yarım kurulum, Proton ve Redistributables elenir), `Epic` (`Manifests\*.item`; eklenti ve yarım kurulum elenir). `Sources()` bu PC'ninkileri döner. `Merge` mağaza kaydını Başlat menüsü kısayoluna tercih eder, kaldırma/yardım/belge kısayollarını atar, 2000 kayıt ve ~900 KiB ile sınırlar.
+- **`Catalog`:** arka planda tek tarama; çağıran beklemez (`ready: false`). 5 dk'dan eski liste yeniden taranır. Kaynak başına hata yalnız o kaynağı düşürür; 30 sn takılan kaynak bitene kadar yeniden başlatılmaz. `ForWindow` pencereyi uygulamayla eşler (AUMID → oyun klasörü → tek uygulamaya giden `.exe`).
+- **`Open`:** `ShellExecuteEx`, argümansız, yalnız katalogdaki adres. Yönetici onayı sorulursa 2 sn sonra istek verilmiş sayılır. `Icon`: `IShellItemImageFactory` → 48 px PNG.
+- **`winlist.Manager`:** `OnTaskbar` süzgeci; kimlik `tutamaç-pid-başlangıç`, her işlemde yeniden denetlenir. `Activate` sırayla `foregroundMethods`'u dener, sonucu `GetForegroundWindow` ile doğrular. `Close` = `PostMessage(WM_CLOSE)`.
+- **`helper.WithApps`:** `app.*`/`window.*` işleyicisi; pencere başlığı günlüğe yazılmaz. `WindowsApps` gerçek uygulaması, simgeleri bellekte tutar (en çok 500, aynı anda tek okuma).
+- **Denenmedi (gerçek Windows):** `AppsFolder` listesi ve hedef yolları, simgeler, Steam/Epic açma, öne getirme, yönetici penceresi. Wine'da: Not Defteri listelendi, öne geldi, kapandı. Canlı denemeler: `$env:RC_LIVE_WINDOWS="1"; go test ./internal/winlist -run Canlı -v` ve `go test ./internal/apps -run Canlı -v`.
+
 ### `internal/screen/capture` — FFmpeg yakalayıcı (Faz 5)
 - `Args(enc, monitor, q)`: `ddagrab=output_idx=<monitor>:framerate=30:draw_mouse=1` → kodlayıcı seçenekleri → `-bf 0 -g 30`, CBR (`-b:v`=`-maxrate`=bit hızı, `-bufsize`=yarısı) → `-f h264 -` (stdout). Kalite: `low` 2, `medium` 4, `high` 8 Mbit/sn. Hibrit GPU için QSV dışındaki kodlayıcılarda kareler `hwdownload,format=bgra` ile sistem belleğine iner.
 - `Runner.Run`: `EncoderOrder` (nvenc → qsv → amf → mf; son başarılı önce) sırayla dener. Bayt yazmadan çıkan kodlayıcı → `encoderFailed {encoder, message}` olayı ve sıradaki; stderr yakalama hatasıysa (ddagrab/DXGI: ekran kapalı, ekran koruyucu, kilit) `ErrCapture` — sıra ilerlemez, çağıran yeniden dener. Akış başladıktan sonra süreç çıkarsa `ErrExited`; ctx bitince süreç öldürülür, beklenir, hata `nil`.
@@ -341,3 +352,4 @@
 | 2026-12-22 | Faz 9 / Task 14 | `export-logs` yarım dosyayı yoldan değil açık tutamaçtan siler; sürüm 0.9.0 |
 | 2026-12-22 | Faz 10 / Task 3 | Yeni `internal/apps` (Steam, Epic, Başlat menüsü/Store, birleştirme, katalog, açma, simge) ve `internal/shellcom` |
 | 2026-12-22 | Faz 10 / Task 4 | Yeni `internal/winlist`: görev çubuğu pencereleri, kimlik denetimi, öne getirme (`foregroundMethods`, gerçek Windows'ta denenmedi), `WM_CLOSE`; canlı test `RC_LIVE_WINDOWS=1` |
+| 2026-12-22 | Faz 10 / Task 5 | `helper.WithApps`, `WindowsApps`; serviste `app.*`/`window.*` metotları ve `app.launch`, `window.control` yetenekleri; yardımcı hatasının `data`'sı kumandaya iletilir |

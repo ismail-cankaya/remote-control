@@ -25,6 +25,8 @@ var pcMethodSet = map[string]bool{
 	"power.sleep": true, "power.hibernate": true, "power.logoff": true, "power.lock": true,
 	"system.info":  true,
 	"process.list": true, "process.kill": true,
+	"app.list": true, "app.icons": true, "app.launch": true,
+	"window.list": true, "window.activate": true, "window.close": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
@@ -75,6 +77,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"system.info":  avail(s.d.SysInfo != nil),
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"audio.volume": sess, "audio.media": sess,
+			"app.launch": sess, "window.control": sess,
 			"fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 		},
@@ -144,7 +147,11 @@ func (c *conn) helperCall(ctx context.Context, method string, params any) (json.
 	if err != nil {
 		var pe *protocol.Error
 		if errors.As(err, &pe) {
-			return nil, newErr(pe.Code, pe.Message)
+			e := newErr(pe.Code, pe.Message)
+			if len(pe.Data) > 0 {
+				e.data = pe.Data
+			}
+			return nil, e
 		}
 		c.s.d.Log.Warn("oturum yardımcısı çağrısı başarısız", "method", method, "err", err)
 		return nil, errUnavailable("Oturum yardımcısı yanıt vermedi")
@@ -286,12 +293,31 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		}
 		d.Log.Error("işlem sonlandırılamadı", "pid", *p.PID, "err", err)
 		return nil, newErr(protocol.CodeInternal, "İşlem sonlandırılamadı")
-	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey":
+	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey", "app.list", "app.icons", "window.list", "window.activate":
 		return c.helperCall(c.ctx, msg.Method, msg.Params)
+	case "app.launch", "window.close":
+		res, err := c.helperCall(c.ctx, msg.Method, msg.Params)
+		if err == nil {
+			c.s.logAppAction(msg, c.requesterName())
+		}
+		return res, err
 	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
 	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop":
 		return c.dispatchScreen(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+}
+
+// logAppAction açılan uygulamanın kimliğini yazar; pencerenin yalnız kapatıldığı yazılır.
+func (s *ControlServer) logAppAction(msg protocol.Message, by string) {
+	if msg.Method != "app.launch" {
+		s.d.Log.Info("pencere kapatma istendi", "by", by)
+		return
+	}
+	var p struct {
+		ID string `json:"id"`
+	}
+	_ = json.Unmarshal(msg.Params, &p)
+	s.d.Log.Info("uygulama açma istendi", "app", p.ID, "by", by)
 }

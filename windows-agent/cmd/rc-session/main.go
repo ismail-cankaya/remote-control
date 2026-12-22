@@ -1,5 +1,5 @@
 // rc-session, servisin kullanıcı oturumunda başlattığı yardımcıdır: kilit,
-// oturumu kapatma, ses, medya tuşları ve aktif pencere (ADR-0005, ADR-0020).
+// oturumu kapatma, ses, medya tuşları, uygulamalar ve pencereler (ADR-0005, ADR-0020, ADR-0037).
 // Servis boruyu oluşturur ve adını --pipe ile verir; boru kapanınca çıkar.
 package main
 
@@ -80,7 +80,8 @@ func run(pipe string) int {
 	defer stop()
 
 	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
-	err = helper.Run(ctx, pipe, helper.Handler(ops, sessionID, userName), ipc.ServerInSession0)
+	h := helper.WithApps(helper.NewWindowsApps(log), log, helper.Handler(ops, sessionID, userName))
+	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)
 	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {
 		return 1

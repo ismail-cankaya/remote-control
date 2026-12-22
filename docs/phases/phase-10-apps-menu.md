@@ -88,8 +88,8 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 
 ### Task 5: Yardımcı ve servis
 **Files:** Modify `internal/helper/helper.go`, `cmd/rc-session`, `internal/server/pc.go` ve testleri
-- [ ] **Step 1:** Kırmızı testler: eşleşmemiş bağlantı `unauthorized`; oturum yok `unavailable`; yetenekler; parametre sınırları; yavaş tarama sürerken `session.lock` yanıtlanır; aynı anda iki tarama başlamaz; günlükte pencere başlığı yok.
-- [ ] **Step 2:** Uygulama: tarama arka planda bir kez yapılır, sonuç bellekte tutulur, `refresh` ile yenilenir. Commit `feat(windows-agent): app ve window metotları`
+- [x] **Step 1:** Kırmızı testler: eşleşmemiş bağlantı `unauthorized`; oturum yok `unavailable`; yetenekler; parametre sınırları; yavaş tarama sürerken `session.lock` yanıtlanır; aynı anda iki tarama başlamaz; günlükte pencere başlığı yok.
+- [x] **Step 2:** Uygulama: tarama arka planda bir kez yapılır, sonuç bellekte tutulur, `refresh` ile yenilenir. Commit `feat(windows-agent): app ve window metotları`
 
 ### Task 6: Uygulamalar sayfası
 **Files:** Create `rc_ui/lib/src/screens/device/apps_page.dart`, `state/apps_providers.dart`; Modify `nav/device_sections.dart`, `state/agent_session.dart`, `test/fakes.dart`, ARB; Test `test/apps_page_test.dart`

@@ -132,6 +132,7 @@ var pcMethods = []string{
 	"device.capabilities", "power.shutdown", "power.restart", "power.cancel", "power.state", "power.sleep",
 	"power.hibernate", "power.logoff", "power.lock", "system.info", "process.list", "process.kill",
 	"audio.get", "audio.set", "audio.mute", "audio.mediaKey",
+	"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close",
 }
 
 func TestNewMethodsRequirePairing(t *testing.T) {
@@ -167,6 +168,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"power.hibernate": "unsupported", "power.logoff": "no_session", "power.lock": "no_session",
 		"system.info": "available", "process.list": "available", "process.kill": "available",
 		"audio.volume": "no_session", "audio.media": "no_session",
+		"app.launch": "no_session", "window.control": "no_session",
 		"fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 		"screen.view": "unsupported", "screen.control": "unsupported",
 	}
@@ -314,7 +316,8 @@ func TestProcessListReturnsProcesses(t *testing.T) {
 func TestAudioWithoutHelperUnavailable(t *testing.T) {
 	pe := newPCEnv(t, false)
 	c := pe.paired()
-	for _, m := range []string{"audio.get", "audio.set", "audio.mute", "audio.mediaKey", "power.lock", "power.logoff"} {
+	for _, m := range []string{"audio.get", "audio.set", "audio.mute", "audio.mediaKey", "power.lock", "power.logoff",
+		"app.list", "app.icons", "app.launch", "window.list", "window.activate", "window.close"} {
 		if e := errorOf(t, c.call(m, map[string]any{})); e.Code != protocol.CodeUnavailable {
 			t.Errorf("%s: %s", m, e.Code)
 		}
@@ -404,5 +407,25 @@ func TestSystemInfoHasModelNull(t *testing.T) {
 	r := resultOf(t, c.call("system.info", map[string]any{}))
 	if v, ok := r["model"]; !ok || v != nil {
 		t.Errorf("model = %v (var: %v), want null", v, ok)
+	}
+}
+
+func TestAppsForwardedToHelper(t *testing.T) {
+	pe := newPCEnv(t, true)
+	pe.helper.results["app.list"] = `{"ready":true,"apps":[{"id":"steam:570","name":"Dota 2","source":"steam"}]}`
+	c := pe.paired()
+	if r := resultOf(t, c.call("app.list", map[string]any{"refresh": true})); r["ready"] != true || len(r["apps"].([]any)) != 1 {
+		t.Errorf("liste = %v", r)
+	}
+	pe.helper.results["app.launch"] = `{}`
+	resultOf(t, c.call("app.launch", map[string]any{"id": "steam:570"}))
+	if lc := pe.helper.lastCall(); lc.method != "app.launch" || lc.params != `{"id":"steam:570"}` {
+		t.Errorf("yardımcıya giden = %+v", lc)
+	}
+	// Yardımcının hata nedeni kumandaya ulaşır.
+	pe.helper.errs["window.activate"] = &protocol.Error{Code: protocol.CodePermissionDenied, Message: "x",
+		Data: json.RawMessage(`{"reason":"elevated_window"}`)}
+	if e := errorOf(t, c.call("window.activate", map[string]any{"id": "1-2-3"})); e.Code != protocol.CodePermissionDenied || string(e.Data) != `{"reason":"elevated_window"}` {
+		t.Errorf("hata = %+v", e)
 	}
 }
