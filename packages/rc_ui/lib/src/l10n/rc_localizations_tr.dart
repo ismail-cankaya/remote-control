@@ -1921,6 +1921,39 @@ class RcLocalizationsTr extends RcLocalizations {
   String get padSetupFailed => 'Sürücü kurulamadı.';
 
   @override
+  String get sendTextTitle => 'Bilgisayara gönder';
+
+  @override
+  String get sendTextPick => 'Metin hangi bilgisayara gitsin?';
+
+  @override
+  String sendTextSending(String device) {
+    return '$device bilgisayarına gönderiliyor…';
+  }
+
+  @override
+  String sendTextSent(String device) {
+    return '$device panosuna kopyalandı';
+  }
+
+  @override
+  String get sendTextNoPc =>
+      'Eşleşmiş bilgisayar yok. Önce Uzaktan Kontrol uygulamasında bilgisayarınızı eşleştirin.';
+
+  @override
+  String get sendTextEmpty => 'Gönderilecek metin yok.';
+
+  @override
+  String get sendTextTooLarge => 'Metin çok uzun (en çok 128 KB).';
+
+  @override
+  String get sendTextOther => 'Başka bilgisayar';
+
+  @override
+  String get sendTextOldAgent =>
+      'Bilgisayardaki uygulama eski sürüm. Güncelleyip yeniden deneyin.';
+
+  @override
   String get clipboardRemoteOff => 'Karşı cihazda Pano paylaşımı kapalı';
 
   @override

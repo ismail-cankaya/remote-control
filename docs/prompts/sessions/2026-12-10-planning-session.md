@@ -315,3 +315,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > tamamdır ben uygulamayı kurdum. Birkaç düzenleme söyleyeceğim ona göre düzenleyeceğiz. Pano kısmında gönder ve al olmasın. Pano özelliğini aç olsun ve bundan sonra bilgisayarda ne koplaylarsam telefona da kopyalansın telefonda ne kopyalarsam bilgisayara gelsin. Bu otomatik olsun aynı windows telefon kontroli gibi. bir de oyun kolu için gereken depoları indirmeyi manuel olmasın. bir özellik ekle setup kısmında seçilerek otomatik kurulumlar yapılsın veya setupta indirilmemiş olsa bile ayarlardan indirilsin
 
 **Sonuç:** Pano kendiliğinden iki yönlü eşitleniyor (ADR-0043); kol sürücüsü kurulumda seçilerek ya da ayarlardan kuruluyor (ADR-0044). Sürüm 1.4.1. Android başka uygulamada kopyalanan metni ancak Remote Control öne gelince okutuyor. Gerçek cihazda denenmedi.
+
+### 61 (2026-12-22)
+> Push et, menüyü de ekle
+
+**Sonuç:** `feature/auto-clipboard-and-gamepad-setup` birleştirilmeden GitHub'a gönderildi. Android'in metin seçme ve paylaşma menülerine **Bilgisayara gönder** eklendi (ADR-0043 §9). Gerçek telefonda denenmedi.

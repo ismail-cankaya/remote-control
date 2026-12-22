@@ -57,6 +57,27 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Metin seçme ve paylaşma menüsünde "Bilgisayara gönder" (ADR-0043) -->
+        <activity
+            android:name=".SendTextActivity"
+            android:exported="true"
+            android:label="@string/send_text_label"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/SendTextTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <service
             android:name=".agent.AgentService"
             android:exported="false"

@@ -3433,6 +3433,60 @@ abstract class RcLocalizations {
   /// **'Sürücü kurulamadı.'**
   String get padSetupFailed;
 
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara gönder'**
+  String get sendTextTitle;
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin hangi bilgisayara gitsin?'**
+  String get sendTextPick;
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} bilgisayarına gönderiliyor…'**
+  String sendTextSending(String device);
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} panosuna kopyalandı'**
+  String sendTextSent(String device);
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş bilgisayar yok. Önce Uzaktan Kontrol uygulamasında bilgisayarınızı eşleştirin.'**
+  String get sendTextNoPc;
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilecek metin yok.'**
+  String get sendTextEmpty;
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin çok uzun (en çok 128 KB).'**
+  String get sendTextTooLarge;
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bilgisayar'**
+  String get sendTextOther;
+
+  /// Bilgisayara gönder (ADR-0043)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki uygulama eski sürüm. Güncelleyip yeniden deneyin.'**
+  String get sendTextOldAgent;
+
   /// Pano (Faz 11)
   ///
   /// In tr, this message translates to:

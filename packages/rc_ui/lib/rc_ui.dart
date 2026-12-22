@@ -52,6 +52,7 @@ export 'src/screens/devices_screen.dart';
 export 'src/screens/error_text.dart';
 export 'src/screens/sas_dialog.dart';
 export 'src/screens/panel/processes_tab.dart' show foldForSearch;
+export 'src/screens/send_text_sheet.dart';
 export 'src/screens/settings/about_settings.dart';
 export 'src/screens/settings/access_settings.dart';
 export 'src/screens/settings/pad_driver_settings.dart';

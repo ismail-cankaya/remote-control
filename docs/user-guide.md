@@ -202,6 +202,8 @@ Bir cihazda kopyaladığınız metin eşleşmiş öbür cihazlara da kendiliğin
 
 Telefondaki sınırı Android koyar: panoyu yalnız ekrandaki uygulama okuyabilir.
 
+**Bilgisayara gönder:** başka bir uygulamadan çıkmadan göndermek için metni seçin ve çıkan menüde **Bilgisayara gönder**'e basın (görünmüyorsa menünün üç noktasına bakın). Aynı seçenek **Paylaş** menüsünde de vardır. Metin bilgisayarın panosuna yazılır; orada yapıştırın. Birden çok bilgisayar eşliyse hangisi olduğu sorulur. Pano anahtarı kapalıyken de çalışır. Bazı uygulamalar seçme menüsünde yalnız kendi seçeneklerini gösterir; orada **Paylaş**'ı kullanın.
+
 Çalışması için:
 
 - İki tarafta da bu sürüm kurulu olmalı. Telefondaki uygulamada bilgisayar, bilgisayardaki uygulamada telefon **eşleştirilmiş** olmalı (iki yön için iki eşleştirme).
