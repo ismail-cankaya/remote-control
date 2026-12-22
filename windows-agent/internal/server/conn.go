@@ -50,6 +50,9 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 		if s.d.Screen != nil {
 			s.d.Screen.ConnClosed(c) // bu bağlantının açtığı yayın durur
 		}
+		if s.d.Gamepad != nil {
+			s.d.Gamepad.ConnClosed(c)
+		}
 		if clientID != "" {
 			s.reg.remove(clientID, c)
 		}

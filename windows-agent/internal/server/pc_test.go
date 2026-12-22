@@ -173,6 +173,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"app.launch": "no_session", "window.control": "no_session",
 		"clipboard.read": "no_session", "clipboard.write": "no_session",
 		"notification.read": "unsupported",
+		"gamepad.control":   "unsupported",
 		"fs.read":           "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 		"screen.view": "unsupported", "screen.control": "unsupported",
 	}

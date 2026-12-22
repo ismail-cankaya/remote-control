@@ -55,6 +55,9 @@ type ControlDeps struct {
 
 	// Faz 5: ekran yayını (screen.*). nil ya da FFmpeg yoksa screen.view/control "unsupported".
 	Screen ScreenService
+
+	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
+	Gamepad GamepadService
 }
 
 // ControlServer, dış kontrol kanalıdır.
@@ -93,7 +96,13 @@ func (s *ControlServer) Handler() http.Handler {
 }
 
 // CloseClient, iptal edilen kumandanın açık bağlantılarını kapatır.
-func (s *ControlServer) CloseClient(clientID string) { s.reg.closeClient(clientID) }
+func (s *ControlServer) CloseClient(clientID string) {
+	if s.d.Gamepad != nil {
+		// Karşı tarafın kapanışı beklenmeden: iptal edilen kumanda oyunu yönetmeyi sürdürmesin.
+		s.d.Gamepad.RevokeClient(clientID)
+	}
+	s.reg.closeClient(clientID)
+}
 
 // rpcError, işleyicilerin döndürdüğü protokol hatasıdır.
 type rpcError struct {

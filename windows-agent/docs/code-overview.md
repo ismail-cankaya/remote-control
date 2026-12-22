@@ -282,6 +282,14 @@
 - `helper.Run(ctx, pipe, h, checkServer)`: `ipc.Dial` + `Serve`; boru kapanınca döner.
 - `rc-session --pipe <ad>`: ad önekini denetler (yoksa çıkış 2), log `%LOCALAPPDATA%\RemoteControl\session.log`, sunucu denetimi `ipc.ServerInSession0`; servis boruyu kapatınca çıkış 0.
 
+### `internal/gamepad` — oyun kolu (Faz 13, ADR-0040)
+- `Manager`: kumanda başına bir, toplam dört kol. `Start` sürücüyü seçer (`Backend` sırası: VIIPER, ViGEmBus), kolu takar, görüntüsüz WebRTC teklifini döner. Sürücüye yazma ayrı goroutine'dedir (`box`: yalnız en yeni durum); 500 ms sessizlikte düğmeler bırakılır, titreşim 150 ms'de bir yinelenir.
+- `Viiper`: VIIPER sunucusunun belgelenmiş TCP arayüzü (kaynağından kod alınmadı). Sunucuyu kullanıcı oturumunda `helper.WindowsViiper` başlatır (`gamepad.viiper`, kapılar 47811/47812, yalnız 127.0.0.1; iş nesnesiyle `rc-session`'a bağlı). Sunucuya bilgisayarın ağ adresinden ulaşılabiliyorsa `ErrExposed`.
+- `ViGEm` (`vigem_windows.go`): ViGEmBus'ın IOCTL arayüzü. İş sürerken tamponlar `runtime.Pinner` ile sabitlenir.
+- `server/gamepad.go`: hata eşleme; `CloseClient` kolu bağlantının kapanmasını beklemeden çıkarır.
+- `rc-testagent --gamepad-fake`: sürücüsüz (`fake.go`).
+- **Denenmedi:** iki sürücü de gerçek Windows'ta çalıştırılmadı; yapı boyutları ve sürücüsüz `Probe` Wine'da, VIIPER istemcisi sahte sunucuyla sınandı. Kolun oyunda görünmesi, `usbip.exe`'nin özel kapıyla ve yönetici olmadan bağlanması, ikinci VIIPER örneği Task 1'de denenecek.
+
 ### `internal/clipboard` — pano (Faz 11, ADR-0038)
 - `Manager.Get(allowSensitive)` ve `Set(text, sensitive)`: en çok 128 KiB düz metin; satır sonu ağda `\n`, panoda `\r\n`. İşler tek sıradadır; panonun sahibi yanıt vermezse 3 sn sonra `ErrBusy` döner ve yenileri birikmez. Pano başka programda açıksa ~1 sn denenir.
 - **Hassas içerik:** `ExcludeClipboardContentFromMonitorProcessing` ya da `CanIncludeInClipboardHistory`/`CanUploadToCloudClipboard` = 0. İzinsiz okunmaz; yazarken üçü de konur.
@@ -365,3 +373,4 @@
 | 2026-12-22 | Faz 11 / Task 3 | `clipboard.get`/`set`, `clipboard.read`/`write` yetenekleri, `allowClipboard` ayarı; ayar değişince `device.capabilitiesChanged` |
 | 2026-12-22 | Faz 11 / inceleme | Büyük istek yardımcı bağlantısını kapatmaz (`ErrFrameTooLarge`); pano: süresi geçen yazma yapılmaz, donmuş sahibin panosu açılmaz; yetenek yayını `capsDirty` ile `WatchCapabilities`'te |
 | 2026-12-22 | Faz 12 / Task 1 | Yetenek `notification.read`: her zaman `unsupported` |
+| 2026-12-22 | Faz 13 / Task 3 | Yeni `internal/gamepad`; `server/gamepad.go`, `helper.WithGamepad`, `rc-testagent --gamepad-fake`; `gamepad.control` yeteneği |

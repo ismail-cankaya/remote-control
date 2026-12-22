@@ -33,6 +33,7 @@ var pcMethodSet = map[string]bool{
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
+	"gamepad.status": true, "gamepad.start": true, "gamepad.answer": true, "gamepad.stop": true,
 }
 
 func isPCMethod(m string) bool { return pcMethodSet[m] }
@@ -90,6 +91,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"fs.read":           fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"screen.view": avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
+			"gamepad.control": avail(s.d.Gamepad != nil),
 		},
 		"session": map[string]any{"active": h != nil, "user": user},
 	}
@@ -337,6 +339,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.dispatchFS(msg)
 	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop":
 		return c.dispatchScreen(msg)
+	case "gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop":
+		return c.dispatchGamepad(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
 }

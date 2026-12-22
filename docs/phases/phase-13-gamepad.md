@@ -74,13 +74,13 @@ Tasarımın dayandığı varsayımlar burada sınanır; olmazsa ADR değişir.
 
 ### Task 2: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md`, `protocol/vectors/`, `packages/rc_core/lib/src/client/`
-- [ ] **Step 1:** Kırmızı testler: ikili biçim (iki dilde ortak vektörler), sıra numarasının başa dönmesi, eksik ve fazla bayt, hatalar.
-- [ ] **Step 2:** Uygulama ve şartname. Commit `feat(rc_core): oyun kolu istemcisi`
+- [x] **Step 1:** Kırmızı testler: ikili biçim (iki dilde ortak vektörler), sıra numarasının başa dönmesi, eksik ve fazla bayt, hatalar.
+- [x] **Step 2:** Uygulama ve şartname. Commit `feat(rc_core): oyun kolu istemcisi`
 
 ### Task 3: Windows ajanı
 **Files:** Create `windows-agent/internal/gamepad/{backend,viiper,vigem_windows,manager}.go`; Modify `internal/server`
-- [ ] **Step 1:** Kırmızı testler (sahte sürücüyle): açma, dört kol sınırı, eski paketin atılması, 500 ms sessizlikte bırakma, kopma ve iptalde kaldırma, titreşim, sürücü hatası; VIIPER için sahte TCP sunucusu: kısmi okuma, yanıtsız sunucu, kapanma, ağa açık adres.
-- [ ] **Step 2:** Görüntüsüz WebRTC bağlantısı, yönetici, VIIPER istemcisi ve ViGEmBus yedeği. Commit `feat(windows-agent): oyun kolu`
+- [x] **Step 1:** Kırmızı testler (sahte sürücüyle): açma, dört kol sınırı, eski paketin atılması, 500 ms sessizlikte bırakma, kopma ve iptalde kaldırma, titreşim, sürücü hatası; VIIPER için sahte TCP sunucusu: kısmi okuma, yanıtsız sunucu, kapanma, ağa açık adres.
+- [x] **Step 2:** Görüntüsüz WebRTC bağlantısı, yönetici, VIIPER istemcisi ve ViGEmBus yedeği. Commit `feat(windows-agent): oyun kolu`
 
 ### Task 4: Telefon bağlantısı
 **Files:** Create `packages/rc_ui/lib/src/gamepad/{gamepad_state,gamepad_session}.dart`; Test sahte bağlantıyla

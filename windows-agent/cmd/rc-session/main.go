@@ -83,6 +83,7 @@ func run(pipe string) int {
 	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
 	h := helper.WithApps(helper.NewWindowsApps(log), log, helper.Handler(ops, sessionID, userName))
 	h = helper.WithClipboard(clipboard.New(), log, h)
+	h = helper.WithGamepad(&helper.WindowsViiper{Log: log}, log, h)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)
 	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {

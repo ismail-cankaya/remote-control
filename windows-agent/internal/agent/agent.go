@@ -21,6 +21,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/discovery"
+	"remotecontrol/windows-agent/internal/gamepad"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/netutil"
 	"remotecontrol/windows-agent/internal/pairing"
@@ -57,6 +58,8 @@ type Options struct {
 
 	// ScreenFake, ekran yayınını sahte yardımcıyla açar (yalnız rc-testagent).
 	ScreenFake bool
+	// GamepadFake, oyun kolunu sürücüsüz sahtesiyle açar (yalnız rc-testagent).
+	GamepadFake bool
 
 	// DisableFS, dosya erişimini (fs.* ve /files) kapatır; yetenekler "unsupported".
 	DisableFS bool
@@ -184,6 +187,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		sm := newScreenManager(opt.HelperExe, m, settings, log)
 		deps.Screen = sm
 		defer sm.StopAll()
+		gm := newGamepadManager(m, log)
+		deps.Gamepad = gm
+		defer gm.StopAll()
 		if opt.SessionEvents != nil {
 			go func() {
 				for {
@@ -202,6 +208,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		sm := screen.NewFakeManager(settings.ElevationMethod, log)
 		deps.Screen = sm
 		defer sm.StopAll()
+	}
+	if opt.GamepadFake {
+		gm := gamepad.NewFakeManager(log)
+		deps.Gamepad = gm
+		defer gm.StopAll()
 	}
 	control := server.NewControlServer(deps)
 	admin := server.NewAdminServer(server.AdminDeps{
