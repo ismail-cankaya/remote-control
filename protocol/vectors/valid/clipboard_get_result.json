@@ -1,0 +1,11 @@
+{
+  "description": "pano metni yanıtı",
+  "kind": "response",
+  "message": {
+    "id": 70,
+    "result": {
+      "text": "Çağrı:\n\thttps://example.com/?q=ığüşöç 🙂",
+      "sensitive": false
+    }
+  }
+}

@@ -56,7 +56,7 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 
 - `text`: 1 bayt – 128 KiB UTF-8. Satır sonu ağda `\n`; Windows ajanı yazarken `\r\n`'e çevirir, okurken geri çevirir. NUL içeren metin `invalid_params`.
 - PC panosundaki metin sınırı aşıyorsa `unavailable`, `data: {reason: "too_large"}`; pano başka programda açık kalırsa `{reason: "busy"}`; anahtar kapalıysa `permission_denied`, `{reason: "clipboard_not_allowed"}`; oturum yoksa `unavailable`.
-- Yetenekler: `clipboard.read`, `clipboard.write` (`available`, `no_session`, `unsupported`). Android'de `clipboard.read` her zaman `unsupported`. Anahtar kapalıysa ikisi de `unsupported`; değişince `device.capabilitiesChanged` gönderilir.
+- Yetenekler: `clipboard.read`, `clipboard.write` (`available`, `no_session`, `no_permission`, `unsupported`). Android'de `clipboard.read` her zaman `unsupported`. Anahtar kapalıysa `no_permission` (kutu görünür, nedenini yazar); değişince `device.capabilitiesChanged` gönderilir.
 - `admin.settings`: yeni alan `allowClipboard` (varsayılan `true`).
 
 ---
@@ -66,8 +66,8 @@ Kendiliğinden eşitleme, resim, dosya, biçimli metin, pano geçmişi, Android 
 
 ### Task 1: Protokol ve ortak istemci
 **Files:** Modify `protocol/README.md` (§5, §5.2, §5.3, §8 ve yeni pano bölümü), `protocol/vectors/`, `packages/rc_core/lib/src/client/`; Test `rc_core/test/client/`
-- [ ] **Step 1:** Kırmızı testler: boş, hassas ve metinli yanıt; eksik ve hatalı alan; sınır ve sınırı aşan metin (gönderilmeden reddedilir); emoji ve satır sonu; model `toString`'inde metin yok.
-- [ ] **Step 2:** Uygulama ve şartname. Commit `feat(rc_core): pano istemcisi`
+- [x] **Step 1:** Kırmızı testler: boş, hassas ve metinli yanıt; eksik ve hatalı alan; sınır ve sınırı aşan metin (gönderilmeden reddedilir); emoji ve satır sonu; model `toString`'inde metin yok.
+- [x] **Step 2:** Uygulama ve şartname. Commit `feat(rc_core): pano istemcisi`
 
 ### Task 2: Windows panosu
 **Files:** Create `windows-agent/internal/clipboard/` (`text.go`, `clipboard_windows.go`) ve testleri; Modify `internal/helper/`, `cmd/rc-session`

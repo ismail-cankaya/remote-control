@@ -146,6 +146,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `android.*` | Android sistem eylemleri (`android.globalAction`) | 4 |
 | `app.*` | Yüklü uygulama ve oyunlar: liste, simge, açma (PC, §5.11) | 10 |
 | `window.*` | Açık pencereler: liste, öne getirme, kapatma (PC, §5.12) | 10 |
+| `clipboard.*` | Pano metnini okuma ve yazma (§5.13) | 11 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
 | `screen.*` | Ekran yayını başlat/durdur, monitör ve kalite, WebRTC sinyalleşmesi, yönetici kontrolü onayı (§5.10) | 5 |
 | (DataChannel `input`) | Fare, klavye ve metin girişi — WebSocket metodu değil, §10 | 5 |
@@ -187,10 +188,10 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 |---|---|
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
-- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (Android: gereken izin verilmemiş; telefonda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`). Son ikisini Faz 10 öncesi ajan ve Android bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı"; cihazda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`. Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
-- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11) (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)). `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -206,8 +207,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.decide` | `{approve: bool}` | `{}` |
 | `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
-| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
-| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029) |
+| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
+| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
 
 | Olay | `data` |
 |---|---|
@@ -402,6 +403,26 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - Pencere açık bir soru gösteriyorsa (ör. "kaydedilsin mi?") `window.activate` soruyu öne getirir; `window.close` ikinci kez kapatma istemez, yalnız soruyu öne getirir.
 - Yönetici olarak çalışan pencere listelenir; Windows işlemi reddederse `permission_denied`, `data: {reason: "elevated_window"}`. Windows pencereyi başka nedenle öne getirmediyse `unavailable`, `data: {reason: "not_foreground"}`.
 
+### 5.13 `clipboard.*` (pano metni)
+
+[ADR-0038](../docs/adr/0038-clipboard-sharing.md). Yalnız düz metin; yalnız kullanıcı isteyince çağrılır. Android ajanı yalnız `clipboard.set` destekler (sistem arka planda pano okutmaz); `clipboard.get` → `unavailable`, `data: {reason: "unsupported"}`.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `clipboard.get` | `{allowSensitive?: bool}` | `{text, sensitive: bool}` · panoda metin yoksa `{empty: true}` · içerik hassas işaretliyse ve `allowSensitive` `true` değilse `{sensitive: true}` (metinsiz) |
+| `clipboard.set` | `{text, sensitive?: bool}` | `{}` |
+
+- **`text`:** 1–131 072 bayt UTF-8; satır sonu `\n`; NUL içeremez. Aykırıysa `invalid_params`. Windows ajanı panoya `\r\n` ile yazar, okurken `\n`'e çevirir.
+- **`sensitive`:** kaynak uygulama içeriği parola gibi işaretlemiş. Yazarken hedefte de işaretlenir (Windows pano geçmişi ve bulut panosu, Android önizlemesi).
+- Pano metni hiçbir günlüğe ve hata iletisine yazılmaz.
+
+| Durum | Hata |
+|---|---|
+| Yönetilen cihazda "Pano paylaşımı" kapalı | `permission_denied`, `data: {reason: "clipboard_not_allowed"}` |
+| PC panosundaki metin sınırı aşıyor | `unavailable`, `data: {reason: "too_large"}` |
+| Pano ~1 sn boyunca başka programda açık | `unavailable`, `data: {reason: "busy"}` |
+| Kullanıcı oturumu yok | `unavailable` |
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -445,7 +466,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
-| `app.*` / `window.*` | §5.11, §5.12 | §5.11, §5.12 |
+| `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 

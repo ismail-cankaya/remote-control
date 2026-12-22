@@ -1,11 +1,12 @@
 import 'dart:typed_data';
 
 import 'app_models.dart';
+import 'clipboard_models.dart';
 import 'connection.dart';
 import 'errors.dart';
 import 'pc_models.dart';
 
-/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9, §5.11, §5.12): Windows ve Android.
+/// Ajanın cihaz kontrol metotları (protocol/README.md §5.2–5.7, §5.9, §5.11–5.13): Windows ve Android.
 /// Eşleşmiş bir [RcConnection] üzerinde çalışır.
 class PcControl {
   PcControl(this._c);
@@ -150,4 +151,22 @@ class PcControl {
 
   /// Normal kapatma isteği; pencere "kaydedilsin mi?" diye sorup açık kalabilir.
   Future<void> closeWindow(String id) => _call('window.close', {'id': id});
+
+  /// Karşı cihazın pano metni. İçerik hassassa metin yalnız [allowSensitive] ile gelir.
+  Future<ClipboardContent> clipboard({bool allowSensitive = false}) async =>
+      ClipboardContent.fromJson(
+        await _call('clipboard.get', {
+          if (allowSensitive) 'allowSensitive': true,
+        }),
+      );
+
+  /// Karşı cihazın panosuna yazar. Sınırı aşan ya da boş metin gönderilmez; hata iletisi
+  /// metni içermez.
+  Future<void> setClipboard(String text, {bool sensitive = false}) async {
+    final t = normalizeClipboardText(text);
+    if (t.isEmpty || !clipboardTextFits(t)) {
+      throw ArgumentError('pano metni 1-$kMaxClipboardBytes bayt olmalı');
+    }
+    await _call('clipboard.set', {'text': t, if (sensitive) 'sensitive': true});
+  }
 }

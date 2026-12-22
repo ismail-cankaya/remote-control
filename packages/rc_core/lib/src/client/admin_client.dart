@@ -113,6 +113,12 @@ class AdminClient {
     await _ch.request('admin.settings.set', {'allowSas': allow}),
   );
 
+  /// Pano paylaşımı izni (ADR-0038); varsayılan açık.
+  Future<AgentSettings> setAllowClipboard(bool allow) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {'allowClipboard': allow}),
+      );
+
   Future<void> close() => _ch.close();
 }
 

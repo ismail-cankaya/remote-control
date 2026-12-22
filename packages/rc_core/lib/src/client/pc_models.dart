@@ -63,6 +63,9 @@ abstract final class Cap {
   // Uygulamalar (Faz 10, §5.11–5.12).
   static const appLaunch = 'app.launch';
   static const windowControl = 'window.control';
+  // Pano (Faz 11, §5.13).
+  static const clipboardRead = 'clipboard.read';
+  static const clipboardWrite = 'clipboard.write';
 }
 
 enum CapabilityState {

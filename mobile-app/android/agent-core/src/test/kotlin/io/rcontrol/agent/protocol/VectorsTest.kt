@@ -31,7 +31,7 @@ class VectorsTest {
 
     @Test
     fun `vektör sayıları`() {
-        assertEquals(45, files("valid").size)
+        assertEquals(46, files("valid").size)
         assertEquals(21, files("invalid").size)
     }
 

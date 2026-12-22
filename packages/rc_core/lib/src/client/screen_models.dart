@@ -187,6 +187,7 @@ class AgentSettings {
     required this.elevationMethod,
     this.allowHiddenIndicator = false,
     this.allowSas = false,
+    this.allowClipboard,
     this.deviceId,
     this.port,
     this.appVersion,
@@ -199,6 +200,9 @@ class AgentSettings {
 
   /// Kumanda uzaktan Ctrl+Alt+Del gönderebilir (ADR-0035); eski ajanda false.
   final bool allowSas;
+
+  /// Pano paylaşımı açık mı (ADR-0038); Faz 11 öncesi ajanda null (satır gösterilmez).
+  final bool? allowClipboard;
 
   /// Bu ajanın kimliği; eski ajanda null.
   final String? deviceId;
@@ -213,6 +217,10 @@ class AgentSettings {
       elevationMethod: ElevationMethod.parse(m['elevationMethod']),
       allowHiddenIndicator: m['allowHiddenIndicator'] == true,
       allowSas: m['allowSas'] == true,
+      allowClipboard: switch (m['allowClipboard']) {
+        final bool v => v,
+        _ => null,
+      },
       deviceId: switch (m['deviceId']) {
         final String id when id.isNotEmpty => id,
         _ => null,

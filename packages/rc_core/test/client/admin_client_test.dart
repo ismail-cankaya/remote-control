@@ -43,6 +43,7 @@ void main() {
             'elevationMethod': m.params['elevationMethod'] ?? 'password',
             'allowHiddenIndicator': m.params['allowHiddenIndicator'] ?? false,
             'allowSas': m.params['allowSas'] ?? false,
+            'allowClipboard': m.params['allowClipboard'] ?? true,
             'deviceId': 'pc-1',
             'port': 47800,
             'appVersion': '0.9.0',
@@ -120,6 +121,7 @@ void main() {
     final old = await a.settings(); // 0.8.0 öncesi ajan: alanlar yok
     expect(old.allowSas, isFalse);
     expect(old.deviceId, isNull);
+    expect(old.allowClipboard, isNull);
     expect(old.port, isNull);
     expect(old.appVersion, isNull);
     final s = await a.setAllowSas(true);
@@ -128,6 +130,9 @@ void main() {
     expect(s.port, 47800);
     expect(s.appVersion, '0.9.0');
     expect(calls.last, 'admin.settings.set {allowSas: true}');
+    expect(s.allowClipboard, isTrue);
+    expect((await a.setAllowClipboard(false)).allowClipboard, isFalse);
+    expect(calls.last, 'admin.settings.set {allowClipboard: false}');
     await a.close();
   });
 
