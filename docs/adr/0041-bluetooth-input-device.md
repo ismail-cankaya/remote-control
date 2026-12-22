@@ -1,6 +1,6 @@
 # ADR-0041: Telefonu Bluetooth klavye, fare ve oyun kolu olarak kullanma
 
-- **Durum:** Öneri (kullanıcı onayı bekleniyor)
+- **Durum:** Kabul edildi
 - **Tarih:** 2026-12-22
 - **Karar veren:** Kullanıcı
 
@@ -14,7 +14,7 @@ Android bunun için [`BluetoothHidDevice`](https://developer.android.com/referen
 - **Aynı anda tek uygulama.** Kayıt sürerken telefonun kendi Bluetooth klavye, fare ve kol kullanımı (HID Host) kapanır.
 - **Kol Xbox kolu sayılmaz.** Kol sıradan HID kolu olarak görünür. XInput yalnız Xbox sınıfı aygıtları okur ([Microsoft](https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/xinput/xinput-and-directinput.md)). Yalnız XInput okuyan oyunlar kolu görmez. DirectInput ya da ham HID okuyan oyunlar görebilir, Steam Input kolu Xbox koluna çevirebilir; GameInput'ta kolun eşlemesi olması gerekir ([belge](https://learn.microsoft.com/en-us/gaming/gdk/docs/features/common/input/hardware/input-hardware-interfaces)).
 
-## Karar (öneri)
+## Karar
 1. **Klavye ve fare asıl iş, kol ek özelliktir.** Oyunda önerilen yol Faz 13'teki Wi-Fi kolu olarak kalır. Bluetooth kolu sayfasında "Bazı oyunlar bu kolu görmez; Steam'de Steam Input'u açın" yazar.
 2. **Yer:** Cihazlar sayfasında ayrı "Bluetooth ile kumanda" girişi. Eşleşmiş ajan istemez; PC dışındaki aygıtlarla (TV, tablet) da çalışabilir ama yalnız Windows sınanır. Sekmeler: Fare, Klavye, Kol.
 3. **Tek HID tanımı:** klavye, fare ve kol aynı tanımda ayrı rapor kimlikleriyle bildirilir. Bilgisayar tanımı saklayabileceği için sekmeye göre değişen tanım yeniden eşleme gerektirebilirdi. Bedeli: kol, kullanılmasa da PC'de bağlı görünür.

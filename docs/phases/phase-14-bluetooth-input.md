@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-14-bluetooth-input` (temel: `phase-13-gamepad` = `75a3dd3`) |
-| **Durum** | ⏳ Bekliyor (onay) — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
+| **Durum** | 🚧 Devam ediyor (telefon denemesi bekleniyor) — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
 | **Projeler** | `mobile-app`, `packages/rc_ui` |
 
 ## Amaç
@@ -26,10 +26,10 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 ## Kararlar
 | Konu | Öneri | Durum |
 |---|---|---|
-| Faz ayrımı | İki faz; önce bu | ⏳ |
-| Kol | Eklenir, sınırı sayfada yazar; oyunda önerilen yol Wi-Fi kolu (ADR §1) | ⏳ |
-| Klavye düzeni | Türkçe Q varsayılan, İngilizce (ABD) seçilebilir (ADR §4) | ⏳ |
-| İlk deneme | Kodlamadan önce kullanıcının telefonunda küçük APK (Task 1) | ⏳ |
+| Faz ayrımı | İki faz; önce bu | ✅ Onaylandı (2026-12-22) |
+| Kol | Eklenir, sınırı sayfada yazar; oyunda önerilen yol Wi-Fi kolu (ADR §1) | ✅ Onaylandı (2026-12-22) |
+| Klavye düzeni | Türkçe Q varsayılan, İngilizce (ABD) seçilebilir (ADR §4) | ✅ Onaylandı (2026-12-22) |
+| İlk deneme | Kodlamadan önce kullanıcının telefonunda küçük APK (Task 1) | ✅ Onaylandı (2026-12-22) |
 
 # Uygulama Planı
 
@@ -48,7 +48,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 ---
 
 ### Task 0: Hazırlık
-- [ ] Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-14): faz başladı`
+- [x] Onay kaydedilir (ADR "Kabul", `docs/README.md`, oturum günlüğü). Commit `docs(phase-14): faz başladı`
 
 ### Task 1: Telefon denemesi (kullanıcının telefonu ve PC'si gerekir) — geçilmeden devam edilmez
 - [ ] **Step 1:** Yalnız profili açan, kayıt olan ve harf, fare hareketi, kol düğmesi gönderen küçük APK (bulutta derlenir, depoya girmez).
@@ -80,5 +80,6 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, hiçbir şey cihazda denenmedi. Microsoft ve Android kaynak kodu sayfalarının bir kısmı arama özetinden okundu. Doğrulanamayan: kullanıcının telefonunda profilin açık olması, Windows'un tanımı saklama davranışı, ani kopmada tuşun bırakılması, gecikme.
+- **2026-12-22 — Faz onaylandı.** Kullanıcı planı kararlarıyla onayladı. Sıradaki iş Task 1; telefon denemesi geçilmeden Task 2'ye başlanmaz.
 
 ## Gözden Geçirme
