@@ -41,11 +41,7 @@ void main() {
     Future<FakeGateway> open(WidgetTester t, FakeGateway gw) async {
       tall(t);
       await t.pumpWidget(
-        app(
-          DevicePanelScreen(agent: a),
-          store: FakeStore([a]),
-          gateway: gw,
-        ),
+        app(DeviceHarness(a), store: FakeStore([a]), gateway: gw),
       );
       await settle(t);
       return gw;
@@ -61,7 +57,7 @@ void main() {
       await t.pump();
       await t.pump();
       expect(find.text('Yeniden bağlanıyor… (1. deneme)'), findsOneWidget);
-      expect(find.text('Kilitle'), findsOneWidget); // son bilinen içerik
+      expect(find.byType(PhoneOverview), findsOneWidget); // son bilinen içerik
       expect(gw.openCalls, 1);
       final before = s2.sysCalls;
       await t.pump(const Duration(milliseconds: 1300));
@@ -91,7 +87,7 @@ void main() {
       await settle(t);
       expect(gw.openCalls, 3);
       expect(find.textContaining('Yeniden bağlanıyor'), findsNothing);
-      expect(find.text('Kilitle'), findsOneWidget);
+      expect(find.byType(PhoneOverview), findsOneWidget);
     });
 
     testWidgets('permanent error during reconnect stops and shows error', (
@@ -151,7 +147,7 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
       await t.pumpWidget(
         app(
-          DevicePanelScreen(agent: a),
+          DeviceHarness(a),
           store: FakeStore([a]),
           gateway: gw,
           transfers: tg,
@@ -159,9 +155,7 @@ void main() {
         ),
       );
       await settle(t);
-      final c = ProviderScope.containerOf(
-        t.element(find.byType(DevicePanelScreen)),
-      );
+      final c = ProviderScope.containerOf(t.element(find.byType(DevicePage)));
       final n = c.read(transfersProvider.notifier);
       await t.runAsync(() async {
         n.download(a, r'C:\a.txt', fsFile('a.txt', size: 100));

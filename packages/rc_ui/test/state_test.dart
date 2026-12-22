@@ -171,15 +171,15 @@ void main() {
       final (c, store) = make();
       final sub = c.listen(agentSessionProvider('pc-1'), (_, _) {});
       await c.read(agentSessionProvider('pc-1').future);
-      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(store.agents.single.platform, 'windows');
       expect(store.agents.single.osVersion, sampleInfo.osVersion);
       expect(store.saves, 1);
       sub.close();
-      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       c.listen(agentSessionProvider('pc-1'), (_, _) {});
       await c.read(agentSessionProvider('pc-1').future);
-      await pumpEventQueue();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(store.saves, 1);
     });
 

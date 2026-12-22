@@ -234,3 +234,7 @@ class AppPrefsNotifier extends Notifier<AppPrefs> {
 final appPrefsProvider = NotifierProvider<AppPrefsNotifier, AppPrefs>(
   AppPrefsNotifier.new,
 );
+
+/// Ekranı açarken kullanılacak kalite: cihaza özel, yoksa varsayılan.
+ScreenQuality qualityFor(AppPrefs p, String deviceId) =>
+    p.deviceQuality[deviceId] ?? p.quality;

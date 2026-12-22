@@ -14,53 +14,17 @@ final mobileOverrides = [
   mobileAdminGateway,
 ];
 
-/// Android uygulamasının kökü: tema, Türkçe yerelleştirme, iki bölümlü kabuk.
+/// Android uygulamasının kökü: tema, Türkçe yerelleştirme, telefon kabuğu.
 /// `ProviderScope` içinde çalışır (bkz. main.dart).
 class RcMobileApp extends StatelessWidget {
   const RcMobileApp({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const RcApp(home: PairingHost(child: _Shell()));
-}
-
-/// Alt gezinme: "Cihazlar" (bu telefondan PC'leri kontrol) ve "Bu cihaz" (telefonun ajanı:
-/// aç/kapa, eşleştirme, eşleşmiş kumandalar, izinler). İki sekme `IndexedStack` ile canlı
-/// kalır; SAS onayı hangi sekmede olunursa olsun sorulur.
-class _Shell extends StatefulWidget {
-  const _Shell();
-  @override
-  State<_Shell> createState() => _ShellState();
-}
-
-class _ShellState extends State<_Shell> {
-  var _index = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = RcLocalizations.of(context);
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: const [
-          DevicesScreen(qrScanner: scanPairingQr),
-          ThisDeviceScreen(header: AgentHeader()),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.devices),
-            label: l10n.devicesTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.smartphone),
-            label: l10n.thisDeviceTitle,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const RcApp(
+    home: PhoneShell(
+      qrScanner: scanPairingQr,
+      thisDevice: ThisDeviceScreen(header: AgentHeader()),
+      settings: SettingsPage(wide: false),
+    ),
+  );
 }

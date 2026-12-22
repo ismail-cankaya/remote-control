@@ -18,11 +18,7 @@ void main() {
   ) async {
     tall(t);
     await t.pumpWidget(
-      app(
-        DevicePanelScreen(agent: store.agents.single),
-        store: store,
-        gateway: gw,
-      ),
+      app(DeviceHarness(store.agents.single), store: store, gateway: gw),
     );
     await settle(t);
     return gw;
@@ -39,7 +35,7 @@ void main() {
       );
     await open(t, store, gw);
     expect(gw.openedHosts, ['192.168.1.20:47800', '100.64.0.7:47800']);
-    expect(find.text('Kilitle'), findsOneWidget);
+    expect(find.byType(PhoneOverview), findsOneWidget);
     expect(store.agents.single.host, vpn.host);
     expect(store.agents.single.altAddresses, [lan]);
     expect(find.text('100.64.0.7:47800'), findsOneWidget);
@@ -68,7 +64,7 @@ void main() {
         47800,
       );
     await open(t, store, gw);
-    expect(find.text('Kilitle'), findsOneWidget);
+    expect(find.byType(PhoneOverview), findsOneWidget);
     expect(store.agents.single.addresses, [lan, vpn]);
   });
 

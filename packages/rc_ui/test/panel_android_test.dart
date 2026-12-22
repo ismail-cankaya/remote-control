@@ -12,6 +12,7 @@ void main() {
     WidgetTester t, {
     Capabilities? capabilities,
     SystemInfo? sys,
+    DeviceSection section = DeviceSection.keys,
   }) async {
     tall(t);
     final s = FakeAgentSession(
@@ -21,7 +22,7 @@ void main() {
     );
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a, section: section),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
       ),
@@ -45,10 +46,10 @@ void main() {
     ]) {
       expect(find.widgetWithText(OutlinedButton, label), findsOneWidget);
     }
-    // PC güç düğmeleri gizli; Kilitle power.lock ile görünür.
+    // PC güç düğmeleri gizli.
     expect(find.text('Kapat'), findsNothing);
     expect(find.text('Yeniden başlat'), findsNothing);
-    expect(find.text('Kilitle'), findsOneWidget);
+    await openSection(t, DeviceSection.audio);
     // Akış kaydırıcıları ve zil kipi
     for (final s in ['Medya', 'Zil', 'Bildirim', 'Alarm', 'Arama']) {
       expect(find.text(s), findsOneWidget);
@@ -66,20 +67,37 @@ void main() {
   });
 
   testWidgets('no_permission disables actions with hint', (t) async {
+    // Bölüm nedeniyle pasif: ne düğmeler ne de kilit çalışır.
     await open(t, capabilities: androidCaps(accessibility: false));
     expect(find.text('Telefonda erişilebilirlik izni verilmedi'), findsWidgets);
     final back = t.widget<OutlinedButton>(
       find.widgetWithText(OutlinedButton, 'Geri'),
     );
     expect(back.onPressed, isNull);
-    final lock = t.widget<ListTile>(
-      find.ancestor(of: find.text('Kilitle'), matching: find.byType(ListTile)),
+    final lock = t.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Ekranı kilitle'),
     );
-    expect(lock.enabled, isFalse);
+    expect(lock.onPressed, isNull);
+  });
+
+  testWidgets('genel eylem yoksa kilit ayrı düğme olarak kalır', (t) async {
+    final s = await open(
+      t,
+      capabilities: Capabilities(
+        states: {
+          ...androidCaps().states,
+          Cap.androidGlobalAction: CapabilityState.unsupported,
+        },
+        sessionActive: true,
+      ),
+    );
+    await t.tap(find.text('Kilitle'));
+    await settle(t);
+    expect(s.calls, contains('lock'));
   });
 
   testWidgets('ringer silent rejected shows hint', (t) async {
-    final s = await open(t);
+    final s = await open(t, section: DeviceSection.audio);
     s.ringerError = const RcRemoteException('permission_denied', 'izin yok', {
       'reason': 'notification_policy',
     });
@@ -93,7 +111,7 @@ void main() {
   });
 
   testWidgets('ringer change and stream slider call the agent', (t) async {
-    final s = await open(t);
+    final s = await open(t, section: DeviceSection.audio);
     await t.tap(find.text('Titreşim'));
     await settle(t);
     expect(s.calls, contains('ringer:vibrate'));
@@ -109,6 +127,7 @@ void main() {
   testWidgets('android battery details and model', (t) async {
     await open(
       t,
+      section: DeviceSection.overview,
       sys: SystemInfo(
         hostname: 'Pixel 8',
         osVersion: 'Android 15 (API 35)',

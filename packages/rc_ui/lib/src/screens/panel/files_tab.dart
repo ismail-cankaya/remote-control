@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../nav/nav_state.dart';
 import '../../state/app_prefs.dart';
 import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
@@ -65,6 +66,32 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   String? _path; // null: kökler
   var _sort = FileSort.name;
   final _selected = <String>{}; // tam yollar
+
+  late final NavNotifier _nav = ref.read(navProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _nav.addBackHandler(_back);
+  }
+
+  @override
+  void dispose() {
+    _nav.removeBackHandler(_back);
+    super.dispose();
+  }
+
+  /// Geri tuşu: önce seçim kalkar, sonra üst klasöre çıkılır; köklerde bölümden çıkılır.
+  bool _back() {
+    if (_selected.isNotEmpty) {
+      setState(_selected.clear);
+    } else if (_path != null) {
+      _up();
+    } else {
+      return false;
+    }
+    return true;
+  }
 
   bool get _canWrite =>
       widget.caps?.of(Cap.fsWrite) == CapabilityState.available;
@@ -187,32 +214,21 @@ class _FilesTabState extends ConsumerState<FilesTab> {
     final l10n = RcLocalizations.of(context);
     final hiddenAsync = ref.watch(showHiddenProvider(widget.agent.deviceId));
     final hidden = hiddenAsync.value ?? false;
-    return PopScope(
-      canPop: _path == null && _selected.isEmpty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (_selected.isNotEmpty) {
-          setState(_selected.clear);
-        } else {
-          _up();
-        }
-      },
-      child: Column(
-        children: [
-          if (_selected.isNotEmpty)
-            _selectionBar(l10n, hidden)
-          else
-            _toolbar(l10n, hidden),
-          const Divider(height: 1),
-          Expanded(
-            child: _path == null
-                ? _roots(l10n)
-                : hiddenAsync.hasValue
-                ? _listing(l10n, hidden)
-                : const Center(child: CircularProgressIndicator()),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        if (_selected.isNotEmpty)
+          _selectionBar(l10n, hidden)
+        else
+          _toolbar(l10n, hidden),
+        const Divider(height: 1),
+        Expanded(
+          child: _path == null
+              ? _roots(l10n)
+              : hiddenAsync.hasValue
+              ? _listing(l10n, hidden)
+              : const Center(child: CircularProgressIndicator()),
+        ),
+      ],
     );
   }
 

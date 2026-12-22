@@ -7,11 +7,10 @@ import '../../state/panel_providers.dart';
 import '../error_text.dart';
 import 'panel_common.dart';
 
-/// Android ajanı (ADR-0025): sistem eylemleri (erişilebilirlik), ses akışları, zil kipi.
-/// Erişilebilirlik izni yoksa eylem düğmeleri kapalı ve gerekçe gösterilir; "sessiz" kip
-/// Rahatsız Etmeyin erişimi olmadan reddedilirse ayrı ipucu.
-class AndroidControlsSection extends ConsumerWidget {
-  const AndroidControlsSection({
+/// Android ajanı (ADR-0025): sistem eylemleri. Erişilebilirlik izni yoksa düğmeler kapalı ve
+/// gerekçe gösterilir.
+class AndroidKeysSection extends ConsumerWidget {
+  const AndroidKeysSection({
     super.key,
     required this.deviceId,
     required this.caps,
@@ -81,6 +80,35 @@ class AndroidControlsSection extends ConsumerWidget {
               enabled: false,
             ),
         ],
+      ],
+    );
+  }
+}
+
+/// Android ses akışları ve zil kipi; "sessiz" kip Rahatsız Etmeyin erişimi olmadan
+/// reddedilirse ayrı ipucu gösterilir. İkisi de yoksa bölüm çizilmez.
+class AndroidAudioSection extends ConsumerWidget {
+  const AndroidAudioSection({
+    super.key,
+    required this.deviceId,
+    required this.caps,
+  });
+  final String deviceId;
+  final Capabilities? caps;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final c = caps;
+    if (c == null ||
+        (c.of(Cap.audioStreams) != CapabilityState.available &&
+            c.of(Cap.audioRinger) != CapabilityState.available)) {
+      return const SizedBox.shrink();
+    }
+    final session = ref.read(agentSessionProvider(deviceId)).requireValue;
+    return PanelSection(
+      title: l10n.androidSection,
+      children: [
         if (c.of(Cap.audioStreams) == CapabilityState.available)
           switch (ref.watch(audioStreamsProvider(deviceId))) {
             AsyncData(:final value) => Column(

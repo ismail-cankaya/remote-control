@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,13 +15,14 @@ void main() {
     FakeAgentSession? session,
     FakeGateway? gateway,
     FakeStore? store,
+    DeviceSection section = DeviceSection.overview,
   }) async {
     tall(t);
     final gw =
         gateway ?? FakeGateway(sessions: [session ?? FakeAgentSession()]);
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a, section: section),
         store: store ?? FakeStore([a]),
         gateway: gw,
       ),
@@ -44,12 +46,15 @@ void main() {
   testWidgets('capabilities disable lock and audio when no session', (t) async {
     await open(
       t,
+      section: DeviceSection.power,
       session: FakeAgentSession(capabilities: caps(session: false)),
     );
     expect(tile(t, 'Kilitle').enabled, isFalse);
     expect(tile(t, 'Oturumu kapat').enabled, isFalse);
     expect(tile(t, 'Kapat').enabled, isTrue);
     expect(find.text('Oturum açık değil'), findsWidgets);
+    await openSection(t, DeviceSection.audio);
+    expect(find.text('Oturum açık değil'), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
     expect(find.byTooltip('Oynat/Duraklat'), findsNothing);
   });
@@ -57,6 +62,7 @@ void main() {
   testWidgets('unsupported hibernate is disabled with reason', (t) async {
     await open(
       t,
+      section: DeviceSection.power,
       session: FakeAgentSession(
         capabilities: caps(except: {Cap.powerHibernate}),
       ),
@@ -67,11 +73,12 @@ void main() {
 
   testWidgets('capability change event enables lock live', (t) async {
     final s = FakeAgentSession(capabilities: caps(session: false));
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     expect(tile(t, 'Kilitle').enabled, isFalse);
     s.changes.add(caps());
     await settle(t);
     expect(tile(t, 'Kilitle').enabled, isTrue);
+    await openSection(t, DeviceSection.audio);
     expect(find.byType(Slider), findsOneWidget);
   });
 
@@ -79,7 +86,7 @@ void main() {
     t,
   ) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('Kapat'));
     await settle(t);
     expect(find.text('Bilgisayar kapatılsın mı?'), findsOneWidget);
@@ -101,7 +108,7 @@ void main() {
 
   testWidgets('restart with force sends force true', (t) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('Yeniden başlat'));
     await settle(t);
     await t.tap(find.text('Açık uygulamaları zorla kapat'));
@@ -116,7 +123,7 @@ void main() {
   ) async {
     final at = DateTime.now().toUtc().add(const Duration(minutes: 5));
     final s = FakeAgentSession(pending: PowerPending(PowerAction.shutdown, at));
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     final time = DateFormat('HH:mm:ss').format(at.toLocal());
     expect(find.text('Bilgisayar $time saatinde kapanacak'), findsOneWidget);
     await t.tap(find.text('İptal et'));
@@ -130,7 +137,7 @@ void main() {
     final at = DateTime.now().toUtc().add(const Duration(minutes: 5));
     final s = FakeAgentSession(pending: PowerPending(PowerAction.shutdown, at))
       ..cancelError = const RcTimeoutException('power.cancel');
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('İptal et'));
     await t.pump();
     await t.pump();
@@ -152,7 +159,7 @@ void main() {
 
   testWidgets('scheduling with delay shows pending banner', (t) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('Yeniden başlat'));
     await settle(t);
     await t.tap(find.text('5 dk sonra'));
@@ -164,7 +171,7 @@ void main() {
 
   testWidgets('sleep warns cannot wake remotely', (t) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('Uyku'));
     await settle(t);
     expect(find.textContaining('telefondan uyandıramazsınız'), findsOneWidget);
@@ -175,7 +182,7 @@ void main() {
 
   testWidgets('logoff asks confirmation and lock does not', (t) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('Kilitle'));
     await settle(t);
     expect(s.calls, ['lock']);
@@ -190,7 +197,7 @@ void main() {
 
   testWidgets('volume slider sends setVolume on release', (t) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.audio, session: s);
     expect(t.widget<Slider>(find.byType(Slider)).value, 35);
     await t.drag(find.byType(Slider), const Offset(150, 0));
     await settle(t);
@@ -205,7 +212,7 @@ void main() {
 
   testWidgets('media keys call mediaKey', (t) async {
     final s = FakeAgentSession();
-    await open(t, session: s);
+    await open(t, section: DeviceSection.audio, session: s);
     for (final tip in ['Önceki', 'Oynat/Duraklat', 'Sonraki', 'Durdur']) {
       await t.tap(find.byTooltip(tip));
       await t.pump();
@@ -249,11 +256,16 @@ void main() {
       ),
     );
     expect(find.text('— · 9 çekirdek'), findsOneWidget);
+    // Yalnız bellek ölçeri çizilir.
+    expect(
+      [for (final m in t.widgetList<MeterBar>(find.byType(MeterBar))) m.label],
+      ['Bellek'],
+    );
     expect(
       find.byWidgetPredicate(
         (w) => w is LinearProgressIndicator && w.value != null,
       ),
-      findsNothing,
+      findsOneWidget,
     );
   });
 
@@ -262,18 +274,18 @@ void main() {
     final s = FakeAgentSession();
     final gw = FakeGateway(sessions: [s]);
     await t.pumpWidget(
-      app(const DevicesScreen(), store: FakeStore([a]), gateway: gw),
+      app(DeviceHarness(a), store: FakeStore([a]), gateway: gw),
     );
     await settle(t);
-    await t.tap(find.text('Çalışma Masası PC'));
-    await settle(t);
-    expect(find.byType(DevicePanelScreen), findsOneWidget);
+    expect(find.byType(DevicePage), findsOneWidget);
     final first = s.sysCalls;
     expect(first, 1);
     await t.pump(const Duration(seconds: 3));
     await t.pump();
     expect(s.sysCalls, 2);
-    Navigator.of(t.element(find.byType(DevicePanelScreen))).pop();
+    ProviderScope.containerOf(t.element(find.byType(DevicePage)))
+        .read(navProvider.notifier)
+        .closeDevice();
     await settle(t);
     expect(s.closed, isTrue);
     final after = s.sysCalls;
@@ -284,6 +296,7 @@ void main() {
   testWidgets('failed first connect reconnects on button', (t) async {
     final gw = await open(
       t,
+      section: DeviceSection.power,
       gateway: FakeGateway(
         openError: const RcUnreachableException('192.168.1.20', 47800),
       ),
@@ -302,7 +315,7 @@ void main() {
         'unavailable',
         'Kullanıcı oturumu açık değil',
       );
-    await open(t, session: s);
+    await open(t, section: DeviceSection.power, session: s);
     await t.tap(find.text('Kilitle'));
     await settle(t);
     expect(find.text('Kullanıcı oturumu açık değil'), findsOneWidget);
@@ -352,11 +365,7 @@ void main() {
       openDelay: const Duration(seconds: 2),
     );
     await t.pumpWidget(
-      app(
-        DevicePanelScreen(agent: a),
-        store: FakeStore([a]),
-        gateway: gw,
-      ),
+      app(DeviceHarness(a), store: FakeStore([a]), gateway: gw),
     );
     await t.pump();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);

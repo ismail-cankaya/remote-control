@@ -889,3 +889,52 @@ Future<void> settle(WidgetTester t) async {
   await t.pump();
   await t.pumpAndSettle();
 }
+
+/// Cihaz sayfası, kabuk olmadan: [agent]'ı açar, [section]'dan başlar. Cihaz kapanınca
+/// "Cihazlar listesi" yazar.
+class DeviceHarness extends ConsumerStatefulWidget {
+  const DeviceHarness(
+    this.agent, {
+    super.key,
+    this.section = DeviceSection.overview,
+  });
+  final PairedAgent agent;
+  final DeviceSection section;
+
+  @override
+  ConsumerState<DeviceHarness> createState() => _DeviceHarnessState();
+}
+
+class _DeviceHarnessState extends ConsumerState<DeviceHarness> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(
+      () => ref
+          .read(navProvider.notifier)
+          .openDevice(widget.agent.deviceId, section: widget.section),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final id = ref.watch(navProvider.select((n) => n.deviceId));
+    return Scaffold(
+      body: id == null
+          ? const Text('Cihazlar listesi')
+          : DevicePage(
+              key: ValueKey(id),
+              deviceId: id,
+              overview: (_, caps) => PhoneOverview(deviceId: id, caps: caps),
+            ),
+    );
+  }
+}
+
+/// Açık bölümü değiştirir (menüden seçmek gibi).
+Future<void> openSection(WidgetTester t, DeviceSection s) async {
+  ProviderScope.containerOf(t.element(find.byType(DevicePage)))
+      .read(navProvider.notifier)
+      .openSection(s);
+  await settle(t);
+}

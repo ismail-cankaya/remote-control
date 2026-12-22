@@ -1269,4 +1269,55 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get themeAmber => 'Kehribar';
+
+  @override
+  String get menuTitle => 'Menü';
+
+  @override
+  String get menuClose => 'Menüyü kapat';
+
+  @override
+  String get allDevices => 'Tüm cihazlar';
+
+  @override
+  String get otherDevices => 'Diğer cihazlar';
+
+  @override
+  String get openScreen => 'Ekranı aç';
+
+  @override
+  String get screenOne => 'Tek ekran';
+
+  @override
+  String screenMany(int n) {
+    return '$n monitör';
+  }
+
+  @override
+  String screenQualityOf(String quality) {
+    return '$quality kalite';
+  }
+
+  @override
+  String get overviewFiles => 'Göz at, indir, yükle';
+
+  @override
+  String get overviewProcesses => 'Listele, sonlandır';
+
+  @override
+  String get overviewKeys => 'Geri, ana ekran, kilit';
+
+  @override
+  String get overviewPower => 'Kapat, uyku, kilitle';
+
+  @override
+  String get overviewAudio => 'Ses düzeyi ve medya';
+
+  @override
+  String get deviceSection => 'Cihaz';
+
+  @override
+  String percentValue(int value) {
+    return '%$value';
+  }
 }

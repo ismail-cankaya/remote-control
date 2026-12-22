@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
@@ -59,11 +60,32 @@ class _ShellState extends State<_Shell> {
           Expanded(
             child: IndexedStack(
               index: _index,
-              children: const [DevicesScreen(), ThisDeviceScreen()],
+              children: const [_Devices(), ThisDeviceScreen()],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Seçili cihaz ya da Cihazlar listesi (yan menülü kabuk gelene kadar).
+class _Devices extends ConsumerWidget {
+  const _Devices();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = ref.watch(navProvider.select((n) => n.deviceId));
+    if (id == null) return const DevicesScreen();
+    return DevicePage(
+      key: ValueKey(id),
+      deviceId: id,
+      leading: SquareButton(
+        icon: Icons.arrow_back,
+        tooltip: RcLocalizations.of(context).goBack,
+        onPressed: ref.read(navProvider.notifier).back,
+      ),
+      overview: (_, caps) => PhoneOverview(deviceId: id, caps: caps),
     );
   }
 }

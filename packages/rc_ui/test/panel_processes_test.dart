@@ -48,7 +48,7 @@ void main() {
     final s = session ?? FakeAgentSession(procs: _procs);
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
       ),
@@ -205,13 +205,13 @@ void main() {
     );
     await t.pumpWidget(
       app(
-        DevicePanelScreen(agent: a),
+        DeviceHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
       ),
     );
     await settle(t);
-    expect(find.text('Genel'), findsOneWidget);
+    expect(find.byType(PhoneOverview), findsOneWidget);
     expect(find.text('İşlemler'), findsNothing);
   });
 
