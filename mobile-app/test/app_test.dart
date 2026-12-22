@@ -78,6 +78,27 @@ class _Agent implements AgentControl {
     );
   }
 
+  var notify = const NotificationShareSettings(enabled: false, access: false);
+  var apps = const [
+    NotificationApp('com.posta', 'Posta'),
+    NotificationApp('com.banka', 'Banka'),
+  ];
+  @override
+  Future<NotificationShareSettings> notificationSettings() async => notify;
+  @override
+  Future<NotificationShareSettings> setNotificationSharing(bool on) async =>
+      notify = NotificationShareSettings(enabled: on, access: notify.access);
+  @override
+  Future<List<NotificationApp>> notificationApps() async => apps;
+  @override
+  Future<void> setNotificationMuted(String package, bool muted) async =>
+      apps = [
+        for (final a in apps)
+          a.package == package
+              ? NotificationApp(a.package, a.label, muted: muted)
+              : a,
+      ];
+
   var clipboard = true;
   @override
   Future<bool> clipboardAllowed() async => clipboard;
@@ -107,9 +128,11 @@ class _Agent implements AgentControl {
     'notifications': false,
   };
   @override
-  Future<void> openPermission(String name) async {}
+  Future<void> openPermission(String name) async => opened.add(name);
+  final opened = <String>[];
+  final permissions_ = StreamController<void>.broadcast();
   @override
-  Stream<void> get permissionsChanged => const Stream.empty();
+  Stream<void> get permissionsChanged => permissions_.stream;
   @override
   Stream<void> get statusChanged => status_.stream;
 }
@@ -331,6 +354,49 @@ void main() {
     await t.pumpAndSettle();
     expect(tile(t, title).value, isFalse);
     expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
+  });
+
+  testWidgets('bildirim paylaşımı kapalı gelir; açılınca erişim istenir', (
+    t,
+  ) async {
+    final agent = _Agent();
+    await openAccess(t, agent);
+    const title = 'Bildirim paylaşımı';
+    const need = 'Android bildirim erişimi gerekli';
+    const apps = 'Bildirimi gönderilen uygulamalar';
+    expect(tile(t, title).value, isFalse);
+    expect(find.text(need), findsNothing);
+    expect(find.text(apps), findsNothing);
+    await t.tap(find.text(title));
+    await t.pumpAndSettle();
+    expect(agent.notify.enabled, isTrue);
+    expect(find.text(need), findsOneWidget);
+    final give = find.bySemanticsLabel('$need: Ver');
+    await t.ensureVisible(give);
+    await t.pumpAndSettle();
+    await t.tap(give);
+    expect(agent.opened, ['notificationAccess']);
+    // İzin ekranından dönüldü.
+    agent.notify = const NotificationShareSettings(enabled: true, access: true);
+    agent.permissions_.add(null);
+    await t.pumpAndSettle();
+    expect(find.text(need), findsNothing);
+
+    await t.ensureVisible(find.text(apps));
+    await t.pumpAndSettle();
+    await t.tap(find.text(apps));
+    await t.pumpAndSettle();
+    expect(
+      t.getTopLeft(find.text('Banka')).dy,
+      lessThan(t.getTopLeft(find.text('Posta')).dy),
+    );
+    await t.enterText(find.byType(TextField), 'BANK');
+    await t.pumpAndSettle();
+    expect(find.text('Posta'), findsNothing);
+    await t.tap(find.text('Banka'));
+    await t.pumpAndSettle();
+    expect(agent.apps.firstWhere((a) => a.label == 'Banka').muted, isTrue);
+    expect(tile(t, 'Banka').value, isFalse);
   });
 
   testWidgets('erişilebilirlik kapalıyken otomatik onay devre dışı', (t) async {

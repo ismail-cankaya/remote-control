@@ -6,7 +6,7 @@ import java.util.UUID
 
 /**
  * Ajanın kalıcı ayarları: açık mı (açılışta başlatma), kalıcı cihaz kimliği ve ekran paylaşımı
- * ayarları (ADR-0030 §1, ADR-0031; ikisi de varsayılan kapalı) ve pano paylaşımı. Hepsi yalnız
+ * ayarları (ADR-0030 §1, ADR-0031; ikisi de varsayılan kapalı) pano ve bildirim paylaşımı. Hepsi yalnız
  * telefondan değişir.
  */
 class AgentPrefs(ctx: Context) : ScreenSettings {
@@ -37,6 +37,21 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
     var clipboardEnabled: Boolean
         get() = p.getBoolean("clipboard", true)
         set(v) = p.edit().putBoolean("clipboard", v).apply()
+
+    /** "Bildirim paylaşımı" (ADR-0039): bildirimler PC'ye gidebilir; varsayılan kapalı. */
+    var notificationSharing: Boolean
+        get() = p.getBoolean("notifications", false)
+        set(v) = p.edit().putBoolean("notifications", v).apply()
+
+    /** Bildirimi hiç gönderilmeyen paketler. */
+    val mutedNotificationApps: Set<String>
+        get() = p.getStringSet("mutedNotifications", null)?.toSet().orEmpty()
+
+    @Synchronized
+    fun muteNotifications(packageName: String, muted: Boolean) {
+        val s = mutedNotificationApps
+        p.edit().putStringSet("mutedNotifications", if (muted) s + packageName else s - packageName).apply()
+    }
 
     override fun keepSharing() = keepSharingEnabled
 

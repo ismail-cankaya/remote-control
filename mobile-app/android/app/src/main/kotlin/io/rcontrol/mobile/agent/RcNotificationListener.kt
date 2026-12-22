@@ -1,0 +1,166 @@
+package io.rcontrol.mobile.agent
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Bundle
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import io.rcontrol.agent.notify.NotificationHub
+import io.rcontrol.agent.notify.NotificationPort
+import io.rcontrol.agent.notify.NotificationSettings
+import io.rcontrol.agent.notify.PhoneNotification
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.ConcurrentHashMap
+
+/**
+ * Bildirim yansıtmanın Android ucu (ADR-0039). Sistem, kullanıcı bildirim erişimi verince bu
+ * hizmeti kendisi bağlar; ajan kapalı olsa da çağrılabilir. Süzme ve abonelik [NotificationHub]'da;
+ * burada içerik günlüğe yazılmaz ve saklanmaz.
+ */
+class RcNotificationListener : NotificationListenerService() {
+    override fun onListenerConnected() {
+        instance = this
+        PhoneNotifications.hub(this).refresh()
+        PermissionWatcher.notifyChanged()
+    }
+
+    override fun onListenerDisconnected() {
+        if (instance === this) instance = null
+        PhoneNotifications.hub(this).refresh() // liste boşalır
+        PermissionWatcher.notifyChanged()
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
+        // Paylaşım kapalıyken bildirim okunmaz bile.
+        if (!AgentPrefs(this).notificationSharing) return
+        PhoneNotifications.hub(this).posted(read(sbn, rankingMap))
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        PhoneNotifications.hub(this).removed(sbn.key)
+    }
+
+    internal fun active(): List<PhoneNotification> {
+        val ranking = currentRanking ?: return emptyList()
+        return activeNotifications.orEmpty().map { read(it, ranking) }
+    }
+
+    private fun read(sbn: StatusBarNotification, map: RankingMap): PhoneNotification {
+        val n = sbn.notification
+        val x = n.extras ?: Bundle.EMPTY
+        val r = Ranking().takeIf { map.getRanking(sbn.key, it) }
+        fun has(flag: Int) = n.flags and flag != 0
+        return PhoneNotification(
+            key = sbn.key,
+            packageName = sbn.packageName,
+            app = PhoneNotifications.label(this, sbn.packageName, x),
+            title = x.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(),
+            text = text(x),
+            timeMs = sbn.postTime,
+            silent = r != null && r.importance < NotificationManager.IMPORTANCE_DEFAULT,
+            clearable = sbn.isClearable,
+            secret = n.visibility == Notification.VISIBILITY_SECRET ||
+                r?.lockscreenVisibilityOverride == Notification.VISIBILITY_SECRET,
+            ongoing = sbn.isOngoing || has(Notification.FLAG_FOREGROUND_SERVICE),
+            groupSummary = has(Notification.FLAG_GROUP_SUMMARY),
+            media = x.containsKey(Notification.EXTRA_MEDIA_SESSION),
+            category = n.category,
+            alertOnce = has(Notification.FLAG_ONLY_ALERT_ONCE),
+        )
+    }
+
+    private fun text(x: Bundle): String {
+        for (k in listOf(Notification.EXTRA_BIG_TEXT, Notification.EXTRA_TEXT)) {
+            x.getCharSequence(k)?.toString()?.takeIf { it.isNotBlank() }?.let { return it }
+        }
+        return x.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n").orEmpty()
+    }
+
+    companion object {
+        /** Bağlı dinleyici; erişim yoksa null. */
+        @Volatile
+        var instance: RcNotificationListener? = null
+            private set
+
+        fun component(ctx: Context) = ComponentName(ctx, RcNotificationListener::class.java)
+
+        fun accessGranted(ctx: Context): Boolean =
+            ctx.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(component(ctx))
+
+        /** Erişim verilmiş ama hizmet bağlı değilse (ör. uygulama güncellendi) yeniden bağlanmayı ister. */
+        fun ensureBound(ctx: Context) {
+            if (instance == null && accessGranted(ctx)) runCatching { requestRebind(component(ctx)) }
+        }
+    }
+}
+
+/** Süreç boyunca tek [NotificationHub]; hizmet ve ajan birbirinden bağımsız başlayıp durur. */
+object PhoneNotifications {
+    @Volatile
+    private var hub: NotificationHub? = null
+    private val labels = ConcurrentHashMap<String, String>()
+
+    fun hub(ctx: Context): NotificationHub = hub ?: synchronized(this) {
+        hub ?: NotificationHub(
+            Port(ctx.applicationContext), ctx.packageName, CoroutineScope(SupervisorJob() + Dispatchers.IO),
+        ).also { hub = it }
+    }
+
+    private class Port(private val ctx: Context) : NotificationPort {
+        private val prefs = AgentPrefs(ctx)
+        override fun settings() = NotificationSettings(prefs.notificationSharing, prefs.mutedNotificationApps)
+        override fun active() = runCatching { RcNotificationListener.instance?.active() }.getOrNull().orEmpty()
+        override fun cancel(key: String) {
+            runCatching { RcNotificationListener.instance?.cancelNotification(key) }
+        }
+
+        override fun icon(packageName: String): ByteArray? = runCatching {
+            val d = ctx.packageManager.getApplicationIcon(packageName)
+            val b = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+            d.setBounds(0, 0, ICON_PX, ICON_PX)
+            d.draw(Canvas(b))
+            ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        }.getOrNull()
+    }
+
+    /** Uygulama adı; paket görünmüyorsa bildirimin taşıdığı bilgiden, o da yoksa paket adı. */
+    @Suppress("DEPRECATION")
+    fun label(ctx: Context, packageName: String, extras: Bundle): String = labels[packageName] ?: run {
+        val pm = ctx.packageManager
+        val info = runCatching { pm.getApplicationInfo(packageName, 0) }.getOrNull()
+            ?: runCatching { extras.getParcelable<ApplicationInfo>("android.appInfo") }.getOrNull()
+        val name = info?.let { runCatching { pm.getApplicationLabel(it).toString() }.getOrNull() }
+        name?.also { labels[packageName] = it } ?: packageName
+    }
+
+    data class App(val packageName: String, val label: String, val muted: Boolean)
+
+    /** Telefondaki uygulama listesi: başlatıcıda görünenler ve kapatılmış olanlar, ada göre. */
+    fun apps(ctx: Context): List<App> {
+        val pm = ctx.packageManager
+        val muted = AgentPrefs(ctx).mutedNotificationApps
+        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        @Suppress("DEPRECATION")
+        val names = pm.queryIntentActivities(launcher, 0).map { it.activityInfo.packageName }
+        val active = RcNotificationListener.instance?.let { l -> runCatching { l.active().map { it.packageName } }.getOrNull() }.orEmpty()
+        return (names + active + muted).distinct().filter { it != ctx.packageName }
+            .map { App(it, label(ctx, it, Bundle.EMPTY), it in muted) }
+            .sortedWith { a, b -> java.text.Collator.getInstance().compare(a.label, b.label) }
+    }
+
+    private const val ICON_PX = 64
+}

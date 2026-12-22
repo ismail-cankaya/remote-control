@@ -81,13 +81,13 @@ Kesin hâli: `protocol/README.md` §5.14.
 
 ### Task 3: Android dinleyici ve izin
 **Files:** Create `app/…/agent/RcNotificationListener.kt`; Modify manifest, `AgentPrefs`, `PermissionWatcher`, `AgentChannel`, `permissions_screen.dart`, `agent_header.dart`
-- [ ] **Step 1:** Dinleyici yalnız anahtar açıkken veri tutar; erişim geri alınınca liste silinir ve yetenek yayılır.
-- [ ] **Step 2:** Erişim ayarlarında **Bildirim paylaşımı** anahtarı ve uygulama listesi; testler. Commit `feat(mobile-app): bildirim erişimi ve paylaşım ayarı`
+- [x] **Step 1:** Dinleyici yalnız anahtar açıkken veri tutar; erişim geri alınınca liste silinir ve yetenek yayılır.
+- [x] **Step 2:** Erişim ayarlarında **Bildirim paylaşımı** anahtarı ve uygulama listesi; testler. Commit `feat(mobile-app): bildirim erişimi ve paylaşım ayarı`
 
 ### Task 4: PC'de arka plan bağlantısı
 **Files:** Create `rc_ui/lib/src/state/notification_mirror.dart`; Modify `app_prefs.dart`, `panel_providers.dart`; Test sahte oturumla
-- [ ] **Step 1:** Kırmızı testler: yalnız açık telefonlar bağlanır; cihaz sayfasıyla aynı bağlantı paylaşılır; kopunca yeniden bağlanma; kalıcı hatada durma; ilk listede uyarı yok; toplama; içeriği gizleme.
-- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): bildirim yansıtma bağlantısı`
+- [x] **Step 1:** Kırmızı testler: yalnız açık telefonlar bağlanır; cihaz sayfasıyla aynı bağlantı paylaşılır; kopunca yeniden bağlanma; kalıcı hatada durma; ilk listede uyarı yok; toplama; içeriği gizleme.
+- [x] **Step 2:** Uygulama. Commit `feat(rc_ui): bildirim yansıtma bağlantısı`
 
 ### Task 5: Windows uyarısı ve bildirim alanı simgesi
 **Files:** Create `desktop-app/windows/runner/tray.{h,cpp}` ve testi; Modify `flutter_window.cpp`, `main.cpp`; Create `desktop-app/lib/tray_windows.dart`
@@ -96,8 +96,8 @@ Kesin hâli: `protocol/README.md` §5.14.
 
 ### Task 6: Arayüz
 **Files:** Create `rc_ui/lib/src/screens/device/notifications_page.dart`; Modify `device_sections.dart`, genel bakış, ayarlar, ARB
-- [ ] **Step 1:** Kırmızı testler: liste, **Kapat**, boş liste, izin yok, eski ajan, telefon başına anahtar.
-- [ ] **Step 2:** Uygulama; a11y, büyük yazı ve görsel testlere eklenir. Commit `feat(rc_ui): Bildirimler bölümü`
+- [x] **Step 1:** Kırmızı testler: liste, **Kapat**, boş liste, izin yok, eski ajan, telefon başına anahtar.
+- [x] **Step 2:** Uygulama; a11y, büyük yazı ve görsel testlere eklenir. Commit `feat(rc_ui): Bildirimler bölümü`
 
 ### Task 7: Kılavuz, doğrulama ve inceleme
 - [ ] **Step 1:** `docs/user-guide.md`; tam doğrulama; hata ayıklama APK'sı. Commit `docs(phase-12): bildirim kılavuzu ve doğrulama`

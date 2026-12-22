@@ -48,6 +48,32 @@ class ScreenShareSettings {
       );
 }
 
+/// Bildirim paylaşımının durumu (ADR-0039); anahtar varsayılan kapalı.
+class NotificationShareSettings {
+  const NotificationShareSettings({
+    required this.enabled,
+    required this.access,
+  });
+  final bool enabled;
+
+  /// Android'in "bildirim erişimi" verilmiş mi.
+  final bool access;
+
+  factory NotificationShareSettings.fromJson(Map<String, Object?> j) =>
+      NotificationShareSettings(
+        enabled: j['enabled'] == true,
+        access: j['access'] == true,
+      );
+}
+
+/// Bildirimi paylaşılabilen bir uygulama; [muted]: kullanıcı kapatmış.
+class NotificationApp {
+  const NotificationApp(this.package, this.label, {this.muted = false});
+  final String package;
+  final String label;
+  final bool muted;
+}
+
 /// Telefondaki ajanın denetimi (açma/kapama, izinler, ekran paylaşımı ayarları); testlerde
 /// sahtesiyle değiştirilir.
 abstract class AgentControl {
@@ -71,6 +97,12 @@ abstract class AgentControl {
   /// "Pano paylaşımı" anahtarı (ADR-0038): kumanda bu telefonun panosuna yazabilir.
   Future<bool> clipboardAllowed();
   Future<bool> setClipboardAllowed(bool allowed);
+
+  /// Bildirim paylaşımı; Android erişimi `openPermission('notificationAccess')` ile istenir.
+  Future<NotificationShareSettings> notificationSettings();
+  Future<NotificationShareSettings> setNotificationSharing(bool enabled);
+  Future<List<NotificationApp>> notificationApps();
+  Future<void> setNotificationMuted(String package, bool muted);
   Stream<void> get statusChanged;
   Stream<void> get permissionsChanged;
 }
@@ -118,8 +150,8 @@ class AgentChannel implements AgentControl {
     return r == null ? null : jsonDecode(r);
   }
 
-  Future<Map<String, Object?>> _json(String method) async =>
-      (jsonDecode(await _invoke<String>(method) ?? '{}') as Map)
+  Future<Map<String, Object?>> _json(String method, [Object? args]) async =>
+      (jsonDecode(await _invoke<String>(method, args) ?? '{}') as Map)
           .cast<String, Object?>();
 
   /// Etkin ağ ölçülü mü (mobil veri)?
@@ -176,6 +208,39 @@ class AgentChannel implements AgentControl {
   Future<bool> setClipboardAllowed(bool allowed) async =>
       await _invoke<bool>('agent.setClipboardAllowed', {'allowed': allowed}) ??
       allowed;
+
+  @override
+  Future<NotificationShareSettings> notificationSettings() async =>
+      NotificationShareSettings.fromJson(
+        await _json('agent.notificationSettings'),
+      );
+
+  @override
+  Future<NotificationShareSettings> setNotificationSharing(
+    bool enabled,
+  ) async => NotificationShareSettings.fromJson(
+    await _json('agent.setNotificationSharing', {'enabled': enabled}),
+  );
+
+  @override
+  Future<List<NotificationApp>> notificationApps() async {
+    final r = await _invoke<String>('agent.notificationApps');
+    return [
+      for (final a in (jsonDecode(r ?? '[]') as List).cast<Map>())
+        NotificationApp(
+          a['package'] as String,
+          a['label'] as String,
+          muted: a['muted'] == true,
+        ),
+    ];
+  }
+
+  @override
+  Future<void> setNotificationMuted(String package, bool muted) =>
+      _invoke<void>('agent.setNotificationMuted', {
+        'package': package,
+        'muted': muted,
+      });
 
   @override
   Stream<void> get statusChanged =>

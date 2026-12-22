@@ -142,6 +142,38 @@ void main() {
     expect(calls.last.arguments, {'name': 'allFiles'});
   });
 
+  test('bildirim ayarları ve uygulama listesi', () async {
+    handle(
+      (c) async => switch (c.method) {
+        'agent.notificationSettings' => jsonEncode({
+          'enabled': false,
+          'access': true,
+        }),
+        'agent.setNotificationSharing' => jsonEncode({
+          'enabled': true,
+          'access': true,
+        }),
+        'agent.notificationApps' => jsonEncode([
+          {'package': 'com.a', 'label': 'A', 'muted': true},
+          {'package': 'com.b', 'label': 'B', 'muted': false},
+        ]),
+        _ => null,
+      },
+    );
+    final s = await ch.notificationSettings();
+    expect((s.enabled, s.access), (false, true));
+    expect((await ch.setNotificationSharing(true)).enabled, isTrue);
+    expect(calls.last.arguments, {'enabled': true});
+    final apps = await ch.notificationApps();
+    expect(
+      [for (final a in apps) (a.package, a.label, a.muted)],
+      [('com.a', 'A', true), ('com.b', 'B', false)],
+    );
+    await ch.setNotificationMuted('com.b', true);
+    expect(calls.last.method, 'agent.setNotificationMuted');
+    expect(calls.last.arguments, {'package': 'com.b', 'muted': true});
+  });
+
   test('statusChanged and permissionsChanged streams', () async {
     final s = ch.statusChanged.first;
     final p = ch.permissionsChanged.first;

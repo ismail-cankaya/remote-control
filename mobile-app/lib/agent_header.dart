@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'agent_channel_gateway.dart';
+import 'notification_settings.dart';
 import 'permissions_screen.dart';
 import 'screen_share_settings.dart';
 
@@ -56,8 +57,8 @@ class AgentStatusRow extends ConsumerWidget {
   }
 }
 
-/// Ayarlar → Bu telefona erişim'in telefona özgü satırları: uzaktan kontrol ve pano anahtarları, izinler
-/// ve ekran paylaşımı.
+/// Ayarlar → Bu telefona erişim'in telefona özgü satırları: uzaktan kontrol, pano ve
+/// bildirim anahtarları, izinler ve ekran paylaşımı.
 class AgentAccessRows extends ConsumerWidget {
   const AgentAccessRows({super.key});
 
@@ -122,6 +123,7 @@ class AgentAccessRows extends ConsumerWidget {
             ),
           ],
         ),
+        const NotificationShareRows(),
         ScreenShareSettingsGroup(
           accessibility: perms?['accessibility'] ?? false,
         ),

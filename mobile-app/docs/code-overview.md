@@ -67,6 +67,12 @@
 - **`AgentStatusRow`** (Bu cihaz: açık mı, kaç kumanda bağlı) ve **`AgentAccessRows`** (Ayarlar → Bu telefona erişim: uzaktan kontrol anahtarı, "İzinler" → `PermissionsScreen`, ekran paylaşımı) — `agent_header.dart`; `agentStatusProvider` / `agentPermissionsProvider` kanal olaylarıyla yenilenir, kanal yoksa satırlar pasif kalır.
 - **`PermissionsScreen`** — beş satır (erişilebilirlik hizmeti, tüm dosyalara erişim, Rahatsız Etmeyin erişimi, pil kısıtlamasından muaf, bildirimler): simge, ad, açıklama; verilmişse "Verildi", değilse "Ver" → `openPermission`. `permissionsChanged` gelince yenilenir.
 
+### Bildirim paylaşımı (Faz 12, ADR-0039)
+
+- **`RcNotificationListener.kt`:** Android'in bildirim dinleyicisi; yalnız anahtar açıkken `PhoneNotifications.hub`'a veri verir. `PhoneNotifications` uygulama adı/simgesi ve uygulama listesini (açılır simgesi olanlar) sağlar. Ayarlar `AgentPrefs.notificationSharing` (başta kapalı) ve `mutedNotificationApps`.
+- **Kanal:** `agent.notificationSettings`, `agent.setNotificationSharing {enabled}` → `{enabled, access}`; `agent.notificationApps` → `[{package, label, muted}]`; `agent.setNotificationMuted {package, muted}`; erişim `agent.openPermission {name: "notificationAccess"}`.
+- **`lib/notification_settings.dart`:** `NotificationShareRows` (anahtar; açıkken eksik Android erişimi ve uygulama listesi satırı) ve `NotificationAppsScreen` (aranabilir liste, uygulama başına anahtar). Erişim "beş izin" listesinde değildir: yalnız paylaşım açıkken gerekir.
+
 ### QR tarama (`lib/qr_scanner_page.dart`)
 
 - `scanPairingQr(context)` tam ekran `QrScannerPage`'i açar; `mobile_scanner` yalnız QR biçimini arar ve `rcontrol://` ile başlayan **ilk** kodu döndürür (`isPairingQr`); başka QR'lar yok sayılır. Geri tuşu → null.
@@ -235,3 +241,4 @@
 | 2026-12-22 | Faz 11 / Task 6 | Erişim ayarlarında **Pano paylaşımı** anahtarı (`clipboardAllowedProvider`) |
 | 2026-12-22 | Faz 11 / inceleme | Pano aktarımı günlüğe kumanda adı ve karakter sayısıyla yazılır (metin yazılmaz) |
 | 2026-12-22 | Faz 12 / Task 2 | `agent-core/notify`: `NotificationHub` (süzme, abonelik, sınırlı kuyruk), `NotificationRouter`, `notification.read` yeteneği; `ConnectionContext.invokeOnClose` kapanmış bağlantıda hemen çalışır |
+| 2026-12-22 | Faz 12 / Task 3 | `RcNotificationListener`, `PhoneNotifications`, bildirim ayarı kanalı; `NotificationShareRows`, `NotificationAppsScreen` |

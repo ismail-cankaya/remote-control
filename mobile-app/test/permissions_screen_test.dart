@@ -20,6 +20,16 @@ class FakeAgent implements AgentControl {
   final statusCtl = StreamController<void>.broadcast();
 
   @override
+  Future<NotificationShareSettings> notificationSettings() async =>
+      const NotificationShareSettings(enabled: false, access: false);
+  @override
+  Future<NotificationShareSettings> setNotificationSharing(bool on) async =>
+      NotificationShareSettings(enabled: on, access: false);
+  @override
+  Future<List<NotificationApp>> notificationApps() async => const [];
+  @override
+  Future<void> setNotificationMuted(String package, bool muted) async {}
+  @override
   Future<bool> clipboardAllowed() async => true;
   @override
   Future<bool> setClipboardAllowed(bool allowed) async => allowed;

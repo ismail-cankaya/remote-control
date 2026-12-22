@@ -61,6 +61,8 @@ class PermissionWatcher(private val ctx: Context) {
                 batteryOptimization = pm.isIgnoringBatteryOptimizations(ctx.packageName),
                 notifications = nm.areNotificationsEnabled(),
                 clipboard = AgentPrefs(ctx).clipboardEnabled,
+                notificationSharing = AgentPrefs(ctx).notificationSharing,
+                notificationAccess = RcNotificationListener.accessGranted(ctx),
             )
         }
 

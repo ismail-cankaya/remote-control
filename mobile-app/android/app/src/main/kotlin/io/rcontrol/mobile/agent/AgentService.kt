@@ -122,8 +122,10 @@ class AgentService : Service() {
                     screen = AndroidScreenPort(applicationContext),
                     gestures = GestureExecutor,
                     screenSettings = prefs,
+                    notifications = PhoneNotifications.hub(applicationContext),
                 )
                 register(c)
+                RcNotificationListener.ensureBound(applicationContext)
                 val port = c.start()
                 nsd = NsdAnnouncer(applicationContext).also {
                     it.start(platform.identity.deviceId, platform.identity.deviceName, HexFormat.of().formatHex(key.fingerprint), port)

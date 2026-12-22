@@ -23,6 +23,8 @@ import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.agent.PermissionWatcher
+import io.rcontrol.mobile.agent.PhoneNotifications
+import io.rcontrol.mobile.agent.RcNotificationListener
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -44,6 +47,8 @@ import kotlinx.serialization.json.jsonPrimitive
  *   iptal dosyadan, eşleştirme `unavailable`. Hata → `PlatformException(code, message, data)`.
  * - `agent.status` → `{running, port, connections}`, `agent.setEnabled {enabled}`,
  *   `agent.permissions` → beş izin `granted|denied`, `agent.openPermission {name}`.
+ * - `agent.notificationSettings` → `{enabled, access}`, `agent.setNotificationSharing {enabled}`,
+ *   `agent.notificationApps` → `[{package, label, muted}]`, `agent.setNotificationMuted {package, muted}`.
  * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
  * `agent.statusChanged`, `agent.permissionsChanged`.
@@ -131,6 +136,33 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 PermissionWatcher.notifyChanged() // bağlı kumandalara yeni yetenekler gider
                 result.success(on)
             }
+            "agent.notificationSettings" -> result.success(notificationSettingsJson())
+            "agent.setNotificationSharing" -> {
+                val on = call.argument<Boolean>("enabled") ?: return result.error("invalid_params", "enabled gerekli", null)
+                AgentPrefs(ctx).notificationSharing = on
+                if (on) RcNotificationListener.ensureBound(ctx)
+                PhoneNotifications.hub(ctx).refresh() // kapanınca abonelikler biter, liste silinir
+                PermissionWatcher.notifyChanged()
+                result.success(notificationSettingsJson())
+            }
+            "agent.notificationApps" -> scope.launch {
+                val apps = withContext(Dispatchers.IO) { PhoneNotifications.apps(ctx) }
+                result.success(JsonArray(apps.map {
+                    buildJsonObject {
+                        put("package", JsonPrimitive(it.packageName))
+                        put("label", JsonPrimitive(it.label))
+                        put("muted", JsonPrimitive(it.muted))
+                    }
+                }).toString())
+            }
+            "agent.setNotificationMuted" -> {
+                val pkg = call.argument<String>("package")
+                val muted = call.argument<Boolean>("muted")
+                if (pkg.isNullOrEmpty() || muted == null) return result.error("invalid_params", "package ve muted gerekli", null)
+                AgentPrefs(ctx).muteNotifications(pkg, muted)
+                PhoneNotifications.hub(ctx).refresh()
+                result.success(null)
+            }
             "network.metered" ->
                 result.success(ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
             "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))
@@ -171,6 +203,11 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
         }.toString()
     }
 
+    private fun notificationSettingsJson() = buildJsonObject {
+        put("enabled", JsonPrimitive(AgentPrefs(ctx).notificationSharing))
+        put("access", JsonPrimitive(RcNotificationListener.accessGranted(ctx)))
+    }.toString()
+
     private fun permissionsJson(p: Permissions): String {
         fun g(b: Boolean) = JsonPrimitive(if (b) "granted" else "denied")
         return buildJsonObject {
@@ -198,6 +235,14 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 }
             "notificationPolicy" -> Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
             "batteryOptimization" -> @Suppress("BatteryLife") Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+            "notificationAccess" ->
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                        Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, RcNotificationListener.component(ctx).flattenToString(),
+                    )
+                } else {
+                    Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                }
             "notifications" ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_CODE)
