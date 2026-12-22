@@ -2130,6 +2130,24 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kilitle'**
   String get androidLock;
+
+  /// Cihaz bölümü (kutu ve menü)
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel bakış'**
+  String get sectionOverview;
+
+  /// Cihaz bölümü (kutu ve menü)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon tuşları'**
+  String get sectionKeys;
+
+  /// Cihaz bölümü (kutu ve menü)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses ve medya'**
+  String get sectionAudio;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

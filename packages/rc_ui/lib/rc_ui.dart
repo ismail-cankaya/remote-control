@@ -4,6 +4,8 @@ library;
 export 'src/app.dart';
 export 'src/l10n/rc_localizations.dart';
 export 'src/version.dart';
+export 'src/nav/device_sections.dart';
+export 'src/nav/nav_state.dart';
 export 'src/screen/android_side_bar.dart';
 export 'src/screen/desktop_shell.dart';
 export 'src/screen/input/capture_keys.dart';

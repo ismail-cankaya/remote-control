@@ -1,0 +1,115 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../l10n/rc_localizations.dart';
+
+/// Cihaz bölümleri; sıra menüdeki ve kutulardaki sıradır.
+enum DeviceSection { overview, screen, files, processes, keys, audio, power }
+
+/// Bir bölümün tanımı: kutusu ve menü satırı buradan üretilir (ADR-0036 §2).
+@immutable
+class SectionDef {
+  const SectionDef({
+    required this.id,
+    required this.icon,
+    required this.label,
+    this.caps = const [],
+    this.platforms = const {'windows', 'android'},
+  });
+  final DeviceSection id;
+  final IconData icon;
+  final String Function(RcLocalizations) label;
+
+  /// Herhangi biri kullanılabiliyorsa bölüm açıktır; boşsa her zaman açık.
+  final List<String> caps;
+  final Set<String> platforms;
+}
+
+/// Bütün bölümler. Yeni özellik buraya, **yapıldığında** eklenir.
+final deviceSections = <SectionDef>[
+  SectionDef(
+    id: DeviceSection.overview,
+    icon: Icons.grid_view_outlined,
+    label: (l) => l.sectionOverview,
+  ),
+  SectionDef(
+    id: DeviceSection.screen,
+    icon: Icons.desktop_windows_outlined,
+    label: (l) => l.panelScreenTab,
+    caps: const [Cap.screenView],
+  ),
+  SectionDef(
+    id: DeviceSection.files,
+    icon: Icons.folder_outlined,
+    label: (l) => l.panelFilesTab,
+    caps: const [Cap.fsRead],
+  ),
+  SectionDef(
+    id: DeviceSection.processes,
+    icon: Icons.format_list_bulleted,
+    label: (l) => l.panelProcessesTab,
+    caps: const [Cap.processList],
+    platforms: const {'windows'},
+  ),
+  SectionDef(
+    id: DeviceSection.keys,
+    icon: Icons.touch_app_outlined,
+    label: (l) => l.sectionKeys,
+    caps: const [Cap.androidGlobalAction, Cap.powerLock],
+    platforms: const {'android'},
+  ),
+  SectionDef(
+    id: DeviceSection.audio,
+    icon: Icons.volume_up_outlined,
+    label: (l) => l.sectionAudio,
+    caps: const [
+      Cap.audioVolume,
+      Cap.audioMedia,
+      Cap.audioStreams,
+      Cap.audioRinger,
+    ],
+  ),
+  SectionDef(
+    id: DeviceSection.power,
+    icon: Icons.power_settings_new,
+    label: (l) => l.powerSection,
+    caps: const [
+      Cap.powerShutdown,
+      Cap.powerRestart,
+      Cap.powerSleep,
+      Cap.powerHibernate,
+      Cap.powerLogoff,
+      Cap.powerLock,
+    ],
+    platforms: const {'windows'},
+  ),
+];
+
+/// Görünen bir bölüm ve durumu; [state] `available` değilse pasiftir ve nedeni yazılır.
+@immutable
+class SectionState {
+  const SectionState(this.def, this.state);
+  final SectionDef def;
+  final CapabilityState state;
+  bool get enabled => state == CapabilityState.available;
+}
+
+/// Ajanın desteklemediği bölüm görünmez; geçici olarak kullanılamayan (oturum ya da izin yok)
+/// nedeniyle görünür. Yetenekler bilinmiyorken yalnız Genel bakış.
+List<SectionState> visibleSections(Capabilities? caps, String? platform) => [
+  for (final d in deviceSections)
+    if (platform == null || d.platforms.contains(platform))
+      if (_state(d, caps) case final s when s != CapabilityState.unsupported)
+        SectionState(d, s),
+];
+
+CapabilityState _state(SectionDef d, Capabilities? caps) {
+  if (d.caps.isEmpty) return CapabilityState.available;
+  if (caps == null) return CapabilityState.unsupported;
+  final all = [for (final c in d.caps) caps.of(c)];
+  if (all.contains(CapabilityState.available)) return CapabilityState.available;
+  return all.firstWhere(
+    (s) => s != CapabilityState.unsupported,
+    orElse: () => CapabilityState.unsupported,
+  );
+}

@@ -1256,5 +1256,11 @@
   "androidNotifications": "Bildirimler",
   "@androidNotifications": {"description": "Android yan çubuğu"},
   "androidLock": "Kilitle",
-  "@androidLock": {"description": "Android yan çubuğu"}
+  "@androidLock": {"description": "Android yan çubuğu"},
+  "sectionOverview": "Genel bakış",
+  "@sectionOverview": {"description": "Cihaz bölümü (kutu ve menü)"},
+  "sectionKeys": "Telefon tuşları",
+  "@sectionKeys": {"description": "Cihaz bölümü (kutu ve menü)"},
+  "sectionAudio": "Ses ve medya",
+  "@sectionAudio": {"description": "Cihaz bölümü (kutu ve menü)"}
 }
