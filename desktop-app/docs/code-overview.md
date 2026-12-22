@@ -63,3 +63,4 @@
 | 2026-12-22 | Faz 8 / Task 6 | `lib/desktop_shell_windows.dart` (`WindowsDesktopShell`, kanal `rc/desktop_shell`) ↔ `runner/flutter_window.cpp` (`startCapture`/`stopCapture`/`setFullscreen`; `key`/`deactivated`): pencere arkaya düşünce ve giriş masaüstü değişince yakalama yerel tarafta biter. `Win32Window::SetFullscreen` kenarlıksız tam ekran |
 | 2026-12-22 | Faz 8 / Task 8 | `RcAdminGateway.setAllowSas` |
 | 2026-12-22 | Faz 8 / inceleme | `KeyCaptureLogic`: `VK_PACKET` (Unicode metin girişi) yakalanmaz |
+| 2026-12-22 | Faz 9 / Task 1 | `main` yazı tipi lisansını kaydeder |

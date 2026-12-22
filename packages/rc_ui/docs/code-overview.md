@@ -17,7 +17,9 @@
   lib/rc_ui.dart                    # dışa açık API
   lib/l10n/rc_tr.arb                # Türkçe metinler (tek kaynak)
   lib/src/l10n/                     # flutter gen-l10n çıktısı (elle düzenlenmez, commit edilir)
-  lib/src/theme.dart                # buildRcTheme
+  lib/src/theme.dart                # buildRcTheme(mod, tema), ölçüler, yazı tipi lisansı
+  lib/src/theme/                    # RcColors (ThemeExtension), rcPalette (beş tema × iki mod)
+  fonts/                            # gömülü Manrope (400–800) ve OFL lisansı
   lib/src/state/providers.dart      # Riverpod sağlayıcıları
   lib/src/state/paired_agent_store.dart  # PairedAgentStore / SecurePairedAgentStore
   lib/src/state/agent_discovery.dart     # DiscoveredAgent / BonsoirAgentDiscovery
@@ -37,6 +39,12 @@
   ```
 
 ## Detaylı
+
+### Tema: `theme.dart`, `theme/` (ADR-0036 §5)
+
+- `RcThemeId` × `Brightness` → `rcPalette` → `RcColors` (18 anlamlı renk). Kaynak `docs/design/ui-redesign/palettes.json`; test birebir eşitliği ve metin karşıtlığını (≥ 4,5:1) denetler.
+- Ekranlar `RcColors.of(context)` ya da ondan türeyen `ColorScheme`'i kullanır; sabit renk yazılmaz.
+- Manrope pakete gömülüdür (Google Fonts dağıtımı, OFL). `registerRcLicenses()` uygulamaların `main`'inde çağrılır.
 
 ### Material bileşenleri: `package:material_ui`
 
@@ -151,3 +159,4 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 | 2026-12-22 | Faz 8 / Task 8 | `screen/screen_top_bar.dart` (`ScreenTopBar`, `ScreenViewScreen`'den ayrıldı): PC'den PC'ye yakalama, kilitle ve Ctrl+Alt+Del düğmeleri; özel tuş çubuğu ve dokunmatik düğmeler gizli. Tam ekranda pencere gerçekten yayılır, çubuk imleç üst kenardayken açılır. `describeSasError`, "Bu cihaz"da `setAllowSas` anahtarı |
 | 2026-12-22 | Faz 8 / Task 9 | `localDeviceIdProvider`: PC, bulunan cihazlarda kendini listelemez; eşleşmiş kendi PC'sinde "Yayını başlat" kapalıdır |
 | 2026-12-22 | Faz 8 / inceleme | PC tam ekranında görüntü yokken üst çubuk hep açık; dokunmatik yüzey kaydırması (`PointerPanZoom`) tekerleğe çevrilir; yakalama başlarken basılı değiştiriciler yeniden gönderilir |
+| 2026-12-22 | Faz 9 / Task 1 | Beş temalı `RcColors`/`rcPalette`, `buildRcTheme(mod, tema)`, gömülü Manrope ve lisans kaydı |

@@ -31,3 +31,18 @@ dev_dependencies:
 
 flutter:
   generate: true
+  assets:
+    - fonts/OFL.txt
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: fonts/Manrope-400.ttf
+          weight: 400
+        - asset: fonts/Manrope-500.ttf
+          weight: 500
+        - asset: fonts/Manrope-600.ttf
+          weight: 600
+        - asset: fonts/Manrope-700.ttf
+          weight: 700
+        - asset: fonts/Manrope-800.ttf
+          weight: 800

@@ -36,3 +36,5 @@ export 'src/state/providers.dart';
 export 'src/state/reconnect.dart';
 export 'src/state/transfers.dart';
 export 'src/theme.dart';
+export 'src/theme/rc_colors.dart';
+export 'src/theme/rc_palettes.dart';
