@@ -57,8 +57,8 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 
 ### Task 2: Raporlar ve tuş düzenleri
 **Files:** Create `packages/rc_ui/lib/src/bluetooth_input/{hid_reports,key_layouts}.dart`
-- [ ] **Step 1:** Kırmızı testler: HID tanımının baytları, klavye (6 tuş sınırı), fare (hareketin bölünmesi, tekerlek), kol (eksen uçları, yön tuşları), iki düzenin bütün karakterleri, olmayan karakter, boş rapor.
-- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): Bluetooth giriş raporları`
+- [x] **Step 1:** Kırmızı testler: HID tanımının baytları, klavye (6 tuş sınırı), fare (hareketin bölünmesi, tekerlek), kol (eksen uçları, yön tuşları), iki düzenin bütün karakterleri, olmayan karakter, boş rapor.
+- [x] **Step 2:** Uygulama. Commit `feat(rc_ui): Bluetooth giriş raporları`
 
 ### Task 3: Android kanalı
 **Files:** Create `mobile-app/android/app/src/main/kotlin/io/rcontrol/mobile/BluetoothInputChannel.kt`; Modify `MainActivity.kt`, `AndroidManifest.xml`

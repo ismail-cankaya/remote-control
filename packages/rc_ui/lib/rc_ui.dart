@@ -2,6 +2,11 @@
 library;
 
 export 'src/app.dart';
+export 'src/bluetooth_input/bt_device.dart';
+export 'src/bluetooth_input/bt_sender.dart';
+export 'src/bluetooth_input/bt_touchpad.dart';
+export 'src/bluetooth_input/hid_reports.dart';
+export 'src/bluetooth_input/key_layouts.dart';
 export 'src/gamepad/gamepad_peer.dart';
 export 'src/gamepad/gamepad_screen.dart';
 export 'src/gamepad/gamepad_session.dart';

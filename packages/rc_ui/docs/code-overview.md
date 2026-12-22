@@ -136,6 +136,16 @@ Saf Dart (widget yok); ekran görünümü (Task 12) olayları buraya verir, çı
 - `PadDevice`: algılayıcı, titreşim ve ekranı açık tutma (`rc/gamepad`, `rc/gamepad/motion`).
 - `DeviceSection.gamepad` yalnız telefondaki kumandada (`SectionDef.phoneOnly`).
 
+### Bluetooth ile kumanda (Faz 14, ADR-0041) — `bluetooth_input/`
+
+Telefon bilgisayara sıradan Bluetooth klavye, fare ve kol olur; ajan ve ağ gerekmez.
+
+- `hid_reports.dart`: tek HID tanımı (klavye 1, fare 2, kol 3) ve rapor baytları. Bilgisayar tanımı saklayabilir: değişirse yeniden eşleme gerekebilir. `hidIdle` bütün tuşların bırakılmış hâlidir ve Android tarafına da verilir.
+- `key_layouts.dart`: Türkçe Q ve İngilizce (ABD) karakter → tuş tabloları. HID harf değil tuş gönderir; ölü tuşlar (`^`, `~`…) iki basımdır.
+- `bt_sender.dart` (`BtSender`): tek sıra, raporlar arası 10 ms. Bekleyen hareketler birleşir, düğme değişimi atlanmaz; rapor üç kez gitmezse `onStuck` bağlantıyı kestirir. Bilgisayarda Caps Lock açıksa harflerde Shift ters çevrilir. Metin günlüğe yazılmaz.
+- `bt_touchpad.dart` (`BtTouchpad`): parmak → göreli fare (dokunma, iki parmak, kaydırma, sürükleme).
+- `bt_device.dart` (`BtInputDevice`): Android kanalı ve durumu; PC'de sağlayıcı null'dır.
+
 ### Bildirim yansıtma (Faz 12, ADR-0039)
 
 Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon başına kapalı başlar (`AppPrefs.mirrorDevices`).
@@ -208,3 +218,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Faz 12 / inceleme | Yeniden eşleştirmede bağlanır, `available` gelince hep yeniden abone olur, kopukken güncellenen sohbet uyarır, kapanınca bekleyen uyarı silinir |
 | 2026-12-22 | Faz 13 / Task 4–7 | `gamepad/` (düzen, giriş, oturum, ekran, düzenleyici), `GamepadPage`, `DeviceSection.gamepad`, `AppPrefs.padLayouts`/`padLayoutId`/`padVibration`; `AgentSession` kol metotları |
 | 2026-12-22 | Faz 13 / inceleme | Basılı düğme yeniden bağlanınca gider, boyut değişince bırakılır; uçuşta düz duruş bağlanınca alınır; WebRTC eşi `dispose` edilir |
+| 2026-12-22 | Faz 14 / Task 2 | `bluetooth_input/`: HID tanımı ve raporları, Türkçe Q ve İngilizce düzenler, gönderim sırası, dokunmatik yüzey, kanal arayüzü |
