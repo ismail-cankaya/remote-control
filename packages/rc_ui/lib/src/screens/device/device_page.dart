@@ -21,6 +21,7 @@ import '../settings/device_settings.dart';
 import 'apps_section.dart';
 import 'gamepad_page.dart';
 import 'notifications_page.dart';
+import 'shortcuts_page.dart';
 
 /// Seçili cihaz: bağlantı bu sayfa durdukça açıktır. İçerik `navProvider.section`'a göredir;
 /// Genel bakış'ı kabuk verir ([overview]; telefon ve PC farklı yerleşir).
@@ -178,6 +179,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         caps: caps,
         processes: widget.processes,
       ),
+      DeviceSection.shortcuts => ShortcutsPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
       DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),

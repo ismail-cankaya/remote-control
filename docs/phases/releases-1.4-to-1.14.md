@@ -16,7 +16,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.4.1 | Pano eşitleme, kol sürücüsü, simge yenileme, Windows'ta görsel testler | `feature/auto-clipboard-and-gamepad-setup` | ✅ `test`'te |
 | 1.4.2 | Uygulamalar içinde İşlemler | `feature/processes-in-apps-page` | ✅ |
 | 1.4.3 | Dosyaya dokununca açma, 1 günlük önbellek | `feature/open-remote-files` | ✅ |
-| 1.5.0 | Kısayol paneli: hazır düğmeler (uygulama aç, medya, kilitle) | `feature/shortcut-panel` | ⏳ |
+| 1.5.0 | Kısayol paneli: hazır düğmeler (uygulama aç, medya, kilitle) | `feature/shortcut-panel` | ✅ |
 | 1.5.1 | Kendi tuş birleşimlerin | aynı | ⏳ |
 | 1.5.2 | Sıralama, simge, birden çok sayfa | aynı | ⏳ |
 | 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ⏳ |
@@ -55,3 +55,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 - [ ] Word, PDF ve metin dosyası cihazın varsayılan uygulamasında açılıyor; İndirilenler'de kopya kalmıyor.
 - [ ] Büyük dosyada ilerleme ve İptal; aynı dosya ikinci kez beklemeden açılıyor.
 - [ ] `.exe` dokununca açılmıyor, İndir çalışıyor.
+
+### 1.5.0
+- [ ] Kısayollar bölümünde medya, ses ve kilit düğmeleri çalışıyor (telefon ve PC).
+- [ ] Düzenle → Ekle → Uygulama ile eklenen uygulama açılıyor; uygulamayı kapatıp açınca düğme duruyor.

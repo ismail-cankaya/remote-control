@@ -8,6 +8,7 @@ enum DeviceSection {
   overview,
   screen,
   apps,
+  shortcuts,
   files,
   gamepad,
   notifications,
@@ -62,6 +63,13 @@ final deviceSections = <SectionDef>[
     label: (l) => l.sectionApps,
     // İşlemler bu sayfanın ikinci görünümüdür; eski ajanda yalnız o vardır.
     caps: const [Cap.appLaunch, Cap.windowControl, Cap.processList],
+    platforms: const {'windows'},
+  ),
+  SectionDef(
+    id: DeviceSection.shortcuts,
+    icon: Icons.bolt_outlined,
+    label: (l) => l.sectionShortcuts,
+    caps: const [Cap.appLaunch],
     platforms: const {'windows'},
   ),
   SectionDef(

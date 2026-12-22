@@ -52,6 +52,7 @@ class PhoneOverview extends ConsumerWidget {
         windows == null
             ? l10n.overviewApps
             : l10n.overviewWindows(windows.length),
+      DeviceSection.shortcuts => l10n.overviewShortcuts,
       DeviceSection.files => l10n.overviewFiles,
       DeviceSection.keys => l10n.overviewKeys,
       DeviceSection.gamepad => l10n.overviewGamepad,

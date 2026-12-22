@@ -1,0 +1,131 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import 'fakes.dart';
+
+void main() {
+  final a = agent('pc-1');
+
+  Future<(FakeAgentSession, FakePrefsStore)> open(
+    WidgetTester t, {
+    AppPrefs prefs = const AppPrefs(),
+    Capabilities? capabilities,
+  }) async {
+    tall(t);
+    final s = FakeAgentSession(capabilities: capabilities ?? withApps(caps()))
+      ..appList = const AppList([
+        AppInfo(id: 'id:word', name: 'Word', source: AppSource.start),
+        AppInfo(id: 'id:zoom', name: 'Zoom', source: AppSource.start),
+      ], ready: true);
+    final store = FakePrefsStore();
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.shortcuts),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [s]),
+        prefs: prefs,
+        prefsStore: store,
+      ),
+    );
+    await settle(t);
+    return (s, store);
+  }
+
+  test('kayıt: gidiş dönüş; bozuk ve tanınmayan öğe atlanır', () {
+    const p = AppPrefs(
+      shortcuts: {
+        'pc-1': [
+          ShortcutPage([
+            AppShortcut('id:word', 'Word'),
+            ActionShortcut(ShortcutAction.lock),
+          ], name: 'İş'),
+        ],
+      },
+    );
+    expect(AppPrefs.fromJson(p.toJson()), p);
+    final bad = AppPrefs.fromJson({
+      'shortcuts': {
+        'pc-1': [
+          {
+            'items': [
+              {'action': 'format'},
+              {'cmd': 'shutdown /s'},
+              {'app': '', 'name': 'x'},
+              7,
+              {'action': 'mute'},
+            ],
+          },
+          'x',
+        ],
+        'pc-2': 'x',
+      },
+    });
+    expect(bad.shortcuts.keys, ['pc-1']);
+    expect(bad.shortcuts['pc-1']!.single.items, [
+      const ActionShortcut(ShortcutAction.mute),
+    ]);
+  });
+
+  testWidgets('hazır düğmeler cihazda çalışır', (t) async {
+    final (s, _) = await open(t);
+    for (final label in ['Kilitle', 'Sesi artır', 'Sesi aç/kapat']) {
+      await t.tap(find.text(label));
+      await settle(t);
+    }
+    expect(s.calls, containsAll(['lock', 'setVolume:40', 'setMuted:true']));
+  });
+
+  testWidgets('kullanılamayan düğme pasiftir', (t) async {
+    await open(t, capabilities: withApps(caps(except: {Cap.powerLock})));
+    FilledButton button(String label) => t.widget(
+      find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
+    );
+    expect(button('Kilitle').onPressed, isNull);
+    expect(button('Sesi artır').onPressed, isNotNull);
+  });
+
+  testWidgets('uygulama eklenir, çalışır, kaldırılır; hazır düzene dönülür', (
+    t,
+  ) async {
+    final (s, store) = await open(t);
+    await t.tap(find.text('Düzenle'));
+    await settle(t);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Uygulama'));
+    await settle(t);
+    await t.enterText(find.byType(TextField), 'wor');
+    await settle(t);
+    expect(find.text('Zoom'), findsNothing);
+    await t.tap(find.text('Word'));
+    await settle(t);
+    expect(
+      store.last.shortcuts['pc-1']!.single.items.last,
+      const AppShortcut('id:word', 'Word'),
+    );
+    await t.tap(find.text('Bitti'));
+    await settle(t);
+    await t.tap(find.text('Word'));
+    await settle(t);
+    expect(s.calls, contains('launch:id:word'));
+
+    await t.tap(find.text('Düzenle'));
+    await settle(t);
+    await t.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Kilitle'),
+        matching: find.byTooltip('Kaldır'),
+      ),
+    );
+    await settle(t);
+    expect(
+      store.last.shortcuts['pc-1']!.single.items,
+      isNot(contains(const ActionShortcut(ShortcutAction.lock))),
+    );
+    await t.tap(find.text('Hazır düzene dön'));
+    await settle(t);
+    expect(store.last.shortcuts, isEmpty);
+  });
+}

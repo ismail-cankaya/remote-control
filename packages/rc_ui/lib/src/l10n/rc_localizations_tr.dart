@@ -2531,4 +2531,43 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get viewerPause => 'Duraklat';
+
+  @override
+  String get sectionShortcuts => 'Kısayollar';
+
+  @override
+  String get overviewShortcuts => 'Tek dokunuşla uygulama, medya, kilit';
+
+  @override
+  String get shortcutMute => 'Sesi aç/kapat';
+
+  @override
+  String get shortcutVolumeDown => 'Sesi azalt';
+
+  @override
+  String get shortcutVolumeUp => 'Sesi artır';
+
+  @override
+  String get shortcutAdd => 'Ekle';
+
+  @override
+  String get shortcutEdit => 'Düzenle';
+
+  @override
+  String get shortcutDone => 'Bitti';
+
+  @override
+  String get shortcutReset => 'Hazır düzene dön';
+
+  @override
+  String get shortcutRemove => 'Kaldır';
+
+  @override
+  String get shortcutsEmpty => 'Kısayol yok. Düzenle ile ekleyin.';
+
+  @override
+  String get shortcutKindAction => 'Eylem';
+
+  @override
+  String get shortcutKindApp => 'Uygulama';
 }

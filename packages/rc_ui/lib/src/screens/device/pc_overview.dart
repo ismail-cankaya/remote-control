@@ -27,6 +27,7 @@ import 'device_info_card.dart';
 import 'phone_overview.dart' show MeterBar;
 import 'process_table.dart' show KillButton;
 import 'screen_hero.dart';
+import 'shortcuts_page.dart';
 
 /// PC'de Genel bakış: kutular canlıdır; ses, güç ve işlem sonlandırma doğrudan kutudan yapılır.
 class PcOverview extends ConsumerWidget {
@@ -83,6 +84,10 @@ class PcOverview extends ConsumerWidget {
                 RcLocalizations.of(context),
                 s.state,
               ),
+            ),
+            DeviceSection.shortcuts => ShortcutsBox(
+              deviceId: deviceId,
+              caps: c,
             ),
             DeviceSection.files => _FilesBox(deviceId: deviceId),
             DeviceSection.notifications => RcBox(

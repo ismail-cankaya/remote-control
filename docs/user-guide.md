@@ -161,6 +161,8 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 
 **Dosyalar**'da bir dosyaya dokununca dosya önbelleğe iner ve açılır: fotoğraf ve video uygulamanın içinde, diğerleri cihazınızın varsayılan uygulamasında. Önbellekteki dosya son açılıştan 1 gün sonra silinir; saklamak için **İndir**'i kullanın. Yaptığınız değişiklikler karşı cihaza yazılmaz. Program ve betik dosyaları dokununca açılmaz, yalnız indirilebilir.
 
+**Kısayollar** bölümünde uygulama açma, medya, ses ve kilit düğmeleri tek dokunuşla çalışır. **Düzenle** ile düğme ekler ya da kaldırırsınız; düğmeler bu kumandada, cihaz başına saklanır.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

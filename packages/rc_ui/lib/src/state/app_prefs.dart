@@ -10,6 +10,7 @@ import '../bluetooth_input/key_layouts.dart';
 import '../gamepad/pad_layout.dart';
 import '../screen/input/touch_to_pc.dart';
 import '../theme/rc_palettes.dart';
+import 'shortcuts.dart';
 
 /// Uygulama açılınca gösterilen sayfa.
 enum StartPage { devices, lastDevice }
@@ -34,6 +35,7 @@ class AppPrefs {
     this.quality = ScreenQuality.medium,
     this.deviceQuality = const {},
     this.pinnedApps = const {},
+    this.shortcuts = const {},
     this.mirrorDevices = const {},
     this.clipboardOff = const {},
     this.hideNotificationContent = false,
@@ -66,6 +68,9 @@ class AppPrefs {
 
   /// Cihazda sabitlenmiş uygulamalar (deviceId → uygulama kimlikleri, sabitleme sırasıyla).
   final Map<String, List<String>> pinnedApps;
+
+  /// Kısayol paneli (deviceId → sayfalar, ADR-0046); yoksa [defaultShortcuts].
+  final Map<String, List<ShortcutPage>> shortcuts;
 
   /// Bildirimleri bu PC'de gösterilen telefonlar (deviceId; ADR-0039).
   final Set<String> mirrorDevices;
@@ -104,6 +109,7 @@ class AppPrefs {
     ScreenQuality? quality,
     Map<String, ScreenQuality>? deviceQuality,
     Map<String, List<String>>? pinnedApps,
+    Map<String, List<ShortcutPage>>? shortcuts,
     Set<String>? mirrorDevices,
     Set<String>? clipboardOff,
     bool? hideNotificationContent,
@@ -129,6 +135,7 @@ class AppPrefs {
     quality: quality ?? this.quality,
     deviceQuality: deviceQuality ?? this.deviceQuality,
     pinnedApps: pinnedApps ?? this.pinnedApps,
+    shortcuts: shortcuts ?? this.shortcuts,
     mirrorDevices: mirrorDevices ?? this.mirrorDevices,
     clipboardOff: clipboardOff ?? this.clipboardOff,
     hideNotificationContent:
@@ -159,6 +166,10 @@ class AppPrefs {
       for (final e in deviceQuality.entries) e.key: e.value.name,
     },
     'pinnedApps': pinnedApps,
+    'shortcuts': {
+      for (final e in shortcuts.entries)
+        e.key: [for (final p in e.value) p.toJson()],
+    },
     'mirrorDevices': mirrorDevices.toList(),
     'clipboardOff': clipboardOff.toList(),
     'hideNotificationContent': hideNotificationContent,
@@ -210,6 +221,12 @@ class AppPrefs {
           for (final MapEntry(:key, :value) in m.entries)
             if (key is String && value is List)
               key: value.whereType<String>().toList(),
+      },
+      shortcuts: {
+        if (json['shortcuts'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String && value is List)
+              key: [for (final p in value) ?ShortcutPage.tryParse(p)],
       },
       mirrorDevices: {
         if (json['mirrorDevices'] case final List<Object?> l)

@@ -24,6 +24,11 @@ final _full = AppPrefs(
     'pc-1': ['steam:570', 'start:Word'],
   },
   clipboardOff: {'x'},
+  shortcuts: {
+    'pc-1': [
+      ShortcutPage([ActionShortcut(ShortcutAction.lock)]),
+    ],
+  },
   mirrorDevices: {'tel-1'},
   hideNotificationContent: true,
   deviceQuality: {'pc-1': ScreenQuality.low},

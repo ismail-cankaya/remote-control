@@ -4518,6 +4518,84 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Duraklat'**
   String get viewerPause;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayollar'**
+  String get sectionShortcuts;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek dokunuşla uygulama, medya, kilit'**
+  String get overviewShortcuts;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi aç/kapat'**
+  String get shortcutMute;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi azalt'**
+  String get shortcutVolumeDown;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi artır'**
+  String get shortcutVolumeUp;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get shortcutAdd;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get shortcutEdit;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitti'**
+  String get shortcutDone;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır düzene dön'**
+  String get shortcutReset;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get shortcutRemove;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayol yok. Düzenle ile ekleyin.'**
+  String get shortcutsEmpty;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Eylem'**
+  String get shortcutKindAction;
+
+  /// Kısayol paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama'**
+  String get shortcutKindApp;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
