@@ -56,10 +56,17 @@ class PhotoBackupService : Service() {
     private fun begin(request: Center.Request) {
         wake.acquire(6 * 60 * 60 * 1000L)
         thread(name = "photo-backup") {
-            val all = PhotoLibrary(this).photos()
+            val db = BackupDb.get(this)
+            val device = request.target.deviceId
+            val all = PhotoLibrary(this).items(videos = true)
             // Eskiden yeniye: yarıda kesilirse en eskiler güvendedir.
-            val items = (if (request.ids == null) all else all.filter { it.id in request.ids }).reversed()
-            val r = BackupRun(request.target, items, BackupDb.get(this), { p -> main.post { publish(p) } })
+            val items = when {
+                request.resume -> db.pending(device).let { left -> all.filter { it.key in left } }
+                request.ids != null -> all.filter { it.id in request.ids }
+                else -> db.keys(device).let { done -> all.filter { (request.videos || !it.video) && it.key !in done } }
+            }.reversed()
+            db.setPending(device, items.map { it.key })
+            val r = BackupRun(request.target, items, db, { p -> main.post { publish(p) } })
             main.post {
                 run = r
                 if (Center.cancelled) r.cancel()
@@ -68,6 +75,8 @@ class PhotoBackupService : Service() {
                 Log.e("PhotoBackup", "yedekleme durdu", e)
                 BackupProgress(items.size, finished = true, error = "connection")
             }
+            // Biten yedekte kalan yoktur; okunamayanlar bir daha denenmesin.
+            if (end.error == null) db.setPending(device, emptyList())
             main.post {
                 publish(end)
                 stopSelf()
@@ -119,8 +128,8 @@ class PhotoBackupService : Service() {
 
     /** Süren yedekleme; yalnız ana iş parçacığından kullanılır. */
     object Center {
-        /** [ids] null: yedeklenmemişlerin hepsi. */
-        class Request(val target: BackupTarget, val ids: Set<Long>?)
+        /** [resume]: yarım kalanın kalanı; yoksa [ids], o da null ise yedeklenmemişlerin hepsi. */
+        class Request(val target: BackupTarget, val ids: Set<Long>?, val videos: Boolean, val resume: Boolean)
 
         var service: PhotoBackupService? = null
         var progress: BackupProgress? = null

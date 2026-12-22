@@ -2757,11 +2757,11 @@ class RcLocalizationsTr extends RcLocalizations {
   String get backupReadFailed => 'Fotoğraflar okunamadı';
 
   @override
-  String get backupAllDone => 'Bütün fotoğraflar yedeklendi';
+  String get backupAllDone => 'Hepsi yedeklendi';
 
   @override
   String backupMissing(int n) {
-    return '$n fotoğraf yedeklenmedi';
+    return '$n dosya yedeklenmedi';
   }
 
   @override
@@ -2779,7 +2779,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String backupStartSelected(int n) {
-    return 'Seçilen $n fotoğrafı yedekle';
+    return 'Seçilen $n dosyayı yedekle';
   }
 
   @override
@@ -2792,22 +2792,22 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String backupDone(int n) {
-    return '$n fotoğraf yedeklendi';
+    return '$n dosya yedeklendi';
   }
 
   @override
   String backupPartly(int done, int failed) {
-    return '$done fotoğraf yedeklendi, $failed fotoğraf okunamadı';
+    return '$done dosya yedeklendi, $failed dosya yedeklenemedi';
   }
 
   @override
   String backupCancelled(int n) {
-    return 'Durduruldu; $n fotoğraf yedeklendi';
+    return 'Durduruldu; $n dosya yedeklendi';
   }
 
   @override
   String backupNoConnection(int n) {
-    return 'Bilgisayara ulaşılamadı; $n fotoğraf yedeklendi, kalanlar sonra sürer';
+    return 'Bilgisayara ulaşılamadı; $n dosya yedeklendi, kalanlar sonra sürer';
   }
 
   @override
@@ -2850,11 +2850,34 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String autoBackupLast(String when, int n) {
-    return 'Son yedek $when: $n fotoğraf';
+    return 'Son yedek $when: $n dosya';
   }
 
   @override
   String autoBackupUnfinished(String when) {
     return '$when tarihindeki yedek bitmedi; kalanlar sonra sürer';
   }
+
+  @override
+  String backupTotalVideos(int n) {
+    return 'Telefonda $n fotoğraf ve video var';
+  }
+
+  @override
+  String get backupVideos => 'Videolar da yedeklensin';
+
+  @override
+  String backupResume(int n) {
+    return 'Yarım kalan $n dosyayı sürdür';
+  }
+
+  @override
+  String get backupHistory => 'Yedekleme geçmişi';
+
+  @override
+  String get backupHistoryEmpty => 'Bu bilgisayara henüz bir şey yedeklenmedi';
+
+  @override
+  String get backupNoSpace =>
+      'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın';
 }

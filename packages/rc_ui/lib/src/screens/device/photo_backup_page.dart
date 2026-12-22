@@ -5,12 +5,14 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/app_prefs.dart';
 import '../../state/photo_backup.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../error_text.dart';
+import '../panel/format.dart';
 import '../panel/mobile_data.dart';
 import '../panel/panel_common.dart';
 import '../settings/look_settings.dart' show savePref;
@@ -19,7 +21,7 @@ import 'folder_picker.dart';
 /// Bir seferde okunan fotoğraf sayısı.
 const kPhotoPage = 120;
 
-/// **Fotoğraf yedeği** bölümü (telefonda): seçilen ya da yedeklenmemiş bütün fotoğraflar
+/// **Fotoğraf yedeği** bölümü (telefonda): seçilen ya da yedeklenmemiş bütün fotoğraf ve videolar
 /// bilgisayardaki klasöre kopyalanır; hiçbir şey silinmez (ADR-0049).
 class PhotoBackupPage extends ConsumerStatefulWidget {
   const PhotoBackupPage({super.key, required this.deviceId});
@@ -79,7 +81,23 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
     ref.invalidate(photoScanProvider(_id));
   }
 
-  Future<void> _start() async {
+  bool get _videos => ref.read(appPrefsProvider).backupVideos;
+
+  /// Videoları açar/kapatır; açarken okuma izni istenir. Otomatik yedek de izler.
+  Future<void> _setVideos(bool on) async {
+    if (on) await _backup.ask(videos: true);
+    if (!mounted) return;
+    final saved = await savePref(
+      context,
+      ref,
+      (p) => p.copyWith(backupVideos: on),
+    );
+    if (!saved || !mounted) return;
+    final auto = ref.read(autoBackupProvider(_id)).value;
+    if (auto != null) await _setAuto(allFolders: auto.allFolders);
+  }
+
+  Future<void> _start({bool resume = false}) async {
     if (await askMobileData(context, ref) == null || !mounted) return;
     await runAction(context, () async {
       final folder = await ref.read(backupFolderProvider(_id).future);
@@ -88,7 +106,9 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
       await _backup.start(
         agent,
         folder,
-        _selected.isEmpty ? null : _selected.toList(),
+        ids: _selected.isEmpty ? null : _selected.toList(),
+        videos: _videos,
+        resume: resume,
       );
       if (mounted) setState(_selected.clear);
     });
@@ -116,10 +136,10 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
       final agent = ref.read(pairedAgentProvider(_id));
       if (agent == null) return;
       Future<String?> set() =>
-          _backup.setAuto(agent, to, allFolders: allFolders);
+          _backup.setAuto(agent, to, allFolders: allFolders, videos: _videos);
       var error = await set();
       if (error == 'access') {
-        await _backup.ask();
+        await _backup.ask(videos: _videos);
         error = await set();
       }
       if (!mounted) return;
@@ -192,7 +212,8 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
         onAction: _ask,
       );
     }
-    final (total, missing) = counts;
+    final (:total, :missing, :pending) = counts;
+    final videos = ref.watch(appPrefsProvider.select((p) => p.backupVideos));
     final folder = ref.watch(backupFolderProvider(_id));
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
@@ -209,7 +230,9 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
                   title: missing == 0
                       ? l10n.backupAllDone
                       : l10n.backupMissing(missing),
-                  subtitle: l10n.backupTotal(total),
+                  subtitle: videos
+                      ? l10n.backupTotalVideos(total)
+                      : l10n.backupTotal(total),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -238,7 +261,7 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
                           ),
                         ],
                       ),
-                      if (status != null && status.deviceId == _id)
+                      if (status != null && (running || status.deviceId == _id))
                         BackupStatusView(status: status),
                       const SizedBox(height: 8),
                       if (running)
@@ -246,19 +269,47 @@ class _PhotoBackupPageState extends ConsumerState<PhotoBackupPage> {
                           onPressed: () => unawaited(_backup.cancel()),
                           child: Text(l10n.backupStop),
                         )
-                      else
+                      else ...[
+                        if (pending > 0) ...[
+                          FilledButton.tonal(
+                            onPressed: folder.hasValue
+                                ? () => _start(resume: true)
+                                : null,
+                            child: Text(l10n.backupResume(pending)),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         FilledButton(
                           onPressed:
                               _selected.isEmpty && missing == 0 ||
                                   !folder.hasValue
                               ? null
-                              : _start,
+                              : () => _start(),
                           child: Text(
                             _selected.isEmpty
                                 ? l10n.backupStartAll
                                 : l10n.backupStartSelected(_selected.length),
                           ),
                         ),
+                      ],
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.backupVideos),
+                        value: videos,
+                        onChanged: running ? null : _setVideos,
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => BackupHistoryPage(deviceId: _id),
+                            ),
+                          ),
+                          icon: const Icon(Icons.history),
+                          label: Text(l10n.backupHistory),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -324,6 +375,7 @@ class BackupStatusView extends StatelessWidget {
             'cancelled' => l10n.backupCancelled(s.done),
             'unpaired' => l10n.backupUnpaired,
             'forbidden' || 'folder' => l10n.backupBadFolder,
+            'no_space' => l10n.backupNoSpace,
             _ => l10n.backupNoConnection(s.done),
           };
     return Padding(
@@ -371,6 +423,7 @@ class AutoBackupBox extends StatelessWidget {
         'access' => l10n.autoBackupAccess,
         'unpaired' => l10n.backupUnpaired,
         'forbidden' || 'folder' => l10n.backupBadFolder,
+        'no_space' => l10n.backupNoSpace,
         _ => l10n.autoBackupUnfinished(
           DateFormat('dd.MM.yyyy HH:mm').format(at),
         ),
@@ -427,7 +480,7 @@ class PhotoTile extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final c = RcColors.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final image = ref.watch(photoThumbnailProvider(photo.id));
+    final image = ref.watch(photoThumbnailProvider((photo.id, photo.video)));
     Widget badge(IconData icon) => Container(
       margin: const EdgeInsets.all(4),
       padding: const EdgeInsets.all(2),
@@ -462,6 +515,11 @@ class PhotoTile extends ConsumerWidget {
                 AsyncLoading() => const SizedBox.shrink(),
                 _ => Icon(Icons.broken_image_outlined, color: c.muted),
               },
+              if (photo.video)
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: badge(Icons.videocam_outlined),
+                ),
               if (selected)
                 Align(alignment: Alignment.topRight, child: badge(Icons.check)),
               if (photo.done)
@@ -473,6 +531,53 @@ class PhotoTile extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Bu bilgisayara kopyalananlar, güne göre.
+class BackupHistoryPage extends ConsumerWidget {
+  const BackupHistoryPage({super.key, required this.deviceId});
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final day = DateFormat('dd.MM.yyyy');
+    final time = DateFormat('HH:mm');
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.backupHistory)),
+      body: switch (ref.watch(backupHistoryProvider(deviceId))) {
+        AsyncValue(value: []) => Center(child: Text(l10n.backupHistoryEmpty)),
+        AsyncValue(:final value?) => ListView.builder(
+          itemCount: value.length,
+          itemBuilder: (_, i) {
+            final r = value[i];
+            final date = day.format(r.at);
+            final tile = ListTile(
+              title: Text(r.name),
+              subtitle: Text('${formatBytes(r.size)} · ${r.path}'),
+              trailing: Text(time.format(r.at)),
+            );
+            if (i > 0 && day.format(value[i - 1].at) == date) return tile;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Text(
+                    date,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                tile,
+              ],
+            );
+          },
+        ),
+        AsyncError() => Center(child: Text(l10n.backupReadFailed)),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
     );
   }
 }

@@ -41,22 +41,23 @@ object AutoBackup {
     }
 
     fun state(ctx: Context, deviceId: String): Map<String, Any?>? = store(ctx).get(deviceId)?.let {
-        mapOf("allFolders" to it.allFolders, "lastAt" to it.lastAt, "lastDone" to it.lastDone, "lastError" to it.lastError)
+        mapOf("allFolders" to it.allFolders, "videos" to it.videos, "lastAt" to it.lastAt, "lastDone" to it.lastDone, "lastError" to it.lastError)
     }
 
     /**
      * Açar ya da açıksa klasör ve seçeneği değiştirir. Açılamazsa nedeni döner: `access` (bütün
      * fotoğraflara izin yok), `wifi` (Wi-Fi'a bağlı değil), `away` (bilgisayar bu ağda değil).
      */
-    fun set(ctx: Context, target: BackupTarget, allFolders: Boolean): String? {
-        if (!PhotoLibrary(ctx).allowedAll()) return "access"
+    fun set(ctx: Context, target: BackupTarget, allFolders: Boolean, videos: Boolean): String? {
+        val library = PhotoLibrary(ctx)
+        if (!library.allowedAll() || videos && !library.videosAllowedAll()) return "access"
         val old = store(ctx).get(target.deviceId)
         val entry = if (old != null) {
-            old.copy(target = target, allFolders = allFolders)
+            old.copy(target = target, allFolders = allFolders, videos = videos)
         } else {
             val (_, home) = wifi(ctx) ?: return "wifi"
             if (target.hosts.none { home.contains(it.first) }) return "away"
-            AutoBackupEntry(target, home, System.currentTimeMillis(), allFolders)
+            AutoBackupEntry(target, home, System.currentTimeMillis(), allFolders, videos)
         }
         store(ctx).put(entry)
         schedule(ctx)
@@ -145,7 +146,7 @@ class AutoBackupJob : JobService() {
         if (!library.allowedAll()) return record(e, 0, "access")
         val db = BackupDb.get(this)
         val done = db.keys(e.target.deviceId)
-        val items = library.photos(e.since, cameraOnly = !e.allFolders).filter { it.key !in done }.reversed()
+        val items = library.items(e.videos, e.since, cameraOnly = !e.allFolders).filter { it.key !in done }.reversed()
         if (items.isEmpty()) return
         val hosts = e.target.hosts.filter { e.home.contains(it.first) }
         val r = BackupRun(

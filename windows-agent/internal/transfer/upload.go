@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -32,6 +33,9 @@ func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request, client st
 	target, err := h.fs.ResolveEntry(q.Get("path"), true)
 	if q.Get("parents") == "1" && errors.Is(err, fsops.ErrNotFound) {
 		// Üst klasörü PUT oluşturur; henüz hiçbir şey alınmadı.
+		if !h.roomFor(w, q.Get("path"), q.Get("size"), 0) {
+			return
+		}
 		w.Header().Set("Upload-Offset", "0")
 		w.WriteHeader(http.StatusOK)
 		return
@@ -58,8 +62,39 @@ func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request, client st
 	if fi, err := os.Stat(target + partSuffix); err == nil {
 		off = fi.Size()
 	}
+	if !h.roomFor(w, target, q.Get("size"), off) {
+		return
+	}
 	w.Header().Set("Upload-Offset", strconv.FormatInt(off, 10))
 	w.WriteHeader(http.StatusOK)
+}
+
+// roomFor, size verildiyse kalan baytların diske sığacağını denetler; sığmazsa ya da sürücü
+// yoksa yanıtı yazar ve false döner.
+func (h *Handler) roomFor(w http.ResponseWriter, path, size string, off int64) bool {
+	if size == "" {
+		return true
+	}
+	n, err := strconv.ParseInt(size, 10, 64)
+	if err != nil || n < 0 {
+		writeErr(w, http.StatusBadRequest, protocol.CodeInvalidParams, "Geçersiz boyut")
+		return false
+	}
+	root, err := windows.UTF16PtrFromString(filepath.VolumeName(path) + `\`)
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, protocol.CodeInvalidParams, "Geçersiz yol")
+		return false
+	}
+	var free uint64
+	if err := windows.GetDiskFreeSpaceEx(root, &free, nil, nil); err != nil {
+		writeErr(w, http.StatusNotFound, protocol.CodeNotFound, "Sürücü yok")
+		return false
+	}
+	if n > off && uint64(n-off) > free {
+		writeErr(w, http.StatusInsufficientStorage, protocol.CodeConflict, "Diskte yer yok")
+		return false
+	}
+	return true
 }
 
 // upload (PUT) gövdeyi .rcpart dosyasına yazar; son bayt gelince boyutu

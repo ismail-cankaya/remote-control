@@ -242,3 +242,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.7.1 | Sunumda işaretçi alanı (`PointerPad`) |
 | 2026-12-23 | 1.8.0 | **Fotoğraf yedeği** bölümü (`photo_backup_page.dart`), klasör seçici (`folder_picker.dart`) |
 | 2026-12-23 | 1.8.1 | Otomatik yedek ayarı (`AutoBackupBox`), `autoBackupSyncProvider` |
+| 2026-12-23 | 1.8.2 | Yedekte videolar, sürdürme ve `BackupHistoryPage` |

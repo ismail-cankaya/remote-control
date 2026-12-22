@@ -65,6 +65,7 @@ class AppPrefs {
     this.pcAudioLow = false,
     this.presentationMinutes = 0,
     this.backupFolders = const {},
+    this.backupVideos = false,
   });
 
   final ThemeMode mode;
@@ -123,6 +124,9 @@ class AppPrefs {
   /// Fotoğraf yedeğinin bilgisayardaki klasörü (deviceId → yol, ADR-0049).
   final Map<String, String> backupFolders;
 
+  /// Yedeğe videolar da girsin.
+  final bool backupVideos;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -153,6 +157,7 @@ class AppPrefs {
     bool? pcAudioLow,
     int? presentationMinutes,
     Map<String, String>? backupFolders,
+    bool? backupVideos,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -184,6 +189,7 @@ class AppPrefs {
     pcAudioLow: pcAudioLow ?? this.pcAudioLow,
     presentationMinutes: presentationMinutes ?? this.presentationMinutes,
     backupFolders: backupFolders ?? this.backupFolders,
+    backupVideos: backupVideos ?? this.backupVideos,
   );
 
   Map<String, Object?> toJson() => {
@@ -221,6 +227,7 @@ class AppPrefs {
     'pcAudioLow': pcAudioLow,
     'presentationMinutes': presentationMinutes,
     'backupFolders': backupFolders,
+    'backupVideos': backupVideos,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -302,6 +309,7 @@ class AppPrefs {
           for (final MapEntry(:key, :value) in m.entries)
             if (key is String && value is String) key: value,
       },
+      backupVideos: json['backupVideos'] == true,
     );
   }
 

@@ -4930,13 +4930,13 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Bütün fotoğraflar yedeklendi'**
+  /// **'Hepsi yedeklendi'**
   String get backupAllDone;
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'{n} fotoğraf yedeklenmedi'**
+  /// **'{n} dosya yedeklenmedi'**
   String backupMissing(int n);
 
   /// Fotoğraf yedeği (1.8)
@@ -4960,7 +4960,7 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Seçilen {n} fotoğrafı yedekle'**
+  /// **'Seçilen {n} dosyayı yedekle'**
   String backupStartSelected(int n);
 
   /// Fotoğraf yedeği (1.8)
@@ -4978,25 +4978,25 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'{n} fotoğraf yedeklendi'**
+  /// **'{n} dosya yedeklendi'**
   String backupDone(int n);
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'{done} fotoğraf yedeklendi, {failed} fotoğraf okunamadı'**
+  /// **'{done} dosya yedeklendi, {failed} dosya yedeklenemedi'**
   String backupPartly(int done, int failed);
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Durduruldu; {n} fotoğraf yedeklendi'**
+  /// **'Durduruldu; {n} dosya yedeklendi'**
   String backupCancelled(int n);
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayara ulaşılamadı; {n} fotoğraf yedeklendi, kalanlar sonra sürer'**
+  /// **'Bilgisayara ulaşılamadı; {n} dosya yedeklendi, kalanlar sonra sürer'**
   String backupNoConnection(int n);
 
   /// Fotoğraf yedeği (1.8)
@@ -5062,7 +5062,7 @@ abstract class RcLocalizations {
   /// Otomatik fotoğraf yedeği (1.8.1)
   ///
   /// In tr, this message translates to:
-  /// **'Son yedek {when}: {n} fotoğraf'**
+  /// **'Son yedek {when}: {n} dosya'**
   String autoBackupLast(String when, int n);
 
   /// Otomatik fotoğraf yedeği (1.8.1)
@@ -5070,6 +5070,42 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{when} tarihindeki yedek bitmedi; kalanlar sonra sürer'**
   String autoBackupUnfinished(String when);
+
+  /// Fotoğraf yedeği (1.8.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda {n} fotoğraf ve video var'**
+  String backupTotalVideos(int n);
+
+  /// Fotoğraf yedeği (1.8.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Videolar da yedeklensin'**
+  String get backupVideos;
+
+  /// Fotoğraf yedeği (1.8.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarım kalan {n} dosyayı sürdür'**
+  String backupResume(int n);
+
+  /// Fotoğraf yedeği (1.8.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekleme geçmişi'**
+  String get backupHistory;
+
+  /// Fotoğraf yedeği (1.8.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayara henüz bir şey yedeklenmedi'**
+  String get backupHistoryEmpty;
+
+  /// Fotoğraf yedeği (1.8.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın'**
+  String get backupNoSpace;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

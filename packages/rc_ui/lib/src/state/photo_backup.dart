@@ -9,7 +9,7 @@ import 'app_prefs.dart';
 import 'files_providers.dart';
 import 'providers.dart';
 
-/// Telefondaki bir fotoğraf.
+/// Telefondaki bir fotoğraf ya da video.
 @immutable
 class PhotoItem {
   const PhotoItem({
@@ -17,6 +17,7 @@ class PhotoItem {
     required this.name,
     required this.taken,
     required this.done,
+    this.video = false,
   });
   final int id;
   final String name;
@@ -24,6 +25,27 @@ class PhotoItem {
 
   /// Bu bilgisayara yedeklenmiş.
   final bool done;
+  final bool video;
+}
+
+/// Telefondaki dosyaların sayımı. [pending]: başlatılıp bitmemiş yedeğin kalanı.
+typedef PhotoCounts = ({int total, int missing, int pending});
+
+/// Bilgisayara kopyalanmış bir dosya.
+@immutable
+class BackupRecord {
+  const BackupRecord({
+    required this.name,
+    required this.size,
+    required this.path,
+    required this.at,
+  });
+  final String name;
+  final int size;
+
+  /// Bilgisayardaki tam yol.
+  final String path;
+  final DateTime at;
 }
 
 /// Süren ya da son biten yedekleme.
@@ -47,7 +69,7 @@ class BackupStatus {
   final double fraction;
   final bool finished;
 
-  /// connection, unpaired, forbidden, folder, cancelled.
+  /// connection, unpaired, forbidden, folder, no_space, cancelled.
   final String? error;
 
   static BackupStatus? fromEvent(Object? e) {
@@ -81,6 +103,7 @@ class BackupStatus {
 class AutoBackupState {
   const AutoBackupState({
     required this.allFolders,
+    this.videos = false,
     this.lastAt,
     this.lastDone = 0,
     this.lastError,
@@ -88,6 +111,7 @@ class AutoBackupState {
 
   /// Kamera dışındaki klasörler de.
   final bool allFolders;
+  final bool videos;
   final DateTime? lastAt;
   final int lastDone;
 
@@ -99,17 +123,27 @@ class AutoBackupState {
 abstract interface class PhotoBackup {
   /// Fotoğrafları okuma izni.
   Future<bool> allowed();
-  Future<bool> ask();
+  Future<bool> ask({bool videos = false});
 
-  /// Listeyi yeniden okur; (toplam, bu bilgisayara yedeklenmemiş).
-  Future<(int, int)> scan(String deviceId);
+  /// Listeyi yeniden okur.
+  Future<PhotoCounts> scan(String deviceId, {required bool videos});
 
   /// Son okunan listeden bir sayfa, yeniden eskiye.
   Future<List<PhotoItem>> page(String deviceId, int offset, int limit);
-  Future<Uint8List?> thumbnail(int id);
+  Future<Uint8List?> thumbnail(int id, {required bool video});
 
-  /// [ids] null: yedeklenmemişlerin hepsi. Süren yedekleme varsa false.
-  Future<bool> start(PairedAgent agent, String folder, List<int>? ids);
+  /// Son kopyalananlar, yeniden eskiye (en çok 500).
+  Future<List<BackupRecord>> history(String deviceId);
+
+  /// [resume]: yarım kalan yedeğin kalanı. Yoksa [ids]; null: yedeklenmemişlerin hepsi. Süren
+  /// yedekleme varsa false.
+  Future<bool> start(
+    PairedAgent agent,
+    String folder, {
+    List<int>? ids,
+    required bool videos,
+    bool resume = false,
+  });
   Future<void> cancel();
 
   Future<AutoBackupState?> auto(String deviceId);
@@ -119,6 +153,7 @@ abstract interface class PhotoBackup {
     PairedAgent agent,
     String folder, {
     required bool allFolders,
+    required bool videos,
   });
   Future<void> autoOff(String deviceId);
 
@@ -136,14 +171,20 @@ class ChannelPhotoBackup implements PhotoBackup {
   Future<bool> allowed() async =>
       await _m.invokeMethod<bool>('allowed') ?? false;
   @override
-  Future<bool> ask() async => await _m.invokeMethod<bool>('ask') ?? false;
+  Future<bool> ask({bool videos = false}) async =>
+      await _m.invokeMethod<bool>('ask', {'videos': videos}) ?? false;
 
   @override
-  Future<(int, int)> scan(String deviceId) async {
+  Future<PhotoCounts> scan(String deviceId, {required bool videos}) async {
     final r = await _m.invokeMapMethod<String, Object?>('scan', {
       'deviceId': deviceId,
+      'videos': videos,
     });
-    return (r!['total']! as int, r['missing']! as int);
+    return (
+      total: r!['total']! as int,
+      missing: r['missing']! as int,
+      pending: r['pending']! as int,
+    );
   }
 
   @override
@@ -160,19 +201,44 @@ class ChannelPhotoBackup implements PhotoBackup {
           name: m['name']! as String,
           taken: DateTime.fromMillisecondsSinceEpoch(m['taken']! as int),
           done: m['done'] == true,
+          video: m['video'] == true,
         ),
     ];
   }
 
   @override
-  Future<Uint8List?> thumbnail(int id) =>
-      _m.invokeMethod<Uint8List>('thumbnail', {'id': id});
+  Future<Uint8List?> thumbnail(int id, {required bool video}) =>
+      _m.invokeMethod<Uint8List>('thumbnail', {'id': id, 'video': video});
 
   @override
-  Future<bool> start(PairedAgent agent, String folder, List<int>? ids) async =>
+  Future<List<BackupRecord>> history(String deviceId) async {
+    final r = await _m.invokeListMethod<Map<Object?, Object?>>('history', {
+      'deviceId': deviceId,
+    });
+    return [
+      for (final m in r!)
+        BackupRecord(
+          name: m['name']! as String,
+          size: m['size']! as int,
+          path: m['path']! as String,
+          at: DateTime.fromMillisecondsSinceEpoch(m['at']! as int),
+        ),
+    ];
+  }
+
+  @override
+  Future<bool> start(
+    PairedAgent agent,
+    String folder, {
+    List<int>? ids,
+    required bool videos,
+    bool resume = false,
+  }) async =>
       await _m.invokeMethod<bool>('start', {
         ...backupTargetJson(agent, folder),
         'ids': ids,
+        'videos': videos,
+        'resume': resume,
       }) ??
       false;
 
@@ -188,6 +254,7 @@ class ChannelPhotoBackup implements PhotoBackup {
     final at = m['lastAt']! as int;
     return AutoBackupState(
       allFolders: m['allFolders'] == true,
+      videos: m['videos'] == true,
       lastAt: at == 0 ? null : DateTime.fromMillisecondsSinceEpoch(at),
       lastDone: m['lastDone']! as int,
       lastError: m['lastError'] as String?,
@@ -199,9 +266,11 @@ class ChannelPhotoBackup implements PhotoBackup {
     PairedAgent agent,
     String folder, {
     required bool allFolders,
+    required bool videos,
   }) => _m.invokeMethod<String>('autoSet', {
     ...backupTargetJson(agent, folder),
     'allFolders': allFolders,
+    'videos': videos,
   });
 
   @override
@@ -257,16 +326,23 @@ final autoBackupSyncProvider = Provider<void>((ref) {
 
 /// Fotoğraf okuma izni ve sayılar; izin yoksa null.
 final photoScanProvider = FutureProvider.autoDispose
-    .family<(int, int)?, String>((ref, deviceId) async {
+    .family<PhotoCounts?, String>((ref, deviceId) async {
       final b = ref.watch(photoBackupProvider);
+      final videos = ref.watch(appPrefsProvider.select((p) => p.backupVideos));
       if (b == null || !await b.allowed()) return null;
-      return b.scan(deviceId);
+      return b.scan(deviceId, videos: videos);
     }, retry: (_, _) => null);
 
 /// Küçük resimler; ekrandan çıkan bırakılır.
 final photoThumbnailProvider = FutureProvider.autoDispose
-    .family<Uint8List?, int>(
-      (ref, id) => ref.watch(photoBackupProvider)!.thumbnail(id),
+    .family<Uint8List?, (int id, bool video)>(
+      (ref, k) => ref.watch(photoBackupProvider)!.thumbnail(k.$1, video: k.$2),
+      retry: (_, _) => null,
+    );
+
+final backupHistoryProvider = FutureProvider.autoDispose
+    .family<List<BackupRecord>, String>(
+      (ref, id) => ref.watch(photoBackupProvider)!.history(id),
       retry: (_, _) => null,
     );
 

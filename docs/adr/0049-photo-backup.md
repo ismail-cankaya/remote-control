@@ -19,6 +19,7 @@ Kullanıcı telefondaki fotoğrafların bilgisayara kopyalanmasını istiyor: ö
    - "Ev ağı", açıldığı anda bağlı olunan Wi-Fi'ın ağ geçidi ve öneki olarak saklanır. Wi-Fi adını okumak konum izni isterdi. Yedek yalnız o ağda, Wi-Fi üzerinden (VPN ve mobil veri değil), aynı alt ağdaki bilgisayara ve sabitlenmiş parmak iziyle yapılır; başka evde aynı adres aralığı olsa da token yalnız o bilgisayara gider.
    - Android'in zamanlayıcısı 30 dakikada bir ve uygulama açılınca çalıştırır; sistem durdurursa sonra kaldığı yerden sürer.
    - Bilgisayarın adresi ve token'ı, uygulama açılmadan da gerektiğinden, Android Keystore anahtarıyla şifreli bir dosyada (yedeklere girmeyen klasörde) tutulur. Eşleştirme silinince kayıt da silinir.
+8. **Videolar ve yarım kalanlar** (1.8.2): videolar yer kapladığından ayrı bir seçenektir, varsayılan kapalıdır ve izni açılınca istenir. Başlatılan yedeğin listesi telefonda saklanır; durursa **sürdür** düğmesi kalanı, dosyanın ortasından gönderir. HEAD'e `size` verilirse ajan diskte yer olup olmadığını gövde gelmeden söyler (`507`). Kopyalananlar geçmişte görünür.
 
 ## Değerlendirilen Alternatifler
 - **Var olan aktarım listesi (Dart):** uygulama kapanınca durur, otomatik yedeğe uymaz.

@@ -38,6 +38,7 @@ data class AutoBackupEntry(
     val since: Long,
     /** Kamera dışındaki klasörler de (ekran görüntüsü, indirilen…). */
     val allFolders: Boolean = false,
+    val videos: Boolean = false,
     /** Son çalışma; 0: henüz çalışmadı. */
     val lastAt: Long = 0,
     val lastDone: Int = 0,

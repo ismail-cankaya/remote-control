@@ -21,7 +21,7 @@ data class BackupProgress(
     /** Süren dosyanın gönderilen kısmı, 0–1. */
     val fraction: Double = 0.0,
     val finished: Boolean = false,
-    /** Bütün işi durduran neden: connection, unpaired, forbidden, folder, cancelled. */
+    /** Bütün işi durduran neden: connection, unpaired, forbidden, folder, no_space, cancelled. */
     val error: String? = null,
 )
 
@@ -88,8 +88,9 @@ class BackupRun(
                 try {
                     var shown = 0L
                     return up.upload(item) { sent ->
-                        if (sent - shown >= STEP || sent == item.size) {
-                            shown = sent
+                        val now = System.nanoTime() / 1_000_000
+                        if (now - shown >= STEP_MS) {
+                            shown = now
                             publish(state.copy(fraction = if (item.size == 0L) 1.0 else sent.toDouble() / item.size))
                         }
                     }
@@ -119,8 +120,9 @@ class BackupRun(
     }
 
     private companion object {
-        const val STEP = 512 * 1024L
-        val FATAL = setOf("unpaired", "forbidden", "folder")
+        /** İlerleme en çok bu aralıkla bildirilir. */
+        const val STEP_MS = 200L
+        val FATAL = setOf("unpaired", "forbidden", "folder", "no_space")
     }
 }
 

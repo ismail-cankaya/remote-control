@@ -175,6 +175,8 @@ Telefonda bilgisayarı açıp **Fotoğraf yedeği** bölümüne girin ve fotoğr
 
 Aynı bölümdeki **Ev ağında kendiliğinden yedekle**, evdeyken açıldığında bundan sonra çekilen fotoğrafları siz bir şey yapmadan kopyalar. Evden uzaktayken ve mobil veriyle çalışmaz.
 
+**Videolar da yedeklensin** videoları da ekler. Yedek yarım kaldıysa **sürdür** düğmesi kaldığı yerden devam eder. **Yedekleme geçmişi** neyin ne zaman, hangi klasöre kopyalandığını gösterir.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

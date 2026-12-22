@@ -46,29 +46,33 @@ class PhotoBackupChannel(private val activity: Activity) : MethodChannel.MethodC
             "ask" -> {
                 permission?.success(library.allowed())
                 permission = result
-                activity.requestPermissions(PhotoLibrary.PERMISSIONS, REQUEST)
+                activity.requestPermissions(PhotoLibrary.permissions(call.argument<Boolean>("videos")!!), REQUEST)
             }
             "scan" -> later(result) {
                 val device = call.argument<String>("deviceId")!!
-                val done = BackupDb.get(ctx).keys(device)
-                val all = library.photos()
+                val db = BackupDb.get(ctx)
+                val done = db.keys(device)
+                val all = library.items(call.argument<Boolean>("videos")!!)
                 photos = all
-                mapOf("total" to all.size, "missing" to all.count { it.key !in done })
+                mapOf("total" to all.size, "missing" to all.count { it.key !in done }, "pending" to db.pending(device).size)
             }
             "page" -> later(result) {
                 val done = BackupDb.get(ctx).keys(call.argument<String>("deviceId")!!)
                 photos.drop(call.argument<Int>("offset")!!).take(call.argument<Int>("limit")!!).map {
-                    mapOf("id" to it.id, "name" to it.name, "size" to it.size, "taken" to it.taken, "done" to (it.key in done))
+                    mapOf("id" to it.id, "name" to it.name, "size" to it.size, "taken" to it.taken, "done" to (it.key in done), "video" to it.video)
                 }
             }
-            "thumbnail" -> later(result) { library.thumbnail(call.argument<Number>("id")!!.toLong()) }
+            "thumbnail" -> later(result) { library.thumbnail(call.argument<Number>("id")!!.toLong(), call.argument<Boolean>("video")!!) }
+            "history" -> later(result) { BackupDb.get(ctx).history(call.argument<String>("deviceId")!!, 500) }
             "start" -> {
                 val ids = call.argument<List<Number>>("ids")?.map { it.toLong() }?.toSet()
-                result.success(Center.start(ctx, Center.Request(target(call.arguments()!!), ids)))
+                result.success(Center.start(ctx, Center.Request(target(call.arguments()!!), ids, call.argument<Boolean>("videos")!!, call.argument<Boolean>("resume")!!)))
             }
             "auto" -> later(result) { AutoBackup.state(ctx, call.argument<String>("deviceId")!!) }
             "autoSet" -> later(result) {
-                AutoBackup.set(ctx, target(call.arguments()!!), call.argument<Boolean>("allFolders")!!)
+                AutoBackup.set(
+                    ctx, target(call.arguments()!!), call.argument<Boolean>("allFolders")!!, call.argument<Boolean>("videos")!!,
+                )
             }
             "autoOff" -> later(result) { AutoBackup.off(ctx, call.argument<String>("deviceId")!!) }
             "autoSync" -> later(result) { AutoBackup.sync(ctx, call.argument<List<Map<String, Any?>>>("agents")!!.map(::target)) }

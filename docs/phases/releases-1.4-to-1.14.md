@@ -26,7 +26,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.7.1 | Ekranda işaretçi | aynı | ✅ |
 | 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ✅ |
 | 1.8.1 | Yenileri ev ağında otomatik | aynı | ✅ |
-| 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ⏳ |
+| 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ✅ |
 | 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ⏳ |
 | 1.9.1 | Biten iş bildirimi | aynı | ⏳ |
 | 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ⏳ |
@@ -94,3 +94,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 ### 1.8.1
 - [ ] Evdeyken **Ev ağında kendiliğinden yedekle** açılıyor; yeni bir fotoğraf çekip uygulamayı kapatınca en geç yarım saat içinde bilgisayara geliyor.
 - [ ] Mobil veride ya da başka Wi-Fi'da hiçbir şey gönderilmiyor.
+
+### 1.8.2
+- [ ] **Videolar da yedeklensin** açılınca videolar listeye giriyor; büyük bir video giderken Wi-Fi'ı kapatıp açınca ya da **sürdür** deyince baştan başlamıyor.
+- [ ] **Yedekleme geçmişi** kopyalananları günüyle ve bilgisayardaki yoluyla gösteriyor.

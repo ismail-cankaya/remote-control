@@ -28,7 +28,14 @@ data class BackupTarget(
 )
 
 /** Yedeklenecek fotoğraf ya da video. [taken] çekim zamanıdır (epoch ms). */
-class BackupItem(val id: Long, val name: String, val size: Long, val taken: Long, val open: () -> InputStream) {
+class BackupItem(
+    val id: Long,
+    val name: String,
+    val size: Long,
+    val taken: Long,
+    val video: Boolean = false,
+    val open: () -> InputStream,
+) {
     /** Yedeklendi kaydının anahtarı; Android'in kimliği yeniden taramada değişebilir. */
     val key: String get() = "$name|$size|$taken"
 }
@@ -88,7 +95,7 @@ class BackupUploader(
     fun upload(item: BackupItem, onProgress: (Long) -> Unit): String {
         for (n in 0..99) {
             val path = backupPath(target.folder, item, n)
-            val head = request("HEAD", path, "overwrite" to "0", "parents" to "1")
+            val head = request("HEAD", path, "overwrite" to "0", "parents" to "1", "size" to "${item.size}")
             val status = head.responseCode
             if (status == 409) {
                 val size = head.getHeaderField("Existing-Size")?.toLongOrNull()
@@ -149,6 +156,7 @@ class BackupUploader(
         401 -> throw BackupRefused("unpaired")
         403 -> throw BackupRefused("forbidden")
         404 -> throw BackupRefused("folder")
+        507 -> throw BackupRefused("no_space")
         429, 503 -> throw IOException("HTTP $status")
         else -> throw BackupRefused("refused")
     }

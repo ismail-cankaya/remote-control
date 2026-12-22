@@ -39,6 +39,18 @@ func TestBackupUploadCreatesParentsAndKeepsTime(t *testing.T) {
 	}
 }
 
+func TestUploadHeadChecksRoom(t *testing.T) {
+	e := newEnv(t, nil)
+	huge := strconv.FormatInt(1<<60, 10)
+	for _, p := range []string{filepath.Join(e.root, "v.mp4"), filepath.Join(e.root, "yeni", "v.mp4")} {
+		for size, want := range map[string]int{huge: http.StatusInsufficientStorage, "10": http.StatusOK, "-1": http.StatusBadRequest} {
+			if r := e.do("HEAD", "/files/upload", pathQ(p, "parents", "1", "size", size), nil, nil); r.StatusCode != want {
+				t.Errorf("%s size=%s: %d", p, size, r.StatusCode)
+			}
+		}
+	}
+}
+
 func TestBackupUploadParentLimits(t *testing.T) {
 	e := newEnv(t, nil)
 	for name, want := range map[string]int{

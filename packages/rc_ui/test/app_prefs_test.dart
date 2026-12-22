@@ -47,6 +47,7 @@ final _full = AppPrefs(
   pcAudioLow: true,
   presentationMinutes: 20,
   backupFolders: {'pc': r'D:\Yedek'},
+  backupVideos: true,
 );
 
 class _Reader implements AppPrefsStore {

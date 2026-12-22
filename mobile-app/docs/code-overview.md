@@ -263,3 +263,4 @@
 | 2026-12-23 | 1.6.1 | `PcAudioService.kt`: bilgisayarın sesi ön plan servisinde, bildirimden durdurulur |
 | 2026-12-23 | 1.8.0 | Fotoğraf yedeği: `agent-core/backup`, `backup/PhotoBackupService.kt`, `PhotoLibrary.kt`, `BackupDb.kt` |
 | 2026-12-23 | 1.8.1 | Ev ağında otomatik yedek: `backup/AutoBackup.kt` (JobScheduler, Keystore), `agent-core/backup/AutoBackup.kt` |
+| 2026-12-23 | 1.8.2 | Yedekte videolar, yarım kalan liste ve geçmiş (`BackupDb` v2) |

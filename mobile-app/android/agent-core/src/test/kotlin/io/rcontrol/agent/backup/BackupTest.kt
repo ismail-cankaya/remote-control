@@ -90,7 +90,7 @@ class BackupTest {
     }
 
     private fun item(name: String, data: ByteArray, at: Long = taken) =
-        BackupItem(1, name, data.size.toLong(), at) { ByteArrayInputStream(data) }
+        BackupItem(1, name, data.size.toLong(), at, false) { ByteArrayInputStream(data) }
 
     private fun run(vararg items: BackupItem, retries: List<Long> = listOf(10, 10)) =
         BackupRun(target, items.toList(), log, {}, retries).run()
@@ -130,7 +130,7 @@ class BackupTest {
         val left = AtomicInteger(2)
         hook = { x, _ -> (left.getAndDecrement() > 0).also { if (it) x.sendResponseHeaders(503, -1) } }
         assertEquals(1, run(item("a.jpg", byteArrayOf(1))).done)
-        for ((code, want) in mapOf(401 to "unpaired", 403 to "forbidden", 404 to "folder")) {
+        for ((code, want) in mapOf(401 to "unpaired", 403 to "forbidden", 404 to "folder", 507 to "no_space")) {
             hook = { x, _ -> x.sendResponseHeaders(code, -1); true }
             assertEquals(want, run(item("$code.jpg", byteArrayOf(1)), item("x.jpg", byteArrayOf(2))).error)
         }
