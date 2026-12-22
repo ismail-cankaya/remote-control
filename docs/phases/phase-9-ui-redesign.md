@@ -282,14 +282,14 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 
 **Interfaces — Produces:** `admin.settings.get` ve `.set` yanıtında `port` (int) ve `appVersion` (string); `AgentSettings.port` (`int?`), `AgentSettings.appVersion` (`String?`)
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - Go: yanıtta dinlenen gerçek port ve `version.Version`; `admin.settings.set {port: 1}` tek başına `invalid_params`
   - Dart: alanlar yoksa null; varsa PC'de Port satırı görünür
   - PC erişim bölümü: kumanda iptali, yönetici onayı yöntemi, Ctrl+Alt+Del ve gösterge gizleme; telefonda uzaktan kontrol anahtarı, izinler, ekran paylaşımı, kumanda iptali
   - "Eşleştir" Bu cihaz sayfasını açar ve eşleştirmeyi başlatır
   - Bu cihaz sayfasında yalnız durum, bağlı kumanda sayısı, eşleştirme ve "Erişim ayarları" satırı var; hiçbir anahtar yok
   - hizmete ulaşılamıyorsa erişim bölümünde bugünkü hata ve "Yeniden dene"
-- [ ] **Step 2:** FAIL → uygulama → tam Dart doğrulaması, `go vet ./...` ve `go test ./...` PASS. Commit `feat(rc_ui): erişim ayarları tek yerde`
+- [x] **Step 2:** FAIL → uygulama → tam Dart doğrulaması, `go vet ./...` ve `go test ./...` PASS. Commit `feat(rc_ui): erişim ayarları tek yerde`
 
 ### Task 12: Hakkında ve günlük dışa aktarma
 **Files:** Create `screens/settings/{about_settings,help_page}.dart`, `windows-agent/cmd/rc-service/export_logs.go`; Modify `windows-agent/cmd/rc-service/{cli,main}.go`, `desktop-app/windows/runner/flutter_window.{h,cpp}`, `screen/desktop_shell.dart`, `desktop-app/lib/desktop_shell_windows.dart`, `test/fakes.dart`; Test `windows-agent/cmd/rc-service/{cli,export_logs}_test.go`, `test/settings_about_test.dart`, `desktop-app/test/desktop_shell_windows_test.dart`
@@ -341,5 +341,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 5: onay penceresi geri tuşuyla kapanmaz (yanıtsız istek kalmasın); yeni istek gelirse eskisinin penceresi kapanır, eski kod yenisinin yerine onaylanamaz.
 - Task 7: eski panel dosyaları bu görevde silindi (masaüstü de `DevicePage` kullanıyor), Task 8 bekletilmedi. Kutuların altındaki metinler sabit kısa açıklama; "3 sürücü", "142 çalışıyor" için ek sorgu yapılmadı (Ses kutusu canlı yüzdeyi gösterir). Telefon tuşları izin yokken de açılır: düğmeler pasif ve erişilebilirlik nedeni yazılı.
 - Task 9: Kuyrukta bekleyen aktarımlar da ölçülü ağa geçilince başlamaz ("Mobil veride bekletildi"); Wi‑Fi'de yeniden bağlanınca sürer. Seçilen indirme klasörü yoksa yeniden oluşturulmaz. `flutter build apk` bu ortamda yapılamadı (Android SDK indirilemiyor); Kotlin değişikliği (`network.metered`) derlenmedi — açık iş.
+- Task 11: Windows ajanı anlık bağlı kumanda sayısını yerel kanalda bildirmiyor; PC'deki Bu cihaz sayfası eşleşmiş kumanda sayısını gösterir (telefonda bağlı sayı gösterilir).
 
 ## Gözden Geçirme

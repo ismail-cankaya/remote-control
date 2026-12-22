@@ -372,8 +372,8 @@ void main() {
       await settle(t);
       expect(
         find.text(
-          "Karşı PC'de izin kapalı. O PC'de açın: Bu cihaz → "
-          "Uzaktan Ctrl+Alt+Del'e izin ver.",
+          "Karşı PC'de izin kapalı. O PC'de açın: Ayarlar → Bu PC'ye erişim "
+          '→ Uzaktan Ctrl+Alt+Del.',
         ),
         findsOneWidget,
       );

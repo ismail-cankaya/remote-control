@@ -1,0 +1,161 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import 'fake_admin.dart';
+import 'fakes.dart' hide app;
+
+/// Ayarlar → Bu PC'ye erişim.
+void main() {
+  Future<ProviderContainer> open(
+    WidgetTester t,
+    Future<AdminGateway> Function() connect, {
+    SettingsSection section = SettingsSection.access,
+  }) async {
+    tall(t);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adminGatewayProvider.overrideWith((ref) => connect()),
+          pairedAgentStoreProvider.overrideWithValue(FakeStore()),
+          agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+          localAddressesProvider.overrideWith((ref) async => ['10.0.0.2']),
+        ],
+        child: const RcApp(home: Scaffold(body: SettingsPage(wide: true))),
+      ),
+    );
+    await settle(t);
+    final c = ProviderScope.containerOf(t.element(find.byType(SettingsPage)));
+    c.read(navProvider.notifier).openSettings(section);
+    await settle(t);
+    return c;
+  }
+
+  bool sw(WidgetTester t, String title) => t
+      .widget<SwitchRow>(
+        find.ancestor(of: find.text(title), matching: find.byType(SwitchRow)),
+      )
+      .value;
+  ElevationMethod? method(WidgetTester t) => t
+      .widget<RadioGroup<ElevationMethod>>(
+        find.byType(RadioGroup<ElevationMethod>),
+      )
+      .groupValue;
+  const hidden = 'Yönetici bağlantısında göstergeyi gizleme';
+  const sas = 'Uzaktan Ctrl+Alt+Del';
+
+  testWidgets('hizmete ulaşılamıyorsa hata ve Yeniden dene', (t) async {
+    var attempts = 0;
+    await open(t, () async {
+      if (++attempts == 1) {
+        throw const RcUnreachableException('127.0.0.1', 47801);
+      }
+      return FakeAdmin();
+    });
+    expect(
+      find.textContaining('Arka plan servisine bağlanılamadı'),
+      findsOneWidget,
+    );
+    expect(find.text('Eşleştir'), findsNothing);
+    await t.tap(find.text('Yeniden dene'));
+    await settle(t);
+    expect(attempts, 2);
+    expect(find.text('Çağrı Telefonu'), findsOneWidget);
+  });
+
+  testWidgets('kumanda iptali onay ister', (t) async {
+    final fake = FakeAdmin();
+    await open(t, () async => fake);
+    await t.tap(find.text('İptal et'));
+    await settle(t);
+    expect(fake.calls, isNot(contains('revoke c1')));
+    await t.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('İptal et'),
+      ),
+    );
+    await settle(t);
+    expect(fake.calls, contains('revoke c1'));
+    expect(find.text('Çağrı Telefonu'), findsNothing);
+    expect(find.text('Eşleşmiş kumanda yok'), findsOneWidget);
+  });
+
+  testWidgets('Eşleştir, Bu cihaz sayfasını açar ve oturumu başlatır', (
+    t,
+  ) async {
+    final fake = FakeAdmin();
+    final c = await open(t, () async => fake);
+    await t.tap(find.text('Eşleştir'));
+    await settle(t);
+    expect(c.read(navProvider).page, RcPage.thisDevice);
+    expect(fake.calls, contains('start'));
+    expect(c.read(pairingOfferProvider)?.code, '042684');
+    // Açık oturum varken yeniden basınca kod değişmez.
+    await t.tap(find.text('Eşleştir'));
+    await settle(t);
+    expect(fake.calls.where((x) => x == 'start'), hasLength(1));
+  });
+
+  testWidgets('onay yöntemi ve izinler kaydedilir', (t) async {
+    final fake = FakeAdmin();
+    await open(t, () async => fake);
+    expect(method(t), ElevationMethod.password);
+    await t.tap(find.text("PC'de onay"));
+    await settle(t);
+    expect(fake.calls, contains('elevation prompt'));
+    expect(method(t), ElevationMethod.prompt);
+    expect(sw(t, hidden), isFalse);
+    await t.tap(find.text(hidden));
+    await settle(t);
+    expect(fake.calls, contains('hidden true'));
+    expect(sw(t, hidden), isTrue);
+    expect(sw(t, sas), isFalse);
+    await t.tap(find.text(sas));
+    await settle(t);
+    expect(fake.calls, contains('sas true'));
+    expect(sw(t, sas), isTrue);
+    expect(method(t), ElevationMethod.prompt);
+  });
+
+  testWidgets('kaydedilemezse eski değer kalır, neden görünür', (t) async {
+    final fake = FakeAdmin()
+      ..setError = const RcRemoteException('internal', 'disk dolu');
+    await open(t, () async => fake);
+    for (final text in ["PC'de onay", hidden, sas]) {
+      await t.tap(find.text(text));
+      await settle(t);
+      expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
+      ScaffoldMessenger.of(t.element(find.byType(SettingsPage)))
+          .removeCurrentSnackBar();
+      await settle(t);
+    }
+    expect(method(t), ElevationMethod.password);
+    expect(sw(t, hidden), isFalse);
+    expect(sw(t, sas), isFalse);
+  });
+
+  testWidgets('ajan ayarları desteklemiyorsa yalnız kumandalar', (t) async {
+    final fake = FakeAdmin()..settings_ = null;
+    await open(t, () async => fake);
+    expect(find.text('Çağrı Telefonu'), findsOneWidget);
+    expect(find.text('Yönetici kontrolü onayı'), findsNothing);
+    expect(find.byType(Switch), findsNothing);
+  });
+
+  testWidgets('Port satırı yalnız ajan bildirirse', (t) async {
+    final fake = FakeAdmin();
+    await open(t, () async => fake, section: SettingsSection.connection);
+    expect(find.text('Port'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    fake.settings_ = const AgentSettings(
+      elevationMethod: ElevationMethod.password,
+      port: 47800,
+    );
+    await open(t, () async => fake, section: SettingsSection.connection);
+    expect(find.text('Port'), findsOneWidget);
+    expect(find.text('47800'), findsOneWidget);
+  });
+}

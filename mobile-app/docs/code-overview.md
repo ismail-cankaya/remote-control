@@ -64,7 +64,7 @@
   - `agent.status` → `{running, port, connections}` (+ başlatma hatasında `error`), `agent.setEnabled {enabled}` (`AgentPrefs.enabled` + servisi başlat/durdur), `agent.permissions` → beş izin `granted|denied` (`PermissionWatcher.read`, ajan kapalıyken de), `agent.openPermission {name}`: erişilebilirlik ayarları; tüm dosyalar (`ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION`, Android 10'da depolama izni isteği); Rahatsız Etmeyin erişimi; pil muafiyeti isteği; bildirimler (Android 13+ izin isteği, öncesinde uygulama bildirim ayarları); açılamazsa uygulama ayrıntıları.
   - Olaylar JSON `{event, data}`: `admin.pairing.*` (ajan her açıldığında yeniden bağlanır), `agent.statusChanged` (çalışma/bağlantı sayısı değişimi), `agent.permissionsChanged` (`onResume`, izin isteği sonucu, erişilebilirlik hizmeti bağlanma/kopma).
 - **Dart:** `AgentChannel implements AgentControl` (`status`, `setEnabled`, `permissions` → ad→bool, `openPermission`, `statusChanged`, `permissionsChanged`, `events`); `ChannelAdminGateway implements AdminGateway` (yalnız `admin.*` olayları; `settings()` null — yönetici onayı Windows'a özgü, ayar satırı gizli); `agentChannelProvider`, `agentControlProvider` (testlerde sahte), `mobileAdminGateway`.
-- **`AgentHeader`** — kart: "Bu telefonu uzaktan kontrole aç" anahtarı ("Açık · N bağlı cihaz" / "Kapalı"), "İzinler" girişi ("3/5 izin verildi") → `PermissionsScreen`. Durum değişince eşleşmiş liste yenilenir. Kanal hatasında satırlar boş kalır.
+- **`AgentStatusRow`** (Bu cihaz: açık mı, kaç kumanda bağlı) ve **`AgentAccessRows`** (Ayarlar → Bu telefona erişim: uzaktan kontrol anahtarı, "İzinler" → `PermissionsScreen`, ekran paylaşımı) — `agent_header.dart`; `agentStatusProvider` / `agentPermissionsProvider` kanal olaylarıyla yenilenir, kanal yoksa satırlar pasif kalır.
 - **`PermissionsScreen`** — beş satır (erişilebilirlik hizmeti, tüm dosyalara erişim, Rahatsız Etmeyin erişimi, pil kısıtlamasından muaf, bildirimler): simge, ad, açıklama; verilmişse "Verildi", değilse "Ver" → `openPermission`. `permissionsChanged` gelince yenilenir.
 
 ### QR tarama (`lib/qr_scanner_page.dart`)
@@ -222,3 +222,4 @@
 | 2026-12-22 | Faz 9 / Task 5 | eşleştirme onayı `PairingHost` ile her sayfada |
 | 2026-12-22 | Faz 9 / Task 7 | `PhoneShell` kabuğu, Ayarlar sayfası |
 | 2026-12-22 | Faz 9 / Task 9 | `network.metered` kanalı, `meteredProvider` ve `localPortProvider` override'ları |
+| 2026-12-22 | Faz 9 / Task 11 | `AgentStatusRow`, `AgentAccessRows`, `ScreenShareSettingsGroup`; ajan durumu provider olarak |

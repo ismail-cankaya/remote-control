@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../screens/this_device/admin_gateway.dart';
 import 'app_prefs.dart';
 
 /// Etkin ağ ölçülü mü (mobil veri, ölçülü Wi‑Fi)? Telefonda uygulama verir; PC'de sorulmaz.
@@ -44,7 +45,11 @@ List<String> usableAddresses(Iterable<String> all) => [
 ];
 
 /// Bu cihazdaki ajanın dinlediği port; bilinmiyorsa null (satır gösterilmez).
-final localPortProvider = FutureProvider.autoDispose<int?>(
-  (ref) async => null,
-  retry: (_, _) => null,
-);
+/// PC'de hizmetin bildirdiği değer; telefonda uygulama verir.
+final localPortProvider = FutureProvider.autoDispose<int?>((ref) async {
+  try {
+    return (await ref.watch(agentSettingsProvider.future))?.port;
+  } catch (_) {
+    return null;
+  }
+}, retry: (_, _) => null);

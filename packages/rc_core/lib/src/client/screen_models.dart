@@ -188,6 +188,8 @@ class AgentSettings {
     this.allowHiddenIndicator = false,
     this.allowSas = false,
     this.deviceId,
+    this.port,
+    this.appVersion,
   });
   final ElevationMethod elevationMethod;
 
@@ -201,6 +203,10 @@ class AgentSettings {
   /// Bu ajanın kimliği; eski ajanda null.
   final String? deviceId;
 
+  /// Dinlenen dış kanal portu ve ajanın sürümü; 0.9.0 öncesi ajanda null.
+  final int? port;
+  final String? appVersion;
+
   factory AgentSettings.fromJson(Object? json) {
     final m = asObject(json, 'admin.settings');
     return AgentSettings(
@@ -209,6 +215,14 @@ class AgentSettings {
       allowSas: m['allowSas'] == true,
       deviceId: switch (m['deviceId']) {
         final String id when id.isNotEmpty => id,
+        _ => null,
+      },
+      port: switch (m['port']) {
+        final int p when p > 0 && p < 65536 => p,
+        _ => null,
+      },
+      appVersion: switch (m['appVersion']) {
+        final String v when v.isNotEmpty => v,
         _ => null,
       },
     );

@@ -191,10 +191,52 @@ void main() {
     expect(find.text('Yeniden bağlan'), findsOneWidget);
   });
 
-  testWidgets('Bu cihaz: ajan anahtarı, izin girişi, eşleşmiş kumandalar', (
-    t,
-  ) async {
-    final agent = _Agent();
+  testWidgets(
+    'Bu cihaz: durum ve eşleştirme; anahtar ve izinler erişim ayarlarında',
+    (t) async {
+      final agent = _Agent();
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            pairedAgentStoreProvider.overrideWithValue(_Store()),
+            agentDiscoveryProvider.overrideWithValue(_Discovery()),
+            agentControlProvider.overrideWithValue(agent),
+            adminGatewayProvider.overrideWith((ref) async => _Admin()),
+          ],
+          child: const RcMobileApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Bu cihaz'),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('Açık · 1 bağlı cihaz'), findsOneWidget);
+      expect(find.text('Yeni cihaz eşleştir'), findsOneWidget);
+      expect(find.byType(Switch), findsNothing);
+
+      await t.tap(find.text('Erişim ayarları'));
+      await t.pumpAndSettle();
+      expect(find.text('Bu telefonu uzaktan kontrole aç'), findsOneWidget);
+      expect(find.text('Açık · 1 bağlı cihaz'), findsOneWidget);
+      expect(find.text('3/5 izin verildi'), findsOneWidget);
+      await t.tap(find.byType(Switch).first);
+      await t.pumpAndSettle();
+      expect(agent.enabled, isFalse);
+      expect(find.text('Kapalı'), findsOneWidget);
+      // PC'ye özgü satırlar yok.
+      expect(find.text('Yönetici kontrolü onayı'), findsNothing);
+
+      await t.tap(find.text('İzinler'));
+      await t.pumpAndSettle();
+      expect(find.text('Rahatsız Etmeyin erişimi'), findsOneWidget);
+    },
+  );
+
+  Future<void> openAccess(WidgetTester t, _Agent agent) async {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -214,56 +256,26 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Bu telefonu uzaktan kontrole aç'), findsOneWidget);
-    expect(find.text('Açık · 1 bağlı cihaz'), findsOneWidget);
-    expect(find.text('İzinler'), findsOneWidget);
-    expect(find.text('3/5 izin verildi'), findsOneWidget);
-    expect(find.text('Yeni cihaz eşleştir'), findsOneWidget);
-
-    await t.tap(find.byType(Switch).first);
-    await t.pumpAndSettle();
-    expect(agent.enabled, isFalse);
-    expect(find.text('Kapalı'), findsOneWidget);
-
-    await t.tap(find.text('İzinler'));
-    await t.pumpAndSettle();
-    expect(find.text('Rahatsız Etmeyin erişimi'), findsOneWidget);
-  });
-
-  Future<void> openThisDevice(WidgetTester t, _Agent agent) async {
-    await t.pumpWidget(
-      ProviderScope(
-        overrides: [
-          pairedAgentStoreProvider.overrideWithValue(_Store()),
-          agentDiscoveryProvider.overrideWithValue(_Discovery()),
-          agentControlProvider.overrideWithValue(agent),
-          adminGatewayProvider.overrideWith((ref) async => _Admin()),
-        ],
-        child: const RcMobileApp(),
-      ),
-    );
-    await t.pumpAndSettle();
-    await t.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Bu cihaz'),
-      ),
-    );
+    await t.tap(find.text('Erişim ayarları'));
     await t.pumpAndSettle();
   }
 
-  SwitchListTile tile(WidgetTester t, String title) => t.widget(
-    find.ancestor(of: find.text(title), matching: find.byType(SwitchListTile)),
+  SwitchRow tile(WidgetTester t, String title) => t.widget(
+    find.ancestor(of: find.text(title), matching: find.byType(SwitchRow)),
   );
 
   testWidgets('ekran paylaşımı ayarları varsayılan kapalı ve değişir', (
     t,
   ) async {
     final agent = _Agent();
-    await openThisDevice(t, agent);
+    await openAccess(t, agent);
     const keep = 'Ekran paylaşımını açık tut';
     const auto = 'Ekran kaydı onayını otomatik ver';
-    await t.scrollUntilVisible(find.text(auto), 200);
+    await t.scrollUntilVisible(
+      find.text(auto),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(tile(t, keep).value, isFalse);
     expect(tile(t, auto).value, isFalse);
     await t.tap(find.text(keep));
@@ -279,9 +291,13 @@ void main() {
   testWidgets('ekran paylaşımı ayarı kaydedilemezse geri döner', (t) async {
     final agent = _Agent()
       ..failSave = const RcRemoteException('internal', 'disk dolu');
-    await openThisDevice(t, agent);
+    await openAccess(t, agent);
     const keep = 'Ekran paylaşımını açık tut';
-    await t.scrollUntilVisible(find.text(keep), 200);
+    await t.scrollUntilVisible(
+      find.text(keep),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await t.tap(find.text(keep));
     await t.pumpAndSettle();
     expect(tile(t, keep).value, isFalse);
@@ -290,9 +306,13 @@ void main() {
 
   testWidgets('erişilebilirlik kapalıyken otomatik onay devre dışı', (t) async {
     final agent = _Agent()..accessibility = false;
-    await openThisDevice(t, agent);
+    await openAccess(t, agent);
     const auto = 'Ekran kaydı onayını otomatik ver';
-    await t.scrollUntilVisible(find.text(auto), 200);
+    await t.scrollUntilVisible(
+      find.text(auto),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(tile(t, auto).onChanged, isNull);
     expect(find.text('Erişilebilirlik izni kapalı'), findsOneWidget);
     expect(tile(t, 'Ekran paylaşımını açık tut').onChanged, isNotNull);

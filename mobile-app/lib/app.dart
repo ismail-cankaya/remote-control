@@ -17,7 +17,7 @@ final mobileOverrides = [
   ),
   // Uzaktan kontrol kapalıyken port dinlenmez.
   localPortProvider.overrideWith((ref) async {
-    final s = await ref.watch(agentControlProvider).status();
+    final s = await ref.watch(agentStatusProvider.future);
     return s.running && s.port > 0 ? s.port : null;
   }),
 ];
@@ -31,8 +31,11 @@ class RcMobileApp extends StatelessWidget {
   Widget build(BuildContext context) => const RcApp(
     home: PhoneShell(
       qrScanner: scanPairingQr,
-      thisDevice: ThisDeviceScreen(header: AgentHeader()),
-      settings: SettingsPage(wide: false),
+      thisDevice: ThisDeviceScreen(status: AgentStatusRow()),
+      settings: SettingsPage(
+        wide: false,
+        access: AccessSettings(header: AgentAccessRows()),
+      ),
     ),
   );
 }

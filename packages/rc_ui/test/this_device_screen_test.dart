@@ -6,14 +6,16 @@ import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'fake_admin.dart';
+import 'fakes.dart' hide app;
 
 Widget app({required Future<AdminGateway> Function() connect}) => ProviderScope(
-  overrides: [adminGatewayProvider.overrideWith((ref) => connect())],
-  child: MaterialApp(
-    locale: const Locale('tr'),
-    localizationsDelegates: RcLocalizations.localizationsDelegates,
-    supportedLocales: RcLocalizations.supportedLocales,
-    home: const PairingHost(child: Scaffold(body: ThisDeviceScreen())),
+  overrides: [
+    adminGatewayProvider.overrideWith((ref) => connect()),
+    pairedAgentStoreProvider.overrideWithValue(FakeStore()),
+    agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+  ],
+  child: const RcApp(
+    home: PairingHost(child: Scaffold(body: ThisDeviceScreen())),
   ),
 );
 
@@ -119,142 +121,22 @@ void main() {
     expect(find.text('Eşleştirme tamamlanamadı'), findsOneWidget);
   });
 
-  testWidgets('revoke asks confirmation then calls revoke', (t) async {
-    final fake = FakeAdmin();
-    await t.pumpWidget(app(connect: () async => fake));
+  testWidgets('yalnız durum, eşleştirme ve erişim ayarları; anahtar yok', (
+    t,
+  ) async {
+    await t.pumpWidget(app(connect: () async => FakeAdmin()));
     await t.pumpAndSettle();
-    expect(find.text('Çağrı Telefonu'), findsOneWidget);
-    await t.tap(find.text('İptal et'));
-    await t.pumpAndSettle();
-    expect(fake.calls, isNot(contains('revoke c1')));
-    await t.tap(
-      find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.text('İptal et'),
-      ),
-    );
-    await t.pumpAndSettle();
-    expect(fake.calls, contains('revoke c1'));
-    expect(find.text('Çağrı Telefonu'), findsNothing);
-  });
-
-  testWidgets('elevation method shown and changed', (t) async {
-    final fake = FakeAdmin();
-    await t.pumpWidget(app(connect: () async => fake));
-    await t.pumpAndSettle();
-    expect(find.text('Yönetici kontrolü onayı'), findsOneWidget);
-    final pw = find.widgetWithText(
-      RadioListTile<ElevationMethod>,
-      'Windows parolası',
-    );
-    final pr = find.widgetWithText(
-      RadioListTile<ElevationMethod>,
-      "PC'de onay",
-    );
-    expect(pw, findsOneWidget);
-    expect(pr, findsOneWidget);
-    expect(
-      t
-          .widget<RadioGroup<ElevationMethod>>(
-            find.byType(RadioGroup<ElevationMethod>),
-          )
-          .groupValue,
-      ElevationMethod.password,
-    );
-    await t.tap(pr);
-    await t.pumpAndSettle();
-    expect(fake.calls, contains('elevation prompt'));
-    expect(
-      t
-          .widget<RadioGroup<ElevationMethod>>(
-            find.byType(RadioGroup<ElevationMethod>),
-          )
-          .groupValue,
-      ElevationMethod.prompt,
-    );
-  });
-
-  testWidgets('elevation method reverts on error', (t) async {
-    final fake = FakeAdmin()
-      ..setError = const RcRemoteException('internal', 'disk dolu');
-    await t.pumpWidget(app(connect: () async => fake));
-    await t.pumpAndSettle();
-    await t.tap(find.text("PC'de onay"));
-    await t.pumpAndSettle();
-    expect(
-      t
-          .widget<RadioGroup<ElevationMethod>>(
-            find.byType(RadioGroup<ElevationMethod>),
-          )
-          .groupValue,
-      ElevationMethod.password,
-    );
-    expect(find.byType(SnackBar), findsOneWidget);
-  });
-
-  testWidgets('hidden when gateway returns null', (t) async {
-    final fake = FakeAdmin()..settings_ = null;
-    await t.pumpWidget(app(connect: () async => fake));
-    await t.pumpAndSettle();
-    expect(find.text('Yönetici kontrolü onayı'), findsNothing);
+    expect(find.text('Arka plan hizmeti çalışıyor'), findsOneWidget);
+    expect(find.text('1 eşleşmiş kumanda'), findsOneWidget);
+    expect(find.byType(Switch), findsNothing);
     expect(find.byType(RadioGroup<ElevationMethod>), findsNothing);
-    expect(find.byType(SwitchListTile), findsNothing);
-  });
-
-  testWidgets('hidden indicator permission defaults off and toggles', (
-    t,
-  ) async {
-    final fake = FakeAdmin();
-    await t.pumpWidget(app(connect: () async => fake));
+    expect(find.text('İptal et'), findsNothing);
+    await t.tap(find.text('Erişim ayarları'));
     await t.pumpAndSettle();
-    final sw = find.widgetWithText(
-      SwitchListTile,
-      'Yönetici bağlantısında göstergeyi gizlemeye izin ver',
-    );
-    expect(sw, findsOneWidget);
-    expect(t.widget<SwitchListTile>(sw).value, isFalse);
-    await t.tap(sw);
-    await t.pumpAndSettle();
-    expect(fake.calls, contains('hidden true'));
-    expect(t.widget<SwitchListTile>(sw).value, isTrue);
-  });
-
-  testWidgets('hidden indicator permission reverts on error', (t) async {
-    final fake = FakeAdmin()
-      ..setError = const RcRemoteException('internal', 'disk dolu');
-    await t.pumpWidget(app(connect: () async => fake));
-    await t.pumpAndSettle();
-    final sw = find.widgetWithText(
-      SwitchListTile,
-      'Yönetici bağlantısında göstergeyi gizlemeye izin ver',
-    );
-    await t.tap(sw);
-    await t.pumpAndSettle();
-    expect(t.widget<SwitchListTile>(sw).value, isFalse);
-    expect(find.byType(SnackBar), findsOneWidget);
-  });
-
-  testWidgets('uzaktan Ctrl+Alt+Del izni kapalı başlar ve kaydedilir', (
-    t,
-  ) async {
-    final fake = FakeAdmin();
-    await t.pumpWidget(app(connect: () async => fake));
-    await t.pumpAndSettle();
-    final sw = find.widgetWithText(
-      SwitchListTile,
-      "Uzaktan Ctrl+Alt+Del'e izin ver",
-    );
-    await t.ensureVisible(sw);
-    await t.pumpAndSettle();
-    expect(t.widget<SwitchListTile>(sw).value, isFalse);
-    await t.tap(sw);
-    await t.pumpAndSettle();
-    expect(fake.calls, contains('sas true'));
-    expect(t.widget<SwitchListTile>(sw).value, isTrue);
-    fake.setError = const RcRemoteException('internal', 'disk dolu');
-    await t.tap(sw);
-    await t.pumpAndSettle();
-    expect(t.widget<SwitchListTile>(sw).value, isTrue);
-    expect(find.byType(SnackBar), findsOneWidget);
+    final nav = ProviderScope.containerOf(
+      t.element(find.byType(ThisDeviceScreen)),
+    ).read(navProvider);
+    expect(nav.page, RcPage.settings);
+    expect(nav.settings, SettingsSection.access);
   });
 }

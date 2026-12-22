@@ -167,3 +167,4 @@
 | 2026-12-21 | Faz 7 / Task 8 sonrası + inceleme | `PairedAgent.altAddresses`/`addresses`/`withPrimary`/`mergeAddresses` (çoklu adres). `RcConnection.connect(keepAlive:)` — `WebSocket.pingInterval` varsayılan 10 sn; pong gelmezse kanal kapanır, sessiz kopma fark edilir (`connection_test` veriyi yutan TCP aracıyla; birlikte çalışma testi ajanların pong verdiğini doğrular) |
 | 2026-12-22 | Faz 8 / Task 3 | `ScreenClient.sendSas`, `AgentSettings.allowSas`/`deviceId`, `AdminClient.setAllowSas` |
 | 2026-12-22 | Faz 9 / Task 3 | `PairedAgent.platform`, `osVersion`, `customName`, `displayName`, `withoutAddress`; eski kayıtlar okunur |
+| 2026-12-22 | Faz 9 / Task 11 | `AgentSettings.port`, `appVersion` (0.9.0 öncesi ajanda null) |

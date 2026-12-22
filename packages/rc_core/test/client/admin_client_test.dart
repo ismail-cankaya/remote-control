@@ -44,6 +44,8 @@ void main() {
             'allowHiddenIndicator': m.params['allowHiddenIndicator'] ?? false,
             'allowSas': m.params['allowSas'] ?? false,
             'deviceId': 'pc-1',
+            'port': 47800,
+            'appVersion': '0.9.0',
           },
           _ => <String, Object?>{},
         };
@@ -118,9 +120,13 @@ void main() {
     final old = await a.settings(); // 0.8.0 öncesi ajan: alanlar yok
     expect(old.allowSas, isFalse);
     expect(old.deviceId, isNull);
+    expect(old.port, isNull);
+    expect(old.appVersion, isNull);
     final s = await a.setAllowSas(true);
     expect(s.allowSas, isTrue);
     expect(s.deviceId, 'pc-1');
+    expect(s.port, 47800);
+    expect(s.appVersion, '0.9.0');
     expect(calls.last, 'admin.settings.set {allowSas: true}');
     await a.close();
   });

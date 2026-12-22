@@ -388,7 +388,7 @@ abstract class RcLocalizations {
   /// Eşleşmiş kumanda yokken
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayara eşleşmiş cihaz yok'**
+  /// **'Eşleşmiş kumanda yok'**
   String get noPairedClients;
 
   /// Eşleştirme oturumu süresi bitti
@@ -1948,7 +1948,7 @@ abstract class RcLocalizations {
   /// No description provided for @errSasNotAllowed.
   ///
   /// In tr, this message translates to:
-  /// **'Karşı PC\'de izin kapalı. O PC\'de açın: Bu cihaz → Uzaktan Ctrl+Alt+Del\'e izin ver.'**
+  /// **'Karşı PC\'de izin kapalı. O PC\'de açın: Ayarlar → Bu PC\'ye erişim → Uzaktan Ctrl+Alt+Del.'**
   String get errSasNotAllowed;
 
   /// No description provided for @errSasUnsupported.
@@ -1960,13 +1960,13 @@ abstract class RcLocalizations {
   /// No description provided for @allowSas.
   ///
   /// In tr, this message translates to:
-  /// **'Uzaktan Ctrl+Alt+Del\'e izin ver'**
+  /// **'Uzaktan Ctrl+Alt+Del'**
   String get allowSas;
 
   /// No description provided for @allowSasHint.
   ///
   /// In tr, this message translates to:
-  /// **'Açıksa başka bir PC\'den yönetirken \"Ctrl+Alt+Del gönder\" çalışır. Bunun için bu PC\'nin Windows ilkesi (SoftwareSASGeneration) değiştirilir; kapatınca eski haline döner.'**
+  /// **'Başka bir PC\'den gönderilebilir. Windows ilkesini değiştirir; kapatınca geri alınır'**
   String get allowSasHint;
 
   /// No description provided for @screenSelf.
@@ -2008,7 +2008,7 @@ abstract class RcLocalizations {
   /// screen.start indicator_not_allowed
   ///
   /// In tr, this message translates to:
-  /// **'PC göstergeyi gizlemeye izin vermiyor. PC\'de \"Bu cihaz\" ekranından izin verilebilir.'**
+  /// **'PC göstergeyi gizlemeye izin vermiyor. PC\'de Ayarlar → Bu PC\'ye erişim bölümünden izin verilebilir.'**
   String get screenErrIndicatorNotAllowed;
 
   /// Yönetici bağlantısı onaylandı, gösterge kapandı
@@ -2020,13 +2020,13 @@ abstract class RcLocalizations {
   /// Bu cihaz: ADR-0029 izin anahtarı
   ///
   /// In tr, this message translates to:
-  /// **'Yönetici bağlantısında göstergeyi gizlemeye izin ver'**
+  /// **'Yönetici bağlantısında göstergeyi gizleme'**
   String get allowHiddenIndicator;
 
   /// İzin anahtarı açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Açıksa telefondan \"Yönetici olarak bağlan\" ile, onay verildikten sonra \"ekran izleniyor\" göstergesi gösterilmez. Her bağlantı günlüğe yazılır.'**
+  /// **'\"Ekran izleniyor\" göstergesi gizlenebilir; her bağlantı günlüğe yazılır'**
   String get allowHiddenIndicatorHint;
 
   /// Bu cihaz (telefon): ekran paylaşımı kartı başlığı
@@ -2862,6 +2862,66 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yeniden kullanmak için eşleştirmen gerekir'**
   String get removeDeviceSubtitle;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş kumandalar'**
+  String get pairedControllers;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kumanda'**
+  String get newController;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'QR kodu ya da 6 haneli kodla'**
+  String get newControllerHint;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: erişimi iptal et'**
+  String revokeFor(String name);
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelişmiş izinler'**
+  String get advancedPermissions;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Erişim ayarları'**
+  String get accessSettings;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Kumandalar, yönetici onayı, gelişmiş izinler'**
+  String get accessSettingsPcHint;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka plan hizmeti çalışıyor'**
+  String get serviceRunning;
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} eşleşmiş kumanda'**
+  String pairedCount(int count);
+
+  /// Bu cihaza erişim
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan kontrol'**
+  String get remoteControlSection;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

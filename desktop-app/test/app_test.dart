@@ -159,7 +159,7 @@ void main() {
     },
   );
 
-  testWidgets('Bu cihaz ekranında yönetici onayı yöntemi değiştirilir', (
+  testWidgets('erişim ayarlarında yönetici onayı yöntemi değiştirilir', (
     t,
   ) async {
     _wide(t);
@@ -176,6 +176,8 @@ void main() {
     );
     await t.pumpAndSettle();
     await t.tap(_menu('Bu cihaz'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Erişim ayarları'));
     await t.pumpAndSettle();
     expect(find.text('Yönetici kontrolü onayı'), findsOneWidget);
     await t.tap(find.text("PC'de onay"));

@@ -12,6 +12,7 @@ import (
 	"github.com/coder/websocket"
 
 	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/version"
 )
 
 const adminToken = "test-admin-token-0123456789abcdefghijklmnopq"
@@ -274,6 +275,29 @@ func TestAdminSettingsRoundTrip(t *testing.T) {
 	}
 	if fs.method != "prompt" {
 		t.Fatal("kaydedilmedi")
+	}
+}
+
+// Hakkında ve Bağlantı ayarları dinlenen gerçek portu ve ajan sürümünü gösterir (Faz 9).
+func TestAdminSettingsPortAndVersion(t *testing.T) {
+	a := newAdminEnv(t)
+	a.admin.d.Port = 51234
+	a.admin.d.Settings = &fakeSettings{method: "password"}
+	c, err := a.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range []map[string]any{
+		resultOf(t, c.call("admin.settings.get", map[string]any{})),
+		resultOf(t, c.call("admin.settings.set", map[string]any{"allowSas": true})),
+	} {
+		if r["port"] != float64(51234) || r["appVersion"] != version.Version {
+			t.Errorf("yanıt = %v", r)
+		}
+	}
+	// Port yalnız gösterilir; tek başına gönderilirse boş istektir.
+	if e := errorOf(t, c.call("admin.settings.set", map[string]any{"port": 1})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("port = %s", e.Code)
 	}
 }
 

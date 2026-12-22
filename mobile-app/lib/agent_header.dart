@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
@@ -8,112 +6,99 @@ import 'agent_channel_gateway.dart';
 import 'permissions_screen.dart';
 import 'screen_share_settings.dart';
 
-/// "Bu cihaz" ekranının telefondaki başı: ajan aç/kapa, "İzinler" girişi ve altında ekran
-/// paylaşımı ayarları.
-/// Ajan durumu değişince eşleşmiş kumanda listesi de yenilenir.
-class AgentHeader extends ConsumerStatefulWidget {
-  const AgentHeader({super.key});
+/// Telefondaki ajanın durumu; değişince kendini ve eşleşmiş kumandaları yeniler.
+/// Kanal yoksa (ör. Android dışı test ortamı) değer gelmez; satırlar pasif kalır.
+final agentStatusProvider = FutureProvider.autoDispose<AgentStatus>((ref) {
+  final a = ref.watch(agentControlProvider);
+  final sub = a.statusChanged.listen((_) {
+    ref.invalidateSelf();
+    ref.invalidate(pairedClientsProvider);
+  });
+  ref.onDispose(sub.cancel);
+  return a.status();
+}, retry: (_, _) => null);
+
+/// Ajanın izinleri (ad → verildi mi); izin ekranından dönünce yenilenir.
+final agentPermissionsProvider = FutureProvider.autoDispose<Map<String, bool>>((
+  ref,
+) {
+  final a = ref.watch(agentControlProvider);
+  final sub = a.permissionsChanged.listen((_) => ref.invalidateSelf());
+  ref.onDispose(sub.cancel);
+  return a.permissions();
+}, retry: (_, _) => null);
+
+String _statusText(RcLocalizations l10n, AgentStatus s) =>
+    s.running ? l10n.agentRunning(s.connections) : l10n.agentStopped;
+
+/// "Bu cihaz" sayfasındaki durum satırı: uzaktan kontrol açık mı, kaç kumanda bağlı.
+class AgentStatusRow extends ConsumerWidget {
+  const AgentStatusRow({super.key});
+
   @override
-  ConsumerState<AgentHeader> createState() => _AgentHeaderState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final s = ref.watch(agentStatusProvider).value;
+    return SettingRow(
+      leading: IconTileBox(
+        s?.running ?? false ? Icons.check : Icons.power_settings_new,
+        active: s?.running ?? false,
+      ),
+      title: l10n.remoteControlSection,
+      subtitle: s == null ? null : _statusText(l10n, s),
+    );
+  }
 }
 
-class _AgentHeaderState extends ConsumerState<AgentHeader> {
-  AgentStatus? _status;
-  Map<String, bool>? _perms;
-  final _subs = <StreamSubscription<void>>[];
+/// Ayarlar → Bu telefona erişim'in telefona özgü satırları: uzaktan kontrol anahtarı, izinler
+/// ve ekran paylaşımı.
+class AgentAccessRows extends ConsumerWidget {
+  const AgentAccessRows({super.key});
 
   @override
-  void initState() {
-    super.initState();
-    final a = ref.read(agentControlProvider);
-    _subs
-      ..add(
-        a.statusChanged.listen((_) {
-          _loadStatus();
-          ref.invalidate(pairedClientsProvider);
-        }),
-      )
-      ..add(a.permissionsChanged.listen((_) => _loadPerms()));
-    _loadStatus();
-    _loadPerms();
-  }
-
-  @override
-  void dispose() {
-    for (final s in _subs) {
-      s.cancel();
-    }
-    super.dispose();
-  }
-
-  // Kanal yoksa (ör. Android dışı test ortamı) satırlar boş kalır; ekran çökmez.
-  Future<void> _loadStatus() async {
-    try {
-      final s = await ref.read(agentControlProvider).status();
-      if (mounted) setState(() => _status = s);
-    } catch (_) {}
-  }
-
-  Future<void> _loadPerms() async {
-    try {
-      final p = await ref.read(agentControlProvider).permissions();
-      if (mounted) setState(() => _perms = p);
-    } catch (_) {}
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    final s = _status;
-    final perms = _perms;
-    final card = Card(
-      child: Column(
-        children: [
-          SwitchListTile(
-            secondary: const Icon(Icons.phonelink_ring),
-            title: Text(l10n.agentSwitchTitle),
-            subtitle: Text(
-              s == null
-                  ? ''
-                  : s.running
-                  ? l10n.agentRunning(s.connections)
-                  : l10n.agentStopped,
-            ),
-            value: s?.running ?? false,
-            onChanged: s == null
-                ? null
-                : (v) async {
-                    await ref.read(agentControlProvider).setEnabled(v);
-                    await _loadStatus();
-                  },
-          ),
-          const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.verified_user),
-            title: Text(l10n.permissionsTitle),
-            subtitle: perms == null
-                ? null
-                : Text(
-                    l10n.permissionsEntrySubtitle(
-                      perms.values.where((g) => g).length,
-                      perms.length,
-                    ),
-                  ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const PermissionsScreen(),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    final s = ref.watch(agentStatusProvider).value;
+    final perms = ref.watch(agentPermissionsProvider).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        card,
-        ScreenShareSettingsCard(
+        SettingsGroup(
+          title: l10n.remoteControlSection,
+          children: [
+            SwitchRow(
+              title: l10n.agentSwitchTitle,
+              subtitle: s == null ? null : _statusText(l10n, s),
+              value: s?.running ?? false,
+              onChanged: s == null
+                  ? null
+                  : (v) async {
+                      final container = ProviderScope.containerOf(context);
+                      await saveSetting(
+                        context,
+                        () =>
+                            container.read(agentControlProvider).setEnabled(v),
+                      );
+                      container.invalidate(agentStatusProvider);
+                    },
+            ),
+            NavRow(
+              title: l10n.permissionsTitle,
+              subtitle: perms == null
+                  ? null
+                  : l10n.permissionsEntrySubtitle(
+                      perms.values.where((g) => g).length,
+                      perms.length,
+                    ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PermissionsScreen(),
+                ),
+              ),
+            ),
+          ],
+        ),
+        ScreenShareSettingsGroup(
           accessibility: perms?['accessibility'] ?? false,
         ),
       ],

@@ -4,22 +4,22 @@ import 'package:rc_ui/rc_ui.dart';
 
 import 'agent_channel_gateway.dart';
 
-/// "Bu cihaz"da ekran paylaşımı ayarları (ADR-0030 §1, ADR-0031): "açık tut" ve "onayı
+/// Ayarlar → Bu telefona erişim'de ekran paylaşımı ayarları (ADR-0030 §1, ADR-0031): "açık tut" ve "onayı
 /// otomatik ver". İkincisi erişilebilirlik izni ister; izin kapalıyken devre dışıdır.
 /// Kaydedilemeyen değer geri döner ve nedeni gösterilir.
-class ScreenShareSettingsCard extends ConsumerStatefulWidget {
-  const ScreenShareSettingsCard({required this.accessibility, super.key});
+class ScreenShareSettingsGroup extends ConsumerStatefulWidget {
+  const ScreenShareSettingsGroup({required this.accessibility, super.key});
 
   /// Erişilebilirlik hizmeti açık mı.
   final bool accessibility;
 
   @override
-  ConsumerState<ScreenShareSettingsCard> createState() =>
-      _ScreenShareSettingsCardState();
+  ConsumerState<ScreenShareSettingsGroup> createState() =>
+      _ScreenShareSettingsGroupState();
 }
 
-class _ScreenShareSettingsCardState
-    extends ConsumerState<ScreenShareSettingsCard> {
+class _ScreenShareSettingsGroupState
+    extends ConsumerState<ScreenShareSettingsGroup> {
   ScreenShareSettings? _s;
 
   @override
@@ -71,43 +71,26 @@ class _ScreenShareSettingsCardState
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final s = _s;
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.screen_share),
-            title: Text(l10n.screenShareSection),
-          ),
-          SwitchListTile(
-            title: Text(l10n.keepSharing),
-            subtitle: Text(l10n.keepSharingHint),
-            value: s?.keepSharing ?? false,
-            onChanged: s == null ? null : (v) => _save(keepSharing: v),
-          ),
-          SwitchListTile(
-            title: Text(l10n.autoConsent),
-            subtitle: widget.accessibility
-                ? Text(l10n.autoConsentHint)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.autoConsentHint),
-                      Text(
-                        l10n.autoConsentNeedsAccessibility,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ],
-                  ),
-            value: s?.autoConsent ?? false,
-            onChanged: s == null || !widget.accessibility
-                ? null
-                : (v) => _save(autoConsent: v),
-          ),
-        ],
-      ),
+    return SettingsGroup(
+      title: l10n.screenShareSection,
+      children: [
+        SwitchRow(
+          title: l10n.keepSharing,
+          subtitle: l10n.keepSharingHint,
+          value: s?.keepSharing ?? false,
+          onChanged: s == null ? null : (v) => _save(keepSharing: v),
+        ),
+        SwitchRow(
+          title: l10n.autoConsent,
+          subtitle: widget.accessibility
+              ? l10n.autoConsentHint
+              : l10n.autoConsentNeedsAccessibility,
+          value: s?.autoConsent ?? false,
+          onChanged: s == null || !widget.accessibility
+              ? null
+              : (v) => _save(autoConsent: v),
+        ),
+      ],
     );
   }
 }

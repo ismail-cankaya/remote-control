@@ -39,3 +39,31 @@ final pairedClientsProvider = FutureProvider.autoDispose<List<PairedClient>>(
   (ref) async => (await ref.watch(adminGatewayProvider.future)).listDevices(),
   retry: (_, _) => null,
 );
+
+/// Bu PC'deki ajanın ayarları. Null: ajan desteklemiyor (telefon ya da eski ajan) veya ayar
+/// okunamadı; ilgili satırlar gösterilmez.
+class AgentSettingsNotifier extends AsyncNotifier<AgentSettings?> {
+  @override
+  Future<AgentSettings?> build() async {
+    final gw = await ref.watch(adminGatewayProvider.future);
+    try {
+      return await gw.settings();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Ajan kaydederse yeni değeri yayar; kaydedemezse hatayı fırlatır, eski değer kalır.
+  Future<void> save(
+    Future<AgentSettings> Function(AdminGateway gw) change,
+  ) async {
+    final next = await change(await ref.read(adminGatewayProvider.future));
+    if (ref.mounted) state = AsyncData(next);
+  }
+}
+
+final agentSettingsProvider =
+    AsyncNotifierProvider.autoDispose<AgentSettingsNotifier, AgentSettings?>(
+      AgentSettingsNotifier.new,
+      retry: (_, _) => null,
+    );
