@@ -159,7 +159,7 @@
 ### `agent-core` — Bluetooth girişi (`io.rcontrol.agent.btinput`, Faz 14)
 
 - `HidMachine(port)`: Android'siz durum makinesi. Sıra: Bluetooth var mı → izin → açık mı → profil (5 sn yanıt yoksa `unsupported`) → kayıt (5 sn, yoksa `failed`) → `ready` → `connecting` (20 sn) → `connected`. Beklenmeyen kayıt silinmesi bir kez yeniden denenir.
-- Girdi yalnız kullanıcının seçtiği bilgisayara gider. Kendiliğinden bağlanan bilgisayar son seçilen değilse `pending` olur ve `answer(true)` gelene kadar veri almaz; başkası bağlıyken gelen kesilir.
+- Girdi yalnız kullanıcının seçtiği bilgisayara gider. Kendiliğinden bağlanan bilgisayar son seçilen değilse ya da kullanıcı onu kestiyse `pending` olur ve `answer(true)` gelene kadar veri almaz; başkası bağlıyken gelen kesilir.
 - `onHidden`, `disconnect`, `close`: önce boş raporlar, sonra ayrılma (kayıt 200 ms sonra silinir). `onVisible` kaydı yeniler ve kullanıcının bu oturumda seçtiği bilgisayara yeniden bağlanır.
 - `HidPort`: Android tarafı; testte sahtesi (`HidMachineTest`).
 

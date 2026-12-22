@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Branch** | `phase-14-bluetooth-input` (temel: `phase-13-gamepad` = `75a3dd3`) |
-| **Durum** | 🚧 Devam ediyor (kod önce yazılıyor, cihaz denemesi ertelendi) — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
+| **Durum** | 🚧 Kod tamam; cihaz denemesi ve bağımsız inceleme açık — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
 | **Projeler** | `mobile-app`, `packages/rc_ui` |
 
 ## Amaç
@@ -71,7 +71,8 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 - [x] **Step 2:** Uygulama; kol yüzeyi, profiller ve düzenler yeniden kullanılır. Commit `feat(rc_ui): Bluetooth ile kumanda sayfası`
 
 ### Task 5: Kılavuz, doğrulama ve inceleme
-- [ ] Kılavuz (eşleme, eski eşlemeyi silme, Steam Input, erişimi kaldırma); tam doğrulama; APK; bağımsız inceleme. Commit `docs(phase-14): Bluetooth giriş kılavuzu ve doğrulama`
+- [x] Kılavuz (eşleme, eski eşlemeyi silme, Steam Input, erişimi kaldırma); tam doğrulama; APK. Commit `docs(phase-14): Bluetooth giriş kılavuzu ve doğrulama`
+- [ ] Bağımsız inceleme (kod yalnız yazan tarafından gözden geçirildi).
 
 ### Task 6: Demo (kullanıcıyla)
 - [ ] Kabul ölçütleri denenir; gecikme ve pil not edilir. Merge ve push yalnız kullanıcı onayıyla.
@@ -83,5 +84,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 - **2026-12-22 — Faz onaylandı.** Kullanıcı planı kararlarıyla onayladı. Sıradaki iş Task 1; telefon denemesi geçilmeden Task 2'ye başlanmaz.
 - **2026-12-22 — Deneme APK'sı hazır (Task 1, Step 1).** Ayrı uygulama ("BT Deneme", `io.rcontrol.bttest`), hata ayıklama imzalı, internet izni yok; depoya girmedi. Bulutta sınanan: HID tanımındaki rapor boyları, tuş tablosu, bağlantı yokken düğmelerin uygulamayı düşürmemesi (Robolectric, API 29 ve 34). **Denenmedi:** gerçek telefon, Windows eşlemesi, tuşların PC'de çıkışı. Step 2 kullanıcıyı bekliyor.
 - **2026-12-22 — Deneme ertelendi.** Kullanıcının bilgisayarı yanında değil; geliştirmeye başlanmasını istedi. Task 2–5 cihaz denemesi olmadan yapılır, sonuç kodu değiştirebilir.
+- **2026-12-22 — Task 2–5 kodlandı.** Testler: `rc_ui` 514, `rc_core` 212 (1 atlandı), `mobile-app` 27, `agent-core` 268 geçti; çözümleyici temiz; hata ayıklama APK'sı derlendi. `desktop-app`'te bir test Linux'ta kalıyor (Windows yol ayracı bekliyor); bu faz `desktop-app`'i değiştirmedi. Yazanın gözden geçirmesinde düzeltilenler: kullanıcı bağlantıyı kestikten sonra kendiliğinden bağlanan bilgisayar artık sorulur; rapor sorgusuna yalnız seçili bilgisayar gerçek durumu görür; sekme değişirken yüzeyde kalan parmak tık üretmez.
+- **Denenmedi (gerçek cihaz gerekir):** telefonda HID profilinin açık olması, izin ve görünürlük pencereleri, Windows eşlemesi ve HID tanımının kabulü, Türkçe Q harfleri, `joy.cpl` ve oyun, ani kopmada basılı tuş, kilit ekranı, arka plandan dönünce yeniden bağlanma, gecikme ve pil. `BluetoothInputChannel` yalnız derlendi; otomatik testi yoktur.
 
 ## Gözden Geçirme

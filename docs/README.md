@@ -6,7 +6,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 14 — 🚧 Bluetooth klavye, fare ve kol (ADR-0041), kodlanıyor, telefon denemesi ertelendi · Faz 15 — ⏳ Bluetooth üzerinden bağlantı (ADR-0042), plan onay bekliyor · Faz 13 — 🚧 Oyun kolu (ADR-0040), sürücü denemesi açık · Faz 12 — 👀 Bildirim yansıtma kodlandı, gerçek PC ve telefon denemesi açık · Faz 11 — 👀 Pano paylaşımı kodlandı, gerçek PC ve telefon denemesi açık · Faz 10 — 👀 Uygulamalar menüsü kodlandı, gerçek PC denemesi açık (`phase-10-apps-menu`) · Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
+| Aktif faz | Faz 14 — 🚧 Bluetooth klavye, fare ve kol (ADR-0041), kod tamam, telefon denemesi ve bağımsız inceleme açık · Faz 15 — ⏳ Bluetooth üzerinden bağlantı (ADR-0042), plan onay bekliyor · Faz 13 — 🚧 Oyun kolu (ADR-0040), sürücü denemesi açık · Faz 12 — 👀 Bildirim yansıtma kodlandı, gerçek PC ve telefon denemesi açık · Faz 11 — 👀 Pano paylaşımı kodlandı, gerçek PC ve telefon denemesi açık · Faz 10 — 👀 Uygulamalar menüsü kodlandı, gerçek PC denemesi açık (`phase-10-apps-menu`) · Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
 | Aktif branch | `phase-14-bluetooth-input` (Faz 13: `phase-13-gamepad`; Faz 12: `phase-12-notification-mirroring`; Faz 11: `phase-11-clipboard-sharing`; Faz 10: `phase-10-apps-menu`; Faz 9: `release/1.0.0`) |
 | Son güncelleme | 2026-12-22 |
 
