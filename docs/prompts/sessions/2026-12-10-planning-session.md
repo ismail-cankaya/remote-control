@@ -191,3 +191,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > tamamdır herşey çalışıyor. Yeni bir code oturumu açtım opus 5.6 modeli ile. oradan devam et. Bir sonraki phaseye devam edebiliriz. Şu anda github sunucusunu bağlanamazsın push işlemleri sonraya kalsın. Merg ve branch yaapbilirsin
 
 **Sonuç:** Faz 7 kapatıldı; `phase-7-packaging` → `test` → `main` yerelde birleştirildi (push yapılmadı), `phase-8-pc-to-pc` dalı `main`'den açıldı.
+
+### 39 (2026-12-22)
+> Bu şekir olabilir. Aynı sanal sistemdeki kontroller gibi olsun istiyorum
+
+**Sonuç:** ADR-0035 önerisi sanal makine davranışına göre güncellendi (tıklayınca yakalama, sağ Ctrl ile bırakma, Ctrl+Alt+Del ve Kilitle düğmeleri, tam ekranda gizlenen üst çubuk); güncel hali kullanıcı onayını bekliyor.
