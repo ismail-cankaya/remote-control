@@ -295,3 +295,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > İkisini de planla
 
 **Sonuç:** İki yol araştırıldı; ADR-0041 ve ADR-0042 önerileri ile Faz 14 (Bluetooth klavye, fare, kol) ve Faz 15 (Bluetooth üzerinden bağlantı) planları yazıldı. Kod yazılmadı, onay bekliyor.
+
+### 57 (2026-12-22)
+> Bağlantı olarak her zaman önce WiFi bağlantısı olsun WiFi yoksa Bluetooth bağlantısı olsun. Bu seçenekler görünsün hangi bağlantı diye. Bir de bağlantılar değiştirilebilsin
+
+**Sonuç:** ADR-0042 §8 ve Faz 15 planı güncellendi: Otomatik (önce ağ), görünen seçenekler ve elle değiştirme. Seçilen yol kopunca Otomatik'e dönülmesi ve seçimin yalnız o oturumda geçerli olması öneridir. Kod yazılmadı, onay bekliyor.

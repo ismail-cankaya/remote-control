@@ -27,7 +27,15 @@
 5. **Varsayılan kapalı.** Ajanda "Bluetooth'tan bağlantıya izin ver" ayarı PC'de ve telefonda ayrı ayrı açılır. Kapatılınca dinleyici durur, açık Bluetooth bağlantıları kesilir.
 6. **Açık özellikler:** cihaz bilgisi, güç ve ses gibi komutlar, işlem ve uygulama listesi, uygulama açma, pano, bildirimler. **Kapalı:** ekran, dosya aktarımı, Wi-Fi oyun kolu. Kapalı olanı **ajan** da reddeder (`transport_unsupported`); kumanda sayfayı gri gösterip "Wi-Fi gerekir" der.
 7. **Yavaş hat kuralları:** Bluetooth'ta ping aralığı 30 sn, istek süresi 60 sn; tek mesaj en çok 256 KiB; uygulama simgeleri istenmez; bildirim geçmişi ve listeler sayfalanır; sistem bilgisi seyrek yenilenir. 128 KiB'a kadar pano sınırı korunur; JSON'da büyüyüp 256 KiB'ı aşan metin açık bir hatayla reddedilir. Sayılar ölçümden sonra kesinleşir.
-8. **Ağ önceliklidir.** Bilinen ağ adresleri açılmazsa Bluetooth denenir. Bluetooth'tayken ağ dakikada bir yoklanır; ağ açılınca bekleyen istek yokken geçilir. Hangi yolun kullanıldığı üst şeritte yazı ve simgeyle görünür. Parmak izi hatasında başka yola geçilmez (ADR-0034).
+8. **Ağ önceliklidir (kullanıcı isteği).** Varsayılan **Otomatik**'tir: her bağlanışta önce bilinen ağ adresleri, hiçbiri açılmazsa Bluetooth denenir. "Ağ" Wi-Fi, kablo ve VPN'dir; arayüzde "Wi-Fi / ağ" yazar. Otomatikte Bluetooth'tayken ağ dakikada bir yoklanır; ağ açılınca bekleyen istek yokken geçilir. Parmak izi hatasında başka yola geçilmez (ADR-0034).
+   - **Görünürlük (kullanıcı isteği):** cihaz sayfasının üst şeridinde kullanılan yol yazı ve simgeyle görünür. Şeride basınca seçenekler açılır: **Otomatik**, **Wi-Fi / ağ**, **Bluetooth**. Her yolun durumu yanında yazar: "Kullanılıyor", "Kullanılabilir", "Son denemede ulaşılamadı", "Eklenmedi" ya da "Bluetooth kapalı". "Kullanılabilir" bağlantı sözü değildir; Bluetooth arka planda ayrıca yoklanmaz.
+   - **Elle değiştirme (kullanıcı isteği; aşağıdaki davranış öneridir):**
+     - **Geçiş:** önce yeni yol açılıp doğrulanır, bekleyen istekler bitince geçilir, sonra eski yol kapanır. Yeni yol açılmazsa eskisinde kalınır ve nedeni gösterilir. Hiçbir istek yeni yolda kendiliğinden yinelenmez.
+     - **Güvenlik:** elle geçişte parmak izi tutmazsa yeni yol kullanılmaz, uyarı gösterilir ve o yol kendiliğinden yeniden denenmez; daha önce doğrulanmış açık bağlantı sürer.
+     - **Kayıp uyarısı:** ekran yayını ya da dosya aktarımı sürerken Bluetooth seçilirse bunların duracağı söylenir ve onay istenir.
+     - **Seçim sürerken:** Bluetooth seçiliyse ağ gelse de kendiliğinden ağa dönülmez. Şeritte "elle seçildi" yazar.
+     - **Seçilen yol koparsa:** aynı yol bir kez yeniden denenir. Açılmazsa seçim **Otomatik**'e döner, önce ağ sonra Bluetooth denenir ve kullanıcıya bildirilir. Seçim yüzünden bağlantısız kalınmaz.
+     - **Süre:** seçim cihaz başınadır ve yalnız o oturum içindir, kaydedilmez. Kullanıcı Otomatik'i seçince, cihaz oturumu ya da uygulama kapanınca biter; sonraki bağlanış yine önce ağı dener. PC'de bildirimler için arka planda açık tutulan oturum da aynı oturumdur; pencere kapansa da seçim sürer.
 9. **Sınır:** ajan başına en çok 3 Bluetooth bağlantısı; kimliğini bildirmeyen bağlantı bugünkü gibi 10 sn'de kapanır. Radyo kapanıp açılınca ve uykudan sonra dinleyici kendini yeniler; Bluetooth'suz PC'de ajan sorunsuz çalışır.
 10. **Android arka plan:** telefon ajanı zaten `connectedDevice` türünde ön plan servisidir; dinleme orada yürür. İzin Android 12+'da yalnız `BLUETOOTH_CONNECT`'tir.
 11. **Servis dinleyemezse** RFCOMM soketi `rc-session` yardımcı sürecinde açılır ve baytlar mevcut iç kanaldan servise aktarılır. TLS yine serviste biter. O durumda kimse oturum açmamışken Bluetooth çalışmaz.
@@ -36,6 +44,8 @@
 - **BLE (GATT):** çoğu telefonda var ama küçük paketlere bölme ve sıralamayı bizim yazmamız gerekir, genellikle daha yavaştır.
 - **Bluetooth ağ paylaşımı (PAN):** kod istemez: telefonda Bluetooth internet paylaşımı açılırsa ikisi arasında IP ağı oluşur ve bugünkü uygulama çalışabilir. Elle açılır, PC'nin internetini telefona yönlendirebilir. **Kodlamadan önce denenir**; kullanıcıya yeterse bu faz gerekmeyebilir.
 - **Wi-Fi Direct ya da telefonun erişim noktası:** hızlıdır ama Bluetooth isteği değildir. Erişim noktası bugün de kullanılabilir.
+- **Elle seçimi kalıcı kaydetmek:** kullanıcı seçimi unutunca ağ varken de yavaş Bluetooth'ta kalırdı; "her zaman önce Wi-Fi" isteğine uymaz.
+- **Elle seçimi katı tutmak (yol koparsa beklemek):** öteki yol çalışırken bağlantısız kalınırdı.
 - **TLS'i kaldırıp Bluetooth şifrelemesine güvenmek:** telefonla eşlenmiş her aygıta güven vermek olurdu, iptal ve parmak izi kaybolurdu. Reddedildi.
 
 ## Sonuçlar

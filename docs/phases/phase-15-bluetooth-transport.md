@@ -15,7 +15,10 @@ Ortak ağ yokken komut, pano ve bildirimleri Bluetooth'tan yürütmek; eşleşti
 - [ ] Uygulamada eşleşmesi iptal edilen telefon, Bluetooth eşlemesi dursa da komut gönderemiyor.
 - [ ] Yanlış PC seçilince parmak izi hatası çıkıyor, başka yola geçilmiyor.
 - [ ] Ekran, dosya ve Wi-Fi kolu sayfaları "Wi-Fi gerekir" diyor; ajan da isteği reddediyor.
-- [ ] Wi-Fi gelince bağlantı kendiliğinden ağa dönüyor; hangi yolun kullanıldığı görünüyor.
+- [ ] Otomatikte Wi-Fi varken Wi-Fi, yokken Bluetooth kullanılıyor; Wi-Fi gelince bağlantı kendiliğinden ağa dönüyor.
+- [ ] Bağlantı seçenekleri (Otomatik, Wi-Fi / ağ, Bluetooth), durumları ve o an kullanılan yol görünüyor.
+- [ ] Wi-Fi varken elle Bluetooth'a ve geri geçilebiliyor; geçiş tutmazsa eski bağlantı sürüyor.
+- [ ] Elle seçilen yol kopunca Otomatik'e dönülüyor ve bildiriliyor; yeniden bağlanınca yine önce Wi-Fi deneniyor.
 - [ ] Bluetooth'suz ya da ayarı kapalı PC'de ajan bugünkü gibi çalışıyor.
 
 ## Kapsam Dışı
@@ -27,7 +30,9 @@ Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye B
 | Güvenlik | TLS, parmak izi, token ve izinler aynen; Bluetooth eşlemesi güven sayılmaz (ADR §1) | ⏳ |
 | İlk eşleştirme | Ağda yapılır, Bluetooth sonra eklenir (ADR §4) | ⏳ |
 | Varsayılan | Ayar iki tarafta da kapalı gelir (ADR §5) | ⏳ |
-| Ağ ve Bluetooth | Ağ öncelikli, geçiş kendiliğinden (ADR §8) | ⏳ |
+| Ağ ve Bluetooth | Her zaman önce ağ, yoksa Bluetooth; seçenekler ve kullanılan yol görünür; elle değiştirilebilir (ADR §8) | Kullanıcı istedi (2026-12-22) |
+| Seçilen yol koparsa | Bir kez yeniden denenir, olmazsa Otomatik'e dönülür ve bildirilir (ADR §8) | ⏳ |
+| Elle seçimin süresi | Cihaz başına, yalnız o oturum; kaydedilmez (ADR §8) | ⏳ |
 | Kod gerektirmeyen yol | Önce Bluetooth internet paylaşımı denenir; yeterse faz yapılmaz (Task 1) | ⏳ |
 
 # Uygulama Planı
@@ -43,7 +48,8 @@ Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye B
 3. Telefondaki ve PC'deki yerel kapılar yalnız `127.0.0.1`'dedir; köprü tek bağlantı alır ve kapanır.
 4. Yavaş hatta sağlam bağlantı kopmuş sayılmaz, bir istek ötekileri süresiz bekletmez.
 5. Radyo kapanması, uyku ve arızalı sürücü servisi durdurmaz ya da kapanışta bekletmez.
-6. Yol değişince istek iki kez çalışmaz (güç komutu gibi).
+6. Yol kendiliğinden ya da elle değişince istek iki kez çalışmaz (güç komutu gibi).
+7. Elle seçim ne parmak izi hatasını gizler ne de kullanıcıyı bağlantısız bırakır; arka arkaya seçimde yalnız sonuncusu geçerlidir ve açık bağlantı sızmaz.
 
 ## Protokol taslağı
 - Hizmet kimliği: bir kez üretilecek sabit UUID, `protocol/README.md` §1'e yazılır.
@@ -82,8 +88,10 @@ Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye B
 
 ### Task 6: Arayüz ve yol seçimi
 **Files:** Modify `packages/rc_ui/lib/src/state/`, cihaz ayarları, cihaz sayfaları, ajan ayarları, ARB
-- [ ] **Step 1:** Kırmızı testler: önce ağ, sonra Bluetooth; ağa dönüş; bekleyen istek varken geçmeme; parmak izi hatasında durma; kapalı sayfalar; "Bluetooth'u ekle" akışı; golden.
-- [ ] **Step 2:** Uygulama. Commit `feat(rc_ui): Bluetooth bağlantısı`
+- [ ] **Step 1:** Kırmızı testler, otomatik yol: önce ağ, sonra Bluetooth; ağa dönüş; bekleyen istek varken geçmeme; parmak izi hatasında durma; kapalı sayfalar; "Bluetooth'u ekle" akışı.
+- [ ] **Step 2:** Kırmızı testler, elle seçim: iki yönde geçiş; yeni yol açılmayınca eskisinde kalma; parmak izi hatasında eski bağlantının sürmesi; Bluetooth seçiliyken ağa dönmeme; yol kopunca bir deneme, sonra Otomatik ve bildirim; yeni oturumda Otomatik; arka arkaya seçim; yayın ya da aktarım sürerken onay; isteğin yinelenmemesi.
+- [ ] **Step 3:** Kırmızı testler, görünüm: şerit, seçenek listesi ve her yol durumu; ekran okuyucu etiketleri; golden.
+- [ ] **Step 4:** Uygulama. Commit `feat(rc_ui): Bluetooth bağlantısı`
 
 ### Task 7: Kılavuz, doğrulama ve inceleme
 - [ ] Kılavuz; tam doğrulama; bağımsız inceleme (güvenlik ağırlıklı). Commit `docs(phase-15): Bluetooth bağlantısı kılavuzu ve doğrulama`
@@ -95,5 +103,6 @@ Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye B
 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, hiçbir şey cihazda denenmedi. Doğrulanamayan: Windows servisinde RFCOMM dinleme, gerçek hız, telefon ekranı kapalıyken dinlemenin sürmesi, Bluetooth internet paylaşımının bugünkü uygulamayla çalışması, Faz 14 klavyesiyle aynı anda kullanım.
+- **2026-12-22 — Kullanıcı isteği eklendi.** Her zaman önce Wi-Fi, yoksa Bluetooth; seçenekler ve kullanılan yol görünür; bağlantı elle değiştirilebilir. Elle seçimin kopma ve süre davranışı öneridir, onay bekliyor. Kod yazılmadı.
 
 ## Gözden Geçirme
