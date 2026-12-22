@@ -59,6 +59,17 @@ void main() {
         if (phone) {
           nav.openDevice('pc', section: DeviceSection.gamepad);
           await shot('gamepad');
+          nav.closeDevice();
+          final bt = btDeviceOf(t)..emit(btStates['hazır']!);
+          await settle(t);
+          await t.tap(find.text('Bluetooth ile kumanda'));
+          await shot('bluetooth');
+          bt.emit(btStates['bağlı']!);
+          await shot('bluetooth_mouse');
+          await t.tap(find.text('Klavye'));
+          await shot('bluetooth_keyboard');
+          t.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await settle(t);
         }
         nav.openSettings(phone ? null : SettingsSection.look);
         await shot('settings');

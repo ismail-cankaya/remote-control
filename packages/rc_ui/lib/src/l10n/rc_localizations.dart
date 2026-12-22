@@ -4050,6 +4050,342 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Tamam'**
   String get padDone;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth ile kumanda'**
+  String get btTitle;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu klavye, fare ve kol olarak kullanın'**
+  String get btEntryHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth hazırlanıyor…'**
+  String get btStarting;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefon Bluetooth klavye olamıyor'**
+  String get btUnsupported;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun üreticisi bu özelliği kapatmış; uygulama açamaz. Bilgisayarı Wi-Fi üzerinden yönetebilirsiniz: Cihazlar sayfasından bilgisayarı açın.'**
+  String get btUnsupportedHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth izni gerekli'**
+  String get btPermission;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun bilgisayara klavye olarak bağlanabilmesi için “Yakındaki cihazlar” iznini verin. Konum istenmez.'**
+  String get btPermissionHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin ver'**
+  String get btPermissionButton;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth kapalı'**
+  String get btOff;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sayfa için telefonun Bluetooth\'unu açın.'**
+  String get btOffHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth\'u aç'**
+  String get btOffButton;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth klavye açılamadı'**
+  String get btFailed;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu klavye olarak kullanan başka bir uygulama açıksa kapatın, sonra yeniden deneyin.'**
+  String get btFailedHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bağlanıyor…'**
+  String btConnecting(String name);
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı: {name}'**
+  String btConnected(String name);
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantıyı kes'**
+  String get btDisconnect;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bilgisayarına bağlan'**
+  String btConnectLast(String name);
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanılamadı'**
+  String get btConnectFailed;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar açık ve Bluetooth\'u açık olmalı. Yine olmazsa eşlemeyi iki tarafta da silip yeniden ekleyin.'**
+  String get btConnectFailedHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu'**
+  String get btLost;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar uzaklaşmış, uyumuş ya da kapanmış olabilir.'**
+  String get btLostHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bağlandı'**
+  String btPending(String name);
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Tuşlar ve fare bu cihaza gitsin mi?'**
+  String get btPendingHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Evet, kullan'**
+  String get btPendingYes;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayır, bağlantıyı kes'**
+  String get btPendingNo;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşlenmiş bilgisayarlar'**
+  String get btComputers;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer eşlenmiş cihazlar'**
+  String get btOthers;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer eşlenmiş cihazları göster'**
+  String get btShowOthers;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonla eşlenmiş bilgisayar yok. Aşağıdaki adımlarla ekleyin.'**
+  String get btNoComputers;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Adsız cihaz'**
+  String get btUnnamed;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar ekle'**
+  String get btAdd;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar telefonla daha önce eşlendiyse önce iki tarafta da o eşlemeyi silin. Yoksa Windows telefonu klavye olarak görmeyebilir.'**
+  String get btAddOld;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'1. Telefonu görünür yapın.'**
+  String get btAdd1;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'2. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.'**
+  String get btAdd2;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'3. İki ekrandaki kod aynıysa iki tarafta da onaylayın.'**
+  String get btAdd3;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu görünür yap'**
+  String get btDiscoverable;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth ayarları'**
+  String get btSettings;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yol bilgisayardaki uygulamadan geçmez: uygulamanın izinleri ve cihaz listesi burada geçerli değildir. Erişimi kaldırmak için telefonu Windows\'un Bluetooth cihazlarından silin.'**
+  String get btSafety;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Fare'**
+  String get btMouse;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavye'**
+  String get btKeyboard;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Kol'**
+  String get btPad;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokunmatik yüzey'**
+  String get btTouchpad;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokunma: sol tık\nİki parmakla dokunma: sağ tık\nİki parmakla sürükleme: kaydırma'**
+  String get btTouchpadHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Sol tık'**
+  String get btLeft;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Sağ tık'**
+  String get btRight;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazmak için dokunun'**
+  String get btTypeLabel;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazdıklarınız hemen bilgisayara gider, burada görünmez.'**
+  String get btTypeHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klavye düzeninde yazılamadı: {chars}'**
+  String btMissing(String chars);
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get btBackspace;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Enter'**
+  String get btEnter;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın klavye düzeni'**
+  String get btLayout;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows\'taki düzenle aynı olmalı; yoksa yanlış harf çıkar.'**
+  String get btLayoutHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Türkçe Q'**
+  String get btLayoutTr;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'İngilizce (ABD)'**
+  String get btLayoutUs;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bazı oyunlar bu kolu görmez; Steam\'de Steam Input\'u açın. Oyun için önerilen yol, bilgisayarın sayfasındaki Wi-Fi koludur. Bluetooth kolunda titreşim yoktur.'**
+  String get btPadHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth bağlantısı koptu.'**
+  String get btPadStopped;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

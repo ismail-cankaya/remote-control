@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../bluetooth_input/key_layouts.dart';
 import '../gamepad/pad_layout.dart';
 import '../screen/input/touch_to_pc.dart';
 import '../theme/rc_palettes.dart';
@@ -42,6 +43,8 @@ class AppPrefs {
     this.padLayouts = const [],
     this.padLayoutId,
     this.padVibration = true,
+    this.btKeyLayout = BtKeyLayout.turkishQ,
+    this.btHost,
   });
 
   final ThemeMode mode;
@@ -78,6 +81,12 @@ class AppPrefs {
   final String? padLayoutId;
   final bool padVibration;
 
+  /// Bluetooth klavyenin bağlandığı bilgisayardaki düzen (ADR-0041 §4).
+  final BtKeyLayout btKeyLayout;
+
+  /// Bluetooth ile son bağlanılan bilgisayarın adresi.
+  final String? btHost;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -100,6 +109,8 @@ class AppPrefs {
     List<PadLayout>? padLayouts,
     String? padLayoutId,
     bool? padVibration,
+    BtKeyLayout? btKeyLayout,
+    String? btHost,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -123,6 +134,8 @@ class AppPrefs {
     padLayouts: padLayouts ?? this.padLayouts,
     padLayoutId: padLayoutId ?? this.padLayoutId,
     padVibration: padVibration ?? this.padVibration,
+    btKeyLayout: btKeyLayout ?? this.btKeyLayout,
+    btHost: btHost ?? this.btHost,
   );
 
   Map<String, Object?> toJson() => {
@@ -149,6 +162,8 @@ class AppPrefs {
     'padLayouts': [for (final l in padLayouts) l.toJson()],
     'padLayoutId': ?padLayoutId,
     'padVibration': padVibration,
+    'btKeyLayout': btKeyLayout.name,
+    'btHost': ?btHost,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -207,6 +222,8 @@ class AppPrefs {
       ],
       padLayoutId: text('padLayoutId'),
       padVibration: flag('padVibration', d.padVibration),
+      btKeyLayout: pick('btKeyLayout', BtKeyLayout.values, d.btKeyLayout),
+      btHost: text('btHost'),
     );
   }
 

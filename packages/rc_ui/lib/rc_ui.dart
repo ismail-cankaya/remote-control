@@ -3,6 +3,7 @@ library;
 
 export 'src/app.dart';
 export 'src/bluetooth_input/bt_device.dart';
+export 'src/bluetooth_input/bt_input_session.dart';
 export 'src/bluetooth_input/bt_sender.dart';
 export 'src/bluetooth_input/bt_touchpad.dart';
 export 'src/bluetooth_input/hid_reports.dart';
@@ -36,6 +37,7 @@ export 'src/screen/screen_view_screen.dart';
 export 'src/screen/special_keys_bar.dart';
 export 'src/screen/stats_overlay.dart';
 export 'src/screens/add_device_screen.dart';
+export 'src/screens/bluetooth_input_page.dart';
 export 'src/screens/device/gamepad_page.dart';
 export 'src/screens/device/app_actions.dart';
 export 'src/screens/device/apps_page.dart';

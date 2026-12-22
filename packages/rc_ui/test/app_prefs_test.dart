@@ -35,6 +35,8 @@ final _full = AppPrefs(
   ],
   padLayoutId: 'k1',
   padVibration: false,
+  btKeyLayout: BtKeyLayout.usEnglish,
+  btHost: 'AA:BB',
 );
 
 class _Reader implements AppPrefsStore {

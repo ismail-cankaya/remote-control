@@ -12,6 +12,7 @@ export 'qr_scanner_page.dart' show isPairingQr;
 final mobileOverrides = [
   downloadSinkProvider.overrideWithValue(AndroidDownloadSink()),
   mobileAdminGateway,
+  btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   meteredProvider.overrideWith(
     (ref) => ref.watch(agentChannelProvider).metered,
   ),

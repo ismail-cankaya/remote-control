@@ -145,6 +145,10 @@ Telefon bilgisayara sıradan Bluetooth klavye, fare ve kol olur; ajan ve ağ ger
 - `bt_sender.dart` (`BtSender`): tek sıra, raporlar arası 10 ms. Bekleyen hareketler birleşir, düğme değişimi atlanmaz; rapor üç kez gitmezse `onStuck` bağlantıyı kestirir. Bilgisayarda Caps Lock açıksa harflerde Shift ters çevrilir. Metin günlüğe yazılmaz.
 - `bt_touchpad.dart` (`BtTouchpad`): parmak → göreli fare (dokunma, iki parmak, kaydırma, sürükleme).
 - `bt_device.dart` (`BtInputDevice`): Android kanalı ve durumu; PC'de sağlayıcı null'dır.
+- `bt_input_session.dart`: `btInputProvider` (`BtInputSession`, sayfa açıkken yaşar): cihazı açar, durumu izler, `BtSender`'ı bağlantıyla açıp kapatır, bağlanılan bilgisayarı `AppPrefs.btHost`'a yazar; rapor gitmezse bağlantıyı keser, kapanınca kaydı siler. `btPadProvider` (`BtPadLink`): kol ekranının Bluetooth bağlantısı.
+- `screens/bluetooth_input_page.dart` (`BluetoothInputPage`): Cihazlar sayfasından açılır; giriş yalnız `btInputDeviceProvider` varsa görünür. Bağlı değilken durum kutusu ve eşlenmiş bilgisayarlar, bağlıyken Fare, Klavye, Kol sekmeleri. Sekme değişince her şey bırakılır. Yazı alanı yazılanı tutmaz ve klavye öğrenmesi kapalıdır.
+- Kol yüzeyi ortaktır: `GamepadScreen(deviceId:)` Wi-Fi, `GamepadScreen.bluetooth` Bluetooth; ikisi de `PadLink` sürer. Düzen listesi `PadLayoutPicker`, seçili düzen `selectedPadLayoutProvider`.
+- `AppPrefs.btKeyLayout`: bilgisayarın klavye düzeni (varsayılan Türkçe Q).
 
 ### Bildirim yansıtma (Faz 12, ADR-0039)
 
@@ -219,3 +223,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-22 | Faz 13 / Task 4–7 | `gamepad/` (düzen, giriş, oturum, ekran, düzenleyici), `GamepadPage`, `DeviceSection.gamepad`, `AppPrefs.padLayouts`/`padLayoutId`/`padVibration`; `AgentSession` kol metotları |
 | 2026-12-22 | Faz 13 / inceleme | Basılı düğme yeniden bağlanınca gider, boyut değişince bırakılır; uçuşta düz duruş bağlanınca alınır; WebRTC eşi `dispose` edilir |
 | 2026-12-22 | Faz 14 / Task 2 | `bluetooth_input/`: HID tanımı ve raporları, Türkçe Q ve İngilizce düzenler, gönderim sırası, dokunmatik yüzey, kanal arayüzü |
+| 2026-12-22 | Faz 14 / Task 4 | `BluetoothInputPage`, `btInputProvider`, `btPadProvider`, `PadLink`, `PadLayoutPicker`; özel tuş çubuğunun dokunma alanı 44'e çıktı |

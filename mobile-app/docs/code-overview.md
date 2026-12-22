@@ -254,3 +254,4 @@
 | 2026-12-22 | Faz 12 / inceleme | Sesli bildirim sessiz güncellemeyle kaybolmaz; okunamayan bildirim atlanır |
 | 2026-12-22 | Faz 13 / Task 6 | `GamepadChannel`, `VIBRATE` izni |
 | 2026-12-22 | Faz 14 / Task 3 | `HidMachine`, `BluetoothInputChannel`; Bluetooth izinleri (tarama ve konum yok). Gerçek telefonda denenmedi |
+| 2026-12-22 | Faz 14 / Task 4 | `mobileOverrides`: `btInputDeviceProvider` |

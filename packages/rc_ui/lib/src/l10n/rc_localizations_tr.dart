@@ -2260,4 +2260,195 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padDone => 'Tamam';
+
+  @override
+  String get btTitle => 'Bluetooth ile kumanda';
+
+  @override
+  String get btEntryHint => 'Telefonu klavye, fare ve kol olarak kullanın';
+
+  @override
+  String get btStarting => 'Bluetooth hazırlanıyor…';
+
+  @override
+  String get btUnsupported => 'Bu telefon Bluetooth klavye olamıyor';
+
+  @override
+  String get btUnsupportedHint =>
+      'Telefonun üreticisi bu özelliği kapatmış; uygulama açamaz. Bilgisayarı Wi-Fi üzerinden yönetebilirsiniz: Cihazlar sayfasından bilgisayarı açın.';
+
+  @override
+  String get btPermission => 'Bluetooth izni gerekli';
+
+  @override
+  String get btPermissionHint =>
+      'Telefonun bilgisayara klavye olarak bağlanabilmesi için “Yakındaki cihazlar” iznini verin. Konum istenmez.';
+
+  @override
+  String get btPermissionButton => 'İzin ver';
+
+  @override
+  String get btOff => 'Bluetooth kapalı';
+
+  @override
+  String get btOffHint => 'Bu sayfa için telefonun Bluetooth\'unu açın.';
+
+  @override
+  String get btOffButton => 'Bluetooth\'u aç';
+
+  @override
+  String get btFailed => 'Bluetooth klavye açılamadı';
+
+  @override
+  String get btFailedHint =>
+      'Telefonu klavye olarak kullanan başka bir uygulama açıksa kapatın, sonra yeniden deneyin.';
+
+  @override
+  String btConnecting(String name) {
+    return '$name bağlanıyor…';
+  }
+
+  @override
+  String btConnected(String name) {
+    return 'Bağlı: $name';
+  }
+
+  @override
+  String get btDisconnect => 'Bağlantıyı kes';
+
+  @override
+  String btConnectLast(String name) {
+    return '$name bilgisayarına bağlan';
+  }
+
+  @override
+  String get btConnectFailed => 'Bağlanılamadı';
+
+  @override
+  String get btConnectFailedHint =>
+      'Bilgisayar açık ve Bluetooth\'u açık olmalı. Yine olmazsa eşlemeyi iki tarafta da silip yeniden ekleyin.';
+
+  @override
+  String get btLost => 'Bağlantı koptu';
+
+  @override
+  String get btLostHint =>
+      'Bilgisayar uzaklaşmış, uyumuş ya da kapanmış olabilir.';
+
+  @override
+  String btPending(String name) {
+    return '$name bağlandı';
+  }
+
+  @override
+  String get btPendingHint => 'Tuşlar ve fare bu cihaza gitsin mi?';
+
+  @override
+  String get btPendingYes => 'Evet, kullan';
+
+  @override
+  String get btPendingNo => 'Hayır, bağlantıyı kes';
+
+  @override
+  String get btComputers => 'Eşlenmiş bilgisayarlar';
+
+  @override
+  String get btOthers => 'Diğer eşlenmiş cihazlar';
+
+  @override
+  String get btShowOthers => 'Diğer eşlenmiş cihazları göster';
+
+  @override
+  String get btNoComputers =>
+      'Telefonla eşlenmiş bilgisayar yok. Aşağıdaki adımlarla ekleyin.';
+
+  @override
+  String get btUnnamed => 'Adsız cihaz';
+
+  @override
+  String get btAdd => 'Bilgisayar ekle';
+
+  @override
+  String get btAddOld =>
+      'Bilgisayar telefonla daha önce eşlendiyse önce iki tarafta da o eşlemeyi silin. Yoksa Windows telefonu klavye olarak görmeyebilir.';
+
+  @override
+  String get btAdd1 => '1. Telefonu görünür yapın.';
+
+  @override
+  String get btAdd2 =>
+      '2. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.';
+
+  @override
+  String get btAdd3 => '3. İki ekrandaki kod aynıysa iki tarafta da onaylayın.';
+
+  @override
+  String get btDiscoverable => 'Telefonu görünür yap';
+
+  @override
+  String get btSettings => 'Bluetooth ayarları';
+
+  @override
+  String get btSafety =>
+      'Bu yol bilgisayardaki uygulamadan geçmez: uygulamanın izinleri ve cihaz listesi burada geçerli değildir. Erişimi kaldırmak için telefonu Windows\'un Bluetooth cihazlarından silin.';
+
+  @override
+  String get btMouse => 'Fare';
+
+  @override
+  String get btKeyboard => 'Klavye';
+
+  @override
+  String get btPad => 'Kol';
+
+  @override
+  String get btTouchpad => 'Dokunmatik yüzey';
+
+  @override
+  String get btTouchpadHint =>
+      'Dokunma: sol tık\nİki parmakla dokunma: sağ tık\nİki parmakla sürükleme: kaydırma';
+
+  @override
+  String get btLeft => 'Sol tık';
+
+  @override
+  String get btRight => 'Sağ tık';
+
+  @override
+  String get btTypeLabel => 'Yazmak için dokunun';
+
+  @override
+  String get btTypeHint =>
+      'Yazdıklarınız hemen bilgisayara gider, burada görünmez.';
+
+  @override
+  String btMissing(String chars) {
+    return 'Bu klavye düzeninde yazılamadı: $chars';
+  }
+
+  @override
+  String get btBackspace => 'Sil';
+
+  @override
+  String get btEnter => 'Enter';
+
+  @override
+  String get btLayout => 'Bilgisayarın klavye düzeni';
+
+  @override
+  String get btLayoutHint =>
+      'Windows\'taki düzenle aynı olmalı; yoksa yanlış harf çıkar.';
+
+  @override
+  String get btLayoutTr => 'Türkçe Q';
+
+  @override
+  String get btLayoutUs => 'İngilizce (ABD)';
+
+  @override
+  String get btPadHint =>
+      'Bazı oyunlar bu kolu görmez; Steam\'de Steam Input\'u açın. Oyun için önerilen yol, bilgisayarın sayfasındaki Wi-Fi koludur. Bluetooth kolunda titreşim yoktur.';
+
+  @override
+  String get btPadStopped => 'Bluetooth bağlantısı koptu.';
 }

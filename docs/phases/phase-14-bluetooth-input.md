@@ -67,8 +67,8 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 
 ### Task 4: Sayfa
 **Files:** Create `packages/rc_ui/lib/src/screens/bluetooth_input_page.dart`; Modify cihaz listesi, `gamepad/`, ARB
-- [ ] **Step 1:** Kırmızı testler: durum ekranları, Fare, Klavye, Kol, sekme değişince ve sayfa kapanınca bırakma, bağlantı kaybı; golden.
-- [ ] **Step 2:** Uygulama; kol yüzeyi, profiller ve düzenler yeniden kullanılır. Commit `feat(rc_ui): Bluetooth ile kumanda sayfası`
+- [x] **Step 1:** Kırmızı testler: durum ekranları, Fare, Klavye, Kol, sekme değişince ve sayfa kapanınca bırakma, bağlantı kaybı; golden.
+- [x] **Step 2:** Uygulama; kol yüzeyi, profiller ve düzenler yeniden kullanılır. Commit `feat(rc_ui): Bluetooth ile kumanda sayfası`
 
 ### Task 5: Kılavuz, doğrulama ve inceleme
 - [ ] Kılavuz (eşleme, eski eşlemeyi silme, Steam Input, erişimi kaldırma); tam doğrulama; APK; bağımsız inceleme. Commit `docs(phase-14): Bluetooth giriş kılavuzu ve doğrulama`

@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:material_ui/material_ui.dart';
 
+import '../bluetooth_input/bt_input_session.dart';
 import '../l10n/rc_localizations.dart';
 import '../theme/rc_colors.dart';
 import 'gamepad_session.dart';
@@ -18,10 +20,16 @@ import 'pad_text.dart';
 class GamepadScreen extends ConsumerStatefulWidget {
   const GamepadScreen({
     super.key,
-    required this.deviceId,
+    required String this.deviceId,
     required this.layout,
   });
-  final String deviceId;
+
+  /// Kol, telefonun Bluetooth bağlantısından gider (ADR-0041). Açan sayfa bağlantıyı tutar.
+  const GamepadScreen.bluetooth({super.key, required this.layout})
+    : deviceId = null;
+
+  /// null ise Bluetooth.
+  final String? deviceId;
   final PadLayout layout;
 
   @override
@@ -40,15 +48,23 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
   /// Kol bağlanınca telefonun duruşu düz sayılır: açılırken telefon henüz dikey olabilir.
   bool _needCenter = true;
 
-  GamepadSessionNotifier get _session =>
-      ref.read(gamepadSessionProvider(widget.deviceId).notifier);
+  ProviderListenable<PadSessionState> get _states => switch (widget.deviceId) {
+    final id? => gamepadSessionProvider(id),
+    null => btPadProvider,
+  };
+
+  PadLink get _session => switch (widget.deviceId) {
+    final id? => ref.read(gamepadSessionProvider(id).notifier),
+    null => ref.read(btPadProvider.notifier),
+  };
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _input.addListener(_onInput);
-    unawaited(_device.keepScreenOn(true));
+    // Bluetooth'ta ekranı bağlantıyı tutan sayfa açık tutar.
+    if (widget.deviceId != null) unawaited(_device.keepScreenOn(true));
     unawaited(_startMotion());
     Future.microtask(() {
       if (mounted) unawaited(_session.start());
@@ -59,7 +75,7 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_motion?.cancel());
-    unawaited(_device.keepScreenOn(false));
+    if (widget.deviceId != null) unawaited(_device.keepScreenOn(false));
     _input.dispose();
     super.dispose();
   }
@@ -93,7 +109,7 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
     } else if (s == AppLifecycleState.resumed && _background) {
       _background = false;
       unawaited(_startMotion());
-      final st = ref.read(gamepadSessionProvider(widget.deviceId));
+      final st = ref.read(_states);
       if (st.phase == PadPhase.stopped && st.reason == kPadPaused) {
         unawaited(_session.start());
       }
@@ -129,8 +145,8 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final c = RcColors.of(context);
-    final s = ref.watch(gamepadSessionProvider(widget.deviceId));
-    ref.listen(gamepadSessionProvider(widget.deviceId), (_, next) {
+    final s = ref.watch(_states);
+    ref.listen(_states, (_, next) {
       if (next.phase != PadPhase.live || !_needCenter) return;
       _needCenter = false;
       _input.resetPitch();

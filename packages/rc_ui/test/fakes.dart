@@ -940,6 +940,52 @@ class FakePadDevice implements PadDevice {
   Future<void> keepScreenOn(bool on) async => keepOn.add(on);
 }
 
+const btPc = BtHost('AA', 'SALON', computer: true);
+
+/// Sahte Bluetooth klavye: durum testten verilir, çağrılar ve raporlar kaydedilir.
+class FakeBtInputDevice implements BtInputDevice {
+  FakeBtInputDevice([this.current = const BtInputState()]);
+  BtInputState current;
+  final _ctl = StreamController<BtInputState>.broadcast();
+  final calls = <String>[];
+  final sent = <(int, List<int>)>[];
+  bool ok = true;
+
+  void emit(BtInputState s) => _ctl.add(current = s);
+
+  @override
+  Stream<BtInputState> get states async* {
+    yield current;
+    yield* _ctl.stream;
+  }
+
+  @override
+  Future<void> open({String? host}) async => calls.add('open $host');
+  @override
+  Future<void> close() async => calls.add('close');
+  @override
+  Future<void> requestPermission() async => calls.add('permission');
+  @override
+  Future<void> openSettings() async => calls.add('settings');
+  @override
+  Future<void> enableBluetooth() async => calls.add('enable');
+  @override
+  Future<void> discoverable() async => calls.add('discoverable');
+  @override
+  Future<void> retry() async => calls.add('retry');
+  @override
+  Future<void> connect(String address) async => calls.add('connect $address');
+  @override
+  Future<void> disconnect() async => calls.add('disconnect');
+  @override
+  Future<void> answer(bool accept) async => calls.add('answer $accept');
+  @override
+  Future<bool> send(int id, Uint8List report) async {
+    if (ok) sent.add((id, [...report]));
+    return ok;
+  }
+}
+
 /// Masaüstü penceresi: çağrıları sırayla kaydeder ([onStop], yakalamanın bittiği andır).
 class FakeDesktopShell implements DesktopShell {
   final calls = <String>[];
@@ -1182,12 +1228,14 @@ Widget app(
   DesktopTray? tray,
   GamepadPeer Function()? gamepadPeer,
   PadDevice? padDevice,
+  BtInputDevice? btInput,
 }) => ProviderScope(
   overrides: [
     initialAppPrefsProvider.overrideWithValue(prefs),
     appPrefsStoreProvider.overrideWithValue(prefsStore ?? FakePrefsStore()),
     localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),
     padDeviceProvider.overrideWithValue(padDevice ?? FakePadDevice()),
+    if (btInput != null) btInputDeviceProvider.overrideWithValue(btInput),
     if (gamepadPeer != null)
       gamepadPeerFactoryProvider.overrideWithValue(gamepadPeer),
     if (admin != null) adminGatewayProvider.overrideWith((_) => admin),

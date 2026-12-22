@@ -106,7 +106,7 @@ class SpecialKeysBar extends StatelessWidget {
         height: 48,
         child: ListView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           children: [
             for (final MapEntry(key: code, value: label) in _modLabels.entries)
               Padding(

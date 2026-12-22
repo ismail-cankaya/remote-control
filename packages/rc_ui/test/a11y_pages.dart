@@ -156,6 +156,7 @@ Future<NavNotifier> pumpShell(
         agentGatewayProvider.overrideWithValue(_Gateway(sessions)),
         padDeviceProvider.overrideWithValue(FakePadDevice()),
         gamepadPeerFactoryProvider.overrideWithValue(FakeGamepadPeer.new),
+        if (phone) btInputDeviceProvider.overrideWithValue(FakeBtInputDevice()),
         filePrefsStoreProvider.overrideWithValue(FakeFilePrefs()),
         localAddressesProvider.overrideWith((ref) async => ['192.168.1.20']),
         adminGatewayProvider.overrideWith(
@@ -197,6 +198,29 @@ Future<NavNotifier> pumpShell(
     t.element(find.byType(phone ? PhoneShell : PcShell)),
   ).read(navProvider.notifier);
 }
+
+const btHosts = [btPc, BtHost('BB', 'Kulaklık')];
+
+/// Bluetooth sayfasının durumları.
+const btStates = {
+  'yok': BtInputState(phase: BtPhase.unsupported),
+  'izin': BtInputState(phase: BtPhase.permission),
+  'kapalı': BtInputState(phase: BtPhase.off),
+  'hata': BtInputState(phase: BtPhase.failed),
+  'hazır': BtInputState(phase: BtPhase.ready, hosts: btHosts, host: btPc),
+  'onay': BtInputState(
+    phase: BtPhase.ready,
+    hosts: btHosts,
+    pending: btPc,
+    notice: BtNotice.lost,
+  ),
+  'bağlı': BtInputState(phase: BtPhase.connected, hosts: btHosts, host: btPc),
+};
+
+FakeBtInputDevice btDeviceOf(WidgetTester t) =>
+    ProviderScope.containerOf(t.element(find.byType(PhoneShell)))
+            .read(btInputDeviceProvider)!
+        as FakeBtInputDevice;
 
 class _Gateway extends FakeGateway {
   _Gateway(this.byId);
@@ -266,6 +290,26 @@ Future<void> visitPages(
       navigator.pop();
       await settle(t);
     }
+  }
+  if (phone) {
+    // Bekleme göstergesi hiç durmaz: sayfa hazır durumla açılır.
+    final bt = btDeviceOf(t)..emit(btStates['yok']!);
+    navigator.push(
+      MaterialPageRoute<void>(builder: (_) => const BluetoothInputPage()),
+    );
+    await settle(t);
+    for (final MapEntry(:key, :value) in btStates.entries) {
+      bt.emit(value);
+      await at('Bluetooth $key');
+    }
+    for (final tab in ['Klavye', 'Kol']) {
+      await t.tap(
+        find.descendant(of: find.byType(TabBar), matching: find.text(tab)),
+      );
+      await at('Bluetooth $tab');
+    }
+    navigator.pop();
+    await settle(t);
   }
   nav.openDevice('salon');
   await at('ulaşılamayan cihaz');

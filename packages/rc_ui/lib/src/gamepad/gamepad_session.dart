@@ -22,6 +22,13 @@ const kPadPaused = 'paused';
 const kPadRetryDelay = Duration(seconds: 1);
 const kPadRetries = 5;
 
+/// Kol ekranının sürdüğü bağlantı: Wi-Fi ([GamepadSessionNotifier]) ya da Bluetooth.
+abstract interface class PadLink {
+  Future<void> start();
+  void send(PadReport r);
+  Future<void> stop([String reason]);
+}
+
 class PadSessionState {
   const PadSessionState({
     this.phase = PadPhase.idle,
@@ -38,7 +45,8 @@ class PadSessionState {
 }
 
 /// Bir PC'deki kolun ömrü: sinyalleşme, WebRTC eşi, gönderim ve titreşim.
-class GamepadSessionNotifier extends Notifier<PadSessionState> {
+class GamepadSessionNotifier extends Notifier<PadSessionState>
+    implements PadLink {
   GamepadSessionNotifier(this.deviceId);
   final String deviceId;
 
@@ -93,6 +101,7 @@ class GamepadSessionNotifier extends Notifier<PadSessionState> {
     }
   }
 
+  @override
   Future<void> start() async {
     if (state.phase == PadPhase.connecting || state.phase == PadPhase.live) {
       return;
@@ -169,12 +178,14 @@ class GamepadSessionNotifier extends Notifier<PadSessionState> {
   }
 
   /// Kolun yeni durumu; canlı değilken bağlanınca gider.
+  @override
   void send(PadReport r) {
     _report = r;
     _sender?.update(r);
   }
 
   /// Düğmeleri bırakır ve kolu PC'den çıkarır.
+  @override
   Future<void> stop([String reason = 'client']) async {
     if (state.phase == PadPhase.stopped || state.phase == PadPhase.idle) return;
     _gen++;

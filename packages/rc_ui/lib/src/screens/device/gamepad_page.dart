@@ -27,18 +27,11 @@ class GamepadPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final status = ref.watch(gamepadStatusProvider(deviceId));
-    final (custom, layoutId, vibration) = ref.watch(
-      appPrefsProvider.select(
-        (p) => (p.padLayouts, p.padLayoutId, p.padVibration),
-      ),
-    );
-    final layout = padLayoutById(layoutId, custom);
+    final vibration = ref.watch(appPrefsProvider.select((p) => p.padVibration));
+    final layout = ref.watch(selectedPadLayoutProvider);
     final ready =
         status.value?.driver == PadDriver.ready &&
         status.value!.inUse < status.value!.max;
-
-    void select(String id) =>
-        savePref(context, ref, (p) => p.copyWith(padLayoutId: id));
 
     return SectionBody(
       children: [
@@ -71,51 +64,7 @@ class GamepadPage extends ConsumerWidget {
               ?.copyWith(color: RcColors.of(context).muted),
         ),
         const SizedBox(height: 20),
-        RadioGroup<String>(
-          groupValue: layout.id,
-          onChanged: (id) {
-            if (id != null) select(id);
-          },
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SettingsGroup(
-                title: l10n.padProfiles,
-                children: [
-                  for (final p in PadProfile.values)
-                    RadioListTile<String>(
-                      value: p.name,
-                      title: Text(padProfileName(l10n, p)),
-                      subtitle: Text(padProfileHint(l10n, p)),
-                    ),
-                ],
-              ),
-              SettingsGroup(
-                title: l10n.padMine,
-                children: [
-                  if (custom.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Text(l10n.padMineEmpty),
-                    ),
-                  for (final l in custom)
-                    RadioListTile<String>(
-                      value: l.id,
-                      title: Text(l.name!),
-                      subtitle: Text(padProfileName(l10n, l.profile)),
-                      secondary: _LayoutMenu(layout: l),
-                    ),
-                  NavRow(
-                    icon: Icons.copy,
-                    title: l10n.padCopy,
-                    value: padLayoutName(l10n, layout),
-                    onTap: () => _copy(context, ref, layout),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+        const PadLayoutPicker(),
         SettingsGroup(
           children: [
             SwitchRow(
@@ -128,6 +77,64 @@ class GamepadPage extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Hazır ve kişisel kol düzenleri; seçilen [selectedPadLayoutProvider]'dadır.
+class PadLayoutPicker extends ConsumerWidget {
+  const PadLayoutPicker({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final custom = ref.watch(appPrefsProvider.select((p) => p.padLayouts));
+    final layout = ref.watch(selectedPadLayoutProvider);
+    return RadioGroup<String>(
+      groupValue: layout.id,
+      onChanged: (id) {
+        if (id == null) return;
+        savePref(context, ref, (p) => p.copyWith(padLayoutId: id));
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SettingsGroup(
+            title: l10n.padProfiles,
+            children: [
+              for (final p in PadProfile.values)
+                RadioListTile<String>(
+                  value: p.name,
+                  title: Text(padProfileName(l10n, p)),
+                  subtitle: Text(padProfileHint(l10n, p)),
+                ),
+            ],
+          ),
+          SettingsGroup(
+            title: l10n.padMine,
+            children: [
+              if (custom.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l10n.padMineEmpty),
+                ),
+              for (final l in custom)
+                RadioListTile<String>(
+                  value: l.id,
+                  title: Text(l.name!),
+                  subtitle: Text(padProfileName(l10n, l.profile)),
+                  secondary: _LayoutMenu(layout: l),
+                ),
+              NavRow(
+                icon: Icons.copy,
+                title: l10n.padCopy,
+                value: padLayoutName(l10n, layout),
+                onTap: () => _copy(context, ref, layout),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -154,6 +161,13 @@ class GamepadPage extends ConsumerWidget {
     if (ok && context.mounted) await _edit(context, next);
   }
 }
+
+final selectedPadLayoutProvider = Provider<PadLayout>((ref) {
+  final (id, custom) = ref.watch(
+    appPrefsProvider.select((p) => (p.padLayoutId, p.padLayouts)),
+  );
+  return padLayoutById(id, custom);
+});
 
 Future<void> _edit(BuildContext context, PadLayout l) => Navigator.of(
   context,

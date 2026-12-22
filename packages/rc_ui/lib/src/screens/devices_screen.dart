@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../bluetooth_input/bt_device.dart';
 import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
@@ -13,6 +14,7 @@ import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/status_dot.dart';
 import 'add_device_screen.dart';
+import 'bluetooth_input_page.dart';
 
 /// Eşleşmiş cihazlar (tür, ağ durumu, kısayollar) ve ağda bulunan, henüz eşleşmemiş ajanlar.
 class DevicesScreen extends ConsumerWidget {
@@ -75,6 +77,23 @@ class DevicesScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
+              if (ref.watch(btInputDeviceProvider) != null) ...[
+                const SizedBox(height: 20),
+                Card(
+                  margin: EdgeInsets.zero,
+                  clipBehavior: Clip.antiAlias,
+                  child: NavRow(
+                    icon: Icons.bluetooth,
+                    title: l10n.btTitle,
+                    subtitle: l10n.btEntryHint,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BluetoothInputPage(),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (discovered.isNotEmpty) ...[
                 const SizedBox(height: 28),
                 GroupTitle(l10n.discoveredSection),
