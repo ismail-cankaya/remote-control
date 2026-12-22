@@ -69,3 +69,4 @@
 | 2026-12-22 | Faz 9 / Task 7 | cihaz sayfası ortak `DevicePage` ile (yan menülü kabuk Task 8) |
 | 2026-12-22 | Faz 9 / Task 8 | `PcShell` kabuğu, Ayarlar sayfası |
 | 2026-12-22 | Faz 9 / Task 9 | `WindowsDownloadSink.customDir`: seçilen indirme klasörü; kullanılamıyorsa İndirilenler |
+| 2026-12-22 | Faz 9 / Task 12 | Günlük dışa aktarma: `runner/log_export.{h,cpp}` (`rc-service.exe export-logs` UAC ile, ayrı iş parçacığında), kanal metotları `canExportLogs`, `exportLogs` |

@@ -1594,4 +1594,130 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get remoteControlSection => 'Uzaktan kontrol';
+
+  @override
+  String get aboutVersion => 'Sürüm';
+
+  @override
+  String get aboutApp => 'Uygulama';
+
+  @override
+  String get aboutService => 'Arka plan hizmeti';
+
+  @override
+  String get aboutServiceRunning => 'Çalışıyor';
+
+  @override
+  String get aboutServiceStopped => 'Çalışmıyor';
+
+  @override
+  String get aboutHelp => 'Yardım';
+
+  @override
+  String get helpTopics => 'Yardım konuları';
+
+  @override
+  String get logExport => 'Tanılama günlüğü';
+
+  @override
+  String get logExportHint => 'Yönetici onayı ister; dosya bu PC\'de kalır';
+
+  @override
+  String get logExportAction => 'Dışa aktar';
+
+  @override
+  String get logExportUnavailable => 'Kurulu sürümde kullanılabilir';
+
+  @override
+  String logExportDone(String path) {
+    return 'Günlük kaydedildi: $path';
+  }
+
+  @override
+  String get logExportFailed =>
+      'Günlük dışa aktarılamadı. Seçtiğiniz klasöre yazılabildiğinden emin olun.';
+
+  @override
+  String get showInFolder => 'Klasörde göster';
+
+  @override
+  String get aboutLegal => 'Yasal';
+
+  @override
+  String get licenses => 'Açık kaynak lisansları';
+
+  @override
+  String get helpPairing => 'Eşleştirme';
+
+  @override
+  String get helpPairing1 =>
+      'Yönetilecek cihazda Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.';
+
+  @override
+  String get helpPairing2 =>
+      'Kumanda olacak cihazda Cihazlar sayfasında \"Cihaz ekle\"yi seçin; telefonda QR kodunu tarayın ya da adresi, portu ve 6 haneli kodu girin.';
+
+  @override
+  String get helpPairing3 =>
+      'İki ekranda çıkan doğrulama kodu aynıysa onaylayın. Farklıysa iptal edin: araya giren biri olabilir.';
+
+  @override
+  String get helpConnection => 'Bağlantı sorunları';
+
+  @override
+  String get helpConnection1 =>
+      'Yönetilecek cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de ağ profilinin Özel olması gerekir: Windows Ayarları, Ağ ve İnternet.';
+
+  @override
+  String get helpConnection2 =>
+      'Cihaz listede görünmüyorsa adresiyle ekleyin. Adres, o cihazda Ayarlar → Bağlantı bölümünde yazar; port 47800\'dür.';
+
+  @override
+  String get helpConnection3 =>
+      'Ev dışında Tailscale gibi bir VPN kullanın ve VPN adresini Ayarlar → Cihazlar bölümünde ek adres olarak girin. Modemde port açmayın.';
+
+  @override
+  String get helpScreen => 'Ekran ve klavye';
+
+  @override
+  String get helpScreen1 =>
+      'PC\'den PC\'ye bağlanırken görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye tek başına basıp bırakın; Sağ Ctrl yoksa Ctrl+Alt+Shift+K.';
+
+  @override
+  String get helpScreen2 =>
+      'Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC\'de çalışır. Karşı PC için ekranın üst çubuğundaki düğmeleri kullanın.';
+
+  @override
+  String get helpScreen3 =>
+      'Kilit ekranı ya da yönetici penceresi açıkken görüntü gelmiyorsa \"Yönetici olarak bağlan\" seçeneğini kullanın.';
+
+  @override
+  String get helpFiles => 'Dosyalar';
+
+  @override
+  String get helpFiles1 =>
+      'Dosyaları iki yönde aktarabilirsiniz. Aktarımlar sayfası bütün cihazlardaki aktarımları gösterir.';
+
+  @override
+  String get helpFiles2 =>
+      'Bağlantı koparsa aktarım yeniden bağlanınca kaldığı yerden sürer. Mobil veride önce size sorulur.';
+
+  @override
+  String get helpFiles3 =>
+      'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" izni verilmelidir.';
+
+  @override
+  String get helpPermissions => 'Telefon izinleri';
+
+  @override
+  String get helpPermissions1 =>
+      'Telefonu yönetmek için telefonda Ayarlar → Bu telefona erişim bölümünden uzaktan kontrolü açın.';
+
+  @override
+  String get helpPermissions2 =>
+      'İzinler aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları için gerekir; ekran içeriğini okumaz.';
+
+  @override
+  String get helpPermissions3 =>
+      'Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.';
 }

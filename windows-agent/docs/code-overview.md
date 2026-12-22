@@ -337,3 +337,4 @@
 | 2026-12-22 | Faz 8 / Task 2 | `internal/sas`: `SendSAS` ve `SoftwareSASGeneration` ilkesi (`Apply`/`SetAllow`/`Sync`/`Cleanup`; yalnız bizim açtığımız bit geri alınır, değer yokken varsayılan 2 sayılır). `screen.sendSas` (`Manager.SendSas`, `ErrSasNotAllowed`), `admin.settings` `allowSas` ve `deviceId`; servis açılışta izni ilkeye uygular, `Uninstall` geri alır |
 | 2026-12-22 | Faz 8 / Task 10 | `internal/version` `0.8.0` (dört kaynakta aynı) |
 | 2026-12-22 | Faz 9 / Task 11 | `admin.settings` yanıtında `port` ve `appVersion` |
+| 2026-12-22 | Faz 9 / Task 12 | `rc-service export-logs <yeni zip yolu>` (`cmd/rc-service/export_logs.go`): yalnız günlük klasöründeki normal `*.log` dosyaları, var olan hedefin üzerine yazmaz |

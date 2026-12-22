@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:rc_ui/rc_ui.dart';
@@ -47,4 +48,38 @@ class WindowsDesktopShell implements DesktopShell {
   @override
   Future<void> setFullscreen(bool on) =>
       _channel.invokeMethod<void>('setFullscreen', {'on': on});
+
+  @override
+  Future<bool> canExportLogs() async {
+    try {
+      return await _channel.invokeMethod<bool>('canExportLogs') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<LogExportResult> exportLogs(String path) async {
+    try {
+      final r = await _channel.invokeMethod<String>('exportLogs', {
+        'path': path,
+      });
+      return LogExportResult.values.asNameMap()[r] ?? LogExportResult.failed;
+    } on PlatformException {
+      return LogExportResult.failed;
+    } on MissingPluginException {
+      return LogExportResult.unavailable;
+    }
+  }
+
+  @override
+  Future<void> showInFolder(String path) async {
+    try {
+      await Process.start('explorer.exe', ['/select,', path]);
+    } on ProcessException {
+      // Gezgin açılamadı: dosyanın yolu bildirimde yazıyor.
+    }
+  }
 }

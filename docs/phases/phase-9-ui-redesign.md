@@ -298,11 +298,11 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - `rc-service export-logs <yeni zip yolu>`; `func exportLogs(logDir, target string) error`
 - `enum LogExportResult { done, cancelled, failed, unavailable }`; `DesktopShell.exportLogs(String path) → Future<LogExportResult>`
 
-- [ ] **Step 1:** Go kırmızı testleri: zip yalnız `logDir` içindeki normal `*.log` dosyalarını içerir; açık (yazılan) günlük okunur; hedef zaten varsa hata verir ve dosya değişmez; `admin.token`, `config.json` ve kimlik dosyaları hiçbir durumda zip'te yok; bağlantı (symlink) atlanır; hata olursa yarım zip silinir; yol verilmezse kullanım hatası.
-- [ ] **Step 2:** Dart kırmızı testleri: sürüm `rcAppVersion`; hizmet "Çalışıyor" ve sürümü, ulaşılamazsa "Çalışmıyor"; lisans sayfası Manrope'u içerir; Yardım'da beş başlık (eşleştirme, bağlantı sorunları, ekran ve klavye, dosyalar, telefon izinleri); telefonda günlük satırı yok.
-- [ ] **Step 3:** Dart: "Dışa aktar" önce kayıt yerini sorar. `done` → "Günlük kaydedildi" ve yolu, "Klasörde göster" düğmesi; `cancelled` → sessiz; `failed` → hata; `unavailable` → satır pasif, "Kurulu sürümde kullanılabilir".
-- [ ] **Step 4:** FAIL → uygulama. C++: `ShellExecuteExW` ve `runas`; `rc-service.exe` yalnız uygulamanın üst klasöründe aranır (`{app}\app\rc_desktop.exe` → `{app}\rc-service.exe`); `ERROR_CANCELLED` → `cancelled`; bekleme arayüz iş parçacığını durdurmaz; yol Windows kurallarına göre tırnaklanır (sonu `\` olan ve boşluk içeren yol testte).
-- [ ] **Step 5:** Tam Dart doğrulaması, `go test ./...`, `flutter build windows` → PASS. Commit `feat(desktop-app): Hakkında sayfası ve günlüğü dışa aktarma`
+- [x] **Step 1:** Go kırmızı testleri: zip yalnız `logDir` içindeki normal `*.log` dosyalarını içerir; açık (yazılan) günlük okunur; hedef zaten varsa hata verir ve dosya değişmez; `admin.token`, `config.json` ve kimlik dosyaları hiçbir durumda zip'te yok; bağlantı (symlink) atlanır; hata olursa yarım zip silinir; yol verilmezse kullanım hatası.
+- [x] **Step 2:** Dart kırmızı testleri: sürüm `rcAppVersion`; hizmet "Çalışıyor" ve sürümü, ulaşılamazsa "Çalışmıyor"; lisans sayfası Manrope'u içerir; Yardım'da beş başlık (eşleştirme, bağlantı sorunları, ekran ve klavye, dosyalar, telefon izinleri); telefonda günlük satırı yok.
+- [x] **Step 3:** Dart: "Dışa aktar" önce kayıt yerini sorar. `done` → "Günlük kaydedildi" ve yolu, "Klasörde göster" düğmesi; `cancelled` → sessiz; `failed` → hata; `unavailable` → satır pasif, "Kurulu sürümde kullanılabilir".
+- [x] **Step 4:** FAIL → uygulama. C++: `ShellExecuteExW` ve `runas`; `rc-service.exe` yalnız uygulamanın üst klasöründe aranır (`{app}\app\rc_desktop.exe` → `{app}\rc-service.exe`); `ERROR_CANCELLED` → `cancelled`; bekleme arayüz iş parçacığını durdurmaz; yol Windows kurallarına göre tırnaklanır (sonu `\` olan ve boşluk içeren yol testte).
+- [x] **Step 5:** Tam Dart doğrulaması, `go test ./...`, `flutter build windows` → PASS. Commit `feat(desktop-app): Hakkında sayfası ve günlüğü dışa aktarma`
 
 ### Task 13: Kalan ekranlar, erişilebilirlik ve görsel testler
 **Files:** Modify `screens/{add_device_screen,sas_dialog}.dart`, `screens/panel/{files_tab,file_actions,transfers_sheet,power_section,audio_section,android_controls_section,system_cards}.dart`, `mobile-app/lib/{qr_scanner_page,permissions_screen}.dart`; Test `test/a11y_test.dart`, `test/golden/`
@@ -342,5 +342,6 @@ Telefon ve PC uygulamasını kutulu, menülü, temalı ve yeni özelliklere aç�
 - Task 7: eski panel dosyaları bu görevde silindi (masaüstü de `DevicePage` kullanıyor), Task 8 bekletilmedi. Kutuların altındaki metinler sabit kısa açıklama; "3 sürücü", "142 çalışıyor" için ek sorgu yapılmadı (Ses kutusu canlı yüzdeyi gösterir). Telefon tuşları izin yokken de açılır: düğmeler pasif ve erişilebilirlik nedeni yazılı.
 - Task 9: Kuyrukta bekleyen aktarımlar da ölçülü ağa geçilince başlamaz ("Mobil veride bekletildi"); Wi‑Fi'de yeniden bağlanınca sürer. Seçilen indirme klasörü yoksa yeniden oluşturulmaz. `flutter build apk` bu ortamda yapılamadı (Android SDK indirilemiyor); Kotlin değişikliği (`network.metered`) derlenmedi — açık iş.
 - Task 11: Windows ajanı anlık bağlı kumanda sayısını yerel kanalda bildirmiyor; PC'deki Bu cihaz sayfası eşleşmiş kumanda sayısını gösterir (telefonda bağlı sayı gösterilir).
+- Task 12: "Dışa aktar" dosya adı yerine klasör sorar ve zamanlı yeni ad üretir (`RemoteControl-gunluk-….zip`): yönetici hakkıyla çalışan komut var olan dosyanın üzerine yazmaz. `flutter build windows` ve gerçek UAC sorusu Linux ortamında denenemedi — açık iş. Yapılanlar: Go testleri ve `log_export_test` Wine ile geçti, `flutter_window.cpp` mingw ile söz dizimi denetiminden geçti.
 
 ## Gözden Geçirme

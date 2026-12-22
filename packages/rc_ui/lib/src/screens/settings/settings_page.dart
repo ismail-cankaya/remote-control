@@ -9,6 +9,7 @@ import '../../version.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../../widgets/side_item.dart';
+import 'about_settings.dart';
 import 'access_settings.dart';
 import 'app_settings.dart';
 import 'connection_settings.dart';
@@ -23,6 +24,7 @@ Map<SettingsSection, WidgetBuilder> _common(bool wide) => {
   SettingsSection.connection: (_) => const ConnectionSettings(),
   SettingsSection.screen: (_) => const ScreenSettings(),
   SettingsSection.devices: (_) => DevicesSettings(wide: wide),
+  SettingsSection.about: (_) => const AboutSettings(),
 };
 
 /// Bölüm listesindeki kümeler (dar yerleşimde ayrı kutular).
@@ -38,7 +40,7 @@ const _clusters = [
 ];
 
 /// Ayarlar. Dar yerleşimde bölüm listesi ve bölüm sayfası, geniş yerleşimde bölümler solda,
-/// içerik sağda. İçeriği olmayan bölüm listede görünmez.
+/// içerik sağda.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({
     super.key,
@@ -80,7 +82,7 @@ class SettingsPage extends ConsumerWidget {
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
     final content = {..._common(wide), SettingsSection.access: (_) => access};
     final p = pagePadding(context);
-    final open = content.containsKey(nav.settings) ? nav.settings : null;
+    final open = nav.settings;
 
     if (wide) {
       final now = open ?? SettingsSection.look;
@@ -95,13 +97,12 @@ class SettingsPage extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(p - 8, 0, 8, 24),
                 children: [
                   for (final s in SettingsSection.values)
-                    if (content.containsKey(s))
-                      SideItem(
-                        icon: _icon(s),
-                        label: _label(l10n, s, phone),
-                        selected: s == now,
-                        onTap: () => go.openSettings(s),
-                      ),
+                    SideItem(
+                      icon: _icon(s),
+                      label: _label(l10n, s, phone),
+                      selected: s == now,
+                      onTap: () => go.openSettings(s),
+                    ),
                 ],
               ),
             ),
@@ -178,19 +179,17 @@ class SettingsPage extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(p, 0, p, 24),
         children: [
           for (final cluster in _clusters)
-            if (cluster.any(content.containsKey))
-              SettingsGroup(
-                children: [
-                  for (final s in cluster)
-                    if (content.containsKey(s))
-                      NavRow(
-                        icon: _icon(s),
-                        title: _label(l10n, s, phone),
-                        subtitle: hint(s),
-                        onTap: () => go.openSettings(s),
-                      ),
-                ],
-              ),
+            SettingsGroup(
+              children: [
+                for (final s in cluster)
+                  NavRow(
+                    icon: _icon(s),
+                    title: _label(l10n, s, phone),
+                    subtitle: hint(s),
+                    onTap: () => go.openSettings(s),
+                  ),
+              ],
+            ),
         ],
       ),
     );
