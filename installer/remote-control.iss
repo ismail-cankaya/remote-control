@@ -223,8 +223,8 @@ begin
   if Code = 10 then
     PadNeedsRestart := True
   else if Code <> 0 then
-    SuppressibleMsgBox('Remote Control kuruldu ama oyun kolu sürücüsü kurulamadı. ' + PadDriverMessage(Code) +
-      #13#10#13#10 + 'Sonra yeniden denemek için: Ayarlar > Bu PC''ye erişim > Oyun kolu sürücüsü.',
+    SuppressibleMsgBox('Remote Control kuruldu ama oyun kolu sürücüsü kurulamadı. ' + PadDriverMessage(Code) + #13#10#13#10 +
+      'Sonra yeniden denemek için: Ayarlar > Bu PC''ye erişim > Oyun kolu sürücüsü.',
       mbInformation, MB_OK, IDOK);
 end;
 
