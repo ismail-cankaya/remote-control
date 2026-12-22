@@ -11,10 +11,13 @@ import '../screens/error_text.dart';
 import '../state/agent_session.dart';
 import '../state/panel_providers.dart';
 import 'android_side_bar.dart';
+import 'desktop_shell.dart';
 import 'elevation_dialog.dart';
+import 'input/capture_keys.dart';
 import 'input/input_event.dart';
 import 'input/key_codes.dart';
 import 'input/pointer_to_pc.dart';
+import 'input/scan_codes.dart';
 import 'input/touch_to_android.dart';
 import 'input/touch_to_pc.dart';
 import 'screen_peer.dart';
@@ -99,6 +102,21 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   int _ticks = 0;
   final _mouseButtons = <int, int>{};
 
+  // Klavye yakalama (ADR-0035): yalnız masaüstü uygulamasında ve Windows hedefinde.
+  late final DesktopShell? _shell = ref.read(desktopShellProvider);
+  late final CaptureKeys _captureKeys = CaptureKeys(
+    send: _send,
+    onRelease: () => unawaited(_stopCapture()),
+  );
+  final _shellSubs = <StreamSubscription<void>>[];
+  bool _captured = false;
+  bool _captureStarting = false;
+  int _captureGen = 0; // durdurma, süren başlatmayı geçersiz kılar
+  // Flutter'dan basılı gönderilen tuşlar: araya yakalama girse de bırakılmaları gider.
+  final _flutterKeys = <String>{};
+  // Tam ekran geçişinde görüntü (ve odağı) yeniden kurulmadan taşınsın.
+  final _videoKey = GlobalKey();
+
   ScreenSessionNotifier get _n =>
       ref.read(screenSessionProvider(widget.deviceId).notifier);
 
@@ -113,6 +131,16 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (_shell case final shell?) {
+      _shellSubs
+        ..add(
+          shell.keys.listen((k) {
+            if (_captured) _captureKeys.key(k.code, k.down);
+          }),
+        )
+        ..add(shell.deactivated.listen((_) => unawaited(_stopCapture())));
+      _videoFocus.addListener(_onVideoFocus);
+    }
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _n.start(
         monitor: widget.monitor,
@@ -131,6 +159,56 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
   }
 
+  // --- klavye yakalama ---
+
+  /// Görüntü canlı ve kontrol edilebilir mi (onaysız güvenli masaüstünde değil).
+  bool _controllable(ScreenViewState s) =>
+      s.phase == ScreenPhase.live && (!s.secure || s.approved);
+
+  void _onVideoFocus() {
+    if (!_videoFocus.hasFocus) unawaited(_stopCapture());
+  }
+
+  Future<void> _startCapture() async {
+    final shell = _shell;
+    if (shell == null || _android || _captured || _captureStarting) return;
+    if (_dialogOpen ||
+        !_controllable(ref.read(screenSessionProvider(widget.deviceId)))) {
+      return;
+    }
+    // Buraya kadar basılı gönderilenler bırakılır; bundan sonrası kancadan gelir.
+    _send(const InputReleaseAll());
+    final gen = ++_captureGen;
+    _captureStarting = true;
+    final ok = await shell.startCapture(kScanCodes.keys);
+    if (gen != _captureGen || !mounted) return; // bu arada durduruldu
+    _captureStarting = false;
+    if (!ok) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(RcLocalizations.of(context).screenCaptureFailed),
+        ),
+      );
+      return;
+    }
+    _captureKeys.reset();
+    setState(() => _captured = true);
+  }
+
+  /// Yakalamayı bitirir ve karşıdaki basılı tuşları bırakır. Tamamlanınca klavye bu PC'dedir.
+  Future<void> _stopCapture() async {
+    if (!_captured && !_captureStarting) return;
+    _captureGen++;
+    _captured = false;
+    _captureStarting = false;
+    _captureKeys.reset();
+    if (mounted) {
+      _send(const InputReleaseAll());
+      setState(() {});
+    }
+    await _shell?.stopCapture();
+  }
+
   void _setFull(bool v) {
     setState(() {
       _full = v;
@@ -139,6 +217,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     SystemChrome.setEnabledSystemUIMode(
       v ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
     );
+    if (v && _shell != null) {
+      _videoFocus.requestFocus();
+      unawaited(_startCapture());
+    }
   }
 
   @override
@@ -146,6 +228,11 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     if (_full) SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
+    for (final s in _shellSubs) {
+      unawaited(s.cancel());
+    }
+    _videoFocus.removeListener(_onVideoFocus);
+    if (_captured || _captureStarting) unawaited(_shell?.stopCapture());
     _kbCtl.dispose();
     _kbFocus.dispose();
     _videoFocus.dispose();
@@ -171,6 +258,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       });
       return;
     }
+    unawaited(_startCapture());
+    _captureKeys.beforePointer();
     _sendAll(_pointer.move(e.localPosition));
     _mouseButtons[e.pointer] = e.buttons;
     _sendAll(_buttons(0, e.buttons));
@@ -223,7 +312,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   ];
 
   void _onSignal(PointerSignalEvent e) {
-    if (e is PointerScrollEvent) _sendAll(_pointer.scroll(e.scrollDelta));
+    if (e is PointerScrollEvent) {
+      _captureKeys.beforePointer();
+      _sendAll(_pointer.scroll(e.scrollDelta));
+    }
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
@@ -248,10 +340,13 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
     final code = w3cCode(e.physicalKey);
     if (code == null) return KeyEventResult.ignored;
-    if (e is KeyDownEvent || e is KeyRepeatEvent) {
+    if (e is KeyUpEvent) {
+      if (_flutterKeys.remove(code) || !_captured) _send(InputKey(code, false));
+    } else if (!_captured) {
+      // Yakalarken tuşlar kancadan gelir; kancanın bıraktığı (ör. ajanın işaretli girişi)
+      // gönderilmez.
+      _flutterKeys.add(code);
       _send(InputKey(code, true));
-    } else if (e is KeyUpEvent) {
-      _send(InputKey(code, false));
     }
     return KeyEventResult.handled;
   }
@@ -307,6 +402,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   Future<void> _askElevation(ElevationMethod method) async {
     if (_dialogOpen) return;
     _dialogOpen = true;
+    // Pencereye yazılanlar (parola) karşı PC'ye gitmesin.
+    await _stopCapture();
+    if (!mounted) return;
     final (ok, err) = await showElevationDialog(
       context,
       method: method,
@@ -319,6 +417,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   void _stop() {
+    unawaited(_stopCapture());
     _sendAll(_touch.cancel());
     _mods.releaseAll();
     unawaited(_n.stop());
@@ -348,6 +447,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
         'android';
     ref.listen(screenSessionProvider(widget.deviceId), (prev, next) {
+      if (!_controllable(next)) unawaited(_stopCapture());
       if (next.phase == ScreenPhase.stopped && !_popped) {
         _popped = true;
         Navigator.of(context).pop(next.stopReason);
@@ -589,18 +689,23 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         _pointer.setViewport(c.biggest, video);
         _touchAndroid.setViewport(c.biggest, video);
         return Focus(
+          key: _videoKey,
           focusNode: _videoFocus,
           onKeyEvent: _onKey,
-          child: Listener(
-            key: const Key('screenVideo'),
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: _onDown,
-            onPointerMove: _onMove,
-            onPointerHover: (e) => _sendAll(_pointer.move(e.localPosition)),
-            onPointerUp: _onUp,
-            onPointerCancel: _onUp,
-            onPointerSignal: _onSignal,
-            child: SizedBox.expand(child: peer.view()),
+          child: MouseRegion(
+            // Yakalarken yalnız karşı PC'nin görüntüye çizili imleci görünür.
+            cursor: _captured ? SystemMouseCursors.none : MouseCursor.defer,
+            child: Listener(
+              key: const Key('screenVideo'),
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _onDown,
+              onPointerMove: _onMove,
+              onPointerHover: (e) => _sendAll(_pointer.move(e.localPosition)),
+              onPointerUp: _onUp,
+              onPointerCancel: _onUp,
+              onPointerSignal: _onSignal,
+              child: SizedBox.expand(child: peer.view()),
+            ),
           ),
         );
       },

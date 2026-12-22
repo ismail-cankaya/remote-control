@@ -1194,6 +1194,7 @@
   "@elevationMethodPromptHint": {"description": "PC'de onay yöntemi açıklaması"},
   "settingSaveFailed": "Ayar kaydedilemedi: {error}",
   "@settingSaveFailed": {"description": "Ayar kaydı hatası", "placeholders": {"error": {"type": "String"}}},
+  "screenCaptureFailed": "Klavye yakalanamadı; sistem kısayolları bu PC'de kalır",
   "screenFullscreen": "Tam ekran",
   "@screenFullscreen": {"description": "Ekran görünümü: tam ekrana geç (sistem çubukları gizlenir)"},
   "screenExitFullscreen": "Tam ekrandan çık",

@@ -1042,6 +1042,10 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String get screenCaptureFailed =>
+      'Klavye yakalanamadı; sistem kısayolları bu PC\'de kalır';
+
+  @override
   String get screenFullscreen => 'Tam ekran';
 
   @override

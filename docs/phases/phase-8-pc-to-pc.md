@@ -151,7 +151,7 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 
 **Interfaces — Consumes:** `CaptureKeys` (Task 4), `desktopShellProvider` (Task 6)
 
-- [ ] **Step 1:** Kırmızı testler:
+- [x] **Step 1:** Kırmızı testler:
   - yayın açılınca yakalama yok; görüntüye fareyle tıklayınca `startCapture(kScanCodes.keys)` ve tıklama yine gönderilir; tam ekrana geçince de başlar
   - yakalarken gelen `keys` olayı karşıya bir kez gider; aynı tuş Flutter'dan gelirse ikinci kez gönderilmez
   - sağ Ctrl, `deactivated`, odak kaybı, yayının kopması/durması → `stopCapture` ve `releaseAll`
@@ -159,9 +159,9 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
   - `startCapture` `false` → "Klavye yakalanamadı; sistem kısayolları bu PC'de kalır" bildirimi, normal tuşlar eskisi gibi gider
   - görüntü alanı imleci: yakalarken `SystemMouseCursors.none`, bırakınca varsayılan
   - Android hedefinde ve `desktopShellProvider` null iken `startCapture` hiç çağrılmaz
-- [ ] **Step 2:** FAIL → uygulama. Fare düğmesi ve tekerlekten önce `beforePointer()` çağrılır.
-- [ ] **Step 3:** rc_ui, desktop-app ve mobile-app testleri ile `flutter analyze` → PASS.
-- [ ] **Step 4:** Commit `feat(rc_ui): görüntüye tıklayınca klavye yakalama, sağ Ctrl ile bırakma`
+- [x] **Step 2:** FAIL → uygulama. Fare düğmesi ve tekerlekten önce `beforePointer()` çağrılır.
+- [x] **Step 3:** rc_ui, desktop-app ve mobile-app testleri ile `flutter analyze` → PASS.
+- [x] **Step 4:** Commit `feat(rc_ui): görüntüye tıklayınca klavye yakalama, sağ Ctrl ile bırakma`
 
 ### Task 8: rc_ui — üst çubuk, tam ekran ve Ctrl+Alt+Del izni
 **Files:** Create `packages/rc_ui/lib/src/screen/screen_top_bar.dart` (`_TopBar` buraya taşınır); Modify `screen_view_screen.dart`, `state/agent_session.dart` (`screenSendSas()`), `screens/error_text.dart`, `screens/this_device/{admin_gateway,this_device_screen}.dart` (`setAllowSas`), `desktop-app/lib/admin_gateway.dart`, `mobile-app` `ChannelAdminGateway`, sahte sınıflar, ARB; Test `screen_capture_test.dart`, `this_device_screen_test.dart`, `error_text_test.dart`

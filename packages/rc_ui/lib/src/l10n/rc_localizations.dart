@@ -1909,6 +1909,12 @@ abstract class RcLocalizations {
   /// **'Ayar kaydedilemedi: {error}'**
   String settingSaveFailed(String error);
 
+  /// No description provided for @screenCaptureFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klavye yakalanamadı; sistem kısayolları bu PC\'de kalır'**
+  String get screenCaptureFailed;
+
   /// Ekran görünümü: tam ekrana geç (sistem çubukları gizlenir)
   ///
   /// In tr, this message translates to:

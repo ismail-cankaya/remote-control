@@ -603,6 +603,43 @@ class FakeScreenPeer implements ScreenPeer {
   Future<void> close() async => closed = true;
 }
 
+/// Masaüstü penceresi: çağrıları sırayla kaydeder ([onStop], yakalamanın bittiği andır).
+class FakeDesktopShell implements DesktopShell {
+  final calls = <String>[];
+  final keysCtl = StreamController<({int code, bool down})>.broadcast();
+  final deactivatedCtl = StreamController<void>.broadcast();
+  var startResult = true;
+  List<int>? codes;
+  void Function()? onStop;
+
+  bool get capturing =>
+      calls.lastWhere(
+        (c) => c == 'start' || c == 'stop',
+        orElse: () => 'stop',
+      ) ==
+      'start';
+
+  @override
+  Future<bool> startCapture(Iterable<int> codes) async {
+    calls.add('start');
+    this.codes = codes.toList();
+    return startResult;
+  }
+
+  @override
+  Future<void> stopCapture() async {
+    calls.add('stop');
+    onStop?.call();
+  }
+
+  @override
+  Stream<({int code, bool down})> get keys => keysCtl.stream;
+  @override
+  Stream<void> get deactivated => deactivatedCtl.stream;
+  @override
+  Future<void> setFullscreen(bool on) async => calls.add('fullscreen:$on');
+}
+
 class FakeGateway implements AgentGateway {
   FakeGateway({
     List<FakeAgentSession>? sessions,
@@ -784,8 +821,11 @@ Widget app(
   DownloadSink? downloadSink,
   UploadSource? uploadSource,
   ScreenPeer Function()? screenPeer,
+  DesktopShell? desktopShell,
 }) => ProviderScope(
   overrides: [
+    if (desktopShell != null)
+      desktopShellProvider.overrideWithValue(desktopShell),
     if (screenPeer != null)
       screenPeerFactoryProvider.overrideWithValue(screenPeer),
     if (transfers != null) transferGatewayProvider.overrideWithValue(transfers),
