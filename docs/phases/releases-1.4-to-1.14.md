@@ -1,6 +1,6 @@
 # 1.4.1 – 1.14 sürüm planı
 
-Kullanıcının 2026-12-23 isteği: aşağıdaki sürümler sırayla, her biri kendi dalında ve bir öncekinin üstünde yapılır. Çalışma dallarında commit ve push serbesttir; `test` ve `main`'e birleştirme kullanıcının açık onayını bekler.
+Kullanıcının 2026-12-23'te onayladığı plan. Sürümler sırayla yapılır: her x.y kendi dalında ve bir öncekinin üstünde, ara sürümler (x.y.z) aynı dalda ayrı commit'lerle. Her ara sürüm ayrı derlenir ve ayrı denenebilir. 1.4.1 onayla `test`'e alındı; 1.4.2 ve sonrası `test`'e, hiçbiri `main`'e onaysız alınmaz.
 
 Bu dosya ilerlemenin tek kaynağıdır: yarıda kalan iş buradan sürdürülür.
 
@@ -13,19 +13,32 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
-| 1.4.1 | Pano eşitleme, kol sürücüsü, simge yenileme, Windows'ta görsel testler | `feature/auto-clipboard-and-gamepad-setup` | Hazır; `test`'e birleştirme onay bekliyor |
-| 1.4.2 | Uygulamalar içinde Uygulamalar / İşlemler geçişi | `feature/processes-in-apps-page` | ✅ |
-| 1.4.3 | Dosyayı indirmeden açma | `feature/open-remote-files` | ⏳ |
-| 1.5 | Kısayol paneli | `feature/shortcut-panel` | ⏳ |
-| 1.6 | PC sesi telefonda | `feature/pc-audio-streaming` | ⏳ |
-| 1.7 | Sunum kumandası | `feature/presentation-remote` | ⏳ |
-| 1.8 | Fotoğraf yedekleme | `feature/photo-backup` | ⏳ |
-| 1.9 | PC uyarıları | `feature/pc-alerts` | ⏳ |
-| 1.10 | Bildirime PC'den yanıt | `feature/notification-reply` | ⏳ |
-| 1.11 | Paylaş menüsünden dosya gönderme | `feature/share-files-to-pc` | ⏳ |
-| 1.12 | Panoda görsel | `feature/clipboard-images` | ⏳ |
-| 1.13 | Telefonumu bul | `feature/find-my-phone` | ⏳ |
-| 1.14 | Otomasyonlar | `feature/automations` | ⏳ |
+| 1.4.1 | Pano eşitleme, kol sürücüsü, simge yenileme, Windows'ta görsel testler | `feature/auto-clipboard-and-gamepad-setup` | ✅ `test`'te |
+| 1.4.2 | Uygulamalar içinde İşlemler | `feature/processes-in-apps-page` | ✅ |
+| 1.4.3 | Dosyaya dokununca açma, 1 günlük önbellek | `feature/open-remote-files` | ✅ |
+| 1.5.0 | Kısayol paneli: hazır düğmeler (uygulama aç, medya, kilitle) | `feature/shortcut-panel` | ⏳ |
+| 1.5.1 | Kendi tuş birleşimlerin | aynı | ⏳ |
+| 1.5.2 | Sıralama, simge, birden çok sayfa | aynı | ⏳ |
+| 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ⏳ |
+| 1.6.1 | Ekran kapalıyken de çalar, bildirimden durdurulur | aynı | ⏳ |
+| 1.6.2 | Gecikme ve kalite ayarı | aynı | ⏳ |
+| 1.7.0 | Sunum kumandası: slayt geçişi, süre sayacı | `feature/presentation-remote` | ⏳ |
+| 1.7.1 | Ekranda işaretçi | aynı | ⏳ |
+| 1.8.0 | Fotoğraf yedekleme: seçilenleri elle | `feature/photo-backup` | ⏳ |
+| 1.8.1 | Yenileri ev ağında otomatik | aynı | ⏳ |
+| 1.8.2 | Videolar, yarım kalanı sürdürme, geçmiş | aynı | ⏳ |
+| 1.9.0 | PC uyarıları: disk ve pil | `feature/pc-alerts` | ⏳ |
+| 1.9.1 | Biten iş bildirimi | aynı | ⏳ |
+| 1.10.0 | Bildirime PC'den yanıt | `feature/notification-reply` | ⏳ |
+| 1.10.1 | Bildirimin diğer düğmeleri | aynı | ⏳ |
+| 1.11.0 | Paylaş menüsünden tek dosya | `feature/share-files-to-pc` | ⏳ |
+| 1.11.1 | Çoklu dosya, hedef cihaz seçimi | aynı | ⏳ |
+| 1.12.0 | Panoda görsel: PC → telefon | `feature/clipboard-images` | ⏳ |
+| 1.12.1 | Panoda görsel: telefon → PC | aynı | ⏳ |
+| 1.13.0 | Telefonumu bul (sessizde de çalar) | `feature/find-my-phone` | ⏳ |
+| 1.14.0 | Otomasyonlar: bağlantı kuralları | `feature/automations` | ⏳ |
+| 1.14.1 | Saat ve pil kuralları | aynı | ⏳ |
+| 1.14.2 | Kural geçmişi, bildirimler | aynı | ⏳ |
 
 ## Cihazda denenecekler
 
@@ -36,3 +49,9 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.4.2
 - [ ] Uygulamalar açılınca uygulamalar görünüyor; **İşlemler** geçişi listeyi açıyor, sonlandırma çalışıyor (telefon ve PC).
+
+### 1.4.3
+- [ ] Fotoğraf ve video dokununca uygulamada açılıyor (telefondan PC'ye ve PC'den telefona); video ileri sarılıyor.
+- [ ] Word, PDF ve metin dosyası cihazın varsayılan uygulamasında açılıyor; İndirilenler'de kopya kalmıyor.
+- [ ] Büyük dosyada ilerleme ve İptal; aynı dosya ikinci kez beklemeden açılıyor.
+- [ ] `.exe` dokununca açılmıyor, İndir çalışıyor.

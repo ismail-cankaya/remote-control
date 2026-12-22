@@ -1,12 +1,13 @@
 name: rc_desktop
 description: Uzaktan kontrol — Windows kumanda uygulaması.
 publish_to: 'none'
-version: 1.4.2+16
+version: 1.4.3+17
 
 environment:
   sdk: ^3.14.2
 
 dependencies:
+  ffi: ^2.2.0
   flutter:
     sdk: flutter
   flutter_localizations:

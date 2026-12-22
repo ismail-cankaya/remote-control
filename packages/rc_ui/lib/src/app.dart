@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/rc_localizations.dart';
 import 'state/app_prefs.dart';
+import 'state/view_cache.dart';
 import 'theme.dart';
 
 /// İki uygulamanın ortak kökü: seçilen tema ve Türkçe yerelleştirme.
@@ -31,10 +32,15 @@ class RcApp extends ConsumerWidget {
 }
 
 /// Uygulamaların `main`'i: tercihleri okur (en çok 2 sn), sonra [app]'i açar; böylece ilk
-/// karede yanlış tema görünmez.
-Future<void> runRcApp(Widget app, {List<Override> overrides = const []}) async {
+/// karede yanlış tema görünmez. [viewCache]: süresi dolan dosyaları silinen önbellek.
+Future<void> runRcApp(
+  Widget app, {
+  List<Override> overrides = const [],
+  ViewCache? viewCache,
+}) async {
   WidgetsFlutterBinding.ensureInitialized();
   registerRcLicenses();
+  viewCache?.startCleaning();
   final prefs = await loadAppPrefs(SecureAppPrefsStore());
   runApp(
     ProviderScope(

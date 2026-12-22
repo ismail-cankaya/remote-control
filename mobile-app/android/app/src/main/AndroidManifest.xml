@@ -57,6 +57,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Geçici kopyayı başka uygulamada açma (ADR-0045); yalnız önbellekteki view klasörü -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.view"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/view_paths" />
+        </provider>
         <!-- Metin seçme ve paylaşma menüsünde "Bilgisayara gönder" (ADR-0043) -->
         <activity
             android:name=".SendTextActivity"

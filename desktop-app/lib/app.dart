@@ -4,7 +4,11 @@ import 'package:rc_ui/rc_ui.dart';
 import 'admin_gateway.dart';
 import 'desktop_shell_windows.dart';
 import 'download_sink_windows.dart';
+import 'file_opener_windows.dart';
 import 'tray_windows.dart';
+
+/// Dokununca açılan dosyalar ve önbelleği (ADR-0045).
+final desktopFileOpener = WindowsFileOpener();
 
 /// Uygulamaya özgü bağımlılıklar (main.dart `ProviderScope`'a verir).
 final desktopOverrides = [
@@ -13,6 +17,7 @@ final desktopOverrides = [
       customDir: () => ref.read(appPrefsProvider).downloadDir,
     ),
   ),
+  localFileOpenerProvider.overrideWithValue(desktopFileOpener),
   desktopAdminGateway,
   desktopShellProvider.overrideWith((_) => WindowsDesktopShell()),
   desktopTrayProvider.overrideWith((_) => WindowsTray()),

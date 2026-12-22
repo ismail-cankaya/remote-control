@@ -10,6 +10,7 @@ import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../state/transfers.dart';
 import '../error_text.dart';
+import '../file_viewer.dart';
 import 'file_actions.dart';
 import 'format.dart';
 import 'mobile_data.dart';
@@ -171,6 +172,21 @@ class _FilesTabState extends ConsumerState<FilesTab> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(RcLocalizations.of(context).transferAdded(e.name)),
+      ),
+    );
+  }
+
+  /// Dosyayı önbelleğe indirip açar (ADR-0045).
+  Future<void> _open(String path, FsEntry e) async {
+    if (await askMobileData(context, ref) == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FileViewer(
+          agent: widget.agent,
+          path: path,
+          entry: e,
+          onDownload: () => _download(path, e),
+        ),
       ),
     );
   }
@@ -478,6 +494,8 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                           );
                         } else if (e.isDir) {
                           _go(path);
+                        } else {
+                          _open(path, e);
                         }
                       },
                       onLongPress: _canWrite

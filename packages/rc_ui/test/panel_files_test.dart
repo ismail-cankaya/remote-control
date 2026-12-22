@@ -10,6 +10,23 @@ import 'package:rc_ui/rc_ui.dart';
 import 'fakes.dart';
 
 void main() {
+  testWidgets('dosyaya dokununca açma sayfası gelir', (t) async {
+    final a = agent('pc-1');
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.files),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [FakeAgentSession()]),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.textContaining('C:').first);
+    await settle(t);
+    await t.tap(find.widgetWithText(ListTile, 'a.txt'));
+    await t.pumpAndSettle();
+    expect(t.widget<FileViewer>(find.byType(FileViewer)).path, r'C:\a.txt');
+  });
+
   final a = agent('pc-1');
 
   Future<FakeAgentSession> openFiles(

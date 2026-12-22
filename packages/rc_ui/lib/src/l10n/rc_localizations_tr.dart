@@ -2515,4 +2515,20 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btPadStopped => 'Bluetooth bağlantısı koptu.';
+
+  @override
+  String get viewerBlocked =>
+      'Program ve betik dosyaları buradan açılmaz; yalnız indirilebilir.';
+
+  @override
+  String get viewerLoading => 'Dosya açılıyor…';
+
+  @override
+  String get viewerNoApp => 'Bu cihazda dosyayı açacak uygulama bulunamadı.';
+
+  @override
+  String get viewerPlay => 'Oynat';
+
+  @override
+  String get viewerPause => 'Duraklat';
 }

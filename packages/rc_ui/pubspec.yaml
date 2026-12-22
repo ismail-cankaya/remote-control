@@ -23,6 +23,8 @@ dependencies:
   rc_core:
     path: ../rc_core
   uuid: ^4.7.0
+  video_player: ^2.14.1
+  video_player_win: ^3.3.2
 
 dev_dependencies:
   flutter_test:

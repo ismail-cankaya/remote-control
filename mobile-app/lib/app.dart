@@ -4,13 +4,18 @@ import 'package:rc_ui/rc_ui.dart';
 import 'agent_channel_gateway.dart';
 import 'agent_header.dart';
 import 'download_sink_android.dart';
+import 'file_opener_android.dart';
 import 'qr_scanner_page.dart';
 
 export 'qr_scanner_page.dart' show isPairingQr;
 
+/// Dokununca açılan dosyalar ve önbelleği (ADR-0045).
+final mobileFileOpener = AndroidFileOpener();
+
 /// Uygulamaya özgü bağımlılıklar (main.dart `ProviderScope`'a verir).
 final mobileOverrides = [
   downloadSinkProvider.overrideWithValue(AndroidDownloadSink()),
+  localFileOpenerProvider.overrideWithValue(mobileFileOpener),
   mobileAdminGateway,
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   meteredProvider.overrideWith(

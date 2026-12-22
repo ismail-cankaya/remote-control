@@ -159,6 +159,8 @@ Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-00
 
 Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Uygulamalar, Dosyalar, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. **Uygulamalar**'ın üstündeki geçiş çalışan **İşlemler**'i gösterir. Telefon yönetirken Uygulamalar ve Güç yerine **Telefon tuşları** görünür.
 
+**Dosyalar**'da bir dosyaya dokununca dosya önbelleğe iner ve açılır: fotoğraf ve video uygulamanın içinde, diğerleri cihazınızın varsayılan uygulamasında. Önbellekteki dosya son açılıştan 1 gün sonra silinir; saklamak için **İndir**'i kullanın. Yaptığınız değişiklikler karşı cihaza yazılmaz. Program ve betik dosyaları dokununca açılmaz, yalnız indirilebilir.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

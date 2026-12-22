@@ -2028,5 +2028,15 @@
   "btPadHint": "Bazı oyunlar bu kolu görmez; Steam'de Steam Input'u açın. Oyun için önerilen yol, bilgisayarın sayfasındaki Wi-Fi koludur. Bluetooth kolunda titreşim yoktur.",
   "@btPadHint": {"description": "Bluetooth ile kumanda"},
   "btPadStopped": "Bluetooth bağlantısı koptu.",
-  "@btPadStopped": {"description": "Bluetooth ile kumanda"}
+  "@btPadStopped": {"description": "Bluetooth ile kumanda"},
+  "viewerBlocked": "Program ve betik dosyaları buradan açılmaz; yalnız indirilebilir.",
+  "@viewerBlocked": {"description": "Dosya açma"},
+  "viewerLoading": "Dosya açılıyor…",
+  "@viewerLoading": {"description": "Dosya açma"},
+  "viewerNoApp": "Bu cihazda dosyayı açacak uygulama bulunamadı.",
+  "@viewerNoApp": {"description": "Dosya açma"},
+  "viewerPlay": "Oynat",
+  "@viewerPlay": {"description": "Dosya açma"},
+  "viewerPause": "Duraklat",
+  "@viewerPause": {"description": "Dosya açma"}
 }

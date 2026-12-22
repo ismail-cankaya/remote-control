@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   bonsoir_windows
   flutter_secure_storage_windows
   flutter_webrtc
+  video_player_win
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

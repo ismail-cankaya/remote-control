@@ -1259,8 +1259,11 @@ Widget app(
   GamepadPeer Function()? gamepadPeer,
   PadDevice? padDevice,
   BtInputDevice? btInput,
+  LocalFileOpener? fileOpener,
 }) => ProviderScope(
   overrides: [
+    if (fileOpener != null)
+      localFileOpenerProvider.overrideWithValue(fileOpener),
     initialAppPrefsProvider.overrideWithValue(prefs),
     appPrefsStoreProvider.overrideWithValue(prefsStore ?? FakePrefsStore()),
     localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),

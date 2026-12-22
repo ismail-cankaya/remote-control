@@ -335,3 +335,15 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Bu planlar da olsun. Ayrıca dosyalar kısmında dosyaları görüntüleyebiliyorum ancak üzerine tıkladığımda dosya açılmıyor. Dosya inmeden de açılmasını istiyorum. Bunu 1.4.3 te yap. Diğer planları da sırasıyla ekle
 
 **Sonuç:** 1.4.1–1.14 planı ve ilerlemesi `docs/phases/releases-1.4-to-1.14.md` dosyasında; her sürüm kendi dalında yapılıyor.
+
+### 65 (2026-12-23)
+> 1.4.3 te tıkladığında dosya insin o zaman dediğin gibi olsun zaten teknik olarak inmesi gerekiyor açılmadan önce ancak bu dosyalar farklı klasöre insin ve işlem bitince belli bir günden sonra (mesela 1 gün) silinsin yani önbellek gibi olacak. uygulamanın göstermeyen dosyalar telefonun varsayılan uyuglamaları ile açılsın. Genel olarak fotoğraf ve videolar uygulamada açılabilir diğer dosyalar telefondaki uygulamalrdan açılsın. planları tekrar yap
+
+**Sonuç:** 1.4.3 bu tarife göre yazıldı (ADR-0045).
+
+### 66 (2026-12-23)
+> 1.5 yeni 1.14 te kadar olan işlerdeki işleri de böl. Büyük işlemleri 1.x.y sürümünde yap mesela. Planlamayı baştan uap
+
+> Onaylıyorum. Bu adımdan sonra bana sorma ve tüm işleri bitir
+
+**Sonuç:** Plan ara sürümlere bölündü (`docs/phases/releases-1.4-to-1.14.md`). Onayla 1.4.1 `test`'e alındı ve gönderildi.

@@ -4488,6 +4488,36 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bluetooth bağlantısı koptu.'**
   String get btPadStopped;
+
+  /// Dosya açma
+  ///
+  /// In tr, this message translates to:
+  /// **'Program ve betik dosyaları buradan açılmaz; yalnız indirilebilir.'**
+  String get viewerBlocked;
+
+  /// Dosya açma
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya açılıyor…'**
+  String get viewerLoading;
+
+  /// Dosya açma
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda dosyayı açacak uygulama bulunamadı.'**
+  String get viewerNoApp;
+
+  /// Dosya açma
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynat'**
+  String get viewerPlay;
+
+  /// Dosya açma
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklat'**
+  String get viewerPause;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
