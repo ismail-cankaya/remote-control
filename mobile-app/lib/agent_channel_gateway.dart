@@ -291,6 +291,10 @@ class ChannelAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setAllowClipboard(bool allow) =>
       throw UnsupportedError('telefonda AgentControl kullanılır');
+
+  @override
+  Future<AgentSettings> setAllowAudio(bool allow) =>
+      throw UnsupportedError('telefonun sesi dinlenemez');
 }
 
 /// Uygulama ömrü boyunca tek kanal.

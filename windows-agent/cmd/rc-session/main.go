@@ -89,6 +89,7 @@ func run(pipe string) int {
 		}
 	}()
 	h = helper.WithClipboard(clipboard.New(), changes, log, h)
+	h = helper.WithAudioStream(ops, helper.CaptureLoopback, log, h)
 	h = helper.WithGamepad(&helper.WindowsViiper{Log: log}, log, h)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)

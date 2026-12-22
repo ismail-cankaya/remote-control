@@ -91,6 +91,15 @@ class FakeAdmin implements AdminGateway {
   }
 
   @override
+  Future<AgentSettings> setAllowAudio(bool allow) async {
+    calls.add('audio $allow');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      allowAudio: allow,
+    );
+  }
+
+  @override
   Future<AgentSettings> setAllowSas(bool allow) async {
     calls.add('sas $allow');
     if (setError != null) throw setError!;

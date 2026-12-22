@@ -76,6 +76,10 @@ func (s *ControlServer) capabilities() map[string]any {
 	if s.d.FS != nil {
 		fsCap, recycleCap = capAvailable, sess
 	}
+	stream := capUnsupported
+	if s.d.Audio != nil {
+		stream = sess
+	}
 	var user any
 	if h != nil {
 		user = h.UserName()
@@ -86,7 +90,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"power.logoff": sess, "power.lock": sess,
 			"system.info":  avail(s.d.SysInfo != nil),
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
-			"audio.volume": sess, "audio.media": sess,
+			"audio.volume": sess, "audio.media": sess, "audio.stream": stream,
 			"input.keys": sess,
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip,

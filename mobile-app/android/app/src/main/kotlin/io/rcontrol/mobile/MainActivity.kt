@@ -8,6 +8,7 @@ class MainActivity : FlutterActivity() {
     private var gamepad: GamepadChannel? = null
     private var bluetooth: BluetoothInputChannel? = null
     private var clipboard: ClipboardChannel? = null
+    private var pcAudio: PcAudioChannel? = null
     private var visible = false
 
     override fun onStart() {
@@ -19,6 +20,7 @@ class MainActivity : FlutterActivity() {
     override fun onStop() {
         visible = false
         bluetooth?.onStop()
+        pcAudio?.stop()
         super.onStop()
     }
 
@@ -43,6 +45,7 @@ class MainActivity : FlutterActivity() {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
             if (visible) it.onStart()
         }
+        pcAudio = PcAudioChannel(applicationContext).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
@@ -55,6 +58,8 @@ class MainActivity : FlutterActivity() {
         bluetooth = null
         clipboard?.dispose()
         clipboard = null
+        pcAudio?.dispose()
+        pcAudio = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

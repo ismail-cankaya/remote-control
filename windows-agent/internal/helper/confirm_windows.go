@@ -29,13 +29,18 @@ func (o *WindowsOps) ConfirmElevation(viewer string, timeout time.Duration) (boo
 	if who == "" {
 		who = "Bağlı kumanda"
 	}
-	text, err := windows.UTF16PtrFromString(who + " bu bilgisayarda yönetici kontrolü istiyor.\n\n" +
-		"İzin verirseniz bu yayın boyunca UAC sorularını ve yönetici olarak çalışan pencereleri görebilir ve kullanabilir.\n\n" +
-		"İzin veriyor musunuz?")
+	return askYesNo("Remote Control — yönetici kontrolü", who+" bu bilgisayarda yönetici kontrolü istiyor.\n\n"+
+		"İzin verirseniz bu yayın boyunca UAC sorularını ve yönetici olarak çalışan pencereleri görebilir ve kullanabilir.\n\n"+
+		"İzin veriyor musunuz?", timeout)
+}
+
+// askYesNo en üstte, süreli bir "Evet / Hayır" sorusu gösterir; varsayılan düğme Hayır.
+func askYesNo(title, body string, timeout time.Duration) (yes, timedOut bool, err error) {
+	text, err := windows.UTF16PtrFromString(body)
 	if err != nil {
 		return false, false, err
 	}
-	caption, _ := windows.UTF16PtrFromString("Remote Control — yönetici kontrolü")
+	caption, _ := windows.UTF16PtrFromString(title)
 	r, _, callErr := procMessageBoxTimeoutW.Call(0, uintptr(unsafe.Pointer(text)), uintptr(unsafe.Pointer(caption)),
 		mbYesNo|mbIconWarning|mbDefButton2|mbSystemModal|mbSetForeground|mbTopmost, 0, uintptr(timeout.Milliseconds()))
 	switch r {

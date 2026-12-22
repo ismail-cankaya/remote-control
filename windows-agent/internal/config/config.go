@@ -38,6 +38,9 @@ type Config struct {
 	// AllowClipboard: kumandalar pano metnini okuyup yazabilir (ADR-0038). Varsayılan açık;
 	// yalnız PC'den değişir.
 	AllowClipboard bool `json:"allowClipboard"`
+	// AllowAudio: kumandalar bilgisayarın sesini sormadan dinleyebilir (ADR-0047). Varsayılan
+	// kapalı: her dinlemede bu PC'de sorulur; yalnız PC'den değişir.
+	AllowAudio bool `json:"allowAudio"`
 	// SasPolicyTouched: SoftwareSASGeneration ilkesindeki biti ajan açtı (geri alınacak).
 	SasPolicyTouched bool `json:"sasPolicyTouched"`
 }
@@ -79,6 +82,7 @@ type Settings struct {
 	sas    bool
 	sasPol bool
 	clip   bool
+	audio  bool
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -88,7 +92,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -143,6 +147,12 @@ func (s *Settings) SasTouched() bool { return s.boolean(&s.sasPol) }
 func (s *Settings) SetSasTouched(v bool) error {
 	return s.setBoolean("sasPolicyTouched", &s.sasPol, v)
 }
+
+// AllowAudio, bilgisayarın sesini sormadan dinleme iznidir.
+func (s *Settings) AllowAudio() bool { return s.boolean(&s.audio) }
+
+// SetAllowAudio izni kaydeder.
+func (s *Settings) SetAllowAudio(v bool) error { return s.setBoolean("allowAudio", &s.audio, v) }
 
 // AllowClipboard, pano paylaşımı iznidir.
 func (s *Settings) AllowClipboard() bool { return s.boolean(&s.clip) }

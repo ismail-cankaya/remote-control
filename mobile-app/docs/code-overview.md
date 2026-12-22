@@ -259,3 +259,4 @@
 | 2026-12-22 | Pano eşitleme | `ClipboardChannel`: `mark`, `changed`; `MainActivity.onWindowFocusChanged`; `TextClipboard`: `copiedAt`, `listen`, yinelenen yazma; sürüm 1.4.1 |
 | 2026-12-22 | Bilgisayara gönder | `SendTextActivity` (saydam, `sendTextMain` girişi, `rc/send_text` kanalı), `lib/send_text.dart` |
 | 2026-12-23 | 1.4.3 | `AndroidFileOpener`, `openFile` kanalı ve `FileProvider` (yalnız `<cache>/view`); `main` önbellek temizliğini başlatır |
+| 2026-12-23 | 1.6.0 | Bilgisayarın sesini çalma: `agent-core/audio` (akış, kuyruk), `PcAudioPlayer.kt`, `PcAudioChannel.kt` |

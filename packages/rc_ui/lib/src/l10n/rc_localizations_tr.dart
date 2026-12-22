@@ -2607,4 +2607,40 @@ class RcLocalizationsTr extends RcLocalizations {
   String shortcutIcon(int n) {
     return 'Simge $n';
   }
+
+  @override
+  String get pcAudioTitle => 'Bilgisayarın sesi';
+
+  @override
+  String get pcAudioHint =>
+      'Bilgisayarda çalan sesi bu telefondan dinleyin; önce bilgisayarda izin sorulur';
+
+  @override
+  String get pcAudioConnecting =>
+      'Bağlanıyor… Bilgisayarda izin sorulursa orada onaylayın';
+
+  @override
+  String get pcAudioPlaying => 'Bu telefonda çalıyor';
+
+  @override
+  String get pcAudioReconnecting => 'Bağlantı koptu, yeniden deneniyor…';
+
+  @override
+  String get pcAudioDenied => 'Bilgisayarda izin verilmedi';
+
+  @override
+  String get pcAudioBusy => 'Bilgisayarın sesi en çok üç cihazda dinlenebilir';
+
+  @override
+  String get pcAudioNoSession => 'Bilgisayarda açık oturum yok';
+
+  @override
+  String get pcAudioFailed => 'Bilgisayarın sesi alınamadı';
+
+  @override
+  String get allowAudio => 'Sesi sormadan dinleme';
+
+  @override
+  String get allowAudioHint =>
+      'Kapalıyken eşleşmiş bir cihaz bu PC\'nin sesini dinlemek isterse burada izin sorulur';
 }

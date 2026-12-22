@@ -50,6 +50,9 @@ type ControlDeps struct {
 	FS    *fsops.FS
 	Files http.Handler
 
+	// Audio, bilgisayarın sesini veren /audio/ yoludur (ADR-0047); nil → audio.stream "unsupported".
+	Audio http.Handler
+
 	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
 	AllowClipboard func() bool
 
@@ -92,6 +95,9 @@ func (s *ControlServer) Handler() http.Handler {
 	mux.HandleFunc("/ws", s.serveWS)
 	if s.d.Files != nil {
 		mux.Handle("/files/", s.d.Files)
+	}
+	if s.d.Audio != nil {
+		mux.Handle("/audio/", s.d.Audio)
 	}
 	return mux
 }

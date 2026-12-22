@@ -166,3 +166,17 @@ func TestAllowClipboardDefaultsOnAndPersists(t *testing.T) {
 		t.Fatalf("kalıcı değil: %v", err)
 	}
 }
+
+func TestAllowAudioDefaultsOffAndPersists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	s, err := OpenSettings(path)
+	if err != nil || s.AllowAudio() {
+		t.Fatalf("varsayılan açık: %v", err)
+	}
+	if err := s.SetAllowAudio(true); err != nil {
+		t.Fatal(err)
+	}
+	if s, err = OpenSettings(path); err != nil || !s.AllowAudio() || !s.AllowClipboard() {
+		t.Fatalf("kalıcı değil: %v", err)
+	}
+}

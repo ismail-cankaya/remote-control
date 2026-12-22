@@ -4656,6 +4656,72 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Simge {n}'**
   String shortcutIcon(int n);
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın sesi'**
+  String get pcAudioTitle;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda çalan sesi bu telefondan dinleyin; önce bilgisayarda izin sorulur'**
+  String get pcAudioHint;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanıyor… Bilgisayarda izin sorulursa orada onaylayın'**
+  String get pcAudioConnecting;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda çalıyor'**
+  String get pcAudioPlaying;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu, yeniden deneniyor…'**
+  String get pcAudioReconnecting;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda izin verilmedi'**
+  String get pcAudioDenied;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın sesi en çok üç cihazda dinlenebilir'**
+  String get pcAudioBusy;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda açık oturum yok'**
+  String get pcAudioNoSession;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın sesi alınamadı'**
+  String get pcAudioFailed;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi sormadan dinleme'**
+  String get allowAudio;
+
+  /// Bilgisayarın sesi (1.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıyken eşleşmiş bir cihaz bu PC\'nin sesini dinlemek isterse burada izin sorulur'**
+  String get allowAudioHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

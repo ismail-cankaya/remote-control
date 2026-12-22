@@ -19,7 +19,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.5.0 | Kısayol paneli: hazır düğmeler (uygulama aç, medya, kilitle) | `feature/shortcut-panel` | ✅ |
 | 1.5.1 | Kendi tuş birleşimlerin | aynı | ✅ |
 | 1.5.2 | Sıralama, simge, birden çok sayfa | aynı | ✅ |
-| 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ⏳ |
+| 1.6.0 | PC sesi telefonda | `feature/pc-audio-streaming` | ✅ |
 | 1.6.1 | Ekran kapalıyken de çalar, bildirimden durdurulur | aynı | ⏳ |
 | 1.6.2 | Gecikme ve kalite ayarı | aynı | ⏳ |
 | 1.7.0 | Sunum kumandası: slayt geçişi, süre sayacı | `feature/presentation-remote` | ⏳ |
@@ -65,3 +65,9 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.5.2
 - [ ] Düzenle'de düğme sürükleyip sıralama (telefonda ve PC'de), simge seçme, sayfa ekleme, adlandırma ve kaldırma; uygulamayı kapatıp açınca düzen korunuyor.
+
+### 1.6.0
+- [ ] Telefonda Genel bakış → **Bilgisayarın sesi** açılınca PC'de soru çıkıyor; Evet deyince PC'de çalan ses telefondan duyuluyor, Hayır deyince duyulmuyor.
+- [ ] Dinlerken PC ekranının üstünde gösterge var; kapatınca kayboluyor.
+- [ ] PC'de Ayarlar → Erişim → **Sesi sormadan dinleme** açıkken soru çıkmıyor.
+- [ ] PC'nin ses çıkışı (hoparlör ↔ kulaklık) değişince ses sürüyor.

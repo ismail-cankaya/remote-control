@@ -229,6 +229,13 @@ type fakeSettings struct {
 	sas    bool
 	sasErr error
 	noClip atomic.Bool
+	audio  bool
+}
+
+func (f *fakeSettings) AllowAudio() bool { return f.audio }
+func (f *fakeSettings) SetAllowAudio(v bool) error {
+	f.audio = v
+	return nil
 }
 
 func (f *fakeSettings) AllowClipboard() bool { return !f.noClip.Load() }
@@ -316,7 +323,7 @@ func TestAdminSettingsInvalid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}, {"allowSas": 1}, {"allowClipboard": "hayır"}} {
+	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}, {"allowSas": 1}, {"allowClipboard": "hayır"}, {"allowAudio": 1}} {
 		if e := errorOf(t, c.call("admin.settings.set", p)); e.Code != protocol.CodeInvalidParams {
 			t.Errorf("%v: %s", p, e.Code)
 		}

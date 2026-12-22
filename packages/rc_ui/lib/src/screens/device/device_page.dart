@@ -20,6 +20,7 @@ import '../panel/power_section.dart';
 import '../settings/device_settings.dart';
 import 'apps_section.dart';
 import 'gamepad_page.dart';
+import 'pc_audio_box.dart';
 import 'notifications_page.dart';
 import 'shortcuts_page.dart';
 
@@ -194,6 +195,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.audio => SectionBody(
         children: [
           AudioSection(deviceId: _id, caps: caps),
+          if (hasPcAudio(ref, caps)) PcAudioBox(deviceId: _id, caps: caps),
           if (android) AndroidAudioSection(deviceId: _id, caps: caps),
         ],
       ),

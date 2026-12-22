@@ -144,6 +144,21 @@ void main() {
     expect(sw(t, clipboard), isFalse);
   });
 
+  testWidgets('sesi sormadan dinleme kapalı gelir ve kaydedilir', (t) async {
+    const audio = 'Sesi sormadan dinleme';
+    final fake = FakeAdmin()
+      ..settings_ = const AgentSettings(
+        elevationMethod: ElevationMethod.password,
+        allowAudio: false,
+      );
+    await open(t, () async => fake);
+    expect(sw(t, audio), isFalse);
+    await t.tap(find.text(audio));
+    await settle(t);
+    expect(fake.calls, contains('audio true'));
+    expect(sw(t, audio), isTrue);
+  });
+
   testWidgets('kaydedilemezse eski değer kalır, neden görünür', (t) async {
     final fake = FakeAdmin()
       ..setError = const RcRemoteException('internal', 'disk dolu');

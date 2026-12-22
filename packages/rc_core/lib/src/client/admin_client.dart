@@ -113,6 +113,12 @@ class AdminClient {
     await _ch.request('admin.settings.set', {'allowSas': allow}),
   );
 
+  /// Bilgisayarın sesini sormadan dinleme izni (ADR-0047); varsayılan kapalı.
+  Future<AgentSettings> setAllowAudio(bool allow) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {'allowAudio': allow}),
+      );
+
   /// Pano paylaşımı izni (ADR-0038); varsayılan açık.
   Future<AgentSettings> setAllowClipboard(bool allow) async =>
       AgentSettings.fromJson(

@@ -103,6 +103,7 @@ type indicator struct {
 	mu    sync.Mutex
 	hwnd  uintptr
 	text  string
+	note  indicatorNote
 	font  uintptr
 	brush uintptr
 }
@@ -114,11 +115,28 @@ var (
 	indClassErr  error
 )
 
-func indicatorText(viewer string) string {
-	if viewer == "" {
-		return "● Ekranınız uzaktan izleniyor"
+// indicatorNote göstergenin nedenleridir: ekran izleniyor, ses dinleniyor.
+type indicatorNote struct {
+	screen, audio             bool
+	screenViewer, audioViewer string
+}
+
+func (n indicatorNote) text() string {
+	with := func(s, viewer string) string {
+		if viewer == "" {
+			return s
+		}
+		return s + " — " + viewer
 	}
-	return "● Ekranınız uzaktan izleniyor — " + viewer
+	switch {
+	case n.screen && n.audio && n.screenViewer == n.audioViewer:
+		return with("● Ekranınız izleniyor, ses dinleniyor", n.screenViewer)
+	case n.screen && n.audio:
+		return "● Ekranınız uzaktan izleniyor, ses dinleniyor"
+	case n.audio:
+		return with("● Bilgisayarın sesi dinleniyor", n.audioViewer)
+	}
+	return with("● Ekranınız uzaktan izleniyor", n.screenViewer)
 }
 
 func indWndProc(hwnd, m, wp, lp uintptr) uintptr {
@@ -164,11 +182,27 @@ func registerIndicatorClass() error {
 	return indClassErr
 }
 
-// ScreenIndicator göstergeyi açar (varsa metnini günceller) ya da kapatır.
+// ScreenIndicator ekran izleme göstergesini açar (varsa metnini günceller) ya da kapatır.
 func (o *WindowsOps) ScreenIndicator(active bool, viewer string) error {
+	return updateIndicator(func(n *indicatorNote) { n.screen, n.screenViewer = active, viewer })
+}
+
+// AudioIndicator ses dinleme göstergesini açar ya da kapatır.
+func (o *WindowsOps) AudioIndicator(active bool, viewer string) error {
+	return updateIndicator(func(n *indicatorNote) { n.audio, n.audioViewer = active, viewer })
+}
+
+// indUpdate iki kaynağın aynı anda iki pencere açmasını önler.
+var indUpdate sync.Mutex
+
+func updateIndicator(change func(*indicatorNote)) error {
+	indUpdate.Lock()
+	defer indUpdate.Unlock()
 	ind.mu.Lock()
+	change(&ind.note)
+	active := ind.note.screen || ind.note.audio
 	hwnd := ind.hwnd
-	ind.text = indicatorText(viewer)
+	ind.text = ind.note.text()
 	ind.mu.Unlock()
 	if !active {
 		if hwnd != 0 {

@@ -19,6 +19,7 @@ import (
 
 	"golang.org/x/sys/windows/registry"
 
+	"remotecontrol/windows-agent/internal/audio"
 	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/discovery"
 	"remotecontrol/windows-agent/internal/gamepad"
@@ -182,6 +183,19 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}
 		m := session.NewManager(session.WindowsPlatform{}, opt.HelperExe, log, nil)
 		deps.Session = m
+		deps.Audio = audio.New(audio.Options{
+			Auth: func(tok string) (string, string, bool) {
+				d, ok := st.FindByToken(tok)
+				return d.ClientID, d.Name, ok
+			},
+			Helper: func() audio.Caller {
+				if h := m.Helper(); h != nil {
+					return h
+				}
+				return nil
+			},
+			Allowed: settings.AllowAudio, Log: log,
+		})
 		bg.Add(1)
 		go func() { defer bg.Done(); m.Run(runCtx) }()
 		sm := newScreenManager(opt.HelperExe, m, settings, log)

@@ -18,6 +18,7 @@ final mobileOverrides = [
   localFileOpenerProvider.overrideWithValue(mobileFileOpener),
   mobileAdminGateway,
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
+  pcAudioPlayerProvider.overrideWithValue(const ChannelPcAudioPlayer()),
   meteredProvider.overrideWith(
     (ref) => ref.watch(agentChannelProvider).metered,
   ),

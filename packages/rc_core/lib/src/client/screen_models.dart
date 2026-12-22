@@ -188,6 +188,7 @@ class AgentSettings {
     this.allowHiddenIndicator = false,
     this.allowSas = false,
     this.allowClipboard,
+    this.allowAudio,
     this.deviceId,
     this.port,
     this.appVersion,
@@ -204,6 +205,9 @@ class AgentSettings {
   /// Pano paylaşımı açık mı (ADR-0038); Faz 11 öncesi ajanda null (satır gösterilmez).
   final bool? allowClipboard;
 
+  /// Bilgisayarın sesi sormadan dinlenebilir (ADR-0047); 1.6.0 öncesi ajanda null.
+  final bool? allowAudio;
+
   /// Bu ajanın kimliği; eski ajanda null.
   final String? deviceId;
 
@@ -218,6 +222,10 @@ class AgentSettings {
       allowHiddenIndicator: m['allowHiddenIndicator'] == true,
       allowSas: m['allowSas'] == true,
       allowClipboard: switch (m['allowClipboard']) {
+        final bool v => v,
+        _ => null,
+      },
+      allowAudio: switch (m['allowAudio']) {
         final bool v => v,
         _ => null,
       },

@@ -209,6 +209,15 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
                     ? null
                     : (v) => _save((gw) => gw.setAllowClipboard(v)),
               ),
+            if (s.allowAudio case final allow?)
+              SwitchRow(
+                title: l10n.allowAudio,
+                subtitle: l10n.allowAudioHint,
+                value: allow,
+                onChanged: _saving
+                    ? null
+                    : (v) => _save((gw) => gw.setAllowAudio(v)),
+              ),
             SwitchRow(
               title: l10n.allowSas,
               subtitle: l10n.allowSasHint,

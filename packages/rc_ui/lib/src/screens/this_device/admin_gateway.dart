@@ -26,6 +26,9 @@ abstract class AdminGateway {
 
   /// Pano paylaşımı izni (ADR-0038).
   Future<AgentSettings> setAllowClipboard(bool allow);
+
+  /// Bilgisayarın sesini sormadan dinleme izni (ADR-0047); yalnız PC.
+  Future<AgentSettings> setAllowAudio(bool allow);
 }
 
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).

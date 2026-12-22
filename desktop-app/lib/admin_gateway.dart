@@ -39,6 +39,8 @@ class RcAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setAllowClipboard(bool allow) =>
       _c.setAllowClipboard(allow);
+  @override
+  Future<AgentSettings> setAllowAudio(bool allow) => _c.setAllowAudio(allow);
 }
 
 /// `adminGatewayProvider` override'ı. Token okunamazsa (servis kurulu değil / yetki yok) veya

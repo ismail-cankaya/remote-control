@@ -163,6 +163,9 @@ class _Admin implements AdminGateway {
   @override
   Future<AgentSettings> setAllowClipboard(bool allow) =>
       throw UnimplementedError();
+  @override
+  Future<AgentSettings> setAllowAudio(bool allow) =>
+      throw UnimplementedError();
 }
 
 void main() {
