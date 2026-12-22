@@ -224,6 +224,17 @@ func TestAdminUnknownMethod(t *testing.T) {
 type fakeSettings struct {
 	method string
 	hidden bool
+	sas    bool
+	sasErr error
+}
+
+func (f *fakeSettings) AllowSas() bool { return f.sas }
+func (f *fakeSettings) SetAllowSas(v bool) error {
+	if f.sasErr != nil {
+		return f.sasErr
+	}
+	f.sas = v
+	return nil
 }
 
 func (f *fakeSettings) AllowHiddenIndicator() bool { return f.hidden }
@@ -273,7 +284,7 @@ func TestAdminSettingsInvalid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}} {
+	for _, p := range []map[string]any{{"elevationMethod": "pin"}, {}, {"elevationMethod": 3}, {"allowHiddenIndicator": "evet"}, {"allowSas": 1}} {
 		if e := errorOf(t, c.call("admin.settings.set", p)); e.Code != protocol.CodeInvalidParams {
 			t.Errorf("%v: %s", p, e.Code)
 		}
@@ -297,5 +308,27 @@ func TestAdminSettingsAllowHiddenIndicator(t *testing.T) {
 	}
 	if !fs.hidden || fs.method != "password" {
 		t.Fatalf("kaydedilen = %+v", fs)
+	}
+}
+
+func TestAdminSettingsAllowSasAndDeviceID(t *testing.T) {
+	a := newAdminEnv(t)
+	fs := &fakeSettings{method: "password"}
+	a.admin.d.Settings = fs
+	c, err := a.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := resultOf(t, c.call("admin.settings.get", map[string]any{}))
+	if r["allowSas"] != false || r["deviceId"] != a.id.DeviceID {
+		t.Fatalf("get = %v", r)
+	}
+	r = resultOf(t, c.call("admin.settings.set", map[string]any{"allowSas": true}))
+	if r["allowSas"] != true || !fs.sas {
+		t.Fatalf("set = %v", r)
+	}
+	fs.sasErr = errBadMethod
+	if e := errorOf(t, c.call("admin.settings.set", map[string]any{"allowSas": false})); e.Code != protocol.CodeInternal {
+		t.Fatalf("hata = %s", e.Code)
 	}
 }

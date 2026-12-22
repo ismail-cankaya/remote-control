@@ -79,11 +79,11 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 - `screen.sendSas {}` → `{}`; izin yok → `permission_denied`, `data: {reason: "sas_not_allowed"}`; yayın sahibi değil → `not_streaming`
 - `admin.settings.get/set` sonucu: `{elevationMethod, allowHiddenIndicator, allowSas, deviceId}`; `set` ayrıca `allowSas?: bool` alır
 
-- [ ] **Step 1:** Kırmızı testler. `sas.Apply` tablosu (ilke değeri, allow, touched → yeni değer, nowTouched): `(0,true,false→1,true)`, `(2,true,false→3,true)`, `(1,true,false→1,false)`, `(3,false,true→2,false)`, `(1,false,false→1,false)`. Yönetici: izin kapalı → `ErrSasNotAllowed` ve `SendSas` çağrılmaz; sahip değil → `ErrNotStreaming`; açık → bir kez çağrılır. Sunucu: hata eşlemesi; `admin.settings.get` `deviceId` ve `allowSas:false` döner; `set {allowSas:true}` kalıcı.
-- [ ] **Step 2:** `go test ./internal/sas ./internal/config ./internal/screen ./internal/server` → FAIL.
-- [ ] **Step 3:** Uygulama. İlke: `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, DWORD `SoftwareSASGeneration`; 1 biti "servisler". Yalnız bizim açtığımız bit kapatılır. `sas.Send` → `sas.dll` `SendSAS(FALSE)`. `agent.Run` gerçek serviste açılışta ayarı ilkeye uygular (`Options.HelperExe != ""`); ayar değişince de uygulanır, ilke yazılamazsa ayar geri alınır ve `internal` döner. `service.Uninstall` `touched` ise biti temizler; güncellemede yeni servis açılışta geri koyar. Sahte yönetici (`rc-testagent`) kayıt defterine dokunmaz.
-- [ ] **Step 4:** `go vet ./... && go test ./...` → PASS.
-- [ ] **Step 5:** Commit `feat(windows-agent): uzaktan Ctrl+Alt+Del, varsayılanı kapalı izin ve yönetim kanalında cihaz kimliği`
+- [x] **Step 1:** Kırmızı testler. `sas.Apply` tablosu (ilke değeri, allow, touched → yeni değer, nowTouched): `(0,true,false→1,true)`, `(2,true,false→3,true)`, `(1,true,false→1,false)`, `(3,false,true→2,false)`, `(1,false,false→1,false)`. Yönetici: izin kapalı → `ErrSasNotAllowed` ve `SendSas` çağrılmaz; sahip değil → `ErrNotStreaming`; açık → bir kez çağrılır. Sunucu: hata eşlemesi; `admin.settings.get` `deviceId` ve `allowSas:false` döner; `set {allowSas:true}` kalıcı.
+- [x] **Step 2:** `go test ./internal/sas ./internal/config ./internal/screen ./internal/server` → FAIL.
+- [x] **Step 3:** Uygulama. İlke: `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, DWORD `SoftwareSASGeneration`; 1 biti "servisler". Yalnız bizim açtığımız bit kapatılır. `sas.Send` → `sas.dll` `SendSAS(FALSE)`. `agent.Run` gerçek serviste açılışta ayarı ilkeye uygular (`Options.HelperExe != ""`); ayar değişince de uygulanır, ilke yazılamazsa ayar geri alınır ve `internal` döner. `service.Uninstall` `touched` ise biti temizler; güncellemede yeni servis açılışta geri koyar. Sahte yönetici (`rc-testagent`) kayıt defterine dokunmaz.
+- [x] **Step 4:** `go vet ./... && go test ./...` → PASS.
+- [x] **Step 5:** Commit `feat(windows-agent): uzaktan Ctrl+Alt+Del, varsayılanı kapalı izin ve yönetim kanalında cihaz kimliği`
 
 ### Task 3: rc_core — yeni alanlar ve metot
 **Files:** Modify `packages/rc_core/lib/src/client/{screen_client,screen_models,admin_client}.dart`; Test `test/client/{screen_client,admin_client}_test.dart`, `test/interop/interop_test.dart`

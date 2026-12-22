@@ -8,9 +8,18 @@ import (
 	"golang.org/x/sys/windows"
 
 	"remotecontrol/windows-agent/internal/config"
+	"remotecontrol/windows-agent/internal/sas"
 	"remotecontrol/windows-agent/internal/screen"
 	"remotecontrol/windows-agent/internal/session"
 )
+
+// sasSettings, Ctrl+Alt+Del iznini Windows ilkesiyle birlikte değiştirir (gerçek serviste).
+type sasSettings struct {
+	*config.Settings
+	policy sas.Policy
+}
+
+func (s sasSettings) SetAllowSas(v bool) error { return sas.SetAllow(s.Settings, s.policy, v) }
 
 // newScreenManager ekran yayını yöneticisini kurar: ekran yardımcısı rc-session.exe,
 // FFmpeg onunla aynı klasörde (ffmpeg.exe yoksa screen.* "unsupported").
@@ -34,6 +43,8 @@ func newScreenManager(helperExe string, sess *session.Manager, settings *config.
 		},
 		ElevationMethod:      settings.ElevationMethod,
 		AllowHiddenIndicator: settings.AllowHiddenIndicator,
+		AllowSas:             settings.AllowSas,
+		SendSas:              sas.Send,
 		Verifier:             screen.LogonVerifier{},
 		ConsoleUser:          screen.ConsoleUser,
 		Log:                  log,

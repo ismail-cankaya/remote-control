@@ -3,12 +3,17 @@ package service
 import (
 	"errors"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/eventlog"
 	"golang.org/x/sys/windows/svc/mgr"
+
+	"remotecontrol/windows-agent/internal/config"
+	"remotecontrol/windows-agent/internal/paths"
+	"remotecontrol/windows-agent/internal/sas"
 )
 
 var (
@@ -167,6 +172,7 @@ func Uninstall() error {
 	closed = true
 	_ = eventlog.Remove(Name)
 	_ = runNetsh(firewallArgs("delete", 0, ""))
+	cleanupSasPolicy()
 	if !stopped {
 		return ErrMarkedForDelete // durmadığı için kayıt ancak yeniden başlatmada silinir
 	}
@@ -183,4 +189,18 @@ func Uninstall() error {
 		return ErrMarkedForDelete // başka bir tutamaç (örn. açık Hizmetler penceresi) bekletiyor
 	}
 	return nil
+}
+
+// cleanupSasPolicy ajanın açtığı Ctrl+Alt+Del ilkesini geri alır. İzin kayıtlı kalır:
+// güncellemede yeni servis açılışta ilkeyi yeniden uygular.
+func cleanupSasPolicy() {
+	dir, err := paths.DataDir()
+	if err != nil {
+		return
+	}
+	s, err := config.OpenSettings(filepath.Join(dir, "config.json"))
+	if err != nil {
+		return
+	}
+	_ = sas.Cleanup(s, sas.RegistryPolicy{})
 }

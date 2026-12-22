@@ -546,3 +546,32 @@ func TestICEDisconnectedReleasesKeys(t *testing.T) {
 		t.Fatal("disconnected yayını durdurdu")
 	}
 }
+
+func TestSendSasOnlyOwnerAndAllowed(t *testing.T) {
+	r := newManagerRig(t)
+	allow, sent := false, 0
+	r.m.d.AllowSas = func() bool { return allow }
+	r.m.d.SendSas = func() error { sent++; return nil }
+	owner := &fakeOwner{}
+	if err := r.m.SendSas(owner); !errors.Is(err, ErrNotStreaming) {
+		t.Fatalf("yayın yokken: %v", err)
+	}
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
+		t.Fatal(err)
+	}
+	allow = true
+	if err := r.m.SendSas(&fakeOwner{}); !errors.Is(err, ErrNotStreaming) {
+		t.Fatalf("başka kumanda: %v", err)
+	}
+	allow = false
+	if err := r.m.SendSas(owner); !errors.Is(err, ErrSasNotAllowed) {
+		t.Fatalf("izinsiz: %v", err)
+	}
+	if sent != 0 {
+		t.Fatal("izinsiz gönderildi")
+	}
+	allow = true
+	if err := r.m.SendSas(owner); err != nil || sent != 1 {
+		t.Fatalf("izinli: err=%v sent=%d", err, sent)
+	}
+}

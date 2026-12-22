@@ -27,7 +27,7 @@ var pcMethodSet = map[string]bool{
 	"process.list": true, "process.kill": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
-	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.stop": true,
+	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
 }
 
 func isPCMethod(m string) bool { return pcMethodSet[m] }
@@ -290,7 +290,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.helperCall(c.ctx, msg.Method, msg.Params)
 	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
-	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.stop":
+	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop":
 		return c.dispatchScreen(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)

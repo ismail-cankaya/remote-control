@@ -25,6 +25,8 @@ var (
 	ErrNoEncoder    = errors.New("screen: hiçbir kodlayıcı açılmadı")
 	// ErrIndicatorNotAllowed: göstergesiz (yönetici) bağlantıya PC'de izin verilmemiş (ADR-0029).
 	ErrIndicatorNotAllowed = errors.New("screen: PC göstergeyi gizlemeye izin vermiyor")
+	// ErrSasNotAllowed: PC'de uzaktan Ctrl+Alt+Del izni kapalı (ADR-0035).
+	ErrSasNotAllowed = errors.New("screen: PC uzaktan Ctrl+Alt+Del'e izin vermiyor")
 )
 
 // Control, ekran yardımcısının kontrol borusudur (ipc.Conn uyar).
@@ -81,10 +83,13 @@ type ManagerDeps struct {
 	// AllowHiddenIndicator: yönetici onaylı yayında göstergenin gizlenmesine PC'de izin var mı
 	// (ADR-0029); nil → hayır.
 	AllowHiddenIndicator func() bool
-	Log                  *slog.Logger
-	StopWait             time.Duration // yardımcının çıkmasını bekleme (3 sn), sonra Kill
-	CallTimeout          time.Duration // screen.configure (10 sn)
-	AnswerTimeout        time.Duration // teklif sonrası bağlantı kurulma sınırı (15 sn; sahipsiz yayın en geç bu kadar yaşar)
+	// AllowSas: uzaktan Ctrl+Alt+Del'e PC'de izin var mı; nil → hayır. SendSas onu gönderir.
+	AllowSas      func() bool
+	SendSas       func() error
+	Log           *slog.Logger
+	StopWait      time.Duration // yardımcının çıkmasını bekleme (3 sn), sonra Kill
+	CallTimeout   time.Duration // screen.configure (10 sn)
+	AnswerTimeout time.Duration // teklif sonrası bağlantı kurulma sınırı (15 sn; sahipsiz yayın en geç bu kadar yaşar)
 
 	// Yönetici kontrolü onayı (elevation.go).
 	Verifier      Verifier
@@ -358,6 +363,18 @@ func (m *Manager) Monitors(ctx context.Context) (json.RawMessage, error) {
 		return uh.Call(cctx, "screen.monitors", struct{}{})
 	}
 	return json.RawMessage(`{"monitors":[{"index":0,"name":"","x":0,"y":0,"width":0,"height":0,"primary":true}]}`), nil
+}
+
+// SendSas PC'ye Ctrl+Alt+Del gönderir; yalnız yayının sahibi ve PC'deki izinle.
+func (m *Manager) SendSas(owner Owner) error {
+	if _, err := m.owned(owner); err != nil {
+		return err
+	}
+	if m.d.AllowSas == nil || m.d.SendSas == nil || !m.d.AllowSas() {
+		return ErrSasNotAllowed
+	}
+	m.d.Log.Info("uzaktan Ctrl+Alt+Del", "viewer", owner.Name())
+	return m.d.SendSas()
 }
 
 // Stop owner'ın yayınını durdurur.

@@ -124,3 +124,27 @@ func TestAllowHiddenIndicatorDefaultsOffAndPersists(t *testing.T) {
 		t.Fatal("yeniden açınca kayıp")
 	}
 }
+
+func TestAllowSasDefaultsOffAndPersists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	s, err := OpenSettings(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.AllowSas() || s.SasTouched() {
+		t.Fatal("varsayılan açık")
+	}
+	if err := s.SetAllowSas(true); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetSasTouched(true); err != nil {
+		t.Fatal(err)
+	}
+	s2, err := OpenSettings(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s2.AllowSas() || !s2.SasTouched() || s2.ElevationMethod() != ElevationPassword {
+		t.Fatalf("kalıcı değil: %v %v", s2.AllowSas(), s2.SasTouched())
+	}
+}

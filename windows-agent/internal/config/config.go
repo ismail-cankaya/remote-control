@@ -32,6 +32,11 @@ type Config struct {
 	// AllowHiddenIndicator: yönetici onaylı ("yönetici olarak bağlan") yayında "ekran izleniyor"
 	// göstergesi gizlenebilir (ADR-0029). Varsayılan kapalı; yalnız PC'den değişir.
 	AllowHiddenIndicator bool `json:"allowHiddenIndicator"`
+	// AllowSas: kumanda uzaktan Ctrl+Alt+Del gönderebilir (ADR-0035). Varsayılan kapalı;
+	// yalnız PC'den değişir.
+	AllowSas bool `json:"allowSas"`
+	// SasPolicyTouched: SoftwareSASGeneration ilkesindeki biti ajan açtı (geri alınacak).
+	SasPolicyTouched bool `json:"sasPolicyTouched"`
 }
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
@@ -68,6 +73,8 @@ type Settings struct {
 	mu     sync.Mutex
 	method string
 	hidden bool
+	sas    bool
+	sasPol bool
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -76,7 +83,8 @@ func OpenSettings(path string) (*Settings, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator}, nil
+	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -115,6 +123,36 @@ func (s *Settings) SetAllowHiddenIndicator(v bool) error {
 		return err
 	}
 	s.hidden = v
+	return nil
+}
+
+// AllowSas, uzaktan Ctrl+Alt+Del iznidir. İlkeyle birlikte değiştirmek için sas.SetAllow.
+func (s *Settings) AllowSas() bool { return s.boolean(&s.sas) }
+
+// SetAllowSas izni kaydeder (Windows ilkesine dokunmaz).
+func (s *Settings) SetAllowSas(v bool) error { return s.setBoolean("allowSas", &s.sas, v) }
+
+// SasTouched, Windows ilkesindeki biti ajanın açıp açmadığıdır.
+func (s *Settings) SasTouched() bool { return s.boolean(&s.sasPol) }
+
+// SetSasTouched işareti kaydeder.
+func (s *Settings) SetSasTouched(v bool) error {
+	return s.setBoolean("sasPolicyTouched", &s.sasPol, v)
+}
+
+func (s *Settings) boolean(f *bool) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return *f
+}
+
+func (s *Settings) setBoolean(key string, f *bool, v bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.writeField(key, v); err != nil {
+		return err
+	}
+	*f = v
 	return nil
 }
 

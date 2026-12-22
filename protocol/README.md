@@ -204,8 +204,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.decide` | `{approve: bool}` | `{}` |
 | `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
-| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator}` |
-| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool}` (en az biri) | `{elevationMethod, allowHiddenIndicator}` — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029) |
+| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, deviceId}` — `deviceId` bu ajanın kimliğidir (salt okunur) |
+| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029) |
 
 | Olay | `data` |
 |---|---|
@@ -328,6 +328,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `screen.answer` | `{sdp}` | `{}` |
 | `screen.configure` | `{monitor?, quality?}` | `{encoder, width, height}` |
 | `screen.elevate` | `{password?: string}` | `{}` |
+| `screen.sendSas` | `{}` | `{}` — yalnız Windows: PC'ye Ctrl+Alt+Del gönderir (aşağıda) |
 | `screen.stop` | `{}` | `{}` |
 
 | Olay | `data` |
@@ -358,9 +359,11 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
   - Yöntem PC'de önceden seçilir (`admin.settings`, varsayılan `password`) ve olayda `method` olarak bildirilir.
   - `password`: `screen.elevate {password}` — etkin oturum kullanıcısının Windows parolası. Parola saklanmaz ve günlüğe yazılmaz. 5 hatalı denemede o yayında 5 dakika kilit.
   - `prompt`: `screen.elevate {}` — PC ekranında 60 sn'lik "İzin ver / Reddet" sorusu; yanıt kullanıcı karar verene kadar bekletilir.
+- **Ctrl+Alt+Del ([ADR-0035](../docs/adr/0035-pc-to-pc-keyboard-capture-and-pointer.md)):** `screen.sendSas` yalnız yayını açan kumandadan ve PC'de `allowSas` açıkken çalışır (varsayılan kapalı; yalnız `admin.settings` ile değişir). Güvenli masaüstü açıldığı için ardından yönetici kontrolü kuralları geçerlidir. 0.8.0 öncesi ajan ve Android → `unknown_method`.
 
 | Durum | Hata |
 |---|---|
+| PC'de Ctrl+Alt+Del izni kapalı | `permission_denied`, `data: {reason: "sas_not_allowed"}` |
 | Yanlış parola | `permission_denied`, `data: {reason: "bad_password", remainingAttempts: n}` |
 | PC'de reddedildi / 60 sn'de yanıt yok | `permission_denied`, `data: {reason: "rejected"}` / `{reason: "timeout"}` |
 | Android: telefonda onay reddedildi / 60 sn'de verilmedi | `permission_denied`, `data: {reason: "consent_denied"}` / `{reason: "consent_timeout"}` |

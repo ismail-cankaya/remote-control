@@ -26,6 +26,7 @@ import (
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
+	"remotecontrol/windows-agent/internal/sas"
 	"remotecontrol/windows-agent/internal/screen"
 	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/server"
@@ -169,7 +170,12 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 			}
 		}()
 	}
+	var adminSettings server.SettingsStore = settings
 	if opt.HelperExe != "" {
+		adminSettings = sasSettings{settings, sas.RegistryPolicy{}}
+		if err := sas.Sync(settings, sas.RegistryPolicy{}); err != nil {
+			log.Warn("Ctrl+Alt+Del ilkesi uygulanamadı", "err", err)
+		}
 		m := session.NewManager(session.WindowsPlatform{}, opt.HelperExe, log, nil)
 		deps.Session = m
 		bg.Add(1)
@@ -199,7 +205,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	control := server.NewControlServer(deps)
 	admin := server.NewAdminServer(server.AdminDeps{
 		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
-		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: settings,
+		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: adminSettings,
 	})
 
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı

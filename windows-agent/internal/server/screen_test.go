@@ -21,6 +21,7 @@ type fakeScreen struct {
 	closed     []screen.Owner
 	sessions   int
 	elevateErr error
+	sasErr     error
 }
 
 func (f *fakeScreen) log(s string) {
@@ -66,6 +67,10 @@ func (f *fakeScreen) Elevate(ctx context.Context, owner screen.Owner, password *
 	f.mu.Unlock()
 	return err
 }
+func (f *fakeScreen) SendSas(owner screen.Owner) error {
+	f.log("sas")
+	return f.sasErr
+}
 func (f *fakeScreen) Stop(owner screen.Owner) error {
 	f.log("stop")
 	f.owner.SendEvent("screen.stopped", map[string]string{"reason": "client"})
@@ -87,7 +92,7 @@ func newScreenEnv(t *testing.T, fs *fakeScreen) *pcEnv {
 	return newPCEnvWith(t, true, func(d *ControlDeps) { d.Screen = fs })
 }
 
-var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.stop"}
+var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop"}
 
 func TestUnpairedScreenStartUnauthorized(t *testing.T) {
 	fs := &fakeScreen{available: true}
@@ -265,5 +270,28 @@ func TestScreenStartHideIndicatorPassedThrough(t *testing.T) {
 	defer fs.mu.Unlock()
 	if fs.calls[len(fs.calls)-1] != "start low hidden" {
 		t.Fatalf("çağrılar = %v", fs.calls)
+	}
+}
+
+func TestScreenSendSas(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	c := newScreenEnv(t, fs).paired()
+	if r := resultOf(t, c.call("screen.sendSas", map[string]any{})); len(r) != 0 {
+		t.Fatalf("sonuç = %v", r)
+	}
+	for _, tc := range []struct {
+		err          error
+		code, reason string
+	}{
+		{screen.ErrSasNotAllowed, protocol.CodePermissionDenied, "sas_not_allowed"},
+		{screen.ErrNotStreaming, protocol.CodeUnavailable, "not_streaming"},
+	} {
+		fs := &fakeScreen{available: true, sasErr: tc.err}
+		e := errorOf(t, newScreenEnv(t, fs).paired().call("screen.sendSas", map[string]any{}))
+		var d map[string]any
+		_ = json.Unmarshal(e.Data, &d)
+		if e.Code != tc.code || d["reason"] != tc.reason {
+			t.Errorf("%v: %s %v", tc.err, e.Code, d)
+		}
 	}
 }

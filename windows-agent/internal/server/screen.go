@@ -19,6 +19,7 @@ type ScreenService interface {
 	Answer(owner screen.Owner, sdp string) error
 	Configure(ctx context.Context, owner screen.Owner, monitor *int, q *capture.Quality) (screen.ConfigureResult, error)
 	Elevate(ctx context.Context, owner screen.Owner, password *string) error
+	SendSas(owner screen.Owner) error
 	Stop(owner screen.Owner) error
 	ConnClosed(owner screen.Owner)
 	SessionChanged()
@@ -57,6 +58,8 @@ func (c *conn) screenErr(err error) *rpcError {
 		return unavailableReason("Onay isteği zaten sürüyor", "busy")
 	case errors.Is(err, screen.ErrIndicatorNotAllowed):
 		return &rpcError{code: protocol.CodePermissionDenied, message: "PC göstergeyi gizlemeye izin vermiyor", data: map[string]string{"reason": "indicator_not_allowed"}}
+	case errors.Is(err, screen.ErrSasNotAllowed):
+		return &rpcError{code: protocol.CodePermissionDenied, message: "PC uzaktan Ctrl+Alt+Del'e izin vermiyor", data: map[string]string{"reason": "sas_not_allowed"}}
 	case errors.Is(err, screen.ErrBusy):
 		return unavailableReason("Başka bir ekran yayını sürüyor", "busy")
 	case errors.Is(err, screen.ErrUnsupported):
@@ -172,6 +175,11 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 			return nil, newErr(protocol.CodeInvalidParams, "password çok uzun")
 		}
 		if err := sc.Elevate(c.ctx, c, p.Password); err != nil {
+			return nil, c.screenErr(err)
+		}
+		return struct{}{}, nil
+	case "screen.sendSas":
+		if err := sc.SendSas(c); err != nil {
 			return nil, c.screenErr(err)
 		}
 		return struct{}{}, nil

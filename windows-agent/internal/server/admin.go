@@ -41,6 +41,8 @@ type SettingsStore interface {
 	SetElevationMethod(m string) error
 	AllowHiddenIndicator() bool
 	SetAllowHiddenIndicator(v bool) error
+	AllowSas() bool
+	SetAllowSas(v bool) error // Windows ilkesini de değiştirir (sas.SetAllow)
 }
 
 // AdminServer, yalnız 127.0.0.1'e bağlanması gereken yönetim kanalıdır.
@@ -176,12 +178,13 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 			var p struct {
 				ElevationMethod      *string `json:"elevationMethod"`
 				AllowHiddenIndicator *bool   `json:"allowHiddenIndicator"`
+				AllowSas             *bool   `json:"allowSas"`
 			}
 			if err := decodeParams(msg.Params, &p); err != nil {
 				return nil, err
 			}
-			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil {
-				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod ya da allowHiddenIndicator gerekli")
+			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil {
+				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod, allowHiddenIndicator ya da allowSas gerekli")
 			}
 			if p.ElevationMethod != nil && *p.ElevationMethod != "password" && *p.ElevationMethod != "prompt" {
 				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod password ya da prompt olmalı")
@@ -200,10 +203,19 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 				}
 				a.d.Log.Info("yönetici bağlantısında göstergeyi gizleme izni değişti", "allow", *p.AllowHiddenIndicator)
 			}
+			if p.AllowSas != nil {
+				if err := a.d.Settings.SetAllowSas(*p.AllowSas); err != nil {
+					a.d.Log.Error("Ctrl+Alt+Del izni değiştirilemedi", "err", err)
+					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+				}
+				a.d.Log.Info("uzaktan Ctrl+Alt+Del izni değişti", "allow", *p.AllowSas)
+			}
 		}
 		return map[string]any{
 			"elevationMethod":      a.d.Settings.ElevationMethod(),
 			"allowHiddenIndicator": a.d.Settings.AllowHiddenIndicator(),
+			"allowSas":             a.d.Settings.AllowSas(),
+			"deviceId":             a.d.ID.DeviceID,
 		}, nil
 	case "admin.devices.list":
 		devs := []map[string]any{}
