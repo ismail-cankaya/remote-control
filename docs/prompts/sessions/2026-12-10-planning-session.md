@@ -206,3 +206,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Onaylı, bu oturumda
 
 **Sonuç:** Faz 8 planı bu oturumda uygulanıyor; Task 1–9 kod ve otomatik testleriyle tamamlandı, kılavuz ve sürüm `0.8.0` güncellendi. Bağımsız inceleme ve iki PC ile demo sırada.
+
+### 42 (2026-12-22)
+> Doğru, ADR ve planı yaz
+
+**Sonuç:** Arayüz yenileme tasarımı kabul edildi: yedi bölümlü Ayarlar, beş tema (varsayılan Klasik), Faz 8 birleştirildikten sonra Faz 9. ADR-0036 önerisi ve Faz 9 planı (görev 0–15) yazıldı; ikisi de kullanıcı onayını bekliyor.

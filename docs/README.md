@@ -23,6 +23,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | 6 | [Android ekran yayını + kontrol](phases/phase-6-android-screen.md) | `phase-6-android-screen` | ✅ Tamamlandı (merge edildi) |
 | 7 | [Paketleme ve sağlamlaştırma](phases/phase-7-packaging.md) | `phase-7-packaging` | ✅ Tamamlandı (merge edildi) |
 | 8 | [PC ↔ PC kontrol](phases/phase-8-pc-to-pc.md) | `phase-8-pc-to-pc` | 🚧 Devam ediyor |
+| 9 | [Arayüz yenileme](phases/phase-9-ui-redesign.md) | `phase-9-ui-redesign` | ⏳ Bekliyor (plan ve ADR-0036 onayda; Faz 8'den sonra) |
 
 Durum işaretleri: ⏳ Bekliyor · 🚧 Devam ediyor · 👀 Gözden geçirmede (kullanıcı onayı bekleniyor) · ✅ Tamamlandı (merge edildi)
 
