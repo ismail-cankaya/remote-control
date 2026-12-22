@@ -55,7 +55,9 @@ type Window struct {
 }
 
 var shellClasses = map[string]bool{
-	"Progman": true, "WorkerW": true, "Shell_TrayWnd": true, "Shell_SecondaryTrayWnd": true,
+	// Başlat, Arama ve giriş paneli; Store uygulamaları ApplicationFrameWindow ile görünür.
+	"Windows.UI.Core.CoreWindow": true,
+	"Progman":                    true, "WorkerW": true, "Shell_TrayWnd": true, "Shell_SecondaryTrayWnd": true,
 }
 
 // OnTaskbar: pencere görev çubuğunda görünür mü? Kural Alt+Tab'ınkine yakındır.

@@ -58,7 +58,8 @@ class _AppsPageState extends ConsumerState<AppsPage> {
     ];
     final pinned = q.isEmpty ? pinnedOf(prefs, id, all) : const <AppInfo>[];
     final pinnedIds = {...?prefs.pinnedApps[id]};
-    final scanning = apps?.value?.ready == false;
+    final failed = apps != null && apps.hasError && all.isEmpty;
+    final scanning = apps?.value?.ready == false && !failed;
     final settled =
         (windows == null || windows.hasValue) &&
         (apps == null || apps.value?.ready == true);
@@ -134,6 +135,7 @@ class _AppsPageState extends ConsumerState<AppsPage> {
                     ? null
                     : () {
                         ref.invalidate(windowsProvider(id));
+                        ref.read(appIconsProvider(id).notifier).retry();
                         if (apps != null) {
                           ref.read(appsProvider(id).notifier).refresh();
                         }
@@ -185,7 +187,7 @@ class _AppsPageState extends ConsumerState<AppsPage> {
                       ],
                     ),
                   ),
-                if (apps.hasError && !apps.hasValue)
+                if (failed)
                   note(Text(describeError(l10n, apps.error!)))
                 else if (!apps.hasValue)
                   note(const LinearProgressIndicator())

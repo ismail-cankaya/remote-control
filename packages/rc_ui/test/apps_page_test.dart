@@ -411,4 +411,87 @@ void main() {
     }
     expect(s.calls, contains('launch:id:Zoom'));
   });
+
+  testWidgets('eskimiş pencere ve uygulama: güncelleme değil, neden yazılır', (
+    t,
+  ) async {
+    final s = session()
+      ..actionError = const RcRemoteException('invalid_params', 'yok');
+    await open(t, s);
+    await t.tap(find.text('Müzik'));
+    await settle(t);
+    expect(find.text('Müzik artık açık değil'), findsOneWidget);
+    await t.tap(find.byTooltip('Belge1 penceresini kapat'));
+    await settle(t);
+    expect(find.text('Belge1 artık açık değil'), findsOneWidget);
+    await t.tap(find.text('Zoom'));
+    await settle(t);
+    expect(find.textContaining('Zoom PC\'nin listesinde yok'), findsOneWidget);
+    expect(s.calls, contains('apps:true'));
+  });
+
+  testWidgets('ilk tarama yarıda hata verirse yazılır ve yenilenebilir', (
+    t,
+  ) async {
+    final s = session();
+    s.appLists.add(const AppList([], ready: false));
+    s.appsErrorAfter = 1;
+    tall(t);
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.apps),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [s]),
+      ),
+    );
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await t.pump(kAppScanInterval);
+    await settle(t);
+    expect(find.text('PC\'deki uygulamalar taranıyor…'), findsNothing);
+    final l10n = RcLocalizations.of(t.element(find.byType(AppsPage)));
+    expect(
+      find.text(
+        describeError(
+          l10n,
+          const RcRemoteException('unavailable', 'yanıt yok'),
+        ),
+      ),
+      findsOneWidget,
+    );
+    s.appsErrorAfter = null;
+    await t.tap(find.byTooltip('Yenile'));
+    await settle(t);
+    expect(find.text('Zoom'), findsOneWidget);
+  });
+
+  testWidgets('simge isteği hata verirse simgesiz sayılmaz, yinelenir', (
+    t,
+  ) async {
+    final s = session(apps: [ap('Tek')], windows: [])
+      ..icons = (_) => throw const RcConnectionClosedException();
+    await open(t, s);
+    expect(s.iconRequests, hasLength(1));
+    s.icons = (ids) => {for (final id in ids) id: _png};
+    await t.pump(const Duration(seconds: 5));
+    await settle(t);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('aynı simge iki satırdayken biri gidince istek düşmez', (
+    t,
+  ) async {
+    final s = session(apps: [], windows: [])
+      ..icons = (ids) => {for (final id in ids) id: _png};
+    final c = await open(t, s);
+    final sub = c.listen(appIconsProvider('pc-1'), (_, _) {});
+    c.read(appIconsProvider('pc-1').notifier)
+      ..request('X')
+      ..request('X')
+      ..cancel('X');
+    await settle(t);
+    expect(sub.read()['X'], isNotNull);
+    sub.close();
+  });
 }

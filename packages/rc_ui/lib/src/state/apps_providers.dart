@@ -45,8 +45,9 @@ class AppsNotifier extends AsyncNotifier<AppList> {
       _round++;
       _timer?.cancel();
     });
+    final round = ++_round;
     _session = await ref.watch(agentSessionProvider(deviceId).future);
-    return _load(++_round, refresh: false);
+    return _load(round, refresh: false);
   }
 
   Future<AppList> _load(int round, {required bool refresh}) async {
@@ -96,59 +97,99 @@ class AppIconsNotifier extends Notifier<Map<String, Uint8List?>> {
   AppIconsNotifier(this.deviceId);
   final String deviceId;
 
-  /// Bekleyenler; son istenen önce gider (hızlı kaydırınca görünen satırlar beklemesin).
-  final _queue = <String>[];
-  final _tries = <String, int>{};
+  static const _retryDelay = Duration(seconds: 5);
+  static const _maxFailures = 3;
+
+  /// Görünen satırların kimlikleri ve kaç satırda oldukları; son istenen sondadır ve önce
+  /// gider (hızlı kaydırınca görünenler beklemesin).
+  final _wanted = <String, int>{};
+  final _missed = <String, int>{};
   var _busy = false;
+  var _failures = 0;
+  Timer? _timer;
   AgentSession? _session;
 
   @override
   Map<String, Uint8List?> build() {
-    _session = ref.watch(agentSessionProvider(deviceId)).value;
-    return stateOrNull ?? const {};
+    ref.onDispose(() => _timer?.cancel());
+    final s = ref.watch(agentSessionProvider(deviceId)).value;
+    final old = stateOrNull ?? const {};
+    if (identical(s, _session)) return old;
+    _session = s;
+    return _forgetMissing(old);
   }
 
+  /// "Simgesi yok" kayıtlarını unutur; görünenler yeniden istenir.
+  Map<String, Uint8List?> _forgetMissing(Map<String, Uint8List?> old) {
+    _missed.clear();
+    _failures = 0;
+    _start();
+    return {
+      for (final e in old.entries)
+        if (e.value != null) e.key: e.value,
+    };
+  }
+
+  void retry() => state = _forgetMissing(state);
+
+  /// Satır göründü; [cancel] ile eşlenir.
   void request(String id) {
-    if (state.containsKey(id) || _queue.contains(id)) return;
-    _queue.add(id);
-    if (!_busy) {
-      _busy = true;
-      scheduleMicrotask(_pump);
+    _wanted[id] = (_wanted.remove(id) ?? 0) + 1;
+    if (!state.containsKey(id)) _start();
+  }
+
+  /// Satır ekrandan çıktı; başka satır da göstermiyorsa istenmez.
+  void cancel(String id) {
+    final n = (_wanted[id] ?? 0) - 1;
+    if (n > 0) {
+      _wanted[id] = n;
+    } else {
+      _wanted.remove(id);
     }
   }
 
-  /// Satır ekrandan çıktı; henüz istenmediyse vazgeçilir.
-  void cancel(String id) => _queue.remove(id);
+  void _start() {
+    if (_busy) return;
+    _busy = true;
+    scheduleMicrotask(_pump);
+  }
 
   Future<void> _pump() async {
     try {
-      while (ref.mounted && _queue.isNotEmpty) {
+      while (ref.mounted) {
         final s = _session;
-        if (s == null) return _queue.clear();
-        final ids = _queue.reversed.take(PcControl.maxIconIds).toList();
-        _queue.removeWhere(ids.contains);
-        Map<String, Uint8List?> got;
+        final ids = [
+          for (final id in _wanted.keys.toList().reversed)
+            if (!state.containsKey(id)) id,
+        ].take(PcControl.maxIconIds).toList();
+        if (s == null || ids.isEmpty || _failures >= _maxFailures) return;
+        final Map<String, Uint8List?> got;
         try {
           got = await s.appIcons(ids);
         } catch (_) {
-          got = const {};
+          if (!ref.mounted) return;
+          // Oturum değiştiyse yenisiyle hemen, yoksa biraz sonra yeniden.
+          if (!identical(s, _session)) continue;
+          if (++_failures < _maxFailures) {
+            _timer?.cancel();
+            _timer = Timer(_retryDelay, _start);
+          }
+          return;
         }
         if (!ref.mounted) return;
+        if (!identical(s, _session)) continue;
+        _failures = 0;
+        final next = {...state};
         for (final id in ids) {
-          if (got.containsKey(id)) continue;
-          // Süre ya da boyut yetmedi: bir kez daha istenir, sonra simgesiz kalır.
-          final n = _tries[id] = (_tries[id] ?? 0) + 1;
-          if (n < 2) {
-            _queue.insert(0, id);
-          } else {
-            got = {...got, id: null};
+          if (got.containsKey(id)) {
+            next[id] = got[id];
+            continue;
           }
+          // Süre ya da boyut yetmedi: bir kez daha istenir, sonra simgesiz kalır.
+          final n = _missed[id] = (_missed[id] ?? 0) + 1;
+          if (n >= 2) next[id] = null;
         }
-        state = {
-          ...state,
-          for (final id in ids)
-            if (got.containsKey(id)) id: got[id],
-        };
+        state = next;
       }
     } finally {
       _busy = false;

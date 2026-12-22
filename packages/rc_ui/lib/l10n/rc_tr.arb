@@ -1610,5 +1610,9 @@
   "overviewApps": "Aç ve pencereler arasında geç",
   "@overviewApps": {"description": "Uygulamalar"},
   "overviewWindows": "{count} açık",
-  "@overviewWindows": {"description": "Uygulamalar", "placeholders": {"count": {"type": "int"}}}
+  "@overviewWindows": {"description": "Uygulamalar", "placeholders": {"count": {"type": "int"}}},
+  "windowGone": "{title} artık açık değil",
+  "@windowGone": {"description": "Uygulamalar", "placeholders": {"title": {"type": "String"}}},
+  "appGone": "{name} PC'nin listesinde yok; liste yenileniyor",
+  "@appGone": {"description": "Uygulamalar", "placeholders": {"name": {"type": "String"}}}
 }

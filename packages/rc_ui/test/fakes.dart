@@ -313,6 +313,9 @@ class FakeAgentSession implements AgentSession {
   /// Verilirse her `apps` çağrısı sıradakini döner, bitince [appList].
   final appLists = <AppList>[];
   var openWindows = <WindowInfo>[];
+
+  /// Verilirse bu kadar `apps` çağrısından sonrakiler hata verir.
+  int? appsErrorAfter;
   var windowCalls = 0;
   final iconRequests = <List<String>>[];
   Map<String, Uint8List?> Function(List<String> ids) icons = (ids) => {
@@ -325,6 +328,10 @@ class FakeAgentSession implements AgentSession {
   @override
   Future<AppList> apps({bool refresh = false}) async {
     calls.add('apps:$refresh');
+    final n = calls.where((c) => c.startsWith('apps:')).length;
+    if (appsErrorAfter case final k? when n > k) {
+      throw const RcRemoteException('unavailable', 'yanıt yok');
+    }
     return appLists.isEmpty ? appList : appLists.removeAt(0);
   }
 

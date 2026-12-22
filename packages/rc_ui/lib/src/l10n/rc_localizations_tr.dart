@@ -1788,4 +1788,14 @@ class RcLocalizationsTr extends RcLocalizations {
   String overviewWindows(int count) {
     return '$count açık';
   }
+
+  @override
+  String windowGone(String title) {
+    return '$title artık açık değil';
+  }
+
+  @override
+  String appGone(String name) {
+    return '$name PC\'nin listesinde yok; liste yenileniyor';
+  }
 }

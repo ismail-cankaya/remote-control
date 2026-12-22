@@ -37,6 +37,9 @@ func (f *fakeApps) Icon(ctx context.Context, id string) ([]byte, error) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
+	if id == "erken" {
+		return nil, ErrAppsNotReady
+	}
 	b, ok := f.icons[id]
 	if !ok {
 		return nil, ErrAppUnknown
@@ -83,7 +86,7 @@ func TestAppList(t *testing.T) {
 func TestAppIcons(t *testing.T) {
 	f := &fakeApps{icons: map[string][]byte{"a": {1, 2, 3}, "b": nil, "büyük": make([]byte, 300<<10), "büyük2": make([]byte, 300<<10)}}
 	h, _ := appsHandler(f)
-	if r, _ := call(t, h, "app.icons", `{"ids":["a","b","yok"]}`); r != `{"icons":{"a":"AQID","b":null,"yok":null}}` {
+	if r, _ := call(t, h, "app.icons", `{"ids":["a","b","erken","yok"]}`); r != `{"icons":{"a":"AQID","b":null,"yok":null}}` {
 		t.Fatal(r)
 	}
 	r, _ := call(t, h, "app.icons", `{"ids":["a","büyük","büyük2"]}`)

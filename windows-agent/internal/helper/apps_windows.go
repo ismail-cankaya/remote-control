@@ -4,8 +4,10 @@ package helper
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"sync"
+	"time"
 
 	"remotecontrol/windows-agent/internal/apps"
 	"remotecontrol/windows-agent/internal/shellcom"
@@ -15,6 +17,11 @@ import (
 // maxCachedIcons, bellekte tutulan simge sayısıdır; dolunca baştan başlanır.
 const maxCachedIcons = 500
 
+// listWait, süren pencere listesinin beklendiği süredir.
+const listWait = 2 * time.Second
+
+var errListBusy = errors.New("önceki pencere listesi sürüyor")
+
 // WindowsApps, [AppOps]'un oturumdaki uygulamasıdır.
 type WindowsApps struct {
 	catalog *apps.Catalog
@@ -22,6 +29,8 @@ type WindowsApps struct {
 
 	// iconSlot aynı anda tek simge okunmasını sağlar; takılan bir dosya yenilerini biriktirmez.
 	iconSlot chan struct{}
+	// listSlot: takılan bir pencere listesi yenilerini biriktirmez.
+	listSlot chan struct{}
 	mu       sync.Mutex
 	icons    map[string][]byte // nil değer: simge yok
 }
@@ -29,7 +38,7 @@ type WindowsApps struct {
 func NewWindowsApps(log *slog.Logger) *WindowsApps {
 	c := apps.NewCatalog(log, apps.Sources()...)
 	return &WindowsApps{
-		catalog: c, iconSlot: make(chan struct{}, 1), icons: map[string][]byte{},
+		catalog: c, iconSlot: make(chan struct{}, 1), listSlot: make(chan struct{}, 1), icons: map[string][]byte{},
 		windows: winlist.NewManager(func(aumid, exe string) (string, string, bool) {
 			a, ok := c.ForWindow(aumid, exe)
 			return a.ID, a.Name, ok
@@ -54,6 +63,9 @@ func (w *WindowsApps) Icon(ctx context.Context, id string) ([]byte, error) {
 		return b, nil
 	}
 	a, ok := w.catalog.Get(id)
+	if !ok && !w.catalog.Scanned() {
+		return nil, ErrAppsNotReady
+	}
 	if !ok {
 		return nil, ErrAppUnknown
 	}
@@ -97,6 +109,12 @@ func (w *WindowsApps) Launch(id string) error {
 
 func (w *WindowsApps) Windows() ([]winlist.Window, error) {
 	w.catalog.List(false) // simge eşlemesi için; beklenmez
+	select {
+	case w.listSlot <- struct{}{}:
+	case <-time.After(listWait):
+		return nil, errListBusy
+	}
+	defer func() { <-w.listSlot }()
 	return w.windows.List()
 }
 

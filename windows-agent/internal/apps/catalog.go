@@ -65,13 +65,14 @@ type Catalog struct {
 	now     func() time.Time
 
 	mu       sync.Mutex
+	last     [][]App // kaynak başına son sağlam liste
 	apps     []App
 	scanned  time.Time // sıfır: henüz hiç taranmadı
 	scanning bool
 }
 
 func NewCatalog(log *slog.Logger, sources ...*NamedSource) *Catalog {
-	return &Catalog{sources: sources, log: log, now: time.Now}
+	return &Catalog{sources: sources, log: log, now: time.Now, last: make([][]App, len(sources))}
 }
 
 // List güncel listeyi döner; ready false ise tarama sürüyordur. Dönen dilim değiştirilmez.
@@ -90,18 +91,27 @@ func (c *Catalog) scan() {
 	ctx, cancel := context.WithTimeout(context.Background(), scanTimeout)
 	defer cancel()
 	lists := make([][]App, len(c.sources))
+	failed := make([]bool, len(c.sources))
 	var wg sync.WaitGroup
 	for i, s := range c.sources {
 		wg.Go(func() {
 			l, err := s.list(ctx)
 			if err != nil {
 				c.log.Warn("uygulama kaynağı okunamadı", "source", s.Name, "err", err)
+				failed[i] = true
 				return
 			}
 			lists[i] = l
 		})
 	}
 	wg.Wait()
+	// Okunamayan kaynağın son sağlam listesi kalır. last'a yalnız tarama dokunur (tek tarama).
+	for i := range lists {
+		if failed[i] {
+			lists[i] = c.last[i]
+		}
+	}
+	c.last = lists
 	merged := Merge(lists...)
 	c.log.Info("uygulamalar tarandı", "count", len(merged), "ms", time.Since(start).Milliseconds())
 	c.mu.Lock()

@@ -42,6 +42,8 @@ class AppActions {
     final ok = await _run(
       (s) => s.launchApp(app.id),
       success: _l10n.appLaunching(app.name),
+      gone: _l10n.appGone(app.name),
+      onGone: () => ref.read(appsProvider(deviceId).notifier).refresh(),
     );
     guard.end(key, ok: ok);
     if (context.mounted) ref.invalidate(windowsProvider(deviceId));
@@ -51,13 +53,19 @@ class AppActions {
     await _run(
       (s) => s.activateWindow(w.id),
       success: _l10n.windowActivated(w.title),
+      gone: _l10n.windowGone(w.title),
     );
     if (context.mounted) ref.invalidate(windowsProvider(deviceId));
   }
 
   /// Kapatma isteği gönderir; pencere bir süre sonra hâlâ açıksa bunu yazar.
   Future<void> close(WindowInfo w) async {
-    if (!await _run((s) => s.closeWindow(w.id)) || !context.mounted) return;
+    final ok = await _run(
+      (s) => s.closeWindow(w.id),
+      gone: _l10n.windowGone(w.title),
+    );
+    if (!context.mounted) return;
+    if (!ok) return ref.invalidate(windowsProvider(deviceId));
     await Future<void>.delayed(kCloseCheckDelay);
     if (!context.mounted) return;
     try {
@@ -105,6 +113,8 @@ class AppActions {
 
   Future<bool> _run(
     Future<void> Function(AgentSession s) action, {
+    required String gone,
+    VoidCallback? onGone,
     String? success,
   }) async {
     final s = ref.read(agentSessionProvider(deviceId)).value;
@@ -114,7 +124,14 @@ class AppActions {
       if (context.mounted && success != null) _show(success, screen: true);
       return true;
     } catch (e) {
-      if (context.mounted) _show(describeActionError(_l10n, e));
+      if (!context.mounted) return false;
+      // Kimlik eskimiş: pencere kapanmış ya da uygulama kaldırılmış.
+      if (e is RcRemoteException && e.code == RcErrorCode.invalidParams) {
+        _show(gone);
+        onGone?.call();
+      } else {
+        _show(describeActionError(_l10n, e));
+      }
       return false;
     }
   }

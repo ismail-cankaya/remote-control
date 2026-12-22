@@ -264,3 +264,20 @@ func TestForWindow(t *testing.T) {
 		}
 	}
 }
+
+func TestOkunamayanKaynakSonListesiniKorur(t *testing.T) {
+	fail := false
+	c := NewCatalog(quiet(), Named("a", fnSource(func(context.Context) ([]App, error) {
+		if fail {
+			return nil, errors.New("geçici")
+		}
+		return []App{start("a", "A", "")}, nil
+	})))
+	c.List(false)
+	waitReady(t, c)
+	fail = true
+	c.List(true)
+	if got := names(waitReady(t, c)); got != "A" {
+		t.Fatalf("liste = %q", got)
+	}
+}

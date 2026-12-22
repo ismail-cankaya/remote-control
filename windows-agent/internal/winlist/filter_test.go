@@ -49,6 +49,7 @@ func TestOnTaskbar(t *testing.T) {
 		"sahipli":             {mod(func(w *Raw) { w.Owned = true }), false},
 		"etkinleşmeyen":       {mod(func(w *Raw) { w.NoActivate = true }), false},
 		"sahipli ama görünür": {mod(func(w *Raw) { w.Owned, w.AppWindow = true, true }), true},
+		"giriş paneli":        {mod(func(w *Raw) { w.Class = "Windows.UI.Core.CoreWindow" }), false},
 		"masaüstü":            {mod(func(w *Raw) { w.Class = "Progman"; w.AppWindow = true }), false},
 	} {
 		if got := OnTaskbar(c.w); got != c.want {

@@ -3234,6 +3234,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{count} açık'**
   String overviewWindows(int count);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} artık açık değil'**
+  String windowGone(String title);
+
+  /// Uygulamalar
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} PC\'nin listesinde yok; liste yenileniyor'**
+  String appGone(String name);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

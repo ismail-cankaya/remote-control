@@ -399,6 +399,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 - Görev çubuğunda görünecek pencereler listelenir; başka sanal masaüstündekiler yazılmaz. `app`: programın adı; `appId`: varsa `app.list`'teki `id` (simge için). `title` ve `app` en çok 260 karakter.
 - **`id`** pencereye ve onu açan işleme bağlıdır. Pencere kapanmış ya da tutamacı başka pencereye geçmişse → `invalid_params`.
+- Pencere açık bir soru gösteriyorsa (ör. "kaydedilsin mi?") `window.activate` soruyu öne getirir; `window.close` ikinci kez kapatma istemez, yalnız soruyu öne getirir.
 - Yönetici olarak çalışan pencere listelenir; Windows işlemi reddederse `permission_denied`, `data: {reason: "elevated_window"}`. Windows pencereyi başka nedenle öne getirmediyse `unavailable`, `data: {reason: "not_foreground"}`.
 
 ## 6. SAS ve Taahhüt Algoritması

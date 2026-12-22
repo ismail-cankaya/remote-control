@@ -158,6 +158,9 @@ func appIcons(ctx context.Context, ops AppOps, m map[string]json.RawMessage) (an
 		if ctx.Err() != nil {
 			break
 		}
+		if errors.Is(err, ErrAppsNotReady) {
+			continue // sonra yeniden istenebilir
+		}
 		if err != nil || len(b) == 0 {
 			icons[id] = nil
 			continue

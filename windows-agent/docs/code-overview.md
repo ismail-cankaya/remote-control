@@ -353,3 +353,4 @@
 | 2026-12-22 | Faz 10 / Task 3 | Yeni `internal/apps` (Steam, Epic, Başlat menüsü/Store, birleştirme, katalog, açma, simge) ve `internal/shellcom` |
 | 2026-12-22 | Faz 10 / Task 4 | Yeni `internal/winlist`: görev çubuğu pencereleri, kimlik denetimi, öne getirme (`foregroundMethods`, gerçek Windows'ta denenmedi), `WM_CLOSE`; canlı test `RC_LIVE_WINDOWS=1` |
 | 2026-12-22 | Faz 10 / Task 5 | `helper.WithApps`, `WindowsApps`; serviste `app.*`/`window.*` metotları ve `app.launch`, `window.control` yetenekleri; yardımcı hatasının `data`'sı kumandaya iletilir |
+| 2026-12-22 | Faz 10 / inceleme | Okunamayan kaynağın son listesi korunur; açık sorusu olan pencereye ikinci `WM_CLOSE` gönderilmez; `shellcom.AllowForeground`; pencere listesinde tek sıra |

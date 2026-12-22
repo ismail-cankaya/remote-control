@@ -24,7 +24,8 @@ var (
 	procShowWindowAsync         = user32.NewProc("ShowWindowAsync")
 	procSetForegroundWindow     = user32.NewProc("SetForegroundWindow")
 	procPostMessageW            = user32.NewProc("PostMessageW")
-	procSendInput               = user32.NewProc("SendInput")
+	procIsWindowEnabled         = user32.NewProc("IsWindowEnabled")
+	procGetLastActivePopup      = user32.NewProc("GetLastActivePopup")
 	procDwmGetWindowAttribute   = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmGetWindowAttribute")
 	procSHGetPropStoreForWindow = windows.NewLazySystemDLL("shell32.dll").NewProc("SHGetPropertyStoreForWindow")
 	iidPropertyStore            = shellcom.GUID("{886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99}")
@@ -76,13 +77,18 @@ func (s *winSystem) Windows() (out []Raw, err error) {
 		}
 		fg := rootOwner(uintptr(windows.GetForegroundWindow()))
 		for _, h := range hs {
+			// Kendi penceremizin başlığını okumak onun iş parçacığını bekletir; önce elenir.
+			var pid uint32
+			if windows.GetWindowThreadProcessId(windows.HWND(h), &pid); pid == windows.GetCurrentProcessId() {
+				continue
+			}
 			w := readStyle(h)
 			// Ayrıntılar yalnız listelenecek pencereler için okunur.
 			if !OnTaskbar(w) {
 				continue
 			}
 			var ok bool
-			if w.PID, w.Start, ok = s.Owner(h); !ok || w.PID == windows.GetCurrentProcessId() {
+			if w.PID, w.Start, ok = s.Owner(h); !ok {
 				continue
 			}
 			w.Active = h == fg
@@ -167,12 +173,15 @@ func windowAUMID(h uintptr) string {
 
 func (s *winSystem) Description(exe string) string {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	d, ok := s.descs[exe]
-	if !ok {
-		d = fileDescription(exe)
-		s.descs[exe] = d
+	s.mu.Unlock()
+	if ok {
+		return d
 	}
+	d = fileDescription(exe) // dosya okur; kilit tutulmaz
+	s.mu.Lock()
+	s.descs[exe] = d
+	s.mu.Unlock()
 	return d
 }
 
@@ -200,6 +209,12 @@ func fileDescription(exe string) string {
 }
 
 func (s *winSystem) Close(h uintptr) error {
+	// Pencere soru sorarken (ör. "kaydedilsin mi?") devre dışıdır ve çarpısına basılamaz;
+	// ikinci WM_CLOSE sorunun altından kapatabilir. Onun yerine soru öne getirilir.
+	if r, _, _ := procIsWindowEnabled.Call(h); r == 0 && windows.IsWindow(windows.HWND(h)) {
+		_ = s.Activate(h)
+		return nil
+	}
 	// Post: yanıt vermeyen pencere beklenmez.
 	if r, _, err := procPostMessageW.Call(h, wmClose, 0, 0); r == 0 {
 		if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
@@ -211,7 +226,7 @@ func (s *winSystem) Close(h uintptr) error {
 }
 
 func (s *winSystem) Activate(h uintptr) error {
-	if isForeground(h) {
+	if fg := uintptr(windows.GetForegroundWindow()); fg != 0 && fg == activePopup(h) {
 		return nil
 	}
 	denied := false
@@ -220,8 +235,9 @@ func (s *winSystem) Activate(h uintptr) error {
 			denied = true
 		}
 	}
+	target := activePopup(h)
 	for _, try := range foregroundMethods {
-		try(h)
+		try(target)
 		if waitForeground(h, activateWait/time.Duration(len(foregroundMethods))) {
 			return nil
 		}
@@ -232,16 +248,21 @@ func (s *winSystem) Activate(h uintptr) error {
 	return ErrNotForeground
 }
 
+// activePopup, pencerenin açık iletişim kutusudur; yoksa kendisi (görev çubuğu gibi).
+func activePopup(h uintptr) uintptr {
+	if p, _, _ := procGetLastActivePopup.Call(h); p != 0 && windows.IsWindowVisible(windows.HWND(p)) {
+		return p
+	}
+	return h
+}
+
 // foregroundMethods, pencereyi öne getirme yolları; sırayla denenir. Windows, arka plandaki
 // işlemin odağı almasını engeller. GERÇEK WINDOWS'TA DENENMEDİ (Faz 10, Task 1): sonuca göre
 // yalnız bu liste değişir.
 var foregroundMethods = []func(h uintptr){
 	func(h uintptr) { procSetForegroundWindow.Call(h) },
-	// Boş bir fare girdisi işlemi "son girdiyi alan" yapar ve odak kilidini kaldırır; imleci
-	// oynatmaz, tuşa basmaz.
 	func(h uintptr) {
-		var in [40]byte // INPUT{type: INPUT_MOUSE}, hareket yok
-		procSendInput.Call(1, uintptr(unsafe.Pointer(&in[0])), uintptr(len(in)))
+		shellcom.AllowForeground()
 		procSetForegroundWindow.Call(h)
 	},
 }

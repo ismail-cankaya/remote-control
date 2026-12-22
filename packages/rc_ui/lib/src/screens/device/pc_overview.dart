@@ -271,6 +271,7 @@ class _AppsBox extends ConsumerWidget {
         children: [
           for (final a in pinned.take(6))
             CompactAppRow(
+              key: ValueKey('app ${a.id}'),
               deviceId: deviceId,
               appId: a.id,
               label: a.name,
@@ -284,6 +285,7 @@ class _AppsBox extends ConsumerWidget {
             AsyncValue(:final value?) => [
               for (final w in value.take(4))
                 CompactAppRow(
+                  key: ValueKey('window ${w.id}'),
                   deviceId: deviceId,
                   appId: w.appId,
                   label: w.title,

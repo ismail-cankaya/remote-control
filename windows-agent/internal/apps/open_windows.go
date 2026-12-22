@@ -4,6 +4,7 @@ package apps
 
 import (
 	"errors"
+	"os"
 	"time"
 	"unsafe"
 
@@ -79,6 +80,11 @@ func shellExecute(file *uint16) error {
 		swShowNormal   = 1
 	)
 	info := shellExecuteInfo{fMask: seeMaskNoAsync | seeMaskNoUI, lpFile: file, nShow: swShowNormal}
+	// Verilmezse uygulama ajanın kurulum klasöründe çalışır ve onu kilitler.
+	if home, err := os.UserHomeDir(); err == nil {
+		info.lpDirectory, _ = windows.UTF16PtrFromString(home)
+	}
+	shellcom.AllowForeground() // uygulama önde açılsın
 	info.cbSize = uint32(unsafe.Sizeof(info))
 	r, _, err := procShellExecuteExW.Call(uintptr(unsafe.Pointer(&info)))
 	if r != 0 {

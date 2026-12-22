@@ -12,6 +12,15 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+var procSendInput = windows.NewLazySystemDLL("user32.dll").NewProc("SendInput")
+
+// AllowForeground boş bir fare girdisi gönderir: işlem "son girdiyi alan" olur ve Windows'un
+// odak kilidi kalkar. İmleç oynamaz, tuşa basılmaz. Gerçek Windows'ta denenmedi.
+func AllowForeground() {
+	var in [40]byte // INPUT{type: INPUT_MOUSE}, hareket yok
+	procSendInput.Call(1, uintptr(unsafe.Pointer(&in[0])), uintptr(len(in)))
+}
+
 var procPropVariantClear = windows.NewLazySystemDLL("ole32.dll").NewProc("PropVariantClear")
 
 // Obj, bir COM nesnesidir (en çok 32 metotluk vtable).

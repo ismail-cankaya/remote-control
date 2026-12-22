@@ -103,8 +103,8 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 
 ### Task 8: Erişilebilirlik, kılavuz ve doğrulama
 - [x] **Step 1:** Yeni sayfa a11y, büyük yazı ve görsel testlere eklenir; PC'de Tab, ok ve Enter ile kullanılır.
-- [ ] **Step 2:** `docs/user-guide.md`, sürüm `0.10.0`, tam doğrulama, `flutter build windows`, `flutter build apk --release`.
-- [ ] **Step 3:** Bağımsız inceleme; bulgular testle düzeltilir. Commit `docs(phase-10): kılavuz, sürüm 0.10.0 ve doğrulama`
+- [ ] **Step 2:** `docs/user-guide.md` ✅, tam doğrulama ✅ (aşağıda). Açık: sürüm numarası (`0.10.0` geçersiz; 1.0.0 yayımlandıktan sonra verilir), `flutter build windows`, `flutter build apk --release` (imza anahtarı yalnız kullanıcıda).
+- [x] **Step 3:** Bağımsız inceleme; bulgular testle düzeltilir. Commit `docs(phase-10): kılavuz, sürüm 0.10.0 ve doğrulama`
 
 ### Task 9: Demo (kullanıcıyla)
 - [ ] **Step 1:** Kabul ölçütleri telefonda ve ikinci PC'de denenir; Steam, Epic ve Store'dan birer uygulama, yönetici penceresi, kilitli ekran, 0.9.0 ajan.
@@ -115,5 +115,13 @@ Bulut ortamı (Linux ve Wine) bu davranışları göstermez; sonuç tasarımı d
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı; ADR-0037 ve plan kullanıcı onayını bekliyor.
 - **2026-12-22 — Plan onaylandı ve faz başladı.** Kullanıcı: "İkisi de onaylı", sonra "Evet, Faz 10'a başla".
+- **2026-12-22 — Task 2–8 kodlandı (bulut).** Doğrulama: rc_core 196, rc_ui 393, mobile-app 24, desktop-app 18 test geçti (1 bilinen Linux hatası: `download_sink_windows_test`). Go `vet` temiz; yeni paketlerin testleri Linux'ta ve Wine'da geçti, `internal/server`'da yalnız Faz 10 öncesinden bilinen Wine hatası var (`TestProcessListReturnsProcesses`). Hata ayıklama APK'sı derlendi.
+- **2026-12-22 — Bağımsız inceleme:** 11 bulgu düzeltildi: eskimiş pencerede yanlış "güncelleyin" iletisi, takılı kalan tarama yazısı, geçici hatada kaybolan simgeler, soru gösteren pencereye ikinci kapatma, okunamayan kaynağın listeyi silmesi, kabuk pencereleri ve küçük dayanıklılık düzeltmeleri.
+- **Denenmedi (gerçek Windows, Task 1):**
+  - Başlat menüsü/Store listesi, süresi ve eleme kuralları; simgeler
+  - Steam ve Epic oyunlarının listesi ve açılması; uygulamanın önde açılması
+  - Pencereyi öne getirme (normal, küçültülmüş, tam ekran oyun, açık soru). Yöntemler tek yerde: `internal/winlist/winlist_windows.go` `foregroundMethods` ve `shellcom.AllowForeground`
+  - Yönetici penceresi ve kilitli ekran; `flutter build windows`
+  - Wine'da Not Defteri ile açma, listeleme, öne getirme ve kapatma çalıştı.
 
 ## Gözden Geçirme
