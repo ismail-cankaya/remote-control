@@ -220,6 +220,17 @@ void main() {
     expect(kW3cCodes, hasLength(26 + 10 + 10 + 24 + 46));
   });
 
+  test('yan düğme olayı Windows vektörüyle aynı', () {
+    final v = jsonDecode(
+      File('../../protocol/vectors/input/windows/button_back.json')
+          .readAsStringSync(),
+    ) as Map;
+    expect(
+      jsonDecode(jsonEncode(const InputButton(PcButton.back, true).toJson())),
+      v['message'],
+    );
+  });
+
   test('input events encode like protocol vectors', () {
     final dir = Directory('../../protocol/vectors/input');
     final vectors = {

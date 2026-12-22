@@ -7,8 +7,8 @@ sealed class InputEvent {
   Map<String, Object?> toJson();
 }
 
-/// Fare düğmesi.
-enum PcButton { left, right, middle }
+/// Fare düğmesi; [back] ve [forward] yan düğmelerdir (Android ve eski ajan yok sayar).
+enum PcButton { left, right, middle, back, forward }
 
 /// Seçili monitör içinde normalize imleç konumu (0–1, sol üst 0,0).
 final class InputMove extends InputEvent {

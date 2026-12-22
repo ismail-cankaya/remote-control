@@ -43,3 +43,7 @@ Giriş DataChannel mesajları ([§10](../README.md#10-giriş-datachannelı-input
 - `input/` mesajları ayrıştırılabilmeli ve aynı JSON'a yeniden kodlanabilmelidir.
 - `input/windows/` mesajları yalnız Windows ajanında geçerlidir (Go ve Dart testleri okur); Android ajanı yok sayar.
 - `input/invalid/` metinleri yok sayılmalıdır (hata ya da çökme değil).
+
+## `scan_codes.json`
+
+W3C `KeyboardEvent.code` → set 1 scancode (E0 önekliyse `+ 256`). Ajanın tuş tablosu (`windows-agent/internal/screen/input/keys.go`) ile kumandanın klavye yakalama tablosu (`rc_ui` `kScanCodes`) bununla birebir aynı olmalıdır.

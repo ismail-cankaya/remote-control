@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,6 +92,21 @@ void main() {
     expect(js.sublist(1), [
       {'t': 'button', 'b': 'left', 'down': true},
       {'t': 'button', 'b': 'left', 'down': false},
+    ]);
+  });
+
+  testWidgets('mouse side buttons are forwarded', (t) async {
+    await startStream(t);
+    final g = await t.createGesture(
+      kind: PointerDeviceKind.mouse,
+      buttons: kBackMouseButton,
+    );
+    await g.down(t.getCenter(find.byKey(const Key('screenVideo'))));
+    await g.up();
+    await t.pump();
+    expect(peer.sentJson.sublist(1), [
+      {'t': 'button', 'b': 'back', 'down': true},
+      {'t': 'button', 'b': 'back', 'down': false},
     ]);
   });
 

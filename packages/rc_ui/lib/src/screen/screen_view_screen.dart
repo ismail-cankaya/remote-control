@@ -216,6 +216,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       (kPrimaryButton, PcButton.left),
       (kSecondaryButton, PcButton.right),
       (kMiddleMouseButton, PcButton.middle),
+      (kBackMouseButton, PcButton.back),
+      (kForwardMouseButton, PcButton.forward),
     ])
       if ((prev & bit) != (now & bit)) InputButton(b, (now & bit) != 0),
   ];

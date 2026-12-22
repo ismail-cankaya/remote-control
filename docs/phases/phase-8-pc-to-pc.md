@@ -101,15 +101,15 @@ Masaüstü uygulamasından başka bir Windows PC'yi görmek ve kontrol etmek.
 - Ham tuş kodu `int`: `scan | (ext ? 0x100 : 0)`; `const Map<int, String> kScanCodes` (kod → W3C)
 - `class CaptureKeys { CaptureKeys({required void Function(InputEvent) send, required void Function() onRelease}); void key(int scan, bool down); void beforePointer(); void reset(); }`
 
-- [ ] **Step 1:** `scan_codes.json` (`{"KeyA": 30, "ControlRight": 285, …}`) Go'daki `Keys` tablosunun tamamıdır. Go testi `Keys`'i, Dart testi `kScanCodes`'u bu dosyayla iki yönlü karşılaştırır.
-- [ ] **Step 2:** `CaptureKeys` kırmızı testleri:
+- [x] **Step 1:** `scan_codes.json` (`{"KeyA": 30, "ControlRight": 285, …}`) Go'daki `Keys` tablosunun tamamıdır. Go testi `Keys`'i, Dart testi `kScanCodes`'u bu dosyayla iki yönlü karşılaştırır.
+- [x] **Step 2:** `CaptureKeys` kırmızı testleri:
   - sağ Ctrl bas-bırak → hiçbir şey gönderilmez, `onRelease` 1 kez; basılı tutma tekrarı sonucu değiştirmez
   - sağ Ctrl + C → `ControlRight↓ KeyC↓ KeyC↑ ControlRight↑`, `onRelease` yok
   - sağ Ctrl basılı → `beforePointer()` → `ControlRight↓` gider; sonra bırakma → `ControlRight↑`, `onRelease` yok
   - `ControlLeft↓ AltLeft↓ ShiftLeft↓ KeyK↓` → `onRelease`, `KeyK` gönderilmez
   - tabloda olmayan kod → yok sayılır; `reset()` bekleyen sağ Ctrl'yi unutur
-- [ ] **Step 3:** FAIL → uygulama → `flutter test` ve `go test ./internal/screen/input` PASS. Fare yan düğmesi testi `screen_view_test.dart`'a: `buttons: kBackMouseButton` → `{'t':'button','b':'back','down':true}`.
-- [ ] **Step 4:** Commit `feat(rc_ui): scancode tablosu, sağ Ctrl ana tuşu ve fare yan düğmeleri`
+- [x] **Step 3:** FAIL → uygulama → `flutter test` ve `go test ./internal/screen/input` PASS. Fare yan düğmesi testi `screen_view_test.dart`'a: `buttons: kBackMouseButton` → `{'t':'button','b':'back','down':true}`.
+- [x] **Step 4:** Commit `feat(rc_ui): scancode tablosu, sağ Ctrl ana tuşu ve fare yan düğmeleri`
 
 ### Task 5: desktop-app — klavye kancası (C++)
 **Files:** Create `desktop-app/windows/runner/{key_capture_logic,keyboard_hook}.{h,cpp}`, `desktop-app/windows/runner/test/key_capture_logic_test.cpp`; Modify `runner/CMakeLists.txt`
