@@ -56,6 +56,8 @@ class RcAdminGateway implements AdminGateway, AutomationGateway {
       _c.saveAutomation(rule);
   @override
   Future<Automations> removeAutomation(String id) => _c.removeAutomation(id);
+  @override
+  Future<void> cancelShutdown() => _c.cancelShutdown();
 }
 
 /// `adminGatewayProvider` override'ı. Token okunamazsa (servis kurulu değil / yetki yok) veya

@@ -7,6 +7,12 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
   /// null: servis otomasyon desteklemiyor.
   Automations? automations_;
   @override
+  Future<void> cancelShutdown() async {
+    calls.add('cancelShutdown');
+    automations_ = Automations(rules: automations_!.rules);
+  }
+
+  @override
   Future<Automations?> automations() async => automations_;
   @override
   Future<Automations> saveAutomation(AutomationRule rule) async {
@@ -18,6 +24,7 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
     })!;
     return automations_ = Automations(
       presence: old.presence,
+      battery: old.battery,
       rules: rule.id.isEmpty
           ? [...old.rules, r]
           : [for (final x in old.rules) x.id == r.id ? r : x],
@@ -28,6 +35,7 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
   Future<Automations> removeAutomation(String id) async =>
       automations_ = Automations(
         presence: automations_!.presence,
+        battery: automations_!.battery,
         rules: [
           for (final x in automations_!.rules)
             if (x.id != id) x,

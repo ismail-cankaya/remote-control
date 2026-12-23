@@ -48,8 +48,10 @@ type Options struct {
 	Do func(ctx context.Context, action string) error
 	// Known eşleşmiş cihaz mı.
 	Known func(clientID string) bool
-	Now   func() time.Time
-	Log   *slog.Logger
+	// Battery pil durumudur; pil yoksa ok=false. nil olabilir.
+	Battery func() (percent int, onAC, ok bool)
+	Now     func() time.Time
+	Log     *slog.Logger
 }
 
 type address struct {
@@ -74,7 +76,7 @@ type Engine struct {
 	mu      sync.Mutex
 	f       file
 	devices map[string]*device
-	// done: cihaz gittiğinden beri çalışmış "left" kuralları.
+	// done: cihaz gittiğinden ya da pil azaldığından beri çalışmış kurallar.
 	done map[string]bool
 	last time.Time // önceki yoklama
 }
@@ -167,9 +169,15 @@ func (e *Engine) Save(r Rule) error {
 	if err := e.save(f); err != nil {
 		return err
 	}
-	// Kural, cihaz zaten yokken kaydedildiyse hemen çalışmaz; dönüp gitmesi beklenir.
-	d := e.devices[r.Trigger.ClientID]
-	e.done[r.ID] = d == nil || d.state != Present
+	// Koşul kaydederken zaten sağlanıyorsa kural hemen çalışmaz; bir dahaki sefer beklenir.
+	switch r.Trigger.Kind {
+	case TriggerLeft, TriggerArrived:
+		d := e.devices[r.Trigger.ClientID]
+		e.done[r.ID] = d == nil || d.state != Present
+	case TriggerBattery:
+		p, ac, ok := e.battery()
+		e.done[r.ID] = ok && !ac && p <= r.Trigger.Percent
+	}
 	return nil
 }
 
@@ -286,9 +294,46 @@ func (e *Engine) Run(ctx context.Context) {
 	}
 }
 
+func (e *Engine) battery() (percent int, onAC, ok bool) {
+	if e.o.Battery == nil {
+		return 0, false, false
+	}
+	return e.o.Battery()
+}
+
+// HasBattery pil kuralı eklenebilir mi.
+func (e *Engine) HasBattery() bool { _, _, ok := e.battery(); return ok }
+
+// local e.mu altında çağrılır: saat ve pil kuralları.
+func (e *Engine) local(now time.Time) (fire []Rule) {
+	percent, ac, ok := e.battery()
+	for _, r := range e.f.Rules {
+		if !r.Enabled {
+			continue
+		}
+		switch r.Trigger.Kind {
+		case TriggerTime:
+			if !e.last.IsZero() && r.Trigger.due(e.last, now) {
+				fire = append(fire, r)
+			}
+		case TriggerBattery:
+			switch {
+			case !ok:
+			case ac || percent > r.Trigger.Percent+5: // sınırda gidip gelirken yinelenmesin
+				delete(e.done, r.ID)
+			case percent <= r.Trigger.Percent && !e.done[r.ID]:
+				e.done[r.ID] = true
+				fire = append(fire, r)
+			}
+		}
+	}
+	return fire
+}
+
 func (e *Engine) tick() {
 	now := e.now()
 	e.mu.Lock()
+	fire := e.local(now)
 	if gap := now.Sub(e.last); !e.last.IsZero() && (gap > maxGap || gap < 0) {
 		for _, d := range e.devices {
 			d.lastSeen = now
@@ -308,6 +353,7 @@ func (e *Engine) tick() {
 		}
 	}
 	e.mu.Unlock()
+	e.run(fire)
 
 	var wg sync.WaitGroup
 	for id, a := range targets {

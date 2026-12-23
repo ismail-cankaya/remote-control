@@ -1,10 +1,10 @@
 import 'errors.dart';
 
 /// Kural tetiği (protocol/README.md §5.3, ADR-0055); [name] protokoldeki `kind`.
-enum AutomationTrigger { left, arrived }
+enum AutomationTrigger { left, arrived, time, battery }
 
 /// Kural eylemi; [name] protokoldeki `action`.
-enum AutomationAction { lock, sleep, mute, unmute }
+enum AutomationAction { lock, sleep, shutdown, mute, unmute }
 
 /// Bu bilgisayardaki tek otomasyon kuralı.
 class AutomationRule {
@@ -15,6 +15,9 @@ class AutomationRule {
     required this.action,
     this.clientId = '',
     this.minutes = 0,
+    this.time = '',
+    this.days = const [],
+    this.percent = 0,
   });
 
   /// Boş: yeni kural.
@@ -27,6 +30,13 @@ class AutomationRule {
   /// [AutomationTrigger.left]: cihaz bu kadar dakikadır yok.
   final int minutes;
 
+  /// [AutomationTrigger.time]: "SS:DD" ve günler (1 pazartesi … 7 pazar).
+  final String time;
+  final List<int> days;
+
+  /// [AutomationTrigger.battery]: prizde değilken bu yüzdeye inince.
+  final int percent;
+
   AutomationRule copyWith({bool? enabled}) => AutomationRule(
     id: id,
     enabled: enabled ?? this.enabled,
@@ -34,6 +44,9 @@ class AutomationRule {
     action: action,
     clientId: clientId,
     minutes: minutes,
+    time: time,
+    days: days,
+    percent: percent,
   );
 
   Map<String, Object?> toJson() => {
@@ -43,6 +56,9 @@ class AutomationRule {
       'kind': trigger.name,
       if (clientId.isNotEmpty) 'clientId': clientId,
       if (minutes > 0) 'minutes': minutes,
+      if (time.isNotEmpty) 'time': time,
+      if (days.isNotEmpty) 'days': days,
+      if (percent > 0) 'percent': percent,
     },
     'action': action.name,
   };
@@ -71,6 +87,18 @@ class AutomationRule {
           final int m => m,
           _ => 0,
         },
+        time: switch (t['time']) {
+          final String s => s,
+          _ => '',
+        },
+        days: switch (t['days']) {
+          final List<Object?> l => l.whereType<int>().toList(),
+          _ => const [],
+        },
+        percent: switch (t['percent']) {
+          final int p => p,
+          _ => 0,
+        },
       );
     }
     return null;
@@ -82,13 +110,29 @@ enum DevicePresence { unknown, seen, present, away }
 
 /// `admin.automations.*` sonucu.
 class Automations {
-  const Automations({this.rules = const [], this.presence = const {}});
+  const Automations({
+    this.rules = const [],
+    this.presence = const {},
+    this.battery = false,
+    this.shutdownAt,
+  });
   final List<AutomationRule> rules;
   final Map<String, DevicePresence> presence;
+
+  /// Bilgisayarın pili var.
+  final bool battery;
+
+  /// Bekleyen kapatma ya da yeniden başlatma.
+  final DateTime? shutdownAt;
 
   factory Automations.fromResult(Object? r) {
     if (r case {'rules': final List<Object?> rules}) {
       return Automations(
+        battery: r['battery'] == true,
+        shutdownAt: switch (r['shutdownAt']) {
+          final String s => DateTime.tryParse(s),
+          _ => null,
+        },
         rules: [for (final x in rules) ?AutomationRule.fromJson(x)],
         presence: {
           if (r['presence'] case final Map<Object?, Object?> p)

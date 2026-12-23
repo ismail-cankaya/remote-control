@@ -109,6 +109,84 @@ void main() {
     expect(find.text('Otomasyonlar'), findsNothing);
   });
 
+  Future<void> addRule(WidgetTester t, String when) async {
+    await t.ensureVisible(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    if (find.text(when).evaluate().isEmpty) {
+      await t.tap(find.text('Cihaz ağdan çıkınca'));
+      await settle(t);
+      await t.tap(find.text(when).last);
+      await settle(t);
+    }
+  }
+
+  testWidgets('saat ve pil kuralı; bekleyen kapatma iptal edilir', (t) async {
+    final a = FakeAdmin()
+      ..automations_ = Automations(
+        battery: true,
+        shutdownAt: DateTime.now().add(const Duration(minutes: 2)),
+      );
+    await open(t, () async => a);
+    final cancel = find.descendant(
+      of: find.ancestor(
+        of: find.textContaining('saatinde kapanacak'),
+        matching: find.byType(ActionRow),
+      ),
+      matching: find.text('İptal et'),
+    );
+    await t.ensureVisible(cancel);
+    await settle(t);
+    await t.tap(cancel);
+    await settle(t);
+    expect(a.calls, contains('cancelShutdown'));
+    a.automations_ = const Automations(battery: true);
+    await t.pumpWidget(const SizedBox());
+    await open(t, () async => a);
+
+    await addRule(t, 'Belli bir saatte');
+    await t.tap(find.byType(FilterChip).at(5));
+    await t.tap(find.byType(FilterChip).at(6));
+    await settle(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Ekle').last);
+    await settle(t);
+    expect(a.automations_!.rules.single.toJson()['trigger'], {
+      'kind': 'time',
+      'time': '23:30',
+      'days': [1, 2, 3, 4, 5],
+    });
+    expect(find.text('Hafta içi, saat 23:30'), findsOneWidget);
+    expect(find.textContaining('henüz görülmedi'), findsNothing);
+
+    await addRule(t, 'Bilgisayarın pili azalınca');
+    await t.tap(find.widgetWithText(FilledButton, 'Ekle').last);
+    await settle(t);
+    expect(a.automations_!.rules.last.toJson()['trigger'], {
+      'kind': 'battery',
+      'percent': 20,
+    });
+  });
+
+  testWidgets('cihaz yokken yalnız saat; gün seçilmezse eklenmez', (t) async {
+    final a = FakeAdmin()
+      ..clients = []
+      ..automations_ = const Automations();
+    await open(t, () async => a);
+    await addRule(t, 'Belli bir saatte');
+    expect(find.text('Cihaz'), findsNothing);
+    for (var i = 0; i < 7; i++) {
+      await t.tap(find.byType(FilterChip).at(i));
+    }
+    await settle(t);
+    expect(
+      t
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Ekle').last)
+          .onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('hizmete ulaşılamıyorsa hata ve Yeniden dene', (t) async {
     var attempts = 0;
     await open(t, () async {

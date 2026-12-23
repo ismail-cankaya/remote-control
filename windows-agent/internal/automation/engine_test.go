@@ -19,6 +19,9 @@ type world struct {
 	did   []string
 	doErr error
 	known bool
+
+	percent int // 0: pil yok
+	ac      bool
 }
 
 func (w *world) set(fn func()) { w.mu.Lock(); defer w.mu.Unlock(); fn() }
@@ -47,7 +50,12 @@ func open(t *testing.T, path string, w *world) *Engine {
 			return w.doErr
 		},
 		Known: func(string) bool { w.mu.Lock(); defer w.mu.Unlock(); return w.known },
-		Now:   func() time.Time { w.mu.Lock(); defer w.mu.Unlock(); return w.now },
+		Battery: func() (int, bool, bool) {
+			w.mu.Lock()
+			defer w.mu.Unlock()
+			return w.percent, w.ac, w.percent > 0
+		},
+		Now: func() time.Time { w.mu.Lock(); defer w.mu.Unlock(); return w.now },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -231,5 +239,82 @@ func TestKuralDenetimi(t *testing.T) {
 	}
 	if err := e.Remove(e.Rules()[0].ID); err != nil || len(e.Rules()) != MaxRules-1 {
 		t.Fatalf("silme: %v", err)
+	}
+}
+
+func TestSaatKuralı(t *testing.T) {
+	e, w, _ := start(t) // 23 Aralık 2026 çarşamba, 10.00
+	r := Rule{Enabled: true, Trigger: Trigger{Kind: TriggerTime, Time: "23:59", Days: []int{4, 3, 3}}, Action: ActionShutdown}
+	if err := e.Save(r); err != nil {
+		t.Fatal(err)
+	}
+	if d := e.Rules()[0].Trigger.Days; !slices.Equal(d, []int{3, 4}) {
+		t.Fatalf("günler = %v", d)
+	}
+	w.pass(e, 13*time.Hour+58*time.Minute)
+	if got := w.actions(); len(got) != 0 {
+		t.Fatalf("erken: %v", got)
+	}
+	w.pass(e, 5*time.Minute)
+	if got := w.actions(); len(got) != 1 {
+		t.Fatalf("çarşamba: %v", got)
+	}
+	w.pass(e, 48*time.Hour) // perşembe çalışır, cuma çalışmaz
+	if got := w.actions(); len(got) != 2 {
+		t.Fatalf("perşembe, cuma: %v", got)
+	}
+	// Saat uykuda geçti: uyanınca çalışmaz.
+	w.set(func() { w.now = time.Date(2026, 12, 30, 22, 0, 0, 0, time.UTC) })
+	e.tick()
+	w.set(func() { w.now = w.now.Add(10 * time.Hour) })
+	e.tick()
+	if got := w.actions(); len(got) != 2 {
+		t.Fatalf("uykudan sonra: %v", got)
+	}
+}
+
+func TestGeceYarısı(t *testing.T) {
+	tr := Trigger{Kind: TriggerTime, Time: "23:59", Days: []int{3}}
+	late := time.Date(2026, 12, 24, 0, 0, 5, 0, time.UTC)
+	if !tr.due(late.Add(-70*time.Second), late) {
+		t.Fatal("gece yarısını aşan yoklama kaçırdı")
+	}
+}
+
+func TestPilKuralı(t *testing.T) {
+	e, w, _ := start(t)
+	w.set(func() { w.percent = 18 })
+	r := Rule{Enabled: true, Trigger: Trigger{Kind: TriggerBattery, Percent: 20}, Action: ActionSleep}
+	if err := e.Save(r); err != nil || !e.HasBattery() {
+		t.Fatal(err)
+	}
+	w.pass(e, time.Minute)
+	if got := w.actions(); len(got) != 0 { // eklenirken zaten azdı
+		t.Fatalf("eklenir eklenmez: %v", got)
+	}
+	w.set(func() { w.ac = true })
+	w.pass(e, time.Minute)
+	w.set(func() { w.ac = false })
+	w.pass(e, time.Minute)
+	for _, p := range []int{19, 21, 20} {
+		w.set(func() { w.percent = p })
+		w.pass(e, time.Minute)
+	}
+	if got := w.actions(); !slices.Equal(got, []string{ActionSleep}) {
+		t.Fatalf("pil: %v", got)
+	}
+	w.set(func() { w.percent = 0 })
+	w.pass(e, time.Minute)
+	if e.HasBattery() || len(w.actions()) != 1 {
+		t.Fatal("pilsiz bilgisayar")
+	}
+	for _, bad := range []Trigger{
+		{Kind: TriggerBattery, Percent: 4}, {Kind: TriggerBattery, Percent: 51},
+		{Kind: TriggerTime, Time: "24:00", Days: []int{1}}, {Kind: TriggerTime, Time: "9:00", Days: []int{1}},
+		{Kind: TriggerTime, Time: "09:00"}, {Kind: TriggerTime, Time: "09:00", Days: []int{0}}, {Kind: TriggerTime, Time: "09:00", Days: []int{8}},
+	} {
+		if err := e.Save(Rule{Trigger: bad, Action: ActionSleep}); !errors.Is(err, ErrInvalid) {
+			t.Errorf("%+v: %v", bad, err)
+		}
 	}
 }

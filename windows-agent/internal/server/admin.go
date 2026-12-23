@@ -291,6 +291,17 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 		return map[string]any{}, nil
 	}
 	switch msg.Method {
+	case "admin.power.cancel":
+		p := a.d.Control.d.Power
+		if p == nil {
+			return nil, newErr(protocol.CodeUnavailable, "güç denetimi yok")
+		}
+		ok, err := p.Cancel()
+		if err != nil {
+			a.d.Log.Error("kapatma iptal edilemedi", "err", err)
+			return nil, newErr(protocol.CodeInternal, "iptal edilemedi")
+		}
+		return map[string]any{"cancelled": ok}, nil
 	case "admin.automations.list", "admin.automations.save", "admin.automations.remove":
 		return a.automations(msg)
 	}
@@ -332,7 +343,13 @@ func (a *AdminServer) automations(msg protocol.Message) (any, *rpcError) {
 	for _, d := range a.d.Store.List() {
 		presence[d.ClientID] = e.Presence(d.ClientID)
 	}
-	return map[string]any{"rules": e.Rules(), "presence": presence}, nil
+	res := map[string]any{"rules": e.Rules(), "presence": presence, "battery": e.HasBattery()}
+	if pw := a.d.Control.d.Power; pw != nil {
+		if p := pw.State(); p != nil {
+			res["shutdownAt"] = p.At.UTC().Format(time.RFC3339)
+		}
+	}
+	return res, nil
 }
 
 func (a *AdminServer) start() (any, *rpcError) {

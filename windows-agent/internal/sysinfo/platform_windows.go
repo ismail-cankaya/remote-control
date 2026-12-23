@@ -34,7 +34,7 @@ func battery() *Battery {
 	if s.BatteryFlag == batteryFlagUnknown || s.BatteryFlag&batteryFlagNoBattery != 0 || s.BatteryLifePercent > 100 {
 		return nil
 	}
-	return &Battery{Percent: int(s.BatteryLifePercent), Charging: s.BatteryFlag&batteryFlagCharging != 0}
+	return &Battery{Percent: int(s.BatteryLifePercent), Charging: s.BatteryFlag&batteryFlagCharging != 0, OnAC: s.ACLineStatus == 1}
 }
 
 // Power anlık pil durumudur; pil yoksa nil.

@@ -3055,10 +3055,6 @@ class RcLocalizationsTr extends RcLocalizations {
       'Örneğin: telefon evden çıkınca bu bilgisayarı kilitle';
 
   @override
-  String get automationNeedsDevice =>
-      'Önce bir telefon ya da bilgisayar eşleştirin';
-
-  @override
   String automationLeft(String name, int minutes) {
     return '$name $minutes dakikadır ağda yoksa';
   }
@@ -3119,4 +3115,45 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get automationNetworkNote =>
       'Cihazın ağda olduğu yerel ağdan anlaşılır; telefonda uygulamanın açık olması gerekmez. Telefonun Wi-Fi’si kapanırsa da ağdan çıkmış sayılır.';
+
+  @override
+  String automationTime(String days, String time) {
+    return '$days, saat $time';
+  }
+
+  @override
+  String automationBattery(int percent) {
+    return 'Pil %$percent düzeyine inince';
+  }
+
+  @override
+  String get automationEveryDay => 'Her gün';
+
+  @override
+  String get automationWeekdays => 'Hafta içi';
+
+  @override
+  String get automationShutdown => 'Bilgisayarı kapat';
+
+  @override
+  String get automationWhenTime => 'Belli bir saatte';
+
+  @override
+  String get automationWhenBattery => 'Bilgisayarın pili azalınca';
+
+  @override
+  String get automationLevel => 'Pil düzeyi';
+
+  @override
+  String automationClock(String time) {
+    return 'Saat: $time';
+  }
+
+  @override
+  String get automationTimeNote =>
+      'Bilgisayar o saatte uykudaysa kural çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.';
+
+  @override
+  String get automationBatteryNote =>
+      'Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.';
 }

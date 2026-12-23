@@ -8,12 +8,16 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"remotecontrol/windows-agent/internal/automation"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/session"
 	"remotecontrol/windows-agent/internal/store"
+	"remotecontrol/windows-agent/internal/sysinfo"
 )
+
+const shutdownDelay = 2 * time.Minute
 
 type helperSource interface{ Helper() session.Helper }
 
@@ -27,6 +31,13 @@ func openAutomations(dir string, st *store.PairedStore, hs helperSource, pw *pow
 		},
 		Known: func(id string) bool {
 			return slices.ContainsFunc(st.List(), func(d store.Device) bool { return d.ClientID == id })
+		},
+		Battery: func() (int, bool, bool) {
+			b := sysinfo.Power()
+			if b == nil {
+				return 0, false, false
+			}
+			return b.Percent, b.OnAC, true
 		},
 		Log: log,
 	})
@@ -46,6 +57,10 @@ func runAutomation(ctx context.Context, action string, hs helperSource, pw *powe
 		return helper("session.lock", nil)
 	case automation.ActionSleep:
 		return pw.Suspend(false)
+	case automation.ActionShutdown:
+		// Süre, başında oturan kişi iptal edebilsin diyedir; açık belge varsa Windows yine sorar.
+		_, err := pw.Schedule(power.ActionShutdown, shutdownDelay, false, "Otomasyon")
+		return err
 	case automation.ActionMute, automation.ActionUnmute:
 		return helper("audio.mute", map[string]bool{"muted": action == automation.ActionMute})
 	}

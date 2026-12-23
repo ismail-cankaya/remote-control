@@ -37,6 +37,9 @@ abstract class AutomationGateway {
   Future<Automations?> automations();
   Future<Automations> saveAutomation(AutomationRule rule);
   Future<Automations> removeAutomation(String id);
+
+  /// Bekleyen kapatmayı iptal eder.
+  Future<void> cancelShutdown();
 }
 
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).
@@ -99,6 +102,11 @@ class AutomationsNotifier extends AsyncNotifier<Automations?> {
 
   Future<void> save(AutomationRule r) => _change((gw) => gw.saveAutomation(r));
   Future<void> remove(String id) => _change((gw) => gw.removeAutomation(id));
+
+  Future<void> cancelShutdown() => _change((gw) async {
+    await gw.cancelShutdown();
+    return (await gw.automations())!;
+  });
 }
 
 final automationsProvider =

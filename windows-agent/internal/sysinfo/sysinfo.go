@@ -60,6 +60,8 @@ type Net struct {
 type Battery struct {
 	Percent  int  `json:"percent"`
 	Charging bool `json:"charging"`
+	// OnAC prizde mi; dolum sınırındaki pil prizdeyken de dolmuyor görünür.
+	OnAC bool `json:"-"`
 }
 
 type ioCounter struct{ rx, tx uint64 }

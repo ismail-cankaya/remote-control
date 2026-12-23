@@ -209,6 +209,8 @@ Telefondaki uygulamada **Ayarlar → Bu telefona erişim → Telefonumu bul** an
 
 Bilgisayardaki uygulamada **Ayarlar → Bu PC'ye erişim → Otomasyonlar → Ekle** ile hazır kural seçilir; örneğin "telefon 5 dakikadır ağda yoksa bilgisayarı kilitle". Telefonun bu bilgisayara evdeki Wi-Fi'den bir kez bağlanmış olması yeterlidir. Telefonun Wi-Fi'si kapanırsa da ağdan çıkmış sayılır.
 
+Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil %20'ye inince uyut". Kapatma iki dakika önceden haber verir; aynı yerden ya da telefondan iptal edilir.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

@@ -37,7 +37,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.12.1 | Panoda görsel: telefon → PC | aynı | ✅ |
 | 1.13.0 | Telefonumu bul (sessizde de çalar) | `feature/find-my-phone` | ✅ |
 | 1.14.0 | Otomasyonlar: bağlantı kuralları | `feature/automations` | ✅ |
-| 1.14.1 | Saat ve pil kuralları | aynı | ⏳ |
+| 1.14.1 | Saat ve pil kuralları | aynı | ✅ |
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ⏳ |
 
 ## Cihazda denenecekler
@@ -131,3 +131,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 ### 1.14.0
 - [ ] Kilitleme kuralı 2 dakikayla eklenip telefonun Wi-Fi'si kapatılınca bilgisayar 2-3 dakika sonra kilitleniyor.
 - [ ] Telefon ekranı kapalı, evde ve Wi-Fi'ye bağlıyken en az bir saat yanlışlıkla kilitlenmiyor.
+
+### 1.14.1
+- [ ] Birkaç dakika sonrasına kurulan "bilgisayarı kapat" kuralı uyarı veriyor ve **İptal et** ile duruyor.
+- [ ] Dizüstünde pil kuralı prizden çekiliyken çalışıyor.

@@ -31,10 +31,13 @@ func TestOtomasyonEylemleri(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
 	pw := power.NewController(power.DryRunOS{Log: log}, nil, nil)
 	h := &autoHelper{}
-	for _, a := range []string{automation.ActionLock, automation.ActionMute, automation.ActionUnmute, automation.ActionSleep} {
+	for _, a := range []string{automation.ActionLock, automation.ActionMute, automation.ActionUnmute, automation.ActionSleep, automation.ActionShutdown} {
 		if err := runAutomation(context.Background(), a, helperOf{h}, pw); err != nil {
 			t.Errorf("%s: %v", a, err)
 		}
+	}
+	if p := pw.State(); p == nil || p.Action != power.ActionShutdown {
+		t.Fatalf("kapatma kurulmadı: %+v", p)
 	}
 	want := []string{"session.lock null", `audio.mute {"muted":true}`, `audio.mute {"muted":false}`}
 	if !slices.Equal(h.calls, want) {

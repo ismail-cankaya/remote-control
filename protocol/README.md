@@ -212,11 +212,12 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
 | `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool, allowAudio?: bool}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowAudio` varsayılan `false` (ADR-0047); `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
 
-| `admin.automations.list` | `{}` | `{rules: [kural], presence: {<clientId>: "present"\|"away"\|"seen"\|"unknown"}}` (1.14.0, [ADR-0055](../docs/adr/0055-automations.md)) |
+| `admin.automations.list` | `{}` | `{rules: [kural], presence: {<clientId>: "present"\|"away"\|"seen"\|"unknown"}, battery, shutdownAt?}` (1.14.0, [ADR-0055](../docs/adr/0055-automations.md)) |
+| `admin.power.cancel` | `{}` | `{cancelled}` — bekleyen kapatma ya da yeniden başlatma (1.14.1) |
 | `admin.automations.save` | `{rule: kural}` | `admin.automations.list` ile aynı — `id` boşsa ekler, doluysa değiştirir; geçersiz kural ya da 20 sınırı → `invalid_params` |
 | `admin.automations.remove` | `{id}` | `admin.automations.list` ile aynı |
 
-- **Kural:** `{id, enabled, trigger: {kind, …}, action}`. `kind: "left"` `{clientId, minutes: 2–120}` → `lock` \| `sleep` \| `mute`; `kind: "arrived"` `{clientId}` → `unmute` \| `mute`. Kumanda tanımadığı kuralı göstermez.
+- **Kural:** `{id, enabled, trigger: {kind, …}, action}`. `kind: "left"` `{clientId, minutes: 2–120}` → `lock` \| `sleep` \| `mute`; `kind: "arrived"` `{clientId}` → `unmute` \| `mute`; `kind: "time"` `{time: "SS:DD", days: [1–7]}` (1 pazartesi, PC'nin yerel saati) → `lock` \| `sleep` \| `shutdown` \| `mute` \| `unmute`; `kind: "battery"` `{percent: 5–50}` → `sleep` \| `shutdown` (son ikisi 1.14.1). Kumanda tanımadığı kuralı göstermez.
 
 | Olay | `data` |
 |---|---|

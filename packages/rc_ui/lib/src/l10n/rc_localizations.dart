@@ -5392,12 +5392,6 @@ abstract class RcLocalizations {
   /// Otomasyonlar (1.14)
   ///
   /// In tr, this message translates to:
-  /// **'Önce bir telefon ya da bilgisayar eşleştirin'**
-  String get automationNeedsDevice;
-
-  /// Otomasyonlar (1.14)
-  ///
-  /// In tr, this message translates to:
   /// **'{name} {minutes} dakikadır ağda yoksa'**
   String automationLeft(String name, int minutes);
 
@@ -5502,6 +5496,72 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Cihazın ağda olduğu yerel ağdan anlaşılır; telefonda uygulamanın açık olması gerekmez. Telefonun Wi-Fi’si kapanırsa da ağdan çıkmış sayılır.'**
   String get automationNetworkNote;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days}, saat {time}'**
+  String automationTime(String days, String time);
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pil %{percent} düzeyine inince'**
+  String automationBattery(int percent);
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün'**
+  String get automationEveryDay;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta içi'**
+  String get automationWeekdays;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarı kapat'**
+  String get automationShutdown;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Belli bir saatte'**
+  String get automationWhenTime;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın pili azalınca'**
+  String get automationWhenBattery;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pil düzeyi'**
+  String get automationLevel;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat: {time}'**
+  String automationClock(String time);
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar o saatte uykudaysa kural çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.'**
+  String get automationTimeNote;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.'**
+  String get automationBatteryNote;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
