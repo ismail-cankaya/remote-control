@@ -62,7 +62,7 @@ void main() {
     expect(find.byType(ScreenHero), findsNothing);
     expect(
       [for (final b in t.widgetList<RcBox>(find.byType(RcBox))) b.title],
-      ['Dosyalar', 'Telefon tuşları', 'Ses ve medya'],
+      ['Dosyalar', 'Telefon tuşları', 'Ses ve medya', 'Telefonumu bul'],
     );
   });
 
