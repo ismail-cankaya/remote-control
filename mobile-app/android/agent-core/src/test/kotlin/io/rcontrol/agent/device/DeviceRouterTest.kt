@@ -334,7 +334,7 @@ class DeviceRouterTest {
         }
         camera.enable("c-1", io.rcontrol.agent.camera.CameraConfig())
         testScheduler.runCurrent()
-        camera.configure(io.rcontrol.agent.camera.CameraConfig(rotation = 90)) // yetenek değişmez
+        camera.configure(rotation = 90) // yetenek değişmez
         testScheduler.runCurrent()
         camera.disable()
         testScheduler.runCurrent()

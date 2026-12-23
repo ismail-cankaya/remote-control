@@ -69,10 +69,12 @@ abstract class PhoneCamera {
     required CameraResolution resolution,
     required int rotation,
   });
+
+  /// Yalnız verilen alanları değiştirir.
   Future<void> configure({
-    required CameraFacing facing,
-    required CameraResolution resolution,
-    required int rotation,
+    CameraFacing? facing,
+    CameraResolution? resolution,
+    int? rotation,
   });
   Future<void> stop();
   Future<void> openSettings();
@@ -111,15 +113,15 @@ class ChannelPhoneCamera implements PhoneCamera {
 
   @override
   Future<void> configure({
-    required CameraFacing facing,
-    required CameraResolution resolution,
-    required int rotation,
+    CameraFacing? facing,
+    CameraResolution? resolution,
+    int? rotation,
   }) async {
     try {
       await _m.invokeMethod<void>('configure', {
-        'facing': facing.name,
-        'resolution': resolution.wire,
-        'rotation': rotation,
+        'facing': ?facing?.name,
+        'resolution': ?resolution?.wire,
+        'rotation': ?rotation,
       });
     } on PlatformException catch (e) {
       throw RcRemoteException(e.code, e.message ?? e.code);
@@ -223,9 +225,9 @@ class _PhoneCameraScreenState extends ConsumerState<PhoneCameraScreen> {
       await ref
           .read(phoneCameraProvider)
           .configure(
-            facing: _facing,
-            resolution: _resolution,
-            rotation: _rotation,
+            facing: facing,
+            resolution: resolution,
+            rotation: rotation,
           );
     } catch (e) {
       messenger.showSnackBar(

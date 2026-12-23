@@ -23,6 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Telefon kamerasının ön plan servisi (ADR-0061). Android arka planda yalnız uygulama görünürken
@@ -48,7 +49,8 @@ class CameraService : Service() {
         }
         when {
             intent?.action == ACTION_STOP -> scope.launch {
-                camera?.disable()
+                // Kameranın kapanması sürebilir: arayüzü bekletmez.
+                withContext(Dispatchers.Default) { camera?.disable() }
                 stopSelf()
             }
             request != null -> run(request)
@@ -62,7 +64,7 @@ class CameraService : Service() {
         camera = cam
         job?.cancel()
         job = scope.launch {
-            cam.enable(r.clientId, r.config)
+            withContext(Dispatchers.Default) { cam.enable(r.clientId, r.config) }
             cam.status.collect { s ->
                 val text = when (s.phase) {
                     CameraPhase.OFF -> return@collect stopSelf()

@@ -11,11 +11,14 @@ import io.rcontrol.agent.server.Router
 import io.rcontrol.agent.server.RpcException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,6 +35,10 @@ private class FakeCamera : CameraPort {
     var available = setOf(Facing.FRONT, Facing.BACK)
     val opened = mutableListOf<CameraConfig>()
     var gate: CompletableDeferred<Unit>? = null
+
+    /** Açılış iptale uymaz (donanım işi yarıda kesilemez). */
+    var stubborn = false
+    var configureGate: CompletableDeferred<Unit>? = null
     var failOpen: Exception? = null
     var failConfigure: CameraException? = null
     var listener: CameraListener? = null
@@ -43,7 +50,7 @@ private class FakeCamera : CameraPort {
     override suspend fun open(c: CameraConfig, l: CameraListener): CameraMedia {
         opened += c
         listener = l
-        gate?.await()
+        if (stubborn) withContext(NonCancellable) { gate?.await() } else gate?.await()
         failOpen?.let { throw it }
         return object : CameraMedia {
             override val offerSdp = "v=0 kamera"
@@ -55,6 +62,7 @@ private class FakeCamera : CameraPort {
             }
 
             override suspend fun configure(c: CameraConfig) {
+                configureGate?.await()
                 failConfigure?.let { throw it }
                 size = c.resolution.size
             }
@@ -215,11 +223,58 @@ class CameraManagerTest {
         m.enable("pc-1", CameraConfig())
         val r = async { runCatching { m.start(pc.ctx) } }
         runCurrent()
-        m.disable()
-        port.gate!!.complete(Unit)
+        m.disable() // açılışın bitmesini beklemez, keser
         assertEquals("not_streaming", reason(r.await().exceptionOrNull() as RpcException))
+        assertEquals(0, port.closed)
+        assertEquals(CameraPhase.OFF, m.phase)
+        // Kesilemeyen açılış bitince kamera kapatılır.
+        port.stubborn = true
+        port.gate = CompletableDeferred()
+        m.enable("pc-1", CameraConfig())
+        val r2 = async { runCatching { m.start(pc.ctx) } }
+        runCurrent()
+        val off = launch { m.disable() }
+        runCurrent()
+        assertEquals(CameraPhase.OFF, m.phase)
+        port.gate!!.complete(Unit)
+        off.join()
+        assertEquals("not_streaming", reason(r2.await().exceptionOrNull() as RpcException))
+        assertEquals(1, port.closed)
+    }
+
+    @Test
+    fun cancelledStartClosesHardware() = runTest {
+        val m = manager()
+        val pc = Pc()
+        port.stubborn = true
+        port.gate = CompletableDeferred()
+        m.enable("pc-1", CameraConfig())
+        val r = launch { m.start(pc.ctx) }
+        runCurrent()
+        r.cancel() // bağlantı koptu: sunucu isteği iptal eder
+        port.gate!!.complete(Unit)
+        r.join()
         assertEquals(1, port.closed)
         assertEquals(CameraPhase.OFF, m.phase)
+        assertEquals("connection", m.status.value.ended)
+    }
+
+    @Test
+    fun stopDuringConfigureWins() = runTest {
+        val m = manager()
+        val pc = Pc()
+        m.enable("pc-1", CameraConfig())
+        m.start(pc.ctx)
+        port.configureGate = CompletableDeferred()
+        val r = async { runCatching { m.configure(pc.ctx, Facing.BACK, null, null) } }
+        runCurrent()
+        m.stop(pc.ctx)
+        assertEquals(1, port.closed)
+        port.failConfigure = CameraException("camera_failed", "Kamera kapandı")
+        port.configureGate!!.complete(Unit)
+        assertEquals("not_streaming", reason(r.await().exceptionOrNull() as RpcException))
+        assertEquals(CameraPhase.OFF, m.phase)
+        assertEquals(Facing.FRONT, m.status.value.config.facing)
     }
 
     @Test
@@ -246,14 +301,15 @@ class CameraManagerTest {
         val pc = Pc()
         m.enable("pc-1", CameraConfig())
         assertEquals("not_streaming", reason(assertThrows<RpcException> { m.configure(pc.ctx, Facing.BACK, null, null) }))
-        m.configure(CameraConfig(Facing.BACK)) // beklerken telefondan
+        m.configure(Facing.BACK) // beklerken telefondan
         val r = m.start(pc.ctx)
         assertEquals("back", r.text("facing"))
         assertTrue(pc.events("camera.changed").isEmpty())
         val c = m.configure(pc.ctx, null, CameraResolution.FULL_HD, 90)
         assertEquals(listOf("1920", "1080p", "90", "back"), listOf("width", "resolution", "rotation", "facing").map { c.text(it) })
         assertEquals(CameraConfig(Facing.BACK, CameraResolution.FULL_HD, 90), m.status.value.config)
-        m.configure(CameraConfig(Facing.FRONT, CameraResolution.HD, 0))
+        m.configure(Facing.FRONT) // yalnız verilen alan değişir
+        assertEquals(CameraConfig(Facing.FRONT, CameraResolution.FULL_HD, 90), m.status.value.config)
         assertEquals("front", pc.events("camera.changed").single().data!!.text("facing"))
         // Başarısız geçiş ayarı değiştirmez, yayını bitirmez.
         port.failConfigure = CameraException("camera_failed", "olmadı")

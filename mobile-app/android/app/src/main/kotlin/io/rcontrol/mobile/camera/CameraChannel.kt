@@ -17,6 +17,7 @@ import io.rcontrol.agent.camera.CameraStatus
 import io.rcontrol.agent.camera.Facing
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.mobile.agent.AgentService
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,22 +60,32 @@ class CameraChannel(private val activity: Activity) : MethodChannel.MethodCallHa
         when (call.method) {
             "start" -> {
                 val r = CameraService.Request(call.argument("clientId")!!, call.argument("name")!!, config(call))
-                if (granted()) return start(r, result)
-                waiting?.second?.success("permission")
-                waiting = r to result
                 // Durdur düğmeli bildirim görünsün diye bildirim izni de sorulur; verilmese de kamera çalışır.
                 val ask = listOfNotNull(
                     Manifest.permission.CAMERA,
                     Manifest.permission.POST_NOTIFICATIONS.takeIf { Build.VERSION.SDK_INT >= 33 },
-                )
+                ).filterNot(::granted)
+                if (ask.isEmpty()) return start(r, result)
+                waiting?.second?.success("permission")
+                waiting = r to result
                 activity.requestPermissions(ask.toTypedArray(), REQUEST)
             }
             "configure" -> scope.launch {
                 try {
-                    withContext(Dispatchers.Default) { camera()?.configure(config(call)) }
+                    withContext(Dispatchers.Default) { 
+                        camera()?.configure(
+                            call.argument<String>("facing")?.let(Facing::parse),
+                            call.argument<String>("resolution")?.let(CameraResolution::parse),
+                            call.argument<Int>("rotation"),
+                        )
+                    }
                     result.success(null)
                 } catch (e: RpcException) {
                     result.error(e.code, e.message, null)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    result.error("internal", "Kamera ayarı değiştirilemedi (${e.javaClass.simpleName})", null)
                 }
             }
             "stop" -> scope.launch {
@@ -95,14 +106,14 @@ class CameraChannel(private val activity: Activity) : MethodChannel.MethodCallHa
         if (code != REQUEST) return
         val (r, result) = waiting ?: return
         waiting = null
-        if (granted()) start(r, result) else result.success("permission")
+        if (granted(Manifest.permission.CAMERA)) start(r, result) else result.success("permission")
     }
 
     /** Sonuç: `ok` | `permission` | `failed`. */
     private fun start(r: CameraService.Request, result: MethodChannel.Result) =
         result.success(if (CameraService.start(ctx, r)) "ok" else "failed")
 
-    private fun granted() = ctx.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    private fun granted(permission: String) = ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
     private fun config(call: MethodCall) = CameraConfig(
         Facing.parse(call.argument("facing")!!)!!,

@@ -40,11 +40,11 @@ class _Camera implements PhoneCamera {
 
   @override
   Future<void> configure({
-    required CameraFacing facing,
-    required CameraResolution resolution,
-    required int rotation,
+    CameraFacing? facing,
+    CameraResolution? resolution,
+    int? rotation,
   }) async {
-    calls.add('configure:${facing.name}:${resolution.wire}:$rotation');
+    calls.add('configure:${facing?.name}:${resolution?.wire}:$rotation');
     if (configureError case final e?) throw e;
   }
 
@@ -132,7 +132,7 @@ void main() {
     expect(find.textContaining('Salon PC bekleniyor'), findsOneWidget);
     await t.tap(find.text('Ön'));
     await t.pumpAndSettle();
-    expect(cam.calls.last, 'configure:front:1080p:90');
+    expect(cam.calls.last, 'configure:front:null:null');
     await t.tap(find.text('Kamerayı durdur'));
     await t.pumpAndSettle();
     expect(cam.calls.last, 'stop');

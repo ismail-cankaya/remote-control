@@ -13,7 +13,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,6 +64,9 @@ class CameraManager(
     private inner class Session(val clientId: String) {
         var owner: ConnectionContext? = null
         var media: CameraMedia? = null
+
+        /** Süren açılış; kapanış onu keser ki donanım durdurmadan sonra açık kalmasın. */
+        var opening: Job? = null
         @Volatile
         var connected = false
         var grace: Job? = null
@@ -112,10 +117,10 @@ class CameraManager(
         end(s, "phone")
     }
 
-    /** Telefondan ayar değişikliği; süren yayında PC'ye `camera.changed` gider. */
-    suspend fun configure(config: CameraConfig) {
+    /** Telefondan ayar değişikliği (yalnız verilenler); süren yayında PC'ye `camera.changed` gider. */
+    suspend fun configure(facing: Facing? = null, resolution: CameraResolution? = null, rotation: Int? = null) {
         val s = mutex.withLock { session } ?: return
-        apply(s) { config }
+        if (!apply(s, facing, resolution, rotation)) return
         val owner = mutex.withLock { s.owner.takeIf { s.media != null } } ?: return
         runCatching { owner.send(Event("camera.changed", describe(s))) }
     }
@@ -140,7 +145,7 @@ class CameraManager(
         try {
             // Açılırken gelen ayar değişikliği yayına yansısın diye aynı kilit altında.
             s.configLock.withLock {
-                val media = port.open(_status.value.config, listener(s))
+                val media = openMedia(s)
                 val ok = withContext(NonCancellable) {
                     mutex.withLock {
                         (session === s).also {
@@ -183,6 +188,8 @@ class CameraManager(
             media.answer(sdp)
         } catch (e: IllegalArgumentException) {
             throw RpcException(ErrorCodes.INVALID_PARAMS, "SDP çözülemedi")
+        } catch (e: CameraException) { // bu sırada kapandı
+            throw notStreaming()
         }
     }
 
@@ -191,13 +198,7 @@ class CameraManager(
         if (facing != null && facing !in port.facings()) {
             throw reasonError(ErrorCodes.UNAVAILABLE, "Telefonda bu kamera yok", "camera_failed")
         }
-        apply(s) {
-            it.copy(
-                facing = facing ?: it.facing,
-                resolution = resolution ?: it.resolution,
-                rotation = rotation ?: it.rotation,
-            )
-        }
+        if (!apply(s, facing, resolution, rotation)) throw notStreaming()
         return describe(s)
     }
 
@@ -216,17 +217,43 @@ class CameraManager(
     private suspend fun owned(owner: ConnectionContext): Session =
         mutex.withLock { session?.takeIf { it.owner === owner && it.media != null } } ?: throw notStreaming()
 
-    private suspend fun apply(s: Session, change: (CameraConfig) -> CameraConfig) = s.configLock.withLock {
-        val old = _status.value.config
-        val next = change(old)
-        if (next == old) return@withLock
+    /**
+     * Kamerayı açar. Açılış yarıda kesilirse (istek ya da oturum bitti) açılmış kamera kapatılır:
+     * hiçbir yolda sahipsiz kalmaz.
+     */
+    private suspend fun openMedia(s: Session): CameraMedia {
+        var made: CameraMedia? = null
         try {
-            mutex.withLock { s.media }?.configure(next)
-        } catch (e: CameraException) {
-            throw cameraError(e)
+            coroutineScope {
+                val job = launch { made = port.open(_status.value.config, listener(s)) }
+                val alive = mutex.withLock { (session === s).also { if (it) s.opening = job } }
+                if (!alive) job.cancel()
+            }
+        } catch (t: Throwable) {
+            runCatching { made?.close() }
+            throw t
         }
-        mutex.withLock { if (session === s) _status.value = _status.value.copy(config = next) }
+        return made ?: throw notStreaming()
     }
+
+    /** Yalnız verilen alanları değiştirir. Oturum bu sırada bittiyse false. */
+    private suspend fun apply(s: Session, facing: Facing?, resolution: CameraResolution?, rotation: Int?): Boolean =
+        s.configLock.withLock {
+            val (alive, media) = mutex.withLock { (session === s) to s.media }
+            if (!alive) return@withLock false
+            val old = _status.value.config
+            val next = CameraConfig(facing ?: old.facing, resolution ?: old.resolution, rotation ?: old.rotation)
+            if (next == old) return@withLock true
+            try {
+                media?.configure(next)
+            } catch (e: CameraException) {
+                if (mutex.withLock { session !== s }) return@withLock false
+                throw cameraError(e)
+            }
+            mutex.withLock {
+                (session === s).also { if (it) _status.value = _status.value.copy(config = next) }
+            }
+        }
 
     private fun describe(s: Session): JsonObject {
         val c = _status.value.config
@@ -277,13 +304,14 @@ class CameraManager(
     }
 
     /** Kamerayı tümüyle kapatır; [notify] ise sahibine `camera.stopped` gider. */
-    private suspend fun end(s: Session, reason: String, notify: Boolean = true) {
+    private suspend fun end(s: Session, reason: String, notify: Boolean = true) = withContext(NonCancellable) {
         val media = mutex.withLock {
-            if (session !== s) return
+            if (session !== s) return@withContext
             session = null
             _status.value = _status.value.copy(phase = CameraPhase.OFF, clientId = null, ended = reason)
             s.media
         }
+        s.opening?.cancelAndJoin()
         runCatching { media?.close() }
         val owner = s.owner
         if (notify && owner != null) {

@@ -18,6 +18,7 @@ import io.rcontrol.mobile.screen.WebRtcStream.Companion.await
 import io.rcontrol.mobile.screen.WebRtcStream.Companion.awaitSdp
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.webrtc.Camera2Enumerator
@@ -51,8 +52,16 @@ class AndroidCameraPort(private val ctx: Context) : CameraPort {
         }.also { known = it }
     }
 
-    override suspend fun open(c: CameraConfig, l: CameraListener): CameraMedia =
-        withContext(Dispatchers.IO) { CameraStream.open(ctx, cameras(), c, l) }
+    override suspend fun open(c: CameraConfig, l: CameraListener): CameraMedia {
+        // İptal withContext'in dönüşüne denk gelirse sonuç atılır: açılan kamera yine de kapatılır.
+        var made: CameraStream? = null
+        return try {
+            withContext(Dispatchers.IO) { CameraStream.open(ctx, cameras(), c, l).also { made = it } }
+        } catch (t: Throwable) {
+            withContext(NonCancellable + Dispatchers.IO) { made?.close() }
+            throw t
+        }
+    }
 }
 
 /**
@@ -74,9 +83,20 @@ class CameraStream private constructor(
 ) : CameraMedia {
     override val size: DisplaySize get() = config.resolution.size
 
+    /** Kapanışla yarışan işler kapanmış kamerayı yeniden açmasın, bırakılmış nesneye dokunmasın. */
+    private val lock = Any()
+    private var closed = false
+
+    private fun <T> whileOpen(block: () -> T): T = synchronized(lock) {
+        if (closed) throw CameraException("camera_failed", "Kamera kapandı")
+        block()
+    }
+
     override suspend fun answer(sdp: String) {
         try {
-            pc.await { o -> setRemoteDescription(o, SessionDescription(SessionDescription.Type.ANSWER, sdp)) }
+            pc.await { o ->
+                whileOpen { setRemoteDescription(o, SessionDescription(SessionDescription.Type.ANSWER, sdp)) }
+            }
         } catch (e: WebRtcStream.SdpException) {
             throw IllegalArgumentException(e.message)
         }
@@ -86,19 +106,21 @@ class CameraStream private constructor(
         if (c.facing != config.facing) {
             switchTo(names[c.facing] ?: throw CameraException("camera_failed", "Telefonda bu kamera yok"))
         }
-        if (c.resolution != config.resolution) {
-            val s = c.resolution.size
-            source.adaptOutputFormat(s.width, s.height, FPS)
-            capturer.changeCaptureFormat(s.width, s.height, FPS)
-            limitBitrate(transceiver, c.resolution)
+        whileOpen {
+            if (c.resolution != config.resolution) {
+                val s = c.resolution.size
+                source.adaptOutputFormat(s.width, s.height, FPS)
+                capturer.changeCaptureFormat(s.width, s.height, FPS)
+                limitBitrate(transceiver, c.resolution)
+            }
+            upright.extra = c.rotation
+            config = c
         }
-        upright.extra = c.rotation
-        config = c
     }
 
     private suspend fun switchTo(name: String) {
         val done = CompletableDeferred<String?>()
-        capturer.switchCamera(object : CameraVideoCapturer.CameraSwitchHandler {
+        val handler = object : CameraVideoCapturer.CameraSwitchHandler {
             override fun onCameraSwitchDone(front: Boolean) {
                 done.complete(null)
             }
@@ -106,7 +128,8 @@ class CameraStream private constructor(
             override fun onCameraSwitchError(error: String?) {
                 done.complete(error ?: "?")
             }
-        }, name)
+        }
+        whileOpen { capturer.switchCamera(handler, name) }
         val error = withTimeoutOrNull(OPEN_TIMEOUT_MS) { done.await() ?: "" } ?: "zaman aşımı"
         if (error.isNotEmpty()) {
             Log.w(TAG, "kamera değiştirilemedi: $error")
@@ -115,8 +138,12 @@ class CameraStream private constructor(
     }
 
     override fun close() {
-        events.listener = null
-        release(capturer, pc, source, helper)
+        synchronized(lock) {
+            if (closed) return
+            closed = true
+            events.listener = null
+            release(capturer, pc, source, helper)
+        }
     }
 
     /** Kameranın eşzamansız olayları: önce ilk kare beklenir, sonra kopma bildirilir. */

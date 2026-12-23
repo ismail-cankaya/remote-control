@@ -58,8 +58,10 @@ interface CameraMedia {
     /** Bozuk SDP → [IllegalArgumentException]. */
     suspend fun answer(sdp: String)
 
-    /** Süren yayında kamerayı, boyutu ya da döndürmeyi değiştirir; olmazsa [CameraException]. */
+    /** Süren yayında kamerayı, boyutu ya da döndürmeyi değiştirir; olmazsa ya da kapandıysa [CameraException]. */
     suspend fun configure(c: CameraConfig)
+
+    /** Kamerayı kapatır; süren [configure] ya da [answer] onu yeniden açamaz. */
     fun close()
 }
 
@@ -71,6 +73,6 @@ interface CameraPort {
     /** Telefondaki kameralar; boşsa özellik desteklenmez. */
     fun facings(): Set<Facing>
 
-    /** Kamerayı açıp yayını kurar; olmazsa [CameraException]. */
+    /** Kamerayı açıp yayını kurar; olmazsa [CameraException]. İptal edilirse açtığını kapatır. */
     suspend fun open(c: CameraConfig, l: CameraListener): CameraMedia
 }
