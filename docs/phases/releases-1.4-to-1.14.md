@@ -51,6 +51,8 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 
 ## Cihazda denenecekler
 
+1.15.3 ile kalan denemeleri (Telefonumu bul, Bluetooth'tan kaydırma ve sürükleme, telefondan bilgisayara pano, uyarılar, ilk eşleşme, güç, kısayol, sunum) İsmail deneyecek (2026-12-23).
+
 ### 1.4.1
 - [ ] Kurulumu mevcut sürümün üstüne yapınca görev çubuğu ve masaüstü kısayolunda yeni logo görünüyor.
 - [ ] Oyun kolu sürücüsü: kurulumdaki seçenek ve Ayarlar'daki **Kur**, UAC onayı, yeniden başlatma.

@@ -1,6 +1,6 @@
 # 2.0 – 2.4 sürüm planı
 
-Kullanıcının 2026-12-23'te seçtiği beş özelliğin planı. Kararlı taban `release/1.15.3`'tür. Sürümler sırayla yapılır: her 2.x kendi dalında ve bir öncekinin üstünde. Kullanıcı planların sırayla uygulanmasını onayladı; `test` ve `main`'e almak için her sürümde ayrıca sorulur.
+Kullanıcının 2026-12-23'te seçtiği beş özelliğin planı. Kararlı taban `release/1.15.3`'tür. Her 2.x kendi dalındadır. 2.0 ve 2.1 aynı anda, ayrı oturumlarda ve ayrı çalışma klasörlerinde yapılır (kullanıcının kararı); 2.2 ve sonrası bir öncekinin üstünde sırayla gider. `test` ve `main`'e almak için her sürümde ayrıca sorulur.
 
 Bu dosya ilerlemenin tek kaynağıdır: yarıda kalan iş buradan sürdürülür.
 
@@ -11,12 +11,10 @@ Yanıt gelmezse öneri uygulanır; hepsi sonradan değiştirilebilir.
 
 | # | Sürüm | Soru | Öneri ve nedeni |
 |---|---|---|---|
-| 1 | 2.0 | Arama nerede yapılsın? | Açık klasörde ve altında; **Tümü** ekranındayken bütün sürücülerde. Bütün diski her seferinde taramak dakikalar sürebilir, içinde bulunulan klasör çoğu zaman yeter. |
-| 2 | 2.0 | Klasör tek ZIP mi, klasör olarak mı insin? | Klasör olarak. Yarıda kalırsa biten dosyalar yeniden inmez, telefonda ayrıca açmak gerekmez ve eski sürümlü bilgisayarla da çalışır. |
-| 3 | 2.1 | Kısayollar telefon kilitliyken çalışsın mı? | Hayır, önce kilidi açtırır. Telefonu eline alan başkası bilgisayarını yönetemesin. |
-| 4 | 2.3 | Arayan nereden okunsun? | Telefonun arama **bildiriminden**. Rehber, arama kaydı ve telefon izni istemez, WhatsApp gibi uygulamaların aramalarını da görür. Karşılığı: gösterilen ad, telefonun gösterdiği kadardır. |
-| 5 | 2.4 | Sanal kamera nasıl kurulsun? | Windows 11'in kendi sanal kamera desteğiyle; sürücü yüklenmez. Windows 10'da görüntü yalnız uygulamanın içinde görünür. |
-| 6 | — | `release/1.0.0` dalındaki "Claude" yazarları da düzeltilsin mi? | Evet, aynı yöntemle. Daha önce o dala dokunulmaması istendiği için ayrıca soruluyor. |
+| 1 | 2.1 | Kısayollar telefon kilitliyken çalışsın mı? | Hayır, önce kilidi açtırır. Telefonu eline alan başkası bilgisayarını yönetemesin. |
+| 2 | 2.3 | Arayan nereden okunsun? | Telefonun arama **bildiriminden**. Rehber, arama kaydı ve telefon izni istemez, WhatsApp gibi uygulamaların aramalarını da görür. Karşılığı: gösterilen ad, telefonun gösterdiği kadardır. |
+| 3 | 2.4 | Sanal kamera nasıl kurulsun? | Windows 11'in kendi sanal kamera desteğiyle; sürücü yüklenmez. Windows 10'da görüntü yalnız uygulamanın içinde görünür. |
+| 4 | — | `release/1.0.0` dalındaki "Claude" yazarları da düzeltilsin mi? | Evet, aynı yöntemle. Daha önce o dala dokunulmaması istendiği için ayrıca soruluyor. |
 
 ### Elle yapılacaklar
 | Sürüm | İş |
@@ -45,8 +43,8 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
-| 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | ⏳ |
-| 2.1.0 | Ana ekran kısayolları | `feature/home-screen-shortcuts` | ⏳ |
+| 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | 🚧 ayrı oturumda |
+| 2.1.0 | Ana ekran kısayolları | `feature/home-screen-controls` | ⏳ |
 | 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | ⏳ |
 | 2.3.0 | Gelen arama | `feature/incoming-calls` | ⏳ |
 | 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/phone-as-webcam` | ⏳ |
@@ -57,32 +55,7 @@ Sıra değiştirilmedi. 2.0 yalnız var olan dosya katmanını genişletir ve ye
 ---
 
 ## 2.0 — Dosya arama ve klasör indirme
-[ADR-0057](../adr/0057-file-search-and-folder-download.md)
-
-**Ne kazandırır:** dosyanın yerini bilmeden adıyla bulunur; klasör dosya dosya değil tek dokunuşla iner.
-
-- **Kapsam:** adda arama (büyük/küçük harf ve Türkçe harf duyarsız, birden çok sözcük), sonuçtan açma, indirme, bulunduğu klasöre gitme; klasörü alt klasörleriyle indirme, duraklatma, sürdürme, alınamayan dosyaları bildirme.
-- **Kapsam dışı:** dosya içeriğinde arama, arka planda dizin tutma, klasör yükleme, ZIP.
-- **Protokol:** `fs.search`, `fs.searchNext`, `fs.searchCancel`; yetenek `fs.search`. Klasör indirme yeni metot istemez.
-- **Ajan (Windows, Android):** klasörleri sırayla gezen, bağlara ve yasak yollara girmeyen arama; bağlantı başına bir arama.
-- **Kumandalar:** Dosyalar'da arama kutusu ve sonuç listesi; klasör menüsünde **İndir**; Aktarımlar'da klasör tek satır, içinde kaçıncı dosyada olduğu.
-- **İzin ve güvenlik:** yeni izin yok. Aramalar da `fs.list` ile aynı yol denetiminden geçer; aranan sözcük günlüğe yazılmaz. İnen adlar kumandanın sisteminde geçersizse düzeltilir ve hedef klasörün dışına çıkamaz.
-- **Eski sürümler:** eski ajanda arama düğmesi görünmez; klasör indirme çalışır.
-- **Bluetooth:** dosyalar Bluetooth'ta zaten kapalıdır, bu da kapalıdır.
-- **Riskler:** çok büyük diskte uzun arama (sonuçlar geldikçe gösterilir, durdurulabilir, 1000 sonuçta biter); binlerce küçük dosya yavaş iner; Android boş klasör oluşturmaz.
-
-**Görevler**
-- [ ] ADR ve protokol
-- [ ] Windows ajanı: arama ve testleri
-- [ ] Android ajanı: arama ve testleri
-- [ ] `rc_core`: istemci ve modeller
-- [ ] Klasör indirme kuyruğu; Windows ve Android hedefleri
-- [ ] Arayüz: arama, klasör indirme, Aktarımlar satırı
-- [ ] Paket ve belgeler
-
-**Denenecekler:** otomatik testlerde bağ döngüsü, yasak klasör, Türkçe harf, iptal, kopup sürme, geçersiz ad. Cihazda: telefondan PC'de arama, klasör indirme ve yarıda kesip sürdürme; PC'den telefonda aynısı.
-
-**Bitti sayılır:** iki yönde arama ve klasör indirme çalışır, kesilen klasör biten dosyaları yeniden indirmez, bütün testler geçer.
+Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-and-folder-download`'dadır.
 
 ---
 
@@ -99,6 +72,24 @@ Sıra değiştirilmedi. 2.0 yalnız var olan dosya katmanını genişletir ve ye
 - **İzin ve güvenlik:** yeni izin yok. Telefon kilitliyken önce kilit açtırılır. Kısayol yalnız kullanıcı bir bilgisayar seçince kimlik saklar; eşleşme silinince o da silinir.
 - **Eski sürümler:** 1.x ajanla çalışır. **Bluetooth:** ağ yoksa uyarılardaki köprüyle denenir.
 - **Riskler:** Samsung'un arka plan kısıtı; istek süresi sınırlı olduğundan ulaşılamayan bilgisayar en çok 8 saniyede bildirilir.
+
+**Başlangıç noktaları**
+- Kapalıyken bağlanma, parmak izi denetimi, Keystore ile saklama, eşleşme silinince temizleme: `agent-core/.../alerts/PcAlerts.kt`, `mobile/alerts/PcAlertsChannel.kt` (`sync`), `mobile/alerts/PcAlertService.kt`. Bunlar HTTPS uyarı ucunu kullanır; kısayol `/ws` üzerinden `hello` ve tek istek gönderir.
+- Bluetooth köprüsü: `openBluetoothBridge` (`BluetoothTunnelChannel.kt`).
+- Dart tarafında aynı düzenin örneği: `rc_ui/lib/src/state/pc_alerts.dart`, `screens/settings/pc_alert_settings.dart`.
+- İletiler: `protocol/README.md` §4 (`hello`), §5.4 (`power.lock`), §5.7 (`audio.*`).
+
+**2.0 ile ortak dosyalar** (iki dal aynı anda sürer)
+
+| Dosya | Çakışmayı önleme |
+|---|---|
+| `rc_tr.arb` ve üretilen `rc_localizations*.dart` | Anahtarlar `homeControls…` ile başlar, dosyanın sonuna eklenir; birleştirirken üretilenler yeniden üretilir |
+| `mobile-app/lib/app.dart` | Yalnız yeni sağlayıcı satırı eklenir |
+| `AndroidManifest.xml`, `MainActivity.kt` | 2.0'ın bunlara dokunması beklenmez |
+| İki `pubspec.yaml`, `version.go` | Sürüm yalnız birleştirmeden sonra 2.1.0 yapılır, 2.0'dan büyük derleme koduyla |
+| `docs/README.md`, bu dosya, `docs/user-guide.md`, `code-overview.md` | Yalnız kendi bölümü değişir |
+
+`protocol/`, `windows-agent/`, `rc_core`, Dosyalar ekranı ve aktarım kuyruğu 2.0'ındır; 2.1 bunlara dokunmaz. Birleştirme sırası: önce 2.0 biter, sonra 2.1 dalı onu alır, testler yeniden çalışır ve paket oradan çıkar.
 
 **Görevler**
 - [ ] Tek istekli Kotlin istemcisi ve testleri
