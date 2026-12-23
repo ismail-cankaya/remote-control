@@ -112,6 +112,7 @@ Ekran yayını, dosya aktarımı, PC'den PC'ye Bluetooth, telefondan telefona, B
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, hiçbir şey cihazda denenmedi. Doğrulanamayan: Windows servisinde RFCOMM dinleme, gerçek hız, telefon ekranı kapalıyken dinlemenin sürmesi, Bluetooth internet paylaşımının bugünkü uygulamayla çalışması, Faz 14 klavyesiyle aynı anda kullanım.
 - **2026-12-22 — Kullanıcı isteği eklendi.** Her zaman önce Wi-Fi, yoksa Bluetooth; seçenekler ve kullanılan yol görünür; bağlantı elle değiştirilebilir. Elle seçimin kopma ve süre davranışı öneridir, onay bekliyor. Kod yazılmadı.
 - **2026-12-23 — Kullanıcı planı onayladı:** "Bluetooth veya Wi-Fi bağlantı yöntemleriyle bu uygulama kullanılabilsin. Ve ayrı ayrı sekme olmasın." İş üç sürüme bölündü.
-- **2026-12-23 — RFCOMM dinleyicisi yazıldı** (`windows-agent/internal/bluetooth`). Normal kullanıcı sürecinde dinliyor, hizmeti duyuruyor ve kapanıyor. Windows servisinde (LocalSystem, oturum 0) ve telefondan bağlanma **henüz denenmedi**; deneme programı hazır.
+- **2026-12-23 — RFCOMM dinleyicisi yazıldı** (`windows-agent/internal/bluetooth`). Normal kullanıcı sürecinde dinliyor, hizmeti duyuruyor ve kapanıyor. Windows servisinde (LocalSystem, oturum 0) **henüz denenmedi**; deneme programı hazır, yönetici olarak çalıştırılması gerekiyor.
+- **2026-12-23 — Telefondan bağlanıldı.** Galaxy A34 (Android 16) → Windows 11, dinleyici oturum açmış kullanıcının sürecinde: bağlanma 1 sn, 100 baytlık gidiş dönüş 7–13 ms, 512 KiB ile iki yönde yaklaşık 150 KB/sn. Servis dinleyemezse ADR-0042 §11'deki `rc-session` yolu bu yüzden uygulanabilir. Uyku, radyo kapatma ve ekranı kapalı telefon denenmedi.
 
 ## Gözden Geçirme
