@@ -14,6 +14,7 @@ import '../../widgets/settings_group.dart';
 import '../client_name_dialog.dart';
 import '../panel/panel_common.dart';
 import 'address_dialog.dart';
+import 'home_shortcut_settings.dart';
 import 'look_settings.dart';
 import 'pc_alert_settings.dart';
 
@@ -180,6 +181,7 @@ class DeviceSettings extends ConsumerWidget {
           ],
         ),
         PcAlertSettings(agent),
+        HomeShortcutSettings(agent),
         SettingsGroup(
           children: [
             ActionRow(

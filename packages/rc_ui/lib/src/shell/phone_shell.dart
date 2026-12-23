@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,7 @@ import '../screens/devices_screen.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/clipboard_sync.dart';
+import '../state/home_shortcuts.dart';
 import '../state/pc_alerts.dart';
 import '../state/photo_backup.dart';
 import '../theme/rc_colors.dart';
@@ -36,7 +39,7 @@ class PhoneShell extends ConsumerStatefulWidget {
 }
 
 class _PhoneShellState extends ConsumerState<PhoneShell> {
-  ProviderSubscription<void>? _clipboard, _backup, _alerts;
+  ProviderSubscription<void>? _clipboard, _backup, _alerts, _shortcuts;
 
   @override
   void initState() {
@@ -46,6 +49,12 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
     _clipboard = container.listen(clipboardSyncProvider, (_, _) {});
     _backup = container.listen(autoBackupSyncProvider, (_, _) {});
     _alerts = container.listen(pcAlertsSyncProvider, (_, _) {});
+    _shortcuts = container.listen(homeShortcutsSyncProvider, (_, _) {});
+    container.read(homeShortcutsProvider)?.listen((open) {
+      if (!mounted) return;
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      unawaited(openFromHomeShortcut(container, open));
+    });
   }
 
   @override
@@ -53,6 +62,7 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
     _clipboard?.close();
     _backup?.close();
     _alerts?.close();
+    _shortcuts?.close();
     super.dispose();
   }
 

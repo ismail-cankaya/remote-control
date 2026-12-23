@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kilit ekranına konamaz: orada telefonun kilidi açılmadan dokunulurdu (ADR-0058 §4). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/shortcut_description"
+    android:initialLayout="@layout/shortcut_widget"
+    android:minWidth="180dp"
+    android:minHeight="84dp"
+    android:minResizeWidth="150dp"
+    android:minResizeHeight="70dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:previewLayout="@layout/shortcut_widget"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="3"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />
