@@ -19,6 +19,9 @@ import (
 
 	"github.com/coder/websocket"
 
+	"remotecontrol/windows-agent/internal/audit"
+	"remotecontrol/windows-agent/internal/authz"
+	"remotecontrol/windows-agent/internal/db"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -63,6 +66,7 @@ func newEnv(t *testing.T, tweak func(*ControlDeps)) *env {
 		Log:        slog.New(slog.NewTextHandler(io.Discard, nil)),
 		AppVersion: "0.1.0", OSVersion: "Windows test",
 	}
+	d.Authz = testAuthz(t, nil)
 	if tweak != nil {
 		tweak(&d)
 	}
@@ -199,4 +203,36 @@ func (c *client) expectClosed(within time.Duration) {
 
 func claimParams(secret string) map[string]any {
 	return map[string]any{"secret": secret, "clientId": phoneID, "clientName": "Test Telefonu", "platform": "android"}
+}
+
+// testAuthz geçici veritabanıyla, sınama parolasını kabul eden Yönetici Modu kurar.
+func testAuthz(t *testing.T, tweak func(*authz.Options)) *authz.Manager {
+	t.Helper()
+	d, err := db.Open(filepath.Join(t.TempDir(), "data.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { d.Close() })
+	l, err := audit.Open(d, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	o := authz.Options{DB: d, Audit: l, Verifier: authz.FakeVerifier{}, ConsoleUser: authz.FakeConsoleUser}
+	if tweak != nil {
+		tweak(&o)
+	}
+	m, err := authz.NewManager(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+// elevate bağlantıda Yönetici Modu'nu açar.
+func (c *client) elevate() *client {
+	c.t.Helper()
+	if r := resultOf(c.t, c.call("elevation.begin", map[string]any{"password": authz.FakePassword})); r["active"] != true {
+		c.t.Fatalf("elevation.begin = %v", r)
+	}
+	return c
 }

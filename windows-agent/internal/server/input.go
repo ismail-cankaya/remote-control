@@ -10,6 +10,9 @@ import (
 // sendInput fare ve klavye olaylarını yardımcıya iletir (ADR-0056). Günlüğe bağlantı başına
 // bir kez yazılır; ne yazıldığı hiçbir yere yazılmaz.
 func (c *conn) sendInput(msg protocol.Message) (any, *rpcError) {
+	if c.s.prompting() { // kumanda kendi isteğini onaylayamasın
+		return nil, unavailableReason("Bilgisayarda onay sorusu açık", "prompting")
+	}
 	c.mu.Lock()
 	first := !c.inputUsed
 	c.inputUsed = true

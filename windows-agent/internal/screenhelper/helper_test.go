@@ -337,6 +337,21 @@ func TestSecureDesktopWithoutApprovalWithholdsVideo(t *testing.T) {
 	}
 	r.input(t, `{"t":"key","code":"KeyA","down":true}`)
 	eventually(t, "onaylı giriş", func() bool { return len(r.inj.snapshot()) == 1 })
+	// Yetki yayın sürerken bitti: görüntü kesilir ve kumandaya yeniden haber verilir.
+	r.call(t, "screen.setApproved", map[string]any{"approved": false})
+	eventually(t, "yeniden onay isteği", func() bool {
+		n := 0
+		for _, e := range r.media.snapshot() {
+			if e == `elevationRequired {"reason":"secure_desktop"}` {
+				n++
+			}
+		}
+		return n == 2
+	})
+	time.Sleep(50 * time.Millisecond)
+	if c, _ := r.cap.snapshot(); len(c) != 1 {
+		t.Fatalf("yetkisiz yakalama sürdü: %+v", c)
+	}
 }
 
 func TestElevatedForegroundBlocksInputUntilApproved(t *testing.T) {

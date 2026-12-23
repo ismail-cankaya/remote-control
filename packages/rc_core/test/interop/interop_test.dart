@@ -111,6 +111,20 @@ const me = ClientIdentity(
   appVersion: '0.1.0',
 );
 
+/// Yerel kanal, Yönetici Modu açık. Android ajanında bu mod yoktur.
+Future<AdminClient> _elevatedAdmin({
+  required int port,
+  required String token,
+}) async {
+  final a = await AdminClient.connect(port: port, token: token);
+  try {
+    await a.elevation.begin(password: 'test-parola');
+  } on RcRemoteException catch (e) {
+    if (e.code != 'unknown_method') rethrow;
+  }
+  return a;
+}
+
 void main() {
   for (final kind in interopAgents()) {
     group(kind.name, () => agentTests(kind));
@@ -148,7 +162,7 @@ void agentTests(AgentKind kind) {
   int port() => ready['port'] as int;
 
   test('QR ve SAS eşleştirmesi, device.info, iptal', () async {
-    final admin = await AdminClient.connect(
+    final admin = await _elevatedAdmin(
       port: ready['adminPort'] as int,
       token: ready['adminToken'] as String,
     );
@@ -221,6 +235,41 @@ void agentTests(AgentKind kind) {
 
   // --run-skipped atlananları da koşturduğu için platforma özgü testler koşulla eklenir.
   if (kind == AgentKind.go) {
+    test(
+      'Yönetici Modu: yetkisiz ayar değişmez, yetki bağlantıyla biter',
+      () async {
+        Future<AdminClient> open() => AdminClient.connect(
+          port: ready['adminPort'] as int,
+          token: ready['adminToken'] as String,
+        );
+        final required = throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.reason,
+            'reason',
+            'admin_required',
+          ),
+        );
+        final a = await open();
+        await expectLater(a.setAllowSas(true), required);
+        await expectLater(a.startPairing(), required);
+        expect((await a.settings()).elevationIdleMinutes, 10);
+        final opened = a.elevation.changes.first;
+        final st = await a.elevation.begin(password: 'test-parola');
+        expect(st.active, isTrue);
+        expect(st.idle, const Duration(minutes: 10));
+        expect((await opened).active, isTrue);
+        expect((await a.setElevationIdle(15)).elevationIdleMinutes, 15);
+        await a.setElevationIdle(10);
+        final b = await open();
+        expect((await b.elevation.status()).active, isFalse);
+        await expectLater(b.setAllowSas(true), required);
+        expect((await a.elevation.end()).active, isFalse);
+        await expectLater(a.setAllowSas(true), required);
+        await a.close();
+        await b.close();
+      },
+    );
+
     test('ekran yayını sinyalleşmesi (sahte yardımcı)', () async {
       const id = ClientIdentity(
         clientId: 'interop-screen',
@@ -228,7 +277,7 @@ void agentTests(AgentKind kind) {
         platform: 'android',
         appVersion: '0.1.0',
       );
-      final admin = await AdminClient.connect(
+      final admin = await _elevatedAdmin(
         port: ready['adminPort'] as int,
         token: ready['adminToken'] as String,
       );
@@ -327,7 +376,7 @@ void agentTests(AgentKind kind) {
     test(
       'PC kontrolü: yetenekler, sistem bilgisi, işlemler, güç (dry-run)',
       () async {
-        final admin = await AdminClient.connect(
+        final admin = await _elevatedAdmin(
           port: ready['adminPort'] as int,
           token: ready['adminToken'] as String,
         );
@@ -417,7 +466,7 @@ void agentTests(AgentKind kind) {
     test(
       'Android kamerası: yalnız seçilen bilgisayar görür, bir kez açılır',
       () async {
-        final admin = await AdminClient.connect(
+        final admin = await _elevatedAdmin(
           port: ready['adminPort'] as int,
           token: ready['adminToken'] as String,
         );
@@ -492,7 +541,7 @@ void agentTests(AgentKind kind) {
     );
 
     test('Android ekran yayını: onay olayı, tek yayın, yeniden başlatma', () async {
-      final admin = await AdminClient.connect(
+      final admin = await _elevatedAdmin(
         port: ready['adminPort'] as int,
         token: ready['adminToken'] as String,
       );
@@ -560,7 +609,7 @@ void agentTests(AgentKind kind) {
     });
 
     test('Android kontrolü: yetenekler, ses, desteklenmeyen güç', () async {
-      final admin = await AdminClient.connect(
+      final admin = await _elevatedAdmin(
         port: ready['adminPort'] as int,
         token: ready['adminToken'] as String,
       );
@@ -615,7 +664,7 @@ void agentTests(AgentKind kind) {
         platform: 'android',
         appVersion: '0.1.0',
       );
-      final admin = await AdminClient.connect(
+      final admin = await _elevatedAdmin(
         port: ready['adminPort'] as int,
         token: ready['adminToken'] as String,
       );
@@ -676,7 +725,7 @@ void agentTests(AgentKind kind) {
   });
 
   test('dosyalar: fs.*, kesilip devam eden indirme ve yükleme', () async {
-    final admin = await AdminClient.connect(
+    final admin = await _elevatedAdmin(
       port: ready['adminPort'] as int,
       token: ready['adminToken'] as String,
     );

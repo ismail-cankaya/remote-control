@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/screen"
 	"remotecontrol/windows-agent/internal/screen/capture"
@@ -67,6 +68,7 @@ func (f *fakeScreen) Elevate(ctx context.Context, owner screen.Owner, password *
 	f.mu.Unlock()
 	return err
 }
+func (f *fakeScreen) SyncElevation(context.Context) error { f.log("sync"); return nil }
 func (f *fakeScreen) SendSas(owner screen.Owner) error {
 	f.log("sas")
 	return f.sasErr
@@ -235,14 +237,14 @@ func TestScreenElevateErrorMapping(t *testing.T) {
 		data string
 	}{
 		{nil, "", ""},
-		{&screen.BadPasswordError{Remaining: 3}, protocol.CodePermissionDenied, `{"reason":"bad_password","remainingAttempts":3}`},
-		{&screen.LockedOutError{RetryAfter: 299500 * time.Millisecond}, protocol.CodeUnavailable, `{"reason":"locked_out","retryAfter":300}`},
-		{screen.ErrRejected, protocol.CodePermissionDenied, `{"reason":"rejected"}`},
-		{screen.ErrPromptTimeout, protocol.CodePermissionDenied, `{"reason":"timeout"}`},
-		{screen.ErrNoSession, protocol.CodeUnavailable, `{"reason":"no_session"}`},
+		{&authz.BadPasswordError{Remaining: 3}, protocol.CodePermissionDenied, `{"reason":"bad_password","remainingAttempts":3}`},
+		{&authz.LockedOutError{RetryAfter: 299500 * time.Millisecond}, protocol.CodeUnavailable, `{"reason":"locked_out","retryAfter":300}`},
+		{authz.ErrRejected, protocol.CodePermissionDenied, `{"reason":"rejected"}`},
+		{authz.ErrPromptTimeout, protocol.CodePermissionDenied, `{"reason":"timeout"}`},
+		{authz.ErrNoSession, protocol.CodeUnavailable, `{"reason":"no_session"}`},
 		{screen.ErrNotStreaming, protocol.CodeUnavailable, `{"reason":"not_streaming"}`},
-		{screen.ErrPasswordRequired, protocol.CodeInvalidParams, ``},
-		{screen.ErrElevateBusy, protocol.CodeUnavailable, `{"reason":"busy"}`},
+		{authz.ErrPasswordRequired, protocol.CodeInvalidParams, ``},
+		{authz.ErrBusy, protocol.CodeUnavailable, `{"reason":"busy"}`},
 	} {
 		fs.mu.Lock()
 		fs.elevateErr = tc.err

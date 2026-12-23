@@ -69,6 +69,7 @@ String _remote(RcLocalizations l10n, RcRemoteException e) => switch (e) {
   RcNoSessionException() => l10n.errNoSession,
   RcTransferConflict() => l10n.errConflict,
   RcRemoteException(reason: 'no_session') => l10n.errNoSession,
+  RcRemoteException(reason: 'admin_required') => l10n.errAdminRequired,
   RcRemoteException(code: RcErrorCode.unauthorized) => l10n.errNotPaired,
   RcRemoteException(code: RcErrorCode.unsupportedVersion) => l10n.errVersion,
   RcRemoteException(

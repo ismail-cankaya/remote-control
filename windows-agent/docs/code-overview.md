@@ -29,6 +29,9 @@
   internal/service/    # servis yaşam döngüsü (Execute), kurulum/kaldırma, güvenlik duvarı
   internal/server/     # TLS WebSocket kontrol sunucusu, PC metotları, yerel yönetim kanalı
   internal/protocol/   # protokol v1 mesaj zarfı (Decode/Encode), sınırlar, hata kodları
+  internal/db/         # SQLite, modül başına şema numarası (ADR-0064)
+  internal/audit/      # denetim günlüğü ve özet zinciri (ADR-0063)
+  internal/authz/      # yetki listesi, Yönetici Modu oturumu, kalıcı kilit (ADR-0063)
   internal/pairing/    # eşleştirme durum makinesi, SAS/taahhüt
   internal/identity/   # cihaz kimliği, sertifika, DPAPI anahtar, yönetim token'ı
   internal/store/      # eşleşmiş kumandalar (paired.json, yalnız token özeti)

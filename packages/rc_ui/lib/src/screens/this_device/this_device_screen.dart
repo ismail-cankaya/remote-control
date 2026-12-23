@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../widgets/admin_mode.dart';
 import '../../nav/nav_state.dart';
 import '../../shell/pairing_host.dart';
 import '../../state/providers.dart';
@@ -122,8 +123,11 @@ Future<void> startPairing(BuildContext context, WidgetRef ref) async {
   final l10n = RcLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
-    await ref.read(pairingOfferProvider.notifier).start();
+    final offers = ref.read(pairingOfferProvider.notifier);
+    await withLocalElevation(context, offers.start);
   } catch (e) {
-    messenger?.showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+    messenger?.showSnackBar(
+      SnackBar(content: Text(describeActionError(l10n, e))),
+    );
   }
 }

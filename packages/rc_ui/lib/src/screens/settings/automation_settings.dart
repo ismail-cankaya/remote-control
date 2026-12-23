@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
 import '../panel/panel_common.dart';
@@ -80,7 +81,10 @@ class AutomationSettings extends ConsumerWidget {
   ) {
     final n = ProviderScope.containerOf(context)
         .read(automationsProvider.notifier);
-    return saveSetting(context, () => change(n));
+    return saveSetting(
+      context,
+      () => withLocalElevation(context, () => change(n)),
+    );
   }
 
   Future<void> _remove(BuildContext context, AutomationRule r) async {

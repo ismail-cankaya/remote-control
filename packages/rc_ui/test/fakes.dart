@@ -403,7 +403,74 @@ Capabilities withClipboard(
   permissions: c.permissions,
 );
 
+/// Parolası [password] olan Yönetici Modu.
+class FakeElevation implements ElevationApi {
+  FakeElevation({this.method = ElevationMethod.password});
+  static const password = 'gizli';
+  ElevationMethod method;
+  final calls = <String>[];
+  final ctl = StreamController<ElevationStatus>.broadcast();
+  bool active = false;
+
+  /// Verilirse `begin` bu hatayı fırlatır.
+  Object? beginError;
+
+  ElevationStatus get now => ElevationStatus(
+    active: active,
+    method: method,
+    idle: active ? const Duration(minutes: 10) : Duration.zero,
+    remaining: active ? const Duration(minutes: 10) : Duration.zero,
+  );
+
+  void set(bool v) {
+    active = v;
+    ctl.add(now);
+  }
+
+  @override
+  Future<ElevationStatus> status() async => now;
+  @override
+  Future<ElevationStatus> begin({String? password}) async {
+    calls.add('begin:$password');
+    if (beginError case final e?) throw e;
+    if (method == ElevationMethod.password &&
+        password != FakeElevation.password) {
+      throw const RcRemoteException('permission_denied', 'Parola yanlış', {
+        'reason': 'bad_password',
+        'remainingAttempts': 4,
+      });
+    }
+    set(true);
+    return now;
+  }
+
+  @override
+  Future<ElevationStatus> touch() async {
+    calls.add('touch');
+    return now;
+  }
+
+  @override
+  Future<ElevationStatus> end() async {
+    calls.add('end');
+    set(false);
+    return now;
+  }
+
+  @override
+  Stream<ElevationStatus> get changes => ctl.stream;
+}
+
+const adminRequired = RcRemoteException(
+  'permission_denied',
+  'Yönetici Modu gerekli',
+  {'reason': 'admin_required'},
+);
+
 class FakeAgentSession implements AgentSession {
+  @override
+  final FakeElevation elevation = FakeElevation();
+
   FakeAgentSession({
     Capabilities? capabilities,
     SystemInfo? sys,

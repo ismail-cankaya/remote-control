@@ -5,7 +5,7 @@
 //	             [--screen-fake] [--gamepad-fake] [--elevation-method password|prompt]
 //
 // --screen-fake: screen.* gerçek WebRTC akışıyla ama sahte yardımcıyla (sentetik H.264, FFmpeg ve
-// giriş yok); yönetici parolası "test-parola", prompt yöntemi hep onaylanır.
+// giriş yok); prompt yöntemi hep onaylanır. Yönetici Modu parolası hep "test-parola"dır.
 // --gamepad-fake: gamepad.* gerçek WebRTC ile ama sürücüsüz; A düğmesi basılıyken titreşim döner.
 // Dosya erişimi yalnız --fs-root altındadır; verilmezse dosya yetenekleri kapalıdır.
 //
@@ -81,11 +81,12 @@ func main() {
 		ListenAddr:  *host + ":" + strconv.Itoa(*port),
 		AdminAddr:   "127.0.0.1:" + strconv.Itoa(*adminPort),
 		DisableMDNS: !*mdns, DisableBluetooth: true,
-		DryRunPower: true, // test ajanı PC'yi asla gerçekten kapatmaz
-		DisableFS:   *fsRoot == "",
-		FSAllowed:   allowed(*fsRoot),
-		ScreenFake:  *screenFake,
-		GamepadFake: *gamepadFake,
+		DryRunPower:   true, // test ajanı PC'yi asla gerçekten kapatmaz
+		DisableFS:     *fsRoot == "",
+		FSAllowed:     allowed(*fsRoot),
+		ScreenFake:    *screenFake,
+		FakeElevation: true,
+		GamepadFake:   *gamepadFake,
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()
 			if err != nil {

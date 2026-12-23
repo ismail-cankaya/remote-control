@@ -549,6 +549,16 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       } else if (need != null && prev?.elevation == null) {
         setState(() => _banner ??= '');
       }
+      if (prev != null &&
+          prev.approved &&
+          !next.approved &&
+          prev.phase == ScreenPhase.live &&
+          next.phase == ScreenPhase.live) {
+        _autoShown = false; // yeniden gerekirse pencere kendiliğinden açılır
+        ScaffoldMessenger.maybeOf(context)
+          ?..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l10n.adminModeEndedStream)));
+      }
       if (next.approved && !(prev?.approved ?? false)) {
         setState(() => _banner = null);
         if (widget.hideIndicator) {

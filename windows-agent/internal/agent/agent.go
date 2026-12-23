@@ -21,6 +21,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/audio"
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/automation"
 	"remotecontrol/windows-agent/internal/bluetooth"
 	"remotecontrol/windows-agent/internal/config"
@@ -65,6 +66,8 @@ type Options struct {
 
 	// ScreenFake, ekran yayınını sahte yardımcıyla açar (yalnız rc-testagent).
 	ScreenFake bool
+	// FakeElevation, Windows parolası yerine sabit sınama parolasını kabul eder (yalnız rc-testagent).
+	FakeElevation bool
 	// GamepadFake, oyun kolunu sürücüsüz sahtesiyle açar (yalnız rc-testagent).
 	GamepadFake bool
 
@@ -181,6 +184,15 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}()
 	}
 	deps.AllowClipboard = settings.AllowClipboard
+	var screens *screen.Manager // aşağıda kurulur; onay sorusunu o sorar
+	az, closeDB := openAuthz(opt, settings, func(ctx context.Context, viewer string) error {
+		if screens == nil {
+			return authz.ErrNoSession
+		}
+		return screens.ConfirmOnPC(ctx, viewer)
+	}, log)
+	defer closeDB()
+	deps.Authz = az
 	deps.LANAddress = func() (string, int, error) {
 		host, err := netutil.PrimaryIPv4()
 		return host, port, err
@@ -249,6 +261,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		bg.Add(1)
 		go func() { defer bg.Done(); m.Run(runCtx) }()
 		sm := newScreenManager(opt.HelperExe, m, settings, log)
+		screens = sm
 		deps.Screen = sm
 		defer sm.StopAll()
 		gm := newGamepadManager(m, log)
@@ -262,6 +275,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 						return
 					case <-opt.SessionEvents:
 						m.Notify()
+						az.SessionChanged()
 						sm.SessionChanged()
 					}
 				}
@@ -270,6 +284,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	}
 	if opt.ScreenFake {
 		sm := screen.NewFakeManager(settings.ElevationMethod, log)
+		screens = sm
 		deps.Screen = sm
 		defer sm.StopAll()
 	}

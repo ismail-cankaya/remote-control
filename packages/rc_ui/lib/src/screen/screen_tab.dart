@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../widgets/admin_mode.dart';
 import '../state/app_prefs.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
@@ -33,7 +34,17 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
       ref.read(agentSessionProvider(widget.deviceId)).value?.info.platform ==
       'android';
 
+  /// "Yönetici olarak bağlan": parola yayından önce sorulur. Eski sürüm yayında sorar.
+  Future<bool> _elevate() async {
+    if (!_admin || _isAndroid) return true;
+    final caps = ref.read(capabilitiesProvider(widget.deviceId)).value;
+    if (caps?.of(Cap.adminElevation) != CapabilityState.available) return true;
+    final s = ref.read(agentSessionProvider(widget.deviceId)).value;
+    return s != null && await openElevation(context, s.elevation);
+  }
+
   Future<void> _start(List<MonitorInfo> monitors) async {
+    if (!await _elevate() || !mounted) return;
     final reason = await Navigator.of(context).push<String>(
       MaterialPageRoute(
         fullscreenDialog: true,

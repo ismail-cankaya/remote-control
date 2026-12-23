@@ -260,6 +260,22 @@ Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar kendi başına açam
 
 **Zoom, Teams ve tarayıcıda kullanmak için** (Windows 11) aynı sayfada **Bütün uygulamalarda kullan**'ı açın, görüşme uygulamasında **Remote Control Kamera**'yı seçin. Kamera, telefonun görüntüsü açık olduğu sürece listede kalır. Windows 10'da görüntü yalnız Remote Control'ün içinde açılır.
 
+### Yönetici Modu
+Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişim** ayarları, eşleşme ekleme ve kaldırma, otomasyonlar ve canlı ekranda yönetici pencereleri. Ses, dosya, uygulama ve güç işlemleri istemez.
+
+- **Açma:** cihazın **Genel bakış** sayfasında **Yönetici Modu**, bilgisayarın kendi uygulamasında **Ayarlar → Bu PC'ye erişim**. Korunan bir işleme basınca parola penceresi kendiliğinden açılır.
+- **Parola:** bilgisayarda oturumu açık kullanıcının Windows parolası. Saklanmaz. 5 yanlıştan sonra o cihaz 5 dakika kilitlenir.
+- **Süre:** 10 dakika işlem yapmazsanız kapanır. **Yönetici Modu süresi** ile 5 – 60 dakika seçilir. Süre canlı ekranda dolarsa yayın sürer, yönetici pencereleri kapanır.
+- **PIN ya da parolasız hesap:** PIN parola yerine geçmez. Yönetici komut isteminde aşağıdakileri çalıştırın; onay bilgisayarın ekranında sorulur:
+
+```
+"C:\Program Files\RemoteControl\rc-service.exe" approval prompt
+sc stop RemoteControlAgent
+sc start RemoteControlAgent
+```
+
+Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun kopunca Yönetici Modu kapanır.
+
 ## 11. Uygulamalar (Windows PC)
 
 **Uygulamalar** iki kısımdır:

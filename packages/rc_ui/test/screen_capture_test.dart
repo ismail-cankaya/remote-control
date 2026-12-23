@@ -201,7 +201,7 @@ void main() {
     await click(t);
     var shownAtStop = true;
     shell.onStop = () =>
-        shownAtStop = find.text('Yönetici kontrolü').evaluate().isNotEmpty;
+        shownAtStop = find.text('Yönetici Modu').evaluate().isNotEmpty;
     session.screenEventsCtl.add(
       const ScreenElevationRequired(
         ElevationReason.elevatedWindow,
@@ -209,7 +209,7 @@ void main() {
       ),
     );
     await settle(t);
-    expect(find.text('Yönetici kontrolü'), findsOneWidget);
+    expect(find.text('Yönetici Modu'), findsOneWidget);
     expect(shell.capturing, isFalse);
     expect(shownAtStop, isFalse);
   });

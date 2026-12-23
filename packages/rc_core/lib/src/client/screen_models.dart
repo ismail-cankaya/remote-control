@@ -193,6 +193,7 @@ class AgentSettings {
     this.deviceId,
     this.port,
     this.appVersion,
+    this.elevationIdleMinutes,
   });
   final ElevationMethod elevationMethod;
 
@@ -218,6 +219,9 @@ class AgentSettings {
   /// Dinlenen dış kanal portu ve ajanın sürümü; 0.9.0 öncesi ajanda null.
   final int? port;
   final String? appVersion;
+
+  /// Yönetici Modu işlem yapılmadan bu kadar dakika açık kalır; 3.0 öncesi ajanda null.
+  final int? elevationIdleMinutes;
 
   factory AgentSettings.fromJson(Object? json) {
     final m = asObject(json, 'admin.settings');
@@ -247,6 +251,10 @@ class AgentSettings {
       },
       appVersion: switch (m['appVersion']) {
         final String v when v.isNotEmpty => v,
+        _ => null,
+      },
+      elevationIdleMinutes: switch (m['elevationIdleMinutes']) {
+        final int v when v > 0 => v,
         _ => null,
       },
     );

@@ -2,9 +2,15 @@ import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 /// Windows: yerel servisin yönetim kanalı (ADR-0019) üzerinden [AdminGateway].
-class RcAdminGateway implements AdminGateway, AutomationGateway {
+class RcAdminGateway
+    implements AdminGateway, AutomationGateway, ElevationGateway {
   RcAdminGateway(this._c);
   final AdminClient _c;
+  @override
+  ElevationApi get elevation => _c.elevation;
+  @override
+  Future<AgentSettings> setElevationIdle(int minutes) =>
+      _c.setElevationIdle(minutes);
   @override
   Future<PairingOffer> startPairing() => _c.startPairing();
   @override

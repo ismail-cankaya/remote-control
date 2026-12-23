@@ -1,0 +1,50 @@
+package agent
+
+import (
+	"context"
+	"log/slog"
+	"path/filepath"
+	"time"
+
+	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/audit"
+	"remotecontrol/windows-agent/internal/authz"
+	"remotecontrol/windows-agent/internal/config"
+	"remotecontrol/windows-agent/internal/db"
+)
+
+// openAuthz veritabanını, denetim günlüğünü ve Yönetici Modu'nu açar. Bozuk veritabanı uzaktan
+// kontrolü durdurmaz: yönetici isteyen işler kapalı kalır.
+func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, log *slog.Logger) (*authz.Manager, func()) {
+	o := authz.Options{
+		Log: log, Method: settings.ElevationMethod, Confirm: confirm, Verifier: authz.LogonVerifier{},
+		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
+		ConsoleUser: func() (string, error) {
+			id := windows.WTSGetActiveConsoleSessionId()
+			if id == 0xFFFFFFFF {
+				return "", authz.ErrNoSession
+			}
+			return authz.ConsoleUser(id)
+		},
+	}
+	if opt.FakeElevation {
+		o.Verifier, o.ConsoleUser = authz.FakeVerifier{}, authz.FakeConsoleUser
+	}
+	closeDB := func() {}
+	d, err := db.Open(filepath.Join(opt.DataDir, "data.db"))
+	if err != nil {
+		log.Error("veritabanı açılamadı; Yönetici Modu kapalı", "err", err)
+	} else {
+		closeDB = func() { _ = d.Close() }
+		o.DB = d
+		if o.Audit, err = audit.Open(d, nil); err != nil {
+			log.Error("denetim günlüğü açılamadı; Yönetici Modu kapalı", "err", err)
+		}
+	}
+	m, err := authz.NewManager(o)
+	if err != nil {
+		log.Error("Yönetici Modu açılamadı", "err", err)
+	}
+	return m, closeDB
+}

@@ -27,6 +27,7 @@
   lib/src/client/paired_agent.dart # PairedAgent (kalıcı kayıt modeli)
   lib/src/client/pairing_uri.dart  # rcontrol://pair QR URI ayrıştırıcı
   lib/src/client/pairing_client.dart # pairWithQr, SasPairing
+  lib/src/client/elevation.dart    # Yönetici Modu: ElevationApi, ElevationClient (iki kanal)
   lib/src/client/admin_client.dart # yerel yönetim kanalı istemcisi (desktop-app)
   lib/src/client/app_models.dart   # AppList, AppInfo, WindowInfo, simge ayrıştırma (Faz 10)
   lib/src/client/clipboard_models.dart # ClipboardContent, sınır ve satır sonu (Faz 11)

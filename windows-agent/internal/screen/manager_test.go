@@ -168,9 +168,29 @@ func (u *fakeUserHelper) snapshot() []string {
 }
 
 type fakeOwner struct {
-	mu     sync.Mutex
-	events []string
+	mu       sync.Mutex
+	events   []string
+	elevated bool
+	touches  int
+	elevate  func(ctx context.Context, password *string) error
 }
+
+func (o *fakeOwner) Elevate(ctx context.Context, password *string) error {
+	if o.elevate != nil {
+		if err := o.elevate(ctx, password); err != nil {
+			return err
+		}
+	}
+	o.set(true)
+	return nil
+}
+func (o *fakeOwner) set(v bool) { o.mu.Lock(); o.elevated = v; o.mu.Unlock() }
+func (o *fakeOwner) Elevated() bool {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	return o.elevated
+}
+func (o *fakeOwner) Touch() { o.mu.Lock(); o.touches++; o.mu.Unlock() }
 
 func (o *fakeOwner) Name() string { return "Telefon" }
 func (o *fakeOwner) SendEvent(name string, data any) {

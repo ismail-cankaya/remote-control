@@ -8,282 +8,153 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/screen/capture"
 )
 
 const secret = "Gizli-Parola-123"
 
-type fakeVerifier struct {
-	mu    sync.Mutex
-	users []string
-	good  string
-}
-
-func (v *fakeVerifier) Verify(domainUser, password string) error {
-	v.mu.Lock()
-	v.users = append(v.users, domainUser)
-	v.mu.Unlock()
-	if password != v.good {
-		return errors.New("LogonUserW: kullanıcı adı veya parola yanlış (" + password + ")")
-	}
-	return nil
-}
-
-type fakeClock struct {
-	mu sync.Mutex
-	t  time.Time
-}
-
-func (c *fakeClock) now() time.Time { c.mu.Lock(); defer c.mu.Unlock(); return c.t }
-func (c *fakeClock) add(d time.Duration) {
-	c.mu.Lock()
-	c.t = c.t.Add(d)
-	c.mu.Unlock()
-}
-
 type erig struct {
 	*mrig
-	v      *fakeVerifier
-	clock  *fakeClock
-	method string
-	logs   *bytes.Buffer
-	owner  *fakeOwner
+	logs  *bytes.Buffer
+	owner *fakeOwner
 }
 
-func newElevRig(t *testing.T, method string) *erig {
+// newElevRig sahibi yalnız doğru parolayı kabul eden bir yayın açar.
+func newElevRig(t *testing.T, hide bool) *erig {
 	t.Helper()
-	r := &erig{mrig: newManagerRig(t), v: &fakeVerifier{good: secret}, clock: &fakeClock{t: time.Unix(1_800_000_000, 0)}, method: method, logs: &bytes.Buffer{}, owner: &fakeOwner{}}
-	r.m.d.Verifier = r.v
-	r.m.d.ConsoleUser = func(uint32) (string, error) { return `PC\ismail`, nil }
-	r.m.d.Now = r.clock.now
-	r.m.d.ElevationMethod = func() string { return r.method }
+	r := &erig{mrig: newManagerRig(t), logs: &bytes.Buffer{}, owner: &fakeOwner{}}
+	r.owner.elevate = func(_ context.Context, p *string) error {
+		if p == nil || *p != secret {
+			return &authz.BadPasswordError{Remaining: 4}
+		}
+		return nil
+	}
 	r.m.d.Log = slog.New(slog.NewTextHandler(r.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	r.m.d.PromptTimeout = 200 * time.Millisecond
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, false); err != nil {
-		t.Fatal(err)
-	}
+	r.m.d.AllowHiddenIndicator = func() bool { return true }
+	r.start(t, hide)
 	return r
 }
 
-func pw(s string) *string { return &s }
+func (r *erig) start(t *testing.T, hide bool) {
+	t.Helper()
+	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, hide); err != nil {
+		t.Fatal(err)
+	}
+}
 
-func approvedCalls(p *fakeHelperProc) int {
+func (r *erig) sync(t *testing.T) {
+	t.Helper()
+	if err := r.m.SyncElevation(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func approvedCalls(p *fakeHelperProc, v string) int {
 	calls, _, _ := p.snapshot()
 	n := 0
 	for _, c := range calls {
-		if c == `screen.setApproved {"approved":true}` {
+		if c == `screen.setApproved {"approved":`+v+`}` {
 			n++
 		}
 	}
 	return n
 }
 
-func TestPasswordOK(t *testing.T) {
-	r := newElevRig(t, "password")
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
+func TestElevateAppliesToStream(t *testing.T) {
+	r := newElevRig(t, false)
+	if err := r.m.Elevate(context.Background(), r.owner, new("yanlış")); !errors.As(err, new(*authz.BadPasswordError)) {
+		t.Fatalf("err = %v", err)
+	}
+	if r.m.Approved() || approvedCalls(r.l.last(), "true") != 0 {
+		t.Fatal("yanlış parola yayını onayladı")
+	}
+	if err := r.m.Elevate(context.Background(), r.owner, new(secret)); err != nil {
 		t.Fatal(err)
 	}
-	if approvedCalls(r.l.last()) != 1 {
+	if !r.m.Approved() || approvedCalls(r.l.last(), "true") != 1 {
 		t.Fatal("yardımcıya setApproved gitmedi")
 	}
 	waitEvent(t, r.owner, "screen.elevated {}")
-	if r.v.users[0] != `PC\ismail` {
-		t.Fatalf("doğrulanan kullanıcı = %v", r.v.users)
-	}
-}
-
-func TestPasswordRequired(t *testing.T) {
-	r := newElevRig(t, "password")
-	if err := r.m.Elevate(context.Background(), r.owner, nil); !errors.Is(err, ErrPasswordRequired) {
-		t.Fatalf("err = %v", err)
-	}
-}
-
-func TestBadPasswordCountsDown(t *testing.T) {
-	r := newElevRig(t, "password")
-	for want := 4; want >= 0; want-- {
-		err := r.m.Elevate(context.Background(), r.owner, pw("yanlış"))
-		var bp *BadPasswordError
-		if !errors.As(err, &bp) || bp.Remaining != want {
-			t.Fatalf("remaining: err = %v, want %d", err, want)
-		}
-	}
-	err := r.m.Elevate(context.Background(), r.owner, pw(secret)) // kilitliyken doğru parola da reddedilir
-	var lo *LockedOutError
-	if !errors.As(err, &lo) || lo.RetryAfter != 5*time.Minute {
-		t.Fatalf("kilit: %v", err)
-	}
-	// Yayını yeniden başlatmak kilidi sıfırlamaz.
-	_ = r.m.Stop(r.owner)
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, false); err != nil {
-		t.Fatal(err)
-	}
-	r.clock.add(2 * time.Minute)
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); !errors.As(err, &lo) || lo.RetryAfter != 3*time.Minute {
-		t.Fatalf("yeniden başlatma sonrası kilit: %v", err)
-	}
-	r.clock.add(3 * time.Minute)
-	if err := r.m.Elevate(context.Background(), r.owner, pw("yanlış")); !errors.As(err, new(*BadPasswordError)) {
-		t.Fatalf("kilit sonrası: %v", err)
-	} else {
-		var bp *BadPasswordError
-		errors.As(err, &bp)
-		if bp.Remaining != 4 {
-			t.Fatalf("sayaç sıfırlanmadı: %d", bp.Remaining)
-		}
-	}
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
-		t.Fatalf("doğru parola: %v", err)
-	}
-}
-
-func TestPasswordNeverLogged(t *testing.T) {
-	r := newElevRig(t, "password")
-	err := r.m.Elevate(context.Background(), r.owner, pw(secret+"x"))
-	if err == nil || strings.Contains(err.Error(), secret) {
-		t.Fatalf("hata parolayı içeriyor: %v", err)
-	}
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
-		t.Fatal(err)
-	}
 	if strings.Contains(r.logs.String(), secret) {
 		t.Fatalf("günlükte parola var:\n%s", r.logs.String())
 	}
 	calls, _, _ := r.l.last().snapshot()
-	for _, c := range calls {
-		if strings.Contains(c, secret) {
-			t.Fatalf("yardımcıya parola gitti: %s", c)
-		}
+	if strings.Contains(strings.Join(calls, " "), secret) {
+		t.Fatal("yardımcıya parola gitti")
 	}
-}
-
-func (u *fakeUserHelper) setConfirm(f func(ctx context.Context) (json.RawMessage, error)) {
-	u.mu.Lock()
-	u.confirm = f
-	u.mu.Unlock()
-}
-
-func TestPromptApprovedAndRejected(t *testing.T) {
-	r := newElevRig(t, "prompt")
-	r.user.setConfirm(func(context.Context) (json.RawMessage, error) {
-		return json.RawMessage(`{"approved":false,"reason":"rejected"}`), nil
-	})
-	if err := r.m.Elevate(context.Background(), r.owner, nil); !errors.Is(err, ErrRejected) {
-		t.Fatalf("red: %v", err)
-	}
-	if approvedCalls(r.l.last()) != 0 {
-		t.Fatal("reddedilince onay gitti")
-	}
-	r.user.setConfirm(func(context.Context) (json.RawMessage, error) { return json.RawMessage(`{"approved":true}`), nil })
-	if err := r.m.Elevate(context.Background(), r.owner, pw("yok sayılır")); err != nil {
-		t.Fatalf("onay: %v", err)
-	}
-	if approvedCalls(r.l.last()) != 1 {
-		t.Fatal("setApproved gitmedi")
-	}
-	found := false
-	for _, c := range r.user.snapshot() {
-		if c == `screen.confirm {"viewer":"Telefon"}` {
-			found = true
-		}
-	}
-	if !found {
-		t.Fatalf("kullanıcı yardımcısı çağrıları = %v", r.user.snapshot())
-	}
-	waitEvent(t, r.owner, "screen.elevated {}")
-}
-
-func TestPromptTimeout(t *testing.T) {
-	r := newElevRig(t, "prompt")
-	r.user.setConfirm(func(context.Context) (json.RawMessage, error) {
-		return json.RawMessage(`{"approved":false,"reason":"timeout"}`), nil
-	})
-	if err := r.m.Elevate(context.Background(), r.owner, nil); !errors.Is(err, ErrPromptTimeout) {
-		t.Fatalf("zaman aşımı (yardımcı): %v", err)
-	}
-	// Yardımcı yanıt vermezse servis kendi süresiyle keser.
-	r.user.setConfirm(func(ctx context.Context) (json.RawMessage, error) { <-ctx.Done(); return nil, ctx.Err() })
-	start := time.Now()
-	if err := r.m.Elevate(context.Background(), r.owner, nil); !errors.Is(err, ErrPromptTimeout) {
-		t.Fatalf("zaman aşımı (servis): %v", err)
-	}
-	if time.Since(start) > 3*time.Second {
-		t.Fatal("servis süresi uygulanmadı")
-	}
-}
-
-func TestPromptWithoutUserSession(t *testing.T) {
-	r := newElevRig(t, "prompt")
-	r.m.d.UserHelper = func() UserHelper { return nil }
-	if err := r.m.Elevate(context.Background(), r.owner, nil); !errors.Is(err, ErrNoSession) {
-		t.Fatalf("err = %v", err)
-	}
-}
-
-func TestApprovalDropsWhenStreamEnds(t *testing.T) {
-	r := newElevRig(t, "password")
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
-		t.Fatal(err)
-	}
-	if !r.m.Approved() {
-		t.Fatal("onaylı değil")
-	}
-	_ = r.m.Stop(r.owner)
-	if r.m.Approved() {
-		t.Fatal("yayın bitince onay kalmamalı")
-	}
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, false); err != nil {
-		t.Fatal(err)
-	}
-	if r.m.Approved() || approvedCalls(r.l.last()) != 0 {
-		t.Fatal("yeni yayın onaylı başladı")
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("normal yayında gösterge kapandı: %v", got)
 	}
 }
 
 func TestElevateWithoutStream(t *testing.T) {
-	r := newElevRig(t, "password")
-	if err := r.m.Elevate(context.Background(), &fakeOwner{}, pw(secret)); !errors.Is(err, ErrNotStreaming) {
+	r := newElevRig(t, false)
+	if err := r.m.Elevate(context.Background(), &fakeOwner{}, new(secret)); !errors.Is(err, ErrNotStreaming) {
 		t.Fatalf("başkasının yayını: %v", err)
 	}
 	_ = r.m.Stop(r.owner)
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); !errors.Is(err, ErrNotStreaming) {
+	if err := r.m.Elevate(context.Background(), r.owner, new(secret)); !errors.Is(err, ErrNotStreaming) {
 		t.Fatalf("yayın yok: %v", err)
 	}
 }
 
-// PC'de onay sorusu uzaktan izlenen masaüstünde açılır: soru beklerken kumandanın girişi PC'ye
-// gitmez (kumanda kendi isteğine "Evet" diyemez); basılı tuşlar soru açılmadan bırakılır.
-func TestPromptBlocksRemoteInputWhilePending(t *testing.T) {
-	r := newElevRig(t, "prompt")
-	asked := make(chan struct{})
-	answer := make(chan json.RawMessage)
-	r.user.setConfirm(func(ctx context.Context) (json.RawMessage, error) {
-		close(asked)
-		return <-answer, nil
-	})
-	done := make(chan error, 1)
-	go func() { done <- r.m.Elevate(context.Background(), r.owner, nil) }()
-	<-asked
-	a := r.m.cur
-	p := r.l.last()
-	r.m.onInput(a, []byte(`{"t":"move","x":0.5,"y":0.5}`))
-	r.m.onInput(a, []byte(`{"t":"button","b":"left","down":true}`))
-	_, notifies, _ := p.snapshot()
-	if want := []string{`screen.input {"t":"releaseAll"}`}; !slices.Equal(notifies, want) {
-		t.Fatalf("soru beklerken giriş iletildi: %v", notifies)
+// Yönetici Modu yayından önce açıldıysa parola penceresi araya girmez.
+func TestStreamStartsApprovedWhenElevated(t *testing.T) {
+	r := newElevRig(t, false)
+	_ = r.m.Stop(r.owner)
+	r.owner.set(true)
+	r.start(t, true)
+	waitEvent(t, r.owner, "screen.elevated {}")
+	for _, e := range r.owner.snapshot() {
+		if strings.HasPrefix(e, "screen.elevationRequired") {
+			t.Fatalf("parola istendi: %s", e)
+		}
 	}
-	answer <- json.RawMessage(`{"approved":true}`)
-	if err := <-done; err != nil {
+	r.sync(t)
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":false`) {
+		t.Fatalf("gösterge: %v", got)
+	}
+}
+
+// Süre dolunca yayın sürer; yönetici kontrolü kapanır, gösterge geri gelir, basılı tuş kalmaz.
+func TestExpiryKeepsStreamAndRestoresIndicator(t *testing.T) {
+	r := newElevRig(t, true)
+	waitEvent(t, r.owner, `screen.elevationRequired {"method":"password","reason":"admin_session"}`)
+	if err := r.m.Elevate(context.Background(), r.owner, new(secret)); err != nil {
 		t.Fatal(err)
 	}
-	r.m.onInput(a, []byte(`{"t":"move","x":0.5,"y":0.5}`))
-	_, notifies, _ = p.snapshot()
-	if notifies[len(notifies)-1] != `screen.input {"t":"move","x":0.5,"y":0.5}` {
-		t.Fatalf("onaydan sonra giriş gitmedi: %v", notifies)
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":false`) {
+		t.Fatalf("gösterge kapanmadı: %v", got)
+	}
+	if !strings.Contains(r.logs.String(), "göstergesiz") {
+		t.Fatal("göstergesiz yayın günlükte yok")
+	}
+	r.owner.set(false)
+	r.sync(t)
+	if !r.m.Active() || r.m.Approved() || approvedCalls(r.l.last(), "false") != 1 {
+		t.Fatal("yetki geri alınmadı ya da yayın durdu")
+	}
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("gösterge geri gelmedi: %v", got)
+	}
+	_, notifies, _ := r.l.last().snapshot()
+	if !slices.Contains(notifies, `screen.input {"t":"releaseAll"}`) {
+		t.Fatalf("tuşlar bırakılmadı: %v", notifies)
+	}
+}
+
+func TestHiddenIndicatorStaysOnWhenNotApproved(t *testing.T) {
+	r := newElevRig(t, true)
+	if err := r.m.Elevate(context.Background(), r.owner, new("yanlış")); err == nil {
+		t.Fatal("hata bekleniyordu")
+	}
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("gösterge kapandı: %v", got)
 	}
 }
 
@@ -291,7 +162,7 @@ func TestPromptBlocksRemoteInputWhilePending(t *testing.T) {
 func TestHiddenIndicatorNotAllowed(t *testing.T) {
 	r := newManagerRig(t)
 	r.m.d.AllowHiddenIndicator = func() bool { return false }
-	if _, err := r.m.Start(context.Background(), &fakeOwner{}, 0, capture.Low, true); !errors.Is(err, ErrIndicatorNotAllowed) {
+	if _, err := r.m.Start(context.Background(), &fakeOwner{elevated: true}, 0, capture.Low, true); !errors.Is(err, ErrIndicatorNotAllowed) {
 		t.Fatalf("err = %v", err)
 	}
 	r.l.mu.Lock()
@@ -302,19 +173,68 @@ func TestHiddenIndicatorNotAllowed(t *testing.T) {
 	}
 }
 
-func hiddenRig(t *testing.T) *erig {
-	t.Helper()
-	r := &erig{mrig: newManagerRig(t), v: &fakeVerifier{good: secret}, clock: &fakeClock{t: time.Unix(1_800_000_000, 0)}, method: "password", logs: &bytes.Buffer{}, owner: &fakeOwner{}}
-	r.m.d.Verifier = r.v
-	r.m.d.ConsoleUser = func(uint32) (string, error) { return `PC\ismail`, nil }
-	r.m.d.Now = r.clock.now
-	r.m.d.ElevationMethod = func() string { return r.method }
-	r.m.d.Log = slog.New(slog.NewTextHandler(r.logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	r.m.d.AllowHiddenIndicator = func() bool { return true }
-	if _, err := r.m.Start(context.Background(), r.owner, 0, capture.Low, true); err != nil {
+func (u *fakeUserHelper) setConfirm(f func(ctx context.Context) (json.RawMessage, error)) {
+	u.mu.Lock()
+	u.confirm = f
+	u.mu.Unlock()
+}
+
+func TestConfirmOnPCAnswers(t *testing.T) {
+	r := newElevRig(t, false)
+	for _, c := range []struct {
+		answer string
+		want   error
+	}{
+		{`{"approved":true}`, nil},
+		{`{"approved":false,"reason":"rejected"}`, authz.ErrRejected},
+		{`{"approved":false,"reason":"timeout"}`, authz.ErrPromptTimeout},
+	} {
+		r.user.setConfirm(func(context.Context) (json.RawMessage, error) { return json.RawMessage(c.answer), nil })
+		if err := r.m.ConfirmOnPC(context.Background(), "Telefon"); !errors.Is(err, c.want) {
+			t.Fatalf("%s: %v", c.answer, err)
+		}
+	}
+	if !slices.Contains(r.user.snapshot(), `screen.confirm {"viewer":"Telefon"}`) {
+		t.Fatalf("çağrılar = %v", r.user.snapshot())
+	}
+	// Yardımcı yanıt vermezse servis kendi süresiyle keser.
+	r.user.setConfirm(func(ctx context.Context) (json.RawMessage, error) { <-ctx.Done(); return nil, ctx.Err() })
+	if err := r.m.ConfirmOnPC(context.Background(), "Telefon"); !errors.Is(err, authz.ErrPromptTimeout) {
+		t.Fatalf("zaman aşımı: %v", err)
+	}
+	r.m.d.UserHelper = func() UserHelper { return nil }
+	if err := r.m.ConfirmOnPC(context.Background(), "Telefon"); !errors.Is(err, authz.ErrNoSession) {
+		t.Fatalf("oturum yok: %v", err)
+	}
+}
+
+// PC'de onay sorusu uzaktan izlenen masaüstünde açılır: soru beklerken giriş PC'ye gitmez
+// (kumanda kendi isteğine "Evet" diyemez); basılı tuşlar soru açılmadan bırakılır.
+func TestPromptBlocksRemoteInputWhilePending(t *testing.T) {
+	r := newElevRig(t, false)
+	asked, answer := make(chan struct{}), make(chan json.RawMessage)
+	r.user.setConfirm(func(context.Context) (json.RawMessage, error) { close(asked); return <-answer, nil })
+	done := make(chan error, 1)
+	go func() { done <- r.m.ConfirmOnPC(context.Background(), "Başka kumanda") }()
+	<-asked
+	a, p := r.m.cur, r.l.last()
+	r.m.onInput(a, []byte(`{"t":"button","b":"left","down":true}`))
+	_, notifies, _ := p.snapshot()
+	if want := []string{`screen.input {"t":"releaseAll"}`}; !slices.Equal(notifies, want) {
+		t.Fatalf("soru beklerken giriş iletildi: %v", notifies)
+	}
+	if r.owner.touches != 0 {
+		t.Fatal("düşen giriş süreyi uzattı")
+	}
+	answer <- json.RawMessage(`{"approved":true}`)
+	if err := <-done; err != nil {
 		t.Fatal(err)
 	}
-	return r
+	r.m.onInput(a, []byte(`{"t":"move","x":0.5,"y":0.5}`))
+	_, notifies, _ = p.snapshot()
+	if notifies[len(notifies)-1] != `screen.input {"t":"move","x":0.5,"y":0.5}` || r.owner.touches != 1 {
+		t.Fatalf("onaydan sonra giriş gitmedi: %v", notifies)
+	}
 }
 
 func lastIndicator(u *fakeUserHelper) string {
@@ -327,45 +247,24 @@ func lastIndicator(u *fakeUserHelper) string {
 	return ""
 }
 
-// Yönetici bağlantısı: gösterge önce açılır, hemen onay istenir; onaydan sonra gösterge kapanır
-// ve göstergesiz yayın günlüğe yazılır.
-func TestHiddenIndicatorTurnsOffAfterApproval(t *testing.T) {
-	r := hiddenRig(t)
-	waitEvent(t, r.owner, `screen.elevationRequired {"method":"password","reason":"admin_session"}`)
-	if !strings.Contains(lastIndicator(r.user), `"active":true`) {
-		t.Fatalf("gösterge onaydan önce açık olmalı: %v", r.user.snapshot())
+// Yetki bildirimi yayını Elevate dönmeden uydursa da kumandaya tek olay gider.
+func TestElevatedEventSentOnce(t *testing.T) {
+	r := newElevRig(t, false)
+	r.owner.elevate = func(context.Context, *string) error {
+		r.owner.set(true)
+		r.sync(t)
+		return nil
 	}
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
+	if err := r.m.Elevate(context.Background(), r.owner, new(secret)); err != nil {
 		t.Fatal(err)
 	}
-	if got := lastIndicator(r.user); !strings.Contains(got, `"active":false`) {
-		t.Fatalf("gösterge kapanmadı: %v", r.user.snapshot())
+	n := 0
+	for _, e := range r.owner.snapshot() {
+		if e == "screen.elevated {}" {
+			n++
+		}
 	}
-	if !r.m.Active() {
-		t.Fatal("yayın durmamalı")
-	}
-	if !strings.Contains(r.logs.String(), "göstergesiz") {
-		t.Fatalf("günlükte yok: %s", r.logs.String())
-	}
-}
-
-func TestHiddenIndicatorStaysOnWhenNotApproved(t *testing.T) {
-	r := hiddenRig(t)
-	if err := r.m.Elevate(context.Background(), r.owner, pw("yanlış")); err == nil {
-		t.Fatal("hata bekleniyordu")
-	}
-	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
-		t.Fatalf("gösterge kapandı: %v", r.user.snapshot())
-	}
-}
-
-// Normal bağlantıda onay göstergeyi kapatmaz.
-func TestNormalSessionApprovalKeepsIndicator(t *testing.T) {
-	r := newElevRig(t, "password")
-	if err := r.m.Elevate(context.Background(), r.owner, pw(secret)); err != nil {
-		t.Fatal(err)
-	}
-	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
-		t.Fatalf("gösterge kapandı: %v", r.user.snapshot())
+	if n != 1 {
+		t.Fatalf("screen.elevated %d kez gitti", n)
 	}
 }

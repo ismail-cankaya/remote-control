@@ -184,6 +184,16 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       if (stale()) return;
       _session = s;
       _subs.add(s.screenEvents.listen(_onEvent));
+      if (s.info.platform != 'android') {
+        // Süresi dolunca yayın sürer, yönetici denetimi kapanır (ADR-0063).
+        _subs.add(
+          s.elevation.changes.listen((e) {
+            if (ref.mounted && !e.active && state.approved) {
+              state = state.copyWith(approved: false);
+            }
+          }, onError: (Object _) {}),
+        );
+      }
       final offer = await _startWithRetry(
         s,
         monitor: monitor,

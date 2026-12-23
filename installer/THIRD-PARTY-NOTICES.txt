@@ -14,3 +14,6 @@ usbip-win2 0.9.8.1
   Kaynak kod, lisans ve sürüm: https://github.com/vadimgrn/usbip-win2
 
 Paketteki FFmpeg'in lisansı: ffmpeg-LICENSE.txt
+
+Hizmetin içindeki veritabanı: SQLite (kamu malı) ve modernc.org/sqlite (BSD 3-Clause)
+  Kaynak kod ve lisans: https://gitlab.com/cznic/sqlite

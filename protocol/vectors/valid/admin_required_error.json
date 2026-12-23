@@ -1,0 +1,14 @@
+{
+  "description": "işlem Yönetici Modu istiyor",
+  "kind": "error",
+  "message": {
+    "id": 44,
+    "error": {
+      "code": "permission_denied",
+      "message": "Yönetici Modu gerekli",
+      "data": {
+        "reason": "admin_required"
+      }
+    }
+  }
+}

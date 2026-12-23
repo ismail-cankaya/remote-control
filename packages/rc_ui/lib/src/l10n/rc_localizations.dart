@@ -1783,10 +1783,70 @@ abstract class RcLocalizations {
   /// **'Onay ver'**
   String get screenElevate;
 
+  /// Anahtar ve ayar başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu'**
+  String get adminMode;
+
+  /// Kapalıyken cihaz sayfasındaki açıklama
+  ///
+  /// In tr, this message translates to:
+  /// **'Korunan işlemler ve yönetici pencereleri için parolayla açılır'**
+  String get adminModeHint;
+
+  /// Kapalıyken Bu PC'ye erişim sayfasındaki açıklama
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ayarları ve eşleşmeleri değiştirmek için parolayla açılır'**
+  String get adminModeLocalHint;
+
+  /// Kalan süre
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık. İşlem yapmazsanız {n} dk sonra kapanır'**
+  String adminModeMinutesLeft(int n);
+
+  /// Kalan süre, bir dakikadan az
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık. İşlem yapmazsanız {n} sn sonra kapanır'**
+  String adminModeSecondsLeft(int n);
+
+  /// Yayın sırasında süre doldu
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapandı. Yayın sürüyor'**
+  String get adminModeEndedStream;
+
+  /// Ayar
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu süresi'**
+  String get elevationIdle;
+
+  /// Ayar açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem yapılmadan bu süre geçince kapanır'**
+  String get elevationIdleHint;
+
+  /// Süre seçeneği
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dk'**
+  String elevationIdleMinutes(int n);
+
+  /// admin_required hatası
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için Yönetici Modu\'nu açın.'**
+  String get errAdminRequired;
+
   /// Onay penceresi başlığı
   ///
   /// In tr, this message translates to:
-  /// **'Yönetici kontrolü'**
+  /// **'Yönetici Modu'**
   String get elevationTitle;
 
   /// Parola yöntemi açıklaması
