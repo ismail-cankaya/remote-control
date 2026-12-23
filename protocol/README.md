@@ -202,7 +202,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
 - **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
-- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -550,6 +550,34 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Dört kol dolu | `unavailable`, `data: {reason: "limit"}` |
 | Bu bağlantının böyle bir kolu yok | `unavailable`, `data: {reason: "not_active"}` |
 | Çözülemeyen SDP, eksik alan | `invalid_params` |
+
+### 5.17 `call.*` (gelen arama, Android, 2.3.0)
+
+[ADR-0060](../docs/adr/0060-incoming-calls.md). Yalnız Android ajanı; Windows ajanı `unknown_method` döner. Bluetooth'ta da çalışır. Yetenek `call.incoming`: telefonda **Gelen aramaları paylaş** açık ve Android bildirim erişimi verilmişse `available`, değilse `no_permission`. Eski ajan bildirmez; kumanda `unsupported` sayar.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `call.subscribe` | `{on: bool}` | `{calls: [Arama]}` — olaylar bu bağlantıya açılır/kapanır; `on: true` o an çalanları, `on: false` boş liste döner |
+| `call.silence` | `{id}` | `{}` — telefonun zilini arama bitene kadar susturur; zaten susturulduysa da `{}` |
+
+| Olay (yalnız abone bağlantıya) | `data` |
+|---|---|
+| `call.incoming` | `Arama` — aynı `id` güncellemedir (ad sonradan geldi, zil susturuldu) |
+| `call.ended` | `{id}` — yanıtlandı, reddedildi ya da çalmayı bıraktı; hangisi olduğu bildirilmez |
+
+- **`Arama`:** `{id, app, caller, time, silenced}`. `app` ve `caller` ≤ 256 bayt UTF-8 (aşan "…" ile kesilir). `caller` telefonun gösterdiği ad ya da numaradır, boş olabilir. `time` RFC 3339 UTC. `id` ajanın ürettiği rastgele değerdir.
+- **Gönderilmeyenler:** süren görüşme, giden arama, gizli (`VISIBILITY_SECRET`) bildirim ve bildirimi telefonda kapatılmış uygulamaların araması.
+- **Abonelik** bağlantı kapanınca, eşleştirme iptal edilince ve paylaşım kapatılınca biter; paylaşım kapanınca çalan aramalar için `call.ended` gelir. Kumanda `device.capabilitiesChanged` ile `available` görünce yeniden abone olur.
+- Yanıt beklenirken gelen olay yanıttakinden günceldir. Bağlantı kopunca kumanda aramaları kaldırır.
+- 64'ten çok olay birikirse ajan bağlantıyı kapatır.
+- Arayan hiçbir günlüğe, hata iletisine ve diske yazılmaz.
+
+| Durum | Hata |
+|---|---|
+| Telefonda "Gelen aramaları paylaş" kapalı | `permission_denied`, `data: {reason: "calls_not_allowed"}` |
+| Android bildirim erişimi verilmemiş | `permission_denied`, `data: {reason: "notification_access"}` |
+| Arama artık çalmıyor | `conflict`, `data: {reason: "ended"}` |
+| Telefon zili susturmaya izin vermedi | `unavailable`, `data: {reason: "not_silenced"}` |
 
 ## 6. SAS ve Taahhüt Algoritması
 

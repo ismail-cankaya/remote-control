@@ -94,6 +94,7 @@ export 'src/state/bluetooth_link.dart';
 export 'src/state/clipboard_sync.dart';
 export 'src/state/desktop_tray.dart';
 export 'src/state/files_providers.dart';
+export 'src/state/incoming_calls.dart';
 export 'src/state/local_clipboard.dart';
 export 'src/state/network_info.dart';
 export 'src/state/notification_mirror.dart';

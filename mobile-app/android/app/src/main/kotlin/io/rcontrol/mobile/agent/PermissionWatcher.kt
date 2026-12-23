@@ -64,6 +64,7 @@ class PermissionWatcher(private val ctx: Context) {
                 notificationSharing = AgentPrefs(ctx).notificationSharing,
                 notificationAccess = RcNotificationListener.accessGranted(ctx),
                 find = AgentPrefs(ctx).findEnabled,
+                callSharing = AgentPrefs(ctx).callSharing,
             )
         }
 

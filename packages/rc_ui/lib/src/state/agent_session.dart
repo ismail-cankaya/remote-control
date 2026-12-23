@@ -66,6 +66,11 @@ abstract class AgentSession {
   });
   Future<Map<String, Uint8List?>> notificationIcons(List<String> packages);
 
+  // Gelen arama (§5.17)
+  Stream<CallEvent> get callEvents;
+  Future<List<PhoneCall>> subscribeCalls(bool on);
+  Future<void> silenceCall(String id);
+
   // Android ajanı (§5.7, §5.9)
   Future<void> globalAction(GlobalAction a);
 
@@ -231,6 +236,12 @@ class RcAgentSession implements AgentSession {
   @override
   Future<Map<String, Uint8List?>> notificationIcons(List<String> packages) =>
       _pc.notificationIcons(packages);
+  @override
+  Stream<CallEvent> get callEvents => _pc.callEvents;
+  @override
+  Future<List<PhoneCall>> subscribeCalls(bool on) => _pc.subscribeCalls(on);
+  @override
+  Future<void> silenceCall(String id) => _pc.silenceCall(id);
   @override
   Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
   @override

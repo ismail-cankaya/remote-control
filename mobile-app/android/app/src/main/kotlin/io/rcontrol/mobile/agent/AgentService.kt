@@ -55,6 +55,7 @@ class AgentService : Service() {
         super.onCreate()
         instance = this
         if (!PhoneRinger.ringing) PhoneRinger.restoreVolume(this)
+        PhoneCalls.hub(this).refresh() // yarım kalmış susturma geri alınır
     }
 
     @Volatile
@@ -127,6 +128,7 @@ class AgentService : Service() {
                     screenSettings = prefs,
                     notifications = PhoneNotifications.hub(applicationContext),
                     bluetooth = true,
+                    calls = PhoneCalls.hub(applicationContext),
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)

@@ -49,6 +49,8 @@ final _full = AppPrefs(
   presentationMinutes: 20,
   backupFolders: {'pc': r'D:\Yedek'},
   backupVideos: true,
+  callDevices: {'tel'},
+  callsOff: {'tel2'},
 );
 
 class _Reader implements AppPrefsStore {

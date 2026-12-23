@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/app_prefs.dart';
 import '../../state/notification_mirror.dart';
+import '../../state/panel_providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
@@ -23,6 +24,12 @@ class NotificationsPage extends ConsumerWidget {
     final p = pagePadding(context);
     final on = ref.watch(
       appPrefsProvider.select((x) => x.mirrorDevices.contains(deviceId)),
+    );
+    final calls =
+        ref.watch(capabilitiesProvider(deviceId)).value?.of(Cap.callIncoming) ??
+        CapabilityState.unsupported;
+    final callsOn = ref.watch(
+      appPrefsProvider.select((x) => !x.callsOff.contains(deviceId)),
     );
     final s = on ? ref.watch(notificationsProvider(deviceId)) : null;
     final message = switch (s?.status) {
@@ -52,6 +59,23 @@ class NotificationsPage extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (calls != CapabilityState.unsupported)
+                SwitchRow(
+                  title: l10n.callShow,
+                  subtitle: calls == CapabilityState.available
+                      ? l10n.callShowHint
+                      : l10n.callShowNeedsPhone,
+                  value: callsOn,
+                  onChanged: (v) => savePref(
+                    context,
+                    ref,
+                    (x) => x.copyWith(
+                      callsOff: v
+                          ? ({...x.callsOff}..remove(deviceId))
+                          : {...x.callsOff, deviceId},
+                    ),
+                  ),
+                ),
             ],
           ),
           if (message != null)

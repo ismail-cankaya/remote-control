@@ -5862,6 +5862,90 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.'**
   String get screenNoVideo;
+
+  /// Windows uyarısı (ad gizliyken) ve şerit
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelen arama'**
+  String get callTitle;
+
+  /// Windows uyarısının başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelen arama: {caller}'**
+  String callTitleFrom(String caller);
+
+  /// Aramayı gösteren uygulama ve telefon
+  ///
+  /// In tr, this message translates to:
+  /// **'{app} · {device}'**
+  String callDetail(String app, String device);
+
+  /// Telefon ad ya da numara göstermedi
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen arayan'**
+  String get callUnknown;
+
+  /// Telefonun zilini susturan düğme
+  ///
+  /// In tr, this message translates to:
+  /// **'Sustur'**
+  String get callSilence;
+
+  /// Sustur düğmesinin ekran okuyucu metni
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun zilini sustur: {caller}'**
+  String callSilenceLabel(String caller);
+
+  /// Zil susturuldu
+  ///
+  /// In tr, this message translates to:
+  /// **'Zil susturuldu'**
+  String get callSilenced;
+
+  /// call.silence not_silenced
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon zili susturmaya izin vermedi'**
+  String get callSilenceFailed;
+
+  /// Arama şeridini kapatır; telefon çalmayı sürdürür
+  ///
+  /// In tr, this message translates to:
+  /// **'Gizle'**
+  String get callHide;
+
+  /// Bildirimler sayfasındaki anahtar
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelen aramaları bu PC\'de göster'**
+  String get callShow;
+
+  /// callShow açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon çalınca arayan görünür, zil buradan susturulur. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür'**
+  String get callShowHint;
+
+  /// Telefon aramaları paylaşmıyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce telefonda Ayarlar → Bu telefona erişim → Gelen aramaları paylaş açılmalı'**
+  String get callShowNeedsPhone;
+
+  /// Telefondaki anahtar (ADR-0060)
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelen aramaları paylaş'**
+  String get callShare;
+
+  /// callShare açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Arayanın adı eşleşmiş bilgisayarlarda görünür ve zil oradan susturulabilir. Bildirim paylaşımından bağımsızdır'**
+  String get callShareHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'app_models.dart';
+import 'call_models.dart';
 import 'clipboard_models.dart';
 import 'connection.dart';
 import 'errors.dart';
@@ -315,6 +316,20 @@ class PcControl {
     'label': a.label,
     'text': ?text,
   });
+
+  /// Telefonun arama olayları; yalnız [subscribeCalls] sonrası gelir.
+  Stream<CallEvent> get callEvents => _c.events
+      .map((e) => parseCallEvent(e.event, e.data))
+      .where((e) => e != null)
+      .cast<CallEvent>();
+
+  /// Arama olaylarını açar ya da kapatır; o an çalan aramaları döner (Android).
+  Future<List<PhoneCall>> subscribeCalls(bool on) async =>
+      PhoneCall.listFromJson(await _call('call.subscribe', {'on': on}));
+
+  /// Çalan zili susturur. Arama bittiyse `conflict` (`reason: ended`), telefon izin vermediyse
+  /// `unavailable` (`not_silenced`).
+  Future<void> silenceCall(String id) => _call('call.silence', {'id': id});
 
   /// Bildirimi açık olan uygulamaların simgeleri; en çok [maxIconIds].
   Future<Map<String, Uint8List?>> notificationIcons(

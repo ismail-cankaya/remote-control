@@ -19,6 +19,8 @@ data class Permissions(
     val notificationAccess: Boolean = false,
     /** "Telefonumu bul" anahtarı (ADR-0054). */
     val find: Boolean = false,
+    /** "Gelen aramaları paylaş" anahtarı (ADR-0060). */
+    val callSharing: Boolean = false,
 )
 
 /** `android.globalAction` eylemleri; [wire] protokol dizgisi. */

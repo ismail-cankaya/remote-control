@@ -3324,4 +3324,55 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get screenNoVideo =>
       'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.';
+
+  @override
+  String get callTitle => 'Gelen arama';
+
+  @override
+  String callTitleFrom(String caller) {
+    return 'Gelen arama: $caller';
+  }
+
+  @override
+  String callDetail(String app, String device) {
+    return '$app · $device';
+  }
+
+  @override
+  String get callUnknown => 'Bilinmeyen arayan';
+
+  @override
+  String get callSilence => 'Sustur';
+
+  @override
+  String callSilenceLabel(String caller) {
+    return 'Telefonun zilini sustur: $caller';
+  }
+
+  @override
+  String get callSilenced => 'Zil susturuldu';
+
+  @override
+  String get callSilenceFailed => 'Telefon zili susturmaya izin vermedi';
+
+  @override
+  String get callHide => 'Gizle';
+
+  @override
+  String get callShow => 'Gelen aramaları bu PC\'de göster';
+
+  @override
+  String get callShowHint =>
+      'Telefon çalınca arayan görünür, zil buradan susturulur. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür';
+
+  @override
+  String get callShowNeedsPhone =>
+      'Önce telefonda Ayarlar → Bu telefona erişim → Gelen aramaları paylaş açılmalı';
+
+  @override
+  String get callShare => 'Gelen aramaları paylaş';
+
+  @override
+  String get callShareHint =>
+      'Arayanın adı eşleşmiş bilgisayarlarda görünür ve zil oradan susturulabilir. Bildirim paylaşımından bağımsızdır';
 }

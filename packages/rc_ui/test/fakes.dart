@@ -326,6 +326,9 @@ class FakeTray implements DesktopTray {
     required String body,
     required String tag,
   }) async => shown.add((title, body, tag));
+  final cleared = <String>[];
+  @override
+  Future<void> clear(String tag) async => cleared.add(tag);
   @override
   Stream<String> get clicks => clicks_.stream;
   final hidden_ = StreamController<void>.broadcast();
@@ -343,6 +346,17 @@ Capabilities withNotifications(
   CapabilityState s = CapabilityState.available,
 ]) => Capabilities(
   states: {...c.states, Cap.notificationRead: s},
+  sessionActive: c.sessionActive,
+  user: c.user,
+  permissions: c.permissions,
+);
+
+/// Gelen aramaları paylaşan telefon.
+Capabilities withCalls(
+  Capabilities c, [
+  CapabilityState s = CapabilityState.available,
+]) => Capabilities(
+  states: {...c.states, Cap.callIncoming: s},
   sessionActive: c.sessionActive,
   user: c.user,
   permissions: c.permissions,
@@ -467,6 +481,29 @@ class FakeAgentSession implements AgentSession {
   void unpost(String key) {
     phoneNotifications = [...phoneNotifications.where((x) => x.key != key)];
     notificationEvents_.add(NotificationRemoved(key));
+  }
+
+  // Gelen arama
+  var phoneCalls = <PhoneCall>[];
+  final callEvents_ = StreamController<CallEvent>.broadcast();
+  Object? callError;
+
+  /// Verilirse `subscribeCalls` yanıtı bu tamamlanana kadar bekler.
+  Completer<void>? callsGate;
+  @override
+  Stream<CallEvent> get callEvents => callEvents_.stream;
+  @override
+  Future<List<PhoneCall>> subscribeCalls(bool on) async {
+    calls.add('calls:$on');
+    final now = phoneCalls;
+    await callsGate?.future;
+    return on ? now : const [];
+  }
+
+  @override
+  Future<void> silenceCall(String id) async {
+    calls.add('silence:$id');
+    if (callError case final e?) throw e;
   }
 
   @override

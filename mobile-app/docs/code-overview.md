@@ -73,6 +73,14 @@
 - **Kanal:** `agent.notificationSettings`, `agent.setNotificationSharing {enabled}` → `{enabled, access}`; `agent.notificationApps` → `[{package, label, muted}]`; `agent.setNotificationMuted {package, muted}`; erişim `agent.openPermission {name: "notificationAccess"}`.
 - **`lib/notification_settings.dart`:** `NotificationShareRows` (anahtar; açıkken eksik Android erişimi ve uygulama listesi satırı) ve `NotificationAppsScreen` (aranabilir liste, uygulama başına anahtar). Erişim "beş izin" listesinde değildir: yalnız paylaşım açıkken gerekir.
 
+### Gelen arama (2.3.0, ADR-0060)
+
+- **`agent-core/calls`:** `CallNotice` ham bildirim ve ayırma kuralları (`ringing`: çalan arama mı; `stillRinging`: bilinen aramanın güncellemesi hâlâ çalıyor mu). `CallHub` çalan aramaları bellekte tutar, abonelere bildirir, bildirimi kalkanı 1 sn bekler, son arama bitince zili geri verir. `CallRouter` `call.subscribe|silence` (§5.17), her çağrıda izni denetler. Android tarafı `CallPort` arkasındadır.
+- **`PhoneCalls.kt`:** süreç boyunca tek `CallHub`; bildirimi `CallNotice`'e çevirir. `RcNotificationListener` bildirim paylaşımından bağımsız olarak besler.
+- **`CallSilencer.kt`:** sisteme "arama sesini kapat" isteği ve geçici zil kipi. Eski kip `callRingerBefore`/`callRingerSet` ayarlarında durur; süreç ölse de sonraki `refresh`'te döner.
+- **Ayar:** `AgentPrefs.callSharing` (kapalı gelir), kanal `agent.setCallSharing {enabled}`, `agent.notificationSettings` yanıtında `calls`; anahtar `NotificationShareRows`'ta.
+- `CallNotice`, `CallHub` ve hatalar arayanı yazmaz. **Denenmedi (gerçek arama).**
+
 ### QR tarama (`lib/qr_scanner_page.dart`)
 
 - `scanPairingQr(context)` tam ekran `QrScannerPage`'i açar; `mobile_scanner` yalnız QR biçimini arar ve `rcontrol://` ile başlayan **ilk** kodu döndürür (`isPairingQr`); başka QR'lar yok sayılır. Geri tuşu → null.
@@ -277,3 +285,4 @@
 | 2026-12-23 | 1.15.0 | Bluetooth'la eşli bilgisayar listesi (`rc/btinput` `computers`) |
 | 2026-12-23 | 1.15.1 | `rc/bttunnel`: RFCOMM köprüsü (`agent-core/bttunnel/Bridge.kt`, `BluetoothTunnelChannel.kt`) |
 | 2026-12-23 | 1.15.2 | Uyarılar Bluetooth'tan (`AlertWatcher.tunnel`); telefon ajanının Bluetooth dinleyicisi (`agent/BluetoothListener.kt`) ve kısıtlı yerel kapısı (`AgentServer`) |
+| 2026-12-23 | 2.3.0 | Gelen arama: `agent-core/calls`, `PhoneCalls.kt`, `CallSilencer.kt`, **Gelen aramaları paylaş** ayarı |

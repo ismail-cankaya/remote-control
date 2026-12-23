@@ -131,6 +131,14 @@ bool Tray::Notify(const std::wstring& title, const std::wstring& body,
   return true;
 }
 
+void Tray::ClearNotification(const std::string& tag) {
+  if (!added_ || tag.empty() || tag != tag_) return;
+  NOTIFYICONDATAW d = Data();
+  d.uFlags = NIF_INFO;  // boş metin uyarıyı kaldırır
+  ::Shell_NotifyIconW(NIM_MODIFY, &d);
+  tag_.clear();
+}
+
 void Tray::ShowMenu(int x, int y) {
   const HMENU menu = ::CreatePopupMenu();
   if (menu == nullptr) return;

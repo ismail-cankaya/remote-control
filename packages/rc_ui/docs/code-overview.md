@@ -162,6 +162,14 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 - **`notificationMirrorProvider`** `PcShell`'de izlenir: açık telefonları bağlı tutar, `DesktopTray.setActive` ile simgeyi açıp kapatır, uyarıya tıklanınca telefonun **Bildirimler** bölümünü açar.
 - **`NotificationsPage`**: anahtar, açık bildirimler, **Kapat**; anahtar kapalıyken telefondan içerik istenmez. Bölüm `SectionDef.pcOnly` olduğundan telefondaki kumandada görünmez. Ayarlar → Uygulama'da `NotificationSettingsGroup` (içeriği gizle, Windows açılınca başlat).
 
+### Gelen arama (2.3.0, ADR-0060)
+
+Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyorsa gösterilir; telefon başına `AppPrefs.callsOff` ile kapatılır.
+
+- **`incomingCallsProvider(deviceId)`** (`state/incoming_calls.dart`): yetenek `available` olunca abone olur, çalan aramaları tutar, bağlantı kopunca boşaltır. Pencere önde değilse Windows uyarısı çıkarır (arama başına bir kez), arama kalmayınca `DesktopTray.clear` ile kaldırır.
+- **`AppPrefs.callDevices`:** aramaları paylaştığı öğrenilen telefonlar. `backgroundDevicesProvider`'a girer: pencere kapalıyken de bağlı kalınır ve kopunca yeniden denenir. Paylaştığı bilinmeyen telefona yalnız arama için bağlanılmaz (`callDevicesProvider`).
+- **`IncomingCallBar`** (`shell/incoming_call_bar.dart`): `PcShell` kök `Overlay`'e ekler; üstte tam sayfa ya da uzak ekran varken de görünür. **Sustur** ve **Gizle**.
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -256,3 +264,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.15.0 | **Fare ve klavye** bölümü (`RemoteInput`: Wi-Fi ve Bluetooth), listede ulaşılma durumu (`reachable.dart`), ayrı Bluetooth girişi kalktı |
 | 2026-12-23 | 1.15.1 | Önce ağ, yoksa Bluetooth (`state/bluetooth_link.dart`, `AgentSessionNotifier`); Bluetooth'tan ilk eşleşme |
 | 2026-12-23 | 1.15.2 | Elle bağlantı seçimi (`widgets/link_picker.dart`, `AgentSessionNotifier.choose`), bilgisayardan telefona Bluetooth yolu, görüntüsüz yayına açıklama (`noVideo`) |
+| 2026-12-23 | 2.3.0 | Gelen arama: `incoming_calls.dart`, `IncomingCallBar`, `AppPrefs.callDevices`/`callsOff`, `DesktopTray.clear` |

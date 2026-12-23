@@ -14,6 +14,7 @@ import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/app_prefs.dart';
 import '../state/clipboard_sync.dart';
+import '../state/incoming_calls.dart';
 import '../state/notification_mirror.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
@@ -22,6 +23,7 @@ import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/side_item.dart';
 import '../widgets/status_dot.dart';
+import 'incoming_call_bar.dart';
 import 'lazy_stack.dart';
 import 'pairing_host.dart';
 
@@ -42,6 +44,11 @@ class _PcShellState extends ConsumerState<PcShell> {
   var _narrow = false;
   ProviderSubscription<void>? _mirror;
   ProviderSubscription<void>? _clipboard;
+  ProviderSubscription<Object?>? _calls;
+
+  /// Gelen arama şeridi: üstte tam sayfa (ör. uzak ekran) varken de görünür.
+  final _callBar = OverlayEntry(builder: (_) => const IncomingCallBar());
+  var _callBarInserted = false;
 
   @override
   void initState() {
@@ -50,6 +57,12 @@ class _PcShellState extends ConsumerState<PcShell> {
     final container = ProviderScope.containerOf(context, listen: false);
     _mirror = container.listen(notificationMirrorProvider, (_, _) {});
     _clipboard = container.listen(clipboardSyncProvider, (_, _) {});
+    _calls = container.listen(ringingCallsProvider, (_, _) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Overlay.of(context, rootOverlay: true).insert(_callBar);
+      _callBarInserted = true;
+    });
     // Odak nerede olursa olsun çalışır; üstte pencere ya da uzak ekran varken karışmaz.
     HardwareKeyboard.instance.addHandler(_onKey);
   }
@@ -58,6 +71,9 @@ class _PcShellState extends ConsumerState<PcShell> {
   void dispose() {
     _mirror?.close();
     _clipboard?.close();
+    _calls?.close();
+    if (_callBarInserted) _callBar.remove();
+    _callBar.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);
     super.dispose();
   }

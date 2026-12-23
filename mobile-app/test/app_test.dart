@@ -94,7 +94,19 @@ class _Agent implements AgentControl {
   Future<NotificationShareSettings> notificationSettings() async => notify;
   @override
   Future<NotificationShareSettings> setNotificationSharing(bool on) async =>
-      notify = NotificationShareSettings(enabled: on, access: notify.access);
+      notify = NotificationShareSettings(
+        enabled: on,
+        access: notify.access,
+        calls: notify.calls,
+      );
+  @override
+  Future<void> setCallSharing(bool on) async =>
+      notify = NotificationShareSettings(
+        enabled: notify.enabled,
+        access: notify.access,
+        actions: notify.actions,
+        calls: on,
+      );
   @override
   Future<void> setNotificationActions(bool on) async =>
       notify = NotificationShareSettings(
@@ -441,6 +453,24 @@ void main() {
     await t.pumpAndSettle();
     expect(agent.apps.firstWhere((a) => a.label == 'Banka').muted, isTrue);
     expect(tile(t, 'Banka').value, isFalse);
+  });
+
+  testWidgets('gelen arama paylaşımı kapalı gelir, bildirimden bağımsızdır', (
+    t,
+  ) async {
+    final agent = _Agent();
+    await openAccess(t, agent);
+    const title = 'Gelen aramaları paylaş';
+    await t.ensureVisible(find.text(title));
+    await t.pumpAndSettle();
+    expect(tile(t, title).value, isFalse);
+    await t.tap(find.text(title));
+    await t.pumpAndSettle();
+    expect(agent.notify.calls, isTrue);
+    expect(agent.notify.enabled, isFalse);
+    expect(tile(t, title).value, isTrue);
+    expect(find.text('Android bildirim erişimi gerekli'), findsOneWidget);
+    expect(find.text('Bildirimi gönderilen uygulamalar'), findsNothing);
   });
 
   testWidgets('erişilebilirlik kapalıyken otomatik onay devre dışı', (t) async {

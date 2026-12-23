@@ -30,17 +30,20 @@ void main() {
   test('çağrılar kanala gider', () async {
     await tray.setActive(true);
     await tray.notify(title: 'Sohbet', body: 'Selam', tag: 'tel-1');
+    await tray.clear('tel-1');
     expect(await tray.autoStart(), isTrue);
     await tray.setAutoStart(false);
     expect(calls.map((c) => c.$1), [
       'setActive',
       'notify',
+      'clear',
       'autoStart',
       'setAutoStart',
     ]);
     expect(calls[0].$2, {'on': true});
     expect(calls[1].$2, {'title': 'Sohbet', 'body': 'Selam', 'tag': 'tel-1'});
-    expect(calls[3].$2, {'on': false});
+    expect(calls[2].$2, {'tag': 'tel-1'});
+    expect(calls[4].$2, {'on': false});
   });
 
   test('tıklama ve gizlenme akışları', () async {

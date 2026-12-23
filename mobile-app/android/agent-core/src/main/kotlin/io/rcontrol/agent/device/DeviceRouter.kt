@@ -33,6 +33,8 @@ class DeviceRouter(
     private val notify: Boolean = false,
     /** Günlükteki kumanda adı. */
     private val clientName: (ConnectionContext) -> String = { it.clientId ?: "?" },
+    /** Gelen arama kurulu mu (`call.incoming` yeteneği). */
+    private val calls: Boolean = false,
 ) : Router {
     /** `audio.mute` öncesi medya seviyesi. */
     @Volatile
@@ -51,7 +53,7 @@ class DeviceRouter(
                     put("appVersion", JsonPrimitive(id.appVersion))
                 }
             }
-            "device.capabilities" -> capabilitiesResult(platform.permissions(), screen, notify, conn.bluetooth)
+            "device.capabilities" -> capabilitiesResult(platform.permissions(), screen, notify, conn.bluetooth, calls)
             "system.info" -> platform.systemInfo()
             "power.lock" -> globalAction(GlobalAction.LOCK_SCREEN)
             "android.globalAction" -> globalAction(enumParam(p, "action", GlobalAction.entries) { it.wire })
@@ -124,7 +126,7 @@ class DeviceRouter(
     suspend fun broadcastCapabilityChanges(connections: () -> Collection<ConnectionContext>) {
         platform.permissionChanges.collect {
             connections().filter { it.paired }.forEach { c ->
-                val now = capabilitiesResult(platform.permissions(), screen, notify, c.bluetooth)
+                val now = capabilitiesResult(platform.permissions(), screen, notify, c.bluetooth, calls)
                 runCatching { c.send(Event("device.capabilitiesChanged", now)) }
             }
         }

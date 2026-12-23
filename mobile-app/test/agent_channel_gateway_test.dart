@@ -164,6 +164,11 @@ void main() {
     expect((s.enabled, s.access), (false, true));
     expect((await ch.setNotificationSharing(true)).enabled, isTrue);
     expect(calls.last.arguments, {'enabled': true});
+    await ch.setCallSharing(true);
+    expect(calls.last.method, 'agent.setCallSharing');
+    expect(calls.last.arguments, {'enabled': true});
+    expect(NotificationShareSettings.fromJson({'calls': true}).calls, isTrue);
+    expect(s.calls, isFalse);
     final apps = await ch.notificationApps();
     expect(
       [for (final a in apps) (a.package, a.label, a.muted)],

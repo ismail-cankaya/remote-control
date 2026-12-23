@@ -261,6 +261,8 @@ Future<void> confirmRemoveDevice(
         deviceQuality: {...p.deviceQuality}..remove(agent.deviceId),
         pinnedApps: {...p.pinnedApps}..remove(agent.deviceId),
         mirrorDevices: {...p.mirrorDevices}..remove(agent.deviceId),
+        callDevices: {...p.callDevices}..remove(agent.deviceId),
+        callsOff: {...p.callsOff}..remove(agent.deviceId),
       ),
     );
   }

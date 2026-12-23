@@ -1,5 +1,7 @@
 package io.rcontrol.agent
 
+import io.rcontrol.agent.calls.CallHub
+import io.rcontrol.agent.calls.CallRouter
 import io.rcontrol.agent.device.DeviceRouter
 import io.rcontrol.agent.device.Platform
 import io.rcontrol.agent.fs.FsOps
@@ -45,7 +47,7 @@ import kotlin.time.Duration.Companion.hours
  * ve yönetim API'si. Android servisi ve JVM test ajanı aynı kurulumu kullanır; platforma özgü
  * olan yalnız [platform], [key], kökler, [activity] ve ekran yayını ([screen], [gestures],
  * [screenSettings]; [screen] null ise `screen.*` desteklenmez) ve
- * [notifications] (null ise `notification.*` desteklenmez)'dir. Veriler [dataDir]'dedir
+ * [notifications] (null ise `notification.*` desteklenmez) ve [calls] (null ise `call.*` desteklenmez)'dir. Veriler [dataDir]'dedir
  * (`paired.json`, `uploads.json`) ve [dataDir] dosya işlemlerine her zaman yasaktır.
  */
 class AgentCore(
@@ -66,6 +68,7 @@ class AgentCore(
     private val notifications: NotificationHub? = null,
     /** Bluetooth dinleyicisi için yerel ikinci kapı (ADR-0042). */
     bluetooth: Boolean = false,
+    private val calls: CallHub? = null,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -90,11 +93,16 @@ class AgentCore(
         NotificationRouter(
             notifications,
             platform::permissions,
-            ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
+            CallRouter(
+                calls,
+                platform::permissions,
+                ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
+            ),
         ),
         screen = screen != null,
         notify = notifications != null,
         clientName = ::clientName,
+        calls = calls != null,
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
     private val server = AgentServer(
@@ -125,6 +133,7 @@ class AgentCore(
     suspend fun start(): Int {
         store.addRevokeListener { id ->
             notifications?.unsubscribeClient(id)
+            calls?.unsubscribeClient(id)
             server.closeClient(id)
         }
         port = server.start()
@@ -146,6 +155,7 @@ class AgentCore(
         scope = null
         screenScope.coroutineContext.cancelChildren()
         notifications?.unsubscribeAll()
+        calls?.unsubscribeAll()
         runCatching { session.cancel() }
         server.stop()
     }

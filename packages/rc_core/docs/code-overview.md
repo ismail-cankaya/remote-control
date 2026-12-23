@@ -31,6 +31,7 @@
   lib/src/client/app_models.dart   # AppList, AppInfo, WindowInfo, simge ayrıştırma (Faz 10)
   lib/src/client/clipboard_models.dart # ClipboardContent, sınır ve satır sonu (Faz 11)
   lib/src/client/notification_models.dart # PhoneNotification, NotificationEvent (Faz 12)
+  lib/src/client/call_models.dart         # PhoneCall, CallEvent (2.3.0)
   lib/src/client/pc_control.dart   # PcControl: Faz 2 PC metotları + Faz 4 Android metotları
   lib/src/client/fs_client.dart    # FsClient: Faz 3 fs.* metotları
   lib/src/client/fs_models.dart    # FsRoot(s), FsEntry, FsListing, DeleteResult
@@ -113,6 +114,7 @@
 - **Oyun kolu (Faz 13, `gamepad_client.dart`, `gamepad_models.dart`):** `GamepadClient` yalnız sinyalleşme (`status`, `start`, `answer`, `stop`, `stopped`); `PadReport.encode(seq)` ve `PadRumble.tryParse` DataChannel'ın ikili biçimidir (§11), Go ile ortak vektörle sınanır.
 - **Pano (Faz 11, `clipboard_models.dart`):** `watchClipboard()` → `ClipboardMark` (kimlik, yaş) ve `clipboardChanges` (kimlikler) eşitleme içindir (ADR-0043). `clipboard({allowSensitive})` → `ClipboardContent` (`needsConsent`: hassas, metin gelmedi), `setClipboard(text, {sensitive})`. Metin en çok 128 KiB; hata iletisinde ve `toString`'de metin yoktur.
 - **Bildirimler (Faz 12, `notification_models.dart`, §5.14):** önce `subscribeNotifications(true)`, sonra `notifications()`; `notificationEvents` yalnız abonelikten sonra gelir. Bozuk kayıt atlanır; `toString` içerik yazmaz.
+- **Gelen arama (2.3.0, `call_models.dart`, §5.17):** `subscribeCalls(true)` o an çalanları döner, `callEvents` (`CallIncoming`, `CallEnded`) yalnız abonelikten sonra gelir; `silenceCall(id)`. Bozuk kayıt atlanır; `toString` arayanı yazmaz.
 - **Uygulamalar (Faz 10, `app_models.dart`):** `apps({refresh})` → `AppList(apps, ready)` (`ready: false` = PC tarıyor), `appIcons(ids)` (1–24) → kimlik → PNG ya da null, `launchApp(id)`, `windows()` → `WindowInfo`, `activateWindow(id)`, `closeWindow(id)`. Bozuk kayıt ya da simge yalnız kendini düşürür; `AppSource` tanınmayan kaynakta `other`.
 - Birlikte çalışma testi `rc-testagent` ile yetenekleri (yardımcı yok → `no_session`), gerçek sistem bilgisini, işlem listesini, ajan sürecinin korunmasını ve dry-run kapatma/iptali doğrular.
 
@@ -190,3 +192,4 @@
 | 2026-12-23 | 1.15.0 | `PcControl.sendInput`, `input.send` yeteneği |
 | 2026-12-23 | 1.15.1 | `PairedAgent.bluetoothAddress`, `connectPaired(bluetoothPort)`, `CapabilityState.needsNetwork` |
 | 2026-12-23 | 1.15.2 | Değişiklik yok |
+| 2026-12-23 | 2.3.0 | `call_models.dart`; `PcControl.callEvents`, `subscribeCalls`, `silenceCall`; `Cap.callIncoming` |

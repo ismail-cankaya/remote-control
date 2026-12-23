@@ -79,6 +79,8 @@ abstract final class Cap {
   // Bildirim yansıtma (Faz 12, §5.14; yalnız Android).
   static const notificationRead = 'notification.read';
   static const gamepadControl = 'gamepad.control';
+  static const callIncoming =
+      'call.incoming'; // gelen arama (2.3, yalnız Android)
 }
 
 enum CapabilityState {

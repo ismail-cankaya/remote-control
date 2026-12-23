@@ -54,8 +54,12 @@ class NotificationShareSettings {
     required this.enabled,
     required this.access,
     this.actions = false,
+    this.calls = false,
   });
   final bool enabled;
+
+  /// "Gelen aramaları paylaş" (ADR-0060); [enabled]'dan bağımsızdır.
+  final bool calls;
 
   /// Bilgisayardan yanıta izin (ADR-0051).
   final bool actions;
@@ -68,6 +72,7 @@ class NotificationShareSettings {
         enabled: j['enabled'] == true,
         access: j['access'] == true,
         actions: j['actions'] == true,
+        calls: j['calls'] == true,
       );
 }
 
@@ -111,6 +116,7 @@ abstract class AgentControl {
   Future<NotificationShareSettings> notificationSettings();
   Future<NotificationShareSettings> setNotificationSharing(bool enabled);
   Future<void> setNotificationActions(bool enabled);
+  Future<void> setCallSharing(bool enabled);
   Future<List<NotificationApp>> notificationApps();
   Future<void> setNotificationMuted(String package, bool muted);
   Stream<void> get statusChanged;
@@ -244,6 +250,10 @@ class AgentChannel implements AgentControl {
   @override
   Future<void> setNotificationActions(bool enabled) =>
       _json('agent.setNotificationActions', {'enabled': enabled});
+
+  @override
+  Future<void> setCallSharing(bool enabled) =>
+      _json('agent.setCallSharing', {'enabled': enabled});
 
   @override
   Future<List<NotificationApp>> notificationApps() async {

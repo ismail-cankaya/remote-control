@@ -290,6 +290,20 @@ Bilmeniz gerekenler:
 - Müzik ve sürüyor bildirimleri, sessiz bildirimler ve doğrulama kodları uyarı çıkarmayabilir ya da eksik görünebilir; Android bazı içerikleri kendisi gizler.
 - PC açık olduğu sürece bağlantı da açık kalır ve telefonun derin uykuya geçmesini engeller; pil belirgin biçimde daha hızlı bitebilir.
 
+### Gelen arama
+
+Telefonunuz çalınca arayanı bilgisayarda görebilir, zili oradan susturabilirsiniz. Kapalı gelir ve bildirim paylaşımından bağımsızdır.
+
+1. **Telefonda:** **Ayarlar → Bu telefona erişim → Gelen aramaları paylaş**'ı açın. Bildirim erişimi verilmemişse aynı yerdeki **Ver**'e basın. Rehber, arama kaydı ve telefon izni istenmez.
+2. **PC'de** telefonun sayfasını bir kez açın; PC aramaların paylaşıldığını o zaman öğrenir. Bu PC'de istemiyorsanız **Bildirimler** bölümünde **Gelen aramaları bu PC'de göster**'i kapatın.
+
+- Telefon çalınca pencerenin üstünde arayan ve **Sustur** görünür. Pencere önde değilse Windows uyarısı da çıkar; uyarıya tıklayınca pencere açılır. **Gizle** (✕) yalnız şeridi kapatır, telefon çalmayı sürdürür.
+- **Sustur** telefonu arama bitene kadar sessize alır, sonra eski zil ayarı geri gelir. Uygulamaya **Rahatsız Etmeyin** erişimi vermediyseniz telefon titreyebilir.
+- Aramayı bilgisayardan yanıtlayamaz ya da reddedemezsiniz.
+- Arayanın adı, telefonun ekranda gösterdiği kadardır ve paylaşım açıkken bunu isteyen bütün eşleşmiş bilgisayarlara gider. WhatsApp gibi uygulamaların aramaları da görünür. **Bildirimi gönderilen uygulamalar** listesinden kapattığınız uygulamanın araması gitmez.
+- Uygulama arayanı kaydetmez. Windows uyarısında ad yazmasını istemiyorsanız **Uyarıda içeriği gizle**'yi açın.
+- Aramaları göstermek için PC telefona bağlı kalır; pencereyi kapatınca uygulama saatin yanında çalışır ve telefonun pili daha hızlı bitebilir.
+
 ## 14. Oyun kolu (telefondan)
 
 Telefonu PC'deki oyunlar için kol olarak kullanabilirsiniz. Oyun onu Xbox 360 kolu olarak görür; görüntü PC'nin kendi ekranındadır.
