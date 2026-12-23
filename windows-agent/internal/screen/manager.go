@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/pion/webrtc/v4"
@@ -71,6 +72,10 @@ type UserHelper interface {
 type Owner interface {
 	Name() string
 	SendEvent(name string, data any)
+	// Yönetici Modu (ADR-0063): açar, açık mı, kumandadan gerçek giriş geldi.
+	Elevate(ctx context.Context, password *string) error
+	Elevated() bool
+	Touch()
 }
 
 // ManagerDeps, yöneticinin bağımlılıklarıdır. Sıfır süreler varsayılan alır.
@@ -91,11 +96,7 @@ type ManagerDeps struct {
 	CallTimeout   time.Duration // screen.configure (10 sn)
 	AnswerTimeout time.Duration // teklif sonrası bağlantı kurulma sınırı (15 sn; sahipsiz yayın en geç bu kadar yaşar)
 
-	// Yönetici kontrolü onayı (elevation.go).
-	Verifier      Verifier
-	ConsoleUser   func(sessionID uint32) (string, error) // "ALAN\\kullanıcı"
-	PromptTimeout time.Duration                          // PC'de soru (60 sn)
-	Now           func() time.Time
+	PromptTimeout time.Duration // PC'de onay sorusu (60 sn)
 }
 
 // StartResult, screen.start sonucudur.
@@ -128,13 +129,11 @@ type active struct {
 	monitor   int
 	quality   capture.Quality
 	connected bool
-	approved  bool // yönetici kontrolü onaylı (yalnız bu yayın)
+	approved  bool // yönetici kontrolü yardımcıya uygulandı
 	// hideIndicator: "yönetici olarak bağlan" — onaydan sonra gösterge kapanır (ADR-0029).
 	hideIndicator bool
-	elevating     bool
-	// prompting: PC'de onay sorusu açık. Soru izlenen masaüstündedir; kumandanın girişi
-	// iletilmez, yoksa kumanda kendi isteğine "Evet" diyebilirdi.
-	prompting bool
+
+	elevMu sync.Mutex // SyncElevation sıraya girer; mu'dan önce alınır
 }
 
 // Manager, tek ekran yayınını yönetir.
@@ -149,7 +148,9 @@ type Manager struct {
 	startOwner   Owner
 	startAborted bool
 
-	lock lockout // parola denemeleri (yayınlar arası)
+	// prompts: PC'de açık onay sorusu. Soru izlenen masaüstündedir; kumandanın girişi
+	// iletilmez, yoksa kumanda kendi isteğine "Evet" diyebilirdi.
+	prompts atomic.Int32
 
 	beforePublish func() // test kancası: yayın m.cur'a yazılmadan hemen önce
 }
@@ -275,7 +276,9 @@ func (m *Manager) Start(ctx context.Context, owner Owner, monitor int, q capture
 	m.cur = a
 	m.mu.Unlock()
 	go a.stream.Pump(l.Media)
-	if hideIndicator {
+	if owner.Elevated() { // Yönetici Modu zaten açık: parola sorulmaz
+		m.syncLater()
+	} else if hideIndicator {
 		owner.SendEvent("screen.elevationRequired", map[string]string{"reason": "admin_session", "method": m.elevationMethod()})
 	}
 	go func() {
@@ -434,7 +437,9 @@ func (m *Manager) stopActive(a *active, reason string) {
 
 	_ = a.stream.Close()
 	m.shutdownHelper(a)
+	a.elevMu.Lock() // süren SyncElevation göstergeyi bundan sonra açmasın
 	m.indicator(false, a.owner.Name())
+	a.elevMu.Unlock()
 	m.d.Log.Info("ekran yayını durdu", "reason", reason)
 	if reason != "connection" {
 		a.owner.SendEvent("screen.stopped", map[string]string{"reason": reason})
@@ -470,11 +475,12 @@ func (m *Manager) onInput(a *active, b []byte) {
 	if _, ok := input.Parse(b); !ok {
 		return // geçersiz giriş mesajı sessizce düşer (§10)
 	}
-	a.mu.Lock() // soru açılırken (prompting) araya giriş sızmasın
+	a.mu.Lock() // soru açılırken araya giriş sızmasın
 	defer a.mu.Unlock()
-	if a.prompting {
+	if m.prompts.Load() > 0 {
 		return
 	}
+	a.owner.Touch()
 	if err := a.l.Control.Notify("screen.input", json.RawMessage(b)); err != nil {
 		m.d.Log.Debug("giriş iletilemedi", "err", err)
 	}
@@ -502,6 +508,10 @@ func (m *Manager) onHelperEvent(a *active, name string, data json.RawMessage) {
 	case "desktopChanged":
 		a.owner.SendEvent("screen.desktopChanged", data)
 	case "elevationRequired":
+		if a.owner.Elevated() {
+			m.syncLater()
+			return
+		}
 		var d map[string]any
 		if json.Unmarshal(data, &d) != nil || d == nil {
 			d = map[string]any{}

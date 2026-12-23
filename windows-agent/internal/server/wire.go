@@ -54,3 +54,11 @@ func (w *wire) sendEvent(name string, data any) {
 	}
 	w.write(protocol.Message{Kind: protocol.KindEvent, Event: name, Data: b})
 }
+
+func (w *wire) reply(id int64, v any, e *rpcError) {
+	if e != nil {
+		w.sendError(id, e)
+		return
+	}
+	w.sendResult(id, v)
+}

@@ -58,7 +58,7 @@ func (a *adminEnv) dialAdmin(token string) (*client, error) {
 		return nil, err
 	}
 	a.t.Cleanup(func() { c.CloseNow() })
-	return &client{t: a.t, c: c}, nil
+	return (&client{t: a.t, c: c}).elevate(), nil
 }
 
 type authErr struct{}
@@ -227,7 +227,14 @@ func TestAdminUnknownMethod(t *testing.T) {
 	}
 }
 
+func (f *fakeSettings) ElevationIdleMinutes() int { return max(f.idle, 10) }
+func (f *fakeSettings) SetElevationIdleMinutes(n int) error {
+	f.idle = n
+	return nil
+}
+
 type fakeSettings struct {
+	idle   int
 	method string
 	hidden bool
 	sas    bool

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 )
 
@@ -24,11 +25,16 @@ const (
 // ValidElevationMethod yöntem adını denetler.
 func ValidElevationMethod(m string) bool { return m == ElevationPassword || m == ElevationPrompt }
 
+// ValidElevationIdle, Yönetici Modu'nun seçilebilen boşta kalma dakikalarıdır (ADR-0063).
+func ValidElevationIdle(n int) bool { return slices.Contains([]int{5, 10, 15, 30, 60}, n) }
+
 // Config, ajanın ayarlarıdır. Dosyada olmayan alan varsayılanını alır.
 type Config struct {
 	Port            int    `json:"port"`
 	AdminPort       int    `json:"adminPort"`
 	ElevationMethod string `json:"elevationMethod"`
+	// ElevationIdleMinutes: Yönetici Modu bu kadar dakika dokunulmazsa kapanır.
+	ElevationIdleMinutes int `json:"elevationIdleMinutes"`
 	// AllowHiddenIndicator: yönetici onaylı ("yönetici olarak bağlan") yayında "ekran izleniyor"
 	// göstergesi gizlenebilir (ADR-0029). Varsayılan kapalı; yalnız PC'den değişir.
 	AllowHiddenIndicator bool `json:"allowHiddenIndicator"`
@@ -50,7 +56,7 @@ type Config struct {
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
 func Load(path string) (Config, error) {
-	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, AllowClipboard: true, AllowBluetooth: true}
+	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, ElevationIdleMinutes: 10, AllowClipboard: true, AllowBluetooth: true}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return c, nil
@@ -68,6 +74,9 @@ func Load(path string) (Config, error) {
 	}
 	if !ValidElevationMethod(c.ElevationMethod) {
 		return Config{}, fmt.Errorf("config.json: geçersiz elevationMethod %q", c.ElevationMethod)
+	}
+	if !ValidElevationIdle(c.ElevationIdleMinutes) {
+		return Config{}, fmt.Errorf("config.json: geçersiz elevationIdleMinutes %d", c.ElevationIdleMinutes)
 	}
 	if c.Port == c.AdminPort {
 		return Config{}, fmt.Errorf("config.json: port ve adminPort aynı olamaz (%d)", c.Port)
@@ -87,6 +96,7 @@ type Settings struct {
 	clip   bool
 	audio  bool
 	bt     bool
+	idle   int
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -96,7 +106,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth, idle: c.ElevationIdleMinutes}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -117,6 +127,27 @@ func (s *Settings) SetElevationMethod(m string) error {
 		return err
 	}
 	s.method = m
+	return nil
+}
+
+// ElevationIdleMinutes, Yönetici Modu'nun boşta kalma süresidir.
+func (s *Settings) ElevationIdleMinutes() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.idle
+}
+
+// SetElevationIdleMinutes süreyi kaydeder; geçersiz değer dosyaya dokunmaz.
+func (s *Settings) SetElevationIdleMinutes(n int) error {
+	if !ValidElevationIdle(n) {
+		return fmt.Errorf("geçersiz elevationIdleMinutes %d", n)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.writeField("elevationIdleMinutes", n); err != nil {
+		return err
+	}
+	s.idle = n
 	return nil
 }
 

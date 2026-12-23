@@ -529,5 +529,7 @@ func (h *Helper) setApproved(v bool) {
 	}
 	if h.secure {
 		h.stopCaptureLocked()
+		h.secureNotified = false // yetki yayın sürerken bitti: kumandaya yeniden bildirilir
+		h.ensureCaptureLocked()
 	}
 }

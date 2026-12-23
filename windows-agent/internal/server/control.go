@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"time"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/fsops"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
@@ -74,6 +75,9 @@ type ControlDeps struct {
 	// Faz 5: ekran yayını (screen.*). nil ya da FFmpeg yoksa screen.view/control "unsupported".
 	Screen ScreenService
 
+	// Authz, Yönetici Modu'dur (ADR-0063); nil → yönetici isteyen hiçbir iş yapılmaz.
+	Authz *authz.Manager
+
 	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
 	Gamepad GamepadService
 }
@@ -85,6 +89,8 @@ type ControlServer struct {
 	// capsDirty: yetenekler ayarla değişti, yayılacak.
 	capsDirty chan struct{}
 	clip      clipState
+	// localElevation, yerel kanaldaki yetki değişimini iletir (NewAdminServer bağlar).
+	localElevation func(id string, data map[string]any)
 }
 
 // NewControlServer, varsayılanları doldurarak sunucuyu kurar.
@@ -101,7 +107,11 @@ func NewControlServer(d ControlDeps) *ControlServer {
 	if d.Log == nil {
 		d.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	return &ControlServer{d: d, reg: newRegistry(), capsDirty: make(chan struct{}, 1)}
+	s := &ControlServer{d: d, reg: newRegistry(), capsDirty: make(chan struct{}, 1)}
+	if d.Authz != nil {
+		d.Authz.SetChanged(s.elevationChanged)
+	}
+	return s
 }
 
 // Handler, /ws ve (varsa) /files/ yollarını sunar.
@@ -122,6 +132,9 @@ func (s *ControlServer) Handler() http.Handler {
 
 // CloseClient, iptal edilen kumandanın açık bağlantılarını kapatır.
 func (s *ControlServer) CloseClient(clientID string) {
+	if s.d.Authz != nil {
+		s.d.Authz.Revoke(remotePrefix + clientID)
+	}
 	if s.d.Gamepad != nil {
 		// Karşı tarafın kapanışı beklenmeden: iptal edilen kumanda oyunu yönetmeyi sürdürmesin.
 		s.d.Gamepad.RevokeClient(clientID)

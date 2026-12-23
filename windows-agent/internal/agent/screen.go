@@ -45,8 +45,6 @@ func newScreenManager(helperExe string, sess *session.Manager, settings *config.
 		AllowHiddenIndicator: settings.AllowHiddenIndicator,
 		AllowSas:             settings.AllowSas,
 		SendSas:              sas.Send,
-		Verifier:             screen.LogonVerifier{},
-		ConsoleUser:          screen.ConsoleUser,
 		Log:                  log,
 	})
 }

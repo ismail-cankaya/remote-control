@@ -90,6 +90,17 @@ func realMain() int {
 		}
 		fmt.Println("Günlükler kopyalandı:", target)
 		return 0
+	case cmdApproval:
+		dir, err := paths.DataDir()
+		if err == nil {
+			err = setApproval(filepath.Join(dir, "config.json"), os.Args[2])
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Onay yöntemi değiştirilemedi (yönetici olarak çalıştırın):", err)
+			return 1
+		}
+		fmt.Println("Onay yöntemi kaydedildi. Hizmet yeniden başlayınca geçerli olur.")
+		return 0
 	case cmdPadInstall:
 		return installGamepadDriver()
 	case cmdPadStatus:
@@ -100,6 +111,16 @@ func realMain() int {
 		return runService(true)
 	}
 	return 2
+}
+
+// setApproval, yerel kanala girilemediğinde (Windows parolası yok) onay yöntemini değiştirir.
+// Dosyayı yalnız SYSTEM ve yöneticiler yazabilir.
+func setApproval(path, method string) error {
+	s, err := config.OpenSettings(path)
+	if err != nil {
+		return err
+	}
+	return s.SetElevationMethod(method)
 }
 
 // exitCode, install/uninstall hatasının çıkış kodudur; kurulum paketi bunlara göre davranır

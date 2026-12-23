@@ -3,7 +3,6 @@ package screen
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"log/slog"
 	"sync"
@@ -15,10 +14,7 @@ import (
 // Sahte ekran yardımcısı: yalnız rc-testagent --screen-fake (birlikte çalışma testleri) içindir.
 // Gerçek Stream ile sentetik H.264 NAL döngüsü yayınlar; SYSTEM, FFmpeg ve giriş yoktur.
 
-// FakePassword, sahte doğrulayıcının kabul ettiği paroladır.
-const FakePassword = "test-parola"
-
-// NewFakeManager sahte başlatıcı, doğrulayıcı ve kullanıcı yardımcısıyla yönetici kurar.
+// NewFakeManager sahte başlatıcı ve kullanıcı yardımcısıyla yönetici kurar.
 func NewFakeManager(method func() string, log *slog.Logger) *Manager {
 	return NewManager(ManagerDeps{
 		Launcher:        devLauncher{},
@@ -26,19 +22,8 @@ func NewFakeManager(method func() string, log *slog.Logger) *Manager {
 		ConsoleSession:  func() (uint32, bool) { return 1, true },
 		UserHelper:      func() UserHelper { return devUser{} },
 		ElevationMethod: method,
-		Verifier:        devVerifier{},
-		ConsoleUser:     func(uint32) (string, error) { return `TEST\kullanıcı`, nil },
 		Log:             log,
 	})
-}
-
-type devVerifier struct{}
-
-func (devVerifier) Verify(_, password string) error {
-	if password != FakePassword {
-		return errors.New("parola yanlış")
-	}
-	return nil
 }
 
 // devUser: gösterge yok, soru hep onaylanır.

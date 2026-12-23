@@ -3,6 +3,8 @@ package main
 import (
 	"errors"
 	"fmt"
+
+	"remotecontrol/windows-agent/internal/config"
 )
 
 // command, rc-service komut satırı alt komutudur.
@@ -17,6 +19,7 @@ const (
 	cmdExportLogs command = "export-logs"
 	cmdPadInstall command = "install-gamepad-driver"
 	cmdPadStatus  command = "gamepad-driver-status"
+	cmdApproval   command = "approval"
 )
 
 const usage = `kullanım: rc-service <komut>
@@ -32,6 +35,9 @@ komutlar:
               oyun kolu sürücüsünü indirir, denetler ve kurar (yönetici gerekir)
   gamepad-driver-status
               oyun kolu sürücüsünün durumunu JSON olarak yazdırır
+  approval password|prompt
+              Yönetici Modu'nun onay yöntemini değiştirir (yönetici gerekir);
+              Windows parolası olmayan hesap için: prompt
   version     sürümü yazdırır`
 
 // parseCommand, komut satırı argümanlarından (program adı hariç) komutu çıkarır.
@@ -54,6 +60,11 @@ func parseCommand(args []string) (command, error) {
 		return cmdPadInstall, nil
 	case "gamepad-driver-status":
 		return cmdPadStatus, nil
+	case "approval":
+		if len(args) != 2 || !config.ValidElevationMethod(args[1]) {
+			return "", errors.New(usage)
+		}
+		return cmdApproval, nil
 	case "version", "--version", "-version":
 		return cmdVersion, nil
 	}

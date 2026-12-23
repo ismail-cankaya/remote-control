@@ -11,6 +11,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -68,6 +69,9 @@ func (s *ControlServer) serveConn(w http.ResponseWriter, r *http.Request, blueto
 		c.releaseInput()
 		if clientID != "" {
 			s.reg.remove(clientID, c)
+			if s.d.Authz != nil {
+				s.d.Authz.Disconnected(remotePrefix + clientID)
+			}
 		}
 		ws.CloseNow()
 	}()
@@ -118,11 +122,12 @@ func (c *conn) handle(typ websocket.MessageType, data []byte) bool {
 		return false
 	}
 
-	if msg.Method == "pairing.confirm" {
-		c.startConfirm(msg.ID)
+	level := remotePolicy[msg.Method] // tek kapı: listede olmayan çalışmaz
+	if level == authz.Unlisted {
+		c.sendError(msg.ID, unknownMethod(msg.Method))
 		return true
 	}
-	if isPCMethod(msg.Method) {
+	if level >= authz.Paired {
 		if err := c.requirePaired(); err != nil {
 			c.sendError(msg.ID, err)
 			return true
@@ -131,7 +136,11 @@ func (c *conn) handle(typ websocket.MessageType, data []byte) bool {
 			c.sendError(msg.ID, errTransport())
 			return true
 		}
-		c.startPC(msg)
+		c.startPC(msg, level)
+		return true
+	}
+	if msg.Method == "pairing.confirm" {
+		c.startConfirm(msg.ID)
 		return true
 	}
 	result, rerr := c.dispatch(msg)
@@ -153,18 +162,17 @@ func (c *conn) dispatch(msg protocol.Message) (any, *rpcError) {
 		return c.begin(msg.Params)
 	case "pairing.reveal":
 		return c.reveal(msg.Params)
-	case "device.info":
-		if err := c.requirePaired(); err != nil {
-			return nil, err
-		}
-		res := map[string]any{
-			"deviceId": c.s.d.ID.DeviceID, "deviceName": c.s.d.ID.DeviceName, "platform": "windows",
-			"osVersion": c.s.d.OSVersion, "appVersion": c.s.d.AppVersion,
-		}
-		c.linkInfo(res)
-		return res, nil
 	}
-	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+	return nil, unknownMethod(msg.Method)
+}
+
+func (c *conn) deviceInfo() map[string]any {
+	res := map[string]any{
+		"deviceId": c.s.d.ID.DeviceID, "deviceName": c.s.d.ID.DeviceName, "platform": "windows",
+		"osVersion": c.s.d.OSVersion, "appVersion": c.s.d.AppVersion,
+	}
+	c.linkInfo(res)
+	return res
 }
 
 func (c *conn) requirePaired() *rpcError {
@@ -223,8 +231,20 @@ func (c *conn) hello(raw json.RawMessage) (any, *rpcError) {
 
 func (c *conn) markPaired(clientID string) {
 	c.mu.Lock()
+	old := c.clientID
 	c.clientID = clientID
 	c.mu.Unlock()
+	if old != clientID {
+		if old != "" {
+			c.s.reg.remove(old, c)
+		}
+		if m := c.s.d.Authz; m != nil {
+			m.Connected(remotePrefix + clientID)
+			if old != "" {
+				m.Disconnected(remotePrefix + old)
+			}
+		}
+	}
 	c.s.reg.add(clientID, c)
 	if c.s.d.Contact != nil {
 		c.s.d.Contact(clientID, c.remote)

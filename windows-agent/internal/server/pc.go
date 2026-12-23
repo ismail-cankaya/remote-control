@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 	"unicode/utf8"
 
 	"remotecontrol/windows-agent/internal/alerts"
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/clipboard"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
@@ -21,25 +23,6 @@ const maxPCConcurrent = 8
 
 // activeWindowTimeout, system.info'da yardımcıdan pencere başlığı bekleme sınırıdır.
 const activeWindowTimeout = time.Second
-
-var pcMethodSet = map[string]bool{
-	"device.capabilities": true,
-	"power.shutdown":      true, "power.restart": true, "power.cancel": true, "power.state": true,
-	"power.sleep": true, "power.hibernate": true, "power.logoff": true, "power.lock": true,
-	"system.info":  true,
-	"process.list": true, "process.kill": true, "process.watch": true,
-	"app.list": true, "app.icons": true, "app.launch": true,
-	"window.list": true, "window.activate": true, "window.close": true,
-	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true, "clipboard.image": true, "clipboard.setImage": true,
-	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
-	"media.get": true, "media.control": true, "media.art": true,
-	"input.keys": true, "input.send": true, "pointer.move": true, "pointer.hide": true,
-	"fs.roots": true, "fs.list": true, "fs.search": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
-	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
-	"gamepad.status": true, "gamepad.start": true, "gamepad.answer": true, "gamepad.stop": true,
-}
-
-func isPCMethod(m string) bool { return pcMethodSet[m] }
 
 const (
 	capAvailable    = "available"
@@ -90,8 +73,9 @@ func (s *ControlServer) capabilities() map[string]any {
 		"capabilities": map[string]string{
 			"power.shutdown": pw, "power.restart": pw, "power.sleep": pw, "power.hibernate": hib,
 			"power.logoff": sess, "power.lock": sess,
-			"system.info":  avail(s.d.SysInfo != nil),
-			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
+			"admin.elevation": avail(s.d.Authz != nil),
+			"system.info":     avail(s.d.SysInfo != nil),
+			"process.list":    avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"process.watch": avail(s.d.Jobs != nil),
 			"audio.volume":  sess, "audio.media": sess, "audio.stream": stream,
 			"media.nowPlaying": sess,
@@ -149,7 +133,7 @@ func (s *ControlServer) clipboardAllowed() bool {
 }
 
 // startPC, Faz 2 isteğini okuma döngüsünü bloklamadan işler.
-func (c *conn) startPC(msg protocol.Message) {
+func (c *conn) startPC(msg protocol.Message, level authz.Level) {
 	select {
 	case c.pcSem <- struct{}{}:
 	case <-c.ctx.Done():
@@ -157,7 +141,14 @@ func (c *conn) startPC(msg protocol.Message) {
 	}
 	go func() {
 		defer func() { <-c.pcSem }()
-		res, err := c.dispatchPC(msg)
+		run := func() (any, *rpcError) { return c.dispatchPC(msg) }
+		var res any
+		var err *rpcError
+		if level == authz.Admin {
+			res, err = guard(c.ctx, c.s.d.Authz, c.subject(), msg.Method, run)
+		} else {
+			res, err = run()
+		}
 		if err != nil {
 			c.sendError(msg.ID, err)
 			return
@@ -249,7 +240,12 @@ func (c *conn) helperCall(ctx context.Context, method string, params any) (json.
 
 func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	d := c.s.d
+	if strings.HasPrefix(msg.Method, "elevation.") {
+		return elevation(c.ctx, d.Authz, c.subject(), msg.Method, msg.Params)
+	}
 	switch msg.Method {
+	case "device.info":
+		return c.deviceInfo(), nil
 	case "device.capabilities":
 		return c.capabilities(), nil
 	case "power.shutdown", "power.restart":
@@ -389,6 +385,9 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	case "input.send":
 		return c.sendInput(msg)
 	case "app.launch", "window.close", "input.keys":
+		if msg.Method == "input.keys" && c.s.prompting() {
+			return nil, unavailableReason("Bilgisayarda onay sorusu açık", "prompting")
+		}
 		res, err := c.helperCall(c.ctx, msg.Method, msg.Params)
 		if err == nil {
 			c.s.logAppAction(msg, c.requesterName())
@@ -405,7 +404,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	case "gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop":
 		return c.dispatchGamepad(msg)
 	}
-	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+	return nil, unknownMethod(msg.Method)
 }
 
 // clipboard izni denetler ve yardımcıya iletir. Günlüğe yalnız yön ve uzunluk yazılır.

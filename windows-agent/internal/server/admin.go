@@ -7,15 +7,20 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/automation"
+	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -54,13 +59,16 @@ type SettingsStore interface {
 	SetAllowAudio(v bool) error
 	AllowBluetooth() bool
 	SetAllowBluetooth(v bool) error
+	ElevationIdleMinutes() int
+	SetElevationIdleMinutes(n int) error
 }
 
 // AdminServer, yalnız 127.0.0.1'e bağlanması gereken yönetim kanalıdır.
 type AdminServer struct {
 	d     AdminDeps
 	mu    sync.Mutex
-	conns map[*wire]struct{}
+	conns map[*localConn]struct{}
+	next  atomic.Int64 // bağlantı numarası (Yönetici Modu)
 }
 
 // NewAdminServer: dinleyiciyi loopback'e bağlamak çağıranın sorumluluğudur (agent.Run).
@@ -68,7 +76,9 @@ func NewAdminServer(d AdminDeps) *AdminServer {
 	if d.Log == nil {
 		d.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
 	}
-	return &AdminServer{d: d, conns: map[*wire]struct{}{}}
+	a := &AdminServer{d: d, conns: map[*localConn]struct{}{}}
+	d.Control.localElevation = a.elevationChanged
+	return a
 }
 
 // Handler, /admin yolunu sunar; Bearer token yoksa/yanlışsa yükseltmeden önce 401.
@@ -86,13 +96,7 @@ func (a *AdminServer) Run(ctx context.Context) {
 			return
 		case ev := <-a.d.Pairing.Events():
 			name, data := eventPayload(ev)
-			a.mu.Lock()
-			targets := make([]*wire, 0, len(a.conns))
-			for w := range a.conns {
-				targets = append(targets, w)
-			}
-			a.mu.Unlock()
-			for _, w := range targets {
+			for _, w := range a.targets() {
 				w.sendEvent(name, data)
 			}
 		}
@@ -103,15 +107,15 @@ func (a *AdminServer) Run(ctx context.Context) {
 // bildirir. İçerik gitmez: uygulama kendi oturumunun panosunu okur, başka bir Windows
 // kullanıcısının uygulaması metni göremez.
 func (a *AdminServer) ClipboardChanged(kind string) {
-	a.mu.Lock()
-	targets := make([]*wire, 0, len(a.conns))
-	for w := range a.conns {
-		targets = append(targets, w)
-	}
-	a.mu.Unlock()
-	for _, w := range targets {
+	for _, w := range a.targets() {
 		w.sendEvent("admin.clipboard.changed", map[string]any{"kind": kind})
 	}
+}
+
+func (a *AdminServer) targets() []*localConn {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return slices.Collect(maps.Keys(a.conns))
 }
 
 func eventPayload(ev pairing.Event) (string, map[string]any) {
@@ -140,7 +144,13 @@ func (a *AdminServer) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	defer ws.CloseNow()
 	ws.SetReadLimit(protocol.MaxMessageBytes)
-	wr := &wire{ws: ws, ctx: r.Context(), log: a.d.Log}
+	ctx, cancel := context.WithCancel(r.Context())
+	defer cancel()
+	wr := a.newLocalConn(&wire{ws: ws, ctx: ctx, log: a.d.Log})
+	if m := a.d.Control.d.Authz; m != nil {
+		m.Connected(wr.subject.ID)
+		defer m.Disconnected(wr.subject.ID)
+	}
 	a.mu.Lock()
 	a.conns[wr] = struct{}{}
 	a.mu.Unlock()
@@ -150,7 +160,7 @@ func (a *AdminServer) serve(w http.ResponseWriter, r *http.Request) {
 		a.mu.Unlock()
 	}()
 	for {
-		typ, data, err := ws.Read(r.Context())
+		typ, data, err := ws.Read(ctx)
 		if err != nil {
 			return
 		}
@@ -166,16 +176,34 @@ func (a *AdminServer) serve(w http.ResponseWriter, r *http.Request) {
 		if msg.Kind != protocol.KindRequest {
 			continue
 		}
-		res, rerr := a.dispatch(msg)
-		if rerr != nil {
-			wr.sendError(msg.ID, rerr)
+		if msg.Method == "elevation.begin" { // PC'deki soru yanıtlanana kadar öteki istekler sürsün
+			go func() {
+				res, rerr := a.dispatch(ctx, wr, msg)
+				wr.reply(msg.ID, res, rerr)
+			}()
 			continue
 		}
-		wr.sendResult(msg.ID, res)
+		res, rerr := a.dispatch(ctx, wr, msg)
+		wr.reply(msg.ID, res, rerr)
 	}
 }
 
-func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
+// dispatch isteği seviyesine göre geçirir; listede olmayan çalışmaz.
+func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.Message) (any, *rpcError) {
+	m := a.d.Control.d.Authz
+	switch localPolicy[msg.Method] {
+	case authz.Paired:
+		if strings.HasPrefix(msg.Method, "elevation.") {
+			return elevation(ctx, m, c.subject, msg.Method, msg.Params)
+		}
+		return a.run(msg)
+	case authz.Admin:
+		return guard(ctx, m, c.subject, msg.Method, func() (any, *rpcError) { return a.run(msg) })
+	}
+	return nil, unknownMethod(msg.Method)
+}
+
+func (a *AdminServer) run(msg protocol.Message) (any, *rpcError) {
 	switch msg.Method {
 	case "admin.pairing.start":
 		return a.start()
@@ -208,15 +236,26 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 				AllowClipboard       *bool   `json:"allowClipboard"`
 				AllowAudio           *bool   `json:"allowAudio"`
 				AllowBluetooth       *bool   `json:"allowBluetooth"`
+				ElevationIdleMinutes *int    `json:"elevationIdleMinutes"`
 			}
 			if err := decodeParams(msg.Params, &p); err != nil {
 				return nil, err
 			}
-			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil && p.AllowClipboard == nil && p.AllowAudio == nil && p.AllowBluetooth == nil {
-				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio ya da allowBluetooth gerekli")
+			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil && p.AllowClipboard == nil && p.AllowAudio == nil && p.AllowBluetooth == nil && p.ElevationIdleMinutes == nil {
+				return nil, newErr(protocol.CodeInvalidParams, "en az bir ayar gerekli")
 			}
 			if p.ElevationMethod != nil && *p.ElevationMethod != "password" && *p.ElevationMethod != "prompt" {
 				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod password ya da prompt olmalı")
+			}
+			if n := p.ElevationIdleMinutes; n != nil {
+				if !config.ValidElevationIdle(*n) {
+					return nil, newErr(protocol.CodeInvalidParams, "elevationIdleMinutes 5, 10, 15, 30 ya da 60 olmalı")
+				}
+				if err := a.d.Settings.SetElevationIdleMinutes(*n); err != nil {
+					a.d.Log.Error("ayar kaydedilemedi", "err", err)
+					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+				}
+				a.d.Log.Info("Yönetici Modu boşta kalma süresi değişti", "minutes", *n)
 			}
 			if p.ElevationMethod != nil {
 				if err := a.d.Settings.SetElevationMethod(*p.ElevationMethod); err != nil {
@@ -272,6 +311,7 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 			"allowClipboard":       a.d.Settings.AllowClipboard(),
 			"allowAudio":           a.d.Settings.AllowAudio(),
 			"allowBluetooth":       a.d.Settings.AllowBluetooth(),
+			"elevationIdleMinutes": a.d.Settings.ElevationIdleMinutes(),
 			"deviceId":             a.d.ID.DeviceID,
 			"port":                 a.d.Port,
 			"appVersion":           version.Version,
@@ -319,7 +359,7 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 	case "admin.automations.list", "admin.automations.save", "admin.automations.remove", "admin.automations.history":
 		return a.automations(msg)
 	}
-	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+	return nil, unknownMethod(msg.Method)
 }
 
 func (a *AdminServer) automations(msg protocol.Message) (any, *rpcError) {
