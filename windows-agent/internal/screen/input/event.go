@@ -18,6 +18,7 @@ const MaxText = 64
 // Olay türleri (`t`).
 const (
 	TypeMove       = "move"
+	TypeMoveBy     = "moveBy"
 	TypeButton     = "button"
 	TypeWheel      = "wheel"
 	TypeKey        = "key"
@@ -31,7 +32,7 @@ type Event struct {
 	X, Y   float64 // move: 0–1 (sıkıştırılmış)
 	B      string  // button: left|right|middle|back|forward
 	Down   bool    // button, key
-	DX, DY int     // wheel
+	DX, DY int     // wheel, moveBy (piksel)
 	Code   string  // key: W3C KeyboardEvent.code (Keys'te var)
 	S      string  // text
 }
@@ -64,7 +65,7 @@ func Parse(b []byte) (Event, bool) {
 		default:
 			return Event{}, false
 		}
-	case TypeWheel:
+	case TypeWheel, TypeMoveBy:
 		if !integer(m["dx"], &e.DX) || !integer(m["dy"], &e.DY) {
 			return Event{}, false
 		}

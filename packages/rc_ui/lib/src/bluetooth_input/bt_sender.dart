@@ -4,13 +4,13 @@ import 'dart:typed_data';
 import 'package:rc_core/rc_core.dart';
 
 import '../screen/input/input_event.dart';
-import 'bt_touchpad.dart';
 import 'hid_reports.dart';
 import 'key_layouts.dart';
+import 'remote_input.dart';
 
 /// Raporları sırayla ve aralıklı gönderir. Bekleyen fare hareketleri birleşir, düğme değişimi
 /// hiç atlanmaz. Metin hiçbir yere yazılmaz.
-class BtSender implements BtMouse {
+class BtSender implements RemoteInput {
   BtSender(this._send, {required this.onStuck});
 
   /// Android yığını dolunca raporu sessizce atabilir: aralık bunu önler.
@@ -48,6 +48,7 @@ class BtSender implements BtMouse {
   }
 
   /// Bekleyenleri atar ve her şeyi bırakır.
+  @override
   void releaseAll() {
     _reset();
     for (final id in HidId.all) {
@@ -61,7 +62,7 @@ class BtSender implements BtMouse {
     _Item(HidId.keyboard, keyboardReport(_mods | mods, [..._keys, ?key])),
   );
 
-  /// Özel tuş ya da değiştirici (W3C kodu).
+  @override
   void key(String code, bool down) {
     if (kHidModifiers[code] case final bit?) {
       _mods = down ? _mods | bit : _mods & ~bit;
@@ -81,7 +82,10 @@ class BtSender implements BtMouse {
     _keyboard();
   }
 
-  /// Metni yazar; düzende olmayan karakterleri atlar ve döndürür.
+  @override
+  bool get usesLayout => true;
+
+  @override
   Set<String> type(BtKeyLayout layout, String text) {
     final missing = <String>{};
     for (final r in text.replaceAll('\r\n', '\n').runes) {

@@ -64,6 +64,7 @@ abstract final class Cap {
   static const screenControl = 'screen.control';
   // Uygulamalar (Faz 10, §5.11–5.12).
   static const inputKeys = 'input.keys'; // kısayol paneli (1.5)
+  static const inputSend = 'input.send'; // fare ve klavye (1.15)
   static const processWatch = 'process.watch'; // biten iş (1.9.1)
   static const alertsWatch = 'alerts.watch'; // uyarılar (1.9)
   static const backupPhotos = 'backup.photos'; // fotoğraf yedeği (1.8)

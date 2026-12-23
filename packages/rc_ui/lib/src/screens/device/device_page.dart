@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../../bluetooth_input/bt_device.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
@@ -10,6 +11,7 @@ import '../../state/panel_providers.dart';
 import '../../state/providers.dart';
 import '../../state/reconnect.dart';
 import '../../widgets/page_frame.dart';
+import '../../widgets/rc_box.dart';
 import '../../widgets/status_dot.dart';
 import '../error_text.dart';
 import '../panel/android_controls_section.dart';
@@ -20,10 +22,12 @@ import '../panel/power_section.dart';
 import '../settings/device_settings.dart';
 import 'apps_section.dart';
 import 'gamepad_page.dart';
+import 'input_tabs.dart';
 import 'pc_audio_box.dart';
 import 'notifications_page.dart';
 import 'photo_backup_page.dart';
 import 'presentation_page.dart';
+import 'remote_input_page.dart';
 import 'shortcuts_page.dart';
 
 /// Seçili cihaz: bağlantı bu sayfa durdukça açıktır. İçerik `navProvider.section`'a göredir;
@@ -136,6 +140,12 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           onRetry: () =>
               ref.read(agentSessionProvider(_id).notifier).reconnect(),
           onRemove: () => confirmRemoveDevice(context, ref, agent),
+          bluetooth:
+              ref.watch(btInputDeviceProvider) != null &&
+                  agent.platform != 'android' &&
+                  error is! RcPinMismatchException
+              ? BluetoothFallback(deviceId: _id)
+              : null,
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -177,6 +187,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     return switch (section) {
       DeviceSection.overview => const SizedBox.shrink(),
       DeviceSection.screen => ScreenTab(deviceId: _id),
+      DeviceSection.input => RemoteInputPage(deviceId: _id),
       DeviceSection.apps => AppsSection(
         deviceId: _id,
         caps: caps,
@@ -274,13 +285,52 @@ class _ReconnectBanner extends StatelessWidget {
   }
 }
 
+/// Wi-Fi'den ulaşılamayan bilgisayarda Bluetooth'tan çalışanlar.
+class BluetoothFallback extends StatelessWidget {
+  const BluetoothFallback({super.key, required this.deviceId});
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return RcBox(
+      icon: Icons.bluetooth,
+      title: l10n.btFallback,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 8),
+          Text(l10n.btFallbackHint),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              UseBluetoothButton(deviceId: deviceId, label: l10n.sectionInput),
+              UseBluetoothButton(
+                deviceId: deviceId,
+                label: l10n.sectionGamepad,
+                tab: InputTab.pad,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ErrorView extends StatelessWidget {
   const _ErrorView({
     required this.message,
     required this.canRetry,
     required this.onRetry,
     required this.onRemove,
+    this.bluetooth,
   });
+
+  /// Ağ olmadan çalışanlar.
+  final Widget? bluetooth;
   final String message;
   final bool canRetry;
   final VoidCallback onRetry;
@@ -310,6 +360,7 @@ class _ErrorView extends StatelessWidget {
                 onPressed: onRemove,
                 child: Text(l10n.removeDevice),
               ),
+            if (bluetooth case final b?) ...[const SizedBox(height: 32), b],
           ],
         ),
       ),

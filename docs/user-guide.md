@@ -2,7 +2,7 @@
 
 Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı ekran ve fare/klavye), PC'den Android telefonu (dosyalar, ses, ekran) ya da başka bir Windows PC'yi yönetirsiniz. Cihazlar birbirine **doğrudan** bağlanır: aracı sunucu yoktur. Evde aynı ağda, dışarıdan ise kendi VPN'inizle (Tailscale önerilir) çalışır.
 
-İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici) · [Arayüz ve Ayarlar](#10-arayüz-ve-ayarlar) · [Oyun kolu](#14-oyun-kolu-telefondan) · [Bluetooth ile kumanda](#15-bluetooth-ile-kumanda-telefondan)
+İçindekiler: [PC kurulumu](#1-pc-kurulumu) · [Telefon kurulumu](#2-telefon-kurulumu) · [Eşleştirme](#3-eşleştirme) · [Evde ve dışarıda kullanım](#4-evde-ve-dışarıda-kullanım) · [Bir PC'den başka PC'yi kontrol](#5-bir-pcden-başka-pcyi-kontrol) · [Güncelleme](#6-güncelleme) · [Kaldırma](#7-kaldırma) · [Sorun giderme](#8-sorun-giderme) · [APK imza anahtarı](#9-apk-imza-anahtarı-geliştirici) · [Arayüz ve Ayarlar](#10-arayüz-ve-ayarlar) · [Oyun kolu](#14-oyun-kolu-telefondan) · [Fare, klavye ve Bluetooth](#15-fare-klavye-ve-bluetooth-telefondan)
 
 ---
 
@@ -34,7 +34,7 @@ Kurulum Windows güvenlik duvarına gelen bağlantı kuralını **yalnız Özel 
 | Tüm dosyalara erişim | PC'den telefondaki dosyaları gezme, indirme, yükleme | Dosya özelliği için |
 | Rahatsız Etmeyin erişimi | Zil kipini PC'den sessize alma | Yalnız o özellik için |
 | Erişilebilirlik hizmeti | Geri, Ana ekran, Son uygulamalar, kilitleme; ekran kaydı onayını otomatik verme | Yalnız o özellikler için |
-| Yakındaki cihazlar (Bluetooth) | Telefonu Bluetooth klavye, fare ve kol yapma ([bölüm 15](#15-bluetooth-ile-kumanda-telefondan)); sayfa ilk açılınca sorulur, bu listede yoktur | Yalnız o özellik için |
+| Yakındaki cihazlar (Bluetooth) | Telefonu Bluetooth klavye, fare ve kol yapma ([bölüm 15](#15-fare-klavye-ve-bluetooth-telefondan)); sayfa ilk açılınca sorulur, bu listede yoktur | Yalnız o özellik için |
 
 Erişilebilirlik hizmeti ekran içeriğini okumaz; yalnız sistem tuşlarına basar.
 
@@ -213,6 +213,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 
 **Kural geçmişi** son çalışan kuralları ve yapılamayanların nedenini gösterir. Telefona da haber gelsin isterseniz telefonda bilgisayarın ayarlarındaki uyarılardan **Otomasyon çalışınca** anahtarını açın.
 
+- **Cihazlar listesinde** her bilgisayarın altında ona şu an nasıl ulaşıldığı yazar: **Wi-Fi ile bağlı**, **Wi-Fi** (ulaşılıyor), **Wi-Fi'de yok, Bluetooth'la eşli** ya da **Ulaşılamıyor**.
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 
@@ -341,21 +342,25 @@ Kurulanlar: [usbip-win2](https://github.com/vadimgrn/usbip-win2) 0.9.8.1 (sürü
 
 > ⚠️ **Çevrim içi oyunlar:** bazı oyunların hile koruması sanal kolları reddeder ya da hesaba yaptırım uygulayabilir. Remote Control sanal kolu gizlemez. Emin değilseniz çevrim içi oyunlarda kullanmayın.
 
-## 15. Bluetooth ile kumanda (telefondan)
+## 15. Fare, klavye ve Bluetooth (telefondan)
 
-Telefon, bilgisayara sıradan bir Bluetooth klavye, fare ve oyun kolu gibi bağlanır. Wi-Fi ya da bilgisayarda Remote Control kurulu olması gerekmez.
+Bilgisayarın sayfasındaki **Fare ve klavye** bölümü telefonu dokunmatik yüzey ve klavye yapar; ekran yayını açmak gerekmez. Wi-Fi'den bağlıyken ek ayar istemez ve yazdığınız her karakter gider.
+
+**Bilgisayara Wi-Fi'den ulaşılamıyorsa** Cihazlar listesinde ve bilgisayarın sayfasında **Fare ve klavye** ile **Oyun kolu** Bluetooth'tan açılır. Bunun için bilgisayarın aşağıdaki gibi bir kez eklenmiş olması gerekir. O zaman telefon bilgisayara sıradan bir Bluetooth klavye, fare ve oyun kolu gibi bağlanır; bilgisayarda Remote Control kurulu olmasa da çalışır.
+
+**Çalışmıyor mu?** Windows, Wi-Fi'den gelen fare ve klavyeyi kilit ekranında ve yönetici olarak açılan pencerelerde kabul etmez. Bluetooth oralarda da çalışır.
 
 > Samsung Galaxy A34 (Android 16) ve Windows 11 ile denendi. Bazı telefonlarda üretici bu Bluetooth özelliğini kapatır; o zaman sayfada "Bu telefon Bluetooth klavye olamıyor" yazar ve uygulama bunu açamaz.
 
 ### Bilgisayarı ekleme (bir kez)
 
 1. Bilgisayar telefonla daha önce eşlendiyse eşlemeyi **iki tarafta da** silin.
-2. Telefonda **Cihazlar → Bluetooth ile kumanda**'yı açın, "Yakındaki cihazlar" iznini verin.
+2. Telefonda **Cihazlar → + → Yalnız Bluetooth ile ekle**'yi açın, "Yakındaki cihazlar" iznini verin.
 3. **Telefonu görünür yap**'a basın ve eşleme bitene kadar **bu sayfada kalın**. Telefon klavye olduğunu yalnız bu sayfa açıkken duyurur; Windows da bunu yalnız eşleme sırasında öğrenir. Telefonun Bluetooth ayarından eşlerseniz bağlanamaz.
 4. Windows'ta **Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth** yolundan telefonu seçin. Kod iki ekranda aynıysa iki tarafta da onaylayın.
 5. Telefon "… bağlandı" diye sorarsa **Evet, kullan**'a basın; sormazsa listeden bilgisayarı seçin.
 
-Sonraki açılışlarda **… bilgisayarına bağlan** düğmesi yeter.
+Sonraki açılışlarda bilgisayar Cihazlar listesindedir; seçince kendiliğinden bağlanılır.
 
 **"Bilgisayar telefonu klavye olarak tanımıyor"** yazıyorsa bilgisayar açık ve yakındadır, ama eşleme sayfa kapalıyken yapılmıştır. Eşlemeyi iki tarafta da silip yukarıdaki adımları yineleyin.
 

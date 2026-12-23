@@ -310,6 +310,20 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - Oturum yardımcısında çalışır (oturum yoksa `unavailable`), öndeki pencereye gider. Yönetici olarak çalışan pencereye Windows iletmez ve bunu bildirmez; Ctrl+Alt+Delete gönderilemez.
 - Ajan günlüğüne yalnız gönderildiği yazılır, hangi tuşlar olduğu yazılmaz.
 
+### 5.7c `input.send` (fare ve klavye, Windows, 1.15.0)
+
+[ADR-0056](../docs/adr/0056-remote-mouse-and-keyboard.md). `input.send` yeteneği; açık oturum gerekir.
+
+| Metot | Parametre | Sonuç |
+|---|---|---|
+| `input.send` | `{events: [<§10 olayı>]}`, en çok 64 | `{}` |
+
+- §10'daki `button`, `wheel`, `key`, `text`, `releaseAll` ve göreli `{t: "moveBy", dx, dy}` (tamsayı piksel; Windows fare hızı uygulanır). `move` kabul edilmez. Bir olay geçersizse hiçbiri uygulanmaz → `invalid_params`.
+- Kumanda bir istek bitmeden ötekini göndermez; sıra böyle korunur.
+- Basılı tuş ya da düğme varken 3 sn istek gelmezse ya da bağlantı kapanırsa hepsi bırakılır. Boş `events` haber vermeye yeter.
+- Windows girişi reddederse (kilit ekranı, yönetici onayı) → `unavailable`, `data: {reason: "input_blocked"}`. Yönetici olarak çalışan pencere girişi sessizce atar.
+- Ajan günlüğüne bağlantı başına bir kez kullanıldığı yazılır; olaylar yazılmaz.
+
 ### 5.7b `pointer.*` (sunum işaretçisi, Windows, 1.7.1)
 
 [ADR-0048](../docs/adr/0048-presentation-remote.md). `pointer.show` yeteneği; açık oturum gerekir.

@@ -18,6 +18,7 @@ final _pcCaps = Capabilities(
     Cap.clipboardRead: CapabilityState.available,
     Cap.clipboardWrite: CapabilityState.available,
     Cap.gamepadControl: CapabilityState.available,
+    Cap.inputSend: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',
@@ -157,7 +158,14 @@ Future<NavNotifier> pumpShell(
         localClipboardProvider.overrideWithValue(FakeLocalClipboard()),
         padDeviceProvider.overrideWithValue(FakePadDevice()),
         gamepadPeerFactoryProvider.overrideWithValue(FakeGamepadPeer.new),
-        if (phone) btInputDeviceProvider.overrideWithValue(FakeBtInputDevice()),
+        if (phone)
+          btInputDeviceProvider.overrideWithValue(
+            FakeBtInputDevice()
+              ..paired = const [
+                BtHost('DD', 'Salon PC', computer: true),
+                BtHost('EE', 'OFIS', computer: true),
+              ],
+          ),
         filePrefsStoreProvider.overrideWithValue(FakeFilePrefs()),
         localAddressesProvider.overrideWith((ref) async => ['192.168.1.20']),
         adminGatewayProvider.overrideWith(
@@ -230,6 +238,8 @@ FakeBtInputDevice btDeviceOf(WidgetTester t) =>
 class _Gateway extends FakeGateway {
   _Gateway(this.byId);
   final Map<String, FakeAgentSession Function()> byId;
+  @override
+  Future<bool> reachable(PairedAgent a) async => byId.containsKey(a.deviceId);
   @override
   Future<AgentSession> open(PairedAgent a) async =>
       byId[a.deviceId]?.call() ??

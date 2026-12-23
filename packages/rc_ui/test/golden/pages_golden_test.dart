@@ -59,12 +59,22 @@ void main() {
           await shot('notifications');
         }
         if (phone) {
+          nav.openDevice('pc', section: DeviceSection.input);
+          await shot('input');
           nav.openDevice('pc', section: DeviceSection.gamepad);
           await shot('gamepad');
           nav.closeDevice();
           final bt = btDeviceOf(t)..emit(btStates['hazır']!);
           await settle(t);
-          await t.tap(find.text('Bluetooth ile kumanda'));
+          unawaited(
+            t
+                .state<NavigatorState>(find.byType(Navigator).first)
+                .push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const BluetoothInputPage(),
+                  ),
+                ),
+          );
           await shot('bluetooth');
           bt.emit(btStates['bağlı']!);
           await shot('bluetooth_mouse');

@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../bluetooth_input/bt_device.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../version.dart';
 import 'agent_discovery.dart';
 import 'agent_gateway.dart';
 import 'app_prefs.dart';
 import 'paired_agent_store.dart';
+import 'reachable.dart';
 
 /// Kumandanın platformu, sürümü ve varsayılan adı (uygulama geçersiz kılabilir).
 class ClientDescription {
@@ -278,11 +280,44 @@ final openSessionsProvider =
 
 /// Cihazın ağ durumu. [notSeen] "kapalı" demek değildir: VPN'de mDNS çalışmaz. [unknown]: ağda
 /// arama kapalı.
-enum Presence { connected, onNetwork, notSeen, unknown }
+enum Presence {
+  connected,
+  onNetwork,
+  notSeen,
+  unknown,
 
-final presenceProvider = Provider.family<Presence, String>((ref, deviceId) {
+  /// Yoklama sürüyor.
+  searching,
+
+  /// Bilinen adreslerinin hiçbirinden yanıt yok.
+  unreachable,
+
+  /// Wi-Fi'den ulaşılamıyor ama telefonla Bluetooth'tan eşli.
+  bluetoothPaired;
+
+  bool get online => this == connected || this == onNetwork;
+}
+
+final presenceProvider = Provider.autoDispose.family<Presence, String>((
+  ref,
+  deviceId,
+) {
   if (ref.watch(openSessionsProvider.select((m) => m.containsKey(deviceId)))) {
     return Presence.connected;
+  }
+  if (ref.watch(probedProvider(deviceId))) {
+    switch (ref.watch(reachableProvider(deviceId)).value) {
+      case true:
+        return Presence.onNetwork;
+      case null:
+        return Presence.searching;
+      case false:
+        final name = ref.watch(pairedAgentProvider(deviceId))?.name ?? '';
+        final hosts = ref.watch(btComputersProvider).value ?? const [];
+        return btComputerNamed(name, hosts) == null
+            ? Presence.unreachable
+            : Presence.bluetoothPaired;
+    }
   }
   if (!ref.watch(appPrefsProvider.select((p) => p.discovery))) {
     return Presence.unknown;

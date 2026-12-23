@@ -2131,6 +2131,42 @@ abstract class RcLocalizations {
   /// **'Durum bilinmiyor'**
   String get presenceUnknown;
 
+  /// Cihaz durumu, telefonda
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi ile bağlı'**
+  String get presenceWifiConnected;
+
+  /// Cihaz durumu, telefonda
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi'**
+  String get presenceWifi;
+
+  /// Cihaz durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Aranıyor…'**
+  String get presenceSearching;
+
+  /// Cihaz durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Ulaşılamıyor'**
+  String get presenceUnreachable;
+
+  /// Cihaz durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth'**
+  String get presenceBluetooth;
+
+  /// Cihaz durumu
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi\'de yok, Bluetooth\'la eşli'**
+  String get presenceBluetoothPaired;
+
   /// Ayarlar
   ///
   /// In tr, this message translates to:
@@ -4159,11 +4195,77 @@ abstract class RcLocalizations {
   /// **'Bluetooth ile kumanda'**
   String get btTitle;
 
-  /// Bluetooth ile kumanda
+  /// Cihaz ekle
   ///
   /// In tr, this message translates to:
-  /// **'Telefonu klavye, fare ve kol olarak kullanın'**
-  String get btEntryHint;
+  /// **'Yalnız Bluetooth ile ekle'**
+  String get btAddEntry;
+
+  /// Cihaz ekle
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ ya da bilgisayarda uygulama gerekmez; fare, klavye ve oyun kolu çalışır'**
+  String get btAddEntryHint;
+
+  /// Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız Bluetooth\'la eşli bilgisayarlar'**
+  String get btOnlySection;
+
+  /// Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth · fare, klavye ve oyun kolu'**
+  String get btOnlyHint;
+
+  /// Bilgisayara ulaşılamıyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth ile kullanın'**
+  String get btFallback;
+
+  /// Bilgisayara ulaşılamıyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar yakındaysa fare, klavye ve oyun kolu Wi-Fi olmadan da çalışır.'**
+  String get btFallbackHint;
+
+  /// Fare ve klavye
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth ile kullan'**
+  String get useBluetooth;
+
+  /// Fare ve klavye
+  ///
+  /// In tr, this message translates to:
+  /// **'Fare ve klavye'**
+  String get sectionInput;
+
+  /// Fare ve klavye
+  ///
+  /// In tr, this message translates to:
+  /// **'Dokunmatik yüzey ve yazı'**
+  String get overviewInput;
+
+  /// Fare ve klavye
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows girişi kabul etmedi. Kilit ekranında ve yönetici onayı sorusunda bu yol çalışmaz.'**
+  String get inputBlocked;
+
+  /// Fare ve klavye
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışmıyor mu?'**
+  String get inputNotWorking;
+
+  /// Fare ve klavye
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit ekranında ve yönetici olarak açılan pencerelerde Windows bu yolu kabul etmez. Telefon Bluetooth\'tan bağlanınca oralarda da çalışır.'**
+  String get inputNetHint;
 
   /// Bluetooth ile kumanda
   ///

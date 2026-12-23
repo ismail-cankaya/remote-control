@@ -167,7 +167,7 @@ void main() {
       inCard('Eski kayıt', find.byIcon(Icons.devices_other)),
       findsOneWidget,
     );
-    expect(inCard('Ofis PC', find.text('Ağda görünüyor')), findsOneWidget);
+    expect(inCard('Ofis PC', find.text('Wi-Fi')), findsOneWidget);
     expect(inCard('Telefon', find.text('Ağda görünmüyor')), findsOneWidget);
     expect(find.byType(PopupMenuButton<void>), findsNothing);
     expect(find.byTooltip('Cihaz ekle'), findsOneWidget);

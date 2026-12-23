@@ -2,11 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../bluetooth_input/bt_device.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/agent_gateway.dart';
 import '../state/providers.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/rc_box.dart';
+import '../widgets/settings_group.dart';
+import 'bluetooth_input_page.dart';
 import 'error_text.dart';
 import 'sas_dialog.dart';
 
@@ -136,7 +139,25 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
             alignment: AlignmentDirectional.topStart,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
-              child: RcBox(child: _fields(l10n)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  RcBox(child: _fields(l10n)),
+                  if (ref.watch(btInputDeviceProvider) != null) ...[
+                    const SizedBox(height: 20),
+                    SettingsGroup(
+                      children: [
+                        NavRow(
+                          icon: Icons.bluetooth,
+                          title: l10n.btAddEntry,
+                          subtitle: l10n.btAddEntryHint,
+                          onTap: () => openBluetoothInput(context),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ),

@@ -180,19 +180,22 @@ Capabilities withApps(Capabilities c, {bool session = true}) => Capabilities(
 );
 
 /// [session] false ise oturum gerektirenler no_session; [except] unsupported.
-Capabilities caps({bool session = true, Set<String> except = const {}}) =>
-    Capabilities(
-      states: {
-        for (final c in allCaps)
-          c: except.contains(c)
-              ? CapabilityState.unsupported
-              : (!session && sessionCaps.contains(c))
-              ? CapabilityState.noSession
-              : CapabilityState.available,
-      },
-      sessionActive: session,
-      user: session ? 'İsmail' : null,
-    );
+Capabilities caps({
+  bool session = true,
+  Set<String> except = const {},
+  Set<String> extra = const {},
+}) => Capabilities(
+  states: {
+    for (final c in {...allCaps, ...extra})
+      c: except.contains(c)
+          ? CapabilityState.unsupported
+          : (!session && sessionCaps.contains(c))
+          ? CapabilityState.noSession
+          : CapabilityState.available,
+  },
+  sessionActive: session,
+  user: session ? 'İsmail' : null,
+);
 
 SystemInfo sampleSys({
   BatteryInfo? battery,
@@ -830,6 +833,14 @@ class FakeAgentSession implements AgentSession {
   Future<void> mediaKey(MediaKey key) => _act('media:${key.name}');
   @override
   Future<void> sendKeys(List<String> codes) => _act('keys:${codes.join('+')}');
+  final inputs = <Map<String, Object?>>[];
+  Object? inputError;
+  @override
+  Future<void> sendInput(List<Map<String, Object?>> events) async {
+    if (inputError case final e?) throw e;
+    inputs.addAll(events);
+  }
+
   @override
   Future<void> movePointer(double x, double y) =>
       _act('pointer:${x.toStringAsFixed(2)},${y.toStringAsFixed(2)}');
@@ -1062,6 +1073,11 @@ class FakeBtInputDevice implements BtInputDevice {
     yield* _ctl.stream;
   }
 
+  /// Null: izin yok ya da Bluetooth kapalı.
+  List<BtHost>? paired = const [];
+  @override
+  Future<List<BtHost>?> computers() async => paired;
+
   @override
   Future<void> open({String? host}) async => calls.add('open $host');
   @override
@@ -1175,6 +1191,11 @@ class FakeGateway implements AgentGateway {
 
   FakeAgentSession get session =>
       sessions[(openCalls - 1).clamp(0, sessions.length - 1)];
+
+  /// Yoklamanın sonucu.
+  bool up = true;
+  @override
+  Future<bool> reachable(PairedAgent a) async => up;
 
   @override
   Future<AgentSession> open(PairedAgent a) async {

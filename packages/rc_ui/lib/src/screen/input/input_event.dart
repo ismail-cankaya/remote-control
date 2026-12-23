@@ -18,6 +18,14 @@ final class InputMove extends InputEvent {
   Map<String, Object?> toJson() => {'t': 'move', 'x': x, 'y': y};
 }
 
+/// Göreli hareket, piksel; yalnız `input.send` ile (Windows).
+final class InputMoveBy extends InputEvent {
+  const InputMoveBy(this.dx, this.dy);
+  final int dx, dy;
+  @override
+  Map<String, Object?> toJson() => {'t': 'moveBy', 'dx': dx, 'dy': dy};
+}
+
 final class InputButton extends InputEvent {
   const InputButton(this.button, this.down);
   final PcButton button;

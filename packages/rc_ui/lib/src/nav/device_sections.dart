@@ -7,6 +7,7 @@ import '../l10n/rc_localizations.dart';
 enum DeviceSection {
   overview,
   screen,
+  input,
   apps,
   shortcuts,
   presentation,
@@ -58,6 +59,14 @@ final deviceSections = <SectionDef>[
     icon: Icons.desktop_windows_outlined,
     label: (l) => l.panelScreenTab,
     caps: const [Cap.screenView],
+  ),
+  SectionDef(
+    id: DeviceSection.input,
+    icon: Icons.mouse_outlined,
+    label: (l) => l.sectionInput,
+    caps: const [Cap.inputSend],
+    platforms: const {'windows'},
+    phoneOnly: true,
   ),
   SectionDef(
     id: DeviceSection.apps,

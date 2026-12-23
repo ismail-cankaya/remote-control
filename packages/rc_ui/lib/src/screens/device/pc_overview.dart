@@ -76,6 +76,7 @@ class PcOverview extends ConsumerWidget {
           ?switch (s.def.id) {
             DeviceSection.overview ||
             DeviceSection.screen ||
+            DeviceSection.input ||
             DeviceSection.gamepad ||
             DeviceSection.presentation ||
             DeviceSection.photoBackup ||

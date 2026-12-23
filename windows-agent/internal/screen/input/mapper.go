@@ -14,6 +14,7 @@ type Monitor struct{ X, Y, W, H int }
 // Injector girişi PC'ye uygular (Windows: SendInput).
 type Injector interface {
 	Move(x, y int) error
+	MoveBy(dx, dy int) error
 	Button(b string, down bool) error
 	Wheel(dx, dy int) error
 	Key(vk, scan uint16, extended, down bool) error
@@ -95,6 +96,8 @@ func (m *Mapper) Apply(e Event) error {
 		y := mon.Y + int(math.Round(clamp01(e.Y)*float64(max(mon.H-1, 0))))
 		m.lastX, m.lastY, m.hasLast = x, y, true
 		return m.inj.Move(x, y)
+	case TypeMoveBy:
+		return m.inj.MoveBy(e.DX, e.DY)
 	case TypeWheel:
 		return m.inj.Wheel(e.DX, e.DY)
 	case TypeText:
@@ -111,6 +114,13 @@ func (m *Mapper) Apply(e Event) error {
 		return m.inj.Key(k.VK, k.Scan, k.Ext, e.Down)
 	}
 	return nil
+}
+
+// Held, basılı tuş ya da düğme olduğunu söyler.
+func (m *Mapper) Held() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.held) > 0
 }
 
 func (m *Mapper) track(id string, down bool) {

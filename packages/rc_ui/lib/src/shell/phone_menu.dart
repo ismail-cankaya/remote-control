@@ -306,7 +306,7 @@ class DeviceLine extends StatelessWidget {
               IconTileBox(
                 deviceIcon(platform),
                 size: 44,
-                active: presence != Presence.notSeen,
+                active: presence.online,
               ),
               const SizedBox(width: 14),
               Expanded(

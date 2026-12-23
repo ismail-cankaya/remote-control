@@ -22,15 +22,13 @@ Future<(FakeBtInputDevice, FakePadDevice, FakePrefsStore)> _open(
   final store = FakePrefsStore();
   await t.pumpWidget(
     app(
-      const DevicesScreen(),
+      const BluetoothInputPage(),
       btInput: d,
       padDevice: pad,
       prefs: prefs,
       prefsStore: store,
     ),
   );
-  await settle(t);
-  await t.tap(find.text('Bluetooth ile kumanda'));
   await settle(t);
   return (d, pad, store);
 }
@@ -56,12 +54,6 @@ List<int> _key(int mods, [int key = 0]) => [
 ];
 
 void main() {
-  testWidgets("PC'de ve desteklemeyen kurulumda giriş görünmez", (t) async {
-    await t.pumpWidget(app(const DevicesScreen()));
-    await settle(t);
-    expect(find.text('Bluetooth ile kumanda'), findsNothing);
-  });
-
   group('durumlar', () {
     testWidgets('profil kapalıysa nedeni ve Wi-Fi yolu yazar', (t) async {
       await _open(t, const BtInputState(phase: BtPhase.unsupported));
@@ -170,8 +162,8 @@ void main() {
 
   testWidgets('sayfa kapanınca kayıt silinir', (t) async {
     final (d, pad, _) = await _open(t, _live);
-    await t.tap(find.byTooltip('Geri'));
-    await settle(t);
+    await t.pumpWidget(const SizedBox());
+    await t.pump();
     expect(d.calls.last, 'close');
     expect(pad.keepOn.last, isFalse);
   });

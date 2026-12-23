@@ -253,3 +253,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.14.1 | Kural ekranında saat, gün ve pil düzeyi |
 | 2026-12-23 | 1.14.2 | **Kural geçmişi**, **Otomasyon çalışınca** uyarısı |
 | 2026-12-23 | 1.14.3 | **Bilgisayar telefonu klavye olarak tanımıyor** iletisi, yeni eşleme adımları; sayfa açıkken ekran açık kalır |
+| 2026-12-23 | 1.15.0 | **Fare ve klavye** bölümü (`RemoteInput`: Wi-Fi ve Bluetooth), listede ulaşılma durumu (`reachable.dart`), ayrı Bluetooth girişi kalktı |

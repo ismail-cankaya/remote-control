@@ -181,6 +181,7 @@ class BluetoothInputChannel(private val activity: Activity) :
                     descriptor = call.argument<ByteArray>("descriptor")!!
                     machine.open(call.argument<Map<Int, ByteArray>>("idle")!!, call.argument<String>("host"))
                 }
+                "computers" -> if (permitted() && enabled()) out = hosts().filter { it.computer }.map(::encode)
                 "close" -> machine.close()
                 "retry" -> machine.retry()
                 "requestPermission" -> requestPermission()

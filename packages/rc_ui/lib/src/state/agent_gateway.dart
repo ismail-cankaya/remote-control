@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_core/rc_core.dart' as rc show deviceInfo, pairWithQr;
 
@@ -18,6 +20,9 @@ abstract class AgentGateway {
     required int port,
     required String code,
   });
+
+  /// Ajana şu an ulaşılıyor mu: parmak izi tutan bir bağlantı açılıp hemen kapatılır.
+  Future<bool> reachable(PairedAgent a);
 
   /// Eşleşmiş ajana bağlanır ve `device.info`'yu alır; bağlantı açık kalır.
   Future<AgentSession> open(PairedAgent a);
@@ -47,6 +52,37 @@ class RcAgentGateway implements AgentGateway {
       me: await _identity(),
     ),
   );
+
+  @override
+  Future<bool> reachable(PairedAgent a) async {
+    Future<bool> one(AgentAddress x) async {
+      try {
+        final c = await RcConnection.connect(
+          host: x.host,
+          port: x.port,
+          pinnedFingerprint: a.fingerprint,
+          timeout: const Duration(seconds: 4),
+        );
+        await c.close();
+        return true;
+      } on RcClientException {
+        return false;
+      }
+    }
+
+    final done = Completer<bool>();
+    unawaited(
+      Future.wait([
+        for (final x in a.addresses)
+          one(x).then((ok) {
+            if (ok && !done.isCompleted) done.complete(true);
+          }),
+      ]).then((_) {
+        if (!done.isCompleted) done.complete(false);
+      }),
+    );
+    return done.future;
+  }
 
   @override
   Future<AgentSession> open(PairedAgent a) async {

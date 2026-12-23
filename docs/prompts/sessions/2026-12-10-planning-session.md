@@ -352,3 +352,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > bluetooth bağlantısı olmuyor. Cihazlar eşli ancak telefondan bağlanılmadı hatası alıyorum. BT deneme uygulamasında da cihaza bağlanılmıyor ve alttaki kısımlar çalışmıyor. Bu kısımları analiz et ve düzelt. Telefon kilidi açık usb hata ayıklaması açık kontrol edebilirsin
 
 **Sonuç:** Neden: eşleme uygulama kapalıyken yapıldığı için Windows telefonu klavye olarak kaydetmemiş. 1.14.3 bunu ayırt edip doğru eşleme adımlarını gösteriyor (ADR-0041 uygulama notu, `feature/bluetooth-pairing-fix`).
+
+### 68 (2026-12-23)
+> Yani kısacası ben şunu istiyorum. Bluetooth veya Wi-Fi bağlantı yöntemleriyle bu uygulama kullanılabilsin. Ve ayrı ayrı sekme olmasın.
+
+**Sonuç:** Faz 15 onaylandı ve üç sürüme bölündü (ADR-0042 güncellendi). 1.15.0: tek cihaz listesi, fare ve klavye bilgisayarın özelliği (ADR-0056, `feature/bluetooth-transport`).

@@ -28,6 +28,7 @@ type conn struct {
 	flow       *pairing.Flow
 	confirming bool
 	clipWatch  bool   // `clipboard.changed` istedi
+	inputUsed  bool   // `input.send` kullandı
 	remote     string // kumandanın adresi
 
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
@@ -55,6 +56,7 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 		if s.d.Gamepad != nil {
 			s.d.Gamepad.ConnClosed(c)
 		}
+		c.releaseInput()
 		if clientID != "" {
 			s.reg.remove(clientID, c)
 		}

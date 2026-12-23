@@ -132,6 +132,11 @@ func (SendInputInjector) Move(x, y int) error {
 		flags: mouseeventfMove | mouseeventfAbsolute | mouseeventfVirtualDesk}))
 }
 
+// MoveBy imleci bulunduğu yerden kaydırır; Windows fare hızı ayarı gerçek faredeki gibi uygulanır.
+func (SendInputInjector) MoveBy(dx, dy int) error {
+	return send(mouse(mouseInput{dx: int32(dx), dy: int32(dy), flags: mouseeventfMove}))
+}
+
 func (SendInputInjector) Button(b string, down bool) error {
 	m, ok := buttonInput(b, down)
 	if !ok {

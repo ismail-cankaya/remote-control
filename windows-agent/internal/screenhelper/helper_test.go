@@ -124,6 +124,10 @@ func (f *fakeInj) Button(b string, down bool) error {
 	f.add(fmt.Sprintf("button %s %v", b, down))
 	return nil
 }
+func (f *fakeInj) MoveBy(dx, dy int) error {
+	f.add(fmt.Sprintf("moveBy %d,%d", dx, dy))
+	return nil
+}
 func (f *fakeInj) Wheel(dx, dy int) error { f.add(fmt.Sprintf("wheel %d,%d", dx, dy)); return nil }
 func (f *fakeInj) Key(vk, scan uint16, ext, down bool) error {
 	f.add(fmt.Sprintf("key %#x %v", vk, down))

@@ -17,6 +17,8 @@ import '../client_name_dialog.dart';
 import '../panel/panel_common.dart' show confirmDialog;
 import '../settings/look_settings.dart';
 import 'device_page.dart' show SectionBody;
+import 'input_tabs.dart';
+import 'remote_input_page.dart';
 
 /// Oyun kolu (yalnız telefonda, ADR-0040): sürücünün durumu, düzen seçimi ve kolu açma.
 class GamepadPage extends ConsumerWidget {
@@ -57,6 +59,8 @@ class GamepadPage extends ConsumerWidget {
                 }
               : null,
         ),
+        const SizedBox(height: 8),
+        UseBluetoothButton(deviceId: deviceId, tab: InputTab.pad),
         const SizedBox(height: 12),
         Text(
           l10n.padOnlineWarning,

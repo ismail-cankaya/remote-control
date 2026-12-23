@@ -62,6 +62,16 @@ class BtHost {
   int get hashCode => Object.hash(address, name, computer);
 }
 
+/// Windows adı [name] olan tek eşli bilgisayar; yoksa ya da birden çoksa null.
+BtHost? btComputerNamed(String name, List<BtHost> hosts) {
+  final n = name.trim().toLowerCase();
+  final found = [
+    for (final h in hosts)
+      if (h.computer && h.name.trim().toLowerCase() == n) h,
+  ];
+  return found.length == 1 ? found.single : null;
+}
+
 @immutable
 class BtInputState {
   const BtInputState({
@@ -108,6 +118,9 @@ class BtInputState {
 abstract class BtInputDevice {
   Stream<BtInputState> get states;
 
+  /// Telefonla eşli bilgisayarlar; Bluetooth kapalıysa ya da izin yoksa null. İzin istemez.
+  Future<List<BtHost>?> computers();
+
   /// Kaydı açar; izin yoksa bir kez ister. [host] son seçilen bilgisayardır: o bağlanırsa
   /// yeniden sorulmaz.
   Future<void> open({String? host});
@@ -151,6 +164,12 @@ class ChannelBtInputDevice implements BtInputDevice {
   @override
   Stream<BtInputState> get states =>
       _events.receiveBroadcastStream().map(BtInputState.parse);
+
+  @override
+  Future<List<BtHost>?> computers() async {
+    final l = await _call<List<Object?>>('computers');
+    return l == null ? null : [for (final h in l) ?BtHost.tryParse(h)];
+  }
 
   @override
   Future<void> open({String? host}) => _call<void>('open', {

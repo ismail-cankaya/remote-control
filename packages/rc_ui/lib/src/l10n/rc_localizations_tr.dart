@@ -1168,6 +1168,24 @@ class RcLocalizationsTr extends RcLocalizations {
   String get presenceUnknown => 'Durum bilinmiyor';
 
   @override
+  String get presenceWifiConnected => 'Wi-Fi ile bağlı';
+
+  @override
+  String get presenceWifi => 'Wi-Fi';
+
+  @override
+  String get presenceSearching => 'Aranıyor…';
+
+  @override
+  String get presenceUnreachable => 'Ulaşılamıyor';
+
+  @override
+  String get presenceBluetooth => 'Bluetooth';
+
+  @override
+  String get presenceBluetoothPaired => 'Wi-Fi\'de yok, Bluetooth\'la eşli';
+
+  @override
   String get settingsTitle => 'Ayarlar';
 
   @override
@@ -2329,7 +2347,44 @@ class RcLocalizationsTr extends RcLocalizations {
   String get btTitle => 'Bluetooth ile kumanda';
 
   @override
-  String get btEntryHint => 'Telefonu klavye, fare ve kol olarak kullanın';
+  String get btAddEntry => 'Yalnız Bluetooth ile ekle';
+
+  @override
+  String get btAddEntryHint =>
+      'Ağ ya da bilgisayarda uygulama gerekmez; fare, klavye ve oyun kolu çalışır';
+
+  @override
+  String get btOnlySection => 'Yalnız Bluetooth\'la eşli bilgisayarlar';
+
+  @override
+  String get btOnlyHint => 'Bluetooth · fare, klavye ve oyun kolu';
+
+  @override
+  String get btFallback => 'Bluetooth ile kullanın';
+
+  @override
+  String get btFallbackHint =>
+      'Bilgisayar yakındaysa fare, klavye ve oyun kolu Wi-Fi olmadan da çalışır.';
+
+  @override
+  String get useBluetooth => 'Bluetooth ile kullan';
+
+  @override
+  String get sectionInput => 'Fare ve klavye';
+
+  @override
+  String get overviewInput => 'Dokunmatik yüzey ve yazı';
+
+  @override
+  String get inputBlocked =>
+      'Windows girişi kabul etmedi. Kilit ekranında ve yönetici onayı sorusunda bu yol çalışmaz.';
+
+  @override
+  String get inputNotWorking => 'Çalışmıyor mu?';
+
+  @override
+  String get inputNetHint =>
+      'Kilit ekranında ve yönetici olarak açılan pencerelerde Windows bu yolu kabul etmez. Telefon Bluetooth\'tan bağlanınca oralarda da çalışır.';
 
   @override
   String get btStarting => 'Bluetooth hazırlanıyor…';

@@ -124,6 +124,11 @@ class PcControl {
   Future<void> sendKeys(List<String> codes) =>
       _call('input.keys', {'keys': codes});
 
+  /// Fare ve klavye olayları (protocol/README.md §5.7c). Basılı tuş varken en geç 3 sn'de bir
+  /// çağrılmalıdır; boş liste yeter.
+  Future<void> sendInput(List<Map<String, Object?>> events) =>
+      _call('input.send', {'events': events});
+
   /// Sunum işaretçisini gösterir ya da taşır; [x], [y] sunum ekranında 0–1.
   Future<void> movePointer(double x, double y) =>
       _call('pointer.move', {'x': x, 'y': y});

@@ -56,8 +56,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Bağlı'), findsOneWidget);
-    expect(find.text('Ağda görünüyor'), findsOneWidget);
+    expect(find.text('Wi-Fi ile bağlı'), findsOneWidget);
+    expect(find.text('Wi-Fi'), findsOneWidget);
     expect(find.text('Ağda görünmüyor'), findsOneWidget);
     expect(find.text('Durum bilinmiyor'), findsNothing);
     expect(find.byTooltip('Durum bilinmiyor'), findsOneWidget);

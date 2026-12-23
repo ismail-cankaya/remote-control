@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
@@ -5,11 +6,19 @@ import '../state/providers.dart';
 import '../theme/rc_colors.dart';
 
 String presenceLabel(RcLocalizations l, Presence p) => switch (p) {
+  // Telefonda ağ Wi-Fi'dir; bilgisayarda kablo da olabilir.
+  Presence.connected when _phone => l.presenceWifiConnected,
+  Presence.onNetwork when _phone => l.presenceWifi,
   Presence.connected => l.presenceConnected,
   Presence.onNetwork => l.presenceOnNetwork,
   Presence.notSeen => l.presenceNotSeen,
   Presence.unknown => l.presenceUnknown,
+  Presence.searching => l.presenceSearching,
+  Presence.unreachable => l.presenceUnreachable,
+  Presence.bluetoothPaired => l.presenceBluetoothPaired,
 };
+
+bool get _phone => defaultTargetPlatform == TargetPlatform.android;
 
 /// Ağ durumu: dolu ya da boş nokta ile yazısı. Durum yalnız renkle anlatılmaz; yazıya yer
 /// yoksa ([compact]) yazı ipucu ve ekran okuyucu etiketi olur.
@@ -30,7 +39,7 @@ class StatusDot extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = RcColors.of(context);
     final label = presenceLabel(RcLocalizations.of(context), presence);
-    final on = presence == Presence.connected || presence == Presence.onNetwork;
+    final on = presence.online;
     final dot = Container(
       width: 9,
       height: 9,

@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-15-bluetooth-transport` (Faz 14 dalından açılacak) |
-| **Durum** | ⏳ Bekliyor (onay) — [ADR-0042](../adr/0042-bluetooth-transport.md) |
+| **Branch** | `feature/bluetooth-transport` |
+| **Durum** | 🚧 Sürüyor — [ADR-0042](../adr/0042-bluetooth-transport.md); 1.15.0, 1.15.1 ve 1.15.2 olarak çıkar |
 | **Projeler** | `windows-agent`, `mobile-app`, `desktop-app`, `packages/rc_core`, `packages/rc_ui`, `protocol` |
 
 ## Amaç
@@ -21,19 +21,27 @@ Ortak ağ yokken komut, pano ve bildirimleri Bluetooth'tan yürütmek; eşleşti
 - [ ] Elle seçilen yol kopunca Otomatik'e dönülüyor ve bildiriliyor; yeniden bağlanınca yine önce Wi-Fi deneniyor.
 - [ ] Bluetooth'suz ya da ayarı kapalı PC'de ajan bugünkü gibi çalışıyor.
 
+## Sürümler
+| Sürüm | Konu |
+|---|---|
+| 1.15.0 | Tek liste ve durumlar; fare, klavye ve kol bilgisayarın özelliği, Wi-Fi'de de çalışır ([ADR-0056](../adr/0056-remote-mouse-and-keyboard.md)) |
+| 1.15.1 | Ağ yoksa kendiliğinden Bluetooth, ağ gelince Wi-Fi; komutlar; Bluetooth'tan ilk eşleştirme |
+| 1.15.2 | Metin panosu, bildirimler, uyarılar, Telefonumu bul; elle seçim (Otomatik, Wi-Fi, Bluetooth) |
+
 ## Kapsam Dışı
-Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye Bluetooth, telefondan telefona, BLE.
+Ekran yayını, dosya aktarımı, PC'den PC'ye Bluetooth, telefondan telefona, BLE.
 
 ## Kararlar
 | Konu | Öneri | Durum |
 |---|---|---|
 | Güvenlik | TLS, parmak izi, token ve izinler aynen; Bluetooth eşlemesi güven sayılmaz (ADR §1) | ⏳ |
-| İlk eşleştirme | Ağda yapılır, Bluetooth sonra eklenir (ADR §4) | ⏳ |
-| Varsayılan | Ayar iki tarafta da kapalı gelir (ADR §5) | ⏳ |
+| İlk eşleştirme | Ağdan da Bluetooth'tan da; kod onayı kalır (ADR §4) | Kullanıcı istedi (2026-12-23) |
+| Varsayılan | Bilgisayarda açık gelir, kapatılabilir (ADR §5) | Kullanıcı kendiliğinden geçiş istedi |
+| Ayrı sekme | Yok; tek liste, özellikler bilgisayarın sayfasında (ADR §8) | Kullanıcı istedi (2026-12-23) |
 | Ağ ve Bluetooth | Her zaman önce ağ, yoksa Bluetooth; seçenekler ve kullanılan yol görünür; elle değiştirilebilir (ADR §8) | Kullanıcı istedi (2026-12-22) |
 | Seçilen yol koparsa | Bir kez yeniden denenir, olmazsa Otomatik'e dönülür ve bildirilir (ADR §8) | ⏳ |
 | Elle seçimin süresi | Cihaz başına, yalnız o oturum; kaydedilmez (ADR §8) | ⏳ |
-| Kod gerektirmeyen yol | Önce Bluetooth internet paylaşımı denenir; yeterse faz yapılmaz (Task 1) | ⏳ |
+| Kod gerektirmeyen yol | Bluetooth internet paylaşımı denenmez: elle açılır, istenen kendiliğinden geçiş | Kapandı |
 
 # Uygulama Planı
 
@@ -63,7 +71,6 @@ Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye B
 - [ ] Onay kaydedilir. Commit `docs(phase-15): faz başladı`
 
 ### Task 1: Deneme (kullanıcının PC'si ve telefonu gerekir) — geçilmeden devam edilmez
-- [ ] **Step 1:** Bluetooth internet paylaşımı açılıp bugünkü uygulama denenir. Kullanıcıya yeterse faz burada durur.
 - [ ] **Step 2:** Küçük deneme programı: Go RFCOMM dinleyicisi önce normal süreçte, sonra Windows servisinde; telefondan bağlanma, iki yönde hız ve gecikme, uyku ve radyo kapatma sonrası.
 - [ ] **Step 3:** Ters yön: telefon ekranı kapalıyken 30 dakika sonra PC'den bağlanma. Sonuçlarla ADR §7 sayıları ve §11 kesinleşir.
 
@@ -104,5 +111,7 @@ Ekran yayını, dosya aktarımı, Bluetooth'tan ilk eşleştirme, PC'den PC'ye B
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı, hiçbir şey cihazda denenmedi. Doğrulanamayan: Windows servisinde RFCOMM dinleme, gerçek hız, telefon ekranı kapalıyken dinlemenin sürmesi, Bluetooth internet paylaşımının bugünkü uygulamayla çalışması, Faz 14 klavyesiyle aynı anda kullanım.
 - **2026-12-22 — Kullanıcı isteği eklendi.** Her zaman önce Wi-Fi, yoksa Bluetooth; seçenekler ve kullanılan yol görünür; bağlantı elle değiştirilebilir. Elle seçimin kopma ve süre davranışı öneridir, onay bekliyor. Kod yazılmadı.
+- **2026-12-23 — Kullanıcı planı onayladı:** "Bluetooth veya Wi-Fi bağlantı yöntemleriyle bu uygulama kullanılabilsin. Ve ayrı ayrı sekme olmasın." İş üç sürüme bölündü.
+- **2026-12-23 — RFCOMM dinleyicisi yazıldı** (`windows-agent/internal/bluetooth`). Normal kullanıcı sürecinde dinliyor, hizmeti duyuruyor ve kapanıyor. Windows servisinde (LocalSystem, oturum 0) ve telefondan bağlanma **henüz denenmedi**; deneme programı hazır.
 
 ## Gözden Geçirme

@@ -29,6 +29,7 @@ abstract class AgentSession {
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
   Future<void> sendKeys(List<String> codes);
+  Future<void> sendInput(List<Map<String, Object?>> events);
   Future<void> movePointer(double x, double y);
   Future<void> hidePointer();
 
@@ -175,6 +176,9 @@ class RcAgentSession implements AgentSession {
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
   @override
   Future<void> sendKeys(List<String> codes) => _pc.sendKeys(codes);
+  @override
+  Future<void> sendInput(List<Map<String, Object?>> events) =>
+      _pc.sendInput(events);
   @override
   Future<void> movePointer(double x, double y) => _pc.movePointer(x, y);
   @override

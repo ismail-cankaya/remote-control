@@ -8,6 +8,7 @@ import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../state/app_prefs.dart';
 import '../state/providers.dart';
+import '../state/reachable.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
@@ -15,6 +16,8 @@ import '../widgets/settings_group.dart';
 import '../widgets/status_dot.dart';
 import 'add_device_screen.dart';
 import 'bluetooth_input_page.dart';
+import 'device/input_tabs.dart';
+import 'device/remote_input_page.dart';
 
 /// Eşleşmiş cihazlar (tür, ağ durumu, kısayollar) ve ağda bulunan, henüz eşleşmemiş ajanlar.
 class DevicesScreen extends ConsumerWidget {
@@ -34,6 +37,10 @@ class DevicesScreen extends ConsumerWidget {
     final lead =
         paired.where((a) => a.deviceId == last).firstOrNull ??
         paired.firstOrNull;
+    final btOnly = [
+      for (final h in ref.watch(btComputersProvider).value ?? const <BtHost>[])
+        if (!paired.any((a) => btComputerNamed(a.name, [h]) != null)) h,
+    ];
     final p = pagePadding(context);
 
     return PageFrame(
@@ -77,21 +84,22 @@ class DevicesScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
-              if (ref.watch(btInputDeviceProvider) != null) ...[
-                const SizedBox(height: 20),
-                Card(
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: NavRow(
-                    icon: Icons.bluetooth,
-                    title: l10n.btTitle,
-                    subtitle: l10n.btEntryHint,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const BluetoothInputPage(),
+              if (btOnly.isNotEmpty) ...[
+                const SizedBox(height: 28),
+                SettingsGroup(
+                  title: l10n.btOnlySection,
+                  children: [
+                    for (final h in btOnly)
+                      NavRow(
+                        icon: Icons.computer,
+                        title: h.name.isEmpty ? l10n.btUnnamed : h.name,
+                        subtitle: l10n.btOnlyHint,
+                        onTap: () => openBluetoothInput(
+                          context,
+                          computer: h.name.isEmpty ? null : h.name,
+                        ),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
               ],
               if (discovered.isNotEmpty) ...[
@@ -156,6 +164,10 @@ class DeviceCard extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final c = RcColors.of(context);
     final presence = ref.watch(presenceProvider(agent.deviceId));
+    final bluetooth =
+        ref.watch(btInputDeviceProvider) != null &&
+        (presence == Presence.unreachable ||
+            presence == Presence.bluetoothPaired);
     void open([DeviceSection s = DeviceSection.overview]) =>
         ref.read(navProvider.notifier).openDevice(agent.deviceId, section: s);
     return Card(
@@ -175,9 +187,7 @@ class DeviceCard extends ConsumerWidget {
                     children: [
                       IconTileBox(
                         deviceIcon(agent.platform),
-                        active:
-                            presence == Presence.connected ||
-                            presence == Presence.onNetwork,
+                        active: presence.online,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -204,40 +214,59 @@ class DeviceCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => open(DeviceSection.screen),
-                      icon: const Icon(
-                        Icons.desktop_windows_outlined,
-                        size: 18,
-                      ),
-                      label: Text(
-                        l10n.panelScreenTab,
-                        semanticsLabel: l10n.openSectionOf(
-                          agent.displayName,
-                          l10n.panelScreenTab,
+                children: bluetooth
+                    ? _bluetooth(l10n)
+                    : [
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: () => open(DeviceSection.screen),
+                            icon: const Icon(
+                              Icons.desktop_windows_outlined,
+                              size: 18,
+                            ),
+                            label: Text(
+                              l10n.panelScreenTab,
+                              semanticsLabel: l10n.openSectionOf(
+                                agent.displayName,
+                                l10n.panelScreenTab,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: SoftButton(
-                      icon: Icons.folder_outlined,
-                      label: l10n.panelFilesTab,
-                      semanticLabel: l10n.openSectionOf(
-                        agent.displayName,
-                        l10n.panelFilesTab,
-                      ),
-                      onPressed: () => open(DeviceSection.files),
-                    ),
-                  ),
-                ],
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: SoftButton(
+                            icon: Icons.folder_outlined,
+                            label: l10n.panelFilesTab,
+                            semanticLabel: l10n.openSectionOf(
+                              agent.displayName,
+                              l10n.panelFilesTab,
+                            ),
+                            onPressed: () => open(DeviceSection.files),
+                          ),
+                        ),
+                      ],
               ),
             ),
         ],
       ),
     );
   }
+
+  /// Wi-Fi'den ulaşılamıyorken Bluetooth'tan çalışan iki kısayol.
+  List<Widget> _bluetooth(RcLocalizations l10n) => [
+    for (final (label, tab) in [
+      (l10n.sectionInput, InputTab.mouse),
+      (l10n.sectionGamepad, InputTab.pad),
+    ]) ...[
+      if (tab == InputTab.pad) const SizedBox(width: 10),
+      Expanded(
+        child: UseBluetoothButton(
+          deviceId: agent.deviceId,
+          label: label,
+          tab: tab,
+        ),
+      ),
+    ],
+  ];
 }

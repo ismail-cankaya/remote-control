@@ -1,6 +1,6 @@
 # ADR-0042: Ağ yokken bağlantının Bluetooth'tan yürümesi
 
-- **Durum:** Öneri (kullanıcı onayı bekleniyor)
+- **Durum:** Kabul (2026-12-23; §4, §5, §6 ve §8 kullanıcının isteğiyle değişti)
 - **Tarih:** 2026-12-22
 - **Karar veren:** Kullanıcı
 
@@ -13,7 +13,7 @@
 - **Hız:** Android–Windows için güvenilir ölçüm bulunamadı. Forumlarda yaklaşık 110–200 kb/s geçiyor; birimler belirsiz ve başka aygıtlara ait. Tasarım en kötü durumu, yaklaşık **15 KB/s**'yi varsayar; gerçek hız ölçülür.
 - **Bugünkü sınırlar yavaş hatta uymaz:** ping yanıtı 10 sn'de, istek yanıtı 10 sn'de beklenir, tek mesaj 1 MiB olabilir. 15 KB/s'de 1 MiB yaklaşık 70 sn sürer ve bağlantı yanlışlıkla kopmuş sayılır.
 
-## Karar (öneri)
+## Karar
 1. **Bluetooth yalnız bayt taşır; güvenlik aynen kalır.** Bugünkü TLS, sabitlenmiş parmak izi, token, WebSocket ve JSON hiç değişmeden RFCOMM'un içinden geçer. Bluetooth eşlemesi **güven sayılmaz**: eşlenmiş ama uygulamada eşleşmemiş aygıt bugünkü gibi yalnız `hello` ve `pairing.*` kullanabilir. Eşleştirme iptali, pano ve bildirim izinleri aynen geçerlidir.
 2. **Köprü:** Dart'ın TLS'i ağ soketi ister. Kumanda tarafında yerel kod `127.0.0.1` üzerinde rastgele kapı açar, tek bağlantı kabul eder ve baytları RFCOMM'a kopyalar; `RcConnection` parmak izi denetimiyle buraya bağlanır. TLS uçtan ucadır, köprü içeriği göremez.
 
@@ -23,11 +23,11 @@
    | PC → telefon (bildirim, pano, komut) | `desktop-app` C++ runner köprüsü | Kotlin RFCOMM dinleyicisi → ajanın yalnız `127.0.0.1`'deki ikinci kapısı |
 
 3. **İki kat:** RFCOMM'da kimliği doğrulanmış ve şifreli bağlantı zorunludur; güvensiz (insecure) soket açılmaz. İki aygıt önce işletim sisteminin Bluetooth ayarından eşlenir. Uygulama çevreyi taramaz, yalnız eşlenmiş aygıtlara bakar.
-4. **Uygulama eşleştirmesi ilk sürümde ağda yapılır.** Önceden QR ya da SAS ile eşleşmiş cihaz için kullanıcı "Bluetooth'u ekle" der ve listeden aygıtı seçer. Parmak izi tutmazsa kaydedilmez. Hiç ortak ağ olmadan ilk eşleştirme sonraya kalır; tünel aynı olduğu için SAS sonradan eklenebilir.
-5. **Varsayılan kapalı.** Ajanda "Bluetooth'tan bağlantıya izin ver" ayarı PC'de ve telefonda ayrı ayrı açılır. Kapatılınca dinleyici durur, açık Bluetooth bağlantıları kesilir.
-6. **Açık özellikler:** cihaz bilgisi, güç ve ses gibi komutlar, işlem ve uygulama listesi, uygulama açma, pano, bildirimler. **Kapalı:** ekran, dosya aktarımı, Wi-Fi oyun kolu. Kapalı olanı **ajan** da reddeder (`transport_unsupported`); kumanda sayfayı gri gösterip "Wi-Fi gerekir" der.
+4. **İlk eşleştirme ağdan da Bluetooth'tan da yapılabilir (kullanıcı isteği).** Bluetooth'ta önce Windows'un Bluetooth onayı, sonra uygulamanın kodu ve SAS onayı istenir; kod onayı hiçbir yolda kalkmaz. Bilgisayar ağ adreslerini Bluetooth'tan telefona bildirir; kimlik parmak izi olduğu için Wi-Fi'de yeniden eşleştirme gerekmez. Ağda eşleşmiş bilgisayarın Bluetooth adresi bağlantı sırasında öğrenilir; kullanıcı ayrıca bir şey eklemez. Parmak izi tutmazsa hiçbir adres kaydedilmez.
+5. **Varsayılan açık.** Kullanıcı ağ olmayınca kendiliğinden Bluetooth'a geçilmesini istedi. Bilgisayarda "Bluetooth'tan bağlantıya izin ver" ayarı kapatılabilir; kapatılınca dinleyici durur, açık Bluetooth bağlantıları kesilir.
+6. **Açık özellikler:** cihaz bilgisi, güç ve ses gibi komutlar, işlem ve uygulama listesi, uygulama açma, kısayollar, sunum, fare ve klavye, metin panosu, bildirimler, uyarılar. Oyun kolu Bluetooth'ta ADR-0041'in koluna döner. **Kapalı:** ekran, dosyalar, fotoğraf yedekleme, bilgisayarın sesi, panoda görsel. Kapalı olanı **ajan** da reddeder (`transport_unsupported`); kumanda sayfayı gri gösterip "Wi-Fi gerekir" der.
 7. **Yavaş hat kuralları:** Bluetooth'ta ping aralığı 30 sn, istek süresi 60 sn; tek mesaj en çok 256 KiB; uygulama simgeleri istenmez; bildirim geçmişi ve listeler sayfalanır; sistem bilgisi seyrek yenilenir. 128 KiB'a kadar pano sınırı korunur; JSON'da büyüyüp 256 KiB'ı aşan metin açık bir hatayla reddedilir. Sayılar ölçümden sonra kesinleşir.
-8. **Ağ önceliklidir (kullanıcı isteği).** Varsayılan **Otomatik**'tir: her bağlanışta önce bilinen ağ adresleri, hiçbiri açılmazsa Bluetooth denenir. "Ağ" Wi-Fi, kablo ve VPN'dir; arayüzde "Wi-Fi / ağ" yazar. Otomatikte Bluetooth'tayken ağ dakikada bir yoklanır; ağ açılınca bekleyen istek yokken geçilir. Parmak izi hatasında başka yola geçilmez (ADR-0034).
+8. **Ayrı sekme yoktur (kullanıcı isteği, 2026-12-23).** Cihazlar tek listedir; her bilgisayarın yanında hangi yoldan ulaşıldığı yazar ve bütün özellikler o bilgisayarın sayfasındadır. **Ağ önceliklidir.** Varsayılan **Otomatik**'tir: her bağlanışta önce bilinen ağ adresleri, hiçbiri açılmazsa Bluetooth denenir. "Ağ" Wi-Fi, kablo ve VPN'dir; arayüzde "Wi-Fi / ağ" yazar. Otomatikte Bluetooth'tayken ağ dakikada bir yoklanır; ağ açılınca bekleyen istek yokken geçilir. Parmak izi hatasında başka yola geçilmez (ADR-0034).
    - **Görünürlük (kullanıcı isteği):** cihaz sayfasının üst şeridinde kullanılan yol yazı ve simgeyle görünür. Şeride basınca seçenekler açılır: **Otomatik**, **Wi-Fi / ağ**, **Bluetooth**. Her yolun durumu yanında yazar: "Kullanılıyor", "Kullanılabilir", "Son denemede ulaşılamadı", "Eklenmedi" ya da "Bluetooth kapalı". "Kullanılabilir" bağlantı sözü değildir; Bluetooth arka planda ayrıca yoklanmaz.
    - **Elle değiştirme (kullanıcı isteği; aşağıdaki davranış öneridir):**
      - **Geçiş:** önce yeni yol açılıp doğrulanır, bekleyen istekler bitince geçilir, sonra eski yol kapanır. Yeni yol açılmazsa eskisinde kalınır ve nedeni gösterilir. Hiçbir istek yeni yolda kendiliğinden yinelenmez.

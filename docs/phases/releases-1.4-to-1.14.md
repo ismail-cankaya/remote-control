@@ -40,10 +40,13 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.14.1 | Saat ve pil kuralları | aynı | ✅ |
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ✅ |
 | 1.14.3 | Bluetooth ile kumanda: yanlış eşlemeyi anlama, düzeltilen adımlar | `feature/bluetooth-pairing-fix` | ✅ |
+| 1.15.0 | Tek liste; fare ve klavye bilgisayarın özelliği, Wi-Fi'de de | `feature/bluetooth-transport` | ✅ |
+| 1.15.1 | Ağ yoksa kendiliğinden Bluetooth, Bluetooth'tan ilk eşleştirme | aynı | ⏳ |
+| 1.15.2 | Bluetooth'ta pano, bildirim, uyarı; elle bağlantı seçimi | aynı | ⏳ |
 
 Paketler `installer/dist/` klasöründedir (`RemoteControl-Setup-<sürüm>.exe`, `RemoteControl-<sürüm>.apk`). 1.8.0 ve 1.8.1 paketleri, sonradan bulunan iki hatanın (yedekleme başlarken çökme, taşan yazı) düzeltmesini de içerir; daldaki commit'lerinde bu düzeltme 1.8.2'dedir.
 
-Her sürüm bir öncekini içerir: yalnız 1.14.3 kurularak hepsi denenebilir.
+Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denenebilir.
 
 ## Cihazda denenecekler
 
@@ -149,3 +152,8 @@ Her sürüm bir öncekini içerir: yalnız 1.14.3 kurularak hepsi denenebilir.
 - [x] Eşleme iki tarafta silinip Bluetooth ile kumanda sayfası açıkken yeniden yapılınca bağlanıyor; fare, klavye (Türkçe harfler) ve kol (`joy.cpl`) çalışıyor.
 - [ ] Kol kapanınca ekran dik konuma dönüyor.
 - [ ] Bluetooth ile kumandada iki parmakla kaydırma ve bir oyunda kol.
+
+### 1.15.0
+- [ ] Uygulama açılınca bilgisayar listede ve yanında Wi-Fi yazıyor; bilgisayar kapanınca en geç yarım dakikada Ulaşılamıyor ya da Bluetooth'la eşli oluyor.
+- [ ] Wi-Fi'den **Fare ve klavye**: imleç, tıklama, iki parmakla kaydırma, sürükleme, Türkçe yazı, Ctrl+C.
+- [ ] Telefonun Wi-Fi'si kapalıyken listeden **Fare ve klavye** ve **Oyun kolu** Bluetooth'tan açılıyor.

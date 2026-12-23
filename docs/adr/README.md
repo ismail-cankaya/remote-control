@@ -45,7 +45,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0039](0039-notification-mirroring.md) | Bildirim yansıtma: telefon bildirimleri PC'de | Kabul | Kullanıcı |
 | [0040](0040-gamepad.md) | Telefonu PC'de oyun kolu olarak kullanma | Kabul | Kullanıcı |
 | [0041](0041-bluetooth-input-device.md) | Telefonu Bluetooth klavye, fare ve oyun kolu olarak kullanma | Kabul edildi | Kullanıcı |
-| [0042](0042-bluetooth-transport.md) | Ağ yokken bağlantının Bluetooth'tan yürümesi | Öneri (onay bekliyor) | Kullanıcı |
+| [0042](0042-bluetooth-transport.md) | Ağ yokken bağlantının Bluetooth'tan yürümesi | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0043](0043-automatic-clipboard-sync.md) | Panonun kendiliğinden eşitlenmesi (ADR-0038'in bir bölümünün yerine) | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0044](0044-gamepad-driver-setup.md) | Oyun kolu sürücüsünü uygulamadan kurma (ADR-0040 §7 yerine) | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0045](0045-open-remote-files.md) | Uzak dosyayı dokunarak açma | Kabul | Kullanıcı; ayrıntılar öneri |
@@ -59,5 +59,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0053](0053-clipboard-images.md) | Panoda görsel | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0054](0054-find-my-phone.md) | Telefonumu bul | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0055](0055-automations.md) | Otomasyonlar | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0056](0056-remote-mouse-and-keyboard.md) | Ekran yayını olmadan fare ve klavye | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

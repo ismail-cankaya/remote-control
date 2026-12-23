@@ -20,6 +20,10 @@ func (f *fakeInj) Button(b string, down bool) error {
 	f.log = append(f.log, fmt.Sprintf("button %s %v", b, down))
 	return nil
 }
+func (f *fakeInj) MoveBy(dx, dy int) error {
+	f.log = append(f.log, fmt.Sprintf("moveBy %d,%d", dx, dy))
+	return nil
+}
 func (f *fakeInj) Wheel(dx, dy int) error {
 	f.log = append(f.log, fmt.Sprintf("wheel %d,%d", dx, dy))
 	return nil
