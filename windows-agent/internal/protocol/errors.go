@@ -27,7 +27,7 @@ const (
 var AllCodes = []string{
 	CodeInvalidMessage, CodeUnknownMethod, CodeInvalidParams, CodeUnauthorized,
 	CodePermissionDenied, CodeUnsupportedVersion, CodeUnavailable, CodeInternal,
-	CodeNotFound, CodeConflict,
+	CodeNotFound, CodeConflict, CodeTransportUnsupported, CodeTooLarge,
 }
 
 // Error, *Error'ı Go hatası olarak kullanılabilir yapar ("kod: mesaj").

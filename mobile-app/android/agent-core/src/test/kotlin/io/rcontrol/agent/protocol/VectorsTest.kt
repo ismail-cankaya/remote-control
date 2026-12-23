@@ -93,6 +93,7 @@ class VectorsTest {
             listOf(
                 "invalid_message", "unknown_method", "invalid_params", "unauthorized", "permission_denied",
                 "unsupported_version", "unavailable", "internal", "not_found", "conflict",
+                "transport_unsupported", "too_large",
             ),
             ErrorCodes.ALL,
         )

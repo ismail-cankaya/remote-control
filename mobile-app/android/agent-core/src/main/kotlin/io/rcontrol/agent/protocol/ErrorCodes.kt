@@ -12,10 +12,13 @@ object ErrorCodes {
     const val INTERNAL = "internal"
     const val NOT_FOUND = "not_found"
     const val CONFLICT = "conflict"
+    const val TRANSPORT_UNSUPPORTED = "transport_unsupported"
+    const val TOO_LARGE = "too_large"
 
     val ALL: List<String> = listOf(
         INVALID_MESSAGE, UNKNOWN_METHOD, INVALID_PARAMS, UNAUTHORIZED, PERMISSION_DENIED,
         UNSUPPORTED_VERSION, UNAVAILABLE, INTERNAL, NOT_FOUND, CONFLICT,
+        TRANSPORT_UNSUPPORTED, TOO_LARGE,
     )
 }
 

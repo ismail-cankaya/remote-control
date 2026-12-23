@@ -11,6 +11,10 @@ abstract final class RcErrorCode {
   static const String notFound = 'not_found';
   static const String conflict = 'conflict';
 
+  /// Özellik Bluetooth bağlantısında kullanılamaz (ADR-0042).
+  static const String transportUnsupported = 'transport_unsupported';
+  static const String tooLarge = 'too_large';
+
   /// README §3'teki tüm kodlar.
   static const List<String> all = [
     invalidMessage,
@@ -23,5 +27,7 @@ abstract final class RcErrorCode {
     internal,
     notFound,
     conflict,
+    transportUnsupported,
+    tooLarge,
   ];
 }
