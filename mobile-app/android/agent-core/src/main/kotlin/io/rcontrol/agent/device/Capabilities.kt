@@ -20,6 +20,7 @@ fun capabilities(p: Permissions, screen: Boolean = false, notify: Boolean = fals
     return linkedMapOf(
         "power.lock" to acc,
         "android.globalAction" to acc,
+        "android.ring" to if (p.find) CAP_AVAILABLE else CAP_NO_PERMISSION,
         "system.info" to CAP_AVAILABLE,
         "audio.volume" to CAP_AVAILABLE,
         "audio.media" to CAP_AVAILABLE,

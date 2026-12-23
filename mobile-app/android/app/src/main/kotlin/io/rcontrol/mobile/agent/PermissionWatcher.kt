@@ -63,6 +63,7 @@ class PermissionWatcher(private val ctx: Context) {
                 clipboard = AgentPrefs(ctx).clipboardEnabled,
                 notificationSharing = AgentPrefs(ctx).notificationSharing,
                 notificationAccess = RcNotificationListener.accessGranted(ctx),
+                find = AgentPrefs(ctx).findEnabled,
             )
         }
 

@@ -136,6 +136,14 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 PermissionWatcher.notifyChanged() // bağlı kumandalara yeni yetenekler gider
                 result.success(on)
             }
+            "agent.findAllowed" -> result.success(AgentPrefs(ctx).findEnabled)
+            "agent.setFindAllowed" -> {
+                val on = call.argument<Boolean>("allowed") ?: return result.error("invalid_params", "allowed gerekli", null)
+                AgentPrefs(ctx).findEnabled = on
+                if (!on) io.rcontrol.mobile.agent.PhoneRinger.stop()
+                PermissionWatcher.notifyChanged()
+                result.success(on)
+            }
             "agent.notificationSettings" -> result.success(notificationSettingsJson())
             "agent.setNotificationSharing" -> {
                 val on = call.argument<Boolean>("enabled") ?: return result.error("invalid_params", "enabled gerekli", null)

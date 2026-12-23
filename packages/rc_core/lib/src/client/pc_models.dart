@@ -56,6 +56,7 @@ abstract final class Cap {
   static const fsRecycle = 'fs.recycle';
   // Android ajanı (ADR-0025).
   static const androidGlobalAction = 'android.globalAction';
+  static const androidRing = 'android.ring';
   static const audioStreams = 'audio.streams';
   static const audioRinger = 'audio.ringer';
   // Ekran yayını (Faz 5, protocol/README.md §5.10).

@@ -271,3 +271,4 @@
 | 2026-12-23 | 1.11.1 | Paylaş menüsünde çoklu dosya (`SEND_MULTIPLE`) |
 | 2026-12-23 | 1.12.0 | Gelen görseli panoya koyma |
 | 2026-12-23 | 1.12.1 | Telefon panosundaki görseli okuma |
+| 2026-12-23 | 1.13.0 | Telefonumu bul: `android.ring`, alarm kanalından çalma |

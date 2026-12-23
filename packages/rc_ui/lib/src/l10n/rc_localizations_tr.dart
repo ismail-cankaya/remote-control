@@ -3016,4 +3016,28 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get clipboardImagesBoth => 'Görselleri de eşitle';
+
+  @override
+  String get findPhone => 'Telefonumu bul';
+
+  @override
+  String get findPhoneHint => 'Telefon sessizdeyken de yüksek sesle çalar';
+
+  @override
+  String get findPhoneRinging =>
+      'Telefon çalıyor; kilidi açılınca ya da iki dakika sonra susar';
+
+  @override
+  String get findPhoneStart => 'Çaldır';
+
+  @override
+  String get findPhoneStop => 'Sustur';
+
+  @override
+  String get findPhoneOff =>
+      'Telefonda kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim bölümünden açın.';
+
+  @override
+  String get findPhoneAllowHint =>
+      'Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir';
 }

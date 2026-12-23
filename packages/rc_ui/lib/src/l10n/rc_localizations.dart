@@ -5322,6 +5322,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Görselleri de eşitle'**
   String get clipboardImagesBoth;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonumu bul'**
+  String get findPhone;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon sessizdeyken de yüksek sesle çalar'**
+  String get findPhoneHint;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon çalıyor; kilidi açılınca ya da iki dakika sonra susar'**
+  String get findPhoneRinging;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çaldır'**
+  String get findPhoneStart;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sustur'**
+  String get findPhoneStop;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim bölümünden açın.'**
+  String get findPhoneOff;
+
+  /// Telefonumu bul (1.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir'**
+  String get findPhoneAllowHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -248,3 +248,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.10.0 | Bildirimler sayfasında yanıt kutusu |
 | 2026-12-23 | 1.11.0 | `SendFilesSheet` |
 | 2026-12-23 | 1.12.0 | Pano kutusunda görsel anahtarı |
+| 2026-12-23 | 1.13.0 | **Telefonumu bul** kutusu |

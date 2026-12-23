@@ -201,6 +201,10 @@ Cihazın **Pano** kutusundaki görsel anahtarını açınca bilgisayarda kopyala
 
 Telefonda kopyaladığınız görsel de uygulama açıkken ya da açtığınız anda bilgisayarın panosuna gider.
 
+### Telefonumu bul
+
+Telefondaki uygulamada **Ayarlar → Bu telefona erişim → Telefonumu bul** anahtarını bir kez açın. Sonra bilgisayarda telefonun Genel bakış sayfasındaki **Çaldır** düğmesi, telefon sessizdeyken de onu yüksek sesle çaldırır. Kilidi açınca susar. Telefon ağda ve uzaktan kontrol açık olmalıdır.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

@@ -67,6 +67,9 @@ abstract class AgentSession {
 
   // Android ajanı (§5.7, §5.9)
   Future<void> globalAction(GlobalAction a);
+
+  /// "Telefonumu bul"; [on] null: yalnız durum.
+  Future<bool> ring({bool? on});
   Future<List<StreamVolume>> audioStreams();
   Future<List<StreamVolume>> setStream(AudioStream s, int volume);
   Future<RingerMode> ringerMode();
@@ -226,6 +229,8 @@ class RcAgentSession implements AgentSession {
       _pc.notificationIcons(packages);
   @override
   Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
+  @override
+  Future<bool> ring({bool? on}) => _pc.ring(on: on);
   @override
   Future<List<StreamVolume>> audioStreams() => _pc.audioStreams();
   @override

@@ -318,9 +318,12 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Metot | `params` | `result` |
 |---|---|---|
 | `android.globalAction` | `{action}` | `{}` |
+| `android.ring` | `{on?}` | `{ringing}` |
 
 - `action`: `back` | `home` | `recents` | `notifications` | `quickSettings` | `powerDialog` | `lockScreen` (erişilebilirlik `performGlobalAction`). Bilinmeyen değer → `invalid_params`.
-- Erişilebilirlik hizmeti etkin değil → `permission_denied`, `data: {reason: "accessibility"}`. Windows ajanında metot yoktur → `unknown_method`.
+- Erişilebilirlik hizmeti etkin değil → `permission_denied`, `data: {reason: "accessibility"}`.
+- `android.ring` (1.13.0, [ADR-0054](../docs/adr/0054-find-my-phone.md)): "Telefonumu bul". `on` yoksa yalnız durum. Telefondaki anahtar kapalıysa `permission_denied`, `data: {reason: "find_not_allowed"}`; yetenek `android.ring`.
+- Windows ajanında bu metotlar yoktur → `unknown_method`.
 
 
 ### 5.8 `fs.*` (dosyalar)

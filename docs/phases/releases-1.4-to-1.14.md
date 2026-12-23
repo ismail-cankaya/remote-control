@@ -35,7 +35,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.11.1 | Çoklu dosya, hedef cihaz seçimi | aynı | ✅ |
 | 1.12.0 | Panoda görsel: PC → telefon | `feature/clipboard-images` | ✅ |
 | 1.12.1 | Panoda görsel: telefon → PC | aynı | ✅ |
-| 1.13.0 | Telefonumu bul (sessizde de çalar) | `feature/find-my-phone` | ⏳ |
+| 1.13.0 | Telefonumu bul (sessizde de çalar) | `feature/find-my-phone` | ✅ |
 | 1.14.0 | Otomasyonlar: bağlantı kuralları | `feature/automations` | ⏳ |
 | 1.14.1 | Saat ve pil kuralları | aynı | ⏳ |
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ⏳ |
@@ -123,3 +123,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 ### 1.12.1
 - [ ] Telefonda (örneğin tarayıcıda) "Resmi kopyala" deyip uygulamayı açınca görsel bilgisayarda Paint'e ve Word'e yapıştırılıyor.
+
+### 1.13.0
+- [ ] Anahtar açık ve telefon sessizdeyken **Çaldır** telefonu çaldırıyor; kilit açılınca susuyor ve alarm düzeyi eskisine dönüyor.
+- [ ] Ekranı uzun süredir kapalı telefon da çalıyor.

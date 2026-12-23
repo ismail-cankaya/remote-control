@@ -116,6 +116,12 @@ class _Agent implements AgentControl {
     return clipboard = allowed;
   }
 
+  var find = false;
+  @override
+  Future<bool> findAllowed() async => find;
+  @override
+  Future<bool> setFindAllowed(bool allowed) async => find = allowed;
+
   final status_ = StreamController<void>.broadcast();
   @override
   Future<AgentStatus> status() async =>
@@ -323,10 +329,14 @@ void main() {
     );
     expect(tile(t, keep).value, isFalse);
     expect(tile(t, auto).value, isFalse);
+    await t.ensureVisible(find.text(keep));
+    await t.pumpAndSettle();
     await t.tap(find.text(keep));
     await t.pumpAndSettle();
     expect(agent.saved, [(true, null)]);
     expect(tile(t, keep).value, isTrue);
+    await t.ensureVisible(find.text(auto));
+    await t.pumpAndSettle();
     await t.tap(find.text(auto));
     await t.pumpAndSettle();
     expect(agent.saved.last, (null, true));
@@ -343,10 +353,25 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    await t.ensureVisible(find.text(keep));
+    await t.pumpAndSettle();
     await t.tap(find.text(keep));
     await t.pumpAndSettle();
     expect(tile(t, keep).value, isFalse);
     expect(find.textContaining('Ayar kaydedilemedi'), findsOneWidget);
+  });
+
+  testWidgets('Telefonumu bul kapalı gelir ve açılır', (t) async {
+    final agent = _Agent();
+    await openAccess(t, agent);
+    const title = 'Telefonumu bul';
+    expect(tile(t, title).value, isFalse);
+    await t.ensureVisible(find.text(title));
+    await t.pumpAndSettle();
+    await t.tap(find.text(title));
+    await t.pumpAndSettle();
+    expect(agent.find, isTrue);
+    expect(tile(t, title).value, isTrue);
   });
 
   testWidgets('pano paylaşımı açık gelir ve kapatılır', (t) async {

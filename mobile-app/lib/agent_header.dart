@@ -35,6 +35,12 @@ final clipboardAllowedProvider = FutureProvider.autoDispose<bool>(
   retry: (_, _) => null,
 );
 
+/// "Telefonumu bul" anahtarı (ADR-0054).
+final findAllowedProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.watch(agentControlProvider).findAllowed(),
+  retry: (_, _) => null,
+);
+
 String _statusText(RcLocalizations l10n, AgentStatus s) =>
     s.running ? l10n.agentRunning(s.connections) : l10n.agentStopped;
 
@@ -68,6 +74,7 @@ class AgentAccessRows extends ConsumerWidget {
     final s = ref.watch(agentStatusProvider).value;
     final perms = ref.watch(agentPermissionsProvider).value;
     final clipboard = ref.watch(clipboardAllowedProvider).value;
+    final find = ref.watch(findAllowedProvider).value;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -105,6 +112,23 @@ class AgentAccessRows extends ConsumerWidget {
                             .setClipboardAllowed(v),
                       );
                       container.invalidate(clipboardAllowedProvider);
+                    },
+            ),
+            SwitchRow(
+              title: l10n.findPhone,
+              subtitle: l10n.findPhoneAllowHint,
+              value: find ?? false,
+              onChanged: find == null
+                  ? null
+                  : (v) async {
+                      final container = ProviderScope.containerOf(context);
+                      await saveSetting(
+                        context,
+                        () => container
+                            .read(agentControlProvider)
+                            .setFindAllowed(v),
+                      );
+                      container.invalidate(findAllowedProvider);
                     },
             ),
             NavRow(

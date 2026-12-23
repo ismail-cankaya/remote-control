@@ -103,6 +103,10 @@ abstract class AgentControl {
   Future<bool> clipboardAllowed();
   Future<bool> setClipboardAllowed(bool allowed);
 
+  /// "Telefonumu bul" anahtarı (ADR-0054): kumanda bu telefonu çaldırabilir.
+  Future<bool> findAllowed();
+  Future<bool> setFindAllowed(bool allowed);
+
   /// Bildirim paylaşımı; Android erişimi `openPermission('notificationAccess')` ile istenir.
   Future<NotificationShareSettings> notificationSettings();
   Future<NotificationShareSettings> setNotificationSharing(bool enabled);
@@ -213,6 +217,15 @@ class AgentChannel implements AgentControl {
   @override
   Future<bool> setClipboardAllowed(bool allowed) async =>
       await _invoke<bool>('agent.setClipboardAllowed', {'allowed': allowed}) ??
+      allowed;
+
+  @override
+  Future<bool> findAllowed() async =>
+      await _invoke<bool>('agent.findAllowed') ?? false;
+
+  @override
+  Future<bool> setFindAllowed(bool allowed) async =>
+      await _invoke<bool>('agent.setFindAllowed', {'allowed': allowed}) ??
       allowed;
 
   @override

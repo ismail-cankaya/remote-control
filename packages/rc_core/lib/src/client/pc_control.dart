@@ -131,6 +131,10 @@ class PcControl {
   Future<void> hidePointer() => _call('pointer.hide');
 
   /// Android: erişilebilirlik ile sistem eylemi (izin yoksa `permission_denied`, `reason: accessibility`).
+  /// "Telefonumu bul" (ADR-0054): [on] null ise yalnız sorar. Dönen: telefon çalıyor mu.
+  Future<bool> ring({bool? on}) async =>
+      (await _call('android.ring', {'on': ?on}))['ringing'] == true;
+
   Future<void> globalAction(GlobalAction a) =>
       _call('android.globalAction', {'action': a.name});
 

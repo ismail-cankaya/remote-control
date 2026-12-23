@@ -98,6 +98,17 @@ class DeviceRouter(
                 ringerJson(platform.ringerMode())
             }
             "clipboard.set" -> setClipboard(p, clientName(conn))
+            "android.ring" -> {
+                if (!platform.permissions().find) throw denied("find_not_allowed")
+                p.optBool("on")?.let { on ->
+                    try {
+                        platform.ring(on, clientName(conn))
+                    } catch (e: RuntimeException) {
+                        throw RpcException(ErrorCodes.UNAVAILABLE, "Telefon çalınamadı (${e.javaClass.simpleName})")
+                    }
+                }
+                buildJsonObject { put("ringing", JsonPrimitive(platform.ringing)) }
+            }
             "clipboard.setImage" -> setClipboardImage(conn, p)
             "clipboard.get" -> throw RpcException(
                 ErrorCodes.UNAVAILABLE, "Android, arka plandaki uygulamaya panoyu okutmaz", reason("unsupported"),

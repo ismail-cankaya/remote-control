@@ -27,6 +27,7 @@ class AndroidPlatform(
     )
     override val osVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
     private val model = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
+    private val app = ctx.applicationContext
     private val probe = SystemProbe(ctx, storage)
     private val audio = AudioControl(ctx)
     private val clipboard = TextClipboard(ctx)
@@ -49,6 +50,12 @@ class AndroidPlatform(
     override fun setClipboard(text: String, sensitive: Boolean, by: String) {
         clipboard.write(text, sensitive)
         Log.i("AndroidPlatform", "pano aktarımı: gelen, karakter=${text.codePointCount(0, text.length)} kumanda=$by")
+    }
+
+    override val ringing get() = PhoneRinger.ringing
+    override fun ring(on: Boolean, by: String) {
+        if (on) PhoneRinger.start(app, by) else PhoneRinger.stop()
+        Log.i("AndroidPlatform", "telefonumu bul: açık=$on kumanda=$by")
     }
 
     override fun setClipboardImage(image: ByteArray, by: String) {

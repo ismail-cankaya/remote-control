@@ -114,6 +114,7 @@ Capabilities androidCaps({bool accessibility = true, bool allFiles = true}) {
     states: {
       Cap.powerLock: g(accessibility),
       Cap.androidGlobalAction: g(accessibility),
+      Cap.androidRing: CapabilityState.available,
       Cap.systemInfo: CapabilityState.available,
       Cap.audioVolume: CapabilityState.available,
       Cap.audioMedia: CapabilityState.available,
@@ -410,6 +411,16 @@ class FakeAgentSession implements AgentSession {
 
   /// Verilirse yalnız `setRingerMode` bu hatayı fırlatır.
   Object? ringerError;
+
+  var ringing = false;
+  @override
+  Future<bool> ring({bool? on}) async {
+    if (on != null) {
+      await _act('ring:$on');
+      ringing = on;
+    }
+    return ringing;
+  }
 
   @override
   Future<void> globalAction(GlobalAction a) => _act('global:${a.name}');

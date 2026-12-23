@@ -26,6 +26,7 @@ import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'phone_overview.dart' show MeterBar;
 import 'process_table.dart' show KillButton;
+import 'find_phone_box.dart';
 import 'screen_hero.dart';
 import 'shortcuts_page.dart';
 
@@ -106,6 +107,8 @@ class PcOverview extends ConsumerWidget {
             ),
           },
         ],
+      if (c != null && hasFindPhone(c))
+        FindPhoneBox(deviceId: deviceId, caps: c, showIcon: false),
       if (c != null && hasClipboard(c))
         ClipboardBox(deviceId: deviceId, caps: c, showIcon: false),
       if (android) AndroidAudioSection(deviceId: deviceId, caps: caps),

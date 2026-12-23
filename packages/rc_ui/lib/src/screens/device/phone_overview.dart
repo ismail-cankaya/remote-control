@@ -15,6 +15,7 @@ import '../panel/power_section.dart';
 import '../panel/system_cards.dart';
 import 'clipboard_box.dart';
 import 'device_info_card.dart';
+import 'find_phone_box.dart';
 import 'pc_audio_box.dart';
 import 'screen_hero.dart';
 
@@ -104,6 +105,10 @@ class PhoneOverview extends ConsumerWidget {
         ),
         if (hasPcAudio(ref, caps)) ...[
           PcAudioBox(deviceId: deviceId, caps: caps!),
+          const SizedBox(height: 12),
+        ],
+        if (hasFindPhone(caps)) ...[
+          FindPhoneBox(deviceId: deviceId, caps: caps!),
           const SizedBox(height: 12),
         ],
         if (hasClipboard(caps)) ClipboardBox(deviceId: deviceId, caps: caps!),

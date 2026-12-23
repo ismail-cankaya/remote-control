@@ -17,6 +17,8 @@ data class Permissions(
     val notificationSharing: Boolean = false,
     /** Android bildirim erişimi (`NotificationListenerService`). */
     val notificationAccess: Boolean = false,
+    /** "Telefonumu bul" anahtarı (ADR-0054). */
+    val find: Boolean = false,
 )
 
 /** `android.globalAction` eylemleri; [wire] protokol dizgisi. */
@@ -68,6 +70,12 @@ interface Platform {
      * [by] günlük için kumanda adıdır; metin günlüğe yazılmaz. Android arka planda pano okutmadığı için okuma yoktur.
      */
     fun setClipboard(text: String, sensitive: Boolean, by: String)
+
+    /** Telefon çalıyor mu ("Telefonumu bul", ADR-0054). */
+    val ringing: Boolean
+
+    /** Sessizde de yüksek sesle çalar; kendiliğinden susar. */
+    fun ring(on: Boolean, by: String)
 
     /** PNG ya da JPEG; açılamıyorsa [IllegalArgumentException]. */
     fun setClipboardImage(image: ByteArray, by: String)

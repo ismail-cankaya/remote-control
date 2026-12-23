@@ -2306,5 +2306,19 @@
   "clipboardLastImageTooLarge": "Son: {time} · Görsel çok büyük, aktarılmadı (en çok 16 MB)",
   "@clipboardLastImageTooLarge": {"description": "Pano kutusunda son aktarım", "placeholders": {"time": {"type": "String"}}},
   "clipboardImagesBoth": "Görselleri de eşitle",
-  "@clipboardImagesBoth": {"description": "Pano kutusunda görsel anahtarı, iki yön"}
+  "@clipboardImagesBoth": {"description": "Pano kutusunda görsel anahtarı, iki yön"},
+  "findPhone": "Telefonumu bul",
+  "@findPhone": {"description": "Telefonumu bul (1.13)"},
+  "findPhoneHint": "Telefon sessizdeyken de yüksek sesle çalar",
+  "@findPhoneHint": {"description": "Telefonumu bul (1.13)"},
+  "findPhoneRinging": "Telefon çalıyor; kilidi açılınca ya da iki dakika sonra susar",
+  "@findPhoneRinging": {"description": "Telefonumu bul (1.13)"},
+  "findPhoneStart": "Çaldır",
+  "@findPhoneStart": {"description": "Telefonumu bul (1.13)"},
+  "findPhoneStop": "Sustur",
+  "@findPhoneStop": {"description": "Telefonumu bul (1.13)"},
+  "findPhoneOff": "Telefonda kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim bölümünden açın.",
+  "@findPhoneOff": {"description": "Telefonumu bul (1.13)"},
+  "findPhoneAllowHint": "Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir",
+  "@findPhoneAllowHint": {"description": "Telefonumu bul (1.13)"}
 }

@@ -32,6 +32,10 @@ class FakeAgent implements AgentControl {
   @override
   Future<void> setNotificationMuted(String package, bool muted) async {}
   @override
+  Future<bool> findAllowed() async => false;
+  @override
+  Future<bool> setFindAllowed(bool allowed) async => allowed;
+  @override
   Future<bool> clipboardAllowed() async => true;
   @override
   Future<bool> setClipboardAllowed(bool allowed) async => allowed;

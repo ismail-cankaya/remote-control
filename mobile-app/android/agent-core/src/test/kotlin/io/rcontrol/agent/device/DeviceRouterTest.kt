@@ -53,6 +53,11 @@ class FakePlatform : Platform {
     override fun mediaKey(k: MediaKey) {
         keys += k
     }
+    override var ringing = false
+    override fun ring(on: Boolean, by: String) {
+        failAction?.let { throw it }
+        ringing = on
+    }
     val images = mutableListOf<ByteArray>()
     override fun setClipboardImage(image: ByteArray, by: String) {
         failAction?.let { throw it }
@@ -101,6 +106,20 @@ class DeviceRouterTest {
         val e = error("clipboard.set", """{"text":"gizli"}""")
         assertEquals("unavailable", e.code)
         assertFalse("gizli" in e.message.orEmpty())
+    }
+
+    @Test
+    fun `ring needs its own switch`() {
+        assertEquals("find_not_allowed", error("android.ring", """{"on":true}""").data!!.jsonObject["reason"]!!.jsonPrimitive.content)
+        assertFalse(p.ringing)
+        p.perms = p.perms.copy(find = true)
+        assertEquals("available", capabilities(p.perms)["android.ring"])
+        fun ringing(params: String) = call("android.ring", params).jsonObject["ringing"]!!.jsonPrimitive.content
+        assertEquals("true", ringing("""{"on":true}"""))
+        assertEquals("true", ringing("{}"))
+        assertEquals("false", ringing("""{"on":false}"""))
+        p.failAction = IllegalStateException("x")
+        assertEquals("unavailable", error("android.ring", """{"on":true}""").code)
     }
 
     @Test
@@ -154,7 +173,7 @@ class DeviceRouterTest {
                     "power.sleep" to "unsupported", "power.hibernate" to "unsupported",
                     "power.logoff" to "unsupported",
                     "process.list" to "unsupported", "process.kill" to "unsupported",
-                    "clipboard.read" to "unsupported", "clipboard.write" to "available", "clipboard.imageWrite" to "available",
+                    "clipboard.read" to "unsupported", "clipboard.write" to "available", "clipboard.imageWrite" to "available", "android.ring" to "no_permission",
                     "screen.view" to "available", "screen.control" to a,
                 ),
                 caps,

@@ -48,6 +48,11 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
         get() = p.getBoolean("notificationActions", false)
         set(v) = p.edit().putBoolean("notificationActions", v).apply()
 
+    /** "Telefonumu bul" (ADR-0054): kumanda telefonu çaldırabilir; varsayılan kapalı. */
+    var findEnabled: Boolean
+        get() = p.getBoolean("find", false)
+        set(v) = p.edit().putBoolean("find", v).apply()
+
     /** Bildirimi hiç gönderilmeyen paketler. */
     val mutedNotificationApps: Set<String>
         get() = p.getStringSet("mutedNotifications", null)?.toSet().orEmpty()

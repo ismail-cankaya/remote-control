@@ -53,6 +53,7 @@ class AgentService : Service() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        if (!PhoneRinger.ringing) PhoneRinger.restoreVolume(this)
     }
 
     @Volatile
@@ -87,6 +88,7 @@ class AgentService : Service() {
             updateForeground()
             return START_STICKY
         }
+        if (intent?.action == ACTION_STOP_RING) PhoneRinger.stop()
         updateForeground()
         if (!starter.active) launchCore()
         return START_STICKY
@@ -141,6 +143,7 @@ class AgentService : Service() {
 
     override fun onDestroy() {
         instance = null
+        PhoneRinger.stop()
         // "Açık tut" açık olsa da ajan kapanınca projeksiyon bildirimsiz kalmaz (ADR-0031 §3).
         ProjectionHolder.stop()
         // Başlatma sürüyorsa iptal edilip beklenir, oluşmuş çekirdek kapatılır.
@@ -201,6 +204,7 @@ class AgentService : Service() {
         private const val CHANNEL = "agent"
         private const val NOTIFICATION_ID = 47800
         private const val ACTION_STOP = "io.rcontrol.mobile.agent.STOP"
+        internal const val ACTION_STOP_RING = "io.rcontrol.mobile.agent.STOP_RING"
         private const val ACTION_STOP_SCREEN = "io.rcontrol.mobile.agent.STOP_SCREEN"
 
         @Volatile
