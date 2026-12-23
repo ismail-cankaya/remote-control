@@ -5,14 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../camera/camera_session.dart';
+import '../../camera/virtual_camera.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
+import '../../state/app_prefs.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../panel/format.dart';
+import '../settings/look_settings.dart' show savePref;
 
 /// Kameranın neden kapandığı; telefon ve bilgisayar aynı metni gösterir.
 String? cameraEndText(RcLocalizations l10n, String? reason) => switch (reason) {
@@ -95,7 +98,11 @@ class _CameraPageState extends ConsumerState<CameraPage> {
           constraints: const BoxConstraints(maxWidth: 960),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: v.active ? _live(l10n, v) : _waiting(l10n, v),
+            children: [
+              ...v.active ? _live(l10n, v) : _waiting(l10n, v),
+              const SizedBox(height: 20),
+              _Everywhere(v.shared),
+            ],
           ),
         ),
       ),
@@ -216,6 +223,46 @@ class _CameraPageState extends ConsumerState<CameraPage> {
       const SizedBox(height: 8),
       Text(l10n.cameraCloseHint, style: Theme.of(context).textTheme.bodySmall),
     ];
+  }
+}
+
+/// Bütün uygulamalarda kamera anahtarı; yalnız sanal kamera sunabilen uygulamada (Windows).
+class _Everywhere extends ConsumerWidget {
+  const _Everywhere(this.shared);
+  final SharedCamera shared;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final s = ref.watch(virtualCameraSupportProvider).value;
+    if (s == null) return const SizedBox();
+    final ready = s.supported && s.installed;
+    final on = ref.watch(appPrefsProvider).cameraEverywhere;
+    return SettingsGroup(
+      children: [
+        SwitchRow(
+          title: l10n.cameraEverywhere,
+          subtitle: !s.supported
+              ? l10n.cameraEverywhereWindows11
+              : !s.installed
+              ? l10n.cameraEverywhereNotInstalled
+              : switch (shared) {
+                  SharedCamera.on => l10n.cameraEverywhereOn,
+                  SharedCamera.denied => l10n.cameraEverywhereDenied,
+                  SharedCamera.failed => l10n.cameraEverywhereFailed,
+                  _ => l10n.cameraEverywhereHint,
+                },
+          value: ready && on,
+          onChanged: ready
+              ? (v) => savePref(
+                  context,
+                  ref,
+                  (p) => p.copyWith(cameraEverywhere: v),
+                )
+              : null,
+        ),
+      ],
+    );
   }
 }
 

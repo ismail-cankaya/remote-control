@@ -1073,6 +1073,26 @@ class FakeCameraPeer extends FakeScreenPeer implements CameraPeer {
   String? videoTrackId = 'camera-iz';
 }
 
+/// Sahte sanal kamera: çağrıları kaydeder.
+class FakeVirtualCamera implements VirtualCamera {
+  FakeVirtualCamera({this.supported = true, this.installed = true});
+  bool supported, installed;
+  Object? startError;
+  final calls = <String>[];
+
+  @override
+  Future<VirtualCameraSupport> support() async =>
+      VirtualCameraSupport(supported: supported, installed: installed);
+  @override
+  Future<void> start(String trackId) async {
+    calls.add('start:$trackId');
+    if (startError case final e?) throw e;
+  }
+
+  @override
+  Future<void> stop(String trackId) async => calls.add('stop:$trackId');
+}
+
 /// Sahte kol eşi: bağlandı der, gönderilen durumları saklar.
 class FakeGamepadPeer implements GamepadPeer {
   final sent = <Uint8List>[];
@@ -1450,6 +1470,7 @@ Widget app(
   UploadSource? uploadSource,
   ScreenPeer Function()? screenPeer,
   CameraPeer Function()? cameraPeer,
+  VirtualCamera? virtualCamera,
   DesktopShell? desktopShell,
   AdminGateway? admin,
   AppPrefs prefs = const AppPrefs(),
@@ -1478,6 +1499,8 @@ Widget app(
     if (tray != null) desktopTrayProvider.overrideWithValue(tray),
     if (desktopShell != null)
       desktopShellProvider.overrideWithValue(desktopShell),
+    if (virtualCamera != null)
+      virtualCameraProvider.overrideWithValue(virtualCamera),
     if (cameraPeer != null)
       cameraPeerFactoryProvider.overrideWithValue(cameraPeer),
     if (screenPeer != null)

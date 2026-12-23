@@ -3463,4 +3463,31 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get cameraPowerHint =>
       'Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.';
+
+  @override
+  String get cameraEverywhere => 'Bütün uygulamalarda kullan';
+
+  @override
+  String get cameraEverywhereHint =>
+      'Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür';
+
+  @override
+  String get cameraEverywhereOn =>
+      'Görüşme uygulamasında Remote Control Kamera\'yı seçin';
+
+  @override
+  String get cameraEverywhereWindows11 =>
+      'Windows 11 gerekir. Görüntü bu uygulamada açılır.';
+
+  @override
+  String get cameraEverywhereNotInstalled =>
+      'Bu özellik kurulum programıyla gelir. Remote Control\'ü kurulum paketinden yeniden kurun.';
+
+  @override
+  String get cameraEverywhereDenied =>
+      'Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera\'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.';
+
+  @override
+  String get cameraEverywhereFailed =>
+      'Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.';
 }

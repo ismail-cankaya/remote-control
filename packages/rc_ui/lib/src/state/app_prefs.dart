@@ -67,6 +67,7 @@ class AppPrefs {
     this.presentationMinutes = 0,
     this.backupFolders = const {},
     this.backupVideos = false,
+    this.cameraEverywhere = false,
   });
 
   final ThemeMode mode;
@@ -131,6 +132,9 @@ class AppPrefs {
   /// Yedeğe videolar da girsin.
   final bool backupVideos;
 
+  /// Telefonun kamerası bütün uygulamalarda görünür (ADR-0061; yalnız Windows 11).
+  final bool cameraEverywhere;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -163,6 +167,7 @@ class AppPrefs {
     int? presentationMinutes,
     Map<String, String>? backupFolders,
     bool? backupVideos,
+    bool? cameraEverywhere,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -196,6 +201,7 @@ class AppPrefs {
     presentationMinutes: presentationMinutes ?? this.presentationMinutes,
     backupFolders: backupFolders ?? this.backupFolders,
     backupVideos: backupVideos ?? this.backupVideos,
+    cameraEverywhere: cameraEverywhere ?? this.cameraEverywhere,
   );
 
   Map<String, Object?> toJson() => {
@@ -235,6 +241,7 @@ class AppPrefs {
     'presentationMinutes': presentationMinutes,
     'backupFolders': backupFolders,
     'backupVideos': backupVideos,
+    'cameraEverywhere': cameraEverywhere,
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -322,6 +329,7 @@ class AppPrefs {
             if (key is String && value is String) key: value,
       },
       backupVideos: json['backupVideos'] == true,
+      cameraEverywhere: flag('cameraEverywhere', d.cameraEverywhere),
     );
   }
 

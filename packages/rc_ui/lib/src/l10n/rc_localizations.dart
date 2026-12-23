@@ -6102,6 +6102,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.'**
   String get cameraPowerHint;
+
+  /// Bütün uygulamalarda kullan
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün uygulamalarda kullan'**
+  String get cameraEverywhere;
+
+  /// Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür'**
+  String get cameraEverywhereHint;
+
+  /// Görüşme uygulamasında Remote Control Kamera'yı seçin
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme uygulamasında Remote Control Kamera\'yı seçin'**
+  String get cameraEverywhereOn;
+
+  /// Windows 11 gerekir. Görüntü bu uygulamada açılır.
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows 11 gerekir. Görüntü bu uygulamada açılır.'**
+  String get cameraEverywhereWindows11;
+
+  /// Bu özellik kurulum programıyla gelir. Remote Control'ü kurulum paketinden yeniden kurun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu özellik kurulum programıyla gelir. Remote Control\'ü kurulum paketinden yeniden kurun.'**
+  String get cameraEverywhereNotInstalled;
+
+  /// Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera\'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.'**
+  String get cameraEverywhereDenied;
+
+  /// Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.'**
+  String get cameraEverywhereFailed;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

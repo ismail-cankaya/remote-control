@@ -49,6 +49,7 @@ final _full = AppPrefs(
   presentationMinutes: 20,
   backupFolders: {'pc': r'D:\Yedek'},
   backupVideos: true,
+  cameraEverywhere: true,
 );
 
 class _Reader implements AppPrefsStore {

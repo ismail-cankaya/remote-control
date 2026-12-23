@@ -6,8 +6,10 @@ import 'package:rc_core/rc_core.dart';
 import '../screen/screen_peer.dart';
 import '../screen/webrtc_screen_peer.dart';
 import '../state/agent_session.dart';
+import '../state/app_prefs.dart';
 import '../state/panel_providers.dart';
 import '../state/reconnect.dart';
+import 'virtual_camera.dart';
 
 /// Kamera görüntüsünü alan eş; giriş göndermez.
 abstract class CameraPeer implements ScreenPeer {
@@ -19,6 +21,9 @@ abstract class CameraPeer implements ScreenPeer {
 final cameraPeerFactoryProvider = Provider<CameraPeer Function()>(
   (ref) => WebRtcScreenPeer.new,
 );
+
+/// Görüntünün bütün uygulamalardaki kamerası.
+enum SharedCamera { off, starting, on, denied, failed }
 
 enum CameraViewPhase { idle, connecting, live, stopped, error }
 
@@ -33,6 +38,7 @@ class CameraViewState {
     this.stopReason,
     this.error,
     this.noVideo = false,
+    this.shared = SharedCamera.off,
   });
   final CameraViewPhase phase;
   final CameraSettings? settings;
@@ -42,6 +48,7 @@ class CameraViewState {
   final String? stopReason;
   final Object? error;
   final bool noVideo;
+  final SharedCamera shared;
 
   bool get active =>
       phase == CameraViewPhase.connecting || phase == CameraViewPhase.live;
@@ -51,11 +58,13 @@ class CameraViewState {
     CameraSettings? settings,
     ScreenStats? stats,
     bool? noVideo,
+    SharedCamera? shared,
   }) => CameraViewState(
     phase: phase ?? this.phase,
     settings: settings ?? this.settings,
     stats: stats ?? this.stats,
     noVideo: noVideo ?? this.noVideo,
+    shared: shared ?? this.shared,
   );
 }
 
@@ -79,6 +88,10 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
 
   CameraPeer? get peer => _peer;
 
+  /// Sanal kamerada gösterilen iz.
+  String? _sharedTrack;
+  VirtualCamera? _virtual;
+
   @override
   CameraViewState build() {
     ref.listen(agentSessionProvider(deviceId), (_, _) {});
@@ -87,6 +100,10 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
         unawaited(_finish('connection', remote: false));
       }
     });
+    ref.listen(
+      appPrefsProvider.select((p) => p.cameraEverywhere),
+      (_, on) => unawaited(on ? _share() : _unshare()),
+    );
     ref.onDispose(() => unawaited(_teardown(remote: true)));
     return const CameraViewState();
   }
@@ -136,6 +153,7 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
       case PeerState.connected:
         if (state.phase == CameraViewPhase.live) return;
         state = state.copyWith(phase: CameraViewPhase.live);
+        if (ref.read(appPrefsProvider).cameraEverywhere) unawaited(_share());
         _noVideo = Timer(kCameraNoVideoAfter, () {
           if (ref.mounted && state.phase == CameraViewPhase.live) {
             state = state.copyWith(noVideo: true);
@@ -146,6 +164,53 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
       case PeerState.connecting || PeerState.disconnected:
         break;
     }
+  }
+
+  /// Görüntüyü sanal kamerada gösterir; açılamaması uygulamadaki görüntüyü etkilemez.
+  Future<void> _share() async {
+    final camera = ref.read(virtualCameraProvider);
+    final track = _peer?.videoTrackId;
+    if (camera == null ||
+        track == null ||
+        _sharedTrack == track ||
+        state.phase != CameraViewPhase.live) {
+      return;
+    }
+    _virtual = camera;
+    _sharedTrack = track;
+    bool stale() => !ref.mounted || _sharedTrack != track;
+    state = state.copyWith(shared: SharedCamera.starting);
+    try {
+      final s = await camera.support();
+      if (stale()) return;
+      if (!s.supported || !s.installed) {
+        _sharedTrack = null;
+        state = state.copyWith(shared: SharedCamera.off);
+        return;
+      }
+      await camera.start(track);
+      if (!stale()) state = state.copyWith(shared: SharedCamera.on);
+    } catch (e) {
+      if (stale()) return;
+      _sharedTrack = null;
+      state = state.copyWith(
+        shared: e is VirtualCameraException && e.denied
+            ? SharedCamera.denied
+            : SharedCamera.failed,
+      );
+    }
+  }
+
+  Future<void> _unshare() async {
+    final track = _sharedTrack;
+    _sharedTrack = null;
+    if (ref.mounted && state.shared != SharedCamera.off) {
+      state = state.copyWith(shared: SharedCamera.off);
+    }
+    if (track == null) return;
+    try {
+      await _virtual?.stop(track);
+    } catch (_) {} // kamera zaten kapanmış olabilir
   }
 
   void _onEvent(CameraEvent e) {
@@ -194,6 +259,8 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
       unawaited(s.cancel());
     }
     _subs.clear();
+    // Sanal kamera izi bırakmadan bağlantı kapanmaz.
+    await _unshare();
     try {
       if (remote) await session?.cameraStop();
     } catch (_) {

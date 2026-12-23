@@ -10,6 +10,7 @@ export 'src/bluetooth_input/hid_reports.dart';
 export 'src/bluetooth_input/key_layouts.dart';
 export 'src/bluetooth_input/remote_input.dart';
 export 'src/camera/camera_session.dart';
+export 'src/camera/virtual_camera.dart';
 export 'src/gamepad/gamepad_peer.dart';
 export 'src/gamepad/gamepad_screen.dart';
 export 'src/gamepad/gamepad_session.dart';

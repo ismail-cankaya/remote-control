@@ -2566,5 +2566,19 @@
   "cameraStartFailed": "Kamera başlatılamadı. Uygulamayı yeniden açıp deneyin.",
   "@cameraStartFailed": {"description": "Kamera başlatılamadı. Uygulamayı yeniden açıp deneyin."},
   "cameraPowerHint": "Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.",
-  "@cameraPowerHint": {"description": "Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun."}
+  "@cameraPowerHint": {"description": "Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun."},
+  "cameraEverywhere": "Bütün uygulamalarda kullan",
+  "@cameraEverywhere": {"description": "Bütün uygulamalarda kullan"},
+  "cameraEverywhereHint": "Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür",
+  "@cameraEverywhereHint": {"description": "Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür"},
+  "cameraEverywhereOn": "Görüşme uygulamasında Remote Control Kamera'yı seçin",
+  "@cameraEverywhereOn": {"description": "Görüşme uygulamasında Remote Control Kamera'yı seçin"},
+  "cameraEverywhereWindows11": "Windows 11 gerekir. Görüntü bu uygulamada açılır.",
+  "@cameraEverywhereWindows11": {"description": "Windows 11 gerekir. Görüntü bu uygulamada açılır."},
+  "cameraEverywhereNotInstalled": "Bu özellik kurulum programıyla gelir. Remote Control'ü kurulum paketinden yeniden kurun.",
+  "@cameraEverywhereNotInstalled": {"description": "Bu özellik kurulum programıyla gelir. Remote Control'ü kurulum paketinden yeniden kurun."},
+  "cameraEverywhereDenied": "Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.",
+  "@cameraEverywhereDenied": {"description": "Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera'da masaüstü uygulamalarına izin verip anahtarı yeniden açın."},
+  "cameraEverywhereFailed": "Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.",
+  "@cameraEverywhereFailed": {"description": "Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın."}
 }

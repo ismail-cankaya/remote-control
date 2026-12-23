@@ -29,6 +29,8 @@ void main() {
     WidgetTester t,
     FakeGateway gw, {
     DeviceSection section = DeviceSection.camera,
+    VirtualCamera? virtual,
+    AppPrefs prefs = const AppPrefs(clipboardOff: {'tel'}),
   }) async {
     t.view.physicalSize = const Size(1300, 1600);
     t.view.devicePixelRatio = 1;
@@ -42,7 +44,8 @@ void main() {
         ),
         store: FakeStore([phone]),
         gateway: gw,
-        prefs: const AppPrefs(clipboardOff: {'tel'}),
+        prefs: prefs,
+        virtualCamera: virtual,
         cameraPeer: () {
           peers++;
           return peer = FakeCameraPeer();
@@ -188,6 +191,69 @@ void main() {
     await settle(t);
     expect(peers, 0);
     expect(s.cameraCalls.last, 'stop');
+  });
+
+  SwitchRow everywhere(WidgetTester t) => t.widget(
+    find.ancestor(
+      of: find.text('Bütün uygulamalarda kullan'),
+      matching: find.byType(SwitchRow),
+    ),
+  );
+
+  testWidgets('bütün uygulamalarda: kapalı gelir, açılınca ize bağlanır', (
+    t,
+  ) async {
+    final cam = FakeVirtualCamera();
+    final s = session(CapabilityState.available);
+    final c = await open(t, FakeGateway(sessions: [s]), virtual: cam);
+    expect(everywhere(t).value, isFalse);
+    expect(cam.calls, isEmpty);
+    everywhere(t).onChanged!(true);
+    await settle(t);
+    expect(cam.calls, ['start:camera-iz']);
+    expect(find.textContaining("Kamera'yı seçin"), findsOneWidget);
+    everywhere(t).onChanged!(false);
+    await settle(t);
+    expect(cam.calls, ['start:camera-iz', 'stop:camera-iz']);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    everywhere(t).onChanged!(true);
+    await settle(t);
+    await c.read(cameraSessionProvider('tel').notifier).stop();
+    await settle(t);
+    expect(cam.calls.last, 'stop:camera-iz');
+  });
+
+  testWidgets('açık bırakıldıysa kamerayla başlar; engel açıklanır', (t) async {
+    final cam = FakeVirtualCamera()
+      ..startError = const VirtualCameraException('x', denied: true);
+    final s = session(CapabilityState.available);
+    await open(
+      t,
+      FakeGateway(sessions: [s]),
+      virtual: cam,
+      prefs: const AppPrefs(clipboardOff: {'tel'}, cameraEverywhere: true),
+    );
+    expect(cam.calls, ['start:camera-iz']);
+    expect(find.textContaining('Gizlilik ve güvenlik'), findsOneWidget);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+  });
+
+  testWidgets('Windows 10 ve eksik kurulumda anahtar pasif', (t) async {
+    for (final (cam, text) in [
+      (FakeVirtualCamera(supported: false), 'Windows 11 gerekir'),
+      (FakeVirtualCamera(installed: false), 'kurulum paketinden'),
+    ]) {
+      await open(
+        t,
+        FakeGateway(sessions: [session(CapabilityState.available)]),
+        virtual: cam,
+        prefs: const AppPrefs(clipboardOff: {'tel'}, cameraEverywhere: true),
+      );
+      expect(find.textContaining(text), findsOneWidget);
+      expect(everywhere(t).onChanged, isNull);
+      expect(cam.calls, isEmpty);
+      await t.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('kare gelmezse söylenir', (t) async {
