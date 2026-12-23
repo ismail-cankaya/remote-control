@@ -42,6 +42,40 @@ void main() {
     expect(File('${downloads.path}\\rapor.pdf').readAsStringSync(), 'eski');
   });
 
+  test('klasör: yeni ad, alt klasörler ve aynı adlı dosya', () async {
+    Directory('${downloads.path}\\v1.2').createSync();
+    final folder = await sink.createFolder('v1.2');
+    expect(folder, '${downloads.path}\\v1.2 (1)');
+    expect(Directory(folder).existsSync(), isTrue);
+    for (final text in ['bir', 'iki']) {
+      final part = await sink.partialFile(
+        'pc-1',
+        'C:\\$text',
+        3,
+        DateTime.utc(2026),
+      );
+      part.writeAsStringSync(text);
+      await sink.finishInFolder(part, folder, ['alt', 'derin'], 'a.txt');
+      expect(part.existsSync(), isFalse);
+    }
+    final sub = '$folder\\alt\\derin';
+    expect(File('$sub\\a.txt').readAsStringSync(), 'bir');
+    expect(File('$sub\\a (1).txt').readAsStringSync(), 'iki');
+  });
+
+  test('klasör indirme sırasında silinirse yeniden oluşturulmaz', () async {
+    final folder = await sink.createFolder('Belgeler');
+    Directory(folder).deleteSync();
+    final part = await sink.partialFile('pc-1', 'x', 1, DateTime.utc(2026));
+    part.writeAsStringSync('x');
+    await expectLater(
+      sink.finishInFolder(part, folder, ['alt'], 'x'),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(Directory(folder).existsSync(), isFalse);
+    expect(part.existsSync(), isTrue);
+  });
+
   group('seçilen klasör', () {
     String? custom;
     late File part;
@@ -76,6 +110,13 @@ void main() {
       expect(saved, '${downloads.path}\\a.txt');
       expect(File(saved).readAsStringSync(), 'yen');
       expect(Directory(custom!).existsSync(), isFalse);
+    });
+
+    test('klasör de oraya açılır', () async {
+      custom = (Directory('${tmp.path}\\Özel')..createSync()).path;
+      expect(await sink.createFolder('Foto'), '$custom\\Foto');
+      custom = '${tmp.path}\\silindi';
+      expect(await sink.createFolder('Foto'), '${downloads.path}\\Foto');
     });
 
     test('klasöre yazılamıyorsa İndirilenler', () async {

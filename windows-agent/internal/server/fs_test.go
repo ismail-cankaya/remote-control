@@ -65,7 +65,7 @@ func (fe *fsEnv) write(name, content string) string {
 	return p
 }
 
-var fsMethods = []string{"fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete"}
+var fsMethods = []string{"fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete"}
 
 func TestFsMethodsRequirePairing(t *testing.T) {
 	fe := newFSEnv(t, true)
@@ -230,7 +230,7 @@ func TestCapabilitiesFsRecycleNoSession(t *testing.T) {
 	fe := newFSEnv(t, false)
 	c := fe.paired()
 	cp, _ := caps(t, resultOf(t, c.call("device.capabilities", map[string]any{})))
-	if cp["fs.read"] != "available" || cp["fs.write"] != "available" || cp["fs.recycle"] != "no_session" {
+	if cp["fs.read"] != "available" || cp["fs.search"] != "available" || cp["fs.write"] != "available" || cp["fs.recycle"] != "no_session" {
 		t.Errorf("oturumsuz = %v", cp)
 	}
 	fe.sess.set(fe.helper)
@@ -301,4 +301,36 @@ func mustRaw(t *testing.T, v any) json.RawMessage {
 		t.Fatal(err)
 	}
 	return b
+}
+
+func TestFsSearch(t *testing.T) {
+	fe := newFSEnv(t, false)
+	want := fe.write(`klasor\Rapor.txt`, "abc")
+	fe.write(`Gizli\rapor.txt`, "")
+	c := fe.paired()
+	r := resultOf(t, c.call("fs.search", map[string]any{"path": fe.root, "query": "rapor"}))
+	es := r["entries"].([]any)
+	if len(es) != 1 || r["truncated"] != false {
+		t.Fatalf("search = %v", r)
+	}
+	if e := es[0].(map[string]any); e["path"] != want || e["name"] != "Rapor.txt" || e["size"] != float64(3) {
+		t.Errorf("girdi = %v", e)
+	}
+	if e := errorOf(t, c.call("fs.search", map[string]any{"path": fe.root, "query": " "})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("boş sorgu: %s", e.Code)
+	}
+	if e := errorOf(t, c.call("fs.search", map[string]any{"path": filepath.Join(fe.root, "Gizli"), "query": "rapor"})); e.Code != protocol.CodePermissionDenied {
+		t.Errorf("yasak: %s", e.Code)
+	}
+}
+
+func TestBeginSearchCancelsPrevious(t *testing.T) {
+	c := &conn{wire: &wire{ctx: t.Context()}}
+	first, done1 := c.beginSearch()
+	defer done1()
+	second, done2 := c.beginSearch()
+	defer done2()
+	if first.Err() == nil || second.Err() != nil {
+		t.Errorf("ilk %v, ikinci %v", first.Err(), second.Err())
+	}
 }

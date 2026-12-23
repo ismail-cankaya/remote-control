@@ -14,9 +14,13 @@ class FsClient {
   Future<Map<String, Object?>> _call(
     String method, [
     Map<String, Object?> params = const {},
+    Duration? timeout,
   ]) async {
     try {
-      return asObject(await _c.request(method, params), method);
+      final r = timeout == null
+          ? _c.request(method, params)
+          : _c.requestWithTimeout(method, params, timeout);
+      return asObject(await r, method);
     } on RcRemoteException catch (e) {
       if (e case RcRemoteException(
         code: 'unavailable',
@@ -38,6 +42,23 @@ class FsClient {
       FsListing.fromJson(
         await _call('fs.list', {'path': path, 'showHidden': showHidden}),
       );
+
+  /// Ajanın arama süresinden (20 sn) uzun: sınırda bulunanlar yine gelir.
+  static const searchTimeout = Duration(seconds: 35);
+
+  /// Adıyla arar (ADR-0057); [path] null ise bütün bilgisayarda. Yeni arama
+  /// süren aramayı ajanda durdurur.
+  Future<FsSearchResult> search(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  }) async => FsSearchResult.fromJson(
+    await _call('fs.search', {
+      'path': ?path,
+      'query': query,
+      'showHidden': showHidden,
+    }, searchTimeout),
+  );
 
   Future<FsEntry> stat(String path) async =>
       FsEntry.fromJson(await _call('fs.stat', {'path': path}));

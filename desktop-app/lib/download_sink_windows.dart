@@ -66,13 +66,56 @@ class WindowsDownloadSink implements DownloadSink {
     return _moveInto(dir, partial, fileName);
   }
 
+  @override
+  Future<String> createFolder(String name) async {
+    final custom = customDir?.call();
+    if (custom != null) {
+      try {
+        if (await Directory(custom).exists()) {
+          return await _newFolder(Directory(custom), name);
+        }
+      } on FileSystemException {
+        // yazılamıyor: İndirilenler'e gider
+      }
+    }
+    final dir = await _downloads();
+    await dir.create(recursive: true);
+    return _newFolder(dir, name);
+  }
+
+  Future<String> _newFolder(Directory dir, String name) async {
+    final base = _base(dir);
+    final free = uniqueFileName(name, (n) => _taken('$base$n'), folder: true);
+    await Directory('$base$free').create();
+    return '$base$free';
+  }
+
+  @override
+  Future<void> finishInFolder(
+    File partial,
+    String folder,
+    List<String> subfolders,
+    String fileName,
+  ) async {
+    // Silinen ya da çıkarılmış diskte kalan klasör yeniden oluşturulmaz.
+    if (!await Directory(folder).exists()) {
+      throw FileSystemException('İndirme klasörü bulunamadı', folder);
+    }
+    final dir = Directory([folder, ...subfolders].join('\\'));
+    await dir.create(recursive: true);
+    await _moveInto(dir, partial, fileName);
+  }
+
+  // Seçilen klasörün yolu `\` ile bitebilir (sürücü kökünde hep biter).
+  static String _base(Directory dir) =>
+      dir.path.endsWith('\\') ? dir.path : '${dir.path}\\';
+
+  static bool _taken(String path) =>
+      File(path).existsSync() || Directory(path).existsSync();
+
   Future<String> _moveInto(Directory dir, File partial, String fileName) async {
-    // Seçilen klasörün yolu `\` ile bitebilir (sürücü kökünde hep biter).
-    final base = dir.path.endsWith('\\') ? dir.path : '${dir.path}\\';
-    final name = uniqueFileName(
-      fileName,
-      (n) => File('$base$n').existsSync() || Directory('$base$n').existsSync(),
-    );
+    final base = _base(dir);
+    final name = uniqueFileName(fileName, (n) => _taken('$base$n'));
     final target = '$base$name';
     try {
       await partial.rename(target);

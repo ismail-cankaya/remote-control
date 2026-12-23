@@ -175,7 +175,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"clipboard.read": "no_session", "clipboard.write": "no_session", "clipboard.imageRead": "no_session", "clipboard.imageWrite": "no_session",
 		"notification.read": "unsupported",
 		"gamepad.control":   "unsupported",
-		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
+		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.search": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
 		"alerts.watch": "unsupported",
 		"screen.view":  "unsupported", "screen.control": "unsupported",
 	}

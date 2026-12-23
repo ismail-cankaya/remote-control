@@ -30,6 +30,9 @@ type Options struct {
 	Allowed []string
 	// MaxEntries, List'in döndüğü en fazla girdi sayısı (0 → 10 000).
 	MaxEntries int
+	// MaxHits ve SearchTime, tek aramanın sınırlarıdır (0 → 500 sonuç, 20 sn).
+	MaxHits    int
+	SearchTime time.Duration
 	// ProfileDir, kısayollar için etkin kullanıcının profil klasörü.
 	ProfileDir func() (string, bool)
 }

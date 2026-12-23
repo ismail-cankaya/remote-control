@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ana ekran aracı: uygulamanın klasik paleti (rc_palettes.dart). -->
+<resources>
+    <color name="shortcut_surface">#FFFFFF</color>
+    <color name="shortcut_button">#E9EEF4</color>
+    <color name="shortcut_ink">#131A24</color>
+</resources>

@@ -50,11 +50,11 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
-| 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | 🚧 ayrı oturumda |
-| 2.1.0 | Ana ekran kısayolları | `feature/home-screen-controls` | ⏳ |
-| 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | 🚧 |
-| 2.3.0 | Gelen arama | `feature/incoming-calls` | ⏳ |
-| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/phone-as-webcam` | ⏳ |
+| 2.0.0 | Dosya arama ve klasör indirme | `feature/2.0-file-search-and-folder-download` | 👀 kodlandı, cihaz denemesi açık |
+| 2.1.0 | Ana ekran kısayolları | `feature/2.1-home-screen-controls` | 👀 kodlandı, cihaz denemesi açık |
+| 2.2.0 | Çalan medya kartı | `feature/2.2-now-playing-card` | 👀 kodlandı, cihaz denemesi açık |
+| 2.3.0 | Gelen arama | `feature/2.3-incoming-calls` | ⏳ |
+| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | ⏳ |
 | 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | ⏳ |
 
 Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişletir ve yeni izin istemez; kamera en büyük iş olduğu için sonda durur.
@@ -62,7 +62,7 @@ Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişle
 ---
 
 ## 2.0 — Dosya arama ve klasör indirme
-Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-and-folder-download`'dadır.
+Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-search-and-folder-download`'dadır.
 
 ---
 
@@ -99,12 +99,14 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 `protocol/`, `windows-agent/`, `rc_core`, Dosyalar ekranı ve aktarım kuyruğu 2.0'ındır; 2.1 bunlara dokunmaz. Birleştirme sırası: önce 2.0 biter, sonra 2.1 dalı onu alır, testler yeniden çalışır ve paket oradan çıkar.
 
 **Görevler**
-- [ ] Tek istekli Kotlin istemcisi ve testleri
-- [ ] Kimliğin saklanması, eşleşme silinince temizlenmesi
-- [ ] Hızlı ayar düğmeleri
-- [ ] Widget ve bilgisayar seçimi
-- [ ] Fare ekranını doğrudan açma
-- [ ] Paket ve belgeler
+- [x] Tek istekli Kotlin istemcisi ve testleri
+- [x] Kimliğin saklanması, eşleşme silinince temizlenmesi
+- [x] Hızlı ayar düğmeleri
+- [x] Widget ve bilgisayar seçimi
+- [x] Fare ekranını doğrudan açma
+- [ ] Paket: 2.0 alındı, testler geçti, Windows kurulumu hazır; imzalı APK bekliyor
+
+**Uygulama notu:** Bütün kısayollar tek seçili bilgisayarı yönetir; telefonda **Ayarlar → Cihazlar → bilgisayar → Ana ekran kısayolları** anahtarıyla seçilir. Seçim yokken kısayola dokunmak bu ayarı açar. Sonuç araçta saatiyle, hızlı ayar düğmesinde 30 saniye görünür. Kullanıcı istediği için sürüm bu dalda 2.1.0+50 yapıldı; birleştirirken bu değer kalır (46–49, 2.0.x içindir).
 
 **Denenecekler:** testlerde yanlış parmak izi, zaman aşımı, silinmiş eşleşme. Cihazda: uygulama kapalıyken üç düğme, telefon kilitliyken, bilgisayar kapalıyken.
 
@@ -196,7 +198,18 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 ## Cihazda denenecekler
 Sürümler bittikçe buraya eklenir.
 
-### 2.2.0
+**2.1.0** (hiçbiri denenmedi)
+- [ ] Araç ana ekrana eklenir; üç düğme uygulama kapalıyken çalışır, yazılar sığar (aydınlık ve karanlık).
+- [ ] Üç hızlı ayar düğmesi; telefon kilitliyken önce kilidi açtırır.
+- [ ] Fare düğmesi uygulama kapalıyken ve başka sayfa açıkken fare ekranını açar.
+- [ ] Bilgisayar kapalıyken en çok 8 saniyede "ulaşılamadı" yazar.
+- [ ] Wi-Fi yokken Bluetooth'tan kilitler.
+- [ ] Pil tasarrufu açıkken çalışır.
+- [ ] Eşleştirme silinince araç "Bilgisayar seçin" yazar.
+- [ ] Art arda "Kilitle" ve "Ses" düğmelerine dokunulunca ikisi de yapılır, uygulama çökmez.
+- [ ] Android 16'da araç kilit ekranı seçeneklerinde görünmez.
+
+**2.2.0**
 Bilgisayarda, denemenin kendi sessiz oynatıcısıyla 2026-12-23'te denendi: ad, sanatçı, süre, kapak, duraklatma, sarma ve oynatma.
 - [ ] Tarayıcıda video ya da müzik açıkken kart telefonda ad ve kapakla görünüyor; parça değişince 2 saniye içinde yenileniyor.
 - [ ] Çubuğu sürükleyince bilgisayarda doğru yere gidiyor, geri sıçramıyor.

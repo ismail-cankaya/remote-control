@@ -106,6 +106,36 @@ void main() {
     expect(link.hidden, isTrue);
   });
 
+  test('search: parametreler, tam yollar ve sınır', () async {
+    responses['fs.search'] = (_) => {
+      'entries': [
+        {
+          'name': 'a.txt',
+          'type': 'file',
+          'linkTarget': null,
+          'size': 3,
+          'modified': '2026-12-15T09:30:00Z',
+          'hidden': false,
+          'readOnly': false,
+          'path': r'C:\x\a.txt',
+        },
+      ],
+      'truncated': true,
+    };
+    final r = await fs.search('a', path: r'C:\x');
+    expect(requests.single.params, {
+      'path': r'C:\x',
+      'query': 'a',
+      'showHidden': false,
+    });
+    expect(r.entries.single.path, r'C:\x\a.txt');
+    expect(r.truncated, isTrue);
+
+    // Bütün bilgisayar: path hiç gönderilmez.
+    await fs.search('a', showHidden: true);
+    expect(requests.last.params, {'query': 'a', 'showHidden': true});
+  });
+
   test('list: showHidden varsayılan false', () async {
     responses['fs.list'] = (_) => {
       'path': r'C:\',

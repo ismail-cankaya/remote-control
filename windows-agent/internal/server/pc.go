@@ -34,7 +34,7 @@ var pcMethodSet = map[string]bool{
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
 	"media.get": true, "media.control": true, "media.art": true,
 	"input.keys": true, "input.send": true, "pointer.move": true, "pointer.hide": true,
-	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
+	"fs.roots": true, "fs.list": true, "fs.search": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
 	"gamepad.status": true, "gamepad.start": true, "gamepad.answer": true, "gamepad.stop": true,
 }
@@ -99,7 +99,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
-			"backup.photos":     fsCap, "fs.read": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"backup.photos":     fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"alerts.watch": avail(s.d.Alerts != nil),
 			"screen.view":  avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
@@ -398,7 +398,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.watchClipboard()
 	case "clipboard.get", "clipboard.set", "clipboard.image", "clipboard.setImage":
 		return c.clipboard(msg)
-	case "fs.roots", "fs.list", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
+	case "fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
 	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop":
 		return c.dispatchScreen(msg)

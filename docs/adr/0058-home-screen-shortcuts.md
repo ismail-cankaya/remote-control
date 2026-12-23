@@ -1,6 +1,6 @@
 # ADR-0058: Ana ekran kısayolları
 
-- **Durum:** Önerildi (sürümü yapılırken kesinleşir)
+- **Durum:** Kabul (2.1.0)
 - **Tarih:** 2026-12-23
 - **Karar veren:** Kullanıcı (özellik); ayrıntılar öneridir
 
@@ -13,6 +13,10 @@ Bilgisayarı kilitlemek ya da sesini kapatmak için uygulamayı açıp cihaza gi
 3. **Kimlik** kullanıcı kısayola bilgisayar seçince saklanır (Keystore ile mühürlü, uyarı servisiyle aynı yöntem) ve eşleşme silinince silinir. Parmak izi her bağlantıda denetlenir.
 4. **Telefon kilitliyken** iş yapılmadan önce kilit açtırılır.
 5. Ağ yoksa Bluetooth köprüsü denenir (ADR-0042).
+6. **Tek bilgisayar:** araç ve düğmeler aynı seçili bilgisayarı yönetir; seçim telefonda o bilgisayarın ayarlarındadır.
+7. **Süre dolunca istek gönderilmez:** ulaşılamadı denen iş sonradan yapılmaz. İstek gidip yanıt gelmediyse "yanıt vermedi" denir.
+8. İstek, kısa ömürlü bir ön plan servisinde yapılır: pil tasarrufunda arka planın ağı kapalıdır. Hızlı ayar düğmesinden servis başlatılamazsa istek doğrudan gönderilir.
+9. WebSocket istemcisi OkHttp'dir (testlerde zaten kullanılıyordu).
 
 ## Değerlendirilen Alternatifler
 - **Uygulamayı arka planda açıp isteği oradan göndermek:** birkaç saniye sürer ve Android arka plandan ekran açtırmaz.

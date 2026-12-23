@@ -82,6 +82,13 @@ abstract class AgentSession {
   // Dosyalar (protocol/README.md §5.8)
   Future<FsRoots> fsRoots();
   Future<FsListing> fsList(String path, {bool showHidden = false});
+
+  /// Adıyla arama; [path] null ise bütün bilgisayarda.
+  Future<FsSearchResult> fsSearch(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  });
   Future<void> fsMkdir(String path);
   Future<String> fsRename(String path, String newName);
 
@@ -259,6 +266,12 @@ class RcAgentSession implements AgentSession {
   @override
   Future<FsListing> fsList(String path, {bool showHidden = false}) =>
       _fs.list(path, showHidden: showHidden);
+  @override
+  Future<FsSearchResult> fsSearch(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  }) => _fs.search(query, path: path, showHidden: showHidden);
   @override
   Future<void> fsMkdir(String path) => _fs.mkdir(path);
   @override
