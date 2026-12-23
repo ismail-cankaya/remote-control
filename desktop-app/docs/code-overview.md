@@ -93,3 +93,4 @@
 | 2026-12-23 | 1.12.0 | Panodaki görseli okuma |
 | 2026-12-23 | 1.14.0 | Otomasyon yönetim kanalı |
 | 2026-12-23 | 1.15.2 | `rc/bttunnel`: eşli telefona RFCOMM köprüsü (`runner/bluetooth_tunnel.cpp`) |
+| 2026-12-23 | 2.0.0 | `WindowsDownloadSink.createFolder` / `finishInFolder`: klasör indirme; silinen hedef klasör yeniden oluşturulmaz |

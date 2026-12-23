@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 
@@ -49,6 +50,7 @@ func (c *conn) dispatchFS(msg protocol.Message) (any, *rpcError) {
 	}
 	var p struct {
 		Path       string   `json:"path"`
+		Query      string   `json:"query"`
 		ShowHidden bool     `json:"showHidden"`
 		NewName    string   `json:"newName"`
 		Paths      []string `json:"paths"`
@@ -73,6 +75,17 @@ func (c *conn) dispatchFS(msg protocol.Message) (any, *rpcError) {
 			return nil, c.fsError(msg.Method, err)
 		}
 		return fitListing(l, protocol.MaxMessageBytes), nil
+	case "fs.search":
+		ctx, done := c.beginSearch()
+		defer done()
+		res, err := fs.Search(ctx, p.Path, p.Query, p.ShowHidden)
+		if errors.Is(err, context.Canceled) {
+			return nil, errUnavailable("Arama durduruldu")
+		}
+		if err != nil {
+			return nil, c.fsError(msg.Method, err)
+		}
+		return fitSearch(res, protocol.MaxMessageBytes), nil
 	case "fs.stat":
 		e, err := fs.Stat(p.Path)
 		if err != nil {
@@ -118,27 +131,58 @@ const envelopeReserve = 4 << 10
 // kesildiyse Truncated işaretler: uzun adlı çok girdili klasörde (ör. WinSxS)
 // 10 000 girdi 1 MiB'yi aşabilir.
 func fitListing(l fsops.Listing, max int) fsops.Listing {
-	budget := max - envelopeReserve
-	size := func(entries []fsops.Entry) int {
-		b, _ := json.Marshal(fsops.Listing{Path: l.Path, Entries: entries, Truncated: true})
-		return len(b)
+	n := fitPrefix(len(l.Entries), max, func(n int) any {
+		return fsops.Listing{Path: l.Path, Entries: l.Entries[:n], Truncated: true}
+	})
+	if n < len(l.Entries) {
+		l.Entries, l.Truncated = l.Entries[:n], true
 	}
-	if size(l.Entries) <= budget {
-		return l
+	return l
+}
+
+// fitSearch, arama sonucunu fitListing gibi tek mesaja sığdırır.
+func fitSearch(r fsops.SearchResult, max int) fsops.SearchResult {
+	n := fitPrefix(len(r.Entries), max, func(n int) any {
+		return fsops.SearchResult{Entries: r.Entries[:n], Truncated: true}
+	})
+	if n < len(r.Entries) {
+		r.Entries, r.Truncated = r.Entries[:n], true
 	}
-	// En uzun sığan önek: ikili arama.
-	lo, hi := 0, len(l.Entries)
+	return r
+}
+
+// fitPrefix, JSON'u max bayta sığan en uzun önekin boyunu bulur (ikili arama).
+func fitPrefix(count, max int, body func(n int) any) int {
+	fits := func(n int) bool {
+		b, _ := json.Marshal(body(n))
+		return len(b) <= max-envelopeReserve
+	}
+	if fits(count) {
+		return count
+	}
+	lo, hi := 0, count
 	for lo < hi {
 		mid := (lo + hi + 1) / 2
-		if size(l.Entries[:mid]) <= budget {
+		if fits(mid) {
 			lo = mid
 		} else {
 			hi = mid - 1
 		}
 	}
-	l.Entries = l.Entries[:lo]
-	l.Truncated = true
-	return l
+	return lo
+}
+
+// beginSearch, bu bağlantının süren aramasını durdurur ve yenisinin bağlamını verir.
+func (c *conn) beginSearch() (context.Context, context.CancelFunc) {
+	ctx, cancel := context.WithCancel(c.ctx)
+	c.mu.Lock()
+	prev := c.searchCancel
+	c.searchCancel = cancel
+	c.mu.Unlock()
+	if prev != nil {
+		prev()
+	}
+	return ctx, cancel
 }
 
 func (c *conn) deletePermanent(paths []string) any {

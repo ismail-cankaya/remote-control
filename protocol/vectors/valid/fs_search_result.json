@@ -1,0 +1,22 @@
+{
+  "description": "fs.search yanıtı: tam yollu sonuçlar, sınır doldu",
+  "kind": "response",
+  "message": {
+    "id": 23,
+    "result": {
+      "entries": [
+        {
+          "name": "Rapor 2026.pdf",
+          "type": "file",
+          "linkTarget": null,
+          "size": 184320,
+          "modified": "2026-12-15T09:30:00Z",
+          "hidden": false,
+          "readOnly": false,
+          "path": "C:\\Users\\ali\\Belgeler\\Rapor 2026.pdf"
+        }
+      ],
+      "truncated": true
+    }
+  }
+}

@@ -50,7 +50,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
-| 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | 🚧 ayrı oturumda |
+| 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | 👀 kodlandı, cihaz denemesi açık |
 | 2.1.0 | Ana ekran kısayolları | `feature/home-screen-controls` | 👀 kodlandı, cihaz denemesi açık |
 | 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | 🚧 |
 | 2.3.0 | Gelen arama | `feature/incoming-calls` | ⏳ |

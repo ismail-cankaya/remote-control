@@ -169,6 +169,12 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 - **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Ortadaki alana basılı tutup sürüklerseniz bilgisayarın ekranında kırmızı bir işaretçi görünür. Sunum penceresi bilgisayarda önde olmalıdır.
 
 
+### Dosya arama ve klasör indirme
+
+**Dosyalar**'daki büyüteç, açık olan klasörün içinde arar; klasör seçmeden basarsanız bütün bilgisayarda arar. Adın bir parçasını yazmanız yeterlidir: `rapor 2026` iki sözcüğü de içeren adları, `*.pdf` PDF'leri bulur. Dosyaların içindeki yazılar aranmaz. Arama en çok 20 saniye sürer ve en çok 500 sonuç gösterir; sınıra ulaşırsa bunu yazar, o zaman bir klasöre girip orada arayın. Arama yalnız Windows bilgisayarlarda ve karşı tarafta 2.0.0 ya da sonrası varsa görünür.
+
+Bir klasörü indirmek için yanındaki menüden **Klasörü indir**'i seçin. Alt klasörleriyle birlikte indirme yerinizde yeni bir klasöre iner (telefonda `İndirilenler/RemoteControl`). Aktarımlar'da tek satırdır; bağlantı koparsa ya da duraklatırsanız kaldığı yerden sürer. Uygulamayı tamamen kapatırsanız satır kaybolur ve yeniden indirmek gerekir. Okunamayan dosyalar ve kısayol klasörleri atlanır, sayısı satırda yazar. Boş klasörler oluşturulmaz. Gizli dosyalar yalnız **Gizli dosyaları göster** açıksa iner. Bir seferde en çok 10.000 dosya iner; tek bir klasörün içinde binlerce öğe varsa (yaklaşık 6.500'den fazla) o klasör indirilemez ve nedeni yazar.
+
 ### Fotoğraf yedeği
 
 Telefonda bilgisayarı açıp **Fotoğraf yedeği** bölümüne girin ve fotoğraflara izin verin. **Yedeklenmeyenleri yedekle** hepsini, fotoğraflara dokunup seçerseniz yalnız seçtiklerinizi kopyalar. Fotoğraflar bilgisayarda `Resimler\Telefon yedeği` içinde aylara ayrılır; klasörü **Değiştir** ile seçebilirsiniz. Hiçbir fotoğraf silinmez.

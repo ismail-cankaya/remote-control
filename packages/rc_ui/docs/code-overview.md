@@ -256,4 +256,5 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.15.0 | **Fare ve klavye** bölümü (`RemoteInput`: Wi-Fi ve Bluetooth), listede ulaşılma durumu (`reachable.dart`), ayrı Bluetooth girişi kalktı |
 | 2026-12-23 | 1.15.1 | Önce ağ, yoksa Bluetooth (`state/bluetooth_link.dart`, `AgentSessionNotifier`); Bluetooth'tan ilk eşleşme |
 | 2026-12-23 | 1.15.2 | Elle bağlantı seçimi (`widgets/link_picker.dart`, `AgentSessionNotifier.choose`), bilgisayardan telefona Bluetooth yolu, görüntüsüz yayına açıklama (`noVideo`) |
+| 2026-12-23 | 2.0.0 | Dosya arama (`screens/file_search_page.dart`); klasör indirme (`state/folder_download.dart`: `listFolder`, `FolderJob`; `TransfersNotifier.downloadFolder` dosyaları sırayla tek satırda indirir, `FolderJob.next`'ten sürer); `DownloadSink.createFolder` / `finishInFolder` |
 | 2026-12-23 | 2.1.0 | Ana ekran kısayolları: `state/home_shortcuts.dart` (bilgisayar seçimi, eşitleme, kısayoldan açılan sayfa), `settings/home_shortcut_settings.dart` |

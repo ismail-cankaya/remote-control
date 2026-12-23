@@ -60,6 +60,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0054](0054-find-my-phone.md) | Telefonumu bul | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0055](0055-automations.md) | Otomasyonlar | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0056](0056-remote-mouse-and-keyboard.md) | Ekran yayını olmadan fare ve klavye | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0057](0057-file-search-and-folder-download.md) | Dosya arama ve klasör indirme | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0058](0058-home-screen-shortcuts.md) | Ana ekran kısayolları | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0059](0059-now-playing-card.md) | Çalan medya kartı | Önerildi | Kullanıcı; ayrıntılar öneri |
 | [0060](0060-incoming-calls.md) | Gelen arama | Önerildi | Kullanıcı; ayrıntılar öneri |
