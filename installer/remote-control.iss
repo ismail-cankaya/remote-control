@@ -49,7 +49,18 @@ Name: "gamepad"; Description: "Oyun kolu sürücüsünü indir ve kur (telefonu 
 [Files]
 ; rc-service.exe ayrı: kurulumdan önce eski servisi kaldırmak için geçici klasöre de çıkarılır.
 Source: "{#StageDir}\rc-service.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "\rc-service.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\*"; DestDir: "{app}"; Excludes: "\rc-service.exe,\app\rc_camera.dll"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; Sanal kameranın COM kaynağı (ADR-0061). Bir uygulama kamerayı kullanırken Windows'un kamera
+; hizmeti dosyayı açık tutar: değiştirme ve silme gerekirse yeniden başlatmaya kalır.
+Source: "{#StageDir}\app\rc_camera.dll"; DestDir: "{app}\app"; Flags: ignoreversion restartreplace uninsrestartdelete
+
+[Registry]
+; Kamera hizmeti LocalService olarak çalışır: kayıt HKLM'de olmalı. Kimlik:
+; desktop-app/windows/virtual_camera/camera_ids.h. Windows 10'da sanal kamera yoktur.
+Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426B953}"; ValueType: string; ValueData: "Remote Control Kamera"; Flags: uninsdeletekey; MinVersion: 10.0.22000
+Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426B953}\InprocServer32"; ValueType: string; ValueData: "{app}\app\rc_camera.dll"; Flags: uninsdeletekey; MinVersion: 10.0.22000
+Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426B953}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; MinVersion: 10.0.22000
 
 [UninstallDelete]
 ; İndirilen VIIPER ve kurulum durumu. usbip-win2 ayrı bir programdır; Windows'un uygulama
