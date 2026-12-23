@@ -140,7 +140,7 @@
 - Birlikte çalışma (`interop_test`, yalnız Go, `rc-testagent --screen-fake`): yetenek `screen.view`, monitör, teklif SDP'si (`m=video`, `H264`), ikinci `start` → `busy`, bozuk cevap → `invalid_params`, yanlış parola → `bad_password` (kalan 4), doğru parola → `screen.elevated`, `stop` → `screen.stopped {client}`, ikinci `stop` → `not_streaming`, ayar değişikliği.
 
 ### `src/client/camera_client.dart`, `camera_models.dart` — telefon kamerası (2.4, ADR-0061)
-- `CameraClient(RcConnection)`: `start(CameraSettings)` → `CameraOffer`, `answer(sdp)`, `configure(...)`, `stop()`; `events` → `CameraStopped(reason)`, `CameraChanged(settings)`. Yetenek `camera.stream`: telefonda kamera başlatılmadıkça `available` olmaz.
+- `CameraClient(RcConnection)`: `start()` → `CameraOffer`, `answer(sdp)`, `configure(...)`, `stop()`; `events` → `CameraStopped(reason)`, `CameraChanged(settings)`. Yetenek `camera.stream`: telefonda kamera başlatılmadıkça `available` olmaz.
 - Birlikte çalışma testi yalnız JVM ajanıyla (`--camera-fake`).
 
 ### Testler — `test/protocol/vectors_test.dart`
