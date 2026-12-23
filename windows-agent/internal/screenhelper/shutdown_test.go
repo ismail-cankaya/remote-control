@@ -14,7 +14,7 @@ import (
 // stuckCapturer: ctx bitince de release kapanana kadar dönmez (takılan FFmpeg durdurması).
 type stuckCapturer struct{ release chan struct{} }
 
-func (s *stuckCapturer) Run(ctx context.Context, _ int, _ capture.Quality, _ string, out io.Writer, started func(string)) (string, error) {
+func (s *stuckCapturer) Run(ctx context.Context, _ capture.Source, _ capture.Quality, _ string, out io.Writer, started func(string)) (string, error) {
 	_, _ = out.Write([]byte{0, 0, 0, 1})
 	started("h264_nvenc")
 	<-ctx.Done()

@@ -139,7 +139,7 @@ func TestFallsBackWhenEncoderExitsSilently(t *testing.T) {
 	var enc string
 	var err error
 	go func() {
-		enc, err = r.Run(ctx, 0, Medium, "", &out)
+		enc, err = r.Run(ctx, Source{Index: 0}, Medium, "", &out)
 		close(done)
 	}()
 	waitFor(t, func() bool { return out.Len() > 0 })
@@ -169,7 +169,7 @@ func TestAllEncodersFail(t *testing.T) {
 	}}
 	ev := &events{}
 	r := &Runner{Exe: "ffmpeg.exe", Start: fs.start, OnEvent: ev.add}
-	_, err := r.Run(context.Background(), 0, Low, "", io.Discard)
+	_, err := r.Run(context.Background(), Source{Index: 0}, Low, "", io.Discard)
 	if !errors.Is(err, ErrNoEncoder) {
 		t.Fatalf("err = %v, want ErrNoEncoder", err)
 	}
@@ -185,7 +185,7 @@ func TestStartErrorCountsAsEncoderFailure(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	var out syncBuf
 	go func() { waitFor(t, func() bool { return out.Len() > 0 }); cancel() }()
-	enc, err := r.Run(ctx, 0, Low, "", &out)
+	enc, err := r.Run(ctx, Source{Index: 0}, Low, "", &out)
 	if err != nil || enc != "h264_mf" {
 		t.Fatalf("Run = %q, %v", enc, err)
 	}
@@ -203,7 +203,7 @@ func TestCaptureErrorDoesNotFallBack(t *testing.T) {
 	}}
 	ev := &events{}
 	r := &Runner{Exe: "ffmpeg.exe", Start: fs.start, OnEvent: ev.add}
-	_, err := r.Run(context.Background(), 0, Medium, "", io.Discard)
+	_, err := r.Run(context.Background(), Source{Index: 0}, Medium, "", io.Discard)
 	if !errors.Is(err, ErrCapture) {
 		t.Fatalf("err = %v, want ErrCapture", err)
 	}
@@ -219,7 +219,7 @@ func TestStopKillsProcess(t *testing.T) {
 	var out syncBuf
 	done := make(chan error, 1)
 	go func() {
-		_, err := r.Run(ctx, 1, High, `winsta0\Winlogon`, &out)
+		_, err := r.Run(ctx, Source{Index: 1}, High, `winsta0\Winlogon`, &out)
 		done <- err
 	}()
 	waitFor(t, func() bool { return out.Len() > 0 })
@@ -248,7 +248,7 @@ func TestProcessExitAfterStreamingReturnsError(t *testing.T) {
 		"h264_nvenc": func() *fakeProc { return newFakeProc(nal, true, "") },
 	}}
 	r := &Runner{Exe: "ffmpeg.exe", Start: fs.start}
-	enc, err := r.Run(context.Background(), 0, Medium, "", io.Discard)
+	enc, err := r.Run(context.Background(), Source{Index: 0}, Medium, "", io.Discard)
 	if enc != "h264_nvenc" || !errors.Is(err, ErrExited) {
 		t.Fatalf("Run = %q, %v; want h264_nvenc, ErrExited", enc, err)
 	}
@@ -264,7 +264,7 @@ func TestRemembersLastGoodEncoder(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		var out syncBuf
 		go func() { waitFor(t, func() bool { return out.Len() > 0 }); cancel() }()
-		if enc, err := r.Run(ctx, 0, Medium, "", &out); err != nil || enc != "h264_amf" {
+		if enc, err := r.Run(ctx, Source{Index: 0}, Medium, "", &out); err != nil || enc != "h264_amf" {
 			t.Fatalf("Run %d = %q, %v", i, enc, err)
 		}
 	}
@@ -292,7 +292,7 @@ func TestRunNotifyReportsEncoderOnFirstBytes(t *testing.T) {
 	got := make(chan string, 2)
 	done := make(chan struct{})
 	go func() {
-		_, _ = r.RunNotify(ctx, 0, Medium, "", io.Discard, func(enc string) { got <- enc })
+		_, _ = r.RunNotify(ctx, Source{Index: 0}, Medium, "", io.Discard, func(enc string) { got <- enc })
 		close(done)
 	}()
 	select {
@@ -307,5 +307,97 @@ func TestRunNotifyReportsEncoderOnFirstBytes(t *testing.T) {
 	<-done
 	if len(got) != 0 {
 		t.Fatal("started birden çok çağrıldı")
+	}
+}
+
+// screenStarter: ddagrab'ı refuse açıkken reddeder; yakalama türlerini sırayla kaydeder.
+type screenStarter struct {
+	mu     sync.Mutex
+	refuse bool
+	kinds  []string
+}
+
+func (f *screenStarter) start(_ context.Context, _ string, args []string, _ string) (Proc, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	kind := "ddagrab"
+	switch {
+	case slices.Contains(args, "gdigrab"):
+		kind = "gdigrab"
+	case slices.Contains(args, "-frames:v"):
+		kind = "probe"
+	}
+	f.kinds = append(f.kinds, kind)
+	switch {
+	case kind == "gdigrab":
+		return streaming(), nil
+	case f.refuse:
+		return newFakeProc(nil, true, "[Parsed_ddagrab_0 @ 1] Desktop duplication access denied"), nil
+	case kind == "probe":
+		return newFakeProc(nil, true, ""), nil
+	}
+	return streaming(), nil
+}
+
+func (f *screenStarter) count(kind string) (n int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, k := range f.kinds {
+		if k == kind {
+			n++
+		}
+	}
+	return n
+}
+
+func TestRefusedCaptureFallsBackToGDIAndReturns(t *testing.T) {
+	fs := &screenStarter{refuse: true}
+	fell := 0
+	r := &Runner{Exe: "ffmpeg.exe", Start: fs.start, ProbeEvery: 5 * time.Millisecond, OnFallback: func() { fell++ }}
+	for i := 1; i < gdiAfter; i++ {
+		if _, err := r.Run(context.Background(), Source{}, Medium, "", io.Discard); !errors.Is(err, ErrCapture) {
+			t.Fatalf("%d. deneme: %v, want ErrCapture", i, err)
+		}
+	}
+	if fs.count("gdigrab") != 0 {
+		t.Fatal("yedeğe erken geçildi")
+	}
+	var out syncBuf
+	done := make(chan error, 1)
+	go func() {
+		_, err := r.Run(context.Background(), Source{}, Medium, "", &out)
+		done <- err
+	}()
+	waitFor(t, func() bool { return out.Len() > 0 && fs.count("probe") >= 2 })
+	select {
+	case err := <-done:
+		t.Fatalf("ddagrab reddedilirken yedek bitti: %v", err)
+	default:
+	}
+	fs.mu.Lock()
+	fs.refuse = false
+	fs.mu.Unlock()
+	if err := <-done; !errors.Is(err, ErrRestored) {
+		t.Fatalf("err = %v, want ErrRestored", err)
+	}
+	if fell != 1 || fs.count("gdigrab") != 1 {
+		t.Fatalf("yedek %d kez, gdigrab %d kez", fell, fs.count("gdigrab"))
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	n := fs.count("ddagrab")
+	go func() { waitFor(t, func() bool { return fs.count("ddagrab") > n }); cancel() }()
+	if _, err := r.Run(ctx, Source{}, Medium, "", io.Discard); err != nil {
+		t.Fatalf("hızlı yakalamaya dönüş: %v", err)
+	}
+}
+
+func TestStopDuringGDIFallback(t *testing.T) {
+	fs := &screenStarter{refuse: true}
+	r := &Runner{Exe: "ffmpeg.exe", Start: fs.start, refused: gdiAfter}
+	ctx, cancel := context.WithCancel(context.Background())
+	var out syncBuf
+	go func() { waitFor(t, func() bool { return out.Len() > 0 }); cancel() }()
+	if _, err := r.Run(ctx, Source{}, Medium, "", &out); err != nil {
+		t.Fatalf("Run: %v", err)
 	}
 }

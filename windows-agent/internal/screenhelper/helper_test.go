@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -28,9 +29,9 @@ type runCall struct {
 	desktop string
 }
 
-func (f *fakeCapturer) Run(ctx context.Context, monitor int, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
+func (f *fakeCapturer) Run(ctx context.Context, src capture.Source, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
 	f.mu.Lock()
-	f.calls = append(f.calls, runCall{monitor, q, desktop})
+	f.calls = append(f.calls, runCall{src.Index, q, desktop})
 	f.ctxs = append(f.ctxs, ctx)
 	f.mu.Unlock()
 	_, _ = out.Write([]byte{0, 0, 0, 1})
@@ -445,7 +446,7 @@ func (f *flakyCapturer) failErr() error {
 
 func (f *flakyCapturer) n() int { f.mu.Lock(); defer f.mu.Unlock(); return f.calls }
 
-func (f *flakyCapturer) Run(ctx context.Context, monitor int, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
+func (f *flakyCapturer) Run(ctx context.Context, src capture.Source, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
 	f.mu.Lock()
 	f.calls++
 	n := f.calls
@@ -525,4 +526,21 @@ func TestElevatedWindowUnderCursorBlocksClickAndWheel(t *testing.T) {
 		t.Fatalf("uygulanan = %v", log)
 	}
 	eventually(t, "elevated_window olayı", func() bool { return count(r.media.snapshot(), "elevationRequired") == 1 })
+}
+
+// Kapalı ekran yakalanamaz: her redde ekran uyandırılır, kodlayıcı hatasında uyandırılmaz.
+func TestRefusedCaptureWakesDisplay(t *testing.T) {
+	for _, c := range []struct {
+		err  error
+		want int32
+	}{{capture.ErrCapture, 2}, {capture.ErrExited, 0}} {
+		var woke atomic.Int32
+		h := flakyHelper(t, &flakyCapturer{fails: 2, err: c.err})
+		h.d.Wake = func() { woke.Add(1) }
+		b, _ := json.Marshal(map[string]any{"monitor": 0, "quality": "low"})
+		if _, perr := h.Handle(context.Background(), "screen.configure", b); perr != nil {
+			t.Fatal(perr)
+		}
+		eventually(t, "uyandırma", func() bool { return woke.Load() == c.want })
+	}
 }

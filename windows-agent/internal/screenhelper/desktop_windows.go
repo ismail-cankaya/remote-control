@@ -25,6 +25,7 @@ var (
 	procGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
 	kernel32                     = windows.NewLazySystemDLL("kernel32.dll")
 	procSetThreadExecutionState  = kernel32.NewProc("SetThreadExecutionState")
+	procSendInput                = user32.NewProc("SendInput")
 )
 
 const (
@@ -108,6 +109,26 @@ func (t *ThreadDesktop) Switch(name string) error {
 // yakalanamaz). Süreç çıkınca kendiliğinden düşer.
 func KeepDisplayOn() {
 	procSetThreadExecutionState.Call(esContinuous | esSystemRequired | esDisplayRequired)
+	procSendInput = user32.NewProc("SendInput")
+}
+
+// WakeDisplay, uyuyan ekranı açar: KeepDisplayOn yalnız açık ekranı açık tutar. İmleci oynatmayan
+// boş bir fare hareketi yeter.
+func WakeDisplay() {
+	in := windowsMouseInput{typ: 0, flags: 0x0001} // INPUT_MOUSE, MOUSEEVENTF_MOVE (0,0)
+	procSendInput.Call(1, uintptr(unsafe.Pointer(&in)), unsafe.Sizeof(in))
+}
+
+// windowsMouseInput, INPUT yapısının fare biçimidir (amd64, 40 bayt).
+type windowsMouseInput struct {
+	typ    uint32
+	_      uint32
+	dx, dy int32
+	data   uint32
+	flags  uint32
+	time   uint32
+	_      uint32
+	extra  uintptr
 }
 
 // IsSystem, sürecin SYSTEM belirteciyle çalışıp çalışmadığını söyler.

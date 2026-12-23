@@ -6,6 +6,7 @@ import (
 	"io"
 	"strings"
 	"sync"
+	"time"
 )
 
 var (
@@ -16,6 +17,8 @@ var (
 	ErrCapture = errors.New("capture: ekran yakalanamadı")
 	// ErrExited: akış sürerken FFmpeg çıktı.
 	ErrExited = errors.New("capture: FFmpeg çıktı")
+	// ErrRestored: yedek yakalama sürerken ddagrab düzeldi; çağıran hemen yeniden başlatır.
+	ErrRestored = errors.New("capture: hızlı yakalama yeniden açıldı")
 )
 
 // Proc, başlatılmış FFmpeg sürecidir.
@@ -41,10 +44,20 @@ type Runner struct {
 	Exe     string
 	Start   Starter
 	OnEvent func(name string, data any)
+	// OnFallback, yedek yakalamaya geçilince çağrılır (günlük). İsteğe bağlı.
+	OnFallback func()
+
+	// ProbeEvery: yedek yakalama sürerken ddagrab'ın yeniden denenme aralığı (0: 30 sn).
+	ProbeEvery time.Duration
 
 	mu       sync.Mutex
 	lastGood string
+	refused  int // art arda reddedilen ddagrab denemeleri
 }
+
+// gdiAfter: ddagrab art arda bu kadar reddedilince yedek yakalamaya geçilir. İlk redler çoğu kez
+// kapalı ekrandandır; çağıran arada ekranı uyandırır.
+const gdiAfter = 3
 
 func (r *Runner) order() []string {
 	r.mu.Lock()
@@ -65,17 +78,79 @@ func (r *Runner) order() []string {
 // Run, ctx bitene ya da süreç çıkana kadar H.264 baytlarını out'a yazar. Bayt yazmadan çıkan
 // kodlayıcı için `encoderFailed` olayı verilir ve sıradakine geçilir. ctx bitince süreç
 // öldürülüp beklenir ve hata nil döner.
-func (r *Runner) Run(ctx context.Context, monitor int, q Quality, desktop string, out io.Writer) (string, error) {
-	return r.RunNotify(ctx, monitor, q, desktop, out, nil)
+func (r *Runner) Run(ctx context.Context, src Source, q Quality, desktop string, out io.Writer) (string, error) {
+	return r.RunNotify(ctx, src, q, desktop, out, nil)
 }
 
-// RunNotify, Run gibidir; ilk baytlar gelince started(kodlayıcı) bir kez çağrılır.
-func (r *Runner) RunNotify(ctx context.Context, monitor int, q Quality, desktop string, out io.Writer, started func(encoder string)) (string, error) {
+// RunNotify, Run gibidir; ilk baytlar gelince started(kodlayıcı) bir kez çağrılır. ddagrab
+// gdiAfter kez reddedildiyse gdigrab ile yakalar; ddagrab düzelince ErrRestored ile döner.
+func (r *Runner) RunNotify(ctx context.Context, src Source, q Quality, desktop string, out io.Writer, started func(encoder string)) (string, error) {
+	enc, err := r.try(ctx, Args, src, q, desktop, out, started)
+	r.mu.Lock()
+	if errors.Is(err, ErrCapture) {
+		r.refused++
+	} else {
+		r.refused = 0
+	}
+	fallback := r.refused >= gdiAfter
+	r.mu.Unlock()
+	if !fallback || ctx.Err() != nil {
+		return enc, err
+	}
+	if r.OnFallback != nil {
+		r.OnFallback()
+	}
+	gctx, cancel := context.WithCancel(ctx)
+	restored := make(chan bool, 1)
+	go func() {
+		ok := r.waitRestored(gctx, src, desktop)
+		restored <- ok
+		if ok {
+			cancel()
+		}
+	}()
+	enc, err = r.try(gctx, GDIArgs, src, q, desktop, out, started)
+	cancel()
+	if <-restored && ctx.Err() == nil {
+		r.mu.Lock()
+		r.refused = 0
+		r.mu.Unlock()
+		return enc, ErrRestored
+	}
+	return enc, err
+}
+
+// waitRestored, ddagrab yeniden çalışana kadar aralıklarla dener; ctx biterse false.
+func (r *Runner) waitRestored(ctx context.Context, src Source, desktop string) bool {
+	every := r.ProbeEvery
+	if every <= 0 {
+		every = 30 * time.Second
+	}
+	t := time.NewTicker(every)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-t.C:
+		}
+		p, err := r.Start(ctx, r.Exe, probeArgs(src), desktop)
+		if err != nil {
+			continue
+		}
+		_, _ = r.pump(ctx, p, io.Discard)
+		if ctx.Err() == nil && strings.TrimSpace(p.Stderr()) == "" {
+			return true
+		}
+	}
+}
+
+func (r *Runner) try(ctx context.Context, args func(string, Source, Quality) []string, src Source, q Quality, desktop string, out io.Writer, started func(encoder string)) (string, error) {
 	for _, enc := range r.order() {
 		if ctx.Err() != nil {
 			return "", nil
 		}
-		p, err := r.Start(ctx, r.Exe, Args(enc, monitor, q), desktop)
+		p, err := r.Start(ctx, r.Exe, args(enc, src, q), desktop)
 		if err != nil {
 			r.event(EncoderFailed{Encoder: enc, Message: err.Error()})
 			continue
@@ -166,7 +241,7 @@ func (f *firstWrite) Write(p []byte) (int, error) {
 
 // isCaptureError, FFmpeg hatasının yakalamadan (ddagrab/DXGI) mi geldiğini söyler.
 func isCaptureError(stderr string) bool {
-	for _, s := range []string{"ddagrab", "Desktop duplication", "AcquireNextFrame", "dxgi"} {
+	for _, s := range []string{"ddagrab", "Desktop duplication", "AcquireNextFrame", "dxgi", "gdigrab"} {
 		if strings.Contains(stderr, s) {
 			return true
 		}

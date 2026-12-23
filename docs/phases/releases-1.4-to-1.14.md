@@ -43,6 +43,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.15.0 | Tek liste; fare ve klavye bilgisayarın özelliği, Wi-Fi'de de | `feature/bluetooth-transport` | ✅ |
 | 1.15.1 | Ağ yoksa kendiliğinden Bluetooth, Bluetooth'tan ilk eşleştirme | aynı | ✅ |
 | 1.15.2 | Bluetooth'ta pano, bildirim, uyarı; elle bağlantı seçimi | aynı | ✅ |
+| 1.15.3 | Uyuyan ekranı uyandırma, yedek ekran yakalama | [0027](../adr/0027-pc-screen-capture-and-encoding.md) | ✅ |
 
 Paketler `installer/dist/` klasöründedir (`RemoteControl-Setup-<sürüm>.exe`, `RemoteControl-<sürüm>.apk`). 1.8.0 ve 1.8.1 paketleri, sonradan bulunan iki hatanın (yedekleme başlarken çökme, taşan yazı) düzeltmesini de içerir; daldaki commit'lerinde bu düzeltme 1.8.2'dedir.
 
@@ -175,3 +176,7 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 - [ ] Bilgisayarın sayfasındaki Wi-Fi simgesinden **Bluetooth** seçilince geçiyor ve Wi-Fi varken de orada kalıyor; **Otomatik** seçilince Wi-Fi'ye dönüyor.
 - [ ] Seçilen yol kopunca bağlantı Otomatik'e dönüyor ve bu söyleniyor.
 - [ ] Telefonun ekranı uzun süre kapalıyken bilgisayar Bluetooth'tan bağlanabiliyor.
+
+### 1.15.3
+- [ ] Bilgisayarın ekranı uyuduktan sonra telefondan **Ekran** açılınca bilgisayar ekranı uyanıyor ve görüntü geliyor.
+- [ ] Windows hızlı yakalamayı reddetmeyi sürdürürse görüntü yedek yakalamayla, daha yavaş da olsa geliyor. _(2026-12-23: gerçek ekranda, yayın olmadan denendi: ekran uykudayken yedek 5. saniyede görüntü verdi, ekran uyanınca yarım saniyede hızlı yakalamaya döndü.)_

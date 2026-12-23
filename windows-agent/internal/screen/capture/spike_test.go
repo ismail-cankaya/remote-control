@@ -50,3 +50,45 @@ func TestSpikeWindowsStarter(t *testing.T) {
 		t.Fatal("stderr boş")
 	}
 }
+
+// TestSpikeFallback: gerçek ekranda yedek yakalama ve hızlı yakalamaya dönüş; görüntü atılır.
+// Ekran kapalıyken çalıştırılır (RC_FFMPEG: ffmpeg.exe yolu); test sürerken ekran uyandırılınca
+// hızlı yakalamaya dönmelidir.
+func TestSpikeFallback(t *testing.T) {
+	exe := os.Getenv("RC_FFMPEG")
+	if exe == "" {
+		t.Skip("RC_FFMPEG yok")
+	}
+	began := time.Now()
+	say := func(f string, a ...any) { t.Logf("%5.1f sn "+f, append([]any{time.Since(began).Seconds()}, a...)...) }
+	r := &Runner{Exe: exe, Start: WindowsStarter(nil), ProbeEvery: 3 * time.Second,
+		OnEvent:    func(name string, data any) { say("%s %+v", name, data) },
+		OnFallback: func() { say("yedeğe geçildi") }}
+	ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+	defer cancel()
+	src := Source{Width: 1920, Height: 1080}
+	fell := false
+	for ctx.Err() == nil {
+		n := counter{}
+		rctx, stop := ctx, context.CancelFunc(func() {})
+		if fell {
+			rctx, stop = context.WithTimeout(ctx, 4*time.Second)
+		}
+		enc, err := r.RunNotify(rctx, src, Medium, "", &n, func(e string) { say("ilk görüntü: %s", e) })
+		stop()
+		say("bitti: %s, %d bayt, err=%v", enc, n.n, err)
+		if fell && err == nil && n.n > 0 {
+			return
+		}
+		if err == ErrRestored {
+			fell = true
+			continue
+		}
+		time.Sleep(time.Second)
+	}
+	t.Fatal("hızlı yakalamaya dönülmedi")
+}
+
+type counter struct{ n int }
+
+func (c *counter) Write(p []byte) (int, error) { c.n += len(p); return len(p), nil }

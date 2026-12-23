@@ -62,6 +62,9 @@ func runScreen(pipe, media string) int {
 			}
 		},
 	}
+	runner.OnFallback = func() {
+		log.Warn("Windows hızlı yakalamayı reddediyor; yedek yakalamaya (GDI) geçildi")
+	}
 	td := &screenhelper.ThreadDesktop{}
 	h := screenhelper.New(screenhelper.Deps{
 		Capture:       screenhelper.RunnerCapturer{R: runner},
@@ -71,6 +74,7 @@ func runScreen(pipe, media string) int {
 		Media:         mw,
 		Monitors:      screenhelper.DXGIMonitors,
 		SwitchDesktop: td.Switch,
+		Wake:          screenhelper.WakeDisplay,
 		Diagnose:      screenhelper.DisplayDiagnostics,
 		Cursor:        screenhelper.PhysicalCursor,
 		Log:           log,

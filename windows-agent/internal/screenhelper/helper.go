@@ -33,14 +33,14 @@ type Monitor struct {
 
 // Capturer yakalamayı çalıştırır; ilk baytlarda started(kodlayıcı) çağrılır.
 type Capturer interface {
-	Run(ctx context.Context, monitor int, q capture.Quality, desktop string, out io.Writer, started func(encoder string)) (string, error)
+	Run(ctx context.Context, src capture.Source, q capture.Quality, desktop string, out io.Writer, started func(encoder string)) (string, error)
 }
 
 // RunnerCapturer, capture.Runner'ı Capturer'a uyarlar.
 type RunnerCapturer struct{ R *capture.Runner }
 
-func (c RunnerCapturer) Run(ctx context.Context, monitor int, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
-	return c.R.RunNotify(ctx, monitor, q, desktop, out, started)
+func (c RunnerCapturer) Run(ctx context.Context, src capture.Source, q capture.Quality, desktop string, out io.Writer, started func(string)) (string, error) {
+	return c.R.RunNotify(ctx, src, q, desktop, out, started)
 }
 
 // Desktops giriş masaüstünü bildirir. Winlogon ve Screen-saver güvenli sayılır.
@@ -75,6 +75,9 @@ type Deps struct {
 	// SwitchDesktop, giriş iş parçacığını adı verilen masaüstüne taşır (SetThreadDesktop).
 	// Giriş iş parçacığında çağrılır.
 	SwitchDesktop func(name string) error
+	// Wake, uyuyan ekranı açar: Windows kapalı ekranı yakalatmaz. Giriş iş parçacığında
+	// çağrılır. İsteğe bağlı.
+	Wake func()
 	// Diagnose, ekran düzeninin teşhis satırlarını verir (ekran kartları, çıkışlar, DPI,
 	// sanal ekran); screen.configure'da loglanır. İsteğe bağlı.
 	Diagnose func() []string
@@ -262,10 +265,12 @@ func (h *Helper) ensureCaptureLocked() {
 	r := &capRun{cancel: cancel, done: make(chan struct{}), started: make(chan string, 1)}
 	h.run = r
 	cfg, desktop := *h.cfg, `winsta0\`+h.desktop
+	m := cfg.monitor
+	src := capture.Source{Index: m.Index, X: m.X, Y: m.Y, Width: m.Width, Height: m.Height}
 	go func() {
 		defer close(r.done)
 		for cctx.Err() == nil {
-			enc, err := h.d.Capture.Run(cctx, cfg.monitor.Index, cfg.quality, desktop, h.d.Media, func(e string) {
+			enc, err := h.d.Capture.Run(cctx, src, cfg.quality, desktop, h.d.Media, func(e string) {
 				select {
 				case r.started <- e:
 				default:
@@ -275,6 +280,12 @@ func (h *Helper) ensureCaptureLocked() {
 				return
 			}
 			h.d.Log.Warn("yakalama durdu, yeniden denenecek", "encoder", enc, "err", err, "desktop", desktop)
+			if errors.Is(err, capture.ErrRestored) {
+				continue
+			}
+			if errors.Is(err, capture.ErrCapture) && h.d.Wake != nil {
+				h.onInput(h.d.Wake)
+			}
 			wait := h.d.Retry
 			if errors.Is(err, capture.ErrNoEncoder) {
 				wait *= 10 // hiçbir kodlayıcı açılmadı: olay yağmuru olmasın

@@ -397,3 +397,4 @@
 | 2026-12-23 | 1.15.0 | `input.send`: fare ve klavye olayları oturum yardımcısında (`helper/remoteinput.go`); `internal/bluetooth` RFCOMM dinleyicisi (henüz ajana bağlı değil) |
 | 2026-12-23 | 1.15.1 | Bluetooth dinleyicisi (`bluetooth/hub.go`: radyo, uyku ve ayara göre yenilenir), Bluetooth kapısı ve kısıtları (`server/transport.go`), `allowBluetooth` ayarı |
 | 2026-12-23 | 1.15.2 | Bluetooth kapısında `/alerts` ve `process.watch` açıldı |
+| 2026-12-23 | 1.15.3 | Yayın uyuyan ekranı uyandırır (`WakeDisplay`); `ddagrab` üst üste üç kez reddedilirse `gdigrab` yedeği, düzelince geri dönüş (`capture.Runner`) |

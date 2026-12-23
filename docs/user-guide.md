@@ -121,7 +121,7 @@ Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açıl�
 | "Cihazın kimliği değişti" | PC ya da telefon yeniden kuruldu ve veriler silindi (ya da ağda araya giren biri var). Güvendiğiniz bir ağdaysanız cihazı listeden kaldırıp yeniden eşleştirin. |
 | "Cihaz bu kumandayı artık tanımıyor" | Karşı taraf eşleşmeyi iptal etmiş: yeniden eşleştirin. |
 | PC'de "Arka plan servisine bağlanılamadı" | PC'yi yeniden başlatın; düzelmezse kurulum paketini yeniden çalıştırın. |
-| PC ekranı siyah / yayın başlamıyor | PC kilit ekranındaysa ya da yönetici penceresi açıksa **Yönetici olarak bağlan** gerekir (Windows parolası ya da PC'de onay). |
+| PC ekranı siyah / yayın başlamıyor | PC kilit ekranındaysa ya da yönetici penceresi açıksa **Yönetici olarak bağlan** gerekir (Windows parolası ya da PC'de onay). Bilgisayarın ekranı uyuduysa yayın onu kendiliğinden uyandırır (1.15.3); görüntü birkaç saniye sonra gelir. |
 | Karşı PC'de "Ctrl+Alt+Del gönder" çalışmıyor | Karşı PC'de **Ayarlar → Bu PC'ye erişim → Uzaktan Ctrl+Alt+Del** açık mı, sürümü 0.8.0 ya da üstü mü? |
 | Telefon ekranı yayını başlamıyor | Telefonda ekran kaydı onayını verin ya da **Ekran paylaşımını açık tut** seçeneğini açın. |
 | Ekran kapanınca telefona bağlanılamıyor | **İzinler**'de **Pil kısıtlamasından muaf** iznini verin. |

@@ -44,7 +44,7 @@ Kısıtlar:
   - Pipe aktarımı olmazdı.
   - Ama yardımcı ağa açılır (ADR-0005'e aykırı), ikinci bir güvenlik duvarı kuralı gerekir ve yardımcı her oturum değişiminde ağ durumunu yeniden kurar.
 - **GPL FFmpeg + libx264:** daha iyi yazılım kodlaması sağlar ama GPL bağlar; `h264_mf` yazılım yedeği yeterli görüldü.
-- **gdigrab:** her GPU'da çalışır ama CPU'da kopyalar; 1080p'de 30 fps'i tutturmak zordur. Yalnız `ddagrab` açılamazsa yedek olarak düşünülür (ölçümle).
+- **gdigrab:** her GPU'da çalışır ama CPU'da kopyalar; 1080p'de 30 fps'i tutturmak zordur. Yalnız `ddagrab` açılamazsa yedek olarak düşünülür (ölçümle). **2026-12-23 (1.15.3), kullanıcı kararı:** yedek eklendi. `ddagrab` üst üste üç kez reddedilince devreye girer; 30 saniyede bir `ddagrab` denenir ve düzelince ona dönülür. Redlerin bulunan nedeni uyuyan ekrandır, bu yüzden her redde önce ekran uyandırılır.
 
 ## Sonuçlar
 - Olumlu:
