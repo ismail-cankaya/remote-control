@@ -150,7 +150,7 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 ### 1.14.3
 - [x] Eski eşlemeyle bağlanınca "Bilgisayar telefonu klavye olarak tanımıyor" yazıyor.
 - [x] Eşleme iki tarafta silinip Bluetooth ile kumanda sayfası açıkken yeniden yapılınca bağlanıyor; fare, klavye (Türkçe harfler) ve kol (`joy.cpl`) çalışıyor.
-- [ ] Kol kapanınca ekran dik konuma dönüyor.
+- [x] Kol kapanınca ekran dik konuma dönüyor (1.14.3'te düzelmemişti; 1.15.0'da düzeldi, Galaxy A34'te denendi).
 - [ ] Bluetooth ile kumandada iki parmakla kaydırma ve bir oyunda kol.
 
 ### 1.15.0
