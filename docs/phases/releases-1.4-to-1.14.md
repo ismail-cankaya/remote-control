@@ -172,11 +172,11 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 - [ ] Telefonun Wi-Fi'si kapalıyken telefonun bildirimleri bilgisayarda görünüyor (yansıtma açıkken).
 - [ ] Wi-Fi yokken bilgisayardan **Telefonumu bul** telefonu çaldırıyor.
 - [ ] Wi-Fi yokken kopyalanan metin iki yönde de geçiyor.
-- [ ] Wi-Fi yokken bilgisayarın uyarısı (ör. izlenen işlem bitti) telefona geliyor.
-- [ ] Bilgisayarın sayfasındaki Wi-Fi simgesinden **Bluetooth** seçilince geçiyor ve Wi-Fi varken de orada kalıyor; **Otomatik** seçilince Wi-Fi'ye dönüyor.
+- [ ] Wi-Fi yokken bilgisayarın uyarısı (ör. izlenen işlem bitti) telefona geliyor. _(2026-12-23: uyarı Wi-Fi'den geldi; elle seçim uyarı bağlantısını etkilemez, Bluetooth yolu denenmedi.)_
+- [x] Bilgisayarın sayfasındaki Wi-Fi simgesinden **Bluetooth** seçilince geçiyor ve Wi-Fi varken de orada kalıyor; **Otomatik** seçilince Wi-Fi'ye dönüyor.
 - [ ] Seçilen yol kopunca bağlantı Otomatik'e dönüyor ve bu söyleniyor.
 - [ ] Telefonun ekranı uzun süre kapalıyken bilgisayar Bluetooth'tan bağlanabiliyor.
 
 ### 1.15.3
-- [ ] Bilgisayarın ekranı uyuduktan sonra telefondan **Ekran** açılınca bilgisayar ekranı uyanıyor ve görüntü geliyor.
+- [x] Bilgisayarın ekranı uyuduktan sonra telefondan **Ekran** açılınca bilgisayar ekranı uyanıyor ve görüntü geliyor. _(2026-12-23: ekran 4 saniyede uyandı, 30 fps, 72–80 ms.)_
 - [ ] Windows hızlı yakalamayı reddetmeyi sürdürürse görüntü yedek yakalamayla, daha yavaş da olsa geliyor. _(2026-12-23: gerçek ekranda, yayın olmadan denendi: ekran uykudayken yedek 5. saniyede görüntü verdi, ekran uyanınca yarım saniyede hızlı yakalamaya döndü.)_
