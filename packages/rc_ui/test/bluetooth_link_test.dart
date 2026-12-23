@@ -150,6 +150,118 @@ void main() {
     expect(tunnel.opened, isEmpty);
   });
 
+  Future<void> end(WidgetTester t) async {
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  AgentSessionNotifier notifier(ProviderContainer c) =>
+      c.read(agentSessionProvider('pc-1').notifier);
+  LinkChoiceState choice(ProviderContainer c) =>
+      c.read(linkChoiceProvider('pc-1'));
+
+  test('elle Bluetooth: ağ varken de kalır, Otomatik ağa döndürür', () async {
+    gateway.up = true;
+    final c = make();
+    final lan = await open(c) as FakeAgentSession;
+    await notifier(c).choose(LinkChoice.bluetooth);
+    expect(path(c), LinkPath.bluetooth);
+    expect(
+      identical(
+        c.read(agentSessionProvider('pc-1')).value,
+        gateway.bluetoothSession,
+      ),
+      isTrue,
+    );
+    expect(lan.closed, isFalse, reason: 'bekleyen istekler biter');
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(path(c), LinkPath.bluetooth, reason: 'kendiliğinden dönülmez');
+    await notifier(c).choose(LinkChoice.auto);
+    expect(path(c), LinkPath.network);
+  });
+
+  test('elle seçilen yol açılamazsa eski bağlantı ve seçim kalır', () async {
+    for (final e in [
+      const RcUnreachableException('Bluetooth', 0, 'off'),
+      const RcPinMismatchException('a', 'b'),
+    ]) {
+      gateway.bluetoothError = e;
+      final c = make();
+      final s = await open(c);
+      await expectLater(
+        notifier(c).choose(LinkChoice.bluetooth),
+        throwsA(same(e)),
+      );
+      expect(path(c), LinkPath.network);
+      expect(choice(c).choice, LinkChoice.auto);
+      expect(identical(c.read(agentSessionProvider('pc-1')).value, s), isTrue);
+    }
+  });
+
+  test('seçilen yol koparsa Otomatik’e döner ve bildirir', () async {
+    final c = make();
+    await open(c);
+    await notifier(c).choose(LinkChoice.bluetooth);
+    gateway.bluetoothError = const RcUnreachableException('Bluetooth', 0, 'x');
+    gateway.bluetoothSession!.drop();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(choice(c), (choice: LinkChoice.auto, fellBack: true));
+    expect(path(c), LinkPath.network);
+    expect(c.read(linkStatusProvider('pc-1')).reconnecting, isFalse);
+  });
+
+  test('Wi-Fi seçiliyken kopunca önce ağ, olmazsa Bluetooth', () async {
+    final c = make();
+    final s = await open(c) as FakeAgentSession;
+    await notifier(c).choose(LinkChoice.network);
+    gateway.openError = _down;
+    s.drop();
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+    expect(choice(c).fellBack, isTrue);
+    expect(path(c), LinkPath.bluetooth);
+  });
+
+  test('arka arkaya seçimde sonuncusu geçerlidir', () async {
+    final c = make();
+    await open(c);
+    await Future.wait([
+      notifier(c).choose(LinkChoice.bluetooth),
+      notifier(c).choose(LinkChoice.network),
+    ]);
+    expect(choice(c).choice, LinkChoice.network);
+    expect(path(c), LinkPath.network);
+    expect(gateway.bluetoothSession?.closed ?? true, isTrue);
+  });
+
+  testWidgets('bağlantı yolu düğmesi', (t) async {
+    final a = agent('pc-1')
+        .copyWith(platform: 'windows', bluetoothAddress: _bt);
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a),
+        store: FakeStore([a]),
+        gateway: gateway,
+        tunnel: tunnel,
+        btInput: FakeBtInputDevice(),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.byTooltip('Bağlantı yolu'));
+    await settle(t);
+    expect(find.textContaining('Kullanılıyor'), findsOne);
+    await t.tap(find.text('Bluetooth'));
+    await settle(t);
+    expect(find.textContaining('Bluetooth ile bağlı'), findsOne);
+    gateway.openError = _down;
+    await t.tap(find.byTooltip('Bağlantı yolu'));
+    await settle(t);
+    await t.tap(find.text('Wi-Fi / ağ'));
+    await settle(t);
+    expect(find.textContaining('Önceki bağlantı sürüyor'), findsOne);
+    expect(find.textContaining('Bluetooth ile bağlı'), findsOne);
+    await end(t);
+  });
+
   test('öteki yolun adresi öğrenilir', () async {
     gateway
       ..openError = _down
@@ -207,11 +319,6 @@ void main() {
     await t.enterText(find.byKey(const Key('code')), '123456');
     await t.tap(find.text('Bağlan'));
     await settle(t);
-  }
-
-  Future<void> end(WidgetTester t) async {
-    await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 1));
   }
 
   testWidgets(

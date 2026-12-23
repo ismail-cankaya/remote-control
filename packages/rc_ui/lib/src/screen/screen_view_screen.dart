@@ -786,6 +786,18 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         ),
       );
     }
+    if (st.noVideo) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            l10n.screenNoVideo,
+            style: white,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
     final offer = st.offer;
     return LayoutBuilder(
       builder: (context, c) {

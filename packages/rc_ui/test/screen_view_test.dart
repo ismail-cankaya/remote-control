@@ -67,6 +67,20 @@ void main() {
     await settle(t);
   }
 
+  testWidgets('hiç kare gelmezse siyah ekran yerine açıklama', (t) async {
+    await startStream(t);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    await t.pump(kScreenNoVideoAfter);
+    expect(find.textContaining('görüntü gelmiyor'), findsOneWidget);
+    peer.statsCtl.add(const ScreenStats(fps: 30, latencyMs: 40));
+    await settle(t);
+    expect(find.textContaining('görüntü gelmiyor'), findsNothing);
+    // Bir kez kare geldiyse duran görüntü uyarı sayılmaz.
+    peer.statsCtl.add(const ScreenStats(fps: 0, latencyMs: 40));
+    await t.pump(kScreenNoVideoAfter * 2);
+    expect(find.textContaining('görüntü gelmiyor'), findsNothing);
+  });
+
   group('ayarlar', () {
     Future<void> start(
       WidgetTester t,

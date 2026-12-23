@@ -23,18 +23,20 @@ const (
 var bluetoothClosedCaps = []string{
 	"audio.stream", "backup.photos", "fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control",
 	"gamepad.control", "clipboard.imageRead", "clipboard.imageWrite",
-	"alerts.watch", "process.watch", // uyarılar henüz yalnız ağdan (1.15.2)
 }
 
 func bluetoothClosedMethod(m string) bool {
 	return strings.HasPrefix(m, "fs.") || strings.HasPrefix(m, "screen.") || strings.HasPrefix(m, "gamepad.") ||
-		m == "clipboard.image" || m == "clipboard.setImage" || m == "process.watch"
+		m == "clipboard.image" || m == "clipboard.setImage"
 }
 
-// BluetoothHandler, Bluetooth'tan gelen bağlantıların kapısıdır: yalnız /ws, kısıtlı.
+// BluetoothHandler, Bluetooth'tan gelen bağlantıların kapısıdır: kısıtlı /ws ve küçük yanıtlı /alerts.
 func (s *ControlServer) BluetoothHandler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) { s.serveConn(w, r, true) })
+	if s.d.Alerts != nil {
+		mux.Handle("/alerts", s.d.Alerts)
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, "Bluetooth bağlantısında kullanılamaz", http.StatusForbidden)
 	})

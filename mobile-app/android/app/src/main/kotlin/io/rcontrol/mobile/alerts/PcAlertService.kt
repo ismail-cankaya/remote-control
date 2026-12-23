@@ -20,6 +20,7 @@ import io.rcontrol.agent.alerts.PcAlert
 import io.rcontrol.mobile.KeystoreSealer
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.openBluetoothBridge
 
 /**
  * Seçilen bilgisayarların uyarılarını dinleyen ön plan servisi (ADR-0050). Yalnız en az bir uyarı
@@ -56,7 +57,9 @@ class PcAlertService : Service() {
             watchers.values.forEach { it.stop() }
             watchers.clear()
             for (s in subs) {
-                watchers[s.deviceId] = AlertWatcher(s.deviceId, store(this), ::show).also { it.start() }
+                watchers[s.deviceId] = AlertWatcher(
+                    s.deviceId, store(this), ::show, tunnel = { openBluetoothBridge(applicationContext, it) },
+                ).also { it.start() }
             }
         }
         return START_STICKY

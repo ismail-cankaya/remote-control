@@ -5778,6 +5778,90 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi\'ye bağlanıp yeniden deneyin.'**
   String get errNeedsNetwork;
+
+  /// Bağlantı seçimi düğmesi ve başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı yolu'**
+  String get linkTitle;
+
+  /// Otomatik
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik'**
+  String get linkAuto;
+
+  /// Önce Wi-Fi, ulaşılamazsa Bluetooth
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce Wi-Fi, ulaşılamazsa Bluetooth'**
+  String get linkAutoHint;
+
+  /// Wi-Fi / ağ
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi / ağ'**
+  String get linkNetwork;
+
+  /// Bütün özellikler çalışır
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün özellikler çalışır'**
+  String get linkNetworkHint;
+
+  /// Bluetooth
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth'**
+  String get linkBluetooth;
+
+  /// Ekran, dosyalar ve bilgisayarın sesi kapalıdır
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran, dosyalar ve bilgisayarın sesi kapalıdır'**
+  String get linkBluetoothHint;
+
+  /// Şu anki yol
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanılıyor'**
+  String get linkInUse;
+
+  /// Seçim, cihazın bağlantısı kapanınca Otomatik'e döner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçim, cihazın bağlantısı kapanınca Otomatik\'e döner.'**
+  String get linkSessionOnly;
+
+  /// Seçtiğiniz yola ulaşılamadı. Bağlantı yeniden Otomatik.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğiniz yola ulaşılamadı. Bağlantı yeniden Otomatik.'**
+  String get linkFellBack;
+
+  /// Bu yoldan bağlanılamadı. Önceki bağlantı sürüyor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yoldan bağlanılamadı. Önceki bağlantı sürüyor.'**
+  String get linkChooseFailed;
+
+  /// Bluetooth'a geçince ekran yayını durur.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth\'a geçince ekran yayını durur.'**
+  String get linkStopsStream;
+
+  /// Yayını durdurup Bluetooth'a geçme onayı
+  ///
+  /// In tr, this message translates to:
+  /// **'Geç'**
+  String get linkSwitch;
+
+  /// Yayın bağlandı, hiç kare gelmedi
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.'**
+  String get screenNoVideo;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

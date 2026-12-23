@@ -35,6 +35,7 @@ class ChannelPcAlerts implements PcAlerts {
   static Map<String, Object?> _json(PairedAgent a) => {
     ...backupTargetJson(a, ''),
     'name': a.displayName,
+    'bluetoothAddress': a.bluetoothAddress,
   };
 
   @override

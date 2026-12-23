@@ -95,6 +95,27 @@ class PcAlertsTest {
     }
 
     @Test
+    fun `ag yoksa Bluetooth'tan dinler, ag varken acmaz`() {
+        val opened = LinkedBlockingQueue<String>()
+        val port = server.address.port
+        store.update("pc") { it.copy(bluetoothAddress = "AA") }
+        var lan = false
+        val w = AlertWatcher("pc", store, { _, a -> seen.add(a) }, 30, listOf(20), { lan }) { opened.add(it); port }
+        replies.add(200 to """{"epoch":"e1","last":1,"alerts":[{"id":1,"kind":"battery","percent":9}]}""")
+        w.start()
+        assertEquals(PcAlert(1, "battery", percent = 9), seen.poll(10, SECONDS))
+        assertEquals("AA", opened.poll(10, SECONDS))
+        query()
+        query() // ikinci istek bekliyor
+        lan = true
+        opened.clear()
+        w.wake()
+        query()
+        w.stop()
+        assertNull(opened.poll())
+    }
+
+    @Test
     fun `yanlis parmak izinde istek gitmez`() {
         store.update("pc") { it.copy(fingerprint = "00".repeat(32)) }
         val w = AlertWatcher("pc", store, { _, _ -> }, 30, listOf(20))

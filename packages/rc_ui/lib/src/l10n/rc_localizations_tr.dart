@@ -3277,4 +3277,51 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get errNeedsNetwork =>
       'Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi\'ye bağlanıp yeniden deneyin.';
+
+  @override
+  String get linkTitle => 'Bağlantı yolu';
+
+  @override
+  String get linkAuto => 'Otomatik';
+
+  @override
+  String get linkAutoHint => 'Önce Wi-Fi, ulaşılamazsa Bluetooth';
+
+  @override
+  String get linkNetwork => 'Wi-Fi / ağ';
+
+  @override
+  String get linkNetworkHint => 'Bütün özellikler çalışır';
+
+  @override
+  String get linkBluetooth => 'Bluetooth';
+
+  @override
+  String get linkBluetoothHint =>
+      'Ekran, dosyalar ve bilgisayarın sesi kapalıdır';
+
+  @override
+  String get linkInUse => 'Kullanılıyor';
+
+  @override
+  String get linkSessionOnly =>
+      'Seçim, cihazın bağlantısı kapanınca Otomatik\'e döner.';
+
+  @override
+  String get linkFellBack =>
+      'Seçtiğiniz yola ulaşılamadı. Bağlantı yeniden Otomatik.';
+
+  @override
+  String get linkChooseFailed =>
+      'Bu yoldan bağlanılamadı. Önceki bağlantı sürüyor.';
+
+  @override
+  String get linkStopsStream => 'Bluetooth\'a geçince ekran yayını durur.';
+
+  @override
+  String get linkSwitch => 'Geç';
+
+  @override
+  String get screenNoVideo =>
+      'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.';
 }

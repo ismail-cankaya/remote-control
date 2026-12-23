@@ -30,6 +30,8 @@ data class AlertSubscription(
     val after: Long = 0,
     /** unpaired: eşleştirme kalkmış; old: ajan uyarı vermiyor. */
     val error: String? = null,
+    /** Ağdan ulaşılamayınca denenen eşli bilgisayar (ADR-0042). */
+    val bluetoothAddress: String? = null,
 )
 
 @Serializable
@@ -60,6 +62,7 @@ class AlertStore(file: File, sealer: Sealer) :
             byId[s.deviceId]?.let {
                 s.copy(
                     name = it.name, hosts = it.hosts, fingerprint = it.fingerprint, token = it.token,
+                    bluetoothAddress = it.bluetoothAddress,
                     error = s.error.takeUnless { _ -> it.token != s.token },
                 )
             }
@@ -132,6 +135,8 @@ class AlertWatcher(
     private val waitSeconds: Int = 240,
     private val retryMs: List<Long> = listOf(10_000, 30_000, 120_000, 300_000, 900_000),
     private val reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
+    /** Bluetooth köprüsünün yerel kapısı; açılamazsa [IOException]. */
+    private val tunnel: (String) -> Int = { throw IOException("Bluetooth yok") },
 ) {
     private val lock = Object()
 
@@ -166,7 +171,10 @@ class AlertWatcher(
             val before = synchronized(lock) { woken.also { woken = false } }
             if (before) failures = 0
             try {
-                val address = sub.hosts.firstOrNull(reachable) ?: throw IOException("ulaşılamadı")
+                val address = sub.hosts.firstOrNull(reachable)
+                    ?: sub.bluetoothAddress?.let { "127.0.0.1" to tunnel(it) }
+                    ?: throw IOException("ulaşılamadı")
+                if (stopped) return
                 val c = AlertClient(sub, address).also { client = it }
                 val reply = c.poll(waitSeconds)
                 failures = 0

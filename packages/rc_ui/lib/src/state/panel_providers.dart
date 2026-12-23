@@ -32,6 +32,8 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   var _opening = false;
   late LinkStatusNotifier _link;
   late LinkPathNotifier _path;
+  late LinkChoiceNotifier _choice;
+  var _chooseGen = 0;
   Timer? _probe;
 
   /// Yerine yenisi açılmış, bekleyen isteklerini bitiren oturumlar.
@@ -43,6 +45,7 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
     // Şerit durumu oturum yaşadıkça yaşar (yalnız bu sağlayıcı yazar).
     _link = ref.watch(linkStatusProvider(deviceId).notifier);
     _path = ref.watch(linkPathProvider(deviceId).notifier);
+    _choice = ref.watch(linkChoiceProvider(deviceId).notifier);
     _openSessions = ref.read(openSessionsProvider.notifier);
     ref.onDispose(() {
       _probe?.cancel();
@@ -77,7 +80,24 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   ///
   /// Hiçbirine ulaşılamazsa bilgisayara Bluetooth'tan bağlanılır (ADR-0042). Başka hatada
   /// (parmak izi, iptal) yol değiştirilmez.
+  ///
+  /// Elle seçilen yola ulaşılamazsa seçim Otomatik'e döner: seçim yüzünden bağlantısız kalınmaz.
   Future<AgentSession> _open({bool networkOnly = false}) async {
+    if (!networkOnly) {
+      try {
+        switch (ref.read(linkChoiceProvider(deviceId)).choice) {
+          case LinkChoice.auto:
+            break;
+          case LinkChoice.network:
+            return await _open(networkOnly: true);
+          case LinkChoice.bluetooth:
+            return await _openBluetoothOnly();
+        }
+      } catch (e) {
+        if (!isTransient(e) || !ref.mounted) rethrow;
+        _choice.set(LinkChoice.auto, fellBack: true);
+      }
+    }
     final agents = await ref.read(pairedAgentsProvider.future);
     final a = agents.firstWhere((x) => x.deviceId == deviceId);
     final AgentSession session;
@@ -106,11 +126,13 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
     return _opened(session, LinkPath.network);
   }
 
-  AgentSession _opened(AgentSession s, LinkPath path) {
+  T _opened<T extends AgentSession?>(T s, LinkPath path) {
     if (!ref.mounted) return s;
     _path.set(path);
     _probe?.cancel();
-    _probe = path == LinkPath.bluetooth
+    _probe =
+        path == LinkPath.bluetooth &&
+            ref.read(linkChoiceProvider(deviceId)).choice == LinkChoice.auto
         ? Timer.periodic(
             ref.read(networkProbeIntervalProvider),
             (_) => _tryNetwork(),
@@ -119,14 +141,28 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
     return s;
   }
 
-  Future<AgentSession?> _openBluetooth(PairedAgent a) async {
+  Future<AgentSession> _openBluetoothOnly() async {
+    final agents = await ref.read(pairedAgentsProvider.future);
+    final a = agents.firstWhere((x) => x.deviceId == deviceId);
+    final s = await _connectBluetooth(a);
+    if (s == null) throw const RcUnreachableException('Bluetooth', 0, '');
+    _learn(a, s.info, viaBluetooth: true);
+    return _opened(s, LinkPath.bluetooth);
+  }
+
+  /// Bu cihazda ya da bilgisayarda Bluetooth yolu yoksa null.
+  Future<AgentSession?> _connectBluetooth(PairedAgent a) async {
     final tunnel = ref.read(bluetoothTunnelProvider);
     if (tunnel == null) return null;
     final gateway = ref.read(agentGatewayProvider);
+    final address = await bluetoothAddressOf(ref, a);
+    if (address == null) return null;
+    return gateway.openBluetooth(a, await tunnel.open(address));
+  }
+
+  Future<AgentSession?> _openBluetooth(PairedAgent a) async {
     try {
-      final address = await bluetoothAddressOf(ref, a);
-      if (address == null) return null;
-      return await gateway.openBluetooth(a, await tunnel.open(address));
+      return await _connectBluetooth(a);
     } catch (e) {
       if (!isTransient(e)) rethrow;
       return null; // ağın hatası gösterilir
@@ -153,22 +189,79 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
         await s.close();
         return;
       }
-      final old = _current;
-      _retry?.cancel();
-      _retry = null;
-      _attempt = 0;
-      _adopt(s);
-      state = AsyncData(s);
-      _link.set(LinkStatus.up);
-      if (old != null) {
-        _leaving[old] = Timer(RcConnection.bluetoothTimeout, () {
-          _leaving.remove(old);
-          old.close();
-        });
-      }
+      _swap(s);
       ref.read(transfersProvider.notifier).resumeInterrupted(deviceId);
+    } on RcPinMismatchException {
+      _probe?.cancel(); // o yol kendiliğinden yeniden denenmez
     } catch (_) {
       // Bluetooth bağlantısı sürer; sonraki yoklamada yeniden denenir.
+    } finally {
+      _opening = false;
+    }
+  }
+
+  /// Çalışan oturumun yerine yenisini koyar; eskisi bekleyen isteklerini bitirip kapanır.
+  void _swap(AgentSession s) {
+    final old = _current;
+    _retry?.cancel();
+    _retry = null;
+    _attempt = 0;
+    _adopt(s);
+    state = AsyncData(s);
+    _link.set(LinkStatus.up);
+    if (old != null) {
+      _leaving[old] = Timer(RcConnection.bluetoothTimeout, () {
+        _leaving.remove(old);
+        old.close();
+      });
+    }
+  }
+
+  /// Bağlantı yolunu elle seçer. Yeni yol açılamazsa hata fırlatılır, eski bağlantı ve seçim
+  /// kalır. Arka arkaya seçimde yalnız sonuncusu geçerlidir.
+  Future<void> choose(LinkChoice c) async {
+    final gen = ++_chooseGen;
+    bool stale() => !ref.mounted || gen != _chooseGen;
+    while (_opening) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (stale()) return;
+    }
+    final path = ref.read(linkPathProvider(deviceId));
+    final want = switch (c) {
+      LinkChoice.auto => path,
+      LinkChoice.network => LinkPath.network,
+      LinkChoice.bluetooth => LinkPath.bluetooth,
+    };
+    if (want == path || _current == null) {
+      _choice.set(c);
+      _opened(null, path);
+      if (c == LinkChoice.auto && path == LinkPath.bluetooth) {
+        await _tryNetwork();
+      }
+      return;
+    }
+    _opening = true;
+    final before = ref.read(linkChoiceProvider(deviceId)).choice;
+    _choice.set(c);
+    try {
+      final s = want == LinkPath.network
+          ? await _open(networkOnly: true)
+          : await _openBluetoothOnly();
+      if (stale()) {
+        if (ref.mounted) _opened(null, path);
+        await s.close();
+        return;
+      }
+      _swap(s);
+      if (want == LinkPath.network) {
+        ref.read(transfersProvider.notifier).resumeInterrupted(deviceId);
+      }
+    } catch (_) {
+      if (ref.mounted) {
+        _choice.set(before);
+        _opened(null, path);
+      }
+      if (!stale()) rethrow;
     } finally {
       _opening = false;
     }

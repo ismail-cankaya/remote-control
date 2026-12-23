@@ -41,7 +41,7 @@ func TestBluetoothYetenekVeRet(t *testing.T) {
 		cp["clipboard.imageRead"] != capTransport || cp["fs.read"] == "available" || cp["screen.view"] == "available" {
 		t.Fatalf("yetenekler = %v", r)
 	}
-	for _, m := range []string{"fs.roots", "screen.start", "gamepad.start", "clipboard.image", "clipboard.setImage", "process.watch"} {
+	for _, m := range []string{"fs.roots", "screen.start", "gamepad.start", "clipboard.image", "clipboard.setImage"} {
 		if got := c.call(m, map[string]any{}); got.Error == nil || got.Error.Code != protocol.CodeTransportUnsupported {
 			t.Errorf("%s = %+v", m, got)
 		}
@@ -58,9 +58,23 @@ func TestBluetoothYetenekVeRet(t *testing.T) {
 	}
 }
 
-func TestBluetoothYalnizWs(t *testing.T) {
+func TestBluetoothUyarilar(t *testing.T) {
+	bt := overBluetooth(t, newEnv(t, func(d *ControlDeps) {
+		d.Alerts = http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusTeapot) })
+	}))
+	r, err := pinnedClient(bt.id.Fingerprint).Get(bt.srv.URL + "/alerts")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != http.StatusTeapot {
+		t.Fatalf("/alerts = %d", r.StatusCode)
+	}
+}
+
+func TestBluetoothKapaliYollar(t *testing.T) {
 	bt := overBluetooth(t, newEnv(t, nil))
-	for _, p := range []string{"/files/x", "/audio/x", "/alerts", "/"} {
+	for _, p := range []string{"/files/x", "/audio/x", "/"} {
 		r, err := pinnedClient(bt.id.Fingerprint).Get(bt.srv.URL + p)
 		if err != nil {
 			t.Fatal(err)

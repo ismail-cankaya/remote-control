@@ -45,6 +45,28 @@ class LinkPathNotifier extends Notifier<LinkPath> {
 final linkPathProvider = NotifierProvider.autoDispose
     .family<LinkPathNotifier, LinkPath, String>(LinkPathNotifier.new);
 
+/// Kullanıcının bağlantı seçimi (ADR-0042 §8): cihaz başına, yalnız oturum açıkken geçerli.
+enum LinkChoice { auto, network, bluetooth }
+
+/// [fellBack]: elle seçilen yol koptu, seçim Otomatik'e döndü.
+typedef LinkChoiceState = ({LinkChoice choice, bool fellBack});
+
+class LinkChoiceNotifier extends Notifier<LinkChoiceState> {
+  LinkChoiceNotifier(this.deviceId);
+  final String deviceId;
+
+  @override
+  LinkChoiceState build() => (choice: LinkChoice.auto, fellBack: false);
+
+  void set(LinkChoice c, {bool fellBack = false}) =>
+      state = (choice: c, fellBack: fellBack);
+}
+
+final linkChoiceProvider = NotifierProvider.autoDispose
+    .family<LinkChoiceNotifier, LinkChoiceState, String>(
+      LinkChoiceNotifier.new,
+    );
+
 /// Bluetooth'tayken ağın yoklanma aralığı (testlerde değiştirilebilir).
 final networkProbeIntervalProvider = Provider<Duration>(
   (ref) => const Duration(minutes: 1),

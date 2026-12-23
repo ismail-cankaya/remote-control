@@ -12,6 +12,7 @@ import '../../state/providers.dart';
 import '../../state/reconnect.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
+import '../../widgets/link_picker.dart';
 import '../../widgets/status_dot.dart';
 import '../error_text.dart';
 import '../panel/android_controls_section.dart';
@@ -105,6 +106,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       ),
       leading: widget.leading,
       actions: [
+        if (connected && platform != 'android') LinkPickerButton(deviceId: _id),
         IconButton(
           tooltip: l10n.deviceSettings,
           icon: const Icon(Icons.tune),

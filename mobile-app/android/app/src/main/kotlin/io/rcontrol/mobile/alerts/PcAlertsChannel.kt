@@ -81,6 +81,7 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
         fingerprint = m["fingerprint"] as String,
         token = m["token"] as String,
         kinds = (m["kinds"] as? List<*>)?.map { it as String }?.toSet() ?: emptySet(),
+        bluetoothAddress = m["bluetoothAddress"] as String?,
     )
 
     private fun later(result: MethodChannel.Result, block: () -> Any?) = work.execute {

@@ -38,6 +38,7 @@ class ScreenViewState {
     this.consentPending = false,
     this.consentAuto = false,
     this.resumed = false,
+    this.noVideo = false,
   });
 
   final ScreenPhase phase;
@@ -65,6 +66,9 @@ class ScreenViewState {
   /// ve "Yeniden başlat" gösterilir.
   final bool resumed;
 
+  /// Bağlantı kuruldu ama [kScreenNoVideoAfter] içinde hiç kare gelmedi.
+  final bool noVideo;
+
   ScreenViewState copyWith({
     ScreenPhase? phase,
     int? monitor,
@@ -79,6 +83,7 @@ class ScreenViewState {
     bool? consentPending,
     bool? consentAuto,
     bool? resumed,
+    bool? noVideo,
   }) => ScreenViewState(
     phase: phase ?? this.phase,
     monitor: monitor ?? this.monitor,
@@ -93,6 +98,7 @@ class ScreenViewState {
     consentPending: consentPending ?? this.consentPending,
     consentAuto: consentAuto ?? this.consentAuto,
     resumed: resumed ?? this.resumed,
+    noVideo: noVideo ?? this.noVideo,
   );
 }
 
@@ -100,6 +106,9 @@ class ScreenViewState {
 /// Kopma sonrası yeniden başlatmada `busy` için yeniden deneme aralığı ve süresi.
 const kScreenBusyRetry = Duration(seconds: 2);
 const kScreenBusyRetryFor = Duration(seconds: 20);
+
+/// Canlı yayında ilk kare bu sürede gelmezse kullanıcıya söylenir.
+const kScreenNoVideoAfter = Duration(seconds: 8);
 
 class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   ScreenSessionNotifier(this.deviceId);
@@ -109,6 +118,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   final _subs = <StreamSubscription<Object?>>[];
   AgentSession? _session;
   var _hideIndicator = false;
+  Timer? _noVideo;
 
   /// Başlatma denemesinin kuşağı: kopma süren denemeyi geçersiz kılar; onun geç
   /// gelen sonucu (çoğunlukla kapanma hatası) askıdaki ya da yeni denemeyi ezmez.
@@ -193,7 +203,12 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
         ..add(peer.state.listen(_onPeerState))
         ..add(
           peer.stats.listen((st) {
-            if (ref.mounted) state = state.copyWith(stats: st);
+            if (!ref.mounted) return;
+            if (st.fps > 0) _noVideo?.cancel();
+            state = state.copyWith(
+              stats: st,
+              noVideo: st.fps > 0 ? false : null,
+            );
           }),
         );
       state = state.copyWith(offer: offer, consentPending: false);
@@ -246,6 +261,12 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       case PeerState.connected:
         if (state.phase == ScreenPhase.connecting) {
           state = state.copyWith(phase: ScreenPhase.live);
+          _noVideo?.cancel();
+          _noVideo = Timer(kScreenNoVideoAfter, () {
+            if (ref.mounted && state.phase == ScreenPhase.live) {
+              state = state.copyWith(noVideo: true);
+            }
+          });
         }
       case PeerState.failed || PeerState.closed:
         if (state.phase == ScreenPhase.connecting ||
@@ -343,6 +364,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   }
 
   Future<void> _teardown({required bool remote}) async {
+    _noVideo?.cancel();
     if (_peer == null && _subs.isEmpty) return; // zaten kapalı
     final peer = _peer;
     _peer = null;
