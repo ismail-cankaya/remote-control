@@ -205,3 +205,5 @@ Sürümler bittikçe buraya eklenir.
 - [ ] Wi-Fi yokken Bluetooth'tan kilitler.
 - [ ] Pil tasarrufu açıkken çalışır.
 - [ ] Eşleştirme silinince araç "Bilgisayar seçin" yazar.
+- [ ] Art arda "Kilitle" ve "Ses" düğmelerine dokunulunca ikisi de yapılır, uygulama çökmez.
+- [ ] Android 16'da araç kilit ekranı seçeneklerinde görünmez.

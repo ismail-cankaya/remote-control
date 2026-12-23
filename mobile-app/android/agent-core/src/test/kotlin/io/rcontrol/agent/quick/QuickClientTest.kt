@@ -101,7 +101,10 @@ class QuickClientTest {
     fun `calisan adresi bulur, bozuk ve yabanci adresi atlar`() {
         val good = target.hosts.single()
         val hosts = listOf("bozuk adres" to 1, "10.255.255.1" to 1, good)
-        assertEquals(QuickResult.LOCKED, run(t = target.copy(hosts = hosts), reachable = { it == good || it.second == 1 && it.first[0] == 'b' }))
+        assertEquals(QuickResult.LOCKED, run(t = target.copy(hosts = hosts), reachable = {
+            if (it == good) Thread.sleep(300) // bozuk adres önce denensin
+            it == good || it.first == "bozuk adres"
+        }))
         assertEquals(1, calls.size)
     }
 
@@ -127,6 +130,9 @@ class QuickClientTest {
         val bt = target.copy(bluetoothAddress = "AA")
         assertEquals(QuickResult.LOCKED, run(t = bt, reachable = { false }, tunnel = { assertEquals("AA", it); port }))
         assertEquals(QuickResult.UNREACHABLE, run(t = bt, reachable = { false }))
+        assertEquals(QuickResult.UNREACHABLE, run(t = bt, reachable = { false }, tunnel = { throw SecurityException() }))
+        // Yoklama takılsa da Bluetooth'a süre kalır.
+        assertEquals(QuickResult.LOCKED, run(t = bt, limitMs = 4_000, reachable = { Thread.sleep(6_000); false }, tunnel = { port }))
         calls.clear()
         assertEquals(
             QuickResult.UNREACHABLE,

@@ -130,9 +130,13 @@ object HomeShortcuts {
 class ShortcutService : Service() {
     private var left = 0
 
+    /** Yalnız bununla durulur: sırada bekleyen yeni başlatma varsa sistem servisi ayakta tutar. */
+    private var last = 0
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        last = startId
         try {
             startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         } catch (e: IllegalStateException) {
@@ -143,11 +147,11 @@ class ShortcutService : Service() {
             getSystemService(KeyguardManager::class.java).isDeviceLocked
         if (locked) Toast.makeText(this, R.string.shortcut_unlock_phone, Toast.LENGTH_SHORT).show()
         if (action == null || locked) {
-            if (left == 0) stopSelf()
+            if (left == 0) stopSelf(last)
             return START_NOT_STICKY
         }
         left++
-        HomeShortcuts.run(applicationContext, action) { if (--left == 0) stopSelf() }
+        HomeShortcuts.run(applicationContext, action) { if (--left == 0) stopSelf(last) }
         return START_NOT_STICKY
     }
 

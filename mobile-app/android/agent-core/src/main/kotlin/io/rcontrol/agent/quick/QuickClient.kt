@@ -112,8 +112,10 @@ class QuickClient(
         for (h in target.hosts) {
             thread(name = "quick-probe", isDaemon = true) { open.add(if (reachable(h)) listOf(h) else emptyList()) }
         }
+        // Yavaş ad çözümü Bluetooth'un süresini yemesin.
+        val spare = if (target.bluetoothAddress == null) 0 else limitMs / 2
         for (i in target.hosts.indices) {
-            val found = open.poll(left(), MILLISECONDS) ?: break
+            val found = open.poll((left() - spare).coerceAtLeast(0), MILLISECONDS) ?: break
             for (address in found) attempt(address, action)?.let { return it }
         }
         target.bluetoothAddress?.let { bluetooth(it) }?.let { port -> attempt("127.0.0.1" to port, action) }?.let { return it }
@@ -128,7 +130,7 @@ class QuickClient(
             port.add(
                 try {
                     tunnel(address)
-                } catch (_: IOException) {
+                } catch (_: Exception) { // izin o anda geri alınmış ya da adres geçersiz olabilir
                     0
                 },
             )
