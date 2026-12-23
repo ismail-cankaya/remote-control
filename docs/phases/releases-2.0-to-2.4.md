@@ -133,7 +133,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-searc
 - [x] Protokol, ajan ve testler
 - [x] `rc_core` ve kart
 - [x] Belgeler
-- [ ] 2.1 birleştikten sonra: bütün testler, sürüm 2.2.0, paket
+- [x] 2.1 (2.0 ile birlikte) alındı, bütün testler geçti, sürüm 2.2.0+55, Windows kurulumu ve imzalı APK hazır
 
 **Denenecekler:** testlerde boş oturum, bilgisi eksik oynatıcı, büyük kapak. Cihazda: tarayıcı ve bir müzik uygulaması, sarma, oynatıcı değişimi.
 
