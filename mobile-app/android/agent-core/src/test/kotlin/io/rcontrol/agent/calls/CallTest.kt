@@ -199,7 +199,6 @@ class CallTest {
         silence(c.id(0)) // ikinci kez etkisiz
         assertEquals(1, port.silences)
         hub.removed("k")
-        assertEquals("ended", reason(refused("silence", """{"id":"${c.id(0)}"}"""))) // kapanmak üzere
         // Telefon uygulaması aynı anahtarı kullanır; beklemeden başkası aradı.
         hub.posted(incoming(caller = "B"))
         assertFalse(port.quiet)
@@ -208,6 +207,47 @@ class CallTest {
         assertNotEquals(c.id(0), c.id(3))
         val e = refused("silence", """{"id":"${c.id(0)}"}""")
         assertEquals(ErrorCodes.CONFLICT, e.code)
+        assertFalse(port.quiet)
+    }
+
+    @Test
+    fun `new notification posted before the old one is cancelled loses no call`() {
+        subscribe(c)
+        hub.posted(incoming("k"))
+        hub.posted(incoming("k2"))
+        hub.removed("k")
+        hub.posted(incoming("k2"))
+        eventually("eskisi bitti") { c.events.size == 3 }
+        assertEquals(c.id(0), c.id(2))
+        hub.removed("k2")
+        eventually("yenisi bitti") { c.events.size == 4 }
+        assertEquals(c.id(1), c.id(3))
+        assertEquals(listOf("ended", "ended"), c.seen().drop(2))
+    }
+
+    @Test
+    fun `call waiting survives its updates`() {
+        subscribe(c)
+        hub.posted(incoming(caller = "0555", inCall = true))
+        hub.posted(incoming(caller = "Ayşe", inCall = true, fullScreen = false))
+        eventually("ad") { c.events.size == 2 }
+        assertEquals(listOf("0555", "Ayşe"), c.seen())
+        assertEquals(c.id(0), c.id(1))
+        hub.posted(incoming(inCall = true, chronometer = true))
+        eventually("bitti") { c.seen().last() == "ended" }
+    }
+
+    @Test
+    fun `silence works while the notification is being rebuilt`() {
+        subscribe(c)
+        hub.posted(incoming())
+        eventually("çaldı") { c.events.size == 1 }
+        hub.removed("k")
+        silence(c.id(0))
+        hub.posted(incoming("k2"))
+        assertTrue(port.quiet)
+        hub.removed("k2")
+        eventually("bitti") { c.seen().last() == "ended" }
         assertFalse(port.quiet)
     }
 

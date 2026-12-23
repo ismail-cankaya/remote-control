@@ -43,12 +43,13 @@ internal fun CallNotice.ringing(): Boolean = when {
 /**
  * Çaldığı bilinen aramanın güncellemesi hâlâ çalan arama mı. Bazı telefon uygulamaları arama
  * ekranı açılınca bildirimi sadeleştirir: tam ekran isteği ve kategori kalkar, telefon çalmayı
- * sürdürür. Yalnız görüşmenin başladığını gösteren bir işaret bitirir.
+ * sürdürür. Yalnız görüşmenin başladığını gösteren bir işaret bitirir. [duringCall]: çalmaya
+ * başladığında telefon zaten görüşmedeydi (bekleyen arama), ses kipi bir şey anlatmaz.
  */
-internal fun CallNotice.stillRinging(): Boolean = when {
+internal fun CallNotice.stillRinging(duringCall: Boolean = false): Boolean = when {
     groupSummary -> false
     callType != null -> callType == TYPE_INCOMING
-    else -> (category == null || category == "call") && !chronometer && !inCall
+    else -> (category == null || category == "call") && !chronometer && (!inCall || duringCall)
 }
 
 /** [enabled]: "Gelen aramaları paylaş" anahtarı; [muted]: bildirimi hiç gönderilmeyen paketler. */

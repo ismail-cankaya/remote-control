@@ -49,6 +49,9 @@ class RcNotificationListener : NotificationListenerService() {
         PermissionWatcher.notifyChanged()
     }
 
+    /** Rahatsız Etmeyin bitti: arama sırasında başladıysa bekletilen zil kipi şimdi geri gelir. */
+    override fun onInterruptionFilterChanged(interruptionFilter: Int) = PhoneCalls.hub(this).refresh()
+
     override fun onDestroy() {
         if (instance === this) instance = null
         super.onDestroy()

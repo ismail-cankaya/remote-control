@@ -185,6 +185,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 if (pkg.isNullOrEmpty() || muted == null) return result.error("invalid_params", "package ve muted gerekli", null)
                 AgentPrefs(ctx).muteNotifications(pkg, muted)
                 PhoneNotifications.hub(ctx).refresh()
+                PhoneCalls.hub(ctx).refresh() // kapatılan uygulamanın çalan araması da biter
                 result.success(null)
             }
             "network.metered" ->

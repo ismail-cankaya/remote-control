@@ -38,6 +38,9 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
 
   /// Uyarısı çıkmış aramalar: yeniden bağlanınca ikinci kez çıkmaz.
   final _alerted = <String>{};
+
+  /// Windows uyarısında yazan arama.
+  String? _shown;
   DesktopTray? _tray;
 
   String get _tag => 'call:$deviceId';
@@ -50,13 +53,21 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
       final subscribed = _events != null;
       _detach();
       _reopen?.cancel();
-      if (_alerted.isNotEmpty) _clearAlert();
+      if (_shown != null) _clearAlert();
       // Cihaz sayfası ya da pano bağlantıyı açık tutuyor olabilir.
       if (s != null && subscribed) {
         unawaited(s.subscribeCalls(false).then((_) {}, onError: (Object _) {}));
       }
     });
     ref.listen(agentSessionProvider(deviceId), (_, next) => _onSession(next));
+    // Yeniden eşleştirildi: eski kimliğin kalıcı hatası geçersizdir.
+    ref.listen(
+      pairedAgentProvider(deviceId).select((a) => (a?.token, a?.fingerprint)),
+      (_, now) {
+        final s = ref.read(agentSessionProvider(deviceId));
+        if (now.$1 != null && s.hasError && !s.isLoading) _reconnect();
+      },
+    );
     final now = ref.read(agentSessionProvider(deviceId));
     scheduleMicrotask(() {
       if (ref.mounted) _onSession(now);
@@ -83,10 +94,15 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
       return;
     }
     _reopen = Timer(ref.read(reconnectDelayProvider)(++_reopenAttempt), () {
-      ref.read(agentSessionProvider(deviceId).notifier).reconnect();
-      // Pencere gizliyken de hemen kurulsun.
-      ref.read(agentSessionProvider(deviceId));
+      // Pano ya da bildirimler denemeyi başlattıysa onunki bozulmasın.
+      if (!ref.read(agentSessionProvider(deviceId)).isLoading) _reconnect();
     });
+  }
+
+  void _reconnect() {
+    ref.read(agentSessionProvider(deviceId).notifier).reconnect();
+    // Pencere gizliyken de hemen kurulsun.
+    ref.read(agentSessionProvider(deviceId));
   }
 
   void _detach() {
@@ -192,9 +208,8 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
 
   void _set(List<PhoneCall> now) {
     if (now.isEmpty && state.isEmpty) return;
-    final gone = state.any((c) => now.every((n) => n.id != c.id));
     state = now.take(PhoneCall.maxCalls).toList();
-    if (gone && now.isEmpty) _clearAlert();
+    if (_shown != null && state.every((c) => c.id != _shown)) _clearAlert();
     for (final c in state) {
       if (_alerted.add(c.id) && !c.silenced) _alert(c);
     }
@@ -205,6 +220,7 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
     if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
       return;
     }
+    _shown = c.id;
     final l10n = lookupRcLocalizations(const Locale('tr'));
     final hide = ref.read(appPrefsProvider).hideNotificationContent;
     final device = ref.read(pairedAgentProvider(deviceId))?.displayName ?? '';
@@ -219,6 +235,7 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
   }
 
   void _clearAlert() {
+    _shown = null;
     final done = _tray?.clear(_tag);
     if (done != null) unawaited(done.catchError((Object _) {}));
   }

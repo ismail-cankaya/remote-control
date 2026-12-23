@@ -15,8 +15,9 @@ Bildirim yansıtma ([ADR-0039](0039-notification-mirroring.md)) süren bildiriml
    - Bildirimi kalkan arama 1 sn beklenir (telefon uygulaması bildirimi yeniden kurabilir). Bitişi görülmeyen arama en çok 120 sn çalıyor sayılır.
 2. **Ayrı anahtar:** telefonda **Gelen aramaları paylaş**; kapalı gelir, bildirim paylaşımından bağımsızdır. Android bildirim erişimi ikisi için ortaktır. Bildirimi kapatılmış uygulamaların ve gizli (`VISIBILITY_SECRET`) bildirimlerin araması da gitmez.
 3. **Protokol** (§5.17): olaylar `call.incoming` ve `call.ended`, metotlar `call.subscribe` ve `call.silence`, yetenek `call.incoming`. Plana eklenen `call.subscribe`, olayları yalnız isteyene gönderir ve yeniden bağlanan kumandaya süren aramayı verir. Arayan günlüğe yazılmaz, diske saklanmaz.
-4. **Susturma:** bildirim dinleyicisi sisteme "arama sesini kapat" der (`HINT_HOST_DISABLE_CALL_EFFECTS`) **ve** zil kipi geçici değişir: Rahatsız Etmeyin erişimi varsa sessiz, yoksa izin istemeyen titreşim. Plan kipi yalnız sistem uymazsa değiştiriyordu; uyup uymadığı uygulamadan anlaşılamadığı için ikisi birlikte yapılır.
-   - Son arama bitince eski kip geri gelir. Kip telefonda saklanır; süreç arada ölürse sonraki açılışta döner. Kullanıcı kipi arada kendi değiştirdiyse onunki kalır.
+4. **Susturma:** bildirim dinleyicisi sisteme "arama sesini kapat" der (`HINT_HOST_DISABLE_CALL_EFFECTS`) **ve** zil kipi normalse geçici olarak titreşime alınır; bunun için izin gerekmez. Sessiz kip kullanılmaz: Android onunla Rahatsız Etmeyin'i de açar ve bildirim erişimi arama sırasında geri alınırsa zil susuk kalır. Plan kipi yalnız sistem uymazsa değiştiriyordu; uyup uymadığı uygulamadan anlaşılamadığı için ikisi birlikte yapılır.
+   - Son arama bitince eski kip geri gelir. Kip telefonda saklanır; süreç arada ölürse sonraki açılışta döner. Kullanıcı kipi arada kendi değiştirdiyse onunki kalır. Arama sırasında Rahatsız Etmeyin başladıysa ona dokunulmaz, kip o bitince döner.
+   - Rahatsız Etmeyin zaten açıkken yalnız sisteme verilen istek işler; ona rağmen çalan bir arama susmayabilir, PC bunu anlayamaz.
    - Zil telefonun bütünü için susar: o sırada çalan ikinci arama da susturulmuş sayılır.
 5. **PC'de** arama, açık sayfa ne olursa olsun pencerenin üstünde bir şeritte görünür; **Sustur** oradadır. Pencere önde değilse Windows uyarısı da çıkar; bu uyarı türü düğme gösteremediğinden tıklayınca pencere açılır. "Uyarıda içeriği gizle" açıksa uyarıda arayan yazmaz. Arama bitince ya da bağlantı kopunca ikisi de kalkar.
 6. **PC'de ayrıca açmak gerekmez;** telefon başına kapatılabilir. PC paylaşımı var olan bir bağlantıda öğrenir (cihaz sayfası, pano, bildirimler) ve o telefona arka planda bağlı kalır. Paylaştığı bilinmeyen telefona yalnız bunun için bağlanmaz.
@@ -29,6 +30,6 @@ Bildirim yansıtma ([ADR-0039](0039-notification-mirroring.md)) süren bildiriml
 
 ## Sonuçlar
 - Olumlu: yeni Android izni gerekmez; WhatsApp gibi uygulamaların aramaları da görünür.
-- Olumsuz: bildirimin biçimi üreticiye bağlıdır. Rahatsız Etmeyin erişimi yoksa telefon susturulunca titreşebilir. Pano ve bildirim yansıtma kapalıysa PC, paylaşımı ancak telefonun sayfası bir kez açılınca öğrenir.
+- Olumsuz: bildirimin biçimi üreticiye bağlıdır. Sistem isteğe uymazsa telefon susturulunca titreşir. Windows, uyarıyı (arayanın adıyla) kendi bildirim geçmişinde tutabilir. Pano ve bildirim yansıtma kapalıysa PC, paylaşımı ancak telefonun sayfası bir kez açılınca öğrenir.
 - **Gerçek aramayla denenmedi.**
 - Etkilenen projeler: `mobile-app`, `agent-core`, `rc_core`, `rc_ui`, `desktop-app`, `protocol`.

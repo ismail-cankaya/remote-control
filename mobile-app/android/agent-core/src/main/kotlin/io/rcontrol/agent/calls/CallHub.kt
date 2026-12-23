@@ -35,6 +35,8 @@ class CallHub(
     private data class Call(
         val id: String, val key: String, val packageName: String, val app: String, val caller: String, val timeMs: Long,
         val silenced: Boolean,
+        /** Çalmaya başladığında telefon zaten görüşmedeydi: ses kipi yanıtlandığını göstermez. */
+        val duringCall: Boolean,
     ) {
         fun json(): JsonObject = buildJsonObject {
             put("id", JsonPrimitive(id))
@@ -129,8 +131,8 @@ class CallHub(
 
     /** Zil telefonun bütünü için susar: o an çalan bütün aramalar susturulmuş sayılır. */
     fun silence(id: String): Silence = synchronized(lock) {
-        val c = calls.values.firstOrNull { it.id == id }
-        if (c == null || c.key in ending) return Silence.ENDED
+        // Sonu beklenen de susturulur: bildirimi yalnız yeniden kuruluyor olabilir.
+        val c = calls.values.firstOrNull { it.id == id } ?: return Silence.ENDED
         if (c.silenced) return Silence.DONE
         if (!port.silence()) {
             port.restore()
@@ -144,7 +146,7 @@ class CallHub(
     // --- kilit içinde çağrılanlar ---
 
     private fun CallNotice.accepted(s: CallSettings) =
-        s.enabled && (if (key in calls) stillRinging() else ringing()) && !secret && packageName != own && packageName !in s.muted && key.isNotEmpty()
+        s.enabled && (calls[key]?.let { stillRinging(it.duringCall) } ?: ringing()) && !secret && packageName != own && packageName !in s.muted && key.isNotEmpty()
 
     private fun put(n: CallNotice) {
         val app = clip(n.app.ifBlank { n.packageName }, MAX_APP_BYTES)
@@ -153,10 +155,11 @@ class CallHub(
         val again = ending.keys.mapNotNull(calls::get)
             .firstOrNull { it.packageName == n.packageName && it.caller == caller }
         ending.keys.filter { it != again?.key }.forEach(::finish)
-        val old = again ?: calls[n.key]
+        // Yeni bildirim eskisi kalkmadan geldiyse kendi araması vardır; eskisi süresi dolunca biter.
+        val old = calls[n.key] ?: again
         if (old == null) {
             val id = UUID.randomUUID().toString()
-            update(Call(id, n.key, n.packageName, app, caller, n.timeMs, silenced = quiet))
+            update(Call(id, n.key, n.packageName, app, caller, n.timeMs, silenced = quiet, duringCall = n.inCall))
             scope.launch {
                 delay(maxRingMs)
                 synchronized(lock) { calls.values.firstOrNull { it.id == id }?.let { finish(it.key) } }

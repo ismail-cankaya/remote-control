@@ -168,6 +168,47 @@ void main() {
     expect(find.text('Ayşe'), findsOneWidget);
   });
 
+  testWidgets('uyarıda adı yazan arama bitince uyarı kalkar', (t) async {
+    final s = phone();
+    await open(t, FakeGateway(sessions: [s]));
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    ring(s, _call('1'));
+    ring(s, _call('2', caller: 'Ali'));
+    await t.pump();
+    await t.pump();
+    expect(tray.shown.last.$1, 'Gelen arama: Ali');
+    s.callEvents_.add(const CallEnded('2'));
+    await settle(t);
+    expect(tray.cleared, ['call:tel']);
+    expect(find.text('Ayşe'), findsOneWidget);
+  });
+
+  testWidgets('yeniden eşleştirilen telefona bağlanır', (t) async {
+    final gw = FakeGateway(
+      sessions: [phone()],
+      openError: const RcRemoteException('unauthorized', 'x', null),
+    );
+    final c = await open(t, gw, base: known);
+    final before = gw.openCalls;
+    gw.openError = null;
+    await c
+        .read(pairedAgentsProvider.notifier)
+        .add(
+          PairedAgent(
+            deviceId: a.deviceId,
+            name: a.name,
+            host: a.host,
+            port: a.port,
+            fingerprint: 'yeni',
+            token: 'yeni',
+            platform: 'android',
+          ),
+        );
+    await settle(t);
+    expect(gw.openCalls, before + 1);
+    expect(gw.session.calls, contains('calls:true'));
+  });
+
   testWidgets('yanıt beklenirken biten arama geri gelmez', (t) async {
     final gate = Completer<void>();
     final s = phone()

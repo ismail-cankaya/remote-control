@@ -77,7 +77,7 @@
 
 - **`agent-core/calls`:** `CallNotice` ham bildirim ve ayırma kuralları (`ringing`: çalan arama mı; `stillRinging`: bilinen aramanın güncellemesi hâlâ çalıyor mu). `CallHub` çalan aramaları bellekte tutar, abonelere bildirir, bildirimi kalkanı 1 sn bekler, son arama bitince zili geri verir. `CallRouter` `call.subscribe|silence` (§5.17), her çağrıda izni denetler. Android tarafı `CallPort` arkasındadır.
 - **`PhoneCalls.kt`:** süreç boyunca tek `CallHub`; bildirimi `CallNotice`'e çevirir. `RcNotificationListener` bildirim paylaşımından bağımsız olarak besler.
-- **`CallSilencer.kt`:** sisteme "arama sesini kapat" isteği ve geçici zil kipi. Eski kip `callRingerBefore`/`callRingerSet` ayarlarında durur; süreç ölse de sonraki `refresh`'te döner.
+- **`CallSilencer.kt`:** sisteme "arama sesini kapat" isteği ve `RingerHold` (`agent-core`): normal kipi titreşime alır, sonra geri getirir. `callRingerHeld` ayarı süreç ölse de sonraki `refresh`'te dönmesini sağlar; Rahatsız Etmeyin açıkken beklenir (`onInterruptionFilterChanged`).
 - **Ayar:** `AgentPrefs.callSharing` (kapalı gelir), kanal `agent.setCallSharing {enabled}`, `agent.notificationSettings` yanıtında `calls`; anahtar `NotificationShareRows`'ta.
 - `CallNotice`, `CallHub` ve hatalar arayanı yazmaz. **Denenmedi (gerçek arama).**
 
