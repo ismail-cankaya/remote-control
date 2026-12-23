@@ -155,13 +155,13 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 
 ### 1.15.0
 - [ ] Uygulama açılınca bilgisayar listede ve yanında Wi-Fi yazıyor; bilgisayar kapanınca en geç yarım dakikada Ulaşılamıyor ya da Bluetooth'la eşli oluyor.
-- [ ] Wi-Fi'den **Fare ve klavye**: imleç, tıklama, iki parmakla kaydırma, sürükleme, Türkçe yazı, Ctrl+C.
+- [ ] Wi-Fi'den **Fare ve klavye**: imleç, tıklama, iki parmakla kaydırma, sürükleme, Türkçe yazı, Ctrl+C. _(2026-12-23: imleç, sol ve sağ tık, Türkçe yazı, Enter, Sil ve Ctrl kısayolu çalıştı; kaydırma ve sürükleme denenmedi.)_
 - [ ] Telefonun Wi-Fi'si kapalıyken listeden **Fare ve klavye** ve **Oyun kolu** Bluetooth'tan açılıyor.
 
 ### 1.15.1
-- [ ] Telefonun Wi-Fi'si kapatılınca bilgisayar kendiliğinden **Bluetooth ile bağlı** oluyor; güç, ses, uygulamalar, işlemler, kısayollar ve sunum çalışıyor.
-- [ ] Wi-Fi açılınca bir dakika içinde **Wi-Fi ile bağlı** oluyor.
-- [ ] Bluetooth'tayken ekran, dosyalar, fotoğraf yedekleme ve bilgisayarın sesi soluk ve **Wi-Fi gerekir** yazıyor.
+- [ ] Telefonun Wi-Fi'si kapatılınca bilgisayar kendiliğinden **Bluetooth ile bağlı** oluyor; güç, ses, uygulamalar, işlemler, kısayollar ve sunum çalışıyor. _(2026-12-23: kendiliğinden bağlandı; özelliklerin hepsi tek tek denenmedi.)_
+- [x] Wi-Fi açılınca bir dakika içinde **Wi-Fi ile bağlı** oluyor.
+- [ ] Bluetooth'tayken ekran, dosyalar, fotoğraf yedekleme ve bilgisayarın sesi soluk ve **Wi-Fi gerekir** yazıyor. _(2026-12-23: ekran, dosyalar ve fotoğraf yedeğinde görüldü; bilgisayarın sesine bakılmadı.)_
 - [ ] Yalnız Bluetooth'la eşli bilgisayara dokununca kodla eşleşiliyor; Wi-Fi'de yeniden eşleşmek gerekmiyor.
 - [ ] Bilgisayarda Ayarlar → Erişim → **Bluetooth'tan bağlantı** kapatılınca Bluetooth bağlantısı kesiliyor.
 - [ ] Bilgisayarda Bluetooth kapatılıp açılınca ve uykudan sonra yeniden bağlanılıyor.
