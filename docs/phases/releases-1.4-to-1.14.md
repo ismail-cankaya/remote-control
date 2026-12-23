@@ -169,9 +169,9 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 - [ ] Windows'ta oturum açılmamışken Bluetooth'tan bağlanılıyor.
 
 ### 1.15.2
-- [ ] Telefonun Wi-Fi'si kapalıyken telefonun bildirimleri bilgisayarda görünüyor (yansıtma açıkken).
-- [ ] Wi-Fi yokken bilgisayardan **Telefonumu bul** telefonu çaldırıyor.
-- [ ] Wi-Fi yokken kopyalanan metin iki yönde de geçiyor.
+- [ ] Telefonun Wi-Fi'si kapalıyken telefonun bildirimleri bilgisayarda görünüyor (yansıtma açıkken). _(2026-12-23: Wi-Fi açıkken elle seçilen Bluetooth'ta çalıştı; bildirim 1 saniyede geldi, bilgisayardan kapatıldı. Wi-Fi kapalıyken denenmedi.)_
+- [ ] Wi-Fi yokken bilgisayardan **Telefonumu bul** telefonu çaldırıyor. _(2026-12-23: telefonda izni kapalıydı, denenmedi.)_
+- [ ] Wi-Fi yokken kopyalanan metin iki yönde de geçiyor. _(2026-12-23: elle seçilen Bluetooth'ta bilgisayardan telefona gönderildi; telefondan bilgisayara denenmedi.)_
 - [ ] Wi-Fi yokken bilgisayarın uyarısı (ör. izlenen işlem bitti) telefona geliyor. _(2026-12-23: uyarı Wi-Fi'den geldi; elle seçim uyarı bağlantısını etkilemez, Bluetooth yolu denenmedi.)_
 - [x] Bilgisayarın sayfasındaki Wi-Fi simgesinden **Bluetooth** seçilince geçiyor ve Wi-Fi varken de orada kalıyor; **Otomatik** seçilince Wi-Fi'ye dönüyor.
 - [ ] Seçilen yol kopunca bağlantı Otomatik'e dönüyor ve bu söyleniyor.
