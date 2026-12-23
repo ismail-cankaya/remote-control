@@ -229,6 +229,7 @@ void main() {
         },
       );
       await r.open(t);
+      orientations.clear(); // önceki testin bekleyen isteği
       await r.play(t);
       expect(r.session.padCalls, ['status', 'start', 'answer:1']);
       expect(find.text('1. oyuncu'), findsOneWidget);
