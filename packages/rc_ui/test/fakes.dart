@@ -942,6 +942,60 @@ class FakeAgentSession implements AgentSession {
   @override
   Stream<ScreenEvent> get screenEvents => screenEventsCtl.stream;
 
+  // Telefon kamerası
+  final cameraCalls = <String>[];
+  final cameraEventsCtl = StreamController<CameraEvent>.broadcast();
+  Object? cameraStartError;
+  Object? cameraConfigureError;
+
+  /// Verilirse `cameraStart` bu tamamlanana kadar bekler.
+  Completer<void>? cameraGate;
+  var cameraSettings = const CameraSettings(
+    facing: CameraFacing.front,
+    resolution: CameraResolution.hd,
+    rotation: 0,
+    width: 1280,
+    height: 720,
+    fps: 30,
+  );
+
+  @override
+  Future<CameraOffer> cameraStart() async {
+    cameraCalls.add('start');
+    await cameraGate?.future;
+    if (cameraStartError case final e?) throw e;
+    return CameraOffer(
+      sdp: 'v=0 kamera',
+      encoder: 'h264_hw',
+      settings: cameraSettings,
+    );
+  }
+
+  @override
+  Future<void> cameraAnswer(String sdp) async => cameraCalls.add('answer');
+  @override
+  Future<CameraSettings> cameraConfigure({
+    CameraFacing? facing,
+    CameraResolution? resolution,
+    int? rotation,
+  }) async {
+    cameraCalls.add('configure:${facing?.name}:${resolution?.wire}:$rotation');
+    if (cameraConfigureError case final e?) throw e;
+    return cameraSettings = CameraSettings(
+      facing: facing ?? cameraSettings.facing,
+      resolution: resolution ?? cameraSettings.resolution,
+      rotation: rotation ?? cameraSettings.rotation,
+      width: 1280,
+      height: 720,
+      fps: 30,
+    );
+  }
+
+  @override
+  Future<void> cameraStop() async => cameraCalls.add('stop');
+  @override
+  Stream<CameraEvent> get cameraEvents => cameraEventsCtl.stream;
+
   // Oyun kolu
   final padCalls = <String>[];
   final padStoppedCtl = StreamController<GamepadStopped>.broadcast();
@@ -1011,6 +1065,12 @@ class FakeScreenPeer implements ScreenPeer {
   Stream<PeerState> get state => stateCtl.stream;
   @override
   Future<void> close() async => closed = true;
+}
+
+/// Sahte kamera eşi.
+class FakeCameraPeer extends FakeScreenPeer implements CameraPeer {
+  @override
+  String? videoTrackId = 'camera-iz';
 }
 
 /// Sahte kol eşi: bağlandı der, gönderilen durumları saklar.
@@ -1389,6 +1449,7 @@ Widget app(
   DownloadSink? downloadSink,
   UploadSource? uploadSource,
   ScreenPeer Function()? screenPeer,
+  CameraPeer Function()? cameraPeer,
   DesktopShell? desktopShell,
   AdminGateway? admin,
   AppPrefs prefs = const AppPrefs(),
@@ -1417,6 +1478,8 @@ Widget app(
     if (tray != null) desktopTrayProvider.overrideWithValue(tray),
     if (desktopShell != null)
       desktopShellProvider.overrideWithValue(desktopShell),
+    if (cameraPeer != null)
+      cameraPeerFactoryProvider.overrideWithValue(cameraPeer),
     if (screenPeer != null)
       screenPeerFactoryProvider.overrideWithValue(screenPeer),
     if (transfers != null) transferGatewayProvider.overrideWithValue(transfers),

@@ -3324,4 +3324,143 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get screenNoVideo =>
       'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.';
+
+  @override
+  String get sectionCamera => 'Kamera';
+
+  @override
+  String get cameraOverview => 'Telefonu bilgisayarın kamerası olarak kullanın';
+
+  @override
+  String get cameraHowTitle => 'Kamerayı telefonda başlatın';
+
+  @override
+  String get cameraHowSteps =>
+      '1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.';
+
+  @override
+  String get cameraPrivacy =>
+      'Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.';
+
+  @override
+  String get cameraReadyTitle => 'Telefonun kamerası hazır';
+
+  @override
+  String get cameraShow => 'Görüntüyü aç';
+
+  @override
+  String get cameraPreview => 'Telefonun kamera görüntüsü';
+
+  @override
+  String get cameraConnecting => 'Kamera görüntüsü bekleniyor…';
+
+  @override
+  String get cameraLive => 'Kamera açık';
+
+  @override
+  String get cameraNoVideo =>
+      'Bağlantı kuruldu ama görüntü gelmiyor. Kamerayı telefondan kapatıp yeniden başlatın.';
+
+  @override
+  String cameraStats(int fps, int ms) {
+    return 'Kamera açık · $fps kare/sn · $ms ms';
+  }
+
+  @override
+  String get cameraFacing => 'Kamera';
+
+  @override
+  String get cameraFront => 'Ön';
+
+  @override
+  String get cameraBack => 'Arka';
+
+  @override
+  String get cameraResolution => 'Çözünürlük';
+
+  @override
+  String get cameraRotation => 'Görüntüyü döndür';
+
+  @override
+  String get cameraRotationHint =>
+      'Görüntü yan ya da ters duruyorsa 90 derece çevirir';
+
+  @override
+  String get cameraRotate => 'Döndür';
+
+  @override
+  String get cameraClose => 'Kamerayı kapat';
+
+  @override
+  String get cameraCloseHint =>
+      'Yeniden açmak için telefonda başlatmanız gerekir.';
+
+  @override
+  String get cameraEndTimeout => 'Kamera 5 dakika kullanılmadığı için kapandı.';
+
+  @override
+  String get cameraEndInUse =>
+      'Kamera başka bir uygulamada kullanıldığı için kapandı.';
+
+  @override
+  String get cameraEndPermission => 'Telefonda kamera izni verilmemiş.';
+
+  @override
+  String get cameraEndConnection => 'Bağlantı koptuğu için kamera kapandı.';
+
+  @override
+  String get cameraEndError =>
+      'Kamera bir sorun yüzünden kapandı. Yeniden başlatmayı deneyin.';
+
+  @override
+  String get cameraPhoneTitle => 'Telefonu kamera yap';
+
+  @override
+  String get cameraPhoneHint =>
+      'Görüntü seçtiğiniz bilgisayarda açılır; ses gönderilmez';
+
+  @override
+  String get cameraTarget => 'Görecek bilgisayar';
+
+  @override
+  String get cameraNoPc =>
+      'Eşleşmiş bilgisayar yok. Önce Bu cihaz sayfasından bir bilgisayar eşleştirin.';
+
+  @override
+  String get cameraAgentOff =>
+      'Önce Erişim ayarlarından bu telefonu uzaktan kontrole açın.';
+
+  @override
+  String get cameraUnsupported => 'Bu telefonda kullanılabilir kamera yok.';
+
+  @override
+  String get cameraStart => 'Kamerayı başlat';
+
+  @override
+  String get cameraStop => 'Kamerayı durdur';
+
+  @override
+  String cameraWaiting(String name) {
+    return '$name bekleniyor. Bilgisayarda bu telefonun Kamera sayfasını açın.';
+  }
+
+  @override
+  String cameraSeen(String name) {
+    return '$name kamerayı görüyor';
+  }
+
+  @override
+  String get cameraNeedsPermission =>
+      'Kamera izni olmadan başlatılamaz. İzni uygulama ayarlarından verebilirsiniz.';
+
+  @override
+  String get cameraOpenSettings => 'Ayarları aç';
+
+  @override
+  String get cameraStartFailed =>
+      'Kamera başlatılamadı. Uygulamayı yeniden açıp deneyin.';
+
+  @override
+  String get cameraPowerHint =>
+      'Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.';
 }

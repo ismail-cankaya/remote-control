@@ -106,6 +106,17 @@ abstract class AgentSession {
   Future<void> screenStop();
   Stream<ScreenEvent> get screenEvents;
 
+  // Telefon kamerası (ADR-0061)
+  Future<CameraOffer> cameraStart();
+  Future<void> cameraAnswer(String sdp);
+  Future<CameraSettings> cameraConfigure({
+    CameraFacing? facing,
+    CameraResolution? resolution,
+    int? rotation,
+  });
+  Future<void> cameraStop();
+  Stream<CameraEvent> get cameraEvents;
+
   // Oyun kolu (ADR-0040)
   Future<GamepadStatus> gamepadStatus();
   Future<GamepadOffer> gamepadStart();
@@ -122,12 +133,14 @@ class RcAgentSession implements AgentSession {
     : _pc = PcControl(_c),
       _fs = FsClient(_c),
       _screen = ScreenClient(_c),
+      _camera = CameraClient(_c),
       _gamepad = GamepadClient(_c);
 
   final RcConnection _c;
   final PcControl _pc;
   final FsClient _fs;
   final ScreenClient _screen;
+  final CameraClient _camera;
   final GamepadClient _gamepad;
   @override
   final DeviceInfo info;
@@ -289,6 +302,24 @@ class RcAgentSession implements AgentSession {
   Future<void> screenStop() => _screen.stop();
   @override
   Stream<ScreenEvent> get screenEvents => _screen.events;
+  @override
+  Future<CameraOffer> cameraStart() => _camera.start();
+  @override
+  Future<void> cameraAnswer(String sdp) => _camera.answer(sdp);
+  @override
+  Future<CameraSettings> cameraConfigure({
+    CameraFacing? facing,
+    CameraResolution? resolution,
+    int? rotation,
+  }) => _camera.configure(
+    facing: facing,
+    resolution: resolution,
+    rotation: rotation,
+  );
+  @override
+  Future<void> cameraStop() => _camera.stop();
+  @override
+  Stream<CameraEvent> get cameraEvents => _camera.events;
   @override
   Future<GamepadStatus> gamepadStatus() => _gamepad.status();
   @override

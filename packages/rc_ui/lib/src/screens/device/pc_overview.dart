@@ -21,6 +21,7 @@ import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
 import 'app_actions.dart';
 import 'apps_page.dart';
+import 'camera_page.dart';
 import 'apps_section.dart';
 import 'clipboard_box.dart';
 import 'device_info_card.dart';
@@ -81,6 +82,7 @@ class PcOverview extends ConsumerWidget {
             DeviceSection.presentation ||
             DeviceSection.photoBackup ||
             DeviceSection.apps => null,
+            DeviceSection.camera => CameraBox(deviceId: deviceId, caps: c),
             _ when !s.enabled && s.def.id != DeviceSection.keys => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),

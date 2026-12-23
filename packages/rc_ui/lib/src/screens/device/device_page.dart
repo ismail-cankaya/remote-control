@@ -22,6 +22,7 @@ import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../settings/device_settings.dart';
 import 'apps_section.dart';
+import 'camera_page.dart';
 import 'gamepad_page.dart';
 import 'input_tabs.dart';
 import 'pc_audio_box.dart';
@@ -170,11 +171,12 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       platform,
       pc: widget.processes != null,
     ).where((s) => s.def.id == section).firstOrNull;
-    // Telefon tuşları ve Bildirimler kendi nedenini gösterir.
+    // Telefon tuşları, Bildirimler ve Kamera kendi nedenini gösterir.
     if (state != null &&
         !state.enabled &&
         section != DeviceSection.keys &&
-        section != DeviceSection.notifications) {
+        section != DeviceSection.notifications &&
+        section != DeviceSection.camera) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -218,6 +220,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       ),
       DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),
+      DeviceSection.camera => CameraPage(deviceId: _id, caps: caps),
       DeviceSection.keys => SectionBody(
         children: [
           AndroidKeysSection(deviceId: _id, caps: caps),

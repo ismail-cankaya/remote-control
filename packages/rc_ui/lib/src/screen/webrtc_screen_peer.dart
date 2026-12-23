@@ -4,12 +4,13 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
+import '../camera/camera_session.dart' show CameraPeer;
 import 'input/input_event.dart';
 import 'screen_peer.dart';
 
 /// `flutter_webrtc` ile ajanın H.264 izini alan ve `input` DataChannel'ına yazan eş.
 /// STUN/TURN yok (yalnız yerel ağ); trickle yok: cevap aday toplama bitince gönderilir.
-class WebRtcScreenPeer implements ScreenPeer {
+class WebRtcScreenPeer implements ScreenPeer, CameraPeer {
   WebRtcScreenPeer();
 
   static const gatherTimeout = Duration(seconds: 3);
@@ -23,6 +24,9 @@ class WebRtcScreenPeer implements ScreenPeer {
   Timer? _poll;
   bool _closed = false;
   bool _rendererReady = false;
+
+  @override
+  String? videoTrackId;
 
   @override
   Stream<PeerState> get state => _state.stream;
@@ -39,6 +43,7 @@ class WebRtcScreenPeer implements ScreenPeer {
     });
     pc.onTrack = (e) async {
       if (e.track.kind != 'video') return;
+      videoTrackId = e.track.id;
       if (e.streams.isNotEmpty) {
         _stream = e.streams.first;
       } else {

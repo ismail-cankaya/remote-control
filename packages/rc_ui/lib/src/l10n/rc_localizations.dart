@@ -5862,6 +5862,246 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.'**
   String get screenNoVideo;
+
+  /// Kamera
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera'**
+  String get sectionCamera;
+
+  /// Telefonu bilgisayarın kamerası olarak kullanın
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu bilgisayarın kamerası olarak kullanın'**
+  String get cameraOverview;
+
+  /// Kamerayı telefonda başlatın
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı telefonda başlatın'**
+  String get cameraHowTitle;
+
+  /// 1. Telefonda Uzaktan Kontrol'ü açın. 2. Bu cihaz sayfasında Telefonu kamera yap'a dokunun. 3. Bu bilgisayarı seçip Kamerayı başlat'a dokunun.  Görüntü burada kendiliğinden açılır.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.'**
+  String get cameraHowSteps;
+
+  /// Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.'**
+  String get cameraPrivacy;
+
+  /// Telefonun kamerası hazır
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun kamerası hazır'**
+  String get cameraReadyTitle;
+
+  /// Görüntüyü aç
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntüyü aç'**
+  String get cameraShow;
+
+  /// Telefonun kamera görüntüsü
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun kamera görüntüsü'**
+  String get cameraPreview;
+
+  /// Kamera görüntüsü bekleniyor…
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera görüntüsü bekleniyor…'**
+  String get cameraConnecting;
+
+  /// Kamera açık
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera açık'**
+  String get cameraLive;
+
+  /// Bağlantı kuruldu ama görüntü gelmiyor. Kamerayı telefondan kapatıp yeniden başlatın.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı kuruldu ama görüntü gelmiyor. Kamerayı telefondan kapatıp yeniden başlatın.'**
+  String get cameraNoVideo;
+
+  /// Kamera açık · {fps} kare/sn · {ms} ms
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera açık · {fps} kare/sn · {ms} ms'**
+  String cameraStats(int fps, int ms);
+
+  /// Kamera
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera'**
+  String get cameraFacing;
+
+  /// Ön
+  ///
+  /// In tr, this message translates to:
+  /// **'Ön'**
+  String get cameraFront;
+
+  /// Arka
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka'**
+  String get cameraBack;
+
+  /// Çözünürlük
+  ///
+  /// In tr, this message translates to:
+  /// **'Çözünürlük'**
+  String get cameraResolution;
+
+  /// Görüntüyü döndür
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntüyü döndür'**
+  String get cameraRotation;
+
+  /// Görüntü yan ya da ters duruyorsa 90 derece çevirir
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü yan ya da ters duruyorsa 90 derece çevirir'**
+  String get cameraRotationHint;
+
+  /// Döndür
+  ///
+  /// In tr, this message translates to:
+  /// **'Döndür'**
+  String get cameraRotate;
+
+  /// Kamerayı kapat
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı kapat'**
+  String get cameraClose;
+
+  /// Yeniden açmak için telefonda başlatmanız gerekir.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden açmak için telefonda başlatmanız gerekir.'**
+  String get cameraCloseHint;
+
+  /// Kamera 5 dakika kullanılmadığı için kapandı.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera 5 dakika kullanılmadığı için kapandı.'**
+  String get cameraEndTimeout;
+
+  /// Kamera başka bir uygulamada kullanıldığı için kapandı.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera başka bir uygulamada kullanıldığı için kapandı.'**
+  String get cameraEndInUse;
+
+  /// Telefonda kamera izni verilmemiş.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda kamera izni verilmemiş.'**
+  String get cameraEndPermission;
+
+  /// Bağlantı koptuğu için kamera kapandı.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptuğu için kamera kapandı.'**
+  String get cameraEndConnection;
+
+  /// Kamera bir sorun yüzünden kapandı. Yeniden başlatmayı deneyin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera bir sorun yüzünden kapandı. Yeniden başlatmayı deneyin.'**
+  String get cameraEndError;
+
+  /// Telefonu kamera yap
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu kamera yap'**
+  String get cameraPhoneTitle;
+
+  /// Görüntü seçtiğiniz bilgisayarda açılır; ses gönderilmez
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü seçtiğiniz bilgisayarda açılır; ses gönderilmez'**
+  String get cameraPhoneHint;
+
+  /// Görecek bilgisayar
+  ///
+  /// In tr, this message translates to:
+  /// **'Görecek bilgisayar'**
+  String get cameraTarget;
+
+  /// Eşleşmiş bilgisayar yok. Önce Bu cihaz sayfasından bir bilgisayar eşleştirin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş bilgisayar yok. Önce Bu cihaz sayfasından bir bilgisayar eşleştirin.'**
+  String get cameraNoPc;
+
+  /// Önce Erişim ayarlarından bu telefonu uzaktan kontrole açın.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce Erişim ayarlarından bu telefonu uzaktan kontrole açın.'**
+  String get cameraAgentOff;
+
+  /// Bu telefonda kullanılabilir kamera yok.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda kullanılabilir kamera yok.'**
+  String get cameraUnsupported;
+
+  /// Kamerayı başlat
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı başlat'**
+  String get cameraStart;
+
+  /// Kamerayı durdur
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı durdur'**
+  String get cameraStop;
+
+  /// {name} bekleniyor. Bilgisayarda bu telefonun Kamera sayfasını açın.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bekleniyor. Bilgisayarda bu telefonun Kamera sayfasını açın.'**
+  String cameraWaiting(String name);
+
+  /// {name} kamerayı görüyor
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kamerayı görüyor'**
+  String cameraSeen(String name);
+
+  /// Kamera izni olmadan başlatılamaz. İzni uygulama ayarlarından verebilirsiniz.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera izni olmadan başlatılamaz. İzni uygulama ayarlarından verebilirsiniz.'**
+  String get cameraNeedsPermission;
+
+  /// Ayarları aç
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları aç'**
+  String get cameraOpenSettings;
+
+  /// Kamera başlatılamadı. Uygulamayı yeniden açıp deneyin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera başlatılamadı. Uygulamayı yeniden açıp deneyin.'**
+  String get cameraStartFailed;
+
+  /// Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.'**
+  String get cameraPowerHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

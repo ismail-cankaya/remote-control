@@ -262,6 +262,7 @@ Future<void> visitPages(
   for (final s in DeviceSection.values) {
     if (s == DeviceSection.keys ||
         s == DeviceSection.notifications ||
+        s == DeviceSection.camera ||
         (!phone && s == DeviceSection.gamepad)) {
       continue;
     }
@@ -281,6 +282,7 @@ Future<void> visitPages(
     DeviceSection.keys,
     DeviceSection.audio,
     if (!phone) DeviceSection.notifications,
+    if (!phone) DeviceSection.camera,
   ]) {
     nav.openDevice('tel', section: s);
     await at('telefon ${s.name}');
