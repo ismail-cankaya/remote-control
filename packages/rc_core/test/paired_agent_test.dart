@@ -72,7 +72,7 @@ void main() {
     expect(a.withAddressName(ip(9), 'x').addressNames, isEmpty);
   });
 
-  test('2.5 öncesinin kaydındaki bütün adresler korunur', () {
+  test('2.6 öncesinin kaydındaki bütün adresler korunur', () {
     final j = a.mergeAddresses([for (var i = 0; i < 4; i++) ip(i)]).toJson()
       ..remove('keptAddresses');
     var b = PairedAgent.fromJson(j);

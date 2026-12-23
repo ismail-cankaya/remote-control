@@ -95,7 +95,7 @@
 ### `src/client/hello.dart`, `paired_agent.dart`, `pairing_uri.dart`
 
 - `ClientIdentity`, `hello()` → `HelloResult`; `connectPaired(agent, me)` sabit parmak izi + token ile bağlanır, `paired == false` ise `RcPairingException('revoked')`. `deviceInfo()` → `DeviceInfo`.
-- `PairedAgent` (`toJson`/`fromJson`, `copyWith`). Birincil `host`/`port` + en çok 4 `altAddresses` (`AgentAddress` = `({host, port})`; ör. evde yerel IP, dışarıda Tailscale). `addresses` birincil önde tekrarsız liste; `withPrimary` (eski birincil ek adreslerin başına), `mergeAddresses` (birincil değişmez). `altAddresses` olmayan eski JSON okunur, bozuk ek adres atlanır (`test/paired_agent_test.dart`).
+- `PairedAgent` (`toJson`/`fromJson`, `copyWith`). Birincil `host`/`port` + `altAddresses` (`AgentAddress` = `({host, port})`; ör. evde yerel IP, dışarıda Tailscale). `addresses` birincil önde tekrarsız liste; `withPrimary` (eski birincil ek adreslerin başına), `mergeAddresses` (birincil değişmez), `withKept` (elle eklenen), `withAddressName`, `inheritAddresses` (yeniden eşleştirme). `keptAddresses` sınırsızdır ve kendiliğinden düşmez; öğrenilenlerin son `maxLearnedAddresses` (5) tanesi tutulur; `keptAddresses` alanı olmayan eski kayıtta bütün adresler korunur (ADR-0062). `altAddresses` olmayan eski JSON okunur, bozuk ek adres atlanır (`test/paired_agent_test.dart`).
 - `PairingUri.parse` — `rcontrol://pair?v=1&…`; şema/sürüm/port/`fp` (64 küçük hex)/`s` (43 base64url) denetimi, hata → `FormatException`.
 
 ### `src/client/pairing_client.dart`
@@ -200,3 +200,4 @@
 | 2026-12-23 | 2.2.0 | `PcControl.nowPlaying`, `controlMedia`, `mediaArt`; `NowPlaying` modeli |
 | 2026-12-23 | 2.3.0 | `call_models.dart`; `PcControl.callEvents`, `subscribeCalls`, `silenceCall`; `Cap.callIncoming` |
 | 2026-12-23 | 2.4 | `CameraClient` ve kamera modelleri, `Cap.cameraStream` |
+| 2026-12-24 | 2.6.0 | `PairedAgent.keptAddresses`, `addressNames`, `maxLearnedAddresses` (ADR-0062) |

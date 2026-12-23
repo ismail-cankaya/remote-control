@@ -296,3 +296,4 @@
 | 2026-12-23 | 2.1.0 | Ana ekran kısayolları (ADR-0058): `agent-core/quick/QuickClient.kt` (tek istek, 8 sn sınırı) ve `QuickStore`; `shortcuts/`: ortak iş ve ön plan servisi (`HomeShortcuts.kt`), araç (`ShortcutWidget.kt`), hızlı ayar düğmeleri (`ShortcutTiles.kt`), `rc/homeShortcuts` kanalı. OkHttp artık uygulamada da |
 | 2026-12-23 | 2.3.0 | Gelen arama: `agent-core/calls`, `PhoneCalls.kt`, `CallSilencer.kt`, **Gelen aramaları paylaş** ayarı |
 | 2026-12-23 | 2.4 | Kamera yayını, `CameraService`, telefonu kamera yapma ekranı |
+| 2026-12-24 | 2.6.0 | `AddressPicker`: yedek ve uyarılar adresleri birlikte yoklar (ADR-0062) |

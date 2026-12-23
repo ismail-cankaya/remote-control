@@ -186,7 +186,7 @@ class PairedAgent {
     'token': token,
     if (altAddresses.isNotEmpty)
       'altAddresses': [for (final a in altAddresses) _addressJson(a)],
-    // Boşken de yazılır: alanın yokluğu 2.5 öncesinin kaydıdır.
+    // Boşken de yazılır: alanın yokluğu 2.6 öncesinin kaydıdır.
     'keptAddresses': [for (final a in keptAddresses) _addressJson(a)],
     if (addressNames.isNotEmpty)
       'addressNames': [
@@ -202,7 +202,7 @@ class PairedAgent {
   static String? _text(Object? v) => v is String && v.isNotEmpty ? v : null;
 
   /// `altAddresses` ve sonraki alanları olmayan eski kayıtlar da okunur; bozuk ek adres atlanır.
-  /// 2.5 öncesinin kaydında elle eklenenler işaretli değildir: hiçbiri kaybolmasın diye
+  /// 2.6 öncesinin kaydında elle eklenenler işaretli değildir: hiçbiri kaybolmasın diye
   /// kayıtlı adreslerin hepsi korunur.
   factory PairedAgent.fromJson(Map<String, Object?> j) {
     final host = j['host'] as String;
