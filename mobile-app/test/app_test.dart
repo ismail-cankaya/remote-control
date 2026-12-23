@@ -27,6 +27,9 @@ class _Store implements PairedAgentStore {
 /// Bağlanamayan kapı: panelin uygulamada açıldığını hata ekranıyla gösterir.
 class _OfflineGateway implements AgentGateway {
   @override
+  Future<bool> reachable(PairedAgent a) async => false;
+
+  @override
   Future<AgentSession> open(PairedAgent a) async =>
       throw RcUnreachableException(a.host, a.port);
   @override

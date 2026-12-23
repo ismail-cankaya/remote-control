@@ -113,6 +113,9 @@ class _AndroidSession implements AgentSession {
 }
 
 class _Gateway implements AgentGateway {
+  @override
+  Future<bool> reachable(PairedAgent a) async => false;
+
   _Gateway(this.session);
   final _AndroidSession session;
   @override
