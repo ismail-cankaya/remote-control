@@ -42,6 +42,7 @@ export 'src/screen/screen_view_screen.dart';
 export 'src/screen/special_keys_bar.dart';
 export 'src/screen/stats_overlay.dart';
 export 'src/screens/add_device_screen.dart';
+export 'src/screens/audit/audit_page.dart';
 export 'src/screens/bluetooth_input_page.dart';
 export 'src/screens/device/gamepad_page.dart';
 export 'src/screens/device/app_actions.dart';

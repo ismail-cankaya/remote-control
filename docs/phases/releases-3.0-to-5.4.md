@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 (`release/3`)
-- **Sıradaki:** 3.1.0, dal `feature/3.1-audit-log-viewer`
+- **Biten:** 3.0.0, 3.1.0 (`release/3`)
+- **Sıradaki:** 3.2.0, dal `feature/3.2-remote-device-settings`
 
 ## Çalışma kuralları
 
@@ -23,7 +23,7 @@
 | Sürüm | Ne bitirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 3.0 | Yönetici Modu, veritabanı, günlük kaydı | `feature/3.0-admin-elevation` | 66 | 0063, 0064 | 👀 |
-| 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | ⬜ |
+| 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | 👀 |
 | 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | ⬜ |
 | 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | ⬜ |
 | 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | ⬜ |
@@ -60,3 +60,19 @@ Birlikte çalışma testi `screen.elevated` olayının bazen iki kez gittiğini 
 - [ ] Yönetici Modu açıkken saati ileri ve geri alma
 - [ ] 2.x telefon ile 3.0 bilgisayar, 3.0 telefon ile 2.x bilgisayar
 - [ ] Yalnız PIN kullanan ya da parolasız Windows hesabı
+
+## 3.1.0 — Denetim günlüğü sayfası
+
+- [x] **1.** `audit.list`, `audit.verify`; süzgeç ve sayfalar
+- [x] **2.** Zincir doğrulaması, telefondaki son özet, 180 günlük silme
+- [x] **3.** Günlük sayfası (telefon ve bilgisayar)
+- [x] **4.** Protokol, kılavuz, sürüm, test
+
+### Sonuç
+100.000 kayıtta ilk sayfa 0,2 ms, seyrek sonuç süzgeci 49 ms, tam doğrulama 0,35 sn. Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 16, `rc_ui` 727, masaüstü 29, mobil 36.
+
+Testler, bütün kayıtların süresi dolunca zincirin sıfırdan başladığını gösterdi; düzeltildi.
+
+### Elle denenecekler
+- [ ] Telefonda ve bilgisayarda günlük sayfası; tarih, cihaz ve sonuç süzgeci
+- [ ] Hizmet durdurulup `data.db` silindikten sonra telefondaki uyarı

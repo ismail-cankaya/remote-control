@@ -9,6 +9,8 @@ class RcAdminGateway
   @override
   ElevationApi get elevation => _c.elevation;
   @override
+  AuditApi get audit => _c.audit;
+  @override
   Future<AgentSettings> setElevationIdle(int minutes) =>
       _c.setElevationIdle(minutes);
   @override

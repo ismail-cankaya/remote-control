@@ -1819,6 +1819,246 @@ abstract class RcLocalizations {
   /// **'Yönetici Modu kapandı. Yayın sürüyor'**
   String get adminModeEndedStream;
 
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim günlüğü'**
+  String get auditTitle;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile ve doğrula'**
+  String get auditRefresh;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eskileri göster'**
+  String get auditOlder;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok'**
+  String get auditEmpty;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlar 180 gün saklanır'**
+  String get auditEnd;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz'**
+  String get auditDevice;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün cihazlar'**
+  String get auditAllDevices;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç'**
+  String get auditResult;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün sonuçlar'**
+  String get auditAllResults;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün tarihler'**
+  String get auditAllDates;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih süzgecini kaldır'**
+  String get auditClearDates;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin verildi'**
+  String get auditAllowed;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedildi'**
+  String get auditDenied;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarısız'**
+  String get auditFailed;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük değiştirilmemiş'**
+  String get auditIntact;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} kayıt doğrulandı'**
+  String auditIntactHint(int n);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük değiştirilmiş olabilir'**
+  String get auditTampered;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlüğü bilerek sıfırladım'**
+  String get auditAccept;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{id}. kaydın içeriği değiştirilmiş.'**
+  String auditProblemChanged(int id);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{id}. kayıt silinmiş.'**
+  String auditProblemMissingOne(int id);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{from} – {to} arasındaki kayıtlar silinmiş.'**
+  String auditProblemMissing(int from, int to);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın daha önce gördüğü son kayıt günlükte yok ya da farklı.'**
+  String get auditProblemRewritten;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen bir tutarsızlık var.'**
+  String get auditProblemUnknown;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu açma'**
+  String get auditElevationBegin;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapandı'**
+  String get auditElevationEnd;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ayarını değiştirme'**
+  String get auditSettings;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihaz eşleştirme'**
+  String get auditPairing;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmeyi kaldırma'**
+  String get auditRevoke;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomasyon kaydetme'**
+  String get auditAutomationSave;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomasyon silme'**
+  String get auditAutomationRemove;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim günlüğünü okuma'**
+  String get auditRead;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim günlüğünü doğrulama'**
+  String get auditVerified;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapalıydı'**
+  String get auditWhyAdmin;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlış parola'**
+  String get auditWhyPassword;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla yanlış deneme'**
+  String get auditWhyLocked;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre doldu'**
+  String get auditWhyIdle;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı kapattı'**
+  String get auditWhyEnded;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu'**
+  String get auditWhyDisconnected;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşme kaldırıldı'**
+  String get auditWhyRevoked;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows kullanıcısı değişti'**
+  String get auditWhyUserChanged;
+
   /// Ayar
   ///
   /// In tr, this message translates to:

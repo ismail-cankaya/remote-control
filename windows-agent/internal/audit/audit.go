@@ -9,6 +9,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"remotecontrol/windows-agent/internal/db"
@@ -30,10 +31,11 @@ type Entry struct {
 	Detail               string
 }
 
-// Log, günlüğün yazma tarafıdır.
+// Log, denetim günlüğüdür.
 type Log struct {
-	db  *db.DB
-	now func() time.Time
+	db     *db.DB
+	now    func() time.Time
+	verify sync.Mutex // Verify ile Cleanup aynı anda çalışmaz
 }
 
 const schema1 = `CREATE TABLE audit_log (
@@ -54,7 +56,7 @@ func Open(d *db.DB, now func() time.Time) (*Log, error) {
 	if now == nil {
 		now = time.Now
 	}
-	if err := d.Migrate("audit", schema1); err != nil {
+	if err := d.Migrate("audit", schema1, schema2); err != nil {
 		return nil, err
 	}
 	return &Log{db: d, now: now}, nil
@@ -79,6 +81,9 @@ func (l *Log) Write(ctx context.Context, e Entry) error {
 	prev := make([]byte, sha256.Size)
 	var last int64
 	err = tx.QueryRowContext(ctx, `SELECT id, hash FROM audit_log ORDER BY id DESC LIMIT 1`).Scan(&last, &prev)
+	if errors.Is(err, sql.ErrNoRows) { // bütün satırların süresi dolduysa zincir oradan sürer
+		err = tx.QueryRowContext(ctx, `SELECT last_id, hash FROM audit_anchor WHERE id = 1`).Scan(&last, &prev)
+	}
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}

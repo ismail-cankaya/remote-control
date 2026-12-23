@@ -74,6 +74,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"power.shutdown": pw, "power.restart": pw, "power.sleep": pw, "power.hibernate": hib,
 			"power.logoff": sess, "power.lock": sess,
 			"admin.elevation": avail(s.d.Authz != nil),
+			"admin.audit":     avail(s.d.Authz != nil && s.d.Authz.Audit() != nil),
 			"system.info":     avail(s.d.SysInfo != nil),
 			"process.list":    avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"process.watch": avail(s.d.Jobs != nil),
@@ -145,7 +146,7 @@ func (c *conn) startPC(msg protocol.Message, level authz.Level) {
 		var res any
 		var err *rpcError
 		if level == authz.Admin {
-			res, err = guard(c.ctx, c.s.d.Authz, c.subject(), msg.Method, run)
+			res, err = guard(c.ctx, c.s.d.Authz, c.subject(), msg, run)
 		} else {
 			res, err = run()
 		}
@@ -244,6 +245,8 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return elevation(c.ctx, d.Authz, c.subject(), msg.Method, msg.Params)
 	}
 	switch msg.Method {
+	case "audit.list", "audit.verify":
+		return auditCall(c.ctx, d.Authz, msg)
 	case "device.info":
 		return c.deviceInfo(), nil
 	case "device.capabilities":

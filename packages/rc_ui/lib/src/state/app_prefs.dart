@@ -71,6 +71,7 @@ class AppPrefs {
     this.backupFolders = const {},
     this.backupVideos = false,
     this.cameraEverywhere = false,
+    this.auditMarks = const {},
   });
 
   final ThemeMode mode;
@@ -148,6 +149,10 @@ class AppPrefs {
   /// Telefonun kamerası bütün uygulamalarda görünür (ADR-0061; yalnız Windows 11).
   final bool cameraEverywhere;
 
+  /// Denetim günlüğünün en son görülen özeti (deviceId, bu bilgisayar için `local`;
+  /// ADR-0063): günlük baştan yazılırsa uyuşmaz.
+  final Map<String, AuditMark> auditMarks;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -184,6 +189,7 @@ class AppPrefs {
     Map<String, String>? backupFolders,
     bool? backupVideos,
     bool? cameraEverywhere,
+    Map<String, AuditMark>? auditMarks,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -221,6 +227,7 @@ class AppPrefs {
     backupFolders: backupFolders ?? this.backupFolders,
     backupVideos: backupVideos ?? this.backupVideos,
     cameraEverywhere: cameraEverywhere ?? this.cameraEverywhere,
+    auditMarks: auditMarks ?? this.auditMarks,
   );
 
   Map<String, Object?> toJson() => {
@@ -264,6 +271,7 @@ class AppPrefs {
     'backupFolders': backupFolders,
     'backupVideos': backupVideos,
     'cameraEverywhere': cameraEverywhere,
+    'auditMarks': {for (final e in auditMarks.entries) e.key: e.value.toJson()},
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -361,6 +369,11 @@ class AppPrefs {
       },
       backupVideos: json['backupVideos'] == true,
       cameraEverywhere: flag('cameraEverywhere', d.cameraEverywhere),
+      auditMarks: {
+        if (json['auditMarks'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String) key: ?AuditMark.tryParse(value),
+      },
     );
   }
 

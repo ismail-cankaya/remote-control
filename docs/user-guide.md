@@ -276,6 +276,15 @@ sc start RemoteControlAgent
 
 Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun kopunca Yönetici Modu kapanır.
 
+### Denetim günlüğü
+Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
+
+- **Açma:** Yönetici Modu açıkken cihazın **Genel bakış** sayfasında **Denetim günlüğü**. Bilgisayarda **Ayarlar → Bu PC'ye erişim**.
+- **Süzme:** cihaz, sonuç ve tarih.
+- **Doğrulama:** sayfa açılınca günlük baştan sona denetlenir. Değiştirilen ya da silinen kayıt en üstte yazılır. Telefon son kaydın özetini saklar; günlük bilgisayarda silinip yeniden oluşturulursa bunu da gösterir.
+- Kayıtlar 180 gün saklanır. Süresi dolanların silinmesi uyarı vermez.
+- **Günlüğü bilerek sıfırladım:** programı kaldırıp yeniden kurduysanız uyarıyı bununla kapatın.
+
 ## 11. Uygulamalar (Windows PC)
 
 **Uygulamalar** iki kısımdır:

@@ -148,6 +148,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `admin.*` | **Yalnız yerel yönetim kanalı** (eşleştirme başlatma/onay, eşleşmiş cihazlar, iptal) | 1 |
 | `device.*` | Cihaz bilgisi, yetenekler (`device.capabilities`) | 1–2 |
 | `elevation.*` | Yönetici Modu (§5.18), iki kanalda | 3.0.0 |
+| `audit.*` | Denetim günlüğü (§5.19), iki kanalda | 3.1.0 |
 | `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle (Android'de yalnız `power.lock`) | 2, 4 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
 | `system.*` | Sistem bilgisi (`system.info`) | 2 |
@@ -202,7 +203,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17), `camera.stream` (2.4.0, §5.16). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
@@ -647,7 +648,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **Durum:** `{active, method: "password"|"prompt", idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken.
 - **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`. Yalnız yetkinin sahibine gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
-- Süreyi yalnız `elevation.touch`, yönetici isteyen işlemler ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
+- Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
 - Dış kanalda yetki kumandaya aittir ve bağlantı koptuktan sonra 60 sn bekler. Yerel kanalda o bağlantıya aittir ve onunla biter.
 - `prompt` yönteminde bilgisayarda soru açıkken `input.send`, `input.keys` ve ekran yayınındaki giriş uygulanmaz; ilk ikisi `unavailable`, `data: {reason: "prompting"}` döner.
 - Yönetici isteyen işlem çalışmadan önce denetim günlüğüne yazılır.
@@ -661,6 +662,21 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Oturum açık değil | `unavailable`, `{reason: "no_session"}` |
 | Onay zaten sürüyor | `unavailable`, `{reason: "busy"}` |
 | Günlük yazılamadı | `unavailable`, `{reason: "audit_unavailable"}` |
+
+### 5.19 `audit.*` (denetim günlüğü, Windows, 3.1.0)
+
+[ADR-0063](../docs/adr/0063-admin-elevation-and-audit.md). İki kanalda da Yönetici Modu ister. Destek `admin.audit` yeteneğiyle bildirilir.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `audit.list` | `{from?, to?, clientId?, result?, before?, limit?: 1–100}` | `{entries: [{id, at, clientId, clientName, action, result, detail?}], more, clients?: [{id, name}]}` |
+| `audit.verify` | `{known?: {id, at, hash}}` | `{ok, checked, problems: [{kind, from, to}], last?: {id, at, hash}}` |
+
+- `entries` en yeniden eskiye sıralıdır. Sonraki sayfa için `before` son satırın `id`'sidir. `limit` varsayılan 50. `to` dahil değildir. `clients` yalnız ilk sayfada gelir.
+- `result`: `allowed` (işlemden önce yazılır), `denied`, `failed`. `clientId` kumandada `c:<clientId>`, bilgisayarın kendisinde `local`.
+- Okumanın ilk sayfası günlüğe yazılır, sonraki sayfaları yazılmaz.
+- `problems[].kind`: `changed` (satır değişmiş), `missing` (satırlar silinmiş), `rewritten` (`known` günlükte yok ya da farklı). En çok 20 sorun döner. Süresi dolan kayıtların silinmesi sorun sayılmaz.
+- Kumanda, `ok` olan her doğrulamadan sonra `last`'ı saklar ve sonrakinde `known` olarak gönderir.
 
 ## 6. SAS ve Taahhüt Algoritması
 

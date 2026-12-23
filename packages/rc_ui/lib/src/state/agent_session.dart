@@ -15,6 +15,9 @@ abstract class AgentSession {
 
   /// Yönetici Modu (§5.18); yalnız `admin.elevation` yeteneği olan cihazda.
   ElevationApi get elevation;
+
+  /// Denetim günlüğü (§5.19); `admin.audit` yeteneği.
+  AuditApi get audit;
   Future<DateTime> shutdown({int delaySeconds = 0, bool force = false});
   Future<DateTime> restart({int delaySeconds = 0, bool force = false});
   Future<bool> cancelPower();
@@ -153,7 +156,8 @@ class RcAgentSession implements AgentSession {
       _screen = ScreenClient(_c),
       _camera = CameraClient(_c),
       _gamepad = GamepadClient(_c),
-      elevation = ElevationClient(_c.requestWithTimeout, _c.events);
+      elevation = ElevationClient(_c.requestWithTimeout, _c.events),
+      audit = AuditClient(_c.requestWithTimeout);
 
   final RcConnection _c;
   final PcControl _pc;
@@ -163,6 +167,8 @@ class RcAgentSession implements AgentSession {
   final GamepadClient _gamepad;
   @override
   final ElevationApi elevation;
+  @override
+  final AuditApi audit;
   @override
   final DeviceInfo info;
 

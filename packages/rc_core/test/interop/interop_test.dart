@@ -260,6 +260,26 @@ void agentTests(AgentKind kind) {
         expect((await opened).active, isTrue);
         expect((await a.setElevationIdle(15)).elevationIdleMinutes, 15);
         await a.setElevationIdle(10);
+        // Denetim günlüğü: yapılanlar yazılmış ve zincir sağlam.
+        final page = await a.audit.list(const AuditFilter());
+        expect(
+          page.entries.map((e) => (e.action, e.result)),
+          containsAllInOrder([
+            ('audit.list', AuditResult.allowed),
+            ('admin.settings.set', AuditResult.allowed),
+            ('elevation.begin', AuditResult.allowed),
+            ('admin.pairing.start', AuditResult.denied),
+          ]),
+        );
+        expect(page.clients['local'], 'Bu bilgisayar');
+        final report = await a.audit.verify();
+        expect(report.ok, isTrue);
+        expect((await a.audit.verify(known: report.last)).ok, isTrue);
+        final fake = AuditMark(report.last!.id, report.last!.at, 'cd' * 32);
+        expect(
+          (await a.audit.verify(known: fake)).problems.single.kind,
+          AuditProblemKind.rewritten,
+        );
         final b = await open();
         expect((await b.elevation.status()).active, isFalse);
         await expectLater(b.setAllowSas(true), required);
