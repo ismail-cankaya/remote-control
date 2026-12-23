@@ -1,6 +1,7 @@
 package io.rcontrol.agent.testagent
 
 import io.rcontrol.agent.AgentCore
+import io.rcontrol.agent.camera.CameraConfig
 import io.rcontrol.agent.fs.Root
 import io.rcontrol.agent.identity.FileKeyMaterial
 import io.rcontrol.agent.identity.Identity
@@ -62,6 +63,7 @@ fun main(args: Array<String>) {
         hostIp = { hostIp },
         random = random,
         screen = if (opts["screen-fake"] != null) FakeScreenPort() else null,
+        camera = if (opts["camera-fake"] != null) FakeCameraPort() else null,
     )
     val session = core.session
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -94,6 +96,13 @@ fun main(args: Array<String>) {
                 }
             }
         }
+        // Telefondaki "Kamerayı başlat" yerine: CAMERA_CLIENT eşleşince kamera ona açılır.
+        core.camera?.let { cam ->
+            scope.launch {
+                while (core.store.list().none { it.clientId == CAMERA_CLIENT }) delay(50)
+                cam.enable(CAMERA_CLIENT, CameraConfig())
+            }
+        }
         // stdin kapanınca dur.
         kotlinx.coroutines.withContext(Dispatchers.IO) { while (System.`in`.read() != -1) Unit }
         adminServer.stop()
@@ -102,12 +111,15 @@ fun main(args: Array<String>) {
     exitProcess(0)
 }
 
+/** `--camera-fake`: kamerayı görecek kumandanın kimliği. */
+private const val CAMERA_CLIENT = "interop-camera"
+
 private fun parseArgs(args: Array<String>): Map<String, String> {
     val out = mutableMapOf<String, String>()
     var i = 0
     while (i < args.size) {
         val a = args[i].removePrefix("--")
-        if (a == "auto-approve" || a == "mdns" || a == "screen-fake") {
+        if (a == "auto-approve" || a == "mdns" || a == "screen-fake" || a == "camera-fake") {
             out[a] = "true"
             i++
         } else {

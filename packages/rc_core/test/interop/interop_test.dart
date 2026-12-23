@@ -62,6 +62,7 @@ Future<(Process, Map<String, Object?>)> startAgent(
     '--auto-approve',
     if (fsRoot != null) ...['--fs-root', fsRoot],
     '--screen-fake', // Go: sahte yardımcı; JVM: sahte telefon ekranı
+    if (kind == AgentKind.jvm) '--camera-fake',
   ];
   final Process p;
   if (kind == AgentKind.go) {
@@ -413,6 +414,83 @@ void agentTests(AgentKind kind) {
   }
 
   if (kind == AgentKind.jvm) {
+    test(
+      'Android kamerası: yalnız seçilen bilgisayar görür, bir kez açılır',
+      () async {
+        final admin = await AdminClient.connect(
+          port: ready['adminPort'] as int,
+          token: ready['adminToken'] as String,
+        );
+        Future<RcConnection> pair(String id) async {
+          final u = PairingUri.parse((await admin.startPairing()).qrUri);
+          final who = ClientIdentity(
+            clientId: id,
+            name: 'PC $id',
+            platform: 'windows',
+            appVersion: '0.1.0',
+          );
+          return connectPaired(
+            await pairWithQr(
+              PairingUri(
+                host: '127.0.0.1',
+                port: port(),
+                deviceId: u.deviceId,
+                fingerprint: u.fingerprint,
+                secret: u.secret,
+                name: u.name,
+              ),
+              who,
+            ),
+            who,
+          );
+        }
+
+        Matcher refused(String reason) => throwsA(
+          isA<RcRemoteException>().having((e) => e.reason, 'reason', reason),
+        );
+
+        final other = await pair('interop-camera-other');
+        await expectLater(
+          CameraClient(other).start(),
+          refused('camera_not_started'),
+        );
+        // Eşleşince test ajanı "Kamerayı başlat"a basılmış gibi davranır.
+        final c = await pair('interop-camera');
+        await admin.close();
+        final pc = PcControl(c);
+        final until = DateTime.now().add(const Duration(seconds: 5));
+        while ((await pc.capabilities()).of(Cap.cameraStream) !=
+            CapabilityState.available) {
+          if (DateTime.now().isAfter(until)) fail('camera.stream açılmadı');
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+        expect(
+          (await PcControl(other).capabilities()).of(Cap.cameraStream),
+          CapabilityState.noPermission,
+        );
+        await expectLater(
+          CameraClient(other).start(),
+          refused('camera_not_started'),
+        );
+
+        final cam = CameraClient(c);
+        final offer = await cam.start();
+        expect(offer.sdp, contains('kamera'));
+        expect((offer.settings.width, offer.settings.height), (1280, 720));
+        await cam.answer('v=0');
+        final s = await cam.configure(
+          facing: CameraFacing.back,
+          resolution: CameraResolution.fullHd,
+          rotation: 90,
+        );
+        expect((s.facing, s.width, s.rotation), (CameraFacing.back, 1920, 90));
+        await cam.stop();
+        await expectLater(cam.start(), refused('camera_not_started'));
+        await c.close();
+        await other.close();
+      },
+    );
+
     test('Android ekran yayını: onay olayı, tek yayın, yeniden başlatma', () async {
       final admin = await AdminClient.connect(
         port: ready['adminPort'] as int,
