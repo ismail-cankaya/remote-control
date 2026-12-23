@@ -149,7 +149,7 @@ func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.
 	}
 	method := msg.Method
 	var err error
-	if auditNextPage(msg) {
+	if auditNextPage(msg) || quietReads[method] {
 		err = m.RequireQuiet(ctx, s, method)
 	} else {
 		err = m.RequireDetail(ctx, s, method, settingsDetail(msg))

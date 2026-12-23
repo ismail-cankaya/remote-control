@@ -18,6 +18,9 @@ func init() {
 		"admin.automations.list", "admin.automations.history", "admin.automations.save", "admin.automations.remove")
 }
 
+// quietReads sayfa her tazelendiğinde gelir; izin verileni günlüğe yazılmaz, reddedileni yazılır.
+var quietReads = methodSet("admin.devices.list", "admin.automations.list", "admin.automations.history")
+
 // Değişiklik olayları; içerik taşımayanı alan taraf listeyi yeniden okur.
 const (
 	eventSettings    = "admin.settings.changed"

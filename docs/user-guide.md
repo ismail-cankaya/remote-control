@@ -276,6 +276,16 @@ sc start RemoteControlAgent
 
 Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun kopunca Yönetici Modu kapanır.
 
+### Bilgisayarın ayarlarını uzaktan değiştirme
+**Ayarlar → Cihazlar → bilgisayar → Bilgisayarın ayarları** (3.2.0). Pano paylaşımı, Bluetooth ve Yönetici Modu süresi değişir. Yönetici Modu açıkken eşleşmiş cihazlar ve otomasyonlar da görünür.
+
+- Bluetooth ile bağlıyken Bluetooth'u kapatırsanız bağlantı kesilir.
+- Kendi telefonunuzun eşleşmesini kaldırırsanız bilgisayar telefondan da silinir.
+- Yeni eşleştirme, göstergeyi gizleme, sesi sormadan dinleme, Ctrl+Alt+Del, onay yöntemi ve sıkı mod yalnız bilgisayardan değişir.
+
+### Sıkı mod
+**Ayarlar → Bu PC'ye erişim → Gelişmiş izinler → Sıkı mod** (3.2.0, kapalı gelir). Açıkken uzaktan yapılan her işlem Yönetici Modu ister. Parolasız yalnız durum görüntüleme ve yayını bitirme çalışır. Yönetici Modu kapanınca canlı ekran, oyun kolu ve dosya aktarımı da biter. Ana ekran kısayolları ve otomatik fotoğraf yedekleme de bu sürede çalışmaz.
+
 ### Denetim günlüğü
 Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
 
