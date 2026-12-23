@@ -346,4 +346,4 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 
 > Onaylıyorum. Bu adımdan sonra bana sorma ve tüm işleri bitir
 
-**Sonuç:** Plan ara sürümlere bölündü (`docs/phases/releases-1.4-to-1.14.md`). Onayla 1.4.1 `test`'e alındı ve gönderildi.
+**Sonuç:** Plan ara sürümlere bölündü (`docs/phases/releases-1.4-to-1.14.md`). Onayla 1.4.1 `test`'e alındı ve gönderildi. Ardından 1.4.2–1.14.2 sırayla kendi dallarında yapıldı (ADR-0045 – ADR-0055), her biri ayrı paketlendi; cihaz denemesi kullanıcıda, `test`'e alınması onay bekliyor.

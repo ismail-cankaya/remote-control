@@ -40,6 +40,10 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.14.1 | Saat ve pil kuralları | aynı | ✅ |
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ✅ |
 
+Paketler `installer/dist/` klasöründedir (`RemoteControl-Setup-<sürüm>.exe`, `RemoteControl-<sürüm>.apk`). 1.8.0 ve 1.8.1 paketleri, sonradan bulunan iki hatanın (yedekleme başlarken çökme, taşan yazı) düzeltmesini de içerir; daldaki commit'lerinde bu düzeltme 1.8.2'dedir.
+
+Her sürüm bir öncekini içerir: yalnız 1.14.2 kurularak hepsi denenebilir.
+
 ## Cihazda denenecekler
 
 ### 1.4.1
