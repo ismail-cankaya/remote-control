@@ -16,6 +16,8 @@ import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/link_picker.dart';
 import '../../widgets/status_dot.dart';
+import '../../widgets/settings_group.dart';
+import '../audit/audit_page.dart';
 import '../error_text.dart';
 import '../panel/android_controls_section.dart';
 import '../panel/audio_section.dart';
@@ -134,6 +136,14 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               // Diğer bölümlerde yalnız açıkken görünür.
               if (elevated == true || (elevated == false && overview))
                 AdminModeRow(deviceId: _id),
+              if (elevated == true &&
+                  overview &&
+                  caps?.of(Cap.adminAudit) == CapabilityState.available)
+                NavRow(
+                  icon: Icons.history,
+                  title: l10n.auditTitle,
+                  onTap: () => openAuditPage(context, _id),
+                ),
               Expanded(
                 child: KeyedSubtree(
                   key: ValueKey(section),

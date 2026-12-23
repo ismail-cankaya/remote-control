@@ -461,6 +461,44 @@ class FakeElevation implements ElevationApi {
   Stream<ElevationStatus> get changes => ctl.stream;
 }
 
+/// [elevation] kapalıyken `admin_required` dönen günlük.
+class FakeAudit implements AuditApi {
+  FakeAudit(this.elevation);
+  final FakeElevation elevation;
+  List<AuditEntry> rows = [];
+  AuditReport report = const AuditReport(ok: true, checked: 0);
+  final calls = <String>[];
+  final known = <AuditMark?>[];
+  static const pageSize = 3;
+
+  @override
+  Future<AuditPage> list(AuditFilter f, {int? before}) async {
+    if (!elevation.active) throw adminRequired;
+    calls.add('list:${f.clientId}:${f.result?.name}:$before');
+    final all = [
+      for (final r in rows)
+        if ((before == null || r.id < before) &&
+            (f.result == null || r.result == f.result) &&
+            (f.clientId == null || r.clientId == f.clientId))
+          r,
+    ];
+    return AuditPage(
+      all.take(pageSize).toList(),
+      more: all.length > pageSize,
+      clients: before != null
+          ? const {}
+          : {for (final r in rows) r.clientId: r.clientName},
+    );
+  }
+
+  @override
+  Future<AuditReport> verify({AuditMark? known}) async {
+    if (!elevation.active) throw adminRequired;
+    this.known.add(known);
+    return report;
+  }
+}
+
 const adminRequired = RcRemoteException(
   'permission_denied',
   'Yönetici Modu gerekli',
@@ -470,6 +508,8 @@ const adminRequired = RcRemoteException(
 class FakeAgentSession implements AgentSession {
   @override
   final FakeElevation elevation = FakeElevation();
+  @override
+  late final FakeAudit audit = FakeAudit(elevation);
 
   FakeAgentSession({
     Capabilities? capabilities,

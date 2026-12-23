@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../protocol/message.dart';
+import 'audit.dart';
 import 'automation_models.dart';
 import 'channel.dart';
 import 'elevation.dart';
@@ -78,6 +79,9 @@ class AdminClient {
   }
 
   Stream<RcEvent> get events => _ch.events;
+
+  /// Denetim günlüğü; Yönetici Modu ister.
+  late final AuditClient audit = AuditClient(_ch.request);
 
   /// Yönetici Modu (ADR-0063); yetki bu bağlantıyla biter.
   late final ElevationClient elevation = ElevationClient(

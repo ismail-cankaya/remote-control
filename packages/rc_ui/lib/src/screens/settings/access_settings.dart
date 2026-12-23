@@ -9,6 +9,7 @@ import '../../nav/nav_state.dart';
 import '../../shell/pairing_host.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
+import '../audit/audit_page.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
@@ -33,22 +34,25 @@ class AccessSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gateway = ref.watch(adminGatewayProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ?header,
-        // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
-        if (gateway.hasError)
-          const ServiceError()
-        else if (gateway.hasValue) ...[
-          const _AdminMode(),
-          const _Controllers(),
-          const AutomationSettings(),
-          const _AgentPermissions(),
-        ] else
-          const Center(child: CircularProgressIndicator()),
-        const PadDriverSettings(),
-      ],
+    return AdminModeActivity(
+      deviceId: null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?header,
+          // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
+          if (gateway.hasError)
+            const ServiceError()
+          else if (gateway.hasValue) ...[
+            const _AdminMode(),
+            const _Controllers(),
+            const AutomationSettings(),
+            const _AgentPermissions(),
+          ] else
+            const Center(child: CircularProgressIndicator()),
+          const PadDriverSettings(),
+        ],
+      ),
     );
   }
 }
@@ -64,7 +68,14 @@ class _AdminMode extends ConsumerWidget {
     }
     return SettingsGroup(
       title: RcLocalizations.of(context).adminMode,
-      children: const [AdminModeRow(deviceId: null)],
+      children: [
+        const AdminModeRow(deviceId: null),
+        NavRow(
+          icon: Icons.history,
+          title: RcLocalizations.of(context).auditTitle,
+          onTap: () => openAuditPage(context, null),
+        ),
+      ],
     );
   }
 }

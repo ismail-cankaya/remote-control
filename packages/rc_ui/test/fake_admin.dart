@@ -168,6 +168,8 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
 class ElevatedFakeAdmin extends FakeAdmin implements ElevationGateway {
   @override
   final FakeElevation elevation = FakeElevation();
+  @override
+  late final FakeAudit audit = FakeAudit(elevation);
 
   void _need() {
     if (!elevation.active) throw adminRequired;

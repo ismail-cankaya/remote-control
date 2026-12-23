@@ -38,6 +38,7 @@ abstract class AdminGateway {
 /// `elevation.status` hata verir.
 abstract class ElevationGateway {
   ElevationApi get elevation;
+  AuditApi get audit;
   Future<AgentSettings> setElevationIdle(int minutes);
 }
 

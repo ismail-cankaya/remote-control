@@ -1002,6 +1002,135 @@ class RcLocalizationsTr extends RcLocalizations {
   String get adminModeEndedStream => 'Yönetici Modu kapandı. Yayın sürüyor';
 
   @override
+  String get auditTitle => 'Denetim günlüğü';
+
+  @override
+  String get auditRefresh => 'Yenile ve doğrula';
+
+  @override
+  String get auditOlder => 'Daha eskileri göster';
+
+  @override
+  String get auditEmpty => 'Kayıt yok';
+
+  @override
+  String get auditEnd => 'Kayıtlar 180 gün saklanır';
+
+  @override
+  String get auditDevice => 'Cihaz';
+
+  @override
+  String get auditAllDevices => 'Bütün cihazlar';
+
+  @override
+  String get auditResult => 'Sonuç';
+
+  @override
+  String get auditAllResults => 'Bütün sonuçlar';
+
+  @override
+  String get auditAllDates => 'Bütün tarihler';
+
+  @override
+  String get auditClearDates => 'Tarih süzgecini kaldır';
+
+  @override
+  String get auditAllowed => 'İzin verildi';
+
+  @override
+  String get auditDenied => 'Reddedildi';
+
+  @override
+  String get auditFailed => 'Başarısız';
+
+  @override
+  String get auditIntact => 'Günlük değiştirilmemiş';
+
+  @override
+  String auditIntactHint(int n) {
+    return '$n kayıt doğrulandı';
+  }
+
+  @override
+  String get auditTampered => 'Günlük değiştirilmiş olabilir';
+
+  @override
+  String get auditAccept => 'Günlüğü bilerek sıfırladım';
+
+  @override
+  String auditProblemChanged(int id) {
+    return '$id. kaydın içeriği değiştirilmiş.';
+  }
+
+  @override
+  String auditProblemMissingOne(int id) {
+    return '$id. kayıt silinmiş.';
+  }
+
+  @override
+  String auditProblemMissing(int from, int to) {
+    return '$from – $to arasındaki kayıtlar silinmiş.';
+  }
+
+  @override
+  String get auditProblemRewritten =>
+      'Bu cihazın daha önce gördüğü son kayıt günlükte yok ya da farklı.';
+
+  @override
+  String get auditProblemUnknown => 'Bilinmeyen bir tutarsızlık var.';
+
+  @override
+  String get auditElevationBegin => 'Yönetici Modu açma';
+
+  @override
+  String get auditElevationEnd => 'Yönetici Modu kapandı';
+
+  @override
+  String get auditSettings => 'Cihaz ayarını değiştirme';
+
+  @override
+  String get auditPairing => 'Yeni cihaz eşleştirme';
+
+  @override
+  String get auditRevoke => 'Eşleşmeyi kaldırma';
+
+  @override
+  String get auditAutomationSave => 'Otomasyon kaydetme';
+
+  @override
+  String get auditAutomationRemove => 'Otomasyon silme';
+
+  @override
+  String get auditRead => 'Denetim günlüğünü okuma';
+
+  @override
+  String get auditVerified => 'Denetim günlüğünü doğrulama';
+
+  @override
+  String get auditWhyAdmin => 'Yönetici Modu kapalıydı';
+
+  @override
+  String get auditWhyPassword => 'Yanlış parola';
+
+  @override
+  String get auditWhyLocked => 'Çok fazla yanlış deneme';
+
+  @override
+  String get auditWhyIdle => 'Süre doldu';
+
+  @override
+  String get auditWhyEnded => 'Kullanıcı kapattı';
+
+  @override
+  String get auditWhyDisconnected => 'Bağlantı koptu';
+
+  @override
+  String get auditWhyRevoked => 'Eşleşme kaldırıldı';
+
+  @override
+  String get auditWhyUserChanged => 'Windows kullanıcısı değişti';
+
+  @override
   String get elevationIdle => 'Yönetici Modu süresi';
 
   @override
