@@ -28,6 +28,9 @@ abstract class AgentSession {
   Future<AudioState> setVolume(int volume);
   Future<AudioState> setMuted(bool muted);
   Future<void> mediaKey(MediaKey key);
+  Future<NowPlaying> nowPlaying();
+  Future<void> controlMedia(MediaAction action, {Duration? position});
+  Future<Uint8List> mediaArt(String id);
   Future<void> sendKeys(List<String> codes);
   Future<void> sendInput(List<Map<String, Object?>> events);
   Future<void> movePointer(double x, double y);
@@ -84,6 +87,13 @@ abstract class AgentSession {
   // Dosyalar (protocol/README.md §5.8)
   Future<FsRoots> fsRoots();
   Future<FsListing> fsList(String path, {bool showHidden = false});
+
+  /// Adıyla arama; [path] null ise bütün bilgisayarda.
+  Future<FsSearchResult> fsSearch(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  });
   Future<void> fsMkdir(String path);
   Future<String> fsRename(String path, String newName);
 
@@ -180,6 +190,13 @@ class RcAgentSession implements AgentSession {
   @override
   Future<void> mediaKey(MediaKey key) => _pc.mediaKey(key);
   @override
+  Future<NowPlaying> nowPlaying() => _pc.nowPlaying();
+  @override
+  Future<void> controlMedia(MediaAction action, {Duration? position}) =>
+      _pc.controlMedia(action, position: position);
+  @override
+  Future<Uint8List> mediaArt(String id) => _pc.mediaArt(id);
+  @override
   Future<void> sendKeys(List<String> codes) => _pc.sendKeys(codes);
   @override
   Future<void> sendInput(List<Map<String, Object?>> events) =>
@@ -260,6 +277,12 @@ class RcAgentSession implements AgentSession {
   @override
   Future<FsListing> fsList(String path, {bool showHidden = false}) =>
       _fs.list(path, showHidden: showHidden);
+  @override
+  Future<FsSearchResult> fsSearch(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  }) => _fs.search(query, path: path, showHidden: showHidden);
   @override
   Future<void> fsMkdir(String path) => _fs.mkdir(path);
   @override

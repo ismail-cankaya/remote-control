@@ -24,6 +24,21 @@ func isLink(d *windows.Win32finddata) bool {
 }
 
 func entryFrom(d *windows.Win32finddata, full string) Entry {
+	e := baseEntry(d)
+	if e.Type == "link" {
+		if fi, err := os.Stat(full); err == nil {
+			t := "file"
+			if fi.IsDir() {
+				t = "dir"
+			}
+			e.LinkTarget = &t
+		}
+	}
+	return e
+}
+
+// baseEntry diske gitmez: bağın hedefi boş kalır.
+func baseEntry(d *windows.Win32finddata) Entry {
 	e := Entry{
 		Name:     windows.UTF16ToString(d.FileName[:]),
 		Modified: time.Unix(0, d.LastWriteTime.Nanoseconds()).UTC().Truncate(time.Second),
@@ -33,13 +48,6 @@ func entryFrom(d *windows.Win32finddata, full string) Entry {
 	switch {
 	case isLink(d):
 		e.Type = "link"
-		if fi, err := os.Stat(full); err == nil {
-			t := "file"
-			if fi.IsDir() {
-				t = "dir"
-			}
-			e.LinkTarget = &t
-		}
 	case d.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY != 0:
 		e.Type = "dir"
 	default:

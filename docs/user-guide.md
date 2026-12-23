@@ -161,6 +161,8 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 
 **Dosyalar**'da bir dosyaya dokununca dosya önbelleğe iner ve açılır: fotoğraf ve video uygulamanın içinde, diğerleri cihazınızın varsayılan uygulamasında. Önbellekteki dosya son açılıştan 1 gün sonra silinir; saklamak için **İndir**'i kullanın. Yaptığınız değişiklikler karşı cihaza yazılmaz. Program ve betik dosyaları dokununca açılmaz, yalnız indirilebilir.
 
+**Çalan medya:** Bilgisayarda bir şey çalarken **Ses** bölümünde ve Genel bakışta adı, sanatçısı ve kapağı görünür; çubuğu sürükleyerek ileri sararsınız. Bazı oynatıcılar süre ya da kapak bildirmez, o zaman o bölüm görünmez. Bluetooth'ta kapak gösterilmez.
+
 **Kısayollar** bölümünde uygulama açma, medya, ses ve kilit düğmeleri tek dokunuşla çalışır. **Düzenle** ile düğme ekler ya da kaldırırsınız; düğmeler bu kumandada, cihaz başına saklanır.
 
 - **Bilgisayarın sesi** (telefonda, Genel bakış ve Ses): bilgisayarda çalan sesi telefondan dinlersiniz. Her seferinde bilgisayarda izin sorulur; sorulmasını istemiyorsanız bilgisayarda **Ayarlar → Erişim → Sesi sormadan dinleme** seçeneğini açın. Dinleme sürdükçe bilgisayar ekranının üstünde gösterge görünür. Ses ekran kapalıyken de çalar; bildirimdeki **Durdur** ile kapatırsınız. **Ses** bölümünde gecikmeyi ve kaliteyi seçersiniz.
@@ -168,6 +170,12 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 
 - **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Ortadaki alana basılı tutup sürüklerseniz bilgisayarın ekranında kırmızı bir işaretçi görünür. Sunum penceresi bilgisayarda önde olmalıdır.
 
+
+### Dosya arama ve klasör indirme
+
+**Dosyalar**'daki büyüteç, açık olan klasörün içinde arar; klasör seçmeden basarsanız bütün bilgisayarda arar. Adın bir parçasını yazmanız yeterlidir: `rapor 2026` iki sözcüğü de içeren adları, `*.pdf` PDF'leri bulur. Dosyaların içindeki yazılar aranmaz. Arama en çok 20 saniye sürer ve en çok 500 sonuç gösterir; sınıra ulaşırsa bunu yazar, o zaman bir klasöre girip orada arayın. Arama yalnız Windows bilgisayarlarda ve karşı tarafta 2.0.0 ya da sonrası varsa görünür.
+
+Bir klasörü indirmek için yanındaki menüden **Klasörü indir**'i seçin. Alt klasörleriyle birlikte indirme yerinizde yeni bir klasöre iner (telefonda `İndirilenler/RemoteControl`). Aktarımlar'da tek satırdır; bağlantı koparsa ya da duraklatırsanız kaldığı yerden sürer. Uygulamayı tamamen kapatırsanız satır kaybolur ve yeniden indirmek gerekir. Okunamayan dosyalar ve kısayol klasörleri atlanır, sayısı satırda yazar. Boş klasörler oluşturulmaz. Gizli dosyalar yalnız **Gizli dosyaları göster** açıksa iner. Bir seferde en çok 10.000 dosya iner; tek bir klasörün içinde binlerce öğe varsa (yaklaşık 6.500'den fazla) o klasör indirilemez ve nedeni yazar.
 
 ### Fotoğraf yedeği
 
@@ -200,6 +208,16 @@ Birden çok dosyayı birlikte de gönderebilirsiniz. Son gönderdiğiniz bilgisa
 Cihazın **Pano** kutusundaki görsel anahtarını açınca bilgisayarda kopyaladığınız görsel ve ekran alıntıları telefonun panosuna da gelir. Telefondaki uygulama kapalıyken de gelmesi için aynı anahtarı bilgisayardaki uygulamada telefonunuz için açın.
 
 Telefonda kopyaladığınız görsel de uygulama açıkken ya da açtığınız anda bilgisayarın panosuna gider.
+
+### Ana ekran kısayolları
+
+Uygulamayı açmadan bilgisayarı kilitleyebilir, sesini kapatıp açabilir ve fare ekranına geçebilirsiniz.
+
+1. Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Kısayollar bu bilgisayarı yönetsin** anahtarını açın.
+2. Ana ekranda boş bir yere basılı tutup **Widget'lar**dan **Bilgisayar kısayolları**nı ekleyin.
+3. Hızlı ayarlar panelini düzenleyip **PC'yi kilitle**, **PC sesi** ve **PC faresi** düğmelerinden istediklerinizi ekleyin.
+
+Telefon kilitliyken düğmeler önce kilidi açtırır. Bilgisayara ulaşılamazsa en çok 8 saniye içinde yazar. Telefon Wi-Fi'de değilken Bluetooth'la eşli bilgisayar da denenir. Bilgisayardaki uygulamanın eski sürümüyle de çalışır.
 
 ### Telefonumu bul
 

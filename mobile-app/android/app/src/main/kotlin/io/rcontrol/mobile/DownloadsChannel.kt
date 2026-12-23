@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -42,19 +43,55 @@ class DownloadsChannel(private val context: Context) : MethodChannel.MethodCallH
                     result.error("bad_args", "path ve name gerekli", null)
                     return
                 }
-                // Büyük dosyalar ana iş parçacığını kilitlemesin.
-                Thread {
-                    try {
-                        val saved = save(File(path), name)
-                        main.post { result.success(saved) }
-                    } catch (e: Exception) {
-                        main.post { result.error("save_failed", e.message, null) }
-                    }
-                }.start()
+                val dir = call.argument<String>("dir")?.let { "$it/" } ?: DIR
+                inBackground(result) { save(File(path), name, dir) }
+            }
+            "newFolder" -> {
+                val name = call.argument<String>("name")
+                if (name == null) {
+                    result.error("bad_args", "name gerekli", null)
+                    return
+                }
+                inBackground(result) { newFolder(name) }
             }
             "openFile" -> result.success(call.argument<String>("path")?.let { open(File(it)) } ?: false)
             else -> result.notImplemented()
         }
+    }
+
+    /** Büyük dosyalar ana iş parçacığını kilitlemesin. */
+    private fun inBackground(result: MethodChannel.Result, work: () -> String) {
+        Thread {
+            try {
+                val saved = work()
+                main.post { result.success(saved) }
+            } catch (e: Exception) {
+                main.post { result.error("save_failed", e.message, null) }
+            }
+        }.start()
+    }
+
+    /** `Download/RemoteControl/` altında boş bir klasör adı ayırır (ADR-0057). */
+    private fun newFolder(name: String): String {
+        @Suppress("DEPRECATION") // yalnız "var mı" ve oluşturma; dosyalar MediaStore ile yazılır
+        val root = File(Environment.getExternalStorageDirectory(), DIR)
+        var free = name
+        var i = 1
+        while (File(root, free).exists() || hasFiles("$DIR$free/")) free = "$name (${i++})"
+        // Android 10'da başarısız olabilir; klasör ilk dosyayla oluşur.
+        File(root, free).mkdirs()
+        return DIR + free
+    }
+
+    private fun hasFiles(dir: String): Boolean {
+        val like = dir.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        return context.contentResolver.query(
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Downloads._ID),
+            "${MediaStore.Downloads.RELATIVE_PATH} LIKE ? ESCAPE '\\'",
+            arrayOf(like),
+            null,
+        )?.use { it.count > 0 } ?: false
     }
 
     /** Önbellekteki dosyayı varsayılan uygulamada, yalnız okuma izniyle açar (ADR-0045). */
@@ -72,11 +109,11 @@ class DownloadsChannel(private val context: Context) : MethodChannel.MethodCallH
         }
     }
 
-    private fun save(src: File, name: String): String {
+    private fun save(src: File, name: String, dir: String): String {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, freeName(name))
-            put(MediaStore.Downloads.RELATIVE_PATH, DIR)
+            put(MediaStore.Downloads.DISPLAY_NAME, freeName(name, dir))
+            put(MediaStore.Downloads.RELATIVE_PATH, dir)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -92,31 +129,31 @@ class DownloadsChannel(private val context: Context) : MethodChannel.MethodCallH
             throw e
         }
         // MediaStore başka uygulamanın aynı adlı dosyası için adı kendisi değiştirmiş olabilir.
-        return DIR + (displayName(uri) ?: name)
+        return dir + (displayName(uri) ?: name)
     }
 
     private fun displayName(uri: Uri): String? =
         context.contentResolver.query(uri, arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)
             ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
-    private fun exists(name: String): Boolean =
+    private fun exists(name: String, dir: String): Boolean =
         context.contentResolver.query(
             MediaStore.Downloads.EXTERNAL_CONTENT_URI,
             arrayOf(MediaStore.Downloads._ID),
             "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?",
-            arrayOf(DIR, name),
+            arrayOf(dir, name),
             null,
         )?.use { it.count > 0 } ?: false
 
-    private fun freeName(name: String): String {
-        if (!exists(name)) return name
+    private fun freeName(name: String, dir: String): String {
+        if (!exists(name, dir)) return name
         val dot = name.lastIndexOf('.')
         val base = if (dot > 0) name.substring(0, dot) else name
         val ext = if (dot > 0) name.substring(dot) else ""
         var i = 1
         while (true) {
             val candidate = "$base ($i)$ext"
-            if (!exists(candidate)) return candidate
+            if (!exists(candidate, dir)) return candidate
             i++
         }
     }

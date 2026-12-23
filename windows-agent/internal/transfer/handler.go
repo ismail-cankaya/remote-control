@@ -15,6 +15,8 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sys/windows"
+
 	"remotecontrol/windows-agent/internal/fsops"
 	"remotecontrol/windows-agent/internal/protocol"
 )
@@ -154,7 +156,8 @@ func writeFsErr(w http.ResponseWriter, err error) {
 		writeErr(w, http.StatusBadRequest, protocol.CodeInvalidParams, "Geçersiz yol")
 	case errors.Is(err, fsops.ErrForbidden):
 		writeErr(w, http.StatusForbidden, protocol.CodePermissionDenied, "Bu konuma erişim yasak")
-	case errors.Is(err, fsops.ErrAccessDenied), errors.Is(err, iofs.ErrPermission):
+	case errors.Is(err, fsops.ErrAccessDenied), errors.Is(err, iofs.ErrPermission),
+		errors.Is(err, windows.ERROR_SHARING_VIOLATION), errors.Is(err, windows.ERROR_LOCK_VIOLATION):
 		writeErr(w, http.StatusForbidden, protocol.CodePermissionDenied, "Erişim reddedildi")
 	case errors.Is(err, fsops.ErrNotFound), errors.Is(err, iofs.ErrNotExist):
 		writeErr(w, http.StatusNotFound, protocol.CodeNotFound, "Bulunamadı")

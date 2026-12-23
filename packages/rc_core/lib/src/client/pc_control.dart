@@ -121,6 +121,26 @@ class PcControl {
   Future<void> mediaKey(MediaKey key) =>
       _call('audio.mediaKey', {'key': key.name});
 
+  /// Bilgisayarda çalan medya (§5.7d).
+  Future<NowPlaying> nowPlaying() async =>
+      NowPlaying.fromJson(await _call('media.get'));
+
+  /// [position] yalnız [MediaAction.seek] ile verilir.
+  Future<void> controlMedia(MediaAction action, {Duration? position}) => _call(
+    'media.control',
+    {'action': action.name, 'positionMs': ?position?.inMilliseconds},
+  );
+
+  /// Kapağın JPEG baytları; [id] `NowPlaying.art`.
+  Future<Uint8List> mediaArt(String id) async {
+    final data = asObject(await _call('media.art', {'id': id}), 'media.art');
+    try {
+      return base64Decode(data['data']! as String);
+    } catch (_) {
+      throw const RcProtocolMismatchException('kapak base64 değil');
+    }
+  }
+
   /// Tuş bileşimini basıp bırakır: 1–4 farklı W3C tuş kodu (`ControlLeft`, `KeyC`).
   Future<void> sendKeys(List<String> codes) =>
       _call('input.keys', {'keys': codes});

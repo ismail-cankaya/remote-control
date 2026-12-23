@@ -20,6 +20,7 @@ final mobileOverrides = [
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   bluetoothTunnelProvider.overrideWithValue(const ChannelBluetoothTunnel()),
   pcAlertsProvider.overrideWithValue(const ChannelPcAlerts()),
+  homeShortcutsProvider.overrideWithValue(const ChannelHomeShortcuts()),
   photoBackupProvider.overrideWithValue(const ChannelPhotoBackup()),
   pcAudioPlayerProvider.overrideWithValue(const ChannelPcAudioPlayer()),
   meteredProvider.overrideWith(

@@ -16,6 +16,7 @@ import '../panel/system_cards.dart';
 import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'find_phone_box.dart';
+import '../panel/now_playing_card.dart';
 import 'pc_audio_box.dart';
 import 'screen_hero.dart';
 
@@ -45,6 +46,7 @@ class PhoneOverview extends ConsumerWidget {
         ? ref.watch(audioProvider(deviceId)).value
         : null;
 
+    final playing = watchNowPlaying(ref, deviceId, caps);
     final windows = caps?.of(Cap.windowControl) == CapabilityState.available
         ? ref.watch(windowsProvider(deviceId)).value
         : null;
@@ -104,6 +106,13 @@ class PhoneOverview extends ConsumerWidget {
             );
           },
         ),
+        if (playing != null) ...[
+          RcBox(
+            padding: EdgeInsets.zero,
+            child: NowPlayingCard(deviceId: deviceId, media: playing),
+          ),
+          const SizedBox(height: 12),
+        ],
         if (hasPcAudio(ref, caps)) ...[
           PcAudioBox(deviceId: deviceId, caps: caps!),
           const SizedBox(height: 12),

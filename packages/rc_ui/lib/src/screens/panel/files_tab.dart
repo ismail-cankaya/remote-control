@@ -10,6 +10,7 @@ import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../state/transfers.dart';
 import '../error_text.dart';
+import '../file_search_page.dart';
 import '../file_viewer.dart';
 import 'file_actions.dart';
 import 'format.dart';
@@ -166,9 +167,19 @@ class _FilesTabState extends ConsumerState<FilesTab> {
   Future<void> _download(String path, FsEntry e) async {
     final mobile = await askMobileData(context, ref);
     if (mobile == null || !mounted) return;
-    ref
-        .read(transfersProvider.notifier)
-        .download(widget.agent, path, e, mobileOk: mobile);
+    final n = ref.read(transfersProvider.notifier);
+    if (e.isDir) {
+      n.downloadFolder(
+        widget.agent,
+        path,
+        e.name,
+        showHidden:
+            ref.read(showHiddenProvider(widget.agent.deviceId)).value ?? false,
+        mobileOk: mobile,
+      );
+    } else {
+      n.download(widget.agent, path, e, mobileOk: mobile);
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(RcLocalizations.of(context).transferAdded(e.name)),
@@ -189,6 +200,22 @@ class _FilesTabState extends ConsumerState<FilesTab> {
         ),
       ),
     );
+  }
+
+  /// Açık klasörde, köklerdeyken bütün bilgisayarda arar (ADR-0057).
+  Future<void> _search(bool hidden) async {
+    final folder = await Navigator.of(context).push(
+      MaterialPageRoute<String>(
+        builder: (_) => FileSearchPage(
+          agent: widget.agent,
+          path: _path,
+          showHidden: hidden,
+          onOpen: _open,
+          onDownload: _download,
+        ),
+      ),
+    );
+    if (folder != null && mounted) _go(folder);
   }
 
   Future<void> _upload() async {
@@ -293,6 +320,12 @@ class _FilesTabState extends ConsumerState<FilesTab> {
               ),
             ),
           ),
+          if (widget.caps?.of(Cap.fsSearch) == CapabilityState.available)
+            IconButton(
+              tooltip: l10n.filesSearch,
+              icon: const Icon(Icons.search),
+              onPressed: () => _search(hidden),
+            ),
           _transfersButton(l10n),
           if (_path != null && _canWrite)
             IconButton(
@@ -505,7 +538,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                                   : _selected.add(path),
                             )
                           : null,
-                      trailing: (_canWrite || !e.isDir) && _selected.isEmpty
+                      trailing: _selected.isEmpty
                           ? PopupMenuButton<String>(
                               icon: const Icon(Icons.more_vert),
                               onSelected: (v) => switch (v) {
@@ -515,11 +548,14 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                                 _ => null,
                               },
                               itemBuilder: (_) => [
-                                if (!e.isDir)
-                                  PopupMenuItem(
-                                    value: 'download',
-                                    child: Text(l10n.filesDownload),
+                                PopupMenuItem(
+                                  value: 'download',
+                                  child: Text(
+                                    e.isDir
+                                        ? l10n.filesDownloadFolder
+                                        : l10n.filesDownload,
                                   ),
+                                ),
                                 if (_canWrite) ...[
                                   PopupMenuItem(
                                     value: 'rename',

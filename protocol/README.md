@@ -19,7 +19,7 @@ Ajanlar (`windows-agent`, `mobile-app` içindeki Android ajanı) ile kumandalar 
 Ağ yokken telefon Windows ajanına, bilgisayar Android ajanına (1.15.2) klasik Bluetooth'un RFCOMM kanalından bağlanır. Hizmet kimliği: **`da425e63-2f63-460e-965d-7000eee4bd2f`**. Kanalın içinden aynı TLS, aynı sertifika ve yalnız `/ws` ve Windows ajanında `/alerts` (1.15.2) geçer; öteki yollar `403` döner. Bluetooth eşlemesi güven sayılmaz: `hello`, token ve eşleştirme kuralları aynıdır.
 
 - Tek mesaj en çok 256 KiB; daha büyük yanıt yerine `too_large` hatası gelir. Aynı anda en çok 3 bağlantı. Kumandada ping 30 sn, istek süresi 60 sn.
-- `fs.*`, `screen.*`, `gamepad.*`, `clipboard.image` ve `clipboard.setImage` → `transport_unsupported` (1.15.1'de `process.watch` da).
+- `fs.*`, `screen.*`, `gamepad.*`, `clipboard.image`, `clipboard.setImage` ve `media.art` (2.2.0) → `transport_unsupported` (1.15.1'de `process.watch` da).
 
 ### Sınırlar
 
@@ -200,7 +200,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
@@ -319,6 +319,22 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - Oturum yardımcısında çalışır (oturum yoksa `unavailable`), öndeki pencereye gider. Yönetici olarak çalışan pencereye Windows iletmez ve bunu bildirmez; Ctrl+Alt+Delete gönderilemez.
 - Ajan günlüğüne yalnız gönderildiği yazılır, hangi tuşlar olduğu yazılmaz.
 
+### 5.7d `media.*` (çalan medya, Windows, 2.2.0)
+
+[ADR-0059](../docs/adr/0059-now-playing-card.md). `media.nowPlaying` yeteneği; açık oturum gerekir. Windows'un etkin medya oturumudur; olay yoktur, kumanda kart görünürken 2 saniyede bir sorar.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `media.get` | `{}` | `{active: false}` ya da `{active: true, title?, artist?, album?, status, positionMs, durationMs, controls, art?}` |
+| `media.control` | `{action: "play"\|"pause"\|"next"\|"previous"\|"seek", positionMs?}` | `{}` |
+| `media.art` | `{id}` | `{id, data: "<base64 JPEG>"}` |
+
+- `status`: `playing` | `paused` | `stopped`. `controls`: `{play, pause, next, previous, seek}`, oynatıcının o an kabul ettikleri. Metin alanları en çok 300 karakter.
+- `positionMs` yanıt anındaki konumdur. `durationMs: 0` süre bilinmiyor demektir; sarma da kapalıdır.
+- `art`: kapağın içeriğinden türeyen kimlik; kapak yoksa alan yoktur. `media.art` en çok 400 piksel ve 256 KiB; kimlik eskidiyse `not_found`. Bluetooth'ta `media.art` → `transport_unsupported`.
+- `media.control`: medya yoksa `not_found`, oynatıcı reddederse `unavailable`, `seek` için `positionMs` yoksa ya da eksiyse `invalid_params`.
+- Parça bilgisi günlüğe yazılmaz ve diske kaydedilmez.
+
 ### 5.7c `input.send` (fare ve klavye, Windows, 1.15.0)
 
 [ADR-0056](../docs/adr/0056-remote-mouse-and-keyboard.md). `input.send` yeteneği; açık oturum gerekir.
@@ -365,6 +381,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|---|
 | `fs.roots` | `{}` | `{separator, roots: [{path, label, kind, totalBytes?, freeBytes?}]}` |
 | `fs.list` | `{path, showHidden?: bool}` | `{path, entries: [Girdi], truncated: bool}` |
+| `fs.search` | `{path?, query, showHidden?: bool}` | `{entries: [Girdi + path], truncated: bool}` — 2.0, yalnız Windows |
 | `fs.stat` | `{path}` | `Girdi` + `path` |
 | `fs.mkdir` | `{path}` | `{}` |
 | `fs.rename` | `{path, newName}` | `{path}` — yeni tam yol |
@@ -377,6 +394,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **Yasak yollar** (bağlar çözüldükten sonra): ajanın veri klasörü (her işlem) ve kurulum klasörü (yazma) → `permission_denied`. Kişisel kullanım: diğer yollar tam erişimdir.
 - **Android yol kuralları:** `/` ayırıcı, mutlak yol; `..`, boş bileşen, NUL → `invalid_params`. Uygulamanın kendi klasörleri (`/data/data/io.rcontrol.mobile`, `/data/user/0/io.rcontrol.mobile`, `<harici>/Android/data/io.rcontrol.mobile`, `<harici>/Android/obb/io.rcontrol.mobile`) bağlar ve takma adlar (`/sdcard`, `/storage/self/primary`) çözüldükten sonra → `permission_denied`. Gizli = adı `.` ile başlayan girdi. "Tüm dosyalara erişim" yoksa tüm `fs.*` → `permission_denied`, `data: {reason: "all_files"}`.
 - `fs.list` en fazla 10 000 girdi döner; fazlası kesilir ve `truncated: true`. `showHidden` verilmezse `false` (gizli girdiler dönmez).
+- **`fs.search`** (2.0.0, [ADR-0057](../docs/adr/0057-file-search-and-folder-download.md); yetenek `fs.search`): `path` altındaki öğeleri **adıyla** arar; `path` yoksa önce kullanıcının klasörü, sonra bütün yerel diskler. `query` 1–200 karakter; boşluk ve `*` ile ayrılan parçaların hepsi adda geçmelidir, büyük/küçük harf ve `İ/I/ı/i` ayrımı yoktur; parça kalmıyorsa `invalid_params`. Bağların içine girilmez, okunamayan ve yasak klasörler atlanır. En çok 500 sonuç ve 20 sn; sınır dolunca bulunanlar `truncated: true` ile döner (kumanda en az 30 sn bekler). Aynı bağlantıdan yeni arama süren aramayı `unavailable` ile bitirir.
 - `fs.mkdir` / `fs.rename`: hedef varsa `conflict`; üst klasör veya kaynak yoksa `not_found`.
 - **`fs.delete`:** 1–500 yol. `permanent: false` → Windows'ta oturum yardımcısı ile kullanıcının Geri Dönüşüm Kutusu'na; oturum yoksa **istek bütünüyle** `unavailable` (`data: {reason: "no_session"}`) — ajan kendiliğinden kalıcı silmez. `permanent: true` → kalıcı silme; klasörler içeriğiyle, ama bağların **içine inilmez** (yalnız bağ silinir). Yol başına sonuç: `ok: true` veya `ok: false` + `code` (`not_found`, `permission_denied`, `invalid_params`, `unavailable`, `internal`).
 - **Android'de Geri Dönüşüm yok:** `permanent: false` → **istek bütünüyle** `unavailable`, `data: {reason: "no_recycle"}`; hiçbir şey silinmez. Kumanda `fs.recycle` yeteneği `unsupported` ise yalnız iki adımlı onaylı kalıcı silmeyi sunar. Silinen/eklenen dosyalar için medya taraması yapılır.
@@ -620,6 +638,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `session.logoff` | `{force: bool}` | `{}` — yanıt gönderildikten ~0,5 sn sonra `ExitWindowsEx` (zorlamasızda uygulamalar kaydetme fırsatı bulur) |
 | `audio.get` / `audio.set` / `audio.mute` / `audio.mediaKey` | §5.7 | §5.7 |
 | `pointer.move` / `pointer.hide` | §5.7b | §5.7b |
+| `media.get` / `media.control` / `media.art` | §5.7d | §5.7d |
 | `audio.read` | `{after: <konum>}` (0: şimdiden) | `{data: <base64 PCM>, next: <konum>}` — 48 kHz s16le iki kanal; ses yoksa en çok 1 sn bekler ve boş döner. 3 sn okunmazsa yakalama durur |
 | `audio.confirm` | `{viewer}` | `{approved, reason?: "rejected"\|"timeout"}` |
 | `audio.indicator` | `{active, viewer}` | `{}` |

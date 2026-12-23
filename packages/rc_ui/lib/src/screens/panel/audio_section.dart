@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/panel_providers.dart';
 import 'format.dart';
+import 'now_playing_card.dart';
 import 'panel_common.dart';
 
 /// Ses seviyesi, sessiz ve medya tuşları (oturum yardımcısı gerekir).
@@ -36,6 +37,9 @@ class AudioSection extends ConsumerWidget {
     final session = ref.read(agentSessionProvider(deviceId)).requireValue;
     // Genel bakış aynı değeri gösterir ve bu bölüm yeniden açılınca ondan başlar.
     final container = ProviderScope.containerOf(context, listen: false);
+    final playing = media == CapabilityState.available
+        ? watchNowPlaying(ref, deviceId, c)
+        : null;
     void refresh() => container.invalidate(audioProvider(deviceId));
     return PanelSection(
       title: l10n.audioSection,
@@ -61,7 +65,13 @@ class AudioSection extends ConsumerWidget {
             ),
             _ => const LinearProgressIndicator(),
           },
-        if (media == CapabilityState.available)
+        if (playing != null)
+          NowPlayingCard(
+            key: ValueKey('playing-$deviceId'),
+            deviceId: deviceId,
+            media: playing,
+          )
+        else if (media == CapabilityState.available)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

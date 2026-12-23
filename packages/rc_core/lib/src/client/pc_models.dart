@@ -51,7 +51,9 @@ abstract final class Cap {
   static const audioVolume = 'audio.volume';
   static const audioMedia = 'audio.media';
   static const audioStream = 'audio.stream'; // bilgisayarın sesi (1.6)
+  static const mediaNowPlaying = 'media.nowPlaying'; // çalan medya (2.2)
   static const fsRead = 'fs.read';
+  static const fsSearch = 'fs.search'; // adıyla arama (2.0)
   static const fsWrite = 'fs.write';
   static const fsRecycle = 'fs.recycle';
   // Android ajanı (ADR-0025).
@@ -334,6 +336,99 @@ class AudioState {
 
   final int volume;
   final bool muted;
+}
+
+/// Oynatma durumu; tanınmayan değer [stopped] sayılır.
+enum MediaStatus {
+  playing,
+  paused,
+  stopped;
+
+  static MediaStatus parse(Object? v) => switch (v) {
+    'playing' => playing,
+    'paused' => paused,
+    _ => stopped,
+  };
+}
+
+/// `media.control` işlemleri; [name] protokoldeki `action` değeridir.
+enum MediaAction { play, pause, next, previous, seek }
+
+/// Oynatıcının o an kabul ettiği işlemler.
+class PlayerControls {
+  const PlayerControls({
+    this.play = false,
+    this.pause = false,
+    this.next = false,
+    this.previous = false,
+    this.seek = false,
+  });
+
+  factory PlayerControls.fromJson(Object? json) {
+    final m = asObject(json, 'controls');
+    return PlayerControls(
+      play: m['play'] == true,
+      pause: m['pause'] == true,
+      next: m['next'] == true,
+      previous: m['previous'] == true,
+      seek: m['seek'] == true,
+    );
+  }
+
+  final bool play;
+  final bool pause;
+  final bool next;
+  final bool previous;
+  final bool seek;
+}
+
+/// Bilgisayarda çalan medya (`media.get`). [active] false ise öteki alanlar boştur.
+class NowPlaying {
+  const NowPlaying({
+    this.active = true,
+    this.title = '',
+    this.artist = '',
+    this.album = '',
+    this.status = MediaStatus.stopped,
+    this.position = Duration.zero,
+    this.duration = Duration.zero,
+    this.controls = const PlayerControls(),
+    this.art,
+  });
+
+  factory NowPlaying.fromJson(Object? json) {
+    final m = asObject(json, 'media.get');
+    if (!_bool(m, 'active')) return const NowPlaying(active: false);
+    String text(String k) => m[k] is String ? m[k]! as String : '';
+    final art = text('art');
+    return NowPlaying(
+      title: text('title'),
+      artist: text('artist'),
+      album: text('album'),
+      status: MediaStatus.parse(m['status']),
+      position: Duration(milliseconds: _int(m, 'positionMs')),
+      duration: Duration(milliseconds: _int(m, 'durationMs')),
+      controls: PlayerControls.fromJson(m['controls']),
+      art: art.isEmpty ? null : art,
+    );
+  }
+
+  final bool active;
+  final String title;
+  final String artist;
+  final String album;
+  final MediaStatus status;
+  final Duration position;
+
+  /// Sıfırsa bilinmiyor (ör. canlı yayın).
+  final Duration duration;
+  final PlayerControls controls;
+
+  /// Kapağın kimliği (`media.art`); kapak yoksa null.
+  final String? art;
+
+  bool sameTrack(NowPlaying o) =>
+      title == o.title && artist == o.artist && album == o.album;
 }
 
 enum PowerAction { shutdown, restart }

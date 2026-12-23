@@ -21,13 +21,13 @@ const (
 
 // bluetoothClosedCaps, Bluetooth'ta kapalı yeteneklerdir (ADR-0042 §6).
 var bluetoothClosedCaps = []string{
-	"audio.stream", "backup.photos", "fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control",
+	"audio.stream", "backup.photos", "fs.read", "fs.search", "fs.write", "fs.recycle", "screen.view", "screen.control",
 	"gamepad.control", "clipboard.imageRead", "clipboard.imageWrite",
 }
 
 func bluetoothClosedMethod(m string) bool {
 	return strings.HasPrefix(m, "fs.") || strings.HasPrefix(m, "screen.") || strings.HasPrefix(m, "gamepad.") ||
-		m == "clipboard.image" || m == "clipboard.setImage"
+		m == "clipboard.image" || m == "clipboard.setImage" || m == "media.art"
 }
 
 // BluetoothHandler, Bluetooth'tan gelen bağlantıların kapısıdır: kısıtlı /ws ve küçük yanıtlı /alerts.
