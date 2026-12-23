@@ -57,6 +57,7 @@ class AppPrefs {
     this.hideNotificationContent = false,
     this.startFullscreen = false,
     this.showStats = true,
+    this.showKeysBar = true,
     this.touchMode = TouchMode.direct,
     this.sideMenuOpen = true,
     this.padLayouts = const [],
@@ -114,6 +115,9 @@ class AppPrefs {
   final bool hideNotificationContent;
   final bool startFullscreen;
   final bool showStats;
+
+  /// Telefonda PC ekranının altındaki Ctrl, Esc, F1 gibi tuşların çubuğu.
+  final bool showKeysBar;
   final TouchMode touchMode;
   final bool sideMenuOpen;
 
@@ -166,6 +170,7 @@ class AppPrefs {
     bool? hideNotificationContent,
     bool? startFullscreen,
     bool? showStats,
+    bool? showKeysBar,
     TouchMode? touchMode,
     bool? sideMenuOpen,
     List<PadLayout>? padLayouts,
@@ -202,6 +207,7 @@ class AppPrefs {
         hideNotificationContent ?? this.hideNotificationContent,
     startFullscreen: startFullscreen ?? this.startFullscreen,
     showStats: showStats ?? this.showStats,
+    showKeysBar: showKeysBar ?? this.showKeysBar,
     touchMode: touchMode ?? this.touchMode,
     sideMenuOpen: sideMenuOpen ?? this.sideMenuOpen,
     padLayouts: padLayouts ?? this.padLayouts,
@@ -244,6 +250,7 @@ class AppPrefs {
     'hideNotificationContent': hideNotificationContent,
     'startFullscreen': startFullscreen,
     'showStats': showStats,
+    'showKeysBar': showKeysBar,
     'touchMode': touchMode.name,
     'sideMenuOpen': sideMenuOpen,
     'padLayouts': [for (final l in padLayouts) l.toJson()],
@@ -330,6 +337,7 @@ class AppPrefs {
       ),
       startFullscreen: flag('startFullscreen', d.startFullscreen),
       showStats: flag('showStats', d.showStats),
+      showKeysBar: flag('showKeysBar', d.showKeysBar),
       touchMode: pick('touchMode', TouchMode.values, d.touchMode),
       sideMenuOpen: flag('sideMenuOpen', d.sideMenuOpen),
       padLayouts: [

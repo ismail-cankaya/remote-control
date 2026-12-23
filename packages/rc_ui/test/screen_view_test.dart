@@ -322,6 +322,55 @@ void main() {
     expect(peer.sentJson, [k('Tab', true), k('Tab', false)]);
   });
 
+  testWidgets('kısayol tuşları gizlenir, kilitli Ctrl bırakılır, hatırlanır', (
+    t,
+  ) async {
+    final store = FakePrefsStore();
+    await openPanel(t, prefsStore: store);
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    await t.tap(find.text('Ctrl'));
+    await t.pump();
+    await t.tap(find.text('Ctrl'));
+    await t.pump();
+    expect(peer.sentJson.last, {
+      't': 'key',
+      'code': 'ControlLeft',
+      'down': true,
+    });
+    await t.tap(find.byTooltip('Kısayol tuşlarını gizle'));
+    await settle(t);
+    expect(find.text('Esc'), findsNothing);
+    expect(peer.sentJson.last, {
+      't': 'key',
+      'code': 'ControlLeft',
+      'down': false,
+    });
+    expect(store.last.showKeysBar, isFalse);
+    // Tam ekranda da gizli; menüden geri gelir.
+    await t.tap(find.byTooltip('Tam ekran'));
+    await settle(t);
+    expect(find.text('Esc'), findsNothing);
+    await t.tap(find.byTooltip('Menü'));
+    await settle(t);
+    await t.tap(find.byTooltip('Kısayol tuşlarını göster'));
+    await settle(t);
+    expect(find.text('Esc'), findsOneWidget);
+    expect(store.last.showKeysBar, isTrue);
+  });
+
+  testWidgets('gizli kısayol tuşları yeni yayında da gizli', (t) async {
+    await openPanel(t, prefs: const AppPrefs(showKeysBar: false));
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    expect(find.text('Esc'), findsNothing);
+  });
+
   testWidgets('soft keyboard text sends text event', (t) async {
     await startStream(t);
     await t.enterText(find.byKey(const Key('softKeyboard')), 'merhaba');

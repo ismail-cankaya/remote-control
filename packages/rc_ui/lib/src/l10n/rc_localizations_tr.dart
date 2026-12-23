@@ -1119,6 +1119,12 @@ class RcLocalizationsTr extends RcLocalizations {
   String get screenExitFullscreen => 'Tam ekrandan çık';
 
   @override
+  String get screenKeysHide => 'Kısayol tuşlarını gizle';
+
+  @override
+  String get screenKeysShow => 'Kısayol tuşlarını göster';
+
+  @override
   String get screenMenu => 'Menü';
 
   @override
@@ -1516,6 +1522,13 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get startFullscreenTitle => 'Tam ekran başlat';
+
+  @override
+  String get showKeysTitle => 'Kısayol tuşlarını göster';
+
+  @override
+  String get showKeysSubtitle =>
+      'Bilgisayar ekranının altındaki Ctrl, Esc, F1 gibi tuşlar';
 
   @override
   String get showStatsTitle => 'Yayın bilgisini göster';

@@ -27,10 +27,16 @@ class ScreenTopBar extends StatelessWidget {
     this.onLock,
     this.onSas,
     this.showStats = true,
+    this.keysBar,
+    this.onKeysBar,
   });
 
   /// Kare hızı ve gecikme yazısı.
   final bool showStats;
+
+  /// Kısayol tuşları çubuğu görünüyor mu; null: bu hedefte çubuk yok.
+  final bool? keysBar;
+  final VoidCallback? onKeysBar;
 
   /// Masaüstünden Windows PC kontrolü: dokunmatik ve yazılım klavyesi düğmeleri yerine
   /// yakalama, kilitleme ve Ctrl+Alt+Del.
@@ -160,6 +166,16 @@ class ScreenTopBar extends StatelessWidget {
                   tooltip: l10n.screenKeyboard,
                   icon: const Icon(Icons.keyboard),
                   onPressed: onKeyboard,
+                ),
+              if (keysBar case final shown?)
+                IconButton(
+                  tooltip: shown ? l10n.screenKeysHide : l10n.screenKeysShow,
+                  isSelected: shown,
+                  icon: Icon(
+                    shown ? Icons.keyboard_alt : Icons.keyboard_alt_outlined,
+                    color: shown ? null : c.onHero.withValues(alpha: 0.5),
+                  ),
+                  onPressed: onKeysBar,
                 ),
               if (!fullscreen)
                 IconButton(
