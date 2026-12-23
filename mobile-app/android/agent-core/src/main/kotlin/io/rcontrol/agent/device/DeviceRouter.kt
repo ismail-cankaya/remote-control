@@ -1,5 +1,6 @@
 package io.rcontrol.agent.device
 
+import io.rcontrol.agent.camera.CameraManager
 import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.protocol.Event
 import io.rcontrol.agent.protocol.Request
@@ -11,6 +12,11 @@ import io.rcontrol.agent.server.optBool
 import io.rcontrol.agent.server.optLong
 import io.rcontrol.agent.server.optString
 import io.rcontrol.agent.server.string
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -33,6 +39,8 @@ class DeviceRouter(
     private val notify: Boolean = false,
     /** Günlükteki kumanda adı. */
     private val clientName: (ConnectionContext) -> String = { it.clientId ?: "?" },
+    /** Telefon kamerası (`camera.stream` yeteneği); null: desteklenmez. */
+    private val camera: CameraManager? = null,
 ) : Router {
     /** `audio.mute` öncesi medya seviyesi. */
     @Volatile
@@ -51,7 +59,7 @@ class DeviceRouter(
                     put("appVersion", JsonPrimitive(id.appVersion))
                 }
             }
-            "device.capabilities" -> capabilitiesResult(platform.permissions(), screen, notify, conn.bluetooth)
+            "device.capabilities" -> capabilitiesFor(conn)
             "system.info" -> platform.systemInfo()
             "power.lock" -> globalAction(GlobalAction.LOCK_SCREEN)
             "android.globalAction" -> globalAction(enumParam(p, "action", GlobalAction.entries) { it.wire })
@@ -120,14 +128,18 @@ class DeviceRouter(
         }
     }
 
-    /** İzin değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */
-    suspend fun broadcastCapabilityChanges(connections: () -> Collection<ConnectionContext>) {
-        platform.permissionChanges.collect {
-            connections().filter { it.paired }.forEach { c ->
-                val now = capabilitiesResult(platform.permissions(), screen, notify, c.bluetooth)
-                runCatching { c.send(Event("device.capabilitiesChanged", now)) }
-            }
+    private fun capabilitiesFor(c: ConnectionContext) = capabilitiesResult(
+        platform.permissions(), screen, notify, c.bluetooth, camera?.capability(c) ?: CAP_UNSUPPORTED,
+    )
+
+    /** İzin ve kamera değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */
+    suspend fun broadcastCapabilityChanges(connections: () -> Collection<ConnectionContext>) = coroutineScope {
+        suspend fun broadcast() = connections().filter { it.paired }.forEach { c ->
+            runCatching { c.send(Event("device.capabilitiesChanged", capabilitiesFor(c))) }
         }
+        // Yetenek kameranın kime açık olduğuna bağlıdır; ayar değişikliği yayılmaz.
+        camera?.let { cam -> launch { cam.status.map { it.clientId }.distinctUntilChanged().drop(1).collect { broadcast() } } }
+        platform.permissionChanges.collect { broadcast() }
     }
 
     private fun globalAction(a: GlobalAction): JsonElement {

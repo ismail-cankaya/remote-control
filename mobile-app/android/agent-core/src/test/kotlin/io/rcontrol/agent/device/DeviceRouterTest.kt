@@ -175,6 +175,7 @@ class DeviceRouterTest {
                     "process.list" to "unsupported", "process.kill" to "unsupported",
                     "clipboard.read" to "unsupported", "clipboard.write" to "available", "clipboard.imageWrite" to "available", "android.ring" to "no_permission",
                     "screen.view" to "available", "screen.control" to a,
+                    "camera.stream" to "unsupported",
                 ),
                 caps,
             )
@@ -308,6 +309,38 @@ class DeviceRouterTest {
         assertEquals("device.capabilitiesChanged", e.event)
         assertEquals("no_permission", e.data!!["capabilities"]!!.jsonObject["power.lock"]!!.jsonPrimitive.content)
         assertTrue(unpairedSent.isEmpty())
+        job.cancel()
+    }
+
+    @Test
+    fun `camera start and stop emit capabilitiesChanged per connection`() = runTest {
+        val port = object : io.rcontrol.agent.camera.CameraPort {
+            override fun facings() = setOf(io.rcontrol.agent.camera.Facing.BACK)
+            override suspend fun open(c: io.rcontrol.agent.camera.CameraConfig, l: io.rcontrol.agent.camera.CameraListener) =
+                throw IllegalStateException("PC bağlanmadan açılmaz")
+        }
+        val camera = io.rcontrol.agent.camera.CameraManager(port, backgroundScope)
+        val r = DeviceRouter(p, camera = camera)
+        val sent = mutableListOf<Message>()
+        val otherSent = mutableListOf<Message>()
+        val btSent = mutableListOf<Message>()
+        val chosen = ConnectionContext({ sent += it }, {}).apply { markPaired("c-1") }
+        val other = ConnectionContext({ otherSent += it }, {}).apply { markPaired("c-2") }
+        val bt = ConnectionContext({ btSent += it }, {}, bluetooth = true).apply { markPaired("c-1") }
+        val job = launch { r.broadcastCapabilityChanges { listOf(chosen, other, bt) } }
+        testScheduler.runCurrent()
+        fun states(l: List<Message>) = l.map {
+            (it as Event).data!!["capabilities"]!!.jsonObject["camera.stream"]!!.jsonPrimitive.content
+        }
+        camera.enable("c-1", io.rcontrol.agent.camera.CameraConfig())
+        testScheduler.runCurrent()
+        camera.configure(io.rcontrol.agent.camera.CameraConfig(rotation = 90)) // yetenek değişmez
+        testScheduler.runCurrent()
+        camera.disable()
+        testScheduler.runCurrent()
+        assertEquals(listOf("available", "no_permission"), states(sent))
+        assertEquals(listOf("no_permission", "no_permission"), states(otherSent))
+        assertEquals(listOf("transport_unsupported", "transport_unsupported"), states(btSent))
         job.cancel()
     }
 }

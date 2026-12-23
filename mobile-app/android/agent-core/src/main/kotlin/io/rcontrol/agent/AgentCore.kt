@@ -1,5 +1,8 @@
 package io.rcontrol.agent
 
+import io.rcontrol.agent.camera.CameraManager
+import io.rcontrol.agent.camera.CameraPort
+import io.rcontrol.agent.camera.CameraRouter
 import io.rcontrol.agent.device.DeviceRouter
 import io.rcontrol.agent.device.Platform
 import io.rcontrol.agent.fs.FsOps
@@ -45,7 +48,8 @@ import kotlin.time.Duration.Companion.hours
  * ve yönetim API'si. Android servisi ve JVM test ajanı aynı kurulumu kullanır; platforma özgü
  * olan yalnız [platform], [key], kökler, [activity] ve ekran yayını ([screen], [gestures],
  * [screenSettings]; [screen] null ise `screen.*` desteklenmez) ve
- * [notifications] (null ise `notification.*` desteklenmez)'dir. Veriler [dataDir]'dedir
+ * [notifications] (null ise `notification.*` desteklenmez) ve
+ * [camera] (null ise `camera.*` desteklenmez)'dir. Veriler [dataDir]'dedir
  * (`paired.json`, `uploads.json`) ve [dataDir] dosya işlemlerine her zaman yasaktır.
  */
 class AgentCore(
@@ -66,6 +70,7 @@ class AgentCore(
     private val notifications: NotificationHub? = null,
     /** Bluetooth dinleyicisi için yerel ikinci kapı (ADR-0042). */
     bluetooth: Boolean = false,
+    camera: CameraPort? = null,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -82,6 +87,10 @@ class AgentCore(
     private val screens = screen?.let {
         ScreenManager(it, gestures, screenSettings, screenScope, System::currentTimeMillis, viewerName = ::clientName)
     }
+
+    /** Telefon kamerası; arayüz ve ön plan servisi buradan başlatıp izler (ADR-0061). */
+    val camera = camera?.let { CameraManager(it, screenScope) }
+
     private fun clientName(c: ConnectionContext) =
         store.list().firstOrNull { it.clientId == c.clientId }?.name ?: "Kumanda"
 
@@ -90,11 +99,12 @@ class AgentCore(
         NotificationRouter(
             notifications,
             platform::permissions,
-            ScreenRouter(screens, FsRouter(fs, { platform.permissions().allFiles })),
+            ScreenRouter(screens, CameraRouter(this.camera, FsRouter(fs, { platform.permissions().allFiles }))),
         ),
         screen = screen != null,
         notify = notifications != null,
         clientName = ::clientName,
+        camera = this.camera,
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
     private val server = AgentServer(
@@ -126,6 +136,7 @@ class AgentCore(
         store.addRevokeListener { id ->
             notifications?.unsubscribeClient(id)
             server.closeClient(id)
+            this.camera?.let { c -> screenScope.launch { c.clientRevoked(id) } }
         }
         port = server.start()
         admin = AdminApi(session, store, { platform.identity }, key.fingerprint, hostIp, port)
@@ -144,6 +155,7 @@ class AgentCore(
     suspend fun stop() {
         scope?.cancel()
         scope = null
+        camera?.disable()
         screenScope.coroutineContext.cancelChildren()
         notifications?.unsubscribeAll()
         runCatching { session.cancel() }

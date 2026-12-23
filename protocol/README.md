@@ -19,7 +19,7 @@ Ajanlar (`windows-agent`, `mobile-app` içindeki Android ajanı) ile kumandalar 
 Ağ yokken telefon Windows ajanına, bilgisayar Android ajanına (1.15.2) klasik Bluetooth'un RFCOMM kanalından bağlanır. Hizmet kimliği: **`da425e63-2f63-460e-965d-7000eee4bd2f`**. Kanalın içinden aynı TLS, aynı sertifika ve yalnız `/ws` ve Windows ajanında `/alerts` (1.15.2) geçer; öteki yollar `403` döner. Bluetooth eşlemesi güven sayılmaz: `hello`, token ve eşleştirme kuralları aynıdır.
 
 - Tek mesaj en çok 256 KiB; daha büyük yanıt yerine `too_large` hatası gelir. Aynı anda en çok 3 bağlantı. Kumandada ping 30 sn, istek süresi 60 sn.
-- `fs.*`, `screen.*`, `gamepad.*`, `clipboard.image` ve `clipboard.setImage` → `transport_unsupported` (1.15.1'de `process.watch` da).
+- `fs.*`, `screen.*`, `camera.*`, `gamepad.*`, `clipboard.image` ve `clipboard.setImage` → `transport_unsupported` (1.15.1'de `process.watch` da).
 
 ### Sınırlar
 
@@ -159,6 +159,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `gamepad.*` | Telefonu PC'de oyun kolu olarak kullanma (§5.15) | 13 |
 | `fs.*` | Dosya sistemi gezinme ve işlemleri | 3 |
 | `screen.*` | Ekran yayını başlat/durdur, monitör ve kalite, WebRTC sinyalleşmesi, yönetici kontrolü onayı (§5.10) | 5 |
+| `camera.*` | Telefonun kamerası: yayını açma, ayar, durdurma (Android, §5.16) | 2.4 |
 | (DataChannel `input`) | Fare, klavye ve metin girişi — WebSocket metodu değil, §10 | 5 |
 | (DataChannel `gamepad`) | Kol durumu ve titreşim (ikili) — §11 | 13 |
 
@@ -202,7 +203,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
 - **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
-- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `camera.stream` (2.4, §5.16). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -550,6 +551,38 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Dört kol dolu | `unavailable`, `data: {reason: "limit"}` |
 | Bu bağlantının böyle bir kolu yok | `unavailable`, `data: {reason: "not_active"}` |
 | Çözülemeyen SDP, eksik alan | `invalid_params` |
+
+### 5.16 `camera.*` (telefonun kamerası, Android, 2.4.0)
+
+[ADR-0061](../docs/adr/0061-phone-as-webcam.md). Yalnız **eşleşmiş** bağlantı; Bluetooth'ta `transport_unsupported`. Ajan telefondur, izleyen bilgisayardır. **Kamerayı yalnız telefondaki kullanıcı başlatır** ve görecek tek bilgisayarı seçer. Bilgisayarın telefonda izin sorduran bir isteği yoktur.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `camera.start` | `{}` | `{sdp, encoder, width, height, fps, facing, resolution, rotation}` |
+| `camera.answer` | `{sdp}` | `{}` |
+| `camera.configure` | `{facing?, resolution?, rotation?}` | `{width, height, fps, facing, resolution, rotation}` |
+| `camera.stop` | `{}` | `{}` |
+
+| Olay | `data` |
+|---|---|
+| `camera.stopped` | `{reason}`: `phone` (telefonda durduruldu), `ice` (WebRTC koptu), `camera_lost` (kamerayı başka uygulama aldı ya da kamera hata verdi), `connection` (eşleşme kaldırıldı), `error` (15 sn'de bağlanamadı) |
+| `camera.changed` | `camera.configure` sonucuyla aynı; ayar telefonda değişince |
+
+- **Alanlar:** `facing` `front` \| `back`; `resolution` `720p` \| `1080p`; `rotation` `0`, `90`, `180`, `270`: telefonun duruşuna eklenen, saat yönünde elle döndürme. `width` × `height` yatay çekim boyutudur; telefon dik tutulurken kareler dik gelir (720 × 1280). Kareler her zaman düzeltilmiş gönderilir, alıcı döndürmez.
+- **Yetenek `camera.stream`:** telefonda kamera yoksa `unsupported`; kamera başlatılmamışsa ya da başka bilgisayar için başlatılmışsa `no_permission`; bu bilgisayar için başlatılmışsa `available`. Değişince `device.capabilitiesChanged` gider.
+- **Sinyalleşme** `screen.*` ile aynıdır: teklifi ajan verir, trickle ve STUN/TURN yoktur, yalnız UDP. Tek video izi (H.264, donanım yoksa VP8), ses ve DataChannel yoktur. Üst bit hızı 720p'de 4, 1080p'de 8 Mbit/sn; 30 kare.
+- **Bitiş:** `camera.stop`, telefondaki **Durdur**, bağlantının ya da WebRTC'nin kopması (10 sn) kamerayı **tümüyle** kapatır; yeniden açmak için telefonda yine başlatmak gerekir. Başlatılıp 5 dakika kullanılmayan kamera da kapanır.
+
+| Durum | Hata |
+|---|---|
+| Telefonda başlatılmadı ya da başka bilgisayar için başlatıldı | `permission_denied`, `data: {reason: "camera_not_started"}` |
+| Bu bilgisayarın başka bağlantısı izliyor | `unavailable`, `data: {reason: "busy"}` |
+| Kamera başka uygulamada | `unavailable`, `data: {reason: "camera_in_use"}` |
+| Android kamera izni yok | `permission_denied`, `data: {reason: "camera_permission"}` |
+| Kamera açılamadı ya da istenen kamera yok | `unavailable`, `data: {reason: "camera_failed"}` |
+| Bu bağlantının yayını yok | `unavailable`, `data: {reason: "not_streaming"}` |
+| Telefonda kamera yok | `unavailable`, `data: {reason: "unsupported"}` |
+| Geçersiz alan ya da SDP | `invalid_params` |
 
 ## 6. SAS ve Taahhüt Algoritması
 

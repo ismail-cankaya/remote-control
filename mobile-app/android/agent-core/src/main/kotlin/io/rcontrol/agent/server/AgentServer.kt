@@ -257,6 +257,7 @@ class AgentServer(
         /** Bir bağlantının eşzamanlı işlenen isteği. */
         const val MAX_CONCURRENT = 8
 
-        fun closedOnBluetooth(m: String) = m.startsWith("fs.") || m.startsWith("screen.") || m == "clipboard.setImage"
+        fun closedOnBluetooth(m: String) = m.startsWith("fs.") || m.startsWith("screen.") ||
+            m.startsWith("camera.") || m == "clipboard.setImage"
     }
 }

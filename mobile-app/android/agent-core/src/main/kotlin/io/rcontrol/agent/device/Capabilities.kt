@@ -12,14 +12,16 @@ const val CAP_UNSUPPORTED = "unsupported"
 /** Özellik var ama Bluetooth bağlantısından kullanılamaz (ADR-0042). */
 const val CAP_TRANSPORT = "transport_unsupported"
 
-private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control", "clipboard.imageWrite")
+private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control", "clipboard.imageWrite", "camera.stream")
 
 /**
  * Android yetenek tablosu (ADR-0025, ADR-0030, protocol/README.md §5.2). [screen]: ekran yayını
  * kurulu mu (yoksa `screen.*` desteklenmez); dokunma erişilebilirlik ister. [notify]: bildirim
- * yansıtma kurulu mu (ADR-0039).
+ * yansıtma kurulu mu (ADR-0039). [camera]: `camera.stream` durumu; bağlantıya göre değişir (ADR-0061).
  */
-fun capabilities(p: Permissions, screen: Boolean = false, notify: Boolean = false): Map<String, String> {
+fun capabilities(
+    p: Permissions, screen: Boolean = false, notify: Boolean = false, camera: String = CAP_UNSUPPORTED,
+): Map<String, String> {
     val acc = if (p.accessibility) CAP_AVAILABLE else CAP_NO_PERMISSION
     val files = if (p.allFiles) CAP_AVAILABLE else CAP_NO_PERMISSION
     return linkedMapOf(
@@ -51,14 +53,16 @@ fun capabilities(p: Permissions, screen: Boolean = false, notify: Boolean = fals
         },
         "screen.view" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED,
         "screen.control" to if (screen) acc else CAP_UNSUPPORTED,
+        "camera.stream" to camera,
     )
 }
 
 /** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
 fun capabilitiesResult(
     p: Permissions, screen: Boolean = false, notify: Boolean = false, bluetooth: Boolean = false,
+    camera: String = CAP_UNSUPPORTED,
 ): JsonObject = buildJsonObject {
-    val caps = capabilities(p, screen, notify).mapValues { (k, v) ->
+    val caps = capabilities(p, screen, notify, camera).mapValues { (k, v) ->
         JsonPrimitive(if (bluetooth && k in CLOSED_ON_BLUETOOTH && v != CAP_UNSUPPORTED) CAP_TRANSPORT else v)
     }
     put("capabilities", JsonObject(caps))
