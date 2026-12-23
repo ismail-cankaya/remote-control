@@ -180,3 +180,17 @@ func TestAllowAudioDefaultsOffAndPersists(t *testing.T) {
 		t.Fatalf("kalıcı değil: %v", err)
 	}
 }
+
+func TestAllowBluetoothDefaultsOnAndPersists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	s, err := OpenSettings(path)
+	if err != nil || !s.AllowBluetooth() {
+		t.Fatalf("varsayılan kapalı: %v", err)
+	}
+	if err := s.SetAllowBluetooth(false); err != nil {
+		t.Fatal(err)
+	}
+	if s, err = OpenSettings(path); err != nil || s.AllowBluetooth() {
+		t.Fatalf("kalıcı değil: %v", err)
+	}
+}

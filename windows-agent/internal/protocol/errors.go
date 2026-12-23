@@ -18,6 +18,9 @@ const (
 	CodeInternal           = "internal"
 	CodeNotFound           = "not_found"
 	CodeConflict           = "conflict"
+	// CodeTransportUnsupported: özellik bu yoldan (Bluetooth) kullanılamaz (ADR-0042).
+	CodeTransportUnsupported = "transport_unsupported"
+	CodeTooLarge             = "too_large"
 )
 
 // AllCodes, README §3'teki tüm hata kodlarıdır.

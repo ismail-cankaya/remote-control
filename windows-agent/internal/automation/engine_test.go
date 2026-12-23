@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -351,5 +352,30 @@ func TestGeçmiş(t *testing.T) {
 	}
 	if e := open(t, path, w); len(e.History()) != 0 || len(e.Rules()) != 1 {
 		t.Fatal("bozuk geçmiş kuralları durdurdu")
+	}
+}
+
+func TestBluetoothtanBagliysaGitmisSayilmaz(t *testing.T) {
+	e, w, _ := start(t)
+	var near atomic.Bool
+	e.o.Near = func(id string) bool { return id == "tel" && near.Load() }
+	contact(t, e)
+	if err := e.Save(lock5); err != nil {
+		t.Fatal(err)
+	}
+	near.Store(true)
+	w.set(func() { w.mac = "" }) // Wi-Fi kapandı, Bluetooth'a geçti
+	w.pass(e, 30*time.Minute)
+	if got := w.actions(); len(got) != 0 {
+		t.Fatalf("yanındayken: %v", got)
+	}
+	near.Store(false)
+	w.pass(e, 4*time.Minute)
+	if got := w.actions(); len(got) != 0 {
+		t.Fatalf("süre baştan sayılmadı: %v", got)
+	}
+	w.pass(e, 2*time.Minute)
+	if got := w.actions(); !slices.Equal(got, []string{ActionLock}) {
+		t.Fatalf("gidince: %v", got)
 	}
 }

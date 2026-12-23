@@ -30,18 +30,25 @@ type conn struct {
 	clipWatch  bool   // `clipboard.changed` istedi
 	inputUsed  bool   // `input.send` kullandı
 	remote     string // kumandanın adresi
+	bluetooth  bool   // Bluetooth'tan geldi (kuruluşta yazılır, değişmez)
 
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
 }
 
-func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
+func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) { s.serveConn(w, r, false) }
+
+func (s *ControlServer) serveConn(w http.ResponseWriter, r *http.Request, bluetooth bool) {
 	ws, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		return
 	}
-	ws.SetReadLimit(protocol.MaxMessageBytes)
+	limit := int64(protocol.MaxMessageBytes)
+	if bluetooth {
+		limit = maxBluetoothMessage
+	}
+	ws.SetReadLimit(limit)
 	ctx, cancel := context.WithCancel(r.Context())
-	c := &conn{s: s, remote: r.RemoteAddr, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent)}
+	c := &conn{s: s, bluetooth: bluetooth, remote: r.RemoteAddr, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent)}
 	defer func() {
 		c.mu.Lock()
 		flow, clientID := c.flow, c.clientID
@@ -118,6 +125,10 @@ func (c *conn) handle(typ websocket.MessageType, data []byte) bool {
 			c.sendError(msg.ID, err)
 			return true
 		}
+		if c.bluetooth && bluetoothClosedMethod(msg.Method) {
+			c.sendError(msg.ID, errTransport())
+			return true
+		}
 		c.startPC(msg)
 		return true
 	}
@@ -144,10 +155,12 @@ func (c *conn) dispatch(msg protocol.Message) (any, *rpcError) {
 		if err := c.requirePaired(); err != nil {
 			return nil, err
 		}
-		return map[string]any{
+		res := map[string]any{
 			"deviceId": c.s.d.ID.DeviceID, "deviceName": c.s.d.ID.DeviceName, "platform": "windows",
 			"osVersion": c.s.d.OSVersion, "appVersion": c.s.d.AppVersion,
-		}, nil
+		}
+		c.linkInfo(res)
+		return res, nil
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
 }

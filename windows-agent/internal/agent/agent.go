@@ -22,6 +22,7 @@ import (
 	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/audio"
 	"remotecontrol/windows-agent/internal/automation"
+	"remotecontrol/windows-agent/internal/bluetooth"
 	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/discovery"
 	"remotecontrol/windows-agent/internal/gamepad"
@@ -50,6 +51,9 @@ type Options struct {
 	DisableMDNS    bool
 	ConfirmTimeout time.Duration
 	OnReady        func(Ready) // dinleyiciler açıldıktan sonra çağrılır
+
+	// DisableBluetooth, Bluetooth dinleyicisini açmaz (rc-testagent ve testler).
+	DisableBluetooth bool
 
 	// DryRunPower, güç eylemlerini yalnız loglar (rc-testagent ve testler).
 	DryRunPower bool
@@ -177,6 +181,28 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}()
 	}
 	deps.AllowClipboard = settings.AllowClipboard
+	deps.LANAddress = func() (string, int, error) {
+		host, err := netutil.PrimaryIPv4()
+		return host, port, err
+	}
+	var hub *bluetooth.Hub
+	if !opt.DisableBluetooth {
+		hub = bluetooth.NewHub(bluetooth.Options{
+			Listen: func() (net.Listener, error) {
+				l, err := bluetooth.Listen(id.DeviceName)
+				if err != nil {
+					return nil, err
+				}
+				return l, nil
+			},
+			Radio: bluetooth.RadioOn, Allowed: settings.AllowBluetooth, Log: log,
+		})
+		deps.BluetoothAddress, deps.BluetoothChanged = hub.LocalAddress, hub.Changed
+	}
+	// Motor sunucudan önce açılır; sunucu aşağıda kurulunca yazılır.
+	var control *server.ControlServer
+	near := func(id string) bool { return control.OnBluetooth(id) }
+	engineStart := make(chan struct{})
 	var adminSettings server.SettingsStore = settings
 	var automations *automation.Engine
 	if opt.HelperExe != "" {
@@ -196,7 +222,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Alerts, deps.Jobs = al, al
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
-		auto, err := openAutomations(opt.DataDir, st, m, deps.Power, al, log)
+		auto, err := openAutomations(opt.DataDir, near, st, m, deps.Power, al, log)
 		if err != nil {
 			// Bozuk dosya uzaktan kontrolü durdurmasın.
 			log.Error("otomasyonlar açılamadı", "err", err)
@@ -205,7 +231,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 			deps.Contact = auto.Contact
 			deps.Alerts = contacting(al, st, auto)
 			bg.Add(1)
-			go func() { defer bg.Done(); auto.Run(runCtx) }()
+			go func() { defer bg.Done(); <-engineStart; auto.Run(runCtx) }()
 		}
 		deps.Audio = audio.New(audio.Options{
 			Auth: func(tok string) (string, string, bool) {
@@ -252,7 +278,8 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Gamepad = gm
 		defer gm.StopAll()
 	}
-	control := server.NewControlServer(deps)
+	control = server.NewControlServer(deps)
+	close(engineStart)
 	admin := server.NewAdminServer(server.AdminDeps{
 		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
 		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: adminSettings, Automations: automations,
@@ -265,10 +292,17 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		{Handler: control.Handler(), BaseContext: base, ReadHeaderTimeout: 10 * time.Second},
 		{Handler: admin.Handler(), BaseContext: base, ReadHeaderTimeout: 10 * time.Second},
 	}
-	errc := make(chan error, 2)
-	for i, l := range []net.Listener{ln, aln} {
+	listeners := []net.Listener{ln, aln}
+	if hub != nil {
+		servers = append(servers, &http.Server{Handler: control.BluetoothHandler(), BaseContext: base, ReadHeaderTimeout: 20 * time.Second})
+		listeners = append(listeners, tls.NewListener(hub, &tls.Config{Certificates: []tls.Certificate{id.Cert}, MinVersion: tls.VersionTLS12}))
+		bg.Add(1)
+		go func() { defer bg.Done(); hub.Run(runCtx) }()
+	}
+	errc := make(chan error, len(listeners))
+	for i, l := range listeners {
 		go func(s *http.Server, l net.Listener) {
-			if err := s.Serve(l); !errors.Is(err, http.ErrServerClosed) {
+			if err := s.Serve(l); !errors.Is(err, http.ErrServerClosed) && runCtx.Err() == nil {
 				errc <- err
 			}
 		}(servers[i], l)

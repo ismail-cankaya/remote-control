@@ -23,7 +23,7 @@ const shutdownDelay = 2 * time.Minute
 type helperSource interface{ Helper() session.Helper }
 
 // openAutomations kural motorunu bu bilgisayarın eylemlerine bağlar.
-func openAutomations(dir string, st *store.PairedStore, hs helperSource, pw *power.Controller, al *alerts.Hub, log *slog.Logger) (*automation.Engine, error) {
+func openAutomations(dir string, near func(string) bool, st *store.PairedStore, hs helperSource, pw *power.Controller, al *alerts.Hub, log *slog.Logger) (*automation.Engine, error) {
 	return automation.Open(automation.Options{
 		Path:  filepath.Join(dir, "automations.json"),
 		Probe: automation.ProbeARP,
@@ -33,6 +33,7 @@ func openAutomations(dir string, st *store.PairedStore, hs helperSource, pw *pow
 		Known: func(id string) bool {
 			return slices.ContainsFunc(st.List(), func(d store.Device) bool { return d.ClientID == id })
 		},
+		Near: near,
 		Battery: func() (int, bool, bool) {
 			b := sysinfo.Power()
 			if b == nil {

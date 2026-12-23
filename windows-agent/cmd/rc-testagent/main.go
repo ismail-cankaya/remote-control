@@ -80,7 +80,7 @@ func main() {
 		SecDir:      secdir.Options{AllowedOwners: []*windows.SID{sid}, ExtraSDDL: "(A;OICI;FA;;;" + sid.String() + ")"},
 		ListenAddr:  *host + ":" + strconv.Itoa(*port),
 		AdminAddr:   "127.0.0.1:" + strconv.Itoa(*adminPort),
-		DisableMDNS: !*mdns,
+		DisableMDNS: !*mdns, DisableBluetooth: true,
 		DryRunPower: true, // test ajanı PC'yi asla gerçekten kapatmaz
 		DisableFS:   *fsRoot == "",
 		FSAllowed:   allowed(*fsRoot),

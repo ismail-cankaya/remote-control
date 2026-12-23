@@ -52,6 +52,8 @@ type SettingsStore interface {
 	SetAllowClipboard(v bool) error
 	AllowAudio() bool
 	SetAllowAudio(v bool) error
+	AllowBluetooth() bool
+	SetAllowBluetooth(v bool) error
 }
 
 // AdminServer, yalnız 127.0.0.1'e bağlanması gereken yönetim kanalıdır.
@@ -205,12 +207,13 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 				AllowSas             *bool   `json:"allowSas"`
 				AllowClipboard       *bool   `json:"allowClipboard"`
 				AllowAudio           *bool   `json:"allowAudio"`
+				AllowBluetooth       *bool   `json:"allowBluetooth"`
 			}
 			if err := decodeParams(msg.Params, &p); err != nil {
 				return nil, err
 			}
-			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil && p.AllowClipboard == nil && p.AllowAudio == nil {
-				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod, allowHiddenIndicator, allowSas, allowClipboard ya da allowAudio gerekli")
+			if p.ElevationMethod == nil && p.AllowHiddenIndicator == nil && p.AllowSas == nil && p.AllowClipboard == nil && p.AllowAudio == nil && p.AllowBluetooth == nil {
+				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio ya da allowBluetooth gerekli")
 			}
 			if p.ElevationMethod != nil && *p.ElevationMethod != "password" && *p.ElevationMethod != "prompt" {
 				return nil, newErr(protocol.CodeInvalidParams, "elevationMethod password ya da prompt olmalı")
@@ -243,6 +246,16 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 				}
 				a.d.Log.Info("bilgisayarın sesini sormadan dinleme izni değişti", "allow", *p.AllowAudio)
 			}
+			if p.AllowBluetooth != nil {
+				if err := a.d.Settings.SetAllowBluetooth(*p.AllowBluetooth); err != nil {
+					a.d.Log.Error("ayar kaydedilemedi", "err", err)
+					return nil, newErr(protocol.CodeInternal, "ayar kaydedilemedi")
+				}
+				a.d.Log.Info("Bluetooth'tan bağlanma izni değişti", "allow", *p.AllowBluetooth)
+				if f := a.d.Control.d.BluetoothChanged; f != nil {
+					f()
+				}
+			}
 			if p.AllowClipboard != nil {
 				if err := a.d.Settings.SetAllowClipboard(*p.AllowClipboard); err != nil {
 					a.d.Log.Error("ayar kaydedilemedi", "err", err)
@@ -258,6 +271,7 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 			"allowSas":             a.d.Settings.AllowSas(),
 			"allowClipboard":       a.d.Settings.AllowClipboard(),
 			"allowAudio":           a.d.Settings.AllowAudio(),
+			"allowBluetooth":       a.d.Settings.AllowBluetooth(),
 			"deviceId":             a.d.ID.DeviceID,
 			"port":                 a.d.Port,
 			"appVersion":           version.Version,

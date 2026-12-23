@@ -38,7 +38,7 @@ func TestAgentRunStartsAndStops(t *testing.T) {
 	go func() {
 		done <- Run(ctx, quiet, Options{
 			DataDir: t.TempDir() + `\RemoteControl`, SecDir: testSecDir(t), DryRunPower: true,
-			ListenAddr: "127.0.0.1:0", AdminAddr: "127.0.0.1:0", DisableMDNS: true,
+			ListenAddr: "127.0.0.1:0", AdminAddr: "127.0.0.1:0", DisableMDNS: true, DisableBluetooth: true,
 			OnReady: func(r Ready) { ready <- r },
 		})
 	}()
@@ -99,7 +99,7 @@ func TestAgentRunStartsAndStops(t *testing.T) {
 func TestAgentRejectsNonLoopbackAdmin(t *testing.T) {
 	err := Run(context.Background(), quiet, Options{
 		DataDir: t.TempDir() + `\RemoteControl`, SecDir: testSecDir(t),
-		ListenAddr: "127.0.0.1:0", AdminAddr: "0.0.0.0:0", DisableMDNS: true,
+		ListenAddr: "127.0.0.1:0", AdminAddr: "0.0.0.0:0", DisableMDNS: true, DisableBluetooth: true,
 	})
 	if err == nil {
 		t.Fatal("yönetim kanalı loopback dışına bağlanmamalı")

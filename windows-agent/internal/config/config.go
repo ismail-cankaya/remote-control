@@ -41,13 +41,16 @@ type Config struct {
 	// AllowAudio: kumandalar bilgisayarın sesini sormadan dinleyebilir (ADR-0047). Varsayılan
 	// kapalı: her dinlemede bu PC'de sorulur; yalnız PC'den değişir.
 	AllowAudio bool `json:"allowAudio"`
+	// AllowBluetooth: eşleşmiş kumandalar ağ yokken Bluetooth'tan bağlanabilir (ADR-0042).
+	// Varsayılan açık; yalnız PC'den değişir.
+	AllowBluetooth bool `json:"allowBluetooth"`
 	// SasPolicyTouched: SoftwareSASGeneration ilkesindeki biti ajan açtı (geri alınacak).
 	SasPolicyTouched bool `json:"sasPolicyTouched"`
 }
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
 func Load(path string) (Config, error) {
-	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, AllowClipboard: true}
+	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, AllowClipboard: true, AllowBluetooth: true}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return c, nil
@@ -83,6 +86,7 @@ type Settings struct {
 	sasPol bool
 	clip   bool
 	audio  bool
+	bt     bool
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -92,7 +96,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -153,6 +157,14 @@ func (s *Settings) AllowAudio() bool { return s.boolean(&s.audio) }
 
 // SetAllowAudio izni kaydeder.
 func (s *Settings) SetAllowAudio(v bool) error { return s.setBoolean("allowAudio", &s.audio, v) }
+
+// AllowBluetooth, Bluetooth'tan bağlanma iznidir.
+func (s *Settings) AllowBluetooth() bool { return s.boolean(&s.bt) }
+
+// SetAllowBluetooth izni kaydeder.
+func (s *Settings) SetAllowBluetooth(v bool) error {
+	return s.setBoolean("allowBluetooth", &s.bt, v)
+}
 
 // AllowClipboard, pano paylaşımı iznidir.
 func (s *Settings) AllowClipboard() bool { return s.boolean(&s.clip) }

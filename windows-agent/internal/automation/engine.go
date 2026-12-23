@@ -48,6 +48,8 @@ type Options struct {
 	Do func(ctx context.Context, action string) error
 	// Known eşleşmiş cihaz mı.
 	Known func(clientID string) bool
+	// Near cihaz başka yoldan (Bluetooth) bağlı, yani yakında mı; nil olabilir.
+	Near func(clientID string) bool
 	// Battery pil durumudur; pil yoksa ok=false. nil olabilir.
 	Battery func() (percent int, onAC, ok bool)
 	// Ran her çalışmadan sonra çağrılır (telefona haber); nil olabilir.
@@ -365,6 +367,7 @@ func (e *Engine) tick() {
 		go func() {
 			defer wg.Done()
 			mac, err := e.o.Probe(a.IP)
+			near := e.o.Near != nil && e.o.Near(id)
 			now := e.now()
 			e.mu.Lock()
 			var fire []Rule
@@ -372,6 +375,10 @@ func (e *Engine) tick() {
 			case e.f.Seen[id] != a: // yoklarken yeni adresinden bağlandı
 			case err == nil && mac == a.MAC:
 				fire = e.found(id, now)
+			case near: // ağda değil ama Bluetooth'tan bağlı: gitmiş sayılmaz, süre işlemez
+				if d := e.devices[id]; d != nil {
+					d.lastSeen = now
+				}
 			case err == nil || errors.Is(err, ErrNoAnswer): // adres başka cihaza geçmiş ya da yanıt yok
 				fire = e.missing(id, now)
 			default: // bu bilgisayarın ağı yok: süre işlemez

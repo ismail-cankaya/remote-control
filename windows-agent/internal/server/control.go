@@ -61,6 +61,13 @@ type ControlDeps struct {
 	// Contact, eşleşmiş kumandanın bağlandığı adresi bildirir (otomasyonlar, ADR-0055); nil olabilir.
 	Contact func(clientID, remoteAddr string)
 
+	// BluetoothAddress, bilgisayarın dinlenen Bluetooth adresidir (boş: dinlenmiyor); nil olabilir.
+	BluetoothAddress func() string
+	// LANAddress, ajanın yerel ağ adresidir; nil olabilir.
+	LANAddress func() (host string, port int, err error)
+	// BluetoothChanged, Bluetooth izni değişince çağrılır; nil olabilir.
+	BluetoothChanged func()
+
 	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
 	AllowClipboard func() bool
 

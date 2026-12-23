@@ -139,7 +139,7 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 // broadcastCapabilities güncel yetenekleri eşleşmiş bağlantılara yayar.
 func (s *ControlServer) broadcastCapabilities() {
 	payload := s.capabilities()
-	s.reg.each(func(c *conn) { c.sendEvent("device.capabilitiesChanged", payload) })
+	s.reg.each(func(c *conn) { c.sendEvent("device.capabilitiesChanged", c.forTransport(payload)) })
 }
 
 func (s *ControlServer) clipboardAllowed() bool {
@@ -160,7 +160,7 @@ func (c *conn) startPC(msg protocol.Message) {
 			c.sendError(msg.ID, err)
 			return
 		}
-		c.sendResult(msg.ID, res)
+		c.sendPC(msg.ID, res)
 	}()
 }
 
@@ -249,7 +249,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	d := c.s.d
 	switch msg.Method {
 	case "device.capabilities":
-		return c.s.capabilities(), nil
+		return c.capabilities(), nil
 	case "power.shutdown", "power.restart":
 		if d.Power == nil {
 			return nil, errUnavailable("Güç denetimi bu cihazda yok")
