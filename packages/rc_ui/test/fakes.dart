@@ -156,6 +156,7 @@ const allCaps = [
   Cap.audioVolume,
   Cap.audioMedia,
   Cap.fsRead,
+  Cap.fsSearch,
   Cap.fsWrite,
   Cap.fsRecycle,
 ];
@@ -677,6 +678,20 @@ class FakeAgentSession implements AgentSession {
       for (final e in entries)
         if (showHidden || !e.hidden) e,
     ], truncated: truncated.contains(path));
+  }
+
+  /// Sorguya göre arama yanıtı; [Completer] ile geciktirilebilir.
+  Future<FsSearchResult> Function(String query)? onSearch;
+
+  @override
+  Future<FsSearchResult> fsSearch(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  }) {
+    calls.add('search:$query:$path:$showHidden');
+    return onSearch?.call(query) ??
+        Future.value(const FsSearchResult([], truncated: false));
   }
 
   @override
@@ -1362,6 +1377,24 @@ class FakeDownloadSink implements DownloadSink {
   Future<String> finish(File partial, String fileName) async {
     finished.add((partial, fileName));
     return 'İndirilenler/$fileName';
+  }
+
+  /// Klasöre kaydedilenler: `Klasör/alt/ad`.
+  final inFolder = <String>[];
+  Object? finishError;
+
+  @override
+  Future<String> createFolder(String name) async => 'İndirilenler/$name';
+
+  @override
+  Future<void> finishInFolder(
+    File partial,
+    String folder,
+    List<String> subfolders,
+    String fileName,
+  ) async {
+    if (finishError case final e?) throw e;
+    inFolder.add([folder, ...subfolders, fileName].join('/'));
   }
 }
 

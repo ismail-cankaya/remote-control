@@ -36,10 +36,28 @@ class AndroidDownloadSink implements DownloadSink {
   /// Kaydedilen yeri (`Download/RemoteControl/<ad>`) döner. Kopyalama
   /// başarısızsa yarım dosya kalır; "Yeniden dene" yeniden indirmez.
   @override
-  Future<String> finish(File partial, String fileName) async {
+  Future<String> finish(File partial, String fileName) =>
+      _save(partial, fileName);
+
+  /// `Download/RemoteControl/<ad>`; ad doluysa `ad (1)`.
+  @override
+  Future<String> createFolder(String name) async =>
+      await channel.invokeMethod<String>('newFolder', {'name': name}) ??
+      (throw PlatformException(code: 'save_failed', message: 'Kaydedilemedi'));
+
+  @override
+  Future<void> finishInFolder(
+    File partial,
+    String folder,
+    List<String> subfolders,
+    String fileName,
+  ) => _save(partial, fileName, dir: [folder, ...subfolders].join('/'));
+
+  Future<String> _save(File partial, String fileName, {String? dir}) async {
     final saved = await channel.invokeMethod<String>('saveToDownloads', {
       'path': partial.path,
       'name': fileName,
+      'dir': ?dir,
     });
     if (saved == null) {
       throw PlatformException(code: 'save_failed', message: 'Kaydedilemedi');

@@ -6,9 +6,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import 'folder_download.dart';
 import 'network_info.dart';
+import 'panel_providers.dart';
 import 'providers.dart';
 import 'reconnect.dart';
+import 'view_cache.dart' show safeLocalName;
 
 /// Süren bir aktarım (`rc_core` [Transfer] üzerinde ince katman; testler sahtesini verir).
 abstract class TransferHandle {
@@ -49,13 +52,31 @@ abstract class DownloadSink {
 
   /// Tamamlanan dosyayı son yerine taşır; kullanıcıya gösterilecek yolu döner.
   Future<String> finish(File partial, String fileName);
+
+  /// İndirilecek klasör için indirme yerinde yeni, çakışmayan bir klasör açar; yerini döner.
+  Future<String> createFolder(String name);
+
+  /// Tamamlanan dosyayı [createFolder]'ın döndürdüğü [folder]'ın altına taşır. [subfolders]
+  /// ve [fileName] [safeLocalName]'den geçmiştir.
+  Future<void> finishInFolder(
+    File partial,
+    String folder,
+    List<String> subfolders,
+    String fileName,
+  );
 }
 
 /// Çakışmayan ad: `rapor.pdf` → `rapor (1).pdf`, `rapor (2).pdf`…
 /// (Android'deki Kotlin kanalı aynı kuralı uygular.)
-String uniqueFileName(String name, bool Function(String name) taken) {
+///
+/// [folder] ise nokta uzantı sayılmaz: `v1.2` → `v1.2 (1)`.
+String uniqueFileName(
+  String name,
+  bool Function(String name) taken, {
+  bool folder = false,
+}) {
   if (!taken(name)) return name;
-  final dot = name.lastIndexOf('.');
+  final dot = folder ? -1 : name.lastIndexOf('.');
   final base = dot > 0 ? name.substring(0, dot) : name;
   final ext = dot > 0 ? name.substring(dot) : '';
   for (var i = 1; ; i++) {
@@ -196,6 +217,7 @@ class TransferItem {
     this.savedPath,
     this.autoResumed = false,
     this.mobileOk = false,
+    this.folder,
   });
 
   final int id;
@@ -232,6 +254,9 @@ class TransferItem {
   /// Kullanıcı bu aktarım için mobil veriye onay verdi; kendiliğinden sürdürmede geçmez.
   final bool mobileOk;
 
+  /// Klasör indirmede dolu; [local] o an inen dosyanın yarım dosyasıdır.
+  final FolderJob? folder;
+
   /// Bağlantı kopması, ulaşılamama ya da mobil veri yüzünden duraklatıldı (kullanıcı
   /// duraklatmadı).
   bool get interrupted =>
@@ -257,6 +282,7 @@ class TransferItem {
     String? savedPath,
     bool? autoResumed,
     bool? mobileOk,
+    FolderJob? folder,
   }) => TransferItem(
     id: id,
     agent: agent,
@@ -276,6 +302,7 @@ class TransferItem {
     savedPath: savedPath ?? this.savedPath,
     autoResumed: autoResumed ?? this.autoResumed,
     mobileOk: mobileOk ?? this.mobileOk,
+    folder: folder ?? this.folder,
   );
 }
 
@@ -289,6 +316,9 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
 
   final _handles = <int, TransferHandle>{};
   final _autoTimers = <int, Timer>{};
+
+  /// Tutamacı olmayan anda (liste alınırken, dosya taşınırken) durdurulan klasörler.
+  final _stopping = <int>{};
 
   /// Mobil veriye geçildiği için durdurulan, henüz bitmemiş tutamaçlar.
   final _held = <int>{};
@@ -327,6 +357,26 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       total: entry.size,
       modified: entry.modified,
       mobileOk: mobileOk,
+    ),
+  );
+
+  /// [remotePath] klasörünü alt klasörleriyle tek satırda indirir (ADR-0057).
+  int downloadFolder(
+    PairedAgent a,
+    String remotePath,
+    String name, {
+    required bool showHidden,
+    bool mobileOk = false,
+  }) => _add(
+    TransferItem(
+      id: _nextId++,
+      agent: a,
+      direction: TransferDirection.download,
+      remotePath: remotePath,
+      name: name,
+      status: TransferStatus.queued,
+      mobileOk: mobileOk,
+      folder: FolderJob(showHidden: showHidden),
     ),
   );
 
@@ -376,6 +426,11 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       h.cancel(); // sonuç "duraklatıldı" olarak işlenir
     } else if (_get(id)?.status == TransferStatus.queued) {
       _set(id, (t) => t.copyWith(status: TransferStatus.paused));
+    } else if (_get(id) case TransferItem(
+      status: TransferStatus.running,
+      folder: _?,
+    )) {
+      _stopping.add(id);
     }
   }
 
@@ -582,9 +637,199 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       if (t.status != TransferStatus.queued) continue;
       running++;
       _set(t.id, (t) => t.copyWith(status: TransferStatus.running));
-      unawaited(_run(t.id));
+      unawaited(t.folder == null ? _run(t.id) : _runFolder(t.id));
     }
     _watchNetwork();
+  }
+
+  /// Sıradaki aktarım beklerken ağ Wi‑Fi'den mobil veriye geçmiş olabilir: onaysızsa bekletir.
+  Future<bool> _mayStart(int id) async {
+    if (_get(id)!.mobileOk) return true;
+    final hold = await ref.read(mobileDataAskProvider)();
+    if (!ref.mounted || _get(id)?.status != TransferStatus.running) {
+      return false;
+    }
+    if (!hold) return true;
+    _set(
+      id,
+      (x) => x.copyWith(
+        status: TransferStatus.paused,
+        error: const MobileDataHold(),
+      ),
+    );
+    _watchNetwork();
+    return false;
+  }
+
+  /// Klasörü dosya dosya indirir. Durunca [FolderJob.next]'ten, yarım dosyanın kalanından sürer.
+  Future<void> _runFolder(int id) async {
+    bool gone() => !ref.mounted || _get(id) == null;
+    void pause() => _set(
+      id,
+      (x) => x.copyWith(
+        status: TransferStatus.paused,
+        error: _held.contains(id) ? const MobileDataHold() : null,
+      ),
+    );
+    void setJob(FolderJob Function(FolderJob) f) =>
+        _set(id, (x) => x.copyWith(folder: f(x.folder!)));
+
+    final sink = ref.read(downloadSinkProvider);
+    try {
+      if (!await _mayStart(id)) return;
+      if (_get(id)!.folder!.files == null) {
+        final found = await _listFolder(id, gone);
+        if (gone()) return;
+        if (found == null) return pause();
+        _set(
+          id,
+          (x) => x.copyWith(
+            total: found.files.fold<int>(0, (n, f) => n + f.entry.size),
+            folder: x.folder!.copyWith(
+              files: found.files,
+              skipped: found.skipped,
+            ),
+          ),
+        );
+      }
+      if (_get(id)!.folder!.target == null) {
+        final target = await sink.createFolder(safeLocalName(_get(id)!.name));
+        if (gone()) return;
+        setJob((j) => j.copyWith(target: target));
+      }
+      while (true) {
+        final job = _get(id)!.folder!;
+        if (job.next == job.files!.length) break;
+        if (_stopping.remove(id)) return pause();
+        final f = job.files![job.next];
+        var skipped = 0;
+        try {
+          if (!await _folderFile(id, f, job, sink, gone)) {
+            if (!gone()) pause();
+            return;
+          }
+        } on RcRemoteException catch (e) {
+          if (gone()) return;
+          if (!isSkippable(e)) rethrow;
+          _deletePartial(_get(id)!.local);
+          skipped = 1;
+        }
+        if (gone()) return;
+        final bytes = job.doneBytes + f.entry.size;
+        _set(
+          id,
+          (x) => x.copyWith(
+            transferred: bytes,
+            // İlerledi: sonraki kopmada yine kendiliğinden sürer.
+            autoResumed: false,
+            folder: x.folder!.copyWith(
+              next: job.next + 1,
+              doneBytes: bytes,
+              skipped: x.folder!.skipped + skipped,
+            ),
+          ),
+        );
+      }
+      _set(
+        id,
+        (x) => x.copyWith(
+          status: TransferStatus.done,
+          transferred: x.total,
+          savedPath: x.folder!.target,
+        ),
+      );
+    } catch (e) {
+      if (gone()) return;
+      _set(
+        id,
+        (x) => x.copyWith(
+          status:
+              e is RcConnectionClosedException || e is RcUnreachableException
+              ? TransferStatus.paused
+              : TransferStatus.failed,
+          error: _held.contains(id) ? const MobileDataHold() : e,
+        ),
+      );
+      _scheduleAutoResume(id);
+    } finally {
+      _handles.remove(id);
+      _held.remove(id);
+      _stopping.remove(id);
+      if (ref.mounted) _pump();
+    }
+  }
+
+  /// Klasörün dosyaları; durdurulursa null. Oturum, sayfa kapansa da liste bitene kadar açık kalır.
+  Future<({List<FolderFile> files, int skipped})?> _listFolder(
+    int id,
+    bool Function() gone,
+  ) async {
+    final t = _get(id)!;
+    final session = ref.listen(
+      agentSessionProvider(t.deviceId).future,
+      (_, _) {},
+    );
+    try {
+      final s = await session.read();
+      return await listFolder(
+        list: (p) => s.fsList(p, showHidden: t.folder!.showHidden),
+        join: s.fsJoin,
+        root: t.remotePath,
+        cancelled: () => gone() || _stopping.contains(id),
+      );
+    } finally {
+      session.close();
+    }
+  }
+
+  /// Klasörün tek dosyasını indirip yerine koyar; durdurulduysa false.
+  Future<bool> _folderFile(
+    int id,
+    FolderFile f,
+    FolderJob job,
+    DownloadSink sink,
+    bool Function() gone,
+  ) async {
+    final t = _get(id)!;
+    final partial = await sink.partialFile(
+      t.deviceId,
+      f.remotePath,
+      f.entry.size,
+      f.entry.modified,
+    );
+    if (gone()) return false;
+    _set(id, (x) => x.copyWith(local: partial));
+    final h = ref
+        .read(transferGatewayProvider)
+        .download(_agentOf(t), f.remotePath, partial, etag: _readEtag(partial));
+    _handles[id] = h;
+    DateTime? last;
+    var etagSaved = false;
+    final sub = h.progress.listen((p) {
+      if (!etagSaved && h.currentEtag != null) {
+        etagSaved = true;
+        _writeEtag(partial, h.currentEtag!);
+      }
+      final now = DateTime.now();
+      if (last != null && now.difference(last!) < _progressInterval) return;
+      last = now;
+      _set(id, (x) => x.copyWith(transferred: job.doneBytes + p.transferred));
+    });
+    try {
+      if (!(await h.done).completed) return false;
+    } finally {
+      unawaited(sub.cancel());
+      if (identical(_handles[id], h)) _handles.remove(id);
+    }
+    if (gone()) return false;
+    _deleteEtag(partial);
+    await sink.finishInFolder(
+      partial,
+      job.target!,
+      f.subfolders,
+      safeLocalName(f.entry.name),
+    );
+    return true;
   }
 
   Future<void> _run(int id) async {
@@ -592,24 +837,8 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     var t = _get(id)!;
     TransferHandle? h;
     try {
-      // Sıradaki aktarım beklerken ağ Wi‑Fi'den mobil veriye geçmiş olabilir.
-      if (!t.mobileOk) {
-        final hold = await ref.read(mobileDataAskProvider)();
-        if (!ref.mounted) return;
-        t = _get(id) ?? t;
-        if (_get(id)?.status != TransferStatus.running) return;
-        if (hold) {
-          _set(
-            id,
-            (x) => x.copyWith(
-              status: TransferStatus.paused,
-              error: const MobileDataHold(),
-            ),
-          );
-          _watchNetwork();
-          return;
-        }
-      }
+      if (!await _mayStart(id)) return;
+      t = _get(id)!;
       if (t.isDownload) {
         var partial = t.local;
         if (partial == null) {

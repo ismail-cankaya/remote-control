@@ -1009,6 +1009,84 @@ abstract class RcLocalizations {
   /// **'Sil'**
   String get filesDelete;
 
+  /// Dosya arama düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara'**
+  String get filesSearch;
+
+  /// Arama kutusu ipucu
+  ///
+  /// In tr, this message translates to:
+  /// **'{folder} içinde ara'**
+  String filesSearchIn(String folder);
+
+  /// Henüz arama yapılmamışken açıklama
+  ///
+  /// In tr, this message translates to:
+  /// **'Aranacak adı ya da bir parçasını yazın. Dosya içerikleri aranmaz.'**
+  String get filesSearchHint;
+
+  /// Arama sürerken
+  ///
+  /// In tr, this message translates to:
+  /// **'Aranıyor… En çok 20 saniye sürer.'**
+  String get filesSearching;
+
+  /// Arama boş döndü
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen dosya ya da klasör yok'**
+  String get filesSearchNone;
+
+  /// Arama sınırda, sonuç yok
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre doldu, eşleşme bulunamadı. Bir klasöre girip orada arayın.'**
+  String get filesSearchNoneSoFar;
+
+  /// Arama sınırda, sonuç var
+  ///
+  /// In tr, this message translates to:
+  /// **'Arama sınıra ulaştı; başka eşleşmeler olabilir. Aramayı daraltın ya da bir klasöre girip orada arayın.'**
+  String get filesSearchMore;
+
+  /// Arama sonucunun bulunduğu klasöre git
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörünü aç'**
+  String get filesOpenFolder;
+
+  /// Klasör indirme eylemi
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörü indir'**
+  String get filesDownloadFolder;
+
+  /// Klasör indirme: içerik okunuyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar listeleniyor'**
+  String get transferListing;
+
+  /// Klasör indirmede inen dosya sayısı
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} dosya'**
+  String transferFolderFiles(int done, int total);
+
+  /// Klasör indirmede okunamayan öğeler
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} öğe atlandı'**
+  String transferFolderSkipped(int count);
+
+  /// Klasör indirme sınırı
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörde {max} dosyadan fazla var; alt klasörleri ayrı indirin'**
+  String transferFolderTooBig(String max);
+
   /// İndirme eylemi
   ///
   /// In tr, this message translates to:

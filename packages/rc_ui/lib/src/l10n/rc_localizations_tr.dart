@@ -537,6 +537,56 @@ class RcLocalizationsTr extends RcLocalizations {
   String get filesDelete => 'Sil';
 
   @override
+  String get filesSearch => 'Ara';
+
+  @override
+  String filesSearchIn(String folder) {
+    return '$folder içinde ara';
+  }
+
+  @override
+  String get filesSearchHint =>
+      'Aranacak adı ya da bir parçasını yazın. Dosya içerikleri aranmaz.';
+
+  @override
+  String get filesSearching => 'Aranıyor… En çok 20 saniye sürer.';
+
+  @override
+  String get filesSearchNone => 'Eşleşen dosya ya da klasör yok';
+
+  @override
+  String get filesSearchNoneSoFar =>
+      'Süre doldu, eşleşme bulunamadı. Bir klasöre girip orada arayın.';
+
+  @override
+  String get filesSearchMore =>
+      'Arama sınıra ulaştı; başka eşleşmeler olabilir. Aramayı daraltın ya da bir klasöre girip orada arayın.';
+
+  @override
+  String get filesOpenFolder => 'Klasörünü aç';
+
+  @override
+  String get filesDownloadFolder => 'Klasörü indir';
+
+  @override
+  String get transferListing => 'Dosyalar listeleniyor';
+
+  @override
+  String transferFolderFiles(int done, int total) {
+    return '$done / $total dosya';
+  }
+
+  @override
+  String transferFolderSkipped(int count) {
+    return '$count öğe atlandı';
+  }
+
+  @override
+  String transferFolderTooBig(String max) {
+    return 'Klasörde $max dosyadan fazla var; alt klasörleri ayrı indirin';
+  }
+
+  @override
   String get filesDownload => 'İndir';
 
   @override

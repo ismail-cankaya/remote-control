@@ -277,3 +277,4 @@
 | 2026-12-23 | 1.15.0 | Bluetooth'la eşli bilgisayar listesi (`rc/btinput` `computers`) |
 | 2026-12-23 | 1.15.1 | `rc/bttunnel`: RFCOMM köprüsü (`agent-core/bttunnel/Bridge.kt`, `BluetoothTunnelChannel.kt`) |
 | 2026-12-23 | 1.15.2 | Uyarılar Bluetooth'tan (`AlertWatcher.tunnel`); telefon ajanının Bluetooth dinleyicisi (`agent/BluetoothListener.kt`) ve kısıtlı yerel kapısı (`AgentServer`) |
+| 2026-12-23 | 2.0.0 | `DownloadsChannel`: `newFolder`, `saveToDownloads`'a isteğe bağlı `dir`; klasör `Download/RemoteControl/<klasör>` altına iner (ADR-0057) |

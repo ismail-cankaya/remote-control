@@ -56,6 +56,28 @@ void main() {
     },
   );
 
+  test('klasör kanalda açılır, dosyalar alt klasörüyle kaydedilir', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(AndroidDownloadSink.channel, (call) async {
+          calls.add(call);
+          return call.method == 'newFolder'
+              ? 'Download/RemoteControl/Foto (1)'
+              : 'x';
+        });
+    final folder = await sink.createFolder('Foto');
+    expect(calls.single.arguments, {'name': 'Foto'});
+    final part = await sink.partialFile('pc-1', 'a', 1, DateTime.utc(2026));
+    part.writeAsStringSync('x');
+    await sink.finishInFolder(part, folder, ['2026', 'Ocak'], 'a.jpg');
+    expect(calls.last.method, 'saveToDownloads');
+    expect(calls.last.arguments, {
+      'path': part.path,
+      'name': 'a.jpg',
+      'dir': 'Download/RemoteControl/Foto (1)/2026/Ocak',
+    });
+    expect(part.existsSync(), isFalse);
+  });
+
   test('channel failure keeps partial for retry', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(AndroidDownloadSink.channel, (call) async {

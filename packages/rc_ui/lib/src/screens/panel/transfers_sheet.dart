@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/folder_download.dart';
 import '../../state/transfers.dart';
 import '../error_text.dart';
 import 'format.dart';
@@ -94,13 +95,23 @@ class TransferRow extends ConsumerWidget {
       TransferStatus.failed => l10n.transferFailed,
     };
     final total = t.total;
+    final folder = t.folder;
     final details = <String>[
       ?deviceName,
       status,
+      if (folder != null)
+        if (folder.files case final files?)
+          l10n.transferFolderFiles(folder.next, files.length)
+        else if (t.status == TransferStatus.running)
+          l10n.transferListing,
+      if (folder != null && folder.skipped > 0)
+        l10n.transferFolderSkipped(folder.skipped),
       if (total != null && t.status != TransferStatus.done)
         l10n.transferProgress(formatBytes(t.transferred), formatBytes(total)),
       if (t.conflict)
         l10n.transferConflict
+      else if (t.error case FolderTooBig(:final max))
+        l10n.transferFolderTooBig('$max')
       else if (t.status == TransferStatus.failed && t.error != null)
         describeActionError(l10n, t.error!),
       if (t.error is MobileDataHold) l10n.transferOnMobile,
@@ -150,7 +161,11 @@ class TransferRow extends ConsumerWidget {
           ListTile(
             dense: true,
             leading: Icon(
-              t.isDownload ? Icons.download_outlined : Icons.upload_outlined,
+              folder != null
+                  ? Icons.folder_outlined
+                  : t.isDownload
+                  ? Icons.download_outlined
+                  : Icons.upload_outlined,
             ),
             title: Text(t.name),
             subtitle: Text(details.join(' · ')),

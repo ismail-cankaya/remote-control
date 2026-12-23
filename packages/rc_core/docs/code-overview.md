@@ -190,3 +190,4 @@
 | 2026-12-23 | 1.15.0 | `PcControl.sendInput`, `input.send` yeteneği |
 | 2026-12-23 | 1.15.1 | `PairedAgent.bluetoothAddress`, `connectPaired(bluetoothPort)`, `CapabilityState.needsNetwork` |
 | 2026-12-23 | 1.15.2 | Değişiklik yok |
+| 2026-12-23 | 2.0.0 | `FsClient.search` (`FsSearchResult`; istek süresi 35 sn, ajanın 20 sn sınırından uzun), `Cap.fsSearch` |

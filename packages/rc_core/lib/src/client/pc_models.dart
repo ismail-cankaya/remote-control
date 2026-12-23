@@ -52,6 +52,7 @@ abstract final class Cap {
   static const audioMedia = 'audio.media';
   static const audioStream = 'audio.stream'; // bilgisayarın sesi (1.6)
   static const fsRead = 'fs.read';
+  static const fsSearch = 'fs.search'; // adıyla arama (2.0)
   static const fsWrite = 'fs.write';
   static const fsRecycle = 'fs.recycle';
   // Android ajanı (ADR-0025).
