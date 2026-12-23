@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 
 import '../bluetooth_input/bt_device.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/agent_gateway.dart';
+import '../state/bluetooth_link.dart';
 import '../state/providers.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/rc_box.dart';
@@ -22,12 +24,14 @@ Future<void> openAddDevice(
   QrScanner? qrScanner,
   String? host,
   int? port,
+  BtHost? bluetooth,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute<void>(
     builder: (_) => AddDeviceScreen(
       qrScanner: qrScanner,
       initialHost: host,
       initialPort: port,
+      bluetooth: bluetooth,
     ),
   ),
 );
@@ -39,10 +43,14 @@ class AddDeviceScreen extends ConsumerStatefulWidget {
     this.qrScanner,
     this.initialHost,
     this.initialPort,
+    this.bluetooth,
   });
   final QrScanner? qrScanner;
   final String? initialHost;
   final int? initialPort;
+
+  /// Verilirse bu eşli bilgisayarla Bluetooth'tan eşleşilir; adres sorulmaz.
+  final BtHost? bluetooth;
 
   @override
   ConsumerState<AddDeviceScreen> createState() => _AddDeviceScreenState();
@@ -76,7 +84,9 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     } catch (e) {
       if (mounted) {
         setState(
-          () => _error = describePairingError(RcLocalizations.of(context), e),
+          () => _error = e is RcUnreachableException && widget.bluetooth != null
+              ? RcLocalizations.of(context).btTunnelFailed
+              : describePairingError(RcLocalizations.of(context), e),
         );
       }
     } finally {
@@ -89,11 +99,15 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     // Meşgul göstergesi yalnız bağlantı kurulurken; SAS penceresi kendi durumunu gösterir.
     SasSession? session;
     await _run(() async {
+      final bt = widget.bluetooth;
+      final tunnel = bt == null
+          ? null
+          : await ref.read(bluetoothTunnelProvider)!.open(bt.address);
       session = await ref
           .read(agentGatewayProvider)
           .beginSas(
-            host: _host.text.trim(),
-            port: int.parse(_port.text.trim()),
+            host: tunnel == null ? _host.text.trim() : '127.0.0.1',
+            port: tunnel ?? int.parse(_port.text.trim()),
             code: _code.text.trim(),
           );
     });
@@ -103,9 +117,18 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
       await s.cancel();
       return;
     }
-    final agent = await showSasDialog(context, s);
-    if (agent == null || !mounted) return;
+    final paired = await showSasDialog(context, s);
+    if (paired == null || !mounted) return;
     await _run(() async {
+      final bt = widget.bluetooth;
+      final agent = bt == null
+          ? paired
+          : await bluetoothPaired(
+              ref.read(agentGatewayProvider),
+              ref.read(bluetoothTunnelProvider)!,
+              paired,
+              bt.address,
+            );
       await ref.read(pairedAgentsProvider.notifier).add(agent);
       if (mounted) Navigator.of(context).pop(agent);
     });
@@ -151,7 +174,10 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
                           icon: Icons.bluetooth,
                           title: l10n.btAddEntry,
                           subtitle: l10n.btAddEntryHint,
-                          onTap: () => openBluetoothInput(context),
+                          onTap: () => openBluetoothInput(
+                            context,
+                            computer: widget.bluetooth?.name,
+                          ),
                         ),
                       ],
                     ),
@@ -170,7 +196,12 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.qrScanner != null) ...[
+        if (widget.bluetooth case final bt?) ...[
+          Text(bt.name, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          Text(l10n.btPairHint),
+          const SizedBox(height: 16),
+        ] else if (widget.qrScanner != null) ...[
           FilledButton.tonalIcon(
             onPressed: _busy ? null : _qr,
             icon: const Icon(Icons.qr_code_scanner),
@@ -178,23 +209,26 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
           ),
           const SizedBox(height: 24),
         ],
-        TextFormField(
-          key: const Key('host'),
-          controller: _host,
-          decoration: InputDecoration(labelText: l10n.hostLabel),
-          keyboardType: TextInputType.url,
-          validator: (v) => (v ?? '').trim().isEmpty ? l10n.hostRequired : null,
-        ),
-        TextFormField(
-          key: const Key('port'),
-          controller: _port,
-          decoration: InputDecoration(labelText: l10n.portLabel),
-          keyboardType: TextInputType.number,
-          validator: (v) {
-            final p = int.tryParse((v ?? '').trim());
-            return p == null || p < 1 || p > 65535 ? l10n.portInvalid : null;
-          },
-        ),
+        if (widget.bluetooth == null)
+          TextFormField(
+            key: const Key('host'),
+            controller: _host,
+            decoration: InputDecoration(labelText: l10n.hostLabel),
+            keyboardType: TextInputType.url,
+            validator: (v) =>
+                (v ?? '').trim().isEmpty ? l10n.hostRequired : null,
+          ),
+        if (widget.bluetooth == null)
+          TextFormField(
+            key: const Key('port'),
+            controller: _port,
+            decoration: InputDecoration(labelText: l10n.portLabel),
+            keyboardType: TextInputType.number,
+            validator: (v) {
+              final p = int.tryParse((v ?? '').trim());
+              return p == null || p < 1 || p > 65535 ? l10n.portInvalid : null;
+            },
+          ),
         TextFormField(
           key: const Key('code'),
           controller: _code,

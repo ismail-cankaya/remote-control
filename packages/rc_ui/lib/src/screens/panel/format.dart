@@ -24,6 +24,7 @@ String formatUptime(RcLocalizations l10n, Duration d) {
 String capabilityReason(RcLocalizations l10n, CapabilityState s) => switch (s) {
   CapabilityState.noSession => l10n.capNoSession,
   CapabilityState.noPermission => l10n.capNoPermission,
+  CapabilityState.needsNetwork => l10n.capNeedsNetwork,
   _ => l10n.capUnsupported,
 };
 

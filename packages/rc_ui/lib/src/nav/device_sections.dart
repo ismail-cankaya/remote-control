@@ -185,6 +185,11 @@ CapabilityState _state(SectionDef d, Capabilities? caps) {
   if (caps == null) return CapabilityState.unsupported;
   final all = [for (final c in d.caps) caps.of(c)];
   if (all.contains(CapabilityState.available)) return CapabilityState.available;
+  // Bluetooth'ta kol, telefonun kendi Bluetooth koludur (ADR-0041).
+  if (d.id == DeviceSection.gamepad &&
+      all.contains(CapabilityState.needsNetwork)) {
+    return CapabilityState.available;
+  }
   return all.firstWhere(
     (s) => s != CapabilityState.unsupported,
     orElse: () => CapabilityState.unsupported,

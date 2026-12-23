@@ -15,6 +15,7 @@ import 'transfers.dart';
 
 /// Sistem bilgisi yoklama aralığı (panel görünürken).
 const kSystemInfoInterval = Duration(seconds: 3);
+const kSystemInfoBluetoothInterval = Duration(seconds: 10);
 
 /// Panel açıkken ajana tek kalıcı bağlantı. Kurulu bağlantı koparsa ya da yeniden kurulurken
 /// geçici bir hata alınırsa ([isTransient]) artan aralıklarla kendiliğinden yeniden bağlanır
@@ -311,7 +312,12 @@ final systemInfoProvider = StreamProvider.autoDispose
       if (s == null || ref.watch(linkStatusProvider(deviceId)).reconnecting) {
         return const Stream.empty();
       }
-      return pollWhileVisible(ref, kSystemInfoInterval, s.systemInfo);
+      final slow = ref.watch(linkPathProvider(deviceId)) == LinkPath.bluetooth;
+      return pollWhileVisible(
+        ref,
+        slow ? kSystemInfoBluetoothInterval : kSystemInfoInterval,
+        s.systemInfo,
+      );
     }, retry: (_, _) => null);
 
 /// Bekleyen kapatma; eylemlerden sonra `ref.invalidate` ile yenilenir.

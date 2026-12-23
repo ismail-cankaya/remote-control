@@ -189,6 +189,7 @@ class AgentSettings {
     this.allowSas = false,
     this.allowClipboard,
     this.allowAudio,
+    this.allowBluetooth,
     this.deviceId,
     this.port,
     this.appVersion,
@@ -208,6 +209,9 @@ class AgentSettings {
   /// Bilgisayarın sesi sormadan dinlenebilir (ADR-0047); 1.6.0 öncesi ajanda null.
   final bool? allowAudio;
 
+  /// Bluetooth'tan bağlanılabilir (ADR-0042); 1.15.1 öncesi ajanda null.
+  final bool? allowBluetooth;
+
   /// Bu ajanın kimliği; eski ajanda null.
   final String? deviceId;
 
@@ -226,6 +230,10 @@ class AgentSettings {
         _ => null,
       },
       allowAudio: switch (m['allowAudio']) {
+        final bool v => v,
+        _ => null,
+      },
+      allowBluetooth: switch (m['allowBluetooth']) {
         final bool v => v,
         _ => null,
       },

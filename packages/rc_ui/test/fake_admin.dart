@@ -132,6 +132,15 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
   }
 
   @override
+  Future<AgentSettings> setAllowBluetooth(bool allow) async {
+    calls.add('bluetooth $allow');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      allowBluetooth: allow,
+    );
+  }
+
+  @override
   Future<AgentSettings> setAllowAudio(bool allow) async {
     calls.add('audio $allow');
     return settings_ = AgentSettings(

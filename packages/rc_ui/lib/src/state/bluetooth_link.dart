@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../bluetooth_input/bt_device.dart';
+import 'agent_gateway.dart';
 
 /// Eşli bilgisayara Bluetooth bağlantısı açan yerel köprü (ADR-0042).
 abstract class BluetoothTunnel {
@@ -48,6 +49,34 @@ final linkPathProvider = NotifierProvider.autoDispose
 final networkProbeIntervalProvider = Provider<Duration>(
   (ref) => const Duration(minutes: 1),
 );
+
+/// Bluetooth'tan yapılan ilk eşleşmenin kaydı: köprünün geçici kapısı yerine bilgisayarın kendi
+/// adresleri yazılır, böylece Wi-Fi'de yeniden eşleşmek gerekmez (ADR-0042 §4). Bilgisayarın ağı
+/// yoksa adı yazılır; ağ adresi sonraki bağlantıda öğrenilir.
+Future<PairedAgent> bluetoothPaired(
+  AgentGateway gateway,
+  BluetoothTunnel tunnel,
+  PairedAgent paired,
+  String address,
+) async {
+  DeviceInfo? info;
+  try {
+    final s = await gateway.openBluetooth(paired, await tunnel.open(address));
+    info = s.info;
+    await s.close();
+  } catch (e) {
+    if (e is RcPinMismatchException) rethrow;
+  }
+  final lan = info?.lanAddress ?? (host: paired.name, port: 47800);
+  return paired.copyWith(
+    host: lan.host,
+    port: lan.port,
+    altAddresses: const [],
+    platform: info?.platform ?? 'windows',
+    osVersion: info?.osVersion,
+    bluetoothAddress: info?.bluetoothAddress ?? address,
+  );
+}
 
 /// [agent] bilgisayarının Bluetooth adresi: ajandan öğrenilen, yoksa telefonla aynı adla eşli
 /// tek bilgisayar. Yanlış bilgisayar çıkarsa parmak izi tutmaz ve bağlanılmaz.

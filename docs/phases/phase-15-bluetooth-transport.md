@@ -115,5 +115,6 @@ Ekran yayını, dosya aktarımı, PC'den PC'ye Bluetooth, telefondan telefona, B
 - **2026-12-23 — RFCOMM dinleyicisi yazıldı** (`windows-agent/internal/bluetooth`). Normal kullanıcı sürecinde dinliyor, hizmeti duyuruyor ve kapanıyor. Windows servisinde aşağıda denendi.
 - **2026-12-23 — Telefondan bağlanıldı.** Galaxy A34 (Android 16) → Windows 11, dinleyici oturum açmış kullanıcının sürecinde: bağlanma 1 sn, 100 baytlık gidiş dönüş 7–13 ms, 512 KiB ile iki yönde yaklaşık 150 KB/sn. Servis dinleyemezse ADR-0042 §11'deki `rc-session` yolu bu yüzden uygulanabilir. Uyku, radyo kapatma ve ekranı kapalı telefon denenmedi.
 - **2026-12-23 — Servis bağlantı kabul ediyor.** Geçici LocalSystem servisi (oturum 0) telefondan üç bağlantının üçünü de aldı: bağlanma 0,25–0,95 sn, gidiş dönüş çoğunlukla 10–45 ms, iki yönde 56–76 KB/sn. HID (klavye ve fare) bağlıyken ve derleme sürerken ölçüldü; yavaşlığın nedeni ayrılmadı. Veri akarken HID fare de çalıştı. `rc-session` yoluna gerek yok, dinleyici serviste. Oturum açılmamışken denenmedi.
+- **2026-12-23 — 1.15.1 kodlandı:** servis dinleyicisi, telefondaki köprü, kendiliğinden yol seçimi, Bluetooth'tan ilk eşleşme. Otomatik testler geçti; gerçek telefon ve bilgisayarla **denenmedi**. "Ağdan ayrılınca" kuralı, telefon Bluetooth'tan bağlıyken işlemez. Telefon uyarıları ve bildirimleri 1.15.2'de.
 
 ## Gözden Geçirme

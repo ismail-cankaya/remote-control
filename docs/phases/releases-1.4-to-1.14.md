@@ -41,7 +41,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ✅ |
 | 1.14.3 | Bluetooth ile kumanda: yanlış eşlemeyi anlama, düzeltilen adımlar | `feature/bluetooth-pairing-fix` | ✅ |
 | 1.15.0 | Tek liste; fare ve klavye bilgisayarın özelliği, Wi-Fi'de de | `feature/bluetooth-transport` | ✅ |
-| 1.15.1 | Ağ yoksa kendiliğinden Bluetooth, Bluetooth'tan ilk eşleştirme | aynı | ⏳ |
+| 1.15.1 | Ağ yoksa kendiliğinden Bluetooth, Bluetooth'tan ilk eşleştirme | aynı | ✅ |
 | 1.15.2 | Bluetooth'ta pano, bildirim, uyarı; elle bağlantı seçimi | aynı | ⏳ |
 
 Paketler `installer/dist/` klasöründedir (`RemoteControl-Setup-<sürüm>.exe`, `RemoteControl-<sürüm>.apk`). 1.8.0 ve 1.8.1 paketleri, sonradan bulunan iki hatanın (yedekleme başlarken çökme, taşan yazı) düzeltmesini de içerir; daldaki commit'lerinde bu düzeltme 1.8.2'dedir.
@@ -157,3 +157,12 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 - [ ] Uygulama açılınca bilgisayar listede ve yanında Wi-Fi yazıyor; bilgisayar kapanınca en geç yarım dakikada Ulaşılamıyor ya da Bluetooth'la eşli oluyor.
 - [ ] Wi-Fi'den **Fare ve klavye**: imleç, tıklama, iki parmakla kaydırma, sürükleme, Türkçe yazı, Ctrl+C.
 - [ ] Telefonun Wi-Fi'si kapalıyken listeden **Fare ve klavye** ve **Oyun kolu** Bluetooth'tan açılıyor.
+
+### 1.15.1
+- [ ] Telefonun Wi-Fi'si kapatılınca bilgisayar kendiliğinden **Bluetooth ile bağlı** oluyor; güç, ses, uygulamalar, işlemler, kısayollar ve sunum çalışıyor.
+- [ ] Wi-Fi açılınca bir dakika içinde **Wi-Fi ile bağlı** oluyor.
+- [ ] Bluetooth'tayken ekran, dosyalar, fotoğraf yedekleme ve bilgisayarın sesi soluk ve **Wi-Fi gerekir** yazıyor.
+- [ ] Yalnız Bluetooth'la eşli bilgisayara dokununca kodla eşleşiliyor; Wi-Fi'de yeniden eşleşmek gerekmiyor.
+- [ ] Bilgisayarda Ayarlar → Erişim → **Bluetooth'tan bağlantı** kapatılınca Bluetooth bağlantısı kesiliyor.
+- [ ] Bilgisayarda Bluetooth kapatılıp açılınca ve uykudan sonra yeniden bağlanılıyor.
+- [ ] Windows'ta oturum açılmamışken Bluetooth'tan bağlanılıyor.

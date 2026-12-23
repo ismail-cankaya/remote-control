@@ -9,6 +9,7 @@ import '../version.dart';
 import 'agent_discovery.dart';
 import 'agent_gateway.dart';
 import 'app_prefs.dart';
+import 'bluetooth_link.dart';
 import 'paired_agent_store.dart';
 import 'reachable.dart';
 
@@ -304,10 +305,14 @@ enum Presence {
   /// Bilinen adreslerinin hiçbirinden yanıt yok.
   unreachable,
 
+  /// Ağ yok, Bluetooth'tan bağlı (ADR-0042).
+  bluetoothConnected,
+
   /// Wi-Fi'den ulaşılamıyor ama telefonla Bluetooth'tan eşli.
   bluetoothPaired;
 
-  bool get online => this == connected || this == onNetwork;
+  bool get online =>
+      this == connected || this == onNetwork || this == bluetoothConnected;
 }
 
 final presenceProvider = Provider.autoDispose.family<Presence, String>((
@@ -315,7 +320,9 @@ final presenceProvider = Provider.autoDispose.family<Presence, String>((
   deviceId,
 ) {
   if (ref.watch(openSessionsProvider.select((m) => m.containsKey(deviceId)))) {
-    return Presence.connected;
+    return ref.watch(linkPathProvider(deviceId)) == LinkPath.bluetooth
+        ? Presence.bluetoothConnected
+        : Presence.connected;
   }
   if (ref.watch(probedProvider(deviceId))) {
     switch (ref.watch(reachableProvider(deviceId)).value) {

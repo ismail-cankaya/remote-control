@@ -10,6 +10,7 @@ String presenceLabel(RcLocalizations l, Presence p) => switch (p) {
   Presence.connected when _phone => l.presenceWifiConnected,
   Presence.onNetwork when _phone => l.presenceWifi,
   Presence.connected => l.presenceConnected,
+  Presence.bluetoothConnected => l.presenceBluetoothConnected,
   Presence.onNetwork => l.presenceOnNetwork,
   Presence.notSeen => l.presenceNotSeen,
   Presence.unknown => l.presenceUnknown,

@@ -5730,6 +5730,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgisayardaki kurallardan biri bir şey yapınca'**
   String get pcAlertRuleSubtitle;
+
+  /// Bluetooth bağlantısında kapalı özellik
+  ///
+  /// In tr, this message translates to:
+  /// **'Wi-Fi gerekir'**
+  String get capNeedsNetwork;
+
+  /// Bilgisayara Bluetooth'tan bağlı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth ile bağlı'**
+  String get presenceBluetoothConnected;
+
+  /// Bilgisayar ayarı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth\'tan bağlantı'**
+  String get allowBluetooth;
+
+  /// allowBluetooth açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Ağ yokken eşleşmiş telefonlar Bluetooth\'tan bağlanabilir. Ekran, dosyalar ve ses yine Wi-Fi ister.'**
+  String get allowBluetoothHint;
+
+  /// Bluetooth'tan ilk eşleşme açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth\'tan eşleşilecek. Bilgisayarda Uzaktan Kontrol\'ü açıp Cihaz ekle\'deki kodu yazın. Wi-Fi\'de yeniden eşleşmek gerekmez.'**
+  String get btPairHint;
+
+  /// Bluetooth'tan eşleşirken bağlanılamadı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth\'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol 1.15.1 ya da yenisi kurulu olmalı ve Bluetooth açık olmalı.'**
+  String get btTunnelFailed;
+
+  /// Bluetooth bağlantısında oyun kolu sayfası
+  ///
+  /// In tr, this message translates to:
+  /// **'Bluetooth\'tayken oyun kolu, telefonun Bluetooth kolu olarak çalışır.'**
+  String get btPadOnly;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -37,6 +37,9 @@ class RcAdminGateway implements AdminGateway, AutomationGateway {
   @override
   Future<AgentSettings> setAllowSas(bool allow) => _c.setAllowSas(allow);
   @override
+  Future<AgentSettings> setAllowBluetooth(bool allow) =>
+      _c.setAllowBluetooth(allow);
+  @override
   Future<AgentSettings> setAllowClipboard(bool allow) =>
       _c.setAllowClipboard(allow);
   @override

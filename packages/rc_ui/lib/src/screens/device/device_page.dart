@@ -197,6 +197,23 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.presentation => PresentationPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
       DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
+      DeviceSection.gamepad when caps.bluetooth => SectionBody(
+        children: [
+          RcBox(
+            icon: Icons.bluetooth,
+            title: RcLocalizations.of(context).sectionGamepad,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 8),
+                Text(RcLocalizations.of(context).btPadOnly),
+                const SizedBox(height: 12),
+                UseBluetoothButton(deviceId: _id, tab: InputTab.pad),
+              ],
+            ),
+          ),
+        ],
+      ),
       DeviceSection.gamepad => GamepadPage(deviceId: _id),
       DeviceSection.notifications => NotificationsPage(deviceId: _id),
       DeviceSection.keys => SectionBody(

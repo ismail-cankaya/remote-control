@@ -2442,5 +2442,19 @@
   "pcAlertRule": "Otomasyon çalışınca",
   "@pcAlertRule": {"description": "Otomasyonlar (1.14)"},
   "pcAlertRuleSubtitle": "Bilgisayardaki kurallardan biri bir şey yapınca",
-  "@pcAlertRuleSubtitle": {"description": "Otomasyonlar (1.14)"}
+  "@pcAlertRuleSubtitle": {"description": "Otomasyonlar (1.14)"},
+  "capNeedsNetwork": "Wi-Fi gerekir",
+  "@capNeedsNetwork": {"description": "Bluetooth bağlantısında kapalı özellik"},
+  "presenceBluetoothConnected": "Bluetooth ile bağlı",
+  "@presenceBluetoothConnected": {"description": "Bilgisayara Bluetooth'tan bağlı"},
+  "allowBluetooth": "Bluetooth'tan bağlantı",
+  "@allowBluetooth": {"description": "Bilgisayar ayarı"},
+  "allowBluetoothHint": "Ağ yokken eşleşmiş telefonlar Bluetooth'tan bağlanabilir. Ekran, dosyalar ve ses yine Wi-Fi ister.",
+  "@allowBluetoothHint": {"description": "allowBluetooth açıklaması"},
+  "btPairHint": "Bluetooth'tan eşleşilecek. Bilgisayarda Uzaktan Kontrol'ü açıp Cihaz ekle'deki kodu yazın. Wi-Fi'de yeniden eşleşmek gerekmez.",
+  "@btPairHint": {"description": "Bluetooth'tan ilk eşleşme açıklaması"},
+  "btTunnelFailed": "Bluetooth'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol 1.15.1 ya da yenisi kurulu olmalı ve Bluetooth açık olmalı.",
+  "@btTunnelFailed": {"description": "Bluetooth'tan eşleşirken bağlanılamadı"},
+  "btPadOnly": "Bluetooth'tayken oyun kolu, telefonun Bluetooth kolu olarak çalışır.",
+  "@btPadOnly": {"description": "Bluetooth bağlantısında oyun kolu sayfası"}
 }

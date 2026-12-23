@@ -14,6 +14,13 @@ Ajanlar (`windows-agent`, `mobile-app` içindeki Android ajanı) ile kumandalar 
 - `https://<host>:47800/files/…` — dosya indirme/yükleme akışı (Range desteği). Kimlik: `Authorization: Bearer <token>`.
 - Sunucu sertifikası kendinden imzalıdır; kumanda **SHA-256(DER sertifika)** parmak izini (64 küçük harf hex) sabitler.
 
+### Bluetooth (1.15.1, [ADR-0042](../docs/adr/0042-bluetooth-transport.md))
+
+Ağ yokken telefon, Windows ajanına klasik Bluetooth'un RFCOMM kanalından bağlanır. Hizmet kimliği: **`da425e63-2f63-460e-965d-7000eee4bd2f`**. Kanalın içinden aynı TLS, aynı sertifika ve yalnız `/ws` geçer; öteki yollar `403` döner. Bluetooth eşlemesi güven sayılmaz: `hello`, token ve eşleştirme kuralları aynıdır.
+
+- Tek mesaj en çok 256 KiB; daha büyük yanıt yerine `too_large` hatası gelir. Aynı anda en çok 3 bağlantı. Kumandada ping 30 sn, istek süresi 60 sn.
+- `fs.*`, `screen.*`, `gamepad.*`, `clipboard.image`, `clipboard.setImage` ve `process.watch` → `transport_unsupported`.
+
 ### Sınırlar
 
 | Sınır | Değer | Aşılırsa |
@@ -105,6 +112,8 @@ Bir uygulama mesaj **gönderirken**:
 | `unavailable` | Yetenek şu an kullanılamıyor (örn. Windows'ta oturum açık değil) |
 | `not_found` | İstenen nesne (dosya/klasör yolu) yok |
 | `conflict` | Hedef zaten var veya aynı hedefe süren başka bir işlem var |
+| `transport_unsupported` | Özellik bu yoldan (Bluetooth) kullanılamaz (1.15.1) |
+| `too_large` | Yanıt Bluetooth sınırını aşıyor (1.15.1) |
 | `internal` | Ajan tarafında beklenmeyen hata |
 
 ## 4. Sürümleme ve `hello`
@@ -183,14 +192,14 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 
 | Metot | `params` | `result` |
 |---|---|---|
-| `device.info` | `{}` | `{deviceId, deviceName, platform, osVersion, appVersion}` |
-| `device.capabilities` | `{}` | `{capabilities: {<ad>: durum}, session: {active, user}, permissions?}` |
+| `device.info` | `{}` | `{deviceId, deviceName, platform, osVersion, appVersion, bluetoothAddress?, lanAddress?: {host, port}}` — son ikisi Windows, 1.15.1: ajanın öteki yoldaki adresleri |
+| `device.capabilities` | `{}` | `{capabilities: {<ad>: durum}, session: {active, user}, permissions?, transport?: "lan"\|"bluetooth"}` |
 
 | Olay | `data` |
 |---|---|
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
-- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
+- **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
 - **Windows ajanı yetenek adları:** `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
@@ -209,8 +218,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.pairing.decide` | `{approve: bool}` | `{}` |
 | `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
-| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
-| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool, allowAudio?: bool}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowAudio` varsayılan `false` (ADR-0047); `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
+| `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio, allowBluetooth, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
+| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool, allowAudio?: bool, allowBluetooth?: bool}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowAudio` varsayılan `false` (ADR-0047); `allowBluetooth` varsayılan `true` (ADR-0042), kapatınca Bluetooth bağlantıları kesilir; `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
 
 | `admin.automations.list` | `{}` | `{rules: [kural], presence: {<clientId>: "present"\|"away"\|"seen"\|"unknown"}, battery, shutdownAt?}` (1.14.0, [ADR-0055](../docs/adr/0055-automations.md)) |
 | `admin.power.cancel` | `{}` | `{cancelled}` — bekleyen kapatma ya da yeniden başlatma (1.14.1) |

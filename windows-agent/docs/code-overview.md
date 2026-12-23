@@ -395,3 +395,4 @@
 | 2026-12-23 | 1.14.1 | Saat ve pil kuralları |
 | 2026-12-23 | 1.14.2 | Kural geçmişi, otomasyon uyarısı |
 | 2026-12-23 | 1.15.0 | `input.send`: fare ve klavye olayları oturum yardımcısında (`helper/remoteinput.go`); `internal/bluetooth` RFCOMM dinleyicisi (henüz ajana bağlı değil) |
+| 2026-12-23 | 1.15.1 | Bluetooth dinleyicisi (`bluetooth/hub.go`: radyo, uyku ve ayara göre yenilenir), Bluetooth kapısı ve kısıtları (`server/transport.go`), `allowBluetooth` ayarı |

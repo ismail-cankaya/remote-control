@@ -318,6 +318,10 @@ class ChannelAdminGateway implements AdminGateway {
   @override
   Future<AgentSettings> setAllowAudio(bool allow) =>
       throw UnsupportedError('telefonun sesi dinlenemez');
+
+  @override
+  Future<AgentSettings> setAllowBluetooth(bool allow) =>
+      throw UnsupportedError('telefonda bu ayar yok');
 }
 
 /// Uygulama ömrü boyunca tek kanal.

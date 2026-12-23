@@ -7,6 +7,7 @@ import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../state/app_prefs.dart';
+import '../state/bluetooth_link.dart';
 import '../state/providers.dart';
 import '../state/reachable.dart';
 import '../theme/rc_colors.dart';
@@ -94,10 +95,12 @@ class DevicesScreen extends ConsumerWidget {
                         icon: Icons.computer,
                         title: h.name.isEmpty ? l10n.btUnnamed : h.name,
                         subtitle: l10n.btOnlyHint,
-                        onTap: () => openBluetoothInput(
-                          context,
-                          computer: h.name.isEmpty ? null : h.name,
-                        ),
+                        onTap: () => ref.read(bluetoothTunnelProvider) == null
+                            ? openBluetoothInput(
+                                context,
+                                computer: h.name.isEmpty ? null : h.name,
+                              )
+                            : openAddDevice(context, bluetooth: h),
                       ),
                   ],
                 ),

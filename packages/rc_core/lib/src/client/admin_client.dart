@@ -120,6 +120,12 @@ class AdminClient {
         await _ch.request('admin.settings.set', {'allowAudio': allow}),
       );
 
+  /// Bluetooth'tan bağlanma izni (ADR-0042); varsayılan açık.
+  Future<AgentSettings> setAllowBluetooth(bool allow) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {'allowBluetooth': allow}),
+      );
+
   /// Pano paylaşımı izni (ADR-0038); varsayılan açık.
   Future<AgentSettings> setAllowClipboard(bool allow) async =>
       AgentSettings.fromJson(

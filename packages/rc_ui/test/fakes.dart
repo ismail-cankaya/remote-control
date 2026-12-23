@@ -1057,6 +1057,17 @@ class FakePadDevice implements PadDevice {
 const btPc = BtHost('AA', 'SALON', computer: true);
 
 /// Sahte Bluetooth klavye: durum testten verilir, çağrılar ve raporlar kaydedilir.
+class FakeTunnel implements BluetoothTunnel {
+  final opened = <String>[];
+  Object? error;
+  @override
+  Future<int> open(String address) async {
+    opened.add(address);
+    if (error case final e?) throw e;
+    return 5000 + opened.length;
+  }
+}
+
 class FakeBtInputDevice implements BtInputDevice {
   FakeBtInputDevice([this.current = const BtInputState()]);
   BtInputState current;
@@ -1374,6 +1385,7 @@ Widget app(
   GamepadPeer Function()? gamepadPeer,
   PadDevice? padDevice,
   BtInputDevice? btInput,
+  BluetoothTunnel? tunnel,
   LocalFileOpener? fileOpener,
 }) => ProviderScope(
   overrides: [
@@ -1384,6 +1396,7 @@ Widget app(
     localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),
     padDeviceProvider.overrideWithValue(padDevice ?? FakePadDevice()),
     if (btInput != null) btInputDeviceProvider.overrideWithValue(btInput),
+    if (tunnel != null) bluetoothTunnelProvider.overrideWithValue(tunnel),
     if (gamepadPeer != null)
       gamepadPeerFactoryProvider.overrideWithValue(gamepadPeer),
     if (admin != null) adminGatewayProvider.overrideWith((_) => admin),

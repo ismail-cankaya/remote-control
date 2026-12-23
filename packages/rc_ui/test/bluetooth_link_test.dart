@@ -1,27 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'fakes.dart';
-
-class _Tunnel implements BluetoothTunnel {
-  final opened = <String>[];
-  Object? error;
-  @override
-  Future<int> open(String address) async {
-    opened.add(address);
-    if (error case final e?) throw e;
-    return 5000 + opened.length;
-  }
-}
 
 const _bt = 'C0:FF:EE:00:00:01';
 const _down = RcUnreachableException('192.168.1.5', 47800, 'yok');
 
 void main() {
   late FakeGateway gateway;
-  late _Tunnel tunnel;
+  late FakeTunnel tunnel;
   late FakeStore store;
 
   ProviderContainer make({
@@ -62,7 +52,7 @@ void main() {
 
   setUp(() {
     gateway = FakeGateway()..up = false;
-    tunnel = _Tunnel();
+    tunnel = FakeTunnel();
   });
 
   test('ağ varken Bluetooth hiç denenmez', () async {
@@ -181,5 +171,119 @@ void main() {
     expect(a.bluetoothAddress, 'C0:FF:EE:00:00:02');
     expect(a.addresses, contains((host: '10.0.0.9', port: 47800)));
     expect(a.addresses.first, isNot((host: '10.0.0.9', port: 47800)));
+  });
+
+  const info = DeviceInfo(
+    deviceId: 'pc-9',
+    deviceName: 'OFIS',
+    platform: 'windows',
+    osVersion: 'Windows 11',
+    appVersion: '1.15.1',
+    bluetoothAddress: _bt,
+    lanAddress: (host: '10.0.0.9', port: 47801),
+  );
+
+  Future<void> pairOver(WidgetTester t, FakeStore into) async {
+    gateway = FakeGateway(
+      sas: FakeSasSession(
+        '042684',
+        result: agent('pc-9', name: 'OFIS', host: '127.0.0.1'),
+      ),
+    )..bluetoothSession = FakeAgentSession(info: info);
+    await t.pumpWidget(
+      app(
+        const DevicesScreen(),
+        store: into,
+        gateway: gateway,
+        tunnel: tunnel,
+        btInput: FakeBtInputDevice()
+          ..paired = const [BtHost(_bt, 'OFIS', computer: true)],
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('OFIS'));
+    await settle(t);
+    expect(find.byKey(const Key('host')), findsNothing);
+    await t.enterText(find.byKey(const Key('code')), '123456');
+    await t.tap(find.text('Bağlan'));
+    await settle(t);
+  }
+
+  Future<void> end(WidgetTester t) async {
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets(
+    'ilk eşleşme Bluetooth’tan: kod onayı kalır, Wi-Fi adresi yazılır',
+    (t) async {
+      final s = FakeStore();
+      await pairOver(t, s);
+      expect(gateway.sasCalls, ['127.0.0.1:5001/123456']);
+      expect(find.text('042 684'), findsOneWidget);
+      expect(s.agents, isEmpty, reason: 'onaydan önce kaydedilmez');
+      await t.tap(find.text('Kodlar aynı'));
+      await settle(t);
+      final a = s.agents.single;
+      expect(a.addresses, [(host: '10.0.0.9', port: 47801)]);
+      expect(a.bluetoothAddress, _bt);
+      await end(t);
+    },
+  );
+
+  testWidgets('Bluetooth’tan ulaşılamazsa ne yapılacağı yazar', (t) async {
+    tunnel.error = const RcUnreachableException('Bluetooth', 0, 'off');
+    await pairOver(t, FakeStore());
+    expect(
+      find.textContaining('Bluetooth’tan ulaşılamadı'.replaceAll('’', "'")),
+      findsOne,
+    );
+    expect(gateway.sasCalls, isEmpty);
+    await end(t);
+  });
+
+  testWidgets('Bluetooth’tayken durum yazar, Wi-Fi isteyenler soluktur', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(1200, 4000);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final all = caps();
+    gateway
+      ..openError = _down
+      ..bluetoothSession = FakeAgentSession(
+        capabilities: Capabilities(
+          states: {
+            ...all.states,
+            for (final c in [
+              Cap.fsRead,
+              Cap.screenView,
+              Cap.gamepadControl,
+              Cap.backupPhotos,
+            ])
+              c: CapabilityState.needsNetwork,
+          },
+          sessionActive: true,
+          bluetooth: true,
+        ),
+      );
+    final a = agent('pc-1')
+        .copyWith(platform: 'windows', bluetoothAddress: _bt);
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a),
+        store: FakeStore([a]),
+        gateway: gateway,
+        tunnel: tunnel,
+        btInput: FakeBtInputDevice(),
+      ),
+    );
+    await settle(t);
+    expect(find.textContaining('Bluetooth ile bağlı'), findsOne);
+    expect(find.text('Wi-Fi gerekir'), findsAtLeast(2));
+    await t.tap(find.text('Oyun kolu'));
+    await settle(t);
+    expect(find.text('Bluetooth ile kullan'), findsOne);
+    await end(t);
   });
 }

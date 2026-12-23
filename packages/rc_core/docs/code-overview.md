@@ -188,3 +188,4 @@
 | 2026-12-23 | 1.14.0 | `AutomationRule`, `Automations` |
 | 2026-12-23 | 1.14.2 | `AutomationEntry` |
 | 2026-12-23 | 1.15.0 | `PcControl.sendInput`, `input.send` yeteneği |
+| 2026-12-23 | 1.15.1 | `PairedAgent.bluetoothAddress`, `connectPaired(bluetoothPort)`, `CapabilityState.needsNetwork` |

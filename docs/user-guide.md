@@ -352,7 +352,16 @@ Bilgisayarın sayfasındaki **Fare ve klavye** bölümü telefonu dokunmatik yü
 
 > Samsung Galaxy A34 (Android 16) ve Windows 11 ile denendi. Bazı telefonlarda üretici bu Bluetooth özelliğini kapatır; o zaman sayfada "Bu telefon Bluetooth klavye olamıyor" yazar ve uygulama bunu açamaz.
 
-### Bilgisayarı ekleme (bir kez)
+### Wi-Fi yokken Bluetooth bağlantısı
+
+Bilgisayarda ve telefonda 1.15.1 ya da yenisi varsa ve ikisi Bluetooth'tan eşliyse, Wi-Fi'den ulaşılamayınca uygulama **kendiliğinden Bluetooth'tan** bağlanır. Bilgisayarın adının altında **Bluetooth ile bağlı** yazar. Wi-Fi gelince bir dakika içinde ona döner.
+
+- **Çalışanlar:** güç, ses, uygulamalar, işlemler, kısayollar, sunum, fare ve klavye. Uygulama simgeleri görünmez.
+- **Wi-Fi isteyenler:** ekran, dosyalar, fotoğraf yedekleme, bilgisayarın sesi. Soluk görünür ve "Wi-Fi gerekir" yazar.
+- **İlk eşleşme de Bluetooth'tan olabilir:** Windows'un Bluetooth ayarından telefonu eşleyin. Telefonda Cihazlar'da bilgisayara dokunup bilgisayardaki **Cihaz ekle** kodunu yazın ve iki ekrandaki sayıları karşılaştırın. Wi-Fi'de yeniden eşleşmek gerekmez.
+- **Kapatma:** bilgisayarda **Ayarlar → Erişim → Bluetooth'tan bağlantı**. Uygulamadaki eşleşme listesi ve izinler Bluetooth'ta da geçerlidir.
+
+### Yalnız Bluetooth klavye olarak ekleme (bir kez)
 
 1. Bilgisayar telefonla daha önce eşlendiyse eşlemeyi **iki tarafta da** silin.
 2. Telefonda **Cihazlar → + → Yalnız Bluetooth ile ekle**'yi açın, "Yakındaki cihazlar" iznini verin.
@@ -379,4 +388,4 @@ Sonraki açılışlarda bilgisayar Cihazlar listesindedir; seçince kendiliğind
 
 ### Güvenlik ve erişimi kaldırma
 
-Bu yol Remote Control'ün bilgisayardaki uygulamasından geçmez: uygulamanın izinleri, eşleşmiş cihaz listesi ve ekrandaki göstergesi burada **geçerli değildir**. Telefon gerçek bir klavye gibi davrandığından kilit ekranında da yazabilmesi beklenir. Erişimi kaldırmak için Windows'ta **Ayarlar → Bluetooth ve cihazlar → Cihazlar** listesinden telefonu, telefonun Bluetooth ayarından da bilgisayarı silin.
+Bluetooth klavye, fare ve kol Remote Control'ün bilgisayardaki uygulamasından geçmez: uygulamanın izinleri, eşleşmiş cihaz listesi ve ekrandaki göstergesi burada **geçerli değildir**. Telefon gerçek bir klavye gibi davrandığından kilit ekranında da yazabilmesi beklenir. Erişimi kaldırmak için Windows'ta **Ayarlar → Bluetooth ve cihazlar → Cihazlar** listesinden telefonu, telefonun Bluetooth ayarından da bilgisayarı silin.

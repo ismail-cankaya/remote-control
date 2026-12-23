@@ -7,7 +7,7 @@ Projenin gidişatı buradan takip edilir. Her adımda bu klasördeki ilgili dosy
 | Alan | Değer |
 |---|---|
 | Aktif faz | [1.4.1 – 1.14 sürümleri](phases/releases-1.4-to-1.14.md) — 👀 hepsi kodlandı ve paketlendi, gerçek cihaz denemesi açık; 1.4.1 `test`'te, sonrası onay bekliyor · Faz 14 — 🚧 Bluetooth klavye, fare ve kol (ADR-0041), kod ve bağımsız inceleme tamam, bilgisayarla deneme açık · Faz 15 — 🚧 Bluetooth ikinci bağlantı yolu (ADR-0042, 1.15.0 – 1.15.2) · Faz 13 — 🚧 Oyun kolu (ADR-0040), sürücü denemesi açık · Faz 12 — 👀 Bildirim yansıtma kodlandı, gerçek PC ve telefon denemesi açık · Faz 11 — 👀 Pano paylaşımı kodlandı, gerçek PC ve telefon denemesi açık · Faz 10 — 👀 Uygulamalar menüsü kodlandı, gerçek PC denemesi açık (`phase-10-apps-menu`) · Faz 9 — 👀 Arayüz yenileme gözden geçirmede, `test` dalında (Windows derlemesi ve demo açık) · Faz 8: kod merge edildi, iki PC ile demo (görev 11) açık |
-| Aktif branch | `feature/bluetooth-pairing-fix` (1.14.3; önceki sürümlerin dalları planda; Faz 14: `phase-14-bluetooth-input`; Faz 13: `phase-13-gamepad`; Faz 12: `phase-12-notification-mirroring`; Faz 11: `phase-11-clipboard-sharing`; Faz 10: `phase-10-apps-menu`; Faz 9: `release/1.0.0`) |
+| Aktif branch | `feature/bluetooth-transport` (1.15.x; önceki sürümlerin dalları planda; Faz 14: `phase-14-bluetooth-input`; Faz 13: `phase-13-gamepad`; Faz 12: `phase-12-notification-mirroring`; Faz 11: `phase-11-clipboard-sharing`; Faz 10: `phase-10-apps-menu`; Faz 9: `release/1.0.0`) |
 | Son güncelleme | 2026-12-23 |
 
 ## Faz Durumları

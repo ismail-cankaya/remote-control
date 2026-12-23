@@ -3248,4 +3248,29 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get pcAlertRuleSubtitle =>
       'Bilgisayardaki kurallardan biri bir şey yapınca';
+
+  @override
+  String get capNeedsNetwork => 'Wi-Fi gerekir';
+
+  @override
+  String get presenceBluetoothConnected => 'Bluetooth ile bağlı';
+
+  @override
+  String get allowBluetooth => 'Bluetooth\'tan bağlantı';
+
+  @override
+  String get allowBluetoothHint =>
+      'Ağ yokken eşleşmiş telefonlar Bluetooth\'tan bağlanabilir. Ekran, dosyalar ve ses yine Wi-Fi ister.';
+
+  @override
+  String get btPairHint =>
+      'Bluetooth\'tan eşleşilecek. Bilgisayarda Uzaktan Kontrol\'ü açıp Cihaz ekle\'deki kodu yazın. Wi-Fi\'de yeniden eşleşmek gerekmez.';
+
+  @override
+  String get btTunnelFailed =>
+      'Bluetooth\'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol 1.15.1 ya da yenisi kurulu olmalı ve Bluetooth açık olmalı.';
+
+  @override
+  String get btPadOnly =>
+      'Bluetooth\'tayken oyun kolu, telefonun Bluetooth kolu olarak çalışır.';
 }

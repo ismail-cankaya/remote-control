@@ -6,6 +6,7 @@ import 'package:rc_core/rc_core.dart';
 
 import 'agent_session.dart';
 import 'app_prefs.dart';
+import 'bluetooth_link.dart';
 import 'panel_providers.dart';
 import 'poll.dart';
 import 'reconnect.dart';
@@ -149,7 +150,10 @@ class AppIconsNotifier extends Notifier<Map<String, Uint8List?>> {
   }
 
   void _start() {
-    if (_busy) return;
+    // Bluetooth yavaştır: simgeler istenmez, harfli kutu kalır (ADR-0042 §7).
+    if (_busy || ref.read(linkPathProvider(deviceId)) == LinkPath.bluetooth) {
+      return;
+    }
     _busy = true;
     scheduleMicrotask(_pump);
   }

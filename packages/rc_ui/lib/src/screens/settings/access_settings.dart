@@ -211,6 +211,15 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
                     ? null
                     : (v) => _save((gw) => gw.setAllowClipboard(v)),
               ),
+            if (s.allowBluetooth case final allow?)
+              SwitchRow(
+                title: l10n.allowBluetooth,
+                subtitle: l10n.allowBluetoothHint,
+                value: allow,
+                onChanged: _saving
+                    ? null
+                    : (v) => _save((gw) => gw.setAllowBluetooth(v)),
+              ),
             if (s.allowAudio case final allow?)
               SwitchRow(
                 title: l10n.allowAudio,
