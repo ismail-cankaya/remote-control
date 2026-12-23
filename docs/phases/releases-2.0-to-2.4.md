@@ -1,8 +1,15 @@
 # 2.0 – 2.4 sürüm planı
 
-Kullanıcının 2026-12-23'te seçtiği beş özelliğin planı. Kararlı taban `release/1.15.3`'tür. Her 2.x kendi dalındadır. 2.0 ve 2.1 aynı anda, ayrı oturumlarda ve ayrı çalışma klasörlerinde yapılır (kullanıcının kararı); 2.2 ve sonrası bir öncekinin üstünde sırayla gider. `test` ve `main`'e almak için her sürümde ayrıca sorulur.
+Kullanıcının 2026-12-23'te seçtiği beş özelliğin planı. Kararlı taban `release/1.15.3`'tür. Her 2.x kendi dalındadır ve kararlı sürümden açılır. `test` ve `main`'e almak için her sürümde ayrıca sorulur.
 
 Bu dosya ilerlemenin tek kaynağıdır: yarıda kalan iş buradan sürdürülür.
+
+## Paralel çalışma
+Beş sürüm aynı anda, ayrı dallarda ve ayrı çalışma klasörlerinde geliştirilir (kullanıcının 2026-12-23 kararı).
+
+- **Birleştirme sırası:** 2.0 → 2.1 → 2.2 → 2.3 → 2.4. Bir dal, önceki sürüm bitince onu alır ve bütün testleri yeniden çalıştırır.
+- **Sürüm numarası ve kurulum paketi** ancak bu birleştirmeden sonra yapılır.
+- Protokolde, `rc_core`'da ve arayüz metinlerinde her sürüm yalnız kendi eklerini yapar; ortak kodu yeniden düzenlemez.
 
 ## Senden beklenenler
 
@@ -45,12 +52,12 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 |---|---|---|---|
 | 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | 🚧 ayrı oturumda |
 | 2.1.0 | Ana ekran kısayolları | `feature/home-screen-controls` | ⏳ |
-| 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | ⏳ |
+| 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | 🚧 |
 | 2.3.0 | Gelen arama | `feature/incoming-calls` | ⏳ |
 | 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/phone-as-webcam` | ⏳ |
 | 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | ⏳ |
 
-Sıra değiştirilmedi. 2.0 yalnız var olan dosya katmanını genişletir ve yeni izin istemez; kamera en büyük iş olduğu için sonda durur.
+Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişletir ve yeni izin istemez; kamera en büyük iş olduğu için sonda durur.
 
 ---
 
