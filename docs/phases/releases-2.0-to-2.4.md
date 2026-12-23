@@ -54,8 +54,8 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 2.1.0 | Ana ekran kısayolları | `feature/2.1-home-screen-controls` | 👀 kodlandı, cihaz denemesi açık |
 | 2.2.0 | Çalan medya kartı | `feature/2.2-now-playing-card` | 👀 kodlandı, cihaz denemesi açık |
 | 2.3.0 | Gelen arama | `feature/2.3-incoming-calls` | 👀 kodlandı, cihaz denemesi açık |
-| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | ⏳ |
-| 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | ⏳ |
+| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | 👀 kodlandı, 2.4.1 paketinde |
+| 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | 👀 kodlandı, cihaz denemesi açık |
 
 Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişletir ve yeni izin istemez; kamera en büyük iş olduğu için sonda durur.
 
@@ -189,9 +189,10 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-searc
 - [x] 2.4.0: PC'de kamera ekranı ve ayarlar
 - [x] 2.4.1: sanal kamera ve görüntü aktarımı (yerel testle; gerçek kurulumda denenmedi)
 - [x] 2.4.1: kurulum betiğinde kayıt ve kaldırma, belgeler
-- [ ] 2.3 birleşince: sürüm numarası, kurulum paketi, gerçek cihaz denemesi
+- [x] 2.3 (2.0, 2.1 ve 2.2 ile birlikte) alındı, bütün testler geçti, sürüm 2.4.1+61, Windows kurulumu ve imzalı APK hazır
+- [ ] Gerçek cihaz ve kurulum denemesi
 
-**Dal:** `feature/2.4-phone-as-webcam`, `release/1.15.3` üzerinden.
+**Dal:** `feature/2.4-phone-as-webcam`; 2.3.0'ı içerir.
 
 **Denenecekler:** testlerde izin yok, bağlantı kopması, kamera başka uygulamada. Cihazda: 10 dakika kesintisiz görüntü, gecikme, bir görüntülü görüşme uygulaması.
 
