@@ -35,6 +35,7 @@ final _full = AppPrefs(
   deviceQuality: {'pc-1': ScreenQuality.low},
   startFullscreen: true,
   showStats: false,
+  showKeysBar: false,
   touchMode: TouchMode.touchpad,
   sideMenuOpen: false,
   padLayouts: [

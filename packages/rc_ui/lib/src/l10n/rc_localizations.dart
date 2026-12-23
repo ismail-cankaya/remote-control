@@ -2029,6 +2029,18 @@ abstract class RcLocalizations {
   /// **'Tam ekrandan çık'**
   String get screenExitFullscreen;
 
+  /// Ekran görünümü: alttaki Ctrl, Esc, F1 çubuğunu gizler
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayol tuşlarını gizle'**
+  String get screenKeysHide;
+
+  /// Ekran görünümü: alttaki Ctrl, Esc, F1 çubuğunu gösterir
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayol tuşlarını göster'**
+  String get screenKeysShow;
+
   /// Tam ekranda üst çubuğu açan küçük düğme
   ///
   /// In tr, this message translates to:
@@ -2760,6 +2772,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Tam ekran başlat'**
   String get startFullscreenTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayol tuşlarını göster'**
+  String get showKeysTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar ekranının altındaki Ctrl, Esc, F1 gibi tuşlar'**
+  String get showKeysSubtitle;
 
   /// Ayarlar - Ekran ve kontrol
   ///

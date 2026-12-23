@@ -121,6 +121,15 @@ void main() {
     expect(prefs.last.askOnMobileData, isFalse);
   });
 
+  testWidgets('Ekran ve kontrol: kısayol tuşları yalnız telefonda', (t) async {
+    await open(t, SettingsSection.screen);
+    expect(find.text('Kısayol tuşlarını göster'), findsNothing);
+    await open(t, SettingsSection.screen, platform: 'android');
+    await t.tap(find.text('Kısayol tuşlarını göster'));
+    await settle(t);
+    expect(prefs.last.showKeysBar, isFalse);
+  });
+
   test('kullanılabilir adresler', () {
     expect(
       usableAddresses([

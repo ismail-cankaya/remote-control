@@ -27,10 +27,16 @@ class ScreenTopBar extends StatelessWidget {
     this.onLock,
     this.onSas,
     this.showStats = true,
+    this.keysBar,
+    this.onKeysBar,
   });
 
   /// Kare hızı ve gecikme yazısı.
   final bool showStats;
+
+  /// Kısayol tuşları çubuğu görünüyor mu; null: bu hedefte çubuk yok.
+  final bool? keysBar;
+  final VoidCallback? onKeysBar;
 
   /// Masaüstünden Windows PC kontrolü: dokunmatik ve yazılım klavyesi düğmeleri yerine
   /// yakalama, kilitleme ve Ctrl+Alt+Del.
@@ -63,6 +69,16 @@ class ScreenTopBar extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
+              // Başta ve yazılı: dar ekranda kaydırmadan görünsün, menünün X'iyle karışmasın.
+              if (fullscreen)
+                TextButton.icon(
+                  onPressed: onFullscreen,
+                  icon: Icon(Icons.fullscreen_exit, color: c.onHero),
+                  label: Text(
+                    l10n.screenExitFullscreen,
+                    style: TextStyle(color: c.onHero),
+                  ),
+                ),
               if (monitors.length > 1)
                 PopupMenuButton<int>(
                   tooltip: l10n.screenMonitor,
@@ -151,15 +167,22 @@ class ScreenTopBar extends StatelessWidget {
                   icon: const Icon(Icons.keyboard),
                   onPressed: onKeyboard,
                 ),
-              IconButton(
-                tooltip: fullscreen
-                    ? l10n.screenExitFullscreen
-                    : l10n.screenFullscreen,
-                icon: Icon(
-                  fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+              if (keysBar case final shown?)
+                IconButton(
+                  tooltip: shown ? l10n.screenKeysHide : l10n.screenKeysShow,
+                  isSelected: shown,
+                  icon: Icon(
+                    shown ? Icons.keyboard_alt : Icons.keyboard_alt_outlined,
+                    color: c.onHero,
+                  ),
+                  onPressed: onKeysBar,
                 ),
-                onPressed: onFullscreen,
-              ),
+              if (!fullscreen)
+                IconButton(
+                  tooltip: l10n.screenFullscreen,
+                  icon: const Icon(Icons.fullscreen),
+                  onPressed: onFullscreen,
+                ),
               if (showStats) StatsOverlay(stats: st.stats, color: c.onHero),
               const SizedBox(width: 8),
               TextButton.icon(

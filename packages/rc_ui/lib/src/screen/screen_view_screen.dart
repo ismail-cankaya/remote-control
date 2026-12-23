@@ -561,6 +561,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     final showStats = ref.watch(appPrefsProvider.select((p) => p.showStats));
     final method = st.elevation?.method ?? ElevationMethod.password;
     final pc = _shell != null && !android;
+    final hasKeysBar = !android && !pc;
+    final keysBar = ref.watch(appPrefsProvider.select((p) => p.showKeysBar));
+    ref.listen(appPrefsProvider.select((p) => p.showKeysBar), (_, shown) {
+      // Çubuk gidince kilitli Ctrl/Alt/Shift/Win'i bırakacak yer kalmaz.
+      if (!shown) _mods.releaseAll();
+    });
     final topBar = ScreenTopBar(
       pc: pc,
       captured: _captured,
@@ -586,6 +592,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         SystemChannels.textInput.invokeMethod<void>('TextInput.show');
       },
       showStats: showStats,
+      keysBar: hasKeysBar ? keysBar : null,
+      onKeysBar: () => ref
+          .read(appPrefsProvider.notifier)
+          .changeQuietly((p) => p.copyWith(showKeysBar: !p.showKeysBar)),
       onMonitor: (m) => _n.configure(monitor: m),
       onQuality: (q) => _n.configure(quality: q),
       onStop: _stop,
@@ -593,8 +603,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       onFullscreen: () => _setFull(!_full),
     );
     return PopScope(
+      // Tam ekranda geri yalnız tam ekrandan çıkar; yayını sonraki geri kapatır.
+      canPop: !_full,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop && !_popped) {
+        if (!didPop) {
+          if (_full) _setFull(false);
+        } else if (!_popped) {
           _popped = true;
           _stop();
         }
@@ -664,7 +678,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   ],
                 ),
               ),
-              if (!android && !pc) SpecialKeysBar(mods: _mods),
+              if (hasKeysBar && keysBar) SpecialKeysBar(mods: _mods),
               // Görünmez yazılım klavyesi alanı.
               SizedBox(
                 height: 1,

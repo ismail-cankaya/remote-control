@@ -304,13 +304,13 @@ void main() {
       await start(t);
       await t.tap(find.byTooltip('Tam ekran'));
       await settle(t);
-      expect(find.byTooltip('Tam ekrandan çık'), findsNothing);
+      expect(find.text('Tam ekrandan çık'), findsNothing);
       session.screenEventsCtl.add(const ScreenDesktopChanged(true));
       await settle(t);
-      expect(find.byTooltip('Tam ekrandan çık'), findsOneWidget);
+      expect(find.text('Tam ekrandan çık'), findsOneWidget);
       session.screenEventsCtl.add(const ScreenDesktopChanged(false));
       await settle(t);
-      expect(find.byTooltip('Tam ekrandan çık'), findsNothing);
+      expect(find.text('Tam ekrandan çık'), findsNothing);
     });
 
     testWidgets('tam ekranda bağlantı kopunca çubuk açık', (t) async {
@@ -320,7 +320,7 @@ void main() {
       session.drop();
       await t.pump();
       await t.pump();
-      expect(find.byTooltip('Tam ekrandan çık'), findsOneWidget);
+      expect(find.text('Tam ekrandan çık'), findsOneWidget);
       expect(find.text('Durdur'), findsOneWidget);
     });
 
@@ -426,7 +426,7 @@ void main() {
       expect(bar, findsNothing);
       await g.moveTo(const Offset(500, 0));
       await settle(t);
-      await t.tap(find.byTooltip('Tam ekrandan çık'));
+      await t.tap(find.text('Tam ekrandan çık'));
       await settle(t);
       expect(shell.calls, contains('fullscreen:false'));
       expect(bar, findsOneWidget);

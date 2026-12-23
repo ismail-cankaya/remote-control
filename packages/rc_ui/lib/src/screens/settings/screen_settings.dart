@@ -53,7 +53,7 @@ class ScreenSettings extends ConsumerWidget {
         SettingsGroup(
           title: l10n.controlSection,
           children: [
-            if (phone)
+            if (phone) ...[
               ChoiceRow<TouchMode>(
                 title: l10n.touchModeTitle,
                 subtitle: l10n.touchModeSubtitle,
@@ -64,8 +64,15 @@ class ScreenSettings extends ConsumerWidget {
                 value: p.touchMode,
                 onChanged: (v) =>
                     savePref(context, ref, (p) => p.copyWith(touchMode: v)),
-              )
-            else
+              ),
+              SwitchRow(
+                title: l10n.showKeysTitle,
+                subtitle: l10n.showKeysSubtitle,
+                value: p.showKeysBar,
+                onChanged: (v) =>
+                    savePref(context, ref, (p) => p.copyWith(showKeysBar: v)),
+              ),
+            ] else
               ValueRow(
                 title: l10n.releaseKeyTitle,
                 subtitle: l10n.releaseKeySubtitle,
