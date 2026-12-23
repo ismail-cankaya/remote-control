@@ -66,6 +66,21 @@ void main() {
   TransfersNotifier n() => c.read(transfersProvider.notifier);
   TransferItem item(int id) =>
       c.read(transfersProvider).firstWhere((t) => t.id == id);
+
+  /// Kuyruğun disk işi bitip [ready] sağlanana kadar bekler; yüklü bilgisayarda
+  /// sabit süre yetmez. Sağlanmazsa testin kendi beklentisi hatayı gösterir.
+  Future<void> until(bool Function() ready) async {
+    final limit = Stopwatch()..start();
+    while (!ready() && limit.elapsed < const Duration(seconds: 10)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+
+  Future<void> handles(int count) => until(() => gw.handles.length >= count);
+  Future<void> status(int id, TransferStatus s) =>
+      until(() => item(id).status == s);
+
+  /// Bir şeyin *olmadığını* sınamadan önceki kısa bekleme.
   Future<void> flush() =>
       Future<void>.delayed(const Duration(milliseconds: 40));
   Future<int> start({bool showHidden = false}) async {
@@ -75,7 +90,13 @@ void main() {
       'Foto',
       showHidden: showHidden,
     );
-    await flush();
+    // Dosya istendi ya da iş başlamadan durdu.
+    await until(
+      () =>
+          gw.handles.isNotEmpty ||
+          item(id).status == TransferStatus.failed ||
+          item(id).status == TransferStatus.paused,
+    );
     return id;
   }
 
@@ -88,15 +109,15 @@ void main() {
     expect(item(id).folder!.files, hasLength(3));
     expect(item(id).folder!.skipped, 2);
     gw.handles.last.finish(ok);
-    await flush();
+    await handles(2);
     expect(gw.handles.last.remotePath, r'C:\Foto\2026\b.jpg');
     gw.handles.last.emit(20, 50);
-    await flush();
+    await until(() => item(id).transferred == 120);
     expect(item(id).transferred, 120);
     gw.handles.last.finish(ok);
-    await flush();
+    await handles(3);
     gw.handles.last.finish(ok);
-    await flush();
+    await status(id, TransferStatus.done);
     expect(item(id).status, TransferStatus.done);
     expect(item(id).transferred, 150);
     expect(item(id).savedPath, 'İndirilenler/Foto');
@@ -118,16 +139,16 @@ void main() {
   test('duraklatınca aynı dosyanın kalanından sürer', () async {
     final id = await start();
     gw.handles.last.finish(ok);
-    await flush();
+    await handles(2);
     final h = gw.handles.last..currentEtag = '"e"';
     h.local.writeAsStringSync('yarım');
     h.emit(5, 50);
-    await flush();
+    await until(() => item(id).transferred == 105);
     n().cancel(id);
-    await flush();
+    await status(id, TransferStatus.paused);
     expect(item(id).status, TransferStatus.paused);
     n().resume(id);
-    await flush();
+    await handles(3);
     expect(gw.handles, hasLength(3));
     expect(gw.handles.last.remotePath, h.remotePath);
     expect(gw.handles.last.local.path, h.local.path);
@@ -137,24 +158,24 @@ void main() {
   test('kopunca kendiliğinden sürer; ilerledikten sonra yine', () async {
     final id = await start();
     gw.handles.last.fail(const RcConnectionClosedException());
-    await flush();
+    await handles(2);
     expect(gw.handles, hasLength(2));
     expect(item(id).status, TransferStatus.running);
     gw.handles.last.finish(ok);
-    await flush();
+    await handles(3);
     gw.handles.last.fail(const RcConnectionClosedException());
-    await flush();
+    await handles(4);
     expect(item(id).status, TransferStatus.running);
     // İlerlemeden ikinci kez koparsa kullanıcı beklenir.
     gw.handles.last.fail(const RcConnectionClosedException());
-    await flush();
+    await status(id, TransferStatus.paused);
     expect(item(id).status, TransferStatus.paused);
   });
 
   test('arada silinen dosya atlanır, kalan sürer', () async {
     final id = await start();
     gw.handles.last.fail(const RcRemoteException('not_found', 'yok'));
-    await flush();
+    await handles(2);
     expect(gw.handles.last.remotePath, r'C:\Foto\2026\b.jpg');
     expect(item(id).folder!.skipped, 3);
   });
@@ -162,7 +183,7 @@ void main() {
   test('kilitli dosya (eski ajan: internal) atlanır', () async {
     final id = await start();
     gw.handles.last.fail(const RcRemoteException('internal', 'x'));
-    await flush();
+    await handles(2);
     expect(gw.handles.last.remotePath, r'C:\Foto\2026\b.jpg');
     expect(item(id).status, TransferStatus.running);
   });
@@ -171,12 +192,12 @@ void main() {
     final id = await start();
     session.fsErrors[r'C:\Foto'] = const RcRemoteException('not_found', 'yok');
     gw.handles.last.fail(const RcRemoteException('not_found', 'yok'));
-    await flush();
+    await status(id, TransferStatus.failed);
     expect(item(id).status, TransferStatus.failed);
     expect(item(id).folder!.next, 0);
     session.fsErrors.remove(r'C:\Foto');
     n().resume(id);
-    await flush();
+    await handles(2);
     expect(gw.handles.last.remotePath, r'C:\Foto\a.jpg');
   });
 
@@ -185,11 +206,11 @@ void main() {
     final id = await start();
     n().cancel(id);
     gw.handles.last.finish(ok); // son bayt gelmişti: iptal etkisiz
-    await flush();
+    await status(id, TransferStatus.paused);
     expect(item(id).status, TransferStatus.paused);
     expect(gw.handles, hasLength(1));
     n().resume(id);
-    await flush();
+    await handles(2);
     expect(gw.handles.last.remotePath, r'C:\Foto\2026\b.jpg');
   });
 
@@ -212,11 +233,11 @@ void main() {
     final id = await start();
     sink.finishError = const FileSystemException('disk dolu');
     gw.handles.last.finish(ok);
-    await flush();
+    await status(id, TransferStatus.failed);
     expect(item(id).status, TransferStatus.failed);
     sink.finishError = null;
     n().resume(id);
-    await flush();
+    await handles(2);
     expect(gw.handles.last.remotePath, r'C:\Foto\a.jpg');
   });
 
