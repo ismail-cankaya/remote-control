@@ -1078,6 +1078,9 @@ class FakeVirtualCamera implements VirtualCamera {
   FakeVirtualCamera({this.supported = true, this.installed = true});
   bool supported, installed;
   Object? startError;
+
+  /// Doluysa kapanış bunu bekler.
+  Completer<void>? stopGate;
   final calls = <String>[];
 
   @override
@@ -1090,7 +1093,10 @@ class FakeVirtualCamera implements VirtualCamera {
   }
 
   @override
-  Future<void> stop(String trackId) async => calls.add('stop:$trackId');
+  Future<void> stop(String trackId) async {
+    calls.add('stop:$trackId');
+    await stopGate?.future;
+  }
 }
 
 /// Sahte kol eşi: bağlandı der, gönderilen durumları saklar.

@@ -166,7 +166,7 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 
 - **`cameraSessionProvider(deviceId)`** (`camera/camera_session.dart`): görüntüyü başlatır, ayarlar, durdurur; `CameraViewState` (`idle`, `connecting`, `live`, `stopped`, `error`). Yetenek `available` olmadan başlamaz: kamerayı telefon açar.
 - **`CameraPage`** (`screens/device/camera_page.dart`): görüntü, ön/arka, çözünürlük, döndürme; kamera kapalıyken telefonda yapılacak adımlar.
-- **`VirtualCamera`** (`camera/virtual_camera.dart`): `virtualCameraProvider` yalnız Windows uygulamasında doludur. `AppPrefs.cameraEverywhere` (varsayılan kapalı) açıkken oturum canlı olunca görüntü izi sanal kameraya verilir; bağlantı kapanmadan önce bırakılır. Açılamaması uygulamadaki görüntüyü etkilemez (`SharedCamera`).
+- **`VirtualCamera`** (`camera/virtual_camera.dart`): `virtualCameraProvider` yalnız Windows uygulamasında doludur. `AppPrefs.cameraEverywhere` (varsayılan kapalı) açıkken oturum canlı olunca görüntü izi sanal kameraya verilir; bağlantı kapanmadan önce bırakılır. Açılamaması uygulamadaki görüntüyü etkilemez (`SharedCamera`). Aynı anda tek telefon gösterilir: ikincisi öncekinin yerini alır, kapanınca geri verir.
 
 ## Değişiklik Geçmişi
 

@@ -68,6 +68,21 @@ class CameraViewState {
   );
 }
 
+/// Sanal kamerada görüntüsü olan telefon; aynı anda tek telefon gösterilir.
+class _SharedOwner extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void take(String deviceId) => state = deviceId;
+  void release(String deviceId) {
+    if (ref.mounted && state == deviceId) state = null;
+  }
+}
+
+final _sharedOwnerProvider = NotifierProvider<_SharedOwner, String?>(
+  _SharedOwner.new,
+);
+
 /// Bir telefonun kamera görüntüsü. Görüntü sürerken başka sayfaya geçilse de yaşar (sanal
 /// kamera kesilmesin); kapanınca telefondaki kamera da kapanır. Bağlantı kopunca yeniden
 /// başlatılmaz: kamerayı yalnız telefondaki kullanıcı açar (ADR-0061).
@@ -91,6 +106,10 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
   /// Sanal kamerada gösterilen iz.
   String? _sharedTrack;
   VirtualCamera? _virtual;
+  _SharedOwner? _owner;
+
+  /// Yerini başka telefon aldı; o kapanınca bu yeniden gösterilir.
+  var _replaced = false;
 
   @override
   CameraViewState build() {
@@ -104,6 +123,17 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
       appPrefsProvider.select((p) => p.cameraEverywhere),
       (_, on) => unawaited(on ? _share() : _unshare()),
     );
+    ref.listen(_sharedOwnerProvider, (_, owner) {
+      if (owner == null) {
+        if (_replaced && ref.read(appPrefsProvider).cameraEverywhere) {
+          unawaited(_share());
+        }
+      } else if (owner != deviceId && _sharedTrack != null) {
+        _sharedTrack = null;
+        _replaced = true;
+        state = state.copyWith(shared: SharedCamera.off);
+      }
+    });
     ref.onDispose(() => unawaited(_teardown(remote: true)));
     return const CameraViewState();
   }
@@ -178,6 +208,9 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
     }
     _virtual = camera;
     _sharedTrack = track;
+    _replaced = false;
+    final owner = ref.read(_sharedOwnerProvider.notifier);
+    _owner = owner;
     bool stale() => !ref.mounted || _sharedTrack != track;
     state = state.copyWith(shared: SharedCamera.starting);
     try {
@@ -188,6 +221,7 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
         state = state.copyWith(shared: SharedCamera.off);
         return;
       }
+      owner.take(deviceId);
       await camera.start(track);
       if (!stale()) state = state.copyWith(shared: SharedCamera.on);
     } catch (e) {
@@ -198,12 +232,14 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
             ? SharedCamera.denied
             : SharedCamera.failed,
       );
+      owner.release(deviceId);
     }
   }
 
   Future<void> _unshare() async {
     final track = _sharedTrack;
     _sharedTrack = null;
+    _replaced = false;
     if (ref.mounted && state.shared != SharedCamera.off) {
       state = state.copyWith(shared: SharedCamera.off);
     }
@@ -211,6 +247,8 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
     try {
       await _virtual?.stop(track);
     } catch (_) {} // kamera zaten kapanmış olabilir
+    // Bu arada yeniden gösterilmeye başladıysa sahipliği sürer.
+    if (_sharedTrack == null) _owner?.release(deviceId);
   }
 
   void _onEvent(CameraEvent e) {
@@ -253,6 +291,9 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
     _noVideo?.cancel();
     final peer = _peer;
     final session = _session;
+    // Kapanış sürerken yeniden başlatılırsa yenisininki kapatılmasın.
+    final hold = _hold;
+    _hold = null;
     _peer = null;
     _session = null;
     for (final s in _subs) {
@@ -267,8 +308,7 @@ class CameraSessionNotifier extends Notifier<CameraViewState> {
       // zaten kapanmış olabilir
     }
     await peer?.close();
-    _hold?.close();
-    _hold = null;
+    hold?.close();
   }
 }
 

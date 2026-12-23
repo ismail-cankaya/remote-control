@@ -30,6 +30,7 @@ void main() {
     FakeGateway gw, {
     DeviceSection section = DeviceSection.camera,
     VirtualCamera? virtual,
+    List<PairedAgent> others = const [],
     AppPrefs prefs = const AppPrefs(clipboardOff: {'tel'}),
   }) async {
     t.view.physicalSize = const Size(1300, 1600);
@@ -42,7 +43,7 @@ void main() {
           thisDevice: SizedBox(),
           settings: SettingsPage(wide: true),
         ),
-        store: FakeStore([phone]),
+        store: FakeStore([phone, ...others]),
         gateway: gw,
         prefs: prefs,
         virtualCamera: virtual,
@@ -236,6 +237,67 @@ void main() {
     expect(cam.calls, ['start:camera-iz']);
     expect(find.textContaining('Gizlilik ve güvenlik'), findsOneWidget);
     expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+  });
+
+  testWidgets('kapanış sürerken yeniden başlatma bağlantıyı açık bırakmaz', (
+    t,
+  ) async {
+    final cam = FakeVirtualCamera()..stopGate = Completer();
+    final s = session(CapabilityState.available);
+    final c = await open(
+      t,
+      FakeGateway(sessions: [s]),
+      virtual: cam,
+      prefs: const AppPrefs(clipboardOff: {'tel'}, cameraEverywhere: true),
+    );
+    final n = c.read(cameraSessionProvider('tel').notifier);
+    unawaited(n.stop());
+    unawaited(n.start());
+    await settle(t);
+    cam.stopGate!.complete();
+    cam.stopGate = null;
+    await settle(t);
+    c.read(navProvider.notifier).closeDevice();
+    await settle(t);
+    await t.pump(const Duration(seconds: 2));
+    expect(s.closed, isFalse, reason: 'yeni görüntü bağlantıyı tutar');
+    unawaited(n.stop());
+    await settle(t);
+    await t.pump(const Duration(seconds: 2));
+    expect(s.closed, isTrue);
+  });
+
+  testWidgets('ikinci telefon sanal kamerayı alır; kapanınca geri verir', (
+    t,
+  ) async {
+    final cam = FakeVirtualCamera();
+    final c = await open(
+      t,
+      FakeGateway(
+        sessions: [
+          session(CapabilityState.available),
+          session(CapabilityState.available),
+        ],
+      ),
+      virtual: cam,
+      others: [agent('tel2', name: 'Pixel').copyWith(platform: 'android')],
+      prefs: const AppPrefs(
+        clipboardOff: {'tel', 'tel2'},
+        cameraEverywhere: true,
+      ),
+    );
+    peer.videoTrackId = 'iz-1';
+    SharedCamera shared(String id) => c.read(cameraSessionProvider(id)).shared;
+    expect(shared('tel'), SharedCamera.on);
+    final second = c.read(cameraSessionProvider('tel2').notifier);
+    unawaited(second.start());
+    await settle(t);
+    expect(shared('tel2'), SharedCamera.on);
+    expect(shared('tel'), SharedCamera.off);
+    unawaited(second.stop());
+    await settle(t);
+    expect(shared('tel'), SharedCamera.on);
+    expect(cam.calls.last, 'start:iz-1');
   });
 
   testWidgets('Windows 10 ve eksik kurulumda anahtar pasif', (t) async {
