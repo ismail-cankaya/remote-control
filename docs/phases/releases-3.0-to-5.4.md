@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0, 3.1.0 (`release/3`)
-- **Sıradaki:** 3.2.0, dal `feature/3.2-remote-device-settings`
+- **Biten:** 3.0.0, 3.1.0, 3.2.0 (`release/3`)
+- **Sıradaki:** 3.3.0, dal `feature/3.3-screen-last-frame`
 
 ## Çalışma kuralları
 
@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|
 | 3.0 | Yönetici Modu, veritabanı, günlük kaydı | `feature/3.0-admin-elevation` | 66 | 0063, 0064 | 👀 |
 | 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | 👀 |
-| 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | ⬜ |
+| 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | 👀 |
 | 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | ⬜ |
 | 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | ⬜ |
 | 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | ⬜ |
@@ -76,3 +76,23 @@ Testler, bütün kayıtların süresi dolunca zincirin sıfırdan başladığın
 ### Elle denenecekler
 - [ ] Telefonda ve bilgisayarda günlük sayfası; tarih, cihaz ve sonuç süzgeci
 - [ ] Hizmet durdurulup `data.db` silindikten sonra telefondaki uyarı
+
+## 3.2.0 — Uzaktan cihaz ayarları ve sıkı mod
+
+- [x] **1.** `admin.*` metotlarının izinli bölümü dış kanalda; bilgisayara özel ayarlar `pc_only`
+- [x] **2.** Sıkı mod: metotlar, dosya ve ses yolları, süren işlerin kesilmesi
+- [x] **3.** Cihaz ayarlarında "Bilgisayarın ayarları"; değişiklik olayları iki tarafta
+- [x] **4.** Protokol, ADR-0065, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 17, `rc_ui` 734, masaüstü 29, mobil 36. Kotlin tarafı değişmedi, testleri çalıştırılmadı.
+
+- Test sıkı modu her metotla dener: serbest listede olmayan hiçbir metot parolasız çalışmıyor.
+- Sıkı mod yalnız bilgisayardan değişir (planda belirtilmemişti; güvenli olan seçildi).
+- Kapanan bağlantıya geç gelen olayın verdiği hata düzeltildi.
+
+### Elle denenecekler
+- [ ] İki yönetici aynı anda ayar değiştirirken iki ekranın da güncellenmesi
+- [ ] Telefonun kendi eşleşmesini kaldırması
+- [ ] Sıkı modda her bölüm; canlı ekran, ses ve dosya aktarımı sürerken sürenin dolması
+- [ ] Bluetooth ile bağlıyken Bluetooth iznini kapatma

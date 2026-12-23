@@ -52,7 +52,7 @@ func (f *fakeGamepad) ConnClosed(o gamepad.Owner) {
 	defer f.mu.Unlock()
 	delete(f.owners, o)
 }
-func (f *fakeGamepad) RevokeClient(id string) {
+func (f *fakeGamepad) RevokeClient(id, reason string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	for o := range f.owners {

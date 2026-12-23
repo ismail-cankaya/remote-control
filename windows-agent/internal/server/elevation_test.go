@@ -58,7 +58,7 @@ func TestPoliciesMatchHandlers(t *testing.T) {
 			t.Errorf("%s yerel listede ama karşılığı yok", m)
 		}
 	}
-	for _, m := range []string{"admin.settings.set", "admin.pairing.start", "elevation.grant", "fs.format"} {
+	for _, m := range []string{"admin.pairing.decide", "admin.pairing.start", "elevation.grant", "fs.format"} {
 		if got := errorOf(t, c.call(m, map[string]any{})).Code; got != protocol.CodeUnknownMethod {
 			t.Errorf("uzaktan %s → %s", m, got)
 		}

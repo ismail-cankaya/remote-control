@@ -50,6 +50,9 @@ type Config struct {
 	// AllowBluetooth: eşleşmiş kumandalar ağ yokken Bluetooth'tan bağlanabilir (ADR-0042).
 	// Varsayılan açık; yalnız PC'den değişir.
 	AllowBluetooth bool `json:"allowBluetooth"`
+	// StrictMode: uzaktan yapılan her işlem Yönetici Modu ister (ADR-0065). Varsayılan kapalı;
+	// yalnız PC'den değişir.
+	StrictMode bool `json:"strictMode"`
 	// SasPolicyTouched: SoftwareSASGeneration ilkesindeki biti ajan açtı (geri alınacak).
 	SasPolicyTouched bool `json:"sasPolicyTouched"`
 }
@@ -96,6 +99,7 @@ type Settings struct {
 	clip   bool
 	audio  bool
 	bt     bool
+	strict bool
 	idle   int
 }
 
@@ -106,7 +110,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth, idle: c.ElevationIdleMinutes}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth, strict: c.StrictMode, idle: c.ElevationIdleMinutes}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -196,6 +200,12 @@ func (s *Settings) AllowBluetooth() bool { return s.boolean(&s.bt) }
 func (s *Settings) SetAllowBluetooth(v bool) error {
 	return s.setBoolean("allowBluetooth", &s.bt, v)
 }
+
+// StrictMode, sıkı moddur (ADR-0065).
+func (s *Settings) StrictMode() bool { return s.boolean(&s.strict) }
+
+// SetStrictMode ayarı kaydeder.
+func (s *Settings) SetStrictMode(v bool) error { return s.setBoolean("strictMode", &s.strict, v) }
 
 // AllowClipboard, pano paylaşımı iznidir.
 func (s *Settings) AllowClipboard() bool { return s.boolean(&s.clip) }

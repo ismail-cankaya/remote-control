@@ -96,7 +96,7 @@ func elevationErr(err error) *rpcError {
 func seconds(d time.Duration) int { return int(math.Ceil(d.Seconds())) }
 
 func elevationStatus(m *authz.Manager, st authz.Status) map[string]any {
-	res := map[string]any{"active": st.Active, "method": m.Method()}
+	res := map[string]any{"active": st.Active, "method": m.Method(), "strict": m.Strict()}
 	if st.Active {
 		res["idleSeconds"], res["remainingSeconds"] = seconds(st.Idle), seconds(st.Remaining)
 	}
@@ -147,11 +147,14 @@ func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.
 	if m == nil {
 		return nil, elevationErr(authz.ErrAdminRequired)
 	}
-	method, require := msg.Method, m.Require
-	if auditNextPage(msg) {
-		require = m.RequireQuiet
+	method := msg.Method
+	var err error
+	if auditNextPage(msg) || quietReads[method] {
+		err = m.RequireQuiet(ctx, s, method)
+	} else {
+		err = m.RequireDetail(ctx, s, method, settingsDetail(msg))
 	}
-	if err := require(ctx, s, method); err != nil {
+	if err != nil {
 		return nil, elevationErr(err)
 	}
 	res, rerr := run()
@@ -201,6 +204,9 @@ func (s *ControlServer) elevationChanged(id string, st authz.Status, reason stri
 	data := elevationStatus(s.d.Authz, st)
 	data["reason"] = reason
 	if clientID, ok := strings.CutPrefix(id, remotePrefix); ok {
+		if !st.Active {
+			s.enforceStrict(clientID)
+		}
 		if s.d.Screen != nil {
 			if err := s.d.Screen.SyncElevation(context.Background()); err != nil {
 				s.d.Log.Warn("yönetici kontrolü yayına uygulanamadı", "err", err)

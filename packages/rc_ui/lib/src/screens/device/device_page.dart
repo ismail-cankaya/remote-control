@@ -99,6 +99,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     final overview = section == DeviceSection.overview;
     final presence = ref.watch(presenceProvider(_id));
     final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));
+    final strict = ref.watch(
+      elevationProvider(_id).select((s) => s?.strict == true),
+    );
 
     return PageFrame(
       title: overview ? agent.displayName : def.label(l10n),
@@ -147,7 +150,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               Expanded(
                 child: KeyedSubtree(
                   key: ValueKey(section),
-                  child: _section(context, agent, section, caps, platform),
+                  child: strict && elevated == false && !overview
+                      ? _StrictNotice(_id)
+                      : _section(context, agent, section, caps, platform),
                 ),
               ),
             ],
@@ -263,6 +268,38 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         ],
       ),
     };
+  }
+}
+
+/// Sıkı modda bölüm yerine görünür (ADR-0065).
+class _StrictNotice extends ConsumerWidget {
+  const _StrictNotice(this.deviceId);
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_outline, size: 40),
+            const SizedBox(height: 12),
+            Text(l10n.strictModeRemote, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                final api = ref.read(elevationProvider(deviceId).notifier).api;
+                if (api != null) openElevation(context, api);
+              },
+              child: Text(l10n.adminModeOpen),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

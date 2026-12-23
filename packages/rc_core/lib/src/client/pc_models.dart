@@ -40,6 +40,7 @@ DateTime parseTime(Object? v, String key) {
 /// Yetenek adları (protocol/README.md §5.2).
 abstract final class Cap {
   static const adminElevation = 'admin.elevation'; // Yönetici Modu (3.0)
+  static const adminRemote = 'admin.remote'; // uzaktan ayarlar (3.2)
   static const adminAudit = 'admin.audit'; // denetim günlüğü (3.1)
   static const powerShutdown = 'power.shutdown';
   static const powerRestart = 'power.restart';

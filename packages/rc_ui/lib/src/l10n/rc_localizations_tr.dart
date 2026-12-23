@@ -1107,6 +1107,57 @@ class RcLocalizationsTr extends RcLocalizations {
   String get auditVerified => 'Denetim günlüğünü doğrulama';
 
   @override
+  String get auditShutdown => 'Bilgisayarı kapatma';
+
+  @override
+  String get auditRestart => 'Yeniden başlatma';
+
+  @override
+  String get auditPowerCancel => 'Kapatmayı iptal etme';
+
+  @override
+  String get auditSleep => 'Uyku';
+
+  @override
+  String get auditHibernate => 'Hazırda bekletme';
+
+  @override
+  String get auditLogoff => 'Oturumu kapatma';
+
+  @override
+  String get auditLock => 'Ekranı kilitleme';
+
+  @override
+  String get auditKill => 'İşlem sonlandırma';
+
+  @override
+  String get auditLaunch => 'Uygulama başlatma';
+
+  @override
+  String get auditWindowClose => 'Pencere kapatma';
+
+  @override
+  String get auditClipRead => 'Panoyu okuma';
+
+  @override
+  String get auditClipWrite => 'Panoya yazma';
+
+  @override
+  String get auditMkdir => 'Klasör oluşturma';
+
+  @override
+  String get auditRename => 'Yeniden adlandırma';
+
+  @override
+  String get auditDelete => 'Dosya silme';
+
+  @override
+  String get auditScreen => 'Ekran yayını başlatma';
+
+  @override
+  String get auditPad => 'Oyun kolu açma';
+
+  @override
   String get auditWhyAdmin => 'Yönetici Modu kapalıydı';
 
   @override
@@ -1129,6 +1180,46 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditWhyUserChanged => 'Windows kullanıcısı değişti';
+
+  @override
+  String get strictMode => 'Sıkı mod';
+
+  @override
+  String get strictModeHint =>
+      'Uzaktan yapılan her işlem Yönetici Modu ister. Durum görüntüleme ve yayını bitirme serbest kalır.';
+
+  @override
+  String get strictModeRemote =>
+      'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu gerekli.';
+
+  @override
+  String get strictModeOnPc => 'Yalnız bilgisayardan değiştirilir';
+
+  @override
+  String get settingOn => 'Açık';
+
+  @override
+  String get settingOff => 'Kapalı';
+
+  @override
+  String get adminModeOpen => 'Yönetici Modu\'nu aç';
+
+  @override
+  String get screenStopAdmin => 'Yönetici Modu kapandığı için bitti';
+
+  @override
+  String get remotePcSettings => 'Bilgisayarın ayarları';
+
+  @override
+  String get remotePcSettingsHint =>
+      'Değiştirmek için Yönetici Modu gerekir. Eşleşmiş cihazlar ve otomasyonlar Yönetici Modu açıkken görünür.';
+
+  @override
+  String get thisDeviceMark => 'Bu cihaz';
+
+  @override
+  String get revokeSelfBody =>
+      'Bu cihaz bilgisayarı artık yönetemez ve bilgisayar listeden çıkar.';
 
   @override
   String get elevationIdle => 'Yönetici Modu süresi';

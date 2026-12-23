@@ -24,6 +24,7 @@ export 'src/l10n/rc_localizations.dart';
 export 'src/nav/device_sections.dart';
 export 'src/nav/nav_state.dart';
 export 'src/screen/android_side_bar.dart';
+export 'src/state/device_admin.dart';
 export 'src/state/elevation.dart';
 export 'src/widgets/admin_mode.dart';
 export 'src/screen/desktop_shell.dart';

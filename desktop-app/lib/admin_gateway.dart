@@ -14,6 +14,8 @@ class RcAdminGateway
   Future<AgentSettings> setElevationIdle(int minutes) =>
       _c.setElevationIdle(minutes);
   @override
+  Future<AgentSettings> setStrictMode(bool on) => _c.setStrictMode(on);
+  @override
   Future<PairingOffer> startPairing() => _c.startPairing();
   @override
   Future<void> cancelPairing() => _c.cancelPairing();

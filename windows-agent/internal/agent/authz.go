@@ -18,7 +18,7 @@ import (
 // kontrolü durdurmaz: yönetici isteyen işler kapalı kalır.
 func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, log *slog.Logger) (*authz.Manager, func()) {
 	o := authz.Options{
-		Log: log, Method: settings.ElevationMethod, Confirm: confirm, Verifier: authz.LogonVerifier{},
+		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
 		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
 		ConsoleUser: func() (string, error) {
 			id := windows.WTSGetActiveConsoleSessionId()

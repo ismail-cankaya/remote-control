@@ -15,7 +15,7 @@ type GamepadService interface {
 	Answer(owner gamepad.Owner, id, sdp string) error
 	Stop(owner gamepad.Owner, id string) error
 	ConnClosed(owner gamepad.Owner)
-	RevokeClient(clientID string)
+	RevokeClient(clientID, reason string)
 }
 
 // ClientID, conn'u kol sahibi (gamepad.Owner) yapar.

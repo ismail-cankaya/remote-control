@@ -91,6 +91,10 @@ type ControlServer struct {
 	clip      clipState
 	// localElevation, yerel kanaldaki yetki değişimini iletir (NewAdminServer bağlar).
 	localElevation func(id string, data map[string]any)
+	// manage, admin.* isteğini uzaktan çalıştırır (NewAdminServer bağlar).
+	manage func(msg protocol.Message, clientID string) (any, *rpcError)
+	// transfers, sıkı modda kesilebilecek süren HTTP istekleridir.
+	transfers transferSet
 }
 
 // NewControlServer, varsayılanları doldurarak sunucuyu kurar.
@@ -119,10 +123,10 @@ func (s *ControlServer) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", s.serveWS)
 	if s.d.Files != nil {
-		mux.Handle("/files/", s.d.Files)
+		mux.Handle("/files/", s.strictHTTP(s.d.Files))
 	}
 	if s.d.Audio != nil {
-		mux.Handle("/audio/", s.d.Audio)
+		mux.Handle("/audio/", s.strictHTTP(s.d.Audio))
 	}
 	if s.d.Alerts != nil {
 		mux.Handle("/alerts", s.d.Alerts)
@@ -137,12 +141,12 @@ func (s *ControlServer) CloseClient(clientID string) {
 	}
 	if s.d.Gamepad != nil {
 		// Karşı tarafın kapanışı beklenmeden: iptal edilen kumanda oyunu yönetmeyi sürdürmesin.
-		s.d.Gamepad.RevokeClient(clientID)
+		s.d.Gamepad.RevokeClient(clientID, "")
 	}
 	s.reg.closeClient(clientID)
 	if s.d.Gamepad != nil {
 		// Bağlantı kapanırken araya giren kol açma isteği de geçersizdir.
-		s.d.Gamepad.RevokeClient(clientID)
+		s.d.Gamepad.RevokeClient(clientID, "")
 	}
 }
 

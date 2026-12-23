@@ -290,6 +290,81 @@ void agentTests(AgentKind kind) {
       },
     );
 
+    test('uzaktan ayarlar ve sıkı mod', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-remote',
+        name: 'Uzak Yönetici',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      Matcher denied(String reason) => throwsA(
+        isA<RcRemoteException>().having((e) => e.reason, 'reason', reason),
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final remote = RemoteAdminClient(c.requestWithTimeout, c.events);
+      final elevation = ElevationClient(c.requestWithTimeout, c.events);
+      final caps = await PcControl(c).capabilities();
+      expect(caps.of(Cap.adminRemote), CapabilityState.available);
+      expect((await remote.settings()).strictMode, isFalse);
+      await expectLater(
+        remote.change(allowClipboard: false),
+        denied('admin_required'),
+      );
+      await elevation.begin(password: 'test-parola');
+
+      final seen = admin.events.firstWhere(
+        (e) => e.event == AdminChange.settings.event,
+      );
+      expect(
+        (await remote.change(allowClipboard: false)).allowClipboard,
+        isFalse,
+      );
+      expect(AgentSettings.fromJson((await seen).data).allowClipboard, isFalse);
+      await remote.change(allowClipboard: true);
+      await expectLater(
+        c.requestWithTimeout('admin.settings.set', {
+          'allowSas': true,
+        }, const Duration(seconds: 5)),
+        denied('pc_only'),
+      );
+      expect(
+        (await remote.listDevices()).map((d) => d.clientId),
+        contains(id.clientId),
+      );
+
+      await elevation.end();
+      final strict = elevation.changes.firstWhere((s) => s.reason == 'strict');
+      await admin.setStrictMode(true);
+      expect((await strict).strict, isTrue);
+      await PcControl(c).systemInfo();
+      await expectLater(PcControl(c).processes(), denied('admin_required'));
+      await expectLater(FsClient(c).roots(), denied('admin_required'));
+      await elevation.begin(password: 'test-parola');
+      await PcControl(c).processes();
+      await admin.setStrictMode(false);
+
+      // Kendi eşleşmesini kaldıran kumanda yanıtı alır, sonra bağlantı kapanır.
+      await remote.revoke(id.clientId);
+      await c.done;
+      await admin.close();
+    });
+
     test('ekran yayını sinyalleşmesi (sahte yardımcı)', () async {
       const id = ClientIdentity(
         clientId: 'interop-screen',

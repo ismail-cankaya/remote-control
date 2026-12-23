@@ -151,6 +151,11 @@ class AdminClient {
         await _ch.request('admin.settings.set', {'allowClipboard': allow}),
       );
 
+  /// Sıkı mod (ADR-0065); varsayılan kapalı.
+  Future<AgentSettings> setStrictMode(bool on) async => AgentSettings.fromJson(
+    await _ch.request('admin.settings.set', {'strictMode': on}),
+  );
+
   /// Otomasyonlar (ADR-0055).
   Future<Automations> automations() async =>
       Automations.fromResult(await _ch.request('admin.automations.list'));
