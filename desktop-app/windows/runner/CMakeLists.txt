@@ -7,6 +7,7 @@ project(runner LANGUAGES CXX)
 #
 # Any new source files that you add to the application should be added here.
 add_executable(${BINARY_NAME} WIN32
+  "bluetooth_tunnel.cpp"
   "clipboard.cpp"
   "flutter_window.cpp"
   "key_capture_logic.cpp"
@@ -38,7 +39,7 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # Add dependency libraries and include directories. Add any application-specific
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
-target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
+target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "ws2_32.lib" "bthprops.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
@@ -74,6 +75,17 @@ add_executable(clipboard_test EXCLUDE_FROM_ALL
 apply_standard_settings(clipboard_test)
 target_compile_options(clipboard_test PRIVATE /utf-8)
 target_compile_definitions(clipboard_test PRIVATE "NOMINMAX")
+
+# Bluetooth köprüsü testleri (radyo gerekmez); yalnız istenince derlenir:
+# cmake --build build/windows/x64 --config Release --target bluetooth_tunnel_test
+add_executable(bluetooth_tunnel_test EXCLUDE_FROM_ALL
+  "bluetooth_tunnel.cpp"
+  "test/bluetooth_tunnel_test.cpp"
+)
+apply_standard_settings(bluetooth_tunnel_test)
+target_compile_options(bluetooth_tunnel_test PRIVATE /utf-8)
+target_compile_definitions(bluetooth_tunnel_test PRIVATE "NOMINMAX")
+target_link_libraries(bluetooth_tunnel_test PRIVATE "ws2_32.lib" "bthprops.lib")
 
 # Bildirim alanı testleri; yalnız istenince derlenir (`canli` argümanı görev çubuğuna kısa süre
 # simge ekler):

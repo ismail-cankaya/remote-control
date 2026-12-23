@@ -9,6 +9,7 @@
 #include <atomic>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "clipboard.h"
 #include "keyboard_hook.h"
@@ -51,6 +52,21 @@ class FlutterWindow : public Win32Window {
   void OnClipboardCall(
       const flutter::MethodCall<flutter::EncodableValue>& call,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+
+  // `rc/bttunnel` kanalı (rc_ui BluetoothTunnel, ADR-0042). Bağlanma ayrı iş parçacığındadır.
+  void OnTunnelCall(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  void FinishTunnels();
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      tunnel_channel_;
+
+  // Süren bağlanmalar; port iş parçacığında yazılır, -1: sürüyor.
+  struct TunnelJob {
+    std::atomic<int> port{-1};
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result;
+  };
+  std::vector<std::shared_ptr<TunnelJob>> tunnel_jobs_;
 
   // `rc/tray` kanalı (rc_ui DesktopTray, ADR-0039).
   void OnTrayCall(

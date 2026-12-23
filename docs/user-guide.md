@@ -358,6 +358,8 @@ Bilgisayarda ve telefonda 1.15.1 ya da yenisi varsa ve ikisi Bluetooth'tan eşli
 
 - **Çalışanlar:** güç, ses, uygulamalar, işlemler, kısayollar, sunum, fare ve klavye. Uygulama simgeleri görünmez.
 - **Wi-Fi isteyenler:** ekran, dosyalar, fotoğraf yedekleme, bilgisayarın sesi. Soluk görünür ve "Wi-Fi gerekir" yazar.
+- **1.15.2 ile:** metin panosu, telefon bildirimleri, bilgisayar uyarıları ve Telefonumu bul da Bluetooth'tan çalışır. Bilgisayarın telefona ulaşması için telefonda "Bu cihaz" açık olmalıdır.
+- **Yolu elle seçme:** cihazın sayfasında üstteki Wi-Fi ya da Bluetooth simgesine basıp **Otomatik**, **Wi-Fi / ağ** ya da **Bluetooth**'u seçin. Seçilen yol koparsa ya da cihazın bağlantısı kapanırsa seçim Otomatik'e döner.
 - **İlk eşleşme de Bluetooth'tan olabilir:** Windows'un Bluetooth ayarından telefonu eşleyin. Telefonda Cihazlar'da bilgisayara dokunup bilgisayardaki **Cihaz ekle** kodunu yazın ve iki ekrandaki sayıları karşılaştırın. Wi-Fi'de yeniden eşleşmek gerekmez.
 - **Kapatma:** bilgisayarda **Ayarlar → Erişim → Bluetooth'tan bağlantı**. Uygulamadaki eşleşme listesi ve izinler Bluetooth'ta da geçerlidir.
 

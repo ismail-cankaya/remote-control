@@ -1058,12 +1058,26 @@ const btPc = BtHost('AA', 'SALON', computer: true);
 
 /// Sahte Bluetooth klavye: durum testten verilir, çağrılar ve raporlar kaydedilir.
 class FakeTunnel implements BluetoothTunnel {
+  FakeTunnel({this.paired});
+
+  /// Doluysa bilgisayardaki köprü: eşli telefonlar.
+  final List<String>? paired;
+  @override
+  bool reaches(String? platform) => (platform == 'android') == (paired != null);
+  @override
+  Future<List<String>> phones() async => paired ?? const [];
+
+  /// Yalnız bu adreslerde açılamaz.
+  final dead = <String>{};
   final opened = <String>[];
   Object? error;
   @override
   Future<int> open(String address) async {
     opened.add(address);
     if (error case final e?) throw e;
+    if (dead.contains(address)) {
+      throw const RcUnreachableException('Bluetooth', 0, 'unreachable');
+    }
     return 5000 + opened.length;
   }
 }

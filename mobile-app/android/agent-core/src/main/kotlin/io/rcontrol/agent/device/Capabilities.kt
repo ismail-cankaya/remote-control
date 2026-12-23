@@ -9,6 +9,11 @@ const val CAP_AVAILABLE = "available"
 const val CAP_NO_PERMISSION = "no_permission"
 const val CAP_UNSUPPORTED = "unsupported"
 
+/** Özellik var ama Bluetooth bağlantısından kullanılamaz (ADR-0042). */
+const val CAP_TRANSPORT = "transport_unsupported"
+
+private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control", "clipboard.imageWrite")
+
 /**
  * Android yetenek tablosu (ADR-0025, ADR-0030, protocol/README.md §5.2). [screen]: ekran yayını
  * kurulu mu (yoksa `screen.*` desteklenmez); dokunma erişilebilirlik ister. [notify]: bildirim
@@ -50,8 +55,14 @@ fun capabilities(p: Permissions, screen: Boolean = false, notify: Boolean = fals
 }
 
 /** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
-fun capabilitiesResult(p: Permissions, screen: Boolean = false, notify: Boolean = false): JsonObject = buildJsonObject {
-    put("capabilities", JsonObject(capabilities(p, screen, notify).mapValues { JsonPrimitive(it.value) }))
+fun capabilitiesResult(
+    p: Permissions, screen: Boolean = false, notify: Boolean = false, bluetooth: Boolean = false,
+): JsonObject = buildJsonObject {
+    val caps = capabilities(p, screen, notify).mapValues { (k, v) ->
+        JsonPrimitive(if (bluetooth && k in CLOSED_ON_BLUETOOTH && v != CAP_UNSUPPORTED) CAP_TRANSPORT else v)
+    }
+    put("capabilities", JsonObject(caps))
+    put("transport", JsonPrimitive(if (bluetooth) "bluetooth" else "lan"))
     put("session", buildJsonObject {
         put("active", JsonPrimitive(true))
         put("user", JsonNull)

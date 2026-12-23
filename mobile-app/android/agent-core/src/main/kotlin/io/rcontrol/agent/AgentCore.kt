@@ -64,6 +64,8 @@ class AgentCore(
     gestures: GestureSink = GestureSink { false },
     screenSettings: ScreenSettings = ScreenSettings.OFF,
     private val notifications: NotificationHub? = null,
+    /** Bluetooth dinleyicisi için yerel ikinci kapı (ADR-0042). */
+    bluetooth: Boolean = false,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -96,7 +98,7 @@ class AgentCore(
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
     private val server = AgentServer(
-        ServerConfig(host, port),
+        ServerConfig(host, port, bluetooth = bluetooth),
         key,
         HelloHandler({ platform.identity }, store::clientIdForToken),
         PairingRouter(session, store, { platform.identity }, Instant::now, device),
@@ -111,6 +113,9 @@ class AgentCore(
     /** [start] sonrası dolu. */
     lateinit var admin: AdminApi
         private set
+
+    /** Bluetooth bağlantılarının aktarılacağı yerel kapı ([start] sonrası). */
+    val bluetoothPort: Int get() = server.bluetoothPort
 
     /** Dinlenen port ([start] sonrası). */
     var port: Int = 0

@@ -9,6 +9,7 @@ import '../screen/screen_session.dart';
 import '../screens/error_text.dart';
 import '../state/bluetooth_link.dart';
 import '../state/panel_providers.dart';
+import '../state/providers.dart';
 
 /// Cihaza hangi yoldan bağlanıldığını gösteren ve değiştiren düğme (ADR-0042 §8). Bu cihazda
 /// Bluetooth yolu yoksa hiç çizilmez.
@@ -18,7 +19,8 @@ class LinkPickerButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(bluetoothTunnelProvider) == null) {
+    final platform = ref.watch(pairedAgentProvider(deviceId))?.platform;
+    if (ref.watch(bluetoothTunnelProvider)?.reaches(platform) != true) {
       return const SizedBox.shrink();
     }
     final l = RcLocalizations.of(context);

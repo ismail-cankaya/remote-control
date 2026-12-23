@@ -92,3 +92,4 @@
 | 2026-12-23 | 1.4.3 | `WindowsFileOpener`: önbellekteki dosyayı `Zone.Identifier` ile işaretleyip `ShellExecuteW` ile varsayılan uygulamada açar; `main` önbellek temizliğini başlatır |
 | 2026-12-23 | 1.12.0 | Panodaki görseli okuma |
 | 2026-12-23 | 1.14.0 | Otomasyon yönetim kanalı |
+| 2026-12-23 | 1.15.2 | `rc/bttunnel`: eşli telefona RFCOMM köprüsü (`runner/bluetooth_tunnel.cpp`) |

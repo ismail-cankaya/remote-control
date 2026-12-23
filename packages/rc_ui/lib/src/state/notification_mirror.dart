@@ -11,6 +11,7 @@ import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import 'agent_session.dart';
 import 'app_prefs.dart';
+import 'bluetooth_link.dart';
 import 'clipboard_sync.dart';
 import 'desktop_tray.dart';
 import 'panel_providers.dart';
@@ -288,7 +289,11 @@ class NotificationsNotifier extends Notifier<NotificationsState> {
   }
 
   Future<void> _loadIcons() async {
-    if (_loadingIcons) return;
+    // Yavaş hatta simge istenmez (ADR-0042 §7).
+    if (_loadingIcons ||
+        ref.read(linkPathProvider(deviceId)) == LinkPath.bluetooth) {
+      return;
+    }
     _loadingIcons = true;
     try {
       while (true) {

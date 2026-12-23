@@ -9,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+#include "bluetooth_tunnel.h"
 #include "flutter/generated_plugin_registrant.h"
 #include "log_export.h"
 
@@ -20,6 +21,8 @@ constexpr UINT kLogExportDoneMessage = WM_APP + 40;
 constexpr UINT kClipboardDoneMessage = WM_APP + 41;
 // Kol sürücüsü kurulumu bitti; wparam çıkış kodu (int).
 constexpr UINT kPadSetupDoneMessage = WM_APP + 42;
+// Bluetooth bağlantısı açıldı ya da açılamadı; sonuç tunnel_jobs_'dadır.
+constexpr UINT kTunnelDoneMessage = WM_APP + 43;
 // Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
 constexpr UINT_PTR kHiddenStartTimer = 1;
 constexpr UINT kHiddenStartMs = 30000;
@@ -78,6 +81,15 @@ bool FlutterWindow::OnCreate() {
   clipboard_channel_->SetMethodCallHandler(
       [this](const auto& call, auto result) {
         OnClipboardCall(call, std::move(result));
+      });
+
+  tunnel_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "rc/bttunnel",
+          &flutter::StandardMethodCodec::GetInstance());
+  tunnel_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        OnTunnelCall(call, std::move(result));
       });
 
   tray_channel_ =
@@ -327,6 +339,58 @@ void FlutterWindow::OnClipboardCall(
   }).detach();
 }
 
+void FlutterWindow::OnTunnelCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  using flutter::EncodableList;
+  using flutter::EncodableMap;
+  using flutter::EncodableValue;
+  if (call.method_name() == "phones") {
+    EncodableList phones;
+    for (const std::string& a : PairedPhones()) phones.push_back(EncodableValue(a));
+    result->Success(EncodableValue(phones));
+    return;
+  }
+  if (call.method_name() != "open") {
+    result->NotImplemented();
+    return;
+  }
+  const auto* args = std::get_if<EncodableMap>(call.arguments());
+  const std::string* address = nullptr;
+  if (args != nullptr) {
+    const auto it = args->find(EncodableValue("address"));
+    if (it != args->end()) address = std::get_if<std::string>(&it->second);
+  }
+  if (address == nullptr) {
+    result->Error("bad_args", "address gerekli");
+    return;
+  }
+  const auto job = std::make_shared<TunnelJob>();
+  job->result = std::move(result);
+  tunnel_jobs_.push_back(job);
+  std::thread([window = GetHandle(), job, address = *address] {
+    job->port = OpenBluetoothTunnel(address);
+    ::PostMessageW(window, kTunnelDoneMessage, 0, 0);
+  }).detach();
+}
+
+void FlutterWindow::FinishTunnels() {
+  for (auto it = tunnel_jobs_.begin(); it != tunnel_jobs_.end();) {
+    const int port = (*it)->port;
+    if (port < 0) {
+      ++it;
+      continue;
+    }
+    const auto result = std::move((*it)->result);
+    it = tunnel_jobs_.erase(it);
+    if (port > 0) {
+      result->Success(flutter::EncodableValue(port));
+    } else {
+      result->Error("unreachable");
+    }
+  }
+}
+
 void FlutterWindow::DeactivateCapture() {
   if (!capturing_) return;
   capturing_ = false;
@@ -342,6 +406,10 @@ void FlutterWindow::OnDestroy() {
   shell_channel_ = nullptr;
   clipboard_result_ = nullptr;
   clipboard_channel_ = nullptr;
+  // Süren iş yalnız port yazar; yanıtı arayüzle birlikte bırakılır.
+  for (const auto& job : tunnel_jobs_) job->result = nullptr;
+  tunnel_jobs_.clear();
+  tunnel_channel_ = nullptr;
   tray_channel_ = nullptr;
   tray_.Destroy();
   if (flutter_controller_) {
@@ -393,6 +461,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         const auto result = std::move(pad_setup_result_);
         result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
+      return 0;
+    case kTunnelDoneMessage:
+      FinishTunnels();
       return 0;
     case kClipboardDoneMessage: {
       using flutter::EncodableMap;

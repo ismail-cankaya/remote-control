@@ -47,6 +47,7 @@ class AgentService : Service() {
     private var guard: WakeGuard? = null
     private var nsd: NsdAnnouncer? = null
     private var watcher: PermissionWatcher? = null
+    private var bluetooth: BluetoothListener? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -125,10 +126,12 @@ class AgentService : Service() {
                     gestures = GestureExecutor,
                     screenSettings = prefs,
                     notifications = PhoneNotifications.hub(applicationContext),
+                    bluetooth = true,
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)
                 val port = c.start()
+                bluetooth = BluetoothListener(applicationContext, c.bluetoothPort)
                 nsd = NsdAnnouncer(applicationContext).also {
                     it.start(platform.identity.deviceId, platform.identity.deviceName, HexFormat.of().formatHex(key.fingerprint), port)
                 }
@@ -148,6 +151,7 @@ class AgentService : Service() {
         ProjectionHolder.stop()
         // Başlatma sürüyorsa iptal edilip beklenir, oluşmuş çekirdek kapatılır.
         runBlocking { starter.stop() }
+        bluetooth?.stop()
         nsd?.stop()
         guard?.onServiceStop()
         watcher?.stop()

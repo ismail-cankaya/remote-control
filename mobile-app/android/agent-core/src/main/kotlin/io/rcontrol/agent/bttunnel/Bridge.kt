@@ -45,17 +45,43 @@ class Bridge(private val far: Stream, acceptMs: Int = 10_000, private val onClos
 
     /** Bir yön bitince ikisi de kapanır: üstteki protokol yarım kapanma kullanmaz. */
     private fun pump(from: InputStream, to: OutputStream) {
-        try {
-            val b = ByteArray(16 * 1024)
-            while (true) {
-                val n = from.read(b)
-                if (n < 0) break
-                to.write(b, 0, n)
-                to.flush()
+        copy(from, to)
+        close()
+    }
+
+    companion object {
+        /** Kabul edilen Bluetooth akışını yerel [port] kapısına bağlar; iki yön bitene kadar döner. */
+        fun relay(far: Stream, port: Int) {
+            far.use {
+                Socket(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)), port).use { near ->
+                    near.tcpNoDelay = true
+                    val up = thread(name = "bt-relay-up", isDaemon = true) {
+                        copy(near.getInputStream(), far.output)
+                        closeBoth(far, near)
+                    }
+                    copy(far.input, near.getOutputStream())
+                    closeBoth(far, near)
+                    up.join()
+                }
             }
-        } catch (_: Exception) {
-        } finally {
-            close()
+        }
+
+        private fun closeBoth(a: Closeable, b: Closeable) {
+            runCatching { a.close() }
+            runCatching { b.close() }
+        }
+
+        private fun copy(from: InputStream, to: OutputStream) {
+            try {
+                val b = ByteArray(16 * 1024)
+                while (true) {
+                    val n = from.read(b)
+                    if (n < 0) break
+                    to.write(b, 0, n)
+                    to.flush()
+                }
+            } catch (_: Exception) {
+            }
         }
     }
 

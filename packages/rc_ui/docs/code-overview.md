@@ -255,3 +255,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.14.3 | **Bilgisayar telefonu klavye olarak tanımıyor** iletisi, yeni eşleme adımları; sayfa açıkken ekran açık kalır |
 | 2026-12-23 | 1.15.0 | **Fare ve klavye** bölümü (`RemoteInput`: Wi-Fi ve Bluetooth), listede ulaşılma durumu (`reachable.dart`), ayrı Bluetooth girişi kalktı |
 | 2026-12-23 | 1.15.1 | Önce ağ, yoksa Bluetooth (`state/bluetooth_link.dart`, `AgentSessionNotifier`); Bluetooth'tan ilk eşleşme |
+| 2026-12-23 | 1.15.2 | Elle bağlantı seçimi (`widgets/link_picker.dart`, `AgentSessionNotifier.choose`), bilgisayardan telefona Bluetooth yolu, görüntüsüz yayına açıklama (`noVideo`) |

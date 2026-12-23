@@ -51,7 +51,7 @@ class DeviceRouter(
                     put("appVersion", JsonPrimitive(id.appVersion))
                 }
             }
-            "device.capabilities" -> capabilitiesResult(platform.permissions(), screen, notify)
+            "device.capabilities" -> capabilitiesResult(platform.permissions(), screen, notify, conn.bluetooth)
             "system.info" -> platform.systemInfo()
             "power.lock" -> globalAction(GlobalAction.LOCK_SCREEN)
             "android.globalAction" -> globalAction(enumParam(p, "action", GlobalAction.entries) { it.wire })
@@ -123,8 +123,10 @@ class DeviceRouter(
     /** İzin değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */
     suspend fun broadcastCapabilityChanges(connections: () -> Collection<ConnectionContext>) {
         platform.permissionChanges.collect {
-            val ev = Event("device.capabilitiesChanged", capabilitiesResult(platform.permissions(), screen, notify))
-            connections().filter { it.paired }.forEach { c -> runCatching { c.send(ev) } }
+            connections().filter { it.paired }.forEach { c ->
+                val now = capabilitiesResult(platform.permissions(), screen, notify, c.bluetooth)
+                runCatching { c.send(Event("device.capabilitiesChanged", now)) }
+            }
         }
     }
 

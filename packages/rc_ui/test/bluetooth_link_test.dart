@@ -262,6 +262,38 @@ void main() {
     await end(t);
   });
 
+  group('bilgisayardan telefona', () {
+    final phone = agent('pc-1').copyWith(platform: 'android');
+
+    test('eşli telefonlar denenir, doğru çıkan adres saklanır', () async {
+      gateway.openError = _down;
+      tunnel = FakeTunnel(paired: ['T1', 'T2'])..dead.add('T1');
+      final c = make(a: phone);
+      await open(c);
+      expect(path(c), LinkPath.bluetooth);
+      expect(tunnel.opened, ['T1', 'T2']);
+      await pumpEventQueue();
+      final a = (await c.read(pairedAgentsProvider.future)).single;
+      expect(a.bluetoothAddress, 'T2');
+    });
+
+    test('tahmin edilen adreste başka telefon çıkarsa ağın hatası', () async {
+      gateway
+        ..openError = _down
+        ..bluetoothError = const RcPinMismatchException('a', 'b');
+      tunnel = FakeTunnel(paired: ['T1']);
+      await expectLater(open(make(a: phone)), throwsA(same(_down)));
+      expect(store.agents.single.bluetoothAddress, isNull);
+    });
+
+    test('bilgisayara Bluetooth’tan bağlanılmaz', () async {
+      gateway.openError = _down;
+      tunnel = FakeTunnel(paired: ['T1']);
+      await expectLater(open(make()), throwsA(same(_down)));
+      expect(tunnel.opened, isEmpty);
+    });
+  });
+
   test('öteki yolun adresi öğrenilir', () async {
     gateway
       ..openError = _down

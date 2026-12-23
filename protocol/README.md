@@ -16,10 +16,10 @@ Ajanlar (`windows-agent`, `mobile-app` içindeki Android ajanı) ile kumandalar 
 
 ### Bluetooth (1.15.1, [ADR-0042](../docs/adr/0042-bluetooth-transport.md))
 
-Ağ yokken telefon, Windows ajanına klasik Bluetooth'un RFCOMM kanalından bağlanır. Hizmet kimliği: **`da425e63-2f63-460e-965d-7000eee4bd2f`**. Kanalın içinden aynı TLS, aynı sertifika ve yalnız `/ws` geçer; öteki yollar `403` döner. Bluetooth eşlemesi güven sayılmaz: `hello`, token ve eşleştirme kuralları aynıdır.
+Ağ yokken telefon Windows ajanına, bilgisayar Android ajanına (1.15.2) klasik Bluetooth'un RFCOMM kanalından bağlanır. Hizmet kimliği: **`da425e63-2f63-460e-965d-7000eee4bd2f`**. Kanalın içinden aynı TLS, aynı sertifika ve yalnız `/ws` ve Windows ajanında `/alerts` (1.15.2) geçer; öteki yollar `403` döner. Bluetooth eşlemesi güven sayılmaz: `hello`, token ve eşleştirme kuralları aynıdır.
 
 - Tek mesaj en çok 256 KiB; daha büyük yanıt yerine `too_large` hatası gelir. Aynı anda en çok 3 bağlantı. Kumandada ping 30 sn, istek süresi 60 sn.
-- `fs.*`, `screen.*`, `gamepad.*`, `clipboard.image`, `clipboard.setImage` ve `process.watch` → `transport_unsupported`.
+- `fs.*`, `screen.*`, `gamepad.*`, `clipboard.image` ve `clipboard.setImage` → `transport_unsupported` (1.15.1'de `process.watch` da).
 
 ### Sınırlar
 

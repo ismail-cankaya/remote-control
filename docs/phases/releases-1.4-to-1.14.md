@@ -42,7 +42,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.14.3 | Bluetooth ile kumanda: yanlış eşlemeyi anlama, düzeltilen adımlar | `feature/bluetooth-pairing-fix` | ✅ |
 | 1.15.0 | Tek liste; fare ve klavye bilgisayarın özelliği, Wi-Fi'de de | `feature/bluetooth-transport` | ✅ |
 | 1.15.1 | Ağ yoksa kendiliğinden Bluetooth, Bluetooth'tan ilk eşleştirme | aynı | ✅ |
-| 1.15.2 | Bluetooth'ta pano, bildirim, uyarı; elle bağlantı seçimi | aynı | ⏳ |
+| 1.15.2 | Bluetooth'ta pano, bildirim, uyarı; elle bağlantı seçimi | aynı | ✅ |
 
 Paketler `installer/dist/` klasöründedir (`RemoteControl-Setup-<sürüm>.exe`, `RemoteControl-<sürüm>.apk`). 1.8.0 ve 1.8.1 paketleri, sonradan bulunan iki hatanın (yedekleme başlarken çökme, taşan yazı) düzeltmesini de içerir; daldaki commit'lerinde bu düzeltme 1.8.2'dedir.
 
@@ -166,3 +166,12 @@ Her sürüm bir öncekini içerir: yalnız en son sürüm kurularak hepsi denene
 - [ ] Bilgisayarda Ayarlar → Erişim → **Bluetooth'tan bağlantı** kapatılınca Bluetooth bağlantısı kesiliyor.
 - [ ] Bilgisayarda Bluetooth kapatılıp açılınca ve uykudan sonra yeniden bağlanılıyor.
 - [ ] Windows'ta oturum açılmamışken Bluetooth'tan bağlanılıyor.
+
+### 1.15.2
+- [ ] Telefonun Wi-Fi'si kapalıyken telefonun bildirimleri bilgisayarda görünüyor (yansıtma açıkken).
+- [ ] Wi-Fi yokken bilgisayardan **Telefonumu bul** telefonu çaldırıyor.
+- [ ] Wi-Fi yokken kopyalanan metin iki yönde de geçiyor.
+- [ ] Wi-Fi yokken bilgisayarın uyarısı (ör. izlenen işlem bitti) telefona geliyor.
+- [ ] Bilgisayarın sayfasındaki Wi-Fi simgesinden **Bluetooth** seçilince geçiyor ve Wi-Fi varken de orada kalıyor; **Otomatik** seçilince Wi-Fi'ye dönüyor.
+- [ ] Seçilen yol kopunca bağlantı Otomatik'e dönüyor ve bu söyleniyor.
+- [ ] Telefonun ekranı uzun süre kapalıyken bilgisayar Bluetooth'tan bağlanabiliyor.

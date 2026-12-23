@@ -9,11 +9,20 @@ import 'agent_gateway.dart';
 abstract class BluetoothTunnel {
   /// Bağlantıyı açar ve 127.0.0.1'deki kapısını verir; açılamazsa [RcUnreachableException].
   Future<int> open(String address);
+
+  /// Bu yoldan [platform] cihazına bağlanılabilir mi: telefon bilgisayara, bilgisayar telefona.
+  bool reaches(String? platform);
+
+  /// Windows'la eşli telefonlar; telefonda boş (bilgisayarları [BtInputDevice] verir).
+  Future<List<String>> phones();
 }
 
-/// Android köprüsü (`BluetoothTunnelChannel.kt`).
+/// Android (`BluetoothTunnelChannel.kt`) ve Windows (`bluetooth_tunnel.cpp`) köprüsü.
 class ChannelBluetoothTunnel implements BluetoothTunnel {
-  const ChannelBluetoothTunnel();
+  const ChannelBluetoothTunnel({this.toPhones = false});
+
+  /// Bilgisayardaki köprü: telefonlara bağlanır.
+  final bool toPhones;
   static const _channel = MethodChannel('rc/bttunnel');
 
   @override
@@ -24,9 +33,17 @@ class ChannelBluetoothTunnel implements BluetoothTunnel {
       throw RcUnreachableException('Bluetooth', 0, e.code);
     }
   }
+
+  @override
+  bool reaches(String? platform) => (platform == 'android') == toPhones;
+
+  @override
+  Future<List<String>> phones() async => toPhones
+      ? await _channel.invokeListMethod<String>('phones') ?? const []
+      : const [];
 }
 
-/// Bu cihaz Bluetooth'tan bağlanabiliyorsa köprüsü; PC'de null.
+/// Bu cihaz Bluetooth'tan bağlanabiliyorsa köprüsü.
 final bluetoothTunnelProvider = Provider<BluetoothTunnel?>((ref) => null);
 
 /// Cihaza hangi yoldan bağlı olunduğu.
@@ -100,11 +117,17 @@ Future<PairedAgent> bluetoothPaired(
   );
 }
 
-/// [agent] bilgisayarının Bluetooth adresi: ajandan öğrenilen, yoksa telefonla aynı adla eşli
-/// tek bilgisayar. Yanlış bilgisayar çıkarsa parmak izi tutmaz ve bağlanılmaz.
-Future<String?> bluetoothAddressOf(Ref ref, PairedAgent agent) async {
-  if (agent.platform == 'android') return null;
-  if (agent.bluetoothAddress case final a?) return a;
+/// [agent] cihazının denenecek Bluetooth adresleri: bilinen adres; yoksa telefonda aynı adla eşli
+/// tek bilgisayar, bilgisayarda eşli telefonlar (Android kendi adresini veremez). Yanlış cihaz
+/// çıkarsa parmak izi tutmaz ve bağlanılmaz.
+Future<List<String>> bluetoothAddressesOf(
+  Ref ref,
+  BluetoothTunnel tunnel,
+  PairedAgent agent,
+) async {
+  if (!tunnel.reaches(agent.platform)) return const [];
+  if (agent.bluetoothAddress case final a?) return [a];
+  if (agent.platform == 'android') return tunnel.phones();
   final hosts = await ref.read(btInputDeviceProvider)?.computers();
-  return btComputerNamed(agent.name, hosts ?? const [])?.address;
+  return [?btComputerNamed(agent.name, hosts ?? const [])?.address];
 }

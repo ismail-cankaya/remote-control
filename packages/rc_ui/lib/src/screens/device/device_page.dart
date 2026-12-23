@@ -106,7 +106,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       ),
       leading: widget.leading,
       actions: [
-        if (connected && platform != 'android') LinkPickerButton(deviceId: _id),
+        if (connected) LinkPickerButton(deviceId: _id),
         IconButton(
           tooltip: l10n.deviceSettings,
           icon: const Icon(Icons.tune),

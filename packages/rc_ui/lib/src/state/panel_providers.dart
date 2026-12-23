@@ -34,6 +34,9 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   late LinkPathNotifier _path;
   late LinkChoiceNotifier _choice;
   var _chooseGen = 0;
+
+  /// Son açılan Bluetooth bağlantısının adresi (telefon kendi adresini bildiremez).
+  String? _bluetoothAddress;
   Timer? _probe;
 
   /// Yerine yenisi açılmış, bekleyen isteklerini bitiren oturumlar.
@@ -155,9 +158,24 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
     final tunnel = ref.read(bluetoothTunnelProvider);
     if (tunnel == null) return null;
     final gateway = ref.read(agentGatewayProvider);
-    final address = await bluetoothAddressOf(ref, a);
-    if (address == null) return null;
-    return gateway.openBluetooth(a, await tunnel.open(address));
+    final addresses = await bluetoothAddressesOf(ref, tunnel, a);
+    if (addresses.isEmpty) return null;
+    Object? failure;
+    for (final address in addresses) {
+      try {
+        final s = await gateway.openBluetooth(a, await tunnel.open(address));
+        _bluetoothAddress = address;
+        return s;
+      } catch (e) {
+        // Tahmin edilen adreste başka bir telefon çıktı: kimlik hatası sayılmaz.
+        final guess = addresses.length > 1 || a.bluetoothAddress == null;
+        final other =
+            guess && a.platform == 'android' && e is RcPinMismatchException;
+        if (!isTransient(e) && !other) rethrow;
+        if (!other) failure = e;
+      }
+    }
+    throw failure ?? const RcUnreachableException('Bluetooth', 0, '');
   }
 
   Future<AgentSession?> _openBluetooth(PairedAgent a) async {
@@ -270,10 +288,11 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   /// Bağlantıda öğrenilenleri kaydeder: tür, sürüm ve öteki yolun adresi.
   void _learn(PairedAgent a, DeviceInfo info, {required bool viaBluetooth}) {
     final lan = viaBluetooth ? info.lanAddress : null;
+    final bluetooth =
+        info.bluetoothAddress ?? (viaBluetooth ? _bluetoothAddress : null);
     if (a.platform != info.platform ||
         a.osVersion != info.osVersion ||
-        (info.bluetoothAddress != null &&
-            a.bluetoothAddress != info.bluetoothAddress) ||
+        (bluetooth != null && a.bluetoothAddress != bluetooth) ||
         (lan != null && !a.addresses.contains(lan))) {
       unawaited(
         ref
@@ -282,7 +301,7 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
               deviceId,
               platform: info.platform,
               osVersion: info.osVersion,
-              bluetoothAddress: info.bluetoothAddress,
+              bluetoothAddress: bluetooth,
               lanAddress: lan,
             )
             .catchError((Object _) {}), // sonraki bağlantıda yeniden denenir

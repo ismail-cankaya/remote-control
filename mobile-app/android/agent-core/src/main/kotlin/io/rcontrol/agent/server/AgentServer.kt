@@ -1,12 +1,18 @@
 package io.rcontrol.agent.server
 
 import io.rcontrol.agent.transfer.ActivityTracker
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.application.ApplicationCallPipeline
+import io.ktor.server.application.call
 import io.ktor.server.application.install
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.netty.NettyApplicationEngine
+import io.ktor.server.request.path
+import io.ktor.server.response.respond
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.server.websocket.WebSockets
@@ -45,7 +51,12 @@ data class ServerConfig(
     val helloTimeout: Duration = 10.seconds,
     /** Ping aralığı; bu sürede pong gelmezse bağlantı kapanır (sessiz kopuşta CPU kilidi bırakılır). */
     val pingPeriod: Duration = 15.seconds,
+    /** Bluetooth dinleyicisinin bağlandığı, yalnız 127.0.0.1'deki ikinci kapı açılsın mı (ADR-0042). */
+    val bluetooth: Boolean = false,
 )
+
+/** Bluetooth'ta tek mesaj sınırı (ADR-0042 §7). */
+const val MAX_BLUETOOTH_MESSAGE_BYTES = 256 shl 10
 
 /** Ek HTTP uç noktaları (ör. `/files/…` aktarımı). */
 fun interface HttpRoutes {
@@ -67,6 +78,11 @@ class AgentServer(
     private val activity: ActivityTracker? = null,
 ) {
     private var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
+    /** Bluetooth kapısı ([start] sonrası); kapalıysa 0. */
+    @Volatile
+    var bluetoothPort = 0
+        private set
+
     private val conns = ConcurrentHashMap.newKeySet<ConnectionContext>()
 
     /** Açık bağlantılar (olay yayını ve iptal için). */
@@ -96,6 +112,12 @@ class AgentServer(
                 host = cfg.host
                 port = cfg.port
             }
+            if (cfg.bluetooth) {
+                connector {
+                    host = "127.0.0.1"
+                    port = 0
+                }
+            }
             enableHttp2 = false
             if (!System.getProperty("os.name").orEmpty().startsWith("Windows")) {
                 // Yeniden başlatmada TIME_WAIT yüzünden "port meşgul" olmasın (Windows'ta bu seçenek
@@ -112,6 +134,13 @@ class AgentServer(
                 pingPeriodMillis = cfg.pingPeriod.inWholeMilliseconds
                 timeoutMillis = cfg.pingPeriod.inWholeMilliseconds
             }
+            // Bluetooth kapısından yalnız kontrol kanalı geçer.
+            intercept(ApplicationCallPipeline.Plugins) {
+                if (isBluetooth(call) && call.request.path() != "/ws") {
+                    call.respond(HttpStatusCode.Forbidden)
+                    finish()
+                }
+            }
             routing {
                 webSocket("/ws") { serve(this) }
                 files?.install(this)
@@ -120,8 +149,13 @@ class AgentServer(
         // Bağlamadan önce kaydedilir: başlatma yarıda iptal edilirse stop() yine kapatır.
         server = s
         s.startSuspend(wait = false)
-        return s.engine.resolvedConnectors().first().port
+        val ports = s.engine.resolvedConnectors().map { it.port }
+        if (cfg.bluetooth) bluetoothPort = ports[1]
+        return ports.first()
     }
+
+    private fun isBluetooth(call: ApplicationCall) =
+        bluetoothPort != 0 && call.request.local.localPort == bluetoothPort
 
     suspend fun stop() {
         val s = server ?: return
@@ -135,6 +169,7 @@ class AgentServer(
         val ctx = ConnectionContext(
             sender = { m -> session.send(Frame.Text(Codec.encode(m))) },
             closer = { r -> session.close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, r)) },
+            bluetooth = isBluetooth(session.call),
         )
         ctx.onPaired = { c ->
             activity?.let(c::holdWhileOpen)
@@ -150,6 +185,7 @@ class AgentServer(
                 } else {
                     withTimeoutOrNull(cfg.helloTimeout) { session.incoming.receive() } ?: break
                 }
+                if (ctx.bluetooth && frame.data.size > MAX_BLUETOOTH_MESSAGE_BYTES) break
                 val text = (frame as? Frame.Text)?.readText()
                 val msg = try {
                     decodeFrame(text)
@@ -199,7 +235,14 @@ class AgentServer(
 
     private suspend fun dispatch(ctx: ConnectionContext, req: Request) {
         try {
-            ctx.sendResult(req.id, router.handle(ctx, req))
+            if (ctx.bluetooth && closedOnBluetooth(req.method)) {
+                throw RpcException(ErrorCodes.TRANSPORT_UNSUPPORTED, "Bu özellik Bluetooth bağlantısında kullanılamaz; Wi-Fi gerekir")
+            }
+            val result = router.handle(ctx, req)
+            if (ctx.bluetooth && result.toString().encodeToByteArray().size > MAX_BLUETOOTH_MESSAGE_BYTES - 1024) {
+                throw RpcException(ErrorCodes.TOO_LARGE, "Yanıt Bluetooth için çok büyük; Wi-Fi gerekir")
+            }
+            ctx.sendResult(req.id, result)
         } catch (e: CancellationException) {
             throw e
         } catch (e: RpcException) {
@@ -213,5 +256,7 @@ class AgentServer(
     private companion object {
         /** Bir bağlantının eşzamanlı işlenen isteği. */
         const val MAX_CONCURRENT = 8
+
+        fun closedOnBluetooth(m: String) = m.startsWith("fs.") || m.startsWith("screen.") || m == "clipboard.setImage"
     }
 }

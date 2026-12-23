@@ -32,6 +32,8 @@ fun interface Router {
 class ConnectionContext internal constructor(
     private val sender: suspend (Message) -> Unit,
     private val closer: suspend (String) -> Unit,
+    /** Bluetooth'tan gelen bağlantı: bazı özellikler kapalıdır (ADR-0042). */
+    val bluetooth: Boolean = false,
 ) {
     @Volatile
     var clientId: String? = null
