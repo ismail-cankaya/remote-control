@@ -54,7 +54,9 @@ dependencies {
         exclude(group = "com.typesafe", module = "config")
     }
 
-    testImplementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Ana ekran kısayollarının tek istekli WebSocket istemcisi (ADR-0058).
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
