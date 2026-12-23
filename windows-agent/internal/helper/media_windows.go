@@ -3,6 +3,7 @@
 package helper
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"runtime"
@@ -78,6 +79,7 @@ const (
 	statusPaused  = 5
 
 	mediaAsyncTimeout = 1500 * time.Millisecond
+	artReadTimeout    = 5 * time.Second
 	// winTicks, 1601-01-01 ile 1970-01-01 arası (100 ns).
 	winTicks = 116444736000000000
 )
@@ -132,6 +134,9 @@ func (o *comObj) text(idx int) string {
 // await eşzamansız işlemi bekler; süre dolarsa iptal eder. Sonuç işlemin GetResults'ından
 // out'a yazılır. op her durumda bırakılır.
 func await(op *comObj, out unsafe.Pointer) error {
+	if op == nil {
+		return errors.New("işlem başlamadı")
+	}
 	defer op.release()
 	info, err := op.query(&iidAsyncInfo)
 	if err != nil {
@@ -159,36 +164,83 @@ func await(op *comObj, out unsafe.Pointer) error {
 	}
 }
 
-// WindowsMedia medya oturumlarına tek, kilitli bir OS iş parçacığından erişir.
-type WindowsMedia struct {
+// WindowsMedia medya oturumlarına erişir. Kapak ayrı iş parçacığında okunur: akışı oynatıcı
+// verir ve okuması süresiz takılabilir.
+type WindowsMedia struct{ main, art *mediaThread }
+
+func NewWindowsMedia() *WindowsMedia {
+	return &WindowsMedia{main: newMediaThread(), art: newMediaThread()}
+}
+
+// Close, süren kapak okumasını beklemez.
+func (m *WindowsMedia) Close() {
+	close(m.main.done)
+	close(m.art.done)
+}
+
+// mediaThread, COM çağrılarının yapıldığı tek, kilitli OS iş parçacığıdır.
+type mediaThread struct {
 	jobs    chan func()
+	done    chan struct{}
 	manager *comObj // yalnız iş parçacığında
 }
 
-func NewWindowsMedia() *WindowsMedia {
-	m := &WindowsMedia{jobs: make(chan func())}
+func newMediaThread() *mediaThread {
+	m := &mediaThread{jobs: make(chan func()), done: make(chan struct{})}
 	go func() {
 		runtime.LockOSThread()
 		defer runtime.UnlockOSThread()
 		_ = windows.CoInitializeEx(0, windows.COINIT_MULTITHREADED)
 		defer windows.CoUninitialize()
-		for job := range m.jobs {
-			job()
+		for {
+			select {
+			case job := <-m.jobs:
+				job()
+			case <-m.done:
+				m.manager.release()
+				return
+			}
 		}
-		m.manager.release()
 	}()
 	return m
 }
 
-func (m *WindowsMedia) Close() { close(m.jobs) }
+var errMediaClosed = errors.New("medya oturumları kapandı")
 
-func (m *WindowsMedia) do(fn func(session *comObj) error) error {
-	errc := make(chan error, 1)
-	m.jobs <- func() { errc <- m.withSession(fn) }
-	return <-errc
+// onSession fn'i iş parçacığında çalıştırır. Sıradayken ctx biterse fn hiç çalışmaz.
+func onSession[T any](ctx context.Context, m *mediaThread, fn func(session *comObj) (T, error)) (T, error) {
+	type result struct {
+		v   T
+		err error
+	}
+	var zero T
+	out := make(chan result, 1)
+	job := func() {
+		var r result
+		r.err = m.withSession(func(s *comObj) (err error) {
+			if err = ctx.Err(); err == nil { // yöneticiyi beklerken süre dolmuş olabilir
+				r.v, err = fn(s)
+			}
+			return err
+		})
+		out <- r
+	}
+	select {
+	case m.jobs <- job:
+	case <-ctx.Done():
+		return zero, ctx.Err()
+	case <-m.done:
+		return zero, errMediaClosed
+	}
+	select {
+	case r := <-out:
+		return r.v, r.err
+	case <-ctx.Done():
+		return zero, ctx.Err()
+	}
 }
 
-func (m *WindowsMedia) withSession(fn func(session *comObj) error) error {
+func (m *mediaThread) withSession(fn func(session *comObj) error) error {
 	if m.manager == nil {
 		mgr, err := requestManager()
 		if err != nil {
@@ -243,31 +295,52 @@ func requestManager() (*comObj, error) {
 	return mgr, nil
 }
 
-func (m *WindowsMedia) Now(withArt func(MediaInfo) bool) (info MediaInfo, art []byte, err error) {
-	err = m.do(func(s *comObj) error {
-		var op, props *comObj
-		if err := s.get(sessionProps, unsafe.Pointer(&op)); err != nil {
-			return err
+func (m *WindowsMedia) Now(ctx context.Context) (MediaInfo, error) {
+	return onSession(ctx, m.main, func(s *comObj) (MediaInfo, error) {
+		info, props, err := readProps(s)
+		if err != nil {
+			return info, err
 		}
-		if err := await(op, unsafe.Pointer(&props)); err != nil {
-			return err
-		}
-		if props == nil {
-			return ErrNoMedia
-		}
-		defer props.release()
-		info = MediaInfo{
-			App: s.text(sessionApp), Title: props.text(propsTitle), Artist: props.text(propsArtist),
-			Album: props.text(propsAlbum), Status: "stopped",
-		}
+		props.release()
 		rate := readPlayback(s, &info)
 		readTimeline(s, &info, rate)
-		if withArt(info) {
-			art = readThumbnail(props) // kapak yoksa kart kapaksız görünür
-		}
-		return nil
+		return info, nil
 	})
-	return info, art, err
+}
+
+func (m *WindowsMedia) Art() (MediaInfo, []byte, error) {
+	type art struct {
+		info MediaInfo
+		raw  []byte
+	}
+	a, err := onSession(context.Background(), m.art, func(s *comObj) (art, error) {
+		info, props, err := readProps(s)
+		if err != nil {
+			return art{}, err
+		}
+		defer props.release()
+		raw, err := readThumbnail(props)
+		return art{info, raw}, err
+	})
+	return a.info, a.raw, err
+}
+
+// readProps başarılıysa props'u çağıran bırakır.
+func readProps(s *comObj) (info MediaInfo, props *comObj, err error) {
+	var op *comObj
+	if err := s.get(sessionProps, unsafe.Pointer(&op)); err != nil {
+		return info, nil, err
+	}
+	if err := await(op, unsafe.Pointer(&props)); err != nil {
+		return info, nil, err
+	}
+	if props == nil {
+		return info, nil, ErrNoMedia
+	}
+	return MediaInfo{
+		App: s.text(sessionApp), Title: props.text(propsTitle), Artist: props.text(propsArtist),
+		Album: props.text(propsAlbum), Status: "stopped",
+	}, props, nil
 }
 
 func readPlayback(s *comObj, info *MediaInfo) (rate float64) {
@@ -324,78 +397,91 @@ func readTimeline(s *comObj, info *MediaInfo, rate float64) {
 	}
 }
 
-func readThumbnail(props *comObj) []byte {
+// readThumbnail: kapak yoksa nil, nil.
+func readThumbnail(props *comObj) ([]byte, error) {
 	var ref, op, ras, stream *comObj
-	if props.get(propsThumbnail, unsafe.Pointer(&ref)) != nil || ref == nil {
-		return nil
+	if err := props.get(propsThumbnail, unsafe.Pointer(&ref)); err != nil || ref == nil {
+		return nil, err
 	}
 	defer ref.release()
-	if ref.get(refOpen, unsafe.Pointer(&op)) != nil || await(op, unsafe.Pointer(&ras)) != nil || ras == nil {
-		return nil
+	if err := ref.get(refOpen, unsafe.Pointer(&op)); err != nil {
+		return nil, err
+	}
+	if err := await(op, unsafe.Pointer(&ras)); err != nil || ras == nil {
+		return nil, err
 	}
 	defer ras.release()
 	r, _, _ := procStreamOver.Call(uintptr(unsafe.Pointer(ras)), uintptr(unsafe.Pointer(&iidStream)), uintptr(unsafe.Pointer(&stream)))
-	if hresult(r) != nil || stream == nil {
-		return nil
+	if err := hresult(r); err != nil || stream == nil {
+		return nil, err
 	}
 	defer stream.release()
 	var out []byte
 	buf := make([]byte, 64<<10)
+	deadline := time.Now().Add(artReadTimeout)
 	for {
 		var n uint32
 		r, _, _ := syscall.SyscallN(stream.vtbl[streamRead], uintptr(unsafe.Pointer(stream)), uintptr(unsafe.Pointer(&buf[0])),
 			uintptr(len(buf)), uintptr(unsafe.Pointer(&n)))
-		if hresult(r) != nil || len(out)+int(n) > maxArtSource {
-			return nil
+		if err := hresult(r); err != nil {
+			return nil, err
 		}
 		if n == 0 {
-			return out
+			return out, nil
+		}
+		if len(out)+int(n) > maxArtSource {
+			return nil, nil // çok büyük kapak yok sayılır
+		}
+		if time.Now().After(deadline) {
+			return nil, errors.New("kapak zamanında okunamadı")
 		}
 		out = append(out, buf[:n]...)
 	}
 }
 
-func (m *WindowsMedia) Control(action string, position time.Duration) error {
-	return m.do(func(s *comObj) error {
-		var op *comObj
-		var err error
-		switch action {
-		case "play":
-			err = s.get(sessionPlay, unsafe.Pointer(&op))
-		case "pause":
-			err = s.get(sessionPause, unsafe.Pointer(&op))
-		case "next":
-			err = s.get(sessionNext, unsafe.Pointer(&op))
-		case "previous":
-			err = s.get(sessionPrevious, unsafe.Pointer(&op))
-		case "seek":
-			var t *comObj
-			if err := s.get(sessionTimeline, unsafe.Pointer(&t)); err != nil {
-				return err
-			}
-			if t == nil {
-				return ErrMediaRefused
-			}
-			ticks := t.ticks(timelineStart) + int64(position/100)
-			t.release()
-			r, _, _ := syscall.SyscallN(s.vtbl[sessionSeek], uintptr(unsafe.Pointer(s)), uintptr(ticks), uintptr(unsafe.Pointer(&op)))
-			err = hresult(r)
-		default:
-			return fmt.Errorf("bilinmeyen işlem %q", action)
-		}
-		if err != nil {
-			return err
-		}
-		if op == nil {
-			return ErrMediaRefused
-		}
-		var ok byte
-		if err := await(op, unsafe.Pointer(&ok)); err != nil {
-			return err
-		}
-		if ok == 0 {
-			return ErrMediaRefused
-		}
-		return nil
+func (m *WindowsMedia) Control(ctx context.Context, action string, position time.Duration) error {
+	_, err := onSession(ctx, m.main, func(s *comObj) (struct{}, error) {
+		return struct{}{}, controlSession(s, action, position)
 	})
+	return err
+}
+
+func controlSession(s *comObj, action string, position time.Duration) error {
+	var op *comObj
+	var err error
+	switch action {
+	case "play":
+		err = s.get(sessionPlay, unsafe.Pointer(&op))
+	case "pause":
+		err = s.get(sessionPause, unsafe.Pointer(&op))
+	case "next":
+		err = s.get(sessionNext, unsafe.Pointer(&op))
+	case "previous":
+		err = s.get(sessionPrevious, unsafe.Pointer(&op))
+	case "seek":
+		var t *comObj
+		if err := s.get(sessionTimeline, unsafe.Pointer(&t)); err != nil {
+			return err
+		}
+		if t == nil {
+			return ErrMediaRefused
+		}
+		ticks := t.ticks(timelineStart) + int64(position/100)
+		t.release()
+		r, _, _ := syscall.SyscallN(s.vtbl[sessionSeek], uintptr(unsafe.Pointer(s)), uintptr(ticks), uintptr(unsafe.Pointer(&op)))
+		err = hresult(r)
+	default:
+		return fmt.Errorf("bilinmeyen işlem %q", action)
+	}
+	if err != nil {
+		return err
+	}
+	var ok byte
+	if err := await(op, unsafe.Pointer(&ok)); err != nil {
+		return err
+	}
+	if ok == 0 {
+		return ErrMediaRefused
+	}
+	return nil
 }

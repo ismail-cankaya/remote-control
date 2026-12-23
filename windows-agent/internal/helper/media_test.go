@@ -11,6 +11,7 @@ import (
 	"image/png"
 	"log/slog"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -20,24 +21,26 @@ import (
 type fakeMedia struct {
 	info     MediaInfo
 	art      []byte
+	artErr   error
+	artBlock chan struct{} // doluysa kapak okuması bunu bekler
 	err      error
-	artReads int
+	artReads atomic.Int32
 	calls    []string
 	pos      time.Duration
 }
 
-func (f *fakeMedia) Now(withArt func(MediaInfo) bool) (MediaInfo, []byte, error) {
-	if f.err != nil {
-		return MediaInfo{}, nil, f.err
+func (f *fakeMedia) Now(context.Context) (MediaInfo, error) { return f.info, f.err }
+
+func (f *fakeMedia) Art() (MediaInfo, []byte, error) {
+	info, art, err := f.info, f.art, f.artErr
+	f.artReads.Add(1)
+	if f.artBlock != nil {
+		<-f.artBlock
 	}
-	if withArt(f.info) {
-		f.artReads++
-		return f.info, f.art, nil
-	}
-	return f.info, nil, nil
+	return info, art, err
 }
 
-func (f *fakeMedia) Control(a string, p time.Duration) error {
+func (f *fakeMedia) Control(_ context.Context, a string, p time.Duration) error {
 	f.calls, f.pos = append(f.calls, a), p
 	return f.err
 }
@@ -80,7 +83,7 @@ func mediaCall(t *testing.T, f *fakeMedia, log *bytes.Buffer) func(method, param
 func TestMediaGet(t *testing.T) {
 	var log bytes.Buffer
 	f := &fakeMedia{
-		info: MediaInfo{Title: " Gizli Şarkı ", Artist: strings.Repeat("ğ", 400), Status: "playing",
+		info: MediaInfo{Title: " Gizli\n\u202eŞarkı ", Artist: strings.Repeat("ğ", 400), Status: "playing",
 			Position: 61 * time.Second, Duration: 3 * time.Minute, Controls: MediaControls{Pause: true, Seek: true}},
 		art: pngOf(t, 1200, 600, color.RGBA{200, 10, 10, 255}),
 	}
@@ -89,12 +92,21 @@ func TestMediaGet(t *testing.T) {
 	if perr != nil {
 		t.Fatal(perr)
 	}
-	if m["active"] != true || m["title"] != "Gizli Şarkı" || m["positionMs"] != 61000.0 || m["durationMs"] != 180000.0 ||
+	if m["active"] != true || m["title"] != "Gizli  Şarkı" || m["positionMs"] != 61000.0 || m["durationMs"] != 180000.0 ||
 		len([]rune(m["artist"].(string))) != maxMediaText {
 		t.Errorf("medya = %v", m)
 	}
 	if c := m["controls"].(map[string]any); c["pause"] != true || c["seek"] != true || c["next"] != false {
 		t.Errorf("işlemler = %v", c)
+	}
+	for range 200 { // kapak arka planda gelir
+		if m, _ = call("media.get", `{}`); m["art"] != nil {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if m["art"] == nil {
+		t.Fatal("kapak gelmedi")
 	}
 	a, perr := call("media.art", `{"id":"`+m["art"].(string)+`"}`)
 	if perr != nil {
@@ -119,8 +131,13 @@ func TestMediaGet(t *testing.T) {
 		t.Errorf("medya yokken = %v %v", m, perr)
 	}
 	f.err = errors.New("bozuk")
-	if _, perr := call("media.get", `{}`); perr == nil || perr.Code != protocol.CodeUnavailable {
-		t.Errorf("hata = %v", perr)
+	for range 3 {
+		if _, perr := call("media.get", `{}`); perr == nil || perr.Code != protocol.CodeUnavailable {
+			t.Errorf("hata = %v", perr)
+		}
+	}
+	if n := strings.Count(log.String(), "okunamadı"); n != 1 {
+		t.Errorf("aynı hata günlüğe %d kez yazıldı", n)
 	}
 	if m, perr := call("audio.get", `{}`); perr != nil || m["volume"] != 7.0 {
 		t.Errorf("diğer metotlar geçmeli: %v %v", m, perr)
@@ -131,13 +148,29 @@ func TestMediaArtRefresh(t *testing.T) {
 	f := &fakeMedia{info: MediaInfo{Title: "a", Status: "playing"}}
 	now := time.Now()
 	h := &mediaHub{ops: f, now: func() time.Time { return now }}
-	get := func() string {
+	ask := func() string {
 		t.Helper()
-		s, err := h.get()
+		s, err := h.get(context.Background(), slog.New(slog.DiscardHandler))
 		if err != nil {
 			t.Fatal(err)
 		}
 		return s.Art
+	}
+	// get, istekten sonra arka plandaki okumanın bitmesini bekleyip sonucu döner.
+	get := func() string {
+		t.Helper()
+		ask()
+		for range 200 {
+			h.mu.Lock()
+			reading, id := h.reading, h.artID
+			h.mu.Unlock()
+			if !reading {
+				return id
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		t.Fatal("kapak okuması bitmedi")
+		return ""
 	}
 	if get() != "" {
 		t.Error("kapak yokken kimlik verildi")
@@ -149,22 +182,53 @@ func TestMediaArtRefresh(t *testing.T) {
 		t.Fatal("geç gelen kapak okunmadı")
 	}
 	now = now.Add(9 * time.Second)
-	reads := f.artReads
-	if get(); f.artReads != reads {
+	reads := f.artReads.Load()
+	if get(); f.artReads.Load() != reads {
 		t.Error("yerleşen kapak her seferinde yeniden okundu")
 	}
 	now = now.Add(artRefresh)
-	if get(); f.artReads != reads+1 {
-		t.Error("kapak tazelenmedi")
+	f.art, f.artErr = nil, errors.New("süre doldu")
+	if got := get(); f.artReads.Load() != reads+1 || got != first {
+		t.Errorf("okuma hatasında eldeki kapak kalmalı: %q", got)
 	}
-	f.info.Title, f.art = "b", pngOf(t, 10, 10, color.Black)
-	if got := get(); got == "" || got == first {
-		t.Errorf("yeni parçanın kapağı = %q", got)
+	f.info.Title, f.art, f.artErr = "b", pngOf(t, 10, 10, color.Black), nil
+	second := get()
+	if second == "" || second == first {
+		t.Errorf("yeni parçanın kapağı = %q", second)
 	}
 	f.info.Title, f.art = "c", []byte("resim değil")
 	if get() != "" {
 		t.Error("çözülemeyen kapak bildirildi")
 	}
+
+	// Takılan okuma ne bilgiyi ne denetimi bekletir; sonucu artık başka çalan parçaya yazılmaz.
+	f.info.Title, f.art, f.artBlock = "d", pngOf(t, 10, 10, color.White), make(chan struct{})
+	reads = f.artReads.Load()
+	ask()
+	for f.artReads.Load() == reads {
+		time.Sleep(time.Millisecond)
+	}
+	f.info.Title = "e"
+	for range 5 {
+		ask()
+	}
+	if f.artReads.Load() != reads+1 {
+		t.Error("takılan okuma sürerken yenisi başladı")
+	}
+	close(f.artBlock)
+	for range 200 {
+		h.mu.Lock()
+		reading, id := h.reading, h.artID
+		h.mu.Unlock()
+		if id != "" {
+			t.Fatal("önceki parçanın kapağı yeni parçaya yazıldı")
+		}
+		if !reading {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Error("okuma bitmedi")
 }
 
 func TestMediaControl(t *testing.T) {

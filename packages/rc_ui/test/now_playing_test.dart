@@ -118,13 +118,56 @@ void main() {
     ); // oynatıcı hâlâ 10. saniyeyi bildiriyor
     await t.pump();
     expect(seekBar(t).value, 150000);
-    // Oynatıcı hiç sarmadıysa bir süre sonra gerçek konuma dönülür.
-    for (var i = 0; i < 6; i++) {
+    // Duraklatılmış oynatıcı yeni konumu bildirmez: ne kadar sürerse sürsün beklenir.
+    for (var i = 0; i < 8; i++) {
       s.media = _song(at: 10, status: MediaStatus.paused);
       await t.pump(const Duration(seconds: 2));
       await t.pump();
     }
-    expect(seekBar(t).value, 10000);
+    expect(seekBar(t).value, 150000);
+    s.media = _song(at: 152);
+    await t.pump(const Duration(seconds: 2));
+    await t.pump();
+    expect(seekBar(t).value, closeTo(152000, 1000));
+  });
+
+  testWidgets('çalarken sarma tutmadıysa gerçek konuma dönülür', (t) async {
+    final s = session(_song(at: 10));
+    await open(t, s);
+    seekBar(t).onChangeEnd!(150000);
+    for (var i = 0; i < 6; i++) {
+      s.media = _song(at: 12 + 2 * i);
+      await t.pump(const Duration(seconds: 2));
+      await t.pump();
+    }
+    expect(seekBar(t).value, lessThan(30000));
+  });
+
+  testWidgets('sürüklerken sarma kapanırsa çubuk donmaz', (t) async {
+    final s = session(_song(at: 10, status: MediaStatus.paused));
+    await open(t, s);
+    seekBar(t).onChanged!(150000);
+    await t.pump();
+    expect(seekBar(t).value, 150000);
+    s.media = _song(
+      at: 20,
+      status: MediaStatus.paused,
+      controls: const PlayerControls(play: true),
+    );
+    await t.pump(kNowPlayingInterval);
+    await t.pump();
+    expect(seekBar(t).value, 20000);
+  });
+
+  testWidgets('bağlantı koparken eski parça kalmaz, kart hata vermez', (
+    t,
+  ) async {
+    final s = session(_song());
+    await open(t, s);
+    s.drop();
+    await t.pump();
+    expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('oynatıcının kabul etmediği işlemler kapalı', (t) async {

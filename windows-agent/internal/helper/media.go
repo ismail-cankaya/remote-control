@@ -9,12 +9,14 @@ import (
 	"errors"
 	"image"
 	"image/color"
+	"image/draw"
 	"image/jpeg"
 	_ "image/png"
 	"log/slog"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -26,13 +28,16 @@ const (
 	// maxArtSource, oynatıcıdan okunan kapağın üst sınırıdır; büyüğü yok sayılır.
 	maxArtSource = 8 << 20
 	// maxArtPixels, çözülecek kapağın en fazla pikselidir (küçük dosyada dev görsel).
-	maxArtPixels = 25_000_000
+	maxArtPixels = 10_000_000
 	artSide      = 400
 	maxArtBytes  = 256 << 10
 	// Kapak çoğu oynatıcıda addan sonra gelir: yeni parçada bir süre her okumada, sonra seyrek
 	// yeniden okunur.
 	artSettle  = 10 * time.Second
 	artRefresh = 30 * time.Second
+	// mediaTimeout, servisin 5 saniyelik çağrı sınırından kısadır: vazgeçilen komut sonradan
+	// çalışmaz (başlamış işlem en çok mediaAsyncTimeout sürer).
+	mediaTimeout = 3 * time.Second
 )
 
 var (
@@ -61,13 +66,16 @@ type MediaInfo struct {
 	Controls MediaControls
 }
 
-// MediaOps, işletim sisteminin medya oturumlarıdır.
+// MediaOps, işletim sisteminin medya oturumlarıdır. ctx bitince beklenmez; henüz başlamamış iş
+// artık yapılmaz.
 type MediaOps interface {
-	// Now etkin oturumu okur; yoksa ErrNoMedia. withArt ise kapağın ham baytları da döner
-	// (kapak yoksa ya da okunamıyorsa nil).
-	Now(withArt func(MediaInfo) bool) (MediaInfo, []byte, error)
+	// Now etkin oturumu okur; yoksa ErrNoMedia.
+	Now(ctx context.Context) (MediaInfo, error)
+	// Art kapağın ham baytlarını ve ait olduğu parçayı okur; kapak yoksa nil. Oynatıcı takılırsa
+	// uzun sürebilir, Now ve Control bundan etkilenmez.
+	Art() (MediaInfo, []byte, error)
 	// Control: play | pause | next | previous | seek. Oynatıcı reddederse ErrMediaRefused.
-	Control(action string, position time.Duration) error
+	Control(ctx context.Context, action string, position time.Duration) error
 }
 
 type mediaState struct {
@@ -83,17 +91,20 @@ type mediaState struct {
 }
 
 // mediaHub kapağı küçültülmüş hâliyle bellekte tutar: yalnız son parçanınki, diske yazılmaz.
+// Kapak arka planda okunur ve sonraki media.get'te görünür. mu, sistem çağrısı sürerken tutulmaz.
 type mediaHub struct {
 	ops MediaOps
 	now func() time.Time
 
-	mu     sync.Mutex
-	track  string
-	since  time.Time // parçanın ilk görüldüğü an
-	readAt time.Time // kapağın son okunduğu an
-	rawSum [32]byte
-	artID  string
-	art    []byte
+	mu      sync.Mutex
+	failing bool // son okuma başarısızdı (günlüğe bir kez yazılır)
+	track   string
+	since   time.Time // parçanın ilk görüldüğü an
+	readAt  time.Time // kapağın son okunduğu an
+	reading bool
+	rawSum  [32]byte
+	artID   string
+	art     []byte
 }
 
 // WithMedia `media.*` metotlarını işler, diğerlerini next'e bırakır. Parça adı günlüğe yazılmaz.
@@ -101,47 +112,54 @@ func WithMedia(ops MediaOps, log *slog.Logger, next ipc.Handler) ipc.Handler {
 	h := &mediaHub{ops: ops, now: time.Now}
 	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
 		switch method {
-		case "media.get":
-			s, err := h.get()
+		case "media.get", "media.control":
+			var cancel context.CancelFunc
+			ctx, cancel = context.WithTimeout(ctx, mediaTimeout)
+			defer cancel()
+			if method == "media.control" {
+				return h.control(ctx, log, params)
+			}
+			s, err := h.get(ctx, log)
 			if err != nil {
-				log.Warn("medya oturumu okunamadı", "err", err)
 				return nil, unavailable("Çalan medya okunamadı")
 			}
 			return s, nil
 		case "media.art":
 			return h.artwork(params)
-		case "media.control":
-			return h.control(log, params)
 		}
 		return next(ctx, method, params)
 	}
 }
 
-func (h *mediaHub) get() (mediaState, error) {
+func trackKey(i MediaInfo) string {
+	return strings.Join([]string{i.App, i.Title, i.Artist, i.Album}, "\x00")
+}
+
+func (h *mediaHub) get(ctx context.Context, log *slog.Logger) (mediaState, error) {
+	info, err := h.ops.Now(ctx)
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	now := h.now()
-	read := false
-	info, raw, err := h.ops.Now(func(i MediaInfo) bool {
-		track := strings.Join([]string{i.App, i.Title, i.Artist, i.Album}, "\x00")
-		if track != h.track {
-			h.track, h.since, h.readAt = track, now, time.Time{}
-			h.dropArt()
-		}
-		read = now.Sub(h.since) < artSettle || now.Sub(h.readAt) >= artRefresh
-		return read
-	})
 	if errors.Is(err, ErrNoMedia) {
-		h.track = ""
+		h.failing, h.track = false, ""
 		h.dropArt()
 		return mediaState{}, nil
 	}
 	if err != nil {
+		if !h.failing {
+			log.Warn("medya oturumu okunamadı", "err", err)
+		}
+		h.failing = true
 		return mediaState{}, err
 	}
-	if read {
-		h.readAt = now
-		h.setArt(raw)
+	h.failing = false
+	now := h.now()
+	if track := trackKey(info); track != h.track {
+		h.track, h.since, h.readAt = track, now, time.Time{}
+		h.dropArt()
+	}
+	if !h.reading && (now.Sub(h.since) < artSettle || now.Sub(h.readAt) >= artRefresh) {
+		h.reading, h.readAt = true, now
+		go h.loadArt()
 	}
 	c := info.Controls
 	return mediaState{
@@ -153,19 +171,29 @@ func (h *mediaHub) get() (mediaState, error) {
 
 func (h *mediaHub) dropArt() { h.rawSum, h.artID, h.art = [32]byte{}, "", nil }
 
-// setArt aynı baytları yeniden çözmez; çözülemeyen kapak yok sayılır.
-func (h *mediaHub) setArt(raw []byte) {
-	if len(raw) == 0 {
-		h.dropArt()
-		return
-	}
+// loadArt aynı baytları yeniden çözmez. Okuma hatasında eldeki kapak kalır.
+func (h *mediaHub) loadArt() {
+	info, raw, err := h.ops.Art()
 	sum := sha256.Sum256(raw)
-	if sum == h.rawSum {
+	h.mu.Lock()
+	same := sum == h.rawSum
+	h.mu.Unlock()
+	var small []byte
+	if err == nil && len(raw) > 0 && !same {
+		small, _ = shrinkArt(raw) // çözülemeyen kapak yok sayılır
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.reading = false
+	if err != nil || trackKey(info) != h.track || sum == h.rawSum {
 		return
 	}
 	h.dropArt()
+	if len(raw) == 0 {
+		return
+	}
 	h.rawSum = sum
-	if small, err := shrinkArt(raw); err == nil {
+	if small != nil {
 		h.art, h.artID = small, hex.EncodeToString(sum[:8])
 	}
 }
@@ -185,7 +213,7 @@ func (h *mediaHub) artwork(params json.RawMessage) (any, *protocol.Error) {
 	return map[string]any{"id": h.artID, "data": h.art}, nil // []byte → base64
 }
 
-func (h *mediaHub) control(log *slog.Logger, params json.RawMessage) (any, *protocol.Error) {
+func (h *mediaHub) control(ctx context.Context, log *slog.Logger, params json.RawMessage) (any, *protocol.Error) {
 	var p struct {
 		Action     string `json:"action"`
 		PositionMs *int64 `json:"positionMs"`
@@ -205,7 +233,7 @@ func (h *mediaHub) control(log *slog.Logger, params json.RawMessage) (any, *prot
 	default:
 		return nil, invalid("Bilinmeyen medya işlemi")
 	}
-	switch err := h.ops.Control(p.Action, pos); {
+	switch err := h.ops.Control(ctx, p.Action, pos); {
 	case err == nil:
 		return struct{}{}, nil
 	case errors.Is(err, ErrNoMedia):
@@ -219,7 +247,13 @@ func (h *mediaHub) control(log *slog.Logger, params json.RawMessage) (any, *prot
 }
 
 func clipText(s string) string {
-	s = strings.TrimSpace(s)
+	// Satır sonu ve yazı yönü karakterleri kartın düzenini bozabilir.
+	s = strings.TrimSpace(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) {
+			return ' '
+		}
+		return r
+	}, s))
 	if r := []rune(s); len(r) > maxMediaText {
 		return string(r[:maxMediaText])
 	}
@@ -269,19 +303,21 @@ func scaleDown(src image.Image, side int) image.Image {
 	if m := max(w, h); m > side {
 		dw, dh = max(1, w*side/m), max(1, h*side/m)
 	}
+	full := image.NewRGBA(image.Rect(0, 0, w, h)) // piksel piksel src.At'tan çok daha hızlı
+	draw.Draw(full, full.Bounds(), src, b.Min, draw.Src)
 	dst := image.NewRGBA(image.Rect(0, 0, dw, dh))
 	for y := range dh {
 		y0, y1 := y*h/dh, max(y*h/dh+1, (y+1)*h/dh)
 		for x := range dw {
 			x0, x1 := x*w/dw, max(x*w/dw+1, (x+1)*w/dw)
-			var r, g, bl, n uint64
+			var r, g, bl, n uint32
 			for sy := y0; sy < y1; sy++ {
 				for sx := x0; sx < x1; sx++ {
-					cr, cg, cb, _ := src.At(b.Min.X+sx, b.Min.Y+sy).RGBA()
-					r, g, bl, n = r+uint64(cr), g+uint64(cg), bl+uint64(cb), n+1
+					p := full.Pix[sy*full.Stride+sx*4:]
+					r, g, bl, n = r+uint32(p[0]), g+uint32(p[1]), bl+uint32(p[2]), n+1
 				}
 			}
-			dst.SetRGBA(x, y, color.RGBA{uint8(r / n >> 8), uint8(g / n >> 8), uint8(bl / n >> 8), 255})
+			dst.SetRGBA(x, y, color.RGBA{uint8(r / n), uint8(g / n), uint8(bl / n), 255})
 		}
 	}
 	return dst

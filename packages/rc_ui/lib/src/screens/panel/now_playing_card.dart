@@ -43,12 +43,16 @@ class NowPlayingCard extends ConsumerStatefulWidget {
 }
 
 class _NowPlayingCardState extends ConsumerState<NowPlayingCard> {
-  /// Oynatıcılar yeni konumu birkaç saniye geç bildirir; o sırada çubuk geri sıçramaz.
+  /// Oynatıcılar yeni konumu birkaç saniye geç, duraklatılmışken ise ancak yeniden oynatılınca
+  /// bildirir; o sırada çubuk geri sıçramaz.
   static const _seekHold = 4;
 
   late Duration _position = widget.media.position;
   double? _drag;
   int _hold = 0;
+
+  /// Sarmadan önce bildirilen konum: aynısı geldikçe oynatıcı henüz bildirmemiştir.
+  Duration? _beforeSeek;
   Timer? _tick;
   Timer? _reload;
 
@@ -73,9 +77,14 @@ class _NowPlayingCardState extends ConsumerState<NowPlayingCard> {
       _hold = 0;
       _drag = null;
     }
+    // Sarma sürüklerken kapandıysa bırakma olayı gelmez.
+    if (!_media.controls.seek || _media.duration == Duration.zero) _drag = null;
     final late = (_media.position - _position).abs();
     if (_hold > 0 && late > const Duration(seconds: 3)) {
-      _hold--;
+      final unreported =
+          _media.status != MediaStatus.playing &&
+          _media.position == _beforeSeek;
+      if (!unreported) _hold--;
       return;
     }
     _hold = 0;
@@ -125,6 +134,7 @@ class _NowPlayingCardState extends ConsumerState<NowPlayingCard> {
       _drag = null;
       _position = to;
       _hold = _seekHold;
+      _beforeSeek = _media.position;
     });
     _act(MediaAction.seek, position: to);
   }
