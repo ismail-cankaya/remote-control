@@ -193,6 +193,15 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	}, log)
 	defer closeDB()
 	deps.Authz = az
+	if l := az.Audit(); l != nil {
+		bg.Add(1)
+		go func() {
+			defer bg.Done()
+			l.RunCleanup(runCtx, func(n int64, err error) {
+				log.Info("süresi dolan denetim kayıtları silindi", "count", n, "err", err)
+			})
+		}()
+	}
 	deps.LANAddress = func() (string, int, error) {
 		host, err := netutil.PrimaryIPv4()
 		return host, port, err

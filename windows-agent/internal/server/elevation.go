@@ -143,11 +143,15 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 }
 
 // guard, yönetici isteyen işi yetki ve günlükten geçirip çalıştırır.
-func guard(ctx context.Context, m *authz.Manager, s authz.Subject, method string, run func() (any, *rpcError)) (any, *rpcError) {
+func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.Message, run func() (any, *rpcError)) (any, *rpcError) {
 	if m == nil {
 		return nil, elevationErr(authz.ErrAdminRequired)
 	}
-	if err := m.Require(ctx, s, method); err != nil {
+	method, require := msg.Method, m.Require
+	if auditNextPage(msg) {
+		require = m.RequireQuiet
+	}
+	if err := require(ctx, s, method); err != nil {
 		return nil, elevationErr(err)
 	}
 	res, rerr := run()

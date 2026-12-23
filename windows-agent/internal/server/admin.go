@@ -198,13 +198,15 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		}
 		return a.run(msg)
 	case authz.Admin:
-		return guard(ctx, m, c.subject, msg.Method, func() (any, *rpcError) { return a.run(msg) })
+		return guard(ctx, m, c.subject, msg, func() (any, *rpcError) { return a.run(msg) })
 	}
 	return nil, unknownMethod(msg.Method)
 }
 
 func (a *AdminServer) run(msg protocol.Message) (any, *rpcError) {
 	switch msg.Method {
+	case "audit.list", "audit.verify":
+		return auditCall(context.Background(), a.d.Control.d.Authz, msg)
 	case "admin.pairing.start":
 		return a.start()
 	case "admin.pairing.cancel":

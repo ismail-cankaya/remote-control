@@ -549,6 +549,18 @@ func (m *Manager) Require(ctx context.Context, s Subject, action string) error {
 	return m.write(ctx, s, action, audit.ResultAllowed, "")
 }
 
+// RequireQuiet, Require gibidir ama izin verilen isteği günlüğe yazmaz: yalnız az önce
+// yazılmış bir okumanın devamı (sonraki sayfa) için. Reddedilen yine yazılır.
+func (m *Manager) RequireQuiet(ctx context.Context, s Subject, action string) error {
+	if m.Active(s.ID) {
+		return nil
+	}
+	return m.Require(ctx, s, action)
+}
+
+// Audit, okunacak denetim günlüğüdür; açılamadıysa nil.
+func (m *Manager) Audit() *audit.Log { return m.o.Audit }
+
 // Failed izin verilmiş ama başarısız olmuş işi yazar; code protokol hata kodudur.
 func (m *Manager) Failed(s Subject, action, code string) {
 	if err := m.write(context.Background(), s, action, audit.ResultFailed, code); err != nil {
