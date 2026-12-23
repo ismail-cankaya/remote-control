@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
+import 'fakes.dart';
+
 class FakeAdmin implements AdminGateway, AutomationGateway {
   /// null: servis otomasyon desteklemiyor.
   Automations? automations_;
@@ -158,6 +160,49 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
       allowHiddenIndicator: settings_!.allowHiddenIndicator,
       allowSas: allow,
       allowClipboard: settings_!.allowClipboard,
+    );
+  }
+}
+
+/// Yönetici Modu isteyen servis: açık değilken değişiklikler `admin_required` döner.
+class ElevatedFakeAdmin extends FakeAdmin implements ElevationGateway {
+  @override
+  final FakeElevation elevation = FakeElevation();
+
+  void _need() {
+    if (!elevation.active) throw adminRequired;
+  }
+
+  @override
+  Future<AgentSettings> setElevationIdle(int minutes) async {
+    _need();
+    calls.add('idle $minutes');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      elevationIdleMinutes: minutes,
+    );
+  }
+
+  @override
+  Future<PairingOffer> startPairing() async {
+    _need();
+    return super.startPairing();
+  }
+
+  @override
+  Future<void> revoke(String clientId) async {
+    _need();
+    return super.revoke(clientId);
+  }
+
+  @override
+  Future<AgentSettings> setAllowSas(bool allow) async {
+    _need();
+    calls.add('sas $allow');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      allowSas: allow,
+      elevationIdleMinutes: settings_!.elevationIdleMinutes,
     );
   }
 }

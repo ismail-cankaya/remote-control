@@ -978,7 +978,45 @@ class RcLocalizationsTr extends RcLocalizations {
   String get screenElevate => 'Onay ver';
 
   @override
-  String get elevationTitle => 'Yönetici kontrolü';
+  String get adminMode => 'Yönetici Modu';
+
+  @override
+  String get adminModeHint =>
+      'Korunan işlemler ve yönetici pencereleri için parolayla açılır';
+
+  @override
+  String get adminModeLocalHint =>
+      'Bu ayarları ve eşleşmeleri değiştirmek için parolayla açılır';
+
+  @override
+  String adminModeMinutesLeft(int n) {
+    return 'Açık. İşlem yapmazsanız $n dk sonra kapanır';
+  }
+
+  @override
+  String adminModeSecondsLeft(int n) {
+    return 'Açık. İşlem yapmazsanız $n sn sonra kapanır';
+  }
+
+  @override
+  String get adminModeEndedStream => 'Yönetici Modu kapandı. Yayın sürüyor';
+
+  @override
+  String get elevationIdle => 'Yönetici Modu süresi';
+
+  @override
+  String get elevationIdleHint => 'İşlem yapılmadan bu süre geçince kapanır';
+
+  @override
+  String elevationIdleMinutes(int n) {
+    return '$n dk';
+  }
+
+  @override
+  String get errAdminRequired => 'Bu işlem için Yönetici Modu\'nu açın.';
+
+  @override
+  String get elevationTitle => 'Yönetici Modu';
 
   @override
   String get elevationPasswordBody =>

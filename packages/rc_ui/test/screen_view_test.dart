@@ -38,11 +38,22 @@ void main() {
     AppPrefs prefs = const AppPrefs(),
     FakePrefsStore? prefsStore,
     FakeTray? tray,
+    bool adminMode = false,
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    session = FakeAgentSession(capabilities: screenCaps(view: view));
+    final base = screenCaps(view: view);
+    session = FakeAgentSession(
+      capabilities: Capabilities(
+        states: {
+          ...base.states,
+          if (adminMode) Cap.adminElevation: CapabilityState.available,
+        },
+        sessionActive: base.sessionActive,
+        user: base.user,
+      ),
+    );
     peer = FakeScreenPeer();
     await t.pumpWidget(
       app(
@@ -396,12 +407,12 @@ void main() {
     await startStream(t);
     await requireElevation(t);
     await settle(t);
-    expect(find.text('Yönetici kontrolü'), findsOneWidget);
+    expect(find.text('Yönetici Modu'), findsOneWidget);
     await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
     await t.tap(find.text('Onayla'));
     await settle(t);
     expect(session.screenCalls.last, 'elevate:gizli');
-    expect(find.text('Yönetici kontrolü'), findsNothing);
+    expect(find.text('Yönetici Modu'), findsNothing);
     session.screenEventsCtl.add(const ScreenElevated());
     await settle(t);
     expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
@@ -681,7 +692,7 @@ void main() {
       ),
     );
     await settle(t);
-    expect(find.text('Yönetici kontrolü'), findsOneWidget);
+    expect(find.text('Yönetici Modu'), findsOneWidget);
     expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
     await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
     await t.tap(find.text('Onayla'));
@@ -689,6 +700,44 @@ void main() {
     session.screenEventsCtl.add(const ScreenElevated());
     await settle(t);
     expect(find.text("PC'deki gösterge kapatıldı"), findsOneWidget);
+  });
+
+  testWidgets('3.0: parola yayından önce sorulur; vazgeçilirse yayın başlamaz; '
+      'süre dolunca yayın sürer', (t) async {
+    await openPanel(t, adminMode: true);
+    await t.tap(find.text('Ekran'));
+    await settle(t);
+    await t.tap(find.text('Yönetici olarak bağlan'));
+    await t.pump();
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    expect(session.screenCalls, isEmpty);
+    await t.tap(find.text('İptal'));
+    await settle(t);
+    expect(session.screenCalls, isEmpty);
+
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    expect(session.screenCalls.first, 'start:0:medium:hidden');
+    peer.stateCtl.add(PeerState.connected);
+    session.screenEventsCtl.add(const ScreenElevated());
+    await settle(t);
+    session.elevation.set(false);
+    await settle(t);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    expect(session.screenCalls, isNot(contains('stop')));
+    expect(find.text('Yönetici Modu kapandı. Yayın sürüyor'), findsWidgets);
+    session.screenEventsCtl.add(
+      const ScreenElevationRequired(
+        ElevationReason.elevatedWindow,
+        ElevationMethod.password,
+      ),
+    );
+    await settle(t);
+    expect(find.byKey(const Key('elevationPassword')), findsOneWidget);
   });
 
   testWidgets('indicator not allowed error shown', (t) async {

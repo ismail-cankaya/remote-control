@@ -9,6 +9,7 @@ export 'src/client/camera_client.dart';
 export 'src/client/camera_models.dart';
 export 'src/client/clipboard_models.dart';
 export 'src/client/connection.dart';
+export 'src/client/elevation.dart';
 export 'src/client/errors.dart';
 export 'src/client/fs_client.dart';
 export 'src/client/fs_models.dart';

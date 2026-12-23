@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../bluetooth_input/bt_device.dart';
+import '../../state/elevation.dart';
+import '../../widgets/admin_mode.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
@@ -94,6 +96,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     final def = deviceSections.firstWhere((d) => d.id == section);
     final overview = section == DeviceSection.overview;
     final presence = ref.watch(presenceProvider(_id));
+    final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));
 
     return PageFrame(
       title: overview ? agent.displayName : def.label(l10n),
@@ -117,22 +120,28 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         ),
       ],
       child: switch (session) {
-        AsyncData() => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (link.reconnecting)
-              _ReconnectBanner(
-                attempt: link.attempt,
-                onRetry: () =>
-                    ref.read(agentSessionProvider(_id).notifier).retryNow(),
+        AsyncData() => AdminModeActivity(
+          deviceId: _id,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (link.reconnecting)
+                _ReconnectBanner(
+                  attempt: link.attempt,
+                  onRetry: () =>
+                      ref.read(agentSessionProvider(_id).notifier).retryNow(),
+                ),
+              // Diğer bölümlerde yalnız açıkken görünür.
+              if (elevated == true || (elevated == false && overview))
+                AdminModeRow(deviceId: _id),
+              Expanded(
+                child: KeyedSubtree(
+                  key: ValueKey(section),
+                  child: _section(context, agent, section, caps, platform),
+                ),
               ),
-            Expanded(
-              child: KeyedSubtree(
-                key: ValueKey(section),
-                child: _section(context, agent, section, caps, platform),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         AsyncError(:final error) => _ErrorView(
           message: describeError(l10n, error),

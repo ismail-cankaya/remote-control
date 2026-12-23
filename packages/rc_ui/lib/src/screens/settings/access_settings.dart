@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/elevation.dart';
+import '../../widgets/admin_mode.dart';
 import '../../nav/nav_state.dart';
 import '../../shell/pairing_host.dart';
 import '../../theme/rc_colors.dart';
@@ -39,6 +41,7 @@ class AccessSettings extends ConsumerWidget {
         if (gateway.hasError)
           const ServiceError()
         else if (gateway.hasValue) ...[
+          const _AdminMode(),
           const _Controllers(),
           const AutomationSettings(),
           const _AgentPermissions(),
@@ -46,6 +49,22 @@ class AccessSettings extends ConsumerWidget {
           const Center(child: CircularProgressIndicator()),
         const PadDriverSettings(),
       ],
+    );
+  }
+}
+
+/// Bu bilgisayarın Yönetici Modu ve boşta kalma süresi.
+class _AdminMode extends ConsumerWidget {
+  const _AdminMode();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(elevationProvider(null).select((s) => s == null))) {
+      return const SizedBox.shrink();
+    }
+    return SettingsGroup(
+      title: RcLocalizations.of(context).adminMode,
+      children: const [AdminModeRow(deviceId: null)],
     );
   }
 }
@@ -69,10 +88,13 @@ class _Controllers extends ConsumerWidget {
     if (!ok || !context.mounted) return;
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
-      await (await container.read(adminGatewayProvider.future))
-          .revoke(c.clientId);
+      final gw = await container.read(adminGatewayProvider.future);
+      if (!context.mounted) return;
+      await withLocalElevation(context, () => gw.revoke(c.clientId));
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+      messenger?.showSnackBar(
+        SnackBar(content: Text(describeActionError(l10n, e))),
+      );
     }
     container.invalidate(pairedClientsProvider);
   }
@@ -143,7 +165,10 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
     if (_saving) return;
     setState(() => _saving = true);
     final settings = ref.read(agentSettingsProvider.notifier);
-    await saveSetting(context, () => settings.save(change));
+    await saveSetting(
+      context,
+      () => withLocalElevation(context, () => settings.save(change)),
+    );
     if (mounted) setState(() => _saving = false);
   }
 
@@ -199,6 +224,24 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
             ),
           ],
         ),
+        if (s.elevationIdleMinutes case final idle?)
+          SettingsGroup(
+            children: [
+              ChoiceRow<int>(
+                title: l10n.elevationIdle,
+                subtitle: l10n.elevationIdleHint,
+                options: {
+                  for (final m in {5, 10, 15, 30, 60, idle})
+                    m: l10n.elevationIdleMinutes(m),
+                },
+                value: idle,
+                onChanged: (m) {
+                  if (_saving || m == idle) return;
+                  _save((gw) => (gw as ElevationGateway).setElevationIdle(m));
+                },
+              ),
+            ],
+          ),
         SettingsGroup(
           title: l10n.advancedPermissions,
           children: [

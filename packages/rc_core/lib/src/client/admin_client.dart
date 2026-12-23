@@ -3,6 +3,7 @@ import 'dart:io';
 import '../protocol/message.dart';
 import 'automation_models.dart';
 import 'channel.dart';
+import 'elevation.dart';
 import 'errors.dart';
 import 'screen_models.dart';
 
@@ -77,6 +78,12 @@ class AdminClient {
   }
 
   Stream<RcEvent> get events => _ch.events;
+
+  /// Yönetici Modu (ADR-0063); yetki bu bağlantıyla biter.
+  late final ElevationClient elevation = ElevationClient(
+    _ch.request,
+    _ch.events,
+  );
   Future<void> get done => _ch.done;
 
   Future<PairingOffer> startPairing() async =>
@@ -99,6 +106,14 @@ class AdminClient {
   Future<AgentSettings> setElevationMethod(ElevationMethod m) async =>
       AgentSettings.fromJson(
         await _ch.request('admin.settings.set', {'elevationMethod': m.name}),
+      );
+
+  /// Yönetici Modu'nun boşta kalma süresi (5, 10, 15, 30, 60 dk).
+  Future<AgentSettings> setElevationIdle(int minutes) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {
+          'elevationIdleMinutes': minutes,
+        }),
       );
 
   /// Yönetici bağlantısında göstergeyi gizleme izni (ADR-0029); varsayılan kapalı.

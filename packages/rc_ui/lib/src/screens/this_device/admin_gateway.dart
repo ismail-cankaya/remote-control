@@ -34,6 +34,13 @@ abstract class AdminGateway {
   Future<AgentSettings> setAllowBluetooth(bool allow);
 }
 
+/// Yalnız Windows servisi: Yönetici Modu (ADR-0063). Desteklemeyen servisle
+/// `elevation.status` hata verir.
+abstract class ElevationGateway {
+  ElevationApi get elevation;
+  Future<AgentSettings> setElevationIdle(int minutes);
+}
+
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
 abstract class AutomationGateway {
   /// null: servis desteklemiyor.
