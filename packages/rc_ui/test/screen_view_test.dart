@@ -129,7 +129,7 @@ void main() {
       // Çıkılınca kendiliğinden geri dönmez.
       await t.tap(find.byTooltip('Menü'));
       await settle(t);
-      await t.tap(find.byTooltip('Tam ekrandan çık'));
+      await t.tap(find.text('Tam ekrandan çık'));
       await settle(t);
       expect(find.byType(ScreenTopBar), findsOneWidget);
     });
@@ -574,12 +574,32 @@ void main() {
     await t.tap(find.byTooltip('Menü'));
     await settle(t);
     expect(find.text('Durdur'), findsOneWidget);
-    await t.tap(find.byTooltip('Tam ekrandan çık'));
+    await t.tap(find.text('Tam ekrandan çık'));
     await settle(t);
     expect(modes.last, 'SystemUiMode.edgeToEdge');
     expect(find.text('Durdur'), findsOneWidget);
     expect(find.byTooltip('Menü'), findsNothing);
   });
+
+  testWidgets(
+    'tam ekranda ilk geri yalnız tam ekrandan çıkar, ikincisi kapatır',
+    (t) async {
+      final modes = mockSystemUi(t);
+      await startStream(t);
+      await t.tap(find.byTooltip('Tam ekran'));
+      await settle(t);
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(modes.last, 'SystemUiMode.edgeToEdge');
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+      expect(find.text('Durdur'), findsOneWidget);
+      expect(session.screenCalls, isNot(contains('stop')));
+      await t.binding.handlePopRoute();
+      await settle(t);
+      expect(find.byKey(const Key('fakeVideo')), findsNothing);
+      expect(session.screenCalls, contains('stop'));
+    },
+  );
 
   testWidgets('leaving fullscreen view restores system ui', (t) async {
     final modes = mockSystemUi(t);

@@ -593,8 +593,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       onFullscreen: () => _setFull(!_full),
     );
     return PopScope(
+      // Tam ekranda geri yalnız tam ekrandan çıkar; yayını sonraki geri kapatır.
+      canPop: !_full,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop && !_popped) {
+        if (!didPop) {
+          if (_full) _setFull(false);
+        } else if (!_popped) {
           _popped = true;
           _stop();
         }

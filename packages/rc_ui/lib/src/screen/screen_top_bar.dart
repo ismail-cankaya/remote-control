@@ -63,6 +63,16 @@ class ScreenTopBar extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
+              // Başta ve yazılı: dar ekranda kaydırmadan görünsün, menünün X'iyle karışmasın.
+              if (fullscreen)
+                TextButton.icon(
+                  onPressed: onFullscreen,
+                  icon: Icon(Icons.fullscreen_exit, color: c.onHero),
+                  label: Text(
+                    l10n.screenExitFullscreen,
+                    style: TextStyle(color: c.onHero),
+                  ),
+                ),
               if (monitors.length > 1)
                 PopupMenuButton<int>(
                   tooltip: l10n.screenMonitor,
@@ -151,15 +161,12 @@ class ScreenTopBar extends StatelessWidget {
                   icon: const Icon(Icons.keyboard),
                   onPressed: onKeyboard,
                 ),
-              IconButton(
-                tooltip: fullscreen
-                    ? l10n.screenExitFullscreen
-                    : l10n.screenFullscreen,
-                icon: Icon(
-                  fullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+              if (!fullscreen)
+                IconButton(
+                  tooltip: l10n.screenFullscreen,
+                  icon: const Icon(Icons.fullscreen),
+                  onPressed: onFullscreen,
                 ),
-                onPressed: onFullscreen,
-              ),
               if (showStats) StatsOverlay(stats: st.stats, color: c.onHero),
               const SizedBox(width: 8),
               TextButton.icon(
