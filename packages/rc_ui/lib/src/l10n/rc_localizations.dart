@@ -5227,24 +5227,6 @@ abstract class RcLocalizations {
   /// **'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın'**
   String get backupNoSpace;
 
-  /// Ana ekran kısayolları (2.1)
-  ///
-  /// In tr, this message translates to:
-  /// **'Ana ekran kısayolları'**
-  String get homeShortcutsTitle;
-
-  /// Ana ekran kısayolları (2.1)
-  ///
-  /// In tr, this message translates to:
-  /// **'Kısayollar bu bilgisayarı yönetsin'**
-  String get homeShortcutsUse;
-
-  /// Ana ekran kısayolları (2.1)
-  ///
-  /// In tr, this message translates to:
-  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
-  String get homeShortcutsSubtitle;
-
   /// Bilgisayar uyarıları (1.9)
   ///
   /// In tr, this message translates to:
@@ -5880,6 +5862,24 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.'**
   String get screenNoVideo;
+
+  /// Ana ekran kısayolları (2.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran kısayolları'**
+  String get homeControlsTitle;
+
+  /// Ana ekran kısayolları (2.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayollar bu bilgisayarı yönetsin'**
+  String get homeControlsUse;
+
+  /// Ana ekran kısayolları (2.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
+  String get homeControlsSubtitle;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

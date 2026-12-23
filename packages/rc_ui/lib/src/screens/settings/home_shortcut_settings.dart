@@ -21,11 +21,11 @@ class HomeShortcutSettings extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final target = ref.watch(homeShortcutTargetProvider);
     return SettingsGroup(
-      title: l10n.homeShortcutsTitle,
+      title: l10n.homeControlsTitle,
       children: [
         SwitchRow(
-          title: l10n.homeShortcutsUse,
-          subtitle: l10n.homeShortcutsSubtitle,
+          title: l10n.homeControlsUse,
+          subtitle: l10n.homeControlsSubtitle,
           value: target.value == agent.deviceId,
           onChanged: !target.hasValue
               ? null

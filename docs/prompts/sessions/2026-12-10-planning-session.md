@@ -357,3 +357,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Yani kısacası ben şunu istiyorum. Bluetooth veya Wi-Fi bağlantı yöntemleriyle bu uygulama kullanılabilsin. Ve ayrı ayrı sekme olmasın.
 
 **Sonuç:** Faz 15 onaylandı ve üç sürüme bölündü (ADR-0042 güncellendi). 1.15.0: tek cihaz listesi, fare ve klavye bilgisayarın özelliği (ADR-0056, `feature/bluetooth-transport`).
+
+### 2.1 oturumu (2026-12-23)
+> Uzaktan kontrol uygulamasının 2.1 sürümünü yap: ana ekran kısayolları. Telefona ana ekran widget'ı ve hızlı ayar düğmesi ekle; uygulamayı açmadan bilgisayarı kilitlesin, sesi kıssın, fare sayfasını açsın.
+
+**Sonuç:** 2.1.0 `feature/home-screen-controls` dalında, 2.0 ile aynı anda yazıldı (ADR-0058, plan `docs/phases/releases-2.0-to-2.4.md`). Cihaz denemesi, `test` ve `main` onay bekliyor.

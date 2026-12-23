@@ -2948,16 +2948,6 @@ class RcLocalizationsTr extends RcLocalizations {
       'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın';
 
   @override
-  String get homeShortcutsTitle => 'Ana ekran kısayolları';
-
-  @override
-  String get homeShortcutsUse => 'Kısayollar bu bilgisayarı yönetsin';
-
-  @override
-  String get homeShortcutsSubtitle =>
-      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir';
-
-  @override
   String get pcAlertsTitle => 'Telefona gelen uyarılar';
 
   @override
@@ -3334,4 +3324,14 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get screenNoVideo =>
       'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.';
+
+  @override
+  String get homeControlsTitle => 'Ana ekran kısayolları';
+
+  @override
+  String get homeControlsUse => 'Kısayollar bu bilgisayarı yönetsin';
+
+  @override
+  String get homeControlsSubtitle =>
+      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir';
 }

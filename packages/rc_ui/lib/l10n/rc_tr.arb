@@ -2275,12 +2275,6 @@
   "@backupHistoryEmpty": {"description": "Fotoğraf yedeği (1.8.2)"},
   "backupNoSpace": "Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın",
   "@backupNoSpace": {"description": "Fotoğraf yedeği (1.8.2)"},
-  "homeShortcutsTitle": "Ana ekran kısayolları",
-  "@homeShortcutsTitle": {"description": "Ana ekran kısayolları (2.1)"},
-  "homeShortcutsUse": "Kısayollar bu bilgisayarı yönetsin",
-  "@homeShortcutsUse": {"description": "Ana ekran kısayolları (2.1)"},
-  "homeShortcutsSubtitle": "Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir",
-  "@homeShortcutsSubtitle": {"description": "Ana ekran kısayolları (2.1)"},
   "pcAlertsTitle": "Telefona gelen uyarılar",
   "@pcAlertsTitle": {"description": "Bilgisayar uyarıları (1.9)"},
   "pcAlertDisk": "Disk dolunca",
@@ -2492,5 +2486,11 @@
   "linkSwitch": "Geç",
   "@linkSwitch": {"description": "Yayını durdurup Bluetooth'a geçme onayı"},
   "screenNoVideo": "Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.",
-  "@screenNoVideo": {"description": "Yayın bağlandı, hiç kare gelmedi"}
+  "@screenNoVideo": {"description": "Yayın bağlandı, hiç kare gelmedi"},
+  "homeControlsTitle": "Ana ekran kısayolları",
+  "@homeControlsTitle": {"description": "Ana ekran kısayolları (2.1)"},
+  "homeControlsUse": "Kısayollar bu bilgisayarı yönetsin",
+  "@homeControlsUse": {"description": "Ana ekran kısayolları (2.1)"},
+  "homeControlsSubtitle": "Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir",
+  "@homeControlsSubtitle": {"description": "Ana ekran kısayolları (2.1)"}
 }

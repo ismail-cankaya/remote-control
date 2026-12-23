@@ -201,6 +201,16 @@ Cihazın **Pano** kutusundaki görsel anahtarını açınca bilgisayarda kopyala
 
 Telefonda kopyaladığınız görsel de uygulama açıkken ya da açtığınız anda bilgisayarın panosuna gider.
 
+### Ana ekran kısayolları
+
+Uygulamayı açmadan bilgisayarı kilitleyebilir, sesini kapatıp açabilir ve fare ekranına geçebilirsiniz.
+
+1. Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Kısayollar bu bilgisayarı yönetsin** anahtarını açın.
+2. Ana ekranda boş bir yere basılı tutup **Widget'lar**dan **Bilgisayar kısayolları**nı ekleyin.
+3. Hızlı ayarlar panelini düzenleyip **PC'yi kilitle**, **PC sesi** ve **PC faresi** düğmelerinden istediklerinizi ekleyin.
+
+Telefon kilitliyken düğmeler önce kilidi açtırır. Bilgisayara ulaşılamazsa en çok 8 saniye içinde yazar. Telefon Wi-Fi'de değilken Bluetooth'la eşli bilgisayar da denenir. Bilgisayardaki uygulamanın eski sürümüyle de çalışır.
+
 ### Telefonumu bul
 
 Telefondaki uygulamada **Ayarlar → Bu telefona erişim → Telefonumu bul** anahtarını bir kez açın. Sonra bilgisayarda telefonun Genel bakış sayfasındaki **Çaldır** düğmesi, telefon sessizdeyken de onu yüksek sesle çaldırır. Kilidi açınca susar. Telefon ağda ve uzaktan kontrol açık olmalıdır.
