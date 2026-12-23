@@ -233,6 +233,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 
 - **Cihazlar listesinde** her bilgisayarın altında ona şu an nasıl ulaşıldığı yazar: **Wi-Fi ile bağlı**, **Wi-Fi** (ulaşılıyor), **Wi-Fi'de yok, Bluetooth'la eşli** ya da **Ulaşılamıyor**.
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
+- **Telefonda ekran yayınında:** tam ekrandayken geri hareketi yalnız tam ekrandan çıkar, sonraki geri yayını kapatır. Alttaki kısayol tuşlarını (Ctrl, Esc, F1…) üst çubuktaki düğmeyle gizleyebilirsiniz; seçiminiz hatırlanır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 
 **Ayarlar** bölümleri:
@@ -242,7 +243,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 | Görünüm | Sistem, Aydınlık ya da Karanlık mod; beş tema: Klasik, Grafit, Gece, Orman, Kehribar |
 | Uygulama | Bu kumandanın adı, açılış sayfası, dosya sıralaması; PC'de indirme klasörü |
 | Bağlantı | Otomatik yeniden bağlanma, ağda cihaz arama, bu cihazın adresi ve portu; telefonda mobil veri uyarısı |
-| Ekran ve kontrol | Varsayılan kalite, telefonda dokunma şekli, tam ekran başlatma, yayın bilgisi |
+| Ekran ve kontrol | Varsayılan kalite, telefonda dokunma şekli ve kısayol tuşları, tam ekran başlatma, yayın bilgisi |
 | Cihazlar | Eşleşmiş her cihaz için ad, adresler, kalite, gizli dosyalar ve cihazı kaldırma |
 | Bu PC'ye erişim / Bu telefona erişim | Bu cihazı yönetebilen kumandalar ve izinleri. Yalnız cihazın kendisinden değiştirilir |
 | Hakkında | Sürüm, yardım, lisanslar; PC'de hizmet durumu ve günlükleri dışa aktarma |

@@ -173,7 +173,7 @@ class ScreenTopBar extends StatelessWidget {
                   isSelected: shown,
                   icon: Icon(
                     shown ? Icons.keyboard_alt : Icons.keyboard_alt_outlined,
-                    color: shown ? null : c.onHero.withValues(alpha: 0.5),
+                    color: c.onHero,
                   ),
                   onPressed: onKeysBar,
                 ),
