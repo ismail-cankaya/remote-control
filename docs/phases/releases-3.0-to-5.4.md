@@ -5,8 +5,8 @@
 ## Kalınan yer
 
 - **Sürüm:** 3.0.0 · **Dal:** `feature/3.0-admin-elevation`
-- **Biten:** plan, ADR-0063, ADR-0064, `internal/db`, `internal/audit`, `internal/authz`
-- **Sıradaki:** `internal/screen` ve `internal/server` yeni yetkiye bağlanır
+- **Biten:** plan, ADR-0063, ADR-0064, `internal/db`, `internal/audit`, `internal/authz`, iki kanalın tek kapısı, uygulama
+- **Sıradaki:** adım 8: sürüm numarası, tam test, kod incelemesi, `release/3`
 
 ## Çalışma kuralları
 
@@ -45,9 +45,9 @@
 - [x] **2.** `internal/db`: SQLite, modül başına şema numarası; boyut ölçümü
 - [x] **3.** `internal/audit` yazma tarafı: kayıt ve özet zinciri
 - [x] **4.** `internal/authz`: yetki listesi, Yönetici Modu oturumu, boşta kalma, kalıcı kilit
-- [ ] **5.** Kontrol ve yönetim kanalları tek kapıdan geçer; `elevation.*`
-- [ ] **6.** Ekran yayını Yönetici Modu'na bağlanır
-- [ ] **7.** `rc_core` ve arayüz: anahtar, kalan süre, parola penceresi, süre ayarı
+- [x] **5.** Kontrol ve yönetim kanalları tek kapıdan geçer; `elevation.*`
+- [x] **6.** Ekran yayını Yönetici Modu'na bağlanır
+- [x] **7.** `rc_core` ve arayüz: anahtar, kalan süre, parola penceresi, süre ayarı
 - [ ] **8.** Protokol, kılavuz, sürüm, tam test, kod incelemesi, `release/3`
 
 ### Elle denenecekler

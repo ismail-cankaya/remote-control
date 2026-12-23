@@ -24,6 +24,8 @@
   lib/src/state/paired_agent_store.dart  # PairedAgentStore / SecurePairedAgentStore
   lib/src/state/agent_discovery.dart     # DiscoveredAgent / BonsoirAgentDiscovery
   lib/src/state/agent_gateway.dart       # AgentGateway / SasSession / RcAgentGateway
+  lib/src/state/elevation.dart           # elevationProvider(deviceId; null: bu PC): durum ve kalan süre
+  lib/src/widgets/admin_mode.dart        # AdminModeRow, withElevation (admin_required → parola → yeniden dene)
   lib/src/state/agent_session.dart       # AgentSession / RcAgentSession (panel bağlantısı; PcControl + FsClient)
   lib/src/state/files_providers.dart     # FilePrefsStore, showHidden, fsRoots/fsListing sağlayıcıları
   lib/src/state/transfers.dart           # aktarım kuyruğu: TransferGateway, DownloadSink, UploadSource, transfersProvider

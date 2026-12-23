@@ -1,0 +1,12 @@
+{
+  "description": "Yönetici Modu süresi doldu",
+  "kind": "event",
+  "message": {
+    "event": "elevation.changed",
+    "data": {
+      "active": false,
+      "method": "password",
+      "reason": "idle"
+    }
+  }
+}

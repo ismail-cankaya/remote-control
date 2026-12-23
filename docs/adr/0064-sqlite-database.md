@@ -24,5 +24,5 @@ Günlük, mesaj ve kullanım kayıtları sürekli büyür. JSON dosyaları her d
 - Etkilenen projeler: `windows-agent`.
 
 ## Ölçüm
-- `rc-service.exe` önce: 15.029.248 bayt. Sonrası 3.0 bitince yazılır.
+- `rc-service.exe` önce: 15.029.248 bayt. 3.0.0'da 19.010.560 bayt (+3,8 MB).
 - Dosya açılışı: ortalama 1,3 ms (geliştirme bilgisayarı, `BenchmarkOpen`).
