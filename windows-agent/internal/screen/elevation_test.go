@@ -246,3 +246,25 @@ func lastIndicator(u *fakeUserHelper) string {
 	}
 	return ""
 }
+
+// Yetki bildirimi yayını Elevate dönmeden uydursa da kumandaya tek olay gider.
+func TestElevatedEventSentOnce(t *testing.T) {
+	r := newElevRig(t, false)
+	r.owner.elevate = func(context.Context, *string) error {
+		r.owner.set(true)
+		r.sync(t)
+		return nil
+	}
+	if err := r.m.Elevate(context.Background(), r.owner, new(secret)); err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, e := range r.owner.snapshot() {
+		if e == "screen.elevated {}" {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("screen.elevated %d kez gitti", n)
+	}
+}

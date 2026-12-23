@@ -32,12 +32,13 @@ func (m *Manager) Elevate(ctx context.Context, owner Owner, password *string) er
 	if err != nil {
 		return err
 	}
-	if err := owner.Elevate(ctx, password); err != nil {
-		return err
-	}
+	// Onaydan önce okunur: onay açılınca SyncElevation'ı yetki bildirimi de çalıştırır.
 	a.mu.Lock()
 	had := a.approved
 	a.mu.Unlock()
+	if err := owner.Elevate(ctx, password); err != nil {
+		return err
+	}
 	if had {
 		owner.SendEvent("screen.elevated", struct{}{})
 		return nil
