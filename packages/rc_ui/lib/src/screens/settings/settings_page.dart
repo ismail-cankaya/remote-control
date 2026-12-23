@@ -145,14 +145,16 @@ class SettingsPage extends ConsumerWidget {
                 .firstOrNull
           : null;
       return PageFrame(
-        title: device?.displayName ?? _label(l10n, open, phone),
+        title: device != null && nav.settingsAddresses
+            ? l10n.addressesTitle
+            : device?.displayName ?? _label(l10n, open, phone),
         leading: SquareButton(
           icon: Icons.arrow_back,
           tooltip: l10n.goBack,
           onPressed: go.back,
         ),
         child: ListView(
-          key: ValueKey((open, nav.settingsDeviceId)),
+          key: ValueKey((open, nav.settingsDeviceId, nav.settingsAddresses)),
           padding: EdgeInsets.fromLTRB(p, 0, p, 24),
           children: [Builder(builder: content[open]!)],
         ),

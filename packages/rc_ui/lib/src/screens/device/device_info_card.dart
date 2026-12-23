@@ -24,7 +24,7 @@ class DeviceInfoCard extends ConsumerWidget {
           (l10n.deviceName, info.deviceName),
           (l10n.osVersion, info.osVersion),
           (l10n.appVersion, info.appVersion),
-          if (agent != null) (l10n.address, '${agent.host}:${agent.port}'),
+          if (agent != null) (l10n.address, agent.primaryLabel),
         ])
           ListTile(dense: true, title: Text(title), subtitle: Text(value)),
       ],

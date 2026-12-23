@@ -1564,32 +1564,57 @@ class RcLocalizationsTr extends RcLocalizations {
   String get deviceSettings => 'Cihaz ayarları';
 
   @override
-  String get addressLastGood => 'Son başarılı';
+  String get addressesTitle => 'Adresler';
 
   @override
-  String get addressOther => 'Diğer adres';
+  String addressCount(int count) {
+    return '$count adres';
+  }
+
+  @override
+  String get addressLastUsed => 'Son kullanılan';
+
+  @override
+  String get addressLan => 'Yerel ağ';
 
   @override
   String get addressVpn => 'VPN';
 
   @override
-  String addressRemove(String address) {
-    return '$address adresini sil';
+  String get addressOther => 'Diğer adres';
+
+  @override
+  String addressMenu(String address) {
+    return '$address için seçenekler';
   }
+
+  @override
+  String get addressRename => 'Adlandır';
+
+  @override
+  String get addressCopy => 'Kopyala';
+
+  @override
+  String get addressCopied => 'Adres kopyalandı';
+
+  @override
+  String get addressDelete => 'Sil';
+
+  @override
+  String get addressNameTitle => 'Adresin adı';
+
+  @override
+  String get addressNameHint => 'İsteğe bağlı; örneğin Ev ya da Tailscale';
 
   @override
   String get addressNew => 'Yeni adres';
 
   @override
-  String get addressNewSubtitle => 'Ev dışında kullanmak için';
+  String get addressNewSubtitle =>
+      'Bütün adresler birlikte denenir; elle eklenenler kendiliğinden silinmez';
 
   @override
   String get addressAdd => 'Ekle';
-
-  @override
-  String addressLimit(int count) {
-    return 'En çok $count adres eklenebilir';
-  }
 
   @override
   String get addressInvalid => 'Geçerli bir IP adresi ya da ad girin';

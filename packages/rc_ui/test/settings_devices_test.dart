@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ void main() {
     bool wide = false,
     SettingsSection section = SettingsSection.devices,
     String? deviceId = 'a',
+    bool addresses = false,
     AppPrefs initial = const AppPrefs(),
   }) async {
     tall(t);
@@ -36,7 +38,9 @@ void main() {
     );
     await settle(t);
     final c = ProviderScope.containerOf(t.element(find.byType(SettingsPage)));
-    c.read(navProvider.notifier).openSettings(section, deviceId: deviceId);
+    c
+        .read(navProvider.notifier)
+        .openSettings(section, deviceId: deviceId, addresses: addresses);
     await settle(t);
     return c;
   }
@@ -59,13 +63,22 @@ void main() {
 
   testWidgets('dar: önce cihaz seçilir, geri listeye döner', (t) async {
     final c = await open(t, deviceId: null);
+    expect(find.textContaining('192.168.'), findsNothing);
     await t.tap(find.text('Salon PC'));
+    await settle(t);
+    expect(find.text('Görünen ad'), findsOneWidget);
+    expect(find.text('1 adres'), findsOneWidget);
+    expect(find.textContaining('192.168.'), findsNothing);
+    await t.tap(find.text('Adresler'));
     await settle(t);
     expect(find.text('Yeni adres'), findsOneWidget);
     c.read(navProvider.notifier).back();
     await settle(t);
+    expect(find.text('Görünen ad'), findsOneWidget);
+    c.read(navProvider.notifier).back();
+    await settle(t);
     expect(find.text('Ofis PC'), findsOneWidget);
-    expect(find.text('Yeni adres'), findsNothing);
+    expect(find.text('Görünen ad'), findsNothing);
   });
 
   testWidgets('geniş: cihazlar üstte, ilki açık', (t) async {
@@ -83,8 +96,18 @@ void main() {
     );
   });
 
+  testWidgets('geniş: adres sayfası kendi geri düğmesiyle döner', (t) async {
+    await open(t, wide: true, deviceId: null);
+    await t.tap(find.text('Adresler'));
+    await settle(t);
+    expect(find.byType(AddressSettings), findsOneWidget);
+    await t.tap(find.byIcon(Icons.arrow_back));
+    await settle(t);
+    expect(find.byType(DeviceSettings), findsOneWidget);
+  });
+
   testWidgets('hatalı adres ve port reddedilir; port boşsa 47800', (t) async {
-    await open(t);
+    await open(t, addresses: true);
     await t.tap(find.text('Ekle'));
     await settle(t);
     for (final h in ['192.168.1.300', '', '1.2.3', 'a b', '1.2.3.4:80']) {
@@ -104,28 +127,100 @@ void main() {
     ]);
     expect(find.text('100.64.0.7:47800'), findsOneWidget);
     expect(find.text('VPN'), findsOneWidget);
+    expect(find.textContaining('Son kullanılan'), findsOneWidget);
   });
 
-  testWidgets('beş adresten sonra eklenemez; ek adres silinir', (t) async {
+  testWidgets('altıncı adres eklenir; adres menüden silinir', (t) async {
     await open(
       t,
+      addresses: true,
       agents: [
         agent('a').mergeAddresses([
           for (var i = 1; i <= 4; i++) (host: '10.0.0.$i', port: 47800),
         ]),
       ],
     );
-    expect(find.text('En çok 5 adres eklenebilir'), findsOneWidget);
-    expect(
-      t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Ekle')).enabled,
-      isFalse,
-    );
-    // Birincil adres silinemez: silme düğmesi yalnız ek adreslerde.
-    expect(find.byIcon(Icons.close), findsNWidgets(4));
-    await t.tap(find.byTooltip('10.0.0.2:47800 adresini sil'));
+    await t.tap(find.text('Ekle'));
     await settle(t);
-    expect(store.agents.first.altAddresses, hasLength(3));
-    expect(find.text('En çok 5 adres eklenebilir'), findsNothing);
+    await addAddress(t, '100.64.0.7');
+    expect(store.agents.first.addresses, hasLength(6));
+    await t.tap(find.byTooltip('10.0.0.2:47800 için seçenekler'));
+    await settle(t);
+    await t.tap(find.text('Sil'));
+    await settle(t);
+    expect(store.agents.first.addresses, hasLength(5));
+    expect(find.text('10.0.0.2:47800'), findsNothing);
+  });
+
+  testWidgets('adres adlandırılır, kopyalanır; tek adres silinemez', (t) async {
+    final copied = <Object?>[];
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+        return null;
+      },
+    );
+    addTearDown(
+      () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await open(t, addresses: true);
+    final host = store.agents.first.addresses.first;
+    final text = '${host.host}:${host.port}';
+    Future<void> menu(String item, [String? name]) async {
+      await t.tap(find.byTooltip('${name ?? text} için seçenekler'));
+      await settle(t);
+      await t.tap(find.text(item));
+      await settle(t);
+    }
+
+    await t.tap(find.byTooltip('$text için seçenekler'));
+    await settle(t);
+    expect(find.text('Sil'), findsNothing);
+    await t.tapAt(Offset.zero);
+    await settle(t);
+    await menu('Adlandır');
+    await t.enterText(find.byType(TextField), ' Ev ');
+    await t.pump();
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(store.agents.first.addressNames, {host: 'Ev'});
+    expect(find.text('Ev'), findsOneWidget);
+    await menu('Kopyala', 'Ev');
+    expect(copied, [
+      {'text': text},
+    ]);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('addressName')), 'Tailscale');
+    await addAddress(t, '100.64.0.7');
+    expect(find.text('Tailscale'), findsOneWidget);
+  });
+
+  test('adres türü', () {
+    for (final h in [
+      '192.168.1.2',
+      '10.1.1.1',
+      '172.31.0.1',
+      'ofis-pc',
+      'pc.local',
+    ]) {
+      expect(addressKind(h), AddressKind.lan, reason: h);
+    }
+    for (final h in ['100.64.0.1', '100.127.9.9', 'PC.tail1.TS.net']) {
+      expect(addressKind(h), AddressKind.vpn, reason: h);
+    }
+    for (final h in [
+      '100.128.0.1',
+      '172.32.0.1',
+      '8.8.8.8',
+      'ev.example.com',
+    ]) {
+      expect(addressKind(h), AddressKind.other, reason: h);
+    }
   });
 
   testWidgets('görünen ad değişir; boş bırakılınca kendi adı', (t) async {

@@ -31,14 +31,67 @@ void main() {
     expect(PairedAgent.fromJson(c.toJson()).addresses, c.addresses);
   });
 
-  test('ek adres sayısı sınırlı, tekrar yok', () {
+  AgentAddress ip(int i) => (host: '10.0.0.$i', port: 47800);
+
+  test('öğrenilen adreslerin son 5 tanesi tutulur, tekrar yok', () {
     var b = a;
     for (var i = 0; i < 10; i++) {
-      b = b.withPrimary((host: '10.0.0.$i', port: 47800));
+      b = b.withPrimary(ip(i));
     }
-    expect(b.altAddresses, hasLength(PairedAgent.maxAltAddresses));
-    expect(b.addresses.toSet(), hasLength(b.addresses.length));
-    expect(b.host, '10.0.0.9');
+    expect(b.addresses, [for (var i = 9; i > 4; i--) ip(i)]);
+  });
+
+  test('elle eklenenler sınırsız ve öğrenilenler gelince düşmez', () {
+    var b = a;
+    for (var i = 0; i < 12; i++) {
+      b = b.withKept(ip(i));
+    }
+    expect(b.addresses, hasLength(13));
+    for (var i = 100; i < 110; i++) {
+      b = b.withPrimary(ip(i)).withExtra(ip(i + 50));
+    }
+    b = PairedAgent.fromJson(b.toJson());
+    expect(b.addresses, containsAll([for (var i = 0; i < 12; i++) ip(i)]));
+    expect(b.addresses, hasLength(12 + PairedAgent.maxLearnedAddresses));
+    // Silinen elle eklenmiş adres yeniden öğrenilirse artık korunmaz.
+    b = b.withoutAddress(ip(3));
+    expect(b.addresses, isNot(contains(ip(3))));
+    expect(b.keptAddresses, isNot(contains(ip(3))));
+  });
+
+  test('öğrenilmiş adres elle eklenince ya da adlandırılınca korunur', () {
+    var b = a.withExtra(ip(1)).withExtra(ip(2)).withKept(ip(1));
+    b = b.withAddressName(ip(2), 'Ev');
+    for (var i = 10; i < 20; i++) {
+      b = b.withPrimary(ip(i));
+    }
+    expect(b.addresses, containsAll([ip(1), ip(2)]));
+    expect(PairedAgent.fromJson(b.toJson()).addressNames, {ip(2): 'Ev'});
+    expect(b.withAddressName(ip(2), null).addressNames, isEmpty);
+    expect(b.withoutAddress(ip(2)).addressNames, isEmpty);
+    expect(a.withAddressName(ip(9), 'x').addressNames, isEmpty);
+  });
+
+  test('2.6 öncesinin kaydındaki bütün adresler korunur', () {
+    final j = a.mergeAddresses([for (var i = 0; i < 4; i++) ip(i)]).toJson()
+      ..remove('keptAddresses');
+    var b = PairedAgent.fromJson(j);
+    final before = b.addresses;
+    expect(before, hasLength(5));
+    for (var i = 10; i < 20; i++) {
+      b = PairedAgent.fromJson(b.withPrimary(ip(i)).toJson());
+    }
+    expect(b.addresses, containsAll(before));
+    expect(b.addresses, hasLength(10));
+  });
+
+  test('yeniden eşleştirme adres, koruma ve adları taşır', () {
+    final old = a.withKept(ip(1), name: 'Tailscale').withExtra(ip(2));
+    final b = a.withPrimary(ip(3)).inheritAddresses(old);
+    expect(b.addresses.first, ip(3));
+    expect(b.addresses, containsAll([ip(1), ip(2)]));
+    expect(b.keptAddresses, {ip(1)});
+    expect(b.addressNames, {ip(1): 'Tailscale'});
   });
 
   test('mergeAddresses birincili korur', () {

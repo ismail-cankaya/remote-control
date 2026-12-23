@@ -276,3 +276,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-23 | 2.3.0 | Gelen arama: `incoming_calls.dart`, `IncomingCallBar`, `AppPrefs.callDevices`/`callsOff`, `DesktopTray.clear` |
 | 2026-12-23 | 2.4 | Kamera sayfası, `cameraSessionProvider`, **Bütün uygulamalarda kullan** |
 | 2026-12-24 | 2.5.0 | Tam ekranda geri (`ScreenViewScreen`), gizlenebilen kısayol tuşları (`AppPrefs.showKeysBar`) |
+| 2026-12-24 | 2.6.0 | Adres sayfası (`settings/address_settings.dart`, `NavState.settingsAddresses`); `TooManyAddressesException` kalktı |

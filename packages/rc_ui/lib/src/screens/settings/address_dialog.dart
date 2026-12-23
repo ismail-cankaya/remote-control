@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/providers.dart';
 
 const kDefaultAgentPort = 47800;
 
@@ -23,9 +24,9 @@ bool isValidHost(String host) {
           );
 }
 
-/// Elle ek adres sorar; vazgeçilirse null.
-Future<AgentAddress?> showAddressDialog(BuildContext context) =>
-    showDialog<AgentAddress>(
+/// Elle ek adres ve isteğe bağlı adını sorar; vazgeçilirse null.
+Future<(AgentAddress, String)?> showAddressDialog(BuildContext context) =>
+    showDialog<(AgentAddress, String)>(
       context: context,
       builder: (_) => const _AddressDialog(),
     );
@@ -41,11 +42,13 @@ class _AddressDialogState extends State<_AddressDialog> {
   final _form = GlobalKey<FormState>();
   final _host = TextEditingController();
   final _port = TextEditingController();
+  final _name = TextEditingController();
 
   @override
   void dispose() {
     _host.dispose();
     _port.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -58,7 +61,10 @@ class _AddressDialogState extends State<_AddressDialog> {
 
   void _save() {
     if (!_form.currentState!.validate()) return;
-    Navigator.pop(context, (host: _host.text.trim(), port: _portValue!));
+    Navigator.pop(context, (
+      (host: _host.text.trim(), port: _portValue!),
+      _name.text,
+    ));
   }
 
   @override
@@ -94,6 +100,16 @@ class _AddressDialogState extends State<_AddressDialog> {
                   errorMaxLines: 2,
                 ),
                 validator: (_) => _portValue == null ? l10n.portInvalid : null,
+              ),
+              TextFormField(
+                key: const Key('addressName'),
+                controller: _name,
+                maxLength: kMaxClientNameLength,
+                decoration: InputDecoration(
+                  labelText: l10n.addressNameTitle,
+                  helperText: l10n.addressNameHint,
+                  helperMaxLines: 2,
+                ),
                 onFieldSubmitted: (_) => _save(),
               ),
             ],

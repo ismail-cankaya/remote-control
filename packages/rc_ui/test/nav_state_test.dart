@@ -67,7 +67,10 @@ void main() {
     final c = await start();
     final nav = c.read(navProvider.notifier);
     nav.openDevice('a', section: DeviceSection.audio);
-    nav.openSettings(SettingsSection.devices, deviceId: 'b');
+    nav.openSettings(SettingsSection.devices, deviceId: 'b', addresses: true);
+    expect(nav.back(), isTrue);
+    expect(c.read(navProvider).settingsAddresses, isFalse);
+    expect(c.read(navProvider).settingsDeviceId, 'b');
     expect(nav.back(), isTrue);
     expect(c.read(navProvider).settingsDeviceId, isNull);
     expect(c.read(navProvider).settings, SettingsSection.devices);

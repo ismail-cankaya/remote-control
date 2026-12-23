@@ -35,9 +35,12 @@ class BackupRun(
     private val log: BackupLog,
     private val onProgress: (BackupProgress) -> Unit,
     private val retryDelaysMs: List<Long> = listOf(2_000, 5_000, 15_000),
-    private val reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
+    reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
     private val connect: (URL) -> URLConnection = URL::openConnection,
 ) {
+    private val picker = AddressPicker(reachable)
+    private var address: Pair<String, Int>? = null
+
     @Volatile
     private var cancelled = false
 
@@ -82,7 +85,10 @@ class BackupRun(
     private fun withRetries(item: BackupItem): String? {
         var attempt = 0
         while (!cancelled) {
-            val up = uploader ?: target.hosts.firstOrNull(reachable)?.let { BackupUploader(target, it, connect) }?.also { uploader = it }
+            val up = uploader ?: picker.pick(target.hosts)?.let {
+                address = it
+                BackupUploader(target, it, connect)
+            }?.also { uploader = it }
             if (cancelled) up?.cancel()
             if (up != null) {
                 try {
@@ -98,7 +104,8 @@ class BackupRun(
                     throw e
                 } catch (e: FileNotFoundException) {
                     throw e
-                } catch (_: IOException) {
+                } catch (e: IOException) {
+                    address?.let { picker.failed(it, e) }
                     uploader = null // başka adresten denensin
                 }
             }

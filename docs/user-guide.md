@@ -69,7 +69,7 @@ Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşle�
 
 1. [Tailscale](https://tailscale.com)'i hem PC'ye hem telefona kurun ve **aynı hesapla** giriş yapın.
 2. PC'nin Tailscale adresini (`100.x.y.z`) Tailscale uygulamasından öğrenin.
-3. Cihazı bir kez Tailscale adresiyle de eşleştirin: PC'de **Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse yeni kayıt açılmaz; uygulama evdeki ve Tailscale adresini birlikte saklar. Bağlanırken bilinen bütün adresler aynı anda denenir ve hangisi açılırsa o kullanılır: evde yerel ağdan, dışarıda Tailscale'den bağlanır. Eşleşmiş bir cihaza adresi yeniden eşleştirmeden de ekleyebilirsiniz: **Ayarlar → Cihazlar → cihaz**.
+3. Cihazı bir kez Tailscale adresiyle de eşleştirin: PC'de **Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse yeni kayıt açılmaz; uygulama evdeki ve Tailscale adresini birlikte saklar. Bağlanırken bilinen bütün adresler aynı anda denenir ve hangisi açılırsa o kullanılır: evde yerel ağdan, dışarıda Tailscale'den bağlanır. Eşleşmiş bir cihaza adresi yeniden eşleştirmeden de ekleyebilirsiniz: **Ayarlar → Cihazlar → cihaz → Adresler**. İstediğiniz kadar adres ekleyip ad verebilirsiniz (Ev, Tailscale); bunlar kendiliğinden silinmez.
 4. **Tailscale ağ bağdaştırıcısının profili Özel olmalı**, yoksa güvenlik duvarı bağlantıyı engeller. PC'de yönetici PowerShell'de:
    ```powershell
    Set-NetConnectionProfile -InterfaceAlias Tailscale -NetworkCategory Private

@@ -41,6 +41,18 @@ void main() {
     expect(find.text('100.64.0.7:47800'), findsOneWidget);
   });
 
+  testWidgets('adlandırılmış adres cihaz sayfasında adıyla görünür', (t) async {
+    final store = FakeStore([both.withAddressName(lan, 'Ev')]);
+    final gw = FakeGateway()
+      ..hostErrors['100.64.0.7:47800'] = const RcUnreachableException(
+        '100.64.0.7',
+        47800,
+      );
+    await open(t, store, gw);
+    expect(find.text('Ev'), findsOneWidget);
+    expect(find.text('192.168.1.20:47800'), findsNothing);
+  });
+
   testWidgets('hepsi başarısızsa birincilin hatası gösterilir', (t) async {
     final store = FakeStore([both]);
     final gw = FakeGateway()

@@ -5,7 +5,9 @@ typedef AgentAddress = ({String host, int port});
 ///
 /// [host]/[port] birincil (son başarılı ya da ağda son bulunan) adrestir; [altAddresses]
 /// cihazın bilinen diğer adresleridir (ör. evde yerel IP, dışarıda Tailscale IP'si).
-/// Bağlanırken hepsi denenir. Kimlik [fingerprint] ile sabitlendiği için adres listesi
+/// Bağlanırken hepsi denenir. Kullanıcının eklediği ya da adlandırdığı adresler
+/// ([keptAddresses]) kendiliğinden silinmez; öğrenilenlerin son [maxLearnedAddresses]
+/// tanesi tutulur (ADR-0062). Kimlik [fingerprint] ile sabitlendiği için adres listesi
 /// güvenliği değiştirmez.
 class PairedAgent {
   const PairedAgent({
@@ -16,14 +18,16 @@ class PairedAgent {
     required this.fingerprint,
     required this.token,
     this.altAddresses = const [],
+    this.keptAddresses = const {},
+    this.addressNames = const {},
     this.platform,
     this.osVersion,
     this.customName,
     this.bluetoothAddress,
   });
 
-  /// En çok kaç ek adres tutulur (en eskisi düşer).
-  static const maxAltAddresses = 4;
+  /// Kendiliğinden öğrenilen en çok kaç adres tutulur (birincil dahil; en eskisi düşer).
+  static const maxLearnedAddresses = 5;
 
   final String deviceId;
   final String name;
@@ -32,6 +36,12 @@ class PairedAgent {
   final String fingerprint;
   final String token;
   final List<AgentAddress> altAddresses;
+
+  /// Kullanıcının koruduğu adresler: sınıra girmez, yalnız kullanıcı siler.
+  final Set<AgentAddress> keptAddresses;
+
+  /// Kullanıcının adreslere verdiği adlar (Ev, Tailscale).
+  final Map<AgentAddress, String> addressNames;
 
   /// Cihazın türü (`windows`, `android`) ve işletim sistemi; ilk bağlantıda öğrenilir.
   final String? platform;
@@ -55,11 +65,19 @@ class PairedAgent {
     return out;
   }
 
+  /// Birincil adrese verilen ad; yoksa null.
+  String? get primaryName => addressNames[(host: host, port: port)];
+
+  /// Birincil adresin adı, yoksa kendisi.
+  String get primaryLabel => primaryName ?? '$host:$port';
+
   PairedAgent copyWith({
     String? name,
     String? host,
     int? port,
     List<AgentAddress>? altAddresses,
+    Set<AgentAddress>? keptAddresses,
+    Map<AgentAddress, String>? addressNames,
     String? platform,
     String? osVersion,
     String? Function()? customName,
@@ -72,6 +90,8 @@ class PairedAgent {
     fingerprint: fingerprint,
     token: token,
     altAddresses: altAddresses ?? this.altAddresses,
+    keptAddresses: keptAddresses ?? this.keptAddresses,
+    addressNames: addressNames ?? this.addressNames,
     platform: platform ?? this.platform,
     osVersion: osVersion ?? this.osVersion,
     customName: customName == null ? this.customName : customName(),
@@ -82,15 +102,37 @@ class PairedAgent {
   PairedAgent withPrimary(AgentAddress address) =>
       _withAddresses([address, ...addresses]);
 
-  /// Kullanıcının elle eklediği adres: birincilin hemen ardına girer; sonradan öğrenilen
-  /// adresler sınırı aşınca önce eskiler düşer.
+  /// Öğrenilen ek adres: birincilin hemen ardına girer; sınır aşılınca önce eskiler düşer.
   PairedAgent withExtra(AgentAddress address) =>
       _withAddresses([addresses.first, address, ...addresses.skip(1)]);
 
-  /// Ek adresleri [more] ile birleştirir (birincil değişmez); ör. yeniden eşleştirmede
-  /// eski kaydın adresleri korunur.
+  /// Kullanıcının elle eklediği adres; öğrenilmiş bir adresse yalnız korumaya alınır.
+  PairedAgent withKept(AgentAddress address, {String? name}) {
+    final kept = copyWith(keptAddresses: {...keptAddresses, address});
+    final out = addresses.contains(address) ? kept : kept.withExtra(address);
+    return name == null ? out : out.withAddressName(address, name);
+  }
+
+  /// [address]'e ad verir; null adı kaldırır. Adlandırılan adres korunur, bilinmeyen
+  /// adreste değişmez.
+  PairedAgent withAddressName(AgentAddress address, String? name) {
+    if (!addresses.contains(address)) return this;
+    return copyWith(
+      keptAddresses: name == null ? null : {...keptAddresses, address},
+      addressNames: {...addressNames, address: ?name}
+        ..removeWhere((a, _) => a == address && name == null),
+    );
+  }
+
+  /// Ek adresleri [more] ile birleştirir (birincil değişmez).
   PairedAgent mergeAddresses(Iterable<AgentAddress> more) =>
       _withAddresses([...addresses, ...more]);
+
+  /// Yeniden eşleştirmede [old] kaydının adreslerini, korumalarını ve adlarını alır.
+  PairedAgent inheritAddresses(PairedAgent old) => copyWith(
+    keptAddresses: {...old.keptAddresses, ...keptAddresses},
+    addressNames: {...old.addressNames, ...addressNames},
+  ).mergeAddresses(old.addresses);
 
   /// [address]'i listeden çıkarır; tek adres kaldıysa değişmez.
   PairedAgent withoutAddress(AgentAddress address) {
@@ -102,17 +144,38 @@ class PairedAgent {
   }
 
   PairedAgent _withAddresses(List<AgentAddress> all) {
-    final unique = <AgentAddress>[];
+    final out = <AgentAddress>{};
+    var learned = 0;
     for (final a in all) {
-      if (!unique.contains(a)) unique.add(a);
+      if (out.contains(a)) continue;
+      if (keptAddresses.contains(a) || learned++ < maxLearnedAddresses) {
+        out.add(a);
+      }
     }
-    final primary = unique.first;
+    final primary = out.first;
     return copyWith(
       host: primary.host,
       port: primary.port,
-      altAddresses: unique.skip(1).take(maxAltAddresses).toList(),
+      altAddresses: out.skip(1).toList(),
+      keptAddresses: keptAddresses.intersection(out),
+      addressNames: {
+        for (final e in addressNames.entries)
+          if (out.contains(e.key)) e.key: e.value,
+      },
     );
   }
+
+  static Map<String, Object?> _addressJson(AgentAddress a) => {
+    'host': a.host,
+    'port': a.port,
+  };
+
+  static List<AgentAddress> _addressList(Object? v) => [
+    if (v case final List<Object?> list)
+      for (final e in list)
+        if (e case {'host': final String h, 'port': final int p})
+          (host: h, port: p),
+  ];
 
   Map<String, Object?> toJson() => {
     'deviceId': deviceId,
@@ -122,8 +185,13 @@ class PairedAgent {
     'fingerprint': fingerprint,
     'token': token,
     if (altAddresses.isNotEmpty)
-      'altAddresses': [
-        for (final a in altAddresses) {'host': a.host, 'port': a.port},
+      'altAddresses': [for (final a in altAddresses) _addressJson(a)],
+    // Boşken de yazılır: alanın yokluğu 2.6 öncesinin kaydıdır.
+    'keptAddresses': [for (final a in keptAddresses) _addressJson(a)],
+    if (addressNames.isNotEmpty)
+      'addressNames': [
+        for (final e in addressNames.entries)
+          {..._addressJson(e.key), 'name': e.value},
       ],
     'platform': ?platform,
     'osVersion': ?osVersion,
@@ -134,22 +202,39 @@ class PairedAgent {
   static String? _text(Object? v) => v is String && v.isNotEmpty ? v : null;
 
   /// `altAddresses` ve sonraki alanları olmayan eski kayıtlar da okunur; bozuk ek adres atlanır.
-  factory PairedAgent.fromJson(Map<String, Object?> j) => PairedAgent(
-    deviceId: j['deviceId'] as String,
-    name: j['name'] as String,
-    host: j['host'] as String,
-    port: j['port'] as int,
-    fingerprint: j['fingerprint'] as String,
-    token: j['token'] as String,
-    altAddresses: [
-      if (j['altAddresses'] case final List<Object?> list)
-        for (final e in list)
-          if (e case {'host': final String h, 'port': final int p})
-            (host: h, port: p),
-    ],
-    platform: _text(j['platform']),
-    osVersion: _text(j['osVersion']),
-    customName: _text(j['customName']),
-    bluetoothAddress: _text(j['bluetoothAddress']),
-  );
+  /// 2.6 öncesinin kaydında elle eklenenler işaretli değildir: hiçbiri kaybolmasın diye
+  /// kayıtlı adreslerin hepsi korunur.
+  factory PairedAgent.fromJson(Map<String, Object?> j) {
+    final host = j['host'] as String;
+    final port = j['port'] as int;
+    final alt = _addressList(j['altAddresses']);
+    return PairedAgent(
+      deviceId: j['deviceId'] as String,
+      name: j['name'] as String,
+      host: host,
+      port: port,
+      fingerprint: j['fingerprint'] as String,
+      token: j['token'] as String,
+      altAddresses: alt,
+      keptAddresses: j.containsKey('keptAddresses')
+          ? _addressList(j['keptAddresses']).toSet()
+          : {(host: host, port: port), ...alt},
+      addressNames: {
+        if (j['addressNames'] case final List<Object?> list)
+          for (final e in list)
+            if (e
+                case {
+                  'host': final String h,
+                  'port': final int p,
+                  'name': final String n,
+                }
+                when n.isNotEmpty)
+              (host: h, port: p): n,
+      },
+      platform: _text(j['platform']),
+      osVersion: _text(j['osVersion']),
+      customName: _text(j['customName']),
+      bluetoothAddress: _text(j['bluetoothAddress']),
+    );
+  }
 }
