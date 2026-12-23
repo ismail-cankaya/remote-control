@@ -1,0 +1,13 @@
+{
+  "description": "klasör içinde adıyla arama isteği",
+  "kind": "request",
+  "message": {
+    "id": 23,
+    "method": "fs.search",
+    "params": {
+      "path": "C:\\Users\\ali",
+      "query": "rapor 2026",
+      "showHidden": false
+    }
+  }
+}

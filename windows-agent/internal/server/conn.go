@@ -32,6 +32,8 @@ type conn struct {
 	remote     string // kumandanın adresi
 	bluetooth  bool   // Bluetooth'tan geldi (kuruluşta yazılır, değişmez)
 
+	searchCancel context.CancelFunc // süren fs.search (mu ile)
+
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
 }
 

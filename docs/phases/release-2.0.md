@@ -9,7 +9,7 @@ Bilgisayardaki dosyaları adıyla aramak ve bir klasörü tek seferde indirmek; 
 
 ## Adımlar
 - [x] **1.** ADR ve plan
-- [ ] **2.** `windows-agent`: `fs.search` (gezme, eşleşme, sınırlar, yetenek), protokol belgesi ve vektörler
+- [x] **2.** `windows-agent`: `fs.search` (gezme, eşleşme, sınırlar, yetenek), protokol belgesi ve vektörler
 - [ ] **3.** `rc_core` ve `rc_ui`: arama sayfası
 - [ ] **4.** `rc_ui`, `desktop-app`, `mobile-app`: klasör indirme
 - [ ] **5.** Sürüm 2.0.0, kılavuz, kod açıklamaları, tam test, paketler
