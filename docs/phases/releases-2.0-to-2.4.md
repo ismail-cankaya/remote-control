@@ -54,7 +54,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 2.1.0 | Ana ekran kısayolları | `feature/home-screen-controls` | ⏳ |
 | 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | 🚧 |
 | 2.3.0 | Gelen arama | `feature/incoming-calls` | ⏳ |
-| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/phone-as-webcam` | ⏳ |
+| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | ⏳ |
 | 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | ⏳ |
 
 Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişletir ve yeni izin istemez; kamera en büyük iş olduğu için sonda durur.
@@ -187,7 +187,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 - [x] 2.4.1: kurulum betiğinde kayıt ve kaldırma, belgeler
 - [ ] 2.3 birleşince: sürüm numarası, kurulum paketi, gerçek cihaz denemesi
 
-**Dal:** `feature/phone-as-webcam`, `release/1.15.3` üzerinden.
+**Dal:** `feature/2.4-phone-as-webcam`, `release/1.15.3` üzerinden.
 
 **Denenecekler:** testlerde izin yok, bağlantı kopması, kamera başka uygulamada. Cihazda: 10 dakika kesintisiz görüntü, gecikme, bir görüntülü görüşme uygulaması.
 
