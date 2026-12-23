@@ -3,7 +3,37 @@ import 'dart:async';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
-class FakeAdmin implements AdminGateway {
+class FakeAdmin implements AdminGateway, AutomationGateway {
+  /// null: servis otomasyon desteklemiyor.
+  Automations? automations_;
+  @override
+  Future<Automations?> automations() async => automations_;
+  @override
+  Future<Automations> saveAutomation(AutomationRule rule) async {
+    if (setError != null) throw setError!;
+    final old = automations_!;
+    final r = AutomationRule.fromJson({
+      ...rule.toJson(),
+      if (rule.id.isEmpty) 'id': 'r${old.rules.length + 1}',
+    })!;
+    return automations_ = Automations(
+      presence: old.presence,
+      rules: rule.id.isEmpty
+          ? [...old.rules, r]
+          : [for (final x in old.rules) x.id == r.id ? r : x],
+    );
+  }
+
+  @override
+  Future<Automations> removeAutomation(String id) async =>
+      automations_ = Automations(
+        presence: automations_!.presence,
+        rules: [
+          for (final x in automations_!.rules)
+            if (x.id != id) x,
+        ],
+      );
+
   final calls = <String>[];
   final events_ = StreamController<RcEvent>.broadcast();
   var clients = [

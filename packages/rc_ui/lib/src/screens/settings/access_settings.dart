@@ -12,6 +12,7 @@ import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
 import '../this_device/this_device_screen.dart';
+import 'automation_settings.dart';
 import 'pad_driver_settings.dart';
 
 String _time(DateTime t) {
@@ -39,6 +40,7 @@ class AccessSettings extends ConsumerWidget {
           const ServiceError()
         else if (gateway.hasValue) ...[
           const _Controllers(),
+          const AutomationSettings(),
           const _AgentPermissions(),
         ] else
           const Center(child: CircularProgressIndicator()),

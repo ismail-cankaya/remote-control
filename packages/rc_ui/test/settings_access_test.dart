@@ -47,6 +47,68 @@ void main() {
   const sas = 'Uzaktan Ctrl+Alt+Del';
   const clipboard = 'Pano paylaşımı';
 
+  testWidgets('otomasyon eklenir, kapatılır, silinir', (t) async {
+    final a = FakeAdmin()..automations_ = const Automations();
+    await open(t, () async => a);
+    await t.ensureVisible(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await t.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Ekle'),
+      ),
+    );
+    await settle(t);
+    expect(a.automations_!.rules.single.toJson(), {
+      'id': 'r1',
+      'enabled': true,
+      'trigger': {'kind': 'left', 'clientId': 'c1', 'minutes': 5},
+      'action': 'lock',
+    });
+    const title = 'Çağrı Telefonu 5 dakikadır ağda yoksa';
+    expect(find.text(title), findsOneWidget);
+    expect(find.textContaining('henüz görülmedi'), findsOneWidget);
+    final row = find.ancestor(
+      of: find.text(title),
+      matching: find.byType(SettingRow),
+    );
+    await t.ensureVisible(row);
+    await settle(t);
+    await t.tap(find.descendant(of: row, matching: find.byType(Switch)));
+    await settle(t);
+    expect(a.automations_!.rules.single.enabled, isFalse);
+    await t.tap(find.byTooltip('Kuralı sil'));
+    await settle(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Kuralı sil'));
+    await settle(t);
+    expect(a.automations_!.rules, isEmpty);
+  });
+
+  testWidgets('geri gelince: eylemler tetiğe uyar; eski serviste bölüm yok', (
+    t,
+  ) async {
+    final a = FakeAdmin()..automations_ = const Automations();
+    await open(t, () async => a);
+    await t.ensureVisible(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await t.tap(find.text('Cihaz ağdan çıkınca'));
+    await settle(t);
+    await t.tap(find.text('Cihaz ağa geri gelince').last);
+    await settle(t);
+    expect(find.text('Sesi aç'), findsOneWidget);
+    expect(find.text('Ne kadar süre yoksa'), findsNothing);
+    await t.tap(find.widgetWithText(FilledButton, 'Ekle').last);
+    await settle(t);
+    expect(a.automations_!.rules.single.action, AutomationAction.unmute);
+    await t.pumpWidget(const SizedBox());
+    await open(t, () async => FakeAdmin());
+    expect(find.text('Otomasyonlar'), findsNothing);
+  });
+
   testWidgets('hizmete ulaşılamıyorsa hata ve Yeniden dene', (t) async {
     var attempts = 0;
     await open(t, () async {

@@ -36,7 +36,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.12.0 | Panoda görsel: PC → telefon | `feature/clipboard-images` | ✅ |
 | 1.12.1 | Panoda görsel: telefon → PC | aynı | ✅ |
 | 1.13.0 | Telefonumu bul (sessizde de çalar) | `feature/find-my-phone` | ✅ |
-| 1.14.0 | Otomasyonlar: bağlantı kuralları | `feature/automations` | ⏳ |
+| 1.14.0 | Otomasyonlar: bağlantı kuralları | `feature/automations` | ✅ |
 | 1.14.1 | Saat ve pil kuralları | aynı | ⏳ |
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ⏳ |
 
@@ -127,3 +127,7 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 ### 1.13.0
 - [ ] Anahtar açık ve telefon sessizdeyken **Çaldır** telefonu çaldırıyor; kilit açılınca susuyor ve alarm düzeyi eskisine dönüyor.
 - [ ] Ekranı uzun süredir kapalı telefon da çalıyor.
+
+### 1.14.0
+- [ ] Kilitleme kuralı 2 dakikayla eklenip telefonun Wi-Fi'si kapatılınca bilgisayar 2-3 dakika sonra kilitleniyor.
+- [ ] Telefon ekranı kapalı, evde ve Wi-Fi'ye bağlıyken en az bir saat yanlışlıkla kilitlenmiyor.

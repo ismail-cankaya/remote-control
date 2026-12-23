@@ -5364,6 +5364,144 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir'**
   String get findPhoneAllowHint;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomasyonlar'**
+  String get automations;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kural'**
+  String get automationNew;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get automationAdd;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Örneğin: telefon evden çıkınca bu bilgisayarı kilitle'**
+  String get automationHint;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir telefon ya da bilgisayar eşleştirin'**
+  String get automationNeedsDevice;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} {minutes} dakikadır ağda yoksa'**
+  String automationLeft(String name, int minutes);
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ağa geri gelince'**
+  String automationArrived(String name);
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmesi kaldırılmış cihaz'**
+  String get automationNoDevice;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz bu ağda henüz görülmedi; bir kez bağlanınca kural çalışmaya başlar'**
+  String get automationNotSeen;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarı kilitle'**
+  String get automationLock;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarı uyut'**
+  String get automationSleep;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi kapat'**
+  String get automationMute;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi aç'**
+  String get automationUnmute;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuralı sil'**
+  String get automationRemove;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kural silinsin mi?'**
+  String get automationRemoveConfirm;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne zaman'**
+  String get automationWhen;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ağdan çıkınca'**
+  String get automationWhenLeft;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ağa geri gelince'**
+  String get automationWhenArrived;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz'**
+  String get automationDevice;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne kadar süre yoksa'**
+  String get automationWait;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dakika'**
+  String automationMinutes(int count);
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yapılsın'**
+  String get automationDo;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazın ağda olduğu yerel ağdan anlaşılır; telefonda uygulamanın açık olması gerekmez. Telefonun Wi-Fi’si kapanırsa da ağdan çıkmış sayılır.'**
+  String get automationNetworkNote;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

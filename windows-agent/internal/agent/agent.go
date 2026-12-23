@@ -21,6 +21,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/audio"
+	"remotecontrol/windows-agent/internal/automation"
 	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/discovery"
 	"remotecontrol/windows-agent/internal/gamepad"
@@ -177,6 +178,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	}
 	deps.AllowClipboard = settings.AllowClipboard
 	var adminSettings server.SettingsStore = settings
+	var automations *automation.Engine
 	if opt.HelperExe != "" {
 		adminSettings = sasSettings{settings, sas.RegistryPolicy{}}
 		if err := sas.Sync(settings, sas.RegistryPolicy{}); err != nil {
@@ -194,6 +196,17 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Alerts, deps.Jobs = al, al
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
+		auto, err := openAutomations(opt.DataDir, st, m, deps.Power, log)
+		if err != nil {
+			// Bozuk dosya uzaktan kontrolü durdurmasın.
+			log.Error("otomasyonlar açılamadı", "err", err)
+		} else {
+			automations = auto
+			deps.Contact = auto.Contact
+			deps.Alerts = contacting(al, st, auto)
+			bg.Add(1)
+			go func() { defer bg.Done(); auto.Run(runCtx) }()
+		}
 		deps.Audio = audio.New(audio.Options{
 			Auth: func(tok string) (string, string, bool) {
 				d, ok := st.FindByToken(tok)
@@ -242,7 +255,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	control := server.NewControlServer(deps)
 	admin := server.NewAdminServer(server.AdminDeps{
 		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
-		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: adminSettings,
+		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: adminSettings, Automations: automations,
 	})
 
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı

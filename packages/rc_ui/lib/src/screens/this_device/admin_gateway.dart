@@ -31,6 +31,14 @@ abstract class AdminGateway {
   Future<AgentSettings> setAllowAudio(bool allow);
 }
 
+/// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
+abstract class AutomationGateway {
+  /// null: servis desteklemiyor.
+  Future<Automations?> automations();
+  Future<Automations> saveAutomation(AutomationRule rule);
+  Future<Automations> removeAutomation(String id);
+}
+
 /// Uygulama `overrideWith` ile sağlar (desktop: yerel servis, mobil: platform kanalı).
 /// Hata durumunda ekran "Yeniden dene" gösterir; yeniden deneme yalnız kullanıcıyla.
 final adminGatewayProvider = FutureProvider<AdminGateway>(
@@ -67,6 +75,37 @@ class AgentSettingsNotifier extends AsyncNotifier<AgentSettings?> {
     if (ref.mounted) state = AsyncData(next);
   }
 }
+
+/// Bu PC'deki otomasyonlar; null: desteklenmiyor ya da okunamadı.
+class AutomationsNotifier extends AsyncNotifier<Automations?> {
+  @override
+  Future<Automations?> build() async {
+    final gw = await ref.watch(adminGatewayProvider.future);
+    if (gw is! AutomationGateway) return null;
+    try {
+      return await (gw as AutomationGateway).automations();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _change(
+    Future<Automations> Function(AutomationGateway gw) change,
+  ) async {
+    final gw = await ref.read(adminGatewayProvider.future);
+    final next = await change(gw as AutomationGateway);
+    if (ref.mounted) state = AsyncData(next);
+  }
+
+  Future<void> save(AutomationRule r) => _change((gw) => gw.saveAutomation(r));
+  Future<void> remove(String id) => _change((gw) => gw.removeAutomation(id));
+}
+
+final automationsProvider =
+    AsyncNotifierProvider.autoDispose<AutomationsNotifier, Automations?>(
+      AutomationsNotifier.new,
+      retry: (_, _) => null,
+    );
 
 final agentSettingsProvider =
     AsyncNotifierProvider.autoDispose<AgentSettingsNotifier, AgentSettings?>(

@@ -2,7 +2,7 @@ import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 /// Windows: yerel servisin yönetim kanalı (ADR-0019) üzerinden [AdminGateway].
-class RcAdminGateway implements AdminGateway {
+class RcAdminGateway implements AdminGateway, AutomationGateway {
   RcAdminGateway(this._c);
   final AdminClient _c;
   @override
@@ -41,6 +41,21 @@ class RcAdminGateway implements AdminGateway {
       _c.setAllowClipboard(allow);
   @override
   Future<AgentSettings> setAllowAudio(bool allow) => _c.setAllowAudio(allow);
+  @override
+  Future<Automations?> automations() async {
+    try {
+      return await _c.automations();
+    } on RcRemoteException catch (e) {
+      if (e.code == 'unknown_method' || e.code == 'unavailable') return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Automations> saveAutomation(AutomationRule rule) =>
+      _c.saveAutomation(rule);
+  @override
+  Future<Automations> removeAutomation(String id) => _c.removeAutomation(id);
 }
 
 /// `adminGatewayProvider` override'ı. Token okunamazsa (servis kurulu değil / yetki yok) veya

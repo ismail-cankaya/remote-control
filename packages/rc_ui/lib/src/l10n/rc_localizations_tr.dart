@@ -3040,4 +3040,83 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get findPhoneAllowHint =>
       'Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir';
+
+  @override
+  String get automations => 'Otomasyonlar';
+
+  @override
+  String get automationNew => 'Yeni kural';
+
+  @override
+  String get automationAdd => 'Ekle';
+
+  @override
+  String get automationHint =>
+      'Örneğin: telefon evden çıkınca bu bilgisayarı kilitle';
+
+  @override
+  String get automationNeedsDevice =>
+      'Önce bir telefon ya da bilgisayar eşleştirin';
+
+  @override
+  String automationLeft(String name, int minutes) {
+    return '$name $minutes dakikadır ağda yoksa';
+  }
+
+  @override
+  String automationArrived(String name) {
+    return '$name ağa geri gelince';
+  }
+
+  @override
+  String get automationNoDevice => 'Eşleşmesi kaldırılmış cihaz';
+
+  @override
+  String get automationNotSeen =>
+      'Cihaz bu ağda henüz görülmedi; bir kez bağlanınca kural çalışmaya başlar';
+
+  @override
+  String get automationLock => 'Bilgisayarı kilitle';
+
+  @override
+  String get automationSleep => 'Bilgisayarı uyut';
+
+  @override
+  String get automationMute => 'Sesi kapat';
+
+  @override
+  String get automationUnmute => 'Sesi aç';
+
+  @override
+  String get automationRemove => 'Kuralı sil';
+
+  @override
+  String get automationRemoveConfirm => 'Bu kural silinsin mi?';
+
+  @override
+  String get automationWhen => 'Ne zaman';
+
+  @override
+  String get automationWhenLeft => 'Cihaz ağdan çıkınca';
+
+  @override
+  String get automationWhenArrived => 'Cihaz ağa geri gelince';
+
+  @override
+  String get automationDevice => 'Cihaz';
+
+  @override
+  String get automationWait => 'Ne kadar süre yoksa';
+
+  @override
+  String automationMinutes(int count) {
+    return '$count dakika';
+  }
+
+  @override
+  String get automationDo => 'Ne yapılsın';
+
+  @override
+  String get automationNetworkNote =>
+      'Cihazın ağda olduğu yerel ağdan anlaşılır; telefonda uygulamanın açık olması gerekmez. Telefonun Wi-Fi’si kapanırsa da ağdan çıkmış sayılır.';
 }

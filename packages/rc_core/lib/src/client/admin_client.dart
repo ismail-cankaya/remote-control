@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../protocol/message.dart';
+import 'automation_models.dart';
 import 'channel.dart';
 import 'errors.dart';
 import 'screen_models.dart';
@@ -123,6 +124,18 @@ class AdminClient {
   Future<AgentSettings> setAllowClipboard(bool allow) async =>
       AgentSettings.fromJson(
         await _ch.request('admin.settings.set', {'allowClipboard': allow}),
+      );
+
+  /// Otomasyonlar (ADR-0055).
+  Future<Automations> automations() async =>
+      Automations.fromResult(await _ch.request('admin.automations.list'));
+  Future<Automations> saveAutomation(AutomationRule rule) async =>
+      Automations.fromResult(
+        await _ch.request('admin.automations.save', {'rule': rule.toJson()}),
+      );
+  Future<Automations> removeAutomation(String id) async =>
+      Automations.fromResult(
+        await _ch.request('admin.automations.remove', {'id': id}),
       );
 
   Future<void> close() => _ch.close();

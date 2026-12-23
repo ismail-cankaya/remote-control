@@ -205,6 +205,10 @@ Telefonda kopyaladığınız görsel de uygulama açıkken ya da açtığınız 
 
 Telefondaki uygulamada **Ayarlar → Bu telefona erişim → Telefonumu bul** anahtarını bir kez açın. Sonra bilgisayarda telefonun Genel bakış sayfasındaki **Çaldır** düğmesi, telefon sessizdeyken de onu yüksek sesle çaldırır. Kilidi açınca susar. Telefon ağda ve uzaktan kontrol açık olmalıdır.
 
+### Otomasyonlar
+
+Bilgisayardaki uygulamada **Ayarlar → Bu PC'ye erişim → Otomasyonlar → Ekle** ile hazır kural seçilir; örneğin "telefon 5 dakikadır ağda yoksa bilgisayarı kilitle". Telefonun bu bilgisayara evdeki Wi-Fi'den bir kez bağlanmış olması yeterlidir. Telefonun Wi-Fi'si kapanırsa da ağdan çıkmış sayılır.
+
 - **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 

@@ -1,6 +1,9 @@
 package server
 
 import (
+	"encoding/json"
+	"path/filepath"
+
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -12,6 +15,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"remotecontrol/windows-agent/internal/automation"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/version"
 )
@@ -369,5 +373,37 @@ func TestAdminSettingsAllowSasAndDeviceID(t *testing.T) {
 	fs.sasErr = errBadMethod
 	if e := errorOf(t, c.call("admin.settings.set", map[string]any{"allowSas": false})); e.Code != protocol.CodeInternal {
 		t.Fatalf("hata = %s", e.Code)
+	}
+}
+
+func TestAdminOtomasyonlar(t *testing.T) {
+	a := newAdminEnv(t)
+	c, err := a.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := c.call("admin.automations.list", map[string]any{}); m.Error == nil || m.Error.Code != protocol.CodeUnavailable {
+		t.Fatalf("motor yokken: %+v", m)
+	}
+	e, err := automation.Open(automation.Options{Path: filepath.Join(t.TempDir(), "automations.json"), Known: func(string) bool { return true }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.admin.d.Automations = e
+	rule := map[string]any{"enabled": true, "trigger": map[string]any{"kind": "left", "clientId": "c1", "minutes": 5}, "action": "lock"}
+	m := c.call("admin.automations.save", map[string]any{"rule": rule})
+	var got struct {
+		Rules    []automation.Rule `json:"rules"`
+		Presence map[string]string `json:"presence"`
+	}
+	if m.Error != nil || json.Unmarshal(m.Result, &got) != nil || len(got.Rules) != 1 || got.Rules[0].ID == "" || got.Presence == nil {
+		t.Fatalf("kayıt: %+v %+v", m, got)
+	}
+	rule["action"] = "cmd.exe"
+	if m := c.call("admin.automations.save", map[string]any{"rule": rule}); m.Error == nil || m.Error.Code != protocol.CodeInvalidParams {
+		t.Fatalf("geçersiz eylem: %+v", m)
+	}
+	if m := c.call("admin.automations.remove", map[string]any{"id": got.Rules[0].ID}); m.Error != nil || len(e.Rules()) != 0 {
+		t.Fatalf("silme: %+v", m)
 	}
 }

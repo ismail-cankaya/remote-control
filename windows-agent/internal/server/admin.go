@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"crypto/subtle"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/coder/websocket"
 
+	"remotecontrol/windows-agent/internal/automation"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -34,6 +36,8 @@ type AdminDeps struct {
 
 	// Settings, admin.settings.* (Faz 5); nil ise unavailable.
 	Settings SettingsStore
+	// Automations, admin.automations.* (ADR-0055); nil ise unavailable.
+	Automations *automation.Engine
 }
 
 // SettingsStore, PC'den değiştirilebilen ayarlardır (config.Settings).
@@ -286,7 +290,49 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 		a.d.Log.Info("cihaz eşleştirmesi iptal edildi", "clientId", p.ClientID)
 		return map[string]any{}, nil
 	}
+	switch msg.Method {
+	case "admin.automations.list", "admin.automations.save", "admin.automations.remove":
+		return a.automations(msg)
+	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
+}
+
+func (a *AdminServer) automations(msg protocol.Message) (any, *rpcError) {
+	e := a.d.Automations
+	if e == nil {
+		return nil, newErr(protocol.CodeUnavailable, "otomasyonlar kullanılamıyor")
+	}
+	var err error
+	switch msg.Method {
+	case "admin.automations.save":
+		var p struct {
+			Rule automation.Rule `json:"rule"`
+		}
+		if perr := decodeParams(msg.Params, &p); perr != nil {
+			return nil, perr
+		}
+		err = e.Save(p.Rule)
+	case "admin.automations.remove":
+		var p struct {
+			ID string `json:"id"`
+		}
+		if perr := decodeParams(msg.Params, &p); perr != nil {
+			return nil, perr
+		}
+		err = e.Remove(p.ID)
+	}
+	switch {
+	case errors.Is(err, automation.ErrInvalid), errors.Is(err, automation.ErrTooMany):
+		return nil, newErr(protocol.CodeInvalidParams, err.Error())
+	case err != nil:
+		a.d.Log.Error("otomasyon kaydedilemedi", "err", err)
+		return nil, newErr(protocol.CodeInternal, "otomasyon kaydedilemedi")
+	}
+	presence := map[string]string{}
+	for _, d := range a.d.Store.List() {
+		presence[d.ClientID] = e.Presence(d.ClientID)
+	}
+	return map[string]any{"rules": e.Rules(), "presence": presence}, nil
 }
 
 func (a *AdminServer) start() (any, *rpcError) {

@@ -58,6 +58,9 @@ type ControlDeps struct {
 	// Jobs işlem bitişini izler (process.watch); nil → "unsupported".
 	Jobs JobWatcher
 
+	// Contact, eşleşmiş kumandanın bağlandığı adresi bildirir (otomasyonlar, ADR-0055); nil olabilir.
+	Contact func(clientID, remoteAddr string)
+
 	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
 	AllowClipboard func() bool
 

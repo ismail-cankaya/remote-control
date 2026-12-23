@@ -27,7 +27,8 @@ type conn struct {
 	clientID   string // eşleşmişse
 	flow       *pairing.Flow
 	confirming bool
-	clipWatch  bool // `clipboard.changed` istedi
+	clipWatch  bool   // `clipboard.changed` istedi
+	remote     string // kumandanın adresi
 
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
 }
@@ -39,7 +40,7 @@ func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) {
 	}
 	ws.SetReadLimit(protocol.MaxMessageBytes)
 	ctx, cancel := context.WithCancel(r.Context())
-	c := &conn{s: s, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent)}
+	c := &conn{s: s, remote: r.RemoteAddr, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent)}
 	defer func() {
 		c.mu.Lock()
 		flow, clientID := c.flow, c.clientID
@@ -208,6 +209,9 @@ func (c *conn) markPaired(clientID string) {
 	c.clientID = clientID
 	c.mu.Unlock()
 	c.s.reg.add(clientID, c)
+	if c.s.d.Contact != nil {
+		c.s.d.Contact(clientID, c.remote)
+	}
 }
 
 type clientParams struct {
