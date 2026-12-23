@@ -160,7 +160,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-searc
 - [x] Susturma ve eski duruma dönme
 - [x] Protokol, `rc_core`, PC bildirimi
 - [x] Ayar anahtarı ve belgeler
-- [ ] 2.2 alındıktan sonra: bütün testler, sürüm 2.3.0, paket
+- [x] 2.2 (2.0 ve 2.1 ile birlikte) alındı, bütün testler geçti, sürüm 2.3.0+60, Windows kurulumu ve imzalı APK hazır
 
 **Denenecekler:** testlerde süren görüşme (gelen sayılmaz), art arda iki arama, bağlantı kopması. Cihazda: gerçek arama ve bir uygulama araması.
 
