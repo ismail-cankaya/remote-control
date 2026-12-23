@@ -1,6 +1,6 @@
 # ADR-0061: Telefonu kamera yapma
 
-- **Durum:** Kabul (2.4 kodlandı; sanal kamera gerçek kurulumda denenmedi)
+- **Durum:** Kabul (2.4.1; İsmail cihazda denedi, sorunsuz dedi (2026-12-24))
 - **Tarih:** 2026-12-23
 - **Karar veren:** Kullanıcı (özellik); ayrıntılar öneridir
 

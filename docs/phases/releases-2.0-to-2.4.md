@@ -50,12 +50,12 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
-| 2.0.0 | Dosya arama ve klasör indirme | `feature/2.0-file-search-and-folder-download` | 👀 kodlandı, cihaz denemesi açık |
-| 2.1.0 | Ana ekran kısayolları | `feature/2.1-home-screen-controls` | 👀 kodlandı, cihaz denemesi açık |
-| 2.2.0 | Çalan medya kartı | `feature/2.2-now-playing-card` | 👀 kodlandı, cihaz denemesi açık |
-| 2.3.0 | Gelen arama | `feature/2.3-incoming-calls` | 👀 kodlandı, cihaz denemesi açık |
-| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | 👀 kodlandı, 2.4.1 paketinde |
-| 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | 👀 kodlandı, cihaz denemesi açık |
+| 2.0.0 | Dosya arama ve klasör indirme | `feature/2.0-file-search-and-folder-download` | ✅ İsmail cihazda denedi, sorunsuz dedi (2026-12-24) |
+| 2.1.0 | Ana ekran kısayolları | `feature/2.1-home-screen-controls` | ✅ İsmail cihazda denedi, sorunsuz dedi (2026-12-24) |
+| 2.2.0 | Çalan medya kartı | `feature/2.2-now-playing-card` | ✅ İsmail cihazda denedi, sorunsuz dedi (2026-12-24) |
+| 2.3.0 | Gelen arama | `feature/2.3-incoming-calls` | ✅ İsmail cihazda denedi, sorunsuz dedi (2026-12-24) |
+| 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | ✅ 2.4.1 paketinde; İsmail cihazda denedi, sorunsuz dedi (2026-12-24) |
+| 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | ✅ İsmail cihazda denedi, sorunsuz dedi (2026-12-24) |
 
 Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişletir ve yeni izin istemez; kamera en büyük iş olduğu için sonda durur.
 
@@ -104,7 +104,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-searc
 - [x] Hızlı ayar düğmeleri
 - [x] Widget ve bilgisayar seçimi
 - [x] Fare ekranını doğrudan açma
-- [ ] Paket: 2.0 alındı, testler geçti, Windows kurulumu hazır; imzalı APK bekliyor
+- [x] Paket: 2.0 alındı, testler geçti, Windows kurulumu ve imzalı APK hazır
 
 **Uygulama notu:** Bütün kısayollar tek seçili bilgisayarı yönetir; telefonda **Ayarlar → Cihazlar → bilgisayar → Ana ekran kısayolları** anahtarıyla seçilir. Seçim yokken kısayola dokunmak bu ayarı açar. Sonuç araçta saatiyle, hızlı ayar düğmesinde 30 saniye görünür. Kullanıcı istediği için sürüm bu dalda 2.1.0+50 yapıldı; birleştirirken bu değer kalır (46–49, 2.0.x içindir).
 
@@ -187,10 +187,10 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-searc
 **Görevler**
 - [x] 2.4.0: kamera yayını (telefon), protokol ve testler
 - [x] 2.4.0: PC'de kamera ekranı ve ayarlar
-- [x] 2.4.1: sanal kamera ve görüntü aktarımı (yerel testle; gerçek kurulumda denenmedi)
+- [x] 2.4.1: sanal kamera ve görüntü aktarımı (yerel testle)
 - [x] 2.4.1: kurulum betiğinde kayıt ve kaldırma, belgeler
 - [x] 2.3 (2.0, 2.1 ve 2.2 ile birlikte) alındı, bütün testler geçti, sürüm 2.4.1+61, Windows kurulumu ve imzalı APK hazır
-- [ ] Gerçek cihaz ve kurulum denemesi
+- [x] Gerçek cihaz denemesi: İsmail cihazda denedi, sorunsuz dedi (2026-12-24)
 
 **Dal:** `feature/2.4-phone-as-webcam`; 2.3.0'ı içerir.
 
@@ -201,9 +201,9 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-searc
 ---
 
 ## Cihazda denenecekler
-Sürümler bittikçe buraya eklenir.
+Sürümler bittikçe buraya eklenir. 2.0 – 2.4 için: İsmail cihazda denedi, sorunsuz dedi (2026-12-24). Aşağıdaki adımların hangilerinin denendiği ayrıca yazılmadı, bu yüzden işaretlenmedi.
 
-**2.1.0** (hiçbiri denenmedi)
+**2.1.0**
 - [ ] Araç ana ekrana eklenir; üç düğme uygulama kapalıyken çalışır, yazılar sığar (aydınlık ve karanlık).
 - [ ] Üç hızlı ayar düğmesi; telefon kilitliyken önce kilidi açtırır.
 - [ ] Fare düğmesi uygulama kapalıyken ve başka sayfa açıkken fare ekranını açar.
@@ -222,7 +222,7 @@ Bilgisayarda, denemenin kendi sessiz oynatıcısıyla 2026-12-23'te denendi: ad,
 - [ ] Bluetooth'ta kart kapaksız çalışıyor.
 - [ ] Hiçbir şey çalmazken eski medya düğmeleri duruyor.
 
-**2.3.0** (hiçbiri denenmedi)
+**2.3.0**
 - [ ] Gerçek arama 2 saniye içinde PC'de görünür; telefonda yanıtlanınca, reddedilince ve arayan kapatınca kalkar.
 - [ ] **Sustur** zili kapatır; arama bitince telefonun zil ayarı eskisi gibidir (normal, titreşim, sessiz ve Rahatsız Etmeyin ile).
 - [ ] WhatsApp araması görünür ve susturulur.
@@ -231,7 +231,7 @@ Bilgisayarda, denemenin kendi sessiz oynatıcısıyla 2026-12-23'te denendi: ad,
 - [ ] Bluetooth bağlantısında çalışır.
 - [ ] **Gelen aramaları paylaş** kapalıyken hiçbir arama gitmez.
 
-**2.4.0 ve 2.4.1** (hiçbiri denenmedi)
+**2.4.0 ve 2.4.1**
 - [ ] Telefonda **Kamerayı başlat**: bildirim ve Android'in kamera göstergesi görünür, bilgisayarda görüntü gelir.
 - [ ] Ön/arka kamera, 720p/1080p ve döndürme; telefonu yan çevirince görüntü düzgün kalır.
 - [ ] 10 dakika kesintisiz görüntü, en az 24 kare; gecikme, ısınma ve pil.

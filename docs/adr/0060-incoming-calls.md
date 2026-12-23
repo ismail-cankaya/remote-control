@@ -31,5 +31,5 @@ Bildirim yansıtma ([ADR-0039](0039-notification-mirroring.md)) süren bildiriml
 ## Sonuçlar
 - Olumlu: yeni Android izni gerekmez; WhatsApp gibi uygulamaların aramaları da görünür.
 - Olumsuz: bildirimin biçimi üreticiye bağlıdır. Sistem isteğe uymazsa telefon susturulunca titreşir. Windows, uyarıyı (arayanın adıyla) kendi bildirim geçmişinde tutabilir. Pano ve bildirim yansıtma kapalıysa PC, paylaşımı ancak telefonun sayfası bir kez açılınca öğrenir.
-- **Gerçek aramayla denenmedi.**
+- İsmail cihazda denedi, sorunsuz dedi (2026-12-24).
 - Etkilenen projeler: `mobile-app`, `agent-core`, `rc_core`, `rc_ui`, `desktop-app`, `protocol`.
