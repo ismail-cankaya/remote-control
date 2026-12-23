@@ -1,0 +1,4 @@
+LIBRARY rc_camera
+EXPORTS
+  DllGetClassObject PRIVATE
+  DllCanUnloadNow PRIVATE
