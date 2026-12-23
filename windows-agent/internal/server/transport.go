@@ -27,7 +27,7 @@ var bluetoothClosedCaps = []string{
 
 func bluetoothClosedMethod(m string) bool {
 	return strings.HasPrefix(m, "fs.") || strings.HasPrefix(m, "screen.") || strings.HasPrefix(m, "gamepad.") ||
-		m == "clipboard.image" || m == "clipboard.setImage"
+		m == "clipboard.image" || m == "clipboard.setImage" || m == "media.art"
 }
 
 // BluetoothHandler, Bluetooth'tan gelen bağlantıların kapısıdır: kısıtlı /ws ve küçük yanıtlı /alerts.

@@ -32,6 +32,7 @@ var pcMethodSet = map[string]bool{
 	"window.list": true, "window.activate": true, "window.close": true,
 	"clipboard.get": true, "clipboard.set": true, "clipboard.watch": true, "clipboard.image": true, "clipboard.setImage": true,
 	"audio.get": true, "audio.set": true, "audio.mute": true, "audio.mediaKey": true,
+	"media.get": true, "media.control": true, "media.art": true,
 	"input.keys": true, "input.send": true, "pointer.move": true, "pointer.hide": true,
 	"fs.roots": true, "fs.list": true, "fs.stat": true, "fs.mkdir": true, "fs.rename": true, "fs.delete": true,
 	"screen.monitors": true, "screen.start": true, "screen.answer": true, "screen.configure": true, "screen.elevate": true, "screen.sendSas": true, "screen.stop": true,
@@ -93,7 +94,8 @@ func (s *ControlServer) capabilities() map[string]any {
 			"process.list": avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"process.watch": avail(s.d.Jobs != nil),
 			"audio.volume":  sess, "audio.media": sess, "audio.stream": stream,
-			"input.keys": sess, "input.send": sess, "pointer.show": sess,
+			"media.nowPlaying": sess,
+			"input.keys":       sess, "input.send": sess, "pointer.show": sess,
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
@@ -382,7 +384,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	case "process.watch":
 		return c.watchProcess(msg)
 	case "audio.get", "audio.set", "audio.mute", "audio.mediaKey", "app.list", "app.icons", "window.list", "window.activate",
-		"pointer.move", "pointer.hide":
+		"pointer.move", "pointer.hide", "media.get", "media.control", "media.art":
 		return c.helperCall(c.ctx, msg.Method, msg.Params)
 	case "input.send":
 		return c.sendInput(msg)

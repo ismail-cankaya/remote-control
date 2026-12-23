@@ -5862,6 +5862,24 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.'**
   String get screenNoVideo;
+
+  /// Çalan medya kartı
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynat'**
+  String get mediaPlay;
+
+  /// Çalan medya kartı
+  ///
+  /// In tr, this message translates to:
+  /// **'Duraklat'**
+  String get mediaPause;
+
+  /// Oynatıcı parça adını bildirmiyor
+  ///
+  /// In tr, this message translates to:
+  /// **'Adsız medya'**
+  String get mediaUntitled;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

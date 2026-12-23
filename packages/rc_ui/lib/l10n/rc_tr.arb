@@ -2486,5 +2486,11 @@
   "linkSwitch": "Geç",
   "@linkSwitch": {"description": "Yayını durdurup Bluetooth'a geçme onayı"},
   "screenNoVideo": "Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.",
-  "@screenNoVideo": {"description": "Yayın bağlandı, hiç kare gelmedi"}
+  "@screenNoVideo": {"description": "Yayın bağlandı, hiç kare gelmedi"},
+  "mediaPlay": "Oynat",
+  "@mediaPlay": {"description": "Çalan medya kartı"},
+  "mediaPause": "Duraklat",
+  "@mediaPause": {"description": "Çalan medya kartı"},
+  "mediaUntitled": "Adsız medya",
+  "@mediaUntitled": {"description": "Oynatıcı parça adını bildirmiyor"}
 }

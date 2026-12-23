@@ -119,7 +119,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 
 - **Kapsam:** ad, sanatçı, kapak, süre ve konum; oynat/duraklat, önceki, sonraki, sarma; birden çok oynatıcıda Windows'un etkin saydığı.
 - **Kapsam dışı:** çalma listesi, arama, telefondaki müziği PC'de gösterme, bildirimdeki medya oynatıcısı.
-- **Protokol:** `media.get`, `media.control`, `media.art`, olay `media.changed`; yetenek `media.nowPlaying`.
+- **Protokol:** `media.get`, `media.control`, `media.art`; yetenek `media.nowPlaying`.
 - **Ajan (Windows):** oturum yardımcısı Windows'un medya oturumlarını (`GlobalSystemMediaTransportControlsSessionManager`) okur. Android ajanı değişmez.
 - **Kumandalar:** Genel bakış ve Ses bölümünde kart; bilgi yoksa bugünkü düğmeler.
 - **İzin ve güvenlik:** yeni izin yok; yalnız kart ekrandayken okunur, ad ve kapak günlüğe yazılmaz ve saklanmaz.
@@ -127,10 +127,11 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 - **Riskler:** Go'dan WinRT çağrısı; bazı oynatıcılar süre ya da kapak bildirmez, o alan gizlenir.
 
 **Görevler**
-- [ ] Windows medya oturumlarını okuma ve yönetme
-- [ ] Protokol, ajan ve testler
-- [ ] `rc_core` ve kart
-- [ ] Paket ve belgeler
+- [x] Windows medya oturumlarını okuma ve yönetme
+- [x] Protokol, ajan ve testler
+- [x] `rc_core` ve kart
+- [x] Belgeler
+- [ ] 2.1 birleştikten sonra: bütün testler, sürüm 2.2.0, paket
 
 **Denenecekler:** testlerde boş oturum, bilgisi eksik oynatıcı, büyük kapak. Cihazda: tarayıcı ve bir müzik uygulaması, sarma, oynatıcı değişimi.
 
@@ -194,3 +195,11 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 
 ## Cihazda denenecekler
 Sürümler bittikçe buraya eklenir.
+
+### 2.2.0
+Bilgisayarda, denemenin kendi sessiz oynatıcısıyla 2026-12-23'te denendi: ad, sanatçı, süre, kapak, duraklatma, sarma ve oynatma.
+- [ ] Tarayıcıda video ya da müzik açıkken kart telefonda ad ve kapakla görünüyor; parça değişince 2 saniye içinde yenileniyor.
+- [ ] Çubuğu sürükleyince bilgisayarda doğru yere gidiyor, geri sıçramıyor.
+- [ ] İki oynatıcı açıkken kart Windows'un etkin saydığını gösteriyor.
+- [ ] Bluetooth'ta kart kapaksız çalışıyor.
+- [ ] Hiçbir şey çalmazken eski medya düğmeleri duruyor.

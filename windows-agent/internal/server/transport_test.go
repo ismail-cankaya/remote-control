@@ -41,7 +41,7 @@ func TestBluetoothYetenekVeRet(t *testing.T) {
 		cp["clipboard.imageRead"] != capTransport || cp["fs.read"] == "available" || cp["screen.view"] == "available" {
 		t.Fatalf("yetenekler = %v", r)
 	}
-	for _, m := range []string{"fs.roots", "screen.start", "gamepad.start", "clipboard.image", "clipboard.setImage"} {
+	for _, m := range []string{"fs.roots", "screen.start", "gamepad.start", "clipboard.image", "clipboard.setImage", "media.art"} {
 		if got := c.call(m, map[string]any{}); got.Error == nil || got.Error.Code != protocol.CodeTransportUnsupported {
 			t.Errorf("%s = %+v", m, got)
 		}

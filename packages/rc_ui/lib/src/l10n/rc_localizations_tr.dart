@@ -3324,4 +3324,13 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get screenNoVideo =>
       'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.';
+
+  @override
+  String get mediaPlay => 'Oynat';
+
+  @override
+  String get mediaPause => 'Duraklat';
+
+  @override
+  String get mediaUntitled => 'Adsız medya';
 }

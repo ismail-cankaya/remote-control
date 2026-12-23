@@ -831,6 +831,21 @@ class FakeAgentSession implements AgentSession {
 
   @override
   Future<void> mediaKey(MediaKey key) => _act('media:${key.name}');
+  NowPlaying media = const NowPlaying(active: false);
+  Object? mediaError;
+  Uint8List? art;
+  @override
+  Future<NowPlaying> nowPlaying() async =>
+      mediaError == null ? media : throw mediaError!;
+  @override
+  Future<void> controlMedia(MediaAction action, {Duration? position}) =>
+      _act('control:${action.name}:${position?.inSeconds}');
+  @override
+  Future<Uint8List> mediaArt(String id) async {
+    calls.add('art:$id');
+    return art ?? (throw const RcRemoteException('not_found', 'yok'));
+  }
+
   @override
   Future<void> sendKeys(List<String> codes) => _act('keys:${codes.join('+')}');
   final inputs = <Map<String, Object?>>[];
