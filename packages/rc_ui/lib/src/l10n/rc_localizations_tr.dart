@@ -582,6 +582,11 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String transferFolderListCut(String folder) {
+    return '“$folder” içinde tek seferde listelenemeyecek kadar çok öğe var; hiçbir şey indirilmedi';
+  }
+
+  @override
   String transferFolderTooBig(String max) {
     return 'Klasörde $max dosyadan fazla var; alt klasörleri ayrı indirin';
   }

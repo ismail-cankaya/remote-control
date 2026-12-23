@@ -71,6 +71,10 @@ func TestSearchSkipsForbiddenHiddenAndLinks(t *testing.T) {
 	if got := searchPaths(t, f, root, "hedef", false); !slices.Equal(got, []string{link}) {
 		t.Errorf("= %q", got)
 	}
+	r, _ := f.Search(context.Background(), root, "hedef-bag", false)
+	if len(r.Entries) != 1 || r.Entries[0].LinkTarget == nil || *r.Entries[0].LinkTarget != "dir" {
+		t.Errorf("bağ = %+v", r)
+	}
 	want := []string{filepath.Join(root, "gizli", "hedef.txt"), link}
 	if got := searchPaths(t, f, root, "hedef", true); !slices.Equal(got, want) {
 		t.Errorf("gizli = %q", got)

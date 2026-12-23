@@ -42,7 +42,9 @@ class AndroidDownloadSink implements DownloadSink {
   /// `Download/RemoteControl/<ad>`; ad doluysa `ad (1)`.
   @override
   Future<String> createFolder(String name) async =>
-      await channel.invokeMethod<String>('newFolder', {'name': name}) ??
+      await channel.invokeMethod<String>('newFolder', {
+        'name': _visible(name),
+      }) ??
       (throw PlatformException(code: 'save_failed', message: 'Kaydedilemedi'));
 
   @override
@@ -51,7 +53,15 @@ class AndroidDownloadSink implements DownloadSink {
     String folder,
     List<String> subfolders,
     String fileName,
-  ) => _save(partial, fileName, dir: [folder, ...subfolders].join('/'));
+  ) => _save(
+    partial,
+    _visible(fileName),
+    dir: [folder, ...subfolders.map(_visible)].join('/'),
+  );
+
+  /// MediaStore noktayla başlayan (gizli) adı kabul etmeyip değiştirir; ad baştan aynı biçimde
+  /// verilir ki klasör iki ayrı adla oluşmasın.
+  static String _visible(String name) => name.startsWith('.') ? '_$name' : name;
 
   Future<String> _save(File partial, String fileName, {String? dir}) async {
     final saved = await channel.invokeMethod<String>('saveToDownloads', {

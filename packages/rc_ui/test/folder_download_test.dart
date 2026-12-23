@@ -159,6 +159,55 @@ void main() {
     expect(item(id).folder!.skipped, 3);
   });
 
+  test('kilitli dosya (eski ajan: internal) atlanır', () async {
+    final id = await start();
+    gw.handles.last.fail(const RcRemoteException('internal', 'x'));
+    await flush();
+    expect(gw.handles.last.remotePath, r'C:\Foto\2026\b.jpg');
+    expect(item(id).status, TransferStatus.running);
+  });
+
+  test('kaynak klasör yok olursa kalan atlanmaz, hata olur', () async {
+    final id = await start();
+    session.fsErrors[r'C:\Foto'] = const RcRemoteException('not_found', 'yok');
+    gw.handles.last.fail(const RcRemoteException('not_found', 'yok'));
+    await flush();
+    expect(item(id).status, TransferStatus.failed);
+    expect(item(id).folder!.next, 0);
+    session.fsErrors.remove(r'C:\Foto');
+    n().resume(id);
+    await flush();
+    expect(gw.handles.last.remotePath, r'C:\Foto\a.jpg');
+  });
+
+  test('dosya biterken gelen duraklatma sonraki dosyada uygulanır', () async {
+    gw.lingerOnCancel = true;
+    final id = await start();
+    n().cancel(id);
+    gw.handles.last.finish(ok); // son bayt gelmişti: iptal etkisiz
+    await flush();
+    expect(item(id).status, TransferStatus.paused);
+    expect(gw.handles, hasLength(1));
+    n().resume(id);
+    await flush();
+    expect(gw.handles.last.remotePath, r'C:\Foto\2026\b.jpg');
+  });
+
+  test(
+    'aynı klasör iki kez istenirse aynı yarım dosyaya birlikte yazılmaz',
+    () async {
+      await start();
+      final second = await start();
+      expect(gw.handles, hasLength(1));
+      n().cancel(second);
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      expect(item(second).status, TransferStatus.paused);
+      n().remove(second);
+      n().resume(second);
+      expect(gw.handles.single.cancelled, isFalse);
+    },
+  );
+
   test('kaydetme hatasında durur; yeniden dene aynı dosyadan', () async {
     final id = await start();
     sink.finishError = const FileSystemException('disk dolu');

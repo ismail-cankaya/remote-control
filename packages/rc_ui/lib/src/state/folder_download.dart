@@ -54,6 +54,13 @@ class FolderJob {
   );
 }
 
+/// Ajan [folder] klasörünün listesini kesti (tek mesaja sığmadı): eksik inmesin diye hiçbir şey
+/// indirilmedi.
+class FolderListCut implements Exception {
+  const FolderListCut(this.folder);
+  final String folder;
+}
+
 /// Klasörde [max] dosyadan fazlası var; hiçbir şey indirilmedi.
 class FolderTooBig implements Exception {
   const FolderTooBig(this.max);
@@ -65,8 +72,8 @@ const maxFolderFiles = 10000;
 /// Boş klasörlerden oluşan ağaçta da gezme biter.
 const _maxFolders = 20000;
 
-/// [root]'un altındaki dosyaları listeler. Bağların içine girilmez; okunamayan alt klasör ve
-/// kesik liste atlanan sayılır. Kökün kendisi okunamazsa hata verir. [cancelled] true dönünce
+/// [root]'un altındaki dosyaları listeler. Bağların içine girilmez; okunamayan alt klasör
+/// atlanan sayılır, kesik liste [FolderListCut] verir. Kökün kendisi okunamazsa hata verir. [cancelled] true dönünce
 /// null döner. [maxFiles] aşılırsa [FolderTooBig].
 Future<({List<FolderFile> files, int skipped})?> listFolder({
   required Future<FsListing> Function(String path) list,
@@ -90,7 +97,7 @@ Future<({List<FolderFile> files, int skipped})?> listFolder({
       skipped++;
       continue;
     }
-    if (l.truncated) skipped++;
+    if (l.truncated) throw FolderListCut(l.path);
     for (final e in l.entries) {
       final full = join(l.path, e.name);
       if (e.isLink) {
@@ -111,4 +118,6 @@ bool isSkippable(RcRemoteException e) =>
     e.reason == null &&
     (e.code == RcErrorCode.permissionDenied ||
         e.code == RcErrorCode.notFound ||
-        e.code == RcErrorCode.invalidParams);
+        e.code == RcErrorCode.invalidParams ||
+        // 1.15.3 ajanı kilitli dosyada `internal` döner.
+        e.code == RcErrorCode.internal);

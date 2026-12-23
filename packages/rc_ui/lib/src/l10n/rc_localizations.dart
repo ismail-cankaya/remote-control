@@ -1081,6 +1081,12 @@ abstract class RcLocalizations {
   /// **'{count} öğe atlandı'**
   String transferFolderSkipped(int count);
 
+  /// Klasör indirme: ajanın listesi kesik
+  ///
+  /// In tr, this message translates to:
+  /// **'“{folder}” içinde tek seferde listelenemeyecek kadar çok öğe var; hiçbir şey indirilmedi'**
+  String transferFolderListCut(String folder);
+
   /// Klasör indirme sınırı
   ///
   /// In tr, this message translates to:

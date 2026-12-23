@@ -482,17 +482,27 @@ void main() {
     await openFiles(
       t,
       transfers: gw,
-      session: FakeAgentSession(capabilities: caps(except: {Cap.fsSearch})),
+      session: FakeAgentSession(capabilities: caps(except: {Cap.fsSearch}))
+        ..tree[r'C:\']!.add(fsDir('Yeni'))
+        ..tree[r'C:\Yeni'] = [fsFile('1.bin')],
     );
     expect(find.byTooltip('Ara'), findsNothing);
     await open(t, 'Yerel Disk (C:)');
-    await open(t, 'Users');
-    await itemMenu(t, 'Büyük', 'Klasörü indir');
-    expect(gw.handles.single.remotePath, r'C:\Users\Büyük\1.bin');
+    await itemMenu(t, 'Yeni', 'Klasörü indir');
+    expect(gw.handles.single.remotePath, r'C:\Yeni\1.bin');
     await t.tap(find.byTooltip('Aktarımlar'));
     await settle(t);
-    // Fake'te bu klasörün listesi kesik gelir: eksik olduğu yazar.
-    expect(find.textContaining('0 / 1 dosya · 1 öğe atlandı'), findsOneWidget);
+    expect(find.textContaining('0 / 1 dosya'), findsOneWidget);
+
+    // Listesi kesik gelen klasör eksik inmez.
+    await t.tapAt(Offset.zero);
+    await settle(t);
+    await open(t, 'Users');
+    await itemMenu(t, 'Büyük', 'Klasörü indir');
+    expect(gw.handles, hasLength(1));
+    await t.tap(find.byTooltip('Aktarımlar'));
+    await settle(t);
+    expect(find.textContaining('hiçbir şey indirilmedi'), findsOneWidget);
   });
 
   testWidgets('files tab hidden without fs.read', (t) async {

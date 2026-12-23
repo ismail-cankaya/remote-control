@@ -112,6 +112,8 @@ class TransferRow extends ConsumerWidget {
         l10n.transferConflict
       else if (t.error case FolderTooBig(:final max))
         l10n.transferFolderTooBig('$max')
+      else if (t.error case FolderListCut(:final folder))
+        l10n.transferFolderListCut(folder)
       else if (t.status == TransferStatus.failed && t.error != null)
         describeActionError(l10n, t.error!),
       if (t.error is MobileDataHold) l10n.transferOnMobile,

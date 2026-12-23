@@ -760,6 +760,8 @@
   "@transferFolderFiles": {"description": "Klasör indirmede inen dosya sayısı", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "transferFolderSkipped": "{count} öğe atlandı",
   "@transferFolderSkipped": {"description": "Klasör indirmede okunamayan öğeler", "placeholders": {"count": {"type": "int"}}},
+  "transferFolderListCut": "“{folder}” içinde tek seferde listelenemeyecek kadar çok öğe var; hiçbir şey indirilmedi",
+  "@transferFolderListCut": {"description": "Klasör indirme: ajanın listesi kesik", "placeholders": {"folder": {"type": "String"}}},
   "transferFolderTooBig": "Klasörde {max} dosyadan fazla var; alt klasörleri ayrı indirin",
   "@transferFolderTooBig": {"description": "Klasör indirme sınırı", "placeholders": {"max": {"type": "String"}}},
   "filesDownload": "İndir",

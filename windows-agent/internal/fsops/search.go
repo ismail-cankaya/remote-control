@@ -95,7 +95,7 @@ func (f *FS) Search(ctx context.Context, p, query string, showHidden bool) (Sear
 						res.Truncated = true
 						return false
 					}
-					res.Entries = append(res.Entries, SearchHit{entryFrom(d, full), full})
+					res.Entries = append(res.Entries, SearchHit{searchEntry(d), full})
 				}
 				if d.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY != 0 && !isLink(d) && !searched(full, starts[:i]) {
 					queue = append(queue, full)
@@ -105,6 +105,20 @@ func (f *FS) Search(ctx context.Context, p, query string, showHidden bool) (Sear
 		}
 	}
 	return res, ctx.Err()
+}
+
+// searchEntry, bağın hedef türünü bağın kendi özniteliğinden okur: kapalı bir ağ paylaşımına
+// giden bağı çözmek aramayı süre sınırının ötesinde bekletirdi.
+func searchEntry(d *windows.Win32finddata) Entry {
+	e := baseEntry(d)
+	if e.Type == "link" {
+		t := "file"
+		if d.FileAttributes&windows.FILE_ATTRIBUTE_DIRECTORY != 0 {
+			t = "dir"
+		}
+		e.LinkTarget = &t
+	}
+	return e
 }
 
 // searched, klasör daha önceki bir başlangıçta gezildiyse true döner (kullanıcı klasörü

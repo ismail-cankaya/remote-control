@@ -68,12 +68,12 @@ void main() {
     expect(calls.single.arguments, {'name': 'Foto'});
     final part = await sink.partialFile('pc-1', 'a', 1, DateTime.utc(2026));
     part.writeAsStringSync('x');
-    await sink.finishInFolder(part, folder, ['2026', 'Ocak'], 'a.jpg');
+    await sink.finishInFolder(part, folder, ['2026', '.Ocak'], '.a.jpg');
     expect(calls.last.method, 'saveToDownloads');
     expect(calls.last.arguments, {
       'path': part.path,
-      'name': 'a.jpg',
-      'dir': 'Download/RemoteControl/Foto (1)/2026/Ocak',
+      'name': '_.a.jpg',
+      'dir': 'Download/RemoteControl/Foto (1)/2026/_.Ocak',
     });
     expect(part.existsSync(), isFalse);
   });

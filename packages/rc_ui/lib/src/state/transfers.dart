@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import 'folder_download.dart';
+import 'agent_session.dart';
 import 'network_info.dart';
 import 'panel_providers.dart';
 import 'providers.dart';
@@ -317,8 +318,12 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   final _handles = <int, TransferHandle>{};
   final _autoTimers = <int, Timer>{};
 
-  /// Tutamacı olmayan anda (liste alınırken, dosya taşınırken) durdurulan klasörler.
+  /// Durdurulması istenenler. Tutamaç yokken (liste alınırken, dosya taşınırken) ya da son baytı
+  /// gelmiş dosyada iptal etkisizdir; klasör sonraki dosyaya geçmeden buna bakar.
   final _stopping = <int>{};
+
+  /// Yarım dosya yolu → onu yazan aktarım: aynı dosya iki satırdan birden inerse sıra beklenir.
+  final _writing = <String, int>{};
 
   /// Mobil veriye geçildiği için durdurulan, henüz bitmemiş tutamaçlar.
   final _held = <int>{};
@@ -422,15 +427,11 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
   /// Süren aktarımı durdurur (yarım dosya kalır) veya bekleyeni duraklatır.
   void cancel(int id) {
     final h = _handles[id];
+    if (_get(id)?.status == TransferStatus.running) _stopping.add(id);
     if (h != null) {
       h.cancel(); // sonuç "duraklatıldı" olarak işlenir
     } else if (_get(id)?.status == TransferStatus.queued) {
       _set(id, (t) => t.copyWith(status: TransferStatus.paused));
-    } else if (_get(id) case TransferItem(
-      status: TransferStatus.running,
-      folder: _?,
-    )) {
-      _stopping.add(id);
     }
   }
 
@@ -519,7 +520,10 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     for (final t in state.where(_watched).toList()) {
       if (t.status == TransferStatus.running) {
         final h = _handles[t.id];
-        if (hold && h != null && _held.add(t.id)) h.cancel();
+        if (hold && (h != null || t.folder != null) && _held.add(t.id)) {
+          _stopping.add(t.id);
+          h?.cancel();
+        }
       } else if (!hold &&
           !ref.read(linkStatusProvider(t.deviceId)).reconnecting) {
         _resume(t.id, auto: true);
@@ -568,7 +572,10 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     ];
     if (t.isDownload && t.status != TransferStatus.done) {
       final f = t.local;
-      if (h == null) {
+      final writer = _writing[f?.path];
+      if (writer != null && writer != id) {
+        // başka satır aynı yarım dosyayı yazıyor
+      } else if (h == null) {
         _deletePartial(f);
       } else {
         unawaited(
@@ -711,9 +718,13 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
         } on RcRemoteException catch (e) {
           if (gone()) return;
           if (!isSkippable(e)) rethrow;
+          // Disk çıkarıldıysa ya da klasör silindiyse kalan dosyalar tek tek atlanmasın.
+          if (e.code != RcErrorCode.permissionDenied) await _checkRoot(id);
+          if (gone()) return;
           _deletePartial(_get(id)!.local);
           skipped = 1;
         }
+        _release(id);
         if (gone()) return;
         final bytes = job.doneBytes + f.entry.size;
         _set(
@@ -752,6 +763,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       );
       _scheduleAutoResume(id);
     } finally {
+      _release(id);
       _handles.remove(id);
       _held.remove(id);
       _stopping.remove(id);
@@ -765,22 +777,53 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     bool Function() gone,
   ) async {
     final t = _get(id)!;
-    final session = ref.listen(
-      agentSessionProvider(t.deviceId).future,
-      (_, _) {},
-    );
-    try {
-      final s = await session.read();
-      return await listFolder(
+    return _withSession(
+      t.deviceId,
+      (s) => listFolder(
         list: (p) => s.fsList(p, showHidden: t.folder!.showHidden),
         join: s.fsJoin,
         root: t.remotePath,
         cancelled: () => gone() || _stopping.contains(id),
-      );
+      ),
+    );
+  }
+
+  /// İndirilen klasör karşıda hâlâ okunabiliyor mu; değilse hatasını verir.
+  Future<void> _checkRoot(int id) {
+    final t = _get(id)!;
+    return _withSession(t.deviceId, (s) => s.fsList(t.remotePath));
+  }
+
+  Future<T> _withSession<T>(
+    String deviceId,
+    Future<T> Function(AgentSession) f,
+  ) async {
+    final session = ref.listen(
+      agentSessionProvider(deviceId).future,
+      (_, _) {},
+    );
+    try {
+      return await f(await session.read());
     } finally {
       session.close();
     }
   }
+
+  /// [partial]'ı yazma sırasını alır; beklerken durdurulduysa ya da kaldırıldıysa false.
+  Future<bool> _claim(int id, File partial) async {
+    while (true) {
+      if (!ref.mounted || _get(id) == null || _stopping.contains(id)) {
+        return false;
+      }
+      final writer = _writing[partial.path];
+      if (writer == null || writer == id) break;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    _writing[partial.path] = id;
+    return true;
+  }
+
+  void _release(int id) => _writing.removeWhere((_, w) => w == id);
 
   /// Klasörün tek dosyasını indirip yerine koyar; durdurulduysa false.
   Future<bool> _folderFile(
@@ -799,6 +842,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
     );
     if (gone()) return false;
     _set(id, (x) => x.copyWith(local: partial));
+    if (!await _claim(id, partial)) return false;
     final h = ref
         .read(transferGatewayProvider)
         .download(_agentOf(t), f.remotePath, partial, etag: _readEtag(partial));
@@ -852,6 +896,12 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
               );
           if (!ref.mounted || _get(id) == null) return;
           _set(id, (x) => x.copyWith(local: partial));
+        }
+        if (!await _claim(id, partial)) {
+          if (ref.mounted && _get(id) != null) {
+            _set(id, (x) => x.copyWith(status: TransferStatus.paused));
+          }
+          return;
         }
         // Uygulama yeniden açıldıysa ETag yarım dosyanın yanındadır.
         final etag = t.etag ?? _readEtag(partial);
@@ -937,8 +987,10 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
       );
       _scheduleAutoResume(id);
     } finally {
+      _release(id);
       _handles.remove(id);
       _held.remove(id);
+      _stopping.remove(id);
       if (ref.mounted) _pump();
     }
   }

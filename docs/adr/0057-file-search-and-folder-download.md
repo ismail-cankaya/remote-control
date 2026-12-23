@@ -18,9 +18,9 @@ Dosyalar bölümünde yalnız klasör klasör gezilebiliyor, klasör indirilemiy
 **Klasör indirme**
 6. Ajan ve protokol **değişmez**: kumanda klasörü `fs.list` ile gezer, dosyaları tek tek mevcut `/files/download` ile indirir. Eski ajanla ve Android ajanıyla da çalışır.
 7. Aktarım listesinde klasör **tek satırdır** ("12 / 340 dosya"). Duraklatma, kopma, mobil veri kuralı ve kendiliğinden sürdürme dosya aktarımıyla aynıdır; sürdürünce kalınan dosyanın kalan baytlarından devam eder.
-8. Dosyalar indirme klasöründe aynı alt klasör düzeniyle yeni bir klasöre iner; ad varsa `Ad (1)`. Telefonda yer `Download/RemoteControl/<klasör>`.
-9. Okunamayan ya da arada silinen öğe ve bağlar indirmeyi durdurmaz; atlananların sayısı satırda yazar. Boş klasörler oluşturulmaz. Gizli öğeler listedeki gibi, yalnız "Gizli dosyaları göster" açıkken iner.
-10. Sınır **10.000 dosya**; fazlasında hiçbir şey inmez ve nedeni yazar.
+8. Dosyalar indirme klasöründe aynı alt klasör düzeniyle yeni bir klasöre iner; ad varsa `Ad (1)`. Telefonda yer `Download/RemoteControl/<klasör>`; Android gizli ad kabul etmediği için `.ad` orada `_.ad` olur.
+9. Okunamayan ya da arada silinen öğe ve bağlar indirmeyi durdurmaz; atlananların sayısı satırda yazar. Klasörün kendisi yok olduysa (ör. çıkarılan disk) indirme hatayla durur ve sürdürülebilir. Boş klasörler oluşturulmaz. Gizli öğeler listedeki gibi, yalnız "Gizli dosyaları göster" açıkken iner.
+10. Sınır **10.000 dosya**; fazlasında hiçbir şey inmez ve nedeni yazar. Doğrudan içinde ajanın tek mesajda listeleyemeyeceği kadar öğe olan klasör (1 MiB; ad uzunluğuna göre yaklaşık 6.500 öğe) de eksik inmesin diye hiç inmez; sayfalı liste sonraya kalır.
 11. Karşıdan gelen adlar yerel yola yazılmadan önce temizlenir (ayırıcı, `..`, Windows'un kabul etmediği karakter ve adlar): kötü niyetli bir ajan indirme klasörünün dışına yazamaz.
 
 Yeni izin ya da paylaşım yoktur; ikisi de `fs.read` ile zaten okunabilen dosyalarda çalışır.
@@ -33,5 +33,5 @@ Yeni izin ya da paylaşım yoktur; ikisi de `fs.read` ile zaten okunabilen dosya
 
 ## Sonuçlar
 - Olumlu: Klasör indirme eski ajanla da çalışır ve kaldığı yerden sürer.
-- Olumsuz: Büyük diskte bütün bilgisayarı aramak 20 saniyede bitmeyebilir; o zaman klasör içinde aramak gerekir. Binlerce küçük dosya ZIP'ten yavaş iner. Uygulama kapanınca klasör satırı kaybolur; yeniden indirme yeni klasöre baştan başlar.
+- Olumsuz: Büyük diskte bütün bilgisayarı aramak 20 saniyede bitmeyebilir; o zaman klasör içinde aramak gerekir. Binlerce küçük dosya ZIP'ten yavaş iner. Uygulama kapanınca klasör satırı kaybolur; yeniden indirme yeni klasöre baştan başlar. Tek dosya yerele kaydedilemiyorsa (ör. disk dolu) klasör orada durur; o dosyayı atlama seçeneği yok.
 - Etkilenen projeler: `protocol`, `windows-agent`, `rc_core`, `rc_ui`, `desktop-app`, `mobile-app`.
