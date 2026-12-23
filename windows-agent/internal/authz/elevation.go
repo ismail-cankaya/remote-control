@@ -1,0 +1,588 @@
+package authz
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"strings"
+	"sync"
+	"time"
+
+	"remotecontrol/windows-agent/internal/audit"
+	"remotecontrol/windows-agent/internal/db"
+)
+
+const (
+	MaxPasswordAttempts = 5
+	LockoutDuration     = 5 * time.Minute
+	DefaultIdle         = 10 * time.Minute
+	// ReconnectGrace: kopan kumanda bu sürede dönmezse Yönetici Modu kapanır.
+	ReconnectGrace = 60 * time.Second
+)
+
+// Kapanma nedenleri (`elevation.changed`).
+const (
+	ReasonBegun        = "begun"
+	ReasonIdle         = "idle"
+	ReasonEnded        = "ended"
+	ReasonDisconnected = "disconnected"
+	ReasonRevoked      = "revoked"
+	ReasonUserChanged  = "user_changed"
+)
+
+// Sunucu bu hataları protokol kodlarına eşler (protocol/README.md §5.18).
+var (
+	ErrAdminRequired    = errors.New("authz: Yönetici Modu gerekli")
+	ErrAuditUnavailable = errors.New("authz: denetim günlüğü yazılamıyor")
+	ErrPasswordRequired = errors.New("authz: parola gerekli")
+	ErrRejected         = errors.New("authz: bilgisayarda reddedildi")
+	ErrPromptTimeout    = errors.New("authz: bilgisayarda yanıt verilmedi")
+	ErrNoSession        = errors.New("authz: kullanıcı oturumu yok")
+	ErrBusy             = errors.New("authz: onay isteği zaten sürüyor")
+	ErrDisconnected     = errors.New("authz: bağlantı kapandı")
+)
+
+// BadPasswordError: parola yanlış; Remaining kilide kadar kalan deneme.
+type BadPasswordError struct{ Remaining int }
+
+func (e *BadPasswordError) Error() string {
+	return fmt.Sprintf("authz: parola yanlış (kalan deneme %d)", e.Remaining)
+}
+
+// LockedOutError: çok fazla yanlış deneme; RetryAfter sonra yeniden denenebilir.
+type LockedOutError struct{ RetryAfter time.Duration }
+
+func (e *LockedOutError) Error() string {
+	return fmt.Sprintf("authz: kilitli (%s sonra)", e.RetryAfter)
+}
+
+// Verifier, Windows parolasını doğrular (LogonUserW). Hata parolayı içerebilir; günlüğe ya
+// da kumandaya geçirilmez.
+type Verifier interface {
+	Verify(domainUser, password string) error
+}
+
+// Subject, yetki isteyendir.
+type Subject struct {
+	ID   string // oturumun sahibi: kumandanın kimliği ya da yerel bağlantı
+	Name string // günlükte ve onay sorusunda görünen ad
+	// LockKey, yanlış denemelerin sayıldığı anahtardır; boşsa ID.
+	LockKey string
+	// Local: yerel yönetim kanalı; yetki bağlantıyla biter.
+	Local bool
+}
+
+func (s Subject) lockKey() string {
+	if s.LockKey != "" {
+		return s.LockKey
+	}
+	return s.ID
+}
+
+// Status, bir öznenin Yönetici Modu durumudur.
+type Status struct {
+	Active    bool
+	Idle      time.Duration // seçili boşta kalma süresi
+	Remaining time.Duration
+}
+
+// Options, yöneticinin bağımlılıklarıdır.
+type Options struct {
+	DB    *db.DB // nil ya da şema hatası: Yönetici Modu açılamaz
+	Audit *audit.Log
+	Log   *slog.Logger
+
+	Method      func() string        // "password" | "prompt"; nil → "password"
+	Idle        func() time.Duration // bilgisayardaki süre; nil → DefaultIdle
+	Verifier    Verifier
+	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
+	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
+	Now         func() time.Time                               // monoton okuma taşımalı
+	Grace       time.Duration                                  // 0 → ReconnectGrace
+	Changed     func(id string, st Status, reason string)      // kilit dışında, sırayla çağrılır
+}
+
+type session struct {
+	subject Subject
+	idle    time.Duration
+	last    time.Time // son gerçek dokunuş
+	user    string    // açıldığında oturumda olan Windows kullanıcısı
+	timer   *time.Timer
+}
+
+type lockout struct {
+	fails int
+	until time.Time
+}
+
+// Manager, Yönetici Modu oturumlarını tutar.
+type Manager struct {
+	o Options
+
+	mu       sync.Mutex
+	sessions map[string]*session
+	locks    map[string]*lockout
+	busy     map[string]bool // süren onay (LockKey)
+	conns    map[string]int
+	grace    map[string]*time.Timer
+	prompts  int
+	events   chan func()
+}
+
+const lockSchema = `CREATE TABLE elevation_lockouts (
+	key TEXT PRIMARY KEY,
+	fails INTEGER NOT NULL,
+	locked_until INTEGER NOT NULL
+)`
+
+// NewManager yöneticiyi kurar. Kilit tablosu açılamazsa hata döner; Yönetici Modu kapalı kalır.
+func NewManager(o Options) (*Manager, error) {
+	if o.Log == nil {
+		o.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
+	}
+	if o.Now == nil {
+		o.Now = time.Now
+	}
+	if o.Grace <= 0 {
+		o.Grace = ReconnectGrace
+	}
+	m := &Manager{o: o, sessions: map[string]*session{}, locks: map[string]*lockout{},
+		busy: map[string]bool{}, conns: map[string]int{}, grace: map[string]*time.Timer{}}
+	if o.DB == nil {
+		return m, nil
+	}
+	if err := o.DB.Migrate("authz", lockSchema); err != nil {
+		m.o.DB = nil
+		return m, err
+	}
+	return m, nil
+}
+
+// SetChanged bildirimi sonradan bağlar; sunucu yöneticiden sonra kurulur. Oturum açılmadan
+// önce çağrılmalıdır.
+func (m *Manager) SetChanged(f func(id string, st Status, reason string)) {
+	m.mu.Lock()
+	m.o.Changed = f
+	m.mu.Unlock()
+}
+
+func (m *Manager) method() string {
+	if m.o.Method == nil {
+		return "password"
+	}
+	return m.o.Method()
+}
+
+// Method, geçerli onay yöntemidir.
+func (m *Manager) Method() string { return m.method() }
+
+func (m *Manager) maxIdle() time.Duration {
+	if m.o.Idle != nil {
+		if d := m.o.Idle(); d > 0 {
+			return d
+		}
+	}
+	return DefaultIdle
+}
+
+// Prompting: bilgisayarda onay sorusu açık; uzaktan giriş iletilmemeli.
+func (m *Manager) Prompting() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.prompts > 0
+}
+
+// Begin Yönetici Modu'nu açar. idle sıfırdan büyükse bilgisayardaki süreyi yalnız kısaltır.
+func (m *Manager) Begin(ctx context.Context, s Subject, password *string, idle time.Duration) (Status, error) {
+	limit := m.maxIdle()
+	if idle > 0 && idle < limit {
+		limit = idle
+	}
+	m.mu.Lock()
+	if cur := m.live(s.ID); cur != nil {
+		cur.idle, cur.last = limit, m.o.Now()
+		m.arm(cur)
+		st := m.status(cur)
+		m.mu.Unlock()
+		return st, nil
+	}
+	if m.conns[s.ID] == 0 {
+		m.mu.Unlock()
+		return Status{}, ErrDisconnected
+	}
+	if m.busy[s.lockKey()] {
+		m.mu.Unlock()
+		return Status{}, ErrBusy
+	}
+	m.busy[s.lockKey()] = true
+	m.mu.Unlock()
+	defer func() {
+		m.mu.Lock()
+		delete(m.busy, s.lockKey())
+		m.mu.Unlock()
+	}()
+
+	method := m.method()
+	user, err := m.approve(ctx, s, method, password)
+	if err != nil {
+		m.o.Log.Info("Yönetici Modu açılmadı", "method", method, "client", s.Name, "result", resultOf(err))
+		if werr := m.write(ctx, s, "elevation.begin", audit.ResultDenied, resultOf(err)); werr != nil {
+			m.o.Log.Error("denetim günlüğü yazılamadı", "err", werr)
+		}
+		return Status{}, err
+	}
+	if err := m.write(ctx, s, "elevation.begin", audit.ResultAllowed, method); err != nil {
+		return Status{}, err
+	}
+	m.mu.Lock()
+	if m.conns[s.ID] == 0 || ctx.Err() != nil { // onay sürerken bağlantı kapandı ya da iptal edildi
+		m.mu.Unlock()
+		return Status{}, ErrDisconnected
+	}
+	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user}
+	m.sessions[s.ID] = n
+	m.arm(n)
+	st := m.status(n)
+	m.notify(s.ID, st, ReasonBegun)
+	m.mu.Unlock()
+	m.o.Log.Info("Yönetici Modu açıldı", "method", method, "client", s.Name, "idle", limit)
+	return st, nil
+}
+
+func (m *Manager) approve(ctx context.Context, s Subject, method string, password *string) (string, error) {
+	if m.o.DB == nil || m.o.Audit == nil {
+		return "", ErrAuditUnavailable
+	}
+	if method == "prompt" {
+		if m.o.Confirm == nil {
+			return "", ErrNoSession
+		}
+		m.mu.Lock()
+		m.prompts++
+		m.mu.Unlock()
+		defer func() {
+			m.mu.Lock()
+			m.prompts--
+			m.mu.Unlock()
+		}()
+		if err := m.o.Confirm(ctx, s.Name); err != nil {
+			return "", err
+		}
+		user, _ := m.consoleUser()
+		return user, nil
+	}
+	if password == nil || *password == "" {
+		return "", ErrPasswordRequired
+	}
+	if err := m.checkLock(s.lockKey()); err != nil {
+		return "", err
+	}
+	if m.o.Verifier == nil {
+		return "", errors.New("authz: parola doğrulama yok")
+	}
+	user, err := m.consoleUser()
+	if err != nil {
+		m.o.Log.Warn("oturum kullanıcısı bulunamadı", "err", err)
+		return "", ErrNoSession
+	}
+	// Deneme önce yazılır: doğrulama sürerken hizmet durdurulsa da sayılmış olur.
+	rem, err := m.countFail(s.lockKey())
+	if err != nil {
+		return "", err
+	}
+	if m.o.Verifier.Verify(user, *password) != nil { // hatası parolayı içerebilir: atılır
+		return "", &BadPasswordError{Remaining: rem}
+	}
+	return user, m.clearLock(s.lockKey())
+}
+
+func (m *Manager) consoleUser() (string, error) {
+	if m.o.ConsoleUser == nil {
+		return "", ErrNoSession
+	}
+	return m.o.ConsoleUser()
+}
+
+// lockOf kilidi bellekten, yoksa veritabanından okur. Kalan süre, saat geri alınmış olsa da
+// LockoutDuration'ı aşmaz. m.mu tutulurken çağrılır.
+func (m *Manager) lockOf(key string) (*lockout, error) {
+	if l := m.locks[key]; l != nil {
+		return l, nil
+	}
+	var fails int
+	var until int64
+	err := m.o.DB.QueryRow(`SELECT fails, locked_until FROM elevation_lockouts WHERE key = ?`, key).Scan(&fails, &until)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return nil, fmt.Errorf("%w: %v", ErrAuditUnavailable, err)
+	}
+	l := &lockout{fails: fails}
+	if until > 0 {
+		now := m.o.Now()
+		l.until = now.Add(min(time.Duration(until-now.UnixMilli())*time.Millisecond, LockoutDuration))
+	}
+	m.locks[key] = l
+	return l, nil
+}
+
+func (m *Manager) saveLock(key string, l *lockout) error {
+	var until int64
+	if !l.until.IsZero() {
+		until = l.until.UnixMilli()
+	}
+	if _, err := m.o.DB.Exec(`INSERT INTO elevation_lockouts (key, fails, locked_until) VALUES (?, ?, ?)
+		ON CONFLICT (key) DO UPDATE SET fails = excluded.fails, locked_until = excluded.locked_until`, key, l.fails, until); err != nil {
+		return fmt.Errorf("%w: %v", ErrAuditUnavailable, err)
+	}
+	return nil
+}
+
+func (m *Manager) checkLock(key string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	l, err := m.lockOf(key)
+	if err != nil {
+		return err
+	}
+	if l.until.IsZero() {
+		return nil
+	}
+	if left := l.until.Sub(m.o.Now()); left > 0 {
+		return &LockedOutError{RetryAfter: left}
+	}
+	*l = lockout{} // kilit bitti: sayaç baştan
+	return m.saveLock(key, l)
+}
+
+func (m *Manager) countFail(key string) (remaining int, err error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	l, err := m.lockOf(key)
+	if err != nil {
+		return 0, err
+	}
+	l.fails++
+	if l.fails >= MaxPasswordAttempts {
+		l.until = m.o.Now().Add(LockoutDuration)
+	}
+	return max(MaxPasswordAttempts-l.fails, 0), m.saveLock(key, l)
+}
+
+func (m *Manager) clearLock(key string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.locks[key] = &lockout{}
+	return m.saveLock(key, m.locks[key])
+}
+
+// live süresi dolmamış oturumu döner; dolmuşsa kapatır. m.mu tutulurken çağrılır.
+func (m *Manager) live(id string) *session {
+	s := m.sessions[id]
+	if s == nil {
+		return nil
+	}
+	if m.o.Now().Sub(s.last) >= s.idle {
+		m.end(s, ReasonIdle)
+		return nil
+	}
+	return s
+}
+
+func (m *Manager) status(s *session) Status {
+	return Status{Active: true, Idle: s.idle, Remaining: s.idle - m.o.Now().Sub(s.last)}
+}
+
+func (m *Manager) arm(s *session) {
+	if s.timer != nil {
+		s.timer.Stop()
+	}
+	s.timer = time.AfterFunc(max(s.idle-m.o.Now().Sub(s.last), time.Millisecond), func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if m.sessions[s.subject.ID] == s && m.live(s.subject.ID) != nil {
+			m.arm(s) // arada dokunuldu
+		}
+	})
+}
+
+// end oturumu kapatır ve bildirir. m.mu tutulurken çağrılır.
+func (m *Manager) end(s *session, reason string) {
+	delete(m.sessions, s.subject.ID)
+	if s.timer != nil {
+		s.timer.Stop()
+	}
+	m.notify(s.subject.ID, Status{}, reason)
+	m.enqueue(func() {
+		m.o.Log.Info("Yönetici Modu kapandı", "client", s.subject.Name, "reason", reason)
+		if err := m.write(context.Background(), s.subject, "elevation.end", audit.ResultAllowed, reason); err != nil {
+			m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
+		}
+	})
+}
+
+func (m *Manager) notify(id string, st Status, reason string) {
+	if f := m.o.Changed; f != nil {
+		m.enqueue(func() { f(id, st, reason) })
+	}
+}
+
+// enqueue işi kilit dışında, geliş sırasıyla çalıştırır. m.mu tutulurken çağrılır.
+func (m *Manager) enqueue(f func()) {
+	if m.events == nil {
+		m.events = make(chan func(), 256)
+		go func(ch <-chan func()) {
+			for f := range ch {
+				f()
+			}
+		}(m.events)
+	}
+	select {
+	case m.events <- f:
+	default:
+		go f() // kuyruk dolu: çağıran beklemesin
+	}
+}
+
+// Touch gerçek bir dokunuşu sayar; süre baştan başlar.
+func (m *Manager) Touch(id string) Status {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	s := m.live(id)
+	if s == nil {
+		return Status{}
+	}
+	s.last = m.o.Now()
+	return m.status(s)
+}
+
+// Status öznenin durumunu döner; süreyi uzatmaz.
+func (m *Manager) Status(id string) Status {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if s := m.live(id); s != nil {
+		return m.status(s)
+	}
+	return Status{}
+}
+
+// Active, Yönetici Modu açık mı.
+func (m *Manager) Active(id string) bool { return m.Status(id).Active }
+
+// End kullanıcının isteğiyle kapatır.
+func (m *Manager) End(id string) { m.endID(id, ReasonEnded) }
+
+// Revoke eşleşmesi kaldırılan kumandanın yetkisini kapatır.
+func (m *Manager) Revoke(id string) { m.endID(id, ReasonRevoked) }
+
+func (m *Manager) endID(id, reason string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if s := m.sessions[id]; s != nil {
+		m.end(s, reason)
+	}
+}
+
+// Connected öznenin yeni bağlantısını sayar.
+func (m *Manager) Connected(id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.conns[id]++
+	if t := m.grace[id]; t != nil {
+		t.Stop()
+		delete(m.grace, id)
+	}
+}
+
+// Disconnected bağlantı kapanınca çağrılır; son bağlantıysa bekleme süresi başlar.
+func (m *Manager) Disconnected(id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.conns[id]--; m.conns[id] > 0 {
+		return
+	}
+	delete(m.conns, id)
+	s := m.sessions[id]
+	if s == nil {
+		return
+	}
+	if s.subject.Local {
+		m.end(s, ReasonDisconnected)
+		return
+	}
+	var t *time.Timer
+	t = time.AfterFunc(m.o.Grace, func() {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		if m.grace[id] != t { // bu arada döndü
+			return
+		}
+		delete(m.grace, id)
+		if s := m.sessions[id]; s != nil {
+			m.end(s, ReasonDisconnected)
+		}
+	})
+	m.grace[id] = t
+}
+
+// SessionChanged Windows oturumu değişince çağrılır: yetki, onu açan kullanıcı değişmişse biter.
+func (m *Manager) SessionChanged() {
+	user, _ := m.consoleUser()
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, s := range m.sessions {
+		if s.user != "" && !strings.EqualFold(s.user, user) {
+			m.end(s, ReasonUserChanged)
+		}
+	}
+}
+
+// Require action'ı yalnız Yönetici Modu açıkken ve günlüğe yazılabildiyse geçirir.
+func (m *Manager) Require(ctx context.Context, s Subject, action string) error {
+	if !m.Active(s.ID) {
+		if err := m.write(ctx, s, action, audit.ResultDenied, "admin_required"); err != nil {
+			m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
+		}
+		return ErrAdminRequired
+	}
+	return m.write(ctx, s, action, audit.ResultAllowed, "")
+}
+
+// Failed izin verilmiş ama başarısız olmuş işi yazar; code protokol hata kodudur.
+func (m *Manager) Failed(s Subject, action, code string) {
+	if err := m.write(context.Background(), s, action, audit.ResultFailed, code); err != nil {
+		m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
+	}
+}
+
+func (m *Manager) write(ctx context.Context, s Subject, action, result, detail string) error {
+	// Bağlantının kapanması günlük satırını yarıda bırakmasın.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+	if err := m.o.Audit.Write(ctx, audit.Entry{ClientID: s.lockKey(), ClientName: s.Name, Action: action, Result: result, Detail: detail}); err != nil {
+		return fmt.Errorf("%w: %v", ErrAuditUnavailable, err)
+	}
+	return nil
+}
+
+// resultOf hatanın parolasız özetidir.
+func resultOf(err error) string {
+	var bp *BadPasswordError
+	var lo *LockedOutError
+	switch {
+	case errors.As(err, &bp):
+		return "bad_password"
+	case errors.As(err, &lo):
+		return "locked_out"
+	case errors.Is(err, ErrRejected):
+		return "rejected"
+	case errors.Is(err, ErrPromptTimeout):
+		return "timeout"
+	case errors.Is(err, ErrNoSession):
+		return "no_session"
+	case errors.Is(err, ErrPasswordRequired):
+		return "password_required"
+	}
+	return "error"
+}
