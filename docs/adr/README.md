@@ -66,5 +66,7 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0060](0060-incoming-calls.md) | Gelen arama | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0061](0061-phone-as-webcam.md) | Telefonu kamera yapma | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0062](0062-kept-device-addresses.md) | Elle eklenen adresler sınırsız ve korunur | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0063](0063-admin-elevation-and-audit.md) | Yönetici Modu ve denetim günlüğü | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0064](0064-sqlite-database.md) | Bilgisayarda SQLite veritabanı | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.
