@@ -145,5 +145,7 @@ Her sürüm bir öncekini içerir: yalnız 1.14.3 kurularak hepsi denenebilir.
 - [ ] Kural çalışınca geçmişte görünüyor; telefonda anahtar açıksa bildirim geliyor (telefon ağdan çıkmışsa dönünce).
 
 ### 1.14.3
-- [ ] Eski eşlemeyle bağlanınca "Bilgisayar telefonu klavye olarak tanımıyor" yazıyor.
-- [ ] Eşleme iki tarafta silinip Bluetooth ile kumanda sayfası açıkken yeniden yapılınca bağlanıyor; fare, klavye (Türkçe harfler) ve kol (`joy.cpl`) çalışıyor.
+- [x] Eski eşlemeyle bağlanınca "Bilgisayar telefonu klavye olarak tanımıyor" yazıyor.
+- [x] Eşleme iki tarafta silinip Bluetooth ile kumanda sayfası açıkken yeniden yapılınca bağlanıyor; fare, klavye (Türkçe harfler) ve kol (`joy.cpl`) çalışıyor.
+- [ ] Kol kapanınca ekran dik konuma dönüyor.
+- [ ] Bluetooth ile kumandada iki parmakla kaydırma ve bir oyunda kol.

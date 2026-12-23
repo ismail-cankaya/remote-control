@@ -48,4 +48,5 @@ Samsung SM-A346E (Android 16) ve Windows 11 ile sınandı:
 - Windows hizmetleri eşleme sırasında kaydeder. Eşleme telefonun Bluetooth ayarından, uygulama görünmezken yapılınca HID (`1124`) kaydedilmez; sonraki her bağlantıda Windows HID kanalını reddeder (L2CAP sonucu 0x2). §6'daki "gerekebilir" bu durumda kesindir.
 - Android uygulamaya nedeni söylemez. Uygulama telsiz bağlantısının kurulduğunu (`ACTION_ACL_CONNECTED`) izler: kurulduğu hâlde klavye kanalı açılmadıysa eşlemenin yenilenmesini ister (`HidNotice.refused`). Bu bir çıkarımdır; bağlantı uygulama açılmadan önce kurulmuşsa genel ileti yazılır.
 - Eşleme sırasında ekran kapanırsa kayıt silineceği için sayfa açıkken ekran açık tutulur.
-- Eşleme yenilendikten sonra bağlantı, tuş, fare ve kol **henüz denenmedi**.
+- Eşleme sayfa açıkken yenilenince Windows telefonu klavye, fare ve oyun denetleyicisi olarak kurdu ve bağlandı. Denenen: imleç, sol ve sağ tık, Türkçe Q harfleri (`ğüşöçıİĞ`), `@#₺[/?'`, silme, Enter, Ctrl birleşimi; kolun bütün düğme, tetik, yön ve çubukları (`joyGetPosEx`). Düğme basılıyken arka plana geçince bırakıldı, dönünce 3 saniyede kendiliğinden bağlandı.
+- Denenmedi: oyun içinde kol ve Steam Input, kaydırma, kilit ekranında yazma, ani kopma, uzun süreli pil ve gecikme.

@@ -17,7 +17,7 @@ Bu faz ile [Faz 15](phase-15-bluetooth-transport.md) yalnız "Bluetooth" adını
 - [ ] Türkçe Q'da `ğüşıöçİ@€` doğru yazılıyor; yazılamayan karakter söyleniyor.
 - [ ] Kol `joy.cpl`'de görünüyor; en az bir oyunda Steam Input ile oynanıyor.
 - [ ] Tuş basılıyken uygulama arka plana alınınca ya da Bluetooth kapanınca PC'de tuş takılı kalmıyor.
-- [ ] Uygulama yeniden açılınca seçili PC'ye tek dokunuşla bağlanıyor.
+- [x] Uygulama yeniden açılınca seçili PC'ye tek dokunuşla bağlanıyor.
 - [ ] Desteklemeyen telefonda sayfa nedenini söylüyor; izin reddi uygulamayı bozmuyor.
 
 ## Kapsam Dışı
@@ -87,7 +87,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 - **2026-12-22 — Task 2–5 kodlandı.** Testler: `rc_ui` 514, `rc_core` 212 (1 atlandı), `mobile-app` 27, `agent-core` 268 geçti; çözümleyici temiz; hata ayıklama APK'sı derlendi. `desktop-app`'te bir test Linux'ta kalıyor (Windows yol ayracı bekliyor); bu faz `desktop-app`'i değiştirmedi. Yazanın gözden geçirmesinde düzeltilenler: kullanıcı bağlantıyı kestikten sonra kendiliğinden bağlanan bilgisayar artık sorulur; rapor sorgusuna yalnız seçili bilgisayar gerçek durumu görür; sekme değişirken yüzeyde kalan parmak tık üretmez.
 - **Denenmedi (gerçek cihaz gerekir):** uygulamanın izin ve görünürlük pencereleri, Windows eşlemesi ve HID tanımının kabulü, Türkçe Q harfleri, `joy.cpl` ve oyun, ani kopmada basılı tuş, kilit ekranı, arka plandan dönünce yeniden bağlanma, gecikme ve pil. `BluetoothInputChannel` yalnız derlendi; otomatik testi yoktur.
 - **2026-12-22 — Telefon kısmı denendi (Task 1, Step 2'nin bir bölümü).** Deneme uygulamasının raporu, kullanıcının ekran görüntüsünden başka bir oturumda aktarıldı: Samsung SM-A346E, Android 16 (API 36); HID profili var, kayıt tamam, görünürlük ve bağlanma istendi. Rapor "Bağlanıyor…" satırında bitiyor, bilgisayar yanında değildi. Bilgisayara bağlanma, tuş, fare ve kol hâlâ denenmedi; Step 2 açık kalır.
-- **2026-12-23 — Bilgisayara bağlanamama çözümlendi (1.14.3).** Neden: eşleme sayfa kapalıyken yapılmış, Windows telefonu klavyesiz kaydetmiş (ADR-0041 uygulama notu). Uygulama artık bunu ayırt edip adımları söylüyor. Yeniden eşleyip bağlanma, tuş, fare ve kol denemesi açık.
+- **2026-12-23 — Bilgisayara bağlanamama çözümlendi (1.14.3).** Neden: eşleme sayfa kapalıyken yapılmış, Windows telefonu klavyesiz kaydetmiş (ADR-0041 uygulama notu). Uygulama artık bunu ayırt edip adımları söylüyor. Kullanıcının onayıyla eşleme yenilendi; bağlanma, fare, tuşlar (Türkçe harfler) ve kol telefonda ve Windows 11'de çalıştı. Açık kalan: kaydırma, bir oyunda deneme, kilit ekranı.
 
 ## Gözden Geçirme
 

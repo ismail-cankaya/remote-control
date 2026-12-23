@@ -345,7 +345,7 @@ Kurulanlar: [usbip-win2](https://github.com/vadimgrn/usbip-win2) 0.9.8.1 (sürü
 
 Telefon, bilgisayara sıradan bir Bluetooth klavye, fare ve oyun kolu gibi bağlanır. Wi-Fi ya da bilgisayarda Remote Control kurulu olması gerekmez.
 
-> Bu özellik henüz gerçek bir telefon ve bilgisayarda denenmedi. Bazı telefonlarda üretici bu Bluetooth özelliğini kapatır; o zaman sayfada "Bu telefon Bluetooth klavye olamıyor" yazar ve uygulama bunu açamaz.
+> Samsung Galaxy A34 (Android 16) ve Windows 11 ile denendi. Bazı telefonlarda üretici bu Bluetooth özelliğini kapatır; o zaman sayfada "Bu telefon Bluetooth klavye olamıyor" yazar ve uygulama bunu açamaz.
 
 ### Bilgisayarı ekleme (bir kez)
 

@@ -85,6 +85,10 @@ void main() {
   }
 
   Future<void> finish(WidgetTester t, List<int> data) async {
+    // Yük altında aktarımın başlaması gecikebilir.
+    for (var i = 0; i < 20 && gw.handles.isEmpty; i++) {
+      await io(t);
+    }
     final h = gw.handles.last;
     await t.runAsync(() => h.local.writeAsBytes(data));
     h.finish(const TransferResult(completed: true));

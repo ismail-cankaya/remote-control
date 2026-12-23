@@ -23,7 +23,13 @@ class _LandscapeScopeState extends State<LandscapeScope> {
 
   @override
   void dispose() {
-    SystemChrome.setPreferredOrientations(const []);
+    // Boş liste yönü "belirsiz" bırakır; otomatik döndürme kapalıyken bazı telefonlar (Samsung,
+    // Android 16) yan kalır. Bu üçü yönü telefonun kendi ayarına bırakır.
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }

@@ -257,7 +257,8 @@ void main() {
       expect(r.session.padCalls, contains('stop:1'));
       expect(r.peer.closed, isTrue);
       expect(r.device.keepOn, [true, false]);
-      expect(orientations.last, isEmpty);
+      // Dik, yan sol ve yan sağ: yön telefonun ayarına bırakılır.
+      expect(orientations.last, hasLength(3));
     });
 
     testWidgets('açılırken çıkılırsa PC\'de sahipsiz kol kalmaz', (t) async {
