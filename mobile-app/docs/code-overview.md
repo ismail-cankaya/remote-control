@@ -273,3 +273,4 @@
 | 2026-12-23 | 1.12.1 | Telefon panosundaki görseli okuma |
 | 2026-12-23 | 1.13.0 | Telefonumu bul: `android.ring`, alarm kanalından çalma |
 | 2026-12-23 | 1.14.2 | Otomasyon bildirimi |
+| 2026-12-23 | 1.14.3 | Bluetooth kumanda: ulaşılan ama klavyeyi reddeden bilgisayar ayırt edilir (`HidMachine.onLink`, `HidNotice.refused`) |

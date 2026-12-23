@@ -347,3 +347,8 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 > Onaylıyorum. Bu adımdan sonra bana sorma ve tüm işleri bitir
 
 **Sonuç:** Plan ara sürümlere bölündü (`docs/phases/releases-1.4-to-1.14.md`). Onayla 1.4.1 `test`'e alındı ve gönderildi. Ardından 1.4.2–1.14.2 sırayla kendi dallarında yapıldı (ADR-0045 – ADR-0055), her biri ayrı paketlendi; cihaz denemesi kullanıcıda, `test`'e alınması onay bekliyor.
+
+### 67 (2026-12-23)
+> bluetooth bağlantısı olmuyor. Cihazlar eşli ancak telefondan bağlanılmadı hatası alıyorum. BT deneme uygulamasında da cihaza bağlanılmıyor ve alttaki kısımlar çalışmıyor. Bu kısımları analiz et ve düzelt. Telefon kilidi açık usb hata ayıklaması açık kontrol edebilirsin
+
+**Sonuç:** Neden: eşleme uygulama kapalıyken yapıldığı için Windows telefonu klavye olarak kaydetmemiş. 1.14.3 bunu ayırt edip doğru eşleme adımlarını gösteriyor (ADR-0041 uygulama notu, `feature/bluetooth-pairing-fix`).

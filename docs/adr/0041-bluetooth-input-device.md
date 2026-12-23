@@ -41,3 +41,11 @@ Android bunun için [`BluetoothHidDevice`](https://developer.android.com/referen
 ## Uygulama notu (2026-12-22)
 - §7 "kendiliğinden bağlanmaz": uygulama arka plandan dönünce, kullanıcının o oturumda zaten seçtiği bilgisayara yeniden bağlanır. Sayfa yeniden açılınca bağlanmaz, son bilgisayar için tek dokunuşluk düğme gösterilir.
 - Bağlantıyı bilgisayar başlatırsa: son seçilen bilgisayarsa kabul edilir, değilse kullanıcıya sorulur ve yanıta kadar girdi gönderilmez.
+
+## Uygulama notu (2026-12-23, 1.14.3)
+Samsung SM-A346E (Android 16) ve Windows 11 ile sınandı:
+- Telefon HID hizmetini yalnız kayıt sürerken, yani sayfa açık ve uygulama görünürken duyurur (Windows'tan SDP sorgusu: sayfa kapalı 0 kayıt, açık 1 kayıt).
+- Windows hizmetleri eşleme sırasında kaydeder. Eşleme telefonun Bluetooth ayarından, uygulama görünmezken yapılınca HID (`1124`) kaydedilmez; sonraki her bağlantıda Windows HID kanalını reddeder (L2CAP sonucu 0x2). §6'daki "gerekebilir" bu durumda kesindir.
+- Android uygulamaya nedeni söylemez. Uygulama telsiz bağlantısının kurulduğunu (`ACTION_ACL_CONNECTED`) izler: kurulduğu hâlde klavye kanalı açılmadıysa eşlemenin yenilenmesini ister (`HidNotice.refused`). Bu bir çıkarımdır; bağlantı uygulama açılmadan önce kurulmuşsa genel ileti yazılır.
+- Eşleme sırasında ekran kapanırsa kayıt silineceği için sayfa açıkken ekran açık tutulur.
+- Eşleme yenilendikten sonra bağlantı, tuş, fare ve kol **henüz denenmedi**.

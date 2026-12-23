@@ -349,13 +349,15 @@ Telefon, bilgisayara sıradan bir Bluetooth klavye, fare ve oyun kolu gibi bağl
 
 ### Bilgisayarı ekleme (bir kez)
 
-1. Bilgisayar telefonla daha önce eşlendiyse eşlemeyi **iki tarafta da** silin. Yoksa Windows telefonu klavye olarak görmeyebilir.
+1. Bilgisayar telefonla daha önce eşlendiyse eşlemeyi **iki tarafta da** silin.
 2. Telefonda **Cihazlar → Bluetooth ile kumanda**'yı açın, "Yakındaki cihazlar" iznini verin.
-3. **Telefonu görünür yap**'a basın.
+3. **Telefonu görünür yap**'a basın ve eşleme bitene kadar **bu sayfada kalın**. Telefon klavye olduğunu yalnız bu sayfa açıkken duyurur; Windows da bunu yalnız eşleme sırasında öğrenir. Telefonun Bluetooth ayarından eşlerseniz bağlanamaz.
 4. Windows'ta **Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth** yolundan telefonu seçin. Kod iki ekranda aynıysa iki tarafta da onaylayın.
 5. Telefon "… bağlandı" diye sorarsa **Evet, kullan**'a basın; sormazsa listeden bilgisayarı seçin.
 
 Sonraki açılışlarda **… bilgisayarına bağlan** düğmesi yeter.
+
+**"Bilgisayar telefonu klavye olarak tanımıyor"** yazıyorsa bilgisayar açık ve yakındadır, ama eşleme sayfa kapalıyken yapılmıştır. Eşlemeyi iki tarafta da silip yukarıdaki adımları yineleyin.
 
 ### Kullanma
 

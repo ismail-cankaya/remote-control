@@ -2390,7 +2390,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btConnectFailedHint =>
-      'Bilgisayar açık ve Bluetooth\'u açık olmalı. Yine olmazsa eşlemeyi iki tarafta da silip yeniden ekleyin.';
+      'Bilgisayar açık, yakında ve Bluetooth\'u açık olmalı. Yine olmazsa aşağıdaki adımlarla yeniden ekleyin.';
+
+  @override
+  String get btRefused => 'Bilgisayar telefonu klavye olarak tanımıyor';
+
+  @override
+  String get btRefusedHint =>
+      'Bilgisayara ulaşıldı ama bağlantıyı kabul etmedi. Eşleme büyük olasılıkla bu sayfa kapalıyken yapılmış. Aşağıdaki adımlarla eşlemeyi iki tarafta da silip bu sayfa açıkken yeniden ekleyin.';
 
   @override
   String get btLost => 'Bağlantı koptu';
@@ -2434,17 +2441,21 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btAddOld =>
-      'Bilgisayar telefonla daha önce eşlendiyse önce iki tarafta da o eşlemeyi silin. Yoksa Windows telefonu klavye olarak görmeyebilir.';
+      'Eşleme bitene kadar bu sayfa açık kalmalı. Telefonun Bluetooth ayarından ya da sayfa kapalıyken eşlenen bilgisayar, telefonu klavye olarak tanımaz.';
 
   @override
-  String get btAdd1 => '1. Telefonu görünür yapın.';
+  String get btAdd1 =>
+      '1. Bilgisayar telefonla daha önce eşlendiyse o eşlemeyi iki tarafta da silin: Windows\'ta telefonu kaldırın, telefonda Bluetooth ayarlarından bilgisayarın eşlemesini kaldırın. Sonra bu sayfaya dönün.';
 
   @override
-  String get btAdd2 =>
-      '2. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.';
+  String get btAdd2 => '2. Telefonu görünür yapın ve bu sayfada kalın.';
 
   @override
-  String get btAdd3 => '3. İki ekrandaki kod aynıysa iki tarafta da onaylayın.';
+  String get btAdd3 =>
+      '3. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.';
+
+  @override
+  String get btAdd4 => '4. İki ekrandaki kod aynıysa iki tarafta da onaylayın.';
 
   @override
   String get btDiscoverable => 'Telefonu görünür yap';

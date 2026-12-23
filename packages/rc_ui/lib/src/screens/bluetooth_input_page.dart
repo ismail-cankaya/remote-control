@@ -41,7 +41,13 @@ class _BluetoothInputPageState extends ConsumerState<BluetoothInputPage> {
     super.initState();
     _pad = ref.read(padDeviceProvider);
     ref.listenManual(
-      btInputProvider.select((s) => s.phase == BtPhase.connected),
+      // Ekran kapanırsa kayıt silinir; eşleme sırasında olursa Windows telefonu klavyesiz kaydeder.
+      btInputProvider.select(
+        (s) => switch (s.phase) {
+          BtPhase.ready || BtPhase.connecting || BtPhase.connected => true,
+          _ => false,
+        },
+      ),
       (_, on) => unawaited(_pad.keepScreenOn(on)),
     );
   }
@@ -178,6 +184,11 @@ class _StatusState extends ConsumerState<_Status> {
             l10n.btConnectFailed,
             l10n.btConnectFailedHint,
           ),
+          BtNotice.refused => _box(
+            Icons.link_off,
+            l10n.btRefused,
+            l10n.btRefusedHint,
+          ),
           BtNotice.lost => _box(
             Icons.error_outline,
             l10n.btLost,
@@ -227,15 +238,20 @@ class _StatusState extends ConsumerState<_Status> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.btAddOld),
-            for (final t in [l10n.btAdd1, l10n.btAdd2, l10n.btAdd3])
+            for (final t in [
+              l10n.btAdd1,
+              l10n.btAdd2,
+              l10n.btAdd3,
+              l10n.btAdd4,
+            ])
               Padding(padding: const EdgeInsets.only(top: 8), child: Text(t)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
               runSpacing: 8,
               children: [
-                _button(l10n.btDiscoverable, device.discoverable),
                 _button(l10n.btSettings, device.openSettings),
+                _button(l10n.btDiscoverable, device.discoverable),
               ],
             ),
           ],

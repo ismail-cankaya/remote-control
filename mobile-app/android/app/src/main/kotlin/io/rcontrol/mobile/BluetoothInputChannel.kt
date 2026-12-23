@@ -68,15 +68,23 @@ class BluetoothInputChannel(private val activity: Activity) :
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == BluetoothAdapter.ACTION_STATE_CHANGED) {
-                when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
-                    BluetoothAdapter.STATE_ON -> machine.onRadio(true)
-                    BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> machine.onRadio(false)
-                }
-            } else {
-                machine.refresh()
+            when (intent.action) {
+                BluetoothAdapter.ACTION_STATE_CHANGED ->
+                    when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1)) {
+                        BluetoothAdapter.STATE_ON -> machine.onRadio(true)
+                        BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> machine.onRadio(false)
+                    }
+                BluetoothDevice.ACTION_ACL_CONNECTED -> linked(intent, true)
+                BluetoothDevice.ACTION_ACL_DISCONNECTED -> linked(intent, false)
+                else -> machine.refresh()
             }
         }
+    }
+
+    @Suppress("DEPRECATION") // Tür güvenli olanı API 33 ister.
+    private fun linked(intent: Intent, on: Boolean) {
+        val d: BluetoothDevice? = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+        d?.let { machine.onLink(it.address, on) }
     }
 
     /** Her istek kendi dinleyicisini taşır: bırakılmış nesnenin geç yanıtı yok sayılır. */
@@ -141,6 +149,8 @@ class BluetoothInputChannel(private val activity: Activity) :
             addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
             addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
             addAction(BluetoothDevice.ACTION_NAME_CHANGED)
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
         }
         // Yalnız sistemin gönderebildiği yayınlar; Bluetooth ayrı kimlikle çalıştığı için EXPORTED.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

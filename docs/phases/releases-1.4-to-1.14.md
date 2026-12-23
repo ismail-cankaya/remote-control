@@ -39,10 +39,11 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 | 1.14.0 | Otomasyonlar: bağlantı kuralları | `feature/automations` | ✅ |
 | 1.14.1 | Saat ve pil kuralları | aynı | ✅ |
 | 1.14.2 | Kural geçmişi, bildirimler | aynı | ✅ |
+| 1.14.3 | Bluetooth ile kumanda: yanlış eşlemeyi anlama, düzeltilen adımlar | `feature/bluetooth-pairing-fix` | ✅ |
 
 Paketler `installer/dist/` klasöründedir (`RemoteControl-Setup-<sürüm>.exe`, `RemoteControl-<sürüm>.apk`). 1.8.0 ve 1.8.1 paketleri, sonradan bulunan iki hatanın (yedekleme başlarken çökme, taşan yazı) düzeltmesini de içerir; daldaki commit'lerinde bu düzeltme 1.8.2'dedir.
 
-Her sürüm bir öncekini içerir: yalnız 1.14.2 kurularak hepsi denenebilir.
+Her sürüm bir öncekini içerir: yalnız 1.14.3 kurularak hepsi denenebilir.
 
 ## Cihazda denenecekler
 
@@ -142,3 +143,7 @@ Her sürüm bir öncekini içerir: yalnız 1.14.2 kurularak hepsi denenebilir.
 
 ### 1.14.2
 - [ ] Kural çalışınca geçmişte görünüyor; telefonda anahtar açıksa bildirim geliyor (telefon ağdan çıkmışsa dönünce).
+
+### 1.14.3
+- [ ] Eski eşlemeyle bağlanınca "Bilgisayar telefonu klavye olarak tanımıyor" yazıyor.
+- [ ] Eşleme iki tarafta silinip Bluetooth ile kumanda sayfası açıkken yeniden yapılınca bağlanıyor; fare, klavye (Türkçe harfler) ve kol (`joy.cpl`) çalışıyor.

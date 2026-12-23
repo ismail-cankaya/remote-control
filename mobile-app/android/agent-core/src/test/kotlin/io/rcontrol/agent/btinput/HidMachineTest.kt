@@ -190,6 +190,30 @@ class HidMachineTest {
         assertFalse(m.send(1, byteArrayOf(5)))
     }
 
+    @Test fun `ulasilan bilgisayar klavyeyi reddederse esleme yenilenmeli`() {
+        ready()
+        m.connect(PC)
+        m.onLink(PC, true)
+        m.onConnection(PC, false)
+        assertEquals(HidNotice.refused, p.state.notice)
+        m.onLink(PC, false)
+        // Kapalı bilgisayar: ulaşılamadı. Başka aygıtın bağlantısı sayılmaz.
+        m.connect(PC)
+        m.onLink(OTHER, true)
+        m.onConnection(PC, false)
+        assertEquals(HidNotice.connectFailed, p.state.notice)
+        // Telsiz bağlantısı denemeden önce de durabilir (ses gibi); yanıt hiç gelmese de anlaşılır.
+        m.onLink(PC, true)
+        m.connect(PC)
+        p.pass(HidMachine.CONNECT_MS)
+        assertEquals(HidNotice.refused, p.state.notice)
+        m.connect(PC)
+        assertNull(p.state.notice)
+        link()
+        m.onConnection(PC, false)
+        assertEquals(HidNotice.lost, p.state.notice)
+    }
+
     @Test fun `kendiliginden baglanan onaysiz girdi almaz`() {
         ready()
         link()

@@ -4264,8 +4264,20 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar açık ve Bluetooth\'u açık olmalı. Yine olmazsa eşlemeyi iki tarafta da silip yeniden ekleyin.'**
+  /// **'Bilgisayar açık, yakında ve Bluetooth\'u açık olmalı. Yine olmazsa aşağıdaki adımlarla yeniden ekleyin.'**
   String get btConnectFailedHint;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar telefonu klavye olarak tanımıyor'**
+  String get btRefused;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara ulaşıldı ama bağlantıyı kabul etmedi. Eşleme büyük olasılıkla bu sayfa kapalıyken yapılmış. Aşağıdaki adımlarla eşlemeyi iki tarafta da silip bu sayfa açıkken yeniden ekleyin.'**
+  String get btRefusedHint;
 
   /// Bluetooth ile kumanda
   ///
@@ -4342,26 +4354,32 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar telefonla daha önce eşlendiyse önce iki tarafta da o eşlemeyi silin. Yoksa Windows telefonu klavye olarak görmeyebilir.'**
+  /// **'Eşleme bitene kadar bu sayfa açık kalmalı. Telefonun Bluetooth ayarından ya da sayfa kapalıyken eşlenen bilgisayar, telefonu klavye olarak tanımaz.'**
   String get btAddOld;
 
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'1. Telefonu görünür yapın.'**
+  /// **'1. Bilgisayar telefonla daha önce eşlendiyse o eşlemeyi iki tarafta da silin: Windows\'ta telefonu kaldırın, telefonda Bluetooth ayarlarından bilgisayarın eşlemesini kaldırın. Sonra bu sayfaya dönün.'**
   String get btAdd1;
 
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'2. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.'**
+  /// **'2. Telefonu görünür yapın ve bu sayfada kalın.'**
   String get btAdd2;
 
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'3. İki ekrandaki kod aynıysa iki tarafta da onaylayın.'**
+  /// **'3. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.'**
   String get btAdd3;
+
+  /// Bluetooth ile kumanda
+  ///
+  /// In tr, this message translates to:
+  /// **'4. İki ekrandaki kod aynıysa iki tarafta da onaylayın.'**
+  String get btAdd4;
 
   /// Bluetooth ile kumanda
   ///

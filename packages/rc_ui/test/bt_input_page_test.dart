@@ -140,6 +140,15 @@ void main() {
       );
       await settle(t);
       expect(find.text('Bağlanılamadı'), findsOneWidget);
+      d.emit(
+        const BtInputState(phase: BtPhase.ready, notice: BtNotice.refused),
+      );
+      await settle(t);
+      expect(
+        find.text('Bilgisayar telefonu klavye olarak tanımıyor'),
+        findsOneWidget,
+      );
+      expect(find.text('Bağlanılamadı'), findsNothing);
     });
   });
 
@@ -154,7 +163,8 @@ void main() {
     expect(d.calls.last, 'disconnect');
     d.emit(_ready);
     await settle(t);
-    expect(pad.keepOn.last, isFalse);
+    // Ekran kapanırsa eşleme klavyesiz kalır.
+    expect(pad.keepOn.last, isTrue);
     expect(find.text('SALON'), findsOneWidget);
   });
 

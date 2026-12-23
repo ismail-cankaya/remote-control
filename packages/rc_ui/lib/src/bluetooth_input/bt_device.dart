@@ -27,7 +27,13 @@ enum BtPhase {
 }
 
 /// Son bağlantının nasıl bittiği.
-enum BtNotice { connectFailed, lost }
+enum BtNotice {
+  connectFailed,
+
+  /// Bilgisayara ulaşıldı ama telefonu klavye olarak tanımıyor: eşleme yenilenmeli.
+  refused,
+  lost,
+}
 
 /// Telefonla eşlenmiş aygıt.
 @immutable

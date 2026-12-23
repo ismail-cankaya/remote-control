@@ -7,7 +7,16 @@ data class HidHost(val address: String, val name: String, val computer: Boolean)
 enum class HidPhase { starting, unsupported, permission, off, failed, ready, connecting, connected }
 
 /** Adlar Dart `BtNotice` ile aynıdır. */
-enum class HidNotice { connectFailed, lost }
+enum class HidNotice {
+    connectFailed,
+
+    /**
+     * Bilgisayara ulaşıldı ama klavye kanalı kurulmadı: eşleme telefon klavye olarak kayıtlı
+     * değilken yapılmış, Windows onu klavyesiz kaydetmiştir. Çaresi sayfa açıkken yeniden eşlemek.
+     */
+    refused,
+    lost,
+}
 
 data class HidState(
     val phase: HidPhase = HidPhase.starting,
@@ -95,6 +104,12 @@ class HidMachine(private val port: HidPort) {
     private var resume: String? = null
     private var notice: HidNotice? = null
 
+    /** Telsiz bağlantısı duran aygıtlar; hangi hizmet için olduğu bilinmez. */
+    private val reachable = mutableSetOf<String>()
+
+    /** Süren denemede seçili bilgisayara ulaşıldı. */
+    private var reached = false
+
     /** Caps Lock ışığı yanan bilgisayarlar; onay bekleyenin ışığı da izlenir. */
     private val capsOn = mutableSetOf<String>()
 
@@ -179,6 +194,7 @@ class HidMachine(private val port: HidPort) {
         trusted = true
         notice = null
         link = Link.CONNECTING
+        reached = address in reachable
         cancelConnect = port.after(CONNECT_MS) {
             port.disconnect(address)
             fail(HidNotice.connectFailed)
@@ -268,6 +284,7 @@ class HidMachine(private val port: HidPort) {
             failed = false
             retried = false
             port.closeProfile()
+            reachable.clear()
             lostAll()
         }
         step()
@@ -311,6 +328,12 @@ class HidMachine(private val port: HidPort) {
             else -> pending = address
         }
         emit()
+    }
+
+    /** Aygıtla telsiz bağlantısı kuruldu ya da bitti; klavye kanalı bundan sonra kurulur. */
+    fun onLink(address: String, on: Boolean) {
+        if (on) reachable += address else reachable -= address
+        if (on && address == selected && link == Link.CONNECTING) reached = true
     }
 
     /** Bilgisayarın klavye ışıkları. */
@@ -371,7 +394,7 @@ class HidMachine(private val port: HidPort) {
         cancelConnect?.invoke()
         link = Link.NONE
         last.clear()
-        notice = why
+        notice = if (why == HidNotice.connectFailed && reached) HidNotice.refused else why
         emit()
     }
 
