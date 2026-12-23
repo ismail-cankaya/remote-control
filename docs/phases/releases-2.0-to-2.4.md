@@ -50,10 +50,10 @@ Yeni izin ve paylaşım özellikleri kapalı gelir. Serbest komut çalıştırma
 
 | Sürüm | Konu | Dal | Durum |
 |---|---|---|---|
-| 2.0.0 | Dosya arama ve klasör indirme | `feature/file-search-and-folder-download` | 🚧 ayrı oturumda |
-| 2.1.0 | Ana ekran kısayolları | `feature/home-screen-controls` | ⏳ |
-| 2.2.0 | Çalan medya kartı | `feature/now-playing-card` | 🚧 |
-| 2.3.0 | Gelen arama | `feature/incoming-calls` | ⏳ |
+| 2.0.0 | Dosya arama ve klasör indirme | `feature/2.0-file-search-and-folder-download` | 👀 kodlandı, cihaz denemesi açık |
+| 2.1.0 | Ana ekran kısayolları | `feature/2.1-home-screen-controls` | 👀 kodlandı, cihaz denemesi açık |
+| 2.2.0 | Çalan medya kartı | `feature/2.2-now-playing-card` | 👀 kodlandı, cihaz denemesi açık |
+| 2.3.0 | Gelen arama | `feature/2.3-incoming-calls` | 👀 kodlandı, cihaz denemesi açık |
 | 2.4.0 | Telefon kamerası bilgisayardaki uygulamada | `feature/2.4-phone-as-webcam` | ⏳ |
 | 2.4.1 | Bütün uygulamalarda sanal kamera | aynı | ⏳ |
 
@@ -62,7 +62,7 @@ Sıra birleştirme sırasıdır. 2.0 yalnız var olan dosya katmanını genişle
 ---
 
 ## 2.0 — Dosya arama ve klasör indirme
-Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-and-folder-download`'dadır.
+Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/2.0-file-search-and-folder-download`'dadır.
 
 ---
 
@@ -99,12 +99,14 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 `protocol/`, `windows-agent/`, `rc_core`, Dosyalar ekranı ve aktarım kuyruğu 2.0'ındır; 2.1 bunlara dokunmaz. Birleştirme sırası: önce 2.0 biter, sonra 2.1 dalı onu alır, testler yeniden çalışır ve paket oradan çıkar.
 
 **Görevler**
-- [ ] Tek istekli Kotlin istemcisi ve testleri
-- [ ] Kimliğin saklanması, eşleşme silinince temizlenmesi
-- [ ] Hızlı ayar düğmeleri
-- [ ] Widget ve bilgisayar seçimi
-- [ ] Fare ekranını doğrudan açma
-- [ ] Paket ve belgeler
+- [x] Tek istekli Kotlin istemcisi ve testleri
+- [x] Kimliğin saklanması, eşleşme silinince temizlenmesi
+- [x] Hızlı ayar düğmeleri
+- [x] Widget ve bilgisayar seçimi
+- [x] Fare ekranını doğrudan açma
+- [ ] Paket: 2.0 alındı, testler geçti, Windows kurulumu hazır; imzalı APK bekliyor
+
+**Uygulama notu:** Bütün kısayollar tek seçili bilgisayarı yönetir; telefonda **Ayarlar → Cihazlar → bilgisayar → Ana ekran kısayolları** anahtarıyla seçilir. Seçim yokken kısayola dokunmak bu ayarı açar. Sonuç araçta saatiyle, hızlı ayar düğmesinde 30 saniye görünür. Kullanıcı istediği için sürüm bu dalda 2.1.0+50 yapıldı; birleştirirken bu değer kalır (46–49, 2.0.x içindir).
 
 **Denenecekler:** testlerde yanlış parmak izi, zaman aşımı, silinmiş eşleşme. Cihazda: uygulama kapalıyken üç düğme, telefon kilitliyken, bilgisayar kapalıyken.
 
@@ -119,7 +121,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 
 - **Kapsam:** ad, sanatçı, kapak, süre ve konum; oynat/duraklat, önceki, sonraki, sarma; birden çok oynatıcıda Windows'un etkin saydığı.
 - **Kapsam dışı:** çalma listesi, arama, telefondaki müziği PC'de gösterme, bildirimdeki medya oynatıcısı.
-- **Protokol:** `media.get`, `media.control`, `media.art`, olay `media.changed`; yetenek `media.nowPlaying`.
+- **Protokol:** `media.get`, `media.control`, `media.art`; yetenek `media.nowPlaying`.
 - **Ajan (Windows):** oturum yardımcısı Windows'un medya oturumlarını (`GlobalSystemMediaTransportControlsSessionManager`) okur. Android ajanı değişmez.
 - **Kumandalar:** Genel bakış ve Ses bölümünde kart; bilgi yoksa bugünkü düğmeler.
 - **İzin ve güvenlik:** yeni izin yok; yalnız kart ekrandayken okunur, ad ve kapak günlüğe yazılmaz ve saklanmaz.
@@ -127,10 +129,11 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 - **Riskler:** Go'dan WinRT çağrısı; bazı oynatıcılar süre ya da kapak bildirmez, o alan gizlenir.
 
 **Görevler**
-- [ ] Windows medya oturumlarını okuma ve yönetme
-- [ ] Protokol, ajan ve testler
-- [ ] `rc_core` ve kart
-- [ ] Paket ve belgeler
+- [x] Windows medya oturumlarını okuma ve yönetme
+- [x] Protokol, ajan ve testler
+- [x] `rc_core` ve kart
+- [x] Belgeler
+- [x] 2.1 (2.0 ile birlikte) alındı, bütün testler geçti, sürüm 2.2.0+55, Windows kurulumu ve imzalı APK hazır
 
 **Denenecekler:** testlerde boş oturum, bilgisi eksik oynatıcı, büyük kapak. Cihazda: tarayıcı ve bir müzik uygulaması, sarma, oynatıcı değişimi.
 
@@ -145,18 +148,19 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 
 - **Kapsam:** arayan adı ve uygulaması, PC'de bildirim, **Sustur**; arama bitince bildirimin kalkması.
 - **Kapsam dışı:** bilgisayardan yanıtlama, reddetme ve konuşma, arama geçmişi.
-- **Protokol:** olaylar `call.incoming`, `call.ended`; metot `call.silence`; yetenek `call.incoming`.
-- **Telefon:** bildirim dinleyicisi arama türündeki bildirimleri ayırır. Susturma önce bildirim dinleyicisinin sisteme verdiği "arama sesini kapat" isteğiyle, olmazsa Rahatsız Etmeyin erişimi varsa zil kipiyle yapılır; arama bitince eski durum geri gelir.
-- **PC uygulaması:** var olan bildirim gösterimi, **Sustur** düğmesiyle. Windows ajanı değişmez.
+- **Protokol:** olaylar `call.incoming`, `call.ended`; metotlar `call.subscribe`, `call.silence`; yetenek `call.incoming`.
+- **Telefon:** bildirim dinleyicisi arama türündeki bildirimleri ayırır. Susturma, bildirim dinleyicisinin sisteme verdiği "arama sesini kapat" isteği ve geçici titreşim kipiyle yapılır; arama bitince eski durum geri gelir.
+- **PC uygulaması:** pencerenin üstünde şerit ve **Sustur**; pencere önde değilse Windows uyarısı (düğmesiz). Windows ajanı değişmez.
 - **İzin ve güvenlik:** ayrı ve kapalı gelen **Gelen aramaları paylaş** anahtarı; bildirim paylaşımından bağımsızdır. Arayan adı günlüğe yazılmaz, saklanmaz.
 - **Eski sürümler:** yetenek yoksa hiçbir şey değişmez. **Bluetooth:** çalışır.
 - **Riskler:** telefon uygulamaları arama bildirimini farklı kurar; susturma isteğini Samsung yok sayabilir. İkisi de ancak gerçek aramayla görülür.
 
 **Görevler**
-- [ ] Arama bildirimini ayırma ve testleri
-- [ ] Susturma ve eski duruma dönme
-- [ ] Protokol, `rc_core`, PC bildirimi
-- [ ] Ayar anahtarı, paket ve belgeler
+- [x] Arama bildirimini ayırma ve testleri
+- [x] Susturma ve eski duruma dönme
+- [x] Protokol, `rc_core`, PC bildirimi
+- [x] Ayar anahtarı ve belgeler
+- [x] 2.2 (2.0 ve 2.1 ile birlikte) alındı, bütün testler geçti, sürüm 2.3.0+60, Windows kurulumu ve imzalı APK hazır
 
 **Denenecekler:** testlerde süren görüşme (gelen sayılmaz), art arda iki arama, bağlantı kopması. Cihazda: gerçek arama ve bir uygulama araması.
 
@@ -198,7 +202,35 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 ## Cihazda denenecekler
 Sürümler bittikçe buraya eklenir.
 
-### 2.4 — telefonu kamera yapma
+**2.1.0** (hiçbiri denenmedi)
+- [ ] Araç ana ekrana eklenir; üç düğme uygulama kapalıyken çalışır, yazılar sığar (aydınlık ve karanlık).
+- [ ] Üç hızlı ayar düğmesi; telefon kilitliyken önce kilidi açtırır.
+- [ ] Fare düğmesi uygulama kapalıyken ve başka sayfa açıkken fare ekranını açar.
+- [ ] Bilgisayar kapalıyken en çok 8 saniyede "ulaşılamadı" yazar.
+- [ ] Wi-Fi yokken Bluetooth'tan kilitler.
+- [ ] Pil tasarrufu açıkken çalışır.
+- [ ] Eşleştirme silinince araç "Bilgisayar seçin" yazar.
+- [ ] Art arda "Kilitle" ve "Ses" düğmelerine dokunulunca ikisi de yapılır, uygulama çökmez.
+- [ ] Android 16'da araç kilit ekranı seçeneklerinde görünmez.
+
+**2.2.0**
+Bilgisayarda, denemenin kendi sessiz oynatıcısıyla 2026-12-23'te denendi: ad, sanatçı, süre, kapak, duraklatma, sarma ve oynatma.
+- [ ] Tarayıcıda video ya da müzik açıkken kart telefonda ad ve kapakla görünüyor; parça değişince 2 saniye içinde yenileniyor.
+- [ ] Çubuğu sürükleyince bilgisayarda doğru yere gidiyor, geri sıçramıyor.
+- [ ] İki oynatıcı açıkken kart Windows'un etkin saydığını gösteriyor.
+- [ ] Bluetooth'ta kart kapaksız çalışıyor.
+- [ ] Hiçbir şey çalmazken eski medya düğmeleri duruyor.
+
+**2.3.0** (hiçbiri denenmedi)
+- [ ] Gerçek arama 2 saniye içinde PC'de görünür; telefonda yanıtlanınca, reddedilince ve arayan kapatınca kalkar.
+- [ ] **Sustur** zili kapatır; arama bitince telefonun zil ayarı eskisi gibidir (normal, titreşim, sessiz ve Rahatsız Etmeyin ile).
+- [ ] WhatsApp araması görünür ve susturulur.
+- [ ] Süren görüşme ve giden arama PC'de çıkmaz; görüşme sırasında gelen ikinci arama çıkar.
+- [ ] Pencere gizliyken Windows uyarısı çıkar, arama bitince kalkar; ad Bildirim Merkezi'nde kalıyor mu bakılır.
+- [ ] Bluetooth bağlantısında çalışır.
+- [ ] **Gelen aramaları paylaş** kapalıyken hiçbir arama gitmez.
+
+**2.4.0 ve 2.4.1** (hiçbiri denenmedi)
 - [ ] Telefonda **Kamerayı başlat**: bildirim ve Android'in kamera göstergesi görünür, bilgisayarda görüntü gelir.
 - [ ] Ön/arka kamera, 720p/1080p ve döndürme; telefonu yan çevirince görüntü düzgün kalır.
 - [ ] 10 dakika kesintisiz görüntü, en az 24 kare; gecikme, ısınma ve pil.

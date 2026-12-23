@@ -1,0 +1,10 @@
+{
+  "description": "arama bitti ya da yanıtlandı",
+  "kind": "event",
+  "message": {
+    "event": "call.ended",
+    "data": {
+      "id": "6f1c2b0e-4a57-4c1e-9a53-0d6c1f0a7b11"
+    }
+  }
+}

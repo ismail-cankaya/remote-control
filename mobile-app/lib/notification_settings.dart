@@ -21,7 +21,7 @@ final notificationAppsProvider =
       return [...apps]..sort((a, b) => compareTurkish(a.label, b.label));
     }, retry: (_, _) => null);
 
-/// Erişim ayarlarındaki bildirim satırları: anahtar; açıksa eksik Android izni ve uygulama
+/// Erişim ayarlarındaki bildirim satırları: bildirim ve gelen arama anahtarları; açıksa eksik Android izni ve uygulama
 /// başına seçim.
 class NotificationShareRows extends ConsumerWidget {
   const NotificationShareRows({super.key});
@@ -51,7 +51,23 @@ class NotificationShareRows extends ConsumerWidget {
                   container.invalidate(notificationSettingsProvider);
                 },
         ),
-        if (on && !s!.access)
+        SwitchRow(
+          title: l10n.callShare,
+          subtitle: l10n.callShareHint,
+          value: s?.calls ?? false,
+          onChanged: s == null
+              ? null
+              : (v) async {
+                  final container = ProviderScope.containerOf(context);
+                  await saveSetting(
+                    context,
+                    () =>
+                        container.read(agentControlProvider).setCallSharing(v),
+                  );
+                  container.invalidate(notificationSettingsProvider);
+                },
+        ),
+        if (s != null && (on || s.calls) && !s.access)
           SettingRow(
             leading: const IconTileBox(Icons.warning_amber, active: false),
             title: l10n.notificationAccessNeeded,

@@ -163,6 +163,52 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Ana ekran kısayolları (ADR-0058) -->
+        <service
+            android:name=".shortcuts.ShortcutService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <service
+            android:name=".shortcuts.LockTile"
+            android:exported="true"
+            android:icon="@drawable/ic_shortcut_lock"
+            android:label="@string/tile_lock"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".shortcuts.MuteTile"
+            android:exported="true"
+            android:icon="@drawable/ic_shortcut_mute"
+            android:label="@string/tile_mute"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".shortcuts.MouseTile"
+            android:exported="true"
+            android:icon="@drawable/ic_shortcut_mouse"
+            android:label="@string/tile_mouse"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".shortcuts.ShortcutWidget"
+            android:exported="false"
+            android:label="@string/shortcut_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/shortcut_widget" />
+        </receiver>
         <receiver
             android:name=".agent.BootReceiver"
             android:exported="true">

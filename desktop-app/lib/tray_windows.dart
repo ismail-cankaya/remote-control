@@ -43,6 +43,10 @@ class WindowsTray implements DesktopTray {
   });
 
   @override
+  Future<void> clear(String tag) =>
+      _channel.invokeMethod<void>('clear', {'tag': tag});
+
+  @override
   Future<bool> autoStart() async =>
       await _channel.invokeMethod<bool>('autoStart') ?? false;
 

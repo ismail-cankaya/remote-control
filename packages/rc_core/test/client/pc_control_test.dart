@@ -215,6 +215,40 @@ void main() {
     expect(() => pc.setVolume(101), throwsArgumentError);
   });
 
+  test('çalan medya', () async {
+    responses['media.get'] = (_) => {'active': false, 'positionMs': 0};
+    expect((await pc.nowPlaying()).active, isFalse);
+    responses['media.get'] = (_) => {
+      'active': true,
+      'title': 'Şarkı',
+      'status': 'yeni',
+      'positionMs': 1500,
+      'durationMs': 9000,
+      'controls': {'seek': true},
+      'art': 'k1',
+    };
+    final m = await pc.nowPlaying();
+    expect((m.title, m.artist, m.art), ('Şarkı', '', 'k1'));
+    expect(m.status, MediaStatus.stopped); // tanınmayan durum
+    expect(m.position, const Duration(milliseconds: 1500));
+    expect((m.controls.seek, m.controls.next), (true, false));
+    responses['media.control'] = (_) => <String, Object?>{};
+    await pc.controlMedia(MediaAction.next);
+    expect(requests.last.params, {'action': 'next'});
+    await pc.controlMedia(
+      MediaAction.seek,
+      position: const Duration(seconds: 3),
+    );
+    expect(requests.last.params, {'action': 'seek', 'positionMs': 3000});
+    responses['media.art'] = (_) => {'id': 'k1', 'data': 'AQI='};
+    expect(await pc.mediaArt('k1'), [1, 2]);
+    responses['media.art'] = (_) => {'id': 'k1', 'data': '?'};
+    await expectLater(
+      pc.mediaArt('k1'),
+      throwsA(isA<RcProtocolMismatchException>()),
+    );
+  });
+
   test('yanlış tipli yanıt RcProtocolMismatchException', () async {
     responses['device.capabilities'] = (_) => {'capabilities': 'evet'};
     await expectLater(

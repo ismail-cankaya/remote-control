@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -319,14 +320,18 @@ void main() {
     await open(t, 'Yerel Disk (C:)');
     expect(find.byTooltip('Yeni klasör'), findsNothing);
     expect(find.byTooltip('Yükle'), findsNothing);
-    // Klasörde menü yok; dosyada yalnız "İndir".
-    expect(
+    // Klasörde yalnız "Klasörü indir", dosyada yalnız "İndir".
+    await t.tap(
       find.descendant(
         of: find.widgetWithText(ListTile, 'Users'),
         matching: find.byIcon(Icons.more_vert),
       ),
-      findsNothing,
     );
+    await settle(t);
+    expect(find.text('Klasörü indir'), findsOneWidget);
+    expect(find.text('Sil'), findsNothing);
+    await t.tapAt(Offset.zero);
+    await settle(t);
     await t.tap(
       find.descendant(
         of: find.widgetWithText(ListTile, 'a.txt'),
@@ -386,6 +391,118 @@ void main() {
     await t.tap(find.text('Üzerine yaz'));
     await settle(t);
     expect(gw.handles.last.overwrite, isTrue);
+  });
+
+  FakeAgentSession searchable(FsSearchResult r) =>
+      FakeAgentSession()..onSearch = (_) async => r;
+  FsEntry hit(String path, {bool dir = false}) => FsEntry(
+    name: path.substring(path.lastIndexOf(r'\') + 1),
+    type: dir ? FsEntryType.dir : FsEntryType.file,
+    size: dir ? 0 : 10,
+    modified: DateTime.utc(2026),
+    hidden: false,
+    readOnly: false,
+    path: path,
+  );
+  Future<void> search(WidgetTester t, String q) async {
+    await t.enterText(find.byType(TextField), q);
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await settle(t);
+  }
+
+  testWidgets('arama: açık klasörde arar, sonuçtaki klasöre gider', (t) async {
+    final s = await openFiles(
+      t,
+      session: searchable(
+        FsSearchResult([hit(r'C:\Users\ali', dir: true)], truncated: true),
+      ),
+    );
+    await open(t, 'Yerel Disk (C:)');
+    await t.tap(find.byTooltip('Ara'));
+    await settle(t);
+    await search(t, ' * ');
+    expect(s.calls.where((c) => c.startsWith('search')), isEmpty);
+    await search(t, 'ali');
+    expect(s.calls, contains(r'search:ali:C:\:false'));
+    expect(find.textContaining('Arama sınıra ulaştı'), findsOneWidget);
+    await t.tap(find.widgetWithText(ListTile, 'ali'));
+    await settle(t);
+    expect(find.byType(FileSearchPage), findsNothing);
+    expect(s.calls.last, r'list:C:\Users\ali:false');
+  });
+
+  testWidgets('arama: köklerde bütün bilgisayar; indirme ve klasörünü aç', (
+    t,
+  ) async {
+    final gw = FakeTransferGateway();
+    final s = await openFiles(
+      t,
+      transfers: gw,
+      session: searchable(
+        FsSearchResult([hit(r'C:\Users\Büyük\1.bin')], truncated: false),
+      ),
+    );
+    await t.tap(find.byTooltip('Ara'));
+    await settle(t);
+    await search(t, '1');
+    expect(s.calls, contains('search:1:null:false'));
+    await itemMenu(t, '1.bin', 'İndir');
+    expect(gw.handles.single.remotePath, r'C:\Users\Büyük\1.bin');
+    await itemMenu(t, '1.bin', 'Klasörünü aç');
+    expect(s.calls.last, r'list:C:\Users\Büyük:false');
+  });
+
+  testWidgets('arama: geç gelen eski yanıt yenisinin yerine geçmez', (t) async {
+    final slow = Completer<FsSearchResult>();
+    final s = FakeAgentSession()
+      ..onSearch = (q) => q == 'eski'
+          ? slow.future
+          : Future.value(
+              FsSearchResult([hit(r'C:\yeni.txt')], truncated: false),
+            );
+    await openFiles(t, session: s);
+    await t.tap(find.byTooltip('Ara'));
+    await settle(t);
+    // Süren aramanın çubuğu durmaz: settle beklenmez.
+    await t.enterText(find.byType(TextField), 'eski');
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await t.pump();
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await search(t, 'yeni');
+    slow.complete(FsSearchResult([hit(r'C:\eski.txt')], truncated: false));
+    await settle(t);
+    expect(find.text('yeni.txt'), findsOneWidget);
+    expect(find.text('eski.txt'), findsNothing);
+  });
+
+  testWidgets('fs.search bildirmeyen ajanda arama yok, klasör indirme var', (
+    t,
+  ) async {
+    final gw = FakeTransferGateway();
+    await openFiles(
+      t,
+      transfers: gw,
+      session: FakeAgentSession(capabilities: caps(except: {Cap.fsSearch}))
+        ..tree[r'C:\']!.add(fsDir('Yeni'))
+        ..tree[r'C:\Yeni'] = [fsFile('1.bin')],
+    );
+    expect(find.byTooltip('Ara'), findsNothing);
+    await open(t, 'Yerel Disk (C:)');
+    await itemMenu(t, 'Yeni', 'Klasörü indir');
+    expect(gw.handles.single.remotePath, r'C:\Yeni\1.bin');
+    await t.tap(find.byTooltip('Aktarımlar'));
+    await settle(t);
+    expect(find.textContaining('0 / 1 dosya'), findsOneWidget);
+
+    // Listesi kesik gelen klasör eksik inmez.
+    await t.tapAt(Offset.zero);
+    await settle(t);
+    await open(t, 'Users');
+    await itemMenu(t, 'Büyük', 'Klasörü indir');
+    expect(gw.handles, hasLength(1));
+    await t.tap(find.byTooltip('Aktarımlar'));
+    await settle(t);
+    expect(find.textContaining('hiçbir şey indirilmedi'), findsOneWidget);
   });
 
   testWidgets('files tab hidden without fs.read', (t) async {

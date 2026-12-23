@@ -33,6 +33,9 @@ class Tray {
   bool Notify(const std::wstring& title, const std::wstring& body,
               const std::string& tag);
 
+  // Görünen son uyarı bu etiketinse kaldırır (biten arama); sonrakine dokunmaz.
+  void ClearNotification(const std::string& tag);
+
   HWND window() const { return window_; }
 
  private:

@@ -1,5 +1,7 @@
 package io.rcontrol.agent
 
+import io.rcontrol.agent.calls.CallHub
+import io.rcontrol.agent.calls.CallRouter
 import io.rcontrol.agent.camera.CameraManager
 import io.rcontrol.agent.camera.CameraPort
 import io.rcontrol.agent.camera.CameraRouter
@@ -48,7 +50,7 @@ import kotlin.time.Duration.Companion.hours
  * ve yönetim API'si. Android servisi ve JVM test ajanı aynı kurulumu kullanır; platforma özgü
  * olan yalnız [platform], [key], kökler, [activity] ve ekran yayını ([screen], [gestures],
  * [screenSettings]; [screen] null ise `screen.*` desteklenmez) ve
- * [notifications] (null ise `notification.*` desteklenmez) ve
+ * [notifications] (null ise `notification.*` desteklenmez), [calls] (null ise `call.*` desteklenmez) ve
  * [camera] (null ise `camera.*` desteklenmez)'dir. Veriler [dataDir]'dedir
  * (`paired.json`, `uploads.json`) ve [dataDir] dosya işlemlerine her zaman yasaktır.
  */
@@ -70,6 +72,7 @@ class AgentCore(
     private val notifications: NotificationHub? = null,
     /** Bluetooth dinleyicisi için yerel ikinci kapı (ADR-0042). */
     bluetooth: Boolean = false,
+    private val calls: CallHub? = null,
     camera: CameraPort? = null,
 ) {
     init {
@@ -99,11 +102,16 @@ class AgentCore(
         NotificationRouter(
             notifications,
             platform::permissions,
-            ScreenRouter(screens, CameraRouter(this.camera, FsRouter(fs, { platform.permissions().allFiles }))),
+            CallRouter(
+                calls,
+                platform::permissions,
+                ScreenRouter(screens, CameraRouter(this.camera, FsRouter(fs, { platform.permissions().allFiles }))),
+            ),
         ),
         screen = screen != null,
         notify = notifications != null,
         clientName = ::clientName,
+        calls = calls != null,
         camera = this.camera,
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
@@ -135,6 +143,7 @@ class AgentCore(
     suspend fun start(): Int {
         store.addRevokeListener { id ->
             notifications?.unsubscribeClient(id)
+            calls?.unsubscribeClient(id)
             server.closeClient(id)
             this.camera?.let { c -> screenScope.launch { c.clientRevoked(id) } }
         }
@@ -158,6 +167,7 @@ class AgentCore(
         camera?.disable()
         screenScope.coroutineContext.cancelChildren()
         notifications?.unsubscribeAll()
+        calls?.unsubscribeAll()
         runCatching { session.cancel() }
         server.stop()
     }

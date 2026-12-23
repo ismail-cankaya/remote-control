@@ -50,6 +50,8 @@ class AppPrefs {
     this.pinnedApps = const {},
     this.shortcuts = const {},
     this.mirrorDevices = const {},
+    this.callDevices = const {},
+    this.callsOff = const {},
     this.clipboardImages = const {},
     this.clipboardOff = const {},
     this.hideNotificationContent = false,
@@ -94,6 +96,13 @@ class AppPrefs {
 
   /// Bildirimleri bu PC'de gösterilen telefonlar (deviceId; ADR-0039).
   final Set<String> mirrorDevices;
+
+  /// Gelen aramalarını paylaşan telefonlar (deviceId; ADR-0060). Telefondan öğrenilir: bağlantı
+  /// arka planda da bunlar için açık tutulur.
+  final Set<String> callDevices;
+
+  /// Aramaları bu PC'de gösterilmeyen telefonlar (deviceId). Varsayılan: telefon paylaşıyorsa gösterilir.
+  final Set<String> callsOff;
 
   /// Pano görselleri de eşitlenen cihazlar (ADR-0053); başta kapalı.
   final Set<String> clipboardImages;
@@ -150,6 +159,8 @@ class AppPrefs {
     Map<String, List<String>>? pinnedApps,
     Map<String, List<ShortcutPage>>? shortcuts,
     Set<String>? mirrorDevices,
+    Set<String>? callDevices,
+    Set<String>? callsOff,
     Set<String>? clipboardImages,
     Set<String>? clipboardOff,
     bool? hideNotificationContent,
@@ -183,6 +194,8 @@ class AppPrefs {
     pinnedApps: pinnedApps ?? this.pinnedApps,
     shortcuts: shortcuts ?? this.shortcuts,
     mirrorDevices: mirrorDevices ?? this.mirrorDevices,
+    callDevices: callDevices ?? this.callDevices,
+    callsOff: callsOff ?? this.callsOff,
     clipboardImages: clipboardImages ?? this.clipboardImages,
     clipboardOff: clipboardOff ?? this.clipboardOff,
     hideNotificationContent:
@@ -224,6 +237,8 @@ class AppPrefs {
         e.key: [for (final p in e.value) p.toJson()],
     },
     'mirrorDevices': mirrorDevices.toList(),
+    'callDevices': callDevices.toList(),
+    'callsOff': callsOff.toList(),
     'clipboardImages': clipboardImages.toList(),
     'clipboardOff': clipboardOff.toList(),
     'hideNotificationContent': hideNotificationContent,
@@ -295,6 +310,14 @@ class AppPrefs {
       },
       mirrorDevices: {
         if (json['mirrorDevices'] case final List<Object?> l)
+          ...l.whereType<String>(),
+      },
+      callDevices: {
+        if (json['callDevices'] case final List<Object?> l)
+          ...l.whereType<String>(),
+      },
+      callsOff: {
+        if (json['callsOff'] case final List<Object?> l)
           ...l.whereType<String>(),
       },
       clipboardOff: {

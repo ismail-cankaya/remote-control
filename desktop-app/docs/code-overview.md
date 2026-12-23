@@ -50,7 +50,7 @@
 - **Kapatma:** simge açıkken `WM_CLOSE` tam ekranı bitirip pencereyi gizler ve Dart'a `hidden` der (izlenen ekran yayını durur); simge yokken uygulama biter. Kurulum programının kapatma isteği (`WM_ENDSESSION` + `ENDSESSION_CLOSEAPP`) uygulamayı bitirir.
 - **Tek uygulama:** `ClaimSingleInstance` — ikinci kez açılan uygulama var olanın penceresini öne getirip çıkar; `--quit` (kaldırma programı) var olanı kapatır.
 - **Windows açılınca başlat:** `HKCU\…\Run\RemoteControl` = `"<exe>" --hidden`. Gizli açılışta pencere, yansıtma kapalıysa ya da Dart 30 sn içinde simgeyi açmazsa görünür.
-- `rc/tray` kanalı: `setActive {on}`, `notify {title, body, tag}`, `autoStart`, `setAutoStart {on}`; Dart'a `clicked` (etiket: telefonun `deviceId`'si) ve `hidden`. Test: `tray_test` hedefi (`canli` argümanı görev çubuğunu kullanır).
+- `rc/tray` kanalı: `setActive {on}`, `notify {title, body, tag}`, `clear {tag}` (gösterilen uyarı bu etiketinse kaldırır, 2.3.0), `autoStart`, `setAutoStart {on}`; Dart'a `clicked` (etiket: telefonun `deviceId`'si) ve `hidden`. Test: `tray_test` hedefi (`canli` argümanı görev çubuğunu kullanır).
 - Test hedefi `clipboard_test` (`canli` argümanı panoyu değiştirir). Bulutta MinGW ile derlendi ve Wine'da geçti; `flutter build windows` ile derleme ve gerçek Windows **denenmedi**.
 
 ### Sanal kamera (`windows/virtual_camera/`, `runner/virtual_camera.{h,cpp}`, `lib/virtual_camera_windows.dart`, 2.4, ADR-0061)
@@ -101,4 +101,6 @@
 | 2026-12-23 | 1.12.0 | Panodaki görseli okuma |
 | 2026-12-23 | 1.14.0 | Otomasyon yönetim kanalı |
 | 2026-12-23 | 1.15.2 | `rc/bttunnel`: eşli telefona RFCOMM köprüsü (`runner/bluetooth_tunnel.cpp`) |
+| 2026-12-23 | 2.0.0 | `WindowsDownloadSink.createFolder` / `finishInFolder`: klasör indirme; silinen hedef klasör yeniden oluşturulmaz |
+| 2026-12-23 | 2.3.0 | `rc/tray` `clear`: biten aramanın uyarısı kalkar |
 | 2026-12-23 | 2.4 | Sanal kamera: `rc_camera.dll`, `rc/virtual_camera` kanalı |

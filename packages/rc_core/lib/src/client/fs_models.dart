@@ -130,7 +130,7 @@ class FsEntry {
   final bool hidden;
   final bool readOnly;
 
-  /// Yalnız `fs.stat` yanıtında: ajanın çözdüğü tam yol.
+  /// Yalnız `fs.stat` ve `fs.search` yanıtında: ajanın çözdüğü tam yol.
   final String? path;
 
   bool get isLink => type == FsEntryType.link;
@@ -159,6 +159,29 @@ class FsListing {
   final List<FsEntry> entries;
 
   /// Klasörde 10 000'den fazla girdi var; liste kesildi.
+  final bool truncated;
+}
+
+/// `fs.search` sonucu; her girdinin [FsEntry.path]'i doludur.
+class FsSearchResult {
+  const FsSearchResult(this.entries, {required this.truncated});
+
+  factory FsSearchResult.fromJson(Object? json) {
+    final m = asObject(json, 'fs.search');
+    final list = m['entries'];
+    if (list is! List) {
+      throw const RcProtocolMismatchException('entries liste değil');
+    }
+    final entries = [for (final e in list) FsEntry.fromJson(e)];
+    if (entries.any((e) => e.path == null)) {
+      throw const RcProtocolMismatchException('path alanı yok');
+    }
+    return FsSearchResult(entries, truncated: _req<bool>(m, 'truncated'));
+  }
+
+  final List<FsEntry> entries;
+
+  /// Sonuç ya da süre sınırı doldu; başka eşleşme olabilir.
   final bool truncated;
 }
 

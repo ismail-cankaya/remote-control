@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	"golang.org/x/sys/windows"
 )
@@ -14,11 +15,13 @@ const volumeNameDOS = 0 // GetFinalPathNameByHandle: sürücü harfli (\\?\C:\�
 
 // FS, sınırları çözülmüş dosya sistemi görünümüdür.
 type FS struct {
-	forbidden []string
-	readOnly  []string
-	allowed   []string
-	max       int
-	profile   func() (string, bool)
+	forbidden  []string
+	readOnly   []string
+	allowed    []string
+	max        int
+	maxHits    int
+	searchTime time.Duration
+	profile    func() (string, bool)
 }
 
 // New kökleri temizler ve (varsa) bağlarını çözer.
@@ -26,6 +29,12 @@ func New(o Options) *FS {
 	f := &FS{max: o.MaxEntries, profile: o.ProfileDir}
 	if f.max <= 0 {
 		f.max = 10000
+	}
+	if f.maxHits = o.MaxHits; f.maxHits <= 0 {
+		f.maxHits = defaultMaxHits
+	}
+	if f.searchTime = o.SearchTime; f.searchTime == 0 {
+		f.searchTime = defaultSearchTime
 	}
 	f.forbidden = resolveRoots(o.Forbidden)
 	f.readOnly = resolveRoots(o.ReadOnly)

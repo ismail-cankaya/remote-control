@@ -118,7 +118,8 @@ final deviceSections = <SectionDef>[
     id: DeviceSection.notifications,
     icon: Icons.notifications_outlined,
     label: (l) => l.sectionNotifications,
-    caps: const [Cap.notificationRead],
+    // Yalnız aramaları paylaşan telefonda da açıktır (ADR-0060).
+    caps: const [Cap.notificationRead, Cap.callIncoming],
     platforms: const {'android'},
     pcOnly: true,
   ),

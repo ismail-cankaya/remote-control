@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import io.rcontrol.agent.calls.CallNotice
 import io.rcontrol.agent.notify.ActionFailure
 import io.rcontrol.agent.notify.NotificationHub
 import io.rcontrol.agent.notify.NotificationPort
@@ -37,14 +38,19 @@ class RcNotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         instance = this
         PhoneNotifications.hub(this).refresh()
+        PhoneCalls.hub(this).refresh()
         PermissionWatcher.notifyChanged()
     }
 
     override fun onListenerDisconnected() {
         if (instance === this) instance = null
         PhoneNotifications.hub(this).refresh() // liste boşalır
+        PhoneCalls.hub(this).refresh()
         PermissionWatcher.notifyChanged()
     }
+
+    /** Rahatsız Etmeyin bitti: arama sırasında başladıysa bekletilen zil kipi şimdi geri gelir. */
+    override fun onInterruptionFilterChanged(interruptionFilter: Int) = PhoneCalls.hub(this).refresh()
 
     override fun onDestroy() {
         if (instance === this) instance = null
@@ -52,6 +58,10 @@ class RcNotificationListener : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification, rankingMap: RankingMap) {
+        if (AgentPrefs(this).callSharing) {
+            val calls = PhoneCalls.hub(this)
+            readCall(sbn, rankingMap)?.let(calls::posted) ?: calls.removed(sbn.key)
+        }
         // Paylaşım kapalıyken bildirim okunmaz bile.
         if (!AgentPrefs(this).notificationSharing) return
         val hub = PhoneNotifications.hub(this)
@@ -60,12 +70,21 @@ class RcNotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         PhoneNotifications.hub(this).removed(sbn.key)
+        PhoneCalls.hub(this).removed(sbn.key)
     }
 
     internal fun active(): List<PhoneNotification> {
         val ranking = currentRanking ?: return emptyList()
         return activeNotifications.orEmpty().mapNotNull { read(it, ranking) }
     }
+
+    internal fun activeCalls(): List<CallNotice> {
+        val ranking = currentRanking ?: return emptyList()
+        return activeNotifications.orEmpty().mapNotNull { readCall(it, ranking) }
+    }
+
+    private fun readCall(sbn: StatusBarNotification, map: RankingMap): CallNotice? =
+        runCatching { PhoneCalls.read(this, sbn, Ranking().takeIf { map.getRanking(sbn.key, it) }) }.getOrNull()
 
     /** Uygulamanın bozuk ya da açılamayan ek verisi (BadParcelableException) yalnız onu atlatır. */
     private fun read(sbn: StatusBarNotification, map: RankingMap): PhoneNotification? =

@@ -26,6 +26,8 @@ class FakeAgent implements AgentControl {
   Future<NotificationShareSettings> setNotificationSharing(bool on) async =>
       NotificationShareSettings(enabled: on, access: false);
   @override
+  Future<void> setCallSharing(bool on) async {}
+  @override
   Future<void> setNotificationActions(bool on) async {}
   @override
   Future<List<NotificationApp>> notificationApps() async => const [];

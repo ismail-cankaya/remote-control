@@ -39,6 +39,8 @@ class DeviceRouter(
     private val notify: Boolean = false,
     /** Günlükteki kumanda adı. */
     private val clientName: (ConnectionContext) -> String = { it.clientId ?: "?" },
+    /** Gelen arama kurulu mu (`call.incoming` yeteneği). */
+    private val calls: Boolean = false,
     /** Telefon kamerası (`camera.stream` yeteneği); null: desteklenmez. */
     private val camera: CameraManager? = null,
 ) : Router {
@@ -129,7 +131,7 @@ class DeviceRouter(
     }
 
     private fun capabilitiesFor(c: ConnectionContext) = capabilitiesResult(
-        platform.permissions(), screen, notify, c.bluetooth, camera?.capability(c) ?: CAP_UNSUPPORTED,
+        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED,
     )
 
     /** İzin ve kamera değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */

@@ -15,6 +15,9 @@ abstract class DesktopTray {
     required String tag,
   });
 
+  /// Son uyarı [tag]'inse kaldırır (ör. biten arama).
+  Future<void> clear(String tag);
+
   Stream<String> get clicks;
 
   /// Pencere kapatılıp saat yanına indi.

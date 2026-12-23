@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'app_models.dart';
+import 'call_models.dart';
 import 'clipboard_models.dart';
 import 'connection.dart';
 import 'errors.dart';
@@ -119,6 +120,26 @@ class PcControl {
 
   Future<void> mediaKey(MediaKey key) =>
       _call('audio.mediaKey', {'key': key.name});
+
+  /// Bilgisayarda çalan medya (§5.7d).
+  Future<NowPlaying> nowPlaying() async =>
+      NowPlaying.fromJson(await _call('media.get'));
+
+  /// [position] yalnız [MediaAction.seek] ile verilir.
+  Future<void> controlMedia(MediaAction action, {Duration? position}) => _call(
+    'media.control',
+    {'action': action.name, 'positionMs': ?position?.inMilliseconds},
+  );
+
+  /// Kapağın JPEG baytları; [id] `NowPlaying.art`.
+  Future<Uint8List> mediaArt(String id) async {
+    final data = asObject(await _call('media.art', {'id': id}), 'media.art');
+    try {
+      return base64Decode(data['data']! as String);
+    } catch (_) {
+      throw const RcProtocolMismatchException('kapak base64 değil');
+    }
+  }
 
   /// Tuş bileşimini basıp bırakır: 1–4 farklı W3C tuş kodu (`ControlLeft`, `KeyC`).
   Future<void> sendKeys(List<String> codes) =>
@@ -315,6 +336,20 @@ class PcControl {
     'label': a.label,
     'text': ?text,
   });
+
+  /// Telefonun arama olayları; yalnız [subscribeCalls] sonrası gelir.
+  Stream<CallEvent> get callEvents => _c.events
+      .map((e) => parseCallEvent(e.event, e.data))
+      .where((e) => e != null)
+      .cast<CallEvent>();
+
+  /// Arama olaylarını açar ya da kapatır; o an çalan aramaları döner (Android).
+  Future<List<PhoneCall>> subscribeCalls(bool on) async =>
+      PhoneCall.listFromJson(await _call('call.subscribe', {'on': on}));
+
+  /// Çalan zili susturur. Arama bittiyse `conflict` (`reason: ended`), telefon izin vermediyse
+  /// `unavailable` (`not_silenced`).
+  Future<void> silenceCall(String id) => _call('call.silence', {'id': id});
 
   /// Bildirimi açık olan uygulamaların simgeleri; en çok [maxIconIds].
   Future<Map<String, Uint8List?>> notificationIcons(

@@ -23,6 +23,7 @@ import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.agent.PermissionWatcher
+import io.rcontrol.mobile.agent.PhoneCalls
 import io.rcontrol.mobile.agent.PhoneNotifications
 import io.rcontrol.mobile.agent.RcNotificationListener
 import kotlinx.coroutines.CoroutineScope
@@ -47,7 +48,8 @@ import kotlinx.serialization.json.jsonPrimitive
  *   iptal dosyadan, eşleştirme `unavailable`. Hata → `PlatformException(code, message, data)`.
  * - `agent.status` → `{running, port, connections}`, `agent.setEnabled {enabled}`,
  *   `agent.permissions` → beş izin `granted|denied`, `agent.openPermission {name}`.
- * - `agent.notificationSettings` → `{enabled, access}`, `agent.setNotificationSharing {enabled}`,
+ * - `agent.notificationSettings` → `{enabled, actions, calls, access}`, `agent.setNotificationSharing {enabled}`,
+ *   `agent.setCallSharing {enabled}` (gelen aramalar),
  *   `agent.notificationApps` → `[{package, label, muted}]`, `agent.setNotificationMuted {package, muted}`.
  * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
@@ -159,6 +161,14 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 PhoneNotifications.hub(ctx).refresh() // düğmeler açık bildirimlerde görünür/kaybolur
                 result.success(notificationSettingsJson())
             }
+            "agent.setCallSharing" -> {
+                val on = call.argument<Boolean>("enabled") ?: return result.error("invalid_params", "enabled gerekli", null)
+                AgentPrefs(ctx).callSharing = on
+                if (on) RcNotificationListener.ensureBound(ctx)
+                PhoneCalls.hub(ctx).refresh() // kapanınca süren arama biter, zil geri gelir
+                PermissionWatcher.notifyChanged()
+                result.success(notificationSettingsJson())
+            }
             "agent.notificationApps" -> scope.launch {
                 val apps = withContext(Dispatchers.IO) { PhoneNotifications.apps(ctx) }
                 result.success(JsonArray(apps.map {
@@ -175,6 +185,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 if (pkg.isNullOrEmpty() || muted == null) return result.error("invalid_params", "package ve muted gerekli", null)
                 AgentPrefs(ctx).muteNotifications(pkg, muted)
                 PhoneNotifications.hub(ctx).refresh()
+                PhoneCalls.hub(ctx).refresh() // kapatılan uygulamanın çalan araması da biter
                 result.success(null)
             }
             "network.metered" ->
@@ -220,6 +231,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
     private fun notificationSettingsJson() = buildJsonObject {
         put("enabled", JsonPrimitive(AgentPrefs(ctx).notificationSharing))
         put("actions", JsonPrimitive(AgentPrefs(ctx).notificationActions))
+        put("calls", JsonPrimitive(AgentPrefs(ctx).callSharing))
         put("access", JsonPrimitive(RcNotificationListener.accessGranted(ctx)))
     }.toString()
 

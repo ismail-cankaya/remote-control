@@ -156,6 +156,7 @@ const allCaps = [
   Cap.audioVolume,
   Cap.audioMedia,
   Cap.fsRead,
+  Cap.fsSearch,
   Cap.fsWrite,
   Cap.fsRecycle,
 ];
@@ -326,6 +327,9 @@ class FakeTray implements DesktopTray {
     required String body,
     required String tag,
   }) async => shown.add((title, body, tag));
+  final cleared = <String>[];
+  @override
+  Future<void> clear(String tag) async => cleared.add(tag);
   @override
   Stream<String> get clicks => clicks_.stream;
   final hidden_ = StreamController<void>.broadcast();
@@ -343,6 +347,17 @@ Capabilities withNotifications(
   CapabilityState s = CapabilityState.available,
 ]) => Capabilities(
   states: {...c.states, Cap.notificationRead: s},
+  sessionActive: c.sessionActive,
+  user: c.user,
+  permissions: c.permissions,
+);
+
+/// Gelen aramaları paylaşan telefon.
+Capabilities withCalls(
+  Capabilities c, [
+  CapabilityState s = CapabilityState.available,
+]) => Capabilities(
+  states: {...c.states, Cap.callIncoming: s},
   sessionActive: c.sessionActive,
   user: c.user,
   permissions: c.permissions,
@@ -467,6 +482,29 @@ class FakeAgentSession implements AgentSession {
   void unpost(String key) {
     phoneNotifications = [...phoneNotifications.where((x) => x.key != key)];
     notificationEvents_.add(NotificationRemoved(key));
+  }
+
+  // Gelen arama
+  var phoneCalls = <PhoneCall>[];
+  final callEvents_ = StreamController<CallEvent>.broadcast();
+  Object? callError;
+
+  /// Verilirse `subscribeCalls` yanıtı bu tamamlanana kadar bekler.
+  Completer<void>? callsGate;
+  @override
+  Stream<CallEvent> get callEvents => callEvents_.stream;
+  @override
+  Future<List<PhoneCall>> subscribeCalls(bool on) async {
+    calls.add('calls:$on');
+    final now = phoneCalls;
+    await callsGate?.future;
+    return on ? now : const [];
+  }
+
+  @override
+  Future<void> silenceCall(String id) async {
+    calls.add('silence:$id');
+    if (callError case final e?) throw e;
   }
 
   @override
@@ -679,6 +717,20 @@ class FakeAgentSession implements AgentSession {
     ], truncated: truncated.contains(path));
   }
 
+  /// Sorguya göre arama yanıtı; [Completer] ile geciktirilebilir.
+  Future<FsSearchResult> Function(String query)? onSearch;
+
+  @override
+  Future<FsSearchResult> fsSearch(
+    String query, {
+    String? path,
+    bool showHidden = false,
+  }) {
+    calls.add('search:$query:$path:$showHidden');
+    return onSearch?.call(query) ??
+        Future.value(const FsSearchResult([], truncated: false));
+  }
+
   @override
   Future<void> fsMkdir(String path) async {
     await _act('mkdir:$path');
@@ -831,6 +883,21 @@ class FakeAgentSession implements AgentSession {
 
   @override
   Future<void> mediaKey(MediaKey key) => _act('media:${key.name}');
+  NowPlaying media = const NowPlaying(active: false);
+  Object? mediaError;
+  Uint8List? art;
+  @override
+  Future<NowPlaying> nowPlaying() async =>
+      mediaError == null ? media : throw mediaError!;
+  @override
+  Future<void> controlMedia(MediaAction action, {Duration? position}) =>
+      _act('control:${action.name}:${position?.inSeconds}');
+  @override
+  Future<Uint8List> mediaArt(String id) async {
+    calls.add('art:$id');
+    return art ?? (throw const RcRemoteException('not_found', 'yok'));
+  }
+
   @override
   Future<void> sendKeys(List<String> codes) => _act('keys:${codes.join('+')}');
   final inputs = <Map<String, Object?>>[];
@@ -1448,6 +1515,24 @@ class FakeDownloadSink implements DownloadSink {
   Future<String> finish(File partial, String fileName) async {
     finished.add((partial, fileName));
     return 'İndirilenler/$fileName';
+  }
+
+  /// Klasöre kaydedilenler: `Klasör/alt/ad`.
+  final inFolder = <String>[];
+  Object? finishError;
+
+  @override
+  Future<String> createFolder(String name) async => 'İndirilenler/$name';
+
+  @override
+  Future<void> finishInFolder(
+    File partial,
+    String folder,
+    List<String> subfolders,
+    String fileName,
+  ) async {
+    if (finishError case final e?) throw e;
+    inFolder.add([folder, ...subfolders, fileName].join('/'));
   }
 }
 

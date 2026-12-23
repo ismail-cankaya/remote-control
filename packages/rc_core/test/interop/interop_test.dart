@@ -738,6 +738,13 @@ void agentTests(AgentKind kind) {
     final listing = await fs.list(fsRoot);
     expect(listing.entries.single.name, 'kaynak.bin');
     expect(listing.entries.single.size, content.length);
+    if (kind == AgentKind.go) {
+      expect(caps.of(Cap.fsSearch), CapabilityState.available);
+      final hit = (await fs.search('KAYNAK')).entries.single;
+      expect(hit.path!.toLowerCase(), src.toLowerCase());
+    } else {
+      expect(caps.of(Cap.fsSearch), CapabilityState.unsupported);
+    }
 
     final tc = TransferClient(paired);
     addTearDown(tc.close);

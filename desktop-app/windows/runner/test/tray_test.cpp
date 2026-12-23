@@ -65,6 +65,14 @@ void Events() {
   tray.Notify(L"Sohbet: Ay\u015fe", std::wstring(400, L'x'), "tel-1");
   ::SendMessageW(w, WM_APP + 1, 0, MAKELPARAM(NIN_BALLOONUSERCLICK, 1));
   CHECK(opened == 2);
+  CHECK(clicked == "tel-1");
+  tray.ClearNotification("tel-2");  // başkasının uyarısı: durur
+  ::SendMessageW(w, WM_APP + 1, 0, MAKELPARAM(NIN_BALLOONUSERCLICK, 1));
+  CHECK(clicked == "tel-1");
+  tray.ClearNotification("tel-1");
+  ::SendMessageW(w, WM_APP + 1, 0, MAKELPARAM(NIN_BALLOONUSERCLICK, 1));
+  CHECK(clicked.empty());
+  opened = 2;
   ::SendMessageW(w, ::RegisterWindowMessageW(L"TaskbarCreated"), 0, 0);
   CHECK(tray.active());
   ::SendMessageW(w, WM_CLOSE, 0, 0);

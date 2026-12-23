@@ -398,3 +398,5 @@
 | 2026-12-23 | 1.15.1 | Bluetooth dinleyicisi (`bluetooth/hub.go`: radyo, uyku ve ayara göre yenilenir), Bluetooth kapısı ve kısıtları (`server/transport.go`), `allowBluetooth` ayarı |
 | 2026-12-23 | 1.15.2 | Bluetooth kapısında `/alerts` ve `process.watch` açıldı |
 | 2026-12-23 | 1.15.3 | Yayın uyuyan ekranı uyandırır (`WakeDisplay`); `ddagrab` üst üste üç kez reddedilirse `gdigrab` yedeği, düzelince geri dönüş (`capture.Runner`) |
+| 2026-12-23 | 2.0.0 | `fs.search` (ADR-0057): `fsops.FS.Search` enine gezer, bağlara girmez, 500 sonuç / 20 sn sınırı (`Options.MaxHits`, `SearchTime`); `conn.beginSearch` aynı bağlantının önceki aramasını durdurur; yanıt `fitSearch` ile tek mesaja sığar; yetenek `fs.search` |
+| 2026-12-23 | 2.2.0 | Çalan medya: `media.*` (`helper/media.go` kapak ve denetim, `media_windows.go` Windows medya oturumları), `media.nowPlaying` yeteneği |

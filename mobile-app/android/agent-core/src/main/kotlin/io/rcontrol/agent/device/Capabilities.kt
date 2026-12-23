@@ -17,10 +17,12 @@ private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "sc
 /**
  * Android yetenek tablosu (ADR-0025, ADR-0030, protocol/README.md §5.2). [screen]: ekran yayını
  * kurulu mu (yoksa `screen.*` desteklenmez); dokunma erişilebilirlik ister. [notify]: bildirim
- * yansıtma kurulu mu (ADR-0039). [camera]: `camera.stream` durumu; bağlantıya göre değişir (ADR-0061).
+ * yansıtma kurulu mu (ADR-0039). [calls]: gelen arama kurulu mu (ADR-0060). [camera]: `camera.stream`
+ * durumu; bağlantıya göre değişir (ADR-0061).
  */
 fun capabilities(
-    p: Permissions, screen: Boolean = false, notify: Boolean = false, camera: String = CAP_UNSUPPORTED,
+    p: Permissions, screen: Boolean = false, notify: Boolean = false, calls: Boolean = false,
+    camera: String = CAP_UNSUPPORTED,
 ): Map<String, String> {
     val acc = if (p.accessibility) CAP_AVAILABLE else CAP_NO_PERMISSION
     val files = if (p.allFiles) CAP_AVAILABLE else CAP_NO_PERMISSION
@@ -51,6 +53,11 @@ fun capabilities(
             p.notificationSharing && p.notificationAccess -> CAP_AVAILABLE
             else -> CAP_NO_PERMISSION
         },
+        "call.incoming" to when {
+            !calls -> CAP_UNSUPPORTED
+            p.callSharing && p.notificationAccess -> CAP_AVAILABLE
+            else -> CAP_NO_PERMISSION
+        },
         "screen.view" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED,
         "screen.control" to if (screen) acc else CAP_UNSUPPORTED,
         "camera.stream" to camera,
@@ -59,10 +66,10 @@ fun capabilities(
 
 /** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
 fun capabilitiesResult(
-    p: Permissions, screen: Boolean = false, notify: Boolean = false, bluetooth: Boolean = false,
+    p: Permissions, screen: Boolean = false, notify: Boolean = false, bluetooth: Boolean = false, calls: Boolean = false,
     camera: String = CAP_UNSUPPORTED,
 ): JsonObject = buildJsonObject {
-    val caps = capabilities(p, screen, notify, camera).mapValues { (k, v) ->
+    val caps = capabilities(p, screen, notify, calls, camera).mapValues { (k, v) ->
         JsonPrimitive(if (bluetooth && k in CLOSED_ON_BLUETOOTH && v != CAP_UNSUPPORTED) CAP_TRANSPORT else v)
     }
     put("capabilities", JsonObject(caps))

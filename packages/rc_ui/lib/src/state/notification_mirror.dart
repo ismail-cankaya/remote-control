@@ -337,14 +337,20 @@ final mirroredDevicesProvider = Provider<List<String>>((ref) {
   ];
 });
 
-/// Pencere kapalıyken de bağlı kalınan telefonlar: bildirimleri yansıtılanlar ve panosu
-/// eşitlenenler (ADR-0043). Boş değilse pencereyi kapatmak uygulamayı saat yanına indirir.
+/// Pencere kapalıyken de bağlı kalınan telefonlar: bildirimleri yansıtılanlar, aramalarını
+/// paylaşanlar (ADR-0060) ve panosu eşitlenenler (ADR-0043). Boş değilse pencereyi kapatmak uygulamayı saat yanına indirir.
 final backgroundDevicesProvider = Provider<Set<String>>((ref) {
   if (ref.watch(desktopTrayProvider) == null) return const {};
   final agents = ref.watch(pairedAgentsProvider).value ?? const [];
   final clipboard = ref.watch(clipboardDevicesProvider);
+  final (calls, callsOff) = ref.watch(
+    appPrefsProvider.select((p) => (p.callDevices, p.callsOff)),
+  );
   return {
     ...ref.watch(mirroredDevicesProvider),
+    for (final a in agents)
+      if (calls.contains(a.deviceId) && !callsOff.contains(a.deviceId))
+        a.deviceId,
     for (final a in agents)
       if (a.platform == 'android' && clipboard.contains(a.deviceId)) a.deviceId,
   };

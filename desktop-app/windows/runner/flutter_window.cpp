@@ -182,6 +182,9 @@ void FlutterWindow::OnTrayCall(
   } else if (call.method_name() == "notify") {
     result->Success(EncodableValue(tray_.Notify(
         WideFromUtf8(text("title")), WideFromUtf8(text("body")), text("tag"))));
+  } else if (call.method_name() == "clear") {
+    tray_.ClearNotification(text("tag"));
+    result->Success();
   } else if (call.method_name() == "autoStart") {
     result->Success(EncodableValue(AutoStartEnabled()));
   } else if (call.method_name() == "setAutoStart" && on != nullptr) {

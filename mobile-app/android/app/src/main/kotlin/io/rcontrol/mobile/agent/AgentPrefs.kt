@@ -53,6 +53,11 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
         get() = p.getBoolean("find", false)
         set(v) = p.edit().putBoolean("find", v).apply()
 
+    /** "Gelen aramaları paylaş" (ADR-0060): arayan PC'de görünür, zil oradan susar; varsayılan kapalı. */
+    var callSharing: Boolean
+        get() = p.getBoolean("calls", false)
+        set(v) = p.edit().putBoolean("calls", v).apply()
+
     /** Bildirimi hiç gönderilmeyen paketler. */
     val mutedNotificationApps: Set<String>
         get() = p.getStringSet("mutedNotifications", null)?.toSet().orEmpty()
