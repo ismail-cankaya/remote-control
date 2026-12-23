@@ -104,7 +104,7 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 - [x] Hızlı ayar düğmeleri
 - [x] Widget ve bilgisayar seçimi
 - [x] Fare ekranını doğrudan açma
-- [ ] Paket (2.0 ile birleştirmeden sonra; belgeler tamam)
+- [ ] Paket: 2.0 alındı, testler geçti, Windows kurulumu hazır; imzalı APK bekliyor
 
 **Uygulama notu:** Bütün kısayollar tek seçili bilgisayarı yönetir; telefonda **Ayarlar → Cihazlar → bilgisayar → Ana ekran kısayolları** anahtarıyla seçilir. Seçim yokken kısayola dokunmak bu ayarı açar. Sonuç araçta saatiyle, hızlı ayar düğmesinde 30 saniye görünür. Kullanıcı istediği için sürüm bu dalda 2.1.0+50 yapıldı; birleştirirken bu değer kalır (46–49, 2.0.x içindir).
 
