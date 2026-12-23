@@ -162,6 +162,12 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 - **`notificationMirrorProvider`** `PcShell`'de izlenir: açık telefonları bağlı tutar, `DesktopTray.setActive` ile simgeyi açıp kapatır, uyarıya tıklanınca telefonun **Bildirimler** bölümünü açar.
 - **`NotificationsPage`**: anahtar, açık bildirimler, **Kapat**; anahtar kapalıyken telefondan içerik istenmez. Bölüm `SectionDef.pcOnly` olduğundan telefondaki kumandada görünmez. Ayarlar → Uygulama'da `NotificationSettingsGroup` (içeriği gizle, Windows açılınca başlat).
 
+### Telefon kamerası (2.4, ADR-0061)
+
+- **`cameraSessionProvider(deviceId)`** (`camera/camera_session.dart`): görüntüyü başlatır, ayarlar, durdurur; `CameraViewState` (`idle`, `connecting`, `live`, `stopped`, `error`). Yetenek `available` olmadan başlamaz: kamerayı telefon açar.
+- **`CameraPage`** (`screens/device/camera_page.dart`): görüntü, ön/arka, çözünürlük, döndürme; kamera kapalıyken telefonda yapılacak adımlar.
+- **`VirtualCamera`** (`camera/virtual_camera.dart`): `virtualCameraProvider` yalnız Windows uygulamasında doludur. `AppPrefs.cameraEverywhere` (varsayılan kapalı) açıkken oturum canlı olunca görüntü izi sanal kameraya verilir; bağlantı kapanmadan önce bırakılır. Açılamaması uygulamadaki görüntüyü etkilemez (`SharedCamera`).
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -256,3 +262,4 @@ Yalnız PC'deki kumandada (`desktopTrayProvider` verilmişse) vardır; telefon b
 | 2026-12-23 | 1.15.0 | **Fare ve klavye** bölümü (`RemoteInput`: Wi-Fi ve Bluetooth), listede ulaşılma durumu (`reachable.dart`), ayrı Bluetooth girişi kalktı |
 | 2026-12-23 | 1.15.1 | Önce ağ, yoksa Bluetooth (`state/bluetooth_link.dart`, `AgentSessionNotifier`); Bluetooth'tan ilk eşleşme |
 | 2026-12-23 | 1.15.2 | Elle bağlantı seçimi (`widgets/link_picker.dart`, `AgentSessionNotifier.choose`), bilgisayardan telefona Bluetooth yolu, görüntüsüz yayına açıklama (`noVideo`) |
+| 2026-12-23 | 2.4 | Kamera sayfası, `cameraSessionProvider`, **Bütün uygulamalarda kullan** |

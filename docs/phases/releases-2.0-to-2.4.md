@@ -181,10 +181,13 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 - **Riskler:** en büyük iş budur. Sanal kamera Windows'un düşük yetkili hizmetinde çalışır, görüntü aktarımı buna uygun olmalıdır; telefon ısınır ve pili hızlı biter.
 
 **Görevler**
-- [ ] 2.4.0: kamera yayını (telefon), protokol ve testler
-- [ ] 2.4.0: PC'de kamera ekranı, ayarlar, paket
-- [ ] 2.4.1: sanal kamera ve görüntü aktarımı
-- [ ] 2.4.1: kurulum ve kaldırma, paket, belgeler
+- [x] 2.4.0: kamera yayını (telefon), protokol ve testler
+- [x] 2.4.0: PC'de kamera ekranı ve ayarlar
+- [x] 2.4.1: sanal kamera ve görüntü aktarımı (yerel testle; gerçek kurulumda denenmedi)
+- [x] 2.4.1: kurulum betiğinde kayıt ve kaldırma, belgeler
+- [ ] 2.3 birleşince: sürüm numarası, kurulum paketi, gerçek cihaz denemesi
+
+**Dal:** `feature/phone-as-webcam`, `release/1.15.3` üzerinden.
 
 **Denenecekler:** testlerde izin yok, bağlantı kopması, kamera başka uygulamada. Cihazda: 10 dakika kesintisiz görüntü, gecikme, bir görüntülü görüşme uygulaması.
 
@@ -194,3 +197,12 @@ Planı, kararı (ADR-0057) ve ilerlemesi kendi dalında, `feature/file-search-an
 
 ## Cihazda denenecekler
 Sürümler bittikçe buraya eklenir.
+
+### 2.4 — telefonu kamera yapma
+- [ ] Telefonda **Kamerayı başlat**: bildirim ve Android'in kamera göstergesi görünür, bilgisayarda görüntü gelir.
+- [ ] Ön/arka kamera, 720p/1080p ve döndürme; telefonu yan çevirince görüntü düzgün kalır.
+- [ ] 10 dakika kesintisiz görüntü, en az 24 kare; gecikme, ısınma ve pil.
+- [ ] Bağlantı kopunca ve bildirimden durdurunca kamera kapanır.
+- [ ] Kurulumdan sonra **Bütün uygulamalarda kullan**: Windows Kamera'da ve bir görüşme uygulamasında "Remote Control Kamera" görünür.
+- [ ] Anahtar kapanınca ve uygulama kapanınca kamera listeden kalkar.
+- [ ] Program kaldırılınca kayıt ve `rc_camera.dll` kalmaz.

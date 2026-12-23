@@ -53,6 +53,14 @@
 - `rc/tray` kanalı: `setActive {on}`, `notify {title, body, tag}`, `autoStart`, `setAutoStart {on}`; Dart'a `clicked` (etiket: telefonun `deviceId`'si) ve `hidden`. Test: `tray_test` hedefi (`canli` argümanı görev çubuğunu kullanır).
 - Test hedefi `clipboard_test` (`canli` argümanı panoyu değiştirir). Bulutta MinGW ile derlendi ve Wine'da geçti; `flutter build windows` ile derleme ve gerçek Windows **denenmedi**.
 
+### Sanal kamera (`windows/virtual_camera/`, `runner/virtual_camera.{h,cpp}`, `lib/virtual_camera_windows.dart`, 2.4, ADR-0061)
+
+- **`rc_camera.dll`**: Windows'un kamera hizmetinin yüklediği COM medya kaynağı. `dll.cpp` sınıf fabrikası, `activate.cpp` `IMFActivate` (paylaşım adı ve kullanıcı SID'i buradan geçer), `media_source.cpp` kaynak ve tek akış (NV12; 1280×720 ve 1920×1080, 30 kare). Yeni kare yoksa sonuncuyu, 2 sn'dir gelmediyse siyahı verir. Alıcı akışı `SetStreamState` ile değiştirince olay gönderilmez (Microsoft örneğiyle aynı).
+- **`frame_share`**: paylaşılan bellek; üç kare yuvası, sıra numarasıyla kilitsiz okuma. `FrameReader` (DLL) belleği yalnız sistem, LocalService ve verilen kullanıcıya açar; `FrameWriter` (uygulama) bağlanana dek bekler ve alıcının istediği boya `nv12_scale` ile sığdırır.
+- **`runner/virtual_camera`**: `VirtualCamera` görüntü izini `flutter_webrtc`'den kimliğiyle bulur, renderer olarak bağlanır; kamerayı ayrı iş parçacığında açar ve kapanana dek tutar. Kapanışta arayüz en çok 1 sn bekler.
+- `rc/virtual_camera` kanalı: `status` → `{supported, installed}`, `start {trackId}` (hata: `no_track`, `denied`, `failed`, `cancelled`), `stop`. `installed` yalnız HKLM kaydına bakar; kaydı kurulum programı yapar.
+- Test: `virtual_camera_test` hedefi (kayıt ve yönetici istemez): paylaşım, ölçekleme, `IMFSourceReader` ile kare okuma, durdurup sürdürme.
+
 ### `windows/runner/main.cpp`
 
 - Flutter şablonu; yalnızca pencere başlığı `L"Uzaktan Kontrol"` olarak değiştirildi.
@@ -93,3 +101,4 @@
 | 2026-12-23 | 1.12.0 | Panodaki görseli okuma |
 | 2026-12-23 | 1.14.0 | Otomasyon yönetim kanalı |
 | 2026-12-23 | 1.15.2 | `rc/bttunnel`: eşli telefona RFCOMM köprüsü (`runner/bluetooth_tunnel.cpp`) |
+| 2026-12-23 | 2.4 | Sanal kamera: `rc_camera.dll`, `rc/virtual_camera` kanalı |

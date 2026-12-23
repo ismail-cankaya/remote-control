@@ -231,6 +231,16 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 
 **Mobil veri:** telefon ölçülü bir ağdayken aktarım başlatırsanız önce sorulur. Aktarım sürerken Wi-Fi'den mobil veriye geçilirse aktarım birkaç saniye içinde bekletilir; Wi-Fi'ye dönünce sürer.
 
+### Telefonu kamera olarak kullanma
+
+1. Bilgisayarda telefonu açıp **Kamera** sayfasına geçin.
+2. Telefonda **Bu cihaz → Telefonu kamera yap**'ı açın, bilgisayarı seçip **Kamerayı başlat**'a basın. İlk seferde kamera izni istenir.
+3. Görüntü bilgisayardaki sayfada açılır. Ön/arka kamerayı ve çözünürlüğü oradan değiştirebilirsiniz.
+
+Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar kendi başına açamaz. Açıkken telefonda bildirim durur. Bildirimden, telefondan ya da bilgisayardan durdurabilirsiniz; bağlantı kopunca da kapanır. Ses gönderilmez.
+
+**Zoom, Teams ve tarayıcıda kullanmak için** (Windows 11) aynı sayfada **Bütün uygulamalarda kullan**'ı açın, görüşme uygulamasında **Remote Control Kamera**'yı seçin. Kamera, telefonun görüntüsü açık olduğu sürece listede kalır. Windows 10'da görüntü yalnız Remote Control'ün içinde açılır.
+
 ## 11. Uygulamalar (Windows PC)
 
 **Uygulamalar** iki kısımdır:

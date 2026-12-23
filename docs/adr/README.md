@@ -63,6 +63,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0058](0058-home-screen-shortcuts.md) | Ana ekran kısayolları | Önerildi | Kullanıcı; ayrıntılar öneri |
 | [0059](0059-now-playing-card.md) | Çalan medya kartı | Önerildi | Kullanıcı; ayrıntılar öneri |
 | [0060](0060-incoming-calls.md) | Gelen arama | Önerildi | Kullanıcı; ayrıntılar öneri |
-| [0061](0061-phone-as-webcam.md) | Telefonu kamera yapma | Önerildi | Kullanıcı; ayrıntılar öneri |
+| [0061](0061-phone-as-webcam.md) | Telefonu kamera yapma | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

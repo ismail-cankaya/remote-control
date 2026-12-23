@@ -193,6 +193,13 @@
 - `PermissionWatcher`: beş izin — erişilebilirlik (hizmet bağlı mı), tüm dosyalar (`isExternalStorageManager`; Android 10'da `WRITE_EXTERNAL_STORAGE`), `isNotificationPolicyAccessGranted`, `isIgnoringBatteryOptimizations`, `areNotificationsEnabled`. Değişince `changes` yayar (→ `device.capabilitiesChanged`). Kaynaklar: `ENABLED_ACCESSIBILITY_SERVICES` `ContentObserver`, hizmet bağlanma/kopma, `MainActivity.onResume`.
 - `MediaScanNotifier`: `FsOps.onChanged` ve tamamlanan yüklemeler için `MediaScannerConnection.scanFile` (silinmiş yol kaydı kaldırır).
 
+### Telefonu kamera yapma (2.4, ADR-0061)
+
+- `agent-core` `camera` paketi: `camera.*` yöntemleri ve durum makinesi. Kamera yalnız telefondaki kullanıcı başlatınca açılabilir; uzaktan gelen `camera.start` tek başına kamerayı açmaz.
+- `CameraService`: `camera` türünde ön plan servisi (`FOREGROUND_SERVICE_CAMERA`), sürekli bildirim ve **Durdur**. Görüntü ekran yayınıyla aynı WebRTC yolundan gider; ses yoktur.
+- `lib/phone_camera.dart`: `PhoneCameraScreen` (bilgisayar seçimi, izin, başlat, durdur) ve **Bu cihaz** sayfasındaki satırı.
+- Testler: `agent-core` kamera testleri, `test/phone_camera_test.dart`; `FakeCameraPort` (`rc-testagent-jvm --camera-fake`).
+
 ### Android yapılandırması
 
 - `namespace` ve `applicationId`: `io.rcontrol.mobile` (şablonun ürettiği `io.rcontrol.rc_mobile` değiştirildi; Kotlin paketi de `io.rcontrol.mobile`).
@@ -277,3 +284,4 @@
 | 2026-12-23 | 1.15.0 | Bluetooth'la eşli bilgisayar listesi (`rc/btinput` `computers`) |
 | 2026-12-23 | 1.15.1 | `rc/bttunnel`: RFCOMM köprüsü (`agent-core/bttunnel/Bridge.kt`, `BluetoothTunnelChannel.kt`) |
 | 2026-12-23 | 1.15.2 | Uyarılar Bluetooth'tan (`AlertWatcher.tunnel`); telefon ajanının Bluetooth dinleyicisi (`agent/BluetoothListener.kt`) ve kısıtlı yerel kapısı (`AgentServer`) |
+| 2026-12-23 | 2.4 | Kamera yayını, `CameraService`, telefonu kamera yapma ekranı |
