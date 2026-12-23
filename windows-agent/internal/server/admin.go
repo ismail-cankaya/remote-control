@@ -302,7 +302,7 @@ func (a *AdminServer) dispatch(msg protocol.Message) (any, *rpcError) {
 			return nil, newErr(protocol.CodeInternal, "iptal edilemedi")
 		}
 		return map[string]any{"cancelled": ok}, nil
-	case "admin.automations.list", "admin.automations.save", "admin.automations.remove":
+	case "admin.automations.list", "admin.automations.save", "admin.automations.remove", "admin.automations.history":
 		return a.automations(msg)
 	}
 	return nil, newErr(protocol.CodeUnknownMethod, "bilinmeyen metot: "+msg.Method)
@@ -315,6 +315,8 @@ func (a *AdminServer) automations(msg protocol.Message) (any, *rpcError) {
 	}
 	var err error
 	switch msg.Method {
+	case "admin.automations.history":
+		return map[string]any{"entries": e.History()}, nil
 	case "admin.automations.save":
 		var p struct {
 			Rule automation.Rule `json:"rule"`

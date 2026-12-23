@@ -82,6 +82,19 @@ class PcAlertService : Service() {
                 if (a.exitCode == 0L) getString(R.string.alert_job, a.name)
                 else getString(R.string.alert_job_code, a.name, a.exitCode)
             ) to "job${a.id}"
+            "rule" -> {
+                val action = getString(
+                    when (a.action) {
+                        "lock" -> R.string.rule_lock
+                        "sleep" -> R.string.rule_sleep
+                        "shutdown" -> R.string.rule_shutdown
+                        "mute" -> R.string.rule_mute
+                        "unmute" -> R.string.rule_unmute
+                        else -> return
+                    },
+                )
+                getString(if (a.failed) R.string.alert_rule_failed else R.string.alert_rule, action) to "rule${a.id}"
+            }
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)

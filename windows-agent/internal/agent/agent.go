@@ -196,7 +196,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Alerts, deps.Jobs = al, al
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
-		auto, err := openAutomations(opt.DataDir, st, m, deps.Power, log)
+		auto, err := openAutomations(opt.DataDir, st, m, deps.Power, al, log)
 		if err != nil {
 			// Bozuk dosya uzaktan kontrolü durdurmasın.
 			log.Error("otomasyonlar açılamadı", "err", err)

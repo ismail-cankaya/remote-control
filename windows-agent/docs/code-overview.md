@@ -393,3 +393,4 @@
 | 2026-12-23 | 1.12.1 | Gelen görseli panoya yazma: `clipboard.setImage` |
 | 2026-12-23 | 1.14.0 | Otomasyonlar: `internal/automation`, ağda mı denetimi (ARP) |
 | 2026-12-23 | 1.14.1 | Saat ve pil kuralları |
+| 2026-12-23 | 1.14.2 | Kural geçmişi, otomasyon uyarısı |

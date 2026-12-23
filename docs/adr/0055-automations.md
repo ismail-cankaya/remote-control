@@ -16,6 +16,8 @@ Bilgisayar, bir koşul oluşunca kendiliğinden iş yapsın isteniyor. Serbest k
 5. **"Ağda" ne demek:** servis, cihazın son bağlandığı adresin donanım kimliğini (MAC) öğrenir ve 20 saniyede bir ARP ile sorar. Telefonda uygulamanın açık olması, telefonda yeni izin ya da ayar gerekmez.
 6. **Yanlış alarm:** bilgisayarın ağı yokken ve uykudayken süre işlemez. Servis açıldığında cihaz zaten yoksa ya da kural cihaz yokken eklendiyse, kural ancak cihaz dönüp yeniden gidince çalışır. Bir gidişte bir kez çalışır.
 
+7. **Geçmiş ve haber (1.14.2):** son 100 çalışma PC'de saklanır (`automations-history.json`) ve ayarlarda okunur; yapılamayanın nedeni yazılır. Telefon isterse `/alerts` üzerinden `rule` türüyle haber alır; başta kapalıdır.
+
 ## Değerlendirilen Alternatifler
 - **Açık bağlantıya bakmak:** telefon uygulaması arka planda bağlantıyı kapatır; telefon evdeyken "gitti" sanılırdı.
 - **Ping:** birçok telefon yanıt vermez.

@@ -57,6 +57,8 @@ class RcAdminGateway implements AdminGateway, AutomationGateway {
   @override
   Future<Automations> removeAutomation(String id) => _c.removeAutomation(id);
   @override
+  Future<List<AutomationEntry>> automationHistory() => _c.automationHistory();
+  @override
   Future<void> cancelShutdown() => _c.cancelShutdown();
 }
 

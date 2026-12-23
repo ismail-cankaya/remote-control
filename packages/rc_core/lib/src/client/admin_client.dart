@@ -138,6 +138,11 @@ class AdminClient {
         await _ch.request('admin.automations.remove', {'id': id}),
       );
 
+  Future<List<AutomationEntry>> automationHistory() async =>
+      AutomationEntry.listFromResult(
+        await _ch.request('admin.automations.history'),
+      );
+
   /// Bekleyen kapatmayı iptal eder.
   Future<void> cancelShutdown() => _ch.request('admin.power.cancel');
 

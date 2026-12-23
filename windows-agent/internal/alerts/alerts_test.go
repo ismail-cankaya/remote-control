@@ -164,3 +164,16 @@ func TestAuthAndParams(t *testing.T) {
 		t.Fatal(c)
 	}
 }
+
+func TestOtomasyonHaberi(t *testing.T) {
+	h, _, srv := newHub(t)
+	h.RuleRan("lock", false)
+	h.RuleRan("sleep", true)
+	if _, r := get(t, srv, "a", "wait=0&kinds=disk"); len(r.Alerts) != 0 {
+		t.Fatalf("istemeyen kumanda aldı: %+v", r.Alerts)
+	}
+	_, r := get(t, srv, "a", "wait=0&kinds=rule")
+	if len(r.Alerts) != 2 || r.Alerts[0].Action != "lock" || r.Alerts[0].Failed || !r.Alerts[1].Failed {
+		t.Fatalf("uyarılar = %+v", r.Alerts)
+	}
+}

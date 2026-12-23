@@ -3,7 +3,9 @@ package automation
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/netip"
+	"os"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -316,5 +318,38 @@ func TestPilKuralı(t *testing.T) {
 		if err := e.Save(Rule{Trigger: bad, Action: ActionSleep}); !errors.Is(err, ErrInvalid) {
 			t.Errorf("%+v: %v", bad, err)
 		}
+	}
+}
+
+func TestGeçmiş(t *testing.T) {
+	e, w, path := start(t)
+	var ran []Entry
+	e.o.Ran = func(x Entry) { ran = append(ran, x) }
+	if err := e.Save(lock5); err != nil {
+		t.Fatal(err)
+	}
+	r := e.Rules()[0]
+	e.run([]Rule{r})
+	w.set(func() { w.doErr = fmt.Errorf("x: %w", ErrNoSession) })
+	e.run([]Rule{r})
+	w.set(func() { w.doErr = errors.New("bozuk") })
+	e.run([]Rule{r})
+	e = open(t, path, w) // kalıcı
+	h := e.History()
+	if len(h) != 3 || h[0].Error != "failed" || h[1].Error != "no_session" || h[2].Error != "" || h[2].Trigger.ClientID != "tel" || len(ran) != 3 {
+		t.Fatalf("geçmiş = %+v, haber = %d", h, len(ran))
+	}
+	w.set(func() { w.doErr = nil })
+	for range maxHistory + 5 {
+		e.run([]Rule{r})
+	}
+	if h := e.History(); len(h) != maxHistory || h[maxHistory-1].Error != "" {
+		t.Fatalf("sınır: %d", len(h))
+	}
+	if err := os.WriteFile(historyPath(path), []byte("{bozuk"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if e := open(t, path, w); len(e.History()) != 0 || len(e.Rules()) != 1 {
+		t.Fatal("bozuk geçmiş kuralları durdurdu")
 	}
 }

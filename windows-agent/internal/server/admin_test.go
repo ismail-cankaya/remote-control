@@ -399,6 +399,9 @@ func TestAdminOtomasyonlar(t *testing.T) {
 	if m.Error != nil || json.Unmarshal(m.Result, &got) != nil || len(got.Rules) != 1 || got.Rules[0].ID == "" || got.Presence == nil {
 		t.Fatalf("kayıt: %+v %+v", m, got)
 	}
+	if m := c.call("admin.automations.history", map[string]any{}); m.Error != nil || string(m.Result) != `{"entries":[]}` {
+		t.Fatalf("geçmiş: %+v", m)
+	}
 	rule["action"] = "cmd.exe"
 	if m := c.call("admin.automations.save", map[string]any{"rule": rule}); m.Error == nil || m.Error.Code != protocol.CodeInvalidParams {
 		t.Fatalf("geçersiz eylem: %+v", m)

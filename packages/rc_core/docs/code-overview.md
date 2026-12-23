@@ -186,3 +186,4 @@
 | 2026-12-23 | 1.12.0 | `clipboardImage`, `setClipboardImage` |
 | 2026-12-23 | 1.13.0 | `ring` |
 | 2026-12-23 | 1.14.0 | `AutomationRule`, `Automations` |
+| 2026-12-23 | 1.14.2 | `AutomationEntry` |

@@ -3156,4 +3156,30 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get automationBatteryNote =>
       'Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.';
+
+  @override
+  String get automationHistory => 'Kural geçmişi';
+
+  @override
+  String get automationHistoryHint => 'Son çalışan kurallar';
+
+  @override
+  String get automationHistoryEmpty => 'Henüz çalışan kural yok.';
+
+  @override
+  String get automationHistoryError => 'Geçmiş okunamadı.';
+
+  @override
+  String get automationNoSession =>
+      'Yapılamadı: kullanıcı oturumu açık değildi';
+
+  @override
+  String get automationFailed => 'Yapılamadı';
+
+  @override
+  String get pcAlertRule => 'Otomasyon çalışınca';
+
+  @override
+  String get pcAlertRuleSubtitle =>
+      'Bilgisayardaki kurallardan biri bir şey yapınca';
 }

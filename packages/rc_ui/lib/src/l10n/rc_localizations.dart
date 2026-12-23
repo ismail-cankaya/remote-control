@@ -5562,6 +5562,54 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.'**
   String get automationBatteryNote;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kural geçmişi'**
+  String get automationHistory;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Son çalışan kurallar'**
+  String get automationHistoryHint;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz çalışan kural yok.'**
+  String get automationHistoryEmpty;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş okunamadı.'**
+  String get automationHistoryError;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapılamadı: kullanıcı oturumu açık değildi'**
+  String get automationNoSession;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapılamadı'**
+  String get automationFailed;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomasyon çalışınca'**
+  String get pcAlertRule;
+
+  /// Otomasyonlar (1.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki kurallardan biri bir şey yapınca'**
+  String get pcAlertRuleSubtitle;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

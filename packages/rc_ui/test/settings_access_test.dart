@@ -187,6 +187,37 @@ void main() {
     );
   });
 
+  testWidgets('kural geçmişi; büyük yazıda taşmaz', (t) async {
+    final a = FakeAdmin()
+      ..automations_ = const Automations()
+      ..history = [
+        AutomationEntry(
+          DateTime(2026, 12, 23, 10, 5),
+          const AutomationRule(
+            trigger: AutomationTrigger.left,
+            action: AutomationAction.lock,
+            clientId: 'c1',
+            minutes: 5,
+          ),
+          error: 'no_session',
+        ),
+      ];
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await open(t, () async => a);
+    await t.ensureVisible(find.text('Kural geçmişi'));
+    await settle(t);
+    await t.tap(find.text('Kural geçmişi'));
+    await settle(t);
+    expect(find.text('Bilgisayarı kilitle'), findsOneWidget);
+    expect(find.textContaining('23 Ara 10:05'), findsOneWidget);
+    expect(find.textContaining('oturumu açık değildi'), findsOneWidget);
+    await t.tap(find.widgetWithText(TextButton, 'Tamam').last);
+    await settle(t);
+    await addRule(t, 'Belli bir saatte');
+    expect(find.byType(FilterChip), findsNWidgets(7));
+  });
+
   testWidgets('hizmete ulaşılamıyorsa hata ve Yeniden dene', (t) async {
     var attempts = 0;
     await open(t, () async {

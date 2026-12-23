@@ -147,3 +147,35 @@ class Automations {
     throw const RcProtocolMismatchException('admin.automations geçersiz');
   }
 }
+
+/// Bir kuralın tek çalışması.
+class AutomationEntry {
+  const AutomationEntry(this.at, this.rule, {this.error});
+  final DateTime at;
+
+  /// Çalıştığı andaki kural; [AutomationRule.id] boştur.
+  final AutomationRule rule;
+
+  /// null: yapıldı; `no_session` ya da `failed`.
+  final String? error;
+
+  /// `admin.automations.history` sonucu, en yenisi başta; tanınmayanlar atlanır.
+  static List<AutomationEntry> listFromResult(Object? r) => [
+    if (r case {'entries': final List<Object?> list})
+      for (final x in list)
+        if (x case {'at': final String at})
+          if ((
+                DateTime.tryParse(at),
+                AutomationRule.fromJson({...x, 'id': '', 'enabled': true}),
+              )
+              case (final DateTime t, final AutomationRule rule))
+            AutomationEntry(
+              t,
+              rule,
+              error: switch (x['error']) {
+                final String e => e,
+                _ => null,
+              },
+            ),
+  ];
+}

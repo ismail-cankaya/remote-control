@@ -36,4 +36,11 @@
     <string name="find_title">Telefonunuz aranıyor</string>
     <string name="find_text">%1$s bu telefonu çaldırıyor. Susturmak için dokunun.</string>
     <string name="find_stop">Sustur</string>
+    <string name="alert_rule">Otomasyon çalıştı: %1$s</string>
+    <string name="alert_rule_failed">Otomasyon yapılamadı: %1$s</string>
+    <string name="rule_lock">bilgisayarı kilitle</string>
+    <string name="rule_sleep">bilgisayarı uyut</string>
+    <string name="rule_shutdown">bilgisayarı kapat</string>
+    <string name="rule_mute">sesi kapat</string>
+    <string name="rule_unmute">sesi aç</string>
 </resources>

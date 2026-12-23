@@ -50,8 +50,10 @@ type Options struct {
 	Known func(clientID string) bool
 	// Battery pil durumudur; pil yoksa ok=false. nil olabilir.
 	Battery func() (percent int, onAC, ok bool)
-	Now     func() time.Time
-	Log     *slog.Logger
+	// Ran her çalışmadan sonra çağrılır (telefona haber); nil olabilir.
+	Ran func(Entry)
+	Now func() time.Time
+	Log *slog.Logger
 }
 
 type address struct {
@@ -77,8 +79,9 @@ type Engine struct {
 	f       file
 	devices map[string]*device
 	// done: cihaz gittiğinden ya da pil azaldığından beri çalışmış kurallar.
-	done map[string]bool
-	last time.Time // önceki yoklama
+	done    map[string]bool
+	last    time.Time // önceki yoklama
+	history []Entry
 }
 
 // Open kuralları okur; dosya yoksa boş başlar.
@@ -99,6 +102,7 @@ func Open(o Options) (*Engine, error) {
 			return nil, fmt.Errorf("automations.json çözülemedi: %w", err)
 		}
 	}
+	e.history = loadHistory(historyPath(o.Path))
 	if e.f.Seen == nil {
 		e.f.Seen = map[string]address{}
 	}
@@ -387,6 +391,9 @@ func (e *Engine) run(rules []Rule) {
 		ctx, cancel := context.WithTimeout(context.Background(), doTimeout)
 		err := e.o.Do(ctx, r.Action)
 		cancel()
+		if x := e.record(r, err); e.o.Ran != nil {
+			e.o.Ran(x)
+		}
 		if err != nil {
 			e.o.Log.Warn("otomasyon çalışmadı", "trigger", r.Trigger.Kind, "action", r.Action, "err", err)
 			continue

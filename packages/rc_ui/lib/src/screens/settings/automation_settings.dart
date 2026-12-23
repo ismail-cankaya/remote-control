@@ -178,6 +178,14 @@ class AutomationSettings extends ConsumerWidget {
           label: l10n.automationAdd,
           onPressed: () => _add(context, clients, all.battery),
         ),
+        NavRow(
+          title: l10n.automationHistory,
+          subtitle: l10n.automationHistoryHint,
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => _HistoryDialog(clients: clients),
+          ),
+        ),
       ],
     );
   }
@@ -355,6 +363,67 @@ class _RuleDialogState extends State<_RuleDialog> {
               ? null
               : () => Navigator.of(context).pop(_rule),
           child: Text(l10n.automationAdd),
+        ),
+      ],
+    );
+  }
+}
+
+class _HistoryDialog extends ConsumerWidget {
+  const _HistoryDialog({required this.clients});
+  final List<PairedClient> clients;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final history = ref.watch(automationHistoryProvider);
+    final time = DateFormat('d MMM HH:mm', 'tr');
+    return AlertDialog(
+      title: Text(l10n.automationHistory),
+      contentPadding: const EdgeInsets.symmetric(vertical: 16),
+      content: SizedBox(
+        width: 460,
+        child: switch (history) {
+          AsyncData(:final value) when value.isNotEmpty => ListView(
+            shrinkWrap: true,
+            children: [
+              for (final x in value)
+                SettingRow(
+                  title: automationActionText(l10n, x.rule.action),
+                  subtitle: [
+                    time.format(x.at.toLocal()),
+                    automationTriggerText(
+                      l10n,
+                      x.rule,
+                      clients
+                              .where((c) => c.clientId == x.rule.clientId)
+                              .firstOrNull
+                              ?.name ??
+                          l10n.automationNoDevice,
+                    ),
+                    if (x.error case final e?)
+                      e == 'no_session'
+                          ? l10n.automationNoSession
+                          : l10n.automationFailed,
+                  ].join('\n'),
+                ),
+            ],
+          ),
+          AsyncLoading() => const LinearProgressIndicator(),
+          _ => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              history.hasError
+                  ? l10n.automationHistoryError
+                  : l10n.automationHistoryEmpty,
+            ),
+          ),
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.filesOk),
         ),
       ],
     );

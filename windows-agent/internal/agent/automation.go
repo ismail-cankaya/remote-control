@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/automation"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/session"
@@ -22,7 +23,7 @@ const shutdownDelay = 2 * time.Minute
 type helperSource interface{ Helper() session.Helper }
 
 // openAutomations kural motorunu bu bilgisayarın eylemlerine bağlar.
-func openAutomations(dir string, st *store.PairedStore, hs helperSource, pw *power.Controller, log *slog.Logger) (*automation.Engine, error) {
+func openAutomations(dir string, st *store.PairedStore, hs helperSource, pw *power.Controller, al *alerts.Hub, log *slog.Logger) (*automation.Engine, error) {
 	return automation.Open(automation.Options{
 		Path:  filepath.Join(dir, "automations.json"),
 		Probe: automation.ProbeARP,
@@ -39,6 +40,7 @@ func openAutomations(dir string, st *store.PairedStore, hs helperSource, pw *pow
 			}
 			return b.Percent, b.OnAC, true
 		},
+		Ran: func(x automation.Entry) { al.RuleRan(x.Action, x.Error != "") },
 		Log: log,
 	})
 }
@@ -47,7 +49,7 @@ func runAutomation(ctx context.Context, action string, hs helperSource, pw *powe
 	helper := func(method string, params any) error {
 		h := hs.Helper()
 		if h == nil {
-			return errors.New("kullanıcı oturumu açık değil")
+			return automation.ErrNoSession
 		}
 		_, err := h.Call(ctx, method, params)
 		return err

@@ -215,6 +215,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.automations.list` | `{}` | `{rules: [kural], presence: {<clientId>: "present"\|"away"\|"seen"\|"unknown"}, battery, shutdownAt?}` (1.14.0, [ADR-0055](../docs/adr/0055-automations.md)) |
 | `admin.power.cancel` | `{}` | `{cancelled}` — bekleyen kapatma ya da yeniden başlatma (1.14.1) |
 | `admin.automations.save` | `{rule: kural}` | `admin.automations.list` ile aynı — `id` boşsa ekler, doluysa değiştirir; geçersiz kural ya da 20 sınırı → `invalid_params` |
+| `admin.automations.history` | `{}` | `{entries: [{at, trigger, action, error?}]}` — son 100 çalışma, en yenisi başta; `error`: `no_session` \| `failed` (1.14.2) |
 | `admin.automations.remove` | `{id}` | `admin.automations.list` ile aynı |
 
 - **Kural:** `{id, enabled, trigger: {kind, …}, action}`. `kind: "left"` `{clientId, minutes: 2–120}` → `lock` \| `sleep` \| `mute`; `kind: "arrived"` `{clientId}` → `unmute` \| `mute`; `kind: "time"` `{time: "SS:DD", days: [1–7]}` (1 pazartesi, PC'nin yerel saati) → `lock` \| `sleep` \| `shutdown` \| `mute` \| `unmute`; `kind: "battery"` `{percent: 5–50}` → `sleep` \| `shutdown` (son ikisi 1.14.1). Kumanda tanımadığı kuralı göstermez.
@@ -706,6 +707,7 @@ Vektörler: `vectors/gamepad.json`.
 ```
 
 - `kind: "job"` (1.9.1): `process.watch` ile izlenen işlem bitti; `name` ve 0 değilse `exitCode` taşır, yalnız izleyen kumandaya gider.
+- `kind: "rule"` (1.14.2): otomasyon çalıştı; `action` (§5.3) ve yapılamadıysa `failed: true`.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.
 - Kumanda başına tek istek bekler; yenisi eskisini boş yanıtla bitirir.

@@ -58,4 +58,30 @@ void main() {
       throwsA(isA<RcProtocolMismatchException>()),
     );
   });
+
+  test('geçmiş', () {
+    final h = AutomationEntry.listFromResult({
+      'entries': [
+        {
+          'at': '2026-12-23T10:00:00Z',
+          'trigger': {'kind': 'battery', 'percent': 20},
+          'action': 'sleep',
+          'error': 'failed',
+        },
+        {
+          'at': 'bozuk',
+          'trigger': {'kind': 'battery'},
+          'action': 'sleep',
+        },
+        {
+          'at': '2026-12-23T09:00:00Z',
+          'trigger': {'kind': 'moon'},
+          'action': 'sleep',
+        },
+      ],
+    });
+    expect(h.single.error, 'failed');
+    expect(h.single.rule.percent, 20);
+    expect(h.single.at, DateTime.utc(2026, 12, 23, 10));
+  });
 }

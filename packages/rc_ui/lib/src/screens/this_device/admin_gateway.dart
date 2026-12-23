@@ -38,6 +38,9 @@ abstract class AutomationGateway {
   Future<Automations> saveAutomation(AutomationRule rule);
   Future<Automations> removeAutomation(String id);
 
+  /// Son çalışmalar, en yenisi başta.
+  Future<List<AutomationEntry>> automationHistory();
+
   /// Bekleyen kapatmayı iptal eder.
   Future<void> cancelShutdown();
 }
@@ -108,6 +111,12 @@ class AutomationsNotifier extends AsyncNotifier<Automations?> {
     return (await gw.automations())!;
   });
 }
+
+final automationHistoryProvider =
+    FutureProvider.autoDispose<List<AutomationEntry>>((ref) async {
+      final gw = await ref.watch(adminGatewayProvider.future);
+      return (gw as AutomationGateway).automationHistory();
+    }, retry: (_, _) => null);
 
 final automationsProvider =
     AsyncNotifierProvider.autoDispose<AutomationsNotifier, Automations?>(

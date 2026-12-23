@@ -6,6 +6,9 @@ import 'package:rc_ui/rc_ui.dart';
 class FakeAdmin implements AdminGateway, AutomationGateway {
   /// null: servis otomasyon desteklemiyor.
   Automations? automations_;
+  var history = <AutomationEntry>[];
+  @override
+  Future<List<AutomationEntry>> automationHistory() async => history;
   @override
   Future<void> cancelShutdown() async {
     calls.add('cancelShutdown');

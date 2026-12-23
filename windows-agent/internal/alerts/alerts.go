@@ -23,6 +23,8 @@ import (
 const (
 	KindDisk    = "disk"
 	KindBattery = "battery"
+	// KindRule: bir otomasyon çalıştı (ADR-0055).
+	KindRule = "rule"
 )
 
 const (
@@ -51,6 +53,10 @@ type Alert struct {
 	Name    string    `json:"name,omitempty"`
 	// ExitCode biten işlemin çıkış kodudur; 0 gönderilmez.
 	ExitCode uint32 `json:"exitCode,omitempty"`
+
+	// Action çalışan otomasyonun eylemi, Failed yapılamadığıdır.
+	Action string `json:"action,omitempty"`
+	Failed bool   `json:"failed,omitempty"`
 
 	// client doluysa uyarı yalnız o kumandayadır.
 	client string
@@ -154,6 +160,13 @@ func (h *Hub) check() {
 			return
 		}
 	}
+}
+
+// RuleRan çalışan otomasyonu bildirir.
+func (h *Hub) RuleRan(action string, failed bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.add(Alert{Kind: KindRule, Action: action, Failed: failed})
 }
 
 // add h.mu altında çağrılır.

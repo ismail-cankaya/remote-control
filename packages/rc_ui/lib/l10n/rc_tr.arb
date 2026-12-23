@@ -2386,5 +2386,21 @@
   "automationTimeNote": "Bilgisayar o saatte uykudaysa kural çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.",
   "@automationTimeNote": {"description": "Otomasyonlar (1.14)"},
   "automationBatteryNote": "Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.",
-  "@automationBatteryNote": {"description": "Otomasyonlar (1.14)"}
+  "@automationBatteryNote": {"description": "Otomasyonlar (1.14)"},
+  "automationHistory": "Kural geçmişi",
+  "@automationHistory": {"description": "Otomasyonlar (1.14)"},
+  "automationHistoryHint": "Son çalışan kurallar",
+  "@automationHistoryHint": {"description": "Otomasyonlar (1.14)"},
+  "automationHistoryEmpty": "Henüz çalışan kural yok.",
+  "@automationHistoryEmpty": {"description": "Otomasyonlar (1.14)"},
+  "automationHistoryError": "Geçmiş okunamadı.",
+  "@automationHistoryError": {"description": "Otomasyonlar (1.14)"},
+  "automationNoSession": "Yapılamadı: kullanıcı oturumu açık değildi",
+  "@automationNoSession": {"description": "Otomasyonlar (1.14)"},
+  "automationFailed": "Yapılamadı",
+  "@automationFailed": {"description": "Otomasyonlar (1.14)"},
+  "pcAlertRule": "Otomasyon çalışınca",
+  "@pcAlertRule": {"description": "Otomasyonlar (1.14)"},
+  "pcAlertRuleSubtitle": "Bilgisayardaki kurallardan biri bir şey yapınca",
+  "@pcAlertRuleSubtitle": {"description": "Otomasyonlar (1.14)"}
 }
