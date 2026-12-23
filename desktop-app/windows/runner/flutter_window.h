@@ -14,6 +14,7 @@
 #include "clipboard.h"
 #include "keyboard_hook.h"
 #include "tray.h"
+#include "virtual_camera.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -67,6 +68,19 @@ class FlutterWindow : public Win32Window {
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result;
   };
   std::vector<std::shared_ptr<TunnelJob>> tunnel_jobs_;
+
+  // `rc/virtual_camera` kanalı (rc_ui VirtualCamera, ADR-0061). Kameranın açılması ayrı iş
+  // parçacığındadır.
+  void OnCameraCall(
+      const flutter::MethodCall<flutter::EncodableValue>& call,
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  void FinishCameraStart();
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
+      camera_channel_;
+  std::unique_ptr<VirtualCamera> camera_;
+  // Yanıt bekleyen açılış; aynı anda en çok bir tane.
+  std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+      camera_result_;
 
   // `rc/tray` kanalı (rc_ui DesktopTray, ADR-0039).
   void OnTrayCall(

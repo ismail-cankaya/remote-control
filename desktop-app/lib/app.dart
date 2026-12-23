@@ -6,6 +6,7 @@ import 'desktop_shell_windows.dart';
 import 'download_sink_windows.dart';
 import 'file_opener_windows.dart';
 import 'tray_windows.dart';
+import 'virtual_camera_windows.dart';
 
 /// Dokununca açılan dosyalar ve önbelleği (ADR-0045).
 final desktopFileOpener = WindowsFileOpener();
@@ -24,6 +25,7 @@ final desktopOverrides = [
     const ChannelBluetoothTunnel(toPhones: true),
   ),
   desktopTrayProvider.overrideWith((_) => WindowsTray()),
+  virtualCameraProvider.overrideWith((_) => WindowsVirtualCamera()),
 ];
 
 /// Windows kumanda uygulamasının kökü: tema, Türkçe yerelleştirme, yan menülü kabuk.

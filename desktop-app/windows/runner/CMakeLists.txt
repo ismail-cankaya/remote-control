@@ -16,6 +16,9 @@ add_executable(${BINARY_NAME} WIN32
   "main.cpp"
   "tray.cpp"
   "utils.cpp"
+  "virtual_camera.cpp"
+  "../virtual_camera/frame_share.cpp"
+  "../virtual_camera/nv12_scale.cpp"
   "win32_window.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
   "Runner.rc"
@@ -40,6 +43,9 @@ target_compile_definitions(${BINARY_NAME} PRIVATE "NOMINMAX")
 # dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib" "ws2_32.lib" "bthprops.lib")
+# Sanal kamera: telefonun görüntü izi flutter_webrtc eklentisinden alınır.
+target_link_libraries(${BINARY_NAME} PRIVATE flutter_webrtc_plugin
+  "mfplat.lib" "mfuuid.lib" "ole32.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

@@ -23,6 +23,8 @@ constexpr UINT kClipboardDoneMessage = WM_APP + 41;
 constexpr UINT kPadSetupDoneMessage = WM_APP + 42;
 // Bluetooth bağlantısı açıldı ya da açılamadı; sonuç tunnel_jobs_'dadır.
 constexpr UINT kTunnelDoneMessage = WM_APP + 43;
+// Sanal kamera açıldı ya da açılamadı; sonuç camera_'dadır.
+constexpr UINT kCameraStartedMessage = WM_APP + 44;
 // Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
 constexpr UINT_PTR kHiddenStartTimer = 1;
 constexpr UINT kHiddenStartMs = 30000;
@@ -90,6 +92,15 @@ bool FlutterWindow::OnCreate() {
   tunnel_channel_->SetMethodCallHandler(
       [this](const auto& call, auto result) {
         OnTunnelCall(call, std::move(result));
+      });
+
+  camera_channel_ =
+      std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
+          flutter_controller_->engine()->messenger(), "rc/virtual_camera",
+          &flutter::StandardMethodCodec::GetInstance());
+  camera_channel_->SetMethodCallHandler(
+      [this](const auto& call, auto result) {
+        OnCameraCall(call, std::move(result));
       });
 
   tray_channel_ =
@@ -391,6 +402,69 @@ void FlutterWindow::FinishTunnels() {
   }
 }
 
+void FlutterWindow::OnCameraCall(
+    const flutter::MethodCall<flutter::EncodableValue>& call,
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  using flutter::EncodableMap;
+  using flutter::EncodableValue;
+  if (call.method_name() == "status") {
+    result->Success(EncodableValue(EncodableMap{
+        {EncodableValue("supported"), EncodableValue(VirtualCamera::Supported())},
+        {EncodableValue("installed"), EncodableValue(VirtualCamera::Installed())},
+    }));
+    return;
+  }
+  if (call.method_name() == "stop") {
+    if (camera_result_) {
+      const auto waiting = std::move(camera_result_);
+      waiting->Error("cancelled");
+    }
+    camera_ = nullptr;
+    result->Success();
+    return;
+  }
+  if (call.method_name() != "start") {
+    result->NotImplemented();
+    return;
+  }
+  const auto* args = std::get_if<EncodableMap>(call.arguments());
+  const std::string* track = nullptr;
+  if (args != nullptr) {
+    const auto it = args->find(EncodableValue("trackId"));
+    if (it != args->end()) track = std::get_if<std::string>(&it->second);
+  }
+  if (track == nullptr) {
+    result->Error("bad_args", "trackId gerekli");
+    return;
+  }
+  if (camera_result_) {
+    const auto waiting = std::move(camera_result_);
+    waiting->Error("cancelled");
+  }
+  camera_ = nullptr;
+  camera_ = std::make_unique<VirtualCamera>();
+  if (!camera_->Start(*track, GetHandle(), kCameraStartedMessage)) {
+    camera_ = nullptr;
+    result->Error("no_track");
+    return;
+  }
+  camera_result_ = std::move(result);
+}
+
+void FlutterWindow::FinishCameraStart() {
+  if (!camera_result_ || !camera_ || !camera_->started()) return;
+  const auto result = std::move(camera_result_);
+  const HRESULT hr = camera_->start_result();
+  if (SUCCEEDED(hr)) {
+    result->Success();
+    return;
+  }
+  camera_ = nullptr;
+  char code[16];
+  ::sprintf_s(code, "0x%08lX", static_cast<unsigned long>(hr));
+  result->Error(hr == E_ACCESSDENIED ? "denied" : "failed", code);
+}
+
 void FlutterWindow::DeactivateCapture() {
   if (!capturing_) return;
   capturing_ = false;
@@ -410,6 +484,10 @@ void FlutterWindow::OnDestroy() {
   for (const auto& job : tunnel_jobs_) job->result = nullptr;
   tunnel_jobs_.clear();
   tunnel_channel_ = nullptr;
+  // Görüntü izi motorla birlikte gider: kamera önce kapanır.
+  camera_result_ = nullptr;
+  camera_channel_ = nullptr;
+  camera_ = nullptr;
   tray_channel_ = nullptr;
   tray_.Destroy();
   if (flutter_controller_) {
@@ -461,6 +539,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         const auto result = std::move(pad_setup_result_);
         result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
+      return 0;
+    case kCameraStartedMessage:
+      FinishCameraStart();
       return 0;
     case kTunnelDoneMessage:
       FinishTunnels();
