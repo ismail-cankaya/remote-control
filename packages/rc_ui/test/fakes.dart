@@ -1209,6 +1209,17 @@ class FakeGateway implements AgentGateway {
     return session;
   }
 
+  /// Bluetooth köprüsünden açılanların kapıları ve oturumu.
+  final bluetoothPorts = <int>[];
+  FakeAgentSession? bluetoothSession;
+  Object? bluetoothError;
+  @override
+  Future<AgentSession> openBluetooth(PairedAgent a, int port) async {
+    bluetoothPorts.add(port);
+    if (bluetoothError case final e?) throw e;
+    return bluetoothSession ??= FakeAgentSession();
+  }
+
   @override
   Future<SasSession> beginSas({
     required String host,

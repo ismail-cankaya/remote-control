@@ -24,6 +24,9 @@ abstract class AgentGateway {
   /// Ajana şu an ulaşılıyor mu: parmak izi tutan bir bağlantı açılıp hemen kapatılır.
   Future<bool> reachable(PairedAgent a);
 
+  /// [open]'ın yerel Bluetooth köprüsünün ([port]) içinden olanı.
+  Future<AgentSession> openBluetooth(PairedAgent a, int port);
+
   /// Eşleşmiş ajana bağlanır ve `device.info`'yu alır; bağlantı açık kalır.
   Future<AgentSession> open(PairedAgent a);
 }
@@ -85,8 +88,13 @@ class RcAgentGateway implements AgentGateway {
   }
 
   @override
-  Future<AgentSession> open(PairedAgent a) async {
-    final c = await connectPaired(a, await _identity());
+  Future<AgentSession> open(PairedAgent a) => _open(a, null);
+
+  @override
+  Future<AgentSession> openBluetooth(PairedAgent a, int port) => _open(a, port);
+
+  Future<AgentSession> _open(PairedAgent a, int? port) async {
+    final c = await connectPaired(a, await _identity(), bluetoothPort: port);
     try {
       return RcAgentSession(c, await rc.deviceInfo(c));
     } catch (_) {

@@ -181,12 +181,24 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
     String deviceId, {
     required String platform,
     required String osVersion,
-  }) => _changeOne(
-    deviceId,
-    (a) => a.platform == platform && a.osVersion == osVersion
-        ? a
-        : a.copyWith(platform: platform, osVersion: osVersion),
-  );
+    String? bluetoothAddress,
+    AgentAddress? lanAddress,
+  }) => _changeOne(deviceId, (a) {
+    final bt = bluetoothAddress ?? a.bluetoothAddress;
+    var out = a;
+    if (a.platform != platform ||
+        a.osVersion != osVersion ||
+        a.bluetoothAddress != bt) {
+      out = a.copyWith(
+        platform: platform,
+        osVersion: osVersion,
+        bluetoothAddress: bt,
+      );
+    }
+    return lanAddress == null || out.addresses.contains(lanAddress)
+        ? out
+        : out.withExtra(lanAddress);
+  });
 
   /// Görünen adı değiştirir; boş ya da null ise cihazın kendi adına döner.
   Future<void> rename(String deviceId, String? name) {

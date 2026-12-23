@@ -114,6 +114,10 @@ class _AndroidSession implements AgentSession {
 
 class _Gateway implements AgentGateway {
   @override
+  Future<AgentSession> openBluetooth(PairedAgent a, int port) =>
+      throw UnimplementedError();
+
+  @override
   Future<bool> reachable(PairedAgent a) async => false;
 
   _Gateway(this.session);

@@ -90,6 +90,7 @@ export 'src/state/agent_gateway.dart';
 export 'src/state/agent_session.dart';
 export 'src/state/app_prefs.dart';
 export 'src/state/apps_providers.dart';
+export 'src/state/bluetooth_link.dart';
 export 'src/state/clipboard_sync.dart';
 export 'src/state/desktop_tray.dart';
 export 'src/state/files_providers.dart';

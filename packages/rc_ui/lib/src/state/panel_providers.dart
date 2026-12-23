@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import 'agent_session.dart';
 import 'app_prefs.dart';
+import 'bluetooth_link.dart';
 import 'open_any_address.dart';
 import 'poll.dart';
 import 'providers.dart';
@@ -28,14 +30,27 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
   var _attempt = 0;
   var _opening = false;
   late LinkStatusNotifier _link;
+  late LinkPathNotifier _path;
+  Timer? _probe;
+
+  /// Yerine yenisi açılmış, bekleyen isteklerini bitiren oturumlar.
+  final _leaving = <AgentSession, Timer>{};
   late OpenSessionsNotifier _openSessions;
 
   @override
   Future<AgentSession> build() async {
     // Şerit durumu oturum yaşadıkça yaşar (yalnız bu sağlayıcı yazar).
     _link = ref.watch(linkStatusProvider(deviceId).notifier);
+    _path = ref.watch(linkPathProvider(deviceId).notifier);
     _openSessions = ref.read(openSessionsProvider.notifier);
     ref.onDispose(() {
+      _probe?.cancel();
+      _probe = null;
+      _leaving.forEach((s, t) {
+        t.cancel();
+        s.close();
+      });
+      _leaving.clear();
       _retry?.cancel();
       _retry = null;
       if (_current case final s?) {
@@ -58,13 +73,26 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
 
   /// Bütün bilinen adresler aynı anda denenir; açılan birincil değilse birincil yapılır
   /// (aktarımlar ve sonraki açılış önce onu kullanır).
-  Future<AgentSession> _open() async {
+  ///
+  /// Hiçbirine ulaşılamazsa bilgisayara Bluetooth'tan bağlanılır (ADR-0042). Başka hatada
+  /// (parmak izi, iptal) yol değiştirilmez.
+  Future<AgentSession> _open({bool networkOnly = false}) async {
     final agents = await ref.read(pairedAgentsProvider.future);
     final a = agents.firstWhere((x) => x.deviceId == deviceId);
-    final (session, address) = await openAnyAddress(
-      ref.read(agentGatewayProvider),
-      a,
-    );
+    final AgentSession session;
+    AgentAddress? address;
+    try {
+      (session, address) = await openAnyAddress(
+        ref.read(agentGatewayProvider),
+        a,
+      );
+    } catch (e) {
+      if (!isTransient(e)) rethrow;
+      final bt = networkOnly ? null : await _openBluetooth(a);
+      if (bt == null) rethrow;
+      _learn(a, bt.info, viaBluetooth: true);
+      return _opened(bt, LinkPath.bluetooth);
+    }
     if (address != a.addresses.first) {
       unawaited(
         ref
@@ -73,8 +101,86 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
             .catchError((Object _) {}),
       );
     }
-    final info = session.info;
-    if (a.platform != info.platform || a.osVersion != info.osVersion) {
+    _learn(a, session.info, viaBluetooth: false);
+    return _opened(session, LinkPath.network);
+  }
+
+  AgentSession _opened(AgentSession s, LinkPath path) {
+    if (!ref.mounted) return s;
+    _path.set(path);
+    _probe?.cancel();
+    _probe = path == LinkPath.bluetooth
+        ? Timer.periodic(
+            ref.read(networkProbeIntervalProvider),
+            (_) => _tryNetwork(),
+          )
+        : null;
+    return s;
+  }
+
+  Future<AgentSession?> _openBluetooth(PairedAgent a) async {
+    final tunnel = ref.read(bluetoothTunnelProvider);
+    if (tunnel == null) return null;
+    final gateway = ref.read(agentGatewayProvider);
+    try {
+      final address = await bluetoothAddressOf(ref, a);
+      if (address == null) return null;
+      return await gateway.openBluetooth(a, await tunnel.open(address));
+    } catch (e) {
+      if (!isTransient(e)) rethrow;
+      return null; // ağın hatası gösterilir
+    }
+  }
+
+  /// Bluetooth'tayken ağ geldiyse ona geçer. Yeni oturum açılmadan eskisi bırakılmaz; bekleyen
+  /// istekler eskisinde biter, hiçbiri yinelenmez.
+  Future<void> _tryNetwork() async {
+    if (_opening || _current == null || _retry != null) return;
+    final app = SchedulerBinding.instance.lifecycleState;
+    if (app == AppLifecycleState.hidden || app == AppLifecycleState.paused) {
+      return;
+    }
+    _opening = true;
+    try {
+      final agents = await ref.read(pairedAgentsProvider.future);
+      final a = agents.firstWhere((x) => x.deviceId == deviceId);
+      if (!await ref.read(agentGatewayProvider).reachable(a) || !ref.mounted) {
+        return;
+      }
+      final s = await _open(networkOnly: true);
+      if (!ref.mounted) {
+        await s.close();
+        return;
+      }
+      final old = _current;
+      _retry?.cancel();
+      _retry = null;
+      _attempt = 0;
+      _adopt(s);
+      state = AsyncData(s);
+      _link.set(LinkStatus.up);
+      if (old != null) {
+        _leaving[old] = Timer(RcConnection.bluetoothTimeout, () {
+          _leaving.remove(old);
+          old.close();
+        });
+      }
+      ref.read(transfersProvider.notifier).resumeInterrupted(deviceId);
+    } catch (_) {
+      // Bluetooth bağlantısı sürer; sonraki yoklamada yeniden denenir.
+    } finally {
+      _opening = false;
+    }
+  }
+
+  /// Bağlantıda öğrenilenleri kaydeder: tür, sürüm ve öteki yolun adresi.
+  void _learn(PairedAgent a, DeviceInfo info, {required bool viaBluetooth}) {
+    final lan = viaBluetooth ? info.lanAddress : null;
+    if (a.platform != info.platform ||
+        a.osVersion != info.osVersion ||
+        (info.bluetoothAddress != null &&
+            a.bluetoothAddress != info.bluetoothAddress) ||
+        (lan != null && !a.addresses.contains(lan))) {
       unawaited(
         ref
             .read(pairedAgentsProvider.notifier)
@@ -82,11 +188,12 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
               deviceId,
               platform: info.platform,
               osVersion: info.osVersion,
+              bluetoothAddress: info.bluetoothAddress,
+              lanAddress: lan,
             )
             .catchError((Object _) {}), // sonraki bağlantıda yeniden denenir
       );
     }
-    return session;
   }
 
   void _adopt(AgentSession s) {
@@ -141,7 +248,9 @@ class AgentSessionNotifier extends AsyncNotifier<AgentSession> {
       // Önce yeni oturum: şeridin kalkmasını dinleyenler (ekran yayını) onu okur.
       state = AsyncData(s);
       _link.set(LinkStatus.up);
-      ref.read(transfersProvider.notifier).resumeInterrupted(deviceId);
+      if (ref.read(linkPathProvider(deviceId)) == LinkPath.network) {
+        ref.read(transfersProvider.notifier).resumeInterrupted(deviceId);
+      }
     } catch (e, st) {
       if (!ref.mounted) return;
       if (isTransient(e)) {

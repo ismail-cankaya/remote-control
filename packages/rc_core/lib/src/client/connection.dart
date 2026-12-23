@@ -31,6 +31,10 @@ class RcConnection {
   /// Varsayılan canlılık yoklaması aralığı ([connect]).
   static const defaultKeepAlive = Duration(seconds: 10);
 
+  /// Bluetooth yavaştır: sağlam bağlantı kopmuş sayılmasın (ADR-0042 §7).
+  static const bluetoothKeepAlive = Duration(seconds: 30);
+  static const bluetoothTimeout = Duration(seconds: 60);
+
   /// Ajanın TLS sertifikasının SHA-256(DER) parmak izi (64 küçük harf hex).
   final String peerFingerprint;
 
@@ -48,6 +52,7 @@ class RcConnection {
     String? pinnedFingerprint,
     Duration timeout = const Duration(seconds: 10),
     Duration keepAlive = defaultKeepAlive,
+    Duration requestTimeout = const Duration(seconds: 10),
   }) async {
     String? seen;
     final client = pinnedHttpClient(
@@ -62,7 +67,10 @@ class RcConnection {
         customClient: client,
       ).timeout(timeout);
       ws.pingInterval = keepAlive;
-      return RcConnection._(RpcChannel(ws), seen!);
+      return RcConnection._(
+        RpcChannel(ws, defaultTimeout: requestTimeout),
+        seen!,
+      );
     } catch (e) {
       if (pinnedFingerprint != null &&
           seen != null &&
@@ -79,7 +87,7 @@ class RcConnection {
   bool get isClosed => _ch.isClosed;
   Future<void> get done => _ch.done;
 
-  /// İstek gönderir; varsayılan süre 10 sn.
+  /// İstek gönderir; varsayılan süre [connect]'teki `requestTimeout`tur (10 sn).
   Future<Object?> request(
     String method, [
     Map<String, Object?> params = const {},

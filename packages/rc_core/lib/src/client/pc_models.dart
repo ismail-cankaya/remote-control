@@ -87,6 +87,9 @@ enum CapabilityState {
 
   /// Android: gereken izin verilmemiş (telefonda verilebilir).
   noPermission,
+
+  /// Bluetooth bağlantısında kullanılamaz; Wi-Fi gerekir (ADR-0042).
+  needsNetwork,
   unsupported;
 
   /// Tanınmayan değer [unsupported] sayılır.
@@ -94,6 +97,7 @@ enum CapabilityState {
     'available' => available,
     'no_session' => noSession,
     'no_permission' => noPermission,
+    'transport_unsupported' => needsNetwork,
     _ => unsupported,
   };
 }
@@ -104,6 +108,7 @@ class Capabilities {
     required this.sessionActive,
     this.user,
     this.permissions,
+    this.bluetooth = false,
   });
 
   factory Capabilities.fromJson(Object? json) {
@@ -118,12 +123,16 @@ class Capabilities {
       sessionActive: _bool(session, 'active'),
       user: _opt<String>(session, 'user'),
       permissions: perms == null ? null : AgentPermissions.fromJson(perms),
+      bluetooth: m['transport'] == 'bluetooth',
     );
   }
 
   final Map<String, CapabilityState> states;
   final bool sessionActive;
   final String? user;
+
+  /// Bu bağlantı Bluetooth'tan mı yürüyor (ADR-0042).
+  final bool bluetooth;
 
   /// Android ajanının izinleri; Windows ajanında null.
   final AgentPermissions? permissions;

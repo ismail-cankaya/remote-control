@@ -7,6 +7,7 @@ class MainActivity : FlutterActivity() {
     private var agent: AgentChannel? = null
     private var gamepad: GamepadChannel? = null
     private var bluetooth: BluetoothInputChannel? = null
+    private var tunnel: BluetoothTunnelChannel? = null
     private var clipboard: ClipboardChannel? = null
     private var pcAudio: PcAudioChannel? = null
     private var backup: io.rcontrol.mobile.backup.PhotoBackupChannel? = null
@@ -46,6 +47,7 @@ class MainActivity : FlutterActivity() {
             it.register(flutterEngine.dartExecutor.binaryMessenger)
             if (visible) it.onStart()
         }
+        tunnel = BluetoothTunnelChannel(applicationContext).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         pcAudio = PcAudioChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         backup = io.rcontrol.mobile.backup.PhotoBackupChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         alerts = io.rcontrol.mobile.alerts.PcAlertsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
@@ -59,6 +61,8 @@ class MainActivity : FlutterActivity() {
         gamepad = null
         bluetooth?.dispose()
         bluetooth = null
+        tunnel?.dispose()
+        tunnel = null
         clipboard?.dispose()
         clipboard = null
         pcAudio?.dispose()

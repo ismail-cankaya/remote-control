@@ -75,13 +75,25 @@ Future<RcConnection> connectPaired(
   PairedAgent a,
   ClientIdentity me, {
   Duration timeout = const Duration(seconds: 10),
+
+  /// Verilirse ağ yerine bu yerel Bluetooth köprüsüne (127.0.0.1) bağlanılır.
+  int? bluetoothPort,
 }) async {
-  final c = await RcConnection.connect(
-    host: a.host,
-    port: a.port,
-    pinnedFingerprint: a.fingerprint,
-    timeout: timeout,
-  );
+  final c = bluetoothPort == null
+      ? await RcConnection.connect(
+          host: a.host,
+          port: a.port,
+          pinnedFingerprint: a.fingerprint,
+          timeout: timeout,
+        )
+      : await RcConnection.connect(
+          host: '127.0.0.1',
+          port: bluetoothPort,
+          pinnedFingerprint: a.fingerprint,
+          timeout: const Duration(seconds: 20),
+          keepAlive: RcConnection.bluetoothKeepAlive,
+          requestTimeout: RcConnection.bluetoothTimeout,
+        );
   try {
     final h = await hello(c, me, token: a.token);
     if (!h.paired) throw const RcPairingException('revoked');
@@ -100,12 +112,18 @@ class DeviceInfo {
     required this.platform,
     required this.osVersion,
     required this.appVersion,
+    this.bluetoothAddress,
+    this.lanAddress,
   });
   final String deviceId;
   final String deviceName;
   final String platform;
   final String osVersion;
   final String appVersion;
+
+  /// Ajanın dinlediği Bluetooth adresi ve yerel ağ adresi; bilinmiyorsa null.
+  final String? bluetoothAddress;
+  final AgentAddress? lanAddress;
 }
 
 Future<DeviceInfo> deviceInfo(RcConnection c) async {
@@ -116,5 +134,16 @@ Future<DeviceInfo> deviceInfo(RcConnection c) async {
     platform: _str(r, 'platform'),
     osVersion: _str(r, 'osVersion'),
     appVersion: _str(r, 'appVersion'),
+    bluetoothAddress: switch (r['bluetoothAddress']) {
+      final String a when a.isNotEmpty => a,
+      _ => null,
+    },
+    lanAddress: switch (r['lanAddress']) {
+      {'host': final String h, 'port': final int p} when h.isNotEmpty => (
+        host: h,
+        port: p,
+      ),
+      _ => null,
+    },
   );
 }

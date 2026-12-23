@@ -27,6 +27,10 @@ class _Store implements PairedAgentStore {
 /// Bağlanamayan kapı: panelin uygulamada açıldığını hata ekranıyla gösterir.
 class _OfflineGateway implements AgentGateway {
   @override
+  Future<AgentSession> openBluetooth(PairedAgent a, int port) =>
+      throw UnimplementedError();
+
+  @override
   Future<bool> reachable(PairedAgent a) async => false;
 
   @override

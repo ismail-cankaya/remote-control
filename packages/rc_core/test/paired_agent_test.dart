@@ -96,4 +96,31 @@ void main() {
       expect(a.mergeAddresses([vpn]).withoutAddress(lan).addresses, [vpn]);
     },
   );
+
+  test('Bluetooth adresi saklanır, eski kayıtta yoktur', () {
+    const a = PairedAgent(
+      deviceId: 'd',
+      name: 'PC',
+      host: '192.168.1.5',
+      port: 47800,
+      fingerprint: 'f',
+      token: 't',
+    );
+    expect(PairedAgent.fromJson(a.toJson()).bluetoothAddress, isNull);
+    final b = a.copyWith(bluetoothAddress: 'C0:FF:EE:00:00:01');
+    expect(
+      PairedAgent.fromJson(b.toJson()).copyWith(name: 'x').bluetoothAddress,
+      'C0:FF:EE:00:00:01',
+    );
+  });
+
+  test('Bluetooth yetenekleri', () {
+    final c = Capabilities.fromJson({
+      'capabilities': {'fs.read': 'transport_unsupported'},
+      'session': {'active': true, 'user': null},
+      'transport': 'bluetooth',
+    });
+    expect(c.bluetooth, isTrue);
+    expect(c.of('fs.read'), CapabilityState.needsNetwork);
+  });
 }

@@ -19,6 +19,7 @@ class PairedAgent {
     this.platform,
     this.osVersion,
     this.customName,
+    this.bluetoothAddress,
   });
 
   /// En çok kaç ek adres tutulur (en eskisi düşer).
@@ -38,6 +39,9 @@ class PairedAgent {
 
   /// Kullanıcının verdiği görünen ad; yoksa cihazın kendi adı ([name]).
   final String? customName;
+
+  /// Ajanın Bluetooth adresi; bağlantı sırasında ajandan öğrenilir (ADR-0042).
+  final String? bluetoothAddress;
 
   /// Arayüzde gösterilen ad.
   String get displayName => customName ?? name;
@@ -59,6 +63,7 @@ class PairedAgent {
     String? platform,
     String? osVersion,
     String? Function()? customName,
+    String? bluetoothAddress,
   }) => PairedAgent(
     deviceId: deviceId,
     name: name ?? this.name,
@@ -70,6 +75,7 @@ class PairedAgent {
     platform: platform ?? this.platform,
     osVersion: osVersion ?? this.osVersion,
     customName: customName == null ? this.customName : customName(),
+    bluetoothAddress: bluetoothAddress ?? this.bluetoothAddress,
   );
 
   /// [address]'i birincil yapar; eski birincil ek adreslerin başına geçer.
@@ -122,6 +128,7 @@ class PairedAgent {
     'platform': ?platform,
     'osVersion': ?osVersion,
     'customName': ?customName,
+    'bluetoothAddress': ?bluetoothAddress,
   };
 
   static String? _text(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -143,5 +150,6 @@ class PairedAgent {
     platform: _text(j['platform']),
     osVersion: _text(j['osVersion']),
     customName: _text(j['customName']),
+    bluetoothAddress: _text(j['bluetoothAddress']),
   );
 }
