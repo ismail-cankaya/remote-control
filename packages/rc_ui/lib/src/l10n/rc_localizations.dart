@@ -5772,6 +5772,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bluetooth\'tayken oyun kolu, telefonun Bluetooth kolu olarak çalışır.'**
   String get btPadOnly;
+
+  /// transport_unsupported ve too_large hataları
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi\'ye bağlanıp yeniden deneyin.'**
+  String get errNeedsNetwork;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

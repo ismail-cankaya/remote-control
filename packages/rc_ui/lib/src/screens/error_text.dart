@@ -85,7 +85,7 @@ String _remote(RcLocalizations l10n, RcRemoteException e) => switch (e) {
   RcRemoteException(
     code: RcErrorCode.transportUnsupported || RcErrorCode.tooLarge,
   ) =>
-    l10n.capNeedsNetwork,
+    l10n.errNeedsNetwork,
   // Bilinmeyen (gelecekteki) bir kod.
   RcRemoteException() => l10n.errUnexpected,
 };

@@ -2456,5 +2456,7 @@
   "btTunnelFailed": "Bluetooth'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol 1.15.1 ya da yenisi kurulu olmalı ve Bluetooth açık olmalı.",
   "@btTunnelFailed": {"description": "Bluetooth'tan eşleşirken bağlanılamadı"},
   "btPadOnly": "Bluetooth'tayken oyun kolu, telefonun Bluetooth kolu olarak çalışır.",
-  "@btPadOnly": {"description": "Bluetooth bağlantısında oyun kolu sayfası"}
+  "@btPadOnly": {"description": "Bluetooth bağlantısında oyun kolu sayfası"},
+  "errNeedsNetwork": "Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi'ye bağlanıp yeniden deneyin.",
+  "@errNeedsNetwork": {"description": "transport_unsupported ve too_large hataları"}
 }

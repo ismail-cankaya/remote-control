@@ -3273,4 +3273,8 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get btPadOnly =>
       'Bluetooth\'tayken oyun kolu, telefonun Bluetooth kolu olarak çalışır.';
+
+  @override
+  String get errNeedsNetwork =>
+      'Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi\'ye bağlanıp yeniden deneyin.';
 }
