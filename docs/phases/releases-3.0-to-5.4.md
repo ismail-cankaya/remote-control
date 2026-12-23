@@ -4,9 +4,8 @@
 
 ## Kalınan yer
 
-- **Sürüm:** 3.0.0 · **Dal:** `feature/3.0-admin-elevation`
-- **Biten:** plan, ADR-0063, ADR-0064, `internal/db`, `internal/audit`, `internal/authz`, iki kanalın tek kapısı, uygulama
-- **Sıradaki:** adım 8: sürüm numarası, tam test, kod incelemesi, `release/3`
+- **Biten:** 3.0.0 (`release/3`)
+- **Sıradaki:** 3.1.0, dal `feature/3.1-audit-log-viewer`
 
 ## Çalışma kuralları
 
@@ -23,7 +22,7 @@
 
 | Sürüm | Ne bitirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
-| 3.0 | Yönetici Modu, veritabanı, günlük kaydı | `feature/3.0-admin-elevation` | 66 | 0063, 0064 | 🚧 |
+| 3.0 | Yönetici Modu, veritabanı, günlük kaydı | `feature/3.0-admin-elevation` | 66 | 0063, 0064 | 👀 |
 | 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | ⬜ |
 | 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | ⬜ |
 | 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | ⬜ |
@@ -48,7 +47,12 @@
 - [x] **5.** Kontrol ve yönetim kanalları tek kapıdan geçer; `elevation.*`
 - [x] **6.** Ekran yayını Yönetici Modu'na bağlanır
 - [x] **7.** `rc_core` ve arayüz: anahtar, kalan süre, parola penceresi, süre ayarı
-- [ ] **8.** Protokol, kılavuz, sürüm, tam test, kod incelemesi, `release/3`
+- [x] **8.** Protokol, kılavuz, sürüm, tam test, kod incelemesi, `release/3`
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 16, `rc_ui` 720, masaüstü 29, mobil 36, Kotlin 355. Hizmet dosyası 15,0 MB'tan 19,0 MB'a çıktı; veritabanının açılışı 1,3 ms. Kurulum dosyası 3.6 sonunda derlenir.
+
+Birlikte çalışma testi `screen.elevated` olayının bazen iki kez gittiğini gösterdi; düzeltildi.
 
 ### Elle denenecekler
 - [ ] Doğru ve yanlış parola; 5 yanlıştan sonra kilit; kilitliyken hizmeti yeniden başlatma
