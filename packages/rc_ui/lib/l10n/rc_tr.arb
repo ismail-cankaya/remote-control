@@ -1489,8 +1489,6 @@
   "@addressNewSubtitle": {"description": "Ayarlar - Cihazlar"},
   "addressAdd": "Ekle",
   "@addressAdd": {"description": "Ayarlar - Cihazlar"},
-  "addressLimit": "En çok {count} adres eklenebilir",
-  "@addressLimit": {"description": "Ayarlar - Cihazlar", "placeholders": {"count": {"type": "int"}}},
   "addressInvalid": "Geçerli bir IP adresi ya da ad girin",
   "@addressInvalid": {"description": "Ayarlar - Cihazlar"},
   "addressPortHelp": "Boş bırakılırsa 47800",

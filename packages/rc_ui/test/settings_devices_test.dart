@@ -106,7 +106,7 @@ void main() {
     expect(find.text('VPN'), findsOneWidget);
   });
 
-  testWidgets('beş adresten sonra eklenemez; ek adres silinir', (t) async {
+  testWidgets('altıncı adres eklenir; ek adres silinir', (t) async {
     await open(
       t,
       agents: [
@@ -115,17 +115,15 @@ void main() {
         ]),
       ],
     );
-    expect(find.text('En çok 5 adres eklenebilir'), findsOneWidget);
-    expect(
-      t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Ekle')).enabled,
-      isFalse,
-    );
+    await t.tap(find.text('Ekle'));
+    await settle(t);
+    await addAddress(t, '100.64.0.7');
+    expect(store.agents.first.addresses, hasLength(6));
     // Birincil adres silinemez: silme düğmesi yalnız ek adreslerde.
-    expect(find.byIcon(Icons.close), findsNWidgets(4));
+    expect(find.byIcon(Icons.close), findsNWidgets(5));
     await t.tap(find.byTooltip('10.0.0.2:47800 adresini sil'));
     await settle(t);
-    expect(store.agents.first.altAddresses, hasLength(3));
-    expect(find.text('En çok 5 adres eklenebilir'), findsNothing);
+    expect(store.agents.first.altAddresses, hasLength(4));
   });
 
   testWidgets('görünen ad değişir; boş bırakılınca kendi adı', (t) async {

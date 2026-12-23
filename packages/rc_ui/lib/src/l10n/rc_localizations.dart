@@ -2872,12 +2872,6 @@ abstract class RcLocalizations {
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'En çok {count} adres eklenebilir'**
-  String addressLimit(int count);
-
-  /// Ayarlar - Cihazlar
-  ///
-  /// In tr, this message translates to:
   /// **'Geçerli bir IP adresi ya da ad girin'**
   String get addressInvalid;
 

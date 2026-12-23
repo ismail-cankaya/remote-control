@@ -161,7 +161,7 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
         customName: () => a.customName ?? old.customName,
       );
       if (old.fingerprint == a.fingerprint) {
-        next = next.mergeAddresses(old.addresses);
+        next = next.inheritAddresses(old);
       }
     }
     return [
@@ -214,15 +214,37 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
     );
   }
 
-  /// Elle ek adres ekler; yer yoksa [TooManyAddressesException].
-  Future<void> addAddress(String deviceId, AgentAddress address) =>
-      _changeOne(deviceId, (a) {
-        if (a.addresses.contains(address)) return a;
-        if (a.addresses.length > PairedAgent.maxAltAddresses) {
-          throw const TooManyAddressesException();
-        }
-        return a.withExtra(address);
-      });
+  /// Elle adres ekler; sayısı sınırsızdır ve kendiliğinden silinmez.
+  Future<void> addAddress(
+    String deviceId,
+    AgentAddress address, {
+    String? name,
+  }) => _changeOne(deviceId, (a) {
+    final n = _addressName(name);
+    return a.keptAddresses.contains(address) &&
+            a.addresses.contains(address) &&
+            n == null
+        ? a
+        : a.withKept(address, name: n);
+  });
+
+  /// Adresin adını değiştirir; boş ya da null adı kaldırır.
+  Future<void> nameAddress(
+    String deviceId,
+    AgentAddress address,
+    String? name,
+  ) => _changeOne(deviceId, (a) {
+    final n = _addressName(name);
+    return a.addressNames[address] == n ? a : a.withAddressName(address, n);
+  });
+
+  static String? _addressName(String? name) {
+    final n = name?.trim() ?? '';
+    if (n.isEmpty) return null;
+    return n.length > kMaxClientNameLength
+        ? n.substring(0, kMaxClientNameLength)
+        : n;
+  }
 
   /// Adresi siler; cihazın son adresi silinmez.
   Future<void> removeAddress(String deviceId, AgentAddress address) =>
@@ -241,11 +263,6 @@ class PairedAgentsNotifier extends AsyncNotifier<List<PairedAgent>> {
               if (x.deviceId != deviceId) x,
           ],
   );
-}
-
-/// Cihazın bütün adres yerleri dolu ([PairedAgent.maxAltAddresses] + 1).
-class TooManyAddressesException implements Exception {
-  const TooManyAddressesException();
 }
 
 final pairedAgentsProvider =

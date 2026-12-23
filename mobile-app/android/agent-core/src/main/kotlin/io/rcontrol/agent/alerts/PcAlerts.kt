@@ -1,6 +1,7 @@
 package io.rcontrol.agent.alerts
 
 import io.rcontrol.agent.audio.PinnedTrust
+import io.rcontrol.agent.backup.AddressPicker
 import io.rcontrol.agent.backup.canConnect
 import io.rcontrol.agent.store.SealedList
 import io.rcontrol.agent.store.Sealer
@@ -134,10 +135,11 @@ class AlertWatcher(
     private val onAlert: (AlertSubscription, PcAlert) -> Unit,
     private val waitSeconds: Int = 240,
     private val retryMs: List<Long> = listOf(10_000, 30_000, 120_000, 300_000, 900_000),
-    private val reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
+    reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
     /** Bluetooth köprüsünün yerel kapısı; açılamazsa [IOException]. */
     private val tunnel: (String) -> Int = { throw IOException("Bluetooth yok") },
 ) {
+    private val picker = AddressPicker(reachable)
     private val lock = Object()
 
     @Volatile
@@ -170,8 +172,9 @@ class AlertWatcher(
             if (sub.error == "unpaired") return
             val before = synchronized(lock) { woken.also { woken = false } }
             if (before) failures = 0
+            var network: Pair<String, Int>? = null
             try {
-                val address = sub.hosts.firstOrNull(reachable)
+                val address = picker.pick(sub.hosts)?.also { network = it }
                     ?: sub.bluetoothAddress?.let { "127.0.0.1" to tunnel(it) }
                     ?: throw IOException("ulaşılamadı")
                 if (stopped) return
@@ -184,6 +187,7 @@ class AlertWatcher(
                     store.update(deviceId) { it.copy(epoch = reply.epoch, after = reply.last, error = null) }
                 }
             } catch (e: IOException) {
+                network?.let { picker.failed(it, e) }
                 val status = (e as? AlertRefused)?.status
                 if (status == 401) {
                     store.update(deviceId) { it.copy(error = "unpaired") }

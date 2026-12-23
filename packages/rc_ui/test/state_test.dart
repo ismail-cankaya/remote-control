@@ -146,21 +146,21 @@ void main() {
       expect(store.agents.single.displayName, 'Salon');
     });
 
-    test('ek adres: tekrar eklenmez, en çok 5, sonuncusu silinmez', () async {
+    test('ek adres: tekrar eklenmez, sınır yok, sonuncusu silinmez', () async {
       final (c, store) = make();
       final n = c.read(pairedAgentsProvider.notifier);
       AgentAddress ip(int i) => (host: '10.0.0.$i', port: 47800);
-      for (var i = 1; i <= 4; i++) {
+      for (var i = 1; i <= 8; i++) {
         await n.addAddress('pc-1', ip(i));
       }
       final saves = store.saves;
       await n.addAddress('pc-1', ip(2));
       expect(store.saves, saves);
-      await expectLater(
-        n.addAddress('pc-1', ip(9)),
-        throwsA(isA<TooManyAddressesException>()),
-      );
-      expect(store.agents.single.addresses, hasLength(5));
+      await n.addAddress('pc-1', ip(9), name: ' Ev ');
+      expect(store.agents.single.addresses, hasLength(10));
+      expect(store.agents.single.addressNames, {ip(9): 'Ev'});
+      await n.nameAddress('pc-1', ip(9), '  ');
+      expect(store.agents.single.addressNames, isEmpty);
       for (final a in store.agents.single.addresses) {
         await n.removeAddress('pc-1', a);
       }

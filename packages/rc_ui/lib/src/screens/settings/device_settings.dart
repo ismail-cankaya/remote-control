@@ -98,7 +98,6 @@ class DeviceSettings extends ConsumerWidget {
       appPrefsProvider.select((p) => p.deviceQuality[id]),
     );
     final hidden = ref.watch(showHiddenProvider(id)).value ?? false;
-    const limit = PairedAgent.maxAltAddresses + 1;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -129,9 +128,6 @@ class DeviceSettings extends ConsumerWidget {
               title: l10n.addressNew,
               subtitle: l10n.addressNewSubtitle,
               label: l10n.addressAdd,
-              disabledReason: agent.addresses.length >= limit
-                  ? l10n.addressLimit(limit)
-                  : null,
               onPressed: () async {
                 final a = await showAddressDialog(context);
                 if (a == null || !context.mounted) return;

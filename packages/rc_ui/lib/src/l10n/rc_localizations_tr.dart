@@ -1574,11 +1574,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get addressAdd => 'Ekle';
 
   @override
-  String addressLimit(int count) {
-    return 'En çok $count adres eklenebilir';
-  }
-
-  @override
   String get addressInvalid => 'Geçerli bir IP adresi ya da ad girin';
 
   @override
