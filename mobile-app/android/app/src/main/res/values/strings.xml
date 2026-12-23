@@ -43,4 +43,8 @@
     <string name="rule_shutdown">bilgisayarı kapat</string>
     <string name="rule_mute">sesi kapat</string>
     <string name="rule_unmute">sesi aç</string>
+    <string name="camera_channel">Bilgisayara kamera</string>
+    <string name="camera_live">Kamera açık · %1$s görüyor</string>
+    <string name="camera_ready">Kamera hazır · %1$s bekleniyor</string>
+    <string name="camera_starting">Kamera başlatılıyor</string>
 </resources>

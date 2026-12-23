@@ -14,6 +14,7 @@ import android.os.IBinder
 import android.util.Log
 import io.rcontrol.agent.AgentCore
 import io.rcontrol.agent.StartGuard
+import io.rcontrol.mobile.camera.AndroidCameraPort
 import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.GestureExecutor
 import io.rcontrol.mobile.screen.ProjectionHolder
@@ -127,6 +128,7 @@ class AgentService : Service() {
                     screenSettings = prefs,
                     notifications = PhoneNotifications.hub(applicationContext),
                     bluetooth = true,
+                    camera = AndroidCameraPort(applicationContext),
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)

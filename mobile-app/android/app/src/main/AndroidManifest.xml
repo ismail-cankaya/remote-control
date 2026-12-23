@@ -35,7 +35,9 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
-    <!-- QR ile eşleştirme (mobile_scanner); kamera zorunlu değil, elle kod girilebilir -->
+    <!-- Telefonu kamera yapma (ADR-0061); yalnız kullanıcı başlatınca çalışan ön plan servisi -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <!-- QR ile eşleştirme (mobile_scanner) ve telefonu kamera yapma; kamera zorunlu değil -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
@@ -126,6 +128,10 @@
             android:name=".PcAudioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".camera.CameraService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
         <activity
             android:name=".screen.ConsentActivity"
             android:exported="false"

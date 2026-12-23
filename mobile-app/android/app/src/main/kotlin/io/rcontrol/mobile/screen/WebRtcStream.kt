@@ -75,20 +75,21 @@ class WebRtcStream private constructor(
         runCatching { helper.dispose() }
     }
 
-    private class SdpException(message: String) : Exception(message)
+    internal class SdpException(message: String) : Exception(message)
 
     companion object {
         private const val TAG = "WebRtcStream"
         const val FPS = 30
-        private const val GATHER_TIMEOUT_MS = 2_000L
+        internal const val GATHER_TIMEOUT_MS = 2_000L
 
         private var factory: PeerConnectionFactory? = null
         private var egl: EglBase? = null
-        private var encoderName = ""
+        internal var encoderName = ""
+            private set
 
         /** Fabrika süreç başına bir kez; flutter_webrtc ile aynı libwebrtc kopyası (ADR-0030 §3). */
         @Synchronized
-        private fun factory(ctx: Context): Pair<PeerConnectionFactory, EglBase> {
+        internal fun factory(ctx: Context): Pair<PeerConnectionFactory, EglBase> {
             factory?.let { return it to egl!! }
             PeerConnectionFactory.initialize(
                 PeerConnectionFactory.InitializationOptions.builder(ctx.applicationContext).createInitializationOptions(),
@@ -183,7 +184,7 @@ class WebRtcStream private constructor(
             sender.parameters = p
         }
 
-        private fun observer(l: StreamListener, gathered: CompletableDeferred<Unit>) = object : PeerConnection.Observer {
+        internal fun observer(l: StreamListener, gathered: CompletableDeferred<Unit>) = object : PeerConnection.Observer {
             override fun onIceConnectionChange(s: PeerConnection.IceConnectionState) {
                 when (s) {
                     PeerConnection.IceConnectionState.CONNECTED, PeerConnection.IceConnectionState.COMPLETED -> l.onIce(Ice.CONNECTED)
@@ -208,7 +209,7 @@ class WebRtcStream private constructor(
             override fun onRenegotiationNeeded() = Unit
         }
 
-        private suspend fun PeerConnection.awaitSdp(call: PeerConnection.(SdpObserver) -> Unit): SessionDescription =
+        internal suspend fun PeerConnection.awaitSdp(call: PeerConnection.(SdpObserver) -> Unit): SessionDescription =
             suspendCancellableCoroutine { cont ->
                 call(object : SdpObserver {
                     override fun onCreateSuccess(d: SessionDescription) = cont.resume(d)
@@ -218,7 +219,7 @@ class WebRtcStream private constructor(
                 })
             }
 
-        private suspend fun PeerConnection.await(call: PeerConnection.(SdpObserver) -> Unit): Unit =
+        internal suspend fun PeerConnection.await(call: PeerConnection.(SdpObserver) -> Unit): Unit =
             suspendCancellableCoroutine { cont ->
                 call(object : SdpObserver {
                     override fun onCreateSuccess(d: SessionDescription) = Unit
