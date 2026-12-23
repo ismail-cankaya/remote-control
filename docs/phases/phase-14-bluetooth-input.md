@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-14-bluetooth-input` (temel: `phase-13-gamepad` = `75a3dd3`) |
+| **Branch** | `phase-14-bluetooth-input` (temel: `phase-13-gamepad` = `49b5578`) |
 | **Durum** | 🚧 Kod ve bağımsız inceleme tamam; bilgisayarla deneme açık — [ADR-0041](../adr/0041-bluetooth-input-device.md) |
 | **Projeler** | `mobile-app`, `packages/rc_ui` |
 
@@ -91,7 +91,7 @@ Ekran kapalıyken çalışma, kol titreşimi, Xbox kolu gibi görünme, iOS, PC 
 
 ## Gözden Geçirme
 
-**2026-12-22 — Bağımsız inceleme (`75a3dd3..32b3346`).** Kodu yazan bağlamı görmeyen ayrı bir ajan yaptı: 1 kritik, 1 önemli, 6 küçük bulgu. Hepsi kodda doğrulandı ya da makul bulundu ve düzeltildi; onaylı karar değişmedi.
+**2026-12-22 — Bağımsız inceleme (`49b5578..3e01c1d`).** Kodu yazan bağlamı görmeyen ayrı bir ajan yaptı: 1 kritik, 1 önemli, 6 küçük bulgu. Hepsi kodda doğrulandı ya da makul bulundu ve düzeltildi; onaylı karar değişmedi.
 
 | # | Önem | Bulgu | Düzeltme |
 |---|---|---|---|

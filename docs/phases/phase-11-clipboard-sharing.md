@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-11-clipboard-sharing` (temel: `phase-10-apps-menu` = `2decb43`) |
+| **Branch** | `phase-11-clipboard-sharing` (temel: `phase-10-apps-menu` = `2817b84`) |
 | **Durum** | 👀 Gözden geçirmede — kod tamam, gerçek cihaz denemesi (Task 8) ve demo (Task 9) açık; plan ve [ADR-0038](../adr/0038-clipboard-sharing.md) onaylandı (2026-12-22) |
 | **Projeler** | `windows-agent`, `mobile-app`, `desktop-app`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
@@ -113,7 +113,7 @@ Bulut ortamı bunları göstermez:
 
 ## İlerleme Notları
 - **2026-12-22 — Plan yazıldı.** Kod yazılmadı. Android kısıtları ve Windows pano işaretleri resmî belgelerden okundu; Windows sayfaları ağ izni nedeniyle belgelerin GitHub kaynağından okundu.
-- **2026-12-22 — Plan onaylandı ve faz başladı.** Kullanıcı: "Onaylıyorum, başla" (dört öneriyle). Başlangıç: Faz 10 sonundaki doğrulama (`2decb43`).
+- **2026-12-22 — Plan onaylandı ve faz başladı.** Kullanıcı: "Onaylıyorum, başla" (dört öneriyle). Başlangıç: Faz 10 sonundaki doğrulama (`2817b84`).
 - **2026-12-22 — Doğrulama (bulut).** Dart: rc_core 202 (1 atlandı), rc_ui 411 (görsel testler dahil), mobile-app 25, desktop-app 18 geçti; 1 bilinen Linux hatası (`download_sink_windows_test`). `agent-core` testleri geçti, hata ayıklama APK'sı derlendi. Go: `vet` temiz; Wine'da pano canlı testi ve yardımcı testleri geçti, kalan hatalar önceden bilinenler (`TestProcessListReturnsProcesses`, `TestSystemOnlyDACL`). Masaüstü C++ panosu MinGW ile derlenip Wine'da geçti; `flutter build windows` yapılamadı.
 - **2026-12-22 — Bağımsız inceleme.** Yüksek önemde bulgu yok; dokuz bulgu düzeltildi: aşırı büyük istek yardımcı bağlantısını düşürmüyor; "meşgul" denilen yazma sonradan yapılmıyor; donmuş programın panosu açılmıyor; işaretsiz yanıt reddediliyor; yalnız gerçek aktarım günlüğe yazılıyor (Android dahil); masaüstünde yabancı pencere iletisi etkisiz; yetenek yayını ayar yanıtını bekletmiyor; Android hedefinde ne yapılacağı yazıyor; protokol metni düzeltildi.
 - **Kabul edilen kenar durum:** gizli içerik sorusu açıkken pano değişirse yeni içerik aktarılır; işareti korunur.

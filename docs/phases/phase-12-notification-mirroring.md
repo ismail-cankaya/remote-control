@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-12-notification-mirroring` (temel: `phase-11-clipboard-sharing` = `0f00139`) |
+| **Branch** | `phase-12-notification-mirroring` (temel: `phase-11-clipboard-sharing` = `466d8e0`) |
 | **Durum** | 👀 Gözden geçirmede — kod bitti, görev 8–9 açık; plan ve [ADR-0039](../adr/0039-notification-mirroring.md) onaylandı (2026-12-22) |
 | **Projeler** | `mobile-app`, `desktop-app`, `windows-agent` (yalnız yetenek), `protocol`, `packages/rc_core`, `packages/rc_ui` |
 

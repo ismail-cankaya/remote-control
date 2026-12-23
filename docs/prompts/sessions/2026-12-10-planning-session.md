@@ -225,12 +225,12 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 ### 45 (2026-12-22)
 > Evet, dalı push et
 
-**Sonuç:** Faz 9'un 17 commit'i `claude/jolly-euler-nn6luj` dalıyla GitHub'a gönderildi (`7babdb2`).
+**Sonuç:** Faz 9'un 17 commit'i `claude/jolly-euler-nn6luj` dalıyla GitHub'a gönderildi (`9d95d21`).
 
 ### 46 (2026-12-22)
 > Test branhine al maine alma kalsın
 
-**Sonuç:** Faz 9 `test` dalına alındı (`7babdb2`); `main` değişmedi, kullanıcının denemesini bekliyor.
+**Sonuç:** Faz 9 `test` dalına alındı (`9d95d21`); `main` değişmedi, kullanıcının denemesini bekliyor.
 
 ### 47 (2026-12-22)
 > Uygulamalar menüsü
@@ -263,7 +263,7 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 
 > Bildirim yansıtma
 
-**Sonuç:** `phase-11-clipboard-sharing` push edildi (`0f00139`). Faz 12 konusu seçildi; ADR-0039 önerisi ve faz planı yazıldı, onay bekliyor.
+**Sonuç:** `phase-11-clipboard-sharing` push edildi (`466d8e0`). Faz 12 konusu seçildi; ADR-0039 önerisi ve faz planı yazıldı, onay bekliyor.
 
 ### 52 (2026-12-22)
 > Onaylıyorum, başla
@@ -275,7 +275,7 @@ Kullanıcının bu oturumda verdiği promptlar (olduğu gibi) ve her birinden ç
 
 > Gamepad'e geçelim
 
-**Sonuç:** `phase-12-notification-mirroring` push edildi (`27e2d45`). Faz 13 konusu seçildi; ADR-0040 önerisi ve faz planı yazıldı, onay bekliyor.
+**Sonuç:** `phase-12-notification-mirroring` push edildi (`7942701`). Faz 13 konusu seçildi; ADR-0040 önerisi ve faz planı yazıldı, onay bekliyor.
 
 ### 54 (2026-12-22)
 > Sürücü kısmında güncel bir sürücü var mı? Bununla ilgili andoridte pc remote diye bir uygulama var. Burada oyunlara özel gamepad ayarları da var bunu bir araştır

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Branch** | `phase-13-gamepad` (temel: `phase-12-notification-mirroring` = `27e2d45`) |
+| **Branch** | `phase-13-gamepad` (temel: `phase-12-notification-mirroring` = `7942701`) |
 | **Durum** | 🚧 Devam ediyor — [ADR-0040](../adr/0040-gamepad.md) |
 | **Projeler** | `windows-agent`, `mobile-app`, `protocol`, `packages/rc_core`, `packages/rc_ui` |
 
