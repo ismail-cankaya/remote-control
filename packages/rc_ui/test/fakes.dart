@@ -411,6 +411,7 @@ class FakeElevation implements ElevationApi {
   final calls = <String>[];
   final ctl = StreamController<ElevationStatus>.broadcast();
   bool active = false;
+  bool strict = false;
 
   /// Verilirse `begin` bu hatayı fırlatır.
   Object? beginError;
@@ -418,6 +419,7 @@ class FakeElevation implements ElevationApi {
   ElevationStatus get now => ElevationStatus(
     active: active,
     method: method,
+    strict: strict,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -499,6 +501,92 @@ class FakeAudit implements AuditApi {
   }
 }
 
+/// [elevation] kapalıyken `admin_required` dönen uzaktan yönetim; değişiklikleri olay yollar.
+class FakeDeviceAdmin implements DeviceAdmin {
+  FakeDeviceAdmin(this.elevation);
+  final FakeElevation elevation;
+  final events_ = StreamController<RcEvent>.broadcast();
+  final calls = <String>[];
+  AgentSettings settings_ = const AgentSettings(
+    elevationMethod: ElevationMethod.password,
+    allowClipboard: true,
+    allowBluetooth: true,
+    elevationIdleMinutes: 10,
+    strictMode: false,
+  );
+  List<PairedClient> clients = [];
+  Automations automations_ = const Automations();
+
+  void _need(String call) {
+    if (!elevation.active) throw adminRequired;
+    calls.add(call);
+  }
+
+  @override
+  Stream<RcEvent> get events => events_.stream;
+  @override
+  Future<AgentSettings> settings() async => settings_;
+  @override
+  Future<AgentSettings> change({
+    bool? allowClipboard,
+    bool? allowBluetooth,
+    int? elevationIdleMinutes,
+  }) async {
+    _need('change $allowClipboard $allowBluetooth $elevationIdleMinutes');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_.elevationMethod,
+      allowClipboard: allowClipboard ?? settings_.allowClipboard,
+      allowBluetooth: allowBluetooth ?? settings_.allowBluetooth,
+      elevationIdleMinutes:
+          elevationIdleMinutes ?? settings_.elevationIdleMinutes,
+      strictMode: settings_.strictMode,
+    );
+  }
+
+  @override
+  Future<List<PairedClient>> listDevices() async {
+    _need('list');
+    return clients;
+  }
+
+  @override
+  Future<void> revoke(String clientId) async {
+    _need('revoke $clientId');
+    clients = [
+      for (final c in clients)
+        if (c.clientId != clientId) c,
+    ];
+  }
+
+  @override
+  Future<Automations> automations() async {
+    _need('automations');
+    return automations_;
+  }
+
+  @override
+  Future<Automations> saveAutomation(AutomationRule rule) async {
+    _need('save ${rule.id}');
+    return automations_;
+  }
+
+  @override
+  Future<Automations> removeAutomation(String id) async {
+    _need('remove $id');
+    return automations_ = Automations(
+      rules: [
+        for (final r in automations_.rules)
+          if (r.id != id) r,
+      ],
+    );
+  }
+
+  @override
+  Future<List<AutomationEntry>> automationHistory() async => const [];
+  @override
+  Future<void> cancelShutdown() async => _need('cancelShutdown');
+}
+
 const adminRequired = RcRemoteException(
   'permission_denied',
   'Yönetici Modu gerekli',
@@ -510,6 +598,8 @@ class FakeAgentSession implements AgentSession {
   final FakeElevation elevation = FakeElevation();
   @override
   late final FakeAudit audit = FakeAudit(elevation);
+  @override
+  late final FakeDeviceAdmin admin = FakeDeviceAdmin(elevation);
 
   FakeAgentSession({
     Capabilities? capabilities,

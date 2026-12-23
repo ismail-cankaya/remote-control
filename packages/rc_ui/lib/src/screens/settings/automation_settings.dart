@@ -9,6 +9,7 @@ import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
 import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
+import 'controllers_settings.dart';
 
 /// Kuralın koşulu, okunur cümle olarak.
 String automationTriggerText(
@@ -73,17 +74,20 @@ const automationActions = {
 
 /// Ayarlar → Bu PC'ye erişim → **Otomasyonlar** (ADR-0055). Servis desteklemiyorsa boş.
 class AutomationSettings extends ConsumerWidget {
-  const AutomationSettings({super.key});
+  const AutomationSettings({super.key, this.deviceId});
+
+  /// null: bu bilgisayar.
+  final String? deviceId;
 
   Future<void> _change(
     BuildContext context,
     Future<void> Function(AutomationsNotifier n) change,
   ) {
     final n = ProviderScope.containerOf(context)
-        .read(automationsProvider.notifier);
+        .read(automationsProvider(deviceId).notifier);
     return saveSetting(
       context,
-      () => withLocalElevation(context, () => change(n)),
+      () => withAdminMode(context, deviceId, () => change(n)),
     );
   }
 
@@ -115,10 +119,10 @@ class AutomationSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Dinlenmezse ekrandan çıkılana dek kaydeden bildirici düşebilir.
-    final all = ref.watch(automationsProvider).value;
+    final all = ref.watch(automationsProvider(deviceId)).value;
     if (all == null) return const SizedBox.shrink();
     final l10n = RcLocalizations.of(context);
-    final clients = ref.watch(pairedClientsProvider).value ?? const [];
+    final clients = ref.watch(pairedClientsOf(deviceId)).value ?? const [];
     String? name(String id) =>
         clients.where((c) => c.clientId == id).firstOrNull?.name;
     return SettingsGroup(
@@ -187,7 +191,7 @@ class AutomationSettings extends ConsumerWidget {
           subtitle: l10n.automationHistoryHint,
           onTap: () => showDialog<void>(
             context: context,
-            builder: (_) => _HistoryDialog(clients: clients),
+            builder: (_) => _HistoryDialog(deviceId, clients: clients),
           ),
         ),
       ],
@@ -374,13 +378,14 @@ class _RuleDialogState extends State<_RuleDialog> {
 }
 
 class _HistoryDialog extends ConsumerWidget {
-  const _HistoryDialog({required this.clients});
+  const _HistoryDialog(this.deviceId, {required this.clients});
+  final String? deviceId;
   final List<PairedClient> clients;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    final history = ref.watch(automationHistoryProvider);
+    final history = ref.watch(automationHistoryProvider(deviceId));
     final time = DateFormat('d MMM HH:mm', 'tr');
     return AlertDialog(
       title: Text(l10n.automationHistory),

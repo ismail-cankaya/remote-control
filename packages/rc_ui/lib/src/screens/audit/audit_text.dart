@@ -19,6 +19,25 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'admin.automations.remove' => l10n.auditAutomationRemove,
   'audit.list' => l10n.auditRead,
   'audit.verify' => l10n.auditVerified,
+  'power.shutdown' => l10n.auditShutdown,
+  'power.restart' => l10n.auditRestart,
+  'power.cancel' => l10n.auditPowerCancel,
+  'power.sleep' => l10n.auditSleep,
+  'power.hibernate' => l10n.auditHibernate,
+  'power.logoff' => l10n.auditLogoff,
+  'power.lock' => l10n.auditLock,
+  'process.kill' => l10n.auditKill,
+  'app.launch' => l10n.auditLaunch,
+  'window.close' => l10n.auditWindowClose,
+  'clipboard.get' => l10n.auditClipRead,
+  'clipboard.set' => l10n.auditClipWrite,
+  'fs.mkdir' => l10n.auditMkdir,
+  'fs.rename' => l10n.auditRename,
+  'fs.delete' => l10n.auditDelete,
+  'screen.start' => l10n.auditScreen,
+  'gamepad.start' => l10n.auditPad,
+  'clipboard.image' => l10n.auditClipRead,
+  'clipboard.setImage' => l10n.auditClipWrite,
   _ => action,
 };
 
@@ -38,8 +57,22 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       'disconnected' => l10n.auditWhyDisconnected,
       'revoked' => l10n.auditWhyRevoked,
       'user_changed' => l10n.auditWhyUserChanged,
+      final d when e.action == 'admin.settings.set' =>
+        d.split(',').map((s) => _settingName(l10n, s)).join(', '),
       final d => d,
     };
+
+String _settingName(RcLocalizations l10n, String s) => switch (s) {
+  'elevationMethod' => l10n.elevationMethodSection,
+  'elevationIdleMinutes' => l10n.elevationIdle,
+  'allowHiddenIndicator' => l10n.allowHiddenIndicator,
+  'allowSas' => l10n.allowSas,
+  'allowClipboard' => l10n.allowClipboard,
+  'allowAudio' => l10n.allowAudio,
+  'allowBluetooth' => l10n.allowBluetooth,
+  'strictMode' => l10n.strictMode,
+  _ => s,
+};
 
 String auditProblemText(RcLocalizations l10n, AuditProblem p) =>
     switch (p.kind) {

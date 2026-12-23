@@ -46,7 +46,7 @@ class RpcChannel {
               RcRemoteException(error.code, error.message, error.data),
             );
       case RcEvent():
-        _events.add(msg);
+        if (!_events.isClosed) _events.add(msg); // kapanırken gelen son olay
       case RcRequest():
         break; // ajan kumandaya istek göndermez
     }

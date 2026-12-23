@@ -2014,6 +2014,108 @@ abstract class RcLocalizations {
   /// Denetim günlüğü
   ///
   /// In tr, this message translates to:
+  /// **'Bilgisayarı kapatma'**
+  String get auditShutdown;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden başlatma'**
+  String get auditRestart;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatmayı iptal etme'**
+  String get auditPowerCancel;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku'**
+  String get auditSleep;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırda bekletme'**
+  String get auditHibernate;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumu kapatma'**
+  String get auditLogoff;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı kilitleme'**
+  String get auditLock;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem sonlandırma'**
+  String get auditKill;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama başlatma'**
+  String get auditLaunch;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Pencere kapatma'**
+  String get auditWindowClose;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoyu okuma'**
+  String get auditClipRead;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoya yazma'**
+  String get auditClipWrite;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör oluşturma'**
+  String get auditMkdir;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden adlandırma'**
+  String get auditRename;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya silme'**
+  String get auditDelete;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran yayını başlatma'**
+  String get auditScreen;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun kolu açma'**
+  String get auditPad;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
   /// **'Yönetici Modu kapalıydı'**
   String get auditWhyAdmin;
 
@@ -2058,6 +2160,78 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Windows kullanıcısı değişti'**
   String get auditWhyUserChanged;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıkı mod'**
+  String get strictMode;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan yapılan her işlem Yönetici Modu ister. Durum görüntüleme ve yayını bitirme serbest kalır.'**
+  String get strictModeHint;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu gerekli.'**
+  String get strictModeRemote;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız bilgisayardan değiştirilir'**
+  String get strictModeOnPc;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get settingOn;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get settingOff;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu\'nu aç'**
+  String get adminModeOpen;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapandığı için bitti'**
+  String get screenStopAdmin;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın ayarları'**
+  String get remotePcSettings;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştirmek için Yönetici Modu gerekir. Eşleşmiş cihazlar ve otomasyonlar Yönetici Modu açıkken görünür.'**
+  String get remotePcSettingsHint;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz'**
+  String get thisDeviceMark;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz bilgisayarı artık yönetemez ve bilgisayar listeden çıkar.'**
+  String get revokeSelfBody;
 
   /// Ayar
   ///

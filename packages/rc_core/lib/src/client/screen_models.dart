@@ -194,6 +194,7 @@ class AgentSettings {
     this.port,
     this.appVersion,
     this.elevationIdleMinutes,
+    this.strictMode,
   });
   final ElevationMethod elevationMethod;
 
@@ -223,6 +224,9 @@ class AgentSettings {
   /// Yönetici Modu işlem yapılmadan bu kadar dakika açık kalır; 3.0 öncesi ajanda null.
   final int? elevationIdleMinutes;
 
+  /// Uzaktan her işlem Yönetici Modu ister (ADR-0065); 3.2 öncesi ajanda null.
+  final bool? strictMode;
+
   factory AgentSettings.fromJson(Object? json) {
     final m = asObject(json, 'admin.settings');
     return AgentSettings(
@@ -251,6 +255,10 @@ class AgentSettings {
       },
       appVersion: switch (m['appVersion']) {
         final String v when v.isNotEmpty => v,
+        _ => null,
+      },
+      strictMode: switch (m['strictMode']) {
+        final bool v => v,
         _ => null,
       },
       elevationIdleMinutes: switch (m['elevationIdleMinutes']) {

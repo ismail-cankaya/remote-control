@@ -39,6 +39,7 @@ String describeStopReason(RcLocalizations l10n, String? reason) =>
       'ice' => l10n.screenStopIce,
       'session_change' => l10n.screenStopSession,
       'helper_exit' => l10n.screenStopHelper,
+      'admin_required' => l10n.screenStopAdmin,
       'projection_revoked' => l10n.screenStopProjectionRevoked,
       kStopPaused => l10n.screenStopPaused,
       _ => l10n.screenStopError,

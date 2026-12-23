@@ -176,6 +176,16 @@ class ElevatedFakeAdmin extends FakeAdmin implements ElevationGateway {
   }
 
   @override
+  Future<AgentSettings> setStrictMode(bool on) async {
+    _need();
+    calls.add('strict $on');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      strictMode: on,
+    );
+  }
+
+  @override
   Future<AgentSettings> setElevationIdle(int minutes) async {
     _need();
     calls.add('idle $minutes');
