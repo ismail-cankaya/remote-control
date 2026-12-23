@@ -242,6 +242,13 @@ type fakeSettings struct {
 	noClip atomic.Bool
 	audio  bool
 	noBT   bool
+	strict atomic.Bool
+}
+
+func (f *fakeSettings) StrictMode() bool { return f.strict.Load() }
+func (f *fakeSettings) SetStrictMode(v bool) error {
+	f.strict.Store(v)
+	return nil
 }
 
 func (f *fakeSettings) AllowBluetooth() bool { return !f.noBT }

@@ -74,6 +74,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"power.shutdown": pw, "power.restart": pw, "power.sleep": pw, "power.hibernate": hib,
 			"power.logoff": sess, "power.lock": sess,
 			"admin.elevation": avail(s.d.Authz != nil),
+			"admin.remote":    avail(s.d.Authz != nil && s.manage != nil),
 			"admin.audit":     avail(s.d.Authz != nil && s.d.Authz.Audit() != nil),
 			"system.info":     avail(s.d.SysInfo != nil),
 			"process.list":    avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
@@ -145,16 +146,20 @@ func (c *conn) startPC(msg protocol.Message, level authz.Level) {
 		run := func() (any, *rpcError) { return c.dispatchPC(msg) }
 		var res any
 		var err *rpcError
-		if level == authz.Admin {
+		switch {
+		case level == authz.Admin:
 			res, err = guard(c.ctx, c.s.d.Authz, c.subject(), msg, run)
-		} else {
-			res, err = run()
+		default:
+			res, err = c.strictGuard(msg, run)
 		}
 		if err != nil {
 			c.sendError(msg.ID, err)
 			return
 		}
 		c.sendPC(msg.ID, res)
+		if msg.Method == "admin.devices.revoke" {
+			c.s.closeUnpaired(c.ClientID()) // kendi eşleşmesini kaldırdıysa yanıttan sonra kapanır
+		}
 	}()
 }
 
@@ -243,6 +248,9 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	d := c.s.d
 	if strings.HasPrefix(msg.Method, "elevation.") {
 		return elevation(c.ctx, d.Authz, c.subject(), msg.Method, msg.Params)
+	}
+	if strings.HasPrefix(msg.Method, "admin.") {
+		return c.manage(msg)
 	}
 	switch msg.Method {
 	case "audit.list", "audit.verify":

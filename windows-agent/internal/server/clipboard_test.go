@@ -71,7 +71,7 @@ func TestClipboardNotAllowed(t *testing.T) {
 	admin := NewAdminServer(AdminDeps{Control: pe.control, Settings: fs, ID: pe.id})
 	set := func(v string) {
 		t.Helper()
-		r, err := admin.run(protocol.Message{Method: "admin.settings.set", Params: []byte(`{"allowClipboard":` + v + `}`)})
+		r, err := admin.run(protocol.Message{Method: "admin.settings.set", Params: []byte(`{"allowClipboard":` + v + `}`)}, "")
 		if err != nil {
 			t.Fatal(err)
 		}

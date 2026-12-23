@@ -22,6 +22,7 @@ type ScreenService interface {
 	SendSas(owner screen.Owner) error
 	Stop(owner screen.Owner) error
 	ConnClosed(owner screen.Owner)
+	Revoke(owner screen.Owner, reason string)
 	SessionChanged()
 }
 
