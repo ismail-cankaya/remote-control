@@ -2827,13 +2827,37 @@ abstract class RcLocalizations {
   /// **'Cihaz ayarları'**
   String get deviceSettings;
 
+  /// Ayarlar - Cihazlar: cihazın adres sayfası
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresler'**
+  String get addressesTitle;
+
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'Son başarılı'**
-  String get addressLastGood;
+  /// **'{count} adres'**
+  String addressCount(int count);
 
-  /// Ayarlar - Cihazlar
+  /// Ayarlar - Cihazlar: önce denenen adres
+  ///
+  /// In tr, this message translates to:
+  /// **'Son kullanılan'**
+  String get addressLastUsed;
+
+  /// Ayarlar - Cihazlar: adres türü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel ağ'**
+  String get addressLan;
+
+  /// Ayarlar - Cihazlar: adres türü
+  ///
+  /// In tr, this message translates to:
+  /// **'VPN'**
+  String get addressVpn;
+
+  /// Ayarlar - Cihazlar: adres türü
   ///
   /// In tr, this message translates to:
   /// **'Diğer adres'**
@@ -2842,14 +2866,44 @@ abstract class RcLocalizations {
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'VPN'**
-  String get addressVpn;
+  /// **'{address} için seçenekler'**
+  String addressMenu(String address);
 
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'{address} adresini sil'**
-  String addressRemove(String address);
+  /// **'Adlandır'**
+  String get addressRename;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyala'**
+  String get addressCopy;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Adres kopyalandı'**
+  String get addressCopied;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get addressDelete;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'Adresin adı'**
+  String get addressNameTitle;
+
+  /// Ayarlar - Cihazlar
+  ///
+  /// In tr, this message translates to:
+  /// **'İsteğe bağlı; örneğin Ev ya da Tailscale'**
+  String get addressNameHint;
 
   /// Ayarlar - Cihazlar
   ///
@@ -2860,7 +2914,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'Ev dışında kullanmak için'**
+  /// **'Bütün adresler birlikte denenir; elle eklenenler kendiliğinden silinmez'**
   String get addressNewSubtitle;
 
   /// Ayarlar - Cihazlar

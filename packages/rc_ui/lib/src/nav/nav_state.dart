@@ -25,6 +25,7 @@ class NavState {
     this.appsView = AppsView.apps,
     this.settings,
     this.settingsDeviceId,
+    this.settingsAddresses = false,
     this.menuOpen = false,
   });
 
@@ -43,6 +44,9 @@ class NavState {
   /// Ayarlar → Cihazlar'da seçili cihaz.
   final String? settingsDeviceId;
 
+  /// Ayarlar'daki cihazın adres sayfası açık.
+  final bool settingsAddresses;
+
   /// Telefonun tam ekran menüsü ya da dar PC penceresinin üste açılan menüsü.
   final bool menuOpen;
 
@@ -56,6 +60,7 @@ class NavState {
     AppsView? appsView,
     SettingsSection? Function()? settings,
     String? Function()? settingsDeviceId,
+    bool? settingsAddresses,
     bool? menuOpen,
   }) => NavState(
     page: page ?? this.page,
@@ -66,6 +71,7 @@ class NavState {
     settingsDeviceId: settingsDeviceId == null
         ? this.settingsDeviceId
         : settingsDeviceId(),
+    settingsAddresses: settingsAddresses ?? this.settingsAddresses,
     menuOpen: menuOpen ?? this.menuOpen,
   );
 
@@ -78,6 +84,7 @@ class NavState {
       other.appsView == appsView &&
       other.settings == settings &&
       other.settingsDeviceId == settingsDeviceId &&
+      other.settingsAddresses == settingsAddresses &&
       other.menuOpen == menuOpen;
 
   @override
@@ -88,6 +95,7 @@ class NavState {
     appsView,
     settings,
     settingsDeviceId,
+    settingsAddresses,
     menuOpen,
   );
 }
@@ -135,7 +143,10 @@ class NavNotifier extends Notifier<NavState> {
       );
     }
     if (gone(state.settingsDeviceId)) {
-      state = state.copyWith(settingsDeviceId: () => null);
+      state = state.copyWith(
+        settingsDeviceId: () => null,
+        settingsAddresses: false,
+      );
     }
   }
 
@@ -152,6 +163,7 @@ class NavNotifier extends Notifier<NavState> {
       menuOpen: false,
       settings: page == RcPage.settings ? () => null : null,
       settingsDeviceId: page == RcPage.settings ? () => null : null,
+      settingsAddresses: page == RcPage.settings ? false : null,
     ),
   );
 
@@ -193,11 +205,17 @@ class NavNotifier extends Notifier<NavState> {
     ),
   );
 
-  void openSettings(SettingsSection? s, {String? deviceId}) => _go(
+  /// [addresses]: [deviceId]'nin adres sayfası.
+  void openSettings(
+    SettingsSection? s, {
+    String? deviceId,
+    bool addresses = false,
+  }) => _go(
     state.copyWith(
       page: RcPage.settings,
       settings: () => s,
       settingsDeviceId: () => deviceId,
+      settingsAddresses: addresses && deviceId != null,
       menuOpen: false,
     ),
   );
@@ -226,6 +244,8 @@ class NavNotifier extends Notifier<NavState> {
     final s = state;
     if (s.menuOpen) {
       setMenu(false);
+    } else if (s.page == RcPage.settings && s.settingsAddresses) {
+      _go(s.copyWith(settingsAddresses: false));
     } else if (s.page == RcPage.settings && s.settingsDeviceId != null) {
       _go(s.copyWith(settingsDeviceId: () => null));
     } else if (s.page == RcPage.settings && s.settings != null) {

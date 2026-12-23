@@ -102,7 +102,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         detail: !overview
             ? agent.displayName
             : MediaQuery.sizeOf(context).width >= 900
-            ? [?agent.osVersion, agent.host].join(' · ')
+            ? [?agent.osVersion, agent.primaryName ?? agent.host].join(' · ')
             : null,
       ),
       leading: widget.leading,

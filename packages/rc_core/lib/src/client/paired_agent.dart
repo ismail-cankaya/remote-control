@@ -65,6 +65,12 @@ class PairedAgent {
     return out;
   }
 
+  /// Birincil adrese verilen ad; yoksa null.
+  String? get primaryName => addressNames[(host: host, port: port)];
+
+  /// Birincil adresin adı, yoksa kendisi.
+  String get primaryLabel => primaryName ?? '$host:$port';
+
   PairedAgent copyWith({
     String? name,
     String? host,

@@ -365,6 +365,8 @@ Future<void> visitPages(
     nav.openSettings(s, deviceId: s == SettingsSection.devices ? 'pc' : null);
     await at('Ayarlar ${s.name}');
   }
+  nav.openSettings(SettingsSection.devices, deviceId: 'pc', addresses: true);
+  await at('Ayarlar adresler');
   for (final (name, page) in [
     ('Yardım', const HelpPage() as Widget),
     ('Cihaz ekle', const AddDeviceScreen(initialHost: '192.168.1.44')),

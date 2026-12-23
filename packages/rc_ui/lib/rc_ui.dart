@@ -73,6 +73,7 @@ export 'src/screens/settings/about_settings.dart';
 export 'src/screens/settings/access_settings.dart';
 export 'src/screens/settings/pad_driver_settings.dart';
 export 'src/screens/settings/address_dialog.dart';
+export 'src/screens/settings/address_settings.dart';
 export 'src/screens/settings/app_settings.dart';
 export 'src/screens/settings/connection_settings.dart';
 export 'src/screens/settings/device_settings.dart';

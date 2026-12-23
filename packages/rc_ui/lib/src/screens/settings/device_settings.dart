@@ -10,10 +10,12 @@ import '../../state/files_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/device_icon.dart';
+import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
+import '../../widgets/status_dot.dart';
 import '../client_name_dialog.dart';
 import '../panel/panel_common.dart';
-import 'address_dialog.dart';
+import 'address_settings.dart';
 import 'home_shortcut_settings.dart';
 import 'look_settings.dart';
 import 'pc_alert_settings.dart';
@@ -29,6 +31,7 @@ class DevicesSettings extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final agents = ref.watch(pairedAgentsProvider).value ?? const [];
     final id = ref.watch(navProvider.select((n) => n.settingsDeviceId));
+    final addresses = ref.watch(navProvider.select((n) => n.settingsAddresses));
     final now = agents.where((a) => a.deviceId == id).firstOrNull;
     void open(String id) => ref
         .read(navProvider.notifier)
@@ -40,14 +43,19 @@ class DevicesSettings extends ConsumerWidget {
       );
     }
     if (!wide) {
-      if (now != null) return DeviceSettings(now);
+      if (now != null) {
+        return addresses ? AddressSettings(now) : DeviceSettings(now);
+      }
       return SettingsGroup(
         children: [
           for (final a in agents)
             NavRow(
               icon: deviceIcon(a.platform),
               title: a.displayName,
-              subtitle: a.host,
+              subtitle: presenceLabel(
+                l10n,
+                ref.watch(presenceProvider(a.deviceId)),
+              ),
               onTap: () => open(a.deviceId),
             ),
         ],
@@ -72,22 +80,36 @@ class DevicesSettings extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 20),
-        DeviceSettings(shown, key: ValueKey(shown.deviceId)),
+        if (addresses) ...[
+          Row(
+            children: [
+              SquareButton(
+                icon: Icons.arrow_back,
+                tooltip: l10n.goBack,
+                onPressed: ref.read(navProvider.notifier).back,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.addressesTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          AddressSettings(shown, key: ValueKey(shown.deviceId)),
+        ] else
+          DeviceSettings(shown, key: ValueKey(shown.deviceId)),
       ],
     );
   }
 }
 
-/// Tek cihazın adresleri, görünen adı, kalitesi, gizli dosya ayarı ve kaldırılması.
+/// Tek cihazın adres sayfasına giden satır, görünen adı, kalitesi, gizli dosya ayarı ve kaldırılması.
 class DeviceSettings extends ConsumerWidget {
   const DeviceSettings(this.agent, {super.key});
   final PairedAgent agent;
-
-  static bool _isVpn(String host) {
-    // Tailscale'in kullandığı 100.64.0.0/10 aralığı.
-    final p = host.split('.').map(int.tryParse).toList();
-    return p.length == 4 && p[0] == 100 && (p[1] ?? 0) >= 64 && p[1]! < 128;
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -104,35 +126,17 @@ class DeviceSettings extends ConsumerWidget {
         SettingsGroup(
           title: l10n.settingsConnection,
           children: [
-            for (final (i, a) in agent.addresses.indexed)
-              ValueRow(
-                title: i == 0 ? l10n.addressTitle : l10n.addressOther,
-                subtitle: i == 0
-                    ? l10n.addressLastGood
-                    : _isVpn(a.host)
-                    ? l10n.addressVpn
-                    : null,
-                value: '${a.host}:${a.port}',
-                trailing: i == 0
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.addressRemove('${a.host}:${a.port}'),
-                        icon: const Icon(Icons.close),
-                        onPressed: () => saveSetting(
-                          context,
-                          () => agents.removeAddress(id, a),
-                        ),
-                      ),
-              ),
-            ActionRow(
-              title: l10n.addressNew,
-              subtitle: l10n.addressNewSubtitle,
-              label: l10n.addressAdd,
-              onPressed: () async {
-                final a = await showAddressDialog(context);
-                if (a == null || !context.mounted) return;
-                await saveSetting(context, () => agents.addAddress(id, a));
-              },
+            NavRow(
+              title: l10n.addressesTitle,
+              subtitle: presenceLabel(l10n, ref.watch(presenceProvider(id))),
+              value: l10n.addressCount(agent.addresses.length),
+              onTap: () => ref
+                  .read(navProvider.notifier)
+                  .openSettings(
+                    SettingsSection.devices,
+                    deviceId: id,
+                    addresses: true,
+                  ),
             ),
           ],
         ),
