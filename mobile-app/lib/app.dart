@@ -5,6 +5,7 @@ import 'agent_channel_gateway.dart';
 import 'agent_header.dart';
 import 'download_sink_android.dart';
 import 'file_opener_android.dart';
+import 'phone_camera.dart';
 import 'qr_scanner_page.dart';
 
 export 'qr_scanner_page.dart' show isPairingQr;
@@ -41,7 +42,9 @@ class RcMobileApp extends StatelessWidget {
   Widget build(BuildContext context) => const RcApp(
     home: PhoneShell(
       qrScanner: scanPairingQr,
-      thisDevice: ThisDeviceScreen(status: AgentStatusRow()),
+      thisDevice: ThisDeviceScreen(
+        status: Column(children: [AgentStatusRow(), PhoneCameraRow()]),
+      ),
       settings: SettingsPage(
         wide: false,
         access: AccessSettings(header: AgentAccessRows()),
