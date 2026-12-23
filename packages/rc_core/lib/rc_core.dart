@@ -4,6 +4,8 @@ library;
 export 'src/client/admin_client.dart';
 export 'src/client/app_models.dart';
 export 'src/client/automation_models.dart';
+export 'src/client/camera_client.dart';
+export 'src/client/camera_models.dart';
 export 'src/client/clipboard_models.dart';
 export 'src/client/connection.dart';
 export 'src/client/errors.dart';

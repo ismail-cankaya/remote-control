@@ -79,6 +79,8 @@ abstract final class Cap {
   // Bildirim yansıtma (Faz 12, §5.14; yalnız Android).
   static const notificationRead = 'notification.read';
   static const gamepadControl = 'gamepad.control';
+  // Telefon kamerası (2.4, §5.16; yalnız Android).
+  static const cameraStream = 'camera.stream';
 }
 
 enum CapabilityState {
