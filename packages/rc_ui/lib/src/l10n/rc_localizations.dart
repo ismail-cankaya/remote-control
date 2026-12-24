@@ -9138,6 +9138,126 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Sınırsız yeni hesap'**
   String get auditBalanceNewAccount;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondan hızlı işlemler'**
+  String get quickTitle;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parmak iziyle onayla'**
+  String get quickFinger;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara ver, devam et ve süre ver için şifre yerine bu telefonun parmak izi ya da ekran kilidi sorulur. Çocuğunuzun parmak izi bu telefonda kayıtlıysa açmayın'**
+  String get quickFingerHint;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara ver'**
+  String get quickPause;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara ver'**
+  String get quickPauseShort;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran hemen kararır, süre işlemez. Siz devam ettirince ya da gece yarısı biter'**
+  String get quickPauseHint;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara verildi'**
+  String get quickPaused;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kararık, süre işlemiyor'**
+  String get quickPausedHint;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam et'**
+  String get quickResume;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre ver'**
+  String get quickGive;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre ver'**
+  String get quickGiveShort;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek beklemeden bugüne ek süre'**
+  String get quickGiveHint;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: ara ver'**
+  String quickPauseTitle(String name);
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: devam et'**
+  String quickResumeTitle(String name);
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: süre ver'**
+  String quickGiveTitle(String name);
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get quickConfirm;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre kullan'**
+  String get quickUsePassword;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ara verildi, süre sayılmıyor'**
+  String get balanceNowPaused;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondan hızlı işlem'**
+  String get auditBalanceQuick;
+
+  /// Telefondan hızlı işlemler (5.6.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı işlem onayı değişti'**
+  String get auditBalanceQuickKey;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -951,6 +951,37 @@ const adminRequired = RcRemoteException(
 );
 
 /// Süre sayacının sahtesi: iki hesap, sınırı sahibinden başkası açar.
+class FakeApprover implements QuickApprover {
+  bool ready = true;
+  final keys = <String>{};
+  final signed = <String>[];
+
+  /// null: vazgeçildi.
+  String? signature = 'imza';
+  @override
+  Future<bool> available() async => ready;
+  @override
+  Future<bool> has(String deviceId) async => keys.contains(deviceId);
+  @override
+  Future<String> create(String deviceId) async {
+    keys.add(deviceId);
+    return 'QUJD';
+  }
+
+  @override
+  Future<void> delete(String deviceId) async => keys.remove(deviceId);
+  @override
+  Future<String?> sign(
+    String deviceId,
+    String text, {
+    required String title,
+    required String cancel,
+  }) async {
+    signed.add(text);
+    return signature;
+  }
+}
+
 class FakeBalance implements BalanceApi {
   FakeBalance({this.elevation});
   final FakeElevation? elevation;
@@ -980,8 +1011,40 @@ class FakeBalance implements BalanceApi {
   /// null: 5.6.3 öncesi bilgisayar.
   List<BalanceHoliday>? freeDays;
   List<BalanceDoor>? doors;
-  BalanceList get _list =>
-      BalanceList(accounts, parent: parent, holidays: freeDays, doors: doors);
+
+  /// null: 5.6.7 öncesi bilgisayar.
+  bool? key;
+  @override
+  Future<String> quickNonce() async => 'n1';
+  @override
+  Future<BalanceList> quickKey(String value) =>
+      _do('quickKey:$value', () => key = value.isNotEmpty);
+  Object? quickError;
+  @override
+  Future<BalanceList> quick(
+    BalanceQuick q, {
+    String? signature,
+    String? account,
+    String? password,
+  }) async {
+    calls.add(
+      'quick:${q.op}:${q.sid}:${q.minutes}:$signature:$account:$password',
+    );
+    if (quickError case final e? when signature != null) throw e;
+    if (signature == null && password != FakeElevation.password) {
+      throw badPassword;
+    }
+    if (q.op != 'give') set(q.sid, paused: q.op == 'pause');
+    return _list;
+  }
+
+  BalanceList get _list => BalanceList(
+    accounts,
+    parent: parent,
+    holidays: freeDays,
+    doors: doors,
+    quickKey: key,
+  );
   @override
   Future<BalanceList> holidays(List<BalanceHoliday> list) => _do(
     'holidays:${[for (final h in list) h.toJson().values.join('/')].join(',')}',
@@ -1000,6 +1063,7 @@ class FakeBalance implements BalanceApi {
     BalanceNow? now,
     BalanceChild? child,
     String? profile,
+    bool? paused,
     bool? current,
   }) {
     accounts = [
@@ -1025,6 +1089,7 @@ class FakeBalance implements BalanceApi {
                 age: a.age,
                 profile: profile ?? a.profile,
                 private: a.private,
+                paused: paused ?? a.paused,
                 limited: a.private && a.limited,
               ),
     ];
@@ -2509,6 +2574,7 @@ Widget app(
   PadDevice? padDevice,
   BtInputDevice? btInput,
   BluetoothTunnel? tunnel,
+  QuickApprover? approver,
   LocalFileOpener? fileOpener,
   SupportPeer Function()? supportPeer,
   SupportHost? supportHost,
@@ -2524,6 +2590,7 @@ Widget app(
     localClipboardProvider.overrideWithValue(clipboard ?? FakeLocalClipboard()),
     padDeviceProvider.overrideWithValue(padDevice ?? FakePadDevice()),
     if (btInput != null) btInputDeviceProvider.overrideWithValue(btInput),
+    if (approver != null) quickApproverProvider.overrideWithValue(approver),
     if (tunnel != null) bluetoothTunnelProvider.overrideWithValue(tunnel),
     if (gamepadPeer != null)
       gamepadPeerFactoryProvider.overrideWithValue(gamepadPeer),

@@ -79,5 +79,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0073](0073-child-profiles.md) | Çocuk profilleri ve önerilen ayarlar | Kabul | Öneri (plan onaylı) |
 | [0074](0074-child-screen-and-transparency.md) | Çocuk ekranı ve "Ne görülüyor?" | Kabul | Öneri (plan onaylı) |
 | [0075](0075-protection-guide.md) | Koruma rehberi, kapalı kalma ve açık kapılar | Kabul | Öneri (plan onaylı) |
+| [0076](0076-parent-quick-actions.md) | Telefondan hızlı işlemler ve işlem başına onay | Kabul | Öneri (plan onaylı) |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

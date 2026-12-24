@@ -25,6 +25,7 @@ import 'holidays.dart';
 import 'kids.dart';
 import 'parent_password.dart';
 import 'protection.dart';
+import 'quick.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
 Future<void> openLocalBalance(BuildContext context) => Navigator.of(context)
@@ -107,6 +108,7 @@ class BalanceView extends ConsumerWidget {
             parent: accounts.parent,
             perDay: accounts.holidays != null,
             kids: accounts.kids ?? const [],
+            list: accounts,
             admins: [
               for (final x in accounts)
                 if (x.sid != a.sid && x.canAdmin) x.shortName,
@@ -153,6 +155,9 @@ class BalanceView extends ConsumerWidget {
         if (accounts.holidays case final list?
             when accounts.any((a) => a.limited))
           HolidayGroup(deviceId: deviceId, holidays: list),
+        if ((deviceId, accounts.quickKey) case (final id?, final key?)
+            when accounts.any((a) => QuickRows.shows(accounts, a)))
+          QuickApproveGroup(deviceId: id, registered: key),
         if (accounts.parent case final p?)
           ParentPasswordGroup(
             deviceId: deviceId,
@@ -207,7 +212,9 @@ class _AccountGroup extends ConsumerStatefulWidget {
     required this.parent,
     required this.perDay,
     required this.kids,
+    required this.list,
   });
+  final BalanceList list;
   final String? deviceId;
 
   /// Bilgisayardaki çocuk profilleri.
@@ -539,6 +546,14 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
               label: l10n.balanceAnswer,
               onPressed: when(() => _answer(r)),
             ),
+        if (widget.deviceId case final id?
+            when QuickRows.shows(widget.list, a) && !a.hasProfile)
+          QuickRows(
+            deviceId: id,
+            account: a,
+            list: widget.list,
+            admin: a.canAdmin ? a.shortName : widget.admins.firstOrNull ?? '',
+          ),
         if (!a.private)
           ValueRow(
             title: l10n.balanceUsedToday,

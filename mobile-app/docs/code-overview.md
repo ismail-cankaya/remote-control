@@ -300,3 +300,4 @@
 | 2026-12-24 | 5.6.1 | `parent` uyarısı: parola sıfırlandı, karartma kapatıldı |
 | 2026-12-24 | 5.6.2 | Hızlı ayar düğmesi `ChildTile`, `QuickAction.CHILD` |
 | 2026-12-24 | 5.6.6 | `parent` uyarısında `off` ve `account` |
+| 2026-12-24 | 5.6.7 | `ApproveChannel.kt`: Keystore anahtarı ve parmak iziyle imza |

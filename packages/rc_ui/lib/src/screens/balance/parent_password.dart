@@ -67,6 +67,26 @@ Future<bool> showShareDialog(
       false;
 }
 
+/// Tek bir işlemin kanıtını sorar ([windows]: Windows yöneticisi, değilse ebeveyn parolası).
+Future<void> showProofDialog(
+  BuildContext context, {
+  required String title,
+  required bool windows,
+  required String admin,
+  required Future<void> Function(String proof, String? account) submit,
+}) => showDialog<bool>(
+  context: context,
+  barrierDismissible: false,
+  builder: (context) => _SecretDialog(
+    title: title,
+    body: (_) => null,
+    confirm: RcLocalizations.of(context).quickConfirm,
+    windows: windows,
+    admin: admin,
+    submit: (_, v) => submit(v.proof, v.account),
+  ),
+);
+
 enum _Task { set, change, remove, remote }
 
 /// Ebeveyn parolası: koyma, değiştirme, kaldırma ve unutulunca sıfırlama (ADR-0070).

@@ -392,7 +392,7 @@ func (s *WindowsShade) buttons(v ShadeView, p padView) (b []int) {
 	if v.Password != "" {
 		b = append(b, shadeField, shadeOpen)
 	}
-	if v.Ask != "pending" {
+	if v.Ask != "pending" && !v.Paused {
 		b = append(b, shadeAsk)
 	}
 	if v.App != "" {

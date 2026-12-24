@@ -17,6 +17,7 @@ class MainActivity : FlutterActivity() {
     private var shortcuts: io.rcontrol.mobile.shortcuts.HomeShortcutsChannel? = null
     private var camera: io.rcontrol.mobile.camera.CameraChannel? = null
     private var call: io.rcontrol.mobile.call.CallChannel? = null
+    private var approve: ApproveChannel? = null
     private var visible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,10 +75,13 @@ class MainActivity : FlutterActivity() {
         shortcuts = io.rcontrol.mobile.shortcuts.HomeShortcutsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         camera = io.rcontrol.mobile.camera.CameraChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         call = io.rcontrol.mobile.call.CallChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        approve = ApproveChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        approve?.dispose()
+        approve = null
         agent?.dispose()
         agent = null
         gamepad?.dispose()

@@ -50,6 +50,11 @@ type BalanceService interface {
 	RemoveKid(sid string) error
 	SetProfile(sid, kid string) error
 	Doors() ([]balance.Door, error)
+	Pause(sid string, on bool) error
+	Give(sid string, rule int64, minutes int) error
+	Prove(key, account, password string) error
+	QuickKey(client string) ([]byte, error)
+	SetQuickKey(client string, key []byte) error
 }
 
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
@@ -405,6 +410,16 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		err = b.RemoveKid(p.SID)
 	case "balance.profile":
 		err = b.SetProfile(p.SID, p.Profile)
+	case "balance.quickNonce":
+		return map[string]any{"nonce": s.quick.issue(by.ID, time.Now())}, nil
+	case "balance.quickKey":
+		if err := s.setQuickKey(by, msg); err != nil {
+			return nil, err
+		}
+	case "balance.quick":
+		if err := s.quickDo(by, msg); err != nil {
+			return nil, err
+		}
 	case "balance.password":
 		if e := s.setParent(by, msg); e != nil {
 			return nil, e
@@ -448,6 +463,13 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			l = append(l, x)
 		}
 		out["doors"] = l
+	}
+	if !by.Local {
+		key, err := b.QuickKey(by.ID)
+		if err != nil {
+			s.d.Log.Warn("onay anahtarı okunamadı", "err", err)
+		}
+		out["quick"] = map[string]any{"key": key != nil}
 	}
 	holidays := []holiday{}
 	for _, h := range b.Holidays() {
@@ -612,6 +634,9 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		if a.Shared {
 			x["shared"] = true
 			x["child"] = [...]string{"always", "off", "on"}[a.Child]
+		}
+		if a.Paused {
+			x["paused"] = true
 		}
 		if a.Ahead {
 			x["clockBehind"] = true

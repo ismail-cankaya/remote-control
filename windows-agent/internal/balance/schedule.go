@@ -187,6 +187,7 @@ const (
 	NowDayOff  = "dayOff"  // kural bu gün uygulanmıyor
 	NowSkipped = "skipped" // "Bugün uygulama" dendi
 	NowHours   = "hours"   // kullanım saati
+	NowPaused  = "paused"  // telefondan ara verildi
 	NowParent  = "parent"  // ekrandan "Ben kullanıyorum" dendi: süre sayılmıyor
 	NowLimit   = "limit"   // günlük sınır; App doluysa uygulamanınki
 )

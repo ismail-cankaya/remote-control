@@ -35,6 +35,7 @@ void main() {
     WidgetTester t, {
     FakeBalance? balance,
     bool dim = true,
+    QuickApprover? approver,
   }) async {
     tall(t);
     final s = FakeAgentSession(
@@ -48,6 +49,7 @@ void main() {
         DeviceHarness(a, section: DeviceSection.balance),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
+        approver: approver,
       ),
     );
     await settle(t);
@@ -666,6 +668,66 @@ void main() {
       await settle(t);
       expect(s.balance.calls.last, 'holidays:');
       expect(s.balance.freeDays, isEmpty);
+    });
+  });
+
+  group('hızlı işlemler (5.6.7)', () {
+    FakeBalance balance() => FakeBalance()
+      ..key = false
+      ..parent = const BalanceParent(set: true)
+      ..set('s-cocuk', rules: [rule()]);
+
+    testWidgets('her seferinde şifre sorar', (t) async {
+      final b = balance();
+      await open(t, balance: b);
+      expect(find.text('Parmak iziyle onayla'), findsNothing);
+      await t.tap(find.text('Ara ver').last);
+      await settle(t);
+      await t.enterText(find.byKey(const Key('secretProof')), 'yanlis');
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(find.textContaining('4'), findsWidgets);
+      await t.enterText(
+        find.byKey(const Key('secretProof')),
+        FakeElevation.password,
+      );
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(
+        b.calls.last,
+        'quick:pause:s-cocuk:0:null:null:${FakeElevation.password}',
+      );
+      expect(find.text('Ara verildi'), findsOne);
+      await t.tap(find.text('Devam et'));
+      await settle(t);
+      expect(find.byKey(const Key('secretProof')), findsOne);
+    });
+
+    testWidgets('parmak izi açılır, imzalanır; geçersizse şifre', (t) async {
+      final b = balance();
+      final f = FakeApprover();
+      await open(t, balance: b, approver: f);
+      await t.tap(find.widgetWithText(SwitchRow, 'Parmak iziyle onayla'));
+      await settle(t);
+      expect(b.calls, ['quickKey:QUJD']);
+      await t.tap(find.text('Süre ver').last);
+      await settle(t);
+      await t.tap(find.text('30 dakika ver'));
+      await settle(t);
+      expect(f.signed.single, endsWith('\nn1\ngive\ns-cocuk\n0\n30'));
+      expect(b.calls.last, 'quick:give:s-cocuk:30:imza:null:null');
+      b.quickError = const RcRemoteException('permission_denied', 'x', {
+        'reason': 'bad_signature',
+      });
+      await t.tap(find.text('Ara ver').last);
+      await settle(t);
+      expect(find.byKey(const Key('secretProof')), findsOne);
+      await t.tap(find.text('İptal'));
+      await settle(t);
+      await t.tap(find.widgetWithText(SwitchRow, 'Parmak iziyle onayla'));
+      await settle(t);
+      expect(b.calls.last, 'quickKey:');
+      expect(f.keys, isEmpty);
     });
   });
 

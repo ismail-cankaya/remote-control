@@ -107,7 +107,9 @@ type Shade struct {
 	// Account parolası sorulan Windows hesabıdır.
 	Password string `json:"password"`
 	Account  string `json:"account"`
-	rule     int64
+	// Paused: kural değil, telefondan ara verildi.
+	Paused bool `json:"paused"`
+	rule   int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -555,6 +557,11 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 				}
 			}
 		}
+		if a.paused {
+			dim, l.due = &Shade{Paused: true}, nil
+			lock, sleep, notice = false, false, nil
+			e.padFor(w, dim)
+		}
 		if dim != nil || l.dimmed {
 			l.dimmed = dim != nil
 			l.shaded = l.shaded && l.dimmed
@@ -800,6 +807,9 @@ func (e *Engine) move(a *account, d string) {
 	a.day, a.used, a.pending, a.ahead = d, used, 0, false
 	a.apps, a.dirty = apps, map[string]bool{}
 	e.dropAsks(a)
+	if err := e.setPaused(a, false); err != nil { // ara gün değişince biter; unutulursa ekran kapalı kalmasın
+		e.o.Log.Warn("ara bitirilemedi", "err", err)
+	}
 	if err := e.s.saveAccount(a); err != nil {
 		e.o.Log.Error("gün kaydedilemedi", "err", err)
 	}
@@ -869,6 +879,7 @@ type AccountState struct {
 	Kid     bool   // çocuk profili
 	Age     string // Kid: yaş aralığı
 	Profile string // Windows hesabının bağlı olduğu çocuk
+	Paused  bool   // telefondan ara verildi
 	Own     bool   // ekrandaki kişinin: süresi şu an buraya işler
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
@@ -998,7 +1009,10 @@ func (e *Engine) State() ([]AccountState, error) {
 			st.Now = Now{Reason: NowParent}
 		} else if e.who(x.SID) != a && a.profile != "" {
 			st.Now = Now{Reason: NowNone} // sınırlar profilden
+		} else if a.paused {
+			st.Now = Now{Reason: NowPaused}
 		}
+		st.Paused = a.paused
 		st.Apps = e.used(a)
 		out = append(out, st)
 	}

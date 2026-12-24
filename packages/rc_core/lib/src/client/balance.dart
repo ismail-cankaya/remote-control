@@ -195,6 +195,9 @@ enum BalanceReason {
 
   /// Kararan ekranda "Ben kullanıyorum" dendi (5.6.1).
   parent,
+
+  /// Telefondan ara verildi (5.6.7).
+  paused,
   hours,
   limit,
 }
@@ -317,6 +320,7 @@ class BalanceAccount {
     this.age = '',
     this.profile,
     this.private = false,
+    this.paused = false,
     this._limited = false,
   });
   final String sid;
@@ -363,6 +367,9 @@ class BalanceAccount {
   /// Başkasının hesabı (5.6.5, ADR-0074): bilgisayarda Yönetici Modu kapalıyken yalnız adı ve
   /// türü gelir; kullanımı ve kuralları gelmez.
   final bool private;
+
+  /// Telefondan ara verildi: ekran kararık, süre işlemiyor (5.6.7).
+  final bool paused;
   final bool _limited;
 
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
@@ -412,6 +419,7 @@ class BalanceAccount {
       age: a['age'] is String ? a['age'] as String : '',
       profile: a['profile'] is String ? a['profile'] as String : null,
       private: a['private'] == true,
+      paused: a['paused'] == true,
       limited: a['limited'] == true,
     ),
     _ => null,
@@ -454,7 +462,16 @@ class BalanceDoor {
 
 /// Bilgisayardaki hesaplar ve hepsine ortak ebeveyn parolası.
 class BalanceList extends UnmodifiableListView<BalanceAccount> {
-  BalanceList(super.accounts, {this.parent, this.holidays, this.doors});
+  BalanceList(
+    super.accounts, {
+    this.parent,
+    this.holidays,
+    this.doors,
+    this.quickKey,
+  });
+
+  /// Bu kumandanın hızlı işlem anahtarı bilgisayarda kayıtlı (5.6.7); null: hızlı işlem yok.
+  final bool? quickKey;
 
   /// Sınırın aşılabileceği açık kapılar; null: 5.6.6 öncesi bilgisayar ya da Yönetici Modu kapalı.
   final List<BalanceDoor>? doors;
@@ -481,6 +498,10 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
           for (final a in list) ?BalanceAccount.fromJson(a),
       ],
       parent: BalanceParent.fromJson(m['parent']),
+      quickKey: switch (m['quick']) {
+        final Map<Object?, Object?> q => q['key'] == true,
+        _ => null,
+      },
       doors: switch (m['doors']) {
         final List<Object?> l => [
           for (final d in l)
@@ -500,6 +521,23 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
       },
     );
   }
+}
+
+/// Telefondan hızlı işlem (5.6.7, ADR-0076).
+class BalanceQuick {
+  const BalanceQuick._(this.op, this.sid, this.minutes);
+  const BalanceQuick.pause(String sid, bool on)
+    : this._(on ? 'pause' : 'resume', sid, 0);
+
+  /// Bilgisayarın süresine [minutes] (15, 30, 60) ekler; kapalıysa kullanım saatine de.
+  const BalanceQuick.give(String sid, int minutes)
+    : this._('give', sid, minutes);
+  final String op, sid;
+  final int minutes;
+
+  /// Telefonun imzaladığı metin; protokoldekiyle birebir aynı olmalıdır.
+  String signedText(String deviceId, String nonce) =>
+      'rc-balance-quick\n$deviceId\n$nonce\n$op\n$sid\n0\n$minutes';
 }
 
 /// Dijital denge (§5.23, ADR-0068); karşı bilgisayarda ve bu bilgisayarda aynıdır. Okumak
@@ -585,6 +623,21 @@ abstract interface class BalanceApi {
     String? account,
     String? windowsPassword,
     bool? resetRemote,
+  });
+
+  /// İmzaya girecek, bir kez kullanılan sayı.
+  Future<String> quickNonce();
+
+  /// Kumandanın onay anahtarını (base64 SPKI) koyar; boş metin kaldırır. Yönetici Modu ister.
+  Future<BalanceList> quickKey(String key);
+
+  /// Hızlı işlem; açık Yönetici Modu yetmez. Kanıt [signature] ya da [password]: ebeveyn
+  /// parolası, konmamışsa [account] hesabının Windows parolası.
+  Future<BalanceList> quick(
+    BalanceQuick q, {
+    String? signature,
+    String? account,
+    String? password,
   });
 
   /// Bir şey değişti; [get] ile okunur.
@@ -711,6 +764,34 @@ class BalanceClient implements BalanceApi {
     'account': ?account,
     'windowsPassword': ?windowsPassword,
     'resetRemote': ?resetRemote,
+  });
+  @override
+  Future<String> quickNonce() async =>
+      asObject(
+            await _request(
+              'balance.quickNonce',
+              const <String, Object?>{},
+              const Duration(seconds: 15),
+            ),
+            'balance.quickNonce',
+          )['nonce']!
+          as String;
+  @override
+  Future<BalanceList> quickKey(String key) =>
+      _call('balance.quickKey', {'key': key});
+  @override
+  Future<BalanceList> quick(
+    BalanceQuick q, {
+    String? signature,
+    String? account,
+    String? password,
+  }) => _call('balance.quick', {
+    'op': q.op,
+    'sid': q.sid,
+    if (q.minutes > 0) 'minutes': q.minutes,
+    'signature': ?signature,
+    'account': ?account,
+    'password': ?password,
   });
   @override
   Stream<void> get changes =>
