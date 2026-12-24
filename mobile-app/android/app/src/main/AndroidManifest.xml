@@ -77,6 +77,13 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Çocuk modundan parmak iziyle çıkış (ADR-0090) -->
+        <activity
+            android:name=".child.ExitActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="io.rcontrol.mobile.child"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <!-- Geçici kopyayı başka uygulamada açma (ADR-0045); yalnız önbellekteki view klasörü -->
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -259,6 +266,16 @@
         <intent>
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
+        <!-- Çocuk modunda açık kalan acil arama ve izin penceresi (ADR-0090) -->
+        <intent>
+            <action android:name="com.android.phone.EmergencyDialer.DIAL"/>
+        </intent>
+        <intent>
+            <action android:name="android.telephony.action.EMERGENCY_ASSISTANCE"/>
+        </intent>
+        <intent>
+            <action android:name="android.content.pm.action.REQUEST_PERMISSIONS"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

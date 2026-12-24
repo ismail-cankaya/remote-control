@@ -30,7 +30,7 @@
 | 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | 👀 |
 | 5.6.15 | Gözden geçirme düzeltmeleri | `fix/5.6.15-review-fixes` | 102 | 0076, 0082 | 👀 |
 
-5.6.16 (telefonun kendi çocuk modu) kullanıcının Samsung Kids denemesini bekler; ondan önce başlanmaz.
+5.6.16 (telefonun kendi çocuk modu) [5.9.0](releases-5.8.md) olarak yapıldı; Samsung Kids denemesi orada.
 
 ## 5.6.1 — Ortak hesapta süre sınırı
 

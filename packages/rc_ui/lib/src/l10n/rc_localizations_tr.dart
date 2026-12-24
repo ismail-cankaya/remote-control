@@ -5814,4 +5814,85 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get guardRemoveFailed => 'Güvenlik ağı kaldırılamadı';
+
+  @override
+  String get phoneChildTitle => 'Çocuk modu';
+
+  @override
+  String get phoneChildHint =>
+      'Telefonu çocuğa verirken yalnız seçtiğiniz uygulamalar açılır';
+
+  @override
+  String get phoneChildIntro =>
+      'Açınca yalnız seçtiğiniz uygulamalar ve telefon (aramalar, acil arama) kullanılabilir. Çıkmak için parola gerekir.';
+
+  @override
+  String get phoneChildNeedAccess => 'Erişilebilirlik izni gerekiyor';
+
+  @override
+  String get phoneChildAccessWhy =>
+      'Öndeki uygulamanın adını görüp izinli olmayanı kapatmak için';
+
+  @override
+  String get phoneChildNeedPassword => 'Önce çocuk modu parolası belirleyin';
+
+  @override
+  String get phoneChildNeedApps => 'En az bir uygulama seçin';
+
+  @override
+  String get phoneChildApps => 'İzinli uygulamalar';
+
+  @override
+  String phoneChildAppsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uygulama',
+      zero: 'Seçilmedi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get phoneChildTime => 'Süre';
+
+  @override
+  String get phoneChildTimeHint =>
+      'Yalnız ekran açıkken işler; bitince uygulamalar kapanır';
+
+  @override
+  String get phoneChildNoLimit => 'Sınırsız';
+
+  @override
+  String get phoneChildPassword => 'Çocuk modu parolası';
+
+  @override
+  String get phoneChildPasswordSet => 'Belirlendi; değiştirmek için dokunun';
+
+  @override
+  String get phoneChildPasswordNone => 'Belirlenmedi';
+
+  @override
+  String get phoneChildPasswordRule =>
+      '4–12 rakam. Telefonun ekran kilidinden farklı seçin.';
+
+  @override
+  String get phoneChildPasswordAgain => 'Parola yeniden';
+
+  @override
+  String get phoneChildPasswordMismatch => 'Parolalar aynı değil';
+
+  @override
+  String get phoneChildFinger => 'Parmak iziyle de çıkılsın';
+
+  @override
+  String get phoneChildFingerHint =>
+      'Telefonda çocuğun parmak izi kayıtlıysa açmayın';
+
+  @override
+  String get phoneChildStart => 'Çocuk modunu başlat';
+
+  @override
+  String get phoneChildLimits =>
+      'Parolayı unutursanız telefonu güvenli modda açıp Uzaktan Kontrol\'ün erişilebilirlik iznini kapatın. Bu yolu bilen bir çocuk da kullanabilir; mod kesin bir kilit değildir.';
 }

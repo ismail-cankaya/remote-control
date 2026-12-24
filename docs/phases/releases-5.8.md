@@ -11,6 +11,7 @@
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 5.8.0 | Güvenlik ağı tek girişten: durum, kurma, kaldırma | `feature/5.8.0-network-guard-integration` | 109 | 0089 | 👀 |
+| 5.9.0 | Telefonda çocuk modu | `feature/5.9.0-phone-child-mode` | 110 | 0090 | 👀 |
 
 ## 5.8.0 — Güvenlik ağı uygulamanın parçası
 
@@ -22,3 +23,17 @@
 - [ ] Windows'ta **Kaldır**: yönetici onayı, sitelerin açılması, telefona "kaldırıldı" bildirimi
 - [ ] Telefonda **Kaldır**: Android'in onayı; vazgeçince eklentinin kalması
 - [ ] "Durdu" bildirimine dokununca doğru cihazın sayfası; uygulama kapalıyken de
+
+## 5.9.0 — Telefonda çocuk modu
+
+- [x] **1.** Karar mantığı ve süre: `agent-core/child/ChildMode.kt`
+- [x] **2.** Kapatan ekran, parola tuşları, parmak iziyle çıkış
+- [x] **3.** **Bu cihaz → Çocuk modu**: uygulamalar, süre, parola, başlatma
+
+### Elle denenecekler
+- [ ] **Samsung Kids:** önce onu deneyin; yetiyorsa bu modu kullanmanız gerekmez
+- [ ] Gerçek telefonda: ana ekran, son uygulamalar, bölünmüş ekran, küçük pencere, bildirimden açılan uygulama
+- [ ] Gelen arama, arama sırasında ekran, kilit ekranından acil arama; süre dolmuşken de
+- [ ] Yanlış parola ve bekleme; parmak iziyle çıkış; telefonu yeniden başlatınca modun sürmesi
+- [ ] İzinli uygulamada klavye, izin penceresi, tam ekran video
+- [ ] Mod açıkken pil kullanımı

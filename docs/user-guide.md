@@ -391,6 +391,17 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
 - **Kaldırma:** o cihazın kendi Güvenlik ağı sayfasında **Kaldır** (5.8.0). Kurallar silinir, bütün siteler açılır, Uzaktan Kontrol kurulu kalır.
 - **Telefondaki parolayı unutursanız** eklentiyi kaldırıp yeniden kurun; kurallar silinir, yöneticiye haber gider.
 
+### Telefonda çocuk modu
+Telefonu çocuğa verirken yalnız seçtiğiniz uygulamalar açılır. Aramalar ve acil arama hep açıktır.
+
+1. **Bu cihaz → Çocuk modu**'nu açın; istenirse erişilebilirlik iznini verin.
+2. **İzinli uygulamalar**'ı seçin, **Çocuk modu parolası** belirleyin (telefonun ekran kilidinden farklı). İsterseniz **Süre** seçin; yalnız ekran açıkken işler.
+3. **Çocuk modunu başlat**'a dokunun. Çıkmak için **Çocuk modundan çık** ve parola.
+
+Beş yanlış denemeden sonra beş dakika beklenir. Çocuğun parmak izi telefonda kayıtlıysa **Parmak iziyle de çıkılsın**'ı açmayın.
+
+**Kesin bir kilit değildir:** telefon güvenli modda açılırsa çalışmaz. Parolayı unutursanız da yol budur: güvenli modda açın, Android ayarlarından Uzaktan Kontrol'ün erişilebilirlik iznini kapatın, yeniden başlatın. Sonra uygulamada **Çocuk modu parolası**'na dokunup yenisini belirleyin; mod da kapanır. Yeni parola koymadan izni açarsanız mod kaldığı yerden sürer.
+
 ### Denetim günlüğü
 Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
 

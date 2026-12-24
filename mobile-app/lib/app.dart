@@ -4,6 +4,7 @@ import 'package:rc_ui/rc_ui.dart';
 import 'agent_channel_gateway.dart';
 import 'agent_header.dart';
 import 'approver.dart';
+import 'child_mode_page.dart';
 import 'download_sink_android.dart';
 import 'file_opener_android.dart';
 import 'phone_camera.dart';
@@ -49,7 +50,9 @@ class RcMobileApp extends StatelessWidget {
     home: PhoneShell(
       qrScanner: scanPairingQr,
       thisDevice: ThisDeviceScreen(
-        status: Column(children: [AgentStatusRow(), PhoneCameraRow()]),
+        status: Column(
+          children: [AgentStatusRow(), PhoneCameraRow(), ChildModeRow()],
+        ),
       ),
       settings: SettingsPage(
         wide: false,

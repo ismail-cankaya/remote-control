@@ -37,6 +37,8 @@ class GuardVault(
     private val now: () -> Instant = Instant::now,
     private val random: SecureRandom = SecureRandom(),
     private val iterations: Int = 210_000,
+    /** Dosya adlarının başı; telefonun çocuk modu kendi parolasını ayrı tutar (ADR-0090). */
+    name: String = "netguard",
 ) {
     @Serializable
     private data class Fails(val count: Int = 0, val until: Long = 0)
@@ -52,8 +54,8 @@ class GuardVault(
     )
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val file = File(dir, "netguard.json")
-    private val log = File(dir, "netguard-audit.jsonl")
+    private val file = File(dir, "$name.json")
+    private val log = File(dir, "$name-audit.jsonl")
     private var d: Data = runCatching { json.decodeFromString<Data>(file.readText()) }.getOrDefault(Data())
 
     val passwordSet: Boolean @Synchronized get() = d.hash.isNotEmpty()

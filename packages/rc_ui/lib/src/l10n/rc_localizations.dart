@@ -10182,6 +10182,138 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Güvenlik ağı kaldırılamadı'**
   String get guardRemoveFailed;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk modu'**
+  String get phoneChildTitle;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu çocuğa verirken yalnız seçtiğiniz uygulamalar açılır'**
+  String get phoneChildHint;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Açınca yalnız seçtiğiniz uygulamalar ve telefon (aramalar, acil arama) kullanılabilir. Çıkmak için parola gerekir.'**
+  String get phoneChildIntro;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Erişilebilirlik izni gerekiyor'**
+  String get phoneChildNeedAccess;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Öndeki uygulamanın adını görüp izinli olmayanı kapatmak için'**
+  String get phoneChildAccessWhy;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce çocuk modu parolası belirleyin'**
+  String get phoneChildNeedPassword;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir uygulama seçin'**
+  String get phoneChildNeedApps;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinli uygulamalar'**
+  String get phoneChildApps;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Seçilmedi} other{{count} uygulama}}'**
+  String phoneChildAppsCount(int count);
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre'**
+  String get phoneChildTime;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız ekran açıkken işler; bitince uygulamalar kapanır'**
+  String get phoneChildTimeHint;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız'**
+  String get phoneChildNoLimit;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk modu parolası'**
+  String get phoneChildPassword;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Belirlendi; değiştirmek için dokunun'**
+  String get phoneChildPasswordSet;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Belirlenmedi'**
+  String get phoneChildPasswordNone;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'4–12 rakam. Telefonun ekran kilidinden farklı seçin.'**
+  String get phoneChildPasswordRule;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola yeniden'**
+  String get phoneChildPasswordAgain;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolalar aynı değil'**
+  String get phoneChildPasswordMismatch;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parmak iziyle de çıkılsın'**
+  String get phoneChildFinger;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda çocuğun parmak izi kayıtlıysa açmayın'**
+  String get phoneChildFingerHint;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk modunu başlat'**
+  String get phoneChildStart;
+
+  /// Telefonda çocuk modu (5.9.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolayı unutursanız telefonu güvenli modda açıp Uzaktan Kontrol\'ün erişilebilirlik iznini kapatın. Bu yolu bilen bir çocuk da kullanabilir; mod kesin bir kilit değildir.'**
+  String get phoneChildLimits;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

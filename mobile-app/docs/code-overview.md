@@ -307,3 +307,4 @@
 | 2026-12-24 | 5.7.4 | `GuardInstaller.kt`: Güvenlik ağı motorunu indirme, imza denetimi, kurma; `guard.setup` ve `guard.install` (ADR-0088) |
 | 2026-12-24 | 5.7.6 | `AgentServer.closeClient` ve `FilesHandler.cancelClient`: eşleştirme kaldırılınca süren istekler ve aktarımlar hemen biter |
 | 2026-12-24 | 5.8.0 | `GuardInstaller.uninstall`: kaldırma onayı; Güvenlik ağı bildirimi kendi bölümünü açar (ADR-0089) |
+| 2026-12-24 | 5.9.0 | `agent-core/child/ChildMode.kt`: izinli uygulama kararı ve süre; `mobile/child/`: kapatan ekran, çıkış, kanal; `child_mode_page.dart` (ADR-0090) |

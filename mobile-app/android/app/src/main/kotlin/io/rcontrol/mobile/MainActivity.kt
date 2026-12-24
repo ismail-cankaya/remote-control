@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private var camera: io.rcontrol.mobile.camera.CameraChannel? = null
     private var call: io.rcontrol.mobile.call.CallChannel? = null
     private var approve: ApproveChannel? = null
+    private var child: io.rcontrol.mobile.child.ChildModeChannel? = null
     private var visible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,10 +77,13 @@ class MainActivity : FlutterActivity() {
         camera = io.rcontrol.mobile.camera.CameraChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         call = io.rcontrol.mobile.call.CallChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         approve = ApproveChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        child = io.rcontrol.mobile.child.ChildModeChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        child?.dispose()
+        child = null
         approve?.dispose()
         approve = null
         agent?.dispose()
