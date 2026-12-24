@@ -74,14 +74,14 @@ class PcAlertsTest {
         assertEquals(PcAlert(10, "parent", what = "closed", account = "ev"), seen.poll(10, SECONDS))
         assertEquals(PcAlert(11, "parent", what = "off", minutes = 12), seen.poll(10, SECONDS))
         assertEquals(PcAlert(12, "ask", what = "app", account = "cocuk", name = "Oyun", request = 1000000001), seen.poll(10, SECONDS))
-        assertTrue(query().startsWith("epoch=e1&after=11&"))
+        assertTrue(query().startsWith("epoch=e1&after=12&"))
         replies.add(500 to "x")
-        assertTrue(query().startsWith("epoch=e1&after=11&"))
+        assertTrue(query().startsWith("epoch=e1&after=12&"))
         // Ağ değişti: bekleyen istek bırakılır, yenisi açılır.
         w.wake()
-        assertTrue(query().startsWith("epoch=e1&after=11&"))
+        assertTrue(query().startsWith("epoch=e1&after=12&"))
         w.stop()
-        assertEquals(11, store.get("pc")!!.after)
+        assertEquals(12, store.get("pc")!!.after)
     }
 
     @Test

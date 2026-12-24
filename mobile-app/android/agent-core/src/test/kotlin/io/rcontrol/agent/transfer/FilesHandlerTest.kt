@@ -247,6 +247,7 @@ class FilesHandlerTest {
                 sink.write(ByteArray(5))
             }
         }
+        val before = open.get()
         val t = Thread {
             runCatching {
                 exec(req("/files/upload", "path" to target.toString(), "size" to "10", "overwrite" to "0", token = token).put(body).build()).close()
@@ -255,7 +256,7 @@ class FilesHandlerTest {
         assertTrue(started.await(5, TimeUnit.SECONDS))
         // Sunucu PUT'u almış olsun.
         val deadline = System.currentTimeMillis() + 5000
-        while (open.get() == 0 && System.currentTimeMillis() < deadline) Thread.sleep(10)
+        while (open.get() <= before && System.currentTimeMillis() < deadline) Thread.sleep(10)
         return t to release
     }
 
