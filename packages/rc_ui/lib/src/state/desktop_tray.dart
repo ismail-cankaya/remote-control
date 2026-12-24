@@ -7,6 +7,9 @@ abstract class DesktopTray {
   /// uygulamayı bitirir; gizli açılmışsa pencere gösterilir.
   Future<void> setActive(bool on);
 
+  /// Simgenin ipucunda ve menüsünde görünen satır (kalan süre); null: yok.
+  Future<void> setStatus(String? text);
+
   /// Windows uyarısı; Rahatsız Etmeyin açıkken çıkmaz. Uyarıya dokununca pencere öne gelir ve
   /// [clicks] [tag]'i verir.
   Future<void> notify({

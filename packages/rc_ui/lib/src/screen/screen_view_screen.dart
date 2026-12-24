@@ -11,6 +11,7 @@ import '../l10n/rc_localizations.dart';
 import '../screens/device/apps_page.dart';
 import '../screens/error_text.dart';
 import '../screens/messages/chat_view.dart';
+import '../state/elevation.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
 import '../state/chat.dart';
@@ -504,10 +505,21 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     // Pencereye yazılanlar (parola) karşı PC'ye gitmesin.
     await _stopCapture();
     if (!mounted) return;
+    // Süre sınırı olan bilgisayarda yetki önce yönetici hesabıyla açılır, sonra yayına uygulanır.
+    ElevationApi? api;
+    try {
+      final a = ref.read(elevationProvider(widget.deviceId).notifier).api;
+      if (a != null && (await a.status()).accountRequired) api = a;
+    } catch (_) {} // aşağıdaki pencere yine çalışır
+    if (!mounted) return;
     final (ok, err) = await showElevationDialog(
       context,
       method: method,
-      elevate: (pw) => _n.elevate(password: pw),
+      accountRequired: api != null,
+      elevate: (pw, account) async {
+        await api?.begin(password: pw, account: account);
+        await _n.elevate(password: api == null ? pw : null);
+      },
       onRoute: (r) => _elevationRoute = r,
     );
     _elevationRoute = null;

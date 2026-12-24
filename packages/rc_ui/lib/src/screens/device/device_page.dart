@@ -18,6 +18,7 @@ import '../../widgets/link_picker.dart';
 import '../../widgets/status_dot.dart';
 import '../../widgets/settings_group.dart';
 import '../audit/audit_page.dart';
+import '../balance/balance_page.dart';
 import '../error_text.dart';
 import '../messages/chat_view.dart';
 import '../panel/android_controls_section.dart';
@@ -270,6 +271,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
             PcAudioBox(deviceId: _id, caps: caps, options: true),
           if (android) AndroidAudioSection(deviceId: _id, caps: caps),
         ],
+      ),
+      DeviceSection.balance => SectionBody(
+        children: [BalanceView(deviceId: _id)],
       ),
       DeviceSection.power => SectionBody(
         children: [

@@ -27,6 +27,9 @@ abstract class AgentSession {
   /// Mesajlar (§5.21); `message.chat` yeteneği.
   MessageApi get messages;
 
+  /// Dijital denge (§5.23); `balance.limit` yeteneği.
+  BalanceApi get balance;
+
   /// Görüşme (§5.22); yalnız `support.call` yeteneği olan cihazda.
   SupportAdminApi get support;
   Future<DateTime> shutdown({int delaySeconds = 0, bool force = false});
@@ -171,6 +174,7 @@ class RcAgentSession implements AgentSession {
       audit = AuditClient(_c.requestWithTimeout),
       admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
       messages = MessageClient(_c.requestWithTimeout, _c.events),
+      balance = BalanceClient(_c.requestWithTimeout, _c.events),
       support = SupportClient(_c.requestWithTimeout, _c.events);
 
   final RcConnection _c;
@@ -187,6 +191,8 @@ class RcAgentSession implements AgentSession {
   final DeviceAdmin admin;
   @override
   final MessageApi messages;
+  @override
+  final BalanceApi balance;
   @override
   final SupportAdminApi support;
   @override

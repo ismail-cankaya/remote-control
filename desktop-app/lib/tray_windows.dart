@@ -50,6 +50,10 @@ class WindowsTray implements DesktopTray {
       _channel.invokeMethod<void>('setActive', {'on': on});
 
   @override
+  Future<void> setStatus(String? text) =>
+      _channel.invokeMethod<void>('setStatus', {'text': text ?? ''});
+
+  @override
   Future<void> notify({
     required String title,
     required String body,

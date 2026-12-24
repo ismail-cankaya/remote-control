@@ -54,6 +54,8 @@ void main() {
         await shot('apps');
         nav.setAppsView(AppsView.processes);
         await shot('processes');
+        nav.openSection(DeviceSection.balance);
+        await shot('balance');
         if (!phone) {
           nav.openDevice('tel', section: DeviceSection.notifications);
           await shot('notifications');

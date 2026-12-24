@@ -1,0 +1,261 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import 'fake_admin.dart';
+import 'fakes.dart';
+
+BalanceRule rule({
+  int minutes = 120,
+  BalanceAction action = BalanceAction.lock,
+  bool skipped = false,
+  bool over = false,
+  Duration remaining = const Duration(minutes: 40),
+}) => BalanceRule(
+  id: 1,
+  minutes: minutes,
+  action: action,
+  skipped: skipped,
+  over: over,
+  remaining: remaining,
+);
+
+class BalanceAdmin extends ElevatedFakeAdmin implements BalanceGateway {
+  @override
+  late final FakeBalance balance = FakeBalance(elevation: elevation);
+}
+
+void main() {
+  final a = agent('pc-1');
+  final l10n = lookupRcLocalizations(const Locale('tr'));
+
+  Future<FakeAgentSession> open(WidgetTester t, {FakeBalance? balance}) async {
+    tall(t);
+    final s = FakeAgentSession(
+      capabilities: caps(extra: {Cap.balanceLimit, Cap.adminElevation}),
+    );
+    if (balance != null) s.balance = balance;
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.balance),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [s]),
+      ),
+    );
+    await settle(t);
+    return s;
+  }
+
+  test('süre metinleri', () {
+    String f(Duration d, {bool up = false}) =>
+        balanceTime(l10n, d, roundUp: up);
+    expect(f(Duration.zero), '0 dk');
+    expect(f(const Duration(seconds: 59)), '0 dk');
+    expect(f(const Duration(seconds: 1), up: true), '1 dk');
+    expect(f(const Duration(minutes: 60)), '1 sa');
+    expect(f(const Duration(minutes: 80)), '1 sa 20 dk');
+    expect(balanceTrayText(l10n, rule()), 'Kalan süre: 40 dk');
+    expect(balanceTrayText(l10n, rule(over: true)), 'Bugünkü süre doldu');
+    expect(
+      balanceTrayText(l10n, rule(over: true, skipped: true)),
+      'Süre sınırı bugün uygulanmıyor',
+    );
+  });
+
+  testWidgets('kullanım görünür, sınır Yönetici Modu\'yla konur', (t) async {
+    final s = await open(t);
+    expect(find.text('1 sa 20 dk'), findsOneWidget);
+    expect(find.text('Şu an ekranda'), findsOneWidget);
+    // Tek yönetici hesabına sınır konamaz.
+    expect(find.textContaining('Önce sınır konmayacak'), findsOneWidget);
+
+    await t.tap(find.text('Sınır koy').first);
+    await settle(t);
+    expect(find.text('cocuk: günlük sınır'), findsOneWidget);
+    expect(find.textContaining('parolasıyla açılır: yonetici'), findsOneWidget);
+    expect(find.textContaining('Windows yöneticisi olduğu'), findsNothing);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    expect(s.balance.calls.last, 'save:s-cocuk:120:lock');
+    expect(find.text('Günlük sınır: 2 sa'), findsOneWidget);
+    expect(find.textContaining('40 dk kaldı'), findsOneWidget);
+  });
+
+  testWidgets('süre ve eylem seçilir; vazgeçilirse istek gitmez', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    s.balance.set('s-cocuk', rules: [rule()]);
+    await settle(t);
+    await t.tap(find.text('Değiştir'));
+    await settle(t);
+    await t.tap(find.byKey(const Key('balanceHours')));
+    await settle(t);
+    await t.tap(find.text('0').last);
+    await settle(t);
+    expect(find.text('Dakika'), findsOneWidget);
+    await t.tap(find.text('Yalnız uyar'));
+    await settle(t);
+    // 0 saat 0 dakika sınır olmaz: en az 1 dakika.
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls.single, 'save:s-cocuk:1:warn');
+    expect(find.textContaining('Süre doldu'), findsOneWidget);
+    await t.tap(find.text('Değiştir'));
+    await settle(t);
+    await t.tap(find.text('İptal'));
+    await settle(t);
+    expect(s.balance.calls, hasLength(1));
+  });
+
+  testWidgets('yönetici hesabı seçilince standart hesap uyarısı', (t) async {
+    final b = FakeBalance()
+      ..accounts = const [
+        BalanceAccount(sid: 'a', name: r'EV\ali', admin: true),
+        BalanceAccount(sid: 'b', name: r'EV\baba', admin: true),
+      ];
+    await open(t, balance: b);
+    await t.tap(find.text('Sınır koy').first);
+    await settle(t);
+    expect(find.textContaining('standart hesaba çevirin'), findsOneWidget);
+    expect(find.textContaining('parolasıyla açılır: baba.'), findsOneWidget);
+  });
+
+  testWidgets('bugün uygulama, gün düzeltme ve kaldırma', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    s.balance.set('s-cocuk', rules: [rule()], behind: true);
+    await settle(t);
+    await t.tap(find.byType(Switch).last);
+    await settle(t);
+    expect(s.balance.calls.last, 'skip:s-cocuk:1:true');
+    expect(find.textContaining('Bugün uygulanmıyor'), findsOneWidget);
+    s.balance.set('s-cocuk', behind: true);
+    await settle(t);
+    await t.tap(find.text('Düzelt'));
+    await settle(t);
+    expect(s.balance.calls.last, 'align:s-cocuk');
+    expect(find.text('Düzelt'), findsNothing);
+    await t.tap(find.text('Kaldır'));
+    await settle(t);
+    await t.tap(find.widgetWithText(FilledButton, 'Kaldır').last);
+    await settle(t);
+    expect(s.balance.calls.last, 'remove:s-cocuk:1');
+    expect(find.textContaining('Günlük sınır:'), findsNothing);
+  });
+
+  testWidgets('sınır varken hesap adı sorulur', (t) async {
+    final s = await open(t);
+    s.elevation
+      ..accountRequired = true
+      ..method = ElevationMethod.prompt;
+    s.balance.set('s-cocuk', rules: [rule()]);
+    await settle(t);
+    await t.tap(find.byType(Switch).last);
+    await settle(t);
+    final account = find.byKey(const Key('elevationAccount'));
+    final pw = find.byKey(const Key('elevationPassword'));
+    expect(account, findsOneWidget);
+    // Hesap adı boşken gönderilmez.
+    await t.enterText(pw, 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    expect(s.elevation.calls.where((c) => c.startsWith('begin')), isEmpty);
+    await t.enterText(account, 'cocuk');
+    await t.enterText(pw, 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    expect(find.textContaining('Bu hesapla açılamaz'), findsOneWidget);
+    await t.enterText(account, ' yonetici ');
+    await t.enterText(pw, 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    expect(s.elevation.calls.last, 'begin:yonetici:gizli');
+    expect(s.balance.calls.last, 'skip:s-cocuk:1:true');
+  });
+
+  testWidgets('sayaç kullanılamıyorsa bölüm bunu yazar', (t) async {
+    await open(
+      t,
+      balance: FakeBalance()
+        ..error = const RcRemoteException('unavailable', 'x', {
+          'reason': 'unsupported',
+        }),
+    );
+    expect(find.textContaining('dijital denge kullanılamıyor'), findsOneWidget);
+  });
+
+  group('bu bilgisayar', () {
+    testWidgets('ayarlardan açılır, kural değişir', (t) async {
+      tall(t);
+      final gw = BalanceAdmin();
+      gw.balance.set('s-cocuk', rules: [rule()]);
+      gw.elevation.set(true);
+      await t.pumpWidget(
+        app(
+          const Scaffold(body: SingleChildScrollView(child: AccessSettings())),
+          admin: gw,
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Dijital denge'));
+      await settle(t);
+      await settle(t);
+      await t.tap(find.byType(Switch).last);
+      await settle(t);
+      expect(gw.balance.calls.last, 'skip:s-cocuk:1:true');
+    });
+
+    testWidgets('eski serviste satır yok', (t) async {
+      tall(t);
+      await t.pumpWidget(
+        app(
+          const Scaffold(body: SingleChildScrollView(child: AccessSettings())),
+          admin: ElevatedFakeAdmin(),
+        ),
+      );
+      await settle(t);
+      expect(find.text('Dijital denge'), findsNothing);
+    });
+
+    testWidgets('tepside kalan süre; sınır kalkınca simge de kalkar', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(1300, 1600);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final gw = BalanceAdmin();
+      gw.balance.set('s-cocuk', rules: [rule()]);
+      final tray = FakeTray();
+      await t.pumpWidget(
+        app(
+          const PcShell(
+            thisDevice: SizedBox(),
+            settings: SettingsPage(wide: true),
+          ),
+          store: FakeStore(),
+          tray: tray,
+          admin: gw,
+        ),
+      );
+      await settle(t);
+      expect(tray.status, ['Kalan süre: 40 dk']);
+      expect(tray.active, [true], reason: 'gizli açılan pencere görünmesin');
+      gw.balance.set(
+        's-cocuk',
+        rules: [rule(over: true, remaining: Duration.zero)],
+      );
+      await settle(t);
+      expect(tray.status.last, 'Bugünkü süre doldu');
+      // Başka hesabın sınırı bu ekranda gösterilmez.
+      gw.balance.set('s-cocuk', rules: const []);
+      gw.balance.set('s-yonetici', rules: [rule()]);
+      await settle(t);
+      expect(tray.status.last, isNull);
+      expect(tray.active.last, isFalse);
+    });
+  });
+}

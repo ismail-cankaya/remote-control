@@ -7446,6 +7446,330 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.'**
   String get cameraEverywhereFailed;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.'**
+  String get elevationAccountRequired;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesapla açılamaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.'**
+  String get elevationNotAdmin;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.'**
+  String get elevationAccountBody;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici hesabının adı'**
+  String get elevationAccountLabel;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dijital denge'**
+  String get sectionBalance;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda geçen süre ve günlük sınır'**
+  String get overviewBalance;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum açık ve kilitsizken geçen süre sayılır. 5 dakika dokunulmaz ve ses çalmazsa sayaç durur.'**
+  String get balanceHint;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda dijital denge kullanılamıyor.'**
+  String get balanceUnsupported;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{m} dk'**
+  String balanceMinutes(int m);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{h} sa'**
+  String balanceHours(int h);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{h} sa {m} dk'**
+  String balanceHoursMinutes(int h, int m);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün kullanılan'**
+  String get balanceUsedToday;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an ekranda'**
+  String get balanceCurrent;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sınır: {time}'**
+  String balanceLimitValue(String time);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} kaldı'**
+  String balanceLeft(String time);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre doldu'**
+  String get balanceOver;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün uygulanmıyor'**
+  String get balanceSkipped;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız uyar'**
+  String get balanceActionWarn;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitle'**
+  String get balanceActionLock;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre dolunca'**
+  String get balanceActionLabel;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get balanceChange;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır koy'**
+  String get balanceAdd;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sınır yok'**
+  String get balanceNoLimit;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir yönetici hesabı'**
+  String get balanceAdminAccount;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce sınır konmayacak başka bir Windows yönetici hesabı gerekir'**
+  String get balanceNoOtherAdmin;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün uygulama'**
+  String get balanceSkipToday;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır yarın kendiliğinden geri gelir'**
+  String get balanceSkipHint;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırı kaldır'**
+  String get balanceRemoveTitle;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get balanceRemove;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} hesabının günlük sınırı kaldırılsın mı?'**
+  String balanceRemoveConfirm(String name);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın saati geri alınmış'**
+  String get balanceClockBehind;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayaç {day} gününde bekliyor. Saat doğruysa günü düzeltin; sayılan süre kaybolmaz.'**
+  String balanceClockBehindHint(String day);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzelt'**
+  String get balanceAlign;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: günlük sınır'**
+  String balanceDialogTitle(String name);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat'**
+  String get balanceHoursLabel;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dakika'**
+  String get balanceMinutesLabel;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kişi Windows yöneticisi olduğu için sayacı durdurabilir. Sınırın işe yaraması için hesabını standart hesaba çevirin.'**
+  String get balanceAdminWarning;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır varken Yönetici Modu yalnız bir Windows yönetici hesabının parolasıyla açılır: {admins}. Parolasını bildiğinizden emin olun.'**
+  String balanceElevationNote(String admins);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get balanceSave;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan süre: {time}'**
+  String balanceTrayLeft(String time);
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü süre doldu'**
+  String get balanceTrayOver;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı bugün uygulanmıyor'**
+  String get balanceTraySkipped;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sınır kaydedildi'**
+  String get auditBalanceSave;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sınır kaldırıldı'**
+  String get auditBalanceRemove;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün uygulama'**
+  String get auditBalanceSkip;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayılan gün düzeltildi'**
+  String get auditBalanceAlign;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük süre doldu'**
+  String get auditBalanceReached;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın saati değişti'**
+  String get auditBalanceClock;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici hesabı gerekli'**
+  String get auditWhyAccount;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap uygun değil'**
+  String get auditWhyNotAdmin;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı kondu'**
+  String get auditWhyLimited;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows yönetici hesabı'**
+  String get auditByAccount;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın saati değişince'**
+  String get pcAlertClock;
+
+  /// Dijital denge (5.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı varken saat beklenmedik biçimde ileri ya da geri alınırsa'**
+  String get pcAlertClockSubtitle;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

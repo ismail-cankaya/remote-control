@@ -92,7 +92,8 @@ bool Tray::Add() {
   d.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
   d.uCallbackMessage = kIconMessage;
   d.hIcon = small_icon_;
-  ::StringCchCopyW(d.szTip, ARRAYSIZE(d.szTip), kAppName);
+  ::StringCchCopyW(d.szTip, ARRAYSIZE(d.szTip),
+                   CutText(Tip(), ARRAYSIZE(d.szTip) - 1).c_str());
   // Oturum açılırken görev çubuğu geç yanıt verebilir: simge eklenmiş olsa da hata döner.
   if (!::Shell_NotifyIconW(NIM_ADD, &d) &&
       !::Shell_NotifyIconW(NIM_MODIFY, &d)) {
@@ -116,6 +117,21 @@ void Tray::SetActive(bool on) {
   NOTIFYICONDATAW d = Data();
   ::Shell_NotifyIconW(NIM_DELETE, &d);
   added_ = false;
+}
+
+std::wstring Tray::Tip() const {
+  return status_.empty() ? kAppName : kAppName + (L"\n" + status_);
+}
+
+void Tray::SetStatus(const std::wstring& text) {
+  if (text == status_) return;
+  status_ = text;
+  if (!added_) return;  // eklenirken yazılır
+  NOTIFYICONDATAW d = Data();
+  d.uFlags = NIF_TIP | NIF_SHOWTIP;
+  ::StringCchCopyW(d.szTip, ARRAYSIZE(d.szTip),
+                   CutText(Tip(), ARRAYSIZE(d.szTip) - 1).c_str());
+  ::Shell_NotifyIconW(NIM_MODIFY, &d);
 }
 
 bool Tray::Notify(const std::wstring& title, const std::wstring& body,
@@ -147,6 +163,10 @@ void Tray::ClearNotification(const std::string& tag) {
 void Tray::ShowMenu(int x, int y) {
   const HMENU menu = ::CreatePopupMenu();
   if (menu == nullptr) return;
+  if (!status_.empty()) {
+    ::AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
+    ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+  }
   ::AppendMenuW(menu, MF_STRING, kMenuOpen, L"A\u00e7");
   ::AppendMenuW(menu, MF_STRING, kMenuQuit, L"\u00c7\u0131k\u0131\u015f");
   ::SetMenuDefaultItem(menu, kMenuOpen, FALSE);

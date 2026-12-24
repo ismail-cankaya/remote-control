@@ -45,6 +45,12 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'gamepad.start' => l10n.auditPad,
   'clipboard.image' => l10n.auditClipRead,
   'clipboard.setImage' => l10n.auditClipWrite,
+  'balance.save' => l10n.auditBalanceSave,
+  'balance.remove' => l10n.auditBalanceRemove,
+  'balance.skip' => l10n.auditBalanceSkip,
+  'balance.align' => l10n.auditBalanceAlign,
+  'balance.reached' => l10n.auditBalanceReached,
+  'balance.clock' => l10n.auditBalanceClock,
   _ => action,
 };
 
@@ -68,6 +74,10 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       'disconnected' => l10n.auditWhyDisconnected,
       'revoked' => l10n.auditWhyRevoked,
       'user_changed' => l10n.auditWhyUserChanged,
+      'account' => l10n.auditByAccount,
+      'account_required' => l10n.auditWhyAccount,
+      'not_admin' => l10n.auditWhyNotAdmin,
+      'limited' => l10n.auditWhyLimited,
       final d
           when e.action == 'support.accept' || e.action == 'support.close' =>
         d.split(',').map((s) => mediumName(l10n, s)).join(', '),

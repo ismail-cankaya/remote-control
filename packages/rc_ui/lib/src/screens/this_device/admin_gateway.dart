@@ -58,6 +58,11 @@ abstract class SupportGateway {
   SupportPcApi get support;
 }
 
+/// Yalnız Windows servisi: dijital denge (ADR-0068).
+abstract class BalanceGateway {
+  BalanceApi get balance;
+}
+
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
 abstract class AutomationGateway {
   /// null: servis desteklemiyor.

@@ -61,8 +61,13 @@ void Events() {
   // Simge yokken gelen olay yok sayılır.
   ::SendMessageW(w, WM_APP + 1, 0, NIN_SELECT);
   CHECK(opened == 0);
+  tray.SetStatus(L"Kalan s\u00fcre: 5 dk");  // simgeden önce de verilebilir
   tray.SetActive(true);
   CHECK(tray.active());
+  CHECK(tray.Tip() == L"Uzaktan Kontrol\nKalan s\u00fcre: 5 dk");
+  tray.SetStatus(std::wstring(300, L'x'));  // ipucu sınırını aşan metin
+  tray.SetStatus(L"");
+  CHECK(tray.Tip() == L"Uzaktan Kontrol");
   ::SendMessageW(w, WM_APP + 1, 0, MAKELPARAM(NIN_SELECT, 1));
   CHECK(opened == 1);
   tray.Notify(L"Sohbet: Ay\u015fe", std::wstring(400, L'x'), "tel-1");

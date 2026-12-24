@@ -1,0 +1,94 @@
+import 'dart:async';
+import 'dart:ui';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../l10n/rc_localizations.dart';
+import '../screens/balance/balance_text.dart';
+import '../screens/this_device/admin_gateway.dart';
+import 'panel_providers.dart';
+
+/// Bir bilgisayarın ([deviceId]) ya da bu bilgisayarın (null) süre sayacı; null: desteklenmiyor.
+class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
+  BalanceNotifier(this.deviceId);
+  final String? deviceId;
+
+  /// Kullanılan süre bu sıklıkta tazelenir; değişiklikler olayla hemen gelir.
+  static const refreshEvery = Duration(seconds: 30);
+
+  Future<BalanceApi?> _api() async {
+    if (deviceId case final id?) {
+      final ok = ref.watch(
+        capabilitiesProvider(id).select(
+          (c) => c.value?.of(Cap.balanceLimit) == CapabilityState.available,
+        ),
+      );
+      if (!ok) return null;
+      return (await ref.watch(agentSessionProvider(id).future)).balance;
+    }
+    final gw = await ref.watch(adminGatewayProvider.future);
+    return gw is BalanceGateway ? (gw as BalanceGateway).balance : null;
+  }
+
+  BalanceApi? _source;
+  int _changes = 0;
+
+  @override
+  Future<List<BalanceAccount>?> build() async {
+    _source = null;
+    final api = await _api();
+    if (api == null || !ref.mounted) return null;
+    _source = api;
+    final sub = api.changes.listen(
+      (_) => unawaited(_refresh(api)),
+      onError: (Object _) {},
+    );
+    final timer = Timer.periodic(refreshEvery, (_) => unawaited(_refresh(api)));
+    ref.onDispose(() {
+      sub.cancel();
+      timer.cancel();
+    });
+    try {
+      return await api.get();
+    } on RcRemoteException catch (e) {
+      // 5.0 öncesi servis ya da sayaç açılamadı.
+      if (e.code == 'unknown_method' || e.reason == 'unsupported') return null;
+      rethrow;
+    }
+  }
+
+  Future<void> _refresh(BalanceApi api) async {
+    final at = ++_changes;
+    try {
+      final next = await api.get();
+      if (ref.mounted && identical(api, _source) && at == _changes) {
+        state = AsyncData(next);
+      }
+    } catch (_) {} // sonraki tazelemede yeniden denenir
+  }
+
+  Future<void> change(
+    Future<List<BalanceAccount>> Function(BalanceApi api) f,
+  ) async {
+    final api = _source;
+    if (api == null) throw const RcConnectionClosedException();
+    final next = await f(api);
+    _changes++; // süren tazeleme eski olabilir
+    if (ref.mounted && identical(api, _source)) state = AsyncData(next);
+  }
+}
+
+final balanceProvider = AsyncNotifierProvider.autoDispose
+    .family<BalanceNotifier, List<BalanceAccount>?, String?>(
+      BalanceNotifier.new,
+      retry: (_, _) => null,
+    );
+
+/// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
+String? balanceTrayLine(List<BalanceAccount>? accounts) {
+  final rule = accounts?.where((a) => a.current).firstOrNull?.limit;
+  return rule == null
+      ? null
+      : balanceTrayText(lookupRcLocalizations(const Locale('tr')), rule);
+}
