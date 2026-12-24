@@ -219,7 +219,7 @@ func (f *FS) Rename(p, newName string) (string, error) {
 	if !validName(newName) {
 		return "", ErrInvalidPath
 	}
-	src, err := f.ResolveEntry(p, true)
+	src, err := f.ResolveRemove(p)
 	if err != nil {
 		return "", err
 	}
@@ -244,7 +244,7 @@ func (f *FS) Rename(p, newName string) (string, error) {
 // DeletePermanent girdiyi kalıcı siler. Klasörler içeriğiyle silinir, ama
 // bağların içine inilmez: yalnız bağın kendisi kaldırılır.
 func (f *FS) DeletePermanent(p string) error {
-	fe, err := f.ResolveEntry(p, true)
+	fe, err := f.ResolveRemove(p)
 	if err != nil {
 		return err
 	}

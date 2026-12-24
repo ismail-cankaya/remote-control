@@ -1,10 +1,6 @@
 package server
 
-import (
-	"sync"
-
-	"github.com/coder/websocket"
-)
+import "sync"
 
 // registry, eşleşmiş bağlantıları clientId'ye göre tutar (iptalde kapatmak, olay yaymak için).
 type registry struct {
@@ -49,12 +45,24 @@ func (r *registry) remove(clientID string, c *conn) {
 	}
 }
 
-func (r *registry) closeClient(clientID string) {
+// closeClient kumandanın bütün bağlantılarını hemen yetkisiz kılar, sonra kapatır; karşı tarafı
+// beklemez. Dönen kanal hepsi kapanınca kapanır.
+func (r *registry) closeClient(clientID string) <-chan struct{} {
 	r.mu.Lock()
 	conns := r.conns[clientID]
 	delete(r.conns, clientID)
 	r.mu.Unlock()
 	for c := range conns {
-		c.ws.Close(websocket.StatusPolicyViolation, "eşleştirme iptal edildi")
+		c.revoked.Store(true)
 	}
+	var wg sync.WaitGroup
+	for c := range conns {
+		wg.Go(c.closeRevoked)
+	}
+	done := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(done)
+	}()
+	return done
 }

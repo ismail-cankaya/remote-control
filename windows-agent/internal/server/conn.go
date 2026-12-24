@@ -7,6 +7,8 @@ import (
 	"errors"
 	"net/http"
 	"sync"
+	"sync/atomic"
+	"time"
 	"unicode/utf8"
 
 	"github.com/coder/websocket"
@@ -38,6 +40,22 @@ type conn struct {
 	guard guardProof // Güvenlik ağı sayfasının kanıtı
 
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
+
+	revoked atomic.Bool        // eşleştirmesi kaldırıldı: hiçbir isteği çalışmaz
+	cancel  context.CancelFunc // süren işleri ve okumayı keser
+}
+
+// revokedGrace sonunda eşleştirmesi kaldırılan kumandanın süren işleri kesilir; o arada kapanış
+// nedeni karşı tarafa ulaşır.
+const revokedGrace = time.Second
+
+// closeRevoked nedeni bildirip bağlantıyı kapatır. Yanıtlamayan kumandanın bağlantısı en çok 5 sn
+// sonra kesilir (websocket.Conn.Close); o sürede isteği çalışmaz.
+func (c *conn) closeRevoked() {
+	t := time.AfterFunc(revokedGrace, c.cancel)
+	defer t.Stop()
+	c.ws.Close(websocket.StatusPolicyViolation, "eşleştirme iptal edildi")
+	c.cancel()
 }
 
 func (s *ControlServer) serveWS(w http.ResponseWriter, r *http.Request) { s.serveConn(w, r, false) }
@@ -53,7 +71,7 @@ func (s *ControlServer) serveConn(w http.ResponseWriter, r *http.Request, blueto
 	}
 	ws.SetReadLimit(limit)
 	ctx, cancel := context.WithCancel(r.Context())
-	c := &conn{s: s, bluetooth: bluetooth, remote: r.RemoteAddr, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent)}
+	c := &conn{s: s, bluetooth: bluetooth, remote: r.RemoteAddr, wire: &wire{ws: ws, ctx: ctx, log: s.d.Log}, pcSem: make(chan struct{}, maxPCConcurrent), cancel: cancel}
 	defer func() {
 		c.mu.Lock()
 		flow, clientID := c.flow, c.clientID
@@ -96,6 +114,9 @@ func (c *conn) loop() {
 		cancel()
 		if err != nil {
 			return // kapanış, zaman aşımı veya 1 MiB sınırı
+		}
+		if c.revoked.Load() {
+			return
 		}
 		if !c.handle(typ, data) {
 			c.ws.Close(websocket.StatusPolicyViolation, "protokol ihlali")
@@ -221,6 +242,11 @@ func (c *conn) hello(raw json.RawMessage) (any, *rpcError) {
 	if p.Token != "" {
 		if d, ok := c.s.d.Store.FindByToken(p.Token); ok {
 			c.markPaired(d.ClientID)
+			// Eşleştirme tam bu arada kaldırıldıysa closeClient bu bağlantıyı görmemiş olabilir.
+			if _, still := c.s.d.Store.FindByToken(p.Token); !still {
+				c.revoked.Store(true)
+				return nil, &rpcError{code: protocol.CodeUnauthorized, message: "eşleştirme iptal edildi", closeAfter: true}
+			}
 			_ = c.s.d.Store.Touch(d.ClientID, c.s.d.Now())
 			paired = true
 		} else {

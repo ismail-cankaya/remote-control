@@ -7,6 +7,7 @@ import (
 	"errors"
 	"strings"
 	"time"
+	"unicode/utf16"
 )
 
 // Hatalar; sunucu bunları protokol kodlarına eşler.
@@ -18,7 +19,10 @@ var (
 	ErrAccessDenied = errors.New("fsops: erişim reddedildi")
 )
 
-const maxPathLen = 32767
+const (
+	maxPathLen = 32767
+	maxNameLen = 255 // NTFS sınırı UTF-16 birimidir, bayt değil: "ş" tek birimdir
+)
 
 // Options, dosya sisteminin sınırlarıdır. Yollar New'de çözülür.
 type Options struct {
@@ -94,7 +98,7 @@ func cleanPath(p string) (string, error) {
 // validName tek bir yol bileşenini denetler: ".", "..", akış adı (":"),
 // ayırıcılar ve Windows'un sessizce kırptığı sondaki nokta/boşluk reddedilir.
 func validName(n string) bool {
-	if n == "" || n == "." || n == ".." || len(n) > 255 {
+	if n == "" || n == "." || n == ".." || len(utf16.Encode([]rune(n))) > maxNameLen {
 		return false
 	}
 	if strings.ContainsAny(n, `\/:*?"<>|`) || strings.ContainsRune(n, 0) {

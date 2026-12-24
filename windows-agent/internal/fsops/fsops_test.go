@@ -384,3 +384,62 @@ func TestRootsIncludesSystemDrive(t *testing.T) {
 		t.Error("olmayan Belgeler klasörü kısayol olarak eklendi")
 	}
 }
+
+// Korunan klasör, onu içeren klasör üzerinden de silinemez ve yolu değiştirilemez.
+func TestRemoveAboveProtected(t *testing.T) {
+	for _, kind := range []string{"yasak", "salt okunur"} {
+		root := longTemp(t)
+		top := filepath.Join(root, "Ust")
+		guarded := filepath.Join(top, "Orta", "Ajan")
+		key := filepath.Join(guarded, "identity.key")
+		free := filepath.Join(top, "Serbest")
+		for _, d := range []string{guarded, free} {
+			if err := os.MkdirAll(d, 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.WriteFile(key, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		o := Options{Forbidden: []string{guarded}}
+		if kind == "salt okunur" {
+			o = Options{ReadOnly: []string{guarded}}
+		}
+		fs := New(o)
+		for _, p := range []string{guarded, filepath.Dir(guarded), top, strings.ToUpper(top)} {
+			if err := fs.DeletePermanent(p); !errors.Is(err, ErrForbidden) {
+				t.Errorf("%s: DeletePermanent(%q) = %v", kind, p, err)
+			}
+			if _, err := fs.Rename(p, "Baska"); !errors.Is(err, ErrForbidden) {
+				t.Errorf("%s: Rename(%q) = %v", kind, p, err)
+			}
+			if _, err := fs.ResolveRemove(p); !errors.Is(err, ErrForbidden) {
+				t.Errorf("%s: ResolveRemove(%q) = %v", kind, p, err)
+			}
+		}
+		if _, err := os.Stat(key); err != nil {
+			t.Fatalf("%s: korunan dosya gitti: %v", kind, err)
+		}
+		if _, err := fs.Rename(free, "Serbest2"); err != nil {
+			t.Errorf("%s: komşu klasörün adı değişmedi: %v", kind, err)
+		}
+		if err := fs.DeletePermanent(filepath.Join(top, "Serbest2")); err != nil {
+			t.Errorf("%s: komşu klasör silinmedi: %v", kind, err)
+		}
+	}
+}
+
+func TestNameLimitIsUTF16(t *testing.T) {
+	for n, want := range map[string]bool{
+		strings.Repeat("ş", 251) + ".txt": true,  // 255 birim, 506 bayt
+		strings.Repeat("ş", 252) + ".txt": false, // 256 birim
+		strings.Repeat("😀", 127) + "a":    true,  // vekil çift iki birimdir
+		strings.Repeat("😀", 128):          false,
+		strings.Repeat("a", 255):          true,
+		strings.Repeat("a", 256):          false,
+	} {
+		if got := validName(n); got != want {
+			t.Errorf("validName(%d bayt) = %v", len(n), got)
+		}
+	}
+}

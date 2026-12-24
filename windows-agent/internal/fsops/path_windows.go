@@ -143,6 +143,24 @@ func (f *FS) ResolveEntry(p string, write bool) (string, error) {
 	return fe, nil
 }
 
+// ResolveRemove, girdiyi yerinden kaldıran işlemler (silme, geri dönüşüm, ad değiştirme) içindir:
+// ResolveEntry'ye ek olarak yasak ya da salt okunur bir kökü içeren üst klasörü de reddeder. Yoksa
+// ajanın klasörü üst klasörüyle birlikte silinir ya da yolu değişip yasak listesinden çıkardı.
+func (f *FS) ResolveRemove(p string) (string, error) {
+	fe, err := f.ResolveEntry(p, true)
+	if err != nil {
+		return "", err
+	}
+	for _, roots := range [][]string{f.forbidden, f.readOnly} {
+		for _, r := range roots {
+			if under(r, fe) {
+				return "", ErrForbidden
+			}
+		}
+	}
+	return fe, nil
+}
+
 // finalPath, var olan bir yolun gerçek (uzun adlı, bağları çözülmüş) yolunu
 // döner. follow=false iken son bileşen bağ ise bağın kendi yolu döner.
 func finalPath(p string, follow bool) (string, error) {

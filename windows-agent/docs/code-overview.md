@@ -124,7 +124,7 @@
 - **`hello`:** sürüm ≠ 1 → `unsupported_version` + kapat. Token geçerliyse bağlantı eşleşmiş sayılır ve `lastSeenAt` güncellenir; geçersizse `tokenRejected: true`. İkinci `hello` → `invalid_params`.
 - **Eşleştirme:** `pairing.claim`/`begin`/`reveal` sırayla işlenir. `pairing.confirm` ayrı goroutine'de PC kararını bekler (`ConfirmTimeout` 120 sn) — okuma döngüsü sürdüğü için bağlantı koparsa bağlam iptal olur ve akış biter. Başarıda `complete`: token (`identity.RandomToken`) → `store.Add` (yalnız özet) → bağlantı eşleşmiş. Hata eşlemesi `pairingErr` (§5.1 tablosu); yanlış sırda `data.remainingAttempts`.
 - **İstemci alanları:** `clientId` ≤ 64, `clientName` ≤ 200 bayt, `platform` ∈ `android|windows`; aksi `invalid_params`.
-- **`registry` / `CloseClient`:** eşleşmiş bağlantıları `clientId`'ye göre tutar; iptalde hepsini `StatusPolicyViolation` ile kapatır.
+- **`registry` / `CloseClient`:** eşleşmiş bağlantıları `clientId`'ye göre tutar; iptalde hepsini önce yetkisiz kılar, sonra `StatusPolicyViolation` ile eşzamanlı kapatır; çağıran karşı tarafı beklemez, yanıtlamayan bağlantı en çok 5 sn sonra kesilir.
 - **Yazma:** tek `writeMu` (confirm goroutine'i ile döngü aynı anda yazabilir); her giden mesaj `protocol.Encode` doğrulamasından geçer.
 - **Testler:** `httptest` TLS sunucusu + gerçek kimlik sertifikası; istemci parmak izini `VerifyPeerCertificate` ile sabitler (kumandanın yapacağı gibi). Kapsam: ilk-mesaj kuralı, sürüm, hello zaman aşımı, QR ve SAS uçtan uca, ret, onay zaman aşımı, kopan SAS bağlantısı, iptal, yeniden bağlanmayla sıfırlanmayan sayaç, 2 MiB çerçeve, derin JSON, 50 rastgele çerçeve.
 
@@ -419,3 +419,4 @@
 | 2026-12-24 | 5.6.14 | `balance/tasks.go`: görevle kazanılan süre |
 | 2026-12-24 | 5.7.1 | `internal/netguard`: Güvenlik ağı motoruna köprü (bağlantı, sürüm, yönetici kimlikleri, durdu bildirimi); `server/netguard.go`: kanıt, denetim günlüğü, iletme (ADR-0085) |
 | 2026-12-24 | 5.7.4 | `driversetup/guard.go`, `rc-service install-network-guard` ve `network-guard-status`: Güvenlik ağı motorunu indirme, SHA-256 denetimi, kurma (ADR-0088) |
+| 2026-12-24 | 5.7.6 | `CloseClient` kumandayı hemen yetkisiz kılar, aktarımlarını ve yayınını keser, kapanışı beklemez; `fsops.ResolveRemove` korunan klasörü içeren klasörün silinmesini ve ad değişimini reddeder; ad sınırı 255 UTF-16 birimi |

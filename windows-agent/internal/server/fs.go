@@ -212,7 +212,7 @@ func (c *conn) recycle(paths []string) (any, *rpcError) {
 	var idx []int
 	for i, p := range paths {
 		out[i] = deleteResult{Path: p}
-		r, err := c.s.d.FS.ResolveEntry(p, true)
+		r, err := c.s.d.FS.ResolveRemove(p)
 		if err != nil {
 			out[i].Code, _ = fsErr(err)
 			continue

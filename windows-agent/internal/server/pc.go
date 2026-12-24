@@ -159,7 +159,12 @@ func (c *conn) startPC(msg protocol.Message, level authz.Level) {
 	}
 	go func() {
 		defer func() { <-c.pcSem }()
-		run := func() (any, *rpcError) { return c.dispatchPC(msg) }
+		run := func() (any, *rpcError) {
+			if c.revoked.Load() { // sırada ya da onay beklerken eşleştirme kaldırıldı
+				return nil, newErr(protocol.CodeUnauthorized, "bu cihaz eşleşmemiş")
+			}
+			return c.dispatchPC(msg)
+		}
 		var res any
 		var err *rpcError
 		switch {

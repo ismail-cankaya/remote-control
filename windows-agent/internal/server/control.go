@@ -157,7 +157,8 @@ func (s *ControlServer) Handler() http.Handler {
 	return mux
 }
 
-// CloseClient, iptal edilen kumandanın açık bağlantılarını kapatır.
+// CloseClient, iptal edilen kumandanın yetkisini hemen bitirir ve bağlantılarını kapatır. Karşı tarafın
+// kapanışını beklemez; çağrılmadan önce eşleştirme depodan silinmiş olmalıdır.
 func (s *ControlServer) CloseClient(clientID string) {
 	if s.d.Authz != nil {
 		s.d.Authz.Revoke(remotePrefix + clientID)
@@ -166,17 +167,27 @@ func (s *ControlServer) CloseClient(clientID string) {
 		// Karşı tarafın kapanışı beklenmeden: iptal edilen kumanda oyunu yönetmeyi sürdürmesin.
 		s.d.Gamepad.RevokeClient(clientID, "")
 	}
-	if s.d.Support != nil { // mikrofon, bağlantının kapanışını beklemesin
-		s.reg.each(func(c *conn) {
-			if c.ClientID() == clientID {
-				s.d.Support.ConnClosed(c)
-			}
-		})
-	}
-	s.reg.closeClient(clientID)
+	s.transfers.cancel(clientID) // süren dosya aktarımı ve ses de biter
+	// Yayın ve mikrofon, bağlantının kapanışını beklemesin.
+	s.reg.each(func(c *conn) {
+		if c.ClientID() != clientID {
+			return
+		}
+		c.revoked.Store(true) // araya yeni yayın isteği girmesin
+		if s.d.Screen != nil {
+			s.d.Screen.ConnClosed(c)
+		}
+		if s.d.Support != nil {
+			s.d.Support.ConnClosed(c)
+		}
+	})
+	closed := s.reg.closeClient(clientID)
 	if s.d.Gamepad != nil {
 		// Bağlantı kapanırken araya giren kol açma isteği de geçersizdir.
-		s.d.Gamepad.RevokeClient(clientID, "")
+		go func() {
+			<-closed
+			s.d.Gamepad.RevokeClient(clientID, "")
+		}()
 	}
 }
 
