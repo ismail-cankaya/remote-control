@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.Network
+import android.net.Uri
 import android.os.IBinder
 import android.text.format.Formatter
 import android.util.Log
@@ -17,6 +18,7 @@ import io.rcontrol.agent.alerts.AlertStore
 import io.rcontrol.agent.alerts.AlertSubscription
 import io.rcontrol.agent.alerts.AlertWatcher
 import io.rcontrol.agent.alerts.PcAlert
+import io.rcontrol.agent.alerts.messagesRead
 import io.rcontrol.mobile.KeystoreSealer
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
@@ -75,6 +77,7 @@ class PcAlertService : Service() {
     }
 
     private fun show(sub: AlertSubscription, a: PcAlert) {
+        if (a.kind == "message") return showMessage(sub, a)
         val (title, tag) = when (a.kind) {
             "disk" -> getString(
                 R.string.alert_disk, listOf(a.label, "(${a.mount})").filter { it.isNotEmpty() }.joinToString(" "),
@@ -117,6 +120,35 @@ class PcAlertService : Service() {
         )
     }
 
+    /** Okunmamış mesaj: bilgisayar başına tek bildirim. Kilit ekranında metin görünmez. */
+    private fun showMessage(sub: AlertSubscription, a: PcAlert) {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_MESSAGES, getString(R.string.alert_message_channel), NotificationManager.IMPORTANCE_HIGH),
+        )
+        val head = if (a.count > 1) getString(R.string.alert_messages, a.count) else getString(R.string.alert_message)
+        fun builder(text: String) = Notification.Builder(this, CHANNEL_MESSAGES)
+            .setSmallIcon(R.drawable.ic_stat_agent)
+            .setContentTitle(sub.name)
+            .setContentText(text)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setContentIntent(openChat(this, sub.deviceId))
+            .setAutoCancel(true)
+        val text = if (a.text.isEmpty()) head else a.text
+        nm.notify(
+            messageTag(sub.deviceId), ALERT_ID,
+            builder(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setSubText(if (a.count > 1 && a.text.isNotEmpty()) head else null)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setPublicVersion(builder(head).build())
+                .build(),
+        )
+        // Bildirim çizilirken konuşma okunmuş ya da uyarı kapatılmış olabilir.
+        val now = store(this).get(sub.deviceId)
+        if (now == null || now.messageId > a.messageId) nm.cancel(messageTag(sub.deviceId), ALERT_ID)
+    }
+
     private fun ongoing(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL_SERVICE, getString(R.string.alert_service_channel), NotificationManager.IMPORTANCE_LOW),
@@ -130,6 +162,9 @@ class PcAlertService : Service() {
     }
 
     companion object {
+        /** Konuşmayı açan Intent eylemi; veri: `rc-chat:<deviceId>`. */
+        const val OPEN_CHAT = "io.rcontrol.mobile.OPEN_CHAT"
+        private const val CHANNEL_MESSAGES = "pc_messages"
         private const val CHANNEL_ALERTS = "pc_alerts"
         private const val CHANNEL_SERVICE = "pc_alert_service"
         private const val NOTIFICATION_ID = 47804
@@ -155,6 +190,21 @@ class PcAlertService : Service() {
                 Log.w("PcAlerts", "servis başlatılamadı", e)
             }
         }
+
+        private fun messageTag(deviceId: String) = "$deviceId/message"
+
+        /** Mesajlar okundu: bildirimi kaldırır. */
+        fun messagesRead(ctx: Context, deviceId: String, upTo: Long) {
+            store(ctx).messagesRead(deviceId, upTo)
+            ctx.getSystemService(NotificationManager::class.java).cancel(messageTag(deviceId), ALERT_ID)
+        }
+
+        private fun openChat(ctx: Context, deviceId: String) = PendingIntent.getActivity(
+            ctx, 0,
+            // Veri, bilgisayarların Intent'lerini birbirinden ayırır.
+            Intent(ctx, MainActivity::class.java).setAction(OPEN_CHAT).setData(Uri.fromParts("rc-chat", deviceId, null)),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
 
         private fun openApp(ctx: Context) =
             PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

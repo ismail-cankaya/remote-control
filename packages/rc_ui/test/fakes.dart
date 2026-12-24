@@ -332,6 +332,17 @@ class FakeTray implements DesktopTray {
   Future<void> clear(String tag) async => cleared.add(tag);
   @override
   Stream<String> get clicks => clicks_.stream;
+  final chats_ = StreamController<void>.broadcast();
+  String? chat;
+  @override
+  Stream<void> get chatRequests => chats_.stream;
+  @override
+  Future<String?> takeChat() async {
+    final c = chat;
+    chat = null;
+    return c;
+  }
+
   final hidden_ = StreamController<void>.broadcast();
   @override
   Stream<void> get hidden => hidden_.stream;
@@ -411,6 +422,7 @@ class FakeElevation implements ElevationApi {
   final calls = <String>[];
   final ctl = StreamController<ElevationStatus>.broadcast();
   bool active = false;
+  bool strict = false;
 
   /// Verilirse `begin` bu hatayı fırlatır.
   Object? beginError;
@@ -418,6 +430,7 @@ class FakeElevation implements ElevationApi {
   ElevationStatus get now => ElevationStatus(
     active: active,
     method: method,
+    strict: strict,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -461,6 +474,222 @@ class FakeElevation implements ElevationApi {
   Stream<ElevationStatus> get changes => ctl.stream;
 }
 
+/// Bilgisayardaki mesaj deposunun sahtesi; iki uç aynı konuşmayı görür.
+class FakeChatStore {
+  final byClient = <String, List<ChatMessage>>{};
+  final events = StreamController<(String, ChatEvent)>.broadcast();
+  var _id = 0;
+
+  /// Sayfa boyu.
+  int page = 50;
+
+  List<ChatMessage> of(String client) => byClient[client] ??= [];
+
+  ChatMessage add(
+    String client,
+    String text, {
+    required bool fromPc,
+    String? key,
+    bool notify = true,
+  }) {
+    final list = of(client);
+    final k = key ?? 'anahtar-${_id + 1}';
+    final old = list.where((m) => m.key == k && m.fromPc == fromPc).firstOrNull;
+    if (old != null) return old;
+    final m = ChatMessage(
+      id: ++_id,
+      key: k,
+      fromPc: fromPc,
+      text: text,
+      at: DateTime.utc(2026, 12, 24, 10, _id % 60),
+    );
+    list.add(m);
+    if (notify) events.add((client, ChatReceived(m)));
+    return m;
+  }
+}
+
+class FakeMessages implements MessageApi {
+  FakeMessages(this.store, this.client, {this.isPc = false});
+  final FakeChatStore store;
+  final String client;
+  @override
+  final bool isPc;
+  final calls = <String>[];
+
+  /// Verilirse `list` bu hatayı fırlatır.
+  Object? listError;
+
+  /// `send`'in sıradaki hataları; [lostReply] ise mesaj yine de kaydedilir.
+  final sendErrors = <Object>[];
+  bool lostReply = false;
+
+  int get _unread =>
+      store.of(client).where((m) => m.fromPc != isPc && !m.read).length;
+
+  @override
+  Stream<ChatEvent> get events =>
+      store.events.stream.where((e) => e.$1 == client).map((e) => e.$2);
+
+  @override
+  Future<ChatMessage> send(String key, String text) async {
+    calls.add('send:$text');
+    if (sendErrors.isNotEmpty) {
+      final e = sendErrors.removeAt(0);
+      if (lostReply) store.add(client, text, fromPc: isPc, key: key);
+      throw e;
+    }
+    return store.add(client, text, fromPc: isPc, key: key);
+  }
+
+  @override
+  Future<ChatPage> list({int? before}) async {
+    calls.add('list:${before ?? ''}');
+    if (listError case final e?) throw e;
+    final all = [
+      for (final m in store.of(client))
+        if (before == null || m.id < before) m,
+    ];
+    final from = all.length > store.page ? all.length - store.page : 0;
+    return ChatPage(all.sublist(from), more: from > 0, unread: _unread);
+  }
+
+  @override
+  Future<int> read(int upTo) async {
+    calls.add('read:$upTo');
+    final list = store.of(client);
+    for (final (i, m) in list.indexed) {
+      if (m.id <= upTo && m.fromPc != isPc) list[i] = m.asRead();
+    }
+    store.events.add((client, ChatRead(byPc: isPc, upTo: upTo)));
+    return _unread;
+  }
+}
+
+/// [elevation] kapalıyken `admin_required` dönen günlük.
+class FakeAudit implements AuditApi {
+  FakeAudit(this.elevation);
+  final FakeElevation elevation;
+  List<AuditEntry> rows = [];
+  AuditReport report = const AuditReport(ok: true, checked: 0);
+  final calls = <String>[];
+  final known = <AuditMark?>[];
+  static const pageSize = 3;
+
+  @override
+  Future<AuditPage> list(AuditFilter f, {int? before}) async {
+    if (!elevation.active) throw adminRequired;
+    calls.add('list:${f.clientId}:${f.result?.name}:$before');
+    final all = [
+      for (final r in rows)
+        if ((before == null || r.id < before) &&
+            (f.result == null || r.result == f.result) &&
+            (f.clientId == null || r.clientId == f.clientId))
+          r,
+    ];
+    return AuditPage(
+      all.take(pageSize).toList(),
+      more: all.length > pageSize,
+      clients: before != null
+          ? const {}
+          : {for (final r in rows) r.clientId: r.clientName},
+    );
+  }
+
+  @override
+  Future<AuditReport> verify({AuditMark? known}) async {
+    if (!elevation.active) throw adminRequired;
+    this.known.add(known);
+    return report;
+  }
+}
+
+/// [elevation] kapalıyken `admin_required` dönen uzaktan yönetim; değişiklikleri olay yollar.
+class FakeDeviceAdmin implements DeviceAdmin {
+  FakeDeviceAdmin(this.elevation);
+  final FakeElevation elevation;
+  final events_ = StreamController<RcEvent>.broadcast();
+  final calls = <String>[];
+  AgentSettings settings_ = const AgentSettings(
+    elevationMethod: ElevationMethod.password,
+    allowClipboard: true,
+    allowBluetooth: true,
+    elevationIdleMinutes: 10,
+    strictMode: false,
+  );
+  List<PairedClient> clients = [];
+  Automations automations_ = const Automations();
+
+  void _need(String call) {
+    if (!elevation.active) throw adminRequired;
+    calls.add(call);
+  }
+
+  @override
+  Stream<RcEvent> get events => events_.stream;
+  @override
+  Future<AgentSettings> settings() async => settings_;
+  @override
+  Future<AgentSettings> change({
+    bool? allowClipboard,
+    bool? allowBluetooth,
+    int? elevationIdleMinutes,
+  }) async {
+    _need('change $allowClipboard $allowBluetooth $elevationIdleMinutes');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_.elevationMethod,
+      allowClipboard: allowClipboard ?? settings_.allowClipboard,
+      allowBluetooth: allowBluetooth ?? settings_.allowBluetooth,
+      elevationIdleMinutes:
+          elevationIdleMinutes ?? settings_.elevationIdleMinutes,
+      strictMode: settings_.strictMode,
+    );
+  }
+
+  @override
+  Future<List<PairedClient>> listDevices() async {
+    _need('list');
+    return clients;
+  }
+
+  @override
+  Future<void> revoke(String clientId) async {
+    _need('revoke $clientId');
+    clients = [
+      for (final c in clients)
+        if (c.clientId != clientId) c,
+    ];
+  }
+
+  @override
+  Future<Automations> automations() async {
+    _need('automations');
+    return automations_;
+  }
+
+  @override
+  Future<Automations> saveAutomation(AutomationRule rule) async {
+    _need('save ${rule.id}');
+    return automations_;
+  }
+
+  @override
+  Future<Automations> removeAutomation(String id) async {
+    _need('remove $id');
+    return automations_ = Automations(
+      rules: [
+        for (final r in automations_.rules)
+          if (r.id != id) r,
+      ],
+    );
+  }
+
+  @override
+  Future<List<AutomationEntry>> automationHistory() async => const [];
+  @override
+  Future<void> cancelShutdown() async => _need('cancelShutdown');
+}
+
 const adminRequired = RcRemoteException(
   'permission_denied',
   'Yönetici Modu gerekli',
@@ -470,6 +699,12 @@ const adminRequired = RcRemoteException(
 class FakeAgentSession implements AgentSession {
   @override
   final FakeElevation elevation = FakeElevation();
+  @override
+  late final FakeAudit audit = FakeAudit(elevation);
+  @override
+  late final FakeDeviceAdmin admin = FakeDeviceAdmin(elevation);
+  @override
+  FakeMessages messages = FakeMessages(FakeChatStore(), 'client-1');
 
   FakeAgentSession({
     Capabilities? capabilities,
@@ -1187,6 +1422,15 @@ class FakeScreenPeer implements ScreenPeer {
     offer = offerSdp;
     scheduleMicrotask(() => stateCtl.add(PeerState.connected));
     return 'v=0 cevap';
+  }
+
+  /// Yayının karesi; `captureFrame` bunu döner.
+  Uint8List? frame;
+  var captures = 0;
+  @override
+  Future<Uint8List?> captureFrame() async {
+    captures++;
+    return frame;
   }
 
   @override

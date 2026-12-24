@@ -51,12 +51,13 @@ Future<void> runShortcut(
   final session = ref.read(agentSessionProvider(deviceId)).value;
   if (session == null) return;
   if (s case AppShortcut(:final id, :final name)) {
-    return AppActions(
+    await AppActions(
       context,
       ref,
       deviceId,
       offerScreen: false,
     ).launch(AppInfo(id: id, name: name, source: AppSource.other));
+    return;
   }
   await runAction(context, () async {
     switch (s) {

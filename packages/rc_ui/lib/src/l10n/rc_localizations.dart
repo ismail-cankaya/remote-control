@@ -1819,6 +1819,420 @@ abstract class RcLocalizations {
   /// **'Yönetici Modu kapandı. Yayın sürüyor'**
   String get adminModeEndedStream;
 
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim günlüğü'**
+  String get auditTitle;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile ve doğrula'**
+  String get auditRefresh;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eskileri göster'**
+  String get auditOlder;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok'**
+  String get auditEmpty;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlar 180 gün saklanır'**
+  String get auditEnd;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz'**
+  String get auditDevice;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün cihazlar'**
+  String get auditAllDevices;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonuç'**
+  String get auditResult;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün sonuçlar'**
+  String get auditAllResults;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün tarihler'**
+  String get auditAllDates;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih süzgecini kaldır'**
+  String get auditClearDates;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin verildi'**
+  String get auditAllowed;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedildi'**
+  String get auditDenied;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Başarısız'**
+  String get auditFailed;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük değiştirilmemiş'**
+  String get auditIntact;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} kayıt doğrulandı'**
+  String auditIntactHint(int n);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük değiştirilmiş olabilir'**
+  String get auditTampered;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlüğü bilerek sıfırladım'**
+  String get auditAccept;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{id}. kaydın içeriği değiştirilmiş.'**
+  String auditProblemChanged(int id);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{id}. kayıt silinmiş.'**
+  String auditProblemMissingOne(int id);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'{from} – {to} arasındaki kayıtlar silinmiş.'**
+  String auditProblemMissing(int from, int to);
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın daha önce gördüğü son kayıt günlükte yok ya da farklı.'**
+  String get auditProblemRewritten;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen bir tutarsızlık var.'**
+  String get auditProblemUnknown;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu açma'**
+  String get auditElevationBegin;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapandı'**
+  String get auditElevationEnd;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ayarını değiştirme'**
+  String get auditSettings;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihaz eşleştirme'**
+  String get auditPairing;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmeyi kaldırma'**
+  String get auditRevoke;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomasyon kaydetme'**
+  String get auditAutomationSave;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomasyon silme'**
+  String get auditAutomationRemove;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim günlüğünü okuma'**
+  String get auditRead;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetim günlüğünü doğrulama'**
+  String get auditVerified;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarı kapatma'**
+  String get auditShutdown;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden başlatma'**
+  String get auditRestart;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatmayı iptal etme'**
+  String get auditPowerCancel;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyku'**
+  String get auditSleep;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırda bekletme'**
+  String get auditHibernate;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumu kapatma'**
+  String get auditLogoff;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı kilitleme'**
+  String get auditLock;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem sonlandırma'**
+  String get auditKill;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama başlatma'**
+  String get auditLaunch;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Pencere kapatma'**
+  String get auditWindowClose;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoyu okuma'**
+  String get auditClipRead;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoya yazma'**
+  String get auditClipWrite;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör oluşturma'**
+  String get auditMkdir;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden adlandırma'**
+  String get auditRename;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya silme'**
+  String get auditDelete;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran yayını başlatma'**
+  String get auditScreen;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun kolu açma'**
+  String get auditPad;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapalıydı'**
+  String get auditWhyAdmin;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanlış parola'**
+  String get auditWhyPassword;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla yanlış deneme'**
+  String get auditWhyLocked;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre doldu'**
+  String get auditWhyIdle;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı kapattı'**
+  String get auditWhyEnded;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptu'**
+  String get auditWhyDisconnected;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşme kaldırıldı'**
+  String get auditWhyRevoked;
+
+  /// Denetim günlüğü
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows kullanıcısı değişti'**
+  String get auditWhyUserChanged;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıkı mod'**
+  String get strictMode;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan yapılan her işlem Yönetici Modu ister. Durum görüntüleme ve yayını bitirme serbest kalır.'**
+  String get strictModeHint;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu gerekli.'**
+  String get strictModeRemote;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız bilgisayardan değiştirilir'**
+  String get strictModeOnPc;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get settingOn;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get settingOff;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu\'nu aç'**
+  String get adminModeOpen;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapandığı için bitti'**
+  String get screenStopAdmin;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın ayarları'**
+  String get remotePcSettings;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştirmek için Yönetici Modu gerekir. Eşleşmiş cihazlar ve otomasyonlar Yönetici Modu açıkken görünür.'**
+  String get remotePcSettingsHint;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz'**
+  String get thisDeviceMark;
+
+  /// Uzaktan ayarlar ve sıkı mod
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz bilgisayarı artık yönetemez ve bilgisayar listeden çıkar.'**
+  String get revokeSelfBody;
+
   /// Ayar
   ///
   /// In tr, this message translates to:
@@ -2830,6 +3244,24 @@ abstract class RcLocalizations {
   /// Ayarlar - Ekran ve kontrol
   ///
   /// In tr, this message translates to:
+  /// **'Ekran kutusunda son görüntü'**
+  String get lastFrameTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapattığınız yayının son görüntüsü silik görünür. Yalnız bellekte durur, uygulama kapanınca silinir.'**
+  String get lastFrameHint;
+
+  /// Ekran kutusu
+  ///
+  /// In tr, this message translates to:
+  /// **'Son görüntü · {time}'**
+  String lastFrameAt(String time);
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
   /// **'Tam ekran başlat'**
   String get startFullscreenTitle;
 
@@ -3348,6 +3780,126 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Klasör seçin'**
   String get pickFolder;
+
+  /// Canlı ekran - uygulamalar paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamaları gizle'**
+  String get screenAppsHide;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar başındaki kişiyle yazışma'**
+  String get overviewMessages;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar'**
+  String get sectionMessages;
+
+  /// Canlı ekran - mesajlar paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajları gizle'**
+  String get messagesHide;
+
+  /// Ekran sayfası: yayından önce
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce mesaj gönder'**
+  String get messagesFirst;
+
+  /// Mesajlaşma, telefon
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kapalıyken mesaj gelirse bildirim almazsınız.'**
+  String get messagesNotifyOffer;
+
+  /// Mesajlaşma, telefon
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimleri aç'**
+  String get messagesNotifyOn;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eski mesajlar'**
+  String get messagesOlder;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesaj yok'**
+  String get messagesEmpty;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yazın'**
+  String get messagesHint;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get messagesSend;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilmeyi bekliyor'**
+  String get messagesWaiting;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilemedi'**
+  String get messagesFailed;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderildi'**
+  String get messagesSent;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Okundu'**
+  String get messagesRead;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı sil'**
+  String get messagesDiscard;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihazlarla yazışma'**
+  String get messagesPcHint;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihaz yok'**
+  String get messagesNoDevice;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} okunmamış'**
+  String messagesUnread(int n);
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj gönderildi'**
+  String get auditMessage;
 
   /// Uygulamalar
   ///
@@ -5934,6 +6486,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yapılamadı'**
   String get automationFailed;
+
+  /// Mesaj bildirimleri (3.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj gelince'**
+  String get pcAlertMessage;
+
+  /// Mesaj bildirimleri (3.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kapalıyken de bildirilir'**
+  String get pcAlertMessageSubtitle;
 
   /// Otomasyonlar (1.14)
   ///

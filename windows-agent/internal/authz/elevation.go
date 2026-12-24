@@ -97,6 +97,7 @@ type Options struct {
 
 	Method      func() string        // "password" | "prompt"; nil → "password"
 	Idle        func() time.Duration // bilgisayardaki süre; nil → DefaultIdle
+	Strict      func() bool          // sıkı mod (ADR-0065); nil → kapalı
 	Verifier    Verifier
 	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
 	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
@@ -540,13 +541,40 @@ func (m *Manager) SessionChanged() {
 
 // Require action'ı yalnız Yönetici Modu açıkken ve günlüğe yazılabildiyse geçirir.
 func (m *Manager) Require(ctx context.Context, s Subject, action string) error {
+	return m.RequireDetail(ctx, s, action, "")
+}
+
+// RequireDetail izin verilen satıra detail de yazar (ör. değişen ayarların adları).
+func (m *Manager) RequireDetail(ctx context.Context, s Subject, action, detail string) error {
 	if !m.Active(s.ID) {
 		if err := m.write(ctx, s, action, audit.ResultDenied, "admin_required"); err != nil {
 			m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
 		}
 		return ErrAdminRequired
 	}
-	return m.write(ctx, s, action, audit.ResultAllowed, "")
+	return m.write(ctx, s, action, audit.ResultAllowed, detail)
+}
+
+// Strict: uzaktan yapılan her işlem Yönetici Modu ister.
+func (m *Manager) Strict() bool { return m.o.Strict != nil && m.o.Strict() }
+
+// RequireQuiet, Require gibidir ama izin verilen isteği günlüğe yazmaz: yalnız az önce
+// yazılmış bir okumanın devamı (sonraki sayfa) için. Reddedilen yine yazılır.
+func (m *Manager) RequireQuiet(ctx context.Context, s Subject, action string) error {
+	if m.Active(s.ID) {
+		return nil
+	}
+	return m.Require(ctx, s, action)
+}
+
+// Audit, okunacak denetim günlüğüdür; açılamadıysa nil.
+func (m *Manager) Audit() *audit.Log { return m.o.Audit }
+
+// Note, yetki istemeyen ama günlükte görünmesi gereken işi yazar; yazılamaması işi durdurmaz.
+func (m *Manager) Note(s Subject, action string) {
+	if err := m.write(context.Background(), s, action, audit.ResultAllowed, ""); err != nil {
+		m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
+	}
 }
 
 // Failed izin verilmiş ama başarısız olmuş işi yazar; code protokol hata kodudur.

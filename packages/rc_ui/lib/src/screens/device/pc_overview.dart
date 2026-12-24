@@ -6,6 +6,7 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
 import '../../state/app_prefs.dart';
+import '../../state/chat.dart';
 import '../../state/apps_providers.dart';
 import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
@@ -13,6 +14,7 @@ import '../../theme.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
+import '../../widgets/unread_badge.dart';
 import '../error_text.dart';
 import '../panel/android_controls_section.dart';
 import '../panel/audio_section.dart';
@@ -96,10 +98,15 @@ class PcOverview extends ConsumerWidget {
               caps: c,
             ),
             DeviceSection.files => _FilesBox(deviceId: deviceId),
-            DeviceSection.notifications => RcBox(
+            DeviceSection.notifications || DeviceSection.messages => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),
-              subtitle: RcLocalizations.of(context).overviewNotifications,
+              subtitle: s.def.id == DeviceSection.messages
+                  ? RcLocalizations.of(context).overviewMessages
+                  : RcLocalizations.of(context).overviewNotifications,
+              trailing: s.def.id == DeviceSection.messages
+                  ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
+                  : null,
               onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
             ),
             DeviceSection.audio => AudioSection(deviceId: deviceId, caps: c),

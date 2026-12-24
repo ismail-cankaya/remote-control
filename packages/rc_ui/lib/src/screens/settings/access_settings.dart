@@ -5,23 +5,14 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/elevation.dart';
 import '../../widgets/admin_mode.dart';
-import '../../nav/nav_state.dart';
-import '../../shell/pairing_host.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
-import '../error_text.dart';
-import '../panel/panel_common.dart';
+import '../audit/audit_page.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
-import '../this_device/this_device_screen.dart';
 import 'automation_settings.dart';
+import 'controllers_settings.dart';
 import 'pad_driver_settings.dart';
-
-String _time(DateTime t) {
-  final l = t.toLocal();
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(l.day)}.${two(l.month)}.${l.year} ${two(l.hour)}:${two(l.minute)}';
-}
 
 /// Ayarlar → Bu PC'ye / telefona erişim: eşleşmiş kumandalar; PC'de yönetici onayı yöntemi ve
 /// gelişmiş izinler. [header] uygulamanın kendi satırlarıdır (telefonda uzaktan kontrol
@@ -33,22 +24,25 @@ class AccessSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final gateway = ref.watch(adminGatewayProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ?header,
-        // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
-        if (gateway.hasError)
-          const ServiceError()
-        else if (gateway.hasValue) ...[
-          const _AdminMode(),
-          const _Controllers(),
-          const AutomationSettings(),
-          const _AgentPermissions(),
-        ] else
-          const Center(child: CircularProgressIndicator()),
-        const PadDriverSettings(),
-      ],
+    return AdminModeActivity(
+      deviceId: null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ?header,
+          // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
+          if (gateway.hasError)
+            const ServiceError()
+          else if (gateway.hasValue) ...[
+            const _AdminMode(),
+            const PairedControllers(),
+            const AutomationSettings(),
+            const _AgentPermissions(),
+          ] else
+            const Center(child: CircularProgressIndicator()),
+          const PadDriverSettings(),
+        ],
+      ),
     );
   }
 }
@@ -64,84 +58,12 @@ class _AdminMode extends ConsumerWidget {
     }
     return SettingsGroup(
       title: RcLocalizations.of(context).adminMode,
-      children: const [AdminModeRow(deviceId: null)],
-    );
-  }
-}
-
-class _Controllers extends ConsumerWidget {
-  const _Controllers();
-
-  Future<void> _revoke(
-    BuildContext context,
-    WidgetRef ref,
-    PairedClient c,
-  ) async {
-    final l10n = RcLocalizations.of(context);
-    final container = ProviderScope.containerOf(context);
-    final ok = await confirmDialog(
-      context,
-      title: l10n.revokeConfirm(c.name),
-      confirmLabel: l10n.revokeAccess,
-      cancelLabel: l10n.back,
-    );
-    if (!ok || !context.mounted) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    try {
-      final gw = await container.read(adminGatewayProvider.future);
-      if (!context.mounted) return;
-      await withLocalElevation(context, () => gw.revoke(c.clientId));
-    } catch (e) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(describeActionError(l10n, e))),
-      );
-    }
-    container.invalidate(pairedClientsProvider);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = RcLocalizations.of(context);
-    final muted = TextStyle(color: RcColors.of(context).muted);
-    final clients = ref.watch(pairedClientsProvider);
-    return SettingsGroup(
-      title: l10n.pairedControllers,
       children: [
-        if (clients.value case final list?)
-          if (list.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.noPairedClients, style: muted),
-            )
-          else
-            for (final c in list)
-              SettingRow(
-                title: c.name,
-                subtitle: l10n.lastSeen(_time(c.lastSeenAt)),
-                end: SoftButton(
-                  label: l10n.revokeAccess,
-                  semanticLabel: l10n.revokeFor(c.name),
-                  onPressed: () => _revoke(context, ref, c),
-                ),
-              )
-        else if (clients.error case final e?)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(describeError(l10n, e)),
-          )
-        else
-          const LinearProgressIndicator(),
-        ActionRow(
-          title: l10n.newController,
-          subtitle: l10n.newControllerHint,
-          label: l10n.pairAction,
-          onPressed: () {
-            ref.read(navProvider.notifier).openPage(RcPage.thisDevice);
-            // Açık oturum varsa kodu değişmesin; sayfa onu gösterir.
-            if (ref.read(pairingOfferProvider) == null) {
-              startPairing(context, ref);
-            }
-          },
+        const AdminModeRow(deviceId: null),
+        NavRow(
+          icon: Icons.history,
+          title: RcLocalizations.of(context).auditTitle,
+          onTap: () => openAuditPage(context, null),
         ),
       ],
     );
@@ -245,6 +167,17 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
         SettingsGroup(
           title: l10n.advancedPermissions,
           children: [
+            if (s.strictMode case final on?)
+              SwitchRow(
+                title: l10n.strictMode,
+                subtitle: l10n.strictModeHint,
+                value: on,
+                onChanged: _saving
+                    ? null
+                    : (v) => _save(
+                        (gw) => (gw as ElevationGateway).setStrictMode(v),
+                      ),
+              ),
             if (s.allowClipboard case final allow?)
               SwitchRow(
                 title: l10n.allowClipboard,

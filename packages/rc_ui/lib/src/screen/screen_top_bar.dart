@@ -29,7 +29,21 @@ class ScreenTopBar extends StatelessWidget {
     this.showStats = true,
     this.keysBar,
     this.onKeysBar,
+    this.apps = false,
+    this.onApps,
+    this.chat = false,
+    this.unread = 0,
+    this.onChat,
   });
+
+  /// Mesajlar paneli açık mı; [onChat] null: hedefte mesajlaşma yok.
+  final bool chat;
+  final int unread;
+  final VoidCallback? onChat;
+
+  /// Uygulamalar paneli açık mı; [onApps] null: hedefte uygulama listesi yok.
+  final bool apps;
+  final VoidCallback? onApps;
 
   /// Kare hızı ve gecikme yazısı.
   final bool showStats;
@@ -176,6 +190,40 @@ class ScreenTopBar extends StatelessWidget {
                     color: c.onHero,
                   ),
                   onPressed: onKeysBar,
+                ),
+              if (onApps != null)
+                IconButton(
+                  tooltip: apps ? l10n.screenAppsHide : l10n.sectionApps,
+                  isSelected: apps,
+                  icon: Icon(
+                    Icons.apps,
+                    color: apps ? c.onHeroButton : c.onHero,
+                  ),
+                  style: apps
+                      ? IconButton.styleFrom(backgroundColor: c.heroButton)
+                      : null,
+                  onPressed: onApps,
+                ),
+              if (onChat != null)
+                IconButton(
+                  tooltip: chat
+                      ? l10n.messagesHide
+                      : unread > 0
+                      ? '${l10n.sectionMessages}: ${l10n.messagesUnread(unread)}'
+                      : l10n.sectionMessages,
+                  isSelected: chat,
+                  icon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text(unread > 99 ? '99+' : '$unread'),
+                    child: Icon(
+                      Icons.chat_outlined,
+                      color: chat ? c.onHeroButton : c.onHero,
+                    ),
+                  ),
+                  style: chat
+                      ? IconButton.styleFrom(backgroundColor: c.heroButton)
+                      : null,
+                  onPressed: onChat,
                 ),
               if (!fullscreen)
                 IconButton(

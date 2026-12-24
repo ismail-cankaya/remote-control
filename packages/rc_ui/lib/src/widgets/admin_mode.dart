@@ -63,6 +63,21 @@ Future<T> withLocalElevation<T>(BuildContext context, Future<T> Function() op) {
   }, op);
 }
 
+/// [withElevation], [deviceId]'deki bilgisayar için; null: bu bilgisayar.
+Future<T> withAdminMode<T>(
+  BuildContext context,
+  String? deviceId,
+  Future<T> Function() op,
+) {
+  if (deviceId == null) return withLocalElevation(context, op);
+  final c = ProviderScope.containerOf(context, listen: false);
+  return withElevation(
+    context,
+    () => c.read(elevationProvider(deviceId).notifier).api,
+    op,
+  );
+}
+
 String adminModeLeft(RcLocalizations l10n, Duration d) => d.inSeconds < 60
     ? l10n.adminModeSecondsLeft(d.inSeconds)
     : l10n.adminModeMinutesLeft((d.inSeconds / 60).ceil());

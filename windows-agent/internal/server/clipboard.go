@@ -83,7 +83,7 @@ func (s *ControlServer) WatchClipboard(ctx context.Context, onLocal func(kind st
 			c.mu.Lock()
 			want := c.clipWatch
 			c.mu.Unlock()
-			if want {
+			if want && !c.strictBlocked() {
 				c.sendEvent("clipboard.changed", map[string]any{"id": change, "kind": kind})
 			}
 		})

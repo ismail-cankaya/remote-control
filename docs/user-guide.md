@@ -171,6 +171,12 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 - **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Ortadaki alana basılı tutup sürüklerseniz bilgisayarın ekranında kırmızı bir işaretçi görünür. Sunum penceresi bilgisayarda önde olmalıdır.
 
 
+### Ekran kutusunda son görüntü
+Yayını kapatınca cihazın **Ekran** kutusunda son görüntü silik ve saatiyle kalır (3.3.0). Canlı değildir; yayın başlatmaz. Yalnız bellekte durur: uygulama kapanınca, eşleşme kaldırılınca ve ayar kapatılınca silinir.
+
+- Yönetici penceresi, onay ekranı ya da kilit ekranı görünen yayından ve Yönetici Modu açıkken yapılan yayından görüntü alınmaz.
+- Kapatma: **Ayarlar → Ekran ve kontrol → Ekran kutusunda son görüntü**.
+
 ### Dosya arama ve klasör indirme
 
 **Dosyalar**'daki büyüteç, açık olan klasörün içinde arar; klasör seçmeden basarsanız bütün bilgisayarda arar. Adın bir parçasını yazmanız yeterlidir: `rapor 2026` iki sözcüğü de içeren adları, `*.pdf` PDF'leri bulur. Dosyaların içindeki yazılar aranmaz. Arama en çok 20 saniye sürer ve en çok 500 sonuç gösterir; sınıra ulaşırsa bunu yazar, o zaman bir klasöre girip orada arayın. Arama yalnız Windows bilgisayarlarda ve karşı tarafta 2.0.0 ya da sonrası varsa görünür.
@@ -276,6 +282,37 @@ sc start RemoteControlAgent
 
 Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun kopunca Yönetici Modu kapanır.
 
+### Bilgisayarın ayarlarını uzaktan değiştirme
+**Ayarlar → Cihazlar → bilgisayar → Bilgisayarın ayarları** (3.2.0). Pano paylaşımı, Bluetooth ve Yönetici Modu süresi değişir. Yönetici Modu açıkken eşleşmiş cihazlar ve otomasyonlar da görünür.
+
+- Bluetooth ile bağlıyken Bluetooth'u kapatırsanız bağlantı kesilir.
+- Kendi telefonunuzun eşleşmesini kaldırırsanız bilgisayar telefondan da silinir.
+- Yeni eşleştirme, göstergeyi gizleme, sesi sormadan dinleme, Ctrl+Alt+Del, onay yöntemi ve sıkı mod yalnız bilgisayardan değişir.
+
+### Sıkı mod
+**Ayarlar → Bu PC'ye erişim → Gelişmiş izinler → Sıkı mod** (3.2.0, kapalı gelir). Açıkken uzaktan yapılan her işlem Yönetici Modu ister. Parolasız yalnız durum görüntüleme ve yayını bitirme çalışır. Yönetici Modu kapanınca canlı ekran, oyun kolu ve dosya aktarımı da biter. Ana ekran kısayolları ve otomatik fotoğraf yedekleme de bu sürede çalışmaz.
+
+### Mesajlar
+Telefon ile bilgisayar başındaki kişi, ekran yayını açmadan yazışır (3.5.0).
+
+- **Telefonda:** bilgisayarı açıp **Mesajlar**.
+- **Bilgisayarda:** **Bu cihaz → Mesajlar**, sonra cihazı seçin. Enter gönderir, Shift+Enter satır açar.
+- Yalnız düz metin gider, en çok 4000 karakter. Mesajlar bilgisayarda 30 gün durur. Eşleşme kaldırılınca silinir.
+- Karşıdaki uygulama kapalıysa mesaj bilgisayarda bekler ve uygulama açılınca görünür. Bağlantı yokken yazdığınız "Gönderilmeyi bekliyor" yazar ve bağlanınca kendiliğinden gider.
+- **Bildirim (3.6.0):** bilgisayarda mesaj gelince saat yanında bildirim çıkar; tıklayınca konuşma açılır, sağ tık bildirimi kaldırır. Telefonda konuşma sayfasındaki **Bildirimleri aç**'a ya da bilgisayarın ayarlarındaki **Mesaj gelince** anahtarına basın. Mesaj okununca bildirim kalkar.
+- Bilgisayar kilitliyken bildirimde metin görünmez. Sıkı mod açıkken telefondaki bildirimde de görünmez.
+- **Ekran** sayfasındaki **Önce mesaj gönder** konuşmayı yayından önce açar. Yayın sürerken üst çubuktaki **Mesajlar** düğmesi konuşmayı görüntünün yanında gösterir.
+- Bir telefon başka telefonun konuşmasını göremez. Bilgisayardaki uygulamayı açabilen herkes ise bütün konuşmaları görür.
+
+### Denetim günlüğü
+Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
+
+- **Açma:** Yönetici Modu açıkken cihazın **Genel bakış** sayfasında **Denetim günlüğü**. Bilgisayarda **Ayarlar → Bu PC'ye erişim**.
+- **Süzme:** cihaz, sonuç ve tarih.
+- **Doğrulama:** sayfa açılınca günlük baştan sona denetlenir. Değiştirilen ya da silinen kayıt en üstte yazılır. Telefon son kaydın özetini saklar; günlük bilgisayarda silinip yeniden oluşturulursa bunu da gösterir.
+- Kayıtlar 180 gün saklanır. Süresi dolanların silinmesi uyarı vermez.
+- **Günlüğü bilerek sıfırladım:** programı kaldırıp yeniden kurduysanız uyarıyı bununla kapatın.
+
 ## 11. Uygulamalar (Windows PC)
 
 **Uygulamalar** iki kısımdır:
@@ -284,6 +321,8 @@ Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun
 - **Tüm uygulamalar:** Başlat menüsündeki ve Microsoft Store'daki uygulamalar ile Steam ve Epic oyunları. Dokununca PC'de açılır. İlk açılışta PC birkaç saniye tarayabilir; yeni yüklediğiniz uygulama görünmüyorsa **Yenile**'ye basın.
 
 Yıldızladığınız uygulamalar **Sabitlenenler**'de ve PC'deki Genel bakış kutusunda çıkar (cihaz başına en çok 24; yalnız o kumandada saklanır).
+
+**Canlı ekrandayken** üst çubuktaki **Uygulamalar** düğmesi aynı listeyi yayını kesmeden açar (3.4.0): yatay ekranda ve bilgisayarda sağda, dik ekranda altta. Dik ekranda bir uygulama seçince panel kapanır. Geri hareketi önce paneli, sonra tam ekranı, sonra yayını kapatır.
 
 - Bölüm görünmüyorsa PC'deki ajan eskidir, güncelleyin. Pasifse PC'de oturum açık değildir.
 - Yönetici izni isteyen uygulamada Windows'un sorusu PC'de çıkar.

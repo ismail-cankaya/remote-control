@@ -15,10 +15,11 @@ import (
 )
 
 // openAuthz veritabanını, denetim günlüğünü ve Yönetici Modu'nu açar. Bozuk veritabanı uzaktan
-// kontrolü durdurmaz: yönetici isteyen işler kapalı kalır.
-func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, log *slog.Logger) (*authz.Manager, func()) {
+// kontrolü durdurmaz: yönetici isteyen işler ve veritabanını kullanan özellikler kapalı kalır;
+// o zaman *db.DB nil döner.
+func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, log *slog.Logger) (*authz.Manager, *db.DB, func()) {
 	o := authz.Options{
-		Log: log, Method: settings.ElevationMethod, Confirm: confirm, Verifier: authz.LogonVerifier{},
+		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
 		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
 		ConsoleUser: func() (string, error) {
 			id := windows.WTSGetActiveConsoleSessionId()
@@ -46,5 +47,5 @@ func openAuthz(opt Options, settings *config.Settings, confirm func(context.Cont
 	if err != nil {
 		log.Error("Yönetici Modu açılamadı", "err", err)
 	}
-	return m, closeDB
+	return m, d, closeDB
 }

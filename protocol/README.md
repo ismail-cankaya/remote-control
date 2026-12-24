@@ -145,9 +145,11 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 |---|---|---|
 | `hello` | Sürüm ve kimlik takası | 1 |
 | `pairing.*` | Eşleştirme: QR sırrı veya kod + SAS, token üretimi | 1 |
-| `admin.*` | **Yalnız yerel yönetim kanalı** (eşleştirme başlatma/onay, eşleşmiş cihazlar, iptal) | 1 |
+| `admin.*` | Yerel yönetim kanalı (eşleştirme başlatma/onay, eşleşmiş cihazlar, iptal). 3.2.0'dan başlayarak bir bölümü dış kanalda da vardır (§5.20) | 1 |
 | `device.*` | Cihaz bilgisi, yetenekler (`device.capabilities`) | 1–2 |
 | `elevation.*` | Yönetici Modu (§5.18), iki kanalda | 3.0.0 |
+| `audit.*` | Denetim günlüğü (§5.19), iki kanalda | 3.1.0 |
+| `message.*` | Mesajlaşma (§5.21), iki kanalda | 3.5.0 |
 | `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle (Android'de yalnız `power.lock`) | 2, 4 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
 | `system.*` | Sistem bilgisi (`system.info`) | 2 |
@@ -202,7 +204,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `admin.remote` (3.2.0, §5.20), `message.chat` (3.5.0, §5.21), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17), `camera.stream` (2.4.0, §5.16). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
@@ -223,7 +225,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
 | `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio, allowBluetooth, elevationIdleMinutes, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
-| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool, allowAudio?: bool, allowBluetooth?: bool, elevationIdleMinutes?: 5\|10\|15\|30\|60}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowAudio` varsayılan `false` (ADR-0047); `allowBluetooth` varsayılan `true` (ADR-0042), kapatınca Bluetooth bağlantıları kesilir; `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
+| `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool, allowAudio?: bool, allowBluetooth?: bool, strictMode?: bool, elevationIdleMinutes?: 5\|10\|15\|30\|60}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowAudio` varsayılan `false` (ADR-0047); `allowBluetooth` varsayılan `true` (ADR-0042), kapatınca Bluetooth bağlantıları kesilir; `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
 
 | `admin.automations.list` | `{}` | `{rules: [kural], presence: {<clientId>: "present"\|"away"\|"seen"\|"unknown"}, battery, shutdownAt?}` (1.14.0, [ADR-0055](../docs/adr/0055-automations.md)) |
 | `admin.power.cancel` | `{}` | `{cancelled}` — bekleyen kapatma ya da yeniden başlatma (1.14.1) |
@@ -644,10 +646,10 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `elevation.touch` | `{}` | durum; süre baştan başlar |
 | `elevation.end` | `{}` | durum |
 
-- **Durum:** `{active, method: "password"|"prompt", idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken.
-- **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`. Yalnız yetkinin sahibine gider.
+- **Durum:** `{active, method: "password"|"prompt", strict, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
+- **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`. Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
-- Süreyi yalnız `elevation.touch`, yönetici isteyen işlemler ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
+- Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
 - Dış kanalda yetki kumandaya aittir ve bağlantı koptuktan sonra 60 sn bekler. Yerel kanalda o bağlantıya aittir ve onunla biter.
 - `prompt` yönteminde bilgisayarda soru açıkken `input.send`, `input.keys` ve ekran yayınındaki giriş uygulanmaz; ilk ikisi `unavailable`, `data: {reason: "prompting"}` döner.
 - Yönetici isteyen işlem çalışmadan önce denetim günlüğüne yazılır.
@@ -661,6 +663,70 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Oturum açık değil | `unavailable`, `{reason: "no_session"}` |
 | Onay zaten sürüyor | `unavailable`, `{reason: "busy"}` |
 | Günlük yazılamadı | `unavailable`, `{reason: "audit_unavailable"}` |
+
+### 5.19 `audit.*` (denetim günlüğü, Windows, 3.1.0)
+
+[ADR-0063](../docs/adr/0063-admin-elevation-and-audit.md). İki kanalda da Yönetici Modu ister. Destek `admin.audit` yeteneğiyle bildirilir.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `audit.list` | `{from?, to?, clientId?, result?, before?, limit?: 1–100}` | `{entries: [{id, at, clientId, clientName, action, result, detail?}], more, clients?: [{id, name}]}` |
+| `audit.verify` | `{known?: {id, at, hash}}` | `{ok, checked, problems: [{kind, from, to}], last?: {id, at, hash}}` |
+
+- `entries` en yeniden eskiye sıralıdır. Sonraki sayfa için `before` son satırın `id`'sidir. `limit` varsayılan 50. `to` dahil değildir. `clients` yalnız ilk sayfada gelir.
+- `result`: `allowed` (işlemden önce yazılır), `denied`, `failed`. `clientId` kumandada `c:<clientId>`, bilgisayarın kendisinde `local`.
+- Okumanın ilk sayfası günlüğe yazılır, sonraki sayfaları yazılmaz.
+- `problems[].kind`: `changed` (satır değişmiş), `missing` (satırlar silinmiş), `rewritten` (`known` günlükte yok ya da farklı). En çok 20 sorun döner. Süresi dolan kayıtların silinmesi sorun sayılmaz.
+- Kumanda, `ok` olan her doğrulamadan sonra `last`'ı saklar ve sonrakinde `known` olarak gönderir.
+
+### 5.20 Uzaktan ayarlar ve sıkı mod (Windows, 3.2.0)
+
+[ADR-0065](../docs/adr/0065-remote-settings-and-strict-mode.md). Destek `admin.remote` yeteneğiyle bildirilir. Metotların biçimi §5.3'teki gibidir.
+
+| Metot (dış kanal) | Yetki |
+|---|---|
+| `admin.settings.get` | eşleşmiş |
+| `admin.settings.set` | Yönetici Modu; yalnız `allowClipboard`, `allowBluetooth`, `elevationIdleMinutes` |
+| `admin.devices.list`, `admin.devices.revoke` | Yönetici Modu |
+| `admin.automations.list` / `history` / `save` / `remove` | Yönetici Modu |
+
+- Öteki ayarlar uzaktan `permission_denied`, `data: {reason: "pc_only"}` döner; istekte izinli bir ayar da varsa hiçbiri değişmez. `admin.pairing.*` ve `admin.power.cancel` dış kanalda yoktur.
+- Kumanda kendi eşleşmesini kaldırırsa önce yanıt gelir, sonra bağlantı kapanır.
+- **Olaylar (iki kanal):** `admin.settings.changed` → `admin.settings.get` sonucu; `admin.devices.changed`, `admin.automations.changed` → `{}`, liste yeniden okunur.
+
+**Sıkı mod** (`strictMode`, varsayılan kapalı, yalnız bilgisayardan değişir): açıkken dış kanaldaki her metot Yönetici Modu ister; yoksa `admin_required`. Serbest olanlar: `device.info`, `device.capabilities`, `system.info`, `power.state`, `gamepad.status`, `admin.settings.get`, `elevation.*`, `screen.stop`, `gamepad.stop`.
+
+- `/files/*` ve `/audio/*` 403 ve `{code: "permission_denied", data: {reason: "admin_required"}}` döner. `/alerts` serbesttir.
+- Yönetici Modu kapanınca süren yayın ve oyun kolu `admin_required` nedeniyle biter, dosya ve ses aktarımı kesilir. `clipboard.changed` gönderilmez.
+
+### 5.21 `message.*` (mesajlaşma, Windows, 3.5.0)
+
+[ADR-0066](../docs/adr/0066-messaging.md). Destek `message.chat` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. Yetki: eşleşmiş; sıkı modda Yönetici Modu.
+
+**Mesaj:** `{id, key, from: "pc"|"client", text, at, read}`. `id` artan tam sayıdır ve konuşmanın sırasıdır; olayların varış sırası değil. `read`: karşı taraf okudu.
+
+| Metot | `params` | `result` |
+|---|---|---|
+| `message.send` | `{key, text}` | `{message}` |
+| `message.list` | `{before?, limit?}` | `{messages, more, unread}` |
+| `message.read` | `{upTo}` | `{unread}` |
+
+- `key`: gönderenin seçtiği rastgele metin, 1 – 64 bayt. Aynı `key` ve aynı metin ikinci kez kaydedilmez, ilk mesaj döner; metin farklıysa `invalid_params`. Yanıtı alınamayan gönderim aynı `key` ile yinelenir.
+- `text`: 1 – 4000 Unicode karakteri; yalnız boşluk olamaz.
+- `list` en yeni sayfayı, `before` verilirse ondan eskileri döner; sıra eskiden yeniyedir. `limit` 1 – 100, varsayılan 50. Sayfa Bluetooth sınırına sığacak kadar kısalabilir; `more` daha eskisi olduğunu söyler.
+- `read`, karşı taraftan gelen `upTo` numarasına kadarki mesajları okundu yapar.
+- Mesajlar 30 gün saklanır; eşleşme kaldırılınca silinir.
+
+| Olay | `data` |
+|---|---|
+| `message.received` | `{message}` — konuşmanın iki tarafına, gönderenin kendisine de |
+| `message.read` | `{by: "pc"\|"client", upTo}` |
+
+Sıkı modda Yönetici Modu kapalı kumandaya olay `{}` ile gider.
+
+**Yerel kanal:** aynı metotlar `clientId` de alır, olaylar `clientId` taşır. `message.conversations` → `{conversations: [{clientId, name, platform, unread, last?}]}`; dış kanalda yoktur.
+
+**Bildirim (3.6.0):** 1,5 saniye sonra hâlâ okunmamış mesaj bilgisayarda oturum yardımcısıyla (§8), kumandada `/alerts` ile (§13, `kind: "message"`) bildirilir ve okununca kalkar.
 
 ## 6. SAS ve Taahhüt Algoritması
 
@@ -710,6 +776,8 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
+| `message.notify` | `{clientId, name, text, count}` | `{}` — okunmamış mesaj bildirimi; kumanda başına tek. Oturum kilitliyken metin gösterilmez (3.6.0) |
+| `message.clear` | `{clientId}` | `{}` |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
@@ -843,6 +911,7 @@ Vektörler: `vectors/gamepad.json`.
 
 - `kind: "job"` (1.9.1): `process.watch` ile izlenen işlem bitti; `name` ve 0 değilse `exitCode` taşır, yalnız izleyen kumandaya gider.
 - `kind: "rule"` (1.14.2): otomasyon çalıştı; `action` (§5.3) ve yapılamadıysa `failed: true`.
+- `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.
 - Kumanda başına tek istek bekler; yenisi eskisini boş yanıtla bitirir.

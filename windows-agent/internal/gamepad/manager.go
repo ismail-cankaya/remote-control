@@ -293,13 +293,14 @@ func (m *Manager) ConnClosed(owner Owner) {
 	}
 }
 
-// RevokeClient, eşleştirmesi iptal edilen kumandanın kolunu hemen çıkarır.
-func (m *Manager) RevokeClient(clientID string) {
+// RevokeClient, eşleştirmesi iptal edilen ya da sıkı modda yetkisi biten kumandanın kolunu
+// hemen çıkarır; reason boşsa kumandaya bildirilmez.
+func (m *Manager) RevokeClient(clientID, reason string) {
 	m.mu.Lock()
 	a := m.pads[clientID]
 	m.mu.Unlock()
 	if a != nil {
-		a.stop("")
+		a.stop(reason)
 	}
 }
 

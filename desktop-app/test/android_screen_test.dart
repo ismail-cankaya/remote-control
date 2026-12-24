@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,6 +143,8 @@ class _Peer implements ScreenPeer {
     return 'v=0 cevap';
   }
 
+  @override
+  Future<Uint8List?> captureFrame() async => null;
   @override
   Widget view() => const ColoredBox(key: Key('fakeVideo'), color: Colors.black);
   @override

@@ -16,7 +16,10 @@ import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/link_picker.dart';
 import '../../widgets/status_dot.dart';
+import '../../widgets/settings_group.dart';
+import '../audit/audit_page.dart';
 import '../error_text.dart';
+import '../messages/chat_view.dart';
 import '../panel/android_controls_section.dart';
 import '../panel/audio_section.dart';
 import '../panel/files_tab.dart';
@@ -97,6 +100,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     final overview = section == DeviceSection.overview;
     final presence = ref.watch(presenceProvider(_id));
     final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));
+    final strict = ref.watch(
+      elevationProvider(_id).select((s) => s?.strict == true),
+    );
 
     return PageFrame(
       title: overview ? agent.displayName : def.label(l10n),
@@ -134,10 +140,20 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               // Diğer bölümlerde yalnız açıkken görünür.
               if (elevated == true || (elevated == false && overview))
                 AdminModeRow(deviceId: _id),
+              if (elevated == true &&
+                  overview &&
+                  caps?.of(Cap.adminAudit) == CapabilityState.available)
+                NavRow(
+                  icon: Icons.history,
+                  title: l10n.auditTitle,
+                  onTap: () => openAuditPage(context, _id),
+                ),
               Expanded(
                 child: KeyedSubtree(
                   key: ValueKey(section),
-                  child: _section(context, agent, section, caps, platform),
+                  child: strict && elevated == false && !overview
+                      ? _StrictNotice(_id)
+                      : _section(context, agent, section, caps, platform),
                 ),
               ),
             ],
@@ -209,6 +225,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.shortcuts => ShortcutsPage(deviceId: _id, caps: caps),
       DeviceSection.presentation => PresentationPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
+      DeviceSection.messages => ChatView(chat: (device: _id, client: null)),
       DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
       DeviceSection.gamepad when caps.bluetooth => SectionBody(
         children: [
@@ -253,6 +270,38 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         ],
       ),
     };
+  }
+}
+
+/// Sıkı modda bölüm yerine görünür (ADR-0065).
+class _StrictNotice extends ConsumerWidget {
+  const _StrictNotice(this.deviceId);
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_outline, size: 40),
+            const SizedBox(height: 12),
+            Text(l10n.strictModeRemote, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                final api = ref.read(elevationProvider(deviceId).notifier).api;
+                if (api != null) openElevation(context, api);
+              },
+              child: Text(l10n.adminModeOpen),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -169,16 +169,16 @@ func TestCapabilitiesNoSession(t *testing.T) {
 	want := map[string]string{
 		"power.shutdown": "available", "power.restart": "available", "power.sleep": "available",
 		"power.hibernate": "unsupported", "power.logoff": "no_session", "power.lock": "no_session",
-		"admin.elevation": "available",
-		"system.info":     "available", "process.list": "available", "process.kill": "available", "process.watch": "unsupported",
+		"admin.elevation": "available", "admin.audit": "available",
+		"system.info": "available", "process.list": "available", "process.kill": "available", "process.watch": "unsupported",
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"audio.stream": "unsupported", "input.keys": "no_session", "input.send": "no_session", "pointer.show": "no_session", "media.nowPlaying": "no_session", "app.launch": "no_session", "window.control": "no_session",
 		"clipboard.read": "no_session", "clipboard.write": "no_session", "clipboard.imageRead": "no_session", "clipboard.imageWrite": "no_session",
 		"notification.read": "unsupported",
 		"gamepad.control":   "unsupported",
 		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.search": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
-		"alerts.watch": "unsupported",
-		"screen.view":  "unsupported", "screen.control": "unsupported",
+		"message.chat": "unsupported", "alerts.watch": "unsupported", "admin.remote": "unsupported",
+		"screen.view": "unsupported", "screen.control": "unsupported",
 	}
 	for k, v := range want {
 		if cp[k] != v {

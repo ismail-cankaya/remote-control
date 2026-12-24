@@ -18,6 +18,8 @@ Eşleşmiş her cihaz her işlemi yapabiliyordu. Yönetici onayı yalnız ekran 
 8. **Denetim günlüğü:** kim, ne zaman, hangi işlem, sonuç. Satırlar SHA-256 zinciriyle bağlıdır. Kayıt işlemden önce yazılır; yazılamazsa işlem yapılmaz. Parola, mesaj metni, pencere başlığı, ses ve görüntü yazılmaz.
 9. **Bilgisayardaki onay sorusu açıkken** uzaktan fare ve klavye girişi iletilmez; kimse kendi isteğini onaylayamaz.
 
+10. **Doğrulama (3.1.0):** 180 günü dolan satırlar baştan silinir, silinen son satırın özeti `audit_anchor`'da kalır. Yönetici cihazı son satırın özetini saklar ve onu yalnız sağlam doğrulamadan sonra yeniler; günlük baştan yazılırsa uyuşmaz.
+
 ## Değerlendirilen Alternatifler
 - **Ayrı yönetici parolası:** ikinci bir parola ve sıfırlama yolu gerektirir.
 - **Yetkiyi uygulamada tutmak:** değiştirilmiş bir uygulama atlatır.
@@ -26,5 +28,5 @@ Eşleşmiş her cihaz her işlemi yapabiliyordu. Yönetici onayı yalnız ekran 
 ## Sonuçlar
 - Olumlu: yetki tek yerde; ekran onayı ile ayarlar aynı oturumu kullanır.
 - Olumsuz: Windows hesabı yalnız PIN kullanıyorsa ya da parolasızsa parola yöntemi çalışmaz. Yönetici olarak `rc-service approval prompt` komutu onay sorusuna geçirir.
-- Olumsuz: Windows yöneticisi veritabanını silebilir; 3.1 bunu telefondaki son özetle gösterir.
+- Olumsuz: Windows yöneticisi veritabanını silebilir ya da saati ileri alıp kayıtların süresini doldurabilir. Bunlar engellenmez; telefondaki son özet silmeyi gösterir.
 - Etkilenen projeler: `windows-agent`, `rc_core`, `rc_ui`.

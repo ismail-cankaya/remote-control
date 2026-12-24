@@ -74,6 +74,8 @@ func (s *ControlServer) capabilities() map[string]any {
 			"power.shutdown": pw, "power.restart": pw, "power.sleep": pw, "power.hibernate": hib,
 			"power.logoff": sess, "power.lock": sess,
 			"admin.elevation": avail(s.d.Authz != nil),
+			"admin.remote":    avail(s.d.Authz != nil && s.manage != nil),
+			"admin.audit":     avail(s.d.Authz != nil && s.d.Authz.Audit() != nil),
 			"system.info":     avail(s.d.SysInfo != nil),
 			"process.list":    avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"process.watch": avail(s.d.Jobs != nil),
@@ -84,6 +86,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"message.chat": avail(s.d.Messages != nil),
 			"alerts.watch": avail(s.d.Alerts != nil),
 			"screen.view":  avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
@@ -107,6 +110,7 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 	if s.d.Session != nil {
 		changes = s.d.Session.Changes()
 	}
+	go s.notifyAllMessages()
 	for {
 		select {
 		case <-ctx.Done():
@@ -118,6 +122,7 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 				s.d.Screen.SessionChanged()
 			}
 			s.broadcastCapabilities()
+			go s.notifyAllMessages() // yardımcı yokken gelen mesajlar
 		}
 	}
 }
@@ -144,16 +149,20 @@ func (c *conn) startPC(msg protocol.Message, level authz.Level) {
 		run := func() (any, *rpcError) { return c.dispatchPC(msg) }
 		var res any
 		var err *rpcError
-		if level == authz.Admin {
-			res, err = guard(c.ctx, c.s.d.Authz, c.subject(), msg.Method, run)
-		} else {
-			res, err = run()
+		switch {
+		case level == authz.Admin:
+			res, err = guard(c.ctx, c.s.d.Authz, c.subject(), msg, run)
+		default:
+			res, err = c.strictGuard(msg, run)
 		}
 		if err != nil {
 			c.sendError(msg.ID, err)
 			return
 		}
 		c.sendPC(msg.ID, res)
+		if msg.Method == "admin.devices.revoke" {
+			c.s.closeUnpaired(c.ClientID()) // kendi eşleşmesini kaldırdıysa yanıttan sonra kapanır
+		}
 	}()
 }
 
@@ -243,7 +252,15 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	if strings.HasPrefix(msg.Method, "elevation.") {
 		return elevation(c.ctx, d.Authz, c.subject(), msg.Method, msg.Params)
 	}
+	if strings.HasPrefix(msg.Method, "admin.") {
+		return c.manage(msg)
+	}
+	if strings.HasPrefix(msg.Method, "message.") {
+		return c.s.message(c.ctx, c.ClientID(), c.subject(), msg)
+	}
 	switch msg.Method {
+	case "audit.list", "audit.verify":
+		return auditCall(c.ctx, d.Authz, msg)
 	case "device.info":
 		return c.deviceInfo(), nil
 	case "device.capabilities":

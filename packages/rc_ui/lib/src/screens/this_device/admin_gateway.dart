@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:rc_core/rc_core.dart';
+
+import '../../state/device_admin.dart';
 
 /// Bu cihazın ajanının yönetim kanalı: Windows'ta yerel servis (ADR-0019, `RcAdminGateway`),
 /// Android'de platform kanalı (`ChannelAdminGateway`). Uygulama [adminGatewayProvider]'ı
@@ -38,7 +41,16 @@ abstract class AdminGateway {
 /// `elevation.status` hata verir.
 abstract class ElevationGateway {
   ElevationApi get elevation;
+  AuditApi get audit;
   Future<AgentSettings> setElevationIdle(int minutes);
+  Future<AgentSettings> setStrictMode(bool on);
+}
+
+/// Yalnız Windows servisi: eşleşmiş kumandalarla mesajlaşma (ADR-0066).
+abstract class MessageGateway {
+  /// null: servis desteklemiyor.
+  Future<List<ChatConversation>?> conversations();
+  MessageApi chat(String clientId);
 }
 
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
@@ -65,10 +77,13 @@ final adminGatewayProvider = FutureProvider<AdminGateway>(
 );
 
 /// Bu cihaza eşleşmiş kumandalar.
-final pairedClientsProvider = FutureProvider.autoDispose<List<PairedClient>>(
-  (ref) async => (await ref.watch(adminGatewayProvider.future)).listDevices(),
-  retry: (_, _) => null,
-);
+final pairedClientsProvider = FutureProvider.autoDispose<List<PairedClient>>((
+  ref,
+) async {
+  final gw = await ref.watch(adminGatewayProvider.future);
+  _onChange(ref, gw, AdminChange.devices, (_) => ref.invalidateSelf());
+  return gw.listDevices();
+}, retry: (_, _) => null);
 
 /// Bu PC'deki ajanın ayarları. Null: ajan desteklemiyor (telefon ya da eski ajan) veya ayar
 /// okunamadı; ilgili satırlar gösterilmez.
@@ -76,8 +91,14 @@ class AgentSettingsNotifier extends AsyncNotifier<AgentSettings?> {
   @override
   Future<AgentSettings?> build() async {
     final gw = await ref.watch(adminGatewayProvider.future);
+    AgentSettings? newer; // okuma sürerken gelen olay daha yenidir
+    _onChange(ref, gw, AdminChange.settings, (e) {
+      newer = AgentSettings.fromJson(e.data);
+      state = AsyncData(newer);
+    });
     try {
-      return await gw.settings();
+      final read = await gw.settings();
+      return newer ?? read;
     } catch (_) {
       return null;
     }
@@ -92,14 +113,43 @@ class AgentSettingsNotifier extends AsyncNotifier<AgentSettings?> {
   }
 }
 
-/// Bu PC'deki otomasyonlar; null: desteklenmiyor ya da okunamadı.
+/// Yalnız Windows servisi değişiklik olayı yollar.
+void _onChange(
+  Ref ref,
+  AdminGateway gw,
+  AdminChange c,
+  void Function(RcEvent e) then,
+) {
+  if (gw is ElevationGateway) onAdminChange(ref, gw.events, c, then);
+}
+
+/// Bu PC'deki ([deviceId] null) ya da eşleşmiş bilgisayardaki otomasyonlar; null:
+/// desteklenmiyor, okunamadı ya da karşıda Yönetici Modu kapalı.
 class AutomationsNotifier extends AsyncNotifier<Automations?> {
+  AutomationsNotifier(this.deviceId);
+  final String? deviceId;
+
   @override
   Future<Automations?> build() async {
-    final gw = await ref.watch(adminGatewayProvider.future);
-    if (gw is! AutomationGateway) return null;
+    final AutomationGateway source;
+    if (deviceId case final id?) {
+      final admin = await ref.watch(elevatedAdminProvider(id).future);
+      if (admin == null) return null;
+      onAdminChange(
+        ref,
+        admin.events,
+        AdminChange.automations,
+        (_) => ref.invalidateSelf(),
+      );
+      source = admin;
+    } else {
+      final gw = await ref.watch(adminGatewayProvider.future);
+      if (gw is! AutomationGateway) return null;
+      _onChange(ref, gw, AdminChange.automations, (_) => ref.invalidateSelf());
+      source = gw as AutomationGateway;
+    }
     try {
-      return await (gw as AutomationGateway).automations();
+      return await source.automations();
     } catch (_) {
       return null;
     }
@@ -108,8 +158,7 @@ class AutomationsNotifier extends AsyncNotifier<Automations?> {
   Future<void> _change(
     Future<Automations> Function(AutomationGateway gw) change,
   ) async {
-    final gw = await ref.read(adminGatewayProvider.future);
-    final next = await change(gw as AutomationGateway);
+    final next = await change(await _automationGateway(ref.read, deviceId));
     if (ref.mounted) state = AsyncData(next);
   }
 
@@ -122,14 +171,26 @@ class AutomationsNotifier extends AsyncNotifier<Automations?> {
   });
 }
 
-final automationHistoryProvider =
-    FutureProvider.autoDispose<List<AutomationEntry>>((ref) async {
-      final gw = await ref.watch(adminGatewayProvider.future);
-      return (gw as AutomationGateway).automationHistory();
-    }, retry: (_, _) => null);
+final automationHistoryProvider = FutureProvider.autoDispose
+    .family<List<AutomationEntry>, String?>(
+      (ref, id) async =>
+          (await _automationGateway(ref.watch, id)).automationHistory(),
+      retry: (_, _) => null,
+    );
 
-final automationsProvider =
-    AsyncNotifierProvider.autoDispose<AutomationsNotifier, Automations?>(
+Future<AutomationGateway> _automationGateway(
+  T Function<T>(ProviderListenable<T>) read,
+  String? deviceId,
+) async {
+  if (deviceId == null) {
+    return await read(adminGatewayProvider.future) as AutomationGateway;
+  }
+  final DeviceAdmin? admin = await read(deviceAdminProvider(deviceId).future);
+  return admin ?? (throw const RcConnectionClosedException());
+}
+
+final automationsProvider = AsyncNotifierProvider.autoDispose
+    .family<AutomationsNotifier, Automations?, String?>(
       AutomationsNotifier.new,
       retry: (_, _) => null,
     );

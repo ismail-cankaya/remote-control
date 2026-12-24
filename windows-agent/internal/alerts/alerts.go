@@ -25,6 +25,8 @@ const (
 	KindBattery = "battery"
 	// KindRule: bir otomasyon çalıştı (ADR-0055).
 	KindRule = "rule"
+	// KindMessage: kumandanın okumadığı mesaj var (ADR-0066). Konuşma başına yalnız sonuncusu durur.
+	KindMessage = "message"
 )
 
 const (
@@ -58,6 +60,11 @@ type Alert struct {
 	Action string `json:"action,omitempty"`
 	Failed bool   `json:"failed,omitempty"`
 
+	// MessageID okunmamış en yeni mesaj, Count okunmamış sayısı, Text onun başıdır (sıkı modda boş).
+	MessageID int64  `json:"messageId,omitempty"`
+	Count     int    `json:"count,omitempty"`
+	Text      string `json:"text,omitempty"`
+
 	// client doluysa uyarı yalnız o kumandayadır.
 	client string
 }
@@ -70,6 +77,8 @@ type Options struct {
 	Battery func() *sysinfo.Battery
 	// WaitExit işlem bitişini izler (process.WaitExit).
 	WaitExit WaitFunc
+	// HideText true dönerse mesajın metni verilmez (sıkı mod); nil olabilir.
+	HideText func() bool
 	Now      func() time.Time
 	Log      *slog.Logger
 }
@@ -91,6 +100,8 @@ type Hub struct {
 	// batteryAt, pil boşalırken uyarısı verilen son düzeydir; 0: yok.
 	batteryAt int
 	jobs      map[jobKey]*waiter
+	// messages kumanda → okunmamış mesaj uyarısı; okununca silinir, eskimez.
+	messages map[string]Alert
 }
 
 type waiter struct{ cancel context.CancelFunc }
@@ -105,7 +116,7 @@ func New(o Options) *Hub {
 	return &Hub{
 		o: o, epoch: hex.EncodeToString(b), poke: make(chan struct{}, 1), changed: make(chan struct{}),
 		waiting: map[string]*waiter{}, lowDisks: map[string]bool{},
-		jobs: map[jobKey]*waiter{},
+		jobs: map[jobKey]*waiter{}, messages: map[string]Alert{},
 	}
 }
 
@@ -169,14 +180,42 @@ func (h *Hub) RuleRan(action string, failed bool) {
 	h.add(Alert{Kind: KindRule, Action: action, Failed: failed})
 }
 
+// SetMessage kumandanın okumadığı en yeni mesajı uyarı yapar; öncekinin yerine geçer.
+func (h *Hub) SetMessage(client string, messageID int64, count int, text string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.messages[client].MessageID == messageID {
+		return
+	}
+	h.messages[client] = h.stamp(Alert{Kind: KindMessage, MessageID: messageID, Count: count, Text: text})
+	h.wake()
+}
+
+// ClearMessage mesajlar okununca uyarıyı kaldırır.
+func (h *Hub) ClearMessage(client string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.messages, client)
+}
+
 // add h.mu altında çağrılır.
 func (h *Hub) add(a Alert) {
-	h.last++
-	a.ID, a.At = h.last, h.o.Now().UTC().Truncate(time.Second)
-	h.list = append(h.list, a)
+	h.list = append(h.list, h.stamp(a))
 	if len(h.list) > keep {
 		h.list = slices.Delete(h.list, 0, len(h.list)-keep)
 	}
+	h.wake()
+}
+
+// stamp h.mu altında çağrılır.
+func (h *Hub) stamp(a Alert) Alert {
+	h.last++
+	a.ID, a.At = h.last, h.o.Now().UTC().Truncate(time.Second)
+	return a
+}
+
+// wake bekleyen istekleri uyandırır; h.mu altında çağrılır.
+func (h *Hub) wake() {
 	close(h.changed)
 	h.changed = make(chan struct{})
 }
@@ -188,6 +227,12 @@ func (h *Hub) since(client string, after uint64, kinds []string) []Alert {
 		if (a.client == "" || a.client == client) && a.ID > after && slices.Contains(kinds, a.Kind) && h.o.Now().Sub(a.At) < keepFor {
 			out = append(out, a)
 		}
+	}
+	if a, ok := h.messages[client]; ok && a.ID > after && slices.Contains(kinds, KindMessage) {
+		if h.o.HideText != nil && h.o.HideText() {
+			a.Text = ""
+		}
+		out = append(out, a)
 	}
 	return out
 }

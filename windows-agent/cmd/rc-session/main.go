@@ -98,6 +98,9 @@ func run(pipe string) int {
 	h = helper.WithMedia(media, log, h)
 	h = helper.WithPointer(&helper.Pointer{}, log, h)
 	h = helper.WithGamepad(&helper.WindowsViiper{Log: log}, log, h)
+	messages := helper.NewMessageNotifier(log)
+	defer messages.Close()
+	h = helper.WithMessages(messages, log, h)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)
 	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {

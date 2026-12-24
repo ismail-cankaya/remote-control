@@ -391,14 +391,17 @@ func (m *Manager) Stop(owner Owner) error {
 }
 
 // ConnClosed, kumanda bağlantısı kapanınca çağrılır; o bağlantının yayını durur.
-func (m *Manager) ConnClosed(owner Owner) {
+func (m *Manager) ConnClosed(owner Owner) { m.Revoke(owner, "connection") }
+
+// Revoke owner'ın yayınını (başlatılıyorsa da) reason nedeniyle bitirir.
+func (m *Manager) Revoke(owner Owner, reason string) {
 	m.mu.Lock()
 	if m.starting && m.startOwner == owner {
 		m.startAborted = true
 	}
 	m.mu.Unlock()
 	if a, err := m.owned(owner); err == nil {
-		go m.stopActive(a, "connection")
+		go m.stopActive(a, reason)
 	}
 }
 

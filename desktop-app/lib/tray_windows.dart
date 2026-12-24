@@ -12,11 +12,14 @@ class WindowsTray implements DesktopTray {
   static const _channel = MethodChannel('rc/tray');
   final _clicks = StreamController<String>.broadcast();
   final _hidden = StreamController<void>.broadcast();
+  final _chats = StreamController<void>.broadcast();
 
   Future<void> _onCall(MethodCall call) async {
     switch ((call.method, call.arguments)) {
       case ('clicked', final String tag):
         _clicks.add(tag);
+      case ('chat', _):
+        _chats.add(null);
       case ('hidden', _):
         _hidden.add(null);
     }
@@ -26,6 +29,12 @@ class WindowsTray implements DesktopTray {
   Stream<String> get clicks => _clicks.stream;
   @override
   Stream<void> get hidden => _hidden.stream;
+
+  @override
+  Stream<void> get chatRequests => _chats.stream;
+
+  @override
+  Future<String?> takeChat() => _channel.invokeMethod<String>('takeChat');
 
   @override
   Future<void> setActive(bool on) =>

@@ -260,6 +260,26 @@ void agentTests(AgentKind kind) {
         expect((await opened).active, isTrue);
         expect((await a.setElevationIdle(15)).elevationIdleMinutes, 15);
         await a.setElevationIdle(10);
+        // Denetim günlüğü: yapılanlar yazılmış ve zincir sağlam.
+        final page = await a.audit.list(const AuditFilter());
+        expect(
+          page.entries.map((e) => (e.action, e.result)),
+          containsAllInOrder([
+            ('audit.list', AuditResult.allowed),
+            ('admin.settings.set', AuditResult.allowed),
+            ('elevation.begin', AuditResult.allowed),
+            ('admin.pairing.start', AuditResult.denied),
+          ]),
+        );
+        expect(page.clients['local'], 'Bu bilgisayar');
+        final report = await a.audit.verify();
+        expect(report.ok, isTrue);
+        expect((await a.audit.verify(known: report.last)).ok, isTrue);
+        final fake = AuditMark(report.last!.id, report.last!.at, 'cd' * 32);
+        expect(
+          (await a.audit.verify(known: fake)).problems.single.kind,
+          AuditProblemKind.rewritten,
+        );
         final b = await open();
         expect((await b.elevation.status()).active, isFalse);
         await expectLater(b.setAllowSas(true), required);
@@ -269,6 +289,137 @@ void agentTests(AgentKind kind) {
         await b.close();
       },
     );
+
+    test('mesajlaşma iki yönde, tekrar eleme', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-chat',
+        name: 'Yazışan Telefon',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final phone = MessageClient(c.requestWithTimeout, c.events);
+      final pc = admin.chat(id.clientId);
+      expect(
+        (await PcControl(c).capabilities()).of(Cap.messageChat),
+        CapabilityState.available,
+      );
+      final atPc = pc.events.first;
+      final key = newMessageKey();
+      final sent = await phone.send(key, 'şğü 👋\nikinci satır');
+      expect(((await atPc) as ChatReceived).message.text, sent.text);
+      expect((await phone.send(key, sent.text)).id, sent.id);
+      final atPhone = phone.events.firstWhere(
+        (e) => e is ChatReceived && e.message.fromPc,
+      );
+      final reply = await pc.send(newMessageKey(), 'yanıt');
+      expect(((await atPhone) as ChatReceived).message.id, reply.id);
+      final page = await phone.list();
+      expect([for (final m in page.messages) m.id], [sent.id, reply.id]);
+      expect((page.unread, page.more), (1, false));
+      final seen = pc.events.firstWhere((e) => e is ChatRead);
+      expect(await phone.read(reply.id), 0);
+      expect(((await seen) as ChatRead).upTo, reply.id);
+      expect((await pc.list()).messages.last.read, isTrue);
+      final conv = (await admin.conversations()).singleWhere(
+        (x) => x.clientId == id.clientId,
+      );
+      expect((conv.unread, conv.last?.id), (1, reply.id));
+      await admin.revoke(id.clientId);
+      await admin.close();
+      await c.close();
+    });
+
+    test('uzaktan ayarlar ve sıkı mod', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-remote',
+        name: 'Uzak Yönetici',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      Matcher denied(String reason) => throwsA(
+        isA<RcRemoteException>().having((e) => e.reason, 'reason', reason),
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final remote = RemoteAdminClient(c.requestWithTimeout, c.events);
+      final elevation = ElevationClient(c.requestWithTimeout, c.events);
+      final caps = await PcControl(c).capabilities();
+      expect(caps.of(Cap.adminRemote), CapabilityState.available);
+      expect((await remote.settings()).strictMode, isFalse);
+      await expectLater(
+        remote.change(allowClipboard: false),
+        denied('admin_required'),
+      );
+      await elevation.begin(password: 'test-parola');
+
+      final seen = admin.events.firstWhere(
+        (e) => e.event == AdminChange.settings.event,
+      );
+      expect(
+        (await remote.change(allowClipboard: false)).allowClipboard,
+        isFalse,
+      );
+      expect(AgentSettings.fromJson((await seen).data).allowClipboard, isFalse);
+      await remote.change(allowClipboard: true);
+      await expectLater(
+        c.requestWithTimeout('admin.settings.set', {
+          'allowSas': true,
+        }, const Duration(seconds: 5)),
+        denied('pc_only'),
+      );
+      expect(
+        (await remote.listDevices()).map((d) => d.clientId),
+        contains(id.clientId),
+      );
+
+      await elevation.end();
+      final strict = elevation.changes.firstWhere((s) => s.reason == 'strict');
+      await admin.setStrictMode(true);
+      expect((await strict).strict, isTrue);
+      await PcControl(c).systemInfo();
+      await expectLater(PcControl(c).processes(), denied('admin_required'));
+      await expectLater(FsClient(c).roots(), denied('admin_required'));
+      await elevation.begin(password: 'test-parola');
+      await PcControl(c).processes();
+      await admin.setStrictMode(false);
+
+      // Kendi eşleşmesini kaldıran kumanda yanıtı alır, sonra bağlantı kapanır.
+      await remote.revoke(id.clientId);
+      await c.done;
+      await admin.close();
+    });
 
     test('ekran yayını sinyalleşmesi (sahte yardımcı)', () async {
       const id = ClientIdentity(

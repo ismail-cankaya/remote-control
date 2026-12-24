@@ -28,6 +28,7 @@ import (
 	"remotecontrol/windows-agent/internal/discovery"
 	"remotecontrol/windows-agent/internal/gamepad"
 	"remotecontrol/windows-agent/internal/identity"
+	"remotecontrol/windows-agent/internal/messaging"
 	"remotecontrol/windows-agent/internal/netutil"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/power"
@@ -185,7 +186,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	}
 	deps.AllowClipboard = settings.AllowClipboard
 	var screens *screen.Manager // aşağıda kurulur; onay sorusunu o sorar
-	az, closeDB := openAuthz(opt, settings, func(ctx context.Context, viewer string) error {
+	az, data, closeDB := openAuthz(opt, settings, func(ctx context.Context, viewer string) error {
 		if screens == nil {
 			return authz.ErrNoSession
 		}
@@ -193,6 +194,31 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	}, log)
 	defer closeDB()
 	deps.Authz = az
+	if data != nil {
+		if deps.Messages, err = messaging.Open(data, nil); err != nil {
+			log.Error("mesajlar açılamadı", "err", err)
+		} else {
+			bg.Add(1)
+			go func() {
+				defer bg.Done()
+				deps.Messages.Run(runCtx, func() (ids []string) {
+					for _, d := range st.List() {
+						ids = append(ids, d.ClientID)
+					}
+					return ids
+				}, func(n int64, err error) { log.Info("süresi dolan mesajlar silindi", "count", n, "err", err) })
+			}()
+		}
+	}
+	if l := az.Audit(); l != nil {
+		bg.Add(1)
+		go func() {
+			defer bg.Done()
+			l.RunCleanup(runCtx, func(n int64, err error) {
+				log.Info("süresi dolan denetim kayıtları silindi", "count", n, "err", err)
+			})
+		}()
+	}
 	deps.LANAddress = func() (string, int, error) {
 		host, err := netutil.PrimaryIPv4()
 		return host, port, err
@@ -230,8 +256,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				return d.ClientID, ok
 			},
 			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, WaitExit: process.WaitExit, Log: log,
+			HideText: az.Strict,
 		})
-		deps.Alerts, deps.Jobs = al, al
+		deps.Alerts, deps.Jobs, deps.MessageAlerts = al, al, al
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
 		auto, err := openAutomations(opt.DataDir, near, st, m, deps.Power, al, log)

@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 (`release/3`)
-- **Sıradaki:** 3.1.0, dal `feature/3.1-audit-log-viewer`
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`)
+- **Sıradaki:** 4.0.0, dal `feature/4.0-voice-calls` (`release/4`, önce `release/3` alınır)
 
 ## Çalışma kuralları
 
@@ -23,12 +23,12 @@
 | Sürüm | Ne bitirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 3.0 | Yönetici Modu, veritabanı, günlük kaydı | `feature/3.0-admin-elevation` | 66 | 0063, 0064 | 👀 |
-| 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | ⬜ |
-| 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | ⬜ |
-| 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | ⬜ |
-| 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | ⬜ |
-| 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | ⬜ |
-| 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | ⬜ |
+| 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | 👀 |
+| 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | 👀 |
+| 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | 👀 |
+| 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | 👀 |
+| 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | 👀 |
+| 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | 👀 |
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ⬜ |
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ⬜ |
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ⬜ |
@@ -60,3 +60,124 @@ Birlikte çalışma testi `screen.elevated` olayının bazen iki kez gittiğini 
 - [ ] Yönetici Modu açıkken saati ileri ve geri alma
 - [ ] 2.x telefon ile 3.0 bilgisayar, 3.0 telefon ile 2.x bilgisayar
 - [ ] Yalnız PIN kullanan ya da parolasız Windows hesabı
+
+## 3.1.0 — Denetim günlüğü sayfası
+
+- [x] **1.** `audit.list`, `audit.verify`; süzgeç ve sayfalar
+- [x] **2.** Zincir doğrulaması, telefondaki son özet, 180 günlük silme
+- [x] **3.** Günlük sayfası (telefon ve bilgisayar)
+- [x] **4.** Protokol, kılavuz, sürüm, test
+
+### Sonuç
+100.000 kayıtta ilk sayfa 0,2 ms, seyrek sonuç süzgeci 49 ms, tam doğrulama 0,35 sn. Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 16, `rc_ui` 727, masaüstü 29, mobil 36.
+
+Testler, bütün kayıtların süresi dolunca zincirin sıfırdan başladığını gösterdi; düzeltildi.
+
+### Elle denenecekler
+- [ ] Telefonda ve bilgisayarda günlük sayfası; tarih, cihaz ve sonuç süzgeci
+- [ ] Hizmet durdurulup `data.db` silindikten sonra telefondaki uyarı
+
+## 3.2.0 — Uzaktan cihaz ayarları ve sıkı mod
+
+- [x] **1.** `admin.*` metotlarının izinli bölümü dış kanalda; bilgisayara özel ayarlar `pc_only`
+- [x] **2.** Sıkı mod: metotlar, dosya ve ses yolları, süren işlerin kesilmesi
+- [x] **3.** Cihaz ayarlarında "Bilgisayarın ayarları"; değişiklik olayları iki tarafta
+- [x] **4.** Protokol, ADR-0065, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 17, `rc_ui` 734, masaüstü 29, mobil 36. Kotlin tarafı değişmedi, testleri çalıştırılmadı.
+
+- Test sıkı modu her metotla dener: serbest listede olmayan hiçbir metot parolasız çalışmıyor.
+- Sıkı mod yalnız bilgisayardan değişir (planda belirtilmemişti; güvenli olan seçildi).
+- Kapanan bağlantıya geç gelen olayın verdiği hata düzeltildi.
+
+### Elle denenecekler
+- [ ] İki yönetici aynı anda ayar değiştirirken iki ekranın da güncellenmesi
+- [ ] Telefonun kendi eşleşmesini kaldırması
+- [ ] Sıkı modda her bölüm; canlı ekran, ses ve dosya aktarımı sürerken sürenin dolması
+- [ ] Bluetooth ile bağlıyken Bluetooth iznini kapatma
+
+## 3.3.0 — Ekran kutusunda son kare
+
+- [x] **1.** Kapanışta kare alma, 160 piksele küçültme, bellekte tutma
+- [x] **2.** Kutuda silik görüntü ve saat; ayar (açık gelir)
+- [x] **3.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: `rc_ui` 743, masaüstü 29, mobil 36. Servis ve `rc_core` değişmedi (yalnız sürüm numarası).
+
+- `captureFrame` kareyi geçici dosyaya yazar. Dosya okunur okunmaz, yayın kapanınca ve uygulama açılışında silinir. Gerçek eklentiyle denenmedi.
+- Kare yalnız kullanıcı yayını kapatınca ya da sayfadan çıkınca alınır. Bağlantı kopunca, uygulama arka plana geçince ve görüntü akmıyorken alınmaz.
+- Yönetici penceresinin ne zaman kapandığı bilinmiyor. Bu yüzden bir kez göründüyse o yayından hiç kare alınmaz.
+
+### Elle denenecekler
+- [ ] Telefonda ve bilgisayarda kutudaki görüntü; dik ve yatay ekran, birden çok cihaz
+- [ ] Yayından sonra geçici klasörde `captureFrame.png` kalmaması
+- [ ] Uygulamayı kapatıp açınca çizimin geri gelmesi
+- [ ] Yayını kapatmanın gözle görülür biçimde yavaşlamaması
+
+## 3.4.0 — Canlı ekranın yanında uygulamalar
+
+- [x] **1.** Uygulamalar listesi panelde de kullanılabilir
+- [x] **2.** Canlı ekranda panel: yatayda ve bilgisayarda yanda, dikte altta; geri sırası
+- [x] **3.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: `rc_ui` 749, masaüstü 29, mobil 36. Servis ve `rc_core` değişmedi (yalnız sürüm numarası).
+
+- Panel açılıp kapanınca yayın yeniden başlamaz; dokunma noktası yeni görüntü boyutuna göre hesaplanır. İkisi de sahte yayınla test edildi.
+- Panel açılırken süren dokunma bırakılır.
+
+### Elle denenecekler
+- [ ] Tam ekranda açma ve kapatma; geri hareketi
+- [ ] Birden çok monitörde uygulamanın açıldığı ekran
+- [ ] Yönetici penceresi açıkken uygulama değiştirme
+- [ ] Panel açıkken ve kapandıktan sonra dokunmanın doğru noktaya gitmesi
+
+## 3.5.0 — Mesajlaşma
+
+- [x] **1.** Karar kaydı (ADR-0066) ve protokol (§5.21)
+- [x] **2.** `internal/messaging`: sıra, tekrar eleme, 30 gün, sayfa sınırı
+- [x] **3.** `message.*` iki kanalda; olaylar, sıkı mod, denetim günlüğü
+- [x] **4.** Cihaz sayfasında **Mesajlar**, gönderilemeyenlerin saklanması
+- [x] **5.** Bilgisayardaki uygulamada konuşmalar
+- [x] **6.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 18, `rc_ui` 759, masaüstü 29, mobil 36. Kotlin değişmedi, testleri çalıştırılmadı.
+
+- Bilgisayarda sohbet ayrı bir Windows penceresi değil, uygulamanın içinde bir sayfadır.
+- Sıkı modda gelen mesajın metni, Yönetici Modu kapalı telefona gönderilmez.
+- Konuşma başına en çok 10.000 mesaj saklanır.
+
+### Elle denenecekler
+- [ ] Gerçek telefon ve bilgisayarla iki yönde yazışma
+- [ ] Wi-Fi kesilirken gönderilen mesajın bir kez ulaşması
+- [ ] İki telefonun birbirinin konuşmasını görmemesi
+- [ ] Bluetooth bağlantısında yazışma
+- [ ] Telefon klavyesi açıkken yazma alanının görünmesi
+
+## 3.6.0 — Mesaj bildirimleri
+
+- [x] **1.** Bildirilen son mesajın kaydı, servis tarafı ve `/alerts` `message` türü
+- [x] **2.** Bilgisayarda `rc-session` bildirimi; tıklayınca konuşma
+- [x] **3.** Telefonda bildirim, kilit ekranı görünümü, dokununca konuşma
+- [x] **4.** Okunmamış sayısı: genel bakış, bölüm menüsü, "Bu cihaz", canlı ekran
+- [x] **5.** "Önce mesaj gönder" ve yayın sırasında mesajlar paneli
+- [x] **6.** Kılavuz, sürüm, test
+
+### Sonuç
+Büyük sürüm 3'ün dosyaları derlendi, hiçbir cihaza kurulmadı: `installer/dist/RemoteControl-Setup-3.6.0.exe` (82 MB) ve imzalı `RemoteControl-3.6.0.apk` (147 MB). Kurulum derlemesinde Go testlerinin tamamı geçti.
+
+Testler: Go tamamı, Kotlin `agent-core`, `rc_ui` 764, masaüstü 29, mobil 36. `tray_test` adları değiştirilmiş bir kopyayla çalıştırıldı: kurulu uygulama açıktı ve asıl test ona ileti gönderirdi.
+
+- Telefonda bildirim varsayılan olarak kapalıdır (ADR-0050); konuşma sayfası açmayı önerir.
+- Bilgisayarda bildirim simgesi mesaj okunana ya da sağ tıklanana kadar durur.
+
+### Elle denenecekler
+- [ ] İki uygulama da kapalıyken iki yönde mesaj ve bildirimi
+- [ ] Bilgisayardaki bildirime tıklayınca uygulamanın kapalıyken ve açıkken konuşmayı öne getirmesi
+- [ ] Telefonu yeniden başlatınca bildirimin sürmesi
+- [ ] Bilgisayar kilitliyken metnin görünmemesi
+- [ ] Bir yerde okununca bildirimin ve sayının her yerde kalkması
+- [ ] Yayın sırasında mesajlar paneli, telefonda klavye açıkken

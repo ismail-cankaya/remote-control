@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:rc_core/rc_core.dart';
 
+import 'device_admin.dart';
+
 /// Eşleşmiş bir ajanla açık bağlantı (cihaz paneli açıkken yaşar).
 abstract class AgentSession {
   /// Bağlantı açılırken alınan `device.info`.
@@ -15,6 +17,15 @@ abstract class AgentSession {
 
   /// Yönetici Modu (§5.18); yalnız `admin.elevation` yeteneği olan cihazda.
   ElevationApi get elevation;
+
+  /// Denetim günlüğü (§5.19); `admin.audit` yeteneği.
+  AuditApi get audit;
+
+  /// Uzaktan ayarlar (§5.20); `admin.remote` yeteneği.
+  DeviceAdmin get admin;
+
+  /// Mesajlar (§5.21); `message.chat` yeteneği.
+  MessageApi get messages;
   Future<DateTime> shutdown({int delaySeconds = 0, bool force = false});
   Future<DateTime> restart({int delaySeconds = 0, bool force = false});
   Future<bool> cancelPower();
@@ -153,7 +164,10 @@ class RcAgentSession implements AgentSession {
       _screen = ScreenClient(_c),
       _camera = CameraClient(_c),
       _gamepad = GamepadClient(_c),
-      elevation = ElevationClient(_c.requestWithTimeout, _c.events);
+      elevation = ElevationClient(_c.requestWithTimeout, _c.events),
+      audit = AuditClient(_c.requestWithTimeout),
+      admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
+      messages = MessageClient(_c.requestWithTimeout, _c.events);
 
   final RcConnection _c;
   final PcControl _pc;
@@ -163,6 +177,12 @@ class RcAgentSession implements AgentSession {
   final GamepadClient _gamepad;
   @override
   final ElevationApi elevation;
+  @override
+  final AuditApi audit;
+  @override
+  final DeviceAdmin admin;
+  @override
+  final MessageApi messages;
   @override
   final DeviceInfo info;
 

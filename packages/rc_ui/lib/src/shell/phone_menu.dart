@@ -9,6 +9,7 @@ import '../nav/nav_state.dart';
 import '../screens/add_device_screen.dart';
 import '../screens/panel/format.dart';
 import '../state/active_transfers.dart';
+import '../state/chat.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import '../theme.dart';
@@ -17,6 +18,7 @@ import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/side_item.dart';
+import '../widgets/unread_badge.dart';
 import '../widgets/status_dot.dart';
 
 /// Telefonun tam ekran menüsü. Menü düğmesi sayfadakiyle aynı yerdedir; yeniden basınca, sola
@@ -267,6 +269,9 @@ class _Sections extends ConsumerWidget {
                   disabledReason: s.enabled
                       ? null
                       : capabilityReason(l10n, s.state),
+                  trailing: s.def.id == DeviceSection.messages
+                      ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
+                      : null,
                   onTap: () =>
                       ref.read(navProvider.notifier).openSection(s.def.id),
                 ),

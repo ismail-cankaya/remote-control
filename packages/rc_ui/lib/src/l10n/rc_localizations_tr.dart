@@ -1002,6 +1002,226 @@ class RcLocalizationsTr extends RcLocalizations {
   String get adminModeEndedStream => 'Yönetici Modu kapandı. Yayın sürüyor';
 
   @override
+  String get auditTitle => 'Denetim günlüğü';
+
+  @override
+  String get auditRefresh => 'Yenile ve doğrula';
+
+  @override
+  String get auditOlder => 'Daha eskileri göster';
+
+  @override
+  String get auditEmpty => 'Kayıt yok';
+
+  @override
+  String get auditEnd => 'Kayıtlar 180 gün saklanır';
+
+  @override
+  String get auditDevice => 'Cihaz';
+
+  @override
+  String get auditAllDevices => 'Bütün cihazlar';
+
+  @override
+  String get auditResult => 'Sonuç';
+
+  @override
+  String get auditAllResults => 'Bütün sonuçlar';
+
+  @override
+  String get auditAllDates => 'Bütün tarihler';
+
+  @override
+  String get auditClearDates => 'Tarih süzgecini kaldır';
+
+  @override
+  String get auditAllowed => 'İzin verildi';
+
+  @override
+  String get auditDenied => 'Reddedildi';
+
+  @override
+  String get auditFailed => 'Başarısız';
+
+  @override
+  String get auditIntact => 'Günlük değiştirilmemiş';
+
+  @override
+  String auditIntactHint(int n) {
+    return '$n kayıt doğrulandı';
+  }
+
+  @override
+  String get auditTampered => 'Günlük değiştirilmiş olabilir';
+
+  @override
+  String get auditAccept => 'Günlüğü bilerek sıfırladım';
+
+  @override
+  String auditProblemChanged(int id) {
+    return '$id. kaydın içeriği değiştirilmiş.';
+  }
+
+  @override
+  String auditProblemMissingOne(int id) {
+    return '$id. kayıt silinmiş.';
+  }
+
+  @override
+  String auditProblemMissing(int from, int to) {
+    return '$from – $to arasındaki kayıtlar silinmiş.';
+  }
+
+  @override
+  String get auditProblemRewritten =>
+      'Bu cihazın daha önce gördüğü son kayıt günlükte yok ya da farklı.';
+
+  @override
+  String get auditProblemUnknown => 'Bilinmeyen bir tutarsızlık var.';
+
+  @override
+  String get auditElevationBegin => 'Yönetici Modu açma';
+
+  @override
+  String get auditElevationEnd => 'Yönetici Modu kapandı';
+
+  @override
+  String get auditSettings => 'Cihaz ayarını değiştirme';
+
+  @override
+  String get auditPairing => 'Yeni cihaz eşleştirme';
+
+  @override
+  String get auditRevoke => 'Eşleşmeyi kaldırma';
+
+  @override
+  String get auditAutomationSave => 'Otomasyon kaydetme';
+
+  @override
+  String get auditAutomationRemove => 'Otomasyon silme';
+
+  @override
+  String get auditRead => 'Denetim günlüğünü okuma';
+
+  @override
+  String get auditVerified => 'Denetim günlüğünü doğrulama';
+
+  @override
+  String get auditShutdown => 'Bilgisayarı kapatma';
+
+  @override
+  String get auditRestart => 'Yeniden başlatma';
+
+  @override
+  String get auditPowerCancel => 'Kapatmayı iptal etme';
+
+  @override
+  String get auditSleep => 'Uyku';
+
+  @override
+  String get auditHibernate => 'Hazırda bekletme';
+
+  @override
+  String get auditLogoff => 'Oturumu kapatma';
+
+  @override
+  String get auditLock => 'Ekranı kilitleme';
+
+  @override
+  String get auditKill => 'İşlem sonlandırma';
+
+  @override
+  String get auditLaunch => 'Uygulama başlatma';
+
+  @override
+  String get auditWindowClose => 'Pencere kapatma';
+
+  @override
+  String get auditClipRead => 'Panoyu okuma';
+
+  @override
+  String get auditClipWrite => 'Panoya yazma';
+
+  @override
+  String get auditMkdir => 'Klasör oluşturma';
+
+  @override
+  String get auditRename => 'Yeniden adlandırma';
+
+  @override
+  String get auditDelete => 'Dosya silme';
+
+  @override
+  String get auditScreen => 'Ekran yayını başlatma';
+
+  @override
+  String get auditPad => 'Oyun kolu açma';
+
+  @override
+  String get auditWhyAdmin => 'Yönetici Modu kapalıydı';
+
+  @override
+  String get auditWhyPassword => 'Yanlış parola';
+
+  @override
+  String get auditWhyLocked => 'Çok fazla yanlış deneme';
+
+  @override
+  String get auditWhyIdle => 'Süre doldu';
+
+  @override
+  String get auditWhyEnded => 'Kullanıcı kapattı';
+
+  @override
+  String get auditWhyDisconnected => 'Bağlantı koptu';
+
+  @override
+  String get auditWhyRevoked => 'Eşleşme kaldırıldı';
+
+  @override
+  String get auditWhyUserChanged => 'Windows kullanıcısı değişti';
+
+  @override
+  String get strictMode => 'Sıkı mod';
+
+  @override
+  String get strictModeHint =>
+      'Uzaktan yapılan her işlem Yönetici Modu ister. Durum görüntüleme ve yayını bitirme serbest kalır.';
+
+  @override
+  String get strictModeRemote =>
+      'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu gerekli.';
+
+  @override
+  String get strictModeOnPc => 'Yalnız bilgisayardan değiştirilir';
+
+  @override
+  String get settingOn => 'Açık';
+
+  @override
+  String get settingOff => 'Kapalı';
+
+  @override
+  String get adminModeOpen => 'Yönetici Modu\'nu aç';
+
+  @override
+  String get screenStopAdmin => 'Yönetici Modu kapandığı için bitti';
+
+  @override
+  String get remotePcSettings => 'Bilgisayarın ayarları';
+
+  @override
+  String get remotePcSettingsHint =>
+      'Değiştirmek için Yönetici Modu gerekir. Eşleşmiş cihazlar ve otomasyonlar Yönetici Modu açıkken görünür.';
+
+  @override
+  String get thisDeviceMark => 'Bu cihaz';
+
+  @override
+  String get revokeSelfBody =>
+      'Bu cihaz bilgisayarı artık yönetemez ve bilgisayar listeden çıkar.';
+
+  @override
   String get elevationIdle => 'Yönetici Modu süresi';
 
   @override
@@ -1559,6 +1779,18 @@ class RcLocalizationsTr extends RcLocalizations {
   String get defaultQuality => 'Varsayılan kalite';
 
   @override
+  String get lastFrameTitle => 'Ekran kutusunda son görüntü';
+
+  @override
+  String get lastFrameHint =>
+      'Kapattığınız yayının son görüntüsü silik görünür. Yalnız bellekte durur, uygulama kapanınca silinir.';
+
+  @override
+  String lastFrameAt(String time) {
+    return 'Son görüntü · $time';
+  }
+
+  @override
   String get startFullscreenTitle => 'Tam ekran başlat';
 
   @override
@@ -1848,6 +2080,69 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get pickFolder => 'Klasör seçin';
+
+  @override
+  String get screenAppsHide => 'Uygulamaları gizle';
+
+  @override
+  String get overviewMessages => 'Bilgisayar başındaki kişiyle yazışma';
+
+  @override
+  String get sectionMessages => 'Mesajlar';
+
+  @override
+  String get messagesHide => 'Mesajları gizle';
+
+  @override
+  String get messagesFirst => 'Önce mesaj gönder';
+
+  @override
+  String get messagesNotifyOffer =>
+      'Uygulama kapalıyken mesaj gelirse bildirim almazsınız.';
+
+  @override
+  String get messagesNotifyOn => 'Bildirimleri aç';
+
+  @override
+  String get messagesOlder => 'Daha eski mesajlar';
+
+  @override
+  String get messagesEmpty => 'Henüz mesaj yok';
+
+  @override
+  String get messagesHint => 'Mesaj yazın';
+
+  @override
+  String get messagesSend => 'Gönder';
+
+  @override
+  String get messagesWaiting => 'Gönderilmeyi bekliyor';
+
+  @override
+  String get messagesFailed => 'Gönderilemedi';
+
+  @override
+  String get messagesSent => 'Gönderildi';
+
+  @override
+  String get messagesRead => 'Okundu';
+
+  @override
+  String get messagesDiscard => 'Mesajı sil';
+
+  @override
+  String get messagesPcHint => 'Eşleşmiş cihazlarla yazışma';
+
+  @override
+  String get messagesNoDevice => 'Eşleşmiş cihaz yok';
+
+  @override
+  String messagesUnread(int n) {
+    return '$n okunmamış';
+  }
+
+  @override
+  String get auditMessage => 'Mesaj gönderildi';
 
   @override
   String get sectionApps => 'Uygulamalar';
@@ -3372,6 +3667,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get automationFailed => 'Yapılamadı';
+
+  @override
+  String get pcAlertMessage => 'Mesaj gelince';
+
+  @override
+  String get pcAlertMessageSubtitle => 'Uygulama kapalıyken de bildirilir';
 
   @override
   String get pcAlertRule => 'Otomasyon çalışınca';

@@ -3,14 +3,34 @@ import 'package:rc_ui/rc_ui.dart';
 
 /// Windows: yerel servisin yönetim kanalı (ADR-0019) üzerinden [AdminGateway].
 class RcAdminGateway
-    implements AdminGateway, AutomationGateway, ElevationGateway {
+    implements
+        AdminGateway,
+        AutomationGateway,
+        ElevationGateway,
+        MessageGateway {
   RcAdminGateway(this._c);
   final AdminClient _c;
   @override
   ElevationApi get elevation => _c.elevation;
   @override
+  AuditApi get audit => _c.audit;
+  @override
+  MessageApi chat(String clientId) => _c.chat(clientId);
+  @override
+  Future<List<ChatConversation>?> conversations() async {
+    try {
+      return await _c.conversations();
+    } on RcRemoteException catch (e) {
+      if (e.code == 'unknown_method' || e.code == 'unavailable') return null;
+      rethrow;
+    }
+  }
+
+  @override
   Future<AgentSettings> setElevationIdle(int minutes) =>
       _c.setElevationIdle(minutes);
+  @override
+  Future<AgentSettings> setStrictMode(bool on) => _c.setStrictMode(on);
   @override
   Future<PairingOffer> startPairing() => _c.startPairing();
   @override

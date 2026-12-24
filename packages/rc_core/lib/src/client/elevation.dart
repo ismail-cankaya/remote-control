@@ -10,6 +10,7 @@ class ElevationStatus {
     this.idle = Duration.zero,
     this.remaining = Duration.zero,
     this.reason,
+    this.strict = false,
   });
   final bool active;
   final ElevationMethod method;
@@ -21,12 +22,16 @@ class ElevationStatus {
   /// Yalnız `elevation.changed` olayında: değişikliğin nedeni.
   final String? reason;
 
+  /// Sıkı mod: uzaktan her işlem Yönetici Modu ister (ADR-0065).
+  final bool strict;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
     idle: idle,
     remaining: d,
     reason: reason,
+    strict: strict,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -36,6 +41,7 @@ class ElevationStatus {
     return ElevationStatus(
       active: m['active'] == true,
       method: ElevationMethod.parse(m['method']),
+      strict: m['strict'] == true,
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {

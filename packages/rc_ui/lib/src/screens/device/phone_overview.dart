@@ -6,10 +6,12 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
 import '../../state/apps_providers.dart';
+import '../../state/chat.dart';
 import '../../state/panel_providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
+import '../../widgets/unread_badge.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../panel/system_cards.dart';
@@ -60,6 +62,7 @@ class PhoneOverview extends ConsumerWidget {
       DeviceSection.shortcuts => l10n.overviewShortcuts,
       DeviceSection.presentation => l10n.overviewPresentation,
       DeviceSection.files => l10n.overviewFiles,
+      DeviceSection.messages => l10n.overviewMessages,
       DeviceSection.photoBackup => l10n.overviewPhotoBackup,
       DeviceSection.keys => l10n.overviewKeys,
       DeviceSection.gamepad => l10n.overviewGamepad,
@@ -96,6 +99,9 @@ class PhoneOverview extends ConsumerWidget {
                     icon: s.def.icon,
                     title: s.def.label(l10n),
                     subtitle: hint(s.def.id),
+                    trailing: s.def.id == DeviceSection.messages
+                        ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
+                        : null,
                     disabledReason: s.enabled
                         ? null
                         : capabilityReason(l10n, s.state),

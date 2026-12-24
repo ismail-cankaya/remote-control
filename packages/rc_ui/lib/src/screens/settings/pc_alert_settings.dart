@@ -20,34 +20,20 @@ class PcAlertSettings extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final id = agent.deviceId;
     final state = ref.watch(pcAlertStateProvider(id)).value;
-    Future<void> toggle(PcAlertKind k, bool on) => saveSetting(
-      context,
-      () async {
-        // Bildirim izni yoksa uyarı görünmez; yine de kaydedilir, izin sonradan verilebilir.
-        final allowed = !on || await alerts.ask();
-        final kinds = {...?state?.kinds};
-        on ? kinds.add(k) : kinds.remove(k);
-        await alerts.set(agent, kinds);
-        if (!context.mounted) return;
-        ref.invalidate(pcAlertStateProvider(id));
-        if (!allowed) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l10n.pcAlertsNoPermission)));
-        }
-      },
-    );
     return SettingsGroup(
       title: l10n.pcAlertsTitle,
       children: [
         for (final k in PcAlertKind.values)
           SwitchRow(
             title: switch (k) {
+              PcAlertKind.message => l10n.pcAlertMessage,
               PcAlertKind.disk => l10n.pcAlertDisk,
               PcAlertKind.battery => l10n.pcAlertBattery,
               PcAlertKind.job => l10n.pcAlertJob,
               PcAlertKind.rule => l10n.pcAlertRule,
             },
             subtitle: switch ((k, state?.error)) {
+              (PcAlertKind.message, _) => l10n.pcAlertMessageSubtitle,
               (PcAlertKind.disk, 'old') => l10n.pcAlertsOld,
               (PcAlertKind.disk, 'unpaired') => l10n.backupUnpaired,
               (PcAlertKind.disk, _) => l10n.pcAlertDiskSubtitle,
@@ -56,9 +42,34 @@ class PcAlertSettings extends ConsumerWidget {
               (PcAlertKind.rule, _) => l10n.pcAlertRuleSubtitle,
             },
             value: state?.kinds.contains(k) ?? false,
-            onChanged: state == null ? null : (v) => toggle(k, v),
+            onChanged: state == null
+                ? null
+                : (v) => setPcAlert(context, ref, agent, k, v),
           ),
       ],
     );
   }
 }
+
+/// Bir uyarı türünü açar ya da kapatır; bildirim izni yoksa söyler.
+Future<void> setPcAlert(
+  BuildContext context,
+  WidgetRef ref,
+  PairedAgent agent,
+  PcAlertKind k,
+  bool on,
+) => saveSetting(context, () async {
+  final alerts = ref.read(pcAlertsProvider)!;
+  // Bildirim izni yoksa uyarı görünmez; yine de kaydedilir, izin sonradan verilebilir.
+  final allowed = !on || await alerts.ask();
+  final kinds = {...(await alerts.get(agent.deviceId)).kinds};
+  on ? kinds.add(k) : kinds.remove(k);
+  await alerts.set(agent, kinds);
+  if (!context.mounted) return;
+  ref.invalidate(pcAlertStateProvider(agent.deviceId));
+  if (!allowed) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(RcLocalizations.of(context).pcAlertsNoPermission)),
+    );
+  }
+});

@@ -282,7 +282,7 @@ func TestLimitReplaceAndRevoke(t *testing.T) {
 	if !b.pads[0].isClosed() || m.Status(ctx, "x").InUse != MaxPads || m.Status(ctx, "0").InUse != MaxPads-1 {
 		t.Fatal("eski kol çıkarılmadı")
 	}
-	m.RevokeClient("1")
+	m.RevokeClient("1", "")
 	if !b.pads[1].isClosed() {
 		t.Fatal("iptal edilen kumandanın kolu kaldı")
 	}
@@ -399,7 +399,7 @@ func TestRevokeWhileOpening(t *testing.T) {
 	errc := make(chan error, 1)
 	go func() { _, err := m.Start(context.Background(), &fakeOwner{id: "a"}); errc <- err }()
 	<-b.block
-	m.RevokeClient("a")
+	m.RevokeClient("a", "")
 	select {
 	case err := <-errc:
 		if err == nil {

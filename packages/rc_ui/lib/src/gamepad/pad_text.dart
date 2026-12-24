@@ -77,6 +77,7 @@ String describePadStop(RcLocalizations l, String? reason) => switch (reason) {
   kPadBluetoothFailed => l.btFailed,
   kPadBluetoothPermission => l.btPermission,
   'replaced' => l.padStoppedReplaced,
+  'admin_required' => l.screenStopAdmin,
   'ice' => l.padStoppedIce,
   'driver' => l.padStoppedDriver,
   _ => l.padStopped,

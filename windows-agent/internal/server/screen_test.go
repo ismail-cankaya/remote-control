@@ -75,7 +75,7 @@ func (f *fakeScreen) SendSas(owner screen.Owner) error {
 }
 func (f *fakeScreen) Stop(owner screen.Owner) error {
 	f.log("stop")
-	f.owner.SendEvent("screen.stopped", map[string]string{"reason": "client"})
+	owner.SendEvent("screen.stopped", map[string]string{"reason": "client"})
 	return nil
 }
 func (f *fakeScreen) ConnClosed(owner screen.Owner) {
@@ -83,6 +83,7 @@ func (f *fakeScreen) ConnClosed(owner screen.Owner) {
 	f.closed = append(f.closed, owner)
 	f.mu.Unlock()
 }
+func (f *fakeScreen) Revoke(owner screen.Owner, reason string) { f.log("revoke " + reason) }
 func (f *fakeScreen) SessionChanged() {
 	f.mu.Lock()
 	f.sessions++

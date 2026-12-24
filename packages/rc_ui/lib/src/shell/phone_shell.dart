@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/add_device_screen.dart';
 import '../screens/device/device_page.dart';
@@ -15,6 +16,7 @@ import '../state/clipboard_sync.dart';
 import '../state/home_shortcuts.dart';
 import '../state/pc_alerts.dart';
 import '../state/photo_backup.dart';
+import '../state/providers.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/page_frame.dart';
 import 'lazy_stack.dart';
@@ -50,6 +52,14 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
     _backup = container.listen(autoBackupSyncProvider, (_, _) {});
     _alerts = container.listen(pcAlertsSyncProvider, (_, _) {});
     _shortcuts = container.listen(homeShortcutsSyncProvider, (_, _) {});
+    container.read(pcAlertsProvider)?.listen((id) async {
+      final agents = await container.read(pairedAgentsProvider.future);
+      if (!mounted || agents.every((a) => a.deviceId != id)) return;
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      container
+          .read(navProvider.notifier)
+          .openDevice(id, section: DeviceSection.messages);
+    });
     container.read(homeShortcutsProvider)?.listen((open) {
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);

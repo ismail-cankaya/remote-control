@@ -31,6 +31,23 @@ enum PcAudioDelay {
 /// Dosya listesinin sıralaması.
 enum FileSort { name, size, date }
 
+/// Gönderilmeyi bekleyen mesaj.
+@immutable
+class OutgoingMessage {
+  const OutgoingMessage(this.key, this.text);
+  final String key;
+  final String text;
+
+  static OutgoingMessage? tryParse(Object? json) => switch (json) {
+    {'key': final String key, 'text': final String text} => OutgoingMessage(
+      key,
+      text,
+    ),
+    _ => null,
+  };
+  Map<String, Object?> toJson() => {'key': key, 'text': text};
+}
+
 /// Kumanda tercihleri (ADR-0036 §6): tek kayıt, değişmez. Bu cihaza erişim ayarları burada
 /// değildir; onlar ajanda durur.
 @immutable
@@ -56,6 +73,7 @@ class AppPrefs {
     this.clipboardOff = const {},
     this.hideNotificationContent = false,
     this.startFullscreen = false,
+    this.screenLastFrame = true,
     this.showStats = true,
     this.showKeysBar = true,
     this.touchMode = TouchMode.direct,
@@ -71,6 +89,8 @@ class AppPrefs {
     this.backupFolders = const {},
     this.backupVideos = false,
     this.cameraEverywhere = false,
+    this.auditMarks = const {},
+    this.outbox = const {},
   });
 
   final ThemeMode mode;
@@ -114,6 +134,9 @@ class AppPrefs {
   /// Windows uyarısında yalnız uygulama adı görünür.
   final bool hideNotificationContent;
   final bool startFullscreen;
+
+  /// Ekran kutusunda kapanan yayının silik son karesi (yalnız bellekte).
+  final bool screenLastFrame;
   final bool showStats;
 
   /// Telefonda PC ekranının altındaki Ctrl, Esc, F1 gibi tuşların çubuğu.
@@ -148,6 +171,13 @@ class AppPrefs {
   /// Telefonun kamerası bütün uygulamalarda görünür (ADR-0061; yalnız Windows 11).
   final bool cameraEverywhere;
 
+  /// Denetim günlüğünün en son görülen özeti (deviceId, bu bilgisayar için `local`;
+  /// ADR-0063): günlük baştan yazılırsa uyuşmaz.
+  final Map<String, AuditMark> auditMarks;
+
+  /// Karşıya henüz ulaşmamış mesajlar (konuşma → sırayla, ADR-0066): uygulama kapansa da kaybolmaz.
+  final Map<String, List<OutgoingMessage>> outbox;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -169,6 +199,7 @@ class AppPrefs {
     Set<String>? clipboardOff,
     bool? hideNotificationContent,
     bool? startFullscreen,
+    bool? screenLastFrame,
     bool? showStats,
     bool? showKeysBar,
     TouchMode? touchMode,
@@ -184,6 +215,8 @@ class AppPrefs {
     Map<String, String>? backupFolders,
     bool? backupVideos,
     bool? cameraEverywhere,
+    Map<String, AuditMark>? auditMarks,
+    Map<String, List<OutgoingMessage>>? outbox,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -206,6 +239,7 @@ class AppPrefs {
     hideNotificationContent:
         hideNotificationContent ?? this.hideNotificationContent,
     startFullscreen: startFullscreen ?? this.startFullscreen,
+    screenLastFrame: screenLastFrame ?? this.screenLastFrame,
     showStats: showStats ?? this.showStats,
     showKeysBar: showKeysBar ?? this.showKeysBar,
     touchMode: touchMode ?? this.touchMode,
@@ -221,6 +255,8 @@ class AppPrefs {
     backupFolders: backupFolders ?? this.backupFolders,
     backupVideos: backupVideos ?? this.backupVideos,
     cameraEverywhere: cameraEverywhere ?? this.cameraEverywhere,
+    auditMarks: auditMarks ?? this.auditMarks,
+    outbox: outbox ?? this.outbox,
   );
 
   Map<String, Object?> toJson() => {
@@ -249,6 +285,7 @@ class AppPrefs {
     'clipboardOff': clipboardOff.toList(),
     'hideNotificationContent': hideNotificationContent,
     'startFullscreen': startFullscreen,
+    'screenLastFrame': screenLastFrame,
     'showStats': showStats,
     'showKeysBar': showKeysBar,
     'touchMode': touchMode.name,
@@ -264,6 +301,11 @@ class AppPrefs {
     'backupFolders': backupFolders,
     'backupVideos': backupVideos,
     'cameraEverywhere': cameraEverywhere,
+    'auditMarks': {for (final e in auditMarks.entries) e.key: e.value.toJson()},
+    'outbox': {
+      for (final e in outbox.entries)
+        e.key: [for (final m in e.value) m.toJson()],
+    },
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -336,6 +378,7 @@ class AppPrefs {
         d.hideNotificationContent,
       ),
       startFullscreen: flag('startFullscreen', d.startFullscreen),
+      screenLastFrame: flag('screenLastFrame', d.screenLastFrame),
       showStats: flag('showStats', d.showStats),
       showKeysBar: flag('showKeysBar', d.showKeysBar),
       touchMode: pick('touchMode', TouchMode.values, d.touchMode),
@@ -361,6 +404,17 @@ class AppPrefs {
       },
       backupVideos: json['backupVideos'] == true,
       cameraEverywhere: flag('cameraEverywhere', d.cameraEverywhere),
+      auditMarks: {
+        if (json['auditMarks'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String) key: ?AuditMark.tryParse(value),
+      },
+      outbox: {
+        if (json['outbox'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String && value is List)
+              key: [for (final x in value) ?OutgoingMessage.tryParse(x)],
+      },
     );
   }
 

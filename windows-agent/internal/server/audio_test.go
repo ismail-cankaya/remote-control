@@ -12,7 +12,7 @@ func TestAllowAudioSetting(t *testing.T) {
 	fs := &fakeSettings{method: "password"}
 	pe := newPCEnvWith(t, true, func(*ControlDeps) {})
 	admin := NewAdminServer(AdminDeps{Control: pe.control, Settings: fs, ID: pe.id})
-	r, err := admin.run(protocol.Message{Method: "admin.settings.set", Params: []byte(`{"allowAudio":true}`)})
+	r, err := admin.run(protocol.Message{Method: "admin.settings.set", Params: []byte(`{"allowAudio":true}`)}, "")
 	if err != nil || r.(map[string]any)["allowAudio"] != true || !fs.audio {
 		t.Fatalf("allowAudio kaydedilmedi: %v %v", r, err)
 	}

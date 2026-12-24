@@ -34,6 +34,7 @@ final _full = AppPrefs(
   hideNotificationContent: true,
   deviceQuality: {'pc-1': ScreenQuality.low},
   startFullscreen: true,
+  screenLastFrame: false,
   showStats: false,
   showKeysBar: false,
   touchMode: TouchMode.touchpad,
@@ -53,6 +54,10 @@ final _full = AppPrefs(
   callDevices: {'tel'},
   callsOff: {'tel2'},
   cameraEverywhere: true,
+  auditMarks: {'pc-1': AuditMark(5, '2026-12-24T10:05:00Z', 'ab')},
+  outbox: {
+    'device:pc-1': [OutgoingMessage('k1', 'merhaba')],
+  },
 );
 
 class _Reader implements AppPrefsStore {

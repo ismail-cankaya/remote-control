@@ -6,6 +6,7 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/nav_state.dart';
 import '../../screen/screen_top_bar.dart';
 import '../../state/app_prefs.dart';
+import '../../state/chat.dart';
 import '../../state/files_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
@@ -19,6 +20,7 @@ import 'address_settings.dart';
 import 'home_shortcut_settings.dart';
 import 'look_settings.dart';
 import 'pc_alert_settings.dart';
+import 'remote_pc_settings.dart';
 
 /// Ayarlar → Cihazlar. Dar yerleşimde önce cihaz seçilir; geniş yerleşimde cihazlar üstte
 /// düğme olarak durur ve biri hep açıktır.
@@ -180,6 +182,7 @@ class DeviceSettings extends ConsumerWidget {
             ),
           ],
         ),
+        RemotePcSettings(agent),
         PcAlertSettings(agent),
         HomeShortcutSettings(agent),
         SettingsGroup(
@@ -258,6 +261,18 @@ Future<void> confirmRemoveDevice(
   );
   if (!ok || !context.mounted) return;
   if (await saveSetting(context, () => agents.remove(agent.deviceId))) {
+    _forgetPrefs(prefs, agent);
+  }
+}
+
+/// Eşleşme karşı bilgisayardan kaldırıldı: cihaz soru sorulmadan listeden çıkar.
+Future<void> forgetDevice(ProviderContainer c, PairedAgent agent) async {
+  final prefs = c.read(appPrefsProvider.notifier);
+  await c.read(pairedAgentsProvider.notifier).remove(agent.deviceId);
+  _forgetPrefs(prefs, agent);
+}
+
+void _forgetPrefs(AppPrefsNotifier prefs, PairedAgent agent) =>
     prefs.changeQuietly(
       (p) => p.copyWith(
         deviceQuality: {...p.deviceQuality}..remove(agent.deviceId),
@@ -265,7 +280,8 @@ Future<void> confirmRemoveDevice(
         mirrorDevices: {...p.mirrorDevices}..remove(agent.deviceId),
         callDevices: {...p.callDevices}..remove(agent.deviceId),
         callsOff: {...p.callsOff}..remove(agent.deviceId),
+        auditMarks: {...p.auditMarks}..remove(agent.deviceId),
+        outbox: {...p.outbox}
+          ..remove((device: agent.deviceId, client: null).outboxKey),
       ),
     );
-  }
-}

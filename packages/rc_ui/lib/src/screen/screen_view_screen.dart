@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -7,9 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../screens/device/apps_page.dart';
 import '../screens/error_text.dart';
+import '../screens/messages/chat_view.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
+import '../state/chat.dart';
 import '../state/desktop_tray.dart';
 import '../state/panel_providers.dart';
 import 'android_side_bar.dart';
@@ -39,6 +43,7 @@ String describeStopReason(RcLocalizations l10n, String? reason) =>
       'ice' => l10n.screenStopIce,
       'session_change' => l10n.screenStopSession,
       'helper_exit' => l10n.screenStopHelper,
+      'admin_required' => l10n.screenStopAdmin,
       'projection_revoked' => l10n.screenStopProjectionRevoked,
       kStopPaused => l10n.screenStopPaused,
       _ => l10n.screenStopError,
@@ -99,6 +104,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   // Tam ekran: sistem çubukları gizli, üst çubuk yerine küçük menü düğmesi (_menu: açık mı).
   bool _full = false;
   bool _menu = false;
+  // Yan panel: yatayda sağda, dikte altta.
+  _Side _side = _Side.none;
   bool _dialogOpen = false;
   ModalRoute<Object?>? _elevationRoute;
   bool _autoShown = false;
@@ -279,6 +286,16 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       }
     }
   }
+
+  /// Görüntü alanı değişir: süren dokunma bırakılır, yayın sürer.
+  void _setSide(_Side v) {
+    if (_side == v) return;
+    _sendAll(_touch.cancel());
+    setState(() => _side = v);
+    if (v == _Side.none && _pc) _videoFocus.requestFocus();
+  }
+
+  void _toggleSide(_Side v) => _setSide(_side == v ? _Side.none : v);
 
   @override
   void dispose() {
@@ -577,7 +594,26 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       // Çubuk gidince kilitli Ctrl/Alt/Shift/Win'i bırakacak yer kalmaz.
       if (!shown) _mods.releaseAll();
     });
+    final caps = ref.watch(capabilitiesProvider(widget.deviceId)).value;
+    final hasApps =
+        !android &&
+        caps != null &&
+        [
+          Cap.appLaunch,
+          Cap.windowControl,
+        ].any((c) => caps.of(c) == CapabilityState.available);
+    final hasChat = caps?.of(Cap.messageChat) == CapabilityState.available;
+    final showApps = _side == _Side.apps && hasApps;
+    final showChat = _side == _Side.chat && hasChat;
+    final showSide = showApps || showChat;
+    final size = MediaQuery.sizeOf(context);
+    final beside = pc || size.width > size.height;
     final topBar = ScreenTopBar(
+      apps: showApps,
+      onApps: hasApps ? () => _toggleSide(_Side.apps) : null,
+      chat: showChat,
+      unread: hasChat ? ref.watch(unreadProvider(widget.deviceId)) : 0,
+      onChat: hasChat ? () => _toggleSide(_Side.chat) : null,
       pc: pc,
       captured: _captured,
       onCapture: _toggleCapture,
@@ -613,11 +649,15 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       onFullscreen: () => _setFull(!_full),
     );
     return PopScope(
-      // Tam ekranda geri yalnız tam ekrandan çıkar; yayını sonraki geri kapatır.
-      canPop: !_full,
+      // Geri önce yan paneli, sonra tam ekranı kapatır; yayını sonraki geri kapatır.
+      canPop: !_full && !showSide,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          if (_full) _setFull(false);
+          if (showSide) {
+            _setSide(_Side.none);
+          } else if (_full) {
+            _setFull(false);
+          }
         } else if (!_popped) {
           _popped = true;
           _stop();
@@ -645,7 +685,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   ],
                 ),
               Expanded(
-                child: Row(
+                child: Flex(
+                  direction: beside || !showSide
+                      ? Axis.horizontal
+                      : Axis.vertical,
                   children: [
                     Expanded(
                       child: _full
@@ -680,6 +723,37 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                             )
                           : _video(context, st, l10n, method),
                     ),
+                    if (showSide)
+                      // Dikte kalan yerin yarısı: ekran klavyesi açılınca da sığar.
+                      Expanded(
+                        flex: beside ? 0 : 1,
+                        child: _SidePanel(
+                          key: Key(showApps ? 'screenApps' : 'screenChat'),
+                          title: showApps
+                              ? l10n.sectionApps
+                              : l10n.sectionMessages,
+                          closeTooltip: showApps
+                              ? l10n.screenAppsHide
+                              : l10n.messagesHide,
+                          width: beside ? min(360, size.width * .45) : null,
+                          onClose: () => _setSide(_Side.none),
+                          child: showApps
+                              ? AppsPage(
+                                  deviceId: widget.deviceId,
+                                  caps: caps,
+                                  dense: pc,
+                                  padding: 12,
+                                  offerScreen: false,
+                                  // Dikte panel yer kaplar: seçince görüntü büyüsün.
+                                  onOpened: beside
+                                      ? null
+                                      : () => _setSide(_Side.none),
+                                )
+                              : ChatView(
+                                  chat: (device: widget.deviceId, client: null),
+                                ),
+                        ),
+                      ),
                     if (android)
                       AndroidSideBar(
                         onAction: (g) => _sideAction((s) => s.globalAction(g)),
@@ -856,6 +930,56 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       },
     );
   }
+}
+
+/// Canlı ekranın yanında açık olan panel.
+enum _Side { none, apps, chat }
+
+class _SidePanel extends StatelessWidget {
+  const _SidePanel({
+    super.key,
+    required this.title,
+    required this.closeTooltip,
+    required this.width,
+    required this.onClose,
+    required this.child,
+  });
+  final String title;
+  final String closeTooltip;
+  final double? width;
+  final VoidCallback onClose;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: closeTooltip,
+                  icon: const Icon(Icons.close),
+                  onPressed: onClose,
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: child),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Tam ekranda sağ üstte duran yarı saydam düğme: kapalıyken istatistikleri de gösterir.
