@@ -1,0 +1,29 @@
+//go:build windows
+
+package helper
+
+import "testing"
+
+func TestIndicatorText(t *testing.T) {
+	for want, n := range map[string]indicatorNote{
+		"● Mikrofon açık — Telefon":                       {call: true, callName: "Telefon", callMedia: []string{"pcMic", "adminMic"}},
+		"● Sesli görüşme — Telefon":                       {call: true, callName: "Telefon", callMedia: []string{"adminMic"}},
+		"● Mikrofon açık, ses dinleniyor — Telefon":       {call: true, callName: "Telefon", callMedia: []string{"pcMic"}, audio: true, audioViewer: "Tablet"},
+		"● Ekranınız uzaktan izleniyor — Telefon":         {screen: true, screenViewer: "Telefon"},
+		"● Ekranınız izleniyor, ses dinleniyor — Telefon": {screen: true, audio: true, screenViewer: "Telefon", audioViewer: "Telefon"},
+		"● Mikrofon açık, ekranınız izleniyor — Telefon":  {call: true, callName: "Telefon", callMedia: []string{"pcMic"}, screen: true},
+	} {
+		if got := n.text(); got != want || !n.active() {
+			t.Errorf("%q, beklenen %q", got, want)
+		}
+	}
+}
+
+// Göstergeyi gizlemek (yönetici bağlantısı) yalnız ekran nedenini kaldırır; görüşmeninki durur.
+func TestHiddenScreenKeepsCall(t *testing.T) {
+	n := indicatorNote{call: true, callName: "Telefon", callMedia: []string{"pcMic"}, screen: true}
+	n.screen = false
+	if !n.active() || n.text() != "● Mikrofon açık — Telefon" {
+		t.Error(n.text())
+	}
+}

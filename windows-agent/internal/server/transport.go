@@ -22,11 +22,12 @@ const (
 // bluetoothClosedCaps, Bluetooth'ta kapalı yeteneklerdir (ADR-0042 §6).
 var bluetoothClosedCaps = []string{
 	"audio.stream", "backup.photos", "fs.read", "fs.search", "fs.write", "fs.recycle", "screen.view", "screen.control",
-	"gamepad.control", "clipboard.imageRead", "clipboard.imageWrite",
+	"gamepad.control", "support.call", "clipboard.imageRead", "clipboard.imageWrite",
 }
 
 func bluetoothClosedMethod(m string) bool {
 	return strings.HasPrefix(m, "fs.") || strings.HasPrefix(m, "screen.") || strings.HasPrefix(m, "gamepad.") ||
+		strings.HasPrefix(m, "support.") ||
 		m == "clipboard.image" || m == "clipboard.setImage" || m == "media.art"
 }
 

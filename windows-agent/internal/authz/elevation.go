@@ -577,6 +577,14 @@ func (m *Manager) Note(s Subject, action string) {
 	}
 }
 
+// Record sonradan belli olan bir sonucu yazar (ör. görüşmenin kabulü ve bitişi); yazılamaması
+// işi durdurmaz.
+func (m *Manager) Record(s Subject, action, result, detail string) {
+	if err := m.write(context.Background(), s, action, result, detail); err != nil {
+		m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
+	}
+}
+
 // Failed izin verilmiş ama başarısız olmuş işi yazar; code protokol hata kodudur.
 func (m *Manager) Failed(s Subject, action, code string) {
 	if err := m.write(context.Background(), s, action, audit.ResultFailed, code); err != nil {

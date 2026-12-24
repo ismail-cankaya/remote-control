@@ -28,6 +28,7 @@ const (
 	denyKeep    = 30 * time.Second
 	confirmWait = 65 * time.Second
 	maxStreams  = 3
+	pausedPoll  = 250 * time.Millisecond
 )
 
 // Caller oturum yardımcısıdır.
@@ -43,8 +44,11 @@ type Options struct {
 	Helper func() Caller
 	// Allowed, "sormadan dinlenebilir" ayarıdır (varsayılan kapalı).
 	Allowed func() bool
-	Now     func() time.Time
-	Log     *slog.Logger
+	// Paused, görüşme sürerken sesin yerine sessizlik gönderir: hoparlördeki yönetici sesi geri
+	// dönmesin. nil olabilir.
+	Paused func() bool
+	Now    func() time.Time
+	Log    *slog.Logger
 }
 
 // Handler /audio/ altındaki istekleri işler.
@@ -259,6 +263,18 @@ func (h *Handler) pump(ctx context.Context, helper Caller, tok string, asked boo
 			if _, _, ok := h.o.Auth(tok); !ok || !asked && !h.o.Allowed() {
 				return errRevoked
 			}
+		}
+		if h.o.Paused != nil && h.o.Paused() {
+			after = 0 // sürünce biriken değil, o anki ses gelsin
+			if err := send(silence); err != nil {
+				return err
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			case <-time.After(pausedPoll):
+			}
+			continue
 		}
 		raw, err := helper.Call(ctx, "audio.read", map[string]uint64{"after": after})
 		if err != nil {

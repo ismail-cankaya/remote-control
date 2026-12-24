@@ -70,9 +70,10 @@ type notifyIconData struct {
 	balloonIcon uintptr
 }
 
+// notice bir simgedir; client boşsa görüşme bildirimidir ve tıklanınca yalnız kalkar.
 type notice struct {
 	client string
-	name   string
+	tip    string
 }
 
 // MessageNotifier, [MessageOps]'un Windows uygulamasıdır.
@@ -147,11 +148,11 @@ func putText(dst []uint16, s string) {
 }
 
 // add simgeyi ekler; n.mu altında çağrılır.
-func (n *MessageNotifier) add(id uint32, name string) bool {
+func (n *MessageNotifier) add(id uint32, tip string) bool {
 	d := n.data(id)
 	d.flags = nifMessage | nifIcon | nifTip | nifShowTip
 	d.callback, d.icon = wmNoticeIcon, n.small
-	putText(d.tip[:], name+" — yeni mesaj")
+	putText(d.tip[:], tip)
 	if !shellNotify(nimAdd, &d) && !shellNotify(nimModify, &d) {
 		return false
 	}
@@ -171,6 +172,10 @@ func (n *MessageNotifier) find(client string) (uint32, bool) {
 
 // Notify kumandanın bildirimini gösterir; varsa yenisiyle değiştirir.
 func (n *MessageNotifier) Notify(client, name, text string) error {
+	return n.notify(client, name, name+" — yeni mesaj", text)
+}
+
+func (n *MessageNotifier) notify(client, title, tip, text string) error {
 	if err := n.start(); err != nil {
 		return err
 	}
@@ -181,17 +186,17 @@ func (n *MessageNotifier) Notify(client, name, text string) error {
 		n.nextID++
 		id = n.nextID
 	}
-	if !n.add(id, name) {
+	if !n.add(id, tip) {
 		return errors.New("simge eklenemedi")
 	}
-	n.notices[id] = notice{client, name}
+	n.notices[id] = notice{client, tip}
 	d := n.data(id)
 	d.flags = nifInfo
 	d.infoFlags = niifUser | niifRespectQuietTime
 	if d.balloonIcon = n.big; n.big != 0 {
 		d.infoFlags |= niifLargeIcon
 	}
-	putText(d.infoTitle[:], name)
+	putText(d.infoTitle[:], title)
 	putText(d.info[:], text)
 	if !shellNotify(nimModify, &d) {
 		return errors.New("uyarı gösterilemedi")
@@ -300,7 +305,7 @@ func (n *MessageNotifier) wndProc(hwnd, m, wp, lp uintptr) uintptr {
 	case n.taskbar != 0 && uint32(m) == n.taskbar:
 		n.mu.Lock()
 		for id, x := range n.notices {
-			n.add(id, x.name)
+			n.add(id, x.tip)
 		}
 		n.mu.Unlock()
 		return 0
@@ -312,11 +317,12 @@ func (n *MessageNotifier) wndProc(hwnd, m, wp, lp uintptr) uintptr {
 func (n *MessageNotifier) event(event, id uint32) {
 	n.mu.Lock()
 	x, ok := n.notices[id]
-	if ok && event == wmContextMenu {
+	clicked := event == ninSelect || event == ninKeySelect || event == ninBalloonUserClick
+	if ok && (event == wmContextMenu || clicked && x.client == "") {
 		n.remove(id)
 	}
 	n.mu.Unlock()
-	if ok && (event == ninSelect || event == ninKeySelect || event == ninBalloonUserClick) {
+	if ok && clicked && x.client != "" {
 		n.open(x.client)
 	}
 }

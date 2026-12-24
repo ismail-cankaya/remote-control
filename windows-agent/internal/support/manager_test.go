@@ -1,0 +1,537 @@
+package support
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+// party, olayları biriktiren sahte uçtur.
+type party struct {
+	name   string
+	mu     sync.Mutex
+	events []string // "ad:ayrıntı"
+	on     func(name string, data any)
+}
+
+func (p *party) Name() string { return p.name }
+func (p *party) SendEvent(name string, data any) {
+	b, _ := json.Marshal(data)
+	var m map[string]any
+	_ = json.Unmarshal(b, &m)
+	d := ""
+	for _, k := range []string{"state", "reason"} {
+		if v, ok := m[k].(string); ok {
+			d = v
+		}
+	}
+	p.mu.Lock()
+	p.events = append(p.events, name+":"+d)
+	on := p.on
+	p.mu.Unlock()
+	if on != nil {
+		on(name, data)
+	}
+}
+
+func (p *party) has(e string) bool {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return slices.Contains(p.events, e)
+}
+
+// desk, oturum yardımcısının sahtesidir: soru, gösterge ve uygulamanın açılışı.
+type desk struct {
+	mu        sync.Mutex
+	calls     []string
+	shown     bool // gösterge ekranda
+	media     []string
+	ticket    string
+	prompting func() bool
+	leaked    bool // soru açıkken uzaktan giriş kesik değildi
+
+	answer       chan string // "yes", "no", "timeout", "locked"
+	dismissed    chan struct{}
+	lost         chan string // watch'ın döneceği neden
+	dead         chan struct{}
+	indicatorErr error
+	openErr      error
+	onOpen       func(ticket string)
+	onKill       func()
+}
+
+func newDesk() *desk {
+	return &desk{answer: make(chan string, 1), dismissed: make(chan struct{}, 1), lost: make(chan string, 1), dead: make(chan struct{})}
+}
+
+var errDead = errors.New("yardımcı öldü")
+
+func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMessage, error) {
+	b, _ := json.Marshal(params)
+	var p struct {
+		Active  bool     `json:"active"`
+		Started bool     `json:"started"`
+		Media   []string `json:"media"`
+		Ticket  string   `json:"ticket"`
+	}
+	_ = json.Unmarshal(b, &p)
+	select {
+	case <-d.dead:
+		return nil, errDead
+	default:
+	}
+	d.mu.Lock()
+	d.calls = append(d.calls, method)
+	d.mu.Unlock()
+	ok := json.RawMessage(`{}`)
+	switch method {
+	case "support.confirm":
+		if d.prompting != nil && !d.prompting() {
+			d.leaked = true
+		}
+		select {
+		case a := <-d.answer:
+			if a == "yes" {
+				return json.RawMessage(`{"approved":true}`), nil
+			}
+			return json.RawMessage(`{"approved":false,"reason":"` + a + `"}`), nil
+		case <-d.dismissed:
+			return json.RawMessage(`{"approved":false}`), nil
+		case <-d.dead:
+			return nil, errDead
+		}
+	case "support.dismiss":
+		d.dismissed <- struct{}{}
+	case "support.indicator":
+		if p.Active && d.indicatorErr != nil {
+			return nil, d.indicatorErr
+		}
+		d.mu.Lock()
+		d.shown, d.media = p.Active, p.Media
+		d.mu.Unlock()
+	case "support.open":
+		if d.openErr != nil {
+			return nil, d.openErr
+		}
+		d.mu.Lock()
+		d.ticket = p.Ticket
+		f := d.onOpen
+		d.mu.Unlock()
+		if f != nil {
+			go f(p.Ticket)
+		}
+	case "support.kill":
+		if d.onKill != nil {
+			d.onKill()
+		}
+	case "support.watch":
+		select {
+		case r := <-d.lost:
+			return json.RawMessage(`{"reason":"` + r + `"}`), nil
+		case <-d.dead:
+			return nil, errDead
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(20 * time.Millisecond):
+			return json.RawMessage(`{"reason":""}`), nil
+		}
+	}
+	return ok, nil
+}
+
+func (d *desk) visible() bool {
+	select {
+	case <-d.dead:
+		return false
+	default:
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.shown
+}
+
+func (d *desk) called(method string) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return slices.Contains(d.calls, method)
+}
+
+// app, masaüstü uygulamasının sahtesidir. Mikrofonu gerçek uygulama gibi yalnız Join'in
+// döndürdüğü listeye göre açar ve bittiğini duyunca kapatır.
+type app struct {
+	*party
+	m    *Manager
+	d    *desk
+	hung bool
+
+	amu      sync.Mutex
+	id       string
+	mic      bool
+	unshown  bool // gösterge ekranda değilken mikrofon açıldı
+	joinErr  error
+	joinDone chan struct{}
+}
+
+func newApp(m *Manager, d *desk) *app {
+	a := &app{party: &party{name: "PC"}, m: m, d: d, joinDone: make(chan struct{})}
+	a.on = func(name string, data any) {
+		if name == "support.ended" && !a.hung {
+			a.amu.Lock()
+			a.mic = false
+			a.amu.Unlock()
+			m.Left(a, a.id)
+		}
+	}
+	d.onOpen = a.open
+	return a
+}
+
+func (a *app) open(ticket string) {
+	defer close(a.joinDone)
+	j, err := a.m.Join(a, ticket)
+	a.amu.Lock()
+	defer a.amu.Unlock()
+	a.joinErr = err
+	if err != nil {
+		return
+	}
+	a.id = j.CallID
+	if slices.Contains(j.Media, PCMic) {
+		a.mic, a.unshown = true, !a.d.visible()
+	}
+}
+
+func (a *app) micOpen() bool { a.amu.Lock(); defer a.amu.Unlock(); return a.mic }
+
+type record struct {
+	mu  sync.Mutex
+	all []string
+}
+
+func (r *record) add(_ Party, action, result, detail string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.all = append(r.all, action+" "+result+" "+detail)
+}
+
+func (r *record) has(s string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return slices.Contains(r.all, s)
+}
+
+func setup(t *testing.T, tweak func(*Options)) (*Manager, *desk, *party, *record) {
+	t.Helper()
+	d, rec := newDesk(), &record{}
+	o := Options{Helper: func() Caller { return d }, Record: rec.add,
+		JoinTimeout: time.Second, ConnectTimeout: time.Second, LeaveTimeout: 50 * time.Millisecond, Cooldown: time.Hour}
+	if tweak != nil {
+		tweak(&o)
+	}
+	m := New(o)
+	d.prompting = m.Prompting
+	t.Cleanup(func() { m.Stop() })
+	return m, d, &party{name: "Telefon"}, rec
+}
+
+func eventually(t *testing.T, what string, ok func() bool) {
+	t.Helper()
+	for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(2 * time.Millisecond) {
+		if ok() {
+			return
+		}
+	}
+	t.Fatalf("olmadı: %s", what)
+}
+
+const both = "v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4 0.0.0.0\r\na=mid:0\r\na=sendrecv\r\n"
+
+func with(dir string) string { return strings.Replace(both, "sendrecv", dir, 1) }
+
+// establish görüşmeyi etkin duruma getirir.
+func establish(t *testing.T, m *Manager, d *desk, phone *party, media ...Medium) (*app, string) {
+	t.Helper()
+	a := newApp(m, d)
+	id, err := m.Request(phone, "c1", media)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.answer <- "yes"
+	<-a.joinDone
+	if a.joinErr != nil {
+		t.Fatal(a.joinErr)
+	}
+	if err := m.Connected(a, id); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "etkin", func() bool { return phone.has("support.state:active") })
+	return a, id
+}
+
+func TestCall(t *testing.T) {
+	m, d, phone, rec := setup(t, nil)
+	a, id := establish(t, m, d, phone, PCMic, AdminMic)
+	if a.unshown || !a.micOpen() || d.leaked {
+		t.Fatalf("gösterge önce açılmalı: %+v leaked=%v", a.unshown, d.leaked)
+	}
+	if m.Prompting() {
+		t.Fatal("soru kapandı")
+	}
+	if err := m.Answer(phone, id, both); !errors.Is(err, ErrNoCall) {
+		t.Fatalf("tekliften önce cevap: %v", err)
+	}
+	if err := m.Offer(a, id, both); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Answer(phone, id, both); err != nil {
+		t.Fatal(err)
+	}
+	if !phone.has("support.offer:") || !a.has("support.answer:") {
+		t.Fatal("sinyal iletilmedi")
+	}
+	if _, err := m.Request(&party{name: "Öteki"}, "c2", []Medium{PCMic}); !errors.Is(err, ErrBusy) {
+		t.Fatalf("ikinci görüşme: %v", err)
+	}
+	if err := m.End(phone, id, ""); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "bitti", func() bool { return !m.Active() })
+	if a.micOpen() || d.visible() || !phone.has("support.ended:admin_ended") {
+		t.Fatal("kapanmadı")
+	}
+	if !rec.has("support.accept allowed pcMic,adminMic") || !rec.has("support.end allowed admin_ended") {
+		t.Fatalf("günlük: %v", rec.all)
+	}
+}
+
+func TestNotAccepted(t *testing.T) {
+	for _, reason := range []string{"no", "timeout", "locked"} {
+		t.Run(reason, func(t *testing.T) {
+			m, d, phone, _ := setup(t, nil)
+			newApp(m, d)
+			if _, err := m.Request(phone, "c1", []Medium{PCMic}); err != nil {
+				t.Fatal(err)
+			}
+			d.answer <- reason
+			eventually(t, "bitti", func() bool { return !m.Active() })
+			want := map[string]string{"no": ReasonRejected, "timeout": ReasonTimeout, "locked": ReasonLocked}[reason]
+			if !phone.has("support.ended:" + want) {
+				t.Fatalf("olaylar: %v", phone.events)
+			}
+			if d.called("support.indicator") || d.called("support.open") {
+				t.Fatal("kabul edilmeden uygulama açılmamalı")
+			}
+			_, err := m.Request(phone, "c1", []Medium{PCMic})
+			var wait *CooldownError
+			if got := errors.As(err, &wait); got != (reason != "locked") {
+				t.Fatalf("bekleme: %v", err)
+			}
+		})
+	}
+}
+
+// Gösterge olmadan mikrofonun açılabildiği hiçbir yol yok: göstergenin açılamadığı ya da
+// kaybolduğu her durumda görüşme biter ve mikrofon kapanır.
+func TestNoMicrophoneWithoutIndicator(t *testing.T) {
+	t.Run("gösterge açılamıyor", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		a := newApp(m, d)
+		d.indicatorErr = errors.New("pencere açılamadı")
+		id, _ := m.Request(phone, "c1", []Medium{PCMic})
+		d.answer <- "yes"
+		eventually(t, "bitti", func() bool { return !m.Active() })
+		if d.called("support.open") || a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorFailed) {
+			t.Fatalf("mikrofon açılmamalı: %v", d.calls)
+		}
+		if err := m.Offer(a, id, both); !errors.Is(err, ErrNoCall) {
+			t.Fatalf("biten görüşme: %v", err)
+		}
+	})
+	t.Run("soru açılamıyor", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		a := newApp(m, d)
+		_, _ = m.Request(phone, "c1", []Medium{PCMic})
+		close(d.dead)
+		eventually(t, "bitti", func() bool { return !m.Active() })
+		if a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorFailed) {
+			t.Fatal("mikrofon açılmamalı")
+		}
+	})
+	for _, reason := range []string{ReasonIndicatorLost, ReasonUserEnded, ReasonLocked} {
+		t.Run(reason, func(t *testing.T) {
+			m, d, phone, _ := setup(t, nil)
+			a, _ := establish(t, m, d, phone, PCMic)
+			d.lost <- reason
+			eventually(t, "bitti", func() bool { return !m.Active() })
+			if a.micOpen() || !a.has("support.ended:"+reason) || !phone.has("support.ended:"+reason) {
+				t.Fatal("mikrofon kapanmalı")
+			}
+		})
+	}
+	t.Run("yardımcı kapandı", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		a, _ := establish(t, m, d, phone, PCMic)
+		close(d.dead)
+		eventually(t, "bitti", func() bool { return !m.Active() })
+		if a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorLost) {
+			t.Fatal("mikrofon kapanmalı")
+		}
+	})
+	t.Run("bilet tahmin edilemez ve bir kez geçer", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		stranger := &party{name: "Yabancı"}
+		if _, err := m.Join(stranger, ""); !errors.Is(err, ErrNoCall) {
+			t.Fatal(err)
+		}
+		_, _ = m.Request(phone, "c1", []Medium{PCMic})
+		if _, err := m.Join(stranger, ""); !errors.Is(err, ErrNoCall) {
+			t.Fatal(err)
+		}
+		a := newApp(m, d)
+		d.answer <- "yes"
+		<-a.joinDone
+		if _, err := m.Join(stranger, d.ticket); !errors.Is(err, ErrNoCall) {
+			t.Fatal("bilet ikinci kez geçti")
+		}
+	})
+	t.Run("kapanmayan uygulama", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		a, id := establish(t, m, d, phone, PCMic)
+		a.hung = true
+		shownAtKill := make(chan bool, 1)
+		d.onKill = func() {
+			shownAtKill <- d.visible()
+			m.ConnClosed(a) // süreç kapandı
+		}
+		_ = m.End(phone, id, "")
+		if !<-shownAtKill {
+			t.Fatal("mikrofon kapanmadan gösterge kalkmamalı")
+		}
+		eventually(t, "bitti", func() bool { return !m.Active() && !d.visible() })
+	})
+}
+
+func TestCancelWhileAsking(t *testing.T) {
+	m, d, phone, _ := setup(t, nil)
+	id, _ := m.Request(phone, "c1", []Medium{PCMic})
+	eventually(t, "soru", func() bool { return d.called("support.confirm") })
+	if !m.Prompting() {
+		t.Fatal("soru açık")
+	}
+	m.ConnClosed(phone)
+	eventually(t, "bitti", func() bool { return !m.Active() })
+	if m.Prompting() || d.called("support.indicator") {
+		t.Fatal("vazgeçilen istek sürmemeli")
+	}
+	if err := m.End(phone, id, ""); !errors.Is(err, ErrNoCall) {
+		t.Fatal(err)
+	}
+	if _, err := m.Request(phone, "c1", []Medium{PCMic}); err != nil {
+		t.Fatalf("vazgeçen beklemez: %v", err)
+	}
+	m.ConnClosed(phone)
+}
+
+func TestCloseMedium(t *testing.T) {
+	m, d, phone, _ := setup(t, nil)
+	a, id := establish(t, m, d, phone, PCMic, AdminMic)
+	if err := m.Close(phone, id, PCMic); err != nil {
+		t.Fatal(err)
+	}
+	if !a.has("support.media:") || !phone.has("support.media:") {
+		t.Fatal("bildirilmedi")
+	}
+	d.mu.Lock()
+	media := slices.Clone(d.media)
+	d.mu.Unlock()
+	if !slices.Equal(media, []string{"adminMic"}) {
+		t.Fatalf("gösterge: %v", media)
+	}
+	if err := m.Offer(a, id, both); !errors.Is(err, ErrMediaNotAllowed) {
+		t.Fatalf("kapatılan ortam yeniden açılamaz: %v", err)
+	}
+	if err := m.Close(a, id, AdminMic); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "son ortamla biter", func() bool { return phone.has("support.ended:user_ended") && !m.Active() })
+}
+
+func TestFailures(t *testing.T) {
+	t.Run("uygulama yok", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		d.openErr = errors.New("dosya yok")
+		_, _ = m.Request(phone, "c1", []Medium{AdminMic})
+		d.answer <- "yes"
+		eventually(t, "bitti", func() bool { return phone.has("support.ended:no_app") && !m.Active() && !d.visible() })
+	})
+	t.Run("uygulama katılmıyor", func(t *testing.T) {
+		m, d, phone, _ := setup(t, func(o *Options) { o.JoinTimeout = 50 * time.Millisecond })
+		_, _ = m.Request(phone, "c1", []Medium{AdminMic})
+		d.answer <- "yes"
+		eventually(t, "bitti", func() bool { return phone.has("support.ended:no_app") && !m.Active() })
+	})
+	t.Run("bağlanamıyor", func(t *testing.T) {
+		m, d, phone, _ := setup(t, func(o *Options) { o.ConnectTimeout = 50 * time.Millisecond })
+		newApp(m, d)
+		_, _ = m.Request(phone, "c1", []Medium{AdminMic})
+		d.answer <- "yes"
+		eventually(t, "bitti", func() bool { return phone.has("support.ended:connect_failed") && !m.Active() })
+	})
+	t.Run("uygulama kapandı", func(t *testing.T) {
+		m, d, phone, _ := setup(t, nil)
+		a, _ := establish(t, m, d, phone, PCMic)
+		m.ConnClosed(a)
+		eventually(t, "bitti", func() bool { return phone.has("support.ended:app_closed") && !m.Active() })
+	})
+	t.Run("oturum yok", func(t *testing.T) {
+		m, _, phone, _ := setup(t, func(o *Options) { o.Helper = func() Caller { return nil } })
+		if _, err := m.Request(phone, "c1", []Medium{PCMic}); !errors.Is(err, ErrNoSession) {
+			t.Fatal(err)
+		}
+	})
+}
+
+func TestCheckSDP(t *testing.T) {
+	video := both + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\nc=IN IP4 0.0.0.0\r\na=mid:1\r\na=recvonly\r\n"
+	for _, c := range []struct {
+		name  string
+		sdp   string
+		pc    bool
+		media []Medium
+		want  error
+	}{
+		{"iki yön", both, true, []Medium{PCMic, AdminMic}, nil},
+		{"yalnız al", with("sendonly"), true, []Medium{PCMic}, nil},
+		{"yalnız al, cevap", with("recvonly"), false, []Medium{PCMic}, nil},
+		{"yalnız gönder", with("recvonly"), true, []Medium{AdminMic}, nil},
+		{"mikrofon izinsiz", both, true, []Medium{AdminMic}, ErrMediaNotAllowed},
+		{"yönetici sesi izinsiz", both, false, []Medium{PCMic}, ErrMediaNotAllowed},
+		{"yön yazılmamış", strings.Replace(both, "a=sendrecv\r\n", "", 1), true, []Medium{PCMic}, ErrMediaNotAllowed},
+		{"etkisiz", with("inactive"), true, []Medium{PCMic}, nil},
+		{"görüntü", video, true, []Medium{PCMic, AdminMic}, ErrMediaNotAllowed},
+		{"bozuk", "x", true, []Medium{PCMic}, ErrBadSDP},
+		{"boş", "", true, []Medium{PCMic}, ErrBadSDP},
+		{"büyük", both + strings.Repeat("a=x\r\n", maxSDP), true, []Medium{PCMic, AdminMic}, ErrBadSDP},
+	} {
+		if err := checkSDP(c.sdp, c.pc, c.media); !errors.Is(err, c.want) {
+			t.Errorf("%s: %v", c.name, err)
+		}
+	}
+}
+
+func TestParseMedia(t *testing.T) {
+	got, err := ParseMedia([]string{"adminMic", "pcMic"})
+	if err != nil || !slices.Equal(got, []Medium{PCMic, AdminMic}) {
+		t.Fatalf("%v %v", got, err)
+	}
+	for _, bad := range [][]string{nil, {"x"}, {"pcMic", "x"}, {"pcMic", "pcMic"}} {
+		if _, err := ParseMedia(bad); err == nil {
+			t.Errorf("%v geçti", bad)
+		}
+	}
+}

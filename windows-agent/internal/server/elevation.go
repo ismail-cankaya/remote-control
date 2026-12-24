@@ -45,11 +45,14 @@ var remotePolicy = authz.Policy{}.
 		"fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete",
 		"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop",
 		"gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop",
-	)
+		"support.answer", "support.close", "support.end",
+	).
+	Add(authz.Admin, "support.request")
 
 // localPolicy, yerel yönetim kanalının listesidir. Paired: anahtar dosyasını okuyabilen uygulama.
 var localPolicy = authz.Policy{}.
 	Add(authz.Paired, elevationMethods...).
+	Add(authz.Paired, supportLocal...).
 	Add(authz.Paired, "admin.pairing.cancel", "admin.pairing.decide", "admin.settings.get", "admin.devices.list",
 		"admin.power.cancel", "admin.automations.list", "admin.automations.history").
 	Add(authz.Admin, "admin.pairing.start", "admin.settings.set", "admin.devices.revoke",
@@ -197,7 +200,9 @@ func (c *conn) Touch() {
 }
 
 // prompting: bilgisayarda onay sorusu açık; uzaktan tuş ve tıklama iletilmez.
-func (s *ControlServer) prompting() bool { return s.d.Authz != nil && s.d.Authz.Prompting() }
+func (s *ControlServer) prompting() bool {
+	return s.d.Authz != nil && s.d.Authz.Prompting() || s.d.Support != nil && s.d.Support.Prompting()
+}
 
 // elevationChanged, yetki açılınca ya da kapanınca yayını uydurur ve sahibine bildirir.
 func (s *ControlServer) elevationChanged(id string, st authz.Status, reason string) {

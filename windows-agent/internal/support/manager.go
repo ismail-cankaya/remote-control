@@ -1,0 +1,608 @@
+package support
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+var (
+	ErrBusy            = errors.New("support: başka bir görüşme sürüyor")
+	ErrNoSession       = errors.New("support: kullanıcı oturumu yok")
+	ErrNoCall          = errors.New("support: görüşme yok")
+	ErrBadSDP          = errors.New("support: SDP geçersiz")
+	ErrMediaNotAllowed = errors.New("support: kabul edilmeyen ortam")
+)
+
+// CooldownError: az önce kabul edilmeyen kumanda yeniden sormadan beklemelidir.
+type CooldownError struct{ RetryAfter time.Duration }
+
+func (e *CooldownError) Error() string { return "support: yeni istek için beklenmeli" }
+
+// Görüşmenin bitiş nedenleri (`support.ended`).
+const (
+	ReasonRejected        = "rejected"         // bilgisayarda reddedildi
+	ReasonTimeout         = "timeout"          // 60 saniyede yanıt verilmedi
+	ReasonLocked          = "locked"           // ekran kilitli ya da kilitlendi
+	ReasonUserEnded       = "user_ended"       // bilgisayardaki kişi bitirdi
+	ReasonAdminEnded      = "admin_ended"      // yönetici bitirdi
+	ReasonIndicatorFailed = "indicator_failed" // gösterge ya da soru açılamadı
+	ReasonIndicatorLost   = "indicator_lost"   // gösterge kapandı
+	ReasonNoApp           = "no_app"           // masaüstü uygulaması açılmadı
+	ReasonAppClosed       = "app_closed"       // masaüstü uygulaması kapandı
+	ReasonMediaFailed     = "media_failed"     // mikrofon açılamadı
+	ReasonConnectFailed   = "connect_failed"   // iki uygulama birbirine bağlanamadı
+	ReasonConnection      = "connection"       // yöneticinin bağlantısı koptu
+	ReasonAdminRequired   = "admin_required"   // sıkı modda Yönetici Modu bitti
+	ReasonStopped         = "stopped"          // servis duruyor
+)
+
+// Görüşmenin durumları (`support.state`).
+const (
+	StateAsking     = "asking"
+	StateOpening    = "opening" // kabul edildi; gösterge ve uygulama açılıyor
+	StateConnecting = "connecting"
+	StateActive     = "active"
+)
+
+// Caller oturum yardımcısıdır.
+type Caller interface {
+	Call(ctx context.Context, method string, params any) (json.RawMessage, error)
+}
+
+// Party görüşmenin bir ucudur: kumandanın bağlantısı ya da masaüstü uygulamasınınki.
+type Party interface {
+	Name() string
+	SendEvent(name string, data any)
+}
+
+// Options, yöneticinin bağımlılıklarıdır.
+type Options struct {
+	// Helper konsol oturumunun yardımcısıdır; oturum yoksa nil döner.
+	Helper func() Caller
+	// Prompt, kabul sorusu açıkken uzaktan girişi keser; dönen işlev yeniden açar.
+	Prompt func() (release func())
+	// Record denetim günlüğüne yazar.
+	Record func(p Party, action, result, detail string)
+	Log    *slog.Logger
+
+	// Süreler; 0 → varsayılan.
+	AskTimeout, JoinTimeout, ConnectTimeout, LeaveTimeout, Cooldown time.Duration
+}
+
+// Manager aynı anda tek görüşmeyi yönetir.
+type Manager struct {
+	o         Options
+	prompting atomic.Int32
+
+	mu     sync.Mutex
+	cur    *call
+	denied map[string]time.Time // kumandanın kimliği → yeniden sorabileceği an
+}
+
+type call struct {
+	id, ticket, client string
+	owner              Party
+	h                  Caller
+	ctx                context.Context
+	end                context.CancelCauseFunc
+	strip              sync.Mutex // gösterge çağrıları sırayla gider; kapatma en sondadır
+
+	// Manager.mu altında:
+	state     string
+	media     []Medium
+	peer      Party
+	offered   bool
+	ended     bool
+	joined    chan struct{}
+	connected chan struct{}
+	left      chan struct{}
+}
+
+type endReason string
+
+func (r endReason) Error() string { return string(r) }
+
+// New yöneticiyi kurar.
+func New(o Options) *Manager {
+	def := func(d *time.Duration, v time.Duration) {
+		if *d <= 0 {
+			*d = v
+		}
+	}
+	def(&o.AskTimeout, 60*time.Second)
+	def(&o.JoinTimeout, 30*time.Second)
+	def(&o.ConnectTimeout, 25*time.Second)
+	def(&o.LeaveTimeout, 5*time.Second)
+	def(&o.Cooldown, 30*time.Second)
+	if o.Prompt == nil {
+		o.Prompt = func() func() { return func() {} }
+	}
+	if o.Record == nil {
+		o.Record = func(Party, string, string, string) {}
+	}
+	if o.Log == nil {
+		o.Log = slog.New(slog.NewTextHandler(io.Discard, nil))
+	}
+	return &Manager{o: o, denied: map[string]time.Time{}}
+}
+
+// Active, görüşme isteğinin ya da görüşmenin sürdüğüdür.
+func (m *Manager) Active() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.cur != nil
+}
+
+// Prompting: kabul sorusu açık; uzaktan giriş iletilmemeli.
+func (m *Manager) Prompting() bool { return m.prompting.Load() > 0 }
+
+// Request yeni görüşme ister; soru arka planda sorulur, sonucu olayla bildirilir.
+func (m *Manager) Request(owner Party, client string, media []Medium) (id string, err error) {
+	h := m.o.Helper()
+	if h == nil {
+		return "", ErrNoSession
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.cur != nil {
+		return "", ErrBusy
+	}
+	if left := time.Until(m.denied[client]); left > 0 {
+		return "", &CooldownError{left}
+	}
+	delete(m.denied, client)
+	ctx, end := context.WithCancelCause(context.Background())
+	c := &call{id: rand.Text(), ticket: rand.Text(), client: client, owner: owner, h: h, ctx: ctx, end: end,
+		state: StateAsking, media: slices.Clone(media),
+		joined: make(chan struct{}), connected: make(chan struct{}), left: make(chan struct{})}
+	m.cur = c
+	go m.run(c)
+	return c.id, nil
+}
+
+func (m *Manager) run(c *call) {
+	reason, shown := m.flow(c)
+	m.finish(c, reason, shown)
+}
+
+// flow görüşmenin sırasıdır: soru, gösterge, uygulama, bağlantı. Mikrofon ancak uygulama biletle
+// katılınca açılır; bilet de ancak gösterge açıldıktan sonra verilir.
+func (m *Manager) flow(c *call) (reason string, shown bool) {
+	if r := m.ask(c); r != "" {
+		return r, false
+	}
+	m.o.Record(c.owner, "support.accept", "allowed", mediaText(c.media))
+	m.setState(c, StateOpening)
+	if err := m.indicate(c.ctx, c, true); err != nil {
+		if r := causeOf(c); r != "" {
+			return r, true
+		}
+		m.o.Log.Error("görüşme göstergesi açılamadı", "err", err)
+		return ReasonIndicatorFailed, true
+	}
+	go m.watch(c)
+	m.notice(c, true)
+	octx, cancel := context.WithTimeout(c.ctx, m.o.JoinTimeout)
+	defer cancel()
+	if _, err := c.h.Call(octx, "support.open", map[string]string{"ticket": c.ticket}); err != nil && c.ctx.Err() == nil {
+		m.o.Log.Error("masaüstü uygulaması görüşme için açılamadı", "err", err)
+		return ReasonNoApp, true
+	}
+	if r := wait(c, c.joined, m.o.JoinTimeout, ReasonNoApp); r != "" {
+		return r, true
+	}
+	m.setState(c, StateConnecting)
+	if r := wait(c, c.connected, m.o.ConnectTimeout, ReasonConnectFailed); r != "" {
+		return r, true
+	}
+	m.setState(c, StateActive)
+	m.o.Log.Info("görüşme başladı", "by", c.owner.Name(), "media", c.media)
+	<-c.ctx.Done()
+	return causeOf(c), true
+}
+
+// causeOf bitirilmişse nedenini verir.
+func causeOf(c *call) string {
+	var r endReason
+	if errors.As(context.Cause(c.ctx), &r) {
+		return string(r)
+	}
+	return ""
+}
+
+func wait(c *call, ch <-chan struct{}, limit time.Duration, late string) string {
+	t := time.NewTimer(limit)
+	defer t.Stop()
+	select {
+	case <-ch:
+		return causeOf(c)
+	case <-c.ctx.Done():
+		return causeOf(c)
+	case <-t.C:
+		return late
+	}
+}
+
+// ask bilgisayarda kabul sorar. Soru gerçekten kapanana dek uzaktan giriş kesiktir: yönetici
+// kendi isteğini kendisi kabul edemesin.
+func (m *Manager) ask(c *call) string {
+	m.prompting.Add(1)
+	release := m.o.Prompt()
+	defer func() { release(); m.prompting.Add(-1) }()
+	m.o.Log.Info("görüşme isteği soruluyor", "by", c.owner.Name(), "media", c.media)
+
+	type answer struct {
+		Approved bool   `json:"approved"`
+		Reason   string `json:"reason"`
+	}
+	var ans answer
+	done := make(chan error, 1)
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), m.o.AskTimeout+3*time.Second)
+		defer cancel()
+		raw, err := c.h.Call(ctx, "support.confirm", map[string]any{
+			"name": c.owner.Name(), "media": c.media, "timeoutMs": m.o.AskTimeout.Milliseconds()})
+		if err == nil {
+			err = json.Unmarshal(raw, &ans)
+		}
+		done <- err
+	}()
+	var err error
+	select {
+	case err = <-done:
+	case <-c.ctx.Done():
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		_, _ = c.h.Call(ctx, "support.dismiss", nil)
+		cancel()
+		<-done
+	}
+	if r := causeOf(c); r != "" {
+		return r
+	}
+	switch {
+	case err != nil:
+		m.o.Log.Error("görüşme sorusu gösterilemedi", "err", err)
+		return ReasonIndicatorFailed
+	case ans.Approved:
+		return ""
+	case ans.Reason == ReasonTimeout, ans.Reason == ReasonLocked:
+		return ans.Reason
+	}
+	return ReasonRejected
+}
+
+func (m *Manager) indicate(ctx context.Context, c *call, on bool) error {
+	c.strip.Lock()
+	defer c.strip.Unlock()
+	m.mu.Lock()
+	media, ended := slices.Clone(c.media), c.ended
+	m.mu.Unlock()
+	if on && ended {
+		return nil // biten görüşmenin göstergesi yeniden açılmasın
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	_, err := c.h.Call(ctx, "support.indicator", map[string]any{"active": on, "name": c.owner.Name(), "media": media})
+	return err
+}
+
+func (m *Manager) notice(c *call, started bool) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := c.h.Call(ctx, "support.notify", map[string]any{"name": c.owner.Name(), "started": started}); err != nil {
+		m.o.Log.Warn("görüşme bildirimi gösterilemedi", "err", err)
+	}
+}
+
+// watch göstergenin açık kaldığını izler. Yardımcı yanıt vermezse gösterge kapanmış sayılır.
+func (m *Manager) watch(c *call) {
+	for c.ctx.Err() == nil {
+		ctx, cancel := context.WithTimeout(c.ctx, 15*time.Second)
+		raw, err := c.h.Call(ctx, "support.watch", nil)
+		cancel()
+		var res struct {
+			Reason string `json:"reason"`
+		}
+		if err == nil {
+			err = json.Unmarshal(raw, &res)
+		}
+		if err != nil {
+			res.Reason = ReasonIndicatorLost
+		}
+		if res.Reason != "" {
+			c.end(endReason(res.Reason))
+			return
+		}
+	}
+}
+
+// finish görüşmeyi kapatır. Gösterge, masaüstü uygulaması mikrofonu bıraktığını bildirene ya da
+// bağlantısı kopana dek açık kalır; yanıt vermeyen uygulama kapatılır.
+func (m *Manager) finish(c *call, reason string, shown bool) {
+	c.end(endReason(reason))
+	m.mu.Lock()
+	c.ended = true
+	peer := c.peer
+	if reason == ReasonRejected || reason == ReasonTimeout {
+		m.denied[c.client] = time.Now().Add(m.o.Cooldown)
+	}
+	m.mu.Unlock()
+	data := map[string]string{"callId": c.id, "reason": reason}
+	if peer != nil {
+		peer.SendEvent("support.ended", data)
+	}
+	c.owner.SendEvent("support.ended", data)
+	if peer != nil && !leftIn(c, m.o.LeaveTimeout) {
+		m.o.Log.Error("masaüstü uygulaması görüşmeyi kapatmadı; uygulama kapatılıyor")
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if _, err := c.h.Call(ctx, "support.kill", nil); err != nil {
+			m.o.Log.Error("masaüstü uygulaması kapatılamadı", "err", err)
+		}
+		cancel()
+		<-c.left // süreç bitince bağlantısı kopar; o zamana dek gösterge açık kalır
+	}
+	if shown {
+		if err := m.indicate(context.Background(), c, false); err != nil {
+			m.o.Log.Warn("görüşme göstergesi kapatılamadı", "err", err)
+		}
+		m.notice(c, false)
+	}
+	result := "allowed"
+	switch reason {
+	case ReasonRejected, ReasonTimeout, ReasonLocked:
+		if !shown {
+			result = "denied"
+		}
+	case ReasonUserEnded, ReasonAdminEnded:
+	default:
+		result = "failed"
+	}
+	m.o.Record(c.owner, "support.end", result, reason)
+	m.o.Log.Info("görüşme bitti", "by", c.owner.Name(), "reason", reason)
+	m.mu.Lock()
+	m.cur = nil
+	m.mu.Unlock()
+}
+
+func leftIn(c *call, d time.Duration) bool {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-c.left:
+		return true
+	case <-t.C:
+		return false
+	}
+}
+
+func (m *Manager) setState(c *call, s string) {
+	m.mu.Lock()
+	c.state = s
+	data := map[string]any{"callId": c.id, "state": s, "media": slices.Clone(c.media)}
+	peer, ended := c.peer, c.ctx.Err() != nil
+	m.mu.Unlock()
+	if ended {
+		return
+	}
+	c.owner.SendEvent("support.state", data)
+	if peer != nil {
+		peer.SendEvent("support.state", data)
+	}
+}
+
+// of, p'nin tarafı olduğu süren görüşmeyi verir; m.mu altında çağrılır.
+func (m *Manager) of(p Party, id string) (*call, error) {
+	c := m.cur
+	if c == nil || c.id != id || c.ended || p == nil || p != c.owner && p != c.peer {
+		return nil, ErrNoCall
+	}
+	return c, nil
+}
+
+// Joined, biletle katılan masaüstü uygulamasına verilen bilgidir.
+type Joined struct {
+	CallID string   `json:"callId"`
+	Name   string   `json:"name"`
+	Media  []Medium `json:"media"`
+}
+
+// Join masaüstü uygulamasını görüşmeye bağlar. Bilet tek kullanımlıktır ve gösterge açıldıktan
+// sonra yalnız konsol oturumundaki uygulamaya verilir.
+func (m *Manager) Join(p Party, ticket string) (Joined, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c := m.cur
+	if c == nil || c.ended || c.state != StateOpening || c.peer != nil || c.ctx.Err() != nil ||
+		subtle.ConstantTimeCompare([]byte(ticket), []byte(c.ticket)) != 1 {
+		return Joined{}, ErrNoCall
+	}
+	c.peer = p
+	close(c.joined)
+	return Joined{CallID: c.id, Name: c.owner.Name(), Media: slices.Clone(c.media)}, nil
+}
+
+// Offer masaüstü uygulamasının teklifini kumandaya iletir.
+func (m *Manager) Offer(p Party, id, sdp string) error {
+	m.mu.Lock()
+	c, err := m.of(p, id)
+	if err == nil && p != c.peer {
+		err = ErrNoCall
+	}
+	if err == nil {
+		if err = checkSDP(sdp, true, c.media); err == nil {
+			c.offered = true
+		}
+	}
+	m.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	c.owner.SendEvent("support.offer", map[string]string{"callId": id, "sdp": sdp})
+	return nil
+}
+
+// Answer kumandanın cevabını masaüstü uygulamasına iletir.
+func (m *Manager) Answer(p Party, id, sdp string) error {
+	m.mu.Lock()
+	c, err := m.of(p, id)
+	if err == nil && (p != c.owner || !c.offered) {
+		err = ErrNoCall
+	}
+	var peer Party
+	if err == nil {
+		if err = checkSDP(sdp, false, c.media); err == nil {
+			c.offered = false
+			peer = c.peer
+		}
+	}
+	m.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	peer.SendEvent("support.answer", map[string]string{"callId": id, "sdp": sdp})
+	return nil
+}
+
+// Connected: masaüstü uygulaması karşıya bağlandı.
+func (m *Manager) Connected(p Party, id string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c, err := m.of(p, id)
+	if err != nil {
+		return err
+	}
+	if p != c.peer {
+		return ErrNoCall
+	}
+	select {
+	case <-c.connected:
+	default:
+		close(c.connected)
+	}
+	return nil
+}
+
+// Close bir ortamı kapatır; iki taraf da kapatabilir. Son ortam kapanınca görüşme biter.
+func (m *Manager) Close(p Party, id string, md Medium) error {
+	m.mu.Lock()
+	c, err := m.of(p, id)
+	if err != nil {
+		m.mu.Unlock()
+		return err
+	}
+	i := slices.Index(c.media, md)
+	if i < 0 {
+		m.mu.Unlock()
+		return nil // zaten kapalı
+	}
+	if len(c.media) == 1 {
+		m.mu.Unlock()
+		return m.End(p, id, "")
+	}
+	c.media = slices.Delete(slices.Clone(c.media), i, i+1)
+	data := map[string]any{"callId": id, "media": slices.Clone(c.media)}
+	owner, peer, asking := c.owner, c.peer, c.state == StateAsking
+	m.mu.Unlock()
+	if peer != nil {
+		peer.SendEvent("support.media", data) // önce mikrofon kapansın, sonra gösterge değişsin
+	}
+	owner.SendEvent("support.media", data)
+	m.o.Record(owner, "support.close", "allowed", string(md))
+	if !asking {
+		if err := m.indicate(c.ctx, c, true); err != nil {
+			c.end(endReason(ReasonIndicatorLost))
+		}
+	}
+	return nil
+}
+
+// End görüşmeyi bitirir. reason yalnız masaüstü uygulamasının bildirdiği hatadır; boşsa bitiren
+// taraftan çıkarılır.
+func (m *Manager) End(p Party, id, reason string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c, err := m.of(p, id)
+	if err != nil {
+		return err
+	}
+	switch {
+	case p == c.owner:
+		reason = ReasonAdminEnded
+	case reason != ReasonMediaFailed && reason != ReasonConnectFailed:
+		reason = ReasonUserEnded
+	}
+	c.end(endReason(reason))
+	return nil
+}
+
+// Left: masaüstü uygulaması mikrofonu kapattı ve görüşmeden çıktı.
+func (m *Manager) Left(p Party, id string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if c := m.cur; c != nil && c.id == id && c.peer != nil && c.peer == p {
+		c.leave()
+	}
+}
+
+// leave, Manager.mu altında çağrılır.
+func (c *call) leave() {
+	select {
+	case <-c.left:
+	default:
+		close(c.left)
+	}
+	c.end(endReason(ReasonAppClosed)) // zaten bitmişse etkisiz
+}
+
+// ConnClosed kopan bağlantının görüşmesini bitirir.
+func (m *Manager) ConnClosed(p Party) { m.Revoke(p, ReasonConnection) }
+
+// Revoke p'nin tarafı olduğu görüşmeyi reason ile bitirir.
+func (m *Manager) Revoke(p Party, reason string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c := m.cur
+	if c == nil || p == nil {
+		return
+	}
+	switch p {
+	case c.owner:
+		c.end(endReason(reason))
+	case c.peer:
+		c.leave()
+	}
+}
+
+// Stop süren görüşmeyi bitirir ve kapanmasını kısa süre bekler (servis duruyor).
+func (m *Manager) Stop() {
+	m.mu.Lock()
+	c := m.cur
+	m.mu.Unlock()
+	if c == nil {
+		return
+	}
+	c.end(endReason(ReasonStopped))
+	for deadline := time.Now().Add(3 * time.Second); m.Active() && time.Now().Before(deadline); {
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func mediaText(media []Medium) string {
+	s := ""
+	for i, md := range media {
+		if i > 0 {
+			s += ","
+		}
+		s += string(md)
+	}
+	return s
+}

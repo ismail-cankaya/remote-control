@@ -39,6 +39,7 @@ import (
 	"remotecontrol/windows-agent/internal/server"
 	"remotecontrol/windows-agent/internal/session"
 	"remotecontrol/windows-agent/internal/store"
+	"remotecontrol/windows-agent/internal/support"
 	"remotecontrol/windows-agent/internal/sysinfo"
 	"remotecontrol/windows-agent/internal/transfer"
 	"remotecontrol/windows-agent/internal/version"
@@ -185,6 +186,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}()
 	}
 	deps.AllowClipboard = settings.AllowClipboard
+	var calls *support.Manager  // görüşmeler; yalnız yardımcıyla
 	var screens *screen.Manager // aşağıda kurulur; onay sorusunu o sorar
 	az, data, closeDB := openAuthz(opt, settings, func(ctx context.Context, viewer string) error {
 		if screens == nil {
@@ -284,6 +286,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				return nil
 			},
 			Allowed: settings.AllowAudio, Log: log,
+			Paused: func() bool { return calls != nil && calls.Active() },
 		})
 		bg.Add(1)
 		go func() { defer bg.Done(); m.Run(runCtx) }()
@@ -291,6 +294,17 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		screens = sm
 		deps.Screen = sm
 		defer sm.StopAll()
+		calls = support.New(support.Options{
+			Helper: func() support.Caller {
+				if h := m.Helper(); h != nil {
+					return h
+				}
+				return nil
+			},
+			Prompt: sm.Prompt, Record: server.SupportRecord(az), Log: log,
+		})
+		deps.Support = calls
+		defer calls.Stop()
 		gm := newGamepadManager(m, log)
 		deps.Gamepad = gm
 		defer gm.StopAll()

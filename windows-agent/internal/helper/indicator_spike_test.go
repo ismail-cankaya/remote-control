@@ -49,3 +49,46 @@ func TestSpikeConfirmTimesOut(t *testing.T) {
 		t.Log("kullanıcı Hayır'a bastı")
 	}
 }
+
+// Gerçek görüşme göstergesi: şerit ve Bitir düğmesi açılır, tıklama algılanır, kapatılan
+// pencere fark edilir, kapatıp hemen açmak çalışır.
+func TestSpikeCallIndicator(t *testing.T) {
+	s := &WindowsSupport{}
+	open := func() {
+		t.Helper()
+		if err := s.CallIndicator(true, "Test Telefonu", []string{"pcMic"}); err != nil {
+			t.Fatal(err)
+		}
+		if !s.CallIndicatorShown() || s.CallEndPressed() {
+			t.Fatal("gösterge ekranda değil")
+		}
+	}
+	open()
+	o := &WindowsOps{}
+	_ = o.ScreenIndicator(true, "Test Telefonu")
+	_ = o.ScreenIndicator(false, "")
+	if !s.CallIndicatorShown() {
+		t.Fatal("ekran göstergesinin kapanması görüşmeyi etkilememeli")
+	}
+	time.Sleep(500 * time.Millisecond)
+	ind.mu.Lock()
+	end := ind.end
+	ind.mu.Unlock()
+	sendIndicator(end, wmLButtonUp)
+	if !s.CallEndPressed() {
+		t.Fatal("Bitir algılanmadı")
+	}
+	for range 20 {
+		_ = s.CallIndicator(false, "", nil)
+		if s.CallIndicatorShown() {
+			t.Fatal("kapanmadı")
+		}
+		open()
+	}
+	sendIndicator(ind.strip(), wmClose) // pencereyi başkası kapattı
+	if s.CallIndicatorShown() {
+		t.Fatal("kapanan gösterge fark edilmedi")
+	}
+	open()
+	_ = s.CallIndicator(false, "", nil)
+}
