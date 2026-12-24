@@ -313,6 +313,9 @@ class BalanceAccount {
     this.now,
     this.shared = false,
     this.child,
+    this.kid = false,
+    this.age = '',
+    this.profile,
   });
   final String sid;
 
@@ -344,8 +347,19 @@ class BalanceAccount {
   /// null: hesap ortak değil ya da 5.6.2 öncesi bilgisayar.
   final BalanceChild? child;
 
+  /// Çocuk profili (5.6.4, ADR-0073); Windows hesabı değildir, [name] çocuğun adıdır.
+  final bool kid;
+
+  /// Profilin yaş aralığı ("5-7"); boş: belirtilmedi.
+  final String age;
+
+  /// Windows hesabının bağlı olduğu profil, boş: yok; null: 5.6.4 öncesi bilgisayar. Bağlıyken
+  /// hesabın kendi sınırları uygulanmaz.
+  final String? profile;
+  bool get hasProfile => profile?.isNotEmpty ?? false;
+
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
-  bool get canAdmin => admin && (!limited || shared);
+  bool get canAdmin => admin && (!limited && !hasProfile || shared);
 
   Iterable<BalanceRule> get allRules => [?hours, ...rules];
   bool get limited => rules.isNotEmpty || hours != null;
@@ -387,6 +401,9 @@ class BalanceAccount {
       now: BalanceNow.fromJson(a['now']),
       shared: a['shared'] == true,
       child: BalanceChild.values.where((c) => c.name == a['child']).firstOrNull,
+      kid: a['kid'] == true,
+      age: a['age'] is String ? a['age'] as String : '',
+      profile: a['profile'] is String ? a['profile'] as String : null,
     ),
     _ => null,
   };
@@ -425,6 +442,14 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
 
   /// Bütün hesaplara ortak tatiller; null: 5.6.3 öncesi bilgisayar, günlere ayrı süre de konmaz.
   final List<BalanceHoliday>? holidays;
+
+  /// Çocuk profilleri; null: 5.6.4 öncesi bilgisayar.
+  List<BalanceAccount>? get kids => any((a) => a.profile != null)
+      ? [
+          for (final a in this)
+            if (a.kid) a,
+        ]
+      : null;
 
   /// null: 5.6.1 öncesi bilgisayar; ortak hesap ve ebeveyn parolası yoktur.
   final BalanceParent? parent;
@@ -509,8 +534,18 @@ abstract interface class BalanceApi {
   /// Ortak hesapta süre yalnız çocuk kullanırken işlesin.
   Future<BalanceList> childOnly(String sid, bool on);
 
-  /// "Şimdi çocuk kullanıyor". Açmak Yönetici Modu istemez.
-  Future<BalanceList> child(String sid, bool on);
+  /// "Şimdi çocuk kullanıyor". Açmak Yönetici Modu istemez; [kid] kullanan çocuktur, null: son
+  /// seçilen. Açıkken başka çocuğa geçmek Yönetici Modu ister.
+  Future<BalanceList> child(String sid, bool on, {String? kid});
+
+  /// Çocuk profili ekler ([sid] null) ya da adını ve yaşını değiştirir.
+  Future<BalanceList> kid(String? sid, String name, String age);
+
+  /// Profili, sınırlarını ve kullanım kaydını siler.
+  Future<BalanceList> removeKid(String sid);
+
+  /// Windows hesabını çocuğa bağlar; boş [kid] ayırır.
+  Future<BalanceList> profile(String sid, String kid);
 
   /// Ebeveyn parolasını koyar, değiştirir, boş [password] ile kaldırır; null: değişmez. Yönetici
   /// Modu istemez: kanıt [current] ya da [account] ile [windowsPassword].
@@ -620,8 +655,19 @@ class BalanceClient implements BalanceApi {
   Future<BalanceList> childOnly(String sid, bool on) =>
       _call('balance.childOnly', {'sid': sid, 'on': on});
   @override
-  Future<BalanceList> child(String sid, bool on) =>
-      _call(on ? 'balance.childOn' : 'balance.childOff', {'sid': sid});
+  Future<BalanceList> child(String sid, bool on, {String? kid}) => _call(
+    on ? 'balance.childOn' : 'balance.childOff',
+    {'sid': sid, 'profile': ?kid},
+  );
+  @override
+  Future<BalanceList> kid(String? sid, String name, String age) =>
+      _call('balance.kidSave', {'sid': ?sid, 'name': name, 'age': age});
+  @override
+  Future<BalanceList> removeKid(String sid) =>
+      _call('balance.kidRemove', {'sid': sid});
+  @override
+  Future<BalanceList> profile(String sid, String kid) =>
+      _call('balance.profile', {'sid': sid, 'profile': kid});
   @override
   Future<BalanceList> password({
     String? password,

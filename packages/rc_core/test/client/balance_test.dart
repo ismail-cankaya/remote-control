@@ -118,6 +118,11 @@ void main() {
     await api.childOnly('S-1', true);
     await api.child('S-1', true);
     await api.child('S-1', false);
+    await api.child('S-1', true, kid: 'child:1');
+    await api.kid(null, 'Ayşe', '5-7');
+    await api.kid('child:1', 'Ayşe', '');
+    await api.profile('S-1', '');
+    await api.removeKid('child:1');
     await api.password(password: 'yeni', current: 'eski');
     await api.password(
       password: '',
@@ -143,6 +148,11 @@ void main() {
       'balance.childOnly {sid: S-1, on: true}',
       'balance.childOn {sid: S-1}',
       'balance.childOff {sid: S-1}',
+      'balance.childOn {sid: S-1, profile: child:1}',
+      'balance.kidSave {name: Ayşe, age: 5-7}',
+      'balance.kidSave {sid: child:1, name: Ayşe, age: }',
+      'balance.profile {sid: S-1, profile: }',
+      'balance.kidRemove {sid: child:1}',
       'balance.password {password: yeni, current: eski}',
       'balance.password {password: , account: baba, windowsPassword: w, resetRemote: true}',
     ]);
@@ -151,6 +161,27 @@ void main() {
       ..add(const RcEvent('elevation.changed', <String, Object?>{}))
       ..add(const RcEvent('balance.changed', <String, Object?>{}));
     await changed;
+  });
+
+  test('çocuk profilleri', () {
+    final list = BalanceList.fromResult({
+      'accounts': [
+        {'sid': 'child:1', 'name': 'Ayşe', 'kid': true, 'age': '5-7'},
+        {'sid': 'S-1', 'name': 'baba', 'admin': true, 'profile': 'child:1'},
+      ],
+    });
+    expect(list.kids!.single.age, '5-7');
+    expect(list.last.hasProfile, isTrue);
+    expect(list.last.canAdmin, isFalse, reason: 'çocuğun sınırları geçer');
+    expect(
+      BalanceList.fromResult({
+        'accounts': [
+          {'sid': 'S-1', 'name': 'baba'},
+        ],
+      }).kids,
+      isNull,
+      reason: 'eski bilgisayar',
+    );
   });
 
   test('ortak hesap ve ebeveyn parolası', () {

@@ -100,16 +100,23 @@ final balanceProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
+/// Süresi işleyen hesap: ekrandaki çocuk profili, yoksa Windows hesabı.
 BalanceAccount? _onScreen(List<BalanceAccount>? accounts) =>
+    accounts?.where((a) => a.current && a.kid).firstOrNull ??
     accounts?.where((a) => a.current).firstOrNull;
 
 /// Ekrandaki hesapta "Şimdi çocuk kullanıyor" varsa hesap; yoksa null.
 BalanceAccount? balanceTrayChild(List<BalanceAccount>? accounts) =>
-    switch (_onScreen(accounts)) {
+    switch (accounts?.where((a) => a.current && !a.kid).firstOrNull) {
       final a? when a.child == BalanceChild.on || a.child == BalanceChild.off =>
         a,
       _ => null,
     };
+
+/// Menüden dokununca sayfa açılır: kapatmak parola ister, birden çok çocukta kim olduğu seçilir.
+bool balanceTrayOpens(List<BalanceAccount>? accounts) =>
+    balanceTrayChild(accounts)?.child == BalanceChild.on ||
+    (accounts?.where((a) => a.kid).length ?? 0) > 1;
 
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
 String? balanceTrayLine(List<BalanceAccount>? accounts) {
@@ -120,7 +127,7 @@ String? balanceTrayLine(List<BalanceAccount>? accounts) {
   final rule = balanceTrayRule(accounts);
   return rule == null
       ? null
-      : balanceTrayText(l10n, rule, accounts!.firstWhere((a) => a.current).day);
+      : balanceTrayText(l10n, rule, _onScreen(accounts)!.day);
 }
 
 /// Bu kural için ek süre istenebilir: bugün uygulanıyor, istek beklemiyor.

@@ -376,8 +376,26 @@ func TestBalanceChildMode(t *testing.T) {
 	if r = resultOf(t, c.call("balance.childOff", sid)); child(r) != "off" {
 		t.Errorf("kapanmadı %v", child(r))
 	}
+	// Kimin kullandığı seçilir; çocuk kullanırken kardeşinin süresine geçmek Yönetici Modu ister.
+	pick := func(name string) map[string]any {
+		for _, a := range resultOf(t, c.call("balance.kidSave", map[string]any{"name": name}))["accounts"].([]any) {
+			if a := a.(map[string]any); a["name"] == name {
+				return map[string]any{"sid": parentSID, "profile": a["sid"]}
+			}
+		}
+		t.Fatalf("%s eklenmedi", name)
+		return nil
+	}
+	ayse, ali := pick("Ayşe"), pick("Ali")
+	c.call("elevation.end", map[string]any{})
+	resultOf(t, c.call("balance.childOn", ayse))
+	if got := reasonOf(t, c.call("balance.childOn", ali)); got != "admin_required" {
+		t.Errorf("kardeşine geçiş: %q", got)
+	}
+	resultOf(t, c.call("elevation.begin", map[string]any{"password": authz.FakePassword}))
+	resultOf(t, c.call("balance.childOn", ali))
 	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
-	for _, want := range []string{`TEST\yonetici: çocuk kullanıyor`, `TEST\yonetici: ebeveyn kullanıyor`, "süre yalnız çocuk kullanırken sayılır"} {
+	for _, want := range []string{`TEST\yonetici: Ali kullanıyor`, `TEST\yonetici: çocuk kullanıyor`, `TEST\yonetici: ebeveyn kullanıyor`, "süre yalnız çocuk kullanırken sayılır"} {
 		if !strings.Contains(log, want) {
 			t.Errorf("günlükte %q yok: %s", want, log)
 		}

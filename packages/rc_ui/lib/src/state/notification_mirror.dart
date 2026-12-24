@@ -441,8 +441,9 @@ class NotificationMirror extends Notifier<void> {
 
   /// Menüdeki "Şimdi çocuk kullanıyor". Kapatmayı kabuk yapar: parola ister.
   Future<void> _childOn(DesktopTray tray) async {
-    final account = balanceTrayChild(ref.read(balanceProvider(null)).value);
-    if (account == null || account.child == BalanceChild.on) return;
+    final accounts = ref.read(balanceProvider(null)).value;
+    final account = balanceTrayChild(accounts);
+    if (account == null || balanceTrayOpens(accounts)) return;
     final l10n = lookupRcLocalizations(const Locale('tr'));
     var title = l10n.balanceChildStarted, body = l10n.balanceChildStartedHint;
     try {

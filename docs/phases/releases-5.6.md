@@ -16,7 +16,7 @@
 | 5.6.1 | Ortak hesapta sınır, parola isteyen karartma, ebeveyn parolası | `feature/5.6.1-shared-account-limits` | 87 | 0070 | 👀 |
 | 5.6.2 | "Şimdi çocuk kullanıyor" | `feature/5.6.2-child-in-use-mode` | 88 | 0071 | 👀 |
 | 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | 👀 |
-| 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | ⏳ |
+| 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | 👀 |
 | 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | ⏳ |
 | 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | ⏳ |
 | 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | ⏳ |
@@ -94,6 +94,23 @@ Sayaç testleri tatilden önceki günü, tek günlük tatili ve gece yarısını
 - [ ] Okul gecesi düzenini doldur, saatleri değiştir, kaydet
 - [ ] Bugünü tatil yap: cumartesinin süresi görünsün; tatili kaldır
 - [ ] 5.5.0 ya da 5.6.1 telefonla sınırı değiştir: günlerin süresi kalsın
+
+## 5.6.4 — Çocuk profilleri
+
+- [x] **1.** Profil hesabı, Windows hesabına bağlama, süre ve sınırların profile işlemesi
+- [x] **2.** `balance.kidSave`, `kidRemove`, `profile`; `childOn` ile çocuk seçimi
+- [x] **3.** Uygulamada **Çocuklar**, kimin kullandığı sorusu, yaşa göre önerilen ayarlar
+- [x] **4.** Protokol, ADR-0073, kılavuz, sürüm, test
+
+### Sonuç
+İki kardeşin aynı hesapta ayrı süresi, yetkisiz geçişin reddi ve yeniden açılış testlidir. Çocukların yaşı ve sayısı bilinmediğinden öneriler dört yaş aralığı için hazırlandı.
+
+### Elle denenecekler
+- [ ] İki çocuk ekle, ortak hesapta birini seç, süresini doldur, ekran kararsın; ötekine geçince açılsın
+- [ ] Çocuk kullanırken başka çocuğa geç: Yönetici Modu istensin
+- [ ] Önerilen ayarları uygula, sonra bir günü değiştir
+- [ ] Ayrı standart hesabı profile bağla, sınır orada uygulansın
+- [ ] Tepsi menüsündeki **Şimdi çocuk kullanıyor** iki çocukta sayfayı açsın
 
 ## Bulut ortamı
 

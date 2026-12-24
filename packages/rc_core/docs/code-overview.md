@@ -205,3 +205,4 @@
 | 2026-12-24 | 5.6.1 | `BalanceList.parent`, `BalanceAccount.shared`, `BalanceApi.share` ve `password` |
 | 2026-12-24 | 5.6.2 | `BalanceAccount.child`, `BalanceApi.childOnly` ve `child` |
 | 2026-12-24 | 5.6.3 | `BalanceRule.dayMinutes`, `BalanceHoliday`, `BalanceApi.holidays` |
+| 2026-12-24 | 5.6.4 | `BalanceAccount.kid/age/profile`, `BalanceList.kids` |

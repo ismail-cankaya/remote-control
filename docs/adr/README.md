@@ -76,5 +76,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0070](0070-shared-account-and-parent-password.md) | Ortak hesap ve ebeveyn parolası | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0071](0071-child-in-use-mode.md) | "Şimdi çocuk kullanıyor" | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0072](0072-per-day-limits-and-holidays.md) | Güne göre süre ve tatiller | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0073](0073-child-profiles.md) | Çocuk profilleri ve önerilen ayarlar | Kabul | Öneri (plan onaylı) |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

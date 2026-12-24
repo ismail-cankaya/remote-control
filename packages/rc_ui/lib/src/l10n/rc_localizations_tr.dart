@@ -4923,4 +4923,117 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceHolidays => 'Tatilleri değiştirme';
+
+  @override
+  String get balanceKids => 'Çocuklar';
+
+  @override
+  String get balanceKidsHint =>
+      'Her çocuğun süresi, sınırları ve kullanımı ayrı tutulur. Aynı Windows hesabını kullanabilirler';
+
+  @override
+  String get balanceKidAdd => 'Çocuk ekle';
+
+  @override
+  String get balanceKidAddShort => 'Ekle';
+
+  @override
+  String get balanceKidEdit => 'Adı ve yaşı';
+
+  @override
+  String get balanceKidName => 'Çocuğun adı';
+
+  @override
+  String get balanceKidAge => 'Yaş aralığı (isteğe bağlı)';
+
+  @override
+  String get balanceKidNoAge => 'Yaş aralığı seçilmedi';
+
+  @override
+  String balanceKidAgeValue(String age) {
+    return '$age yaş';
+  }
+
+  @override
+  String get balanceKidWho => 'Kim kullanıyor?';
+
+  @override
+  String balanceKidOf(String account) {
+    return '$account hesabını kullanan çocuk';
+  }
+
+  @override
+  String get balanceKidNone => 'Çocuk değil';
+
+  @override
+  String get balanceKidUser => 'Hesabı kullanan çocuk';
+
+  @override
+  String balanceKidUserHint(String name) {
+    return '$name. Süre onun profiline yazılır ve onun sınırları uygulanır';
+  }
+
+  @override
+  String get balanceKidUserNone =>
+      'Seçilmedi. Hesabın kendi sınırları uygulanır';
+
+  @override
+  String get balanceKidLimitNote =>
+      'Sınır, bu çocuğun seçildiği hesapta uygulanır. Ortak hesapta ya da ebeveyn şifresi konduysa kararan ekran şifreyle açılır';
+
+  @override
+  String get balanceKidRemoveTitle => 'Profili sil';
+
+  @override
+  String get balanceKidRemove => 'Sil';
+
+  @override
+  String balanceKidRemoveConfirm(String name) {
+    return '$name profili silinsin mi?';
+  }
+
+  @override
+  String get balanceKidRemoveBody =>
+      'Sınırları ve kullanım kaydı da silinir. Bağlı hesapta bu çocuğun sınırları artık uygulanmaz';
+
+  @override
+  String get balancePreset => 'Önerilen ayarlar';
+
+  @override
+  String get balancePresetHint =>
+      'Yaşına göre süre ve saat; sonra değiştirebilirsiniz';
+
+  @override
+  String get balancePresetShow => 'Göster';
+
+  @override
+  String get balancePresetApply => 'Uygula';
+
+  @override
+  String balancePresetTitle(String age) {
+    return '$age yaş için öneri';
+  }
+
+  @override
+  String balancePresetSchool(String time) {
+    return 'Hafta içi günde $time';
+  }
+
+  @override
+  String balancePresetFree(String time) {
+    return 'Hafta sonu günde $time';
+  }
+
+  @override
+  String get balancePresetNote =>
+      'Bu bir başlangıç önerisidir, resmî kural değildir. Şimdiki günlük süre ve kullanım saatleri bunlarla değişir; uygulama sınırları kalır.';
+
+  @override
+  String get auditBalanceKidSave => 'Çocuk profili kaydedildi';
+
+  @override
+  String get auditBalanceKidRemove => 'Çocuk profili silindi';
+
+  @override
+  String get auditBalanceProfile => 'Hesabı kullanan çocuk değişti';
 }
