@@ -69,7 +69,8 @@ type Alert struct {
 	// Forward: saat ileri alındı (KindClock).
 	Forward bool `json:"forward,omitempty"`
 
-	// What, KindParent'ta ne olduğudur: "reset", "closed", "off" (Minutes) ya da "account".
+	// What, KindParent'ta ne olduğudur: "reset", "closed", "off" (Minutes) ya da "account". KindAsk'ta
+	// "app": Name için izin isteniyor.
 	What    string `json:"what,omitempty"`
 	Minutes int    `json:"minutes,omitempty"`
 
@@ -215,11 +216,16 @@ func (h *Hub) ParentAlert(what, account string, minutes int) {
 	h.add(Alert{Kind: KindParent, What: what, Account: account, Minutes: minutes})
 }
 
-// SetAsk bekleyen ek süre isteğini bildirir; kapalı telefon açılınca da görür.
-func (h *Hub) SetAsk(id int64, account, app string) {
+// SetAsk bekleyen ek süre isteğini bildirir; kapalı telefon açılınca da görür. newApp: süre
+// değil, app için izin isteniyor.
+func (h *Hub) SetAsk(id int64, account, app string, newApp bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.asks[id] = h.stamp(Alert{Kind: KindAsk, Request: id, Account: account, Name: app})
+	a := Alert{Kind: KindAsk, Request: id, Account: account, Name: app}
+	if newApp {
+		a.What = "app"
+	}
+	h.asks[id] = h.stamp(a)
 	h.wake()
 }
 

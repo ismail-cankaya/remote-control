@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"remotecontrol/windows-agent/internal/authz"
+	"remotecontrol/windows-agent/internal/balance"
 )
 
 func TestBalanceGate(t *testing.T) {
@@ -17,7 +18,7 @@ func TestBalanceGate(t *testing.T) {
 	c.elevate()
 	resultOf(t, c.call("balance.gateApp", map[string]any{"sid": kidSID, "app": "steam:1", "rule": "block"}))
 	acc, _ := ruleOf(t, resultOf(t, c.call("balance.gate", map[string]any{"sid": kidSID, "mode": "allow"})))
-	if got := fmt.Sprint(acc["gate"]); got != "map[apps:[map[id:steam:1 name:Listedeki steam:1 rule:block]] mode:allow]" {
+	if got := fmt.Sprint(acc["gate"]); got != "map[apps:[map[id:steam:1 name:Listedeki steam:1 rule:block]] mode:allow requests:[]]" {
 		t.Errorf("gate = %s", got)
 	}
 	for _, p := range []map[string]any{{"sid": kidSID, "app": "x"}, {"sid": kidSID, "app": "x", "rule": "y"}} {
@@ -31,5 +32,25 @@ func TestBalanceGate(t *testing.T) {
 		if !strings.Contains(log, want) {
 			t.Errorf("günlükte %q yok: %s", want, log)
 		}
+	}
+}
+
+func TestBalanceNewApp(t *testing.T) {
+	e, _, _, al := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	r := resultOf(t, c.call("balance.gate", map[string]any{"sid": kidSID, "mode": "approve"}))
+	if acc, _ := ruleOf(t, r); acc["gate"].(map[string]any)["mode"] != "approve" {
+		t.Fatalf("gate %v", acc["gate"])
+	}
+	e.control.BalanceEvent(balance.Event{Kind: balance.EventAsk, Ask: 7, Account: `PC\cocuk`, App: "Oyun", NewApp: true})
+	if got := fmt.Sprint(al.asks); got != "[7:cocuk:Oyun:izin]" {
+		t.Errorf("bildirim %s", got)
+	}
+	if got := reasonOf(t, c.call("balance.appAnswer", map[string]any{"sid": kidSID, "request": 7, "allow": true})); got != "answered" {
+		t.Errorf("olmayan istek: %q", got)
+	}
+	if got := errorOf(t, c.call("balance.appAnswer", map[string]any{"sid": kidSID, "request": 7})).Code; got != "invalid_params" {
+		t.Errorf("allow yok: %s", got)
 	}
 }

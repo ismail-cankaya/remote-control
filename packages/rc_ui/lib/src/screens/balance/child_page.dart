@@ -111,6 +111,13 @@ class _ChildPageState extends ConsumerState<ChildPage> {
                       ? l10n.childGateNone
                       : [for (final x in g.allowed) x.name].join(', '),
                 ),
+              if (a.gate?.mode == BalanceGateMode.approve)
+                SettingRow(
+                  title: l10n.gateNewAsks,
+                  subtitle: l10n.childGateNew,
+                ),
+              for (final q in a.gate?.requests ?? const <BalanceAppRequest>[])
+                SettingRow(title: q.app.name, subtitle: l10n.childGateAsked),
               if (a.gate case final g? when g.blocked.isNotEmpty)
                 SettingRow(
                   title: l10n.childGateBlock,

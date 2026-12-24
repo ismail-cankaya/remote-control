@@ -40,7 +40,7 @@ type pass struct {
 
 // gated: hesapta kapalı uygulama olabilir.
 func (a *account) gated() bool {
-	return a.gate == GateAllow || slices.ContainsFunc(a.list, func(x GatedApp) bool { return x.Rule == AppBlocked })
+	return a.gate != GateOpen || slices.ContainsFunc(a.list, func(x GatedApp) bool { return x.Rule == AppBlocked })
 }
 
 // limited: hesapta süre sınırı ya da kapalı uygulama var.
@@ -69,7 +69,7 @@ func (a *account) blocks(front *App, awake time.Duration) bool {
 		closed = true
 	case AppAllowed:
 	default:
-		closed = a.gate == GateAllow && !front.System && a.exemptApp(front) == nil
+		closed = (a.gate == GateAllow || a.gate == GateApprove && !a.isKnown(front)) && !front.System && a.exemptApp(front) == nil
 	}
 	if !closed {
 		return false
@@ -90,14 +90,39 @@ func (e *Engine) letIn(a *account, app *App, d time.Duration) {
 	a.passes[app.Keys[0]] = p
 }
 
-// SetGate listede olmayan uygulamaların açılıp açılmayacağını seçer.
-func (e *Engine) SetGate(sid, gate string) error {
-	if gate != GateOpen && gate != GateAllow {
+// SetGate listede olmayan uygulamaların açılıp açılmayacağını seçer. GateApprove seçilirken yüklü
+// uygulamalar bilinenlere yazılır; liste okunamıyorsa ErrNoApp.
+func (e *Engine) SetGate(ctx context.Context, sid, gate string) error {
+	if gate != GateOpen && gate != GateAllow && gate != GateApprove {
 		return ErrInvalid
 	}
+	var known []string
+	if gate == GateApprove {
+		var err error
+		if known, err = e.installed(ctx); err != nil {
+			return err
+		}
+	}
 	return e.changeGate(sid, func(a *account, list []Account) error {
+		if a.gate == gate {
+			return nil
+		}
 		if gate != GateOpen {
 			if err := e.canGate(a, list); err != nil {
+				return err
+			}
+		}
+		if gate == GateApprove {
+			if err := e.s.saveKnown(sid, known); err != nil {
+				return err
+			}
+			a.known = map[string]bool{}
+			for _, k := range known {
+				a.known[k] = true
+			}
+		}
+		if gate == GateOpen {
+			if err := e.dropWants(a, func(AppAsk) bool { return true }); err != nil {
 				return err
 			}
 		}
@@ -139,23 +164,27 @@ func (e *Engine) SetAppRule(ctx context.Context, sid, id, rule string) error {
 				return err
 			}
 		}
-		i := slices.IndexFunc(a.list, func(x GatedApp) bool { return x.Keys[0] == app.Keys[0] })
-		if i < 0 && len(a.list) >= maxGated {
-			return ErrTooMany
-		}
-		x := GatedApp{app, rule}
-		if err := e.s.saveGated(a, x); err != nil {
-			return err
-		}
-		if i >= 0 {
-			a.list[i] = x
-		} else {
-			a.list = append(a.list, x)
-			slices.SortStableFunc(a.list, func(x, y GatedApp) int { return strings.Compare(strings.ToLower(x.Name), strings.ToLower(y.Name)) })
-		}
-		delete(a.passes, app.Keys[0])
-		return nil
+		return e.putApp(a, GatedApp{app, rule})
 	})
+}
+
+// putApp uygulamayı listeye koyar; bekleyen izin isteği düşer. e.mu altında.
+func (e *Engine) putApp(a *account, x GatedApp) error {
+	i := slices.IndexFunc(a.list, func(y GatedApp) bool { return y.Keys[0] == x.Keys[0] })
+	if i < 0 && len(a.list) >= maxGated {
+		return ErrTooMany
+	}
+	if err := e.s.saveGated(a, x); err != nil {
+		return err
+	}
+	if i >= 0 {
+		a.list[i] = x
+	} else {
+		a.list = append(a.list, x)
+		slices.SortStableFunc(a.list, func(x, y GatedApp) int { return strings.Compare(strings.ToLower(x.Name), strings.ToLower(y.Name)) })
+	}
+	delete(a.passes, x.Keys[0])
+	return e.dropWants(a, func(q AppAsk) bool { return slices.Contains(q.Keys, x.Keys[0]) })
 }
 
 // canGate: kapalı uygulama konan hesap Yönetici Modu'nu açamaz; süre sınırıyla aynı koşul.

@@ -31,6 +31,9 @@ func (f *fakeBalance) Resolve(id string) (FrontApp, error) {
 	}
 	return FrontApp{Keys: []string{id}, Name: "Oyun"}, nil
 }
+func (f *fakeBalance) Installed() ([]FrontApp, error) {
+	return []FrontApp{{Keys: []string{"steam:42"}, Name: "Oyun"}}, f.err
+}
 func (f *fakeBalance) Asked() int64 { id := f.asked; f.asked = 0; return id }
 func (f *fakeBalance) ShowNotice(title, body string, ask int64, d time.Duration) error {
 	f.ask = ask
@@ -52,6 +55,9 @@ func TestBalance(t *testing.T) {
 		t.Fatalf("öndeki uygulama %v", a)
 	}
 	if r, err := call("balance.resolve", `{"id":"steam:42"}`); err != nil || r.(FrontApp).Name != "Oyun" {
+		t.Fatal(r, err)
+	}
+	if r, err := call("balance.installed", ``); err != nil || len(r.(map[string]any)["apps"].([]FrontApp)) != 1 {
 		t.Fatal(r, err)
 	}
 	for _, bad := range []string{`{}`, `{"id":"yok"}`} {

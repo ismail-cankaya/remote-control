@@ -292,12 +292,38 @@ Duration _seconds(Object? v) =>
 /// Uygulamanın listedeki yeri (5.6.8).
 enum BalanceAppRule { allow, block }
 
+/// Listede olmayan uygulama açılır mı; engellenenler hep kapalıdır.
+enum BalanceGateMode {
+  open,
+
+  /// Açılmaz.
+  allow,
+
+  /// Yalnız bu seçilmeden önce bilgisayarda olanlar açılır (5.6.9, ADR-0078).
+  approve,
+}
+
+/// Bir uygulama için bekleyen izin isteği (5.6.9).
+class BalanceAppRequest {
+  const BalanceAppRequest({required this.id, required this.app});
+  final int id;
+  final BalanceApp app;
+}
+
 /// Hesapta açılabilen uygulamalar (5.6.8, ADR-0077).
 class BalanceGate {
-  const BalanceGate({this.allowOnly = false, this.apps = const []});
+  const BalanceGate({
+    this.mode = BalanceGateMode.open,
+    this.apps = const [],
+    this.requests,
+  });
+  final BalanceGateMode mode;
 
-  /// Yalnız izin verilenler açılır; değilse yalnız engellenenler kapalıdır.
-  final bool allowOnly;
+  /// null: 5.6.9 öncesi bilgisayar; yeni uygulama onayı yoktur.
+  final List<BalanceAppRequest>? requests;
+
+  /// Yalnız izin verilenler açılır.
+  bool get allowOnly => mode == BalanceGateMode.allow;
   final List<({BalanceApp app, BalanceAppRule rule})> apps;
 
   List<BalanceApp> _of(BalanceAppRule rule) => [
@@ -310,7 +336,20 @@ class BalanceGate {
   static BalanceGate? fromJson(Object? json) => json is! Map
       ? null
       : BalanceGate(
-          allowOnly: json['mode'] == 'allow',
+          mode:
+              BalanceGateMode.values
+                  .where((m) => m.name == json['mode'])
+                  .firstOrNull ??
+              BalanceGateMode.open,
+          requests: switch (json['requests']) {
+            final List<Object?> list => [
+              for (final q in list)
+                if (q case {'id': final int id, 'app': final Object app})
+                  if (BalanceApp.fromJson(app) case final a?)
+                    BalanceAppRequest(id: id, app: a),
+            ],
+            _ => null,
+          },
           apps: [
             if (json['apps'] case final List<Object?> list)
               for (final x in list)
@@ -424,7 +463,7 @@ class BalanceAccount {
       _limited ||
       rules.isNotEmpty ||
       hours != null ||
-      (gate?.allowOnly ?? false) ||
+      (gate?.mode ?? BalanceGateMode.open) != BalanceGateMode.open ||
       (gate?.blocked.isNotEmpty ?? false);
 
   /// Günün hangi saat diliminde döndüğü; yalnız sınırı olan hesapta.
@@ -622,8 +661,11 @@ abstract interface class BalanceApi {
   /// Uygulamayı sınıra sayılmayanlara ekler ya da çıkarır.
   Future<BalanceList> exempt(String sid, String app, bool on);
 
-  /// Yalnız izin verilen uygulamalar açılsın ([allowOnly]) ya da engellenenler dışında hepsi.
-  Future<BalanceList> gate(String sid, bool allowOnly);
+  /// Listede olmayan uygulamaların durumunu seçer.
+  Future<BalanceList> gate(String sid, BalanceGateMode mode);
+
+  /// Uygulama izni isteğini yanıtlar; uygulama izinlilere ya da engellilere girer.
+  Future<BalanceList> appAnswer(String sid, int request, {required bool allow});
 
   /// Uygulamayı izinlilere ya da engellilere koyar; null listeden çıkarır.
   Future<BalanceList> gateApp(String sid, String app, BalanceAppRule? rule);
@@ -708,9 +750,8 @@ class BalanceClient implements BalanceApi {
   Future<BalanceList> _call(
     String method, [
     Map<String, Object?> params = const {},
-  ]) async => BalanceList.fromResult(
-    await _request(method, params, const Duration(seconds: 15)),
-  );
+    Duration timeout = const Duration(seconds: 15),
+  ]) async => BalanceList.fromResult(await _request(method, params, timeout));
 
   @override
   Future<BalanceList> get() => _call('balance.get');
@@ -757,8 +798,21 @@ class BalanceClient implements BalanceApi {
   Future<BalanceList> exempt(String sid, String app, bool on) =>
       _call('balance.exempt', {'sid': sid, 'app': app, 'exempt': on});
   @override
-  Future<BalanceList> gate(String sid, bool allowOnly) =>
-      _call('balance.gate', {'sid': sid, 'mode': allowOnly ? 'allow' : 'open'});
+  Future<BalanceList> gate(String sid, BalanceGateMode mode) => _call(
+    'balance.gate',
+    {'sid': sid, 'mode': mode.name},
+    const Duration(seconds: 30), // uygulama listesi okunur
+  );
+  @override
+  Future<BalanceList> appAnswer(
+    String sid,
+    int request, {
+    required bool allow,
+  }) => _call('balance.appAnswer', {
+    'sid': sid,
+    'request': request,
+    'allow': allow,
+  });
   @override
   Future<BalanceList> gateApp(String sid, String app, BalanceAppRule? rule) =>
       _call('balance.gateApp', {

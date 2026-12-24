@@ -65,7 +65,7 @@ class PcAlertsTest {
     @Test
     fun `uyariyi verir, numarayi saklar, kopunca yeniden dener`() {
         val w = AlertWatcher("pc", store, { _, a -> seen.add(a) }, 30, listOf(20))
-        replies.add(200 to """{"epoch":"e1","last":11,"alerts":[{"id":7,"kind":"disk","mount":"C:","freeBytes":5,"yeni":1},{"id":8,"kind":"clock","forward":true},{"id":9,"kind":"ask","account":"cocuk","name":"Oyun","request":4},{"id":10,"kind":"parent","what":"closed","account":"ev"},{"id":11,"kind":"parent","what":"off","minutes":12}]}""")
+        replies.add(200 to """{"epoch":"e1","last":12,"alerts":[{"id":7,"kind":"disk","mount":"C:","freeBytes":5,"yeni":1},{"id":8,"kind":"clock","forward":true},{"id":9,"kind":"ask","account":"cocuk","name":"Oyun","request":4},{"id":10,"kind":"parent","what":"closed","account":"ev"},{"id":11,"kind":"parent","what":"off","minutes":12},{"id":12,"kind":"ask","what":"app","account":"cocuk","name":"Oyun","request":1000000001}]}""")
         w.start()
         assertEquals("epoch=&after=0&kinds=disk,battery&wait=30 Bearer tok", query())
         assertEquals(PcAlert(7, "disk", "C:", freeBytes = 5), seen.poll(10, SECONDS))
@@ -73,14 +73,15 @@ class PcAlertsTest {
         assertEquals(PcAlert(9, "ask", account = "cocuk", name = "Oyun", request = 4), seen.poll(10, SECONDS))
         assertEquals(PcAlert(10, "parent", what = "closed", account = "ev"), seen.poll(10, SECONDS))
         assertEquals(PcAlert(11, "parent", what = "off", minutes = 12), seen.poll(10, SECONDS))
-        assertTrue(query().startsWith("epoch=e1&after=11&"))
+        assertEquals(PcAlert(12, "ask", what = "app", account = "cocuk", name = "Oyun", request = 1000000001), seen.poll(10, SECONDS))
+        assertTrue(query().startsWith("epoch=e1&after=12&"))
         replies.add(500 to "x")
-        assertTrue(query().startsWith("epoch=e1&after=11&"))
+        assertTrue(query().startsWith("epoch=e1&after=12&"))
         // Ağ değişti: bekleyen istek bırakılır, yenisi açılır.
         w.wake()
-        assertTrue(query().startsWith("epoch=e1&after=11&"))
+        assertTrue(query().startsWith("epoch=e1&after=12&"))
         w.stop()
-        assertEquals(11, store.get("pc")!!.after)
+        assertEquals(12, store.get("pc")!!.after)
     }
 
     @Test

@@ -22,7 +22,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -50,7 +50,8 @@ type BalanceService interface {
 	RemoveKid(sid string) error
 	SetProfile(sid, kid string) error
 	Doors() ([]balance.Door, error)
-	SetGate(sid, mode string) error
+	SetGate(ctx context.Context, sid, mode string) error
+	AnswerApp(sid string, ask int64, allow bool) error
 	SetAppRule(ctx context.Context, sid, app, rule string) error
 	Pause(sid string, on bool) error
 	Give(sid string, rule int64, minutes int) error
@@ -62,7 +63,7 @@ type BalanceService interface {
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
 type ClockAlerts interface {
 	ClockChanged(forward bool)
-	SetAsk(id int64, account, app string)
+	SetAsk(id int64, account, app string, newApp bool)
 	ClearAsk(id int64)
 	ParentAlert(what, account string, minutes int)
 }
@@ -74,8 +75,9 @@ type holiday struct {
 }
 
 type balanceParams struct {
-	Mode    string  `json:"mode"` // balance.gate
-	Rule    *string `json:"rule"` // balance.gateApp
+	Allow   *bool   `json:"allow"` // balance.appAnswer
+	Mode    string  `json:"mode"`  // balance.gate
+	Rule    *string `json:"rule"`  // balance.gateApp
 	SID     string  `json:"sid"`
 	ID      int64   `json:"id"`
 	App     string  `json:"app"` // boş: bilgisayarın tamamı
@@ -277,10 +279,23 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 			}
 			return who + ": profilsiz"
 		case "balance.gate":
-			if p.Mode == balance.GateAllow {
+			switch p.Mode {
+			case balance.GateAllow:
 				return who + ": yalnız izinli uygulamalar açılır"
+			case balance.GateApprove:
+				return who + ": yeni uygulama izin ister"
 			}
 			return who + ": engellenmeyen uygulamalar açılır"
+		case "balance.appAnswer":
+			for _, q := range a.Wants {
+				if q.ID == p.Request {
+					who += ", " + q.Name
+				}
+			}
+			if p.Allow != nil && *p.Allow {
+				return who + ": izin verildi"
+			}
+			return who + ": izin verilmedi"
 		case "balance.gateApp":
 			switch rule := p.Rule; {
 			case rule == nil:
@@ -445,7 +460,12 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			return nil, err
 		}
 	case "balance.gate":
-		err = b.SetGate(p.SID, p.Mode)
+		err = b.SetGate(context.Background(), p.SID, p.Mode)
+	case "balance.appAnswer":
+		if p.Allow == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "allow gerekli")
+		}
+		err = b.AnswerApp(p.SID, p.Request, *p.Allow)
 	case "balance.gateApp":
 		if p.Rule == nil {
 			return nil, newErr(protocol.CodeInvalidParams, "rule gerekli")
@@ -560,7 +580,7 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.hours":
 		return newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
 	case errors.Is(err, balance.ErrInvalid) && strings.HasPrefix(method, "balance.gate"):
-		return newErr(protocol.CodeInvalidParams, "mode open ya da allow, rule allow, block ya da boş olmalı")
+		return newErr(protocol.CodeInvalidParams, "mode open, allow ya da approve, rule allow, block ya da boş olmalı")
 	case errors.Is(err, balance.ErrTooMany) && method == "balance.gateApp":
 		return newErr(protocol.CodeConflict, "Listeye en çok 200 uygulama konabilir")
 	case errors.Is(err, balance.ErrWeakApp):
@@ -674,7 +694,11 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		for _, g := range a.Gated {
 			gated = append(gated, map[string]any{"id": g.Keys[0], "name": g.Name, "rule": g.Rule})
 		}
-		x["gate"] = map[string]any{"mode": a.Gate, "apps": gated}
+		wants := make([]map[string]any, 0, len(a.Wants))
+		for _, q := range a.Wants {
+			wants = append(wants, map[string]any{"id": q.ID, "at": q.At.UTC().Format(time.RFC3339), "app": map[string]any{"id": q.Keys[0], "name": q.Name}})
+		}
+		x["gate"] = map[string]any{"mode": a.Gate, "apps": gated, "requests": wants}
 		if a.Paused {
 			x["paused"] = true
 		}
@@ -744,10 +768,13 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 			if e.Hours {
 				who += ", kullanım saati"
 			}
+			if e.NewApp {
+				who += ", uygulama izni"
+			}
 			record("balance.ask", who)
 		}
 		if s.d.ClockAlerts != nil {
-			s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.App)
+			s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.App, e.NewApp)
 		}
 	case balance.EventAskDone:
 		if s.d.ClockAlerts != nil {

@@ -109,7 +109,7 @@ type Shade struct {
 	Account  string `json:"account"`
 	// Paused: kural değil, telefondan ara verildi.
 	Paused bool `json:"paused"`
-	// Blocked: süre dolmadı, App bu hesapta kapalı.
+	// Blocked: süre dolmadı, App bu hesapta kapalı; Ask izin isteğinindir, "closed": istenemez.
 	Blocked bool `json:"blocked"`
 	rule    int64
 }
@@ -141,6 +141,7 @@ type Event struct {
 	Ask     int64         // isteğin numarası
 	Hours   bool          // kural kullanım saatleri
 	Off     time.Duration // EventOff
+	NewApp  bool          // EventAsk: süre değil, App için izin
 	Again   bool          // EventAsk: servis yeniden başladı, istek duruyor
 }
 
@@ -154,8 +155,10 @@ type Options struct {
 	Activity func(ctx context.Context, session uint32) (a Activity, ok bool)
 	// Resolve uygulama listesindeki kimliği çevirir; nil olabilir.
 	Resolve func(ctx context.Context, id string) (App, error)
-	Notify  func(ctx context.Context, session uint32, n Notice) error
-	Lock    func(ctx context.Context, session uint32) error
+	// Installed yüklü uygulamaların kimlikleridir; nil olabilir.
+	Installed func(ctx context.Context) ([]App, error)
+	Notify    func(ctx context.Context, session uint32, n Notice) error
+	Lock      func(ctx context.Context, session uint32) error
 	// Front, yardımcı yanıt vermezken öndeki uygulamadır; nil olabilir.
 	// shade: öndeki karartma penceresinin kendisi.
 	Front func(ctx context.Context, session uint32) (a *App, shade, ok bool)
@@ -564,7 +567,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		}
 		l.blocked = nil
 		if a.blocks(l.app, awake) && (dim == nil || dim.App != "") {
-			dim, l.due, l.blocked = &Shade{App: l.app.Name, Blocked: true}, nil, l.app
+			dim, l.due, l.blocked = a.appShade(l.app), nil, l.app
 			e.padFor(w, dim)
 		}
 		if a.paused {
@@ -732,7 +735,9 @@ func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade
 		e.lock(ctx, session)
 		return
 	}
-	if asked {
+	if asked && v.Blocked {
+		e.askApp(session)
+	} else if asked {
 		e.askFrom(sid, v.rule)
 	}
 	if v.Password != "" {
@@ -892,8 +897,9 @@ type AccountState struct {
 	Paused  bool   // telefondan ara verildi
 	Gate    string // GateOpen ya da GateAllow
 	Gated   []GatedApp
-	Limited bool // süre sınırı ya da kapalı uygulaması var
-	Own     bool // ekrandaki kişinin: süresi şu an buraya işler
+	Wants   []AppAsk // bekleyen uygulama izni istekleri
+	Limited bool     // süre sınırı ya da kapalı uygulaması var
+	Own     bool     // ekrandaki kişinin: süresi şu an buraya işler
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -1022,6 +1028,7 @@ func (e *Engine) State() ([]AccountState, error) {
 			st.Now = Now{Reason: NowBlocked, App: front.Name}
 		}
 		st.Gate, st.Gated, st.Limited = a.gate, slices.Clone(a.list), a.limited()
+		st.Wants = slices.Clone(a.wants)
 		if parent || a.parentUses() {
 			st.Now = Now{Reason: NowParent}
 		} else if e.who(x.SID) != a && a.profile != "" {

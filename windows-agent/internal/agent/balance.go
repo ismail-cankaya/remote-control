@@ -53,6 +53,20 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager
 			}
 			return a, err
 		},
+		Installed: func(ctx context.Context) ([]balance.App, error) {
+			h := hs.Helper()
+			if h == nil {
+				return nil, errNoHelper
+			}
+			raw, err := h.Call(ctx, "balance.installed", nil)
+			var r struct {
+				Apps []balance.App `json:"apps"`
+			}
+			if err == nil {
+				err = json.Unmarshal(raw, &r)
+			}
+			return r.Apps, err
+		},
 		Notify: func(ctx context.Context, session uint32, n balance.Notice) error {
 			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App, "ask": n.Ask, "hours": n.Hours,
 				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})

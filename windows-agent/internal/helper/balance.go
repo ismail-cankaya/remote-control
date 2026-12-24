@@ -25,6 +25,8 @@ type BalanceOps interface {
 	Front() (app FrontApp, ok bool)
 	// Resolve uygulama listesindeki kimliği çevirir.
 	Resolve(id string) (FrontApp, error)
+	// Installed uygulama listesindekilerin kimlikleridir; liste hazır değilse ErrAppsNotReady.
+	Installed() ([]FrontApp, error)
 	// ShowNotice uyarıyı odağı almadan gösterir; yenisi eskisinin yerine geçer.
 	// ask doluysa uyarıda "Ek süre iste" düğmesi vardır.
 	ShowNotice(title, body string, ask int64, d time.Duration) error
@@ -113,6 +115,12 @@ func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 				r["ask"] = id
 			}
 			return r, nil
+		case "balance.installed":
+			list, err := ops.Installed()
+			if err != nil {
+				return nil, unavailable("Uygulama listesi hazırlanıyor")
+			}
+			return map[string]any{"apps": list}, nil
 		case "balance.resolve":
 			var p struct {
 				ID string `json:"id"`

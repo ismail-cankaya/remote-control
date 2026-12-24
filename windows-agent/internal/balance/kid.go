@@ -109,6 +109,9 @@ func (e *Engine) RemoveKid(sid string) error {
 				e.gone = append(e.gone, q.ID)
 			}
 		}
+		for _, q := range a.wants {
+			e.gone = append(e.gone, q.ID)
+		}
 		delete(e.accounts, sid)
 		for _, x := range e.accounts {
 			if x.profile == sid {
@@ -203,6 +206,8 @@ func (s store) removeKid(sid string) error {
 		`DELETE FROM balance_rules WHERE sid = ?`,
 		`DELETE FROM balance_exempt WHERE sid = ?`,
 		`DELETE FROM balance_gate WHERE sid = ?`,
+		`DELETE FROM balance_known_apps WHERE sid = ?`,
+		`DELETE FROM balance_app_asks WHERE sid = ?`,
 		`DELETE FROM balance_usage WHERE sid = ?`,
 		`DELETE FROM balance_accounts WHERE sid = ?`,
 		`UPDATE balance_accounts SET profile = '' WHERE profile = ?`,

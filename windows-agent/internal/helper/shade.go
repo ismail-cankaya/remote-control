@@ -45,6 +45,9 @@ func (v ShadeView) title() string {
 		return "Ara verildi"
 	}
 	if v.Blocked {
+		if v.Ask != "closed" {
+			return "“" + cleanApp(v.App) + "” için izin gerekiyor"
+		}
 		return "“" + cleanApp(v.App) + "” bu hesapta kapalı"
 	}
 	if v.Hours {
@@ -61,7 +64,14 @@ func (v ShadeView) body() string {
 		return "Bilgisayara telefondan ara verildi. Telefondan devam ettirilince ya da gece yarısı ekran açılır.\nBu arada süreniz işlemez ve açık programlarınız kapanmaz."
 	}
 	if v.Blocked {
-		return "Bu uygulamayı ebeveyniniz kapattı ya da izin vermedi.\nÖteki uygulamaları kullanabilirsiniz."
+		s := "Bu uygulamayı ebeveyniniz kapattı."
+		switch v.Ask {
+		case "":
+			s = "Ebeveyniniz izin verince açılır."
+		case "pending":
+			s = "İzin istendi, yanıt bekleniyor."
+		}
+		return s + "\nÖteki uygulamaları kullanabilirsiniz."
 	}
 	s := "Günlük sınır: " + spell(v.Minutes) + ". Yeni süre gece yarısı başlar."
 	if v.Hours {

@@ -24,6 +24,7 @@ func OpenFake(d *db.DB, try func(string, func() error) error, log *slog.Logger) 
 		Resolve: func(_ context.Context, id string) (App, error) {
 			return App{Keys: []string{id}, Name: "Listedeki " + id}, nil
 		},
+		Installed:  func(context.Context) ([]App, error) { return []App{{Keys: []string{"start:eski"}, Name: "Eski"}}, nil },
 		Notify:     func(context.Context, uint32, Notice) error { return nil },
 		Lock:       func(context.Context, uint32) error { return nil },
 		Shade:      func(context.Context, uint32, *Shade) (bool, error) { return false, nil },
