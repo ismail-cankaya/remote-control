@@ -79,6 +79,8 @@ var schema = []string{
 		rounds INTEGER NOT NULL DEFAULT 0,
 		reset_remote INTEGER NOT NULL DEFAULT 0
 	);`,
+	// Süre yalnız çocuk kullanırken işlesin (ChildMode, ADR-0071).
+	`ALTER TABLE balance_accounts ADD COLUMN child INTEGER NOT NULL DEFAULT 0;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -99,6 +101,7 @@ type account struct {
 	reply  *Notice          // henüz gösterilmemiş yanıt
 	exempt []App            // sınıra sayılmayan uygulamalar
 	shared bool             // çocuk da kullanıyor: süre dolunca ekran parolayla açılır (ADR-0070)
+	child  ChildMode
 }
 
 func (a *account) rule(id int64) *Rule {
@@ -147,7 +150,7 @@ func openStore(d *db.DB) (store, error) { return store{d}, d.Migrate("balance", 
 
 func (s store) load() (map[string]*account, error) {
 	out := map[string]*account{}
-	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, COALESCE(u.ms, 0) FROM balance_accounts a
+	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, COALESCE(u.ms, 0) FROM balance_accounts a
 		LEFT JOIN balance_usage u ON u.sid = a.sid AND u.day = a.day AND u.app = ''`)
 	if err != nil {
 		return nil, err
@@ -156,7 +159,7 @@ func (s store) load() (map[string]*account, error) {
 	for rows.Next() {
 		a := newAccount("", "")
 		var ms int64
-		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &ms); err != nil {
+		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &ms); err != nil {
 			return nil, err
 		}
 		a.used = time.Duration(ms) * time.Millisecond
