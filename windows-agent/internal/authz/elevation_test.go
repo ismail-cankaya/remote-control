@@ -406,3 +406,67 @@ func TestLimitDuringPrompt(t *testing.T) {
 		t.Fatalf("onay sürerken konan sınır: %v", err)
 	}
 }
+
+func TestParentPassword(t *testing.T) {
+	r := newRig(t)
+	set := false
+	r.o.ParentSet = func() bool { return set }
+	r.o.Parent = func(p string) error {
+		if p != "ebeveyn" {
+			return errors.New("yanlış")
+		}
+		return nil
+	}
+	set = true
+	var bp *BadPasswordError
+	if err := r.begin("ebeveyn"); !errors.As(err, &bp) || r.ParentAccepted() {
+		t.Fatalf("sınır yokken ebeveyn parolası geçti: %v", err)
+	}
+	r.need = true
+	if !r.ParentAccepted() {
+		t.Fatal("ebeveyn parolası kabul edilmeli")
+	}
+	if err := r.begin(secret); !errors.As(err, &bp) || bp.Remaining != MaxPasswordAttempts-2 {
+		t.Fatalf("oturum parolası: %v", err)
+	}
+	if err := r.begin("ebeveyn"); err != nil || !r.Active(phone.ID) {
+		t.Fatalf("ebeveyn parolası: %v", err)
+	}
+	r.EndUnproven("")
+	if !r.Active(phone.ID) {
+		t.Fatal("ebeveyn parolasıyla açılan yetki kapandı")
+	}
+	r.End(phone.ID)
+	set = false
+	if err := r.begin("ebeveyn"); !errors.Is(err, ErrAccountRequired) {
+		t.Fatalf("ebeveyn parolası kalkınca: %v", err)
+	}
+}
+
+func TestTryCountsAndLocks(t *testing.T) {
+	r := newRig(t)
+	bad := func() error { return errors.New("yanlış") }
+	var bp *BadPasswordError
+	for i := range MaxPasswordAttempts {
+		if err := r.Try("ekran", bad); !errors.As(err, &bp) || bp.Remaining != MaxPasswordAttempts-1-i {
+			t.Fatalf("deneme %d: %v", i, err)
+		}
+	}
+	var lo *LockedOutError
+	if err := r.Try("ekran", func() error { t.Fatal("kilitliyken denendi"); return nil }); !errors.As(err, &lo) {
+		t.Fatalf("kilit: %v", err)
+	}
+	if err := r.begin(secret); err != nil {
+		t.Fatalf("ekrandaki denemeler telefonu kilitledi: %v", err)
+	}
+	r.add(LockoutDuration)
+	if err := r.Try("ekran", func() error { return ErrBlank }); !errors.Is(err, ErrBlank) {
+		t.Fatalf("boş parola: %v", err)
+	}
+	if err := r.Try("ekran", func() error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Try("ekran", bad); !errors.As(err, &bp) || bp.Remaining != MaxPasswordAttempts-1 {
+		t.Fatalf("doğru parola sayacı sıfırlamalı: %v", err)
+	}
+}

@@ -118,15 +118,7 @@ func (e *Engine) Answer(sid string, rule, ask int64, minutes int) error {
 		if minutes > 0 {
 			d := time.Duration(minutes) * time.Minute
 			q.State = AskGranted
-			if next.ExtraDay != a.day {
-				next.ExtraDay, next.Extra = a.day, 0
-			}
-			if r.hours() {
-				d = e.extend(a, &next, wall, d)
-				next.Extra += d
-			} else { // dolduktan sonra geçen uyarı süresi eklenen süreden düşmez
-				next.Extra += max(a.usedFor(*r)-r.allowed(a.day), 0) + d
-			}
+			d = e.grant(a, &next, wall, d)
 			n.Kind, n.Left = NoticeGranted, d
 		}
 		if err := e.s.answer(next, q); err != nil {
@@ -144,6 +136,21 @@ func (e *Engine) Answer(sid string, rule, ask int64, minutes int) error {
 		e.event(Event{Kind: EventAskDone, Ask: ask})
 	}
 	return err
+}
+
+// grant kurala d kadar süre ekler ve eklenen süreyi döner. e.mu altında çağrılır.
+func (e *Engine) grant(a *account, r *Rule, wall time.Time, d time.Duration) time.Duration {
+	over := max(a.usedFor(*r)-r.allowed(a.day), 0)
+	if r.ExtraDay != a.day {
+		r.ExtraDay, r.Extra = a.day, 0
+	}
+	if r.hours() {
+		d = e.extend(a, r, wall, d)
+		r.Extra += d
+	} else { // dolduktan sonra geçen uyarı süresi eklenen süreden düşmez
+		r.Extra += over + d
+	}
+	return d
 }
 
 // dropAsks gün değişince istekleri düşürür. e.mu altında çağrılır.

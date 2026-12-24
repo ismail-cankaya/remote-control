@@ -38,7 +38,8 @@ var (
 	ErrAnswered = errors.New("balance: istek yanıtlanmış")
 	// ErrTooSoon: son yanıttan sonra yeni istek için erken.
 	ErrTooSoon = errors.New("balance: yeni istek için erken")
-	// ErrNoOtherAdmin: sınır konursa Yönetici Modu'nu açabilecek hesap kalmaz.
+	// ErrNoOtherAdmin: sınır konursa Yönetici Modu'nu açabilecek hesap kalmaz; hesap ortak
+	// yapılırsa konabilir (ADR-0070).
 	ErrNoOtherAdmin = errors.New("balance: sınırsız başka yönetici hesabı yok")
 )
 
