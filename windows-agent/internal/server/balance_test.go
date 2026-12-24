@@ -40,7 +40,7 @@ func balanceEnv(t *testing.T) (*env, *AdminServer, *balance.Engine, *fakeClockAl
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { d.Close() })
-	b, err := balance.OpenFake(d, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	b, err := balance.OpenFake(d, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -51,6 +51,7 @@ type Activity struct {
 	Sound bool
 	raw   bool  // yardımcı yanıt vermedi; uygulamayı SYSTEM süreci okudu
 	App   *App  // öndeki uygulama; nil: masaüstü ya da tanınmıyor
+	Shade bool  // öndeki karartma penceresi (parola yazılıyor): son uygulama sürer
 	Ask   int64 // uyarıdaki düğmeyle ek süre istenen kural; 0: yok
 }
 
@@ -146,7 +147,8 @@ type Options struct {
 	Notify  func(ctx context.Context, session uint32, n Notice) error
 	Lock    func(ctx context.Context, session uint32) error
 	// Front, yardımcı yanıt vermezken öndeki uygulamadır; nil olabilir.
-	Front func(ctx context.Context, session uint32) (a *App, ok bool)
+	// shade: öndeki karartma penceresinin kendisi.
+	Front func(ctx context.Context, session uint32) (a *App, shade, ok bool)
 	// Shade ekranı karartır; v nil ise açar. Karartma sürdükçe her adımda çağrılır.
 	// asked: karartma ekranındaki düğmeyle ek süre istendi.
 	Shade func(ctx context.Context, session uint32, v *Shade) (asked bool, err error)
@@ -381,7 +383,7 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 	}
 	c, cancel := context.WithTimeout(ctx, shadeTime)
 	defer cancel()
-	app, ok := e.o.Front(c, s.ID)
+	app, shade, ok := e.o.Front(c, s.ID)
 	if !ok {
 		return Activity{}, false
 	}
@@ -404,7 +406,7 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 		}
 		e.mu.Unlock()
 	}
-	return Activity{App: app, Sound: true, raw: true}, true
+	return Activity{App: app, Shade: shade, Sound: true, raw: true}, true
 }
 
 // count bir adımı sayar ve yapılacakları döner. e.mu altında çağrılır.
@@ -445,6 +447,9 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		l.locked = false
 		act, known := activity[s.ID]
 		if known {
+			if act.Shade {
+				act.App = l.app
+			}
 			l.app = act.App
 		} else {
 			act.Sound = true // bilinmiyor: etkin

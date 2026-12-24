@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -18,6 +19,21 @@ type ShadeView struct {
 	// Hours: günlük sınır değil kullanım saati doldu; Until yeniden açılacağı an ("yarın 09:00").
 	Hours bool   `json:"hours"`
 	Until string `json:"until"`
+	// Password doluysa ekran parolayla açılır (ADR-0070): "parent" ebeveyn parolası, "windows"
+	// Account hesabının Windows parolası.
+	Password string `json:"password"`
+	Account  string `json:"account"`
+}
+
+// ask, parola kutusunun üstündeki yazıdır.
+func (v ShadeView) ask() string {
+	if v.Password == "windows" {
+		if v.Account == "" {
+			return "Yönetici hesabının Windows şifresi"
+		}
+		return cleanApp(v.Account[strings.LastIndexByte(v.Account, '\\')+1:]) + " hesabının Windows şifresi"
+	}
+	return "Ebeveyn şifresi"
 }
 
 func (v ShadeView) title() string {
@@ -65,13 +81,16 @@ type ShadeOps interface {
 	// Show asked döner: son çağrıdan beri "Ek süre iste" düğmesine basıldı.
 	Show(ShadeView) (asked bool, err error)
 	Hide()
+	// Wait önceki yanıtı ekrana verir; parola yazılınca ya da seçim yapılınca döner, bir süre
+	// bir şey olmazsa boş döner.
+	Wait(context.Context, ShadeReply) ShadeInput
 	// Front öndeki uygulamadır; uygulama listesi olmadan tanınır.
 	Front() (FrontApp, bool)
 }
 
 // ShadeHandler `rc-session --shade` sürecinin isteklerini işler.
 func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
-	return func(_ context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
+	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
 		switch method {
 		case "shade.show":
 			var v ShadeView
@@ -84,11 +103,19 @@ func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
 				return nil, unavailable("Ekran karartılamadı")
 			}
 			return map[string]any{"asked": asked}, nil
+		case "shade.wait":
+			var r ShadeReply
+			if json.Unmarshal(params, &r) != nil {
+				return nil, invalid("yanıt geçersiz")
+			}
+			return ops.Wait(ctx, r), nil
 		case "shade.hide":
 			ops.Hide()
 			return struct{}{}, nil
 		case "shade.front":
-			if a, ok := ops.Front(); ok {
+			if a, ok := ops.Front(); ok && a.Shade {
+				return map[string]any{"shade": true}, nil
+			} else if ok {
 				return map[string]any{"app": a}, nil
 			}
 			return struct{}{}, nil

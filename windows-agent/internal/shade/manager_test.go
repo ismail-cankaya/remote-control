@@ -16,6 +16,7 @@ type fakeConn struct {
 	calls  []string
 	err    error
 	closed bool
+	done   chan struct{}
 }
 
 func (c *fakeConn) Call(_ context.Context, method string, _ any) (json.RawMessage, error) {
@@ -25,7 +26,7 @@ func (c *fakeConn) Call(_ context.Context, method string, _ any) (json.RawMessag
 	return json.RawMessage(`{}`), c.err
 }
 func (c *fakeConn) Close() error          { c.mu.Lock(); defer c.mu.Unlock(); c.closed = true; return nil }
-func (c *fakeConn) Done() <-chan struct{} { return nil }
+func (c *fakeConn) Done() <-chan struct{} { return c.done }
 func (c *fakeConn) isClosed() bool        { c.mu.Lock(); defer c.mu.Unlock(); return c.closed }
 
 func TestManager(t *testing.T) {
@@ -48,9 +49,19 @@ func TestManager(t *testing.T) {
 		t.Fatalf("aynı süreç kullanılmadı: %v", conns)
 	}
 	// Süreç öldürüldü: aynı istekte yeniden açılır.
-	conns[0].err = errors.New("kapandı")
+	if _, err := m.Wait(ctx, 1, nil); err != nil || m.Lost(1) {
+		t.Fatal("bekleyiş", err)
+	}
+	if _, err := m.Wait(ctx, 2, nil); err == nil || len(conns) != 1 {
+		t.Fatal("bekleyiş süreç açtı")
+	}
+	conns[0].err, conns[0].done = errors.New("kapandı"), make(chan struct{})
+	close(conns[0].done)
 	if err := show(); err != nil || len(conns) != 2 || !conns[0].isClosed() {
 		t.Fatalf("yeniden açılmadı: %v", err)
+	}
+	if !m.Lost(1) || m.Lost(1) {
+		t.Fatal("kapatılan süreç bir kez bildirilmedi")
 	}
 	conns[1].err, fail = errors.New("kapandı"), errors.New("başlatılamadı")
 	if err := show(); !errors.Is(err, fail) {

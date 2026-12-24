@@ -3,10 +3,12 @@
 package helper
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -29,6 +31,12 @@ var (
 	procCreatePen            = modGdi32.NewProc("CreatePen")
 	procGetDpiForMonitor     = windows.NewLazySystemDLL("shcore.dll").NewProc("GetDpiForMonitor")
 	procSHQueryUserState     = windows.NewLazySystemDLL("shell32.dll").NewProc("SHQueryUserNotificationState")
+	procGetKeyboardLayout    = modUser32.NewProc("GetKeyboardLayout")
+	procActivateKeyboard     = modUser32.NewProc("ActivateKeyboardLayout")
+	procGetKeyState          = modUser32.NewProc("GetKeyState")
+	procIsIconic             = modUser32.NewProc("IsIconic")
+	procIsWindowW            = modUser32.NewProc("IsWindow")
+	procGetLocaleInfo        = windows.NewLazySystemDLL("kernel32.dll").NewProc("GetLocaleInfoW")
 	procWTSDisconnectSession = modWtsapi32.NewProc("WTSDisconnectSession")
 )
 
@@ -42,6 +50,7 @@ const (
 	swHide        = 0
 	swMinimize    = 6
 	wmKeyDown     = 0x0100
+	wmChar        = 0x0102
 	wmEraseBkgnd  = 0x0014
 	wmShade       = 0x8003 // WM_APP + 3: içerik değişti
 	gaRoot        = 2
@@ -52,6 +61,7 @@ const (
 	shadeMuted  = 0x00B8AEA6
 	shadeButton = 0x003A302A
 	shadeFocus  = 0x00FFB27A
+	shadeWarn   = 0x007AB4FF
 )
 
 // Karartma düğmeleri.
@@ -60,7 +70,18 @@ const (
 	shadeAsk
 	shadeSwitch
 	shadeShutdown
+	// Parola ve seçim (ADR-0070).
+	shadeField
+	shadeOpen
+	shadeHalfHour
+	shadeHour
+	shadeFree
+	shadeParent
+	shadeBackOut
 )
+
+// shadeChoices düğmelerin seçimi; boş: vazgeç.
+var shadeChoices = map[int]string{shadeHalfHour: "30", shadeHour: "60", shadeFree: "free", shadeParent: "parent", shadeBackOut: ""}
 
 type monitorArea struct {
 	rect
@@ -80,6 +101,7 @@ type WindowsShade struct {
 	desktop windows.Handle
 
 	info func(string) winlist.FileInfo
+	pad  *shadePad
 
 	mu   sync.Mutex
 	hwnd uintptr
@@ -94,6 +116,9 @@ type WindowsShade struct {
 	target winlist.Front // uygulama kuralında karartılan uygulama
 	seen   uintptr       // son bakılan öndeki pencere
 	inside bool          // seen karartılan uygulamanın
+	appWnd uintptr       // karartılan uygulamanın penceresi; parola yazılırken odak bizdedir
+	drawn  padView       // son çizilen kutu
+	eat    bool          // düğmeye basan boşluk kutuya yazılmasın
 	shown  bool
 }
 
@@ -106,11 +131,14 @@ var (
 
 // NewWindowsShade karartma işlemlerini kurar.
 func NewWindowsShade(log *slog.Logger) *WindowsShade {
-	return &WindowsShade{Log: log, info: (&WindowsApps{files: map[string]winlist.FileInfo{}}).fileInfo}
+	return &WindowsShade{Log: log, pad: newShadePad(), info: (&WindowsApps{files: map[string]winlist.FileInfo{}}).fileInfo}
 }
 
 // Front öndeki uygulamadır. Ağ yolundaki dosya okunmaz: süreç SYSTEM yetkilidir.
 func (s *WindowsShade) Front() (FrontApp, bool) {
+	if shadeInFront() {
+		return FrontApp{Shade: true}, true
+	}
 	f, ok := winlist.Foreground()
 	if !ok {
 		return FrontApp{}, false
@@ -123,10 +151,26 @@ func (s *WindowsShade) Front() (FrontApp, bool) {
 	})
 }
 
+const shadeClassName = "RemoteControlShade"
+
+// shadeInFront: öndeki pencere karartmanın kendisi.
+func shadeInFront() bool { return className(foreground()) == shadeClassName }
+
+func className(h uintptr) string {
+	class := make([]uint16, 256)
+	n, _ := windows.GetClassName(windows.HWND(h), &class[0], int32(len(class)))
+	return windows.UTF16ToString(class[:max(n, 0)])
+}
+
+// Wait yanıtı kutuya verir ve yazılanı bekler.
+func (s *WindowsShade) Wait(ctx context.Context, r ShadeReply) ShadeInput {
+	return s.pad.wait(ctx, r, shadeWaitFor)
+}
+
 // Show pencereyi açar ya da yazısını değiştirir.
 func (s *WindowsShade) Show(v ShadeView) (asked bool, err error) {
 	shadeOnce.Do(func() {
-		shadeClass, _ = windows.UTF16PtrFromString("RemoteControlShade")
+		shadeClass, _ = windows.UTF16PtrFromString(shadeClassName)
 		wc := wndClassEx{wndProc: windows.NewCallback(shadeWndProc), className: shadeClass}
 		wc.size = uint32(unsafe.Sizeof(wc))
 		cur, _, _ := procLoadCursorW.Call(0, 32512) // IDC_ARROW
@@ -190,10 +234,21 @@ func (s *WindowsShade) window(ready chan<- error) {
 	v := s.view
 	s.mu.Unlock()
 	s.hits, s.focus, s.asked, s.target, s.seen, s.inside, s.shown, s.area = nil, -1, time.Time{}, winlist.Front{}, 0, false, false, rect{}
+	s.appWnd, s.drawn, s.eat = 0, padView{}, false
+	s.pad.reset()
+	if v.Password != "" {
+		s.focus = 0 // parola kutusu
+	}
 	style := uintptr(wsExTopmost | wsExToolWindow)
 	if v.App != "" {
 		style |= wsExNoActivate // odak uygulamada kalır: Alt+Tab ve Alt+F4 işler
 		s.target, _ = winlist.Foreground()
+	}
+	// Kutu, öndeki uygulamanın klavye düzeniyle yazar; sürecin kendi düzeni başka olabilir.
+	if tid, _ := windows.GetWindowThreadProcessId(windows.HWND(foreground()), nil); tid != 0 {
+		if hkl, _, _ := procGetKeyboardLayout.Call(uintptr(tid)); hkl != 0 {
+			procActivateKeyboard.Call(hkl, 0)
+		}
 	}
 	title, _ := windows.UTF16PtrFromString(v.title() + ". " + v.body())
 	hwnd, _, err := procCreateWindowExW.Call(style, uintptr(unsafe.Pointer(shadeClass)), uintptr(unsafe.Pointer(title)), wsPopup, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -213,6 +268,7 @@ func (s *WindowsShade) window(ready chan<- error) {
 		if int32(r) <= 0 {
 			return
 		}
+		procTranslateMessage.Call(uintptr(unsafe.Pointer(&m))) // WM_CHAR için
 		procDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
 	}
 }
@@ -235,12 +291,19 @@ func (s *WindowsShade) check(hwnd uintptr) {
 	fg := foreground()
 	want := true
 	if v.App != "" {
-		if fg != s.seen {
+		if fg != s.seen && fg != hwnd {
 			s.seen = fg
 			f, ok := winlist.Foreground()
-			s.inside = ok && sameFront(f, s.target)
+			if s.inside = ok && sameFront(f, s.target); s.inside {
+				s.appWnd = fg
+			}
 		}
-		want = s.inside || fg == hwnd
+		want = s.inside
+		if fg == hwnd { // parola yazılıyor: uygulama kapanınca ya da küçülünce karartma da kalkar
+			alive, _, _ := procIsWindowW.Call(s.appWnd)
+			small, _, _ := procIsIconic.Call(s.appWnd)
+			want = alive != 0 && small == 0
+		}
 	}
 	if !want {
 		if s.shown {
@@ -286,10 +349,7 @@ func sameFront(a, b winlist.Front) bool {
 // shellInFront: Başlat menüsü ya da görev çubuğu açık; odak geri alınmaz ki bilgisayar oradan da
 // kapatılabilsin.
 func shellInFront(h uintptr) bool {
-	class := make([]uint16, 256)
-	n, _ := windows.GetClassName(windows.HWND(h), &class[0], int32(len(class)))
-	return slices.Contains([]string{"Windows.UI.Core.CoreWindow", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "XamlExplorerHostIslandWindow"},
-		windows.UTF16ToString(class[:max(n, 0)]))
+	return slices.Contains([]string{"Windows.UI.Core.CoreWindow", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "XamlExplorerHostIslandWindow"}, className(h))
 }
 
 var (
@@ -325,7 +385,13 @@ func virtualArea(list []monitorArea) (a rect) {
 	return a
 }
 
-func (s *WindowsShade) buttons(v ShadeView) (b []int) {
+func (s *WindowsShade) buttons(v ShadeView, p padView) (b []int) {
+	if p.choose {
+		return []int{shadeHalfHour, shadeHour, shadeFree, shadeParent, shadeBackOut}
+	}
+	if v.Password != "" {
+		b = append(b, shadeField, shadeOpen)
+	}
 	if v.Ask != "pending" {
 		b = append(b, shadeAsk)
 	}
@@ -343,6 +409,18 @@ func (s *WindowsShade) label(b int) string {
 		return "Ek süre iste"
 	case shadeSwitch:
 		return "Hesap değiştir"
+	case shadeOpen:
+		return "Aç"
+	case shadeHalfHour:
+		return "30 dakika"
+	case shadeHour:
+		return "1 saat"
+	case shadeFree:
+		return "Bugün serbest"
+	case shadeParent:
+		return "Ben kullanıyorum"
+	case shadeBackOut:
+		return "Vazgeç"
 	}
 	if !s.asked.IsZero() {
 		return "Kapatmak için yeniden tıklayın"
@@ -353,6 +431,11 @@ func (s *WindowsShade) label(b int) string {
 // draw yazıyı ve düğmeleri her monitörün ortasına çizer; origin pencerenin sol üstüdür.
 func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits []shadeHit) {
 	all := virtualArea(list)
+	p := s.pad.view(time.Now())
+	title, body := v.title(), v.body()
+	if p.choose {
+		title, body = "Ne kadar açılsın?", "“Ben kullanıyorum” süreyi saymaz; ekran kilitlenince, bilgisayar uyuyunca ya da yarım saat dokunulmayınca biter."
+	}
 	brush, _, _ := procCreateSolidBrush.Call(shadeBack)
 	full := rect{0, 0, all.right - all.left, all.bottom - all.top}
 	procFillRect.Call(hdc, uintptr(unsafe.Pointer(&full)), brush)
@@ -365,6 +448,9 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 		w := min(scale(620), width-scale(32))
 		x := left + (width-w)/2
 		y := top + height/2 - scale(130)
+		if v.Password != "" {
+			y = max(top+height/2-scale(270), top+scale(16))
+		}
 		text := func(t string, size, weight int, color, flags uintptr, rc rect) rect {
 			font := noticeFont(int(scale(size)), weight)
 			old, _, _ := procSelectObject.Call(hdc, font)
@@ -378,34 +464,100 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 			procDeleteObject.Call(font)
 			return rc
 		}
-		rc := text(v.title(), 30, 600, shadeText, dtCenter|dtWordBreak|dtNoPrefix, rect{x, y, x + w, y})
-		rc = text(v.body(), 18, 400, shadeMuted, dtCenter|dtWordBreak|dtNoPrefix, rect{x, rc.bottom + scale(14), x + w, 0})
+		rc := text(title, 30, 600, shadeText, dtCenter|dtWordBreak|dtNoPrefix, rect{x, y, x + w, y})
+		rc = text(body, 18, 400, shadeMuted, dtCenter|dtWordBreak|dtNoPrefix, rect{x, rc.bottom + scale(14), x + w, 0})
 		y = rc.bottom + scale(32)
-		for i, b := range s.buttons(v) {
+		for i, b := range s.buttons(v, p) {
 			bw := min(scale(300), w)
+			if b == shadeField {
+				rc = text(v.ask(), 15, 600, shadeText, dtCenter|dtWordBreak|dtNoPrefix, rect{x, y, x + w, y})
+				y = rc.bottom + scale(8)
+			}
 			r := rect{left + (width-bw)/2, y, left + (width+bw)/2, y + scale(48)}
 			color := uintptr(shadeButton)
 			if i == s.focus {
 				color = shadeFocus
 			}
-			drawButton(hdc, r, s.label(b), int(scale(17)), int(scale(16)), int(scale(2)), color)
+			if b == shadeField {
+				drawField(hdc, r, p, i == s.focus, scale, color)
+			} else {
+				drawButton(hdc, r, s.label(b), int(scale(17)), int(scale(16)), int(scale(2)), color)
+			}
 			hits = append(hits, shadeHit{r, b})
 			y = r.bottom + scale(12)
+			if hint := p.hint; b == shadeField {
+				if hint == "" && s.focus == i && capsLock() {
+					hint = "Büyük harf kilidi (Caps Lock) açık."
+				}
+				if hint != "" {
+					rc = text(hint, 15, 400, shadeWarn, dtCenter|dtWordBreak|dtNoPrefix, rect{x, r.bottom + scale(6), x + w, 0})
+					y = rc.bottom + scale(10)
+				}
+			}
+			if b == shadeOpen {
+				y += scale(16)
+			}
 		}
 	}
 	return hits
 }
 
+func capsLock() bool {
+	r, _, _ := procGetKeyState.Call(0x14) // VK_CAPITAL
+	return r&1 != 0
+}
+
+// layoutName, etkin klavye düzeninin iki harfli dilidir ("TR").
+func layoutName() string {
+	hkl, _, _ := procGetKeyboardLayout.Call(0)
+	buf := make([]uint16, 9)
+	n, _, _ := procGetLocaleInfo.Call(hkl&0xFFFF, 0x59, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf))) // LOCALE_SISO639LANGNAME
+	if n < 2 {
+		return ""
+	}
+	return strings.ToUpper(windows.UTF16ToString(buf))
+}
+
+// drawField parola kutusudur: yazılan yalnız noktalarla, sağda klavye dili.
+func drawField(hdc uintptr, r rect, p padView, focused bool, scale func(int) int32, edge uintptr) {
+	t := strings.Repeat("●", min(p.typed, 18))
+	color := uintptr(shadeText)
+	switch {
+	case p.busy:
+		t, color = "Denetleniyor…", shadeMuted
+	case t == "" && !p.locked:
+		t, color = "Şifreyi yazın", shadeMuted
+		if focused {
+			t = "│ " + t
+		}
+	}
+	drawBox(hdc, r, t, int(scale(17)), int(scale(16)), int(scale(2)), edge, shadeBack, color)
+	if l := layoutName(); l != "" && !p.busy {
+		font := noticeFont(int(scale(12)), 600)
+		old, _, _ := procSelectObject.Call(hdc, font)
+		procSetTextColor.Call(hdc, shadeMuted)
+		u, _ := windows.UTF16FromString(l)
+		in := rect{r.right - scale(40), r.top, r.right - scale(8), r.bottom}
+		procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(&u[0])), uintptr(len(u)-1), uintptr(unsafe.Pointer(&in)), dtCenter|dtVCenter|dtSingleLine|dtNoPrefix)
+		procSelectObject.Call(hdc, old)
+		procDeleteObject.Call(font)
+	}
+}
+
 // drawButton yuvarlak köşeli düğmeyi ve yazısını çizer.
 func drawButton(hdc uintptr, r rect, label string, size, corner, line int, edge uintptr) {
-	brush, _, _ := procCreateSolidBrush.Call(shadeButton)
+	drawBox(hdc, r, label, size, corner, line, edge, shadeButton, shadeText)
+}
+
+func drawBox(hdc uintptr, r rect, label string, size, corner, line int, edge, back, color uintptr) {
+	brush, _, _ := procCreateSolidBrush.Call(back)
 	pen, _, _ := procCreatePen.Call(0, uintptr(line), edge)
 	oldPen, _, _ := procSelectObject.Call(hdc, pen)
 	oldBrush, _, _ := procSelectObject.Call(hdc, brush)
 	procRoundRect.Call(hdc, uintptr(r.left), uintptr(r.top), uintptr(r.right), uintptr(r.bottom), uintptr(corner), uintptr(corner))
 	font := noticeFont(size, 600)
 	oldFont, _, _ := procSelectObject.Call(hdc, font)
-	procSetTextColor.Call(hdc, shadeText)
+	procSetTextColor.Call(hdc, color)
 	procSetBkMode.Call(hdc, bkTransparent)
 	t, _ := windows.UTF16FromString(label)
 	procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(&t[0])), uintptr(len(t)-1), uintptr(unsafe.Pointer(&r)), dtCenter|dtVCenter|dtSingleLine|dtNoPrefix)
@@ -420,14 +572,31 @@ func drawButton(hdc uintptr, r rect, label string, size, corner, line int, edge 
 func (s *WindowsShade) press(hwnd uintptr, b int) {
 	switch b {
 	case shadeMinimize:
-		if fg := foreground(); fg != 0 && fg != hwnd {
+		fg := foreground()
+		if fg == hwnd {
+			fg = s.appWnd
+		}
+		if fg != 0 {
 			procShowWindowAsync.Call(fg, swMinimize)
 		}
 	case shadeAsk:
 		s.mu.Lock()
 		s.want, s.view.Ask = true, "pending"
 		s.mu.Unlock()
-		s.focus = -1
+		if s.focus >= 0 { // düğme kalkınca sıra kaymasın
+			s.focus = -1
+		}
+	case shadeField:
+		s.focus = 0
+		if foreground() != hwnd { // uygulama karartmasında odak uygulamadadır
+			shellcom.AllowForeground()
+			procSetForegroundWindow.Call(hwnd)
+		}
+	case shadeOpen:
+		s.pad.submit()
+		s.focus = 0
+	case shadeHalfHour, shadeHour, shadeFree, shadeParent, shadeBackOut:
+		s.pad.choose(shadeChoices[b])
 	case shadeSwitch:
 		// Oturum açma ekranı gelir; programlar açık kalır.
 		if r, _, err := procWTSDisconnectSession.Call(0, uintptr(0xFFFFFFFF), 0); r == 0 {
@@ -453,6 +622,17 @@ func shadeWndProc(hwnd, m, wp, lp uintptr) uintptr {
 	s.mu.Lock()
 	v := s.view
 	s.mu.Unlock()
+	pad := s.pad.view(time.Now())
+	if pad.choose != s.drawn.choose { // parola doğru ya da seçim bitti: sıra baştan
+		s.focus = -1
+		if !pad.choose {
+			s.focus = 0
+		}
+	}
+	if pad != s.drawn {
+		s.drawn = pad
+		procInvalidateRect.Call(hwnd, 0, 1)
+	}
 	switch uint32(m) {
 	case wmPaint:
 		var ps paintStruct
@@ -486,18 +666,34 @@ func shadeWndProc(hwnd, m, wp, lp uintptr) uintptr {
 		}
 		return 0
 	case wmKeyDown:
-		b := s.buttons(v)
+		b := s.buttons(v, pad)
+		s.focus = min(s.focus, len(b)-1)
+		field := s.focus >= 0 && b[s.focus] == shadeField
 		switch wp {
 		case 0x09, 0x27, 0x28: // Tab, sağ, aşağı
 			s.focus = (s.focus + 1) % len(b)
 		case 0x25, 0x26: // sol, yukarı
 			s.focus = (max(s.focus, 0) + len(b) - 1) % len(b)
 		case 0x0D, 0x20: // Enter, boşluk
-			if s.focus >= 0 {
+			switch {
+			case field && wp == 0x0D:
+				s.press(hwnd, shadeOpen)
+			case field:
+			case s.focus >= 0:
+				s.eat = wp == 0x20
 				s.press(hwnd, b[s.focus])
 			}
 		}
 		procInvalidateRect.Call(hwnd, 0, 1)
+		return 0
+	case wmChar:
+		b := s.buttons(v, pad)
+		if s.eat {
+			s.eat = false
+		} else if s.focus >= 0 && s.focus < len(b) && b[s.focus] == shadeField {
+			s.pad.key(uint16(wp))
+			procInvalidateRect.Call(hwnd, 0, 1)
+		}
 		return 0
 	case wmClose:
 		return 0 // Alt+F4 karartmayı kapatmaz

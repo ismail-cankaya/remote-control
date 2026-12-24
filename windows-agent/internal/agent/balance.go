@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/db"
 	"remotecontrol/windows-agent/internal/shade"
@@ -15,7 +16,7 @@ import (
 var errNoHelper = errors.New("oturum yardımcısı bağlı değil")
 
 // openBalance süre sayacını bu bilgisayarın oturumlarına ve yardımcısına bağlar (ADR-0068).
-func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() error, log *slog.Logger) (*balance.Engine, error) {
+func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager, sleep func() error, log *slog.Logger) (*balance.Engine, error) {
 	call := func(ctx context.Context, session uint32, method string, params any) (json.RawMessage, error) {
 		h := hs.Helper()
 		if h == nil || h.SessionID() != session {
@@ -33,12 +34,13 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 				Idle  int          `json:"idleSeconds"`
 				Sound bool         `json:"sound"`
 				App   *balance.App `json:"app"`
+				Shade bool         `json:"shade"`
 				Ask   int64        `json:"ask"`
 			}
 			if err != nil || json.Unmarshal(raw, &r) != nil {
 				return balance.Activity{}, false
 			}
-			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound, App: r.App, Ask: r.Ask}, true
+			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound, App: r.App, Shade: r.Shade, Ask: r.Ask}, true
 		},
 		Resolve: func(ctx context.Context, id string) (a balance.App, err error) {
 			h := hs.Helper()
@@ -56,15 +58,16 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})
 			return err
 		},
-		Front: func(ctx context.Context, session uint32) (*balance.App, bool) {
+		Front: func(ctx context.Context, session uint32) (*balance.App, bool, bool) {
 			raw, err := sm.Call(ctx, session, "shade.front", nil)
 			var r struct {
-				App *balance.App `json:"app"`
+				App   *balance.App `json:"app"`
+				Shade bool         `json:"shade"`
 			}
 			if err != nil || json.Unmarshal(raw, &r) != nil {
-				return nil, false
+				return nil, false, false
 			}
-			return r.App, true
+			return r.App, r.Shade, true
 		},
 		Shade: func(ctx context.Context, session uint32, v *balance.Shade) (bool, error) {
 			if v == nil {
@@ -79,6 +82,15 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 			}
 			return r.Asked, err
 		},
+		ShadeWait: func(ctx context.Context, session uint32, reply balance.ShadeReply) (in balance.ShadeInput, err error) {
+			raw, err := sm.Wait(ctx, session, reply)
+			if err == nil {
+				err = json.Unmarshal(raw, &in)
+			}
+			return in, err
+		},
+		ShadeLost: sm.Lost,
+		Windows:   authz.LogonAdmin, Try: az.Try,
 		Sleep: sleep,
 		Lock: func(ctx context.Context, session uint32) error {
 			_, err := call(ctx, session, "session.lock", nil)
@@ -103,4 +115,17 @@ func (l *limits) needAccount(user string) bool {
 	return err != nil || l.e.Limited(sid) || !balance.IsAdmin(sid)
 }
 
-func (l *limits) allowed(sid string) bool { return l.e == nil || !l.e.Limited(sid) }
+// allowed: hesap Yönetici Modu'nu Windows parolasıyla açabilir. Ortak hesabın parolası yetkilinindir;
+// ebeveyn parolası konunca yalnız o geçer (ADR-0070).
+func (l *limits) allowed(sid string) bool {
+	return l.e == nil || !l.e.Limited(sid) || l.e.Shared(sid) && !l.e.ParentSet()
+}
+
+func (l *limits) parentSet() bool { return l.e != nil && l.e.ParentSet() }
+
+func (l *limits) checkParent(password string) error {
+	if l.e == nil {
+		return authz.ErrNotAdmin
+	}
+	return l.e.CheckParent(password)
+}

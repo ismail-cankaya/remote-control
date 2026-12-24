@@ -74,11 +74,12 @@ func (r *rig) open() {
 			}
 			return nil
 		},
-		Front: func(context.Context, uint32) (*App, bool) {
+		Front: func(context.Context, uint32) (*App, bool, bool) {
 			if r.raw == nil {
-				return nil, false
+				return nil, false, false
 			}
-			return r.raw()
+			a, ok := r.raw()
+			return a, false, ok
 		},
 		Shade: func(_ context.Context, _ uint32, v *Shade) (bool, error) {
 			if v == nil || r.shadeErr == nil {

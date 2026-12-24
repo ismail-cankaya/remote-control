@@ -273,7 +273,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		if data != nil {
 			sm := shade.New(shade.WindowsLaunch(opt.HelperExe), log)
 			defer sm.Close()
-			if lim.e, err = openBalance(data, m, sm, func() error { return deps.Power.Suspend(false) }, log); err != nil {
+			if lim.e, err = openBalance(data, m, sm, az, func() error { return deps.Power.Suspend(false) }, log); err != nil {
 				lim.e = nil
 				log.Error("süre sayacı açılamadı", "err", err)
 			}
@@ -357,7 +357,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		defer gm.StopAll()
 	}
 	if opt.BalanceFake && data != nil {
-		if lim.e, err = balance.OpenFake(data, log); err != nil {
+		if lim.e, err = balance.OpenFake(data, az.Try, log); err != nil {
 			return err
 		}
 	}

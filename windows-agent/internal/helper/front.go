@@ -15,6 +15,8 @@ import (
 type FrontApp struct {
 	Keys []string `json:"keys"`
 	Name string   `json:"name"`
+	// Shade: öndeki, karartma penceresinin kendisi (parola yazılıyor); altındaki uygulama sürer.
+	Shade bool `json:"-"`
 }
 
 const maxFrontKeys = 8
