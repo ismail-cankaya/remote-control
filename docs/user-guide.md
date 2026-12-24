@@ -299,6 +299,9 @@ Telefon ile bilgisayar başındaki kişi, ekran yayını açmadan yazışır (3.
 - **Bilgisayarda:** **Bu cihaz → Mesajlar**, sonra cihazı seçin. Enter gönderir, Shift+Enter satır açar.
 - Yalnız düz metin gider, en çok 4000 karakter. Mesajlar bilgisayarda 30 gün durur. Eşleşme kaldırılınca silinir.
 - Karşıdaki uygulama kapalıysa mesaj bilgisayarda bekler ve uygulama açılınca görünür. Bağlantı yokken yazdığınız "Gönderilmeyi bekliyor" yazar ve bağlanınca kendiliğinden gider.
+- **Bildirim (3.6.0):** bilgisayarda mesaj gelince saat yanında bildirim çıkar; tıklayınca konuşma açılır, sağ tık bildirimi kaldırır. Telefonda konuşma sayfasındaki **Bildirimleri aç**'a ya da bilgisayarın ayarlarındaki **Mesaj gelince** anahtarına basın. Mesaj okununca bildirim kalkar.
+- Bilgisayar kilitliyken bildirimde metin görünmez. Sıkı mod açıkken telefondaki bildirimde de görünmez.
+- **Ekran** sayfasındaki **Önce mesaj gönder** konuşmayı yayından önce açar. Yayın sürerken üst çubuktaki **Mesajlar** düğmesi konuşmayı görüntünün yanında gösterir.
 - Bir telefon başka telefonun konuşmasını göremez. Bilgisayardaki uygulamayı açabilen herkes ise bütün konuşmaları görür.
 
 ### Denetim günlüğü
