@@ -16,6 +16,7 @@ import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/status_dot.dart';
 import 'add_device_screen.dart';
+import 'balance/all_computers.dart';
 import 'bluetooth_input_page.dart';
 import 'device/input_tabs.dart';
 import 'device/remote_input_page.dart';
@@ -85,6 +86,23 @@ class DevicesScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
+              if (balanceComputers(paired).length > 1) ...[
+                const SizedBox(height: 28),
+                SettingsGroup(
+                  children: [
+                    NavRow(
+                      icon: Icons.child_care,
+                      title: l10n.allBalanceTitle,
+                      subtitle: l10n.allBalanceHint,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AllComputersPage(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               if (btOnly.isNotEmpty) ...[
                 const SizedBox(height: 28),
                 SettingsGroup(

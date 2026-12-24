@@ -9960,6 +9960,66 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Görev yanıtlandı'**
   String get auditBalanceTaskAnswer;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün bilgisayarlarda bugün'**
+  String get allBalanceTitle;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocukların süresi tek yerde'**
+  String get allBalanceHint;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün toplam'**
+  String get allBalanceTotal;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} bilgisayarda'**
+  String allBalanceOn(int count);
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarların bazılarından bilgi alınamadı; toplam eksik olabilir.'**
+  String get allBalanceMissing;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı adlı hesaplar toplanır. Her bilgisayarın sınırı ayrıdır: birinde süre dolunca ötekinde işlemeye devam eder. Toplamı sınırlamak için süreyi bilgisayarlar arasında bölün.'**
+  String get allBalanceSeparate;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ulaşılamadı'**
+  String get allBalanceNoReach;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanılıyor…'**
+  String get allBalanceLoading;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırı olan hesap yok'**
+  String get allBalanceNone;
+
+  /// Birden çok bilgisayar (5.6.15)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre koymak için dokunun'**
+  String get allBalanceNoneHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

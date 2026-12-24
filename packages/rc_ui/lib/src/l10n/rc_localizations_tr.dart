@@ -5692,4 +5692,38 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceTaskAnswer => 'Görev yanıtlandı';
+
+  @override
+  String get allBalanceTitle => 'Bütün bilgisayarlarda bugün';
+
+  @override
+  String get allBalanceHint => 'Çocukların süresi tek yerde';
+
+  @override
+  String get allBalanceTotal => 'Bugün toplam';
+
+  @override
+  String allBalanceOn(int count) {
+    return '$count bilgisayarda';
+  }
+
+  @override
+  String get allBalanceMissing =>
+      'Bilgisayarların bazılarından bilgi alınamadı; toplam eksik olabilir.';
+
+  @override
+  String get allBalanceSeparate =>
+      'Aynı adlı hesaplar toplanır. Her bilgisayarın sınırı ayrıdır: birinde süre dolunca ötekinde işlemeye devam eder. Toplamı sınırlamak için süreyi bilgisayarlar arasında bölün.';
+
+  @override
+  String get allBalanceNoReach => 'Ulaşılamadı';
+
+  @override
+  String get allBalanceLoading => 'Bağlanılıyor…';
+
+  @override
+  String get allBalanceNone => 'Sınırı olan hesap yok';
+
+  @override
+  String get allBalanceNoneHint => 'Süre koymak için dokunun';
 }
