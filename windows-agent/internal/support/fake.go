@@ -19,7 +19,7 @@ type devDesk struct{ open func(string) }
 func (d devDesk) Call(ctx context.Context, method string, params any) (json.RawMessage, error) {
 	switch method {
 	case "support.confirm":
-		return json.RawMessage(`{"approved":true}`), nil
+		return json.RawMessage(`{"approved":true,"media":["pcMic","adminMic","pcCam","adminCam"]}`), nil
 	case "support.open":
 		b, _ := json.Marshal(params)
 		var p struct {

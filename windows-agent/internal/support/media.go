@@ -1,6 +1,6 @@
 // Package support, telefon ile bilgisayardaki masaüstü uygulaması arasındaki görüşmeyi yönetir:
 // istek, bilgisayarda kabul, gösterge, sinyal iletimi ve bitiş (ADR-0067, protocol/README.md §5.22).
-// Ses buradan geçmez; iki uygulama arasında doğrudan gider.
+// Ses ve görüntü buradan geçmez; iki uygulama arasında doğrudan gider.
 package support
 
 import (
@@ -19,10 +19,14 @@ const (
 	PCMic Medium = "pcMic"
 	// AdminMic yöneticinin sesidir; bilgisayarda çalınır ("Ses gönder").
 	AdminMic Medium = "adminMic"
+	// PCCam bilgisayarın kamerasıdır ("Görüntü al").
+	PCCam Medium = "pcCam"
+	// AdminCam yöneticinin görüntüsüdür; bilgisayarda gösterilir ("Görüntü gönder").
+	AdminCam Medium = "adminCam"
 )
 
 // all, ortamların her yerde kullanılan sırasıdır.
-var all = []Medium{PCMic, AdminMic}
+var all = []Medium{PCMic, AdminMic, PCCam, AdminCam}
 
 // ErrBadMedia: liste boş, tanınmayan ya da yinelenen ortam içeriyor.
 var ErrBadMedia = errors.New("support: geçersiz ortam listesi")
@@ -76,8 +80,11 @@ func checkSDP(raw string, pc bool, media []Medium) error {
 }
 
 func mediaOf(kind string) (fromPC, fromAdmin Medium, ok bool) {
-	if kind == "audio" {
+	switch kind {
+	case "audio":
 		return PCMic, AdminMic, true
+	case "video":
+		return PCCam, AdminCam, true
 	}
 	return "", "", false
 }

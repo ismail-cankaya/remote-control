@@ -180,7 +180,7 @@ func (m *Manager) flow(c *call) (reason string, shown bool) {
 	if r := m.ask(c); r != "" {
 		return r, false
 	}
-	m.o.Record(c.owner, "support.accept", "allowed", mediaText(c.media))
+	m.o.Record(c.owner, "support.accept", "allowed", mediaText(m.open(c)))
 	m.setState(c, StateOpening)
 	if err := m.indicate(c.ctx, c, true); err != nil {
 		if r := causeOf(c); r != "" {
@@ -205,9 +205,16 @@ func (m *Manager) flow(c *call) (reason string, shown bool) {
 		return r, true
 	}
 	m.setState(c, StateActive)
-	m.o.Log.Info("görüşme başladı", "by", c.owner.Name(), "media", c.media)
+	m.o.Log.Info("görüşme başladı", "by", c.owner.Name(), "media", m.open(c))
 	<-c.ctx.Done()
 	return causeOf(c), true
+}
+
+// open, o an açık olan ortamlardır.
+func (m *Manager) open(c *call) []Medium {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return slices.Clone(c.media)
 }
 
 // causeOf bitirilmişse nedenini verir.
@@ -238,11 +245,13 @@ func (m *Manager) ask(c *call) string {
 	m.prompting.Add(1)
 	release := m.o.Prompt()
 	defer func() { release(); m.prompting.Add(-1) }()
-	m.o.Log.Info("görüşme isteği soruluyor", "by", c.owner.Name(), "media", c.media)
+	wanted := m.open(c)
+	m.o.Log.Info("görüşme isteği soruluyor", "by", c.owner.Name(), "media", wanted)
 
 	type answer struct {
-		Approved bool   `json:"approved"`
-		Reason   string `json:"reason"`
+		Approved bool     `json:"approved"`
+		Reason   string   `json:"reason"`
+		Media    []Medium `json:"media"`
 	}
 	var ans answer
 	done := make(chan error, 1)
@@ -250,7 +259,7 @@ func (m *Manager) ask(c *call) string {
 		ctx, cancel := context.WithTimeout(context.Background(), m.o.AskTimeout+3*time.Second)
 		defer cancel()
 		raw, err := c.h.Call(ctx, "support.confirm", map[string]any{
-			"name": c.owner.Name(), "media": c.media, "timeoutMs": m.o.AskTimeout.Milliseconds()})
+			"name": c.owner.Name(), "media": wanted, "timeoutMs": m.o.AskTimeout.Milliseconds()})
 		if err == nil {
 			err = json.Unmarshal(raw, &ans)
 		}
@@ -273,11 +282,22 @@ func (m *Manager) ask(c *call) string {
 		m.o.Log.Error("görüşme sorusu gösterilemedi", "err", err)
 		return ReasonIndicatorFailed
 	case ans.Approved:
-		return ""
+		return m.accept(c, ans.Media)
 	case ans.Reason == ReasonTimeout, ans.Reason == ReasonLocked:
 		return ans.Reason
 	}
 	return ReasonRejected
+}
+
+// accept görüşmeyi kabul edilen ortamlarla sınırlar. Yalnız istenenler kabul edilmiş sayılır.
+func (m *Manager) accept(c *call, granted []Medium) string {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c.media = slices.DeleteFunc(slices.Clone(c.media), func(md Medium) bool { return !slices.Contains(granted, md) })
+	if len(c.media) == 0 {
+		return ReasonRejected
+	}
+	return ""
 }
 
 func (m *Manager) indicate(ctx context.Context, c *call, on bool) error {
@@ -492,7 +512,8 @@ func (m *Manager) Connected(p Party, id string) error {
 }
 
 // Close bir ortamı kapatır; iki taraf da kapatabilir. Son ortam kapanınca görüşme biter.
-func (m *Manager) Close(p Party, id string, md Medium) error {
+// failed: ortam açılamadığı için kapandı; karşı tarafa nedeniyle bildirilir.
+func (m *Manager) Close(p Party, id string, md Medium, failed bool) error {
 	m.mu.Lock()
 	c, err := m.of(p, id)
 	if err != nil {
@@ -506,17 +527,25 @@ func (m *Manager) Close(p Party, id string, md Medium) error {
 	}
 	if len(c.media) == 1 {
 		m.mu.Unlock()
+		if failed {
+			c.end(endReason(ReasonMediaFailed))
+			return nil
+		}
 		return m.End(p, id, "")
 	}
 	c.media = slices.Delete(slices.Clone(c.media), i, i+1)
 	data := map[string]any{"callId": id, "media": slices.Clone(c.media)}
+	result := "allowed"
+	if failed {
+		data["failed"], result = md, "failed"
+	}
 	owner, peer, asking := c.owner, c.peer, c.state == StateAsking
 	m.mu.Unlock()
 	if peer != nil {
-		peer.SendEvent("support.media", data) // önce mikrofon kapansın, sonra gösterge değişsin
+		peer.SendEvent("support.media", data) // önce ortam kapansın, sonra gösterge değişsin
 	}
 	owner.SendEvent("support.media", data)
-	m.o.Record(owner, "support.close", "allowed", string(md))
+	m.o.Record(owner, "support.close", result, string(md))
 	if !asking {
 		if err := m.indicate(c.ctx, c, true); err != nil {
 			c.end(endReason(ReasonIndicatorLost))

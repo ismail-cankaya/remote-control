@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"remotecontrol/windows-agent/internal/ipc"
@@ -39,21 +40,82 @@ const (
 	maxTicket = 64
 )
 
-// callQuestion kabul sorusunun metnidir.
-func callQuestion(name string, media []string) string {
+// callQuestion bir kabul sorusudur; onaylanırsa yalnız media açılır.
+type callQuestion struct {
+	media []string
+	body  string
+}
+
+// callQuestions kabul sorularıdır: ses ve görüntü ayrı sorulur ki biri reddedilebilsin.
+func callQuestions(name string, media []string) []callQuestion {
 	if name == "" {
 		name = "Bağlı kumanda"
 	}
-	var b strings.Builder
-	b.WriteString(name + " bu bilgisayarla sesli görüşme istiyor.\n\nKabul ederseniz:\n")
-	if slices.Contains(media, "pcMic") {
-		b.WriteString("  •  Bu bilgisayarın mikrofonu açılır; " + name + " sizi duyar.\n")
+	ask := func(kind string, lines map[string]string, order ...string) (callQuestion, bool) {
+		var q callQuestion
+		var b strings.Builder
+		b.WriteString(name + " bu bilgisayarla " + kind + " görüşme istiyor.\n\nKabul ederseniz:\n")
+		for _, m := range order {
+			if slices.Contains(media, m) {
+				q.media = append(q.media, m)
+				b.WriteString("  •  " + lines[m] + "\n")
+			}
+		}
+		b.WriteString("\nGörüşme kaydedilmez. Ekranın üstündeki Bitir düğmesiyle istediğiniz an bitirebilirsiniz.\n\nKabul ediyor musunuz?")
+		q.body = b.String()
+		return q, len(q.media) > 0
 	}
-	if slices.Contains(media, "adminMic") {
-		b.WriteString("  •  " + name + " adlı cihazdan gelen sesi duyarsınız.\n")
+	var out []callQuestion
+	if q, ok := ask("sesli", map[string]string{
+		"pcMic":    "Bu bilgisayarın mikrofonu açılır; " + name + " sizi duyar.",
+		"adminMic": name + " adlı cihazdan gelen sesi duyarsınız.",
+	}, "pcMic", "adminMic"); ok {
+		out = append(out, q)
 	}
-	b.WriteString("\nGörüşme kaydedilmez. Ekranın üstündeki Bitir düğmesiyle istediğiniz an bitirebilirsiniz.\n\nKabul ediyor musunuz?")
-	return b.String()
+	if q, ok := ask("görüntülü", map[string]string{
+		"pcCam":    "Bu bilgisayarın kamerası açılır; " + name + " sizi görür.",
+		"adminCam": name + " adlı cihazın kamerasını görürsünüz.",
+	}, "pcCam", "adminCam"); ok {
+		out = append(out, q)
+	}
+	return out
+}
+
+// callResult kabulün sonucudur; Media kabul edilen ortamlardır.
+type callResult struct {
+	Approved bool     `json:"approved"`
+	Reason   string   `json:"reason,omitempty"`
+	Media    []string `json:"media,omitempty"`
+}
+
+// askCall soruları sırayla sorar; hepsinin toplam süresi timeout'tur. Yanıtlanmayan soru rettir.
+func askCall(ops SupportOps, name string, media []string, timeout time.Duration, dismissed func() bool) (callResult, error) {
+	res := callResult{Reason: "rejected"}
+	deadline := time.Now().Add(timeout)
+	for _, q := range callQuestions(name, media) {
+		left := time.Until(deadline)
+		if dismissed() || ops.Locked() || left <= 0 {
+			break
+		}
+		yes, timedOut, err := ops.AskCall(q.body, left)
+		if err != nil {
+			return callResult{}, err
+		}
+		if yes {
+			res.Media = append(res.Media, q.media...)
+		}
+		if timedOut {
+			res.Reason = "timeout"
+			break
+		}
+	}
+	if dismissed() {
+		return callResult{Reason: "rejected"}, nil
+	}
+	if len(res.Media) > 0 {
+		res.Approved, res.Reason = true, ""
+	}
+	return res, nil
 }
 
 func shorten(s string, n int) string {
@@ -65,6 +127,7 @@ func shorten(s string, n int) string {
 
 // WithSupport, support.* isteklerini işler; kalanını next'e verir.
 func WithSupport(ops SupportOps, log *slog.Logger, next ipc.Handler) ipc.Handler {
+	var asking, dismissed atomic.Bool
 	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
 		if !strings.HasPrefix(method, "support.") {
 			return next(ctx, method, params)
@@ -88,20 +151,22 @@ func WithSupport(ops SupportOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 		switch method {
 		case "support.confirm":
 			if ops.Locked() {
-				return confirmResult{Reason: "locked"}, nil
+				return callResult{Reason: "locked"}, nil
 			}
-			yes, timedOut, err := ops.AskCall(callQuestion(p.Name, p.Media), time.Duration(p.TimeoutMs)*time.Millisecond)
-			switch {
-			case err != nil:
+			dismissed.Store(false)
+			asking.Store(true)
+			defer asking.Store(false)
+			res, err := askCall(ops, p.Name, p.Media, time.Duration(p.TimeoutMs)*time.Millisecond, dismissed.Load)
+			if err != nil {
 				return fail("Görüşme sorusu gösterilemedi", err)
-			case timedOut:
-				return confirmResult{Reason: "timeout"}, nil
-			case !yes:
-				return confirmResult{Reason: "rejected"}, nil
 			}
-			return confirmResult{Approved: true}, nil
+			return res, nil
 		case "support.dismiss":
-			ops.DismissCall()
+			dismissed.Store(true)
+			// İki sorunun arasına denk gelirse sonraki de kapansın.
+			for end := time.Now().Add(2 * time.Second); asking.Load() && time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+				ops.DismissCall()
+			}
 			return struct{}{}, nil
 		case "support.indicator":
 			if p.Active && ops.Locked() {
