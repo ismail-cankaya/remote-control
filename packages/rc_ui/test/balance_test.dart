@@ -646,7 +646,10 @@ void main() {
       await t.tap(find.text('Oyun'));
       await settle(t);
       expect(
-        find.textContaining('başka bir Windows yönetici hesabı'),
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('başka bir Windows yönetici hesabı'),
+        ),
         findsOneWidget,
       );
       await t.tap(find.text('Tamam'));
