@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.1.0 (`release/5`)
-- **Sıradaki:** 5.2.0, dal `feature/5.2-dim-and-sleep-actions` (`release/5`'ten)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.2.0 (`release/5`)
+- **Sıradaki:** 5.3.0, dal `feature/5.3-extra-time-requests` (`release/5`'ten)
 
 ## Çalışma kuralları
 
@@ -34,7 +34,7 @@
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ✅ |
 | 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | 👀 |
 | 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | 👀 |
-| 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | ⬜ |
+| 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | 👀 |
 | 5.3 | Ek süre | `feature/5.3-extra-time-requests` | 83 | 0068 | ⬜ |
 | 5.4 | Zaman dilimleri, istisnalar | `feature/5.4-time-windows-and-exceptions` | 84 | 0068 | ⬜ |
 
@@ -306,3 +306,28 @@ Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, `rc_ui`
 - [ ] Uygulama ve bilgisayar sınırı birlikte
 - [ ] Kilit açıldıktan sonra uygulamayı kapatma; başka uygulamada kilit gelmemesi
 - [ ] Yönetici olarak açılan uygulama
+
+## 5.2.0 — Karartma ve uyku
+
+- [x] **1.** Motor: karart ve uyut eylemleri, başarısız olursa kilit
+- [x] **2.** SYSTEM yetkili karartma süreci, bütün monitörleri kaplayan pencere
+- [x] **3.** Oturum yardımcısı kapalıyken öndeki uygulamayı bu süreçten okuma
+- [x] **4.** Sınır ekranında **Karart** ve **Uyut**
+- [x] **5.** Protokol, ADR-0069, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, `rc_ui` 812, masaüstü 29, mobil 37. Kotlin değişmedi, testleri çalıştırılmadı.
+
+- Pencere testte görünmeyen ayrı bir masaüstünde açılır: bilgisayarın ekranı kararmaz.
+- SYSTEM yetkisi, uyku ve oturum ayırma kurulu sürüm ister; denenmedi.
+
+### Elle denenecekler
+- [ ] Standart hesapta karartma: Görev Yöneticisi'nden kapatılamaması
+- [ ] Çok monitör; karartma sırasında monitör takıp çıkarma
+- [ ] Tam ekran oyunda karartma
+- [ ] **Bilgisayarı kapat**, **Hesap değiştir**, Başlat menüsünden ve Ctrl+Alt+Del'den kapatma
+- [ ] Kaydedilmemiş belge açıkken kapatma
+- [ ] Uygulama sınırında karartma: Alt+Tab, **Uygulamayı küçült**, uygulamaya dönünce yeniden kararma
+- [ ] Uyku, uyandırınca 60 saniye sonra yeniden uyuma; uykusu kapalı bilgisayarda kilit
+- [ ] `rc-session`'ı sürekli kapatırken uygulama süresinin doğru sayılması
+- [ ] Telefondan **Bugün uygulama** deyince karartmanın kalkması

@@ -56,7 +56,7 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 - **Sınır:** bilgisayarı başka bir sistemle açmak ya da BIOS saatini ileri almak engellenemez; ikincisi günlüğe düşer.
 - **Sınır:** kendi oturumundaki yardımcıya kod yerleştirebilen biri "dokunulmuyor" bilgisini taklit edebilir.
 - **Sınır (5.1.0):** sürüm bilgisi olmayan bir programın adını değiştirmek ya da sürüm bilgisini bir araçla değiştirmek uygulama sınırını aşar. Bilgisayarın toplam sınırı bundan etkilenmez.
-- **Sınır (5.1.0):** yardımcıyı sürekli kapatan kişi, süreyi son uygulamaya yazdırır. 5.2.0'da öndeki uygulamayı SYSTEM yetkili bir süreç de okur.
+- **Sınır (5.1.0):** yardımcıyı sürekli kapatan kişi, süreyi son uygulamaya yazdırır. 5.2.0'da öndeki uygulamayı SYSTEM yetkili bir süreç de okur ([ADR-0069](0069-dim-and-sleep-actions.md)).
 - **Sınır (5.1.0):** Java ya da Python ile çalışan programlar aynı .exe'yi kullanır ve birlikte sayılır.
 - **Sınır:** kilidi art arda açan kişi her seferinde 60 saniye kazanır. Bu süre sayaca eklenir.
 - Etkilenen projeler: `windows-agent`, `packages`, `desktop-app`, `mobile-app`, `protocol`.
