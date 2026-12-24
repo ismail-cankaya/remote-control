@@ -35,10 +35,11 @@ class AppActions {
 
   RcLocalizations get _l10n => RcLocalizations.of(context);
 
-  Future<void> launch(AppInfo app) async {
+  /// Açma isteği başarılıysa true.
+  Future<bool> launch(AppInfo app) async {
     final guard = ref.read(launchGuardProvider);
     final key = '$deviceId\n${app.id}';
-    if (!guard.begin(key)) return;
+    if (!guard.begin(key)) return false;
     final ok = await _run(
       (s) => s.launchApp(app.id),
       success: _l10n.appLaunching(app.name),
@@ -47,15 +48,17 @@ class AppActions {
     );
     guard.end(key, ok: ok);
     if (context.mounted) ref.invalidate(windowsProvider(deviceId));
+    return ok;
   }
 
-  Future<void> activate(WindowInfo w) async {
-    await _run(
+  Future<bool> activate(WindowInfo w) async {
+    final ok = await _run(
       (s) => s.activateWindow(w.id),
       success: _l10n.windowActivated(w.title),
       gone: _l10n.windowGone(w.title),
     );
     if (context.mounted) ref.invalidate(windowsProvider(deviceId));
+    return ok;
   }
 
   /// Kapatma isteği gönderir; pencere bir süre sonra hâlâ açıksa bunu yazar.

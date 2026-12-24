@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../screens/device/apps_page.dart';
 import '../screens/error_text.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
@@ -100,6 +102,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   // Tam ekran: sistem çubukları gizli, üst çubuk yerine küçük menü düğmesi (_menu: açık mı).
   bool _full = false;
   bool _menu = false;
+  // Uygulamalar paneli: yatayda sağda, dikte altta.
+  bool _apps = false;
   bool _dialogOpen = false;
   ModalRoute<Object?>? _elevationRoute;
   bool _autoShown = false;
@@ -279,6 +283,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         unawaited(_startCapture());
       }
     }
+  }
+
+  /// Görüntü alanı değişir: süren dokunma bırakılır, yayın sürer.
+  void _setApps(bool v) {
+    if (_apps == v) return;
+    _sendAll(_touch.cancel());
+    setState(() => _apps = v);
+    if (!v && _pc) _videoFocus.requestFocus();
   }
 
   @override
@@ -578,7 +590,20 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       // Çubuk gidince kilitli Ctrl/Alt/Shift/Win'i bırakacak yer kalmaz.
       if (!shown) _mods.releaseAll();
     });
+    final caps = ref.watch(capabilitiesProvider(widget.deviceId)).value;
+    final hasApps =
+        !android &&
+        caps != null &&
+        [
+          Cap.appLaunch,
+          Cap.windowControl,
+        ].any((c) => caps.of(c) == CapabilityState.available);
+    final showApps = _apps && hasApps;
+    final size = MediaQuery.sizeOf(context);
+    final beside = pc || size.width > size.height;
     final topBar = ScreenTopBar(
+      apps: showApps,
+      onApps: hasApps ? () => _setApps(!_apps) : null,
       pc: pc,
       captured: _captured,
       onCapture: _toggleCapture,
@@ -614,11 +639,15 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       onFullscreen: () => _setFull(!_full),
     );
     return PopScope(
-      // Tam ekranda geri yalnız tam ekrandan çıkar; yayını sonraki geri kapatır.
-      canPop: !_full,
+      // Geri önce uygulamalar panelini, sonra tam ekranı kapatır; yayını sonraki geri kapatır.
+      canPop: !_full && !showApps,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          if (_full) _setFull(false);
+          if (showApps) {
+            _setApps(false);
+          } else if (_full) {
+            _setFull(false);
+          }
         } else if (!_popped) {
           _popped = true;
           _stop();
@@ -646,7 +675,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   ],
                 ),
               Expanded(
-                child: Row(
+                child: Flex(
+                  direction: beside || !showApps
+                      ? Axis.horizontal
+                      : Axis.vertical,
                   children: [
                     Expanded(
                       child: _full
@@ -681,6 +713,20 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                             )
                           : _video(context, st, l10n, method),
                     ),
+                    if (showApps)
+                      // Dikte kalan yerin yarısı: ekran klavyesi açılınca da sığar.
+                      Expanded(
+                        flex: beside ? 0 : 1,
+                        child: _AppsPanel(
+                          deviceId: widget.deviceId,
+                          caps: caps,
+                          dense: pc,
+                          width: beside ? min(360, size.width * .45) : null,
+                          onClose: () => _setApps(false),
+                          // Dikte panel yer kaplar: seçince görüntü büyüsün.
+                          onOpened: beside ? null : () => _setApps(false),
+                        ),
+                      ),
                     if (android)
                       AndroidSideBar(
                         onAction: (g) => _sideAction((s) => s.globalAction(g)),
@@ -855,6 +901,68 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
           ),
         );
       },
+    );
+  }
+}
+
+/// Canlı ekranın yanındaki uygulamalar ve açık pencereler.
+class _AppsPanel extends StatelessWidget {
+  const _AppsPanel({
+    required this.deviceId,
+    required this.caps,
+    required this.dense,
+    required this.width,
+    required this.onClose,
+    required this.onOpened,
+  });
+  final String deviceId;
+  final Capabilities caps;
+  final bool dense;
+  final double? width;
+  final VoidCallback onClose;
+  final VoidCallback? onOpened;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return SizedBox(
+      key: const Key('screenApps'),
+      width: width,
+      child: Material(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.sectionApps,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l10n.screenAppsHide,
+                    icon: const Icon(Icons.close),
+                    onPressed: onClose,
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: AppsPage(
+                deviceId: deviceId,
+                caps: caps,
+                dense: dense,
+                padding: 12,
+                offerScreen: false,
+                onOpened: onOpened,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

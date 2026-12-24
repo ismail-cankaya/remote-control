@@ -310,6 +310,8 @@ Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, h
 
 Yıldızladığınız uygulamalar **Sabitlenenler**'de ve PC'deki Genel bakış kutusunda çıkar (cihaz başına en çok 24; yalnız o kumandada saklanır).
 
+**Canlı ekrandayken** üst çubuktaki **Uygulamalar** düğmesi aynı listeyi yayını kesmeden açar (3.4.0): yatay ekranda ve bilgisayarda sağda, dik ekranda altta. Dik ekranda bir uygulama seçince panel kapanır. Geri hareketi önce paneli, sonra tam ekranı, sonra yayını kapatır.
+
 - Bölüm görünmüyorsa PC'deki ajan eskidir, güncelleyin. Pasifse PC'de oturum açık değildir.
 - Yönetici izni isteyen uygulamada Windows'un sorusu PC'de çıkar.
 - Yönetici olarak çalışan pencereye geçilemeyebilir ya da pencere kapatılamayabilir; neden yazılır.
