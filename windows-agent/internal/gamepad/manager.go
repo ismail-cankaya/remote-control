@@ -33,6 +33,7 @@ type Owner interface {
 type Deps struct {
 	Backends      []Backend // tercih sırasıyla
 	Log           *slog.Logger
+	Blocked       func() bool   // bilgisayarda onay sorusu açık; kol boşta görünür (nil olabilir)
 	Silence       time.Duration // bu kadar veri gelmezse düğmeler bırakılır (500 ms)
 	AnswerTimeout time.Duration // teklif sonrası bağlanma sınırı (15 sn)
 	RumbleRepeat  time.Duration // süren titreşimin yinelenmesi (150 ms)
@@ -406,6 +407,9 @@ func (a *active) pump() {
 	defer t.Stop()
 	last := Report{}
 	write := func(r Report) bool {
+		if a.m.d.Blocked != nil && a.m.d.Blocked() {
+			r = Report{} // kolu fareye çeviren programla soru uzaktan onaylanamasın
+		}
 		if r == last {
 			return true
 		}

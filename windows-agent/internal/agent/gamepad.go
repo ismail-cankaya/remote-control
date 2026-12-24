@@ -11,7 +11,7 @@ import (
 )
 
 // newGamepadManager oyun kolu yöneticisini kurar: önce VIIPER, yoksa ViGEmBus (ADR-0040 §5).
-func newGamepadManager(sess *session.Manager, log *slog.Logger) *gamepad.Manager {
+func newGamepadManager(sess *session.Manager, log *slog.Logger, blocked func() bool) *gamepad.Manager {
 	viiper := &gamepad.Viiper{Ensure: func(ctx context.Context) (gamepad.ViiperServer, error) {
 		h := sess.Helper()
 		if h == nil {
@@ -35,5 +35,5 @@ func newGamepadManager(sess *session.Manager, log *slog.Logger) *gamepad.Manager
 		}
 		return r.ViiperServer, nil
 	}}
-	return gamepad.NewManager(gamepad.Deps{Backends: []gamepad.Backend{viiper, gamepad.ViGEm{}}, Log: log})
+	return gamepad.NewManager(gamepad.Deps{Backends: []gamepad.Backend{viiper, gamepad.ViGEm{}}, Log: log, Blocked: blocked})
 }

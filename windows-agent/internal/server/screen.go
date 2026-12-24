@@ -107,9 +107,6 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 		if rerr != nil {
 			return nil, rerr
 		}
-		if c.s.callActive() {
-			return nil, unavailableReason("Görüşme sürerken ekran yayını başlatılamaz", "call_active")
-		}
 		res, err := sc.Start(c.ctx, c, mon, q, p.HideIndicator)
 		if err != nil {
 			return nil, c.screenErr(err)

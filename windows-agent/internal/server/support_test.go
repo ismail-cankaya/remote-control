@@ -155,9 +155,6 @@ func TestCallThroughBothChannels(t *testing.T) {
 	resultOf(t, c.call("support.answer", map[string]any{"callId": id, "sdp": answer}))
 	ce.pc.waitEvent("support.answer")
 
-	if got := reasonOf(t, c.call("screen.start", map[string]any{})); got != "call_active" {
-		t.Fatalf("görüşmede yayın: %q", got)
-	}
 	ce.desk.end <- "user_ended"
 	if got := dataOf(t, c.waitEvent("support.ended"))["reason"]; got != "user_ended" {
 		t.Fatal(got)
@@ -192,11 +189,7 @@ func TestCallRequestRules(t *testing.T) {
 	c, other := ce.pairedClient("telefon"), ce.pairedClient("tablet")
 	c.elevate()
 	other.elevate()
-	ce.sc.on = true
-	if got := reasonOf(t, c.call("support.request", map[string]any{"media": []string{"pcMic"}})); got != "screen_active" {
-		t.Fatalf("yayında görüşme: %q", got)
-	}
-	ce.sc.on = false
+	ce.sc.on = true // ekran yayını görüşmeye engel değildir
 	for _, media := range [][]string{{}, {"x"}} {
 		if got := errorOf(t, c.call("support.request", map[string]any{"media": media})).Code; got != "invalid_params" {
 			t.Fatalf("%v: %s", media, got)
@@ -267,4 +260,33 @@ func TestCallEndsWithItsConnections(t *testing.T) {
 			t.Fatalf("bitirme sıkı modda serbesttir: %q", got)
 		}
 	})
+}
+
+// Yayın ve görüşme birlikte sürer; ekleme sorusu açıkken uzaktan giriş kesiktir.
+func TestAddWhileWatching(t *testing.T) {
+	ce := newCallEnv(t)
+	c := ce.pairedClient("telefon")
+	if got := reasonOf(t, c.call("support.add", map[string]any{"callId": "x", "media": []string{"pcCam"}})); got != "admin_required" {
+		t.Fatalf("yetkisiz: %q", got)
+	}
+	c.elevate()
+	id := ce.start(c)
+	resultOf(t, c.call("screen.start", map[string]any{}))
+	add := map[string]any{"callId": id, "media": []string{"pcCam"}}
+	resultOf(t, c.call("support.add", add))
+	<-ce.desk.asked
+	if got := reasonOf(t, c.call("input.send", map[string]any{"keys": []string{"Enter"}})); got != "prompting" {
+		t.Fatalf("soru uzaktan yanıtlanabilir: %q", got)
+	}
+	ce.desk.answer <- false
+	if got := dataOf(t, c.waitEvent("support.addDeclined"))["reason"]; got != "rejected" || !ce.m.Active() {
+		t.Fatal(got)
+	}
+	if got := reasonOf(t, c.call("support.add", add)); got != "cooldown" {
+		t.Fatal(got)
+	}
+	resultOf(t, c.call("screen.stop", map[string]any{}))
+	if !ce.m.Active() {
+		t.Fatal("yayın kapanınca görüşme bitmemeli")
+	}
 }

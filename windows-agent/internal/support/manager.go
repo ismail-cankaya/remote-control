@@ -70,6 +70,8 @@ type Options struct {
 	Helper func() Caller
 	// Prompt, kabul sorusu açıkken uzaktan girişi keser; dönen işlev yeniden açar.
 	Prompt func() (release func())
+	// Watched, görüşme sürerken ekran yayınının göstergesini gizlenemez yapar (nil olabilir).
+	Watched func(on bool)
 	// Record denetim günlüğüne yazar.
 	Record func(p Party, action, result, detail string)
 	Log    *slog.Logger
@@ -99,6 +101,8 @@ type call struct {
 	// Manager.mu altında:
 	state     string
 	media     []Medium
+	adding    bool     // ortam ekleme sorusu sürüyor
+	coming    []Medium // kabul edildi, göstergeye yazılıyor; henüz açılamaz
 	peer      Party
 	offered   bool
 	ended     bool
@@ -125,6 +129,9 @@ func New(o Options) *Manager {
 	def(&o.Cooldown, 30*time.Second)
 	if o.Prompt == nil {
 		o.Prompt = func() func() { return func() {} }
+	}
+	if o.Watched == nil {
+		o.Watched = func(bool) {}
 	}
 	if o.Record == nil {
 		o.Record = func(Party, string, string, string) {}
@@ -177,9 +184,14 @@ func (m *Manager) run(c *call) {
 // flow görüşmenin sırasıdır: soru, gösterge, uygulama, bağlantı. Mikrofon ancak uygulama biletle
 // katılınca açılır; bilet de ancak gösterge açıldıktan sonra verilir.
 func (m *Manager) flow(c *call) (reason string, shown bool) {
-	if r := m.ask(c); r != "" {
+	granted, r := m.ask(c, m.open(c))
+	if r != "" {
 		return r, false
 	}
+	m.mu.Lock()
+	c.media = granted
+	m.mu.Unlock()
+	m.o.Watched(true)
 	m.o.Record(c.owner, "support.accept", "allowed", mediaText(m.open(c)))
 	m.setState(c, StateOpening)
 	if err := m.indicate(c.ctx, c, true); err != nil {
@@ -239,13 +251,12 @@ func wait(c *call, ch <-chan struct{}, limit time.Duration, late string) string 
 	}
 }
 
-// ask bilgisayarda kabul sorar. Soru gerçekten kapanana dek uzaktan giriş kesiktir: yönetici
+// ask bilgisayarda kabul sorar ve kabul edilenleri verir; r boş değilse kabul edilmedi. Soru gerçekten kapanana dek uzaktan giriş kesiktir: yönetici
 // kendi isteğini kendisi kabul edemesin.
-func (m *Manager) ask(c *call) string {
+func (m *Manager) ask(c *call, wanted []Medium) (granted []Medium, r string) {
 	m.prompting.Add(1)
 	release := m.o.Prompt()
 	defer func() { release(); m.prompting.Add(-1) }()
-	wanted := m.open(c)
 	m.o.Log.Info("görüşme isteği soruluyor", "by", c.owner.Name(), "media", wanted)
 
 	type answer struct {
@@ -275,36 +286,108 @@ func (m *Manager) ask(c *call) string {
 		<-done
 	}
 	if r := causeOf(c); r != "" {
-		return r
+		return nil, r
 	}
 	switch {
 	case err != nil:
 		m.o.Log.Error("görüşme sorusu gösterilemedi", "err", err)
-		return ReasonIndicatorFailed
+		return nil, ReasonIndicatorFailed
 	case ans.Approved:
-		return m.accept(c, ans.Media)
+		// Yalnız istenenler kabul edilmiş sayılır.
+		if granted = both(wanted, ans.Media); len(granted) > 0 {
+			return granted, ""
+		}
 	case ans.Reason == ReasonTimeout, ans.Reason == ReasonLocked:
-		return ans.Reason
+		return nil, ans.Reason
 	}
-	return ReasonRejected
+	return nil, ReasonRejected
 }
 
-// accept görüşmeyi kabul edilen ortamlarla sınırlar. Yalnız istenenler kabul edilmiş sayılır.
-func (m *Manager) accept(c *call, granted []Medium) string {
+// Add süren görüşmeye ortam eklemek ister; bilgisayarda yeniden sorulur. Ret görüşmeyi bitirmez.
+// Sonuç `support.media` (added) ya da `support.addDeclined` olayıyla bildirilir.
+func (m *Manager) Add(p Party, id string, media []Medium) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	c.media = slices.DeleteFunc(slices.Clone(c.media), func(md Medium) bool { return !slices.Contains(granted, md) })
-	if len(c.media) == 0 {
-		return ReasonRejected
+	c, err := m.of(p, id)
+	if err != nil {
+		return err
 	}
-	return ""
+	if p != c.owner || c.state != StateActive || c.ctx.Err() != nil {
+		return ErrNoCall
+	}
+	if c.adding {
+		return ErrBusy
+	}
+	if len(both(c.media, media)) > 0 {
+		return ErrBadMedia // zaten açık
+	}
+	if left := time.Until(m.denied[c.client]); left > 0 {
+		return &CooldownError{left}
+	}
+	c.adding = true
+	go m.add(c, slices.Clone(media))
+	return nil
+}
+
+// add ekleme sorusunu sorar. Sıra görüşmenin başındakiyle aynıdır: kabul, gösterge, ortam.
+func (m *Manager) add(c *call, wanted []Medium) {
+	granted, r := m.ask(c, wanted)
+	if r != "" {
+		m.mu.Lock()
+		c.adding = false
+		if r == ReasonRejected || r == ReasonTimeout {
+			m.denied[c.client] = time.Now().Add(m.o.Cooldown)
+		}
+		m.mu.Unlock()
+		if c.ctx.Err() != nil {
+			return // görüşme bitti; onun nedeni bildirilir
+		}
+		result := "denied"
+		if r == ReasonIndicatorFailed {
+			result = "failed"
+		}
+		m.o.Record(c.owner, "support.add", result, r)
+		c.owner.SendEvent("support.addDeclined", map[string]any{"callId": c.id, "media": wanted, "reason": r})
+		return
+	}
+	m.o.Record(c.owner, "support.add", "allowed", mediaText(granted))
+	m.mu.Lock()
+	c.coming = granted
+	m.mu.Unlock()
+	if err := m.indicate(c.ctx, c, true); err != nil {
+		m.o.Log.Error("görüşme göstergesi güncellenemedi", "err", err)
+		c.end(endReason(ReasonIndicatorLost))
+		return
+	}
+	m.mu.Lock()
+	c.adding, c.coming = false, nil
+	if c.ended || c.ctx.Err() != nil {
+		m.mu.Unlock()
+		return
+	}
+	c.media = union(c.media, granted)
+	data := map[string]any{"callId": c.id, "media": slices.Clone(c.media), "added": granted}
+	peer := c.peer
+	m.mu.Unlock()
+	c.owner.SendEvent("support.media", data) // teklif gelmeden bilsin
+	peer.SendEvent("support.media", data)
+}
+
+// both iki listede de olan ortamlardır.
+func both(a, b []Medium) []Medium {
+	return slices.DeleteFunc(slices.Clone(a), func(md Medium) bool { return !slices.Contains(b, md) })
+}
+
+// union iki listenin birleşimidir, sabit sırada.
+func union(a, b []Medium) []Medium {
+	return slices.DeleteFunc(slices.Clone(all), func(md Medium) bool { return !slices.Contains(a, md) && !slices.Contains(b, md) })
 }
 
 func (m *Manager) indicate(ctx context.Context, c *call, on bool) error {
 	c.strip.Lock()
 	defer c.strip.Unlock()
 	m.mu.Lock()
-	media, ended := slices.Clone(c.media), c.ended
+	media, ended := union(c.media, c.coming), c.ended
 	m.mu.Unlock()
 	if on && ended {
 		return nil // biten görüşmenin göstergesi yeniden açılmasın
@@ -374,6 +457,7 @@ func (m *Manager) finish(c *call, reason string, shown bool) {
 		if err := m.indicate(context.Background(), c, false); err != nil {
 			m.o.Log.Warn("görüşme göstergesi kapatılamadı", "err", err)
 		}
+		m.o.Watched(false)
 		m.notice(c, false)
 	}
 	result := "allowed"
