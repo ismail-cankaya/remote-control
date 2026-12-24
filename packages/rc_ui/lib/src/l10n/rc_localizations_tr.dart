@@ -5594,4 +5594,102 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceBreaks => 'Mola ayarı değiştirildi';
+
+  @override
+  String get taskTitle => 'Görevler';
+
+  @override
+  String get taskHint =>
+      'Görev bitince kazanılan süre. Çocuk bilgisayarda “Bitirdim” der; süre siz onaylayınca o günün sınırına eklenir.';
+
+  @override
+  String taskCount(int count) {
+    return '$count görev';
+  }
+
+  @override
+  String get taskDaily => 'Her gün';
+
+  @override
+  String get taskDailyHint => 'Kapalıysa görev onaylanınca silinir';
+
+  @override
+  String taskBonus(int count) {
+    return '$count dk kazandırır';
+  }
+
+  @override
+  String taskBonusFor(String app, int count) {
+    return '$app için $count dk kazandırır';
+  }
+
+  @override
+  String get taskWaiting => 'Onay bekliyor';
+
+  @override
+  String get taskDone => 'Bugün onaylandı';
+
+  @override
+  String get taskDenied => 'Onaylanmadı';
+
+  @override
+  String get taskAdd => 'Görev ekle';
+
+  @override
+  String get taskAddShort => 'Ekle';
+
+  @override
+  String get taskEdit => 'Görevi değiştir';
+
+  @override
+  String get taskName => 'Görev';
+
+  @override
+  String get taskMinutes => 'Ne kadar süre kazandırsın?';
+
+  @override
+  String get taskWhere => 'Süre nereye eklensin?';
+
+  @override
+  String get taskNoLimit =>
+      'Önce günlük süre koyun; kazanılan süre ona eklenir';
+
+  @override
+  String get taskApproveTitle => 'Yapıldı';
+
+  @override
+  String get taskApprove => 'Onayla';
+
+  @override
+  String get taskNotYet => 'Henüz yapılmadı';
+
+  @override
+  String get taskRemove => 'Görevi sil';
+
+  @override
+  String taskRemoveConfirm(String name) {
+    return '$name silinsin mi?';
+  }
+
+  @override
+  String taskAsking(String account, String name) {
+    return '$account görevini bitirdi: $name';
+  }
+
+  @override
+  String taskApproveGive(int count) {
+    return 'Onayla, $count dk ver';
+  }
+
+  @override
+  String get taskFinished => 'Bitirdim';
+
+  @override
+  String get auditBalanceTaskSave => 'Görev kaydedildi';
+
+  @override
+  String get auditBalanceTaskRemove => 'Görev silindi';
+
+  @override
+  String get auditBalanceTaskAnswer => 'Görev yanıtlandı';
 }

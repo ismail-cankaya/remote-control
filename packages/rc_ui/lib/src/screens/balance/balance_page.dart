@@ -28,6 +28,7 @@ import 'kids.dart';
 import 'parent_password.dart';
 import 'protection.dart';
 import 'quick.dart';
+import 'tasks.dart';
 import 'week_page.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
@@ -508,6 +509,36 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     );
   }
 
+  void _tasks(String sid) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => TasksPage(deviceId: widget.deviceId, sid: sid),
+    ),
+  );
+
+  Future<void> _answerTask(BalanceTask t) async {
+    final l10n = RcLocalizations.of(context);
+    final allow = await showDialog<bool>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.taskAsking(widget.account.shortName, t.name)),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.taskApproveGive(t.minutes)),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.balanceDeny),
+          ),
+        ],
+      ),
+    );
+    if (allow == null || !mounted) return;
+    await _change(
+      (api) => api.taskAnswer(widget.account.sid, t.id, allow: allow),
+    );
+  }
+
   Future<void> _answerApp(BalanceAppRequest q) async {
     final l10n = RcLocalizations.of(context);
     final allow = await showDialog<bool>(
@@ -600,6 +631,14 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             label: l10n.balanceAnswer,
             onPressed: when(() => _answerApp(q)),
           ),
+        for (final t in a.tasks ?? const <BalanceTask>[])
+          if (t.state == BalanceTaskState.waiting)
+            ActionRow(
+              title: l10n.taskAsking(a.shortName, t.name),
+              subtitle: balanceTaskText(l10n, a, t),
+              label: l10n.balanceAnswer,
+              onPressed: when(() => _answerTask(t)),
+            ),
         for (final r in a.allRules)
           if (r.asking)
             ActionRow(
@@ -892,6 +931,13 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 label: h.windows.isEmpty ? l10n.balanceAdd : l10n.balanceChange,
                 disabledReason: blocked,
                 onPressed: when(_editHomework),
+              ),
+            if (a.tasks case final l?)
+              NavRow(
+                icon: Icons.task_alt,
+                title: l10n.taskTitle,
+                subtitle: l.isEmpty ? l10n.taskHint : l10n.taskCount(l.length),
+                onTap: when(() => _tasks(a.sid)),
               ),
             if (a.breaks case final b?)
               ActionRow(

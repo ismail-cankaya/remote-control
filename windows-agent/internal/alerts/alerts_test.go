@@ -183,7 +183,7 @@ func TestOtomasyonHaberi(t *testing.T) {
 // Ek süre isteği kapalı telefona da ulaşır, yanıtlanınca kalkar.
 func TestAskAlert(t *testing.T) {
 	h, f, srv := newHub(t)
-	h.SetAsk(4, "cocuk", "Oyun", false)
+	h.SetAsk(4, "cocuk", "Oyun", "")
 	for range keep + 5 {
 		h.RuleRan("lock", false)
 	}

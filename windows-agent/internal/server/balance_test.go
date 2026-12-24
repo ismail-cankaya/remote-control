@@ -27,9 +27,9 @@ type fakeClockAlerts struct {
 	asks    []string
 }
 
-func (f *fakeClockAlerts) SetAsk(id int64, account, app string, newApp bool) {
-	if newApp {
-		app += ":izin"
+func (f *fakeClockAlerts) SetAsk(id int64, account, app, what string) {
+	if what != "" {
+		app += ":" + what
 	}
 	f.asks = append(f.asks, fmt.Sprintf("%d:%s:%s", id, account, app))
 }

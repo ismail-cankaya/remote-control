@@ -129,6 +129,8 @@ void main() {
       BalanceWindow(days: [1], from: '17:00', to: '18:00'),
     ]);
     await api.homeworkSkip('S-1', true);
+    await api.taskSave('S-1', const BalanceTask(name: 'Kitap', minutes: 20));
+    await api.taskAnswer('S-1', 3, allow: true);
     await api.breaks('S-1', const BalanceBreaks(eyes: true));
     await api.category('x', BalanceCategory.video);
     await api.category('x', null);
@@ -176,6 +178,8 @@ void main() {
       'balance.appAnswer {sid: S-1, request: 7, allow: true}',
       'balance.homework {sid: S-1, windows: [{days: [1], from: 17:00, to: 18:00}]}',
       'balance.homework {sid: S-1, skip: true}',
+      'balance.taskSave {sid: S-1, name: Kitap, minutes: 20, daily: false}',
+      'balance.taskAnswer {sid: S-1, id: 3, allow: true}',
       'balance.breaks {sid: S-1, breaks: {eyes: true, every: 0, length: 0, force: false}}',
       'balance.category {app: x, category: video}',
       'balance.category {app: x, category: none}',
@@ -527,5 +531,28 @@ void main() {
     expect(parse({'eyes': true}).limited, isFalse);
     final a = parse({'every': 45, 'length': 10, 'force': true});
     expect((a.breaks!.every, a.breaks!.length, a.limited), (45, 10, true));
+  });
+
+  test('görevler (5.6.14)', () {
+    BalanceAccount parse(Object? t) => BalanceList.fromResult({
+      'accounts': [
+        {'sid': 'S-1', 'name': 'cocuk', 'tasks': t},
+      ],
+    }).first;
+    expect(parse(null).tasks, isNull);
+    final l = parse([
+      {
+        'id': 1,
+        'name': 'Kitap',
+        'minutes': 20,
+        'daily': true,
+        'state': 'waiting',
+      },
+      {'id': 2, 'name': 'Oda', 'minutes': 15, 'app': 'cat:game', 'state': 'x'},
+      {'id': 3},
+    ]).tasks!;
+    expect(l.length, 2);
+    expect((l[0].daily, l[0].state), (true, BalanceTaskState.waiting));
+    expect((l[1].app, l[1].state), ('cat:game', null));
   });
 }

@@ -1087,6 +1087,19 @@ class FakeBalance implements BalanceApi {
     hasWeek: weeks != null,
   );
   @override
+  Future<BalanceList> taskSave(String sid, BalanceTask task) => _do(
+    'taskSave:$sid:${task.id}:${task.name}:${task.minutes}:${task.daily}:${task.app}',
+    () => set(sid, tasks: [task]),
+  );
+  @override
+  Future<BalanceList> taskRemove(String sid, int id) =>
+      _do('taskRemove:$sid:$id', () => set(sid, tasks: []));
+  @override
+  Future<BalanceList> taskDone(int id) => _do('taskDone:$id', () {});
+  @override
+  Future<BalanceList> taskAnswer(String sid, int id, {required bool allow}) =>
+      _do('taskAnswer:$sid:$id:$allow', () => set(sid, tasks: []));
+  @override
   Future<BalanceList> breaks(String sid, BalanceBreaks value) => _do(
     'breaks:$sid:${value.toJson().values.join(',')}',
     () => set(sid, breaks: value),
@@ -1141,6 +1154,7 @@ class FakeBalance implements BalanceApi {
     BalanceGate? gate,
     BalanceHomework? homework,
     BalanceBreaks? breaks,
+    List<BalanceTask>? tasks,
     bool? paused,
     bool? current,
   }) {
@@ -1171,6 +1185,7 @@ class FakeBalance implements BalanceApi {
                 gate: gate ?? a.gate,
                 homework: homework ?? a.homework,
                 breaks: breaks ?? a.breaks,
+                tasks: tasks ?? a.tasks,
                 limited: a.private && a.limited,
               ),
     ];

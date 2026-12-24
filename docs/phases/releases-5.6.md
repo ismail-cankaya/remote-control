@@ -26,7 +26,7 @@
 | 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | 👀 |
 | 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | 👀 |
 | 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | 👀 |
-| 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | ⏳ |
+| 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | 👀 |
 | 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | ⏳ |
 
 5.6.16 (telefonun kendi çocuk modu) kullanıcının Samsung Kids denemesini bekler; ondan önce başlanmaz.
@@ -261,6 +261,22 @@ Sayaç, ara verince sıfırlanma, film, kilitleme, şifreyle erteleme testlidir.
 - [ ] 30 dakikada bir zorunlu mola koy: bir dakika önce haber versin, ekran kararsın, saatinde açılsın
 - [ ] Molada bilgisayarı kilitle ve aç: mola sürsün
 - [ ] Şifreyle 30 dakika aç: mola yarım saat gelmesin
+
+## 5.6.14 — Görevle kazanılan süre
+
+- [x] **1.** Görev listesi: ad, süre, her gün ya da bir kez, eklendiği sınır
+- [x] **2.** Çocuk bildirir, ebeveyn onaylar; telefona bildirim
+- [x] **3.** Haftalık özette ek süre
+- [x] **4.** Protokol, ADR-0083, kılavuz, sürüm, test
+
+### Sonuç
+Onaysız süre verilmemesi, aynı gün ikinci onay, ret, yeniden başlatma ve ertesi gün testlidir. Bildirimin gerçek telefonda görünmesi denenemedi.
+
+### Elle denenecekler
+- [ ] Çocuğa 20 dakikalık günlük görev yaz; çocuk hesabında tepsiden sayfayı aç, **Bitirdim** de: telefona bildirim gelsin, süre henüz artmasın
+- [ ] Telefondan onayla: bilgisayarda "Ek süre verildi" çıksın, kalan süre 20 dakika artsın
+- [ ] Süre dolup ekran kararmışken telefondan görevi onayla: ekran açılsın
+- [ ] Reddet: çocuk sayfasında "Onaylanmadı" yazsın
 
 ## Bulut ortamı
 

@@ -129,6 +129,18 @@ var schema = []string{
 	`CREATE TABLE balance_extra (sid TEXT NOT NULL, day TEXT NOT NULL, app TEXT NOT NULL, ms INTEGER NOT NULL, PRIMARY KEY (sid, day, app)) WITHOUT ROWID;`,
 	// Mola ayarı (ADR-0082), JSON.
 	`ALTER TABLE balance_accounts ADD COLUMN breaks TEXT NOT NULL DEFAULT '';`,
+	// Görevler (ADR-0083).
+	fmt.Sprintf(`CREATE TABLE balance_tasks (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		sid TEXT NOT NULL,
+		name TEXT NOT NULL,
+		minutes INTEGER NOT NULL,
+		daily INTEGER NOT NULL,
+		app TEXT NOT NULL DEFAULT '',
+		state TEXT NOT NULL DEFAULT '',
+		day TEXT NOT NULL DEFAULT ''
+	);
+	INSERT INTO sqlite_sequence (name, seq) VALUES ('balance_tasks', %d);`, firstTask),
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -159,6 +171,7 @@ type account struct {
 	passes       map[string]pass
 	known        map[string]bool // GateApprove: onay istemeyen adlar
 	wants        []AppAsk
+	tasks        []Task
 	breaks       Breaks
 	rest         rest
 	homework     []Window
@@ -257,7 +270,7 @@ func (s store) load() (map[string]*account, error) {
 	if err := rules.Err(); err != nil {
 		return nil, err
 	}
-	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out), s.loadHomework(out), s.loadBreaks(out)); err != nil {
+	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out), s.loadHomework(out), s.loadBreaks(out), s.loadTasks(out)); err != nil {
 		return nil, err
 	}
 	return out, s.loadAsks(out)

@@ -106,6 +106,7 @@ class PcAlertService : Service() {
             ) to "clock"
             "ask" -> (
                 if (a.name.isEmpty()) getString(R.string.alert_ask, a.account)
+                else if (a.what == "task") getString(R.string.alert_ask_task, a.account, a.name)
                 else if (a.what == "app") getString(R.string.alert_ask_new_app, a.account, a.name)
                 else getString(R.string.alert_ask_app, a.account, a.name)
             ) to "ask${a.request}"

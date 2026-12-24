@@ -22,10 +22,10 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn", "balance.week")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework", "balance.breaks")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework", "balance.breaks", "balance.taskSave", "balance.taskRemove", "balance.taskAnswer")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
-	localPolicy.Add(authz.Paired, "balance.ask")
+	localPolicy.Add(authz.Paired, "balance.ask", "balance.taskDone")
 }
 
 // BalanceService, süre sayacı ve sınırlarıdır (balance.Engine).
@@ -53,6 +53,10 @@ type BalanceService interface {
 	SetGate(ctx context.Context, sid, mode string) error
 	SetCategory(ctx context.Context, app, category string) error
 	Categorized() []balance.Categorized
+	SaveTask(sid string, t balance.Task) error
+	RemoveTask(sid string, id int64) error
+	FinishTask(id int64) error
+	AnswerTask(sid string, id int64, allow bool) error
 	SetBreaks(sid string, b balance.Breaks) error
 	Week(sid string, back int) (balance.Week, error)
 	SetHomework(sid string, windows []balance.Window) error
@@ -69,7 +73,7 @@ type BalanceService interface {
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
 type ClockAlerts interface {
 	ClockChanged(forward bool)
-	SetAsk(id int64, account, app string, newApp bool)
+	SetAsk(id int64, account, name, what string)
 	ClearAsk(id int64)
 	ParentAlert(what, account string, minutes int)
 }
@@ -81,6 +85,7 @@ type holiday struct {
 }
 
 type balanceParams struct {
+	Daily    bool            `json:"daily"`    // balance.taskSave
 	Breaks   *balance.Breaks `json:"breaks"`   // balance.breaks
 	Back     int             `json:"back"`     // balance.week
 	Category *string         `json:"category"` // balance.category
@@ -266,6 +271,21 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		switch msg.Method {
 		case "balance.hours":
 			return fmt.Sprintf("%s: kullanım saati %s, %s", who, hoursDetail(p.Windows), actionName(p.Action))
+		case "balance.taskSave":
+			return fmt.Sprintf("%s: görev %.60s, %d dk", a.Name, p.Name, p.Minutes)
+		case "balance.taskRemove", "balance.taskAnswer":
+			for _, t := range a.Tasks {
+				if t.ID == p.ID {
+					who += ", " + t.Name
+				}
+			}
+			switch {
+			case p.Allow == nil:
+				return who + ": görev silindi"
+			case *p.Allow:
+				return who + ": görev onaylandı"
+			}
+			return who + ": görev onaylanmadı"
 		case "balance.breaks":
 			if p.Breaks == nil {
 				return who
@@ -508,6 +528,17 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 	case "balance.gate":
 		err = b.SetGate(context.Background(), p.SID, p.Mode)
+	case "balance.taskSave":
+		err = b.SaveTask(p.SID, balance.Task{ID: p.ID, Name: p.Name, Minutes: p.Minutes, Daily: p.Daily, App: p.App})
+	case "balance.taskRemove":
+		err = b.RemoveTask(p.SID, p.ID)
+	case "balance.taskDone":
+		err = b.FinishTask(p.ID)
+	case "balance.taskAnswer":
+		if p.Allow == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "allow gerekli")
+		}
+		err = b.AnswerTask(p.SID, p.ID, *p.Allow)
 	case "balance.breaks":
 		if p.Breaks == nil {
 			return nil, newErr(protocol.CodeInvalidParams, "breaks gerekli")
@@ -721,6 +752,12 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return newErr(protocol.CodeConflict, "En çok 20 tatil konabilir")
 	case errors.Is(err, balance.ErrInvalid) && (method == "balance.hours" || method == "balance.homework"):
 		return newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.taskSave":
+		return newErr(protocol.CodeInvalidParams, "name 1-60 karakter, minutes 5-120 olmalı")
+	case errors.Is(err, balance.ErrTooMany) && method == "balance.taskSave":
+		return newErr(protocol.CodeConflict, "Bir hesaba en çok 20 görev konabilir")
+	case errors.Is(err, balance.ErrNoLimit):
+		return unavailableReason("Sürenin ekleneceği sınır yok; önce günlük süre koyun", "no_limit")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.breaks":
 		return newErr(protocol.CodeInvalidParams, "every 0 ya da 15-240, length 1-60 olmalı; zorunlu mola için every gerekli")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.week":
@@ -854,6 +891,18 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 			study["skipped"] = true
 		}
 		x["homework"], x["breaks"] = study, a.Breaks
+		tasks := make([]map[string]any, 0, len(a.Tasks))
+		for _, t := range a.Tasks {
+			y := map[string]any{"id": t.ID, "name": t.Name, "minutes": t.Minutes, "daily": t.Daily}
+			if t.App != "" {
+				y["app"] = t.App
+			}
+			if t.State != "" {
+				y["state"] = t.State
+			}
+			tasks = append(tasks, y)
+		}
+		x["tasks"] = tasks
 		if a.Paused {
 			x["paused"] = true
 		}
@@ -926,10 +975,20 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 			if e.NewApp {
 				who += ", uygulama izni"
 			}
+			if e.Task != "" {
+				who += ", görev: " + e.Task
+			}
 			record("balance.ask", who)
 		}
 		if s.d.ClockAlerts != nil {
-			s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.App, e.NewApp)
+			switch {
+			case e.Task != "":
+				s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.Task, "task")
+			case e.NewApp:
+				s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.App, "app")
+			default:
+				s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.App, "")
+			}
 		}
 	case balance.EventAskDone:
 		if s.d.ClockAlerts != nil {

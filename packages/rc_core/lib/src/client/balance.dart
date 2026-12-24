@@ -372,6 +372,52 @@ class BalanceHomework {
         );
 }
 
+/// Görevin bugünkü durumu; null: yapılmadı.
+enum BalanceTaskState { waiting, done, denied }
+
+/// Bitince süre kazandıran görev (5.6.14, ADR-0083).
+class BalanceTask {
+  const BalanceTask({
+    this.id = 0,
+    required this.name,
+    required this.minutes,
+    this.daily = false,
+    this.app,
+    this.state,
+  });
+
+  /// 0: yeni.
+  final int id;
+  final String name;
+  final int minutes;
+
+  /// Her gün yeniden yapılabilir; değilse onaylanınca silinir.
+  final bool daily;
+
+  /// Sürenin eklendiği uygulama ya da kategori; null: bilgisayarın günlük süresi.
+  final String? app;
+  final BalanceTaskState? state;
+
+  static List<BalanceTask>? listFrom(Object? json) => json is! List
+      ? null
+      : [
+          for (final t in json)
+            if (t case {
+              'id': final int id,
+              'name': final String name,
+              'minutes': final int minutes,
+            })
+              BalanceTask(
+                id: id,
+                name: name,
+                minutes: minutes,
+                daily: t['daily'] == true,
+                app: t['app'] is String ? t['app'] as String : null,
+                state: BalanceTaskState.values.asNameMap()[t['state']],
+              ),
+        ];
+}
+
 /// Mola ve göz dinlendirme (5.6.13, ADR-0082).
 class BalanceBreaks {
   const BalanceBreaks({
@@ -500,6 +546,7 @@ class BalanceAccount {
     this.gate,
     this.homework,
     this.breaks,
+    this.tasks,
     this._limited = false,
   });
   final String sid;
@@ -558,6 +605,9 @@ class BalanceAccount {
 
   /// null: 5.6.13 öncesi bilgisayar.
   final BalanceBreaks? breaks;
+
+  /// null: 5.6.14 öncesi bilgisayar.
+  final List<BalanceTask>? tasks;
   final bool _limited;
 
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
@@ -618,6 +668,7 @@ class BalanceAccount {
       gate: BalanceGate.fromJson(a['gate']),
       homework: BalanceHomework.fromJson(a['homework']),
       breaks: BalanceBreaks.fromJson(a['breaks']),
+      tasks: BalanceTask.listFrom(a['tasks']),
       limited: a['limited'] == true,
     ),
     _ => null,
@@ -864,6 +915,16 @@ abstract interface class BalanceApi {
   /// Listede olmayan uygulamaların durumunu seçer.
   Future<BalanceList> gate(String sid, BalanceGateMode mode);
 
+  /// Görevi ekler (id 0) ya da değiştirir.
+  Future<BalanceList> taskSave(String sid, BalanceTask task);
+  Future<BalanceList> taskRemove(String sid, int id);
+
+  /// "Bitirdim": yalnız bilgisayarın başındaki hesap için.
+  Future<BalanceList> taskDone(int id);
+
+  /// Görevi onaylar (süre eklenir) ya da reddeder.
+  Future<BalanceList> taskAnswer(String sid, int id, {required bool allow});
+
   /// Mola ayarını değiştirir.
   Future<BalanceList> breaks(String sid, BalanceBreaks value);
 
@@ -1023,6 +1084,24 @@ class BalanceClient implements BalanceApi {
     {'sid': sid, 'mode': mode.name},
     const Duration(seconds: 30), // uygulama listesi okunur
   );
+  @override
+  Future<BalanceList> taskSave(String sid, BalanceTask task) =>
+      _call('balance.taskSave', {
+        'sid': sid,
+        if (task.id != 0) 'id': task.id,
+        'name': task.name,
+        'minutes': task.minutes,
+        'daily': task.daily,
+        'app': ?task.app,
+      });
+  @override
+  Future<BalanceList> taskRemove(String sid, int id) =>
+      _call('balance.taskRemove', {'sid': sid, 'id': id});
+  @override
+  Future<BalanceList> taskDone(int id) => _call('balance.taskDone', {'id': id});
+  @override
+  Future<BalanceList> taskAnswer(String sid, int id, {required bool allow}) =>
+      _call('balance.taskAnswer', {'sid': sid, 'id': id, 'allow': allow});
   @override
   Future<BalanceList> breaks(String sid, BalanceBreaks value) =>
       _call('balance.breaks', {'sid': sid, 'breaks': value.toJson()});

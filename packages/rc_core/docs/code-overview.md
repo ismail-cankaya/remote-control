@@ -215,3 +215,4 @@
 | 2026-12-24 | 5.6.11 | `BalanceHomework` |
 | 2026-12-24 | 5.6.12 | `BalanceWeek`, `BalanceDay` |
 | 2026-12-24 | 5.6.13 | `BalanceBreaks` |
+| 2026-12-24 | 5.6.14 | `BalanceTask` |
