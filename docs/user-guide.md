@@ -304,6 +304,20 @@ Telefon ile bilgisayar başındaki kişi, ekran yayını açmadan yazışır (3.
 - **Ekran** sayfasındaki **Önce mesaj gönder** konuşmayı yayından önce açar. Yayın sürerken üst çubuktaki **Mesajlar** düğmesi konuşmayı görüntünün yanında gösterir.
 - Bir telefon başka telefonun konuşmasını göremez. Bilgisayardaki uygulamayı açabilen herkes ise bütün konuşmaları görür.
 
+### Görüşme
+Telefondan, bilgisayar başındaki kişiyle sesli konuşursunuz (4.0.0). Yönetici Modu ve aynı Wi-Fi ağı gerekir.
+
+1. Telefonda bilgisayarı açıp **Görüşme**'ye girin.
+2. **Ses al** bilgisayarın mikrofonunu açar, **Ses gönder** sizinkini. İkisi de açık gelir; istemediğinizi kapatın.
+3. **Görüşme iste**'ye basın. Bilgisayardaki kişi 60 saniye içinde kabul etmezse görüşme başlamaz.
+
+- **Bilgisayarda** pencere kimin ne istediğini yazar. Kabul edince ekranın üstünde **Mikrofon açık** göstergesi ve **Bitir** düğmesi çıkar; gizlenemez. Uygulama kapalıysa kendiliğinden açılır.
+- İki taraf da mikrofonları tek tek kapatabilir. Kapatılan ses o görüşmede yeniden açılmaz.
+- Ses kaydedilmez. Bilgisayar kilitliyken görüşme başlamaz, kilitlenince biter.
+- Reddedilen istekten sonra 30 saniye beklenir.
+- Ekran yayını ile görüşme aynı anda açılmaz. Bilgisayarın sesini dinliyorsanız görüşme boyunca susar.
+- Telefonda ekran kapalıyken görüşme sürer; bildirimden bitirebilirsiniz.
+
 ### Denetim günlüğü
 Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
 

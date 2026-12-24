@@ -11,6 +11,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/protocol"
+	"remotecontrol/windows-agent/internal/support"
 )
 
 // Sıkı mod (ADR-0065): açıkken uzaktan yapılan her işlem Yönetici Modu ister.
@@ -30,7 +31,7 @@ var (
 	// Listede olmayan yeni metot kendiliğinden yetki ister.
 	strictFree = methodSet(append([]string{
 		"device.info", "device.capabilities", "system.info", "power.state", "gamepad.status", "admin.settings.get",
-		"screen.stop", "gamepad.stop"}, elevationMethods...)...)
+		"screen.stop", "gamepad.stop", "support.close", "support.end"}, elevationMethods...)...)
 
 	// strictLogged sıkı modda denetim günlüğüne yazılır; saniyede çok kez gelen istekler yazılmaz.
 	strictLogged = methodSet(
@@ -102,6 +103,9 @@ func (s *ControlServer) endLive(clientID string) {
 		}
 		if s.d.Screen != nil {
 			s.d.Screen.Revoke(c, reasonAdminRequired)
+		}
+		if s.d.Support != nil {
+			s.d.Support.Revoke(c, support.ReasonAdminRequired)
 		}
 		go c.releaseInput()
 	})

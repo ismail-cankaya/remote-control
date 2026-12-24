@@ -44,6 +44,7 @@ func main() {
 	fsRoot := flag.String("fs-root", "", "dosya erişimine izin verilen tek kök (boşsa dosya erişimi kapalı)")
 	screenFake := flag.Bool("screen-fake", false, "ekran yayınını sahte yardımcıyla aç")
 	gamepadFake := flag.Bool("gamepad-fake", false, "oyun kolunu sürücüsüz sahtesiyle aç")
+	supportFake := flag.String("support-fake", "", "görüşmeyi hep onaylanan sahte masaüstüyle aç; bilet bu dosyaya yazılır")
 	elevation := flag.String("elevation-method", "", "yönetici onay yöntemi: password | prompt (config.json'a yazılır)")
 	flag.Parse()
 	if *data == "" {
@@ -74,6 +75,14 @@ func main() {
 	defer cancel()
 	go func() { io.Copy(io.Discard, os.Stdin); cancel() }()
 
+	var support func(string)
+	if *supportFake != "" {
+		support = func(ticket string) {
+			if err := os.WriteFile(*supportFake, []byte(ticket), 0o600); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+			}
+		}
+	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	err = agent.Run(ctx, log, agent.Options{
 		DataDir:     *data,
@@ -87,6 +96,7 @@ func main() {
 		ScreenFake:    *screenFake,
 		FakeElevation: true,
 		GamepadFake:   *gamepadFake,
+		SupportFake:   support,
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()
 			if err != nil {

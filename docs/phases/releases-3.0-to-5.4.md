@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`)
-- **Sıradaki:** 4.0.0, dal `feature/4.0-voice-calls` (`release/4`, önce `release/3` alınır)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 (`release/4`)
+- **Sıradaki:** 4.1.0, dal `feature/4.1-video-calls` (`release/4`'ten)
 
 ## Çalışma kuralları
 
@@ -29,7 +29,7 @@
 | 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | 👀 |
 | 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | 👀 |
 | 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | 👀 |
-| 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ⬜ |
+| 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ✅ |
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ⬜ |
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ⬜ |
 | 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | ⬜ |
@@ -181,3 +181,30 @@ Testler: Go tamamı, Kotlin `agent-core`, `rc_ui` 764, masaüstü 29, mobil 36. 
 - [ ] Bilgisayar kilitliyken metnin görünmemesi
 - [ ] Bir yerde okununca bildirimin ve sayının her yerde kalkması
 - [ ] Yayın sırasında mesajlar paneli, telefonda klavye açıkken
+
+## 4.0.0 — Sesli görüşme
+
+- [x] **1.** Karar kaydı (ADR-0067), iki yönlü ses denemesi
+- [x] **2.** `internal/support`: istek, kabul, bilet, sinyal iletimi, bitiş
+- [x] **3.** Kabul penceresi, "Mikrofon açık" göstergesi ve **Bitir** düğmesi
+- [x] **4.** Masaüstünde görüşme penceresi; `--call` ile açılma
+- [x] **5.** Telefonda görüşme sayfası, sürekli bildirim, mikrofon izni
+- [x] **6.** Bilgisayarın sesini dinleme görüşmede susar; ekran yayınıyla birlikte açılmaz
+- [x] **7.** Protokol (§5.22), kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, Kotlin `agent-core`, `rc_ui` 781, masaüstü 29, mobil 37. `tray_test` yine adları değiştirilmiş kopyayla çalıştırıldı. Gösterge ve **Bitir** düğmesi bu bilgisayarda gerçek pencereyle denendi; iki cihaz arasında görüşme denenmedi.
+
+- **Gösterge olmadan mikrofonun açılmadığı** üç yerde test edilir: servis bileti gösterge açılmadan vermez, yardımcı gösterge açılamazsa hata döner, uygulama biletsiz ve listede olmayan ortamı açmaz.
+- Telefon Bluetooth klavye olarak bağlıysa kabul penceresine basabilir (ADR-0067, sınırlar).
+
+### Elle denenecekler
+- [ ] Yalnız ses al, yalnız ses gönder, ikisi birlikte
+- [ ] Ret ve 60 saniye yanıtsız kalma
+- [ ] Görüşmede `rc-session.exe`'yi Görev Yöneticisi'nden kapatma: ses hemen kesilmeli
+- [ ] Wi-Fi kesilince görüşmenin bitmesi
+- [ ] Hoparlörle konuşurken yankı
+- [ ] Masaüstü uygulaması kapalıyken kabul edince açılması
+- [ ] Bilgisayarı kilitleyince görüşmenin bitmesi
+- [ ] Telefonda ekran kapalıyken ses, bildirimdeki **Bitir**, Bluetooth kulaklık
+- [ ] Güvenlik duvarının iki cihaz arasındaki sese izin vermesi

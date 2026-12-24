@@ -66,6 +66,9 @@ func (s *ControlServer) serveConn(w http.ResponseWriter, r *http.Request, blueto
 		if s.d.Gamepad != nil {
 			s.d.Gamepad.ConnClosed(c)
 		}
+		if s.d.Support != nil {
+			s.d.Support.ConnClosed(c)
+		}
 		c.releaseInput()
 		if clientID != "" {
 			s.reg.remove(clientID, c)

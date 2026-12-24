@@ -26,6 +26,12 @@ abstract class DesktopTray {
   /// İstenen konuşmanın kumandası, bir kez; null: istek yok.
   Future<String?> takeChat();
 
+  /// Kabul edilen bir görüşme için açıldı; biletini [takeCall] verir (ADR-0067).
+  Stream<void> get callRequests;
+
+  /// Görüşmenin bileti, bir kez; null: istek yok.
+  Future<String?> takeCall();
+
   /// Pencere kapatılıp saat yanına indi.
   Stream<void> get hidden;
 

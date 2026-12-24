@@ -2145,6 +2145,155 @@ class RcLocalizationsTr extends RcLocalizations {
   String get auditMessage => 'Mesaj gönderildi';
 
   @override
+  String get sectionCall => 'Görüşme';
+
+  @override
+  String get overviewCall => 'Bilgisayar başındaki kişiyle sesli konuşma';
+
+  @override
+  String get callHint =>
+      'Bilgisayardaki kişi kabul ederse başlar. Ses doğrudan iki cihaz arasında gider ve kaydedilmez.';
+
+  @override
+  String get callReceive => 'Ses al';
+
+  @override
+  String get callReceiveHint =>
+      'Bilgisayarın mikrofonu açılır; karşıdakini duyarsınız';
+
+  @override
+  String get callSend => 'Ses gönder';
+
+  @override
+  String get callSendHint => 'Mikrofonunuz açılır; sesiniz bilgisayarda çalar';
+
+  @override
+  String get callRequest => 'Görüşme iste';
+
+  @override
+  String get callAsking => 'Bilgisayarda kabul bekleniyor';
+
+  @override
+  String get callOpening => 'Kabul edildi, görüşme açılıyor';
+
+  @override
+  String get callConnecting => 'Bağlanıyor';
+
+  @override
+  String get callActive => 'Görüşme sürüyor';
+
+  @override
+  String get callCancel => 'Vazgeç';
+
+  @override
+  String get callEnd => 'Görüşmeyi bitir';
+
+  @override
+  String get callStopReceive => 'Bilgisayarın mikrofonunu kapat';
+
+  @override
+  String get callStopSend => 'Mikrofonumu kapat';
+
+  @override
+  String get callPcStopMic => 'Mikrofonu kapat';
+
+  @override
+  String get callPcStopSound => 'Karşının sesini kapat';
+
+  @override
+  String callPcMicOn(String name) {
+    return 'Mikrofonunuz açık; $name sizi duyuyor';
+  }
+
+  @override
+  String get callPcMicOff => 'Mikrofonunuz kapalı';
+
+  @override
+  String callPcSoundOn(String name) {
+    return '$name adlı cihazın sesini duyuyorsunuz';
+  }
+
+  @override
+  String callPcTitle(String name) {
+    return '$name ile görüşme';
+  }
+
+  @override
+  String callOther(String name) {
+    return '$name ile görüşme sürüyor';
+  }
+
+  @override
+  String get callEndRejected => 'Bilgisayarda kabul edilmedi';
+
+  @override
+  String get callEndTimeout => 'Bilgisayarda yanıt verilmedi';
+
+  @override
+  String get callEndLocked =>
+      'Bilgisayarın ekranı kilitli olduğu için görüşme yapılamadı';
+
+  @override
+  String get callEndUser => 'Görüşme bilgisayarda bitirildi';
+
+  @override
+  String get callEndAdmin => 'Görüşme bitti';
+
+  @override
+  String get callEndIndicator =>
+      'Bilgisayarda görüşme göstergesi açılamadığı için görüşme yapılmadı';
+
+  @override
+  String get callEndIndicatorLost =>
+      'Bilgisayardaki görüşme göstergesi kapandığı için görüşme bitti';
+
+  @override
+  String get callEndNoApp =>
+      'Bilgisayarda Uzaktan Kontrol uygulaması açılamadı';
+
+  @override
+  String get callEndAppClosed =>
+      'Bilgisayardaki uygulama kapandığı için görüşme bitti';
+
+  @override
+  String get callEndMedia =>
+      'Mikrofon açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.';
+
+  @override
+  String get callEndConnect =>
+      'İki cihaz arasında ses bağlantısı kurulamadı. Aynı ağda olduklarını denetleyin.';
+
+  @override
+  String get callEndConnection => 'Bağlantı koptuğu için görüşme bitti';
+
+  @override
+  String get callEndAdminMode => 'Yönetici Modu kapandığı için görüşme bitti';
+
+  @override
+  String get callEndOther => 'Görüşme bitti';
+
+  @override
+  String get callMicDenied =>
+      'Ses göndermek için telefonda mikrofon izni verin ya da Ses gönder\'i kapatın';
+
+  @override
+  String callCooldown(int n) {
+    return 'Az önce kabul edilmedi. $n saniye sonra yeniden isteyebilirsiniz.';
+  }
+
+  @override
+  String get auditCallRequest => 'Görüşme istendi';
+
+  @override
+  String get auditCallAccept => 'Görüşme bilgisayarda kabul edildi';
+
+  @override
+  String get auditCallClose => 'Görüşmede ses kapatıldı';
+
+  @override
+  String get auditCallEnd => 'Görüşme bitti';
+
+  @override
   String get sectionApps => 'Uygulamalar';
 
   @override

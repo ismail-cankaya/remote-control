@@ -62,7 +62,12 @@ Future<(Process, Map<String, Object?>)> startAgent(
     '--auto-approve',
     if (fsRoot != null) ...['--fs-root', fsRoot],
     '--screen-fake', // Go: sahte yardımcı; JVM: sahte telefon ekranı
-    if (kind == AgentKind.jvm) '--camera-fake',
+    if (kind == AgentKind.jvm)
+      '--camera-fake'
+    else ...[
+      '--support-fake',
+      '$dataDir-ticket',
+    ],
   ];
   final Process p;
   if (kind == AgentKind.go) {
@@ -289,6 +294,101 @@ void agentTests(AgentKind kind) {
         await b.close();
       },
     );
+
+    test('görüşme: istek, bilet, sinyal ve bitiş', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-call',
+        name: 'Görüşen Telefon',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final phone = SupportClient(c.requestWithTimeout, c.events);
+      final pc = admin.support;
+      await expectLater(
+        phone.request({SupportMedium.pcMic}),
+        throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.reason,
+            'reason',
+            'admin_required',
+          ),
+        ),
+      );
+      await ElevationClient(
+        c.requestWithTimeout,
+        c.events,
+      ).begin(password: 'test-parola');
+
+      final states = <SupportState>[];
+      final sub = phone.events.listen((e) {
+        if (e is SupportStateChanged) states.add(e.state);
+      });
+      final offered = phone.events.firstWhere((e) => e is SupportSdp);
+      final call = await phone.request({...SupportMedium.values});
+      final file = File('${dir.path}\\RemoteControl-ticket');
+      for (var i = 0; i < 100 && !file.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final ticket = file.readAsStringSync();
+      await expectLater(pc.join('yanlış'), throwsA(isA<RcRemoteException>()));
+      final joined = await pc.join(ticket);
+      expect(joined.callId, call);
+      expect(joined.name, id.name);
+      expect(joined.media, {...SupportMedium.values});
+      await expectLater(pc.join(ticket), throwsA(isA<RcRemoteException>()));
+
+      String sdp(String type) =>
+          'v=0\r\no=- 1 1 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n'
+          'm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4 0.0.0.0\r\n'
+          'a=rtpmap:111 opus/48000/2\r\na=mid:0\r\na=sendrecv\r\n'
+          'a=setup:$type\r\n';
+      await pc.offer(call, sdp('actpass'));
+      expect(((await offered) as SupportSdp).sdp, contains('actpass'));
+      final answered = pc.events.firstWhere((e) => e is SupportSdp);
+      await phone.answer(call, sdp('active'));
+      expect(((await answered) as SupportSdp).sdp, contains('setup:active'));
+      final active = phone.events.firstWhere(
+        (e) => e is SupportStateChanged && e.state == SupportState.active,
+      );
+      await pc.connected(call);
+      await active;
+      expect(states, contains(SupportState.connecting));
+
+      final media = phone.events.firstWhere((e) => e is SupportMediaChanged);
+      await phone.close(call, SupportMedium.adminMic);
+      expect(((await media) as SupportMediaChanged).media, {
+        SupportMedium.pcMic,
+      });
+      final atPhone = phone.events.firstWhere((e) => e is SupportEnded);
+      final atPc = pc.events.firstWhere((e) => e is SupportEnded);
+      await pc.end(call);
+      expect(((await atPhone) as SupportEnded).reason, SupportEnd.userEnded);
+      expect(((await atPc) as SupportEnded).callId, call);
+      await pc.left(call);
+
+      await sub.cancel();
+      await admin.revoke(id.clientId);
+      await admin.close();
+      await c.close();
+    });
 
     test('mesajlaşma iki yönde, tekrar eleme', () async {
       const id = ClientIdentity(

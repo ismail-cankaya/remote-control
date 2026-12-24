@@ -49,11 +49,12 @@ void Pump() {
 
 void Events() {
   int opened = 0, quit = 0;
-  std::string clicked, chat;
+  std::string clicked, chat, call;
   Tray tray;
   CHECK(tray.Create({[&] { ++opened; }, [&] { ++quit; },
                      [&](const std::string& t) { clicked = t; },
-                     [&](const std::string& c) { chat = c; }}));
+                     [&](const std::string& c) { chat = c; },
+                     [&](const std::string& c) { call = c; }}));
   const HWND w = tray.window();
   CHECK(::FindWindowW(L"RemoteControlTray", nullptr) == w);
   CHECK(!tray.Notify(L"a", L"b", "t"));  // simge yok
@@ -99,10 +100,23 @@ void Events() {
   }
   chatter.join();
   CHECK(!second && opened == 4 && chat == "tel \"1\" \xC5\x9F");
+  // --call ile açılan görüşmenin biletini iletir; konuşma isteğiyle karışmaz.
+  done = false;
+  std::thread caller([&] {
+    second = ClaimSingleInstance(false, "", "BILET");
+    done = true;
+  });
+  while (!done) {
+    Pump();
+    ::Sleep(5);
+  }
+  caller.join();
+  CHECK(!second && opened == 5 && call == "BILET" &&
+        chat == "tel \"1\" \xC5\x9F");
   COPYDATASTRUCT other{1, 3, const_cast<char*>("abc")};  // başka programın verisi
   CHECK(::SendMessageW(w, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&other)) ==
         FALSE);
-  CHECK(opened == 4);
+  CHECK(opened == 5);
   ::PostMessageW(w, WM_APP + 3, 0, 0);
   Pump();
   CHECK(quit == 1);

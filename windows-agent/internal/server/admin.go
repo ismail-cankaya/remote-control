@@ -170,6 +170,9 @@ func (a *AdminServer) serve(w http.ResponseWriter, r *http.Request) {
 		a.mu.Lock()
 		delete(a.conns, wr)
 		a.mu.Unlock()
+		if sup := a.d.Control.d.Support; sup != nil {
+			sup.ConnClosed(wr)
+		}
 	}()
 	for {
 		typ, data, err := ws.Read(ctx)
@@ -210,6 +213,9 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		}
 		if strings.HasPrefix(msg.Method, "message.") {
 			return a.d.Control.message(ctx, "", c.subject, msg)
+		}
+		if strings.HasPrefix(msg.Method, "support.") {
+			return a.d.Control.support(c, "", msg)
 		}
 		return a.run(msg, "")
 	case authz.Admin:

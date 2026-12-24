@@ -23,7 +23,8 @@ class FlutterWindow : public Win32Window {
   // Creates a new FlutterWindow hosting a Flutter view running |project|.
   // |start_hidden|: "Windows açılınca başlat"; pencere yansıtma açıksa görünmez.
   explicit FlutterWindow(const flutter::DartProject& project,
-                         bool start_hidden = false, std::string chat = "");
+                         bool start_hidden = false, std::string chat = "",
+                         std::string call = "");
   virtual ~FlutterWindow();
 
  protected:
@@ -93,6 +94,7 @@ class FlutterWindow : public Win32Window {
   // Pencere gizli (gizli açıldı ya da kapatılıp saat yanına indi).
   bool hidden_;
   std::string chat_;  // bildirimden istenen, arayüzün henüz almadığı konuşma
+  std::string call_;  // kabul edilen görüşmenin, arayüzün henüz almadığı bileti
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       tray_channel_;
 

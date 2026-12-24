@@ -44,8 +44,12 @@ std::wstring WideFromUtf8(const std::string& text) {
 }  // namespace
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project,
-                             bool start_hidden, std::string chat)
-    : project_(project), hidden_(start_hidden), chat_(std::move(chat)) {}
+                             bool start_hidden, std::string chat,
+                             std::string call)
+    : project_(project),
+      hidden_(start_hidden),
+      chat_(std::move(chat)),
+      call_(std::move(call)) {}
 
 FlutterWindow::~FlutterWindow() {}
 
@@ -123,6 +127,10 @@ bool FlutterWindow::OnCreate() {
         chat_ = client;
         SendTray("chat", "");
       },
+      [this](const std::string& ticket) {
+        call_ = ticket;
+        SendTray("call", "");
+      },
   });
   if (hidden_) {
     ::SetTimer(GetHandle(), kHiddenStartTimer, kHiddenStartMs, nullptr);
@@ -193,6 +201,9 @@ void FlutterWindow::OnTrayCall(
     // Bir kez verilir: arayüz geç kurulsa da istek kaybolmaz, yinelenmez.
     result->Success(chat_.empty() ? EncodableValue() : EncodableValue(chat_));
     chat_.clear();
+  } else if (call.method_name() == "takeCall") {
+    result->Success(call_.empty() ? EncodableValue() : EncodableValue(call_));
+    call_.clear();
   } else if (call.method_name() == "autoStart") {
     result->Success(EncodableValue(AutoStartEnabled()));
   } else if (call.method_name() == "setAutoStart" && on != nullptr) {

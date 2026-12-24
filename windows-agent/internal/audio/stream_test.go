@@ -45,6 +45,7 @@ type env struct {
 	allowed atomic.Bool
 	revoked atomic.Bool
 	now     atomic.Int64
+	paused  atomic.Bool
 }
 
 func newEnv(t *testing.T) *env {
@@ -56,6 +57,7 @@ func newEnv(t *testing.T) *env {
 		},
 		Helper:  func() Caller { return e.helper },
 		Allowed: e.allowed.Load,
+		Paused:  e.paused.Load,
 		Now:     func() time.Time { return time.Unix(e.now.Load(), 0) },
 		Log:     slog.New(slog.NewTextHandler(io.Discard, nil)),
 	})
@@ -173,6 +175,27 @@ func TestStreamRejectsBadRequests(t *testing.T) {
 	}
 	if res := e.get(t, "a", ""); res.StatusCode != 200 { // aynı cihaz eskisinin yerine geçer
 		t.Fatalf("yeniden: %d", res.StatusCode)
+	}
+}
+
+// Görüşme sürerken yayın kopmaz ama bilgisayarın sesi gitmez; bitince sürer.
+func TestStreamPausedDuringCall(t *testing.T) {
+	e := newEnv(t)
+	e.allowed.Store(true)
+	e.paused.Store(true)
+	res := e.get(t, "a", "")
+	buf := make([]byte, 3*silenceFrames*4)
+	if _, err := io.ReadFull(res.Body, buf); err != nil || bytes.IndexByte(buf, 7) >= 0 {
+		t.Fatalf("görüşmede ses gitmemeli: %v", err)
+	}
+	e.paused.Store(false)
+	for deadline := time.Now().Add(5 * time.Second); ; {
+		if _, err := io.ReadFull(res.Body, buf); err != nil || time.Now().After(deadline) {
+			t.Fatalf("ses sürmedi: %v", err)
+		}
+		if bytes.IndexByte(buf, 7) >= 0 {
+			return
+		}
 	}
 }
 

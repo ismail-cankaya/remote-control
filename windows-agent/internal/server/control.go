@@ -86,6 +86,9 @@ type ControlDeps struct {
 
 	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
 	Gamepad GamepadService
+
+	// Support, görüşmelerdir (ADR-0067); nil → support.call "unsupported".
+	Support SupportService
 }
 
 // ControlServer, dış kontrol kanalıdır.
@@ -151,6 +154,13 @@ func (s *ControlServer) CloseClient(clientID string) {
 	if s.d.Gamepad != nil {
 		// Karşı tarafın kapanışı beklenmeden: iptal edilen kumanda oyunu yönetmeyi sürdürmesin.
 		s.d.Gamepad.RevokeClient(clientID, "")
+	}
+	if s.d.Support != nil { // mikrofon, bağlantının kapanışını beklemesin
+		s.reg.each(func(c *conn) {
+			if c.ClientID() == clientID {
+				s.d.Support.ConnClosed(c)
+			}
+		})
 	}
 	s.reg.closeClient(clientID)
 	if s.d.Gamepad != nil {

@@ -3,8 +3,12 @@
 package helper
 
 import (
+	"errors"
 	"runtime"
+	"slices"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -13,7 +17,9 @@ import (
 )
 
 // Ekran yayını göstergesi: ekranın üst ortasında, her zaman üstte, odak almayan, tıklamayı
-// geçiren, yarı saydam koyu şerit (Faz 5, ADR-0028: kullanıcı izlendiğini görür).
+// geçiren, yarı saydam koyu şerit (Faz 5, ADR-0028: kullanıcı izlendiğini görür). Görüşmede
+// (ADR-0067) şeridin sağına tıklanabilen bir Bitir düğmesi eklenir; "göstergeyi gizle" ayarı
+// görüşmenin nedenini kaldırmaz.
 
 var (
 	modGdi32                       = windows.NewLazySystemDLL("gdi32.dll")
@@ -42,6 +48,9 @@ var (
 	procSetTextColor               = modGdi32.NewProc("SetTextColor")
 	procSetBkMode                  = modGdi32.NewProc("SetBkMode")
 	procDeleteObject               = modGdi32.NewProc("DeleteObject")
+	procSendMessageTimeoutW        = modUser32.NewProc("SendMessageTimeoutW")
+	procLoadCursorW                = modUser32.NewProc("LoadCursorW")
+	procSetCursor                  = modUser32.NewProc("SetCursor")
 )
 
 const (
@@ -60,7 +69,18 @@ const (
 	dtCenter         = 0x1
 	dtVCenter        = 0x4
 	dtSingleLine     = 0x20
+	dtCalcRect       = 0x400
 	bkTransparent    = 1
+
+	wmSetCursor     = 0x0020
+	wmMouseActivate = 0x0021
+	wmDisplayChange = 0x007E
+	wmLButtonUp     = 0x0202
+	wmLayout        = 0x8002 // WM_APP + 2: metin ya da nedenler değişti
+	maNoActivate    = 3
+	smtoAbortIfHung = 0x2
+	idcHand         = 32649
+	hwndTopmost     = ^uintptr(0)
 )
 
 type wndClassEx struct {
@@ -102,10 +122,14 @@ type paintStruct struct {
 type indicator struct {
 	mu    sync.Mutex
 	hwnd  uintptr
+	end   uintptr // Bitir düğmesi; yalnız görüşmede
 	text  string
 	note  indicatorNote
 	font  uintptr
 	brush uintptr
+	red   uintptr
+
+	endPressed atomic.Bool
 }
 
 var (
@@ -115,10 +139,34 @@ var (
 	indClassErr  error
 )
 
-// indicatorNote göstergenin nedenleridir: ekran izleniyor, ses dinleniyor.
+// indicatorNote göstergenin nedenleridir: ekran izleniyor, ses dinleniyor, görüşme sürüyor.
 type indicatorNote struct {
 	screen, audio             bool
 	screenViewer, audioViewer string
+
+	call      bool
+	callName  string
+	callMedia []string
+}
+
+func (n indicatorNote) active() bool { return n.screen || n.audio || n.call }
+
+func (n indicatorNote) callText() string {
+	parts := []string{"Sesli görüşme"}
+	if slices.Contains(n.callMedia, "pcMic") {
+		parts[0] = "Mikrofon açık"
+	}
+	if n.screen {
+		parts = append(parts, "ekranınız izleniyor")
+	}
+	if n.audio {
+		parts = append(parts, "ses dinleniyor")
+	}
+	s := "● " + strings.Join(parts, ", ")
+	if n.callName != "" {
+		s += " — " + n.callName
+	}
+	return s
 }
 
 func (n indicatorNote) text() string {
@@ -129,6 +177,8 @@ func (n indicatorNote) text() string {
 		return s + " — " + viewer
 	}
 	switch {
+	case n.call:
+		return n.callText()
 	case n.screen && n.audio && n.screenViewer == n.audioViewer:
 		return with("● Ekranınız izleniyor, ses dinleniyor", n.screenViewer)
 	case n.screen && n.audio:
@@ -148,6 +198,9 @@ func indWndProc(hwnd, m, wp, lp uintptr) uintptr {
 		procGetClientRect.Call(hwnd, uintptr(unsafe.Pointer(&rc)))
 		ind.mu.Lock()
 		text, font, brush := ind.text, ind.font, ind.brush
+		if hwnd == ind.end {
+			text, brush = "Bitir", ind.red
+		}
 		ind.mu.Unlock()
 		procFillRect.Call(hdc, uintptr(unsafe.Pointer(&rc)), brush)
 		if font != 0 {
@@ -159,11 +212,40 @@ func indWndProc(hwnd, m, wp, lp uintptr) uintptr {
 		procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(&t[0])), uintptr(len(t)-1), uintptr(unsafe.Pointer(&rc)), dtCenter|dtVCenter|dtSingleLine)
 		procEndPaint.Call(hwnd, uintptr(unsafe.Pointer(&ps)))
 		return 0
+	case wmLayout, wmDisplayChange:
+		if hwnd == ind.strip() {
+			layoutIndicator(hwnd)
+		}
+		return 0
+	case wmMouseActivate:
+		return maNoActivate
+	case wmSetCursor:
+		cursor, _, _ := procLoadCursorW.Call(0, idcHand)
+		procSetCursor.Call(cursor)
+		return 1
+	case wmLButtonUp: // şerit tıklamayı geçirir; buraya yalnız düğme düşer
+		ind.endPressed.Store(true)
+		return 0
 	case wmClose:
-		procDestroyWindow.Call(hwnd)
+		if hwnd == ind.strip() {
+			procDestroyWindow.Call(hwnd)
+		}
 		return 0
 	case wmDestroy:
-		procPostQuitMessage.Call(0)
+		ind.mu.Lock()
+		strip, end := hwnd == ind.hwnd, ind.end
+		if strip {
+			ind.hwnd, ind.end = 0, 0
+		} else if hwnd == ind.end {
+			ind.end = 0
+		}
+		ind.mu.Unlock()
+		if strip {
+			if end != 0 {
+				procDestroyWindow.Call(end)
+			}
+			procPostQuitMessage.Call(0)
+		}
 		return 0
 	}
 	r, _, _ := procDefWindowProcW.Call(hwnd, m, wp, lp)
@@ -199,42 +281,132 @@ func updateIndicator(change func(*indicatorNote)) error {
 	indUpdate.Lock()
 	defer indUpdate.Unlock()
 	ind.mu.Lock()
+	was := ind.note.call
 	change(&ind.note)
-	active := ind.note.screen || ind.note.audio
+	active, call := ind.note.active(), ind.note.call
 	hwnd := ind.hwnd
 	ind.text = ind.note.text()
 	ind.mu.Unlock()
+	if call && !was {
+		ind.endPressed.Store(false)
+	}
 	if !active {
 		if hwnd != 0 {
-			procPostMessageW.Call(hwnd, wmClose, 0, 0)
+			// Beklenir: hemen ardından gelen açma isteği kapanan pencereyi açık sanmasın.
+			sendIndicator(hwnd, wmClose)
 		}
 		return nil
 	}
 	if hwnd != 0 {
-		procInvalidateRect.Call(hwnd, 0, 1)
-		return nil
+		sendIndicator(hwnd, wmLayout)
+	} else {
+		if err := registerIndicatorClass(); err != nil {
+			return err
+		}
+		ready := make(chan error, 1)
+		go runIndicator(ready)
+		if err := <-ready; err != nil {
+			return err
+		}
 	}
-	if err := registerIndicatorClass(); err != nil {
-		return err
+	if call && !callShown() {
+		return errors.New("görüşme göstergesi ekranda değil")
 	}
-	ready := make(chan error, 1)
-	go runIndicator(ready)
-	return <-ready
+	return nil
+}
+
+func (i *indicator) strip() uintptr {
+	i.mu.Lock()
+	defer i.mu.Unlock()
+	return i.hwnd
+}
+
+// sendIndicator pencerenin iletiyi işlemesini bekler; yanıt vermiyorsa false.
+func sendIndicator(hwnd uintptr, m uint32) bool {
+	var res uintptr
+	r, _, _ := procSendMessageTimeoutW.Call(hwnd, uintptr(m), 0, 0, smtoAbortIfHung, 2000, uintptr(unsafe.Pointer(&res)))
+	return r != 0
+}
+
+// callShown: görüşme şeridi ve Bitir düğmesi görünür ve pencere iletileri işliyor.
+func callShown() bool {
+	ind.mu.Lock()
+	strip, end, call := ind.hwnd, ind.end, ind.note.call
+	ind.mu.Unlock()
+	if !call || strip == 0 || end == 0 {
+		return false
+	}
+	for _, w := range []uintptr{strip, end} {
+		if v, _, _ := procIsWindowVisible.Call(w); v == 0 {
+			return false
+		}
+	}
+	return sendIndicator(strip, 0) // WM_NULL
+}
+
+func dpiScale() func(int) int {
+	dpi, _, _ := procGetDpiForSystem.Call()
+	if dpi == 0 {
+		dpi = 96
+	}
+	return func(v int) int { return v * int(dpi) / 96 }
+}
+
+// layoutIndicator şeridi metne göre yerleştirir, düğmeyi açar ya da kapatır. Pencerenin iş
+// parçacığında çalışır.
+func layoutIndicator(hwnd uintptr) {
+	ind.mu.Lock()
+	text, font, end, call := ind.text, ind.font, ind.end, ind.note.call
+	ind.mu.Unlock()
+	scale := dpiScale()
+	screenW, _, _ := procGetSystemMetrics.Call(smCxScreen)
+	sw, h, button := int(screenW), scale(34), 0
+	if call {
+		button = scale(84)
+	}
+	var rc rect
+	hdc, _, _ := procGetDC.Call(hwnd)
+	old, _, _ := procSelectObject.Call(hdc, font)
+	t, _ := windows.UTF16FromString(text)
+	procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(&t[0])), uintptr(len(t)-1), uintptr(unsafe.Pointer(&rc)), dtSingleLine|dtCalcRect)
+	procSelectObject.Call(hdc, old)
+	procReleaseDC.Call(hwnd, hdc)
+	w := min(max(int(rc.right)+scale(32), scale(460)), sw-button)
+	x := (sw - w - button) / 2
+	procSetWindowPos.Call(hwnd, hwndTopmost, uintptr(x), 0, uintptr(w), uintptr(h), swpNoActivate)
+	procInvalidateRect.Call(hwnd, 0, 1)
+	switch {
+	case !call && end != 0:
+		procDestroyWindow.Call(end)
+	case call && end == 0:
+		title, _ := windows.UTF16PtrFromString("Görüşmeyi bitir")
+		end, _, _ = procCreateWindowExW.Call(wsExTopmost|wsExToolWindow|wsExNoActivate|wsExLayered,
+			uintptr(unsafe.Pointer(indClass)), uintptr(unsafe.Pointer(title)), wsPopup,
+			uintptr(x+w), 0, uintptr(button), uintptr(h), 0, 0, 0, 0)
+		if end == 0 {
+			return // callShown bunu hata sayar
+		}
+		ind.mu.Lock()
+		ind.end = end
+		ind.mu.Unlock()
+		procSetLayeredWindowAttributes.Call(end, 0, 245, lwaAlpha)
+		procShowWindow.Call(end, swShowNoActivate)
+	case call:
+		procSetWindowPos.Call(end, hwndTopmost, uintptr(x+w), 0, uintptr(button), uintptr(h), swpNoActivate)
+		procInvalidateRect.Call(end, 0, 1)
+	}
 }
 
 // runIndicator pencereyi kendi kilitli iş parçacığında oluşturur ve mesaj döngüsünü işletir.
 func runIndicator(ready chan<- error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	dpi, _, _ := procGetDpiForSystem.Call()
-	if dpi == 0 {
-		dpi = 96
-	}
-	scale := func(v int) int { return v * int(dpi) / 96 }
+	scale := dpiScale()
 	sw, _, _ := procGetSystemMetrics.Call(smCxScreen)
 	w, h := scale(460), scale(34)
 	x := (int(sw) - w) / 2
 	brush, _, _ := procCreateSolidBrush.Call(0x00201A16) // koyu (BGR)
+	red, _, _ := procCreateSolidBrush.Call(0x002B2BC4)
 	face, _ := windows.UTF16PtrFromString("Segoe UI")
 	height := -scale(15)
 	font, _, _ := procCreateFontW.Call(uintptr(height), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(face)))
@@ -248,9 +420,10 @@ func runIndicator(ready chan<- error) {
 		return
 	}
 	ind.mu.Lock()
-	ind.hwnd, ind.font, ind.brush = hwnd, font, brush
+	ind.hwnd, ind.font, ind.brush, ind.red = hwnd, font, brush, red
 	ind.mu.Unlock()
 	procSetLayeredWindowAttributes.Call(hwnd, 0, 215, lwaAlpha)
+	layoutIndicator(hwnd)
 	procShowWindow.Call(hwnd, swShowNoActivate)
 	ready <- nil
 
@@ -263,13 +436,9 @@ func runIndicator(ready chan<- error) {
 		procTranslateMessage.Call(uintptr(unsafe.Pointer(&m)))
 		procDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
 	}
-	ind.mu.Lock()
-	if ind.hwnd == hwnd {
-		ind.hwnd = 0
+	for _, o := range []uintptr{font, brush, red} {
+		procDeleteObject.Call(o)
 	}
-	ind.mu.Unlock()
-	procDeleteObject.Call(font)
-	procDeleteObject.Call(brush)
 }
 
 // Monitors, DXGI çıkış listesidir (yayın yokken screen.monitors).

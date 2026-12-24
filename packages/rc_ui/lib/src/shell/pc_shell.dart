@@ -29,6 +29,7 @@ import '../widgets/page_frame.dart';
 import '../widgets/side_item.dart';
 import '../widgets/status_dot.dart';
 import '../widgets/unread_badge.dart';
+import '../support/pc_call_page.dart';
 import 'incoming_call_bar.dart';
 import 'lazy_stack.dart';
 import 'pairing_host.dart';
@@ -52,6 +53,7 @@ class _PcShellState extends ConsumerState<PcShell> {
   ProviderSubscription<void>? _clipboard;
   ProviderSubscription<Object?>? _calls;
   StreamSubscription<void>? _chats;
+  StreamSubscription<void>? _supportCalls;
 
   /// Gelen arama şeridi: üstte tam sayfa (ör. uzak ekran) varken de görünür.
   final _callBar = OverlayEntry(builder: (_) => const IncomingCallBar());
@@ -76,6 +78,11 @@ class _PcShellState extends ConsumerState<PcShell> {
         );
         _chats = tray.chatRequests.listen((_) => open());
         open(); // uygulama bildirimden açıldı
+        void join() => unawaited(
+          joinRequestedCall(container, nav, tray).catchError((Object _) {}),
+        );
+        _supportCalls = tray.callRequests.listen((_) => join());
+        join(); // uygulama kabul edilen görüşme için açıldı
       }
     });
     // Odak nerede olursa olsun çalışır; üstte pencere ya da uzak ekran varken karışmaz.
@@ -88,6 +95,7 @@ class _PcShellState extends ConsumerState<PcShell> {
     _clipboard?.close();
     _calls?.close();
     unawaited(_chats?.cancel());
+    unawaited(_supportCalls?.cancel());
     if (_callBarInserted) _callBar.remove();
     _callBar.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);

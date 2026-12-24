@@ -39,6 +39,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <!-- QR ile eşleştirme (mobile_scanner) ve telefonu kamera yapma; kamera zorunlu değil -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Sesli görüşme (ADR-0067); izin yalnız "Ses gönder" ile görüşme istenince sorulur -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="Uzaktan Kontrol"
@@ -128,6 +133,10 @@
             android:name=".PcAudioService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".call.CallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone|mediaPlayback" />
         <service
             android:name=".camera.CameraService"
             android:exported="false"

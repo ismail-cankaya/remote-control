@@ -3901,6 +3901,264 @@ abstract class RcLocalizations {
   /// **'Mesaj gönderildi'**
   String get auditMessage;
 
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme'**
+  String get sectionCall;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar başındaki kişiyle sesli konuşma'**
+  String get overviewCall;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki kişi kabul ederse başlar. Ses doğrudan iki cihaz arasında gider ve kaydedilmez.'**
+  String get callHint;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses al'**
+  String get callReceive;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın mikrofonu açılır; karşıdakini duyarsınız'**
+  String get callReceiveHint;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses gönder'**
+  String get callSend;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofonunuz açılır; sesiniz bilgisayarda çalar'**
+  String get callSendHint;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme iste'**
+  String get callRequest;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda kabul bekleniyor'**
+  String get callAsking;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kabul edildi, görüşme açılıyor'**
+  String get callOpening;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlanıyor'**
+  String get callConnecting;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme sürüyor'**
+  String get callActive;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get callCancel;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşmeyi bitir'**
+  String get callEnd;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın mikrofonunu kapat'**
+  String get callStopReceive;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofonumu kapat'**
+  String get callStopSend;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofonu kapat'**
+  String get callPcStopMic;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşının sesini kapat'**
+  String get callPcStopSound;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofonunuz açık; {name} sizi duyuyor'**
+  String callPcMicOn(String name);
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofonunuz kapalı'**
+  String get callPcMicOff;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} adlı cihazın sesini duyuyorsunuz'**
+  String callPcSoundOn(String name);
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ile görüşme'**
+  String callPcTitle(String name);
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ile görüşme sürüyor'**
+  String callOther(String name);
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda kabul edilmedi'**
+  String get callEndRejected;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda yanıt verilmedi'**
+  String get callEndTimeout;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın ekranı kilitli olduğu için görüşme yapılamadı'**
+  String get callEndLocked;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme bilgisayarda bitirildi'**
+  String get callEndUser;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme bitti'**
+  String get callEndAdmin;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda görüşme göstergesi açılamadığı için görüşme yapılmadı'**
+  String get callEndIndicator;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki görüşme göstergesi kapandığı için görüşme bitti'**
+  String get callEndIndicatorLost;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda Uzaktan Kontrol uygulaması açılamadı'**
+  String get callEndNoApp;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki uygulama kapandığı için görüşme bitti'**
+  String get callEndAppClosed;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofon açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.'**
+  String get callEndMedia;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'İki cihaz arasında ses bağlantısı kurulamadı. Aynı ağda olduklarını denetleyin.'**
+  String get callEndConnect;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı koptuğu için görüşme bitti'**
+  String get callEndConnection;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu kapandığı için görüşme bitti'**
+  String get callEndAdminMode;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme bitti'**
+  String get callEndOther;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses göndermek için telefonda mikrofon izni verin ya da Ses gönder\'i kapatın'**
+  String get callMicDenied;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Az önce kabul edilmedi. {n} saniye sonra yeniden isteyebilirsiniz.'**
+  String callCooldown(int n);
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme istendi'**
+  String get auditCallRequest;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme bilgisayarda kabul edildi'**
+  String get auditCallAccept;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşmede ses kapatıldı'**
+  String get auditCallClose;
+
+  /// Görüşme (4.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme bitti'**
+  String get auditCallEnd;
+
   /// Uygulamalar
   ///
   /// In tr, this message translates to:

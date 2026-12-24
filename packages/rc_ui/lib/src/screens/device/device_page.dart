@@ -27,6 +27,7 @@ import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../settings/device_settings.dart';
 import 'apps_section.dart';
+import '../../support/call_page.dart';
 import 'camera_page.dart';
 import 'gamepad_page.dart';
 import 'input_tabs.dart';
@@ -140,6 +141,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               // Diğer bölümlerde yalnız açıkken görünür.
               if (elevated == true || (elevated == false && overview))
                 AdminModeRow(deviceId: _id),
+              if (section != DeviceSection.call) const CallBar(),
               if (elevated == true &&
                   overview &&
                   caps?.of(Cap.adminAudit) == CapabilityState.available)
@@ -226,6 +228,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.presentation => PresentationPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
       DeviceSection.messages => ChatView(chat: (device: _id, client: null)),
+      DeviceSection.call => CallPage(deviceId: _id, name: agent.displayName),
       DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
       DeviceSection.gamepad when caps.bluetooth => SectionBody(
         children: [

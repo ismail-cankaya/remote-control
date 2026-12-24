@@ -7,7 +7,8 @@ class RcAdminGateway
         AdminGateway,
         AutomationGateway,
         ElevationGateway,
-        MessageGateway {
+        MessageGateway,
+        SupportGateway {
   RcAdminGateway(this._c);
   final AdminClient _c;
   @override
@@ -16,6 +17,8 @@ class RcAdminGateway
   AuditApi get audit => _c.audit;
   @override
   MessageApi chat(String clientId) => _c.chat(clientId);
+  @override
+  SupportPcApi get support => _c.support;
   @override
   Future<List<ChatConversation>?> conversations() async {
     try {

@@ -149,6 +149,12 @@ func (m *Manager) ConfirmOnPC(ctx context.Context, viewer string) error {
 	return authz.ErrRejected
 }
 
+// Prompt, bilgisayarda açılan başka bir onay sorusu boyunca yayının girişini keser.
+func (m *Manager) Prompt() (release func()) {
+	m.setPrompting(true)
+	return func() { m.setPrompting(false) }
+}
+
 // setPrompting soru sayacını değiştirir; ilk soruda etkin yayının basılı tuşları bırakılır.
 func (m *Manager) setPrompting(on bool) {
 	m.mu.Lock()
