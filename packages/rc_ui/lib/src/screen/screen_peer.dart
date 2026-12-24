@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -43,6 +45,9 @@ abstract class ScreenPeer {
 
   /// Video (BoxFit.contain).
   Widget view();
+
+  /// Yayının o anki karesi (sıkıştırılmış); alınamazsa null. Diskte iz bırakmaz.
+  Future<Uint8List?> captureFrame();
 
   /// DataChannel açık değilse olay düşer.
   void send(InputEvent e);

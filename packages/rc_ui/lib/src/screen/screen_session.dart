@@ -7,6 +7,7 @@ import '../state/agent_session.dart';
 import '../state/panel_providers.dart';
 import '../state/reconnect.dart';
 import 'input/input_event.dart';
+import 'last_frame.dart';
 import 'screen_peer.dart';
 
 /// Yayının evresi. [interrupted]: bağlantı koptu, yeniden bağlanınca yayın kendiliğinden
@@ -120,6 +121,12 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   var _hideIndicator = false;
   Timer? _noVideo;
 
+  late LastFramesNotifier _frames;
+  var _fps = 0;
+
+  /// Bu yayında yönetici penceresi ya da güvenli ekran görünmüş olabilir: kare alınmaz.
+  var _private = false;
+
   /// Başlatma denemesinin kuşağı: kopma süren denemeyi geçersiz kılar; onun geç
   /// gelen sonucu (çoğunlukla kapanma hatası) askıdaki ya da yeni denemeyi ezmez.
   var _gen = 0;
@@ -129,6 +136,11 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
 
   @override
   ScreenViewState build() {
+    _frames = ref.read(lastFramesProvider.notifier);
+    listenSelf((_, s) {
+      _fps = s.stats?.fps ?? 0;
+      _private = s.secure || s.approved || s.elevation != null || _private;
+    });
     ref.onDispose(() => unawaited(_teardown(remote: true)));
     ref.listen(linkStatusProvider(deviceId), _onLink);
     return const ScreenViewState();
@@ -171,6 +183,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       return;
     }
     _hideIndicator = hideIndicator;
+    _private = false;
     final gen = ++_gen;
     bool stale() => !ref.mounted || gen != _gen;
     state = ScreenViewState(
@@ -370,7 +383,20 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     if (ref.mounted) {
       state = state.copyWith(phase: ScreenPhase.stopped, stopReason: reason);
     }
+    // Kopan ya da arka plana geçen yayında kare beklenmez.
+    if (reason != 'client') _fps = 0;
     await _teardown(remote: remote);
+  }
+
+  /// Kullanıcının kapattığı yayının son karesini saklar. Görüntü akmıyorsa beklenmez.
+  Future<void> _keepFrame(ScreenPeer peer) async {
+    if (_private || _fps == 0) return;
+    try {
+      await null; // kapanan sağlayıcının içinden başka sağlayıcı okunamaz
+      if (!_frames.enabled) return;
+      final bytes = await peer.captureFrame();
+      if (bytes != null && !_private) await _frames.put(deviceId, bytes);
+    } catch (_) {} // uygulama kapanıyor
   }
 
   Future<void> _teardown({required bool remote}) async {
@@ -383,6 +409,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
       unawaited(s.cancel());
     }
     _subs.clear();
+    if (remote && peer != null) await _keepFrame(peer);
     if (remote) {
       try {
         await _session?.screenStop();

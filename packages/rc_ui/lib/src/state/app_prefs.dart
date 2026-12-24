@@ -56,6 +56,7 @@ class AppPrefs {
     this.clipboardOff = const {},
     this.hideNotificationContent = false,
     this.startFullscreen = false,
+    this.screenLastFrame = true,
     this.showStats = true,
     this.showKeysBar = true,
     this.touchMode = TouchMode.direct,
@@ -115,6 +116,9 @@ class AppPrefs {
   /// Windows uyarısında yalnız uygulama adı görünür.
   final bool hideNotificationContent;
   final bool startFullscreen;
+
+  /// Ekran kutusunda kapanan yayının silik son karesi (yalnız bellekte).
+  final bool screenLastFrame;
   final bool showStats;
 
   /// Telefonda PC ekranının altındaki Ctrl, Esc, F1 gibi tuşların çubuğu.
@@ -174,6 +178,7 @@ class AppPrefs {
     Set<String>? clipboardOff,
     bool? hideNotificationContent,
     bool? startFullscreen,
+    bool? screenLastFrame,
     bool? showStats,
     bool? showKeysBar,
     TouchMode? touchMode,
@@ -212,6 +217,7 @@ class AppPrefs {
     hideNotificationContent:
         hideNotificationContent ?? this.hideNotificationContent,
     startFullscreen: startFullscreen ?? this.startFullscreen,
+    screenLastFrame: screenLastFrame ?? this.screenLastFrame,
     showStats: showStats ?? this.showStats,
     showKeysBar: showKeysBar ?? this.showKeysBar,
     touchMode: touchMode ?? this.touchMode,
@@ -256,6 +262,7 @@ class AppPrefs {
     'clipboardOff': clipboardOff.toList(),
     'hideNotificationContent': hideNotificationContent,
     'startFullscreen': startFullscreen,
+    'screenLastFrame': screenLastFrame,
     'showStats': showStats,
     'showKeysBar': showKeysBar,
     'touchMode': touchMode.name,
@@ -344,6 +351,7 @@ class AppPrefs {
         d.hideNotificationContent,
       ),
       startFullscreen: flag('startFullscreen', d.startFullscreen),
+      screenLastFrame: flag('screenLastFrame', d.screenLastFrame),
       showStats: flag('showStats', d.showStats),
       showKeysBar: flag('showKeysBar', d.showKeysBar),
       touchMode: pick('touchMode', TouchMode.values, d.touchMode),
