@@ -160,6 +160,21 @@ void main() {
     expect(find.text('SALON'), findsOneWidget);
   });
 
+  testWidgets('arka planda bağlı kalma seçilir; ekran o zaman kapanabilir', (
+    t,
+  ) async {
+    final (d, pad, store) = await _open(t, _ready);
+    expect(d.background, isFalse);
+    await t.tap(find.text('Arka planda bağlı kal'));
+    await settle(t);
+    expect(d.background, isTrue);
+    expect(await store.read(), contains('"btBackground":true'));
+    expect(pad.keepOn.last, isTrue); // eşleme sırasında ekran açık kalır
+    d.emit(_live);
+    await settle(t);
+    expect(pad.keepOn.last, isFalse);
+  });
+
   testWidgets('sayfa kapanınca kayıt silinir', (t) async {
     final (d, pad, _) = await _open(t, _live);
     await t.pumpWidget(const SizedBox());

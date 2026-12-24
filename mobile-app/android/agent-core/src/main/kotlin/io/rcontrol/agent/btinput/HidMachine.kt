@@ -53,11 +53,14 @@ interface HidPort {
     /** [block]'u sonra çalıştırır; dönen işlev iptal eder. */
     fun after(ms: Long, block: () -> Unit): () -> Unit
     fun changed(state: HidState)
+
+    /** Uygulama arkadayken Android'in kaydı silmesini önleyen servis çalışıyor (ADR-0092). */
+    fun holding(): Boolean
 }
 
 /**
  * Bluetooth klavye, fare ve kolun ömrü (ADR-0041): izin, kayıt, bağlanma, arka plan ve bırakma.
- * Kayıt yalnız sayfa açık ve uygulama görünürken durur. Girdi yalnız kullanıcının seçtiği
+ * Kayıt sayfa açık ve uygulama görünürken durur; [background] açıksa bağlıyken arkada da kalır. Girdi yalnız kullanıcının seçtiği
  * bilgisayara gider; ondan ayrılırken önce boş raporlar yollanır.
  */
 class HidMachine(private val port: HidPort) {
@@ -76,6 +79,9 @@ class HidMachine(private val port: HidPort) {
         const val CUT_MS = 2000L
         private const val CAPS_BIT = 2
 
+        /** Bildirimden basılan tuşun bırakılmasına kadar geçen süre. */
+        const val TAP_MS = 40L
+
         /** Farenin rapor kimliği: hareketi görelidir, yinelenmez. */
         private const val MOUSE_ID = 2
     }
@@ -86,6 +92,12 @@ class HidMachine(private val port: HidPort) {
     private val last = mutableMapOf<Int, ByteArray>()
     private var opened = false
     private var visible = false
+
+    /** "Arka planda bağlı kal" seçili. */
+    var background = false
+
+    /** Uygulama arkada, bağlantı sürüyor. */
+    private var parked = false
 
     private var profile = false
     private var profileMissing = false
@@ -124,7 +136,7 @@ class HidMachine(private val port: HidPort) {
     private var cancelLeave: (() -> Unit)? = null
     private var cancelRelease: (() -> Unit)? = null
 
-    private val active get() = opened && visible
+    private val active get() = opened && (visible || parked)
 
     // --- arayüz ---
 
@@ -145,6 +157,7 @@ class HidMachine(private val port: HidPort) {
     fun close() {
         if (!opened) return
         opened = false
+        parked = false
         resume = null
         leave()
         port.changed(HidState())
@@ -152,6 +165,7 @@ class HidMachine(private val port: HidPort) {
 
     fun onVisible() {
         visible = true
+        parked = false
         retried = false
         step()
         // Kayıt daha silinmeden dönüldü: kopan ya da yarım kalan bağlantı yeniden kurulur.
@@ -166,6 +180,11 @@ class HidMachine(private val port: HidPort) {
         if (!visible) return
         visible = false
         if (!opened) return
+        if (background && link == Link.CONNECTED && port.holding()) {
+            parked = true
+            release()
+            return emit()
+        }
         if (link != Link.NONE) resume = selected
         leave()
         emit()
@@ -254,6 +273,19 @@ class HidMachine(private val port: HidPort) {
         val ok = port.send(to, id, report)
         if (ok) last[id] = if (id == MOUSE_ID) report.copyOf(1).copyOf(report.size) else report
         return ok
+    }
+
+    /** Bir tuşa basıp bırakır; bildirimdeki düğmeler. */
+    fun tap(id: Int, report: ByteArray) {
+        if (send(id, report)) port.after(TAP_MS) { idle[id]?.let { send(id, it) } }
+    }
+
+    /** Arkadayken bağlantı bittiyse kayıt da silinir: dinleyen bir sayfa yoktur. */
+    private fun unpark() {
+        if (!parked || link == Link.CONNECTED) return
+        parked = false
+        if (notice == HidNotice.lost) resume = selected
+        leave()
     }
 
     /** Bilgisayar raporu kendisi isterse son durum; seçili olmayan yalnız boş rapor görür. */
@@ -345,6 +377,7 @@ class HidMachine(private val port: HidPort) {
     // --- iç ---
 
     private fun step() {
+        unpark()
         if (active) {
             cancelRelease?.invoke()
             cancelRelease = null
@@ -470,13 +503,14 @@ class HidMachine(private val port: HidPort) {
         !port.permitted() -> HidPhase.permission
         !port.enabled() -> HidPhase.off
         failed -> HidPhase.failed
-        !visible || !registered -> HidPhase.starting
+        !active || !registered -> HidPhase.starting
         link == Link.CONNECTING -> HidPhase.connecting
         link == Link.CONNECTED -> HidPhase.connected
         else -> HidPhase.ready
     }
 
     private fun emit() {
+        unpark()
         if (!opened) return
         val hosts = if (port.present && port.permitted() && port.enabled()) port.hosts() else emptyList()
         fun host(address: String?) =

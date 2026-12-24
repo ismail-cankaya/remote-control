@@ -583,7 +583,7 @@ Sonraki açılışlarda bilgisayar Cihazlar listesindedir; seçince kendiliğind
 
 - **Yanlış harf çıkıyorsa** Klavye sekmesindeki **Bilgisayarın klavye düzeni** Windows'taki düzenle aynı değildir. Türkçe Q ve İngilizce (ABD) vardır. O düzende olmayan karakter (ör. emoji) gönderilmez ve sayfada söylenir.
 - **Oyun kolu görmüyorsa:** oyun yalnız Xbox kolunu tanıyordur. Steam'de oyunun **Özellikler → Oyun Kolu** bölümünden Steam Input'u açın. Oyun için önerilen yol bölüm 14'teki Wi-Fi koludur.
-- Özellik yalnız uygulama ekrandayken çalışır. Arka plana geçince tuşlar bırakılır ve bağlantı kesilir; dönünce yeniden bağlanır.
+- Uygulama arka plana geçince tuşlar bırakılır ve bağlantı kesilir; dönünce yeniden bağlanır. Bağlanmadan önce **Arka planda bağlı kal**'ı açarsanız bağlantı sürer: bildirimden sayfa değiştirebilir (sunumda kullanışlıdır) ya da bağlantıyı kesebilirsiniz. Bu seçenek gerçek telefonda henüz denenmedi.
 - Sayfa açıkken telefona bağlı Bluetooth klavye, fare ya da kol çalışmayabilir; sayfayı kapatınca düzelir.
 
 ### Güvenlik ve erişimi kaldırma

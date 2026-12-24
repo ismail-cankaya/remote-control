@@ -106,4 +106,10 @@
     <string name="child_ok">Tamam</string>
     <string name="child_finger">Parmak izi</string>
     <string name="child_back">Geri</string>
+    <string name="bt_input_channel">Bluetooth klavye</string>
+    <string name="bt_input_title">Bluetooth ile bağlı: %1$s</string>
+    <string name="bt_input_text">Klavye ve fare için dokunun</string>
+    <string name="bt_input_previous">Önceki sayfa</string>
+    <string name="bt_input_next">Sonraki sayfa</string>
+    <string name="bt_input_disconnect">Bağlantıyı kes</string>
 </resources>

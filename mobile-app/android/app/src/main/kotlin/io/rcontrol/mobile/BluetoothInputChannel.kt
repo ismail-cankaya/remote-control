@@ -26,6 +26,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.rcontrol.agent.btinput.HidHost
 import io.rcontrol.agent.btinput.HidMachine
+import io.rcontrol.agent.btinput.HidPhase
 import io.rcontrol.agent.btinput.HidPort
 import io.rcontrol.agent.btinput.HidState
 
@@ -43,6 +44,9 @@ class BluetoothInputChannel(private val activity: Activity) :
         const val NAME = "rc/btinput"
         const val PERMISSION_REQUEST = 4101
         const val VISIBLE_SECONDS = 120
+
+        /** `hid_reports.dart` `HidId.keyboard`. */
+        private const val KEYBOARD = 1
 
         /** Kapanışta boş raporlar ve kayıt silme bittikten sonra profil bırakılır. */
         private const val TEARDOWN_MS = 1500L
@@ -65,6 +69,9 @@ class BluetoothInputChannel(private val activity: Activity) :
     private var sink: EventChannel.EventSink? = null
     private var methods: MethodChannel? = null
     private var events: EventChannel? = null
+
+    /** Bildirimdeki düğmelerin klavye raporları. */
+    private var taps: Map<String, ByteArray> = emptyMap()
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -143,6 +150,7 @@ class BluetoothInputChannel(private val activity: Activity) :
     }
 
     fun register(messenger: BinaryMessenger) {
+        BtInputService.onAction = ::onNotification
         methods = MethodChannel(messenger, NAME).also { it.setMethodCallHandler(this) }
         events = EventChannel(messenger, "$NAME/state").also { it.setStreamHandler(this) }
         val filter = IntentFilter().apply {
@@ -162,11 +170,21 @@ class BluetoothInputChannel(private val activity: Activity) :
 
     fun dispose() {
         machine.close()
+        BtInputService.onAction = null
+        BtInputService.stop()
         sink = null
         methods?.setMethodCallHandler(null)
         events?.setStreamHandler(null)
         app.unregisterReceiver(receiver)
         main.postDelayed(::closeProfile, TEARDOWN_MS)
+    }
+
+    private fun onNotification(action: String) {
+        when (action) {
+            BtInputService.PREVIOUS -> taps["previous"]?.let { machine.tap(KEYBOARD, it) }
+            BtInputService.NEXT -> taps["next"]?.let { machine.tap(KEYBOARD, it) }
+            BtInputService.DISCONNECT -> machine.disconnect()
+        }
     }
 
     fun onStart() = machine.onVisible()
@@ -180,6 +198,11 @@ class BluetoothInputChannel(private val activity: Activity) :
                 "open" -> {
                     descriptor = call.argument<ByteArray>("descriptor")!!
                     machine.open(call.argument<Map<Int, ByteArray>>("idle")!!, call.argument<String>("host"))
+                }
+                "background" -> {
+                    taps = call.argument<Map<String, ByteArray>>("taps")!!
+                    machine.background = call.argument<Boolean>("on")!!
+                    hold()
                 }
                 "computers" -> if (permitted() && enabled()) out = hosts().filter { it.computer }.map(::encode)
                 "close" -> machine.close()
@@ -319,6 +342,18 @@ class BluetoothInputChannel(private val activity: Activity) :
     override fun changed(state: HidState) {
         if (state == this.state) return
         this.state = state
+        hold()
         sink?.success(encode(state))
     }
+
+    /** Servis uygulama öndeyken başlatılır: Android 12'den beri arkadan başlatılamaz. */
+    private fun hold() {
+        if (machine.background && state.phase == HidPhase.connected) {
+            BtInputService.start(app, state.host?.name.orEmpty())
+        } else {
+            BtInputService.stop()
+        }
+    }
+
+    override fun holding() = BtInputService.active
 }

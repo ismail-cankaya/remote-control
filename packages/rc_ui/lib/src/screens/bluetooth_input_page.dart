@@ -9,6 +9,7 @@ import '../bluetooth_input/bt_sender.dart';
 import '../gamepad/gamepad_screen.dart';
 import '../gamepad/pad_device.dart';
 import '../l10n/rc_localizations.dart';
+import '../state/app_prefs.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/rc_box.dart';
@@ -64,7 +65,8 @@ class _BluetoothInputPageState extends ConsumerState<BluetoothInputPage> {
       // Ekran kapanırsa kayıt silinir; eşleme sırasında olursa Windows telefonu klavyesiz kaydeder.
       btInputProvider.select(
         (s) => switch (s.phase) {
-          BtPhase.ready || BtPhase.connecting || BtPhase.connected => true,
+          BtPhase.ready || BtPhase.connecting => true,
+          BtPhase.connected => !ref.read(appPrefsProvider).btBackground,
           _ => false,
         },
       ),
@@ -276,6 +278,18 @@ class _StatusState extends ConsumerState<_Status> {
                   ),
                 ),
               ),
+      SettingsGroup(
+        children: [
+          SwitchRow(
+            title: l10n.btBackground,
+            subtitle: l10n.btBackgroundHint,
+            value: ref.watch(appPrefsProvider.select((p) => p.btBackground)),
+            onChanged: (v) => ref
+                .read(appPrefsProvider.notifier)
+                .change((p) => p.copyWith(btBackground: v)),
+          ),
+        ],
+      ),
       GroupTitle(l10n.btAdd),
       RcBox(
         child: Column(

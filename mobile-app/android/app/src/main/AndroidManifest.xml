@@ -130,6 +130,11 @@
             android:name=".alerts.PcAlertService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
+        <!-- Arka planda Bluetooth klavye (ADR-0092) -->
+        <service
+            android:name=".BtInputService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
         <service
             android:name=".backup.AutoBackupJob"
             android:exported="false"

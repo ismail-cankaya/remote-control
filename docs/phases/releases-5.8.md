@@ -13,6 +13,7 @@
 | 5.8.0 | Güvenlik ağı tek girişten: durum, kurma, kaldırma | `feature/5.8.0-network-guard-integration` | 109 | 0089 | 👀 |
 | 5.9.0 | Telefonda çocuk modu | `feature/5.9.0-phone-child-mode` | 110 | 0090 | 👀 |
 | 5.10.0 | Aramayı bilgisayardan yanıtlama ve reddetme | `feature/5.10.0-answer-calls-from-pc` | 111 | 0091 | 👀 |
+| 5.11.0 | Arka planda Bluetooth klavye ve fare | `feature/5.11.0-background-bluetooth-input` | 112 | 0092 | 👀 |
 
 ## 5.8.0 — Güvenlik ağı uygulamanın parçası
 
@@ -48,3 +49,13 @@
 - [ ] Gerçek aramada **Yanıtla** ve **Reddet**: Samsung telefon uygulaması, izin verilmişken ve verilmemişken
 - [ ] WhatsApp araması; telefon kilitliyken de
 - [ ] İkinci arama çalarken doğru aramanın yanıtlanması
+
+## 5.11.0 — Arka planda Bluetooth klavye ve fare
+
+- [x] **1.** Araştırma: Android'in kaydı silme eşiği ön plan servisine izin veriyor
+- [x] **2.** **Arka planda bağlı kal** seçeneği, ön plan servisi, bildirimde sayfa tuşları
+
+### Elle denenecekler
+- [ ] Seçenek açıkken başka uygulamaya geçince ve ekran kapanınca bağlantının sürmesi (Samsung'da belirleyici deneme budur)
+- [ ] Bildirimden **Önceki sayfa**, **Sonraki sayfa**, **Bağlantıyı kes**
+- [ ] Bir saat arkada kalınca bağlantı ve pil; Samsung'un uygulama uyutması

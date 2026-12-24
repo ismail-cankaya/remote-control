@@ -45,6 +45,8 @@ private class FakePort : HidPort {
         timers += t
         return { timers -= t }
     }
+    var held = false
+    override fun holding() = held
     override fun changed(state: HidState) { this.state = state }
 
     fun pass(ms: Long) {
@@ -337,6 +339,82 @@ class HidMachineTest {
         assertFalse(p.state.capsLock)
         m.answer(true)
         assertTrue(p.state.capsLock)
+    }
+
+    @Test fun `istenirse arkada bagli kalir, tuslar birakilir`() {
+        live()
+        m.background = true
+        p.held = true
+        m.onHidden()
+        assertEquals(releases, p.log)
+        p.pass(60_000)
+        assertFalse("unregister" in p.log)
+        assertEquals(HidPhase.connected, phase)
+        p.log.clear()
+        m.tap(1, byteArrayOf(5))
+        p.pass(HidMachine.TAP_MS)
+        assertEquals(listOf("send $PC 1 5", "send $PC 1 0"), p.log)
+        m.onVisible()
+        assertEquals(HidPhase.connected, phase)
+        assertFalse("register" in p.log)
+    }
+
+    @Test fun `servis calismiyorsa arkada kalinmaz`() {
+        live()
+        m.background = true
+        m.onHidden()
+        p.pass(1000)
+        assertTrue("unregister" in p.log)
+    }
+
+    @Test fun `arkada kopunca kayit silinir, donunce yeniden baglanir`() {
+        live()
+        m.background = true
+        p.held = true
+        m.onHidden()
+        m.onConnection(PC, false)
+        p.pass(HidMachine.RELEASE_MS)
+        assertTrue("unregister" in p.log)
+        m.onRegistered(false)
+        p.log.clear()
+        p.pass(60_000)
+        assertFalse("register" in p.log)
+        m.onVisible()
+        assertTrue("register" in p.log)
+        m.onRegistered(true)
+        assertTrue("connect $PC" in p.log)
+    }
+
+    @Test fun `bildirimden kesince donuste baglanilmaz`() {
+        live()
+        m.background = true
+        p.held = true
+        m.onHidden()
+        m.disconnect()
+        p.pass(1000)
+        assertTrue("disconnect $PC" in p.log)
+        assertTrue("unregister" in p.log)
+        m.onRegistered(false)
+        m.onVisible()
+        m.onRegistered(true)
+        assertFalse("connect $PC" in p.log)
+    }
+
+    @Test fun `arkadayken bluetooth kapanirsa ve sayfa kapanirsa birakilir`() {
+        live()
+        m.background = true
+        p.held = true
+        m.onHidden()
+        p.radio = false
+        m.onRadio(false)
+        p.radio = true
+        p.log.clear()
+        m.onRadio(true)
+        p.pass(1000)
+        assertFalse("register" in p.log || "profile" in p.log)
+        m.close()
+        m.onVisible()
+        assertFalse("register" in p.log || "profile" in p.log)
     }
 
     @Test fun `arka planda birakir ve kaydi siler, donunce ayni bilgisayara baglanir`() {

@@ -83,6 +83,7 @@ class AppPrefs {
     this.padVibration = true,
     this.btKeyLayout = BtKeyLayout.turkishQ,
     this.btHost,
+    this.btBackground = false,
     this.pcAudioDelay = PcAudioDelay.balanced,
     this.pcAudioLow = false,
     this.presentationMinutes = 0,
@@ -156,6 +157,9 @@ class AppPrefs {
   /// Bluetooth ile son bağlanılan bilgisayarın adresi.
   final String? btHost;
 
+  /// Bluetooth klavye bağlıyken uygulama arkada da bağlı kalır (ADR-0092).
+  final bool btBackground;
+
   /// Bilgisayarın sesini dinleme (ADR-0047): bekletme ve düşük kalite (az veri).
   final PcAudioDelay pcAudioDelay;
   final bool pcAudioLow;
@@ -213,6 +217,7 @@ class AppPrefs {
     bool? padVibration,
     BtKeyLayout? btKeyLayout,
     String? btHost,
+    bool? btBackground,
     PcAudioDelay? pcAudioDelay,
     bool? pcAudioLow,
     int? presentationMinutes,
@@ -254,6 +259,7 @@ class AppPrefs {
     padVibration: padVibration ?? this.padVibration,
     btKeyLayout: btKeyLayout ?? this.btKeyLayout,
     btHost: btHost ?? this.btHost,
+    btBackground: btBackground ?? this.btBackground,
     pcAudioDelay: pcAudioDelay ?? this.pcAudioDelay,
     pcAudioLow: pcAudioLow ?? this.pcAudioLow,
     presentationMinutes: presentationMinutes ?? this.presentationMinutes,
@@ -301,6 +307,7 @@ class AppPrefs {
     'padVibration': padVibration,
     'btKeyLayout': btKeyLayout.name,
     'btHost': ?btHost,
+    'btBackground': btBackground,
     'pcAudioDelay': pcAudioDelay.name,
     'pcAudioLow': pcAudioLow,
     'presentationMinutes': presentationMinutes,
@@ -398,6 +405,7 @@ class AppPrefs {
       padVibration: flag('padVibration', d.padVibration),
       btKeyLayout: pick('btKeyLayout', BtKeyLayout.values, d.btKeyLayout),
       btHost: text('btHost'),
+      btBackground: flag('btBackground', d.btBackground),
       pcAudioDelay: pick('pcAudioDelay', PcAudioDelay.values, d.pcAudioDelay),
       pcAudioLow: flag('pcAudioLow', d.pcAudioLow),
       presentationMinutes: switch (json['presentationMinutes']) {

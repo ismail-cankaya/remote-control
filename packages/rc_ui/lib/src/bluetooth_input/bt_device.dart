@@ -125,6 +125,9 @@ abstract class BtInputDevice {
   /// yeniden sorulmaz.
   Future<void> open({String? host});
 
+  /// Bağlıyken uygulama arkaya geçince bağlantı sürsün mü (ADR-0092).
+  Future<void> setBackground(bool on);
+
   /// Tuşları bırakır, bağlantıyı ve kaydı bitirir.
   Future<void> close();
   Future<void> requestPermission();
@@ -176,6 +179,16 @@ class ChannelBtInputDevice implements BtInputDevice {
     'descriptor': hidDescriptor,
     'idle': hidIdle,
     'host': host,
+  });
+
+  @override
+  Future<void> setBackground(bool on) => _call<void>('background', {
+    'on': on,
+    // Bildirimdeki düğmeler: Page Up ve Page Down.
+    'taps': {
+      'previous': keyboardReport(0, const [0x4B]),
+      'next': keyboardReport(0, const [0x4E]),
+    },
   });
 
   @override

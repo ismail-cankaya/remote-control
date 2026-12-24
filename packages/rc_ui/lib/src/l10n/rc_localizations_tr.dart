@@ -5921,4 +5921,11 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get callActionsAllowHint =>
       'Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer';
+
+  @override
+  String get btBackground => 'Arka planda bağlı kal';
+
+  @override
+  String get btBackgroundHint =>
+      'Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz';
 }

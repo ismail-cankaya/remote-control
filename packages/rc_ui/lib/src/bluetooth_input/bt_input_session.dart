@@ -30,6 +30,11 @@ class BtInputSession extends Notifier<BtInputState> {
   @override
   BtInputState build() {
     final sub = _device.states.listen(_on);
+    ref.listen(
+      appPrefsProvider.select((p) => p.btBackground),
+      (_, on) => unawaited(_device.setBackground(on)),
+      fireImmediately: true,
+    );
     unawaited(_device.open(host: ref.read(appPrefsProvider).btHost));
     ref.onDispose(() {
       unawaited(sub.cancel());

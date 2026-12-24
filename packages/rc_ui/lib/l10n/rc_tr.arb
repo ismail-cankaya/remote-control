@@ -3984,5 +3984,9 @@
   "callActionsAllow": "Bilgisayardan yanıtlama",
   "@callActionsAllow": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"},
   "callActionsAllowHint": "Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer",
-  "@callActionsAllowHint": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"}
+  "@callActionsAllowHint": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"},
+  "btBackground": "Arka planda bağlı kal",
+  "@btBackground": {"description": "Arka planda Bluetooth klavye (5.11.0, ADR-0092)"},
+  "btBackgroundHint": "Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz",
+  "@btBackgroundHint": {"description": "Arka planda Bluetooth klavye (5.11.0, ADR-0092)"}
 }

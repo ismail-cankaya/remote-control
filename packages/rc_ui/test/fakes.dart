@@ -2432,6 +2432,9 @@ class FakeBtInputDevice implements BtInputDevice {
 
   @override
   Future<void> open({String? host}) async => calls.add('open $host');
+  bool? background;
+  @override
+  Future<void> setBackground(bool on) async => background = on;
   @override
   Future<void> close() async => calls.add('close');
   @override

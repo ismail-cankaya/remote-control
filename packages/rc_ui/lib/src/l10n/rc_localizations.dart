@@ -10356,6 +10356,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer'**
   String get callActionsAllowHint;
+
+  /// Arka planda Bluetooth klavye (5.11.0, ADR-0092)
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka planda bağlı kal'**
+  String get btBackground;
+
+  /// Arka planda Bluetooth klavye (5.11.0, ADR-0092)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz'**
+  String get btBackgroundHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
