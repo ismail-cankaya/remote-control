@@ -30,10 +30,16 @@ void main() {
   final a = agent('pc-1');
   final l10n = lookupRcLocalizations(const Locale('tr'));
 
-  Future<FakeAgentSession> open(WidgetTester t, {FakeBalance? balance}) async {
+  Future<FakeAgentSession> open(
+    WidgetTester t, {
+    FakeBalance? balance,
+    bool dim = true,
+  }) async {
     tall(t);
     final s = FakeAgentSession(
-      capabilities: caps(extra: {Cap.balanceLimit, Cap.adminElevation}),
+      capabilities: caps(
+        extra: {Cap.balanceLimit, Cap.adminElevation, if (dim) Cap.balanceDim},
+      ),
     );
     if (balance != null) s.balance = balance;
     await t.pumpWidget(
@@ -109,6 +115,31 @@ void main() {
     await t.tap(find.text('İptal'));
     await settle(t);
     expect(s.balance.calls, hasLength(1));
+  });
+
+  testWidgets('karart ve uyut seçilir; eski bilgisayarda görünmez', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    await t.tap(find.text('Sınır koy').first);
+    await settle(t);
+    await t.tap(find.text('Karart'));
+    await settle(t);
+    expect(find.textContaining('Bütün ekranlar kararır'), findsOneWidget);
+    await t.tap(find.text('Uyut'));
+    await settle(t);
+    expect(find.textContaining('60 saniye sonra yeniden uyur'), findsOneWidget);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls.last, 'save:s-cocuk:120:sleep');
+    expect(find.textContaining('Uyut'), findsOneWidget);
+  });
+
+  testWidgets('5.1 bilgisayar yalnız uyarır ve kilitler', (t) async {
+    await open(t, dim: false);
+    await t.tap(find.text('Sınır koy').first);
+    await settle(t);
+    expect(find.text('Kilitle'), findsOneWidget);
+    expect(find.text('Karart'), findsNothing);
   });
 
   testWidgets('yönetici hesabı seçilince standart hesap uyarısı', (t) async {

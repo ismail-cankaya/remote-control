@@ -7842,6 +7842,36 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'{name} hesabındaki {app} sınırı kaldırılsın mı?'**
   String balanceAppRemoveConfirm(String name, String app);
+
+  /// Karartma ve uyku (5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karart'**
+  String get balanceActionDim;
+
+  /// Karartma ve uyku (5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uyut'**
+  String get balanceActionSleep;
+
+  /// Karartma ve uyku (5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün ekranlar kararır. Programlar kapanmaz; bilgisayar oradan kapatılabilir ya da hesap değiştirilebilir.'**
+  String get balanceDimHint;
+
+  /// Karartma ve uyku (5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran yalnız bu uygulama öndeyken kararır. Başka uygulamaya geçilince açılır.'**
+  String get balanceAppDimHint;
+
+  /// Karartma ve uyku (5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur.'**
+  String get balanceSleepHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -3146,5 +3146,15 @@
   "balanceApplyAgain": "Bugün yeniden uygula",
   "@balanceApplyAgain": {"description": "Uygulama sınırı (5.1)"},
   "balanceAppRemoveConfirm": "{name} hesabındaki {app} sınırı kaldırılsın mı?",
-  "@balanceAppRemoveConfirm": {"description": "Uygulama sınırı (5.1)", "placeholders": {"name": {"type": "String"}, "app": {"type": "String"}}}
+  "@balanceAppRemoveConfirm": {"description": "Uygulama sınırı (5.1)", "placeholders": {"name": {"type": "String"}, "app": {"type": "String"}}},
+  "balanceActionDim": "Karart",
+  "@balanceActionDim": {"description": "Karartma ve uyku (5.2)"},
+  "balanceActionSleep": "Uyut",
+  "@balanceActionSleep": {"description": "Karartma ve uyku (5.2)"},
+  "balanceDimHint": "Bütün ekranlar kararır. Programlar kapanmaz; bilgisayar oradan kapatılabilir ya da hesap değiştirilebilir.",
+  "@balanceDimHint": {"description": "Karartma ve uyku (5.2)"},
+  "balanceAppDimHint": "Ekran yalnız bu uygulama öndeyken kararır. Başka uygulamaya geçilince açılır.",
+  "@balanceAppDimHint": {"description": "Karartma ve uyku (5.2)"},
+  "balanceSleepHint": "Bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur.",
+  "@balanceSleepHint": {"description": "Karartma ve uyku (5.2)"}
 }
