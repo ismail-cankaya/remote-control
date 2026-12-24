@@ -7,6 +7,7 @@ export 'src/client/audit.dart';
 export 'src/client/message.dart';
 export 'src/client/remote_admin.dart';
 export 'src/client/automation_models.dart';
+export 'src/client/balance.dart';
 export 'src/client/call_models.dart';
 export 'src/client/camera_client.dart';
 export 'src/client/camera_models.dart';

@@ -1,0 +1,166 @@
+import '../protocol/message.dart';
+import 'elevation.dart';
+import 'pc_models.dart';
+
+/// Süre dolunca yapılacak eylem (§5.23).
+enum BalanceAction {
+  warn,
+  lock;
+
+  static BalanceAction parse(Object? v) =>
+      values.where((a) => a.name == v).firstOrNull ?? warn;
+}
+
+/// Günlük süre sınırı ve bugünkü sonucu.
+class BalanceRule {
+  const BalanceRule({
+    required this.id,
+    required this.minutes,
+    required this.action,
+    this.skipped = false,
+    this.over = false,
+    this.remaining = Duration.zero,
+  });
+  final int id;
+  final int minutes;
+  final BalanceAction action;
+
+  /// "Bugün uygulama" dendi; yarın kendiliğinden döner.
+  final bool skipped;
+  final bool over;
+  final Duration remaining;
+
+  static BalanceRule? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id'], minutes = json['minutes'];
+    if (id is! int || minutes is! int) return null;
+    return BalanceRule(
+      id: id,
+      minutes: minutes,
+      action: BalanceAction.parse(json['action']),
+      skipped: json['skipped'] == true,
+      over: json['over'] == true,
+      remaining: _seconds(json['remainingSeconds']),
+    );
+  }
+}
+
+Duration _seconds(Object? v) =>
+    v is int && v > 0 ? Duration(seconds: v) : Duration.zero;
+
+/// Bilgisayardaki bir Windows hesabı ve bugünkü kullanımı.
+class BalanceAccount {
+  const BalanceAccount({
+    required this.sid,
+    required this.name,
+    this.admin = false,
+    this.current = false,
+    this.day = '',
+    this.used = Duration.zero,
+    this.rules = const [],
+    this.zone,
+    this.clockBehind = false,
+  });
+  final String sid;
+
+  /// `BILGISAYAR\ad`.
+  final String name;
+  final bool admin;
+
+  /// Şu an ekranda oturumu olan hesap.
+  final bool current;
+  final String day;
+  final Duration used;
+  final List<BalanceRule> rules;
+
+  /// Günün hangi saat diliminde döndüğü; yalnız sınırı olan hesapta.
+  final String? zone;
+
+  /// Bilgisayarın saati geri alınmış; sayılan gün ilerlemeyi bekliyor.
+  final bool clockBehind;
+
+  String get shortName => name.split(r'\').last;
+  BalanceRule? get limit => rules.firstOrNull;
+
+  static List<BalanceAccount> listFromResult(Object? json) {
+    final list = asObject(json, 'balance.get')['accounts'];
+    return [
+      if (list is List)
+        for (final a in list)
+          if (a case {'sid': final String sid, 'name': final String name})
+            BalanceAccount(
+              sid: sid,
+              name: name,
+              admin: a['admin'] == true,
+              current: a['current'] == true,
+              day: a['day'] is String ? a['day'] as String : '',
+              used: _seconds(a['usedSeconds']),
+              rules: [
+                if (a['rules'] case final List<Object?> rules)
+                  for (final r in rules) ?BalanceRule.fromJson(r),
+              ],
+              zone: a['zone'] is String ? a['zone'] as String : null,
+              clockBehind: a['clockBehind'] == true,
+            ),
+    ];
+  }
+}
+
+/// Dijital denge (§5.23, ADR-0068); karşı bilgisayarda ve bu bilgisayarda aynıdır. Okumak
+/// dışındakiler Yönetici Modu ister. Her işlem güncel listeyi döner.
+abstract interface class BalanceApi {
+  Future<List<BalanceAccount>> get();
+  Future<List<BalanceAccount>> save(
+    String sid, {
+    required int minutes,
+    required BalanceAction action,
+  });
+  Future<List<BalanceAccount>> remove(String sid, int id);
+
+  /// Kuralı bugünlük durdurur ya da yeniden başlatır.
+  Future<List<BalanceAccount>> skip(String sid, int id, bool on);
+
+  /// Saat düzeltildikten sonra sayılan günü ve saat dilimini bilgisayarınkine getirir.
+  Future<List<BalanceAccount>> align(String sid);
+
+  /// Bir şey değişti; [get] ile okunur.
+  Stream<void> get changes;
+}
+
+class BalanceClient implements BalanceApi {
+  BalanceClient(this._request, this._events);
+  final RcRequestFn _request;
+  final Stream<RcEvent> _events;
+
+  Future<List<BalanceAccount>> _call(
+    String method, [
+    Map<String, Object?> params = const {},
+  ]) async => BalanceAccount.listFromResult(
+    await _request(method, params, const Duration(seconds: 15)),
+  );
+
+  @override
+  Future<List<BalanceAccount>> get() => _call('balance.get');
+  @override
+  Future<List<BalanceAccount>> save(
+    String sid, {
+    required int minutes,
+    required BalanceAction action,
+  }) => _call('balance.save', {
+    'sid': sid,
+    'minutes': minutes,
+    'action': action.name,
+  });
+  @override
+  Future<List<BalanceAccount>> remove(String sid, int id) =>
+      _call('balance.remove', {'sid': sid, 'id': id});
+  @override
+  Future<List<BalanceAccount>> skip(String sid, int id, bool on) =>
+      _call('balance.skip', {'sid': sid, 'id': id, 'skip': on});
+  @override
+  Future<List<BalanceAccount>> align(String sid) =>
+      _call('balance.align', {'sid': sid});
+  @override
+  Stream<void> get changes =>
+      _events.where((e) => e.event == 'balance.changed').map((_) {});
+}

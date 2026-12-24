@@ -11,6 +11,7 @@ class ElevationStatus {
     this.remaining = Duration.zero,
     this.reason,
     this.strict = false,
+    this.accountRequired = false,
   });
   final bool active;
   final ElevationMethod method;
@@ -25,6 +26,10 @@ class ElevationStatus {
   /// Sıkı mod: uzaktan her işlem Yönetici Modu ister (ADR-0065).
   final bool strict;
 
+  /// Bilgisayarda süre sınırı var: bir Windows yönetici hesabının adı ve parolası gerekir;
+  /// kendi parolası ve bilgisayardaki onay yetmez (ADR-0068).
+  final bool accountRequired;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
@@ -32,6 +37,7 @@ class ElevationStatus {
     remaining: d,
     reason: reason,
     strict: strict,
+    accountRequired: accountRequired,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -42,6 +48,7 @@ class ElevationStatus {
       active: m['active'] == true,
       method: ElevationMethod.parse(m['method']),
       strict: m['strict'] == true,
+      accountRequired: m['accountRequired'] == true,
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {
@@ -56,8 +63,9 @@ class ElevationStatus {
 abstract interface class ElevationApi {
   Future<ElevationStatus> status();
 
-  /// [password] null: bilgisayarda onay sorulur (60 sn).
-  Future<ElevationStatus> begin({String? password});
+  /// [password] null: bilgisayarda onay sorulur (60 sn). [account]: Windows yönetici hesabı,
+  /// yalnız [ElevationStatus.accountRequired] iken.
+  Future<ElevationStatus> begin({String? password, String? account});
 
   /// Kullanıcı bir şey yaptı: süre baştan başlar.
   Future<ElevationStatus> touch();
@@ -91,8 +99,11 @@ class ElevationClient implements ElevationApi {
   @override
   Future<ElevationStatus> status() => _call('elevation.status');
   @override
-  Future<ElevationStatus> begin({String? password}) =>
-      _call('elevation.begin', {'password': ?password}, _promptTimeout);
+  Future<ElevationStatus> begin({String? password, String? account}) => _call(
+    'elevation.begin',
+    {'account': ?account, 'password': ?password},
+    _promptTimeout,
+  );
   @override
   Future<ElevationStatus> touch() => _call('elevation.touch');
   @override
