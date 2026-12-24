@@ -11,8 +11,10 @@ import (
 
 // Sınır dolunca yapılan eylemler.
 const (
-	ActionWarn = "warn"
-	ActionLock = "lock"
+	ActionWarn  = "warn"
+	ActionLock  = "lock"
+	ActionDim   = "dim"   // ekran karartılır
+	ActionSleep = "sleep" // bilgisayar uyur
 )
 
 const (
@@ -67,7 +69,8 @@ func (r Rule) matches(a *App) bool {
 }
 
 func (r Rule) valid() bool {
-	return (r.whole() || r.App.valid()) && r.Minutes >= 1 && r.Minutes <= MaxMinutes && (r.Action == ActionWarn || r.Action == ActionLock)
+	return (r.whole() || r.App.valid()) && r.Minutes >= 1 && r.Minutes <= MaxMinutes &&
+		slices.Contains([]string{ActionWarn, ActionLock, ActionDim, ActionSleep}, r.Action)
 }
 
 // Verdict, kuralın o andaki sonucudur.

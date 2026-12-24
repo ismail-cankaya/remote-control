@@ -177,7 +177,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 		"notification.read": "unsupported",
 		"gamepad.control":   "unsupported",
 		"backup.photos":     "unsupported", "fs.read": "unsupported", "fs.search": "unsupported", "fs.write": "unsupported", "fs.recycle": "unsupported",
-		"message.chat": "unsupported", "balance.limit": "unsupported", "balance.app": "unsupported", "alerts.watch": "unsupported", "admin.remote": "unsupported",
+		"message.chat": "unsupported", "balance.limit": "unsupported", "balance.app": "unsupported", "balance.dim": "unsupported", "alerts.watch": "unsupported", "admin.remote": "unsupported",
 		"screen.view": "unsupported", "screen.control": "unsupported", "support.call": "unsupported", "support.video": "unsupported", "support.add": "unsupported",
 	}
 	for k, v := range want {

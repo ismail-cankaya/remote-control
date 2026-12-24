@@ -99,6 +99,10 @@ func actionName(a string) string {
 		return "uyar"
 	case balance.ActionLock:
 		return "kilitle"
+	case balance.ActionDim:
+		return "ekranı karart"
+	case balance.ActionSleep:
+		return "bilgisayarı uyut"
 	}
 	return a
 }
@@ -136,7 +140,7 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	}
 	switch {
 	case errors.Is(err, balance.ErrInvalid):
-		return nil, newErr(protocol.CodeInvalidParams, "minutes 1-1440, action warn ya da lock olmalı")
+		return nil, newErr(protocol.CodeInvalidParams, "minutes 1-1440, action warn, lock, dim ya da sleep olmalı")
 	case errors.Is(err, balance.ErrUnknown):
 		return nil, newErr(protocol.CodeInvalidParams, "hesap ya da sınır bulunamadı")
 	case errors.Is(err, balance.ErrNoApp):

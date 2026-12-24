@@ -9,12 +9,13 @@ import (
 
 	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/db"
+	"remotecontrol/windows-agent/internal/shade"
 )
 
 var errNoHelper = errors.New("oturum yardımcısı bağlı değil")
 
 // openBalance süre sayacını bu bilgisayarın oturumlarına ve yardımcısına bağlar (ADR-0068).
-func openBalance(d *db.DB, hs helperSource, log *slog.Logger) (*balance.Engine, error) {
+func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() error, log *slog.Logger) (*balance.Engine, error) {
 	call := func(ctx context.Context, session uint32, method string, params any) (json.RawMessage, error) {
 		h := hs.Helper()
 		if h == nil || h.SessionID() != session {
@@ -54,6 +55,24 @@ func openBalance(d *db.DB, hs helperSource, log *slog.Logger) (*balance.Engine, 
 				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})
 			return err
 		},
+		Front: func(ctx context.Context, session uint32) (*balance.App, bool) {
+			raw, err := sm.Call(ctx, session, "shade.front", nil)
+			var r struct {
+				App *balance.App `json:"app"`
+			}
+			if err != nil || json.Unmarshal(raw, &r) != nil {
+				return nil, false
+			}
+			return r.App, true
+		},
+		Shade: func(ctx context.Context, session uint32, v *balance.Shade) error {
+			if v == nil {
+				return sm.Hide(ctx, session)
+			}
+			_, err := sm.Call(ctx, session, "shade.show", v)
+			return err
+		},
+		Sleep: sleep,
 		Lock: func(ctx context.Context, session uint32) error {
 			_, err := call(ctx, session, "session.lock", nil)
 			return err

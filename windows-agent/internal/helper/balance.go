@@ -36,6 +36,12 @@ type balanceNotice struct {
 	App    string `json:"app"` // boş: bilgisayarın tamamı
 }
 
+var noticeActions = map[string]struct{ now, later string }{
+	"lock":  {"ekran kilitlenir", "ekran kilitlenecek"},
+	"dim":   {"ekran karartılır", "ekran karartılacak"},
+	"sleep": {"bilgisayar uyur", "bilgisayar uyuyacak"},
+}
+
 // text uyarının metni ve görünme süresidir.
 func (n balanceNotice) text() (title, body string, show time.Duration) {
 	subject := "bilgisayar"
@@ -48,8 +54,8 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 			left = "1 dakikadan az"
 		}
 		body = "Bugünkü " + subject + " sürenizin bitmesine " + left + " kaldı."
-		if n.Action == "lock" {
-			body += " Süre dolunca ekran kilitlenir; işinizi kaydedin."
+		if what, ok := noticeActions[n.Action]; ok {
+			body += " Süre dolunca " + what.now + "; işinizi kaydedin."
 			if n.App != "" {
 				body = strings.Replace(body, "Süre dolunca", "Süre dolunca bu uygulama öndeyken", 1)
 			}
@@ -59,9 +65,9 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 	body = "Bugünkü " + subject + " süreniz doldu."
 	if n.In > 0 {
 		if n.App != "" {
-			body += fmt.Sprintf(" Uygulamayı kapatın; açık kalırsa ekran %d saniye sonra kilitlenecek.", n.In)
+			body += fmt.Sprintf(" Uygulamayı kapatın; açık kalırsa %d saniye sonra %s.", n.In, noticeActions[n.Action].later)
 		} else {
-			body += fmt.Sprintf(" Ekran %d saniye sonra kilitlenecek; işinizi kaydedin.", n.In)
+			body += fmt.Sprintf(" %d saniye sonra %s; işinizi kaydedin.", n.In, noticeActions[n.Action].later)
 		}
 		return "Süre doldu", body, time.Duration(n.In) * time.Second
 	}

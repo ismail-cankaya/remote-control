@@ -30,7 +30,12 @@ type rig struct {
 	lockWorks bool
 	notices   []Notice
 	locks     int
-	left      int // ekrandan ayrılan oturum
+	shade     *Shade
+	shadeErr  error
+	sleeps    int
+	sleepErr  error
+	raw       func() (*App, bool) // SYSTEM sürecinin gördüğü
+	left      int                 // ekrandan ayrılan oturum
 	events    []Event
 }
 
@@ -65,6 +70,24 @@ func (r *rig) open() {
 				r.setLocked(id, true)
 			}
 			return nil
+		},
+		Front: func(context.Context, uint32) (*App, bool) {
+			if r.raw == nil {
+				return nil, false
+			}
+			return r.raw()
+		},
+		Shade: func(_ context.Context, _ uint32, v *Shade) error {
+			if v == nil || r.shadeErr == nil {
+				r.shade = v
+			}
+			return r.shadeErr
+		},
+		Sleep: func() error {
+			if r.sleepErr == nil {
+				r.sleeps++
+			}
+			return r.sleepErr
 		},
 		Disconnect: func(id uint32) error {
 			r.left++
