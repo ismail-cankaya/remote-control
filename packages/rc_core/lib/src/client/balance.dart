@@ -615,6 +615,83 @@ class BalanceDoor {
 }
 
 /// Bilgisayardaki hesaplar ve hepsine ortak ebeveyn parolası.
+/// Haftalık özetin bir günü (5.6.12).
+class BalanceDay {
+  const BalanceDay({
+    required this.day,
+    this.used = Duration.zero,
+    this.extra = Duration.zero,
+    this.off = Duration.zero,
+  });
+  final DateTime day;
+  final Duration used;
+
+  /// O gün verilen ek süreler.
+  final Duration extra;
+
+  /// Hizmet kapalıydı: kullanım eksik olabilir.
+  final Duration off;
+
+  static BalanceDay? fromJson(Object? json) => switch (json) {
+    {'day': final String day} when DateTime.tryParse(day) != null => BalanceDay(
+      day: DateTime.parse(day),
+      used: _seconds(json['usedSeconds']),
+      extra: _seconds(json['extraSeconds']),
+      off: _seconds(json['offSeconds']),
+    ),
+    _ => null,
+  };
+}
+
+/// Yedi günün özeti (5.6.12, ADR-0081).
+class BalanceWeek {
+  const BalanceWeek({
+    required this.days,
+    this.apps = const [],
+    this.categories = const {},
+    this.previous = Duration.zero,
+    this.weeksBack = 0,
+  });
+  final List<BalanceDay> days;
+
+  /// En çok kullanılanlar, çoktan aza.
+  final List<BalanceApp> apps;
+  final Map<BalanceCategory, Duration> categories;
+
+  /// Önceki yedi günün toplamı.
+  final Duration previous;
+
+  /// Geriye bakılabilen hafta.
+  final int weeksBack;
+
+  Duration _sum(Duration Function(BalanceDay d) f) =>
+      days.fold(Duration.zero, (s, d) => s + f(d));
+  Duration get total => _sum((d) => d.used);
+  Duration get extra => _sum((d) => d.extra);
+  Duration get off => _sum((d) => d.off);
+
+  factory BalanceWeek.fromResult(Object? json) {
+    final m = asObject(json, 'balance.week');
+    return BalanceWeek(
+      days: [
+        if (m['days'] case final List<Object?> l)
+          for (final d in l) ?BalanceDay.fromJson(d),
+      ],
+      apps: [
+        if (m['apps'] case final List<Object?> l)
+          for (final a in l) ?BalanceApp.fromJson(a),
+      ],
+      categories: {
+        if (m['categories'] case final Map<Object?, Object?> c)
+          for (final e in c.entries)
+            ?BalanceCategory.of(e.key): _seconds(e.value),
+      },
+      previous: _seconds(m['previousSeconds']),
+      weeksBack: m['weeksBack'] is int ? m['weeksBack'] as int : 0,
+    );
+  }
+}
+
 class BalanceList extends UnmodifiableListView<BalanceAccount> {
   BalanceList(
     super.accounts, {
@@ -623,7 +700,11 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
     this.doors,
     this.quickKey,
     this.categorized,
+    this.hasWeek = false,
   });
+
+  /// Bilgisayar haftalık özet verebiliyor (5.6.12).
+  final bool hasWeek;
 
   /// Kategorisi elle seçilen uygulamalar; kategorisi null olan: hiçbiri. null: 5.6.10 öncesi
   /// bilgisayar, kategori yok.
@@ -661,6 +742,7 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
         final Map<Object?, Object?> q => q['key'] == true,
         _ => null,
       },
+      hasWeek: m['week'] == true,
       categorized: switch (m['categories']) {
         final List<Object?> l => [for (final x in l) ?BalanceApp.fromJson(x)],
         _ => null,
@@ -737,6 +819,9 @@ abstract interface class BalanceApi {
 
   /// Listede olmayan uygulamaların durumunu seçer.
   Future<BalanceList> gate(String sid, BalanceGateMode mode);
+
+  /// Hesabın [back] hafta önceki yedi günü; 0: bugün biten.
+  Future<BalanceWeek> week(String sid, int back);
 
   /// Ödev saatlerini değiştirir; boş liste kaldırır.
   Future<BalanceList> homework(String sid, List<BalanceWindow> windows);
@@ -891,6 +976,14 @@ class BalanceClient implements BalanceApi {
     {'sid': sid, 'mode': mode.name},
     const Duration(seconds: 30), // uygulama listesi okunur
   );
+  @override
+  Future<BalanceWeek> week(String sid, int back) async =>
+      BalanceWeek.fromResult(
+        await _request('balance.week', {
+          'sid': sid,
+          'back': back,
+        }, const Duration(seconds: 15)),
+      );
   @override
   Future<BalanceList> homework(String sid, List<BalanceWindow> windows) =>
       _call('balance.homework', {

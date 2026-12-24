@@ -873,6 +873,46 @@ void main() {
     expect(b.calls.last, 'homework:s-cocuk:');
   });
 
+  testWidgets('haftalık özet (5.6.12)', (t) async {
+    BalanceWeek week(int first, int minutes, {Duration off = Duration.zero}) =>
+        BalanceWeek(
+          weeksBack: 1,
+          previous: const Duration(hours: 3),
+          apps: const [
+            BalanceApp(id: 'o', name: 'Oyun', used: Duration(minutes: 50)),
+          ],
+          categories: const {BalanceCategory.game: Duration(minutes: 50)},
+          days: [
+            for (var i = 0; i < 7; i++)
+              BalanceDay(
+                day: DateTime(2027, 1, first + i),
+                used: Duration(minutes: minutes),
+                extra: Duration(minutes: i == 6 ? 15 : 0),
+                off: i == 5 ? off : Duration.zero,
+              ),
+          ],
+        );
+    final b = FakeBalance()
+      ..weeks = [week(11, 60, off: const Duration(minutes: 40)), week(4, 0)]
+      ..set(
+        's-cocuk',
+        apps: [const BalanceApp(id: 'o', name: 'Oyun')],
+      );
+    await open(t, balance: b);
+    await t.ensureVisible(find.text('Haftalık özet').first);
+    await t.tap(find.text('Haftalık özet').first);
+    await settle(t);
+    expect(b.calls.last, 'week:s-cocuk:0');
+    expect(find.text('7 sa'), findsOne);
+    expect(find.text('Kayıt eksik: hizmet 40 dk kapalıydı'), findsOne);
+    expect(find.text('15 dk ek süre'), findsOne);
+    expect(find.text('40 dk kayıt yok'), findsOne);
+    await t.tap(find.byTooltip('Önceki hafta'));
+    await settle(t);
+    expect(b.calls.last, 'week:s-cocuk:1');
+    expect(find.textContaining('Kayıt eksik'), findsNothing);
+  });
+
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);

@@ -634,6 +634,9 @@ func (e *Engine) choose(session uint32, choice string) (ok bool, err error) {
 			if whole {
 				x.App = ""
 			}
+			if len(l.due) > 0 {
+				e.logExtra(a, x.App, d)
+			}
 		}
 		ok, l.openUntil = true, 0
 		return nil

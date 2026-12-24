@@ -93,6 +93,12 @@ class BalanceNotifier extends AsyncNotifier<BalanceList?> {
     return api.apps();
   }
 
+  Future<BalanceWeek> week(String sid, int back) async {
+    final api = _source;
+    if (api == null) throw const RcConnectionClosedException();
+    return api.week(sid, back);
+  }
+
   Future<void> change(Future<BalanceList> Function(BalanceApi api) f) async {
     final api = _source;
     if (api == null) throw const RcConnectionClosedException();

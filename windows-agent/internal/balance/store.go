@@ -125,6 +125,8 @@ var schema = []string{
 	// Ödev saati (ADR-0080): saatler (JSON) ve uygulanmayan gün.
 	`ALTER TABLE balance_accounts ADD COLUMN homework TEXT NOT NULL DEFAULT '';
 	ALTER TABLE balance_accounts ADD COLUMN homework_skip TEXT NOT NULL DEFAULT '';`,
+	// Verilen ek süreler, haftalık özet için (ADR-0081).
+	`CREATE TABLE balance_extra (sid TEXT NOT NULL, day TEXT NOT NULL, app TEXT NOT NULL, ms INTEGER NOT NULL, PRIMARY KEY (sid, day, app)) WITHOUT ROWID;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.

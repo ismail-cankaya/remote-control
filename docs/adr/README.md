@@ -84,5 +84,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0078](0078-new-app-approval.md) | Yeni uygulama onayı | Kabul | Öneri (plan onaylı) |
 | [0079](0079-app-categories.md) | Uygulama kategorileri | Kabul | Öneri (plan onaylı) |
 | [0080](0080-homework-mode.md) | Ödev saati | Kabul | Öneri (plan onaylı) |
+| [0081](0081-weekly-summary.md) | Haftalık özet | Kabul | Öneri (plan onaylı) |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

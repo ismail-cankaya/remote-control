@@ -213,3 +213,4 @@
 | 2026-12-24 | 5.6.9 | `BalanceGateMode`, `BalanceAppRequest` |
 | 2026-12-24 | 5.6.10 | `BalanceCategory` |
 | 2026-12-24 | 5.6.11 | `BalanceHomework` |
+| 2026-12-24 | 5.6.12 | `BalanceWeek`, `BalanceDay` |

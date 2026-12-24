@@ -414,3 +414,4 @@
 | 2026-12-24 | 5.6.9 | `balance/newapp.go`: yeni uygulama onayı, izin istekleri |
 | 2026-12-24 | 5.6.10 | `balance/category.go`: kategori tahmini, ortak süre |
 | 2026-12-24 | 5.6.11 | `balance/homework.go`: ödev saati |
+| 2026-12-24 | 5.6.12 | `balance/week.go`: haftalık özet, ek süre kaydı |

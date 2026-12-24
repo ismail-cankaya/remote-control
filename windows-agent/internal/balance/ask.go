@@ -129,6 +129,7 @@ func (e *Engine) Answer(sid string, rule, ask int64, minutes int) error {
 		}
 		*r, a.asks[rule], a.reply = next, q, &n
 		e.askedAt[rule] = e.o.Awake()
+		e.logExtra(a, r.App.Name, n.Left)
 		if minutes > 0 { // yeni süre bitince yeniden uyarılsın
 			delete(a.warned, rule)
 			delete(a.told, rule)

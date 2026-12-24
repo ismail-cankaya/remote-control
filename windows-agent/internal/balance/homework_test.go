@@ -25,7 +25,7 @@ func TestHomework(t *testing.T) {
 	if v := r.see(word); v != nil {
 		t.Errorf("ders uygulaması kapalı %+v", v)
 	}
-	r.zone = "NZ" // çocuk saat dilimini değiştirdi
+	r.zone = "NZ"                      // çocuk saat dilimini değiştirdi
 	r.gateApp("file:oyun", AppAllowed) // izinli olması ödev saatinde yetmez
 	want := openText(now, now.Add(time.Duration(60-now.Minute())*time.Minute))
 	if v := r.see(toy); v == nil || !v.Homework || !v.Blocked || v.Until != want || v.Ask != "closed" {
