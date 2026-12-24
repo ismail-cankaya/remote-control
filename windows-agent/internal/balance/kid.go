@@ -202,6 +202,7 @@ func (s store) removeKid(sid string) error {
 		`DELETE FROM balance_asks WHERE sid = ?`,
 		`DELETE FROM balance_rules WHERE sid = ?`,
 		`DELETE FROM balance_exempt WHERE sid = ?`,
+		`DELETE FROM balance_gate WHERE sid = ?`,
 		`DELETE FROM balance_usage WHERE sid = ?`,
 		`DELETE FROM balance_accounts WHERE sid = ?`,
 		`UPDATE balance_accounts SET profile = '' WHERE profile = ?`,

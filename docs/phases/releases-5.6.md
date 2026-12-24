@@ -20,7 +20,7 @@
 | 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | 👀 |
 | 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | 👀 |
 | 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | 👀 |
-| 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | ⏳ |
+| 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | 👀 |
 | 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | ⏳ |
 | 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | ⏳ |
 | 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | ⏳ |
@@ -162,6 +162,23 @@ Yinelenen, değiştirilen ve başka telefondan gelen imzalar testte reddedildi. 
 - [ ] Parmak izinden vazgeç: şifre sorulsun
 - [ ] Telefona yeni parmak izi ekle: şifreye dönmeli
 - [ ] Ara verilmişken bilgisayarı yeniden başlat: ekran yine kararsın
+
+## 5.6.8 — İzinli ve engelli uygulamalar
+
+- [x] **1.** Engelli uygulama ve yalnız izinliler; öne gelince karartma
+- [x] **2.** Şifreyle o uygulamaya geçici izin
+- [x] **3.** Uygulama listesi sayfası, yaşa göre öneri; çocuk sayfasında görünür
+- [x] **4.** Protokol, ADR-0077, kılavuz, sürüm, test
+
+### Sonuç
+Seçim, geçici izin, sistem programları ve yardımcı kapalıyken davranış testlidir. Gerçek oyun ve Store uygulamasıyla denenemedi.
+
+### Elle denenecekler
+- [ ] Bir oyunu engelle: öne gelince birkaç saniyede kararsın, **Uygulamayı küçült** ile masaüstüne dönülsün
+- [ ] Kararan ekranda şifreyle 30 dakika aç; yalnız o uygulama açılsın
+- [ ] **Yalnız izin verdiklerim açılsın**: Dosya Gezgini, Ayarlar, Başlat menüsü ve bu program açık kalsın
+- [ ] Store uygulaması (Hesap Makinesi) ve tarayıcıdan kurulan bir uygulama ile dene
+- [ ] Tam ekran oyunda karartma görünsün
 
 ## Bulut ortamı
 

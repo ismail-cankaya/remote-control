@@ -9258,6 +9258,144 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Hızlı işlem onayı değişti'**
   String get auditBalanceQuickKey;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinli ve engelli uygulamalar'**
+  String get gateTitle;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} hesabında kapalı bir uygulama öne gelince ekran kararır; öteki uygulamaya geçince açılır. Web siteleri bundan etkilenmez.'**
+  String gateHint(String name);
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün uygulamalar açık'**
+  String get gateAllOpen;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız izinliler açık ({n})'**
+  String gateOnlyAllowed(int n);
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} engelli'**
+  String gateBlockedCount(int n);
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız izin verdiklerim açılsın'**
+  String get gateAllowOnly;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Listede olmayan uygulama açılmaz. Masaüstü, Dosya Gezgini, Ayarlar ve Windows\'un kendi araçları açık kalır'**
+  String get gateAllowOnlyHint;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yaş için önerilir'**
+  String get gateAllowOnlyYoung;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yaşta istemediğiniz uygulamaları engellemek genelde yeter'**
+  String get gateAllowOnlyOld;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinli'**
+  String get gateAllowed;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelli'**
+  String get gateBlocked;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamaya izin ver'**
+  String get gateAddAllowed;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı yine geçerlidir'**
+  String get gateAddAllowedHint;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama engelle'**
+  String get gateAddBlocked;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre kalsa da açılmaz'**
+  String get gateAddBlockedHint;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün kullanılan, listede olmayanlar'**
+  String get gateToday;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin ver'**
+  String get gateAllow;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelle'**
+  String get gateBlock;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'{app} bu hesapta kapalı'**
+  String balanceNowBlocked(String app);
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız bu uygulamalar açılır'**
+  String get childGateAllow;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz izin verilen uygulama yok'**
+  String get childGateNone;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı uygulamalar'**
+  String get childGateBlock;
+
+  /// İzinli ve engelli uygulamalar (5.6.8)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzinli ve engelli uygulamalar değişti'**
+  String get auditBalanceGate;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

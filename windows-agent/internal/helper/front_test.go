@@ -82,3 +82,26 @@ func TestListedApp(t *testing.T) {
 		}
 	}
 }
+
+func TestSystemFile(t *testing.T) {
+	const win, self = `C:\Windows`, `C:\Program Files\Remote Control`
+	for exe, want := range map[string]bool{
+		`C:\Windows\explorer.exe`:                                    true,
+		`c:\windows\System32\notepad.exe`:                            true,
+		`C:\Windows\ImmersiveControlPanel\SystemSettings.exe`:        true,
+		`C:\Windows\SystemApps\ShellExperienceHost\x.exe`:            true,
+		`C:\Program Files\Remote Control\app\remote_control.exe`:     true,
+		`C:\Windows\Temp\oyun.exe`:                                   false,
+		`C:\Windows\System32\spool\drivers\color\oyun.exe`:           false,
+		`C:\Windows\System32\..\Temp\oyun.exe`:                       false,
+		`C:\Windows2\System32\oyun.exe`:                              false,
+		`C:\Program Files\Remote Control Oyun\oyun.exe`:              false,
+		`C:\Program Files\WindowsApps\Microsoft.Calculator\Calc.exe`: false,
+		`C:\Users\cocuk\Windows\System32\oyun.exe`:                   false,
+		``: false,
+	} {
+		if got := systemFile(exe, win, self); got != want {
+			t.Errorf("%s: %v", exe, got)
+		}
+	}
+}

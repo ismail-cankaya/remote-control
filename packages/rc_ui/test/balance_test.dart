@@ -731,6 +731,35 @@ void main() {
     });
   });
 
+  testWidgets('izinli ve engelli uygulamalar (5.6.8)', (t) async {
+    final b = FakeBalance()
+      ..set(
+        's-cocuk',
+        gate: const BalanceGate(),
+        apps: [const BalanceApp(id: 'o', name: 'Oyun')],
+      );
+    await open(t, balance: b);
+    expect(find.text('Bütün uygulamalar açık'), findsOne);
+    await t.tap(find.text('İzinli ve engelli uygulamalar'));
+    await settle(t);
+    await t.tap(find.text('Engelle'));
+    await settle(t);
+    expect(b.calls.last, 'gateApp:s-cocuk:o:block');
+    await t.tap(
+      find.widgetWithText(SwitchRow, 'Yalnız izin verdiklerim açılsın'),
+    );
+    await settle(t);
+    expect(b.calls.last, 'gate:s-cocuk:true');
+    expect(find.text('Uygulamaya izin ver'), findsOne);
+    await t.tap(find.widgetWithText(ActionRow, 'Ad o'));
+    await t.tap(find.text('Kaldır'));
+    await settle(t);
+    expect(b.calls.last, 'gateApp:s-cocuk:o:null');
+    await t.tap(find.byType(BackButton));
+    await settle(t);
+    expect(find.text('Yalnız izinliler açık (0)'), findsOne);
+  });
+
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);

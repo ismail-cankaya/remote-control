@@ -18,7 +18,7 @@ func (e *Engine) Pause(sid string, on bool) error {
 	e.mu.Lock()
 	err := func() error {
 		a := e.accounts[sid]
-		if a == nil || on && !a.kid && !a.shared && len(a.rules) == 0 {
+		if a == nil || on && !a.kid && !a.shared && !a.limited() {
 			return ErrUnknown
 		}
 		return e.setPaused(a, on)

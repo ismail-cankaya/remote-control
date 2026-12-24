@@ -17,6 +17,8 @@ type FrontApp struct {
 	Name string   `json:"name"`
 	// Shade: öndeki, karartma penceresinin kendisi (parola yazılıyor); altındaki uygulama sürer.
 	Shade bool `json:"-"`
+	// System: Windows'un ya da bu programın kendi dosyası (ADR-0077).
+	System bool `json:"system,omitempty"`
 }
 
 const maxFrontKeys = 8
@@ -94,4 +96,21 @@ func cleanApp(s string) string {
 		s = string(r[:100])
 	}
 	return s
+}
+
+// systemFile: exe, Windows'un standart hesabın yazamadığı klasörlerinde ya da kurulum klasöründe.
+func systemFile(exe, win, self string) bool {
+	exe, win, self = strings.ToLower(exe), strings.ToLower(strings.TrimRight(win, `\`)), strings.ToLower(strings.TrimRight(self, `\`))
+	if exe == "" || win == "" || strings.Contains(exe, `\..\`) {
+		return false
+	}
+	for _, d := range []string{`\system32\tasks\`, `\system32\spool\`, `\syswow64\tasks\`, `\system32\com\dmp\`, `\syswow64\com\dmp\`, `\system32\microsoft\crypto\`} {
+		if strings.HasPrefix(exe, win+d) {
+			return false
+		}
+	}
+	if exe == win+`\explorer.exe` || self != "" && strings.HasPrefix(exe, self+`\`) {
+		return true
+	}
+	return slices.ContainsFunc([]string{`\system32\`, `\syswow64\`, `\systemapps\`, `\immersivecontrolpanel\`}, func(d string) bool { return strings.HasPrefix(exe, win+d) })
 }

@@ -5285,4 +5285,83 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceQuickKey => 'Hızlı işlem onayı değişti';
+
+  @override
+  String get gateTitle => 'İzinli ve engelli uygulamalar';
+
+  @override
+  String gateHint(String name) {
+    return '$name hesabında kapalı bir uygulama öne gelince ekran kararır; öteki uygulamaya geçince açılır. Web siteleri bundan etkilenmez.';
+  }
+
+  @override
+  String get gateAllOpen => 'Bütün uygulamalar açık';
+
+  @override
+  String gateOnlyAllowed(int n) {
+    return 'Yalnız izinliler açık ($n)';
+  }
+
+  @override
+  String gateBlockedCount(int n) {
+    return '$n engelli';
+  }
+
+  @override
+  String get gateAllowOnly => 'Yalnız izin verdiklerim açılsın';
+
+  @override
+  String get gateAllowOnlyHint =>
+      'Listede olmayan uygulama açılmaz. Masaüstü, Dosya Gezgini, Ayarlar ve Windows\'un kendi araçları açık kalır';
+
+  @override
+  String get gateAllowOnlyYoung => 'Bu yaş için önerilir';
+
+  @override
+  String get gateAllowOnlyOld =>
+      'Bu yaşta istemediğiniz uygulamaları engellemek genelde yeter';
+
+  @override
+  String get gateAllowed => 'İzinli';
+
+  @override
+  String get gateBlocked => 'Engelli';
+
+  @override
+  String get gateAddAllowed => 'Uygulamaya izin ver';
+
+  @override
+  String get gateAddAllowedHint => 'Süre sınırı yine geçerlidir';
+
+  @override
+  String get gateAddBlocked => 'Uygulama engelle';
+
+  @override
+  String get gateAddBlockedHint => 'Süre kalsa da açılmaz';
+
+  @override
+  String get gateToday => 'Bugün kullanılan, listede olmayanlar';
+
+  @override
+  String get gateAllow => 'İzin ver';
+
+  @override
+  String get gateBlock => 'Engelle';
+
+  @override
+  String balanceNowBlocked(String app) {
+    return '$app bu hesapta kapalı';
+  }
+
+  @override
+  String get childGateAllow => 'Yalnız bu uygulamalar açılır';
+
+  @override
+  String get childGateNone => 'Henüz izin verilen uygulama yok';
+
+  @override
+  String get childGateBlock => 'Kapalı uygulamalar';
+
+  @override
+  String get auditBalanceGate => 'İzinli ve engelli uygulamalar değişti';
 }

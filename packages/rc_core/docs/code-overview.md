@@ -209,3 +209,4 @@
 | 2026-12-24 | 5.6.5 | `BalanceAccount.private` |
 | 2026-12-24 | 5.6.6 | `BalanceDoor`, `BalanceList.doors` |
 | 2026-12-24 | 5.6.7 | `BalanceQuick`, `BalanceApi.quick` |
+| 2026-12-24 | 5.6.8 | `BalanceGate`, `BalanceAppRule` |

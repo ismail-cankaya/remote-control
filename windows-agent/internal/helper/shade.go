@@ -25,6 +25,8 @@ type ShadeView struct {
 	Account  string `json:"account"`
 	// Paused: süre dolmadı, telefondan ara verildi (ADR-0076).
 	Paused bool `json:"paused"`
+	// Blocked: süre dolmadı, App bu hesapta kapalı (ADR-0077).
+	Blocked bool `json:"blocked"`
 }
 
 // ask, parola kutusunun üstündeki yazıdır.
@@ -42,6 +44,9 @@ func (v ShadeView) title() string {
 	if v.Paused {
 		return "Ara verildi"
 	}
+	if v.Blocked {
+		return "“" + cleanApp(v.App) + "” bu hesapta kapalı"
+	}
 	if v.Hours {
 		return "Kullanım saati doldu"
 	}
@@ -54,6 +59,9 @@ func (v ShadeView) title() string {
 func (v ShadeView) body() string {
 	if v.Paused {
 		return "Bilgisayara telefondan ara verildi. Telefondan devam ettirilince ya da gece yarısı ekran açılır.\nBu arada süreniz işlemez ve açık programlarınız kapanmaz."
+	}
+	if v.Blocked {
+		return "Bu uygulamayı ebeveyniniz kapattı ya da izin vermedi.\nÖteki uygulamaları kullanabilirsiniz."
 	}
 	s := "Günlük sınır: " + spell(v.Minutes) + ". Yeni süre gece yarısı başlar."
 	if v.Hours {
@@ -102,7 +110,7 @@ func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
 		switch method {
 		case "shade.show":
 			var v ShadeView
-			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 && !v.Hours && !v.Paused {
+			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 && !v.Hours && !v.Paused && (!v.Blocked || v.App == "") {
 				return nil, invalid("karartma geçersiz")
 			}
 			asked, err := ops.Show(v)

@@ -99,6 +99,16 @@ var schema = []string{
 	// Hızlı işlemler (ADR-0076): ara verilen hesap ve kumandaların onay anahtarı (SPKI).
 	`ALTER TABLE balance_accounts ADD COLUMN paused INTEGER NOT NULL DEFAULT 0;
 	CREATE TABLE balance_quick (client TEXT PRIMARY KEY, key BLOB NOT NULL) WITHOUT ROWID;`,
+	// İzinli ve engelli uygulamalar (ADR-0077).
+	`ALTER TABLE balance_accounts ADD COLUMN gate TEXT NOT NULL DEFAULT 'open';
+	CREATE TABLE balance_gate (
+		sid TEXT NOT NULL,
+		app TEXT NOT NULL,
+		name TEXT NOT NULL,
+		keys TEXT NOT NULL,
+		rule TEXT NOT NULL,
+		PRIMARY KEY (sid, app)
+	) WITHOUT ROWID;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -124,6 +134,9 @@ type account struct {
 	kid     bool   // çocuk profili; Windows hesabı değil
 	age     string // Ages
 	paused  bool   // telefondan ara verildi
+	gate    string // GateOpen, GateAllow
+	list    []GatedApp
+	passes  map[string]pass
 	profile string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
 }
 
@@ -173,7 +186,7 @@ func openStore(d *db.DB) (store, error) { return store{d}, d.Migrate("balance", 
 
 func (s store) load() (map[string]*account, error) {
 	out := map[string]*account{}
-	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, a.kid, a.age, a.profile, a.paused, COALESCE(u.ms, 0) FROM balance_accounts a
+	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, a.kid, a.age, a.profile, a.paused, a.gate, COALESCE(u.ms, 0) FROM balance_accounts a
 		LEFT JOIN balance_usage u ON u.sid = a.sid AND u.day = a.day AND u.app = ''`)
 	if err != nil {
 		return nil, err
@@ -182,7 +195,7 @@ func (s store) load() (map[string]*account, error) {
 	for rows.Next() {
 		a := newAccount("", "")
 		var ms int64
-		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &a.kid, &a.age, &a.profile, &a.paused, &ms); err != nil {
+		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &a.kid, &a.age, &a.profile, &a.paused, &a.gate, &ms); err != nil {
 			return nil, err
 		}
 		a.used = time.Duration(ms) * time.Millisecond
@@ -232,14 +245,14 @@ func (s store) load() (map[string]*account, error) {
 	if err := rules.Err(); err != nil {
 		return nil, err
 	}
-	if err := s.loadExempt(out); err != nil {
+	if err := errors.Join(s.loadExempt(out), s.loadGate(out)); err != nil {
 		return nil, err
 	}
 	return out, s.loadAsks(out)
 }
 
 func newAccount(sid, name string) *account {
-	return &account{sid: sid, name: name, warned: map[int64]string{}, told: map[int64]string{}, asks: map[int64]Ask{},
+	return &account{sid: sid, name: name, gate: GateOpen, warned: map[int64]string{}, told: map[int64]string{}, asks: map[int64]Ask{},
 		apps: map[string]time.Duration{}, dirty: map[string]bool{}}
 }
 

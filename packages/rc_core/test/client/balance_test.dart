@@ -123,6 +123,9 @@ void main() {
     await api.kid('child:1', 'Ayşe', '');
     await api.profile('S-1', '');
     await api.removeKid('child:1');
+    await api.gate('S-1', true);
+    await api.gateApp('S-1', 'steam:1', BalanceAppRule.block);
+    await api.gateApp('S-1', 'steam:1', null);
     await api.quickKey('QUJD');
     await api.quick(const BalanceQuick.pause('S-1', true), signature: 's');
     await api.quick(
@@ -160,6 +163,9 @@ void main() {
       'balance.kidSave {sid: child:1, name: Ayşe, age: }',
       'balance.profile {sid: S-1, profile: }',
       'balance.kidRemove {sid: child:1}',
+      'balance.gate {sid: S-1, mode: allow}',
+      'balance.gateApp {sid: S-1, app: steam:1, rule: block}',
+      'balance.gateApp {sid: S-1, app: steam:1, rule: }',
       'balance.quickKey {key: QUJD}',
       'balance.quick {op: pause, sid: S-1, signature: s}',
       'balance.quick {op: give, sid: S-1, minutes: 30, account: baba, password: p}',
@@ -171,6 +177,25 @@ void main() {
       ..add(const RcEvent('elevation.changed', <String, Object?>{}))
       ..add(const RcEvent('balance.changed', <String, Object?>{}));
     await changed;
+  });
+
+  test('izinli ve engelli uygulamalar', () {
+    BalanceAccount account(Object? gate) =>
+        BalanceAccount.fromJson({'sid': 'S-1', 'name': 'a', 'gate': ?gate})!;
+    expect(account(null).gate, isNull);
+    expect(account({'mode': 'open', 'apps': <Object?>[]}).limited, isFalse);
+    expect(account({'mode': 'allow'}).limited, isTrue);
+    final a = account({
+      'mode': 'open',
+      'apps': [
+        {'id': 'x', 'name': 'X', 'rule': 'block'},
+        {'id': 'y', 'name': 'Y', 'rule': 'allow'},
+        {'id': 'z', 'name': 'Z', 'rule': 'yeni'},
+      ],
+    });
+    expect(a.gate!.blocked.single.id, 'x');
+    expect(a.gate!.allowed.single.id, 'y');
+    expect(a.limited, isTrue);
   });
 
   test('hızlı işlemin imzalanan metni', () {
