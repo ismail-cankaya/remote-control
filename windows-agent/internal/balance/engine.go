@@ -68,6 +68,10 @@ const (
 	// Ek süre isteğinin yanıtı.
 	NoticeGranted = "granted" // Left: eklenen süre
 	NoticeDenied  = "denied"
+	// Mola (ADR-0082). Left: molanın süresi.
+	NoticeBreak     = "break"     // mola zamanı
+	NoticeBreakSoon = "breakSoon" // In sonra zorunlu mola
+	NoticeEyes      = "eyes"      // uzağa bak
 )
 
 // Notice, oturumdaki kişiye gösterilen uyarıdır.
@@ -113,7 +117,9 @@ type Shade struct {
 	Blocked bool `json:"blocked"`
 	// Homework: Blocked, ama yalnız ödev saatinde; Until biteceği an.
 	Homework bool `json:"homework"`
-	rule     int64
+	// Break: zorunlu mola; Until biteceği saat.
+	Break bool `json:"break"`
+	rule  int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -220,6 +226,7 @@ type live struct {
 	openUntil  time.Duration // Awake; parola doğru, seçim bu ana dek yapılabilir
 	parent     bool          // "Ben kullanıyorum": kilide, uykuya ya da parentIdle'a dek sayılmaz
 	parentSeen time.Duration // Awake; son dokunuş
+	onBreak    bool          // karartan zorunlu mola
 	lostTold   bool          // kapatma bu karartmada bildirildi
 }
 
@@ -447,7 +454,7 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 
 // count bir adımı sayar ve yapılacakları döner. e.mu altında çağrılır.
 func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, activity map[uint32]Activity) (effects []func(context.Context), changed bool) {
-	counted, present := map[string]bool{}, map[uint32]bool{}
+	counted, breathed, present := map[string]bool{}, map[string]bool{}, map[uint32]bool{}
 	for _, s := range e.sessions {
 		present[s.ID] = true
 		w := e.accounts[s.SID] // Windows hesabı; süre a'ya işler
@@ -581,7 +588,21 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			dim, l.due, l.blocked = &Shade{App: l.app.Name, Blocked: true, Homework: true, Ask: appClosed, Until: openText(e.local(a, wall), h.Until)}, nil, l.app
 			e.padFor(w, dim)
 		}
+		l.onBreak = false
+		if !breathed[a.sid] {
+			breathed[a.sid] = true
+			present := !first && !l.shaded && (act.Idle < away || act.Sound)
+			left, n := a.breathe(present, awake, step, known && dim == nil && notice == nil && a.reply == nil && !a.paused)
+			if left > 0 && (dim == nil || dim.App != "") {
+				dim, l.due, l.blocked = &Shade{Break: true, Ask: appClosed, Until: e.local(a, wall.Add(left)).Format("15:04")}, nil, nil
+				l.onBreak = true
+				e.padFor(w, dim)
+			} else if n != nil {
+				notice = n
+			}
+		}
 		if a.paused {
+			l.onBreak = false
 			dim, l.due = &Shade{Paused: true}, nil
 			lock, sleep, notice = false, false, nil
 			e.padFor(w, dim)
@@ -913,6 +934,7 @@ type AccountState struct {
 	Gate     string // GateOpen ya da GateAllow
 	Gated    []GatedApp
 	Homework HomeworkState
+	Breaks   Breaks
 	Wants    []AppAsk // bekleyen uygulama izni istekleri
 	Limited  bool     // süre sınırı ya da kapalı uygulaması var
 	Own      bool     // ekrandaki kişinin: süresi şu an buraya işler
@@ -1058,6 +1080,9 @@ func (e *Engine) State() ([]AccountState, error) {
 			st.Now = Now{Reason: NowBlocked, App: front.Name}
 		} else if st.Homework.On && a.distracts(front, e.o.Awake()) && !(st.Now.Over && st.Now.App == "") {
 			st.Now = Now{Reason: NowHomework, App: front.Name}
+		}
+		if st.Breaks = a.breaks; st.Own && a.rest.until > e.o.Awake() && !(st.Now.Over && st.Now.App == "") {
+			st.Now = Now{Reason: NowBreak}
 		}
 		st.Gate, st.Gated, st.Limited = a.gate, slices.Clone(a.list), a.limited()
 		st.Wants = slices.Clone(a.wants)

@@ -22,7 +22,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn", "balance.week")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework", "balance.breaks")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -53,6 +53,7 @@ type BalanceService interface {
 	SetGate(ctx context.Context, sid, mode string) error
 	SetCategory(ctx context.Context, app, category string) error
 	Categorized() []balance.Categorized
+	SetBreaks(sid string, b balance.Breaks) error
 	Week(sid string, back int) (balance.Week, error)
 	SetHomework(sid string, windows []balance.Window) error
 	SkipHomework(sid string, on bool) error
@@ -80,18 +81,19 @@ type holiday struct {
 }
 
 type balanceParams struct {
-	Back     int     `json:"back"`     // balance.week
-	Category *string `json:"category"` // balance.category
-	Allow    *bool   `json:"allow"`    // balance.appAnswer
-	Mode     string  `json:"mode"`     // balance.gate
-	Rule     *string `json:"rule"`     // balance.gateApp
-	SID      string  `json:"sid"`
-	ID       int64   `json:"id"`
-	App      string  `json:"app"` // boş: bilgisayarın tamamı
-	Minutes  int     `json:"minutes"`
-	Action   string  `json:"action"`
-	Skip     *bool   `json:"skip"`
-	Request  int64   `json:"request"`
+	Breaks   *balance.Breaks `json:"breaks"`   // balance.breaks
+	Back     int             `json:"back"`     // balance.week
+	Category *string         `json:"category"` // balance.category
+	Allow    *bool           `json:"allow"`    // balance.appAnswer
+	Mode     string          `json:"mode"`     // balance.gate
+	Rule     *string         `json:"rule"`     // balance.gateApp
+	SID      string          `json:"sid"`
+	ID       int64           `json:"id"`
+	App      string          `json:"app"` // boş: bilgisayarın tamamı
+	Minutes  int             `json:"minutes"`
+	Action   string          `json:"action"`
+	Skip     *bool           `json:"skip"`
+	Request  int64           `json:"request"`
 	// OffDays: sınırın uygulanmadığı günler; gelmezse değişmez.
 	OffDays *[]int `json:"offDays"`
 	// DayMinutes: günlerin kendi süresi, pazartesiden; 0: minutes geçer. Gelmezse değişmez.
@@ -264,6 +266,21 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		switch msg.Method {
 		case "balance.hours":
 			return fmt.Sprintf("%s: kullanım saati %s, %s", who, hoursDetail(p.Windows), actionName(p.Action))
+		case "balance.breaks":
+			if p.Breaks == nil {
+				return who
+			}
+			s := who + ": mola yok"
+			if p.Breaks.Every > 0 {
+				s = fmt.Sprintf("%s: %d dakikada bir %d dk mola", who, p.Breaks.Every, p.Breaks.Length)
+				if p.Breaks.Force {
+					s += ", zorunlu"
+				}
+			}
+			if p.Breaks.Eyes {
+				s += ", göz dinlendirme"
+			}
+			return s
 		case "balance.homework":
 			switch {
 			case p.Skip != nil && *p.Skip:
@@ -491,6 +508,11 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 	case "balance.gate":
 		err = b.SetGate(context.Background(), p.SID, p.Mode)
+	case "balance.breaks":
+		if p.Breaks == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "breaks gerekli")
+		}
+		err = b.SetBreaks(p.SID, *p.Breaks)
 	case "balance.week":
 		return s.balanceWeek(by, p)
 	case "balance.homework":
@@ -541,7 +563,7 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		return nil, s.balanceErr(msg.Method, err)
 	}
 	switch msg.Method {
-	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework":
+	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework", "balance.breaks":
 		if s.d.Authz != nil { // sınır kondu: yönetici olduğu gösterilmeden açılanlar kapanır
 			s.d.Authz.EndUnproven(by.ID)
 		}
@@ -699,6 +721,8 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return newErr(protocol.CodeConflict, "En çok 20 tatil konabilir")
 	case errors.Is(err, balance.ErrInvalid) && (method == "balance.hours" || method == "balance.homework"):
 		return newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.breaks":
+		return newErr(protocol.CodeInvalidParams, "every 0 ya da 15-240, length 1-60 olmalı; zorunlu mola için every gerekli")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.week":
 		return newErr(protocol.CodeInvalidParams, fmt.Sprintf("back 0-%d olmalı", balance.MaxWeeksBack))
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.category":
@@ -829,7 +853,7 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		if a.Homework.Skipped {
 			study["skipped"] = true
 		}
-		x["homework"] = study
+		x["homework"], x["breaks"] = study, a.Breaks
 		if a.Paused {
 			x["paused"] = true
 		}

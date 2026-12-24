@@ -129,3 +129,24 @@ func TestBalanceWeek(t *testing.T) {
 		t.Errorf("çok eski: %s", got)
 	}
 }
+
+func TestBalanceBreaks(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	r := resultOf(t, c.call("balance.breaks", map[string]any{"sid": kidSID, "breaks": map[string]any{"eyes": true, "every": 45, "length": 10, "force": true}}))
+	got := ""
+	for _, a := range r["accounts"].([]any) {
+		if x := a.(map[string]any); x["sid"] == kidSID {
+			got = fmt.Sprint(x["breaks"])
+		}
+	}
+	if got != "map[every:45 eyes:true force:true length:10]" {
+		t.Errorf("breaks %s", got)
+	}
+	for _, bad := range []map[string]any{{"sid": kidSID}, {"sid": kidSID, "breaks": map[string]any{"every": 1, "length": 1}}} {
+		if got := errorOf(t, c.call("balance.breaks", bad)).Code; got != "invalid_params" {
+			t.Errorf("%v: %s", bad, got)
+		}
+	}
+}

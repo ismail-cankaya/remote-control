@@ -129,6 +129,7 @@ void main() {
       BalanceWindow(days: [1], from: '17:00', to: '18:00'),
     ]);
     await api.homeworkSkip('S-1', true);
+    await api.breaks('S-1', const BalanceBreaks(eyes: true));
     await api.category('x', BalanceCategory.video);
     await api.category('x', null);
     await api.category('x', null, auto: true);
@@ -175,6 +176,7 @@ void main() {
       'balance.appAnswer {sid: S-1, request: 7, allow: true}',
       'balance.homework {sid: S-1, windows: [{days: [1], from: 17:00, to: 18:00}]}',
       'balance.homework {sid: S-1, skip: true}',
+      'balance.breaks {sid: S-1, breaks: {eyes: true, every: 0, length: 0, force: false}}',
       'balance.category {app: x, category: video}',
       'balance.category {app: x, category: none}',
       'balance.category {app: x, category: }',
@@ -512,5 +514,18 @@ void main() {
     expect(w.off, const Duration(seconds: 30));
     expect(w.categories, {BalanceCategory.game: const Duration(seconds: 100)});
     expect(w.weeksBack, 11);
+  });
+
+  test('mola (5.6.13)', () {
+    BalanceAccount parse(Object? b) => BalanceList.fromResult({
+      'accounts': [
+        {'sid': 'S-1', 'name': 'cocuk', 'breaks': b},
+      ],
+    }).first;
+    expect(parse(null).breaks, isNull);
+    expect(parse(<String, Object?>{}).breaks!.isOff, isTrue);
+    expect(parse({'eyes': true}).limited, isFalse);
+    final a = parse({'every': 45, 'length': 10, 'force': true});
+    expect((a.breaks!.every, a.breaks!.length, a.limited), (45, 10, true));
   });
 }

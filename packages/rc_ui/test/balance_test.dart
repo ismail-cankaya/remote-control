@@ -913,6 +913,43 @@ void main() {
     expect(find.textContaining('Kayıt eksik'), findsNothing);
   });
 
+  testWidgets('mola ve göz dinlendirme (5.6.13)', (t) async {
+    final b = FakeBalance()
+      ..set(
+        's-cocuk',
+        apps: [const BalanceApp(id: 'o', name: 'Oyun')],
+        breaks: const BalanceBreaks(),
+      );
+    await open(t, balance: b);
+    Future<void> tap(String label) async {
+      final row = find.widgetWithText(ActionRow, 'Mola ve göz dinlendirme');
+      await t.ensureVisible(row);
+      await t.tap(find.descendant(of: row, matching: find.text(label)));
+      await settle(t);
+    }
+
+    await tap('Ayarla');
+    expect(find.text('Zorunlu mola'), findsNothing);
+    await t.tap(find.text('Göz dinlendirme hatırlatması'));
+    await t.tap(find.text('45 dk'));
+    await settle(t);
+    await t.tap(find.text('10 dk'));
+    await t.tap(find.text('Zorunlu mola'));
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(b.calls.last, 'breaks:s-cocuk:true,45,10,true');
+    expect(
+      find.text('45 dakikada bir 10 dk zorunlu mola · göz dinlendirme'),
+      findsOne,
+    );
+    await tap('Değiştir');
+    await t.tap(find.text('Mola yok'));
+    await settle(t);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(b.calls.last, 'breaks:s-cocuk:true,0,0,false');
+  });
+
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);

@@ -9690,6 +9690,108 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'En çok kullanılanlar'**
   String get weekApps;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola ve göz dinlendirme'**
+  String get breaksTitle;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun süre ekran başında kalınca hatırlatma ya da zorunlu mola'**
+  String get breaksHint;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarla'**
+  String get breaksSet;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: mola'**
+  String breaksDialog(String name);
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Göz dinlendirme hatırlatması'**
+  String get breaksEyes;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'20 dakikada bir, 20 saniye uzağa bakmayı hatırlatır'**
+  String get breaksEyesHint;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaç dakikada bir mola?'**
+  String get breaksEvery;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola yok'**
+  String get breaksNone;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dk'**
+  String breaksMinutes(int count);
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola ne kadar sürsün?'**
+  String get breaksLength;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Zorunlu mola'**
+  String get breaksForce;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola boyunca ekran kararır; bir dakika önce haber verilir. Ebeveyn şifresi molayı bitirir. Kapalıysa yalnız hatırlatılır'**
+  String get breaksForceHint;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'{every} dakikada bir {length} dk zorunlu mola'**
+  String breaksForced(int every, int length);
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'{every} dakikada bir {length} dk mola hatırlatması'**
+  String breaksReminder(int every, int length);
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'göz dinlendirme'**
+  String get breaksEyesOn;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola sürüyor'**
+  String get balanceNowRest;
+
+  /// Mola (5.6.13)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mola ayarı değiştirildi'**
+  String get auditBalanceBreaks;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

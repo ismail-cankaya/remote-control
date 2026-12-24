@@ -71,6 +71,7 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'balance.appAnswer' => l10n.auditBalanceAppAnswer,
   'balance.category' => l10n.auditBalanceCategory,
   'balance.homework' => l10n.auditBalanceHomework,
+  'balance.breaks' => l10n.auditBalanceBreaks,
   'balance.quick' => l10n.auditBalanceQuick,
   'balance.quickKey' => l10n.auditBalanceQuickKey,
   'balance.shadeClosed' => l10n.auditBalanceShadeClosed,

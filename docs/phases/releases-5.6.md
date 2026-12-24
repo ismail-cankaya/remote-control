@@ -25,7 +25,7 @@
 | 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | 👀 |
 | 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | 👀 |
 | 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | 👀 |
-| 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | ⏳ |
+| 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | 👀 |
 | 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | ⏳ |
 | 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | ⏳ |
 
@@ -245,6 +245,22 @@ Toplamlar, gece yarısını kapsayan boşluk, önceki hafta ve gizlilik testlidi
 - [ ] Ek süre ver: o günün altında yazsın
 - [ ] Hizmeti birkaç dakika durdurup başlat: "Kayıt eksik" görünsün
 - [ ] Çocuk hesabında kendi özeti açılsın, ebeveyninki görünmesin
+
+## 5.6.13 — Mola ve göz dinlendirme
+
+- [x] **1.** 20-20-20 hatırlatması
+- [x] **2.** Mola hatırlatması ve zorunlu mola; önceden uyarı, bitiş saati
+- [x] **3.** Telefonda ayar, çocuk sayfasında görünür
+- [x] **4.** Protokol, ADR-0082, kılavuz, sürüm, test
+
+### Sonuç
+Sayaç, ara verince sıfırlanma, film, kilitleme, şifreyle erteleme testlidir. Bildirimin tam ekran oyunda görünmesi denenemedi.
+
+### Elle denenecekler
+- [ ] Göz dinlendirmeyi aç: 20 dakika sonra bildirim gelsin, düğmesiz ve kısa olsun
+- [ ] 30 dakikada bir zorunlu mola koy: bir dakika önce haber versin, ekran kararsın, saatinde açılsın
+- [ ] Molada bilgisayarı kilitle ve aç: mola sürsün
+- [ ] Şifreyle 30 dakika aç: mola yarım saat gelmesin
 
 ## Bulut ortamı
 

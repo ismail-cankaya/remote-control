@@ -21,6 +21,7 @@ import 'app_rules.dart';
 import 'balance_text.dart';
 import 'child_page.dart';
 import 'day_limits.dart';
+import 'breaks.dart';
 import 'categories.dart';
 import 'holidays.dart';
 import 'kids.dart';
@@ -891,6 +892,19 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 label: h.windows.isEmpty ? l10n.balanceAdd : l10n.balanceChange,
                 disabledReason: blocked,
                 onPressed: when(_editHomework),
+              ),
+            if (a.breaks case final b?)
+              ActionRow(
+                title: l10n.breaksTitle,
+                subtitle: balanceBreaksText(l10n, b) ?? l10n.breaksHint,
+                label: b.isOff ? l10n.breaksSet : l10n.balanceChange,
+                onPressed: when(() async {
+                  if (!await _ready() || !context.mounted) return;
+                  final v = await showBreaksDialog(context, a.shortName, b);
+                  if (v != null && mounted) {
+                    await _change((api) => api.breaks(a.sid, v));
+                  }
+                }),
               ),
             if (a.now != null)
               ActionRow(
