@@ -290,7 +290,9 @@ void FlutterWindow::OnShellCall(
   } else if (call.method_name() == "installGamepadDriver") {
     InstallGamepadDriver(std::move(result));
   } else if (call.method_name() == "installNetworkGuard") {
-    InstallNetworkGuard(std::move(result));
+    SetUpNetworkGuard(L"install-network-guard", std::move(result));
+  } else if (call.method_name() == "uninstallNetworkGuard") {
+    SetUpNetworkGuard(L"uninstall-network-guard", std::move(result));
   } else {
     result->NotImplemented();
   }
@@ -335,7 +337,8 @@ void FlutterWindow::InstallGamepadDriver(
   }).detach();
 }
 
-void FlutterWindow::InstallNetworkGuard(
+void FlutterWindow::SetUpNetworkGuard(
+    const wchar_t* command,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
   const std::wstring service = FindService();
   if (service.empty() || guard_setup_result_) {
@@ -343,9 +346,8 @@ void FlutterWindow::InstallNetworkGuard(
     return;
   }
   guard_setup_result_ = std::move(result);
-  std::thread([window = GetHandle(), service] {
-    const int code =
-        RunServiceElevated(window, service, L"install-network-guard");
+  std::thread([window = GetHandle(), service, command] {
+    const int code = RunServiceElevated(window, service, command);
     ::PostMessageW(window, kGuardSetupDoneMessage, static_cast<WPARAM>(code),
                    0);
   }).detach();

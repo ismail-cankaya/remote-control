@@ -77,6 +77,34 @@ func TestGüvenlikAğıGüncelseDokunulmaz(t *testing.T) {
 	}
 }
 
+func TestGüvenlikAğıKaldırma(t *testing.T) {
+	for name, tc := range map[string]struct {
+		installed, after string
+		code             int
+		busy             bool
+		want             string
+		runs             int
+	}{
+		"kaldırır":     {installed: "1.0.0", runs: 1},
+		"kurulu değil": {},
+		"kod":          {installed: "1.0.0", code: 1, want: ReasonInstaller, runs: 1},
+		"kaldı":        {installed: "1.0.0", after: "1.0.0", want: ReasonInstaller, runs: 1},
+		"eşzamanlı":    {installed: "1.0.0", busy: true, want: ReasonBusy},
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := newEnv(t)
+			e.os.version, e.os.after, e.os.code, e.os.busy = tc.installed, tc.after, tc.code, tc.busy
+			err := RemoveGuard(e.os, `C:\Program Files\Network Guard\netguard.exe`, func() string { return e.os.version })
+			if (err == nil) != (tc.want == "") || err != nil && ReasonOf(err) != tc.want {
+				t.Fatalf("hata = %v", err)
+			}
+			if len(e.os.runs) != tc.runs || tc.runs == 1 && e.os.runs[0][1] != "uninstall" {
+				t.Fatalf("çalıştırılan = %v", e.os.runs)
+			}
+		})
+	}
+}
+
 // Android uygulaması aynı sürümü kurmalı.
 func TestGüvenlikAğıSabitleri(t *testing.T) {
 	if len(Guard.SHA256) != 64 || !strings.HasSuffix(Guard.URL, "/v"+Guard.Version+"/netguard.exe") {

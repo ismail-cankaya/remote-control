@@ -62,6 +62,12 @@ class GuardInstaller(private val activity: Activity) {
         }
     }
 
+    /** Android'in kaldırma onayını açar; kaldırıldığı `guard.setup`'tan anlaşılır. */
+    fun uninstall(): Boolean = runCatching {
+        @Suppress("DEPRECATION") // PackageInstaller.uninstall da aynı onayı sorar
+        activity.startActivity(Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:${BinderGuardEngine.PACKAGE}")))
+    }.isSuccess
+
     private fun installed(): PackageInfo? = try {
         ctx.packageManager.getPackageInfo(BinderGuardEngine.PACKAGE, 0)
     } catch (_: PackageManager.NameNotFoundException) {

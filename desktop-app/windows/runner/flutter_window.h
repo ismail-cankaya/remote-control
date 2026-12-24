@@ -131,8 +131,10 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
       pad_setup_result_;
 
-  // Güvenlik ağını yönetici onayıyla kurar ya da günceller (ADR-0088); sonuç çıkış kodudur.
-  void InstallNetworkGuard(
+  // Güvenlik ağını yönetici onayıyla kurar, günceller ya da kaldırır (ADR-0088, 0089).
+  // [command] rc-service komutudur ve kalıcı bir metindir; sonuç çıkış kodudur.
+  void SetUpNetworkGuard(
+      const wchar_t* command,
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
   std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
       guard_setup_result_;

@@ -22,6 +22,7 @@ const (
 	cmdApproval   command = "approval"
 
 	cmdGuardInstall command = "install-network-guard"
+	cmdGuardRemove  command = "uninstall-network-guard"
 	cmdGuardStatus  command = "network-guard-status"
 )
 
@@ -40,6 +41,8 @@ komutlar:
               oyun kolu sürücüsünün durumunu JSON olarak yazdırır
   install-network-guard
               Güvenlik ağı motorunu indirir, denetler, kurar ya da günceller (yönetici gerekir)
+  uninstall-network-guard
+              Güvenlik ağı motorunu ve kurallarını kaldırır (yönetici gerekir)
   network-guard-status
               Güvenlik ağı motorunun kurulumunu JSON olarak yazdırır
   approval password|prompt
@@ -69,6 +72,8 @@ func parseCommand(args []string) (command, error) {
 		return cmdPadStatus, nil
 	case "install-network-guard":
 		return cmdGuardInstall, nil
+	case "uninstall-network-guard":
+		return cmdGuardRemove, nil
 	case "network-guard-status":
 		return cmdGuardStatus, nil
 	case "approval":

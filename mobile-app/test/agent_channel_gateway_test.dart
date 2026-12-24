@@ -104,6 +104,8 @@ void main() {
     setup = '{"wanted":"0.8.0","installed":"0.7.0","running":false}';
     expect((await i.state())?.outdated, isTrue);
     expect(await i.install(), GuardSetupResult.untrusted);
+    handle((c) async => c.method == 'guard.uninstall');
+    expect(await i.uninstall(), isTrue);
   });
 
   test('revoke calls admin.devices.revoke', () async {

@@ -5753,4 +5753,65 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get pcAlertGuardSubtitle =>
       'Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir';
+
+  @override
+  String get guardHubHint => 'Cihazlarda seçilen siteleri kapatın';
+
+  @override
+  String get guardHubIntro =>
+      'Seçtiğiniz siteleri bu cihazda ya da eşli cihazlarda kapatır. Eklenti yalnız denetlenecek cihaza kurulur; her cihaz kendi internetini denetler.';
+
+  @override
+  String get guardHubDevices => 'Denetlenebilecek cihazlar';
+
+  @override
+  String get guardHubNoReach => 'Ulaşılamadı; yeniden denemek için dokunun';
+
+  @override
+  String get guardHubAbsent => 'Kurulu değil';
+
+  @override
+  String get guardHubNoManager => 'Kurulu; yönetici seçilmemiş';
+
+  @override
+  String get guardHubOther => 'Kuralları başka bir cihaz yönetiyor';
+
+  @override
+  String get guardHubManaged => 'Kuralları bu cihaz yönetiyor';
+
+  @override
+  String get guardHubProblem => 'Kurallar uygulanamıyor';
+
+  @override
+  String get guardHubStopped => 'Çalışmıyor; internet açık';
+
+  @override
+  String guardHubHow(String device) {
+    return '$device cihazında Uzaktan Kontrol\'ü açın, Güvenlik ağı sayfasından kurun. Uzaktan kurulamaz.';
+  }
+
+  @override
+  String get guardHubInstall => 'Bu cihaza kur';
+
+  @override
+  String get guardHubInstalled => 'Bu cihazda kurulu';
+
+  @override
+  String get guardRemove => 'Güvenlik ağını bu cihazdan kaldır';
+
+  @override
+  String get guardRemoveHint => 'Uzaktan Kontrol kurulu kalır';
+
+  @override
+  String get guardRemoveTitle => 'Güvenlik ağı kaldırılsın mı?';
+
+  @override
+  String get guardRemoveBody =>
+      'Bu cihazdaki kurallar ve yönetici silinir, bütün siteler açılır. Yönetici telefonuna haber gider.';
+
+  @override
+  String get guardRemoveYes => 'Kaldır';
+
+  @override
+  String get guardRemoveFailed => 'Güvenlik ağı kaldırılamadı';
 }

@@ -41,6 +41,23 @@ func installNetworkGuard() int {
 	return guardExitCode(err)
 }
 
+func uninstallNetworkGuard() int {
+	if !windows.GetCurrentProcessToken().IsElevated() {
+		fmt.Fprintln(os.Stderr, "Bu komut yönetici olarak çalıştırılmalı")
+		return 5
+	}
+	program, err := driversetup.GuardProgram()
+	if err == nil {
+		err = driversetup.RemoveGuard(driversetup.GuardWindows, program, driversetup.GuardVersion)
+	}
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Güvenlik ağı kaldırılamadı:", err)
+	} else {
+		fmt.Println("Güvenlik ağı kaldırıldı.")
+	}
+	return guardExitCode(err)
+}
+
 func networkGuardStatus() int {
 	exe, err := os.Executable()
 	if err != nil {

@@ -357,7 +357,7 @@ final mobileAdminGateway = adminGatewayProvider.overrideWith(
 );
 
 /// Güvenlik ağı motorunu telefona kurar (ADR-0088, `GuardInstaller.kt`).
-class ChannelGuardInstaller implements GuardInstaller {
+class ChannelGuardInstaller implements GuardInstaller, GuardRemover {
   ChannelGuardInstaller(this._ch);
   final MethodChannel _ch;
 
@@ -389,6 +389,15 @@ class ChannelGuardInstaller implements GuardInstaller {
       return GuardSetupResult.values.asNameMap()[r] ?? GuardSetupResult.failed;
     } on PlatformException {
       return GuardSetupResult.failed;
+    }
+  }
+
+  @override
+  Future<bool> uninstall() async {
+    try {
+      return await _ch.invokeMethod<bool>('guard.uninstall') ?? false;
+    } on PlatformException {
+      return false;
     }
   }
 }

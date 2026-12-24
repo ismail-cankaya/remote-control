@@ -53,7 +53,8 @@ import kotlinx.serialization.json.jsonPrimitive
  * - `agent.notificationSettings` → `{enabled, actions, calls, access}`, `agent.setNotificationSharing {enabled}`,
  *   `agent.setCallSharing {enabled}` (gelen aramalar),
  *   `agent.notificationApps` → `[{package, label, muted}]`, `agent.setNotificationMuted {package, muted}`.
- * - `guard.setup` → `{wanted, installed?, running, percent?}`, `guard.install` → sonuç adı (ADR-0088).
+ * - `guard.setup` → `{wanted, installed?, running, percent?}`, `guard.install` → sonuç adı (ADR-0088),
+ *   `guard.uninstall` → Android'in kaldırma penceresi açıldı mı (ADR-0089).
  * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
  * `netguard.changed`, `agent.statusChanged`, `agent.permissionsChanged`.
@@ -205,6 +206,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 }.toString())
             }
             "guard.install" -> scope.launch { result.success(guardInstaller.install()) }
+            "guard.uninstall" -> result.success(guardInstaller.uninstall())
             "network.metered" ->
                 result.success(ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
             "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))

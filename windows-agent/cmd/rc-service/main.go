@@ -107,6 +107,8 @@ func realMain() int {
 		return gamepadDriverStatus()
 	case cmdGuardInstall:
 		return installNetworkGuard()
+	case cmdGuardRemove:
+		return uninstallNetworkGuard()
 	case cmdGuardStatus:
 		return networkGuardStatus()
 	case cmdRun:

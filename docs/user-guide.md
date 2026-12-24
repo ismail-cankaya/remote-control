@@ -368,7 +368,7 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 **Saat değişirse** süre bozulmaz. Saat geri alınırsa sayaç aynı günde bekler ve **Bilgisayarın saati geri alınmış** yazar; saat doğruysa **Düzelt**'e basın. Telefonda **Bilgisayarın saati değişince** uyarısını açabilirsiniz.
 
 ### Güvenlik ağı
-Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayrı bir eklentidir](https://github.com/ismail-cankaya/network-guard) ve yalnız denetlenecek cihaza kurulur; kurulu değilse uygulamada görünmez. Her cihaz kendi internetini denetler, yönetici telefon kapalıyken de kurallar çalışır.
+Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayrı bir eklentidir](https://github.com/ismail-cankaya/network-guard) ve yalnız denetlenecek cihaza kurulur. **Cihazlar → Güvenlik ağı** (5.8.0) bütün cihazların durumunu tek yerde gösterir; bir cihaza dokununca sayfası açılır. Her cihaz kendi internetini denetler, yönetici telefon kapalıyken de kurallar çalışır.
 
 1. Denetlenecek cihazda uygulamanın **Ayarlar**'ında erişim sayfasından **Güvenlik ağı**'nı açıp **Kur**'a basın (5.7.4). Bilgisayarda önce geri yükleme noktası oluşturun. Dosya doğrulanmadan kurulmaz; güncellemeler de burada çıkar. Elle kurma ve kaldırma: [bilgisayar](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/windows-setup.md), [telefon](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/android-setup.md).
 2. Aynı sayfada **yönetici** olacak cihazı seçin.
@@ -388,6 +388,7 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
 - Eklenti durursa internet açık kalır. Haber almak için sayfadaki öneriyle bildirimi açın.
 - **Telefonda** aynı anda tek VPN çalışır: başka bir VPN (ör. Tailscale) açılırsa Güvenlik ağı durur, o kapanınca sürer. Elle yazılmış bir **Özel DNS** kuralları aşar; sayfada uyarı çıkar.
 - **Kur** ya da **Güncelle** indiremiyorsa ve kip **Siteler kapalı** ya da **Yalnız izinliler** ise önce kısa bir süreli izin verin.
+- **Kaldırma:** o cihazın kendi Güvenlik ağı sayfasında **Kaldır** (5.8.0). Kurallar silinir, bütün siteler açılır, Uzaktan Kontrol kurulu kalır.
 - **Telefondaki parolayı unutursanız** eklentiyi kaldırıp yeniden kurun; kurallar silinir, yöneticiye haber gider.
 
 ### Denetim günlüğü

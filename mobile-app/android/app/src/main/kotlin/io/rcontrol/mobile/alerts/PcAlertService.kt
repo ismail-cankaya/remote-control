@@ -139,7 +139,13 @@ class PcAlertService : Service() {
                 .setSmallIcon(R.drawable.ic_stat_agent)
                 .setContentTitle(title)
                 .setContentText(sub.name)
-                .setContentIntent(if (a.kind == "ask" || a.kind == "parent") openBalance(this, sub.deviceId) else openApp(this))
+                .setContentIntent(
+                    when (a.kind) {
+                        "ask", "parent" -> openBalance(this, sub.deviceId)
+                        "guard" -> openGuard(this, sub.deviceId)
+                        else -> openApp(this)
+                    },
+                )
                 .setAutoCancel(true)
                 .build(),
         )
@@ -191,6 +197,9 @@ class PcAlertService : Service() {
         const val OPEN_CHAT = "io.rcontrol.mobile.OPEN_CHAT"
         /** Dijital denge bölümünü açan Intent eylemi; veri: `rc-balance:<deviceId>`. */
         const val OPEN_BALANCE = "io.rcontrol.mobile.OPEN_BALANCE"
+        /** Güvenlik ağı bölümünü açan Intent eylemi; veri: `rc-guard:<deviceId>`. */
+        const val OPEN_GUARD = "io.rcontrol.mobile.OPEN_GUARD"
+        val OPEN_ACTIONS = setOf(OPEN_CHAT, OPEN_BALANCE, OPEN_GUARD)
         private const val CHANNEL_MESSAGES = "pc_messages"
         private const val CHANNEL_ALERTS = "pc_alerts"
         private const val CHANNEL_SERVICE = "pc_alert_service"
@@ -236,6 +245,12 @@ class PcAlertService : Service() {
         private fun openBalance(ctx: Context, deviceId: String) = PendingIntent.getActivity(
             ctx, 0,
             Intent(ctx, MainActivity::class.java).setAction(OPEN_BALANCE).setData(Uri.fromParts("rc-balance", deviceId, null)),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        private fun openGuard(ctx: Context, deviceId: String) = PendingIntent.getActivity(
+            ctx, 0,
+            Intent(ctx, MainActivity::class.java).setAction(OPEN_GUARD).setData(Uri.fromParts("rc-guard", deviceId, null)),
             PendingIntent.FLAG_IMMUTABLE,
         )
 

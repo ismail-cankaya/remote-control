@@ -15,6 +15,7 @@ import '../state/providers.dart';
 import '../state/quick_approver.dart';
 import 'error_text.dart';
 import 'settings/pc_alert_settings.dart';
+import '../widgets/settings_group.dart';
 import 'this_device/admin_gateway.dart';
 
 /// Güvenlik ağının sayfası (5.7.2, ADR-0085). Ekranlar `netguard_ui`'dedir; burada yalnız bağlantı,
@@ -80,6 +81,7 @@ class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
             ? ref.watch(guardInstallerProvider)
             : null,
       ),
+      if (widget.deviceId == null) _Remove(_controller),
     ],
   );
 }
@@ -237,6 +239,80 @@ class _Approver implements GuardApprover {
   );
 }
 
+/// Eklentiyi bu cihazdan kaldırır; kurulu değilse ya da uygulamadan kaldırılamıyorsa boş.
+class _Remove extends ConsumerStatefulWidget {
+  const _Remove(this.controller);
+  final GuardController controller;
+
+  @override
+  ConsumerState<_Remove> createState() => _RemoveState();
+}
+
+class _RemoveState extends ConsumerState<_Remove> {
+  var _busy = false;
+
+  Future<void> _run(GuardRemover r) async {
+    final l10n = RcLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l10n.guardRemoveTitle),
+        content: Text(l10n.guardRemoveBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(l10n.guardRemoveYes),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _busy = true);
+    final ok = await r.uninstall();
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.guardRemoveFailed)));
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ref.invalidate(guardSetupProvider);
+    ref.invalidate(localGuardProvider);
+    await widget.controller.refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final installer = ref.watch(guardInstallerProvider);
+    // Kurma kartı aynı sayfada: motorun durumu değişince kurulum yeniden okunur.
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        if (installer case final GuardRemover r
+            when widget.controller.status != null &&
+                widget.controller.status!.state != 'absent') {
+          final l10n = RcLocalizations.of(context);
+          return SettingsGroup(
+            children: [
+              ActionRow(
+                title: l10n.guardRemove,
+                subtitle: l10n.guardRemoveHint,
+                label: l10n.guardRemoveYes,
+                danger: true,
+                onPressed: _busy ? null : () => _run(r),
+              ),
+            ],
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
 /// Güvenlik ağı durunca haber verilmesini önerir; açıksa ya da dinlenemiyorsa boş.
 class _AlertOffer extends ConsumerWidget {
   const _AlertOffer(this.deviceId);
@@ -278,6 +354,20 @@ final localGuardProvider = FutureProvider.autoDispose<bool>((ref) async {
     return false; // 5.7 öncesi servis
   }
 }, retry: (_, _) => null);
+
+String localGuardTitle(RcLocalizations l, bool local, GuardSetup? s) =>
+    s?.outdated ?? false
+    ? l.networkGuardUpdate
+    : local || s?.installed != null
+    ? l.guardHubInstalled
+    : l.guardHubInstall;
+
+String localGuardHint(RcLocalizations l, bool local, GuardSetup? s) =>
+    s?.outdated ?? false
+    ? l.networkGuardUpdate
+    : local || s?.installed != null
+    ? l.networkGuardLocal
+    : l.networkGuardInstall;
 
 Future<void> openLocalNetworkGuard(BuildContext context) =>
     Navigator.of(context).push(

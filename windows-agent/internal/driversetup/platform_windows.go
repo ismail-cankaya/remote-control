@@ -5,6 +5,7 @@ package driversetup
 import (
 	"errors"
 	"os/exec"
+	"path/filepath"
 	"syscall"
 	"time"
 	"unsafe"
@@ -66,6 +67,12 @@ func (Windows) UsbipVersion() string { return uninstallVersion(usbipUninstallKey
 
 // GuardVersion kurulu Güvenlik ağı motorunun sürümüdür; kurulu değilse boş.
 func GuardVersion() string { return uninstallVersion(guardUninstallKey) }
+
+// GuardProgram motorun kurulu programıdır. Yol kayıttan okunmaz: Program Files'a yalnız yönetici yazar.
+func GuardProgram() (string, error) {
+	d, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
+	return filepath.Join(d, "Network Guard", guardExe), err
+}
 
 func uninstallVersion(key string) string {
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, key, registry.QUERY_VALUE)

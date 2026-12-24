@@ -28,6 +28,9 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
     /** Ek süre bildiriminden istenen bilgisayar. */
     private var balance: String? = null
 
+    /** Güvenlik ağı bildiriminden istenen cihaz. */
+    private var guard: String? = null
+
     fun register(messenger: BinaryMessenger) {
         methods = MethodChannel(messenger, "rc/pcAlerts").also { it.setMethodCallHandler(this) }
     }
@@ -38,18 +41,25 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
         work.shutdown()
     }
 
-    /** Etkinlik bu Intent ile açıldı; mesaj ya da ek süre bildiriminden değilse bir şey yapmaz. */
+    /** Etkinlik bu Intent ile açıldı; bir bildirimden değilse bir şey yapmaz. */
     fun opened(intent: Intent) {
-        if (intent.action != PcAlertService.OPEN_CHAT && intent.action != PcAlertService.OPEN_BALANCE) return
+        if (intent.action !in PcAlertService.OPEN_ACTIONS) return
         // "Son uygulamalar"dan dönüş eski Intent'i yineler.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val id = intent.data?.schemeSpecificPart ?: return
-        if (intent.action == PcAlertService.OPEN_CHAT) {
-            chat = id
-            methods?.invokeMethod("chat", null)
-        } else {
-            balance = id
-            methods?.invokeMethod("balance", null)
+        when (intent.action) {
+            PcAlertService.OPEN_CHAT -> {
+                chat = id
+                methods?.invokeMethod("chat", null)
+            }
+            PcAlertService.OPEN_BALANCE -> {
+                balance = id
+                methods?.invokeMethod("balance", null)
+            }
+            else -> {
+                guard = id
+                methods?.invokeMethod("guard", null)
+            }
         }
     }
 
@@ -86,6 +96,10 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
             "takeBalance" -> {
                 result.success(balance)
                 balance = null
+            }
+            "takeGuard" -> {
+                result.success(guard)
+                guard = null
             }
             "ask" -> if (notificationsAllowed()) {
                 result.success(true)

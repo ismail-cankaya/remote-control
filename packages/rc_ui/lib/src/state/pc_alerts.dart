@@ -42,10 +42,11 @@ abstract interface class PcAlerts {
 
   /// Mesaj bildirimine dokununca bilgisayarın kimliğiyle çağrılır; dinlemeden önceki açılış da
   /// bildirilir.
-  /// [onOpenBalance]: ek süre bildirimine dokunuldu.
+  /// [onOpenBalance]: ek süre, [onOpenGuard]: Güvenlik ağı bildirimine dokunuldu.
   void listen(
     void Function(String deviceId) onOpenChat,
     void Function(String deviceId) onOpenBalance,
+    void Function(String deviceId) onOpenGuard,
   );
 }
 
@@ -99,6 +100,7 @@ class ChannelPcAlerts implements PcAlerts {
   void listen(
     void Function(String deviceId) onOpenChat,
     void Function(String deviceId) onOpenBalance,
+    void Function(String deviceId) onOpenGuard,
   ) {
     Future<void> take(String method, void Function(String) open) async {
       final id = await _m.invokeMethod<String>(method);
@@ -107,12 +109,15 @@ class ChannelPcAlerts implements PcAlerts {
 
     Future<void> chat() => take('takeChat', onOpenChat);
     Future<void> balance() => take('takeBalance', onOpenBalance);
+    Future<void> guard() => take('takeGuard', onOpenGuard);
     _m.setMethodCallHandler((c) async {
       if (c.method == 'chat') await chat();
       if (c.method == 'balance') await balance();
+      if (c.method == 'guard') await guard();
     });
     unawaited(chat().catchError((Object _) {}));
     unawaited(balance().catchError((Object _) {}));
+    unawaited(guard().catchError((Object _) {}));
   }
 }
 

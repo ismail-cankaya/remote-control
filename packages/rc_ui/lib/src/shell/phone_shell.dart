@@ -60,7 +60,11 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
     };
     container
         .read(pcAlertsProvider)
-        ?.listen(open(DeviceSection.messages), open(DeviceSection.balance));
+        ?.listen(
+          open(DeviceSection.messages),
+          open(DeviceSection.balance),
+          open(DeviceSection.networkGuard),
+        );
     container.read(homeShortcutsProvider)?.listen((open) {
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);

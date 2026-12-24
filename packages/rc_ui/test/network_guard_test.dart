@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/screens/guard_hub.dart';
+import 'package:rc_ui/src/screens/network_guard.dart';
 import 'package:rc_ui/src/screens/settings/pc_alert_settings.dart';
 
 import 'fake_admin.dart';
@@ -25,7 +27,7 @@ class _Alerts implements PcAlerts {
   dynamic noSuchMethod(Invocation i) => null;
 }
 
-class _Installer implements GuardInstaller {
+class _Installer implements GuardInstaller, GuardRemover {
   GuardSetup now = const GuardSetup(wanted: '0.8.0', windows: true);
   late GuardAdmin admin;
   @override
@@ -36,6 +38,22 @@ class _Installer implements GuardInstaller {
     admin.netguard.state = 'ready';
     return GuardSetupResult.done;
   }
+
+  bool removes = true;
+  @override
+  Future<bool> uninstall() async {
+    if (!removes) return false;
+    now = const GuardSetup(wanted: '0.8.0', windows: true);
+    admin.netguard.state = 'absent';
+    return true;
+  }
+}
+
+class _PerDevice extends FakeGateway {
+  _PerDevice(this.by);
+  final Map<String, FakeAgentSession> by;
+  @override
+  Future<AgentSession> open(PairedAgent a) async => by[a.deviceId]!;
 }
 
 /// Güvenlik ağı sayfasının uygulamayla bağı; ekranların kendi testleri network-guard'dadır.
@@ -293,5 +311,94 @@ void main() {
     await settle(t);
     expect(find.textContaining('Kurulu değil'), findsNothing);
     expect(find.textContaining('Kuralları hangi cihazın'), findsOneWidget);
+  });
+
+  testWidgets('eklenti bu cihazdan kaldırılır', (t) async {
+    tall(t);
+    final admin = GuardAdmin();
+    final installer = _Installer()
+      ..admin = admin
+      ..now = const GuardSetup(wanted: '0.8.0', installed: '0.8.0')
+      ..removes = false;
+    await t.pumpWidget(
+      app(
+        const Scaffold(
+          body: SingleChildScrollView(
+            child: NetworkGuardSection(deviceId: null),
+          ),
+        ),
+        admin: admin,
+        guardInstaller: installer,
+      ),
+    );
+    await settle(t);
+    Future<void> remove() async {
+      await t.tap(find.text('Kaldır'));
+      await settle(t);
+      await t.tap(find.text('Kaldır').last);
+      await settle(t);
+    }
+
+    await remove();
+    expect(find.text('Güvenlik ağı kaldırılamadı'), findsOneWidget);
+    installer.removes = true;
+    await remove();
+    expect(find.text('Güvenlik ağını bu cihazdan kaldır'), findsNothing);
+  });
+
+  test('kısa durum', () {
+    Map<String, Object?> ready(Map<String, Object?> m) => {
+      'state': 'ready',
+      'status': m,
+    };
+    const ok = {'active': true};
+    for (final (s, want) in [
+      ({'state': 'absent'}, GuardGlance.absent),
+      ({'state': 'stopped'}, GuardGlance.stopped),
+      ({'state': 'yeni'}, GuardGlance.stopped),
+      ({'state': 'update'}, GuardGlance.update),
+      (ready({'hasManager': false, 'health': ok}), GuardGlance.noManager),
+      (ready({'hasManager': true, 'health': ok}), GuardGlance.other),
+      (
+        ready({'hasManager': true, 'health': ok, 'role': 'backup'}),
+        GuardGlance.managed,
+      ),
+      (
+        ready({
+          'hasManager': true,
+          'health': {'active': false},
+        }),
+        GuardGlance.problem,
+      ),
+    ]) {
+      expect(guardGlance(s), want, reason: '$s');
+    }
+  });
+
+  testWidgets('Cihazlar sayfasından hepsi tek yerde; dokununca cihaz açılır', (
+    t,
+  ) async {
+    tall(t);
+    await t.pumpWidget(
+      app(
+        const PhoneShell(thisDevice: SizedBox(), settings: SizedBox()),
+        store: FakeStore([a, agent('pc-2', name: 'Oda')]),
+        gateway: _PerDevice({
+          'pc-1': FakeAgentSession(capabilities: caps(extra: {Cap.netguard})),
+          'pc-2': FakeAgentSession(capabilities: caps()),
+        }),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Güvenlik ağı'));
+    await settle(t);
+    expect(find.text('Kuralları bu cihaz yönetiyor'), findsOneWidget);
+    expect(find.text('Kurulu değil'), findsOneWidget);
+    await t.tap(find.text('Kurulu değil'));
+    await settle(t);
+    expect(find.textContaining('Uzaktan kurulamaz'), findsOneWidget);
+    await t.tap(find.text('Kuralları bu cihaz yönetiyor'));
+    await settle(t);
+    expect(find.byType(NetworkGuardSection), findsOneWidget);
   });
 }

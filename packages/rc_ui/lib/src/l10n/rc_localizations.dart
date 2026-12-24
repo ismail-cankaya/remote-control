@@ -10068,6 +10068,120 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir'**
   String get pcAlertGuardSubtitle;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazlarda seçilen siteleri kapatın'**
+  String get guardHubHint;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğiniz siteleri bu cihazda ya da eşli cihazlarda kapatır. Eklenti yalnız denetlenecek cihaza kurulur; her cihaz kendi internetini denetler.'**
+  String get guardHubIntro;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetlenebilecek cihazlar'**
+  String get guardHubDevices;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ulaşılamadı; yeniden denemek için dokunun'**
+  String get guardHubNoReach;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulu değil'**
+  String get guardHubAbsent;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulu; yönetici seçilmemiş'**
+  String get guardHubNoManager;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuralları başka bir cihaz yönetiyor'**
+  String get guardHubOther;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuralları bu cihaz yönetiyor'**
+  String get guardHubManaged;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar uygulanamıyor'**
+  String get guardHubProblem;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çalışmıyor; internet açık'**
+  String get guardHubStopped;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} cihazında Uzaktan Kontrol\'ü açın, Güvenlik ağı sayfasından kurun. Uzaktan kurulamaz.'**
+  String guardHubHow(String device);
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaza kur'**
+  String get guardHubInstall;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda kurulu'**
+  String get guardHubInstalled;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ağını bu cihazdan kaldır'**
+  String get guardRemove;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaktan Kontrol kurulu kalır'**
+  String get guardRemoveHint;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ağı kaldırılsın mı?'**
+  String get guardRemoveTitle;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazdaki kurallar ve yönetici silinir, bütün siteler açılır. Yönetici telefonuna haber gider.'**
+  String get guardRemoveBody;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaldır'**
+  String get guardRemoveYes;
+
+  /// Güvenlik ağı sayfası (5.8.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ağı kaldırılamadı'**
+  String get guardRemoveFailed;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -20,6 +20,7 @@ import 'balance/all_computers.dart';
 import 'bluetooth_input_page.dart';
 import 'device/input_tabs.dart';
 import 'device/remote_input_page.dart';
+import 'guard_hub.dart';
 
 /// Eşleşmiş cihazlar (tür, ağ durumu, kısayollar) ve ağda bulunan, henüz eşleşmemiş ajanlar.
 class DevicesScreen extends ConsumerWidget {
@@ -86,19 +87,26 @@ class DevicesScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
-              if (balanceComputers(paired).length > 1) ...[
+              if (paired.isNotEmpty) ...[
                 const SizedBox(height: 28),
                 SettingsGroup(
                   children: [
-                    NavRow(
-                      icon: Icons.child_care,
-                      title: l10n.allBalanceTitle,
-                      subtitle: l10n.allBalanceHint,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const AllComputersPage(),
+                    if (balanceComputers(paired).length > 1)
+                      NavRow(
+                        icon: Icons.child_care,
+                        title: l10n.allBalanceTitle,
+                        subtitle: l10n.allBalanceHint,
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AllComputersPage(),
+                          ),
                         ),
                       ),
+                    NavRow(
+                      icon: Icons.shield_outlined,
+                      title: l10n.sectionNetworkGuard,
+                      subtitle: l10n.guardHubHint,
+                      onTap: () => openGuardHub(context),
                     ),
                   ],
                 ),

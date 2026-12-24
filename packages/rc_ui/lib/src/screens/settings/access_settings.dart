@@ -67,11 +67,7 @@ class _NetworkGuard extends ConsumerWidget {
         NavRow(
           icon: Icons.shield_outlined,
           title: l10n.sectionNetworkGuard,
-          subtitle: setup?.outdated ?? false
-              ? l10n.networkGuardUpdate
-              : installed || setup?.installed != null
-              ? l10n.networkGuardLocal
-              : l10n.networkGuardInstall,
+          subtitle: localGuardHint(l10n, installed, setup),
           onTap: () async {
             await openLocalNetworkGuard(context);
             if (!context.mounted) return;

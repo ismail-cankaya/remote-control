@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 /// `windows/runner/flutter_window.cpp` ile konuşan [DesktopShell].
-class WindowsDesktopShell implements DesktopShell, GuardInstaller {
+class WindowsDesktopShell implements DesktopShell, GuardInstaller, GuardRemover {
   WindowsDesktopShell() {
     _channel.setMethodCallHandler(_onCall);
   }
@@ -191,6 +191,17 @@ class WindowsDesktopShell implements DesktopShell, GuardInstaller {
       return GuardSetupResult.failed;
     } on MissingPluginException {
       return GuardSetupResult.failed;
+    }
+  }
+
+  @override
+  Future<bool> uninstall() async {
+    try {
+      return await _channel.invokeMethod<int>('uninstallNetworkGuard') == 0;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
     }
   }
 

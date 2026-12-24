@@ -1,0 +1,24 @@
+# 5.8 – 5.12 sürümleri
+
+İsmail 2026-12-24'te listedeki beş işin sırayla yapılmasını istedi ("Öncelikle güvenlik ağı ile remote control kısmını birleştir … Ardından ise yukarıdaki planların hepsini yap. Tek seferde tüm işler bitsin ben yokum"). Geliştirme bulutta yapılır; ara kararlar ADR'dedir.
+
+## Çalışma kuralları
+- Her sürüm kendi `feature/<sürüm>-<ad>` dalında, bir öncekinin üstünde. İlk dal `fix/5.7.6-security-hardening` üstünden açıldı. `release/5`, `test` ve `main`'e alma kullanıcının onayını bekler.
+- Bulutta denenemeyen her şey "Elle denenecekler"e yazılır.
+
+## Sürümler
+
+| Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
+|---|---|---|---|---|---|
+| 5.8.0 | Güvenlik ağı tek girişten: durum, kurma, kaldırma | `feature/5.8.0-network-guard-integration` | 109 | 0089 | 👀 |
+
+## 5.8.0 — Güvenlik ağı uygulamanın parçası
+
+- [x] **1.** Cihazlar sayfasında **Güvenlik ağı**: eşli cihazların kısa durumu, bu cihazın kurulumu
+- [x] **2.** Uygulamadan kaldırma: `rc-service uninstall-network-guard`, Android'in kaldırma onayı
+- [x] **3.** Bildirime dokununca o cihazın Güvenlik ağı bölümü
+
+### Elle denenecekler
+- [ ] Windows'ta **Kaldır**: yönetici onayı, sitelerin açılması, telefona "kaldırıldı" bildirimi
+- [ ] Telefonda **Kaldır**: Android'in onayı; vazgeçince eklentinin kalması
+- [ ] "Durdu" bildirimine dokununca doğru cihazın sayfası; uygulama kapalıyken de

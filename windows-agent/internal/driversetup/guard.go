@@ -78,6 +78,26 @@ func (g *GuardInstaller) Install(ctx context.Context) (err error) {
 	return nil
 }
 
+// RemoveGuard motoru kendi `uninstall` komutuyla kaldırır; kurulu değilse bir şey yapmaz.
+func RemoveGuard(os Platform, program string, installed func() string) error {
+	release, ok := os.Lock()
+	if !ok {
+		return fail(ReasonBusy, "kurulum sürüyor")
+	}
+	defer release()
+	if installed() == "" {
+		return nil
+	}
+	code, err := os.Run(program, "uninstall")
+	if err != nil {
+		return fail(ReasonInstaller, "başlatılamadı: %w", err)
+	}
+	if code != 0 || installed() != "" {
+		return fail(ReasonInstaller, "kaldırma bitmedi, çıkış kodu %d", code)
+	}
+	return nil
+}
+
 // GuardStatus, `rc-service network-guard-status` çıktısıdır.
 type GuardStatus struct {
 	Installed string `json:"installed"` // sürüm; kurulu değilse boş
