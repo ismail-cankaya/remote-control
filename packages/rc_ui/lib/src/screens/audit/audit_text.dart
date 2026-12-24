@@ -55,6 +55,10 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'balance.answer' => l10n.auditBalanceAnswer,
   'balance.reached' => l10n.auditBalanceReached,
   'balance.clock' => l10n.auditBalanceClock,
+  'balance.share' => l10n.auditBalanceShare,
+  'balance.password' => l10n.auditBalancePassword,
+  'balance.unlock' => l10n.auditBalanceUnlock,
+  'balance.shadeClosed' => l10n.auditBalanceShadeClosed,
   _ => action,
 };
 
@@ -79,6 +83,8 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       'revoked' => l10n.auditWhyRevoked,
       'user_changed' => l10n.auditWhyUserChanged,
       'account' => l10n.auditByAccount,
+      'parent' => l10n.auditByParent,
+      'blank_password' => l10n.auditWhyBlank,
       'account_required' => l10n.auditWhyAccount,
       'not_admin' => l10n.auditWhyNotAdmin,
       'limited' => l10n.auditWhyLimited,

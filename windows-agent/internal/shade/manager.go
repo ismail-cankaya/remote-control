@@ -5,10 +5,13 @@ package shade
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"sync"
 	"time"
 )
+
+var errNotRunning = errors.New("shade: karartma süreci çalışmıyor")
 
 // IdleStop: işi biten süreç bu kadar sonra kapanır.
 const IdleStop = time.Minute
@@ -37,16 +40,18 @@ type Manager struct {
 
 	mu    sync.Mutex
 	procs map[uint32]*proc
+	lost  map[uint32]bool
 }
 
 type proc struct {
 	*Launched
-	stop *time.Timer
+	stop  *time.Timer
+	shown bool // ekran bu süreçle karartıldı
 }
 
 // New bir yönetici kurar.
 func New(launch Launch, log *slog.Logger) *Manager {
-	return &Manager{launch: launch, log: log, idle: IdleStop, procs: map[uint32]*proc{}}
+	return &Manager{launch: launch, log: log, idle: IdleStop, procs: map[uint32]*proc{}, lost: map[uint32]bool{}}
 }
 
 // Call isteği oturumun sürecine iletir; süreç yoksa ya da kapandıysa bir kez başlatır.
@@ -69,8 +74,17 @@ func (m *Manager) Call(ctx context.Context, session uint32, method string, param
 		}
 		res, err := p.Conn.Call(ctx, method, params)
 		if err == nil {
+			switch method {
+			case "shade.show":
+				p.shown = true
+			case "shade.hide":
+				p.shown = false
+			}
 			p.stop = time.AfterFunc(m.idle, func() { m.end(session, p) })
 			return res, nil
+		}
+		if p.shown && ended(p.Conn) {
+			m.lost[session] = true
 		}
 		m.drop(session, p)
 		if fresh || try > 0 || ctx.Err() != nil {
@@ -78,6 +92,36 @@ func (m *Manager) Call(ctx context.Context, session uint32, method string, param
 		}
 		m.log.Warn("karartma süreci yanıt vermedi; yeniden başlatılıyor", "err", err)
 	}
+}
+
+func ended(c Conn) bool {
+	select {
+	case <-c.Done():
+		return true
+	default:
+		return false
+	}
+}
+
+// Lost: ekran karartılmışken süreç dışarıdan kapandı mı (Görev Yöneticisi). Bir kez true döner.
+func (m *Manager) Lost(session uint32) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	l := m.lost[session]
+	delete(m.lost, session)
+	return l
+}
+
+// Wait karartma ekranında bir şey yazılmasını bekler. Süreç başlatmaz ve öteki istekleri
+// bekletmez; hata olursa süreci Call yeniler.
+func (m *Manager) Wait(ctx context.Context, session uint32, params any) (json.RawMessage, error) {
+	m.mu.Lock()
+	p := m.procs[session]
+	m.mu.Unlock()
+	if p == nil {
+		return nil, errNotRunning
+	}
+	return p.Conn.Call(ctx, "shade.wait", params)
 }
 
 // Hide karartmayı kaldırır; süreç yoksa yapacak iş de yoktur.

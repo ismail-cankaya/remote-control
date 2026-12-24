@@ -19,7 +19,10 @@ type fakeShade struct {
 }
 
 func (f *fakeShade) Show(v ShadeView) (bool, error) { f.view = &v; return true, f.err }
-func (f *fakeShade) Hide()                          { f.view = nil }
+func (f *fakeShade) Wait(_ context.Context, r ShadeReply) ShadeInput {
+	return ShadeInput{Password: r.State}
+}
+func (f *fakeShade) Hide() { f.view = nil }
 func (f *fakeShade) Front() (FrontApp, bool) {
 	return FrontApp{Keys: []string{"exe:a.exe"}, Name: "A"}, !f.nofree
 }
@@ -39,6 +42,12 @@ func TestShadeHandler(t *testing.T) {
 	}
 	if _, err := call("shade.show", `{}`); err == nil || err.Code != protocol.CodeInvalidParams {
 		t.Error(err)
+	}
+	if r, _ := call("shade.wait", `{"state":"wrong","left":2}`); r.(ShadeInput).Password != "wrong" {
+		t.Error("bekleyiş", r)
+	}
+	if s := (ShadeView{Password: "windows", Account: `PC\ismail`}).ask(); s != "ismail hesabının Windows şifresi" {
+		t.Errorf("parola yazısı %q", s)
 	}
 	if _, err := call("shade.hide", `{}`); err != nil || f.view != nil {
 		t.Error("kapanmadı")

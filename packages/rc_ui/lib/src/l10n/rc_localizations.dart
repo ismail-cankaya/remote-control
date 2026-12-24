@@ -8184,6 +8184,306 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yönetici Modu açık'**
   String get adminModeIsOn;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak hesap'**
+  String get balanceShared;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesabı çocuklar da kullanıyor. Süre dolunca ekran kararır, parolayla açılır'**
+  String get balanceSharedHint;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre dolunca ekran kararır, ebeveyn parolasıyla açılır'**
+  String get balanceSharedParent;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre dolunca ekran kararır, {account} hesabının Windows parolasıyla açılır'**
+  String balanceSharedAccount(String account);
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: ortak hesap'**
+  String balanceShareTitle(String name);
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre dolunca bütün ekranlar kararır ve parola sorulur. Parolayı yazınca ne kadar açık kalacağını seçersiniz. Parolayı bildiğinizden emin olmak için bir kez girin; saklanmaz.'**
+  String get balanceShareBody;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get balanceShareTurnOn;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce ortak hesap yapın'**
+  String get balanceShareFirst;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} bu bilgisayarın tek yönetici hesabı. Sınır dolunca kilidi açacak başka hesap olmadığından sınır konamıyor.\n\nHesabı ortak yaparsanız süre dolunca ekran kararır ve parola sorar. Parolayı siz yazar, devam edersiniz.'**
+  String balanceShareFirstBody(String name);
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak hesap yap'**
+  String get balanceShareMake;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn kullanıyor, süre sayılmıyor'**
+  String get balanceNowParent;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası'**
+  String get balanceParentTitle;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası yok'**
+  String get balanceParentNone;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Koyarsanız kararan ekran Windows parolası yerine bu parolayla açılır'**
+  String get balanceParentNoneHint;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararan ekranı {account} hesabının Windows parolası açar. Ayrı bir parola koyabilirsiniz'**
+  String balanceParentNoneAccount(String account);
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası açık'**
+  String get balanceParentIsSet;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararan ekranı yalnız bu parola açar'**
+  String get balanceParentIsSetHint;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Koy'**
+  String get balanceParentSet;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolasını kaldır'**
+  String get balanceParentRemove;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı yeniden Windows parolası açar'**
+  String get balanceParentRemoveHint;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Unutulursa yalnız telefondan sıfırlansın'**
+  String get balanceParentRemote;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez. Telefonu da kaybederseniz parola sıfırlanamaz.'**
+  String get balanceParentRemoteHint;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırlamayı telefonla sınırla'**
+  String get balanceParentRemoteOn;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardan sıfırlamaya izin ver'**
+  String get balanceParentRemoteOff;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası koy'**
+  String get balanceParentSetTitle;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolasını değiştir'**
+  String get balanceParentChangeTitle;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anki ebeveyn parolası'**
+  String get balanceParentCurrent;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni ebeveyn parolası'**
+  String get balanceParentNew;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni parola, yeniden'**
+  String get balanceParentRepeat;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'En az 4 karakter yazın'**
+  String get balanceParentShort;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'İki parola aynı değil'**
+  String get balanceParentDiffer;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parolayı unuttum'**
+  String get balanceParentForgot;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir Windows yönetici hesabıyla sıfırlanır. Eşleşmiş telefonlara haber verilir.'**
+  String get balanceParentForgotBody;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Unuttuysanız eşleşmiş telefondan sıfırlayın.'**
+  String get balanceParentForgotRemote;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.'**
+  String get balanceParentProof;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.'**
+  String get elevationParentBody;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası'**
+  String get elevationParentLabel;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows hesabıyla aç'**
+  String get elevationUseAccount;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolasıyla aç'**
+  String get elevationUseParent;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Windows hesabının parolası yok. Windows\'ta parola koyun ya da ebeveyn parolası kullanın.'**
+  String get elevationBlank;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası sıfırlanınca'**
+  String get pcAlertParent;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararan ekran kapatılırsa da haber verilir'**
+  String get pcAlertParentSubtitle;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak hesap ayarı değiştirildi'**
+  String get auditBalanceShare;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası ayarı'**
+  String get auditBalancePassword;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararan ekranda parola girildi'**
+  String get auditBalanceUnlock;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kararan ekran kapatıldı'**
+  String get auditBalanceShadeClosed;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolası'**
+  String get auditByParent;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows hesabının parolası yok'**
+  String get auditWhyBlank;
+
+  /// Ortak hesap ve ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk bu hesaptayken Windows yöneticisi sayılır ve sayacı durdurabilir. En sağlamı ona ayrı bir standart hesap açmaktır.'**
+  String get balanceSharedAdminWarning;
+
+  /// Ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.'**
+  String get balanceParentNoPhone;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

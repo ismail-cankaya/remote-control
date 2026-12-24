@@ -104,7 +104,9 @@ func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 		switch method {
 		case "balance.activity":
 			r := map[string]any{"idleSeconds": int(ops.Idle() / time.Second), "sound": ops.Sound()}
-			if a, ok := ops.Front(); ok {
+			if a, ok := ops.Front(); ok && a.Shade {
+				r["shade"] = true
+			} else if ok {
 				r["app"] = a
 			}
 			if id := ops.Asked(); id != 0 {

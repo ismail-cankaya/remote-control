@@ -19,8 +19,8 @@ const eventBalance = "balance.changed"
 
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
-		p.Add(authz.Paired, "balance.get", "balance.apps")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt")
+		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -37,6 +37,9 @@ type BalanceService interface {
 	Align(sid string) error
 	Ask(sid string, rule int64) error
 	Answer(sid string, rule, ask int64, minutes int) error
+	Share(key, sid string, on bool, account, password string) error
+	SetParent(key string, c balance.ParentChange) (reset bool, err error)
+	Parent() balance.ParentState
 }
 
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
@@ -44,6 +47,7 @@ type ClockAlerts interface {
 	ClockChanged(forward bool)
 	SetAsk(id int64, account, app string)
 	ClearAsk(id int64)
+	ParentAlert(what, account string)
 }
 
 type balanceParams struct {
@@ -58,6 +62,67 @@ type balanceParams struct {
 	OffDays *[]int       `json:"offDays"`
 	Windows []hourWindow `json:"windows"`
 	Exempt  *bool        `json:"exempt"`
+	Shared  *bool        `json:"shared"`
+	// Account ve Password balance.share'in kanıtıdır.
+	Account  string `json:"account"`
+	Password string `json:"password"`
+}
+
+// parentParams, balance.password isteğidir. Password yeni ebeveyn parolasıdır ("" kaldırır);
+// Current bugünkü, WindowsPassword Account hesabınınki.
+type parentParams struct {
+	Password        *string `json:"password"`
+	Current         string  `json:"current"`
+	Account         string  `json:"account"`
+	WindowsPassword string  `json:"windowsPassword"`
+	ResetRemote     *bool   `json:"resetRemote"`
+}
+
+// setParent ebeveyn parolasını değiştirir. Her deneme günlüğe yazılır; parolalar yazılmaz.
+func (s *ControlServer) setParent(by authz.Subject, msg protocol.Message) *rpcError {
+	var p parentParams
+	if err := decodeParams(msg.Params, &p); err != nil {
+		return err
+	}
+	if p.Password != nil && len(*p.Password) > maxPassword || len(p.Current) > maxPassword || len(p.WindowsPassword) > maxPassword || len(p.Account) > maxAccount {
+		return newErr(protocol.CodeInvalidParams, "parola ya da hesap çok uzun")
+	}
+	m := s.d.Authz
+	if m == nil || m.Audit() == nil {
+		return elevationErr(authz.ErrAuditUnavailable)
+	}
+	was := s.d.Balance.Parent().Set
+	reset, err := s.d.Balance.SetParent(by.Key(), balance.ParentChange{New: p.Password, Current: p.Current,
+		Account: strings.TrimSpace(p.Account), Password: p.WindowsPassword, ResetRemote: p.ResetRemote,
+		Remote: !by.Local, Admin: m.Active(by.ID)})
+	var what []string
+	switch {
+	case p.Password == nil:
+	case *p.Password == "":
+		what = append(what, "ebeveyn parolası kaldırıldı")
+	case reset:
+		what = append(what, "ebeveyn parolası sıfırlandı")
+	case was:
+		what = append(what, "ebeveyn parolası değişti")
+	default:
+		what = append(what, "ebeveyn parolası kondu")
+	}
+	if p.ResetRemote != nil {
+		if *p.ResetRemote {
+			what = append(what, "sıfırlama yalnız telefondan")
+		} else {
+			what = append(what, "sıfırlama bilgisayardan da")
+		}
+	}
+	if err != nil {
+		m.Record(by, msg.Method, audit.ResultDenied, "")
+		return s.balanceErr(msg.Method, err)
+	}
+	m.Record(by, msg.Method, audit.ResultAllowed, strings.Join(what, ", "))
+	if reset && s.d.ClockAlerts != nil {
+		s.d.ClockAlerts.ParentAlert("reset", "")
+	}
+	return nil
 }
 
 // hourWindow bir kullanım saatidir; days 1 (pazartesi) – 7, saatler "HH:MM".
@@ -137,6 +202,11 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 				s += fmt.Sprintf(", uygulanmayan gün %.20s", strings.Trim(strings.ReplaceAll(fmt.Sprint(*p.OffDays), " ", "-"), "[]"))
 			}
 			return s
+		case "balance.share":
+			if p.Shared != nil && !*p.Shared {
+				return who + ": ortak hesap değil"
+			}
+			return who + ": ortak hesap"
 		case "balance.answer":
 			if p.Minutes == 0 {
 				return who + ": ek süre reddedildi"
@@ -224,6 +294,18 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			return nil, newErr(protocol.CodeInvalidParams, "exempt gerekli")
 		}
 		err = b.SetExempt(context.Background(), p.SID, p.App, *p.Exempt)
+	case "balance.share":
+		if p.Shared == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "shared gerekli")
+		}
+		if len(p.Password) > maxPassword || len(p.Account) > maxAccount {
+			return nil, newErr(protocol.CodeInvalidParams, "parola ya da hesap çok uzun")
+		}
+		err = b.Share(by.Key(), p.SID, *p.Shared, strings.TrimSpace(p.Account), p.Password)
+	case "balance.password":
+		if e := s.setParent(by, msg); e != nil {
+			return nil, e
+		}
 	case "balance.remove":
 		err = b.Remove(p.SID, p.ID)
 	case "balance.skip":
@@ -240,37 +322,54 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	default:
 		return nil, unknownMethod(msg.Method)
 	}
-	switch {
-	case errors.Is(err, balance.ErrInvalid) && msg.Method == "balance.answer":
-		return nil, newErr(protocol.CodeInvalidParams, "minutes 0, 15, 30 ya da 60 olmalı")
-	case errors.Is(err, balance.ErrInvalid) && msg.Method == "balance.hours":
-		return nil, newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
-	case errors.Is(err, balance.ErrWeakApp):
-		return nil, unavailableReason("Bu uygulama yalnız dosya adından tanınıyor; istisna yapılamaz", "weak_app")
-	case errors.Is(err, balance.ErrAnswered):
-		return nil, conflictReason("İstek yanıtlanmış ya da günü geçmiş", "answered")
-	case errors.Is(err, balance.ErrTooSoon):
-		return nil, conflictReason("Yeniden istemek için birkaç dakika bekleyin", "too_soon")
-	case errors.Is(err, balance.ErrInvalid):
-		return nil, newErr(protocol.CodeInvalidParams, "minutes 1-1440, action warn, lock, dim ya da sleep olmalı")
-	case errors.Is(err, balance.ErrUnknown):
-		return nil, newErr(protocol.CodeInvalidParams, "hesap ya da sınır bulunamadı")
-	case errors.Is(err, balance.ErrNoApp):
-		return nil, unavailableReason("Uygulama bulunamadı; bilgisayarda oturum açıkken yeniden deneyin", "no_app")
-	case errors.Is(err, balance.ErrTooMany):
-		return nil, newErr(protocol.CodeConflict, "Bir hesaba en çok 50 sınır konabilir")
-	case errors.Is(err, balance.ErrNoOtherAdmin):
-		return nil, unavailableReason("Bilgisayarda sınırsız başka bir yönetici hesabı olmalı", "no_other_admin")
-	case err != nil:
-		s.d.Log.Error("süre sınırı işlemi yapılamadı", "method", msg.Method, "err", err)
-		return nil, newErr(protocol.CodeInternal, "Süre sınırı işlemi yapılamadı")
+	if err != nil {
+		return nil, s.balanceErr(msg.Method, err)
 	}
 	list, err := b.State()
 	if err != nil {
 		s.d.Log.Error("kullanım okunamadı", "err", err)
 		return nil, newErr(protocol.CodeInternal, "Kullanım okunamadı")
 	}
-	return balanceJSON(list), nil
+	return balanceJSON(list, b.Parent()), nil
+}
+
+// balanceErr sayacın hatalarını protokole eşler.
+func (s *ControlServer) balanceErr(method string, err error) *rpcError {
+	if e := elevationErr(err); e != nil {
+		return e
+	}
+	switch {
+	case errors.Is(err, balance.ErrSharedAction):
+		return conflictReason("Ortak hesapta süre dolunca yalnız uyarılır ya da ekran karartılır", "shared_action")
+	case errors.Is(err, balance.ErrResetRemote):
+		return unavailableReason("Ebeveyn parolası yalnız eşleşmiş telefondan sıfırlanabilir", "reset_remote")
+	case errors.Is(err, balance.ErrNoPhone):
+		return unavailableReason("Önce bir telefon eşleştirin", "no_phone")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.password":
+		return newErr(protocol.CodeInvalidParams, "password 4-128 karakter olmalı")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.answer":
+		return newErr(protocol.CodeInvalidParams, "minutes 0, 15, 30 ya da 60 olmalı")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.hours":
+		return newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
+	case errors.Is(err, balance.ErrWeakApp):
+		return unavailableReason("Bu uygulama yalnız dosya adından tanınıyor; istisna yapılamaz", "weak_app")
+	case errors.Is(err, balance.ErrAnswered):
+		return conflictReason("İstek yanıtlanmış ya da günü geçmiş", "answered")
+	case errors.Is(err, balance.ErrTooSoon):
+		return conflictReason("Yeniden istemek için birkaç dakika bekleyin", "too_soon")
+	case errors.Is(err, balance.ErrInvalid):
+		return newErr(protocol.CodeInvalidParams, "minutes 1-1440, action warn, lock, dim ya da sleep olmalı")
+	case errors.Is(err, balance.ErrUnknown):
+		return newErr(protocol.CodeInvalidParams, "hesap ya da sınır bulunamadı")
+	case errors.Is(err, balance.ErrNoApp):
+		return unavailableReason("Uygulama bulunamadı; bilgisayarda oturum açıkken yeniden deneyin", "no_app")
+	case errors.Is(err, balance.ErrTooMany):
+		return newErr(protocol.CodeConflict, "Bir hesaba en çok 50 sınır konabilir")
+	case errors.Is(err, balance.ErrNoOtherAdmin):
+		return unavailableReason("Bilgisayarda sınırsız başka bir yönetici hesabı olmalı", "no_other_admin")
+	}
+	s.d.Log.Error("süre sınırı işlemi yapılamadı", "method", method, "err", err)
+	return newErr(protocol.CodeInternal, "Süre sınırı işlemi yapılamadı")
 }
 
 // ruleJSON, günlük sınırın ve kullanım saatinin ortak alanlarıdır.
@@ -308,7 +407,7 @@ func nowJSON(n balance.Now) map[string]any {
 	return x
 }
 
-func balanceJSON(list []balance.AccountState) map[string]any {
+func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]any {
 	accounts := make([]map[string]any, 0, len(list))
 	for _, a := range list {
 		rules := make([]map[string]any, 0, len(a.Rules))
@@ -347,6 +446,9 @@ func balanceJSON(list []balance.AccountState) map[string]any {
 			h["windows"] = list
 			x["hours"] = h
 		}
+		if a.Shared {
+			x["shared"] = true
+		}
 		if a.Ahead {
 			x["clockBehind"] = true
 		}
@@ -355,7 +457,11 @@ func balanceJSON(list []balance.AccountState) map[string]any {
 		}
 		accounts = append(accounts, x)
 	}
-	return map[string]any{"accounts": accounts}
+	parent := map[string]any{"set": p.Set, "resetRemote": p.ResetRemote}
+	if p.Account != "" {
+		parent["account"] = p.Account
+	}
+	return map[string]any{"accounts": accounts, "parent": parent}
 }
 
 // BalanceChanged değişikliği iki kanala duyurur; alan taraf balance.get ile okur.
@@ -364,6 +470,22 @@ func (s *ControlServer) BalanceChanged() {
 	if s.localEvent != nil {
 		s.localEvent(eventBalance, struct{}{})
 	}
+}
+
+// shortName hesabın bilgisayar adı olmadan yazımıdır.
+func shortName(account string) string { return account[strings.LastIndexByte(account, '\\')+1:] }
+
+// choiceName karartma ekranındaki seçimin günlükteki adıdır.
+func choiceName(c string) string {
+	switch c {
+	case balance.ChoiceHalfHour, balance.ChoiceHour:
+		return c + " dk açıldı"
+	case balance.ChoiceFree:
+		return "bugün serbest"
+	case balance.ChoiceParent:
+		return "ebeveyn kullanıyor"
+	}
+	return c
 }
 
 // BalanceEvent sayacın olaylarını günlüğe yazar; saat değişikliğini telefonlara da bildirir.
@@ -396,15 +518,22 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 			record("balance.ask", who)
 		}
 		if s.d.ClockAlerts != nil {
-			name := e.Account
-			if i := strings.LastIndexByte(name, '\\'); i >= 0 {
-				name = name[i+1:]
-			}
-			s.d.ClockAlerts.SetAsk(e.Ask, name, e.App)
+			s.d.ClockAlerts.SetAsk(e.Ask, shortName(e.Account), e.App)
 		}
 	case balance.EventAskDone:
 		if s.d.ClockAlerts != nil {
 			s.d.ClockAlerts.ClearAsk(e.Ask)
+		}
+	case balance.EventUnlock:
+		record("balance.unlock", e.Account+", "+choiceName(e.Action))
+	case balance.EventBadPassword:
+		if m := s.d.Authz; m != nil && m.Audit() != nil {
+			m.Record(by, "balance.unlock", audit.ResultDenied, e.Account+", parola yanlış")
+		}
+	case balance.EventShadeClosed:
+		record("balance.shadeClosed", e.Account)
+		if s.d.ClockAlerts != nil {
+			s.d.ClockAlerts.ParentAlert("closed", shortName(e.Account))
 		}
 	case balance.EventClock:
 		dir := "ileri"

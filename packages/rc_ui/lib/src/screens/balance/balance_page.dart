@@ -19,6 +19,7 @@ import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../panel/processes_tab.dart' show foldForSearch;
 import 'balance_text.dart';
+import 'parent_password.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
 Future<void> openLocalBalance(BuildContext context) => Navigator.of(context)
@@ -85,10 +86,21 @@ class BalanceView extends ConsumerWidget {
             key: ValueKey(a.sid),
             deviceId: deviceId,
             account: a,
+            parent: accounts.parent,
             admins: [
               for (final x in accounts)
-                if (x.admin && x.sid != a.sid && !x.limited) x.shortName,
+                if (x.sid != a.sid && x.canAdmin) x.shortName,
             ],
+          ),
+        if (accounts.parent case final p?)
+          ParentPasswordGroup(
+            deviceId: deviceId,
+            parent: p,
+            admin:
+                (accounts.where((a) => a.canAdmin && a.current).firstOrNull ??
+                        accounts.where((a) => a.canAdmin).firstOrNull)
+                    ?.shortName ??
+                '',
           ),
       ],
     );
@@ -131,9 +143,13 @@ class _AccountGroup extends ConsumerStatefulWidget {
     required this.deviceId,
     required this.account,
     required this.admins,
+    required this.parent,
   });
   final String? deviceId;
   final BalanceAccount account;
+
+  /// null: ortak hesabı bilmeyen bilgisayar.
+  final BalanceParent? parent;
 
   /// Sınırdan sonra Yönetici Modu'nu açabilecek öteki hesaplar.
   final List<String> admins;
@@ -145,9 +161,7 @@ class _AccountGroup extends ConsumerStatefulWidget {
 class _AccountGroupState extends ConsumerState<_AccountGroup> {
   bool _busy = false;
 
-  Future<void> _change(
-    Future<List<BalanceAccount>> Function(BalanceApi api) f,
-  ) async {
+  Future<void> _change(Future<BalanceList> Function(BalanceApi api) f) async {
     if (_busy) return;
     setState(() => _busy = true);
     final n = ref.read(balanceProvider(widget.deviceId).notifier);
@@ -158,9 +172,64 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     if (mounted) setState(() => _busy = false);
   }
 
+  /// Tek yönetici hesabına sınır konabilmesi için önce ortak hesap olması gerekir; nedenini
+  /// yazar ve yaptırır. Sınır konabiliyorsa true.
+  Future<bool> _ready() async {
+    final a = widget.account;
+    if (a.shared || a.limited || widget.admins.isNotEmpty) return true;
+    final l10n = RcLocalizations.of(context);
+    final p = widget.parent;
+    final ok = p == null
+        ? await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text(l10n.balanceNoLimit),
+              content: Text(l10n.balanceNoOtherAdmin),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(l10n.filesOk),
+                ),
+              ],
+            ),
+          )
+        : await confirmDialog(
+            context,
+            title: l10n.balanceShareFirst,
+            body: l10n.balanceShareFirstBody(a.shortName),
+            confirmLabel: l10n.balanceShareMake,
+          );
+    return ok == true && mounted && await _share();
+  }
+
+  Future<bool> _share() => showShareDialog(
+    context,
+    deviceId: widget.deviceId,
+    account: widget.account,
+    parent: widget.parent!,
+    admin: widget.account.canAdmin
+        ? widget.account.shortName
+        : widget.admins.firstOrNull ?? '',
+  );
+
+  /// Hesabın son hâli; pencere açıkken değişmiş olabilir.
+  BalanceAccount get _latest =>
+      ref
+          .read(balanceProvider(widget.deviceId))
+          .value
+          ?.where((a) => a.sid == widget.account.sid)
+          .firstOrNull ??
+      widget.account;
+
+  String _note(BalanceAccount a) => a.shared
+      ? balanceSharedText(RcLocalizations.of(context), widget.parent)
+      : RcLocalizations.of(context)
+            .balanceElevationNote(widget.admins.join(', '));
+
   /// [app] null: bilgisayarın tamamı.
   Future<void> _edit([BalanceApp? app]) async {
-    final a = widget.account;
+    if (!await _ready() || !mounted) return;
+    final a = _latest;
     final rule = app == null
         ? a.limit
         : a.appRules.where((r) => r.app!.id == app.id).firstOrNull;
@@ -168,11 +237,13 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
       context: context,
       builder: (_) => _LimitDialog(
         account: a,
-        admins: widget.admins,
+        note: _note(a),
         rule: rule,
         app: app,
         canAsk: rule != null && _canAsk(rule),
-        actions: balanceActions(ref, widget.deviceId),
+        actions: a.shared
+            ? balanceSharedActions
+            : balanceActions(ref, widget.deviceId),
       ),
     );
     if (picked == null || !mounted) return;
@@ -180,12 +251,13 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
   }
 
   Future<void> _editHours() async {
-    final a = widget.account;
+    if (!await _ready() || !mounted) return;
+    final a = _latest;
     final picked = await showDialog<_LimitChoice>(
       context: context,
       builder: (_) => _HoursDialog(
         account: a,
-        admins: widget.admins,
+        note: _note(a),
         canAsk: a.hours != null && _canAsk(a.hours!),
       ),
     );
@@ -306,6 +378,10 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     final l10n = RcLocalizations.of(context);
     final a = widget.account;
     VoidCallback? when(VoidCallback f) => _busy ? null : f;
+    // Ortak hesabı bilen bilgisayarda düğme açıktır, dokununca yolu gösterilir.
+    final blocked = widget.parent == null && widget.admins.isEmpty
+        ? l10n.balanceNoOtherAdmin
+        : null;
     final computer = SettingsGroup(
       title: a.shortName,
       children: [
@@ -328,6 +404,18 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           subtitle: a.current ? l10n.balanceCurrent : null,
           value: balanceTime(l10n, a.used),
         ),
+        if (widget.parent case final p?)
+          SwitchRow(
+            title: l10n.balanceShared,
+            subtitle: a.shared
+                ? balanceSharedText(l10n, p)
+                : l10n.balanceSharedHint,
+            value: a.shared,
+            onChanged: _busy
+                ? null
+                : (on) =>
+                      on ? _share() : _change((api) => api.share(a.sid, false)),
+          ),
         if (a.limit case final r?) ...[
           ActionRow(
             title: l10n.balanceLimitValue(
@@ -368,9 +456,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             title: l10n.balanceNoLimit,
             subtitle: a.admin ? l10n.balanceAdminAccount : null,
             label: l10n.balanceAdd,
-            disabledReason: widget.admins.isEmpty
-                ? l10n.balanceNoOtherAdmin
-                : null,
+            disabledReason: blocked,
             onPressed: when(_edit),
           ),
         if (a.hours case final r?)
@@ -388,9 +474,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             title: l10n.balanceNoHours,
             subtitle: l10n.balanceHoursHint,
             label: l10n.balanceAdd,
-            disabledReason: widget.admins.isEmpty
-                ? l10n.balanceNoOtherAdmin
-                : null,
+            disabledReason: blocked,
             onPressed: when(_editHours),
           ),
         if (a.clockBehind && a.limited)
@@ -442,7 +526,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 value: x.used.inMinutes == 0
                     ? l10n.balanceUnderMinute
                     : balanceTime(l10n, x.used),
-                onTap: widget.admins.isEmpty ? null : when(() => _edit(x)),
+                onTap: when(() => _edit(x)),
               ),
             if (!_allApps && others.length > _shownApps)
               NavRow(
@@ -453,10 +537,10 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
               title: l10n.balanceAddApp,
               subtitle: l10n.balanceAppHint,
               label: l10n.balancePick,
-              disabledReason: widget.admins.isEmpty
-                  ? l10n.balanceNoOtherAdmin
-                  : null,
-              onPressed: when(() => _pick(_edit)),
+              disabledReason: blocked,
+              onPressed: when(() async {
+                if (await _ready() && mounted) await _pick(_edit);
+              }),
             ),
             for (final x in a.exempt)
               ActionRow(
@@ -627,7 +711,7 @@ class _LimitDialog extends StatefulWidget {
   const _LimitDialog({
     required this.actions,
     required this.account,
-    required this.admins,
+    required this.note,
     this.rule,
     this.app,
     this.canAsk = false,
@@ -637,7 +721,9 @@ class _LimitDialog extends StatefulWidget {
   final BalanceRule? rule;
   final BalanceApp? app;
   final List<BalanceAction> actions;
-  final List<String> admins;
+
+  /// Sınırın Yönetici Modu'na ya da kararan ekrana etkisi.
+  final String note;
 
   @override
   State<_LimitDialog> createState() => _LimitDialogState();
@@ -645,7 +731,9 @@ class _LimitDialog extends StatefulWidget {
 
 class _LimitDialogState extends State<_LimitDialog> {
   late int _minutes = widget.rule?.minutes ?? (widget.app == null ? 120 : 60);
-  late BalanceAction _action = widget.rule?.action ?? BalanceAction.lock;
+  late BalanceAction _action =
+      widget.rule?.action ??
+      (widget.account.shared ? BalanceAction.dim : BalanceAction.lock);
   late final Set<int> _off = {...?widget.rule?.offDays};
 
   @override
@@ -743,10 +831,14 @@ class _LimitDialogState extends State<_LimitDialog> {
             const SizedBox(height: 16),
           ],
           if (widget.account.admin) ...[
-            Text(l10n.balanceAdminWarning),
+            Text(
+              widget.account.shared
+                  ? l10n.balanceSharedAdminWarning
+                  : l10n.balanceAdminWarning,
+            ),
             const SizedBox(height: 12),
           ],
-          Text(l10n.balanceElevationNote(widget.admins.join(', '))),
+          Text(widget.note),
         ],
       ),
       actions: [
@@ -834,11 +926,11 @@ class _Window {
 class _HoursDialog extends StatefulWidget {
   const _HoursDialog({
     required this.account,
-    required this.admins,
+    required this.note,
     required this.canAsk,
   });
   final BalanceAccount account;
-  final List<String> admins;
+  final String note;
   final bool canAsk;
 
   @override
@@ -853,7 +945,8 @@ class _HoursDialogState extends State<_HoursDialog> {
     if (widget.account.hours == null) _fresh(),
   ];
   late BalanceAction _action =
-      widget.account.hours?.action ?? BalanceAction.lock;
+      widget.account.hours?.action ??
+      (widget.account.shared ? BalanceAction.dim : BalanceAction.lock);
 
   static _Window _fresh() => _Window(
     {1, 2, 3, 4, 5, 6, 7},
@@ -932,7 +1025,10 @@ class _HoursDialogState extends State<_HoursDialog> {
             const SizedBox(height: 8),
             RcChoice<BalanceAction>(
               options: {
-                for (final a in BalanceAction.values)
+                for (final a
+                    in widget.account.shared
+                        ? balanceSharedActions
+                        : BalanceAction.values)
                   a: balanceActionText(l10n, a),
               },
               value: _action,
@@ -944,10 +1040,14 @@ class _HoursDialogState extends State<_HoursDialog> {
               const SizedBox(height: 16),
             ],
             if (widget.account.admin) ...[
-              Text(l10n.balanceAdminWarning),
+              Text(
+                widget.account.shared
+                    ? l10n.balanceSharedAdminWarning
+                    : l10n.balanceAdminWarning,
+              ),
               const SizedBox(height: 12),
             ],
-            Text(l10n.balanceElevationNote(widget.admins.join(', '))),
+            Text(widget.note),
           ],
         ),
       ),

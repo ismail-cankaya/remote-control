@@ -90,14 +90,15 @@ func (s *ControlServer) capabilities() map[string]any {
 			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
-			"message.chat":  avail(s.d.Messages != nil),
-			"balance.limit": avail(s.d.Balance != nil),
-			"balance.app":   avail(s.d.Balance != nil),
-			"balance.extra": avail(s.d.Balance != nil), // ek süre isteği
-			"balance.hours": avail(s.d.Balance != nil), // kullanım saatleri ve istisnalar
-			"balance.dim":   avail(s.d.Balance != nil), // karartma ve uyku eylemi
-			"alerts.watch":  avail(s.d.Alerts != nil),
-			"screen.view":   avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
+			"message.chat":   avail(s.d.Messages != nil),
+			"balance.limit":  avail(s.d.Balance != nil),
+			"balance.app":    avail(s.d.Balance != nil),
+			"balance.extra":  avail(s.d.Balance != nil), // ek süre isteği
+			"balance.hours":  avail(s.d.Balance != nil), // kullanım saatleri ve istisnalar
+			"balance.dim":    avail(s.d.Balance != nil), // karartma ve uyku eylemi
+			"balance.shared": avail(s.d.Balance != nil), // ortak hesap ve ebeveyn parolası
+			"alerts.watch":   avail(s.d.Alerts != nil),
+			"screen.view":    avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
 			"support.call":    call, "support.video": call, "support.add": call,
 		},

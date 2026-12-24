@@ -62,6 +62,7 @@ String balanceNowText(RcLocalizations l10n, BalanceNow n, String day) {
     BalanceReason.exempt => l10n.balanceNowExempt(n.app ?? ''),
     BalanceReason.dayOff => l10n.balanceNowDayOff,
     BalanceReason.skipped => l10n.balanceNowSkipped,
+    BalanceReason.parent => l10n.balanceNowParent,
     BalanceReason.hours => _hoursState(l10n, n.over, n.until, day),
     BalanceReason.limit =>
       n.app == null

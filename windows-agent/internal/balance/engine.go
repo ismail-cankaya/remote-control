@@ -51,6 +51,7 @@ type Activity struct {
 	Sound bool
 	raw   bool  // yardımcı yanıt vermedi; uygulamayı SYSTEM süreci okudu
 	App   *App  // öndeki uygulama; nil: masaüstü ya da tanınmıyor
+	Shade bool  // öndeki karartma penceresi (parola yazılıyor): son uygulama sürer
 	Ask   int64 // uyarıdaki düğmeyle ek süre istenen kural; 0: yok
 }
 
@@ -102,7 +103,11 @@ type Shade struct {
 	Ask     string `json:"ask"`   // isteğin durumu; boş: istenmedi
 	Hours   bool   `json:"hours"` // günlük sınır değil, kullanım saati
 	Until   string `json:"until"` // Hours: yeniden ne zaman açılacağı
-	rule    int64
+	// Password doluysa ekran parolayla açılır: PasswordParent ya da PasswordWindows; ikincide
+	// Account parolası sorulan Windows hesabıdır.
+	Password string `json:"password"`
+	Account  string `json:"account"`
+	rule     int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -111,6 +116,10 @@ const (
 	EventReached = "reached" // bir hesabın süresi doldu
 	EventAsk     = "ask"     // ek süre istendi
 	EventAskDone = "askDone" // istek yanıtlandı ya da düştü
+	// Kararan ekran (ADR-0070).
+	EventUnlock      = "unlock"      // parolayla açıldı; Action: seçim
+	EventBadPassword = "badPassword" // ekranda yanlış parola
+	EventShadeClosed = "shadeClosed" // karartma penceresi dışarıdan kapatıldı; yeniden açıldı
 )
 
 // Event, günlüğe yazılacak bir olaydır.
@@ -138,11 +147,24 @@ type Options struct {
 	Notify  func(ctx context.Context, session uint32, n Notice) error
 	Lock    func(ctx context.Context, session uint32) error
 	// Front, yardımcı yanıt vermezken öndeki uygulamadır; nil olabilir.
-	Front func(ctx context.Context, session uint32) (a *App, ok bool)
+	// shade: öndeki karartma penceresinin kendisi.
+	Front func(ctx context.Context, session uint32) (a *App, shade, ok bool)
 	// Shade ekranı karartır; v nil ise açar. Karartma sürdükçe her adımda çağrılır.
 	// asked: karartma ekranındaki düğmeyle ek süre istendi.
 	Shade func(ctx context.Context, session uint32, v *Shade) (asked bool, err error)
-	Sleep func() error
+	// ShadeWait önceki yanıtı ekrana verir, orada parola yazılmasını ya da seçim yapılmasını
+	// bekler; bir süre bir şey olmazsa boş döner. nil olabilir.
+	ShadeWait func(ctx context.Context, session uint32, reply ShadeReply) (ShadeInput, error)
+	// ShadeLost: ekran karartılmışken süreci dışarıdan kapatıldı (bir kez true döner). nil olabilir.
+	ShadeLost func(session uint32) bool
+	// Windows bir Windows yönetici hesabını doğrular ve SID'ini döner; hataları authz.ErrNotAdmin,
+	// authz.ErrBlank ya da yanlış parola. nil olabilir.
+	Windows func(account, password string) (sid string, err error)
+	// Try, denemeyi key'in sayacıyla yapar (authz.Manager.Try); nil ise parola doğrulanamaz.
+	Try func(key string, verify func() error) error
+	// Paired: en az bir eşleşmiş cihaz var; nil: var sayılır.
+	Paired func() bool
+	Sleep  func() error
 	// Disconnect oturumu yardımcısız olarak ekrandan ayırır; programlar açık kalır.
 	Disconnect func(session uint32) error
 	Accounts   func() ([]Account, error)
@@ -171,6 +193,14 @@ type live struct {
 	dimmed    bool // karartma istendi
 	shaded    bool // ekran karartıldı: süre sayılmaz
 	exempt    *App // öndeki uygulama sınıra sayılmıyor
+
+	due        []int64       // karartan kurallar
+	pad        bool          // parola kutusu dinleniyor
+	opener     string        // kutuda yazan Windows hesabı
+	openUntil  time.Duration // Awake; parola doğru, seçim bu ana dek yapılabilir
+	parent     bool          // "Ben kullanıyorum": kilide, uykuya ya da parentIdle'a dek sayılmaz
+	parentSeen time.Duration // Awake; son dokunuş
+	lostTold   bool          // kapatma bu karartmada bildirildi
 }
 
 // stretch bir kuralın bu dönemdeki uyarısıdır. waited uyarıdan beri kuralın geçerli olduğu
@@ -194,6 +224,8 @@ type Engine struct {
 	apps     map[string]App          // görülen uygulamalar
 	askedAt  map[int64]time.Duration // kural → son yanıtın Awake zamanı
 	gone     []int64                 // düşen istekler; tick duyurur
+	parent   parentSecret
+	rounds   int // yeni parolanın PBKDF2 turu
 
 	// yalnız tick
 	started                      bool
@@ -227,7 +259,11 @@ func Open(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
+	secret, err := s.loadParent()
+	if err != nil {
+		return nil, err
+	}
+	return &Engine{o: o, s: s, parent: secret, rounds: kdfRounds, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
 }
 
 // SetHooks bildirimleri sonradan bağlar; Run'dan önce çağrılmalıdır.
@@ -349,7 +385,7 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 	}
 	c, cancel := context.WithTimeout(ctx, shadeTime)
 	defer cancel()
-	app, ok := e.o.Front(c, s.ID)
+	app, shade, ok := e.o.Front(c, s.ID)
 	if !ok {
 		return Activity{}, false
 	}
@@ -372,7 +408,7 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 		}
 		e.mu.Unlock()
 	}
-	return Activity{App: app, Sound: true, raw: true}, true
+	return Activity{App: app, Shade: shade, Sound: true, raw: true}, true
 }
 
 // count bir adımı sayar ve yapılacakları döner. e.mu altında çağrılır.
@@ -397,7 +433,8 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			e.live[s.ID] = l
 		}
 		if s.Locked {
-			l.locked, l.exempt = true, nil
+			changed = changed || l.parent
+			l.locked, l.exempt, l.parent, l.openUntil = true, nil, false, 0
 			if l.dimmed {
 				l.dimmed, l.shaded = false, false
 				effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, nil) })
@@ -406,10 +443,15 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		}
 		if l.locked || woke {
 			l.rules = map[int64]*stretch{}
+			changed = changed || l.parent
+			l.parent, l.openUntil = false, 0
 		}
 		l.locked = false
 		act, known := activity[s.ID]
 		if known {
+			if act.Shade {
+				act.App = l.app
+			}
 			l.app = act.App
 		} else {
 			act.Sound = true // bilinmiyor: etkin
@@ -421,6 +463,21 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		l.exempt = nil
 		if known && !act.raw {
 			l.exempt = a.exemptApp(act.App)
+		}
+		if l.parent {
+			// Yardımcı yanıt vermiyorsa dokunma sayılmaz: onu kapatmak bu hâli uzatmasın.
+			if known && !act.raw && (act.Idle < idleAfter || act.Sound) {
+				l.parentSeen = awake
+			}
+			if awake-l.parentSeen < parentIdle {
+				l.rules = map[int64]*stretch{}
+				if l.dimmed {
+					l.dimmed, l.shaded = false, false
+					effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, nil) })
+				}
+				continue
+			}
+			l.parent, changed = false, true
 		}
 		active := act.Idle < idleAfter || l.lastSound > 0 && awake-l.lastSound < soundHold
 		if active && !first && !l.shaded && !counted[s.SID] {
@@ -435,6 +492,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		var notice *Notice
 		lock, sleep := false, false
 		var dim *Shade
+		l.due = nil
 		for _, r := range a.ordered() {
 			if l.exempt != nil || !r.whole() && !r.matches(l.app) {
 				continue // uygulama kuralı yalnız uygulama öndeyken
@@ -453,11 +511,13 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			case r.Action == ActionLock:
 				lock = true
 			case r.Action == ActionDim:
+				l.due = append(l.due, r.ID)
 				if dim == nil {
 					dim = &Shade{App: r.App.Name, Minutes: r.Minutes, Ask: a.asks[r.ID].State, Hours: r.hours(), rule: r.ID}
 					if dim.Hours {
 						dim.Until = openText(e.local(a, wall), v.Until)
 					}
+					e.padFor(a, dim)
 				}
 			case r.Action == ActionSleep:
 				st := l.rules[r.ID]
@@ -471,6 +531,9 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if dim != nil || l.dimmed {
 			l.dimmed = dim != nil
 			l.shaded = l.shaded && l.dimmed
+			if !l.dimmed {
+				l.openUntil, l.opener, l.lostTold = 0, "", false
+			}
 			effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, dim) })
 		}
 		if dim != nil && dim.Ask != AskPending {
@@ -594,18 +657,32 @@ func (e *Engine) lock(ctx context.Context, session uint32) {
 func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade) {
 	c, cancel := context.WithTimeout(ctx, shadeTime)
 	defer cancel()
+	if v != nil && v.Password == PasswordWindows {
+		v.Account = e.openerName(session)
+	}
 	asked, err := e.o.Shade(c, session, v)
+	lost := e.o.ShadeLost != nil && e.o.ShadeLost(session)
 	if v == nil {
 		if err != nil {
 			e.o.Log.Warn("karartma kaldırılamadı", "err", err)
 		}
 		return
 	}
+	name := ""
 	e.mu.Lock()
 	if l := e.live[session]; l != nil {
 		l.shaded = err == nil
+		if lost = lost && !l.lostTold; lost {
+			l.lostTold = true
+			if a := e.accounts[l.sid]; a != nil {
+				name = a.name
+			}
+		}
 	}
 	e.mu.Unlock()
+	if lost && name != "" {
+		e.event(Event{Kind: EventShadeClosed, Account: name, App: v.App})
+	}
 	if err != nil {
 		e.o.Log.Warn("ekran karartılamadı; kilitleniyor", "err", err)
 		e.lock(ctx, session)
@@ -613,6 +690,9 @@ func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade
 	}
 	if asked {
 		e.askFrom(sid, v.rule)
+	}
+	if v.Password != "" {
+		e.pad(ctx, session)
 	}
 }
 
@@ -757,6 +837,7 @@ type AccountState struct {
 	Rules   []RuleState // günlük sınırlar; kullanım saati Hours'tadır
 	Hours   *RuleState
 	Exempt  []App // sınıra sayılmayan uygulamalar
+	Shared  bool  // ortak hesap (ADR-0070)
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -847,9 +928,10 @@ func (e *Engine) State() ([]AccountState, error) {
 		}
 		var front *App // Now için
 		var exempt *App
+		parent := false
 		for _, l := range e.live {
 			if l.sid == x.SID && !l.locked {
-				front, exempt = l.app, l.exempt
+				front, exempt, parent = l.app, l.exempt, parent || l.parent
 			}
 		}
 		var valid []RuleState
@@ -870,7 +952,10 @@ func (e *Engine) State() ([]AccountState, error) {
 				st.Rules = append(st.Rules, x)
 			}
 		}
-		st.Now, st.Exempt = decide(valid, exempt), slices.Clone(a.exempt)
+		st.Now, st.Exempt, st.Shared = decide(valid, exempt), slices.Clone(a.exempt), a.shared
+		if parent {
+			st.Now = Now{Reason: NowParent}
+		}
 		st.Apps = e.used(a)
 		out = append(out, st)
 	}
@@ -962,11 +1047,11 @@ func (e *Engine) save(sid string, r Rule, keepOff bool, list []Account) error {
 		}
 		a = newAccount(sid, list[i].Name)
 	}
-	if !slices.ContainsFunc(list, func(x Account) bool {
-		o := e.accounts[x.SID]
-		return x.Admin && x.SID != sid && (o == nil || len(o.rules) == 0)
-	}) {
+	if !a.shared && !e.otherAdmin(sid, list) {
 		return ErrNoOtherAdmin
+	}
+	if a.shared && r.Action != ActionWarn && r.Action != ActionDim {
+		return ErrSharedAction
 	}
 	fresh := len(a.rules) == 0
 	if fresh {

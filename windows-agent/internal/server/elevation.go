@@ -87,6 +87,8 @@ func elevationErr(err error) *rpcError {
 		return denied("Windows yönetici hesabının adı ve parolası gerekli", "account_required")
 	case errors.Is(err, authz.ErrNotAdmin):
 		return denied("Bu hesap Yönetici Modu'nu açamaz", "not_admin")
+	case errors.Is(err, authz.ErrBlank):
+		return denied("Bu Windows hesabının parolası yok", "blank_password")
 	case errors.Is(err, authz.ErrNoSession):
 		return unavailableReason("PC'de oturum açık değil", "no_session")
 	case errors.Is(err, authz.ErrPasswordRequired):
@@ -107,6 +109,9 @@ func elevationStatus(m *authz.Manager, st authz.Status) map[string]any {
 	res := map[string]any{"active": st.Active, "method": m.Method(), "strict": m.Strict()}
 	if m.AccountRequired() {
 		res["accountRequired"] = true
+		if m.ParentAccepted() {
+			res["parentPassword"] = true
+		}
 	}
 	if st.Active {
 		res["idleSeconds"], res["remainingSeconds"] = seconds(st.Idle), seconds(st.Remaining)

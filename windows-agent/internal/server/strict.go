@@ -31,6 +31,8 @@ var (
 	// Listede olmayan yeni metot kendiliğinden yetki ister.
 	strictFree = methodSet(append([]string{
 		"device.info", "device.capabilities", "system.info", "power.state", "gamepad.status", "admin.settings.get",
+		"balance.password", // kanıtını kendi taşır: bugünkü parola ya da Windows yöneticisi
+
 		"screen.stop", "gamepad.stop", "support.close", "support.end"}, elevationMethods...)...)
 
 	// strictLogged sıkı modda denetim günlüğüne yazılır; saniyede çok kez gelen istekler yazılmaz.

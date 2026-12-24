@@ -31,6 +31,8 @@ const (
 	KindClock = "clock"
 	// KindAsk: bilgisayardaki kişi ek süre istiyor (ADR-0068). Yanıtlanınca silinir.
 	KindAsk = "ask"
+	// KindParent: ebeveyn parolası sıfırlandı ya da karartma ekranı kapatıldı (ADR-0070).
+	KindParent = "parent"
 )
 
 const (
@@ -66,6 +68,9 @@ type Alert struct {
 
 	// Forward: saat ileri alındı (KindClock).
 	Forward bool `json:"forward,omitempty"`
+
+	// What, KindParent'ta ne olduğudur: "reset" ya da "closed".
+	What string `json:"what,omitempty"`
 
 	// Action çalışan otomasyonun eylemi, Failed yapılamadığıdır.
 	Action string `json:"action,omitempty"`
@@ -198,6 +203,14 @@ func (h *Hub) ClockChanged(forward bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.add(Alert{Kind: KindClock, Forward: forward})
+}
+
+// ParentAlert ebeveynin bilmesi gereken olayı bildirir: "reset" parola sıfırlandı, "closed" account
+// hesabında karartma ekranı kapatıldı.
+func (h *Hub) ParentAlert(what, account string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.add(Alert{Kind: KindParent, What: what, Account: account})
 }
 
 // SetAsk bekleyen ek süre isteğini bildirir; kapalı telefon açılınca da görür.

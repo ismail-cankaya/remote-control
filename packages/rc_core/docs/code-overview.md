@@ -202,3 +202,4 @@
 | 2026-12-23 | 2.3.0 | `call_models.dart`; `PcControl.callEvents`, `subscribeCalls`, `silenceCall`; `Cap.callIncoming` |
 | 2026-12-23 | 2.4 | `CameraClient` ve kamera modelleri, `Cap.cameraStream` |
 | 2026-12-24 | 2.6.0 | `PairedAgent.keptAddresses`, `addressNames`, `maxLearnedAddresses` (ADR-0062) |
+| 2026-12-24 | 5.6.1 | `BalanceList.parent`, `BalanceAccount.shared`, `BalanceApi.share` ve `password` |

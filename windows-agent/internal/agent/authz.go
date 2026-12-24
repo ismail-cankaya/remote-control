@@ -21,6 +21,7 @@ func openAuthz(opt Options, settings *config.Settings, confirm func(context.Cont
 	o := authz.Options{
 		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
 		NeedAccount: lim.needAccount, Admins: authz.AdminLogon{Allowed: lim.allowed},
+		Parent: lim.checkParent, ParentSet: lim.parentSet,
 		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
 		ConsoleUser: func() (string, error) {
 			id := windows.WTSGetActiveConsoleSessionId()

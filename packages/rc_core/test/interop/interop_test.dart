@@ -635,7 +635,7 @@ void agentTests(AgentKind kind) {
           .singleWhere((a) => a.sid == child.sid)
           .limit!;
       expect(asked.asking, isTrue);
-      Future<List<BalanceAccount>> give() => balance.answer(
+      Future<BalanceList> give() => balance.answer(
         child.sid,
         rule.id,
         request: asked.request!.id,
@@ -695,6 +695,63 @@ void agentTests(AgentKind kind) {
       await admin.balance.remove(child.sid, kid.appRules.single.id);
       await admin.balance.remove(child.sid, rule.id);
       expect((await admin.elevation.status()).accountRequired, isFalse);
+      // Ortak hesap: parola doğrulanınca tek yöneticinin kendi hesabına da sınır konur.
+      await elevation.begin(password: 'test-parola');
+      await expectLater(
+        balance.share(
+          parent.sid,
+          true,
+          account: 'yonetici',
+          password: 'yanlis',
+        ),
+        denied('bad_password'),
+      );
+      final shared = await balance.share(
+        parent.sid,
+        true,
+        account: 'yonetici',
+        password: 'test-parola',
+      );
+      expect(shared.singleWhere((a) => a.sid == parent.sid).shared, isTrue);
+      expect(shared.parent!.set, isFalse);
+      expect(shared.parent!.account, contains('yonetici'));
+      await expectLater(
+        balance.save(parent.sid, minutes: 60, action: BalanceAction.lock),
+        denied('shared_action'),
+      );
+      final own = (await balance.save(
+        parent.sid,
+        minutes: 60,
+        action: BalanceAction.dim,
+      )).singleWhere((a) => a.sid == parent.sid);
+      expect((own.limit!.action, own.canAdmin), (BalanceAction.dim, true));
+      // Ebeveyn parolası konunca Yönetici Modu'nu hesap adı olmadan açar.
+      final set = await admin.balance.password(
+        password: 'ebeveyn-1',
+        account: 'yonetici',
+        windowsPassword: 'test-parola',
+      );
+      expect(set.parent!.set, isTrue);
+      final asks = await admin.elevation.status();
+      expect((asks.accountRequired, asks.parentPassword), (true, true));
+      await admin.elevation.begin(password: 'ebeveyn-1');
+      final gone = await admin.balance.password(
+        password: '',
+        current: 'ebeveyn-1',
+      );
+      expect(gone.parent!.set, isFalse);
+      await expectLater(
+        balance.share(parent.sid, false),
+        denied('no_other_admin'),
+      );
+      await balance.remove(parent.sid, own.limit!.id);
+      expect(
+        (await balance.share(
+          parent.sid,
+          false,
+        )).singleWhere((a) => a.sid == parent.sid).shared,
+        isFalse,
+      );
       await admin.revoke(id.clientId);
       await c.done;
       await admin.close();

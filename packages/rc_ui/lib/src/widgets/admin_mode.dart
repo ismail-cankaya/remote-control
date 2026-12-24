@@ -22,6 +22,7 @@ Future<bool> openElevation(BuildContext context, ElevationApi api) async {
       context,
       method: st.method,
       accountRequired: st.accountRequired,
+      parentPassword: st.parentPassword,
       elevate: (pw, account) => api.begin(password: pw, account: account),
     );
     if (ok) return true;
@@ -57,14 +58,23 @@ Future<T> withElevation<T>(
   return op();
 }
 
-/// [withElevation], bu bilgisayarın servisi için.
-Future<T> withLocalElevation<T>(BuildContext context, Future<T> Function() op) {
+/// [deviceId]'deki bilgisayarın Yönetici Modu işlemleri; null: bu bilgisayar.
+ElevationApi? elevationApiOf(BuildContext context, String? deviceId) {
   final c = ProviderScope.containerOf(context, listen: false);
-  return withElevation(context, () {
-    final gw = c.read(adminGatewayProvider).value;
-    return gw is ElevationGateway ? (gw as ElevationGateway).elevation : null;
-  }, op);
+  return _apiOf(c, deviceId);
 }
+
+ElevationApi? _apiOf(ProviderContainer c, String? deviceId) {
+  if (deviceId != null) return c.read(elevationProvider(deviceId).notifier).api;
+  final gw = c.read(adminGatewayProvider).value;
+  return gw is ElevationGateway ? (gw as ElevationGateway).elevation : null;
+}
+
+/// [withElevation], bu bilgisayarın servisi için.
+Future<T> withLocalElevation<T>(
+  BuildContext context,
+  Future<T> Function() op,
+) => withAdminMode(context, null, op);
 
 /// [withElevation], [deviceId]'deki bilgisayar için; null: bu bilgisayar.
 Future<T> withAdminMode<T>(
@@ -72,13 +82,8 @@ Future<T> withAdminMode<T>(
   String? deviceId,
   Future<T> Function() op,
 ) {
-  if (deviceId == null) return withLocalElevation(context, op);
   final c = ProviderScope.containerOf(context, listen: false);
-  return withElevation(
-    context,
-    () => c.read(elevationProvider(deviceId).notifier).api,
-    op,
-  );
+  return withElevation(context, () => _apiOf(c, deviceId), op);
 }
 
 String adminModeLeft(RcLocalizations l10n, Duration d) => d.inSeconds < 60

@@ -47,23 +47,36 @@ type AdminLogon struct {
 
 // VerifyAdmin parola doğru ama hesap yönetici değilse ya da kendisi sınırlıysa ErrNotAdmin döner.
 func (v AdminLogon) VerifyAdmin(account, password string) error {
+	sid, err := LogonAdmin(account, password)
+	if err == nil && v.Allowed != nil && !v.Allowed(sid) {
+		return ErrNotAdmin
+	}
+	return err
+}
+
+// LogonAdmin bir Windows yönetici hesabının parolasını doğrular ve SID'ini döner. Hesap yönetici
+// değilse ErrNotAdmin, parolası yoksa ErrBlank.
+func LogonAdmin(account, password string) (sid string, err error) {
 	tok, err := logon(account, password)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer tok.Close()
+	if password == "" {
+		return "", ErrBlank
+	}
 	ok, err := isAdminToken(tok)
 	if err != nil {
-		return err
+		return "", err
+	}
+	if !ok {
+		return "", ErrNotAdmin
 	}
 	u, err := tok.GetTokenUser()
 	if err != nil {
-		return err
+		return "", err
 	}
-	if !ok || v.Allowed != nil && !v.Allowed(u.User.Sid.String()) {
-		return ErrNotAdmin
-	}
-	return nil
+	return u.User.Sid.String(), nil
 }
 
 // isAdminToken: belirteç Yöneticiler grubunda; UAC'nin "yalnız reddet" işaretlediği üyelik de sayılır.
@@ -110,6 +123,10 @@ func logon(domainUser, password string) (windows.Token, error) {
 	r, _, callErr := procLogonUserW.Call(uintptr(unsafe.Pointer(u)), uintptr(unsafe.Pointer(d)), uintptr(unsafe.Pointer(&p[0])),
 		logon32LogonInteractive, logon32ProviderDefault, uintptr(unsafe.Pointer(&tok)))
 	if r == 0 {
+		// Windows boş parolayı yalnız ekrandan kabul eder.
+		if password == "" && errors.Is(callErr, windows.ERROR_ACCOUNT_RESTRICTION) {
+			return 0, ErrBlank
+		}
 		return 0, errors.New("LogonUserW: " + callErr.Error())
 	}
 	return windows.Token(tok), nil

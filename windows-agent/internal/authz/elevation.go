@@ -48,6 +48,8 @@ var (
 	ErrAccountRequired = errors.New("authz: yönetici hesabı gerekli")
 	// ErrNotAdmin: parola doğru ama hesap Windows yöneticisi değil ya da kendisi sınırlı.
 	ErrNotAdmin = errors.New("authz: hesap uygun değil")
+	// ErrBlank: Windows hesabının parolası yok; parola yerine geçemez (ADR-0070).
+	ErrBlank = errors.New("authz: hesabın parolası yok")
 )
 
 // BadPasswordError: parola yanlış; Remaining kilide kadar kalan deneme.
@@ -86,7 +88,8 @@ type Subject struct {
 	Local bool
 }
 
-func (s Subject) lockKey() string {
+// Key, yanlış denemelerin sayacıdır.
+func (s Subject) Key() string {
 	if s.LockKey != "" {
 		return s.LockKey
 	}
@@ -114,6 +117,10 @@ type Options struct {
 	// yönetici hesabı istenir; nil → hiçbir zaman.
 	NeedAccount func(consoleUser string) bool
 	Admins      AdminVerifier
+	// Parent ebeveyn parolasını doğrular; ParentSet konmuş mu. Yönetici hesabı istenirken onun
+	// yerine geçer (ADR-0070). nil → yok.
+	Parent      func(password string) error
+	ParentSet   func() bool
 	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
 	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
 	Now         func() time.Time                               // monoton okuma taşımalı
@@ -229,6 +236,13 @@ func (m *Manager) AccountRequired() bool {
 	return m.o.NeedAccount(user)
 }
 
+// ParentAccepted: yönetici hesabı istenirken ebeveyn parolası da yeter.
+func (m *Manager) ParentAccepted() bool { return m.parentSet() && m.AccountRequired() }
+
+func (m *Manager) parentSet() bool {
+	return m.o.Parent != nil && m.o.ParentSet != nil && m.o.ParentSet()
+}
+
 // BeginAs, account doluysa yetkiyi o Windows yönetici hesabıyla açar.
 func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, password *string, idle time.Duration) (Status, error) {
 	limit := m.maxIdle()
@@ -247,15 +261,15 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 		m.mu.Unlock()
 		return Status{}, ErrDisconnected
 	}
-	if m.busy[s.lockKey()] {
+	if m.busy[s.Key()] {
 		m.mu.Unlock()
 		return Status{}, ErrBusy
 	}
-	m.busy[s.lockKey()] = true
+	m.busy[s.Key()] = true
 	m.mu.Unlock()
 	defer func() {
 		m.mu.Lock()
-		delete(m.busy, s.lockKey())
+		delete(m.busy, s.Key())
 		m.mu.Unlock()
 	}()
 
@@ -263,6 +277,9 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 	admin := account != "" || m.AccountRequired()
 	if admin {
 		method = "account"
+		if account == "" && m.parentSet() {
+			method = "parent"
+		}
 	}
 	user, err := m.approve(ctx, s, method, account, password)
 	if err == nil && !admin && m.AccountRequired() { // onay sürerken sınır kondu
@@ -321,38 +338,64 @@ func (m *Manager) approve(ctx context.Context, s Subject, method, account string
 	if password == nil || *password == "" {
 		return "", ErrPasswordRequired
 	}
-	if err := m.checkLock(s.lockKey()); err != nil {
+	if method == "account" || method == "parent" { // oturum açma ekranındayken de açılabilir
+		if method == "account" && m.o.Admins == nil {
+			return "", errors.New("authz: parola doğrulama yok")
+		}
+		user, _ := m.consoleUser()
+		return user, m.Try(s.Key(), func() error {
+			if method == "parent" {
+				return m.o.Parent(*password)
+			}
+			return m.o.Admins.VerifyAdmin(account, *password)
+		})
+	}
+	if err := m.checkLock(s.Key()); err != nil {
 		return "", err
 	}
-	if m.o.Verifier == nil || method == "account" && m.o.Admins == nil {
+	if m.o.Verifier == nil {
 		return "", errors.New("authz: parola doğrulama yok")
 	}
 	user, err := m.consoleUser()
-	if method == "account" { // oturum açma ekranındayken de açılabilir
-		rem, ferr := m.countFail(s.lockKey())
-		if ferr != nil {
-			return "", ferr
-		}
-		if verr := m.o.Admins.VerifyAdmin(account, *password); errors.Is(verr, ErrNotAdmin) {
-			return "", ErrNotAdmin
-		} else if verr != nil { // hatası parolayı içerebilir: atılır
-			return "", &BadPasswordError{Remaining: rem}
-		}
-		return user, m.clearLock(s.lockKey())
-	}
 	if err != nil {
 		m.o.Log.Warn("oturum kullanıcısı bulunamadı", "err", err)
 		return "", ErrNoSession
 	}
 	// Deneme önce yazılır: doğrulama sürerken hizmet durdurulsa da sayılmış olur.
-	rem, err := m.countFail(s.lockKey())
+	rem, err := m.countFail(s.Key())
 	if err != nil {
 		return "", err
 	}
 	if m.o.Verifier.Verify(user, *password) != nil { // hatası parolayı içerebilir: atılır
 		return "", &BadPasswordError{Remaining: rem}
 	}
-	return user, m.clearLock(s.lockKey())
+	return user, m.clearLock(s.Key())
+}
+
+// Try, verify'ı key'in yanlış deneme sayacıyla çalıştırır: BadPasswordError, LockedOutError,
+// ErrNotAdmin ya da ErrBlank döner. Sayaç ebeveyn parolası için de budur (ADR-0070).
+func (m *Manager) Try(key string, verify func() error) error {
+	if m.o.DB == nil {
+		return ErrAuditUnavailable
+	}
+	if err := m.checkLock(key); err != nil {
+		return err
+	}
+	// Deneme önce yazılır: doğrulama sürerken hizmet durdurulsa da sayılmış olur.
+	rem, err := m.countFail(key)
+	if err != nil {
+		return err
+	}
+	switch err := verify(); {
+	case err == nil:
+		return m.clearLock(key)
+	case errors.Is(err, ErrNotAdmin):
+		return ErrNotAdmin
+	case errors.Is(err, ErrBlank):
+		return ErrBlank
+	default: // hatası parolayı içerebilir: atılır
+		return &BadPasswordError{Remaining: rem}
+	}
 }
 
 func (m *Manager) consoleUser() (string, error) {
@@ -666,7 +709,7 @@ func (m *Manager) write(ctx context.Context, s Subject, action, result, detail s
 	// Bağlantının kapanması günlük satırını yarıda bırakmasın.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
-	if err := m.o.Audit.Write(ctx, audit.Entry{ClientID: s.lockKey(), ClientName: s.Name, Action: action, Result: result, Detail: detail}); err != nil {
+	if err := m.o.Audit.Write(ctx, audit.Entry{ClientID: s.Key(), ClientName: s.Name, Action: action, Result: result, Detail: detail}); err != nil {
 		return fmt.Errorf("%w: %v", ErrAuditUnavailable, err)
 	}
 	return nil
@@ -693,6 +736,8 @@ func resultOf(err error) string {
 		return "account_required"
 	case errors.Is(err, ErrNotAdmin):
 		return "not_admin"
+	case errors.Is(err, ErrBlank):
+		return "blank_password"
 	}
 	return "error"
 }

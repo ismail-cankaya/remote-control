@@ -24,7 +24,7 @@ data class AlertSubscription(
     val hosts: List<Pair<String, Int>>,
     val fingerprint: String,
     val token: String,
-    /** disk, battery, job, rule, message, clock, ask. */
+    /** disk, battery, job, rule, message, clock, ask, parent. */
     val kinds: Set<String>,
     /** Görülen son uyarı; ajan yeniden başlayınca [epoch] değişir ve numaralar baştan başlar. */
     val epoch: String = "",
@@ -56,6 +56,8 @@ data class PcAlert(
     val request: Long = 0,
     /** Süre sınırı olan bilgisayarın saati ileri (yoksa geri) alındı (ADR-0068). */
     val forward: Boolean = false,
+    /** parent: ebeveyn parolası sıfırlandı (reset) ya da [account] hesabında karartma kapatıldı (closed; ADR-0070). */
+    val what: String = "",
     /** Okunmamış en yeni mesaj, okunmamış sayısı ve metnin başı (sıkı modda boş; ADR-0066). */
     val messageId: Long = 0,
     val count: Int = 0,

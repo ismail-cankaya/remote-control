@@ -65,20 +65,21 @@ class PcAlertsTest {
     @Test
     fun `uyariyi verir, numarayi saklar, kopunca yeniden dener`() {
         val w = AlertWatcher("pc", store, { _, a -> seen.add(a) }, 30, listOf(20))
-        replies.add(200 to """{"epoch":"e1","last":9,"alerts":[{"id":7,"kind":"disk","mount":"C:","freeBytes":5,"yeni":1},{"id":8,"kind":"clock","forward":true},{"id":9,"kind":"ask","account":"cocuk","name":"Oyun","request":4}]}""")
+        replies.add(200 to """{"epoch":"e1","last":10,"alerts":[{"id":7,"kind":"disk","mount":"C:","freeBytes":5,"yeni":1},{"id":8,"kind":"clock","forward":true},{"id":9,"kind":"ask","account":"cocuk","name":"Oyun","request":4},{"id":10,"kind":"parent","what":"closed","account":"ev"}]}""")
         w.start()
         assertEquals("epoch=&after=0&kinds=disk,battery&wait=30 Bearer tok", query())
         assertEquals(PcAlert(7, "disk", "C:", freeBytes = 5), seen.poll(10, SECONDS))
         assertEquals(PcAlert(8, "clock", forward = true), seen.poll(10, SECONDS))
         assertEquals(PcAlert(9, "ask", account = "cocuk", name = "Oyun", request = 4), seen.poll(10, SECONDS))
-        assertTrue(query().startsWith("epoch=e1&after=9&"))
+        assertEquals(PcAlert(10, "parent", what = "closed", account = "ev"), seen.poll(10, SECONDS))
+        assertTrue(query().startsWith("epoch=e1&after=10&"))
         replies.add(500 to "x")
-        assertTrue(query().startsWith("epoch=e1&after=9&"))
+        assertTrue(query().startsWith("epoch=e1&after=10&"))
         // Ağ değişti: bekleyen istek bırakılır, yenisi açılır.
         w.wake()
-        assertTrue(query().startsWith("epoch=e1&after=9&"))
+        assertTrue(query().startsWith("epoch=e1&after=10&"))
         w.stop()
-        assertEquals(9, store.get("pc")!!.after)
+        assertEquals(10, store.get("pc")!!.after)
     }
 
     @Test

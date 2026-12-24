@@ -148,6 +148,9 @@ func (w *WindowsApps) Front() (FrontApp, bool) {
 	if !w.catalog.Scanned() {
 		w.catalog.List(false)
 	}
+	if shadeInFront() {
+		return FrontApp{Shade: true}, true
+	}
 	f, ok := winlist.Foreground()
 	if !ok {
 		return FrontApp{}, false

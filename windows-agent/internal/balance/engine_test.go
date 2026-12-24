@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -37,6 +38,7 @@ type rig struct {
 	sleepErr  error
 	raw       func() (*App, bool) // SYSTEM sürecinin gördüğü
 	left      int                 // ekrandan ayrılan oturum
+	eventMu   sync.Mutex
 	events    []Event
 }
 
@@ -72,11 +74,12 @@ func (r *rig) open() {
 			}
 			return nil
 		},
-		Front: func(context.Context, uint32) (*App, bool) {
+		Front: func(context.Context, uint32) (*App, bool, bool) {
 			if r.raw == nil {
-				return nil, false
+				return nil, false, false
 			}
-			return r.raw()
+			a, ok := r.raw()
+			return a, false, ok
 		},
 		Shade: func(_ context.Context, _ uint32, v *Shade) (bool, error) {
 			if v == nil || r.shadeErr == nil {
@@ -111,7 +114,11 @@ func (r *rig) open() {
 		Uptime:   func() time.Duration { return r.up },
 		Awake:    func() time.Duration { return r.awake },
 		LockWait: time.Millisecond,
-		Event:    func(x Event) { r.events = append(r.events, x) },
+		Event: func(x Event) {
+			r.eventMu.Lock()
+			defer r.eventMu.Unlock()
+			r.events = append(r.events, x)
+		},
 	})
 	if err != nil {
 		r.t.Fatal(err)

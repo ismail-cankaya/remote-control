@@ -4664,4 +4664,175 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get adminModeIsOn => 'Yönetici Modu açık';
+
+  @override
+  String get balanceShared => 'Ortak hesap';
+
+  @override
+  String get balanceSharedHint =>
+      'Bu hesabı çocuklar da kullanıyor. Süre dolunca ekran kararır, parolayla açılır';
+
+  @override
+  String get balanceSharedParent =>
+      'Süre dolunca ekran kararır, ebeveyn parolasıyla açılır';
+
+  @override
+  String balanceSharedAccount(String account) {
+    return 'Süre dolunca ekran kararır, $account hesabının Windows parolasıyla açılır';
+  }
+
+  @override
+  String balanceShareTitle(String name) {
+    return '$name: ortak hesap';
+  }
+
+  @override
+  String get balanceShareBody =>
+      'Süre dolunca bütün ekranlar kararır ve parola sorulur. Parolayı yazınca ne kadar açık kalacağını seçersiniz. Parolayı bildiğinizden emin olmak için bir kez girin; saklanmaz.';
+
+  @override
+  String get balanceShareTurnOn => 'Aç';
+
+  @override
+  String get balanceShareFirst => 'Önce ortak hesap yapın';
+
+  @override
+  String balanceShareFirstBody(String name) {
+    return '$name bu bilgisayarın tek yönetici hesabı. Sınır dolunca kilidi açacak başka hesap olmadığından sınır konamıyor.\n\nHesabı ortak yaparsanız süre dolunca ekran kararır ve parola sorar. Parolayı siz yazar, devam edersiniz.';
+  }
+
+  @override
+  String get balanceShareMake => 'Ortak hesap yap';
+
+  @override
+  String get balanceNowParent => 'Ebeveyn kullanıyor, süre sayılmıyor';
+
+  @override
+  String get balanceParentTitle => 'Ebeveyn parolası';
+
+  @override
+  String get balanceParentNone => 'Ebeveyn parolası yok';
+
+  @override
+  String get balanceParentNoneHint =>
+      'Koyarsanız kararan ekran Windows parolası yerine bu parolayla açılır';
+
+  @override
+  String balanceParentNoneAccount(String account) {
+    return 'Kararan ekranı $account hesabının Windows parolası açar. Ayrı bir parola koyabilirsiniz';
+  }
+
+  @override
+  String get balanceParentIsSet => 'Ebeveyn parolası açık';
+
+  @override
+  String get balanceParentIsSetHint => 'Kararan ekranı yalnız bu parola açar';
+
+  @override
+  String get balanceParentSet => 'Koy';
+
+  @override
+  String get balanceParentRemove => 'Ebeveyn parolasını kaldır';
+
+  @override
+  String get balanceParentRemoveHint => 'Ekranı yeniden Windows parolası açar';
+
+  @override
+  String get balanceParentRemote => 'Unutulursa yalnız telefondan sıfırlansın';
+
+  @override
+  String get balanceParentRemoteHint =>
+      'Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez. Telefonu da kaybederseniz parola sıfırlanamaz.';
+
+  @override
+  String get balanceParentRemoteOn => 'Sıfırlamayı telefonla sınırla';
+
+  @override
+  String get balanceParentRemoteOff => 'Bilgisayardan sıfırlamaya izin ver';
+
+  @override
+  String get balanceParentSetTitle => 'Ebeveyn parolası koy';
+
+  @override
+  String get balanceParentChangeTitle => 'Ebeveyn parolasını değiştir';
+
+  @override
+  String get balanceParentCurrent => 'Şu anki ebeveyn parolası';
+
+  @override
+  String get balanceParentNew => 'Yeni ebeveyn parolası';
+
+  @override
+  String get balanceParentRepeat => 'Yeni parola, yeniden';
+
+  @override
+  String get balanceParentShort => 'En az 4 karakter yazın';
+
+  @override
+  String get balanceParentDiffer => 'İki parola aynı değil';
+
+  @override
+  String get balanceParentForgot => 'Parolayı unuttum';
+
+  @override
+  String get balanceParentForgotBody =>
+      'Bir Windows yönetici hesabıyla sıfırlanır. Eşleşmiş telefonlara haber verilir.';
+
+  @override
+  String get balanceParentForgotRemote =>
+      'Unuttuysanız eşleşmiş telefondan sıfırlayın.';
+
+  @override
+  String get balanceParentProof =>
+      'Bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.';
+
+  @override
+  String get elevationParentBody =>
+      'Bu bilgisayarda süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.';
+
+  @override
+  String get elevationParentLabel => 'Ebeveyn parolası';
+
+  @override
+  String get elevationUseAccount => 'Windows hesabıyla aç';
+
+  @override
+  String get elevationUseParent => 'Ebeveyn parolasıyla aç';
+
+  @override
+  String get elevationBlank =>
+      'Bu Windows hesabının parolası yok. Windows\'ta parola koyun ya da ebeveyn parolası kullanın.';
+
+  @override
+  String get pcAlertParent => 'Ebeveyn parolası sıfırlanınca';
+
+  @override
+  String get pcAlertParentSubtitle =>
+      'Kararan ekran kapatılırsa da haber verilir';
+
+  @override
+  String get auditBalanceShare => 'Ortak hesap ayarı değiştirildi';
+
+  @override
+  String get auditBalancePassword => 'Ebeveyn parolası ayarı';
+
+  @override
+  String get auditBalanceUnlock => 'Kararan ekranda parola girildi';
+
+  @override
+  String get auditBalanceShadeClosed => 'Kararan ekran kapatıldı';
+
+  @override
+  String get auditByParent => 'Ebeveyn parolası';
+
+  @override
+  String get auditWhyBlank => 'Windows hesabının parolası yok';
+
+  @override
+  String get balanceSharedAdminWarning =>
+      'Çocuk bu hesaptayken Windows yöneticisi sayılır ve sayacı durdurabilir. En sağlamı ona ayrı bir standart hesap açmaktır.';
+
+  @override
+  String get balanceParentNoPhone =>
+      'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.';
 }

@@ -369,6 +369,10 @@ void main() {
   });
 
   test('geçerli kuralın metni', () {
+    expect(
+      balanceNowText(l10n, const BalanceNow(reason: BalanceReason.parent), ''),
+      'Ebeveyn kullanıyor, süre sayılmıyor',
+    );
     String f(BalanceNow n) => balanceNowText(l10n, n, '2026-01-05');
     final open = DateTime(2026, 1, 5, 21), next = DateTime(2026, 1, 7, 9, 5);
     expect(
@@ -543,6 +547,214 @@ void main() {
       line(const BalanceNow(reason: BalanceReason.hours, rule: 50)),
       'Kullanım saati dışında, başlangıç Sal 09:00',
     );
+  });
+
+  group('ortak hesap (5.6.1)', () {
+    FakeBalance only({BalanceParent? parent = const BalanceParent()}) =>
+        FakeBalance()
+          ..parent = parent
+          ..accounts = const [
+            BalanceAccount(
+              sid: 's-ben',
+              name: r'EV\ismail',
+              admin: true,
+              current: true,
+              day: '2026-01-05',
+              used: Duration(minutes: 80),
+              apps: [BalanceApp(id: 'start:x', name: 'Oyun')],
+            ),
+          ];
+
+    testWidgets('tek yöneticide neden yazar, ortak yapınca sınır konur', (
+      t,
+    ) async {
+      final s = await open(t, balance: only());
+      await t.tap(find.text('Sınır koy').first);
+      await settle(t);
+      expect(find.textContaining('tek yönetici hesabı'), findsOneWidget);
+      await t.tap(find.text('Ortak hesap yap'));
+      await settle(t);
+      // Hesap adı hazır gelir; yanlış parolada hiçbir şey değişmez.
+      expect(
+        t
+            .widget<TextField>(find.byKey(const Key('secretAccount')))
+            .controller!
+            .text,
+        'ismail',
+      );
+      await t.enterText(find.byKey(const Key('secretProof')), 'yanlis');
+      s.elevation.active = true;
+      await t.tap(find.text('Aç'));
+      await settle(t);
+      expect(find.textContaining('Parola yanlış'), findsOneWidget);
+      expect(s.balance.accounts.single.shared, isFalse);
+      await t.enterText(
+        find.byKey(const Key('secretProof')),
+        FakeElevation.password,
+      );
+      await t.tap(find.text('Aç'));
+      await settle(t);
+      expect(s.balance.calls.last, 'share:s-ben:true:ismail:gizli');
+      // Sınır penceresi kendiliğinden açılır; kilit ve uyku yoktur.
+      expect(find.text('ismail: günlük sınır'), findsOneWidget);
+      expect(find.text('Kilitle'), findsNothing);
+      expect(find.text('Uyut'), findsNothing);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(s.balance.calls.last, 'save:s-ben:120:dim');
+      expect(s.elevation.calls, isEmpty);
+    });
+
+    testWidgets('aynı parola Yönetici Modu\'nu da açar', (t) async {
+      final s = FakeAgentSession(
+        capabilities: caps(
+          extra: {Cap.balanceLimit, Cap.adminElevation, Cap.balanceDim},
+        ),
+      );
+      s.elevation.accountRequired = true;
+      s.balance
+        ..parent = const BalanceParent()
+        ..set('s-yonetici');
+      tall(t);
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a, section: DeviceSection.balance),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [s]),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Ortak hesap').last);
+      await settle(t);
+      await t.enterText(
+        find.byKey(const Key('secretProof')),
+        FakeElevation.password,
+      );
+      await t.tap(find.text('Aç'));
+      await settle(t);
+      expect(s.elevation.calls, ['begin:yonetici:gizli']);
+      expect(s.balance.calls.single, 'share:s-yonetici:true:yonetici:gizli');
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('uygulamaya dokununca da açıklar; eski bilgisayarda nedeni', (
+      t,
+    ) async {
+      await open(t, balance: only(parent: null));
+      expect(find.text('Ortak hesap'), findsNothing);
+      expect(find.text('Ebeveyn parolası'), findsNothing);
+      await t.tap(find.text('Oyun'));
+      await settle(t);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.textContaining('başka bir Windows yönetici hesabı'),
+        ),
+        findsOneWidget,
+      );
+      await t.tap(find.text('Tamam'));
+      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('ebeveyn parolası konur, değişir, sıfırlanır, kalkar', (
+      t,
+    ) async {
+      final s = await open(t, balance: only());
+      Future<void> type(String key, String v) =>
+          t.enterText(find.byKey(Key(key)), v);
+      await t.tap(find.text('Koy'));
+      await settle(t);
+      await type('secretProof', FakeElevation.password);
+      await type('secretNew', '123');
+      await type('secretRepeat', '1234');
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(find.text('En az 4 karakter yazın'), findsOneWidget);
+      expect(find.text('İki parola aynı değil'), findsOneWidget);
+      expect(s.balance.calls, isEmpty);
+      await type('secretNew', '1234');
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(
+        s.balance.calls.last,
+        'password:1234:null:ismail:${FakeElevation.password}:null',
+      );
+      expect(find.text('Ebeveyn parolası açık'), findsOneWidget);
+      // Unutulunca Windows hesabıyla.
+      await t.tap(find.text('Değiştir'));
+      await settle(t);
+      expect(find.byKey(const Key('secretAccount')), findsNothing);
+      await t.tap(find.text('Parolayı unuttum'));
+      await settle(t);
+      await type('secretProof', FakeElevation.password);
+      await type('secretNew', 'yeni5');
+      await type('secretRepeat', 'yeni5');
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(s.balance.calls.last, 'password:yeni5:null:ismail:gizli:null');
+      // Sıfırlamayı telefonla sınırlamak da parola ister.
+      await t.tap(find.text('Unutulursa yalnız telefondan sıfırlansın'));
+      await settle(t);
+      await type('secretProof', FakeElevation.password);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(s.balance.calls.last, 'password:null:gizli:null:null:true');
+      expect(s.balance.parent!.resetRemote, isTrue);
+      await t.tap(find.text('Kaldır'));
+      await settle(t);
+      await type('secretProof', FakeElevation.password);
+      await t.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Kaldır'),
+        ),
+      );
+      await settle(t);
+      expect(s.balance.calls.last, 'password::gizli:null:null:null');
+      expect(find.text('Ebeveyn parolası yok'), findsOneWidget);
+    });
+
+    testWidgets('Yönetici Modu ebeveyn parolasıyla açılır', (t) async {
+      final b = only(parent: const BalanceParent(set: true))
+        ..set('s-ben', shared: true, rules: [rule(action: BalanceAction.dim)]);
+      final s = FakeAgentSession(
+        capabilities: caps(
+          extra: {Cap.balanceLimit, Cap.adminElevation, Cap.balanceDim},
+        ),
+      );
+      s.elevation
+        ..accountRequired = true
+        ..parentPassword = '1234';
+      final fake = FakeBalance(elevation: s.elevation)
+        ..parent = b.parent
+        ..accounts = b.accounts;
+      s.balance = fake;
+      tall(t);
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a, section: DeviceSection.balance),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [s]),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('Bugün uygulama'));
+      await settle(t);
+      expect(find.byKey(const Key('elevationAccount')), findsNothing);
+      await t.tap(find.text('Windows hesabıyla aç'));
+      await settle(t);
+      expect(find.byKey(const Key('elevationAccount')), findsOneWidget);
+      await t.tap(find.text('Ebeveyn parolasıyla aç'));
+      await settle(t);
+      await t.enterText(find.byKey(const Key('elevationPassword')), '1234');
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(s.elevation.calls.where((c) => c.startsWith('begin')), [
+        'begin:1234',
+      ]);
+      expect(fake.calls.last, 'skip:s-ben:1:true');
+    });
   });
 
   testWidgets('sayaç kullanılamıyorsa bölüm bunu yazar', (t) async {

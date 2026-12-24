@@ -3,6 +3,7 @@
 package helper
 
 import (
+	"context"
 	"image"
 	"image/color"
 	"image/png"
@@ -90,6 +91,33 @@ func TestShadeDraw(t *testing.T) {
 			}
 		}
 		save("shade" + string(rune('0'+i)))
+	}
+}
+
+// Parola kutusu ve seçimler küçük ekranda da taşmaz (ADR-0070).
+func TestShadeDrawPassword(t *testing.T) {
+	list := []monitorArea{{rect{0, 0, 1366, 768}, 96}}
+	for i, r := range []ShadeReply{{}, {State: "wrong", Left: 2}, {State: "wait", Seconds: 299}, {State: "choose"}} {
+		s := NewWindowsShade(slog.Default())
+		s.pad.wait(context.Background(), r, 0)
+		for _, c := range "gizli" {
+			if i != 2 {
+				s.pad.key(uint16(c))
+			}
+		}
+		v := ShadeView{Minutes: 150, Hours: true, Until: "07:00", Password: "windows", Account: `PC\ismail`}
+		s.focus = 0
+		dc, save := testBitmap(t, 1366, 768)
+		hits := s.draw(dc, v, list)
+		if len(hits) != 5 {
+			t.Fatalf("%d: düğme sayısı %d", i, len(hits))
+		}
+		for _, h := range hits {
+			if h.top < 0 || h.bottom > 768 {
+				t.Errorf("%d: düğme taştı %v", i, h)
+			}
+		}
+		save("pad" + string(rune('0'+i)))
 	}
 }
 

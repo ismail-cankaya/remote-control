@@ -3,14 +3,16 @@ package balance
 import (
 	"context"
 	"log/slog"
+	"strings"
 	"time"
 
+	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/db"
 )
 
 // OpenFake yalnız rc-testagent içindir: tek standart ve tek yönetici hesaplı bilgisayar;
 // hiçbir şey kilitlenmez.
-func OpenFake(d *db.DB, log *slog.Logger) (*Engine, error) {
+func OpenFake(d *db.DB, try func(string, func() error) error, log *slog.Logger) (*Engine, error) {
 	start := time.Now()
 	since := func() time.Duration { return time.Hour + time.Since(start) }
 	return Open(Options{
@@ -29,6 +31,14 @@ func OpenFake(d *db.DB, log *slog.Logger) (*Engine, error) {
 		Disconnect: func(uint32) error { return nil },
 		Accounts: func() ([]Account, error) {
 			return []Account{{SID: "S-1-5-21-0-1001", Name: `TEST\cocuk`}, {SID: "S-1-5-21-0-1002", Name: `TEST\yonetici`, Admin: true}}, nil
+		},
+		Try: try,
+		Windows: func(account, password string) (string, error) {
+			account = strings.TrimPrefix(account, `TEST\`)
+			if password == "" || account == "cocuk" && password == authz.FakePassword {
+				return "", authz.ErrNotAdmin
+			}
+			return "S-1-5-21-0-1002", authz.FakeVerifier{}.VerifyAdmin(account, password)
 		},
 		Zone:   func() string { return "UTC" },
 		Offset: func(string, time.Time) (int, bool) { return 0, true },

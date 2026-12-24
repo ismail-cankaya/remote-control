@@ -1,0 +1,90 @@
+# 5.6 sürümleri — çocuklar için dijital denge
+
+İsmail 2026-12-24'te planı onayladı ("Plan uygun başlayabilirsin", "Kur ve başla. Soru sormadan sen yönet süreci"). Geliştirme bulutta yapılır; ara kararlar planın önerilerine göre verilir ve ADR'ye yazılır.
+
+## Çalışma kuralları
+
+- Her sürüm kendi `feature/<sürüm>-<ad>` dalında; testler geçince `--no-ff` ile `release/5`'e. `test` ve `main` kullanıcının onayını ister. Force push yapılmaz.
+- Özellik bitmeden arayüzde görünmez. Her karar için ADR, her sürüm için "Elle denenecekler".
+- İmza anahtarı ve `key.properties` depoya girmez; depo herkese açıktır.
+- Bulutta denenemeyen: Windows kurulum dosyası, gerçek Windows, gerçek telefon, Android uygulamasının paketlenmesi (Android SDK yok; kod yalnız tür denetiminden geçer).
+
+## Sürümler
+
+| Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
+|---|---|---|---|---|---|
+| 5.6.1 | Ortak hesapta sınır, parola isteyen karartma, ebeveyn parolası | `feature/5.6.1-shared-account-limits` | 87 | 0070 | 👀 |
+| 5.6.2 | "Şimdi çocuk kullanıyor" | `feature/5.6.2-child-in-use-mode` | 88 | 0071 | ⏳ |
+| 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | ⏳ |
+| 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | ⏳ |
+| 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | ⏳ |
+| 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | ⏳ |
+| 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | ⏳ |
+| 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | ⏳ |
+| 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | ⏳ |
+| 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | ⏳ |
+| 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | ⏳ |
+| 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | ⏳ |
+| 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | ⏳ |
+| 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | ⏳ |
+| 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | ⏳ |
+
+5.6.16 (telefonun kendi çocuk modu) kullanıcının Samsung Kids denemesini bekler; ondan önce başlanmaz.
+
+## 5.6.1 — Ortak hesapta süre sınırı
+
+- [x] **1.** Sınır motoru: ortak hesap, ebeveyn parolası, seçim, deneme sayacı
+- [x] **2.** Kararan ekranda parola kutusu ve seçenekler
+- [x] **3.** `balance.share`, `balance.password`, Yönetici Modu'nda ebeveyn parolası, denetim günlüğü
+- [x] **4.** Uygulamada **Ortak hesap** anahtarı, ebeveyn parolası bölümü; sınır konamayan yerde açıklama
+- [x] **5.** Telefona bildirim: parola sıfırlandı, karartma kapatıldı
+- [x] **6.** Protokol (§5.18, §5.23, §13), ADR-0070, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go'nun Linux'ta koşan paketleri (`-race`) geçti, Wine'da `agent`, `authz`, `shade`, `alerts` geçti; `rc_core` 240 (1 atlandı), `rc_ui` 828, masaüstü 27, mobil 37, Kotlin `agent-core` 356.
+
+Bulut ortamından kalan, bu sürümden önce de kalan testler: `rc_ui`'de 2 altın görüntü (yazı çizimi farkı), masaüstünde Windows yolu isteyen 2 test, Wine'da `TestProcessListReturnsProcesses`, `TestCallEndsWithItsConnections`, `TestShadeWindowCoversMonitors`.
+
+- Kararan ekran gerçek Windows'ta **denenmedi**; pencere testi Wine'da da kalıyor.
+- Android uygulamasındaki bildirim kodu yalnız tür denetiminden geçti; çözümlediği ileti `agent-core` testinde.
+- Eklendi: eşleşmiş cihaz yokken "yalnız telefondan sıfırlansın" seçilemez, son cihaz silinirse geçersiz olur.
+
+### Elle denenecekler
+- [ ] Kendi hesabını ortak yap, 5 dakika koy; ekran kararsın, parolayla açılsın
+- [ ] Dört seçeneğin her biri; **Ben kullanıyorum**'un kilitte, uykuda ve 30 dakika sonra bitmesi
+- [ ] Yanlış parola, 5 yanlıştan sonra bekleme; bu sırada telefondan Yönetici Modu
+- [ ] Ebeveyn parolası koyma, değiştirme, kaldırma, unutma; telefona gelen bildirim
+- [ ] Yalnız PIN kullanan ve parolasız Windows hesabı; Microsoft hesabı
+- [ ] Görev Yöneticisi'nden karartmayı kapatma: geri gelmesi ve bildirim
+- [ ] Birden çok monitör, farklı ölçekleme, tam ekran oyun üzerinde parola kutusu
+- [ ] Türkçe Q klavyede özel karakterli parola
+- [ ] Kararan ekranda **Hesap değiştir** ve **Bilgisayarı kapat**
+
+## Bulut ortamı
+
+- Go (`go.mod`'daki sürüm) ve Flutter 3.50.2, resmî arşivden. Metin eklenince `packages/rc_ui` içinde `flutter gen-l10n`.
+- Windows paketleri Linux'ta Wine 9 ve Xvfb ile koşar (`apt install wine64 xvfb`). Depo dışında bir sarmalayıcı:
+
+  ```sh
+  #!/bin/sh
+  # winexec.sh; WT = saniye sınırı
+  exec env -i PATH=/usr/bin:/bin HOME=/tmp/wh WINEPREFIX=/tmp/wp WINEDEBUG=-all \
+    timeout ${WT:-300} xvfb-run -a /usr/lib/wine/wine64 "$@" 2>/dev/null
+  ```
+
+  `env -i` gerekir, büyük ortam değişkenleri Wine'ı düşürüyor. Kullanımı (`windows-agent` içinde):
+
+  ```sh
+  GOOS=windows go test -exec /yol/winexec.sh ./internal/authz | tr -d '\r'
+  ```
+
+- `balance` testleri Linux'ta koşulur; Wine'da `TestLockWithoutHelper`, `TestRulePriority` ve `TestSystemReads` kalır.
+- Gerçek servisle interop: `rc-testagent` Windows hedefine derlenir, `GO` değişkenine `go run` yerine onu Wine'da çalıştıran bir betik verilir (ilk iki bağımsız değişkeni atar, `/tmp/…` yollarını `Z:\tmp\…` yapar, yalnız `{` ile başlayan satırları geçirir). Wine UDP rotası seçemediği için `internal/netutil/netutil.go`, `go build -overlay` ile yalnız bu derlemede `127.0.0.1` döndürür.
+
+  ```sh
+  GO=/yol/go-wine.sh RC_INTEROP_AGENTS=go dart test --run-skipped -t interop \
+    -N "dijital denge" test/interop/interop_test.dart
+  ```
+- Kotlin `agent-core`: Android SDK olmadan, yalnız o modülü içeren geçici bir Gradle projesiyle koşar (`LC_ALL=C.UTF-8`). Maven Central 429 verirse Google'ın yansısı kullanılır.
+- Android uygulaması (`mobile-app/android/app`): SDK olmadan yalnız tür denetimi. Geçici bir Kotlin/JVM projesi; bağımlılıklar `org.robolectric:android-all`, Flutter gömme kütüphanesi (`download.flutter.io`), `webrtc-sdk` ve `androidx.lifecycle:lifecycle-common`; `R` ve `FileProvider` yerine üretilmiş taslak.
+- `desktop-app/windows/runner/tray.cpp` ve testi mingw ile derlenip Wine'da koşar: `x86_64-w64-mingw32-g++ -std=c++17 -DUNICODE -D_UNICODE -DNOMINMAX -static tray.cpp test/tray_test.cpp -lshell32 -ladvapi32 -luser32 -lgdi32`.

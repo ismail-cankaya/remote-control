@@ -12,6 +12,7 @@ class ElevationStatus {
     this.reason,
     this.strict = false,
     this.accountRequired = false,
+    this.parentPassword = false,
   });
   final bool active;
   final ElevationMethod method;
@@ -30,6 +31,9 @@ class ElevationStatus {
   /// kendi parolası ve bilgisayardaki onay yetmez (ADR-0068).
   final bool accountRequired;
 
+  /// [accountRequired] iken hesap adı olmadan ebeveyn parolası da geçer (ADR-0070).
+  final bool parentPassword;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
@@ -38,6 +42,7 @@ class ElevationStatus {
     reason: reason,
     strict: strict,
     accountRequired: accountRequired,
+    parentPassword: parentPassword,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -49,6 +54,7 @@ class ElevationStatus {
       method: ElevationMethod.parse(m['method']),
       strict: m['strict'] == true,
       accountRequired: m['accountRequired'] == true,
+      parentPassword: m['parentPassword'] == true,
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {
@@ -64,7 +70,7 @@ abstract interface class ElevationApi {
   Future<ElevationStatus> status();
 
   /// [password] null: bilgisayarda onay sorulur (60 sn). [account]: Windows yönetici hesabı,
-  /// yalnız [ElevationStatus.accountRequired] iken.
+  /// yalnız [ElevationStatus.accountRequired] iken; null ise [password] ebeveyn parolasıdır.
   Future<ElevationStatus> begin({String? password, String? account});
 
   /// Kullanıcı bir şey yaptı: süre baştan başlar.
