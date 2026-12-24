@@ -7,6 +7,7 @@ import 'download_sink_android.dart';
 import 'file_opener_android.dart';
 import 'phone_camera.dart';
 import 'qr_scanner_page.dart';
+import 'support_host.dart';
 
 export 'qr_scanner_page.dart' show isPairingQr;
 
@@ -24,6 +25,7 @@ final mobileOverrides = [
   homeShortcutsProvider.overrideWithValue(const ChannelHomeShortcuts()),
   photoBackupProvider.overrideWithValue(const ChannelPhotoBackup()),
   pcAudioPlayerProvider.overrideWithValue(const ChannelPcAudioPlayer()),
+  supportHostProvider.overrideWith((_) => ChannelSupportHost()),
   meteredProvider.overrideWith(
     (ref) => ref.watch(agentChannelProvider).metered,
   ),

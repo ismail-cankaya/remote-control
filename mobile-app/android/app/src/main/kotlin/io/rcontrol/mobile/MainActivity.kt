@@ -16,6 +16,7 @@ class MainActivity : FlutterActivity() {
     private var alerts: io.rcontrol.mobile.alerts.PcAlertsChannel? = null
     private var shortcuts: io.rcontrol.mobile.shortcuts.HomeShortcutsChannel? = null
     private var camera: io.rcontrol.mobile.camera.CameraChannel? = null
+    private var call: io.rcontrol.mobile.call.CallChannel? = null
     private var visible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +73,7 @@ class MainActivity : FlutterActivity() {
         alerts = io.rcontrol.mobile.alerts.PcAlertsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         shortcuts = io.rcontrol.mobile.shortcuts.HomeShortcutsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         camera = io.rcontrol.mobile.camera.CameraChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        call = io.rcontrol.mobile.call.CallChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
@@ -96,6 +98,8 @@ class MainActivity : FlutterActivity() {
         shortcuts = null
         camera?.dispose()
         camera = null
+        call?.dispose()
+        call = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -105,6 +109,7 @@ class MainActivity : FlutterActivity() {
         backup?.onPermissionResult(requestCode)
         alerts?.onPermissionResult(requestCode)
         camera?.onPermissionResult(requestCode)
+        call?.onPermissionResult(requestCode)
         io.rcontrol.mobile.agent.PermissionWatcher.notifyChanged()
     }
 }

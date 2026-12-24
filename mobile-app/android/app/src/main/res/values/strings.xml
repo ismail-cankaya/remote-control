@@ -66,6 +66,9 @@
     <string name="shortcut_no_session">Bilgisayarda açık oturum yok</string>
     <string name="shortcut_failed">Yapılamadı</string>
     <string name="shortcut_unlock_phone">Önce telefonun kilidini açın</string>
+    <string name="call_channel">Görüşme</string>
+    <string name="call_end">Bitir</string>
+    <string name="call_title">%1$s ile görüşme</string>
     <string name="camera_channel">Bilgisayara kamera</string>
     <string name="camera_live">Kamera açık · %1$s görüyor</string>
     <string name="camera_ready">Kamera hazır · %1$s bekleniyor</string>
