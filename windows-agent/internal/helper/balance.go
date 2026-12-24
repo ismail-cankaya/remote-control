@@ -3,10 +3,13 @@ package helper
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
+	"remotecontrol/windows-agent/internal/apps"
 	"remotecontrol/windows-agent/internal/ipc"
 	"remotecontrol/windows-agent/internal/protocol"
 )
@@ -17,6 +20,10 @@ type BalanceOps interface {
 	Idle() time.Duration
 	// Sound: şu an ses çalıyor.
 	Sound() bool
+	// Front öndeki uygulamadır; bilinmiyorsa ya da masaüstüyse ok false.
+	Front() (app FrontApp, ok bool)
+	// Resolve uygulama listesindeki kimliği çevirir.
+	Resolve(id string) (FrontApp, error)
 	// ShowNotice uyarıyı odağı almadan gösterir; yenisi eskisinin yerine geçer.
 	ShowNotice(title, body string, d time.Duration) error
 }
@@ -26,35 +33,66 @@ type balanceNotice struct {
 	Left   int    `json:"leftSeconds"`
 	Action string `json:"action"`
 	In     int    `json:"inSeconds"`
+	App    string `json:"app"` // boş: bilgisayarın tamamı
 }
 
 // text uyarının metni ve görünme süresidir.
 func (n balanceNotice) text() (title, body string, show time.Duration) {
+	subject := "bilgisayar"
+	if n.App != "" {
+		subject = "“" + cleanApp(n.App) + "”"
+	}
 	if n.Kind == "soon" {
 		left := fmt.Sprintf("%d dakika", (n.Left+59)/60)
 		if n.Left <= 60 {
 			left = "1 dakikadan az"
 		}
-		body = "Bugünkü bilgisayar sürenizin bitmesine " + left + " kaldı."
+		body = "Bugünkü " + subject + " sürenizin bitmesine " + left + " kaldı."
 		if n.Action == "lock" {
 			body += " Süre dolunca ekran kilitlenir; işinizi kaydedin."
+			if n.App != "" {
+				body = strings.Replace(body, "Süre dolunca", "Süre dolunca bu uygulama öndeyken", 1)
+			}
 		}
 		return "Süre azalıyor", body, 20 * time.Second
 	}
-	body = "Bugünkü bilgisayar süreniz doldu."
+	body = "Bugünkü " + subject + " süreniz doldu."
 	if n.In > 0 {
-		body += fmt.Sprintf(" Ekran %d saniye sonra kilitlenecek; işinizi kaydedin.", n.In)
+		if n.App != "" {
+			body += fmt.Sprintf(" Uygulamayı kapatın; açık kalırsa ekran %d saniye sonra kilitlenecek.", n.In)
+		} else {
+			body += fmt.Sprintf(" Ekran %d saniye sonra kilitlenecek; işinizi kaydedin.", n.In)
+		}
 		return "Süre doldu", body, time.Duration(n.In) * time.Second
 	}
 	return "Süre doldu", body, 30 * time.Second
 }
 
-// WithBalance, balance.activity ve balance.notice isteklerini işler; kalanını next'e verir.
+// WithBalance, balance.activity, balance.resolve ve balance.notice isteklerini işler; kalanını next'e verir.
 func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler {
 	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
 		switch method {
 		case "balance.activity":
-			return map[string]any{"idleSeconds": int(ops.Idle() / time.Second), "sound": ops.Sound()}, nil
+			r := map[string]any{"idleSeconds": int(ops.Idle() / time.Second), "sound": ops.Sound()}
+			if a, ok := ops.Front(); ok {
+				r["app"] = a
+			}
+			return r, nil
+		case "balance.resolve":
+			var p struct {
+				ID string `json:"id"`
+			}
+			if json.Unmarshal(params, &p) != nil || p.ID == "" || len(p.ID) > apps.MaxIDLen {
+				return nil, invalid("uygulama kimliği geçersiz")
+			}
+			a, err := ops.Resolve(p.ID)
+			switch {
+			case errors.Is(err, ErrAppUnknown):
+				return nil, invalid("Uygulama listede yok; listeyi yenileyin")
+			case err != nil:
+				return nil, unavailable("Uygulama listesi hazırlanıyor")
+			}
+			return a, nil
 		case "balance.notice":
 			var n balanceNotice
 			if json.Unmarshal(params, &n) != nil || n.Kind != "soon" && n.Kind != "over" || n.Left < 0 || n.In < 0 {

@@ -37,6 +37,7 @@ const (
 // WindowsBalance, [BalanceOps]'un Windows uygulamasıdır.
 type WindowsBalance struct {
 	Ops *WindowsOps
+	*WindowsApps
 
 	mu          sync.Mutex
 	hwnd        uintptr
