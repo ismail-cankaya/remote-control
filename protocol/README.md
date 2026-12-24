@@ -204,7 +204,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `admin.remote` (3.2.0, §5.20), `message.chat` (3.5.0, §5.21), `support.call` (4.0.0, §5.22), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`, `support.call`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `admin.remote` (3.2.0, §5.20), `message.chat` (3.5.0, §5.21), `support.call` (4.0.0, §5.22), `support.video` (4.1.0, §5.22), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`, `support.call`, `support.video`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17), `camera.stream` (2.4.0, §5.16). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
@@ -732,13 +732,13 @@ Sıkı modda Yönetici Modu kapalı kumandaya olay `{}` ile gider.
 
 [ADR-0067](../docs/adr/0067-transparent-calls.md). Destek `support.call` yeteneğiyle bildirilir; oturum gerektirir, Bluetooth'ta kapalıdır. Ses, kumanda ile bilgisayardaki masaüstü uygulaması arasında doğrudan gider (WebRTC, Opus, STUN yok, trickle yok); servis yalnız sinyali taşır.
 
-**Ortamlar:** `pcMic` (bilgisayarın mikrofonu), `adminMic` (kumandanın mikrofonu).
+**Ortamlar:** `pcMic` (bilgisayarın mikrofonu), `adminMic` (kumandanın mikrofonu), `pcCam` ve `adminCam` (kameraları, 4.1.0; destek `support.video` yeteneğiyle bildirilir).
 
 | Metot (dış kanal) | `params` | `result` | Yetki |
 |---|---|---|---|
 | `support.request` | `{media}` | `{callId, timeoutSeconds}` — soru arka planda sorulur | Yönetici Modu |
 | `support.answer` | `{callId, sdp}` | `{}` | eşleşmiş |
-| `support.close` | `{callId, medium}` | `{}` — ortamı kapatır; sonuncusu görüşmeyi bitirir | eşleşmiş |
+| `support.close` | `{callId, medium, failed?}` | `{}` — ortamı kapatır; sonuncusu görüşmeyi bitirir. `failed: true`: ortam açılamadı (4.1.0) | eşleşmiş |
 | `support.end` | `{callId}` | `{}` | eşleşmiş |
 
 Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. Bağlantı kopunca görüşme biter.
@@ -748,7 +748,7 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `support.join` | `{ticket}` | `{callId, name, media}` — bilet bir kez geçerlidir. Mikrofon yalnız bu listeye göre açılır |
 | `support.offer` | `{callId, sdp}` | `{}` |
 | `support.connected` | `{callId}` | `{}` |
-| `support.close` | `{callId, medium}` | `{}` |
+| `support.close` | `{callId, medium, failed?}` | `{}` |
 | `support.end` | `{callId, reason?}` | `{}` |
 | `support.left` | `{callId}` | `{}` — bütün ortamlar bırakıldı; gösterge bundan sonra kalkar |
 
@@ -757,9 +757,10 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `support.state` | `{callId, state: "asking"\|"opening"\|"connecting"\|"active", media}` |
 | `support.offer` | `{callId, sdp}` — kumandaya |
 | `support.answer` | `{callId, sdp}` — bilgisayara |
-| `support.media` | `{callId, media}` — ortam kapandı |
+| `support.media` | `{callId, media, failed?}` — ortam kapandı; `failed`: açılamadığı için kapanan |
 | `support.ended` | `{callId, reason}` |
 
+- Kabul edilen ortamlar istenenden az olabilir; `asking`'den sonraki `support.state` olayının `media`'sı geçerlidir (4.1.0).
 - **Sıra:** `request` → kabul sorusu → gösterge → bilet → `join` → `offer` → `answer` → `connected`.
 - SDP'nin yönü açık ortamlardan fazlasını isterse `permission_denied` (`media_not_allowed`).
 - **İstek hataları** (`unavailable`, `data.reason`): `busy`, `no_session`, `screen_active`, `cooldown` (+`retryAfter`), `unsupported`. Görüşme sürerken `screen.start` → `call_active`.
@@ -816,7 +817,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
 | `message.notify` | `{clientId, name, text, count}` | `{}` — okunmamış mesaj bildirimi; kumanda başına tek. Oturum kilitliyken metin gösterilmez (3.6.0) |
 | `message.clear` | `{clientId}` | `{}` |
-| `support.confirm` | `{name, media, timeoutMs}` | `{approved, reason?: "rejected"\|"timeout"\|"locked"}` (4.0.0) |
+| `support.confirm` | `{name, media, timeoutMs}` | `{approved, media?, reason?: "rejected"\|"timeout"\|"locked"}` (4.0.0) — `media`: kabul edilenler; ses ve görüntü ayrı sorulur (4.1.0) |
 | `support.dismiss` | `{}` | `{}` — açık soruyu kapatır |
 | `support.indicator` | `{active, name, media}` | `{}` — gösterge görünür olunca döner |
 | `support.watch` | `{}` | `{reason}` — `""`: gösterge duruyor; dolu ise görüşme biter: `user_ended`, `locked`, `indicator_lost` |

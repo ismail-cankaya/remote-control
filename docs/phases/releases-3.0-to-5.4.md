@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 (`release/4`)
-- **Sıradaki:** 4.1.0, dal `feature/4.1-video-calls` (`release/4`'ten)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 ve 4.1.0 (`release/4`)
+- **Sıradaki:** 4.2.0, dal `feature/4.2-calls-during-screen-sharing` (`release/4`'ten)
 
 ## Çalışma kuralları
 
@@ -30,7 +30,7 @@
 | 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | 👀 |
 | 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | 👀 |
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ✅ |
-| 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ⬜ |
+| 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ✅ |
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ⬜ |
 | 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | ⬜ |
 | 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | ⬜ |
@@ -208,3 +208,28 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, Kotlin 
 - [ ] Bilgisayarı kilitleyince görüşmenin bitmesi
 - [ ] Telefonda ekran kapalıyken ses, bildirimdeki **Bitir**, Bluetooth kulaklık
 - [ ] Güvenlik duvarının iki cihaz arasındaki sese izin vermesi
+
+## 4.1.0 — Görüntülü görüşme
+
+- [x] **1.** Dört ortam; `support.video` yeteneği, `failed` bilgisi
+- [x] **2.** Bilgisayarda ses ve görüntü için ayrı kabul; göstergede "Kamera açık"
+- [x] **3.** İki uygulamada görüntü alanı, önizleme, kamera seçme ve çevirme
+- [x] **4.** Telefonda kamera izni; "Telefonu kamera yap" ile tek kullanan kuralı
+- [x] **5.** Kalite sınırı, kare vermeyen kameranın bırakılması
+- [x] **6.** Protokol, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, `rc_ui` 789, masaüstü 29, mobil 37. Kotlin `agent-core` değişmedi; telefon uygulaması derlendi.
+
+- 4.0'daki "gösterge olmadan açılmaz" testinin tamamı kamera için de çalışır.
+- Bilgisayarın gerçek kamerası denemede açılmadı (başında kimse yoktu); gerçek görüntü aşağıdaki listede.
+
+### Elle denenecekler
+- [ ] Gerçek kamerayla dört ortamın birleşimleri
+- [ ] Sesi kabul edip görüntüyü reddetme
+- [ ] İki uçta da kamera başka uygulamadayken istek
+- [ ] Zayıf Wi-Fi'da görüntünün düşüp görüşmenin sürmesi
+- [ ] Telefonu döndürme, ön ve arka kamera
+- [ ] "Telefonu kamera yap" açıkken görüşme isteği ve tersi
+- [ ] Bilgisayarda ikinci kamerayı seçme
+- [ ] Telefonda ekran kapanınca kameranın sürmesi ve bildirim

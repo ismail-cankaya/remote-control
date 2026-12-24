@@ -152,10 +152,17 @@ type indicatorNote struct {
 func (n indicatorNote) active() bool { return n.screen || n.audio || n.call }
 
 func (n indicatorNote) callText() string {
-	parts := []string{"Sesli görüşme"}
-	if slices.Contains(n.callMedia, "pcMic") {
-		parts[0] = "Mikrofon açık"
+	mic, cam := slices.Contains(n.callMedia, "pcMic"), slices.Contains(n.callMedia, "pcCam")
+	first := "Görüşme sürüyor"
+	switch {
+	case mic && cam:
+		first = "Kamera ve mikrofon açık"
+	case cam:
+		first = "Kamera açık"
+	case mic:
+		first = "Mikrofon açık"
 	}
+	parts := []string{first}
 	if n.screen {
 		parts = append(parts, "ekranınız izleniyor")
 	}

@@ -2148,11 +2148,11 @@ class RcLocalizationsTr extends RcLocalizations {
   String get sectionCall => 'Görüşme';
 
   @override
-  String get overviewCall => 'Bilgisayar başındaki kişiyle sesli konuşma';
+  String get overviewCall => 'Bilgisayar başındaki kişiyle konuşma';
 
   @override
   String get callHint =>
-      'Bilgisayardaki kişi kabul ederse başlar. Ses doğrudan iki cihaz arasında gider ve kaydedilmez.';
+      'Bilgisayardaki kişi kabul ederse başlar. Ses ve görüntü doğrudan iki cihaz arasında gider, kaydedilmez.';
 
   @override
   String get callReceive => 'Ses al';
@@ -2257,11 +2257,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callEndMedia =>
-      'Mikrofon açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.';
+      'Mikrofon ya da kamera açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.';
 
   @override
   String get callEndConnect =>
-      'İki cihaz arasında ses bağlantısı kurulamadı. Aynı ağda olduklarını denetleyin.';
+      'İki cihaz arasında bağlantı kurulamadı. Aynı ağda olduklarını denetleyin.';
 
   @override
   String get callEndConnection => 'Bağlantı koptuğu için görüşme bitti';
@@ -2288,10 +2288,82 @@ class RcLocalizationsTr extends RcLocalizations {
   String get auditCallAccept => 'Görüşme bilgisayarda kabul edildi';
 
   @override
-  String get auditCallClose => 'Görüşmede ses kapatıldı';
+  String get auditCallClose => 'Görüşmede ortam kapatıldı';
 
   @override
   String get auditCallEnd => 'Görüşme bitti';
+
+  @override
+  String get callVideoReceiveHint =>
+      'Bilgisayarın kamerası açılır; karşıdakini görürsünüz';
+
+  @override
+  String get callVideoReceive => 'Görüntü al';
+
+  @override
+  String get callVideoSend => 'Görüntü gönder';
+
+  @override
+  String get callVideoSendHint => 'Kameranız açılır; bilgisayarda görünürsünüz';
+
+  @override
+  String get callStopSee => 'Bilgisayarın kamerasını kapat';
+
+  @override
+  String get callStopShow => 'Kameramı kapat';
+
+  @override
+  String get callPcStopCam => 'Kamerayı kapat';
+
+  @override
+  String get callPcStopVideo => 'Karşının görüntüsünü kapat';
+
+  @override
+  String callPcCamOn(String name) {
+    return 'Kameranız açık; $name sizi görüyor';
+  }
+
+  @override
+  String get callFlip => 'Ön / arka kamera';
+
+  @override
+  String get callPickCamera => 'Kamera seç';
+
+  @override
+  String get callOwnVideo => 'Kendi kameranız';
+
+  @override
+  String callOtherVideo(String name) {
+    return '$name kamerası';
+  }
+
+  @override
+  String get callVideoWaiting => 'Görüntü bekleniyor';
+
+  @override
+  String callDeclined(String media) {
+    return 'Bilgisayarda kabul edilmedi: $media';
+  }
+
+  @override
+  String callFailed(String media) {
+    return 'Açılamadı: $media. Bağlı olduğunu ve başka uygulamada kullanılmadığını denetleyin.';
+  }
+
+  @override
+  String get callCameraDenied =>
+      'Görüntü göndermek için telefonda kamera izni verin ya da Görüntü gönder\'i kapatın';
+
+  @override
+  String get callCameraBusy =>
+      'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Bu cihaz → Telefonu kamera yap\'ı durdurun.';
+
+  @override
+  String get callCameraFailed => 'Kamera değiştirilemedi';
+
+  @override
+  String get cameraInCall =>
+      'Kameranız şu an görüşmede kullanılıyor. Önce görüşmeyi bitirin ya da görüşmede kameranızı kapatın.';
 
   @override
   String get sectionApps => 'Uygulamalar';

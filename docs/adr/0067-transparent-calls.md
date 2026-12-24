@@ -1,6 +1,6 @@
 # ADR-0067: Şeffaf sesli ve görüntülü görüşme
 
-- **Durum:** Kabul (4.0.0 ses)
+- **Durum:** Kabul (4.0.0 ses, 4.1.0 görüntü)
 - **Tarih:** 2026-12-24
 - **Karar veren:** Kullanıcı (plan); ayrıntılar öneridir
 
@@ -20,6 +20,15 @@ Yardım eden kişi, bilgisayar başındaki kişiyle konuşabilmeli. Bilgisayarı
 10. Hiçbir ses kaydedilmez. Günlüğe istek, kabul, kapatılan ortam ve bitiş nedeni yazılır.
 11. Telefonda mikrofon izni yalnız **Ses gönder** seçiliyken sorulur; sürekli bildirimde **Bitir** vardır.
 
+## Görüntü (4.1.0)
+1. Dört ortam vardır: iki mikrofon, iki kamera. Hepsi tek tek ya da birlikte istenir.
+2. **Ses ve görüntü bilgisayarda ayrı sorulur**; biri kabul edilip öteki reddedilebilir. İki sorunun toplam süresi 60 saniyedir. Yanıtlanmayan soru rettir.
+3. Gösterge "Kamera açık" ya da "Kamera ve mikrofon açık" yazar. Mikrofon için geçerli sıra ve denetimlerin hepsi kamera için de geçerlidir.
+4. **Açılamayan ortam görüşmeyi bitirmez**, yalnız o ortam kapanır ve iki tarafa nedeni yazılır. Bağlandıktan 8 saniye sonra hiç kare vermeyen kamera da açılamamış sayılır: kamera başka uygulamadaysa Android açılışta hata vermez.
+5. **Kalite:** en çok 1280×720, 30 kare, 2,5 Mbit/sn. Zayıf bağlantıda WebRTC kareyi ve çözünürlüğü birlikte düşürür; kendi ölçümümüz yoktur.
+6. Bilgisayarda birden çok kamera varsa görüşme penceresinden seçilir ve hatırlanır. Uygulamanın kendi sanal kamerası (ADR-0061) kendiliğinden seçilmez.
+7. **Telefonun kamerasını aynı anda tek özellik kullanır.** "Telefonu kamera yap" açıkken görüntülü görüşme istenemez, görüşmede kamera açıkken de o başlatılamaz; ikisi de nedenini yazar.
+
 ## Deneme (2026-12-24)
 Bu bilgisayarda ayrı bir deneme programıyla, iki uç aynı süreçte, gelen ses kısılarak:
 
@@ -30,6 +39,8 @@ Bu bilgisayarda ayrı bir deneme programıyla, iki uç aynı süreçte, gelen se
 | İkisi | `sendrecv` / `sendrecv` | 96 / 96 |
 
 Mikrofonun kapanması 35 – 39 ms sürdü. Yankı engelleme `flutter_webrtc`'nin Windows kaynağında açık gelir; hoparlörle gerçek yankı ve iki cihaz arasındaki bağlantı cihazda denenecek.
+
+**Görüntü (4.1.0):** başında kimse yokken bilgisayarın kamerası açılmadı. Bağlantı, kaynak değiştirme, kare gelmeyen kaynağın bırakılması ve kalite sınırı gerçek kütüphaneyle, kare üretmeyen bir pencere kaynağıyla denendi. Gerçek kamera görüntüsü cihazda denenecek.
 
 ## Değerlendirilen Alternatifler
 - **Sesi servisin yakalaması:** servis SYSTEM olarak çalışır; mikrofon izni ve Windows'un kendi mikrofon simgesi kullanıcıya görünmezdi. Yankı engellemeyi de biz yazardık.

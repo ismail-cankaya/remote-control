@@ -19,7 +19,7 @@ type SupportService interface {
 	Offer(p support.Party, id, sdp string) error
 	Answer(p support.Party, id, sdp string) error
 	Connected(p support.Party, id string) error
-	Close(p support.Party, id string, md support.Medium) error
+	Close(p support.Party, id string, md support.Medium, failed bool) error
 	End(p support.Party, id, reason string) error
 	Left(p support.Party, id string)
 	ConnClosed(p support.Party)
@@ -88,6 +88,7 @@ func (s *ControlServer) support(p support.Party, client string, msg protocol.Mes
 		SDP    string   `json:"sdp"`
 		Ticket string   `json:"ticket"`
 		Reason string   `json:"reason"`
+		Failed bool     `json:"failed"`
 	}
 	if err := decodeParams(msg.Params, &q); err != nil {
 		return nil, err
@@ -120,7 +121,7 @@ func (s *ControlServer) support(p support.Party, client string, msg protocol.Mes
 	case "support.connected":
 		err = sup.Connected(p, q.CallID)
 	case "support.close":
-		err = sup.Close(p, q.CallID, support.Medium(q.Medium))
+		err = sup.Close(p, q.CallID, support.Medium(q.Medium), q.Failed)
 	case "support.end":
 		err = sup.End(p, q.CallID, q.Reason)
 	case "support.left":

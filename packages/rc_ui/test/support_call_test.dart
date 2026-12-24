@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/support/support_peer.dart' show pickCamera;
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -12,6 +13,7 @@ import 'fakes.dart';
 void main() {
   final a = agent('pc-1');
   const both = {SupportMedium.pcMic, SupportMedium.adminMic};
+  const all = {...SupportMedium.values};
 
   group('kumanda', () {
     late FakeAgentSession session;
@@ -22,7 +24,9 @@ void main() {
     Future<ProviderContainer> open(WidgetTester t) async {
       tall(t);
       session = FakeAgentSession(
-        capabilities: caps(extra: {Cap.supportCall, Cap.adminElevation}),
+        capabilities: caps(
+          extra: {Cap.supportCall, Cap.supportVideo, Cap.adminElevation},
+        ),
       );
       session.elevation.active = true;
       peer = FakeSupportPeer();
@@ -70,7 +74,7 @@ void main() {
       await event(t, const SupportSdp('başka', 'x'));
       expect(peers, 0);
       await event(t, const SupportSdp('g1', 'teklif'));
-      expect(peer.mic, isTrue);
+      expect(peer.open, isNotEmpty);
       expect(session.support.calls.last, 'answer cevap');
       await event(
         t,
@@ -85,7 +89,7 @@ void main() {
       await settle(t);
       await t.tap(find.text('Mikrofonumu kapat'));
       await settle(t);
-      expect(peer.mic, isFalse);
+      expect(peer.open, isEmpty);
       expect(session.support.calls.last, 'close adminMic');
       await event(t, const SupportMediaChanged('g1', {SupportMedium.pcMic}));
       expect(find.text('Mikrofonumu kapat'), findsNothing);
@@ -98,6 +102,116 @@ void main() {
       expect(host.calls.last, 'stop');
       expect(find.text('Görüşme bitti'), findsOneWidget);
       expect(c.read(supportCallProvider)!.live, isFalse);
+    });
+
+    testWidgets('dört ortam: görüntüler, kapatma ve kamera çevirme', (t) async {
+      await open(t);
+      await t.tap(find.text('Görüntü al'));
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      await request(t);
+      expect(session.support.calls, ['request pcMic,adminMic,pcCam,adminCam']);
+      expect(host.calls, ['start Çalışma Masası PC mic cam video']);
+      await event(
+        t,
+        const SupportStateChanged('g1', SupportState.connecting, all),
+      );
+      await event(t, const SupportSdp('g1', 'teklif'));
+      expect(peer.open, {SupportMedium.adminMic, SupportMedium.adminCam});
+      expect(find.bySemanticsLabel('Kendi kameranız'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Çalışma Masası PC kamerası'),
+        findsOneWidget,
+      );
+      await t.tap(find.text('Ön / arka kamera'));
+      await settle(t);
+      expect(peer.flips, 1);
+      await t.tap(find.text('Kameramı kapat'));
+      await settle(t);
+      expect(peer.open, {SupportMedium.adminMic});
+      await event(
+        t,
+        const SupportMediaChanged('g1', {
+          SupportMedium.pcMic,
+          SupportMedium.adminMic,
+          SupportMedium.pcCam,
+        }),
+      );
+      expect(host.calls.last, 'start Çalışma Masası PC mic video');
+      expect(find.bySemanticsLabel('Kendi kameranız'), findsNothing);
+      expect(find.text('Ön / arka kamera'), findsNothing);
+    });
+
+    testWidgets('ses kabul, görüntü ret: kamera açılmaz ve yazılır', (t) async {
+      await open(t);
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      await request(t);
+      await event(
+        t,
+        const SupportStateChanged('g1', SupportState.opening, both),
+      );
+      expect(host.calls.last, 'start Çalışma Masası PC mic');
+      expect(
+        find.text('Bilgisayarda kabul edilmedi: Görüntü gönder'),
+        findsOneWidget,
+      );
+      await event(t, const SupportSdp('g1', 'teklif'));
+      expect(peer.opened, {SupportMedium.adminMic});
+    });
+
+    testWidgets('kamera açılamazsa ses sürer', (t) async {
+      await open(t);
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      await request(t);
+      peer.broken.add(SupportMedium.adminCam);
+      await event(
+        t,
+        const SupportStateChanged('g1', SupportState.connecting, {
+          ...both,
+          SupportMedium.adminCam,
+        }),
+      );
+      await event(t, const SupportSdp('g1', 'teklif'));
+      expect(session.support.calls, contains('close adminCam failed'));
+      await event(
+        t,
+        const SupportMediaChanged('g1', both, failed: SupportMedium.adminCam),
+      );
+      expect(peer.open, {SupportMedium.adminMic});
+      expect(find.textContaining('Açılamadı: Görüntü gönder'), findsOneWidget);
+      expect(find.text('Görüşmeyi bitir'), findsOneWidget);
+    });
+
+    testWidgets('kamera bilgisayara görüntü gönderirken görüşme istenemez', (
+      t,
+    ) async {
+      await open(t);
+      host.result = SupportPermit.cameraBusy;
+      await request(t);
+      expect(session.support.calls, isEmpty);
+      expect(find.textContaining('Telefonu kamera yap'), findsOneWidget);
+    });
+
+    testWidgets('görüntüyü desteklemeyen bilgisayarda anahtarları görünmez', (
+      t,
+    ) async {
+      tall(t);
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a, section: DeviceSection.call),
+          store: FakeStore([a]),
+          gateway: FakeGateway(
+            sessions: [
+              FakeAgentSession(capabilities: caps(extra: {Cap.supportCall})),
+            ],
+          ),
+        ),
+      );
+      await settle(t);
+      expect(find.text('Ses al'), findsOneWidget);
+      expect(find.text('Görüntü al'), findsNothing);
     });
 
     testWidgets('ret nedeni yazılır, mikrofon hiç açılmaz', (t) async {
@@ -114,7 +228,7 @@ void main() {
       'mikrofon izni yoksa istek gitmez; yalnız ses al izin istemez',
       (t) async {
         await open(t);
-        host.allowed = false;
+        host.result = SupportPermit.micDenied;
         await request(t);
         expect(session.support.calls, isEmpty);
         expect(find.textContaining('mikrofon izni verin'), findsOneWidget);
@@ -122,9 +236,9 @@ void main() {
         await settle(t);
         await request(t);
         expect(session.support.calls, ['request pcMic']);
-        expect(host.calls, ['start Çalışma Masası PC sound']);
+        expect(host.calls, ['start Çalışma Masası PC']);
         await event(t, const SupportSdp('g1', 'teklif'));
-        expect(peer.micOpened, 0);
+        expect(peer.opened, isEmpty);
       },
     );
 
@@ -169,10 +283,11 @@ void main() {
     testWidgets('telefonda mikrofon açılamazsa görüşme biter', (t) async {
       await open(t);
       await request(t);
-      peer.error = 'meşgul';
+      peer.broken.add(SupportMedium.adminMic);
       await event(t, const SupportSdp('g1', 'teklif'));
-      expect(session.support.calls.last, 'end');
-      expect(find.textContaining('Mikrofon açılamadı'), findsOneWidget);
+      expect(session.support.calls, contains('close adminMic failed'));
+      await event(t, const SupportEnded('g1', SupportEnd.mediaFailed));
+      expect(find.textContaining('Mikrofon ya da kamera açılamadı'), findsOne);
       expect(peer.closed, isTrue);
     });
 
@@ -186,7 +301,7 @@ void main() {
       await event(t, const SupportSdp('g1', 'teklif'));
       await session.support.events_.close();
       await settle(t);
-      expect(peer.mic, isFalse);
+      expect(peer.open, isEmpty);
       expect(c.read(supportCallProvider)!.ended, SupportEnd.connection);
     });
 
@@ -253,7 +368,7 @@ void main() {
       t,
     ) async {
       await open(t);
-      expect(peer.micOpened, 0);
+      expect(peer.opened, isEmpty);
       await ring(t);
       expect(find.text('Telefon ile görüşme'), findsOneWidget);
       expect(find.text('Mikrofonunuz açık; Telefon sizi duyuyor'), findsOne);
@@ -269,7 +384,7 @@ void main() {
       );
       expect(find.text('Görüşme sürüyor'), findsOneWidget);
       await event(t, const SupportEnded('g1', SupportEnd.adminEnded));
-      expect(peer.mic, isFalse);
+      expect(peer.open, isEmpty);
       expect(support().calls.sublist(3), ['peer closed', 'left']);
       expect(find.text('Görüşme bitti'), findsOneWidget);
     });
@@ -278,7 +393,7 @@ void main() {
       final c = await open(t);
       support().joined = null;
       await ring(t);
-      expect(peer.micOpened, 0);
+      expect(peer.opened, isEmpty);
       expect(c.read(pcSupportCallProvider), isNull);
       expect(find.byType(PcCallPage), findsNothing);
     });
@@ -286,9 +401,35 @@ void main() {
     testWidgets('mikrofon istenmediyse açılmaz', (t) async {
       await open(t, media: {SupportMedium.adminMic});
       await ring(t);
-      expect(peer.micOpened, 0);
+      expect(peer.opened, isEmpty);
       expect(find.text('Mikrofonunuz kapalı'), findsOneWidget);
       expect(find.text('Mikrofonu kapat'), findsNothing);
+    });
+
+    testWidgets('kamera yalnız listede varsa açılır, seçilir ve hatırlanır', (
+      t,
+    ) async {
+      final c = await open(t, media: {SupportMedium.pcCam});
+      await ring(t);
+      expect(peer.opened, {SupportMedium.pcCam});
+      expect(find.text('Kameranız açık; Telefon sizi görüyor'), findsOneWidget);
+      expect(find.text('Mikrofonunuz kapalı'), findsOneWidget);
+      await t.tap(find.text('Kamera seç'));
+      await settle(t);
+      await t.tap(find.text('USB'));
+      await settle(t);
+      expect(peer.camera, 'c2');
+      expect(c.read(appPrefsProvider).callCamera, 'c2');
+      await t.tap(find.text('Kamerayı kapat'));
+      await settle(t);
+      expect(peer.open, isEmpty);
+      expect(support().calls.last, 'close pcCam');
+    });
+
+    testWidgets('kabul edilmeyen kamera açılmaz', (t) async {
+      await open(t);
+      await ring(t);
+      expect(peer.opened, {SupportMedium.pcMic});
     });
 
     testWidgets('mikrofonu kapatma ve bitirme düğmeleri', (t) async {
@@ -296,7 +437,7 @@ void main() {
       await ring(t);
       await t.tap(find.text('Mikrofonu kapat'));
       await settle(t);
-      expect(peer.mic, isFalse);
+      expect(peer.open, isEmpty);
       expect(support().calls.last, 'close pcMic');
       await t.tap(find.text('Görüşmeyi bitir'));
       await settle(t);
@@ -309,7 +450,7 @@ void main() {
       await ring(t);
       await support().events_.close();
       await settle(t);
-      expect(peer.mic, isFalse);
+      expect(peer.open, isEmpty);
       expect(peer.closed, isTrue);
       expect(c.read(pcSupportCallProvider)!.ended, SupportEnd.connection);
     });
@@ -325,16 +466,32 @@ void main() {
       peer.gate!.complete();
       await settle(t);
       expect(support().calls.sublist(1), ['peer closed', 'left']);
-      expect(peer.mic, isFalse);
+      expect(peer.open, isEmpty);
     });
 
     testWidgets('mikrofon yoksa neden bildirilir', (t) async {
-      await open(t);
-      peer.error = 'yok';
+      await open(t, media: {SupportMedium.pcMic});
+      peer.broken.add(SupportMedium.pcMic);
       await ring(t);
-      expect(support().calls, containsAllInOrder(['end media_failed', 'left']));
-      expect(find.textContaining('Mikrofon açılamadı'), findsOneWidget);
+      expect(support().calls, ['join BILET', 'close pcMic failed']);
+      await event(t, const SupportEnded('g1', SupportEnd.mediaFailed));
+      expect(support().calls.last, 'left');
+      expect(find.textContaining('Mikrofon ya da kamera açılamadı'), findsOne);
     });
+  });
+
+  test('sanal kamera kendiliğinden seçilmez', () {
+    const all = [
+      (id: 'v', name: 'Remote Control Kamera'),
+      (id: 'a', name: 'Dahili'),
+      (id: 'b', name: 'USB'),
+    ];
+    expect(pickCamera(all, null), 'a');
+    expect(pickCamera(all, 'b'), 'b');
+    expect(pickCamera(all, 'v'), 'v');
+    expect(pickCamera(all, 'yok'), 'a');
+    expect(pickCamera(const [], 'b'), isNull);
+    expect(pickCamera(all.sublist(0, 1), null), isNull);
   });
 
   test('istemci: olaylar, istek gövdeleri ve bilinmeyen neden', () async {

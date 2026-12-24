@@ -94,7 +94,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"alerts.watch": avail(s.d.Alerts != nil),
 			"screen.view":  avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
-			"support.call":    call,
+			"support.call":    call, "support.video": call,
 		},
 		"session": map[string]any{"active": h != nil, "user": user},
 	}

@@ -37,7 +37,7 @@ func (d *callDesk) Call(ctx context.Context, method string, params any) (json.Ra
 	case "support.confirm":
 		d.asked <- struct{}{}
 		if <-d.answer {
-			return json.RawMessage(`{"approved":true}`), nil
+			return json.RawMessage(`{"approved":true,"media":["pcMic","adminMic"]}`), nil
 		}
 		return json.RawMessage(`{"approved":false,"reason":"rejected"}`), nil
 	case "support.dismiss":

@@ -55,7 +55,7 @@ type desk struct {
 	prompting func() bool
 	leaked    bool // soru açıkken uzaktan giriş kesik değildi
 
-	answer       chan string // "yes", "no", "timeout", "locked"
+	answer       chan string // "yes", "audio" (yalnız ses), "no", "timeout", "locked"
 	dismissed    chan struct{}
 	lost         chan string // watch'ın döneceği neden
 	dead         chan struct{}
@@ -96,8 +96,12 @@ func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMes
 		}
 		select {
 		case a := <-d.answer:
-			if a == "yes" {
-				return json.RawMessage(`{"approved":true}`), nil
+			switch a {
+			case "yes":
+				b, _ := json.Marshal(map[string]any{"approved": true, "media": p.Media})
+				return b, nil
+			case "audio":
+				return json.RawMessage(`{"approved":true,"media":["pcMic","adminMic"]}`), nil
 			}
 			return json.RawMessage(`{"approved":false,"reason":"` + a + `"}`), nil
 		case <-d.dismissed:
@@ -161,7 +165,7 @@ func (d *desk) called(method string) bool {
 	return slices.Contains(d.calls, method)
 }
 
-// app, masaüstü uygulamasının sahtesidir. Mikrofonu gerçek uygulama gibi yalnız Join'in
+// app, masaüstü uygulamasının sahtesidir. Mikrofonu ve kamerayı gerçek uygulama gibi yalnız Join'in
 // döndürdüğü listeye göre açar ve bittiğini duyunca kapatır.
 type app struct {
 	*party
@@ -172,7 +176,7 @@ type app struct {
 	amu      sync.Mutex
 	id       string
 	mic      bool
-	unshown  bool // gösterge ekranda değilken mikrofon açıldı
+	unshown  bool // gösterge ekranda değilken ortam açıldı
 	joinErr  error
 	joinDone chan struct{}
 }
@@ -201,7 +205,7 @@ func (a *app) open(ticket string) {
 		return
 	}
 	a.id = j.CallID
-	if slices.Contains(j.Media, PCMic) {
+	if slices.Contains(j.Media, PCMic) || slices.Contains(j.Media, PCCam) {
 		a.mic, a.unshown = true, !a.d.visible()
 	}
 }
@@ -335,18 +339,24 @@ func TestNotAccepted(t *testing.T) {
 	}
 }
 
-// Gösterge olmadan mikrofonun açılabildiği hiçbir yol yok: göstergenin açılamadığı ya da
-// kaybolduğu her durumda görüşme biter ve mikrofon kapanır.
-func TestNoMicrophoneWithoutIndicator(t *testing.T) {
+// Gösterge olmadan mikrofonun ya da kameranın açılabildiği hiçbir yol yok: göstergenin açılamadığı ya da
+// kaybolduğu her durumda görüşme biter ve ortam kapanır.
+func TestNoMediaWithoutIndicator(t *testing.T) {
+	for _, md := range []Medium{PCMic, PCCam} {
+		t.Run(string(md), func(t *testing.T) { testIndicatorFirst(t, md) })
+	}
+}
+
+func testIndicatorFirst(t *testing.T, md Medium) {
 	t.Run("gösterge açılamıyor", func(t *testing.T) {
 		m, d, phone, _ := setup(t, nil)
 		a := newApp(m, d)
 		d.indicatorErr = errors.New("pencere açılamadı")
-		id, _ := m.Request(phone, "c1", []Medium{PCMic})
+		id, _ := m.Request(phone, "c1", []Medium{md})
 		d.answer <- "yes"
 		eventually(t, "bitti", func() bool { return !m.Active() })
 		if d.called("support.open") || a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorFailed) {
-			t.Fatalf("mikrofon açılmamalı: %v", d.calls)
+			t.Fatalf("ortam açılmamalı: %v", d.calls)
 		}
 		if err := m.Offer(a, id, both); !errors.Is(err, ErrNoCall) {
 			t.Fatalf("biten görüşme: %v", err)
@@ -355,31 +365,31 @@ func TestNoMicrophoneWithoutIndicator(t *testing.T) {
 	t.Run("soru açılamıyor", func(t *testing.T) {
 		m, d, phone, _ := setup(t, nil)
 		a := newApp(m, d)
-		_, _ = m.Request(phone, "c1", []Medium{PCMic})
+		_, _ = m.Request(phone, "c1", []Medium{md})
 		close(d.dead)
 		eventually(t, "bitti", func() bool { return !m.Active() })
 		if a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorFailed) {
-			t.Fatal("mikrofon açılmamalı")
+			t.Fatal("ortam açılmamalı")
 		}
 	})
 	for _, reason := range []string{ReasonIndicatorLost, ReasonUserEnded, ReasonLocked} {
 		t.Run(reason, func(t *testing.T) {
 			m, d, phone, _ := setup(t, nil)
-			a, _ := establish(t, m, d, phone, PCMic)
+			a, _ := establish(t, m, d, phone, md)
 			d.lost <- reason
 			eventually(t, "bitti", func() bool { return !m.Active() })
 			if a.micOpen() || !a.has("support.ended:"+reason) || !phone.has("support.ended:"+reason) {
-				t.Fatal("mikrofon kapanmalı")
+				t.Fatal("ortam kapanmalı")
 			}
 		})
 	}
 	t.Run("yardımcı kapandı", func(t *testing.T) {
 		m, d, phone, _ := setup(t, nil)
-		a, _ := establish(t, m, d, phone, PCMic)
+		a, _ := establish(t, m, d, phone, md)
 		close(d.dead)
 		eventually(t, "bitti", func() bool { return !m.Active() })
 		if a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorLost) {
-			t.Fatal("mikrofon kapanmalı")
+			t.Fatal("ortam kapanmalı")
 		}
 	})
 	t.Run("bilet tahmin edilemez ve bir kez geçer", func(t *testing.T) {
@@ -388,7 +398,7 @@ func TestNoMicrophoneWithoutIndicator(t *testing.T) {
 		if _, err := m.Join(stranger, ""); !errors.Is(err, ErrNoCall) {
 			t.Fatal(err)
 		}
-		_, _ = m.Request(phone, "c1", []Medium{PCMic})
+		_, _ = m.Request(phone, "c1", []Medium{md})
 		if _, err := m.Join(stranger, ""); !errors.Is(err, ErrNoCall) {
 			t.Fatal(err)
 		}
@@ -401,7 +411,7 @@ func TestNoMicrophoneWithoutIndicator(t *testing.T) {
 	})
 	t.Run("kapanmayan uygulama", func(t *testing.T) {
 		m, d, phone, _ := setup(t, nil)
-		a, id := establish(t, m, d, phone, PCMic)
+		a, id := establish(t, m, d, phone, md)
 		a.hung = true
 		shownAtKill := make(chan bool, 1)
 		d.onKill = func() {
@@ -410,7 +420,7 @@ func TestNoMicrophoneWithoutIndicator(t *testing.T) {
 		}
 		_ = m.End(phone, id, "")
 		if !<-shownAtKill {
-			t.Fatal("mikrofon kapanmadan gösterge kalkmamalı")
+			t.Fatal("ortam kapanmadan gösterge kalkmamalı")
 		}
 		eventually(t, "bitti", func() bool { return !m.Active() && !d.visible() })
 	})
@@ -440,7 +450,7 @@ func TestCancelWhileAsking(t *testing.T) {
 func TestCloseMedium(t *testing.T) {
 	m, d, phone, _ := setup(t, nil)
 	a, id := establish(t, m, d, phone, PCMic, AdminMic)
-	if err := m.Close(phone, id, PCMic); err != nil {
+	if err := m.Close(phone, id, PCMic, false); err != nil {
 		t.Fatal(err)
 	}
 	if !a.has("support.media:") || !phone.has("support.media:") {
@@ -455,10 +465,70 @@ func TestCloseMedium(t *testing.T) {
 	if err := m.Offer(a, id, both); !errors.Is(err, ErrMediaNotAllowed) {
 		t.Fatalf("kapatılan ortam yeniden açılamaz: %v", err)
 	}
-	if err := m.Close(a, id, AdminMic); err != nil {
+	if err := m.Close(a, id, AdminMic, false); err != nil {
 		t.Fatal(err)
 	}
 	eventually(t, "son ortamla biter", func() bool { return phone.has("support.ended:user_ended") && !m.Active() })
+}
+
+// Bilgisayardaki kişi sesi kabul edip görüntüyü reddedebilir; reddedilen ortam hiçbir uçta açılmaz.
+func TestPartialAcceptance(t *testing.T) {
+	m, d, phone, rec := setup(t, nil)
+	a := newApp(m, d)
+	id, err := m.Request(phone, "c1", []Medium{PCMic, PCCam, AdminCam})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.answer <- "audio"
+	<-a.joinDone
+	d.mu.Lock()
+	media := slices.Clone(d.media)
+	d.mu.Unlock()
+	if !slices.Equal(media, []string{"pcMic"}) || !rec.has("support.accept allowed pcMic") {
+		t.Fatalf("yalnız kabul edilen açılmalı: %v %v", media, rec.all)
+	}
+	if err := m.Offer(a, id, with("sendonly")+videoLine("sendonly")); !errors.Is(err, ErrMediaNotAllowed) {
+		t.Fatalf("reddedilen kamera teklif edilemez: %v", err)
+	}
+	if err := m.Offer(a, id, with("sendonly")); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Answer(phone, id, with("recvonly")+videoLine("sendonly")); !errors.Is(err, ErrMediaNotAllowed) {
+		t.Fatalf("reddedilen görüntü gönderilemez: %v", err)
+	}
+	m.ConnClosed(phone)
+}
+
+func TestAcceptedButNothingRequested(t *testing.T) {
+	m, d, phone, _ := setup(t, nil)
+	_, _ = m.Request(phone, "c1", []Medium{PCCam})
+	d.answer <- "audio" // istenmeyen ortam kabul edilmiş sayılmaz
+	eventually(t, "ret", func() bool { return phone.has("support.ended:rejected") && !m.Active() })
+	if d.called("support.indicator") {
+		t.Fatal("gösterge açılmamalı")
+	}
+}
+
+// Açılamayan kamera sesi bitirmez; tek ortamsa görüşme nedeniyle biter.
+func TestFailedMedium(t *testing.T) {
+	m, d, phone, rec := setup(t, nil)
+	a, id := establish(t, m, d, phone, PCMic, PCCam)
+	failed := make(chan any, 1)
+	phone.on = func(name string, data any) {
+		if name == "support.media" {
+			failed <- data.(map[string]any)["failed"]
+		}
+	}
+	if err := m.Close(a, id, PCCam, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-failed; got != PCCam || !m.Active() || !rec.has("support.close failed pcCam") {
+		t.Fatal(got, rec.all)
+	}
+	if err := m.Close(a, id, PCMic, true); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "bitti", func() bool { return phone.has("support.ended:media_failed") && !m.Active() })
 }
 
 func TestFailures(t *testing.T) {
@@ -496,8 +566,12 @@ func TestFailures(t *testing.T) {
 	})
 }
 
+func videoLine(dir string) string {
+	return "m=video 9 UDP/TLS/RTP/SAVPF 96\r\nc=IN IP4 0.0.0.0\r\na=mid:1\r\na=" + dir + "\r\n"
+}
+
 func TestCheckSDP(t *testing.T) {
-	video := both + "m=video 9 UDP/TLS/RTP/SAVPF 96\r\nc=IN IP4 0.0.0.0\r\na=mid:1\r\na=recvonly\r\n"
+	video := both + videoLine("recvonly")
 	for _, c := range []struct {
 		name  string
 		sdp   string
@@ -513,7 +587,11 @@ func TestCheckSDP(t *testing.T) {
 		{"yönetici sesi izinsiz", both, false, []Medium{PCMic}, ErrMediaNotAllowed},
 		{"yön yazılmamış", strings.Replace(both, "a=sendrecv\r\n", "", 1), true, []Medium{PCMic}, ErrMediaNotAllowed},
 		{"etkisiz", with("inactive"), true, []Medium{PCMic}, nil},
-		{"görüntü", video, true, []Medium{PCMic, AdminMic}, ErrMediaNotAllowed},
+		{"görüntü izinsiz", video, true, []Medium{PCMic, AdminMic}, ErrMediaNotAllowed},
+		{"yönetici görüntüsü", video, true, []Medium{PCMic, AdminMic, AdminCam}, nil},
+		{"yanlış kamera", video, true, []Medium{PCMic, AdminMic, PCCam}, ErrMediaNotAllowed},
+		{"dört ortam", both + videoLine("sendrecv"), true, all, nil},
+		{"veri kanalı", both + strings.Replace(videoLine("sendrecv"), "video", "application", 1), true, all, ErrMediaNotAllowed},
 		{"bozuk", "x", true, []Medium{PCMic}, ErrBadSDP},
 		{"boş", "", true, []Medium{PCMic}, ErrBadSDP},
 		{"büyük", both + strings.Repeat("a=x\r\n", maxSDP), true, []Medium{PCMic, AdminMic}, ErrBadSDP},
@@ -525,8 +603,8 @@ func TestCheckSDP(t *testing.T) {
 }
 
 func TestParseMedia(t *testing.T) {
-	got, err := ParseMedia([]string{"adminMic", "pcMic"})
-	if err != nil || !slices.Equal(got, []Medium{PCMic, AdminMic}) {
+	got, err := ParseMedia([]string{"adminCam", "adminMic", "pcCam", "pcMic"})
+	if err != nil || !slices.Equal(got, all) {
 		t.Fatalf("%v %v", got, err)
 	}
 	for _, bad := range [][]string{nil, {"x"}, {"pcMic", "x"}, {"pcMic", "pcMic"}} {

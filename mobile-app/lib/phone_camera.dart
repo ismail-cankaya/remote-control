@@ -57,7 +57,8 @@ class PhoneCameraState {
   }
 }
 
-enum PhoneCameraStart { ok, permission, failed }
+/// [call]: kamera görüşmede kullanılıyor.
+enum PhoneCameraStart { ok, permission, failed, call }
 
 /// Telefondaki kameranın denetimi; testlerde sahtesiyle değiştirilir.
 abstract class PhoneCamera {
@@ -266,6 +267,7 @@ class _PhoneCameraScreenState extends ConsumerState<PhoneCameraScreen> {
     final note = switch (_problem) {
       PhoneCameraStart.permission => l10n.cameraNeedsPermission,
       PhoneCameraStart.failed => l10n.cameraStartFailed,
+      PhoneCameraStart.call => l10n.cameraInCall,
       _ => s.on ? null : cameraEndText(l10n, s.ended),
     };
     return Scaffold(

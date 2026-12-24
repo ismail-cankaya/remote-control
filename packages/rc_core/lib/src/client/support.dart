@@ -10,7 +10,15 @@ enum SupportMedium {
   pcMic,
 
   /// Yöneticinin sesi; bilgisayarda çalınır ("Ses gönder").
-  adminMic;
+  adminMic,
+
+  /// Bilgisayarın kamerası ("Görüntü al").
+  pcCam,
+
+  /// Yöneticinin kamerası; bilgisayarda gösterilir ("Görüntü gönder").
+  adminCam;
+
+  bool get video => this == pcCam || this == adminCam;
 
   static Set<SupportMedium> parse(Object? list) => {
     if (list case final List<Object?> names)
@@ -68,8 +76,11 @@ final class SupportStateChanged extends SupportEvent {
 
 /// Açık ortamlar değişti.
 final class SupportMediaChanged extends SupportEvent {
-  const SupportMediaChanged(super.callId, this.media);
+  const SupportMediaChanged(super.callId, this.media, {this.failed});
   final Set<SupportMedium> media;
+
+  /// Açılamadığı için kapanan ortam.
+  final SupportMedium? failed;
 }
 
 /// Bilgisayarın teklifi (kumandaya) ya da kumandanın cevabı (bilgisayara).
@@ -104,7 +115,12 @@ abstract interface class SupportApi {
   Stream<SupportEvent> get events;
 
   /// Kapatılan ortam görüşme içinde kendiliğinden açılmaz; sonuncusu görüşmeyi bitirir.
-  Future<void> close(String callId, SupportMedium medium);
+  /// [failed]: açılamadığı için kapanıyor.
+  Future<void> close(
+    String callId,
+    SupportMedium medium, {
+    bool failed = false,
+  });
 }
 
 /// Kumanda: görüşmeyi ister. Yönetici Modu gerekir, bilgisayarda kabul sorulur.
@@ -158,6 +174,7 @@ class SupportClient implements SupportAdminApi, SupportPcApi {
         'support.media' => SupportMediaChanged(
           id,
           SupportMedium.parse(d['media']),
+          failed: SupportMedium.values.asNameMap()[d['failed']],
         ),
         'support.offer' || 'support.answer' => switch (d['sdp']) {
           final String sdp => SupportSdp(id, sdp),
@@ -200,8 +217,15 @@ class SupportClient implements SupportAdminApi, SupportPcApi {
   Future<void> connected(String callId) =>
       _call('support.connected', {'callId': callId});
   @override
-  Future<void> close(String callId, SupportMedium medium) =>
-      _call('support.close', {'callId': callId, 'medium': medium.name});
+  Future<void> close(
+    String callId,
+    SupportMedium medium, {
+    bool failed = false,
+  }) => _call('support.close', {
+    'callId': callId,
+    'medium': medium.name,
+    if (failed) 'failed': true,
+  });
   @override
   Future<void> end(String callId, {SupportEnd? reason}) =>
       _call('support.end', {'callId': callId, 'reason': ?reason?.wire});

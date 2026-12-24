@@ -3910,13 +3910,13 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar başındaki kişiyle sesli konuşma'**
+  /// **'Bilgisayar başındaki kişiyle konuşma'**
   String get overviewCall;
 
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki kişi kabul ederse başlar. Ses doğrudan iki cihaz arasında gider ve kaydedilmez.'**
+  /// **'Bilgisayardaki kişi kabul ederse başlar. Ses ve görüntü doğrudan iki cihaz arasında gider, kaydedilmez.'**
   String get callHint;
 
   /// Görüşme (4.0)
@@ -4096,13 +4096,13 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Mikrofon açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.'**
+  /// **'Mikrofon ya da kamera açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.'**
   String get callEndMedia;
 
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'İki cihaz arasında ses bağlantısı kurulamadı. Aynı ağda olduklarını denetleyin.'**
+  /// **'İki cihaz arasında bağlantı kurulamadı. Aynı ağda olduklarını denetleyin.'**
   String get callEndConnect;
 
   /// Görüşme (4.0)
@@ -4150,7 +4150,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Görüşmede ses kapatıldı'**
+  /// **'Görüşmede ortam kapatıldı'**
   String get auditCallClose;
 
   /// Görüşme (4.0)
@@ -4158,6 +4158,126 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Görüşme bitti'**
   String get auditCallEnd;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın kamerası açılır; karşıdakini görürsünüz'**
+  String get callVideoReceiveHint;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü al'**
+  String get callVideoReceive;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü gönder'**
+  String get callVideoSend;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameranız açılır; bilgisayarda görünürsünüz'**
+  String get callVideoSendHint;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın kamerasını kapat'**
+  String get callStopSee;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameramı kapat'**
+  String get callStopShow;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamerayı kapat'**
+  String get callPcStopCam;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşının görüntüsünü kapat'**
+  String get callPcStopVideo;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameranız açık; {name} sizi görüyor'**
+  String callPcCamOn(String name);
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ön / arka kamera'**
+  String get callFlip;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera seç'**
+  String get callPickCamera;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi kameranız'**
+  String get callOwnVideo;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kamerası'**
+  String callOtherVideo(String name);
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü bekleniyor'**
+  String get callVideoWaiting;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda kabul edilmedi: {media}'**
+  String callDeclined(String media);
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılamadı: {media}. Bağlı olduğunu ve başka uygulamada kullanılmadığını denetleyin.'**
+  String callFailed(String media);
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntü göndermek için telefonda kamera izni verin ya da Görüntü gönder\'i kapatın'**
+  String get callCameraDenied;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Bu cihaz → Telefonu kamera yap\'ı durdurun.'**
+  String get callCameraBusy;
+
+  /// Görüntülü görüşme (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera değiştirilemedi'**
+  String get callCameraFailed;
+
+  /// Telefonu kamera yap (4.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kameranız şu an görüşmede kullanılıyor. Önce görüşmeyi bitirin ya da görüşmede kameranızı kapatın.'**
+  String get cameraInCall;
 
   /// Uygulamalar
   ///

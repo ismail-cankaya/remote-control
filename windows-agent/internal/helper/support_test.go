@@ -19,6 +19,9 @@ type fakeSupport struct {
 	yes, timedOut        bool
 	err                  error
 	body                 string
+	bodies               []string
+	answers              []bool // verilirse sırayla yanıtlar; yes yerine
+	onAsk                func()
 	asked, indicated     int
 	ticket               string
 }
@@ -27,6 +30,15 @@ func (f *fakeSupport) Locked() bool { return f.locked.Load() }
 func (f *fakeSupport) AskCall(body string, _ time.Duration) (bool, bool, error) {
 	f.asked++
 	f.body = body
+	f.bodies = append(f.bodies, body)
+	if f.onAsk != nil {
+		f.onAsk()
+	}
+	if len(f.answers) > 0 {
+		yes := f.answers[0]
+		f.answers = f.answers[1:]
+		return yes, false, nil
+	}
 	return f.yes, f.timedOut, f.err
 }
 func (f *fakeSupport) DismissCall() {}
@@ -58,7 +70,7 @@ func TestSupportConfirm(t *testing.T) {
 		f    *fakeSupport
 		want string
 	}{
-		{"kabul", &fakeSupport{yes: true}, `{"approved":true}`},
+		{"kabul", &fakeSupport{yes: true}, `{"approved":true,"media":["pcMic","adminMic"]}`},
 		{"ret", &fakeSupport{}, `{"approved":false,"reason":"rejected"}`},
 		{"süre", &fakeSupport{timedOut: true}, `{"approved":false,"reason":"timeout"}`},
 	} {
@@ -79,13 +91,52 @@ func TestSupportConfirm(t *testing.T) {
 	}
 }
 
-func TestCallQuestion(t *testing.T) {
-	both := callQuestion("Telefon", []string{"pcMic", "adminMic"})
-	if !strings.Contains(both, "mikrofonu açılır; Telefon sizi duyar") || !strings.Contains(both, "gelen sesi duyarsınız") {
-		t.Error(both)
+func TestCallQuestions(t *testing.T) {
+	q := callQuestions("Telefon", []string{"pcMic", "adminMic", "pcCam", "adminCam"})
+	if len(q) != 2 {
+		t.Fatal(q)
 	}
-	if q := callQuestion("", []string{"adminMic"}); strings.Contains(q, "mikrofonu") || !strings.HasPrefix(q, "Bağlı kumanda") {
+	if b := q[0].body; !strings.Contains(b, "mikrofonu açılır; Telefon sizi duyar") || !strings.Contains(b, "gelen sesi duyarsınız") || strings.Contains(b, "kamera") {
+		t.Error(b)
+	}
+	if b := q[1].body; !strings.Contains(b, "kamerası açılır; Telefon sizi görür") || !strings.Contains(b, "kamerasını görürsünüz") || strings.Contains(b, "mikrofon") {
+		t.Error(b)
+	}
+	if q := callQuestions("", []string{"adminMic"}); len(q) != 1 || strings.Contains(q[0].body, "mikrofonu") || !strings.HasPrefix(q[0].body, "Bağlı kumanda") {
 		t.Error(q)
+	}
+	if q := callQuestions("T", []string{"adminCam"}); len(q) != 1 || strings.Contains(q[0].body, "kamerası açılır") {
+		t.Error(q)
+	}
+}
+
+// Ses ve görüntü ayrı sorulur; biri reddedilince öteki kabul edilebilir.
+func TestSupportConfirmSeparately(t *testing.T) {
+	const params = `{"name":"Telefon","media":["pcMic","pcCam","adminCam"],"timeoutMs":1000}`
+	for want, answers := range map[string][]bool{
+		`{"approved":true,"media":["pcMic"]}`:                    {true, false},
+		`{"approved":true,"media":["pcCam","adminCam"]}`:         {false, true},
+		`{"approved":true,"media":["pcMic","pcCam","adminCam"]}`: {true, true},
+		`{"approved":false,"reason":"rejected"}`:                 {false, false},
+	} {
+		f := &fakeSupport{answers: answers}
+		if got, err := callSupport(t, f, "support.confirm", params); err != nil || got != want || f.asked != 2 {
+			t.Errorf("%s: %s %v", want, got, err)
+		}
+	}
+}
+
+// İlk soru sırasında vazgeçilen istekte ikinci soru çıkmaz.
+func TestSupportDismissBetweenQuestions(t *testing.T) {
+	f := &fakeSupport{yes: true}
+	h := WithSupport(f, slog.New(slog.NewTextHandler(io.Discard, nil)), nil)
+	f.onAsk = func() {
+		go func() { _, _ = h(context.Background(), "support.dismiss", json.RawMessage(`{}`)) }()
+		time.Sleep(100 * time.Millisecond)
+	}
+	res, err := h(context.Background(), "support.confirm", json.RawMessage(`{"media":["pcMic","pcCam"],"timeoutMs":5000}`))
+	if r, ok := res.(callResult); err != nil || !ok || r.Approved || f.asked != 1 {
+		t.Fatalf("%+v %v, %d soru", res, err, f.asked)
 	}
 }
 
