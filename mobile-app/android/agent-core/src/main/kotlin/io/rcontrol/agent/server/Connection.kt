@@ -39,12 +39,22 @@ class ConnectionContext internal constructor(
     var clientId: String? = null
         private set
 
-    val paired: Boolean get() = clientId != null
+    /** Eşleştirmesi kaldırıldı: bağlantı kapanana dek hiçbir isteği çalışmaz. */
+    @Volatile
+    internal var revoked = false
+
+    val paired: Boolean get() = clientId != null && !revoked
 
     private val closeHandlers = ArrayList<() -> Unit>()
 
     /** Eşleşince bir kez çağrılır (AgentServer: [holdWhileOpen] ile uyanık tutma). */
     internal var onPaired: ((ConnectionContext) -> Unit)? = null
+
+    /** Süren isteklerini iptal eder (AgentServer). */
+    internal var cancelJobs: () -> Unit = {}
+
+    /** Bağlantıyı karşı tarafı beklemeden keser (AgentServer). */
+    internal var abort: () -> Unit = {}
 
     fun markPaired(clientId: String) {
         val first = this.clientId == null

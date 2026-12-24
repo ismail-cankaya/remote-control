@@ -305,3 +305,4 @@
 | 2026-12-24 | 5.6.14 | görev bildirimi |
 | 2026-12-24 | 5.7.3 | `agent-core` `netguard/`: `GuardBridge` (bağlantı, durdu bildirimi), `GuardVault` (parola, onay anahtarları, günlük), `GuardRouter` (`netguard.*`); `alerts/AlertHub.kt`; uygulamada `BinderGuardEngine` (ADR-0087) |
 | 2026-12-24 | 5.7.4 | `GuardInstaller.kt`: Güvenlik ağı motorunu indirme, imza denetimi, kurma; `guard.setup` ve `guard.install` (ADR-0088) |
+| 2026-12-24 | 5.7.6 | `AgentServer.closeClient` ve `FilesHandler.cancelClient`: eşleştirme kaldırılınca süren istekler ve aktarımlar hemen biter |

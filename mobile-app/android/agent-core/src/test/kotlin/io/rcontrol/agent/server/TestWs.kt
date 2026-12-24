@@ -143,5 +143,11 @@ class SilentWs(fingerprint: ByteArray, port: Int) : AutoCloseable {
         """{"id":1,"method":"hello","params":{"protocolVersion":1,"deviceId":"c1","deviceName":"Test","platform":"windows","appVersion":"0.1.0","token":"$token"}}""",
     )
 
+    /** Ajan bağlantıyı kesene kadar okur, gelene yanıt vermez. */
+    fun awaitEnd(): Boolean {
+        val buf = ByteArray(1024)
+        return runCatching { while (socket.inputStream.read(buf) >= 0) Unit }.let { true }
+    }
+
     override fun close() = socket.close()
 }

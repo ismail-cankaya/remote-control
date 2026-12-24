@@ -194,6 +194,7 @@ class AgentCore(
             notifications?.unsubscribeClient(id)
             calls?.unsubscribeClient(id)
             server.closeClient(id)
+            files.cancelClient(id)
             guard.forget(id)
             guardBridge?.refresh()
             this.camera?.let { c -> screenScope.launch { c.clientRevoked(id) } }

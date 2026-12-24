@@ -23,6 +23,11 @@ import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.server.HttpRoutes
 import io.rcontrol.agent.server.RpcException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -72,6 +77,7 @@ class FilesHandler(
 
     private val active = HashMap<String, Int>()
     private val busy = HashMap<String, ActiveUpload>()
+    private val running = HashMap<String, MutableSet<Job>>()
     private val lock = Any()
 
     override fun install(route: Route) {
@@ -130,6 +136,31 @@ class FilesHandler(
         if (n <= 0) active.remove(client) else active[client] = n
     }
 
+    /** Kumandanın süren aktarımlarını keser (eşleştirme iptali); yarım yükleme tamamlanmaz. */
+    fun cancelClient(client: String) {
+        synchronized(lock) { running[client]?.toList() }?.forEach { it.cancel() }
+    }
+
+    /** Aktarım [cancelClient]'ın göreceği biçimde kaydedilir; kayıttan önce kalkan eşleşme de reddedilir. */
+    private suspend fun cancellable(call: ApplicationCall, client: String, f: suspend () -> Unit) = coroutineScope {
+        val job = coroutineContext.job
+        synchronized(lock) { running.getOrPut(client) { HashSet() } += job }
+        try {
+            if (store.list().none { it.clientId == client }) {
+                error(call, 401, ErrorCodes.UNAUTHORIZED, "Eşleşme gerekli")
+            } else {
+                f()
+            }
+        } finally {
+            synchronized(lock) {
+                running[client]?.let {
+                    it -= job
+                    if (it.isEmpty()) running.remove(client)
+                }
+            }
+        }
+    }
+
     /** Eşzamanlılık sınırı ve uyanık tutma ile bir aktarımı çalıştırır. */
     private suspend fun transfer(call: ApplicationCall, client: String, f: suspend () -> Unit) {
         if (!acquire(client)) {
@@ -138,7 +169,7 @@ class FilesHandler(
         }
         val wake = activity.begin()
         try {
-            f()
+            cancellable(call, client, f)
         } finally {
             wake.close()
             release(client)
@@ -187,6 +218,7 @@ class FilesHandler(
                     val buf = ByteArray(CHUNK)
                     var pos = start
                     while (pos <= end) {
+                        currentCoroutineContext().ensureActive()
                         val want = minOf(CHUNK.toLong(), end - pos + 1).toInt()
                         val n = fc.read(ByteBuffer.wrap(buf, 0, want), pos)
                         if (n <= 0) break // dosya kısaldı
@@ -311,6 +343,7 @@ class FilesHandler(
                 val buf = ByteArray(CHUNK)
                 val limit = size - start + 1 // bir fazlası: aşımı yakalamak için
                 while (n < limit) {
+                    currentCoroutineContext().ensureActive()
                     val r = body.readAvailable(buf, 0, minOf(CHUNK.toLong(), limit - n).toInt())
                     if (r == -1) break
                     fc.write(ByteBuffer.wrap(buf, 0, r))
@@ -329,6 +362,7 @@ class FilesHandler(
         val off = start + n
         call.response.header("Upload-Offset", off.toString())
         if (off < size) return call.respond(HttpStatusCode.NoContent)
+        currentCoroutineContext().ensureActive() // iptal edilen kumandanın dosyası yerine konmaz
         try {
             if (overwrite) {
                 Files.move(part, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)

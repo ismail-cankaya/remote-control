@@ -36,6 +36,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -99,9 +100,23 @@ class AgentServer(
 
     private val scope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
 
-    /** [clientId] kumandasının açık bağlantılarını kapatır (eşleştirme iptali). */
+    /**
+     * [clientId] kumandasının bağlantılarını hemen yetkisiz kılar, süren isteklerini iptal eder ve kapatır
+     * (eşleştirme iptali). Kapanışı yanıtlamayan kumanda [REVOKED_GRACE] sonunda kesilir.
+     */
     fun closeClient(clientId: String) {
-        conns.filter { it.clientId == clientId }.forEach { c -> scope.launch { runCatching { c.close("eşleştirme iptal edildi") } } }
+        val revoked = conns.filter { it.clientId == clientId }
+        revoked.forEach { it.revoked = true }
+        revoked.forEach { c ->
+            c.cancelJobs()
+            c.fireClosed() // yayın ve abonelikler kapanışı beklemesin
+            scope.launch {
+                withTimeoutOrNull(REVOKED_GRACE) { runCatching { c.close("eşleştirme iptal edildi") } }
+                delay(REVOKED_GRACE)
+                c.abort()
+            }
+        }
+        recount()
     }
 
     /** Sunucuyu başlatır ve dinlenen portu döner ([ServerConfig.port] 0 ise rastgele). */
@@ -175,6 +190,8 @@ class AgentServer(
             activity?.let(c::holdWhileOpen)
             recount()
         }
+        ctx.cancelJobs = { jobs.cancel() }
+        ctx.abort = { session.cancel() }
         conns += ctx
         val sem = Semaphore(MAX_CONCURRENT)
         var helloDone = false
@@ -185,6 +202,7 @@ class AgentServer(
                 } else {
                     withTimeoutOrNull(cfg.helloTimeout) { session.incoming.receive() } ?: break
                 }
+                if (ctx.revoked) break
                 if (ctx.bluetooth && frame.data.size > MAX_BLUETOOTH_MESSAGE_BYTES) break
                 val text = (frame as? Frame.Text)?.readText()
                 val msg = try {
@@ -204,6 +222,11 @@ class AgentServer(
                     try {
                         val r = hello.handle(msg.params)
                         r.clientId?.let(ctx::markPaired)
+                        // Eşleştirme tam bu arada kaldırıldıysa closeClient bu bağlantıyı görmemiş olabilir.
+                        if (r.clientId != null && hello.handle(msg.params).clientId == null) {
+                            ctx.revoked = true
+                            throw RpcException(ErrorCodes.UNAUTHORIZED, "eşleştirme iptal edildi", closeAfter = true)
+                        }
                         helloDone = true
                         ctx.sendResult(msg.id, r.response)
                     } catch (e: RpcException) {
@@ -256,6 +279,9 @@ class AgentServer(
     private companion object {
         /** Bir bağlantının eşzamanlı işlenen isteği. */
         const val MAX_CONCURRENT = 8
+
+        /** Eşleştirmesi kaldırılan kumandanın kapanışı yanıtlaması için süre. */
+        val REVOKED_GRACE = 1.seconds
 
         fun closedOnBluetooth(m: String) = m.startsWith("fs.") || m.startsWith("screen.") ||
             m.startsWith("camera.") || m == "clipboard.setImage"
