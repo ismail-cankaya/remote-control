@@ -18,6 +18,9 @@ constexpr wchar_t kAppName[] = L"Uzaktan Kontrol";
 constexpr UINT kIconMessage = WM_APP + 1;
 constexpr UINT kOpenMessage = WM_APP + 2;  // ikinci kez açıldı
 constexpr UINT kQuitMessage = WM_APP + 3;  // --quit
+// WM_COPYDATA türü: --chat ile açılan ikinci uygulamanın istediği konuşma.
+constexpr ULONG_PTR kChatData = 0x52434348;
+constexpr DWORD kMaxChatBytes = 512;
 constexpr UINT kIconId = 1;
 constexpr UINT_PTR kRetryTimer = 1;
 constexpr UINT kRetryMs = 2000;
@@ -201,6 +204,19 @@ LRESULT Tray::Handle(HWND window, UINT message, WPARAM wparam,
     case kOpenMessage:
       if (events_.open) events_.open();
       return 0;
+    case WM_COPYDATA: {
+      const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
+      if (data == nullptr || data->dwData != kChatData ||
+          data->lpData == nullptr || data->cbData == 0 ||
+          data->cbData > kMaxChatBytes) {
+        return FALSE;
+      }
+      const std::string client(static_cast<const char*>(data->lpData),
+                               data->cbData);
+      if (events_.open) events_.open();
+      if (events_.chat) events_.chat(client);
+      return TRUE;
+    }
     case kQuitMessage:
       if (events_.quit) events_.quit();
       return 0;
@@ -217,7 +233,7 @@ LRESULT Tray::Handle(HWND window, UINT message, WPARAM wparam,
   return ::DefWindowProcW(window, message, wparam, lparam);
 }
 
-bool ClaimSingleInstance(bool quit) {
+bool ClaimSingleInstance(bool quit, const std::string& chat) {
   // Tutamaç süreç bitene kadar açık kalır.
   const HANDLE mutex = ::CreateMutexW(nullptr, FALSE, kMutexName);
   // Öteki uygulama açılıyor ya da kapanıyor olabilir: penceresi görünene veya kilidi bırakana
@@ -234,6 +250,18 @@ bool ClaimSingleInstance(bool quit) {
       DWORD pid = 0;
       ::GetWindowThreadProcessId(other, &pid);
       ::AllowSetForegroundWindow(pid);
+      if (!quit && !chat.empty() && chat.size() <= kMaxChatBytes) {
+        COPYDATASTRUCT data{kChatData, static_cast<DWORD>(chat.size()),
+                            const_cast<char*>(chat.data())};
+        DWORD_PTR taken = FALSE;
+        if (::SendMessageTimeoutW(other, WM_COPYDATA, 0,
+                                  reinterpret_cast<LPARAM>(&data),
+                                  SMTO_ABORTIFHUNG, 5000, &taken) != 0 &&
+            taken != FALSE) {
+          return false;
+        }
+        // Eski sürüm ya da yanıt yok: en azından pencere açılsın.
+      }
       if (!::PostMessageW(other, quit ? kQuitMessage : kOpenMessage, 0, 0)) {
         return !quit;  // ulaşılamıyor (ör. yönetici olarak açılmış)
       }

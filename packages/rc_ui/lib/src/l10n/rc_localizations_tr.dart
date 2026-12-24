@@ -2091,6 +2091,19 @@ class RcLocalizationsTr extends RcLocalizations {
   String get sectionMessages => 'Mesajlar';
 
   @override
+  String get messagesHide => 'Mesajları gizle';
+
+  @override
+  String get messagesFirst => 'Önce mesaj gönder';
+
+  @override
+  String get messagesNotifyOffer =>
+      'Uygulama kapalıyken mesaj gelirse bildirim almazsınız.';
+
+  @override
+  String get messagesNotifyOn => 'Bildirimleri aç';
+
+  @override
   String get messagesOlder => 'Daha eski mesajlar';
 
   @override
@@ -3654,6 +3667,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get automationFailed => 'Yapılamadı';
+
+  @override
+  String get pcAlertMessage => 'Mesaj gelince';
+
+  @override
+  String get pcAlertMessageSubtitle => 'Uygulama kapalıyken de bildirilir';
 
   @override
   String get pcAlertRule => 'Otomasyon çalışınca';

@@ -31,7 +31,15 @@ class ScreenTopBar extends StatelessWidget {
     this.onKeysBar,
     this.apps = false,
     this.onApps,
+    this.chat = false,
+    this.unread = 0,
+    this.onChat,
   });
+
+  /// Mesajlar paneli açık mı; [onChat] null: hedefte mesajlaşma yok.
+  final bool chat;
+  final int unread;
+  final VoidCallback? onChat;
 
   /// Uygulamalar paneli açık mı; [onApps] null: hedefte uygulama listesi yok.
   final bool apps;
@@ -195,6 +203,27 @@ class ScreenTopBar extends StatelessWidget {
                       ? IconButton.styleFrom(backgroundColor: c.heroButton)
                       : null,
                   onPressed: onApps,
+                ),
+              if (onChat != null)
+                IconButton(
+                  tooltip: chat
+                      ? l10n.messagesHide
+                      : unread > 0
+                      ? '${l10n.sectionMessages}: ${l10n.messagesUnread(unread)}'
+                      : l10n.sectionMessages,
+                  isSelected: chat,
+                  icon: Badge(
+                    isLabelVisible: unread > 0,
+                    label: Text(unread > 99 ? '99+' : '$unread'),
+                    child: Icon(
+                      Icons.chat_outlined,
+                      color: chat ? c.onHeroButton : c.onHero,
+                    ),
+                  ),
+                  style: chat
+                      ? IconButton.styleFrom(backgroundColor: c.heroButton)
+                      : null,
+                  onPressed: onChat,
                 ),
               if (!fullscreen)
                 IconButton(

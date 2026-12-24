@@ -80,6 +80,29 @@ class PcAlertsTest {
     }
 
     @Test
+    fun `mesaj bir kez bildirilir, okunan bildirilmez`() {
+        val w = AlertWatcher("pc", store, { _, a -> seen.add(a) }, 30, listOf(20))
+        fun reply(epoch: String, last: Int, message: Int) =
+            200 to """{"epoch":"$epoch","last":$last,"alerts":[{"id":$last,"kind":"message","messageId":$message,"count":2,"text":"selam"}]}"""
+        replies.add(reply("e1", 1, 5))
+        w.start()
+        assertEquals(PcAlert(1, "message", messageId = 5, count = 2, text = "selam"), seen.poll(10, SECONDS))
+        // Bilgisayar yeniden başladı: aynı mesaj yeni numarayla gelir.
+        replies.add(reply("e2", 1, 5))
+        query()
+        query()
+        store.messagesRead("pc", 6)
+        replies.add(reply("e2", 2, 6)) // okunduktan sonra ulaşan uyarı
+        query()
+        replies.add(reply("e2", 3, 7))
+        assertEquals(7, seen.poll(10, SECONDS)!!.messageId)
+        assertNull(seen.poll())
+        w.stop()
+        store.sync(listOf(store.get("pc")!!.copy(token = "yeni")))
+        assertEquals(0, store.get("pc")!!.messageId)
+    }
+
+    @Test
     fun `eslesme kalkmissa durur, yeni token ile surer`() {
         replies.add(401 to "x")
         val t = AlertWatcher("pc", store, { _, _ -> }, 30, listOf(20)).start()

@@ -21,12 +21,16 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Yeniden kurulan etkinlik eski Intent'i taşır: kısayol ikinci kez açılmasın.
-        if (savedInstanceState == null) shortcuts?.opened(intent)
+        if (savedInstanceState == null) {
+            shortcuts?.opened(intent)
+            alerts?.opened(intent)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         shortcuts?.opened(intent)
+        alerts?.opened(intent)
     }
 
     override fun onStart() {

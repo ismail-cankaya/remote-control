@@ -2,6 +2,7 @@ package io.rcontrol.mobile.alerts
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
@@ -21,6 +22,9 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
     private var methods: MethodChannel? = null
     private var permission: MethodChannel.Result? = null
 
+    /** Mesaj bildiriminden istenen ve Flutter'ın henüz almadığı konuşma. */
+    private var chat: String? = null
+
     fun register(messenger: BinaryMessenger) {
         methods = MethodChannel(messenger, "rc/pcAlerts").also { it.setMethodCallHandler(this) }
     }
@@ -29,6 +33,15 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
         methods?.setMethodCallHandler(null)
         permission = null
         work.shutdown()
+    }
+
+    /** Etkinlik bu Intent ile açıldı; mesaj bildiriminden değilse bir şey yapmaz. */
+    fun opened(intent: Intent) {
+        if (intent.action != PcAlertService.OPEN_CHAT) return
+        // "Son uygulamalar"dan dönüş eski Intent'i yineler.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        chat = intent.data?.schemeSpecificPart ?: return
+        methods?.invokeMethod("chat", null)
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -43,7 +56,7 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
                 if (next.kinds.isEmpty()) {
                     store.remove(next.deviceId)
                 } else {
-                    store.put(if (old == null) next else next.copy(epoch = old.epoch, after = old.after))
+                    store.put(if (old == null) next else next.copy(epoch = old.epoch, after = old.after, messageId = old.messageId))
                 }
                 PcAlertService.refresh(ctx)
             }
@@ -53,6 +66,13 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
                 // Uygulama her açılışta eşitler; değişiklik yoksa süren dinleme kesilmesin.
                 if (before != store.list() || !started) PcAlertService.refresh(ctx)
                 started = true
+            }
+            "messagesRead" -> later(result) {
+                PcAlertService.messagesRead(ctx, call.argument<String>("deviceId")!!, call.argument<Number>("upTo")!!.toLong())
+            }
+            "takeChat" -> {
+                result.success(chat)
+                chat = null
             }
             "ask" -> if (notificationsAllowed()) {
                 result.success(true)

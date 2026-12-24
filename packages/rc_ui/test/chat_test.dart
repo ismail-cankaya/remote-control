@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/widgets/unread_badge.dart';
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -253,5 +254,66 @@ void main() {
       expect(admin.chats.of('c1').first.read, isTrue);
       expect(admin.chats.of('c2'), isEmpty);
     });
+
+    testWidgets('bildirime tıklayınca konuşma bir kez açılır', (t) async {
+      t.view.physicalSize = const Size(1280, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      admin = ElevatedFakeAdmin();
+      admin.chats.add('c1', 'telefondan', fromPc: false);
+      final tray = FakeTray()..chat = 'c1'; // uygulama bildirimden açıldı
+      await t.pumpWidget(
+        app(
+          const PcShell(thisDevice: ThisDeviceScreen(), settings: SizedBox()),
+          admin: admin,
+          prefsStore: prefs,
+          tray: tray,
+        ),
+      );
+      await settle(t);
+      expect(find.byType(ChatView), findsOneWidget);
+      expect(find.text('telefondan'), findsOneWidget);
+      expect(admin.chats.of('c1').first.read, isTrue);
+      // Aynı konuşma açıkken ikinci sayfa eklenmez; tanınmayan cihaz yok sayılır.
+      for (final id in ['c1', 'yabancı']) {
+        tray
+          ..chat = id
+          ..chats_.add(null);
+        await settle(t);
+      }
+      await t.tap(find.byType(BackButton));
+      await settle(t);
+      expect(find.byType(ChatView), findsNothing);
+      // Yeni mesaj yan menüde sayılır.
+      admin.chats.add('c1', 'bir daha', fromPc: false);
+      admin.events_.add(const RcEvent('message.received', {}));
+      await settle(t);
+      expect(find.bySemanticsLabel(RegExp('1 okunmamış')), findsWidgets);
+    });
+  });
+
+  testWidgets('okunmamış sayısı cihaz sayfasında; okununca düşer', (t) async {
+    final s = session();
+    tall(t);
+    chats.add('client-1', 'bir', fromPc: true);
+    chats.add('client-1', 'iki', fromPc: true);
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [s]),
+        prefsStore: prefs,
+      ),
+    );
+    await settle(t);
+    final badge = find.descendant(
+      of: find.byType(UnreadBadge),
+      matching: find.text('2'),
+    );
+    expect(badge, findsOneWidget);
+    await FakeMessages(chats, 'client-1').read(2);
+    await settle(t);
+    expect(badge, findsNothing);
+    expect(find.byType(Badge), findsNothing);
   });
 }

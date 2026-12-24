@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -154,5 +155,61 @@ void main() {
   testWidgets('uygulama listesi olmayan cihazda düğme yok', (t) async {
     await open(t, apps: false);
     expect(find.byTooltip('Uygulamalar'), findsNothing);
+  });
+
+  testWidgets('mesajlar yayının yanında açılır, sayı düşer, yayın sürer', (
+    t,
+  ) async {
+    final chats = FakeChatStore();
+    t.view.physicalSize = const Size(1000, 600);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    session = FakeAgentSession(
+      capabilities: withApps(
+        caps(extra: {Cap.screenView, Cap.screenControl, Cap.messageChat}),
+      ),
+    )..messages = FakeMessages(chats, 'client-1');
+    peer = FakeScreenPeer();
+    final a = agent('pc-1');
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.screen),
+        store: FakeStore([a]),
+        gateway: FakeGateway(sessions: [session]),
+        screenPeer: () => peer,
+      ),
+    );
+    await settle(t);
+    // Yayından önce: konuşmaya geçer, yayın açılmaz.
+    await t.ensureVisible(find.text('Önce mesaj gönder'));
+    await t.tap(find.text('Önce mesaj gönder'));
+    await settle(t);
+    final nav = ProviderScope.containerOf(t.element(find.byType(DevicePage)));
+    expect(nav.read(navProvider).section, DeviceSection.messages);
+    expect(session.screenCalls, isEmpty);
+    nav.read(navProvider.notifier).openSection(DeviceSection.screen);
+    await settle(t);
+    await t.ensureVisible(find.text('Yayını başlat'));
+    await t.tap(find.text('Yayını başlat'));
+    await settle(t);
+    final calls = session.screenCalls.length;
+    chats.add('client-1', 'orada mısın', fromPc: true);
+    await settle(t);
+    final button = find.byTooltip('Mesajlar: 1 okunmamış');
+    await t.ensureVisible(button);
+    await t.tap(button);
+    await settle(t);
+    expect(find.byKey(const Key('screenChat')), findsOneWidget);
+    expect(find.text('orada mısın'), findsOneWidget);
+    expect(video, findsOneWidget);
+    // Uygulamalar açılınca mesajlar kapanır.
+    expect(find.byTooltip('Mesajları gizle'), findsNWidgets(2));
+    await t.ensureVisible(find.byTooltip('Uygulamalar'));
+    await t.tap(find.byTooltip('Uygulamalar'));
+    await settle(t);
+    expect(panel, findsOneWidget);
+    expect(find.byKey(const Key('screenChat')), findsNothing);
+    expect(find.byTooltip('Mesajlar'), findsOneWidget); // okundu
+    expect(session.screenCalls.length, calls);
   });
 }

@@ -10,8 +10,10 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 import '../screens/device/apps_page.dart';
 import '../screens/error_text.dart';
+import '../screens/messages/chat_view.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
+import '../state/chat.dart';
 import '../state/desktop_tray.dart';
 import '../state/panel_providers.dart';
 import 'android_side_bar.dart';
@@ -102,8 +104,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   // Tam ekran: sistem çubukları gizli, üst çubuk yerine küçük menü düğmesi (_menu: açık mı).
   bool _full = false;
   bool _menu = false;
-  // Uygulamalar paneli: yatayda sağda, dikte altta.
-  bool _apps = false;
+  // Yan panel: yatayda sağda, dikte altta.
+  _Side _side = _Side.none;
   bool _dialogOpen = false;
   ModalRoute<Object?>? _elevationRoute;
   bool _autoShown = false;
@@ -286,12 +288,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 
   /// Görüntü alanı değişir: süren dokunma bırakılır, yayın sürer.
-  void _setApps(bool v) {
-    if (_apps == v) return;
+  void _setSide(_Side v) {
+    if (_side == v) return;
     _sendAll(_touch.cancel());
-    setState(() => _apps = v);
-    if (!v && _pc) _videoFocus.requestFocus();
+    setState(() => _side = v);
+    if (v == _Side.none && _pc) _videoFocus.requestFocus();
   }
+
+  void _toggleSide(_Side v) => _setSide(_side == v ? _Side.none : v);
 
   @override
   void dispose() {
@@ -598,12 +602,18 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
           Cap.appLaunch,
           Cap.windowControl,
         ].any((c) => caps.of(c) == CapabilityState.available);
-    final showApps = _apps && hasApps;
+    final hasChat = caps?.of(Cap.messageChat) == CapabilityState.available;
+    final showApps = _side == _Side.apps && hasApps;
+    final showChat = _side == _Side.chat && hasChat;
+    final showSide = showApps || showChat;
     final size = MediaQuery.sizeOf(context);
     final beside = pc || size.width > size.height;
     final topBar = ScreenTopBar(
       apps: showApps,
-      onApps: hasApps ? () => _setApps(!_apps) : null,
+      onApps: hasApps ? () => _toggleSide(_Side.apps) : null,
+      chat: showChat,
+      unread: hasChat ? ref.watch(unreadProvider(widget.deviceId)) : 0,
+      onChat: hasChat ? () => _toggleSide(_Side.chat) : null,
       pc: pc,
       captured: _captured,
       onCapture: _toggleCapture,
@@ -639,12 +649,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       onFullscreen: () => _setFull(!_full),
     );
     return PopScope(
-      // Geri önce uygulamalar panelini, sonra tam ekranı kapatır; yayını sonraki geri kapatır.
-      canPop: !_full && !showApps,
+      // Geri önce yan paneli, sonra tam ekranı kapatır; yayını sonraki geri kapatır.
+      canPop: !_full && !showSide,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          if (showApps) {
-            _setApps(false);
+          if (showSide) {
+            _setSide(_Side.none);
           } else if (_full) {
             _setFull(false);
           }
@@ -676,7 +686,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                 ),
               Expanded(
                 child: Flex(
-                  direction: beside || !showApps
+                  direction: beside || !showSide
                       ? Axis.horizontal
                       : Axis.vertical,
                   children: [
@@ -713,18 +723,35 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                             )
                           : _video(context, st, l10n, method),
                     ),
-                    if (showApps)
+                    if (showSide)
                       // Dikte kalan yerin yarısı: ekran klavyesi açılınca da sığar.
                       Expanded(
                         flex: beside ? 0 : 1,
-                        child: _AppsPanel(
-                          deviceId: widget.deviceId,
-                          caps: caps,
-                          dense: pc,
+                        child: _SidePanel(
+                          key: Key(showApps ? 'screenApps' : 'screenChat'),
+                          title: showApps
+                              ? l10n.sectionApps
+                              : l10n.sectionMessages,
+                          closeTooltip: showApps
+                              ? l10n.screenAppsHide
+                              : l10n.messagesHide,
                           width: beside ? min(360, size.width * .45) : null,
-                          onClose: () => _setApps(false),
-                          // Dikte panel yer kaplar: seçince görüntü büyüsün.
-                          onOpened: beside ? null : () => _setApps(false),
+                          onClose: () => _setSide(_Side.none),
+                          child: showApps
+                              ? AppsPage(
+                                  deviceId: widget.deviceId,
+                                  caps: caps,
+                                  dense: pc,
+                                  padding: 12,
+                                  offerScreen: false,
+                                  // Dikte panel yer kaplar: seçince görüntü büyüsün.
+                                  onOpened: beside
+                                      ? null
+                                      : () => _setSide(_Side.none),
+                                )
+                              : ChatView(
+                                  chat: (device: widget.deviceId, client: null),
+                                ),
                         ),
                       ),
                     if (android)
@@ -905,66 +932,54 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   }
 }
 
-/// Canlı ekranın yanındaki uygulamalar ve açık pencereler.
-class _AppsPanel extends StatelessWidget {
-  const _AppsPanel({
-    required this.deviceId,
-    required this.caps,
-    required this.dense,
+/// Canlı ekranın yanında açık olan panel.
+enum _Side { none, apps, chat }
+
+class _SidePanel extends StatelessWidget {
+  const _SidePanel({
+    super.key,
+    required this.title,
+    required this.closeTooltip,
     required this.width,
     required this.onClose,
-    required this.onOpened,
+    required this.child,
   });
-  final String deviceId;
-  final Capabilities caps;
-  final bool dense;
+  final String title;
+  final String closeTooltip;
   final double? width;
   final VoidCallback onClose;
-  final VoidCallback? onOpened;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = RcLocalizations.of(context);
-    return SizedBox(
-      key: const Key('screenApps'),
-      width: width,
-      child: Material(
-        color: Theme.of(context).scaffoldBackgroundColor,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.sectionApps,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    child: Material(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  IconButton(
-                    tooltip: l10n.screenAppsHide,
-                    icon: const Icon(Icons.close),
-                    onPressed: onClose,
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  tooltip: closeTooltip,
+                  icon: const Icon(Icons.close),
+                  onPressed: onClose,
+                ),
+              ],
             ),
-            Expanded(
-              child: AppsPage(
-                deviceId: deviceId,
-                caps: caps,
-                dense: dense,
-                padding: 12,
-                offerScreen: false,
-                onOpened: onOpened,
-              ),
-            ),
-          ],
-        ),
+          ),
+          Expanded(child: child),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Tam ekranda sağ üstte duran yarı saydam düğme: kapalıyken istatistikleri de gösterir.

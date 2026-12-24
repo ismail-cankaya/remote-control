@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../nav/device_sections.dart';
+import '../nav/nav_state.dart';
 import '../widgets/admin_mode.dart';
 import '../state/app_prefs.dart';
 import '../state/panel_providers.dart';
@@ -126,6 +128,20 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           label: Text(l10n.screenStart),
           onPressed: self ? null : () => _start(monitors),
         ),
+        if (ref
+                .watch(capabilitiesProvider(widget.deviceId))
+                .value
+                ?.of(Cap.messageChat) ==
+            CapabilityState.available) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.chat_outlined),
+            label: Text(l10n.messagesFirst),
+            onPressed: () => ref
+                .read(navProvider.notifier)
+                .openSection(DeviceSection.messages),
+          ),
+        ],
         if (self) ...[
           const SizedBox(height: 8),
           Text(l10n.screenSelf, textAlign: TextAlign.center),

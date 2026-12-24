@@ -9,7 +9,7 @@ import 'photo_backup.dart' show backupTargetJson;
 import 'providers.dart';
 
 /// Bilgisayarın telefona bildirebildiği olaylar (protokol §13).
-enum PcAlertKind { disk, battery, job, rule }
+enum PcAlertKind { message, disk, battery, job, rule }
 
 /// Açık uyarılar. [error]: unpaired ya da old (ajan uyarı vermiyor).
 typedef PcAlertState = ({Set<PcAlertKind> kinds, String? error});
@@ -26,6 +26,13 @@ abstract interface class PcAlerts {
 
   /// Eşleşmelerin güncel hali; listede olmayan bilgisayar dinlenmez.
   Future<void> sync(List<PairedAgent> agents);
+
+  /// [upTo]'ya kadarki mesajlar okundu: bildirimi kalkar, geç gelen uyarısı gösterilmez.
+  Future<void> messagesRead(String deviceId, int upTo);
+
+  /// Mesaj bildirimine dokununca bilgisayarın kimliğiyle çağrılır; dinlemeden önceki açılış da
+  /// bildirilir.
+  void listen(void Function(String deviceId) onOpenChat);
 }
 
 class ChannelPcAlerts implements PcAlerts {
@@ -67,6 +74,25 @@ class ChannelPcAlerts implements PcAlerts {
   Future<void> sync(List<PairedAgent> agents) => _m.invokeMethod<void>('sync', {
     'agents': [for (final a in agents) _json(a)],
   });
+
+  @override
+  Future<void> messagesRead(String deviceId, int upTo) => _m.invokeMethod<void>(
+    'messagesRead',
+    {'deviceId': deviceId, 'upTo': upTo},
+  );
+
+  @override
+  void listen(void Function(String deviceId) onOpenChat) {
+    Future<void> take() async {
+      final id = await _m.invokeMethod<String>('takeChat');
+      if (id != null) onOpenChat(id);
+    }
+
+    _m.setMethodCallHandler((c) async {
+      if (c.method == 'chat') await take();
+    });
+    unawaited(take().catchError((Object _) {}));
+  }
 }
 
 /// Telefonda [ChannelPcAlerts]; null: bu cihaz uyarı dinlemez (masaüstü).
