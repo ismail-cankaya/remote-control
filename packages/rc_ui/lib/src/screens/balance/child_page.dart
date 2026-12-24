@@ -102,6 +102,12 @@ class _ChildPageState extends ConsumerState<ChildPage> {
                     _then(l10n, r.action),
                   ].join('\n'),
                 ),
+              if (a.homework case final h? when h.windows.isNotEmpty)
+                SettingRow(
+                  title: l10n.homeworkTitle,
+                  subtitle:
+                      '${balanceHomeworkText(l10n, h, a.day)}\n${l10n.childHomework}',
+                ),
               for (final r in a.appRules)
                 SettingRow(title: r.app!.name, subtitle: _limitText(l10n, r)),
               if (a.gate case final g? when g.allowOnly)

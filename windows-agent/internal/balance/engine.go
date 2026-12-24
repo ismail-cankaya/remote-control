@@ -111,7 +111,9 @@ type Shade struct {
 	Paused bool `json:"paused"`
 	// Blocked: süre dolmadı, App bu hesapta kapalı; Ask izin isteğinindir, "closed": istenemez.
 	Blocked bool `json:"blocked"`
-	rule    int64
+	// Homework: Blocked, ama yalnız ödev saatinde; Until biteceği an.
+	Homework bool `json:"homework"`
+	rule     int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -575,6 +577,9 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if a.blocks(l.app, awake) && (dim == nil || dim.App != "") {
 			dim, l.due, l.blocked = a.appShade(l.app), nil, l.app
 			e.padFor(w, dim)
+		} else if h := e.homeworkState(a, wall); h.On && a.distracts(l.app, awake) && (dim == nil || dim.App != "") {
+			dim, l.due, l.blocked = &Shade{App: l.app.Name, Blocked: true, Homework: true, Ask: appClosed, Until: openText(e.local(a, wall), h.Until)}, nil, l.app
+			e.padFor(w, dim)
 		}
 		if a.paused {
 			dim, l.due = &Shade{Paused: true}, nil
@@ -741,6 +746,9 @@ func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade
 		e.lock(ctx, session)
 		return
 	}
+	if asked && v.Homework {
+		return
+	}
 	if asked && v.Blocked {
 		e.askApp(session)
 	} else if asked {
@@ -786,7 +794,7 @@ func (e *Engine) today(a *account, t time.Time) string { return e.local(a, t).Fo
 // local, hesabın diliminde t anının duvar saatidir (UTC gibi yazılır).
 func (e *Engine) local(a *account, t time.Time) time.Time {
 	zone := a.zone
-	if len(a.rules) == 0 || zone == "" {
+	if len(a.rules) == 0 && len(a.homework) == 0 || zone == "" {
 		zone = e.o.Zone()
 	}
 	off, ok := e.o.Offset(zone, t)
@@ -888,27 +896,28 @@ type RuleState struct {
 // AccountState, bir hesabın bugünkü durumudur.
 type AccountState struct {
 	Account
-	Current bool // şu an ekranda
-	Day     string
-	Used    time.Duration
-	Ahead   bool        // saat geri alınmış; gün ilerlemesini bekliyor
-	Zone    string      // sınırı varsa saklanan dilim
-	Rules   []RuleState // günlük sınırlar; kullanım saati Hours'tadır
-	Hours   *RuleState
-	Exempt  []App // sınıra sayılmayan uygulamalar
-	Shared  bool  // ortak hesap (ADR-0070)
-	Child   ChildMode
-	Kid     bool   // çocuk profili
-	Age     string // Kid: yaş aralığı
-	Profile string // Windows hesabının bağlı olduğu çocuk
-	Paused  bool   // telefondan ara verildi
-	Gate    string // GateOpen ya da GateAllow
-	Gated   []GatedApp
-	Wants   []AppAsk // bekleyen uygulama izni istekleri
-	Limited bool     // süre sınırı ya da kapalı uygulaması var
-	Own     bool     // ekrandaki kişinin: süresi şu an buraya işler
-	Now     Now
-	Apps    []AppUse // bugün kullanılanlar, çoktan aza
+	Current  bool // şu an ekranda
+	Day      string
+	Used     time.Duration
+	Ahead    bool        // saat geri alınmış; gün ilerlemesini bekliyor
+	Zone     string      // sınırı varsa saklanan dilim
+	Rules    []RuleState // günlük sınırlar; kullanım saati Hours'tadır
+	Hours    *RuleState
+	Exempt   []App // sınıra sayılmayan uygulamalar
+	Shared   bool  // ortak hesap (ADR-0070)
+	Child    ChildMode
+	Kid      bool   // çocuk profili
+	Age      string // Kid: yaş aralığı
+	Profile  string // Windows hesabının bağlı olduğu çocuk
+	Paused   bool   // telefondan ara verildi
+	Gate     string // GateOpen ya da GateAllow
+	Gated    []GatedApp
+	Homework HomeworkState
+	Wants    []AppAsk // bekleyen uygulama izni istekleri
+	Limited  bool     // süre sınırı ya da kapalı uygulaması var
+	Own      bool     // ekrandaki kişinin: süresi şu an buraya işler
+	Now      Now
+	Apps     []AppUse // bugün kullanılanlar, çoktan aza
 }
 
 // AppUse, bir uygulamanın bugünkü süresidir.
@@ -1003,7 +1012,7 @@ func (e *Engine) State() ([]AccountState, error) {
 		if st.Day == "" {
 			st.Day = e.today(a, now)
 		}
-		if len(a.rules) > 0 {
+		if len(a.rules) > 0 || len(a.homework) > 0 {
 			st.Zone = a.zone
 		}
 		var front *App // Now için
@@ -1038,8 +1047,11 @@ func (e *Engine) State() ([]AccountState, error) {
 		if a.shared {
 			st.Child = a.child
 		}
+		st.Homework = e.homeworkState(a, now)
 		if a.blocks(front, e.o.Awake()) && !(st.Now.Over && st.Now.App == "") {
 			st.Now = Now{Reason: NowBlocked, App: front.Name}
+		} else if st.Homework.On && a.distracts(front, e.o.Awake()) && !(st.Now.Over && st.Now.App == "") {
+			st.Now = Now{Reason: NowHomework, App: front.Name}
 		}
 		st.Gate, st.Gated, st.Limited = a.gate, slices.Clone(a.list), a.limited()
 		st.Wants = slices.Clone(a.wants)

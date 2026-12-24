@@ -5443,4 +5443,39 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceCategory => 'Uygulamanın kategorisi değiştirildi';
+
+  @override
+  String get homeworkTitle => 'Ödev saati';
+
+  @override
+  String get homeworkHint =>
+      'Seçtiğiniz saatlerde yalnız ders uygulamaları açılır';
+
+  @override
+  String homeworkDialog(String name) {
+    return '$name: ödev saati';
+  }
+
+  @override
+  String get homeworkNote =>
+      'Bu saatlerde yalnız kategorisi Ders olan uygulamalar, Dosya Gezgini ve Ayarlar açılır; kalanı kararır. Ödev için tarayıcı gerekiyorsa Uygulama kategorileri sayfasında tarayıcıyı Ders yapın.';
+
+  @override
+  String get homeworkRemove => 'Ödev saatini kaldır';
+
+  @override
+  String homeworkOn(String when) {
+    return 'Şu an ödev saati, bitiş $when';
+  }
+
+  @override
+  String get childHomework => 'Bu saatlerde yalnız ders uygulamaları açılır';
+
+  @override
+  String balanceNowHomework(String app) {
+    return 'Ödev saati: $app kapalı';
+  }
+
+  @override
+  String get auditBalanceHomework => 'Ödev saati değiştirildi';
 }

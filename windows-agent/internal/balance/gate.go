@@ -40,7 +40,7 @@ type pass struct {
 
 // gated: hesapta kapalı uygulama olabilir.
 func (a *account) gated() bool {
-	return a.gate != GateOpen || slices.ContainsFunc(a.list, func(x GatedApp) bool { return x.Rule == AppBlocked })
+	return a.gate != GateOpen || len(a.homework) > 0 || slices.ContainsFunc(a.list, func(x GatedApp) bool { return x.Rule == AppBlocked })
 }
 
 // limited: hesapta süre sınırı ya da kapalı uygulama var.
@@ -71,11 +71,13 @@ func (a *account) blocks(front *App, awake time.Duration) bool {
 	default:
 		closed = (a.gate == GateAllow || a.gate == GateApprove && !a.isKnown(front)) && !front.System && a.exemptApp(front) == nil
 	}
-	if !closed {
-		return false
-	}
+	return closed && !a.passed(front, awake)
+}
+
+// passed: uygulama ekranda parolayla geçici olarak açıldı.
+func (a *account) passed(front *App, awake time.Duration) bool {
 	p, ok := a.passes[front.Keys[0]]
-	return !ok || p.until == 0 && p.day != a.day || p.until != 0 && p.until <= awake
+	return ok && (p.until == 0 && p.day == a.day || p.until > awake)
 }
 
 // letIn öndeki kapalı uygulamayı d kadar, d 0 ise bugünlük açar.

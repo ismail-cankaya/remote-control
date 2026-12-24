@@ -22,7 +22,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -53,6 +53,8 @@ type BalanceService interface {
 	SetGate(ctx context.Context, sid, mode string) error
 	SetCategory(ctx context.Context, app, category string) error
 	Categorized() []balance.Categorized
+	SetHomework(sid string, windows []balance.Window) error
+	SkipHomework(sid string, on bool) error
 	AnswerApp(sid string, ask int64, allow bool) error
 	SetAppRule(ctx context.Context, sid, app, rule string) error
 	Pause(sid string, on bool) error
@@ -187,6 +189,14 @@ func windowsOf(list []hourWindow) []balance.Window {
 	return out
 }
 
+func windowsJSON(ws []balance.Window) []hourWindow {
+	list := []hourWindow{}
+	for _, w := range ws {
+		list = append(list, hourWindow{w.Days.List(), clockText(w.From), clockText(w.To)})
+	}
+	return list
+}
+
 // hoursDetail saatlerin günlükteki yazımıdır: "1-2-3 09:00-21:00".
 func hoursDetail(list []hourWindow) string {
 	var out []string
@@ -252,6 +262,16 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		switch msg.Method {
 		case "balance.hours":
 			return fmt.Sprintf("%s: kullanım saati %s, %s", who, hoursDetail(p.Windows), actionName(p.Action))
+		case "balance.homework":
+			switch {
+			case p.Skip != nil && *p.Skip:
+				return who + ": ödev saati bugün uygulanmaz"
+			case p.Skip != nil:
+				return who + ": ödev saati bugün yeniden uygulanır"
+			case len(p.Windows) == 0:
+				return who + ": ödev saati kaldırıldı"
+			}
+			return who + ": ödev saati " + hoursDetail(p.Windows)
 		case "balance.exempt":
 			if p.Exempt != nil && !*p.Exempt {
 				return who + ": yeniden sayılır"
@@ -415,13 +435,9 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			}
 			days.Minutes = (*balance.DayMinutes)(*p.DayMinutes)
 		}
-		if err = b.SaveLimit(context.Background(), p.SID, p.App, p.Minutes, p.Action, days); err == nil && s.d.Authz != nil {
-			s.d.Authz.EndUnproven(by.ID)
-		}
+		err = b.SaveLimit(context.Background(), p.SID, p.App, p.Minutes, p.Action, days)
 	case "balance.hours":
-		if err = b.SaveHours(p.SID, windowsOf(p.Windows), p.Action); err == nil && s.d.Authz != nil {
-			s.d.Authz.EndUnproven(by.ID)
-		}
+		err = b.SaveHours(p.SID, windowsOf(p.Windows), p.Action)
 	case "balance.exempt":
 		if p.Exempt == nil {
 			return nil, newErr(protocol.CodeInvalidParams, "exempt gerekli")
@@ -473,6 +489,15 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 	case "balance.gate":
 		err = b.SetGate(context.Background(), p.SID, p.Mode)
+	case "balance.homework":
+		switch {
+		case p.Skip != nil:
+			err = b.SkipHomework(p.SID, *p.Skip)
+		case p.Windows == nil:
+			return nil, newErr(protocol.CodeInvalidParams, "windows ya da skip gerekli")
+		default:
+			err = b.SetHomework(p.SID, windowsOf(p.Windows))
+		}
 	case "balance.category":
 		if p.Category == nil {
 			return nil, newErr(protocol.CodeInvalidParams, "category gerekli")
@@ -510,6 +535,12 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	}
 	if err != nil {
 		return nil, s.balanceErr(msg.Method, err)
+	}
+	switch msg.Method {
+	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework":
+		if s.d.Authz != nil { // sınır kondu: yönetici olduğu gösterilmeden açılanlar kapanır
+			s.d.Authz.EndUnproven(by.ID)
+		}
 	}
 	list, err := b.State()
 	if err != nil {
@@ -720,11 +751,8 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		x := map[string]any{"sid": a.SID, "name": a.Name, "admin": a.Admin, "current": a.Current,
 			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules, "apps": apps, "exempt": exempt, "now": nowJSON(a.Now)}
 		if a.Hours != nil { // rules içinde değil: eski uygulama onu günlük sınır sanardı
-			h, list := ruleJSON(*a.Hours), []hourWindow{}
-			for _, w := range a.Hours.Hours {
-				list = append(list, hourWindow{w.Days.List(), clockText(w.From), clockText(w.To)})
-			}
-			h["windows"] = list
+			h := ruleJSON(*a.Hours)
+			h["windows"] = windowsJSON(a.Hours.Hours)
 			x["hours"] = h
 		}
 		if a.Kid {
@@ -745,6 +773,14 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 			wants = append(wants, map[string]any{"id": q.ID, "at": q.At.UTC().Format(time.RFC3339), "app": map[string]any{"id": q.Keys[0], "name": q.Name}})
 		}
 		x["gate"] = map[string]any{"mode": a.Gate, "apps": gated, "requests": wants}
+		study := map[string]any{"windows": windowsJSON(a.Homework.Windows)}
+		if a.Homework.On {
+			study["on"], study["until"] = true, a.Homework.Until.Format("2006-01-02T15:04:05")
+		}
+		if a.Homework.Skipped {
+			study["skipped"] = true
+		}
+		x["homework"] = study
 		if a.Paused {
 			x["paused"] = true
 		}

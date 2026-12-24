@@ -27,6 +27,8 @@ type ShadeView struct {
 	Paused bool `json:"paused"`
 	// Blocked: süre dolmadı, App bu hesapta kapalı (ADR-0077).
 	Blocked bool `json:"blocked"`
+	// Homework: yalnız ödev saatinde kapalı, Until biteceği an (ADR-0080).
+	Homework bool `json:"homework"`
 }
 
 // ask, parola kutusunun üstündeki yazıdır.
@@ -43,6 +45,9 @@ func (v ShadeView) ask() string {
 func (v ShadeView) title() string {
 	if v.Paused {
 		return "Ara verildi"
+	}
+	if v.Homework {
+		return "Ödev saati"
 	}
 	if v.Blocked {
 		if v.Ask != "closed" {
@@ -62,6 +67,9 @@ func (v ShadeView) title() string {
 func (v ShadeView) body() string {
 	if v.Paused {
 		return "Bilgisayara telefondan ara verildi. Telefondan devam ettirilince ya da gece yarısı ekran açılır.\nBu arada süreniz işlemez ve açık programlarınız kapanmaz."
+	}
+	if v.Homework {
+		return "“" + cleanApp(v.App) + "” ödev saatinde kapalı. Bitiş: " + cleanApp(v.Until) + ".\nDers uygulamalarını kullanabilirsiniz."
 	}
 	if v.Blocked {
 		s := "Bu uygulamayı ebeveyniniz kapattı."

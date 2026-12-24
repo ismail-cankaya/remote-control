@@ -122,6 +122,9 @@ var schema = []string{
 	INSERT INTO sqlite_sequence (name, seq) VALUES ('balance_app_asks', %d);`, firstWant),
 	// Kategorisi elle seçilen uygulamalar (ADR-0079).
 	`CREATE TABLE balance_categories (app TEXT PRIMARY KEY, name TEXT NOT NULL, keys TEXT NOT NULL, category TEXT NOT NULL) WITHOUT ROWID;`,
+	// Ödev saati (ADR-0080): saatler (JSON) ve uygulanmayan gün.
+	`ALTER TABLE balance_accounts ADD COLUMN homework TEXT NOT NULL DEFAULT '';
+	ALTER TABLE balance_accounts ADD COLUMN homework_skip TEXT NOT NULL DEFAULT '';`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -144,15 +147,17 @@ type account struct {
 	shared bool             // çocuk da kullanıyor: süre dolunca ekran parolayla açılır (ADR-0070)
 	child  ChildMode
 
-	kid     bool   // çocuk profili; Windows hesabı değil
-	age     string // Ages
-	paused  bool   // telefondan ara verildi
-	gate    string // GateOpen, GateAllow
-	list    []GatedApp
-	passes  map[string]pass
-	known   map[string]bool // GateApprove: onay istemeyen adlar
-	wants   []AppAsk
-	profile string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
+	kid          bool   // çocuk profili; Windows hesabı değil
+	age          string // Ages
+	paused       bool   // telefondan ara verildi
+	gate         string // GateOpen, GateAllow
+	list         []GatedApp
+	passes       map[string]pass
+	known        map[string]bool // GateApprove: onay istemeyen adlar
+	wants        []AppAsk
+	homework     []Window
+	homeworkSkip string // ödev saatinin uygulanmadığı gün
+	profile      string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
 }
 
 func (a *account) rule(id int64) *Rule {
@@ -246,7 +251,7 @@ func (s store) load() (map[string]*account, error) {
 	if err := rules.Err(); err != nil {
 		return nil, err
 	}
-	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out)); err != nil {
+	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out), s.loadHomework(out)); err != nil {
 		return nil, err
 	}
 	return out, s.loadAsks(out)

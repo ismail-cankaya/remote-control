@@ -125,6 +125,10 @@ void main() {
     await api.removeKid('child:1');
     await api.gate('S-1', BalanceGateMode.approve);
     await api.appAnswer('S-1', 7, allow: true);
+    await api.homework('S-1', const [
+      BalanceWindow(days: [1], from: '17:00', to: '18:00'),
+    ]);
+    await api.homeworkSkip('S-1', true);
     await api.category('x', BalanceCategory.video);
     await api.category('x', null);
     await api.category('x', null, auto: true);
@@ -169,6 +173,8 @@ void main() {
       'balance.kidRemove {sid: child:1}',
       'balance.gate {sid: S-1, mode: approve}',
       'balance.appAnswer {sid: S-1, request: 7, allow: true}',
+      'balance.homework {sid: S-1, windows: [{days: [1], from: 17:00, to: 18:00}]}',
+      'balance.homework {sid: S-1, skip: true}',
       'balance.category {app: x, category: video}',
       'balance.category {app: x, category: none}',
       'balance.category {app: x, category: }',
@@ -461,5 +467,28 @@ void main() {
     expect(l.first.apps!.map((a) => a.category), [BalanceCategory.chat, null]);
     expect(l.categorized!.single.category, isNull);
     expect(parse({}).categorized, isNull);
+  });
+
+  test('ödev saati (5.6.11)', () {
+    BalanceHomework? parse(Object? h) => BalanceList.fromResult({
+      'accounts': [
+        {'sid': 'S-1', 'name': 'cocuk', 'homework': h},
+      ],
+    }).first.homework;
+    final h = parse({
+      'windows': [
+        {
+          'days': [1],
+          'from': '17:00',
+          'to': '18:00',
+        },
+      ],
+      'on': true,
+      'until': '2027-01-10T18:00:00',
+    })!;
+    expect(h.windows.single.to, '18:00');
+    expect(h.until!.hour, 18);
+    expect(parse({'windows': <Object>[], 'skipped': true})!.skipped, isTrue);
+    expect(parse(null), isNull);
   });
 }
