@@ -60,6 +60,21 @@ void main() {
     expect(sink.finished.single.$1.path, h.local.path);
   });
 
+  test('karşıdan gelen ad temizlenmeden kaydedilmez', () async {
+    for (final (name, safe) in [
+      (r'..\..\Startup\a.bat', '.._.._Startup_a.bat'),
+      (r'x\..\..\Startup\a.bat', 'x_.._.._Startup_a.bat'),
+      ('../../a.txt', '.._.._a.txt'),
+      ('Not 12:30.txt', 'Not 12_30.txt'),
+    ]) {
+      n().download(pc, '/x/$name', fsFile(name, size: 3));
+      await flush();
+      gw.handles.last.finish(const TransferResult(completed: true));
+      await flush();
+      expect(sink.finished.last.$2, safe);
+    }
+  });
+
   test('connection loss pauses and resume continues from offset', () async {
     final id = n().download(pc, r'C:\a.txt', entry);
     await flush();

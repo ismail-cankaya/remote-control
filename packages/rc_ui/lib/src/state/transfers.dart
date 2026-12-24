@@ -947,7 +947,7 @@ class TransfersNotifier extends Notifier<List<TransferItem>> {
             _deleteEtag(t.local);
             saved = await ref
                 .read(downloadSinkProvider)
-                .finish(t.local!, t.name);
+                .finish(t.local!, safeLocalName(t.name));
             if (!ref.mounted || _get(id) == null) return;
           }
           _set(

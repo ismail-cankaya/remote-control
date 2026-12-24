@@ -85,7 +85,11 @@ class WindowsDownloadSink implements DownloadSink {
 
   Future<String> _newFolder(Directory dir, String name) async {
     final base = _base(dir);
-    final free = uniqueFileName(name, (n) => _taken('$base$n'), folder: true);
+    final free = uniqueFileName(
+      safeLocalName(name),
+      (n) => _taken('$base$n'),
+      folder: true,
+    );
     await Directory('$base$free').create();
     return '$base$free';
   }
@@ -115,7 +119,11 @@ class WindowsDownloadSink implements DownloadSink {
 
   Future<String> _moveInto(Directory dir, File partial, String fileName) async {
     final base = _base(dir);
-    final name = uniqueFileName(fileName, (n) => _taken('$base$n'));
+    // Çağıran da temizler; karşıdan gelen ad hiçbir yoldan klasörün dışına çıkamasın.
+    final name = uniqueFileName(
+      safeLocalName(fileName),
+      (n) => _taken('$base$n'),
+    );
     final target = '$base$name';
     try {
       await partial.rename(target);

@@ -42,6 +42,22 @@ void main() {
     expect(File('${downloads.path}\\rapor.pdf').readAsStringSync(), 'eski');
   });
 
+  test('ad indirme klasörünün dışına çıkaramaz', () async {
+    for (final (name, safe) in [
+      (r'..\Startup\a.bat', '.._Startup_a.bat'),
+      (r'x\..\..\Startup\a.bat', 'x_.._.._Startup_a.bat'),
+      ('../a.txt', '.._a.txt'),
+    ]) {
+      final part = await sink.partialFile('pc-1', name, 3, DateTime.utc(2026));
+      part.writeAsStringSync('abc');
+      expect(await sink.finish(part, name), '${downloads.path}\\$safe');
+      expect(
+        await sink.createFolder(name),
+        '${downloads.path}\\$safe'.replaceFirst(safe, '$safe (1)'),
+      );
+    }
+  });
+
   test('klasör: yeni ad, alt klasörler ve aynı adlı dosya', () async {
     Directory('${downloads.path}\\v1.2').createSync();
     final folder = await sink.createFolder('v1.2');
