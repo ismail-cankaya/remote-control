@@ -1086,6 +1086,11 @@ class FakeBalance implements BalanceApi {
     categorized: categorized,
     hasWeek: weeks != null,
   );
+  @override
+  Future<BalanceList> breaks(String sid, BalanceBreaks value) => _do(
+    'breaks:$sid:${value.toJson().values.join(',')}',
+    () => set(sid, breaks: value),
+  );
   List<BalanceWeek>? weeks;
   @override
   Future<BalanceWeek> week(String sid, int back) async {
@@ -1135,6 +1140,7 @@ class FakeBalance implements BalanceApi {
     String? profile,
     BalanceGate? gate,
     BalanceHomework? homework,
+    BalanceBreaks? breaks,
     bool? paused,
     bool? current,
   }) {
@@ -1164,6 +1170,7 @@ class FakeBalance implements BalanceApi {
                 paused: paused ?? a.paused,
                 gate: gate ?? a.gate,
                 homework: homework ?? a.homework,
+                breaks: breaks ?? a.breaks,
                 limited: a.private && a.limited,
               ),
     ];

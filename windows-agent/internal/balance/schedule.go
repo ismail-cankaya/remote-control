@@ -193,6 +193,7 @@ const (
 	NowHours    = "hours"    // kullanım saati
 	NowBlocked  = "blocked"  // öndeki uygulama hesapta kapalı
 	NowHomework = "homework" // ödev saati; öndeki uygulama ders değil
+	NowBreak    = "rest"     // zorunlu mola
 	NowPaused   = "paused"   // telefondan ara verildi
 	NowParent   = "parent"   // ekrandan "Ben kullanıyorum" dendi: süre sayılmıyor
 	NowLimit    = "limit"    // günlük sınır; App doluysa uygulamanınki

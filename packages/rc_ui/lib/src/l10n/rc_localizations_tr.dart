@@ -5532,4 +5532,66 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get weekApps => 'En çok kullanılanlar';
+
+  @override
+  String get breaksTitle => 'Mola ve göz dinlendirme';
+
+  @override
+  String get breaksHint =>
+      'Uzun süre ekran başında kalınca hatırlatma ya da zorunlu mola';
+
+  @override
+  String get breaksSet => 'Ayarla';
+
+  @override
+  String breaksDialog(String name) {
+    return '$name: mola';
+  }
+
+  @override
+  String get breaksEyes => 'Göz dinlendirme hatırlatması';
+
+  @override
+  String get breaksEyesHint =>
+      '20 dakikada bir, 20 saniye uzağa bakmayı hatırlatır';
+
+  @override
+  String get breaksEvery => 'Kaç dakikada bir mola?';
+
+  @override
+  String get breaksNone => 'Mola yok';
+
+  @override
+  String breaksMinutes(int count) {
+    return '$count dk';
+  }
+
+  @override
+  String get breaksLength => 'Mola ne kadar sürsün?';
+
+  @override
+  String get breaksForce => 'Zorunlu mola';
+
+  @override
+  String get breaksForceHint =>
+      'Mola boyunca ekran kararır; bir dakika önce haber verilir. Ebeveyn şifresi molayı bitirir. Kapalıysa yalnız hatırlatılır';
+
+  @override
+  String breaksForced(int every, int length) {
+    return '$every dakikada bir $length dk zorunlu mola';
+  }
+
+  @override
+  String breaksReminder(int every, int length) {
+    return '$every dakikada bir $length dk mola hatırlatması';
+  }
+
+  @override
+  String get breaksEyesOn => 'göz dinlendirme';
+
+  @override
+  String get balanceNowRest => 'Mola sürüyor';
+
+  @override
+  String get auditBalanceBreaks => 'Mola ayarı değiştirildi';
 }

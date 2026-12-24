@@ -127,6 +127,8 @@ var schema = []string{
 	ALTER TABLE balance_accounts ADD COLUMN homework_skip TEXT NOT NULL DEFAULT '';`,
 	// Verilen ek süreler, haftalık özet için (ADR-0081).
 	`CREATE TABLE balance_extra (sid TEXT NOT NULL, day TEXT NOT NULL, app TEXT NOT NULL, ms INTEGER NOT NULL, PRIMARY KEY (sid, day, app)) WITHOUT ROWID;`,
+	// Mola ayarı (ADR-0082), JSON.
+	`ALTER TABLE balance_accounts ADD COLUMN breaks TEXT NOT NULL DEFAULT '';`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -157,6 +159,8 @@ type account struct {
 	passes       map[string]pass
 	known        map[string]bool // GateApprove: onay istemeyen adlar
 	wants        []AppAsk
+	breaks       Breaks
+	rest         rest
 	homework     []Window
 	homeworkSkip string // ödev saatinin uygulanmadığı gün
 	profile      string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
@@ -253,7 +257,7 @@ func (s store) load() (map[string]*account, error) {
 	if err := rules.Err(); err != nil {
 		return nil, err
 	}
-	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out), s.loadHomework(out)); err != nil {
+	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out), s.loadHomework(out), s.loadBreaks(out)); err != nil {
 		return nil, err
 	}
 	return out, s.loadAsks(out)

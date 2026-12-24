@@ -43,8 +43,8 @@ func (a *account) gated() bool {
 	return a.gate != GateOpen || len(a.homework) > 0 || slices.ContainsFunc(a.list, func(x GatedApp) bool { return x.Rule == AppBlocked })
 }
 
-// limited: hesapta süre sınırı ya da kapalı uygulama var.
-func (a *account) limited() bool { return len(a.rules) > 0 || a.gated() }
+// limited: hesapta süre sınırı, kapalı uygulama ya da zorunlu mola var.
+func (a *account) limited() bool { return len(a.rules) > 0 || a.gated() || a.breaks.Force }
 
 // listed öndeki uygulamanın listedeki yeridir; yoksa "". Yalnız asıl ada bakılır: tarayıcıdan
 // kurulan uygulamanın satırı tarayıcıyı kapsamaz. Engel izinden önce gelir.

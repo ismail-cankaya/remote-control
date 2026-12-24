@@ -214,6 +214,9 @@ enum BalanceReason {
 
   /// Ödev saati; öndeki uygulama ders değil (5.6.11).
   homework,
+
+  /// Zorunlu mola sürüyor (5.6.13).
+  rest,
   hours,
   limit,
 }
@@ -369,6 +372,41 @@ class BalanceHomework {
         );
 }
 
+/// Mola ve göz dinlendirme (5.6.13, ADR-0082).
+class BalanceBreaks {
+  const BalanceBreaks({
+    this.eyes = false,
+    this.every = 0,
+    this.length = 0,
+    this.force = false,
+  });
+
+  /// 20 dakikada bir uzağa bakma hatırlatması.
+  final bool eyes;
+
+  /// Kaç dakikada bir, kaç dakika; [every] 0: mola yok.
+  final int every, length;
+
+  /// Mola boyunca ekran kararır; değilse yalnız hatırlatılır.
+  final bool force;
+  bool get isOff => !eyes && every == 0;
+
+  static BalanceBreaks? fromJson(Object? json) => json is! Map
+      ? null
+      : BalanceBreaks(
+          eyes: json['eyes'] == true,
+          every: json['every'] is int ? json['every'] as int : 0,
+          length: json['length'] is int ? json['length'] as int : 0,
+          force: json['force'] == true,
+        );
+  Map<String, Object?> toJson() => {
+    'eyes': eyes,
+    'every': every,
+    'length': length,
+    'force': force,
+  };
+}
+
 /// Hesapta açılabilen uygulamalar (5.6.8, ADR-0077).
 class BalanceGate {
   const BalanceGate({
@@ -461,6 +499,7 @@ class BalanceAccount {
     this.paused = false,
     this.gate,
     this.homework,
+    this.breaks,
     this._limited = false,
   });
   final String sid;
@@ -516,6 +555,9 @@ class BalanceAccount {
 
   /// null: 5.6.11 öncesi bilgisayar.
   final BalanceHomework? homework;
+
+  /// null: 5.6.13 öncesi bilgisayar.
+  final BalanceBreaks? breaks;
   final bool _limited;
 
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
@@ -526,6 +568,7 @@ class BalanceAccount {
       _limited ||
       rules.isNotEmpty ||
       hours != null ||
+      (breaks?.force ?? false) ||
       (homework?.windows.isNotEmpty ?? false) ||
       (gate?.mode ?? BalanceGateMode.open) != BalanceGateMode.open ||
       (gate?.blocked.isNotEmpty ?? false);
@@ -574,6 +617,7 @@ class BalanceAccount {
       paused: a['paused'] == true,
       gate: BalanceGate.fromJson(a['gate']),
       homework: BalanceHomework.fromJson(a['homework']),
+      breaks: BalanceBreaks.fromJson(a['breaks']),
       limited: a['limited'] == true,
     ),
     _ => null,
@@ -820,6 +864,9 @@ abstract interface class BalanceApi {
   /// Listede olmayan uygulamaların durumunu seçer.
   Future<BalanceList> gate(String sid, BalanceGateMode mode);
 
+  /// Mola ayarını değiştirir.
+  Future<BalanceList> breaks(String sid, BalanceBreaks value);
+
   /// Hesabın [back] hafta önceki yedi günü; 0: bugün biten.
   Future<BalanceWeek> week(String sid, int back);
 
@@ -976,6 +1023,9 @@ class BalanceClient implements BalanceApi {
     {'sid': sid, 'mode': mode.name},
     const Duration(seconds: 30), // uygulama listesi okunur
   );
+  @override
+  Future<BalanceList> breaks(String sid, BalanceBreaks value) =>
+      _call('balance.breaks', {'sid': sid, 'breaks': value.toJson()});
   @override
   Future<BalanceWeek> week(String sid, int back) async =>
       BalanceWeek.fromResult(

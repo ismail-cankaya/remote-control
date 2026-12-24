@@ -61,6 +61,12 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 		return "Ek süre verildi", fmt.Sprintf("Bugün için %d dakika eklendi", (n.Left+59)/60) + forApp(n.App) + ".", 20 * time.Second
 	case "denied":
 		return "Ek süre verilmedi", "İsteğiniz reddedildi" + forApp(n.App) + ".", 20 * time.Second
+	case "eyes":
+		return "Gözlerinizi dinlendirin", "20 dakikadır ekrana bakıyorsunuz. 20 saniye boyunca uzak bir noktaya bakın.", 20 * time.Second
+	case "break":
+		return "Mola zamanı", fmt.Sprintf("Uzun süredir ekran başındasınız. %d dakika ara verin.", (n.Left+59)/60), 30 * time.Second
+	case "breakSoon":
+		return "Mola yaklaşıyor", fmt.Sprintf("%d saniye sonra ekran %d dakikalığına kararır; işinizi kaydedin.", n.In, (n.Left+59)/60), 30 * time.Second
 	case "soon":
 		left := fmt.Sprintf("%d dakika", (n.Left+59)/60)
 		if n.Left <= 60 {
@@ -138,7 +144,7 @@ func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 			return a, nil
 		case "balance.notice":
 			var n balanceNotice
-			if json.Unmarshal(params, &n) != nil || !slices.Contains([]string{"soon", "over", "granted", "denied"}, n.Kind) || n.Left < 0 || n.In < 0 {
+			if json.Unmarshal(params, &n) != nil || !slices.Contains([]string{"soon", "over", "granted", "denied", "break", "breakSoon", "eyes"}, n.Kind) || n.Left < 0 || n.In < 0 {
 				return nil, invalid("uyarı geçersiz")
 			}
 			title, body, show := n.text()

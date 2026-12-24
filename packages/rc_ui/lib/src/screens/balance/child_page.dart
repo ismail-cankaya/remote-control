@@ -7,6 +7,7 @@ import '../../state/balance.dart';
 import '../../widgets/settings_group.dart';
 import '../settings/automation_settings.dart' show automationDays;
 import 'balance_text.dart';
+import 'breaks.dart';
 import 'day_limits.dart';
 import 'week_page.dart';
 
@@ -86,6 +87,11 @@ class _ChildPageState extends ConsumerState<ChildPage> {
             ),
           ),
         ),
+        if (a.breaks case final b?)
+          if (balanceBreaksText(l10n, b) case final line?)
+            SettingsGroup(
+              children: [SettingRow(title: l10n.breaksTitle, subtitle: line)],
+            ),
         if (a.limited)
           SettingsGroup(
             title: l10n.childRules,

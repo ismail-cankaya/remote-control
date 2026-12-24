@@ -29,6 +29,8 @@ type ShadeView struct {
 	Blocked bool `json:"blocked"`
 	// Homework: yalnız ödev saatinde kapalı, Until biteceği an (ADR-0080).
 	Homework bool `json:"homework"`
+	// Break: zorunlu mola, Until'de biter (ADR-0082).
+	Break bool `json:"break"`
 }
 
 // ask, parola kutusunun üstündeki yazıdır.
@@ -45,6 +47,9 @@ func (v ShadeView) ask() string {
 func (v ShadeView) title() string {
 	if v.Paused {
 		return "Ara verildi"
+	}
+	if v.Break {
+		return "Mola zamanı"
 	}
 	if v.Homework {
 		return "Ödev saati"
@@ -67,6 +72,9 @@ func (v ShadeView) title() string {
 func (v ShadeView) body() string {
 	if v.Paused {
 		return "Bilgisayara telefondan ara verildi. Telefondan devam ettirilince ya da gece yarısı ekran açılır.\nBu arada süreniz işlemez ve açık programlarınız kapanmaz."
+	}
+	if v.Break {
+		return "Ayağa kalkın, biraz hareket edin ve uzaklara bakın.\nEkran " + cleanApp(v.Until) + " olunca açılır. Bu arada süreniz işlemez ve programlarınız kapanmaz."
 	}
 	if v.Homework {
 		return "“" + cleanApp(v.App) + "” ödev saatinde kapalı. Bitiş: " + cleanApp(v.Until) + ".\nDers uygulamalarını kullanabilirsiniz."
@@ -128,7 +136,7 @@ func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
 		switch method {
 		case "shade.show":
 			var v ShadeView
-			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 && !v.Hours && !v.Paused && (!v.Blocked || v.App == "") {
+			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 && !v.Hours && !v.Paused && !v.Break && (!v.Blocked || v.App == "") {
 				return nil, invalid("karartma geçersiz")
 			}
 			asked, err := ops.Show(v)

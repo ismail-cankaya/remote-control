@@ -634,6 +634,10 @@ func (e *Engine) choose(session uint32, choice string) (ok bool, err error) {
 			if whole {
 				x.App = ""
 			}
+			if l.onBreak {
+				e.skipBreak(a, d)
+				l.onBreak = false
+			}
 			if len(l.due) > 0 {
 				e.logExtra(a, x.App, d)
 			}
