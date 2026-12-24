@@ -7,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 import '../screens/balance/balance_text.dart';
 import '../screens/this_device/admin_gateway.dart';
+import 'elevation.dart';
 import 'panel_providers.dart';
 
 /// Bilgisayarın yapabildiği eylemler; 5.2 öncesi yalnız uyarır ve kilitler.
@@ -55,6 +56,13 @@ class BalanceNotifier extends AsyncNotifier<BalanceList?> {
       (_) => unawaited(_refresh(api)),
       onError: (Object _) {},
     );
+    if (deviceId == null) {
+      // Yönetici Modu açılınca öteki hesapların kullanımı da gelir, kapanınca kalkar.
+      ref.listen(
+        elevationProvider(null).select((s) => s?.active),
+        (_, _) => unawaited(_refresh(api)),
+      );
+    }
     final timer = Timer.periodic(refreshEvery, (_) => unawaited(_refresh(api)));
     ref.onDispose(() {
       sub.cancel();
@@ -101,7 +109,7 @@ final balanceProvider = AsyncNotifierProvider.autoDispose
     );
 
 /// Süresi işleyen hesap: ekrandaki çocuk profili, yoksa Windows hesabı.
-BalanceAccount? _onScreen(List<BalanceAccount>? accounts) =>
+BalanceAccount? balanceOnScreen(List<BalanceAccount>? accounts) =>
     accounts?.where((a) => a.current && a.kid).firstOrNull ??
     accounts?.where((a) => a.current).firstOrNull;
 
@@ -121,13 +129,13 @@ bool balanceTrayOpens(List<BalanceAccount>? accounts) =>
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
 String? balanceTrayLine(List<BalanceAccount>? accounts) {
   final l10n = lookupRcLocalizations(const Locale('tr'));
-  if (_onScreen(accounts)?.now?.reason == BalanceReason.parent) {
+  if (balanceOnScreen(accounts)?.now?.reason == BalanceReason.parent) {
     return l10n.balanceNowParent;
   }
   final rule = balanceTrayRule(accounts);
   return rule == null
       ? null
-      : balanceTrayText(l10n, rule, _onScreen(accounts)!.day);
+      : balanceTrayText(l10n, rule, balanceOnScreen(accounts)!.day);
 }
 
 /// Bu kural için ek süre istenebilir: bugün uygulanıyor, istek beklemiyor.
@@ -140,7 +148,7 @@ bool balanceCanAsk(BalanceRule r) =>
 
 /// Tepside gösterilen, menüden ek süre istenen sınır.
 BalanceRule? balanceTrayRule(List<BalanceAccount>? accounts) {
-  final account = _onScreen(accounts);
+  final account = balanceOnScreen(accounts);
   if (account?.now?.reason == BalanceReason.parent) return null; // işlemiyor
   // Bilgisayarda uygulanan kural; bildirmiyorsa (eski servis, istisna) bilgisayarın sınırı.
   final now = account?.allRules

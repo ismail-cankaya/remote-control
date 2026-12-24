@@ -17,7 +17,7 @@
 | 5.6.2 | "Şimdi çocuk kullanıyor" | `feature/5.6.2-child-in-use-mode` | 88 | 0071 | 👀 |
 | 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | 👀 |
 | 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | 👀 |
-| 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | ⏳ |
+| 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | 👀 |
 | 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | ⏳ |
 | 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | ⏳ |
 | 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | ⏳ |
@@ -111,6 +111,22 @@ Sayaç testleri tatilden önceki günü, tek günlük tatili ve gece yarısını
 - [ ] Önerilen ayarları uygula, sonra bir günü değiştir
 - [ ] Ayrı standart hesabı profile bağla, sınır orada uygulansın
 - [ ] Tepsi menüsündeki **Şimdi çocuk kullanıyor** iki çocukta sayfayı açsın
+
+## 5.6.5 — Çocuk ekranı
+
+- [x] **1.** Yerel kanalda başkasının kullanımını gizleme
+- [x] **2.** **Sürem ve kurallarım** sayfası, ek süre isteği, **Ne görülüyor?**
+- [x] **3.** Tepsi menüsünden açma
+- [x] **4.** Protokol, ADR-0074, kılavuz, sürüm, test
+
+### Sonuç
+Gizleme serviste, sayfa uygulamada testlidir; tepsi menüsü Wine'da denendi. `flutter_window.cpp` burada derlenemedi.
+
+### Elle denenecekler
+- [ ] Çocuğun hesabında Dijital denge sayfasını aç: yalnız kendi kullanımı görünsün
+- [ ] **Göster**'e bas, Yönetici Modu'nu aç: öteki hesaplar gelsin, süre dolunca yine gizlensin
+- [ ] Tepsi menüsünde kalan süreye bas: **Sürem ve kurallarım** açılsın
+- [ ] Çocukla sayfayı okuyun; anlaşılmayan cümle varsa not et
 
 ## Bulut ortamı
 

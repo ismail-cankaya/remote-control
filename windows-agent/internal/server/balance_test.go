@@ -439,6 +439,45 @@ func TestBalanceDaysAndHolidays(t *testing.T) {
 	}
 }
 
+func TestBalanceLocalPrivacy(t *testing.T) {
+	e, _, b, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 60, "action": "dim"}))
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { defer close(done); b.Run(ctx) }()
+	defer func() { cancel(); <-done }()
+	by := authz.Subject{ID: "yerel", Local: true}
+	get := func(method string, params any) []map[string]any {
+		raw, _ := json.Marshal(params)
+		out, rerr := e.control.balance(by, protocol.Message{Method: method, Params: raw})
+		if rerr != nil {
+			t.Fatal(rerr)
+		}
+		return out.(map[string]any)["accounts"].([]map[string]any)
+	}
+	var l []map[string]any
+	for range 100 {
+		if l = get("balance.get", nil); l[0]["private"] == nil {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if l[0]["sid"] != kidSID || l[0]["usedSeconds"] == nil || len(l[0]["rules"].([]map[string]any)) != 1 {
+		t.Fatalf("kendi kullanımı görünmeli %v", l[0])
+	}
+	if x := l[1]; x["private"] != true || x["usedSeconds"] != nil || x["rules"] != nil || x["apps"] != nil || x["limited"] != false || x["admin"] != true {
+		t.Fatalf("başkasının kullanımı göründü %v", x)
+	}
+	// Telefon hepsini görür.
+	for _, a := range resultOf(t, c.call("balance.get", map[string]any{}))["accounts"].([]any) {
+		if a.(map[string]any)["private"] != nil {
+			t.Errorf("telefonda gizlendi %v", a)
+		}
+	}
+}
+
 func TestBalanceKids(t *testing.T) {
 	e, _, _, _ := balanceEnv(t)
 	c := e.pairedClient("telefon")

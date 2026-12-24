@@ -8832,6 +8832,168 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Hesabı kullanan çocuk değişti'**
   String get auditBalanceProfile;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürem ve kurallarım'**
+  String get childTitle;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda oturum açık değil'**
+  String get childNobody;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı yok'**
+  String get childNoLimit;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {time} kullanıldı'**
+  String childUsed(String time);
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar'**
+  String get childRules;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın süresi'**
+  String get childComputer;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün kullanılanlar'**
+  String get childToday;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre dolunca: {what}'**
+  String childThen(String what);
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'yalnız uyarı çıkar'**
+  String get childThenWarn;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'ekran kilitlenir'**
+  String get childThenLock;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'ekran kararır'**
+  String get childThenDim;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'bilgisayar uyur'**
+  String get childThenSleep;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi kullanım saati değil. Ekran bu yüzden kararabilir ya da kilitlenebilir.'**
+  String get childWhyHours;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü süre bitti. Ekran bu yüzden kararabilir ya da kilitlenebilir. Yarın yeniden başlar.'**
+  String get childWhyLimit;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'{app} için bugünkü süre bitti. Başka uygulamalar açık kalır.'**
+  String childWhyApp(String app);
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne görülüyor?'**
+  String get childSeen;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi uygulama ne kadar açık kaldı'**
+  String get childSeenApps;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamanın adı ve süresi bu bilgisayarda 90 gün tutulur. Ebeveyn telefonundan görebilir. İnternetteki bir sunucuya gönderilmez'**
+  String get childSeenAppsHint;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre ve kural değişiklikleri'**
+  String get childSeenLog;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürenin dolması, ek süre isteği ve değişen kurallar 180 gün tutulur'**
+  String get childSeenLogHint;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş telefonun yapabildikleri'**
+  String get childSeenPhone;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarın ekranını, açık pencerelerini ve dosyalarını açabilir. Ekran izlenirken üstte bir yazı çıkar; ebeveyn ayardan gizlemeye izin verdiyse çıkmayabilir'**
+  String get childSeenPhoneHint;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dijital dengenin kaydetmedikleri'**
+  String get childUnseen;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajların, yazdıkların, pencere başlıkları ve girdiğin sayfalar'**
+  String get childUnseenHint;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Öteki hesaplar'**
+  String get balancePrivate;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanımları ve kuralları yalnız Yönetici Modu açıkken görünür'**
+  String get balancePrivateHint;
+
+  /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
+  ///
+  /// In tr, this message translates to:
+  /// **'Göster'**
+  String get balancePrivateShow;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

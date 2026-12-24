@@ -48,14 +48,14 @@ void Pump() {
 }
 
 void Events() {
-  int opened = 0, quit = 0, child = 0;
+  int opened = 0, quit = 0, child = 0, status = 0;
   std::string clicked, chat, call;
   Tray tray;
   CHECK(tray.Create({[&] { ++opened; }, [&] { ++quit; },
                      [&](const std::string& t) { clicked = t; },
                      [&](const std::string& c) { chat = c; },
                      [&](const std::string& c) { call = c; }, [] {},
-                     [&] { ++child; }}));
+                     [&] { ++child; }, [&] { ++status; }}));
   const HWND w = tray.window();
   // "Şimdi çocuk kullanıyor" (4): yoksa görünmez; işaretliyken pencere de açılır.
   const auto state = [&] {
@@ -83,6 +83,9 @@ void Events() {
   tray.SetActive(true);
   CHECK(tray.active());
   CHECK(tray.Tip() == L"Uzaktan Kontrol\nKalan s\u00fcre: 5 dk");
+  tray.Pick(5);  // kalan süre satırı çocuk ekranını açar
+  CHECK(status == 1 && opened == 1);
+  opened = 0;
   tray.SetStatus(std::wstring(300, L'x'));  // ipucu sınırını aşan metin
   tray.SetStatus(L"");
   CHECK(tray.Tip() == L"Uzaktan Kontrol");

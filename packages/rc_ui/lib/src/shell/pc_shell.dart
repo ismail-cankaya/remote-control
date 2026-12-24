@@ -8,6 +8,7 @@ import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/balance/balance_page.dart';
+import '../screens/balance/child_page.dart';
 import '../screens/device/device_page.dart';
 import '../screens/device/pc_overview.dart';
 import '../screens/device/process_table.dart';
@@ -62,6 +63,7 @@ class _PcShellState extends ConsumerState<PcShell> {
   final _callBar = OverlayEntry(builder: (_) => const IncomingCallBar());
   var _callBarInserted = false;
   var _balanceOpen = false;
+  StreamSubscription<void>? _status;
 
   @override
   void initState() {
@@ -87,6 +89,17 @@ class _PcShellState extends ConsumerState<PcShell> {
         );
         _supportCalls = tray.callRequests.listen((_) => join());
         join(); // uygulama kabul edilen görüşme için açıldı
+        _status = tray.statusRequests.listen((_) {
+          if (_balanceOpen) return;
+          _balanceOpen = true;
+          unawaited(
+            nav
+                .push(
+                  MaterialPageRoute<void>(builder: (_) => const ChildPage()),
+                )
+                .whenComplete(() => _balanceOpen = false),
+          );
+        });
         // Açmayı NotificationMirror yapar; parola ya da çocuk seçimi gerekiyorsa sayfa açılır.
         _children = tray.childRequests.listen((_) {
           final accounts = container.read(balanceProvider(null)).value;
@@ -117,6 +130,7 @@ class _PcShellState extends ConsumerState<PcShell> {
     unawaited(_chats?.cancel());
     unawaited(_supportCalls?.cancel());
     unawaited(_children?.cancel());
+    unawaited(_status?.cancel());
     if (_callBarInserted) _callBar.remove();
     _callBar.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);

@@ -49,6 +49,7 @@ export 'src/screens/messages/chat_view.dart';
 export 'src/screens/messages/conversations_page.dart';
 export 'src/screens/balance/balance_page.dart';
 export 'src/screens/balance/balance_text.dart';
+export 'src/screens/balance/child_page.dart';
 export 'src/state/balance.dart';
 export 'src/state/chat.dart';
 export 'src/support/call_page.dart';

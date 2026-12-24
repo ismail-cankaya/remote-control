@@ -14,6 +14,7 @@ class WindowsTray implements DesktopTray {
   final _hidden = StreamController<void>.broadcast();
   final _asks = StreamController<void>.broadcast();
   final _children = StreamController<void>.broadcast();
+  final _status = StreamController<void>.broadcast();
   final _chats = StreamController<void>.broadcast();
   final _calls = StreamController<void>.broadcast();
 
@@ -31,6 +32,8 @@ class WindowsTray implements DesktopTray {
         _asks.add(null);
       case ('child', _):
         _children.add(null);
+      case ('status', _):
+        _status.add(null);
     }
   }
 
@@ -65,6 +68,9 @@ class WindowsTray implements DesktopTray {
 
   @override
   Stream<void> get childRequests => _children.stream;
+
+  @override
+  Stream<void> get statusRequests => _status.stream;
 
   @override
   Stream<void> get askRequests => _asks.stream;

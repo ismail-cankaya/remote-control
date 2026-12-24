@@ -163,6 +163,17 @@ void main() {
     await changed;
   });
 
+  test('başkasının hesabı', () {
+    final a = BalanceAccount.fromJson({
+      'sid': 'S-1',
+      'name': 'baba',
+      'admin': true,
+      'private': true,
+      'limited': true,
+    })!;
+    expect((a.private, a.limited, a.canAdmin), (true, true, false));
+  });
+
   test('çocuk profilleri', () {
     final list = BalanceList.fromResult({
       'accounts': [

@@ -133,6 +133,7 @@ bool FlutterWindow::OnCreate() {
       },
       [this] { SendTray("ask", ""); },
       [this] { SendTray("child", ""); },
+      [this] { SendTray("status", ""); },
   });
   if (hidden_) {
     ::SetTimer(GetHandle(), kHiddenStartTimer, kHiddenStartMs, nullptr);

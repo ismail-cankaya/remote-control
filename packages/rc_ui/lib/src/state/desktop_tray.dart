@@ -15,6 +15,9 @@ abstract class DesktopTray {
   /// Menüde "Şimdi çocuk kullanıyor" seçildi; işaretliyse pencere de öne gelir.
   Stream<void> get childRequests;
 
+  /// Menüdeki kalan süre satırı seçildi; pencere de öne gelir.
+  Stream<void> get statusRequests;
+
   /// Menüden ek süre istendi.
   Stream<void> get askRequests;
 

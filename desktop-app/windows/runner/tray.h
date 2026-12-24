@@ -19,6 +19,7 @@ class Tray {
     std::function<void(const std::string& ticket)> call;  // ikinci açılış --call ile geldi
     std::function<void()> ask;  // menüden ek süre istendi
     std::function<void()> child;  // menüden "Şimdi çocuk kullanıyor" seçildi
+    std::function<void()> status;  // menüden kalan süre satırı seçildi
   };
 
   Tray() = default;
