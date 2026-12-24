@@ -1084,7 +1084,15 @@ class FakeBalance implements BalanceApi {
     doors: doors,
     quickKey: key,
     categorized: categorized,
+    hasWeek: weeks != null,
   );
+  List<BalanceWeek>? weeks;
+  @override
+  Future<BalanceWeek> week(String sid, int back) async {
+    calls.add('week:$sid:$back');
+    return weeks![back];
+  }
+
   @override
   Future<BalanceList> homework(String sid, List<BalanceWindow> windows) => _do(
     'homework:$sid:${[for (final w in windows) '${w.days.join()} ${w.from}-${w.to}'].join(',')}',

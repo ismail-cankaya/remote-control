@@ -8938,7 +8938,7 @@ abstract class RcLocalizations {
   /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
   ///
   /// In tr, this message translates to:
-  /// **'Uygulamanın adı ve süresi bu bilgisayarda 90 gün tutulur. Ebeveyn telefonundan görebilir. İnternetteki bir sunucuya gönderilmez'**
+  /// **'Uygulamanın adı ve süresi bu bilgisayarda 90 gün tutulur. Ebeveyn telefonundan gün gün ve haftalık özet olarak görebilir. İnternetteki bir sunucuya gönderilmez'**
   String get childSeenAppsHint;
 
   /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
@@ -9600,6 +9600,96 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ödev saati değiştirildi'**
   String get auditBalanceHomework;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Haftalık özet'**
+  String get weekNav;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: haftalık özet'**
+  String weekTitle(String name);
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki hafta'**
+  String get weekOlder;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki hafta'**
+  String get weekNewer;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get weekTotal;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günde ortalama'**
+  String get weekAverage;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki yedi gün'**
+  String get weekPrevious;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Verilen ek süre'**
+  String get weekExtra;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt eksik: hizmet {time} kapalıydı'**
+  String weekOff(String time);
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar açıkken Uzaktan Kontrol hizmeti çalışmadı. O sıradaki kullanım bu özette yok'**
+  String get weekOffHint;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günler'**
+  String get weekDays;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} ek süre'**
+  String weekDayExtra(String time);
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} kayıt yok'**
+  String weekDayOff(String time);
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriler'**
+  String get weekCategories;
+
+  /// Haftalık özet (5.6.12)
+  ///
+  /// In tr, this message translates to:
+  /// **'En çok kullanılanlar'**
+  String get weekApps;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

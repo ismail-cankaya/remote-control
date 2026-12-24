@@ -8,6 +8,7 @@ import '../../widgets/settings_group.dart';
 import '../settings/automation_settings.dart' show automationDays;
 import 'balance_text.dart';
 import 'day_limits.dart';
+import 'week_page.dart';
 
 /// Ekrandaki kişinin sayfası (5.6.5, ADR-0074): kalan süresi, kuralları ve neyin görüldüğü.
 /// Yönetici Modu istemez, bir şey değiştirmez.
@@ -144,6 +145,21 @@ class _ChildPageState extends ConsumerState<ChildPage> {
                     label: l10n.balanceAskShort,
                     onPressed: _busy ? null : () => _ask(r.id),
                   ),
+            ],
+          ),
+        if (list.hasWeek)
+          SettingsGroup(
+            children: [
+              NavRow(
+                icon: Icons.calendar_view_week_outlined,
+                title: l10n.weekNav,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        WeekPage(deviceId: null, sid: a.sid, name: a.shortName),
+                  ),
+                ),
+              ),
             ],
           ),
         if (a.apps case final apps? when apps.isNotEmpty)

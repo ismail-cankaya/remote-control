@@ -21,7 +21,7 @@ const eventBalance = "balance.changed"
 
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
-		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn")
+		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn", "balance.week")
 		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
@@ -53,6 +53,7 @@ type BalanceService interface {
 	SetGate(ctx context.Context, sid, mode string) error
 	SetCategory(ctx context.Context, app, category string) error
 	Categorized() []balance.Categorized
+	Week(sid string, back int) (balance.Week, error)
 	SetHomework(sid string, windows []balance.Window) error
 	SkipHomework(sid string, on bool) error
 	AnswerApp(sid string, ask int64, allow bool) error
@@ -79,6 +80,7 @@ type holiday struct {
 }
 
 type balanceParams struct {
+	Back     int     `json:"back"`     // balance.week
 	Category *string `json:"category"` // balance.category
 	Allow    *bool   `json:"allow"`    // balance.appAnswer
 	Mode     string  `json:"mode"`     // balance.gate
@@ -489,6 +491,8 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 	case "balance.gate":
 		err = b.SetGate(context.Background(), p.SID, p.Mode)
+	case "balance.week":
+		return s.balanceWeek(by, p)
 	case "balance.homework":
 		switch {
 		case p.Skip != nil:
@@ -574,13 +578,60 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	for _, x := range b.Categorized() {
 		categories = append(categories, map[string]any{"id": x.Keys[0], "name": x.Name, "category": x.Category})
 	}
-	out["categories"] = categories
+	out["categories"], out["week"] = categories, true
 	holidays := []holiday{}
 	for _, h := range b.Holidays() {
 		holidays = append(holidays, holiday(h))
 	}
 	out["holidays"] = holidays
 	return out, nil
+}
+
+// balanceWeek haftalık özeti döner. Bilgisayarın başındaki, Yönetici Modu kapalıyken yalnız kendi
+// süresinin işlediği hesabı görür (ADR-0074).
+func (s *ControlServer) balanceWeek(by authz.Subject, p balanceParams) (any, *rpcError) {
+	if by.Local && (s.d.Authz == nil || !s.d.Authz.Active(by.ID)) {
+		list, err := s.d.Balance.State()
+		if err != nil {
+			return nil, s.balanceErr("balance.week", err)
+		}
+		if !slices.ContainsFunc(list, func(a balance.AccountState) bool { return a.SID == p.SID && a.Own }) {
+			return nil, elevationErr(authz.ErrAdminRequired)
+		}
+	}
+	w, err := s.d.Balance.Week(p.SID, p.Back)
+	if err != nil {
+		return nil, s.balanceErr("balance.week", err)
+	}
+	days := []map[string]any{}
+	for _, d := range w.Days {
+		x := map[string]any{"day": d.Day, "usedSeconds": int(d.Used / time.Second)}
+		if d.Extra > 0 {
+			x["extraSeconds"] = int(d.Extra / time.Second)
+		}
+		if d.Off > 0 {
+			x["offSeconds"] = int(d.Off / time.Second)
+		}
+		days = append(days, x)
+	}
+	categories := map[string]int{}
+	for c, d := range w.Categories {
+		categories[c] = int(d / time.Second)
+	}
+	return map[string]any{"sid": p.SID, "back": p.Back, "weeksBack": balance.MaxWeeksBack, "days": days, "apps": usesJSON(w.Apps),
+		"categories": categories, "previousSeconds": int(w.Previous / time.Second)}, nil
+}
+
+func usesJSON(list []balance.AppUse) []map[string]any {
+	out := make([]map[string]any, 0, len(list))
+	for _, u := range list {
+		x := map[string]any{"id": u.ID, "name": u.Name, "usedSeconds": int(u.Used / time.Second)}
+		if u.Category != "" {
+			x["category"] = u.Category
+		}
+		out = append(out, x)
+	}
+	return out
 }
 
 func categoryText(c string) string {
@@ -646,8 +697,14 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return newErr(protocol.CodeInvalidParams, "tatiller YYYY-AA-GG, en çok 120 gün olmalı ve çakışmamalı")
 	case errors.Is(err, balance.ErrTooMany) && method == "balance.holidays":
 		return newErr(protocol.CodeConflict, "En çok 20 tatil konabilir")
-	case errors.Is(err, balance.ErrInvalid) && method == "balance.hours":
+	case errors.Is(err, balance.ErrInvalid) && (method == "balance.hours" || method == "balance.homework"):
 		return newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.week":
+		return newErr(protocol.CodeInvalidParams, fmt.Sprintf("back 0-%d olmalı", balance.MaxWeeksBack))
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.category":
+		return newErr(protocol.CodeInvalidParams, "category game, video, chat, study, none ya da boş olmalı")
+	case errors.Is(err, balance.ErrTooMany) && method == "balance.category":
+		return newErr(protocol.CodeConflict, "En çok 500 uygulamanın kategorisi seçilebilir")
 	case errors.Is(err, balance.ErrInvalid) && strings.HasPrefix(method, "balance.gate"):
 		return newErr(protocol.CodeInvalidParams, "mode open, allow ya da approve, rule allow, block ya da boş olmalı")
 	case errors.Is(err, balance.ErrTooMany) && method == "balance.gateApp":
@@ -740,16 +797,8 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		for _, e := range a.Exempt {
 			exempt = append(exempt, map[string]any{"id": e.Keys[0], "name": e.Name})
 		}
-		apps := make([]map[string]any, 0, len(a.Apps))
-		for _, u := range a.Apps {
-			y := map[string]any{"id": u.ID, "name": u.Name, "usedSeconds": int(u.Used / time.Second)}
-			if u.Category != "" {
-				y["category"] = u.Category
-			}
-			apps = append(apps, y)
-		}
 		x := map[string]any{"sid": a.SID, "name": a.Name, "admin": a.Admin, "current": a.Current,
-			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules, "apps": apps, "exempt": exempt, "now": nowJSON(a.Now)}
+			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules, "apps": usesJSON(a.Apps), "exempt": exempt, "now": nowJSON(a.Now)}
 		if a.Hours != nil { // rules içinde değil: eski uygulama onu günlük sınır sanardı
 			h := ruleJSON(*a.Hours)
 			h["windows"] = windowsJSON(a.Hours.Hours)

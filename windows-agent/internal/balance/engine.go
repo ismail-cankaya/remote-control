@@ -932,8 +932,14 @@ const maxApps = 50
 
 // used, hesabın uygulamalarını çoktan aza döner. Aynı kuralın adları tek satırdır. e.mu altında.
 func (e *Engine) used(a *account) []AppUse {
+	out := e.useList(a, a.apps)
+	return out[:min(len(out), maxApps)]
+}
+
+// useList süreleri uygulamalara toplar, çoktan aza. e.mu altında.
+func (e *Engine) useList(a *account, apps map[string]time.Duration) []AppUse {
 	sum := map[string]time.Duration{}
-	for k, d := range a.apps {
+	for k, d := range apps {
 		for _, r := range a.rules {
 			if slices.Contains(r.App.Keys, k) {
 				k = r.App.Keys[0]
@@ -969,7 +975,7 @@ func (e *Engine) used(a *account) []AppUse {
 		}
 		return cmp.Compare(x.ID, y.ID)
 	})
-	return out[:min(len(out), maxApps)]
+	return out
 }
 
 // State bilgisayardaki açık hesapları ve bugün kullanılanları döner; ekrandaki başta.

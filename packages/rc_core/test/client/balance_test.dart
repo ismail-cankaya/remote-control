@@ -491,4 +491,26 @@ void main() {
     expect(parse({'windows': <Object>[], 'skipped': true})!.skipped, isTrue);
     expect(parse(null), isNull);
   });
+
+  test('haftalık özet (5.6.12)', () {
+    final w = BalanceWeek.fromResult({
+      'days': [
+        {'day': '2027-01-09', 'usedSeconds': 60, 'offSeconds': 30},
+        {'day': '2027-01-10', 'usedSeconds': 120, 'extraSeconds': 900},
+        {'day': 'bozuk'},
+      ],
+      'apps': [
+        {'id': 'a', 'name': 'A', 'usedSeconds': 100},
+      ],
+      'categories': {'game': 100, 'yeni': 5},
+      'previousSeconds': 7,
+      'weeksBack': 11,
+    });
+    expect(w.days, hasLength(2));
+    expect(w.total, const Duration(minutes: 3));
+    expect(w.extra, const Duration(minutes: 15));
+    expect(w.off, const Duration(seconds: 30));
+    expect(w.categories, {BalanceCategory.game: const Duration(seconds: 100)});
+    expect(w.weeksBack, 11);
+  });
 }

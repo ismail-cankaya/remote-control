@@ -24,7 +24,7 @@
 | 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | 👀 |
 | 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | 👀 |
 | 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | 👀 |
-| 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | ⏳ |
+| 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | 👀 |
 | 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | ⏳ |
 | 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | ⏳ |
 | 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | ⏳ |
@@ -229,6 +229,22 @@ Saatler, ardışık aralıklar, izinli oyun, kategori değişince açılma, atla
 - [ ] Kararan ekranda bitiş saati doğru olsun; bitince ekran kendiliğinden açılsın
 - [ ] Tarayıcıyı Ders yap: ödev saatinde açılsın
 - [ ] **Bugün uygulama** de: oyun açılsın, ertesi gün yeniden kararsın
+
+## 5.6.12 — Haftalık özet
+
+- [x] **1.** Yedi günün süresi, ek süreler, uygulamalar, kategoriler; önceki haftalar
+- [x] **2.** Hizmetin kapalı kaldığı süre eksik olarak yazıyor
+- [x] **3.** Telefonda sayfa; çocuk kendi özetini bilgisayarda görür
+- [x] **4.** Protokol, ADR-0081, kılavuz, sürüm, test
+
+### Sonuç
+Toplamlar, gece yarısını kapsayan boşluk, önceki hafta ve gizlilik testlidir. Haftalarca birikmiş gerçek kayıtla denenmedi.
+
+### Elle denenecekler
+- [ ] Telefonda **Haftalık özet**: bugünün süresi ana sayfadakiyle aynı olsun
+- [ ] Ek süre ver: o günün altında yazsın
+- [ ] Hizmeti birkaç dakika durdurup başlat: "Kayıt eksik" görünsün
+- [ ] Çocuk hesabında kendi özeti açılsın, ebeveyninki görünmesin
 
 ## Bulut ortamı
 

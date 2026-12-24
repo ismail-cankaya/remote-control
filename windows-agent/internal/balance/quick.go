@@ -55,7 +55,7 @@ func (e *Engine) Give(sid string, rule int64, minutes int) error {
 		}
 		wall := e.o.Now().Round(0)
 		e.roll(a, wall)
-		found := false
+		found, given, app := false, time.Duration(0), ""
 		for i := range a.rules {
 			r := &a.rules[i]
 			if rule != 0 && r.ID != rule || rule == 0 && !(r.whole() && (!r.hours() || e.judge(a, *r, wall).Over)) {
@@ -70,10 +70,12 @@ func (e *Engine) Give(sid string, rule int64, minutes int) error {
 			*r = next
 			a.reply = &Notice{Kind: NoticeGranted, App: r.App.Name, Hours: r.hours(), Left: d}
 			e.settle(a, r.ID)
+			given, app = max(given, d), r.App.Name
 		}
 		if !found {
 			return ErrUnknown
 		}
+		e.logExtra(a, app, given) // iki kurala verilen süre bir kez sayılır
 		return nil
 	}()
 	e.mu.Unlock()

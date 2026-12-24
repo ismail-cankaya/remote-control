@@ -473,6 +473,16 @@ func TestBalanceLocalPrivacy(t *testing.T) {
 	if l[0]["sid"] != kidSID || l[0]["usedSeconds"] == nil || len(l[0]["rules"].([]map[string]any)) != 1 {
 		t.Fatalf("kendi kullanımı görünmeli %v", l[0])
 	}
+	week := func(sid string) *rpcError {
+		_, rerr := e.control.balance(by, protocol.Message{Method: "balance.week", Params: json.RawMessage(`{"sid":"` + sid + `"}`)})
+		return rerr
+	}
+	if rerr := week(kidSID); rerr != nil {
+		t.Errorf("kendi özeti: %v", rerr)
+	}
+	if rerr := week(parentSID); rerr == nil || rerr.code != protocol.CodePermissionDenied {
+		t.Errorf("başkasının özeti: %v", rerr)
+	}
 	out, _ := e.control.balance(by, protocol.Message{Method: "balance.get", Params: json.RawMessage("{}")})
 	if _, ok := out.(map[string]any)["doors"]; ok {
 		t.Error("açık kapılar çocuğa göründü")

@@ -117,3 +117,15 @@ func TestGateEndsOtherSessions(t *testing.T) {
 		}
 	}
 }
+
+func TestBalanceWeek(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	r := resultOf(t, c.call("balance.week", map[string]any{"sid": parentSID}))
+	if len(r["days"].([]any)) != 7 || r["weeksBack"].(float64) < 4 {
+		t.Errorf("özet %v", r)
+	}
+	if got := errorOf(t, c.call("balance.week", map[string]any{"sid": parentSID, "back": 99})).Code; got != "invalid_params" {
+		t.Errorf("çok eski: %s", got)
+	}
+}

@@ -5098,7 +5098,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get childSeenAppsHint =>
-      'Uygulamanın adı ve süresi bu bilgisayarda 90 gün tutulur. Ebeveyn telefonundan görebilir. İnternetteki bir sunucuya gönderilmez';
+      'Uygulamanın adı ve süresi bu bilgisayarda 90 gün tutulur. Ebeveyn telefonundan gün gün ve haftalık özet olarak görebilir. İnternetteki bir sunucuya gönderilmez';
 
   @override
   String get childSeenLog => 'Süre ve kural değişiklikleri';
@@ -5478,4 +5478,58 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceHomework => 'Ödev saati değiştirildi';
+
+  @override
+  String get weekNav => 'Haftalık özet';
+
+  @override
+  String weekTitle(String name) {
+    return '$name: haftalık özet';
+  }
+
+  @override
+  String get weekOlder => 'Önceki hafta';
+
+  @override
+  String get weekNewer => 'Sonraki hafta';
+
+  @override
+  String get weekTotal => 'Toplam';
+
+  @override
+  String get weekAverage => 'Günde ortalama';
+
+  @override
+  String get weekPrevious => 'Önceki yedi gün';
+
+  @override
+  String get weekExtra => 'Verilen ek süre';
+
+  @override
+  String weekOff(String time) {
+    return 'Kayıt eksik: hizmet $time kapalıydı';
+  }
+
+  @override
+  String get weekOffHint =>
+      'Bilgisayar açıkken Uzaktan Kontrol hizmeti çalışmadı. O sıradaki kullanım bu özette yok';
+
+  @override
+  String get weekDays => 'Günler';
+
+  @override
+  String weekDayExtra(String time) {
+    return '$time ek süre';
+  }
+
+  @override
+  String weekDayOff(String time) {
+    return '$time kayıt yok';
+  }
+
+  @override
+  String get weekCategories => 'Kategoriler';
+
+  @override
+  String get weekApps => 'En çok kullanılanlar';
 }

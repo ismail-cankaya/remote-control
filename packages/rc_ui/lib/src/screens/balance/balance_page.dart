@@ -27,6 +27,7 @@ import 'kids.dart';
 import 'parent_password.dart';
 import 'protection.dart';
 import 'quick.dart';
+import 'week_page.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
 Future<void> openLocalBalance(BuildContext context) => Navigator.of(context)
@@ -849,6 +850,22 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 subtitle: l10n.balanceNotCounted,
                 label: l10n.balanceExemptRemove,
                 onPressed: when(() => _exempt(x, false)),
+              ),
+            if (widget.list.hasWeek)
+              NavRow(
+                icon: Icons.calendar_view_week_outlined,
+                title: l10n.weekNav,
+                onTap: when(
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => WeekPage(
+                        deviceId: widget.deviceId,
+                        sid: a.sid,
+                        name: a.shortName,
+                      ),
+                    ),
+                  ),
+                ),
               ),
             if (a.gate case final g?)
               NavRow(
