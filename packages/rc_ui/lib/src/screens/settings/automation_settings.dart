@@ -220,7 +220,7 @@ class _RuleDialogState extends State<_RuleDialog> {
   var _minutes = 5;
   var _percent = 20;
   var _time = const TimeOfDay(hour: 23, minute: 30);
-  var _days = {1, 2, 3, 4, 5, 6, 7};
+  final _days = {1, 2, 3, 4, 5, 6, 7};
 
   String get _clock => clockText(_time);
 
@@ -321,7 +321,8 @@ class _RuleDialogState extends State<_RuleDialog> {
               const SizedBox(height: 12),
               WeekdayChips(
                 days: _days,
-                onChanged: (v) => setState(() => _days = v),
+                onToggle: (d, on) =>
+                    setState(() => on ? _days.add(d) : _days.remove(d)),
               ),
             ],
             _pick(l10n.automationDo, _action, {

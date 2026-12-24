@@ -646,7 +646,7 @@ class _LimitDialog extends StatefulWidget {
 class _LimitDialogState extends State<_LimitDialog> {
   late int _minutes = widget.rule?.minutes ?? (widget.app == null ? 120 : 60);
   late BalanceAction _action = widget.rule?.action ?? BalanceAction.lock;
-  late Set<int> _off = {...?widget.rule?.offDays};
+  late final Set<int> _off = {...?widget.rule?.offDays};
 
   @override
   Widget build(BuildContext context) {
@@ -733,7 +733,8 @@ class _LimitDialogState extends State<_LimitDialog> {
             const SizedBox(height: 8),
             WeekdayChips(
               days: _off,
-              onChanged: (v) => setState(() => _off = v),
+              onToggle: (d, on) =>
+                  setState(() => on ? _off.add(d) : _off.remove(d)),
             ),
             const SizedBox(height: 16),
           ],
@@ -806,7 +807,7 @@ class _RuleButtons extends StatelessWidget {
 /// Düzenlenen bir kullanım saati.
 class _Window {
   _Window(this.days, this.from, this.to);
-  Set<int> days;
+  final Set<int> days;
   TimeOfDay from, to;
 
   static TimeOfDay _parse(String s) {
@@ -886,7 +887,8 @@ class _HoursDialogState extends State<_HoursDialog> {
             for (final w in _windows) ...[
               WeekdayChips(
                 days: w.days,
-                onChanged: (v) => setState(() => w.days = v),
+                onToggle: (d, on) =>
+                    setState(() => on ? w.days.add(d) : w.days.remove(d)),
               ),
               const SizedBox(height: 8),
               Wrap(

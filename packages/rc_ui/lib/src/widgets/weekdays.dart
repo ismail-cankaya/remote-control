@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 String weekdayName(int d) =>
     DateFormat.E('tr').format(DateTime(2026, 1, 4 + d));
 
-/// Gün seçimi.
+/// Gün seçimi; [onToggle] seçimi [days] üzerinde değiştirir.
 class WeekdayChips extends StatelessWidget {
-  const WeekdayChips({super.key, required this.days, required this.onChanged});
+  const WeekdayChips({super.key, required this.days, required this.onToggle});
   final Set<int> days;
-  final ValueChanged<Set<int>> onChanged;
+  final void Function(int day, bool on) onToggle;
 
   @override
   Widget build(BuildContext context) => Wrap(
@@ -20,8 +20,7 @@ class WeekdayChips extends StatelessWidget {
         FilterChip(
           label: Text(weekdayName(d)),
           selected: days.contains(d),
-          onSelected: (on) =>
-              onChanged(on ? {...days, d} : ({...days}..remove(d))),
+          onSelected: (on) => onToggle(d, on),
         ),
     ],
   );

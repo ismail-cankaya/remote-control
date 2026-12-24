@@ -420,14 +420,12 @@ void main() {
     await t.tap(button('Kullanım saati yok'));
     await settle(t);
     await t.tap(find.text('Paz'));
-    await t.pump();
     await t.tap(find.text('Saat aralığı ekle'));
     await settle(t);
     expect(find.byType(WeekdayChips), findsNWidgets(2));
     // Günsüz aralık kaydedilmez.
     for (final d in ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']) {
       await t.tap(find.text(d).last);
-      await t.pump();
     }
     await t.tap(find.text('Paz').last);
     await settle(t);
@@ -477,7 +475,6 @@ void main() {
     await t.tap(find.text('Değiştir'));
     await settle(t);
     await t.tap(find.text('Cmt'));
-    await t.pump();
     await t.tap(find.text('Paz'));
     await settle(t);
     await t.tap(find.text('Kaydet'));
