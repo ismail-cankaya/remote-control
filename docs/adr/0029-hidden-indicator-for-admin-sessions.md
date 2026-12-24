@@ -19,6 +19,8 @@
 3. **PC'deki izin anahtarı:** "Bu cihaz" ekranında **"Yönetici bağlantısında göstergeyi gizlemeye izin ver"** ayarı. Varsayılan **kapalı**. Ayar yalnız yerel yönetim kanalından (`admin.settings.set`) değişir; kumanda değiştiremez (onay yöntemi ayarıyla aynı kural). Kapalıyken `screen.start {hideIndicator: true}` reddedilir (`permission_denied`, `reason: indicator_not_allowed`; yayın kurulmaz) ve kumandaya "PC göstergeyi gizlemeye izin vermiyor" gösterilir. Kullanıcı seçeneği kapatıp normal bağlanabilir.
 4. Güvenli masaüstünde zaten gösterge yoktur; bu değişmez.
 
+5. **Kumandadaki seçim (5.4.1):** Yönetici Modu (ADR-0063) açık **ve** PC'deki izin açıksa "Yönetici olarak bağlan" seçili gelir; kullanıcı kaldırabilir. İzin kapalıysa seçenek seçilemez ve nedeni yazar; yayın göstergeyle açılır. İzin yayın başlarken kapanmışsa hata ekranında **Göstergeyle başlat** çıkar. PC'deki koşullar (1–3) değişmez: izin varsayılan kapalıdır ve yalnız PC'den açılır.
+
 ## Değerlendirilen Alternatifler
 - **PC'de izin anahtarı olmadan** (yalnız yönetici onayı yeter): parolası bilinen her eşleşmiş kumanda PC'deki kişiden habersiz izleyebilirdi; kullanıcı varsayılanı kapalı izin anahtarını seçti.
 - **Göstergeyi tamamen kaldırmak ya da kumandadan kapatılabilir yapmak:** onaysız göstergesiz izleme açar; reddedildi.
