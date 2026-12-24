@@ -91,5 +91,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0085](0085-network-guard-bridge.md) | Güvenlik ağı köprüsü | Kabul | Kullanıcı |
 | [0086](0086-network-guard-screens.md) | Güvenlik ağı ekranları sabit sürümle alınır | Kabul | Kullanıcı |
 | [0087](0087-android-network-guard-bridge.md) | Android'de Güvenlik ağı köprüsü | Kabul | Kullanıcı |
+| [0088](0088-network-guard-install.md) | Güvenlik ağı motorunu uygulama kurar | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

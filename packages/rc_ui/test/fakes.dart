@@ -2750,9 +2750,12 @@ Widget app(
   SupportHost? supportHost,
   GuardStore? guardStore,
   PcAlerts? pcAlerts,
+  GuardInstaller? guardInstaller,
 }) => ProviderScope(
   overrides: [
     guardStoreProvider.overrideWithValue(guardStore ?? MemoryGuardStore()),
+    if (guardInstaller != null)
+      guardInstallerProvider.overrideWithValue(guardInstaller),
     if (pcAlerts != null) pcAlertsProvider.overrideWithValue(pcAlerts),
     if (supportPeer != null)
       supportPeerFactoryProvider.overrideWithValue(supportPeer),

@@ -355,3 +355,44 @@ final agentControlProvider = Provider<AgentControl>(
 final mobileAdminGateway = adminGatewayProvider.overrideWith(
   (ref) async => ChannelAdminGateway(ref.watch(agentChannelProvider)),
 );
+
+/// Güvenlik ağı motorunu telefona kurar (ADR-0088, `GuardInstaller.kt`).
+class ChannelGuardInstaller implements GuardInstaller {
+  ChannelGuardInstaller(this._ch);
+  final MethodChannel _ch;
+
+  @override
+  Future<GuardSetup?> state() async {
+    try {
+      final raw = await _ch.invokeMethod<String>('guard.setup');
+      return switch (jsonDecode(raw ?? 'null')) {
+        {'wanted': final String wanted} && final Map<String, Object?> m =>
+          GuardSetup(
+            wanted: wanted,
+            installed: m['installed'] as String?,
+            running: m['running'] == true,
+            percent: m['percent'] as int?,
+          ),
+        _ => null,
+      };
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  @override
+  Future<GuardSetupResult> install() async {
+    try {
+      final r = await _ch.invokeMethod<String>('guard.install');
+      return GuardSetupResult.values.asNameMap()[r] ?? GuardSetupResult.failed;
+    } on PlatformException {
+      return GuardSetupResult.failed;
+    }
+  }
+}
+
+final mobileGuardInstaller = guardInstallerProvider.overrideWith(
+  (_) => ChannelGuardInstaller(const MethodChannel('io.rcontrol.mobile/agent')),
+);

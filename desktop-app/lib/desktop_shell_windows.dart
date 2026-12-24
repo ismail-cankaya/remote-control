@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 /// `windows/runner/flutter_window.cpp` ile konuşan [DesktopShell].
-class WindowsDesktopShell implements DesktopShell {
+class WindowsDesktopShell implements DesktopShell, GuardInstaller {
   WindowsDesktopShell() {
     _channel.setMethodCallHandler(_onCall);
   }
@@ -130,6 +130,67 @@ class WindowsDesktopShell implements DesktopShell {
       return PadSetupResult.failed;
     } on MissingPluginException {
       return PadSetupResult.failed;
+    }
+  }
+
+  /// Güvenlik ağı motorunun kurulumu (`rc-service network-guard-status`, ADR-0088).
+  @override
+  Future<GuardSetup?> state() async {
+    final exe = _service();
+    if (exe == null) return null;
+    try {
+      final r = await Process.run(exe, [
+        'network-guard-status',
+      ], stdoutEncoding: utf8);
+      return r.exitCode == 0 ? guardSetup(r.stdout as String) : null;
+    } on ProcessException {
+      return null;
+    }
+  }
+
+  static GuardSetup? guardSetup(String json) {
+    try {
+      return switch (jsonDecode(json)) {
+        {'wanted': final String wanted, 'installed': final String installed} &&
+            final Map<Object?, Object?> m =>
+          GuardSetup(
+            wanted: wanted,
+            installed: installed.isEmpty ? null : installed,
+            running: m['running'] == true,
+            percent: switch ((m['running'], m['step'], m['percent'])) {
+              (true, 'download', final int p) => p,
+              _ => null,
+            },
+            windows: true,
+          ),
+        _ => null,
+      };
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Çıkış kodları: windows-agent/cmd/rc-service/network_guard.go; -1 onay verilmedi.
+  static GuardSetupResult guardSetupResult(int? code) => switch (code) {
+    0 => GuardSetupResult.done,
+    11 => GuardSetupResult.offline,
+    12 => GuardSetupResult.untrusted,
+    14 => GuardSetupResult.busy,
+    15 => GuardSetupResult.missing,
+    -1 => GuardSetupResult.cancelled,
+    _ => GuardSetupResult.failed,
+  };
+
+  @override
+  Future<GuardSetupResult> install() async {
+    try {
+      return guardSetupResult(
+        await _channel.invokeMethod<int>('installNetworkGuard'),
+      );
+    } on PlatformException {
+      return GuardSetupResult.failed;
+    } on MissingPluginException {
+      return GuardSetupResult.failed;
     }
   }
 

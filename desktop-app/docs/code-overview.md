@@ -106,3 +106,4 @@
 | 2026-12-23 | 2.4 | Sanal kamera: `rc_camera.dll`, `rc/virtual_camera` kanalı |
 | 2026-12-24 | 5.6.2 | Tepsi menüsünde işaretli "Şimdi çocuk kullanıyor" satırı |
 | 2026-12-24 | 5.6.5 | Tepsi menüsündeki kalan süre satırı çocuk ekranını açar (`status` olayı) |
+| 2026-12-24 | 5.7.4 | `installNetworkGuard` kanalı; `WindowsDesktopShell` Güvenlik ağı motorunun kurulumunu da verir (ADR-0088) |

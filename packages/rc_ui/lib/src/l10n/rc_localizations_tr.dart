@@ -5737,6 +5737,13 @@ class RcLocalizationsTr extends RcLocalizations {
   String get networkGuardLocal => 'Kuralları hangi cihazın göndereceğini seçin';
 
   @override
+  String get networkGuardInstall =>
+      'Kurulu değil; seçilen siteleri bu cihazda kapatır';
+
+  @override
+  String get networkGuardUpdate => 'Yeni sürüm var';
+
+  @override
   String get networkGuardAlertOffer =>
       'Güvenlik ağı durursa bildirim gelsin mi?';
 

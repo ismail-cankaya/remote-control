@@ -70,7 +70,7 @@ func gamepadDriverStatus() int {
 		fmt.Fprintln(os.Stderr, err)
 		return 1
 	}
-	s := driversetup.ReadStatus(filepath.Dir(exe), driversetup.Windows{}.UsbipVersion(), driversetup.Running(), driversetup.BootTime())
+	s := driversetup.ReadStatus(filepath.Dir(exe), driversetup.Windows{}.UsbipVersion(), driversetup.Windows{}.Running(), driversetup.BootTime())
 	if err := json.NewEncoder(os.Stdout).Encode(s); err != nil {
 		return 1
 	}

@@ -20,6 +20,7 @@ final mobileOverrides = [
   downloadSinkProvider.overrideWithValue(AndroidDownloadSink()),
   localFileOpenerProvider.overrideWithValue(mobileFileOpener),
   mobileAdminGateway,
+  mobileGuardInstaller,
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   bluetoothTunnelProvider.overrideWithValue(const ChannelBluetoothTunnel()),
   quickApproverProvider.overrideWithValue(const ChannelQuickApprover()),

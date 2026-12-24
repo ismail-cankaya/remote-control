@@ -25,6 +25,8 @@ constexpr UINT kPadSetupDoneMessage = WM_APP + 42;
 constexpr UINT kTunnelDoneMessage = WM_APP + 43;
 // Sanal kamera açıldı ya da açılamadı; sonuç camera_'dadır.
 constexpr UINT kCameraStartedMessage = WM_APP + 44;
+// Güvenlik ağı kurulumu bitti; wparam çıkış kodu (int).
+constexpr UINT kGuardSetupDoneMessage = WM_APP + 45;
 // Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
 constexpr UINT_PTR kHiddenStartTimer = 1;
 constexpr UINT kHiddenStartMs = 30000;
@@ -287,6 +289,8 @@ void FlutterWindow::OnShellCall(
     ExportLogs(*value, std::move(result));
   } else if (call.method_name() == "installGamepadDriver") {
     InstallGamepadDriver(std::move(result));
+  } else if (call.method_name() == "installNetworkGuard") {
+    InstallNetworkGuard(std::move(result));
   } else {
     result->NotImplemented();
   }
@@ -328,6 +332,22 @@ void FlutterWindow::InstallGamepadDriver(
     const int code =
         RunServiceElevated(window, service, L"install-gamepad-driver");
     ::PostMessageW(window, kPadSetupDoneMessage, static_cast<WPARAM>(code), 0);
+  }).detach();
+}
+
+void FlutterWindow::InstallNetworkGuard(
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  const std::wstring service = FindService();
+  if (service.empty() || guard_setup_result_) {
+    result->Success(flutter::EncodableValue(kElevationFailed));
+    return;
+  }
+  guard_setup_result_ = std::move(result);
+  std::thread([window = GetHandle(), service] {
+    const int code =
+        RunServiceElevated(window, service, L"install-network-guard");
+    ::PostMessageW(window, kGuardSetupDoneMessage, static_cast<WPARAM>(code),
+                   0);
   }).detach();
 }
 
@@ -512,6 +532,7 @@ void FlutterWindow::OnDestroy() {
   keyboard_hook_.Stop();
   log_export_result_ = nullptr;
   pad_setup_result_ = nullptr;
+  guard_setup_result_ = nullptr;
   shell_channel_ = nullptr;
   clipboard_result_ = nullptr;
   clipboard_channel_ = nullptr;
@@ -572,6 +593,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case kPadSetupDoneMessage:
       if (pad_setup_result_) {
         const auto result = std::move(pad_setup_result_);
+        result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
+      }
+      return 0;
+    case kGuardSetupDoneMessage:
+      if (guard_setup_result_) {
+        const auto result = std::move(guard_setup_result_);
         result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
       return 0;

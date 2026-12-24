@@ -21,6 +21,12 @@ final desktopOverrides = [
   localFileOpenerProvider.overrideWithValue(desktopFileOpener),
   desktopAdminGateway,
   desktopShellProvider.overrideWith((_) => WindowsDesktopShell()),
+  guardInstallerProvider.overrideWith(
+    (ref) => switch (ref.watch(desktopShellProvider)) {
+      final GuardInstaller i => i,
+      _ => null,
+    },
+  ),
   bluetoothTunnelProvider.overrideWithValue(
     const ChannelBluetoothTunnel(toPhones: true),
   ),

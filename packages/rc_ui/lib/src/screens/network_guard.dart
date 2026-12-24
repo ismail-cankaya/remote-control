@@ -7,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/agent_session.dart';
+import '../state/guard_installer.dart';
 import '../state/guard_store.dart';
 import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
@@ -75,6 +76,9 @@ class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
           null => null,
         },
         onSetup: _setup,
+        installer: widget.deviceId == null
+            ? ref.watch(guardInstallerProvider)
+            : null,
       ),
     ],
   );
