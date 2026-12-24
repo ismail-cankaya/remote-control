@@ -1,6 +1,7 @@
 package balance
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -41,6 +42,7 @@ type Session struct {
 type Activity struct {
 	Idle  time.Duration // son tuş ya da fare hareketinden beri
 	Sound bool
+	App   *App // öndeki uygulama; nil: masaüstü ya da tanınmıyor
 }
 
 // Account, bilgisayardaki açık bir Windows hesabıdır.
@@ -61,7 +63,20 @@ type Notice struct {
 	Left   time.Duration // NoticeSoon: kalan süre
 	Action string
 	// In: eyleme kalan süre; eylem uyarıysa 0.
-	In time.Duration
+	In  time.Duration
+	App string // sınırı dolan uygulama; boş: bilgisayarın tamamı
+}
+
+// urgency: aynı anda birden çok uyarı çıkarsa en önemlisi gösterilir.
+func (n Notice) urgency() int {
+	u := 0
+	if n.Kind == NoticeOver {
+		u += 2
+	}
+	if n.Action == ActionLock {
+		u++
+	}
+	return u
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -74,6 +89,7 @@ const (
 type Event struct {
 	Kind    string
 	Account string
+	App     string
 	Action  string
 	Jump    time.Duration // EventClock: ileri +, geri -
 }
@@ -84,10 +100,12 @@ type Options struct {
 	Log *slog.Logger
 
 	Sessions func() ([]Session, error)
-	// Activity: ok=false → bilinmiyor, oturum etkin sayılır.
+	// Activity: ok=false → bilinmiyor, oturum etkin sayılır ve son uygulama sürer.
 	Activity func(ctx context.Context, session uint32) (a Activity, ok bool)
-	Notify   func(ctx context.Context, session uint32, n Notice) error
-	Lock     func(ctx context.Context, session uint32) error
+	// Resolve uygulama listesindeki kimliği çevirir; nil olabilir.
+	Resolve func(ctx context.Context, id string) (App, error)
+	Notify  func(ctx context.Context, session uint32, n Notice) error
+	Lock    func(ctx context.Context, session uint32) error
 	// Disconnect oturumu yardımcısız olarak ekrandan ayırır; programlar açık kalır.
 	Disconnect func(session uint32) error
 	Accounts   func() ([]Account, error)
@@ -111,12 +129,17 @@ type live struct {
 	sid       string
 	locked    bool
 	lastSound time.Duration // Awake; 0: yok
+	app       *App          // son bilinen
 	rules     map[int64]*stretch
 }
 
+// stretch bir kuralın bu dönemdeki uyarısıdır. waited uyarıdan beri kuralın geçerli olduğu
+// (uygulama kuralında: uygulamanın önde durduğu) süredir; başka uygulamaya geçip dönmek onu
+// baştan başlatmaz.
 type stretch struct {
-	noticeAt time.Duration // 0: bu dönemde uyarılmadı
-	over     bool          // dolduğu söylendi
+	told   bool // bu dönemde uyarıldı
+	waited time.Duration
+	over   bool // dolduğu söylendi
 }
 
 // Engine süreyi sayar ve kuralları uygular.
@@ -127,6 +150,7 @@ type Engine struct {
 	mu       sync.Mutex
 	accounts map[string]*account
 	live     map[uint32]*live
+	apps     map[string]App // görülen uygulamalar
 
 	// yalnız tick
 	started                      bool
@@ -154,7 +178,11 @@ func Open(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}}, nil
+	apps, err := s.loadApps()
+	if err != nil {
+		return nil, err
+	}
+	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}, apps: apps}, nil
 }
 
 // SetHooks bildirimleri sonradan bağlar; Run'dan önce çağrılmalıdır.
@@ -222,9 +250,10 @@ func (e *Engine) tick(ctx context.Context) {
 		}
 		c, cancel := context.WithTimeout(ctx, callTime)
 		if a, ok := e.o.Activity(c, s.ID); ok {
+			if a.App != nil && !a.App.valid() {
+				a.App = nil
+			}
 			activity[s.ID] = a
-		} else {
-			activity[s.ID] = Activity{Sound: true} // bilinmiyor: etkin
 		}
 		cancel()
 	}
@@ -273,7 +302,12 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			l.rules = map[int64]*stretch{}
 		}
 		l.locked = false
-		act := activity[s.ID]
+		act, known := activity[s.ID]
+		if known {
+			l.app = act.App
+		} else {
+			act.Sound = true // bilinmiyor: etkin
+		}
 		if act.Sound {
 			l.lastSound = awake
 		}
@@ -282,11 +316,30 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			counted[s.SID] = true
 			a.used += step
 			a.pending += step
+			a.countApp(l.app, step)
+			e.seen(l.app)
 		}
+		var notice *Notice
+		lock := false
 		for _, r := range a.rules {
-			fx, ch := e.apply(s, a, r, l, awake)
-			effects = append(effects, fx...)
-			changed = changed || ch
+			if !r.whole() && !r.matches(l.app) {
+				continue // yalnız uygulama öndeyken
+			}
+			n, x, act := e.apply(a, r, l, step)
+			if n != nil && (notice == nil || n.urgency() > notice.urgency()) {
+				notice = n
+			}
+			if x != nil {
+				changed = true
+				effects = append(effects, func(context.Context) { e.event(*x) })
+			}
+			lock = lock || act
+		}
+		switch {
+		case lock:
+			effects = append(effects, func(ctx context.Context) { e.lock(ctx, s.ID) })
+		case notice != nil:
+			effects = append(effects, func(ctx context.Context) { e.notify(ctx, s.ID, *notice) })
 		}
 	}
 	for id := range e.live {
@@ -297,67 +350,77 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 	return effects, changed
 }
 
-// apply kuralın uyarı ve eylemini seçer. e.mu altında çağrılır.
-func (e *Engine) apply(s Session, a *account, r Rule, l *live, awake time.Duration) (effects []func(context.Context), changed bool) {
-	v := Evaluate(r, a.day, a.used)
+func (e *Engine) notify(ctx context.Context, session uint32, n Notice) {
+	c, cancel := context.WithTimeout(ctx, callTime)
+	defer cancel()
+	if err := e.o.Notify(c, session, n); err != nil {
+		e.o.Log.Warn("süre uyarısı gösterilemedi", "err", err)
+	}
+}
+
+// seen uygulamanın adını saklar; kullanım listesi ve sınır koyma bunu kullanır.
+func (e *Engine) seen(a *App) {
+	if a == nil {
+		return
+	}
+	if old, ok := e.apps[a.Keys[0]]; ok && old.Name == a.Name && slices.Equal(old.Keys, a.Keys) {
+		return
+	}
+	e.apps[a.Keys[0]] = *a
+	if err := e.s.saveApp(*a); err != nil {
+		e.o.Log.Warn("uygulama adı yazılamadı", "err", err)
+	}
+}
+
+// apply geçerli bir kuralın uyarısını, olayını ve eylemini seçer. e.mu altında çağrılır.
+func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Notice, x *Event, lock bool) {
+	v := Evaluate(r, a.day, a.usedFor(r))
 	st := l.rules[r.ID]
 	if st == nil {
 		st = &stretch{}
 		l.rules[r.ID] = st
 	}
-	notify := func(n Notice) {
-		n.Action = r.Action
-		effects = append(effects, func(ctx context.Context) {
-			c, cancel := context.WithTimeout(ctx, callTime)
-			defer cancel()
-			if err := e.o.Notify(c, s.ID, n); err != nil {
-				e.o.Log.Warn("süre uyarısı gösterilemedi", "err", err)
-			}
-		})
-	}
+	soon := &Notice{Kind: NoticeSoon, Left: v.Remaining, Action: r.Action, App: r.App.Name}
 	switch {
 	case v.Skipped || v.Remaining > earlyWarning:
 		*st = stretch{}
-		return effects, false
+		return nil, nil, false
 	case v.Remaining > Grace:
 		*st = stretch{}
-		if a.warned[r.ID] != a.day {
-			a.warned[r.ID] = a.day
-			notify(Notice{Kind: NoticeSoon, Left: v.Remaining})
+		if a.warned[r.ID] == a.day {
+			return nil, nil, false
 		}
-		return effects, false
-	case !v.Over:
-		if st.noticeAt == 0 {
-			st.noticeAt = awake
-			a.warned[r.ID] = a.day
-			notify(Notice{Kind: NoticeSoon, Left: v.Remaining})
+		a.warned[r.ID] = a.day
+		return soon, nil, false
+	}
+	if st.told {
+		st.waited += step
+	}
+	first := !st.told
+	st.told = true
+	if !v.Over {
+		if !first {
+			return nil, nil, false
 		}
-		return effects, false
+		a.warned[r.ID] = a.day
+		return soon, nil, false
 	}
 	if a.told[r.ID] != a.day {
 		a.told[r.ID] = a.day
-		changed = true
-		x := Event{Kind: EventReached, Account: a.name, Action: r.Action}
-		effects = append(effects, func(context.Context) { e.event(x) })
+		x = &Event{Kind: EventReached, Account: a.name, App: r.App.Name, Action: r.Action}
 	}
-	if st.noticeAt == 0 {
-		st.noticeAt = awake
+	due := max(Grace-st.waited, 0)
+	if r.Action == ActionLock && due == 0 {
+		return nil, x, true
 	}
-	due := st.noticeAt + Grace - awake
 	if !st.over {
 		st.over = true
-		n := Notice{Kind: NoticeOver}
+		n = &Notice{Kind: NoticeOver, Action: r.Action, App: r.App.Name}
 		if r.Action == ActionLock {
-			n.In = max(due, 0)
-		}
-		if r.Action != ActionLock || due > 0 {
-			notify(n)
+			n.In = due
 		}
 	}
-	if r.Action != ActionLock || due > 0 {
-		return effects, changed
-	}
-	return append(effects, func(ctx context.Context) { e.lock(ctx, s.ID) }), changed
+	return n, x, false
 }
 
 // lock oturumu kilitler; kilit gelmezse (yardımcı kapalı, ilke) oturumu ekrandan ayırır.
@@ -428,14 +491,17 @@ func (e *Engine) roll(a *account, wall time.Time) (moved bool) {
 
 // move hesabı d gününe geçirir.
 func (e *Engine) move(a *account, d string) {
-	if a.pending > 0 {
-		e.flush(a)
-	}
+	e.flushAll() // purge yazılmamış uygulamanın adını silmesin
 	used, err := e.s.usage(a.sid, d)
 	if err != nil {
 		e.o.Log.Error("kullanım okunamadı", "err", err)
 	}
+	apps, err := e.s.appUsage(a.sid, d)
+	if err != nil {
+		e.o.Log.Error("uygulama kullanımı okunamadı", "err", err)
+	}
 	a.day, a.used, a.pending, a.ahead = d, used, 0, false
+	a.apps, a.dirty = apps, map[string]bool{}
 	if err := e.s.saveAccount(a); err != nil {
 		e.o.Log.Error("gün kaydedilemedi", "err", err)
 	}
@@ -450,6 +516,7 @@ func (e *Engine) flush(a *account) {
 		return
 	}
 	a.pending = 0
+	clear(a.dirty)
 }
 
 func (e *Engine) flushAll() {
@@ -495,6 +562,53 @@ type AccountState struct {
 	Ahead   bool   // saat geri alınmış; gün ilerlemesini bekliyor
 	Zone    string // sınırı varsa saklanan dilim
 	Rules   []RuleState
+	Apps    []AppUse // bugün kullanılanlar, çoktan aza
+}
+
+// AppUse, bir uygulamanın bugünkü süresidir.
+type AppUse struct {
+	ID, Name string
+	Used     time.Duration
+}
+
+// maxApps, yanıttaki uygulama sayısıdır.
+const maxApps = 50
+
+// used, hesabın uygulamalarını çoktan aza döner. Aynı kuralın adları tek satırdır. e.mu altında.
+func (e *Engine) used(a *account) []AppUse {
+	sum := map[string]time.Duration{}
+	for k, d := range a.apps {
+		for _, r := range a.rules {
+			if slices.Contains(r.App.Keys, k) {
+				k = r.App.Keys[0]
+				break
+			}
+		}
+		sum[k] += d
+	}
+	out := make([]AppUse, 0, len(sum))
+	for k, d := range sum {
+		if d < time.Second {
+			continue
+		}
+		name := e.apps[k].Name
+		for _, r := range a.rules {
+			if !r.whole() && r.App.Keys[0] == k {
+				name = r.App.Name
+			}
+		}
+		if name == "" {
+			name = k
+		}
+		out = append(out, AppUse{k, name, d})
+	}
+	slices.SortFunc(out, func(x, y AppUse) int {
+		if c := cmp.Compare(y.Used, x.Used); c != 0 {
+			return c
+		}
+		return cmp.Compare(x.ID, y.ID)
+	})
+	return out[:min(len(out), maxApps)]
 }
 
 // State bilgisayardaki açık hesapları ve bugün kullanılanları döner; ekrandaki başta.
@@ -536,8 +650,9 @@ func (e *Engine) State() ([]AccountState, error) {
 			st.Zone = a.zone
 		}
 		for _, r := range a.rules {
-			st.Rules = append(st.Rules, RuleState{r, Evaluate(r, a.day, a.used)})
+			st.Rules = append(st.Rules, RuleState{r, Evaluate(r, a.day, a.usedFor(r))})
 		}
+		st.Apps = e.used(a)
 		out = append(out, st)
 	}
 	slices.SortStableFunc(out, func(x, y AccountState) int {
@@ -552,9 +667,18 @@ func (e *Engine) State() ([]AccountState, error) {
 	return out, nil
 }
 
-// Save hesabın günlük sınırını koyar ya da değiştirir.
-func (e *Engine) Save(sid string, minutes int, action string) error {
+// Save hesabın günlük sınırını koyar ya da değiştirir. app boşsa sınır bilgisayarın tamamınadır;
+// değilse bugün kullanılan bir uygulama, var olan bir kuralın uygulaması ya da uygulama
+// listesindeki bir kimliktir.
+func (e *Engine) Save(ctx context.Context, sid, app string, minutes int, action string) error {
 	r := Rule{Minutes: minutes, Action: action}
+	if app != "" {
+		x, err := e.resolve(ctx, sid, app)
+		if err != nil {
+			return err
+		}
+		r.App = x
+	}
 	if !r.valid() {
 		return ErrInvalid
 	}
@@ -569,6 +693,33 @@ func (e *Engine) Save(sid string, minutes int, action string) error {
 		e.changed()
 	}
 	return err
+}
+
+func (e *Engine) resolve(ctx context.Context, sid, id string) (App, error) {
+	e.mu.Lock()
+	known, ok := e.apps[id]
+	if a := e.accounts[sid]; a != nil {
+		for _, r := range a.rules {
+			if !r.whole() && r.App.Keys[0] == id {
+				known, ok = r.App, true
+			}
+		}
+	}
+	e.mu.Unlock()
+	if ok {
+		return known, nil
+	}
+	if e.o.Resolve == nil {
+		return App{}, ErrNoApp
+	}
+	c, cancel := context.WithTimeout(ctx, callTime)
+	defer cancel()
+	a, err := e.o.Resolve(c, id)
+	if err != nil {
+		e.o.Log.Info("sınır konacak uygulama bulunamadı", "err", err)
+		return App{}, ErrNoApp
+	}
+	return a, nil
 }
 
 func (e *Engine) save(sid string, r Rule, list []Account) error {
@@ -590,19 +741,42 @@ func (e *Engine) save(sid string, r Rule, list []Account) error {
 	if fresh {
 		e.roll(a, e.o.Now().Round(0)) // sınırsızken takvimi izler
 		a.zone = e.o.Zone()
-	} else {
-		r.SkipDay = a.rules[0].SkipDay
+	}
+	// Aynı uygulama başka adından seçilmiş olabilir: ikinci kural açılmaz, var olan değişir.
+	old := slices.IndexFunc(a.rules, func(x Rule) bool { return r.whole() && x.whole() || x.matches(&r.App) })
+	if old >= 0 {
+		r.SkipDay = a.rules[old].SkipDay
+		if !r.whole() {
+			r.App = merge(a.rules[old].App, r.App)
+		}
+	} else if len(a.rules) >= maxRules {
+		return ErrTooMany
 	}
 	id, err := e.s.saveRule(a, r)
 	if err != nil {
 		return fmt.Errorf("sınır kaydedilemedi: %w", err)
 	}
 	r.ID = id
-	a.rules = []Rule{r}
+	if old >= 0 {
+		a.rules[old] = r
+	} else {
+		a.rules = append(a.rules, r)
+	}
 	e.accounts[sid] = a
 	delete(a.warned, id)
 	delete(a.told, id)
 	return nil
+}
+
+// merge adları birleştirir; sürenin yazıldığı ad değişmez.
+func merge(old, add App) App {
+	keys := slices.Clone(old.Keys)
+	for _, k := range add.Keys {
+		if !slices.Contains(keys, k) && len(keys) < 16 {
+			keys = append(keys, k)
+		}
+	}
+	return App{Keys: keys, Name: add.Name}
 }
 
 // change hesabın kuralını bulur ve f'yi e.mu altında çalıştırır.
@@ -671,6 +845,11 @@ func (e *Engine) Align(sid string) error {
 			a.zone = zone
 			return err
 		}
+		apps, err := e.s.appUsage(sid, d)
+		if err != nil {
+			a.zone = zone
+			return err
+		}
 		if !carry {
 			used = 0
 		}
@@ -683,7 +862,15 @@ func (e *Engine) Align(sid string) error {
 				}
 			}
 		}
+		dirty := map[string]bool{}
+		if carry {
+			for k, v := range a.apps {
+				apps[k] += v
+				dirty[k] = true
+			}
+		}
 		a.day, a.used, a.ahead = d, before+used, false
+		a.apps, a.dirty = apps, dirty
 		if err := e.s.flush(a); err != nil {
 			a.pending = max(a.pending, 1) // sonraki yazmada yeniden denensin
 			return err

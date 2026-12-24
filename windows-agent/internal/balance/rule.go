@@ -5,6 +5,7 @@ package balance
 
 import (
 	"errors"
+	"slices"
 	"time"
 )
 
@@ -17,6 +18,8 @@ const (
 const (
 	// MaxMinutes bir günlük sınırın en büyüğüdür.
 	MaxMinutes = 24 * 60
+	// maxRules bir hesaptaki kural sayısıdır.
+	maxRules = 50
 	// Grace: eylemden en az bu kadar önce uyarı görünür; kilit açılınca yeniden başlar.
 	Grace = time.Minute
 	// earlyWarning: bu kadar kala ilk uyarı.
@@ -26,21 +29,45 @@ const (
 var (
 	ErrInvalid = errors.New("balance: geçersiz kural")
 	ErrUnknown = errors.New("balance: hesap ya da kural yok")
+	// ErrNoApp: uygulama tanınmıyor ya da ona bakacak oturum yok.
+	ErrNoApp   = errors.New("balance: uygulama bulunamadı")
+	ErrTooMany = errors.New("balance: çok fazla kural")
 	// ErrNoOtherAdmin: sınır konursa Yönetici Modu'nu açabilecek hesap kalmaz.
 	ErrNoOtherAdmin = errors.New("balance: sınırsız başka yönetici hesabı yok")
 )
 
+// App, bir uygulamanın kimliğidir. Keys[0] sürenin yazıldığı addır; ötekiler aynı uygulamanın
+// başka yollardan tanınan adlarıdır (ör. Başlat menüsü kaydı ve dosyanın sürüm bilgisi).
+type App struct {
+	Keys []string `json:"keys"`
+	Name string   `json:"name"`
+}
+
+func (a App) valid() bool {
+	return len(a.Keys) > 0 && !slices.Contains(a.Keys, "") && a.Name != ""
+}
+
 // Rule, bir Windows hesabının günlük süre sınırıdır.
 type Rule struct {
-	ID      int64  `json:"id"`
+	ID int64 `json:"id"`
+	// App boşsa sınır bilgisayarın tamamınadır.
+	App     App    `json:"-"`
 	Minutes int    `json:"minutes"`
 	Action  string `json:"action"`
 	// SkipDay: "Bugün uygulama" denen gün; başka günde etkisizdir.
 	SkipDay string `json:"-"`
 }
 
+// whole: sınır bilgisayarın tamamına.
+func (r Rule) whole() bool { return len(r.App.Keys) == 0 }
+
+// matches: kural bu uygulamayı kapsıyor.
+func (r Rule) matches(a *App) bool {
+	return a != nil && slices.ContainsFunc(a.Keys, func(k string) bool { return slices.Contains(r.App.Keys, k) })
+}
+
 func (r Rule) valid() bool {
-	return r.Minutes >= 1 && r.Minutes <= MaxMinutes && (r.Action == ActionWarn || r.Action == ActionLock)
+	return (r.whole() || r.App.valid()) && r.Minutes >= 1 && r.Minutes <= MaxMinutes && (r.Action == ActionWarn || r.Action == ActionLock)
 }
 
 // Verdict, kuralın o andaki sonucudur.

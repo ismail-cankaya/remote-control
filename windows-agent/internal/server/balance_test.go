@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"io"
 	"log/slog"
 	"path/filepath"
@@ -123,6 +124,58 @@ func TestBalanceLimit(t *testing.T) {
 	for _, want := range []string{`balance.save=TEST\cocuk: 90 dk, kilitle`, `balance.skip=TEST\cocuk: bugün uygulama`, `balance.remove=TEST\cocuk`} {
 		if !strings.Contains(details, want) {
 			t.Errorf("günlükte %q yok: %s", want, details)
+		}
+	}
+}
+
+// Uygulama listesi yardımcıdan gelir, Yönetici Modu istemez.
+func TestBalanceApps(t *testing.T) {
+	e, _, b, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	if got := errorOf(t, c.call("balance.apps", map[string]any{})).Code; got != "unavailable" {
+		t.Errorf("oturum yokken %s", got)
+	}
+	pe := newPCEnvWith(t, true, func(d *ControlDeps) { d.Balance = b })
+	pe.helper.results["app.list"] = `{"apps":[{"id":"steam:42","name":"Oyun","source":"steam"}],"ready":true}`
+	r := resultOf(t, pe.paired().call("balance.apps", map[string]any{}))
+	if len(r["apps"].([]any)) != 1 || r["ready"] != true {
+		t.Fatalf("%v", r)
+	}
+}
+
+// Uygulama sınırı: listeden seçme, ayrı kural, günlükte adı.
+func TestBalanceAppLimit(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	save := func(m map[string]any) []any {
+		m["sid"], m["action"] = kidSID, "lock"
+		a, _ := ruleOf(t, resultOf(t, c.call("balance.save", m)))
+		if _, ok := a["apps"].([]any); !ok {
+			t.Fatalf("uygulama listesi yok: %v", a)
+		}
+		return a["rules"].([]any)
+	}
+	save(map[string]any{"minutes": 120})
+	rules := save(map[string]any{"minutes": 30, "app": "steam:42"})
+	if len(rules) != 2 {
+		t.Fatalf("kurallar %v", rules)
+	}
+	if rules[0].(map[string]any)["app"] != nil {
+		t.Errorf("bilgisayar sınırında uygulama var: %v", rules[0])
+	}
+	r := rules[1].(map[string]any)
+	if app := r["app"].(map[string]any); app["id"] != "steam:42" || app["name"] != "Listedeki steam:42" || r["minutes"] != 30.0 {
+		t.Fatalf("uygulama kuralı %v", r)
+	}
+	if rules = save(map[string]any{"minutes": 45, "app": "steam:42"}); len(rules) != 2 {
+		t.Fatalf("aynı uygulamaya ikinci kural: %v", rules)
+	}
+	resultOf(t, c.call("balance.remove", map[string]any{"sid": kidSID, "id": r["id"]}))
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{`TEST\cocuk, Listedeki steam:42: 45 dk, kilitle`, `balance.remove`} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok: %s", want, log)
 		}
 	}
 }

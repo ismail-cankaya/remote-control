@@ -68,6 +68,12 @@ class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
     } catch (_) {} // sonraki tazelemede yeniden denenir
   }
 
+  Future<AppList> apps() async {
+    final api = _source;
+    if (api == null) throw const RcConnectionClosedException();
+    return api.apps();
+  }
+
   Future<void> change(
     Future<List<BalanceAccount>> Function(BalanceApi api) f,
   ) async {
@@ -87,7 +93,10 @@ final balanceProvider = AsyncNotifierProvider.autoDispose
 
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
 String? balanceTrayLine(List<BalanceAccount>? accounts) {
-  final rule = accounts?.where((a) => a.current).firstOrNull?.limit;
+  final account = accounts?.where((a) => a.current).firstOrNull;
+  final apps = [...?account?.appRules.where((r) => !r.skipped)]
+    ..sort((a, b) => a.remaining.compareTo(b.remaining));
+  final rule = account?.limit ?? apps.firstOrNull;
   return rule == null
       ? null
       : balanceTrayText(lookupRcLocalizations(const Locale('tr')), rule);

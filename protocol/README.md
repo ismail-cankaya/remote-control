@@ -778,22 +778,24 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 
 ### 5.23 `balance.*` (dijital denge, Windows, 5.0.0)
 
-[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
+[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get` ve `balance.apps` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
 
 | Metot | `params` |
 |---|---|
 | `balance.get` | `{}` |
-| `balance.save` | `{sid, minutes: 1–1440, action: "warn"\|"lock"}` — hesabın günlük sınırını koyar ya da değiştirir |
+| `balance.apps` | `{}` — sınır konabilecek uygulamalar; yanıtı `app.list` (§5.11) biçimindedir (5.1.0) |
+| `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"}` — günlük sınırı koyar ya da değiştirir. `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır |
 | `balance.remove` | `{sid, id}` |
 | `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
 
-Hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds}]}]}`.
+`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}}], apps?: [{id, name, usedSeconds}]}]}`.
 
 - `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
+- `apps` (5.1.0, `balance.app` yeteneği): bugün önde duran uygulamalar, çoktan aza en çok 50. Toplamları `usedSeconds`'i aşmaz. Kuralda `app` yoksa sınır bilgisayarın tamamınadır; uygulama başına tek kural vardır, hesap başına en çok 50.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
-- **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`.
+- **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`; uygulama bulunamadı ya da oturum açık değil `unavailable`, `{reason: "no_app"}`.
 
 ## 6. SAS ve Taahhüt Algoritması
 
@@ -852,8 +854,9 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `support.notify` | `{name, started}` | `{}` — başlama ve bitme bildirimi |
 | `support.open` | `{ticket}` | `{}` — masaüstü uygulamasını `--call=<bilet>` ile açar ya da çalışana iletir |
 | `support.kill` | `{}` | `{}` — mikrofonu bırakmayan masaüstü uygulamasını kapatır |
-| `balance.activity` | `{}` | `{idleSeconds, sound}` — son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0) |
-| `balance.notice` | `{kind: "soon"\|"over", leftSeconds, action, inSeconds}` | `{}` — odağı almayan süre uyarısı |
+| `balance.activity` | `{}` | `{idleSeconds, sound, app?: {keys, name}}` — son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0), öndeki uygulama (5.1.0; başlık okunmaz) |
+| `balance.resolve` | `{id}` | `{keys, name}` — `app.list` kimliğinin süre sınırı karşılığı (5.1.0) |
+| `balance.notice` | `{kind: "soon"\|"over", leftSeconds, action, inSeconds, app}` | `{}` — odağı almayan süre uyarısı |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |

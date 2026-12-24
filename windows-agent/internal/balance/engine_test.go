@@ -26,6 +26,7 @@ type rig struct {
 	sessions  []Session
 	act       Activity
 	helper    bool // yardımcı yanıt veriyor
+	listed    map[string]App
 	lockWorks bool
 	notices   []Notice
 	locks     int
@@ -42,6 +43,12 @@ func (r *rig) open() {
 		DB:       r.db,
 		Sessions: func() ([]Session, error) { return append([]Session{}, r.sessions...), nil },
 		Activity: func(context.Context, uint32) (Activity, bool) { return r.act, r.helper },
+		Resolve: func(_ context.Context, id string) (App, error) {
+			if a, ok := r.listed[id]; ok && r.helper {
+				return a, nil
+			}
+			return App{}, errors.New("yok")
+		},
 		Notify: func(_ context.Context, _ uint32, n Notice) error {
 			if !r.helper {
 				return errors.New("yok")
@@ -139,7 +146,7 @@ func (r *rig) used(sid string, want time.Duration) {
 
 func (r *rig) limit(minutes int, action string) int64 {
 	r.t.Helper()
-	if err := r.Save(kid, minutes, action); err != nil {
+	if err := r.Save(context.Background(), kid, "", minutes, action); err != nil {
 		r.t.Fatal(err)
 	}
 	return r.of(kid).Rules[0].ID
@@ -434,7 +441,7 @@ func TestSaveRules(t *testing.T) {
 		{"S-1-5-yok", 10, ActionLock, ErrUnknown},
 		{parent, 10, ActionLock, ErrNoOtherAdmin}, // tek yönetici kendini kilitleyemez
 	} {
-		if err := r.Save(c.sid, c.minutes, c.action); !errors.Is(err, c.want) {
+		if err := r.Save(context.Background(), c.sid, "", c.minutes, c.action); !errors.Is(err, c.want) {
 			t.Errorf("%+v: %v", c, err)
 		}
 	}

@@ -947,6 +947,7 @@ class FakeBalance implements BalanceApi {
     List<BalanceRule>? rules,
     bool behind = false,
     Duration? used,
+    List<BalanceApp>? apps,
   }) {
     accounts = [
       for (final a in accounts)
@@ -961,6 +962,7 @@ class FakeBalance implements BalanceApi {
                 used: used ?? a.used,
                 rules: rules ?? a.rules,
                 clockBehind: behind,
+                apps: apps ?? a.apps,
               ),
     ];
     changes_.add(null);
@@ -984,45 +986,90 @@ class FakeBalance implements BalanceApi {
     return accounts;
   }
 
+  /// `balance.apps`: sırayla verilen yanıtlar, sonuncusu kalır.
+  List<AppList> listed = const [AppList([], ready: true)];
+  @override
+  Future<AppList> apps() async {
+    final now = listed.first;
+    if (listed.length > 1) listed = listed.sublist(1);
+    return now;
+  }
+
+  BalanceAccount _of(String sid) => accounts.firstWhere((a) => a.sid == sid);
+
   @override
   Future<List<BalanceAccount>> save(
     String sid, {
+    String? app,
     required int minutes,
     required BalanceAction action,
-  }) => _do('save:$sid:$minutes:${action.name}', () {
-    final a = accounts.firstWhere((a) => a.sid == sid);
-    final left = Duration(minutes: minutes) - a.used;
-    set(
-      sid,
-      rules: [
-        BalanceRule(
-          id: 1,
+  }) =>
+      _do('save:$sid:${app == null ? '' : '$app:'}$minutes:${action.name}', () {
+        final a = _of(sid);
+        final used = app == null
+            ? a.used
+            : a.apps?.where((x) => x.id == app).firstOrNull?.used ??
+                  Duration.zero;
+        final left = Duration(minutes: minutes) - used;
+        final old = a.rules.where((r) => r.app?.id == app).firstOrNull;
+        final rule = BalanceRule(
+          id: old?.id ?? a.rules.length + 1,
           minutes: minutes,
           action: action,
           over: left <= Duration.zero,
           remaining: left.isNegative ? Duration.zero : left,
-        ),
-      ],
-    );
-  });
-  @override
-  Future<List<BalanceAccount>> remove(String sid, int id) =>
-      _do('remove:$sid:$id', () => set(sid, rules: const []));
-  @override
-  Future<List<BalanceAccount>> skip(String sid, int id, bool on) =>
-      _do('skip:$sid:$id:$on', () {
-        final r = accounts.firstWhere((a) => a.sid == sid).limit!;
+          app: app == null
+              ? null
+              : BalanceApp(
+                  id: app,
+                  name:
+                      [
+                        ...?a.apps,
+                        for (final l in listed)
+                          for (final x in l.apps)
+                            BalanceApp(id: x.id, name: x.name),
+                      ].where((x) => x.id == app).firstOrNull?.name ??
+                      app,
+                ),
+        );
         set(
           sid,
           rules: [
-            BalanceRule(
-              id: r.id,
-              minutes: r.minutes,
-              action: r.action,
-              skipped: on,
-              over: r.over,
-              remaining: r.remaining,
-            ),
+            for (final r in a.rules)
+              if (r.app?.id != app) r,
+            rule,
+          ],
+        );
+      });
+  @override
+  Future<List<BalanceAccount>> remove(String sid, int id) => _do(
+    'remove:$sid:$id',
+    () => set(
+      sid,
+      rules: [
+        for (final r in _of(sid).rules)
+          if (r.id != id) r,
+      ],
+    ),
+  );
+  @override
+  Future<List<BalanceAccount>> skip(String sid, int id, bool on) =>
+      _do('skip:$sid:$id:$on', () {
+        set(
+          sid,
+          rules: [
+            for (final r in _of(sid).rules)
+              r.id != id
+                  ? r
+                  : BalanceRule(
+                      id: r.id,
+                      minutes: r.minutes,
+                      action: r.action,
+                      skipped: on,
+                      over: r.over,
+                      remaining: r.remaining,
+                      app: r.app,
+                    ),
           ],
         );
       });

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -18,7 +19,7 @@ const eventBalance = "balance.changed"
 
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
-		p.Add(authz.Paired, "balance.get")
+		p.Add(authz.Paired, "balance.get", "balance.apps")
 		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align")
 	}
 }
@@ -26,7 +27,7 @@ func init() {
 // BalanceService, süre sayacı ve sınırlarıdır (balance.Engine).
 type BalanceService interface {
 	State() ([]balance.AccountState, error)
-	Save(sid string, minutes int, action string) error
+	Save(ctx context.Context, sid, app string, minutes int, action string) error
 	Remove(sid string, id int64) error
 	Skip(sid string, id int64, on bool) error
 	Align(sid string) error
@@ -38,6 +39,7 @@ type ClockAlerts interface{ ClockChanged(forward bool) }
 type balanceParams struct {
 	SID     string `json:"sid"`
 	ID      int64  `json:"id"`
+	App     string `json:"app"` // boş: bilgisayarın tamamı
 	Minutes int    `json:"minutes"`
 	Action  string `json:"action"`
 	Skip    *bool  `json:"skip"`
@@ -57,18 +59,37 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		if a.SID != p.SID {
 			continue
 		}
+		who := a.Name
+		if app := appName(a, p); app != "" {
+			who += ", " + app
+		}
 		switch msg.Method {
 		case "balance.save":
-			return fmt.Sprintf("%s: %d dk, %s", a.Name, p.Minutes, actionName(p.Action))
+			return fmt.Sprintf("%s: %d dk, %s", who, p.Minutes, actionName(p.Action))
 		case "balance.skip":
 			if p.Skip != nil && !*p.Skip {
-				return a.Name + ": yeniden uygula"
+				return who + ": yeniden uygula"
 			}
-			return a.Name + ": bugün uygulama"
+			return who + ": bugün uygulama"
 		}
-		return a.Name
+		return who
 	}
 	return ""
+}
+
+// appName isteğin uygulamasıdır; bilgisayarın tamamıysa "".
+func appName(a balance.AccountState, p balanceParams) string {
+	for _, r := range a.Rules {
+		if len(r.App.Keys) > 0 && (r.ID == p.ID || r.App.Keys[0] == p.App) {
+			return r.App.Name
+		}
+	}
+	for _, u := range a.Apps {
+		if u.ID == p.App {
+			return u.Name
+		}
+	}
+	return p.App
 }
 
 // actionName eylemin günlükte görünen adıdır.
@@ -95,8 +116,10 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	var err error
 	switch msg.Method {
 	case "balance.get":
+	case "balance.apps": // sınır konacak uygulamayı seçmek için; app.list ile aynı biçim
+		return s.helperCall(context.Background(), "app.list", struct{}{})
 	case "balance.save":
-		if err = b.Save(p.SID, p.Minutes, p.Action); err == nil && s.d.Authz != nil {
+		if err = b.Save(context.Background(), p.SID, p.App, p.Minutes, p.Action); err == nil && s.d.Authz != nil {
 			s.d.Authz.EndUnproven(by.ID)
 		}
 	case "balance.remove":
@@ -116,6 +139,10 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		return nil, newErr(protocol.CodeInvalidParams, "minutes 1-1440, action warn ya da lock olmalı")
 	case errors.Is(err, balance.ErrUnknown):
 		return nil, newErr(protocol.CodeInvalidParams, "hesap ya da sınır bulunamadı")
+	case errors.Is(err, balance.ErrNoApp):
+		return nil, unavailableReason("Uygulama bulunamadı; bilgisayarda oturum açıkken yeniden deneyin", "no_app")
+	case errors.Is(err, balance.ErrTooMany):
+		return nil, newErr(protocol.CodeConflict, "Bir hesaba en çok 50 sınır konabilir")
 	case errors.Is(err, balance.ErrNoOtherAdmin):
 		return nil, unavailableReason("Bilgisayarda sınırsız başka bir yönetici hesabı olmalı", "no_other_admin")
 	case err != nil:
@@ -135,11 +162,19 @@ func balanceJSON(list []balance.AccountState) map[string]any {
 	for _, a := range list {
 		rules := make([]map[string]any, 0, len(a.Rules))
 		for _, r := range a.Rules {
-			rules = append(rules, map[string]any{"id": r.ID, "minutes": r.Minutes, "action": r.Action,
-				"skipped": r.Skipped, "over": r.Over, "remainingSeconds": int(r.Remaining / time.Second)})
+			x := map[string]any{"id": r.ID, "minutes": r.Minutes, "action": r.Action,
+				"skipped": r.Skipped, "over": r.Over, "remainingSeconds": int(r.Remaining / time.Second)}
+			if len(r.App.Keys) > 0 {
+				x["app"] = map[string]any{"id": r.App.Keys[0], "name": r.App.Name}
+			}
+			rules = append(rules, x)
+		}
+		apps := make([]map[string]any, 0, len(a.Apps))
+		for _, u := range a.Apps {
+			apps = append(apps, map[string]any{"id": u.ID, "name": u.Name, "usedSeconds": int(u.Used / time.Second)})
 		}
 		x := map[string]any{"sid": a.SID, "name": a.Name, "admin": a.Admin, "current": a.Current,
-			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules}
+			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules, "apps": apps}
 		if a.Ahead {
 			x["clockBehind"] = true
 		}
@@ -169,7 +204,11 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 	}
 	switch e.Kind {
 	case balance.EventReached:
-		record("balance.reached", e.Account+", "+actionName(e.Action))
+		who := e.Account
+		if e.App != "" {
+			who += ", " + e.App
+		}
+		record("balance.reached", who+", "+actionName(e.Action))
 	case balance.EventClock:
 		dir := "ileri"
 		if e.Jump < 0 {

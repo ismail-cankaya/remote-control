@@ -21,6 +21,15 @@ type fakeBalance struct {
 
 func (f *fakeBalance) Idle() time.Duration { return 90 * time.Second }
 func (f *fakeBalance) Sound() bool         { return true }
+func (f *fakeBalance) Front() (FrontApp, bool) {
+	return FrontApp{Keys: []string{"steam:42"}, Name: "Oyun"}, f.err == nil
+}
+func (f *fakeBalance) Resolve(id string) (FrontApp, error) {
+	if id != "steam:42" {
+		return FrontApp{}, ErrAppUnknown
+	}
+	return FrontApp{Keys: []string{id}, Name: "Oyun"}, nil
+}
 func (f *fakeBalance) ShowNotice(title, body string, d time.Duration) error {
 	f.title, f.body, f.show = title, body, d
 	return f.err
@@ -36,6 +45,16 @@ func TestBalance(t *testing.T) {
 	}
 	if r, _ := call("balance.activity", `{}`); r.(map[string]any)["idleSeconds"] != 90 || r.(map[string]any)["sound"] != true {
 		t.Fatalf("etkinlik %v", r)
+	} else if a := r.(map[string]any)["app"].(FrontApp); a.Name != "Oyun" || a.Keys[0] != "steam:42" {
+		t.Fatalf("öndeki uygulama %v", a)
+	}
+	if r, err := call("balance.resolve", `{"id":"steam:42"}`); err != nil || r.(FrontApp).Name != "Oyun" {
+		t.Fatal(r, err)
+	}
+	for _, bad := range []string{`{}`, `{"id":"yok"}`} {
+		if _, err := call("balance.resolve", bad); err == nil {
+			t.Error(bad, "kabul edildi")
+		}
 	}
 	for _, c := range []struct {
 		params, title, part string
@@ -44,6 +63,8 @@ func TestBalance(t *testing.T) {
 		{`{"kind":"soon","leftSeconds":595,"action":"warn"}`, "Süre azalıyor", "10 dakika kaldı.", 20 * time.Second},
 		{`{"kind":"soon","leftSeconds":58,"action":"lock"}`, "Süre azalıyor", "1 dakikadan az kaldı. Süre dolunca ekran kilitlenir", 20 * time.Second},
 		{`{"kind":"over","action":"lock","inSeconds":60}`, "Süre doldu", "60 saniye sonra kilitlenecek", time.Minute},
+		{`{"kind":"soon","leftSeconds":595,"action":"lock","app":"Oyun"}`, "Süre azalıyor", "Bugünkü “Oyun” sürenizin bitmesine 10 dakika kaldı. Süre dolunca bu uygulama öndeyken ekran", 20 * time.Second},
+		{`{"kind":"over","action":"lock","inSeconds":60,"app":"Oyun"}`, "Süre doldu", "Uygulamayı kapatın; açık kalırsa ekran 60 saniye", time.Minute},
 		{`{"kind":"over","action":"warn"}`, "Süre doldu", "süreniz doldu.", 30 * time.Second},
 	} {
 		if _, err := call("balance.notice", c.params); err != nil {

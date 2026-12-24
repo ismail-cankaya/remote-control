@@ -15,8 +15,13 @@ func OpenFake(d *db.DB, log *slog.Logger) (*Engine, error) {
 	since := func() time.Duration { return time.Hour + time.Since(start) }
 	return Open(Options{
 		DB: d, Log: log,
-		Sessions:   func() ([]Session, error) { return []Session{{ID: 1, SID: "S-1-5-21-0-1001", Name: `TEST\cocuk`}}, nil },
-		Activity:   func(context.Context, uint32) (Activity, bool) { return Activity{}, true },
+		Sessions: func() ([]Session, error) { return []Session{{ID: 1, SID: "S-1-5-21-0-1001", Name: `TEST\cocuk`}}, nil },
+		Activity: func(context.Context, uint32) (Activity, bool) {
+			return Activity{App: &App{Keys: []string{"start:sahte"}, Name: "Sahte Uygulama"}}, true
+		},
+		Resolve: func(_ context.Context, id string) (App, error) {
+			return App{Keys: []string{id}, Name: "Listedeki " + id}, nil
+		},
 		Notify:     func(context.Context, uint32, Notice) error { return nil },
 		Lock:       func(context.Context, uint32) error { return nil },
 		Disconnect: func(uint32) error { return nil },

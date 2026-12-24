@@ -35,6 +35,16 @@ void main() {
               'remainingSeconds': 3475,
             },
             {'id': 'x'},
+            {
+              'id': 4,
+              'minutes': 30,
+              'action': 'warn',
+              'app': {'id': 'steam:1', 'name': 'Oyun'},
+            },
+          ],
+          'apps': [
+            {'id': 'steam:1', 'name': 'Oyun', 'usedSeconds': 60},
+            {'id': 5},
           ],
         },
         {'sid': 'S-2', 'name': 'yalnız', 'usedSeconds': -4},
@@ -48,7 +58,10 @@ void main() {
     expect((a.current, a.admin, a.clockBehind), (true, false, true));
     expect(a.used, const Duration(seconds: 125));
     expect(a.zone, 'Turkey Standard Time');
-    expect(a.rules, hasLength(1));
+    expect(a.rules, hasLength(2));
+    expect(a.appRules.single.app!.name, 'Oyun');
+    expect(a.apps!.single.used, const Duration(minutes: 1));
+    expect(list.last.apps, isNull);
     expect(a.limit!.remaining, const Duration(seconds: 3475));
     expect(a.limit!.action, BalanceAction.lock);
     expect(list.last.used, Duration.zero);
@@ -60,11 +73,18 @@ void main() {
   test('istekler ve değişiklik olayı', () async {
     reply = {'accounts': <Object?>[]};
     await api.save('S-1', minutes: 90, action: BalanceAction.warn);
+    await api.save(
+      'S-1',
+      app: 'steam:1',
+      minutes: 30,
+      action: BalanceAction.lock,
+    );
     await api.remove('S-1', 3);
     await api.skip('S-1', 3, true);
     await api.align('S-1');
     expect(calls.map((c) => '${c.$1} ${c.$2}'), [
       'balance.save {sid: S-1, minutes: 90, action: warn}',
+      'balance.save {sid: S-1, app: steam:1, minutes: 30, action: lock}',
       'balance.remove {sid: S-1, id: 3}',
       'balance.skip {sid: S-1, id: 3, skip: true}',
       'balance.align {sid: S-1}',

@@ -81,7 +81,8 @@ func run(pipe string) int {
 	defer stop()
 
 	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
-	h := helper.WithApps(helper.NewWindowsApps(log), log, helper.Handler(ops, sessionID, userName))
+	installed := helper.NewWindowsApps(log)
+	h := helper.WithApps(installed, log, helper.Handler(ops, sessionID, userName))
 	changes := clipboard.NewChanges()
 	go func() {
 		if err := clipboard.Watch(ctx, changes); err != nil && ctx.Err() == nil {
@@ -102,7 +103,7 @@ func run(pipe string) int {
 	defer messages.Close()
 	h = helper.WithMessages(messages, log, h)
 	h = helper.WithSupport(&helper.WindowsSupport{Notifier: messages}, log, h)
-	h = helper.WithBalance(&helper.WindowsBalance{Ops: ops}, log, h)
+	h = helper.WithBalance(&helper.WindowsBalance{Ops: ops, WindowsApps: installed}, log, h)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)
 	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {

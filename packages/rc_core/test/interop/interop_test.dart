@@ -613,6 +613,25 @@ void agentTests(AgentKind kind) {
         skipped.singleWhere((a) => a.sid == child.sid).limit!.skipped,
         isTrue,
       );
+      // Uygulama sınırı: öndeki uygulama sayılır, listeden seçilene ayrı kural.
+      final withApp = await admin.balance.save(
+        child.sid,
+        app: 'steam:42',
+        minutes: 30,
+        action: BalanceAction.lock,
+      );
+      final kid = withApp.singleWhere((a) => a.sid == child.sid);
+      expect(kid.apps, isNotNull);
+      expect(kid.limit!.id, rule.id);
+      expect(kid.appRules.single.app!.id, 'steam:42');
+      // Test ajanında uygulama listesini okuyan yardımcı yoktur.
+      await expectLater(
+        balance.apps(),
+        throwsA(
+          isA<RcRemoteException>().having((e) => e.code, 'code', 'unavailable'),
+        ),
+      );
+      await admin.balance.remove(child.sid, kid.appRules.single.id);
       await admin.balance.remove(child.sid, rule.id);
       expect((await admin.elevation.status()).accountRequired, isFalse);
       await admin.revoke(id.clientId);

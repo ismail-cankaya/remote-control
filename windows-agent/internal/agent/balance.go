@@ -29,16 +29,28 @@ func openBalance(d *db.DB, hs helperSource, log *slog.Logger) (*balance.Engine, 
 		Activity: func(ctx context.Context, session uint32) (balance.Activity, bool) {
 			raw, err := call(ctx, session, "balance.activity", nil)
 			var r struct {
-				Idle  int  `json:"idleSeconds"`
-				Sound bool `json:"sound"`
+				Idle  int          `json:"idleSeconds"`
+				Sound bool         `json:"sound"`
+				App   *balance.App `json:"app"`
 			}
 			if err != nil || json.Unmarshal(raw, &r) != nil {
 				return balance.Activity{}, false
 			}
-			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound}, true
+			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound, App: r.App}, true
+		},
+		Resolve: func(ctx context.Context, id string) (a balance.App, err error) {
+			h := hs.Helper()
+			if h == nil {
+				return a, errNoHelper
+			}
+			raw, err := h.Call(ctx, "balance.resolve", map[string]any{"id": id})
+			if err == nil {
+				err = json.Unmarshal(raw, &a)
+			}
+			return a, err
 		},
 		Notify: func(ctx context.Context, session uint32, n balance.Notice) error {
-			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action,
+			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App,
 				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})
 			return err
 		},

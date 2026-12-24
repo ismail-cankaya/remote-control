@@ -1,4 +1,5 @@
 import '../protocol/message.dart';
+import 'app_models.dart';
 import 'elevation.dart';
 import 'pc_models.dart';
 
@@ -20,8 +21,12 @@ class BalanceRule {
     this.skipped = false,
     this.over = false,
     this.remaining = Duration.zero,
+    this.app,
   });
   final int id;
+
+  /// null: bilgisayarın tamamı.
+  final BalanceApp? app;
   final int minutes;
   final BalanceAction action;
 
@@ -41,8 +46,30 @@ class BalanceRule {
       skipped: json['skipped'] == true,
       over: json['over'] == true,
       remaining: _seconds(json['remainingSeconds']),
+      app: BalanceApp.fromJson(json['app']),
     );
   }
+}
+
+/// Sınır konabilen uygulama ve bugünkü süresi.
+class BalanceApp {
+  const BalanceApp({
+    required this.id,
+    required this.name,
+    this.used = Duration.zero,
+  });
+  final String id;
+  final String name;
+  final Duration used;
+
+  static BalanceApp? fromJson(Object? json) => switch (json) {
+    {'id': final String id, 'name': final String name} => BalanceApp(
+      id: id,
+      name: name,
+      used: _seconds(json['usedSeconds']),
+    ),
+    _ => null,
+  };
 }
 
 Duration _seconds(Object? v) =>
@@ -60,6 +87,7 @@ class BalanceAccount {
     this.rules = const [],
     this.zone,
     this.clockBehind = false,
+    this.apps,
   });
   final String sid;
 
@@ -73,6 +101,9 @@ class BalanceAccount {
   final Duration used;
   final List<BalanceRule> rules;
 
+  /// Bugün önde duran uygulamalar, çoktan aza; null: 5.1 öncesi bilgisayar.
+  final List<BalanceApp>? apps;
+
   /// Günün hangi saat diliminde döndüğü; yalnız sınırı olan hesapta.
   final String? zone;
 
@@ -80,7 +111,10 @@ class BalanceAccount {
   final bool clockBehind;
 
   String get shortName => name.split(r'\').last;
-  BalanceRule? get limit => rules.firstOrNull;
+
+  /// Bilgisayarın tamamına konan sınır.
+  BalanceRule? get limit => rules.where((r) => r.app == null).firstOrNull;
+  Iterable<BalanceRule> get appRules => rules.where((r) => r.app != null);
 
   static List<BalanceAccount> listFromResult(Object? json) {
     final list = asObject(json, 'balance.get')['accounts'];
@@ -101,6 +135,9 @@ class BalanceAccount {
               ],
               zone: a['zone'] is String ? a['zone'] as String : null,
               clockBehind: a['clockBehind'] == true,
+              apps: a['apps'] is List
+                  ? [for (final x in a['apps'] as List) ?BalanceApp.fromJson(x)]
+                  : null,
             ),
     ];
   }
@@ -110,8 +147,14 @@ class BalanceAccount {
 /// dışındakiler Yönetici Modu ister. Her işlem güncel listeyi döner.
 abstract interface class BalanceApi {
   Future<List<BalanceAccount>> get();
+
+  /// Sınır konabilecek yüklü uygulamalar.
+  Future<AppList> apps();
+
+  /// [app] null: bilgisayarın tamamı.
   Future<List<BalanceAccount>> save(
     String sid, {
+    String? app,
     required int minutes,
     required BalanceAction action,
   });
@@ -142,12 +185,22 @@ class BalanceClient implements BalanceApi {
   @override
   Future<List<BalanceAccount>> get() => _call('balance.get');
   @override
+  Future<AppList> apps() async => AppList.fromJson(
+    await _request(
+      'balance.apps',
+      const <String, Object?>{},
+      const Duration(seconds: 15),
+    ),
+  );
+  @override
   Future<List<BalanceAccount>> save(
     String sid, {
+    String? app,
     required int minutes,
     required BalanceAction action,
   }) => _call('balance.save', {
     'sid': sid,
+    'app': ?app,
     'minutes': minutes,
     'action': action.name,
   });

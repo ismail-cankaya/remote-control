@@ -177,6 +177,137 @@ void main() {
     expect(s.balance.calls.last, 'skip:s-cocuk:1:true');
   });
 
+  group('uygulamalar', () {
+    const game = BalanceApp(
+      id: 'steam:1',
+      name: 'Oyun',
+      used: Duration(minutes: 45),
+    );
+
+    testWidgets('kullanım listelenir, dokununca sınır konur, düzenlenir', (
+      t,
+    ) async {
+      final s = await open(t);
+      s.elevation.set(true);
+      s.balance.set(
+        's-cocuk',
+        apps: [
+          game,
+          for (var i = 0; i < 7; i++)
+            BalanceApp(
+              id: 'a$i',
+              name: 'Uygulama $i',
+              used: Duration(seconds: 40 - i),
+            ),
+        ],
+      );
+      await settle(t);
+      expect(find.text('45 dk'), findsOneWidget);
+      expect(find.text("1 dk'dan az"), findsNWidgets(4));
+      await t.tap(find.text('3 uygulama daha'));
+      await settle(t);
+      expect(find.text("1 dk'dan az"), findsNWidgets(7));
+
+      await t.tap(find.text('Oyun'));
+      await settle(t);
+      expect(find.text('Oyun: günlük sınır'), findsOneWidget);
+      expect(
+        find.textContaining('yalnız bu uygulama öndeyken'),
+        findsOneWidget,
+      );
+      expect(find.text('Sınırı kaldır'), findsNothing);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(s.balance.calls.last, 'save:s-cocuk:steam:1:60:lock');
+      expect(
+        find.text('Günlük sınır: 1 sa · 15 dk kaldı · Kilitle'),
+        findsOneWidget,
+      );
+      expect(find.text('Oyun'), findsOneWidget, reason: 'iki kez yazılmaz');
+
+      await t.tap(find.text('Oyun'));
+      await settle(t);
+      await t.tap(find.text('Bugün uygulama'));
+      await settle(t);
+      expect(s.balance.calls.last, 'skip:s-cocuk:1:true');
+      await t.tap(find.text('Oyun'));
+      await settle(t);
+      await t.tap(find.text('Bugün yeniden uygula'));
+      await settle(t);
+      expect(s.balance.calls.last, 'skip:s-cocuk:1:false');
+      await t.tap(find.text('Oyun'));
+      await settle(t);
+      await t.tap(find.text('Sınırı kaldır'));
+      await settle(t);
+      expect(find.textContaining('Oyun sınırı kaldırılsın mı'), findsOneWidget);
+      await t.tap(find.widgetWithText(FilledButton, 'Kaldır').last);
+      await settle(t);
+      expect(s.balance.calls.last, 'remove:s-cocuk:1');
+    });
+
+    testWidgets('listeden seçilir; bilgisayar tararken beklenir', (t) async {
+      final s = await open(t);
+      s.elevation.set(true);
+      const chrome = AppInfo(
+        id: 'start:Chrome',
+        name: 'Google Chrome',
+        source: AppSource.start,
+      );
+      const drawing = AppInfo(
+        id: 'start:Cizim',
+        name: 'Çizim',
+        source: AppSource.start,
+      );
+      s.balance
+        ..listed = const [AppList([], ready: false)]
+        ..set('s-cocuk', apps: const []);
+      await settle(t);
+      await t.tap(find.text('Seç'));
+      // Çubuk sürekli döner: settle bitmezdi.
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      s.balance.listed = const [
+        AppList([chrome, drawing], ready: true),
+      ];
+      await t.pump(kAppScanInterval);
+      await settle(t);
+      expect(find.text('Çizim'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'chrome');
+      await settle(t);
+      expect(find.text('Çizim'), findsNothing);
+      await t.tap(find.text('Google Chrome'));
+      await settle(t);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(s.balance.calls.last, 'save:s-cocuk:start:Chrome:60:lock');
+      expect(find.text('Google Chrome'), findsOneWidget);
+    });
+
+    testWidgets('5.0 bilgisayarda uygulama bölümü yok', (t) async {
+      await open(t);
+      expect(find.text('Seç'), findsNothing);
+    });
+
+    test('tepsi: bilgisayarın sınırı, yoksa en az kalan uygulama', () {
+      BalanceRule app(String name, int left, {bool skipped = false}) =>
+          BalanceRule(
+            id: left,
+            minutes: 60,
+            action: BalanceAction.lock,
+            remaining: Duration(minutes: left),
+            skipped: skipped,
+            app: BalanceApp(id: name, name: name),
+          );
+      String? line(List<BalanceRule> rules) => balanceTrayLine([
+        BalanceAccount(sid: 's', name: 'x', current: true, rules: rules),
+      ]);
+      expect(line([app('A', 30), app('B', 5)]), 'B: 5 dk kaldı');
+      expect(line([app('B', 5), rule()]), 'Kalan süre: 40 dk');
+      expect(line([app('B', 5, skipped: true)]), isNull);
+    });
+  });
+
   testWidgets('sayaç kullanılamıyorsa bölüm bunu yazar', (t) async {
     await open(
       t,

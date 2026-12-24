@@ -22,7 +22,10 @@ String balanceRuleState(RcLocalizations l10n, BalanceRule r) => r.skipped
     ? l10n.balanceOver
     : l10n.balanceLeft(balanceTime(l10n, r.remaining, roundUp: true));
 
-String balanceTrayText(RcLocalizations l10n, BalanceRule r) => r.skipped
+/// Tepsi satırı. Bilgisayarın sınırı yoksa en az kalan uygulama sınırı, adıyla.
+String balanceTrayText(RcLocalizations l10n, BalanceRule r) => r.app != null
+    ? '${r.app!.name}: ${balanceRuleState(l10n, r)}'
+    : r.skipped
     ? l10n.balanceTraySkipped
     : r.over
     ? l10n.balanceTrayOver

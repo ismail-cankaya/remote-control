@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/apps_providers.dart';
 import '../../state/balance.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
+import '../panel/processes_tab.dart' show foldForSearch;
 import 'balance_text.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
@@ -116,23 +120,47 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _edit() async {
+  /// [app] null: bilgisayarın tamamı.
+  Future<void> _edit([BalanceApp? app]) async {
     final a = widget.account;
-    final picked = await showDialog<(int, BalanceAction)>(
+    final rule = app == null
+        ? a.limit
+        : a.appRules.where((r) => r.app!.id == app.id).firstOrNull;
+    final picked = await showDialog<_LimitChoice>(
       context: context,
-      builder: (_) => _LimitDialog(account: a, admins: widget.admins),
+      builder: (_) =>
+          _LimitDialog(account: a, admins: widget.admins, rule: rule, app: app),
     );
     if (picked == null || !mounted) return;
-    await _change(
-      (api) => api.save(a.sid, minutes: picked.$1, action: picked.$2),
+    switch (picked) {
+      case _SaveLimit(:final minutes, :final action):
+        await _change(
+          (api) =>
+              api.save(a.sid, app: app?.id, minutes: minutes, action: action),
+        );
+      case _SkipLimit(:final on):
+        await _change((api) => api.skip(a.sid, rule!.id, on));
+      case _RemoveLimit():
+        await _remove(rule!);
+    }
+  }
+
+  Future<void> _pick() async {
+    final n = ref.read(balanceProvider(widget.deviceId).notifier);
+    final app = await showDialog<BalanceApp>(
+      context: context,
+      builder: (_) => _AppPicker(load: n.apps),
     );
+    if (app != null && mounted) await _edit(app);
   }
 
   Future<void> _remove(BalanceRule r) async {
     final l10n = RcLocalizations.of(context);
     final ok = await confirmDialog(
       context,
-      title: l10n.balanceRemoveConfirm(widget.account.shortName),
+      title: r.app == null
+          ? l10n.balanceRemoveConfirm(widget.account.shortName)
+          : l10n.balanceAppRemoveConfirm(widget.account.shortName, r.app!.name),
       confirmLabel: l10n.balanceRemove,
       cancelLabel: l10n.back,
     );
@@ -146,7 +174,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     final l10n = RcLocalizations.of(context);
     final a = widget.account;
     VoidCallback? when(VoidCallback f) => _busy ? null : f;
-    return SettingsGroup(
+    final computer = SettingsGroup(
       title: a.shortName,
       children: [
         ValueRow(
@@ -197,13 +225,207 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           ),
       ],
     );
+    final apps = a.apps;
+    // Kullanılmamış ve kuralsız hesapta uygulama kutusu yer kaplamaz.
+    if (apps == null || (apps.isEmpty && a.rules.isEmpty && !a.current)) {
+      return computer;
+    }
+    final ruled = {for (final r in a.appRules) r.app!.id};
+    final others = [
+      for (final x in apps)
+        if (!ruled.contains(x.id)) x,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        computer,
+        SettingsGroup(
+          title: l10n.balanceAppsOf(a.shortName),
+          children: [
+            for (final r in a.appRules)
+              NavRow(
+                icon: Icons.hourglass_bottom_outlined,
+                title: r.app!.name,
+                subtitle: [
+                  l10n.balanceLimitValue(
+                    balanceTime(l10n, Duration(minutes: r.minutes)),
+                  ),
+                  balanceRuleState(l10n, r),
+                  balanceActionText(l10n, r.action),
+                ].join(' · '),
+                value: balanceTime(l10n, _usedOf(apps, r)),
+                onTap: when(() => _edit(r.app)),
+              ),
+            for (final x in _allApps ? others : others.take(_shownApps))
+              NavRow(
+                title: x.name,
+                value: x.used.inMinutes == 0
+                    ? l10n.balanceUnderMinute
+                    : balanceTime(l10n, x.used),
+                onTap: widget.admins.isEmpty ? null : when(() => _edit(x)),
+              ),
+            if (!_allApps && others.length > _shownApps)
+              NavRow(
+                title: l10n.balanceMoreApps(others.length - _shownApps),
+                onTap: () => setState(() => _allApps = true),
+              ),
+            ActionRow(
+              title: l10n.balanceAddApp,
+              subtitle: l10n.balanceAppHint,
+              label: l10n.balancePick,
+              disabledReason: widget.admins.isEmpty
+                  ? l10n.balanceNoOtherAdmin
+                  : null,
+              onPressed: when(_pick),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  bool _allApps = false;
+  static const _shownApps = 5;
+
+  static Duration _usedOf(List<BalanceApp> apps, BalanceRule r) =>
+      apps.where((x) => x.id == r.app!.id).firstOrNull?.used ?? Duration.zero;
+}
+
+/// Yüklü uygulamalardan biri; bilgisayar listeyi hazırlarken yeniden sorulur.
+class _AppPicker extends StatefulWidget {
+  const _AppPicker({required this.load});
+  final Future<AppList> Function() load;
+
+  @override
+  State<_AppPicker> createState() => _AppPickerState();
+}
+
+class _AppPickerState extends State<_AppPicker> {
+  List<AppInfo> _apps = const [];
+  bool _loading = true;
+  Object? _error;
+  String _query = '';
+  Timer? _retry;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final l = await widget.load();
+      if (!mounted) return;
+      setState(() {
+        _apps = [...l.apps]..sort((a, b) => compareTurkish(a.name, b.name));
+        _loading = !l.ready;
+      });
+      if (!l.ready) _retry = Timer(kAppScanInterval, _load);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e;
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    final q = foldForSearch(_query.trim());
+    final shown = [
+      for (final a in _apps)
+        if (q.isEmpty || foldForSearch(a.name).contains(q)) a,
+    ];
+    return AlertDialog(
+      title: Text(l10n.balancePickApp),
+      contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      content: SizedBox(
+        width: 420,
+        height: 420,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              decoration: InputDecoration(
+                labelText: l10n.balanceSearchApp,
+                prefixIcon: const Icon(Icons.search),
+              ),
+              onChanged: (v) => setState(() => _query = v),
+            ),
+            if (_loading) const LinearProgressIndicator(),
+            Expanded(
+              child: shown.isEmpty && !_loading
+                  ? Center(
+                      child: Text(
+                        _error == null
+                            ? l10n.balanceNoApps
+                            : describeActionError(l10n, _error!),
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: shown.length,
+                      itemBuilder: (context, i) => ListTile(
+                        title: Text(shown[i].name),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pop(BalanceApp(id: shown[i].id, name: shown[i].name)),
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+      ],
+    );
   }
 }
 
-/// Süre ve eylem seçimi; sonuç (dakika, eylem).
+sealed class _LimitChoice {
+  const _LimitChoice();
+}
+
+class _SaveLimit extends _LimitChoice {
+  const _SaveLimit(this.minutes, this.action);
+  final int minutes;
+  final BalanceAction action;
+}
+
+class _SkipLimit extends _LimitChoice {
+  const _SkipLimit(this.on);
+  final bool on;
+}
+
+class _RemoveLimit extends _LimitChoice {
+  const _RemoveLimit();
+}
+
+/// Süre ve eylem seçimi. Uygulama kuralında durdurma ve kaldırma da buradadır.
 class _LimitDialog extends StatefulWidget {
-  const _LimitDialog({required this.account, required this.admins});
+  const _LimitDialog({
+    required this.account,
+    required this.admins,
+    this.rule,
+    this.app,
+  });
   final BalanceAccount account;
+  final BalanceRule? rule;
+  final BalanceApp? app;
   final List<String> admins;
 
   @override
@@ -211,9 +433,8 @@ class _LimitDialog extends StatefulWidget {
 }
 
 class _LimitDialogState extends State<_LimitDialog> {
-  late int _minutes = widget.account.limit?.minutes ?? 120;
-  late BalanceAction _action =
-      widget.account.limit?.action ?? BalanceAction.lock;
+  late int _minutes = widget.rule?.minutes ?? (widget.app == null ? 120 : 60);
+  late BalanceAction _action = widget.rule?.action ?? BalanceAction.lock;
 
   @override
   Widget build(BuildContext context) {
@@ -243,7 +464,9 @@ class _LimitDialogState extends State<_LimitDialog> {
     );
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.balanceDialogTitle(widget.account.shortName)),
+      title: Text(
+        l10n.balanceDialogTitle(widget.app?.name ?? widget.account.shortName),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,6 +509,33 @@ class _LimitDialogState extends State<_LimitDialog> {
             onChanged: (a) => setState(() => _action = a),
           ),
           const SizedBox(height: 16),
+          if (widget.app != null && _action == BalanceAction.lock) ...[
+            Text(l10n.balanceAppLockHint),
+            const SizedBox(height: 12),
+          ],
+          if (widget.app != null && widget.rule != null) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                SoftButton(
+                  label: widget.rule!.skipped
+                      ? l10n.balanceApplyAgain
+                      : l10n.balanceSkipToday,
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .pop(_SkipLimit(!widget.rule!.skipped)),
+                ),
+                SoftButton(
+                  label: l10n.balanceRemoveTitle,
+                  danger: true,
+                  onPressed: () =>
+                      Navigator.of(context).pop(const _RemoveLimit()),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+          ],
           if (widget.account.admin) ...[
             Text(l10n.balanceAdminWarning),
             const SizedBox(height: 12),
@@ -299,7 +549,8 @@ class _LimitDialogState extends State<_LimitDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop((_minutes, _action)),
+          onPressed: () =>
+              Navigator.of(context).pop(_SaveLimit(_minutes, _action)),
           child: Text(l10n.balanceSave),
         ),
       ],
