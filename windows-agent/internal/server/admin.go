@@ -61,6 +61,8 @@ type SettingsStore interface {
 	SetElevationIdleMinutes(n int) error
 	StrictMode() bool
 	SetStrictMode(v bool) error
+	Language() string
+	SetLanguage(l string) error
 }
 
 // AdminServer, yalnız 127.0.0.1'e bağlanması gereken yönetim kanalıdır.
@@ -262,6 +264,8 @@ func (a *AdminServer) run(msg protocol.Message, remote string) (any, *rpcError) 
 		return map[string]any{}, nil
 	case "admin.settings.get", "admin.settings.set":
 		return a.settings(msg, remote != "")
+	case "admin.language.set":
+		return a.setLanguage(msg)
 	case "admin.devices.list":
 		devs := []map[string]any{}
 		for _, d := range a.d.Store.List() {

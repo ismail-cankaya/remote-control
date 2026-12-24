@@ -19,6 +19,7 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 
 /**
  * "Telefonumu bul" (ADR-0054): alarm kanalından, telefonun kendi hoparlöründen en yüksek sesle çalar;
@@ -125,7 +126,7 @@ object PhoneRinger {
     private fun notify(ctx: Context, by: String) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, ctx.getString(R.string.find_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CHANNEL, ctx.localized(R.string.find_channel), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             },
@@ -137,13 +138,13 @@ object PhoneRinger {
             NOTIFICATION_ID,
             Notification.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_agent)
-                .setContentTitle(ctx.getString(R.string.find_title))
-                .setContentText(ctx.getString(R.string.find_text, by))
+                .setContentTitle(ctx.localized(R.string.find_title))
+                .setContentText(ctx.localized(R.string.find_text, by))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(stop)
                 .setDeleteIntent(stop)
-                .addAction(Notification.Action.Builder(null, ctx.getString(R.string.find_stop), stop).build())
+                .addAction(Notification.Action.Builder(null, ctx.localized(R.string.find_stop), stop).build())
                 .build(),
         )
     }

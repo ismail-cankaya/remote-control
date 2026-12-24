@@ -29,15 +29,15 @@ Future<bool> savePref(
   AppPrefs Function(AppPrefs) f,
 ) => saveSetting(context, () => ref.read(appPrefsProvider.notifier).change(f));
 
-/// Ayarlar → Görünüm: mod ve tema.
+/// Ayarlar → Görünüm: mod, tema ve dil.
 class LookSettings extends ConsumerWidget {
   const LookSettings({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    final (mode, theme) = ref.watch(
-      appPrefsProvider.select((p) => (p.mode, p.theme)),
+    final (mode, theme, language) = ref.watch(
+      appPrefsProvider.select((p) => (p.mode, p.theme, p.language)),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,6 +81,20 @@ class LookSettings extends ConsumerWidget {
               ],
             );
           },
+        ),
+        const SizedBox(height: 20),
+        GroupTitle(l10n.lookLanguage),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: RcChoice<AppLanguage>(
+              options: {for (final v in AppLanguage.values) v: v.label},
+              value: language,
+              onChanged: (v) =>
+                  savePref(context, ref, (p) => p.copyWith(language: v)),
+            ),
+          ),
         ),
       ],
     );

@@ -41,7 +41,7 @@ class BtInputService : Service() {
     }
 
     private fun action(label: Int, action: String): Notification.Action = Notification.Action.Builder(
-        null, getString(label),
+        null, localized(label),
         PendingIntent.getService(
             this, action.hashCode(), Intent(this, BtInputService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE,
         ),
@@ -49,12 +49,12 @@ class BtInputService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.bt_input_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.bt_input_channel), NotificationManager.IMPORTANCE_LOW),
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.bt_input_title, name.orEmpty()))
-            .setContentText(getString(R.string.bt_input_text))
+            .setContentTitle(localized(R.string.bt_input_title, name.orEmpty()))
+            .setContentText(localized(R.string.bt_input_text))
             .setContentIntent(
                 PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
             )

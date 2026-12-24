@@ -37,7 +37,7 @@ String automationDays(RcLocalizations l10n, List<int> days) {
   if (days.length == 5 && days.every((d) => d <= 5)) {
     return l10n.automationWeekdays;
   }
-  return days.map(weekdayName).join(', ');
+  return days.map((d) => weekdayName(l10n, d)).join(', ');
 }
 
 String automationActionText(RcLocalizations l10n, AutomationAction a) =>
@@ -367,7 +367,7 @@ class _HistoryDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final history = ref.watch(automationHistoryProvider(deviceId));
-    final time = DateFormat('d MMM HH:mm', 'tr');
+    final time = DateFormat('d MMM HH:mm', l10n.localeName);
     return AlertDialog(
       title: Text(l10n.automationHistory),
       contentPadding: const EdgeInsets.symmetric(vertical: 16),

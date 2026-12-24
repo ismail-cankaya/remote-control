@@ -13,6 +13,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/screenhelper"
 )
 
@@ -153,25 +154,25 @@ func (n indicatorNote) active() bool { return n.screen || n.audio || n.call }
 
 func (n indicatorNote) callText() string {
 	mic, cam := slices.Contains(n.callMedia, "pcMic"), slices.Contains(n.callMedia, "pcCam")
-	first := "Görüşme sürüyor"
+	first := lang.T("Görüşme sürüyor", "Call in progress")
 	switch {
 	case mic && cam:
-		first = "Kamera ve mikrofon açık"
+		first = lang.T("Kamera ve mikrofon açık", "Camera and microphone are on")
 	case cam:
-		first = "Kamera açık"
+		first = lang.T("Kamera açık", "Camera is on")
 	case mic:
-		first = "Mikrofon açık"
+		first = lang.T("Mikrofon açık", "Microphone is on")
 	}
 	parts := []string{first}
 	if n.screen {
-		p := "ekranınız izleniyor"
+		p := lang.T("ekranınız izleniyor", "your screen is being viewed")
 		if n.screenViewer != "" && n.screenViewer != n.callName {
 			p += " (" + n.screenViewer + ")"
 		}
 		parts = append(parts, p)
 	}
 	if n.audio {
-		parts = append(parts, "ses dinleniyor")
+		parts = append(parts, lang.T("ses dinleniyor", "sound is being heard"))
 	}
 	s := "● " + strings.Join(parts, ", ")
 	if n.callName != "" {
@@ -191,13 +192,13 @@ func (n indicatorNote) text() string {
 	case n.call:
 		return n.callText()
 	case n.screen && n.audio && n.screenViewer == n.audioViewer:
-		return with("● Ekranınız izleniyor, ses dinleniyor", n.screenViewer)
+		return with(lang.T("● Ekranınız izleniyor, ses dinleniyor", "● Your screen is being viewed, sound is being heard"), n.screenViewer)
 	case n.screen && n.audio:
-		return "● Ekranınız uzaktan izleniyor, ses dinleniyor"
+		return lang.T("● Ekranınız uzaktan izleniyor, ses dinleniyor", "● Your screen is being viewed remotely, sound is being heard")
 	case n.audio:
-		return with("● Bilgisayarın sesi dinleniyor", n.audioViewer)
+		return with(lang.T("● Bilgisayarın sesi dinleniyor", "● The computer's sound is being heard"), n.audioViewer)
 	}
-	return with("● Ekranınız uzaktan izleniyor", n.screenViewer)
+	return with(lang.T("● Ekranınız uzaktan izleniyor", "● Your screen is being viewed remotely"), n.screenViewer)
 }
 
 func indWndProc(hwnd, m, wp, lp uintptr) uintptr {
@@ -210,7 +211,7 @@ func indWndProc(hwnd, m, wp, lp uintptr) uintptr {
 		ind.mu.Lock()
 		text, font, brush := ind.text, ind.font, ind.brush
 		if hwnd == ind.end {
-			text, brush = "Bitir", ind.red
+			text, brush = lang.T("Bitir", "End"), ind.red
 		}
 		ind.mu.Unlock()
 		procFillRect.Call(hdc, uintptr(unsafe.Pointer(&rc)), brush)
@@ -390,7 +391,7 @@ func layoutIndicator(hwnd uintptr) {
 	case !call && end != 0:
 		procDestroyWindow.Call(end)
 	case call && end == 0:
-		title, _ := windows.UTF16PtrFromString("Görüşmeyi bitir")
+		title, _ := windows.UTF16PtrFromString(lang.T("Görüşmeyi bitir", "End call"))
 		end, _, _ = procCreateWindowExW.Call(wsExTopmost|wsExToolWindow|wsExNoActivate|wsExLayered,
 			uintptr(unsafe.Pointer(indClass)), uintptr(unsafe.Pointer(title)), wsPopup,
 			uintptr(x+w), 0, uintptr(button), uintptr(h), 0, 0, 0, 0)
@@ -421,7 +422,7 @@ func runIndicator(ready chan<- error) {
 	face, _ := windows.UTF16PtrFromString("Segoe UI")
 	height := -scale(15)
 	font, _, _ := procCreateFontW.Call(uintptr(height), 0, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(face)))
-	title, _ := windows.UTF16PtrFromString("Ekran paylaşımı")
+	title, _ := windows.UTF16PtrFromString(lang.T("Ekran paylaşımı", "Screen sharing"))
 	hwnd, _, err := procCreateWindowExW.Call(
 		wsExTopmost|wsExToolWindow|wsExNoActivate|wsExLayered|wsExTransparent,
 		uintptr(unsafe.Pointer(indClass)), uintptr(unsafe.Pointer(title)), wsPopup,

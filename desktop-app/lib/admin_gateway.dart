@@ -41,6 +41,9 @@ class RcAdminGateway
   @override
   Future<AgentSettings> setStrictMode(bool on) => _c.setStrictMode(on);
   @override
+  Future<AgentSettings> setLanguage(String language) =>
+      _c.setLanguage(language);
+  @override
   Future<PairingOffer> startPairing() => _c.startPairing();
   @override
   Future<void> cancelPairing() => _c.cancelPairing();

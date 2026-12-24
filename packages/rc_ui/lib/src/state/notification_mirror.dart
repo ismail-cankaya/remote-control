@@ -2,12 +2,11 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart'
-    show AppLifecycleState, Locale, WidgetsBinding, immutable;
+    show AppLifecycleState, WidgetsBinding, immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../screens/error_text.dart' show describeActionError;
-import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import 'agent_session.dart';
@@ -393,8 +392,9 @@ class NotificationMirror extends Notifier<void> {
     });
     ref.listen(mirroredDevicesProvider, (_, now) => _sync(tray, now));
     ref.listen(backgroundDevicesProvider, (_, _) => _syncNow(tray));
-    ref.listen(balanceProvider(null), (_, now) {
-      final line = balanceTrayLine(now.value);
+    void status() {
+      final now = ref.read(balanceProvider(null));
+      final line = balanceTrayLine(ref.read(l10nProvider), now.value);
       final rule = balanceTrayRule(now.value);
       final canAsk = rule != null && balanceCanAsk(rule);
       final child = switch (balanceTrayChild(now.value)?.child) {
@@ -412,7 +412,10 @@ class NotificationMirror extends Notifier<void> {
         );
       }
       _syncNow(tray);
-    });
+    }
+
+    ref.listen(balanceProvider(null), (_, _) => status());
+    ref.listen(l10nProvider, (_, _) => status());
     // Eşleşme kayıtları okunmadan "kapalı" denmez: gizli açılan pencere görünüp kaybolmasın.
     ref.listen(pairedAgentsProvider, (_, _) => _syncNow(tray));
     scheduleMicrotask(() {
@@ -422,7 +425,7 @@ class NotificationMirror extends Notifier<void> {
 
   /// Menüdeki "Ek süre iste".
   Future<void> _ask(DesktopTray tray) async {
-    final l10n = lookupRcLocalizations(const Locale('tr'));
+    final l10n = ref.read(l10nProvider);
     final rule = balanceTrayRule(ref.read(balanceProvider(null)).value);
     if (rule == null) return;
     var title = l10n.balanceAskSent, body = l10n.balanceAskSentHint;
@@ -444,7 +447,7 @@ class NotificationMirror extends Notifier<void> {
     final accounts = ref.read(balanceProvider(null)).value;
     final account = balanceTrayChild(accounts);
     if (account == null || balanceTrayOpens(accounts)) return;
-    final l10n = lookupRcLocalizations(const Locale('tr'));
+    final l10n = ref.read(l10nProvider);
     var title = l10n.balanceChildStarted, body = l10n.balanceChildStartedHint;
     try {
       await ref
@@ -525,7 +528,7 @@ class NotificationAlerts {
     _timer = Timer(kAlertGap, _flush);
     final tray = _ref.read(desktopTrayProvider);
     if (tray == null) return;
-    final l10n = lookupRcLocalizations(const Locale('tr'));
+    final l10n = _ref.read(l10nProvider);
     final hide = _ref.read(appPrefsProvider).hideNotificationContent;
     final deviceId = all.last.key.$1;
     final device = _ref.read(pairedAgentProvider(deviceId))?.displayName ?? '';

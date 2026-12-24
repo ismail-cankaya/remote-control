@@ -16,6 +16,7 @@ import io.rcontrol.agent.camera.CameraManager
 import io.rcontrol.agent.camera.CameraPhase
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.agent.AgentService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,7 @@ class CameraService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val request = pending.also { pending = null }
         try {
-            startForeground(NOTIFICATION_ID, notification(getString(R.string.camera_starting)), ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+            startForeground(NOTIFICATION_ID, notification(localized(R.string.camera_starting)), ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
         } catch (e: RuntimeException) { // izin yok ya da uygulama görünür değil
             Log.w(TAG, "ön plana geçilemedi (${e.javaClass.simpleName})")
             stopSelf()
@@ -71,7 +72,7 @@ class CameraService : Service() {
                     CameraPhase.READY -> R.string.camera_ready
                     CameraPhase.STREAMING -> R.string.camera_live
                 }
-                getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(getString(text, r.name)))
+                getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(localized(text, r.name)))
             }
         }
     }
@@ -87,7 +88,7 @@ class CameraService : Service() {
 
     private fun notification(title: String): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.camera_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.camera_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
@@ -100,7 +101,7 @@ class CameraService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
-            .addAction(Notification.Action.Builder(null, getString(R.string.agent_stop), stop).build())
+            .addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
             .build()
     }
 

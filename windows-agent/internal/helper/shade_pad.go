@@ -6,6 +6,8 @@ import (
 	"sync"
 	"time"
 	"unicode/utf16"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 const (
@@ -75,14 +77,14 @@ func (p *shadePad) view(now time.Time) padView {
 	v := padView{typed: len(p.typed), choose: p.state == "choose", locked: p.state == "wait", busy: p.busy}
 	switch p.state {
 	case "wrong":
-		v.hint = fmt.Sprintf("Şifre yanlış. %d deneme kaldı.", p.left)
+		v.hint = fmt.Sprintf(lang.T("Şifre yanlış. %d deneme kaldı.", "Wrong password. %d attempts left."), p.left)
 	case "wait":
 		s := int(p.until.Sub(now)/time.Second) + 1
-		v.hint = fmt.Sprintf("Çok fazla yanlış deneme. %d:%02d sonra yeniden denenebilir.", s/60, s%60)
+		v.hint = fmt.Sprintf(lang.T("Çok fazla yanlış deneme. %d:%02d sonra yeniden denenebilir.", "Too many wrong attempts. Try again in %d:%02d."), s/60, s%60)
 	case "blank":
-		v.hint = "Bu Windows hesabının şifresi yok. Süreyi telefondan açın."
+		v.hint = lang.T("Bu Windows hesabının şifresi yok. Süreyi telefondan açın.", "This Windows account has no password. Give time from the phone.")
 	case "error":
-		v.hint = "Şifre denetlenemedi. Yeniden deneyin ya da süreyi telefondan açın."
+		v.hint = lang.T("Şifre denetlenemedi. Yeniden deneyin ya da süreyi telefondan açın.", "Couldn't check the password. Try again or give time from the phone.")
 	}
 	return v
 }

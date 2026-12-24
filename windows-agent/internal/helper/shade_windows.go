@@ -16,6 +16,7 @@ import (
 
 	"golang.org/x/sys/windows"
 
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/shellcom"
 	"remotecontrol/windows-agent/internal/winlist"
@@ -406,31 +407,31 @@ func (s *WindowsShade) buttons(v ShadeView, p padView) (b []int) {
 func (s *WindowsShade) label(b int, v ShadeView) string {
 	switch b {
 	case shadeMinimize:
-		return "Uygulamayı küçült"
+		return lang.T("Uygulamayı küçült", "Minimize the app")
 	case shadeAsk:
 		if v.Blocked {
-			return "İzin iste"
+			return lang.T("İzin iste", "Ask for permission")
 		}
-		return "Ek süre iste"
+		return lang.T("Ek süre iste", "Ask for more time")
 	case shadeSwitch:
-		return "Hesap değiştir"
+		return lang.T("Hesap değiştir", "Switch account")
 	case shadeOpen:
-		return "Aç"
+		return lang.T("Aç", "Open")
 	case shadeHalfHour:
-		return "30 dakika"
+		return lang.T("30 dakika", "30 minutes")
 	case shadeHour:
-		return "1 saat"
+		return lang.T("1 saat", "1 hour")
 	case shadeFree:
-		return "Bugün serbest"
+		return lang.T("Bugün serbest", "Free today")
 	case shadeParent:
-		return "Ben kullanıyorum"
+		return lang.T("Ben kullanıyorum", "I'm using it")
 	case shadeBackOut:
-		return "Vazgeç"
+		return lang.T("Vazgeç", "Cancel")
 	}
 	if !s.asked.IsZero() {
-		return "Kapatmak için yeniden tıklayın"
+		return lang.T("Kapatmak için yeniden tıklayın", "Click again to shut down")
 	}
-	return "Bilgisayarı kapat"
+	return lang.T("Bilgisayarı kapat", "Shut down the computer")
 }
 
 // draw yazıyı ve düğmeleri her monitörün ortasına çizer; origin pencerenin sol üstüdür.
@@ -439,7 +440,7 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 	p := s.pad.view(time.Now())
 	title, body := v.title(), v.body()
 	if p.choose {
-		title, body = "Ne kadar açılsın?", "“Ben kullanıyorum” süreyi saymaz; ekran kilitlenince, bilgisayar uyuyunca ya da yarım saat dokunulmayınca biter."
+		title, body = lang.T("Ne kadar açılsın?", "How long should it stay open?"), lang.T("“Ben kullanıyorum” süreyi saymaz; ekran kilitlenince, bilgisayar uyuyunca ya da yarım saat dokunulmayınca biter.", "“I'm using it” doesn't count time; it ends when the screen locks, the computer sleeps or after half an hour without input.")
 	}
 	brush, _, _ := procCreateSolidBrush.Call(shadeBack)
 	full := rect{0, 0, all.right - all.left, all.bottom - all.top}
@@ -492,7 +493,7 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 			y = r.bottom + scale(12)
 			if hint := p.hint; b == shadeField {
 				if hint == "" && s.focus == i && capsLock() {
-					hint = "Büyük harf kilidi (Caps Lock) açık."
+					hint = lang.T("Büyük harf kilidi (Caps Lock) açık.", "Caps Lock is on.")
 				}
 				if hint != "" {
 					rc = text(hint, 15, 400, shadeWarn, dtCenter|dtWordBreak|dtNoPrefix, rect{x, r.bottom + scale(6), x + w, 0})
@@ -529,9 +530,9 @@ func drawField(hdc uintptr, r rect, p padView, focused bool, scale func(int) int
 	color := uintptr(shadeText)
 	switch {
 	case p.busy:
-		t, color = "Denetleniyor…", shadeMuted
+		t, color = lang.T("Denetleniyor…", "Checking…"), shadeMuted
 	case t == "" && !p.locked:
-		t, color = "Şifreyi yazın", shadeMuted
+		t, color = lang.T("Şifreyi yazın", "Enter the password"), shadeMuted
 		if focused {
 			t = "│ " + t
 		}

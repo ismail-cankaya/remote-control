@@ -7,11 +7,11 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
-	"strings"
 	"time"
 
 	"remotecontrol/windows-agent/internal/apps"
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/protocol"
 )
 
@@ -44,57 +44,68 @@ type balanceNotice struct {
 	Hours  bool   `json:"hours"` // kullanım saati uyarısı
 }
 
-var noticeActions = map[string]struct{ now, later string }{
-	"lock":  {"ekran kilitlenir", "ekran kilitlenecek"},
-	"dim":   {"ekran karartılır", "ekran karartılacak"},
-	"sleep": {"bilgisayar uyur", "bilgisayar uyuyacak"},
+type noticeAction struct{ now, later string }
+
+func noticeActionOf(a string) (noticeAction, bool) {
+	switch a {
+	case "lock":
+		return noticeAction{lang.T("ekran kilitlenir", "the screen locks"), lang.T("ekran kilitlenecek", "the screen will lock")}, true
+	case "dim":
+		return noticeAction{lang.T("ekran karartılır", "the screen goes black"), lang.T("ekran karartılacak", "the screen will go black")}, true
+	case "sleep":
+		return noticeAction{lang.T("bilgisayar uyur", "the computer goes to sleep"), lang.T("bilgisayar uyuyacak", "the computer will go to sleep")}, true
+	}
+	return noticeAction{}, false
 }
 
 // text uyarının metni ve görünme süresidir.
 func (n balanceNotice) text() (title, body string, show time.Duration) {
-	subject := "bilgisayar"
+	subject := lang.T("bilgisayar", "computer")
 	if n.App != "" {
 		subject = "“" + cleanApp(n.App) + "”"
 	}
+	minutes := (n.Left + 59) / 60
+	action, acts := noticeActionOf(n.Action)
 	switch n.Kind {
 	case "granted":
-		return "Ek süre verildi", fmt.Sprintf("Bugün için %d dakika eklendi", (n.Left+59)/60) + forApp(n.App) + ".", 20 * time.Second
+		return lang.T("Ek süre verildi", "More time given"), fmt.Sprintf(lang.T("Bugün için %d dakika eklendi", "%d minutes added for today"), minutes) + forApp(n.App) + ".", 20 * time.Second
 	case "denied":
-		return "Ek süre verilmedi", "İsteğiniz reddedildi" + forApp(n.App) + ".", 20 * time.Second
+		return lang.T("Ek süre verilmedi", "No more time given"), lang.T("İsteğiniz reddedildi", "Your request was declined") + forApp(n.App) + ".", 20 * time.Second
 	case "eyes":
-		return "Gözlerinizi dinlendirin", "20 dakikadır ekrana bakıyorsunuz. 20 saniye boyunca uzak bir noktaya bakın.", 20 * time.Second
+		return lang.T("Gözlerinizi dinlendirin", "Rest your eyes"),
+			lang.T("20 dakikadır ekrana bakıyorsunuz. 20 saniye boyunca uzak bir noktaya bakın.", "You have been looking at the screen for 20 minutes. Look at something far away for 20 seconds."), 20 * time.Second
 	case "break":
-		return "Mola zamanı", fmt.Sprintf("Uzun süredir ekran başındasınız. %d dakika ara verin.", (n.Left+59)/60), 30 * time.Second
+		return lang.T("Mola zamanı", "Time for a break"), fmt.Sprintf(lang.T("Uzun süredir ekran başındasınız. %d dakika ara verin.", "You have been at the screen for a long time. Take a break for %d min."), minutes), 30 * time.Second
 	case "breakSoon":
-		return "Mola yaklaşıyor", fmt.Sprintf("%d saniye sonra ekran %d dakikalığına kararır; işinizi kaydedin.", n.In, (n.Left+59)/60), 30 * time.Second
+		return lang.T("Mola yaklaşıyor", "Break coming up"), fmt.Sprintf(lang.T("%d saniye sonra ekran %d dakikalığına kararır; işinizi kaydedin.", "In %d seconds the screen goes black for %d min; save your work."), n.In, minutes), 30 * time.Second
 	case "soon":
-		left := fmt.Sprintf("%d dakika", (n.Left+59)/60)
+		left := fmt.Sprintf(lang.T("%d dakika", "%d min"), minutes)
 		if n.Left <= 60 {
-			left = "1 dakikadan az"
+			left = lang.T("1 dakikadan az", "Less than 1 minute")
 		}
-		body = "Bugünkü " + subject + " sürenizin bitmesine " + left + " kaldı."
+		body = fmt.Sprintf(lang.T("Bugünkü %[1]s sürenizin bitmesine %[2]s kaldı.", "%[2]s left of today's %[1]s time."), subject, left)
 		if n.Hours {
-			body = "Kullanım saatinizin bitmesine " + left + " kaldı."
+			body = fmt.Sprintf(lang.T("Kullanım saatinizin bitmesine %s kaldı.", "%s left until your allowed hours end."), left)
 		}
-		if what, ok := noticeActions[n.Action]; ok {
-			body += " Süre dolunca " + what.now + "; işinizi kaydedin."
+		if acts {
+			over := lang.T("Süre dolunca", "When time is up,")
 			if n.App != "" {
-				body = strings.Replace(body, "Süre dolunca", "Süre dolunca bu uygulama öndeyken", 1)
+				over = lang.T("Süre dolunca bu uygulama öndeyken", "When time is up and this app is in front,")
 			}
+			body += " " + over + " " + action.now + lang.T("; işinizi kaydedin.", "; save your work.")
 		}
-		return "Süre azalıyor", body, 20 * time.Second
+		return lang.T("Süre azalıyor", "Time is running out"), body, 20 * time.Second
 	}
-	title, body = "Süre doldu", "Bugünkü "+subject+" süreniz doldu."
+	title, body = lang.T("Süre doldu", "Time is up"), fmt.Sprintf(lang.T("Bugünkü %s süreniz doldu.", "Today's %s time is up."), subject)
 	if n.Hours {
-		title, body = "Kullanım saati doldu", "Bilgisayar şu an kullanım saatleri dışında."
+		title, body = lang.T("Kullanım saati doldu", "Allowed hours are over"), lang.T("Bilgisayar şu an kullanım saatleri dışında.", "It is outside the computer's allowed hours.")
 	}
 	if n.In > 0 {
+		f := lang.T(" %d saniye sonra %s; işinizi kaydedin.", " In %d seconds %s; save your work.")
 		if n.App != "" {
-			body += fmt.Sprintf(" Uygulamayı kapatın; açık kalırsa %d saniye sonra %s.", n.In, noticeActions[n.Action].later)
-		} else {
-			body += fmt.Sprintf(" %d saniye sonra %s; işinizi kaydedin.", n.In, noticeActions[n.Action].later)
+			f = lang.T(" Uygulamayı kapatın; açık kalırsa %d saniye sonra %s.", " Close the app; if it stays open, in %d seconds %s.")
 		}
-		return title, body, time.Duration(n.In) * time.Second
+		return title, body + fmt.Sprintf(f, n.In, action.later), time.Duration(n.In) * time.Second
 	}
 	return title, body, 30 * time.Second
 }

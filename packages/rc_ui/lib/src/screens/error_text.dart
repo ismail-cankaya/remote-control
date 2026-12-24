@@ -2,7 +2,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 
-/// İstemci hatasının Türkçe açıklaması: ne oldu + ne yapılmalı. Ham `toString()`
+/// İstemci hatasının açıklaması: ne oldu + ne yapılmalı. Ham `toString()`
 /// arayüze çıkmaz. [RcClientException] mühürlü olduğundan yeni bir hata türü
 /// eklenince bu eşleme derlenmez (kapsamlı `switch`).
 ///
@@ -38,10 +38,12 @@ const _userFacingCodes = {
 };
 
 /// Panel eylemi hatası: ajanın kullanıcıya yönelik Türkçe açıklaması varsa o,
-/// yoksa [describeError].
+/// yoksa [describeError]. Ajan yalnız Türkçe yazar; başka dilde hep kendi metnimiz.
 String describeActionError(RcLocalizations l10n, Object e) => switch (e) {
   RcRemoteException(:final code, :final message)
-      when message.isNotEmpty && _userFacingCodes.contains(code) =>
+      when l10n.localeName == 'tr' &&
+          message.isNotEmpty &&
+          _userFacingCodes.contains(code) =>
     message,
   _ => describeError(l10n, e),
 };

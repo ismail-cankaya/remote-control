@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"remotecontrol/windows-agent/internal/authz"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/store"
 )
@@ -100,6 +101,17 @@ func TestLocalChangesNeedAdminMode(t *testing.T) {
 		t.Fatalf("7 dakika: %s", got)
 	}
 	resultOf(t, other.call("admin.settings.get", map[string]any{})) // okuma serbest
+	// Dil hiçbir izni değiştirmez: Yönetici Modu istemez, uzaktan değişmez (ADR-0093).
+	t.Cleanup(func() { lang.Set(lang.Turkish) })
+	if r := resultOf(t, other.call("admin.language.set", map[string]any{"language": "en"})); r["language"] != "en" || lang.Code() != "en" {
+		t.Fatalf("dil = %v", r)
+	}
+	if got := errorOf(t, other.call("admin.language.set", map[string]any{"language": "de"})).Code; got != protocol.CodeInvalidParams {
+		t.Fatalf("bilinmeyen dil: %s", got)
+	}
+	if _, ok := remotePolicy["admin.language.set"]; ok {
+		t.Fatal("dil uzaktan değişebiliyor")
+	}
 }
 
 func TestRemoteElevationLifecycle(t *testing.T) {

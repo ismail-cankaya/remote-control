@@ -18,6 +18,7 @@ import 'mobile_data.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart' show foldForSearch;
 import 'transfers_sheet.dart';
+import 'root_label.dart';
 
 /// Klasörler önce; sonra [sort] ölçütü (boyut ve tarih büyükten küçüğe),
 /// eşitlikte ad (Türkçe büyük/küçük harf duyarsız).
@@ -432,7 +433,7 @@ class _FilesTabState extends ConsumerState<FilesTab> {
                 FsRootKind.pictures => Icons.photo_library_outlined,
                 FsRootKind.other => Icons.folder_outlined,
               }),
-              title: Text(r.label),
+              title: Text(rootLabel(l10n, r)),
               subtitle: Text(
                 r.totalBytes != null && r.freeBytes != null
                     ? l10n.filesDriveSpace(

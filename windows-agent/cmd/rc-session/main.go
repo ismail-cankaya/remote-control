@@ -20,6 +20,7 @@ import (
 	"remotecontrol/windows-agent/internal/clipboard"
 	"remotecontrol/windows-agent/internal/helper"
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/logging"
 	"remotecontrol/windows-agent/internal/screen/input"
 	"remotecontrol/windows-agent/internal/screenhelper"
@@ -32,7 +33,9 @@ func main() {
 	screen := flag.Bool("screen", false, "ekran yardımcısı kipi (SYSTEM belirteciyle, servis başlatır)")
 	shade := flag.Bool("shade", false, "karartma kipi (SYSTEM belirteciyle, servis başlatır)")
 	media := flag.String("media", "", "ekran yardımcısı medya borusu adı")
+	language := flag.String("lang", lang.Turkish, "gösterilen yazıların dili (tr, en)")
 	flag.Parse()
+	lang.Set(*language)
 
 	if *showVersion {
 		fmt.Println("rc-session " + version.Version)
@@ -90,7 +93,7 @@ func run(pipe string) int {
 
 	log.Info("rc-session başladı", "version", version.Version, "session", sessionID, "user", userName)
 	installed := helper.NewWindowsApps(log)
-	h := helper.WithApps(installed, log, helper.Handler(ops, sessionID, userName))
+	h := helper.WithApps(installed, log, helper.WithLanguage(helper.Handler(ops, sessionID, userName)))
 	changes := clipboard.NewChanges()
 	go func() {
 		if err := clipboard.Watch(ctx, changes); err != nil && ctx.Err() == nil {

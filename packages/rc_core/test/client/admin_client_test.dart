@@ -48,6 +48,10 @@ void main() {
             'port': 47800,
             'appVersion': '0.9.0',
           },
+          'admin.language.set' => {
+            'elevationMethod': 'password',
+            'language': m.params['language'],
+          },
           _ => <String, Object?>{},
         };
         serverWs.add(encodeMessage(RcResponse(m.id, result)));
@@ -133,6 +137,14 @@ void main() {
     expect(s.allowClipboard, isTrue);
     expect((await a.setAllowClipboard(false)).allowClipboard, isFalse);
     expect(calls.last, 'admin.settings.set {allowClipboard: false}');
+    await a.close();
+  });
+
+  test('ayarlar: dil Yönetici Modu istemeyen kendi metoduyla gider', () async {
+    final a = await AdminClient.connect(port: server.port, token: 'dogru');
+    expect((await a.settings()).language, isNull); // 5.12 öncesi ajan
+    expect((await a.setLanguage('en')).language, 'en');
+    expect(calls.last, 'admin.language.set {language: en}');
     await a.close();
   });
 

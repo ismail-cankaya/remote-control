@@ -12,6 +12,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 var (
@@ -181,9 +183,13 @@ func drainPackets(capture *comObj, emit func([]byte)) error {
 // ConfirmAudio, PC ekranında dinleme izni sorar; varsayılan düğme Hayır.
 func (o *WindowsOps) ConfirmAudio(viewer string, timeout time.Duration) (bool, bool, error) {
 	if viewer == "" {
-		viewer = "Bağlı kumanda"
+		viewer = lang.T("Bağlı kumanda", "A connected controller")
 	}
-	return askYesNo("Remote Control — bilgisayarın sesi", viewer+" bu bilgisayarda çalan sesi dinlemek istiyor.\n\n"+
-		"İzin verirseniz bilgisayarda çalan her şey (müzik, görüşme, bildirim sesleri) o cihazda duyulur. "+
-		"Mikrofon dinlenmez.\n\nİzin veriyor musunuz?", timeout)
+	return askYesNo(lang.T("Remote Control — bilgisayarın sesi", "Remote Control — computer sound"), viewer+lang.T(
+		" bu bilgisayarda çalan sesi dinlemek istiyor.\n\n"+
+			"İzin verirseniz bilgisayarda çalan her şey (müzik, görüşme, bildirim sesleri) o cihazda duyulur. "+
+			"Mikrofon dinlenmez.\n\nİzin veriyor musunuz?",
+		" wants to listen to the sound playing on this computer.\n\n"+
+			"If you allow it, everything playing on the computer (music, calls, notification sounds) is heard on that device. "+
+			"The microphone isn't listened to.\n\nDo you allow it?"), timeout)
 }

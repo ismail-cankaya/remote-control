@@ -248,7 +248,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 
 | Bölüm | Neler var |
 |---|---|
-| Görünüm | Sistem, Aydınlık ya da Karanlık mod; beş tema: Klasik, Grafit, Gece, Orman, Kehribar |
+| Görünüm | Dil: Türkçe ya da English (telefonun ve Windows'un dilinden bağımsız, her cihazda ayrı; Windows'ta karartma ve onay pencereleri de bu dili kullanır); Sistem, Aydınlık ya da Karanlık mod; beş tema: Klasik, Grafit, Gece, Orman, Kehribar |
 | Uygulama | Bu kumandanın adı, açılış sayfası, dosya sıralaması; PC'de indirme klasörü |
 | Bağlantı | Otomatik yeniden bağlanma, ağda cihaz arama, bu cihazın adresi ve portu; telefonda mobil veri uyarısı |
 | Ekran ve kontrol | Varsayılan kalite, telefonda dokunma şekli ve kısayol tuşları, tam ekran başlatma, yayın bilgisi |

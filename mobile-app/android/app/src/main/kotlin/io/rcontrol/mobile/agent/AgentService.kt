@@ -20,6 +20,7 @@ import io.rcontrol.mobile.screen.GestureExecutor
 import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -170,7 +171,7 @@ class AgentService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(
-                NotificationChannel(CHANNEL, getString(R.string.agent_channel_name), NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, localized(R.string.agent_channel_name), NotificationManager.IMPORTANCE_LOW),
             )
         }
         val open = PendingIntent.getActivity(
@@ -182,20 +183,20 @@ class AgentService : Service() {
             Intent(this, AgentService::class.java).setAction(if (note == null) ACTION_STOP else ACTION_STOP_SCREEN),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val agentLine = getString(R.string.agent_notification_title, connections)
+        val agentLine = localized(R.string.agent_notification_title, connections)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
             .setContentTitle(
                 when (note) {
                     null -> agentLine
-                    is ScreenNote.Sharing -> getString(R.string.screen_sharing_title, note.viewer)
-                    ScreenNote.Standby -> getString(R.string.screen_standby_title)
+                    is ScreenNote.Sharing -> localized(R.string.screen_sharing_title, note.viewer)
+                    ScreenNote.Standby -> localized(R.string.screen_standby_title)
                 },
             )
             .apply { if (note != null) setContentText(agentLine) }
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.agent_stop), stop).build())
+            .addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
             .build()
     }
 

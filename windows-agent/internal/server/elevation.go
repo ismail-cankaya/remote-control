@@ -54,7 +54,7 @@ var remotePolicy = authz.Policy{}.
 var localPolicy = authz.Policy{}.
 	Add(authz.Paired, elevationMethods...).
 	Add(authz.Paired, supportLocal...).
-	Add(authz.Paired, "admin.pairing.cancel", "admin.pairing.decide", "admin.settings.get", "admin.devices.list",
+	Add(authz.Paired, "admin.pairing.cancel", "admin.pairing.decide", "admin.settings.get", "admin.language.set", "admin.devices.list",
 		"admin.power.cancel", "admin.automations.list", "admin.automations.history").
 	Add(authz.Admin, "admin.pairing.start", "admin.settings.set", "admin.devices.revoke",
 		"admin.automations.save", "admin.automations.remove")

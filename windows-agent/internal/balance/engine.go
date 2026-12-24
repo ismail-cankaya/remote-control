@@ -119,7 +119,9 @@ type Shade struct {
 	Homework bool `json:"homework"`
 	// Break: zorunlu mola; Until biteceği saat.
 	Break bool `json:"break"`
-	rule  int64
+	// Lang: yazıların dili; ekran kararmışken değişirse yazı da değişir (ADR-0093).
+	Lang string `json:"lang"`
+	rule int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).

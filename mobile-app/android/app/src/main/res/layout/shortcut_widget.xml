@@ -37,6 +37,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_shortcut_lock" />
             <TextView
+                android:id="@+id/shortcut_lock_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -59,6 +60,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_shortcut_mute" />
             <TextView
+                android:id="@+id/shortcut_mute_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -81,6 +83,7 @@
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_shortcut_mouse" />
             <TextView
+                android:id="@+id/shortcut_mouse_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"

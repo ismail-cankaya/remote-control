@@ -7,6 +7,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 var procMessageBoxTimeoutW = modUser32.NewProc("MessageBoxTimeoutW")
@@ -27,11 +29,15 @@ const (
 func (o *WindowsOps) ConfirmElevation(viewer string, timeout time.Duration) (bool, bool, error) {
 	who := viewer
 	if who == "" {
-		who = "Bağlı kumanda"
+		who = lang.T("Bağlı kumanda", "A connected controller")
 	}
-	return askYesNo("Remote Control — yönetici kontrolü", who+" bu bilgisayarda yönetici kontrolü istiyor.\n\n"+
-		"İzin verirseniz bu yayın boyunca UAC sorularını ve yönetici olarak çalışan pencereleri görebilir ve kullanabilir.\n\n"+
-		"İzin veriyor musunuz?", timeout)
+	return askYesNo(lang.T("Remote Control — yönetici kontrolü", "Remote Control — administrator control"), who+lang.T(
+		" bu bilgisayarda yönetici kontrolü istiyor.\n\n"+
+			"İzin verirseniz bu yayın boyunca UAC sorularını ve yönetici olarak çalışan pencereleri görebilir ve kullanabilir.\n\n"+
+			"İzin veriyor musunuz?",
+		" is asking for administrator control of this computer.\n\n"+
+			"If you allow it, it can see and use UAC prompts and windows running as administrator during this stream.\n\n"+
+			"Do you allow it?"), timeout)
 }
 
 // askYesNo en üstte, süreli bir "Evet / Hayır" sorusu gösterir; varsayılan düğme Hayır.

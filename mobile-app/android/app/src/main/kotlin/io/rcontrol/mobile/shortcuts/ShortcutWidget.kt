@@ -8,6 +8,7 @@ import android.text.format.DateFormat
 import android.widget.RemoteViews
 import io.rcontrol.agent.quick.QuickAction
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 
 /** Ana ekran aracı: kilitle, sesi aç/kapat, fare (ADR-0058). */
 class ShortcutWidget : AppWidgetProvider() {
@@ -27,9 +28,12 @@ class ShortcutWidget : AppWidgetProvider() {
             val last = HomeShortcuts.status?.let { s ->
                 listOfNotNull(s.text, s.at?.let { DateFormat.getTimeFormat(ctx).format(it) }).joinToString(" ")
             }
-            val title = if (target == null) ctx.getString(R.string.shortcut_choose) else listOfNotNull(target.name, last).joinToString(" · ")
+            val title = if (target == null) ctx.localized(R.string.shortcut_choose) else listOfNotNull(target.name, last).joinToString(" · ")
             return RemoteViews(ctx.packageName, R.layout.shortcut_widget).apply {
                 setTextViewText(R.id.shortcut_title, title)
+                setTextViewText(R.id.shortcut_lock_text, ctx.localized(R.string.shortcut_lock))
+                setTextViewText(R.id.shortcut_mute_text, ctx.localized(R.string.shortcut_mute))
+                setTextViewText(R.id.shortcut_mouse_text, ctx.localized(R.string.shortcut_mouse))
                 val choose = HomeShortcuts.open(ctx, HomeShortcuts.OPEN_SETTINGS)
                 setOnClickPendingIntent(R.id.shortcut_title, choose)
                 setOnClickPendingIntent(

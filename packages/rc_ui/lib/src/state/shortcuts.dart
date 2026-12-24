@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../l10n/rc_localizations.dart';
+
 /// Kısayol panelinin hazır eylemleri.
 enum ShortcutAction {
   playPause,
@@ -187,11 +189,11 @@ final comboKeys = <String>[
 ];
 
 /// Tuş kodunun etiketi (`KeyC` → `C`).
-String keyLabel(String code) =>
+String keyLabel(RcLocalizations l10n, String code) =>
     comboModifiers[code] ??
     switch (code) {
       'Escape' => 'Esc',
-      'Space' => 'Boşluk',
+      'Space' => l10n.comboSpace,
       'ArrowUp' => '↑',
       'ArrowDown' => '↓',
       'ArrowLeft' => '←',
@@ -201,4 +203,5 @@ String keyLabel(String code) =>
       _ => code,
     };
 
-String comboLabel(List<String> keys) => keys.map(keyLabel).join(' + ');
+String comboLabel(RcLocalizations l10n, List<String> keys) =>
+    keys.map((k) => keyLabel(l10n, k)).join(' + ');

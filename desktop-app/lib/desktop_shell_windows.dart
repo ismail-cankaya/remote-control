@@ -6,7 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 /// `windows/runner/flutter_window.cpp` ile konuşan [DesktopShell].
-class WindowsDesktopShell implements DesktopShell, GuardInstaller, GuardRemover {
+class WindowsDesktopShell
+    implements DesktopShell, GuardInstaller, GuardRemover {
   WindowsDesktopShell() {
     _channel.setMethodCallHandler(_onCall);
   }

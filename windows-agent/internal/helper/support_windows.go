@@ -12,6 +12,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 var (
@@ -19,7 +21,6 @@ var (
 )
 
 const (
-	callTitle = "Remote Control — görüşme isteği"
 	idNo      = 7
 	wmCommand = 0x0111
 	// callNoticeFor bildirimi süresi, görüşme bittikten sonra simgenin durduğu süredir.
@@ -27,6 +28,9 @@ const (
 	// appWindowClass, masaüstü uygulamasının gizli penceresidir (desktop-app/windows/runner/tray.cpp).
 	appWindowClass = "RemoteControlTray"
 )
+
+// callTitles sorunun başlığıdır; dil soru açıkken değişirse DismissCall iki başlığı da arar.
+var callTitles = [...]string{"Remote Control — görüşme isteği", "Remote Control — call request"}
 
 // WindowsSupport, [SupportOps]'un Windows uygulamasıdır.
 type WindowsSupport struct {
@@ -52,12 +56,11 @@ func (s *WindowsSupport) AskCall(body string, timeout time.Duration) (bool, bool
 		s.asking = false
 		s.mu.Unlock()
 	}()
-	return askYesNo(callTitle, body, timeout)
+	return askYesNo(lang.T(callTitles[0], callTitles[1]), body, timeout)
 }
 
 func (s *WindowsSupport) DismissCall() {
 	class, _ := windows.UTF16PtrFromString("#32770")
-	title, _ := windows.UTF16PtrFromString(callTitle)
 	// Soru açılmak üzere olabilir: kapanana dek kısa süre denenir.
 	for end := time.Now().Add(2 * time.Second); time.Now().Before(end); time.Sleep(50 * time.Millisecond) {
 		s.mu.Lock()
@@ -66,8 +69,11 @@ func (s *WindowsSupport) DismissCall() {
 		if !asking {
 			return
 		}
-		if hwnd, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(title))); hwnd != 0 {
-			procPostMessageW.Call(hwnd, wmCommand, idNo, 0)
+		for _, t := range callTitles {
+			title, _ := windows.UTF16PtrFromString(t)
+			if hwnd, _, _ := procFindWindowW.Call(uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(title))); hwnd != 0 {
+				procPostMessageW.Call(hwnd, wmCommand, idNo, 0)
+			}
 		}
 	}
 }
@@ -82,15 +88,15 @@ func (s *WindowsSupport) CallIndicatorShown() bool { return callShown() }
 func (s *WindowsSupport) CallEndPressed() bool     { return ind.endPressed.Load() }
 
 func (s *WindowsSupport) NotifyCall(name string, started bool) error {
-	text := "Görüşme bitti"
+	text := lang.T("Görüşme bitti", "Call ended")
 	if started {
-		text = "Görüşme başladı. Bitirmek için ekranın üstündeki Bitir düğmesine basın."
+		text = lang.T("Görüşme başladı. Bitirmek için ekranın üstündeki Bitir düğmesine basın.", "Call started. To end it, press the End button at the top of the screen.")
 	}
 	s.mu.Lock()
 	s.notes++
 	n := s.notes
 	s.mu.Unlock()
-	if err := s.Notifier.notify("", name, name+" — görüşme", text); err != nil {
+	if err := s.Notifier.notify("", name, name+lang.T(" — görüşme", " — call"), text); err != nil {
 		return err
 	}
 	if !started {

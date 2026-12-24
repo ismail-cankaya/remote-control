@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
@@ -133,8 +132,7 @@ bool balanceTrayOpens(List<BalanceAccount>? accounts) =>
     (accounts?.where((a) => a.kid).length ?? 0) > 1;
 
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
-String? balanceTrayLine(List<BalanceAccount>? accounts) {
-  final l10n = lookupRcLocalizations(const Locale('tr'));
+String? balanceTrayLine(RcLocalizations l10n, List<BalanceAccount>? accounts) {
   switch (balanceOnScreen(accounts)?.now?.reason) {
     case BalanceReason.parent:
       return l10n.balanceNowParent;

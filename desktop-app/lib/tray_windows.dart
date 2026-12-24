@@ -66,6 +66,10 @@ class WindowsTray implements DesktopTray {
         'child': child,
       });
 
+  /// Menünün dili (`tr`, `en`).
+  Future<void> setLanguage(String language) =>
+      _channel.invokeMethod<void>('setLanguage', {'language': language});
+
   @override
   Stream<void> get childRequests => _children.stream;
 

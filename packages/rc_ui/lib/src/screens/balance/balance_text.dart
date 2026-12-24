@@ -32,9 +32,9 @@ String balanceActionText(RcLocalizations l10n, BalanceAction a) => switch (a) {
 };
 
 /// Bilgisayarın saatiyle bir an: bugünse "21:00", değilse "Çar 09:00". [day] sayılan gün.
-String balanceWhen(DateTime t, String day) => DateFormat(
+String balanceWhen(RcLocalizations l10n, DateTime t, String day) => DateFormat(
   DateFormat('yyyy-MM-dd').format(t) == day ? 'HH:mm' : 'E HH:mm',
-  'tr',
+  l10n.localeName,
 ).format(t);
 
 /// "Hafta içi 09:00–21:00".
@@ -49,8 +49,8 @@ String _hoursState(
 ) => until == null
     ? l10n.balanceNowNone
     : over
-    ? l10n.balanceHoursClosed(balanceWhen(until, day))
-    : l10n.balanceHoursOpen(balanceWhen(until, day));
+    ? l10n.balanceHoursClosed(balanceWhen(l10n, until, day))
+    : l10n.balanceHoursOpen(balanceWhen(l10n, until, day));
 
 /// Ödev saatleri ve şimdiki durum.
 String balanceHomeworkText(
@@ -62,7 +62,7 @@ String balanceHomeworkText(
   if (h.skipped)
     l10n.balanceSkipped
   else if (h.until case final t?)
-    l10n.homeworkOn(balanceWhen(t, day)),
+    l10n.homeworkOn(balanceWhen(l10n, t, day)),
 ].join('\n');
 
 /// Şu an geçerli kural; bilgisayarda uygulananla aynıdır.

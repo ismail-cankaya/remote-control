@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"encoding/json"
 	"path/filepath"
 
@@ -234,6 +235,7 @@ func (f *fakeSettings) SetElevationIdleMinutes(n int) error {
 }
 
 type fakeSettings struct {
+	lang   string
 	idle   int
 	method string
 	hidden bool
@@ -245,7 +247,10 @@ type fakeSettings struct {
 	strict atomic.Bool
 }
 
-func (f *fakeSettings) StrictMode() bool { return f.strict.Load() }
+func (f *fakeSettings) StrictMode() bool           { return f.strict.Load() }
+func (f *fakeSettings) Language() string           { return cmp.Or(f.lang, "tr") }
+func (f *fakeSettings) SetLanguage(l string) error { f.lang = l; return nil }
+
 func (f *fakeSettings) SetStrictMode(v bool) error {
 	f.strict.Store(v)
 	return nil

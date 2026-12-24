@@ -14,6 +14,7 @@
 | 5.9.0 | Telefonda çocuk modu | `feature/5.9.0-phone-child-mode` | 110 | 0090 | 👀 |
 | 5.10.0 | Aramayı bilgisayardan yanıtlama ve reddetme | `feature/5.10.0-answer-calls-from-pc` | 111 | 0091 | 👀 |
 | 5.11.0 | Arka planda Bluetooth klavye ve fare | `feature/5.11.0-background-bluetooth-input` | 112 | 0092 | 👀 |
+| 5.12.0 | İngilizce arayüz | `feature/5.12.0-english-interface` | 113 | 0093 | 👀 |
 
 ## 5.8.0 — Güvenlik ağı uygulamanın parçası
 
@@ -59,3 +60,15 @@
 - [ ] Seçenek açıkken başka uygulamaya geçince ve ekran kapanınca bağlantının sürmesi (Samsung'da belirleyici deneme budur)
 - [ ] Bildirimden **Önceki sayfa**, **Sonraki sayfa**, **Bağlantıyı kes**
 - [ ] Bir saat arkada kalınca bağlantı ve pil; Samsung'un uygulama uyutması
+
+## 5.12.0 — İngilizce arayüz
+
+- [x] **1.** Ayarlar → Görünüm → **Dil**; bütün ekranların İngilizcesi
+- [x] **2.** Android: bildirimler, ana ekran aracı, çocuk ekranı (`values-en`, `AppLanguage.kt`)
+- [x] **3.** Windows: tepsi menüsü ve ajanın pencereleri (`internal/lang`, `admin.language.set`)
+
+### Elle denenecekler
+- [ ] Windows'ta dili değiştirince tepsi menüsü, karartma ekranı, süre uyarısı, görüşme sorusu ve "ekranınız izleniyor" yazısı; bilgisayar yeniden başlayınca da
+- [ ] Telefonda dili değiştirince ana ekran aracı ve sonraki bildirimler; uygulama kapalıyken gelen uyarı
+- [ ] İngilizcede küçük telefonda ve büyük yazı boyutunda taşan metin
+- [ ] C++ tarafının derlenmesi (tepsi) ve `tray_test`: bulutta derlenemedi

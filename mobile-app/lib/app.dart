@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
@@ -12,6 +16,9 @@ import 'qr_scanner_page.dart';
 import 'support_host.dart';
 
 export 'qr_scanner_page.dart' show isPairingQr;
+
+/// Bildirimlerin ve araçların dili (`AppLanguage.kt`).
+const _language = MethodChannel('rc/language');
 
 /// Dokununca açılan dosyalar ve önbelleği (ADR-0045).
 final mobileFileOpener = AndroidFileOpener();
@@ -33,6 +40,14 @@ final mobileOverrides = [
   meteredProvider.overrideWith(
     (ref) => ref.watch(agentChannelProvider).metered,
   ),
+  languageSyncProvider.overrideWith((ref) {
+    final language = ref.watch(appPrefsProvider.select((p) => p.language));
+    unawaited(
+      _language
+          .invokeMethod<void>('set', language.name)
+          .catchError((Object _) {}),
+    );
+  }),
   // Uzaktan kontrol kapalıyken port dinlenmez.
   localPortProvider.overrideWith((ref) async {
     final s = await ref.watch(agentStatusProvider.future);
@@ -40,7 +55,7 @@ final mobileOverrides = [
   }),
 ];
 
-/// Android uygulamasının kökü: tema, Türkçe yerelleştirme, telefon kabuğu.
+/// Android uygulamasının kökü: tema, dil, telefon kabuğu.
 /// `ProviderScope` içinde çalışır (bkz. main.dart).
 class RcMobileApp extends StatelessWidget {
   const RcMobileApp({super.key});

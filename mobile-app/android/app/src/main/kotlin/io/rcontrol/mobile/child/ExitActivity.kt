@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.SystemClock
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.agent.RcAccessibilityService
 
 /**
@@ -22,8 +23,8 @@ class ExitActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         if (!PhoneChildMode.mode(this).active || !available(this)) return finish()
-        val prompt = BiometricPrompt.Builder(this).setTitle(getString(R.string.child_exit_title))
-            .setNegativeButton(getString(R.string.child_back), mainExecutor) { _, _ -> finish() }
+        val prompt = BiometricPrompt.Builder(this).setTitle(localized(R.string.child_exit_title))
+            .setNegativeButton(localized(R.string.child_back), mainExecutor) { _, _ -> finish() }
         if (Build.VERSION.SDK_INT >= 30) prompt.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         prompt.build().authenticate(cancel, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(r: BiometricPrompt.AuthenticationResult) {

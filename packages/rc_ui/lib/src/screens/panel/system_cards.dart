@@ -105,7 +105,7 @@ class SystemCards extends ConsumerWidget {
                   l10n.batteryLevel(b.percent),
                 // Yalnız Android: sıcaklık ve sağlık.
                 if (b.temperatureC case final c?)
-                  '${NumberFormat('0.0', 'tr').format(c)} °C',
+                  '${NumberFormat('0.0', l10n.localeName).format(c)} °C',
                 if (b.health case final h?) batteryHealthLabel(l10n, h),
               ].join(' · '),
             ),

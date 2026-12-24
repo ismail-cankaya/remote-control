@@ -76,7 +76,7 @@ class _ChildPageState extends ConsumerState<ChildPage> {
                 Text(a.shortName, style: text.titleMedium),
                 const SizedBox(height: 8),
                 Text(
-                  balanceTrayLine(list) ?? l10n.childNoLimit,
+                  balanceTrayLine(l10n, list) ?? l10n.childNoLimit,
                   style: text.headlineSmall,
                 ),
                 const SizedBox(height: 4),

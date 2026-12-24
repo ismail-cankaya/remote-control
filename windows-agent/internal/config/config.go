@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"slices"
 	"sync"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 const (
@@ -53,13 +55,15 @@ type Config struct {
 	// StrictMode: uzaktan yapılan her işlem Yönetici Modu ister (ADR-0065). Varsayılan kapalı;
 	// yalnız PC'den değişir.
 	StrictMode bool `json:"strictMode"`
+	// Language: bu bilgisayarda gösterilen yazıların dili, tr ya da en (ADR-0093).
+	Language string `json:"language"`
 	// SasPolicyTouched: SoftwareSASGeneration ilkesindeki biti ajan açtı (geri alınacak).
 	SasPolicyTouched bool `json:"sasPolicyTouched"`
 }
 
 // Load, path'i okur; dosya yoksa varsayılanlar. Geçersiz port veya eşit portlar hatadır.
 func Load(path string) (Config, error) {
-	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, ElevationIdleMinutes: 10, AllowClipboard: true, AllowBluetooth: true}
+	c := Config{Port: DefaultPort, AdminPort: DefaultAdminPort, ElevationMethod: ElevationPassword, ElevationIdleMinutes: 10, Language: lang.Turkish, AllowClipboard: true, AllowBluetooth: true}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return c, nil
@@ -81,6 +85,9 @@ func Load(path string) (Config, error) {
 	if !ValidElevationIdle(c.ElevationIdleMinutes) {
 		return Config{}, fmt.Errorf("config.json: geçersiz elevationIdleMinutes %d", c.ElevationIdleMinutes)
 	}
+	if !lang.Valid(c.Language) { // görünüşü etkiler; servisi durdurmaz
+		c.Language = lang.Turkish
+	}
 	if c.Port == c.AdminPort {
 		return Config{}, fmt.Errorf("config.json: port ve adminPort aynı olamaz (%d)", c.Port)
 	}
@@ -101,6 +108,7 @@ type Settings struct {
 	bt     bool
 	strict bool
 	idle   int
+	lang   string
 }
 
 // OpenSettings ayarları path'ten okur (dosya yoksa varsayılanlar).
@@ -110,7 +118,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth, strict: c.StrictMode, idle: c.ElevationIdleMinutes}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth, strict: c.StrictMode, idle: c.ElevationIdleMinutes, lang: c.Language}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -152,6 +160,27 @@ func (s *Settings) SetElevationIdleMinutes(n int) error {
 		return err
 	}
 	s.idle = n
+	return nil
+}
+
+// Language, ajanın bu bilgisayarda gösterdiği yazıların dilidir.
+func (s *Settings) Language() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.lang
+}
+
+// SetLanguage dili kaydeder; geçersiz değer dosyaya dokunmaz.
+func (s *Settings) SetLanguage(l string) error {
+	if !lang.Valid(l) {
+		return fmt.Errorf("geçersiz language %q", l)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.writeField("language", l); err != nil {
+		return err
+	}
+	s.lang = l
 	return nil
 }
 

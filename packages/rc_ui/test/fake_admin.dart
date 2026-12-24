@@ -194,6 +194,12 @@ class ElevatedFakeAdmin extends FakeAdmin
   }
 
   @override
+  Future<AgentSettings> setLanguage(String language) async {
+    calls.add('language $language');
+    return settings_!;
+  }
+
+  @override
   Future<AgentSettings> setStrictMode(bool on) async {
     _need();
     calls.add('strict $on');

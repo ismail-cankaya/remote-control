@@ -93,6 +93,26 @@ func TestSettingsInvalid(t *testing.T) {
 	}
 }
 
+func TestLanguage(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(path, []byte(`{"language":"de"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s, err := OpenSettings(path) // bilinmeyen dil servisi durdurmaz
+	if err != nil || s.Language() != "tr" {
+		t.Fatalf("%v, %v", s, err)
+	}
+	if s.SetLanguage("de") == nil {
+		t.Fatal("bilinmeyen dil kaydedildi")
+	}
+	if err := s.SetLanguage("en"); err != nil || s.Language() != "en" {
+		t.Fatal(err)
+	}
+	if c, err := Load(path); err != nil || c.Language != "en" {
+		t.Fatalf("%+v, %v", c, err)
+	}
+}
+
 func TestAllowHiddenIndicatorDefaultsOffAndPersists(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	if err := os.WriteFile(path, []byte(`{"elevationMethod": "prompt", "gelecek": 1}`), 0o600); err != nil {

@@ -3,6 +3,7 @@ package helper
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"slices"
 	"strings"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/protocol"
 )
 
@@ -49,32 +51,33 @@ type callQuestion struct {
 // callQuestions kabul sorularıdır: ses ve görüntü ayrı sorulur ki biri reddedilebilsin.
 func callQuestions(name string, media []string) []callQuestion {
 	if name == "" {
-		name = "Bağlı kumanda"
+		name = lang.T("Bağlı kumanda", "A connected controller")
 	}
-	ask := func(kind string, lines map[string]string, order ...string) (callQuestion, bool) {
+	ask := func(head string, lines map[string]string, order ...string) (callQuestion, bool) {
 		var q callQuestion
 		var b strings.Builder
-		b.WriteString(name + " bu bilgisayarla " + kind + " görüşme istiyor.\n\nKabul ederseniz:\n")
+		b.WriteString(fmt.Sprintf(head, name) + lang.T("\n\nKabul ederseniz:\n", "\n\nIf you accept:\n"))
 		for _, m := range order {
 			if slices.Contains(media, m) {
 				q.media = append(q.media, m)
-				b.WriteString("  •  " + lines[m] + "\n")
+				b.WriteString("  •  " + fmt.Sprintf(lines[m], name) + "\n")
 			}
 		}
-		b.WriteString("\nGörüşme kaydedilmez. Ekranın üstündeki Bitir düğmesiyle istediğiniz an bitirebilirsiniz.\n\nKabul ediyor musunuz?")
+		b.WriteString(lang.T("\nGörüşme kaydedilmez. Ekranın üstündeki Bitir düğmesiyle istediğiniz an bitirebilirsiniz.\n\nKabul ediyor musunuz?",
+			"\nThe call isn't recorded. You can end it at any time with the End button at the top of the screen.\n\nDo you accept?"))
 		q.body = b.String()
 		return q, len(q.media) > 0
 	}
 	var out []callQuestion
-	if q, ok := ask("sesli", map[string]string{
-		"pcMic":    "Bu bilgisayarın mikrofonu açılır; " + name + " sizi duyar.",
-		"adminMic": name + " adlı cihazdan gelen sesi duyarsınız.",
+	if q, ok := ask(lang.T("%s bu bilgisayarla sesli görüşme istiyor.", "%s wants an audio call with this computer."), map[string]string{
+		"pcMic":    lang.T("Bu bilgisayarın mikrofonu açılır; %s sizi duyar.", "This computer's microphone turns on; %s hears you."),
+		"adminMic": lang.T("%s adlı cihazdan gelen sesi duyarsınız.", "You hear the sound coming from %s."),
 	}, "pcMic", "adminMic"); ok {
 		out = append(out, q)
 	}
-	if q, ok := ask("görüntülü", map[string]string{
-		"pcCam":    "Bu bilgisayarın kamerası açılır; " + name + " sizi görür.",
-		"adminCam": name + " adlı cihazın kamerasını görürsünüz.",
+	if q, ok := ask(lang.T("%s bu bilgisayarla görüntülü görüşme istiyor.", "%s wants a video call with this computer."), map[string]string{
+		"pcCam":    lang.T("Bu bilgisayarın kamerası açılır; %s sizi görür.", "This computer's camera turns on; %s sees you."),
+		"adminCam": lang.T("%s adlı cihazın kamerasını görürsünüz.", "You see the camera of %s."),
 	}, "pcCam", "adminCam"); ok {
 		out = append(out, q)
 	}

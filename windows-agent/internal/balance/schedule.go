@@ -8,6 +8,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 // Kullanım saatleri ve istisnalar (5.4, ADR-0068). Öncelik: istisna, kullanım saati, günlük sınır.
@@ -254,12 +256,13 @@ func decide(rules []RuleState, exempt *App) Now {
 
 // openText saatin yeniden açılacağı andır: "09:00", "yarın 09:00", "pazartesi 09:00".
 func openText(now, at time.Time) string {
-	days := [...]string{"pazar", "pazartesi", "salı", "çarşamba", "perşembe", "cuma", "cumartesi"}
+	days := [...]string{lang.T("pazar", "Sunday"), lang.T("pazartesi", "Monday"), lang.T("salı", "Tuesday"), lang.T("çarşamba", "Wednesday"),
+		lang.T("perşembe", "Thursday"), lang.T("cuma", "Friday"), lang.T("cumartesi", "Saturday")}
 	switch at.Format(dayFormat) {
 	case now.Format(dayFormat):
 		return at.Format("15:04")
 	case now.AddDate(0, 0, 1).Format(dayFormat):
-		return "yarın " + at.Format("15:04")
+		return lang.T("yarın ", "tomorrow ") + at.Format("15:04")
 	}
 	return days[at.Weekday()] + " " + at.Format("15:04")
 }

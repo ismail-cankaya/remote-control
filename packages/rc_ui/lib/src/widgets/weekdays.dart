@@ -1,9 +1,11 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/rc_localizations.dart';
+
 /// Haftanın gününün kısa adı; 1 pazartesi, 7 pazar. (5 Ocak 2026 pazartesidir.)
-String weekdayName(int d) =>
-    DateFormat.E('tr').format(DateTime(2026, 1, 4 + d));
+String weekdayName(RcLocalizations l10n, int d) =>
+    DateFormat.E(l10n.localeName).format(DateTime(2026, 1, 4 + d));
 
 /// Gün seçimi; [onToggle] seçimi [days] üzerinde değiştirir.
 class WeekdayChips extends StatelessWidget {
@@ -18,7 +20,7 @@ class WeekdayChips extends StatelessWidget {
     children: [
       for (var d = 1; d <= 7; d++)
         FilterChip(
-          label: Text(weekdayName(d)),
+          label: Text(weekdayName(RcLocalizations.of(context), d)),
           selected: days.contains(d),
           onSelected: (on) => onToggle(d, on),
         ),

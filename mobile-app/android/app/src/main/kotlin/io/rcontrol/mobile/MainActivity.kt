@@ -62,6 +62,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        AppLanguage.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         DownloadsChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         clipboard = ClipboardChannel(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         gamepad = GamepadChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }

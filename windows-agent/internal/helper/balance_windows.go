@@ -11,6 +11,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 var (
@@ -98,7 +100,7 @@ func (b *WindowsBalance) ShowNotice(title, body string, ask int64, d time.Durati
 	return <-ready
 }
 
-// Asked, "Ek süre iste" düğmesine basılan kuraldır; bir kez verilir.
+// Asked, lang.T("Ek süre iste", "Ask for more time") düğmesine basılan kuraldır; bir kez verilir.
 func (b *WindowsBalance) Asked() int64 {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -117,14 +119,14 @@ func (b *WindowsBalance) press(lp uintptr) bool {
 		return false
 	}
 	b.asked, b.ask = b.ask, 0
-	b.title, b.body, b.show = "Ek süre isteniyor", "Yanıt gelince burada yazacak.", 8*time.Second
+	b.title, b.body, b.show = lang.T("Ek süre isteniyor", "Asking for more time"), lang.T("Yanıt gelince burada yazacak.", "The answer will appear here."), 8*time.Second
 	return true
 }
 
 func (b *WindowsBalance) window(ready chan<- error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	title, _ := windows.UTF16PtrFromString("Süre uyarısı")
+	title, _ := windows.UTF16PtrFromString(lang.T("Süre uyarısı", "Time notice"))
 	hwnd, _, err := procCreateWindowExW.Call(wsExTopmost|wsExToolWindow|wsExNoActivate|wsExLayered,
 		uintptr(unsafe.Pointer(noticeClass)), uintptr(unsafe.Pointer(title)), wsPopup, 0, 0, 0, 0, 0, 0, 0, 0)
 	if hwnd == 0 {
@@ -187,7 +189,7 @@ func (b *WindowsBalance) draw(hdc uintptr, w int, paint bool) int {
 		b.button = r
 		b.mu.Unlock()
 		if paint {
-			drawButton(hdc, r, "Ek süre iste", scale(15), scale(12), scale(1), shadeFocus)
+			drawButton(hdc, r, lang.T("Ek süre iste", "Ask for more time"), scale(15), scale(12), scale(1), shadeFocus)
 		}
 		y = int(r.bottom) + scale(6)
 	}

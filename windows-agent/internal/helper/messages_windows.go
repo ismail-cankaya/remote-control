@@ -13,6 +13,8 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 // Mesaj bildirimi: saat yanında kumanda başına bir simge ve onun uyarısı. Simge mesajlar
@@ -172,7 +174,7 @@ func (n *MessageNotifier) find(client string) (uint32, bool) {
 
 // Notify kumandanın bildirimini gösterir; varsa yenisiyle değiştirir.
 func (n *MessageNotifier) Notify(client, name, text string) error {
-	return n.notify(client, name, name+" — yeni mesaj", text)
+	return n.notify(client, name, name+lang.T(" — yeni mesaj", " — new message"), text)
 }
 
 func (n *MessageNotifier) notify(client, title, tip, text string) error {

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'rc_localizations_en.dart';
 import 'rc_localizations_tr.dart';
 
 // ignore_for_file: type=lint
@@ -89,7 +90,10 @@ abstract class RcLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('tr'),
+  ];
 
   /// Uygulama ve pencere başlığı
   ///
@@ -10368,6 +10372,72 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz'**
   String get btBackgroundHint;
+
+  /// Ayarlar → Görünüm
+  ///
+  /// In tr, this message translates to:
+  /// **'Dil'**
+  String get lookLanguage;
+
+  /// Ayarlar → Görünüm
+  ///
+  /// In tr, this message translates to:
+  /// **'Boşluk'**
+  String get comboSpace;
+
+  /// Ayarlar → Görünüm
+  ///
+  /// In tr, this message translates to:
+  /// **'Parmak izi kullanılamıyor'**
+  String get quickApproveUnavailable;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Masaüstü'**
+  String get rootDesktop;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Belgeler'**
+  String get rootDocuments;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilenler'**
+  String get rootDownloads;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Resimler'**
+  String get rootPictures;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Dahili depolama'**
+  String get rootInternal;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'SD kart'**
+  String get rootSdCard;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yerel Disk'**
+  String get rootLocalDisk;
+
+  /// Dosya kökleri: ajanın Türkçe adının karşılığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarılabilir Disk'**
+  String get rootRemovable;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
@@ -10380,7 +10450,7 @@ class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['tr'].contains(locale.languageCode);
+      <String>['en', 'tr'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_RcLocalizationsDelegate old) => false;
@@ -10389,6 +10459,8 @@ class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
 RcLocalizations lookupRcLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'en':
+      return RcLocalizationsEn();
     case 'tr':
       return RcLocalizationsTr();
   }

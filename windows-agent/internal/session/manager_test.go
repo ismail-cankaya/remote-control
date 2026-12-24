@@ -150,7 +150,7 @@ func (f *fakePlatform) Launch(session uint32, exe string, args []string) (Proces
 	f.procs = append(f.procs, p)
 	h := f.handler
 	f.mu.Unlock()
-	if len(args) != 2 || args[0] != "--pipe" {
+	if len(args) != 4 || args[0] != "--pipe" || args[2] != "--lang" || args[3] != "tr" {
 		return nil, errors.New("beklenmeyen argümanlar")
 	}
 	go func() {

@@ -43,6 +43,8 @@ class Tray {
     child_shown_ = shown;
     child_on_ = on;
   }
+  // Menünün ve ipucunun dili; varsayılan Türkçe.
+  void SetEnglish(bool on);
   // Menüyü kurar; çağıran DestroyMenu ile bırakır.
   HMENU BuildMenu() const;
   // Menüde seçileni yapar.
@@ -66,6 +68,7 @@ class Tray {
                  LPARAM lparam) noexcept;
   NOTIFYICONDATAW Data() const;
   bool Add();
+  void UpdateTip();
   void ShowMenu(int x, int y);
 
   Events events_;
@@ -77,6 +80,7 @@ class Tray {
   bool added_ = false;
   std::string tag_;  // son uyarının
   std::wstring status_;
+  bool english_ = false;
   bool can_ask_ = false;
   bool child_shown_ = false;
   bool child_on_ = false;

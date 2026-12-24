@@ -126,7 +126,7 @@ class DayLimitsPicker extends StatelessWidget {
             row(l10n.balanceDaysWeekend, 5, 7),
           ],
           _Mode.each => [
-            for (var d = 1; d <= 7; d++) row(weekdayName(d), d - 1, d),
+            for (var d = 1; d <= 7; d++) row(weekdayName(l10n, d), d - 1, d),
           ],
         },
         if (!value.valid) ...[

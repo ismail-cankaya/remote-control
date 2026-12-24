@@ -158,6 +158,12 @@ class AdminClient {
         await _ch.request('admin.settings.set', {'allowAudio': allow}),
       );
 
+  /// Ajanın pencerelerinin dili (`tr`, `en`; ADR-0093).
+  Future<AgentSettings> setLanguage(String language) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.language.set', {'language': language}),
+      );
+
   /// Bluetooth'tan bağlanma izni (ADR-0042); varsayılan açık.
   Future<AgentSettings> setAllowBluetooth(bool allow) async =>
       AgentSettings.fromJson(

@@ -333,7 +333,7 @@ void main() {
             skipped: skipped,
             app: BalanceApp(id: name, name: name),
           );
-      String? line(List<BalanceRule> rules) => balanceTrayLine([
+      String? line(List<BalanceRule> rules) => balanceTrayLine(l10n, [
         BalanceAccount(sid: 's', name: 'x', current: true, rules: rules),
       ]);
       expect(line([app('A', 30), app('B', 5)]), 'B: 5 dk kaldı');
@@ -533,7 +533,7 @@ void main() {
       over: true,
       until: DateTime(2026, 1, 6, 9),
     );
-    String? line(BalanceNow? now) => balanceTrayLine([
+    String? line(BalanceNow? now) => balanceTrayLine(l10n, [
       BalanceAccount(
         sid: 's',
         name: 'x',
@@ -1131,7 +1131,7 @@ void main() {
       ];
       expect(balanceTrayRule(accounts)!.minutes, 120);
       expect(balanceTrayChild(accounts)!.sid, 's');
-      expect(balanceTrayLine(accounts), 'Kalan süre: 40 dk');
+      expect(balanceTrayLine(l10n, accounts), 'Kalan süre: 40 dk');
     });
   });
 

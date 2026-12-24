@@ -44,6 +44,9 @@ abstract class ElevationGateway {
   AuditApi get audit;
   Future<AgentSettings> setElevationIdle(int minutes);
   Future<AgentSettings> setStrictMode(bool on);
+
+  /// Servisin bu bilgisayarda gösterdiği yazıların dili (ADR-0093).
+  Future<AgentSettings> setLanguage(String language);
 }
 
 /// Yalnız Windows servisi: eşleşmiş kumandalarla mesajlaşma (ADR-0066).

@@ -3,9 +3,11 @@ package server
 import (
 	"context"
 	"strings"
+	"time"
 
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/config"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/version"
 )
@@ -102,6 +104,7 @@ func (a *AdminServer) settingsMap() map[string]any {
 		"allowBluetooth":       s.AllowBluetooth(),
 		"strictMode":           s.StrictMode(),
 		"elevationIdleMinutes": s.ElevationIdleMinutes(),
+		"language":             s.Language(),
 		"deviceId":             a.d.ID.DeviceID,
 		"port":                 a.d.Port,
 		"appVersion":           version.Version,
@@ -144,6 +147,45 @@ func (a *AdminServer) applySettings(p settingsParams, remote bool) *rpcError {
 		}
 	}
 	return nil
+}
+
+// setLanguage ajanın bu bilgisayarda gösterdiği yazıların dilini değiştirir (ADR-0093). Yalnız
+// yerel kanaldadır ve Yönetici Modu istemez: hiçbir izni değiştirmez.
+func (a *AdminServer) setLanguage(msg protocol.Message) (any, *rpcError) {
+	if a.d.Settings == nil {
+		return nil, newErr(protocol.CodeUnavailable, "ayarlar kullanılamıyor")
+	}
+	var p struct {
+		Language string `json:"language"`
+	}
+	if err := decodeParams(msg.Params, &p); err != nil {
+		return nil, err
+	}
+	if !lang.Valid(p.Language) {
+		return nil, newErr(protocol.CodeInvalidParams, "language tr ya da en olmalı")
+	}
+	if p.Language != a.d.Settings.Language() {
+		if err := apply(a, "language", &p.Language, a.d.Settings.SetLanguage, func() { a.d.Control.useLanguage(p.Language) }); err != nil {
+			return nil, err
+		}
+		a.changed(eventSettings)
+	}
+	return a.settingsMap(), nil
+}
+
+// useLanguage dili bu süreçte ve açık oturum yardımcısında değiştirir. Sonradan başlayan
+// yardımcı dili komut satırından alır.
+func (s *ControlServer) useLanguage(l string) {
+	lang.Set(l)
+	h := s.helper()
+	if h == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := h.Call(ctx, "language.set", map[string]string{"language": l}); err != nil {
+		s.d.Log.Warn("oturum yardımcısının dili değişmedi", "err", err)
+	}
 }
 
 // apply verilmişse tek ayarı kaydeder, sonra after'ı çalıştırır.

@@ -96,5 +96,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0090](0090-phone-child-mode.md) | Telefonda çocuk modu | Kabul | Kullanıcı |
 | [0091](0091-answer-calls-from-pc.md) | Aramayı bilgisayardan yanıtlama ve reddetme | Kabul | Kullanıcı |
 | [0092](0092-background-bluetooth-input.md) | Bluetooth klavye arka planda bağlı kalabilir | Kabul | Kullanıcı |
+| [0093](0093-english-interface.md) | İngilizce arayüz | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

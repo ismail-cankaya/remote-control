@@ -22,6 +22,7 @@ import io.rcontrol.agent.alerts.messagesRead
 import io.rcontrol.mobile.KeystoreSealer
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.openBluetoothBridge
 
 /**
@@ -79,17 +80,17 @@ class PcAlertService : Service() {
     private fun show(sub: AlertSubscription, a: PcAlert) {
         if (a.kind == "message") return showMessage(sub, a)
         val (title, tag) = when (a.kind) {
-            "disk" -> getString(
+            "disk" -> localized(
                 R.string.alert_disk, listOf(a.label, "(${a.mount})").filter { it.isNotEmpty() }.joinToString(" "),
                 Formatter.formatShortFileSize(this, a.freeBytes),
             ) to "disk${a.mount}"
-            "battery" -> getString(R.string.alert_battery, a.percent) to "battery"
+            "battery" -> localized(R.string.alert_battery, a.percent) to "battery"
             "job" -> (
-                if (a.exitCode == 0L) getString(R.string.alert_job, a.name)
-                else getString(R.string.alert_job_code, a.name, a.exitCode)
+                if (a.exitCode == 0L) localized(R.string.alert_job, a.name)
+                else localized(R.string.alert_job_code, a.name, a.exitCode)
             ) to "job${a.id}"
             "rule" -> {
-                val action = getString(
+                val action = localized(
                     when (a.action) {
                         "lock" -> R.string.rule_lock
                         "sleep" -> R.string.rule_sleep
@@ -99,25 +100,25 @@ class PcAlertService : Service() {
                         else -> return
                     },
                 )
-                getString(if (a.failed) R.string.alert_rule_failed else R.string.alert_rule, action) to "rule${a.id}"
+                localized(if (a.failed) R.string.alert_rule_failed else R.string.alert_rule, action) to "rule${a.id}"
             }
-            "clock" -> getString(
+            "clock" -> localized(
                 if (a.forward) R.string.alert_clock_forward else R.string.alert_clock_back,
             ) to "clock"
             "ask" -> (
-                if (a.name.isEmpty()) getString(R.string.alert_ask, a.account)
-                else if (a.what == "task") getString(R.string.alert_ask_task, a.account, a.name)
-                else if (a.what == "app") getString(R.string.alert_ask_new_app, a.account, a.name)
-                else getString(R.string.alert_ask_app, a.account, a.name)
+                if (a.name.isEmpty()) localized(R.string.alert_ask, a.account)
+                else if (a.what == "task") localized(R.string.alert_ask_task, a.account, a.name)
+                else if (a.what == "app") localized(R.string.alert_ask_new_app, a.account, a.name)
+                else localized(R.string.alert_ask_app, a.account, a.name)
             ) to "ask${a.request}"
             "parent" -> when (a.what) {
-                "reset" -> getString(R.string.alert_parent_reset)
-                "closed" -> getString(R.string.alert_parent_closed, a.account)
-                "off" -> getString(R.string.alert_parent_off, a.minutes)
-                "account" -> getString(R.string.alert_parent_account, a.account)
+                "reset" -> localized(R.string.alert_parent_reset)
+                "closed" -> localized(R.string.alert_parent_closed, a.account)
+                "off" -> localized(R.string.alert_parent_off, a.minutes)
+                "account" -> localized(R.string.alert_parent_account, a.account)
                 else -> return
             } to "parent${a.what}"
-            "guard" -> getString(
+            "guard" -> localized(
                 when (a.what) {
                     "stopped" -> R.string.alert_guard_stopped
                     "removed" -> R.string.alert_guard_removed
@@ -130,7 +131,7 @@ class PcAlertService : Service() {
         }
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ALERTS, getString(R.string.alert_channel), NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel(CHANNEL_ALERTS, localized(R.string.alert_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
         // Aynı uyarının yenisi eskisinin yerine geçer.
         nm.notify(
@@ -155,9 +156,9 @@ class PcAlertService : Service() {
     private fun showMessage(sub: AlertSubscription, a: PcAlert) {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_MESSAGES, getString(R.string.alert_message_channel), NotificationManager.IMPORTANCE_HIGH),
+            NotificationChannel(CHANNEL_MESSAGES, localized(R.string.alert_message_channel), NotificationManager.IMPORTANCE_HIGH),
         )
-        val head = if (a.count > 1) getString(R.string.alert_messages, a.count) else getString(R.string.alert_message)
+        val head = if (a.count > 1) localized(R.string.alert_messages, a.count) else localized(R.string.alert_message)
         fun builder(text: String) = Notification.Builder(this, CHANNEL_MESSAGES)
             .setSmallIcon(R.drawable.ic_stat_agent)
             .setContentTitle(sub.name)
@@ -182,11 +183,11 @@ class PcAlertService : Service() {
 
     private fun ongoing(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_SERVICE, getString(R.string.alert_service_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_SERVICE, localized(R.string.alert_service_channel), NotificationManager.IMPORTANCE_LOW),
         )
         return Notification.Builder(this, CHANNEL_SERVICE)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.alert_service_title))
+            .setContentTitle(localized(R.string.alert_service_title))
             .setContentIntent(openApp(this))
             .setOngoing(true)
             .build()

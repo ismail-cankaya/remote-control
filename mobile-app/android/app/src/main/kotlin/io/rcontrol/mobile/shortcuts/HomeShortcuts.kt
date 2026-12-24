@@ -21,6 +21,7 @@ import io.rcontrol.agent.quick.QuickStore
 import io.rcontrol.mobile.KeystoreSealer
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.openBluetoothBridge
 import java.util.Date
 import kotlin.concurrent.thread
@@ -71,7 +72,7 @@ object HomeShortcuts {
     /** Aynı iş sürerken yenisi başlamaz. */
     internal fun run(app: Context, action: QuickAction, done: () -> Unit) {
         if (!busy.add(action)) return done()
-        show(app, Status(action, app.getString(R.string.shortcut_busy), null))
+        show(app, Status(action, app.localized(R.string.shortcut_busy), null))
         thread(name = "home-shortcut") {
             val text = try {
                 val target = store(app).target()
@@ -87,7 +88,7 @@ object HomeShortcuts {
             }
             main.post {
                 busy.remove(action)
-                val s = app.getString(text)
+                val s = app.localized(text)
                 show(app, Status(action, s, Date()))
                 Toast.makeText(app, s, Toast.LENGTH_SHORT).show()
                 done()
@@ -147,7 +148,7 @@ class ShortcutService : Service() {
         val action = QuickAction.entries.firstOrNull { it.name == intent?.action }
         val locked = intent?.getBooleanExtra(EXTRA_WIDGET, false) == true &&
             getSystemService(KeyguardManager::class.java).isDeviceLocked
-        if (locked) Toast.makeText(this, R.string.shortcut_unlock_phone, Toast.LENGTH_SHORT).show()
+        if (locked) Toast.makeText(this, localized(R.string.shortcut_unlock_phone), Toast.LENGTH_SHORT).show()
         if (action == null || locked) {
             if (left == 0) stopSelf(last)
             return START_NOT_STICKY
@@ -159,11 +160,11 @@ class ShortcutService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.shortcut_label), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.shortcut_label), NotificationManager.IMPORTANCE_LOW),
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.shortcut_busy))
+            .setContentTitle(localized(R.string.shortcut_busy))
             .build()
     }
 

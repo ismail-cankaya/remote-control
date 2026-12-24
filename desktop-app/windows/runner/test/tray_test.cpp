@@ -89,6 +89,9 @@ void Events() {
   tray.SetStatus(std::wstring(300, L'x'));  // ipucu sınırını aşan metin
   tray.SetStatus(L"");
   CHECK(tray.Tip() == L"Uzaktan Kontrol");
+  tray.SetEnglish(true);
+  CHECK(tray.Tip() == L"Remote Control");
+  tray.SetEnglish(false);
   ::SendMessageW(w, WM_APP + 1, 0, MAKELPARAM(NIN_SELECT, 1));
   CHECK(opened == 1);
   tray.Notify(L"Sohbet: Ay\u015fe", std::wstring(400, L'x'), "tel-1");

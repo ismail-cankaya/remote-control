@@ -123,12 +123,23 @@ void Tray::SetActive(bool on) {
 }
 
 std::wstring Tray::Tip() const {
-  return status_.empty() ? kAppName : kAppName + (L"\n" + status_);
+  const std::wstring name = english_ ? L"Remote Control" : kAppName;
+  return status_.empty() ? name : name + L"\n" + status_;
+}
+
+void Tray::SetEnglish(bool on) {
+  if (on == english_) return;
+  english_ = on;
+  UpdateTip();
 }
 
 void Tray::SetStatus(const std::wstring& text) {
   if (text == status_) return;
   status_ = text;
+  UpdateTip();
+}
+
+void Tray::UpdateTip() {
   if (!added_) return;  // eklenirken yazılır
   NOTIFYICONDATAW d = Data();
   d.uFlags = NIF_TIP | NIF_SHOWTIP;
@@ -169,18 +180,23 @@ HMENU Tray::BuildMenu() const {
   if (!status_.empty()) {
     ::AppendMenuW(menu, MF_STRING, kMenuStatus, status_.c_str());
     if (can_ask_) {
-      ::AppendMenuW(menu, MF_STRING, kMenuAsk, L"Ek s\u00fcre iste");
+      ::AppendMenuW(menu, MF_STRING, kMenuAsk, 
+                    english_ ? L"Ask for more time" : L"Ek s\u00fcre iste");
     }
   }
   if (child_shown_) {
     ::AppendMenuW(menu, MF_STRING | (child_on_ ? MF_CHECKED : MF_UNCHECKED),
-                  kMenuChild, L"\u015eimdi \u00e7ocuk kullan\u0131yor");
+                  kMenuChild,
+                  english_ ? L"A child is using it now"
+                           : L"\u015eimdi \u00e7ocuk kullan\u0131yor");
   }
   if (!status_.empty() || child_shown_) {
     ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   }
-  ::AppendMenuW(menu, MF_STRING, kMenuOpen, L"A\u00e7");
-  ::AppendMenuW(menu, MF_STRING, kMenuQuit, L"\u00c7\u0131k\u0131\u015f");
+  ::AppendMenuW(menu, MF_STRING, kMenuOpen,
+                english_ ? L"Open" : L"A\u00e7");
+  ::AppendMenuW(menu, MF_STRING, kMenuQuit,
+                english_ ? L"Exit" : L"\u00c7\u0131k\u0131\u015f");
   ::SetMenuDefaultItem(menu, kMenuOpen, FALSE);
   return menu;
 }

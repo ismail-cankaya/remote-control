@@ -7,20 +7,21 @@ import 'state/app_prefs.dart';
 import 'state/view_cache.dart';
 import 'theme.dart';
 
-/// İki uygulamanın ortak kökü: seçilen tema ve Türkçe yerelleştirme.
+/// İki uygulamanın ortak kökü: seçilen tema ve dil.
 class RcApp extends ConsumerWidget {
   const RcApp({super.key, required this.home});
   final Widget home;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (mode, theme) = ref.watch(
-      appPrefsProvider.select((p) => (p.mode, p.theme)),
+    final (mode, theme, language) = ref.watch(
+      appPrefsProvider.select((p) => (p.mode, p.theme, p.language)),
     );
+    ref.watch(languageSyncProvider);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => RcLocalizations.of(context).appTitle,
-      locale: const Locale('tr'),
+      locale: language.locale,
       localizationsDelegates: RcLocalizations.localizationsDelegates,
       supportedLocales: RcLocalizations.supportedLocales,
       theme: buildRcTheme(Brightness.light, theme),

@@ -15,7 +15,7 @@
 - **Klasör yapısı:**
   ```
   lib/rc_ui.dart                    # dışa açık API
-  lib/l10n/rc_tr.arb                # Türkçe metinler (tek kaynak)
+  lib/l10n/rc_tr.arb                # Türkçe metinler (şablon); rc_en.arb: İngilizcesi
   lib/src/l10n/                     # flutter gen-l10n çıktısı (elle düzenlenmez, commit edilir)
   lib/src/theme.dart                # buildRcTheme(mod, tema), ölçüler, yazı tipi lisansı
   lib/src/theme/                    # RcColors (ThemeExtension), rcPalette (beş tema × iki mod)
@@ -57,7 +57,7 @@
 - `l10n.yaml`: şablon `lib/l10n/rc_tr.arb`, çıktı `lib/src/l10n/rc_localizations.dart`, sınıf `RcLocalizations`, `nullable-getter: false` (`RcLocalizations.of(context)` null dönmez).
 - **Neden üretilen dosyalar commit ediliyor:** `flutter: generate: true` yalnızca *uygulamanın kendi* `pub get`'inde çalışır; uygulamalar bu paketi `path:` bağımlılığı olarak kullandığında paketin l10n'u üretilmez. Bu yüzden ARB değiştiğinde `flutter gen-l10n` çalıştırılır ve `lib/src/l10n/` commit edilir.
 - Üretilen kod kullanımdan kalkmış `GlobalMaterialLocalizations`'ı kullandığı için analiz dışında tutulur (`analysis_options.yaml`).
-- **Yeni metin eklemek:** `rc_tr.arb`'ye anahtar + `@anahtar` açıklaması ekle → `flutter gen-l10n` → widget'ta `RcLocalizations.of(context).anahtar`. Widget'larda sabit metin yazılmaz.
+- **Yeni metin eklemek:** `rc_tr.arb`'ye anahtar + `@anahtar` açıklaması, `rc_en.arb`'ye İngilizcesini ekle → `flutter gen-l10n` → widget'ta `RcLocalizations.of(context).anahtar`. Widget'larda sabit metin yazılmaz.
 - Uygulamalar `RcLocalizations.localizationsDelegates` ve `supportedLocales`'i (`[Locale('tr')]`) `MaterialApp`'e verir.
 
 ### Tema — `buildRcTheme(Brightness)`
@@ -301,3 +301,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.8.0 | `screens/guard_hub.dart`: bütün cihazların Güvenlik ağı durumu; `GuardRemover` ile kaldırma (ADR-0089) |
 | 2026-12-24 | 5.10.0 | `incoming_call_bar.dart`: **Yanıtla** ve **Reddet** (ADR-0091) |
 | 2026-12-24 | 5.11.0 | `AppPrefs.btBackground`, `BtInputDevice.setBackground` (ADR-0092) |
+| 2026-12-24 | 5.12.0 | `rc_en.arb`, `AppPrefs.language`, `l10nProvider`, `languageSyncProvider`, `rootLabel`: İngilizce arayüz (ADR-0093) |

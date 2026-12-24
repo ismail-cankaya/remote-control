@@ -15,6 +15,7 @@ import android.os.PowerManager
 import android.util.Log
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 
 /**
  * Süren görüşmenin ön plan servisi (ADR-0067): ekran kapalıyken de ses sürer, mikrofon açıkken
@@ -80,7 +81,7 @@ class CallService : Service() {
 
     private fun notification(name: String): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.call_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.call_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val end = PendingIntent.getService(
@@ -88,12 +89,12 @@ class CallService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.call_title, name))
+            .setContentTitle(localized(R.string.call_title, name))
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
-            .addAction(Notification.Action.Builder(null, getString(R.string.call_end), end).build())
+            .addAction(Notification.Action.Builder(null, localized(R.string.call_end), end).build())
             .build()
     }
 

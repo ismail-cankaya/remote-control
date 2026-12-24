@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/session"
 )
 
@@ -20,7 +21,7 @@ func WindowsLaunch(exe string) Launch {
 			return nil, fmt.Errorf("karartma borusu: %w", err)
 		}
 		defer l.Close()
-		p, err := session.LaunchSystem(id, exe, []string{"--shade", "--pipe", name})
+		p, err := session.LaunchSystem(id, exe, []string{"--shade", "--pipe", name, "--lang", lang.Code()})
 		if err != nil {
 			return nil, err
 		}

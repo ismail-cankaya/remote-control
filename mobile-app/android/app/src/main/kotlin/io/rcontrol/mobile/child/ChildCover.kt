@@ -19,6 +19,7 @@ import android.widget.TextView
 import io.rcontrol.agent.child.ChildMode
 import io.rcontrol.agent.netguard.PasswordResult
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import java.util.concurrent.Executors
 
 /**
@@ -45,7 +46,7 @@ class ChildCover(private val service: AccessibilityService, private val mode: Ch
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.OPAQUE,
-            ).apply { title = service.getString(R.string.child_title) },
+            ).apply { title = service.localized(R.string.child_title) },
         )
         root = v
     }
@@ -84,7 +85,7 @@ class ChildCover(private val service: AccessibilityService, private val mode: Ch
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(24), dp(64), dp(24), dp(48))
         }
-        column.addView(text(service.getString(R.string.child_title), 26f).apply { isAccessibilityHeading = true })
+        column.addView(text(service.localized(R.string.child_title), 26f).apply { isAccessibilityHeading = true })
         val code = pin
         if (code == null) apps(column) else keys(column, code)
         return ScrollView(service).apply {
@@ -97,9 +98,9 @@ class ChildCover(private val service: AccessibilityService, private val mode: Ch
     private fun showLeft() {
         val ms = mode.leftMs
         val t = when {
-            ms == null -> service.getString(R.string.child_hint)
-            ms == 0L -> service.getString(R.string.child_time_up)
-            else -> service.getString(R.string.child_left, ((ms + 59_999) / 60_000).toInt())
+            ms == null -> service.localized(R.string.child_hint)
+            ms == 0L -> service.localized(R.string.child_time_up)
+            else -> service.localized(R.string.child_left, ((ms + 59_999) / 60_000).toInt())
         }
         if (left?.text?.toString() != t) left?.text = t
     }
@@ -147,7 +148,7 @@ class ChildCover(private val service: AccessibilityService, private val mode: Ch
     }
 
     private fun keys(column: LinearLayout, code: StringBuilder) {
-        val note = text(service.getString(R.string.child_enter), 16f).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
+        val note = text(service.localized(R.string.child_enter), 16f).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
         val dots = text("", 28f)
         fun draw() {
             dots.text = "•".repeat(code.length)
@@ -181,17 +182,17 @@ class ChildCover(private val service: AccessibilityService, private val mode: Ch
                     code.clear()
                     draw()
                     note.text = when (r) {
-                        is PasswordResult.Wrong -> service.getString(R.string.child_wrong, r.remaining)
-                        is PasswordResult.Locked -> service.getString(R.string.child_wait, ((r.retryAfterSeconds + 59) / 60).toInt())
-                        else -> service.getString(R.string.child_failed)
+                        is PasswordResult.Wrong -> service.localized(R.string.child_wrong, r.remaining)
+                        is PasswordResult.Locked -> service.localized(R.string.child_wait, ((r.retryAfterSeconds + 59) / 60).toInt())
+                        else -> service.localized(R.string.child_failed)
                     }
                 }
             }
         }
         for (n in 1..9) key("$n") { if (code.length < MAX_PIN) code.append(n); draw() }
-        key("⌫", service.getString(R.string.child_delete)) { if (code.isNotEmpty()) code.setLength(code.length - 1); draw() }
+        key("⌫", service.localized(R.string.child_delete)) { if (code.isNotEmpty()) code.setLength(code.length - 1); draw() }
         key("0") { if (code.length < MAX_PIN) code.append(0); draw() }
-        key("✓", service.getString(R.string.child_ok)) { check() }
+        key("✓", service.localized(R.string.child_ok)) { check() }
         column.addView(grid, spaced())
         if (mode.config.biometric) column.addView(button(R.string.child_finger) { ExitActivity.open(service) }, spaced())
         column.addView(button(R.string.child_back) { pin = null; rebuild() }, spaced())

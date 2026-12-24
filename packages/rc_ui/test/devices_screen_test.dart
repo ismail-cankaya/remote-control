@@ -193,7 +193,10 @@ void main() {
   });
 
   test('desteklenen tek dil Türkçe', () {
-    expect(RcLocalizations.supportedLocales, [const Locale('tr')]);
+    expect(RcLocalizations.supportedLocales, [
+      const Locale('en'),
+      const Locale('tr'),
+    ]);
   });
 
   test('tema istenen parlaklıkta Material 3', () {

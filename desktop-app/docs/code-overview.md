@@ -109,3 +109,4 @@
 | 2026-12-24 | 5.7.4 | `installNetworkGuard` kanalı; `WindowsDesktopShell` Güvenlik ağı motorunun kurulumunu da verir (ADR-0088) |
 | 2026-12-24 | 5.7.6 | `WindowsDownloadSink` karşıdan gelen adı kendisi de temizler |
 | 2026-12-24 | 5.8.0 | `uninstallNetworkGuard`: kurma ile aynı yönetici onayı yolu (ADR-0089) |
+| 2026-12-24 | 5.12.0 | `syncDesktopLanguage`: dili tepsiye ve servise iletir; `Tray::SetEnglish` (ADR-0093) |

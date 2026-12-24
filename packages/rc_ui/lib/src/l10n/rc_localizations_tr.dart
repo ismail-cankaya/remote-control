@@ -5928,4 +5928,37 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get btBackgroundHint =>
       'Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz';
+
+  @override
+  String get lookLanguage => 'Dil';
+
+  @override
+  String get comboSpace => 'Boşluk';
+
+  @override
+  String get quickApproveUnavailable => 'Parmak izi kullanılamıyor';
+
+  @override
+  String get rootDesktop => 'Masaüstü';
+
+  @override
+  String get rootDocuments => 'Belgeler';
+
+  @override
+  String get rootDownloads => 'İndirilenler';
+
+  @override
+  String get rootPictures => 'Resimler';
+
+  @override
+  String get rootInternal => 'Dahili depolama';
+
+  @override
+  String get rootSdCard => 'SD kart';
+
+  @override
+  String get rootLocalDisk => 'Yerel Disk';
+
+  @override
+  String get rootRemovable => 'Çıkarılabilir Disk';
 }

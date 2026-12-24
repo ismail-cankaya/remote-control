@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart'
-    show AppLifecycleState, Locale, WidgetsBinding;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
-import '../l10n/rc_localizations.dart';
 import '../nav/nav_state.dart';
 import 'agent_session.dart';
 import 'app_prefs.dart';
@@ -221,7 +219,7 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
       return;
     }
     _shown = c.id;
-    final l10n = lookupRcLocalizations(const Locale('tr'));
+    final l10n = ref.read(l10nProvider);
     final hide = ref.read(appPrefsProvider).hideNotificationContent;
     final device = ref.read(pairedAgentProvider(deviceId))?.displayName ?? '';
     final done = _tray?.notify(

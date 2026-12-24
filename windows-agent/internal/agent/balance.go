@@ -10,6 +10,7 @@ import (
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/db"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/shade"
 )
 
@@ -87,7 +88,9 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager
 			if v == nil {
 				return false, sm.Hide(ctx, session)
 			}
-			raw, err := sm.Call(ctx, session, "shade.show", v)
+			shown := *v
+			shown.Lang = lang.Code()
+			raw, err := sm.Call(ctx, session, "shade.show", shown)
 			var r struct {
 				Asked bool `json:"asked"`
 			}

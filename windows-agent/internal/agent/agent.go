@@ -29,6 +29,7 @@ import (
 	"remotecontrol/windows-agent/internal/discovery"
 	"remotecontrol/windows-agent/internal/gamepad"
 	"remotecontrol/windows-agent/internal/identity"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/messaging"
 	"remotecontrol/windows-agent/internal/netguard"
 	"remotecontrol/windows-agent/internal/netutil"
@@ -257,6 +258,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	var control *server.ControlServer
 	near := func(id string) bool { return control.OnBluetooth(id) }
 	engineStart := make(chan struct{})
+	lang.Set(settings.Language())
 	var adminSettings server.SettingsStore = settings
 	var automations *automation.Engine
 	if opt.HelperExe != "" {

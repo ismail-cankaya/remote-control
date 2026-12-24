@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/files_providers.dart';
 import '../error_text.dart';
+import '../panel/root_label.dart';
 
 /// Karşı cihazda klasör seçtirir; vazgeçilirse null.
 Future<String?> pickRemoteFolder(BuildContext context, String deviceId) =>
@@ -31,7 +32,9 @@ class _FolderPickerState extends ConsumerState<_FolderPicker> {
     final AsyncValue<List<(String, String)>> items = at == null
         ? ref
               .watch(fsRootsProvider(widget.deviceId))
-              .whenData((r) => [for (final x in r.roots) (x.path, x.label)])
+              .whenData(
+                (r) => [for (final x in r.roots) (x.path, rootLabel(l10n, x))],
+              )
         : ref
               .watch(
                 fsListingProvider((

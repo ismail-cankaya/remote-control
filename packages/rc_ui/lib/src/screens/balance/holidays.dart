@@ -66,7 +66,7 @@ class _HolidayGroupState extends ConsumerState<HolidayGroup> {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
-    final f = DateFormat('d MMMM', 'tr');
+    final f = DateFormat('d MMMM', l10n.localeName);
     return SettingsGroup(
       title: l10n.balanceHolidays,
       children: [

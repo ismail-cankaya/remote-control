@@ -18,6 +18,7 @@ import io.rcontrol.agent.backup.BackupRun
 import io.rcontrol.agent.backup.BackupTarget
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import kotlin.concurrent.thread
 
 /**
@@ -102,7 +103,7 @@ class PhotoBackupService : Service() {
 
     private fun notification(p: BackupProgress?): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.backup_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.backup_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
@@ -110,10 +111,10 @@ class PhotoBackupService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.backup_title))
+            .setContentTitle(localized(R.string.backup_title))
             .apply {
                 if (p != null && p.total > 0) {
-                    setContentText(getString(R.string.backup_progress, p.done + p.failed, p.total))
+                    setContentText(localized(R.string.backup_progress, p.done + p.failed, p.total))
                     setProgress(p.total, p.done + p.failed, false)
                 } else {
                     setProgress(0, 0, true)
@@ -122,7 +123,7 @@ class PhotoBackupService : Service() {
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.agent_stop), stop).build())
+            .addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
             .build()
     }
 

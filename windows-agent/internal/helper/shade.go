@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/protocol"
 )
 
@@ -31,78 +32,78 @@ type ShadeView struct {
 	Homework bool `json:"homework"`
 	// Break: zorunlu mola, Until'de biter (ADR-0082).
 	Break bool `json:"break"`
+	// Lang: yazıların dili (ADR-0093); boş: süreç başlarken verilen.
+	Lang string `json:"lang"`
 }
 
 // ask, parola kutusunun üstündeki yazıdır.
 func (v ShadeView) ask() string {
 	if v.Password == "windows" {
 		if v.Account == "" {
-			return "Yönetici hesabının Windows şifresi"
+			return lang.T("Yönetici hesabının Windows şifresi", "Windows password of the administrator account")
 		}
-		return cleanApp(v.Account[strings.LastIndexByte(v.Account, '\\')+1:]) + " hesabının Windows şifresi"
+		return fmt.Sprintf(lang.T("%s hesabının Windows şifresi", "Windows password of %s"), cleanApp(v.Account[strings.LastIndexByte(v.Account, '\\')+1:]))
 	}
-	return "Ebeveyn şifresi"
+	return lang.T("Ebeveyn şifresi", "Parent password")
 }
 
 func (v ShadeView) title() string {
-	if v.Paused {
-		return "Ara verildi"
+	app := "“" + cleanApp(v.App) + "”"
+	switch {
+	case v.Paused:
+		return lang.T("Ara verildi", "Paused")
+	case v.Break:
+		return lang.T("Mola zamanı", "Time for a break")
+	case v.Homework:
+		return lang.T("Ödev saati", "Homework time")
+	case v.Blocked && v.Ask != "closed":
+		return fmt.Sprintf(lang.T("%s için izin gerekiyor", "%s needs permission"), app)
+	case v.Blocked:
+		return fmt.Sprintf(lang.T("%s bu hesapta kapalı", "%s is closed for this account"), app)
+	case v.Hours:
+		return lang.T("Kullanım saati doldu", "Allowed hours are over")
+	case v.App != "":
+		return fmt.Sprintf(lang.T("%s için bugünkü süre doldu", "Today's time for %s is up"), app)
 	}
-	if v.Break {
-		return "Mola zamanı"
-	}
-	if v.Homework {
-		return "Ödev saati"
-	}
-	if v.Blocked {
-		if v.Ask != "closed" {
-			return "“" + cleanApp(v.App) + "” için izin gerekiyor"
-		}
-		return "“" + cleanApp(v.App) + "” bu hesapta kapalı"
-	}
-	if v.Hours {
-		return "Kullanım saati doldu"
-	}
-	if v.App != "" {
-		return "“" + cleanApp(v.App) + "” için bugünkü süre doldu"
-	}
-	return "Bugünkü bilgisayar süresi doldu"
+	return lang.T("Bugünkü bilgisayar süresi doldu", "Today's computer time is up")
 }
 
 func (v ShadeView) body() string {
-	if v.Paused {
-		return "Bilgisayara telefondan ara verildi. Telefondan devam ettirilince ya da gece yarısı ekran açılır.\nBu arada süreniz işlemez ve açık programlarınız kapanmaz."
-	}
-	if v.Break {
-		return "Ayağa kalkın, biraz hareket edin ve uzaklara bakın.\nEkran " + cleanApp(v.Until) + " olunca açılır. Bu arada süreniz işlemez ve programlarınız kapanmaz."
-	}
-	if v.Homework {
-		return "“" + cleanApp(v.App) + "” ödev saatinde kapalı. Bitiş: " + cleanApp(v.Until) + ".\nDers uygulamalarını kullanabilirsiniz."
-	}
-	if v.Blocked {
-		s := "Bu uygulamayı ebeveyniniz kapattı."
+	others := lang.T("\nÖteki uygulamaları kullanabilirsiniz.", "\nYou can use the other apps.")
+	switch {
+	case v.Paused:
+		return lang.T("Bilgisayara telefondan ara verildi. Telefondan devam ettirilince ya da gece yarısı ekran açılır.\nBu arada süreniz işlemez ve açık programlarınız kapanmaz.",
+			"The computer was paused from the phone. The screen comes back when it is resumed from the phone or at midnight.\nMeanwhile your time doesn't run and your open programs aren't closed.")
+	case v.Break:
+		return fmt.Sprintf(lang.T("Ayağa kalkın, biraz hareket edin ve uzaklara bakın.\nEkran %s olunca açılır. Bu arada süreniz işlemez ve programlarınız kapanmaz.",
+			"Stand up, move around a little and look into the distance.\nThe screen comes back at %s. Meanwhile your time doesn't run and your programs aren't closed."), cleanApp(v.Until))
+	case v.Homework:
+		return fmt.Sprintf(lang.T("“%s” ödev saatinde kapalı. Bitiş: %s.\nDers uygulamalarını kullanabilirsiniz.",
+			"“%s” is closed during homework time. Ends: %s.\nYou can use study apps."), cleanApp(v.App), cleanApp(v.Until))
+	case v.Blocked:
+		s := lang.T("Bu uygulamayı ebeveyniniz kapattı.", "A parent closed this app.")
 		switch v.Ask {
 		case "":
-			s = "Ebeveyniniz izin verince açılır."
+			s = lang.T("Ebeveyniniz izin verince açılır.", "It opens when a parent allows it.")
 		case "pending":
-			s = "İzin istendi, yanıt bekleniyor."
+			s = lang.T("İzin istendi, yanıt bekleniyor.", "Permission requested, waiting for an answer.")
 		}
-		return s + "\nÖteki uygulamaları kullanabilirsiniz."
+		return s + others
 	}
-	s := "Günlük sınır: " + spell(v.Minutes) + ". Yeni süre gece yarısı başlar."
+	s := fmt.Sprintf(lang.T("Günlük sınır: %s. Yeni süre gece yarısı başlar.", "Daily limit: %s. New time starts at midnight."), spell(v.Minutes))
 	if v.Hours {
-		s = "Bilgisayar yeniden şu zaman kullanılabilir: " + cleanApp(v.Until) + "."
+		s = fmt.Sprintf(lang.T("Bilgisayar yeniden şu zaman kullanılabilir: %s.", "The computer can be used again: %s."), cleanApp(v.Until))
 	}
 	if v.App != "" {
-		s += "\nÖteki uygulamaları kullanabilirsiniz."
+		s += others
 	} else {
-		s += "\nAçık programlarınız kapanmadı."
+		s += lang.T("\nAçık programlarınız kapanmadı.", "\nYour open programs weren't closed.")
 	}
 	switch v.Ask {
 	case "pending":
-		s += "\n\nEk süre istendi, yanıt bekleniyor."
+		s += lang.T("\n\nEk süre istendi, yanıt bekleniyor.", "\n\nMore time requested, waiting for an answer.")
 	case "denied":
-		s += "\n\nEk süre isteğiniz reddedildi."
+		s += lang.T("\n\nEk süre isteğiniz reddedildi.", "\n\nYour request for more time was declined.")
 	}
 	return s
 }
@@ -111,11 +112,11 @@ func spell(minutes int) string {
 	h, m := minutes/60, minutes%60
 	switch {
 	case h == 0:
-		return fmt.Sprintf("%d dakika", m)
+		return fmt.Sprintf(lang.T("%d dakika", "%d min"), m)
 	case m == 0:
-		return fmt.Sprintf("%d saat", h)
+		return fmt.Sprintf(lang.T("%d saat", "%d h"), h)
 	}
-	return fmt.Sprintf("%d saat %d dakika", h, m)
+	return fmt.Sprintf(lang.T("%d saat %d dakika", "%d h %d min"), h, m)
 }
 
 // ShadeOps, karartma penceresidir.
@@ -138,6 +139,9 @@ func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
 			var v ShadeView
 			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 && !v.Hours && !v.Paused && !v.Break && (!v.Blocked || v.App == "") {
 				return nil, invalid("karartma geçersiz")
+			}
+			if v.Lang != "" {
+				lang.Set(v.Lang)
 			}
 			asked, err := ops.Show(v)
 			if err != nil {

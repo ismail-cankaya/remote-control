@@ -196,6 +196,9 @@ void FlutterWindow::OnTrayCall(
       OpenWindow();
     }
     result->Success();
+  } else if (call.method_name() == "setLanguage") {
+    tray_.SetEnglish(text("language") == "en");
+    result->Success();
   } else if (call.method_name() == "setStatus") {
     tray_.SetStatus(WideFromUtf8(text("text")));
     const EncodableValue* ask = arg("ask");

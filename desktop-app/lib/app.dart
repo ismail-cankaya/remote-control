@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
@@ -31,10 +34,33 @@ final desktopOverrides = [
     const ChannelBluetoothTunnel(toPhones: true),
   ),
   desktopTrayProvider.overrideWith((_) => WindowsTray()),
+  languageSyncProvider.overrideWith(syncDesktopLanguage),
   virtualCameraProvider.overrideWith((_) => WindowsVirtualCamera()),
 ];
 
-/// Windows kumanda uygulamasının kökü: tema, Türkçe yerelleştirme, yan menülü kabuk.
+/// Dili tepsi menüsüne ve servise iletir. Servise her değişiklikte bir kez yazılır: aynı
+/// bilgisayarda başka dilde açık ikinci bir uygulama varsa ikisi birbirini geri almaz.
+void syncDesktopLanguage(Ref ref) {
+  final language = ref.watch(appPrefsProvider.select((p) => p.language)).name;
+  if (ref.watch(desktopTrayProvider) case final WindowsTray tray) {
+    unawaited(tray.setLanguage(language).catchError((Object _) {}));
+  }
+  var sent = false;
+  ref.listen(agentSettingsProvider, (_, now) {
+    final have = now.value?.language;
+    if (sent || have == null) return;
+    sent = true;
+    if (have == language) return;
+    unawaited(
+      ref
+          .read(agentSettingsProvider.notifier)
+          .save((gw) => (gw as ElevationGateway).setLanguage(language))
+          .catchError((Object _) {}),
+    );
+  }, fireImmediately: true);
+}
+
+/// Windows kumanda uygulamasının kökü: tema, dil, yan menülü kabuk.
 /// `ProviderScope` içinde çalışır (bkz. main.dart).
 class RcDesktopApp extends StatelessWidget {
   const RcDesktopApp({super.key});

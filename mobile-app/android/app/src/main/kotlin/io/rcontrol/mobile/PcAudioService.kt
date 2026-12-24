@@ -83,7 +83,7 @@ class PcAudioService : Service() {
 
     private fun notification(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.pc_audio_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.pc_audio_channel), NotificationManager.IMPORTANCE_LOW),
         )
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(
@@ -91,9 +91,9 @@ class PcAudioService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_agent)
-            .setContentTitle(getString(R.string.pc_audio_title, Center.name))
+            .setContentTitle(localized(R.string.pc_audio_title, Center.name))
             .setContentText(
-                getString(
+                localized(
                     when (Center.status) {
                         PcAudioStatus.Playing -> R.string.pc_audio_playing
                         PcAudioStatus.Reconnecting -> R.string.pc_audio_reconnecting
@@ -105,7 +105,7 @@ class PcAudioService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setForegroundServiceBehavior31()
-            .addAction(Notification.Action.Builder(null, getString(R.string.agent_stop), stop).build())
+            .addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
             .build()
     }
 

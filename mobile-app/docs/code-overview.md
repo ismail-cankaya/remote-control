@@ -310,3 +310,4 @@
 | 2026-12-24 | 5.9.0 | `agent-core/child/ChildMode.kt`: izinli uygulama kararı ve süre; `mobile/child/`: kapatan ekran, çıkış, kanal; `child_mode_page.dart` (ADR-0090) |
 | 2026-12-24 | 5.10.0 | `CallActions.kt`, `CallHub.act`: aramayı bildirimin düğmesiyle ya da arama hizmetiyle yanıtlama ve reddetme (ADR-0091) |
 | 2026-12-24 | 5.11.0 | `BtInputService.kt`, `HidMachine.background`: Bluetooth klavye uygulama arkadayken de bağlı kalır (ADR-0092) |
+| 2026-12-24 | 5.12.0 | `AppLanguage.kt`, `values-en/strings.xml`: bildirim, araç ve çocuk ekranı metinleri uygulamanın dilinde; `rc/language` kanalı (ADR-0093) |

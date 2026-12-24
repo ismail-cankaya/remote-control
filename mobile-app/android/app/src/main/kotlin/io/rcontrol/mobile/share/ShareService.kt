@@ -22,6 +22,7 @@ import io.rcontrol.agent.backup.BackupRun
 import io.rcontrol.agent.backup.BackupTarget
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import java.util.concurrent.Executors
 
 /**
@@ -112,9 +113,9 @@ class ShareService : Service() {
         Center.report(job.id, p)
         val text = when {
             p.error == "cancelled" -> null // kullanıcı kendisi durdurdu
-            p.error != null -> getString(R.string.share_failed, job.pc)
-            p.failed > 0 -> getString(R.string.share_partly, p.done, p.failed)
-            else -> getString(R.string.share_done, job.pc)
+            p.error != null -> localized(R.string.share_failed, job.pc)
+            p.failed > 0 -> localized(R.string.share_partly, p.done, p.failed)
+            else -> localized(R.string.share_done, job.pc)
         }
         if (text != null) {
             getSystemService(NotificationManager::class.java).notify(
@@ -134,7 +135,7 @@ class ShareService : Service() {
 
     private fun base(): Notification.Builder {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.share_channel), NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, localized(R.string.share_channel), NotificationManager.IMPORTANCE_LOW),
         )
         return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_stat_agent).setContentIntent(
             PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE),
@@ -145,7 +146,7 @@ class ShareService : Service() {
         val stop = PendingIntent.getService(
             this, 1, Intent(this, ShareService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE,
         )
-        return base().setContentTitle(job?.let { getString(R.string.share_title, it.pc) } ?: getString(R.string.share_channel))
+        return base().setContentTitle(job?.let { localized(R.string.share_title, it.pc) } ?: localized(R.string.share_channel))
             .setContentText(p?.name)
             .apply {
                 if (p == null || p.total == 0) setProgress(0, 0, true)
@@ -153,7 +154,7 @@ class ShareService : Service() {
             }
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.agent_stop), stop).build())
+            .addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
             .build()
     }
 

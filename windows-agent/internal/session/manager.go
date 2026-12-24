@@ -14,6 +14,7 @@ import (
 	"golang.org/x/sys/windows"
 
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 )
 
 const (
@@ -193,7 +194,7 @@ func (m *Manager) start(ctx context.Context, id uint32, user *windows.SID, name 
 		return err
 	}
 	defer l.Close()
-	proc, err := m.p.Launch(id, m.exe, []string{"--pipe", pipe})
+	proc, err := m.p.Launch(id, m.exe, []string{"--pipe", pipe, "--lang", lang.Code()})
 	if err != nil {
 		return err
 	}

@@ -32,6 +32,7 @@ import 'process_table.dart' show KillButton;
 import 'find_phone_box.dart';
 import 'screen_hero.dart';
 import 'shortcuts_page.dart';
+import '../panel/root_label.dart';
 
 /// PC'de Genel bakış: kutular canlıdır; ses, güç ve işlem sonlandırma doğrudan kutudan yapılır.
 class PcOverview extends ConsumerWidget {
@@ -463,7 +464,7 @@ class _FilesBox extends ConsumerWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          r.label,
+                          rootLabel(l10n, r),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

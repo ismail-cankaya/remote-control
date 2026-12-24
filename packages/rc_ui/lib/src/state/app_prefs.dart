@@ -8,9 +8,22 @@ import 'package:rc_core/rc_core.dart';
 
 import '../bluetooth_input/key_layouts.dart';
 import '../gamepad/pad_layout.dart';
+import '../l10n/rc_localizations.dart';
 import '../screen/input/touch_to_pc.dart';
 import '../theme/rc_palettes.dart';
 import 'shortcuts.dart';
+
+/// Arayüzün dili (ADR-0093). Adlar dil kodudur; telefonun ya da Windows'un dilinden bağımsızdır.
+enum AppLanguage {
+  tr('Türkçe'),
+  en('English');
+
+  const AppLanguage(this.label);
+
+  /// Kendi dilindeki adı: yanlış dilde kalan da seçimi bulur.
+  final String label;
+  Locale get locale => Locale(name);
+}
 
 /// Uygulama açılınca gösterilen sayfa.
 enum StartPage { devices, lastDevice }
@@ -53,6 +66,7 @@ class OutgoingMessage {
 @immutable
 class AppPrefs {
   const AppPrefs({
+    this.language = AppLanguage.tr,
     this.mode = ThemeMode.system,
     this.theme = RcThemeId.classic,
     this.startPage = StartPage.devices,
@@ -95,6 +109,7 @@ class AppPrefs {
     this.outbox = const {},
   });
 
+  final AppLanguage language;
   final ThemeMode mode;
   final RcThemeId theme;
   final StartPage startPage;
@@ -187,6 +202,7 @@ class AppPrefs {
   final Map<String, List<OutgoingMessage>> outbox;
 
   AppPrefs copyWith({
+    AppLanguage? language,
     ThemeMode? mode,
     RcThemeId? theme,
     StartPage? startPage,
@@ -228,6 +244,7 @@ class AppPrefs {
     Map<String, AuditMark>? auditMarks,
     Map<String, List<OutgoingMessage>>? outbox,
   }) => AppPrefs(
+    language: language ?? this.language,
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
     startPage: startPage ?? this.startPage,
@@ -272,6 +289,7 @@ class AppPrefs {
   );
 
   Map<String, Object?> toJson() => {
+    'language': language.name,
     'mode': mode.name,
     'theme': theme.name,
     'startPage': startPage.name,
@@ -337,6 +355,7 @@ class AppPrefs {
       _ => null,
     };
     return AppPrefs(
+      language: pick('language', AppLanguage.values, d.language),
       mode: pick('mode', ThemeMode.values, d.mode),
       theme: pick('theme', RcThemeId.values, d.theme),
       startPage: pick('startPage', StartPage.values, d.startPage),
@@ -555,6 +574,17 @@ class AppPrefsNotifier extends Notifier<AppPrefs> {
 final appPrefsProvider = NotifierProvider<AppPrefsNotifier, AppPrefs>(
   AppPrefsNotifier.new,
 );
+
+/// Sayfa dışında (bildirim, tepsi) kullanılan metinler, seçili dilde.
+final l10nProvider = Provider<RcLocalizations>(
+  (ref) => lookupRcLocalizations(
+    ref.watch(appPrefsProvider.select((p) => p.language)).locale,
+  ),
+);
+
+/// Dili uygulama dışındaki yazılara (Android bildirimleri, Windows ajanının pencereleri)
+/// iletir; açılışta ve dil değişince çalışır. Uygulamalar override eder.
+final languageSyncProvider = Provider<void>((ref) {});
 
 /// Ekranı açarken kullanılacak kalite: cihaza özel, yoksa varsayılan.
 ScreenQuality qualityFor(AppPrefs p, String deviceId) =>

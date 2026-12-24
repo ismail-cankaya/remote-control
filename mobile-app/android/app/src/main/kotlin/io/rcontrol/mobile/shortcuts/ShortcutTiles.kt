@@ -6,6 +6,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.rcontrol.agent.quick.QuickAction
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 
 /** Hızlı ayar düğmesi (ADR-0058); [action] null: fare ekranını açar. */
 abstract class ShortcutTile(private val action: QuickAction?) : TileService() {
@@ -51,13 +52,15 @@ abstract class ShortcutTile(private val action: QuickAction?) : TileService() {
             it.action == action && (it.at == null || System.currentTimeMillis() - it.at.time < RESULT_MS)
         }
         tile.state = if (last != null && last.at == null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.subtitle = if (pc == null) getString(R.string.shortcut_choose) else last?.text ?: pc
+        tile.subtitle = if (pc == null) localized(R.string.shortcut_choose) else last?.text ?: pc
         tile.updateTile()
     }
 
-    private companion object {
+    companion object {
+        fun refreshAll() = HomeShortcuts.tiles.toList().forEach { it.refresh() }
+
         /** Sonuç düğmede bu kadar görünür; sonra bilgisayarın adı döner. */
-        const val RESULT_MS = 30_000L
+        private const val RESULT_MS = 30_000L
     }
 }
 

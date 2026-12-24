@@ -195,6 +195,7 @@ class AgentSettings {
     this.appVersion,
     this.elevationIdleMinutes,
     this.strictMode,
+    this.language,
   });
   final ElevationMethod elevationMethod;
 
@@ -226,6 +227,9 @@ class AgentSettings {
 
   /// Uzaktan her işlem Yönetici Modu ister (ADR-0065); 3.2 öncesi ajanda null.
   final bool? strictMode;
+
+  /// Ajanın bu bilgisayarda gösterdiği yazıların dili (ADR-0093); 5.12 öncesi ajanda null.
+  final String? language;
 
   factory AgentSettings.fromJson(Object? json) {
     final m = asObject(json, 'admin.settings');
@@ -259,6 +263,10 @@ class AgentSettings {
       },
       strictMode: switch (m['strictMode']) {
         final bool v => v,
+        _ => null,
+      },
+      language: switch (m['language']) {
+        final String v when v.isNotEmpty => v,
         _ => null,
       },
       elevationIdleMinutes: switch (m['elevationIdleMinutes']) {

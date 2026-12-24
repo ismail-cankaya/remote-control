@@ -7,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/agent_session.dart';
+import '../state/app_prefs.dart';
 import '../state/guard_installer.dart';
 import '../state/guard_store.dart';
 import '../state/panel_providers.dart';
@@ -92,7 +93,9 @@ GuardController _openGuard(WidgetRef ref, String? id) {
   return _Controller(
     _Link(ref, id),
     id: id ?? '',
-    approver: id == null || approver == null ? null : _Approver(approver, id),
+    approver: id == null || approver == null
+        ? null
+        : _Approver(approver, id, () => ref.read(l10nProvider)),
     // Cihazın başındaki sayfa kural değiştirmez; bekleyeni olmaz.
     store: id == null ? null : ref.read(guardStoreProvider),
     local: id == null,
@@ -194,7 +197,7 @@ class _Link implements GuardLink {
       throw GuardException(
         e is RcRemoteException ? e.reason ?? e.code : GuardException.offline,
         // Hata gelince sayfa kapanmış olabilir.
-        describeActionError(lookupRcLocalizations(const Locale('tr')), e),
+        describeActionError(_ref.read(l10nProvider), e),
         seq: switch (e) {
           RcRemoteException(data: {'seq': final int n}) => n,
           _ => null,
@@ -206,15 +209,16 @@ class _Link implements GuardLink {
 
 /// Dijital dengedeki onay anahtarı burada da kullanılır (ADR-0076).
 class _Approver implements GuardApprover {
-  _Approver(this._a, this._id);
+  _Approver(this._a, this._id, this._l10n);
   final QuickApprover _a;
   final String _id;
+  final RcLocalizations Function() _l10n;
 
   Future<T> _try<T>(Future<T> Function() f) async {
     try {
       return await f();
     } on QuickApproverException {
-      throw const GuardException('bad_signature', 'Parmak izi kullanılamıyor');
+      throw GuardException('bad_signature', _l10n().quickApproveUnavailable);
     }
   }
 

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 
 	"remotecontrol/windows-agent/internal/ipc"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/protocol"
 )
 
@@ -21,9 +22,9 @@ type MessageOps interface {
 
 // messageNotice bildirimin metnidir.
 func messageNotice(text string, count int, locked bool) string {
-	head := "Yeni mesaj"
+	head := lang.T("Yeni mesaj", "New message")
 	if count > 1 {
-		head = fmt.Sprintf("%d yeni mesaj", count)
+		head = fmt.Sprintf(lang.T("%d yeni mesaj", "%d new messages"), count)
 	}
 	switch {
 	case locked || text == "":

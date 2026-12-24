@@ -29,7 +29,7 @@ String pageName(RcLocalizations l, ShortcutPage p, int index) =>
 String shortcutLabel(RcLocalizations l, Shortcut s) => switch (s) {
   AppShortcut(:final name) => name,
   KeyShortcut(:final keys, :final name) =>
-    name.isEmpty ? comboLabel(keys) : name,
+    name.isEmpty ? comboLabel(l, keys) : name,
   ActionShortcut(:final action) => switch (action) {
     ShortcutAction.playPause => l.mediaPlayPause,
     ShortcutAction.previous => l.mediaPrevious,
@@ -110,6 +110,7 @@ class ShortcutButton extends ConsumerWidget {
     final hint = switch (shortcut) {
       _ when !ok => capabilityReason(l10n, state),
       KeyShortcut(:final keys, :final name) when name.isNotEmpty => comboLabel(
+        l10n,
         keys,
       ),
       _ => '',
@@ -347,7 +348,7 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
                     subtitle: switch (list[i]) {
                       KeyShortcut(:final keys, :final name)
                           when name.isNotEmpty =>
-                        Text(comboLabel(keys)),
+                        Text(comboLabel(l10n, keys)),
                       _ => null,
                     },
                     trailing: Row(
@@ -567,7 +568,7 @@ class _AddDialogState extends ConsumerState<_AddDialog> {
         decoration: InputDecoration(labelText: l10n.shortcutKey),
         items: [
           for (final k in comboKeys)
-            DropdownMenuItem(value: k, child: Text(keyLabel(k))),
+            DropdownMenuItem(value: k, child: Text(keyLabel(l10n, k))),
         ],
         onChanged: (v) => setState(() => _key = v!),
       ),

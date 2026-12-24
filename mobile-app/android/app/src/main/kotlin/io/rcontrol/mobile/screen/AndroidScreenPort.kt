@@ -19,6 +19,7 @@ import io.rcontrol.agent.screen.Quality
 import io.rcontrol.agent.screen.ScreenPort
 import io.rcontrol.agent.screen.StreamListener
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.agent.RcAccessibilityService
 import kotlinx.coroutines.channels.awaitClose
@@ -123,7 +124,7 @@ class AndroidScreenPort(private val ctx: Context) : ScreenPort {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CONSENT_CHANNEL) == null) {
             nm.createNotificationChannel(
-                NotificationChannel(CONSENT_CHANNEL, ctx.getString(R.string.screen_consent_channel), NotificationManager.IMPORTANCE_HIGH),
+                NotificationChannel(CONSENT_CHANNEL, ctx.localized(R.string.screen_consent_channel), NotificationManager.IMPORTANCE_HIGH),
             )
         }
         val pi = PendingIntent.getActivity(ctx, 3, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -131,8 +132,8 @@ class AndroidScreenPort(private val ctx: Context) : ScreenPort {
             CONSENT_NOTIFICATION,
             Notification.Builder(ctx, CONSENT_CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_agent)
-                .setContentTitle(ctx.getString(R.string.screen_consent_title))
-                .setContentText(ctx.getString(R.string.screen_consent_text))
+                .setContentTitle(ctx.localized(R.string.screen_consent_title))
+                .setContentText(ctx.localized(R.string.screen_consent_text))
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .setCategory(Notification.CATEGORY_CALL)

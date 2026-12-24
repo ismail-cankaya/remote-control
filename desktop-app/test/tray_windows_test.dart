@@ -1,6 +1,39 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_desktop/app.dart';
 import 'package:rc_desktop/tray_windows.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+class _Prefs implements AppPrefsStore {
+  @override
+  Future<String?> read() async => null;
+  @override
+  Future<void> write(String json) async {}
+}
+
+class _Admin implements AdminGateway, ElevationGateway {
+  var language = 'tr';
+  final sent = <String>[];
+  AgentSettings get _now => AgentSettings(
+    elevationMethod: ElevationMethod.password,
+    language: language,
+  );
+  @override
+  Stream<RcEvent> get events => const Stream.empty();
+  @override
+  Future<AgentSettings?> settings() async => _now;
+  @override
+  Future<AgentSettings> setLanguage(String l) async {
+    sent.add(l);
+    language = l;
+    return _now;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +77,42 @@ void main() {
     expect(calls[1].$2, {'title': 'Sohbet', 'body': 'Selam', 'tag': 'tel-1'});
     expect(calls[2].$2, {'tag': 'tel-1'});
     expect(calls[4].$2, {'on': false});
+  });
+
+  test('dil tepsiye ve servise her değişiklikte bir kez gider', () async {
+    final admin = _Admin();
+    final c = ProviderContainer(
+      overrides: [
+        appPrefsStoreProvider.overrideWithValue(_Prefs()),
+        adminGatewayProvider.overrideWith((_) => admin),
+        desktopTrayProvider.overrideWith((_) => tray),
+        languageSyncProvider.overrideWith(syncDesktopLanguage),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(languageSyncProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(admin.sent, isEmpty, reason: 'servis zaten Türkçe');
+    c
+        .read(appPrefsProvider.notifier)
+        .change((p) => p.copyWith(language: AppLanguage.en));
+    await pumpEventQueue();
+    expect(admin.sent, ['en']);
+    // Başka bir Windows kullanıcısı değiştirince geri alınmaz.
+    admin.language = 'tr';
+    c.invalidate(agentSettingsProvider);
+    await pumpEventQueue();
+    expect(admin.sent, ['en']);
+    expect(
+      [
+        for (final x in calls)
+          if (x.$1 == 'setLanguage') x.$2,
+      ],
+      [
+        {'language': 'tr'},
+        {'language': 'en'},
+      ],
+    );
   });
 
   test('tıklama ve gizlenme akışları', () async {
