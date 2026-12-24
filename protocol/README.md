@@ -151,6 +151,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `audit.*` | Denetim günlüğü (§5.19), iki kanalda | 3.1.0 |
 | `message.*` | Mesajlaşma (§5.21), iki kanalda | 3.5.0 |
 | `balance.*` | Dijital denge (§5.23), iki kanalda | 5.0.0 |
+| `netguard.*` | Güvenlik ağı köprüsü (§5.24), iki kanalda | 5.7.1 |
 | `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle (Android'de yalnız `power.lock`) | 2, 4 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
 | `system.*` | Sistem bilgisi (`system.info`) | 2 |
@@ -845,6 +846,29 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 - **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
 - **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`; uygulama bulunamadı ya da oturum açık değil `unavailable`, `{reason: "no_app"}`.
 
+### 5.24 `netguard.*` (Güvenlik ağı, 5.7.1)
+
+[ADR-0085](../docs/adr/0085-network-guard-bridge.md). Ayrı kurulan [Güvenlik ağı](https://github.com/ismail-cankaya/network-guard) motoruna köprüdür. Kuralları motor saklar, denetler ve uygular; ajan kimliği, parolayı ve denetim günlüğünü üstlenir. Yetenek `netguard` (motor kuruluysa `available`); Bluetooth'ta da açıktır.
+
+| Metot | `params` | Kanal |
+|---|---|---|
+| `netguard.status` | `{}` | ikisi |
+| `netguard.nonce` | `{}` → `{nonce}`; 2 dakika, bir kez | dış |
+| `netguard.unlock` | `{password, account?}` ya da `{signature}` → durum | ikisi (imza yalnız dış) |
+| `netguard.lock` | `{}` | ikisi |
+| `netguard.key` | `{key}` — onay anahtarı (`balance.quickKey` ile aynı anahtar); `unlock` ister | dış |
+| `netguard.rules.get`, `netguard.rules.put`, `netguard.log.get`, `netguard.log.clear` | motorun sözleşmesindeki gibi | dış |
+| `netguard.managers.get`, `netguard.managers.set` (`{id}`), `netguard.managers.remove` (`{id}`) | `id` eşleşmiş kumanda; adını ajan yazar | ikisi |
+
+`params` ve yanıtlar motora olduğu gibi iletilir; biçimleri: [`netguard/README.md`](netguard/README.md).
+
+- **Kanıt:** `status`, `nonce`, `unlock` ve `lock` dışındakiler `unlock` ister, yoksa `permission_denied` (`proof_required`). Yönetici Modu yerine geçmez. Kanıt bağlantıya aittir; 10 dakika kullanılmayınca biter. Parola, konmuşsa ebeveyn parolasıdır, yoksa `account` Windows yöneticisininki. Yanlış deneme ve bekleme Yönetici Modu ile ortaktır (§5.18).
+- **İmza:** kayıtlı anahtarla `rc-netguard-unlock\n<deviceId>\n<nonce>` metninin ECDSA P-256/SHA-256 imzası (DER, base64). Yanlışsa `bad_signature`.
+- **Durum:** `{state, update?, engine?, unlocked, auth: {parentPassword, key}, manager?, status?}`. `state`: `absent` kurulu değil · `stopped` çalışmıyor · `update` sürümler uyuşmuyor (`update`: güncellenecek olan, `engine` ya da `app`; motorun eski kuralları çalışır) · `ready`. `status` motorun yanıtıdır; yönetici olmayana kurallardan söz etmez. `manager` yalnız motor çalışmazken gelir.
+- **Hatalar:** `permission_denied` `not_manager`; `conflict` `stale` (`data.seq` cihazdaki sıra); `unavailable` `guard_stopped` ya da `update_required`; `invalid_params`.
+- **Olay:** `netguard.changed` `{}` — yalnız yöneticilere, görevi yeni bitene ve cihazın başındaki uygulamaya.
+- **Günlük:** `unlock`, `rules.put`, `log.clear`, `managers.set` ve `managers.remove` denetim günlüğüne yazılır. Günlüğü yönetici olmayan da okuyabildiği için site adı yazılmaz, yalnız sıra, kip ve site sayısı.
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -1052,6 +1076,7 @@ Vektörler: `vectors/gamepad.json`.
 - `kind: "ask"` (5.3.0): bilgisayardaki kişi ek süre istiyor; `account` hesabın kısa adı, `name` uygulama (yoksa bilgisayarın tamamı), `request` isteğin numarası. Yanıtlanana ya da gün dönene kadar durur, eskimez. 5.6.9: `what: "app"` ise süre değil, `name` uygulaması için izin isteniyor. 5.6.14: `what: "task"` ise `name` görevi bitti, onay bekliyor.
 - `kind: "clock"` (5.0.0): süre sınırı olan bilgisayarın saati beklenmedik biçimde değişti; ileri alındıysa `forward: true`.
 - `kind: "parent"` (5.6.1): `what: "reset"` ebeveyn parolası bugünkü bilinmeden değişti; `what: "closed"` `account` hesabında karartma ekranı dışarıdan kapatıldı (ekran birkaç saniyede yeniden kararır). 5.6.6: `what: "off"` hizmet `minutes` dakika kapalı kaldı (bilgisayar açıkken); `what: "account"` sınırı olmayan yeni `account` hesabı.
+- `kind: "guard"` (5.7.1): Güvenlik ağı (§5.24); `what: "stopped"` motor 90 saniyedir çalışmıyor, `"removed"` kaldırıldı, başka bir değer motorun kendi uyarısıdır. Yalnız yöneticilere gider.
 - `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.

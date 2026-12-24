@@ -11,6 +11,7 @@ import (
 	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/clipboard"
+	"remotecontrol/windows-agent/internal/netguard"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -97,6 +98,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"balance.hours":  avail(s.d.Balance != nil), // kullanım saatleri ve istisnalar
 			"balance.dim":    avail(s.d.Balance != nil), // karartma ve uyku eylemi
 			"balance.shared": avail(s.d.Balance != nil), // ortak hesap ve ebeveyn parolası
+			"netguard":       avail(s.d.Netguard != nil && s.d.Netguard.Info().State != netguard.StateAbsent),
 			"alerts.watch":   avail(s.d.Alerts != nil),
 			"screen.view":    avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
@@ -275,6 +277,9 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	}
 	if strings.HasPrefix(msg.Method, "balance.") {
 		return c.s.balance(c.subject(), msg)
+	}
+	if strings.HasPrefix(msg.Method, "netguard.") {
+		return c.s.netguard(c.ctx, c.subject(), c.ClientID(), &c.guard, msg)
 	}
 	switch msg.Method {
 	case "audit.list", "audit.verify":

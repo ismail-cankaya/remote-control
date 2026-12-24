@@ -33,6 +33,8 @@ const (
 	KindAsk = "ask"
 	// KindParent: ebeveyn parolası sıfırlandı ya da karartma ekranı kapatıldı (ADR-0070).
 	KindParent = "parent"
+	// KindGuard: Güvenlik ağı durdu ya da uygulanamıyor (ADR-0085). Yalnız yöneticisine gider.
+	KindGuard = "guard"
 )
 
 const (
@@ -70,7 +72,7 @@ type Alert struct {
 	Forward bool `json:"forward,omitempty"`
 
 	// What, KindParent'ta ne olduğudur: "reset", "closed", "off" (Minutes) ya da "account". KindAsk'ta
-	// "app": Name için izin isteniyor; "task": Name görevi bitti.
+	// "app": Name için izin isteniyor; "task": Name görevi bitti. KindGuard'da ne olduğudur.
 	What    string `json:"what,omitempty"`
 	Minutes int    `json:"minutes,omitempty"`
 
@@ -214,6 +216,16 @@ func (h *Hub) ParentAlert(what, account string, minutes int) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.add(Alert{Kind: KindParent, What: what, Account: account, Minutes: minutes})
+}
+
+// GuardAlert Güvenlik ağının yöneticilerine what'ı bildirir ("stopped", "removed" ya da motorun kendi
+// uyarısı).
+func (h *Hub) GuardAlert(clients []string, what string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, c := range clients {
+		h.add(Alert{Kind: KindGuard, What: what, client: c})
+	}
 }
 
 // SetAsk bekleyen ek süre isteğini bildirir; kapalı telefon açılınca da görür. what boşsa

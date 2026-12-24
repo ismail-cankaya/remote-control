@@ -261,6 +261,7 @@ func (s *ControlServer) elevationChanged(id string, st authz.Status, reason stri
 type localConn struct {
 	*wire
 	subject authz.Subject
+	guard   guardProof
 }
 
 func (a *AdminServer) newLocalConn(w *wire) *localConn {
