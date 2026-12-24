@@ -203,7 +203,9 @@ func (e *Engine) tick(ctx context.Context) {
 		}
 		if jump := wall.Sub(e.lastWall) - (up - e.lastUp); jump.Abs() > clockSlack {
 			e.o.Log.Warn("bilgisayarın saati beklenmedik değişti", "jump", jump)
-			e.event(Event{Kind: EventClock, Jump: jump.Round(time.Second)})
+			if e.AnyLimits() {
+				e.event(Event{Kind: EventClock, Jump: jump.Round(time.Second)})
+			}
 		}
 	}
 	e.started, e.lastWall, e.lastUp, e.lastAwake = true, wall, up, awake

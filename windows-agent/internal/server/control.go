@@ -84,6 +84,11 @@ type ControlDeps struct {
 	// MessageAlerts, okunmamış mesajı telefonun dinlediği uyarılara koyar (alerts.Hub); nil olabilir.
 	MessageAlerts MessageAlerts
 
+	// Balance, kullanım süresi ve sınırlarıdır (ADR-0068); nil → balance.limit "unsupported".
+	Balance BalanceService
+	// ClockAlerts, saat değişikliğini telefonlara bildirir (alerts.Hub); nil olabilir.
+	ClockAlerts ClockAlerts
+
 	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
 	Gamepad GamepadService
 

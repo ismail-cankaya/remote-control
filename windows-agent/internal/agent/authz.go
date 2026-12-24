@@ -17,9 +17,10 @@ import (
 // openAuthz veritabanını, denetim günlüğünü ve Yönetici Modu'nu açar. Bozuk veritabanı uzaktan
 // kontrolü durdurmaz: yönetici isteyen işler ve veritabanını kullanan özellikler kapalı kalır;
 // o zaman *db.DB nil döner.
-func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, log *slog.Logger) (*authz.Manager, *db.DB, func()) {
+func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, lim *limits, log *slog.Logger) (*authz.Manager, *db.DB, func()) {
 	o := authz.Options{
 		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
+		NeedAccount: lim.needAccount, Admins: authz.AdminLogon{Allowed: lim.allowed},
 		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
 		ConsoleUser: func() (string, error) {
 			id := windows.WTSGetActiveConsoleSessionId()
@@ -30,7 +31,7 @@ func openAuthz(opt Options, settings *config.Settings, confirm func(context.Cont
 		},
 	}
 	if opt.FakeElevation {
-		o.Verifier, o.ConsoleUser = authz.FakeVerifier{}, authz.FakeConsoleUser
+		o.Verifier, o.ConsoleUser, o.Admins = authz.FakeVerifier{}, authz.FakeConsoleUser, authz.FakeVerifier{}
 	}
 	closeDB := func() {}
 	d, err := db.Open(filepath.Join(opt.DataDir, "data.db"))

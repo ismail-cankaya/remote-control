@@ -96,6 +96,7 @@ func main() {
 		ScreenFake:    *screenFake,
 		FakeElevation: true,
 		GamepadFake:   *gamepadFake,
+		BalanceFake:   true,
 		SupportFake:   support,
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()

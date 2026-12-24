@@ -158,7 +158,7 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 }
 
 // guard, yönetici isteyen işi yetki ve günlükten geçirip çalıştırır.
-func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.Message, run func() (any, *rpcError)) (any, *rpcError) {
+func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.Message, detail string, run func() (any, *rpcError)) (any, *rpcError) {
 	if m == nil {
 		return nil, elevationErr(authz.ErrAdminRequired)
 	}
@@ -167,7 +167,7 @@ func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.
 	if auditNextPage(msg) || quietReads[method] {
 		err = m.RequireQuiet(ctx, s, method)
 	} else {
-		err = m.RequireDetail(ctx, s, method, settingsDetail(msg))
+		err = m.RequireDetail(ctx, s, method, detail)
 	}
 	if err != nil {
 		return nil, elevationErr(err)
@@ -177,6 +177,14 @@ func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.
 		m.Failed(s, method, rerr.code)
 	}
 	return res, rerr
+}
+
+// auditDetail izin verilen satıra yazılacak ayrıntıdır.
+func (s *ControlServer) auditDetail(msg protocol.Message) string {
+	if d := settingsDetail(msg); d != "" {
+		return d
+	}
+	return s.balanceDetail(msg)
 }
 
 func (c *conn) subject() authz.Subject {
