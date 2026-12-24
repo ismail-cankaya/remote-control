@@ -22,7 +22,7 @@
 | 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | 👀 |
 | 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | 👀 |
 | 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | 👀 |
-| 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | ⏳ |
+| 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | 👀 |
 | 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | ⏳ |
 | 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | ⏳ |
 | 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | ⏳ |
@@ -196,6 +196,22 @@ Bilinenler, istek, izin, ret ve hizmetin yeniden başlaması testlidir. Gerçek 
 - [ ] Telefona bildirim gelsin; dokununca süre sayfası açılsın; **İzin ver** deyince ekran açılsın
 - [ ] Başka bir uygulamada **Engelle** de: ekranda istek düğmesi kalmasın
 - [ ] Uygulama güncellenince yeniden izin istemesin
+
+## 5.6.10 — Uygulama kategorileri
+
+- [x] **1.** Oyun, video, sohbet, ders; tahmin ve elle düzeltme
+- [x] **2.** Kategoriye ortak süre
+- [x] **3.** Kategori sayfası, sınır düğmesi
+- [x] **4.** Protokol, ADR-0079, kılavuz, sürüm, test
+
+### Sonuç
+Tahmin, ortak sayım, düzeltmenin geçmişe uygulanması ve yeniden başlama testlidir. Tahmin listesi gerçek bir çocuk bilgisayarında denenmedi.
+
+### Elle denenecekler
+- [ ] **Oyunlar**'a kısa süre koy, iki ayrı oyunda böl: toplam dolunca uygulansın
+- [ ] **Uygulama kategorileri**nde evdeki uygulamalara bak; yanlış tahminleri not et
+- [ ] Bir uygulamanın kategorisini değiştir: bugünkü süre yeni kategoriye geçsin
+- [ ] 5.6.9 telefonla bak: kategori sınırı "Oyunlar" uygulaması gibi görünsün
 
 ## Bulut ortamı
 

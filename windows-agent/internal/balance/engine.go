@@ -236,15 +236,16 @@ type Engine struct {
 	o Options
 	s store
 
-	mu       sync.Mutex
-	accounts map[string]*account
-	live     map[uint32]*live
-	apps     map[string]App // görülen uygulamalar
-	holidays calendar
-	askedAt  map[int64]time.Duration // kural → son yanıtın Awake zamanı
-	gone     []int64                 // düşen istekler; tick duyurur
-	parent   parentSecret
-	rounds   int // yeni parolanın PBKDF2 turu
+	mu          sync.Mutex
+	accounts    map[string]*account
+	live        map[uint32]*live
+	apps        map[string]App // görülen uygulamalar
+	holidays    calendar
+	categorized []Categorized
+	askedAt     map[int64]time.Duration // kural → son yanıtın Awake zamanı
+	gone        []int64                 // düşen istekler; tick duyurur
+	parent      parentSecret
+	rounds      int // yeni parolanın PBKDF2 turu
 
 	// yalnız tick
 	started                      bool
@@ -287,7 +288,11 @@ func Open(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{o: o, s: s, holidays: holidays, parent: secret, rounds: kdfRounds, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
+	categorized, err := s.loadCategories()
+	if err != nil {
+		return nil, err
+	}
+	return &Engine{o: o, s: s, holidays: holidays, categorized: categorized, parent: secret, rounds: kdfRounds, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
 }
 
 // SetHooks bildirimleri sonradan bağlar; Run'dan önce çağrılmalıdır.
@@ -493,6 +498,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if act.Sound {
 			l.lastSound = awake
 		}
+		l.app = e.tag(l.app)
 		// Yardımcı yanıt vermezken istisna tanınmaz: onu kapatmak süreyi serbest bırakmasın.
 		l.exempt = nil
 		if known && !act.raw {
@@ -874,8 +880,9 @@ func (e *Engine) Limited(sid string) bool {
 type RuleState struct {
 	Rule
 	Verdict
-	Ask    *Ask // bugünkü son istek; nil: yok
-	Exempt bool // uygulama kuralı: uygulama sınıra sayılmıyor
+	Ask    *Ask          // bugünkü son istek; nil: yok
+	Exempt bool          // uygulama kuralı: uygulama sınıra sayılmıyor
+	Used   time.Duration // günlük sınırın saydığı
 }
 
 // AccountState, bir hesabın bugünkü durumudur.
@@ -908,6 +915,7 @@ type AccountState struct {
 type AppUse struct {
 	ID, Name string
 	Used     time.Duration
+	Category string // "": yok
 }
 
 // maxApps, yanıttaki uygulama sayısıdır.
@@ -936,10 +944,15 @@ func (e *Engine) used(a *account) []AppUse {
 				name = r.App.Name
 			}
 		}
+		app, ok := e.apps[k]
+		if !ok {
+			app = App{Keys: []string{k}, Name: name}
+		}
+		cat := e.categoryOf(app)
 		if name == "" {
 			name = k
 		}
-		out = append(out, AppUse{k, name, d})
+		out = append(out, AppUse{k, name, d, cat})
 	}
 	slices.SortFunc(out, func(x, y AppUse) int {
 		if c := cmp.Compare(y.Used, x.Used); c != 0 {
@@ -1016,6 +1029,7 @@ func (e *Engine) State() ([]AccountState, error) {
 			if r.hours() {
 				st.Hours = &x
 			} else {
+				x.Used = e.usedFor(a, r)
 				st.Rules = append(st.Rules, x)
 			}
 		}
@@ -1074,7 +1088,9 @@ type LimitDays struct {
 // SaveLimit, Save gibidir; günlere göre ayarları da koyar.
 func (e *Engine) SaveLimit(ctx context.Context, sid, app string, minutes int, action string, days LimitDays) error {
 	r := Rule{Minutes: minutes, Action: action}
-	if app != "" {
+	if x, ok := categoryApp(app); ok {
+		r.App = x
+	} else if app != "" {
 		x, err := e.resolve(ctx, sid, app)
 		if err != nil {
 			return err
@@ -1108,6 +1124,9 @@ func (e *Engine) saveRule(sid string, r Rule, days LimitDays) error {
 }
 
 func (e *Engine) resolve(ctx context.Context, sid, id string) (App, error) {
+	if _, ok := categoryApp(id); ok { // yalnız SaveLimit kabul eder
+		return App{}, ErrNoApp
+	}
 	e.mu.Lock()
 	known, ok := e.apps[id]
 	if a := e.accounts[sid]; a != nil {

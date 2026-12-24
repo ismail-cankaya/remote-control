@@ -54,3 +54,21 @@ func TestBalanceNewApp(t *testing.T) {
 		t.Errorf("allow yok: %s", got)
 	}
 }
+
+func TestBalanceCategory(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	r := resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "app": "cat:game", "minutes": 30, "action": "warn"}))
+	_, rule := ruleOf(t, r)
+	if rule["category"] != "game" || rule["app"].(map[string]any)["name"] != "Oyunlar" {
+		t.Errorf("kural %v", rule)
+	}
+	r = resultOf(t, c.call("balance.category", map[string]any{"app": "start:sahte", "category": "chat"}))
+	if got := fmt.Sprint(r["categories"]); got != "[map[category:chat id:start:sahte name:Listedeki start:sahte]]" {
+		t.Errorf("categories %s", got)
+	}
+	if got := errorOf(t, c.call("balance.category", map[string]any{"app": "start:sahte"})).Code; got != "invalid_params" {
+		t.Errorf("category yok: %s", got)
+	}
+}

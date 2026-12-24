@@ -120,6 +120,8 @@ var schema = []string{
 		at INTEGER NOT NULL
 	);
 	INSERT INTO sqlite_sequence (name, seq) VALUES ('balance_app_asks', %d);`, firstWant),
+	// Kategorisi elle seçilen uygulamalar (ADR-0079).
+	`CREATE TABLE balance_categories (app TEXT PRIMARY KEY, name TEXT NOT NULL, keys TEXT NOT NULL, category TEXT NOT NULL) WITHOUT ROWID;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -162,20 +164,6 @@ func (a *account) rule(id int64) *Rule {
 	return nil
 }
 
-// usedFor kuralın saydığı bugünkü süredir.
-func (a *account) usedFor(r Rule) time.Duration {
-	if r.whole() {
-		return a.used
-	}
-	var d time.Duration
-	for i, k := range r.App.Keys {
-		if !slices.Contains(r.App.Keys[:i], k) {
-			d += a.apps[k]
-		}
-	}
-	return d
-}
-
 // countApp süreyi öndeki uygulamaya yazar. Kural uygulamayı başka adından tanıdıysa süre kuralın
 // adına yazılır; yoksa sınır hiç dolmazdı.
 func (a *account) countApp(app *App, step time.Duration) {
@@ -184,7 +172,7 @@ func (a *account) countApp(app *App, step time.Duration) {
 	}
 	key := app.Keys[0]
 	for _, r := range a.rules {
-		if r.matches(app) && !slices.Contains(r.App.Keys, key) {
+		if r.Category() == "" && r.matches(app) && !slices.Contains(r.App.Keys, key) {
 			key = r.App.Keys[0]
 			break
 		}

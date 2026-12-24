@@ -130,7 +130,7 @@ func EvaluateHours(r Rule, day string, now, extra time.Time) Verdict {
 func (e *Engine) judge(a *account, r Rule, wall time.Time) Verdict {
 	r.cal = e.holidays
 	if !r.hours() {
-		return Evaluate(r, a.day, a.usedFor(r))
+		return Evaluate(r, a.day, e.usedFor(a, r))
 	}
 	now := e.local(a, wall)
 	return EvaluateHours(r, a.day, now, now.Add(r.ExtraUntil.Sub(wall)))

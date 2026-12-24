@@ -5397,4 +5397,50 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceAppAnswer => 'Uygulama izni isteği yanıtlandı';
+
+  @override
+  String get categoryTitle => 'Uygulama kategorileri';
+
+  @override
+  String get categoryNavHint => 'Oyun, video, sohbet, ders';
+
+  @override
+  String get categoryHint =>
+      'Kategoriye konan süre, o kategorideki bütün uygulamalarda ortaktır. Kategoriler tahmin edilir; yanlışsa uygulamaya dokunup düzeltin. Bütün hesaplar için geçerlidir. Tarayıcıda açılan oyun ve videolar tarayıcının süresine sayılır.';
+
+  @override
+  String get categoryGame => 'Oyunlar';
+
+  @override
+  String get categoryVideo => 'Video';
+
+  @override
+  String get categoryChat => 'Sohbet';
+
+  @override
+  String get categoryStudy => 'Ders';
+
+  @override
+  String get categoryNone => 'Kategorisiz';
+
+  @override
+  String get categoryAuto => 'Kendiliğinden seçilsin';
+
+  @override
+  String get categoryManual => 'Elle seçildi';
+
+  @override
+  String get categoryAdd => 'Başka bir uygulama';
+
+  @override
+  String get categoryLimit => 'Kategoriye sınır koy';
+
+  @override
+  String get categoryLimitHint => 'Örneğin bütün oyunlara ortak süre';
+
+  @override
+  String get categoryShared => 'Ortak süre';
+
+  @override
+  String get auditBalanceCategory => 'Uygulamanın kategorisi değiştirildi';
 }

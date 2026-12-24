@@ -39,8 +39,16 @@ class BalanceRule {
     this.until,
     this.dayMinutes = const [],
     this.todayMinutes,
+    this.category,
+    this.used,
   });
   final int id;
+
+  /// Doluysa sınır kategorinindir; [app] onun adıdır.
+  final BalanceCategory? category;
+
+  /// Uygulama ya da kategori sınırının bugün saydığı; null: 5.6.10 öncesi bilgisayar.
+  final Duration? used;
 
   /// Pazartesiden başlayarak günlerin kendi süresi, 0 ise [minutes] geçer; boş: bütün günler aynı
   /// (5.6.3).
@@ -117,6 +125,8 @@ class BalanceRule {
       todayMinutes: json['todayMinutes'] is int
           ? json['todayMinutes'] as int
           : null,
+      category: BalanceCategory.of(json['category']),
+      used: json['usedSeconds'] is int ? _seconds(json['usedSeconds']) : null,
     );
   }
 }
@@ -266,21 +276,40 @@ class BalanceRequest {
 }
 
 /// Sınır konabilen uygulama ve bugünkü süresi.
+/// Uygulama kategorisi (5.6.10, ADR-0079); süresi ortak olabilir.
+enum BalanceCategory {
+  game,
+  video,
+  chat,
+  study;
+
+  static BalanceCategory? of(Object? v) =>
+      values.where((c) => c.name == v).firstOrNull;
+
+  /// Kategori sınırının uygulama kimliği.
+  String get appId => 'cat:$name';
+}
+
 class BalanceApp {
   const BalanceApp({
     required this.id,
     required this.name,
     this.used = Duration.zero,
+    this.category,
   });
   final String id;
   final String name;
   final Duration used;
+
+  /// null: kategorisi yok ya da 5.6.10 öncesi bilgisayar.
+  final BalanceCategory? category;
 
   static BalanceApp? fromJson(Object? json) => switch (json) {
     {'id': final String id, 'name': final String name} => BalanceApp(
       id: id,
       name: name,
       used: _seconds(json['usedSeconds']),
+      category: BalanceCategory.of(json['category']),
     ),
     _ => null,
   };
@@ -557,7 +586,12 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
     this.holidays,
     this.doors,
     this.quickKey,
+    this.categorized,
   });
+
+  /// Kategorisi elle seçilen uygulamalar; kategorisi null olan: hiçbiri. null: 5.6.10 öncesi
+  /// bilgisayar, kategori yok.
+  final List<BalanceApp>? categorized;
 
   /// Bu kumandanın hızlı işlem anahtarı bilgisayarda kayıtlı (5.6.7); null: hızlı işlem yok.
   final bool? quickKey;
@@ -589,6 +623,10 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
       parent: BalanceParent.fromJson(m['parent']),
       quickKey: switch (m['quick']) {
         final Map<Object?, Object?> q => q['key'] == true,
+        _ => null,
+      },
+      categorized: switch (m['categories']) {
+        final List<Object?> l => [for (final x in l) ?BalanceApp.fromJson(x)],
         _ => null,
       },
       doors: switch (m['doors']) {
@@ -663,6 +701,14 @@ abstract interface class BalanceApi {
 
   /// Listede olmayan uygulamaların durumunu seçer.
   Future<BalanceList> gate(String sid, BalanceGateMode mode);
+
+  /// Uygulamanın kategorisini bütün hesaplar için seçer. [category] null ise [auto] seçimi
+  /// siler, değilse kategorisiz yapar.
+  Future<BalanceList> category(
+    String app,
+    BalanceCategory? category, {
+    bool auto = false,
+  });
 
   /// Uygulama izni isteğini yanıtlar; uygulama izinlilere ya da engellilere girer.
   Future<BalanceList> appAnswer(String sid, int request, {required bool allow});
@@ -803,6 +849,15 @@ class BalanceClient implements BalanceApi {
     {'sid': sid, 'mode': mode.name},
     const Duration(seconds: 30), // uygulama listesi okunur
   );
+  @override
+  Future<BalanceList> category(
+    String app,
+    BalanceCategory? category, {
+    bool auto = false,
+  }) => _call('balance.category', {
+    'app': app,
+    'category': category?.name ?? (auto ? '' : 'none'),
+  });
   @override
   Future<BalanceList> appAnswer(
     String sid,

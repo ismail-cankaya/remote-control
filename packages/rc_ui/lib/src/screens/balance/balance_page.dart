@@ -21,6 +21,7 @@ import 'app_rules.dart';
 import 'balance_text.dart';
 import 'child_page.dart';
 import 'day_limits.dart';
+import 'categories.dart';
 import 'holidays.dart';
 import 'kids.dart';
 import 'parent_password.dart';
@@ -147,6 +148,22 @@ class BalanceView extends ConsumerWidget {
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => ProtectionPage(doors: doors),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        if (accounts.categorized != null &&
+            accounts.any((a) => a.limited || (a.apps?.isNotEmpty ?? false)))
+          SettingsGroup(
+            children: [
+              NavRow(
+                icon: Icons.category_outlined,
+                title: l10n.categoryTitle,
+                subtitle: l10n.categoryNavHint,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CategoriesPage(deviceId: deviceId),
                   ),
                 ),
               ),
@@ -752,9 +769,12 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           children: [
             for (final r in a.appRules)
               NavRow(
-                icon: Icons.hourglass_bottom_outlined,
+                icon: r.category == null
+                    ? Icons.hourglass_bottom_outlined
+                    : Icons.category_outlined,
                 title: r.app!.name,
                 subtitle: [
+                  if (r.category != null) l10n.categoryShared,
                   l10n.balanceLimitValue(
                     balanceTime(
                       l10n,
@@ -792,6 +812,18 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 if (await _ready() && mounted) await _pick(_edit);
               }),
             ),
+            if (widget.list.categorized != null)
+              ActionRow(
+                title: l10n.categoryLimit,
+                subtitle: l10n.categoryLimitHint,
+                label: l10n.balancePick,
+                disabledReason: blocked,
+                onPressed: when(() async {
+                  if (!await _ready() || !context.mounted) return;
+                  final c = await pickBalanceCategory(context);
+                  if (c != null && mounted) await _edit(c);
+                }),
+              ),
             for (final x in a.exempt)
               ActionRow(
                 title: x.name,
@@ -831,7 +863,9 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
   static const _shownApps = 5;
 
   static Duration _usedOf(List<BalanceApp> apps, BalanceRule r) =>
-      apps.where((x) => x.id == r.app!.id).firstOrNull?.used ?? Duration.zero;
+      r.used ??
+      apps.where((x) => x.id == r.app!.id).firstOrNull?.used ??
+      Duration.zero;
 }
 
 sealed class _LimitChoice {

@@ -125,6 +125,9 @@ void main() {
     await api.removeKid('child:1');
     await api.gate('S-1', BalanceGateMode.approve);
     await api.appAnswer('S-1', 7, allow: true);
+    await api.category('x', BalanceCategory.video);
+    await api.category('x', null);
+    await api.category('x', null, auto: true);
     await api.gateApp('S-1', 'steam:1', BalanceAppRule.block);
     await api.gateApp('S-1', 'steam:1', null);
     await api.quickKey('QUJD');
@@ -166,6 +169,9 @@ void main() {
       'balance.kidRemove {sid: child:1}',
       'balance.gate {sid: S-1, mode: approve}',
       'balance.appAnswer {sid: S-1, request: 7, allow: true}',
+      'balance.category {app: x, category: video}',
+      'balance.category {app: x, category: none}',
+      'balance.category {app: x, category: }',
       'balance.gateApp {sid: S-1, app: steam:1, rule: block}',
       'balance.gateApp {sid: S-1, app: steam:1, rule: }',
       'balance.quickKey {key: QUJD}',
@@ -419,5 +425,41 @@ void main() {
       }).now,
       isNull,
     );
+  });
+
+  test('kategoriler (5.6.10)', () {
+    BalanceList parse(Map<String, Object?> more) => BalanceList.fromResult({
+      'accounts': [
+        {
+          'sid': 'S-1',
+          'name': 'cocuk',
+          'rules': [
+            {
+              'id': 1,
+              'minutes': 30,
+              'action': 'warn',
+              'app': {'id': 'cat:game', 'name': 'Oyunlar'},
+              'usedSeconds': 60,
+              'category': 'game',
+            },
+          ],
+          'apps': [
+            {'id': 'a', 'name': 'A', 'usedSeconds': 5, 'category': 'chat'},
+            {'id': 'b', 'name': 'B', 'usedSeconds': 5, 'category': 'yeni'},
+          ],
+        },
+      ],
+      ...more,
+    });
+    final l = parse({
+      'categories': [
+        {'id': 'c', 'name': 'C', 'category': 'none'},
+      ],
+    });
+    expect(l.first.rules.single.category, BalanceCategory.game);
+    expect(l.first.rules.single.used, const Duration(minutes: 1));
+    expect(l.first.apps!.map((a) => a.category), [BalanceCategory.chat, null]);
+    expect(l.categorized!.single.category, isNull);
+    expect(parse({}).categorized, isNull);
   });
 }

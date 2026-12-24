@@ -784,6 +784,64 @@ void main() {
     expect(find.text('cocuk, Oyun için izin istiyor'), findsNothing);
   });
 
+  testWidgets('kategoriler (5.6.10)', (t) async {
+    final b = FakeBalance()
+      ..categorized = []
+      ..set(
+        's-cocuk',
+        apps: [
+          const BalanceApp(
+            id: 'steam:1',
+            name: 'Yarış',
+            category: BalanceCategory.game,
+          ),
+        ],
+        rules: [
+          const BalanceRule(
+            id: 4,
+            minutes: 60,
+            action: BalanceAction.warn,
+            app: BalanceApp(id: 'cat:game', name: 'Oyunlar'),
+            category: BalanceCategory.game,
+            used: Duration(minutes: 25),
+          ),
+        ],
+      );
+    await open(t, balance: b);
+    expect(find.textContaining('Ortak süre'), findsOne);
+    expect(find.text('25 dk'), findsOne);
+    await t.ensureVisible(find.text('Kategoriye sınır koy'));
+    await t.tap(
+      find.descendant(
+        of: find.widgetWithText(ActionRow, 'Kategoriye sınır koy'),
+        matching: find.text('Seç'),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Video'));
+    await settle(t);
+    expect(find.textContaining('Video'), findsWidgets);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(b.calls.last, startsWith('save:s-cocuk:cat:video:60'));
+
+    await t.scrollUntilVisible(find.text('Uygulama kategorileri'), 200);
+    await t.tap(find.text('Uygulama kategorileri'));
+    await settle(t);
+    await t.tap(find.text('Yarış'));
+    await settle(t);
+    expect(find.text('Kendiliğinden seçilsin'), findsNothing);
+    await t.tap(find.text('Ders'));
+    await settle(t);
+    expect(b.calls.last, 'category:steam:1:study:false');
+    expect(find.text('Elle seçildi'), findsOne);
+    await t.tap(find.text('Ad steam:1'));
+    await settle(t);
+    await t.tap(find.text('Kendiliğinden seçilsin'));
+    await settle(t);
+    expect(b.calls.last, 'category:steam:1:null:true');
+  });
+
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);

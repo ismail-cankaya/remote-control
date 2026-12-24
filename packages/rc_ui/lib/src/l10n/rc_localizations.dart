@@ -9456,6 +9456,96 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Uygulama izni isteği yanıtlandı'**
   String get auditBalanceAppAnswer;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kategorileri'**
+  String get categoryTitle;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyun, video, sohbet, ders'**
+  String get categoryNavHint;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriye konan süre, o kategorideki bütün uygulamalarda ortaktır. Kategoriler tahmin edilir; yanlışsa uygulamaya dokunup düzeltin. Bütün hesaplar için geçerlidir. Tarayıcıda açılan oyun ve videolar tarayıcının süresine sayılır.'**
+  String get categoryHint;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Oyunlar'**
+  String get categoryGame;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Video'**
+  String get categoryVideo;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sohbet'**
+  String get categoryChat;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders'**
+  String get categoryStudy;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategorisiz'**
+  String get categoryNone;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendiliğinden seçilsin'**
+  String get categoryAuto;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle seçildi'**
+  String get categoryManual;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir uygulama'**
+  String get categoryAdd;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kategoriye sınır koy'**
+  String get categoryLimit;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Örneğin bütün oyunlara ortak süre'**
+  String get categoryLimitHint;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak süre'**
+  String get categoryShared;
+
+  /// Uygulama kategorileri (5.6.10)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamanın kategorisi değiştirildi'**
+  String get auditBalanceCategory;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

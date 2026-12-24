@@ -144,7 +144,7 @@ func (e *Engine) Answer(sid string, rule, ask int64, minutes int) error {
 // grant kurala d kadar süre ekler ve eklenen süreyi döner. e.mu altında çağrılır.
 func (e *Engine) grant(a *account, r *Rule, wall time.Time, d time.Duration) time.Duration {
 	r.cal = e.holidays
-	over := max(a.usedFor(*r)-r.allowed(a.day), 0)
+	over := max(e.usedFor(a, *r)-r.allowed(a.day), 0)
 	if r.ExtraDay != a.day {
 		r.ExtraDay, r.Extra = a.day, 0
 	}
