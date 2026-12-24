@@ -16,5 +16,19 @@ func (FakeVerifier) Verify(_, password string) error {
 	return nil
 }
 
+// FakeAdmin, sahte bilgisayarın Windows yönetici hesabıdır.
+const FakeAdmin = "yonetici"
+
+// VerifyAdmin yalnız FakeAdmin'i FakePassword ile kabul eder.
+func (v FakeVerifier) VerifyAdmin(account, password string) error {
+	if err := v.Verify("", password); err != nil {
+		return err
+	}
+	if account != FakeAdmin {
+		return ErrNotAdmin
+	}
+	return nil
+}
+
 // FakeConsoleUser, sahte oturum kullanıcısıdır.
 func FakeConsoleUser() (string, error) { return `TEST\kullanıcı`, nil }

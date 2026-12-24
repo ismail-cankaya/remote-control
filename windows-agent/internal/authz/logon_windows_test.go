@@ -23,3 +23,15 @@ func TestConsoleUserOfOwnSession(t *testing.T) {
 		t.Fatalf("biçim = %q", u)
 	}
 }
+
+// Yalnız okuma: bu sürecin belirteci.
+func TestIsAdminToken(t *testing.T) {
+	tok, err := windows.OpenCurrentProcessToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tok.Close()
+	if _, err := isAdminToken(tok); err != nil {
+		t.Fatal(err)
+	}
+}

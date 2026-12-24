@@ -28,6 +28,19 @@ type rig struct {
 	idle   time.Duration
 	events chan string
 	ask    func(context.Context, string) error
+	need   bool // yönetici hesabı gerekli
+}
+
+const adminUser = `PC\anne`
+
+func (r *rig) VerifyAdmin(account, password string) error {
+	if password != secret {
+		return errors.New("yanlış: " + password)
+	}
+	if account != adminUser {
+		return ErrNotAdmin
+	}
+	return nil
 }
 
 func (r *rig) now() time.Time { r.mu.Lock(); defer r.mu.Unlock(); return r.clock }
@@ -51,10 +64,17 @@ func (r *rig) open() {
 		r.t.Fatal(err)
 	}
 	r.Manager, err = NewManager(Options{DB: r.db, Audit: l, Verifier: r, Now: r.now, Grace: 30 * time.Millisecond,
-		Method:      func() string { return r.method },
-		Idle:        func() time.Duration { return r.idle },
-		ConsoleUser: func() (string, error) { return r.user, nil },
+		Method: func() string { return r.method },
+		Idle:   func() time.Duration { return r.idle },
+		ConsoleUser: func() (string, error) {
+			if r.user == "" {
+				return "", ErrNoSession
+			}
+			return r.user, nil
+		},
 		Confirm:     func(ctx context.Context, v string) error { return r.ask(ctx, v) },
+		NeedAccount: func(string) bool { return r.need },
+		Admins:      r,
 		Changed:     func(id string, st Status, reason string) { r.events <- id + " " + reason },
 	})
 	if err != nil {
@@ -310,4 +330,79 @@ func TestPolicyRejectsDuplicateAndUnknown(t *testing.T) {
 		}
 	}()
 	p.Add(Admin, "a.b")
+}
+
+func (r *rig) beginAs(account, password string) error {
+	_, err := r.BeginAs(context.Background(), phone, account, &password, 0)
+	return err
+}
+
+func TestLimitedAccount(t *testing.T) {
+	r := newRig(t)
+	r.need = true
+	asked := false
+	r.ask = func(context.Context, string) error { asked = true; return nil }
+	if err := r.begin(secret); !errors.Is(err, ErrAccountRequired) {
+		t.Fatalf("kendi parolası: %v", err)
+	}
+	r.method = "prompt"
+	if _, err := r.Begin(context.Background(), phone, nil, 0); !errors.Is(err, ErrAccountRequired) || asked {
+		t.Fatalf("onay sorusu: %v %v", err, asked)
+	}
+	if err := r.beginAs(`PC\ismail`, secret); !errors.Is(err, ErrNotAdmin) {
+		t.Fatalf("yönetici olmayan hesap: %v", err)
+	}
+	var bp *BadPasswordError
+	if err := r.beginAs(adminUser, "x"); !errors.As(err, &bp) || bp.Remaining != MaxPasswordAttempts-2 {
+		t.Fatalf("yanlış parola: %v", err)
+	}
+	if r.Active(phone.ID) {
+		t.Fatal("yetki açıldı")
+	}
+	r.user = "" // oturum açma ekranı
+	if err := r.beginAs(adminUser, secret); err != nil || !r.Active(phone.ID) {
+		t.Fatalf("yönetici hesabı: %v", err)
+	}
+	r.EndUnproven("")
+	if !r.Active(phone.ID) {
+		t.Fatal("yönetici hesabıyla açılan yetki kapandı")
+	}
+	r.End(phone.ID)
+	for range MaxPasswordAttempts {
+		_ = r.beginAs(adminUser, "x")
+	}
+	var lo *LockedOutError
+	if err := r.beginAs(adminUser, secret); !errors.As(err, &lo) {
+		t.Fatalf("kilit: %v", err)
+	}
+}
+
+func TestNewLimitEndsOtherSessions(t *testing.T) {
+	r := newRig(t)
+	tablet := Subject{ID: "tablet", Name: "Tablet"}
+	r.Connected(tablet.ID)
+	if err := r.begin(secret); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Begin(context.Background(), tablet, new(secret), 0); err != nil {
+		t.Fatal(err)
+	}
+	r.EndUnproven(phone.ID)
+	if !r.Active(tablet.ID) {
+		t.Fatal("sınır yokken kapandı")
+	}
+	r.need = true
+	r.EndUnproven(phone.ID)
+	if r.Active(tablet.ID) || !r.Active(phone.ID) {
+		t.Fatal("sınırı koyanınki sürmeli, öteki kapanmalı")
+	}
+}
+
+func TestLimitDuringPrompt(t *testing.T) {
+	r := newRig(t)
+	r.method = "prompt"
+	r.ask = func(context.Context, string) error { r.need = true; return nil }
+	if _, err := r.Begin(context.Background(), phone, nil, 0); !errors.Is(err, ErrAccountRequired) || r.Active(phone.ID) {
+		t.Fatalf("onay sürerken konan sınır: %v", err)
+	}
 }

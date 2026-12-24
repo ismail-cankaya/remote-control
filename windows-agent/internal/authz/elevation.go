@@ -31,6 +31,7 @@ const (
 	ReasonDisconnected = "disconnected"
 	ReasonRevoked      = "revoked"
 	ReasonUserChanged  = "user_changed"
+	ReasonLimited      = "limited" // süre sınırı kondu; yönetici hesabıyla yeniden açılmalı
 )
 
 // Sunucu bu hataları protokol kodlarına eşler (protocol/README.md §5.18).
@@ -43,6 +44,10 @@ var (
 	ErrNoSession        = errors.New("authz: kullanıcı oturumu yok")
 	ErrBusy             = errors.New("authz: onay isteği zaten sürüyor")
 	ErrDisconnected     = errors.New("authz: bağlantı kapandı")
+	// ErrAccountRequired: süre sınırı olan bilgisayarda Windows yönetici hesabının adı ve parolası istenir (ADR-0068).
+	ErrAccountRequired = errors.New("authz: yönetici hesabı gerekli")
+	// ErrNotAdmin: parola doğru ama hesap Windows yöneticisi değil ya da kendisi sınırlı.
+	ErrNotAdmin = errors.New("authz: hesap uygun değil")
 )
 
 // BadPasswordError: parola yanlış; Remaining kilide kadar kalan deneme.
@@ -63,6 +68,12 @@ func (e *LockedOutError) Error() string {
 // da kumandaya geçirilmez.
 type Verifier interface {
 	Verify(domainUser, password string) error
+}
+
+// AdminVerifier, bir Windows yönetici hesabını doğrular. Parola doğru ama hesap uygun
+// değilse ErrNotAdmin döner; başka hatası Verifier'ınki gibi dışarı verilmez.
+type AdminVerifier interface {
+	VerifyAdmin(account, password string) error
 }
 
 // Subject, yetki isteyendir.
@@ -95,10 +106,14 @@ type Options struct {
 	Audit *audit.Log
 	Log   *slog.Logger
 
-	Method      func() string        // "password" | "prompt"; nil → "password"
-	Idle        func() time.Duration // bilgisayardaki süre; nil → DefaultIdle
-	Strict      func() bool          // sıkı mod (ADR-0065); nil → kapalı
-	Verifier    Verifier
+	Method   func() string        // "password" | "prompt"; nil → "password"
+	Idle     func() time.Duration // bilgisayardaki süre; nil → DefaultIdle
+	Strict   func() bool          // sıkı mod (ADR-0065); nil → kapalı
+	Verifier Verifier
+	// NeedAccount: ekrandaki kullanıcıyla (kimse yoksa boş) kendi parolası ve onay sorusu yetmez,
+	// yönetici hesabı istenir; nil → hiçbir zaman.
+	NeedAccount func(consoleUser string) bool
+	Admins      AdminVerifier
 	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
 	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
 	Now         func() time.Time                               // monoton okuma taşımalı
@@ -111,6 +126,7 @@ type session struct {
 	idle    time.Duration
 	last    time.Time // son gerçek dokunuş
 	user    string    // açıldığında oturumda olan Windows kullanıcısı
+	admin   bool      // yönetici hesabıyla açıldı
 	timer   *time.Timer
 }
 
@@ -198,6 +214,23 @@ func (m *Manager) Prompting() bool {
 
 // Begin Yönetici Modu'nu açar. idle sıfırdan büyükse bilgisayardaki süreyi yalnız kısaltır.
 func (m *Manager) Begin(ctx context.Context, s Subject, password *string, idle time.Duration) (Status, error) {
+	return m.BeginAs(ctx, s, "", password, idle)
+}
+
+// AccountRequired: Yönetici Modu yalnız bir Windows yönetici hesabının adı ve parolasıyla açılır.
+func (m *Manager) AccountRequired() bool {
+	if m.o.NeedAccount == nil {
+		return false
+	}
+	user, err := m.consoleUser()
+	if err != nil {
+		user = ""
+	}
+	return m.o.NeedAccount(user)
+}
+
+// BeginAs, account doluysa yetkiyi o Windows yönetici hesabıyla açar.
+func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, password *string, idle time.Duration) (Status, error) {
 	limit := m.maxIdle()
 	if idle > 0 && idle < limit {
 		limit = idle
@@ -227,7 +260,14 @@ func (m *Manager) Begin(ctx context.Context, s Subject, password *string, idle t
 	}()
 
 	method := m.method()
-	user, err := m.approve(ctx, s, method, password)
+	admin := account != "" || m.AccountRequired()
+	if admin {
+		method = "account"
+	}
+	user, err := m.approve(ctx, s, method, account, password)
+	if err == nil && !admin && m.AccountRequired() { // onay sürerken sınır kondu
+		err = ErrAccountRequired
+	}
 	if err != nil {
 		m.o.Log.Info("Yönetici Modu açılmadı", "method", method, "client", s.Name, "result", resultOf(err))
 		if werr := m.write(ctx, s, "elevation.begin", audit.ResultDenied, resultOf(err)); werr != nil {
@@ -243,7 +283,7 @@ func (m *Manager) Begin(ctx context.Context, s Subject, password *string, idle t
 		m.mu.Unlock()
 		return Status{}, ErrDisconnected
 	}
-	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user}
+	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin}
 	m.sessions[s.ID] = n
 	m.arm(n)
 	st := m.status(n)
@@ -253,7 +293,7 @@ func (m *Manager) Begin(ctx context.Context, s Subject, password *string, idle t
 	return st, nil
 }
 
-func (m *Manager) approve(ctx context.Context, s Subject, method string, password *string) (string, error) {
+func (m *Manager) approve(ctx context.Context, s Subject, method, account string, password *string) (string, error) {
 	if m.o.DB == nil || m.o.Audit == nil {
 		return "", ErrAuditUnavailable
 	}
@@ -275,16 +315,31 @@ func (m *Manager) approve(ctx context.Context, s Subject, method string, passwor
 		user, _ := m.consoleUser()
 		return user, nil
 	}
+	if method == "account" && (account == "" || password == nil || *password == "") {
+		return "", ErrAccountRequired
+	}
 	if password == nil || *password == "" {
 		return "", ErrPasswordRequired
 	}
 	if err := m.checkLock(s.lockKey()); err != nil {
 		return "", err
 	}
-	if m.o.Verifier == nil {
+	if m.o.Verifier == nil || method == "account" && m.o.Admins == nil {
 		return "", errors.New("authz: parola doğrulama yok")
 	}
 	user, err := m.consoleUser()
+	if method == "account" { // oturum açma ekranındayken de açılabilir
+		rem, ferr := m.countFail(s.lockKey())
+		if ferr != nil {
+			return "", ferr
+		}
+		if verr := m.o.Admins.VerifyAdmin(account, *password); errors.Is(verr, ErrNotAdmin) {
+			return "", ErrNotAdmin
+		} else if verr != nil { // hatası parolayı içerebilir: atılır
+			return "", &BadPasswordError{Remaining: rem}
+		}
+		return user, m.clearLock(s.lockKey())
+	}
 	if err != nil {
 		m.o.Log.Warn("oturum kullanıcısı bulunamadı", "err", err)
 		return "", ErrNoSession
@@ -477,6 +532,21 @@ func (m *Manager) End(id string) { m.endID(id, ReasonEnded) }
 // Revoke eşleşmesi kaldırılan kumandanın yetkisini kapatır.
 func (m *Manager) Revoke(id string) { m.endID(id, ReasonRevoked) }
 
+// EndUnproven, sınır konunca yönetici hesabıyla açılmamış öteki oturumları kapatır; sınırı koyan
+// kumandanınki (keep) sürer.
+func (m *Manager) EndUnproven(keep string) {
+	if !m.AccountRequired() {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for id, s := range m.sessions {
+		if id != keep && !s.admin {
+			m.end(s, ReasonLimited)
+		}
+	}
+}
+
 func (m *Manager) endID(id, reason string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -619,6 +689,10 @@ func resultOf(err error) string {
 		return "no_session"
 	case errors.Is(err, ErrPasswordRequired):
 		return "password_required"
+	case errors.Is(err, ErrAccountRequired):
+		return "account_required"
+	case errors.Is(err, ErrNotAdmin):
+		return "not_admin"
 	}
 	return "error"
 }
