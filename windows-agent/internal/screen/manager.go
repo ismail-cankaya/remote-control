@@ -151,6 +151,7 @@ type Manager struct {
 	// prompts: PC'de açık onay sorusu. Soru izlenen masaüstündedir; kumandanın girişi
 	// iletilmez, yoksa kumanda kendi isteğine "Evet" diyebilirdi.
 	prompts atomic.Int32
+	watched atomic.Bool // görüşme sürüyor: gösterge gizlenemez
 
 	beforePublish func() // test kancası: yayın m.cur'a yazılmadan hemen önce
 }

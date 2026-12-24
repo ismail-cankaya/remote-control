@@ -16,8 +16,9 @@ String mediumName(RcLocalizations l10n, String wire) => switch (wire) {
 String mediaNames(RcLocalizations l10n, Iterable<SupportMedium> media) =>
     media.map((m) => mediumName(l10n, m.name)).join(', ');
 
-/// Kabul edilmeyen ve açılamayan ortamlar; yoksa boş.
+/// Kabulü beklenen, kabul edilmeyen ve açılamayan ortamlar; yoksa boş.
 List<String> callNotes(RcLocalizations l10n, SupportCall c) => [
+  if (c.adding.isNotEmpty) l10n.callAdding(mediaNames(l10n, c.adding)),
   if (c.declined.isNotEmpty) l10n.callDeclined(mediaNames(l10n, c.declined)),
   if (c.failed.isNotEmpty) l10n.callFailed(mediaNames(l10n, c.failed)),
 ];

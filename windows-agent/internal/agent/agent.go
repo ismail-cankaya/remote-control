@@ -304,11 +304,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				}
 				return nil
 			},
-			Prompt: sm.Prompt, Record: server.SupportRecord(az), Log: log,
+			Prompt: sm.Prompt, Watched: sm.SetWatched, Record: server.SupportRecord(az), Log: log,
 		})
 		deps.Support = calls
 		defer calls.Stop()
-		gm := newGamepadManager(m, log)
+		gm := newGamepadManager(m, log, func() bool { return az.Prompting() || calls.Prompting() })
 		deps.Gamepad = gm
 		defer gm.StopAll()
 		if opt.SessionEvents != nil {

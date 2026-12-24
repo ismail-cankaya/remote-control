@@ -6,12 +6,21 @@ import 'support_call.dart';
 
 /// Görüşmenin görüntüleri: karşıdan gelen büyük, bu cihazın kamerası köşede küçük.
 class CallVideo extends StatelessWidget {
-  const CallVideo(this.call, {super.key, required this.pcSide, this.height});
+  const CallVideo(
+    this.call, {
+    super.key,
+    required this.pcSide,
+    this.height,
+    this.dense = false,
+  });
   final SupportCall call;
 
   /// Bu uç görüşülen bilgisayardır.
   final bool pcSide;
   final double? height;
+
+  /// Boşluksuz ve köşesiz (canlı ekrandaki kutu).
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -26,9 +35,9 @@ class CallVideo extends StatelessWidget {
         height ??
         (MediaQuery.sizeOf(context).height * 0.5).clamp(180, 640).toDouble();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(bottom: dense ? 0 : 16),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(dense ? 0 : 16),
         child: ColoredBox(
           color: Colors.black,
           child: SizedBox(
@@ -66,10 +75,7 @@ class CallVideo extends StatelessWidget {
                         height: h * 0.32,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: ColoredBox(
-                            color: Colors.black87,
-                            child: own,
-                          ),
+                          child: ColoredBox(color: Colors.black87, child: own),
                         ),
                       ),
                   ],

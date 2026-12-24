@@ -45,6 +45,8 @@ abstract final class Cap {
   static const messageChat = 'message.chat'; // mesajlaşma (3.5)
   static const supportCall = 'support.call'; // görüşme (4.0)
   static const supportVideo = 'support.video'; // görüşmede kamera (4.1)
+  static const supportAdd =
+      'support.add'; // görüşme sırasında ortam ekleme (4.2)
   static const powerShutdown = 'power.shutdown';
   static const powerRestart = 'power.restart';
   static const powerSleep = 'power.sleep';

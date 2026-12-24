@@ -63,7 +63,7 @@ func (m *Manager) SyncElevation(ctx context.Context) error {
 	}
 	want := a.owner.Elevated()
 	a.mu.Lock()
-	had, hide := a.approved, a.hideIndicator
+	had, hide := a.approved, a.hideIndicator && !m.watched.Load()
 	if had && !want {
 		a.approved = false
 	}
@@ -101,6 +101,29 @@ func (m *Manager) SyncElevation(ctx context.Context) error {
 	}
 	a.owner.SendEvent("screen.elevated", struct{}{})
 	return nil
+}
+
+// SetWatched, görüşme sürerken (on) göstergesiz yayının göstergesini açar; görüşme bitince yayın
+// hâlâ göstergesiz ve onaylıysa yeniden gizler (ADR-0067).
+func (m *Manager) SetWatched(on bool) {
+	m.watched.Store(on)
+	m.mu.Lock()
+	a := m.cur
+	m.mu.Unlock()
+	if a == nil {
+		return
+	}
+	a.elevMu.Lock()
+	defer a.elevMu.Unlock()
+	if _, err := m.owned(a.owner); err != nil {
+		return // bu arada durdu
+	}
+	a.mu.Lock()
+	hidden := a.approved && a.hideIndicator
+	a.mu.Unlock()
+	if hidden {
+		m.indicator(on, a.owner.Name())
+	}
 }
 
 func (m *Manager) syncLater() {

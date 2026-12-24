@@ -4249,6 +4249,30 @@ abstract class RcLocalizations {
   /// **'Bilgisayarda kabul edilmedi: {media}'**
   String callDeclined(String media);
 
+  /// Görüşme sırasında ekleme (4.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda kabul bekleniyor: {media}'**
+  String callAdding(String media);
+
+  /// Canlı ekrandaki görüşme kutusu (4.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme seçenekleri'**
+  String get callOpenPanel;
+
+  /// Canlı ekrandaki görüşme paneli (4.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme seçeneklerini gizle'**
+  String get callHidePanel;
+
+  /// Görüşme sırasında ekleme (4.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşmeye ortam ekleme isteği'**
+  String get auditCallAdd;
+
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:

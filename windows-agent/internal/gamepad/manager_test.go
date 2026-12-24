@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -497,4 +498,28 @@ func unhex(t *testing.T, s string) []byte {
 		b[i] = byte(n)
 	}
 	return b
+}
+
+// Bilgisayarda onay sorusu açıkken kol boşta görünür: kolu fareye çeviren bir programla soru
+// uzaktan onaylanamasın.
+func TestBlockedWhilePrompting(t *testing.T) {
+	b := &fakeBackend{name: "viiper"}
+	var blocked atomic.Bool
+	m := NewManager(Deps{Backends: []Backend{b}, Blocked: blocked.Load})
+	defer m.StopAll()
+	o := &fakeOwner{id: "a"}
+	res, err := m.Start(context.Background(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, dc := connectPhone(t, m, o, res)
+	p := b.pads[0]
+	_ = dc.Send(encodeReport(1, Report{Buttons: ButtonA}))
+	eventually(t, "basıldı", func() bool { r, _ := p.last(); return r.Buttons == ButtonA })
+	blocked.Store(true)
+	_ = dc.Send(encodeReport(2, Report{Buttons: ButtonA, LX: 500}))
+	eventually(t, "bırakıldı", func() bool { r, _ := p.last(); return r == Report{} })
+	blocked.Store(false)
+	_ = dc.Send(encodeReport(3, Report{Buttons: ButtonB}))
+	eventually(t, "sürdü", func() bool { r, _ := p.last(); return r.Buttons == ButtonB })
 }

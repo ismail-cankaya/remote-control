@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 ve 4.1.0 (`release/4`)
-- **Sıradaki:** 4.2.0, dal `feature/4.2-calls-during-screen-sharing` (`release/4`'ten)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`)
+- **Sıradaki:** 5.0.0, dal `feature/5.0-daily-usage-limit` (`release/5`'ten; önce `release/4` alınır)
 
 ## Çalışma kuralları
 
@@ -31,7 +31,7 @@
 | 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | 👀 |
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ✅ |
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ✅ |
-| 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ⬜ |
+| 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ✅ |
 | 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | ⬜ |
 | 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | ⬜ |
 | 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | ⬜ |
@@ -233,3 +233,25 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, `rc_ui`
 - [ ] "Telefonu kamera yap" açıkken görüşme isteği ve tersi
 - [ ] Bilgisayarda ikinci kamerayı seçme
 - [ ] Telefonda ekran kapanınca kameranın sürmesi ve bildirim
+
+## 4.2.0 — Ekran yayınıyla birlikte görüşme
+
+- [x] **1.** Yayın ve görüşme aynı anda; biri biterken öteki sürer
+- [x] **2.** `support.add`: her ek ortam yeniden sorulur, ret görüşmeyi bitirmez
+- [x] **3.** Aynı bağlantıda yeniden anlaşma, süren ses kesilmeden
+- [x] **4.** Tek göstergede ekran, mikrofon, kamera; göstergesiz yayın görüşmede gizlenemez
+- [x] **5.** Soru açıkken oyun kolu da kesilir
+- [x] **6.** Canlı ekranda görüşme kutusu ve paneli
+- [x] **7.** Protokol, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, `rc_ui` 795, masaüstü 29, mobil 37.
+
+### Elle denenecekler
+- [ ] Ekran denetlenirken kabul penceresi: telefondan ve oyun kolundan tıklanamaması
+- [ ] Ekleme isteğini reddetme; görüşmenin sürmesi
+- [ ] Yayını kapatıp görüşmeyi sürdürme ve tersi
+- [ ] Görüşme kutusunu sürükleme, telefonu döndürme, Uygulamalar paneli açıkken
+- [ ] "Göstergesiz bağlan" ile yayındayken görüşme: şeridin geri gelmesi
+- [ ] İkisi birlikteyken bağlantı ve pil yükü
+- [ ] Kabul beklenirken telefonda uygulamayı arkaya alma

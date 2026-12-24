@@ -268,3 +268,35 @@ func TestElevatedEventSentOnce(t *testing.T) {
 		t.Fatalf("screen.elevated %d kez gitti", n)
 	}
 }
+
+// Görüşme sürerken göstergesiz yayın olmaz; bitince eski hâline döner.
+func TestCallShowsHiddenIndicator(t *testing.T) {
+	r := newElevRig(t, true)
+	if err := r.m.Elevate(context.Background(), r.owner, new(secret)); err != nil {
+		t.Fatal(err)
+	}
+	r.m.SetWatched(true)
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("görüşmede gösterge gizli: %v", got)
+	}
+	r.m.SetWatched(false)
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":false`) {
+		t.Fatalf("gösterge eski hâline dönmedi: %v", got)
+	}
+	// Görüşme sürerken onaylanan yayın da gizlenmez.
+	r.owner.set(false)
+	r.sync(t)
+	r.m.SetWatched(true)
+	r.owner.set(true)
+	r.sync(t)
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("görüşmede gösterge gizlendi: %v", got)
+	}
+	// Yetki görüşme sırasında biterse gösterge sonrasında da açık kalır.
+	r.owner.set(false)
+	r.sync(t)
+	r.m.SetWatched(false)
+	if got := lastIndicator(r.user); !strings.Contains(got, `"active":true`) {
+		t.Fatalf("yetkisiz yayının göstergesi kapandı: %v", got)
+	}
+}

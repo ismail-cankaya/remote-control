@@ -12,7 +12,8 @@ import '../screen/screen_peer.dart' show PeerState;
 typedef SupportCamera = ({String id, String name});
 
 /// Görüşmenin bir ucu. Teklifi hep bilgisayar yapar. Bir uç yalnız kendi ortamlarını açar ve onları
-/// da ancak kendisine verilen listede varsa açar. Açılamayan ortam görüşmeyi durdurmaz;
+/// da ancak kendisine verilen listede varsa açar. Ortam eklenince [offer] ve [answer] yeniden
+/// çağrılır; açık ortamlar kesilmez. Açılamayan ortam görüşmeyi durdurmaz;
 /// [failures]'ta bildirilir.
 abstract class SupportPeer {
   /// Bilgisayar: izin verilen ortamlarını açar ve teklifi döner; [camera]: tercih edilen kamera.
@@ -25,7 +26,7 @@ abstract class SupportPeer {
   /// Kumanda: izin verilen ortamlarını açar ve cevabı döner.
   Future<String> answer(String sdp, Set<SupportMedium> media);
 
-  /// [media]'da olmayan ortamları kapatır; bir daha açmaz. Dönünce mikrofon ve kamera bırakılmıştır.
+  /// [media]'da olmayan ortamları kapatır; yeni anlaşma olmadan açmaz. Dönünce mikrofon ve kamera bırakılmıştır.
   Future<void> keepOnly(Set<SupportMedium> media);
   Stream<PeerState> get state;
 
@@ -96,16 +97,21 @@ class WebRtcSupportPeer implements SupportPeer {
   /// Bu ucun açık ortamları.
   final _local = <SupportMedium, MediaStream>{};
   final _senders = <SupportMedium, RTCRtpSender>{};
-  final _remote = <MediaStreamTrack>[];
+
+  /// Bilgisayar: ses (false) ve görüntü (true) hatları. Kapanıp açılan ortam aynı hattı kullanır.
+  final _lines = <bool, RTCRtpTransceiver>{};
+  final _remote = <SupportMedium, (MediaStreamTrack, MediaStream?)>{};
   final _renderers = <SupportMedium, RTCVideoRenderer>{};
 
-  /// Açılmasına izin verilenler; yalnız azalır.
+  /// Açılmasına izin verilenler; yalnız yeni anlaşmada artar.
   var _allowed = <SupportMedium>{};
   var _pcSide = false;
   var _closed = false;
   var _front = true;
   String? _camera;
   Timer? _cameraCheck;
+  MediaStream? _checked;
+  var _connected = false;
 
   /// Cihaz açılırken ya da değişirken doludur; hata vermez.
   Future<void>? _opening;
@@ -129,6 +135,8 @@ class WebRtcSupportPeer implements SupportPeer {
       : (pc ? SupportMedium.pcMic : SupportMedium.adminMic);
 
   Future<RTCPeerConnection> _create() async {
+    if (_closed) _gone();
+    if (_pc case final pc?) return pc;
     final pc = await createPeerConnection({
       'iceServers': <Object>[],
       'sdpSemantics': 'unified-plan',
@@ -143,6 +151,7 @@ class WebRtcSupportPeer implements SupportPeer {
     pc.onConnectionState = (s) {
       if (_state.isClosed) return;
       if (s == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        _connected = true;
         _watchCamera();
       }
       _state.add(switch (s) {
@@ -159,14 +168,25 @@ class WebRtcSupportPeer implements SupportPeer {
   }
 
   Future<void> _onTrack(RTCTrackEvent e) async {
-    final t = e.track;
-    _remote.add(t);
-    final m = _medium(pc: !_pcSide, video: t.kind == 'video');
-    if (!_allowed.contains(m)) {
-      t.enabled = false; // bu arada kapatıldı
-      return;
+    final m = _medium(pc: !_pcSide, video: e.track.kind == 'video');
+    _remote[m] = (e.track, e.streams.firstOrNull);
+    await _receive(m);
+  }
+
+  /// Karşıdan gelen ortamı izne göre açar ya da susturur.
+  Future<void> _receive(SupportMedium m) async {
+    final r = _remote[m];
+    if (r == null) return;
+    final on = _allowed.contains(m);
+    r.$1.enabled = on;
+    if (r.$2 case final s? when on && m.video) await _show(m, s);
+  }
+
+  /// Hattın yönü değişmediyse yeniden açılan ortam için `onTrack` gelmez.
+  Future<void> _receiveAll() async {
+    for (final m in _remote.keys.toList()) {
+      await _receive(m);
     }
-    if (m.video && e.streams.isNotEmpty) await _show(m, e.streams.first);
   }
 
   // --- Görüntü ---
@@ -274,6 +294,8 @@ class WebRtcSupportPeer implements SupportPeer {
       final all = await cameras();
       _camera = pickCamera(all, _camera);
       if (_camera == null) throw StateError('kamera yok');
+    } else {
+      _front = true;
     }
     return _openCamera(_camera);
   }
@@ -351,12 +373,24 @@ class WebRtcSupportPeer implements SupportPeer {
   /// Kamera başka uygulamadaysa Android açılışta hata vermez, yalnız kare gelmez.
   void _watchCamera() {
     final m = _medium(pc: _pcSide, video: true);
-    if (_cameraCheck != null || !_local.containsKey(m)) return;
-    _cameraCheck = Timer(cameraTimeout, () async {
+    final s = _local[m];
+    if (!_connected || s == null || s == _checked) return;
+    _checked = s;
+    _cameraCheck?.cancel();
+    unawaited(() async {
+      int? before; // hat yeniden kullanıldıysa sayaç sıfırdan başlamaz
       try {
-        if (await _framesSent(m) == 0) await _fail(m);
-      } catch (_) {} // sayaç okunamadı: açık sayılır
-    });
+        before = await _framesSent(m);
+      } catch (_) {}
+      if (_closed || _local[m] != s) return;
+      _cameraCheck = Timer(cameraTimeout, () async {
+        try {
+          if (_local[m] == s && await _framesSent(m) == (before ?? 0)) {
+            await _fail(m);
+          }
+        } catch (_) {} // sayaç okunamadı: açık sayılır
+      });
+    }());
   }
 
   /// Gönderilen kare sayısı; bilinmiyorsa null.
@@ -385,7 +419,10 @@ class WebRtcSupportPeer implements SupportPeer {
     };
     final d = await create(<String, dynamic>{});
     await pc.setLocalDescription(d);
-    await gathered.future.timeout(gatherTimeout, onTimeout: () {});
+    // Bağlantı kuruluysa yeni aday toplanmaz; "bitti" olayı da gelmez.
+    if (!_connected) {
+      await gathered.future.timeout(gatherTimeout, onTimeout: () {});
+    }
     return (await pc.getLocalDescription())?.sdp ?? d.sdp!;
   }
 
@@ -416,22 +453,38 @@ class WebRtcSupportPeer implements SupportPeer {
     var any = false;
     for (final video in const [false, true]) {
       final mine = _medium(pc: true, video: video);
-      final track = await _open(mine);
+      final fresh = _local[mine] == null;
+      final track = fresh ? await _open(mine) : null;
       final receive = _allowed.contains(_medium(pc: false, video: video));
-      final send = track != null && _local[mine] != null;
+      final send = _local[mine] != null;
+      final line = _lines[video];
+      if (line != null) {
+        if (send && track != null) await _attach(pc, mine, track);
+        await line.setDirection(
+          send
+              ? (receive
+                    ? TransceiverDirection.SendRecv
+                    : TransceiverDirection.SendOnly)
+              : (receive
+                    ? TransceiverDirection.RecvOnly
+                    : TransceiverDirection.Inactive),
+        );
+        any = true;
+        continue;
+      }
       if (!send && !receive) continue;
       any = true;
       final kind = video
           ? RTCRtpMediaType.RTCRtpMediaTypeVideo
           : RTCRtpMediaType.RTCRtpMediaTypeAudio;
-      if (!send) {
-        await pc.addTransceiver(
+      if (!send || track == null) {
+        _lines[video] = await pc.addTransceiver(
           kind: kind,
           init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
         );
         continue;
       }
-      final t = await pc.addTransceiver(
+      final t = _lines[video] = await pc.addTransceiver(
         track: track,
         kind: kind,
         init: RTCRtpTransceiverInit(
@@ -446,11 +499,29 @@ class WebRtcSupportPeer implements SupportPeer {
     return any ? _localSdp(pc, pc.createOffer) : null;
   }
 
+  /// Açılan ortamı hattına bağlar. Hat daha önce gönderdiyse aynı göndericiyle sürer; yoksa
+  /// `addTrack` boş duran hattı kullanır.
+  Future<void> _attach(
+    RTCPeerConnection pc,
+    SupportMedium m,
+    MediaStreamTrack track,
+  ) async {
+    final stream = _local[m];
+    if (stream == null) return; // bu arada kapatıldı
+    if (_senders[m] case final sender?) {
+      await sender.replaceTrack(track);
+    } else {
+      _senders[m] = await pc.addTrack(track, stream);
+    }
+  }
+
   @override
   Future<void> accept(String sdp) async {
     if (_closed) _gone();
     await _pc!.setRemoteDescription(RTCSessionDescription(sdp, 'answer'));
+    await _receiveAll();
     await _limitVideo();
+    _watchCamera();
   }
 
   @override
@@ -458,19 +529,21 @@ class WebRtcSupportPeer implements SupportPeer {
     _allowed = {...media};
     final pc = await _create();
     await pc.setRemoteDescription(RTCSessionDescription(sdp, 'offer'));
+    await _receiveAll();
+    final first = !_connected;
     for (final m in const [SupportMedium.adminMic, SupportMedium.adminCam]) {
+      if (_local.containsKey(m)) continue;
       final track = await _open(m);
-      final stream = _local[m];
-      if (track == null || stream == null) continue;
-      _senders[m] = await pc.addTrack(track, stream);
+      if (track != null) await _attach(pc, m, track);
     }
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    if (first && defaultTargetPlatform == TargetPlatform.android) {
       try {
         await Helper.setSpeakerphoneOnButPreferBluetooth();
       } catch (_) {} // ses yine telefonun seçtiği yerden çalar
     }
     final d = await _localSdp(pc, pc.createAnswer);
     await _limitVideo();
+    _watchCamera();
     return d;
   }
 
@@ -485,10 +558,8 @@ class WebRtcSupportPeer implements SupportPeer {
     for (final m in off) {
       await _release(m);
     }
-    for (final t in _remote) {
-      if (!_allowed.contains(_medium(pc: !_pcSide, video: t.kind == 'video'))) {
-        t.enabled = false;
-      }
+    for (final m in off) {
+      _remote[m]?.$1.enabled = false;
     }
   }
 

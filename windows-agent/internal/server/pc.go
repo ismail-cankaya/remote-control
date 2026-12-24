@@ -94,7 +94,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"alerts.watch": avail(s.d.Alerts != nil),
 			"screen.view":  avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
-			"support.call":    call, "support.video": call,
+			"support.call":    call, "support.video": call, "support.add": call,
 		},
 		"session": map[string]any{"active": h != nil, "user": user},
 	}
@@ -425,7 +425,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.dispatchScreen(msg)
 	case "gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop":
 		return c.dispatchGamepad(msg)
-	case "support.request", "support.answer", "support.close", "support.end":
+	case "support.request", "support.add", "support.answer", "support.close", "support.end":
 		return c.s.support(c, c.ClientID(), msg)
 	}
 	return nil, unknownMethod(msg.Method)

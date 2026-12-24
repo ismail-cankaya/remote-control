@@ -47,7 +47,7 @@ var remotePolicy = authz.Policy{}.
 		"gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop",
 		"support.answer", "support.close", "support.end",
 	).
-	Add(authz.Admin, "support.request")
+	Add(authz.Admin, "support.request", "support.add")
 
 // localPolicy, yerel yönetim kanalının listesidir. Paired: anahtar dosyasını okuyabilen uygulama.
 var localPolicy = authz.Policy{}.

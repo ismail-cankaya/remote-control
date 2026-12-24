@@ -164,7 +164,11 @@ func (n indicatorNote) callText() string {
 	}
 	parts := []string{first}
 	if n.screen {
-		parts = append(parts, "ekranınız izleniyor")
+		p := "ekranınız izleniyor"
+		if n.screenViewer != "" && n.screenViewer != n.callName {
+			p += " (" + n.screenViewer + ")"
+		}
+		parts = append(parts, p)
 	}
 	if n.audio {
 		parts = append(parts, "ses dinleniyor")

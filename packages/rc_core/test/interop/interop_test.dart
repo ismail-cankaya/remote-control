@@ -382,6 +382,19 @@ void agentTests(AgentKind kind) {
       final lost = pc.events.firstWhere((e) => e is SupportMediaChanged);
       await pc.close(call, SupportMedium.pcCam, failed: true);
       expect(((await lost) as SupportMediaChanged).failed, SupportMedium.pcCam);
+      // Kapatılan ortam yeniden sorularak eklenir.
+      final grown = pc.events.firstWhere(
+        (e) => e is SupportMediaChanged && e.added.isNotEmpty,
+      );
+      await phone.add(call, {SupportMedium.pcCam, SupportMedium.adminMic});
+      expect(((await grown) as SupportMediaChanged).added, {
+        SupportMedium.adminMic,
+        SupportMedium.pcCam,
+      });
+      await expectLater(
+        phone.add(call, {SupportMedium.pcMic}),
+        throwsA(isA<RcRemoteException>()),
+      );
       final atPhone = phone.events.firstWhere((e) => e is SupportEnded);
       final atPc = pc.events.firstWhere((e) => e is SupportEnded);
       await pc.end(call);

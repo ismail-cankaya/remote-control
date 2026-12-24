@@ -39,6 +39,7 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'message.send' => l10n.auditMessage,
   'support.request' => l10n.auditCallRequest,
   'support.accept' => l10n.auditCallAccept,
+  'support.add' => l10n.auditCallAdd,
   'support.close' => l10n.auditCallClose,
   'support.end' => l10n.auditCallEnd,
   'gamepad.start' => l10n.auditPad,

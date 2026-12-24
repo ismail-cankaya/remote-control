@@ -15,6 +15,7 @@ type SupportService interface {
 	Active() bool
 	Prompting() bool
 	Request(owner support.Party, client string, media []support.Medium) (id string, err error)
+	Add(p support.Party, id string, media []support.Medium) error
 	Join(p support.Party, ticket string) (support.Joined, error)
 	Offer(p support.Party, id, sdp string) error
 	Answer(p support.Party, id, sdp string) error
@@ -42,13 +43,6 @@ func SupportRecord(m *authz.Manager) func(p support.Party, action, result, detai
 func (c *localConn) Name() string                    { return c.subject.Name }
 func (c *localConn) SendEvent(name string, data any) { c.sendEvent(name, data) }
 
-func (s *ControlServer) callActive() bool { return s.d.Support != nil && s.d.Support.Active() }
-
-func (s *ControlServer) screenActive() bool {
-	a, ok := s.d.Screen.(interface{ Active() bool })
-	return ok && a.Active()
-}
-
 func (s *ControlServer) supportErr(err error) *rpcError {
 	var wait *support.CooldownError
 	switch {
@@ -68,7 +62,7 @@ func (s *ControlServer) supportErr(err error) *rpcError {
 	case errors.Is(err, support.ErrBadSDP):
 		return newErr(protocol.CodeInvalidParams, "SDP çözülemedi")
 	case errors.Is(err, support.ErrBadMedia):
-		return newErr(protocol.CodeInvalidParams, "media en az bir tanınan ortam içermeli")
+		return newErr(protocol.CodeInvalidParams, "media açık olmayan, tanınan en az bir ortam içermeli")
 	}
 	s.d.Log.Error("görüşme hatası", "err", err)
 	return newErr(protocol.CodeInternal, "Görüşme işlemi yapılamadı")
@@ -100,14 +94,19 @@ func (s *ControlServer) support(p support.Party, client string, msg protocol.Mes
 		if perr != nil {
 			return nil, s.supportErr(perr)
 		}
-		if s.screenActive() {
-			return nil, unavailableReason("Ekran yayını sürerken görüşme başlatılamaz", "screen_active")
-		}
 		id, rerr := sup.Request(p, client, media)
 		if rerr != nil {
 			return nil, s.supportErr(rerr)
 		}
 		return map[string]any{"callId": id, "timeoutSeconds": 60}, nil
+	case "support.add":
+		media, perr := support.ParseMedia(q.Media)
+		if perr != nil {
+			return nil, s.supportErr(perr)
+		}
+		if err = sup.Add(p, q.CallID, media); err == nil {
+			return map[string]any{"timeoutSeconds": 60}, nil
+		}
 	case "support.join":
 		j, jerr := sup.Join(p, q.Ticket)
 		if jerr != nil {

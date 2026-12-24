@@ -76,11 +76,26 @@ final class SupportStateChanged extends SupportEvent {
 
 /// Açık ortamlar değişti.
 final class SupportMediaChanged extends SupportEvent {
-  const SupportMediaChanged(super.callId, this.media, {this.failed});
+  const SupportMediaChanged(
+    super.callId,
+    this.media, {
+    this.failed,
+    this.added = const {},
+  });
   final Set<SupportMedium> media;
+
+  /// Bilgisayarda yeni kabul edilenler.
+  final Set<SupportMedium> added;
 
   /// Açılamadığı için kapanan ortam.
   final SupportMedium? failed;
+}
+
+/// Eklenmek istenen ortamların hiçbiri kabul edilmedi; görüşme sürer.
+final class SupportAddDeclined extends SupportEvent {
+  const SupportAddDeclined(super.callId, this.media, this.reason);
+  final Set<SupportMedium> media;
+  final SupportEnd reason;
 }
 
 /// Bilgisayarın teklifi (kumandaya) ya da kumandanın cevabı (bilgisayara).
@@ -126,6 +141,9 @@ abstract interface class SupportApi {
 /// Kumanda: görüşmeyi ister. Yönetici Modu gerekir, bilgisayarda kabul sorulur.
 abstract interface class SupportAdminApi implements SupportApi {
   Future<String> request(Set<SupportMedium> media);
+
+  /// Süren görüşmeye ortam ekler; bilgisayarda yeniden sorulur. Sonucu olayla gelir.
+  Future<void> add(String callId, Set<SupportMedium> media);
   Future<void> answer(String callId, String sdp);
   Future<void> end(String callId);
 }
@@ -175,6 +193,12 @@ class SupportClient implements SupportAdminApi, SupportPcApi {
           id,
           SupportMedium.parse(d['media']),
           failed: SupportMedium.values.asNameMap()[d['failed']],
+          added: SupportMedium.parse(d['added']),
+        ),
+        'support.addDeclined' => SupportAddDeclined(
+          id,
+          SupportMedium.parse(d['media']),
+          SupportEnd.parse(d['reason']),
         ),
         'support.offer' || 'support.answer' => switch (d['sdp']) {
           final String sdp => SupportSdp(id, sdp),
@@ -194,6 +218,13 @@ class SupportClient implements SupportAdminApi, SupportPcApi {
         final String id => id,
         _ => throw const RcProtocolMismatchException('support.request'),
       };
+
+  @override
+  Future<void> add(String callId, Set<SupportMedium> media) =>
+      _call('support.add', {
+        'callId': callId,
+        'media': [for (final m in media) m.name],
+      });
 
   @override
   Future<SupportJoined> join(String ticket) async =>

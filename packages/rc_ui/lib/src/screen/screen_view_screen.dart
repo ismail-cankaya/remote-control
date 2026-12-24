@@ -15,7 +15,10 @@ import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
 import '../state/chat.dart';
 import '../state/desktop_tray.dart';
+import '../state/providers.dart';
 import '../state/panel_providers.dart';
+import '../support/call_box.dart';
+import '../support/call_page.dart';
 import 'android_side_bar.dart';
 import 'desktop_shell.dart';
 import 'elevation_dialog.dart';
@@ -605,7 +608,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     final hasChat = caps?.of(Cap.messageChat) == CapabilityState.available;
     final showApps = _side == _Side.apps && hasApps;
     final showChat = _side == _Side.chat && hasChat;
-    final showSide = showApps || showChat;
+    final hasCall = caps?.of(Cap.supportCall) == CapabilityState.available;
+    final showCall = _side == _Side.call && hasCall;
+    final showSide = showApps || showChat || showCall;
     final size = MediaQuery.sizeOf(context);
     final beside = pc || size.width > size.height;
     final topBar = ScreenTopBar(
@@ -614,6 +619,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       chat: showChat,
       unread: hasChat ? ref.watch(unreadProvider(widget.deviceId)) : 0,
       onChat: hasChat ? () => _toggleSide(_Side.chat) : null,
+      call: showCall,
+      onCall: hasCall ? () => _toggleSide(_Side.call) : null,
       pc: pc,
       captured: _captured,
       onCapture: _toggleCapture,
@@ -691,50 +698,59 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                       : Axis.vertical,
                   children: [
                     Expanded(
-                      child: _full
-                          ? Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: _video(context, st, l10n, method),
-                                ),
-                                // Görüntü yokken (güvenli masaüstü, kopma, hata) çubuk
-                                // hep açık: tam ekrandan çıkış yolu kalsın.
-                                if (_menu || (pc && !_controllable(st)))
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    child: topBar,
-                                  ),
-                                if (!pc)
-                                  Positioned(
-                                    top: _menu ? 52 : 4,
-                                    right: 4,
-                                    child: _MenuButton(
-                                      open: _menu,
-                                      stats: _menu || !showStats
-                                          ? null
-                                          : st.stats,
-                                      onTap: () =>
-                                          setState(() => _menu = !_menu),
-                                    ),
-                                  ),
-                              ],
-                            )
-                          : _video(context, st, l10n, method),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: _video(context, st, l10n, method),
+                          ),
+                          if (hasCall && !showCall)
+                            Positioned.fill(
+                              child: CallBox(
+                                onOpen: () => _setSide(_Side.call),
+                              ),
+                            ),
+                          // Görüntü yokken (güvenli masaüstü, kopma, hata) çubuk
+                          // hep açık: tam ekrandan çıkış yolu kalsın.
+                          if (_full && (_menu || (pc && !_controllable(st))))
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: topBar,
+                            ),
+                          if (_full && !pc)
+                            Positioned(
+                              top: _menu ? 52 : 4,
+                              right: 4,
+                              child: _MenuButton(
+                                open: _menu,
+                                stats: _menu || !showStats ? null : st.stats,
+                                onTap: () => setState(() => _menu = !_menu),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                     if (showSide)
                       // Dikte kalan yerin yarısı: ekran klavyesi açılınca da sığar.
                       Expanded(
                         flex: beside ? 0 : 1,
                         child: _SidePanel(
-                          key: Key(showApps ? 'screenApps' : 'screenChat'),
-                          title: showApps
-                              ? l10n.sectionApps
-                              : l10n.sectionMessages,
-                          closeTooltip: showApps
-                              ? l10n.screenAppsHide
-                              : l10n.messagesHide,
+                          key: Key(switch (_side) {
+                            _Side.apps => 'screenApps',
+                            _Side.call => 'screenCall',
+                            _ => 'screenChat',
+                          }),
+                          title: switch (_side) {
+                            _Side.apps => l10n.sectionApps,
+                            _Side.call => l10n.sectionCall,
+                            _ => l10n.sectionMessages,
+                          },
+                          closeTooltip: switch (_side) {
+                            _Side.apps => l10n.screenAppsHide,
+                            _Side.call => l10n.callHidePanel,
+                            _ => l10n.messagesHide,
+                          },
                           width: beside ? min(360, size.width * .45) : null,
                           onClose: () => _setSide(_Side.none),
                           child: showApps
@@ -748,6 +764,25 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                                   onOpened: beside
                                       ? null
                                       : () => _setSide(_Side.none),
+                                )
+                              : showCall
+                              ? CallPage(
+                                  deviceId: widget.deviceId,
+                                  name:
+                                      ref
+                                          .watch(
+                                            pairedAgentProvider(
+                                              widget.deviceId,
+                                            ),
+                                          )
+                                          ?.displayName ??
+                                      '',
+                                  video:
+                                      caps!.of(Cap.supportVideo) !=
+                                      CapabilityState.unsupported,
+                                  add:
+                                      caps.of(Cap.supportAdd) !=
+                                      CapabilityState.unsupported,
                                 )
                               : ChatView(
                                   chat: (device: widget.deviceId, client: null),
@@ -933,7 +968,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
 }
 
 /// Canlı ekranın yanında açık olan panel.
-enum _Side { none, apps, chat }
+enum _Side { none, apps, chat, call }
 
 class _SidePanel extends StatelessWidget {
   const _SidePanel({
