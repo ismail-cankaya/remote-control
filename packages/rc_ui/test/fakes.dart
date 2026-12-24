@@ -553,6 +553,13 @@ class FakeSupport implements SupportAdminApi, SupportPcApi {
   }
 
   @override
+  Future<void> add(String id, Set<SupportMedium> media) async {
+    if (elevation?.active == false) throw adminRequired;
+    if (error case final e?) throw e;
+    calls.add('add ${media.map((m) => m.name).join(',')}');
+  }
+
+  @override
   Future<SupportJoined> join(String ticket) async {
     calls.add('join $ticket');
     return joined ??

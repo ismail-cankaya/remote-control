@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/support/call_box.dart';
 import 'package:rc_ui/src/support/support_peer.dart' show pickCamera;
 
 import 'fake_admin.dart';
@@ -25,7 +26,14 @@ void main() {
       tall(t);
       session = FakeAgentSession(
         capabilities: caps(
-          extra: {Cap.supportCall, Cap.supportVideo, Cap.adminElevation},
+          extra: {
+            Cap.supportCall,
+            Cap.supportVideo,
+            Cap.supportAdd,
+            Cap.adminElevation,
+            Cap.screenView,
+            Cap.screenControl,
+          },
         ),
       );
       session.elevation.active = true;
@@ -42,6 +50,7 @@ void main() {
             return peer;
           },
           supportHost: host,
+          screenPeer: FakeScreenPeer.new,
         ),
       );
       await settle(t);
@@ -182,6 +191,148 @@ void main() {
       expect(peer.open, {SupportMedium.adminMic});
       expect(find.textContaining('Açılamadı: Görüntü gönder'), findsOneWidget);
       expect(find.text('Görüşmeyi bitir'), findsOneWidget);
+    });
+
+    Future<void> active(WidgetTester t) async {
+      await request(t);
+      await event(
+        t,
+        const SupportStateChanged('g1', SupportState.connecting, both),
+      );
+      await event(t, const SupportSdp('g1', 'teklif'));
+      await event(
+        t,
+        const SupportStateChanged('g1', SupportState.active, both),
+      );
+    }
+
+    testWidgets('görüşme sırasında kamera eklenir; kabulden önce açılmaz', (
+      t,
+    ) async {
+      await open(t);
+      await active(t);
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      expect(session.support.calls.last, 'add adminCam');
+      // Bildirim önceden değişir: yanıt gelirken uygulama arkada olabilir.
+      expect(host.calls.last, 'start Çalışma Masası PC mic cam video');
+      expect(
+        find.text('Bilgisayarda kabul bekleniyor: Görüntü gönder'),
+        findsOneWidget,
+      );
+      expect(find.text('Görüntü al'), findsNothing, reason: 'tek soru');
+      expect(peer.open, {SupportMedium.adminMic});
+
+      const more = {...both, SupportMedium.adminCam};
+      await event(
+        t,
+        const SupportMediaChanged('g1', more, added: {SupportMedium.adminCam}),
+      );
+      expect(peer.open, {SupportMedium.adminMic}, reason: 'teklif bekleniyor');
+      await event(t, const SupportSdp('g1', 'teklif2'));
+      expect(peer.open, {SupportMedium.adminMic, SupportMedium.adminCam});
+      expect(peers, 1, reason: 'süren ses kesilmez');
+      expect(find.text('Kameramı kapat'), findsOneWidget);
+      expect(find.text('Görüntü al'), findsOneWidget);
+    });
+
+    testWidgets('ret görüşmeyi bitirmez, kamera açılmaz', (t) async {
+      await open(t);
+      await active(t);
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      await event(
+        t,
+        const SupportAddDeclined('g1', {
+          SupportMedium.adminCam,
+        }, SupportEnd.rejected),
+      );
+      expect(host.calls.last, 'start Çalışma Masası PC mic');
+      expect(peer.opened, {SupportMedium.adminMic});
+      expect(find.text('Görüşme sürüyor'), findsOneWidget);
+      expect(
+        find.text('Bilgisayarda kabul edilmedi: Görüntü gönder'),
+        findsOneWidget,
+      );
+      // Servisin hatası (ör. bekleme süresi) da isteği geri alır.
+      session.support.error = const RcRemoteException('unavailable', '', {
+        'reason': 'cooldown',
+        'retryAfter': 21,
+      });
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      expect(find.textContaining('21 saniye sonra'), findsOneWidget);
+      expect(host.calls.last, 'start Çalışma Masası PC mic');
+      expect(find.textContaining('kabul bekleniyor'), findsNothing);
+    });
+
+    testWidgets('kamera izni verilmezse ekleme istenmez', (t) async {
+      await open(t);
+      await active(t);
+      host.result = SupportPermit.cameraDenied;
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      expect(session.support.calls, isNot(contains('add adminCam')));
+      expect(find.textContaining('kamera izni'), findsOneWidget);
+    });
+
+    testWidgets('canlı ekranda kutu, panel ve bağımsız bitiş', (t) async {
+      final c = await open(t);
+      await active(t);
+      await openSection(t, DeviceSection.screen);
+      await t.ensureVisible(find.text('Yayını başlat'));
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      final box = find.byType(CallBox);
+      final end = find.descendant(
+        of: box,
+        matching: find.byTooltip('Görüşmeyi bitir'),
+      );
+      final video = find.byKey(const Key('screenVideo'));
+      expect(end, findsOneWidget);
+      // Sürüklenen kutu görüntü alanından çıkmaz.
+      await t.drag(
+        find.descendant(of: box, matching: find.byType(CallStatus)),
+        const Offset(3000, 3000),
+      );
+      await settle(t);
+      expect(t.getRect(video).contains(t.getRect(end).bottomRight), isTrue);
+      await t.tap(
+        find.descendant(
+          of: box,
+          matching: find.byTooltip('Görüşme seçenekleri'),
+        ),
+      );
+      await settle(t);
+      final panel = find.byKey(const Key('screenCall'));
+      expect(panel, findsOneWidget);
+      expect(box, findsNothing);
+      expect(t.getRect(video).overlaps(t.getRect(panel)), isFalse);
+      await t.tap(
+        find.descendant(of: panel, matching: find.text('Görüntü al')),
+      );
+      await settle(t);
+      expect(session.support.calls.last, 'add pcCam');
+      await t.tap(find.byTooltip('Görüşme seçeneklerini gizle').last);
+      await settle(t);
+      expect(end, findsOneWidget);
+
+      // Yayın kapanır, görüşme sürer.
+      await t.tap(find.text('Durdur'));
+      await settle(t);
+      expect(box, findsNothing);
+      expect(c.read(supportCallProvider)!.live, isTrue);
+      expect(peer.closed, isFalse);
+
+      // Görüşme biter, yayın sürer.
+      await t.ensureVisible(find.text('Yayını başlat'));
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      await t.tap(end);
+      await settle(t);
+      expect(c.read(supportCallProvider)!.live, isFalse);
+      expect(video, findsOneWidget);
+      expect(end, findsNothing);
     });
 
     testWidgets('kamera bilgisayara görüntü gönderirken görüşme istenemez', (
@@ -398,6 +549,40 @@ void main() {
       expect(find.byType(PcCallPage), findsNothing);
     });
 
+    testWidgets('eklenen ortamın teklifi önceki cevabı bekler', (t) async {
+      await open(t, media: {SupportMedium.adminMic});
+      await ring(t);
+      expect(support().calls, ['join BILET', 'offer teklif']);
+      await event(
+        t,
+        const SupportMediaChanged(
+          'g1',
+          {SupportMedium.adminMic, SupportMedium.pcCam},
+          added: {SupportMedium.pcCam},
+        ),
+      );
+      expect(support().calls, hasLength(2));
+      expect(peer.opened, isEmpty);
+      await event(t, const SupportSdp('g1', 'cevap'));
+      expect(support().calls, ['join BILET', 'offer teklif', 'offer teklif']);
+      expect(peer.open, {SupportMedium.pcCam});
+      expect(find.text('Kamerayı kapat'), findsOneWidget);
+      await event(t, const SupportSdp('g1', 'cevap2'));
+      // Kapatılıp yeniden kabul edilen ortam da yeni teklifle açılır.
+      await t.tap(find.text('Kamerayı kapat'));
+      await event(t, const SupportMediaChanged('g1', {SupportMedium.adminMic}));
+      expect(peer.open, isEmpty);
+      await event(
+        t,
+        const SupportMediaChanged(
+          'g1',
+          {SupportMedium.adminMic, SupportMedium.pcCam},
+          added: {SupportMedium.pcCam},
+        ),
+      );
+      expect(peer.open, {SupportMedium.pcCam});
+    });
+
     testWidgets('mikrofon istenmediyse açılmaz', (t) async {
       await open(t, media: {SupportMedium.adminMic});
       await ring(t);
@@ -523,13 +708,35 @@ void main() {
       ('support.media', {'media': <String>[]}),
       ('support.ended', {'reason': 'user_ended'}),
       ('support.ended', {'reason': 'gelecekte'}),
+      (
+        'support.media',
+        {
+          'media': ['pcMic', 'pcCam'],
+          'added': ['pcCam'],
+        },
+      ),
+      (
+        'support.addDeclined',
+        {
+          'media': ['pcCam'],
+          'reason': 'timeout',
+        },
+      ),
       ('message.read', {'by': 'pc'}),
     ]) {
       events.add(RcEvent(name, {'callId': 'g1', ...data}));
     }
     await events.close();
     final list = await got;
-    expect(list, hasLength(5));
+    expect(list, hasLength(7));
+    expect((list[5] as SupportMediaChanged).added, {SupportMedium.pcCam});
+    expect((list[6] as SupportAddDeclined).reason, SupportEnd.timeout);
+    await client.add('g1', {SupportMedium.pcCam});
+    expect(sent.last.$1, 'support.add');
+    expect(sent.last.$2, {
+      'callId': 'g1',
+      'media': ['pcCam'],
+    });
     expect((list[0] as SupportStateChanged).media, {SupportMedium.pcMic});
     expect((list[3] as SupportEnded).reason, SupportEnd.userEnded);
     expect((list[4] as SupportEnded).reason, SupportEnd.error);

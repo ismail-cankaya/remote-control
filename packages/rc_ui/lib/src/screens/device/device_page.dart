@@ -232,6 +232,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         deviceId: _id,
         name: agent.displayName,
         video: caps.of(Cap.supportVideo) != CapabilityState.unsupported,
+        add: caps.of(Cap.supportAdd) != CapabilityState.unsupported,
       ),
       DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
       DeviceSection.gamepad when caps.bluetooth => SectionBody(

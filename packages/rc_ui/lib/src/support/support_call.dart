@@ -23,6 +23,7 @@ class SupportCall {
     this.ended,
     this.declined = const {},
     this.failed = const {},
+    this.adding = const {},
     this.peer,
   });
 
@@ -48,6 +49,9 @@ class SupportCall {
   /// Açılamadığı için kapananlar.
   final Set<SupportMedium> failed;
 
+  /// Bilgisayarda kabulü beklenen yeni ortamlar.
+  final Set<SupportMedium> adding;
+
   /// Görüntülerin kaynağı; bağlantı kurulurken doludur, görüşme bitince null.
   final SupportPeer? peer;
 
@@ -60,6 +64,7 @@ class SupportCall {
     SupportEnd? ended,
     Set<SupportMedium>? declined,
     Set<SupportMedium>? failed,
+    Set<SupportMedium>? adding,
     SupportPeer? peer,
   }) => SupportCall(
     deviceId: deviceId,
@@ -70,6 +75,7 @@ class SupportCall {
     ended: ended ?? this.ended,
     declined: declined ?? this.declined,
     failed: failed ?? this.failed,
+    adding: adding ?? this.adding,
     peer: (ended ?? this.ended) == null ? peer ?? this.peer : null,
   );
 }
@@ -91,7 +97,8 @@ abstract class SupportHost {
   Future<SupportPermit> permit({required bool mic, required bool camera});
 
   /// Sürekli bildirimi gösterir. [mic] ve [camera]: telefonunki açılacak; [video]: ekranda
-  /// görüntü var, ekran kapanmasın. İlk çağrıda uygulama öndedir; ortam kapanınca yeniden çağrılır.
+  /// görüntü var, ekran kapanmasın. Ortamlar değişince yeniden çağrılır; ortam eklenirken
+  /// uygulama öndedir.
   Future<void> start({
     required String name,
     required bool mic,
@@ -266,14 +273,55 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     video: media.any((m) => m.video),
   );
 
-  /// Ortam azaldı: kapananlar önce bırakılır, bildirim sonra değişir.
+  /// Ortamlar değişti: kapananlar önce bırakılır, bildirim sonra değişir.
   Future<void> _narrowed(Set<SupportMedium> media, int run) async {
     await _line?.peer.keepOnly(media);
     final host = _host, now = state;
     if (host == null || now == null || run != _run) return;
     try {
-      await _notice(host, now.name, media);
+      await _notice(host, now.name, {...media, ...now.adding});
     } catch (_) {}
+  }
+
+  /// Süren görüşmeye ortam eklemek ister; bilgisayarda yeniden sorulur. Yönetici Modu yoksa ya da
+  /// izin verilmediyse hata verir. Ret [SupportCall.declined] ile bildirilir, görüşme sürer.
+  Future<void> add(Set<SupportMedium> media) async {
+    final api = _api, id = _id, run = _run;
+    bool ready() =>
+        run == _run &&
+        state?.state == SupportState.active &&
+        state!.adding.isEmpty;
+    if (api == null || id == null || !ready()) return;
+    final host = _host;
+    if (host != null) {
+      final p = await host.permit(
+        mic: media.contains(SupportMedium.adminMic),
+        camera: media.contains(SupportMedium.adminCam),
+      );
+      if (p != SupportPermit.granted) throw SupportPermitException(p);
+    }
+    if (!ready()) return;
+    final now = state!;
+    state = now.copyWith(
+      adding: media,
+      declined: now.declined.difference(media),
+      failed: now.failed.difference(media),
+    );
+    try {
+      // Android mikrofon ve kamera bildirimini yalnız uygulama öndeyken kabul eder; yanıt gelene
+      // dek uygulama arkaya gidebilir.
+      if (host != null) {
+        await _notice(host, now.name, {...now.media, ...media});
+      }
+      if (run != _run) return;
+      await api.add(id, media);
+    } catch (_) {
+      if (run == _run) {
+        state = state?.copyWith(adding: const {});
+        unawaited(_narrowed(state!.media, run));
+      }
+      rethrow;
+    }
   }
 
   void _onEvent(SupportEvent e, int run) {
@@ -291,9 +339,23 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
           declined: lost,
         );
         if (lost != null && lost.isNotEmpty) unawaited(_narrowed(media, run));
-      case SupportMediaChanged(:final media, :final failed):
-        state = now.copyWith(media: media, failed: {...now.failed, ?failed});
+      case SupportMediaChanged(:final media, :final failed, :final added):
+        final done = added.isNotEmpty;
+        state = now.copyWith(
+          media: media,
+          failed: {...now.failed, ?failed},
+          declined: done
+              ? {...now.declined, ...now.adding.difference(added)}
+              : null,
+          adding: done ? const {} : null,
+        );
         unawaited(_narrowed(media, run));
+      case SupportAddDeclined():
+        state = now.copyWith(
+          declined: {...now.declined, ...now.adding},
+          adding: const {},
+        );
+        unawaited(_narrowed(now.media, run));
       case SupportSdp(:final sdp):
         unawaited(_answer(sdp, now.media, run));
       case SupportEnded(:final reason):
@@ -302,9 +364,8 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
   }
 
   Future<void> _answer(String sdp, Set<SupportMedium> media, int run) async {
-    if (_line != null) return;
     final api = _api!, id = _id!;
-    final line = _line = _Line(
+    final line = _line ??= _Line(
       ref.read(supportPeerFactoryProvider)(),
       up: () {},
       down: () => _fail(SupportEnd.connectFailed, run),
@@ -376,6 +437,9 @@ class PcSupportCallNotifier extends Notifier<SupportCall?> {
   SupportPcApi? _api;
   String? _id;
   _Line? _line;
+
+  /// Teklif gönderildi, cevabı bekleniyor; bu sırada eklenen ortam sonraki teklife kalır.
+  var _offering = false, _again = false;
   final _open = <void Function()>[];
   var _run = 0;
 
@@ -394,6 +458,7 @@ class PcSupportCallNotifier extends Notifier<SupportCall?> {
     final line = _line;
     _line = _api = null;
     _id = null;
+    _offering = _again = false;
     return line?.close() ?? Future.value();
   }
 
@@ -447,37 +512,61 @@ class PcSupportCallNotifier extends Notifier<SupportCall?> {
     for (final e in early) {
       _onEvent(e, run);
     }
-    if (run == _run) unawaited(_offer(j, run));
+    if (run == _run) unawaited(_offer(run));
     return true;
   }
 
-  Future<void> _offer(SupportJoined j, int run) async {
-    final api = _api!;
-    final line = _line = _Line(
+  Future<void> _offer(int run) async {
+    if (_offering) {
+      _again = true;
+      return;
+    }
+    _offering = true;
+    final api = _api!, id = _id!, media = state!.media;
+    final line = _line ??= _Line(
       ref.read(supportPeerFactoryProvider)(),
-      up: () => unawaited(api.connected(j.callId).catchError((Object _) {})),
+      up: () => unawaited(api.connected(id).catchError((Object _) {})),
       down: () => _fail(SupportEnd.connectFailed, run),
       // Sonuncusuysa görüşmeyi servis bitirir.
       failed: (m) {
         if (run != _run) return;
-        unawaited(
-          api.close(j.callId, m, failed: true).catchError((Object _) {}),
-        );
+        unawaited(api.close(id, m, failed: true).catchError((Object _) {}));
       },
     );
     state = state?.copyWith(peer: line.peer);
     try {
       final sdp = await line.peer.offer(
-        j.media,
-        camera: ref.read(appPrefsProvider).callCamera,
+        media,
+        camera: line.peer.camera ?? ref.read(appPrefsProvider).callCamera,
       );
-      if (run != _run || sdp == null) return;
+      if (run != _run) return;
+      if (sdp == null) {
+        await _offered(run);
+        return;
+      }
       final open = state!.media;
-      if (!setEquals(open, j.media)) await line.peer.keepOnly(open);
-      await api.offer(j.callId, sdp);
+      if (!setEquals(open, media)) await line.peer.keepOnly(open);
+      await api.offer(id, sdp);
     } catch (_) {
       _fail(SupportEnd.connectFailed, run);
     }
+  }
+
+  Future<void> _offered(int run) async {
+    if (run != _run) return;
+    _offering = false;
+    if (!_again) return;
+    _again = false;
+    await _offer(run);
+  }
+
+  Future<void> _accept(String sdp, int run) async {
+    try {
+      await _line?.peer.accept(sdp);
+    } catch (_) {
+      return _fail(SupportEnd.connectFailed, run);
+    }
+    await _offered(run);
   }
 
   void _onEvent(SupportEvent e, int run) {
@@ -490,15 +579,17 @@ class PcSupportCallNotifier extends Notifier<SupportCall?> {
           media: media,
           since: s == SupportState.active ? DateTime.now() : null,
         );
-      case SupportMediaChanged(:final media, :final failed):
-        state = now.copyWith(media: media, failed: {...now.failed, ?failed});
-        unawaited(_line?.peer.keepOnly(media));
-      case SupportSdp(:final sdp):
-        unawaited(
-          (_line?.peer.accept(sdp) ?? Future<void>.value()).catchError(
-            (Object _) => _fail(SupportEnd.connectFailed, run),
-          ),
+      case SupportMediaChanged(:final media, :final failed, :final added):
+        state = now.copyWith(
+          media: media,
+          failed: {...now.failed.difference(added), ?failed},
         );
+        unawaited(_line?.peer.keepOnly(media));
+        if (added.isNotEmpty) unawaited(_offer(run));
+      case SupportAddDeclined():
+        break; // yalnız kumandaya gider
+      case SupportSdp(:final sdp):
+        unawaited(_accept(sdp, run));
       case SupportEnded(:final reason):
         unawaited(_end(reason, run));
     }

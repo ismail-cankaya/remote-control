@@ -664,7 +664,7 @@ func TestAddMedium(t *testing.T) {
 	if err := m.Offer(a, id, video); err != nil {
 		t.Fatal(err)
 	}
-	if !rec.has("support.add allowed adminMic,pcCam") {
+	if !rec.has("support.accept allowed adminMic,pcCam") {
 		t.Fatal(rec.all)
 	}
 	// Kapatılan ortam da ancak yeniden sorularak açılır.

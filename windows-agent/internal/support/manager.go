@@ -350,7 +350,7 @@ func (m *Manager) add(c *call, wanted []Medium) {
 		c.owner.SendEvent("support.addDeclined", map[string]any{"callId": c.id, "media": wanted, "reason": r})
 		return
 	}
-	m.o.Record(c.owner, "support.add", "allowed", mediaText(granted))
+	m.o.Record(c.owner, "support.accept", "allowed", mediaText(granted))
 	m.mu.Lock()
 	c.coming = granted
 	m.mu.Unlock()

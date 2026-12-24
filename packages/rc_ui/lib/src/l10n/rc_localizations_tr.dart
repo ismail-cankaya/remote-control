@@ -2346,6 +2346,20 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String callAdding(String media) {
+    return 'Bilgisayarda kabul bekleniyor: $media';
+  }
+
+  @override
+  String get callOpenPanel => 'Görüşme seçenekleri';
+
+  @override
+  String get callHidePanel => 'Görüşme seçeneklerini gizle';
+
+  @override
+  String get auditCallAdd => 'Görüşmeye ortam ekleme isteği';
+
+  @override
   String callFailed(String media) {
     return 'Açılamadı: $media. Bağlı olduğunu ve başka uygulamada kullanılmadığını denetleyin.';
   }

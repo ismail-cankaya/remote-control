@@ -24,12 +24,16 @@ class CallPage extends ConsumerStatefulWidget {
     required this.deviceId,
     required this.name,
     this.video = false,
+    this.add = false,
   });
   final String deviceId;
   final String name;
 
   /// Bilgisayar görüntülü görüşmeyi de destekliyor.
   final bool video;
+
+  /// Süren görüşmeye ortam eklenebiliyor.
+  final bool add;
 
   @override
   ConsumerState<CallPage> createState() => _CallPageState();
@@ -72,7 +76,9 @@ class _CallPageState extends ConsumerState<CallPage> {
     final call = ref.watch(supportCallProvider);
     final mine = call?.deviceId == widget.deviceId;
     if (call != null && call.live && mine) {
-      return SectionBody(children: [_LiveCall(call)]);
+      return SectionBody(
+        children: [_LiveCall(call, video: widget.video, add: widget.add)],
+      );
     }
     final other = call != null && call.live;
     final why = switch ((_error, call)) {
@@ -140,14 +146,23 @@ class _CallPageState extends ConsumerState<CallPage> {
 }
 
 class _LiveCall extends ConsumerWidget {
-  const _LiveCall(this.call);
+  const _LiveCall(this.call, {required this.video, required this.add});
   final SupportCall call;
+  final bool video;
+  final bool add;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final n = ref.read(supportCallProvider.notifier);
     final asking = call.state == SupportState.asking;
+    final addable =
+        add && call.state == SupportState.active && call.adding.isEmpty
+        ? {
+            for (final m in SupportMedium.values)
+              if (!call.media.contains(m) && (video || !m.video)) m,
+          }
+        : const <SupportMedium>{};
     return RcBox(
       icon: Icons.call,
       title: call.name,
@@ -179,6 +194,18 @@ class _LiveCall extends ConsumerWidget {
                     },
                     action: () => n.close(m),
                   ),
+              for (final m in addable)
+                CallActionButton(
+                  label: mediumName(l10n, m.name),
+                  icon: switch (m) {
+                    SupportMedium.pcMic => Icons.volume_up_outlined,
+                    SupportMedium.adminMic => Icons.mic_none,
+                    SupportMedium.pcCam ||
+                    SupportMedium.adminCam => Icons.videocam_outlined,
+                  },
+                  action: () =>
+                      withAdminMode(context, call.deviceId, () => n.add({m})),
+                ),
               if (call.peer case final peer?
                   when call.media.contains(SupportMedium.adminCam))
                 CallActionButton(
@@ -223,6 +250,8 @@ class CallActionButton extends StatelessWidget {
       try {
         await action();
       } catch (e) {
+        // Yönetici Modu penceresi kapatıldıysa söylenecek bir şey yok.
+        if (e is RcRemoteException && e.reason == 'admin_required') return;
         messenger?.showSnackBar(
           SnackBar(content: Text(error ?? describeCallError(l10n, e))),
         );
@@ -251,7 +280,7 @@ class EndCallButton extends StatelessWidget {
   }
 }
 
-/// Kabul edilmeyen ve açılamayan ortamlar.
+/// Kabulü beklenen, kabul edilmeyen ve açılamayan ortamlar.
 class CallNotes extends StatelessWidget {
   const CallNotes(this.call, {super.key});
   final SupportCall call;

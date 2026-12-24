@@ -34,7 +34,13 @@ class ScreenTopBar extends StatelessWidget {
     this.chat = false,
     this.unread = 0,
     this.onChat,
+    this.call = false,
+    this.onCall,
   });
+
+  /// Görüşme paneli açık mı; [onCall] null: hedefte görüşme yok.
+  final bool call;
+  final VoidCallback? onCall;
 
   /// Mesajlar paneli açık mı; [onChat] null: hedefte mesajlaşma yok.
   final bool chat;
@@ -224,6 +230,19 @@ class ScreenTopBar extends StatelessWidget {
                       ? IconButton.styleFrom(backgroundColor: c.heroButton)
                       : null,
                   onPressed: onChat,
+                ),
+              if (onCall != null)
+                IconButton(
+                  tooltip: call ? l10n.callHidePanel : l10n.sectionCall,
+                  isSelected: call,
+                  icon: Icon(
+                    Icons.call,
+                    color: call ? c.onHeroButton : c.onHero,
+                  ),
+                  style: call
+                      ? IconButton.styleFrom(backgroundColor: c.heroButton)
+                      : null,
+                  onPressed: onCall,
                 ),
               if (!fullscreen)
                 IconButton(
