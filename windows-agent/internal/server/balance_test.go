@@ -384,6 +384,43 @@ func TestBalanceChildMode(t *testing.T) {
 	}
 }
 
+func TestBalanceDaysAndHolidays(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	first := time.Now().UTC().Format("2006-01-02")
+	holidays := map[string]any{"holidays": []any{map[string]any{"first": first, "last": first}}}
+	if got := reasonOf(t, c.call("balance.holidays", holidays)); got != "admin_required" {
+		t.Errorf("yetkisiz tatil: %q", got)
+	}
+	c.elevate()
+	save := map[string]any{"sid": kidSID, "minutes": 60, "action": "lock", "dayMinutes": []int{70, 70, 70, 70, 70, 120, 120}}
+	acc, rule := ruleOf(t, resultOf(t, c.call("balance.save", save)))
+	if fmt.Sprint(rule["dayMinutes"]) != "[70 70 70 70 70 120 120]" || rule["minutes"] != 60.0 || rule["todayMinutes"] == 60.0 {
+		t.Fatalf("günler %v %v", rule, acc["day"])
+	}
+	save["dayMinutes"] = []int{1, 2}
+	if got := errorOf(t, c.call("balance.save", save)).Code; got != protocol.CodeInvalidParams {
+		t.Errorf("eksik gün: %s", got)
+	}
+	r := resultOf(t, c.call("balance.holidays", holidays))
+	if fmt.Sprint(r["holidays"]) != fmt.Sprintf("[map[first:%s last:%s]]", first, first) {
+		t.Fatalf("tatil %v", r["holidays"])
+	}
+	if _, rule = ruleOf(t, r); rule["todayMinutes"] != 120.0 {
+		t.Errorf("tatilde bugünün sınırı %v", rule["todayMinutes"])
+	}
+	holidays["holidays"] = []any{map[string]any{"first": "x", "last": first}}
+	if got := errorOf(t, c.call("balance.holidays", holidays)).Code; got != protocol.CodeInvalidParams {
+		t.Errorf("bozuk tarih: %s", got)
+	}
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{"günlere göre 70-70-70-70-70-120-120", first + " – " + first} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok", want)
+		}
+	}
+}
+
 func TestBalanceEvents(t *testing.T) {
 	e, _, _, al := balanceEnv(t)
 	e.control.BalanceEvent(balance.Event{Kind: balance.EventClock, Jump: 26 * time.Hour})

@@ -72,6 +72,17 @@ type Rule struct {
 	ExtraUntil time.Time `json:"-"`
 	// OffDays, günlük sınırın uygulanmadığı günlerdir.
 	OffDays Days `json:"-"`
+	// DayMinutes, pazartesiden başlayarak o günün sınırıdır; 0 ise Minutes geçer.
+	DayMinutes DayMinutes `json:"-"`
+
+	cal calendar // tatiller; judge ve grant doldurur
+}
+
+// DayMinutes haftanın günlerinin dakikasıdır; ilki pazartesi.
+type DayMinutes [7]int
+
+func (d DayMinutes) valid() bool {
+	return !slices.ContainsFunc(d[:], func(m int) bool { return m < 0 || m > MaxMinutes })
 }
 
 // hours: kural kullanım saatleridir.
@@ -91,12 +102,22 @@ func (r Rule) valid() bool {
 			actionRank(r.Action) >= 0
 	}
 	return (r.whole() || r.App.valid()) && r.Minutes >= 1 && r.Minutes <= MaxMinutes &&
-		actionRank(r.Action) >= 0 && r.OffDays < 1<<7
+		actionRank(r.Action) >= 0 && r.OffDays < 1<<7 && r.DayMinutes.valid()
+}
+
+// MinutesOn, ek süresiz o günün sınırıdır (dakika).
+func (r Rule) MinutesOn(day string) int {
+	if t, err := time.Parse(dayFormat, day); err == nil {
+		if m := r.DayMinutes[r.cal.weekday(t)]; m > 0 {
+			return m
+		}
+	}
+	return r.Minutes
 }
 
 // allowed, o gün verilen süredir.
 func (r Rule) allowed(day string) time.Duration {
-	d := time.Duration(r.Minutes) * time.Minute
+	d := time.Duration(r.MinutesOn(day)) * time.Minute
 	if r.ExtraDay != "" && r.ExtraDay == day {
 		d += r.Extra
 	}
@@ -109,6 +130,7 @@ type Verdict struct {
 	Remaining time.Duration // en az 0
 	Over      bool
 	Off       bool // bugün kuralın uygulanmadığı gün
+	Today     int  // bugünün sınırı (dakika), ek süresiz; kullanım saatinde 0
 	// Yalnız kullanım saatinde: Until hesabın dilimindeki saatle bitiş, Over ise yeniden başlama;
 	// Endless: önümüzdeki günlerde bitiş yok.
 	Until   time.Time
@@ -119,12 +141,12 @@ type Verdict struct {
 
 // Evaluate kuralı o günkü kullanıma uygular; saat okumaz.
 func Evaluate(r Rule, day string, used time.Duration) Verdict {
-	left := max(r.allowed(day)-used, 0)
+	left, m := max(r.allowed(day)-used, 0), r.MinutesOn(day)
 	if r.SkipDay != "" && r.SkipDay == day {
-		return Verdict{Skipped: true, Remaining: left}
+		return Verdict{Skipped: true, Remaining: left, Today: m}
 	}
-	if d, err := time.Parse(dayFormat, day); err == nil && r.OffDays.has(d) {
-		return Verdict{Off: true, Remaining: left}
+	if d, err := time.Parse(dayFormat, day); err == nil && r.cal.has(r.OffDays, d) {
+		return Verdict{Off: true, Remaining: left, Today: m}
 	}
-	return Verdict{Remaining: left, Over: left == 0}
+	return Verdict{Remaining: left, Over: left == 0, Today: m}
 }

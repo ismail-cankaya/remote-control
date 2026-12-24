@@ -37,8 +37,23 @@ class BalanceRule {
     this.exempt = false,
     this.windows = const [],
     this.until,
+    this.dayMinutes = const [],
+    this.todayMinutes,
   });
   final int id;
+
+  /// Pazartesiden başlayarak günlerin kendi süresi, 0 ise [minutes] geçer; boş: bütün günler aynı
+  /// (5.6.3).
+  final List<int> dayMinutes;
+
+  /// Bugünün sınırı, ek süresiz; null: 5.6.3 öncesi bilgisayar.
+  final int? todayMinutes;
+
+  /// [day] gününün (1 pazartesi) sınırı.
+  int minutesOn(int day) => switch (dayMinutes.elementAtOrNull(day - 1)) {
+    final m? when m > 0 => m,
+    _ => minutes,
+  };
 
   /// null: bilgisayarın tamamı.
   final BalanceApp? app;
@@ -94,8 +109,49 @@ class BalanceRule {
       exempt: json['exempt'] == true,
       windows: windows,
       until: _date(json['until']),
+      dayMinutes: switch (json['dayMinutes']) {
+        final List<Object?> l when l.length == 7 && l.every((m) => m is int) =>
+          l.cast<int>().toList(),
+        _ => const [],
+      },
+      todayMinutes: json['todayMinutes'] is int
+          ? json['todayMinutes'] as int
+          : null,
     );
   }
+}
+
+/// Tatil; [first] ve [last] dahil. O günlerde hafta sonunun kuralları geçer (5.6.3, ADR-0072).
+class BalanceHoliday {
+  const BalanceHoliday(this.first, this.last);
+  final DateTime first, last;
+
+  /// Sunucunun kabul ettiği en uzun tatil.
+  static const maxDays = 120;
+  int get days =>
+      DateTime.utc(
+        last.year,
+        last.month,
+        last.day,
+      ).difference(DateTime.utc(first.year, first.month, first.day)).inDays +
+      1;
+  bool overlaps(BalanceHoliday o) =>
+      !first.isAfter(o.last) && !o.first.isAfter(last);
+
+  static BalanceHoliday? fromJson(Object? json) => switch (json) {
+    {'first': final String a, 'last': final String b} => switch ((
+      DateTime.tryParse(a),
+      DateTime.tryParse(b),
+    )) {
+      (final first?, final last?) => BalanceHoliday(first, last),
+      _ => null,
+    },
+    _ => null,
+  };
+  Map<String, Object?> toJson() => {
+    'first': first.toIso8601String().substring(0, 10),
+    'last': last.toIso8601String().substring(0, 10),
+  };
 }
 
 List<int> _days(Object? v) => [
@@ -365,17 +421,29 @@ class BalanceParent {
 
 /// Bilgisayardaki hesaplar ve hepsine ortak ebeveyn parolası.
 class BalanceList extends UnmodifiableListView<BalanceAccount> {
-  BalanceList(super.accounts, {this.parent});
+  BalanceList(super.accounts, {this.parent, this.holidays});
+
+  /// Bütün hesaplara ortak tatiller; null: 5.6.3 öncesi bilgisayar, günlere ayrı süre de konmaz.
+  final List<BalanceHoliday>? holidays;
 
   /// null: 5.6.1 öncesi bilgisayar; ortak hesap ve ebeveyn parolası yoktur.
   final BalanceParent? parent;
 
   factory BalanceList.fromResult(Object? json) {
     final m = asObject(json, 'balance.get');
-    return BalanceList([
-      if (m['accounts'] case final List<Object?> list)
-        for (final a in list) ?BalanceAccount.fromJson(a),
-    ], parent: BalanceParent.fromJson(m['parent']));
+    return BalanceList(
+      [
+        if (m['accounts'] case final List<Object?> list)
+          for (final a in list) ?BalanceAccount.fromJson(a),
+      ],
+      parent: BalanceParent.fromJson(m['parent']),
+      holidays: switch (m['holidays']) {
+        final List<Object?> l => [
+          for (final h in l) ?BalanceHoliday.fromJson(h),
+        ],
+        _ => null,
+      },
+    );
   }
 }
 
@@ -387,14 +455,19 @@ abstract interface class BalanceApi {
   /// Sınır konabilecek yüklü uygulamalar.
   Future<AppList> apps();
 
-  /// [app] null: bilgisayarın tamamı. [offDays] sınırın uygulanmadığı günler; null: değişmez.
+  /// [app] null: bilgisayarın tamamı. [offDays] sınırın uygulanmadığı günler, [dayMinutes]
+  /// günlerin kendi süresi (7 sayı, 0: [minutes]); null: değişmez.
   Future<BalanceList> save(
     String sid, {
     String? app,
     required int minutes,
     required BalanceAction action,
     List<int>? offDays,
+    List<int>? dayMinutes,
   });
+
+  /// Tatilleri değiştirir.
+  Future<BalanceList> holidays(List<BalanceHoliday> list);
 
   /// Bilgisayarın kullanım saatlerini koyar ya da değiştirir; [remove] ile kalkar.
   Future<BalanceList> hours(
@@ -482,13 +555,20 @@ class BalanceClient implements BalanceApi {
     required int minutes,
     required BalanceAction action,
     List<int>? offDays,
+    List<int>? dayMinutes,
   }) => _call('balance.save', {
     'sid': sid,
     'app': ?app,
     'minutes': minutes,
     'action': action.name,
     'offDays': ?offDays,
+    'dayMinutes': ?dayMinutes,
   });
+  @override
+  Future<BalanceList> holidays(List<BalanceHoliday> list) =>
+      _call('balance.holidays', {
+        'holidays': [for (final h in list) h.toJson()],
+      });
   @override
   Future<BalanceList> hours(
     String sid,

@@ -75,5 +75,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0069](0069-dim-and-sleep-actions.md) | Süre dolunca karartma ve uyku | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0070](0070-shared-account-and-parent-password.md) | Ortak hesap ve ebeveyn parolası | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0071](0071-child-in-use-mode.md) | "Şimdi çocuk kullanıyor" | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0072](0072-per-day-limits-and-holidays.md) | Güne göre süre ve tatiller | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

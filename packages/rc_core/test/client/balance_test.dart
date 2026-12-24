@@ -106,6 +106,15 @@ void main() {
     await api.align('S-1');
     await api.share('S-1', true, account: 'baba', password: 'p');
     await api.share('S-1', false);
+    await api.save(
+      'S-1',
+      minutes: 60,
+      action: BalanceAction.dim,
+      dayMinutes: [60, 0, 0, 0, 0, 0, 120],
+    );
+    await api.holidays([
+      BalanceHoliday(DateTime(2027, 1, 25), DateTime(2027, 2, 5)),
+    ]);
     await api.childOnly('S-1', true);
     await api.child('S-1', true);
     await api.child('S-1', false);
@@ -129,6 +138,8 @@ void main() {
       'balance.align {sid: S-1}',
       'balance.share {sid: S-1, shared: true, account: baba, password: p}',
       'balance.share {sid: S-1, shared: false}',
+      'balance.save {sid: S-1, minutes: 60, action: dim, dayMinutes: [60, 0, 0, 0, 0, 0, 120]}',
+      'balance.holidays {holidays: [{first: 2027-01-25, last: 2027-02-05}]}',
       'balance.childOnly {sid: S-1, on: true}',
       'balance.childOn {sid: S-1}',
       'balance.childOff {sid: S-1}',
@@ -175,6 +186,50 @@ void main() {
       (old.parent, old.single.shared, old.single.canAdmin),
       (null, false, true),
     );
+  });
+
+  test('günlerin süresi ve tatiller okunur', () {
+    final list = BalanceList.fromResult({
+      'accounts': [
+        {
+          'sid': 'S-1',
+          'name': 'x',
+          'rules': [
+            {
+              'id': 1,
+              'minutes': 60,
+              'action': 'dim',
+              'todayMinutes': 120,
+              'dayMinutes': [0, 0, 0, 0, 0, 120, 120],
+            },
+            {
+              'id': 2,
+              'minutes': 30,
+              'action': 'dim',
+              'dayMinutes': [1, 2],
+            },
+          ],
+        },
+      ],
+      'holidays': [
+        {'first': '2027-01-25', 'last': '2027-02-05'},
+        {'first': 'x', 'last': '2027-02-05'},
+      ],
+    });
+    final [a, b] = list.single.rules;
+    expect((a.todayMinutes, a.minutesOn(5), a.minutesOn(6)), (120, 60, 120));
+    expect((b.todayMinutes, b.minutesOn(1)), (null, 30));
+    final h = list.holidays!.single;
+    expect(h.days, 12);
+    expect(
+      h.overlaps(BalanceHoliday(DateTime(2027, 2, 5), DateTime(2027, 2, 6))),
+      isTrue,
+    );
+    expect(
+      h.overlaps(BalanceHoliday(DateTime(2027, 2, 6), DateTime(2027, 2, 6))),
+      isFalse,
+    );
+    expect(BalanceList.fromResult({'accounts': <Object?>[]}).holidays, isNull);
   });
 
   test('Yönetici Modu: hesap zorunluluğu okunur ve gönderilir', () async {

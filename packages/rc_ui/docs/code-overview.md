@@ -281,3 +281,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 2.6.0 | Adres sayfası (`settings/address_settings.dart`, `NavState.settingsAddresses`); `TooManyAddressesException` kalktı |
 | 2026-12-24 | 5.6.1 | `screens/balance/parent_password.dart`; ortak hesap anahtarı; sınır konamayan satırda açıklama; Yönetici Modu penceresinde ebeveyn parolası |
 | 2026-12-24 | 5.6.2 | "Şimdi çocuk kullanıyor": hesap satırları, tepsi menüsü (`NotificationMirror`, `PcShell`) |
+| 2026-12-24 | 5.6.3 | `balance/day_limits.dart` (günlere göre süre), `balance/holidays.dart`; okul gecesi düzeni |

@@ -972,7 +972,16 @@ class FakeBalance implements BalanceApi {
 
   /// null: 5.6.1 öncesi bilgisayar.
   BalanceParent? parent;
-  BalanceList get _list => BalanceList(accounts, parent: parent);
+
+  /// null: 5.6.3 öncesi bilgisayar.
+  List<BalanceHoliday>? freeDays;
+  BalanceList get _list =>
+      BalanceList(accounts, parent: parent, holidays: freeDays);
+  @override
+  Future<BalanceList> holidays(List<BalanceHoliday> list) => _do(
+    'holidays:${[for (final h in list) h.toJson().values.join('/')].join(',')}',
+    () => freeDays = list,
+  );
 
   void set(
     String sid, {
@@ -1046,44 +1055,51 @@ class FakeBalance implements BalanceApi {
     required int minutes,
     required BalanceAction action,
     List<int>? offDays,
-  }) => _do('save:$sid:${app == null ? '' : '$app:'}$minutes:${action.name}'
-      '${offDays == null || offDays.isEmpty ? '' : ':${offDays.join()}'}', () {
-    final a = _of(sid);
-    final used = app == null
-        ? a.used
-        : a.apps?.where((x) => x.id == app).firstOrNull?.used ?? Duration.zero;
-    final left = Duration(minutes: minutes) - used;
-    final old = a.rules.where((r) => r.app?.id == app).firstOrNull;
-    final rule = BalanceRule(
-      id: old?.id ?? a.rules.length + 1,
-      minutes: minutes,
-      action: action,
-      over: left <= Duration.zero,
-      remaining: left.isNegative ? Duration.zero : left,
-      offDays: offDays ?? const [],
-      app: app == null
-          ? null
-          : BalanceApp(
-              id: app,
-              name:
-                  [
-                    ...?a.apps,
-                    for (final l in listed)
-                      for (final x in l.apps)
-                        BalanceApp(id: x.id, name: x.name),
-                  ].where((x) => x.id == app).firstOrNull?.name ??
-                  app,
-            ),
-    );
-    set(
-      sid,
-      rules: [
-        for (final r in a.rules)
-          if (r.app?.id != app) r,
-        rule,
-      ],
-    );
-  });
+    List<int>? dayMinutes,
+  }) => _do(
+    'save:$sid:${app == null ? '' : '$app:'}$minutes:${action.name}'
+    '${offDays == null || offDays.isEmpty ? '' : ':${offDays.join()}'}'
+    '${dayMinutes == null || dayMinutes.every((m) => m == 0) ? '' : ':${dayMinutes.join(',')}'}',
+    () {
+      final a = _of(sid);
+      final used = app == null
+          ? a.used
+          : a.apps?.where((x) => x.id == app).firstOrNull?.used ??
+                Duration.zero;
+      final left = Duration(minutes: minutes) - used;
+      final old = a.rules.where((r) => r.app?.id == app).firstOrNull;
+      final rule = BalanceRule(
+        id: old?.id ?? a.rules.length + 1,
+        minutes: minutes,
+        action: action,
+        over: left <= Duration.zero,
+        remaining: left.isNegative ? Duration.zero : left,
+        offDays: offDays ?? const [],
+        dayMinutes: dayMinutes ?? const [],
+        app: app == null
+            ? null
+            : BalanceApp(
+                id: app,
+                name:
+                    [
+                      ...?a.apps,
+                      for (final l in listed)
+                        for (final x in l.apps)
+                          BalanceApp(id: x.id, name: x.name),
+                    ].where((x) => x.id == app).firstOrNull?.name ??
+                    app,
+              ),
+      );
+      set(
+        sid,
+        rules: [
+          for (final r in a.rules)
+            if (r.app?.id != app) r,
+          rule,
+        ],
+      );
+    },
+  );
   @override
   Future<BalanceList> remove(String sid, int id) => _do(
     'remove:$sid:$id',

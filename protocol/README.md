@@ -786,7 +786,8 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 |---|---|
 | `balance.get` | `{}` |
 | `balance.apps` | `{}` — sınır konabilecek uygulamalar; yanıtı `app.list` (§5.11) biçimindedir (5.1.0) |
-| `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"\|"dim"\|"sleep"}` — günlük sınırı koyar ya da değiştirir. `dim` (ekranı karart) ve `sleep` (uyut) `balance.dim` yeteneği ister (5.2.0). `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır. `offDays?: [1–7]` (5.4.0): sınırın uygulanmadığı günler, 1 pazartesi; gelmezse değişmez |
+| `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"\|"dim"\|"sleep"}` — günlük sınırı koyar ya da değiştirir. `dim` (ekranı karart) ve `sleep` (uyut) `balance.dim` yeteneği ister (5.2.0). `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır. `offDays?: [1–7]` (5.4.0): sınırın uygulanmadığı günler, 1 pazartesi; gelmezse değişmez. `dayMinutes?` (5.6.3): pazartesiden başlayarak günlerin süresi, 7 sayı, 0 ise `minutes` geçer; gelmezse değişmez |
+| `balance.holidays` | `{holidays: [{first: "YYYY-AA-GG", last}]}` — tatilleri değiştirir (5.6.3); bütün hesaplara ortaktır, `last` dahildir. En çok 20 tatil, biri en çok 120 gün; çakışma `invalid_params` |
 | `balance.remove` | `{sid, id}` |
 | `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
 | `balance.ask` | `{id}` — kural için ek süre ister (5.3.0). Yalnız yerel kanalda; Yönetici Modu istemez, kuralın hesabı ekranda olmalıdır |
@@ -799,10 +800,11 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
 
-`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?, child?}], parent?: {set, account?, resetRemote}}`.
+`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?, todayMinutes, dayMinutes?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?, child?}], parent?: {set, account?, resetRemote}, holidays?: [{first, last}]}`.
 
 - `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
 - `apps` (5.1.0, `balance.app` yeteneği): bugün önde duran uygulamalar, çoktan aza en çok 50. Sınıra sayılmayan uygulama yoksa toplamları `usedSeconds`'i aşmaz. Kuralda `app` yoksa sınır bilgisayarın tamamınadır; uygulama başına tek kural vardır, hesap başına en çok 50.
+- `todayMinutes` (5.6.3): bugünün sınırı, ek süresiz. `dayMinutes` yalnız günlere ayrı süre varsa gelir. `holidays` alanı varsa bilgisayar `dayMinutes` kabul eder. Tatilde `days` ve `offDays` cumartesiye, tatilin okuldan önceki son gününde pazara, tatilden önceki okul gününde cumaya göre uygulanır.
 - `child` (5.6.2, yalnız ortak hesapta): süre ne zaman işler: `always` \| `off` (ebeveyn kullanıyor, sınır uygulanmaz; `now.reason` `parent`) \| `on` (çocuk kullanıyor).
 - `extraSeconds` (5.3.0, `balance.extra` yeteneği): yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
