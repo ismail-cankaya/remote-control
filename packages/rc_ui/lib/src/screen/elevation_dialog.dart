@@ -15,15 +15,22 @@ String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
   RcRemoteException(reason: 'rejected') => l10n.elevationRejected,
   RcRemoteException(reason: 'timeout') => l10n.elevationTimeout,
   RcRemoteException(reason: 'no_session') => l10n.elevationNoSession,
+  RcRemoteException(reason: 'account_required') =>
+    l10n.elevationAccountRequired,
+  RcRemoteException(reason: 'not_admin') => l10n.elevationNotAdmin,
   _ => describeActionError(l10n, e),
 };
 
-/// Yönetici onayı penceresi. Onaylanırsa true; vazgeçilir ya da reddedilirse false
+/// [account] yalnız yönetici hesabı istenirken doludur.
+typedef ElevateFn = Future<void> Function(String? password, String? account);
+
+/// Yönetici onayı penceresi. [accountRequired]: süre sınırı olan bilgisayar; hesap adı da sorulur. Onaylanırsa true; vazgeçilir ya da reddedilirse false
 /// (ikinci değer: son hata metni, bant için).
 Future<(bool, String?)> showElevationDialog(
   BuildContext context, {
   required ElevationMethod method,
-  required Future<void> Function(String? password) elevate,
+  bool accountRequired = false,
+  required ElevateFn elevate,
   void Function(ModalRoute<Object?> route)? onRoute,
 }) async {
   final r = await showDialog<(bool, String?)>(
@@ -31,17 +38,18 @@ Future<(bool, String?)> showElevationDialog(
     barrierDismissible: false,
     builder: (c) {
       if (ModalRoute.of(c) case final r?) onRoute?.call(r);
-      return method == ElevationMethod.prompt
+      return method == ElevationMethod.prompt && !accountRequired
           ? _PromptDialog(elevate: elevate)
-          : _PasswordDialog(elevate: elevate);
+          : _PasswordDialog(elevate: elevate, account: accountRequired);
     },
   );
   return r ?? (false, null);
 }
 
 class _PasswordDialog extends StatefulWidget {
-  const _PasswordDialog({required this.elevate});
-  final Future<void> Function(String? password) elevate;
+  const _PasswordDialog({required this.elevate, required this.account});
+  final ElevateFn elevate;
+  final bool account;
 
   @override
   State<_PasswordDialog> createState() => _PasswordDialogState();
@@ -49,6 +57,7 @@ class _PasswordDialog extends StatefulWidget {
 
 class _PasswordDialogState extends State<_PasswordDialog> {
   final _ctl = TextEditingController();
+  final _account = TextEditingController();
   String? _error;
   bool _busy = false;
 
@@ -56,18 +65,20 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   void dispose() {
     _ctl.clear(); // parola bellekte kalmasın
     _ctl.dispose();
+    _account.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_busy || _ctl.text.isEmpty) return;
+    final account = widget.account ? _account.text.trim() : null;
+    if (_busy || _ctl.text.isEmpty || account == '') return;
     setState(() {
       _busy = true;
       _error = null;
     });
     final l10n = RcLocalizations.of(context);
     try {
-      await widget.elevate(_ctl.text);
+      await widget.elevate(_ctl.text, account);
       if (mounted) Navigator.of(context).pop((true, null));
     } catch (e) {
       if (!mounted) return;
@@ -89,13 +100,31 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.elevationPasswordBody),
+          Text(
+            widget.account
+                ? l10n.elevationAccountBody
+                : l10n.elevationPasswordBody,
+          ),
           const SizedBox(height: 12),
+          if (widget.account) ...[
+            TextField(
+              key: const Key('elevationAccount'),
+              controller: _account,
+              autofocus: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.elevationAccountLabel,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           TextField(
             key: const Key('elevationPassword'),
             controller: _ctl,
             obscureText: true,
-            autofocus: true,
+            autofocus: !widget.account,
             enableSuggestions: false,
             autocorrect: false,
             decoration: InputDecoration(
@@ -125,7 +154,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 
 class _PromptDialog extends StatefulWidget {
   const _PromptDialog({required this.elevate});
-  final Future<void> Function(String? password) elevate;
+  final ElevateFn elevate;
 
   @override
   State<_PromptDialog> createState() => _PromptDialogState();
@@ -148,7 +177,7 @@ class _PromptDialogState extends State<_PromptDialog> {
   Future<void> _run() async {
     final l10n = RcLocalizations.of(context);
     try {
-      await widget.elevate(null);
+      await widget.elevate(null, null);
       if (mounted) Navigator.of(context).pop((true, null));
     } catch (e) {
       if (mounted) {

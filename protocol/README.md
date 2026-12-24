@@ -150,6 +150,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `elevation.*` | Yönetici Modu (§5.18), iki kanalda | 3.0.0 |
 | `audit.*` | Denetim günlüğü (§5.19), iki kanalda | 3.1.0 |
 | `message.*` | Mesajlaşma (§5.21), iki kanalda | 3.5.0 |
+| `balance.*` | Dijital denge (§5.23), iki kanalda | 5.0.0 |
 | `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle (Android'de yalnız `power.lock`) | 2, 4 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
 | `system.*` | Sistem bilgisi (`system.info`) | 2 |
@@ -642,12 +643,13 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Metot | `params` | `result` |
 |---|---|---|
 | `elevation.status` | `{}` | durum |
-| `elevation.begin` | `{password?: string, idleMinutes?: 1–60}` | durum |
+| `elevation.begin` | `{password?: string, account?: string, idleMinutes?: 1–60}` | durum |
 | `elevation.touch` | `{}` | durum; süre baştan başlar |
 | `elevation.end` | `{}` | durum |
 
-- **Durum:** `{active, method: "password"|"prompt", strict, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
-- **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`. Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
+- **Durum:** `{active, method: "password"|"prompt", strict, accountRequired?, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
+- `accountRequired` (5.0.0): bilgisayarda süre sınırı var ve oturumdaki kişi sınırsız bir Windows yöneticisi değil. `method` ne olursa olsun `account` (Windows yönetici hesabının adı) ve `password` gerekir (ADR-0068).
+- **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`, `limited` (süre sınırı kondu). Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
 - Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
 - Dış kanalda yetki kumandaya aittir ve bağlantı koptuktan sonra 60 sn bekler. Yerel kanalda o bağlantıya aittir ve onunla biter.
@@ -658,6 +660,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|
 | Yönetici Modu kapalı | `permission_denied`, `{reason: "admin_required"}` |
 | Yanlış parola | `permission_denied`, `{reason: "bad_password", remainingAttempts}` |
+| Süre sınırı var, hesap verilmedi (5.0.0) | `permission_denied`, `{reason: "account_required"}` |
+| Hesap yönetici değil ya da sınırlı (5.0.0) | `permission_denied`, `{reason: "not_admin"}` |
 | 5 yanlıştan sonra | `unavailable`, `{reason: "locked_out", retryAfter}` |
 | Soru reddedildi / yanıtsız kaldı | `permission_denied`, `{reason: "rejected"}` / `{reason: "timeout"}` |
 | Oturum açık değil | `unavailable`, `{reason: "no_session"}` |
@@ -772,6 +776,25 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 - **Bitiş nedenleri:** `rejected`, `timeout`, `locked`, `user_ended`, `admin_ended`, `indicator_failed`, `indicator_lost`, `no_app`, `app_closed`, `media_failed`, `connect_failed`, `connection`, `admin_required` (sıkı modda süre doldu), `stopped`. Tanınmayan neden "bitti" sayılır.
 - Görüşme sürerken `/audio/stream` susar.
 
+### 5.23 `balance.*` (dijital denge, Windows, 5.0.0)
+
+[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
+
+| Metot | `params` |
+|---|---|
+| `balance.get` | `{}` |
+| `balance.save` | `{sid, minutes: 1–1440, action: "warn"\|"lock"}` — hesabın günlük sınırını koyar ya da değiştirir |
+| `balance.remove` | `{sid, id}` |
+| `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
+| `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
+
+Hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds}]}]}`.
+
+- `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
+- `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
+- **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
+- **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`.
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -829,6 +852,8 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `support.notify` | `{name, started}` | `{}` — başlama ve bitme bildirimi |
 | `support.open` | `{ticket}` | `{}` — masaüstü uygulamasını `--call=<bilet>` ile açar ya da çalışana iletir |
 | `support.kill` | `{}` | `{}` — mikrofonu bırakmayan masaüstü uygulamasını kapatır |
+| `balance.activity` | `{}` | `{idleSeconds, sound}` — son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0) |
+| `balance.notice` | `{kind: "soon"\|"over", leftSeconds, action, inSeconds}` | `{}` — odağı almayan süre uyarısı |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
@@ -962,6 +987,7 @@ Vektörler: `vectors/gamepad.json`.
 
 - `kind: "job"` (1.9.1): `process.watch` ile izlenen işlem bitti; `name` ve 0 değilse `exitCode` taşır, yalnız izleyen kumandaya gider.
 - `kind: "rule"` (1.14.2): otomasyon çalıştı; `action` (§5.3) ve yapılamadıysa `failed: true`.
+- `kind: "clock"` (5.0.0): süre sınırı olan bilgisayarın saati beklenmedik biçimde değişti; ileri alındıysa `forward: true`.
 - `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.

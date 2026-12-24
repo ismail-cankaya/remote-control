@@ -9,7 +9,7 @@ import 'photo_backup.dart' show backupTargetJson;
 import 'providers.dart';
 
 /// Bilgisayarın telefona bildirebildiği olaylar (protokol §13).
-enum PcAlertKind { message, disk, battery, job, rule }
+enum PcAlertKind { message, disk, battery, job, rule, clock }
 
 /// Açık uyarılar. [error]: unpaired ya da old (ajan uyarı vermiyor).
 typedef PcAlertState = ({Set<PcAlertKind> kinds, String? error});

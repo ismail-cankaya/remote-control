@@ -1,0 +1,30 @@
+package balance
+
+import (
+	"context"
+	"log/slog"
+	"time"
+
+	"remotecontrol/windows-agent/internal/db"
+)
+
+// OpenFake yalnız rc-testagent içindir: tek standart ve tek yönetici hesaplı bilgisayar;
+// hiçbir şey kilitlenmez.
+func OpenFake(d *db.DB, log *slog.Logger) (*Engine, error) {
+	start := time.Now()
+	since := func() time.Duration { return time.Hour + time.Since(start) }
+	return Open(Options{
+		DB: d, Log: log,
+		Sessions:   func() ([]Session, error) { return []Session{{ID: 1, SID: "S-1-5-21-0-1001", Name: `TEST\cocuk`}}, nil },
+		Activity:   func(context.Context, uint32) (Activity, bool) { return Activity{}, true },
+		Notify:     func(context.Context, uint32, Notice) error { return nil },
+		Lock:       func(context.Context, uint32) error { return nil },
+		Disconnect: func(uint32) error { return nil },
+		Accounts: func() ([]Account, error) {
+			return []Account{{SID: "S-1-5-21-0-1001", Name: `TEST\cocuk`}, {SID: "S-1-5-21-0-1002", Name: `TEST\yonetici`, Admin: true}}, nil
+		},
+		Zone:   func() string { return "UTC" },
+		Offset: func(string, time.Time) (int, bool) { return 0, true },
+		Uptime: since, Awake: since, LockWait: time.Millisecond,
+	})
+}

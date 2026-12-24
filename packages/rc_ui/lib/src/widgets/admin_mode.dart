@@ -21,11 +21,14 @@ Future<bool> openElevation(BuildContext context, ElevationApi api) async {
     final (ok, err) = await showElevationDialog(
       context,
       method: st.method,
-      elevate: (pw) => api.begin(password: pw),
+      accountRequired: st.accountRequired,
+      elevate: (pw, account) => api.begin(password: pw, account: account),
     );
     if (ok) return true;
     // Parola penceresi hatayı kendi gösterdi; bilgisayardaki sorunun sonucu burada yazılır.
-    if (st.method == ElevationMethod.prompt) error = err;
+    if (st.method == ElevationMethod.prompt && !st.accountRequired) {
+      error = err;
+    }
   } catch (e) {
     error = describeElevationError(l10n, e);
   }

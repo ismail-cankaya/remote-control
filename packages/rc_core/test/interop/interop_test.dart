@@ -539,6 +539,87 @@ void agentTests(AgentKind kind) {
       await admin.close();
     });
 
+    test('dijital denge: sınır, yönetici hesabı, bugün uygulama', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-balance',
+        name: 'Denge Kumandası',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      Matcher denied(String reason) => throwsA(
+        isA<RcRemoteException>().having((e) => e.reason, 'reason', reason),
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final balance = BalanceClient(c.requestWithTimeout, c.events);
+      final elevation = ElevationClient(c.requestWithTimeout, c.events);
+      expect(
+        (await PcControl(c).capabilities()).of(Cap.balanceLimit),
+        CapabilityState.available,
+      );
+      final accounts = await balance.get();
+      final child = accounts.singleWhere((a) => !a.admin);
+      final parent = accounts.singleWhere((a) => a.admin);
+      expect(child.current, isTrue);
+      await expectLater(
+        balance.save(child.sid, minutes: 60, action: BalanceAction.warn),
+        denied('admin_required'),
+      );
+      expect((await elevation.status()).accountRequired, isFalse);
+      await elevation.begin(password: 'test-parola');
+      // Tek yönetici hesabına sınır konamaz.
+      await expectLater(
+        balance.save(parent.sid, minutes: 60, action: BalanceAction.warn),
+        denied('no_other_admin'),
+      );
+      final changed = admin.balance.changes.first;
+      final after = await balance.save(
+        child.sid,
+        minutes: 60,
+        action: BalanceAction.warn,
+      );
+      await changed;
+      final rule = after.singleWhere((a) => a.sid == child.sid).limit!;
+      expect((rule.minutes, rule.action), (60, BalanceAction.warn));
+      // Kendi parolasıyla açılmış yerel yetki düşer; artık yönetici hesabı gerekir.
+      expect((await admin.elevation.status()).active, isFalse);
+      expect((await admin.elevation.status()).accountRequired, isTrue);
+      await expectLater(
+        admin.elevation.begin(password: 'test-parola'),
+        denied('account_required'),
+      );
+      await expectLater(
+        admin.elevation.begin(password: 'test-parola', account: 'cocuk'),
+        denied('not_admin'),
+      );
+      await admin.elevation.begin(password: 'test-parola', account: 'yonetici');
+      final skipped = await admin.balance.skip(child.sid, rule.id, true);
+      expect(
+        skipped.singleWhere((a) => a.sid == child.sid).limit!.skipped,
+        isTrue,
+      );
+      await admin.balance.remove(child.sid, rule.id);
+      expect((await admin.elevation.status()).accountRequired, isFalse);
+      await admin.revoke(id.clientId);
+      await c.done;
+      await admin.close();
+    });
+
     test('ekran yayını sinyalleşmesi (sahte yardımcı)', () async {
       const id = ClientIdentity(
         clientId: 'interop-screen',

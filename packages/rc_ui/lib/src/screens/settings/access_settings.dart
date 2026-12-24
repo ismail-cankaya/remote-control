@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/balance.dart';
 import '../../state/elevation.dart';
 import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
 import '../audit/audit_page.dart';
+import '../balance/balance_page.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
 import 'automation_settings.dart';
@@ -35,6 +37,7 @@ class AccessSettings extends ConsumerWidget {
             const ServiceError()
           else if (gateway.hasValue) ...[
             const _AdminMode(),
+            const _Balance(),
             const PairedControllers(),
             const AutomationSettings(),
             const _AgentPermissions(),
@@ -64,6 +67,29 @@ class _AdminMode extends ConsumerWidget {
           icon: Icons.history,
           title: RcLocalizations.of(context).auditTitle,
           onTap: () => openAuditPage(context, null),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bu bilgisayardaki süre sayacı ve sınırlar; hizmet desteklemiyorsa boş.
+class _Balance extends ConsumerWidget {
+  const _Balance();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(balanceProvider(null)).value == null) {
+      return const SizedBox.shrink();
+    }
+    final l10n = RcLocalizations.of(context);
+    return SettingsGroup(
+      children: [
+        NavRow(
+          icon: Icons.hourglass_bottom_outlined,
+          title: l10n.sectionBalance,
+          subtitle: l10n.overviewBalance,
+          onTap: () => openLocalBalance(context),
         ),
       ],
     );

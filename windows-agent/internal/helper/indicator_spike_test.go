@@ -92,3 +92,28 @@ func TestSpikeCallIndicator(t *testing.T) {
 	open()
 	_ = s.CallIndicator(false, "", nil)
 }
+
+// Gerçek süre uyarısı: açılır, metni değişir, süresi dolunca kapanır. Odağı almaz.
+func TestSpikeBalanceNotice(t *testing.T) {
+	o := NewWindowsOps()
+	defer o.Close()
+	b := &WindowsBalance{Ops: o}
+	t.Logf("idle=%v sound=%v", b.Idle(), b.Sound())
+	if err := b.ShowNotice(balanceNotice{Kind: "soon", Left: 600, Action: "warn"}.text()); err != nil {
+		t.Fatal(err)
+	}
+	title, body, _ := balanceNotice{Kind: "over", Action: "lock", In: 60}.text()
+	if err := b.ShowNotice(title, body, 3*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	for range 100 {
+		b.mu.Lock()
+		h := b.hwnd
+		b.mu.Unlock()
+		if h == 0 {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	t.Fatal("uyarı kapanmadı")
+}

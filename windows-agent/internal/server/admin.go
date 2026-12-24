@@ -214,12 +214,20 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		if strings.HasPrefix(msg.Method, "message.") {
 			return a.d.Control.message(ctx, "", c.subject, msg)
 		}
+		if strings.HasPrefix(msg.Method, "balance.") {
+			return a.d.Control.balance(c.subject, msg)
+		}
 		if strings.HasPrefix(msg.Method, "support.") {
 			return a.d.Control.support(c, "", msg)
 		}
 		return a.run(msg, "")
 	case authz.Admin:
-		return guard(ctx, m, c.subject, msg, func() (any, *rpcError) { return a.run(msg, "") })
+		return guard(ctx, m, c.subject, msg, a.d.Control.auditDetail(msg), func() (any, *rpcError) {
+			if strings.HasPrefix(msg.Method, "balance.") {
+				return a.d.Control.balance(c.subject, msg)
+			}
+			return a.run(msg, "")
+		})
 	}
 	return nil, unknownMethod(msg.Method)
 }

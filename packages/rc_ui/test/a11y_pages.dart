@@ -23,6 +23,7 @@ final _pcCaps = Capabilities(
     Cap.supportCall: CapabilityState.available,
     Cap.supportVideo: CapabilityState.available,
     Cap.supportAdd: CapabilityState.available,
+    Cap.balanceLimit: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',
@@ -41,6 +42,21 @@ FakeMessages _sampleChat() {
     ..add('client-1', 'Teşekkürler', fromPc: true);
   return FakeMessages(s, 'client-1');
 }
+
+/// Sınırı olan, saati geri alınmış hesap ile sınırsız yönetici.
+FakeBalance _sampleBalance() => FakeBalance()
+  ..set(
+    's-cocuk',
+    behind: true,
+    rules: const [
+      BalanceRule(
+        id: 1,
+        minutes: 120,
+        action: BalanceAction.lock,
+        remaining: Duration(minutes: 40),
+      ),
+    ],
+  );
 
 /// Üç eşleşmiş cihaz: açık PC (`pc`), ağda olmayan PC (`salon`), telefon (`tel`).
 Future<NavNotifier> pumpShell(
@@ -82,6 +98,7 @@ Future<NavNotifier> pumpShell(
             ],
           )
           ..messages = _sampleChat()
+          ..balance = _sampleBalance()
           ..support = (FakeSupport()..autoActive = true)
           ..openWindows = const [
             WindowInfo(

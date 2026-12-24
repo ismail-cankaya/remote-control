@@ -321,6 +321,9 @@ class FakeTray implements DesktopTray {
   var auto = false;
   @override
   Future<void> setActive(bool on) async => active.add(on);
+  final status = <String?>[];
+  @override
+  Future<void> setStatus(String? text) async => status.add(text);
   @override
   Future<void> notify({
     required String title,
@@ -435,6 +438,10 @@ class FakeElevation implements ElevationApi {
   bool active = false;
   bool strict = false;
 
+  /// Bilgisayarda süre sınırı var.
+  bool accountRequired = false;
+  static const account = 'yonetici';
+
   /// Verilirse `begin` bu hatayı fırlatır.
   Object? beginError;
 
@@ -442,6 +449,7 @@ class FakeElevation implements ElevationApi {
     active: active,
     method: method,
     strict: strict,
+    accountRequired: accountRequired,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -454,10 +462,15 @@ class FakeElevation implements ElevationApi {
   @override
   Future<ElevationStatus> status() async => now;
   @override
-  Future<ElevationStatus> begin({String? password}) async {
-    calls.add('begin:$password');
+  Future<ElevationStatus> begin({String? password, String? account}) async {
+    calls.add(account == null ? 'begin:$password' : 'begin:$account:$password');
     if (beginError case final e?) throw e;
-    if (method == ElevationMethod.password &&
+    if (accountRequired && account != FakeElevation.account) {
+      throw RcRemoteException('permission_denied', 'Hesap', {
+        'reason': account == null ? 'account_required' : 'not_admin',
+      });
+    }
+    if ((method == ElevationMethod.password || accountRequired) &&
         password != FakeElevation.password) {
       throw const RcRemoteException('permission_denied', 'Parola yanlış', {
         'reason': 'bad_password',
@@ -905,7 +918,124 @@ const adminRequired = RcRemoteException(
   {'reason': 'admin_required'},
 );
 
+/// Süre sayacının sahtesi: iki hesap, sınırı sahibinden başkası açar.
+class FakeBalance implements BalanceApi {
+  FakeBalance({this.elevation});
+  final FakeElevation? elevation;
+  final calls = <String>[];
+  final changes_ = StreamController<void>.broadcast();
+  Object? error;
+  List<BalanceAccount> accounts = const [
+    BalanceAccount(
+      sid: 's-cocuk',
+      name: r'EV\cocuk',
+      current: true,
+      day: '2026-01-05',
+      used: Duration(minutes: 80),
+    ),
+    BalanceAccount(
+      sid: 's-yonetici',
+      name: r'EV\yonetici',
+      admin: true,
+      day: '2026-01-05',
+      used: Duration(minutes: 5),
+    ),
+  ];
+
+  void set(
+    String sid, {
+    List<BalanceRule>? rules,
+    bool behind = false,
+    Duration? used,
+  }) {
+    accounts = [
+      for (final a in accounts)
+        a.sid != sid
+            ? a
+            : BalanceAccount(
+                sid: a.sid,
+                name: a.name,
+                admin: a.admin,
+                current: a.current,
+                day: a.day,
+                used: used ?? a.used,
+                rules: rules ?? a.rules,
+                clockBehind: behind,
+              ),
+    ];
+    changes_.add(null);
+  }
+
+  Future<List<BalanceAccount>> _do(String call, void Function() f) async {
+    calls.add(call);
+    if (error case final e?) throw e;
+    if (elevation?.active == false) {
+      throw const RcRemoteException('permission_denied', 'Yönetici Modu', {
+        'reason': 'admin_required',
+      });
+    }
+    f();
+    return accounts;
+  }
+
+  @override
+  Future<List<BalanceAccount>> get() async {
+    if (error case final e?) throw e;
+    return accounts;
+  }
+
+  @override
+  Future<List<BalanceAccount>> save(
+    String sid, {
+    required int minutes,
+    required BalanceAction action,
+  }) => _do('save:$sid:$minutes:${action.name}', () {
+    final a = accounts.firstWhere((a) => a.sid == sid);
+    final left = Duration(minutes: minutes) - a.used;
+    set(
+      sid,
+      rules: [
+        BalanceRule(
+          id: 1,
+          minutes: minutes,
+          action: action,
+          over: left <= Duration.zero,
+          remaining: left.isNegative ? Duration.zero : left,
+        ),
+      ],
+    );
+  });
+  @override
+  Future<List<BalanceAccount>> remove(String sid, int id) =>
+      _do('remove:$sid:$id', () => set(sid, rules: const []));
+  @override
+  Future<List<BalanceAccount>> skip(String sid, int id, bool on) =>
+      _do('skip:$sid:$id:$on', () {
+        final r = accounts.firstWhere((a) => a.sid == sid).limit!;
+        set(
+          sid,
+          rules: [
+            BalanceRule(
+              id: r.id,
+              minutes: r.minutes,
+              action: r.action,
+              skipped: on,
+              over: r.over,
+              remaining: r.remaining,
+            ),
+          ],
+        );
+      });
+  @override
+  Future<List<BalanceAccount>> align(String sid) =>
+      _do('align:$sid', () => set(sid));
+  @override
+  Stream<void> get changes => changes_.stream;
+}
+
 class FakeAgentSession implements AgentSession {
+  @override
+  late FakeBalance balance = FakeBalance(elevation: elevation);
   @override
   final FakeElevation elevation = FakeElevation();
   @override

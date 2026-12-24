@@ -84,8 +84,12 @@ func newCoreAudio() *coreAudio {
 
 func (a *coreAudio) close() { close(a.jobs) }
 
-// withVolume, her çağrıda varsayılan aygıtı yeniden alır (aygıt değişmiş olabilir).
 func (a *coreAudio) withVolume(fn func(vol *comObj) error) error {
+	return a.with(&iidIAudioEndpointVolume, fn)
+}
+
+// with, her çağrıda varsayılan aygıtı yeniden alır (aygıt değişmiş olabilir).
+func (a *coreAudio) with(iid *windows.GUID, fn func(o *comObj) error) error {
 	errc := make(chan error, 1)
 	a.jobs <- func() {
 		var enum, dev, vol *comObj
@@ -101,7 +105,7 @@ func (a *coreAudio) withVolume(fn func(vol *comObj) error) error {
 			return
 		}
 		defer dev.release()
-		if err := dev.call(deviceActivate, uintptr(unsafe.Pointer(&iidIAudioEndpointVolume)), clsctxAll, 0, uintptr(unsafe.Pointer(&vol))); err != nil {
+		if err := dev.call(deviceActivate, uintptr(unsafe.Pointer(iid)), clsctxAll, 0, uintptr(unsafe.Pointer(&vol))); err != nil {
 			errc <- fmt.Errorf("Activate: %w", err)
 			return
 		}

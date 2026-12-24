@@ -100,6 +100,7 @@ class PcOverview extends ConsumerWidget {
             DeviceSection.files => _FilesBox(deviceId: deviceId),
             DeviceSection.notifications ||
             DeviceSection.call ||
+            DeviceSection.balance ||
             DeviceSection.messages => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),
@@ -108,6 +109,9 @@ class PcOverview extends ConsumerWidget {
                   context,
                 ).overviewMessages,
                 DeviceSection.call => RcLocalizations.of(context).overviewCall,
+                DeviceSection.balance => RcLocalizations.of(
+                  context,
+                ).overviewBalance,
                 _ => RcLocalizations.of(context).overviewNotifications,
               },
               trailing: s.def.id == DeviceSection.messages

@@ -191,6 +191,9 @@ void FlutterWindow::OnTrayCall(
       OpenWindow();
     }
     result->Success();
+  } else if (call.method_name() == "setStatus") {
+    tray_.SetStatus(WideFromUtf8(text("text")));
+    result->Success();
   } else if (call.method_name() == "notify") {
     result->Success(EncodableValue(tray_.Notify(
         WideFromUtf8(text("title")), WideFromUtf8(text("body")), text("tag"))));

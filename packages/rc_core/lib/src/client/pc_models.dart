@@ -47,6 +47,7 @@ abstract final class Cap {
   static const supportVideo = 'support.video'; // görüşmede kamera (4.1)
   static const supportAdd =
       'support.add'; // görüşme sırasında ortam ekleme (4.2)
+  static const balanceLimit = 'balance.limit'; // dijital denge (5.0)
   static const powerShutdown = 'power.shutdown';
   static const powerRestart = 'power.restart';
   static const powerSleep = 'power.sleep';

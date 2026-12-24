@@ -71,5 +71,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0065](0065-remote-settings-and-strict-mode.md) | Uzaktan cihaz ayarları ve sıkı mod | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0066](0066-messaging.md) | Mesajlaşma | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0067](0067-transparent-calls.md) | Şeffaf sesli ve görüntülü görüşme | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0068](0068-digital-balance.md) | Dijital denge: kullanım sayacı ve süre sınırı | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

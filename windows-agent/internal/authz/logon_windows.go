@@ -31,21 +31,75 @@ type LogonVerifier struct{}
 
 // Verify domainUser ("ALAN\kullanıcı" ya da "kullanıcı") için parolayı denetler.
 func (LogonVerifier) Verify(domainUser, password string) error {
+	tok, err := logon(domainUser, password)
+	if err != nil {
+		return err
+	}
+	tok.Close()
+	return nil
+}
+
+// AdminLogon bir Windows yönetici hesabını doğrular.
+type AdminLogon struct {
+	// Allowed: hesabın kendisinde süre sınırı yok; nil → hepsi.
+	Allowed func(sid string) bool
+}
+
+// VerifyAdmin parola doğru ama hesap yönetici değilse ya da kendisi sınırlıysa ErrNotAdmin döner.
+func (v AdminLogon) VerifyAdmin(account, password string) error {
+	tok, err := logon(account, password)
+	if err != nil {
+		return err
+	}
+	defer tok.Close()
+	ok, err := isAdminToken(tok)
+	if err != nil {
+		return err
+	}
+	u, err := tok.GetTokenUser()
+	if err != nil {
+		return err
+	}
+	if !ok || v.Allowed != nil && !v.Allowed(u.User.Sid.String()) {
+		return ErrNotAdmin
+	}
+	return nil
+}
+
+// isAdminToken: belirteç Yöneticiler grubunda; UAC'nin "yalnız reddet" işaretlediği üyelik de sayılır.
+func isAdminToken(tok windows.Token) (bool, error) {
+	admins, err := windows.CreateWellKnownSid(windows.WinBuiltinAdministratorsSid)
+	if err != nil {
+		return false, err
+	}
+	groups, err := tok.GetTokenGroups()
+	if err != nil {
+		return false, err
+	}
+	for _, g := range groups.AllGroups() {
+		if g.Sid.Equals(admins) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func logon(domainUser, password string) (windows.Token, error) {
 	domain, user := ".", domainUser
 	if i := strings.IndexByte(domainUser, '\\'); i >= 0 {
 		domain, user = domainUser[:i], domainUser[i+1:]
 	}
 	u, err := windows.UTF16PtrFromString(user)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	d, err := windows.UTF16PtrFromString(domain)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	p, err := windows.UTF16FromString(password)
 	if err != nil {
-		return errors.New("LogonUserW: geçersiz parola dizgisi")
+		return 0, errors.New("LogonUserW: geçersiz parola dizgisi")
 	}
 	defer func() { // parolanın UTF-16 kopyasını sil
 		for i := range p {
@@ -56,10 +110,9 @@ func (LogonVerifier) Verify(domainUser, password string) error {
 	r, _, callErr := procLogonUserW.Call(uintptr(unsafe.Pointer(u)), uintptr(unsafe.Pointer(d)), uintptr(unsafe.Pointer(&p[0])),
 		logon32LogonInteractive, logon32ProviderDefault, uintptr(unsafe.Pointer(&tok)))
 	if r == 0 {
-		return errors.New("LogonUserW: " + callErr.Error())
+		return 0, errors.New("LogonUserW: " + callErr.Error())
 	}
-	windows.CloseHandle(tok)
-	return nil
+	return windows.Token(tok), nil
 }
 
 func wtsString(sessionID uint32, class uint32) (string, error) {

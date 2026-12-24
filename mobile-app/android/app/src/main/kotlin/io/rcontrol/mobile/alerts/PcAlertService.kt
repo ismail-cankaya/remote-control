@@ -101,6 +101,9 @@ class PcAlertService : Service() {
                 )
                 getString(if (a.failed) R.string.alert_rule_failed else R.string.alert_rule, action) to "rule${a.id}"
             }
+            "clock" -> getString(
+                if (a.forward) R.string.alert_clock_forward else R.string.alert_clock_back,
+            ) to "clock"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)

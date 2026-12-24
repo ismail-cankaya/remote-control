@@ -20,6 +20,7 @@ enum DeviceSection {
   camera,
   keys,
   audio,
+  balance,
   power,
 }
 
@@ -164,6 +165,13 @@ final deviceSections = <SectionDef>[
       Cap.audioStreams,
       Cap.audioRinger,
     ],
+  ),
+  SectionDef(
+    id: DeviceSection.balance,
+    icon: Icons.hourglass_bottom_outlined,
+    label: (l) => l.sectionBalance,
+    caps: const [Cap.balanceLimit],
+    platforms: const {'windows'},
   ),
   SectionDef(
     id: DeviceSection.power,

@@ -31,6 +31,11 @@ class Tray {
   void SetActive(bool on);
   bool active() const { return active_; }
 
+  // İpucunda ve menünün başında görünen satır (kalan süre); boş: yok.
+  void SetStatus(const std::wstring& text);
+  // Simgenin ipucu.
+  std::wstring Tip() const;
+
   // Uyarı çıkarır; Rahatsız Etmeyin açıkken Windows göstermez. Simge yoksa false.
   bool Notify(const std::wstring& title, const std::wstring& body,
               const std::string& tag);
@@ -57,6 +62,7 @@ class Tray {
   bool active_ = false;
   bool added_ = false;
   std::string tag_;  // son uyarının
+  std::wstring status_;
 };
 
 // Açılışta bir kez çağrılır. true: tek uygulama bu; false: başka biri çalışıyordu, ona iletildi

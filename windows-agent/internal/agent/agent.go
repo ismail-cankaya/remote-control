@@ -23,6 +23,7 @@ import (
 	"remotecontrol/windows-agent/internal/audio"
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/automation"
+	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/bluetooth"
 	"remotecontrol/windows-agent/internal/config"
 	"remotecontrol/windows-agent/internal/discovery"
@@ -75,6 +76,9 @@ type Options struct {
 	// SupportFake, görüşmeyi her isteği onaylayan sahte masaüstüyle açar; bilet buraya verilir
 	// (yalnız rc-testagent).
 	SupportFake func(ticket string)
+
+	// BalanceFake, süre sayacını sahte hesaplarla açar (yalnız rc-testagent).
+	BalanceFake bool
 
 	// DisableFS, dosya erişimini (fs.* ve /files) kapatır; yetenekler "unsupported".
 	DisableFS bool
@@ -191,12 +195,13 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	deps.AllowClipboard = settings.AllowClipboard
 	var calls *support.Manager  // görüşmeler; yalnız yardımcıyla
 	var screens *screen.Manager // aşağıda kurulur; onay sorusunu o sorar
+	lim := &limits{}
 	az, data, closeDB := openAuthz(opt, settings, func(ctx context.Context, viewer string) error {
 		if screens == nil {
 			return authz.ErrNoSession
 		}
 		return screens.ConfirmOnPC(ctx, viewer)
-	}, log)
+	}, lim, log)
 	defer closeDB()
 	deps.Authz = az
 	if data != nil {
@@ -263,7 +268,13 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, WaitExit: process.WaitExit, Log: log,
 			HideText: az.Strict,
 		})
-		deps.Alerts, deps.Jobs, deps.MessageAlerts = al, al, al
+		deps.Alerts, deps.Jobs, deps.MessageAlerts, deps.ClockAlerts = al, al, al, al
+		if data != nil {
+			if lim.e, err = openBalance(data, m, log); err != nil {
+				lim.e = nil
+				log.Error("süre sayacı açılamadı", "err", err)
+			}
+		}
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
 		auto, err := openAutomations(opt.DataDir, near, st, m, deps.Power, al, log)
@@ -342,12 +353,27 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Gamepad = gm
 		defer gm.StopAll()
 	}
+	if opt.BalanceFake && data != nil {
+		if lim.e, err = balance.OpenFake(data, log); err != nil {
+			return err
+		}
+	}
+	if lim.e != nil {
+		deps.Balance = lim.e
+	}
 	control = server.NewControlServer(deps)
 	close(engineStart)
 	admin := server.NewAdminServer(server.AdminDeps{
 		Token: adminToken, Pairing: pm, Store: st, Control: control, ID: id,
 		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: adminSettings, Automations: automations,
 	})
+
+	if b := lim.e; b != nil {
+		b.SetHooks(control.BalanceEvent, control.BalanceChanged)
+		balanceDone := make(chan struct{})
+		go func() { defer close(balanceDone); b.Run(runCtx) }()
+		defer func() { cancel(); <-balanceDone }() // kalan süre veritabanı kapanmadan yazılsın
+	}
 
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı
 	// runCtx'ten türediği için iptalde onlar da kapanır.

@@ -4227,4 +4227,194 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get cameraEverywhereFailed =>
       'Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.';
+
+  @override
+  String get elevationAccountRequired =>
+      'Bu bilgisayarda süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.';
+
+  @override
+  String get elevationNotAdmin =>
+      'Bu hesapla açılamaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.';
+
+  @override
+  String get elevationAccountBody =>
+      'Bu bilgisayarda süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.';
+
+  @override
+  String get elevationAccountLabel => 'Yönetici hesabının adı';
+
+  @override
+  String get sectionBalance => 'Dijital denge';
+
+  @override
+  String get overviewBalance => 'Bilgisayarda geçen süre ve günlük sınır';
+
+  @override
+  String get balanceHint =>
+      'Oturum açık ve kilitsizken geçen süre sayılır. 5 dakika dokunulmaz ve ses çalmazsa sayaç durur.';
+
+  @override
+  String get balanceUnsupported =>
+      'Bu bilgisayarda dijital denge kullanılamıyor.';
+
+  @override
+  String balanceMinutes(int m) {
+    return '$m dk';
+  }
+
+  @override
+  String balanceHours(int h) {
+    return '$h sa';
+  }
+
+  @override
+  String balanceHoursMinutes(int h, int m) {
+    return '$h sa $m dk';
+  }
+
+  @override
+  String get balanceUsedToday => 'Bugün kullanılan';
+
+  @override
+  String get balanceCurrent => 'Şu an ekranda';
+
+  @override
+  String balanceLimitValue(String time) {
+    return 'Günlük sınır: $time';
+  }
+
+  @override
+  String balanceLeft(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String get balanceOver => 'Süre doldu';
+
+  @override
+  String get balanceSkipped => 'Bugün uygulanmıyor';
+
+  @override
+  String get balanceActionWarn => 'Yalnız uyar';
+
+  @override
+  String get balanceActionLock => 'Kilitle';
+
+  @override
+  String get balanceActionLabel => 'Süre dolunca';
+
+  @override
+  String get balanceChange => 'Değiştir';
+
+  @override
+  String get balanceAdd => 'Sınır koy';
+
+  @override
+  String get balanceNoLimit => 'Günlük sınır yok';
+
+  @override
+  String get balanceAdminAccount => 'Bu bir yönetici hesabı';
+
+  @override
+  String get balanceNoOtherAdmin =>
+      'Önce sınır konmayacak başka bir Windows yönetici hesabı gerekir';
+
+  @override
+  String get balanceSkipToday => 'Bugün uygulama';
+
+  @override
+  String get balanceSkipHint => 'Sınır yarın kendiliğinden geri gelir';
+
+  @override
+  String get balanceRemoveTitle => 'Sınırı kaldır';
+
+  @override
+  String get balanceRemove => 'Kaldır';
+
+  @override
+  String balanceRemoveConfirm(String name) {
+    return '$name hesabının günlük sınırı kaldırılsın mı?';
+  }
+
+  @override
+  String get balanceClockBehind => 'Bilgisayarın saati geri alınmış';
+
+  @override
+  String balanceClockBehindHint(String day) {
+    return 'Sayaç $day gününde bekliyor. Saat doğruysa günü düzeltin; sayılan süre kaybolmaz.';
+  }
+
+  @override
+  String get balanceAlign => 'Düzelt';
+
+  @override
+  String balanceDialogTitle(String name) {
+    return '$name: günlük sınır';
+  }
+
+  @override
+  String get balanceHoursLabel => 'Saat';
+
+  @override
+  String get balanceMinutesLabel => 'Dakika';
+
+  @override
+  String get balanceAdminWarning =>
+      'Bu kişi Windows yöneticisi olduğu için sayacı durdurabilir. Sınırın işe yaraması için hesabını standart hesaba çevirin.';
+
+  @override
+  String balanceElevationNote(String admins) {
+    return 'Sınır varken Yönetici Modu yalnız bir Windows yönetici hesabının parolasıyla açılır: $admins. Parolasını bildiğinizden emin olun.';
+  }
+
+  @override
+  String get balanceSave => 'Kaydet';
+
+  @override
+  String balanceTrayLeft(String time) {
+    return 'Kalan süre: $time';
+  }
+
+  @override
+  String get balanceTrayOver => 'Bugünkü süre doldu';
+
+  @override
+  String get balanceTraySkipped => 'Süre sınırı bugün uygulanmıyor';
+
+  @override
+  String get auditBalanceSave => 'Günlük sınır kaydedildi';
+
+  @override
+  String get auditBalanceRemove => 'Günlük sınır kaldırıldı';
+
+  @override
+  String get auditBalanceSkip => 'Bugün uygulama';
+
+  @override
+  String get auditBalanceAlign => 'Sayılan gün düzeltildi';
+
+  @override
+  String get auditBalanceReached => 'Günlük süre doldu';
+
+  @override
+  String get auditBalanceClock => 'Bilgisayarın saati değişti';
+
+  @override
+  String get auditWhyAccount => 'Yönetici hesabı gerekli';
+
+  @override
+  String get auditWhyNotAdmin => 'Hesap uygun değil';
+
+  @override
+  String get auditWhyLimited => 'Süre sınırı kondu';
+
+  @override
+  String get auditByAccount => 'Windows yönetici hesabı';
+
+  @override
+  String get pcAlertClock => 'Bilgisayarın saati değişince';
+
+  @override
+  String get pcAlertClockSubtitle =>
+      'Süre sınırı varken saat beklenmedik biçimde ileri ya da geri alınırsa';
 }

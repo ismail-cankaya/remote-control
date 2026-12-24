@@ -4,6 +4,7 @@ import '../protocol/message.dart';
 import 'audit.dart';
 import 'automation_models.dart';
 import 'channel.dart';
+import 'balance.dart';
 import 'elevation.dart';
 import 'message.dart';
 import 'errors.dart';
@@ -93,6 +94,9 @@ class AdminClient {
 
   /// Kabul edilen görüşmeye katılma (ADR-0067).
   late final SupportPcApi support = SupportClient(_ch.request, _ch.events);
+
+  /// Dijital denge (ADR-0068).
+  late final BalanceApi balance = BalanceClient(_ch.request, _ch.events);
 
   /// Yönetici Modu (ADR-0063); yetki bu bağlantıyla biter.
   late final ElevationClient elevation = ElevationClient(

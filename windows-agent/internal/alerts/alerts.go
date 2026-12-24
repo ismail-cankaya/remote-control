@@ -27,6 +27,8 @@ const (
 	KindRule = "rule"
 	// KindMessage: kumandanın okumadığı mesaj var (ADR-0066). Konuşma başına yalnız sonuncusu durur.
 	KindMessage = "message"
+	// KindClock: süre sınırı olan bilgisayarın saati beklenmedik değişti (ADR-0068).
+	KindClock = "clock"
 )
 
 const (
@@ -55,6 +57,9 @@ type Alert struct {
 	Name    string    `json:"name,omitempty"`
 	// ExitCode biten işlemin çıkış kodudur; 0 gönderilmez.
 	ExitCode uint32 `json:"exitCode,omitempty"`
+
+	// Forward: saat ileri alındı (KindClock).
+	Forward bool `json:"forward,omitempty"`
 
 	// Action çalışan otomasyonun eylemi, Failed yapılamadığıdır.
 	Action string `json:"action,omitempty"`
@@ -178,6 +183,13 @@ func (h *Hub) RuleRan(action string, failed bool) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.add(Alert{Kind: KindRule, Action: action, Failed: failed})
+}
+
+// ClockChanged saatin beklenmedik değiştiğini bildirir.
+func (h *Hub) ClockChanged(forward bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.add(Alert{Kind: KindClock, Forward: forward})
 }
 
 // SetMessage kumandanın okumadığı en yeni mesajı uyarı yapar; öncekinin yerine geçer.

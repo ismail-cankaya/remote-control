@@ -70,8 +70,12 @@ void main() {
     await settle(t);
   }
 
-  Future<void> startStream(WidgetTester t, {FakeTray? tray}) async {
-    await openPanel(t, tray: tray);
+  Future<void> startStream(
+    WidgetTester t, {
+    FakeTray? tray,
+    bool adminMode = false,
+  }) async {
+    await openPanel(t, tray: tray, adminMode: adminMode);
     await t.tap(find.text('Ekran'));
     await settle(t);
     await t.tap(find.text('Yayını başlat'));
@@ -416,6 +420,22 @@ void main() {
     session.screenEventsCtl.add(const ScreenElevated());
     await settle(t);
     expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+  });
+
+  testWidgets('süre sınırı olan bilgisayarda yönetici hesabı sorulur', (
+    t,
+  ) async {
+    await startStream(t, adminMode: true);
+    session.elevation.accountRequired = true;
+    await requireElevation(t, ElevationMethod.prompt);
+    await settle(t);
+    await t.enterText(find.byKey(const Key('elevationAccount')), 'yonetici');
+    await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
+    await t.tap(find.text('Onayla'));
+    await settle(t);
+    expect(session.elevation.calls.last, 'begin:yonetici:gizli');
+    expect(session.screenCalls.last, 'elevate:null');
+    expect(find.text('Yönetici Modu'), findsNothing);
   });
 
   testWidgets('secure desktop without approval hides video', (t) async {

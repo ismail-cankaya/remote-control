@@ -22,6 +22,7 @@ const (
 	localKey     = "local"
 
 	maxPassword = 1024
+	maxAccount  = 512
 )
 
 var elevationMethods = []string{"elevation.status", "elevation.begin", "elevation.touch", "elevation.end"}
@@ -82,6 +83,10 @@ func elevationErr(err error) *rpcError {
 		return denied("PC'de reddedildi", "rejected")
 	case errors.Is(err, authz.ErrPromptTimeout):
 		return denied("PC'de yanıt verilmedi", "timeout")
+	case errors.Is(err, authz.ErrAccountRequired):
+		return denied("Windows yönetici hesabının adı ve parolası gerekli", "account_required")
+	case errors.Is(err, authz.ErrNotAdmin):
+		return denied("Bu hesap Yönetici Modu'nu açamaz", "not_admin")
 	case errors.Is(err, authz.ErrNoSession):
 		return unavailableReason("PC'de oturum açık değil", "no_session")
 	case errors.Is(err, authz.ErrPasswordRequired):
@@ -100,6 +105,9 @@ func seconds(d time.Duration) int { return int(math.Ceil(d.Seconds())) }
 
 func elevationStatus(m *authz.Manager, st authz.Status) map[string]any {
 	res := map[string]any{"active": st.Active, "method": m.Method(), "strict": m.Strict()}
+	if m.AccountRequired() {
+		res["accountRequired"] = true
+	}
 	if st.Active {
 		res["idleSeconds"], res["remainingSeconds"] = seconds(st.Idle), seconds(st.Remaining)
 	}
@@ -121,6 +129,7 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 		return elevationStatus(m, authz.Status{}), nil
 	case "elevation.begin":
 		var p struct {
+			Account     string  `json:"account"`
 			Password    *string `json:"password"`
 			IdleMinutes int     `json:"idleMinutes"`
 		}
@@ -130,10 +139,13 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 		if p.Password != nil && len(*p.Password) > maxPassword {
 			return nil, newErr(protocol.CodeInvalidParams, "password çok uzun")
 		}
+		if len(p.Account) > maxAccount {
+			return nil, newErr(protocol.CodeInvalidParams, "account çok uzun")
+		}
 		if p.IdleMinutes < 0 || p.IdleMinutes > 60 {
 			return nil, newErr(protocol.CodeInvalidParams, "idleMinutes 1-60 arasında olmalı")
 		}
-		st, err := m.Begin(ctx, s, p.Password, time.Duration(p.IdleMinutes)*time.Minute)
+		st, err := m.BeginAs(ctx, s, strings.TrimSpace(p.Account), p.Password, time.Duration(p.IdleMinutes)*time.Minute)
 		if err != nil {
 			if e := elevationErr(err); e != nil {
 				return nil, e
@@ -146,7 +158,7 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 }
 
 // guard, yönetici isteyen işi yetki ve günlükten geçirip çalıştırır.
-func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.Message, run func() (any, *rpcError)) (any, *rpcError) {
+func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.Message, detail string, run func() (any, *rpcError)) (any, *rpcError) {
 	if m == nil {
 		return nil, elevationErr(authz.ErrAdminRequired)
 	}
@@ -155,7 +167,7 @@ func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.
 	if auditNextPage(msg) || quietReads[method] {
 		err = m.RequireQuiet(ctx, s, method)
 	} else {
-		err = m.RequireDetail(ctx, s, method, settingsDetail(msg))
+		err = m.RequireDetail(ctx, s, method, detail)
 	}
 	if err != nil {
 		return nil, elevationErr(err)
@@ -165,6 +177,14 @@ func guard(ctx context.Context, m *authz.Manager, s authz.Subject, msg protocol.
 		m.Failed(s, method, rerr.code)
 	}
 	return res, rerr
+}
+
+// auditDetail izin verilen satıra yazılacak ayrıntıdır.
+func (s *ControlServer) auditDetail(msg protocol.Message) string {
+	if d := settingsDetail(msg); d != "" {
+		return d
+	}
+	return s.balanceDetail(msg)
 }
 
 func (c *conn) subject() authz.Subject {

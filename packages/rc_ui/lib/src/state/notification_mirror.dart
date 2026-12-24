@@ -12,6 +12,7 @@ import '../nav/nav_state.dart';
 import 'agent_session.dart';
 import 'app_prefs.dart';
 import 'bluetooth_link.dart';
+import 'balance.dart';
 import 'clipboard_sync.dart';
 import 'desktop_tray.dart';
 import 'panel_providers.dart';
@@ -361,6 +362,7 @@ final backgroundDevicesProvider = Provider<Set<String>>((ref) {
 class NotificationMirror extends Notifier<void> {
   final _watched = <String, ProviderSubscription<NotificationsState>>{};
   bool? _active;
+  String? _status;
 
   @override
   void build() {
@@ -377,9 +379,18 @@ class NotificationMirror extends Notifier<void> {
       clicks.cancel();
       _watched.clear(); // abonelikler ref ile kapanır
       _active = null;
+      _status = null;
     });
     ref.listen(mirroredDevicesProvider, (_, now) => _sync(tray, now));
     ref.listen(backgroundDevicesProvider, (_, _) => _syncNow(tray));
+    ref.listen(balanceProvider(null), (_, now) {
+      final line = balanceTrayLine(now.value);
+      if (line != _status) {
+        _status = line;
+        unawaited(tray.setStatus(line).catchError((Object _) {}));
+      }
+      _syncNow(tray);
+    });
     // Eşleşme kayıtları okunmadan "kapalı" denmez: gizli açılan pencere görünüp kaybolmasın.
     ref.listen(pairedAgentsProvider, (_, _) => _syncNow(tray));
     scheduleMicrotask(() {
@@ -399,8 +410,12 @@ class NotificationMirror extends Notifier<void> {
     for (final id in now) {
       _watched[id] ??= ref.listen(notificationsProvider(id), (_, _) {});
     }
-    final active = ref.read(backgroundDevicesProvider).isNotEmpty;
+    final active =
+        ref.read(backgroundDevicesProvider).isNotEmpty ||
+        _status != null; // kalan süre (ADR-0068)
     if (_active == active) return;
+    // Sınır okunmadan "kapalı" denmez: gizli açılan pencere görünüp kaybolmasın.
+    if (!active && ref.read(balanceProvider(null)).isLoading) return;
     _active = active;
     unawaited(tray.setActive(active).catchError((Object _) {}));
   }
