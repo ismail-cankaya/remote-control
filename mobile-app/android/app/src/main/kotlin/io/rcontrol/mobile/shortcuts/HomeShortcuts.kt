@@ -99,6 +99,8 @@ object HomeShortcuts {
         QuickResult.LOCKED -> R.string.shortcut_locked
         QuickResult.MUTED -> R.string.shortcut_muted
         QuickResult.UNMUTED -> R.string.shortcut_unmuted
+        QuickResult.CHILD -> R.string.shortcut_child
+        QuickResult.NO_CHILD_MODE -> R.string.shortcut_no_child_mode
         QuickResult.UNREACHABLE -> R.string.shortcut_unreachable
         QuickResult.NO_ANSWER -> R.string.shortcut_no_answer
         QuickResult.UNPAIRED -> R.string.shortcut_unpaired

@@ -637,6 +637,29 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
     });
 
+    testWidgets('"Şimdi çocuk kullanıyor": açmak parola istemez', (t) async {
+      final s = await open(
+        t,
+        balance: only()..set('s-ben', shared: true, child: BalanceChild.always),
+      );
+      expect(find.text('Şimdi çocuk kullanıyor'), findsNothing);
+      s.elevation.active = true;
+      await t.tap(find.text('Benim sürem sayılmasın'));
+      await settle(t);
+      expect(s.balance.calls.last, 'childOnly:s-ben:true');
+      expect(find.textContaining('Süre işlemiyor'), findsOneWidget);
+      s.elevation.active = false;
+      await t.tap(find.text('Şimdi çocuk kullanıyor'));
+      await settle(t);
+      expect(s.balance.calls.last, 'child:s-ben:true');
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.textContaining('Süre işliyor'), findsOneWidget);
+      await t.tap(find.text('Şimdi çocuk kullanıyor'));
+      await settle(t);
+      expect(s.balance.calls.last, 'child:s-ben:false');
+      expect(find.textContaining('Süre işlemiyor'), findsOneWidget);
+    });
+
     testWidgets('uygulamaya dokununca da açıklar; eski bilgisayarda nedeni', (
       t,
     ) async {
@@ -876,6 +899,28 @@ void main() {
       await settle(t);
       expect(tray.status.last, isNull);
       expect(tray.active.last, isFalse);
+      // "Şimdi çocuk kullanıyor": menüden açılır, kapatmak için sayfa açılır.
+      expect(tray.child, isNull);
+      gw.balance.set(
+        's-cocuk',
+        shared: true,
+        child: BalanceChild.off,
+        rules: [rule()],
+        now: const BalanceNow(reason: BalanceReason.parent),
+      );
+      await settle(t);
+      expect(tray.status.last, 'Ebeveyn kullanıyor, süre sayılmıyor');
+      expect((tray.child, tray.canAsk, tray.active.last), (false, false, true));
+      tray.children_.add(null);
+      await settle(t);
+      expect(gw.balance.calls.last, 'child:s-cocuk:true');
+      expect(tray.shown.last.$1, 'Çocuk kullanıyor');
+      expect(tray.child, isTrue);
+      expect(find.byType(LocalBalancePage), findsNothing);
+      tray.children_.add(null);
+      await settle(t);
+      expect(find.byType(LocalBalancePage), findsOneWidget);
+      expect(gw.balance.calls.last, 'child:s-cocuk:true');
     });
   });
 }

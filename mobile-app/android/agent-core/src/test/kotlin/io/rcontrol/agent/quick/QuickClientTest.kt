@@ -83,6 +83,12 @@ class QuickClientTest {
     }
 
     @Test
+    fun `cocuk kullaniyor yalniz acar`() {
+        repeat(2) { assertEquals(QuickResult.CHILD, run(QuickAction.CHILD)) }
+        assertEquals(listOf("balance.childOn", "balance.childOn"), calls)
+    }
+
+    @Test
     fun `yanlis parmak izinde ve silinmis eslesmede istek gitmez`() {
         assertEquals(QuickResult.WRONG_IDENTITY, run(t = target.copy(fingerprint = "00".repeat(32))))
         assertEquals(QuickResult.UNPAIRED, run(t = target.copy(token = "eski")))
@@ -93,6 +99,7 @@ class QuickClientTest {
     fun `oturum yoksa ve ajan reddederse soyler`() {
         before = { throw RpcException(ErrorCodes.UNAVAILABLE, "oturum yok") }
         assertEquals(QuickResult.NO_SESSION, run())
+        assertEquals(QuickResult.NO_CHILD_MODE, run(QuickAction.CHILD))
         before = { throw RpcException(ErrorCodes.INTERNAL, "x") }
         assertEquals(QuickResult.FAILED, run(QuickAction.MUTE))
     }

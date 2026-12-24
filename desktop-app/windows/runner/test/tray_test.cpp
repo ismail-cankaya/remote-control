@@ -48,14 +48,32 @@ void Pump() {
 }
 
 void Events() {
-  int opened = 0, quit = 0;
+  int opened = 0, quit = 0, child = 0;
   std::string clicked, chat, call;
   Tray tray;
   CHECK(tray.Create({[&] { ++opened; }, [&] { ++quit; },
                      [&](const std::string& t) { clicked = t; },
                      [&](const std::string& c) { chat = c; },
-                     [&](const std::string& c) { call = c; }}));
+                     [&](const std::string& c) { call = c; }, [] {},
+                     [&] { ++child; }}));
   const HWND w = tray.window();
+  // "Şimdi çocuk kullanıyor" (4): yoksa görünmez; işaretliyken pencere de açılır.
+  const auto state = [&] {
+    const HMENU menu = tray.BuildMenu();
+    const UINT s = ::GetMenuState(menu, 4, MF_BYCOMMAND);
+    ::DestroyMenu(menu);
+    return s;
+  };
+  CHECK(state() == static_cast<UINT>(-1));
+  tray.SetChild(true, false);
+  CHECK((state() & MF_CHECKED) == 0);
+  tray.Pick(4);
+  CHECK(child == 1 && opened == 0);
+  tray.SetChild(true, true);
+  CHECK((state() & MF_CHECKED) != 0);
+  tray.Pick(4);
+  CHECK(child == 2 && opened == 1);
+  opened = 0;
   CHECK(::FindWindowW(L"RemoteControlTray", nullptr) == w);
   CHECK(!tray.Notify(L"a", L"b", "t"));  // simge yok
   // Simge yokken gelen olay yok sayılır.

@@ -780,7 +780,7 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 
 ### 5.23 `balance.*` (dijital denge, Windows, 5.0.0)
 
-[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get` ve `balance.apps` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
+[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get`, `balance.apps` ve `balance.childOn` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
 
 | Metot | `params` |
 |---|---|
@@ -794,13 +794,16 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `balance.hours` | `{sid, windows: [{days: [1–7], from: "HH:MM", to: "HH:MM"}], action}` — bilgisayarın kullanım saatlerini koyar ya da değiştirir (5.4.0); en çok 20 aralık. `to` `from`'dan küçükse ertesi gündür. `balance.remove` ile kalkar |
 | `balance.exempt` | `{sid, app, exempt: bool}` — uygulamayı sınıra sayılmayanlara ekler ya da çıkarır (5.4.0) |
 | `balance.share` | `{sid, shared: bool, account?, password?}` — hesap ortak: ebeveyn de kullanıyor (5.6.1, `balance.shared` yeteneği). Açarken parola bir kez doğrulanır: ebeveyn parolası konmuşsa `password` odur, yoksa `account` Windows yönetici hesabının adı, `password` onun parolasıdır |
+| `balance.childOnly` | `{sid, on: bool}` — ortak hesapta süre yalnız çocuk kullanırken işlesin (5.6.2). Açınca `child` `off` olur |
+| `balance.childOn`, `balance.childOff` | `{sid?}` / `{sid}` — "Şimdi çocuk kullanıyor" (5.6.2). `childOn` Yönetici Modu istemez, `sid` yoksa ekrandaki hesaptır ve bilgisayarda açık Yönetici Modu'nu kapatır. `childOnly` açık değilse `unavailable` (`no_child_mode`) |
 | `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
 
-`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?}], parent?: {set, account?, resetRemote}}`.
+`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?, child?}], parent?: {set, account?, resetRemote}}`.
 
 - `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
 - `apps` (5.1.0, `balance.app` yeteneği): bugün önde duran uygulamalar, çoktan aza en çok 50. Sınıra sayılmayan uygulama yoksa toplamları `usedSeconds`'i aşmaz. Kuralda `app` yoksa sınır bilgisayarın tamamınadır; uygulama başına tek kural vardır, hesap başına en çok 50.
+- `child` (5.6.2, yalnız ortak hesapta): süre ne zaman işler: `always` \| `off` (ebeveyn kullanıyor, sınır uygulanmaz; `now.reason` `parent`) \| `on` (çocuk kullanıyor).
 - `extraSeconds` (5.3.0, `balance.extra` yeteneği): yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - `hours` (5.4.0, `balance.hours` yeteneği): `{id, windows, action, skipped, over, remainingSeconds?, until?, extraSeconds?, request?}`. `rules` içinde değildir: 5.3 ve öncesi onu günlük sınır sanardı. `until`: bitiş, `over` ise yeniden başlama; hesabın dilimindeki saattir, dilim yazılmaz (`2026-12-24T21:00:00`). Ne `until` ne `remainingSeconds` varsa bitiş yoktur. `skip`, `remove`, `ask` ve `answer` onun `id`'siyle de çalışır.

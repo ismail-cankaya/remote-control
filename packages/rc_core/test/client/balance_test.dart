@@ -106,6 +106,9 @@ void main() {
     await api.align('S-1');
     await api.share('S-1', true, account: 'baba', password: 'p');
     await api.share('S-1', false);
+    await api.childOnly('S-1', true);
+    await api.child('S-1', true);
+    await api.child('S-1', false);
     await api.password(password: 'yeni', current: 'eski');
     await api.password(
       password: '',
@@ -126,6 +129,9 @@ void main() {
       'balance.align {sid: S-1}',
       'balance.share {sid: S-1, shared: true, account: baba, password: p}',
       'balance.share {sid: S-1, shared: false}',
+      'balance.childOnly {sid: S-1, on: true}',
+      'balance.childOn {sid: S-1}',
+      'balance.childOff {sid: S-1}',
       'balance.password {password: yeni, current: eski}',
       'balance.password {password: , account: baba, windowsPassword: w, resetRemote: true}',
     ]);

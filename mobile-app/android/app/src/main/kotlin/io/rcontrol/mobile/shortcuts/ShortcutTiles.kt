@@ -65,4 +65,6 @@ class LockTile : ShortcutTile(QuickAction.LOCK)
 
 class MuteTile : ShortcutTile(QuickAction.MUTE)
 
+class ChildTile : ShortcutTile(QuickAction.CHILD)
+
 class MouseTile : ShortcutTile(null)

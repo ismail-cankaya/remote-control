@@ -19,8 +19,8 @@ const eventBalance = "balance.changed"
 
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
-		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share")
+		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -40,6 +40,8 @@ type BalanceService interface {
 	Share(key, sid string, on bool, account, password string) error
 	SetParent(key string, c balance.ParentChange) (reset bool, err error)
 	Parent() balance.ParentState
+	SetChildOnly(sid string, on bool) error
+	SetChild(sid string, on bool) error
 }
 
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
@@ -63,6 +65,7 @@ type balanceParams struct {
 	Windows []hourWindow `json:"windows"`
 	Exempt  *bool        `json:"exempt"`
 	Shared  *bool        `json:"shared"`
+	On      *bool        `json:"on"` // balance.childOnly
 	// Account ve Password balance.share'in kanıtıdır.
 	Account  string `json:"account"`
 	Password string `json:"password"`
@@ -178,7 +181,7 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		return ""
 	}
 	for _, a := range list {
-		if a.SID != p.SID {
+		if a.SID != p.SID && !(p.SID == "" && a.Current && msg.Method == "balance.childOn") {
 			continue
 		}
 		who := a.Name
@@ -207,6 +210,15 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 				return who + ": ortak hesap değil"
 			}
 			return who + ": ortak hesap"
+		case "balance.childOnly":
+			if p.On != nil && !*p.On {
+				return who + ": süre hep sayılır"
+			}
+			return who + ": süre yalnız çocuk kullanırken sayılır"
+		case "balance.childOn":
+			return who + ": çocuk kullanıyor"
+		case "balance.childOff":
+			return who + ": ebeveyn kullanıyor"
 		case "balance.answer":
 			if p.Minutes == 0 {
 				return who + ": ek süre reddedildi"
@@ -302,6 +314,17 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			return nil, newErr(protocol.CodeInvalidParams, "parola ya da hesap çok uzun")
 		}
 		err = b.Share(by.Key(), p.SID, *p.Shared, strings.TrimSpace(p.Account), p.Password)
+	case "balance.childOnly":
+		if p.On == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "on gerekli")
+		}
+		err = b.SetChildOnly(p.SID, *p.On)
+	case "balance.childOn": // sid boşsa ekrandaki hesap
+		if err = b.SetChild(p.SID, true); err == nil && s.d.Authz != nil && s.d.Authz.Audit() != nil {
+			s.d.Authz.Record(by, msg.Method, audit.ResultAllowed, s.balanceDetail(msg))
+		}
+	case "balance.childOff":
+		err = b.SetChild(p.SID, false)
 	case "balance.password":
 		if e := s.setParent(by, msg); e != nil {
 			return nil, e
@@ -339,6 +362,9 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return e
 	}
 	switch {
+	case errors.Is(err, balance.ErrInvalid) && strings.HasPrefix(method, "balance.child"),
+		errors.Is(err, balance.ErrUnknown) && method == "balance.childOn":
+		return unavailableReason("Bu hesapta süre yalnız çocuk kullanırken sayılacak şekilde ayarlanmamış", "no_child_mode")
 	case errors.Is(err, balance.ErrSharedAction):
 		return conflictReason("Ortak hesapta süre dolunca yalnız uyarılır ya da ekran karartılır", "shared_action")
 	case errors.Is(err, balance.ErrResetRemote):
@@ -448,6 +474,7 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		}
 		if a.Shared {
 			x["shared"] = true
+			x["child"] = [...]string{"always", "off", "on"}[a.Child]
 		}
 		if a.Ahead {
 			x["clockBehind"] = true
@@ -526,6 +553,11 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 		}
 	case balance.EventUnlock:
 		record("balance.unlock", e.Account+", "+choiceName(e.Action))
+	case balance.EventChildOn:
+		// Ebeveynin bilgisayarda açık bıraktığı yetki çocuğa geçmesin.
+		if m := s.d.Authz; m != nil {
+			m.EndLocal()
+		}
 	case balance.EventBadPassword:
 		if m := s.d.Authz; m != nil && m.Audit() != nil {
 			m.Record(by, "balance.unlock", audit.ResultDenied, e.Account+", parola yanlış")

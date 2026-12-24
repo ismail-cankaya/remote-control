@@ -8,8 +8,12 @@ abstract class DesktopTray {
   Future<void> setActive(bool on);
 
   /// Simgenin ipucunda ve menüsünde görünen satır (kalan süre); null: yok. [canAsk]: menüde
-  /// "Ek süre iste" de görünür.
-  Future<void> setStatus(String? text, {bool canAsk = false});
+  /// "Ek süre iste" de görünür. [child]: menüdeki "Şimdi çocuk kullanıyor" işaretli mi; null:
+  /// görünmez.
+  Future<void> setStatus(String? text, {bool canAsk = false, bool? child});
+
+  /// Menüde "Şimdi çocuk kullanıyor" seçildi; işaretliyse pencere de öne gelir.
+  Stream<void> get childRequests;
 
   /// Menüden ek süre istendi.
   Stream<void> get askRequests;

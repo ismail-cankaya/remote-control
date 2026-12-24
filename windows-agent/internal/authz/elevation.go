@@ -590,6 +590,17 @@ func (m *Manager) EndUnproven(keep string) {
 	}
 }
 
+// EndLocal bilgisayarın başında açılmış oturumları kapatır: bilgisayar çocuğa veriliyor (ADR-0071).
+func (m *Manager) EndLocal() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, s := range m.sessions {
+		if s.subject.Local {
+			m.end(s, ReasonEnded)
+		}
+	}
+}
+
 func (m *Manager) endID(id, reason string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

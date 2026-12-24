@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="@color/shortcut_ink"
+        android:pathData="M12,2a10,10 0,1 0,0.01 0zM12,20a8,8 0,1 1,0.01 0zM7.5,10.5a1.25,1.25 0,1 0,2.5 0a1.25,1.25 0,1 0,-2.5 0zM14,10.5a1.25,1.25 0,1 0,2.5 0a1.25,1.25 0,1 0,-2.5 0zM12,17.5c2.33,0 4.31,-1.46 5.11,-3.5H6.89c0.8,2.04 2.78,3.5 5.11,3.5z"/>
+</vector>

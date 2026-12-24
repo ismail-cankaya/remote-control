@@ -74,5 +74,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0068](0068-digital-balance.md) | Dijital denge: kullanım sayacı ve süre sınırı | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0069](0069-dim-and-sleep-actions.md) | Süre dolunca karartma ve uyku | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0070](0070-shared-account-and-parent-password.md) | Ortak hesap ve ebeveyn parolası | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0071](0071-child-in-use-mode.md) | "Şimdi çocuk kullanıyor" | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

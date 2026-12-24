@@ -4000,7 +4000,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get homeControlsSubtitle =>
-      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir';
+      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Çocuk kullanıyor\". Telefonun ana ekranından ve hızlı ayarlarından eklenir';
 
   @override
   String get mediaPlay => 'Oynat';
@@ -4835,4 +4835,40 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get balanceParentNoPhone =>
       'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.';
+
+  @override
+  String get balanceChildOnly => 'Benim sürem sayılmasın';
+
+  @override
+  String get balanceChildOnlyHint =>
+      'Süre yalnız \"Şimdi çocuk kullanıyor\" açıkken işler. Bilgisayarı çocuğa verirken açmayı unutursanız sınırlar uygulanmaz';
+
+  @override
+  String get balanceChild => 'Şimdi çocuk kullanıyor';
+
+  @override
+  String get balanceChildOnHint => 'Süre işliyor. Kapatmak parola ister';
+
+  @override
+  String get balanceChildOffHint =>
+      'Süre işlemiyor, sınırlar uygulanmıyor. Açınca bu bilgisayardaki Yönetici Modu da kapanır';
+
+  @override
+  String get balanceChildStarted => 'Çocuk kullanıyor';
+
+  @override
+  String get balanceChildStartedHint =>
+      'Süre işlemeye başladı. Kapatmak parola ister';
+
+  @override
+  String get balanceChildFailed => 'Açılamadı';
+
+  @override
+  String get auditBalanceChildOnly => 'Sürenin kime işlediğini değiştirme';
+
+  @override
+  String get auditBalanceChildOn => 'Çocuk kullanıyor';
+
+  @override
+  String get auditBalanceChildOff => 'Ebeveyn kullanıyor';
 }

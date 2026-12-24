@@ -14,7 +14,7 @@
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 5.6.1 | Ortak hesapta sınır, parola isteyen karartma, ebeveyn parolası | `feature/5.6.1-shared-account-limits` | 87 | 0070 | 👀 |
-| 5.6.2 | "Şimdi çocuk kullanıyor" | `feature/5.6.2-child-in-use-mode` | 88 | 0071 | ⏳ |
+| 5.6.2 | "Şimdi çocuk kullanıyor" | `feature/5.6.2-child-in-use-mode` | 88 | 0071 | 👀 |
 | 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | ⏳ |
 | 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | ⏳ |
 | 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | ⏳ |
@@ -59,6 +59,25 @@ Bulut ortamından kalan, bu sürümden önce de kalan testler: `rc_ui`'de 2 alt�
 - [ ] Birden çok monitör, farklı ölçekleme, tam ekran oyun üzerinde parola kutusu
 - [ ] Türkçe Q klavyede özel karakterli parola
 - [ ] Kararan ekranda **Hesap değiştir** ve **Bilgisayarı kapat**
+
+## 5.6.2 — "Şimdi çocuk kullanıyor"
+
+- [x] **1.** Sayaç: ebeveyn kullanırken süre işlemez, sınır uygulanmaz
+- [x] **2.** `balance.childOnly`, `balance.childOn`, `balance.childOff`; açılınca yerel Yönetici Modu kapanır
+- [x] **3.** Uygulamada iki anahtar, tepsi menüsünde satır, telefonda hızlı ayar düğmesi
+- [x] **4.** Protokol, ADR-0071, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go Linux paketleri ve Wine'da `agent`, `authz`, `shade`, `alerts` geçti; Kotlin 357; tepsi menüsü testi Wine'da geçti. Kalanlar 5.6.1'deki ortam testleriyle aynı.
+
+- `flutter_window.cpp` bulutta derlenmedi (Flutter Windows başlıkları yok); telefon düğmesi yalnız tür denetiminden geçti.
+
+### Elle denenecekler
+- [ ] Ortak hesapta **Benim sürem sayılmasın**'ı aç; kendi kullanımında sürenin durduğunu gör
+- [ ] Tepsi menüsünden aç, uyarıyı gör; yeniden tıklayınca sayfa açılsın ve parola sorulsun
+- [ ] Telefonda hızlı ayarlara **Çocuk kullanıyor** düğmesini ekle ve aç; bilgisayar kapalıyken de dene
+- [ ] Çocuk kullanırken yeniden başlat: açık kalsın
+- [ ] Kararan ekranda **Ben kullanıyorum**: kapansın
 
 ## Bulut ortamı
 

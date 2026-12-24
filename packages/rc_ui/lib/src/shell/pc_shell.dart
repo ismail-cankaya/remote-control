@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
+import '../screens/balance/balance_page.dart';
 import '../screens/device/device_page.dart';
 import '../screens/device/pc_overview.dart';
 import '../screens/device/process_table.dart';
@@ -16,6 +18,7 @@ import '../screens/panel/format.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/app_prefs.dart';
+import '../state/balance.dart';
 import '../state/chat.dart';
 import '../state/clipboard_sync.dart';
 import '../state/desktop_tray.dart';
@@ -54,10 +57,12 @@ class _PcShellState extends ConsumerState<PcShell> {
   ProviderSubscription<Object?>? _calls;
   StreamSubscription<void>? _chats;
   StreamSubscription<void>? _supportCalls;
+  StreamSubscription<void>? _children;
 
   /// Gelen arama şeridi: üstte tam sayfa (ör. uzak ekran) varken de görünür.
   final _callBar = OverlayEntry(builder: (_) => const IncomingCallBar());
   var _callBarInserted = false;
+  var _balanceOpen = false;
 
   @override
   void initState() {
@@ -83,6 +88,24 @@ class _PcShellState extends ConsumerState<PcShell> {
         );
         _supportCalls = tray.callRequests.listen((_) => join());
         join(); // uygulama kabul edilen görüşme için açıldı
+        // Açmayı NotificationMirror yapar; kapatmak parola ister, sayfasında sorulur.
+        _children = tray.childRequests.listen((_) {
+          final a = balanceTrayChild(
+            container.read(balanceProvider(null)).value,
+          );
+          if (a?.child == BalanceChild.on && !_balanceOpen) {
+            _balanceOpen = true;
+            unawaited(
+              nav
+                  .push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LocalBalancePage(),
+                    ),
+                  )
+                  .whenComplete(() => _balanceOpen = false),
+            );
+          }
+        });
       }
     });
     // Odak nerede olursa olsun çalışır; üstte pencere ya da uzak ekran varken karışmaz.
@@ -96,6 +119,7 @@ class _PcShellState extends ConsumerState<PcShell> {
     _calls?.close();
     unawaited(_chats?.cancel());
     unawaited(_supportCalls?.cancel());
+    unawaited(_children?.cancel());
     if (_callBarInserted) _callBar.remove();
     _callBar.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);

@@ -132,6 +132,7 @@ bool FlutterWindow::OnCreate() {
         SendTray("call", "");
       },
       [this] { SendTray("ask", ""); },
+      [this] { SendTray("child", ""); },
   });
   if (hidden_) {
     ::SetTimer(GetHandle(), kHiddenStartTimer, kHiddenStartMs, nullptr);
@@ -197,6 +198,10 @@ void FlutterWindow::OnTrayCall(
     const EncodableValue* ask = arg("ask");
     const bool* can_ask = ask == nullptr ? nullptr : std::get_if<bool>(ask);
     tray_.SetCanAsk(can_ask != nullptr && *can_ask);
+    const EncodableValue* child = arg("child");
+    const bool* child_on =
+        child == nullptr ? nullptr : std::get_if<bool>(child);
+    tray_.SetChild(child_on != nullptr, child_on != nullptr && *child_on);
     result->Success();
   } else if (call.method_name() == "notify") {
     result->Success(EncodableValue(tray_.Notify(

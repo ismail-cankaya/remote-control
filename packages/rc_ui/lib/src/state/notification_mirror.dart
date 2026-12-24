@@ -365,6 +365,7 @@ class NotificationMirror extends Notifier<void> {
   bool? _active;
   String? _status;
   var _canAsk = false;
+  bool? _child;
 
   @override
   void build() {
@@ -378,12 +379,17 @@ class NotificationMirror extends Notifier<void> {
           .openDevice(id, section: DeviceSection.notifications);
     });
     final asks = tray.askRequests.listen((_) => unawaited(_ask(tray)));
+    final children = tray.childRequests.listen(
+      (_) => unawaited(_childOn(tray)),
+    );
     ref.onDispose(() {
       clicks.cancel();
       asks.cancel();
+      children.cancel();
       _watched.clear(); // abonelikler ref ile kapanır
       _active = null;
       _status = null;
+      _child = null;
     });
     ref.listen(mirroredDevicesProvider, (_, now) => _sync(tray, now));
     ref.listen(backgroundDevicesProvider, (_, _) => _syncNow(tray));
@@ -391,11 +397,18 @@ class NotificationMirror extends Notifier<void> {
       final line = balanceTrayLine(now.value);
       final rule = balanceTrayRule(now.value);
       final canAsk = rule != null && balanceCanAsk(rule);
-      if (line != _status || canAsk != _canAsk) {
+      final child = switch (balanceTrayChild(now.value)?.child) {
+        null => null,
+        final c => c == BalanceChild.on,
+      };
+      if (line != _status || canAsk != _canAsk || child != _child) {
         _status = line;
         _canAsk = canAsk;
+        _child = child;
         unawaited(
-          tray.setStatus(line, canAsk: canAsk).catchError((Object _) {}),
+          tray
+              .setStatus(line, canAsk: canAsk, child: child)
+              .catchError((Object _) {}),
         );
       }
       _syncNow(tray);
@@ -426,6 +439,25 @@ class NotificationMirror extends Notifier<void> {
         .catchError((Object _) {});
   }
 
+  /// Menüdeki "Şimdi çocuk kullanıyor". Kapatmayı kabuk yapar: parola ister.
+  Future<void> _childOn(DesktopTray tray) async {
+    final account = balanceTrayChild(ref.read(balanceProvider(null)).value);
+    if (account == null || account.child == BalanceChild.on) return;
+    final l10n = lookupRcLocalizations(const Locale('tr'));
+    var title = l10n.balanceChildStarted, body = l10n.balanceChildStartedHint;
+    try {
+      await ref
+          .read(balanceProvider(null).notifier)
+          .change((api) => api.child(account.sid, true));
+    } catch (e) {
+      title = l10n.balanceChildFailed;
+      body = describeActionError(l10n, e);
+    }
+    await tray
+        .notify(title: title, body: body, tag: 'balance')
+        .catchError((Object _) {});
+  }
+
   void _syncNow(DesktopTray tray) =>
       _sync(tray, ref.read(mirroredDevicesProvider));
 
@@ -440,7 +472,8 @@ class NotificationMirror extends Notifier<void> {
     }
     final active =
         ref.read(backgroundDevicesProvider).isNotEmpty ||
-        _status != null; // kalan süre (ADR-0068)
+        _status != null || // kalan süre (ADR-0068)
+        _child != null;
     if (_active == active) return;
     // Sınır okunmadan "kapalı" denmez: gizli açılan pencere görünüp kaybolmasın.
     if (!active && ref.read(balanceProvider(null)).isLoading) return;
