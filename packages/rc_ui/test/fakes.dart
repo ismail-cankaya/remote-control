@@ -332,6 +332,17 @@ class FakeTray implements DesktopTray {
   Future<void> clear(String tag) async => cleared.add(tag);
   @override
   Stream<String> get clicks => clicks_.stream;
+  final chats_ = StreamController<void>.broadcast();
+  String? chat;
+  @override
+  Stream<void> get chatRequests => chats_.stream;
+  @override
+  Future<String?> takeChat() async {
+    final c = chat;
+    chat = null;
+    return c;
+  }
+
   final hidden_ = StreamController<void>.broadcast();
   @override
   Stream<void> get hidden => hidden_.stream;

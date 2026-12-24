@@ -4,6 +4,7 @@
 // cmake --build desktop-app/build/windows/x64 --config Release --target tray_test
 #include "../tray.h"
 
+#include <atomic>
 #include <cstdio>
 #include <string>
 #include <thread>
@@ -48,10 +49,11 @@ void Pump() {
 
 void Events() {
   int opened = 0, quit = 0;
-  std::string clicked;
+  std::string clicked, chat;
   Tray tray;
   CHECK(tray.Create({[&] { ++opened; }, [&] { ++quit; },
-                     [&](const std::string& t) { clicked = t; }}));
+                     [&](const std::string& t) { clicked = t; },
+                     [&](const std::string& c) { chat = c; }}));
   const HWND w = tray.window();
   CHECK(::FindWindowW(L"RemoteControlTray", nullptr) == w);
   CHECK(!tray.Notify(L"a", L"b", "t"));  // simge yok
@@ -85,6 +87,22 @@ void Events() {
   CHECK(!second);
   Pump();
   CHECK(opened == 3 && quit == 0);
+  // --chat ile açılan ikinci uygulama konuşmayı iletir; yanıt bu iş parçacığından gelir.
+  std::atomic<bool> done{false};
+  std::thread chatter([&] {
+    second = ClaimSingleInstance(false, "tel \"1\" \xC5\x9F");
+    done = true;
+  });
+  while (!done) {
+    Pump();
+    ::Sleep(5);
+  }
+  chatter.join();
+  CHECK(!second && opened == 4 && chat == "tel \"1\" \xC5\x9F");
+  COPYDATASTRUCT other{1, 3, const_cast<char*>("abc")};  // başka programın verisi
+  CHECK(::SendMessageW(w, WM_COPYDATA, 0, reinterpret_cast<LPARAM>(&other)) ==
+        FALSE);
+  CHECK(opened == 4);
   ::PostMessageW(w, WM_APP + 3, 0, 0);
   Pump();
   CHECK(quit == 1);

@@ -8,6 +8,7 @@ import '../screens/this_device/admin_gateway.dart';
 import 'app_prefs.dart';
 import 'elevation.dart';
 import 'panel_providers.dart';
+import 'pc_alerts.dart';
 import 'reconnect.dart';
 
 /// Bir konuşma: ya eşleşmiş bilgisayarla ([device]) ya da bu bilgisayardan bir kumandayla
@@ -309,6 +310,14 @@ class ChatNotifier extends Notifier<ChatState> {
       }
       _unread = left;
       _emit();
+      if (id.device case final d?) {
+        unawaited(
+          ref
+              .read(pcAlertsProvider)
+              ?.messagesRead(d, last)
+              .catchError((Object _) {}),
+        );
+      }
     } catch (_) {
       if (run == _run) _readUpTo = before; // sonraki mesajda yeniden denenir
     }
@@ -317,6 +326,24 @@ class ChatNotifier extends Notifier<ChatState> {
 
 final chatProvider = NotifierProvider.autoDispose
     .family<ChatNotifier, ChatState, ChatId>(ChatNotifier.new);
+
+/// Bilgisayardan gelen okunmamış mesaj sayısı; mesajlaşma yoksa ya da sıkı modda yetki
+/// kapalıysa 0. İzlendiği sürece konuşma canlıdır.
+final unreadProvider = Provider.autoDispose.family<int, String>((ref, id) {
+  final on = ref.watch(
+    capabilitiesProvider(
+      id,
+    ).select((c) => c.value?.of(Cap.messageChat) == CapabilityState.available),
+  );
+  if (!on) return 0;
+  final closed = ref.watch(
+    elevationProvider(id).select((s) => s != null && s.strict && !s.active),
+  );
+  if (closed) return 0;
+  return ref.watch(
+    chatProvider((device: id, client: null)).select((s) => s.unread),
+  );
+});
 
 /// Bu bilgisayara eşleşmiş kumandalarla konuşmalar; null: servis desteklemiyor.
 final conversationsProvider =

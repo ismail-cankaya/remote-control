@@ -9,11 +9,14 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/app_prefs.dart';
 import '../../state/chat.dart';
+import '../../state/pc_alerts.dart';
+import '../../state/providers.dart';
 import '../../theme.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
+import '../settings/pc_alert_settings.dart';
 
 /// Bir konuşma: mesajlar, bekleyenler ve yazma alanı. Ekranda göründükçe gelenler okundu sayılır.
 class ChatView extends ConsumerStatefulWidget {
@@ -147,6 +150,7 @@ class _ChatViewState extends ConsumerState<ChatView> {
                   itemBuilder: (_, i) => rows[i],
                 ),
         ),
+        if (widget.chat.device case final id?) _NotifyOffer(id),
         if (st.sendError case final e?)
           _SendProblem(
             text: describeActionError(l10n, e),
@@ -297,6 +301,44 @@ class _Bubble extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Telefonda bilgisayarın mesaj bildirimi kapalıysa açmayı önerir.
+class _NotifyOffer extends ConsumerWidget {
+  const _NotifyOffer(this.deviceId);
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(pcAlertStateProvider(deviceId)).value;
+    final agent = ref.watch(pairedAgentProvider(deviceId));
+    if (state == null ||
+        agent == null ||
+        state.kinds.contains(PcAlertKind.message)) {
+      return const SizedBox.shrink();
+    }
+    final l10n = RcLocalizations.of(context);
+    final p = pagePadding(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: p),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.messagesNotifyOffer,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: RcColors.of(context).muted),
+            ),
+          ),
+          TextButton(
+            onPressed: () =>
+                setPcAlert(context, ref, agent, PcAlertKind.message, true),
+            child: Text(l10n.messagesNotifyOn),
+          ),
+        ],
       ),
     );
   }

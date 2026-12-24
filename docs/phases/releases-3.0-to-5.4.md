@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.5.0 (`release/3`)
-- **Sıradaki:** 3.6.0, dal `feature/3.6-message-notifications`
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`)
+- **Sıradaki:** 4.0.0, dal `feature/4.0-voice-calls` (`release/4`, önce `release/3` alınır)
 
 ## Çalışma kuralları
 
@@ -28,7 +28,7 @@
 | 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | 👀 |
 | 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | 👀 |
 | 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | 👀 |
-| 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | ⬜ |
+| 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | 👀 |
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ⬜ |
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ⬜ |
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ⬜ |
@@ -156,3 +156,28 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 18, `rc_ui`
 - [ ] İki telefonun birbirinin konuşmasını görmemesi
 - [ ] Bluetooth bağlantısında yazışma
 - [ ] Telefon klavyesi açıkken yazma alanının görünmesi
+
+## 3.6.0 — Mesaj bildirimleri
+
+- [x] **1.** Bildirilen son mesajın kaydı, servis tarafı ve `/alerts` `message` türü
+- [x] **2.** Bilgisayarda `rc-session` bildirimi; tıklayınca konuşma
+- [x] **3.** Telefonda bildirim, kilit ekranı görünümü, dokununca konuşma
+- [x] **4.** Okunmamış sayısı: genel bakış, bölüm menüsü, "Bu cihaz", canlı ekran
+- [x] **5.** "Önce mesaj gönder" ve yayın sırasında mesajlar paneli
+- [x] **6.** Kılavuz, sürüm, test
+
+### Sonuç
+Büyük sürüm 3'ün dosyaları derlendi, hiçbir cihaza kurulmadı: `installer/dist/RemoteControl-Setup-3.6.0.exe` (82 MB) ve imzalı `RemoteControl-3.6.0.apk` (147 MB). Kurulum derlemesinde Go testlerinin tamamı geçti.
+
+Testler: Go tamamı, Kotlin `agent-core`, `rc_ui` 764, masaüstü 29, mobil 36. `tray_test` adları değiştirilmiş bir kopyayla çalıştırıldı: kurulu uygulama açıktı ve asıl test ona ileti gönderirdi.
+
+- Telefonda bildirim varsayılan olarak kapalıdır (ADR-0050); konuşma sayfası açmayı önerir.
+- Bilgisayarda bildirim simgesi mesaj okunana ya da sağ tıklanana kadar durur.
+
+### Elle denenecekler
+- [ ] İki uygulama da kapalıyken iki yönde mesaj ve bildirimi
+- [ ] Bilgisayardaki bildirime tıklayınca uygulamanın kapalıyken ve açıkken konuşmayı öne getirmesi
+- [ ] Telefonu yeniden başlatınca bildirimin sürmesi
+- [ ] Bilgisayar kilitliyken metnin görünmemesi
+- [ ] Bir yerde okununca bildirimin ve sayının her yerde kalkması
+- [ ] Yayın sırasında mesajlar paneli, telefonda klavye açıkken

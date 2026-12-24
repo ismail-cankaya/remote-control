@@ -20,6 +20,12 @@ abstract class DesktopTray {
 
   Stream<String> get clicks;
 
+  /// Mesaj bildirimine tıklandı; hangi konuşma olduğunu [takeChat] verir.
+  Stream<void> get chatRequests;
+
+  /// İstenen konuşmanın kumandası, bir kez; null: istek yok.
+  Future<String?> takeChat();
+
   /// Pencere kapatılıp saat yanına indi.
   Stream<void> get hidden;
 

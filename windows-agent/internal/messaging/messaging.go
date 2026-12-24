@@ -4,6 +4,7 @@ package messaging
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"strings"
@@ -70,12 +71,18 @@ CREATE INDEX messages_client ON messages (client_id, id);
 CREATE INDEX messages_unread ON messages (client_id, from_pc) WHERE read_at IS NULL;
 CREATE INDEX messages_at ON messages (at);`
 
+// schema2: bilgisayarda bildirimi gösterilen son mesaj; yeniden başlayınca yinelenmesin.
+const schema2 = `CREATE TABLE message_notified (
+	client_id TEXT PRIMARY KEY,
+	up_to INTEGER NOT NULL
+);`
+
 // Open tabloları hazırlar. now nil ise time.Now.
 func Open(d *db.DB, now func() time.Time) (*Store, error) {
 	if now == nil {
 		now = time.Now
 	}
-	if err := d.Migrate("messaging", schema1); err != nil {
+	if err := d.Migrate("messaging", schema1, schema2); err != nil {
 		return nil, err
 	}
 	return &Store{db: d, now: now}, nil
@@ -181,6 +188,32 @@ func (s *Store) Unread(ctx context.Context, client string, byPC bool) (n int, er
 	return n, err
 }
 
+// Newest, okuyanın okumadığı en yeni mesaj ve okunmamış sayısıdır; hepsi okunduysa n 0'dır.
+func (s *Store) Newest(ctx context.Context, client string, byPC bool) (m Message, n int, err error) {
+	m, err = scan(s.db.QueryRowContext(ctx, `SELECT `+columns+`, count(*) OVER () FROM messages
+		WHERE client_id = ? AND from_pc = ? AND read_at IS NULL ORDER BY id DESC LIMIT 1`, client, !byPC), &n)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Message{}, 0, nil
+	}
+	return m, n, err
+}
+
+// Notified, kumandadan gelip bilgisayarda bildirimi gösterilen son mesajdır.
+func (s *Store) Notified(ctx context.Context, client string) (upTo int64, err error) {
+	err = s.db.QueryRowContext(ctx, `SELECT up_to FROM message_notified WHERE client_id = ?`, client).Scan(&upTo)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, nil
+	}
+	return upTo, err
+}
+
+// SetNotified bildirimi gösterilen son mesajı yazar.
+func (s *Store) SetNotified(ctx context.Context, client string, upTo int64) error {
+	_, err := s.db.ExecContext(ctx, `INSERT INTO message_notified (client_id, up_to) VALUES (?, ?)
+		ON CONFLICT (client_id) DO UPDATE SET up_to = max(up_to, excluded.up_to)`, client, upTo)
+	return err
+}
+
 // Conversations her konuşmanın son mesajıdır; en yenisi başta.
 func (s *Store) Conversations(ctx context.Context) (list []Conversation, err error) {
 	rows, err := s.db.QueryContext(ctx, `SELECT `+columns+`, client_id,
@@ -202,7 +235,10 @@ func (s *Store) Conversations(ctx context.Context) (list []Conversation, err err
 
 // Delete, eşleşmesi kaldırılan kumandanın konuşmasını siler.
 func (s *Store) Delete(ctx context.Context, client string) error {
-	_, err := s.db.ExecContext(ctx, `DELETE FROM messages WHERE client_id = ?`, client)
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM messages WHERE client_id = ?`, client); err != nil {
+		return err
+	}
+	_, err := s.db.ExecContext(ctx, `DELETE FROM message_notified WHERE client_id = ?`, client)
 	return err
 }
 
@@ -215,6 +251,9 @@ func (s *Store) Cleanup(ctx context.Context, paired []string) (int64, error) {
 	res, err := s.db.ExecContext(ctx, `DELETE FROM messages WHERE at < ? OR client_id NOT IN (SELECT value FROM json_each(?))`,
 		s.now().Add(-keepFor).UnixMilli(), string(keep))
 	if err != nil {
+		return 0, err
+	}
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM message_notified WHERE client_id NOT IN (SELECT value FROM json_each(?))`, string(keep)); err != nil {
 		return 0, err
 	}
 	return res.RowsAffected()

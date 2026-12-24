@@ -3,6 +3,8 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <string>
+#include <utility>
 
 #include "flutter_window.h"
 #include "tray.h"
@@ -23,8 +25,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                      command_line_arguments.end(),
                      flag) != command_line_arguments.end();
   };
+  // Mesaj bildiriminden açılış (rc-session): `--chat=<clientId>`.
+  std::string chat;
+  constexpr char kChat[] = "--chat=";
+  for (const std::string& arg : command_line_arguments) {
+    if (arg.rfind(kChat, 0) == 0) chat = arg.substr(sizeof(kChat) - 1);
+  }
   // Zaten açıksa onun penceresi öne gelir; `--quit` (kaldırma programı) onu kapatır.
-  if (!ClaimSingleInstance(has("--quit"))) return EXIT_SUCCESS;
+  if (!ClaimSingleInstance(has("--quit"), chat)) return EXIT_SUCCESS;
   const bool start_hidden = has("--hidden");
 
   // Initialize COM, so that it is available for use in the library and/or
@@ -35,7 +43,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
-  FlutterWindow window(project, start_hidden);
+  FlutterWindow window(project, start_hidden, std::move(chat));
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
   if (!window.Create(L"Uzaktan Kontrol", origin, size)) {

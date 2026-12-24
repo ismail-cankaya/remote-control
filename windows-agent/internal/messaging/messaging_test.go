@@ -172,3 +172,30 @@ func TestCleanup(t *testing.T) {
 		t.Fatal("eşleşme yokken kalan konuşma", n, err)
 	}
 }
+
+func TestNewestAndNotified(t *testing.T) {
+	s, _ := open(t)
+	if _, n, err := s.Newest(ctx, "a", true); n != 0 || err != nil {
+		t.Fatal(n, err)
+	}
+	first := send(t, s, "a", false, "1", "bir")
+	last := send(t, s, "a", false, "2", "iki")
+	send(t, s, "a", true, "3", "benden")
+	if m, n, err := s.Newest(ctx, "a", true); err != nil || n != 2 || m.ID != last.ID || m.Text != "iki" {
+		t.Fatal(m, n, err)
+	}
+	for _, upTo := range []int64{last.ID, first.ID} { // geri gitmez
+		if err := s.SetNotified(ctx, "a", upTo); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := s.Notified(ctx, "a"); err != nil || got != last.ID {
+		t.Fatal(got, err)
+	}
+	if _, err := s.Cleanup(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Notified(ctx, "a"); got != 0 {
+		t.Fatal(got)
+	}
+}

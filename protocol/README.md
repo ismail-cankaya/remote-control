@@ -726,6 +726,8 @@ Sıkı modda Yönetici Modu kapalı kumandaya olay `{}` ile gider.
 
 **Yerel kanal:** aynı metotlar `clientId` de alır, olaylar `clientId` taşır. `message.conversations` → `{conversations: [{clientId, name, platform, unread, last?}]}`; dış kanalda yoktur.
 
+**Bildirim (3.6.0):** 1,5 saniye sonra hâlâ okunmamış mesaj bilgisayarda oturum yardımcısıyla (§8), kumandada `/alerts` ile (§13, `kind: "message"`) bildirilir ve okununca kalkar.
+
 ## 6. SAS ve Taahhüt Algoritması
 
 [ADR-0017](../docs/adr/0017-sas-pairing-for-manual-code-entry.md). `‖` bayt birleştirme; dizeler UTF-8 baytlarıdır.
@@ -774,6 +776,8 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `fs.recycle` | `{paths: [..]}` (1–500 mutlak yol) | `{results: [{path, ok, code?}]}` — kullanıcının Geri Dönüşüm Kutusu'na; yol başına sonuç §5.8 `fs.delete` gibi |
 | `screen.indicator` | `{active: bool, viewer}` | `{}` — "Ekran izleniyor · <viewer>" göstergesi açılır/kapanır |
 | `screen.confirm` | `{viewer}` | `{approved: bool, reason?: "rejected"\|"timeout"}` — PC'de yönetici kontrolü sorusu (Evet/Hayır, varsayılan Hayır); 60 sn'de yanıt yoksa `{approved: false, reason: "timeout"}` |
+| `message.notify` | `{clientId, name, text, count}` | `{}` — okunmamış mesaj bildirimi; kumanda başına tek. Oturum kilitliyken metin gösterilmez (3.6.0) |
+| `message.clear` | `{clientId}` | `{}` |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
@@ -907,6 +911,7 @@ Vektörler: `vectors/gamepad.json`.
 
 - `kind: "job"` (1.9.1): `process.watch` ile izlenen işlem bitti; `name` ve 0 değilse `exitCode` taşır, yalnız izleyen kumandaya gider.
 - `kind: "rule"` (1.14.2): otomasyon çalıştı; `action` (§5.3) ve yapılamadıysa `failed: true`.
+- `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.
 - Kumanda başına tek istek bekler; yenisi eskisini boş yanıtla bitirir.

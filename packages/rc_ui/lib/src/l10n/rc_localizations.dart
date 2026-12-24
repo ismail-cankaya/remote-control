@@ -3799,6 +3799,30 @@ abstract class RcLocalizations {
   /// **'Mesajlar'**
   String get sectionMessages;
 
+  /// Canlı ekran - mesajlar paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajları gizle'**
+  String get messagesHide;
+
+  /// Ekran sayfası: yayından önce
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce mesaj gönder'**
+  String get messagesFirst;
+
+  /// Mesajlaşma, telefon
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kapalıyken mesaj gelirse bildirim almazsınız.'**
+  String get messagesNotifyOffer;
+
+  /// Mesajlaşma, telefon
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimleri aç'**
+  String get messagesNotifyOn;
+
   /// Mesajlaşma
   ///
   /// In tr, this message translates to:
@@ -6462,6 +6486,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yapılamadı'**
   String get automationFailed;
+
+  /// Mesaj bildirimleri (3.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj gelince'**
+  String get pcAlertMessage;
+
+  /// Mesaj bildirimleri (3.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kapalıyken de bildirilir'**
+  String get pcAlertMessageSubtitle;
 
   /// Otomasyonlar (1.14)
   ///

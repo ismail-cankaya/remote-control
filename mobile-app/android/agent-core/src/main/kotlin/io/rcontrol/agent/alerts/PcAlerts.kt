@@ -24,7 +24,7 @@ data class AlertSubscription(
     val hosts: List<Pair<String, Int>>,
     val fingerprint: String,
     val token: String,
-    /** disk, battery, job, rule. */
+    /** disk, battery, job, rule, message. */
     val kinds: Set<String>,
     /** Görülen son uyarı; ajan yeniden başlayınca [epoch] değişir ve numaralar baştan başlar. */
     val epoch: String = "",
@@ -33,6 +33,8 @@ data class AlertSubscription(
     val error: String? = null,
     /** Ağdan ulaşılamayınca denenen eşli bilgisayar (ADR-0042). */
     val bluetoothAddress: String? = null,
+    /** Bildirilen ya da okunan son mesaj; eskisi yeniden bildirilmez (ajan yeniden başlasa da). */
+    val messageId: Long = 0,
 )
 
 @Serializable
@@ -49,6 +51,10 @@ data class PcAlert(
     /** Çalışan otomasyonun eylemi (ADR-0055). */
     val action: String = "",
     val failed: Boolean = false,
+    /** Okunmamış en yeni mesaj, okunmamış sayısı ve metnin başı (sıkı modda boş; ADR-0066). */
+    val messageId: Long = 0,
+    val count: Int = 0,
+    val text: String = "",
 )
 
 @Serializable
@@ -65,11 +71,28 @@ class AlertStore(file: File, sealer: Sealer) :
                     name = it.name, hosts = it.hosts, fingerprint = it.fingerprint, token = it.token,
                     bluetoothAddress = it.bluetoothAddress,
                     error = s.error.takeUnless { _ -> it.token != s.token },
+                    // Yeniden eşleşince konuşma da numaralar da baştan başlayabilir.
+                    messageId = if (it.token == s.token) s.messageId else 0,
                 )
             }
         }
     }
 }
+
+/** Mesaj uyarısını en çok bir kez geçirir; başka uyarılar hep geçer. */
+fun AlertStore.firstSeen(deviceId: String, a: PcAlert): Boolean {
+    if (a.kind != "message") return true
+    var first = false
+    update(deviceId) {
+        first = a.messageId > it.messageId
+        if (first) it.copy(messageId = a.messageId) else it
+    }
+    return first
+}
+
+/** [upTo]'ya kadarki mesajlar okundu; geç gelen uyarısı gösterilmez. */
+fun AlertStore.messagesRead(deviceId: String, upTo: Long) =
+    update(deviceId) { it.copy(messageId = maxOf(it.messageId, upTo)) }
 
 /** HTTP yanıtı 200 değil. */
 class AlertRefused(val status: Int) : IOException("HTTP $status")
@@ -182,7 +205,7 @@ class AlertWatcher(
                 val reply = c.poll(waitSeconds)
                 failures = 0
                 if (stopped) return
-                for (a in reply.alerts) onAlert(sub, a)
+                for (a in reply.alerts) if (store.firstSeen(deviceId, a)) onAlert(sub, a)
                 if (reply.epoch != sub.epoch || reply.last != sub.after || sub.error != null) {
                     store.update(deviceId) { it.copy(epoch = reply.epoch, after = reply.last, error = null) }
                 }

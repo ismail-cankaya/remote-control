@@ -88,6 +88,7 @@ func (s *ControlServer) message(ctx context.Context, remote string, by authz.Sub
 				s.d.Authz.Note(by, msg.Method)
 			}
 			s.announceMessage(client, eventMessageReceived, map[string]any{"message": messageJSON(m)})
+			s.notifyLater(client, !pc)
 		}
 		return map[string]any{"message": messageJSON(m)}, nil
 	case "message.list":
@@ -117,6 +118,7 @@ func (s *ControlServer) message(ctx context.Context, remote string, by authz.Sub
 		}
 		if changed {
 			s.announceMessage(client, eventMessageRead, map[string]any{"by": side(pc), "upTo": p.UpTo})
+			go s.notifyMessages(client, pc) // bildirim okundukça kalkar
 		}
 		unread, err := st.Unread(ctx, client, pc)
 		if err != nil {
@@ -195,4 +197,8 @@ func (s *ControlServer) forgetMessages(client string) {
 	if err := s.d.Messages.Delete(ctx, client); err != nil {
 		s.d.Log.Error("konuşma silinemedi; temizlikte yeniden denenecek", "err", err)
 	}
+	go func() {
+		s.notifyMessages(client, true)
+		s.notifyMessages(client, false)
+	}()
 }

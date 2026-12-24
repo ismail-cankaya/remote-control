@@ -256,8 +256,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				return d.ClientID, ok
 			},
 			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, WaitExit: process.WaitExit, Log: log,
+			HideText: az.Strict,
 		})
-		deps.Alerts, deps.Jobs = al, al
+		deps.Alerts, deps.Jobs, deps.MessageAlerts = al, al, al
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
 		auto, err := openAutomations(opt.DataDir, near, st, m, deps.Power, al, log)

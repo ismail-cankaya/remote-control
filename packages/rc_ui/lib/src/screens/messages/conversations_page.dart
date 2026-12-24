@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/chat.dart';
+import '../../state/desktop_tray.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
@@ -15,14 +18,48 @@ Future<void> openLocalChat(
   BuildContext context,
   String clientId,
   String name,
-) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (_) => Scaffold(
-      appBar: AppBar(title: Text(name)),
-      body: SafeArea(child: ChatView(chat: (device: null, client: clientId))),
-    ),
-  ),
-);
+) => _push(Navigator.of(context), clientId, name);
+
+String _routeName(String clientId) => 'chat:$clientId';
+
+Future<void> _push(NavigatorState nav, String clientId, String name) =>
+    nav.push(
+      MaterialPageRoute<void>(
+        settings: RouteSettings(name: _routeName(clientId)),
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(name)),
+          body: SafeArea(
+            child: ChatView(chat: (device: null, client: clientId)),
+          ),
+        ),
+      ),
+    );
+
+/// Mesaj bildirimine tıklanınca konuşmayı açar. Süren yayın kapanmaz: konuşma üstüne gelir.
+Future<void> openRequestedChat(
+  ProviderContainer container,
+  NavigatorState nav,
+  DesktopTray tray,
+) async {
+  final id = await tray.takeChat();
+  if (id == null) return;
+  final sub = container.listen(conversationsProvider, (_, _) {});
+  try {
+    final list = await container.read(conversationsProvider.future);
+    final c = list?.where((c) => c.clientId == id).firstOrNull;
+    if (c == null || !nav.mounted) return;
+    var top = '';
+    nav.popUntil((r) {
+      top = r.settings.name ?? '';
+      return true;
+    });
+    if (top != _routeName(id)) unawaited(_push(nav, id, c.name));
+  } catch (_) {
+    // Hizmete ulaşılamıyor: pencere yine açıldı, "Bu cihaz" nedenini gösterir.
+  } finally {
+    sub.close();
+  }
+}
 
 /// "Bu cihaz" sayfasındaki satır; servis mesajlaşmayı desteklemiyorsa görünmez.
 class ConversationsRow extends ConsumerWidget {

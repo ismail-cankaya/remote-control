@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,11 +11,14 @@ import '../screens/device/device_page.dart';
 import '../screens/device/pc_overview.dart';
 import '../screens/device/process_table.dart';
 import '../screens/devices_screen.dart';
+import '../screens/messages/conversations_page.dart';
 import '../screens/panel/format.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/app_prefs.dart';
+import '../state/chat.dart';
 import '../state/clipboard_sync.dart';
+import '../state/desktop_tray.dart';
 import '../state/incoming_calls.dart';
 import '../state/notification_mirror.dart';
 import '../state/panel_providers.dart';
@@ -23,6 +28,7 @@ import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/side_item.dart';
 import '../widgets/status_dot.dart';
+import '../widgets/unread_badge.dart';
 import 'incoming_call_bar.dart';
 import 'lazy_stack.dart';
 import 'pairing_host.dart';
@@ -45,6 +51,7 @@ class _PcShellState extends ConsumerState<PcShell> {
   ProviderSubscription<void>? _mirror;
   ProviderSubscription<void>? _clipboard;
   ProviderSubscription<Object?>? _calls;
+  StreamSubscription<void>? _chats;
 
   /// Gelen arama şeridi: üstte tam sayfa (ör. uzak ekran) varken de görünür.
   final _callBar = OverlayEntry(builder: (_) => const IncomingCallBar());
@@ -62,6 +69,14 @@ class _PcShellState extends ConsumerState<PcShell> {
       if (!mounted) return;
       Overlay.of(context, rootOverlay: true).insert(_callBar);
       _callBarInserted = true;
+      if (container.read(desktopTrayProvider) case final tray?) {
+        final nav = Navigator.of(context, rootNavigator: true);
+        void open() => unawaited(
+          openRequestedChat(container, nav, tray).catchError((Object _) {}),
+        );
+        _chats = tray.chatRequests.listen((_) => open());
+        open(); // uygulama bildirimden açıldı
+      }
     });
     // Odak nerede olursa olsun çalışır; üstte pencere ya da uzak ekran varken karışmaz.
     HardwareKeyboard.instance.addHandler(_onKey);
@@ -72,6 +87,7 @@ class _PcShellState extends ConsumerState<PcShell> {
     _mirror?.close();
     _clipboard?.close();
     _calls?.close();
+    unawaited(_chats?.cancel());
     if (_callBarInserted) _callBar.remove();
     _callBar.dispose();
     HardwareKeyboard.instance.removeHandler(_onKey);
@@ -298,6 +314,13 @@ class _SideMenu extends ConsumerWidget {
                     icon: Icons.computer,
                     label: l10n.thisDeviceTitle,
                     selected: nav.page == RcPage.thisDevice,
+                    trailing: UnreadBadge(
+                      ref
+                              .watch(conversationsProvider)
+                              .value
+                              ?.fold<int>(0, (n, c) => n + c.unread) ??
+                          0,
+                    ),
                     onTap: () => go.openPage(RcPage.thisDevice),
                   ),
                   SideItem(
@@ -337,6 +360,9 @@ class _DeviceSections extends ConsumerWidget {
             indent: 16,
             selected: s.def.id == now,
             disabledReason: s.enabled ? null : capabilityReason(l10n, s.state),
+            trailing: s.def.id == DeviceSection.messages
+                ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
+                : null,
             onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
           ),
       ],

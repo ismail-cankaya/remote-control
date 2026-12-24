@@ -24,6 +24,13 @@ class _Alerts implements PcAlerts {
   @override
   Future<void> sync(List<PairedAgent> agents) async =>
       synced.add([for (final a in agents) a.deviceId]);
+  final read = <(String, int)>[];
+  @override
+  Future<void> messagesRead(String deviceId, int upTo) async =>
+      read.add((deviceId, upTo));
+  late void Function(String) open;
+  @override
+  void listen(void Function(String deviceId) onOpenChat) => open = onOpenChat;
 }
 
 void main() {
@@ -106,6 +113,64 @@ void main() {
     await settle(t);
     expect(s.calls.last, 'watch:20:render.exe:false');
     expect(find.byTooltip('Bitince haber ver'), findsOneWidget);
+  });
+
+  testWidgets('sohbet bildirimi önerir; okununca bildirim kalkar', (t) async {
+    tall(t);
+    final chats = FakeChatStore()..add('client-1', 'selam', fromPc: true);
+    final s = FakeAgentSession(capabilities: caps(extra: {Cap.messageChat}))
+      ..messages = FakeMessages(chats, 'client-1');
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pcAlertsProvider.overrideWithValue(alerts),
+          agentGatewayProvider.overrideWithValue(FakeGateway(sessions: [s])),
+          pairedAgentStoreProvider.overrideWithValue(FakeStore([agent('pc')])),
+          appPrefsStoreProvider.overrideWithValue(FakePrefsStore()),
+        ],
+        child: const RcApp(
+          home: Scaffold(body: ChatView(chat: (device: 'pc', client: null))),
+        ),
+      ),
+    );
+    await settle(t);
+    expect(alerts.read, [('pc', 1)]);
+    await t.tap(find.text('Bildirimleri aç'));
+    await settle(t);
+    expect(alerts.kinds, {PcAlertKind.message});
+    expect(find.text('Bildirimleri aç'), findsNothing);
+  });
+
+  testWidgets('bildirime dokununca konuşma açılır', (t) async {
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          pcAlertsProvider.overrideWithValue(alerts),
+          agentGatewayProvider.overrideWithValue(
+            FakeGateway(
+              sessions: [
+                FakeAgentSession(capabilities: caps(extra: {Cap.messageChat})),
+              ],
+            ),
+          ),
+          pairedAgentStoreProvider.overrideWithValue(FakeStore([agent('pc')])),
+          appPrefsStoreProvider.overrideWithValue(FakePrefsStore()),
+          agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
+        ],
+        child: const RcApp(
+          home: PhoneShell(thisDevice: SizedBox(), settings: SizedBox()),
+        ),
+      ),
+    );
+    await settle(t);
+    final nav = ProviderScope.containerOf(t.element(find.byType(PhoneShell)));
+    alerts.open('yabancı');
+    await settle(t);
+    expect(nav.read(navProvider).deviceId, isNull);
+    alerts.open('pc');
+    await settle(t);
+    expect(nav.read(navProvider).deviceId, 'pc');
+    expect(nav.read(navProvider).section, DeviceSection.messages);
   });
 
   testWidgets('masaüstünde görünmez', (t) async {

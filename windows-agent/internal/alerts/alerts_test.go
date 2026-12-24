@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"sync"
 	"testing"
 	"time"
@@ -175,5 +176,37 @@ func TestOtomasyonHaberi(t *testing.T) {
 	_, r := get(t, srv, "a", "wait=0&kinds=rule")
 	if len(r.Alerts) != 2 || r.Alerts[0].Action != "lock" || r.Alerts[0].Failed || !r.Alerts[1].Failed {
 		t.Fatalf("uyarılar = %+v", r.Alerts)
+	}
+}
+
+// Okunmamış mesaj uyarısı: konuşma başına son hâli, eskimeden, yalnız sahibine.
+func TestMessageAlert(t *testing.T) {
+	h, f, srv := newHub(t)
+	hide := false
+	h.o.HideText = func() bool { return hide }
+	h.SetMessage("telefon-a", 7, 1, "ilk")
+	h.SetMessage("telefon-a", 9, 2, "ikinci")
+	h.SetMessage("telefon-a", 9, 2, "ikinci")
+	for range keep + 5 {
+		h.RuleRan("lock", false)
+	}
+	f.set(func() { f.now = f.now.Add(3 * 24 * time.Hour) })
+	_, r := get(t, srv, "a", "kinds=message&wait=0")
+	if len(r.Alerts) != 1 || r.Alerts[0].MessageID != 9 || r.Alerts[0].Count != 2 || r.Alerts[0].Text != "ikinci" {
+		t.Fatalf("%+v", r.Alerts)
+	}
+	hide = true
+	if _, r := get(t, srv, "a", "kinds=message&wait=0"); r.Alerts[0].Text != "" {
+		t.Fatal("sıkı modda metin")
+	}
+	if _, r := get(t, srv, "b", "kinds=message&wait=0"); len(r.Alerts) != 0 {
+		t.Fatal("başkasına gitti")
+	}
+	if _, r2 := get(t, srv, "a", "epoch="+r.Epoch+"&after="+strconv.FormatUint(r.Last, 10)+"&kinds=message&wait=0"); len(r2.Alerts) != 0 {
+		t.Fatal("yinelendi")
+	}
+	h.ClearMessage("telefon-a")
+	if _, r := get(t, srv, "a", "kinds=message&wait=0"); len(r.Alerts) != 0 {
+		t.Fatal("okunan kaldı")
 	}
 }
