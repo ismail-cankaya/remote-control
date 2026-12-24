@@ -171,9 +171,9 @@ func (a *account) exemptApp(front *App) *App {
 	if front == nil {
 		return nil
 	}
-	for i := range a.exempt {
-		if slices.Contains(front.Keys, a.exempt[i].Keys[0]) {
-			return &a.exempt[i]
+	for _, x := range a.exempt {
+		if slices.Contains(front.Keys, x.Keys[0]) {
+			return &x // kopya: istisna silinince bozulmasın
 		}
 	}
 	return nil

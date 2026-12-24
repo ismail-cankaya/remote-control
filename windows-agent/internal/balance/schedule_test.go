@@ -381,8 +381,12 @@ func TestExemptApp(t *testing.T) {
 	r.run(5 * time.Minute)
 	r.used(kid, 20*time.Minute)
 	r.helper = true
+	r.tick(context.Background())
 	if err := r.SetExempt(context.Background(), kid, game.Keys[0], false); err != nil {
 		t.Fatal(err)
+	}
+	if n := r.of(kid).Now; n.Reason == NowExempt && n.App != game.Name {
+		t.Errorf("istisna silinince %+v", n)
 	}
 	r.run(5 * time.Minute)
 	r.used(kid, 25*time.Minute)
