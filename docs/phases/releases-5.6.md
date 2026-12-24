@@ -7,7 +7,7 @@
 - Her sürüm kendi `feature/<sürüm>-<ad>` dalında; testler geçince `--no-ff` ile `release/5`'e. `test` ve `main` kullanıcının onayını ister. Force push yapılmaz.
 - Özellik bitmeden arayüzde görünmez. Her karar için ADR, her sürüm için "Elle denenecekler".
 - İmza anahtarı ve `key.properties` depoya girmez; depo herkese açıktır.
-- Bulutta denenemeyen: Windows kurulum dosyası, gerçek Windows, gerçek telefon, Android uygulamasının derlenmesi (Android SDK yok).
+- Bulutta denenemeyen: Windows kurulum dosyası, gerçek Windows, gerçek telefon, Android uygulamasının paketlenmesi (Android SDK yok; kod yalnız tür denetiminden geçer).
 
 ## Sürümler
 
@@ -46,7 +46,8 @@ Testler: Go'nun Linux'ta koşan paketleri (`-race`) geçti, Wine'da `agent`, `au
 Bulut ortamından kalan, bu sürümden önce de kalan testler: `rc_ui`'de 2 altın görüntü (yazı çizimi farkı), masaüstünde Windows yolu isteyen 2 test, Wine'da `TestProcessListReturnsProcesses`, `TestCallEndsWithItsConnections`, `TestShadeWindowCoversMonitors`.
 
 - Kararan ekran gerçek Windows'ta **denenmedi**; pencere testi Wine'da da kalıyor.
-- Android uygulamasındaki bildirim kodu derlenmedi (Android SDK yok); çözümlediği ileti `agent-core` testinde.
+- Android uygulamasındaki bildirim kodu yalnız tür denetiminden geçti; çözümlediği ileti `agent-core` testinde.
+- Eklendi: eşleşmiş cihaz yokken "yalnız telefondan sıfırlansın" seçilemez, son cihaz silinirse geçersiz olur.
 
 ### Elle denenecekler
 - [ ] Kendi hesabını ortak yap, 5 dakika koy; ekran kararsın, parolayla açılsın
@@ -85,3 +86,5 @@ Bulut ortamından kalan, bu sürümden önce de kalan testler: `rc_ui`'de 2 alt�
     -N "dijital denge" test/interop/interop_test.dart
   ```
 - Kotlin `agent-core`: Android SDK olmadan, yalnız o modülü içeren geçici bir Gradle projesiyle koşar (`LC_ALL=C.UTF-8`). Maven Central 429 verirse Google'ın yansısı kullanılır.
+- Android uygulaması (`mobile-app/android/app`): SDK olmadan yalnız tür denetimi. Geçici bir Kotlin/JVM projesi; bağımlılıklar `org.robolectric:android-all`, Flutter gömme kütüphanesi (`download.flutter.io`), `webrtc-sdk` ve `androidx.lifecycle:lifecycle-common`; `R` ve `FileProvider` yerine üretilmiş taslak.
+- `desktop-app/windows/runner/tray.cpp` ve testi mingw ile derlenip Wine'da koşar: `x86_64-w64-mingw32-g++ -std=c++17 -DUNICODE -D_UNICODE -DNOMINMAX -static tray.cpp test/tray_test.cpp -lshell32 -ladvapi32 -luser32 -lgdi32`.
