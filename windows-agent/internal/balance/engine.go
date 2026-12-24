@@ -222,7 +222,8 @@ type Engine struct {
 	mu       sync.Mutex
 	accounts map[string]*account
 	live     map[uint32]*live
-	apps     map[string]App          // görülen uygulamalar
+	apps     map[string]App // görülen uygulamalar
+	holidays calendar
 	askedAt  map[int64]time.Duration // kural → son yanıtın Awake zamanı
 	gone     []int64                 // düşen istekler; tick duyurur
 	parent   parentSecret
@@ -264,7 +265,11 @@ func Open(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{o: o, s: s, parent: secret, rounds: kdfRounds, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
+	holidays, err := s.loadHolidays()
+	if err != nil {
+		return nil, err
+	}
+	return &Engine{o: o, s: s, holidays: holidays, parent: secret, rounds: kdfRounds, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
 }
 
 // SetHooks bildirimleri sonradan bağlar; Run'dan önce çağrılmalıdır.
@@ -517,7 +522,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			case r.Action == ActionDim:
 				l.due = append(l.due, r.ID)
 				if dim == nil {
-					dim = &Shade{App: r.App.Name, Minutes: r.Minutes, Ask: a.asks[r.ID].State, Hours: r.hours(), rule: r.ID}
+					dim = &Shade{App: r.App.Name, Minutes: v.Today, Ask: a.asks[r.ID].State, Hours: r.hours(), rule: r.ID}
 					if dim.Hours {
 						dim.Until = openText(e.local(a, wall), v.Until)
 					}
@@ -983,11 +988,17 @@ func (e *Engine) State() ([]AccountState, error) {
 // değilse bugün kullanılan bir uygulama, var olan bir kuralın uygulaması ya da uygulama
 // listesindeki bir kimliktir.
 func (e *Engine) Save(ctx context.Context, sid, app string, minutes int, action string) error {
-	return e.SaveLimit(ctx, sid, app, minutes, action, nil)
+	return e.SaveLimit(ctx, sid, app, minutes, action, LimitDays{})
 }
 
-// SaveLimit, Save gibidir; off sınırın uygulanmadığı günlerdir, nil ise değişmez.
-func (e *Engine) SaveLimit(ctx context.Context, sid, app string, minutes int, action string, off *Days) error {
+// LimitDays, sınırın güne göre ayarlarıdır; nil alan değişmez.
+type LimitDays struct {
+	Off     *Days       // uygulanmadığı günler
+	Minutes *DayMinutes // günlerin kendi süresi
+}
+
+// SaveLimit, Save gibidir; günlere göre ayarları da koyar.
+func (e *Engine) SaveLimit(ctx context.Context, sid, app string, minutes int, action string, days LimitDays) error {
 	r := Rule{Minutes: minutes, Action: action}
 	if app != "" {
 		x, err := e.resolve(ctx, sid, app)
@@ -996,12 +1007,15 @@ func (e *Engine) SaveLimit(ctx context.Context, sid, app string, minutes int, ac
 		}
 		r.App = x
 	}
-	return e.saveRule(sid, r, off)
+	return e.saveRule(sid, r, days)
 }
 
-func (e *Engine) saveRule(sid string, r Rule, off *Days) error {
-	if off != nil {
-		r.OffDays = *off
+func (e *Engine) saveRule(sid string, r Rule, days LimitDays) error {
+	if days.Off != nil {
+		r.OffDays = *days.Off
+	}
+	if days.Minutes != nil {
+		r.DayMinutes = *days.Minutes
 	}
 	if !r.valid() {
 		return ErrInvalid
@@ -1011,7 +1025,7 @@ func (e *Engine) saveRule(sid string, r Rule, off *Days) error {
 		return err
 	}
 	e.mu.Lock()
-	err = e.save(sid, r, off == nil, list)
+	err = e.save(sid, r, days, list)
 	e.mu.Unlock()
 	if err == nil {
 		e.changed()
@@ -1046,7 +1060,7 @@ func (e *Engine) resolve(ctx context.Context, sid, id string) (App, error) {
 	return a, nil
 }
 
-func (e *Engine) save(sid string, r Rule, keepOff bool, list []Account) error {
+func (e *Engine) save(sid string, r Rule, days LimitDays, list []Account) error {
 	a := e.accounts[sid]
 	if a == nil {
 		i := slices.IndexFunc(list, func(x Account) bool { return x.SID == sid })
@@ -1070,8 +1084,11 @@ func (e *Engine) save(sid string, r Rule, keepOff bool, list []Account) error {
 	old := slices.IndexFunc(a.rules, func(x Rule) bool { return r.whole() && x.whole() && r.hours() == x.hours() || x.matches(&r.App) })
 	if old >= 0 {
 		r.SkipDay, r.Extra, r.ExtraDay, r.ExtraUntil = a.rules[old].SkipDay, a.rules[old].Extra, a.rules[old].ExtraDay, a.rules[old].ExtraUntil
-		if keepOff {
+		if days.Off == nil {
 			r.OffDays = a.rules[old].OffDays
+		}
+		if days.Minutes == nil {
+			r.DayMinutes = a.rules[old].DayMinutes
 		}
 		if !r.whole() {
 			r.App = merge(a.rules[old].App, r.App)

@@ -19,6 +19,8 @@ import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../panel/processes_tab.dart' show foldForSearch;
 import 'balance_text.dart';
+import 'day_limits.dart';
+import 'holidays.dart';
 import 'parent_password.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
@@ -87,11 +89,15 @@ class BalanceView extends ConsumerWidget {
             deviceId: deviceId,
             account: a,
             parent: accounts.parent,
+            perDay: accounts.holidays != null,
             admins: [
               for (final x in accounts)
                 if (x.sid != a.sid && x.canAdmin) x.shortName,
             ],
           ),
+        if (accounts.holidays case final list?
+            when accounts.any((a) => a.limited))
+          HolidayGroup(deviceId: deviceId, holidays: list),
         if (accounts.parent case final p?)
           ParentPasswordGroup(
             deviceId: deviceId,
@@ -144,9 +150,13 @@ class _AccountGroup extends ConsumerStatefulWidget {
     required this.account,
     required this.admins,
     required this.parent,
+    required this.perDay,
   });
   final String? deviceId;
   final BalanceAccount account;
+
+  /// Bilgisayar günlere ayrı süre tutabiliyor (5.6.3).
+  final bool perDay;
 
   /// null: ortak hesabı bilmeyen bilgisayar.
   final BalanceParent? parent;
@@ -240,6 +250,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
         note: _note(a),
         rule: rule,
         app: app,
+        perDay: widget.perDay,
         canAsk: rule != null && _canAsk(rule),
         actions: a.shared
             ? balanceSharedActions
@@ -271,7 +282,12 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
   ) async {
     final a = widget.account;
     switch (picked) {
-      case _SaveLimit(:final minutes, :final action, :final offDays):
+      case _SaveLimit(
+        :final minutes,
+        :final action,
+        :final offDays,
+        :final dayMinutes,
+      ):
         await _change(
           (api) => api.save(
             a.sid,
@@ -279,6 +295,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             minutes: minutes,
             action: action,
             offDays: offDays,
+            dayMinutes: dayMinutes,
           ),
         );
       case _SaveHours(:final windows, :final action):
@@ -440,11 +457,12 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
         if (a.limit case final r?) ...[
           ActionRow(
             title: l10n.balanceLimitValue(
-              balanceTime(l10n, Duration(minutes: r.minutes)),
+              balanceTime(l10n, Duration(minutes: r.todayMinutes ?? r.minutes)),
             ),
             subtitle: [
               balanceRuleState(l10n, r),
               balanceActionText(l10n, r.action),
+              ?balanceDaysText(l10n, r),
               if (r.offDays.isNotEmpty)
                 l10n.balanceOffDaysValue(automationDays(l10n, r.offDays)),
             ].join(' · '),
@@ -531,10 +549,14 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 title: r.app!.name,
                 subtitle: [
                   l10n.balanceLimitValue(
-                    balanceTime(l10n, Duration(minutes: r.minutes)),
+                    balanceTime(
+                      l10n,
+                      Duration(minutes: r.todayMinutes ?? r.minutes),
+                    ),
                   ),
                   balanceRuleState(l10n, r),
                   balanceActionText(l10n, r.action),
+                  ?balanceDaysText(l10n, r),
                   if (r.offDays.isNotEmpty)
                     l10n.balanceOffDaysValue(automationDays(l10n, r.offDays)),
                 ].join(' · '),
@@ -706,7 +728,10 @@ class _SaveHours extends _LimitChoice {
 }
 
 class _SaveLimit extends _LimitChoice {
-  const _SaveLimit(this.minutes, this.action, this.offDays);
+  const _SaveLimit(this.minutes, this.action, this.offDays, this.dayMinutes);
+
+  /// null: bilgisayar günlere ayrı süre tutmuyor (5.6.3 öncesi).
+  final List<int>? dayMinutes;
 
   /// null: bilgisayar uygulanmayan günleri bilmiyor (5.4 öncesi).
   final List<int>? offDays;
@@ -736,8 +761,9 @@ class _LimitDialog extends StatefulWidget {
     this.rule,
     this.app,
     this.canAsk = false,
+    this.perDay = false,
   });
-  final bool canAsk;
+  final bool canAsk, perDay;
   final BalanceAccount account;
   final BalanceRule? rule;
   final BalanceApp? app;
@@ -756,6 +782,7 @@ class _LimitDialogState extends State<_LimitDialog> {
       widget.rule?.action ??
       (widget.account.shared ? BalanceAction.dim : BalanceAction.lock);
   late final Set<int> _off = {...?widget.rule?.offDays};
+  late final _days = DayLimits.of(widget.rule, _minutes);
 
   @override
   Widget build(BuildContext context) {
@@ -783,6 +810,29 @@ class _LimitDialogState extends State<_LimitDialog> {
         onChanged: (v) => onPick(v!),
       ),
     );
+    final time = Row(
+      children: [
+        pick(const Key('balanceHours'), l10n.balanceHoursLabel, h, [
+          for (var i = 0; i <= 24; i++) i,
+        ], (v) => set(v, v == 24 ? 0 : m)),
+        const SizedBox(width: 12),
+        pick(
+          ValueKey(('balanceMinutes', h, m)),
+          l10n.balanceMinutesLabel,
+          m,
+          h == 24
+                ? [0]
+                : {
+                    // 0 sa 0 dk sınır olmaz.
+                    if (h > 0) 0,
+                    for (var i = 5; i < 60; i += 5) i,
+                    m,
+                  }.toList()
+            ..sort(),
+          (v) => set(h, v),
+        ),
+      ],
+    );
     return AlertDialog(
       scrollable: true,
       title: Text(
@@ -792,29 +842,15 @@ class _LimitDialogState extends State<_LimitDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              pick(const Key('balanceHours'), l10n.balanceHoursLabel, h, [
-                for (var i = 0; i <= 24; i++) i,
-              ], (v) => set(v, v == 24 ? 0 : m)),
-              const SizedBox(width: 12),
-              pick(
-                ValueKey(('balanceMinutes', h, m)),
-                l10n.balanceMinutesLabel,
-                m,
-                h == 24
-                      ? [0]
-                      : {
-                          // 0 sa 0 dk sınır olmaz.
-                          if (h > 0) 0,
-                          for (var i = 5; i < 60; i += 5) i,
-                          m,
-                        }.toList()
-                  ..sort(),
-                (v) => set(h, v),
-              ),
-            ],
-          ),
+          if (widget.perDay)
+            DayLimitsPicker(
+              value: _days,
+              minutes: _minutes,
+              onChanged: () => setState(() {}),
+              child: time,
+            )
+          else
+            time,
           const SizedBox(height: 16),
           Text(
             l10n.balanceActionLabel,
@@ -834,7 +870,7 @@ class _LimitDialogState extends State<_LimitDialog> {
             Text(hint),
             const SizedBox(height: 12),
           ],
-          if (widget.account.now != null) ...[
+          if (widget.account.now != null && !widget.perDay) ...[
             Text(
               l10n.balanceOffDays,
               style: Theme.of(context).textTheme.labelLarge,
@@ -868,13 +904,25 @@ class _LimitDialogState extends State<_LimitDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(
-            _SaveLimit(
-              _minutes,
-              _action,
-              widget.account.now == null ? null : (_off.toList()..sort()),
-            ),
-          ),
+          onPressed: widget.perDay && !_days.valid
+              ? null
+              : () => Navigator.of(context).pop(
+                  widget.perDay
+                      ? _SaveLimit(
+                          _days.minutes(_minutes),
+                          _action,
+                          _days.offDays,
+                          _days.dayMinutes,
+                        )
+                      : _SaveLimit(
+                          _minutes,
+                          _action,
+                          widget.account.now == null
+                              ? null
+                              : (_off.toList()..sort()),
+                          null,
+                        ),
+                ),
           child: Text(l10n.balanceSave),
         ),
       ],
@@ -1033,6 +1081,29 @@ class _HoursDialogState extends State<_HoursDialog> {
                 ),
               const Divider(height: 24),
             ],
+            SoftButton(
+              label: l10n.balanceSchoolNight,
+              onPressed: () => setState(
+                () => _windows
+                  ..clear()
+                  ..addAll([
+                    _Window(
+                      {1, 2, 3, 4, 7},
+                      const TimeOfDay(hour: 9, minute: 0),
+                      const TimeOfDay(hour: 20, minute: 30),
+                    ),
+                    _Window(
+                      {5, 6},
+                      const TimeOfDay(hour: 9, minute: 0),
+                      const TimeOfDay(hour: 22, minute: 0),
+                    ),
+                  ]),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4, bottom: 12),
+              child: Text(l10n.balanceSchoolNightHint),
+            ),
             if (_windows.length < _max)
               SoftButton(
                 label: l10n.balanceWindowAdd,

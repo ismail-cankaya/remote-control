@@ -185,5 +185,10 @@ func (p *shadePad) wait(ctx context.Context, r ShadeReply, limit time.Duration) 
 	case <-t.C:
 	case <-ctx.Done():
 	}
-	return ShadeInput{}
+	select { // süre dolarken gelen girdi beklemesin
+	case in := <-p.out:
+		return in
+	default:
+		return ShadeInput{}
+	}
 }

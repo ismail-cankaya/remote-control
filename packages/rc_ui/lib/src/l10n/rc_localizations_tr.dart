@@ -4871,4 +4871,56 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceChildOff => 'Ebeveyn kullanıyor';
+
+  @override
+  String get balanceDaysSame => 'Her gün aynı';
+
+  @override
+  String get balanceDaysWeek => 'Hafta içi ve hafta sonu';
+
+  @override
+  String get balanceDaysEach => 'Her güne ayrı';
+
+  @override
+  String get balanceDaysSchool => 'Hafta içi';
+
+  @override
+  String get balanceDaysWeekend => 'Hafta sonu';
+
+  @override
+  String get balanceDayFree => 'Sınır yok';
+
+  @override
+  String get balanceDaysNone => 'En az bir güne süre verin';
+
+  @override
+  String get balanceSchoolNight => 'Okul gecesi düzenini doldur';
+
+  @override
+  String get balanceSchoolNightHint =>
+      'Pazardan perşembeye 20:30\'da, cuma ve cumartesi 22:00\'de biter. Saatleri sonra değiştirebilirsiniz';
+
+  @override
+  String get balanceHolidays => 'Tatiller';
+
+  @override
+  String get balanceHolidayAdd => 'Tatil ekle';
+
+  @override
+  String get balanceHolidayPick => 'Tatilin ilk ve son günü';
+
+  @override
+  String get balanceHolidayHint =>
+      'Tatil günlerinde cumartesinin süresi ve saatleri geçer. Tatilden önceki gün cuma, okuldan önceki son gün pazar gibi sayılır. Bütün hesaplara uygulanır';
+
+  @override
+  String balanceHolidayLong(int days) {
+    return 'Bir tatil en çok $days gün olabilir';
+  }
+
+  @override
+  String get balanceHolidayOverlap => 'Bu günler başka bir tatille çakışıyor';
+
+  @override
+  String get auditBalanceHolidays => 'Tatilleri değiştirme';
 }

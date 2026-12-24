@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -20,7 +21,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -29,7 +30,7 @@ func init() {
 // BalanceService, süre sayacı ve sınırlarıdır (balance.Engine).
 type BalanceService interface {
 	State() ([]balance.AccountState, error)
-	SaveLimit(ctx context.Context, sid, app string, minutes int, action string, off *balance.Days) error
+	SaveLimit(ctx context.Context, sid, app string, minutes int, action string, days balance.LimitDays) error
 	SaveHours(sid string, windows []balance.Window, action string) error
 	SetExempt(ctx context.Context, sid, app string, on bool) error
 	Remove(sid string, id int64) error
@@ -40,6 +41,8 @@ type BalanceService interface {
 	Share(key, sid string, on bool, account, password string) error
 	SetParent(key string, c balance.ParentChange) (reset bool, err error)
 	Parent() balance.ParentState
+	Holidays() []balance.Holiday
+	SetHolidays([]balance.Holiday) error
 	SetChildOnly(sid string, on bool) error
 	SetChild(sid string, on bool) error
 }
@@ -52,6 +55,12 @@ type ClockAlerts interface {
 	ParentAlert(what, account string)
 }
 
+// holiday, first ile last arasındaki tatildir (ikisi dahil, "2026-01-26").
+type holiday struct {
+	First string `json:"first"`
+	Last  string `json:"last"`
+}
+
 type balanceParams struct {
 	SID     string `json:"sid"`
 	ID      int64  `json:"id"`
@@ -61,11 +70,14 @@ type balanceParams struct {
 	Skip    *bool  `json:"skip"`
 	Request int64  `json:"request"`
 	// OffDays: sınırın uygulanmadığı günler; gelmezse değişmez.
-	OffDays *[]int       `json:"offDays"`
-	Windows []hourWindow `json:"windows"`
-	Exempt  *bool        `json:"exempt"`
-	Shared  *bool        `json:"shared"`
-	On      *bool        `json:"on"` // balance.childOnly
+	OffDays *[]int `json:"offDays"`
+	// DayMinutes: günlerin kendi süresi, pazartesiden; 0: minutes geçer. Gelmezse değişmez.
+	DayMinutes *[]int       `json:"dayMinutes"`
+	Holidays   *[]holiday   `json:"holidays"`
+	Windows    []hourWindow `json:"windows"`
+	Exempt     *bool        `json:"exempt"`
+	Shared     *bool        `json:"shared"`
+	On         *bool        `json:"on"` // balance.childOnly
 	// Account ve Password balance.share'in kanıtıdır.
 	Account  string `json:"account"`
 	Password string `json:"password"`
@@ -176,6 +188,17 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 	if s.d.Balance == nil || !strings.HasPrefix(msg.Method, "balance.") || decodeParams(msg.Params, &p) != nil {
 		return ""
 	}
+	if msg.Method == "balance.holidays" && p.Holidays != nil {
+		var out []string
+		for i, h := range *p.Holidays {
+			if i == 5 {
+				out = append(out, "…")
+				break
+			}
+			out = append(out, fmt.Sprintf("%.10s – %.10s", h.First, h.Last))
+		}
+		return strings.Join(out, ", ")
+	}
 	list, err := s.d.Balance.State()
 	if err != nil {
 		return ""
@@ -203,6 +226,9 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 			s := fmt.Sprintf("%s: %d dk, %s", who, p.Minutes, actionName(p.Action))
 			if p.OffDays != nil && len(*p.OffDays) > 0 {
 				s += fmt.Sprintf(", uygulanmayan gün %.20s", strings.Trim(strings.ReplaceAll(fmt.Sprint(*p.OffDays), " ", "-"), "[]"))
+			}
+			if p.DayMinutes != nil && slices.ContainsFunc(*p.DayMinutes, func(m int) bool { return m > 0 }) {
+				s += fmt.Sprintf(", günlere göre %.60s", strings.Trim(strings.ReplaceAll(fmt.Sprint(*p.DayMinutes), " ", "-"), "[]"))
 			}
 			return s
 		case "balance.share":
@@ -286,15 +312,21 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	case "balance.apps": // sınır konacak uygulamayı seçmek için; app.list ile aynı biçim
 		return s.helperCall(context.Background(), "app.list", struct{}{})
 	case "balance.save":
-		var off *balance.Days
+		var days balance.LimitDays
 		if p.OffDays != nil {
 			d, ok := balance.DaysOf(*p.OffDays)
 			if !ok {
 				return nil, newErr(protocol.CodeInvalidParams, "offDays 1-7 arası günler olmalı")
 			}
-			off = &d
+			days.Off = &d
 		}
-		if err = b.SaveLimit(context.Background(), p.SID, p.App, p.Minutes, p.Action, off); err == nil && s.d.Authz != nil {
+		if p.DayMinutes != nil {
+			if len(*p.DayMinutes) != 7 {
+				return nil, newErr(protocol.CodeInvalidParams, "dayMinutes 7 sayı olmalı")
+			}
+			days.Minutes = (*balance.DayMinutes)(*p.DayMinutes)
+		}
+		if err = b.SaveLimit(context.Background(), p.SID, p.App, p.Minutes, p.Action, days); err == nil && s.d.Authz != nil {
 			s.d.Authz.EndUnproven(by.ID)
 		}
 	case "balance.hours":
@@ -314,6 +346,15 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			return nil, newErr(protocol.CodeInvalidParams, "parola ya da hesap çok uzun")
 		}
 		err = b.Share(by.Key(), p.SID, *p.Shared, strings.TrimSpace(p.Account), p.Password)
+	case "balance.holidays":
+		if p.Holidays == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "holidays gerekli")
+		}
+		list := []balance.Holiday{}
+		for _, h := range *p.Holidays {
+			list = append(list, balance.Holiday(h))
+		}
+		err = b.SetHolidays(list)
 	case "balance.childOnly":
 		if p.On == nil {
 			return nil, newErr(protocol.CodeInvalidParams, "on gerekli")
@@ -353,7 +394,13 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		s.d.Log.Error("kullanım okunamadı", "err", err)
 		return nil, newErr(protocol.CodeInternal, "Kullanım okunamadı")
 	}
-	return balanceJSON(list, b.Parent()), nil
+	out := balanceJSON(list, b.Parent())
+	holidays := []holiday{}
+	for _, h := range b.Holidays() {
+		holidays = append(holidays, holiday(h))
+	}
+	out["holidays"] = holidays
+	return out, nil
 }
 
 // balanceErr sayacın hatalarını protokole eşler.
@@ -375,6 +422,10 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return newErr(protocol.CodeInvalidParams, "password 4-128 karakter olmalı")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.answer":
 		return newErr(protocol.CodeInvalidParams, "minutes 0, 15, 30 ya da 60 olmalı")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.holidays":
+		return newErr(protocol.CodeInvalidParams, "tatiller YYYY-AA-GG, en çok 120 gün olmalı ve çakışmamalı")
+	case errors.Is(err, balance.ErrTooMany) && method == "balance.holidays":
+		return newErr(protocol.CodeConflict, "En çok 20 tatil konabilir")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.hours":
 		return newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
 	case errors.Is(err, balance.ErrWeakApp):
@@ -439,7 +490,10 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 		rules := make([]map[string]any, 0, len(a.Rules))
 		for _, r := range a.Rules {
 			x := ruleJSON(r)
-			x["minutes"] = r.Minutes
+			x["minutes"], x["todayMinutes"] = r.Minutes, r.Today
+			if r.DayMinutes != (balance.DayMinutes{}) {
+				x["dayMinutes"] = r.DayMinutes
+			}
 			if len(r.App.Keys) > 0 {
 				x["app"] = map[string]any{"id": r.App.Keys[0], "name": r.App.Name}
 			}

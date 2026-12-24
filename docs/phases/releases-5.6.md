@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|
 | 5.6.1 | Ortak hesapta sınır, parola isteyen karartma, ebeveyn parolası | `feature/5.6.1-shared-account-limits` | 87 | 0070 | 👀 |
 | 5.6.2 | "Şimdi çocuk kullanıyor" | `feature/5.6.2-child-in-use-mode` | 88 | 0071 | 👀 |
-| 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | ⏳ |
+| 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | 👀 |
 | 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | ⏳ |
 | 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | ⏳ |
 | 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | ⏳ |
@@ -78,6 +78,22 @@ Testler: Go Linux paketleri ve Wine'da `agent`, `authz`, `shade`, `alerts` geçt
 - [ ] Telefonda hızlı ayarlara **Çocuk kullanıyor** düğmesini ekle ve aç; bilgisayar kapalıyken de dene
 - [ ] Çocuk kullanırken yeniden başlat: açık kalsın
 - [ ] Kararan ekranda **Ben kullanıyorum**: kapansın
+
+## 5.6.3 — Güne göre süre ve tatiller
+
+- [x] **1.** Sayaç: günlerin kendi süresi, tatil günlerinin hafta günü
+- [x] **2.** `balance.save` `dayMinutes`, `balance.holidays`
+- [x] **3.** Uygulamada üç gün düzeni, okul gecesi düğmesi, **Tatiller** bölümü
+- [x] **4.** Protokol, ADR-0072, kılavuz, sürüm, test
+
+### Sonuç
+Sayaç testleri tatilden önceki günü, tek günlük tatili ve gece yarısını aşan saatleri kapsar. Kalanlar 5.6.1'deki ortam testleriyle aynı.
+
+### Elle denenecekler
+- [ ] Bugüne 1 saat, yarına 2 saat koy; gece yarısından sonra yeni sürenin geldiğini gör
+- [ ] Okul gecesi düzenini doldur, saatleri değiştir, kaydet
+- [ ] Bugünü tatil yap: cumartesinin süresi görünsün; tatili kaldır
+- [ ] 5.5.0 ya da 5.6.1 telefonla sınırı değiştir: günlerin süresi kalsın
 
 ## Bulut ortamı
 

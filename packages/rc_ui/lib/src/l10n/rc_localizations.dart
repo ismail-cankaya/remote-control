@@ -8550,6 +8550,102 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ebeveyn kullanıyor'**
   String get auditBalanceChildOff;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün aynı'**
+  String get balanceDaysSame;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta içi ve hafta sonu'**
+  String get balanceDaysWeek;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Her güne ayrı'**
+  String get balanceDaysEach;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta içi'**
+  String get balanceDaysSchool;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta sonu'**
+  String get balanceDaysWeekend;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır yok'**
+  String get balanceDayFree;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir güne süre verin'**
+  String get balanceDaysNone;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Okul gecesi düzenini doldur'**
+  String get balanceSchoolNight;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Pazardan perşembeye 20:30\'da, cuma ve cumartesi 22:00\'de biter. Saatleri sonra değiştirebilirsiniz'**
+  String get balanceSchoolNightHint;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatiller'**
+  String get balanceHolidays;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil ekle'**
+  String get balanceHolidayAdd;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatilin ilk ve son günü'**
+  String get balanceHolidayPick;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil günlerinde cumartesinin süresi ve saatleri geçer. Tatilden önceki gün cuma, okuldan önceki son gün pazar gibi sayılır. Bütün hesaplara uygulanır'**
+  String get balanceHolidayHint;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir tatil en çok {days} gün olabilir'**
+  String balanceHolidayLong(int days);
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu günler başka bir tatille çakışıyor'**
+  String get balanceHolidayOverlap;
+
+  /// Günlere göre süre ve tatiller (5.6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatilleri değiştirme'**
+  String get auditBalanceHolidays;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

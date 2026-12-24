@@ -173,7 +173,7 @@ func TestRulePriority(t *testing.T) {
 				if c.limit == dayOff {
 					off = days(7)
 				}
-				must(r.SaveLimit(context.Background(), kid, "", m, ActionLock, &off))
+				must(r.SaveLimit(context.Background(), kid, "", m, ActionLock, LimitDays{Off: &off}))
 				skip(c.limit, false)
 			}
 			if c.app != none {
@@ -452,7 +452,7 @@ func TestSaveHoursAndDays(t *testing.T) {
 	}
 	limit := r.limit(60, ActionLock) // ayrı kuraldır
 	off := days(6, 7)
-	if err := r.SaveLimit(context.Background(), kid, "", 90, ActionLock, &off); err != nil {
+	if err := r.SaveLimit(context.Background(), kid, "", 90, ActionLock, LimitDays{Off: &off}); err != nil {
 		t.Fatal(err)
 	}
 	r.limit(120, ActionLock) // eski uygulama günleri bilmez: korunur

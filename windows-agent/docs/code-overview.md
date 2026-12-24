@@ -405,3 +405,4 @@
 | 2026-12-23 | 2.2.0 | Çalan medya: `media.*` (`helper/media.go` kapak ve denetim, `media_windows.go` Windows medya oturumları), `media.nowPlaying` yeteneği |
 | 2026-12-24 | 5.6.1 | `balance/parent.go`: ortak hesap, ebeveyn parolası (PBKDF2 özeti), kararan ekranın kilidi; `helper/shade_pad.go` parola kutusu; `balance.share`, `balance.password` (ADR-0070) |
 | 2026-12-24 | 5.6.2 | `balance/child.go`: ortak hesapta süre yalnız çocuk kullanırken işler; `authz.EndLocal` |
+| 2026-12-24 | 5.6.3 | `balance/holiday.go`: tatiller ve günün hangi hafta günü sayıldığı; `Rule.DayMinutes`, `LimitDays` |

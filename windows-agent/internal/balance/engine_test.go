@@ -199,6 +199,7 @@ func TestEvaluate(t *testing.T) {
 		{"bugün uygulanmıyor", "2027-01-10", 2 * time.Hour, Verdict{Skipped: true}},
 		{"dün uygulanmamıştı", "2027-01-09", 2 * time.Hour, Verdict{Over: true}},
 	} {
+		c.want.Today = 60
 		if got := Evaluate(Rule{Minutes: 60, Action: ActionLock, SkipDay: c.skip}, "2027-01-10", c.used); got != c.want {
 			t.Errorf("%s: %+v", c.name, got)
 		}

@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"time"
 
@@ -81,6 +82,12 @@ var schema = []string{
 	);`,
 	// Süre yalnız çocuk kullanırken işlesin (ChildMode, ADR-0071).
 	`ALTER TABLE balance_accounts ADD COLUMN child INTEGER NOT NULL DEFAULT 0;`,
+	// Günlerin kendi süresi (JSON, 7 sayı) ve tatiller (ADR-0072).
+	`ALTER TABLE balance_rules ADD COLUMN day_minutes TEXT NOT NULL DEFAULT '';
+	CREATE TABLE balance_holidays (
+		first TEXT PRIMARY KEY,
+		last TEXT NOT NULL
+	) WITHOUT ROWID;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -173,7 +180,7 @@ func (s store) load() (map[string]*account, error) {
 			return nil, err
 		}
 	}
-	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms, hours, until_ms, off_days FROM balance_rules ORDER BY id`)
+	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms, hours, until_ms, off_days, day_minutes FROM balance_rules ORDER BY id`)
 	if err != nil {
 		return nil, err
 	}
@@ -181,12 +188,17 @@ func (s store) load() (map[string]*account, error) {
 	for rules.Next() {
 		var sid string
 		var r Rule
-		var app, keys, hours string
+		var app, keys, hours, days string
 		var extra, until int64
-		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay, &r.ExtraDay, &extra, &hours, &until, &r.OffDays); err != nil {
+		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay, &r.ExtraDay, &extra, &hours, &until, &r.OffDays, &days); err != nil {
 			return nil, err
 		}
 		r.Extra = time.Duration(extra) * time.Millisecond
+		if days != "" {
+			if err := json.Unmarshal([]byte(days), &r.DayMinutes); err != nil {
+				return nil, fmt.Errorf("günlerin süresi okunamadı: %w", err)
+			}
+		}
 		if until > 0 {
 			r.ExtraUntil = time.UnixMilli(until)
 		}
@@ -343,13 +355,21 @@ func (s store) saveRule(a *account, r Rule) (int64, error) {
 		app = hoursKey
 	}
 	var id int64
-	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms, hours, until_ms, off_days)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day, extra_day = excluded.extra_day, extra_ms = excluded.extra_ms, hours = excluded.hours, until_ms = excluded.until_ms, off_days = excluded.off_days
-		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay, r.ExtraDay, r.Extra.Milliseconds(), encodeHours(r.Hours), untilMs(r), r.OffDays).Scan(&id); err != nil {
+	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms, hours, until_ms, off_days, day_minutes)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day, extra_day = excluded.extra_day, extra_ms = excluded.extra_ms, hours = excluded.hours, until_ms = excluded.until_ms, off_days = excluded.off_days, day_minutes = excluded.day_minutes
+		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay, r.ExtraDay, r.Extra.Milliseconds(), encodeHours(r.Hours), untilMs(r), r.OffDays, encodeDays(r.DayMinutes)).Scan(&id); err != nil {
 		return 0, err
 	}
 	return id, tx.Commit()
+}
+
+func encodeDays(d DayMinutes) string {
+	if d == (DayMinutes{}) {
+		return ""
+	}
+	b, _ := json.Marshal(d)
+	return string(b)
 }
 
 func untilMs(r Rule) int64 {

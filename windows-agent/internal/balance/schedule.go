@@ -49,7 +49,7 @@ func (d Days) List() []int {
 	return out
 }
 
-func (d Days) has(t time.Time) bool { return d&(1<<((int(t.Weekday())+6)%7)) != 0 }
+func (d Days) has(t time.Time) bool { return calendar(nil).has(d, t) }
 
 // Window, seçilen günlerde kullanımın serbest olduğu saatlerdir (gün içindeki dakika). To From'dan
 // büyük değilse ertesi güne geçer; başladığı günün saatidir.
@@ -69,13 +69,13 @@ func minuteOf(t time.Time) int { return t.Hour()*60 + t.Minute() }
 func (r Rule) open(t time.Time) bool {
 	m, before, chosen := minuteOf(t), t.AddDate(0, 0, -1), false
 	for _, w := range r.Hours {
-		today := w.Days.has(t)
+		today := r.cal.has(w.Days, t)
 		chosen = chosen || today
 		if w.From < w.To {
 			if today && m >= w.From && m < w.To {
 				return true
 			}
-		} else if today && m >= w.From || w.Days.has(before) && m < w.To {
+		} else if today && m >= w.From || r.cal.has(w.Days, before) && m < w.To {
 			return true
 		}
 	}
@@ -111,7 +111,7 @@ func EvaluateHours(r Rule, day string, now, extra time.Time) Verdict {
 	}
 	v.Remaining, v.Until = t.Sub(now), t
 	v.FreeDay = v.Remaining > earlyWarning && !slices.ContainsFunc(r.Hours, func(w Window) bool {
-		return w.Days.has(now) || w.To < w.From && w.Days.has(now.AddDate(0, 0, -1)) && minuteOf(now) < w.To
+		return r.cal.has(w.Days, now) || w.To < w.From && r.cal.has(w.Days, now.AddDate(0, 0, -1)) && minuteOf(now) < w.To
 	})
 	if v.Remaining >= horizon {
 		v.Endless, v.Until = true, time.Time{}
@@ -128,6 +128,7 @@ func EvaluateHours(r Rule, day string, now, extra time.Time) Verdict {
 
 // judge kuralı wall anında uygular. e.mu altında çağrılır.
 func (e *Engine) judge(a *account, r Rule, wall time.Time) Verdict {
+	r.cal = e.holidays
 	if !r.hours() {
 		return Evaluate(r, a.day, a.usedFor(r))
 	}
@@ -257,7 +258,7 @@ func openText(now, at time.Time) string {
 
 // SaveHours hesabın kullanım saatlerini koyar ya da değiştirir; bilgisayarın tamamınadır.
 func (e *Engine) SaveHours(sid string, windows []Window, action string) error {
-	return e.saveRule(sid, Rule{Hours: slices.Clone(windows), Action: action}, nil)
+	return e.saveRule(sid, Rule{Hours: slices.Clone(windows), Action: action}, LimitDays{})
 }
 
 // SetExempt uygulamayı sınıra sayılmayanlara ekler ya da çıkarır.

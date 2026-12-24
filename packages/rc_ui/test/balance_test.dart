@@ -549,6 +549,126 @@ void main() {
     );
   });
 
+  group('günlere göre süre (5.6.3)', () {
+    Future<void> choose(WidgetTester t, String label, String value) async {
+      await t.tap(
+        find.widgetWithText(DropdownButtonFormField<int>, label).last,
+      );
+      await settle(t);
+      await t.tap(find.text(value).last);
+      await settle(t);
+    }
+
+    testWidgets('hafta içi ve hafta sonu ayrı süre alır', (t) async {
+      final s = await open(t, balance: FakeBalance()..freeDays = const []);
+      await t.tap(find.text('Sınır koy').first);
+      await settle(t);
+      expect(find.text('Sınırın uygulanmadığı günler'), findsNothing);
+      await t.tap(find.text('Hafta içi ve hafta sonu'));
+      await settle(t);
+      await choose(t, 'Hafta içi', '1 sa');
+      await choose(t, 'Hafta sonu', 'Sınır yok');
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(
+        s.balance.calls.last,
+        'save:s-cocuk:60:lock:67:60,60,60,60,60,0,0',
+      );
+      // Yeniden açınca aynı seçim gelir; her güne ayrı da konabilir.
+      expect(find.textContaining('Hafta içi: 1 sa'), findsOneWidget);
+      await t.tap(find.text('Değiştir').first);
+      await settle(t);
+      expect(find.text('Hafta sonu'), findsWidgets);
+      await t.tap(find.text('Her güne ayrı'));
+      await settle(t);
+      await choose(t, 'Paz', '2 sa');
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(
+        s.balance.calls.last,
+        'save:s-cocuk:60:lock:6:60,60,60,60,60,0,120',
+      );
+    });
+
+    testWidgets('hiçbir güne süre verilmezse kaydedilmez', (t) async {
+      final s = await open(t, balance: FakeBalance()..freeDays = const []);
+      await t.tap(find.text('Sınır koy').first);
+      await settle(t);
+      await t.tap(find.text('Hafta içi ve hafta sonu'));
+      await settle(t);
+      await choose(t, 'Hafta içi', 'Sınır yok');
+      await choose(t, 'Hafta sonu', 'Sınır yok');
+      expect(find.text('En az bir güne süre verin'), findsOneWidget);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(s.balance.calls, isEmpty);
+    });
+
+    testWidgets('okul gecesi düzeni saatleri doldurur', (t) async {
+      final b = FakeBalance()
+        ..freeDays = const []
+        ..set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none));
+      final s = await open(t, balance: b);
+      await t.tap(
+        find
+            .descendant(
+              of: find.ancestor(
+                of: find.text('Kullanım saati yok'),
+                matching: find.byType(ActionRow),
+              ),
+              matching: find.text('Sınır koy'),
+            )
+            .first,
+      );
+      await settle(t);
+      await t.tap(find.text('Okul gecesi düzenini doldur'));
+      await settle(t);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(
+        s.balance.calls.last,
+        'hours:s-cocuk:12347 09:00-20:30,56 09:00-22:00:lock',
+      );
+    });
+
+    testWidgets('tatil eklenir ve kaldırılır', (t) async {
+      final today = DateTime.now();
+      final day = DateTime(today.year, today.month, today.day);
+      final b = FakeBalance()
+        ..freeDays = [BalanceHoliday(day, day)]
+        ..set('s-cocuk', rules: [rule()]);
+      final s = await open(t, balance: b);
+      await t.ensureVisible(find.text('Tatil ekle'));
+      await settle(t);
+      await t.tap(
+        find.descendant(
+          of: find.widgetWithText(ActionRow, 'Tatil ekle'),
+          matching: find.text('Seç'),
+        ),
+      );
+      await settle(t);
+      // Bugün zaten tatil: aynı gün ikinci kez eklenmez.
+      await t.tap(find.text('${day.day}').first);
+      await settle(t);
+      await t.tap(find.text('${day.day}').first);
+      await settle(t);
+      await t.tap(find.widgetWithText(TextButton, 'Kaydet').last);
+      await settle(t);
+      expect(find.textContaining('çakışıyor'), findsOneWidget);
+      expect(s.balance.calls, isEmpty);
+      final row = find.ancestor(
+        of: find.textContaining('${day.day} '),
+        matching: find.byType(ActionRow),
+      );
+      await t.tap(
+        find.descendant(of: row.first, matching: find.text('Kaldır')),
+      );
+      await settle(t);
+      expect(s.balance.calls.last, 'holidays:');
+      expect(s.balance.freeDays, isEmpty);
+    });
+  });
+
   group('ortak hesap (5.6.1)', () {
     FakeBalance only({BalanceParent? parent = const BalanceParent()}) =>
         FakeBalance()
