@@ -370,7 +370,7 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 ### Güvenlik ağı
 Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayrı bir eklentidir](https://github.com/ismail-cankaya/network-guard) ve yalnız denetlenecek cihaza kurulur; kurulu değilse uygulamada görünmez. Her cihaz kendi internetini denetler, yönetici telefon kapalıyken de kurallar çalışır.
 
-1. Denetlenecek cihazda uygulamanın **Ayarlar**'ında erişim sayfasından **Güvenlik ağı**'nı açıp **Kur**'a basın (5.7.4). Bilgisayarda önce geri yükleme noktası oluşturun. Dosya doğrulanmadan kurulmaz; güncellemeler de burada çıkar. Elle kurma ve kaldırma: [bilgisayar](https://github.com/ismail-cankaya/network-guard/blob/feature/0.8-in-app-install/docs/windows-setup.md), [telefon](https://github.com/ismail-cankaya/network-guard/blob/feature/0.8-in-app-install/docs/android-setup.md).
+1. Denetlenecek cihazda uygulamanın **Ayarlar**'ında erişim sayfasından **Güvenlik ağı**'nı açıp **Kur**'a basın (5.7.4). Bilgisayarda önce geri yükleme noktası oluşturun. Dosya doğrulanmadan kurulmaz; güncellemeler de burada çıkar. Elle kurma ve kaldırma: [bilgisayar](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/windows-setup.md), [telefon](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/android-setup.md).
 2. Aynı sayfada **yönetici** olacak cihazı seçin.
    - Bilgisayarda ebeveyn parolası varsa o, yoksa bir Windows yöneticisinin parolası sorulur.
    - Telefonda önce ebeveyn parolası belirlenir ve VPN izni verilir. İnternet trafiği bir yere gönderilmez; Android site adlarını denetlemeye yalnız bu izinle olanak verir.
@@ -387,6 +387,7 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
 - Kuralları yalnız yönetici ve yedeği görür ve değiştirir. Görevi **Yönetici** satırından başka bir eşli cihaza verebilirsiniz. Yönetici telefon kaybolursa yedek görevi devralır ya da cihazın başında parolayla yenisi seçilir.
 - Eklenti durursa internet açık kalır. Haber almak için sayfadaki öneriyle bildirimi açın.
 - **Telefonda** aynı anda tek VPN çalışır: başka bir VPN (ör. Tailscale) açılırsa Güvenlik ağı durur, o kapanınca sürer. Elle yazılmış bir **Özel DNS** kuralları aşar; sayfada uyarı çıkar.
+- **Kur** ya da **Güncelle** indiremiyorsa ve kip **Siteler kapalı** ya da **Yalnız izinliler** ise önce kısa bir süreli izin verin.
 - **Telefondaki parolayı unutursanız** eklentiyi kaldırıp yeniden kurun; kurallar silinir, yöneticiye haber gider.
 
 ### Denetim günlüğü
