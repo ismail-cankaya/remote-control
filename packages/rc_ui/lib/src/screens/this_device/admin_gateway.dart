@@ -53,6 +53,11 @@ abstract class MessageGateway {
   MessageApi chat(String clientId);
 }
 
+/// Yalnız Windows servisi: kabul edilen görüşmeye katılma (ADR-0067).
+abstract class SupportGateway {
+  SupportPcApi get support;
+}
+
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
 abstract class AutomationGateway {
   /// null: servis desteklemiyor.

@@ -343,6 +343,17 @@ class FakeTray implements DesktopTray {
     return c;
   }
 
+  final calls_ = StreamController<void>.broadcast();
+  String? call;
+  @override
+  Stream<void> get callRequests => calls_.stream;
+  @override
+  Future<String?> takeCall() async {
+    final c = call;
+    call = null;
+    return c;
+  }
+
   final hidden_ = StreamController<void>.broadcast();
   @override
   Stream<void> get hidden => hidden_.stream;
@@ -507,6 +518,124 @@ class FakeChatStore {
     if (notify) events.add((client, ChatReceived(m)));
     return m;
   }
+}
+
+/// Görüşmenin iki ucu için sahte servis. Olayları test yollar.
+class FakeSupport implements SupportAdminApi, SupportPcApi {
+  FakeSupport({this.elevation});
+
+  /// Verilirse istek Yönetici Modu ister.
+  final FakeElevation? elevation;
+  final calls = <String>[];
+  final events_ = StreamController<SupportEvent>.broadcast();
+  Object? error;
+  SupportJoined? joined;
+
+  @override
+  Stream<SupportEvent> get events => events_.stream;
+
+  Future<void> _log(String s) async => calls.add(s);
+  @override
+  Future<String> request(Set<SupportMedium> media) async {
+    if (elevation?.active == false) throw adminRequired;
+    if (error case final e?) throw e;
+    calls.add('request ${media.map((m) => m.name).join(',')}');
+    return 'g1';
+  }
+
+  @override
+  Future<SupportJoined> join(String ticket) async {
+    calls.add('join $ticket');
+    return joined ??
+        (throw const RcRemoteException('unavailable', '', {
+          'reason': 'no_call',
+        }));
+  }
+
+  @override
+  Future<void> answer(String id, String sdp) => _log('answer $sdp');
+  @override
+  Future<void> offer(String id, String sdp) => _log('offer $sdp');
+  @override
+  Future<void> connected(String id) => _log('connected');
+  @override
+  Future<void> close(String id, SupportMedium m) => _log('close ${m.name}');
+  @override
+  Future<void> end(String id, {SupportEnd? reason}) =>
+      _log(reason == null ? 'end' : 'end ${reason.wire}');
+  @override
+  Future<void> left(String id) => _log('left');
+}
+
+/// Ses eşinin sahtesi; [mic] mikrofonun açık olduğudur.
+class FakeSupportPeer implements SupportPeer {
+  FakeSupportPeer([this.log]);
+
+  /// Kapanışın servis çağrılarına göre sırası için.
+  final List<String>? log;
+  var mic = false;
+  var micOpened = 0;
+  var closed = false;
+  Object? error;
+
+  /// Verilirse mikrofonun açılması bunu bekler.
+  Completer<void>? gate;
+  String? accepted;
+  final state_ = StreamController<PeerState>.broadcast();
+  SupportMedium? _mine;
+
+  Future<void> _open(SupportMedium m, Set<SupportMedium> media) async {
+    if (!media.contains(m)) return;
+    _mine = m;
+    await gate?.future;
+    if (error != null) throw SupportMediaException(m, error!);
+    micOpened++;
+    mic = true;
+  }
+
+  @override
+  Future<String> offer(Set<SupportMedium> media) async {
+    await _open(SupportMedium.pcMic, media);
+    return 'teklif';
+  }
+
+  @override
+  Future<void> accept(String sdp) async => accepted = sdp;
+  @override
+  Future<String> answer(String sdp, Set<SupportMedium> media) async {
+    await _open(SupportMedium.adminMic, media);
+    return 'cevap';
+  }
+
+  @override
+  Future<void> keepOnly(Set<SupportMedium> media) async {
+    if (_mine != null && !media.contains(_mine)) mic = false;
+  }
+
+  @override
+  Stream<PeerState> get state => state_.stream;
+  @override
+  Future<void> close() async {
+    await gate?.future;
+    mic = false;
+    closed = true;
+    log?.add('peer closed');
+  }
+}
+
+class FakeSupportHost implements SupportHost {
+  var allowed = true;
+  final calls = <String>[];
+  final ends = StreamController<void>.broadcast();
+  @override
+  Future<bool> microphone() async => allowed;
+  @override
+  Future<void> start({required String name, required bool mic}) async =>
+      calls.add('start $name ${mic ? 'mic' : 'sound'}');
+  @override
+  Future<void> stop() async => calls.add('stop');
+  @override
+  Stream<void> get endRequests => ends.stream;
 }
 
 class FakeMessages implements MessageApi {
@@ -705,6 +834,8 @@ class FakeAgentSession implements AgentSession {
   late final FakeDeviceAdmin admin = FakeDeviceAdmin(elevation);
   @override
   FakeMessages messages = FakeMessages(FakeChatStore(), 'client-1');
+  @override
+  late FakeSupport support = FakeSupport(elevation: elevation);
 
   FakeAgentSession({
     Capabilities? capabilities,
@@ -1885,8 +2016,13 @@ Widget app(
   BtInputDevice? btInput,
   BluetoothTunnel? tunnel,
   LocalFileOpener? fileOpener,
+  SupportPeer Function()? supportPeer,
+  SupportHost? supportHost,
 }) => ProviderScope(
   overrides: [
+    if (supportPeer != null)
+      supportPeerFactoryProvider.overrideWithValue(supportPeer),
+    if (supportHost != null) supportHostProvider.overrideWithValue(supportHost),
     if (fileOpener != null)
       localFileOpenerProvider.overrideWithValue(fileOpener),
     initialAppPrefsProvider.overrideWithValue(prefs),

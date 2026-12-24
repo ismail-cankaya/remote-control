@@ -20,7 +20,9 @@ constexpr UINT kOpenMessage = WM_APP + 2;  // ikinci kez açıldı
 constexpr UINT kQuitMessage = WM_APP + 3;  // --quit
 // WM_COPYDATA türü: --chat ile açılan ikinci uygulamanın istediği konuşma.
 constexpr ULONG_PTR kChatData = 0x52434348;
-constexpr DWORD kMaxChatBytes = 512;
+// WM_COPYDATA türü: --call ile açılan ikinci uygulamanın taşıdığı görüşme bileti.
+constexpr ULONG_PTR kCallData = 0x5243434C;
+constexpr DWORD kMaxRequestBytes = 512;
 constexpr UINT kIconId = 1;
 constexpr UINT_PTR kRetryTimer = 1;
 constexpr UINT kRetryMs = 2000;
@@ -206,15 +208,17 @@ LRESULT Tray::Handle(HWND window, UINT message, WPARAM wparam,
       return 0;
     case WM_COPYDATA: {
       const auto* data = reinterpret_cast<const COPYDATASTRUCT*>(lparam);
-      if (data == nullptr || data->dwData != kChatData ||
+      if (data == nullptr ||
+          (data->dwData != kChatData && data->dwData != kCallData) ||
           data->lpData == nullptr || data->cbData == 0 ||
-          data->cbData > kMaxChatBytes) {
+          data->cbData > kMaxRequestBytes) {
         return FALSE;
       }
-      const std::string client(static_cast<const char*>(data->lpData),
-                               data->cbData);
+      const std::string value(static_cast<const char*>(data->lpData),
+                              data->cbData);
       if (events_.open) events_.open();
-      if (events_.chat) events_.chat(client);
+      const auto& on = data->dwData == kCallData ? events_.call : events_.chat;
+      if (on) on(value);
       return TRUE;
     }
     case kQuitMessage:
@@ -233,7 +237,9 @@ LRESULT Tray::Handle(HWND window, UINT message, WPARAM wparam,
   return ::DefWindowProcW(window, message, wparam, lparam);
 }
 
-bool ClaimSingleInstance(bool quit, const std::string& chat) {
+bool ClaimSingleInstance(bool quit, const std::string& chat,
+                         const std::string& call) {
+  const std::string& request = call.empty() ? chat : call;
   // Tutamaç süreç bitene kadar açık kalır.
   const HANDLE mutex = ::CreateMutexW(nullptr, FALSE, kMutexName);
   // Öteki uygulama açılıyor ya da kapanıyor olabilir: penceresi görünene veya kilidi bırakana
@@ -250,9 +256,10 @@ bool ClaimSingleInstance(bool quit, const std::string& chat) {
       DWORD pid = 0;
       ::GetWindowThreadProcessId(other, &pid);
       ::AllowSetForegroundWindow(pid);
-      if (!quit && !chat.empty() && chat.size() <= kMaxChatBytes) {
-        COPYDATASTRUCT data{kChatData, static_cast<DWORD>(chat.size()),
-                            const_cast<char*>(chat.data())};
+      if (!quit && !request.empty() && request.size() <= kMaxRequestBytes) {
+        COPYDATASTRUCT data{call.empty() ? kChatData : kCallData,
+                            static_cast<DWORD>(request.size()),
+                            const_cast<char*>(request.data())};
         DWORD_PTR taken = FALSE;
         if (::SendMessageTimeoutW(other, WM_COPYDATA, 0,
                                   reinterpret_cast<LPARAM>(&data),

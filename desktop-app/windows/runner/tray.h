@@ -16,6 +16,7 @@ class Tray {
     std::function<void()> quit;  // Çıkış
     std::function<void(const std::string& tag)> clicked;  // uyarıya tıklandı
     std::function<void(const std::string& client)> chat;  // ikinci açılış --chat ile geldi
+    std::function<void(const std::string& ticket)> call;  // ikinci açılış --call ile geldi
   };
 
   Tray() = default;
@@ -59,9 +60,10 @@ class Tray {
 };
 
 // Açılışta bir kez çağrılır. true: tek uygulama bu; false: başka biri çalışıyordu, ona iletildi
-// (penceresini göster, `chat` doluysa o konuşmayı aç ya da `quit` ise kapan). `quit` için çalışan
+// (penceresini göster, `chat` doluysa o konuşmayı, `call` doluysa görüşmeyi aç ya da `quit` ise kapan). `quit` için çalışan
 // yoksa da false.
-bool ClaimSingleInstance(bool quit, const std::string& chat = "");
+bool ClaimSingleInstance(bool quit, const std::string& chat = "",
+                         const std::string& call = "");
 
 // En çok max UTF-16 birimi; bir karakteri (vekil çift) ortadan bölmez, kesilirse … ile biter.
 std::wstring CutText(const std::wstring& text, size_t max);

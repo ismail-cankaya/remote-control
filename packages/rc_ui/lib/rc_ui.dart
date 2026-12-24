@@ -48,6 +48,11 @@ export 'src/screens/audit/audit_page.dart';
 export 'src/screens/messages/chat_view.dart';
 export 'src/screens/messages/conversations_page.dart';
 export 'src/state/chat.dart';
+export 'src/support/call_page.dart';
+export 'src/support/pc_call_page.dart';
+export 'src/support/support_call.dart';
+export 'src/support/support_peer.dart'
+    show SupportPeer, SupportMediaException, supportPeerFactoryProvider;
 export 'src/screens/bluetooth_input_page.dart';
 export 'src/screens/device/gamepad_page.dart';
 export 'src/screens/device/app_actions.dart';

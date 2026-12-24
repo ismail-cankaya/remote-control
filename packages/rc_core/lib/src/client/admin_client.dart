@@ -8,6 +8,7 @@ import 'elevation.dart';
 import 'message.dart';
 import 'errors.dart';
 import 'screen_models.dart';
+import 'support.dart';
 
 /// `admin.pairing.start` yanıtı.
 class PairingOffer {
@@ -89,6 +90,9 @@ class AdminClient {
       MessageClient.conversations(_ch.request);
   MessageClient chat(String clientId) =>
       MessageClient(_ch.request, _ch.events, clientId: clientId);
+
+  /// Kabul edilen görüşmeye katılma (ADR-0067).
+  late final SupportPcApi support = SupportClient(_ch.request, _ch.events);
 
   /// Yönetici Modu (ADR-0063); yetki bu bağlantıyla biter.
   late final ElevationClient elevation = ElevationClient(

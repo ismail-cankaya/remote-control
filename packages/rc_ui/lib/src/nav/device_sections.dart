@@ -13,6 +13,7 @@ enum DeviceSection {
   presentation,
   files,
   messages,
+  call,
   photoBackup,
   gamepad,
   notifications,
@@ -104,6 +105,13 @@ final deviceSections = <SectionDef>[
     icon: Icons.chat_outlined,
     label: (l) => l.sectionMessages,
     caps: const [Cap.messageChat],
+    platforms: const {'windows'},
+  ),
+  SectionDef(
+    id: DeviceSection.call,
+    icon: Icons.call_outlined,
+    label: (l) => l.sectionCall,
+    caps: const [Cap.supportCall],
     platforms: const {'windows'},
   ),
   SectionDef(

@@ -1,6 +1,7 @@
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../support/call_text.dart';
 
 String auditResultText(RcLocalizations l10n, AuditResult r) => switch (r) {
   AuditResult.allowed => l10n.auditAllowed,
@@ -36,6 +37,10 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'fs.delete' => l10n.auditDelete,
   'screen.start' => l10n.auditScreen,
   'message.send' => l10n.auditMessage,
+  'support.request' => l10n.auditCallRequest,
+  'support.accept' => l10n.auditCallAccept,
+  'support.close' => l10n.auditCallClose,
+  'support.end' => l10n.auditCallEnd,
   'gamepad.start' => l10n.auditPad,
   'clipboard.image' => l10n.auditClipRead,
   'clipboard.setImage' => l10n.auditClipWrite,
@@ -45,6 +50,10 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
 String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
     switch (e.detail) {
       null => null,
+      final d when e.action == 'support.end' => callEndText(
+        l10n,
+        SupportEnd.parse(d),
+      ),
       'admin_required' => l10n.auditWhyAdmin,
       'bad_password' => l10n.auditWhyPassword,
       'locked_out' => l10n.auditWhyLocked,
@@ -58,6 +67,9 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       'disconnected' => l10n.auditWhyDisconnected,
       'revoked' => l10n.auditWhyRevoked,
       'user_changed' => l10n.auditWhyUserChanged,
+      final d
+          when e.action == 'support.accept' || e.action == 'support.close' =>
+        d.split(',').map((s) => mediumName(l10n, s)).join(', '),
       final d when e.action == 'admin.settings.set' =>
         d.split(',').map((s) => _settingName(l10n, s)).join(', '),
       final d => d,

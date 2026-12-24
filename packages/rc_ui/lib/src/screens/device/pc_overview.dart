@@ -98,12 +98,18 @@ class PcOverview extends ConsumerWidget {
               caps: c,
             ),
             DeviceSection.files => _FilesBox(deviceId: deviceId),
-            DeviceSection.notifications || DeviceSection.messages => RcBox(
+            DeviceSection.notifications ||
+            DeviceSection.call ||
+            DeviceSection.messages => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),
-              subtitle: s.def.id == DeviceSection.messages
-                  ? RcLocalizations.of(context).overviewMessages
-                  : RcLocalizations.of(context).overviewNotifications,
+              subtitle: switch (s.def.id) {
+                DeviceSection.messages => RcLocalizations.of(
+                  context,
+                ).overviewMessages,
+                DeviceSection.call => RcLocalizations.of(context).overviewCall,
+                _ => RcLocalizations.of(context).overviewNotifications,
+              },
               trailing: s.def.id == DeviceSection.messages
                   ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
                   : null,

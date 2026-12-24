@@ -63,6 +63,7 @@ class PhoneOverview extends ConsumerWidget {
       DeviceSection.presentation => l10n.overviewPresentation,
       DeviceSection.files => l10n.overviewFiles,
       DeviceSection.messages => l10n.overviewMessages,
+      DeviceSection.call => l10n.overviewCall,
       DeviceSection.photoBackup => l10n.overviewPhotoBackup,
       DeviceSection.keys => l10n.overviewKeys,
       DeviceSection.gamepad => l10n.overviewGamepad,
