@@ -4539,4 +4539,119 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceAnswer => 'Ek süre isteği yanıtlandı';
+
+  @override
+  String get balanceNow => 'Şu an geçerli';
+
+  @override
+  String get balanceNowNone => 'Sınır uygulanmıyor';
+
+  @override
+  String balanceNowExempt(String name) {
+    return '$name sınıra sayılmıyor';
+  }
+
+  @override
+  String get balanceNowDayOff => 'Bugün sınır uygulanmıyor';
+
+  @override
+  String get balanceNowSkipped => 'Sınır bugünlük durduruldu';
+
+  @override
+  String balanceNowLimit(String state) {
+    return 'Günlük sınır: $state';
+  }
+
+  @override
+  String balanceNowAppLimit(String name, String state) {
+    return '$name sınırı: $state';
+  }
+
+  @override
+  String balanceHoursClosed(String time) {
+    return 'Kullanım saati dışında, başlangıç $time';
+  }
+
+  @override
+  String balanceHoursOpen(String time) {
+    return 'Kullanım saati bitişi $time';
+  }
+
+  @override
+  String get balanceNotCounted => 'Sınıra sayılmıyor';
+
+  @override
+  String get balanceOffDays => 'Sınırın uygulanmadığı günler';
+
+  @override
+  String balanceOffDaysValue(String days) {
+    return '$days uygulanmaz';
+  }
+
+  @override
+  String get balanceHoursTitle => 'Kullanım saatleri';
+
+  @override
+  String get balanceNoHours => 'Kullanım saati yok';
+
+  @override
+  String get balanceHoursHint =>
+      'Bilgisayar yalnız seçtiğiniz saatlerde kullanılır';
+
+  @override
+  String balanceHoursDialog(String name) {
+    return '$name: kullanım saatleri';
+  }
+
+  @override
+  String get balanceHoursNote =>
+      'Seçilen günlerde bilgisayar yalnız bu saatlerde kullanılır. Seçilmeyen gün serbesttir. Günlük sınır bu saatlerin içinde de geçerlidir.';
+
+  @override
+  String get balanceHoursActionLabel => 'Saat dolunca';
+
+  @override
+  String get balanceHoursRemove => 'Saatleri kaldır';
+
+  @override
+  String balanceHoursRemoveConfirm(String name) {
+    return '$name için kullanım saatleri kaldırılsın mı?';
+  }
+
+  @override
+  String get balanceFrom => 'Başlangıç';
+
+  @override
+  String get balanceTo => 'Bitiş';
+
+  @override
+  String get balanceOvernight => 'Bitiş ertesi gündür.';
+
+  @override
+  String get balanceWindowSame => 'Başlangıç ve bitiş aynı olamaz.';
+
+  @override
+  String get balanceWindowNoDay => 'En az bir gün seçin.';
+
+  @override
+  String get balanceWindowAdd => 'Saat aralığı ekle';
+
+  @override
+  String get balanceWindowRemove => 'Saat aralığını sil';
+
+  @override
+  String get balanceExemptAdd => 'Sınıra sayılmayan uygulama';
+
+  @override
+  String get balanceExemptHint =>
+      'Bu uygulama öndeyken süre sayılmaz, sınır uygulanmaz';
+
+  @override
+  String get balanceExemptRemove => 'Çıkar';
+
+  @override
+  String get auditBalanceHours => 'Kullanım saatleri değiştirildi';
+
+  @override
+  String get auditBalanceExempt => 'Sınıra sayılmayan uygulama değiştirildi';
 }

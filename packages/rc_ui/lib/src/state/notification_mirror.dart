@@ -390,7 +390,7 @@ class NotificationMirror extends Notifier<void> {
     ref.listen(balanceProvider(null), (_, now) {
       final line = balanceTrayLine(now.value);
       final rule = balanceTrayRule(now.value);
-      final canAsk = rule != null && !rule.skipped && !rule.asking;
+      final canAsk = rule != null && balanceCanAsk(rule);
       if (line != _status || canAsk != _canAsk) {
         _status = line;
         _canAsk = canAsk;

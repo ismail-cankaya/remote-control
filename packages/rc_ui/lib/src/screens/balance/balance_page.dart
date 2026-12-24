@@ -13,6 +13,8 @@ import '../../state/apps_providers.dart';
 import '../../state/balance.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/settings_group.dart';
+import '../../widgets/weekdays.dart';
+import '../settings/automation_settings.dart' show automationDays;
 import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../panel/processes_tab.dart' show foldForSearch;
@@ -76,8 +78,7 @@ class BalanceView extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
           child: Text(l10n.balanceHint),
         ),
-        if (deviceId case final id?
-            when accounts.any((a) => a.rules.isNotEmpty))
+        if (deviceId case final id? when accounts.any((a) => a.limited))
           _AskAlertOffer(id),
         for (final a in accounts)
           _AccountGroup(
@@ -86,7 +87,7 @@ class BalanceView extends ConsumerWidget {
             account: a,
             admins: [
               for (final x in accounts)
-                if (x.admin && x.sid != a.sid && x.rules.isEmpty) x.shortName,
+                if (x.admin && x.sid != a.sid && !x.limited) x.shortName,
             ],
           ),
       ],
@@ -175,12 +176,41 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
       ),
     );
     if (picked == null || !mounted) return;
+    await _apply(picked, rule, app);
+  }
+
+  Future<void> _editHours() async {
+    final a = widget.account;
+    final picked = await showDialog<_LimitChoice>(
+      context: context,
+      builder: (_) => _HoursDialog(
+        account: a,
+        admins: widget.admins,
+        canAsk: a.hours != null && _canAsk(a.hours!),
+      ),
+    );
+    if (picked != null && mounted) await _apply(picked, a.hours, null);
+  }
+
+  Future<void> _apply(
+    _LimitChoice picked,
+    BalanceRule? rule,
+    BalanceApp? app,
+  ) async {
+    final a = widget.account;
     switch (picked) {
-      case _SaveLimit(:final minutes, :final action):
+      case _SaveLimit(:final minutes, :final action, :final offDays):
         await _change(
-          (api) =>
-              api.save(a.sid, app: app?.id, minutes: minutes, action: action),
+          (api) => api.save(
+            a.sid,
+            app: app?.id,
+            minutes: minutes,
+            action: action,
+            offDays: offDays,
+          ),
         );
+      case _SaveHours(:final windows, :final action):
+        await _change((api) => api.hours(a.sid, windows, action));
       case _AskMore():
         await _ask(rule!);
       case _SkipLimit(:final on):
@@ -240,25 +270,27 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
 
   /// Bu bilgisayarın ekrandaki hesabı bu sınır için ek süre isteyebilir.
   bool _canAsk(BalanceRule r) =>
-      widget.deviceId == null &&
-      widget.account.current &&
-      !r.skipped &&
-      !r.asking;
+      widget.deviceId == null && widget.account.current && balanceCanAsk(r);
 
-  Future<void> _pick() async {
+  Future<void> _pick(Future<void> Function(BalanceApp app) then) async {
     final n = ref.read(balanceProvider(widget.deviceId).notifier);
     final app = await showDialog<BalanceApp>(
       context: context,
       builder: (_) => _AppPicker(load: n.apps),
     );
-    if (app != null && mounted) await _edit(app);
+    if (app != null && mounted) await then(app);
   }
+
+  Future<void> _exempt(BalanceApp app, bool on) =>
+      _change((api) => api.exempt(widget.account.sid, app.id, on));
 
   Future<void> _remove(BalanceRule r) async {
     final l10n = RcLocalizations.of(context);
     final ok = await confirmDialog(
       context,
-      title: r.app == null
+      title: r.isHours
+          ? l10n.balanceHoursRemoveConfirm(widget.account.shortName)
+          : r.app == null
           ? l10n.balanceRemoveConfirm(widget.account.shortName)
           : l10n.balanceAppRemoveConfirm(widget.account.shortName, r.app!.name),
       confirmLabel: l10n.balanceRemove,
@@ -277,11 +309,17 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     final computer = SettingsGroup(
       title: a.shortName,
       children: [
-        for (final r in a.rules)
+        if (a.now case final now?
+            when a.limited || now.reason == BalanceReason.exempt)
+          SettingRow(
+            title: l10n.balanceNow,
+            subtitle: balanceNowText(l10n, now, a.day),
+          ),
+        for (final r in a.allRules)
           if (r.asking)
             ActionRow(
               title: _askTitle(l10n, r),
-              subtitle: balanceRuleState(l10n, r),
+              subtitle: balanceRuleState(l10n, r, a.day),
               label: l10n.balanceAnswer,
               onPressed: when(() => _answer(r)),
             ),
@@ -295,8 +333,12 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             title: l10n.balanceLimitValue(
               balanceTime(l10n, Duration(minutes: r.minutes)),
             ),
-            subtitle:
-                '${balanceRuleState(l10n, r)} · ${balanceActionText(l10n, r.action)}',
+            subtitle: [
+              balanceRuleState(l10n, r),
+              balanceActionText(l10n, r.action),
+              if (r.offDays.isNotEmpty)
+                l10n.balanceOffDaysValue(automationDays(l10n, r.offDays)),
+            ].join(' · '),
             label: l10n.balanceChange,
             onPressed: when(_edit),
           ),
@@ -306,13 +348,6 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
               subtitle: l10n.balanceAskMoreHint,
               label: l10n.balanceAskShort,
               onPressed: when(() => _ask(r)),
-            ),
-          if (a.clockBehind)
-            ActionRow(
-              title: l10n.balanceClockBehind,
-              subtitle: l10n.balanceClockBehindHint(a.day),
-              label: l10n.balanceAlign,
-              onPressed: when(() => _change((api) => api.align(a.sid))),
             ),
           SwitchRow(
             title: l10n.balanceSkipToday,
@@ -338,11 +373,39 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 : null,
             onPressed: when(_edit),
           ),
+        if (a.hours case final r?)
+          ActionRow(
+            title: l10n.balanceHoursTitle,
+            subtitle: [
+              for (final w in r.windows) balanceWindowText(l10n, w),
+              '${balanceRuleState(l10n, r, a.day)} · ${balanceActionText(l10n, r.action)}',
+            ].join('\n'),
+            label: l10n.balanceChange,
+            onPressed: when(_editHours),
+          )
+        else if (a.now != null)
+          ActionRow(
+            title: l10n.balanceNoHours,
+            subtitle: l10n.balanceHoursHint,
+            label: l10n.balanceAdd,
+            disabledReason: widget.admins.isEmpty
+                ? l10n.balanceNoOtherAdmin
+                : null,
+            onPressed: when(_editHours),
+          ),
+        if (a.clockBehind && a.limited)
+          ActionRow(
+            title: l10n.balanceClockBehind,
+            subtitle: l10n.balanceClockBehindHint(a.day),
+            label: l10n.balanceAlign,
+            onPressed: when(() => _change((api) => api.align(a.sid))),
+          ),
       ],
     );
     final apps = a.apps;
     // Kullanılmamış ve kuralsız hesapta uygulama kutusu yer kaplamaz.
-    if (apps == null || (apps.isEmpty && a.rules.isEmpty && !a.current)) {
+    if (apps == null ||
+        (apps.isEmpty && !a.limited && a.exempt.isEmpty && !a.current)) {
       return computer;
     }
     final ruled = {for (final r in a.appRules) r.app!.id};
@@ -367,6 +430,8 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                   ),
                   balanceRuleState(l10n, r),
                   balanceActionText(l10n, r.action),
+                  if (r.offDays.isNotEmpty)
+                    l10n.balanceOffDaysValue(automationDays(l10n, r.offDays)),
                 ].join(' · '),
                 value: balanceTime(l10n, _usedOf(apps, r)),
                 onTap: when(() => _edit(r.app)),
@@ -391,8 +456,22 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
               disabledReason: widget.admins.isEmpty
                   ? l10n.balanceNoOtherAdmin
                   : null,
-              onPressed: when(_pick),
+              onPressed: when(() => _pick(_edit)),
             ),
+            for (final x in a.exempt)
+              ActionRow(
+                title: x.name,
+                subtitle: l10n.balanceNotCounted,
+                label: l10n.balanceExemptRemove,
+                onPressed: when(() => _exempt(x, false)),
+              ),
+            if (a.now != null)
+              ActionRow(
+                title: l10n.balanceExemptAdd,
+                subtitle: l10n.balanceExemptHint,
+                label: l10n.balancePick,
+                onPressed: when(() => _pick((x) => _exempt(x, true))),
+              ),
           ],
         ),
       ],
@@ -515,8 +594,17 @@ sealed class _LimitChoice {
   const _LimitChoice();
 }
 
+class _SaveHours extends _LimitChoice {
+  const _SaveHours(this.windows, this.action);
+  final List<BalanceWindow> windows;
+  final BalanceAction action;
+}
+
 class _SaveLimit extends _LimitChoice {
-  const _SaveLimit(this.minutes, this.action);
+  const _SaveLimit(this.minutes, this.action, this.offDays);
+
+  /// null: bilgisayar uygulanmayan günleri bilmiyor (5.4 öncesi).
+  final List<int>? offDays;
   final int minutes;
   final BalanceAction action;
 }
@@ -558,6 +646,7 @@ class _LimitDialog extends StatefulWidget {
 class _LimitDialogState extends State<_LimitDialog> {
   late int _minutes = widget.rule?.minutes ?? (widget.app == null ? 120 : 60);
   late BalanceAction _action = widget.rule?.action ?? BalanceAction.lock;
+  late Set<int> _off = {...?widget.rule?.offDays};
 
   @override
   Widget build(BuildContext context) {
@@ -636,33 +725,20 @@ class _LimitDialogState extends State<_LimitDialog> {
             Text(hint),
             const SizedBox(height: 12),
           ],
-          if (widget.app != null && widget.rule != null) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (widget.canAsk)
-                  SoftButton(
-                    label: l10n.balanceAskMore,
-                    onPressed: () =>
-                        Navigator.of(context).pop(const _AskMore()),
-                  ),
-                SoftButton(
-                  label: widget.rule!.skipped
-                      ? l10n.balanceApplyAgain
-                      : l10n.balanceSkipToday,
-                  onPressed: () =>
-                      Navigator.of(context)
-                          .pop(_SkipLimit(!widget.rule!.skipped)),
-                ),
-                SoftButton(
-                  label: l10n.balanceRemoveTitle,
-                  danger: true,
-                  onPressed: () =>
-                      Navigator.of(context).pop(const _RemoveLimit()),
-                ),
-              ],
+          if (widget.account.now != null) ...[
+            Text(
+              l10n.balanceOffDays,
+              style: Theme.of(context).textTheme.labelLarge,
             ),
+            const SizedBox(height: 8),
+            WeekdayChips(
+              days: _off,
+              onChanged: (v) => setState(() => _off = v),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (widget.app != null && widget.rule != null) ...[
+            _RuleButtons(rule: widget.rule!, canAsk: widget.canAsk),
             const SizedBox(height: 16),
           ],
           if (widget.account.admin) ...[
@@ -678,8 +754,212 @@ class _LimitDialogState extends State<_LimitDialog> {
           child: Text(l10n.cancel),
         ),
         FilledButton(
-          onPressed: () =>
-              Navigator.of(context).pop(_SaveLimit(_minutes, _action)),
+          onPressed: () => Navigator.of(context).pop(
+            _SaveLimit(
+              _minutes,
+              _action,
+              widget.account.now == null ? null : (_off.toList()..sort()),
+            ),
+          ),
+          child: Text(l10n.balanceSave),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kuralın ek süre, durdurma ve kaldırma düğmeleri; iletişim kutusunu seçimle kapatır.
+class _RuleButtons extends StatelessWidget {
+  const _RuleButtons({required this.rule, required this.canAsk});
+  final BalanceRule rule;
+  final bool canAsk;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    void pick(_LimitChoice c) => Navigator.of(context).pop(c);
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (canAsk)
+          SoftButton(
+            label: l10n.balanceAskMore,
+            onPressed: () => pick(const _AskMore()),
+          ),
+        SoftButton(
+          label: rule.skipped ? l10n.balanceApplyAgain : l10n.balanceSkipToday,
+          onPressed: () => pick(_SkipLimit(!rule.skipped)),
+        ),
+        SoftButton(
+          label: rule.isHours
+              ? l10n.balanceHoursRemove
+              : l10n.balanceRemoveTitle,
+          danger: true,
+          onPressed: () => pick(const _RemoveLimit()),
+        ),
+      ],
+    );
+  }
+}
+
+/// Düzenlenen bir kullanım saati.
+class _Window {
+  _Window(this.days, this.from, this.to);
+  Set<int> days;
+  TimeOfDay from, to;
+
+  static TimeOfDay _parse(String s) {
+    final p = s.split(':').map(int.tryParse).toList();
+    return TimeOfDay(
+      hour: p.firstOrNull ?? 0,
+      minute: p.length > 1 ? p[1] ?? 0 : 0,
+    );
+  }
+
+  factory _Window.of(BalanceWindow w) =>
+      _Window({...w.days}, _parse(w.from), _parse(w.to));
+
+  bool get valid => days.isNotEmpty && from != to;
+  bool get overnight => to.hour * 60 + to.minute < from.hour * 60 + from.minute;
+  BalanceWindow get value => BalanceWindow(
+    days: days.toList()..sort(),
+    from: clockText(from),
+    to: clockText(to),
+  );
+}
+
+/// Bilgisayarın kullanım saatleri ve saat dolunca yapılacak eylem.
+class _HoursDialog extends StatefulWidget {
+  const _HoursDialog({
+    required this.account,
+    required this.admins,
+    required this.canAsk,
+  });
+  final BalanceAccount account;
+  final List<String> admins;
+  final bool canAsk;
+
+  @override
+  State<_HoursDialog> createState() => _HoursDialogState();
+}
+
+class _HoursDialogState extends State<_HoursDialog> {
+  static const _max = 20;
+  late final List<_Window> _windows = [
+    for (final w in widget.account.hours?.windows ?? const <BalanceWindow>[])
+      _Window.of(w),
+    if (widget.account.hours == null) _fresh(),
+  ];
+  late BalanceAction _action =
+      widget.account.hours?.action ?? BalanceAction.lock;
+
+  static _Window _fresh() => _Window(
+    {1, 2, 3, 4, 5, 6, 7},
+    const TimeOfDay(hour: 9, minute: 0),
+    const TimeOfDay(hour: 21, minute: 0),
+  );
+
+  Widget _clock(String label, TimeOfDay value, ValueChanged<TimeOfDay> set) =>
+      OutlinedButton(
+        onPressed: () async {
+          final t = await pickClock(context, value);
+          if (t != null && mounted) setState(() => set(t));
+        },
+        child: Text('$label ${clockText(value)}'),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.balanceHoursDialog(widget.account.shortName)),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.balanceHoursNote),
+            const SizedBox(height: 16),
+            for (final w in _windows) ...[
+              WeekdayChips(
+                days: w.days,
+                onChanged: (v) => setState(() => w.days = v),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _clock(l10n.balanceFrom, w.from, (t) => w.from = t),
+                  _clock(l10n.balanceTo, w.to, (t) => w.to = t),
+                  if (_windows.length > 1)
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: l10n.balanceWindowRemove,
+                      onPressed: () => setState(() => _windows.remove(w)),
+                    ),
+                ],
+              ),
+              if (!w.valid || w.overnight)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    w.days.isEmpty
+                        ? l10n.balanceWindowNoDay
+                        : w.valid
+                        ? l10n.balanceOvernight
+                        : l10n.balanceWindowSame,
+                  ),
+                ),
+              const Divider(height: 24),
+            ],
+            if (_windows.length < _max)
+              SoftButton(
+                label: l10n.balanceWindowAdd,
+                onPressed: () => setState(() => _windows.add(_fresh())),
+              ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.balanceHoursActionLabel,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(height: 8),
+            RcChoice<BalanceAction>(
+              options: {
+                for (final a in BalanceAction.values)
+                  a: balanceActionText(l10n, a),
+              },
+              value: _action,
+              onChanged: (a) => setState(() => _action = a),
+            ),
+            const SizedBox(height: 16),
+            if (widget.account.hours case final r?) ...[
+              _RuleButtons(rule: r, canAsk: widget.canAsk),
+              const SizedBox(height: 16),
+            ],
+            if (widget.account.admin) ...[
+              Text(l10n.balanceAdminWarning),
+              const SizedBox(height: 12),
+            ],
+            Text(l10n.balanceElevationNote(widget.admins.join(', '))),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _windows.every((w) => w.valid)
+              ? () => Navigator.of(
+                  context,
+                ).pop(_SaveHours([for (final w in _windows) w.value], _action))
+              : null,
           child: Text(l10n.balanceSave),
         ),
       ],

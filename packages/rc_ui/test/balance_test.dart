@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/widgets/weekdays.dart';
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -365,6 +366,186 @@ void main() {
     await t.tap(find.text('Reddet'));
     await settle(t);
     expect(s.balance.calls.last, 'answer:s-cocuk:1:9:0');
+  });
+
+  test('geçerli kuralın metni', () {
+    String f(BalanceNow n) => balanceNowText(l10n, n, '2026-01-05');
+    final open = DateTime(2026, 1, 5, 21), next = DateTime(2026, 1, 7, 9, 5);
+    expect(
+      f(BalanceNow(reason: BalanceReason.hours, until: open)),
+      'Kullanım saati bitişi 21:00',
+    );
+    expect(
+      f(BalanceNow(reason: BalanceReason.hours, over: true, until: next)),
+      'Kullanım saati dışında, başlangıç Çar 09:05',
+    );
+    const left = Duration(minutes: 5);
+    expect(
+      f(const BalanceNow(reason: BalanceReason.limit, remaining: left)),
+      'Günlük sınır: 5 dk kaldı',
+    );
+    expect(
+      f(const BalanceNow(reason: BalanceReason.limit, app: 'Oyun', over: true)),
+      'Oyun sınırı: Süre doldu',
+    );
+    expect(
+      f(const BalanceNow(reason: BalanceReason.exempt, app: 'Word')),
+      'Word sınıra sayılmıyor',
+    );
+    expect(
+      f(const BalanceNow(reason: BalanceReason.dayOff)),
+      'Bugün sınır uygulanmıyor',
+    );
+    expect(
+      f(const BalanceNow(reason: BalanceReason.skipped)),
+      'Sınır bugünlük durduruldu',
+    );
+    expect(
+      f(const BalanceNow(reason: BalanceReason.none)),
+      'Sınır uygulanmıyor',
+    );
+  });
+
+  testWidgets('kullanım saati eklenir, değişir, durdurulur, kalkar', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    expect(find.text('Kullanım saati yok'), findsNothing, reason: '5.4 öncesi');
+    s.balance.set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none));
+    await settle(t);
+    expect(find.text('Şu an geçerli'), findsNothing, reason: 'sınır yok');
+    Finder button(String row) => find.descendant(
+      of: find.ancestor(of: find.text(row), matching: find.byType(ActionRow)),
+      matching: find.byType(SoftButton),
+    );
+    await t.tap(button('Kullanım saati yok'));
+    await settle(t);
+    await t.tap(find.text('Paz'));
+    await t.pump();
+    await t.tap(find.text('Saat aralığı ekle'));
+    await settle(t);
+    expect(find.byType(WeekdayChips), findsNWidgets(2));
+    // Günsüz aralık kaydedilmez.
+    for (final d in ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']) {
+      await t.tap(find.text(d).last);
+      await t.pump();
+    }
+    await t.tap(find.text('Paz').last);
+    await settle(t);
+    expect(find.text('En az bir gün seçin.'), findsOneWidget);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls, isEmpty);
+    await t.tap(find.text('Paz').last);
+    await settle(t);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(
+      s.balance.calls.last,
+      'hours:s-cocuk:123456 09:00-21:00,7 09:00-21:00:lock',
+    );
+    expect(find.textContaining('Kullanım saati bitişi 21:00'), findsOneWidget);
+
+    await t.tap(button('Kullanım saatleri'));
+    await settle(t);
+    await t.tap(find.text('Bugün uygulama'));
+    await settle(t);
+    expect(s.balance.calls.last, 'skip:s-cocuk:50:true');
+    await t.tap(button('Kullanım saatleri'));
+    await settle(t);
+    await t.tap(find.text('Saatleri kaldır'));
+    await settle(t);
+    await t.tap(find.text('Kaldır').last);
+    await settle(t);
+    expect(s.balance.calls.last, 'remove:s-cocuk:50');
+    expect(find.text('Kullanım saati yok'), findsOneWidget);
+  });
+
+  testWidgets('uygulanmayan günler ve geçerli kural satırı', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    s.balance.set(
+      's-cocuk',
+      rules: [rule()],
+      now: const BalanceNow(
+        reason: BalanceReason.limit,
+        rule: 1,
+        remaining: Duration(minutes: 40),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Günlük sınır: 40 dk kaldı'), findsOneWidget);
+    await t.tap(find.text('Değiştir'));
+    await settle(t);
+    await t.tap(find.text('Cmt'));
+    await t.pump();
+    await t.tap(find.text('Paz'));
+    await settle(t);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls.last, 'save:s-cocuk:120:lock:67');
+    expect(find.textContaining('Cmt, Paz uygulanmaz'), findsOneWidget);
+  });
+
+  testWidgets('sınıra sayılmayan uygulama eklenir ve çıkarılır', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    s.balance
+      ..listed = [
+        const AppList([
+          AppInfo(id: 'start:word', name: 'Word', source: AppSource.start),
+        ], ready: true),
+      ]
+      ..set(
+        's-cocuk',
+        apps: const [],
+        now: const BalanceNow(reason: BalanceReason.none),
+      );
+    await settle(t);
+    await t.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Sınıra sayılmayan uygulama'),
+          matching: find.byType(ActionRow),
+        ),
+        matching: find.byType(SoftButton),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Word'));
+    await settle(t);
+    expect(s.balance.calls.last, 'exempt:s-cocuk:start:word:true');
+    await t.tap(find.text('Çıkar'));
+    await settle(t);
+    expect(s.balance.calls.last, 'exempt:s-cocuk:start:word:false');
+  });
+
+  test('tepsi satırı uygulanan kuralı izler', () {
+    final hours = BalanceRule(
+      id: 50,
+      minutes: 0,
+      action: BalanceAction.lock,
+      windows: const [
+        BalanceWindow(days: [1], from: '09:00', to: '21:00'),
+      ],
+      over: true,
+      until: DateTime(2026, 1, 6, 9),
+    );
+    String? line(BalanceNow? now) => balanceTrayLine([
+      BalanceAccount(
+        sid: 's',
+        name: 'x',
+        current: true,
+        day: '2026-01-05',
+        rules: [rule()],
+        hours: hours,
+        now: now,
+      ),
+    ]);
+    expect(line(null), 'Kalan süre: 40 dk');
+    expect(
+      line(const BalanceNow(reason: BalanceReason.hours, rule: 50)),
+      'Kullanım saati dışında, başlangıç Sal 09:00',
+    );
   });
 
   testWidgets('sayaç kullanılamıyorsa bölüm bunu yazar', (t) async {

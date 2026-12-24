@@ -72,6 +72,22 @@ FakeBalance _sampleBalance() => FakeBalance()
       ),
       BalanceApp(id: 'not', name: 'Not Defteri', used: Duration(seconds: 20)),
     ],
+    hours: () => BalanceRule(
+      id: 3,
+      minutes: 0,
+      action: BalanceAction.dim,
+      windows: const [
+        BalanceWindow(days: [1, 2, 3, 4, 5], from: '16:00', to: '21:00'),
+        BalanceWindow(days: [6, 7], from: '10:00', to: '00:30'),
+      ],
+      until: DateTime(2026, 1, 5, 21),
+    ),
+    exempt: const [BalanceApp(id: 'word', name: 'Microsoft Word')],
+    now: const BalanceNow(
+      reason: BalanceReason.limit,
+      rule: 1,
+      remaining: Duration(minutes: 40),
+    ),
   );
 
 /// Üç eşleşmiş cihaz: açık PC (`pc`), ağda olmayan PC (`salon`), telefon (`tel`).

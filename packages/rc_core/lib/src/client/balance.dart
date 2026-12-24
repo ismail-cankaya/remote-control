@@ -30,6 +30,11 @@ class BalanceRule {
     this.app,
     this.extra = Duration.zero,
     this.request,
+    this.off = false,
+    this.offDays = const [],
+    this.exempt = false,
+    this.windows = const [],
+    this.until,
   });
   final int id;
 
@@ -37,6 +42,20 @@ class BalanceRule {
   final BalanceApp? app;
   final int minutes;
   final BalanceAction action;
+
+  /// Doluysa kural günlük sınır değil, kullanım saatleridir (5.4); [minutes] 0'dır.
+  final List<BalanceWindow> windows;
+  bool get isHours => windows.isNotEmpty;
+
+  /// Kullanım saatinin bitişi, [over] ise yeniden başlaması; bilgisayarın saatiyle. null: yok.
+  final DateTime? until;
+
+  /// Sınırın uygulanmadığı günler (1 pazartesi); [off]: bugün onlardan biri.
+  final List<int> offDays;
+  final bool off;
+
+  /// Uygulama sınıra sayılmıyor; sınırı da uygulanmaz.
+  final bool exempt;
 
   /// "Bugün uygulama" dendi; yarın kendiliğinden döner.
   final bool skipped;
@@ -52,7 +71,11 @@ class BalanceRule {
 
   static BalanceRule? fromJson(Object? json) {
     if (json is! Map) return null;
-    final id = json['id'], minutes = json['minutes'];
+    final windows = [
+      if (json['windows'] case final List<Object?> list)
+        for (final w in list) ?BalanceWindow.fromJson(w),
+    ];
+    final id = json['id'], minutes = windows.isEmpty ? json['minutes'] : 0;
     if (id is! int || minutes is! int) return null;
     return BalanceRule(
       id: id,
@@ -64,6 +87,89 @@ class BalanceRule {
       app: BalanceApp.fromJson(json['app']),
       extra: _seconds(json['extraSeconds']),
       request: BalanceRequest.fromJson(json['request']),
+      off: json['off'] == true,
+      offDays: _days(json['offDays']),
+      exempt: json['exempt'] == true,
+      windows: windows,
+      until: _date(json['until']),
+    );
+  }
+}
+
+List<int> _days(Object? v) => [
+  if (v is List)
+    for (final d in v)
+      if (d is int && d >= 1 && d <= 7) d,
+];
+
+DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v) : null;
+
+/// Seçilen günlerde kullanımın serbest olduğu saatler. [to] [from]'dan küçükse ertesi gündür.
+class BalanceWindow {
+  const BalanceWindow({
+    required this.days,
+    required this.from,
+    required this.to,
+  });
+  final List<int> days;
+
+  /// "09:00".
+  final String from, to;
+
+  static BalanceWindow? fromJson(Object? json) => switch (json) {
+    {'from': final String from, 'to': final String to} => BalanceWindow(
+      days: _days(json['days']),
+      from: from,
+      to: to,
+    ),
+    _ => null,
+  };
+  Map<String, Object?> toJson() => {'days': days, 'from': from, 'to': to};
+}
+
+enum BalanceReason {
+  none,
+
+  /// Öndeki uygulama sınıra sayılmıyor.
+  exempt,
+  dayOff,
+  skipped,
+  hours,
+  limit,
+}
+
+/// Bilgisayarda şu an geçerli olan kural (5.4); uygulanan da odur.
+class BalanceNow {
+  const BalanceNow({
+    required this.reason,
+    this.rule,
+    this.app,
+    this.over = false,
+    this.remaining = Duration.zero,
+    this.until,
+  });
+  final BalanceReason reason;
+  final int? rule;
+
+  /// İstisna ya da uygulama sınırı ise uygulamanın adı.
+  final String? app;
+  final bool over;
+  final Duration remaining;
+  final DateTime? until;
+
+  static BalanceNow? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final reason = BalanceReason.values
+        .where((r) => r.name == json['reason'])
+        .firstOrNull;
+    if (reason == null) return null;
+    return BalanceNow(
+      reason: reason,
+      rule: json['rule'] is int ? json['rule'] as int : null,
+      app: json['app'] is String ? json['app'] as String : null,
+      over: json['over'] == true,
+      remaining: _seconds(json['remainingSeconds']),
+      until: _date(json['until']),
     );
   }
 }
@@ -129,6 +235,9 @@ class BalanceAccount {
     this.zone,
     this.clockBehind = false,
     this.apps,
+    this.hours,
+    this.exempt = const [],
+    this.now,
   });
   final String sid;
 
@@ -144,6 +253,18 @@ class BalanceAccount {
 
   /// Bugün önde duran uygulamalar, çoktan aza; null: 5.1 öncesi bilgisayar.
   final List<BalanceApp>? apps;
+
+  /// Bilgisayarın kullanım saatleri; null: yok.
+  final BalanceRule? hours;
+
+  /// Sınıra sayılmayan uygulamalar.
+  final List<BalanceApp> exempt;
+
+  /// null: 5.4 öncesi bilgisayar; kullanım saati ve istisna yoktur.
+  final BalanceNow? now;
+
+  Iterable<BalanceRule> get allRules => [?hours, ...rules];
+  bool get limited => rules.isNotEmpty || hours != null;
 
   /// Günün hangi saat diliminde döndüğü; yalnız sınırı olan hesapta.
   final String? zone;
@@ -179,6 +300,12 @@ class BalanceAccount {
               apps: a['apps'] is List
                   ? [for (final x in a['apps'] as List) ?BalanceApp.fromJson(x)]
                   : null,
+              hours: BalanceRule.fromJson(a['hours']),
+              exempt: [
+                if (a['exempt'] case final List<Object?> list)
+                  for (final x in list) ?BalanceApp.fromJson(x),
+              ],
+              now: BalanceNow.fromJson(a['now']),
             ),
     ];
   }
@@ -192,13 +319,24 @@ abstract interface class BalanceApi {
   /// Sınır konabilecek yüklü uygulamalar.
   Future<AppList> apps();
 
-  /// [app] null: bilgisayarın tamamı.
+  /// [app] null: bilgisayarın tamamı. [offDays] sınırın uygulanmadığı günler; null: değişmez.
   Future<List<BalanceAccount>> save(
     String sid, {
     String? app,
     required int minutes,
     required BalanceAction action,
+    List<int>? offDays,
   });
+
+  /// Bilgisayarın kullanım saatlerini koyar ya da değiştirir; [remove] ile kalkar.
+  Future<List<BalanceAccount>> hours(
+    String sid,
+    List<BalanceWindow> windows,
+    BalanceAction action,
+  );
+
+  /// Uygulamayı sınıra sayılmayanlara ekler ya da çıkarır.
+  Future<List<BalanceAccount>> exempt(String sid, String app, bool on);
   Future<List<BalanceAccount>> remove(String sid, int id);
 
   /// Kuralı bugünlük durdurur ya da yeniden başlatır.
@@ -250,12 +388,27 @@ class BalanceClient implements BalanceApi {
     String? app,
     required int minutes,
     required BalanceAction action,
+    List<int>? offDays,
   }) => _call('balance.save', {
     'sid': sid,
     'app': ?app,
     'minutes': minutes,
     'action': action.name,
+    'offDays': ?offDays,
   });
+  @override
+  Future<List<BalanceAccount>> hours(
+    String sid,
+    List<BalanceWindow> windows,
+    BalanceAction action,
+  ) => _call('balance.hours', {
+    'sid': sid,
+    'windows': [for (final w in windows) w.toJson()],
+    'action': action.name,
+  });
+  @override
+  Future<List<BalanceAccount>> exempt(String sid, String app, bool on) =>
+      _call('balance.exempt', {'sid': sid, 'app': app, 'exempt': on});
   @override
   Future<List<BalanceAccount>> remove(String sid, int id) =>
       _call('balance.remove', {'sid': sid, 'id': id});

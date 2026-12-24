@@ -599,6 +599,36 @@ void agentTests(AgentKind kind) {
       // Kendi parolasıyla açılmış yerel yetki düşer; artık yönetici hesabı gerekir.
       expect((await admin.elevation.status()).active, isFalse);
       expect((await admin.elevation.status()).accountRequired, isTrue);
+      // Kullanım saati, istisna ve geçerli kural.
+      final windowed = (await balance.hours(child.sid, const [
+        BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '00:00', to: '12:00'),
+        BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '12:00', to: '00:00'),
+      ], BalanceAction.lock)).singleWhere((a) => a.sid == child.sid);
+      expect(windowed.hours!.windows, hasLength(2));
+      expect(windowed.hours!.until, isNull, reason: 'bütün gün serbest');
+      expect(windowed.limit!.id, rule.id);
+      expect(windowed.now!.rule, rule.id);
+      final free = (await balance.exempt(
+        child.sid,
+        'start:ders',
+        true,
+      )).singleWhere((a) => a.sid == child.sid);
+      expect(free.exempt.single.id, 'start:ders');
+      await balance.exempt(child.sid, 'start:ders', false);
+      await balance.remove(child.sid, windowed.hours!.id);
+      final off = (await balance.save(
+        child.sid,
+        minutes: 60,
+        action: BalanceAction.warn,
+        offDays: [1, 2, 3, 4, 5, 6, 7],
+      )).singleWhere((a) => a.sid == child.sid);
+      expect((off.limit!.off, off.now!.reason), (true, BalanceReason.dayOff));
+      await balance.save(
+        child.sid,
+        minutes: 60,
+        action: BalanceAction.warn,
+        offDays: [],
+      );
       // Ek süre: bilgisayardan yetkisiz istenir, telefondan verilir; ikinci yanıt eklemez.
       await admin.balance.ask(rule.id);
       final asked = (await balance.get())
