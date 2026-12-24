@@ -72,6 +72,9 @@ type Options struct {
 	FakeElevation bool
 	// GamepadFake, oyun kolunu sürücüsüz sahtesiyle açar (yalnız rc-testagent).
 	GamepadFake bool
+	// SupportFake, görüşmeyi her isteği onaylayan sahte masaüstüyle açar; bilet buraya verilir
+	// (yalnız rc-testagent).
+	SupportFake func(ticket string)
 
 	// DisableFS, dosya erişimini (fs.* ve /files) kapatır; yetenekler "unsupported".
 	DisableFS bool
@@ -328,6 +331,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		screens = sm
 		deps.Screen = sm
 		defer sm.StopAll()
+	}
+	if opt.SupportFake != nil {
+		calls = support.NewFakeManager(opt.SupportFake, server.SupportRecord(az), log)
+		deps.Support = calls
+		defer calls.Stop()
 	}
 	if opt.GamepadFake {
 		gm := gamepad.NewFakeManager(log)
