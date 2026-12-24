@@ -13,6 +13,7 @@ import (
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/fsops"
 	"remotecontrol/windows-agent/internal/identity"
+	"remotecontrol/windows-agent/internal/messaging"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
@@ -78,6 +79,9 @@ type ControlDeps struct {
 	// Authz, Yönetici Modu'dur (ADR-0063); nil → yönetici isteyen hiçbir iş yapılmaz.
 	Authz *authz.Manager
 
+	// Messages, mesaj deposudur (ADR-0066); nil → message.chat "unsupported".
+	Messages *messaging.Store
+
 	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
 	Gamepad GamepadService
 }
@@ -91,6 +95,8 @@ type ControlServer struct {
 	clip      clipState
 	// localElevation, yerel kanaldaki yetki değişimini iletir (NewAdminServer bağlar).
 	localElevation func(id string, data map[string]any)
+	// localEvent, olayı yerel kanaldaki uygulamalara iletir (NewAdminServer bağlar).
+	localEvent func(event string, data any)
 	// manage, admin.* isteğini uzaktan çalıştırır (NewAdminServer bağlar).
 	manage func(msg protocol.Message, clientID string) (any, *rpcError)
 	// transfers, sıkı modda kesilebilecek süren HTTP istekleridir.

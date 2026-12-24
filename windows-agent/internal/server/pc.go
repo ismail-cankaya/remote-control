@@ -86,6 +86,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"message.chat": avail(s.d.Messages != nil),
 			"alerts.watch": avail(s.d.Alerts != nil),
 			"screen.view":  avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
@@ -251,6 +252,9 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	}
 	if strings.HasPrefix(msg.Method, "admin.") {
 		return c.manage(msg)
+	}
+	if strings.HasPrefix(msg.Method, "message.") {
+		return c.s.message(c.ctx, c.ClientID(), c.subject(), msg)
 	}
 	switch msg.Method {
 	case "audit.list", "audit.verify":

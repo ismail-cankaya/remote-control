@@ -81,6 +81,11 @@ func NewAdminServer(d AdminDeps) *AdminServer {
 	a := &AdminServer{d: d, conns: map[*localConn]struct{}{}, dirty: map[string]bool{}, kick: make(chan struct{}, 1)}
 	d.Control.localElevation = a.elevationChanged
 	d.Control.manage = a.run
+	d.Control.localEvent = func(event string, data any) {
+		for _, c := range a.targets() {
+			go c.sendEvent(event, data)
+		}
+	}
 	return a
 }
 
@@ -203,6 +208,9 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		if strings.HasPrefix(msg.Method, "elevation.") {
 			return elevation(ctx, m, c.subject, msg.Method, msg.Params)
 		}
+		if strings.HasPrefix(msg.Method, "message.") {
+			return a.d.Control.message(ctx, "", c.subject, msg)
+		}
 		return a.run(msg, "")
 	case authz.Admin:
 		return guard(ctx, m, c.subject, msg, func() (any, *rpcError) { return a.run(msg, "") })
@@ -263,6 +271,7 @@ func (a *AdminServer) run(msg protocol.Message, remote string) (any, *rpcError) 
 		if p.ClientID != remote { // kendini kaldıran kumandanın bağlantısı yanıttan sonra kapanır
 			a.d.Control.CloseClient(p.ClientID)
 		}
+		a.d.Control.forgetMessages(p.ClientID)
 		a.changed(eventDevices)
 		a.d.Log.Info("cihaz eşleştirmesi iptal edildi", "clientId", p.ClientID)
 		return map[string]any{}, nil
