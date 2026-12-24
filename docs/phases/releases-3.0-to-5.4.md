@@ -4,7 +4,7 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.4.0 (`release/5`)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.5.0 (`release/5`)
 - **Sıradaki:** kod işi kalmadı. Cihaz denemeleri (her sürümün "Elle denenecekler" listesi), sonra kullanıcının onayıyla `test` ve `main`
 
 ## Çalışma kuralları
@@ -389,3 +389,18 @@ Kullanıcının bildirdiği: ekran paylaşımı çalışmıyor; Yönetici Modu a
 - [ ] Yönetici Modu açıkken **Yönetici olarak bağlan** seçili değilken ve seçiliyken yayın
 - [ ] PC izni açıkken göstergenin onaydan sonra kapanması
 - [ ] Bilgisayar kilitliyken ve ekranı kapalıyken yayın
+
+## 5.5.0 — Yönetici Modu ve denetim günlüğünün yeri
+
+Kullanıcının isteği: ikisi cihazlar bölümünde sürekli durmasın, uygun bir yere taşınsın.
+
+- [x] **1.** İkisi tek "Yönetici Modu" kutusunda: eşleşmiş bilgisayar için **Ayarlar → Cihazlar → bilgisayar**, bilgisayarın kendisi için **Ayarlar → Bu PC'ye erişim**. Telefon ve PC uygulamasında aynı kutu
+- [x] **2.** Cihaz sayfasında satır yok; mod açıkken üstte kalkan simgesi, sıkı modda kapalıyken kilit simgesi
+- [x] **3.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 239 (1 atlandı), birlikte çalışma 20, `rc_ui` 825, masaüstü 29, mobil 37 geçti. Kotlin kodu değişmedi, testleri çalıştırılmadı. Cihazda denenmedi.
+
+### Elle denenecekler
+- [ ] Telefonda dar ekranda ve büyük yazıyla üst simgeler
+- [ ] Kalkan simgesinden ayarlara gidip geri dönmek

@@ -4661,4 +4661,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenStartWithIndicator => 'Göstergeyle başlat';
+
+  @override
+  String get adminModeIsOn => 'Yönetici Modu açık';
 }

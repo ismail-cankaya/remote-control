@@ -271,7 +271,8 @@ Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar kendi başına açam
 ### Yönetici Modu
 Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişim** ayarları, eşleşme ekleme ve kaldırma, otomasyonlar ve canlı ekranda yönetici pencereleri. Ses, dosya, uygulama ve güç işlemleri istemez.
 
-- **Açma:** cihazın **Genel bakış** sayfasında **Yönetici Modu**, bilgisayarın kendi uygulamasında **Ayarlar → Bu PC'ye erişim**. Korunan bir işleme basınca parola penceresi kendiliğinden açılır.
+- **Açma:** korunan bir işleme basınca parola penceresi kendiliğinden açılır. Önceden açmak için **Ayarlar → Cihazlar → bilgisayar → Yönetici Modu** (cihaz sayfasının sağ üstündeki ayar simgesi de oraya götürür), bilgisayarın kendi uygulamasında **Ayarlar → Bu PC'ye erişim → Yönetici Modu** (5.5.0).
+- **Açık olduğunu görme:** cihaz sayfasının üstünde yalnız açıkken bir kalkan simgesi görünür; dokununca kalan süreye ve kapatma anahtarına gider. Sıkı modda, kapalıyken aynı yerde parolayı açan kilit simgesi durur.
 - **Parola:** bilgisayarda oturumu açık kullanıcının Windows parolası. Saklanmaz. 5 yanlıştan sonra o cihaz 5 dakika kilitlenir.
 - **Süre sınırı varsa** bir Windows yönetici hesabının adı da sorulur ([Dijital denge](#dijital-denge)).
 - **Süre:** 10 dakika işlem yapmazsanız kapanır. **Yönetici Modu süresi** ile 5 – 60 dakika seçilir. Süre canlı ekranda dolarsa yayın sürer, yönetici pencereleri kapanır.
@@ -351,7 +352,7 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 ### Denetim günlüğü
 Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
 
-- **Açma:** Yönetici Modu açıkken cihazın **Genel bakış** sayfasında **Denetim günlüğü**. Bilgisayarda **Ayarlar → Bu PC'ye erişim**.
+- **Açma:** Yönetici Modu anahtarının hemen altında: **Ayarlar → Cihazlar → bilgisayar**, bilgisayarın kendi uygulamasında **Ayarlar → Bu PC'ye erişim** (5.5.0). Yönetici Modu kapalıysa parola sorulur.
 - **Süzme:** cihaz, sonuç ve tarih.
 - **Doğrulama:** sayfa açılınca günlük baştan sona denetlenir. Değiştirilen ya da silinen kayıt en üstte yazılır. Telefon son kaydın özetini saklar; günlük bilgisayarda silinip yeniden oluşturulursa bunu da gösterir.
 - Kayıtlar 180 gün saklanır. Süresi dolanların silinmesi uyarı vermez.

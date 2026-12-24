@@ -3258,5 +3258,7 @@
   "screenAdminConnectOff": "Bilgisayarda izin kapalı: \"ekran izleniyor\" yazısı Yönetici Modu açıkken de görünür. İzin bilgisayarda verilir: Ayarlar → Bu PC'ye erişim.",
   "@screenAdminConnectOff": {"description": "Yönetici olarak bağlan seçilemiyor: PC'de izin kapalı"},
   "screenStartWithIndicator": "Göstergeyle başlat",
-  "@screenStartWithIndicator": {"description": "indicator_not_allowed sonrası normal yayın"}
+  "@screenStartWithIndicator": {"description": "indicator_not_allowed sonrası normal yayın"},
+  "adminModeIsOn": "Yönetici Modu açık",
+  "@adminModeIsOn": {"description": "Cihaz sayfası: Yönetici Modu açıkken görünen simge"}
 }

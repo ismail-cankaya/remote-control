@@ -4,14 +4,13 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/balance.dart';
-import '../../state/elevation.dart';
 import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
-import '../audit/audit_page.dart';
 import '../balance/balance_page.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
+import 'admin_group.dart';
 import 'automation_settings.dart';
 import 'controllers_settings.dart';
 import 'pad_driver_settings.dart';
@@ -36,7 +35,7 @@ class AccessSettings extends ConsumerWidget {
           if (gateway.hasError)
             const ServiceError()
           else if (gateway.hasValue) ...[
-            const _AdminMode(),
+            const AdminModeGroup(deviceId: null),
             const _Balance(),
             const PairedControllers(),
             const AutomationSettings(),
@@ -46,29 +45,6 @@ class AccessSettings extends ConsumerWidget {
           const PadDriverSettings(),
         ],
       ),
-    );
-  }
-}
-
-/// Bu bilgisayarın Yönetici Modu ve boşta kalma süresi.
-class _AdminMode extends ConsumerWidget {
-  const _AdminMode();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(elevationProvider(null).select((s) => s == null))) {
-      return const SizedBox.shrink();
-    }
-    return SettingsGroup(
-      title: RcLocalizations.of(context).adminMode,
-      children: [
-        const AdminModeRow(deviceId: null),
-        NavRow(
-          icon: Icons.history,
-          title: RcLocalizations.of(context).auditTitle,
-          onTap: () => openAuditPage(context, null),
-        ),
-      ],
     );
   }
 }
