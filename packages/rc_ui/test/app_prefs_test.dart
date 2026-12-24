@@ -46,7 +46,7 @@ final _full = AppPrefs(
   padVibration: false,
   btKeyLayout: BtKeyLayout.usEnglish,
   btHost: 'AA:BB',
-      btBackground: true,
+  btBackground: true,
   pcAudioDelay: PcAudioDelay.smooth,
   pcAudioLow: true,
   presentationMinutes: 20,
