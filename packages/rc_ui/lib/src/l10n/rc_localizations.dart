@@ -7770,6 +7770,78 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Süre sınırı varken saat beklenmedik biçimde ileri ya da geri alınırsa'**
   String get pcAlertClockSubtitle;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: uygulamalar'**
+  String balanceAppsOf(String name);
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'1 dk\'dan az'**
+  String get balanceUnderMinute;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} uygulama daha'**
+  String balanceMoreApps(int n);
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamaya sınır koy'**
+  String get balanceAddApp;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre yalnız uygulama öndeyken sayılır'**
+  String get balanceAppHint;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama seç'**
+  String get balancePickApp;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Seç'**
+  String get balancePick;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama ara'**
+  String get balanceSearchApp;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama bulunamadı'**
+  String get balanceNoApps;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran yalnız bu uygulama öndeyken kilitlenir. Kilidi açan kişinin uygulamayı kapatmak için 60 saniyesi olur.'**
+  String get balanceAppLockHint;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün yeniden uygula'**
+  String get balanceApplyAgain;
+
+  /// Uygulama sınırı (5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} hesabındaki {app} sınırı kaldırılsın mı?'**
+  String balanceAppRemoveConfirm(String name, String app);
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

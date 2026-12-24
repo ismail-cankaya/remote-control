@@ -4417,4 +4417,47 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get pcAlertClockSubtitle =>
       'Süre sınırı varken saat beklenmedik biçimde ileri ya da geri alınırsa';
+
+  @override
+  String balanceAppsOf(String name) {
+    return '$name: uygulamalar';
+  }
+
+  @override
+  String get balanceUnderMinute => '1 dk\'dan az';
+
+  @override
+  String balanceMoreApps(int n) {
+    return '$n uygulama daha';
+  }
+
+  @override
+  String get balanceAddApp => 'Uygulamaya sınır koy';
+
+  @override
+  String get balanceAppHint => 'Süre yalnız uygulama öndeyken sayılır';
+
+  @override
+  String get balancePickApp => 'Uygulama seç';
+
+  @override
+  String get balancePick => 'Seç';
+
+  @override
+  String get balanceSearchApp => 'Uygulama ara';
+
+  @override
+  String get balanceNoApps => 'Uygulama bulunamadı';
+
+  @override
+  String get balanceAppLockHint =>
+      'Ekran yalnız bu uygulama öndeyken kilitlenir. Kilidi açan kişinin uygulamayı kapatmak için 60 saniyesi olur.';
+
+  @override
+  String get balanceApplyAgain => 'Bugün yeniden uygula';
+
+  @override
+  String balanceAppRemoveConfirm(String name, String app) {
+    return '$name hesabındaki $app sınırı kaldırılsın mı?';
+  }
 }

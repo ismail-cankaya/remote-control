@@ -55,6 +55,22 @@ FakeBalance _sampleBalance() => FakeBalance()
         action: BalanceAction.lock,
         remaining: Duration(minutes: 40),
       ),
+      BalanceRule(
+        id: 2,
+        minutes: 60,
+        action: BalanceAction.lock,
+        remaining: Duration(minutes: 15),
+        app: BalanceApp(id: 'steam:1', name: 'Dota 2'),
+      ),
+    ],
+    apps: const [
+      BalanceApp(id: 'steam:1', name: 'Dota 2', used: Duration(minutes: 45)),
+      BalanceApp(
+        id: 'chrome',
+        name: 'Google Chrome',
+        used: Duration(minutes: 20),
+      ),
+      BalanceApp(id: 'not', name: 'Not Defteri', used: Duration(seconds: 20)),
     ],
   );
 
