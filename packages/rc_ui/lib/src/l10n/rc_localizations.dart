@@ -9792,6 +9792,174 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Mola ayarı değiştirildi'**
   String get auditBalanceBreaks;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevler'**
+  String get taskTitle;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev bitince kazanılan süre. Çocuk bilgisayarda “Bitirdim” der; süre siz onaylayınca o günün sınırına eklenir.'**
+  String get taskHint;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görev'**
+  String taskCount(int count);
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün'**
+  String get taskDaily;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalıysa görev onaylanınca silinir'**
+  String get taskDailyHint;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dk kazandırır'**
+  String taskBonus(int count);
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{app} için {count} dk kazandırır'**
+  String taskBonusFor(String app, int count);
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay bekliyor'**
+  String get taskWaiting;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün onaylandı'**
+  String get taskDone;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylanmadı'**
+  String get taskDenied;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev ekle'**
+  String get taskAdd;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get taskAddShort;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevi değiştir'**
+  String get taskEdit;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev'**
+  String get taskName;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne kadar süre kazandırsın?'**
+  String get taskMinutes;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre nereye eklensin?'**
+  String get taskWhere;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce günlük süre koyun; kazanılan süre ona eklenir'**
+  String get taskNoLimit;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapıldı'**
+  String get taskApproveTitle;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get taskApprove;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz yapılmadı'**
+  String get taskNotYet;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevi sil'**
+  String get taskRemove;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} silinsin mi?'**
+  String taskRemoveConfirm(String name);
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'{account} görevini bitirdi: {name}'**
+  String taskAsking(String account, String name);
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla, {count} dk ver'**
+  String taskApproveGive(int count);
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitirdim'**
+  String get taskFinished;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev kaydedildi'**
+  String get auditBalanceTaskSave;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev silindi'**
+  String get auditBalanceTaskRemove;
+
+  /// Görevler (5.6.14)
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev yanıtlandı'**
+  String get auditBalanceTaskAnswer;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

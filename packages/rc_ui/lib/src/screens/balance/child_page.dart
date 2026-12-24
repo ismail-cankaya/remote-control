@@ -7,6 +7,7 @@ import '../../state/balance.dart';
 import '../../widgets/settings_group.dart';
 import '../settings/automation_settings.dart' show automationDays;
 import 'balance_text.dart';
+import 'tasks.dart';
 import 'breaks.dart';
 import 'day_limits.dart';
 import 'week_page.dart';
@@ -23,12 +24,13 @@ class ChildPage extends ConsumerStatefulWidget {
 class _ChildPageState extends ConsumerState<ChildPage> {
   bool _busy = false;
 
-  Future<void> _ask(int id) async {
+  Future<void> _ask(int id) => _send((api) => api.ask(id));
+
+  Future<void> _send(Future<BalanceList> Function(BalanceApi api) f) async {
     setState(() => _busy = true);
     await saveSetting(
       context,
-      () =>
-          ref.read(balanceProvider(null).notifier).change((api) => api.ask(id)),
+      () => ref.read(balanceProvider(null).notifier).change(f),
     );
     if (mounted) setState(() => _busy = false);
   }
@@ -87,6 +89,26 @@ class _ChildPageState extends ConsumerState<ChildPage> {
             ),
           ),
         ),
+        if (a.tasks case final tasks? when tasks.isNotEmpty)
+          SettingsGroup(
+            title: l10n.taskTitle,
+            children: [
+              for (final t in tasks)
+                t.state == null || t.state == BalanceTaskState.denied
+                    ? ActionRow(
+                        title: t.name,
+                        subtitle: balanceTaskText(l10n, a, t),
+                        label: l10n.taskFinished,
+                        onPressed: _busy
+                            ? null
+                            : () => _send((api) => api.taskDone(t.id)),
+                      )
+                    : SettingRow(
+                        title: t.name,
+                        subtitle: balanceTaskText(l10n, a, t),
+                      ),
+            ],
+          ),
         if (a.breaks case final b?)
           if (balanceBreaksText(l10n, b) case final line?)
             SettingsGroup(

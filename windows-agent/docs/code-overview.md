@@ -416,3 +416,4 @@
 | 2026-12-24 | 5.6.11 | `balance/homework.go`: ödev saati |
 | 2026-12-24 | 5.6.12 | `balance/week.go`: haftalık özet, ek süre kaydı |
 | 2026-12-24 | 5.6.13 | `balance/breaks.go`: mola ve göz dinlendirme |
+| 2026-12-24 | 5.6.14 | `balance/tasks.go`: görevle kazanılan süre |

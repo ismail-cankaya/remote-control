@@ -950,6 +950,57 @@ void main() {
     expect(b.calls.last, 'breaks:s-cocuk:true,0,0,false');
   });
 
+  testWidgets('görevler ve kazanılan süre (5.6.14)', (t) async {
+    final b = FakeBalance()
+      ..set(
+        's-cocuk',
+        rules: const [],
+        tasks: const [],
+        apps: [const BalanceApp(id: 'o', name: 'Oyun')],
+      );
+    await open(t, balance: b);
+    Future<void> tap(Finder f) async {
+      await t.ensureVisible(f);
+      await t.tap(f);
+      await settle(t);
+    }
+
+    final nav = find.widgetWithText(NavRow, 'Görevler');
+    await tap(nav);
+    expect(
+      find.text('Önce günlük süre koyun; kazanılan süre ona eklenir'),
+      findsWidgets,
+    );
+    b.set('s-cocuk', rules: [rule()]);
+    await settle(t);
+    await tap(find.text('Ekle'));
+    await t.enterText(find.byType(TextField), ' Kitap oku ');
+    await settle(t);
+    await tap(find.text('20 dk'));
+    await tap(find.text('Kaydet'));
+    expect(b.calls.last, 'taskSave:s-cocuk:0:Kitap oku:20:true:null');
+    // Çocuk bitirdi: hem sayfada hem hesabın başında yanıtlanır.
+    b.set(
+      's-cocuk',
+      tasks: const [
+        BalanceTask(
+          id: 5,
+          name: 'Kitap oku',
+          minutes: 20,
+          state: BalanceTaskState.waiting,
+        ),
+      ],
+    );
+    await settle(t);
+    expect(find.text('Henüz yapılmadı'), findsOne);
+    t.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await settle(t);
+    expect(find.text('cocuk görevini bitirdi: Kitap oku'), findsOne);
+    await tap(find.text('Yanıtla'));
+    await tap(find.text('Onayla, 20 dk ver'));
+    expect(b.calls.last, 'taskAnswer:s-cocuk:5:true');
+  });
+
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);
@@ -1464,6 +1515,27 @@ void main() {
       tray.statuses_.add(null);
       await settle(t);
       expect(find.byType(ChildPage), findsOneWidget);
+      // Görev: çocuk bitirdiğini bildirir, onay bekleyen ve onaylananda düğme yoktur.
+      gw.balance.set(
+        's-cocuk',
+        tasks: const [
+          BalanceTask(id: 5, name: 'Kitap oku', minutes: 20, daily: true),
+          BalanceTask(
+            id: 6,
+            name: 'Odanı topla',
+            minutes: 15,
+            state: BalanceTaskState.waiting,
+          ),
+        ],
+      );
+      await settle(t);
+      expect(find.text('Her gün · 20 dk kazandırır'), findsOne);
+      expect(find.text('15 dk kazandırır · Onay bekliyor'), findsOne);
+      await t.ensureVisible(find.text('Bitirdim'));
+      await t.tap(find.text('Bitirdim'));
+      await settle(t);
+      expect(gw.balance.calls.last, 'taskDone:5');
+      gw.balance.set('s-cocuk', tasks: const []);
       t.state<NavigatorState>(find.byType(Navigator).first).pop();
       await settle(t);
       // "Şimdi çocuk kullanıyor": menüden açılır, kapatmak için sayfa açılır.

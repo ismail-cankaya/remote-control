@@ -44,7 +44,7 @@ func TestBalanceNewApp(t *testing.T) {
 		t.Fatalf("gate %v", acc["gate"])
 	}
 	e.control.BalanceEvent(balance.Event{Kind: balance.EventAsk, Ask: 7, Account: `PC\cocuk`, App: "Oyun", NewApp: true})
-	if got := fmt.Sprint(al.asks); got != "[7:cocuk:Oyun:izin]" {
+	if got := fmt.Sprint(al.asks); got != "[7:cocuk:Oyun:app]" {
 		t.Errorf("bildirim %s", got)
 	}
 	if got := reasonOf(t, c.call("balance.appAnswer", map[string]any{"sid": kidSID, "request": 7, "allow": true})); got != "answered" {
@@ -149,4 +149,35 @@ func TestBalanceBreaks(t *testing.T) {
 			t.Errorf("%v: %s", bad, got)
 		}
 	}
+}
+
+func TestBalanceTasks(t *testing.T) {
+	e, _, _, al := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	task := map[string]any{"sid": kidSID, "name": "Kitap", "minutes": 20, "daily": true}
+	if got := reasonOf(t, c.call("balance.taskSave", task)); got != "no_limit" {
+		t.Errorf("sınır yok: %q", got)
+	}
+	resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 60, "action": "warn"}))
+	r := resultOf(t, c.call("balance.taskSave", task))
+	var id any
+	for _, a := range r["accounts"].([]any) {
+		if x := a.(map[string]any); x["sid"] == kidSID {
+			id = x["tasks"].([]any)[0].(map[string]any)["id"]
+		}
+	}
+	// Görevi yalnız bilgisayarın başındaki bitirdim der.
+	if got := errorOf(t, c.call("balance.taskDone", map[string]any{"id": id})).Code; got == "" {
+		t.Error("telefon görevi bitirdi")
+	}
+	e.control.BalanceEvent(balance.Event{Kind: balance.EventAsk, Ask: 7, Account: `PC\cocuk`, Task: "Kitap"})
+	if got := fmt.Sprint(al.asks); got != "[7:cocuk:Kitap:task]" {
+		t.Errorf("bildirim %s", got)
+	}
+	r = resultOf(t, c.call("balance.taskAnswer", map[string]any{"sid": kidSID, "id": id, "allow": true}))
+	if _, rule := ruleOf(t, r); rule["extraSeconds"] != 1200.0 {
+		t.Errorf("ek süre %v", rule)
+	}
+	resultOf(t, c.call("balance.taskRemove", map[string]any{"sid": kidSID, "id": id}))
 }

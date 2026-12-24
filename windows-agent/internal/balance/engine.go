@@ -150,6 +150,7 @@ type Event struct {
 	Hours   bool          // kural kullanım saatleri
 	Off     time.Duration // EventOff
 	NewApp  bool          // EventAsk: süre değil, App için izin
+	Task    string        // EventAsk: süre isteği değil, biten görev
 	Again   bool          // EventAsk: servis yeniden başladı, istek duruyor
 }
 
@@ -936,8 +937,9 @@ type AccountState struct {
 	Homework HomeworkState
 	Breaks   Breaks
 	Wants    []AppAsk // bekleyen uygulama izni istekleri
-	Limited  bool     // süre sınırı ya da kapalı uygulaması var
-	Own      bool     // ekrandaki kişinin: süresi şu an buraya işler
+	Tasks    []Task
+	Limited  bool // süre sınırı ya da kapalı uygulaması var
+	Own      bool // ekrandaki kişinin: süresi şu an buraya işler
 	Now      Now
 	Apps     []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -1086,6 +1088,9 @@ func (e *Engine) State() ([]AccountState, error) {
 		}
 		st.Gate, st.Gated, st.Limited = a.gate, slices.Clone(a.list), a.limited()
 		st.Wants = slices.Clone(a.wants)
+		for _, t := range a.tasks {
+			st.Tasks = append(st.Tasks, t.today(a.day))
+		}
 		if parent || a.parentUses() {
 			st.Now = Now{Reason: NowParent}
 		} else if e.who(x.SID) != a && a.profile != "" {

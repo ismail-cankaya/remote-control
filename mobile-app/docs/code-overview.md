@@ -302,3 +302,4 @@
 | 2026-12-24 | 5.6.6 | `parent` uyarısında `off` ve `account` |
 | 2026-12-24 | 5.6.7 | `ApproveChannel.kt`: Keystore anahtarı ve parmak iziyle imza |
 | 2026-12-24 | 5.6.9 | `alert_ask_new_app` bildirimi |
+| 2026-12-24 | 5.6.14 | görev bildirimi |

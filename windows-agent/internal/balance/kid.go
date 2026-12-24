@@ -112,6 +112,11 @@ func (e *Engine) RemoveKid(sid string) error {
 		for _, q := range a.wants {
 			e.gone = append(e.gone, q.ID)
 		}
+		for _, t := range a.tasks {
+			if t.State == TaskWaiting {
+				e.gone = append(e.gone, t.ID)
+			}
+		}
 		delete(e.accounts, sid)
 		for _, x := range e.accounts {
 			if x.profile == sid {
@@ -206,6 +211,7 @@ func (s store) removeKid(sid string) error {
 		`DELETE FROM balance_rules WHERE sid = ?`,
 		`DELETE FROM balance_exempt WHERE sid = ?`,
 		`DELETE FROM balance_extra WHERE sid = ?`,
+		`DELETE FROM balance_tasks WHERE sid = ?`,
 		`DELETE FROM balance_gate WHERE sid = ?`,
 		`DELETE FROM balance_known_apps WHERE sid = ?`,
 		`DELETE FROM balance_app_asks WHERE sid = ?`,
