@@ -179,7 +179,7 @@ func (e *Engine) CanAdmin(sid string) bool {
 
 func (e *Engine) canAdmin(sid string) bool {
 	a := e.accounts[sid]
-	return a == nil || len(a.rules) == 0 || a.shared
+	return a == nil || len(a.rules) == 0 && a.profile == "" || a.shared
 }
 
 // Shared: hesap ortak kullanılıyor.
@@ -264,7 +264,10 @@ func (e *Engine) share(sid string, on bool, opener string, list []Account) error
 		a = newAccount(sid, list[i].Name)
 		e.roll(a, e.o.Now().Round(0))
 	}
-	if !on && len(a.rules) > 0 && !e.otherAdmin(sid, list) {
+	if a.kid {
+		return ErrUnknown
+	}
+	if !on && (len(a.rules) > 0 || a.profile != "") && !e.otherAdmin(sid, list) {
 		return ErrNoOtherAdmin
 	}
 	if on {
@@ -287,6 +290,9 @@ func (e *Engine) share(sid string, on bool, opener string, list []Account) error
 	}
 	a.shared, e.parent = on, p
 	if !on {
+		if a.child != ChildAlways { // yalnız seçilince bağlıydı
+			a.profile = ""
+		}
 		a.child = ChildAlways
 	}
 	e.accounts[sid] = a
@@ -526,6 +532,9 @@ func (e *Engine) unlock(session uint32, password string) ShadeReply {
 		return ShadeReply{}
 	}
 	sid, name := l.sid, e.nameOf(l.sid, list)
+	if a := e.who(sid); a != nil && a.kid {
+		name = a.name
+	}
 	set, account := e.parent.set(), e.nameOf(e.parent.opener, list)
 	e.mu.Unlock()
 	err = e.try("screen:"+sid, func() error {
@@ -581,18 +590,18 @@ func (e *Engine) choose(session uint32, choice string) (ok bool, err error) {
 		if l == nil || l.locked || l.openUntil <= e.o.Awake() {
 			return nil
 		}
-		a := e.accounts[l.sid]
+		w, a := e.accounts[l.sid], e.who(l.sid)
 		if a == nil {
 			return nil
 		}
 		x.Account = a.name
 		wall := e.o.Now().Round(0)
 		if choice == ChoiceParent {
-			if a.child != ChildAlways { // çocuk yeniden açılana dek sayılmaz
-				if err := e.s.saveChild(a.sid, ChildOff); err != nil {
+			if w.child != ChildAlways { // çocuk yeniden açılana dek sayılmaz
+				if err := e.s.saveChild(w.sid, ChildOff); err != nil {
 					return err
 				}
-				e.childChanged(a, ChildOff)
+				e.childChanged(w, ChildOff)
 			} else {
 				l.parent, l.parentSeen = true, e.o.Awake()
 			}
@@ -687,7 +696,7 @@ func (s store) share(a *account, on bool, p parentSecret) error {
 	if _, err := tx.Exec(upsertAccount, a.sid, a.name, a.zone, a.day); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(`UPDATE balance_accounts SET shared = ?1, child = CASE WHEN ?1 THEN child ELSE 0 END WHERE sid = ?2`, on, a.sid); err != nil {
+	if _, err := tx.Exec(`UPDATE balance_accounts SET shared = ?1, profile = CASE WHEN ?1 OR child = 0 THEN profile ELSE '' END, child = CASE WHEN ?1 THEN child ELSE 0 END WHERE sid = ?2`, on, a.sid); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(upsertParent, p.opener, p.salt, p.hash, p.rounds, p.resetRemote); err != nil {

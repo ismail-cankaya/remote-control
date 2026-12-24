@@ -88,6 +88,10 @@ var schema = []string{
 		first TEXT PRIMARY KEY,
 		last TEXT NOT NULL
 	) WITHOUT ROWID;`,
+	// Çocuk profili (kid, sid'i "child:<n>") ve Windows hesabının bağlı olduğu profil (ADR-0073).
+	`ALTER TABLE balance_accounts ADD COLUMN kid INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE balance_accounts ADD COLUMN age TEXT NOT NULL DEFAULT '';
+	ALTER TABLE balance_accounts ADD COLUMN profile TEXT NOT NULL DEFAULT '';`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -109,6 +113,10 @@ type account struct {
 	exempt []App            // sınıra sayılmayan uygulamalar
 	shared bool             // çocuk da kullanıyor: süre dolunca ekran parolayla açılır (ADR-0070)
 	child  ChildMode
+
+	kid     bool   // çocuk profili; Windows hesabı değil
+	age     string // Ages
+	profile string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
 }
 
 func (a *account) rule(id int64) *Rule {
@@ -157,7 +165,7 @@ func openStore(d *db.DB) (store, error) { return store{d}, d.Migrate("balance", 
 
 func (s store) load() (map[string]*account, error) {
 	out := map[string]*account{}
-	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, COALESCE(u.ms, 0) FROM balance_accounts a
+	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, a.kid, a.age, a.profile, COALESCE(u.ms, 0) FROM balance_accounts a
 		LEFT JOIN balance_usage u ON u.sid = a.sid AND u.day = a.day AND u.app = ''`)
 	if err != nil {
 		return nil, err
@@ -166,7 +174,7 @@ func (s store) load() (map[string]*account, error) {
 	for rows.Next() {
 		a := newAccount("", "")
 		var ms int64
-		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &ms); err != nil {
+		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &a.kid, &a.age, &a.profile, &ms); err != nil {
 			return nil, err
 		}
 		a.used = time.Duration(ms) * time.Millisecond

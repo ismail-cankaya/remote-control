@@ -72,9 +72,9 @@ func (e *Engine) Ask(sid string, rule int64) error {
 			}
 			onScreen := false
 			for _, l := range e.live {
-				onScreen = onScreen || l.sid == a.sid
+				onScreen = onScreen || e.who(l.sid) == a
 			}
-			if sid != "" && a.sid != sid || !onScreen {
+			if sid != "" && e.who(sid) != a || !onScreen {
 				return nil, ErrUnknown
 			}
 			if a.asks[rule].State == AskPending {

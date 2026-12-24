@@ -13,7 +13,7 @@ func shareParent(t *testing.T) *rig {
 	r := newRig(t)
 	withPasswords(t, r, false)
 	r.onScreen(parent)
-	if err := r.SetChild(parent, true); !errors.Is(err, ErrUnknown) {
+	if err := r.SetChild(parent, true, "", false); !errors.Is(err, ErrUnknown) {
 		t.Fatalf("ortak olmayan hesap: %v", err)
 	}
 	if err := r.Share("telefon", parent, true, `PC\anne`, winPassword); err != nil {
@@ -27,7 +27,7 @@ func shareParent(t *testing.T) *rig {
 
 func TestChildMode(t *testing.T) {
 	r := shareParent(t)
-	if err := r.SetChild(parent, true); !errors.Is(err, ErrInvalid) {
+	if err := r.SetChild(parent, true, "", false); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("özellik kapalıyken: %v", err)
 	}
 	must := func(err error) {
@@ -42,7 +42,7 @@ func TestChildMode(t *testing.T) {
 	if st := r.of(parent); st.Used != used || st.Now.Reason != NowParent || r.shade != nil {
 		t.Fatalf("ebeveyn sayıldı: %+v", st)
 	}
-	must(r.SetChild("", true)) // tepsi: ekrandaki hesap
+	must(r.SetChild("", true, "", false)) // tepsi: ekrandaki hesap
 	if r.kinds(EventChildOn) != 1 {
 		t.Fatal("açma günlüğe yazılmalı")
 	}
@@ -67,7 +67,7 @@ func TestChildMode(t *testing.T) {
 		t.Fatalf("ebeveyn kullanırken: %+v", st)
 	}
 	// Çocuk yeniden: süre dolu olduğu için önce uyarı, sonra karartma.
-	must(r.SetChild(parent, true))
+	must(r.SetChild(parent, true, "", false))
 	r.run(tickEvery)
 	if r.shade != nil {
 		t.Fatal("uyarısız karardı")
@@ -76,7 +76,7 @@ func TestChildMode(t *testing.T) {
 	if r.shade == nil {
 		t.Fatal("dolmuş süre uygulanmadı")
 	}
-	must(r.SetChild(parent, false))
+	must(r.SetChild(parent, false, "", false))
 	r.run(tickEvery)
 	if r.shade != nil {
 		t.Fatal("kapatınca karartma kalkmalı")
