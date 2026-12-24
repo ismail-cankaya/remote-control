@@ -92,6 +92,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"backup.photos":     fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"message.chat":  avail(s.d.Messages != nil),
 			"balance.limit": avail(s.d.Balance != nil),
+			"balance.app":   avail(s.d.Balance != nil),
 			"alerts.watch":  avail(s.d.Alerts != nil),
 			"screen.view":   avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
 			"gamepad.control": avail(s.d.Gamepad != nil),
@@ -233,7 +234,11 @@ func (c *conn) requesterName() string {
 
 // helperCall, oturum yardımcısına iletir; yardımcının protokol hatası aynen döner.
 func (c *conn) helperCall(ctx context.Context, method string, params any) (json.RawMessage, *rpcError) {
-	h := c.s.helper()
+	return c.s.helperCall(ctx, method, params)
+}
+
+func (s *ControlServer) helperCall(ctx context.Context, method string, params any) (json.RawMessage, *rpcError) {
+	h := s.helper()
 	if h == nil {
 		return nil, errUnavailable("Kullanıcı oturumu açık değil")
 	}
@@ -247,7 +252,7 @@ func (c *conn) helperCall(ctx context.Context, method string, params any) (json.
 			}
 			return nil, e
 		}
-		c.s.d.Log.Warn("oturum yardımcısı çağrısı başarısız", "method", method, "err", err)
+		s.d.Log.Warn("oturum yardımcısı çağrısı başarısız", "method", method, "err", err)
 		return nil, errUnavailable("Oturum yardımcısı yanıt vermedi")
 	}
 	return res, nil
