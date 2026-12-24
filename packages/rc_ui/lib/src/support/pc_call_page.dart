@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../state/app_prefs.dart';
 import '../state/desktop_tray.dart';
 import '../widgets/page_frame.dart';
 import 'call_page.dart';
 import 'call_text.dart';
+import 'call_video.dart';
 import 'support_call.dart';
+import 'support_peer.dart';
 
 const _route = 'pcCall';
 
@@ -54,6 +57,7 @@ class PcCallPage extends ConsumerWidget {
     final call = ref.watch(pcSupportCallProvider);
     final n = ref.read(pcSupportCallProvider.notifier);
     if (call == null) return Scaffold(appBar: AppBar());
+    final cam = call.media.contains(SupportMedium.pcCam);
     final mic = call.media.contains(SupportMedium.pcMic);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.callPcTitle(call.name))),
@@ -69,15 +73,22 @@ class PcCallPage extends ConsumerWidget {
                   child: Text(callEndText(l10n, e), style: text.titleMedium),
                 )
               else ...[
+                CallVideo(call, pcSide: true),
                 DefaultTextStyle.merge(
                   style: text.titleMedium,
                   child: CallStatus(call),
                 ),
+                CallNotes(call),
                 const SizedBox(height: 16),
                 _Line(
                   icon: mic ? Icons.mic : Icons.mic_off_outlined,
                   text: mic ? l10n.callPcMicOn(call.name) : l10n.callPcMicOff,
                 ),
+                if (cam)
+                  _Line(
+                    icon: Icons.videocam,
+                    text: l10n.callPcCamOn(call.name),
+                  ),
                 if (call.media.contains(SupportMedium.adminMic))
                   _Line(
                     icon: Icons.volume_up_outlined,
@@ -89,16 +100,30 @@ class PcCallPage extends ConsumerWidget {
                   runSpacing: 12,
                   children: [
                     if (mic)
-                      CloseMediumButton(
+                      CallActionButton(
                         label: l10n.callPcStopMic,
                         icon: Icons.mic_off_outlined,
-                        onClose: () => n.close(SupportMedium.pcMic),
+                        action: () => n.close(SupportMedium.pcMic),
                       ),
                     if (call.media.contains(SupportMedium.adminMic))
-                      CloseMediumButton(
+                      CallActionButton(
                         label: l10n.callPcStopSound,
                         icon: Icons.volume_off_outlined,
-                        onClose: () => n.close(SupportMedium.adminMic),
+                        action: () => n.close(SupportMedium.adminMic),
+                      ),
+                    if (cam) ...[
+                      CallActionButton(
+                        label: l10n.callPcStopCam,
+                        icon: Icons.videocam_off_outlined,
+                        action: () => n.close(SupportMedium.pcCam),
+                      ),
+                      if (call.peer case final peer?) CallCameraButton(peer),
+                    ],
+                    if (call.media.contains(SupportMedium.adminCam))
+                      CallActionButton(
+                        label: l10n.callPcStopVideo,
+                        icon: Icons.hide_image_outlined,
+                        action: () => n.close(SupportMedium.adminCam),
                       ),
                     EndCallButton(label: l10n.callEnd, onEnd: n.end),
                   ],
@@ -110,6 +135,60 @@ class PcCallPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Kamera seçimi; tek kamera varken yer kaplamaz. Seçim sonraki görüşmede de kullanılır.
+class CallCameraButton extends ConsumerStatefulWidget {
+  const CallCameraButton(this.peer, {super.key});
+  final SupportPeer peer;
+
+  @override
+  ConsumerState<CallCameraButton> createState() => _CallCameraButtonState();
+}
+
+class _CallCameraButtonState extends ConsumerState<CallCameraButton> {
+  late final Future<List<SupportCamera>> _all = widget.peer
+      .cameras()
+      .catchError((Object _) => const <SupportCamera>[]);
+
+  Future<void> _pick(String id) async {
+    final l10n = RcLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final prefs = ref.read(appPrefsProvider.notifier);
+    try {
+      await widget.peer.useCamera(id);
+      await prefs.change((p) => p.copyWith(callCamera: id));
+    } catch (_) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.callCameraFailed)));
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: _all,
+    builder: (context, all) {
+      final list = all.data ?? const [];
+      if (list.length < 2) return const SizedBox.shrink();
+      return MenuAnchor(
+        menuChildren: [
+          for (final c in list)
+            MenuItemButton(
+              leadingIcon: Icon(
+                c.id == widget.peer.camera ? Icons.check : null,
+              ),
+              onPressed: () => unawaited(_pick(c.id)),
+              child: Text(c.name),
+            ),
+        ],
+        builder: (context, menu, _) => OutlinedButton.icon(
+          icon: const Icon(Icons.cameraswitch_outlined),
+          label: Text(RcLocalizations.of(context).callPickCamera),
+          onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+        ),
+      );
+    },
+  );
 }
 
 class _Line extends StatelessWidget {

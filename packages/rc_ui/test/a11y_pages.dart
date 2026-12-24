@@ -21,6 +21,7 @@ final _pcCaps = Capabilities(
     Cap.inputSend: CapabilityState.available,
     Cap.messageChat: CapabilityState.available,
     Cap.supportCall: CapabilityState.available,
+    Cap.supportVideo: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',

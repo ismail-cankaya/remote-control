@@ -376,7 +376,15 @@ void agentTests(AgentKind kind) {
       await phone.close(call, SupportMedium.adminMic);
       expect(((await media) as SupportMediaChanged).media, {
         SupportMedium.pcMic,
+        SupportMedium.pcCam,
+        SupportMedium.adminCam,
       });
+      final lost = pc.events.firstWhere((e) => e is SupportMediaChanged);
+      await pc.close(call, SupportMedium.pcCam, failed: true);
+      expect(
+        ((await lost) as SupportMediaChanged).failed,
+        SupportMedium.pcCam,
+      );
       final atPhone = phone.events.firstWhere((e) => e is SupportEnded);
       final atPc = pc.events.firstWhere((e) => e is SupportEnded);
       await pc.end(call);

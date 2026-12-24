@@ -305,15 +305,17 @@ Telefon ile bilgisayar başındaki kişi, ekran yayını açmadan yazışır (3.
 - Bir telefon başka telefonun konuşmasını göremez. Bilgisayardaki uygulamayı açabilen herkes ise bütün konuşmaları görür.
 
 ### Görüşme
-Telefondan, bilgisayar başındaki kişiyle sesli konuşursunuz (4.0.0). Yönetici Modu ve aynı Wi-Fi ağı gerekir.
+Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.0) konuşursunuz. Yönetici Modu ve aynı Wi-Fi ağı gerekir.
 
 1. Telefonda bilgisayarı açıp **Görüşme**'ye girin.
-2. **Ses al** bilgisayarın mikrofonunu açar, **Ses gönder** sizinkini. İkisi de açık gelir; istemediğinizi kapatın.
+2. **Ses al** bilgisayarın mikrofonunu açar, **Ses gönder** sizinkini. **Görüntü al** ve **Görüntü gönder** aynısını kameralar için yapar; kapalı gelirler.
 3. **Görüşme iste**'ye basın. Bilgisayardaki kişi 60 saniye içinde kabul etmezse görüşme başlamaz.
 
-- **Bilgisayarda** pencere kimin ne istediğini yazar. Kabul edince ekranın üstünde **Mikrofon açık** göstergesi ve **Bitir** düğmesi çıkar; gizlenemez. Uygulama kapalıysa kendiliğinden açılır.
-- İki taraf da mikrofonları tek tek kapatabilir. Kapatılan ses o görüşmede yeniden açılmaz.
-- Ses kaydedilmez. Bilgisayar kilitliyken görüşme başlamaz, kilitlenince biter.
+- **Bilgisayarda** pencere kimin ne istediğini yazar; ses ve görüntü ayrı sorulur, biri reddedilebilir. Kabul edince ekranın üstünde **Mikrofon açık** ya da **Kamera açık** göstergesi ve **Bitir** düğmesi çıkar; gizlenemez. Uygulama kapalıysa kendiliğinden açılır.
+- İki taraf da mikrofonları ve kameraları tek tek kapatabilir. Kapatılan, o görüşmede yeniden açılmaz.
+- Telefonda **Ön / arka kamera** kamerayı çevirir. Bilgisayarda birden çok kamera varsa **Kamera seç** görünür.
+- Kamera açılamazsa ses sürer ve nedeni yazılır. **Telefonu kamera yap** açıkken görüntü gönderilemez; önce onu durdurun.
+- Ses ve görüntü kaydedilmez. Bilgisayar kilitliyken görüşme başlamaz, kilitlenince biter.
 - Reddedilen istekten sonra 30 saniye beklenir.
 - Ekran yayını ile görüşme aynı anda açılmaz. Bilgisayarın sesini dinliyorsanız görüşme boyunca susar.
 - Telefonda ekran kapalıyken görüşme sürer; bildirimden bitirebilirsiniz.

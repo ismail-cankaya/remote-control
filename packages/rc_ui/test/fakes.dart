@@ -568,7 +568,8 @@ class FakeSupport implements SupportAdminApi, SupportPcApi {
   @override
   Future<void> connected(String id) => _log('connected');
   @override
-  Future<void> close(String id, SupportMedium m) => _log('close ${m.name}');
+  Future<void> close(String id, SupportMedium m, {bool failed = false}) =>
+      _log('close ${m.name}${failed ? ' failed' : ''}');
   @override
   Future<void> end(String id, {SupportEnd? reason}) =>
       _log(reason == null ? 'end' : 'end ${reason.wire}');
@@ -576,73 +577,130 @@ class FakeSupport implements SupportAdminApi, SupportPcApi {
   Future<void> left(String id) => _log('left');
 }
 
-/// Ses eşinin sahtesi; [mic] mikrofonun açık olduğudur.
+/// Görüşme ucunun sahtesi; [open] bu ucun açık ortamlarıdır.
 class FakeSupportPeer implements SupportPeer {
   FakeSupportPeer([this.log]);
 
   /// Kapanışın servis çağrılarına göre sırası için.
   final List<String>? log;
-  var mic = false;
-  var micOpened = 0;
-  var closed = false;
-  Object? error;
+  final open = <SupportMedium>{};
 
-  /// Verilirse mikrofonun açılması bunu bekler.
+  /// Şimdiye dek açılmış olanlar.
+  final opened = <SupportMedium>{};
+  var closed = false;
+
+  /// Açılamayacak ortamlar.
+  final broken = <SupportMedium>{};
+
+  /// Verilirse ortamın açılması bunu bekler.
   Completer<void>? gate;
   String? accepted;
   final state_ = StreamController<PeerState>.broadcast();
-  SupportMedium? _mine;
+  final failures_ = StreamController<SupportMedium>.broadcast();
+  final videos_ = ValueNotifier(0);
+  var allowed = <SupportMedium>{};
+  var cams = <SupportCamera>[
+    (id: 'c1', name: 'Dahili'),
+    (id: 'c2', name: 'USB'),
+  ];
+  @override
+  String? camera;
+  var flips = 0;
+  Object? cameraError;
 
-  Future<void> _open(SupportMedium m, Set<SupportMedium> media) async {
-    if (!media.contains(m)) return;
-    _mine = m;
-    await gate?.future;
-    if (error != null) throw SupportMediaException(m, error!);
-    micOpened++;
-    mic = true;
+  Future<void> _open(Set<SupportMedium> mine) async {
+    for (final m in mine.intersection(allowed)) {
+      await gate?.future;
+      if (!allowed.contains(m)) continue;
+      if (broken.contains(m)) {
+        allowed.remove(m);
+        failures_.add(m);
+        continue;
+      }
+      open.add(m);
+      opened.add(m);
+    }
+    videos_.value++;
   }
 
   @override
-  Future<String> offer(Set<SupportMedium> media) async {
-    await _open(SupportMedium.pcMic, media);
-    return 'teklif';
+  Future<String?> offer(Set<SupportMedium> media, {String? camera}) async {
+    allowed = {...media};
+    this.camera = camera ?? cams.firstOrNull?.id;
+    await _open({SupportMedium.pcMic, SupportMedium.pcCam});
+    return allowed.isEmpty ? null : 'teklif';
   }
 
   @override
   Future<void> accept(String sdp) async => accepted = sdp;
   @override
   Future<String> answer(String sdp, Set<SupportMedium> media) async {
-    await _open(SupportMedium.adminMic, media);
+    allowed = {...media};
+    await _open({SupportMedium.adminMic, SupportMedium.adminCam});
     return 'cevap';
   }
 
   @override
   Future<void> keepOnly(Set<SupportMedium> media) async {
-    if (_mine != null && !media.contains(_mine)) mic = false;
+    allowed = allowed.intersection(media);
+    open.removeWhere((m) => !allowed.contains(m));
+    videos_.value++;
   }
 
   @override
   Stream<PeerState> get state => state_.stream;
   @override
+  Stream<SupportMedium> get failures => failures_.stream;
+  @override
+  Listenable get videos => videos_;
+  @override
+  Widget? video(SupportMedium m) => allowed.contains(m) && m.video
+      ? ColoredBox(key: ValueKey('video-${m.name}'), color: Colors.teal)
+      : null;
+  @override
+  Future<List<SupportCamera>> cameras() async => cams;
+  @override
+  Future<void> useCamera(String id) async {
+    if (cameraError case final e?) throw e;
+    camera = id;
+  }
+
+  @override
+  Future<void> flipCamera() async => flips++;
+  @override
   Future<void> close() async {
     await gate?.future;
-    mic = false;
+    open.clear();
     closed = true;
     log?.add('peer closed');
   }
 }
 
 class FakeSupportHost implements SupportHost {
-  /// Bildirim kalkarken bakılır; mikrofonun kapanmış olduğunu denetlemek için.
+  /// Bildirim kalkarken bakılır; ortamların kapanmış olduğunu denetlemek için.
   void Function()? onStop;
-  var allowed = true;
+  var result = SupportPermit.granted;
   final calls = <String>[];
   final ends = StreamController<void>.broadcast();
   @override
-  Future<bool> microphone() async => allowed;
+  Future<SupportPermit> permit({
+    required bool mic,
+    required bool camera,
+  }) async => mic || camera ? result : SupportPermit.granted;
   @override
-  Future<void> start({required String name, required bool mic}) async =>
-      calls.add('start $name ${mic ? 'mic' : 'sound'}');
+  Future<void> start({
+    required String name,
+    required bool mic,
+    required bool camera,
+    required bool video,
+  }) async => calls.add(
+    [
+      'start $name',
+      if (mic) 'mic',
+      if (camera) 'cam',
+      if (video) 'video',
+    ].join(' '),
+  );
   @override
   Future<void> stop() async {
     onStop?.call();

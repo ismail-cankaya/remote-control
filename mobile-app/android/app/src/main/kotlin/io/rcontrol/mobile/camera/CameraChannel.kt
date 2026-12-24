@@ -17,6 +17,7 @@ import io.rcontrol.agent.camera.CameraStatus
 import io.rcontrol.agent.camera.Facing
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.mobile.agent.AgentService
+import io.rcontrol.mobile.call.CallService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,7 @@ class CameraChannel(private val activity: Activity) : MethodChannel.MethodCallHa
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "start" -> {
+                if (CallService.usesCamera) return result.success("call")
                 val r = CameraService.Request(call.argument("clientId")!!, call.argument("name")!!, config(call))
                 // Durdur düğmeli bildirim görünsün diye bildirim izni de sorulur; verilmese de kamera çalışır.
                 val ask = listOfNotNull(
@@ -109,9 +111,14 @@ class CameraChannel(private val activity: Activity) : MethodChannel.MethodCallHa
         if (granted(Manifest.permission.CAMERA)) start(r, result) else result.success("permission")
     }
 
-    /** Sonuç: `ok` | `permission` | `failed`. */
-    private fun start(r: CameraService.Request, result: MethodChannel.Result) =
-        result.success(if (CameraService.start(ctx, r)) "ok" else "failed")
+    /** Sonuç: `ok` | `permission` | `failed` | `call` (kamera görüşmede). */
+    private fun start(r: CameraService.Request, result: MethodChannel.Result) = result.success(
+        when {
+            CallService.usesCamera -> "call" // izin sorulurken görüşme başladı
+            CameraService.start(ctx, r) -> "ok"
+            else -> "failed"
+        },
+    )
 
     private fun granted(permission: String) = ctx.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 

@@ -89,6 +89,7 @@ class AppPrefs {
     this.backupFolders = const {},
     this.backupVideos = false,
     this.cameraEverywhere = false,
+    this.callCamera,
     this.auditMarks = const {},
     this.outbox = const {},
   });
@@ -171,6 +172,9 @@ class AppPrefs {
   /// Telefonun kamerası bütün uygulamalarda görünür (ADR-0061; yalnız Windows 11).
   final bool cameraEverywhere;
 
+  /// Yalnız PC: görüşmede son seçilen kamera (WebRTC cihaz kimliği).
+  final String? callCamera;
+
   /// Denetim günlüğünün en son görülen özeti (deviceId, bu bilgisayar için `local`;
   /// ADR-0063): günlük baştan yazılırsa uyuşmaz.
   final Map<String, AuditMark> auditMarks;
@@ -215,6 +219,7 @@ class AppPrefs {
     Map<String, String>? backupFolders,
     bool? backupVideos,
     bool? cameraEverywhere,
+    String? callCamera,
     Map<String, AuditMark>? auditMarks,
     Map<String, List<OutgoingMessage>>? outbox,
   }) => AppPrefs(
@@ -255,6 +260,7 @@ class AppPrefs {
     backupFolders: backupFolders ?? this.backupFolders,
     backupVideos: backupVideos ?? this.backupVideos,
     cameraEverywhere: cameraEverywhere ?? this.cameraEverywhere,
+    callCamera: callCamera ?? this.callCamera,
     auditMarks: auditMarks ?? this.auditMarks,
     outbox: outbox ?? this.outbox,
   );
@@ -301,6 +307,7 @@ class AppPrefs {
     'backupFolders': backupFolders,
     'backupVideos': backupVideos,
     'cameraEverywhere': cameraEverywhere,
+    'callCamera': ?callCamera,
     'auditMarks': {for (final e in auditMarks.entries) e.key: e.value.toJson()},
     'outbox': {
       for (final e in outbox.entries)
@@ -404,6 +411,7 @@ class AppPrefs {
       },
       backupVideos: json['backupVideos'] == true,
       cameraEverywhere: flag('cameraEverywhere', d.cameraEverywhere),
+      callCamera: text('callCamera'),
       auditMarks: {
         if (json['auditMarks'] case final Map<Object?, Object?> m)
           for (final MapEntry(:key, :value) in m.entries)

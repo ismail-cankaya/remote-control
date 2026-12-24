@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:rc_ui/rc_ui.dart';
 
-/// `rc/call` kanalı üzerinden mikrofon izni ve sürekli bildirim (Kotlin `CallChannel`).
+/// `rc/call` kanalı üzerinden mikrofon ve kamera izni ile sürekli bildirim (Kotlin `CallChannel`).
 class ChannelSupportHost implements SupportHost {
   ChannelSupportHost() {
     _channel.setMethodCallHandler((c) async {
@@ -18,12 +18,31 @@ class ChannelSupportHost implements SupportHost {
   Stream<void> get endRequests => _ends.stream;
 
   @override
-  Future<bool> microphone() async =>
-      await _channel.invokeMethod<bool>('microphone') ?? false;
+  Future<SupportPermit> permit({
+    required bool mic,
+    required bool camera,
+  }) async => switch (await _channel.invokeMethod<String>('permit', {
+    'mic': mic,
+    'camera': camera,
+  })) {
+    'granted' => SupportPermit.granted,
+    'camera' => SupportPermit.cameraDenied,
+    'cameraBusy' => SupportPermit.cameraBusy,
+    _ => SupportPermit.micDenied,
+  };
 
   @override
-  Future<void> start({required String name, required bool mic}) =>
-      _channel.invokeMethod<void>('start', {'name': name, 'mic': mic});
+  Future<void> start({
+    required String name,
+    required bool mic,
+    required bool camera,
+    required bool video,
+  }) => _channel.invokeMethod<void>('start', {
+    'name': name,
+    'mic': mic,
+    'camera': camera,
+    'video': video,
+  });
 
   @override
   Future<void> stop() => _channel.invokeMethod<void>('stop');

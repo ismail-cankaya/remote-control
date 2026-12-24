@@ -14,20 +14,29 @@ import '../widgets/page_frame.dart';
 import '../widgets/rc_box.dart';
 import '../widgets/settings_group.dart';
 import 'call_text.dart';
+import 'call_video.dart';
 import 'support_call.dart';
 
 /// Yöneticinin görüşme sayfası (ADR-0067): ortamlar seçilir, bilgisayarda kabul beklenir.
 class CallPage extends ConsumerStatefulWidget {
-  const CallPage({super.key, required this.deviceId, required this.name});
+  const CallPage({
+    super.key,
+    required this.deviceId,
+    required this.name,
+    this.video = false,
+  });
   final String deviceId;
   final String name;
+
+  /// Bilgisayar görüntülü görüşmeyi de destekliyor.
+  final bool video;
 
   @override
   ConsumerState<CallPage> createState() => _CallPageState();
 }
 
 class _CallPageState extends ConsumerState<CallPage> {
-  final _media = {...SupportMedium.values};
+  final _media = {SupportMedium.pcMic, SupportMedium.adminMic};
   var _busy = false;
 
   /// Reddedilen istek gibi, görüşme başlamadan gelen hata.
@@ -94,6 +103,20 @@ class _CallPageState extends ConsumerState<CallPage> {
               value: _media.contains(SupportMedium.adminMic),
               onChanged: (v) => toggle(SupportMedium.adminMic, v),
             ),
+            if (widget.video) ...[
+              SwitchRow(
+                title: l10n.callVideoReceive,
+                subtitle: l10n.callVideoReceiveHint,
+                value: _media.contains(SupportMedium.pcCam),
+                onChanged: (v) => toggle(SupportMedium.pcCam, v),
+              ),
+              SwitchRow(
+                title: l10n.callVideoSend,
+                subtitle: l10n.callVideoSendHint,
+                value: _media.contains(SupportMedium.adminCam),
+                onChanged: (v) => toggle(SupportMedium.adminCam, v),
+              ),
+            ],
           ],
         ),
         const SizedBox(height: 16),
@@ -131,7 +154,9 @@ class _LiveCall extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          CallVideo(call, pcSide: false),
           CallStatus(call),
+          CallNotes(call),
           const SizedBox(height: 16),
           Wrap(
             spacing: 12,
@@ -139,17 +164,29 @@ class _LiveCall extends ConsumerWidget {
             children: [
               if (!asking)
                 for (final m in call.media)
-                  CloseMediumButton(
+                  CallActionButton(
                     label: switch (m) {
                       SupportMedium.pcMic => l10n.callStopReceive,
                       SupportMedium.adminMic => l10n.callStopSend,
+                      SupportMedium.pcCam => l10n.callStopSee,
+                      SupportMedium.adminCam => l10n.callStopShow,
                     },
                     icon: switch (m) {
                       SupportMedium.pcMic => Icons.volume_off_outlined,
                       SupportMedium.adminMic => Icons.mic_off_outlined,
+                      SupportMedium.pcCam ||
+                      SupportMedium.adminCam => Icons.videocam_off_outlined,
                     },
-                    onClose: () => n.close(m),
+                    action: () => n.close(m),
                   ),
+              if (call.peer case final peer?
+                  when call.media.contains(SupportMedium.adminCam))
+                CallActionButton(
+                  label: l10n.callFlip,
+                  icon: Icons.cameraswitch_outlined,
+                  error: l10n.callCameraFailed,
+                  action: peer.flipCamera,
+                ),
               EndCallButton(
                 label: asking ? l10n.callCancel : l10n.callEnd,
                 onEnd: n.end,
@@ -162,17 +199,19 @@ class _LiveCall extends ConsumerWidget {
   }
 }
 
-/// Bir ortamı kapatır; sonuncusu görüşmeyi de bitirir.
-class CloseMediumButton extends StatelessWidget {
-  const CloseMediumButton({
+/// Görüşmenin bir düğmesi; hata olursa altta yazılır ([error] verilmemişse nedeniyle).
+class CallActionButton extends StatelessWidget {
+  const CallActionButton({
     super.key,
     required this.label,
     required this.icon,
-    required this.onClose,
+    required this.action,
+    this.error,
   });
   final String label;
   final IconData icon;
-  final Future<void> Function() onClose;
+  final Future<void> Function() action;
+  final String? error;
 
   @override
   Widget build(BuildContext context) => OutlinedButton.icon(
@@ -182,10 +221,10 @@ class CloseMediumButton extends StatelessWidget {
       final l10n = RcLocalizations.of(context);
       final messenger = ScaffoldMessenger.maybeOf(context);
       try {
-        await onClose();
+        await action();
       } catch (e) {
         messenger?.showSnackBar(
-          SnackBar(content: Text(describeCallError(l10n, e))),
+          SnackBar(content: Text(error ?? describeCallError(l10n, e))),
         );
       }
     },
@@ -210,6 +249,24 @@ class EndCallButton extends StatelessWidget {
       onPressed: () => unawaited(onEnd()),
     );
   }
+}
+
+/// Kabul edilmeyen ve açılamayan ortamlar.
+class CallNotes extends StatelessWidget {
+  const CallNotes(this.call, {super.key});
+  final SupportCall call;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final n in callNotes(RcLocalizations.of(context), call))
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Semantics(liveRegion: true, child: Text(n)),
+        ),
+    ],
+  );
 }
 
 /// Durum yazısı; bağlanınca geçen süre de.

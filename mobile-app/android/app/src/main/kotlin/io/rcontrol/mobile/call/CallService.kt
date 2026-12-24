@@ -38,7 +38,7 @@ class CallService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val r = current
         try {
-            startForeground(NOTIFICATION_ID, notification(r?.name.orEmpty()), type(r?.mic == true))
+            show(r)
         } catch (e: RuntimeException) { // izin yok ya da uygulama görünür değil
             Log.w(TAG, "ön plana geçilemedi (${e.javaClass.simpleName})")
             if (r != null) onEnd?.invoke() // bildirimsiz görüşme sürmez
@@ -60,12 +60,16 @@ class CallService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun type(mic: Boolean) =
-        if (mic && Build.VERSION.SDK_INT >= 30) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-        } else {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+    private fun show(r: Request?) = startForeground(NOTIFICATION_ID, notification(r?.name.orEmpty()), type(r))
+
+    private fun type(r: Request?): Int {
+        var t = 0
+        if (Build.VERSION.SDK_INT >= 30) {
+            if (r?.mic == true) t = t or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            if (r?.camera == true) t = t or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
         }
+        return if (t != 0) t else ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+    }
 
     override fun onDestroy() {
         if (wake.isHeld) wake.release()
@@ -93,8 +97,8 @@ class CallService : Service() {
             .build()
     }
 
-    /** [mic]: telefonun mikrofonu da açılacak. */
-    class Request(val name: String, val mic: Boolean)
+    /** [mic] ve [camera]: telefonunki de açılacak. */
+    class Request(val name: String, val mic: Boolean, val camera: Boolean)
 
     /** Yalnız ana iş parçacığından kullanılır. */
     companion object {
@@ -114,9 +118,16 @@ class CallService : Service() {
         /** Bildirimdeki Bitir; arayüz görüşmeyi kapatır. */
         var onEnd: (() -> Unit)? = null
 
-        /** Uygulama görünürken çağrılır; başlatılamazsa false. */
+        /** Kamera görüşmede kullanılıyor; "Telefonu kamera yap" (ADR-0061) o sırada açılamaz. */
+        val usesCamera get() = current?.camera == true
+
+        /** Uygulama görünürken çağrılır; başlatılamazsa false. Sürerken çağrılırsa türü günceller. */
         fun start(ctx: Context, r: Request): Boolean {
             current = r
+            service?.let {
+                it.show(r)
+                return true
+            }
             return try {
                 ctx.startForegroundService(Intent(ctx, CallService::class.java))
                 true

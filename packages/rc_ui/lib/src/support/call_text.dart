@@ -8,8 +8,19 @@ import 'support_call.dart';
 String mediumName(RcLocalizations l10n, String wire) => switch (wire) {
   'pcMic' => l10n.callReceive,
   'adminMic' => l10n.callSend,
+  'pcCam' => l10n.callVideoReceive,
+  'adminCam' => l10n.callVideoSend,
   _ => wire,
 };
+
+String mediaNames(RcLocalizations l10n, Iterable<SupportMedium> media) =>
+    media.map((m) => mediumName(l10n, m.name)).join(', ');
+
+/// Kabul edilmeyen ve açılamayan ortamlar; yoksa boş.
+List<String> callNotes(RcLocalizations l10n, SupportCall c) => [
+  if (c.declined.isNotEmpty) l10n.callDeclined(mediaNames(l10n, c.declined)),
+  if (c.failed.isNotEmpty) l10n.callFailed(mediaNames(l10n, c.failed)),
+];
 
 String callStateText(RcLocalizations l10n, SupportState s) => switch (s) {
   SupportState.asking => l10n.callAsking,
@@ -37,7 +48,11 @@ String callEndText(RcLocalizations l10n, SupportEnd e) => switch (e) {
 
 /// Görüşme isteğinin hatası.
 String describeCallError(RcLocalizations l10n, Object e) => switch (e) {
-  SupportMicDeniedException() => l10n.callMicDenied,
+  SupportPermitException(:final permit) => switch (permit) {
+    SupportPermit.cameraDenied => l10n.callCameraDenied,
+    SupportPermit.cameraBusy => l10n.callCameraBusy,
+    _ => l10n.callMicDenied,
+  },
   RcRemoteException(reason: 'cooldown', retryAfter: final int n) =>
     l10n.callCooldown(n),
   _ => describeActionError(l10n, e),

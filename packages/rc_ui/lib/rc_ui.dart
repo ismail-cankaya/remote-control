@@ -52,7 +52,7 @@ export 'src/support/call_page.dart';
 export 'src/support/pc_call_page.dart';
 export 'src/support/support_call.dart';
 export 'src/support/support_peer.dart'
-    show SupportPeer, SupportMediaException, supportPeerFactoryProvider;
+    show SupportCamera, SupportPeer, supportPeerFactoryProvider;
 export 'src/screens/bluetooth_input_page.dart';
 export 'src/screens/device/gamepad_page.dart';
 export 'src/screens/device/app_actions.dart';

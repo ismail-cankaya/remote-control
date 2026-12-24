@@ -1,38 +1,54 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:rc_core/rc_core.dart' show SupportMedium;
 
 import '../screen/screen_peer.dart' show PeerState;
 
-/// Mikrofon açılamadı (yok, başka uygulamada ya da izin verilmedi).
-class SupportMediaException implements Exception {
-  const SupportMediaException(this.medium, this.cause);
-  final SupportMedium medium;
-  final Object cause;
-  @override
-  String toString() => 'SupportMediaException(${medium.name}): $cause';
-}
+/// Bilgisayara bağlı bir kamera.
+typedef SupportCamera = ({String id, String name});
 
-/// Görüşmenin bir ucu. Teklifi hep bilgisayar yapar. Bir uç yalnız kendi ortamını açar ve onu
-/// da ancak kendisine verilen listede varsa açar.
+/// Görüşmenin bir ucu. Teklifi hep bilgisayar yapar. Bir uç yalnız kendi ortamlarını açar ve onları
+/// da ancak kendisine verilen listede varsa açar. Açılamayan ortam görüşmeyi durdurmaz;
+/// [failures]'ta bildirilir.
 abstract class SupportPeer {
-  /// Bilgisayar: mikrofonu ([media] izin veriyorsa) açar ve teklifi döner.
-  Future<String> offer(Set<SupportMedium> media);
+  /// Bilgisayar: izin verilen ortamlarını açar ve teklifi döner; [camera]: tercih edilen kamera.
+  /// Hiçbir ortam açılamadıysa null.
+  Future<String?> offer(Set<SupportMedium> media, {String? camera});
 
   /// Bilgisayar: kumandanın cevabını uygular.
   Future<void> accept(String sdp);
 
-  /// Kumanda: mikrofonu ([media] izin veriyorsa) açar ve cevabı döner.
+  /// Kumanda: izin verilen ortamlarını açar ve cevabı döner.
   Future<String> answer(String sdp, Set<SupportMedium> media);
 
-  /// [media]'da olmayan ortamları kapatır; bir daha açmaz.
+  /// [media]'da olmayan ortamları kapatır; bir daha açmaz. Dönünce mikrofon ve kamera bırakılmıştır.
   Future<void> keepOnly(Set<SupportMedium> media);
   Stream<PeerState> get state;
 
-  /// Bütün ortamları kapatır. Dönünce mikrofon bırakılmıştır.
+  /// Bu uçta açılamayan ya da görüntü vermeyen ortamlar.
+  Stream<SupportMedium> get failures;
+
+  /// Gösterilebilecek görüntüler değişince haber verir.
+  Listenable get videos;
+
+  /// [m]'nin görüntüsü (BoxFit.contain); yoksa null.
+  Widget? video(SupportMedium m);
+
+  /// Bilgisayarın kameraları ve açık olanı.
+  Future<List<SupportCamera>> cameras();
+  String? get camera;
+
+  /// Bilgisayar: açık kamerayı değiştirir. Açılamazsa eskisi sürer ve hata verir.
+  Future<void> useCamera(String id);
+
+  /// Telefon: ön ve arka kamera arasında geçer.
+  Future<void> flipCamera();
+
+  /// Bütün ortamları kapatır. Dönünce mikrofon ve kamera bırakılmıştır.
   Future<void> close();
 }
 
@@ -40,37 +56,77 @@ final supportPeerFactoryProvider = Provider<SupportPeer Function()>(
   (ref) => WebRtcSupportPeer.new,
 );
 
+/// Uygulamanın kendi sanal kamerası (ADR-0061). Başka kamera varken kendiliğinden seçilmez:
+/// yöneticinin gönderdiği görüntü ona geri gitmesin.
+const _virtualCamera = 'Remote Control Kamera';
+
+/// Kendiliğinden açılacak kamera: [preferred] takılıysa o, değilse ilk gerçek kamera.
+@visibleForTesting
+String? pickCamera(List<SupportCamera> all, String? preferred) =>
+    all.where((c) => c.id == preferred).firstOrNull?.id ??
+    all.where((c) => !c.name.contains(_virtualCamera)).firstOrNull?.id;
+
 /// `flutter_webrtc` ile görüşme ucu. STUN/TURN yok (yalnız yerel ağ), trickle yok. Yankı, gürültü
-/// ve ses düzeyi WebRTC'nin kendi ses işlemesindedir.
+/// ve ses düzeyi WebRTC'nin kendi ses işlemesindedir; görüntünün kalitesini bağlantıya göre o
+/// ayarlar, burada yalnız üst sınır verilir.
 class WebRtcSupportPeer implements SupportPeer {
+  WebRtcSupportPeer({
+    @visibleForTesting Future<MediaStream> Function(String? id)? openCamera,
+  }) : _openCamera = openCamera ?? _getCamera;
+
+  final Future<MediaStream> Function(String? id) _openCamera;
+
   static const gatherTimeout = Duration(seconds: 3);
 
+  /// Bağlandıktan sonra kamera bu sürede hiç kare vermezse açılamamış sayılır.
+  static const cameraTimeout = Duration(seconds: 8);
+  static const maxVideoBitrate = 2500000;
+
   static const _mic = {
-    'audio': {
-      'echoCancellation': true,
-      'noiseSuppression': true,
-      'autoGainControl': true,
-    },
-    'video': false,
+    'echoCancellation': true,
+    'noiseSuppression': true,
+    'autoGainControl': true,
   };
 
   final _state = StreamController<PeerState>.broadcast();
+  final _failures = StreamController<SupportMedium>.broadcast();
+  final _videos = _Notifier();
   RTCPeerConnection? _pc;
-  MediaStream? _local;
-  final _remote = <MediaStreamTrack>[];
-  SupportMedium? _mine, _theirs;
-  var _closed = false;
 
-  /// Mikrofon açılırken doludur; hata vermez.
+  /// Bu ucun açık ortamları.
+  final _local = <SupportMedium, MediaStream>{};
+  final _senders = <SupportMedium, RTCRtpSender>{};
+  final _remote = <MediaStreamTrack>[];
+  final _renderers = <SupportMedium, RTCVideoRenderer>{};
+
+  /// Açılmasına izin verilenler; yalnız azalır.
+  var _allowed = <SupportMedium>{};
+  var _pcSide = false;
+  var _closed = false;
+  var _front = true;
+  String? _camera;
+  Timer? _cameraCheck;
+
+  /// Cihaz açılırken ya da değişirken doludur; hata vermez.
   Future<void>? _opening;
 
   @override
   Stream<PeerState> get state => _state.stream;
+  @override
+  Stream<SupportMedium> get failures => _failures.stream;
+  @override
+  Listenable get videos => _videos;
+  @override
+  String? get camera => _camera;
 
   @visibleForTesting
   RTCPeerConnection? get connection => _pc;
 
   Never _gone() => throw StateError('kapandı');
+
+  static SupportMedium _medium({required bool pc, required bool video}) => video
+      ? (pc ? SupportMedium.pcCam : SupportMedium.adminCam)
+      : (pc ? SupportMedium.pcMic : SupportMedium.adminMic);
 
   Future<RTCPeerConnection> _create() async {
     final pc = await createPeerConnection({
@@ -83,12 +139,12 @@ class WebRtcSupportPeer implements SupportPeer {
       _gone();
     }
     _pc = pc;
-    pc.onTrack = (e) {
-      _remote.add(e.track);
-      if (_theirs == null) e.track.enabled = false; // bu arada kapatıldı
-    };
+    pc.onTrack = (e) => unawaited(_onTrack(e));
     pc.onConnectionState = (s) {
       if (_state.isClosed) return;
+      if (s == RTCPeerConnectionState.RTCPeerConnectionStateConnected) {
+        _watchCamera();
+      }
       _state.add(switch (s) {
         RTCPeerConnectionState.RTCPeerConnectionStateConnected =>
           PeerState.connected,
@@ -102,44 +158,219 @@ class WebRtcSupportPeer implements SupportPeer {
     return pc;
   }
 
-  Future<MediaStreamTrack> _openMic(SupportMedium medium) async {
+  Future<void> _onTrack(RTCTrackEvent e) async {
+    final t = e.track;
+    _remote.add(t);
+    final m = _medium(pc: !_pcSide, video: t.kind == 'video');
+    if (!_allowed.contains(m)) {
+      t.enabled = false; // bu arada kapatıldı
+      return;
+    }
+    if (m.video && e.streams.isNotEmpty) await _show(m, e.streams.first);
+  }
+
+  // --- Görüntü ---
+
+  Future<void> _show(SupportMedium m, MediaStream s) async {
+    try {
+      final old = _renderers[m];
+      if (old != null) {
+        old.srcObject = s;
+        return;
+      }
+      final r = RTCVideoRenderer();
+      await r.initialize();
+      if (_closed || !_allowed.contains(m) || _renderers.containsKey(m)) {
+        await r.dispose();
+        return;
+      }
+      r.srcObject = s;
+      _renderers[m] = r;
+      _videos.notify();
+    } catch (e) {
+      debugPrint('görüntü açılamadı: $e');
+    }
+  }
+
+  Future<void> _hide(SupportMedium m) async {
+    final r = _renderers.remove(m);
+    if (r == null) return;
+    _videos.notify();
+    try {
+      r.srcObject = null;
+      await r.dispose();
+    } catch (_) {}
+  }
+
+  @override
+  Widget? video(SupportMedium m) => switch (_renderers[m]) {
+    final r? => RTCVideoView(
+      r,
+      key: ObjectKey(r),
+      mirror: _local.containsKey(m) && (_pcSide || _front),
+      objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
+    ),
+    null => null,
+  };
+
+  // --- Bu ucun ortamları ---
+
+  /// [f] sürerken [_opening] doludur; kapatma onu bekler.
+  Future<T> _device<T>(Future<T> Function() f) async {
+    while (_opening != null) {
+      await _opening;
+    }
     if (_closed) _gone();
     final done = Completer<void>();
     _opening = done.future;
     try {
-      return await _captureMic(medium);
+      return await f();
     } finally {
       _opening = null;
       done.complete();
     }
   }
 
-  Future<MediaStreamTrack> _captureMic(SupportMedium medium) async {
-    final MediaStream s;
+  /// İzin verilmişse [m]'yi açar. Açılamazsa bildirir ve null döner.
+  Future<MediaStreamTrack?> _open(SupportMedium m) async {
+    if (!_allowed.contains(m)) return null;
     try {
-      s = await navigator.mediaDevices.getUserMedia(_mic);
+      return await _device(() async {
+        final s = await _capture(m);
+        _local[m] = s;
+        if (_closed || !_allowed.contains(m)) {
+          await _release(m); // açılırken kapatıldı
+          return null;
+        }
+        final track = m.video
+            ? s.getVideoTracks().firstOrNull
+            : s.getAudioTracks().firstOrNull;
+        if (track == null) throw StateError('cihaz yok');
+        if (m.video) await _show(m, s);
+        return track;
+      });
     } catch (e) {
-      throw SupportMediaException(medium, e);
-    }
-    _local = s;
-    if (_closed || _mine != medium) {
-      await _stopLocal(); // açılırken kapatıldı
       if (_closed) _gone();
-      throw SupportMediaException(medium, StateError('kapatıldı'));
+      debugPrint('${m.name} açılamadı: $e');
+      await _fail(m);
+      return null;
     }
-    return s.getAudioTracks().firstOrNull ??
-        (throw SupportMediaException(medium, StateError('ses kaynağı yok')));
   }
 
-  Future<void> _stopLocal() async {
-    final s = _local;
-    _local = null;
-    if (s == null) return;
-    for (final t in s.getTracks()) {
-      await t.stop();
-    }
-    await s.dispose();
+  Future<void> _fail(SupportMedium m) async {
+    if (_closed || !_allowed.remove(m)) return;
+    await _release(m);
+    if (!_failures.isClosed) _failures.add(m);
   }
+
+  Future<MediaStream> _capture(SupportMedium m) async {
+    if (!m.video) {
+      return navigator.mediaDevices.getUserMedia({
+        'audio': _mic,
+        'video': false,
+      });
+    }
+    if (_pcSide) {
+      final all = await cameras();
+      _camera = pickCamera(all, _camera);
+      if (_camera == null) throw StateError('kamera yok');
+    }
+    return _openCamera(_camera);
+  }
+
+  static Future<MediaStream> _getCamera(String? id) =>
+      navigator.mediaDevices.getUserMedia({
+        'audio': false,
+        'video': {
+          if (id == null) 'facingMode': 'user',
+          'mandatory': {
+            'minWidth': '1280',
+            'minHeight': '720',
+            'minFrameRate': '30',
+          },
+          'optional': [
+            if (id != null) {'sourceId': id},
+          ],
+        },
+      });
+
+  /// Birinin hatası ötekilerin kapanmasını engellemez.
+  static Future<void> _stop(MediaStream s) async {
+    for (final f in [for (final t in s.getTracks()) t.stop, s.dispose]) {
+      try {
+        await f();
+      } catch (e) {
+        debugPrint('ortam kapatılamadı: $e');
+      }
+    }
+  }
+
+  Future<void> _release(SupportMedium m) async {
+    final s = _local.remove(m);
+    await _hide(m);
+    if (s != null) await _stop(s);
+  }
+
+  @override
+  Future<List<SupportCamera>> cameras() async => [
+    for (final d in await navigator.mediaDevices.enumerateDevices())
+      if (d.kind == 'videoinput') (id: d.deviceId, name: d.label),
+  ];
+
+  @override
+  Future<void> useCamera(String id) => _device(() async {
+    final m = SupportMedium.pcCam;
+    final sender = _senders[m];
+    if (id == _camera || sender == null || !_local.containsKey(m)) return;
+    final s = await _openCamera(id);
+    try {
+      final track = s.getVideoTracks().firstOrNull;
+      if (track == null) throw StateError('kamera yok');
+      if (_closed || !_allowed.contains(m)) return await _stop(s);
+      await sender.replaceTrack(track);
+    } catch (_) {
+      await _stop(s);
+      rethrow;
+    }
+    final old = _local[m];
+    _local[m] = s;
+    _camera = id;
+    await _show(m, s);
+    _videos.notify();
+    if (old != null) await _stop(old);
+  });
+
+  @override
+  Future<void> flipCamera() => _device(() async {
+    final t = _local[SupportMedium.adminCam]?.getVideoTracks().firstOrNull;
+    if (t == null) return;
+    _front = await Helper.switchCamera(t);
+    _videos.notify();
+  });
+
+  /// Kamera başka uygulamadaysa Android açılışta hata vermez, yalnız kare gelmez.
+  void _watchCamera() {
+    final m = _medium(pc: _pcSide, video: true);
+    if (_cameraCheck != null || !_local.containsKey(m)) return;
+    _cameraCheck = Timer(cameraTimeout, () async {
+      try {
+        if (await _framesSent(m) == 0) await _fail(m);
+      } catch (_) {} // sayaç okunamadı: açık sayılır
+    });
+  }
+
+  /// Gönderilen kare sayısı; bilinmiyorsa null.
+  Future<int?> _framesSent(SupportMedium m) async {
+    final reports = await _senders[m]?.getStats();
+    for (final r in reports ?? const <StatsReport>[]) {
+      if (r.type != 'outbound-rtp') continue;
+      final n = r.values['framesEncoded'];
+      if (n is num) return n.toInt();
+    }
+    return null;
+  }
+
+  // --- Anlaşma ---
 
   Future<String> _localSdp(
     RTCPeerConnection pc,
@@ -158,68 +389,105 @@ class WebRtcSupportPeer implements SupportPeer {
     return (await pc.getLocalDescription())?.sdp ?? d.sdp!;
   }
 
+  /// Zayıf bağlantıda WebRTC kareyi ve çözünürlüğü birlikte düşürür.
+  Future<void> _limitVideo() async {
+    final sender = _senders[_medium(pc: _pcSide, video: true)];
+    if (sender == null) return;
+    try {
+      // Okunan ayar geri yazılmaz: içindeki sıfırlar (ör. maxFramerate) sınır sayılıyor.
+      final ok = await sender.setParameters(
+        RTCRtpParameters(
+          degradationPreference: RTCDegradationPreference.BALANCED,
+          encodings: [RTCRtpEncoding(maxBitrate: maxVideoBitrate)],
+        ),
+      );
+      if (!ok) debugPrint('görüntü sınırı kabul edilmedi');
+    } catch (e) {
+      debugPrint('görüntü sınırı verilemedi: $e');
+    }
+  }
+
   @override
-  Future<String> offer(Set<SupportMedium> media) async {
-    _mine = media.contains(SupportMedium.pcMic) ? SupportMedium.pcMic : null;
-    _theirs = media.contains(SupportMedium.adminMic)
-        ? SupportMedium.adminMic
-        : null;
+  Future<String?> offer(Set<SupportMedium> media, {String? camera}) async {
+    _pcSide = true;
+    _allowed = {...media};
+    _camera = camera;
     final pc = await _create();
-    final receive = _theirs != null;
-    if (_mine case final m?) {
-      await pc.addTransceiver(
-        track: await _openMic(m),
-        kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
+    var any = false;
+    for (final video in const [false, true]) {
+      final mine = _medium(pc: true, video: video);
+      final track = await _open(mine);
+      final receive = _allowed.contains(_medium(pc: false, video: video));
+      final send = track != null && _local[mine] != null;
+      if (!send && !receive) continue;
+      any = true;
+      final kind = video
+          ? RTCRtpMediaType.RTCRtpMediaTypeVideo
+          : RTCRtpMediaType.RTCRtpMediaTypeAudio;
+      if (!send) {
+        await pc.addTransceiver(
+          kind: kind,
+          init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
+        );
+        continue;
+      }
+      final t = await pc.addTransceiver(
+        track: track,
+        kind: kind,
         init: RTCRtpTransceiverInit(
           direction: receive
               ? TransceiverDirection.SendRecv
               : TransceiverDirection.SendOnly,
-          streams: [_local!],
+          streams: [_local[mine]!],
         ),
       );
-    } else {
-      await pc.addTransceiver(
-        kind: RTCRtpMediaType.RTCRtpMediaTypeAudio,
-        init: RTCRtpTransceiverInit(direction: TransceiverDirection.RecvOnly),
-      );
+      _senders[mine] = t.sender;
     }
-    return _localSdp(pc, pc.createOffer);
+    return any ? _localSdp(pc, pc.createOffer) : null;
   }
 
   @override
   Future<void> accept(String sdp) async {
     if (_closed) _gone();
     await _pc!.setRemoteDescription(RTCSessionDescription(sdp, 'answer'));
+    await _limitVideo();
   }
 
   @override
   Future<String> answer(String sdp, Set<SupportMedium> media) async {
-    _mine = media.contains(SupportMedium.adminMic)
-        ? SupportMedium.adminMic
-        : null;
-    _theirs = media.contains(SupportMedium.pcMic) ? SupportMedium.pcMic : null;
+    _allowed = {...media};
     final pc = await _create();
     await pc.setRemoteDescription(RTCSessionDescription(sdp, 'offer'));
-    if (_mine case final m?) await pc.addTrack(await _openMic(m), _local!);
+    for (final m in const [SupportMedium.adminMic, SupportMedium.adminCam]) {
+      final track = await _open(m);
+      final stream = _local[m];
+      if (track == null || stream == null) continue;
+      _senders[m] = await pc.addTrack(track, stream);
+    }
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
         await Helper.setSpeakerphoneOnButPreferBluetooth();
       } catch (_) {} // ses yine telefonun seçtiği yerden çalar
     }
-    return _localSdp(pc, pc.createAnswer);
+    final d = await _localSdp(pc, pc.createAnswer);
+    await _limitVideo();
+    return d;
   }
 
   @override
   Future<void> keepOnly(Set<SupportMedium> media) async {
-    if (_mine case final m? when !media.contains(m)) {
-      _mine = null;
-      await _opening; // açılış bitince kendisi kapatır
-      await _stopLocal();
+    final off = _allowed.difference(media);
+    if (off.isEmpty) return;
+    _allowed = _allowed.intersection(media);
+    while (_opening != null) {
+      await _opening; // açılış bitince kendisi de kapatır
     }
-    if (_theirs case final t? when !media.contains(t)) {
-      _theirs = null;
-      for (final track in _remote) {
-        track.enabled = false;
+    for (final m in off) {
+      await _release(m);
+    }
+    for (final t in _remote) {
+      if (!_allowed.contains(_medium(pc: !_pcSide, video: t.kind == 'video'))) {
+        t.enabled = false;
       }
     }
   }
@@ -228,11 +496,19 @@ class WebRtcSupportPeer implements SupportPeer {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
-    try {
+    _cameraCheck?.cancel();
+    while (_opening != null) {
       await _opening;
-      await _stopLocal();
-    } catch (e) {
-      debugPrint('mikrofon kapatılamadı: $e');
+    }
+    for (final m in _local.keys.toList()) {
+      try {
+        await _release(m);
+      } catch (e) {
+        debugPrint('${m.name} kapatılamadı: $e');
+      }
+    }
+    for (final m in _renderers.keys.toList()) {
+      await _hide(m);
     }
     for (final f in [_pc?.close, _pc?.dispose]) {
       try {
@@ -240,5 +516,10 @@ class WebRtcSupportPeer implements SupportPeer {
       } catch (_) {}
     }
     await _state.close();
+    await _failures.close();
   }
+}
+
+class _Notifier extends ChangeNotifier {
+  void notify() => notifyListeners();
 }
