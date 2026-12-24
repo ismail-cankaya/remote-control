@@ -2,7 +2,9 @@ package balance
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
 	"remotecontrol/windows-agent/internal/db"
@@ -35,6 +37,14 @@ var schema = []string{
 		ms INTEGER NOT NULL,
 		PRIMARY KEY (sid, day, app)
 	) WITHOUT ROWID`,
+	// app: sürenin yazıldığı ad; keys: uygulamanın bütün adları (JSON).
+	`CREATE TABLE balance_apps (
+		app TEXT PRIMARY KEY,
+		name TEXT NOT NULL,
+		keys TEXT NOT NULL
+	) WITHOUT ROWID;
+	ALTER TABLE balance_rules ADD COLUMN app_name TEXT NOT NULL DEFAULT '';
+	ALTER TABLE balance_rules ADD COLUMN app_keys TEXT NOT NULL DEFAULT '';`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -45,6 +55,8 @@ type account struct {
 	used      time.Duration
 	pending   time.Duration // diske yazılmamış kısmı
 	rules     []Rule
+	apps      map[string]time.Duration // uygulama başına bugünkü süre
+	dirty     map[string]bool          // diske yazılmamış uygulamalar
 
 	ahead  bool             // saat geri alınmış: sayılan gün takvimden ileride
 	warned map[int64]string // ilk uyarının verildiği gün
@@ -58,6 +70,47 @@ func (a *account) rule(id int64) *Rule {
 		}
 	}
 	return nil
+}
+
+// limit bilgisayarın tamamına konan sınırdır.
+func (a *account) limit() *Rule {
+	for i := range a.rules {
+		if a.rules[i].whole() {
+			return &a.rules[i]
+		}
+	}
+	return nil
+}
+
+// usedFor kuralın saydığı bugünkü süredir.
+func (a *account) usedFor(r Rule) time.Duration {
+	if r.whole() {
+		return a.used
+	}
+	var d time.Duration
+	for i, k := range r.App.Keys {
+		if !slices.Contains(r.App.Keys[:i], k) {
+			d += a.apps[k]
+		}
+	}
+	return d
+}
+
+// countApp süreyi öndeki uygulamaya yazar. Kural uygulamayı başka adından tanıdıysa süre kuralın
+// adına yazılır; yoksa sınır hiç dolmazdı.
+func (a *account) countApp(app *App, step time.Duration) {
+	if app == nil || step == 0 {
+		return
+	}
+	key := app.Keys[0]
+	for _, r := range a.rules {
+		if r.matches(app) && !slices.Contains(r.App.Keys, key) {
+			key = r.App.Keys[0]
+			break
+		}
+	}
+	a.apps[key] += step
+	a.dirty[key] = true
 }
 
 type store struct{ db *db.DB }
@@ -84,7 +137,12 @@ func (s store) load() (map[string]*account, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	rules, err := s.db.Query(`SELECT sid, id, minutes, action, skip_day FROM balance_rules WHERE app = '' ORDER BY id`)
+	for _, a := range out {
+		if a.apps, err = s.appUsage(a.sid, a.day); err != nil {
+			return nil, err
+		}
+	}
+	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day FROM balance_rules ORDER BY id`)
 	if err != nil {
 		return nil, err
 	}
@@ -92,8 +150,12 @@ func (s store) load() (map[string]*account, error) {
 	for rules.Next() {
 		var sid string
 		var r Rule
-		if err := rules.Scan(&sid, &r.ID, &r.Minutes, &r.Action, &r.SkipDay); err != nil {
+		var app, keys string
+		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay); err != nil {
 			return nil, err
+		}
+		if app != "" {
+			r.App.Keys = decodeKeys(app, keys)
 		}
 		if a := out[sid]; a != nil {
 			a.rules = append(a.rules, r)
@@ -103,7 +165,62 @@ func (s store) load() (map[string]*account, error) {
 }
 
 func newAccount(sid, name string) *account {
-	return &account{sid: sid, name: name, warned: map[int64]string{}, told: map[int64]string{}}
+	return &account{sid: sid, name: name, warned: map[int64]string{}, told: map[int64]string{},
+		apps: map[string]time.Duration{}, dirty: map[string]bool{}}
+}
+
+// decodeKeys: ilk ad her zaman app'tir.
+func decodeKeys(app, raw string) []string {
+	var keys []string
+	_ = json.Unmarshal([]byte(raw), &keys)
+	return append([]string{app}, slices.DeleteFunc(keys, func(k string) bool { return k == app || k == "" })...)
+}
+
+func encodeKeys(keys []string) string {
+	b, _ := json.Marshal(keys)
+	return string(b)
+}
+
+func (s store) appUsage(sid, day string) (map[string]time.Duration, error) {
+	out := map[string]time.Duration{}
+	rows, err := s.db.Query(`SELECT app, ms FROM balance_usage WHERE sid = ? AND day = ? AND app <> ''`, sid, day)
+	if err != nil {
+		return out, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var app string
+		var ms int64
+		if err := rows.Scan(&app, &ms); err != nil {
+			return out, err
+		}
+		out[app] = time.Duration(ms) * time.Millisecond
+	}
+	return out, rows.Err()
+}
+
+// loadApps görülen uygulamaların adlarını okur.
+func (s store) loadApps() (map[string]App, error) {
+	out := map[string]App{}
+	rows, err := s.db.Query(`SELECT app, name, keys FROM balance_apps`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var app, name, keys string
+		if err := rows.Scan(&app, &name, &keys); err != nil {
+			return nil, err
+		}
+		out[app] = App{Keys: decodeKeys(app, keys), Name: name}
+	}
+	return out, rows.Err()
+}
+
+func (s store) saveApp(a App) error {
+	_, err := s.db.Exec(`INSERT INTO balance_apps (app, name, keys) VALUES (?, ?, ?)
+		ON CONFLICT (app) DO UPDATE SET name = excluded.name, keys = excluded.keys`, a.Keys[0], a.Name, encodeKeys(a.Keys))
+	return err
 }
 
 func (s store) usage(sid, day string) (time.Duration, error) {
@@ -133,9 +250,15 @@ func (s store) flush(a *account) error {
 	if _, err := tx.Exec(upsertAccount, a.sid, a.name, a.zone, a.day); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(`INSERT INTO balance_usage (sid, day, app, ms) VALUES (?, ?, '', ?)
-		ON CONFLICT (sid, day, app) DO UPDATE SET ms = excluded.ms`, a.sid, a.day, a.used.Milliseconds()); err != nil {
+	const upsert = `INSERT INTO balance_usage (sid, day, app, ms) VALUES (?, ?, ?, ?)
+		ON CONFLICT (sid, day, app) DO UPDATE SET ms = excluded.ms`
+	if _, err := tx.Exec(upsert, a.sid, a.day, "", a.used.Milliseconds()); err != nil {
 		return err
+	}
+	for app := range a.dirty {
+		if _, err := tx.Exec(upsert, a.sid, a.day, app, a.apps[app].Milliseconds()); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -144,6 +267,9 @@ func (s store) flush(a *account) error {
 func (s store) purge(sid string) error {
 	_, err := s.db.Exec(`DELETE FROM balance_usage WHERE sid = ?1 AND day NOT IN
 		(SELECT DISTINCT day FROM balance_usage WHERE sid = ?1 ORDER BY day DESC LIMIT ?2)`, sid, keepDays)
+	if err == nil { // hiçbir kayıtta kalmayan uygulama adları
+		_, err = s.db.Exec(`DELETE FROM balance_apps WHERE app NOT IN (SELECT app FROM balance_usage)`)
+	}
 	return err
 }
 
@@ -163,10 +289,15 @@ func (s store) saveRule(a *account, r Rule) (int64, error) {
 	if _, err := tx.Exec(upsertAccount, a.sid, a.name, a.zone, a.day); err != nil {
 		return 0, err
 	}
+	app, keys := "", ""
+	if !r.whole() {
+		app, keys = r.App.Keys[0], encodeKeys(r.App.Keys)
+	}
 	var id int64
-	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, minutes, action, skip_day) VALUES (?, '', ?, ?, ?)
-		ON CONFLICT (sid, app) DO UPDATE SET minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day
-		RETURNING id`, a.sid, r.Minutes, r.Action, r.SkipDay).Scan(&id); err != nil {
+	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day
+		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay).Scan(&id); err != nil {
 		return 0, err
 	}
 	return id, tx.Commit()
