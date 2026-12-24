@@ -9,6 +9,14 @@ import '../screens/balance/balance_text.dart';
 import '../screens/this_device/admin_gateway.dart';
 import 'panel_providers.dart';
 
+/// Bilgisayarın yapabildiği eylemler; 5.2 öncesi yalnız uyarır ve kilitler.
+List<BalanceAction> balanceActions(WidgetRef ref, String? deviceId) =>
+    deviceId == null ||
+        ref.read(capabilitiesProvider(deviceId)).value?.of(Cap.balanceDim) ==
+            CapabilityState.available
+    ? BalanceAction.values
+    : const [BalanceAction.warn, BalanceAction.lock];
+
 /// Bir bilgisayarın ([deviceId]) ya da bu bilgisayarın (null) süre sayacı; null: desteklenmiyor.
 class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
   BalanceNotifier(this.deviceId);

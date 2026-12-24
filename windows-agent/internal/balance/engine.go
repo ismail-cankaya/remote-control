@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -21,11 +22,17 @@ const (
 	maxStep = 30 * time.Second
 	// idleAfter süresince dokunulmaz ve ses çalmazsa sayaç durur.
 	idleAfter = 5 * time.Minute
+	// sleepGap'ten uzun uyku, uyanınca yeniden süre verir.
+	sleepGap = 3 * time.Second
+	// sleepWait: uyku bu sürede gelmezse ekran kilitlenir.
+	sleepWait = 15 * time.Second
 	// soundHold, sessiz sahnelerin sayacı durdurmaması içindir.
 	soundHold = time.Minute
 	// clockSlack'ten büyük saat değişikliği bildirilir.
 	clockSlack = 2 * time.Minute
 	callTime   = 3 * time.Second
+	// shadeTime, karartma sürecinin açılması için de yeter.
+	shadeTime = 8 * time.Second
 
 	dayFormat = "2006-01-02"
 )
@@ -73,10 +80,16 @@ func (n Notice) urgency() int {
 	if n.Kind == NoticeOver {
 		u += 2
 	}
-	if n.Action == ActionLock {
+	if n.Action != ActionWarn {
 		u++
 	}
 	return u
+}
+
+// Shade, karartılan ekranda yazandır.
+type Shade struct {
+	App     string `json:"app"` // yalnız bu uygulama öndeyken; boş: bilgisayarın tamamı
+	Minutes int    `json:"minutes"`
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -106,6 +119,11 @@ type Options struct {
 	Resolve func(ctx context.Context, id string) (App, error)
 	Notify  func(ctx context.Context, session uint32, n Notice) error
 	Lock    func(ctx context.Context, session uint32) error
+	// Front, yardımcı yanıt vermezken öndeki uygulamadır; nil olabilir.
+	Front func(ctx context.Context, session uint32) (a *App, ok bool)
+	// Shade ekranı karartır; v nil ise açar. Karartma sürdükçe her adımda çağrılır.
+	Shade func(ctx context.Context, session uint32, v *Shade) error
+	Sleep func() error
 	// Disconnect oturumu yardımcısız olarak ekrandan ayırır; programlar açık kalır.
 	Disconnect func(session uint32) error
 	Accounts   func() ([]Account, error)
@@ -131,15 +149,18 @@ type live struct {
 	lastSound time.Duration // Awake; 0: yok
 	app       *App          // son bilinen
 	rules     map[int64]*stretch
+	dimmed    bool // karartma istendi
+	shaded    bool // ekran karartıldı: süre sayılmaz
 }
 
 // stretch bir kuralın bu dönemdeki uyarısıdır. waited uyarıdan beri kuralın geçerli olduğu
 // (uygulama kuralında: uygulamanın önde durduğu) süredir; başka uygulamaya geçip dönmek onu
 // baştan başlatmaz.
 type stretch struct {
-	told   bool // bu dönemde uyarıldı
-	waited time.Duration
-	over   bool // dolduğu söylendi
+	told    bool // bu dönemde uyarıldı
+	waited  time.Duration
+	over    bool          // dolduğu söylendi
+	sleepAt time.Duration // uyku istendiğindeki waited; 0: istenmedi
 }
 
 // Engine süreyi sayar ve kuralları uygular.
@@ -157,6 +178,8 @@ type Engine struct {
 	lastWall                     time.Time
 	lastUp, lastAwake, lastFlush time.Duration
 	sessions                     []Session
+
+	kick chan struct{} // değişiklik hemen uygulansın
 }
 
 // Open tabloları kurar ve kayıtları okur.
@@ -182,7 +205,7 @@ func Open(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}, apps: apps}, nil
+	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}, apps: apps, kick: make(chan struct{}, 1)}, nil
 }
 
 // SetHooks bildirimleri sonradan bağlar; Run'dan önce çağrılmalıdır.
@@ -201,11 +224,16 @@ func (e *Engine) Run(ctx context.Context) {
 			e.mu.Unlock()
 			return
 		case <-t.C:
+		case <-e.kick:
 		}
 	}
 }
 
 func (e *Engine) changed() {
+	select {
+	case e.kick <- struct{}{}:
+	default:
+	}
 	if e.o.Changed != nil {
 		e.o.Changed()
 	}
@@ -223,7 +251,7 @@ func (e *Engine) tick(ctx context.Context) {
 	woke := false
 	if e.started {
 		step = awake - e.lastAwake
-		if step > maxStep || (up-e.lastUp)-step > maxStep {
+		if step > maxStep || (up-e.lastUp)-step > sleepGap {
 			woke = true
 		}
 		if step > maxStep {
@@ -254,6 +282,8 @@ func (e *Engine) tick(ctx context.Context) {
 				a.App = nil
 			}
 			activity[s.ID] = a
+		} else if a, ok := e.fallback(ctx, s); ok {
+			activity[s.ID] = a
 		}
 		cancel()
 	}
@@ -271,6 +301,44 @@ func (e *Engine) tick(ctx context.Context) {
 	if changed {
 		e.changed()
 	}
+}
+
+// fallback, yardımcı yanıt vermezken uygulama sınırı olan hesabın öndeki uygulamasını SYSTEM
+// yetkili süreçten okur. Oturum etkin sayılır.
+func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
+	e.mu.Lock()
+	a := e.accounts[s.SID]
+	need := e.o.Front != nil && a != nil && slices.ContainsFunc(a.rules, func(r Rule) bool { return !r.whole() })
+	e.mu.Unlock()
+	if !need {
+		return Activity{}, false
+	}
+	c, cancel := context.WithTimeout(ctx, shadeTime)
+	defer cancel()
+	app, ok := e.o.Front(c, s.ID)
+	if !ok {
+		return Activity{}, false
+	}
+	if app != nil && !app.valid() {
+		app = nil
+	}
+	if app != nil { // bu süreç uygulama listesini bilmez; daha önce görülen ad ve kimlik korunur
+		e.mu.Lock()
+		if _, ok := e.apps[app.Keys[0]]; !ok {
+			for _, k := range slices.Sorted(maps.Keys(e.apps)) {
+				if slices.ContainsFunc(app.Keys, func(x string) bool { return slices.Contains(e.apps[k].Keys, x) }) {
+					known := e.apps[k]
+					app = &known
+					break
+				}
+			}
+		} else {
+			known := e.apps[app.Keys[0]]
+			app = &known
+		}
+		e.mu.Unlock()
+	}
+	return Activity{App: app, Sound: true}, true
 }
 
 // count bir adımı sayar ve yapılacakları döner. e.mu altında çağrılır.
@@ -296,6 +364,10 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		}
 		if s.Locked {
 			l.locked = true
+			if l.dimmed {
+				l.dimmed, l.shaded = false, false
+				effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, nil) })
+			}
 			continue
 		}
 		if l.locked || woke {
@@ -312,7 +384,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			l.lastSound = awake
 		}
 		active := act.Idle < idleAfter || l.lastSound > 0 && awake-l.lastSound < soundHold
-		if active && !first && !counted[s.SID] {
+		if active && !first && !l.shaded && !counted[s.SID] {
 			counted[s.SID] = true
 			a.used += step
 			a.pending += step
@@ -320,7 +392,8 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			e.seen(l.app)
 		}
 		var notice *Notice
-		lock := false
+		lock, sleep := false, false
+		var dim *Shade
 		for _, r := range a.rules {
 			if !r.whole() && !r.matches(l.app) {
 				continue // yalnız uygulama öndeyken
@@ -333,17 +406,42 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 				changed = true
 				effects = append(effects, func(context.Context) { e.event(*x) })
 			}
-			lock = lock || act
+			switch {
+			case !act:
+			case r.Action == ActionLock:
+				lock = true
+			case r.Action == ActionDim:
+				if dim == nil || r.whole() {
+					dim = &Shade{App: r.App.Name, Minutes: r.Minutes}
+				}
+			case r.Action == ActionSleep:
+				st := l.rules[r.ID]
+				if st.sleepAt == 0 {
+					sleep, st.sleepAt = true, st.waited
+				} else if st.waited-st.sleepAt >= sleepWait {
+					lock = true // uyku gelmedi
+				}
+			}
+		}
+		if dim != nil || l.dimmed {
+			l.dimmed = dim != nil
+			l.shaded = l.shaded && l.dimmed
+			effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, dim) })
 		}
 		switch {
 		case lock:
 			effects = append(effects, func(ctx context.Context) { e.lock(ctx, s.ID) })
+		case sleep:
+			effects = append(effects, func(ctx context.Context) { e.sleep(ctx, s.ID) })
 		case notice != nil:
 			effects = append(effects, func(ctx context.Context) { e.notify(ctx, s.ID, *notice) })
 		}
 	}
-	for id := range e.live {
+	for id, l := range e.live {
 		if !present[id] {
+			if l.dimmed {
+				effects = append(effects, func(ctx context.Context) { e.shade(ctx, id, nil) })
+			}
 			delete(e.live, id)
 		}
 	}
@@ -372,8 +470,9 @@ func (e *Engine) seen(a *App) {
 	}
 }
 
-// apply geçerli bir kuralın uyarısını, olayını ve eylemini seçer. e.mu altında çağrılır.
-func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Notice, x *Event, lock bool) {
+// apply geçerli bir kuralın uyarısını ve olayını seçer; act: eylemin zamanı geldi. e.mu altında
+// çağrılır.
+func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Notice, x *Event, act bool) {
 	v := Evaluate(r, a.day, a.usedFor(r))
 	st := l.rules[r.ID]
 	if st == nil {
@@ -410,13 +509,13 @@ func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Noti
 		x = &Event{Kind: EventReached, Account: a.name, App: r.App.Name, Action: r.Action}
 	}
 	due := max(Grace-st.waited, 0)
-	if r.Action == ActionLock && due == 0 {
+	if r.Action != ActionWarn && due == 0 {
 		return nil, x, true
 	}
 	if !st.over {
 		st.over = true
 		n = &Notice{Kind: NoticeOver, Action: r.Action, App: r.App.Name}
-		if r.Action == ActionLock {
+		if r.Action != ActionWarn {
 			n.In = due
 		}
 	}
@@ -434,6 +533,36 @@ func (e *Engine) lock(ctx context.Context, session uint32) {
 	e.o.Log.Warn("süre doldu ama ekran kilitlenmedi; oturum ayrılıyor", "err", err)
 	if err := e.o.Disconnect(session); err != nil {
 		e.o.Log.Error("süre doldu ama oturum ayrılamadı", "err", err)
+	}
+}
+
+// shade ekranı karartır ya da açar; karartılamazsa kilitler.
+func (e *Engine) shade(ctx context.Context, session uint32, v *Shade) {
+	c, cancel := context.WithTimeout(ctx, shadeTime)
+	defer cancel()
+	err := e.o.Shade(c, session, v)
+	if v == nil {
+		if err != nil {
+			e.o.Log.Warn("karartma kaldırılamadı", "err", err)
+		}
+		return
+	}
+	e.mu.Lock()
+	if l := e.live[session]; l != nil {
+		l.shaded = err == nil
+	}
+	e.mu.Unlock()
+	if err != nil {
+		e.o.Log.Warn("ekran karartılamadı; kilitleniyor", "err", err)
+		e.lock(ctx, session)
+	}
+}
+
+// sleep bilgisayarı uyutur; uyutulamazsa ekranı kilitler.
+func (e *Engine) sleep(ctx context.Context, session uint32) {
+	if err := e.o.Sleep(); err != nil {
+		e.o.Log.Warn("bilgisayar uyutulamadı; ekran kilitleniyor", "err", err)
+		e.lock(ctx, session)
 	}
 }
 

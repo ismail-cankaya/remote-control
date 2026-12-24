@@ -784,7 +784,7 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 |---|---|
 | `balance.get` | `{}` |
 | `balance.apps` | `{}` — sınır konabilecek uygulamalar; yanıtı `app.list` (§5.11) biçimindedir (5.1.0) |
-| `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"}` — günlük sınırı koyar ya da değiştirir. `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır |
+| `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"\|"dim"\|"sleep"}` — günlük sınırı koyar ya da değiştirir. `dim` (ekranı karart) ve `sleep` (uyut) `balance.dim` yeteneği ister (5.2.0). `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır |
 | `balance.remove` | `{sid, id}` |
 | `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
@@ -860,6 +860,16 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
+
+### 8.0 Karartma süreci (`rc-session --shade`, 5.2.0)
+
+Servis süresi dolan oturumda **SYSTEM belirteciyle** başlatır ([ADR-0069](../docs/adr/0069-dim-and-sleep-actions.md)): `rc-session --shade --pipe <boru>`. Boru yalnız SYSTEM'e açıktır; PID ve Session 0 doğrulaması yukarıdaki gibidir. Boru kapanınca süreç çıkar ve ekran açılır.
+
+| Metot | params | result |
+|---|---|---|
+| `shade.show` | `{app, minutes}` — `app` boşsa bilgisayarın tamamı | `{}`; ekran karartılamadıysa `unavailable` |
+| `shade.hide` | `{}` | `{}` |
+| `shade.front` | `{}` | `{app?: {keys, name}}` — öndeki uygulama; oturum yardımcısı yanıt vermezken sorulur |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 

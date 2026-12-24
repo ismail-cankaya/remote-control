@@ -39,6 +39,7 @@ import (
 	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/server"
 	"remotecontrol/windows-agent/internal/session"
+	"remotecontrol/windows-agent/internal/shade"
 	"remotecontrol/windows-agent/internal/store"
 	"remotecontrol/windows-agent/internal/support"
 	"remotecontrol/windows-agent/internal/sysinfo"
@@ -270,7 +271,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		})
 		deps.Alerts, deps.Jobs, deps.MessageAlerts, deps.ClockAlerts = al, al, al, al
 		if data != nil {
-			if lim.e, err = openBalance(data, m, log); err != nil {
+			sm := shade.New(shade.WindowsLaunch(opt.HelperExe), log)
+			defer sm.Close()
+			if lim.e, err = openBalance(data, m, sm, func() error { return deps.Power.Suspend(false) }, log); err != nil {
 				lim.e = nil
 				log.Error("süre sayacı açılamadı", "err", err)
 			}

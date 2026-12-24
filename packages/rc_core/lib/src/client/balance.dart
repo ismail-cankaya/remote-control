@@ -6,7 +6,13 @@ import 'pc_models.dart';
 /// Süre dolunca yapılacak eylem (§5.23).
 enum BalanceAction {
   warn,
-  lock;
+  lock,
+
+  /// Ekran karartılır (5.2).
+  dim,
+
+  /// Bilgisayar uyur (5.2).
+  sleep;
 
   static BalanceAction parse(Object? v) =>
       values.where((a) => a.name == v).firstOrNull ?? warn;

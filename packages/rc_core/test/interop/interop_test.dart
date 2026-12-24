@@ -618,7 +618,11 @@ void agentTests(AgentKind kind) {
         child.sid,
         app: 'steam:42',
         minutes: 30,
-        action: BalanceAction.lock,
+        action: BalanceAction.dim,
+      );
+      expect(
+        withApp.expand((a) => a.appRules).single.action,
+        BalanceAction.dim,
       );
       final kid = withApp.singleWhere((a) => a.sid == child.sid);
       expect(kid.apps, isNotNull);

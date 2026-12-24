@@ -4460,4 +4460,22 @@ class RcLocalizationsTr extends RcLocalizations {
   String balanceAppRemoveConfirm(String name, String app) {
     return '$name hesabındaki $app sınırı kaldırılsın mı?';
   }
+
+  @override
+  String get balanceActionDim => 'Karart';
+
+  @override
+  String get balanceActionSleep => 'Uyut';
+
+  @override
+  String get balanceDimHint =>
+      'Bütün ekranlar kararır. Programlar kapanmaz; bilgisayar oradan kapatılabilir ya da hesap değiştirilebilir.';
+
+  @override
+  String get balanceAppDimHint =>
+      'Ekran yalnız bu uygulama öndeyken kararır. Başka uygulamaya geçilince açılır.';
+
+  @override
+  String get balanceSleepHint =>
+      'Bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur.';
 }

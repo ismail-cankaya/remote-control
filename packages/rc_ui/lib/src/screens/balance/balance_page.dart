@@ -128,8 +128,13 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
         : a.appRules.where((r) => r.app!.id == app.id).firstOrNull;
     final picked = await showDialog<_LimitChoice>(
       context: context,
-      builder: (_) =>
-          _LimitDialog(account: a, admins: widget.admins, rule: rule, app: app),
+      builder: (_) => _LimitDialog(
+        account: a,
+        admins: widget.admins,
+        rule: rule,
+        app: app,
+        actions: balanceActions(ref, widget.deviceId),
+      ),
     );
     if (picked == null || !mounted) return;
     switch (picked) {
@@ -418,6 +423,7 @@ class _RemoveLimit extends _LimitChoice {
 /// Süre ve eylem seçimi. Uygulama kuralında durdurma ve kaldırma da buradadır.
 class _LimitDialog extends StatefulWidget {
   const _LimitDialog({
+    required this.actions,
     required this.account,
     required this.admins,
     this.rule,
@@ -426,6 +432,7 @@ class _LimitDialog extends StatefulWidget {
   final BalanceAccount account;
   final BalanceRule? rule;
   final BalanceApp? app;
+  final List<BalanceAction> actions;
   final List<String> admins;
 
   @override
@@ -502,15 +509,15 @@ class _LimitDialogState extends State<_LimitDialog> {
           const SizedBox(height: 8),
           RcChoice<BalanceAction>(
             options: {
-              for (final a in BalanceAction.values)
-                a: balanceActionText(l10n, a),
+              for (final a in widget.actions) a: balanceActionText(l10n, a),
             },
             value: _action,
             onChanged: (a) => setState(() => _action = a),
           ),
           const SizedBox(height: 16),
-          if (widget.app != null && _action == BalanceAction.lock) ...[
-            Text(l10n.balanceAppLockHint),
+          if (balanceActionHint(l10n, _action, app: widget.app != null)
+              case final hint?) ...[
+            Text(hint),
             const SizedBox(height: 12),
           ],
           if (widget.app != null && widget.rule != null) ...[

@@ -62,9 +62,11 @@ func TestBalance(t *testing.T) {
 	}{
 		{`{"kind":"soon","leftSeconds":595,"action":"warn"}`, "Süre azalıyor", "10 dakika kaldı.", 20 * time.Second},
 		{`{"kind":"soon","leftSeconds":58,"action":"lock"}`, "Süre azalıyor", "1 dakikadan az kaldı. Süre dolunca ekran kilitlenir", 20 * time.Second},
-		{`{"kind":"over","action":"lock","inSeconds":60}`, "Süre doldu", "60 saniye sonra kilitlenecek", time.Minute},
+		{`{"kind":"over","action":"lock","inSeconds":60}`, "Süre doldu", "60 saniye sonra ekran kilitlenecek; işinizi", time.Minute},
 		{`{"kind":"soon","leftSeconds":595,"action":"lock","app":"Oyun"}`, "Süre azalıyor", "Bugünkü “Oyun” sürenizin bitmesine 10 dakika kaldı. Süre dolunca bu uygulama öndeyken ekran", 20 * time.Second},
-		{`{"kind":"over","action":"lock","inSeconds":60,"app":"Oyun"}`, "Süre doldu", "Uygulamayı kapatın; açık kalırsa ekran 60 saniye", time.Minute},
+		{`{"kind":"over","action":"lock","inSeconds":60,"app":"Oyun"}`, "Süre doldu", "Uygulamayı kapatın; açık kalırsa 60 saniye sonra ekran kilitlenecek.", time.Minute},
+		{`{"kind":"soon","leftSeconds":595,"action":"sleep"}`, "Süre azalıyor", "Süre dolunca bilgisayar uyur;", 20 * time.Second},
+		{`{"kind":"over","action":"dim","inSeconds":60}`, "Süre doldu", "60 saniye sonra ekran karartılacak;", time.Minute},
 		{`{"kind":"over","action":"warn"}`, "Süre doldu", "süreniz doldu.", 30 * time.Second},
 	} {
 		if _, err := call("balance.notice", c.params); err != nil {

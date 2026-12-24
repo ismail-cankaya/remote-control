@@ -1,0 +1,60 @@
+package helper
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"log/slog"
+	"strings"
+	"testing"
+
+	"remotecontrol/windows-agent/internal/protocol"
+)
+
+type fakeShade struct {
+	view   *ShadeView
+	err    error
+	nofree bool
+}
+
+func (f *fakeShade) Show(v ShadeView) error { f.view = &v; return f.err }
+func (f *fakeShade) Hide()                  { f.view = nil }
+func (f *fakeShade) Front() (FrontApp, bool) {
+	return FrontApp{Keys: []string{"exe:a.exe"}, Name: "A"}, !f.nofree
+}
+
+func TestShadeHandler(t *testing.T) {
+	f := &fakeShade{}
+	h := ShadeHandler(f, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	call := func(m, p string) (any, *protocol.Error) { return h(context.Background(), m, json.RawMessage(p)) }
+	if _, err := call("shade.show", `{"app":"Oyun","minutes":90}`); err != nil || f.view.App != "Oyun" {
+		t.Fatal(err)
+	}
+	if s := f.view.title() + f.view.body(); !strings.Contains(s, "“Oyun” için bugünkü süre doldu") || !strings.Contains(s, "1 saat 30 dakika. Yeni süre gece yarısı") {
+		t.Errorf("yazı %q", s)
+	}
+	if s := (ShadeView{Minutes: 60}).body(); !strings.Contains(s, "Günlük sınır: 1 saat.") {
+		t.Errorf("yazı %q", s)
+	}
+	if _, err := call("shade.show", `{}`); err == nil || err.Code != protocol.CodeInvalidParams {
+		t.Error(err)
+	}
+	if _, err := call("shade.hide", `{}`); err != nil || f.view != nil {
+		t.Error("kapanmadı")
+	}
+	if r, _ := call("shade.front", `{}`); r.(map[string]any)["app"].(FrontApp).Name != "A" {
+		t.Error(r)
+	}
+	f.nofree = true
+	if r, _ := call("shade.front", `{}`); r != struct{}{} {
+		t.Error("masaüstü", r)
+	}
+	f.err = errors.New("x")
+	if _, err := call("shade.show", `{"minutes":1}`); err == nil || err.Code != protocol.CodeUnavailable {
+		t.Error(err)
+	}
+	if _, err := call("session.lock", `{}`); err == nil || err.Code != protocol.CodeUnknownMethod {
+		t.Error("yalnız karartma metotları", err)
+	}
+}

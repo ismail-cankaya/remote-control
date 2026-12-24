@@ -10,9 +10,23 @@ String balanceTime(RcLocalizations l10n, Duration d, {bool roundUp = false}) {
   return m == 0 ? l10n.balanceHours(h) : l10n.balanceHoursMinutes(h, m);
 }
 
+/// Eylemin seçim ekranındaki açıklaması; [app]: sınır bir uygulamaya.
+String? balanceActionHint(
+  RcLocalizations l10n,
+  BalanceAction a, {
+  required bool app,
+}) => switch (a) {
+  BalanceAction.warn => null,
+  BalanceAction.lock => app ? l10n.balanceAppLockHint : null,
+  BalanceAction.dim => app ? l10n.balanceAppDimHint : l10n.balanceDimHint,
+  BalanceAction.sleep => l10n.balanceSleepHint,
+};
+
 String balanceActionText(RcLocalizations l10n, BalanceAction a) => switch (a) {
   BalanceAction.warn => l10n.balanceActionWarn,
   BalanceAction.lock => l10n.balanceActionLock,
+  BalanceAction.dim => l10n.balanceActionDim,
+  BalanceAction.sleep => l10n.balanceActionSleep,
 };
 
 /// Kuralın bugünkü durumu.

@@ -1,0 +1,480 @@
+//go:build windows
+
+package helper
+
+import (
+	"errors"
+	"log/slog"
+	"runtime"
+	"slices"
+	"sync"
+	"syscall"
+	"time"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+
+	"remotecontrol/windows-agent/internal/power"
+	"remotecontrol/windows-agent/internal/shellcom"
+	"remotecontrol/windows-agent/internal/winlist"
+)
+
+var (
+	procEnumDisplayMonitors  = modUser32.NewProc("EnumDisplayMonitors")
+	procShowWindowAsync      = modUser32.NewProc("ShowWindowAsync")
+	procGetAncestor          = modUser32.NewProc("GetAncestor")
+	procSetForegroundWindow  = modUser32.NewProc("SetForegroundWindow")
+	procSetThreadDesktop     = modUser32.NewProc("SetThreadDesktop")
+	procRoundRect            = modGdi32.NewProc("RoundRect")
+	procCreatePen            = modGdi32.NewProc("CreatePen")
+	procGetDpiForMonitor     = windows.NewLazySystemDLL("shcore.dll").NewProc("GetDpiForMonitor")
+	procSHQueryUserState     = windows.NewLazySystemDLL("shell32.dll").NewProc("SHQueryUserNotificationState")
+	procWTSDisconnectSession = modWtsapi32.NewProc("WTSDisconnectSession")
+)
+
+const (
+	shadeTimer = 1
+	// shadeEvery: pencerenin yeri, üstte oluşu ve öndeki uygulama bu aralıkla denetlenir.
+	shadeEvery = 250 * time.Millisecond
+	// shadeAskFor: "emin misiniz" sorusu bu kadar bekler.
+	shadeAskFor = 8 * time.Second
+
+	swHide        = 0
+	swMinimize    = 6
+	wmKeyDown     = 0x0100
+	wmEraseBkgnd  = 0x0014
+	wmShade       = 0x8003 // WM_APP + 3: içerik değişti
+	gaRoot        = 2
+	fullScreenD3D = 3 // QUNS_RUNNING_D3D_FULL_SCREEN
+
+	shadeBack   = 0x001A1512 // BGR
+	shadeText   = 0x00F5F1EE
+	shadeMuted  = 0x00B8AEA6
+	shadeButton = 0x003A302A
+	shadeFocus  = 0x00FFB27A
+)
+
+// Karartma düğmeleri.
+const (
+	shadeMinimize = iota
+	shadeSwitch
+	shadeShutdown
+)
+
+type monitorArea struct {
+	rect
+	dpi int
+}
+
+type shadeHit struct {
+	rect
+	button int
+}
+
+// WindowsShade, bütün monitörleri kaplayan penceredir. Bilgisayarı kapatma düğmesi hep vardır;
+// Başlat menüsü ve Ctrl+Alt+Del de çalışır.
+type WindowsShade struct {
+	Log *slog.Logger
+	// desktop yalnız testlerdedir: pencere görünmeyen bir masaüstünde açılır.
+	desktop windows.Handle
+
+	info func(string) winlist.FileInfo
+
+	mu   sync.Mutex
+	hwnd uintptr
+	view ShadeView
+
+	// yalnız pencerenin iş parçacığı
+	area   rect
+	hits   []shadeHit
+	focus  int
+	asked  time.Time
+	target winlist.Front // uygulama kuralında karartılan uygulama
+	seen   uintptr       // son bakılan öndeki pencere
+	inside bool          // seen karartılan uygulamanın
+	shown  bool
+}
+
+var (
+	shadeOnce  sync.Once
+	shadeClass *uint16
+	shadeErr   error
+	shadeOwner *WindowsShade
+)
+
+// NewWindowsShade karartma işlemlerini kurar.
+func NewWindowsShade(log *slog.Logger) *WindowsShade {
+	return &WindowsShade{Log: log, info: (&WindowsApps{files: map[string]winlist.FileInfo{}}).fileInfo}
+}
+
+// Front öndeki uygulamadır. Ağ yolundaki dosya okunmaz: süreç SYSTEM yetkilidir.
+func (s *WindowsShade) Front() (FrontApp, bool) {
+	f, ok := winlist.Foreground()
+	if !ok {
+		return FrontApp{}, false
+	}
+	return frontApp(f, func(string, string) ([]string, string) { return nil, "" }, func(exe string) winlist.FileInfo {
+		if len(exe) < 2 || exe[1] != ':' {
+			return winlist.FileInfo{}
+		}
+		return s.info(exe)
+	})
+}
+
+// Show pencereyi açar ya da yazısını değiştirir.
+func (s *WindowsShade) Show(v ShadeView) error {
+	shadeOnce.Do(func() {
+		shadeClass, _ = windows.UTF16PtrFromString("RemoteControlShade")
+		wc := wndClassEx{wndProc: windows.NewCallback(shadeWndProc), className: shadeClass}
+		wc.size = uint32(unsafe.Sizeof(wc))
+		cur, _, _ := procLoadCursorW.Call(0, 32512) // IDC_ARROW
+		wc.cursor = windows.Handle(cur)
+		if r, _, err := procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc))); r == 0 {
+			shadeErr = err
+		}
+		shadeOwner = s
+	})
+	if shadeErr != nil {
+		return shadeErr
+	}
+	s.mu.Lock()
+	hwnd, same := s.hwnd, s.view == v
+	s.view = v
+	s.mu.Unlock()
+	if hwnd != 0 {
+		if same {
+			if sendIndicator(hwnd, wmShade) {
+				return nil
+			}
+			return errors.New("karartma penceresi yanıt vermiyor")
+		}
+		s.Hide() // hedef uygulama değişti: pencere yeniden kurulur
+	}
+	ready := make(chan error, 1)
+	go s.window(ready)
+	return <-ready
+}
+
+// Hide pencereyi kapatır.
+func (s *WindowsShade) Hide() {
+	s.mu.Lock()
+	hwnd := s.hwnd
+	s.hwnd = 0
+	s.mu.Unlock()
+	if hwnd != 0 {
+		// WM_CLOSE'u pencere kendi kabul etmez; kapatma özel iletiyledir.
+		var res uintptr
+		procSendMessageTimeoutW.Call(hwnd, wmShade, 1, 0, smtoAbortIfHung, 2000, uintptr(unsafe.Pointer(&res)))
+	}
+}
+
+func (s *WindowsShade) window(ready chan<- error) {
+	runtime.LockOSThread() // bırakılmaz: iş parçacığı pencereyle birlikte biter
+	if s.desktop != 0 {
+		if r, _, err := procSetThreadDesktop.Call(uintptr(s.desktop)); r == 0 {
+			ready <- err
+			return
+		}
+	}
+	s.mu.Lock()
+	v := s.view
+	s.mu.Unlock()
+	s.hits, s.focus, s.asked, s.target, s.seen, s.inside, s.shown, s.area = nil, -1, time.Time{}, winlist.Front{}, 0, false, false, rect{}
+	style := uintptr(wsExTopmost | wsExToolWindow)
+	if v.App != "" {
+		style |= wsExNoActivate // odak uygulamada kalır: Alt+Tab ve Alt+F4 işler
+		s.target, _ = winlist.Foreground()
+	}
+	title, _ := windows.UTF16PtrFromString(v.title() + ". " + v.body())
+	hwnd, _, err := procCreateWindowExW.Call(style, uintptr(unsafe.Pointer(shadeClass)), uintptr(unsafe.Pointer(title)), wsPopup, 0, 0, 0, 0, 0, 0, 0, 0)
+	if hwnd == 0 {
+		ready <- errors.Join(errors.New("karartma penceresi açılamadı"), err)
+		return
+	}
+	s.mu.Lock()
+	s.hwnd = hwnd
+	s.mu.Unlock()
+	s.check(hwnd)
+	procSetTimer.Call(hwnd, shadeTimer, uintptr(shadeEvery.Milliseconds()), 0)
+	ready <- nil
+	var m msg
+	for {
+		r, _, _ := procGetMessageW.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0)
+		if int32(r) <= 0 {
+			return
+		}
+		procDispatchMessageW.Call(uintptr(unsafe.Pointer(&m)))
+	}
+}
+
+// foreground öndeki penceredir (kökü).
+func foreground() uintptr {
+	h, _, _ := procGetForegroundWindow.Call()
+	if r, _, _ := procGetAncestor.Call(h, gaRoot); r != 0 {
+		return r
+	}
+	return h
+}
+
+// check pencereyi bütün monitörlerin üstünde tutar; uygulama kuralında yalnız o uygulama
+// öndeyken gösterir.
+func (s *WindowsShade) check(hwnd uintptr) {
+	s.mu.Lock()
+	v := s.view
+	s.mu.Unlock()
+	fg := foreground()
+	want := true
+	if v.App != "" {
+		if fg != s.seen {
+			s.seen = fg
+			f, ok := winlist.Foreground()
+			s.inside = ok && sameFront(f, s.target)
+		}
+		want = s.inside || fg == hwnd
+	}
+	if !want {
+		if s.shown {
+			s.shown = false
+			procShowWindow.Call(hwnd, swHide)
+		}
+		return
+	}
+	// Tam ekran (exclusive) oyun üstteki pencereyi göstermez: önce küçültülür.
+	var state uint32
+	if r, _, _ := procSHQueryUserState.Call(uintptr(unsafe.Pointer(&state))); r == 0 && state == fullScreenD3D && fg != 0 && fg != hwnd {
+		procShowWindowAsync.Call(fg, swMinimize)
+	}
+	area := virtualArea(monitors())
+	flags := uintptr(swpNoActivate)
+	procSetWindowPos.Call(hwnd, hwndTopmost, uintptr(area.left), uintptr(area.top), uintptr(area.right-area.left), uintptr(area.bottom-area.top), flags)
+	if area != s.area {
+		s.area = area
+		procInvalidateRect.Call(hwnd, 0, 1)
+	}
+	first := !s.shown
+	if first {
+		s.shown = true
+		procShowWindow.Call(hwnd, swShowNoActivate)
+	}
+	if v.App == "" && fg != hwnd && (first || fg != s.seen) && !shellInFront(fg) {
+		shellcom.AllowForeground()
+		procSetForegroundWindow.Call(hwnd)
+	}
+	if v.App == "" {
+		s.seen = fg
+	}
+	if !s.asked.IsZero() && time.Since(s.asked) > shadeAskFor {
+		s.asked = time.Time{}
+		procInvalidateRect.Call(hwnd, 0, 1)
+	}
+}
+
+func sameFront(a, b winlist.Front) bool {
+	return a.Exe == b.Exe && a.Package == b.Package && (a.Exe != "" || a.Package != "" || a.AUMID == b.AUMID)
+}
+
+// shellInFront: Başlat menüsü ya da görev çubuğu açık; odak geri alınmaz ki bilgisayar oradan da
+// kapatılabilsin.
+func shellInFront(h uintptr) bool {
+	class := make([]uint16, 256)
+	n, _ := windows.GetClassName(windows.HWND(h), &class[0], int32(len(class)))
+	return slices.Contains([]string{"Windows.UI.Core.CoreWindow", "Shell_TrayWnd", "Shell_SecondaryTrayWnd", "XamlExplorerHostIslandWindow"},
+		windows.UTF16ToString(class[:max(n, 0)]))
+}
+
+var (
+	monitorList []monitorArea // yalnız enumMonitors çağrısı sürerken
+	monitorMu   sync.Mutex
+	monitorProc = syscall.NewCallback(func(h, _, r, _ uintptr) uintptr {
+		m := monitorArea{rect: **(**rect)(unsafe.Pointer(&r)), dpi: 96}
+		var x, y uint32
+		if e, _, _ := procGetDpiForMonitor.Call(h, 0, uintptr(unsafe.Pointer(&x)), uintptr(unsafe.Pointer(&y))); e == 0 && x > 0 {
+			m.dpi = int(x)
+		}
+		monitorList = append(monitorList, m)
+		return 1
+	})
+)
+
+func monitors() []monitorArea {
+	monitorMu.Lock()
+	defer monitorMu.Unlock()
+	monitorList = nil
+	procEnumDisplayMonitors.Call(0, 0, monitorProc, 0)
+	return monitorList
+}
+
+func virtualArea(list []monitorArea) (a rect) {
+	for i, m := range list {
+		if i == 0 {
+			a = m.rect
+			continue
+		}
+		a = rect{min(a.left, m.left), min(a.top, m.top), max(a.right, m.right), max(a.bottom, m.bottom)}
+	}
+	return a
+}
+
+func (s *WindowsShade) buttons(v ShadeView) []int {
+	if v.App != "" {
+		return []int{shadeMinimize, shadeShutdown}
+	}
+	return []int{shadeSwitch, shadeShutdown}
+}
+
+func (s *WindowsShade) label(b int) string {
+	switch b {
+	case shadeMinimize:
+		return "Uygulamayı küçült"
+	case shadeSwitch:
+		return "Hesap değiştir"
+	}
+	if !s.asked.IsZero() {
+		return "Kapatmak için yeniden tıklayın"
+	}
+	return "Bilgisayarı kapat"
+}
+
+// draw yazıyı ve düğmeleri her monitörün ortasına çizer; origin pencerenin sol üstüdür.
+func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits []shadeHit) {
+	all := virtualArea(list)
+	brush, _, _ := procCreateSolidBrush.Call(shadeBack)
+	full := rect{0, 0, all.right - all.left, all.bottom - all.top}
+	procFillRect.Call(hdc, uintptr(unsafe.Pointer(&full)), brush)
+	procDeleteObject.Call(brush)
+	procSetBkMode.Call(hdc, bkTransparent)
+	button, _, _ := procCreateSolidBrush.Call(shadeButton)
+	defer procDeleteObject.Call(button)
+	for _, m := range list {
+		scale := func(n int) int32 { return int32(n * m.dpi / 96) }
+		left, top := m.left-all.left, m.top-all.top
+		width, height := m.right-m.left, m.bottom-m.top
+		w := min(scale(620), width-scale(32))
+		x := left + (width-w)/2
+		y := top + height/2 - scale(130)
+		text := func(t string, size, weight int, color, flags uintptr, rc rect) rect {
+			font := noticeFont(int(scale(size)), weight)
+			old, _, _ := procSelectObject.Call(hdc, font)
+			procSetTextColor.Call(hdc, color)
+			u, _ := windows.UTF16FromString(t)
+			p, r := uintptr(unsafe.Pointer(&u[0])), uintptr(unsafe.Pointer(&rc))
+			if flags&dtSingleLine == 0 {
+				procDrawTextW.Call(hdc, p, uintptr(len(u)-1), r, flags|dtCalcRect)
+				rc.left, rc.right = x, x+w // ölçüm daraltır; ortalama bütün genişliğe göredir
+			}
+			procDrawTextW.Call(hdc, p, uintptr(len(u)-1), r, flags)
+			procSelectObject.Call(hdc, old)
+			procDeleteObject.Call(font)
+			return rc
+		}
+		rc := text(v.title(), 30, 600, shadeText, dtCenter|dtWordBreak|dtNoPrefix, rect{x, y, x + w, y})
+		rc = text(v.body(), 18, 400, shadeMuted, dtCenter|dtWordBreak|dtNoPrefix, rect{x, rc.bottom + scale(14), x + w, 0})
+		y = rc.bottom + scale(32)
+		for i, b := range s.buttons(v) {
+			bw := min(scale(300), w)
+			r := rect{left + (width-bw)/2, y, left + (width+bw)/2, y + scale(48)}
+			color := uintptr(shadeButton)
+			if i == s.focus {
+				color = shadeFocus
+			}
+			pen, _, _ := procCreatePen.Call(0, uintptr(scale(2)), color)
+			oldPen, _, _ := procSelectObject.Call(hdc, pen)
+			oldBrush, _, _ := procSelectObject.Call(hdc, button)
+			procRoundRect.Call(hdc, uintptr(r.left), uintptr(r.top), uintptr(r.right), uintptr(r.bottom), uintptr(scale(16)), uintptr(scale(16)))
+			procSelectObject.Call(hdc, oldBrush)
+			procSelectObject.Call(hdc, oldPen)
+			procDeleteObject.Call(pen)
+			text(s.label(b), 17, 600, shadeText, dtCenter|dtVCenter|dtSingleLine|dtNoPrefix, r)
+			hits = append(hits, shadeHit{r, b})
+			y = r.bottom + scale(12)
+		}
+	}
+	return hits
+}
+
+func (s *WindowsShade) press(hwnd uintptr, b int) {
+	switch b {
+	case shadeMinimize:
+		if fg := foreground(); fg != 0 && fg != hwnd {
+			procShowWindowAsync.Call(fg, swMinimize)
+		}
+	case shadeSwitch:
+		// Oturum açma ekranı gelir; programlar açık kalır.
+		if r, _, err := procWTSDisconnectSession.Call(0, uintptr(0xFFFFFFFF), 0); r == 0 {
+			s.Log.Warn("oturum ayrılamadı", "err", err)
+			procLockWorkStation.Call()
+		}
+	case shadeShutdown:
+		if s.asked.IsZero() {
+			s.asked = time.Now()
+			break
+		}
+		s.asked = time.Time{}
+		// Zorlanmaz: kaydedilmemiş iş varsa Windows sorar.
+		if err := (power.WindowsOS{}).Shutdown(false, 0, false, "Süre sınırı ekranından kapatıldı"); err != nil {
+			s.Log.Warn("bilgisayar kapatılamadı", "err", err)
+		}
+	}
+	procInvalidateRect.Call(hwnd, 0, 1)
+}
+
+func shadeWndProc(hwnd, m, wp, lp uintptr) uintptr {
+	s := shadeOwner
+	s.mu.Lock()
+	v := s.view
+	s.mu.Unlock()
+	switch uint32(m) {
+	case wmPaint:
+		var ps paintStruct
+		hdc, _, _ := procBeginPaint.Call(hwnd, uintptr(unsafe.Pointer(&ps)))
+		s.hits = s.draw(hdc, v, monitors())
+		procEndPaint.Call(hwnd, uintptr(unsafe.Pointer(&ps)))
+		return 0
+	case wmEraseBkgnd:
+		return 1
+	case wmShade:
+		if wp == 1 {
+			procDestroyWindow.Call(hwnd)
+			return 0
+		}
+		s.check(hwnd)
+		return 0
+	case wmTimer, wmDisplayChange:
+		s.check(hwnd)
+		return 0
+	case wmMouseActivate:
+		if v.App != "" {
+			return maNoActivate
+		}
+	case wmLButtonUp:
+		x, y := int32(int16(lp)), int32(int16(lp>>16))
+		for _, h := range s.hits {
+			if x >= h.left && x < h.right && y >= h.top && y < h.bottom {
+				s.press(hwnd, h.button)
+				break
+			}
+		}
+		return 0
+	case wmKeyDown:
+		b := s.buttons(v)
+		switch wp {
+		case 0x09, 0x27, 0x28: // Tab, sağ, aşağı
+			s.focus = (s.focus + 1) % len(b)
+		case 0x25, 0x26: // sol, yukarı
+			s.focus = (max(s.focus, 0) + len(b) - 1) % len(b)
+		case 0x0D, 0x20: // Enter, boşluk
+			if s.focus >= 0 {
+				s.press(hwnd, b[s.focus])
+			}
+		}
+		procInvalidateRect.Call(hwnd, 0, 1)
+		return 0
+	case wmClose:
+		return 0 // Alt+F4 karartmayı kapatmaz
+	case wmDestroy:
+		procPostQuitMessage.Call(0)
+		return 0
+	}
+	r, _, _ := procDefWindowProcW.Call(hwnd, m, wp, lp)
+	return r
+}
