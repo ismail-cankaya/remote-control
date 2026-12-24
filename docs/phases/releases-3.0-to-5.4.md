@@ -167,7 +167,9 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 18, `rc_ui`
 - [x] **6.** Kılavuz, sürüm, test
 
 ### Sonuç
-Testler: Go'da değişen paketler (`server`, `alerts`, `messaging`, `helper`, `agent`), Kotlin `agent-core`, `rc_ui` 764, masaüstü 29, mobil 36. `tray_test` adları değiştirilmiş bir kopyayla çalıştırıldı: kurulu uygulama açıktı ve asıl test ona ileti gönderirdi.
+Büyük sürüm 3'ün dosyaları derlendi, hiçbir cihaza kurulmadı: `installer/dist/RemoteControl-Setup-3.6.0.exe` (82 MB) ve imzalı `RemoteControl-3.6.0.apk` (147 MB). Kurulum derlemesinde Go testlerinin tamamı geçti.
+
+Testler: Go tamamı, Kotlin `agent-core`, `rc_ui` 764, masaüstü 29, mobil 36. `tray_test` adları değiştirilmiş bir kopyayla çalıştırıldı: kurulu uygulama açıktı ve asıl test ona ileti gönderirdi.
 
 - Telefonda bildirim varsayılan olarak kapalıdır (ADR-0050); konuşma sayfası açmayı önerir.
 - Bilgisayarda bildirim simgesi mesaj okunana ya da sağ tıklanana kadar durur.
