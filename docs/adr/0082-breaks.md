@@ -21,6 +21,6 @@ Günlük süre dolmasa da saatlerce aralıksız ekrana bakmak gözü yorar. 20-2
 
 ## Sonuçlar
 - Olumlu: süre koymadan da aralık verdirilebilir; ebeveyn kendi hesabında da kullanabilir.
-- **Sınır:** sayaç bellektedir; bilgisayar ya da hizmet yeniden başlayınca, uykudan dönünce baştan başlar.
+- **Sınır:** sayaç bellektedir; bilgisayar ya da hizmet yeniden başlayınca baştan başlar. Uykuda geçen süre moladan sayılır (102. derleme).
 - **Sınır:** dokunmadan sessiz okuyan biri bir dakikadan sonra sayılmaz.
 - Etkilenen projeler: `windows-agent`, `rc_core`, `rc_ui`, `protocol`.

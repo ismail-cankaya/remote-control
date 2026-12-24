@@ -188,7 +188,7 @@ func (s *WindowsShade) Show(v ShadeView) (asked bool, err error) {
 	s.mu.Lock()
 	hwnd, same := s.hwnd, s.view.App == v.App
 	asked, s.want = s.want, false
-	if asked {
+	if asked && same { // başka uygulamaya geçildiyse istek oradan yeniden yapılır
 		v.Ask = "pending" // istek bu yanıtla gidiyor
 	}
 	changed := s.view != v

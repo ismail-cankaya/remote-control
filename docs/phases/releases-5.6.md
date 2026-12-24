@@ -28,6 +28,7 @@
 | 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | 👀 |
 | 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | 👀 |
 | 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | 👀 |
+| 5.6.15 | Gözden geçirme düzeltmeleri | `fix/5.6.15-review-fixes` | 102 | 0076, 0082 | 👀 |
 
 5.6.16 (telefonun kendi çocuk modu) kullanıcının Samsung Kids denemesini bekler; ondan önce başlanmaz.
 
@@ -293,6 +294,53 @@ Toplama kuralı, ulaşılamayan bilgisayar ve satırın yalnız birden çok bilg
 - [ ] Bir bilgisayarı kapat: "Ulaşılamadı" yazsın, öbürü görünmeye devam etsin
 - [ ] Hesaba dokun: o bilgisayarın Dijital denge sayfası açılsın
 
+## 5.6.15 (derleme 102) — Gözden geçirme düzeltmeleri
+
+5.6.1 – 5.6.15 birlikte denendi. Motor hataları önce kalan bir testle gösterildi, sonra düzeltildi (`internal/balance/review_test.go`).
+
+**Dışarıda bırakan ya da yanlış kapatan**
+- Hesap ara verilmişken ortak olmaktan çıkarılınca tek hesaplı bilgisayarda ekran parola kutusu olmadan karanlık kalıyordu; yalnız telefon açabiliyordu. Ara artık kendiliğinden biter.
+- Yardımcı süreç uyarı gösteremediğinde zorunlu mola hiç gelmiyordu.
+- Mola, ödev ve ara karartmasında parola kutusu bir an kayboluyordu.
+- "Ara ver" ekranında girilen parola, arkadaki engelli uygulamayı da açıyordu.
+- Hesap sınırlı bir profile bağlanınca, parolası sorulmadan açılmış Yönetici Modu kapanmıyordu.
+
+**Sınır ve sayaç**
+- Kategorisi sınırlı uygulamaya ayrı sınır konunca kategori sınırı siliniyordu.
+- Listeden seçilen masaüstü uygulamasının kategorisi, uygulama dosyasından tanınınca geçmiyordu; süresi de kategoriye sayılmıyordu.
+- Uykuda geçen süre moladan sayılmıyordu.
+- Aynı hesabın ikinci oturumunda mola ekranı çıkmıyordu.
+- Yalnız ödev saati olan hesapta saat dilimi düzeltilemiyordu.
+- Haftalık özete bakmak, hesabı adsız kaydediyordu.
+
+**Arayüz**
+- Çocuk profilinin kullanım saatinde, hizmetin reddettiği kilit ve uyku seçenekleri çıkıyordu.
+- Parmak izi iptal edilince ekrandaki liste eskisine dönüyordu.
+- Bir uygulama için istenen süre, öbür uygulamanın karartmasında da "bekliyor" görünüyordu.
+- İzinli ve engelli uygulamaların sırası yeniden başlatınca değişiyordu.
+
+**Yeni testler**
+- `TestRandomCombinations`: rastgele kural ve işlem dizileri, üç tür bilgisayar. Kararan ekranın her an açılabildiğine ve yeniden başlatmanın durumu değiştirmediğine bakar. Depoda 12 dizi koşar; bir kez 210 diziyle geçti.
+- Interop: çocuk profili ve 5.6 kuralları gerçek Go hizmetine karşı.
+
+**5.6'dan önce de kalan testler**
+
+| Test | Neden | Kanıt |
+|---|---|---|
+| Wine `TestCallEndsWithItsConnections` | Bulut kabuğunun C yerelinde "ş" içeren klasör açılamıyor | `LC_ALL=C.UTF-8` ile geçiyor |
+| Wine `TestProcessListReturnsProcesses` | En az 10 süreç bekler, Wine'da 7–8 var | 5 süreç daha açılınca geçiyor |
+| Wine `TestShadeWindowCoversMonitors` | Wine başka masaüstündeki pencereyi görünmez sayıyor, pencereyi 2 saniyede kapatıyor | Kendi masaüstünden görünür; düz bir pencere de 2 saniyede kapanıyor |
+| Masaüstü `file_opener_windows_test`, `download_sink_windows_test` | `\` Linux'ta klasör ayırıcı değil | Windows Dart'ıyla Wine'da ikisi de geçiyor |
+| `phone_bluetooth_light.png` | Bu ortamın yazı çizimi farklı | Görüntüyü üreten commit'te de aynı oranla kalıyor |
+| `pc_overview_light.png` | Görüntü eskiydi: Genel Bakış'a Dijital denge kartı eklenmişti | Bakılıp yenilendi, geçiyor |
+
+Hiçbir test kapatılmadı ya da gevşetilmedi.
+
+### Elle denenecekler
+- [ ] Tek hesaplı bilgisayarda hesabı ortak yap, telefondan ara ver, sonra ortak hesabı kapat: ekran birkaç saniyede açılsın
+- [ ] Oyun kategorisine sınır koy, sonra bir oyuna ayrı sınır koy: ikisi de listede kalsın
+- [ ] Zorunlu mola açıkken bilgisayarı mola süresinden uzun uyut: dönünce mola hemen istenmesin
+
 ## Bulut ortamı
 
 - Go (`go.mod`'daki sürüm) ve Flutter 3.50.2, resmî arşivden. Metin eklenince `packages/rc_ui` içinde `flutter gen-l10n`.
@@ -301,7 +349,7 @@ Toplama kuralı, ulaşılamayan bilgisayar ve satırın yalnız birden çok bilg
   ```sh
   #!/bin/sh
   # winexec.sh; WT = saniye sınırı
-  exec env -i PATH=/usr/bin:/bin HOME=/tmp/wh WINEPREFIX=/tmp/wp WINEDEBUG=-all \
+  exec env -i LC_ALL=C.UTF-8 PATH=/usr/bin:/bin HOME=/tmp/wh WINEPREFIX=/tmp/wp WINEDEBUG=-all \
     timeout ${WT:-300} xvfb-run -a /usr/lib/wine/wine64 "$@" 2>/dev/null
   ```
 

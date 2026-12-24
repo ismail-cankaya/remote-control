@@ -757,6 +757,154 @@ void agentTests(AgentKind kind) {
       await admin.close();
     });
 
+    test('dijital denge: çocuk profili ve 5.6 kuralları birlikte', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-kids',
+        name: 'Çocuk Kumandası',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      Matcher denied(String reason) => throwsA(
+        isA<RcRemoteException>().having((e) => e.reason, 'reason', reason),
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final balance = BalanceClient(c.requestWithTimeout, c.events);
+      await ElevationClient(
+        c.requestWithTimeout,
+        c.events,
+      ).begin(password: 'test-parola');
+      final child = (await balance.get()).singleWhere((a) => a.current);
+
+      // Çocuk profili; süresi bağlı hesapta işler.
+      var list = await balance.kid(null, 'Ali', '5-7');
+      final ali = list.kids!.single;
+      BalanceAccount kid() => list.singleWhere((a) => a.sid == ali.sid);
+      list = await balance.profile(child.sid, ali.sid);
+      expect(kid().current, isTrue);
+      await expectLater(
+        balance.save(ali.sid, minutes: 60, action: BalanceAction.lock),
+        denied('shared_action'),
+      );
+      list = await balance.save(
+        ali.sid,
+        minutes: 60,
+        action: BalanceAction.dim,
+        dayMinutes: [60, 60, 60, 60, 60, 120, 120],
+      );
+      expect(kid().limit!.minutesOn(6), 120);
+      expect(kid().limit!.todayMinutes, isIn([60, 120]));
+
+      // Kategori ve uygulama sınırı yan yana durur.
+      list = await balance.save(
+        ali.sid,
+        app: BalanceCategory.game.appId,
+        minutes: 45,
+        action: BalanceAction.dim,
+      );
+      list = await balance.category('start:oyun', BalanceCategory.game);
+      list = await balance.save(
+        ali.sid,
+        app: 'start:oyun',
+        minutes: 30,
+        action: BalanceAction.dim,
+      );
+      expect(
+        [for (final r in kid().appRules) (r.category, r.minutes)],
+        [(BalanceCategory.game, 45), (null, 30)],
+      );
+      expect(list.categorized!.single.category, BalanceCategory.game);
+
+      // Tatil, engelli uygulama, yeni uygulama onayı, ödev saati ve mola.
+      final day = DateTime.now().add(const Duration(days: 10));
+      list = await balance.holidays([BalanceHoliday(day, day)]);
+      expect(list.holidays!.single.days, 1);
+      await balance.gateApp(ali.sid, 'start:kapali', BalanceAppRule.block);
+      list = await balance.gate(ali.sid, BalanceGateMode.approve);
+      expect(kid().gate!.mode, BalanceGateMode.approve);
+      expect(kid().gate!.blocked.single.id, 'start:kapali');
+      list = await balance.homework(ali.sid, const [
+        BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '00:00', to: '12:00'),
+        BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '12:00', to: '00:00'),
+      ]);
+      expect(kid().homework!.until, isNotNull);
+      expect(kid().now!.reason, isNot(BalanceReason.none));
+      list = await balance.homeworkSkip(ali.sid, true);
+      expect(kid().homework!.skipped, isTrue);
+      const breaks = BalanceBreaks(eyes: true, every: 45, length: 5);
+      list = await balance.breaks(ali.sid, breaks);
+      expect(kid().breaks!.toJson(), breaks.toJson());
+
+      // Görev: çocuk bilgisayardan bitirir, telefondan onaylanır; süre bir kez eklenir.
+      list = await balance.taskSave(
+        ali.sid,
+        const BalanceTask(name: 'Kitap oku', minutes: 20, daily: true),
+      );
+      final task = kid().tasks!.single;
+      await admin.balance.taskDone(task.id);
+      list = await balance.get();
+      expect(kid().tasks!.single.state, BalanceTaskState.waiting);
+      list = await balance.taskAnswer(ali.sid, task.id, allow: true);
+      expect(kid().limit!.extra, const Duration(minutes: 20));
+      await expectLater(
+        balance.taskAnswer(ali.sid, task.id, allow: true),
+        denied('answered'),
+      );
+
+      // Hızlı işlem açık Yönetici Modu'yla değil, kendi kanıtıyla yapılır.
+      await expectLater(
+        balance.quick(
+          BalanceQuick.pause(ali.sid, true),
+          account: 'yonetici',
+          password: 'yanlis',
+        ),
+        denied('bad_password'),
+      );
+      list = await balance.quick(
+        BalanceQuick.pause(ali.sid, true),
+        account: 'yonetici',
+        password: 'test-parola',
+      );
+      expect((kid().paused, kid().now!.reason), (true, BalanceReason.paused));
+      list = await balance.quick(
+        BalanceQuick.pause(ali.sid, false),
+        account: 'yonetici',
+        password: 'test-parola',
+      );
+      expect(kid().paused, isFalse);
+
+      final week = await balance.week(ali.sid, 0);
+      expect(week.days, hasLength(7));
+      expect(week.days.last.extra, const Duration(minutes: 20));
+
+      // Profil silinince hesap yeniden sınırsızdır.
+      await balance.category('start:oyun', null, auto: true);
+      await balance.holidays(const []);
+      list = await balance.removeKid(ali.sid);
+      expect(list.kids, isEmpty);
+      expect(list.singleWhere((a) => a.sid == child.sid).profile, isEmpty);
+      expect(list.any((a) => a.limited), isFalse);
+      // Sınır konunca bilgisayardaki yetki kapanmıştı.
+      await admin.elevation.begin(password: 'test-parola');
+      await admin.revoke(id.clientId);
+      await c.done;
+      await admin.close();
+    });
     test('ekran yayını sinyalleşmesi (sahte yardımcı)', () async {
       const id = ClientIdentity(
         clientId: 'interop-screen',

@@ -1068,6 +1068,27 @@ void main() {
       expect(b.calls.last, 'removeKid:child:2');
     });
 
+    testWidgets('kullanım saatinde kilit ve uyku seçilemez', (t) async {
+      final b = FakeBalance();
+      await b.kid(null, 'Ayşe', '');
+      b.accounts = [
+        for (final a in b.accounts)
+          if (a.kid || a.admin) a,
+      ];
+      final s = await open(t, balance: b);
+      s.elevation.set(true);
+      await settle(t);
+      final row = find.widgetWithText(ActionRow, 'Kullanım saati yok');
+      await t.tap(
+        find.descendant(of: row.last, matching: find.text('Sınır koy')),
+      );
+      await settle(t);
+      final choice = t.widget<RcChoice<BalanceAction>>(
+        find.byType(RcChoice<BalanceAction>),
+      );
+      expect(choice.options.keys, [BalanceAction.warn, BalanceAction.dim]);
+    });
+
     testWidgets('birden çok çocukta kimin kullandığı sorulur', (t) async {
       final b = FakeBalance();
       await b.kid(null, 'Ayşe', '');

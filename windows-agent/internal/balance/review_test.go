@@ -228,3 +228,46 @@ func TestUpgradeFrom55(t *testing.T) {
 		t.Errorf("%+v", st)
 	}
 }
+
+// Ortak hesap kapatılınca ara da biter: tek hesaplı bilgisayarda kararan ekranı açacak parola kalmazdı.
+func TestPauseEndsWithSharing(t *testing.T) {
+	r := newRig(t)
+	withPasswords(t, r, false)
+	if err := r.Share("telefon", kid, true, `PC\anne`, winPassword); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Pause(kid, true); err != nil {
+		t.Fatal(err)
+	}
+	r.run(tickEvery)
+	if r.shade == nil || r.shade.Password != PasswordWindows {
+		t.Fatalf("ara %+v", r.shade)
+	}
+	if err := r.Share("telefon", kid, false, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	r.run(tickEvery)
+	if r.shade != nil || r.of(kid).Paused {
+		t.Errorf("ekran kararık kaldı %+v", r.shade)
+	}
+}
+
+// Aynı hesabın iki oturumu da molada kararır; süre ve mola bir kez sayılır.
+func TestBreakInBothSessions(t *testing.T) {
+	r := newRig(t)
+	seen := map[uint32]bool{}
+	shade := r.o.Shade
+	r.o.Shade = func(ctx context.Context, id uint32, v *Shade) (bool, error) {
+		seen[id] = v != nil && v.Break
+		return shade(ctx, id, v)
+	}
+	r.sessions = append(r.sessions, Session{ID: 2, SID: kid, Name: `PC\\cocuk`})
+	if err := r.SetBreaks(kid, Breaks{Every: 15, Length: 5, Force: true}); err != nil {
+		t.Fatal(err)
+	}
+	r.run(17 * time.Minute)
+	if !seen[1] || !seen[2] {
+		t.Errorf("kararan oturumlar %v", seen)
+	}
+	r.used(kid, 15*time.Minute)
+}

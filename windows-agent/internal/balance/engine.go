@@ -474,6 +474,13 @@ func (e *Engine) count(wall time.Time, up, awake, step time.Duration, woke bool,
 		if ahead := a.ahead; e.roll(a, wall) || ahead != a.ahead {
 			changed = true
 		}
+		if a.paused && !a.pausable() { // ortak hesap kapandı ya da sınırı kalktı: ekranı açacak parola yok
+			if err := e.setPaused(a, false); err != nil {
+				e.o.Log.Warn("ara bitirilemedi", "err", err)
+				a.paused = false
+			}
+			changed = true
+		}
 		l, first := e.live[s.ID], false
 		if l == nil || l.sid != s.SID {
 			l, first = &live{sid: s.SID, rules: map[int64]*stretch{}}, true

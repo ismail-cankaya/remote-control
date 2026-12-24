@@ -21,6 +21,7 @@ Ebeveyn istek beklemeden ara vermek, devam ettirmek ve süre vermek istiyor. Yö
 - **Yalnız Yönetici Modu:** çocuğun elindeki telefonda koruma sağlamaz.
 
 ## Sonuçlar
+- Ara yalnız çocuk, ortak ya da sınırı olan hesapta sürer; hesap bunlardan çıkınca kendiliğinden biter. Yoksa tek hesaplı bilgisayarda kararan ekranı açacak parola kalmıyordu (102. derleme).
 - Olumlu: telefon kilitsiz bırakılsa da süre verilemez.
 - **Sınır:** çocuğun parmak izi telefonda kayıtlıysa ya da ekran kilidini biliyorsa onay onun da elindedir; arayüz bunu yazar.
 - **Sınır:** Android 10'da onay yalnız parmak iziyledir. Keystore ve parmak izi penceresi gerçek telefonda denenmedi.

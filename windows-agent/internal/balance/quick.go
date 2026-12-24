@@ -18,7 +18,7 @@ func (e *Engine) Pause(sid string, on bool) error {
 	e.mu.Lock()
 	err := func() error {
 		a := e.accounts[sid]
-		if a == nil || on && !a.kid && !a.shared && !a.limited() {
+		if a == nil || on && !a.pausable() {
 			return ErrUnknown
 		}
 		return e.setPaused(a, on)
@@ -29,6 +29,9 @@ func (e *Engine) Pause(sid string, on bool) error {
 	}
 	return err
 }
+
+// pausable: ara verilebilen hesap; ötekinde kararan ekranı açacak parola olmayabilir.
+func (a *account) pausable() bool { return a.kid || a.shared || a.limited() }
 
 func (e *Engine) setPaused(a *account, on bool) error {
 	if a.paused == on {

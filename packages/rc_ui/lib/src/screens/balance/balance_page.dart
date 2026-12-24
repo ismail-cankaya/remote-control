@@ -1429,7 +1429,7 @@ class _HoursDialogState extends State<_HoursDialog> {
               RcChoice<BalanceAction>(
                 options: {
                   for (final a
-                      in widget.account.shared
+                      in widget.account.shared || widget.account.kid
                           ? balanceSharedActions
                           : BalanceAction.values)
                     a: balanceActionText(l10n, a),
