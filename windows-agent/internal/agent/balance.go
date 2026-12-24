@@ -16,7 +16,7 @@ import (
 var errNoHelper = errors.New("oturum yardımcısı bağlı değil")
 
 // openBalance süre sayacını bu bilgisayarın oturumlarına ve yardımcısına bağlar (ADR-0068).
-func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager, sleep func() error, log *slog.Logger) (*balance.Engine, error) {
+func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager, sleep func() error, paired func() bool, log *slog.Logger) (*balance.Engine, error) {
 	call := func(ctx context.Context, session uint32, method string, params any) (json.RawMessage, error) {
 		h := hs.Helper()
 		if h == nil || h.SessionID() != session {
@@ -91,7 +91,7 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager
 		},
 		ShadeLost: sm.Lost,
 		Windows:   authz.LogonAdmin, Try: az.Try,
-		Sleep: sleep,
+		Sleep: sleep, Paired: paired,
 		Lock: func(ctx context.Context, session uint32) error {
 			_, err := call(ctx, session, "session.lock", nil)
 			return err

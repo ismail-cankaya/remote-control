@@ -279,8 +279,16 @@ func TestParentPassword(t *testing.T) {
 	}
 	change(ParentChange{New: str("yeni-parola"), Current: "ebeveyn"}, nil)
 	on := true
+	paired := false
+	r.o.Paired = func() bool { return paired }
+	change(ParentChange{ResetRemote: &on, Current: "yeni-parola"}, ErrNoPhone)
+	paired = true
 	change(ParentChange{ResetRemote: &on, Current: "yeni-parola"}, nil)
 	change(with(anne, "baska-parola"), ErrResetRemote)
+	if paired = false; r.Parent().ResetRemote { // telefon kalmadı: bilgisayardan sıfırlanabilir
+		t.Fatal("telefon yokken yalnız telefondan")
+	}
+	paired = true
 	remote := with(anne, "baska-parola")
 	remote.Remote = true
 	if !change(remote, nil) || r.CheckParent("baska-parola") != nil {

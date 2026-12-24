@@ -3303,7 +3303,7 @@
   "@balanceParentRemoveHint": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
   "balanceParentRemote": "Unutulursa yalnız telefondan sıfırlansın",
   "@balanceParentRemote": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
-  "balanceParentRemoteHint": "Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez",
+  "balanceParentRemoteHint": "Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez. Telefonu da kaybederseniz parola sıfırlanamaz.",
   "@balanceParentRemoteHint": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
   "balanceParentRemoteOn": "Sıfırlamayı telefonla sınırla",
   "@balanceParentRemoteOn": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
@@ -3358,5 +3358,7 @@
   "auditWhyBlank": "Windows hesabının parolası yok",
   "@auditWhyBlank": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
   "balanceSharedAdminWarning": "Çocuk bu hesaptayken Windows yöneticisi sayılır ve sayacı durdurabilir. En sağlamı ona ayrı bir standart hesap açmaktır.",
-  "@balanceSharedAdminWarning": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"}
+  "@balanceSharedAdminWarning": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
+  "balanceParentNoPhone": "Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.",
+  "@balanceParentNoPhone": {"description": "Ebeveyn parolası (5.6.1)"}
 }

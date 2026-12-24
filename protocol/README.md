@@ -663,6 +663,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Yanlış parola | `permission_denied`, `{reason: "bad_password", remainingAttempts}` |
 | Süre sınırı var, hesap verilmedi (5.0.0) | `permission_denied`, `{reason: "account_required"}` |
 | Hesap yönetici değil ya da sınırlı (5.0.0) | `permission_denied`, `{reason: "not_admin"}` |
+| Hesabın Windows parolası yok (5.6.1) | `permission_denied`, `{reason: "blank_password"}` |
 | 5 yanlıştan sonra | `unavailable`, `{reason: "locked_out", retryAfter}` |
 | Soru reddedildi / yanıtsız kaldı | `permission_denied`, `{reason: "rejected"}` / `{reason: "timeout"}` |
 | Oturum açık değil | `unavailable`, `{reason: "no_session"}` |
@@ -804,7 +805,7 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - `hours` (5.4.0, `balance.hours` yeteneği): `{id, windows, action, skipped, over, remainingSeconds?, until?, extraSeconds?, request?}`. `rules` içinde değildir: 5.3 ve öncesi onu günlük sınır sanardı. `until`: bitiş, `over` ise yeniden başlama; hesabın dilimindeki saattir, dilim yazılmaz (`2026-12-24T21:00:00`). Ne `until` ne `remainingSeconds` varsa bitiş yoktur. `skip`, `remove`, `ask` ve `answer` onun `id`'siyle de çalışır.
 - `shared` (5.6.1): ortak hesap. Tek yönetici de olsa sınır konabilir; eylem yalnız `warn` ya da `dim` olur (`conflict`, `shared_action`) ve kararan ekran parola sorar. `parent.set`: ebeveyn parolası konmuş; konmamışsa ekranı `parent.account` hesabının Windows parolası açar.
-- Parola hataları §5.18'dekilerdir ve o kumandanın Yönetici Modu'yla aynı sayaçta sayılır. `parent.resetRemote` iken bilgisayardan sıfırlama `unavailable` (`reset_remote`). Bugünkü parola bilinmeden değişen parola telefonlara `parent` uyarısıyla bildirilir (§13).
+- Parola hataları §5.18'dekilerdir ve o kumandanın Yönetici Modu'yla aynı sayaçta sayılır. `parent.resetRemote` iken bilgisayardan sıfırlama `unavailable` (`reset_remote`); eşleşmiş cihaz yokken açılamaz (`no_phone`), son cihaz da silinirse kendiliğinden `false` olur. Bugünkü parola bilinmeden değişen parola telefonlara `parent` uyarısıyla bildirilir (§13).
 - `off`: bugün uygulanmayan gün. Kuraldaki `exempt`: uygulaması sınıra sayılmadığı için uygulanmaz.
 - `now` (5.4.0): bilgisayarda şu an geçerli olan, `{reason: "none"\|"exempt"\|"dayOff"\|"skipped"\|"parent"\|"hours"\|"limit", rule?, app?, over?, remainingSeconds?, until?}`. Uygulanan eylem `rule` kuralınındır.
 - Yalnız dosya adından tanınan uygulama istisna olamaz: `unavailable` (`weak_app`).

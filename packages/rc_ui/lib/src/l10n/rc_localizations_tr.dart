@@ -4742,7 +4742,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get balanceParentRemoteHint =>
-      'Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez';
+      'Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez. Telefonu da kaybederseniz parola sıfırlanamaz.';
 
   @override
   String get balanceParentRemoteOn => 'Sıfırlamayı telefonla sınırla';
@@ -4831,4 +4831,8 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get balanceSharedAdminWarning =>
       'Çocuk bu hesaptayken Windows yöneticisi sayılır ve sayacı durdurabilir. En sağlamı ona ayrı bir standart hesap açmaktır.';
+
+  @override
+  String get balanceParentNoPhone =>
+      'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.';
 }

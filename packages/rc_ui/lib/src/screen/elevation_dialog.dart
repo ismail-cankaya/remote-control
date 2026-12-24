@@ -14,6 +14,7 @@ String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
     l10n.elevationLockedOut(s ~/ 60, s % 60),
   RcRemoteException(reason: 'rejected') => l10n.elevationRejected,
   RcRemoteException(reason: 'timeout') => l10n.elevationTimeout,
+  RcRemoteException(reason: 'no_phone') => l10n.balanceParentNoPhone,
   RcRemoteException(reason: 'no_session') => l10n.elevationNoSession,
   RcRemoteException(reason: 'account_required') =>
     l10n.elevationAccountRequired,

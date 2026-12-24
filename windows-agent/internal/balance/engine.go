@@ -161,8 +161,10 @@ type Options struct {
 	// authz.ErrBlank ya da yanlış parola. nil olabilir.
 	Windows func(account, password string) (sid string, err error)
 	// Try, denemeyi key'in sayacıyla yapar (authz.Manager.Try); nil ise parola doğrulanamaz.
-	Try   func(key string, verify func() error) error
-	Sleep func() error
+	Try func(key string, verify func() error) error
+	// Paired: en az bir eşleşmiş cihaz var; nil: var sayılır.
+	Paired func() bool
+	Sleep  func() error
 	// Disconnect oturumu yardımcısız olarak ekrandan ayırır; programlar açık kalır.
 	Disconnect func(session uint32) error
 	Accounts   func() ([]Account, error)

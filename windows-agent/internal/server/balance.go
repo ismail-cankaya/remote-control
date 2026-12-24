@@ -343,6 +343,8 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return conflictReason("Ortak hesapta süre dolunca yalnız uyarılır ya da ekran karartılır", "shared_action")
 	case errors.Is(err, balance.ErrResetRemote):
 		return unavailableReason("Ebeveyn parolası yalnız eşleşmiş telefondan sıfırlanabilir", "reset_remote")
+	case errors.Is(err, balance.ErrNoPhone):
+		return unavailableReason("Önce bir telefon eşleştirin", "no_phone")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.password":
 		return newErr(protocol.CodeInvalidParams, "password 4-128 karakter olmalı")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.answer":

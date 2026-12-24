@@ -108,6 +108,11 @@ class PcAlertService : Service() {
                 if (a.name.isEmpty()) getString(R.string.alert_ask, a.account)
                 else getString(R.string.alert_ask_app, a.account, a.name)
             ) to "ask${a.request}"
+            "parent" -> when (a.what) {
+                "reset" -> getString(R.string.alert_parent_reset)
+                "closed" -> getString(R.string.alert_parent_closed, a.account)
+                else -> return
+            } to "parent${a.what}"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)
@@ -121,7 +126,7 @@ class PcAlertService : Service() {
                 .setSmallIcon(R.drawable.ic_stat_agent)
                 .setContentTitle(title)
                 .setContentText(sub.name)
-                .setContentIntent(if (a.kind == "ask") openBalance(this, sub.deviceId) else openApp(this))
+                .setContentIntent(if (a.kind == "ask" || a.kind == "parent") openBalance(this, sub.deviceId) else openApp(this))
                 .setAutoCancel(true)
                 .build(),
         )

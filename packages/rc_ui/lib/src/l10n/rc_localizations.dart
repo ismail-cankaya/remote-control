@@ -8314,7 +8314,7 @@ abstract class RcLocalizations {
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez'**
+  /// **'Windows parolasını öğrenen biri bu bilgisayardan ebeveyn parolasını değiştiremez. Telefonu da kaybederseniz parola sıfırlanamaz.'**
   String get balanceParentRemoteHint;
 
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
@@ -8478,6 +8478,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Çocuk bu hesaptayken Windows yöneticisi sayılır ve sayacı durdurabilir. En sağlamı ona ayrı bir standart hesap açmaktır.'**
   String get balanceSharedAdminWarning;
+
+  /// Ebeveyn parolası (5.6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.'**
+  String get balanceParentNoPhone;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

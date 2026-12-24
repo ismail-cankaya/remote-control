@@ -63,6 +63,9 @@ var (
 	// ErrResetRemote: sıfırlama yalnız eşleşmiş telefondan yapılabilir.
 	ErrResetRemote = errors.New("balance: sıfırlama yalnız telefondan")
 
+	// ErrNoPhone: eşleşmiş telefon yokken sıfırlama telefona bırakılamaz.
+	ErrNoPhone = errors.New("balance: eşleşmiş telefon yok")
+
 	errWrong = errors.New("balance: parola yanlış")
 )
 
@@ -129,7 +132,13 @@ func (e *Engine) Parent() ParentState {
 	list, _ := e.o.Accounts()
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	return ParentState{Set: e.parent.set(), Account: e.nameOf(e.parent.opener, list), ResetRemote: e.parent.resetRemote}
+	return ParentState{Set: e.parent.set(), Account: e.nameOf(e.parent.opener, list), ResetRemote: e.remoteReset()}
+}
+
+// remoteReset: sıfırlama yalnız telefondan. Eşleşmiş telefon kalmadıysa geçersizdir; yoksa parolasını
+// unutan ebeveyn dışarıda kalırdı. e.mu altında çağrılır.
+func (e *Engine) remoteReset() bool {
+	return e.parent.resetRemote && (e.o.Paired == nil || e.o.Paired())
 }
 
 // ParentSet: ebeveyn parolası konmuş.
@@ -307,10 +316,13 @@ func (e *Engine) SetParent(key string, c ParentChange) (reset bool, err error) {
 		}
 	}
 	e.mu.Lock()
-	set, remoteOnly := e.parent.set(), e.parent.resetRemote
+	set, remoteOnly := e.parent.set(), e.remoteReset()
 	e.mu.Unlock()
 	if !set && (c.New == nil || *c.New == "") || c.New == nil && c.ResetRemote == nil {
 		return false, ErrInvalid
+	}
+	if c.ResetRemote != nil && *c.ResetRemote && e.o.Paired != nil && !e.o.Paired() {
+		return false, ErrNoPhone
 	}
 	opener := ""
 	switch {

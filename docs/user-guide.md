@@ -341,11 +341,14 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 - **Karart** (5.2.0): bütün ekranlar kararır, üzerinde sınır ve yeni sürenin ne zaman başlayacağı yazar. Oradan **Hesap değiştir** ya da **Bilgisayarı kapat** seçilebilir. Uygulama sınırında yalnız o uygulama öndeyken kararır; **Uygulamayı küçült** ile çıkılır. Karartılmış ekranda süre sayılmaz.
 - **Uyut** (5.2.0): bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur. Uyku kapalıysa ekran kilitlenir.
 - **Bugün uygulama:** sınırı yalnız bugün durdurur, yarın kendiliğinden geri gelir.
+- **Ortak hesap** (5.6.1): çocuk sizin hesabınızı kullanıyorsa **Ortak hesap** anahtarını açın. Ekranı açacak parola bir kez sorulur. Süre dolunca bütün ekranlar kararır ve parola ister; doğru paroladan sonra **30 dakika**, **1 saat**, **Bugün serbest** ya da **Ben kullanıyorum** seçilir. **Ben kullanıyorum** ekran kilitlenince, bilgisayar uyuyunca ya da 30 dakika dokunulmayınca biter. **Bilgisayarı kapat** ve **Hesap değiştir** parola istemez. Bu hesapta yalnız **Yalnız uyar** ve **Karart** seçilebilir: kilidi hesabın Windows parolası zaten açar.
+- **Ebeveyn parolası** (5.6.1): isteğe bağlıdır. Koymazsanız kararan ekranı Windows yönetici hesabınızın parolası açar (PIN geçmez). Koyarsanız yalnız o açar. Unutursanız **Parolayı unuttum** ile Windows yönetici parolasıyla sıfırlarsınız; telefonunuza bildirim gelir. Çocuk Windows parolanızı biliyorsa **Unutulursa yalnız telefondan sıfırlansın**'ı açın. Windows hesabınızın parolası yoksa önce ebeveyn parolası koymanız gerekir.
+- **5 yanlış parolada** kararan ekran 5 dakika bekler; telefonunuzdaki Yönetici Modu bundan etkilenmez.
 - **Kalan süre:** uygulama açıkken saatin yanındaki simgenin üstüne gelince görünür. Hep görünmesi için o hesapta **Windows açılınca başlat** açık olmalı.
 
 **Sınırlanan kişinin hesabı standart hesap olmalı.** Windows yöneticisi olan kişi sayacı durdurabilir. Hesap türü **Windows Ayarları → Hesaplar → Diğer kullanıcılar**'dan değişir.
 
-**Sınır varken Yönetici Modu değişir:** kişinin kendi parolası yetmez, bilgisayardaki bir Windows yönetici hesabının adı ve parolası sorulur. Sınır koymadan önce bu parolayı bildiğinizden emin olun; başka yönetici hesabı yoksa sınır konamaz.
+**Sınır varken Yönetici Modu değişir:** kişinin kendi parolası yetmez, bilgisayardaki bir Windows yönetici hesabının adı ve parolası sorulur. Sınır koymadan önce bu parolayı bildiğinizden emin olun; başka yönetici hesabı yoksa sınır konurken hesabı **ortak** yapmanız istenir (5.6.1).
 
 **Saat değişirse** süre bozulmaz. Saat geri alınırsa sayaç aynı günde bekler ve **Bilgisayarın saati geri alınmış** yazar; saat doğruysa **Düzelt**'e basın. Telefonda **Bilgisayarın saati değişince** uyarısını açabilirsiniz.
 

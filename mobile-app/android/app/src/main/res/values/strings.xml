@@ -43,6 +43,8 @@
     <string name="alert_ask">%1$s ek süre istiyor</string>
     <string name="alert_ask_app">%1$s, %2$s için ek süre istiyor</string>
     <string name="alert_clock_back">Süre sınırı olan bilgisayarın saati geri alındı</string>
+    <string name="alert_parent_reset">Ebeveyn parolası sıfırlandı</string>
+    <string name="alert_parent_closed">%1$s hesabında karartma ekranı kapatıldı</string>
     <string name="alert_rule">Otomasyon çalıştı: %1$s</string>
     <string name="alert_rule_failed">Otomasyon yapılamadı: %1$s</string>
     <string name="rule_lock">bilgisayarı kilitle</string>
