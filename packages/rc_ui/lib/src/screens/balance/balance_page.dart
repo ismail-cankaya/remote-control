@@ -19,6 +19,7 @@ import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../panel/processes_tab.dart' show foldForSearch;
 import 'balance_text.dart';
+import 'child_page.dart';
 import 'day_limits.dart';
 import 'holidays.dart';
 import 'kids.dart';
@@ -84,7 +85,20 @@ class BalanceView extends ConsumerWidget {
         ),
         if (deviceId case final id? when accounts.any((a) => a.limited))
           _AskAlertOffer(id),
-        for (final a in accounts)
+        if (balanceOnScreen(accounts) case final a? when deviceId == null)
+          SettingsGroup(
+            children: [
+              NavRow(
+                icon: Icons.child_care,
+                title: l10n.childTitle,
+                subtitle: a.shortName,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const ChildPage()),
+                ),
+              ),
+            ],
+          ),
+        for (final a in accounts.where((a) => !a.private || a.shared))
           _AccountGroup(
             key: ValueKey(a.sid),
             deviceId: deviceId,
@@ -95,6 +109,25 @@ class BalanceView extends ConsumerWidget {
             admins: [
               for (final x in accounts)
                 if (x.sid != a.sid && x.canAdmin) x.shortName,
+            ],
+          ),
+        if (accounts.any((a) => a.private))
+          SettingsGroup(
+            title: l10n.balancePrivate,
+            children: [
+              ActionRow(
+                title: [
+                  for (final a in accounts)
+                    if (a.private) a.shortName,
+                ].join(', '),
+                subtitle: l10n.balancePrivateHint,
+                label: l10n.balancePrivateShow,
+                onPressed: () {
+                  if (elevationApiOf(context, deviceId) case final api?) {
+                    unawaited(openElevation(context, api));
+                  }
+                },
+              ),
             ],
           ),
         if (accounts.kids != null) KidAddGroup(deviceId: deviceId),
@@ -487,11 +520,12 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
               label: l10n.balanceAnswer,
               onPressed: when(() => _answer(r)),
             ),
-        ValueRow(
-          title: l10n.balanceUsedToday,
-          subtitle: a.current ? l10n.balanceCurrent : null,
-          value: balanceTime(l10n, a.used),
-        ),
+        if (!a.private)
+          ValueRow(
+            title: l10n.balanceUsedToday,
+            subtitle: a.current ? l10n.balanceCurrent : null,
+            value: balanceTime(l10n, a.used),
+          ),
         if (a.kid) ...[
           ActionRow(
             title: l10n.balanceKidEdit,
@@ -552,7 +586,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             label: a.hasProfile ? l10n.balanceChange : l10n.balancePick,
             onPressed: when(_profile),
           ),
-        if (a.hasProfile)
+        if (a.hasProfile || a.private)
           ...const <Widget>[]
         else if (a.limit case final r?) ...[
           ActionRow(
@@ -598,7 +632,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             disabledReason: blocked,
             onPressed: when(_edit),
           ),
-        if (a.hasProfile)
+        if (a.hasProfile || a.private)
           ...const <Widget>[]
         else if (a.hours case final r?)
           ActionRow(
@@ -638,6 +672,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     // Kullanılmamış ve kuralsız hesapta uygulama kutusu yer kaplamaz.
     if (apps == null ||
         a.hasProfile ||
+        a.private ||
         (apps.isEmpty &&
             !a.kid &&
             !a.limited &&

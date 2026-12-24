@@ -316,7 +316,9 @@ class BalanceAccount {
     this.kid = false,
     this.age = '',
     this.profile,
-  });
+    this.private = false,
+    bool limited = false,
+  }) : _limited = limited;
   final String sid;
 
   /// `BILGISAYAR\ad`.
@@ -358,11 +360,16 @@ class BalanceAccount {
   final String? profile;
   bool get hasProfile => profile?.isNotEmpty ?? false;
 
+  /// Başkasının hesabı (5.6.5, ADR-0074): bilgisayarda Yönetici Modu kapalıyken yalnız adı ve
+  /// türü gelir; kullanımı ve kuralları gelmez.
+  final bool private;
+  final bool _limited;
+
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
   bool get canAdmin => admin && (!limited && !hasProfile || shared);
 
   Iterable<BalanceRule> get allRules => [?hours, ...rules];
-  bool get limited => rules.isNotEmpty || hours != null;
+  bool get limited => _limited || rules.isNotEmpty || hours != null;
 
   /// Günün hangi saat diliminde döndüğü; yalnız sınırı olan hesapta.
   final String? zone;
@@ -404,6 +411,8 @@ class BalanceAccount {
       kid: a['kid'] == true,
       age: a['age'] is String ? a['age'] as String : '',
       profile: a['profile'] is String ? a['profile'] as String : null,
+      private: a['private'] == true,
+      limited: a['limited'] == true,
     ),
     _ => null,
   };

@@ -407,3 +407,4 @@
 | 2026-12-24 | 5.6.2 | `balance/child.go`: ortak hesapta süre yalnız çocuk kullanırken işler; `authz.EndLocal` |
 | 2026-12-24 | 5.6.3 | `balance/holiday.go`: tatiller ve günün hangi hafta günü sayıldığı; `Rule.DayMinutes`, `LimitDays` |
 | 2026-12-24 | 5.6.4 | `balance/kid.go`: çocuk profilleri; `Engine.who` süresi işleyen hesabı verir |
+| 2026-12-24 | 5.6.5 | `server/balance.go` `hideOthers`: yerel kanalda başkasının kullanımı gizlenir; `AccountState.Own` |

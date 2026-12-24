@@ -5036,4 +5036,98 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceProfile => 'Hesabı kullanan çocuk değişti';
+
+  @override
+  String get childTitle => 'Sürem ve kurallarım';
+
+  @override
+  String get childNobody => 'Bilgisayarda oturum açık değil';
+
+  @override
+  String get childNoLimit => 'Süre sınırı yok';
+
+  @override
+  String childUsed(String time) {
+    return 'Bugün $time kullanıldı';
+  }
+
+  @override
+  String get childRules => 'Kurallar';
+
+  @override
+  String get childComputer => 'Bilgisayarın süresi';
+
+  @override
+  String get childToday => 'Bugün kullanılanlar';
+
+  @override
+  String childThen(String what) {
+    return 'Süre dolunca: $what';
+  }
+
+  @override
+  String get childThenWarn => 'yalnız uyarı çıkar';
+
+  @override
+  String get childThenLock => 'ekran kilitlenir';
+
+  @override
+  String get childThenDim => 'ekran kararır';
+
+  @override
+  String get childThenSleep => 'bilgisayar uyur';
+
+  @override
+  String get childWhyHours =>
+      'Şimdi kullanım saati değil. Ekran bu yüzden kararabilir ya da kilitlenebilir.';
+
+  @override
+  String get childWhyLimit =>
+      'Bugünkü süre bitti. Ekran bu yüzden kararabilir ya da kilitlenebilir. Yarın yeniden başlar.';
+
+  @override
+  String childWhyApp(String app) {
+    return '$app için bugünkü süre bitti. Başka uygulamalar açık kalır.';
+  }
+
+  @override
+  String get childSeen => 'Ne görülüyor?';
+
+  @override
+  String get childSeenApps => 'Hangi uygulama ne kadar açık kaldı';
+
+  @override
+  String get childSeenAppsHint =>
+      'Uygulamanın adı ve süresi bu bilgisayarda 90 gün tutulur. Ebeveyn telefonundan görebilir. İnternetteki bir sunucuya gönderilmez';
+
+  @override
+  String get childSeenLog => 'Süre ve kural değişiklikleri';
+
+  @override
+  String get childSeenLogHint =>
+      'Sürenin dolması, ek süre isteği ve değişen kurallar 180 gün tutulur';
+
+  @override
+  String get childSeenPhone => 'Eşleşmiş telefonun yapabildikleri';
+
+  @override
+  String get childSeenPhoneHint =>
+      'Bilgisayarın ekranını, açık pencerelerini ve dosyalarını açabilir. Ekran izlenirken üstte bir yazı çıkar; ebeveyn ayardan gizlemeye izin verdiyse çıkmayabilir';
+
+  @override
+  String get childUnseen => 'Dijital dengenin kaydetmedikleri';
+
+  @override
+  String get childUnseenHint =>
+      'Mesajların, yazdıkların, pencere başlıkları ve girdiğin sayfalar';
+
+  @override
+  String get balancePrivate => 'Öteki hesaplar';
+
+  @override
+  String get balancePrivateHint =>
+      'Kullanımları ve kuralları yalnız Yönetici Modu açıkken görünür';
+
+  @override
+  String get balancePrivateShow => 'Göster';
 }

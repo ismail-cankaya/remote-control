@@ -860,6 +860,7 @@ type AccountState struct {
 	Kid     bool   // çocuk profili
 	Age     string // Kid: yaş aralığı
 	Profile string // Windows hesabının bağlı olduğu çocuk
+	Own     bool   // ekrandaki kişinin: süresi şu an buraya işler
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -919,11 +920,13 @@ func (e *Engine) State() ([]AccountState, error) {
 	now := e.o.Now().Round(0)
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	current := map[string]bool{}
+	current, own := map[string]bool{}, map[string]bool{}
 	for _, l := range e.live {
 		current[l.sid] = true
 		if a := e.who(l.sid); a != nil {
-			current[a.sid] = true
+			current[a.sid], own[a.sid] = true, true
+		} else {
+			own[l.sid] = true
 		}
 	}
 	known := map[string]bool{}
@@ -937,7 +940,7 @@ func (e *Engine) State() ([]AccountState, error) {
 	}
 	out := make([]AccountState, 0, len(list))
 	for _, x := range list {
-		st := AccountState{Account: x, Current: current[x.SID]}
+		st := AccountState{Account: x, Current: current[x.SID], Own: own[x.SID]}
 		a := e.accounts[x.SID]
 		if a == nil {
 			a = newAccount(x.SID, x.Name)

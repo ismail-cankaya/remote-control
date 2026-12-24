@@ -339,6 +339,10 @@ class FakeTray implements DesktopTray {
   @override
   Stream<void> get childRequests => children_.stream;
 
+  final statuses_ = StreamController<void>.broadcast();
+  @override
+  Stream<void> get statusRequests => statuses_.stream;
+
   var canAsk = false;
   final asks_ = StreamController<void>.broadcast();
   @override
@@ -1019,6 +1023,8 @@ class FakeBalance implements BalanceApi {
                 kid: a.kid,
                 age: a.age,
                 profile: profile ?? a.profile,
+                private: a.private,
+                limited: a.private && a.limited,
               ),
     ];
     changes_.add(null);

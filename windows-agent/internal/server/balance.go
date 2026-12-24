@@ -433,12 +433,33 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		return nil, newErr(protocol.CodeInternal, "Kullanım okunamadı")
 	}
 	out := balanceJSON(list, b.Parent())
+	if by.Local && (s.d.Authz == nil || !s.d.Authz.Active(by.ID)) {
+		hideOthers(out, list)
+	}
 	holidays := []holiday{}
 	for _, h := range b.Holidays() {
 		holidays = append(holidays, holiday(h))
 	}
 	out["holidays"] = holidays
 	return out, nil
+}
+
+// hideOthers, bilgisayarın ekranındaki kişiye başkasının kullanımını ve kurallarını göstermez
+// (ADR-0074); kalan, hesabın ne olduğu ve sınırı olup olmadığıdır.
+func hideOthers(out map[string]any, list []balance.AccountState) {
+	accounts := out["accounts"].([]map[string]any)
+	for i, a := range list {
+		if a.Own {
+			continue
+		}
+		x := map[string]any{"private": true, "limited": len(a.Rules) > 0 || a.Hours != nil}
+		for _, k := range []string{"sid", "name", "admin", "current", "kid", "profile", "shared", "child"} {
+			if v, ok := accounts[i][k]; ok {
+				x[k] = v
+			}
+		}
+		accounts[i] = x
+	}
 }
 
 // balanceErr sayacın hatalarını protokole eşler.

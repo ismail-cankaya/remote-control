@@ -1045,6 +1045,54 @@ void main() {
       expect(find.text('cocuk ek süre istiyor'), findsOneWidget);
     });
 
+    testWidgets('çocuk ekranı: süre, kurallar ve ne görüldüğü (5.6.5)', (
+      t,
+    ) async {
+      tall(t);
+      final gw = BalanceAdmin();
+      gw.balance
+        ..accounts = [
+          gw.balance.accounts.first,
+          const BalanceAccount(
+            sid: 's-yonetici',
+            name: r'EV\yonetici',
+            admin: true,
+            private: true,
+          ),
+        ]
+        ..set(
+          's-cocuk',
+          rules: [rule(over: true, action: BalanceAction.dim)],
+          apps: const [
+            BalanceApp(id: 'x', name: 'Oyun', used: Duration(minutes: 70)),
+          ],
+        );
+      await t.pumpWidget(
+        app(
+          const Scaffold(
+            body: SingleChildScrollView(child: BalanceView(deviceId: null)),
+          ),
+          admin: gw,
+        ),
+      );
+      await settle(t);
+      // Başkasının kullanımı görünmez.
+      expect(find.text('Öteki hesaplar'), findsOne);
+      expect(find.text('Bugün kullanılan'), findsOne);
+      await t.tap(find.text('Sürem ve kurallarım'));
+      await settle(t);
+      expect(find.text('Bugünkü süre doldu'), findsOne);
+      expect(find.textContaining('Bugünkü süre bitti'), findsOne);
+      expect(find.textContaining('Süre dolunca: ekran kararır'), findsOne);
+      expect(find.text('Oyun'), findsOne);
+      expect(find.textContaining('90 gün tutulur'), findsOne);
+      expect(find.textContaining('pencere başlıkları'), findsOne);
+      await t.tap(find.text('İste'));
+      await settle(t);
+      expect(gw.balance.calls, ['ask:1']);
+      expect(find.text('Ek süre istendi'), findsOne);
+    });
+
     testWidgets('eski serviste satır yok', (t) async {
       tall(t);
       await t.pumpWidget(
@@ -1110,6 +1158,11 @@ void main() {
       await settle(t);
       expect(tray.status.last, isNull);
       expect(tray.active.last, isFalse);
+      tray.statuses_.add(null);
+      await settle(t);
+      expect(find.byType(ChildPage), findsOneWidget);
+      t.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await settle(t);
       // "Şimdi çocuk kullanıyor": menüden açılır, kapatmak için sayfa açılır.
       expect(tray.child, isNull);
       gw.balance.set(

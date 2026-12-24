@@ -30,6 +30,7 @@ constexpr UINT kMenuOpen = 1;
 constexpr UINT kMenuQuit = 2;
 constexpr UINT kMenuAsk = 3;
 constexpr UINT kMenuChild = 4;
+constexpr UINT kMenuStatus = 5;
 
 HICON LoadAppIcon(int width_metric, int height_metric) {
   return static_cast<HICON>(::LoadImageW(
@@ -166,7 +167,7 @@ HMENU Tray::BuildMenu() const {
   const HMENU menu = ::CreatePopupMenu();
   if (menu == nullptr) return nullptr;
   if (!status_.empty()) {
-    ::AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
+    ::AppendMenuW(menu, MF_STRING, kMenuStatus, status_.c_str());
     if (can_ask_) {
       ::AppendMenuW(menu, MF_STRING, kMenuAsk, L"Ek s\u00fcre iste");
     }
@@ -188,6 +189,10 @@ void Tray::Pick(UINT id) {
   if (id == kMenuOpen && events_.open) events_.open();
   if (id == kMenuQuit && events_.quit) events_.quit();
   if (id == kMenuAsk && events_.ask) events_.ask();
+  if (id == kMenuStatus) {
+    if (events_.open) events_.open();
+    if (events_.status) events_.status();
+  }
   if (id == kMenuChild) {
     // Kapatmak parola ister: pencere açılır.
     if (child_on_ && events_.open) events_.open();
