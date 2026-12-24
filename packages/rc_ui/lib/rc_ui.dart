@@ -133,6 +133,7 @@ export 'src/state/reconnect.dart';
 export 'src/state/transfers.dart';
 export 'src/state/now_playing.dart';
 export 'src/state/pc_audio.dart';
+export 'src/state/guard_store.dart';
 export 'src/state/pc_alerts.dart';
 export 'src/state/photo_backup.dart';
 export 'src/state/presentation.dart';

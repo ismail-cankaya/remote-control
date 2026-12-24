@@ -13,6 +13,7 @@ import io.rcontrol.agent.server.optLong
 import io.rcontrol.agent.server.optString
 import io.rcontrol.agent.server.string
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -43,6 +44,8 @@ class DeviceRouter(
     private val calls: Boolean = false,
     /** Telefon kamerası (`camera.stream` yeteneği); null: desteklenmez. */
     private val camera: CameraManager? = null,
+    /** Güvenlik ağı motoru kurulu mu; null: köprü yok. */
+    private val guard: StateFlow<Boolean>? = null,
 ) : Router {
     /** `audio.mute` öncesi medya seviyesi. */
     @Volatile
@@ -131,7 +134,7 @@ class DeviceRouter(
     }
 
     private fun capabilitiesFor(c: ConnectionContext) = capabilitiesResult(
-        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED,
+        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED, guard?.value ?: false,
     )
 
     /** İzin ve kamera değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */
@@ -141,6 +144,7 @@ class DeviceRouter(
         }
         // Yetenek kameranın kime açık olduğuna bağlıdır; ayar değişikliği yayılmaz.
         camera?.let { cam -> launch { cam.status.map { it.clientId }.distinctUntilChanged().drop(1).collect { broadcast() } } }
+        guard?.let { g -> launch { g.drop(1).collect { broadcast() } } }
         platform.permissionChanges.collect { broadcast() }
     }
 

@@ -121,6 +121,8 @@ class PcAlertService : Service() {
                 when (a.what) {
                     "stopped" -> R.string.alert_guard_stopped
                     "removed" -> R.string.alert_guard_removed
+                    "inactive" -> R.string.alert_guard_inactive
+                    "vpn" -> R.string.alert_guard_vpn
                     else -> R.string.alert_guard // motorun yeni sürümünün uyarısı
                 },
             ) to "guard"

@@ -6,7 +6,7 @@ import '../../l10n/rc_localizations.dart';
 import '../../state/pc_alerts.dart';
 import '../../widgets/settings_group.dart';
 
-/// Bilgisayarın hangi olayları telefona bildireceği; yalnız telefonda ve Windows bilgisayarda.
+/// Bilgisayarın hangi olayları telefona bildireceği; yalnız telefonda.
 class PcAlertSettings extends ConsumerWidget {
   const PcAlertSettings(this.agent, {super.key});
   final PairedAgent agent;
@@ -14,16 +14,19 @@ class PcAlertSettings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final alerts = ref.watch(pcAlertsProvider);
-    if (alerts == null || agent.platform == 'android') {
-      return const SizedBox.shrink();
-    }
+    if (alerts == null) return const SizedBox.shrink();
     final l10n = RcLocalizations.of(context);
     final id = agent.deviceId;
     final state = ref.watch(pcAlertStateProvider(id)).value;
+    // Telefonun tek uyarısı Güvenlik ağıdır; o sayfada açılır, burada kapatılır (ADR-0087).
+    final phone = agent.platform == 'android';
+    if (phone && !(state?.kinds.contains(PcAlertKind.guard) ?? false)) {
+      return const SizedBox.shrink();
+    }
     return SettingsGroup(
       title: l10n.pcAlertsTitle,
       children: [
-        for (final k in PcAlertKind.values)
+        for (final k in phone ? const [PcAlertKind.guard] : PcAlertKind.values)
           SwitchRow(
             title: switch (k) {
               PcAlertKind.message => l10n.pcAlertMessage,

@@ -165,7 +165,7 @@ class DeviceRouterTest {
             assertEquals(
                 mapOf(
                     "power.lock" to a, "android.globalAction" to a,
-                    "system.info" to "available", "notification.read" to "unsupported", "call.incoming" to "unsupported",
+                    "system.info" to "available", "netguard" to "unsupported", "alerts.watch" to "unsupported", "notification.read" to "unsupported", "call.incoming" to "unsupported",
                     "audio.volume" to "available", "audio.media" to "available",
                     "audio.streams" to "available", "audio.ringer" to "available",
                     "fs.read" to f, "fs.write" to f, "fs.recycle" to "unsupported",

@@ -473,11 +473,11 @@ packages:
     dependency: transitive
     description:
       path: "packages/netguard_ui"
-      ref: d19887b4d98c5b27b173644d55e78982ca6ff8f3
-      resolved-ref: d19887b4d98c5b27b173644d55e78982ca6ff8f3
+      ref: "906181eba06938719aab99235790f5545a78172d"
+      resolved-ref: "906181eba06938719aab99235790f5545a78172d"
       url: "https://github.com/ismail-cankaya/network-guard.git"
     source: git
-    version: "0.3.0"
+    version: "0.7.0"
   objective_c:
     dependency: transitive
     description:

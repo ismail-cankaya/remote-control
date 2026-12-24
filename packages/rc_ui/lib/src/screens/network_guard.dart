@@ -7,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/agent_session.dart';
+import '../state/guard_store.dart';
 import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
 import '../state/providers.dart';
@@ -29,58 +30,31 @@ class NetworkGuardSection extends ConsumerStatefulWidget {
 }
 
 class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
-  final _changes = StreamController<void>.broadcast();
-  StreamSubscription<void>? _events;
   late final GuardController _controller;
+  Future<void> Function()? _setup;
 
   @override
   void initState() {
     super.initState();
-    final id = widget.deviceId;
-    // Bağlantı yenilense de sayfa ve bekleyen değişiklikler durur.
-    if (id != null) {
-      ref.listenManual(agentSessionProvider(id), (_, next) {
-        if (next.value case final AgentSession s) _listen(s.netguard);
-      }, fireImmediately: true);
-    } else {
-      unawaited(_api().then(_listen, onError: (Object _) {}));
-    }
-    final approver = ref.read(quickApproverProvider);
-    _controller = GuardController(
-      _Link(this),
-      approver: id == null || approver == null ? null : _Approver(approver, id),
-      local: id == null,
-    );
+    _controller = _openGuard(ref, widget.deviceId);
+    if (widget.deviceId == null) unawaited(_findSetup());
   }
 
-  void _listen(NetguardApi api) {
-    if (_closing) return;
-    _events?.cancel();
-    _events = api.changes.listen(_changes.add, onError: (Object _) {});
-    _changes.add(null);
+  Future<void> _findSetup() async {
+    try {
+      final gw = await ref.read(adminGatewayProvider.future);
+      if (gw case final NetguardSetupGateway g when mounted) {
+        setState(() => _setup = g.openNetguardSetup);
+      }
+    } on Object {
+      return; // sayfa hatayı kendi gösterir
+    }
   }
 
   @override
   void dispose() {
-    _closing = true;
     _controller.dispose();
-    _events?.cancel();
-    unawaited(_changes.close());
     super.dispose();
-  }
-
-  NetguardApi? _last;
-  bool _closing = false;
-
-  Future<NetguardApi> _api() async {
-    // Sayfa kapanırken kilitleme isteği son bağlantıya gider.
-    if (_closing) return _last ?? (throw const RcConnectionClosedException());
-    if (widget.deviceId case final id?) {
-      return _last = (await ref.read(agentSessionProvider(id).future)).netguard;
-    }
-    final gw = await ref.read(adminGatewayProvider.future);
-    if (gw is! NetguardGateway) throw const RcConnectionClosedException();
-    return _last = (gw as NetguardGateway).netguard;
   }
 
   @override
@@ -94,17 +68,114 @@ class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
               ? _AlertOffer(id)
               : const SizedBox.shrink(),
         ),
-      GuardView(controller: _controller),
+      GuardView(
+        controller: _controller,
+        peers: switch (widget.deviceId) {
+          final id? => _Peers(ref, id),
+          null => null,
+        },
+        onSetup: _setup,
+      ),
     ],
   );
 }
 
-class _Link implements GuardLink {
-  _Link(this._s);
-  final _NetworkGuardSectionState _s;
+/// [id] null: bu cihaz. Bağlantı yenilense de sayfa ve bekleyen değişiklikler durur.
+GuardController _openGuard(WidgetRef ref, String? id) {
+  final approver = ref.read(quickApproverProvider);
+  return _Controller(
+    _Link(ref, id),
+    id: id ?? '',
+    approver: id == null || approver == null ? null : _Approver(approver, id),
+    // Cihazın başındaki sayfa kural değiştirmez; bekleyeni olmaz.
+    store: id == null ? null : ref.read(guardStoreProvider),
+    local: id == null,
+  );
+}
+
+class _Controller extends GuardController {
+  _Controller(
+    _Link super.link, {
+    super.id,
+    super.approver,
+    super.store,
+    super.local,
+  });
 
   @override
-  Stream<void> get changes => _s._changes.stream;
+  void dispose() {
+    final l = link as _Link;
+    l.closing = true;
+    super.dispose(); // son bağlantıya kilitleme isteğini yollar
+    l.close();
+  }
+}
+
+/// Kuralların ortak olabileceği öteki eşli cihazlar.
+class _Peers implements GuardPeers {
+  _Peers(this._ref, this._id);
+  final WidgetRef _ref;
+  final String _id;
+
+  @override
+  List<({String id, String name})> get others => [
+    for (final a in _ref.read(pairedAgentsProvider).value ?? const [])
+      if (a.deviceId != _id) (id: a.deviceId, name: a.displayName),
+  ];
+
+  @override
+  GuardController open(String id) => _openGuard(_ref, id);
+}
+
+class _Link implements GuardLink {
+  _Link(this._ref, this._id) {
+    if (_id case final id?) {
+      _session = _ref.listenManual<AsyncValue<AgentSession>>(
+        agentSessionProvider(id),
+        (_, next) {
+          if (next.value case final s?) _listen(s.netguard);
+        },
+        fireImmediately: true,
+      );
+    } else {
+      unawaited(_api().then(_listen, onError: (Object _) {}));
+    }
+  }
+  final WidgetRef _ref;
+  final String? _id;
+  final _changes = StreamController<void>.broadcast();
+  ProviderSubscription<Object?>? _session;
+  StreamSubscription<void>? _events;
+  NetguardApi? _last;
+  bool closing = false;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  void _listen(NetguardApi api) {
+    if (closing) return;
+    _events?.cancel();
+    _events = api.changes.listen(_changes.add, onError: (Object _) {});
+    _changes.add(null);
+  }
+
+  void close() {
+    _session?.close();
+    _events?.cancel();
+    unawaited(_changes.close());
+  }
+
+  Future<NetguardApi> _api() async {
+    // Sayfa kapanırken kilitleme isteği son bağlantıya gider.
+    if (closing) return _last ?? (throw const RcConnectionClosedException());
+    if (_id case final id?) {
+      return _last = (await _ref.read(agentSessionProvider(id).future))
+          .netguard;
+    }
+    final gw = await _ref.read(adminGatewayProvider.future);
+    if (gw is! NetguardGateway) throw const RcConnectionClosedException();
+    return _last = (gw as NetguardGateway).netguard;
+  }
 
   @override
   Future<Map<String, Object?>> call(
@@ -112,7 +183,7 @@ class _Link implements GuardLink {
     Map<String, Object?>? params,
   ]) async {
     try {
-      return await (await _s._api()).call(method, params ?? const {});
+      return await (await _api()).call(method, params ?? const {});
     } catch (e) {
       throw GuardException(
         e is RcRemoteException ? e.reason ?? e.code : GuardException.offline,
@@ -173,7 +244,6 @@ class _AlertOffer extends ConsumerWidget {
     final agent = ref.watch(pairedAgentProvider(deviceId));
     if (state == null ||
         agent == null ||
-        agent.platform == 'android' ||
         state.kinds.contains(PcAlertKind.guard)) {
       return const SizedBox.shrink();
     }

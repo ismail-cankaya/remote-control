@@ -63,9 +63,14 @@ abstract class BalanceGateway {
   BalanceApi get balance;
 }
 
-/// Yalnız Windows servisi: Güvenlik ağının yöneticisini seçme (ADR-0085).
+/// Güvenlik ağının yöneticisini cihazın başında seçme (ADR-0085, telefonda ADR-0087).
 abstract class NetguardGateway {
   NetguardApi get netguard;
+}
+
+/// Telefon: motorun VPN izni ekranı.
+abstract class NetguardSetupGateway {
+  Future<void> openNetguardSetup();
 }
 
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).

@@ -18,11 +18,11 @@ private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "sc
  * Android yetenek tablosu (ADR-0025, ADR-0030, protocol/README.md §5.2). [screen]: ekran yayını
  * kurulu mu (yoksa `screen.*` desteklenmez); dokunma erişilebilirlik ister. [notify]: bildirim
  * yansıtma kurulu mu (ADR-0039). [calls]: gelen arama kurulu mu (ADR-0060). [camera]: `camera.stream`
- * durumu; bağlantıya göre değişir (ADR-0061).
+ * durumu; bağlantıya göre değişir (ADR-0061). [guard]: Güvenlik ağı motoru kurulu mu (ADR-0087).
  */
 fun capabilities(
     p: Permissions, screen: Boolean = false, notify: Boolean = false, calls: Boolean = false,
-    camera: String = CAP_UNSUPPORTED,
+    camera: String = CAP_UNSUPPORTED, guard: Boolean = false,
 ): Map<String, String> {
     val acc = if (p.accessibility) CAP_AVAILABLE else CAP_NO_PERMISSION
     val files = if (p.allFiles) CAP_AVAILABLE else CAP_NO_PERMISSION
@@ -61,15 +61,17 @@ fun capabilities(
         "screen.view" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED,
         "screen.control" to if (screen) acc else CAP_UNSUPPORTED,
         "camera.stream" to camera,
+        "netguard" to if (guard) CAP_AVAILABLE else CAP_UNSUPPORTED,
+        "alerts.watch" to if (guard) CAP_AVAILABLE else CAP_UNSUPPORTED, // yalnız "guard" türü
     )
 }
 
 /** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
 fun capabilitiesResult(
     p: Permissions, screen: Boolean = false, notify: Boolean = false, bluetooth: Boolean = false, calls: Boolean = false,
-    camera: String = CAP_UNSUPPORTED,
+    camera: String = CAP_UNSUPPORTED, guard: Boolean = false,
 ): JsonObject = buildJsonObject {
-    val caps = capabilities(p, screen, notify, calls, camera).mapValues { (k, v) ->
+    val caps = capabilities(p, screen, notify, calls, camera, guard).mapValues { (k, v) ->
         JsonPrimitive(if (bluetooth && k in CLOSED_ON_BLUETOOTH && v != CAP_UNSUPPORTED) CAP_TRANSPORT else v)
     }
     put("capabilities", JsonObject(caps))

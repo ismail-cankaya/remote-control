@@ -50,6 +50,8 @@
     <string name="alert_parent_account">Yeni Windows hesabı: %1$s. Süre sınırı yok</string>
     <string name="alert_guard_stopped">Güvenlik ağı durdu; internet kuralsız çalışıyor</string>
     <string name="alert_guard_removed">Güvenlik ağı kaldırıldı; internet kuralsız çalışıyor</string>
+    <string name="alert_guard_inactive">Güvenlik ağı kuralları uygulayamıyor; internet kuralsız çalışıyor</string>
+    <string name="alert_guard_vpn">Telefonda başka bir VPN açıldı; Güvenlik ağı durdu</string>
     <string name="alert_guard">Güvenlik ağı dikkat istiyor; durumunu açıp bakın</string>
     <string name="alert_parent_closed">%1$s hesabında karartma ekranı kapatıldı</string>
     <string name="alert_rule">Otomasyon çalıştı: %1$s</string>
