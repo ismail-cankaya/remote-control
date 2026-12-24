@@ -8,6 +8,7 @@ import '../../state/elevation.dart';
 import '../../state/providers.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/settings_group.dart';
+import 'admin_group.dart';
 import 'automation_settings.dart';
 import 'controllers_settings.dart';
 
@@ -58,7 +59,13 @@ class _RemotePcSettingsState extends ConsumerState<RemotePcSettings> {
       return const SizedBox.shrink();
     }
     final s = ref.watch(deviceSettingsProvider(id)).value;
-    if (s == null) return const SizedBox.shrink();
+    if (s == null) {
+      // 3.0 ve 3.1 ajan
+      return AdminModeActivity(
+        deviceId: id,
+        child: AdminModeGroup(deviceId: id),
+      );
+    }
     final l10n = RcLocalizations.of(context);
     final active = ref.watch(
       elevationProvider(id).select((e) => e?.active == true),
@@ -68,10 +75,10 @@ class _RemotePcSettingsState extends ConsumerState<RemotePcSettings> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          AdminModeGroup(deviceId: id),
           SettingsGroup(
             title: l10n.remotePcSettings,
             children: [
-              AdminModeRow(deviceId: id),
               if (s.allowClipboard case final v?)
                 SwitchRow(
                   title: l10n.allowClipboard,

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -50,7 +51,7 @@ void main() {
     final store = FakePrefsStore();
     await t.pumpWidget(
       app(
-        DeviceHarness(a),
+        PcSettingsHarness(a),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
         prefs: prefs,
@@ -102,7 +103,7 @@ void main() {
     t,
   ) async {
     const old = AuditMark(4, '2026-12-20T10:00:00Z', 'eski');
-    final (s, store) = await open(
+    final (s, _) = await open(
       t,
       prefs: const AppPrefs(auditMarks: {'pc-1': old}),
       report: const AuditReport(
@@ -120,7 +121,10 @@ void main() {
     expect(find.text('Günlük değiştirilmiş olabilir'), findsOneWidget);
     expect(find.text('2 – 3 arasındaki kayıtlar silinmiş.'), findsOneWidget);
     expect(find.text('Günlüğü bilerek sıfırladım'), findsNothing);
-    expect(store.last.auditMarks['pc-1']!.hash, 'eski');
+    final prefs = ProviderScope.containerOf(
+      t.element(find.byType(Scaffold).last),
+    ).read(appPrefsProvider);
+    expect(prefs.auditMarks['pc-1']!.hash, 'eski');
   });
 
   testWidgets('bilerek sıfırlanan günlük kabul edilir', (t) async {
@@ -159,9 +163,13 @@ void main() {
     expect(find.text('Yeni cihaz eşleştirme'), findsOneWidget);
   });
 
-  testWidgets('kapalıyken düğme görünmez', (t) async {
+  testWidgets('Yönetici Modu kapalıyken açılınca parola sorulur', (t) async {
     await open(t, elevated: false);
-    expect(find.text('Denetim günlüğü'), findsNothing);
+    await t.tap(find.text('Denetim günlüğü'));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byKey(const Key('elevationPassword')), findsOneWidget);
   });
 
   test('özet tercihlerle birlikte saklanır; bozuğu atlanır', () {

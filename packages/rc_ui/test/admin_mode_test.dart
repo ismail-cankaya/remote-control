@@ -14,19 +14,24 @@ Future<void> password(WidgetTester t, String pw) async {
 }
 
 void main() {
-  group('cihaz sayfası', () {
+  group('eşleşmiş bilgisayarın ayarları', () {
     Future<FakeAgentSession> open(
       WidgetTester t, {
       bool supported = true,
+      bool page = false,
+      bool strict = false,
     }) async {
       tall(t);
       final s = FakeAgentSession(
-        capabilities: caps(extra: {if (supported) Cap.adminElevation}),
+        capabilities: caps(
+          extra: {if (supported) Cap.adminElevation, Cap.adminAudit},
+        ),
       );
+      s.elevation.strict = strict;
       final a = agent('pc-1');
       await t.pumpWidget(
         app(
-          DeviceHarness(a),
+          page ? DeviceHarness(a) : PcSettingsHarness(a),
           store: FakeStore([a]),
           gateway: FakeGateway(sessions: [s]),
         ),
@@ -40,7 +45,7 @@ void main() {
     ) async {
       final s = await open(t);
       expect(find.textContaining('parolayla açılır'), findsOneWidget);
-      await t.tap(find.text('Yönetici Modu'));
+      await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await settle(t);
       await password(t, 'yanlış');
       expect(find.textContaining('Kalan deneme: 4'), findsOneWidget);
@@ -49,12 +54,12 @@ void main() {
       expect(find.textContaining('10 dk sonra kapanır'), findsOneWidget);
 
       // Art arda dokunmalar tek istek olur.
-      await t.tapAt(const Offset(500, 3900));
-      await t.tapAt(const Offset(500, 3900));
+      await t.tapAt(t.getTopLeft(find.byType(AdminModeActivity)));
+      await t.tapAt(t.getTopLeft(find.byType(AdminModeActivity)));
       await settle(t);
       expect(s.elevation.calls.where((c) => c == 'touch'), hasLength(1));
 
-      await t.tap(find.text('Yönetici Modu').first);
+      await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await settle(t);
       expect(s.elevation.calls.last, 'end');
       expect(find.textContaining('parolayla açılır'), findsOneWidget);
@@ -65,14 +70,42 @@ void main() {
       s.elevation.set(true);
       await settle(t);
       expect(find.textContaining('sonra kapanır'), findsOneWidget);
-      await openSection(t, DeviceSection.files);
-      expect(find.textContaining('sonra kapanır'), findsOneWidget);
       s.elevation.set(false);
       await settle(t);
-      expect(
-        find.text('Yönetici Modu'),
-        findsNothing,
-      ); // genel bakış dışında gizli
+      expect(find.textContaining('parolayla açılır'), findsOneWidget);
+    });
+
+    testWidgets('cihaz sayfasında durmaz; açıkken simge ayarlara götürür', (
+      t,
+    ) async {
+      final s = await open(t, page: true);
+      void absent() {
+        expect(find.text('Yönetici Modu'), findsNothing);
+        expect(find.text('Denetim günlüğü'), findsNothing);
+      }
+
+      absent();
+      expect(find.byTooltip('Yönetici Modu açık'), findsNothing);
+      s.elevation.set(true);
+      await settle(t);
+      absent();
+      await openSection(t, DeviceSection.files);
+      absent();
+      final nav = ProviderScope.containerOf(t.element(find.byType(DevicePage)));
+      await t.tap(find.byTooltip('Yönetici Modu açık'));
+      await settle(t);
+      expect(nav.read(navProvider).settings, SettingsSection.devices);
+      expect(nav.read(navProvider).settingsDeviceId, 'pc-1');
+    });
+
+    testWidgets('sıkı modda kilit simgesi parolayı açar', (t) async {
+      final s = await open(t, page: true, strict: true);
+      await t.tap(find.byTooltip("Yönetici Modu'nu aç"));
+      await settle(t);
+      await password(t, FakeElevation.password);
+      expect(s.elevation.active, isTrue);
+      expect(find.byTooltip("Yönetici Modu'nu aç"), findsNothing);
+      expect(find.byTooltip('Yönetici Modu açık'), findsOneWidget);
     });
 
     testWidgets('eski sürümde anahtar yok', (t) async {
@@ -87,7 +120,7 @@ void main() {
         ..beginError = const RcRemoteException('permission_denied', 'x', {
           'reason': 'rejected',
         });
-      await t.tap(find.text('Yönetici Modu'));
+      await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await settle(t);
       expect(s.elevation.calls, ['begin:null']);
       expect(find.text("PC'de reddedildi"), findsOneWidget);

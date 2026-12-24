@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/screens/settings/remote_pc_settings.dart';
 
 const fp = 'abababababababababababababababababababababababababababababababab';
 
@@ -2461,6 +2462,24 @@ class _DeviceHarnessState extends ConsumerState<DeviceHarness> {
 }
 
 /// Açık bölümü değiştirir (menüden seçmek gibi).
+/// Eşleşmiş bilgisayarın Ayarlar → Cihazlar sayfasındaki kendi ayarları; bağlantı açık tutulur.
+class PcSettingsHarness extends StatelessWidget {
+  const PcSettingsHarness(this.agent, {super.key});
+  final PairedAgent agent;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SingleChildScrollView(
+      child: Consumer(
+        builder: (_, ref, _) {
+          ref.watch(agentSessionProvider(agent.deviceId));
+          return RemotePcSettings(agent);
+        },
+      ),
+    ),
+  );
+}
+
 Future<void> openSection(WidgetTester t, DeviceSection s) async {
   ProviderScope.containerOf(t.element(find.byType(DevicePage)))
       .read(navProvider.notifier)

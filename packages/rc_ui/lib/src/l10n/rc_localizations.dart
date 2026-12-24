@@ -8178,6 +8178,12 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Göstergeyle başlat'**
   String get screenStartWithIndicator;
+
+  /// Cihaz sayfası: Yönetici Modu açıkken görünen simge
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu açık'**
+  String get adminModeIsOn;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
