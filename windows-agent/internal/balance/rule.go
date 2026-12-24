@@ -65,7 +65,16 @@ type Rule struct {
 	// Extra, yalnız ExtraDay gününde sınıra eklenen süredir.
 	Extra    time.Duration `json:"-"`
 	ExtraDay string        `json:"-"`
+	// Hours doluysa kural günlük sınır değil, bilgisayarın kullanım saatleridir; Minutes boştur.
+	Hours []Window `json:"-"`
+	// ExtraUntil: kullanım saatinde verilen ek sürenin sonu.
+	ExtraUntil time.Time `json:"-"`
+	// OffDays, günlük sınırın uygulanmadığı günlerdir.
+	OffDays Days `json:"-"`
 }
+
+// hours: kural kullanım saatleridir.
+func (r Rule) hours() bool { return len(r.Hours) > 0 }
 
 // whole: sınır bilgisayarın tamamına.
 func (r Rule) whole() bool { return len(r.App.Keys) == 0 }
@@ -76,8 +85,12 @@ func (r Rule) matches(a *App) bool {
 }
 
 func (r Rule) valid() bool {
+	if r.hours() {
+		return r.whole() && len(r.Hours) <= maxWindows && !slices.ContainsFunc(r.Hours, func(w Window) bool { return !w.valid() }) &&
+			actionRank(r.Action) >= 0
+	}
 	return (r.whole() || r.App.valid()) && r.Minutes >= 1 && r.Minutes <= MaxMinutes &&
-		slices.Contains([]string{ActionWarn, ActionLock, ActionDim, ActionSleep}, r.Action)
+		actionRank(r.Action) >= 0 && r.OffDays < 1<<7
 }
 
 // allowed, o gün verilen süredir.
@@ -94,6 +107,13 @@ type Verdict struct {
 	Skipped   bool
 	Remaining time.Duration // en az 0
 	Over      bool
+	Off       bool // bugün kuralın uygulanmadığı gün
+	// Yalnız kullanım saatinde: Until hesabın dilimindeki saatle bitiş, Over ise yeniden başlama;
+	// Endless: önümüzdeki günlerde bitiş yok.
+	Until   time.Time
+	Endless bool
+	// FreeDay: seçilmemiş gün ve bitişe daha uyarı süresinden çok var.
+	FreeDay bool
 }
 
 // Evaluate kuralı o günkü kullanıma uygular; saat okumaz.
@@ -101,6 +121,9 @@ func Evaluate(r Rule, day string, used time.Duration) Verdict {
 	left := max(r.allowed(day)-used, 0)
 	if r.SkipDay != "" && r.SkipDay == day {
 		return Verdict{Skipped: true, Remaining: left}
+	}
+	if d, err := time.Parse(dayFormat, day); err == nil && r.OffDays.has(d) {
+		return Verdict{Off: true, Remaining: left}
 	}
 	return Verdict{Remaining: left, Over: left == 0}
 }

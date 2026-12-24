@@ -102,3 +102,19 @@ func TestBalance(t *testing.T) {
 		t.Fatal("öteki istek geçmedi")
 	}
 }
+
+func TestHoursTexts(t *testing.T) {
+	for want, n := range map[string]balanceNotice{
+		"Kullanım saatinizin bitmesine 10 dakika kaldı. Süre dolunca ekran kilitlenir":   {Kind: "soon", Left: 600, Action: "lock", Hours: true},
+		"Bilgisayar şu an kullanım saatleri dışında. 60 saniye sonra ekran karartılacak": {Kind: "over", In: 60, Action: "dim", Hours: true},
+		"Bugün için 8 dakika eklendi.": {Kind: "granted", Left: 450, Hours: true},
+	} {
+		if _, body, _ := n.text(); !strings.HasPrefix(body, want) {
+			t.Errorf("%q, beklenen %q", body, want)
+		}
+	}
+	v := ShadeView{Hours: true, Until: "yarın 09:00", Ask: "denied"}
+	if s := v.title() + " " + v.body(); !strings.Contains(s, "Kullanım saati doldu") || !strings.Contains(s, "yarın 09:00") || strings.Contains(s, "Günlük sınır") || !strings.Contains(s, "reddedildi") {
+		t.Error(s)
+	}
+}

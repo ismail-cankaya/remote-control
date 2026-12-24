@@ -15,9 +15,15 @@ type ShadeView struct {
 	App     string `json:"app"` // boş: bilgisayarın tamamı
 	Minutes int    `json:"minutes"`
 	Ask     string `json:"ask"` // ek süre isteğinin durumu; boş: istenmedi
+	// Hours: günlük sınır değil kullanım saati doldu; Until yeniden açılacağı an ("yarın 09:00").
+	Hours bool   `json:"hours"`
+	Until string `json:"until"`
 }
 
 func (v ShadeView) title() string {
+	if v.Hours {
+		return "Kullanım saati doldu"
+	}
 	if v.App != "" {
 		return "“" + cleanApp(v.App) + "” için bugünkü süre doldu"
 	}
@@ -26,6 +32,9 @@ func (v ShadeView) title() string {
 
 func (v ShadeView) body() string {
 	s := "Günlük sınır: " + spell(v.Minutes) + ". Yeni süre gece yarısı başlar."
+	if v.Hours {
+		s = "Bilgisayar yeniden şu zaman kullanılabilir: " + cleanApp(v.Until) + "."
+	}
 	if v.App != "" {
 		s += "\nÖteki uygulamaları kullanabilirsiniz."
 	} else {
@@ -66,7 +75,7 @@ func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
 		switch method {
 		case "shade.show":
 			var v ShadeView
-			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 {
+			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 && !v.Hours {
 				return nil, invalid("karartma geçersiz")
 			}
 			asked, err := ops.Show(v)

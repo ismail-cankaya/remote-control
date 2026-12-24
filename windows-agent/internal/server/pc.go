@@ -94,6 +94,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"balance.limit": avail(s.d.Balance != nil),
 			"balance.app":   avail(s.d.Balance != nil),
 			"balance.extra": avail(s.d.Balance != nil), // ek süre isteği
+			"balance.hours": avail(s.d.Balance != nil), // kullanım saatleri ve istisnalar
 			"balance.dim":   avail(s.d.Balance != nil), // karartma ve uyku eylemi
 			"alerts.watch":  avail(s.d.Alerts != nil),
 			"screen.view":   avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),

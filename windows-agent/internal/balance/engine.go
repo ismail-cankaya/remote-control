@@ -49,6 +49,7 @@ type Session struct {
 type Activity struct {
 	Idle  time.Duration // son tuş ya da fare hareketinden beri
 	Sound bool
+	raw   bool  // yardımcı yanıt vermedi; uygulamayı SYSTEM süreci okudu
 	App   *App  // öndeki uygulama; nil: masaüstü ya da tanınmıyor
 	Ask   int64 // uyarıdaki düğmeyle ek süre istenen kural; 0: yok
 }
@@ -78,6 +79,8 @@ type Notice struct {
 	App string // sınırı dolan uygulama; boş: bilgisayarın tamamı
 	// Ask doluysa uyarıda bu kural için ek süre istenebilir.
 	Ask int64
+	// Hours: uyarı kullanım saati içindir.
+	Hours bool
 }
 
 // urgency: aynı anda birden çok uyarı çıkarsa en önemlisi gösterilir.
@@ -96,7 +99,9 @@ func (n Notice) urgency() int {
 type Shade struct {
 	App     string `json:"app"` // yalnız bu uygulama öndeyken; boş: bilgisayarın tamamı
 	Minutes int    `json:"minutes"`
-	Ask     string `json:"ask"` // isteğin durumu; boş: istenmedi
+	Ask     string `json:"ask"`   // isteğin durumu; boş: istenmedi
+	Hours   bool   `json:"hours"` // günlük sınır değil, kullanım saati
+	Until   string `json:"until"` // Hours: yeniden ne zaman açılacağı
 	rule    int64
 }
 
@@ -116,6 +121,7 @@ type Event struct {
 	Action  string
 	Jump    time.Duration // EventClock: ileri +, geri -
 	Ask     int64         // isteğin numarası
+	Hours   bool          // kural kullanım saatleri
 	Again   bool          // EventAsk: servis yeniden başladı, istek duruyor
 }
 
@@ -164,6 +170,7 @@ type live struct {
 	rules     map[int64]*stretch
 	dimmed    bool // karartma istendi
 	shaded    bool // ekran karartıldı: süre sayılmaz
+	exempt    *App // öndeki uygulama sınıra sayılmıyor
 }
 
 // stretch bir kuralın bu dönemdeki uyarısıdır. waited uyarıdan beri kuralın geçerli olduğu
@@ -365,7 +372,7 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 		}
 		e.mu.Unlock()
 	}
-	return Activity{App: app, Sound: true}, true
+	return Activity{App: app, Sound: true, raw: true}, true
 }
 
 // count bir adımı sayar ve yapılacakları döner. e.mu altında çağrılır.
@@ -390,7 +397,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			e.live[s.ID] = l
 		}
 		if s.Locked {
-			l.locked = true
+			l.locked, l.exempt = true, nil
 			if l.dimmed {
 				l.dimmed, l.shaded = false, false
 				effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, nil) })
@@ -410,10 +417,17 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if act.Sound {
 			l.lastSound = awake
 		}
+		// Yardımcı yanıt vermezken istisna tanınmaz: onu kapatmak süreyi serbest bırakmasın.
+		l.exempt = nil
+		if known && !act.raw {
+			l.exempt = a.exemptApp(act.App)
+		}
 		active := act.Idle < idleAfter || l.lastSound > 0 && awake-l.lastSound < soundHold
 		if active && !first && !l.shaded && !counted[s.SID] {
 			counted[s.SID] = true
-			a.used += step
+			if l.exempt == nil {
+				a.used += step
+			}
 			a.pending += step
 			a.countApp(l.app, step)
 			e.seen(l.app)
@@ -421,11 +435,12 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		var notice *Notice
 		lock, sleep := false, false
 		var dim *Shade
-		for _, r := range a.rules {
-			if !r.whole() && !r.matches(l.app) {
-				continue // yalnız uygulama öndeyken
+		for _, r := range a.ordered() {
+			if l.exempt != nil || !r.whole() && !r.matches(l.app) {
+				continue // uygulama kuralı yalnız uygulama öndeyken
 			}
-			n, x, act := e.apply(a, r, l, step)
+			v := e.judge(a, r, wall)
+			n, x, act := a.apply(r, v, l, step)
 			if n != nil && (notice == nil || n.urgency() > notice.urgency()) {
 				notice = n
 			}
@@ -438,8 +453,11 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			case r.Action == ActionLock:
 				lock = true
 			case r.Action == ActionDim:
-				if dim == nil || r.whole() {
-					dim = &Shade{App: r.App.Name, Minutes: r.Minutes, Ask: a.asks[r.ID].State, rule: r.ID}
+				if dim == nil {
+					dim = &Shade{App: r.App.Name, Minutes: r.Minutes, Ask: a.asks[r.ID].State, Hours: r.hours(), rule: r.ID}
+					if dim.Hours {
+						dim.Until = openText(e.local(a, wall), v.Until)
+					}
 				}
 			case r.Action == ActionSleep:
 				st := l.rules[r.ID]
@@ -505,24 +523,27 @@ func (e *Engine) seen(a *App) {
 
 // apply geçerli bir kuralın uyarısını ve olayını seçer; act: eylemin zamanı geldi. e.mu altında
 // çağrılır.
-func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Notice, x *Event, act bool) {
-	v := Evaluate(r, a.day, a.usedFor(r))
+func (a *account) apply(r Rule, v Verdict, l *live, step time.Duration) (n *Notice, x *Event, act bool) {
+	period := a.day // bir kez uyarılan dönem; kullanım saati bir günde birkaç kez dolabilir
+	if r.hours() {
+		period = v.Until.Format(time.RFC3339)
+	}
 	st := l.rules[r.ID]
 	if st == nil {
 		st = &stretch{}
 		l.rules[r.ID] = st
 	}
-	soon := &Notice{Kind: NoticeSoon, Left: v.Remaining, Action: r.Action, App: r.App.Name, Ask: a.askable(r.ID)}
+	soon := &Notice{Kind: NoticeSoon, Left: v.Remaining, Action: r.Action, App: r.App.Name, Hours: r.hours(), Ask: a.askable(r.ID)}
 	switch {
-	case v.Skipped || v.Remaining > earlyWarning:
+	case v.Skipped || v.Off || v.Remaining > earlyWarning:
 		*st = stretch{}
 		return nil, nil, false
 	case v.Remaining > Grace:
 		*st = stretch{}
-		if a.warned[r.ID] == a.day {
+		if a.warned[r.ID] == period {
 			return nil, nil, false
 		}
-		a.warned[r.ID] = a.day
+		a.warned[r.ID] = period
 		return soon, nil, false
 	}
 	if st.told {
@@ -534,12 +555,12 @@ func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Noti
 		if !first {
 			return nil, nil, false
 		}
-		a.warned[r.ID] = a.day
+		a.warned[r.ID] = period
 		return soon, nil, false
 	}
-	if a.told[r.ID] != a.day {
-		a.told[r.ID] = a.day
-		x = &Event{Kind: EventReached, Account: a.name, App: r.App.Name, Action: r.Action}
+	if a.told[r.ID] != period {
+		a.told[r.ID] = period
+		x = &Event{Kind: EventReached, Account: a.name, App: r.App.Name, Hours: r.hours(), Action: r.Action}
 	}
 	due := max(Grace-st.waited, 0)
 	if r.Action != ActionWarn && due == 0 {
@@ -547,7 +568,7 @@ func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Noti
 	}
 	if !st.over {
 		st.over = true
-		n = &Notice{Kind: NoticeOver, Action: r.Action, App: r.App.Name, Ask: a.askable(r.ID)}
+		n = &Notice{Kind: NoticeOver, Action: r.Action, App: r.App.Name, Hours: r.hours(), Ask: a.askable(r.ID)}
 		if r.Action != ActionWarn {
 			n.In = due
 		}
@@ -625,7 +646,10 @@ func (e *Engine) lockSeen(ctx context.Context, session uint32) bool {
 }
 
 // today, hesabın diliminde t anının günüdür.
-func (e *Engine) today(a *account, t time.Time) string {
+func (e *Engine) today(a *account, t time.Time) string { return e.local(a, t).Format(dayFormat) }
+
+// local, hesabın diliminde t anının duvar saatidir (UTC gibi yazılır).
+func (e *Engine) local(a *account, t time.Time) time.Time {
 	zone := a.zone
 	if len(a.rules) == 0 || zone == "" {
 		zone = e.o.Zone()
@@ -634,7 +658,7 @@ func (e *Engine) today(a *account, t time.Time) string {
 	if !ok {
 		off, _ = e.o.Offset(e.o.Zone(), t)
 	}
-	return t.UTC().Add(time.Duration(off) * time.Second).Format(dayFormat)
+	return t.UTC().Add(time.Duration(off) * time.Second)
 }
 
 // roll günü ilerletir. Sınırı olan hesabın günü geri gitmez: saati geri almak yeni süre vermez.
@@ -718,7 +742,8 @@ func (e *Engine) Limited(sid string) bool {
 type RuleState struct {
 	Rule
 	Verdict
-	Ask *Ask // bugünkü son istek; nil: yok
+	Ask    *Ask // bugünkü son istek; nil: yok
+	Exempt bool // uygulama kuralı: uygulama sınıra sayılmıyor
 }
 
 // AccountState, bir hesabın bugünkü durumudur.
@@ -727,9 +752,12 @@ type AccountState struct {
 	Current bool // şu an ekranda
 	Day     string
 	Used    time.Duration
-	Ahead   bool   // saat geri alınmış; gün ilerlemesini bekliyor
-	Zone    string // sınırı varsa saklanan dilim
-	Rules   []RuleState
+	Ahead   bool        // saat geri alınmış; gün ilerlemesini bekliyor
+	Zone    string      // sınırı varsa saklanan dilim
+	Rules   []RuleState // günlük sınırlar; kullanım saati Hours'tadır
+	Hours   *RuleState
+	Exempt  []App // sınıra sayılmayan uygulamalar
+	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
 
@@ -817,16 +845,32 @@ func (e *Engine) State() ([]AccountState, error) {
 		if len(a.rules) > 0 {
 			st.Zone = a.zone
 		}
-		for _, r := range a.rules {
-			x := RuleState{Rule: r, Verdict: Evaluate(r, a.day, a.usedFor(r))}
+		var front *App // Now için
+		var exempt *App
+		for _, l := range e.live {
+			if l.sid == x.SID && !l.locked {
+				front, exempt = l.app, l.exempt
+			}
+		}
+		var valid []RuleState
+		for _, r := range a.ordered() {
+			x := RuleState{Rule: r, Verdict: e.judge(a, r, now), Exempt: a.exemptApp(&r.App) != nil}
 			if r.ExtraDay != a.day {
 				x.Extra = 0
 			}
 			if q, ok := a.asks[r.ID]; ok {
 				x.Ask = &q
 			}
-			st.Rules = append(st.Rules, x)
+			if r.whole() || r.matches(front) {
+				valid = append(valid, x)
+			}
+			if r.hours() {
+				st.Hours = &x
+			} else {
+				st.Rules = append(st.Rules, x)
+			}
 		}
+		st.Now, st.Exempt = decide(valid, exempt), slices.Clone(a.exempt)
 		st.Apps = e.used(a)
 		out = append(out, st)
 	}
@@ -846,6 +890,11 @@ func (e *Engine) State() ([]AccountState, error) {
 // değilse bugün kullanılan bir uygulama, var olan bir kuralın uygulaması ya da uygulama
 // listesindeki bir kimliktir.
 func (e *Engine) Save(ctx context.Context, sid, app string, minutes int, action string) error {
+	return e.SaveLimit(ctx, sid, app, minutes, action, nil)
+}
+
+// SaveLimit, Save gibidir; off sınırın uygulanmadığı günlerdir, nil ise değişmez.
+func (e *Engine) SaveLimit(ctx context.Context, sid, app string, minutes int, action string, off *Days) error {
 	r := Rule{Minutes: minutes, Action: action}
 	if app != "" {
 		x, err := e.resolve(ctx, sid, app)
@@ -853,6 +902,13 @@ func (e *Engine) Save(ctx context.Context, sid, app string, minutes int, action 
 			return err
 		}
 		r.App = x
+	}
+	return e.saveRule(sid, r, off)
+}
+
+func (e *Engine) saveRule(sid string, r Rule, off *Days) error {
+	if off != nil {
+		r.OffDays = *off
 	}
 	if !r.valid() {
 		return ErrInvalid
@@ -862,7 +918,7 @@ func (e *Engine) Save(ctx context.Context, sid, app string, minutes int, action 
 		return err
 	}
 	e.mu.Lock()
-	err = e.save(sid, r, list)
+	err = e.save(sid, r, off == nil, list)
 	e.mu.Unlock()
 	if err == nil {
 		e.changed()
@@ -897,7 +953,7 @@ func (e *Engine) resolve(ctx context.Context, sid, id string) (App, error) {
 	return a, nil
 }
 
-func (e *Engine) save(sid string, r Rule, list []Account) error {
+func (e *Engine) save(sid string, r Rule, keepOff bool, list []Account) error {
 	a := e.accounts[sid]
 	if a == nil {
 		i := slices.IndexFunc(list, func(x Account) bool { return x.SID == sid })
@@ -918,9 +974,12 @@ func (e *Engine) save(sid string, r Rule, list []Account) error {
 		a.zone = e.o.Zone()
 	}
 	// Aynı uygulama başka adından seçilmiş olabilir: ikinci kural açılmaz, var olan değişir.
-	old := slices.IndexFunc(a.rules, func(x Rule) bool { return r.whole() && x.whole() || x.matches(&r.App) })
+	old := slices.IndexFunc(a.rules, func(x Rule) bool { return r.whole() && x.whole() && r.hours() == x.hours() || x.matches(&r.App) })
 	if old >= 0 {
-		r.SkipDay, r.Extra, r.ExtraDay = a.rules[old].SkipDay, a.rules[old].Extra, a.rules[old].ExtraDay
+		r.SkipDay, r.Extra, r.ExtraDay, r.ExtraUntil = a.rules[old].SkipDay, a.rules[old].Extra, a.rules[old].ExtraDay, a.rules[old].ExtraUntil
+		if keepOff {
+			r.OffDays = a.rules[old].OffDays
+		}
 		if !r.whole() {
 			r.App = merge(a.rules[old].App, r.App)
 		}
@@ -1035,6 +1094,12 @@ func (e *Engine) Align(sid string) error {
 		e.flush(a)
 		for i := range a.rules {
 			r := &a.rules[i]
+			if !r.ExtraUntil.IsZero() { // saatle ölçülen ek süre yanlış saate göreydi
+				r.ExtraUntil = time.Time{}
+				if _, err := e.s.saveRule(a, *r); err != nil {
+					return err
+				}
+			}
 			if carry && (r.SkipDay == a.day || r.ExtraDay == a.day) {
 				if r.SkipDay == a.day {
 					r.SkipDay = d
