@@ -4,7 +4,6 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"errors"
@@ -99,23 +98,10 @@ func (s *ControlServer) quickProof(by authz.Subject, p quickParams) error {
 		return s.d.Balance.Prove(by.Key(), strings.TrimSpace(p.Account), p.Password)
 	}
 	nonce := s.quick.take(by.ID, time.Now())
-	der, err := s.d.Balance.QuickKey(by.ID)
-	if err != nil {
-		return err
-	}
-	sig, err := base64.StdEncoding.DecodeString(p.Signature)
-	if err != nil || nonce == "" || der == nil {
+	if nonce == "" {
 		return errQuickProof
 	}
-	key, err := quickKeyOf(der)
-	if err != nil {
-		return errQuickProof
-	}
-	h := sha256.Sum256([]byte(quickText(s.d.ID.DeviceID, nonce, p)))
-	if !ecdsa.VerifyASN1(key, h[:], sig) {
-		return errQuickProof
-	}
-	return nil
+	return s.verifyQuick(by.ID, quickText(s.d.ID.DeviceID, nonce, p), p.Signature)
 }
 
 func quickErr(err error) *rpcError {

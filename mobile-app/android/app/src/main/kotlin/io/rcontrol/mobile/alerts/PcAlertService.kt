@@ -117,6 +117,13 @@ class PcAlertService : Service() {
                 "account" -> getString(R.string.alert_parent_account, a.account)
                 else -> return
             } to "parent${a.what}"
+            "guard" -> getString(
+                when (a.what) {
+                    "stopped" -> R.string.alert_guard_stopped
+                    "removed" -> R.string.alert_guard_removed
+                    else -> R.string.alert_guard // motorun yeni sürümünün uyarısı
+                },
+            ) to "guard"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)

@@ -110,6 +110,7 @@ func (a *AdminServer) Run(ctx context.Context) {
 			}
 			if ev.Kind == pairing.EventCompleted {
 				a.changed(eventDevices)
+				a.d.Control.guardRefresh()
 			}
 		}
 	}
@@ -220,6 +221,9 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		if strings.HasPrefix(msg.Method, "support.") {
 			return a.d.Control.support(c, "", msg)
 		}
+		if strings.HasPrefix(msg.Method, "netguard.") {
+			return a.d.Control.netguard(ctx, c.subject, "", &c.guard, msg)
+		}
 		return a.run(msg, "")
 	case authz.Admin:
 		return guard(ctx, m, c.subject, msg, a.d.Control.auditDetail(msg), func() (any, *rpcError) {
@@ -286,6 +290,7 @@ func (a *AdminServer) run(msg protocol.Message, remote string) (any, *rpcError) 
 			a.d.Control.CloseClient(p.ClientID)
 		}
 		a.d.Control.forgetMessages(p.ClientID)
+		a.d.Control.guardRefresh() // yöneticiyse görevi biter
 		a.changed(eventDevices)
 		a.d.Log.Info("cihaz eşleştirmesi iptal edildi", "clientId", p.ClientID)
 		return map[string]any{}, nil

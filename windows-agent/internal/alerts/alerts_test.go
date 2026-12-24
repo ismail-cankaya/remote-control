@@ -230,3 +230,18 @@ func TestMessageAlert(t *testing.T) {
 		t.Fatal("okunan kaldı")
 	}
 }
+
+// Güvenlik ağı uyarısı yalnız yöneticisine gider.
+func TestGuardAlert(t *testing.T) {
+	h := New(Options{})
+	h.GuardAlert([]string{"tel"}, "stopped")
+	if got := h.since("tel", 0, []string{KindGuard}); len(got) != 1 || got[0].What != "stopped" {
+		t.Errorf("yönetici: %+v", got)
+	}
+	if got := h.since("tablet", 0, []string{KindGuard}); len(got) != 0 {
+		t.Errorf("öteki kumanda: %+v", got)
+	}
+	if got := h.since("tel", 0, []string{KindDisk}); len(got) != 0 {
+		t.Errorf("istenmeyen tür: %+v", got)
+	}
+}

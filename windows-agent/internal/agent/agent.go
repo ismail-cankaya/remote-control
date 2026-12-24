@@ -30,6 +30,7 @@ import (
 	"remotecontrol/windows-agent/internal/gamepad"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/messaging"
+	"remotecontrol/windows-agent/internal/netguard"
 	"remotecontrol/windows-agent/internal/netutil"
 	"remotecontrol/windows-agent/internal/pairing"
 	"remotecontrol/windows-agent/internal/power"
@@ -80,6 +81,9 @@ type Options struct {
 
 	// BalanceFake, süre sayacını sahte hesaplarla açar (yalnız rc-testagent).
 	BalanceFake bool
+
+	// NetguardAddr doluysa Güvenlik ağı motoru bu TCP adresindedir (yalnız rc-testagent).
+	NetguardAddr string
 
 	// DisableFS, dosya erişimini (fs.* ve /files) kapatır; yetenekler "unsupported".
 	DisableFS bool
@@ -197,6 +201,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	var calls *support.Manager  // görüşmeler; yalnız yardımcıyla
 	var screens *screen.Manager // aşağıda kurulur; onay sorusunu o sorar
 	lim := &limits{}
+	guardAlert := func([]string, string) {}
 	az, data, closeDB := openAuthz(opt, settings, func(ctx context.Context, viewer string) error {
 		if screens == nil {
 			return authz.ErrNoSession
@@ -269,6 +274,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 			Disks: sysinfo.FixedDisks, Battery: sysinfo.Power, WaitExit: process.WaitExit, Log: log,
 			HideText: az.Strict,
 		})
+		guardAlert = al.GuardAlert
 		deps.Alerts, deps.Jobs, deps.MessageAlerts, deps.ClockAlerts = al, al, al, al
 		if data != nil {
 			sm := shade.New(shade.WindowsLaunch(opt.HelperExe), log)
@@ -364,6 +370,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	if lim.e != nil {
 		deps.Balance = lim.e
 	}
+	var guard *netguard.Bridge
+	if opt.HelperExe != "" || opt.NetguardAddr != "" {
+		guard = netguard.New(netguardOptions(opt, st, deps.Balance, guardAlert, func(to []string) { control.NetguardChanged(to) }, log))
+		deps.Netguard = guard
+	}
 	control = server.NewControlServer(deps)
 	close(engineStart)
 	admin := server.NewAdminServer(server.AdminDeps{
@@ -371,6 +382,10 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		Port: port, HostIP: netutil.PrimaryIPv4, Log: log, Settings: adminSettings, Automations: automations,
 	})
 
+	if guard != nil {
+		bg.Add(1)
+		go func() { defer bg.Done(); guard.Run(runCtx) }()
+	}
 	if b := lim.e; b != nil {
 		b.SetHooks(control.BalanceEvent, control.BalanceChanged)
 		balanceDone := make(chan struct{})

@@ -35,6 +35,8 @@ type conn struct {
 
 	searchCancel context.CancelFunc // süren fs.search (mu ile)
 
+	guard guardProof // Güvenlik ağı sayfasının kanıtı
+
 	pcSem chan struct{} // eşzamanlı Faz 2 isteklerini sınırlar
 }
 

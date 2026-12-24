@@ -923,6 +923,7 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 
 // BalanceChanged değişikliği iki kanala duyurur; alan taraf balance.get ile okur.
 func (s *ControlServer) BalanceChanged() {
+	s.guardRefresh() // ekrandaki kişi değişmiş olabilir
 	s.reg.each(func(c *conn) { go c.sendEvent(eventBalance, struct{}{}) })
 	if s.localEvent != nil {
 		s.localEvent(eventBalance, struct{}{})

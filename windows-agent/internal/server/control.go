@@ -92,6 +92,9 @@ type ControlDeps struct {
 	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
 	Gamepad GamepadService
 
+	// Netguard, ayrı kurulan Güvenlik ağı motorunun köprüsüdür (ADR-0085); nil → yok.
+	Netguard NetguardService
+
 	// Support, görüşmelerdir (ADR-0067); nil → support.call "unsupported".
 	Support SupportService
 }
@@ -109,6 +112,8 @@ type ControlServer struct {
 	// localEvent, olayı yerel kanaldaki uygulamalara iletir (NewAdminServer bağlar).
 	localEvent func(event string, data any)
 	quick      quickNonces
+	// guardNonces Güvenlik ağı sayfasını parmak iziyle açmak içindir.
+	guardNonces quickNonces
 	// manage, admin.* isteğini uzaktan çalıştırır (NewAdminServer bağlar).
 	manage func(msg protocol.Message, clientID string) (any, *rpcError)
 	// transfers, sıkı modda kesilebilecek süren HTTP istekleridir.
