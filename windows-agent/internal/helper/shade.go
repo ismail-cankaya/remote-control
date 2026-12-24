@@ -14,6 +14,7 @@ import (
 type ShadeView struct {
 	App     string `json:"app"` // boş: bilgisayarın tamamı
 	Minutes int    `json:"minutes"`
+	Ask     string `json:"ask"` // ek süre isteğinin durumu; boş: istenmedi
 }
 
 func (v ShadeView) title() string {
@@ -26,9 +27,17 @@ func (v ShadeView) title() string {
 func (v ShadeView) body() string {
 	s := "Günlük sınır: " + spell(v.Minutes) + ". Yeni süre gece yarısı başlar."
 	if v.App != "" {
-		return s + "\nÖteki uygulamaları kullanabilirsiniz."
+		s += "\nÖteki uygulamaları kullanabilirsiniz."
+	} else {
+		s += "\nAçık programlarınız kapanmadı."
 	}
-	return s + "\nAçık programlarınız kapanmadı."
+	switch v.Ask {
+	case "pending":
+		s += "\n\nEk süre istendi, yanıt bekleniyor."
+	case "denied":
+		s += "\n\nEk süre isteğiniz reddedildi."
+	}
+	return s
 }
 
 func spell(minutes int) string {
@@ -44,7 +53,8 @@ func spell(minutes int) string {
 
 // ShadeOps, karartma penceresidir.
 type ShadeOps interface {
-	Show(ShadeView) error
+	// Show asked döner: son çağrıdan beri "Ek süre iste" düğmesine basıldı.
+	Show(ShadeView) (asked bool, err error)
 	Hide()
 	// Front öndeki uygulamadır; uygulama listesi olmadan tanınır.
 	Front() (FrontApp, bool)
@@ -59,11 +69,12 @@ func ShadeHandler(ops ShadeOps, log *slog.Logger) ipc.Handler {
 			if json.Unmarshal(params, &v) != nil || v.Minutes < 1 {
 				return nil, invalid("karartma geçersiz")
 			}
-			if err := ops.Show(v); err != nil {
+			asked, err := ops.Show(v)
+			if err != nil {
 				log.Error("ekran karartılamadı", "err", err)
 				return nil, unavailable("Ekran karartılamadı")
 			}
-			return struct{}{}, nil
+			return map[string]any{"asked": asked}, nil
 		case "shade.hide":
 			ops.Hide()
 			return struct{}{}, nil

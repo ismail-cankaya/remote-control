@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -25,7 +26,10 @@ type BalanceOps interface {
 	// Resolve uygulama listesindeki kimliği çevirir.
 	Resolve(id string) (FrontApp, error)
 	// ShowNotice uyarıyı odağı almadan gösterir; yenisi eskisinin yerine geçer.
-	ShowNotice(title, body string, d time.Duration) error
+	// ask doluysa uyarıda "Ek süre iste" düğmesi vardır.
+	ShowNotice(title, body string, ask int64, d time.Duration) error
+	// Asked, düğmeye basılan uyarının kuralıdır; bir kez verilir.
+	Asked() int64
 }
 
 type balanceNotice struct {
@@ -34,6 +38,7 @@ type balanceNotice struct {
 	Action string `json:"action"`
 	In     int    `json:"inSeconds"`
 	App    string `json:"app"` // boş: bilgisayarın tamamı
+	Ask    int64  `json:"ask"` // ek süre istenebilecek kural; 0: düğme yok
 }
 
 var noticeActions = map[string]struct{ now, later string }{
@@ -48,7 +53,12 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 	if n.App != "" {
 		subject = "“" + cleanApp(n.App) + "”"
 	}
-	if n.Kind == "soon" {
+	switch n.Kind {
+	case "granted":
+		return "Ek süre verildi", fmt.Sprintf("Bugün için %d dakika eklendi", n.Left/60) + forApp(n.App) + ".", 20 * time.Second
+	case "denied":
+		return "Ek süre verilmedi", "İsteğiniz reddedildi" + forApp(n.App) + ".", 20 * time.Second
+	case "soon":
 		left := fmt.Sprintf("%d dakika", (n.Left+59)/60)
 		if n.Left <= 60 {
 			left = "1 dakikadan az"
@@ -74,6 +84,13 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 	return "Süre doldu", body, 30 * time.Second
 }
 
+func forApp(app string) string {
+	if app == "" {
+		return ""
+	}
+	return " (" + cleanApp(app) + ")"
+}
+
 // WithBalance, balance.activity, balance.resolve ve balance.notice isteklerini işler; kalanını next'e verir.
 func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler {
 	return func(ctx context.Context, method string, params json.RawMessage) (any, *protocol.Error) {
@@ -82,6 +99,9 @@ func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 			r := map[string]any{"idleSeconds": int(ops.Idle() / time.Second), "sound": ops.Sound()}
 			if a, ok := ops.Front(); ok {
 				r["app"] = a
+			}
+			if id := ops.Asked(); id != 0 {
+				r["ask"] = id
 			}
 			return r, nil
 		case "balance.resolve":
@@ -101,10 +121,11 @@ func WithBalance(ops BalanceOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 			return a, nil
 		case "balance.notice":
 			var n balanceNotice
-			if json.Unmarshal(params, &n) != nil || n.Kind != "soon" && n.Kind != "over" || n.Left < 0 || n.In < 0 {
+			if json.Unmarshal(params, &n) != nil || !slices.Contains([]string{"soon", "over", "granted", "denied"}, n.Kind) || n.Left < 0 || n.In < 0 {
 				return nil, invalid("uyarı geçersiz")
 			}
-			if err := ops.ShowNotice(n.text()); err != nil {
+			title, body, show := n.text()
+			if err := ops.ShowNotice(title, body, n.Ask, show); err != nil {
 				log.Warn("süre uyarısı gösterilemedi", "err", err)
 				return nil, unavailable("Uyarı gösterilemedi")
 			}

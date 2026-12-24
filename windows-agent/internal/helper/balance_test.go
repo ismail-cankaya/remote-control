@@ -14,6 +14,7 @@ import (
 )
 
 type fakeBalance struct {
+	ask, asked  int64
 	title, body string
 	show        time.Duration
 	err         error
@@ -30,7 +31,9 @@ func (f *fakeBalance) Resolve(id string) (FrontApp, error) {
 	}
 	return FrontApp{Keys: []string{id}, Name: "Oyun"}, nil
 }
-func (f *fakeBalance) ShowNotice(title, body string, d time.Duration) error {
+func (f *fakeBalance) Asked() int64 { id := f.asked; f.asked = 0; return id }
+func (f *fakeBalance) ShowNotice(title, body string, ask int64, d time.Duration) error {
+	f.ask = ask
 	f.title, f.body, f.show = title, body, d
 	return f.err
 }
@@ -67,6 +70,8 @@ func TestBalance(t *testing.T) {
 		{`{"kind":"over","action":"lock","inSeconds":60,"app":"Oyun"}`, "Süre doldu", "Uygulamayı kapatın; açık kalırsa 60 saniye sonra ekran kilitlenecek.", time.Minute},
 		{`{"kind":"soon","leftSeconds":595,"action":"sleep"}`, "Süre azalıyor", "Süre dolunca bilgisayar uyur;", 20 * time.Second},
 		{`{"kind":"over","action":"dim","inSeconds":60}`, "Süre doldu", "60 saniye sonra ekran karartılacak;", time.Minute},
+		{`{"kind":"granted","leftSeconds":1800,"app":"Oyun"}`, "Ek süre verildi", "Bugün için 30 dakika eklendi (Oyun).", 20 * time.Second},
+		{`{"kind":"denied"}`, "Ek süre verilmedi", "İsteğiniz reddedildi.", 20 * time.Second},
 		{`{"kind":"over","action":"warn"}`, "Süre doldu", "süreniz doldu.", 30 * time.Second},
 	} {
 		if _, err := call("balance.notice", c.params); err != nil {
@@ -75,6 +80,16 @@ func TestBalance(t *testing.T) {
 		if f.title != c.title || !strings.Contains(f.body, c.part) || f.show != c.show {
 			t.Errorf("%s → %q %q %v", c.params, f.title, f.body, f.show)
 		}
+	}
+	if _, err := call("balance.notice", `{"kind":"soon","leftSeconds":60,"ask":7}`); err != nil || f.ask != 7 {
+		t.Fatal("ek süre düğmesi", err, f.ask)
+	}
+	f.asked = 7
+	if r, _ := call("balance.activity", `{}`); r.(map[string]any)["ask"] != int64(7) {
+		t.Fatal("istek iletilmedi", r)
+	}
+	if r, _ := call("balance.activity", `{}`); r.(map[string]any)["ask"] != nil {
+		t.Fatal("istek iki kez iletildi")
 	}
 	if _, err := call("balance.notice", `{"kind":"x"}`); err == nil || err.Code != protocol.CodeInvalidParams {
 		t.Fatal(err)

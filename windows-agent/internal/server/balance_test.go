@@ -1,6 +1,8 @@
 package server
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -12,6 +14,7 @@ import (
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/db"
+	"remotecontrol/windows-agent/internal/protocol"
 )
 
 const (
@@ -19,8 +22,15 @@ const (
 	parentSID = "S-1-5-21-0-1002"
 )
 
-type fakeClockAlerts struct{ forward []bool }
+type fakeClockAlerts struct {
+	forward []bool
+	asks    []string
+}
 
+func (f *fakeClockAlerts) SetAsk(id int64, account, app string) {
+	f.asks = append(f.asks, fmt.Sprintf("%d:%s:%s", id, account, app))
+}
+func (f *fakeClockAlerts) ClearAsk(id int64)   { f.asks = append(f.asks, fmt.Sprintf("-%d", id)) }
 func (f *fakeClockAlerts) ClockChanged(v bool) { f.forward = append(f.forward, v) }
 
 func balanceEnv(t *testing.T) (*env, *AdminServer, *balance.Engine, *fakeClockAlerts) {
@@ -192,6 +202,71 @@ func TestBalanceLocalChannel(t *testing.T) {
 	ac.call("elevation.end", map[string]any{})
 	if got := reasonOf(t, ac.call("balance.save", map[string]any{"sid": kidSID, "minutes": 5, "action": "warn"})); got != "admin_required" {
 		t.Errorf("yerel kanalda yetkisiz sınır: %q", got)
+	}
+}
+
+// Ek süre: istek bilgisayardan gelir, telefon yanıtlar, ikinci yanıt eklemez.
+func TestBalanceExtraTime(t *testing.T) {
+	e, _, b, al := balanceEnv(t)
+	c, other := e.pairedClient("telefon"), e.pairedClient("ikinci")
+	c.elevate()
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() { defer close(done); b.Run(ctx) }()
+	defer func() { cancel(); <-done }()
+	_, rule := ruleOf(t, resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 60, "action": "dim"})))
+	resultOf(t, other.call("elevation.begin", map[string]any{"account": "yonetici", "password": authz.FakePassword}))
+	id := int64(rule["id"].(float64))
+	raw, _ := json.Marshal(map[string]any{"id": id})
+	ask := protocol.Message{Method: "balance.ask", Params: raw}
+	if localPolicy["balance.ask"] != authz.Paired || localPolicy["balance.answer"] != authz.Admin {
+		t.Fatal("yerel kanalın yetkileri")
+	}
+	if got := errorOf(t, c.call("balance.ask", map[string]any{"id": id})).Code; got != protocol.CodeUnknownMethod {
+		t.Errorf("telefon kendisi istedi: %s", got)
+	}
+	var res any
+	for end := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		var err *rpcError
+		if res, err = e.control.balance(authz.Subject{}, ask); err == nil {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal(err)
+		}
+	}
+	b2, _ := json.Marshal(res)
+	if !strings.Contains(string(b2), `"state":"pending"`) {
+		t.Fatalf("istek görünmüyor: %s", b2)
+	}
+	_, rule = ruleOf(t, resultOf(t, c.call("balance.get", map[string]any{})))
+	req := rule["request"].(map[string]any)["id"]
+	if len(al.asks) != 1 || al.asks[0] != fmt.Sprintf("%v:cocuk:", req) {
+		t.Fatalf("telefon bildirimi %v", al.asks)
+	}
+	answer := map[string]any{"sid": kidSID, "id": id, "request": req, "minutes": 20}
+	if got := errorOf(t, c.call("balance.answer", answer)).Code; got != protocol.CodeInvalidParams {
+		t.Errorf("20 dakika: %s", got)
+	}
+	answer["minutes"] = 30
+	_, rule = ruleOf(t, resultOf(t, c.call("balance.answer", answer)))
+	if rule["extraSeconds"] != 1800.0 || rule["remainingSeconds"].(float64) <= 3600 {
+		t.Fatalf("ek süre %v", rule)
+	}
+	if got := reasonOf(t, other.call("balance.answer", answer)); got != "answered" {
+		t.Errorf("ikinci yanıt %q", got)
+	}
+	if _, err := e.control.balance(authz.Subject{}, ask); err == nil || err.code != protocol.CodeConflict {
+		t.Errorf("hemen yeni istek: %v", err)
+	}
+	if len(al.asks) != 2 || al.asks[1] != fmt.Sprintf("-%v", req) {
+		t.Errorf("bildirim kalkmadı: %v", al.asks)
+	}
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{"balance.ask", `TEST\cocuk: 30 dk ek süre`} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok: %s", want, log)
+		}
 	}
 }
 

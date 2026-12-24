@@ -32,6 +32,7 @@ type rig struct {
 	locks     int
 	shade     *Shade
 	shadeErr  error
+	shadeAsk  bool
 	sleeps    int
 	sleepErr  error
 	raw       func() (*App, bool) // SYSTEM sürecinin gördüğü
@@ -77,11 +78,13 @@ func (r *rig) open() {
 			}
 			return r.raw()
 		},
-		Shade: func(_ context.Context, _ uint32, v *Shade) error {
+		Shade: func(_ context.Context, _ uint32, v *Shade) (bool, error) {
 			if v == nil || r.shadeErr == nil {
 				r.shade = v
 			}
-			return r.shadeErr
+			asked := r.shadeAsk && v != nil
+			r.shadeAsk = r.shadeAsk && v == nil
+			return asked, r.shadeErr
 		},
 		Sleep: func() error {
 			if r.sleepErr == nil {

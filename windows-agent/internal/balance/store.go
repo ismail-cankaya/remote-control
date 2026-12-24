@@ -45,6 +45,18 @@ var schema = []string{
 	) WITHOUT ROWID;
 	ALTER TABLE balance_rules ADD COLUMN app_name TEXT NOT NULL DEFAULT '';
 	ALTER TABLE balance_rules ADD COLUMN app_keys TEXT NOT NULL DEFAULT '';`,
+	// Ek süre: verilen süre kuralda, istek ayrı tablodadır (yalnız sayılan günün istekleri durur).
+	`ALTER TABLE balance_rules ADD COLUMN extra_day TEXT NOT NULL DEFAULT '';
+	ALTER TABLE balance_rules ADD COLUMN extra_ms INTEGER NOT NULL DEFAULT 0;
+	CREATE TABLE balance_asks (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		sid TEXT NOT NULL,
+		rule INTEGER NOT NULL,
+		day TEXT NOT NULL,
+		at INTEGER NOT NULL,
+		state TEXT NOT NULL,
+		minutes INTEGER NOT NULL DEFAULT 0
+	);`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -61,6 +73,8 @@ type account struct {
 	ahead  bool             // saat geri alınmış: sayılan gün takvimden ileride
 	warned map[int64]string // ilk uyarının verildiği gün
 	told   map[int64]string // dolduğu günlüğe yazılan gün
+	asks   map[int64]Ask    // kuralın sayılan gündeki son isteği
+	reply  *Notice          // henüz gösterilmemiş yanıt
 }
 
 func (a *account) rule(id int64) *Rule {
@@ -142,7 +156,7 @@ func (s store) load() (map[string]*account, error) {
 			return nil, err
 		}
 	}
-	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day FROM balance_rules ORDER BY id`)
+	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms FROM balance_rules ORDER BY id`)
 	if err != nil {
 		return nil, err
 	}
@@ -151,9 +165,11 @@ func (s store) load() (map[string]*account, error) {
 		var sid string
 		var r Rule
 		var app, keys string
-		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay); err != nil {
+		var extra int64
+		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay, &r.ExtraDay, &extra); err != nil {
 			return nil, err
 		}
+		r.Extra = time.Duration(extra) * time.Millisecond
 		if app != "" {
 			r.App.Keys = decodeKeys(app, keys)
 		}
@@ -161,11 +177,14 @@ func (s store) load() (map[string]*account, error) {
 			a.rules = append(a.rules, r)
 		}
 	}
-	return out, rules.Err()
+	if err := rules.Err(); err != nil {
+		return nil, err
+	}
+	return out, s.loadAsks(out)
 }
 
 func newAccount(sid, name string) *account {
-	return &account{sid: sid, name: name, warned: map[int64]string{}, told: map[int64]string{},
+	return &account{sid: sid, name: name, warned: map[int64]string{}, told: map[int64]string{}, asks: map[int64]Ask{},
 		apps: map[string]time.Duration{}, dirty: map[string]bool{}}
 }
 
@@ -294,10 +313,10 @@ func (s store) saveRule(a *account, r Rule) (int64, error) {
 		app, keys = r.App.Keys[0], encodeKeys(r.App.Keys)
 	}
 	var id int64
-	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day
-		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay).Scan(&id); err != nil {
+	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day, extra_day = excluded.extra_day, extra_ms = excluded.extra_ms
+		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay, r.ExtraDay, r.Extra.Milliseconds()).Scan(&id); err != nil {
 		return 0, err
 	}
 	return id, tx.Commit()
@@ -305,5 +324,8 @@ func (s store) saveRule(a *account, r Rule) (int64, error) {
 
 func (s store) removeRule(id int64) error {
 	_, err := s.db.Exec(`DELETE FROM balance_rules WHERE id = ?`, id)
+	if err == nil {
+		_, err = s.db.Exec(`DELETE FROM balance_asks WHERE rule = ?`, id)
+	}
 	return err
 }

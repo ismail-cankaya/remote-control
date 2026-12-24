@@ -24,7 +24,7 @@ func OpenFake(d *db.DB, log *slog.Logger) (*Engine, error) {
 		},
 		Notify:     func(context.Context, uint32, Notice) error { return nil },
 		Lock:       func(context.Context, uint32) error { return nil },
-		Shade:      func(context.Context, uint32, *Shade) error { return nil },
+		Shade:      func(context.Context, uint32, *Shade) (bool, error) { return false, nil },
 		Sleep:      func() error { return nil },
 		Disconnect: func(uint32) error { return nil },
 		Accounts: func() ([]Account, error) {
