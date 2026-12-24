@@ -9,6 +9,7 @@
 | 5.7.3 | Android köprüsü, telefonda ebeveyn parolası, saatler, süreli izin, profil, ortak kurallar | `feature/5.7.3-android-guard-bridge` | 105 | 0087 | 👀 |
 | 5.7.4 | Uygulamadan kurma ve güncelleme, dosya doğrulama | `feature/5.7.4-network-guard-install` | 106 | 0088 | 👀 |
 | 5.7.5 | Güvenlik ağı 1.0.0 motoru ve ekranları | `feature/5.7.5-network-guard-1.0` | 107 | — | 👀 |
+| 5.7.6 | Sağlamlaştırma: eşleştirme iptali, indirilen adlar, korunan klasör, uzun adlar | `fix/5.7.6-security-hardening` | 108 | — | 👀 |
 
 ## 5.7.1 — Windows köprüsü
 
@@ -90,3 +91,15 @@ Motorun kendi listesi: [network-guard](https://github.com/ismail-cankaya/network
 - [x] **2.** Kılavuz bağlantıları
 
 Köprü, 1.0.0 motorunun çekirdeğiyle yeniden geçti. **Kur**'un çalışması için önce [v1.0.0 yayımlanmalı](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/release.md); elle denenecekler 5.7.4'tekilerle aynıdır.
+
+## 5.7.6 — Sağlamlaştırma
+
+- [x] **1.** Eşleştirme kaldırılınca kumandanın istekleri, dosya aktarımları ve yayını hemen biter (Windows ve Android); bağlantının kapanışı beklenmez
+- [x] **2.** Tek dosya indirmede de ad temizlenir ([ADR-0057](../adr/0057-file-search-and-folder-download.md) md. 11)
+- [x] **3.** Ajanın klasörünü içeren klasör silinemez, geri dönüşüme gönderilemez, adı değiştirilemez ([ADR-0023](../adr/0023-file-system-access-scope.md))
+- [x] **4.** Windows'ta dosya adı sınırı bayt değil 255 karakterdir; uzun Türkçe adlar kabul edilir
+
+### Elle denenecekler
+- [ ] Dosya inerken ve ekran açıkken eşleştirmeyi kaldırma: hem bilgisayar hem telefon ajanında aktarım ve yayın kesiliyor, kumandada "eşleştirme iptal edilmiş" görünüyor
+- [ ] Telefondan bilgisayara, bilgisayardan telefona tek dosya ve klasör indirme
+- [ ] Uzun Türkçe adlı dosyayı bilgisayara yükleme, adını değiştirme, silme
