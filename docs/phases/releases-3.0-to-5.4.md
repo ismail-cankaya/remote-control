@@ -1,11 +1,13 @@
 # 3.0 – 5.4 sürümleri
 
-İsmail 2026-12-24'te onayladı: soru sormadan geliştirilir; `test` ve `main` dallarına birleştirme ve cihaza kurulum yapılmaz.
+İsmail 2026-12-24'te onayladı: soru sormadan geliştirilir; cihaza kurulum yapılmaz. Aynı gün ayrıca istedi: 2.5 – 5.5.0 sırayla `test` ve `main`'e alındı.
 
 ## Kalınan yer
 
 - **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.5.0 (`release/5`)
-- **Sıradaki:** kod işi kalmadı. Cihaz denemeleri (her sürümün "Elle denenecekler" listesi), sonra kullanıcının onayıyla `test` ve `main`
+- **Birleşti:** 2.5'ten 5.5.0'a kadar hepsi `test` ve `main`'de; kararlı sürüm dalı `release/5.5.0`
+- **Sıradaki:** cihaz denemeleri (her sürümün "Elle denenecekler" listesi). Açık soru: PC ekranının telefonda açılmaması 5.5.0 ile denenmedi, nedeni doğrulanmadı ([5.4.1](#541--ekran-yayınını-başlatma-ve-gösterge))
+- **Bulutta devam:** Windows kurulum dosyası yalnız Windows'ta derlenir. APK, kurulu uygulamayı güncelleyebilmek için aynı imza anahtarını ister; anahtar ve `key.properties` depoda yoktur, depoya konmaz
 
 ## Çalışma kuralları
 
