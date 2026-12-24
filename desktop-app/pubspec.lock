@@ -465,8 +465,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/netguard_ui"
-      ref: a2276f19be89b3fd01e107dd970dd187a2e3ea4e
-      resolved-ref: a2276f19be89b3fd01e107dd970dd187a2e3ea4e
+      ref: ce89d5f8f81c6c274c3953b3db157e16dca227a7
+      resolved-ref: ce89d5f8f81c6c274c3953b3db157e16dca227a7
       url: "https://github.com/ismail-cankaya/network-guard.git"
     source: git
     version: "1.1.0"
