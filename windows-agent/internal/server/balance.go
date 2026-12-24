@@ -59,7 +59,7 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		}
 		switch msg.Method {
 		case "balance.save":
-			return fmt.Sprintf("%s: %d dk, %s", a.Name, p.Minutes, p.Action)
+			return fmt.Sprintf("%s: %d dk, %s", a.Name, p.Minutes, actionName(p.Action))
 		case "balance.skip":
 			if p.Skip != nil && !*p.Skip {
 				return a.Name + ": yeniden uygula"
@@ -69,6 +69,17 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		return a.Name
 	}
 	return ""
+}
+
+// actionName eylemin günlükte görünen adıdır.
+func actionName(a string) string {
+	switch a {
+	case balance.ActionWarn:
+		return "uyar"
+	case balance.ActionLock:
+		return "kilitle"
+	}
+	return a
 }
 
 // balance iki kanalın `balance.*` isteklerini işler. by: değişikliği yapan.
@@ -158,7 +169,7 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 	}
 	switch e.Kind {
 	case balance.EventReached:
-		record("balance.reached", e.Account+", "+e.Action)
+		record("balance.reached", e.Account+", "+actionName(e.Action))
 	case balance.EventClock:
 		dir := "ileri"
 		if e.Jump < 0 {

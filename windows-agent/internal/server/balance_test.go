@@ -120,7 +120,7 @@ func TestBalanceLimit(t *testing.T) {
 			details += m["action"].(string) + "=" + s + ";"
 		}
 	}
-	for _, want := range []string{`balance.save=TEST\cocuk: 90 dk, lock`, `balance.skip=TEST\cocuk: bugün uygulama`, `balance.remove=TEST\cocuk`} {
+	for _, want := range []string{`balance.save=TEST\cocuk: 90 dk, kilitle`, `balance.skip=TEST\cocuk: bugün uygulama`, `balance.remove=TEST\cocuk`} {
 		if !strings.Contains(details, want) {
 			t.Errorf("günlükte %q yok: %s", want, details)
 		}
@@ -158,7 +158,7 @@ func TestBalanceEvents(t *testing.T) {
 		s, _ := m["detail"].(string)
 		got[m["action"].(string)+" "+s] = true
 	}
-	for _, want := range []string{"balance.clock 1560 dk ileri", "balance.clock 60 dk geri", `balance.reached TEST\cocuk, lock`} {
+	for _, want := range []string{"balance.clock 1560 dk ileri", "balance.clock 60 dk geri", `balance.reached TEST\cocuk, kilitle`} {
 		if !got[want] {
 			t.Errorf("%q yok: %v", want, got)
 		}
