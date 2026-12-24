@@ -78,6 +78,22 @@ void main() {
     expect(e.data['sas'], '123456');
   });
 
+  test('Güvenlik ağı aynı kanaldan gider', () async {
+    handle((c) async => c.method == 'admin' ? '{"state":"ready"}' : null);
+    final gw = ChannelAdminGateway(ch);
+    final changed = gw.netguard.changes.first;
+    expect(await gw.netguard.call('netguard.status'), {'state': 'ready'});
+    expect(jsonDecode(calls.single.arguments as String), {
+      'method': 'netguard.status',
+      'params': <String, Object?>{},
+    });
+    events.add(jsonEncode({'event': 'netguard.changed', 'data': {}}));
+    await changed.timeout(const Duration(seconds: 1));
+    await gw.openNetguardSetup();
+    expect(calls.last.method, 'agent.openPermission');
+    expect(calls.last.arguments, {'name': 'netguard'});
+  });
+
   test('revoke calls admin.devices.revoke', () async {
     handle((c) async => '{}');
     await ChannelAdminGateway(ch).revoke('c1');

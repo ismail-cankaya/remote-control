@@ -134,9 +134,9 @@ class AgentServer(
                 pingPeriodMillis = cfg.pingPeriod.inWholeMilliseconds
                 timeoutMillis = cfg.pingPeriod.inWholeMilliseconds
             }
-            // Bluetooth kapısından yalnız kontrol kanalı geçer.
+            // Bluetooth kapısından yalnız kontrol kanalı ve uyarılar geçer.
             intercept(ApplicationCallPipeline.Plugins) {
-                if (isBluetooth(call) && call.request.path() != "/ws") {
+                if (isBluetooth(call) && call.request.path() !in setOf("/ws", "/alerts")) {
                     call.respond(HttpStatusCode.Forbidden)
                     finish()
                 }

@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|
 | 5.7.1 | Windows köprüsü, yönetici seçimi, parola, durdu bildirimi | `feature/5.7.1-network-guard-bridge` | 103 | 0085 | 👀 |
 | 5.7.2 | Güvenlik ağı sayfası: kip, site ekleme ve çıkarma, kapatılan siteler, yönetici | `feature/5.7.2-network-guard-screens` | 104 | 0086 | 👀 |
+| 5.7.3 | Android köprüsü, telefonda ebeveyn parolası, saatler, süreli izin, profil, ortak kurallar | `feature/5.7.3-android-guard-bridge` | 105 | 0087 | 👀 |
 
 ## 5.7.1 — Windows köprüsü
 
@@ -41,3 +42,25 @@ Arayüz bu sürümde yoktur; sayfa 5.7.2'de gelir.
 - [ ] Bilgisayarın başında yönetici seçme, telefonda sayfayı parolayla ve parmak iziyle açma
 - [ ] Site kapatma ve açma; "gönderildi" ile "uygulandı" arasındaki geçiş
 - [ ] Bilgisayar uygulamasında ve telefonda koyu tema, büyük yazı
+
+## 5.7.3 — Android köprüsü
+
+- [x] **1.** `agent-core`'da köprü, kanıt, ebeveyn parolası, denetim günlüğü; uygulamada Binder bağlantısı
+- [x] **2.** Android ajanında `/alerts` (yalnız `guard`), `netguard` ve `alerts.watch` yetenekleri
+- [x] **3.** Telefonun başındaki sayfa: parola, yönetici, VPN izni
+- [x] **4.** `netguard_ui` 0.7.0: saatler, süreli izin, çocuk profili, yalnız izinliler, önlemler, yedek yönetici, ortak kurallar; bekleyen değişiklikler saklanır
+- [x] **5.** Protokol §5.24 ve §13, kılavuz, ADR-0087, test
+
+### Sonuç
+- `agent-core` 362 test geçti (sözleşmenin bütün örnekleri ve ajanda uçtan uca akış dahil); Android uygulaması derlendi. Binder'ın iki ucu birlikte denenmedi, yalnız derlendi.
+- `mobile-app` 38 test geçti. `rc_ui`'da yalnız `phone_bluetooth_light.png` kaldı (5.7.1'deki neden). `desktop-app`'ta önceden de kalan iki Windows testi kaldı (`file_opener_windows`, `download_sink_windows`).
+
+### Elle denenecekler
+Motorun kendi listesi: [network-guard](https://github.com/ismail-cankaya/network-guard/blob/feature/0.7-android-engine/docs/manual-tests.md).
+
+- [ ] Aynı anahtarla imzalı iki APK: telefonda **Ayarlar → erişim** sayfasında Güvenlik ağı satırı görünüyor
+- [ ] Telefonun başında parola koyma, VPN izni, yönetici seçme; başka telefondan ve bilgisayardan site kapatma
+- [ ] Yanlış parolayla bekleme, parmak iziyle açma
+- [ ] Başka bir VPN açınca ve motor kaldırılınca yönetici telefona bildirim
+- [ ] Çevrimdışı cihaza değişiklik: "Bekliyor", cihaz gelince gönderiliyor
+- [ ] Bir kuralın hem bilgisayara hem telefona gitmesi

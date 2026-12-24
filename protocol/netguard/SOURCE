@@ -1,5 +1,5 @@
 https://github.com/ismail-cankaya/network-guard
-commit d19887b
+commit 906181e
 contract/README.md contract/vectors/messages.json
 
 Dosyalar buradan değiştirilmez: önce network-guard'da değişir, sonra yeniden kopyalanır.

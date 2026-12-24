@@ -285,9 +285,18 @@ class AgentChannel implements AgentControl {
 }
 
 /// "Bu cihaz" ekranının telefondaki yönetim kanalı ([AdminGateway]).
-class ChannelAdminGateway implements AdminGateway {
+class ChannelAdminGateway
+    implements AdminGateway, NetguardGateway, NetguardSetupGateway {
   ChannelAdminGateway(this._ch);
   final AgentChannel _ch;
+
+  @override
+  late final NetguardApi netguard = NetguardClient(
+    (method, params, _) => _ch.admin(method, params),
+    _ch.events,
+  );
+  @override
+  Future<void> openNetguardSetup() => _ch.openPermission('netguard');
 
   @override
   Future<PairingOffer> startPairing() async =>

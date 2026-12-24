@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/screens/settings/pc_alert_settings.dart';
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -9,6 +10,19 @@ import 'fakes.dart';
 class GuardAdmin extends ElevatedFakeAdmin implements NetguardGateway {
   @override
   final FakeNetguard netguard = FakeNetguard()..manager = false;
+}
+
+class _Alerts implements PcAlerts {
+  Set<PcAlertKind> kinds = {};
+  @override
+  Future<PcAlertState> get(String deviceId) async =>
+      (kinds: kinds, error: null);
+  @override
+  Future<void> set(PairedAgent agent, Set<PcAlertKind> k) async => kinds = k;
+  @override
+  Future<bool> ask() async => true;
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
 }
 
 /// Güvenlik ağı sayfasının uygulamayla bağı; ekranların kendi testleri network-guard'dadır.
@@ -102,6 +116,117 @@ void main() {
     await t.tap(find.text('Gönder'));
     await settle(t);
     expect(guard.list['mode'], 'free');
+  });
+
+  testWidgets('bekleyen değişiklik sayfa kapanınca da durur', (t) async {
+    final store = MemoryGuardStore();
+    final guard = FakeNetguard()..unlocked = true;
+    Future<void> show() async {
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a, section: DeviceSection.networkGuard),
+          store: FakeStore([a]),
+          gateway: FakeGateway(
+            sessions: [
+              FakeAgentSession(capabilities: caps(extra: {Cap.netguard}))
+                ..netguard = guard,
+            ],
+          ),
+          guardStore: store,
+        ),
+      );
+      await settle(t);
+    }
+
+    tall(t);
+    await show();
+    guard.fail = const RcConnectionClosedException();
+    await t.tap(find.text('Serbest'));
+    await settle(t);
+    await t.pumpWidget(const SizedBox());
+    await settle(t);
+    expect(store.values.keys.single, contains('pc-1'));
+    guard.fail = null;
+    await show();
+    await settle(t);
+    expect(guard.list['mode'], 'free');
+    expect(store.values, isEmpty);
+  });
+
+  testWidgets('değişiklik ortak kuralı olan telefona da gider', (t) async {
+    tall(t);
+    final b = PairedAgent.fromJson({
+      ...agent('tel-9', name: 'Çocuğun telefonu').toJson(),
+      'platform': 'android',
+    });
+    final here = FakeNetguard()..unlocked = true;
+    final there = FakeNetguard()..unlocked = true;
+    final alerts = _Alerts();
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.networkGuard),
+        store: FakeStore([a, b]),
+        gateway: FakeGateway(
+          sessions: [
+            for (final g in [here, there])
+              FakeAgentSession(capabilities: caps(extra: {Cap.netguard}))
+                ..netguard = g,
+          ],
+        ),
+        pcAlerts: alerts,
+      ),
+    );
+    await settle(t);
+    await t.ensureVisible(find.text('Aynı kuralları alacak cihaz ekle'));
+    await t.tap(find.text('Aynı kuralları alacak cihaz ekle'));
+    await settle(t);
+    await t.tap(find.text('Çocuğun telefonu').last);
+    await settle(t);
+    await t.ensureVisible(find.text('Serbest'));
+    await t.tap(find.text('Serbest'));
+    await settle(t);
+    expect(here.list['mode'], 'free');
+    expect(there.list['mode'], 'free');
+  });
+
+  testWidgets('telefonun Güvenlik ağı uyarısı açılır ve ayarlardan kapanır', (
+    t,
+  ) async {
+    tall(t);
+    final phone = PairedAgent.fromJson({
+      ...agent('tel-9').toJson(),
+      'platform': 'android',
+    });
+    final alerts = _Alerts();
+    await t.pumpWidget(
+      app(
+        DeviceHarness(phone, section: DeviceSection.networkGuard),
+        store: FakeStore([phone]),
+        gateway: FakeGateway(
+          sessions: [
+            FakeAgentSession(capabilities: caps(extra: {Cap.netguard})),
+          ],
+        ),
+        pcAlerts: alerts,
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Bildirimleri aç'));
+    await settle(t);
+    expect(alerts.kinds, {PcAlertKind.guard});
+    await t.pumpWidget(
+      app(
+        Scaffold(body: PcAlertSettings(phone)),
+        store: FakeStore([phone]),
+        pcAlerts: alerts,
+      ),
+    );
+    await settle(t);
+    expect(find.byType(Switch), findsOneWidget);
+    await t.tap(find.byType(Switch));
+    await settle(t);
+    expect(alerts.kinds, isEmpty);
+    expect(find.byType(Switch), findsNothing);
   });
 
   testWidgets('bilgisayarın başında yönetici ayarlardan seçilir', (t) async {

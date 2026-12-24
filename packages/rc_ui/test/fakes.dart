@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:netguard_ui/netguard_ui.dart' show GuardStore;
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 import 'package:rc_ui/src/screens/settings/remote_pc_settings.dart';
@@ -2711,6 +2712,15 @@ void tall(WidgetTester t) {
   addTearDown(t.view.reset);
 }
 
+class MemoryGuardStore implements GuardStore {
+  final values = <String, String>{};
+  @override
+  Future<String?> read(String key) async => values[key];
+  @override
+  Future<void> write(String key, String? value) async =>
+      value == null ? values.remove(key) : values[key] = value;
+}
+
 Widget app(
   Widget home, {
   PairedAgentStore? store,
@@ -2738,8 +2748,12 @@ Widget app(
   LocalFileOpener? fileOpener,
   SupportPeer Function()? supportPeer,
   SupportHost? supportHost,
+  GuardStore? guardStore,
+  PcAlerts? pcAlerts,
 }) => ProviderScope(
   overrides: [
+    guardStoreProvider.overrideWithValue(guardStore ?? MemoryGuardStore()),
+    if (pcAlerts != null) pcAlertsProvider.overrideWithValue(pcAlerts),
     if (supportPeer != null)
       supportPeerFactoryProvider.overrideWithValue(supportPeer),
     if (supportHost != null) supportHostProvider.overrideWithValue(supportHost),

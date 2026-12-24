@@ -131,6 +131,7 @@ class AgentService : Service() {
                     bluetooth = true,
                     calls = PhoneCalls.hub(applicationContext),
                     camera = AndroidCameraPort(applicationContext),
+                    guardEngine = BinderGuardEngine(applicationContext),
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)

@@ -19,6 +19,7 @@ import io.rcontrol.agent.pairing.OfflineAdmin
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.mobile.agent.AgentPrefs
+import io.rcontrol.mobile.agent.BinderGuardEngine
 import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.agent.AgentService
@@ -45,7 +46,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * Flutter ↔ telefondaki ajan (Faz 4). MethodChannel `io.rcontrol.mobile/agent`:
  * - `admin` (JSON `{method, params}` → JSON sonuç): `admin.*` (§5.3). Ajan kapalıyken liste ve
- *   iptal dosyadan, eşleştirme `unavailable`. Hata → `PlatformException(code, message, data)`.
+ *   iptal dosyadan, eşleştirme `unavailable`. `netguard.*` (§5.24) telefonun başındaki sayfadır. Hata → `PlatformException(code, message, data)`.
  * - `agent.status` → `{running, port, connections}`, `agent.setEnabled {enabled}`,
  *   `agent.permissions` → beş izin `granted|denied`, `agent.openPermission {name}`.
  * - `agent.notificationSettings` → `{enabled, actions, calls, access}`, `agent.setNotificationSharing {enabled}`,
@@ -53,7 +54,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *   `agent.notificationApps` → `[{package, label, muted}]`, `agent.setNotificationMuted {package, muted}`.
  * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
- * `agent.statusChanged`, `agent.permissionsChanged`.
+ * `netguard.changed`, `agent.statusChanged`, `agent.permissionsChanged`.
  */
 class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     private val ctx = activity.applicationContext
@@ -73,7 +74,10 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 emit("agent.statusChanged")
                 adminEvents?.cancel()
                 adminEvents = st.core?.let { core ->
-                    scope.launch { core.admin.events.collect { e -> sink?.success(Codec.encode(e)) } }
+                    scope.launch {
+                        launch { core.guardChanged.collect { emit("netguard.changed") } }
+                        core.admin.events.collect { e -> sink?.success(Codec.encode(e)) }
+                    }
                 }
             }
         }
@@ -206,7 +210,9 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
             val params = req["params"] as? JsonObject
             val out = withContext(Dispatchers.IO) {
                 val core = AgentService.state.value.core
-                if (core != null) {
+                if (method.startsWith("netguard.")) {
+                    core?.guard?.local(method, params) ?: throw RpcException("unavailable", "Önce uzaktan kontrolü açın")
+                } else if (core != null) {
                     core.admin.call(method, params)
                 } else {
                     OfflineAdmin(JsonFilePairedStore(AgentService.dataDir(ctx).resolve("paired.json"))).call(method, params)
@@ -277,6 +283,9 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 } else {
                     Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName)
                 }
+            "netguard" -> return runCatching {
+                activity.startActivity(Intent(BinderGuardEngine.SETUP).setPackage(BinderGuardEngine.PACKAGE))
+            }.isSuccess
             else -> return false
         }
         return runCatching { activity.startActivity(intent) }
