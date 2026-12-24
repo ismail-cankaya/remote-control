@@ -89,6 +89,16 @@ void main() {
       minutes: 30,
       action: BalanceAction.lock,
     );
+    await api.save(
+      'S-1',
+      minutes: 60,
+      action: BalanceAction.lock,
+      offDays: [6, 7],
+    );
+    await api.hours('S-1', const [
+      BalanceWindow(days: [1], from: '09:00', to: '21:00'),
+    ], BalanceAction.dim);
+    await api.exempt('S-1', 'start:x', true);
     await api.ask(3);
     await api.answer('S-1', 3, request: 6, minutes: 30);
     await api.remove('S-1', 3);
@@ -97,6 +107,9 @@ void main() {
     expect(calls.map((c) => '${c.$1} ${c.$2}'), [
       'balance.save {sid: S-1, minutes: 90, action: warn}',
       'balance.save {sid: S-1, app: steam:1, minutes: 30, action: lock}',
+      'balance.save {sid: S-1, minutes: 60, action: lock, offDays: [6, 7]}',
+      'balance.hours {sid: S-1, windows: [{days: [1], from: 09:00, to: 21:00}], action: dim}',
+      'balance.exempt {sid: S-1, app: start:x, exempt: true}',
       'balance.ask {id: 3}',
       'balance.answer {sid: S-1, id: 3, request: 6, minutes: 30}',
       'balance.remove {sid: S-1, id: 3}',
@@ -125,5 +138,60 @@ void main() {
       {'account': 'yonetici', 'password': 'p'},
       <String, Object?>{},
     ]);
+  });
+
+  test('kullanım saatleri, istisnalar ve geçerli kural', () {
+    BalanceAccount parse(Map<String, Object?> more) =>
+        BalanceAccount.listFromResult({
+          'accounts': [
+            {'sid': 'S-1', 'name': r'EV\a', 'rules': <Object?>[], ...more},
+          ],
+        }).single;
+    final a = parse({
+      'hours': {
+        'id': 4,
+        'action': 'lock',
+        'over': true,
+        'until': '2026-12-25T09:00:00',
+        'windows': [
+          {
+            'days': [1, 9, 'x'],
+            'from': '09:00',
+            'to': '21:00',
+          },
+          {'from': 5},
+        ],
+      },
+      'exempt': [
+        {'id': 'start:w', 'name': 'Word'},
+      ],
+      'now': {'reason': 'hours', 'rule': 4, 'over': true},
+      'rules': [
+        {
+          'id': 5,
+          'minutes': 60,
+          'action': 'warn',
+          'off': true,
+          'offDays': [6, 7],
+        },
+      ],
+    });
+    expect(a.hours!.windows.single.days, [1]);
+    expect(a.hours!.until, DateTime(2026, 12, 25, 9));
+    expect(a.limited, isTrue);
+    expect(a.allRules, hasLength(2));
+    expect(a.limit!.offDays, [6, 7]);
+    expect(a.limit!.off, isTrue);
+    expect(a.exempt.single.name, 'Word');
+    expect((a.now!.reason, a.now!.rule), (BalanceReason.hours, 4));
+    // 5.4 öncesi bilgisayar.
+    final old = parse(const {});
+    expect((old.now, old.hours, old.limited), (null, null, false));
+    expect(
+      parse({
+        'now': {'reason': 'yeni'},
+      }).now,
+      isNull,
+    );
   });
 }

@@ -52,7 +52,7 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 			return a, err
 		},
 		Notify: func(ctx context.Context, session uint32, n balance.Notice) error {
-			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App, "ask": n.Ask,
+			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App, "ask": n.Ask, "hours": n.Hours,
 				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})
 			return err
 		},

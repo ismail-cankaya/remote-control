@@ -7,6 +7,7 @@ import '../../l10n/rc_localizations.dart';
 import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
+import '../../widgets/weekdays.dart';
 import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
 import 'controllers_settings.dart';
@@ -36,11 +37,8 @@ String automationDays(RcLocalizations l10n, List<int> days) {
   if (days.length == 5 && days.every((d) => d <= 5)) {
     return l10n.automationWeekdays;
   }
-  return [for (final d in days) _day(d)].join(', ');
+  return days.map(weekdayName).join(', ');
 }
-
-/// 5 Ocak 2026 pazartesidir.
-String _day(int d) => DateFormat.E('tr').format(DateTime(2026, 1, 4 + d));
 
 String automationActionText(RcLocalizations l10n, AutomationAction a) =>
     switch (a) {
@@ -224,9 +222,7 @@ class _RuleDialogState extends State<_RuleDialog> {
   var _time = const TimeOfDay(hour: 23, minute: 30);
   final _days = {1, 2, 3, 4, 5, 6, 7};
 
-  String get _clock =>
-      '${_time.hour.toString().padLeft(2, '0')}:'
-      '${_time.minute.toString().padLeft(2, '0')}';
+  String get _clock => clockText(_time);
 
   AutomationRule get _rule {
     final time = _trigger == AutomationTrigger.time;
@@ -242,14 +238,7 @@ class _RuleDialogState extends State<_RuleDialog> {
   }
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(
-      context: context,
-      initialTime: _time,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-    );
+    final t = await pickClock(context, _time);
     if (t != null && mounted) setState(() => _time = t);
   }
 
@@ -330,18 +319,10 @@ class _RuleDialogState extends State<_RuleDialog> {
                 label: Text(l10n.automationClock(_clock)),
               ),
               const SizedBox(height: 12),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (var d = 1; d <= 7; d++)
-                    FilterChip(
-                      label: Text(_day(d)),
-                      selected: _days.contains(d),
-                      onSelected: (on) =>
-                          setState(() => on ? _days.add(d) : _days.remove(d)),
-                    ),
-                ],
+              WeekdayChips(
+                days: _days,
+                onToggle: (d, on) =>
+                    setState(() => on ? _days.add(d) : _days.remove(d)),
               ),
             ],
             _pick(l10n.automationDo, _action, {

@@ -7974,6 +7974,198 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ek süre isteği yanıtlandı'**
   String get auditBalanceAnswer;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an geçerli'**
+  String get balanceNow;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır uygulanmıyor'**
+  String get balanceNowNone;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sınıra sayılmıyor'**
+  String balanceNowExempt(String name);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün sınır uygulanmıyor'**
+  String get balanceNowDayOff;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır bugünlük durduruldu'**
+  String get balanceNowSkipped;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük sınır: {state}'**
+  String balanceNowLimit(String state);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sınırı: {state}'**
+  String balanceNowAppLimit(String name, String state);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım saati dışında, başlangıç {time}'**
+  String balanceHoursClosed(String time);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım saati bitişi {time}'**
+  String balanceHoursOpen(String time);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınıra sayılmıyor'**
+  String get balanceNotCounted;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırın uygulanmadığı günler'**
+  String get balanceOffDays;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} uygulanmaz'**
+  String balanceOffDaysValue(String days);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım saatleri'**
+  String get balanceHoursTitle;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım saati yok'**
+  String get balanceNoHours;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar yalnız seçtiğiniz saatlerde kullanılır'**
+  String get balanceHoursHint;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: kullanım saatleri'**
+  String balanceHoursDialog(String name);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen günlerde bilgisayar yalnız bu saatlerde kullanılır. Seçilmeyen gün serbesttir. Günlük sınır bu saatlerin içinde de geçerlidir.'**
+  String get balanceHoursNote;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat dolunca'**
+  String get balanceHoursActionLabel;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Saatleri kaldır'**
+  String get balanceHoursRemove;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için kullanım saatleri kaldırılsın mı?'**
+  String balanceHoursRemoveConfirm(String name);
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç'**
+  String get balanceFrom;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş'**
+  String get balanceTo;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş ertesi gündür.'**
+  String get balanceOvernight;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç ve bitiş aynı olamaz.'**
+  String get balanceWindowSame;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir gün seçin.'**
+  String get balanceWindowNoDay;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat aralığı ekle'**
+  String get balanceWindowAdd;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat aralığını sil'**
+  String get balanceWindowRemove;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınıra sayılmayan uygulama'**
+  String get balanceExemptAdd;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu uygulama öndeyken süre sayılmaz, sınır uygulanmaz'**
+  String get balanceExemptHint;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar'**
+  String get balanceExemptRemove;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanım saatleri değiştirildi'**
+  String get auditBalanceHours;
+
+  /// Kullanım saatleri ve istisnalar (5.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınıra sayılmayan uygulama değiştirildi'**
+  String get auditBalanceExempt;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

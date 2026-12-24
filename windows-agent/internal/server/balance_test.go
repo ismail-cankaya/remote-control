@@ -292,3 +292,71 @@ func TestBalanceEvents(t *testing.T) {
 		}
 	}
 }
+
+func TestBalanceHoursAndExceptions(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	hours := map[string]any{"sid": kidSID, "action": "lock", "windows": []any{
+		map[string]any{"days": []int{1, 2, 3, 4, 5, 6, 7}, "from": "09:00", "to": "21:00"},
+		map[string]any{"days": []int{5}, "from": "21:00", "to": "00:30"},
+	}}
+	exempt := map[string]any{"sid": kidSID, "app": "start:ders", "exempt": true}
+	for m, p := range map[string]any{"balance.hours": hours, "balance.exempt": exempt} {
+		if got := reasonOf(t, c.call(m, p)); got != "admin_required" {
+			t.Errorf("%s yetkisiz: %s", m, got)
+		}
+		if localPolicy[m] != authz.Admin {
+			t.Errorf("%s yerel yetkisi", m)
+		}
+	}
+	c.elevate()
+	acc, _ := ruleOf(t, resultOf(t, c.call("balance.hours", hours)))
+	h := acc["hours"].(map[string]any)
+	if len(acc["rules"].([]any)) != 0 {
+		t.Fatal("kullanım saati günlük sınırlar arasında: eski uygulama yanlış gösterir")
+	}
+	if w := h["windows"].([]any); len(w) != 2 || fmt.Sprint(w[1]) != "map[days:[5] from:21:00 to:00:30]" || h["until"] == nil {
+		t.Fatalf("saatler %v", h)
+	}
+	for _, bad := range []any{
+		[]any{},
+		[]any{map[string]any{"days": []int{8}, "from": "09:00", "to": "21:00"}},
+		[]any{map[string]any{"days": []int{1}, "from": "9", "to": "21:00"}},
+		[]any{map[string]any{"days": []int{1}, "from": "09:00", "to": "24:00"}},
+		[]any{map[string]any{"days": []int{1}, "from": "09:00", "to": "09:00"}},
+	} {
+		if got := errorOf(t, c.call("balance.hours", map[string]any{"sid": kidSID, "action": "lock", "windows": bad})).Code; got != protocol.CodeInvalidParams {
+			t.Errorf("%v: %s", bad, got)
+		}
+	}
+	acc, rule := ruleOf(t, resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 60, "action": "lock", "offDays": []int{1, 2, 3, 4, 5, 6, 7}})))
+	if rule["off"] != true || len(rule["offDays"].([]any)) != 7 {
+		t.Fatalf("uygulanmayan günler %v", rule)
+	}
+	if got := acc["now"].(map[string]any)["reason"]; got != "hours" {
+		t.Errorf("geçerli kural %v", acc["now"])
+	}
+	// Günleri bilmeyen eski uygulama onları silmez.
+	if _, rule = ruleOf(t, resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 90, "action": "lock"}))); rule["off"] != true {
+		t.Error("günler silindi")
+	}
+	acc, _ = ruleOf(t, resultOf(t, c.call("balance.exempt", exempt)))
+	if x := acc["exempt"].([]any); len(x) != 1 || x[0].(map[string]any)["id"] != "start:ders" {
+		t.Fatalf("istisnalar %v", x)
+	}
+	exempt["app"] = "exe:oyun.exe"
+	if got := reasonOf(t, c.call("balance.exempt", exempt)); got != "weak_app" {
+		t.Errorf("dosya adıyla tanınan uygulama %q", got)
+	}
+	acc, _ = ruleOf(t, resultOf(t, c.call("balance.exempt", map[string]any{"sid": kidSID, "app": "start:ders", "exempt": false})))
+	if len(acc["exempt"].([]any)) != 0 {
+		t.Error("istisna kalkmadı")
+	}
+	resultOf(t, c.call("balance.remove", map[string]any{"sid": kidSID, "id": h["id"]}))
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{"kullanım saati 1-2-3-4-5-6-7 09:00-21:00, 5 21:00-00:30, kilitle", "start:ders: sınıra sayılmaz", "yeniden sayılır", `TEST\cocuk, kullanım saati`, "uygulanmayan gün 1-2"} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok: %s", want, log)
+		}
+	}
+}

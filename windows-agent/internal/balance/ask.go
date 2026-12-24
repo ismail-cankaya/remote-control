@@ -43,7 +43,7 @@ func (e *Engine) resend() {
 	for _, a := range e.accounts {
 		for _, q := range a.asks {
 			if r := a.rule(q.Rule); q.State == AskPending && r != nil {
-				out = append(out, Event{Kind: EventAsk, Account: a.name, App: r.App.Name, Ask: q.ID, Again: true})
+				out = append(out, Event{Kind: EventAsk, Account: a.name, App: r.App.Name, Hours: r.hours(), Ask: q.ID, Again: true})
 			}
 		}
 	}
@@ -88,7 +88,7 @@ func (e *Engine) Ask(sid string, rule int64) error {
 				return nil, err
 			}
 			a.asks[rule] = q
-			return &Event{Kind: EventAsk, Account: a.name, App: r.App.Name, Ask: q.ID}, nil
+			return &Event{Kind: EventAsk, Account: a.name, App: r.App.Name, Hours: r.hours(), Ask: q.ID}, nil
 		}
 		return nil, ErrUnknown
 	}()
@@ -107,12 +107,13 @@ func (e *Engine) Answer(sid string, rule, ask int64, minutes int) error {
 		return ErrInvalid
 	}
 	err := e.change(sid, rule, func(a *account, r *Rule) error {
-		e.roll(a, e.o.Now().Round(0))
+		wall := e.o.Now().Round(0)
+		e.roll(a, wall)
 		q := a.asks[rule]
 		if q.ID != ask || q.State != AskPending || q.Day != a.day {
 			return ErrAnswered
 		}
-		next, n := *r, Notice{Kind: NoticeDenied, App: r.App.Name}
+		next, n := *r, Notice{Kind: NoticeDenied, App: r.App.Name, Hours: r.hours()}
 		q.State, q.Minutes = AskDenied, minutes
 		if minutes > 0 {
 			d := time.Duration(minutes) * time.Minute
@@ -120,8 +121,12 @@ func (e *Engine) Answer(sid string, rule, ask int64, minutes int) error {
 			if next.ExtraDay != a.day {
 				next.ExtraDay, next.Extra = a.day, 0
 			}
-			// Dolduktan sonra geçen uyarı süresi eklenen süreden düşmez.
-			next.Extra += max(a.usedFor(*r)-r.allowed(a.day), 0) + d
+			if r.hours() {
+				d = e.extend(a, &next, wall, d)
+				next.Extra += d
+			} else { // dolduktan sonra geçen uyarı süresi eklenen süreden düşmez
+				next.Extra += max(a.usedFor(*r)-r.allowed(a.day), 0) + d
+			}
 			n.Kind, n.Left = NoticeGranted, d
 		}
 		if err := e.s.answer(next, q); err != nil {
@@ -195,7 +200,7 @@ func (s store) answer(r Rule, q Ask) error {
 	if n, err := res.RowsAffected(); err != nil || n != 1 {
 		return ErrAnswered
 	}
-	if _, err := tx.Exec(`UPDATE balance_rules SET extra_day = ?, extra_ms = ? WHERE id = ?`, r.ExtraDay, r.Extra.Milliseconds(), r.ID); err != nil {
+	if _, err := tx.Exec(`UPDATE balance_rules SET extra_day = ?, extra_ms = ?, until_ms = ? WHERE id = ?`, r.ExtraDay, r.Extra.Milliseconds(), untilMs(r), r.ID); err != nil {
 		return err
 	}
 	return tx.Commit()

@@ -37,8 +37,9 @@ type balanceNotice struct {
 	Left   int    `json:"leftSeconds"`
 	Action string `json:"action"`
 	In     int    `json:"inSeconds"`
-	App    string `json:"app"` // boş: bilgisayarın tamamı
-	Ask    int64  `json:"ask"` // ek süre istenebilecek kural; 0: düğme yok
+	App    string `json:"app"`   // boş: bilgisayarın tamamı
+	Ask    int64  `json:"ask"`   // ek süre istenebilecek kural; 0: düğme yok
+	Hours  bool   `json:"hours"` // kullanım saati uyarısı
 }
 
 var noticeActions = map[string]struct{ now, later string }{
@@ -55,7 +56,7 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 	}
 	switch n.Kind {
 	case "granted":
-		return "Ek süre verildi", fmt.Sprintf("Bugün için %d dakika eklendi", n.Left/60) + forApp(n.App) + ".", 20 * time.Second
+		return "Ek süre verildi", fmt.Sprintf("Bugün için %d dakika eklendi", (n.Left+59)/60) + forApp(n.App) + ".", 20 * time.Second
 	case "denied":
 		return "Ek süre verilmedi", "İsteğiniz reddedildi" + forApp(n.App) + ".", 20 * time.Second
 	case "soon":
@@ -64,6 +65,9 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 			left = "1 dakikadan az"
 		}
 		body = "Bugünkü " + subject + " sürenizin bitmesine " + left + " kaldı."
+		if n.Hours {
+			body = "Kullanım saatinizin bitmesine " + left + " kaldı."
+		}
 		if what, ok := noticeActions[n.Action]; ok {
 			body += " Süre dolunca " + what.now + "; işinizi kaydedin."
 			if n.App != "" {
@@ -72,16 +76,19 @@ func (n balanceNotice) text() (title, body string, show time.Duration) {
 		}
 		return "Süre azalıyor", body, 20 * time.Second
 	}
-	body = "Bugünkü " + subject + " süreniz doldu."
+	title, body = "Süre doldu", "Bugünkü "+subject+" süreniz doldu."
+	if n.Hours {
+		title, body = "Kullanım saati doldu", "Bilgisayar şu an kullanım saatleri dışında."
+	}
 	if n.In > 0 {
 		if n.App != "" {
 			body += fmt.Sprintf(" Uygulamayı kapatın; açık kalırsa %d saniye sonra %s.", n.In, noticeActions[n.Action].later)
 		} else {
 			body += fmt.Sprintf(" %d saniye sonra %s; işinizi kaydedin.", n.In, noticeActions[n.Action].later)
 		}
-		return "Süre doldu", body, time.Duration(n.In) * time.Second
+		return title, body, time.Duration(n.In) * time.Second
 	}
-	return "Süre doldu", body, 30 * time.Second
+	return title, body, 30 * time.Second
 }
 
 func forApp(app string) string {

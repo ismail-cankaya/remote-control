@@ -1,6 +1,6 @@
 # ADR-0068: Dijital denge — kullanım sayacı ve süre sınırı
 
-- **Durum:** Kabul (5.0.0 günlük sınır, 5.1.0 uygulama sınırı, 5.3.0 ek süre)
+- **Durum:** Kabul (5.0.0 günlük sınır, 5.1.0 uygulama sınırı, 5.3.0 ek süre, 5.4.0 kullanım saatleri ve istisnalar)
 - **Tarih:** 2026-12-24
 - **Karar veren:** Kullanıcı (plan); ayrıntılar öneridir
 
@@ -55,6 +55,29 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 7. İstek telefona `/alerts` ile gider ve yanıtlanana kadar durur: kapalı telefon açılınca görür. Servis yeniden başlarsa bekleyen istek yeniden bildirilir.
 8. Yanıt bilgisayarda gösterilir; ekran kilitliyse açılınca. İstek ve yanıt denetim günlüğüne yazılır.
 
+### Kullanım saatleri ve istisnalar (5.4.0)
+1. **Kullanım saati**, seçilen günlerde bilgisayarın kullanılabildiği saatlerdir ve bilgisayarın tamamınadır. Dışında kuralın kendi eylemi uygulanır; uyarılar ve 60 saniye günlük sınırdaki gibidir. Seçilmeyen gün serbesttir.
+2. Bitişi başlangıcından küçük aralık ertesi güne geçer ve başladığı günün sayılır. Bitişik aralıklar birleşir.
+3. **Günlük sınır kullanım saatinin içinde de sayar ve uygulanır.** "Serbest saat"i sınırsız süre saymak daha gevşek olurdu; güvenli yorum seçildi.
+4. **İstisnalar:** sınıra sayılmayan uygulama öndeyken süre sayılmaz ve hiçbir kural uygulanmaz. Günlük sınırın uygulanmadığı günler seçilebilir; o gün kullanım yine yazılır.
+5. **İstisna, sınırdan daha sıkı eşleşir.** Uygulamanın yalnız asıl kimliğine bakılır: tarayıcıdan kurulan uygulamanın istisnası tarayıcıyı serbest bırakmaz. Yalnız dosya adından tanınan uygulama istisna olamaz. Yardımcı yanıt vermezken istisna tanınmaz; onu kapatmak süreyi serbest bırakmasın.
+6. **Öncelik:** istisna, sonra kullanım saati, sonra günlük sınır. Aynı anda birden çok kural dolmuşsa eylemi en ağır olan uygulanır (kilitle, uyut, karart, uyar); eşitlikte bu sıra geçerlidir. Böylece yalnız uyaran bir kullanım saati, dolmuş günlük sınırın kilidini kaldırmaz.
+7. **Ekrandaki "Şu an geçerli" satırı ve tepsi, uygulanan kararla aynı yerden üretilir.** Hiçbir kural dolmamışsa ilk dolacak olan yazılır.
+8. Saatler, sınırın konduğu andaki saat dilimindedir; dilim değişince kaymaz.
+9. Kullanım saatine verilen ek süre bitişe eklenir; bitmişse yanıt anından başlar. Eklendiği günün sonunu aşmaz. Günlük sınırın ek süresi kullanım saatini uzatmaz, tersi de geçerlidir.
+
+Birleşimler (`internal/balance/schedule_test.go`, `TestRulePriority`; kullanım saatinin eylemi karartma, günlük sınırınki kilit):
+
+| Kullanım saati | Günlük sınır yok | Kaldı | Doldu | Uygulanmayan gün | Bugün uygulama |
+|---|---|---|---|---|---|
+| Yok | sınır yok | günlük sınır | günlük sınır, **kilit** | bugün uygulanmıyor | bugünlük durduruldu |
+| Açık | kullanım saati | önce dolacak olan | günlük sınır, **kilit** | kullanım saati | kullanım saati |
+| Kapalı | kullanım saati, **karart** | kullanım saati, **karart** | günlük sınır, **kilit** (ağır olan) | kullanım saati, **karart** | kullanım saati, **karart** |
+| Seçilmemiş gün | bugün uygulanmıyor | günlük sınır | günlük sınır, **kilit** | bugün uygulanmıyor | bugünlük durduruldu |
+| Bugün uygulama | bugünlük durduruldu | günlük sınır | günlük sınır, **kilit** | bugünlük durduruldu | bugünlük durduruldu |
+
+Uygulama sınırı, uygulama öndeyken bu tabloya aynı kuralla katılır: eylem ağırlığı, eşitlikte son sıra. Sınıra sayılmayan uygulama öndeyken bütün satırların sonucu "sınıra sayılmıyor"dur ve eylem yoktur.
+
 ## Değerlendirilen Alternatifler
 - **Sayacı yardımcıda tutmak:** yardımcı kullanıcının oturumunda çalışır, Görev Yöneticisi'nden kapatılabilir.
 - **Süreyi Windows olay günlüğünden çıkarmak:** boşta kalma ve ses bilgisi yoktur, saat değişince toplam bozulur.
@@ -68,5 +91,7 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 - **Sınır (5.1.0):** sürüm bilgisi olmayan bir programın adını değiştirmek ya da sürüm bilgisini bir araçla değiştirmek uygulama sınırını aşar. Bilgisayarın toplam sınırı bundan etkilenmez.
 - **Sınır (5.1.0):** yardımcıyı sürekli kapatan kişi, süreyi son uygulamaya yazdırır. 5.2.0'da öndeki uygulamayı SYSTEM yetkili bir süreç de okur ([ADR-0069](0069-dim-and-sleep-actions.md)).
 - **Sınır (5.1.0):** Java ya da Python ile çalışan programlar aynı .exe'yi kullanır ve birlikte sayılır.
+- **Sınır (5.4.0):** aynı .exe ile çalışan programlardan birini (ör. Java) istisna yapmak ötekilerini de kapsar. Sürüm bilgisini bir istisnanınkiyle değiştiren program da istisna sayılır.
+- **Sınır (5.4.0):** bilgisayarın saatini değiştirebilen (Windows yöneticisi olan) kişi kullanım saatini kaydırabilir; değişiklik günlüğe düşer ve bildirilir.
 - **Sınır:** kilidi art arda açan kişi her seferinde 60 saniye kazanır. Bu süre sayaca eklenir.
 - Etkilenen projeler: `windows-agent`, `packages`, `desktop-app`, `mobile-app`, `protocol`.

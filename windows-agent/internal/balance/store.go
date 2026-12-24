@@ -57,6 +57,17 @@ var schema = []string{
 		state TEXT NOT NULL,
 		minutes INTEGER NOT NULL DEFAULT 0
 	);`,
+	// Kullanım saatleri (app = '@hours'), uygulanmayan günler ve sınıra sayılmayan uygulamalar.
+	`ALTER TABLE balance_rules ADD COLUMN hours TEXT NOT NULL DEFAULT '';
+	ALTER TABLE balance_rules ADD COLUMN until_ms INTEGER NOT NULL DEFAULT 0;
+	ALTER TABLE balance_rules ADD COLUMN off_days INTEGER NOT NULL DEFAULT 0;
+	CREATE TABLE balance_exempt (
+		sid TEXT NOT NULL,
+		app TEXT NOT NULL,
+		name TEXT NOT NULL,
+		keys TEXT NOT NULL,
+		PRIMARY KEY (sid, app)
+	);`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -75,21 +86,12 @@ type account struct {
 	told   map[int64]string // dolduğu günlüğe yazılan gün
 	asks   map[int64]Ask    // kuralın sayılan gündeki son isteği
 	reply  *Notice          // henüz gösterilmemiş yanıt
+	exempt []App            // sınıra sayılmayan uygulamalar
 }
 
 func (a *account) rule(id int64) *Rule {
 	for i := range a.rules {
 		if a.rules[i].ID == id {
-			return &a.rules[i]
-		}
-	}
-	return nil
-}
-
-// limit bilgisayarın tamamına konan sınırdır.
-func (a *account) limit() *Rule {
-	for i := range a.rules {
-		if a.rules[i].whole() {
 			return &a.rules[i]
 		}
 	}
@@ -156,7 +158,7 @@ func (s store) load() (map[string]*account, error) {
 			return nil, err
 		}
 	}
-	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms FROM balance_rules ORDER BY id`)
+	rules, err := s.db.Query(`SELECT sid, id, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms, hours, until_ms, off_days FROM balance_rules ORDER BY id`)
 	if err != nil {
 		return nil, err
 	}
@@ -164,13 +166,20 @@ func (s store) load() (map[string]*account, error) {
 	for rules.Next() {
 		var sid string
 		var r Rule
-		var app, keys string
-		var extra int64
-		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay, &r.ExtraDay, &extra); err != nil {
+		var app, keys, hours string
+		var extra, until int64
+		if err := rules.Scan(&sid, &r.ID, &app, &r.App.Name, &keys, &r.Minutes, &r.Action, &r.SkipDay, &r.ExtraDay, &extra, &hours, &until, &r.OffDays); err != nil {
 			return nil, err
 		}
 		r.Extra = time.Duration(extra) * time.Millisecond
-		if app != "" {
+		if until > 0 {
+			r.ExtraUntil = time.UnixMilli(until)
+		}
+		if app == hoursKey {
+			if r.Hours, err = decodeHours(hours); err != nil {
+				return nil, err
+			}
+		} else if app != "" {
 			r.App.Keys = decodeKeys(app, keys)
 		}
 		if a := out[sid]; a != nil {
@@ -178,6 +187,9 @@ func (s store) load() (map[string]*account, error) {
 		}
 	}
 	if err := rules.Err(); err != nil {
+		return nil, err
+	}
+	if err := s.loadExempt(out); err != nil {
 		return nil, err
 	}
 	return out, s.loadAsks(out)
@@ -312,14 +324,24 @@ func (s store) saveRule(a *account, r Rule) (int64, error) {
 	if !r.whole() {
 		app, keys = r.App.Keys[0], encodeKeys(r.App.Keys)
 	}
+	if r.hours() {
+		app = hoursKey
+	}
 	var id int64
-	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day, extra_day = excluded.extra_day, extra_ms = excluded.extra_ms
-		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay, r.ExtraDay, r.Extra.Milliseconds()).Scan(&id); err != nil {
+	if err := tx.QueryRow(`INSERT INTO balance_rules (sid, app, app_name, app_keys, minutes, action, skip_day, extra_day, extra_ms, hours, until_ms, off_days)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		ON CONFLICT (sid, app) DO UPDATE SET app_name = excluded.app_name, app_keys = excluded.app_keys, minutes = excluded.minutes, action = excluded.action, skip_day = excluded.skip_day, extra_day = excluded.extra_day, extra_ms = excluded.extra_ms, hours = excluded.hours, until_ms = excluded.until_ms, off_days = excluded.off_days
+		RETURNING id`, a.sid, app, r.App.Name, keys, r.Minutes, r.Action, r.SkipDay, r.ExtraDay, r.Extra.Milliseconds(), encodeHours(r.Hours), untilMs(r), r.OffDays).Scan(&id); err != nil {
 		return 0, err
 	}
 	return id, tx.Commit()
+}
+
+func untilMs(r Rule) int64 {
+	if r.ExtraUntil.IsZero() {
+		return 0
+	}
+	return r.ExtraUntil.UnixMilli()
 }
 
 func (s store) removeRule(id int64) error {

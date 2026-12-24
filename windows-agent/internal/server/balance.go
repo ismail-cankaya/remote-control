@@ -20,7 +20,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -29,7 +29,9 @@ func init() {
 // BalanceService, süre sayacı ve sınırlarıdır (balance.Engine).
 type BalanceService interface {
 	State() ([]balance.AccountState, error)
-	Save(ctx context.Context, sid, app string, minutes int, action string) error
+	SaveLimit(ctx context.Context, sid, app string, minutes int, action string, off *balance.Days) error
+	SaveHours(sid string, windows []balance.Window, action string) error
+	SetExempt(ctx context.Context, sid, app string, on bool) error
 	Remove(sid string, id int64) error
 	Skip(sid string, id int64, on bool) error
 	Align(sid string) error
@@ -52,6 +54,48 @@ type balanceParams struct {
 	Action  string `json:"action"`
 	Skip    *bool  `json:"skip"`
 	Request int64  `json:"request"`
+	// OffDays: sınırın uygulanmadığı günler; gelmezse değişmez.
+	OffDays *[]int       `json:"offDays"`
+	Windows []hourWindow `json:"windows"`
+	Exempt  *bool        `json:"exempt"`
+}
+
+// hourWindow bir kullanım saatidir; days 1 (pazartesi) – 7, saatler "HH:MM".
+type hourWindow struct {
+	Days []int  `json:"days"`
+	From string `json:"from"`
+	To   string `json:"to"`
+}
+
+func clockText(m int) string { return fmt.Sprintf("%02d:%02d", m/60, m%60) }
+
+// windowsOf istekteki saatleri çevirir; geçersizse nil.
+func windowsOf(list []hourWindow) []balance.Window {
+	out := make([]balance.Window, 0, len(list))
+	for _, w := range list {
+		days, ok := balance.DaysOf(w.Days)
+		from, err1 := time.Parse("15:04", w.From)
+		to, err2 := time.Parse("15:04", w.To)
+		if !ok || err1 != nil || err2 != nil {
+			return nil
+		}
+		out = append(out, balance.Window{Days: days, From: from.Hour()*60 + from.Minute(), To: to.Hour()*60 + to.Minute()})
+	}
+	return out
+}
+
+// hoursDetail saatlerin günlükteki yazımıdır: "1-2-3 09:00-21:00".
+func hoursDetail(list []hourWindow) string {
+	var out []string
+	for i, w := range list {
+		if i == 5 {
+			out = append(out, "…")
+			break
+		}
+		days := strings.Trim(strings.ReplaceAll(fmt.Sprint(w.Days), " ", "-"), "[]")
+		out = append(out, fmt.Sprintf("%.20s %.5s-%.5s", days, w.From, w.To))
+	}
+	return strings.Join(out, ", ")
 }
 
 func conflictReason(msg, reason string) *rpcError {
@@ -76,9 +120,23 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		if app := appName(a, p); app != "" {
 			who += ", " + app
 		}
+		if a.Hours != nil && p.ID != 0 && a.Hours.ID == p.ID {
+			who += ", kullanım saati"
+		}
 		switch msg.Method {
+		case "balance.hours":
+			return fmt.Sprintf("%s: kullanım saati %s, %s", who, hoursDetail(p.Windows), actionName(p.Action))
+		case "balance.exempt":
+			if p.Exempt != nil && !*p.Exempt {
+				return who + ": yeniden sayılır"
+			}
+			return who + ": sınıra sayılmaz"
 		case "balance.save":
-			return fmt.Sprintf("%s: %d dk, %s", who, p.Minutes, actionName(p.Action))
+			s := fmt.Sprintf("%s: %d dk, %s", who, p.Minutes, actionName(p.Action))
+			if p.OffDays != nil && len(*p.OffDays) > 0 {
+				s += fmt.Sprintf(", uygulanmayan gün %.20s", strings.Trim(strings.ReplaceAll(fmt.Sprint(*p.OffDays), " ", "-"), "[]"))
+			}
+			return s
 		case "balance.answer":
 			if p.Minutes == 0 {
 				return who + ": ek süre reddedildi"
@@ -100,6 +158,11 @@ func appName(a balance.AccountState, p balanceParams) string {
 	for _, r := range a.Rules {
 		if len(r.App.Keys) > 0 && (r.ID == p.ID || r.App.Keys[0] == p.App) {
 			return r.App.Name
+		}
+	}
+	for _, x := range a.Exempt {
+		if x.Keys[0] == p.App {
+			return x.Name
 		}
 	}
 	for _, u := range a.Apps {
@@ -141,9 +204,26 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	case "balance.apps": // sınır konacak uygulamayı seçmek için; app.list ile aynı biçim
 		return s.helperCall(context.Background(), "app.list", struct{}{})
 	case "balance.save":
-		if err = b.Save(context.Background(), p.SID, p.App, p.Minutes, p.Action); err == nil && s.d.Authz != nil {
+		var off *balance.Days
+		if p.OffDays != nil {
+			d, ok := balance.DaysOf(*p.OffDays)
+			if !ok {
+				return nil, newErr(protocol.CodeInvalidParams, "offDays 1-7 arası günler olmalı")
+			}
+			off = &d
+		}
+		if err = b.SaveLimit(context.Background(), p.SID, p.App, p.Minutes, p.Action, off); err == nil && s.d.Authz != nil {
 			s.d.Authz.EndUnproven(by.ID)
 		}
+	case "balance.hours":
+		if err = b.SaveHours(p.SID, windowsOf(p.Windows), p.Action); err == nil && s.d.Authz != nil {
+			s.d.Authz.EndUnproven(by.ID)
+		}
+	case "balance.exempt":
+		if p.Exempt == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "exempt gerekli")
+		}
+		err = b.SetExempt(context.Background(), p.SID, p.App, *p.Exempt)
 	case "balance.remove":
 		err = b.Remove(p.SID, p.ID)
 	case "balance.skip":
@@ -163,6 +243,10 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	switch {
 	case errors.Is(err, balance.ErrInvalid) && msg.Method == "balance.answer":
 		return nil, newErr(protocol.CodeInvalidParams, "minutes 0, 15, 30 ya da 60 olmalı")
+	case errors.Is(err, balance.ErrInvalid) && msg.Method == "balance.hours":
+		return nil, newErr(protocol.CodeInvalidParams, "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı")
+	case errors.Is(err, balance.ErrWeakApp):
+		return nil, unavailableReason("Bu uygulama yalnız dosya adından tanınıyor; istisna yapılamaz", "weak_app")
 	case errors.Is(err, balance.ErrAnswered):
 		return nil, conflictReason("İstek yanıtlanmış ya da günü geçmiş", "answered")
 	case errors.Is(err, balance.ErrTooSoon):
@@ -189,30 +273,80 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	return balanceJSON(list), nil
 }
 
+// ruleJSON, günlük sınırın ve kullanım saatinin ortak alanlarıdır.
+func ruleJSON(r balance.RuleState) map[string]any {
+	x := map[string]any{"id": r.ID, "action": r.Action, "skipped": r.Skipped}
+	verdictJSON(x, r.Verdict)
+	if r.Extra > 0 {
+		x["extraSeconds"] = int(r.Extra / time.Second)
+	}
+	if q := r.Ask; q != nil {
+		x["request"] = map[string]any{"id": q.ID, "at": q.At.UTC().Format(time.RFC3339), "state": q.State, "minutes": q.Minutes}
+	}
+	return x
+}
+
+func verdictJSON(x map[string]any, v balance.Verdict) {
+	x["over"] = v.Over
+	if !v.Endless {
+		x["remainingSeconds"] = int(v.Remaining / time.Second)
+	}
+	if !v.Until.IsZero() { // hesabın dilimindeki saat; dilim yazılmaz
+		x["until"] = v.Until.Format("2006-01-02T15:04:05")
+	}
+}
+
+func nowJSON(n balance.Now) map[string]any {
+	x := map[string]any{"reason": n.Reason}
+	if n.Rule != 0 {
+		x["rule"] = n.Rule
+		verdictJSON(x, n.Verdict)
+	}
+	if n.App != "" {
+		x["app"] = n.App
+	}
+	return x
+}
+
 func balanceJSON(list []balance.AccountState) map[string]any {
 	accounts := make([]map[string]any, 0, len(list))
 	for _, a := range list {
 		rules := make([]map[string]any, 0, len(a.Rules))
 		for _, r := range a.Rules {
-			x := map[string]any{"id": r.ID, "minutes": r.Minutes, "action": r.Action,
-				"skipped": r.Skipped, "over": r.Over, "remainingSeconds": int(r.Remaining / time.Second)}
+			x := ruleJSON(r)
+			x["minutes"] = r.Minutes
 			if len(r.App.Keys) > 0 {
 				x["app"] = map[string]any{"id": r.App.Keys[0], "name": r.App.Name}
 			}
-			if r.Extra > 0 {
-				x["extraSeconds"] = int(r.Extra / time.Second)
+			if r.OffDays != 0 {
+				x["offDays"] = r.OffDays.List()
 			}
-			if q := r.Ask; q != nil {
-				x["request"] = map[string]any{"id": q.ID, "at": q.At.UTC().Format(time.RFC3339), "state": q.State, "minutes": q.Minutes}
+			if r.Off {
+				x["off"] = true
+			}
+			if r.Exempt {
+				x["exempt"] = true
 			}
 			rules = append(rules, x)
+		}
+		exempt := make([]map[string]any, 0, len(a.Exempt))
+		for _, e := range a.Exempt {
+			exempt = append(exempt, map[string]any{"id": e.Keys[0], "name": e.Name})
 		}
 		apps := make([]map[string]any, 0, len(a.Apps))
 		for _, u := range a.Apps {
 			apps = append(apps, map[string]any{"id": u.ID, "name": u.Name, "usedSeconds": int(u.Used / time.Second)})
 		}
 		x := map[string]any{"sid": a.SID, "name": a.Name, "admin": a.Admin, "current": a.Current,
-			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules, "apps": apps}
+			"day": a.Day, "usedSeconds": int(a.Used / time.Second), "rules": rules, "apps": apps, "exempt": exempt, "now": nowJSON(a.Now)}
+		if a.Hours != nil { // rules içinde değil: eski uygulama onu günlük sınır sanardı
+			h, list := ruleJSON(*a.Hours), []hourWindow{}
+			for _, w := range a.Hours.Hours {
+				list = append(list, hourWindow{w.Days.List(), clockText(w.From), clockText(w.To)})
+			}
+			h["windows"] = list
+			x["hours"] = h
+		}
 		if a.Ahead {
 			x["clockBehind"] = true
 		}
@@ -246,12 +380,18 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 		if e.App != "" {
 			who += ", " + e.App
 		}
+		if e.Hours {
+			who += ", kullanım saati"
+		}
 		record("balance.reached", who+", "+actionName(e.Action))
 	case balance.EventAsk:
 		if !e.Again {
 			who := e.Account
 			if e.App != "" {
 				who += ", " + e.App
+			}
+			if e.Hours {
+				who += ", kullanım saati"
 			}
 			record("balance.ask", who)
 		}

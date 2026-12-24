@@ -956,6 +956,9 @@ class FakeBalance implements BalanceApi {
     bool behind = false,
     Duration? used,
     List<BalanceApp>? apps,
+    BalanceRule? Function()? hours,
+    List<BalanceApp>? exempt,
+    BalanceNow? now,
   }) {
     accounts = [
       for (final a in accounts)
@@ -971,6 +974,9 @@ class FakeBalance implements BalanceApi {
                 rules: rules ?? a.rules,
                 clockBehind: behind,
                 apps: apps ?? a.apps,
+                hours: hours == null ? a.hours : hours(),
+                exempt: exempt ?? a.exempt,
+                now: now ?? a.now,
               ),
     ];
     changes_.add(null);
@@ -1011,52 +1017,84 @@ class FakeBalance implements BalanceApi {
     String? app,
     required int minutes,
     required BalanceAction action,
-  }) =>
-      _do('save:$sid:${app == null ? '' : '$app:'}$minutes:${action.name}', () {
-        final a = _of(sid);
-        final used = app == null
-            ? a.used
-            : a.apps?.where((x) => x.id == app).firstOrNull?.used ??
-                  Duration.zero;
-        final left = Duration(minutes: minutes) - used;
-        final old = a.rules.where((r) => r.app?.id == app).firstOrNull;
-        final rule = BalanceRule(
-          id: old?.id ?? a.rules.length + 1,
-          minutes: minutes,
-          action: action,
-          over: left <= Duration.zero,
-          remaining: left.isNegative ? Duration.zero : left,
-          app: app == null
-              ? null
-              : BalanceApp(
-                  id: app,
-                  name:
-                      [
-                        ...?a.apps,
-                        for (final l in listed)
-                          for (final x in l.apps)
-                            BalanceApp(id: x.id, name: x.name),
-                      ].where((x) => x.id == app).firstOrNull?.name ??
-                      app,
-                ),
-        );
-        set(
-          sid,
-          rules: [
-            for (final r in a.rules)
-              if (r.app?.id != app) r,
-            rule,
-          ],
-        );
-      });
+    List<int>? offDays,
+  }) => _do('save:$sid:${app == null ? '' : '$app:'}$minutes:${action.name}'
+      '${offDays == null || offDays.isEmpty ? '' : ':${offDays.join()}'}', () {
+    final a = _of(sid);
+    final used = app == null
+        ? a.used
+        : a.apps?.where((x) => x.id == app).firstOrNull?.used ?? Duration.zero;
+    final left = Duration(minutes: minutes) - used;
+    final old = a.rules.where((r) => r.app?.id == app).firstOrNull;
+    final rule = BalanceRule(
+      id: old?.id ?? a.rules.length + 1,
+      minutes: minutes,
+      action: action,
+      over: left <= Duration.zero,
+      remaining: left.isNegative ? Duration.zero : left,
+      offDays: offDays ?? const [],
+      app: app == null
+          ? null
+          : BalanceApp(
+              id: app,
+              name:
+                  [
+                    ...?a.apps,
+                    for (final l in listed)
+                      for (final x in l.apps)
+                        BalanceApp(id: x.id, name: x.name),
+                  ].where((x) => x.id == app).firstOrNull?.name ??
+                  app,
+            ),
+    );
+    set(
+      sid,
+      rules: [
+        for (final r in a.rules)
+          if (r.app?.id != app) r,
+        rule,
+      ],
+    );
+  });
   @override
   Future<List<BalanceAccount>> remove(String sid, int id) => _do(
     'remove:$sid:$id',
     () => set(
       sid,
+      hours: () => _of(sid).hours?.id == id ? null : _of(sid).hours,
       rules: [
         for (final r in _of(sid).rules)
           if (r.id != id) r,
+      ],
+    ),
+  );
+  @override
+  Future<List<BalanceAccount>> hours(
+    String sid,
+    List<BalanceWindow> windows,
+    BalanceAction action,
+  ) => _do(
+    'hours:$sid:${[for (final w in windows) '${w.days.join()} ${w.from}-${w.to}'].join(',')}:${action.name}',
+    () => set(
+      sid,
+      hours: () => BalanceRule(
+        id: 50,
+        minutes: 0,
+        action: action,
+        windows: windows,
+        until: DateTime(2026, 1, 5, 21),
+      ),
+    ),
+  );
+  @override
+  Future<List<BalanceAccount>> exempt(String sid, String app, bool on) => _do(
+    'exempt:$sid:$app:$on',
+    () => set(
+      sid,
+      exempt: [
+        for (final x in _of(sid).exempt)
+          if (x.id != app) x,
+        if (on) BalanceApp(id: app, name: app),
       ],
     ),
   );

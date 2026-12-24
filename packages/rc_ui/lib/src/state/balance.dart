@@ -104,13 +104,30 @@ String? balanceTrayLine(List<BalanceAccount>? accounts) {
   final rule = balanceTrayRule(accounts);
   return rule == null
       ? null
-      : balanceTrayText(lookupRcLocalizations(const Locale('tr')), rule);
+      : balanceTrayText(
+          lookupRcLocalizations(const Locale('tr')),
+          rule,
+          accounts!.firstWhere((a) => a.current).day,
+        );
 }
+
+/// Bu kural için ek süre istenebilir: bugün uygulanıyor, istek beklemiyor.
+bool balanceCanAsk(BalanceRule r) =>
+    !r.skipped &&
+    !r.off &&
+    !r.exempt &&
+    !r.asking &&
+    !(r.isHours && r.until == null);
 
 /// Tepside gösterilen, menüden ek süre istenen sınır.
 BalanceRule? balanceTrayRule(List<BalanceAccount>? accounts) {
   final account = accounts?.where((a) => a.current).firstOrNull;
+  // Bilgisayarda uygulanan kural; bildirmiyorsa (eski servis, istisna) bilgisayarın sınırı.
+  final now = account?.allRules
+      .where((r) => r.id == account.now?.rule)
+      .firstOrNull;
+  if (now != null) return now;
   final apps = [...?account?.appRules.where((r) => !r.skipped)]
     ..sort((a, b) => a.remaining.compareTo(b.remaining));
-  return account?.limit ?? apps.firstOrNull;
+  return account?.limit ?? account?.hours ?? apps.firstOrNull;
 }

@@ -1,6 +1,8 @@
+import 'package:intl/intl.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../settings/automation_settings.dart' show automationDays;
 
 /// "1 sa 20 dk", "45 dk"; [roundUp]: kalan sürede 30 saniye "1 dk" görünür.
 String balanceTime(RcLocalizations l10n, Duration d, {bool roundUp = false}) {
@@ -29,10 +31,57 @@ String balanceActionText(RcLocalizations l10n, BalanceAction a) => switch (a) {
   BalanceAction.sleep => l10n.balanceActionSleep,
 };
 
-/// Kuralın bugünkü durumu.
-String balanceRuleState(RcLocalizations l10n, BalanceRule r) => [
-  r.skipped
+/// Bilgisayarın saatiyle bir an: bugünse "21:00", değilse "Çar 09:00". [day] sayılan gün.
+String balanceWhen(DateTime t, String day) => DateFormat(
+  DateFormat('yyyy-MM-dd').format(t) == day ? 'HH:mm' : 'E HH:mm',
+  'tr',
+).format(t);
+
+/// "Hafta içi 09:00–21:00".
+String balanceWindowText(RcLocalizations l10n, BalanceWindow w) =>
+    '${automationDays(l10n, w.days)} ${w.from}–${w.to}';
+
+String _hoursState(
+  RcLocalizations l10n,
+  bool over,
+  DateTime? until,
+  String day,
+) => until == null
+    ? l10n.balanceNowNone
+    : over
+    ? l10n.balanceHoursClosed(balanceWhen(until, day))
+    : l10n.balanceHoursOpen(balanceWhen(until, day));
+
+/// Şu an geçerli kural; bilgisayarda uygulananla aynıdır.
+String balanceNowText(RcLocalizations l10n, BalanceNow n, String day) {
+  final state = n.over
+      ? l10n.balanceOver
+      : l10n.balanceLeft(balanceTime(l10n, n.remaining, roundUp: true));
+  return switch (n.reason) {
+    BalanceReason.none => l10n.balanceNowNone,
+    BalanceReason.exempt => l10n.balanceNowExempt(n.app ?? ''),
+    BalanceReason.dayOff => l10n.balanceNowDayOff,
+    BalanceReason.skipped => l10n.balanceNowSkipped,
+    BalanceReason.hours => _hoursState(l10n, n.over, n.until, day),
+    BalanceReason.limit =>
+      n.app == null
+          ? l10n.balanceNowLimit(state)
+          : l10n.balanceNowAppLimit(n.app!, state),
+  };
+}
+
+/// Kuralın bugünkü durumu; [day] sayılan gün.
+String balanceRuleState(
+  RcLocalizations l10n,
+  BalanceRule r, [
+  String day = '',
+]) => [
+  r.exempt
+      ? l10n.balanceNotCounted
+      : r.skipped || r.off
       ? l10n.balanceSkipped
+      : r.isHours
+      ? _hoursState(l10n, r.over, r.until, day)
       : r.over
       ? l10n.balanceOver
       : l10n.balanceLeft(balanceTime(l10n, r.remaining, roundUp: true)),
@@ -40,10 +89,16 @@ String balanceRuleState(RcLocalizations l10n, BalanceRule r) => [
 ].join(' · ');
 
 /// Tepsi satırı. Bilgisayarın sınırı yoksa en az kalan uygulama sınırı, adıyla.
-String balanceTrayText(RcLocalizations l10n, BalanceRule r) => r.app != null
+String balanceTrayText(
+  RcLocalizations l10n,
+  BalanceRule r, [
+  String day = '',
+]) => r.app != null
     ? '${r.app!.name}: ${balanceRuleState(l10n, r)}'
-    : r.skipped
+    : r.skipped || r.off
     ? l10n.balanceTraySkipped
+    : r.isHours
+    ? _hoursState(l10n, r.over, r.until, day)
     : r.over
     ? l10n.balanceTrayOver
     : l10n.balanceTrayLeft(balanceTime(l10n, r.remaining, roundUp: true));
