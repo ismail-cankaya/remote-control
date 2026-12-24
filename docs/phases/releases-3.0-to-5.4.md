@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.3.0 (`release/5`)
-- **Sıradaki:** 5.4.0, dal `feature/5.4-time-windows-and-exceptions` (`release/5`'ten)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.4.0 (`release/5`)
+- **Sıradaki:** kod işi kalmadı. Cihaz denemeleri (her sürümün "Elle denenecekler" listesi), sonra kullanıcının onayıyla `test` ve `main`
 
 ## Çalışma kuralları
 
@@ -36,7 +36,7 @@
 | 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | 👀 |
 | 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | 👀 |
 | 5.3 | Ek süre | `feature/5.3-extra-time-requests` | 83 | 0068 | 👀 |
-| 5.4 | Zaman dilimleri, istisnalar | `feature/5.4-time-windows-and-exceptions` | 84 | 0068 | ⬜ |
+| 5.4 | Zaman dilimleri, istisnalar | `feature/5.4-time-windows-and-exceptions` | 84 | 0068 | 👀 |
 
 ## 3.0.0 — Yönetici Modu
 
@@ -351,3 +351,23 @@ Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, `rc_ui`
 - [ ] Uyarı penceresindeki, tepsi menüsündeki ve karartma ekranındaki düğme
 - [ ] Bildirime dokununca **Dijital denge** bölümünün açılması
 - [ ] Ekran kilitliyken gelen yanıtın kilit açılınca görünmesi
+
+## 5.4.0 — Kullanım saatleri ve istisnalar
+
+- [x] **1.** Kullanım saati kuralı: günler, birden çok aralık, gece yarısını geçen aralık
+- [x] **2.** İstisnalar: sınıra sayılmayan uygulamalar, günlük sınırın uygulanmadığı günler
+- [x] **3.** Öncelik sırası ve "Şu an geçerli" satırı; tepsi, uyarı ve karartma aynı karardan
+- [x] **4.** Kullanım saatine ek süre
+- [x] **5.** Birleşim tablosu (test ve ADR), protokol, kılavuz, sürüm
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 239 (1 atlandı), birlikte çalışma 20, `rc_ui` 819, masaüstü 29, mobil 37 geçti. Kotlin ve C++ kodu 5.3.0'dan beri değişmedi. Gerçek saatle gece yarısı ve gerçek bilgisayarda kilit denenmedi.
+
+### Elle denenecekler
+- [ ] Gece yarısını geçen aralık, gerçek saatle
+- [ ] Çakışan kurallar: kullanım saati, günlük sınır ve uygulama sınırı birlikte
+- [ ] Bilgisayarın saat dilimini değiştirmek
+- [ ] Aralık biterken verilmiş ek süre
+- [ ] Sınıra sayılmayan uygulama öndeyken ve ondan çıkınca; karartma açıkken ona geçmek
+- [ ] Kullanım saati dolunca uyarı, kilit ve karartma metinleri
+- [ ] Telefonda saat seçimi ve büyük yazıyla iletişim kutusu
