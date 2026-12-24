@@ -787,12 +787,15 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"\|"dim"\|"sleep"}` — günlük sınırı koyar ya da değiştirir. `dim` (ekranı karart) ve `sleep` (uyut) `balance.dim` yeteneği ister (5.2.0). `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır |
 | `balance.remove` | `{sid, id}` |
 | `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
+| `balance.ask` | `{id}` — kural için ek süre ister (5.3.0). Yalnız yerel kanalda; Yönetici Modu istemez, kuralın hesabı ekranda olmalıdır |
+| `balance.answer` | `{sid, id, request, minutes: 0\|15\|30\|60}` — ek süre isteğini yanıtlar (5.3.0). 0 reddeder |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
 
-`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}}], apps?: [{id, name, usedSeconds}]}]}`.
+`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}}], apps?: [{id, name, usedSeconds}]}]}`.
 
 - `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
 - `apps` (5.1.0, `balance.app` yeteneği): bugün önde duran uygulamalar, çoktan aza en çok 50. Toplamları `usedSeconds`'i aşmaz. Kuralda `app` yoksa sınır bilgisayarın tamamınadır; uygulama başına tek kural vardır, hesap başına en çok 50.
+- `extraSeconds` (5.3.0, `balance.extra` yeteneği): yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
 - **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`; uygulama bulunamadı ya da oturum açık değil `unavailable`, `{reason: "no_app"}`.
@@ -854,9 +857,9 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `support.notify` | `{name, started}` | `{}` — başlama ve bitme bildirimi |
 | `support.open` | `{ticket}` | `{}` — masaüstü uygulamasını `--call=<bilet>` ile açar ya da çalışana iletir |
 | `support.kill` | `{}` | `{}` — mikrofonu bırakmayan masaüstü uygulamasını kapatır |
-| `balance.activity` | `{}` | `{idleSeconds, sound, app?: {keys, name}}` — son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0), öndeki uygulama (5.1.0; başlık okunmaz) |
+| `balance.activity` | `{}` | `{idleSeconds, sound, app?: {keys, name}}` — son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0), öndeki uygulama (5.1.0; başlık okunmaz), `ask?`: uyarıdaki **Ek süre iste** düğmesine basılan kural, bir kez (5.3.0) |
 | `balance.resolve` | `{id}` | `{keys, name}` — `app.list` kimliğinin süre sınırı karşılığı (5.1.0) |
-| `balance.notice` | `{kind: "soon"\|"over", leftSeconds, action, inSeconds, app}` | `{}` — odağı almayan süre uyarısı |
+| `balance.notice` | `{kind: "soon"\|"over"\|"granted"\|"denied", leftSeconds, action, inSeconds, app, ask}` (`ask` 0 değilse düğme görünür) | `{}` — odağı almayan süre uyarısı |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
@@ -867,7 +870,7 @@ Servis süresi dolan oturumda **SYSTEM belirteciyle** başlatır ([ADR-0069](../
 
 | Metot | params | result |
 |---|---|---|
-| `shade.show` | `{app, minutes}` — `app` boşsa bilgisayarın tamamı | `{}`; ekran karartılamadıysa `unavailable` |
+| `shade.show` | `{app, minutes, ask}` — `app` boşsa bilgisayarın tamamı; `ask` isteğin durumu ya da boş | `{asked}` — düğmeye basıldı, bir kez; ekran karartılamadıysa `unavailable` |
 | `shade.hide` | `{}` | `{}` |
 | `shade.front` | `{}` | `{app?: {keys, name}}` — öndeki uygulama; oturum yardımcısı yanıt vermezken sorulur |
 
@@ -1000,6 +1003,7 @@ Vektörler: `vectors/gamepad.json`.
 
 - `kind: "job"` (1.9.1): `process.watch` ile izlenen işlem bitti; `name` ve 0 değilse `exitCode` taşır, yalnız izleyen kumandaya gider.
 - `kind: "rule"` (1.14.2): otomasyon çalıştı; `action` (§5.3) ve yapılamadıysa `failed: true`.
+- `kind: "ask"` (5.3.0): bilgisayardaki kişi ek süre istiyor; `account` hesabın kısa adı, `name` uygulama (yoksa bilgisayarın tamamı), `request` isteğin numarası. Yanıtlanana ya da gün dönene kadar durur, eskimez.
 - `kind: "clock"` (5.0.0): süre sınırı olan bilgisayarın saati beklenmedik biçimde değişti; ileri alındıysa `forward: true`.
 - `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
