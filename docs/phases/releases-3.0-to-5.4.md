@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`)
-- **Sıradaki:** 5.0.0, dal `feature/5.0-daily-usage-limit` (`release/5`'ten; önce `release/4` alınır)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 (`release/5`)
+- **Sıradaki:** 5.1.0, dal `feature/5.1-app-usage-limits` (`release/5`'ten)
 
 ## Çalışma kuralları
 
@@ -32,7 +32,7 @@
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ✅ |
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ✅ |
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ✅ |
-| 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | ⬜ |
+| 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | 👀 |
 | 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | ⬜ |
 | 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | ⬜ |
 | 5.3 | Ek süre | `feature/5.3-extra-time-requests` | 83 | 0068 | ⬜ |
@@ -255,3 +255,31 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, `rc_ui`
 - [ ] "Göstergesiz bağlan" ile yayındayken görüşme: şeridin geri gelmesi
 - [ ] İkisi birlikteyken bağlantı ve pil yükü
 - [ ] Kabul beklenirken telefonda uygulamayı arkaya alma
+
+## 5.0.0 — Kullanım sayacı ve günlük sınır
+
+- [x] **1.** Karar kaydı (ADR-0068)
+- [x] **2.** `internal/balance`: sayaç, gün, kural ve eylem motoru
+- [x] **3.** Yönetici Modu'nda Windows yönetici hesabı zorunluluğu
+- [x] **4.** Yardımcıda etkinlik bilgisi ve uyarı penceresi
+- [x] **5.** `balance.*` metotları, denetim günlüğü, saat uyarısı
+- [x] **6.** **Dijital denge** bölümü, hesap soran parola penceresi, tepside kalan süre
+- [x] **7.** Protokol (§5.23), kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, Kotlin `agent-core`, `rc_ui` 806, masaüstü 29, mobil 37. `tray_test` adları değiştirilmiş kopyayla çalıştırıldı.
+
+- Uyarı penceresi bu bilgisayarda gerçek pencereyle denendi. Kilit ve oturum düşürme denenmedi: başında kimse yokken kullanıcının ekranı kilitlenmesin diye.
+- "Standart hesap sınırı aşamıyor" ve "günde en çok 2 dakika fark" koşulları sahte saat ve oturumla sınandı; gerçek bilgisayarda aşağıdaki listeyle doğrulanmalı.
+
+### Elle denenecekler
+- [ ] Bir günlük kullanımda sayaç ile elle ölçüm arasındaki farkın en çok 2 dakika olması
+- [ ] Süre dolunca kilit; kilidi açınca 60 saniye sonra yeniden kilit
+- [ ] Yeniden başlatma, uyku ve hazırda bekletme
+- [ ] Saati ve saat dilimini değiştirme; telefona gelen uyarı ve **Düzelt**
+- [ ] `rc-session.exe`'yi Görev Yöneticisi'nden kapatma: sayaç sürmeli, süre dolunca oturum giriş ekranına düşmeli
+- [ ] İki Windows kullanıcısı arasında geçiş
+- [ ] Gece yarısını geçen kullanım
+- [ ] Sınırlı kişinin kendi parolasıyla, ikinci bir standart hesapla ve bilgisayardaki onayla Yönetici Modu'nu açmayı denemesi
+- [ ] **Bugün uygulama** sonrası ertesi gün
+- [ ] Tepsi simgesinde kalan süre; uygulama Windows ile gizli açılırken pencerenin görünmemesi

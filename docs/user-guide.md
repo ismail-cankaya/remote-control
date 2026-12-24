@@ -271,6 +271,7 @@ Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişi
 
 - **Açma:** cihazın **Genel bakış** sayfasında **Yönetici Modu**, bilgisayarın kendi uygulamasında **Ayarlar → Bu PC'ye erişim**. Korunan bir işleme basınca parola penceresi kendiliğinden açılır.
 - **Parola:** bilgisayarda oturumu açık kullanıcının Windows parolası. Saklanmaz. 5 yanlıştan sonra o cihaz 5 dakika kilitlenir.
+- **Süre sınırı varsa** bir Windows yönetici hesabının adı da sorulur ([Dijital denge](#dijital-denge)).
 - **Süre:** 10 dakika işlem yapmazsanız kapanır. **Yönetici Modu süresi** ile 5 – 60 dakika seçilir. Süre canlı ekranda dolarsa yayın sürer, yönetici pencereleri kapanır.
 - **PIN ya da parolasız hesap:** PIN parola yerine geçmez. Yönetici komut isteminde aşağıdakileri çalıştırın; onay bilgisayarın ekranında sorulur:
 
@@ -321,6 +322,21 @@ Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.
 - Reddedilen istekten sonra 30 saniye beklenir.
 - Bilgisayarın sesini dinliyorsanız görüşme boyunca susar.
 - Telefonda ekran kapalıyken görüşme sürer; bildirimden bitirebilirsiniz.
+
+### Dijital denge
+Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını gösterir ve günlük sınır koyar (5.0.0). Telefonda ve başka bilgisayarda cihazın **Dijital denge** bölümünde, bilgisayarın kendisinde **Ayarlar → Bu PC'ye erişim → Dijital denge**'dedir.
+
+- **Ne sayılır:** oturum açık ve kilitsizken geçen süre. 5 dakika dokunulmaz ve ses çalmazsa sayaç durur; film izlerken durmaz. Hangi uygulamanın açık olduğu kaydedilmez.
+- **Sınır koyma:** hesabın altında **Sınır koy**'a basın, süreyi ve süre dolunca ne olacağını seçin: **Yalnız uyar** ya da **Kilitle**. Yönetici Modu gerekir.
+- **Uyarılar:** 10 dakika ve 1 dakika kala, bir de süre dolunca bilgisayarda küçük bir pencere çıkar. **Kilitle** seçiliyse 60 saniye sonra ekran kilitlenir. Kilit açılırsa 60 saniye sonra yine kilitlenir. Açık programlar kapanmaz, bilgisayar her zaman kapatılabilir.
+- **Bugün uygulama:** sınırı yalnız bugün durdurur, yarın kendiliğinden geri gelir.
+- **Kalan süre:** uygulama açıkken saatin yanındaki simgenin üstüne gelince görünür. Hep görünmesi için o hesapta **Windows açılınca başlat** açık olmalı.
+
+**Sınırlanan kişinin hesabı standart hesap olmalı.** Windows yöneticisi olan kişi sayacı durdurabilir. Hesap türü **Windows Ayarları → Hesaplar → Diğer kullanıcılar**'dan değişir.
+
+**Sınır varken Yönetici Modu değişir:** kişinin kendi parolası yetmez, bilgisayardaki bir Windows yönetici hesabının adı ve parolası sorulur. Sınır koymadan önce bu parolayı bildiğinizden emin olun; başka yönetici hesabı yoksa sınır konamaz.
+
+**Saat değişirse** süre bozulmaz. Saat geri alınırsa sayaç aynı günde bekler ve **Bilgisayarın saati geri alınmış** yazar; saat doğruysa **Düzelt**'e basın. Telefonda **Bilgisayarın saati değişince** uyarısını açabilirsiniz.
 
 ### Denetim günlüğü
 Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
