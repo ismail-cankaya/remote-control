@@ -36,7 +36,7 @@ var (
 	strictLogged = methodSet(
 		"power.shutdown", "power.restart", "power.cancel", "power.sleep", "power.hibernate", "power.logoff", "power.lock",
 		"process.kill", "app.launch", "window.close", "clipboard.get", "clipboard.set", "clipboard.image", "clipboard.setImage",
-		"fs.mkdir", "fs.rename", "fs.delete", "screen.start", "gamepad.start")
+		"fs.mkdir", "fs.rename", "fs.delete", "screen.start", "gamepad.start", "message.send")
 )
 
 func (s *ControlServer) strict() bool { return s.d.Authz != nil && s.d.Authz.Strict() }

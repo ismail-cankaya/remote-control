@@ -46,6 +46,13 @@ abstract class ElevationGateway {
   Future<AgentSettings> setStrictMode(bool on);
 }
 
+/// Yalnız Windows servisi: eşleşmiş kumandalarla mesajlaşma (ADR-0066).
+abstract class MessageGateway {
+  /// null: servis desteklemiyor.
+  Future<List<ChatConversation>?> conversations();
+  MessageApi chat(String clientId);
+}
+
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
 abstract class AutomationGateway {
   /// null: servis desteklemiyor.

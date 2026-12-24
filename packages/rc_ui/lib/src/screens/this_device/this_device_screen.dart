@@ -9,6 +9,7 @@ import '../../state/providers.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
+import '../messages/conversations_page.dart';
 import 'admin_gateway.dart';
 import 'pairing_offer_card.dart';
 import 'service_error.dart';
@@ -47,6 +48,7 @@ class ThisDeviceScreen extends ConsumerWidget {
                               ),
                               const _Pairing(),
                               const SizedBox(height: 20),
+                              const ConversationsRow(),
                               SettingsGroup(
                                 children: [
                                   NavRow(

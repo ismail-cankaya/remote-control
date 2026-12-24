@@ -290,6 +290,62 @@ void agentTests(AgentKind kind) {
       },
     );
 
+    test('mesajlaşma iki yönde, tekrar eleme', () async {
+      const id = ClientIdentity(
+        clientId: 'interop-chat',
+        name: 'Yazışan Telefon',
+        platform: 'android',
+        appVersion: '0.1.0',
+      );
+      final admin = await _elevatedAdmin(
+        port: ready['adminPort'] as int,
+        token: ready['adminToken'] as String,
+      );
+      final u = PairingUri.parse((await admin.startPairing()).qrUri);
+      final info = await pairWithQr(
+        PairingUri(
+          host: '127.0.0.1',
+          port: port(),
+          deviceId: u.deviceId,
+          fingerprint: u.fingerprint,
+          secret: u.secret,
+          name: u.name,
+        ),
+        id,
+      );
+      final c = await connectPaired(info, id);
+      final phone = MessageClient(c.requestWithTimeout, c.events);
+      final pc = admin.chat(id.clientId);
+      expect(
+        (await PcControl(c).capabilities()).of(Cap.messageChat),
+        CapabilityState.available,
+      );
+      final atPc = pc.events.first;
+      final key = newMessageKey();
+      final sent = await phone.send(key, 'şğü 👋\nikinci satır');
+      expect(((await atPc) as ChatReceived).message.text, sent.text);
+      expect((await phone.send(key, sent.text)).id, sent.id);
+      final atPhone = phone.events.firstWhere(
+        (e) => e is ChatReceived && e.message.fromPc,
+      );
+      final reply = await pc.send(newMessageKey(), 'yanıt');
+      expect(((await atPhone) as ChatReceived).message.id, reply.id);
+      final page = await phone.list();
+      expect([for (final m in page.messages) m.id], [sent.id, reply.id]);
+      expect((page.unread, page.more), (1, false));
+      final seen = pc.events.firstWhere((e) => e is ChatRead);
+      expect(await phone.read(reply.id), 0);
+      expect(((await seen) as ChatRead).upTo, reply.id);
+      expect((await pc.list()).messages.last.read, isTrue);
+      final conv = (await admin.conversations()).singleWhere(
+        (x) => x.clientId == id.clientId,
+      );
+      expect((conv.unread, conv.last?.id), (1, reply.id));
+      await admin.revoke(id.clientId);
+      await admin.close();
+      await c.close();
+    });
+
     test('uzaktan ayarlar ve sıkı mod', () async {
       const id = ClientIdentity(
         clientId: 'interop-remote',

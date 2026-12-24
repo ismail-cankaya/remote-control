@@ -165,7 +165,23 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
 }
 
 /// Yönetici Modu isteyen servis: açık değilken değişiklikler `admin_required` döner.
-class ElevatedFakeAdmin extends FakeAdmin implements ElevationGateway {
+class ElevatedFakeAdmin extends FakeAdmin
+    implements ElevationGateway, MessageGateway {
+  final chats = FakeChatStore();
+  @override
+  MessageApi chat(String clientId) => FakeMessages(chats, clientId, isPc: true);
+  @override
+  Future<List<ChatConversation>?> conversations() async => [
+    for (final c in clients)
+      ChatConversation(
+        clientId: c.clientId,
+        name: c.name,
+        platform: c.platform,
+        last: chats.of(c.clientId).lastOrNull,
+        unread: chats.of(c.clientId).where((m) => !m.fromPc && !m.read).length,
+      ),
+  ];
+
   @override
   final FakeElevation elevation = FakeElevation();
   @override

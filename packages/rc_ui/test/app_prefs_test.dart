@@ -55,6 +55,9 @@ final _full = AppPrefs(
   callsOff: {'tel2'},
   cameraEverywhere: true,
   auditMarks: {'pc-1': AuditMark(5, '2026-12-24T10:05:00Z', 'ab')},
+  outbox: {
+    'device:pc-1': [OutgoingMessage('k1', 'merhaba')],
+  },
 );
 
 class _Reader implements AppPrefsStore {

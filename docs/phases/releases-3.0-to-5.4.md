@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.4.0 (`release/3`)
-- **Sıradaki:** 3.5.0, dal `feature/3.5-messaging`
+- **Biten:** 3.0.0 – 3.5.0 (`release/3`)
+- **Sıradaki:** 3.6.0, dal `feature/3.6-message-notifications`
 
 ## Çalışma kuralları
 
@@ -27,7 +27,7 @@
 | 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | 👀 |
 | 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | 👀 |
 | 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | 👀 |
-| 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | ⬜ |
+| 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | 👀 |
 | 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | ⬜ |
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ⬜ |
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ⬜ |
@@ -133,3 +133,26 @@ Testler: `rc_ui` 749, masaüstü 29, mobil 36. Servis ve `rc_core` değişmedi (
 - [ ] Birden çok monitörde uygulamanın açıldığı ekran
 - [ ] Yönetici penceresi açıkken uygulama değiştirme
 - [ ] Panel açıkken ve kapandıktan sonra dokunmanın doğru noktaya gitmesi
+
+## 3.5.0 — Mesajlaşma
+
+- [x] **1.** Karar kaydı (ADR-0066) ve protokol (§5.21)
+- [x] **2.** `internal/messaging`: sıra, tekrar eleme, 30 gün, sayfa sınırı
+- [x] **3.** `message.*` iki kanalda; olaylar, sıkı mod, denetim günlüğü
+- [x] **4.** Cihaz sayfasında **Mesajlar**, gönderilemeyenlerin saklanması
+- [x] **5.** Bilgisayardaki uygulamada konuşmalar
+- [x] **6.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 18, `rc_ui` 759, masaüstü 29, mobil 36. Kotlin değişmedi, testleri çalıştırılmadı.
+
+- Bilgisayarda sohbet ayrı bir Windows penceresi değil, uygulamanın içinde bir sayfadır.
+- Sıkı modda gelen mesajın metni, Yönetici Modu kapalı telefona gönderilmez.
+- Konuşma başına en çok 10.000 mesaj saklanır.
+
+### Elle denenecekler
+- [ ] Gerçek telefon ve bilgisayarla iki yönde yazışma
+- [ ] Wi-Fi kesilirken gönderilen mesajın bir kez ulaşması
+- [ ] İki telefonun birbirinin konuşmasını görmemesi
+- [ ] Bluetooth bağlantısında yazışma
+- [ ] Telefon klavyesi açıkken yazma alanının görünmesi

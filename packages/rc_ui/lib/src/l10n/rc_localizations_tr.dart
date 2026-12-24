@@ -2085,6 +2085,53 @@ class RcLocalizationsTr extends RcLocalizations {
   String get screenAppsHide => 'Uygulamaları gizle';
 
   @override
+  String get overviewMessages => 'Bilgisayar başındaki kişiyle yazışma';
+
+  @override
+  String get sectionMessages => 'Mesajlar';
+
+  @override
+  String get messagesOlder => 'Daha eski mesajlar';
+
+  @override
+  String get messagesEmpty => 'Henüz mesaj yok';
+
+  @override
+  String get messagesHint => 'Mesaj yazın';
+
+  @override
+  String get messagesSend => 'Gönder';
+
+  @override
+  String get messagesWaiting => 'Gönderilmeyi bekliyor';
+
+  @override
+  String get messagesFailed => 'Gönderilemedi';
+
+  @override
+  String get messagesSent => 'Gönderildi';
+
+  @override
+  String get messagesRead => 'Okundu';
+
+  @override
+  String get messagesDiscard => 'Mesajı sil';
+
+  @override
+  String get messagesPcHint => 'Eşleşmiş cihazlarla yazışma';
+
+  @override
+  String get messagesNoDevice => 'Eşleşmiş cihaz yok';
+
+  @override
+  String messagesUnread(int n) {
+    return '$n okunmamış';
+  }
+
+  @override
+  String get auditMessage => 'Mesaj gönderildi';
+
+  @override
   String get sectionApps => 'Uygulamalar';
 
   @override

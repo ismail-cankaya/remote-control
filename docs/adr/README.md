@@ -69,5 +69,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0063](0063-admin-elevation-and-audit.md) | Yönetici Modu ve denetim günlüğü | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0064](0064-sqlite-database.md) | Bilgisayarda SQLite veritabanı | Kabul | Kullanıcı; ayrıntılar öneri |
 | [0065](0065-remote-settings-and-strict-mode.md) | Uzaktan cihaz ayarları ve sıkı mod | Kabul | Kullanıcı; ayrıntılar öneri |
+| [0066](0066-messaging.md) | Mesajlaşma | Kabul | Kullanıcı; ayrıntılar öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

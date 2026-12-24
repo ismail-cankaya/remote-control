@@ -570,6 +570,13 @@ func (m *Manager) RequireQuiet(ctx context.Context, s Subject, action string) er
 // Audit, okunacak denetim günlüğüdür; açılamadıysa nil.
 func (m *Manager) Audit() *audit.Log { return m.o.Audit }
 
+// Note, yetki istemeyen ama günlükte görünmesi gereken işi yazar; yazılamaması işi durdurmaz.
+func (m *Manager) Note(s Subject, action string) {
+	if err := m.write(context.Background(), s, action, audit.ResultAllowed, ""); err != nil {
+		m.o.Log.Error("denetim günlüğü yazılamadı", "err", err)
+	}
+}
+
 // Failed izin verilmiş ama başarısız olmuş işi yazar; code protokol hata kodudur.
 func (m *Manager) Failed(s Subject, action, code string) {
 	if err := m.write(context.Background(), s, action, audit.ResultFailed, code); err != nil {

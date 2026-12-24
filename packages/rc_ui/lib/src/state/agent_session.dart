@@ -23,6 +23,9 @@ abstract class AgentSession {
 
   /// Uzaktan ayarlar (§5.20); `admin.remote` yeteneği.
   DeviceAdmin get admin;
+
+  /// Mesajlar (§5.21); `message.chat` yeteneği.
+  MessageApi get messages;
   Future<DateTime> shutdown({int delaySeconds = 0, bool force = false});
   Future<DateTime> restart({int delaySeconds = 0, bool force = false});
   Future<bool> cancelPower();
@@ -163,7 +166,8 @@ class RcAgentSession implements AgentSession {
       _gamepad = GamepadClient(_c),
       elevation = ElevationClient(_c.requestWithTimeout, _c.events),
       audit = AuditClient(_c.requestWithTimeout),
-      admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events);
+      admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
+      messages = MessageClient(_c.requestWithTimeout, _c.events);
 
   final RcConnection _c;
   final PcControl _pc;
@@ -177,6 +181,8 @@ class RcAgentSession implements AgentSession {
   final AuditApi audit;
   @override
   final DeviceAdmin admin;
+  @override
+  final MessageApi messages;
   @override
   final DeviceInfo info;
 

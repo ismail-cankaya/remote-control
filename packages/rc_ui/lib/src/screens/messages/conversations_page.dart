@@ -1,0 +1,106 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../../l10n/rc_localizations.dart';
+import '../../state/chat.dart';
+import '../../widgets/page_frame.dart';
+import '../../widgets/settings_group.dart';
+import '../error_text.dart';
+import 'chat_view.dart';
+
+/// Bu bilgisayardan bir kumandayla konuşma.
+Future<void> openLocalChat(
+  BuildContext context,
+  String clientId,
+  String name,
+) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => Scaffold(
+      appBar: AppBar(title: Text(name)),
+      body: SafeArea(child: ChatView(chat: (device: null, client: clientId))),
+    ),
+  ),
+);
+
+/// "Bu cihaz" sayfasındaki satır; servis mesajlaşmayı desteklemiyorsa görünmez.
+class ConversationsRow extends ConsumerWidget {
+  const ConversationsRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final list = ref.watch(conversationsProvider).value;
+    if (list == null || list.isEmpty) return const SizedBox.shrink();
+    final unread = list.fold(0, (n, c) => n + c.unread);
+    return SettingsGroup(
+      children: [
+        NavRow(
+          icon: Icons.chat_outlined,
+          title: l10n.sectionMessages,
+          subtitle: l10n.messagesPcHint,
+          value: unread == 0 ? null : l10n.messagesUnread(unread),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ConversationsPage()),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bilgisayara eşleşmiş kumandalar ve son mesajları.
+class ConversationsPage extends ConsumerWidget {
+  const ConversationsPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final p = pagePadding(context);
+    final list = ref.watch(conversationsProvider);
+    // Son konuşulan üstte, hiç konuşulmayan altta.
+    final rows = [...?list.value]
+      ..sort((a, b) => (b.last?.id ?? 0).compareTo(a.last?.id ?? 0));
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.sectionMessages)),
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(p, 8, p, 24),
+          children: [
+            if (list.hasError && !list.hasValue)
+              Text(describeError(l10n, list.error!))
+            else if (list.hasValue && rows.isEmpty)
+              Text(l10n.messagesNoDevice)
+            else if (rows.isNotEmpty)
+              SettingsGroup(
+                children: [
+                  for (final c in rows)
+                    NavRow(
+                      icon: c.platform == 'android'
+                          ? Icons.smartphone
+                          : Icons.computer,
+                      title: c.name,
+                      subtitle: _preview(l10n, c.last),
+                      value: c.unread == 0
+                          ? null
+                          : l10n.messagesUnread(c.unread),
+                      onTap: () => openLocalChat(context, c.clientId, c.name),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _preview(RcLocalizations l10n, ChatMessage? m) {
+  if (m == null) return l10n.messagesEmpty;
+  final line = m.text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  final short = line.runes.length > 80
+      ? '${String.fromCharCodes(line.runes.take(80))}…'
+      : line;
+  return '${DateFormat('dd.MM HH:mm').format(m.at.toLocal())} · $short';
+}

@@ -31,6 +31,23 @@ enum PcAudioDelay {
 /// Dosya listesinin sıralaması.
 enum FileSort { name, size, date }
 
+/// Gönderilmeyi bekleyen mesaj.
+@immutable
+class OutgoingMessage {
+  const OutgoingMessage(this.key, this.text);
+  final String key;
+  final String text;
+
+  static OutgoingMessage? tryParse(Object? json) => switch (json) {
+    {'key': final String key, 'text': final String text} => OutgoingMessage(
+      key,
+      text,
+    ),
+    _ => null,
+  };
+  Map<String, Object?> toJson() => {'key': key, 'text': text};
+}
+
 /// Kumanda tercihleri (ADR-0036 §6): tek kayıt, değişmez. Bu cihaza erişim ayarları burada
 /// değildir; onlar ajanda durur.
 @immutable
@@ -73,6 +90,7 @@ class AppPrefs {
     this.backupVideos = false,
     this.cameraEverywhere = false,
     this.auditMarks = const {},
+    this.outbox = const {},
   });
 
   final ThemeMode mode;
@@ -157,6 +175,9 @@ class AppPrefs {
   /// ADR-0063): günlük baştan yazılırsa uyuşmaz.
   final Map<String, AuditMark> auditMarks;
 
+  /// Karşıya henüz ulaşmamış mesajlar (konuşma → sırayla, ADR-0066): uygulama kapansa da kaybolmaz.
+  final Map<String, List<OutgoingMessage>> outbox;
+
   AppPrefs copyWith({
     ThemeMode? mode,
     RcThemeId? theme,
@@ -195,6 +216,7 @@ class AppPrefs {
     bool? backupVideos,
     bool? cameraEverywhere,
     Map<String, AuditMark>? auditMarks,
+    Map<String, List<OutgoingMessage>>? outbox,
   }) => AppPrefs(
     mode: mode ?? this.mode,
     theme: theme ?? this.theme,
@@ -234,6 +256,7 @@ class AppPrefs {
     backupVideos: backupVideos ?? this.backupVideos,
     cameraEverywhere: cameraEverywhere ?? this.cameraEverywhere,
     auditMarks: auditMarks ?? this.auditMarks,
+    outbox: outbox ?? this.outbox,
   );
 
   Map<String, Object?> toJson() => {
@@ -279,6 +302,10 @@ class AppPrefs {
     'backupVideos': backupVideos,
     'cameraEverywhere': cameraEverywhere,
     'auditMarks': {for (final e in auditMarks.entries) e.key: e.value.toJson()},
+    'outbox': {
+      for (final e in outbox.entries)
+        e.key: [for (final m in e.value) m.toJson()],
+    },
   };
 
   /// Bozuk ya da eksik alan yalnız kendi varsayılanına döner; bilinmeyen anahtar yok sayılır.
@@ -381,6 +408,12 @@ class AppPrefs {
         if (json['auditMarks'] case final Map<Object?, Object?> m)
           for (final MapEntry(:key, :value) in m.entries)
             if (key is String) key: ?AuditMark.tryParse(value),
+      },
+      outbox: {
+        if (json['outbox'] case final Map<Object?, Object?> m)
+          for (final MapEntry(:key, :value) in m.entries)
+            if (key is String && value is List)
+              key: [for (final x in value) ?OutgoingMessage.tryParse(x)],
       },
     );
   }
