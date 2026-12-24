@@ -96,6 +96,9 @@ var schema = []string{
 	`CREATE TABLE balance_alive (id INTEGER PRIMARY KEY, wall INTEGER NOT NULL, up INTEGER NOT NULL, awake INTEGER NOT NULL);
 	CREATE TABLE balance_off (at INTEGER NOT NULL, ms INTEGER NOT NULL);
 	CREATE TABLE balance_known (sid TEXT PRIMARY KEY) WITHOUT ROWID;`,
+	// Hızlı işlemler (ADR-0076): ara verilen hesap ve kumandaların onay anahtarı (SPKI).
+	`ALTER TABLE balance_accounts ADD COLUMN paused INTEGER NOT NULL DEFAULT 0;
+	CREATE TABLE balance_quick (client TEXT PRIMARY KEY, key BLOB NOT NULL) WITHOUT ROWID;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -120,6 +123,7 @@ type account struct {
 
 	kid     bool   // çocuk profili; Windows hesabı değil
 	age     string // Ages
+	paused  bool   // telefondan ara verildi
 	profile string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
 }
 
@@ -169,7 +173,7 @@ func openStore(d *db.DB) (store, error) { return store{d}, d.Migrate("balance", 
 
 func (s store) load() (map[string]*account, error) {
 	out := map[string]*account{}
-	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, a.kid, a.age, a.profile, COALESCE(u.ms, 0) FROM balance_accounts a
+	rows, err := s.db.Query(`SELECT a.sid, a.name, a.zone, a.day, a.shared, a.child, a.kid, a.age, a.profile, a.paused, COALESCE(u.ms, 0) FROM balance_accounts a
 		LEFT JOIN balance_usage u ON u.sid = a.sid AND u.day = a.day AND u.app = ''`)
 	if err != nil {
 		return nil, err
@@ -178,7 +182,7 @@ func (s store) load() (map[string]*account, error) {
 	for rows.Next() {
 		a := newAccount("", "")
 		var ms int64
-		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &a.kid, &a.age, &a.profile, &ms); err != nil {
+		if err := rows.Scan(&a.sid, &a.name, &a.zone, &a.day, &a.shared, &a.child, &a.kid, &a.age, &a.profile, &a.paused, &ms); err != nil {
 			return nil, err
 		}
 		a.used = time.Duration(ms) * time.Millisecond

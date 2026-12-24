@@ -19,7 +19,7 @@
 | 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | 👀 |
 | 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | 👀 |
 | 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | 👀 |
-| 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | ⏳ |
+| 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | 👀 |
 | 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | ⏳ |
 | 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | ⏳ |
 | 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | ⏳ |
@@ -144,6 +144,24 @@ Uyku, yeniden başlatma, kapalı bilgisayar ve güncelleme ayrımı testlidir. G
 - [ ] Yeni bir Windows hesabı aç: bildirim gelsin, **Koruma**'da görünsün; sonra sil
 - [ ] **Koruma**'daki adımla Windows iznini şifre soracak yap; **Koruma** uyarısı kalksın
 - [ ] Güvenli Mod'da aç: sınır çalışıyor mu, not et
+
+## 5.6.7 — Telefondan hızlı işlemler
+
+- [x] **1.** Ara ver, devam et, istek gelmeden süre ver
+- [x] **2.** Her işlemde şifre ya da imza; bilgisayarda doğrulama
+- [x] **3.** Telefonda parmak iziyle onay
+- [x] **4.** Protokol, ADR-0076, kılavuz, sürüm, test
+
+### Sonuç
+Yinelenen, değiştirilen ve başka telefondan gelen imzalar testte reddedildi. Parmak izi penceresi ve Keystore burada yalnız tür denetiminden geçti.
+
+### Elle denenecekler
+- [ ] **Ara ver**: şifre sorsun, bilgisayar birkaç saniyede kararsın; **Devam et** ile açılsın
+- [ ] Yönetici Modu açıkken de her işlem yeniden şifre sorsun
+- [ ] **Parmak iziyle onayla**'yı aç, **Süre ver** → 15 dakika: parmak izi istesin
+- [ ] Parmak izinden vazgeç: şifre sorulsun
+- [ ] Telefona yeni parmak izi ekle: şifreye dönmeli
+- [ ] Ara verilmişken bilgisayarı yeniden başlat: ekran yine kararsın
 
 ## Bulut ortamı
 

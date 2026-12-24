@@ -129,8 +129,12 @@ bool balanceTrayOpens(List<BalanceAccount>? accounts) =>
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
 String? balanceTrayLine(List<BalanceAccount>? accounts) {
   final l10n = lookupRcLocalizations(const Locale('tr'));
-  if (balanceOnScreen(accounts)?.now?.reason == BalanceReason.parent) {
-    return l10n.balanceNowParent;
+  switch (balanceOnScreen(accounts)?.now?.reason) {
+    case BalanceReason.parent:
+      return l10n.balanceNowParent;
+    case BalanceReason.paused:
+      return l10n.balanceNowPaused;
+    case _:
   }
   final rule = balanceTrayRule(accounts);
   return rule == null

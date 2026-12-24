@@ -51,6 +51,7 @@ export 'src/screens/balance/balance_page.dart';
 export 'src/screens/balance/balance_text.dart';
 export 'src/screens/balance/child_page.dart';
 export 'src/state/balance.dart';
+export 'src/state/quick_approver.dart';
 export 'src/state/chat.dart';
 export 'src/support/call_page.dart';
 export 'src/support/pc_call_page.dart';

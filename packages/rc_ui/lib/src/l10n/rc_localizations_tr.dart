@@ -5217,4 +5217,72 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceNewAccount => 'Sınırsız yeni hesap';
+
+  @override
+  String get quickTitle => 'Telefondan hızlı işlemler';
+
+  @override
+  String get quickFinger => 'Parmak iziyle onayla';
+
+  @override
+  String get quickFingerHint =>
+      'Ara ver, devam et ve süre ver için şifre yerine bu telefonun parmak izi ya da ekran kilidi sorulur. Çocuğunuzun parmak izi bu telefonda kayıtlıysa açmayın';
+
+  @override
+  String get quickPause => 'Ara ver';
+
+  @override
+  String get quickPauseShort => 'Ara ver';
+
+  @override
+  String get quickPauseHint =>
+      'Ekran hemen kararır, süre işlemez. Siz devam ettirince ya da gece yarısı biter';
+
+  @override
+  String get quickPaused => 'Ara verildi';
+
+  @override
+  String get quickPausedHint => 'Ekran kararık, süre işlemiyor';
+
+  @override
+  String get quickResume => 'Devam et';
+
+  @override
+  String get quickGive => 'Süre ver';
+
+  @override
+  String get quickGiveShort => 'Süre ver';
+
+  @override
+  String get quickGiveHint => 'İstek beklemeden bugüne ek süre';
+
+  @override
+  String quickPauseTitle(String name) {
+    return '$name: ara ver';
+  }
+
+  @override
+  String quickResumeTitle(String name) {
+    return '$name: devam et';
+  }
+
+  @override
+  String quickGiveTitle(String name) {
+    return '$name: süre ver';
+  }
+
+  @override
+  String get quickConfirm => 'Onayla';
+
+  @override
+  String get quickUsePassword => 'Şifre kullan';
+
+  @override
+  String get balanceNowPaused => 'Ara verildi, süre sayılmıyor';
+
+  @override
+  String get auditBalanceQuick => 'Telefondan hızlı işlem';
+
+  @override
+  String get auditBalanceQuickKey => 'Hızlı işlem onayı değişti';
 }

@@ -3,6 +3,7 @@ import 'package:rc_ui/rc_ui.dart';
 
 import 'agent_channel_gateway.dart';
 import 'agent_header.dart';
+import 'approver.dart';
 import 'download_sink_android.dart';
 import 'file_opener_android.dart';
 import 'phone_camera.dart';
@@ -21,6 +22,7 @@ final mobileOverrides = [
   mobileAdminGateway,
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   bluetoothTunnelProvider.overrideWithValue(const ChannelBluetoothTunnel()),
+  quickApproverProvider.overrideWithValue(const ChannelQuickApprover()),
   pcAlertsProvider.overrideWithValue(const ChannelPcAlerts()),
   homeShortcutsProvider.overrideWithValue(const ChannelHomeShortcuts()),
   photoBackupProvider.overrideWithValue(const ChannelPhotoBackup()),

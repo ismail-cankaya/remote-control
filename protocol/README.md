@@ -780,7 +780,7 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 
 ### 5.23 `balance.*` (dijital denge, Windows, 5.0.0)
 
-[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get`, `balance.apps` ve `balance.childOn` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
+[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get`, `balance.apps`, `balance.childOn` ve `balance.quick` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
 
 | Metot | `params` |
 |---|---|
@@ -802,6 +802,9 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `balance.profile` | `{sid, profile}` — Windows hesabını profile bağlar; boş `profile` ayırır. Başka yönetici kalmıyorsa hata `balance.save` ile aynıdır |
 | `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
+| `balance.quickNonce` | `{}` → `{nonce}` — `balance.quick` imzasına girecek sayı; 2 dakika geçerli, bir kez kullanılır (5.6.7) |
+| `balance.quickKey` | `{key}` — kumandanın onay anahtarı: P-256 açık anahtarı, SPKI, base64; `""` kaldırır (5.6.7). Yönetici Modu ister |
+| `balance.quick` | `{op: "pause"\|"resume"\|"give", sid, rule?, minutes?, signature?, account?, password?}` — hızlı işlem (5.6.7). `minutes` 15, 30 ya da 60, yalnız `give`; `rule` yoksa bilgisayarın süresi. Açık Yönetici Modu yetmez: kanıt ya `password` (ebeveyn parolası, konmamışsa `account` hesabının Windows parolası) ya da `signature` |
 
 `balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?, todayMinutes, dayMinutes?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?, child?}], parent?: {set, account?, resetRemote}, holidays?: [{first, last}]}`.
 
@@ -812,6 +815,8 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 - Çocuk profili (5.6.4) listede `kid: true`, `age` ve `sid: "child:<n>"` ile bir hesaptır; öteki `balance.*` istekleri onda da geçerlidir (`action` yalnız `warn` ve `dim`). Windows hesabında `profile` bağlı olduğu profildir, boş: yok; alan yoksa bilgisayar profil bilmez. Süre profile işlerken ikisi de `current` olur, kurallar profilin kurallarıdır.
 - `private: true` (5.6.5, yalnız yerel kanalda ve Yönetici Modu kapalıyken): başkasının hesabı. Yalnız `sid`, `name`, `admin`, `current`, `kid`, `profile`, `shared`, `child` ve `limited` (sınırı var mı) gelir.
 - `doors: [{kind, account?}]` (5.6.6): sınırın aşılabileceği açık kapılar: `admin` (sınırlı hesap yönetici, ortak değil), `uac` (Windows izni şifre sormuyor), `unlimited` (sınırsız standart hesap). Hiçbir hesapta sınır yoksa boştur; yerel kanalda Yönetici Modu kapalıyken gelmez. Tanınmayan `kind` gösterilmez.
+- `quick: {key: bool}` (5.6.7): bu kumandanın onay anahtarı kayıtlı mı; alan yoksa hızlı işlem yok. `balance.quick*` yalnız uzak kanaldadır, `quickKey` dışındakiler sıkı modda da serbesttir. `signature`: `rc-balance-quick\n<deviceId>\n<nonce>\n<op>\n<sid>\n<rule>\n<minutes>` metninin (olmayan sayı `0`) ECDSA-SHA256 imzası, DER, base64. Tutmazsa `permission_denied`, `{reason: "bad_signature"}`; sayı yine harcanır.
+- `paused: true` (5.6.7): telefondan ara verildi; ekran kararık, süre işlemiyor. `now.reason` `paused` olur.
 - `extraSeconds` (5.3.0, `balance.extra` yeteneği): yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - `hours` (5.4.0, `balance.hours` yeteneği): `{id, windows, action, skipped, over, remainingSeconds?, until?, extraSeconds?, request?}`. `rules` içinde değildir: 5.3 ve öncesi onu günlük sınır sanardı. `until`: bitiş, `over` ise yeniden başlama; hesabın dilimindeki saattir, dilim yazılmaz (`2026-12-24T21:00:00`). Ne `until` ne `remainingSeconds` varsa bitiş yoktur. `skip`, `remove`, `ask` ve `answer` onun `id`'siyle de çalışır.

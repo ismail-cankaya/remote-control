@@ -108,6 +108,7 @@ type ControlServer struct {
 	localElevation func(id string, data map[string]any)
 	// localEvent, olayı yerel kanaldaki uygulamalara iletir (NewAdminServer bağlar).
 	localEvent func(event string, data any)
+	quick      quickNonces
 	// manage, admin.* isteğini uzaktan çalıştırır (NewAdminServer bağlar).
 	manage func(msg protocol.Message, clientID string) (any, *rpcError)
 	// transfers, sıkı modda kesilebilecek süren HTTP istekleridir.

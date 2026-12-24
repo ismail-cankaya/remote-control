@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Ajanla TLS WebSocket bağlantısı ve mDNS keşfi -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hızlı işlemlerin parmak izi onayı (ADR-0076) -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Telefondaki ajan (Faz 4, ADR-0024): ön plan servisi, açılışta başlatma, uyanık tutma -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

@@ -123,6 +123,13 @@ void main() {
     await api.kid('child:1', 'Ayşe', '');
     await api.profile('S-1', '');
     await api.removeKid('child:1');
+    await api.quickKey('QUJD');
+    await api.quick(const BalanceQuick.pause('S-1', true), signature: 's');
+    await api.quick(
+      const BalanceQuick.give('S-1', 30),
+      account: 'baba',
+      password: 'p',
+    );
     await api.password(password: 'yeni', current: 'eski');
     await api.password(
       password: '',
@@ -153,6 +160,9 @@ void main() {
       'balance.kidSave {sid: child:1, name: Ayşe, age: }',
       'balance.profile {sid: S-1, profile: }',
       'balance.kidRemove {sid: child:1}',
+      'balance.quickKey {key: QUJD}',
+      'balance.quick {op: pause, sid: S-1, signature: s}',
+      'balance.quick {op: give, sid: S-1, minutes: 30, account: baba, password: p}',
       'balance.password {password: yeni, current: eski}',
       'balance.password {password: , account: baba, windowsPassword: w, resetRemote: true}',
     ]);
@@ -161,6 +171,15 @@ void main() {
       ..add(const RcEvent('elevation.changed', <String, Object?>{}))
       ..add(const RcEvent('balance.changed', <String, Object?>{}));
     await changed;
+  });
+
+  test('hızlı işlemin imzalanan metni', () {
+    // Servisteki quickText ile aynı.
+    expect(
+      const BalanceQuick.give('S-1', 30).signedText('pc', 'n'),
+      'rc-balance-quick\npc\nn\ngive\nS-1\n0\n30',
+    );
+    expect(const BalanceQuick.pause('S-1', false).op, 'resume');
   });
 
   test('başkasının hesabı', () {

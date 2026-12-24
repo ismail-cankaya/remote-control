@@ -595,6 +595,9 @@ func (e *Engine) choose(session uint32, choice string) (ok bool, err error) {
 			return nil
 		}
 		x.Account = a.name
+		if err := e.setPaused(a, false); err != nil {
+			return err
+		}
 		wall := e.o.Now().Round(0)
 		if choice == ChoiceParent {
 			if w.child != ChildAlways { // çocuk yeniden açılana dek sayılmaz
@@ -657,15 +660,7 @@ func (e *Engine) give(a *account, r *Rule, wall time.Time, d time.Duration) erro
 		return err
 	}
 	*r = next
-	if q := a.asks[r.ID]; q.State == AskPending {
-		if err := e.s.dropAsk(q.ID); err != nil {
-			e.o.Log.Warn("istek silinemedi", "err", err)
-		}
-		delete(a.asks, r.ID)
-		e.gone = append(e.gone, q.ID)
-	}
-	delete(a.warned, r.ID)
-	delete(a.told, r.ID)
+	e.settle(a, r.ID)
 	return nil
 }
 
