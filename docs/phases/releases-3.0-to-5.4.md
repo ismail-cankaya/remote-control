@@ -219,7 +219,7 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, Kotlin 
 - [x] **6.** Protokol, kılavuz, sürüm, test
 
 ### Sonuç
-TESTLER
+Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 19, `rc_ui` 789, masaüstü 29, mobil 37. Kotlin `agent-core` değişmedi; telefon uygulaması derlendi.
 
 - 4.0'daki "gösterge olmadan açılmaz" testinin tamamı kamera için de çalışır.
 - Bilgisayarın gerçek kamerası denemede açılmadı (başında kimse yoktu); gerçek görüntü aşağıdaki listede.

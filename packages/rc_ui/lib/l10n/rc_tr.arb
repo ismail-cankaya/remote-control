@@ -1835,7 +1835,7 @@
   "@auditMessage": {"description": "Mesajlaşma"},
   "sectionCall": "Görüşme",
   "@sectionCall": {"description": "Görüşme (4.0)"},
-  "overviewCall": "Bilgisayar başındaki kişiyle sesli ve görüntülü konuşma",
+  "overviewCall": "Bilgisayar başındaki kişiyle konuşma",
   "@overviewCall": {"description": "Görüşme (4.0)"},
   "callHint": "Bilgisayardaki kişi kabul ederse başlar. Ses ve görüntü doğrudan iki cihaz arasında gider, kaydedilmez.",
   "@callHint": {"description": "Görüşme (4.0)"},

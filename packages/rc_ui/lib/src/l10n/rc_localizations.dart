@@ -3910,7 +3910,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar başındaki kişiyle sesli ve görüntülü konuşma'**
+  /// **'Bilgisayar başındaki kişiyle konuşma'**
   String get overviewCall;
 
   /// Görüşme (4.0)

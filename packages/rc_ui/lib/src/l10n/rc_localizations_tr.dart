@@ -2148,8 +2148,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get sectionCall => 'Görüşme';
 
   @override
-  String get overviewCall =>
-      'Bilgisayar başındaki kişiyle sesli ve görüntülü konuşma';
+  String get overviewCall => 'Bilgisayar başındaki kişiyle konuşma';
 
   @override
   String get callHint =>

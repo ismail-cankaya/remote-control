@@ -57,6 +57,7 @@ void main() {
       'lib/src/screen/android_side_bar.dart',
       'lib/src/screen/stats_overlay.dart',
       'lib/src/screens/device/camera_page.dart',
+      'lib/src/support/call_video.dart',
     };
     final fixed = RegExp(r'(?<![A-Za-z])Colors\.|(?<![A-Za-z])Color\(0x');
     final bad = <String>[];

@@ -67,7 +67,7 @@ class CallVideo extends StatelessWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(12),
                           child: ColoredBox(
-                            color: const Color(0xFF26282C),
+                            color: Colors.black87,
                             child: own,
                           ),
                         ),
