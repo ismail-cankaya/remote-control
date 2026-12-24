@@ -7,6 +7,8 @@ import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../widgets/admin_mode.dart';
 import '../state/app_prefs.dart';
+import '../state/device_admin.dart';
+import '../state/elevation.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import 'screen_session.dart';
@@ -29,7 +31,27 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
   ScreenQuality? _picked;
   ScreenQuality get _quality =>
       _picked ?? qualityFor(ref.read(appPrefsProvider), widget.deviceId);
-  bool _admin = false; // "yönetici olarak bağlan" (ADR-0029)
+
+  /// "Yönetici olarak bağlan" (ADR-0029); null: kullanıcı dokunmadı.
+  bool? _adminPick;
+
+  /// Bilgisayar göstergeyi gizlemeye izin veriyor mu; null: bilinmiyor (eski sürüm).
+  bool? get _hideAllowed => _isAndroid
+      ? null
+      : ref
+            .read(deviceSettingsProvider(widget.deviceId))
+            .value
+            ?.allowHiddenIndicator;
+
+  /// İzin varken Yönetici Modu açıksa seçili gelir. İzin yoksa seçilemez: bilgisayar yayını
+  /// baştan reddeder.
+  bool get _admin => switch (_hideAllowed) {
+    false => false,
+    final allowed =>
+      _adminPick ??
+          (allowed == true &&
+              ref.read(elevationProvider(widget.deviceId))?.active == true),
+  };
   String? _lastStop;
 
   bool get _isAndroid =>
@@ -69,6 +91,12 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
     ref.watch(appPrefsProvider); // varsayılan kalite değişince
     final mons = ref.watch(screenMonitorsProvider(widget.deviceId));
     final monitors = mons.value ?? const <MonitorInfo>[];
+    if (!_isAndroid) {
+      ref.watch(deviceSettingsProvider(widget.deviceId));
+      ref.watch(
+        elevationProvider(widget.deviceId).select((s) => s?.active == true),
+      );
+    }
     // Android: tek ekran, gösterge gizlenemez (ADR-0030 §6).
     final android =
         ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
@@ -118,9 +146,15 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _admin,
-            onChanged: (v) => setState(() => _admin = v),
+            onChanged: _hideAllowed == false
+                ? null
+                : (v) => setState(() => _adminPick = v),
             title: Text(l10n.screenAdminConnect),
-            subtitle: Text(l10n.screenAdminConnectHint),
+            subtitle: Text(
+              _hideAllowed == false
+                  ? l10n.screenAdminConnectOff
+                  : l10n.screenAdminConnectHint,
+            ),
           ),
         const SizedBox(height: 16),
         FilledButton.icon(

@@ -8166,6 +8166,18 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Sınıra sayılmayan uygulama değiştirildi'**
   String get auditBalanceExempt;
+
+  /// Yönetici olarak bağlan seçilemiyor: PC'de izin kapalı
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda izin kapalı: \"ekran izleniyor\" yazısı Yönetici Modu açıkken de görünür. İzin bilgisayarda verilir: Ayarlar → Bu PC\'ye erişim.'**
+  String get screenAdminConnectOff;
+
+  /// indicator_not_allowed sonrası normal yayın
+  ///
+  /// In tr, this message translates to:
+  /// **'Göstergeyle başlat'**
+  String get screenStartWithIndicator;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

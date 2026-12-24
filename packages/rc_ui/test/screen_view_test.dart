@@ -39,6 +39,7 @@ void main() {
     FakePrefsStore? prefsStore,
     FakeTray? tray,
     bool adminMode = false,
+    bool remote = false,
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
@@ -49,6 +50,7 @@ void main() {
         states: {
           ...base.states,
           if (adminMode) Cap.adminElevation: CapabilityState.available,
+          if (remote) Cap.adminRemote: CapabilityState.available,
         },
         sessionActive: base.sessionActive,
         user: base.user,
@@ -777,6 +779,78 @@ void main() {
       find.textContaining('göstergeyi gizlemeye izin vermiyor'),
       findsOneWidget,
     );
+    // Yayın buradan göstergeyle açılır; gösterge kapandı denmez.
+    session.screenStartError = null;
+    await t.tap(find.text('Göstergeyle başlat'));
+    await settle(t);
+    expect(session.screenCalls.last, startsWith('answer'));
+    expect(session.screenCalls, contains('start:0:medium'));
+    session.screenEventsCtl.add(const ScreenElevated());
+    await settle(t);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    expect(find.text("PC'deki gösterge kapatıldı"), findsNothing);
+  });
+
+  group('Yönetici Modu açıkken gösterge (ADR-0029)', () {
+    Future<void> open(WidgetTester t, {required bool allowed}) async {
+      await openPanel(t, adminMode: true, remote: true);
+      session.elevation.set(true);
+      session.admin.events_.add(
+        RcEvent('admin.settings.changed', {
+          'elevationMethod': 'password',
+          'allowHiddenIndicator': allowed,
+        }),
+      );
+      await t.tap(find.text('Ekran'));
+      await settle(t);
+      session.admin.events_.add(
+        RcEvent('admin.settings.changed', {
+          'elevationMethod': 'password',
+          'allowHiddenIndicator': allowed,
+        }),
+      );
+      await settle(t);
+    }
+
+    SwitchListTile row(WidgetTester t) => t.widget(find.byType(SwitchListTile));
+
+    testWidgets('izin varsa göstergesiz bağlanma seçili gelir', (t) async {
+      await open(t, allowed: true);
+      expect(row(t).value, isTrue);
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      expect(session.screenCalls.first, 'start:0:medium:hidden');
+    });
+
+    testWidgets('kullanıcı seçimi kaldırabilir', (t) async {
+      await open(t, allowed: true);
+      await t.tap(find.text('Yönetici olarak bağlan'));
+      await settle(t);
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      expect(session.screenCalls.first, 'start:0:medium');
+    });
+
+    testWidgets('Yönetici Modu kapalıyken izin tek başına seçtirmez', (
+      t,
+    ) async {
+      await open(t, allowed: true);
+      session.elevation.set(false);
+      await settle(t);
+      expect(row(t).value, isFalse);
+    });
+
+    testWidgets('izin yoksa seçilemez, nedeni yazar ve yayın yine açılır', (
+      t,
+    ) async {
+      await open(t, allowed: false);
+      expect(row(t).onChanged, isNull);
+      expect(find.textContaining('Bilgisayarda izin kapalı'), findsOneWidget);
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      expect(session.screenCalls.first, 'start:0:medium');
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    });
   });
 
   group('connection drop', () {

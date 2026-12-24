@@ -3254,5 +3254,9 @@
   "auditBalanceHours": "Kullanım saatleri değiştirildi",
   "@auditBalanceHours": {"description": "Kullanım saatleri ve istisnalar (5.4)"},
   "auditBalanceExempt": "Sınıra sayılmayan uygulama değiştirildi",
-  "@auditBalanceExempt": {"description": "Kullanım saatleri ve istisnalar (5.4)"}
+  "@auditBalanceExempt": {"description": "Kullanım saatleri ve istisnalar (5.4)"},
+  "screenAdminConnectOff": "Bilgisayarda izin kapalı: \"ekran izleniyor\" yazısı Yönetici Modu açıkken de görünür. İzin bilgisayarda verilir: Ayarlar → Bu PC'ye erişim.",
+  "@screenAdminConnectOff": {"description": "Yönetici olarak bağlan seçilemiyor: PC'de izin kapalı"},
+  "screenStartWithIndicator": "Göstergeyle başlat",
+  "@screenStartWithIndicator": {"description": "indicator_not_allowed sonrası normal yayın"}
 }
