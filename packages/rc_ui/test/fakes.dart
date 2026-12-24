@@ -1085,6 +1085,14 @@ class FakeBalance implements BalanceApi {
     quickKey: key,
     categorized: categorized,
   );
+  @override
+  Future<BalanceList> homework(String sid, List<BalanceWindow> windows) => _do(
+    'homework:$sid:${[for (final w in windows) '${w.days.join()} ${w.from}-${w.to}'].join(',')}',
+    () => set(sid, homework: BalanceHomework(windows: windows)),
+  );
+  @override
+  Future<BalanceList> homeworkSkip(String sid, bool on) =>
+      _do('homeworkSkip:$sid:$on', () {});
   List<BalanceApp>? categorized;
   @override
   Future<BalanceList> category(
@@ -1118,6 +1126,7 @@ class FakeBalance implements BalanceApi {
     BalanceChild? child,
     String? profile,
     BalanceGate? gate,
+    BalanceHomework? homework,
     bool? paused,
     bool? current,
   }) {
@@ -1146,6 +1155,7 @@ class FakeBalance implements BalanceApi {
                 private: a.private,
                 paused: paused ?? a.paused,
                 gate: gate ?? a.gate,
+                homework: homework ?? a.homework,
                 limited: a.private && a.limited,
               ),
     ];

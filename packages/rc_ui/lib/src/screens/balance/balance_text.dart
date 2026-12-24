@@ -52,6 +52,19 @@ String _hoursState(
     ? l10n.balanceHoursClosed(balanceWhen(until, day))
     : l10n.balanceHoursOpen(balanceWhen(until, day));
 
+/// Ödev saatleri ve şimdiki durum.
+String balanceHomeworkText(
+  RcLocalizations l10n,
+  BalanceHomework h,
+  String day,
+) => [
+  for (final w in h.windows) balanceWindowText(l10n, w),
+  if (h.skipped)
+    l10n.balanceSkipped
+  else if (h.until case final t?)
+    l10n.homeworkOn(balanceWhen(t, day)),
+].join('\n');
+
 /// Şu an geçerli kural; bilgisayarda uygulananla aynıdır.
 String balanceNowText(RcLocalizations l10n, BalanceNow n, String day) {
   final state = n.over
@@ -65,6 +78,7 @@ String balanceNowText(RcLocalizations l10n, BalanceNow n, String day) {
     BalanceReason.parent => l10n.balanceNowParent,
     BalanceReason.paused => l10n.balanceNowPaused,
     BalanceReason.blocked => l10n.balanceNowBlocked(n.app ?? ''),
+    BalanceReason.homework => l10n.balanceNowHomework(n.app ?? ''),
     BalanceReason.hours => _hoursState(l10n, n.over, n.until, day),
     BalanceReason.limit =>
       n.app == null

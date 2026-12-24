@@ -360,6 +360,23 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     if (picked != null && mounted) await _apply(picked, a.hours, null);
   }
 
+  Future<void> _editHomework() async {
+    if (!await _ready() || !mounted) return;
+    final a = _latest;
+    final h = a.homework!;
+    final picked = await showDialog<_LimitChoice>(
+      context: context,
+      builder: (_) =>
+          _HoursDialog(account: a, note: _note(a), canAsk: false, homework: h),
+    );
+    if (picked == null || !mounted) return;
+    if (picked is _SkipLimit) {
+      await _change((api) => api.homeworkSkip(a.sid, picked.on));
+    } else {
+      await _apply(picked, null, null);
+    }
+  }
+
   Future<void> _apply(
     _LimitChoice picked,
     BalanceRule? rule,
@@ -385,6 +402,8 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
         );
       case _SaveHours(:final windows, :final action):
         await _change((api) => api.hours(a.sid, windows, action));
+      case _SaveHomework(:final windows):
+        await _change((api) => api.homework(a.sid, windows));
       case _AskMore():
         await _ask(rule!);
       case _SkipLimit(:final on):
@@ -846,6 +865,16 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                   );
                 }),
               ),
+            if (a.homework case final h?)
+              ActionRow(
+                title: l10n.homeworkTitle,
+                subtitle: h.windows.isEmpty
+                    ? l10n.homeworkHint
+                    : balanceHomeworkText(l10n, h, a.day),
+                label: h.windows.isEmpty ? l10n.balanceAdd : l10n.balanceChange,
+                disabledReason: blocked,
+                onPressed: when(_editHomework),
+              ),
             if (a.now != null)
               ActionRow(
                 title: l10n.balanceExemptAdd,
@@ -876,6 +905,11 @@ class _SaveHours extends _LimitChoice {
   const _SaveHours(this.windows, this.action);
   final List<BalanceWindow> windows;
   final BalanceAction action;
+}
+
+class _SaveHomework extends _LimitChoice {
+  const _SaveHomework(this.windows);
+  final List<BalanceWindow> windows;
 }
 
 class _SaveLimit extends _LimitChoice {
@@ -1150,10 +1184,14 @@ class _HoursDialog extends StatefulWidget {
     required this.account,
     required this.note,
     required this.canAsk,
+    this.homework,
   });
   final BalanceAccount account;
   final String note;
   final bool canAsk;
+
+  /// Doluysa kullanım saati değil, ödev saati düzenlenir.
+  final BalanceHomework? homework;
 
   @override
   State<_HoursDialog> createState() => _HoursDialogState();
@@ -1162,9 +1200,13 @@ class _HoursDialog extends StatefulWidget {
 class _HoursDialogState extends State<_HoursDialog> {
   static const _max = 20;
   late final List<_Window> _windows = [
-    for (final w in widget.account.hours?.windows ?? const <BalanceWindow>[])
+    for (final w
+        in widget.homework?.windows ??
+            widget.account.hours?.windows ??
+            const <BalanceWindow>[])
       _Window.of(w),
-    if (widget.account.hours == null) _fresh(),
+    if (widget.homework?.windows.isEmpty ?? widget.account.hours == null)
+      _fresh(),
   ];
   late BalanceAction _action =
       widget.account.hours?.action ??
@@ -1172,11 +1214,17 @@ class _HoursDialogState extends State<_HoursDialog> {
           ? BalanceAction.dim
           : BalanceAction.lock);
 
-  static _Window _fresh() => _Window(
-    {1, 2, 3, 4, 5, 6, 7},
-    const TimeOfDay(hour: 9, minute: 0),
-    const TimeOfDay(hour: 21, minute: 0),
-  );
+  _Window _fresh() => widget.homework == null
+      ? _Window(
+          {1, 2, 3, 4, 5, 6, 7},
+          const TimeOfDay(hour: 9, minute: 0),
+          const TimeOfDay(hour: 21, minute: 0),
+        )
+      : _Window(
+          {1, 2, 3, 4, 5},
+          const TimeOfDay(hour: 17, minute: 0),
+          const TimeOfDay(hour: 18, minute: 0),
+        );
 
   Widget _clock(String label, TimeOfDay value, ValueChanged<TimeOfDay> set) =>
       OutlinedButton(
@@ -1189,17 +1237,22 @@ class _HoursDialogState extends State<_HoursDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final study = widget.homework;
     final l10n = RcLocalizations.of(context);
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.balanceHoursDialog(widget.account.shortName)),
+      title: Text(
+        study == null
+            ? l10n.balanceHoursDialog(widget.account.shortName)
+            : l10n.homeworkDialog(widget.account.shortName),
+      ),
       content: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.balanceHoursNote),
+            Text(study == null ? l10n.balanceHoursNote : l10n.homeworkNote),
             const SizedBox(height: 16),
             for (final w in _windows) ...[
               WeekdayChips(
@@ -1236,53 +1289,80 @@ class _HoursDialogState extends State<_HoursDialog> {
                 ),
               const Divider(height: 24),
             ],
-            SoftButton(
-              label: l10n.balanceSchoolNight,
-              onPressed: () => setState(
-                () => _windows
-                  ..clear()
-                  ..addAll([
-                    _Window(
-                      {1, 2, 3, 4, 7},
-                      const TimeOfDay(hour: 9, minute: 0),
-                      const TimeOfDay(hour: 20, minute: 30),
-                    ),
-                    _Window(
-                      {5, 6},
-                      const TimeOfDay(hour: 9, minute: 0),
-                      const TimeOfDay(hour: 22, minute: 0),
-                    ),
-                  ]),
+            if (study == null)
+              SoftButton(
+                label: l10n.balanceSchoolNight,
+                onPressed: () => setState(
+                  () => _windows
+                    ..clear()
+                    ..addAll([
+                      _Window(
+                        {1, 2, 3, 4, 7},
+                        const TimeOfDay(hour: 9, minute: 0),
+                        const TimeOfDay(hour: 20, minute: 30),
+                      ),
+                      _Window(
+                        {5, 6},
+                        const TimeOfDay(hour: 9, minute: 0),
+                        const TimeOfDay(hour: 22, minute: 0),
+                      ),
+                    ]),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4, bottom: 12),
-              child: Text(l10n.balanceSchoolNightHint),
-            ),
+            if (study == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 12),
+                child: Text(l10n.balanceSchoolNightHint),
+              ),
             if (_windows.length < _max)
               SoftButton(
                 label: l10n.balanceWindowAdd,
                 onPressed: () => setState(() => _windows.add(_fresh())),
               ),
             const SizedBox(height: 16),
-            Text(
-              l10n.balanceHoursActionLabel,
-              style: Theme.of(context).textTheme.labelLarge,
-            ),
-            const SizedBox(height: 8),
-            RcChoice<BalanceAction>(
-              options: {
-                for (final a
-                    in widget.account.shared
-                        ? balanceSharedActions
-                        : BalanceAction.values)
-                  a: balanceActionText(l10n, a),
-              },
-              value: _action,
-              onChanged: (a) => setState(() => _action = a),
-            ),
-            const SizedBox(height: 16),
-            if (widget.account.hours case final r?) ...[
+            if (study != null) ...[
+              if (study.windows.isNotEmpty) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    SoftButton(
+                      label: study.skipped
+                          ? l10n.balanceApplyAgain
+                          : l10n.balanceSkipToday,
+                      onPressed: () =>
+                          Navigator.of(context).pop(_SkipLimit(!study.skipped)),
+                    ),
+                    SoftButton(
+                      label: l10n.homeworkRemove,
+                      danger: true,
+                      onPressed: () =>
+                          Navigator.of(context).pop(const _SaveHomework([])),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+            ] else ...[
+              Text(
+                l10n.balanceHoursActionLabel,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              RcChoice<BalanceAction>(
+                options: {
+                  for (final a
+                      in widget.account.shared
+                          ? balanceSharedActions
+                          : BalanceAction.values)
+                    a: balanceActionText(l10n, a),
+                },
+                value: _action,
+                onChanged: (a) => setState(() => _action = a),
+              ),
+              const SizedBox(height: 16),
+            ],
+            if (widget.account.hours case final r? when study == null) ...[
               _RuleButtons(rule: r, canAsk: widget.canAsk),
               const SizedBox(height: 16),
             ],
@@ -1305,9 +1385,11 @@ class _HoursDialogState extends State<_HoursDialog> {
         ),
         FilledButton(
           onPressed: _windows.every((w) => w.valid)
-              ? () => Navigator.of(
-                  context,
-                ).pop(_SaveHours([for (final w in _windows) w.value], _action))
+              ? () => Navigator.of(context).pop(
+                  study == null
+                      ? _SaveHours([for (final w in _windows) w.value], _action)
+                      : _SaveHomework([for (final w in _windows) w.value]),
+                )
               : null,
           child: Text(l10n.balanceSave),
         ),

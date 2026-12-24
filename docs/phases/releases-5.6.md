@@ -23,7 +23,7 @@
 | 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | 👀 |
 | 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | 👀 |
 | 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | 👀 |
-| 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | ⏳ |
+| 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | 👀 |
 | 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | ⏳ |
 | 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | ⏳ |
 | 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | ⏳ |
@@ -212,6 +212,23 @@ Tahmin, ortak sayım, düzeltmenin geçmişe uygulanması ve yeniden başlama te
 - [ ] **Uygulama kategorileri**nde evdeki uygulamalara bak; yanlış tahminleri not et
 - [ ] Bir uygulamanın kategorisini değiştir: bugünkü süre yeni kategoriye geçsin
 - [ ] 5.6.9 telefonla bak: kategori sınırı "Oyunlar" uygulaması gibi görünsün
+
+## 5.6.11 — Ödev saati
+
+- [x] **1.** Gün ve saat seçimi; o saatlerde yalnız ders uygulamaları
+- [x] **2.** Kararan ekranda bitiş saati; bugün atlama
+- [x] **3.** Hesap sayfasında satır, çocuk sayfasında görünür
+- [x] **4.** Uygulama kapatınca öteki Yönetici Modu oturumları kapanıyor (5.6.8'in eksiği)
+- [x] **5.** Protokol, ADR-0080, kılavuz, sürüm, test
+
+### Sonuç
+Saatler, ardışık aralıklar, izinli oyun, kategori değişince açılma, atlama ve bitiş testlidir. Gerçek uygulamalarla denenemedi.
+
+### Elle denenecekler
+- [ ] Birkaç dakika sonrasına ödev saati koy: oyun kararsın, Word açılsın
+- [ ] Kararan ekranda bitiş saati doğru olsun; bitince ekran kendiliğinden açılsın
+- [ ] Tarayıcıyı Ders yap: ödev saatinde açılsın
+- [ ] **Bugün uygulama** de: oyun açılsın, ertesi gün yeniden kararsın
 
 ## Bulut ortamı
 

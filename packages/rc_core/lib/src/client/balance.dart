@@ -211,6 +211,9 @@ enum BalanceReason {
 
   /// Öndeki uygulama hesapta kapalı (5.6.8).
   blocked,
+
+  /// Ödev saati; öndeki uygulama ders değil (5.6.11).
+  homework,
   hours,
   limit,
 }
@@ -339,6 +342,33 @@ class BalanceAppRequest {
   final BalanceApp app;
 }
 
+/// Yalnız ders uygulamalarının açıldığı saatler (5.6.11, ADR-0080).
+class BalanceHomework {
+  const BalanceHomework({
+    this.windows = const [],
+    this.until,
+    this.skipped = false,
+  });
+  final List<BalanceWindow> windows;
+
+  /// Şu an sürüyorsa biteceği an, bilgisayarın saatiyle; null: şu an ödev saati değil.
+  final DateTime? until;
+
+  /// Bugün uygulanmıyor.
+  final bool skipped;
+
+  static BalanceHomework? fromJson(Object? json) => json is! Map
+      ? null
+      : BalanceHomework(
+          windows: [
+            if (json['windows'] case final List<Object?> l)
+              for (final w in l) ?BalanceWindow.fromJson(w),
+          ],
+          until: json['on'] == true ? _date(json['until']) : null,
+          skipped: json['skipped'] == true,
+        );
+}
+
 /// Hesapta açılabilen uygulamalar (5.6.8, ADR-0077).
 class BalanceGate {
   const BalanceGate({
@@ -430,6 +460,7 @@ class BalanceAccount {
     this.private = false,
     this.paused = false,
     this.gate,
+    this.homework,
     this._limited = false,
   });
   final String sid;
@@ -482,6 +513,9 @@ class BalanceAccount {
 
   /// null: 5.6.8 öncesi bilgisayar.
   final BalanceGate? gate;
+
+  /// null: 5.6.11 öncesi bilgisayar.
+  final BalanceHomework? homework;
   final bool _limited;
 
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
@@ -492,6 +526,7 @@ class BalanceAccount {
       _limited ||
       rules.isNotEmpty ||
       hours != null ||
+      (homework?.windows.isNotEmpty ?? false) ||
       (gate?.mode ?? BalanceGateMode.open) != BalanceGateMode.open ||
       (gate?.blocked.isNotEmpty ?? false);
 
@@ -538,6 +573,7 @@ class BalanceAccount {
       private: a['private'] == true,
       paused: a['paused'] == true,
       gate: BalanceGate.fromJson(a['gate']),
+      homework: BalanceHomework.fromJson(a['homework']),
       limited: a['limited'] == true,
     ),
     _ => null,
@@ -702,6 +738,12 @@ abstract interface class BalanceApi {
   /// Listede olmayan uygulamaların durumunu seçer.
   Future<BalanceList> gate(String sid, BalanceGateMode mode);
 
+  /// Ödev saatlerini değiştirir; boş liste kaldırır.
+  Future<BalanceList> homework(String sid, List<BalanceWindow> windows);
+
+  /// Ödev saatini yalnız bugün için kapatır ya da yeniden açar.
+  Future<BalanceList> homeworkSkip(String sid, bool on);
+
   /// Uygulamanın kategorisini bütün hesaplar için seçer. [category] null ise [auto] seçimi
   /// siler, değilse kategorisiz yapar.
   Future<BalanceList> category(
@@ -849,6 +891,15 @@ class BalanceClient implements BalanceApi {
     {'sid': sid, 'mode': mode.name},
     const Duration(seconds: 30), // uygulama listesi okunur
   );
+  @override
+  Future<BalanceList> homework(String sid, List<BalanceWindow> windows) =>
+      _call('balance.homework', {
+        'sid': sid,
+        'windows': [for (final w in windows) w.toJson()],
+      });
+  @override
+  Future<BalanceList> homeworkSkip(String sid, bool on) =>
+      _call('balance.homework', {'sid': sid, 'skip': on});
   @override
   Future<BalanceList> category(
     String app,

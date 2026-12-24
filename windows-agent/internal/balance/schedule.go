@@ -67,19 +67,23 @@ func minuteOf(t time.Time) int { return t.Hour()*60 + t.Minute() }
 
 // open: t anında kullanım serbest. Hiçbir dilimde seçilmemiş gün serbesttir.
 func (r Rule) open(t time.Time) bool {
-	m, before, chosen := minuteOf(t), t.AddDate(0, 0, -1), false
+	in, chosen := r.inside(t)
+	return in || !chosen
+}
+
+// inside: t, saatlerden birinin içinde; chosen: t'nin günü seçilmiş.
+func (r Rule) inside(t time.Time) (in, chosen bool) {
+	m, before := minuteOf(t), t.AddDate(0, 0, -1)
 	for _, w := range r.Hours {
 		today := r.cal.has(w.Days, t)
 		chosen = chosen || today
 		if w.From < w.To {
-			if today && m >= w.From && m < w.To {
-				return true
-			}
-		} else if today && m >= w.From || r.cal.has(w.Days, before) && m < w.To {
-			return true
+			in = in || today && m >= w.From && m < w.To
+		} else {
+			in = in || today && m >= w.From || r.cal.has(w.Days, before) && m < w.To
 		}
 	}
-	return !chosen
+	return in, chosen
 }
 
 // edge, t'den sonra durumun değişebileceği ilk andır.
@@ -182,15 +186,16 @@ func (a *account) exemptApp(front *App) *App {
 
 // Şu an geçerli olanın nedeni.
 const (
-	NowNone    = "none"    // sınır yok
-	NowExempt  = "exempt"  // öndeki uygulama sınıra sayılmıyor
-	NowDayOff  = "dayOff"  // kural bu gün uygulanmıyor
-	NowSkipped = "skipped" // "Bugün uygulama" dendi
-	NowHours   = "hours"   // kullanım saati
-	NowBlocked = "blocked" // öndeki uygulama hesapta kapalı
-	NowPaused  = "paused"  // telefondan ara verildi
-	NowParent  = "parent"  // ekrandan "Ben kullanıyorum" dendi: süre sayılmıyor
-	NowLimit   = "limit"   // günlük sınır; App doluysa uygulamanınki
+	NowNone     = "none"     // sınır yok
+	NowExempt   = "exempt"   // öndeki uygulama sınıra sayılmıyor
+	NowDayOff   = "dayOff"   // kural bu gün uygulanmıyor
+	NowSkipped  = "skipped"  // "Bugün uygulama" dendi
+	NowHours    = "hours"    // kullanım saati
+	NowBlocked  = "blocked"  // öndeki uygulama hesapta kapalı
+	NowHomework = "homework" // ödev saati; öndeki uygulama ders değil
+	NowPaused   = "paused"   // telefondan ara verildi
+	NowParent   = "parent"   // ekrandan "Ben kullanıyorum" dendi: süre sayılmıyor
+	NowLimit    = "limit"    // günlük sınır; App doluysa uygulamanınki
 )
 
 // Now, şu an geçerli kuraldır. Dolmuş kural varsa eylemi uygulanan odur; yoksa ilk dolacak olan.

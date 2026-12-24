@@ -72,3 +72,48 @@ func TestBalanceCategory(t *testing.T) {
 		t.Errorf("category yok: %s", got)
 	}
 }
+
+func TestBalanceHomework(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	w := map[string]any{"days": []int{1, 2}, "from": "17:00", "to": "18:30"}
+	r := resultOf(t, c.call("balance.homework", map[string]any{"sid": kidSID, "windows": []any{w}}))
+	list := r["accounts"].([]any)
+	got := ""
+	for _, a := range list {
+		if x := a.(map[string]any); x["sid"] == kidSID {
+			got = fmt.Sprint(x["homework"].(map[string]any)["windows"])
+		}
+	}
+	if got != "[map[days:[1 2] from:17:00 to:18:30]]" {
+		t.Errorf("homework %s", got)
+	}
+	resultOf(t, c.call("balance.homework", map[string]any{"sid": kidSID, "skip": true}))
+	if got := errorOf(t, c.call("balance.homework", map[string]any{"sid": kidSID})).Code; got != "invalid_params" {
+		t.Errorf("boş istek: %s", got)
+	}
+	resultOf(t, c.call("balance.homework", map[string]any{"sid": kidSID, "windows": []any{}}))
+}
+
+// Uygulama kapatmak da sınırdır: yönetici olduğu gösterilmeden açılmış öteki yetkiler kapanır.
+func TestGateEndsOtherSessions(t *testing.T) {
+	for _, x := range []struct {
+		method string
+		params map[string]any
+	}{
+		{"balance.gate", map[string]any{"mode": "allow"}},
+		{"balance.gateApp", map[string]any{"app": "start:sahte", "rule": "block"}},
+		{"balance.homework", map[string]any{"windows": []any{map[string]any{"days": []int{1}, "from": "17:00", "to": "18:00"}}}},
+	} {
+		e, _, _, _ := balanceEnv(t)
+		c, tablet := e.pairedClient("telefon"), e.pairedClient("tablet")
+		c.elevate()
+		tablet.elevate()
+		x.params["sid"] = kidSID
+		resultOf(t, c.call(x.method, x.params))
+		if got := reasonOf(t, tablet.call("balance.align", map[string]any{"sid": kidSID})); got != "admin_required" {
+			t.Errorf("%s: tabletin yetkisi sürdü (%q)", x.method, got)
+		}
+	}
+}

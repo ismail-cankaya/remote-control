@@ -9546,6 +9546,60 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Uygulamanın kategorisi değiştirildi'**
   String get auditBalanceCategory;
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödev saati'**
+  String get homeworkTitle;
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğiniz saatlerde yalnız ders uygulamaları açılır'**
+  String get homeworkHint;
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: ödev saati'**
+  String homeworkDialog(String name);
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu saatlerde yalnız kategorisi Ders olan uygulamalar, Dosya Gezgini ve Ayarlar açılır; kalanı kararır. Ödev için tarayıcı gerekiyorsa Uygulama kategorileri sayfasında tarayıcıyı Ders yapın.'**
+  String get homeworkNote;
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödev saatini kaldır'**
+  String get homeworkRemove;
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an ödev saati, bitiş {when}'**
+  String homeworkOn(String when);
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu saatlerde yalnız ders uygulamaları açılır'**
+  String get childHomework;
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödev saati: {app} kapalı'**
+  String balanceNowHomework(String app);
+
+  /// Ödev saati (5.6.11)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ödev saati değiştirildi'**
+  String get auditBalanceHomework;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

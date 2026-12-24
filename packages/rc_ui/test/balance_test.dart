@@ -842,6 +842,37 @@ void main() {
     expect(b.calls.last, 'category:steam:1:null:true');
   });
 
+  testWidgets('ödev saati (5.6.11)', (t) async {
+    final b = FakeBalance()
+      ..set(
+        's-cocuk',
+        apps: [const BalanceApp(id: 'o', name: 'Oyun')],
+        homework: const BalanceHomework(),
+      );
+    await open(t, balance: b);
+    Future<void> tap(String label) async {
+      final row = find.widgetWithText(ActionRow, 'Ödev saati');
+      await t.ensureVisible(row);
+      await t.tap(find.descendant(of: row, matching: find.text(label)));
+      await settle(t);
+    }
+
+    await tap('Sınır koy');
+    expect(find.textContaining('kategorisi Ders'), findsOne);
+    expect(find.text('Ödev saatini kaldır'), findsNothing);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(b.calls.last, 'homework:s-cocuk:12345 17:00-18:00');
+    await tap('Değiştir');
+    await t.tap(find.text('Bugün uygulama'));
+    await settle(t);
+    expect(b.calls.last, 'homeworkSkip:s-cocuk:true');
+    await tap('Değiştir');
+    await t.tap(find.text('Ödev saatini kaldır'));
+    await settle(t);
+    expect(b.calls.last, 'homework:s-cocuk:');
+  });
+
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);
