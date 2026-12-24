@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../protocol/message.dart';
 import 'app_models.dart';
 import 'elevation.dart';
@@ -134,6 +136,9 @@ enum BalanceReason {
   exempt,
   dayOff,
   skipped,
+
+  /// Kararan ekranda "Ben kullanıyorum" dendi (5.6.1).
+  parent,
   hours,
   limit,
 }
@@ -238,6 +243,7 @@ class BalanceAccount {
     this.hours,
     this.exempt = const [],
     this.now,
+    this.shared = false,
   });
   final String sid;
 
@@ -263,6 +269,12 @@ class BalanceAccount {
   /// null: 5.4 öncesi bilgisayar; kullanım saati ve istisna yoktur.
   final BalanceNow? now;
 
+  /// Ortak hesap: ebeveyn de kullanır, kararan ekran parolayla açılır (ADR-0070).
+  final bool shared;
+
+  /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
+  bool get canAdmin => admin && (!limited || shared);
+
   Iterable<BalanceRule> get allRules => [?hours, ...rules];
   bool get limited => rules.isNotEmpty || hours != null;
 
@@ -278,49 +290,88 @@ class BalanceAccount {
   BalanceRule? get limit => rules.where((r) => r.app == null).firstOrNull;
   Iterable<BalanceRule> get appRules => rules.where((r) => r.app != null);
 
-  static List<BalanceAccount> listFromResult(Object? json) {
-    final list = asObject(json, 'balance.get')['accounts'];
-    return [
-      if (list is List)
-        for (final a in list)
-          if (a case {'sid': final String sid, 'name': final String name})
-            BalanceAccount(
-              sid: sid,
-              name: name,
-              admin: a['admin'] == true,
-              current: a['current'] == true,
-              day: a['day'] is String ? a['day'] as String : '',
-              used: _seconds(a['usedSeconds']),
-              rules: [
-                if (a['rules'] case final List<Object?> rules)
-                  for (final r in rules) ?BalanceRule.fromJson(r),
-              ],
-              zone: a['zone'] is String ? a['zone'] as String : null,
-              clockBehind: a['clockBehind'] == true,
-              apps: a['apps'] is List
-                  ? [for (final x in a['apps'] as List) ?BalanceApp.fromJson(x)]
-                  : null,
-              hours: BalanceRule.fromJson(a['hours']),
-              exempt: [
-                if (a['exempt'] case final List<Object?> list)
-                  for (final x in list) ?BalanceApp.fromJson(x),
-              ],
-              now: BalanceNow.fromJson(a['now']),
-            ),
-    ];
+  static BalanceAccount? fromJson(Object? a) => switch (a) {
+    {'sid': final String sid, 'name': final String name} => BalanceAccount(
+      sid: sid,
+      name: name,
+      admin: a['admin'] == true,
+      current: a['current'] == true,
+      day: a['day'] is String ? a['day'] as String : '',
+      used: _seconds(a['usedSeconds']),
+      rules: [
+        if (a['rules'] case final List<Object?> rules)
+          for (final r in rules) ?BalanceRule.fromJson(r),
+      ],
+      zone: a['zone'] is String ? a['zone'] as String : null,
+      clockBehind: a['clockBehind'] == true,
+      apps: a['apps'] is List
+          ? [for (final x in a['apps'] as List) ?BalanceApp.fromJson(x)]
+          : null,
+      hours: BalanceRule.fromJson(a['hours']),
+      exempt: [
+        if (a['exempt'] case final List<Object?> list)
+          for (final x in list) ?BalanceApp.fromJson(x),
+      ],
+      now: BalanceNow.fromJson(a['now']),
+      shared: a['shared'] == true,
+    ),
+    _ => null,
+  };
+}
+
+/// Ebeveyn parolasının durumu (5.6.1, ADR-0070).
+class BalanceParent {
+  const BalanceParent({
+    this.set = false,
+    this.account,
+    this.resetRemote = false,
+  });
+  final bool set;
+
+  /// Parola konmamışken kararan ekranı açan Windows hesabı; henüz seçilmediyse null.
+  final String? account;
+
+  /// Unutulan parola yalnız eşleşmiş telefondan sıfırlanır.
+  final bool resetRemote;
+
+  static BalanceParent? fromJson(Object? json) => json is! Map
+      ? null
+      : BalanceParent(
+          set: json['set'] == true,
+          account: switch (json['account']) {
+            final String s when s.isNotEmpty => s,
+            _ => null,
+          },
+          resetRemote: json['resetRemote'] == true,
+        );
+}
+
+/// Bilgisayardaki hesaplar ve hepsine ortak ebeveyn parolası.
+class BalanceList extends UnmodifiableListView<BalanceAccount> {
+  BalanceList(super.accounts, {this.parent});
+
+  /// null: 5.6.1 öncesi bilgisayar; ortak hesap ve ebeveyn parolası yoktur.
+  final BalanceParent? parent;
+
+  factory BalanceList.fromResult(Object? json) {
+    final m = asObject(json, 'balance.get');
+    return BalanceList([
+      if (m['accounts'] case final List<Object?> list)
+        for (final a in list) ?BalanceAccount.fromJson(a),
+    ], parent: BalanceParent.fromJson(m['parent']));
   }
 }
 
 /// Dijital denge (§5.23, ADR-0068); karşı bilgisayarda ve bu bilgisayarda aynıdır. Okumak
 /// dışındakiler Yönetici Modu ister. Her işlem güncel listeyi döner.
 abstract interface class BalanceApi {
-  Future<List<BalanceAccount>> get();
+  Future<BalanceList> get();
 
   /// Sınır konabilecek yüklü uygulamalar.
   Future<AppList> apps();
 
   /// [app] null: bilgisayarın tamamı. [offDays] sınırın uygulanmadığı günler; null: değişmez.
-  Future<List<BalanceAccount>> save(
+  Future<BalanceList> save(
     String sid, {
     String? app,
     required int minutes,
@@ -329,31 +380,50 @@ abstract interface class BalanceApi {
   });
 
   /// Bilgisayarın kullanım saatlerini koyar ya da değiştirir; [remove] ile kalkar.
-  Future<List<BalanceAccount>> hours(
+  Future<BalanceList> hours(
     String sid,
     List<BalanceWindow> windows,
     BalanceAction action,
   );
 
   /// Uygulamayı sınıra sayılmayanlara ekler ya da çıkarır.
-  Future<List<BalanceAccount>> exempt(String sid, String app, bool on);
-  Future<List<BalanceAccount>> remove(String sid, int id);
+  Future<BalanceList> exempt(String sid, String app, bool on);
+  Future<BalanceList> remove(String sid, int id);
 
   /// Kuralı bugünlük durdurur ya da yeniden başlatır.
-  Future<List<BalanceAccount>> skip(String sid, int id, bool on);
+  Future<BalanceList> skip(String sid, int id, bool on);
 
   /// Saat düzeltildikten sonra sayılan günü ve saat dilimini bilgisayarınkine getirir.
-  Future<List<BalanceAccount>> align(String sid);
+  Future<BalanceList> align(String sid);
 
   /// Ekrandaki kişi [id] sınırı için ek süre ister; yalnız bilgisayarın kendisinden.
-  Future<List<BalanceAccount>> ask(int id);
+  Future<BalanceList> ask(int id);
 
   /// İsteği yanıtlar; [minutes] 0 reddeder. İkinci yanıt `answered` hatası alır.
-  Future<List<BalanceAccount>> answer(
+  Future<BalanceList> answer(
     String sid,
     int id, {
     required int request,
     required int minutes,
+  });
+
+  /// Hesabı ortak yapar ya da ayırır. Açarken [password] bir kez doğrulanır: ebeveyn parolası,
+  /// konmamışsa [account] Windows yönetici hesabınınki.
+  Future<BalanceList> share(
+    String sid,
+    bool on, {
+    String? account,
+    String? password,
+  });
+
+  /// Ebeveyn parolasını koyar, değiştirir, boş [password] ile kaldırır; null: değişmez. Yönetici
+  /// Modu istemez: kanıt [current] ya da [account] ile [windowsPassword].
+  Future<BalanceList> password({
+    String? password,
+    String? current,
+    String? account,
+    String? windowsPassword,
+    bool? resetRemote,
   });
 
   /// Bir şey değişti; [get] ile okunur.
@@ -365,15 +435,15 @@ class BalanceClient implements BalanceApi {
   final RcRequestFn _request;
   final Stream<RcEvent> _events;
 
-  Future<List<BalanceAccount>> _call(
+  Future<BalanceList> _call(
     String method, [
     Map<String, Object?> params = const {},
-  ]) async => BalanceAccount.listFromResult(
+  ]) async => BalanceList.fromResult(
     await _request(method, params, const Duration(seconds: 15)),
   );
 
   @override
-  Future<List<BalanceAccount>> get() => _call('balance.get');
+  Future<BalanceList> get() => _call('balance.get');
   @override
   Future<AppList> apps() async => AppList.fromJson(
     await _request(
@@ -383,7 +453,7 @@ class BalanceClient implements BalanceApi {
     ),
   );
   @override
-  Future<List<BalanceAccount>> save(
+  Future<BalanceList> save(
     String sid, {
     String? app,
     required int minutes,
@@ -397,7 +467,7 @@ class BalanceClient implements BalanceApi {
     'offDays': ?offDays,
   });
   @override
-  Future<List<BalanceAccount>> hours(
+  Future<BalanceList> hours(
     String sid,
     List<BalanceWindow> windows,
     BalanceAction action,
@@ -407,21 +477,20 @@ class BalanceClient implements BalanceApi {
     'action': action.name,
   });
   @override
-  Future<List<BalanceAccount>> exempt(String sid, String app, bool on) =>
+  Future<BalanceList> exempt(String sid, String app, bool on) =>
       _call('balance.exempt', {'sid': sid, 'app': app, 'exempt': on});
   @override
-  Future<List<BalanceAccount>> remove(String sid, int id) =>
+  Future<BalanceList> remove(String sid, int id) =>
       _call('balance.remove', {'sid': sid, 'id': id});
   @override
-  Future<List<BalanceAccount>> skip(String sid, int id, bool on) =>
+  Future<BalanceList> skip(String sid, int id, bool on) =>
       _call('balance.skip', {'sid': sid, 'id': id, 'skip': on});
   @override
-  Future<List<BalanceAccount>> align(String sid) =>
-      _call('balance.align', {'sid': sid});
+  Future<BalanceList> align(String sid) => _call('balance.align', {'sid': sid});
   @override
-  Future<List<BalanceAccount>> ask(int id) => _call('balance.ask', {'id': id});
+  Future<BalanceList> ask(int id) => _call('balance.ask', {'id': id});
   @override
-  Future<List<BalanceAccount>> answer(
+  Future<BalanceList> answer(
     String sid,
     int id, {
     required int request,
@@ -431,6 +500,32 @@ class BalanceClient implements BalanceApi {
     'id': id,
     'request': request,
     'minutes': minutes,
+  });
+  @override
+  Future<BalanceList> share(
+    String sid,
+    bool on, {
+    String? account,
+    String? password,
+  }) => _call('balance.share', {
+    'sid': sid,
+    'shared': on,
+    'account': ?account,
+    'password': ?password,
+  });
+  @override
+  Future<BalanceList> password({
+    String? password,
+    String? current,
+    String? account,
+    String? windowsPassword,
+    bool? resetRemote,
+  }) => _call('balance.password', {
+    'password': ?password,
+    'current': ?current,
+    'account': ?account,
+    'windowsPassword': ?windowsPassword,
+    'resetRemote': ?resetRemote,
   });
   @override
   Stream<void> get changes =>

@@ -104,6 +104,15 @@ void main() {
     await api.remove('S-1', 3);
     await api.skip('S-1', 3, true);
     await api.align('S-1');
+    await api.share('S-1', true, account: 'baba', password: 'p');
+    await api.share('S-1', false);
+    await api.password(password: 'yeni', current: 'eski');
+    await api.password(
+      password: '',
+      account: 'baba',
+      windowsPassword: 'w',
+      resetRemote: true,
+    );
     expect(calls.map((c) => '${c.$1} ${c.$2}'), [
       'balance.save {sid: S-1, minutes: 90, action: warn}',
       'balance.save {sid: S-1, app: steam:1, minutes: 30, action: lock}',
@@ -115,6 +124,10 @@ void main() {
       'balance.remove {sid: S-1, id: 3}',
       'balance.skip {sid: S-1, id: 3, skip: true}',
       'balance.align {sid: S-1}',
+      'balance.share {sid: S-1, shared: true, account: baba, password: p}',
+      'balance.share {sid: S-1, shared: false}',
+      'balance.password {password: yeni, current: eski}',
+      'balance.password {password: , account: baba, windowsPassword: w, resetRemote: true}',
     ]);
     final changed = expectLater(api.changes, emits(null));
     events
@@ -123,15 +136,56 @@ void main() {
     await changed;
   });
 
+  test('ortak hesap ve ebeveyn parolası', () {
+    final list = BalanceList.fromResult({
+      'accounts': [
+        {
+          'sid': 'S-1',
+          'name': r'EV\ismail',
+          'admin': true,
+          'shared': true,
+          'rules': [
+            {'id': 1, 'minutes': 5, 'action': 'dim'},
+          ],
+          'now': {'reason': 'parent'},
+        },
+      ],
+      'parent': {'set': false, 'account': 'ismail', 'resetRemote': true},
+    });
+    final a = list.single;
+    expect(
+      (a.shared, a.canAdmin, a.now!.reason),
+      (true, true, BalanceReason.parent),
+    );
+    final p = list.parent!;
+    expect((p.set, p.account, p.resetRemote), (false, 'ismail', true));
+    // 5.6.1 öncesi bilgisayar bildirmez.
+    final old = BalanceList.fromResult({
+      'accounts': [
+        {'sid': 'S-1', 'name': 'x', 'admin': true, 'rules': <Object?>[]},
+      ],
+    });
+    expect(
+      (old.parent, old.single.shared, old.single.canAdmin),
+      (null, false, true),
+    );
+  });
+
   test('Yönetici Modu: hesap zorunluluğu okunur ve gönderilir', () async {
     final sent = <Map<String, Object?>?>[];
     final e = ElevationClient((m, p, _) async {
       sent.add(p);
-      return {'active': false, 'method': 'prompt', 'accountRequired': true};
+      return {
+        'active': false,
+        'method': 'prompt',
+        'accountRequired': true,
+        'parentPassword': true,
+      };
     }, events.stream);
     final st = await e.status();
     expect(st.accountRequired, isTrue);
     expect(st.withRemaining(Duration.zero).accountRequired, isTrue);
+    expect(st.withRemaining(Duration.zero).parentPassword, isTrue);
     await e.begin(password: 'p', account: 'yonetici');
     await e.begin();
     expect(sent.skip(1), [
@@ -141,12 +195,11 @@ void main() {
   });
 
   test('kullanım saatleri, istisnalar ve geçerli kural', () {
-    BalanceAccount parse(Map<String, Object?> more) =>
-        BalanceAccount.listFromResult({
-          'accounts': [
-            {'sid': 'S-1', 'name': r'EV\a', 'rules': <Object?>[], ...more},
-          ],
-        }).single;
+    BalanceAccount parse(Map<String, Object?> more) => BalanceList.fromResult({
+      'accounts': [
+        {'sid': 'S-1', 'name': r'EV\a', 'rules': <Object?>[], ...more},
+      ],
+    }).single;
     final a = parse({
       'hours': {
         'id': 4,
