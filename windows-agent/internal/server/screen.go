@@ -109,6 +109,7 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 		}
 		res, err := sc.Start(c.ctx, c, mon, q, p.HideIndicator)
 		if err != nil {
+			c.s.d.Log.Warn("ekran yayını başlamadı", "viewer", c.requesterName(), "hideIndicator", p.HideIndicator, "err", err)
 			return nil, c.screenErr(err)
 		}
 		return res, nil
