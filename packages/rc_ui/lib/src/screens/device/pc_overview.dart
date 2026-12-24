@@ -101,6 +101,7 @@ class PcOverview extends ConsumerWidget {
             DeviceSection.notifications ||
             DeviceSection.call ||
             DeviceSection.balance ||
+            DeviceSection.networkGuard ||
             DeviceSection.messages => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),
@@ -112,6 +113,9 @@ class PcOverview extends ConsumerWidget {
                 DeviceSection.balance => RcLocalizations.of(
                   context,
                 ).overviewBalance,
+                DeviceSection.networkGuard => RcLocalizations.of(
+                  context,
+                ).overviewNetworkGuard,
                 _ => RcLocalizations.of(context).overviewNotifications,
               },
               trailing: s.def.id == DeviceSection.messages

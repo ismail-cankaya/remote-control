@@ -1478,7 +1478,71 @@ class FakeBalance implements BalanceApi {
   Stream<void> get changes => changes_.stream;
 }
 
+/// Güvenlik ağı olan cihaz: durumu ve kural listesini söyler.
+class FakeNetguard implements NetguardApi {
+  final changes_ = StreamController<void>.broadcast();
+  final calls = <(String, Map<String, Object?>)>[];
+  String state = 'ready';
+  bool unlocked = false, manager = true, key = false;
+  Map<String, Object?> list = {'seq': 1, 'mode': 'list', 'sites': <Object?>[]};
+  Object? fail;
+
+  @override
+  Stream<void> get changes => changes_.stream;
+
+  Map<String, Object?> get _status => {
+    'state': state,
+    'unlocked': unlocked,
+    'auth': {'parentPassword': true, 'key': key},
+    if (state == 'ready')
+      'status': {
+        'engine': '0.3.0',
+        'platform': 'windows',
+        'features': ['sites', 'log'],
+        'hasManager': true,
+        'health': {'active': true},
+        if (manager) 'role': 'manager',
+      },
+  };
+
+  @override
+  Future<Map<String, Object?>> call(
+    String method, [
+    Map<String, Object?> params = const {},
+  ]) async {
+    calls.add((method, params));
+    if (fail case final e?) throw e;
+    switch (method) {
+      case 'netguard.nonce':
+        return {'nonce': 'n1'};
+      case 'netguard.unlock':
+        unlocked = true;
+      case 'netguard.rules.put':
+        list = (params['list']! as Map).cast();
+        return {
+          'list': list,
+          'health': {'active': true},
+        };
+      case 'netguard.rules.get':
+        return {
+          'list': list,
+          'health': {'active': true},
+        };
+      case 'netguard.managers.get':
+        return {
+          'managers': <Object?>[],
+          'paired': [
+            {'id': 'tel', 'name': 'Telefonum'},
+          ],
+        };
+    }
+    return _status;
+  }
+}
+
 class FakeAgentSession implements AgentSession {
+  @override
+  FakeNetguard netguard = FakeNetguard();
   @override
   late FakeBalance balance = FakeBalance(elevation: elevation);
   @override

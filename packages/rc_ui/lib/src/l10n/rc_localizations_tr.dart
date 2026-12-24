@@ -5726,4 +5726,24 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allBalanceNoneHint => 'Süre koymak için dokunun';
+
+  @override
+  String get sectionNetworkGuard => 'Güvenlik ağı';
+
+  @override
+  String get overviewNetworkGuard => 'Bu cihazda kapalı siteler';
+
+  @override
+  String get networkGuardLocal => 'Kuralları hangi cihazın göndereceğini seçin';
+
+  @override
+  String get networkGuardAlertOffer =>
+      'Güvenlik ağı durursa bildirim gelsin mi?';
+
+  @override
+  String get pcAlertGuard => 'Güvenlik ağı durunca';
+
+  @override
+  String get pcAlertGuardSubtitle =>
+      'Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir';
 }

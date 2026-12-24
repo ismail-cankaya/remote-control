@@ -89,5 +89,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0083](0083-earned-time.md) | Görevle kazanılan süre | Kabul | Öneri (plan onaylı) |
 | [0084](0084-multiple-computers.md) | Birden çok bilgisayar ve ortak süre | Kabul | Öneri (plan onaylı) |
 | [0085](0085-network-guard-bridge.md) | Güvenlik ağı köprüsü | Kabul | Kullanıcı |
+| [0086](0086-network-guard-screens.md) | Güvenlik ağı ekranları sabit sürümle alınır | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

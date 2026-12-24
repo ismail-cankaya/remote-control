@@ -9,6 +9,7 @@ class RcAdminGateway
         ElevationGateway,
         MessageGateway,
         BalanceGateway,
+        NetguardGateway,
         SupportGateway {
   RcAdminGateway(this._c);
   final AdminClient _c;
@@ -22,6 +23,8 @@ class RcAdminGateway
   SupportPcApi get support => _c.support;
   @override
   BalanceApi get balance => _c.balance;
+  @override
+  NetguardApi get netguard => _c.netguard;
   @override
   Future<List<ChatConversation>?> conversations() async {
     try {

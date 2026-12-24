@@ -30,6 +30,7 @@ const (
 // guardForward motora olduğu gibi iletilenlerdir; hepsi kanıt ister. true: günlüğe yazılır.
 var guardForward = map[string]bool{
 	"netguard.rules.get": false, "netguard.rules.put": true,
+	"netguard.check":   false,
 	"netguard.log.get": false, "netguard.log.clear": true,
 	"netguard.managers.get": false, "netguard.managers.set": true, "netguard.managers.remove": true,
 }
@@ -257,14 +258,22 @@ func (s *ControlServer) guardParams(msg protocol.Message) (params any, detail st
 	switch msg.Method {
 	case "netguard.managers.set": // yalnız eşleşmiş cihaz; adı isteyenden alınmaz
 		var p struct {
-			ID string `json:"id"`
+			ID   string `json:"id"`
+			Role string `json:"role"`
 		}
 		if err := decodeParams(msg.Params, &p); err != nil {
 			return nil, "", err
 		}
+		if len(p.Role) > 20 {
+			return nil, "", newErr(protocol.CodeInvalidParams, "role")
+		}
 		for _, d := range s.d.Store.List() {
 			if d.ClientID == p.ID {
-				return map[string]string{"id": d.ClientID, "name": d.Name}, d.Name, nil
+				to := map[string]string{"id": d.ClientID, "name": d.Name}
+				if p.Role != "" { // motorun bildiği görev, ör. yedek yönetici
+					to["role"], detail = p.Role, " ("+p.Role+")"
+				}
+				return to, d.Name + detail, nil
 			}
 		}
 		return nil, "", newErr(protocol.CodeInvalidParams, "cihaz eşleşmemiş")

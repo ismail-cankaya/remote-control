@@ -19,6 +19,7 @@ import '../../widgets/status_dot.dart';
 import '../balance/balance_page.dart';
 import '../error_text.dart';
 import '../messages/chat_view.dart';
+import '../network_guard.dart';
 import '../panel/android_controls_section.dart';
 import '../panel/audio_section.dart';
 import '../panel/files_tab.dart';
@@ -160,7 +161,12 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               Expanded(
                 child: KeyedSubtree(
                   key: ValueKey(section),
-                  child: strict && elevated == false && !overview
+                  // Güvenlik ağı kanıtını kendi sorar (ADR-0085).
+                  child:
+                      strict &&
+                          elevated == false &&
+                          !overview &&
+                          section != DeviceSection.networkGuard
                       ? _StrictNotice(_id)
                       : _section(context, agent, section, caps, platform),
                 ),
@@ -280,6 +286,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       ),
       DeviceSection.balance => SectionBody(
         children: [BalanceView(deviceId: _id)],
+      ),
+      DeviceSection.networkGuard => SectionBody(
+        children: [NetworkGuardSection(deviceId: _id)],
       ),
       DeviceSection.power => SectionBody(
         children: [

@@ -216,3 +216,4 @@
 | 2026-12-24 | 5.6.12 | `BalanceWeek`, `BalanceDay` |
 | 2026-12-24 | 5.6.13 | `BalanceBreaks` |
 | 2026-12-24 | 5.6.14 | `BalanceTask` |
+| 2026-12-24 | 5.7.2 | `client/netguard.dart`: `netguard.*` isteklerini olduğu gibi iletir |

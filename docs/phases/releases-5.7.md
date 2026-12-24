@@ -5,6 +5,7 @@
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 5.7.1 | Windows köprüsü, yönetici seçimi, parola, durdu bildirimi | `feature/5.7.1-network-guard-bridge` | 103 | 0085 | 👀 |
+| 5.7.2 | Güvenlik ağı sayfası: kip, site ekleme ve çıkarma, kapatılan siteler, yönetici | `feature/5.7.2-network-guard-screens` | 104 | 0086 | 👀 |
 
 ## 5.7.1 — Windows köprüsü
 
@@ -24,3 +25,19 @@ Arayüz bu sürümde yoktur; sayfa 5.7.2'de gelir.
 - [ ] Motor kuruluyken `device.capabilities` içinde `netguard: available` (sayfa 5.7.2'de)
 - [ ] Hizmet durdurulunca 90 saniye sonra yalnız yönetici telefona bildirim
 - [ ] Yerel kanalın SYSTEM denetimi gerçek Windows hizmetleri arasında
+
+## 5.7.2 — Güvenlik ağı sayfası
+
+- [x] **1.** `netguard_ui` paketi sabit commit ile, bağlantı ve parmak izi
+- [x] **2.** Cihaz bölümü, genel bakış kutusu, bilgisayarın ayarlarında yönetici seçme
+- [x] **3.** "Güvenlik ağı durunca" bildirimi ve sayfadaki önerisi
+- [x] **4.** Kılavuz, ADR-0086, test
+
+### Sonuç
+- Yeni testler (`network_guard_test`), `rc_core` ve `rc_ui` geçti; yalnız `phone_bluetooth_light.png` kaldı (5.7.1'deki neden). `desktop-app` ve `mobile-app` hatasız çözümlendi.
+- Köprü, network-guard d19887b'nin motoru ve örnekleriyle yeniden geçti. Köprü `netguard.check`'i ve `managers.set`'in `role` alanını da iletir; motorun sonraki sürümleri kullanır.
+
+### Elle denenecekler
+- [ ] Bilgisayarın başında yönetici seçme, telefonda sayfayı parolayla ve parmak iziyle açma
+- [ ] Site kapatma ve açma; "gönderildi" ile "uygulandı" arasındaki geçiş
+- [ ] Bilgisayar uygulamasında ve telefonda koyu tema, büyük yazı
