@@ -63,6 +63,11 @@ abstract class BalanceGateway {
   BalanceApi get balance;
 }
 
+/// Yalnız Windows servisi: Güvenlik ağının yöneticisini seçme (ADR-0085).
+abstract class NetguardGateway {
+  NetguardApi get netguard;
+}
+
 /// Yalnız Windows servisi: otomasyon kuralları (ADR-0055).
 abstract class AutomationGateway {
   /// null: servis desteklemiyor.

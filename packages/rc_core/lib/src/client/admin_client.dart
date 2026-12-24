@@ -5,6 +5,7 @@ import 'audit.dart';
 import 'automation_models.dart';
 import 'channel.dart';
 import 'balance.dart';
+import 'netguard.dart';
 import 'elevation.dart';
 import 'message.dart';
 import 'errors.dart';
@@ -97,6 +98,9 @@ class AdminClient {
 
   /// Dijital denge (ADR-0068).
   late final BalanceApi balance = BalanceClient(_ch.request, _ch.events);
+
+  /// Güvenlik ağı (ADR-0085); kanıt bu bağlantıyla biter.
+  late final NetguardApi netguard = NetguardClient(_ch.request, _ch.events);
 
   /// Yönetici Modu (ADR-0063); yetki bu bağlantıyla biter.
   late final ElevationClient elevation = ElevationClient(

@@ -17,6 +17,12 @@ dependencies:
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
   flutter_webrtc: ^1.8.0
+  # Güvenlik ağının ekranları; sürüm ancak bilinerek değişir (ADR-0086).
+  netguard_ui:
+    git:
+      url: https://github.com/ismail-cankaya/network-guard.git
+      ref: d19887b4d98c5b27b173644d55e78982ca6ff8f3
+      path: packages/netguard_ui
   path_provider: ^2.1.0
   intl: ^0.20.3 # flutter_localizations ile aynı kısıt
   material_ui: ^1.13.0

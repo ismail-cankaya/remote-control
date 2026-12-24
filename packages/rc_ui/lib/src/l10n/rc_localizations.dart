@@ -10020,6 +10020,42 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Süre koymak için dokunun'**
   String get allBalanceNoneHint;
+
+  /// Güvenlik ağı (5.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ağı'**
+  String get sectionNetworkGuard;
+
+  /// Güvenlik ağı (5.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda kapalı siteler'**
+  String get overviewNetworkGuard;
+
+  /// Güvenlik ağı (5.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuralları hangi cihazın göndereceğini seçin'**
+  String get networkGuardLocal;
+
+  /// Güvenlik ağı (5.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ağı durursa bildirim gelsin mi?'**
+  String get networkGuardAlertOffer;
+
+  /// Güvenlik ağı (5.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ağı durunca'**
+  String get pcAlertGuard;
+
+  /// Güvenlik ağı (5.7)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir'**
+  String get pcAlertGuardSubtitle;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

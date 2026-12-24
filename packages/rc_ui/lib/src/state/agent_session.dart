@@ -30,6 +30,9 @@ abstract class AgentSession {
   /// Dijital denge (§5.23); `balance.limit` yeteneği.
   BalanceApi get balance;
 
+  /// Güvenlik ağı (§5.24); `netguard` yeteneği.
+  NetguardApi get netguard;
+
   /// Görüşme (§5.22); yalnız `support.call` yeteneği olan cihazda.
   SupportAdminApi get support;
   Future<DateTime> shutdown({int delaySeconds = 0, bool force = false});
@@ -175,6 +178,7 @@ class RcAgentSession implements AgentSession {
       admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
       messages = MessageClient(_c.requestWithTimeout, _c.events),
       balance = BalanceClient(_c.requestWithTimeout, _c.events),
+      netguard = NetguardClient(_c.requestWithTimeout, _c.events),
       support = SupportClient(_c.requestWithTimeout, _c.events);
 
   final RcConnection _c;
@@ -193,6 +197,8 @@ class RcAgentSession implements AgentSession {
   final MessageApi messages;
   @override
   final BalanceApi balance;
+  @override
+  final NetguardApi netguard;
   @override
   final SupportAdminApi support;
   @override

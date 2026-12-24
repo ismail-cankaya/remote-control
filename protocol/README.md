@@ -857,8 +857,8 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `netguard.unlock` | `{password, account?}` ya da `{signature}` → durum | ikisi (imza yalnız dış) |
 | `netguard.lock` | `{}` | ikisi |
 | `netguard.key` | `{key}` — onay anahtarı (`balance.quickKey` ile aynı anahtar); `unlock` ister | dış |
-| `netguard.rules.get`, `netguard.rules.put`, `netguard.log.get`, `netguard.log.clear` | motorun sözleşmesindeki gibi | dış |
-| `netguard.managers.get`, `netguard.managers.set` (`{id}`), `netguard.managers.remove` (`{id}`) | `id` eşleşmiş kumanda; adını ajan yazar | ikisi |
+| `netguard.rules.get`, `netguard.rules.put`, `netguard.check`, `netguard.log.get`, `netguard.log.clear` | motorun sözleşmesindeki gibi | dış |
+| `netguard.managers.get`, `netguard.managers.set` (`{id, role?}`), `netguard.managers.remove` (`{id}`) | `id` eşleşmiş kumanda; adını ajan yazar | ikisi |
 
 `params` ve yanıtlar motora olduğu gibi iletilir; biçimleri: [`netguard/README.md`](netguard/README.md).
 

@@ -1,7 +1,6 @@
-<!-- Kopya: github.com/ismail-cankaya/network-guard edc3c1e contract/README.md. Burada değiştirilmez. -->
 # `netguard.*` sözleşmesi — sürüm 1
 
-Uzaktan kontrol (köprü) ile motor arasındaki tek bağ budur; iki depo birbirinin iç kodunu kullanmaz. Karar: [ADR-0005](https://github.com/ismail-cankaya/network-guard/blob/edc3c1e/docs/adr/0005-contract.md).
+Uzaktan kontrol (köprü) ile motor arasındaki tek bağ budur; iki depo birbirinin iç kodunu kullanmaz. Karar: [ADR-0005](../docs/adr/0005-contract.md).
 
 ## Taşıma ve zarf
 
@@ -40,7 +39,7 @@ Köprü bağlanınca `netguard.hello` yollar; yanıtta `contract`, `minContract`
 | `netguard.rules.put` | yönetici, kanıtla | `list` → aynı yanıt |
 | `netguard.log.get` | yönetici, kanıtla | → `entries:[{site,reason,count,at}]`, `keepHours` |
 | `netguard.log.clear` | yönetici, kanıtla | → `{}` |
-| `netguard.managers.get` | yönetici ya da cihazın başı, kanıtla | → `managers:[{id,name,role,since}]` |
+| `netguard.managers.get` | yönetici ya da cihazın başı, kanıtla | → `managers:[{id,name,role,since}]`, `paired:[{id,name}]` (köprünün son bildirdiği eşli cihazlar) |
 | `netguard.managers.set` | aynı | `id`, `name`: görevi bu cihaza verir, öncekinden alır |
 | `netguard.managers.remove` | aynı | `id` |
 

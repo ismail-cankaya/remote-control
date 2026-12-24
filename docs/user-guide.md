@@ -367,6 +367,21 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 
 **Saat değişirse** süre bozulmaz. Saat geri alınırsa sayaç aynı günde bekler ve **Bilgisayarın saati geri alınmış** yazar; saat doğruysa **Düzelt**'e basın. Telefonda **Bilgisayarın saati değişince** uyarısını açabilirsiniz.
 
+### Güvenlik ağı
+Seçilen siteleri bir cihazda kapatır (5.7). [Ayrı bir eklentidir](https://github.com/ismail-cankaya/network-guard) ve yalnız denetlenecek bilgisayara kurulur; kurulu değilse uygulamada görünmez. Her cihaz kendi internetini denetler, telefon kapalıyken de kurallar çalışır.
+
+1. Eklentiyi denetlenecek bilgisayara kurun ([adımlar](https://github.com/ismail-cankaya/network-guard/blob/feature/0.3-management-screens/docs/windows-setup.md)). Önce geri yükleme noktası oluşturun.
+2. O bilgisayarda **Ayarlar → Bu PC'ye erişim → Güvenlik ağı**'nı açıp **yönetici** olacak telefonu seçin. Ebeveyn parolası varsa o, yoksa bir Windows yöneticisinin parolası sorulur.
+3. Telefonda cihazın **Güvenlik ağı** bölümünü açın. Parola ya da (kaydettiyseniz) parmak izi ister.
+
+- **Serbest:** hiçbir kural uygulanmaz. **Yasaklılar kapalı:** yalnız listedeki siteler kapalı. **Siteler kapalı:** hepsi kapalı; uzaktan kontrol aynı ağda çalışmaya devam eder.
+- Bir site, alt adresleriyle birlikte kapanır. Hazır siteler (YouTube, TikTok …) kendi içerik adreslerini de kapsar.
+- **Bekliyor** değişikliğin cihaza gitmediğini, **Gönderildi** kaydedildiğini, **Uygulandı** kuralın çalıştığını söyler.
+- Yeni kapatılan site, açık bir sekmede bir süre daha çalışabilir.
+- **Kapatılan siteler** son 24 saatte kapatılanları gösterir; açılan siteler hiçbir yere kaydedilmez.
+- Kuralları yalnız yönetici görür ve değiştirir. Görevi **Yönetici** satırından başka bir eşli cihaza verebilir. Telefon kaybolursa bilgisayarın başında parolayla yenisi seçilir.
+- Eklenti durursa internet açık kalır. Haber almak için **Güvenlik ağı durunca** bildirimini açın.
+
 ### Denetim günlüğü
 Yönetici Modu isteyen her işlemi ve parola denemelerini gösterir: ne zaman, hangi cihaz, hangi işlem, sonuç (3.1.0). Parola, mesaj metni ve pencere başlığı yazılmaz.
 

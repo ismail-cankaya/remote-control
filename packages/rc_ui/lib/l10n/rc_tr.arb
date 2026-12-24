@@ -3872,5 +3872,17 @@
   "allBalanceNone": "Sınırı olan hesap yok",
   "@allBalanceNone": {"description": "Birden çok bilgisayar (5.6.15)"},
   "allBalanceNoneHint": "Süre koymak için dokunun",
-  "@allBalanceNoneHint": {"description": "Birden çok bilgisayar (5.6.15)"}
+  "@allBalanceNoneHint": {"description": "Birden çok bilgisayar (5.6.15)"},
+  "sectionNetworkGuard": "Güvenlik ağı",
+  "@sectionNetworkGuard": {"description": "Güvenlik ağı (5.7)"},
+  "overviewNetworkGuard": "Bu cihazda kapalı siteler",
+  "@overviewNetworkGuard": {"description": "Güvenlik ağı (5.7)"},
+  "networkGuardLocal": "Kuralları hangi cihazın göndereceğini seçin",
+  "@networkGuardLocal": {"description": "Güvenlik ağı (5.7)"},
+  "networkGuardAlertOffer": "Güvenlik ağı durursa bildirim gelsin mi?",
+  "@networkGuardAlertOffer": {"description": "Güvenlik ağı (5.7)"},
+  "pcAlertGuard": "Güvenlik ağı durunca",
+  "@pcAlertGuard": {"description": "Güvenlik ağı (5.7)"},
+  "pcAlertGuardSubtitle": "Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir",
+  "@pcAlertGuardSubtitle": {"description": "Güvenlik ağı (5.7)"}
 }

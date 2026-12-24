@@ -7,6 +7,7 @@ import '../../state/balance.dart';
 import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
+import '../network_guard.dart';
 import '../balance/balance_page.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
@@ -37,6 +38,7 @@ class AccessSettings extends ConsumerWidget {
           else if (gateway.hasValue) ...[
             const AdminModeGroup(deviceId: null),
             const _Balance(),
+            const _NetworkGuard(),
             const PairedControllers(),
             const AutomationSettings(),
             const _AgentPermissions(),
@@ -45,6 +47,29 @@ class AccessSettings extends ConsumerWidget {
           const PadDriverSettings(),
         ],
       ),
+    );
+  }
+}
+
+/// Güvenlik ağının yöneticisi; motor kurulu değilse boş.
+class _NetworkGuard extends ConsumerWidget {
+  const _NetworkGuard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(localGuardProvider).value != true) {
+      return const SizedBox.shrink();
+    }
+    final l10n = RcLocalizations.of(context);
+    return SettingsGroup(
+      children: [
+        NavRow(
+          icon: Icons.shield_outlined,
+          title: l10n.sectionNetworkGuard,
+          subtitle: l10n.networkGuardLocal,
+          onTap: () => openLocalNetworkGuard(context),
+        ),
+      ],
     );
   }
 }

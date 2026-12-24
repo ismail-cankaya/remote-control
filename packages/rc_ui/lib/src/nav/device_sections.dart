@@ -21,6 +21,7 @@ enum DeviceSection {
   keys,
   audio,
   balance,
+  networkGuard,
   power,
 }
 
@@ -172,6 +173,12 @@ final deviceSections = <SectionDef>[
     label: (l) => l.sectionBalance,
     caps: const [Cap.balanceLimit],
     platforms: const {'windows'},
+  ),
+  SectionDef(
+    id: DeviceSection.networkGuard,
+    icon: Icons.shield_outlined,
+    label: (l) => l.sectionNetworkGuard,
+    caps: const [Cap.netguard],
   ),
   SectionDef(
     id: DeviceSection.power,

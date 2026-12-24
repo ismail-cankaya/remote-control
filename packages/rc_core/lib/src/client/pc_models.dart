@@ -47,6 +47,7 @@ abstract final class Cap {
   static const supportVideo = 'support.video'; // görüşmede kamera (4.1)
   static const supportAdd =
       'support.add'; // görüşme sırasında ortam ekleme (4.2)
+  static const netguard = 'netguard'; // Güvenlik ağı (5.7)
   static const balanceLimit = 'balance.limit'; // dijital denge (5.0)
   static const balanceApp = 'balance.app'; // uygulama sınırı (5.1)
   static const balanceExtra = 'balance.extra'; // ek süre isteği (5.3)
