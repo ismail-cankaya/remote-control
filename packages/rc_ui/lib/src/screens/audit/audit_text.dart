@@ -65,6 +65,8 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'balance.childOnly' => l10n.auditBalanceChildOnly,
   'balance.childOn' => l10n.auditBalanceChildOn,
   'balance.childOff' => l10n.auditBalanceChildOff,
+  'balance.off' => l10n.auditBalanceOff,
+  'balance.newAccount' => l10n.auditBalanceNewAccount,
   'balance.shadeClosed' => l10n.auditBalanceShadeClosed,
   _ => action,
 };

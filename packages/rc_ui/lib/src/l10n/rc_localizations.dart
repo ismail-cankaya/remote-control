@@ -8994,6 +8994,150 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Göster'**
   String get balancePrivateShow;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Koruma'**
+  String get protectTitle;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} açık kapı var'**
+  String protectCount(int count);
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı çocuğun bilgisayarı bozmadan aşamayacağı kadar sağlamdır, kırılmaz değildir. Aşağıdaki adımları siz uygularsınız; uygulama Windows ayarlarını değiştirmez.'**
+  String get protectHint;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık kapılar'**
+  String get protectDoors;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinen açık kapı yok'**
+  String get protectNoDoors;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesaplar ve Windows izin ayarı denetlendi'**
+  String get protectNoDoorsHint;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'{account} hesabı Windows yöneticisi'**
+  String protectDoorAdmin(String account);
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesabı kullanan çocuk hizmeti durdurabilir. Hesabı standart yapın'**
+  String get protectDoorAdminHint;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows izni şifre sormuyor'**
+  String get protectDoorUac;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici penceresinde \"Evet\" demek yetiyor. Aşağıdaki adımla şifre sordurabilirsiniz'**
+  String get protectDoorUacHint;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'{account} hesabında sınır yok'**
+  String protectDoorUnlimited(String account);
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk bu hesabı açabiliyorsa sınır uygulanmaz. Sınır koyun ya da hesabın parolasını paylaşmayın'**
+  String get protectDoorUnlimitedHint;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha sağlam yapmak için'**
+  String get protectSteps;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuğa ayrı standart hesap (en sağlamı)'**
+  String get protectAccount;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'1. Windows Ayarlar → Hesaplar → Diğer kullanıcılar → Hesap ekle.\n2. Hesap türü \"Standart kullanıcı\" kalsın.\n3. Kendi hesabınızda güçlü bir parola olsun; çocukla paylaşmayın.\n4. Bu sayfaya dönüp yeni hesaba sınır koyun ya da çocuğun profilini seçin.'**
+  String get protectAccountSteps;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Windows izni şifre sorsun'**
+  String get protectUac;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ortak hesapta önemlidir. Hesabınızın parolası yoksa önce parola koyun; yoksa bu adım işe yaramaz.\n1. Başlat\'a \"cmd\" yazın, \"Yönetici olarak çalıştır\"ı seçin.\n2. Şu satırı yapıştırın:\nreg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /v ConsentPromptBehaviorAdmin /t REG_DWORD /d 1 /f\nGeri almak için sondaki 1 yerine 5 yazın.'**
+  String get protectUacSteps;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuğun telefonunu eşleştirmeyin'**
+  String get protectPhone;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş telefon bu bilgisayarın herkesin kullanımını görür ve uzaktan yönetir. Çocuğun telefonu eşleşmişse Ayarlar → Cihazlar\'dan kaldırın. Kendi telefonunuzda ekran kilidi olsun.'**
+  String get protectPhoneSteps;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenli Mod ve başka sistemle açma'**
+  String get protectSafe;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenli Mod\'da ya da USB\'den açılan başka bir sistemde sınır büyük olasılıkla çalışmaz; denenmedi ve bildirimi de gelmez. Çocuk buraya Windows\'un kurtarma menüsünden ulaşabilir.\n1. Windows Ayarlar → Gizlilik ve güvenlik → Cihaz şifrelemesi (ya da BitLocker) açık olsun ve kurtarma anahtarını kendinize saklayın.\n2. Bilgisayarın BIOS/UEFI ayarına parola koymak USB\'den açmayı zorlaştırır. Parolayı unutmayın; kurtarması zordur.'**
+  String get protectSafeSteps;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hizmet 3 dakikadan uzun kapalı kalırsa ya da yeni bir Windows hesabı açılırsa telefonunuza bildirim gelir. Bilgisayarın kapalı ya da uykuda olduğu süre sayılmaz.'**
+  String get protectAlerts;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı hizmeti kapalıydı'**
+  String get auditBalanceOff;
+
+  /// Koruma rehberi (5.6.6)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırsız yeni hesap'**
+  String get auditBalanceNewAccount;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

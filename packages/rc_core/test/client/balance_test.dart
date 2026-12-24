@@ -181,6 +181,18 @@ void main() {
         {'sid': 'S-1', 'name': 'baba', 'admin': true, 'profile': 'child:1'},
       ],
     });
+    expect(list.doors, isNull);
+    final doors = BalanceList.fromResult({
+      'accounts': const <Object?>[],
+      'doors': [
+        {'kind': 'uac'},
+        {'kind': 'admin', 'account': 'ev'},
+      ],
+    }).doors!;
+    expect(doors.map((d) => '${d.kind}:${d.account}'), [
+      'uac:null',
+      'admin:ev',
+    ]);
     expect(list.kids!.single.age, '5-7');
     expect(list.last.hasProfile, isTrue);
     expect(list.last.canAdmin, isFalse, reason: 'çocuğun sınırları geçer');

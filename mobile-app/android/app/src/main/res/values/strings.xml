@@ -44,6 +44,8 @@
     <string name="alert_ask_app">%1$s, %2$s için ek süre istiyor</string>
     <string name="alert_clock_back">Süre sınırı olan bilgisayarın saati geri alındı</string>
     <string name="alert_parent_reset">Ebeveyn parolası sıfırlandı</string>
+    <string name="alert_parent_off">Süre sınırı %1$d dakika çalışmadı: Uzaktan Kontrol hizmeti kapalıydı</string>
+    <string name="alert_parent_account">Yeni Windows hesabı: %1$s. Süre sınırı yok</string>
     <string name="alert_parent_closed">%1$s hesabında karartma ekranı kapatıldı</string>
     <string name="alert_rule">Otomasyon çalıştı: %1$s</string>
     <string name="alert_rule_failed">Otomasyon yapılamadı: %1$s</string>

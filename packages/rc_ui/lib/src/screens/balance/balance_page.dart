@@ -24,6 +24,7 @@ import 'day_limits.dart';
 import 'holidays.dart';
 import 'kids.dart';
 import 'parent_password.dart';
+import 'protection.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
 Future<void> openLocalBalance(BuildContext context) => Navigator.of(context)
@@ -131,6 +132,24 @@ class BalanceView extends ConsumerWidget {
             ],
           ),
         if (accounts.kids != null) KidAddGroup(deviceId: deviceId),
+        if (accounts.doors case final doors?
+            when accounts.any((a) => a.limited))
+          SettingsGroup(
+            children: [
+              NavRow(
+                icon: Icons.shield_outlined,
+                title: l10n.protectTitle,
+                subtitle: doors.isEmpty
+                    ? l10n.protectNoDoors
+                    : l10n.protectCount(doors.length),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProtectionPage(doors: doors),
+                  ),
+                ),
+              ),
+            ],
+          ),
         if (accounts.holidays case final list?
             when accounts.any((a) => a.limited))
           HolidayGroup(deviceId: deviceId, holidays: list),

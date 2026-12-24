@@ -5130,4 +5130,91 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get balancePrivateShow => 'Göster';
+
+  @override
+  String get protectTitle => 'Koruma';
+
+  @override
+  String protectCount(int count) {
+    return '$count açık kapı var';
+  }
+
+  @override
+  String get protectHint =>
+      'Süre sınırı çocuğun bilgisayarı bozmadan aşamayacağı kadar sağlamdır, kırılmaz değildir. Aşağıdaki adımları siz uygularsınız; uygulama Windows ayarlarını değiştirmez.';
+
+  @override
+  String get protectDoors => 'Açık kapılar';
+
+  @override
+  String get protectNoDoors => 'Bilinen açık kapı yok';
+
+  @override
+  String get protectNoDoorsHint => 'Hesaplar ve Windows izin ayarı denetlendi';
+
+  @override
+  String protectDoorAdmin(String account) {
+    return '$account hesabı Windows yöneticisi';
+  }
+
+  @override
+  String get protectDoorAdminHint =>
+      'Bu hesabı kullanan çocuk hizmeti durdurabilir. Hesabı standart yapın';
+
+  @override
+  String get protectDoorUac => 'Windows izni şifre sormuyor';
+
+  @override
+  String get protectDoorUacHint =>
+      'Yönetici penceresinde \"Evet\" demek yetiyor. Aşağıdaki adımla şifre sordurabilirsiniz';
+
+  @override
+  String protectDoorUnlimited(String account) {
+    return '$account hesabında sınır yok';
+  }
+
+  @override
+  String get protectDoorUnlimitedHint =>
+      'Çocuk bu hesabı açabiliyorsa sınır uygulanmaz. Sınır koyun ya da hesabın parolasını paylaşmayın';
+
+  @override
+  String get protectSteps => 'Daha sağlam yapmak için';
+
+  @override
+  String get protectAccount => 'Çocuğa ayrı standart hesap (en sağlamı)';
+
+  @override
+  String get protectAccountSteps =>
+      '1. Windows Ayarlar → Hesaplar → Diğer kullanıcılar → Hesap ekle.\n2. Hesap türü \"Standart kullanıcı\" kalsın.\n3. Kendi hesabınızda güçlü bir parola olsun; çocukla paylaşmayın.\n4. Bu sayfaya dönüp yeni hesaba sınır koyun ya da çocuğun profilini seçin.';
+
+  @override
+  String get protectUac => 'Windows izni şifre sorsun';
+
+  @override
+  String get protectUacSteps =>
+      'Ortak hesapta önemlidir. Hesabınızın parolası yoksa önce parola koyun; yoksa bu adım işe yaramaz.\n1. Başlat\'a \"cmd\" yazın, \"Yönetici olarak çalıştır\"ı seçin.\n2. Şu satırı yapıştırın:\nreg add HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System /v ConsentPromptBehaviorAdmin /t REG_DWORD /d 1 /f\nGeri almak için sondaki 1 yerine 5 yazın.';
+
+  @override
+  String get protectPhone => 'Çocuğun telefonunu eşleştirmeyin';
+
+  @override
+  String get protectPhoneSteps =>
+      'Eşleşmiş telefon bu bilgisayarın herkesin kullanımını görür ve uzaktan yönetir. Çocuğun telefonu eşleşmişse Ayarlar → Cihazlar\'dan kaldırın. Kendi telefonunuzda ekran kilidi olsun.';
+
+  @override
+  String get protectSafe => 'Güvenli Mod ve başka sistemle açma';
+
+  @override
+  String get protectSafeSteps =>
+      'Güvenli Mod\'da ya da USB\'den açılan başka bir sistemde sınır büyük olasılıkla çalışmaz; denenmedi ve bildirimi de gelmez. Çocuk buraya Windows\'un kurtarma menüsünden ulaşabilir.\n1. Windows Ayarlar → Gizlilik ve güvenlik → Cihaz şifrelemesi (ya da BitLocker) açık olsun ve kurtarma anahtarını kendinize saklayın.\n2. Bilgisayarın BIOS/UEFI ayarına parola koymak USB\'den açmayı zorlaştırır. Parolayı unutmayın; kurtarması zordur.';
+
+  @override
+  String get protectAlerts =>
+      'Hizmet 3 dakikadan uzun kapalı kalırsa ya da yeni bir Windows hesabı açılırsa telefonunuza bildirim gelir. Bilgisayarın kapalı ya da uykuda olduğu süre sayılmaz.';
+
+  @override
+  String get auditBalanceOff => 'Süre sınırı hizmeti kapalıydı';
+
+  @override
+  String get auditBalanceNewAccount => 'Sınırsız yeni hesap';
 }

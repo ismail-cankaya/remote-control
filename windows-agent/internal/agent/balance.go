@@ -27,7 +27,7 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager
 	return balance.Open(balance.Options{
 		DB: d, Log: log,
 		Sessions: balance.Sessions, Accounts: balance.Accounts, Disconnect: balance.Disconnect,
-		Zone: balance.Zone, Offset: balance.Offset, Uptime: balance.Uptime, Awake: balance.Awake,
+		Zone: balance.Zone, Offset: balance.Offset, AsksPassword: balance.AsksPassword, Uptime: balance.Uptime, Awake: balance.Awake,
 		Activity: func(ctx context.Context, session uint32) (balance.Activity, bool) {
 			raw, err := call(ctx, session, "balance.activity", nil)
 			var r struct {

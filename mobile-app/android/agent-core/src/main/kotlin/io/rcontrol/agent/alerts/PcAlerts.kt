@@ -58,6 +58,7 @@ data class PcAlert(
     val forward: Boolean = false,
     /** parent: ebeveyn parolası sıfırlandı (reset) ya da [account] hesabında karartma kapatıldı (closed; ADR-0070). */
     val what: String = "",
+    val minutes: Int = 0,
     /** Okunmamış en yeni mesaj, okunmamış sayısı ve metnin başı (sıkı modda boş; ADR-0066). */
     val messageId: Long = 0,
     val count: Int = 0,

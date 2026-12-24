@@ -69,8 +69,9 @@ type Alert struct {
 	// Forward: saat ileri alındı (KindClock).
 	Forward bool `json:"forward,omitempty"`
 
-	// What, KindParent'ta ne olduğudur: "reset" ya da "closed".
-	What string `json:"what,omitempty"`
+	// What, KindParent'ta ne olduğudur: "reset", "closed", "off" (Minutes) ya da "account".
+	What    string `json:"what,omitempty"`
+	Minutes int    `json:"minutes,omitempty"`
 
 	// Action çalışan otomasyonun eylemi, Failed yapılamadığıdır.
 	Action string `json:"action,omitempty"`
@@ -206,11 +207,12 @@ func (h *Hub) ClockChanged(forward bool) {
 }
 
 // ParentAlert ebeveynin bilmesi gereken olayı bildirir: "reset" parola sıfırlandı, "closed" account
-// hesabında karartma ekranı kapatıldı.
-func (h *Hub) ParentAlert(what, account string) {
+// hesabında karartma ekranı kapatıldı, "off" servis minutes dakika kapalı kaldı, "account" sınırı
+// olmayan yeni hesap (ADR-0075).
+func (h *Hub) ParentAlert(what, account string, minutes int) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.add(Alert{Kind: KindParent, What: what, Account: account})
+	h.add(Alert{Kind: KindParent, What: what, Account: account, Minutes: minutes})
 }
 
 // SetAsk bekleyen ek süre isteğini bildirir; kapalı telefon açılınca da görür.

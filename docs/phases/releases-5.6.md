@@ -18,7 +18,7 @@
 | 5.6.3 | Her güne ayrı süre, okul gecesi, hafta sonu, tatil | `feature/5.6.3-per-day-limits` | 89 | 0072 | 👀 |
 | 5.6.4 | Çocuk profilleri, yaşa göre hazır ayarlar | `feature/5.6.4-child-profiles` | 90 | 0073 | 👀 |
 | 5.6.5 | Çocuk ekranı, "Ne görülüyor?" | `feature/5.6.5-child-screen` | 91 | 0074 | 👀 |
-| 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | ⏳ |
+| 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | 👀 |
 | 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | ⏳ |
 | 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | ⏳ |
 | 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | ⏳ |
@@ -127,6 +127,23 @@ Gizleme serviste, sayfa uygulamada testlidir; tepsi menüsü Wine'da denendi. `f
 - [ ] **Göster**'e bas, Yönetici Modu'nu aç: öteki hesaplar gelsin, süre dolunca yine gizlensin
 - [ ] Tepsi menüsünde kalan süreye bas: **Sürem ve kurallarım** açılsın
 - [ ] Çocukla sayfayı okuyun; anlaşılmayan cümle varsa not et
+
+## 5.6.6 — Koruma rehberi
+
+- [x] **1.** Hizmetin kapalı kaldığı süre: günlük ve telefon bildirimi
+- [x] **2.** Sınırsız yeni hesap bildirimi, açık kapı listesi
+- [x] **3.** **Koruma** sayfası ve adımlar
+- [x] **4.** Protokol, ADR-0075, kılavuz, sürüm, test
+
+### Sonuç
+Uyku, yeniden başlatma, kapalı bilgisayar ve güncelleme ayrımı testlidir. Güvenli Mod denenemedi.
+
+### Elle denenecekler
+- [ ] Hizmeti 5 dakika durdur, başlat: telefona dakikasıyla bildirim gelsin
+- [ ] Bilgisayarı gece kapat ya da uyut: bildirim gelmesin
+- [ ] Yeni bir Windows hesabı aç: bildirim gelsin, **Koruma**'da görünsün; sonra sil
+- [ ] **Koruma**'daki adımla Windows iznini şifre soracak yap; **Koruma** uyarısı kalksın
+- [ ] Güvenli Mod'da aç: sınır çalışıyor mu, not et
 
 ## Bulut ortamı
 
