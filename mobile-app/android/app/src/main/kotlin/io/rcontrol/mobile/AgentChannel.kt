@@ -20,6 +20,7 @@ import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.mobile.agent.AgentPrefs
 import io.rcontrol.mobile.agent.BinderGuardEngine
+import io.rcontrol.mobile.agent.GuardInstaller
 import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.ProjectionHolder
 import io.rcontrol.mobile.agent.AgentService
@@ -52,6 +53,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * - `agent.notificationSettings` → `{enabled, actions, calls, access}`, `agent.setNotificationSharing {enabled}`,
  *   `agent.setCallSharing {enabled}` (gelen aramalar),
  *   `agent.notificationApps` → `[{package, label, muted}]`, `agent.setNotificationMuted {package, muted}`.
+ * - `guard.setup` → `{wanted, installed?, running, percent?}`, `guard.install` → sonuç adı (ADR-0088).
  * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
  * `netguard.changed`, `agent.statusChanged`, `agent.permissionsChanged`.
@@ -62,6 +64,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
     private val main = Handler(Looper.getMainLooper())
     private var sink: EventChannel.EventSink? = null
     private var adminEvents: Job? = null
+    private val guardInstaller = GuardInstaller(activity)
     private val onPermissions: () -> Unit = { main.post { emit("agent.permissionsChanged") } }
 
     fun register(messenger: BinaryMessenger) {
@@ -192,6 +195,16 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 PhoneCalls.hub(ctx).refresh() // kapatılan uygulamanın çalan araması da biter
                 result.success(null)
             }
+            "guard.setup" -> {
+                val s = guardInstaller.state()
+                result.success(buildJsonObject {
+                    put("wanted", JsonPrimitive(GuardInstaller.VERSION))
+                    s.installed?.let { put("installed", JsonPrimitive(it)) }
+                    put("running", JsonPrimitive(s.running))
+                    s.percent?.let { put("percent", JsonPrimitive(it)) }
+                }.toString())
+            }
+            "guard.install" -> scope.launch { result.success(guardInstaller.install()) }
             "network.metered" ->
                 result.success(ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
             "agent.permissions" -> result.success(permissionsJson(PermissionWatcher.read(ctx)))

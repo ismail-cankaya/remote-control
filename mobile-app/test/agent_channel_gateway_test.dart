@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_mobile/agent_channel_gateway.dart';
+import 'package:rc_ui/rc_ui.dart' show GuardSetupResult;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -92,6 +93,17 @@ void main() {
     await gw.openNetguardSetup();
     expect(calls.last.method, 'agent.openPermission');
     expect(calls.last.arguments, {'name': 'netguard'});
+  });
+
+  test('motorun kurulumu ve sonucu', () async {
+    var setup = '{"wanted":"0.8.0","running":true,"percent":30}';
+    handle((c) async => c.method == 'guard.setup' ? setup : 'untrusted');
+    final i = ChannelGuardInstaller(methods);
+    final s = await i.state();
+    expect((s?.installed, s?.running, s?.percent), (null, true, 30));
+    setup = '{"wanted":"0.8.0","installed":"0.7.0","running":false}';
+    expect((await i.state())?.outdated, isTrue);
+    expect(await i.install(), GuardSetupResult.untrusted);
   });
 
   test('revoke calls admin.devices.revoke', () async {

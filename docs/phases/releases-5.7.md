@@ -7,6 +7,7 @@
 | 5.7.1 | Windows köprüsü, yönetici seçimi, parola, durdu bildirimi | `feature/5.7.1-network-guard-bridge` | 103 | 0085 | 👀 |
 | 5.7.2 | Güvenlik ağı sayfası: kip, site ekleme ve çıkarma, kapatılan siteler, yönetici | `feature/5.7.2-network-guard-screens` | 104 | 0086 | 👀 |
 | 5.7.3 | Android köprüsü, telefonda ebeveyn parolası, saatler, süreli izin, profil, ortak kurallar | `feature/5.7.3-android-guard-bridge` | 105 | 0087 | 👀 |
+| 5.7.4 | Uygulamadan kurma ve güncelleme, dosya doğrulama | `feature/5.7.4-network-guard-install` | 106 | 0088 | 👀 |
 
 ## 5.7.1 — Windows köprüsü
 
@@ -64,3 +65,20 @@ Motorun kendi listesi: [network-guard](https://github.com/ismail-cankaya/network
 - [ ] Başka bir VPN açınca ve motor kaldırılınca yönetici telefona bildirim
 - [ ] Çevrimdışı cihaza değişiklik: "Bekliyor", cihaz gelince gönderiliyor
 - [ ] Bir kuralın hem bilgisayara hem telefona gitmesi
+
+## 5.7.4 — Uygulamadan kurma
+
+- [x] **1.** `rc-service install-network-guard` ve `network-guard-status`; SHA-256 denetimi
+- [x] **2.** Android'de indirme, imza denetimi, Android'in kurma onayı
+- [x] **3.** Ayarlarda kurma ve güncelleme kartı
+- [x] **4.** Kılavuz, ADR-0088, test
+
+### Sonuç
+- İndirme ve doğrulama Go testlerinde sahte sunucu ve sahte Windows ile geçti. Android tarafı derlendi, kurma akışı denenmedi.
+- `rc_ui`, `mobile-app` ve `windows-agent` testleri geçti; kalan, 5.7.1'de de kalan `phone_bluetooth_light.png`.
+- `desktop-app/windows/runner` değişikliği bulutta derlenemez; ilk Windows derlemesinde görülecek.
+
+### Elle denenecekler
+- [ ] Windows sürümünün derlenmesi
+- [ ] Motor yayımlandıktan sonra bilgisayarda ve telefonda **Kur**; onayı reddetme; internet yokken
+- [ ] Eski motor kuruluyken **Güncelle**; kurallar kalıyor

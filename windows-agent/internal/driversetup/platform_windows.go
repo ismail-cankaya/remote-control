@@ -16,14 +16,30 @@ import (
 // usbip-win2'nin Inno Setup kimliği (userspace/innosetup/setup.iss AppGUID).
 const usbipUninstallKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{199505b0-b93d-4521-a8c7-897818e0205a}_is1`
 
+// Motorun kendi yazdığı kaldırma kaydı (network-guard internal/win).
+const guardUninstallKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NetworkGuard`
+
 const mutexName = `Global\RemoteControlGamepadDriverSetup`
 
-// Windows, gerçek [Platform].
-type Windows struct{}
+const guardMutexName = `Global\RemoteControlNetworkGuardSetup`
 
-func (Windows) Lock() (func(), bool) {
-	name, _ := windows.UTF16PtrFromString(mutexName)
-	h, err := windows.CreateMutex(nil, false, name)
+// Windows, gerçek [Platform]. Mutex boşsa oyun kolu kurulumunun kilidi.
+type Windows struct{ Mutex string }
+
+// GuardWindows Güvenlik ağı kurulumunun kendi kilidini kullanır.
+var GuardWindows = Windows{Mutex: guardMutexName}
+
+func (w Windows) mutex() *uint16 {
+	name := w.Mutex
+	if name == "" {
+		name = mutexName
+	}
+	p, _ := windows.UTF16PtrFromString(name)
+	return p
+}
+
+func (w Windows) Lock() (func(), bool) {
+	h, err := windows.CreateMutex(nil, false, w.mutex())
 	if err != nil { // ERROR_ALREADY_EXISTS dahil
 		if h != 0 {
 			windows.CloseHandle(h)
@@ -34,9 +50,8 @@ func (Windows) Lock() (func(), bool) {
 }
 
 // Running, şu an bir kurulum sürüyor mu. Yönetici olmayan da sorabilir.
-func Running() bool {
-	name, _ := windows.UTF16PtrFromString(mutexName)
-	h, err := windows.OpenMutex(windows.SYNCHRONIZE, false, name)
+func (w Windows) Running() bool {
+	h, err := windows.OpenMutex(windows.SYNCHRONIZE, false, w.mutex())
 	if err == nil {
 		windows.CloseHandle(h)
 		return true
@@ -47,8 +62,13 @@ func Running() bool {
 // BootTime, Windows'un son yeniden başlatılmasıdır (hızlı başlatmayla kapatıp açmak sayılmaz).
 func BootTime() time.Time { return time.Now().Add(-windows.DurationSinceBoot()) }
 
-func (Windows) UsbipVersion() string {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, usbipUninstallKey, registry.QUERY_VALUE)
+func (Windows) UsbipVersion() string { return uninstallVersion(usbipUninstallKey) }
+
+// GuardVersion kurulu Güvenlik ağı motorunun sürümüdür; kurulu değilse boş.
+func GuardVersion() string { return uninstallVersion(guardUninstallKey) }
+
+func uninstallVersion(key string) string {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, key, registry.QUERY_VALUE)
 	if err != nil {
 		return ""
 	}

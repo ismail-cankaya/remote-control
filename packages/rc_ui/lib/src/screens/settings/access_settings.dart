@@ -7,6 +7,7 @@ import '../../state/balance.dart';
 import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/settings_group.dart';
+import '../../state/guard_installer.dart';
 import '../network_guard.dart';
 import '../balance/balance_page.dart';
 import '../this_device/admin_gateway.dart';
@@ -51,23 +52,32 @@ class AccessSettings extends ConsumerWidget {
   }
 }
 
-/// Güvenlik ağının yöneticisi; motor kurulu değilse boş.
+/// Güvenlik ağının yöneticisi ve kurulumu; motor yoksa ve uygulamadan kurulamıyorsa boş.
 class _NetworkGuard extends ConsumerWidget {
   const _NetworkGuard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(localGuardProvider).value != true) {
-      return const SizedBox.shrink();
-    }
+    final installed = ref.watch(localGuardProvider).value ?? false;
+    final setup = ref.watch(guardSetupProvider).value;
+    if (!installed && setup == null) return const SizedBox.shrink();
     final l10n = RcLocalizations.of(context);
     return SettingsGroup(
       children: [
         NavRow(
           icon: Icons.shield_outlined,
           title: l10n.sectionNetworkGuard,
-          subtitle: l10n.networkGuardLocal,
-          onTap: () => openLocalNetworkGuard(context),
+          subtitle: setup?.outdated ?? false
+              ? l10n.networkGuardUpdate
+              : installed || setup?.installed != null
+              ? l10n.networkGuardLocal
+              : l10n.networkGuardInstall,
+          onTap: () async {
+            await openLocalNetworkGuard(context);
+            if (!context.mounted) return;
+            ref.invalidate(localGuardProvider);
+            ref.invalidate(guardSetupProvider);
+          },
         ),
       ],
     );

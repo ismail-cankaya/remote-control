@@ -1,6 +1,7 @@
 // Package driversetup, oyun kolunun ihtiyaç duyduğu iki programı (usbip-win2 sürücüsü ve VIIPER
 // sunucusu) resmî sürüm adreslerinden indirir, denetler ve kurar (ADR-0044). Yalnız bu PC'de,
 // yönetici haklarıyla çalışan `rc-service install-gamepad-driver` çağırır; ağdan başlatılamaz.
+// Güvenlik ağı motorunu da aynı yolla kurar (guard.go, ADR-0088).
 package driversetup
 
 import (

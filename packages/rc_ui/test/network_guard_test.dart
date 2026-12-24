@@ -25,6 +25,19 @@ class _Alerts implements PcAlerts {
   dynamic noSuchMethod(Invocation i) => null;
 }
 
+class _Installer implements GuardInstaller {
+  GuardSetup now = const GuardSetup(wanted: '0.8.0', windows: true);
+  late GuardAdmin admin;
+  @override
+  Future<GuardSetup?> state() async => now;
+  @override
+  Future<GuardSetupResult> install() async {
+    now = const GuardSetup(wanted: '0.8.0', installed: '0.8.0', windows: true);
+    admin.netguard.state = 'ready';
+    return GuardSetupResult.done;
+  }
+}
+
 /// Güvenlik ağı sayfasının uygulamayla bağı; ekranların kendi testleri network-guard'dadır.
 void main() {
   final a = agent('pc-1');
@@ -255,5 +268,30 @@ void main() {
     );
     await settle(t);
     expect(find.text('Güvenlik ağı'), findsNothing);
+  });
+
+  testWidgets('motor ayarlardan kurulur', (t) async {
+    tall(t);
+    final admin = GuardAdmin()..netguard.state = 'absent';
+    await t.pumpWidget(
+      app(
+        const Scaffold(body: SingleChildScrollView(child: AccessSettings())),
+        admin: admin,
+        guardInstaller: _Installer()..admin = admin,
+      ),
+    );
+    await settle(t);
+    expect(find.textContaining('Kurulu değil'), findsOneWidget);
+    await t.tap(find.text('Güvenlik ağı'));
+    await settle(t);
+    await t.tap(find.text('Kur'));
+    await settle(t);
+    await t.tap(find.text('Kur').last);
+    await settle(t);
+    expect(find.text('Güvenlik ağı kurulu'), findsOneWidget);
+    await t.tap(find.byType(BackButton));
+    await settle(t);
+    expect(find.textContaining('Kurulu değil'), findsNothing);
+    expect(find.textContaining('Kuralları hangi cihazın'), findsOneWidget);
   });
 }

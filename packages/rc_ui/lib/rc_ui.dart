@@ -133,6 +133,11 @@ export 'src/state/reconnect.dart';
 export 'src/state/transfers.dart';
 export 'src/state/now_playing.dart';
 export 'src/state/pc_audio.dart';
+
+export 'package:netguard_ui/netguard_ui.dart'
+    show GuardInstaller, GuardSetup, GuardSetupResult;
+
+export 'src/state/guard_installer.dart';
 export 'src/state/guard_store.dart';
 export 'src/state/pc_alerts.dart';
 export 'src/state/photo_backup.dart';

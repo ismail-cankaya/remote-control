@@ -295,3 +295,5 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.6.14 | `balance/tasks.dart` |
 | 2026-12-24 | 5.6.15 | `balance/all_computers.dart`: bütün bilgisayarların özeti |
 | 2026-12-24 | 5.7.2 | `screens/network_guard.dart`: Güvenlik ağı sayfası; `netguard_ui` paketine bağlantı, parmak izi ve bildirim (ADR-0086) |
+| 2026-12-24 | 5.7.3 | `state/guard_store.dart`: bekleyen değişikliklerin şifreli deposu; `network_guard.dart` ortak kurallar ve telefonun başındaki sayfa (ADR-0087) |
+| 2026-12-24 | 5.7.4 | `state/guard_installer.dart`: motoru kuran taraf; ayarlardaki satır kurulu değilken de görünür (ADR-0088) |

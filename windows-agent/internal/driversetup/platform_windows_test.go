@@ -9,18 +9,18 @@ import (
 )
 
 func TestKilitVeÇalışmaDurumu(t *testing.T) {
-	if Running() {
+	if (Windows{}).Running() {
 		t.Fatal("kurulum yokken çalışıyor görünüyor")
 	}
 	release, ok := Windows{}.Lock()
-	if !ok || !Running() {
+	if !ok || !(Windows{}).Running() || GuardWindows.Running() {
 		t.Fatal("kilit alınamadı")
 	}
 	if _, ok := (Windows{}).Lock(); ok {
 		t.Fatal("ikinci kilit alındı")
 	}
 	release()
-	if Running() {
+	if (Windows{}).Running() {
 		t.Fatal("kilit bırakılmadı")
 	}
 }

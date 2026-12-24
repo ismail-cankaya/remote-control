@@ -10039,6 +10039,18 @@ abstract class RcLocalizations {
   /// **'Kuralları hangi cihazın göndereceğini seçin'**
   String get networkGuardLocal;
 
+  /// Güvenlik ağı (5.7.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulu değil; seçilen siteleri bu cihazda kapatır'**
+  String get networkGuardInstall;
+
+  /// Güvenlik ağı (5.7.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm var'**
+  String get networkGuardUpdate;
+
   /// Güvenlik ağı (5.7)
   ///
   /// In tr, this message translates to:

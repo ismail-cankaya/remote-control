@@ -25,3 +25,16 @@ func TestPadExitCode(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardExitCode(t *testing.T) {
+	for reason, want := range map[string]int{
+		driversetup.ReasonOffline: 11, driversetup.ReasonDownload: 15, driversetup.ReasonHash: 12, driversetup.ReasonBusy: 14,
+	} {
+		if got := guardExitCode(&driversetup.Error{Reason: reason, Err: errors.New("x")}); got != want {
+			t.Errorf("%s: %d", reason, got)
+		}
+	}
+	if guardExitCode(nil) != 0 {
+		t.Error("başarı 0 değil")
+	}
+}

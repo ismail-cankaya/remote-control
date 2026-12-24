@@ -66,6 +66,7 @@ Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426
 ; İndirilen VIIPER ve kurulum durumu. usbip-win2 ayrı bir programdır; Windows'un uygulama
 ; listesinden kaldırılır.
 Type: filesandordirs; Name: "{app}\drivers"
+Type: filesandordirs; Name: "{app}\netguard-setup"
 
 [Icons]
 Name: "{autoprograms}\Remote Control"; Filename: "{app}\app\rc_desktop.exe"
