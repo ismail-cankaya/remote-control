@@ -21,7 +21,7 @@ Bildirim yansıtma ([ADR-0039](0039-notification-mirroring.md)) süren bildiriml
    - Zil telefonun bütünü için susar: o sırada çalan ikinci arama da susturulmuş sayılır.
 5. **PC'de** arama, açık sayfa ne olursa olsun pencerenin üstünde bir şeritte görünür; **Sustur** oradadır. Pencere önde değilse Windows uyarısı da çıkar; bu uyarı türü düğme gösteremediğinden tıklayınca pencere açılır. "Uyarıda içeriği gizle" açıksa uyarıda arayan yazmaz. Arama bitince ya da bağlantı kopunca ikisi de kalkar.
 6. **PC'de ayrıca açmak gerekmez;** telefon başına kapatılabilir. PC paylaşımı var olan bir bağlantıda öğrenir (cihaz sayfası, pano, bildirimler) ve o telefona arka planda bağlı kalır. Paylaştığı bilinmeyen telefona yalnız bunun için bağlanmaz.
-7. Yanıtlama, reddetme ve arama geçmişi yoktur.
+7. Yanıtlama, reddetme ve arama geçmişi yoktur. *(Yanıtlama ve reddetme 5.10.0'da eklendi: [ADR-0091](0091-answer-calls-from-pc.md).)*
 
 ## Değerlendirilen Alternatifler
 - **Telefon durumu ve arama kaydı izinleri:** daha çok kişisel veriye erişir ve uygulama aramalarını görmez.

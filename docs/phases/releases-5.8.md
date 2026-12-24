@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | 5.8.0 | Güvenlik ağı tek girişten: durum, kurma, kaldırma | `feature/5.8.0-network-guard-integration` | 109 | 0089 | 👀 |
 | 5.9.0 | Telefonda çocuk modu | `feature/5.9.0-phone-child-mode` | 110 | 0090 | 👀 |
+| 5.10.0 | Aramayı bilgisayardan yanıtlama ve reddetme | `feature/5.10.0-answer-calls-from-pc` | 111 | 0091 | 👀 |
 
 ## 5.8.0 — Güvenlik ağı uygulamanın parçası
 
@@ -37,3 +38,13 @@
 - [ ] Yanlış parola ve bekleme; parmak iziyle çıkış; telefonu yeniden başlatınca modun sürmesi
 - [ ] İzinli uygulamada klavye, izin penceresi, tam ekran video
 - [ ] Mod açıkken pil kullanımı
+
+## 5.10.0 — Aramayı bilgisayardan yönetme
+
+- [x] **1.** `call.answer`, `call.decline` ve `actions`; telefonda **Bilgisayardan yanıtlama** anahtarı
+- [x] **2.** Arama şeridinde **Yanıtla** ve **Reddet**
+
+### Elle denenecekler
+- [ ] Gerçek aramada **Yanıtla** ve **Reddet**: Samsung telefon uygulaması, izin verilmişken ve verilmemişken
+- [ ] WhatsApp araması; telefon kilitliyken de
+- [ ] İkinci arama çalarken doğru aramanın yanıtlanması

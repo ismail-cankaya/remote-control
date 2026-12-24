@@ -617,13 +617,14 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|---|
 | `call.subscribe` | `{on: bool}` | `{calls: [Arama]}` — olaylar bu bağlantıya açılır/kapanır; `on: true` o an çalanları, `on: false` boş liste döner |
 | `call.silence` | `{id}` | `{}` — telefonun zilini arama bitene kadar susturur; zaten susturulduysa da `{}` |
+| `call.answer`, `call.decline` (5.10.0) | `{id}` | `{}` — istek telefona iletildi; sonucu `call.ended` bildirir ([ADR-0091](../docs/adr/0091-answer-calls-from-pc.md)) |
 
 | Olay (yalnız abone bağlantıya) | `data` |
 |---|---|
 | `call.incoming` | `Arama` — aynı `id` güncellemedir (ad sonradan geldi, zil susturuldu) |
 | `call.ended` | `{id}` — yanıtlandı, reddedildi ya da çalmayı bıraktı; hangisi olduğu bildirilmez |
 
-- **`Arama`:** `{id, app, caller, time, silenced}`. `app` ve `caller` ≤ 256 bayt UTF-8 (aşan "…" ile kesilir). `caller` telefonun gösterdiği ad ya da numaradır, boş olabilir. `time` RFC 3339 UTC. `id` ajanın ürettiği rastgele değerdir.
+- **`Arama`:** `{id, app, caller, time, silenced, actions?}`. `actions` (5.10.0): `"answer"` ve `"decline"`den yapılabilenler; telefonda **Bilgisayardan yanıtlama** kapalıysa ya da hiçbiri yapılamıyorsa alan yoktur. Tanınmayan değer yok sayılır. `app` ve `caller` ≤ 256 bayt UTF-8 (aşan "…" ile kesilir). `caller` telefonun gösterdiği ad ya da numaradır, boş olabilir. `time` RFC 3339 UTC. `id` ajanın ürettiği rastgele değerdir.
 - **Gönderilmeyenler:** süren görüşme, giden arama, gizli (`VISIBILITY_SECRET`) bildirim ve bildirimi telefonda kapatılmış uygulamaların araması.
 - **Abonelik** bağlantı kapanınca, eşleştirme iptal edilince ve paylaşım kapatılınca biter; paylaşım kapanınca çalan aramalar için `call.ended` gelir. Kumanda `device.capabilitiesChanged` ile `available` görünce yeniden abone olur.
 - Yanıt beklenirken gelen olay yanıttakinden günceldir. Bağlantı kopunca kumanda aramaları kaldırır.
@@ -636,6 +637,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Android bildirim erişimi verilmemiş | `permission_denied`, `data: {reason: "notification_access"}` |
 | Arama artık çalmıyor | `conflict`, `data: {reason: "ended"}` |
 | Telefon zili susturmaya izin vermedi | `unavailable`, `data: {reason: "not_silenced"}` |
+| Telefonda "Bilgisayardan yanıtlama" kapalı | `permission_denied`, `data: {reason: "call_actions_not_allowed"}` |
+| Telefon yanıtlayamadı ya da reddedemedi | `unavailable`, `data: {reason: "not_done"}` |
 
 ### 5.18 `elevation.*` (Yönetici Modu, Windows, 3.0.0)
 

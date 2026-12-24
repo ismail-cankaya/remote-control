@@ -20,6 +20,18 @@ void main() {
     expect('$c', isNot(contains('Ayşe')));
   });
 
+  test('işlemler: eski telefon göndermez, bilinmeyen yok sayılır', () {
+    const c = {'id': 'a', 'app': 'A', 'caller': '', 'silenced': false};
+    final old = PhoneCall.fromJson(c);
+    expect((old.canAnswer, old.canDecline), (false, false));
+    final p = PhoneCall.fromJson({
+      ...c,
+      'actions': ['decline', 'hold', 3],
+    });
+    expect((p.canAnswer, p.canDecline), (false, true));
+    expect(PhoneCall.fromJson({...c, 'actions': 'answer'}).canAnswer, isFalse);
+  });
+
   test('bozuk kayıt atlanır, başka olay yok sayılır', () {
     const ok = {'id': 'a', 'app': 'A', 'caller': '', 'silenced': true};
     for (final bad in [

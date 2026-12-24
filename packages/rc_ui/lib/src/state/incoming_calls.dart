@@ -241,11 +241,15 @@ class IncomingCallsNotifier extends Notifier<List<PhoneCall>> {
   }
 
   /// Telefonun zilini susturur.
-  Future<void> silence(String id) async {
-    final s = _session;
-    if (s == null) throw const RcConnectionClosedException();
-    await s.silenceCall(id);
-  }
+  Future<void> silence(String id) => _open().silenceCall(id);
+
+  /// Aramayı telefonda yanıtlar.
+  Future<void> answer(String id) => _open().answerCall(id);
+
+  Future<void> decline(String id) => _open().declineCall(id);
+
+  AgentSession _open() =>
+      _session ?? (throw const RcConnectionClosedException());
 }
 
 final incomingCallsProvider = NotifierProvider.autoDispose

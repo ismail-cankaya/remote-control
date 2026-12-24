@@ -94,5 +94,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0088](0088-network-guard-install.md) | Güvenlik ağı motorunu uygulama kurar | Kabul | Kullanıcı |
 | [0089](0089-network-guard-hub.md) | Güvenlik ağı uygulamanın parçası gibi kullanılır | Kabul | Kullanıcı |
 | [0090](0090-phone-child-mode.md) | Telefonda çocuk modu | Kabul | Kullanıcı |
+| [0091](0091-answer-calls-from-pc.md) | Aramayı bilgisayardan yanıtlama ve reddetme | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

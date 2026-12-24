@@ -8,6 +8,8 @@ class PhoneCall {
     required this.app,
     required this.caller,
     this.silenced = false,
+    this.canAnswer = false,
+    this.canDecline = false,
   });
 
   factory PhoneCall.fromJson(Object? json) => switch (asObject(json, 'arama')) {
@@ -18,9 +20,22 @@ class PhoneCall {
       'silenced': final bool silenced,
     }
         when id.isNotEmpty =>
-      PhoneCall(id: id, app: app, caller: caller, silenced: silenced),
+      PhoneCall(
+        id: id,
+        app: app,
+        caller: caller,
+        silenced: silenced,
+        canAnswer: _has(json, 'answer'),
+        canDecline: _has(json, 'decline'),
+      ),
     _ => throw const RcProtocolMismatchException('arama: eksik alan'),
   };
+
+  static bool _has(Object? json, String action) =>
+      switch (asObject(json, 'arama')['actions']) {
+        final List<Object?> l => l.contains(action),
+        _ => false,
+      };
 
   static PhoneCall? tryFromJson(Object? json) {
     try {
@@ -52,6 +67,10 @@ class PhoneCall {
 
   /// Zili susturulmuş.
   final bool silenced;
+
+  /// Telefon izin verdi ve bu aramayı uzaktan yanıtlayabiliyor (ADR-0091).
+  final bool canAnswer;
+  final bool canDecline;
 
   @override
   String toString() => 'PhoneCall($id)';

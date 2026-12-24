@@ -351,6 +351,11 @@ class PcControl {
   /// `unavailable` (`not_silenced`).
   Future<void> silenceCall(String id) => _call('call.silence', {'id': id});
 
+  /// Aramayı telefonda yanıtlar; konuşma telefondadır (ADR-0091). Bitince `call.ended` gelir.
+  Future<void> answerCall(String id) => _call('call.answer', {'id': id});
+
+  Future<void> declineCall(String id) => _call('call.decline', {'id': id});
+
   /// Bildirimi açık olan uygulamaların simgeleri; en çok [maxIconIds].
   Future<Map<String, Uint8List?>> notificationIcons(
     List<String> packages,

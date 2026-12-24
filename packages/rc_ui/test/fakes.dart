@@ -1655,6 +1655,18 @@ class FakeAgentSession implements AgentSession {
   }
 
   @override
+  Future<void> answerCall(String id) async {
+    calls.add('answer:$id');
+    if (callError case final e?) throw e;
+  }
+
+  @override
+  Future<void> declineCall(String id) async {
+    calls.add('decline:$id');
+    if (callError case final e?) throw e;
+  }
+
+  @override
   Future<void> silenceCall(String id) async {
     calls.add('silence:$id');
     if (callError case final e?) throw e;

@@ -83,6 +83,10 @@ class RcNotificationListener : NotificationListenerService() {
         return activeNotifications.orEmpty().mapNotNull { readCall(it, ranking) }
     }
 
+    /** Aramayı yanıtlar ya da reddeder; bildirimi kalkmışsa false. */
+    internal fun actOnCall(key: String, action: io.rcontrol.agent.calls.CallAction): Boolean =
+        activeNotifications.orEmpty().firstOrNull { it.key == key }?.let { CallActions.perform(this, it, action) } ?: false
+
     private fun readCall(sbn: StatusBarNotification, map: RankingMap): CallNotice? =
         runCatching { PhoneCalls.read(this, sbn, Ranking().takeIf { map.getRanking(sbn.key, it) }) }.getOrNull()
 

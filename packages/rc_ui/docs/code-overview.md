@@ -299,3 +299,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.7.4 | `state/guard_installer.dart`: motoru kuran taraf; ayarlardaki satır kurulu değilken de görünür (ADR-0088) |
 | 2026-12-24 | 5.7.6 | Tek dosya indirmede ad `safeLocalName`'den geçer |
 | 2026-12-24 | 5.8.0 | `screens/guard_hub.dart`: bütün cihazların Güvenlik ağı durumu; `GuardRemover` ile kaldırma (ADR-0089) |
+| 2026-12-24 | 5.10.0 | `incoming_call_bar.dart`: **Yanıtla** ve **Reddet** (ADR-0091) |

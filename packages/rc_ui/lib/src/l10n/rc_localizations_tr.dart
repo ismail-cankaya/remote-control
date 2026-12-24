@@ -5895,4 +5895,30 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get phoneChildLimits =>
       'Parolayı unutursanız telefonu güvenli modda açıp Uzaktan Kontrol\'ün erişilebilirlik iznini kapatın. Bu yolu bilen bir çocuk da kullanabilir; mod kesin bir kilit değildir.';
+
+  @override
+  String get callAnswer => 'Yanıtla';
+
+  @override
+  String callAnswerLabel(String caller) {
+    return 'Aramayı telefonda yanıtla: $caller';
+  }
+
+  @override
+  String get callDecline => 'Reddet';
+
+  @override
+  String callDeclineLabel(String caller) {
+    return 'Aramayı reddet: $caller';
+  }
+
+  @override
+  String get callActionFailed => 'Telefon bunu yapamadı, telefondan deneyin';
+
+  @override
+  String get callActionsAllow => 'Bilgisayardan yanıtlama';
+
+  @override
+  String get callActionsAllowHint =>
+      'Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer';
 }

@@ -67,6 +67,20 @@ class NotificationShareRows extends ConsumerWidget {
                   container.invalidate(notificationSettingsProvider);
                 },
         ),
+        if (s != null && s.calls)
+          SwitchRow(
+            title: l10n.callActionsAllow,
+            subtitle: l10n.callActionsAllowHint,
+            value: s.callActions,
+            onChanged: (v) async {
+              final container = ProviderScope.containerOf(context);
+              await saveSetting(
+                context,
+                () => container.read(agentControlProvider).setCallActions(v),
+              );
+              container.invalidate(notificationSettingsProvider);
+            },
+          ),
         if (s != null && (on || s.calls) && !s.access)
           SettingRow(
             leading: const IconTileBox(Icons.warning_amber, active: false),

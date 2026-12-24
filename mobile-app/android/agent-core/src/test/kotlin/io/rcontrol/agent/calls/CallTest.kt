@@ -35,8 +35,8 @@ private const val OWN = "io.rcontrol.mobile"
 private fun incoming(
     key: String = "k", caller: String = "gizli-arayan", pkg: String = "com.dialer", category: String? = "call",
     callType: Int? = null, fullScreen: Boolean = true, chronometer: Boolean = false, inCall: Boolean = false,
-    secret: Boolean = false, summary: Boolean = false,
-) = CallNotice(key, pkg, "Telefon", caller, 1_000, category, callType, fullScreen, chronometer, inCall, secret, summary)
+    secret: Boolean = false, summary: Boolean = false, actions: Set<CallAction> = emptySet(),
+) = CallNotice(key, pkg, "Telefon", caller, 1_000, category, callType, fullScreen, chronometer, inCall, secret, summary, actions)
 
 private class FakePort : CallPort {
     @Volatile var s = CallSettings(true)
@@ -51,6 +51,11 @@ private class FakePort : CallPort {
     override fun silence(): Boolean {
         silences++
         if (works) quiet = true
+        return works
+    }
+    val acted = CopyOnWriteArrayList<Pair<String, CallAction>>()
+    override fun act(key: String, action: CallAction): Boolean {
+        if (works) acted += key to action
         return works
     }
     override fun restore() { quiet = false }
@@ -349,6 +354,33 @@ class CallTest {
     }
 
     @Test
+    fun `answer and decline need their own switch`() {
+        subscribe(c)
+        val both = CallAction.entries.toSet()
+        hub.posted(incoming("a", actions = both))
+        eventually("çaldı") { c.events.size == 1 }
+        val id = c.id(0)
+        assertNull(c.events[0].data!!["actions"]) // anahtar kapalı: düğme görünmez
+        assertEquals("call_actions_not_allowed", reason(refused("answer", """{"id":"$id"}""")))
+        assertTrue(port.acted.isEmpty())
+
+        port.s = CallSettings(true, actions = true)
+        port.open = listOf(incoming("a", actions = both))
+        hub.refresh()
+        eventually("düğmeler") { c.events.size == 2 }
+        assertEquals(listOf("answer", "decline"), c.events[1].data!!["actions"]!!.jsonArray.map { it.jsonPrimitive.content })
+        call(c, "answer", """{"id":"$id"}""")
+        call(c, "decline", """{"id":"$id"}""")
+        assertEquals(listOf("a" to CallAction.ANSWER, "a" to CallAction.DECLINE), port.acted.toList())
+        port.works = false
+        assertEquals("not_done", reason(refused("answer", """{"id":"$id"}""")))
+        port.works = true
+        hub.posted(incoming("a", actions = setOf(CallAction.DECLINE)))
+        assertEquals("not_done", reason(refused("answer", """{"id":"$id"}""")))
+        assertEquals("ended", reason(refused("decline", """{"id":"yok"}""")))
+    }
+
+    @Test
     fun `revoked and slow clients`() {
         subscribe(c)
         hub.unsubscribeClient("c")
@@ -363,7 +395,7 @@ class CallTest {
 
     @Test
     fun `permissions are checked on every call`() {
-        val calls = listOf("subscribe" to """{"on":true}""", "silence" to """{"id":"x"}""")
+        val calls = listOf("subscribe" to """{"on":true}""", "silence" to """{"id":"x"}""", "answer" to """{"id":"x"}""", "decline" to """{"id":"x"}""")
         assertEquals("available", capabilities(perms, calls = true)["call.incoming"])
         assertEquals("unsupported", capabilities(perms)["call.incoming"])
         perms = perms.copy(callSharing = false, notificationSharing = true) // bildirim paylaşımı yetmez
@@ -374,7 +406,7 @@ class CallTest {
         assertEquals("no_permission", capabilities(perms, calls = true)["call.incoming"])
         call(c, "subscribe", """{"on":false}""")
         assertEquals(ErrorCodes.INVALID_PARAMS, refused("subscribe").code)
-        assertEquals(ErrorCodes.UNKNOWN_METHOD, refused("answer").code)
+        assertEquals(ErrorCodes.UNKNOWN_METHOD, refused("dial").code)
         assertEquals(
             ErrorCodes.UNKNOWN_METHOD,
             (runCatching { call(c, "silence", """{"id":"x"}""", null) }.exceptionOrNull() as RpcException).code,

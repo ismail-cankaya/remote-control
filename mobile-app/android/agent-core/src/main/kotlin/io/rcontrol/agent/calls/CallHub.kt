@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -37,6 +38,7 @@ class CallHub(
         val silenced: Boolean,
         /** Çalmaya başladığında telefon zaten görüşmedeydi: ses kipi yanıtlandığını göstermez. */
         val duringCall: Boolean,
+        val actions: Set<CallAction>,
     ) {
         fun json(): JsonObject = buildJsonObject {
             put("id", JsonPrimitive(id))
@@ -44,6 +46,7 @@ class CallHub(
             put("caller", JsonPrimitive(caller))
             put("time", JsonPrimitive(Instant.ofEpochMilli(timeMs).toString()))
             put("silenced", JsonPrimitive(silenced))
+            if (actions.isNotEmpty()) put("actions", JsonArray(actions.map { JsonPrimitive(it.wire) }))
         }
 
         override fun toString() = "Call($packageName)"
@@ -143,6 +146,15 @@ class CallHub(
         Silence.DONE
     }
 
+    enum class Act { DONE, ENDED, DENIED, FAILED }
+
+    /** Yanıtlar ya da reddeder. Arama burada bitmiş sayılmaz: bildirimi değişince biter. */
+    fun act(id: String, action: CallAction): Act {
+        if (!port.settings().actions) return Act.DENIED
+        val c = synchronized(lock) { calls.values.firstOrNull { it.id == id } } ?: return Act.ENDED
+        return if (action in c.actions && port.act(c.key, action)) Act.DONE else Act.FAILED
+    }
+
     // --- kilit içinde çağrılanlar ---
 
     private fun CallNotice.accepted(s: CallSettings) =
@@ -151,6 +163,7 @@ class CallHub(
     private fun put(n: CallNotice) {
         val app = clip(n.app.ifBlank { n.packageName }, MAX_APP_BYTES)
         val caller = clip(n.caller, MAX_CALLER_BYTES)
+        val actions = if (port.settings().actions) n.actions else emptySet()
         // Sonu beklenen arama aynı arayanla yeniden göründüyse aynı aramadır; değilse o bitmiştir.
         val again = ending.keys.mapNotNull(calls::get)
             .firstOrNull { it.packageName == n.packageName && it.caller == caller }
@@ -159,7 +172,7 @@ class CallHub(
         val old = calls[n.key] ?: again
         if (old == null) {
             val id = UUID.randomUUID().toString()
-            update(Call(id, n.key, n.packageName, app, caller, n.timeMs, silenced = quiet, duringCall = n.inCall))
+            update(Call(id, n.key, n.packageName, app, caller, n.timeMs, silenced = quiet, duringCall = n.inCall, actions = actions))
             scope.launch {
                 delay(maxRingMs)
                 synchronized(lock) { calls.values.firstOrNull { it.id == id }?.let { finish(it.key) } }
@@ -167,7 +180,7 @@ class CallHub(
             return
         }
         ending.remove(old.key)?.cancel()
-        update(old.copy(key = n.key, app = app, caller = caller))
+        update(old.copy(key = n.key, app = app, caller = caller, actions = actions))
     }
 
     /** Kumandanın gördüğü değiştiyse bildirir. */

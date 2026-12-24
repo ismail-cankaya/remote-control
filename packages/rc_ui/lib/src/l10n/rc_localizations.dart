@@ -10314,6 +10314,48 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Parolayı unutursanız telefonu güvenli modda açıp Uzaktan Kontrol\'ün erişilebilirlik iznini kapatın. Bu yolu bilen bir çocuk da kullanabilir; mod kesin bir kilit değildir.'**
   String get phoneChildLimits;
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtla'**
+  String get callAnswer;
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı telefonda yanıtla: {caller}'**
+  String callAnswerLabel(String caller);
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get callDecline;
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı reddet: {caller}'**
+  String callDeclineLabel(String caller);
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon bunu yapamadı, telefondan deneyin'**
+  String get callActionFailed;
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardan yanıtlama'**
+  String get callActionsAllow;
+
+  /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer'**
+  String get callActionsAllowHint;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

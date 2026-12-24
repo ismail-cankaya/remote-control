@@ -69,15 +69,13 @@ class _CallCardState extends ConsumerState<_CallCard> {
   var _busy = false;
   Object? _error;
 
-  Future<void> _silence() async {
+  Future<void> _run(Future<void> Function(IncomingCallsNotifier) f) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      await ref
-          .read(incomingCallsProvider(widget.deviceId).notifier)
-          .silence(widget.call.id);
+      await f(ref.read(incomingCallsProvider(widget.deviceId).notifier));
     } catch (e) {
       // Bu arada biten aramanın şeridi zaten kalkar.
       if (mounted && !(e is RcRemoteException && e.reason == 'ended')) {
@@ -98,6 +96,19 @@ class _CallCardState extends ConsumerState<_CallCard> {
     final device =
         ref.watch(pairedAgentProvider(widget.deviceId))?.displayName ?? '';
     final error = _error;
+    Widget button(
+      String label,
+      String say,
+      Future<void> Function(IncomingCallsNotifier) f, {
+      bool filled = false,
+    }) {
+      final child = Text(label, semanticsLabel: say);
+      final press = _busy ? null : () => _run(f);
+      return filled
+          ? FilledButton(onPressed: press, child: child)
+          : TextButton(onPressed: press, child: child);
+    }
+
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: Card(
@@ -132,12 +143,15 @@ class _CallCardState extends ConsumerState<_CallCard> {
                               : l10n.callDetail(call.app, device),
                           style: text.bodySmall?.copyWith(color: c.muted),
                         ),
-                        if (error != null && !call.silenced)
+                        if (error != null)
                           Text(
-                            error is RcRemoteException &&
-                                    error.reason == 'not_silenced'
-                                ? l10n.callSilenceFailed
-                                : describeActionError(l10n, error),
+                            switch (error) {
+                              RcRemoteException(reason: 'not_silenced') =>
+                                l10n.callSilenceFailed,
+                              RcRemoteException(reason: 'not_done') =>
+                                l10n.callActionFailed,
+                              _ => describeActionError(l10n, error),
+                            },
                             style: text.bodySmall?.copyWith(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -148,14 +162,35 @@ class _CallCardState extends ConsumerState<_CallCard> {
                 ),
               ),
               const SizedBox(width: 8),
-              if (!call.silenced)
-                FilledButton(
-                  onPressed: _busy ? null : _silence,
-                  child: Text(
-                    l10n.callSilence,
-                    semanticsLabel: l10n.callSilenceLabel(caller),
-                  ),
+              Flexible(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    if (!call.silenced)
+                      button(
+                        l10n.callSilence,
+                        l10n.callSilenceLabel(caller),
+                        (n) => n.silence(call.id),
+                        filled: !call.canAnswer,
+                      ),
+                    if (call.canDecline)
+                      button(
+                        l10n.callDecline,
+                        l10n.callDeclineLabel(caller),
+                        (n) => n.decline(call.id),
+                      ),
+                    if (call.canAnswer)
+                      button(
+                        l10n.callAnswer,
+                        l10n.callAnswerLabel(caller),
+                        (n) => n.answer(call.id),
+                        filled: true,
+                      ),
+                  ],
                 ),
+              ),
               IconButton(
                 tooltip: l10n.callHide,
                 icon: const Icon(Icons.close),

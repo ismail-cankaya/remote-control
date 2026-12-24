@@ -28,6 +28,8 @@ class FakeAgent implements AgentControl {
   @override
   Future<void> setCallSharing(bool on) async {}
   @override
+  Future<void> setCallActions(bool on) async {}
+  @override
   Future<void> setNotificationActions(bool on) async {}
   @override
   Future<List<NotificationApp>> notificationApps() async => const [];

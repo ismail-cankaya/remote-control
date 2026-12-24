@@ -7,6 +7,7 @@ import android.media.AudioManager
 import android.os.Bundle
 import android.service.notification.NotificationListenerService.Ranking
 import android.service.notification.StatusBarNotification
+import io.rcontrol.agent.calls.CallAction
 import io.rcontrol.agent.calls.CallHub
 import io.rcontrol.agent.calls.CallNotice
 import io.rcontrol.agent.calls.CallPort
@@ -16,8 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Gelen aramanın Android ucu (ADR-0060): süreç boyunca tek [CallHub] ve bildirimden okuma. Rehber,
- * arama kaydı ve telefon izni kullanılmaz; arayan günlüğe yazılmaz, saklanmaz.
+ * Gelen aramanın Android ucu (ADR-0060): süreç boyunca tek [CallHub] ve bildirimden okuma. Rehber
+ * ve arama kaydı kullanılmaz; arayan günlüğe yazılmaz, saklanmaz.
  */
 object PhoneCalls {
     /** `Notification.FLAG_FSI_REQUESTED_BUT_DENIED` (Android 14, gizli): tam ekran istedi, izni yok. */
@@ -33,9 +34,10 @@ object PhoneCalls {
 
     private class Port(private val ctx: Context) : CallPort {
         private val prefs = AgentPrefs(ctx)
-        override fun settings() = CallSettings(prefs.callSharing, prefs.mutedNotificationApps)
+        override fun settings() = CallSettings(prefs.callSharing, prefs.mutedNotificationApps, prefs.callActions)
         override fun active() = runCatching { RcNotificationListener.instance?.activeCalls() }.getOrNull().orEmpty()
         override fun silence() = CallSilencer.silence(ctx)
+        override fun act(key: String, action: CallAction) = runCatching { RcNotificationListener.instance?.actOnCall(key, action) }.getOrNull() ?: false
         override fun restore() = CallSilencer.restore(ctx)
     }
 
@@ -61,6 +63,7 @@ object PhoneCalls {
             secret = n.visibility == Notification.VISIBILITY_SECRET ||
                 ranking?.lockscreenVisibilityOverride == Notification.VISIBILITY_SECRET,
             groupSummary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0,
+            actions = CallActions.of(ctx, sbn),
         )
     }
 }

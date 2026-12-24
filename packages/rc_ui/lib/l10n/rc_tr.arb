@@ -3970,5 +3970,19 @@
   "phoneChildStart": "Çocuk modunu başlat",
   "@phoneChildStart": {"description": "Telefonda çocuk modu (5.9.0)"},
   "phoneChildLimits": "Parolayı unutursanız telefonu güvenli modda açıp Uzaktan Kontrol'ün erişilebilirlik iznini kapatın. Bu yolu bilen bir çocuk da kullanabilir; mod kesin bir kilit değildir.",
-  "@phoneChildLimits": {"description": "Telefonda çocuk modu (5.9.0)"}
+  "@phoneChildLimits": {"description": "Telefonda çocuk modu (5.9.0)"},
+  "callAnswer": "Yanıtla",
+  "@callAnswer": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"},
+  "callAnswerLabel": "Aramayı telefonda yanıtla: {caller}",
+  "@callAnswerLabel": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)", "placeholders": {"caller": {"type": "String"}}},
+  "callDecline": "Reddet",
+  "@callDecline": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"},
+  "callDeclineLabel": "Aramayı reddet: {caller}",
+  "@callDeclineLabel": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)", "placeholders": {"caller": {"type": "String"}}},
+  "callActionFailed": "Telefon bunu yapamadı, telefondan deneyin",
+  "@callActionFailed": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"},
+  "callActionsAllow": "Bilgisayardan yanıtlama",
+  "@callActionsAllow": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"},
+  "callActionsAllowHint": "Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer",
+  "@callActionsAllowHint": {"description": "Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)"}
 }

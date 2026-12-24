@@ -58,6 +58,11 @@ class AgentPrefs(ctx: Context) : ScreenSettings {
         get() = p.getBoolean("calls", false)
         set(v) = p.edit().putBoolean("calls", v).apply()
 
+    /** "Bilgisayardan yanıtlama" (ADR-0091): arama PC'den yanıtlanır ya da reddedilir; varsayılan kapalı. */
+    var callActions: Boolean
+        get() = p.getBoolean("callActions", false)
+        set(v) = p.edit().putBoolean("callActions", v).apply()
+
     /** Bildirimi hiç gönderilmeyen paketler. */
     val mutedNotificationApps: Set<String>
         get() = p.getStringSet("mutedNotifications", null)?.toSet().orEmpty()

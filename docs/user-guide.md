@@ -476,6 +476,8 @@ Bilmeniz gerekenler:
 
 Telefonunuz çalınca arayanı bilgisayarda görebilir, zili oradan susturabilirsiniz. Kapalı gelir ve bildirim paylaşımından bağımsızdır.
 
+Aramayı bilgisayardan yanıtlamak ya da reddetmek için telefonda **Bilgisayardan yanıtlama**'yı da açın ve istenen izni verin. Konuşma telefonda sürer; bilgisayarın mikrofonu ve hoparlörü kullanılmaz. Düğmeler çıkmıyorsa telefonunuzun arama uygulaması buna izin vermiyordur.
+
 1. **Telefonda:** **Ayarlar → Bu telefona erişim → Gelen aramaları paylaş**'ı açın. Bildirim erişimi verilmemişse aynı yerdeki **Ver**'e basın. Rehber, arama kaydı ve telefon izni istenmez.
 2. **PC'de** telefonun sayfasını bir kez açın; PC aramaların paylaşıldığını o zaman öğrenir. Bu PC'de istemiyorsanız **Bildirimler** bölümünde **Gelen aramaları bu PC'de göster**'i kapatın.
 

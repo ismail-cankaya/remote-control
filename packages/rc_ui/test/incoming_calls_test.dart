@@ -110,6 +110,39 @@ void main() {
     expect(find.text('Ayşe'), findsOneWidget);
   });
 
+  testWidgets('yalnız telefonun izin verdiği düğmeler görünür', (t) async {
+    final s = phone()..phoneCalls = [_call('1')];
+    await open(t, FakeGateway(sessions: [s]));
+    expect(find.text('Yanıtla'), findsNothing);
+    expect(find.text('Reddet'), findsNothing);
+    ring(
+      s,
+      const PhoneCall(
+        id: '1',
+        app: 'Telefon',
+        caller: 'Ayşe',
+        canAnswer: true,
+        canDecline: true,
+      ),
+    );
+    await settle(t);
+    s.callError = const RcRemoteException('unavailable', 'x', {
+      'reason': 'not_done',
+    });
+    await t.tap(find.text('Yanıtla'));
+    await settle(t);
+    expect(s.calls.last, 'answer:1');
+    expect(find.text('Telefon bunu yapamadı, telefondan deneyin'), findsOne);
+    s.callError = null;
+    await t.tap(find.text('Reddet'));
+    await settle(t);
+    expect(s.calls.last, 'decline:1');
+    expect(find.text('Ayşe'), findsOneWidget); // sonucu telefon bildirir
+    s.callEvents_.add(const CallEnded('1'));
+    await settle(t);
+    expect(find.text('Ayşe'), findsNothing);
+  });
+
   testWidgets('üstte tam sayfa varken de görünür', (t) async {
     final s = phone();
     await open(t, FakeGateway(sessions: [s]));

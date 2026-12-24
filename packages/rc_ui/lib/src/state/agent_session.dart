@@ -96,6 +96,8 @@ abstract class AgentSession {
   Stream<CallEvent> get callEvents;
   Future<List<PhoneCall>> subscribeCalls(bool on);
   Future<void> silenceCall(String id);
+  Future<void> answerCall(String id);
+  Future<void> declineCall(String id);
 
   // Android ajanı (§5.7, §5.9)
   Future<void> globalAction(GlobalAction a);
@@ -316,6 +318,10 @@ class RcAgentSession implements AgentSession {
   Future<List<PhoneCall>> subscribeCalls(bool on) => _pc.subscribeCalls(on);
   @override
   Future<void> silenceCall(String id) => _pc.silenceCall(id);
+  @override
+  Future<void> answerCall(String id) => _pc.answerCall(id);
+  @override
+  Future<void> declineCall(String id) => _pc.declineCall(id);
   @override
   Future<void> globalAction(GlobalAction a) => _pc.globalAction(a);
   @override

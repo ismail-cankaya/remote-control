@@ -23,6 +23,8 @@ class CallNotice(
     /** Uygulama kilit ekranında hiç göstermiyor (`VISIBILITY_SECRET`). */
     val secret: Boolean = false,
     val groupSummary: Boolean = false,
+    /** Telefonun bu arama için yapabildikleri (ADR-0091). */
+    val actions: Set<CallAction> = emptySet(),
 ) {
     override fun toString() = "CallNotice($packageName)"
 }
@@ -52,8 +54,14 @@ internal fun CallNotice.stillRinging(duringCall: Boolean = false): Boolean = whe
     else -> (category == null || category == "call") && !chronometer && (!inCall || duringCall)
 }
 
-/** [enabled]: "Gelen aramaları paylaş" anahtarı; [muted]: bildirimi hiç gönderilmeyen paketler. */
-data class CallSettings(val enabled: Boolean, val muted: Set<String> = emptySet())
+/** Aramayı yanıtlama ve reddetme; [wire] protokoldeki adı. */
+enum class CallAction(val wire: String) { ANSWER("answer"), DECLINE("decline") }
+
+/**
+ * [enabled]: "Gelen aramaları paylaş" anahtarı; [muted]: bildirimi hiç gönderilmeyen paketler;
+ * [actions]: "Bilgisayardan yanıtlama" anahtarı.
+ */
+data class CallSettings(val enabled: Boolean, val muted: Set<String> = emptySet(), val actions: Boolean = false)
 
 /** Android tarafı; testlerde sahte. */
 interface CallPort {
@@ -64,6 +72,9 @@ interface CallPort {
 
     /** Çalan zili susturur; hiçbir yol işe yaramadıysa false. */
     fun silence(): Boolean
+
+    /** [key] bildirimindeki aramaya [action]'ı uygular; istek iletilemediyse false. */
+    fun act(key: String, action: CallAction): Boolean
 
     /** [silence]'ın değiştirdiğini geri alır; değişen bir şey yoksa etkisizdir. */
     fun restore()

@@ -42,6 +42,20 @@ class CallRouter(
                     )
                 }
             }
+            "call.answer", "call.decline" -> {
+                checkAllowed()
+                val action = if (req.method == "call.answer") CallAction.ANSWER else CallAction.DECLINE
+                when (hub.act(req.params.string("id"), action)) {
+                    CallHub.Act.DONE -> JsonObject(emptyMap())
+                    CallHub.Act.ENDED -> throw RpcException(ErrorCodes.CONFLICT, "Arama artık çalmıyor", reason("ended"))
+                    CallHub.Act.DENIED -> throw RpcException(
+                        ErrorCodes.PERMISSION_DENIED, "Bilgisayardan yanıtlama bu telefonda kapalı", reason("call_actions_not_allowed"),
+                    )
+                    CallHub.Act.FAILED -> throw RpcException(
+                        ErrorCodes.UNAVAILABLE, "Telefon bu işlemi yapamadı", reason("not_done"),
+                    )
+                }
+            }
             else -> next.handle(conn, req)
         }
     }

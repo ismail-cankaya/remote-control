@@ -19,6 +19,7 @@ import io.rcontrol.agent.pairing.OfflineAdmin
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.mobile.agent.AgentPrefs
+import io.rcontrol.mobile.agent.CallActions
 import io.rcontrol.mobile.agent.BinderGuardEngine
 import io.rcontrol.mobile.agent.GuardInstaller
 import io.rcontrol.mobile.screen.AndroidScreenPort
@@ -177,6 +178,16 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 PermissionWatcher.notifyChanged()
                 result.success(notificationSettingsJson())
             }
+            "agent.setCallActions" -> {
+                val on = call.argument<Boolean>("enabled") ?: return result.error("invalid_params", "enabled gerekli", null)
+                AgentPrefs(ctx).callActions = on
+                // Verilmezse yalnız düğmesini bildirimde sunan uygulamalarda çalışır.
+                if (on && ctx.checkSelfPermission(CallActions.PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    activity.requestPermissions(arrayOf(CallActions.PERMISSION), REQUEST_CODE)
+                }
+                PhoneCalls.hub(ctx).refresh()
+                result.success(notificationSettingsJson())
+            }
             "agent.notificationApps" -> scope.launch {
                 val apps = withContext(Dispatchers.IO) { PhoneNotifications.apps(ctx) }
                 result.success(JsonArray(apps.map {
@@ -253,6 +264,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
         put("enabled", JsonPrimitive(AgentPrefs(ctx).notificationSharing))
         put("actions", JsonPrimitive(AgentPrefs(ctx).notificationActions))
         put("calls", JsonPrimitive(AgentPrefs(ctx).callSharing))
+        put("callActions", JsonPrimitive(AgentPrefs(ctx).callActions))
         put("access", JsonPrimitive(RcNotificationListener.accessGranted(ctx)))
     }.toString()
 

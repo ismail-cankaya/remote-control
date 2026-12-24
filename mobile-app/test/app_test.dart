@@ -108,6 +108,14 @@ class _Agent implements AgentControl {
         calls: on,
       );
   @override
+  Future<void> setCallActions(bool on) async =>
+      notify = NotificationShareSettings(
+        enabled: notify.enabled,
+        access: notify.access,
+        calls: notify.calls,
+        callActions: on,
+      );
+  @override
   Future<void> setNotificationActions(bool on) async =>
       notify = NotificationShareSettings(
         enabled: notify.enabled,
