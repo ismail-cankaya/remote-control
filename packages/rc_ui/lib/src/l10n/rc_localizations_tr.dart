@@ -5308,18 +5308,11 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
-  String get gateAllowOnly => 'Yalnız izin verdiklerim açılsın';
+  String get gateAllowOnly => 'Yalnız izin verdiklerim açılır';
 
   @override
   String get gateAllowOnlyHint =>
       'Listede olmayan uygulama açılmaz. Masaüstü, Dosya Gezgini, Ayarlar ve Windows\'un kendi araçları açık kalır';
-
-  @override
-  String get gateAllowOnlyYoung => 'Bu yaş için önerilir';
-
-  @override
-  String get gateAllowOnlyOld =>
-      'Bu yaşta istemediğiniz uygulamaları engellemek genelde yeter';
 
   @override
   String get gateAllowed => 'İzinli';
@@ -5364,4 +5357,44 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceGate => 'İzinli ve engelli uygulamalar değişti';
+
+  @override
+  String get gateOpen => 'Bütün uygulamalar açılır';
+
+  @override
+  String get gateOpenHint => 'Yalnız engelledikleriniz kapalıdır';
+
+  @override
+  String get gateNew => 'Yeni uygulama izin ister';
+
+  @override
+  String get gateNewHint =>
+      'Şu an yüklü olanlar açılır. Sonradan gelen uygulama siz izin verince açılır; çocuk kararan ekrandan izin ister, istek telefonunuza gelir';
+
+  @override
+  String get gateSuggested => 'Bu yaş için önerilir';
+
+  @override
+  String get gateNewAsks => 'Yeni uygulama izin ister';
+
+  @override
+  String gateAsking(String name, String app) {
+    return '$name, $app için izin istiyor';
+  }
+
+  @override
+  String get gateAskingHint =>
+      'İzin verirseniz açılır, vermezseniz engellilere girer';
+
+  @override
+  String get gateDeny => 'Engelle';
+
+  @override
+  String get childGateNew => 'Yeni bir uygulama ebeveynin izin verince açılır';
+
+  @override
+  String get childGateAsked => 'İzin istendi, yanıt bekleniyor';
+
+  @override
+  String get auditBalanceAppAnswer => 'Uygulama izni isteği yanıtlandı';
 }

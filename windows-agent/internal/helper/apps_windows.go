@@ -177,6 +177,19 @@ func (w *WindowsApps) Resolve(id string) (FrontApp, error) {
 	return FrontApp{}, ErrAppUnknown
 }
 
+// Installed listedeki bütün uygulamaların süre sınırı kimlikleridir.
+func (w *WindowsApps) Installed() ([]FrontApp, error) {
+	list, _ := w.catalog.List(false)
+	if !w.catalog.Scanned() {
+		return nil, ErrAppsNotReady
+	}
+	out := make([]FrontApp, 0, len(list))
+	for _, a := range list {
+		out = append(out, listedApp(a, w.fileInfo))
+	}
+	return out, nil
+}
+
 func (w *WindowsApps) ActivateWindow(id string) error { return w.windows.Activate(id) }
 func (w *WindowsApps) CloseWindow(id string) error    { return w.windows.Close(id) }
 

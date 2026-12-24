@@ -394,7 +394,7 @@ func (s *WindowsShade) buttons(v ShadeView, p padView) (b []int) {
 	if v.Password != "" {
 		b = append(b, shadeField, shadeOpen)
 	}
-	if v.Ask != "pending" && !v.Paused && !v.Blocked {
+	if v.Ask != "pending" && v.Ask != "closed" && !v.Paused {
 		b = append(b, shadeAsk)
 	}
 	if v.App != "" {
@@ -403,11 +403,14 @@ func (s *WindowsShade) buttons(v ShadeView, p padView) (b []int) {
 	return append(b, shadeSwitch, shadeShutdown)
 }
 
-func (s *WindowsShade) label(b int) string {
+func (s *WindowsShade) label(b int, v ShadeView) string {
 	switch b {
 	case shadeMinimize:
 		return "Uygulamayı küçült"
 	case shadeAsk:
+		if v.Blocked {
+			return "İzin iste"
+		}
 		return "Ek süre iste"
 	case shadeSwitch:
 		return "Hesap değiştir"
@@ -483,7 +486,7 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 			if b == shadeField {
 				drawField(hdc, r, p, i == s.focus, scale, color)
 			} else {
-				drawButton(hdc, r, s.label(b), int(scale(17)), int(scale(16)), int(scale(2)), color)
+				drawButton(hdc, r, s.label(b, v), int(scale(17)), int(scale(16)), int(scale(2)), color)
 			}
 			hits = append(hits, shadeHit{r, b})
 			y = r.bottom + scale(12)

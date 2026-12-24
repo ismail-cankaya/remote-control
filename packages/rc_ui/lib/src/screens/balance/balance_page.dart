@@ -470,6 +470,27 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     );
   }
 
+  Future<void> _answerApp(BalanceAppRequest q) async {
+    final l10n = RcLocalizations.of(context);
+    final allow = await showDialog<bool>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.gateAsking(widget.account.shortName, q.app.name)),
+        children: [
+          for (final v in const [true, false])
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(context).pop(v),
+              child: Text(v ? l10n.gateAllow : l10n.gateDeny),
+            ),
+        ],
+      ),
+    );
+    if (allow == null || !mounted) return;
+    await _change(
+      (api) => api.appAnswer(widget.account.sid, q.id, allow: allow),
+    );
+  }
+
   String _askTitle(RcLocalizations l10n, BalanceRule r) => r.app == null
       ? l10n.balanceAsking(widget.account.shortName)
       : l10n.balanceAskingApp(widget.account.shortName, r.app!.name);
@@ -533,6 +554,13 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           SettingRow(
             title: l10n.balanceNow,
             subtitle: balanceNowText(l10n, now, a.day),
+          ),
+        for (final q in a.gate?.requests ?? const <BalanceAppRequest>[])
+          ActionRow(
+            title: l10n.gateAsking(a.shortName, q.app.name),
+            subtitle: l10n.gateAskingHint,
+            label: l10n.balanceAnswer,
+            onPressed: when(() => _answerApp(q)),
           ),
         for (final r in a.allRules)
           if (r.asking)

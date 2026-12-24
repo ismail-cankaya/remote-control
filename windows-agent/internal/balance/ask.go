@@ -41,6 +41,9 @@ func (e *Engine) resend() {
 	e.mu.Lock()
 	var out []Event
 	for _, a := range e.accounts {
+		for _, q := range a.wants {
+			out = append(out, Event{Kind: EventAsk, Account: a.name, App: q.Name, Ask: q.ID, NewApp: true, Again: true})
+		}
 		for _, q := range a.asks {
 			if r := a.rule(q.Rule); q.State == AskPending && r != nil {
 				out = append(out, Event{Kind: EventAsk, Account: a.name, App: r.App.Name, Hours: r.hours(), Ask: q.ID, Again: true})

@@ -411,3 +411,4 @@
 | 2026-12-24 | 5.6.6 | `balance/guard.go`: kapalı kalma, yeni hesap, açık kapılar (`Doors`) |
 | 2026-12-24 | 5.6.7 | `balance/quick.go` (`Pause`, `Give`, `Prove`), `server/quick.go`: işlem başına kanıt |
 | 2026-12-24 | 5.6.8 | `balance/gate.go`: izinli ve engelli uygulamalar; `helper/front.go` `systemFile` |
+| 2026-12-24 | 5.6.9 | `balance/newapp.go`: yeni uygulama onayı, izin istekleri |

@@ -13,7 +13,8 @@ import 'balance_text.dart';
 String balanceGateText(RcLocalizations l10n, BalanceGate g) => [
   if (g.allowOnly) l10n.gateOnlyAllowed(g.allowed.length),
   if (g.blocked.isNotEmpty) l10n.gateBlockedCount(g.blocked.length),
-  if (!g.allowOnly && g.blocked.isEmpty) l10n.gateAllOpen,
+  if (g.mode == BalanceGateMode.approve) l10n.gateNewAsks,
+  if (g.mode == BalanceGateMode.open && g.blocked.isEmpty) l10n.gateAllOpen,
 ].join(' · ');
 
 /// İzinli ve engelli uygulamalar (5.6.8, ADR-0077).
@@ -47,6 +48,13 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
     final app = await pickBalanceApp(context, ref, widget.deviceId);
     if (app != null && mounted) await _set(app, rule);
   }
+
+  static BalanceGateMode? _suggested(String age) => switch (age) {
+    '2-4' || '5-7' => BalanceGateMode.allow,
+    '8-12' => BalanceGateMode.approve,
+    '13-17' => BalanceGateMode.open,
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -113,20 +121,27 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
         ),
         SettingsGroup(
           children: [
-            SwitchRow(
-              title: l10n.gateAllowOnly,
-              subtitle: [
+            for (final (mode, title, hint) in [
+              (BalanceGateMode.open, l10n.gateOpen, l10n.gateOpenHint),
+              if (g.requests != null)
+                (BalanceGateMode.approve, l10n.gateNew, l10n.gateNewHint),
+              (
+                BalanceGateMode.allow,
+                l10n.gateAllowOnly,
                 l10n.gateAllowOnlyHint,
-                if (const {'2-4', '5-7'}.contains(a.age))
-                  l10n.gateAllowOnlyYoung,
-                if (const {'8-12', '13-17'}.contains(a.age))
-                  l10n.gateAllowOnlyOld,
-              ].join('\n'),
-              value: g.allowOnly,
-              onChanged: _busy
-                  ? null
-                  : (on) => _change((api) => api.gate(a.sid, on)),
-            ),
+              ),
+            ])
+              _GateMode(
+                title: title,
+                subtitle: [
+                  hint,
+                  if (mode == _suggested(a.age)) l10n.gateSuggested,
+                ].join('\n'),
+                selected: g.mode == mode,
+                onTap: _busy || g.mode == mode
+                    ? null
+                    : () => _change((api) => api.gate(a.sid, mode)),
+              ),
           ],
         ),
         if (g.allowOnly || g.allowed.isNotEmpty)
@@ -153,4 +168,32 @@ class _AppRulesPageState extends ConsumerState<AppRulesPage> {
       ],
     );
   }
+}
+
+class _GateMode extends StatelessWidget {
+  const _GateMode({
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+  final String title, subtitle;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    checked: selected,
+    inMutuallyExclusiveGroup: true,
+    child: InkWell(
+      onTap: onTap,
+      child: SettingRow(
+        leading: Icon(
+          selected ? Icons.radio_button_checked : Icons.radio_button_off,
+        ),
+        title: title,
+        subtitle: subtitle,
+      ),
+    ),
+  );
 }

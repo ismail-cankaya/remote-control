@@ -123,7 +123,8 @@ void main() {
     await api.kid('child:1', 'Ayşe', '');
     await api.profile('S-1', '');
     await api.removeKid('child:1');
-    await api.gate('S-1', true);
+    await api.gate('S-1', BalanceGateMode.approve);
+    await api.appAnswer('S-1', 7, allow: true);
     await api.gateApp('S-1', 'steam:1', BalanceAppRule.block);
     await api.gateApp('S-1', 'steam:1', null);
     await api.quickKey('QUJD');
@@ -163,7 +164,8 @@ void main() {
       'balance.kidSave {sid: child:1, name: Ayşe, age: }',
       'balance.profile {sid: S-1, profile: }',
       'balance.kidRemove {sid: child:1}',
-      'balance.gate {sid: S-1, mode: allow}',
+      'balance.gate {sid: S-1, mode: approve}',
+      'balance.appAnswer {sid: S-1, request: 7, allow: true}',
       'balance.gateApp {sid: S-1, app: steam:1, rule: block}',
       'balance.gateApp {sid: S-1, app: steam:1, rule: }',
       'balance.quickKey {key: QUJD}',
@@ -195,6 +197,18 @@ void main() {
     });
     expect(a.gate!.blocked.single.id, 'x');
     expect(a.gate!.allowed.single.id, 'y');
+    expect(a.gate!.requests, isNull);
+    final g = account({
+      'mode': 'approve',
+      'requests': [
+        {
+          'id': 7,
+          'app': {'id': 'x', 'name': 'X'},
+        },
+      ],
+    });
+    expect(g.limited, isTrue);
+    expect(g.gate!.requests!.single.app.name, 'X');
     expect(a.limited, isTrue);
   });
 

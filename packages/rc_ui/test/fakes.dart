@@ -1039,12 +1039,21 @@ class FakeBalance implements BalanceApi {
   }
 
   @override
-  Future<BalanceList> gate(String sid, bool allowOnly) => _do(
-    'gate:$sid:$allowOnly',
+  Future<BalanceList> gate(String sid, BalanceGateMode mode) => _do(
+    'gate:$sid:${mode.name}',
     () => set(
       sid,
-      gate: BalanceGate(allowOnly: allowOnly, apps: _gated(sid)),
+      gate: BalanceGate(mode: mode, apps: _gated(sid), requests: const []),
     ),
+  );
+  @override
+  Future<BalanceList> appAnswer(
+    String sid,
+    int request, {
+    required bool allow,
+  }) => _do(
+    'appAnswer:$sid:$request:$allow',
+    () => set(sid, gate: const BalanceGate(requests: [])),
   );
   List<({BalanceApp app, BalanceAppRule rule})> _gated(String sid) => [
     ...accounts.firstWhere((a) => a.sid == sid).gate!.apps,
@@ -1056,7 +1065,8 @@ class FakeBalance implements BalanceApi {
         () => set(
           sid,
           gate: BalanceGate(
-            allowOnly: accounts.firstWhere((a) => a.sid == sid).gate!.allowOnly,
+            mode: accounts.firstWhere((a) => a.sid == sid).gate!.mode,
+            requests: const [],
             apps: [
               for (final x in _gated(sid))
                 if (x.app.id != app) x,

@@ -57,6 +57,13 @@ func (r *rig) open() {
 			}
 			return App{}, errors.New("yok")
 		},
+		Installed: func(context.Context) ([]App, error) {
+			var out []App
+			for _, a := range r.listed {
+				out = append(out, a)
+			}
+			return out, nil
+		},
 		Notify: func(_ context.Context, _ uint32, n Notice) error {
 			if !r.helper {
 				return errors.New("yok")

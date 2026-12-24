@@ -21,7 +21,7 @@
 | 5.6.6 | Koruma rehberi, hizmet kapalı kaldı bildirimi | `feature/5.6.6-protection-guide` | 92 | 0075 | 👀 |
 | 5.6.7 | Telefondan ara ver, devam et, süre ver | `feature/5.6.7-parent-quick-actions` | 93 | 0076 | 👀 |
 | 5.6.8 | İzinli ve engelli uygulamalar | `feature/5.6.8-app-allow-list` | 94 | 0077 | 👀 |
-| 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | ⏳ |
+| 5.6.9 | Yeni uygulama onayı | `feature/5.6.9-new-app-approval` | 95 | 0078 | 👀 |
 | 5.6.10 | Uygulama kategorileri | `feature/5.6.10-app-categories` | 96 | 0079 | ⏳ |
 | 5.6.11 | Ödev modu | `feature/5.6.11-homework-mode` | 97 | 0080 | ⏳ |
 | 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | ⏳ |
@@ -179,6 +179,23 @@ Seçim, geçici izin, sistem programları ve yardımcı kapalıyken davranış t
 - [ ] **Yalnız izin verdiklerim açılsın**: Dosya Gezgini, Ayarlar, Başlat menüsü ve bu program açık kalsın
 - [ ] Store uygulaması (Hesap Makinesi) ve tarayıcıdan kurulan bir uygulama ile dene
 - [ ] Tam ekran oyunda karartma görünsün
+
+## 5.6.9 — Yeni uygulama onayı
+
+- [x] **1.** Bilinen uygulamalar; sonradan gelen uygulama kapalı
+- [x] **2.** Kararan ekranda **İzin iste**, telefona bildirim, yanıt
+- [x] **3.** Uygulama listesi sayfasında üç durum, yaşa göre öneri
+- [x] **4.** Protokol, ADR-0078, kılavuz, sürüm, test
+
+### Sonuç
+Bilinenler, istek, izin, ret ve hizmetin yeniden başlaması testlidir. Gerçek kurulum ve telefon bildirimi denenemedi.
+
+### Elle denenecekler
+- [ ] Çocuğun hesabı açıkken **Yeni uygulama izin ister**'i seç: bugünkü uygulamalar açılmaya devam etsin
+- [ ] Yeni bir oyun kur ve aç: ekran kararsın, **İzin iste** çıksın
+- [ ] Telefona bildirim gelsin; dokununca süre sayfası açılsın; **İzin ver** deyince ekran açılsın
+- [ ] Başka bir uygulamada **Engelle** de: ekranda istek düğmesi kalmasın
+- [ ] Uygulama güncellenince yeniden izin istemesin
 
 ## Bulut ortamı
 

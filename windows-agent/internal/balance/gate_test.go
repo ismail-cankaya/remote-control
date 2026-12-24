@@ -81,7 +81,7 @@ func TestOnlyAllowedApps(t *testing.T) {
 	r := newRig(t)
 	r.listed = map[string]App{"start:ders": study}
 	r.gateApp("start:ders", AppAllowed)
-	if err := r.SetGate(kid, GateAllow); err != nil {
+	if err := r.SetGate(context.Background(), kid, GateAllow); err != nil {
 		t.Fatal(err)
 	}
 	explorer := App{Keys: []string{"file:explorer"}, Name: "Dosya Gezgini", System: true}
@@ -120,11 +120,11 @@ func TestOnlyAllowedApps(t *testing.T) {
 	if r.see(explorer) == nil {
 		t.Error("engellenen sistem uygulaması açık")
 	}
-	if err := r.SetGate(kid, "yok"); !errors.Is(err, ErrInvalid) {
+	if err := r.SetGate(context.Background(), kid, "yok"); !errors.Is(err, ErrInvalid) {
 		t.Errorf("geçersiz: %v", err)
 	}
 	// Tek yönetici kendini kilitleyemez; ortak hesap yapılırsa olur.
-	if err := r.SetGate(parent, GateAllow); !errors.Is(err, ErrNoOtherAdmin) {
+	if err := r.SetGate(context.Background(), parent, GateAllow); !errors.Is(err, ErrNoOtherAdmin) {
 		t.Errorf("tek yönetici: %v", err)
 	}
 	if err := r.SetAppRule(context.Background(), parent, "file:oyun", AppBlocked); !errors.Is(err, ErrNoOtherAdmin) {
@@ -142,5 +142,86 @@ func TestLimitBeforeGate(t *testing.T) {
 	r.run(5 * time.Minute)
 	if v := r.see(toy); v == nil || v.Blocked || v.App != "" {
 		t.Errorf("süre ekranı olmalı %+v", v)
+	}
+}
+
+func TestNewAppApproval(t *testing.T) {
+	r := newRig(t)
+	r.see(surf) // listede yok ama kullanılmıştı
+	ctx := context.Background()
+	if err := r.SetGate(ctx, kid, GateApprove); !errors.Is(err, ErrNoApp) {
+		t.Fatalf("liste okunamadan açıldı: %v", err)
+	}
+	r.listed = map[string]App{"start:ders": study}
+	if err := r.SetGate(ctx, kid, GateApprove); err != nil {
+		t.Fatal(err)
+	}
+	r.open()
+	for _, a := range []App{study, surf, {Keys: []string{"file:ders"}, Name: "Ders"}} {
+		if v := r.see(a); v != nil {
+			t.Errorf("%s bilinen uygulama kapalı", a.Name)
+		}
+	}
+	if v := r.see(toy); v == nil || !v.Blocked || v.Ask != "" {
+		t.Fatalf("yeni uygulama açıldı %+v", v)
+	}
+	want := func(n int) []AppAsk {
+		t.Helper()
+		w := r.of(kid).Wants
+		if len(w) != n {
+			t.Fatalf("%d istek bekleniyordu: %+v", n, w)
+		}
+		return w
+	}
+	want(0) // kendiliğinden istek gitmez
+	r.shadeAsk = true
+	r.run(tickEvery)
+	q := want(1)[0]
+	if q.Name != "Oyun" || q.ID <= firstWant {
+		t.Errorf("istek %+v", q)
+	}
+	if r.see(toy); r.shade.Ask != AskPending {
+		t.Errorf("bekliyor yazmalı %+v", r.shade)
+	}
+	if x := r.eventsOf(EventAsk); len(x) != 1 || !x[0].NewApp || x[0].Ask != q.ID {
+		t.Errorf("olay %+v", x)
+	}
+	r.open() // istek kalır
+	if want(1)[0].ID != q.ID {
+		t.Error("istek değişti")
+	}
+	r.see(toy)
+	if err := r.AnswerApp(kid, q.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	if r.see(toy) != nil {
+		t.Error("izinden sonra açılmadı")
+	}
+	want(0)
+	if x := r.eventsOf(EventAskDone); len(x) != 1 || x[0].Ask != q.ID {
+		t.Errorf("bildirim kalkmalı %+v", x)
+	}
+	if err := r.AnswerApp(kid, q.ID, false); !errors.Is(err, ErrAnswered) {
+		t.Errorf("ikinci yanıt: %v", err)
+	}
+	// Reddedilen engellilere girer, yeniden istenemez.
+	other := App{Keys: []string{"file:baska"}, Name: "Başka"}
+	r.see(other)
+	r.shadeAsk = true
+	r.run(tickEvery)
+	if err := r.AnswerApp(kid, want(1)[0].ID, false); err != nil {
+		t.Fatal(err)
+	}
+	if v := r.see(other); v == nil || v.Ask != "closed" {
+		t.Errorf("ret %+v", v)
+	}
+	r.shadeAsk = true
+	r.run(tickEvery)
+	want(0)
+	if err := r.SetGate(ctx, kid, GateOpen); err != nil {
+		t.Fatal(err)
+	}
+	if r.see(App{Keys: []string{"file:x"}, Name: "X"}) != nil {
+		t.Error("onay kapanınca açılmadı")
 	}
 }

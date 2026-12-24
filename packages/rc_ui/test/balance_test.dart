@@ -735,7 +735,7 @@ void main() {
     final b = FakeBalance()
       ..set(
         's-cocuk',
-        gate: const BalanceGate(),
+        gate: const BalanceGate(requests: []),
         apps: [const BalanceApp(id: 'o', name: 'Oyun')],
       );
     await open(t, balance: b);
@@ -745,11 +745,9 @@ void main() {
     await t.tap(find.text('Engelle'));
     await settle(t);
     expect(b.calls.last, 'gateApp:s-cocuk:o:block');
-    await t.tap(
-      find.widgetWithText(SwitchRow, 'Yalnız izin verdiklerim açılsın'),
-    );
+    await t.tap(find.text('Yalnız izin verdiklerim açılır'));
     await settle(t);
-    expect(b.calls.last, 'gate:s-cocuk:true');
+    expect(b.calls.last, 'gate:s-cocuk:allow');
     expect(find.text('Uygulamaya izin ver'), findsOne);
     await t.tap(find.widgetWithText(ActionRow, 'Ad o'));
     await t.tap(find.text('Kaldır'));
@@ -758,6 +756,32 @@ void main() {
     await t.tap(find.byType(BackButton));
     await settle(t);
     expect(find.text('Yalnız izinliler açık (0)'), findsOne);
+  });
+
+  testWidgets('yeni uygulama isteği yanıtlanır (5.6.9)', (t) async {
+    final b = FakeBalance()
+      ..set(
+        's-cocuk',
+        apps: [const BalanceApp(id: 'e', name: 'Eski')],
+        gate: const BalanceGate(
+          mode: BalanceGateMode.approve,
+          requests: [
+            BalanceAppRequest(
+              id: 9,
+              app: BalanceApp(id: 'o', name: 'Oyun'),
+            ),
+          ],
+        ),
+      );
+    await open(t, balance: b);
+    expect(find.text('Yeni uygulama izin ister'), findsOne);
+    expect(find.text('cocuk, Oyun için izin istiyor'), findsOne);
+    await t.tap(find.text('Yanıtla'));
+    await settle(t);
+    await t.tap(find.text('İzin ver'));
+    await settle(t);
+    expect(b.calls.last, 'appAnswer:s-cocuk:9:true');
+    expect(find.text('cocuk, Oyun için izin istiyor'), findsNothing);
   });
 
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {

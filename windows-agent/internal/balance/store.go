@@ -109,6 +109,17 @@ var schema = []string{
 		rule TEXT NOT NULL,
 		PRIMARY KEY (sid, app)
 	) WITHOUT ROWID;`,
+	// Yeni uygulama onayı (ADR-0078): bilinen uygulama adları ve bekleyen izin istekleri.
+	fmt.Sprintf(`CREATE TABLE balance_known_apps (sid TEXT NOT NULL, app TEXT NOT NULL, PRIMARY KEY (sid, app)) WITHOUT ROWID;
+	CREATE TABLE balance_app_asks (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		sid TEXT NOT NULL,
+		app TEXT NOT NULL,
+		name TEXT NOT NULL,
+		keys TEXT NOT NULL,
+		at INTEGER NOT NULL
+	);
+	INSERT INTO sqlite_sequence (name, seq) VALUES ('balance_app_asks', %d);`, firstWant),
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
@@ -137,6 +148,8 @@ type account struct {
 	gate    string // GateOpen, GateAllow
 	list    []GatedApp
 	passes  map[string]pass
+	known   map[string]bool // GateApprove: onay istemeyen adlar
+	wants   []AppAsk
 	profile string // Windows hesabında: süresi işleyen (ya da son seçilen) çocuk
 }
 
@@ -245,14 +258,14 @@ func (s store) load() (map[string]*account, error) {
 	if err := rules.Err(); err != nil {
 		return nil, err
 	}
-	if err := errors.Join(s.loadExempt(out), s.loadGate(out)); err != nil {
+	if err := errors.Join(s.loadExempt(out), s.loadGate(out), s.loadNewApps(out)); err != nil {
 		return nil, err
 	}
 	return out, s.loadAsks(out)
 }
 
 func newAccount(sid, name string) *account {
-	return &account{sid: sid, name: name, gate: GateOpen, warned: map[int64]string{}, told: map[int64]string{}, asks: map[int64]Ask{},
+	return &account{sid: sid, name: name, gate: GateOpen, known: map[string]bool{}, warned: map[int64]string{}, told: map[int64]string{}, asks: map[int64]Ask{},
 		apps: map[string]time.Duration{}, dirty: map[string]bool{}}
 }
 

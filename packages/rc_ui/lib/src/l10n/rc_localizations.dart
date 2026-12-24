@@ -9292,7 +9292,7 @@ abstract class RcLocalizations {
   /// İzinli ve engelli uygulamalar (5.6.8)
   ///
   /// In tr, this message translates to:
-  /// **'Yalnız izin verdiklerim açılsın'**
+  /// **'Yalnız izin verdiklerim açılır'**
   String get gateAllowOnly;
 
   /// İzinli ve engelli uygulamalar (5.6.8)
@@ -9300,18 +9300,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Listede olmayan uygulama açılmaz. Masaüstü, Dosya Gezgini, Ayarlar ve Windows\'un kendi araçları açık kalır'**
   String get gateAllowOnlyHint;
-
-  /// İzinli ve engelli uygulamalar (5.6.8)
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu yaş için önerilir'**
-  String get gateAllowOnlyYoung;
-
-  /// İzinli ve engelli uygulamalar (5.6.8)
-  ///
-  /// In tr, this message translates to:
-  /// **'Bu yaşta istemediğiniz uygulamaları engellemek genelde yeter'**
-  String get gateAllowOnlyOld;
 
   /// İzinli ve engelli uygulamalar (5.6.8)
   ///
@@ -9396,6 +9384,78 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'İzinli ve engelli uygulamalar değişti'**
   String get auditBalanceGate;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün uygulamalar açılır'**
+  String get gateOpen;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız engelledikleriniz kapalıdır'**
+  String get gateOpenHint;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni uygulama izin ister'**
+  String get gateNew;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an yüklü olanlar açılır. Sonradan gelen uygulama siz izin verince açılır; çocuk kararan ekrandan izin ister, istek telefonunuza gelir'**
+  String get gateNewHint;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yaş için önerilir'**
+  String get gateSuggested;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni uygulama izin ister'**
+  String get gateNewAsks;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {app} için izin istiyor'**
+  String gateAsking(String name, String app);
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin verirseniz açılır, vermezseniz engellilere girer'**
+  String get gateAskingHint;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Engelle'**
+  String get gateDeny;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir uygulama ebeveynin izin verince açılır'**
+  String get childGateNew;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin istendi, yanıt bekleniyor'**
+  String get childGateAsked;
+
+  /// Yeni uygulama onayı (5.6.9)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama izni isteği yanıtlandı'**
+  String get auditBalanceAppAnswer;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {
