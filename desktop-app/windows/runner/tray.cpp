@@ -28,6 +28,7 @@ constexpr UINT_PTR kRetryTimer = 1;
 constexpr UINT kRetryMs = 2000;
 constexpr UINT kMenuOpen = 1;
 constexpr UINT kMenuQuit = 2;
+constexpr UINT kMenuAsk = 3;
 
 HICON LoadAppIcon(int width_metric, int height_metric) {
   return static_cast<HICON>(::LoadImageW(
@@ -165,6 +166,9 @@ void Tray::ShowMenu(int x, int y) {
   if (menu == nullptr) return;
   if (!status_.empty()) {
     ::AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
+    if (can_ask_) {
+      ::AppendMenuW(menu, MF_STRING, kMenuAsk, L"Ek s\u00fcre iste");
+    }
     ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   }
   ::AppendMenuW(menu, MF_STRING, kMenuOpen, L"A\u00e7");
@@ -182,6 +186,7 @@ void Tray::ShowMenu(int x, int y) {
   if (window_ != nullptr) ::PostMessageW(window_, WM_NULL, 0, 0);
   if (picked == static_cast<int>(kMenuOpen) && events_.open) events_.open();
   if (picked == static_cast<int>(kMenuQuit) && events_.quit) events_.quit();
+  if (picked == static_cast<int>(kMenuAsk) && events_.ask) events_.ask();
 }
 
 LRESULT CALLBACK Tray::WndProc(HWND window, UINT message, WPARAM wparam,

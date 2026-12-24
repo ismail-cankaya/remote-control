@@ -28,9 +28,15 @@ class _Alerts implements PcAlerts {
   @override
   Future<void> messagesRead(String deviceId, int upTo) async =>
       read.add((deviceId, upTo));
-  late void Function(String) open;
+  late void Function(String) open, openBalance;
   @override
-  void listen(void Function(String deviceId) onOpenChat) => open = onOpenChat;
+  void listen(
+    void Function(String deviceId) onOpenChat,
+    void Function(String deviceId) onOpenBalance,
+  ) {
+    open = onOpenChat;
+    openBalance = onOpenBalance;
+  }
 }
 
 void main() {
@@ -118,8 +124,11 @@ void main() {
   testWidgets('sohbet bildirimi önerir; okununca bildirim kalkar', (t) async {
     tall(t);
     final chats = FakeChatStore()..add('client-1', 'selam', fromPc: true);
-    final s = FakeAgentSession(capabilities: caps(extra: {Cap.messageChat}))
-      ..messages = FakeMessages(chats, 'client-1');
+    final s = FakeAgentSession(
+      capabilities: caps(
+        extra: {Cap.messageChat, Cap.balanceLimit, Cap.balanceExtra},
+      ),
+    )..messages = FakeMessages(chats, 'client-1');
     await t.pumpWidget(
       ProviderScope(
         overrides: [
@@ -142,16 +151,17 @@ void main() {
   });
 
   testWidgets('bildirime dokununca konuşma açılır', (t) async {
+    final session = FakeAgentSession(
+      capabilities: caps(
+        extra: {Cap.messageChat, Cap.balanceLimit, Cap.balanceExtra},
+      ),
+    );
     await t.pumpWidget(
       ProviderScope(
         overrides: [
           pcAlertsProvider.overrideWithValue(alerts),
           agentGatewayProvider.overrideWithValue(
-            FakeGateway(
-              sessions: [
-                FakeAgentSession(capabilities: caps(extra: {Cap.messageChat})),
-              ],
-            ),
+            FakeGateway(sessions: [session]),
           ),
           pairedAgentStoreProvider.overrideWithValue(FakeStore([agent('pc')])),
           appPrefsStoreProvider.overrideWithValue(FakePrefsStore()),
@@ -171,6 +181,30 @@ void main() {
     await settle(t);
     expect(nav.read(navProvider).deviceId, 'pc');
     expect(nav.read(navProvider).section, DeviceSection.messages);
+    // Ek süre bildirimi Dijital denge bölümünü açar; sınır varsa bildirimi açmayı önerir.
+    alerts.openBalance('pc');
+    await settle(t);
+    expect(nav.read(navProvider).section, DeviceSection.balance);
+    expect(find.textContaining('haber verilsin mi'), findsNothing);
+    session.balance.set(
+      's-cocuk',
+      rules: const [
+        BalanceRule(id: 1, minutes: 60, action: BalanceAction.warn),
+      ],
+    );
+    await settle(t);
+    await t.tap(
+      find.descendant(
+        of: find.ancestor(
+          of: find.textContaining('haber verilsin mi'),
+          matching: find.byType(Row),
+        ),
+        matching: find.byType(TextButton),
+      ),
+    );
+    await settle(t);
+    expect(alerts.kinds, {PcAlertKind.ask});
+    expect(find.textContaining('haber verilsin mi'), findsNothing);
   });
 
   testWidgets('masaüstünde görünmez', (t) async {

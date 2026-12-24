@@ -28,6 +28,8 @@ class BalanceRule {
     this.over = false,
     this.remaining = Duration.zero,
     this.app,
+    this.extra = Duration.zero,
+    this.request,
   });
   final int id;
 
@@ -41,6 +43,13 @@ class BalanceRule {
   final bool over;
   final Duration remaining;
 
+  /// Yalnız bugün için eklenen süre.
+  final Duration extra;
+
+  /// Bugünkü son ek süre isteği.
+  final BalanceRequest? request;
+  bool get asking => request?.state == BalanceRequestState.pending;
+
   static BalanceRule? fromJson(Object? json) {
     if (json is! Map) return null;
     final id = json['id'], minutes = json['minutes'];
@@ -53,6 +62,32 @@ class BalanceRule {
       over: json['over'] == true,
       remaining: _seconds(json['remainingSeconds']),
       app: BalanceApp.fromJson(json['app']),
+      extra: _seconds(json['extraSeconds']),
+      request: BalanceRequest.fromJson(json['request']),
+    );
+  }
+}
+
+enum BalanceRequestState { pending, granted, denied }
+
+/// Ek süre isteği.
+class BalanceRequest {
+  const BalanceRequest({required this.id, required this.state, this.at});
+  final int id;
+  final BalanceRequestState state;
+  final DateTime? at;
+
+  static BalanceRequest? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final id = json['id'], at = json['at'];
+    final state = BalanceRequestState.values
+        .where((s) => s.name == json['state'])
+        .firstOrNull;
+    if (id is! int || state == null) return null;
+    return BalanceRequest(
+      id: id,
+      state: state,
+      at: at is String ? DateTime.tryParse(at) : null,
     );
   }
 }
@@ -172,6 +207,17 @@ abstract interface class BalanceApi {
   /// Saat düzeltildikten sonra sayılan günü ve saat dilimini bilgisayarınkine getirir.
   Future<List<BalanceAccount>> align(String sid);
 
+  /// Ekrandaki kişi [id] sınırı için ek süre ister; yalnız bilgisayarın kendisinden.
+  Future<List<BalanceAccount>> ask(int id);
+
+  /// İsteği yanıtlar; [minutes] 0 reddeder. İkinci yanıt `answered` hatası alır.
+  Future<List<BalanceAccount>> answer(
+    String sid,
+    int id, {
+    required int request,
+    required int minutes,
+  });
+
   /// Bir şey değişti; [get] ile okunur.
   Stream<void> get changes;
 }
@@ -219,6 +265,20 @@ class BalanceClient implements BalanceApi {
   @override
   Future<List<BalanceAccount>> align(String sid) =>
       _call('balance.align', {'sid': sid});
+  @override
+  Future<List<BalanceAccount>> ask(int id) => _call('balance.ask', {'id': id});
+  @override
+  Future<List<BalanceAccount>> answer(
+    String sid,
+    int id, {
+    required int request,
+    required int minutes,
+  }) => _call('balance.answer', {
+    'sid': sid,
+    'id': id,
+    'request': request,
+    'minutes': minutes,
+  });
   @override
   Stream<void> get changes =>
       _events.where((e) => e.event == 'balance.changed').map((_) {});

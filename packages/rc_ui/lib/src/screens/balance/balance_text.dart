@@ -30,11 +30,14 @@ String balanceActionText(RcLocalizations l10n, BalanceAction a) => switch (a) {
 };
 
 /// Kuralın bugünkü durumu.
-String balanceRuleState(RcLocalizations l10n, BalanceRule r) => r.skipped
-    ? l10n.balanceSkipped
-    : r.over
-    ? l10n.balanceOver
-    : l10n.balanceLeft(balanceTime(l10n, r.remaining, roundUp: true));
+String balanceRuleState(RcLocalizations l10n, BalanceRule r) => [
+  r.skipped
+      ? l10n.balanceSkipped
+      : r.over
+      ? l10n.balanceOver
+      : l10n.balanceLeft(balanceTime(l10n, r.remaining, roundUp: true)),
+  if (r.extra > Duration.zero) l10n.balanceExtra(balanceTime(l10n, r.extra)),
+].join(' · ');
 
 /// Tepsi satırı. Bilgisayarın sınırı yoksa en az kalan uygulama sınırı, adıyla.
 String balanceTrayText(RcLocalizations l10n, BalanceRule r) => r.app != null

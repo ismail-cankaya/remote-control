@@ -131,6 +131,7 @@ bool FlutterWindow::OnCreate() {
         call_ = ticket;
         SendTray("call", "");
       },
+      [this] { SendTray("ask", ""); },
   });
   if (hidden_) {
     ::SetTimer(GetHandle(), kHiddenStartTimer, kHiddenStartMs, nullptr);
@@ -193,6 +194,9 @@ void FlutterWindow::OnTrayCall(
     result->Success();
   } else if (call.method_name() == "setStatus") {
     tray_.SetStatus(WideFromUtf8(text("text")));
+    const EncodableValue* ask = arg("ask");
+    const bool* can_ask = ask == nullptr ? nullptr : std::get_if<bool>(ask);
+    tray_.SetCanAsk(can_ask != nullptr && *can_ask);
     result->Success();
   } else if (call.method_name() == "notify") {
     result->Success(EncodableValue(tray_.Notify(

@@ -7872,6 +7872,108 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur.'**
   String get balanceSleepHint;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} ek süre istiyor'**
+  String balanceAsking(String name);
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, {app} için ek süre istiyor'**
+  String balanceAskingApp(String name, String app);
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıtla'**
+  String get balanceAnswer;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dakika ver'**
+  String balanceGive(int n);
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get balanceDeny;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'bugün {time} ek süre'**
+  String balanceExtra(String time);
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre iste'**
+  String get balanceAskMore;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'İste'**
+  String get balanceAskShort;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'İstek yöneticinin telefonuna gider'**
+  String get balanceAskMoreHint;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre istendi'**
+  String get balanceAskSent;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yanıt gelince bu bilgisayarda yazacak.'**
+  String get balanceAskSentHint;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre istenemedi'**
+  String get balanceAskFailed;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre istenince bu telefona haber verilsin mi?'**
+  String get balanceAskOffer;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre istenince'**
+  String get pcAlertAsk;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı olan kişi bilgisayardan ek süre isterse'**
+  String get pcAlertAskSubtitle;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre istendi'**
+  String get auditBalanceAsk;
+
+  /// Ek süre (5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ek süre isteği yanıtlandı'**
+  String get auditBalanceAnswer;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

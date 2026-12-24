@@ -9,7 +9,7 @@ import 'photo_backup.dart' show backupTargetJson;
 import 'providers.dart';
 
 /// Bilgisayarın telefona bildirebildiği olaylar (protokol §13).
-enum PcAlertKind { message, disk, battery, job, rule, clock }
+enum PcAlertKind { message, ask, disk, battery, job, rule, clock }
 
 /// Açık uyarılar. [error]: unpaired ya da old (ajan uyarı vermiyor).
 typedef PcAlertState = ({Set<PcAlertKind> kinds, String? error});
@@ -32,7 +32,11 @@ abstract interface class PcAlerts {
 
   /// Mesaj bildirimine dokununca bilgisayarın kimliğiyle çağrılır; dinlemeden önceki açılış da
   /// bildirilir.
-  void listen(void Function(String deviceId) onOpenChat);
+  /// [onOpenBalance]: ek süre bildirimine dokunuldu.
+  void listen(
+    void Function(String deviceId) onOpenChat,
+    void Function(String deviceId) onOpenBalance,
+  );
 }
 
 class ChannelPcAlerts implements PcAlerts {
@@ -82,16 +86,23 @@ class ChannelPcAlerts implements PcAlerts {
   );
 
   @override
-  void listen(void Function(String deviceId) onOpenChat) {
-    Future<void> take() async {
-      final id = await _m.invokeMethod<String>('takeChat');
-      if (id != null) onOpenChat(id);
+  void listen(
+    void Function(String deviceId) onOpenChat,
+    void Function(String deviceId) onOpenBalance,
+  ) {
+    Future<void> take(String method, void Function(String) open) async {
+      final id = await _m.invokeMethod<String>(method);
+      if (id != null) open(id);
     }
 
+    Future<void> chat() => take('takeChat', onOpenChat);
+    Future<void> balance() => take('takeBalance', onOpenBalance);
     _m.setMethodCallHandler((c) async {
-      if (c.method == 'chat') await take();
+      if (c.method == 'chat') await chat();
+      if (c.method == 'balance') await balance();
     });
-    unawaited(take().catchError((Object _) {}));
+    unawaited(chat().catchError((Object _) {}));
+    unawaited(balance().catchError((Object _) {}));
   }
 }
 

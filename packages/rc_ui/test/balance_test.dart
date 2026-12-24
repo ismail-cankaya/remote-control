@@ -339,6 +339,34 @@ void main() {
     });
   });
 
+  testWidgets('ek süre isteği yanıtlanır', (t) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    s.balance
+      ..set('s-cocuk', rules: [rule(over: true, remaining: Duration.zero)])
+      ..request('s-cocuk', 1, null);
+    await settle(t);
+    expect(find.text('cocuk ek süre istiyor'), findsOneWidget);
+    expect(find.text('Ek süre iste'), findsNothing, reason: 'telefon istemez');
+    await t.tap(find.text('Yanıtla'));
+    await settle(t);
+    await t.tap(find.text('30 dakika ver'));
+    await settle(t);
+    expect(s.balance.calls.last, 'answer:s-cocuk:1:9:30');
+    expect(find.text('Yanıtla'), findsNothing);
+    expect(
+      find.textContaining('30 dk kaldı · bugün 30 dk ek süre'),
+      findsOneWidget,
+    );
+    s.balance.request('s-cocuk', 1, null);
+    await settle(t);
+    await t.tap(find.text('Yanıtla'));
+    await settle(t);
+    await t.tap(find.text('Reddet'));
+    await settle(t);
+    expect(s.balance.calls.last, 'answer:s-cocuk:1:9:0');
+  });
+
   testWidgets('sayaç kullanılamıyorsa bölüm bunu yazar', (t) async {
     await open(
       t,
@@ -369,6 +397,28 @@ void main() {
       await t.tap(find.byType(Switch).last);
       await settle(t);
       expect(gw.balance.calls.last, 'skip:s-cocuk:1:true');
+    });
+
+    testWidgets('ekrandaki hesap ek süre ister, Yönetici Modu gerekmez', (
+      t,
+    ) async {
+      final gw = BalanceAdmin();
+      gw.balance.set('s-cocuk', rules: [rule()]);
+      tall(t);
+      await t.pumpWidget(
+        app(
+          const Scaffold(
+            body: SingleChildScrollView(child: BalanceView(deviceId: null)),
+          ),
+          admin: gw,
+        ),
+      );
+      await settle(t);
+      await t.tap(find.text('İste'));
+      await settle(t);
+      expect(gw.balance.calls, ['ask:1']);
+      expect(find.text('İste'), findsNothing);
+      expect(find.text('cocuk ek süre istiyor'), findsOneWidget);
     });
 
     testWidgets('eski serviste satır yok', (t) async {
@@ -412,6 +462,24 @@ void main() {
       );
       await settle(t);
       expect(tray.status.last, 'Bugünkü süre doldu');
+      // Menüden ek süre istenir; bekleyen istek varken seçenek kalkar.
+      expect(tray.canAsk, isTrue);
+      tray.asks_.add(null);
+      await settle(t);
+      expect(gw.balance.calls, ['ask:1']);
+      expect(tray.shown.single.$1, 'Ek süre istendi');
+      expect(tray.canAsk, isFalse);
+      gw.balance
+        ..request('s-cocuk', 1, 0)
+        ..askError = const RcRemoteException(
+          'conflict',
+          'Yeniden istemek için birkaç dakika bekleyin',
+        );
+      await settle(t);
+      tray.asks_.add(null);
+      await settle(t);
+      expect(tray.shown.last.$1, 'Ek süre istenemedi');
+      expect(tray.shown.last.$2, contains('birkaç dakika'));
       // Başka hesabın sınırı bu ekranda gösterilmez.
       gw.balance.set('s-cocuk', rules: const []);
       gw.balance.set('s-yonetici', rules: [rule()]);
