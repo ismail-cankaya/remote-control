@@ -1,6 +1,6 @@
 # ADR-0068: Dijital denge — kullanım sayacı ve süre sınırı
 
-- **Durum:** Kabul (5.0.0 günlük sınır)
+- **Durum:** Kabul (5.0.0 günlük sınır, 5.1.0 uygulama sınırı)
 - **Tarih:** 2026-12-24
 - **Karar veren:** Kullanıcı (plan); ayrıntılar öneridir
 
@@ -13,7 +13,7 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 2. Oturumu açık ve kilitsiz her hesap sayılır, uzak masaüstü dahil. Kilit durumu okunamazsa kilitsiz sayılır.
 3. 5 dakika dokunulmamışsa ve ses çalmıyorsa sayaç durur. İlk 5 dakika sayılmış kalır; ses kesildikten sonraki 60 saniye çalıyor sayılır.
 4. Süre 5 saniyede bir, bilgisayarın uyanık geçirdiği süreyi veren sayaçla ölçülür. Duvar saati değişince ölçü değişmez, uyku sayılmaz. Toplamlar en geç 20 saniyede diske yazılır; 30 saniyeden uzun boşluk (hizmet kapalıydı) sayılmaz.
-5. Uygulama adı ve pencere başlığı kaydedilmez. Kullanımın olduğu son 90 gün saklanır.
+5. Pencere başlığı kaydedilmez, hiç okunmaz. Önde duran uygulamanın adı ve süresi 5.1.0'dan başlayarak kaydedilir. Kullanımın olduğu son 90 gün saklanır.
 
 ### Gün
 1. Gün, kuralın konduğu andaki saat dilimine göre döner. Windows'ta standart kullanıcı saat dilimini değiştirebildiği için sonraki değişiklik günü değiştirmez.
@@ -35,6 +35,16 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 4. Sınır konmayan başka bir etkin Windows yönetici hesabı yoksa sınır konamaz (`no_other_admin`): yoksa sınırı kimse kaldıramazdı.
 5. Yanlış hesap adı da yanlış parola gibi kilit sayacına girer.
 
+### Uygulama sınırı (5.1.0)
+1. Süre yalnız **öndeki** uygulamaya yazılır; masaüstü ve görev çubuğu uygulama sayılmaz. Her adım tek uygulamaya gittiği için toplam, bilgisayar süresini aşamaz.
+2. **Uygulama dosya adından tanınmaz.** Sırayla şunlara bakılır: Windows'un verdiği paket kimliği, Başlat menüsünde olan pencere kimliği ya da oyunun kurulum klasörü, .exe'nin içindeki sürüm bilgisi (şirket, ürün, özgün ad). Yalnız hiçbiri yoksa dosya adı kullanılır. Bir uygulamanın bütün bu adları kurala birlikte yazılır; biri tutarsa sınır uygulanır.
+3. Pencerenin kendi bildirdiği kimlik yalnız yüklü bir uygulamanınkiyle eşleşiyorsa kullanılır; yoksa program başka bir uygulama gibi görünebilirdi.
+4. Tarayıcıdan kurulan uygulama (ör. YouTube) ayrı sayılır, ama tarayıcının sınırı onu da kapsar.
+5. Kilit yalnız o uygulama öndeyken gelir. Uyarıdan sonraki 60 saniye, uygulamanın önde durduğu süreyle ölçülür; başka pencereye geçip dönmek onu baştan başlatmaz. Kilit açılınca 60 saniye yeniden verilir.
+6. Bilgisayar ve uygulama sınırı ayrı işler; önce dolan uygulanır. Aynı anda iki uyarı çıkarsa daha önemlisi gösterilir.
+7. Aynı uygulama başka bir kısayoldan seçilirse ikinci kural açılmaz, var olan değişir.
+8. Yardımcı yanıt vermezse son bilinen uygulama önde sayılır.
+
 ## Değerlendirilen Alternatifler
 - **Sayacı yardımcıda tutmak:** yardımcı kullanıcının oturumunda çalışır, Görev Yöneticisi'nden kapatılabilir.
 - **Süreyi Windows olay günlüğünden çıkarmak:** boşta kalma ve ses bilgisi yoktur, saat değişince toplam bozulur.
@@ -45,5 +55,8 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 - **Sınır:** Windows yöneticisi olan kişi hizmeti durdurabilir. Arayüz bunu sınır konurken yazar ve standart hesap önerir.
 - **Sınır:** bilgisayarı başka bir sistemle açmak ya da BIOS saatini ileri almak engellenemez; ikincisi günlüğe düşer.
 - **Sınır:** kendi oturumundaki yardımcıya kod yerleştirebilen biri "dokunulmuyor" bilgisini taklit edebilir.
+- **Sınır (5.1.0):** sürüm bilgisi olmayan bir programın adını değiştirmek ya da sürüm bilgisini bir araçla değiştirmek uygulama sınırını aşar. Bilgisayarın toplam sınırı bundan etkilenmez.
+- **Sınır (5.1.0):** yardımcıyı sürekli kapatan kişi, süreyi son uygulamaya yazdırır. 5.2.0'da öndeki uygulamayı SYSTEM yetkili bir süreç de okur.
+- **Sınır (5.1.0):** Java ya da Python ile çalışan programlar aynı .exe'yi kullanır ve birlikte sayılır.
 - **Sınır:** kilidi art arda açan kişi her seferinde 60 saniye kazanır. Bu süre sayaca eklenir.
 - Etkilenen projeler: `windows-agent`, `packages`, `desktop-app`, `mobile-app`, `protocol`.

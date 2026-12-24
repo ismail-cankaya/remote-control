@@ -326,8 +326,9 @@ Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.
 ### Dijital denge
 Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını gösterir ve günlük sınır koyar (5.0.0). Telefonda ve başka bilgisayarda cihazın **Dijital denge** bölümünde, bilgisayarın kendisinde **Ayarlar → Bu PC'ye erişim → Dijital denge**'dedir.
 
-- **Ne sayılır:** oturum açık ve kilitsizken geçen süre. 5 dakika dokunulmaz ve ses çalmazsa sayaç durur; film izlerken durmaz. Hangi uygulamanın açık olduğu kaydedilmez.
+- **Ne sayılır:** oturum açık ve kilitsizken geçen süre. 5 dakika dokunulmaz ve ses çalmazsa sayaç durur; film izlerken durmaz. Önde duran uygulamaların adı ve süresi de kaydedilir; pencere başlıkları kaydedilmez.
 - **Sınır koyma:** hesabın altında **Sınır koy**'a basın, süreyi ve süre dolunca ne olacağını seçin: **Yalnız uyar** ya da **Kilitle**. Yönetici Modu gerekir.
+- **Uygulamaya sınır** (5.1.0): hesabın **uygulamalar** kutusunda bugün kullanılanlar süreleriyle görünür. Birine dokunun ya da **Seç** ile listeden alın. Süre yalnız uygulama öndeyken sayılır, ekran da yalnız o öndeyken kilitlenir. Kilidi açtıktan sonra uygulamayı kapatmak için 60 saniye vardır.
 - **Uyarılar:** 10 dakika ve 1 dakika kala, bir de süre dolunca bilgisayarda küçük bir pencere çıkar. **Kilitle** seçiliyse 60 saniye sonra ekran kilitlenir. Kilit açılırsa 60 saniye sonra yine kilitlenir. Açık programlar kapanmaz, bilgisayar her zaman kapatılabilir.
 - **Bugün uygulama:** sınırı yalnız bugün durdurur, yarın kendiliğinden geri gelir.
 - **Kalan süre:** uygulama açıkken saatin yanındaki simgenin üstüne gelince görünür. Hep görünmesi için o hesapta **Windows açılınca başlat** açık olmalı.

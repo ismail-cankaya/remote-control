@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 (`release/5`)
-- **Sıradaki:** 5.1.0, dal `feature/5.1-app-usage-limits` (`release/5`'ten)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.1.0 (`release/5`)
+- **Sıradaki:** 5.2.0, dal `feature/5.2-dim-and-sleep-actions` (`release/5`'ten)
 
 ## Çalışma kuralları
 
@@ -33,7 +33,7 @@
 | 4.1 | Görüntülü görüşme | `feature/4.1-video-calls` | 76 | 0067 | ✅ |
 | 4.2 | Ekran paylaşımı sırasında görüşme | `feature/4.2-calls-during-screen-sharing` | 77 | 0067 | ✅ |
 | 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | 👀 |
-| 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | ⬜ |
+| 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | 👀 |
 | 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | ⬜ |
 | 5.3 | Ek süre | `feature/5.3-extra-time-requests` | 83 | 0068 | ⬜ |
 | 5.4 | Zaman dilimleri, istisnalar | `feature/5.4-time-windows-and-exceptions` | 84 | 0068 | ⬜ |
@@ -283,3 +283,26 @@ Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, Kotlin 
 - [ ] Sınırlı kişinin kendi parolasıyla, ikinci bir standart hesapla ve bilgisayardaki onayla Yönetici Modu'nu açmayı denemesi
 - [ ] **Bugün uygulama** sonrası ertesi gün
 - [ ] Tepsi simgesinde kalan süre; uygulama Windows ile gizli açılırken pencerenin görünmemesi
+
+## 5.1.0 — Uygulamaya özel sınır
+
+- [x] **1.** Öndeki uygulamayı dosya adından bağımsız tanıma
+- [x] **2.** Uygulama başına sayma, uygulama kuralı, eylemin yalnız uygulama öndeyken gelmesi
+- [x] **3.** `balance.apps`, `balance.save` içinde `app`; günlükte uygulama adı
+- [x] **4.** Bugünkü kullanım uygulama uygulama, listeden seçerek sınır koyma
+- [x] **5.** Protokol, ADR, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, `rc_ui` 810, masaüstü 29, mobil 37. Kotlin değişmedi, testleri çalıştırılmadı.
+
+- Bir sistem programının başka adla kopyası bu bilgisayarda gerçekten denendi: aynı uygulama olarak tanındı.
+- Yardımcı sürekli kapatılırsa süre son uygulamaya yazılır; 5.2'de SYSTEM yetkili süreç bunu kapatır.
+
+### Elle denenecekler
+- [ ] Adı değiştirilmiş ve başka klasöre kopyalanmış .exe
+- [ ] Mağaza uygulaması (Hesap Makinesi, yeni Not Defteri), tarayıcı, tarayıcıdan kurulan uygulama
+- [ ] Discord gibi kendini güncelleyen uygulamaya listeden sınır koyma
+- [ ] Tam ekran oyunda uyarının görünmesi ve kilit
+- [ ] Uygulama ve bilgisayar sınırı birlikte
+- [ ] Kilit açıldıktan sonra uygulamayı kapatma; başka uygulamada kilit gelmemesi
+- [ ] Yönetici olarak açılan uygulama
