@@ -19,6 +19,8 @@ final _pcCaps = Capabilities(
     Cap.clipboardWrite: CapabilityState.available,
     Cap.gamepadControl: CapabilityState.available,
     Cap.inputSend: CapabilityState.available,
+    Cap.messageChat: CapabilityState.available,
+    Cap.supportCall: CapabilityState.available,
   },
   sessionActive: true,
   user: 'ali',
@@ -78,6 +80,7 @@ Future<NavNotifier> pumpShell(
             ],
           )
           ..messages = _sampleChat()
+          ..support = (FakeSupport()..autoActive = true)
           ..openWindows = const [
             WindowInfo(
               id: 'w1',
@@ -282,6 +285,19 @@ Future<void> visitPages(
     if (s == DeviceSection.apps) {
       nav.setAppsView(AppsView.processes);
       await at('PC İşlemler');
+    }
+    if (s == DeviceSection.call) {
+      await t.ensureVisible(find.text('Görüşme iste'));
+      await settle(t);
+      await t.tap(find.text('Görüşme iste'));
+      await at('PC görüşme sürüyor');
+      nav.openSection(DeviceSection.audio);
+      await at('PC görüşme satırı');
+      nav.openSection(DeviceSection.call);
+      await settle(t);
+      await t.ensureVisible(find.text('Görüşmeyi bitir'));
+      await settle(t);
+      await t.tap(find.text('Görüşmeyi bitir'));
     }
   }
   nav.openSection(DeviceSection.files);

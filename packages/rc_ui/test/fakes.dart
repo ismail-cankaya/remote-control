@@ -531,6 +531,9 @@ class FakeSupport implements SupportAdminApi, SupportPcApi {
   Object? error;
   SupportJoined? joined;
 
+  /// İstek hemen kabul edilmiş ve bağlanmış gibi davranılır.
+  bool autoActive = false;
+
   @override
   Stream<SupportEvent> get events => events_.stream;
 
@@ -540,6 +543,12 @@ class FakeSupport implements SupportAdminApi, SupportPcApi {
     if (elevation?.active == false) throw adminRequired;
     if (error case final e?) throw e;
     calls.add('request ${media.map((m) => m.name).join(',')}');
+    if (autoActive) {
+      Timer.run(
+        () =>
+            events_.add(SupportStateChanged('g1', SupportState.active, media)),
+      );
+    }
     return 'g1';
   }
 
