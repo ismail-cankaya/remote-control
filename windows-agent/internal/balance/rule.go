@@ -50,6 +50,8 @@ type App struct {
 	Name string   `json:"name"`
 	// System: Windows'un ya da bu programın kendi dosyası; yalnız öndeki uygulamada dolar.
 	System bool `json:"system,omitempty"`
+	// Category yalnız öndeki uygulamada, kullanım listesinde ve kategori sınırında dolar.
+	Category string `json:"-"`
 }
 
 func (a App) valid() bool {
@@ -95,6 +97,9 @@ func (r Rule) whole() bool { return len(r.App.Keys) == 0 }
 
 // matches: kural bu uygulamayı kapsıyor.
 func (r Rule) matches(a *App) bool {
+	if c := r.Category(); c != "" {
+		return a != nil && a.Category == c
+	}
 	return a != nil && slices.ContainsFunc(a.Keys, func(k string) bool { return slices.Contains(r.App.Keys, k) })
 }
 

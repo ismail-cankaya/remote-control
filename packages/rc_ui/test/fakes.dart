@@ -1083,6 +1083,21 @@ class FakeBalance implements BalanceApi {
     holidays: freeDays,
     doors: doors,
     quickKey: key,
+    categorized: categorized,
+  );
+  List<BalanceApp>? categorized;
+  @override
+  Future<BalanceList> category(
+    String app,
+    BalanceCategory? category, {
+    bool auto = false,
+  }) => _do(
+    'category:$app:${category?.name}:$auto',
+    () => categorized = [
+      for (final x in categorized!)
+        if (x.id != app) x,
+      if (!auto) BalanceApp(id: app, name: 'Ad $app', category: category),
+    ],
   );
   @override
   Future<BalanceList> holidays(List<BalanceHoliday> list) => _do(

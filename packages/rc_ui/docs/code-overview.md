@@ -288,3 +288,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.6.7 | `balance/quick.dart`, `state/quick_approver.dart` |
 | 2026-12-24 | 5.6.8 | `balance/app_rules.dart` (`AppRulesPage`), `balance/app_picker.dart` |
 | 2026-12-24 | 5.6.9 | `balance/app_rules.dart` üç durum |
+| 2026-12-24 | 5.6.10 | `balance/categories.dart` (`CategoriesPage`) |

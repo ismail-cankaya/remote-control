@@ -211,3 +211,4 @@
 | 2026-12-24 | 5.6.7 | `BalanceQuick`, `BalanceApi.quick` |
 | 2026-12-24 | 5.6.8 | `BalanceGate`, `BalanceAppRule` |
 | 2026-12-24 | 5.6.9 | `BalanceGateMode`, `BalanceAppRequest` |
+| 2026-12-24 | 5.6.10 | `BalanceCategory` |
