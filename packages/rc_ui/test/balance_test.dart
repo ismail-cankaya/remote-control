@@ -669,6 +669,97 @@ void main() {
     });
   });
 
+  group('çocuk profilleri (5.6.4)', () {
+    testWidgets('eklenir, öneri uygulanır, hesaba bağlanır, silinir', (
+      t,
+    ) async {
+      final b = FakeBalance();
+      await open(t, balance: b);
+      expect(find.text('Çocuk ekle'), findsNothing, reason: 'eski bilgisayar');
+      b
+        ..set('s-cocuk', profile: '')
+        ..set('s-yonetici', profile: '');
+      await settle(t);
+      await t.tap(find.text('Ekle'));
+      await settle(t);
+      await t.enterText(find.byType(TextField), 'Ayşe');
+      await t.pump();
+      await t.tap(find.text('5-7'));
+      await t.pump();
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(b.calls, ['kid:null:Ayşe:5-7']);
+      expect(find.text('5-7 yaş'), findsOneWidget);
+      await t.tap(find.text('Göster'));
+      await settle(t);
+      expect(find.textContaining('Hafta sonu günde 1 sa 30 dk'), findsOne);
+      expect(find.textContaining('resmî kural değildir'), findsOne);
+      await t.tap(find.text('Uygula'));
+      await settle(t);
+      expect(b.calls.skip(1), [
+        'save:child:2:60:dim:60,60,60,60,60,90,90',
+        'hours:child:2:12347 08:00-19:30,56 08:00-20:00:dim',
+      ]);
+      final row = find.widgetWithText(ActionRow, 'Hesabı kullanan çocuk');
+      await t.tap(find.descendant(of: row.first, matching: find.text('Seç')));
+      await settle(t);
+      await t.tap(find.widgetWithText(SimpleDialogOption, 'Ayşe'));
+      await settle(t);
+      expect(b.calls.last, 'profile:s-cocuk:child:2');
+      expect(find.textContaining('Ayşe. Süre onun profiline'), findsOne);
+      await t.tap(find.text('Sil'));
+      await settle(t);
+      await t.tap(find.text('Sil').last);
+      await settle(t);
+      expect(b.calls.last, 'removeKid:child:2');
+    });
+
+    testWidgets('birden çok çocukta kimin kullandığı sorulur', (t) async {
+      final b = FakeBalance();
+      await b.kid(null, 'Ayşe', '');
+      await b.kid(null, 'Ali', '');
+      b.set(
+        's-cocuk',
+        shared: true,
+        child: BalanceChild.off,
+        profile: '',
+        now: const BalanceNow(reason: BalanceReason.parent),
+      );
+      b.calls.clear();
+      await open(t, balance: b);
+      await t.tap(find.widgetWithText(SwitchRow, 'Şimdi çocuk kullanıyor'));
+      await settle(t);
+      expect(b.calls, isEmpty);
+      await t.tap(find.widgetWithText(SimpleDialogOption, 'Ali'));
+      await settle(t);
+      expect(b.calls, ['child:s-cocuk:true:child:3']);
+    });
+
+    test('tepsi çocuğun süresini gösterir', () {
+      final accounts = [
+        BalanceAccount(
+          sid: 's',
+          name: r'EV\baba',
+          current: true,
+          shared: true,
+          child: BalanceChild.on,
+          profile: 'child:1',
+          rules: [rule(minutes: 5)],
+        ),
+        BalanceAccount(
+          sid: 'child:1',
+          name: 'Ayşe',
+          kid: true,
+          current: true,
+          rules: [rule()],
+        ),
+      ];
+      expect(balanceTrayRule(accounts)!.minutes, 120);
+      expect(balanceTrayChild(accounts)!.sid, 's');
+      expect(balanceTrayLine(accounts), 'Kalan süre: 40 dk');
+    });
+  });
+
   group('ortak hesap (5.6.1)', () {
     FakeBalance only({BalanceParent? parent = const BalanceParent()}) =>
         FakeBalance()

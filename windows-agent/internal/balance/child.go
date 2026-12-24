@@ -30,14 +30,14 @@ func (e *Engine) SetChildOnly(sid string, on bool) error {
 }
 
 // SetChild "Şimdi çocuk kullanıyor"u açar ya da kapatır; kapatmanın yetkisini çağıran denetler.
-// sid boşsa ekrandaki hesaptır.
-func (e *Engine) SetChild(sid string, on bool) error {
+// sid boşsa ekrandaki hesaptır. kid doluysa kullanan çocuktur; boşsa son seçilen kalır.
+func (e *Engine) SetChild(sid string, on bool, kid string, admin bool) error {
 	return e.setChild(sid, func(a *account) (ChildMode, error) {
 		switch {
 		case a.child == ChildAlways:
 			return 0, ErrInvalid
 		case on:
-			return ChildOn, nil
+			return ChildOn, e.pickKid(a, kid, admin)
 		}
 		return ChildOff, nil
 	})
@@ -54,15 +54,16 @@ func (e *Engine) setChild(sid string, f func(*account) (ChildMode, error)) error
 		if a == nil || !a.shared {
 			return ErrUnknown
 		}
+		was := a.profile
 		next, err := f(a)
-		if err != nil || next == a.child {
+		if err != nil || next == a.child && was == a.profile {
 			return err
 		}
 		if err := e.s.saveChild(sid, next); err != nil {
 			return err
 		}
 		if next == ChildOn {
-			x = &Event{Kind: EventChildOn, Account: a.name}
+			x = &Event{Kind: EventChildOn, Account: a.name, Kid: e.kidOf(a)}
 		}
 		e.childChanged(a, next)
 		return nil
@@ -111,4 +112,12 @@ func (e *Engine) Child(sid string) ChildMode {
 func (s store) saveChild(sid string, m ChildMode) error {
 	_, err := s.db.Exec(`UPDATE balance_accounts SET child = ? WHERE sid = ?`, m, sid)
 	return err
+}
+
+// kidOf hesabın bağlı olduğu çocuğun adıdır.
+func (e *Engine) kidOf(a *account) string {
+	if kid := e.accounts[a.profile]; a.profile != "" && kid != nil {
+		return kid.name
+	}
+	return ""
 }

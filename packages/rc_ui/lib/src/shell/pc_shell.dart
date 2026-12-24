@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
@@ -88,12 +87,10 @@ class _PcShellState extends ConsumerState<PcShell> {
         );
         _supportCalls = tray.callRequests.listen((_) => join());
         join(); // uygulama kabul edilen görüşme için açıldı
-        // Açmayı NotificationMirror yapar; kapatmak parola ister, sayfasında sorulur.
+        // Açmayı NotificationMirror yapar; parola ya da çocuk seçimi gerekiyorsa sayfa açılır.
         _children = tray.childRequests.listen((_) {
-          final a = balanceTrayChild(
-            container.read(balanceProvider(null)).value,
-          );
-          if (a?.child == BalanceChild.on && !_balanceOpen) {
+          final accounts = container.read(balanceProvider(null)).value;
+          if (balanceTrayOpens(accounts) && !_balanceOpen) {
             _balanceOpen = true;
             unawaited(
               nav

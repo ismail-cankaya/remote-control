@@ -127,6 +127,7 @@ const (
 type Event struct {
 	Kind    string
 	Account string
+	Kid     string // EventChildOn: seçili çocuk
 	App     string
 	Action  string
 	Jump    time.Duration // EventClock: ileri +, geri -
@@ -187,6 +188,7 @@ type Options struct {
 // live, ekrandaki bir oturumun kilitsiz geçen dönemidir.
 type live struct {
 	sid       string
+	who       string // süresi işleyen hesap (Engine.who)
 	locked    bool
 	lastSound time.Duration // Awake; 0: yok
 	app       *App          // son bilinen
@@ -383,7 +385,7 @@ func (e *Engine) tick(ctx context.Context) {
 // yetkili süreçten okur. Oturum etkin sayılır.
 func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 	e.mu.Lock()
-	a := e.accounts[s.SID]
+	a := e.who(s.SID)
 	need := e.o.Front != nil && a != nil && slices.ContainsFunc(a.rules, func(r Rule) bool { return !r.whole() })
 	e.mu.Unlock()
 	if !need {
@@ -422,13 +424,17 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 	counted, present := map[string]bool{}, map[uint32]bool{}
 	for _, s := range e.sessions {
 		present[s.ID] = true
-		a := e.accounts[s.SID]
-		if a == nil {
-			a = newAccount(s.SID, s.Name)
-			e.accounts[s.SID] = a
+		w := e.accounts[s.SID] // Windows hesabı; süre a'ya işler
+		if w == nil {
+			w = newAccount(s.SID, s.Name)
+			e.accounts[s.SID] = w
 		}
 		if s.Name != "" {
-			a.name = s.Name
+			w.name = s.Name
+		}
+		a := e.who(s.SID)
+		if a != w && e.roll(w, wall) {
+			changed = true
 		}
 		if ahead := a.ahead; e.roll(a, wall) || ahead != a.ahead {
 			changed = true
@@ -437,6 +443,9 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if l == nil || l.sid != s.SID {
 			l, first = &live{sid: s.SID, rules: map[int64]*stretch{}}, true
 			e.live[s.ID] = l
+		}
+		if l.who != a.sid { // başka çocuk: uyarılar baştan
+			l.who, l.rules = a.sid, map[int64]*stretch{}
 		}
 		if s.Locked {
 			changed = changed || l.parent
@@ -470,7 +479,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if known && !act.raw {
 			l.exempt = a.exemptApp(act.App)
 		}
-		free := a.parentUses()
+		free := w.parentUses()
 		if l.parent && !free {
 			// Yardımcı yanıt vermiyorsa dokunma sayılmaz: onu kapatmak bu hâli uzatmasın.
 			if known && !act.raw && (act.Idle < idleAfter || act.Sound) {
@@ -489,8 +498,8 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			continue
 		}
 		active := act.Idle < idleAfter || l.lastSound > 0 && awake-l.lastSound < soundHold
-		if active && !first && !l.shaded && !counted[s.SID] {
-			counted[s.SID] = true
+		if active && !first && !l.shaded && !counted[a.sid] {
+			counted[a.sid] = true
 			if l.exempt == nil {
 				a.used += step
 			}
@@ -526,7 +535,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 					if dim.Hours {
 						dim.Until = openText(e.local(a, wall), v.Until)
 					}
-					e.padFor(a, dim)
+					e.padFor(w, dim)
 				}
 			case r.Action == ActionSleep:
 				st := l.rules[r.ID]
@@ -683,7 +692,7 @@ func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade
 		l.shaded = err == nil
 		if lost = lost && !l.lostTold; lost {
 			l.lostTold = true
-			if a := e.accounts[l.sid]; a != nil {
+			if a := e.who(l.sid); a != nil {
 				name = a.name
 			}
 		}
@@ -824,7 +833,7 @@ func (e *Engine) Limited(sid string) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a := e.accounts[sid]
-	return a != nil && len(a.rules) > 0
+	return a != nil && (len(a.rules) > 0 || a.profile != "")
 }
 
 // RuleState, kural ve bugünkü sonucudur.
@@ -848,6 +857,9 @@ type AccountState struct {
 	Exempt  []App // sınıra sayılmayan uygulamalar
 	Shared  bool  // ortak hesap (ADR-0070)
 	Child   ChildMode
+	Kid     bool   // çocuk profili
+	Age     string // Kid: yaş aralığı
+	Profile string // Windows hesabının bağlı olduğu çocuk
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -910,13 +922,16 @@ func (e *Engine) State() ([]AccountState, error) {
 	current := map[string]bool{}
 	for _, l := range e.live {
 		current[l.sid] = true
+		if a := e.who(l.sid); a != nil {
+			current[a.sid] = true
+		}
 	}
 	known := map[string]bool{}
 	for _, x := range list {
 		known[x.SID] = true
 	}
 	for sid, a := range e.accounts { // yerel olmayan hesap ya da sonradan kapatılan
-		if !known[sid] && (current[sid] || len(a.rules) > 0) {
+		if !known[sid] && (a.kid || current[sid] || len(a.rules) > 0) {
 			list = append(list, Account{SID: sid, Name: a.name})
 		}
 	}
@@ -940,7 +955,7 @@ func (e *Engine) State() ([]AccountState, error) {
 		var exempt *App
 		parent := false
 		for _, l := range e.live {
-			if l.sid == x.SID && !l.locked {
+			if who := e.who(l.sid); !l.locked && (l.sid == x.SID || who == a) {
 				front, exempt, parent = l.app, l.exempt, parent || l.parent
 			}
 		}
@@ -963,11 +978,14 @@ func (e *Engine) State() ([]AccountState, error) {
 			}
 		}
 		st.Now, st.Exempt, st.Shared = decide(valid, exempt), slices.Clone(a.exempt), a.shared
+		st.Kid, st.Age, st.Profile = a.kid, a.age, a.profile
 		if a.shared {
 			st.Child = a.child
 		}
 		if parent || a.parentUses() {
 			st.Now = Now{Reason: NowParent}
+		} else if e.who(x.SID) != a && a.profile != "" {
+			st.Now = Now{Reason: NowNone} // sınırlar profilden
 		}
 		st.Apps = e.used(a)
 		out = append(out, st)
@@ -975,6 +993,12 @@ func (e *Engine) State() ([]AccountState, error) {
 	slices.SortStableFunc(out, func(x, y AccountState) int {
 		if x.Current != y.Current {
 			if x.Current {
+				return -1
+			}
+			return 1
+		}
+		if x.Kid != y.Kid { // ekrandaki hesabın yerine süresi işleyen çocuk
+			if x.Kid {
 				return -1
 			}
 			return 1
@@ -1069,10 +1093,10 @@ func (e *Engine) save(sid string, r Rule, days LimitDays, list []Account) error 
 		}
 		a = newAccount(sid, list[i].Name)
 	}
-	if !a.shared && !e.otherAdmin(sid, list) {
+	if !a.shared && !a.kid && !e.otherAdmin(sid, list) {
 		return ErrNoOtherAdmin
 	}
-	if a.shared && r.Action != ActionWarn && r.Action != ActionDim {
+	if (a.shared || a.kid) && r.Action != ActionWarn && r.Action != ActionDim {
 		return ErrSharedAction
 	}
 	fresh := len(a.rules) == 0

@@ -376,8 +376,26 @@ func TestBalanceChildMode(t *testing.T) {
 	if r = resultOf(t, c.call("balance.childOff", sid)); child(r) != "off" {
 		t.Errorf("kapanmadı %v", child(r))
 	}
+	// Kimin kullandığı seçilir; çocuk kullanırken kardeşinin süresine geçmek Yönetici Modu ister.
+	pick := func(name string) map[string]any {
+		for _, a := range resultOf(t, c.call("balance.kidSave", map[string]any{"name": name}))["accounts"].([]any) {
+			if a := a.(map[string]any); a["name"] == name {
+				return map[string]any{"sid": parentSID, "profile": a["sid"]}
+			}
+		}
+		t.Fatalf("%s eklenmedi", name)
+		return nil
+	}
+	ayse, ali := pick("Ayşe"), pick("Ali")
+	c.call("elevation.end", map[string]any{})
+	resultOf(t, c.call("balance.childOn", ayse))
+	if got := reasonOf(t, c.call("balance.childOn", ali)); got != "admin_required" {
+		t.Errorf("kardeşine geçiş: %q", got)
+	}
+	resultOf(t, c.call("elevation.begin", map[string]any{"password": authz.FakePassword}))
+	resultOf(t, c.call("balance.childOn", ali))
 	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
-	for _, want := range []string{`TEST\yonetici: çocuk kullanıyor`, `TEST\yonetici: ebeveyn kullanıyor`, "süre yalnız çocuk kullanırken sayılır"} {
+	for _, want := range []string{`TEST\yonetici: Ali kullanıyor`, `TEST\yonetici: çocuk kullanıyor`, `TEST\yonetici: ebeveyn kullanıyor`, "süre yalnız çocuk kullanırken sayılır"} {
 		if !strings.Contains(log, want) {
 			t.Errorf("günlükte %q yok: %s", want, log)
 		}
@@ -417,6 +435,50 @@ func TestBalanceDaysAndHolidays(t *testing.T) {
 	for _, want := range []string{"günlere göre 70-70-70-70-70-120-120", first + " – " + first} {
 		if !strings.Contains(log, want) {
 			t.Errorf("günlükte %q yok", want)
+		}
+	}
+}
+
+func TestBalanceKids(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	add := map[string]any{"name": "Ayşe", "age": "5-7"}
+	if got := reasonOf(t, c.call("balance.kidSave", add)); got != "admin_required" {
+		t.Fatalf("yetkisiz: %q", got)
+	}
+	c.elevate()
+	find := func(r map[string]any, sid string) map[string]any {
+		for _, a := range r["accounts"].([]any) {
+			if a := a.(map[string]any); a["sid"] == sid || sid == "" && a["kid"] == true {
+				return a
+			}
+		}
+		t.Fatalf("%q yok: %v", sid, r)
+		return nil
+	}
+	r := resultOf(t, c.call("balance.kidSave", add))
+	kid := find(r, "")
+	if kid["name"] != "Ayşe" || kid["age"] != "5-7" || find(r, kidSID)["profile"] != "" {
+		t.Fatalf("profil %v", kid)
+	}
+	if got := reasonOf(t, c.call("balance.kidSave", add)); got != "name_taken" {
+		t.Errorf("aynı ad: %q", got)
+	}
+	if got := errorOf(t, c.call("balance.kidSave", map[string]any{"name": "Can", "age": "3"})).Code; got != protocol.CodeInvalidParams {
+		t.Errorf("yaş: %s", got)
+	}
+	r = resultOf(t, c.call("balance.profile", map[string]any{"sid": kidSID, "profile": kid["sid"]}))
+	if find(r, kidSID)["profile"] != kid["sid"] {
+		t.Errorf("bağlanmadı %v", r)
+	}
+	r = resultOf(t, c.call("balance.kidRemove", map[string]any{"sid": kid["sid"]}))
+	if find(r, kidSID)["profile"] != "" || len(r["accounts"].([]any)) != 2 {
+		t.Errorf("silinmedi %v", r)
+	}
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{"Ayşe, yaş 5-7", "cocuk: Ayşe profili", "Ayşe: profil silindi"} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok: %s", want, log)
 		}
 	}
 }

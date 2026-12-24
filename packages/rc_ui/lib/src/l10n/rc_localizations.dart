@@ -8646,6 +8646,192 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Tatilleri değiştirme'**
   String get auditBalanceHolidays;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuklar'**
+  String get balanceKids;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Her çocuğun süresi, sınırları ve kullanımı ayrı tutulur. Aynı Windows hesabını kullanabilirler'**
+  String get balanceKidsHint;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk ekle'**
+  String get balanceKidAdd;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get balanceKidAddShort;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Adı ve yaşı'**
+  String get balanceKidEdit;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuğun adı'**
+  String get balanceKidName;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaş aralığı (isteğe bağlı)'**
+  String get balanceKidAge;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaş aralığı seçilmedi'**
+  String get balanceKidNoAge;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{age} yaş'**
+  String balanceKidAgeValue(String age);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kim kullanıyor?'**
+  String get balanceKidWho;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{account} hesabını kullanan çocuk'**
+  String balanceKidOf(String account);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk değil'**
+  String get balanceKidNone;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı kullanan çocuk'**
+  String get balanceKidUser;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}. Süre onun profiline yazılır ve onun sınırları uygulanır'**
+  String balanceKidUserHint(String name);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilmedi. Hesabın kendi sınırları uygulanır'**
+  String get balanceKidUserNone;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır, bu çocuğun seçildiği hesapta uygulanır. Ortak hesapta ya da ebeveyn şifresi konduysa kararan ekran şifreyle açılır'**
+  String get balanceKidLimitNote;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Profili sil'**
+  String get balanceKidRemoveTitle;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get balanceKidRemove;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} profili silinsin mi?'**
+  String balanceKidRemoveConfirm(String name);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınırları ve kullanım kaydı da silinir. Bağlı hesapta bu çocuğun sınırları artık uygulanmaz'**
+  String get balanceKidRemoveBody;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önerilen ayarlar'**
+  String get balancePreset;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaşına göre süre ve saat; sonra değiştirebilirsiniz'**
+  String get balancePresetHint;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Göster'**
+  String get balancePresetShow;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygula'**
+  String get balancePresetApply;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{age} yaş için öneri'**
+  String balancePresetTitle(String age);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta içi günde {time}'**
+  String balancePresetSchool(String time);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hafta sonu günde {time}'**
+  String balancePresetFree(String time);
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir başlangıç önerisidir, resmî kural değildir. Şimdiki günlük süre ve kullanım saatleri bunlarla değişir; uygulama sınırları kalır.'**
+  String get balancePresetNote;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk profili kaydedildi'**
+  String get auditBalanceKidSave;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk profili silindi'**
+  String get auditBalanceKidRemove;
+
+  /// Çocuk profilleri (5.6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı kullanan çocuk değişti'**
+  String get auditBalanceProfile;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -21,6 +21,7 @@ import '../panel/processes_tab.dart' show foldForSearch;
 import 'balance_text.dart';
 import 'day_limits.dart';
 import 'holidays.dart';
+import 'kids.dart';
 import 'parent_password.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
@@ -90,11 +91,13 @@ class BalanceView extends ConsumerWidget {
             account: a,
             parent: accounts.parent,
             perDay: accounts.holidays != null,
+            kids: accounts.kids ?? const [],
             admins: [
               for (final x in accounts)
                 if (x.sid != a.sid && x.canAdmin) x.shortName,
             ],
           ),
+        if (accounts.kids != null) KidAddGroup(deviceId: deviceId),
         if (accounts.holidays case final list?
             when accounts.any((a) => a.limited))
           HolidayGroup(deviceId: deviceId, holidays: list),
@@ -151,8 +154,12 @@ class _AccountGroup extends ConsumerStatefulWidget {
     required this.admins,
     required this.parent,
     required this.perDay,
+    required this.kids,
   });
   final String? deviceId;
+
+  /// Bilgisayardaki çocuk profilleri.
+  final List<BalanceAccount> kids;
   final BalanceAccount account;
 
   /// Bilgisayar günlere ayrı süre tutabiliyor (5.6.3).
@@ -186,7 +193,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
   /// yazar ve yaptırır. Sınır konabiliyorsa true.
   Future<bool> _ready() async {
     final a = widget.account;
-    if (a.shared || a.limited || widget.admins.isNotEmpty) return true;
+    if (a.shared || a.kid || a.limited || widget.admins.isNotEmpty) return true;
     final l10n = RcLocalizations.of(context);
     final p = widget.parent;
     final ok = p == null
@@ -231,7 +238,9 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           .firstOrNull ??
       widget.account;
 
-  String _note(BalanceAccount a) => a.shared
+  String _note(BalanceAccount a) => a.kid
+      ? RcLocalizations.of(context).balanceKidLimitNote
+      : a.shared
       ? balanceSharedText(RcLocalizations.of(context), widget.parent)
       : RcLocalizations.of(context)
             .balanceElevationNote(widget.admins.join(', '));
@@ -252,7 +261,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
         app: app,
         perDay: widget.perDay,
         canAsk: rule != null && _canAsk(rule),
-        actions: a.shared
+        actions: a.shared || a.kid
             ? balanceSharedActions
             : balanceActions(ref, widget.deviceId),
       ),
@@ -307,6 +316,68 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
       case _RemoveLimit():
         await _remove(rule!);
     }
+  }
+
+  Future<void> _child(bool on) async {
+    String? kid;
+    if (on && widget.kids.isNotEmpty) {
+      kid = widget.kids.length == 1
+          ? widget.kids.single.sid
+          : await showKidPicker(
+              context,
+              widget.kids,
+              title: RcLocalizations.of(context).balanceKidWho,
+            );
+      if (kid == null || !mounted) return;
+    }
+    await _change((api) => api.child(widget.account.sid, on, kid: kid));
+  }
+
+  Future<void> _profile() async {
+    final l10n = RcLocalizations.of(context);
+    final kid = await showKidPicker(
+      context,
+      widget.kids,
+      title: l10n.balanceKidOf(widget.account.shortName),
+      none: l10n.balanceKidNone,
+    );
+    if (kid != null && mounted && (kid.isEmpty || await _ready()) && mounted) {
+      await _change((api) => api.profile(widget.account.sid, kid));
+    }
+  }
+
+  Future<void> _editKid() async {
+    final v = await showKidDialog(context, widget.account);
+    if (v != null && mounted) {
+      await _change((api) => api.kid(widget.account.sid, v.name, v.age));
+    }
+  }
+
+  Future<void> _removeKid() async {
+    final l10n = RcLocalizations.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: l10n.balanceKidRemoveConfirm(widget.account.name),
+      body: l10n.balanceKidRemoveBody,
+      confirmLabel: l10n.balanceKidRemove,
+      cancelLabel: l10n.back,
+    );
+    if (ok && mounted) {
+      await _change((api) => api.removeKid(widget.account.sid));
+    }
+  }
+
+  Future<void> _preset(KidPreset p) async {
+    final l10n = RcLocalizations.of(context);
+    final a = widget.account;
+    final ok = await confirmDialog(
+      context,
+      title: l10n.balancePresetTitle(a.age),
+      body: '${p.describe(l10n)}\n\n${l10n.balancePresetNote}',
+      confirmLabel: l10n.balancePresetApply,
+      cancelLabel: l10n.back,
+    );
+    if (ok && mounted) await _change((api) => p.apply(api, a.sid));
   }
 
   /// İsteği yanıtlar. Başka cihaz önce yanıtladıysa süre yeniden eklenmez.
@@ -421,7 +492,21 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           subtitle: a.current ? l10n.balanceCurrent : null,
           value: balanceTime(l10n, a.used),
         ),
-        if (widget.parent case final p?)
+        if (a.kid) ...[
+          ActionRow(
+            title: l10n.balanceKidEdit,
+            subtitle: kidAgeText(l10n, a.age),
+            label: l10n.balanceChange,
+            onPressed: when(_editKid),
+          ),
+          if (KidPreset.byAge[a.age] case final p?)
+            ActionRow(
+              title: l10n.balancePreset,
+              subtitle: l10n.balancePresetHint,
+              label: l10n.balancePresetShow,
+              onPressed: when(() => _preset(p)),
+            ),
+        ] else if (widget.parent case final p?)
           SwitchRow(
             title: l10n.balanceShared,
             subtitle: a.shared
@@ -449,12 +534,27 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                   ? l10n.balanceChildOnHint
                   : l10n.balanceChildOffHint,
               value: child == BalanceChild.on,
-              onChanged: _busy
-                  ? null
-                  : (on) => _change((api) => api.child(a.sid, on)),
+              onChanged: _busy ? null : _child,
             ),
         ],
-        if (a.limit case final r?) ...[
+        if (widget.kids.isNotEmpty && !a.kid)
+          ActionRow(
+            title: l10n.balanceKidUser,
+            subtitle: a.hasProfile
+                ? l10n.balanceKidUserHint(
+                    widget.kids
+                            .where((k) => k.sid == a.profile)
+                            .firstOrNull
+                            ?.name ??
+                        '',
+                  )
+                : l10n.balanceKidUserNone,
+            label: a.hasProfile ? l10n.balanceChange : l10n.balancePick,
+            onPressed: when(_profile),
+          ),
+        if (a.hasProfile)
+          ...const <Widget>[]
+        else if (a.limit case final r?) ...[
           ActionRow(
             title: l10n.balanceLimitValue(
               balanceTime(l10n, Duration(minutes: r.todayMinutes ?? r.minutes)),
@@ -498,7 +598,9 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             disabledReason: blocked,
             onPressed: when(_edit),
           ),
-        if (a.hours case final r?)
+        if (a.hasProfile)
+          ...const <Widget>[]
+        else if (a.hours case final r?)
           ActionRow(
             title: l10n.balanceHoursTitle,
             subtitle: [
@@ -523,12 +625,24 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             label: l10n.balanceAlign,
             onPressed: when(() => _change((api) => api.align(a.sid))),
           ),
+        if (a.kid)
+          ActionRow(
+            title: l10n.balanceKidRemoveTitle,
+            label: l10n.balanceKidRemove,
+            danger: true,
+            onPressed: when(_removeKid),
+          ),
       ],
     );
     final apps = a.apps;
     // Kullanılmamış ve kuralsız hesapta uygulama kutusu yer kaplamaz.
     if (apps == null ||
-        (apps.isEmpty && !a.limited && a.exempt.isEmpty && !a.current)) {
+        a.hasProfile ||
+        (apps.isEmpty &&
+            !a.kid &&
+            !a.limited &&
+            a.exempt.isEmpty &&
+            !a.current)) {
       return computer;
     }
     final ruled = {for (final r in a.appRules) r.app!.id};
@@ -780,7 +894,9 @@ class _LimitDialogState extends State<_LimitDialog> {
   late int _minutes = widget.rule?.minutes ?? (widget.app == null ? 120 : 60);
   late BalanceAction _action =
       widget.rule?.action ??
-      (widget.account.shared ? BalanceAction.dim : BalanceAction.lock);
+      (widget.account.shared || widget.account.kid
+          ? BalanceAction.dim
+          : BalanceAction.lock);
   late final Set<int> _off = {...?widget.rule?.offDays};
   late final _days = DayLimits.of(widget.rule, _minutes);
 
@@ -1015,7 +1131,9 @@ class _HoursDialogState extends State<_HoursDialog> {
   ];
   late BalanceAction _action =
       widget.account.hours?.action ??
-      (widget.account.shared ? BalanceAction.dim : BalanceAction.lock);
+      (widget.account.shared || widget.account.kid
+          ? BalanceAction.dim
+          : BalanceAction.lock);
 
   static _Window _fresh() => _Window(
     {1, 2, 3, 4, 5, 6, 7},

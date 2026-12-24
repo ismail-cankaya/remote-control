@@ -1,6 +1,7 @@
 package server
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -21,7 +22,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask")
@@ -44,7 +45,10 @@ type BalanceService interface {
 	Holidays() []balance.Holiday
 	SetHolidays([]balance.Holiday) error
 	SetChildOnly(sid string, on bool) error
-	SetChild(sid string, on bool) error
+	SetChild(sid string, on bool, kid string, admin bool) error
+	SaveKid(sid, name, age string) (string, error)
+	RemoveKid(sid string) error
+	SetProfile(sid, kid string) error
 }
 
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
@@ -78,6 +82,10 @@ type balanceParams struct {
 	Exempt     *bool        `json:"exempt"`
 	Shared     *bool        `json:"shared"`
 	On         *bool        `json:"on"` // balance.childOnly
+	// Name ve Age balance.kidSave'in, Profile balance.profile ve balance.childOn'un.
+	Name    string `json:"name"`
+	Age     string `json:"age"`
+	Profile string `json:"profile"`
 	// Account ve Password balance.share'in kanıtıdır.
 	Account  string `json:"account"`
 	Password string `json:"password"`
@@ -199,6 +207,9 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		}
 		return strings.Join(out, ", ")
 	}
+	if msg.Method == "balance.kidSave" && p.SID == "" {
+		return fmt.Sprintf("%.40s, yaş %.5s", p.Name, cmp.Or(p.Age, "yok"))
+	}
 	list, err := s.d.Balance.State()
 	if err != nil {
 		return ""
@@ -242,7 +253,19 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 			}
 			return who + ": süre yalnız çocuk kullanırken sayılır"
 		case "balance.childOn":
+			if kid := kidName(list, cmp.Or(p.Profile, a.Profile)); kid != "" {
+				return who + ": " + kid + " kullanıyor"
+			}
 			return who + ": çocuk kullanıyor"
+		case "balance.kidSave":
+			return fmt.Sprintf("%s: %.40s, yaş %.5s", who, p.Name, cmp.Or(p.Age, "yok"))
+		case "balance.kidRemove":
+			return who + ": profil silindi"
+		case "balance.profile":
+			if kid := kidName(list, p.Profile); kid != "" {
+				return who + ": " + kid + " profili"
+			}
+			return who + ": profilsiz"
 		case "balance.childOff":
 			return who + ": ebeveyn kullanıyor"
 		case "balance.answer":
@@ -257,6 +280,15 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 			return who + ": bugün uygulama"
 		}
 		return who
+	}
+	return ""
+}
+
+func kidName(list []balance.AccountState, sid string) string {
+	for _, a := range list {
+		if a.Kid && a.SID == sid {
+			return a.Name
+		}
 	}
 	return ""
 }
@@ -361,11 +393,17 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 		err = b.SetChildOnly(p.SID, *p.On)
 	case "balance.childOn": // sid boşsa ekrandaki hesap
-		if err = b.SetChild(p.SID, true); err == nil && s.d.Authz != nil && s.d.Authz.Audit() != nil {
+		if err = b.SetChild(p.SID, true, p.Profile, s.d.Authz != nil && s.d.Authz.Active(by.ID)); err == nil && s.d.Authz != nil && s.d.Authz.Audit() != nil {
 			s.d.Authz.Record(by, msg.Method, audit.ResultAllowed, s.balanceDetail(msg))
 		}
 	case "balance.childOff":
-		err = b.SetChild(p.SID, false)
+		err = b.SetChild(p.SID, false, "", true)
+	case "balance.kidSave":
+		_, err = b.SaveKid(p.SID, p.Name, p.Age)
+	case "balance.kidRemove":
+		err = b.RemoveKid(p.SID)
+	case "balance.profile":
+		err = b.SetProfile(p.SID, p.Profile)
 	case "balance.password":
 		if e := s.setParent(by, msg); e != nil {
 			return nil, e
@@ -422,6 +460,12 @@ func (s *ControlServer) balanceErr(method string, err error) *rpcError {
 		return newErr(protocol.CodeInvalidParams, "password 4-128 karakter olmalı")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.answer":
 		return newErr(protocol.CodeInvalidParams, "minutes 0, 15, 30 ya da 60 olmalı")
+	case errors.Is(err, balance.ErrName):
+		return conflictReason("Bu adda başka bir çocuk var", "name_taken")
+	case errors.Is(err, balance.ErrInvalid) && method == "balance.kidSave":
+		return newErr(protocol.CodeInvalidParams, "name 1-40 karakter, age 2-4, 5-7, 8-12 ya da 13-17 olmalı")
+	case errors.Is(err, balance.ErrTooMany) && method == "balance.kidSave":
+		return newErr(protocol.CodeConflict, "En çok 10 çocuk eklenebilir")
 	case errors.Is(err, balance.ErrInvalid) && method == "balance.holidays":
 		return newErr(protocol.CodeInvalidParams, "tatiller YYYY-AA-GG, en çok 120 gün olmalı ve çakışmamalı")
 	case errors.Is(err, balance.ErrTooMany) && method == "balance.holidays":
@@ -525,6 +569,11 @@ func balanceJSON(list []balance.AccountState, p balance.ParentState) map[string]
 			}
 			h["windows"] = list
 			x["hours"] = h
+		}
+		if a.Kid {
+			x["kid"], x["age"] = true, a.Age
+		} else {
+			x["profile"] = a.Profile
 		}
 		if a.Shared {
 			x["shared"] = true

@@ -994,6 +994,8 @@ class FakeBalance implements BalanceApi {
     List<BalanceApp>? exempt,
     BalanceNow? now,
     BalanceChild? child,
+    String? profile,
+    bool? current,
   }) {
     accounts = [
       for (final a in accounts)
@@ -1003,7 +1005,7 @@ class FakeBalance implements BalanceApi {
                 sid: a.sid,
                 name: a.name,
                 admin: a.admin,
-                current: a.current,
+                current: current ?? a.current,
                 day: a.day,
                 used: used ?? a.used,
                 rules: rules ?? a.rules,
@@ -1014,6 +1016,9 @@ class FakeBalance implements BalanceApi {
                 now: now ?? a.now,
                 shared: shared ?? a.shared,
                 child: child ?? a.child,
+                kid: a.kid,
+                age: a.age,
+                profile: profile ?? a.profile,
               ),
     ];
     changes_.add(null);
@@ -1231,14 +1236,42 @@ class FakeBalance implements BalanceApi {
     () => set(sid, child: on ? BalanceChild.off : BalanceChild.always),
   );
   @override
-  Future<BalanceList> child(String sid, bool on) async {
+  Future<BalanceList> kid(String? sid, String name, String age) => _do(
+    'kid:$sid:$name:$age',
+    () => accounts = [
+      for (final a in accounts)
+        if (a.sid != sid) a,
+      BalanceAccount(
+        sid: sid ?? 'child:${accounts.length}',
+        name: name,
+        kid: true,
+        age: age,
+        day: '2026-01-05',
+        apps: const [],
+        now: const BalanceNow(reason: BalanceReason.none),
+      ),
+    ],
+  );
+  @override
+  Future<BalanceList> removeKid(String sid) => _do(
+    'removeKid:$sid',
+    () => accounts = [
+      for (final a in accounts)
+        if (a.sid != sid) a,
+    ],
+  );
+  @override
+  Future<BalanceList> profile(String sid, String kid) =>
+      _do('profile:$sid:$kid', () => set(sid, profile: kid));
+  @override
+  Future<BalanceList> child(String sid, bool on, {String? kid}) async {
     if (!on) {
       return _do('child:$sid:false', () => set(sid, child: BalanceChild.off));
     }
     // Açmak Yönetici Modu istemez.
-    calls.add('child:$sid:true');
+    calls.add('child:$sid:true${kid == null ? '' : ':$kid'}');
     if (error case final e?) throw e;
-    set(sid, child: BalanceChild.on);
+    set(sid, child: BalanceChild.on, profile: kid);
     return _list;
   }
 
