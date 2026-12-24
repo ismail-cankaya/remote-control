@@ -37,7 +37,7 @@ func (b Breaks) valid() bool {
 	return b.Every >= minBreakEvery && b.Every <= maxBreakEvery && b.Length >= 1 && b.Length <= maxBreakLength
 }
 
-// rest, hesabın o anki mola durumudur; zamanlar Awake'tir.
+// rest, hesabın o anki mola durumudur; zamanlar Uptime'dır: uyku da moladır.
 type rest struct {
 	sat, eyes time.Duration // moladan ve göz dinlendirmeden beri ekran başında
 	last      time.Duration // ekran başında görülen son an
@@ -49,7 +49,7 @@ type rest struct {
 
 // breathe bir adım sayar. shade doluysa zorunlu mola sürüyor. mayTell: uyarı gösterilebilir;
 // değilse sonraki adıma kalır. e.mu altında.
-func (a *account) breathe(present bool, awake, step time.Duration, mayTell bool) (left time.Duration, n *Notice) {
+func (a *account) breathe(present bool, up, step time.Duration, mayTell bool) (left time.Duration, n *Notice) {
 	b, r := a.breaks, &a.rest
 	if b == (Breaks{}) {
 		*r = rest{}
@@ -57,26 +57,29 @@ func (a *account) breathe(present bool, awake, step time.Duration, mayTell bool)
 	}
 	length := time.Duration(b.Length) * time.Minute
 	if r.until > 0 {
-		if awake < r.until && b.Force {
-			return r.until - awake, nil
+		if up < r.until && b.Force {
+			return r.until - up, nil
 		}
-		*r = rest{last: awake, free: r.free, freeDay: r.freeDay}
+		*r = rest{last: up, free: r.free, freeDay: r.freeDay}
 	}
-	if awake-r.last >= length {
+	if up-r.last >= length {
 		r.sat, r.warned = 0, false
 	}
-	if awake-r.last >= eyeRest {
+	if up-r.last >= eyeRest {
 		r.eyes = 0
 	}
 	if present {
-		r.sat, r.eyes, r.last = r.sat+step, r.eyes+step, awake
+		r.sat, r.eyes, r.last = r.sat+step, r.eyes+step, up
 	}
 	every := time.Duration(b.Every) * time.Minute
 	switch {
-	case b.Every == 0 || awake < r.free || r.freeDay == a.day:
+	case b.Every == 0 || up < r.free || r.freeDay == a.day:
 	case b.Force && r.sat >= every && r.warned:
-		r.until = awake + length
+		r.until = up + length
 		return length, nil
+	case b.Force && r.sat >= every && !mayTell:
+		// Uyarı gösterilemiyor (yardımcı kapatılmış olabilir): molayı süresiz ertelemesin.
+		r.warned, r.sat = true, every-breakSoon
 	case b.Force && r.sat >= every-breakSoon && !r.warned && mayTell:
 		// Uyarı gecikmişse mola da gecikir: her zaman breakSoon kadar önce söylenir.
 		r.warned, r.sat = true, every-breakSoon
@@ -94,9 +97,9 @@ func (a *account) breathe(present bool, awake, step time.Duration, mayTell bool)
 
 // skipBreak süren molayı bitirir ve d kadar, d 0 ise bugünlük yeni mola vermez.
 func (e *Engine) skipBreak(a *account, d time.Duration) {
-	a.rest = rest{last: e.o.Awake()}
+	a.rest = rest{last: e.o.Uptime()}
 	if d > 0 {
-		a.rest.free = e.o.Awake() + d
+		a.rest.free = e.o.Uptime() + d
 	} else {
 		a.rest.freeDay = a.day
 	}
@@ -117,7 +120,7 @@ func (e *Engine) SetBreaks(sid string, b Breaks) error {
 		if err := e.s.saveBreaks(a, b); err != nil {
 			return err
 		}
-		a.breaks, a.rest = b, rest{last: e.o.Awake()}
+		a.breaks, a.rest = b, rest{last: e.o.Uptime()}
 		return nil
 	})
 }

@@ -594,7 +594,7 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		return nil, s.balanceErr(msg.Method, err)
 	}
 	switch msg.Method {
-	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework", "balance.breaks":
+	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework", "balance.breaks", "balance.profile":
 		if s.d.Authz != nil { // sınır kondu: yönetici olduğu gösterilmeden açılanlar kapanır
 			s.d.Authz.EndUnproven(by.ID)
 		}
