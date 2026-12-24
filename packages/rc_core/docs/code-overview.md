@@ -207,3 +207,4 @@
 | 2026-12-24 | 5.6.3 | `BalanceRule.dayMinutes`, `BalanceHoliday`, `BalanceApi.holidays` |
 | 2026-12-24 | 5.6.4 | `BalanceAccount.kid/age/profile`, `BalanceList.kids` |
 | 2026-12-24 | 5.6.5 | `BalanceAccount.private` |
+| 2026-12-24 | 5.6.6 | `BalanceDoor`, `BalanceList.doors` |

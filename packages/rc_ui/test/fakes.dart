@@ -979,8 +979,9 @@ class FakeBalance implements BalanceApi {
 
   /// null: 5.6.3 öncesi bilgisayar.
   List<BalanceHoliday>? freeDays;
+  List<BalanceDoor>? doors;
   BalanceList get _list =>
-      BalanceList(accounts, parent: parent, holidays: freeDays);
+      BalanceList(accounts, parent: parent, holidays: freeDays, doors: doors);
   @override
   Future<BalanceList> holidays(List<BalanceHoliday> list) => _do(
     'holidays:${[for (final h in list) h.toJson().values.join('/')].join(',')}',

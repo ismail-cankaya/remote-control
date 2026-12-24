@@ -317,8 +317,8 @@ class BalanceAccount {
     this.age = '',
     this.profile,
     this.private = false,
-    bool limited = false,
-  }) : _limited = limited;
+    this._limited = false,
+  });
   final String sid;
 
   /// `BILGISAYAR\ad`.
@@ -445,9 +445,19 @@ class BalanceParent {
         );
 }
 
+/// Sınırın aşılabileceği bir yol (5.6.6, ADR-0075); [kind]: `admin`, `uac` ya da `unlimited`.
+class BalanceDoor {
+  const BalanceDoor(this.kind, [this.account]);
+  final String kind;
+  final String? account;
+}
+
 /// Bilgisayardaki hesaplar ve hepsine ortak ebeveyn parolası.
 class BalanceList extends UnmodifiableListView<BalanceAccount> {
-  BalanceList(super.accounts, {this.parent, this.holidays});
+  BalanceList(super.accounts, {this.parent, this.holidays, this.doors});
+
+  /// Sınırın aşılabileceği açık kapılar; null: 5.6.6 öncesi bilgisayar ya da Yönetici Modu kapalı.
+  final List<BalanceDoor>? doors;
 
   /// Bütün hesaplara ortak tatiller; null: 5.6.3 öncesi bilgisayar, günlere ayrı süre de konmaz.
   final List<BalanceHoliday>? holidays;
@@ -471,6 +481,17 @@ class BalanceList extends UnmodifiableListView<BalanceAccount> {
           for (final a in list) ?BalanceAccount.fromJson(a),
       ],
       parent: BalanceParent.fromJson(m['parent']),
+      doors: switch (m['doors']) {
+        final List<Object?> l => [
+          for (final d in l)
+            if (d case {'kind': final String kind})
+              BalanceDoor(
+                kind,
+                d['account'] is String ? d['account'] as String : null,
+              ),
+        ],
+        _ => null,
+      },
       holidays: switch (m['holidays']) {
         final List<Object?> l => [
           for (final h in l) ?BalanceHoliday.fromJson(h),

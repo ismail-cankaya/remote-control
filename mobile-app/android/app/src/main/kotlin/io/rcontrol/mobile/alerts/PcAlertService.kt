@@ -111,6 +111,8 @@ class PcAlertService : Service() {
             "parent" -> when (a.what) {
                 "reset" -> getString(R.string.alert_parent_reset)
                 "closed" -> getString(R.string.alert_parent_closed, a.account)
+                "off" -> getString(R.string.alert_parent_off, a.minutes)
+                "account" -> getString(R.string.alert_parent_account, a.account)
                 else -> return
             } to "parent${a.what}"
             else -> return // yeni ajanın bilinmeyen türü

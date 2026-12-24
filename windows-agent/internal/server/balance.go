@@ -49,6 +49,7 @@ type BalanceService interface {
 	SaveKid(sid, name, age string) (string, error)
 	RemoveKid(sid string) error
 	SetProfile(sid, kid string) error
+	Doors() ([]balance.Door, error)
 }
 
 // ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
@@ -56,7 +57,7 @@ type ClockAlerts interface {
 	ClockChanged(forward bool)
 	SetAsk(id int64, account, app string)
 	ClearAsk(id int64)
-	ParentAlert(what, account string)
+	ParentAlert(what, account string, minutes int)
 }
 
 // holiday, first ile last arasındaki tatildir (ikisi dahil, "2026-01-26").
@@ -143,7 +144,7 @@ func (s *ControlServer) setParent(by authz.Subject, msg protocol.Message) *rpcEr
 	}
 	m.Record(by, msg.Method, audit.ResultAllowed, strings.Join(what, ", "))
 	if reset && s.d.ClockAlerts != nil {
-		s.d.ClockAlerts.ParentAlert("reset", "")
+		s.d.ClockAlerts.ParentAlert("reset", "", 0)
 	}
 	return nil
 }
@@ -435,6 +436,18 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	out := balanceJSON(list, b.Parent())
 	if by.Local && (s.d.Authz == nil || !s.d.Authz.Active(by.ID)) {
 		hideOthers(out, list)
+	} else if doors, err := b.Doors(); err != nil {
+		s.d.Log.Warn("açık kapılar okunamadı", "err", err)
+	} else {
+		l := []map[string]string{}
+		for _, d := range doors {
+			x := map[string]string{"kind": d.Kind}
+			if d.Account != "" {
+				x["account"] = shortName(d.Account)
+			}
+			l = append(l, x)
+		}
+		out["doors"] = l
 	}
 	holidays := []holiday{}
 	for _, h := range b.Holidays() {
@@ -689,7 +702,18 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 	case balance.EventShadeClosed:
 		record("balance.shadeClosed", e.Account)
 		if s.d.ClockAlerts != nil {
-			s.d.ClockAlerts.ParentAlert("closed", shortName(e.Account))
+			s.d.ClockAlerts.ParentAlert("closed", shortName(e.Account), 0)
+		}
+	case balance.EventOff:
+		m := int(e.Off / time.Minute)
+		record("balance.off", fmt.Sprintf("%d dk", m))
+		if s.d.ClockAlerts != nil {
+			s.d.ClockAlerts.ParentAlert("off", "", m)
+		}
+	case balance.EventNewAccount:
+		record("balance.newAccount", e.Account)
+		if s.d.ClockAlerts != nil {
+			s.d.ClockAlerts.ParentAlert("account", shortName(e.Account), 0)
 		}
 	case balance.EventClock:
 		dir := "ileri"

@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"golang.org/x/sys/windows"
+	"golang.org/x/sys/windows/registry"
 )
 
 // Bilgisayarın saatleri, dilimleri, oturumları ve hesapları.
@@ -285,4 +286,19 @@ func SIDOf(name string) (string, error) {
 		return "", err
 	}
 	return sid.String(), nil
+}
+
+// AsksPassword: yönetici izni (UAC) penceresi "Evet" yerine şifre istiyor. Okunamazsa true:
+// yanlış uyarı verilmez.
+func AsksPassword() bool {
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, registry.QUERY_VALUE)
+	if err != nil {
+		return true
+	}
+	defer k.Close()
+	if on, _, err := k.GetIntegerValue("EnableLUA"); err == nil && on == 0 {
+		return false
+	}
+	v, _, err := k.GetIntegerValue("ConsentPromptBehaviorAdmin")
+	return err == nil && (v == 1 || v == 3) // 1: güvenli masaüstünde şifre, 3: şifre
 }

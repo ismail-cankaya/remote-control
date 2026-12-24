@@ -284,3 +284,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.6.3 | `balance/day_limits.dart` (günlere göre süre), `balance/holidays.dart`; okul gecesi düzeni |
 | 2026-12-24 | 5.6.4 | `balance/kids.dart`: profil, çocuk seçimi, `KidPreset` |
 | 2026-12-24 | 5.6.5 | `balance/child_page.dart` (`ChildPage`): kalan süre, kurallar, Ne görülüyor? |
+| 2026-12-24 | 5.6.6 | `balance/protection.dart` (`ProtectionPage`) |

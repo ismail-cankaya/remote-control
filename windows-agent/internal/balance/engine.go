@@ -121,6 +121,9 @@ const (
 	EventBadPassword = "badPassword" // ekranda yanlış parola
 	EventChildOn     = "childOn"     // "Şimdi çocuk kullanıyor" açıldı
 	EventShadeClosed = "shadeClosed" // karartma penceresi dışarıdan kapatıldı; yeniden açıldı
+	// Koruma (ADR-0075).
+	EventOff        = "off"        // servis Off kadar kapalı kaldı
+	EventNewAccount = "newAccount" // sınırı olmayan yeni bir Windows hesabı açıldı
 )
 
 // Event, günlüğe yazılacak bir olaydır.
@@ -133,6 +136,7 @@ type Event struct {
 	Jump    time.Duration // EventClock: ileri +, geri -
 	Ask     int64         // isteğin numarası
 	Hours   bool          // kural kullanım saatleri
+	Off     time.Duration // EventOff
 	Again   bool          // EventAsk: servis yeniden başladı, istek duruyor
 }
 
@@ -180,6 +184,9 @@ type Options struct {
 
 	// LockWait: kilit bu sürede görünmezse oturum ekrandan ayrılır; 0 → 4 sn.
 	LockWait time.Duration
+
+	// AsksPassword: Windows'un yönetici izni şifre soruyor; nil: bilinmiyor.
+	AsksPassword func() bool
 
 	Event   func(Event) // nil olabilir
 	Changed func()      // durum değişti; nil olabilir
@@ -235,6 +242,7 @@ type Engine struct {
 	started                      bool
 	lastWall                     time.Time
 	lastUp, lastAwake, lastFlush time.Duration
+	lastBeat                     time.Duration
 	sessions                     []Session
 
 	kick chan struct{} // değişiklik hemen uygulansın
@@ -331,6 +339,7 @@ func (e *Engine) tick(ctx context.Context) {
 			}
 		}
 	}
+	e.guard(beat{wall, up, awake}, !e.started)
 	e.started, e.lastWall, e.lastUp, e.lastAwake = true, wall, up, awake
 
 	if list, err := e.o.Sessions(); err != nil {

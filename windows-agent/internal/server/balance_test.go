@@ -31,7 +31,10 @@ func (f *fakeClockAlerts) SetAsk(id int64, account, app string) {
 	f.asks = append(f.asks, fmt.Sprintf("%d:%s:%s", id, account, app))
 }
 func (f *fakeClockAlerts) ClearAsk(id int64) { f.asks = append(f.asks, fmt.Sprintf("-%d", id)) }
-func (f *fakeClockAlerts) ParentAlert(what, account string) {
+func (f *fakeClockAlerts) ParentAlert(what, account string, minutes int) {
+	if minutes > 0 {
+		account = fmt.Sprint(minutes)
+	}
 	f.asks = append(f.asks, what+":"+account)
 }
 func (f *fakeClockAlerts) ClockChanged(v bool) { f.forward = append(f.forward, v) }
@@ -467,6 +470,10 @@ func TestBalanceLocalPrivacy(t *testing.T) {
 	if l[0]["sid"] != kidSID || l[0]["usedSeconds"] == nil || len(l[0]["rules"].([]map[string]any)) != 1 {
 		t.Fatalf("kendi kullanımı görünmeli %v", l[0])
 	}
+	out, _ := e.control.balance(by, protocol.Message{Method: "balance.get", Params: json.RawMessage("{}")})
+	if _, ok := out.(map[string]any)["doors"]; ok {
+		t.Error("açık kapılar çocuğa göründü")
+	}
 	if x := l[1]; x["private"] != true || x["usedSeconds"] != nil || x["rules"] != nil || x["apps"] != nil || x["limited"] != false || x["admin"] != true {
 		t.Fatalf("başkasının kullanımı göründü %v", x)
 	}
@@ -475,6 +482,31 @@ func TestBalanceLocalPrivacy(t *testing.T) {
 		if a.(map[string]any)["private"] != nil {
 			t.Errorf("telefonda gizlendi %v", a)
 		}
+	}
+}
+
+func TestBalanceGuard(t *testing.T) {
+	e, _, _, al := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	c.elevate()
+	r := resultOf(t, c.call("balance.get", map[string]any{}))
+	if fmt.Sprint(r["doors"]) != "[]" {
+		t.Errorf("sınır yokken kapılar %v", r["doors"])
+	}
+	c.elevate()
+	resultOf(t, c.call("balance.share", map[string]any{"sid": parentSID, "shared": true, "account": "yonetici", "password": authz.FakePassword}))
+	r = resultOf(t, c.call("balance.save", map[string]any{"sid": parentSID, "minutes": 60, "action": "dim"}))
+	if got := fmt.Sprint(r["doors"]); got != "[map[account:cocuk kind:unlimited]]" {
+		t.Errorf("kapılar %v", got)
+	}
+	e.control.BalanceEvent(balance.Event{Kind: balance.EventOff, Off: 12 * time.Minute})
+	e.control.BalanceEvent(balance.Event{Kind: balance.EventNewAccount, Account: `TEST\yeni`})
+	if got := strings.Join(al.asks, " "); !strings.HasSuffix(got, "off:12 account:yeni") {
+		t.Errorf("uyarılar %q", got)
+	}
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	if !strings.Contains(log, "balance.off") || !strings.Contains(log, "12 dk") || !strings.Contains(log, "balance.newAccount") {
+		t.Errorf("günlük %s", log)
 	}
 }
 

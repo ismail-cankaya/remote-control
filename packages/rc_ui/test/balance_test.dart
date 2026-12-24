@@ -669,6 +669,28 @@ void main() {
     });
   });
 
+  testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
+    final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
+    await open(t, balance: b);
+    expect(find.text('Koruma'), findsNothing, reason: 'eski bilgisayar');
+    b
+      ..doors = const [
+        BalanceDoor('admin', 'cocuk'),
+        BalanceDoor('uac'),
+        BalanceDoor('yeni-tur'),
+      ]
+      ..set('s-cocuk');
+    await settle(t);
+    await t.tap(find.text('Koruma'));
+    await settle(t);
+    expect(find.text('cocuk hesabı Windows yöneticisi'), findsOne);
+    expect(find.text('Windows izni şifre sormuyor'), findsOne);
+    expect(find.byIcon(Icons.meeting_room_outlined), findsNWidgets(2));
+    await t.tap(find.text('Windows izni şifre sorsun'));
+    await settle(t);
+    expect(find.textContaining('ConsentPromptBehaviorAdmin'), findsOne);
+  });
+
   group('çocuk profilleri (5.6.4)', () {
     testWidgets('eklenir, öneri uygulanır, hesaba bağlanır, silinir', (
       t,

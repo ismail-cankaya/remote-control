@@ -92,6 +92,10 @@ var schema = []string{
 	`ALTER TABLE balance_accounts ADD COLUMN kid INTEGER NOT NULL DEFAULT 0;
 	ALTER TABLE balance_accounts ADD COLUMN age TEXT NOT NULL DEFAULT '';
 	ALTER TABLE balance_accounts ADD COLUMN profile TEXT NOT NULL DEFAULT '';`,
+	// Koruma (ADR-0075): servisin son çalıştığı an, kapalı kaldığı süreler ve bilinen hesaplar.
+	`CREATE TABLE balance_alive (id INTEGER PRIMARY KEY, wall INTEGER NOT NULL, up INTEGER NOT NULL, awake INTEGER NOT NULL);
+	CREATE TABLE balance_off (at INTEGER NOT NULL, ms INTEGER NOT NULL);
+	CREATE TABLE balance_known (sid TEXT PRIMARY KEY) WITHOUT ROWID;`,
 }
 
 // account, bir Windows hesabının bellekteki durumudur.
