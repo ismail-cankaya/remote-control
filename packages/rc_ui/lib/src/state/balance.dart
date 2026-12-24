@@ -17,8 +17,11 @@ List<BalanceAction> balanceActions(WidgetRef ref, String? deviceId) =>
     ? BalanceAction.values
     : const [BalanceAction.warn, BalanceAction.lock];
 
+/// Ortak hesapta kilit ve uyku yoktur: ekranı ebeveynin parolası açar.
+const balanceSharedActions = [BalanceAction.warn, BalanceAction.dim];
+
 /// Bir bilgisayarın ([deviceId]) ya da bu bilgisayarın (null) süre sayacı; null: desteklenmiyor.
-class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
+class BalanceNotifier extends AsyncNotifier<BalanceList?> {
   BalanceNotifier(this.deviceId);
   final String? deviceId;
 
@@ -43,7 +46,7 @@ class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
   int _changes = 0;
 
   @override
-  Future<List<BalanceAccount>?> build() async {
+  Future<BalanceList?> build() async {
     _source = null;
     final api = await _api();
     if (api == null || !ref.mounted) return null;
@@ -82,9 +85,7 @@ class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
     return api.apps();
   }
 
-  Future<void> change(
-    Future<List<BalanceAccount>> Function(BalanceApi api) f,
-  ) async {
+  Future<void> change(Future<BalanceList> Function(BalanceApi api) f) async {
     final api = _source;
     if (api == null) throw const RcConnectionClosedException();
     final next = await f(api);
@@ -94,7 +95,7 @@ class BalanceNotifier extends AsyncNotifier<List<BalanceAccount>?> {
 }
 
 final balanceProvider = AsyncNotifierProvider.autoDispose
-    .family<BalanceNotifier, List<BalanceAccount>?, String?>(
+    .family<BalanceNotifier, BalanceList?, String?>(
       BalanceNotifier.new,
       retry: (_, _) => null,
     );

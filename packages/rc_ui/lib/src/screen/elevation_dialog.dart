@@ -18,18 +18,21 @@ String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
   RcRemoteException(reason: 'account_required') =>
     l10n.elevationAccountRequired,
   RcRemoteException(reason: 'not_admin') => l10n.elevationNotAdmin,
+  RcRemoteException(reason: 'blank_password') => l10n.elevationBlank,
   _ => describeActionError(l10n, e),
 };
 
 /// [account] yalnız yönetici hesabı istenirken doludur.
 typedef ElevateFn = Future<void> Function(String? password, String? account);
 
-/// Yönetici onayı penceresi. [accountRequired]: süre sınırı olan bilgisayar; hesap adı da sorulur. Onaylanırsa true; vazgeçilir ya da reddedilirse false
+/// Yönetici onayı penceresi. [accountRequired]: süre sınırı olan bilgisayar; hesap adı da
+/// sorulur. [parentPassword]: hesap yerine ebeveyn parolası da geçer. Onaylanırsa true; vazgeçilir ya da reddedilirse false
 /// (ikinci değer: son hata metni, bant için).
 Future<(bool, String?)> showElevationDialog(
   BuildContext context, {
   required ElevationMethod method,
   bool accountRequired = false,
+  bool parentPassword = false,
   required ElevateFn elevate,
   void Function(ModalRoute<Object?> route)? onRoute,
 }) async {
@@ -40,16 +43,27 @@ Future<(bool, String?)> showElevationDialog(
       if (ModalRoute.of(c) case final r?) onRoute?.call(r);
       return method == ElevationMethod.prompt && !accountRequired
           ? _PromptDialog(elevate: elevate)
-          : _PasswordDialog(elevate: elevate, account: accountRequired);
+          : _PasswordDialog(
+              elevate: elevate,
+              account: accountRequired,
+              parent: accountRequired && parentPassword,
+            );
     },
   );
   return r ?? (false, null);
 }
 
 class _PasswordDialog extends StatefulWidget {
-  const _PasswordDialog({required this.elevate, required this.account});
+  const _PasswordDialog({
+    required this.elevate,
+    required this.account,
+    required this.parent,
+  });
   final ElevateFn elevate;
   final bool account;
+
+  /// Hesap yerine ebeveyn parolası da geçer.
+  final bool parent;
 
   @override
   State<_PasswordDialog> createState() => _PasswordDialogState();
@@ -60,6 +74,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   final _account = TextEditingController();
   String? _error;
   bool _busy = false;
+  late bool _parent = widget.parent;
+  bool get _byAccount => widget.account && !_parent;
 
   @override
   void dispose() {
@@ -70,7 +86,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   }
 
   Future<void> _submit() async {
-    final account = widget.account ? _account.text.trim() : null;
+    final account = _byAccount ? _account.text.trim() : null;
     if (_busy || _ctl.text.isEmpty || account == '') return;
     setState(() {
       _busy = true;
@@ -101,12 +117,14 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.account
+            _parent
+                ? l10n.elevationParentBody
+                : widget.account
                 ? l10n.elevationAccountBody
                 : l10n.elevationPasswordBody,
           ),
           const SizedBox(height: 12),
-          if (widget.account) ...[
+          if (_byAccount) ...[
             TextField(
               key: const Key('elevationAccount'),
               controller: _account,
@@ -124,16 +142,31 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             key: const Key('elevationPassword'),
             controller: _ctl,
             obscureText: true,
-            autofocus: !widget.account,
+            autofocus: !_byAccount,
             enableSuggestions: false,
             autocorrect: false,
             decoration: InputDecoration(
-              labelText: l10n.elevationPasswordLabel,
+              labelText: _parent
+                  ? l10n.elevationParentLabel
+                  : l10n.elevationPasswordLabel,
               errorText: _error,
               errorMaxLines: 3,
             ),
             onSubmitted: (_) => _submit(),
           ),
+          if (widget.parent)
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => setState(() {
+                      _parent = !_parent;
+                      _ctl.clear();
+                      _error = null;
+                    }),
+              child: Text(
+                _parent ? l10n.elevationUseAccount : l10n.elevationUseParent,
+              ),
+            ),
         ],
       ),
       actions: [

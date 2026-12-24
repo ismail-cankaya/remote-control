@@ -33,6 +33,7 @@ class PcAlertSettings extends ConsumerWidget {
               PcAlertKind.job => l10n.pcAlertJob,
               PcAlertKind.rule => l10n.pcAlertRule,
               PcAlertKind.clock => l10n.pcAlertClock,
+              PcAlertKind.parent => l10n.pcAlertParent,
             },
             subtitle: switch ((k, state?.error)) {
               (PcAlertKind.message, _) => l10n.pcAlertMessageSubtitle,
@@ -44,6 +45,7 @@ class PcAlertSettings extends ConsumerWidget {
               (PcAlertKind.job, _) => l10n.pcAlertJobSubtitle,
               (PcAlertKind.rule, _) => l10n.pcAlertRuleSubtitle,
               (PcAlertKind.clock, _) => l10n.pcAlertClockSubtitle,
+              (PcAlertKind.parent, _) => l10n.pcAlertParentSubtitle,
             },
             value: state?.kinds.contains(k) ?? false,
             onChanged: state == null

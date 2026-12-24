@@ -449,6 +449,9 @@ class FakeElevation implements ElevationApi {
 
   /// Bilgisayarda süre sınırı var.
   bool accountRequired = false;
+
+  /// Konmuş ebeveyn parolası; hesap adı olmadan da açar.
+  String? parentPassword;
   static const account = 'yonetici';
 
   /// Verilirse `begin` bu hatayı fırlatır.
@@ -459,6 +462,7 @@ class FakeElevation implements ElevationApi {
     method: method,
     strict: strict,
     accountRequired: accountRequired,
+    parentPassword: accountRequired && parentPassword != null,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -474,7 +478,12 @@ class FakeElevation implements ElevationApi {
   Future<ElevationStatus> begin({String? password, String? account}) async {
     calls.add(account == null ? 'begin:$password' : 'begin:$account:$password');
     if (beginError case final e?) throw e;
-    if (accountRequired && account != FakeElevation.account) {
+    if (accountRequired && account == null && parentPassword != null) {
+      if (password == parentPassword) {
+        set(true);
+        return now;
+      }
+    } else if (accountRequired && account != FakeElevation.account) {
       throw RcRemoteException('permission_denied', 'Hesap', {
         'reason': account == null ? 'account_required' : 'not_admin',
       });
@@ -951,8 +960,13 @@ class FakeBalance implements BalanceApi {
     ),
   ];
 
+  /// null: 5.6.1 öncesi bilgisayar.
+  BalanceParent? parent;
+  BalanceList get _list => BalanceList(accounts, parent: parent);
+
   void set(
     String sid, {
+    bool? shared,
     List<BalanceRule>? rules,
     bool behind = false,
     Duration? used,
@@ -978,12 +992,13 @@ class FakeBalance implements BalanceApi {
                 hours: hours == null ? a.hours : hours(),
                 exempt: exempt ?? a.exempt,
                 now: now ?? a.now,
+                shared: shared ?? a.shared,
               ),
     ];
     changes_.add(null);
   }
 
-  Future<List<BalanceAccount>> _do(String call, void Function() f) async {
+  Future<BalanceList> _do(String call, void Function() f) async {
     calls.add(call);
     if (error case final e?) throw e;
     if (elevation?.active == false) {
@@ -992,13 +1007,13 @@ class FakeBalance implements BalanceApi {
       });
     }
     f();
-    return accounts;
+    return _list;
   }
 
   @override
-  Future<List<BalanceAccount>> get() async {
+  Future<BalanceList> get() async {
     if (error case final e?) throw e;
-    return accounts;
+    return _list;
   }
 
   /// `balance.apps`: sırayla verilen yanıtlar, sonuncusu kalır.
@@ -1013,7 +1028,7 @@ class FakeBalance implements BalanceApi {
   BalanceAccount _of(String sid) => accounts.firstWhere((a) => a.sid == sid);
 
   @override
-  Future<List<BalanceAccount>> save(
+  Future<BalanceList> save(
     String sid, {
     String? app,
     required int minutes,
@@ -1058,7 +1073,7 @@ class FakeBalance implements BalanceApi {
     );
   });
   @override
-  Future<List<BalanceAccount>> remove(String sid, int id) => _do(
+  Future<BalanceList> remove(String sid, int id) => _do(
     'remove:$sid:$id',
     () => set(
       sid,
@@ -1070,7 +1085,7 @@ class FakeBalance implements BalanceApi {
     ),
   );
   @override
-  Future<List<BalanceAccount>> hours(
+  Future<BalanceList> hours(
     String sid,
     List<BalanceWindow> windows,
     BalanceAction action,
@@ -1088,7 +1103,7 @@ class FakeBalance implements BalanceApi {
     ),
   );
   @override
-  Future<List<BalanceAccount>> exempt(String sid, String app, bool on) => _do(
+  Future<BalanceList> exempt(String sid, String app, bool on) => _do(
     'exempt:$sid:$app:$on',
     () => set(
       sid,
@@ -1100,7 +1115,7 @@ class FakeBalance implements BalanceApi {
     ),
   );
   @override
-  Future<List<BalanceAccount>> skip(String sid, int id, bool on) =>
+  Future<BalanceList> skip(String sid, int id, bool on) =>
       _do('skip:$sid:$id:$on', () {
         set(
           sid,
@@ -1152,16 +1167,16 @@ class FakeBalance implements BalanceApi {
   Object? askError;
 
   @override
-  Future<List<BalanceAccount>> ask(int id) async {
+  Future<BalanceList> ask(int id) async {
     // Yönetici Modu istemez.
     if (askError case final e?) throw e;
     calls.add('ask:$id');
     request(accounts.firstWhere((a) => a.current).sid, id, null);
-    return accounts;
+    return _list;
   }
 
   @override
-  Future<List<BalanceAccount>> answer(
+  Future<BalanceList> answer(
     String sid,
     int id, {
     required int request,
@@ -1171,8 +1186,48 @@ class FakeBalance implements BalanceApi {
     () => this.request(sid, id, minutes),
   );
   @override
-  Future<List<BalanceAccount>> align(String sid) =>
-      _do('align:$sid', () => set(sid));
+  Future<BalanceList> align(String sid) => _do('align:$sid', () => set(sid));
+  @override
+  Future<BalanceList> share(
+    String sid,
+    bool on, {
+    String? account,
+    String? password,
+  }) => _do('share:$sid:$on:$account:$password', () {
+    if (on && password != FakeElevation.password) throw badPassword;
+    set(sid, shared: on);
+  });
+  static const badPassword = RcRemoteException(
+    'permission_denied',
+    'Parola yanlış',
+    {'reason': 'bad_password', 'remainingAttempts': 4},
+  );
+
+  /// Yönetici Modu istemez.
+  @override
+  Future<BalanceList> password({
+    String? password,
+    String? current,
+    String? account,
+    String? windowsPassword,
+    bool? resetRemote,
+  }) async {
+    calls.add(
+      'password:$password:$current:$account:$windowsPassword:$resetRemote',
+    );
+    if (error case final e?) throw e;
+    if ((current ?? windowsPassword) != FakeElevation.password) {
+      throw badPassword;
+    }
+    parent = BalanceParent(
+      set: password == null ? parent!.set : password.isNotEmpty,
+      account: account ?? parent!.account,
+      resetRemote: resetRemote ?? parent!.resetRemote,
+    );
+    changes_.add(null);
+    return _list;
+  }
+
   @override
   Stream<void> get changes => changes_.stream;
 }
