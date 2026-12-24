@@ -12,7 +12,7 @@
 2. **İzinli listesi ödev saatinde yetmez:** orada oyun da olabilir. Windows'un kendi programları ve sınıra sayılmayan uygulamalar açık kalır. Engelli uygulama ders olsa da kapalıdır.
 3. Tarayıcı kendiliğinden ders sayılmaz. Gerekiyorsa ebeveyn onu Ders kategorisine alır; hangi sitelere girildiği denetlenmez. Site denetimi ayrı "Güvenlik ağı" projesinin işidir.
 4. Kararan ekranda izin istenmez, bitiş saati yazar. Ebeveyn şifresi o uygulamayı geçici olarak açar.
-5. Ödev saati "bugün uygulama" ile atlanabilir. Tatillerde kullanım saatlerindeki gibi hafta sonunun saatleri geçer (ADR-0072).
+5. Ödev saati "bugün uygulama" ile atlanabilir. Tatillerde kullanım saatlerindeki gibi hafta sonunun saatleri geçer (ADR-0072). Saat dilimi konurken saklanır; bilgisayarın dilimini değiştirmek saatleri kaydırmaz.
 6. Süre ödev saatinde de işler. Ders uygulamaları süreden düşmesin istenirse sınıra sayılmayanlara eklenir.
 7. Uygulama kapatmak ve ödev saati koymak, süre sınırı koymak gibi, yönetici olduğu gösterilmeden açılmış öteki Yönetici Modu oturumlarını kapatır. 5.6.8 ve 5.6.9'da bu eksikti.
 

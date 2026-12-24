@@ -51,6 +51,9 @@ func (e *Engine) SetHomework(sid string, windows []Window) error {
 			if err := e.canGate(a, list); err != nil {
 				return err
 			}
+			if len(a.rules) == 0 && len(a.homework) == 0 { // saat dilimini değiştirmek saatleri kaydırmasın
+				a.zone = e.o.Zone()
+			}
 		}
 		if err := e.s.saveHomework(a, windows, a.homeworkSkip); err != nil {
 			return err

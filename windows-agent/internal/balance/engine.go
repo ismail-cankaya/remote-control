@@ -794,7 +794,7 @@ func (e *Engine) today(a *account, t time.Time) string { return e.local(a, t).Fo
 // local, hesabın diliminde t anının duvar saatidir (UTC gibi yazılır).
 func (e *Engine) local(a *account, t time.Time) time.Time {
 	zone := a.zone
-	if len(a.rules) == 0 || zone == "" {
+	if len(a.rules) == 0 && len(a.homework) == 0 || zone == "" {
 		zone = e.o.Zone()
 	}
 	off, ok := e.o.Offset(zone, t)
@@ -1012,7 +1012,7 @@ func (e *Engine) State() ([]AccountState, error) {
 		if st.Day == "" {
 			st.Day = e.today(a, now)
 		}
-		if len(a.rules) > 0 {
+		if len(a.rules) > 0 || len(a.homework) > 0 {
 			st.Zone = a.zone
 		}
 		var front *App // Now için
