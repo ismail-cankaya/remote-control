@@ -8,6 +8,7 @@
 | 5.7.2 | Güvenlik ağı sayfası: kip, site ekleme ve çıkarma, kapatılan siteler, yönetici | `feature/5.7.2-network-guard-screens` | 104 | 0086 | 👀 |
 | 5.7.3 | Android köprüsü, telefonda ebeveyn parolası, saatler, süreli izin, profil, ortak kurallar | `feature/5.7.3-android-guard-bridge` | 105 | 0087 | 👀 |
 | 5.7.4 | Uygulamadan kurma ve güncelleme, dosya doğrulama | `feature/5.7.4-network-guard-install` | 106 | 0088 | 👀 |
+| 5.7.5 | Güvenlik ağı 1.0.0 motoru ve ekranları | `feature/5.7.5-network-guard-1.0` | 107 | — | 👀 |
 
 ## 5.7.1 — Windows köprüsü
 
@@ -82,3 +83,10 @@ Motorun kendi listesi: [network-guard](https://github.com/ismail-cankaya/network
 - [ ] Windows sürümünün derlenmesi
 - [ ] Motor yayımlandıktan sonra bilgisayarda ve telefonda **Kur**; onayı reddetme; internet yokken
 - [ ] Eski motor kuruluyken **Güncelle**; kurallar kalıyor
+
+## 5.7.5 — Güvenlik ağı 1.0.0
+
+- [x] **1.** `netguard_ui` ve kurulan motor 1.0.0 ([network-guard `release/1.0`](https://github.com/ismail-cankaya/network-guard/tree/release/1.0)); sözleşme değişmedi
+- [x] **2.** Kılavuz bağlantıları
+
+Köprü, 1.0.0 motorunun çekirdeğiyle yeniden geçti. **Kur**'un çalışması için önce [v1.0.0 yayımlanmalı](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/release.md); elle denenecekler 5.7.4'tekilerle aynıdır.
