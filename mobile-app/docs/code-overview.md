@@ -298,3 +298,4 @@
 | 2026-12-23 | 2.4 | Kamera yayını, `CameraService`, telefonu kamera yapma ekranı |
 | 2026-12-24 | 2.6.0 | `AddressPicker`: yedek ve uyarılar adresleri birlikte yoklar (ADR-0062) |
 | 2026-12-24 | 5.6.1 | `parent` uyarısı: parola sıfırlandı, karartma kapatıldı |
+| 2026-12-24 | 5.6.2 | Hızlı ayar düğmesi `ChildTile`, `QuickAction.CHILD` |

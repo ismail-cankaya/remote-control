@@ -227,6 +227,18 @@ class BalanceApp {
 Duration _seconds(Object? v) =>
     v is int && v > 0 ? Duration(seconds: v) : Duration.zero;
 
+/// Ortak hesapta süre ne zaman işler (5.6.2, ADR-0071).
+enum BalanceChild {
+  /// Kim kullanırsa kullansın.
+  always,
+
+  /// Ebeveyn kullanıyor: süre işlemez, sınırlar uygulanmaz.
+  off,
+
+  /// Çocuk kullanıyor.
+  on,
+}
+
 /// Bilgisayardaki bir Windows hesabı ve bugünkü kullanımı.
 class BalanceAccount {
   const BalanceAccount({
@@ -244,6 +256,7 @@ class BalanceAccount {
     this.exempt = const [],
     this.now,
     this.shared = false,
+    this.child,
   });
   final String sid;
 
@@ -271,6 +284,9 @@ class BalanceAccount {
 
   /// Ortak hesap: ebeveyn de kullanır, kararan ekran parolayla açılır (ADR-0070).
   final bool shared;
+
+  /// null: hesap ortak değil ya da 5.6.2 öncesi bilgisayar.
+  final BalanceChild? child;
 
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
   bool get canAdmin => admin && (!limited || shared);
@@ -314,6 +330,7 @@ class BalanceAccount {
       ],
       now: BalanceNow.fromJson(a['now']),
       shared: a['shared'] == true,
+      child: BalanceChild.values.where((c) => c.name == a['child']).firstOrNull,
     ),
     _ => null,
   };
@@ -416,6 +433,12 @@ abstract interface class BalanceApi {
     String? password,
   });
 
+  /// Ortak hesapta süre yalnız çocuk kullanırken işlesin.
+  Future<BalanceList> childOnly(String sid, bool on);
+
+  /// "Şimdi çocuk kullanıyor". Açmak Yönetici Modu istemez.
+  Future<BalanceList> child(String sid, bool on);
+
   /// Ebeveyn parolasını koyar, değiştirir, boş [password] ile kaldırır; null: değişmez. Yönetici
   /// Modu istemez: kanıt [current] ya da [account] ile [windowsPassword].
   Future<BalanceList> password({
@@ -513,6 +536,12 @@ class BalanceClient implements BalanceApi {
     'account': ?account,
     'password': ?password,
   });
+  @override
+  Future<BalanceList> childOnly(String sid, bool on) =>
+      _call('balance.childOnly', {'sid': sid, 'on': on});
+  @override
+  Future<BalanceList> child(String sid, bool on) =>
+      _call(on ? 'balance.childOn' : 'balance.childOff', {'sid': sid});
   @override
   Future<BalanceList> password({
     String? password,

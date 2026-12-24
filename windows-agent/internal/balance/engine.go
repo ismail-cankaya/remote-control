@@ -119,6 +119,7 @@ const (
 	// Kararan ekran (ADR-0070).
 	EventUnlock      = "unlock"      // parolayla açıldı; Action: seçim
 	EventBadPassword = "badPassword" // ekranda yanlış parola
+	EventChildOn     = "childOn"     // "Şimdi çocuk kullanıyor" açıldı
 	EventShadeClosed = "shadeClosed" // karartma penceresi dışarıdan kapatıldı; yeniden açıldı
 )
 
@@ -464,20 +465,23 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if known && !act.raw {
 			l.exempt = a.exemptApp(act.App)
 		}
-		if l.parent {
+		free := a.parentUses()
+		if l.parent && !free {
 			// Yardımcı yanıt vermiyorsa dokunma sayılmaz: onu kapatmak bu hâli uzatmasın.
 			if known && !act.raw && (act.Idle < idleAfter || act.Sound) {
 				l.parentSeen = awake
 			}
-			if awake-l.parentSeen < parentIdle {
-				l.rules = map[int64]*stretch{}
-				if l.dimmed {
-					l.dimmed, l.shaded = false, false
-					effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, nil) })
-				}
-				continue
+			if free = awake-l.parentSeen < parentIdle; !free {
+				l.parent, changed = false, true
 			}
-			l.parent, changed = false, true
+		}
+		if free { // ebeveyn kullanıyor: sayılmaz, sınır uygulanmaz
+			l.rules = map[int64]*stretch{}
+			if l.dimmed {
+				l.dimmed, l.shaded = false, false
+				effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, nil) })
+			}
+			continue
 		}
 		active := act.Idle < idleAfter || l.lastSound > 0 && awake-l.lastSound < soundHold
 		if active && !first && !l.shaded && !counted[s.SID] {
@@ -838,6 +842,7 @@ type AccountState struct {
 	Hours   *RuleState
 	Exempt  []App // sınıra sayılmayan uygulamalar
 	Shared  bool  // ortak hesap (ADR-0070)
+	Child   ChildMode
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -953,7 +958,10 @@ func (e *Engine) State() ([]AccountState, error) {
 			}
 		}
 		st.Now, st.Exempt, st.Shared = decide(valid, exempt), slices.Clone(a.exempt), a.shared
-		if parent {
+		if a.shared {
+			st.Child = a.child
+		}
+		if parent || a.parentUses() {
 			st.Now = Now{Reason: NowParent}
 		}
 		st.Apps = e.used(a)

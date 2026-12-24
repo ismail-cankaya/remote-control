@@ -239,6 +239,22 @@ func TestLocalSessionEndsWithItsConnection(t *testing.T) {
 	}
 }
 
+func TestEndLocalKeepsPhones(t *testing.T) {
+	r := newRig(t)
+	pc := Subject{ID: "local:1", LockKey: "local", Local: true}
+	r.Connected(pc.ID)
+	if _, err := r.Begin(context.Background(), pc, new(secret), 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.begin(secret); err != nil {
+		t.Fatal(err)
+	}
+	r.EndLocal()
+	if r.Active(pc.ID) || !r.Active(phone.ID) {
+		t.Fatal("yalnız bilgisayardaki yetki kapanmalı")
+	}
+}
+
 func TestEndsWhenWindowsUserChanges(t *testing.T) {
 	r := newRig(t)
 	if err := r.begin(secret); err != nil {

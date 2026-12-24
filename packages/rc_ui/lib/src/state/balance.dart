@@ -100,16 +100,27 @@ final balanceProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
+BalanceAccount? _onScreen(List<BalanceAccount>? accounts) =>
+    accounts?.where((a) => a.current).firstOrNull;
+
+/// Ekrandaki hesapta "Şimdi çocuk kullanıyor" varsa hesap; yoksa null.
+BalanceAccount? balanceTrayChild(List<BalanceAccount>? accounts) =>
+    switch (_onScreen(accounts)) {
+      final a? when a.child == BalanceChild.on || a.child == BalanceChild.off =>
+        a,
+      _ => null,
+    };
+
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
 String? balanceTrayLine(List<BalanceAccount>? accounts) {
+  final l10n = lookupRcLocalizations(const Locale('tr'));
+  if (_onScreen(accounts)?.now?.reason == BalanceReason.parent) {
+    return l10n.balanceNowParent;
+  }
   final rule = balanceTrayRule(accounts);
   return rule == null
       ? null
-      : balanceTrayText(
-          lookupRcLocalizations(const Locale('tr')),
-          rule,
-          accounts!.firstWhere((a) => a.current).day,
-        );
+      : balanceTrayText(l10n, rule, accounts!.firstWhere((a) => a.current).day);
 }
 
 /// Bu kural için ek süre istenebilir: bugün uygulanıyor, istek beklemiyor.
@@ -122,7 +133,8 @@ bool balanceCanAsk(BalanceRule r) =>
 
 /// Tepside gösterilen, menüden ek süre istenen sınır.
 BalanceRule? balanceTrayRule(List<BalanceAccount>? accounts) {
-  final account = accounts?.where((a) => a.current).firstOrNull;
+  final account = _onScreen(accounts);
+  if (account?.now?.reason == BalanceReason.parent) return null; // işlemiyor
   // Bilgisayarda uygulanan kural; bildirmiyorsa (eski servis, istisna) bilgisayarın sınırı.
   final now = account?.allRules
       .where((r) => r.id == account.now?.rule)

@@ -7060,7 +7060,7 @@ abstract class RcLocalizations {
   /// Ana ekran kısayolları (2.1)
   ///
   /// In tr, this message translates to:
-  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare. Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
+  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Çocuk kullanıyor\". Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
   String get homeControlsSubtitle;
 
   /// Çalan medya kartı
@@ -8484,6 +8484,72 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.'**
   String get balanceParentNoPhone;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Benim sürem sayılmasın'**
+  String get balanceChildOnly;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre yalnız \"Şimdi çocuk kullanıyor\" açıkken işler. Bilgisayarı çocuğa verirken açmayı unutursanız sınırlar uygulanmaz'**
+  String get balanceChildOnlyHint;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi çocuk kullanıyor'**
+  String get balanceChild;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre işliyor. Kapatmak parola ister'**
+  String get balanceChildOnHint;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre işlemiyor, sınırlar uygulanmıyor. Açınca bu bilgisayardaki Yönetici Modu da kapanır'**
+  String get balanceChildOffHint;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk kullanıyor'**
+  String get balanceChildStarted;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre işlemeye başladı. Kapatmak parola ister'**
+  String get balanceChildStartedHint;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılamadı'**
+  String get balanceChildFailed;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürenin kime işlediğini değiştirme'**
+  String get auditBalanceChildOnly;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Çocuk kullanıyor'**
+  String get auditBalanceChildOn;
+
+  /// Şimdi çocuk kullanıyor (5.6.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn kullanıyor'**
+  String get auditBalanceChildOff;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -18,6 +18,7 @@ class Tray {
     std::function<void(const std::string& client)> chat;  // ikinci açılış --chat ile geldi
     std::function<void(const std::string& ticket)> call;  // ikinci açılış --call ile geldi
     std::function<void()> ask;  // menüden ek süre istendi
+    std::function<void()> child;  // menüden "Şimdi çocuk kullanıyor" seçildi
   };
 
   Tray() = default;
@@ -36,6 +37,15 @@ class Tray {
   void SetStatus(const std::wstring& text);
   // Menüde satırın altında "Ek süre iste" görünsün mü.
   void SetCanAsk(bool on) { can_ask_ = on; }
+  // Menüdeki "Şimdi çocuk kullanıyor": görünsün mü, işaretli mi.
+  void SetChild(bool shown, bool on) {
+    child_shown_ = shown;
+    child_on_ = on;
+  }
+  // Menüyü kurar; çağıran DestroyMenu ile bırakır.
+  HMENU BuildMenu() const;
+  // Menüde seçileni yapar.
+  void Pick(UINT id);
   // Simgenin ipucu.
   std::wstring Tip() const;
 
@@ -67,6 +77,8 @@ class Tray {
   std::string tag_;  // son uyarının
   std::wstring status_;
   bool can_ask_ = false;
+  bool child_shown_ = false;
+  bool child_on_ = false;
 };
 
 // Açılışta bir kez çağrılır. true: tek uygulama bu; false: başka biri çalışıyordu, ona iletildi

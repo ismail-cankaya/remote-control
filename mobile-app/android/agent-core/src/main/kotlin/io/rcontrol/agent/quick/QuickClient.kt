@@ -64,12 +64,22 @@ class QuickStore(file: File, sealer: Sealer) :
     }
 }
 
-enum class QuickAction { LOCK, MUTE }
+enum class QuickAction {
+    LOCK,
+    MUTE,
+
+    /** "Şimdi çocuk kullanıyor"u açar; kapatmak parola ister, buradan yapılmaz (ADR-0071). */
+    CHILD,
+}
 
 enum class QuickResult {
     LOCKED,
     MUTED,
     UNMUTED,
+    CHILD,
+
+    /** Ekrandaki hesapta "Benim sürem sayılmasın" açık değil. */
+    NO_CHILD_MODE,
 
     /** İstek gitmedi. */
     UNREACHABLE,
@@ -221,7 +231,7 @@ class QuickClient(
             if (!hello.flag("paired")) QuickResult.UNPAIRED else act(action)
         } catch (e: Refused) {
             when (e.code) {
-                ErrorCodes.UNAVAILABLE -> QuickResult.NO_SESSION
+                ErrorCodes.UNAVAILABLE -> if (action == QuickAction.CHILD) QuickResult.NO_CHILD_MODE else QuickResult.NO_SESSION
                 ErrorCodes.UNAUTHORIZED -> QuickResult.UNPAIRED
                 else -> QuickResult.FAILED
             }
@@ -236,6 +246,10 @@ class QuickClient(
                 val mute = !call("audio.get").flag("muted")
                 call("audio.mute", mapOf("muted" to JsonPrimitive(mute)), acts = true)
                 if (mute) QuickResult.MUTED else QuickResult.UNMUTED
+            }
+            QuickAction.CHILD -> {
+                call("balance.childOn", acts = true)
+                QuickResult.CHILD
             }
         }
 

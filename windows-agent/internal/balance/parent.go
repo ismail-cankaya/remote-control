@@ -286,6 +286,9 @@ func (e *Engine) share(sid string, on bool, opener string, list []Account) error
 		return err
 	}
 	a.shared, e.parent = on, p
+	if !on {
+		a.child = ChildAlways
+	}
 	e.accounts[sid] = a
 	return nil
 }
@@ -585,7 +588,14 @@ func (e *Engine) choose(session uint32, choice string) (ok bool, err error) {
 		x.Account = a.name
 		wall := e.o.Now().Round(0)
 		if choice == ChoiceParent {
-			l.parent, l.parentSeen = true, e.o.Awake()
+			if a.child != ChildAlways { // çocuk yeniden açılana dek sayılmaz
+				if err := e.s.saveChild(a.sid, ChildOff); err != nil {
+					return err
+				}
+				e.childChanged(a, ChildOff)
+			} else {
+				l.parent, l.parentSeen = true, e.o.Awake()
+			}
 		} else {
 			e.roll(a, wall)
 			var whole bool
@@ -677,7 +687,7 @@ func (s store) share(a *account, on bool, p parentSecret) error {
 	if _, err := tx.Exec(upsertAccount, a.sid, a.name, a.zone, a.day); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(`UPDATE balance_accounts SET shared = ? WHERE sid = ?`, on, a.sid); err != nil {
+	if _, err := tx.Exec(`UPDATE balance_accounts SET shared = ?1, child = CASE WHEN ?1 THEN child ELSE 0 END WHERE sid = ?2`, on, a.sid); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(upsertParent, p.opener, p.salt, p.hash, p.rounds, p.resetRemote); err != nil {

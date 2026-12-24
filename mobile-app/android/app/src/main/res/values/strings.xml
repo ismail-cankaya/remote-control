@@ -60,6 +60,9 @@
     <string name="tile_lock">PC\'yi kilitle</string>
     <string name="tile_mute">PC sesi</string>
     <string name="tile_mouse">PC faresi</string>
+    <string name="tile_child">Çocuk kullanıyor</string>
+    <string name="shortcut_child">Süre işlemeye başladı</string>
+    <string name="shortcut_no_child_mode">Önce Dijital denge\'de "Benim sürem sayılmasın"ı açın</string>
     <string name="shortcut_choose">Bilgisayar seçin</string>
     <string name="shortcut_busy">Bağlanıyor…</string>
     <string name="shortcut_locked">Kilitlendi</string>

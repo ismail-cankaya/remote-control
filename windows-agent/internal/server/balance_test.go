@@ -342,6 +342,48 @@ func TestBalanceShared(t *testing.T) {
 	}
 }
 
+// "Şimdi çocuk kullanıyor": açmak yetki istemez, kapatmak ister (ADR-0071).
+func TestBalanceChildMode(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	sid := map[string]any{"sid": parentSID}
+	child := func(r map[string]any) any { return r["accounts"].([]any)[1].(map[string]any)["child"] }
+	if got := reasonOf(t, c.call("balance.childOn", map[string]any{})); got != "no_child_mode" {
+		t.Errorf("özellik kapalıyken: %q", got)
+	}
+	c.elevate()
+	r := resultOf(t, c.call("balance.share", map[string]any{"sid": parentSID, "shared": true, "account": "yonetici", "password": authz.FakePassword}))
+	if child(r) != "always" {
+		t.Errorf("başlangıç %v", child(r))
+	}
+	if got := errorOf(t, c.call("balance.childOnly", sid)).Code; got != protocol.CodeInvalidParams {
+		t.Errorf("on yok: %s", got)
+	}
+	if r = resultOf(t, c.call("balance.childOnly", map[string]any{"sid": parentSID, "on": true})); child(r) != "off" {
+		t.Errorf("açılınca ebeveyn kullanıyor sayılmalı: %v", child(r))
+	}
+	c.call("elevation.end", map[string]any{})
+	if r = resultOf(t, c.call("balance.childOn", sid)); child(r) != "on" {
+		t.Errorf("açılmadı %v", child(r))
+	}
+	if got := reasonOf(t, c.call("balance.childOff", sid)); got != "admin_required" {
+		t.Errorf("yetkisiz kapatma: %q", got)
+	}
+	if localPolicy["balance.childOn"] != authz.Paired || localPolicy["balance.childOff"] != authz.Admin || localPolicy["balance.childOnly"] != authz.Admin {
+		t.Error("yerel yetkiler")
+	}
+	resultOf(t, c.call("elevation.begin", map[string]any{"password": authz.FakePassword}))
+	if r = resultOf(t, c.call("balance.childOff", sid)); child(r) != "off" {
+		t.Errorf("kapanmadı %v", child(r))
+	}
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{`TEST\yonetici: çocuk kullanıyor`, `TEST\yonetici: ebeveyn kullanıyor`, "süre yalnız çocuk kullanırken sayılır"} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok: %s", want, log)
+		}
+	}
+}
+
 func TestBalanceEvents(t *testing.T) {
 	e, _, _, al := balanceEnv(t)
 	e.control.BalanceEvent(balance.Event{Kind: balance.EventClock, Jump: 26 * time.Hour})

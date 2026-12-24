@@ -324,10 +324,20 @@ class FakeTray implements DesktopTray {
   Future<void> setActive(bool on) async => active.add(on);
   final status = <String?>[];
   @override
-  Future<void> setStatus(String? text, {bool canAsk = false}) async {
+  Future<void> setStatus(
+    String? text, {
+    bool canAsk = false,
+    bool? child,
+  }) async {
     status.add(text);
     this.canAsk = canAsk;
+    this.child = child;
   }
+
+  bool? child;
+  final children_ = StreamController<void>.broadcast();
+  @override
+  Stream<void> get childRequests => children_.stream;
 
   var canAsk = false;
   final asks_ = StreamController<void>.broadcast();
@@ -974,6 +984,7 @@ class FakeBalance implements BalanceApi {
     BalanceRule? Function()? hours,
     List<BalanceApp>? exempt,
     BalanceNow? now,
+    BalanceChild? child,
   }) {
     accounts = [
       for (final a in accounts)
@@ -993,6 +1004,7 @@ class FakeBalance implements BalanceApi {
                 exempt: exempt ?? a.exempt,
                 now: now ?? a.now,
                 shared: shared ?? a.shared,
+                child: child ?? a.child,
               ),
     ];
     changes_.add(null);
@@ -1197,6 +1209,23 @@ class FakeBalance implements BalanceApi {
     if (on && password != FakeElevation.password) throw badPassword;
     set(sid, shared: on);
   });
+  @override
+  Future<BalanceList> childOnly(String sid, bool on) => _do(
+    'childOnly:$sid:$on',
+    () => set(sid, child: on ? BalanceChild.off : BalanceChild.always),
+  );
+  @override
+  Future<BalanceList> child(String sid, bool on) async {
+    if (!on) {
+      return _do('child:$sid:false', () => set(sid, child: BalanceChild.off));
+    }
+    // Açmak Yönetici Modu istemez.
+    calls.add('child:$sid:true');
+    if (error case final e?) throw e;
+    set(sid, child: BalanceChild.on);
+    return _list;
+  }
+
   static const badPassword = RcRemoteException(
     'permission_denied',
     'Parola yanlış',

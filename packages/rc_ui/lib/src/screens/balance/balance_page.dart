@@ -416,6 +416,27 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
                 : (on) =>
                       on ? _share() : _change((api) => api.share(a.sid, false)),
           ),
+        if (a.child case final child?) ...[
+          SwitchRow(
+            title: l10n.balanceChildOnly,
+            subtitle: l10n.balanceChildOnlyHint,
+            value: child != BalanceChild.always,
+            onChanged: _busy
+                ? null
+                : (on) => _change((api) => api.childOnly(a.sid, on)),
+          ),
+          if (child != BalanceChild.always)
+            SwitchRow(
+              title: l10n.balanceChild,
+              subtitle: child == BalanceChild.on
+                  ? l10n.balanceChildOnHint
+                  : l10n.balanceChildOffHint,
+              value: child == BalanceChild.on,
+              onChanged: _busy
+                  ? null
+                  : (on) => _change((api) => api.child(a.sid, on)),
+            ),
+        ],
         if (a.limit case final r?) ...[
           ActionRow(
             title: l10n.balanceLimitValue(

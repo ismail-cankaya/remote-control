@@ -223,7 +223,7 @@ Uygulamayı açmadan bilgisayarı kilitleyebilir, sesini kapatıp açabilir ve f
 
 1. Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Kısayollar bu bilgisayarı yönetsin** anahtarını açın.
 2. Ana ekranda boş bir yere basılı tutup **Widget'lar**dan **Bilgisayar kısayolları**nı ekleyin.
-3. Hızlı ayarlar panelini düzenleyip **PC'yi kilitle**, **PC sesi** ve **PC faresi** düğmelerinden istediklerinizi ekleyin.
+3. Hızlı ayarlar panelini düzenleyip **PC'yi kilitle**, **PC sesi**, **PC faresi** ve **Çocuk kullanıyor** (5.6.2) düğmelerinden istediklerinizi ekleyin.
 
 Telefon kilitliyken düğmeler önce kilidi açtırır. Bilgisayara ulaşılamazsa en çok 8 saniye içinde yazar. Telefon Wi-Fi'de değilken Bluetooth'la eşli bilgisayar da denenir. Bilgisayardaki uygulamanın eski sürümüyle de çalışır.
 
@@ -342,6 +342,7 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 - **Uyut** (5.2.0): bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur. Uyku kapalıysa ekran kilitlenir.
 - **Bugün uygulama:** sınırı yalnız bugün durdurur, yarın kendiliğinden geri gelir.
 - **Ortak hesap** (5.6.1): çocuk sizin hesabınızı kullanıyorsa **Ortak hesap** anahtarını açın. Ekranı açacak parola bir kez sorulur. Süre dolunca bütün ekranlar kararır ve parola ister; doğru paroladan sonra **30 dakika**, **1 saat**, **Bugün serbest** ya da **Ben kullanıyorum** seçilir. **Ben kullanıyorum** ekran kilitlenince, bilgisayar uyuyunca ya da 30 dakika dokunulmayınca biter. **Bilgisayarı kapat** ve **Hesap değiştir** parola istemez. Bu hesapta yalnız **Yalnız uyar** ve **Karart** seçilebilir: kilidi hesabın Windows parolası zaten açar.
+- **Benim sürem sayılmasın** (5.6.2): ortak hesapta süre yalnız **Şimdi çocuk kullanıyor** açıkken işler. Bilgisayarı çocuğa verirken uygulamadan, saatin yanındaki simgenin menüsünden ya da telefonun hızlı ayarlarındaki **Çocuk kullanıyor** düğmesinden açın. Açınca bilgisayarda açık kalan Yönetici Modu kapanır. Kapatmak parola ister; kararan ekranda **Ben kullanıyorum** da kapatır. Açmayı unutursanız sınırlar uygulanmaz.
 - **Ebeveyn parolası** (5.6.1): isteğe bağlıdır. Koymazsanız kararan ekranı Windows yönetici hesabınızın parolası açar (PIN geçmez). Koyarsanız yalnız o açar. Unutursanız **Parolayı unuttum** ile Windows yönetici parolasıyla sıfırlarsınız; telefonunuza bildirim gelir. Çocuk Windows parolanızı biliyorsa **Unutulursa yalnız telefondan sıfırlansın**'ı açın. Windows hesabınızın parolası yoksa önce ebeveyn parolası koymanız gerekir.
 - **5 yanlış parolada** kararan ekran 5 dakika bekler; telefonunuzdaki Yönetici Modu bundan etkilenmez.
 - **Kalan süre:** uygulama açıkken saatin yanındaki simgenin üstüne gelince görünür. Hep görünmesi için o hesapta **Windows açılınca başlat** açık olmalı.

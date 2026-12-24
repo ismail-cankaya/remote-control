@@ -29,6 +29,7 @@ constexpr UINT kRetryMs = 2000;
 constexpr UINT kMenuOpen = 1;
 constexpr UINT kMenuQuit = 2;
 constexpr UINT kMenuAsk = 3;
+constexpr UINT kMenuChild = 4;
 
 HICON LoadAppIcon(int width_metric, int height_metric) {
   return static_cast<HICON>(::LoadImageW(
@@ -161,19 +162,42 @@ void Tray::ClearNotification(const std::string& tag) {
   tag_.clear();
 }
 
-void Tray::ShowMenu(int x, int y) {
+HMENU Tray::BuildMenu() const {
   const HMENU menu = ::CreatePopupMenu();
-  if (menu == nullptr) return;
+  if (menu == nullptr) return nullptr;
   if (!status_.empty()) {
     ::AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, status_.c_str());
     if (can_ask_) {
       ::AppendMenuW(menu, MF_STRING, kMenuAsk, L"Ek s\u00fcre iste");
     }
+  }
+  if (child_shown_) {
+    ::AppendMenuW(menu, MF_STRING | (child_on_ ? MF_CHECKED : MF_UNCHECKED),
+                  kMenuChild, L"\u015eimdi \u00e7ocuk kullan\u0131yor");
+  }
+  if (!status_.empty() || child_shown_) {
     ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
   }
   ::AppendMenuW(menu, MF_STRING, kMenuOpen, L"A\u00e7");
   ::AppendMenuW(menu, MF_STRING, kMenuQuit, L"\u00c7\u0131k\u0131\u015f");
   ::SetMenuDefaultItem(menu, kMenuOpen, FALSE);
+  return menu;
+}
+
+void Tray::Pick(UINT id) {
+  if (id == kMenuOpen && events_.open) events_.open();
+  if (id == kMenuQuit && events_.quit) events_.quit();
+  if (id == kMenuAsk && events_.ask) events_.ask();
+  if (id == kMenuChild) {
+    // Kapatmak parola ister: pencere açılır.
+    if (child_on_ && events_.open) events_.open();
+    if (events_.child) events_.child();
+  }
+}
+
+void Tray::ShowMenu(int x, int y) {
+  const HMENU menu = BuildMenu();
+  if (menu == nullptr) return;
   // Öne alınmazsa başka yere tıklayınca menü kapanmaz.
   ::SetForegroundWindow(window_);
   const UINT align = ::GetSystemMetrics(SM_MENUDROPALIGNMENT) != 0
@@ -184,9 +208,7 @@ void Tray::ShowMenu(int x, int y) {
       window_, nullptr);
   ::DestroyMenu(menu);
   if (window_ != nullptr) ::PostMessageW(window_, WM_NULL, 0, 0);
-  if (picked == static_cast<int>(kMenuOpen) && events_.open) events_.open();
-  if (picked == static_cast<int>(kMenuQuit) && events_.quit) events_.quit();
-  if (picked == static_cast<int>(kMenuAsk) && events_.ask) events_.ask();
+  Pick(static_cast<UINT>(picked));
 }
 
 LRESULT CALLBACK Tray::WndProc(HWND window, UINT message, WPARAM wparam,
