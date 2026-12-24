@@ -87,5 +87,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0081](0081-weekly-summary.md) | Haftalık özet | Kabul | Öneri (plan onaylı) |
 | [0082](0082-breaks.md) | Mola ve göz dinlendirme | Kabul | Öneri (plan onaylı) |
 | [0083](0083-earned-time.md) | Görevle kazanılan süre | Kabul | Öneri (plan onaylı) |
+| [0084](0084-multiple-computers.md) | Birden çok bilgisayar ve ortak süre | Kabul | Öneri (plan onaylı) |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

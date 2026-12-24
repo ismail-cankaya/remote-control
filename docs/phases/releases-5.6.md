@@ -27,7 +27,7 @@
 | 5.6.12 | Haftalık özet | `feature/5.6.12-weekly-summary` | 98 | 0081 | 👀 |
 | 5.6.13 | Mola ve göz dinlendirme | `feature/5.6.13-breaks` | 99 | 0082 | 👀 |
 | 5.6.14 | Kazanılan süre | `feature/5.6.14-earned-time` | 100 | 0083 | 👀 |
-| 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | ⏳ |
+| 5.6.15 | Birden çok bilgisayarın özeti | `feature/5.6.15-multiple-computers` | 101 | 0084 | 👀 |
 
 5.6.16 (telefonun kendi çocuk modu) kullanıcının Samsung Kids denemesini bekler; ondan önce başlanmaz.
 
@@ -277,6 +277,21 @@ Onaysız süre verilmemesi, aynı gün ikinci onay, ret, yeniden başlatma ve er
 - [ ] Telefondan onayla: bilgisayarda "Ek süre verildi" çıksın, kalan süre 20 dakika artsın
 - [ ] Süre dolup ekran kararmışken telefondan görevi onayla: ekran açılsın
 - [ ] Reddet: çocuk sayfasında "Onaylanmadı" yazsın
+
+## 5.6.15 — Birden çok bilgisayarın özeti
+
+- [x] **1.** Bütün bilgisayarlarda bugün sayfası, aynı adlı çocukların toplamı
+- [x] **2.** Ulaşılamayan ve desteklemeyen bilgisayar açıkça yazılır
+- [x] **3.** Ortak süre araştırması (yapılmadı, ADR-0084)
+- [x] **4.** ADR-0084, kılavuz, sürüm, test
+
+### Sonuç
+Toplama kuralı, ulaşılamayan bilgisayar ve satırın yalnız birden çok bilgisayarda görünmesi testlidir. İki gerçek bilgisayarla denenemedi.
+
+### Elle denenecekler
+- [ ] İki bilgisayar eşleşmişken Cihazlar sayfasında **Bütün bilgisayarlarda bugün** görünsün; ikisinin süreleri ve toplamı doğru olsun
+- [ ] Bir bilgisayarı kapat: "Ulaşılamadı" yazsın, öbürü görünmeye devam etsin
+- [ ] Hesaba dokun: o bilgisayarın Dijital denge sayfası açılsın
 
 ## Bulut ortamı
 
