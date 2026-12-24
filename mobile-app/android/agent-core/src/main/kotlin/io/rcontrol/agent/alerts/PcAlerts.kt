@@ -24,7 +24,7 @@ data class AlertSubscription(
     val hosts: List<Pair<String, Int>>,
     val fingerprint: String,
     val token: String,
-    /** disk, battery, job, rule, message. */
+    /** disk, battery, job, rule, message, clock. */
     val kinds: Set<String>,
     /** Görülen son uyarı; ajan yeniden başlayınca [epoch] değişir ve numaralar baştan başlar. */
     val epoch: String = "",
@@ -51,6 +51,8 @@ data class PcAlert(
     /** Çalışan otomasyonun eylemi (ADR-0055). */
     val action: String = "",
     val failed: Boolean = false,
+    /** Süre sınırı olan bilgisayarın saati ileri (yoksa geri) alındı (ADR-0068). */
+    val forward: Boolean = false,
     /** Okunmamış en yeni mesaj, okunmamış sayısı ve metnin başı (sıkı modda boş; ADR-0066). */
     val messageId: Long = 0,
     val count: Int = 0,
