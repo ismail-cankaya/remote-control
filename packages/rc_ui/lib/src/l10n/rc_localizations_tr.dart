@@ -4654,4 +4654,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditBalanceExempt => 'Sınıra sayılmayan uygulama değiştirildi';
+
+  @override
+  String get screenAdminConnectOff =>
+      'Bilgisayarda izin kapalı: \"ekran izleniyor\" yazısı Yönetici Modu açıkken de görünür. İzin bilgisayarda verilir: Ayarlar → Bu PC\'ye erişim.';
+
+  @override
+  String get screenStartWithIndicator => 'Göstergeyle başlat';
 }

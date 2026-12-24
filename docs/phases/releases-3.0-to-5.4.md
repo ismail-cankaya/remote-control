@@ -371,3 +371,21 @@ Testler: Go tamamı, `rc_core` 239 (1 atlandı), birlikte çalışma 20, `rc_ui`
 - [ ] Sınıra sayılmayan uygulama öndeyken ve ondan çıkınca; karartma açıkken ona geçmek
 - [ ] Kullanım saati dolunca uyarı, kilit ve karartma metinleri
 - [ ] Telefonda saat seçimi ve büyük yazıyla iletişim kutusu
+
+## 5.4.1 — Ekran yayınını başlatma ve gösterge
+
+Kullanıcının bildirdiği: ekran paylaşımı çalışmıyor; Yönetici Modu açıkken bilgisayarda "telefon bağlandı" görünüyor.
+
+- [x] **1.** Uçtan uca yayın testi: servis yöneticisi, gerçek ekran yardımcısı ve WebRTC alıcısı (kilitli/açık, Yönetici Modu açık/kapalı, ekran kapalı)
+- [x] **2.** PC'de gösterge izni kapalıyken "Yönetici olarak bağlan" yayını hiç başlatmıyordu: seçenek artık seçilemez, hata ekranında **Göstergeyle başlat** var
+- [x] **3.** Yönetici Modu ve PC izni açıkken göstergesiz bağlanma seçili gelir (ADR-0029 §5)
+- [x] **4.** Başlamayan yayının nedeni `service.log`'a yazılır (önceden izin reddi yazılmıyordu)
+
+### Bulgular
+- Görünen yazı, yayın göstergesidir: "● Ekranınız uzaktan izleniyor — telefonun adı". Yayın yokken ekranda kalmıyor.
+- `service.log` ve `screen.log` yalnız yöneticiye açık olduğundan okunamadı: 2. maddenin kullanıcının gördüğü hatanın kendisi olduğu **doğrulanmadı**. Uçtan uca testte ajan her durumda görüntü verdi.
+
+### Elle denenecekler
+- [ ] Yönetici Modu açıkken **Yönetici olarak bağlan** seçili değilken ve seçiliyken yayın
+- [ ] PC izni açıkken göstergenin onaydan sonra kapanması
+- [ ] Bilgisayar kilitliyken ve ekranı kapalıyken yayın

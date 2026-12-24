@@ -105,6 +105,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   final _kbFocus = FocusNode();
   final _videoFocus = FocusNode();
   bool _popped = false;
+  late bool _hide = widget.hideIndicator;
   // Tam ekran: sistem çubukları gizli, üst çubuk yerine küçük menü düğmesi (_menu: açık mı).
   bool _full = false;
   bool _menu = false;
@@ -176,7 +177,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       (_) => _n.start(
         monitor: widget.monitor,
         quality: widget.quality,
-        hideIndicator: widget.hideIndicator,
+        hideIndicator: _hide,
       ),
     );
   }
@@ -593,7 +594,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       }
       if (next.approved && !(prev?.approved ?? false)) {
         setState(() => _banner = null);
-        if (widget.hideIndicator) {
+        if (_hide) {
           ScaffoldMessenger.maybeOf(
             context,
           )?.showSnackBar(SnackBar(content: Text(l10n.screenIndicatorHidden)));
@@ -871,10 +872,29 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            describeScreenError(l10n, st.error!),
-            style: white,
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                describeScreenError(l10n, st.error!),
+                style: white,
+                textAlign: TextAlign.center,
+              ),
+              if (st.error case RcRemoteException(
+                reason: 'indicator_not_allowed',
+              )) ...[
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () {
+                    _hide = false;
+                    unawaited(
+                      _n.start(monitor: st.monitor, quality: st.quality),
+                    );
+                  },
+                  child: Text(l10n.screenStartWithIndicator),
+                ),
+              ],
+            ],
           ),
         ),
       );
