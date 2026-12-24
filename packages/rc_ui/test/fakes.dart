@@ -1319,6 +1319,15 @@ class FakeScreenPeer implements ScreenPeer {
     return 'v=0 cevap';
   }
 
+  /// Yayının karesi; `captureFrame` bunu döner.
+  Uint8List? frame;
+  var captures = 0;
+  @override
+  Future<Uint8List?> captureFrame() async {
+    captures++;
+    return frame;
+  }
+
   @override
   Widget view() => const ColoredBox(key: Key('fakeVideo'), color: Colors.black);
   @override

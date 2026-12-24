@@ -171,6 +171,12 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 - **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Ortadaki alana basılı tutup sürüklerseniz bilgisayarın ekranında kırmızı bir işaretçi görünür. Sunum penceresi bilgisayarda önde olmalıdır.
 
 
+### Ekran kutusunda son görüntü
+Yayını kapatınca cihazın **Ekran** kutusunda son görüntü silik ve saatiyle kalır (3.3.0). Canlı değildir; yayın başlatmaz. Yalnız bellekte durur: uygulama kapanınca, eşleşme kaldırılınca ve ayar kapatılınca silinir.
+
+- Yönetici penceresi, onay ekranı ya da kilit ekranı görünen yayından ve Yönetici Modu açıkken yapılan yayından görüntü alınmaz.
+- Kapatma: **Ayarlar → Ekran ve kontrol → Ekran kutusunda son görüntü**.
+
 ### Dosya arama ve klasör indirme
 
 **Dosyalar**'daki büyüteç, açık olan klasörün içinde arar; klasör seçmeden basarsanız bütün bilgisayarda arar. Adın bir parçasını yazmanız yeterlidir: `rapor 2026` iki sözcüğü de içeren adları, `*.pdf` PDF'leri bulur. Dosyaların içindeki yazılar aranmaz. Arama en çok 20 saniye sürer ve en çok 500 sonuç gösterir; sınıra ulaşırsa bunu yazar, o zaman bir klasöre girip orada arayın. Arama yalnız Windows bilgisayarlarda ve karşı tarafta 2.0.0 ya da sonrası varsa görünür.

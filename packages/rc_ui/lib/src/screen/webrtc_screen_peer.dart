@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 import '../camera/camera_session.dart' show CameraPeer;
 import 'input/input_event.dart';
+import 'last_frame.dart';
 import 'screen_peer.dart';
 
 /// `flutter_webrtc` ile ajanın H.264 izini alan ve `input` DataChannel'ına yazan eş.
@@ -122,6 +124,31 @@ class WebRtcScreenPeer implements ScreenPeer, CameraPeer {
     objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitContain,
   );
 
+  /// Eklenti kareyi hep aynı geçici dosyaya yazar: çekimler sıraya girer.
+  static Future<void> _captures = Future.value();
+  bool _captured = false;
+
+  static const captureTimeout = Duration(seconds: 1);
+
+  @override
+  Future<Uint8List?> captureFrame() {
+    final track = _stream?.getVideoTracks().firstOrNull;
+    if (track == null || _closed) return Future.value();
+    final done = _captures.then((_) async {
+      _captured = true;
+      try {
+        return (await track.captureFrame().timeout(captureTimeout))
+            .asUint8List();
+      } catch (_) {
+        return null; // yeni kare gelmedi
+      } finally {
+        await deleteFrameFile();
+      }
+    });
+    _captures = done.then((_) {});
+    return done;
+  }
+
   @override
   void send(InputEvent e) {
     final dc = _dc;
@@ -145,6 +172,9 @@ class WebRtcScreenPeer implements ScreenPeer, CameraPeer {
       await _renderer.dispose();
     }
     await _stream?.dispose();
+    if (_captured) {
+      await deleteFrameFile(); // süresi dolan çekim geç yazmış olabilir
+    }
     await _state.close();
     await _stats.close();
   }

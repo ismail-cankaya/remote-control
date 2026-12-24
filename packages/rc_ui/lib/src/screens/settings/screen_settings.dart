@@ -42,6 +42,13 @@ class ScreenSettings extends ConsumerWidget {
                   savePref(context, ref, (p) => p.copyWith(startFullscreen: v)),
             ),
             SwitchRow(
+              title: l10n.lastFrameTitle,
+              subtitle: l10n.lastFrameHint,
+              value: p.screenLastFrame,
+              onChanged: (v) =>
+                  savePref(context, ref, (p) => p.copyWith(screenLastFrame: v)),
+            ),
+            SwitchRow(
               title: l10n.showStatsTitle,
               subtitle: l10n.showStatsSubtitle,
               value: p.showStats,

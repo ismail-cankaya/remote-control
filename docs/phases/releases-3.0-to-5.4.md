@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0, 3.1.0, 3.2.0 (`release/3`)
-- **Sıradaki:** 3.3.0, dal `feature/3.3-screen-last-frame`
+- **Biten:** 3.0.0 – 3.3.0 (`release/3`)
+- **Sıradaki:** 3.4.0, dal `feature/3.4-live-view-apps-panel`
 
 ## Çalışma kuralları
 
@@ -25,7 +25,7 @@
 | 3.0 | Yönetici Modu, veritabanı, günlük kaydı | `feature/3.0-admin-elevation` | 66 | 0063, 0064 | 👀 |
 | 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | 👀 |
 | 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | 👀 |
-| 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | ⬜ |
+| 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | 👀 |
 | 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | ⬜ |
 | 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | ⬜ |
 | 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | ⬜ |
@@ -96,3 +96,22 @@ Testler: Go tamamı, `rc_core` 235 (1 atlandı), birlikte çalışma 17, `rc_ui`
 - [ ] Telefonun kendi eşleşmesini kaldırması
 - [ ] Sıkı modda her bölüm; canlı ekran, ses ve dosya aktarımı sürerken sürenin dolması
 - [ ] Bluetooth ile bağlıyken Bluetooth iznini kapatma
+
+## 3.3.0 — Ekran kutusunda son kare
+
+- [x] **1.** Kapanışta kare alma, 160 piksele küçültme, bellekte tutma
+- [x] **2.** Kutuda silik görüntü ve saat; ayar (açık gelir)
+- [x] **3.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: `rc_ui` 743, masaüstü 29, mobil 36. Servis ve `rc_core` değişmedi (yalnız sürüm numarası).
+
+- `captureFrame` kareyi geçici dosyaya yazar. Dosya okunur okunmaz, yayın kapanınca ve uygulama açılışında silinir. Gerçek eklentiyle denenmedi.
+- Kare yalnız kullanıcı yayını kapatınca ya da sayfadan çıkınca alınır. Bağlantı kopunca, uygulama arka plana geçince ve görüntü akmıyorken alınmaz.
+- Yönetici penceresinin ne zaman kapandığı bilinmiyor. Bu yüzden bir kez göründüyse o yayından hiç kare alınmaz.
+
+### Elle denenecekler
+- [ ] Telefonda ve bilgisayarda kutudaki görüntü; dik ve yatay ekran, birden çok cihaz
+- [ ] Yayından sonra geçici klasörde `captureFrame.png` kalmaması
+- [ ] Uygulamayı kapatıp açınca çizimin geri gelmesi
+- [ ] Yayını kapatmanın gözle görülür biçimde yavaşlamaması

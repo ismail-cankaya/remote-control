@@ -34,6 +34,7 @@ final _full = AppPrefs(
   hideNotificationContent: true,
   deviceQuality: {'pc-1': ScreenQuality.low},
   startFullscreen: true,
+  screenLastFrame: false,
   showStats: false,
   showKeysBar: false,
   touchMode: TouchMode.touchpad,

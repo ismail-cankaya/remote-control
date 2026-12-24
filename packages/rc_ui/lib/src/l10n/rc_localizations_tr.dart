@@ -1779,6 +1779,18 @@ class RcLocalizationsTr extends RcLocalizations {
   String get defaultQuality => 'Varsayılan kalite';
 
   @override
+  String get lastFrameTitle => 'Ekran kutusunda son görüntü';
+
+  @override
+  String get lastFrameHint =>
+      'Kapattığınız yayının son görüntüsü silik görünür. Yalnız bellekte durur, uygulama kapanınca silinir.';
+
+  @override
+  String lastFrameAt(String time) {
+    return 'Son görüntü · $time';
+  }
+
+  @override
   String get startFullscreenTitle => 'Tam ekran başlat';
 
   @override

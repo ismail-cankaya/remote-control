@@ -3244,6 +3244,24 @@ abstract class RcLocalizations {
   /// Ayarlar - Ekran ve kontrol
   ///
   /// In tr, this message translates to:
+  /// **'Ekran kutusunda son görüntü'**
+  String get lastFrameTitle;
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapattığınız yayının son görüntüsü silik görünür. Yalnız bellekte durur, uygulama kapanınca silinir.'**
+  String get lastFrameHint;
+
+  /// Ekran kutusu
+  ///
+  /// In tr, this message translates to:
+  /// **'Son görüntü · {time}'**
+  String lastFrameAt(String time);
+
+  /// Ayarlar - Ekran ve kontrol
+  ///
+  /// In tr, this message translates to:
   /// **'Tam ekran başlat'**
   String get startFullscreenTitle;
 

@@ -1,10 +1,14 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
+import '../../screen/last_frame.dart';
 import '../../screen/screen_session.dart';
 import '../../screen/screen_top_bar.dart' show qualityLabel;
 import '../../state/app_prefs.dart';
@@ -12,7 +16,8 @@ import '../../theme.dart';
 import '../../theme/rc_colors.dart';
 import '../panel/format.dart';
 
-/// Genel bakışın en büyük kutusu: Ekran. İçindeki resim çizimdir, canlı önizleme değildir.
+/// Genel bakışın en büyük kutusu: Ekran. İçindeki resim çizim ya da kapanan yayının silik son
+/// karesidir; canlı önizleme değildir, yayın başlatmaz.
 class ScreenHero extends ConsumerWidget {
   const ScreenHero({
     super.key,
@@ -38,11 +43,13 @@ class ScreenHero extends ConsumerWidget {
     final quality = ref.watch(
       appPrefsProvider.select((p) => qualityFor(p, deviceId)),
     );
+    final frame = ref.watch(lastFramesProvider.select((m) => m[deviceId]));
     final info = on
         ? [
             if (monitors != null && monitors > 0)
               monitors == 1 ? l10n.screenOne : l10n.screenMany(monitors),
             l10n.screenQualityOf(qualityLabel(l10n, quality)),
+            if (frame != null) l10n.lastFrameAt(_when(frame.at)),
           ].join(' · ')
         : capabilityReason(l10n, state);
     final open = on
@@ -65,9 +72,11 @@ class ScreenHero extends ConsumerWidget {
               ExcludeSemantics(
                 child: SizedBox(
                   height: artHeight,
-                  child: CustomPaint(
-                    painter: _ScreenArt(c.onHero, android: android),
-                  ),
+                  child: frame == null
+                      ? CustomPaint(
+                          painter: _ScreenArt(c.onHero, android: android),
+                        )
+                      : _LastFrameView(frame),
                 ),
               ),
               const SizedBox(height: 14),
@@ -102,6 +111,37 @@ class ScreenHero extends ConsumerWidget {
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bugünse saat, değilse gün ve saat.
+String _when(DateTime t) =>
+    DateFormat(DateUtils.isSameDay(t, DateTime.now()) ? 'HH:mm' : 'dd.MM HH:mm')
+        .format(t);
+
+/// Kapanan yayının silik son karesi; dik kare kırpılmaz.
+class _LastFrameView extends StatelessWidget {
+  const _LastFrameView(this.frame);
+  final LastFrame frame;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = frame.image;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(kButtonRadius),
+      child: Opacity(
+        opacity: .55,
+        child: ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+          child: RawImage(
+            image: image,
+            fit: image.height > image.width ? BoxFit.contain : BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
           ),
         ),
       ),
