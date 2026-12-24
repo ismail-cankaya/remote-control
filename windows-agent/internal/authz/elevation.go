@@ -88,7 +88,8 @@ type Subject struct {
 	Local bool
 }
 
-func (s Subject) lockKey() string {
+// Key, yanlış denemelerin sayacıdır.
+func (s Subject) Key() string {
 	if s.LockKey != "" {
 		return s.LockKey
 	}
@@ -260,15 +261,15 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 		m.mu.Unlock()
 		return Status{}, ErrDisconnected
 	}
-	if m.busy[s.lockKey()] {
+	if m.busy[s.Key()] {
 		m.mu.Unlock()
 		return Status{}, ErrBusy
 	}
-	m.busy[s.lockKey()] = true
+	m.busy[s.Key()] = true
 	m.mu.Unlock()
 	defer func() {
 		m.mu.Lock()
-		delete(m.busy, s.lockKey())
+		delete(m.busy, s.Key())
 		m.mu.Unlock()
 	}()
 
@@ -342,14 +343,14 @@ func (m *Manager) approve(ctx context.Context, s Subject, method, account string
 			return "", errors.New("authz: parola doğrulama yok")
 		}
 		user, _ := m.consoleUser()
-		return user, m.Try(s.lockKey(), func() error {
+		return user, m.Try(s.Key(), func() error {
 			if method == "parent" {
 				return m.o.Parent(*password)
 			}
 			return m.o.Admins.VerifyAdmin(account, *password)
 		})
 	}
-	if err := m.checkLock(s.lockKey()); err != nil {
+	if err := m.checkLock(s.Key()); err != nil {
 		return "", err
 	}
 	if m.o.Verifier == nil {
@@ -361,14 +362,14 @@ func (m *Manager) approve(ctx context.Context, s Subject, method, account string
 		return "", ErrNoSession
 	}
 	// Deneme önce yazılır: doğrulama sürerken hizmet durdurulsa da sayılmış olur.
-	rem, err := m.countFail(s.lockKey())
+	rem, err := m.countFail(s.Key())
 	if err != nil {
 		return "", err
 	}
 	if m.o.Verifier.Verify(user, *password) != nil { // hatası parolayı içerebilir: atılır
 		return "", &BadPasswordError{Remaining: rem}
 	}
-	return user, m.clearLock(s.lockKey())
+	return user, m.clearLock(s.Key())
 }
 
 // Try, verify'ı key'in yanlış deneme sayacıyla çalıştırır: BadPasswordError, LockedOutError,
@@ -708,7 +709,7 @@ func (m *Manager) write(ctx context.Context, s Subject, action, result, detail s
 	// Bağlantının kapanması günlük satırını yarıda bırakmasın.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()
-	if err := m.o.Audit.Write(ctx, audit.Entry{ClientID: s.lockKey(), ClientName: s.Name, Action: action, Result: result, Detail: detail}); err != nil {
+	if err := m.o.Audit.Write(ctx, audit.Entry{ClientID: s.Key(), ClientName: s.Name, Action: action, Result: result, Detail: detail}); err != nil {
 		return fmt.Errorf("%w: %v", ErrAuditUnavailable, err)
 	}
 	return nil

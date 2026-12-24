@@ -30,7 +30,10 @@ type fakeClockAlerts struct {
 func (f *fakeClockAlerts) SetAsk(id int64, account, app string) {
 	f.asks = append(f.asks, fmt.Sprintf("%d:%s:%s", id, account, app))
 }
-func (f *fakeClockAlerts) ClearAsk(id int64)   { f.asks = append(f.asks, fmt.Sprintf("-%d", id)) }
+func (f *fakeClockAlerts) ClearAsk(id int64) { f.asks = append(f.asks, fmt.Sprintf("-%d", id)) }
+func (f *fakeClockAlerts) ParentAlert(what, account string) {
+	f.asks = append(f.asks, what+":"+account)
+}
 func (f *fakeClockAlerts) ClockChanged(v bool) { f.forward = append(f.forward, v) }
 
 func balanceEnv(t *testing.T) (*env, *AdminServer, *balance.Engine, *fakeClockAlerts) {
@@ -40,17 +43,21 @@ func balanceEnv(t *testing.T) (*env, *AdminServer, *balance.Engine, *fakeClockAl
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { d.Close() })
-	b, err := balance.OpenFake(d, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	var az *authz.Manager
+	try := func(key string, f func() error) error { return az.Try(key, f) }
+	b, err := balance.OpenFake(d, try, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
 	}
 	al := &fakeClockAlerts{}
 	e, a, _ := managedEnv(t, func(d *ControlDeps) {
 		d.Balance, d.ClockAlerts = b, al
-		d.Authz = testAuthz(t, func(o *authz.Options) {
+		az = testAuthz(t, func(o *authz.Options) {
 			o.NeedAccount = func(string) bool { return b.AnyLimits() }
 			o.Admins = authz.FakeVerifier{}
+			o.Parent, o.ParentSet = b.CheckParent, b.ParentSet
 		})
+		d.Authz = az
 	})
 	b.SetHooks(e.control.BalanceEvent, e.control.BalanceChanged)
 	return e, a, b, al
@@ -270,11 +277,81 @@ func TestBalanceExtraTime(t *testing.T) {
 	}
 }
 
+// Ortak hesap ve ebeveyn parolası (ADR-0070).
+func TestBalanceShared(t *testing.T) {
+	e, _, _, al := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	share := map[string]any{"sid": parentSID, "shared": true, "account": "yonetici", "password": authz.FakePassword}
+	save := map[string]any{"sid": parentSID, "minutes": 60, "action": "dim"}
+	if got := reasonOf(t, c.call("balance.share", share)); got != "admin_required" {
+		t.Fatalf("Yönetici Modu istenmedi: %q", got)
+	}
+	c.elevate()
+	if got := reasonOf(t, c.call("balance.save", save)); got != "no_other_admin" {
+		t.Fatalf("tek yöneticiye sınır: %q", got)
+	}
+	if got := reasonOf(t, c.call("balance.share", map[string]any{"sid": parentSID, "shared": true, "account": "yonetici", "password": "yanlis"})); got != "bad_password" {
+		t.Fatalf("yanlış parola: %q", got)
+	}
+	r := resultOf(t, c.call("balance.share", share))
+	if p := r["parent"].(map[string]any); p["set"] != false || p["account"] != `TEST\yonetici` {
+		t.Fatalf("ekranı açan hesap %v", p)
+	}
+	if a := r["accounts"].([]any)[1].(map[string]any); a["shared"] != true {
+		t.Fatalf("ortak değil %v", a)
+	}
+	resultOf(t, c.call("balance.save", save))
+	save["action"] = "lock"
+	if got := reasonOf(t, c.call("balance.save", save)); got != "shared_action" {
+		t.Errorf("ortak hesapta kilit: %q", got)
+	}
+
+	// Ebeveyn parolası: ilk kez Windows yöneticisiyle, sonra kendisiyle değişir.
+	if got := reasonOf(t, c.call("balance.password", map[string]any{"password": "anne-1", "current": "x", "account": "cocuk", "windowsPassword": authz.FakePassword})); got != "not_admin" {
+		t.Errorf("standart hesapla parola: %q", got)
+	}
+	c.call("elevation.end", map[string]any{})
+	r = resultOf(t, c.call("balance.password", map[string]any{"password": "anne-1", "account": "yonetici", "windowsPassword": authz.FakePassword}))
+	if r["parent"].(map[string]any)["set"] != true || len(al.asks) != 0 {
+		t.Fatalf("parola konmadı %v %v", r["parent"], al.asks)
+	}
+	if got := reasonOf(t, c.call("balance.password", map[string]any{"password": "anne-2", "current": "yanlis"})); got != "bad_password" {
+		t.Errorf("yanlış ebeveyn parolası: %q", got)
+	}
+	resultOf(t, c.call("balance.password", map[string]any{"password": "anne-2", "current": "anne-1", "resetRemote": true}))
+	st := resultOf(t, c.call("elevation.status", map[string]any{}))
+	if st["parentPassword"] != true {
+		t.Errorf("durum %v", st)
+	}
+	resultOf(t, c.call("elevation.begin", map[string]any{"password": "anne-2"}))
+	// Unutuldu: Windows yöneticisiyle sıfırlanır ve telefona bildirilir.
+	resultOf(t, c.call("balance.password", map[string]any{"password": "anne-3", "account": "yonetici", "windowsPassword": authz.FakePassword}))
+	if len(al.asks) != 1 || al.asks[0] != "reset:" {
+		t.Errorf("sıfırlama bildirilmedi %v", al.asks)
+	}
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{"ebeveyn parolası kondu", "ebeveyn parolası değişti, sıfırlama yalnız telefondan", "ebeveyn parolası sıfırlandı", `TEST\yonetici: ortak hesap`} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok", want)
+		}
+	}
+	for _, secret := range []string{"anne-", "yanlis", authz.FakePassword} {
+		if strings.Contains(log, secret) {
+			t.Errorf("parola günlükte: %q", secret)
+		}
+	}
+}
+
 func TestBalanceEvents(t *testing.T) {
 	e, _, _, al := balanceEnv(t)
 	e.control.BalanceEvent(balance.Event{Kind: balance.EventClock, Jump: 26 * time.Hour})
 	e.control.BalanceEvent(balance.Event{Kind: balance.EventClock, Jump: -time.Hour})
 	e.control.BalanceEvent(balance.Event{Kind: balance.EventReached, Account: `TEST\cocuk`, Action: "lock"})
+	e.control.BalanceEvent(balance.Event{Kind: balance.EventShadeClosed, Account: `TEST\cocuk`})
+	e.control.BalanceEvent(balance.Event{Kind: balance.EventUnlock, Account: `TEST\cocuk`, Action: balance.ChoiceParent})
+	if len(al.asks) != 1 || al.asks[0] != "closed:cocuk" {
+		t.Fatalf("kapatılan ekran %v", al.asks)
+	}
 	if len(al.forward) != 2 || !al.forward[0] || al.forward[1] {
 		t.Fatalf("telefon uyarısı %v", al.forward)
 	}
@@ -286,7 +363,7 @@ func TestBalanceEvents(t *testing.T) {
 		s, _ := m["detail"].(string)
 		got[m["action"].(string)+" "+s] = true
 	}
-	for _, want := range []string{"balance.clock 1560 dk ileri", "balance.clock 60 dk geri", `balance.reached TEST\cocuk, kilitle`} {
+	for _, want := range []string{"balance.clock 1560 dk ileri", "balance.clock 60 dk geri", `balance.reached TEST\cocuk, kilitle`, `balance.shadeClosed TEST\cocuk`, `balance.unlock TEST\cocuk, ebeveyn kullanıyor`} {
 		if !got[want] {
 			t.Errorf("%q yok: %v", want, got)
 		}

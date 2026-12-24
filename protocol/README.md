@@ -647,8 +647,9 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `elevation.touch` | `{}` | durum; süre baştan başlar |
 | `elevation.end` | `{}` | durum |
 
-- **Durum:** `{active, method: "password"|"prompt", strict, accountRequired?, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
+- **Durum:** `{active, method: "password"|"prompt", strict, accountRequired?, parentPassword?, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
 - `accountRequired` (5.0.0): bilgisayarda süre sınırı var ve oturumdaki kişi sınırsız bir Windows yöneticisi değil. `method` ne olursa olsun `account` (Windows yönetici hesabının adı) ve `password` gerekir (ADR-0068).
+- `parentPassword` (5.6.1): `accountRequired` iken ebeveyn parolası da geçer; `account` gönderilmezse `password` odur (ADR-0070). Hesabın parolası yoksa `permission_denied` (`blank_password`).
 - **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`, `limited` (süre sınırı kondu). Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
 - Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
@@ -698,7 +699,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - Kumanda kendi eşleşmesini kaldırırsa önce yanıt gelir, sonra bağlantı kapanır.
 - **Olaylar (iki kanal):** `admin.settings.changed` → `admin.settings.get` sonucu; `admin.devices.changed`, `admin.automations.changed` → `{}`, liste yeniden okunur.
 
-**Sıkı mod** (`strictMode`, varsayılan kapalı, yalnız bilgisayardan değişir): açıkken dış kanaldaki her metot Yönetici Modu ister; yoksa `admin_required`. Serbest olanlar: `device.info`, `device.capabilities`, `system.info`, `power.state`, `gamepad.status`, `admin.settings.get`, `elevation.*`, `screen.stop`, `gamepad.stop`.
+**Sıkı mod** (`strictMode`, varsayılan kapalı, yalnız bilgisayardan değişir): açıkken dış kanaldaki her metot Yönetici Modu ister; yoksa `admin_required`. Serbest olanlar: `device.info`, `device.capabilities`, `system.info`, `power.state`, `gamepad.status`, `admin.settings.get`, `elevation.*`, `screen.stop`, `gamepad.stop`, `balance.password` (5.6.1; kendi parolasını ister).
 
 - `/files/*` ve `/audio/*` 403 ve `{code: "permission_denied", data: {reason: "admin_required"}}` döner. `/alerts` serbesttir.
 - Yönetici Modu kapanınca süren yayın ve oyun kolu `admin_required` nedeniyle biter, dosya ve ses aktarımı kesilir. `clipboard.changed` gönderilmez.
@@ -791,17 +792,21 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 | `balance.answer` | `{sid, id, request, minutes: 0\|15\|30\|60}` — ek süre isteğini yanıtlar (5.3.0). 0 reddeder |
 | `balance.hours` | `{sid, windows: [{days: [1–7], from: "HH:MM", to: "HH:MM"}], action}` — bilgisayarın kullanım saatlerini koyar ya da değiştirir (5.4.0); en çok 20 aralık. `to` `from`'dan küçükse ertesi gündür. `balance.remove` ile kalkar |
 | `balance.exempt` | `{sid, app, exempt: bool}` — uygulamayı sınıra sayılmayanlara ekler ya da çıkarır (5.4.0) |
+| `balance.share` | `{sid, shared: bool, account?, password?}` — hesap ortak: ebeveyn de kullanıyor (5.6.1, `balance.shared` yeteneği). Açarken parola bir kez doğrulanır: ebeveyn parolası konmuşsa `password` odur, yoksa `account` Windows yönetici hesabının adı, `password` onun parolasıdır |
+| `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
 
-`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?}]}`.
+`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?}], parent?: {set, account?, resetRemote}}`.
 
 - `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
 - `apps` (5.1.0, `balance.app` yeteneği): bugün önde duran uygulamalar, çoktan aza en çok 50. Sınıra sayılmayan uygulama yoksa toplamları `usedSeconds`'i aşmaz. Kuralda `app` yoksa sınır bilgisayarın tamamınadır; uygulama başına tek kural vardır, hesap başına en çok 50.
 - `extraSeconds` (5.3.0, `balance.extra` yeteneği): yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - `hours` (5.4.0, `balance.hours` yeteneği): `{id, windows, action, skipped, over, remainingSeconds?, until?, extraSeconds?, request?}`. `rules` içinde değildir: 5.3 ve öncesi onu günlük sınır sanardı. `until`: bitiş, `over` ise yeniden başlama; hesabın dilimindeki saattir, dilim yazılmaz (`2026-12-24T21:00:00`). Ne `until` ne `remainingSeconds` varsa bitiş yoktur. `skip`, `remove`, `ask` ve `answer` onun `id`'siyle de çalışır.
+- `shared` (5.6.1): ortak hesap. Tek yönetici de olsa sınır konabilir; eylem yalnız `warn` ya da `dim` olur (`conflict`, `shared_action`) ve kararan ekran parola sorar. `parent.set`: ebeveyn parolası konmuş; konmamışsa ekranı `parent.account` hesabının Windows parolası açar.
+- Parola hataları §5.18'dekilerdir ve o kumandanın Yönetici Modu'yla aynı sayaçta sayılır. `parent.resetRemote` iken bilgisayardan sıfırlama `unavailable` (`reset_remote`). Bugünkü parola bilinmeden değişen parola telefonlara `parent` uyarısıyla bildirilir (§13).
 - `off`: bugün uygulanmayan gün. Kuraldaki `exempt`: uygulaması sınıra sayılmadığı için uygulanmaz.
-- `now` (5.4.0): bilgisayarda şu an geçerli olan, `{reason: "none"\|"exempt"\|"dayOff"\|"skipped"\|"hours"\|"limit", rule?, app?, over?, remainingSeconds?, until?}`. Uygulanan eylem `rule` kuralınındır.
+- `now` (5.4.0): bilgisayarda şu an geçerli olan, `{reason: "none"\|"exempt"\|"dayOff"\|"skipped"\|"parent"\|"hours"\|"limit", rule?, app?, over?, remainingSeconds?, until?}`. Uygulanan eylem `rule` kuralınındır.
 - Yalnız dosya adından tanınan uygulama istisna olamaz: `unavailable` (`weak_app`).
 - **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
 - **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`; uygulama bulunamadı ya da oturum açık değil `unavailable`, `{reason: "no_app"}`.
@@ -863,7 +868,7 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `support.notify` | `{name, started}` | `{}` — başlama ve bitme bildirimi |
 | `support.open` | `{ticket}` | `{}` — masaüstü uygulamasını `--call=<bilet>` ile açar ya da çalışana iletir |
 | `support.kill` | `{}` | `{}` — mikrofonu bırakmayan masaüstü uygulamasını kapatır |
-| `balance.activity` | `{}` | `{idleSeconds, sound, app?: {keys, name}}` — son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0), öndeki uygulama (5.1.0; başlık okunmaz), `ask?`: uyarıdaki **Ek süre iste** düğmesine basılan kural, bir kez (5.3.0) |
+| `balance.activity` | `{}` | `{idleSeconds, sound, app?: {keys, name}}` — `shade: true` (5.6.1): öndeki karartma penceresi, parola yazılıyor; son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0), öndeki uygulama (5.1.0; başlık okunmaz), `ask?`: uyarıdaki **Ek süre iste** düğmesine basılan kural, bir kez (5.3.0) |
 | `balance.resolve` | `{id}` | `{keys, name}` — `app.list` kimliğinin süre sınırı karşılığı (5.1.0) |
 | `balance.notice` | `{kind: "soon"\|"over"\|"granted"\|"denied", leftSeconds, action, inSeconds, app, ask, hours}` (`ask` 0 değilse düğme görünür; `hours`: kullanım saati uyarısı, 5.4.0) | `{}` — odağı almayan süre uyarısı |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
@@ -876,9 +881,10 @@ Servis süresi dolan oturumda **SYSTEM belirteciyle** başlatır ([ADR-0069](../
 
 | Metot | params | result |
 |---|---|---|
-| `shade.show` | `{app, minutes, ask, hours, until}` — `app` boşsa bilgisayarın tamamı; `ask` isteğin durumu ya da boş; `hours` ise `minutes` 0'dır, `until` yeniden açılacağı zamanın metnidir (5.4.0) | `{asked}` — düğmeye basıldı, bir kez; ekran karartılamadıysa `unavailable` |
+| `shade.show` | `{app, minutes, ask, hours, until, password, account}` — `password` boş değilse ekran parola sorar: `parent` ya da `windows` (`account` hesabı) (5.6.1); `app` boşsa bilgisayarın tamamı; `ask` isteğin durumu ya da boş; `hours` ise `minutes` 0'dır, `until` yeniden açılacağı zamanın metnidir (5.4.0) | `{asked}` — düğmeye basıldı, bir kez; ekran karartılamadıysa `unavailable` |
 | `shade.hide` | `{}` | `{}` |
-| `shade.front` | `{}` | `{app?: {keys, name}}` — öndeki uygulama; oturum yardımcısı yanıt vermezken sorulur |
+| `shade.wait` | `{state: ""\|"keep"\|"choose"\|"done"\|"wrong"\|"wait"\|"blank"\|"error", left, seconds}` — önceki girdinin yanıtı | `{password?, choice?: "30"\|"60"\|"free"\|"parent"}` — yazılınca ya da seçilince; 20 saniyede boş (5.6.1) |
+| `shade.front` | `{}` | `{app?: {keys, name}, shade?}` — öndeki uygulama; oturum yardımcısı yanıt vermezken sorulur |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 
@@ -1011,6 +1017,7 @@ Vektörler: `vectors/gamepad.json`.
 - `kind: "rule"` (1.14.2): otomasyon çalıştı; `action` (§5.3) ve yapılamadıysa `failed: true`.
 - `kind: "ask"` (5.3.0): bilgisayardaki kişi ek süre istiyor; `account` hesabın kısa adı, `name` uygulama (yoksa bilgisayarın tamamı), `request` isteğin numarası. Yanıtlanana ya da gün dönene kadar durur, eskimez.
 - `kind: "clock"` (5.0.0): süre sınırı olan bilgisayarın saati beklenmedik biçimde değişti; ileri alındıysa `forward: true`.
+- `kind: "parent"` (5.6.1): `what: "reset"` ebeveyn parolası bugünkü bilinmeden değişti; `what: "closed"` `account` hesabında karartma ekranı dışarıdan kapatıldı (ekran birkaç saniyede yeniden kararır).
 - `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.
