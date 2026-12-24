@@ -110,6 +110,7 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 	if s.d.Session != nil {
 		changes = s.d.Session.Changes()
 	}
+	go s.notifyAllMessages()
 	for {
 		select {
 		case <-ctx.Done():
@@ -121,6 +122,7 @@ func (s *ControlServer) WatchCapabilities(ctx context.Context) {
 				s.d.Screen.SessionChanged()
 			}
 			s.broadcastCapabilities()
+			go s.notifyAllMessages() // yardımcı yokken gelen mesajlar
 		}
 	}
 }

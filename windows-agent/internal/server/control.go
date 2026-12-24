@@ -81,6 +81,8 @@ type ControlDeps struct {
 
 	// Messages, mesaj deposudur (ADR-0066); nil → message.chat "unsupported".
 	Messages *messaging.Store
+	// MessageAlerts, okunmamış mesajı telefonun dinlediği uyarılara koyar (alerts.Hub); nil olabilir.
+	MessageAlerts MessageAlerts
 
 	// Faz 13: oyun kolu (gamepad.*); nil → gamepad.control "unsupported".
 	Gamepad GamepadService
@@ -93,6 +95,7 @@ type ControlServer struct {
 	// capsDirty: yetenekler ayarla değişti, yayılacak.
 	capsDirty chan struct{}
 	clip      clipState
+	notices   messageNotices
 	// localElevation, yerel kanaldaki yetki değişimini iletir (NewAdminServer bağlar).
 	localElevation func(id string, data map[string]any)
 	// localEvent, olayı yerel kanaldaki uygulamalara iletir (NewAdminServer bağlar).
