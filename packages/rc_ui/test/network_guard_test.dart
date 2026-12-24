@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:netguard_ui/netguard_ui.dart' show GuardLanguage, guardLanguage;
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 import 'package:rc_ui/src/screens/guard_hub.dart';
@@ -344,6 +345,25 @@ void main() {
     installer.removes = true;
     await remove();
     expect(find.text('Güvenlik ağını bu cihazdan kaldır'), findsNothing);
+  });
+
+  testWidgets('sayfa uygulamanın dilinde', (t) async {
+    addTearDown(() => guardLanguage = GuardLanguage.tr);
+    tall(t);
+    await t.pumpWidget(
+      app(
+        DeviceHarness(a, section: DeviceSection.networkGuard),
+        store: FakeStore([a]),
+        gateway: FakeGateway(
+          sessions: [
+            FakeAgentSession(capabilities: caps(extra: {Cap.netguard})),
+          ],
+        ),
+        prefs: const AppPrefs(language: AppLanguage.en),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Approval is needed to see the rules'), findsOneWidget);
   });
 
   test('kısa durum', () {

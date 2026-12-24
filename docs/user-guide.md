@@ -388,6 +388,7 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
 - Eklenti durursa internet açık kalır. Haber almak için sayfadaki öneriyle bildirimi açın.
 - **Telefonda** aynı anda tek VPN çalışır: başka bir VPN (ör. Tailscale) açılırsa Güvenlik ağı durur, o kapanınca sürer. Elle yazılmış bir **Özel DNS** kuralları aşar; sayfada uyarı çıkar.
 - **Kur** ya da **Güncelle** indiremiyorsa ve kip **Siteler kapalı** ya da **Yalnız izinliler** ise önce kısa bir süreli izin verin.
+- **Kendi uygulaması:** Güvenlik ağı 1.1.0'dan beri Uzaktan Kontrol olmadan, tek başına da kullanılabilir; o zaman kuralları yalnız cihazın başındaki uygulama yönetir. Buradan yönetmek için o uygulamanın **Yönetici** sayfasından telefonunuzu seçin. [Kılavuzu](https://github.com/ismail-cankaya/network-guard/blob/feature/1.1-standalone-app/docs/user-guide.md)
 - **Kaldırma:** o cihazın kendi Güvenlik ağı sayfasında **Kaldır** (5.8.0). Kurallar silinir, bütün siteler açılır, Uzaktan Kontrol kurulu kalır.
 - **Telefondaki parolayı unutursanız** eklentiyi kaldırıp yeniden kurun; kurallar silinir, yöneticiye haber gider.
 

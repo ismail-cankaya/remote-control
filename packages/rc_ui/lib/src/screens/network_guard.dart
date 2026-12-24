@@ -61,7 +61,14 @@ class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) {
+    guardLanguage = Localizations.localeOf(context).languageCode == 'en'
+        ? GuardLanguage.en
+        : GuardLanguage.tr;
+    return _page();
+  }
+
+  Widget _page() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (widget.deviceId case final id?)
@@ -72,6 +79,7 @@ class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
               : const SizedBox.shrink(),
         ),
       GuardView(
+        key: ValueKey(guardLanguage), // dil değişince yeniden kurulur
         controller: _controller,
         peers: switch (widget.deviceId) {
           final id? => _Peers(ref, id),

@@ -72,3 +72,13 @@
 - [ ] Telefonda dili değiştirince ana ekran aracı ve sonraki bildirimler; uygulama kapalıyken gelen uyarı
 - [ ] İngilizcede küçük telefonda ve büyük yazı boyutunda taşan metin
 - [ ] C++ tarafının derlenmesi (tepsi) ve `tray_test`: bulutta derlenemedi
+
+## 5.12.1 — Güvenlik ağı ekranlarının İngilizcesi
+
+- [x] **1.** `netguard_ui` 1.1.0: sayfa uygulamanın dilinde; kuralları cihazdaki Güvenlik ağı uygulaması yönetiyorsa yönetici düğmeleri görünmez
+
+Kurulan motor 1.0.0'da kaldı: 1.0.1 ve 1.1.0 daha yayımlanmadı, uygulama yalnız yayımlanmış ve doğrulanmış dosyayı kurar.
+
+### Elle denenecekler
+- [ ] İngilizcede Güvenlik ağı sayfası, site ekleme ve kurma onayı
+- [ ] Güvenlik ağı uygulamasından telefonu yönetici yapma ve geri alma
