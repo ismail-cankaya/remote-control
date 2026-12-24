@@ -90,6 +90,7 @@ void main() {
       await event(t, const SupportMediaChanged('g1', {SupportMedium.pcMic}));
       expect(find.text('Mikrofonumu kapat'), findsNothing);
 
+      host.onStop = () => expect(peer.closed, isTrue);
       await t.tap(find.text('Görüşmeyi bitir'));
       await settle(t);
       expect(session.support.calls.last, 'end');

@@ -117,6 +117,9 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
   final _open = <void Function()>[];
   var _run = 0;
 
+  /// Önceki görüşmenin mikrofonu ve bildirimi kapanana dek sürer.
+  Future<void> _closing = Future.value();
+
   @override
   SupportCall? build() {
     ref.onDispose(() => _release());
@@ -132,8 +135,14 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     final line = _line, host = _host;
     _line = _host = _api = null;
     _id = null;
-    if (line != null) unawaited(line.close());
-    if (host != null) unawaited(host.stop().catchError((Object _) {}));
+    final before = _closing;
+    _closing = () async {
+      await before;
+      await line?.close();
+      try {
+        await host?.stop(); // bildirim mikrofondan önce kalkmasın
+      } catch (_) {}
+    }();
   }
 
   /// Görüşme ister. Yönetici Modu yoksa ya da bilgisayar kabul edecek durumda değilse hata
@@ -154,6 +163,8 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     if (!ref.mounted || state?.live == true) return;
     _release();
     final run = _run;
+    await _closing;
+    if (run != _run || !ref.mounted) return;
     // Sayfa kapansa da bağlantı görüşme boyunca açık kalır.
     final hold = c.listen(agentSessionProvider(deviceId), (_, _) {});
     _open.add(hold.close);

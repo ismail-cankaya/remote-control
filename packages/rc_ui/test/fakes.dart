@@ -633,6 +633,8 @@ class FakeSupportPeer implements SupportPeer {
 }
 
 class FakeSupportHost implements SupportHost {
+  /// Bildirim kalkarken bakılır; mikrofonun kapanmış olduğunu denetlemek için.
+  void Function()? onStop;
   var allowed = true;
   final calls = <String>[];
   final ends = StreamController<void>.broadcast();
@@ -642,7 +644,11 @@ class FakeSupportHost implements SupportHost {
   Future<void> start({required String name, required bool mic}) async =>
       calls.add('start $name ${mic ? 'mic' : 'sound'}');
   @override
-  Future<void> stop() async => calls.add('stop');
+  Future<void> stop() async {
+    onStop?.call();
+    calls.add('stop');
+  }
+
   @override
   Stream<void> get endRequests => ends.stream;
 }
