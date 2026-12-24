@@ -312,12 +312,14 @@ Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.
 3. **Görüşme iste**'ye basın. Bilgisayardaki kişi 60 saniye içinde kabul etmezse görüşme başlamaz.
 
 - **Bilgisayarda** pencere kimin ne istediğini yazar; ses ve görüntü ayrı sorulur, biri reddedilebilir. Kabul edince ekranın üstünde **Mikrofon açık** ya da **Kamera açık** göstergesi ve **Bitir** düğmesi çıkar; gizlenemez. Uygulama kapalıysa kendiliğinden açılır.
-- İki taraf da mikrofonları ve kameraları tek tek kapatabilir. Kapatılan, o görüşmede yeniden açılmaz.
+- İki taraf da mikrofonları ve kameraları tek tek kapatabilir. Kapatılan kendiliğinden açılmaz; yeniden eklenir.
+- **Görüşme sırasında ekleme (4.2.0):** telefonda **Ses al**, **Görüntü al** gibi düğmelere basın. Bilgisayardaki kişiye yeniden sorulur; reddederse görüşme olduğu gibi sürer.
+- **Ekranla birlikte (4.2.0):** görüşürken **Ekran**'ı açabilir, canlı ekrandayken üst çubuktaki **Görüşme** düğmesinden görüşme başlatabilirsiniz. Süren görüşme küçük bir kutuda durur, sürüklenir. Biri kapanınca öteki sürer. Kabul penceresi canlı ekranda görünür ama yalnız bilgisayardan yanıtlanır.
 - Telefonda **Ön / arka kamera** kamerayı çevirir. Bilgisayarda birden çok kamera varsa **Kamera seç** görünür.
 - Kamera açılamazsa ses sürer ve nedeni yazılır. **Telefonu kamera yap** açıkken görüntü gönderilemez; önce onu durdurun.
 - Ses ve görüntü kaydedilmez. Bilgisayar kilitliyken görüşme başlamaz, kilitlenince biter.
 - Reddedilen istekten sonra 30 saniye beklenir.
-- Ekran yayını ile görüşme aynı anda açılmaz. Bilgisayarın sesini dinliyorsanız görüşme boyunca susar.
+- Bilgisayarın sesini dinliyorsanız görüşme boyunca susar.
 - Telefonda ekran kapalıyken görüşme sürer; bildirimden bitirebilirsiniz.
 
 ### Denetim günlüğü

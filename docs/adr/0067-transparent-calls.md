@@ -1,6 +1,6 @@
 # ADR-0067: Şeffaf sesli ve görüntülü görüşme
 
-- **Durum:** Kabul (4.0.0 ses, 4.1.0 görüntü)
+- **Durum:** Kabul (4.0.0 ses, 4.1.0 görüntü, 4.2.0 ekran yayınıyla birlikte)
 - **Tarih:** 2026-12-24
 - **Karar veren:** Kullanıcı (plan); ayrıntılar öneridir
 
@@ -15,8 +15,8 @@ Yardım eden kişi, bilgisayar başındaki kişiyle konuşabilmeli. Bilgisayarı
 5. **Gösterge** "Mikrofon açık", yöneticinin adı ve **Bitir** düğmesini gösterir. Göstergeyi gizleme ayarı görüşmede geçersizdir. Gösterge ya da onu çizen yardımcı kapanırsa görüşme biter.
 6. Kabul sorusu açıkken **uzaktan giriş kesilir**: klavye, fare, işaretçi ve ekran denetimi iletilmez. Yönetici kendi isteğini kabul edemez.
 7. Kilit ekranında görüşme başlamaz; ekran kilitlenirse biter. Kilit durumu okunamazsa kilitli sayılır.
-8. Ortamlar başta seçilir, sonra yalnız kapatılır. Servis iki uçtan gelen SDP'nin yönünü kabul edilen ortamlarla karşılaştırır, fazlasını reddeder.
-9. Aynı anda tek görüşme vardır. Görüşme ile ekran yayını birlikte açılmaz (4.2'ye kadar). Bilgisayarın sesini dinleme görüşme boyunca durur; yoksa ses geri döner.
+8. Ortamlar başta seçilir; sonra kapatılabilir, eklenmesi yeniden sorulur (4.2.0). Servis iki uçtan gelen SDP'nin yönünü kabul edilen ortamlarla karşılaştırır, fazlasını reddeder.
+9. Aynı anda tek görüşme vardır. Bilgisayarın sesini dinleme görüşme boyunca durur; yoksa ses geri döner.
 10. Hiçbir ses kaydedilmez. Günlüğe istek, kabul, kapatılan ortam ve bitiş nedeni yazılır.
 11. Telefonda mikrofon izni yalnız **Ses gönder** seçiliyken sorulur; sürekli bildirimde **Bitir** vardır.
 
@@ -28,6 +28,15 @@ Yardım eden kişi, bilgisayar başındaki kişiyle konuşabilmeli. Bilgisayarı
 5. **Kalite:** en çok 1280×720, 30 kare, 2,5 Mbit/sn. Zayıf bağlantıda WebRTC kareyi ve çözünürlüğü birlikte düşürür; kendi ölçümümüz yoktur.
 6. Bilgisayarda birden çok kamera varsa görüşme penceresinden seçilir ve hatırlanır. Uygulamanın kendi sanal kamerası (ADR-0061) kendiliğinden seçilmez.
 7. **Telefonun kamerasını aynı anda tek özellik kullanır.** "Telefonu kamera yap" açıkken görüntülü görüşme istenemez, görüşmede kamera açıkken de o başlatılamaz; ikisi de nedenini yazar.
+
+## Ekran yayınıyla birlikte (4.2.0)
+1. Görüşme ve ekran yayını ayrı bağlantılardır; biri biterken öteki sürer.
+2. **Eklenen her ortam yeniden sorulur.** Sıra baştakiyle aynıdır: kabul → gösterge → ortam. Ret, görüşmeyi bitirmez; 30 saniye yeniden sorulamaz. Kapatılan ortam da ancak böyle açılır.
+3. Ses kesilmesin diye bağlantı yeniden kurulmaz, aynı bağlantıda yeni teklif gider. Teklifi hep bilgisayar yapar ve önceki cevabı bekler.
+4. **Tek şerit** bütün nedenleri yazar: "Mikrofon açık, ekranınız izleniyor". Ekranı başka cihaz izliyorsa adı ayrıca yazılır. "Göstergesiz bağlan" ile açılan yayın görüşme sürerken göstergesini geri açar, görüşme bitince eski hâline döner.
+5. **Kabul penceresi yayında görünür ama uzaktan yanıtlanamaz.** Soru boyunca oyun kolu da boşta görünür: Steam gibi bir program kolu fareye çevirebilir.
+6. Telefonda canlı ekranın üstünde küçük bir görüşme kutusu durur. Yalnız görüntü alanının içinde sürüklenir, yan panelle çakışmaz. Ortam ekleme ve görüşme isteme aynı yan panel düzenindedir.
+7. Telefon, kamera ve mikrofon bildirimini kabulden önce, istek anında yeniler: Android bunları yalnız uygulama öndeyken kabul eder. Ortamın kendisi kabulden önce açılmaz.
 
 ## Deneme (2026-12-24)
 Bu bilgisayarda ayrı bir deneme programıyla, iki uç aynı süreçte, gelen ses kısılarak:
@@ -41,6 +50,8 @@ Bu bilgisayarda ayrı bir deneme programıyla, iki uç aynı süreçte, gelen se
 Mikrofonun kapanması 35 – 39 ms sürdü. Yankı engelleme `flutter_webrtc`'nin Windows kaynağında açık gelir; hoparlörle gerçek yankı ve iki cihaz arasındaki bağlantı cihazda denenecek.
 
 **Görüntü (4.1.0):** başında kimse yokken bilgisayarın kamerası açılmadı. Bağlantı, kaynak değiştirme, kare gelmeyen kaynağın bırakılması ve kalite sınırı gerçek kütüphaneyle, kare üretmeyen bir pencere kaynağıyla denendi. Gerçek kamera görüntüsü cihazda denenecek.
+
+**Ortam ekleme (4.2.0):** aynı düzenle ekleme, kapatma ve yeniden açma art arda denendi. Bağlantı hiç kopmadı, yeniden anlaşma 47 – 352 ms sürdü, yönler her adımda doğruydu.
 
 ## Değerlendirilen Alternatifler
 - **Sesi servisin yakalaması:** servis SYSTEM olarak çalışır; mikrofon izni ve Windows'un kendi mikrofon simgesi kullanıcıya görünmezdi. Yankı engellemeyi de biz yazardık.

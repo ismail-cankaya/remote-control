@@ -185,6 +185,7 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     _open.clear();
     final line = _line, host = _host;
     _line = _host = _api = null;
+    _noticed = null;
     _id = null;
     final before = _closing;
     _closing = () async {
@@ -262,16 +263,26 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     }
   }
 
-  static Future<void> _notice(
+  /// Bildirimin son bildirilen hâli. Değişmediyse yeniden istenmez: Android arkadaki uygulamanın
+  /// kamera ve mikrofon bildirimini reddedebilir.
+  (bool, bool, bool)? _noticed;
+
+  Future<void> _notice(
     SupportHost host,
     String name,
     Set<SupportMedium> media,
-  ) => host.start(
-    name: name,
-    mic: media.contains(SupportMedium.adminMic),
-    camera: media.contains(SupportMedium.adminCam),
-    video: media.any((m) => m.video),
-  );
+  ) async {
+    final want = (
+      media.contains(SupportMedium.adminMic),
+      media.contains(SupportMedium.adminCam),
+      media.any((m) => m.video),
+    );
+    if (want == _noticed) return;
+    _noticed = null;
+    final run = _run;
+    await host.start(name: name, mic: want.$1, camera: want.$2, video: want.$3);
+    if (run == _run) _noticed = want;
+  }
 
   /// Ortamlar değişti: kapananlar önce bırakılır, bildirim sonra değişir.
   Future<void> _narrowed(Set<SupportMedium> media, int run) async {

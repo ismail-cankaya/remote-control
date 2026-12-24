@@ -64,7 +64,7 @@ class _CallBoxState extends ConsumerState<CallBox> {
                           onTap: widget.onOpen,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
-                            child: CallStatus(call),
+                            child: CallStatus(call, compact: true),
                           ),
                         ),
                       ),

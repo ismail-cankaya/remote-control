@@ -300,8 +300,11 @@ class CallNotes extends StatelessWidget {
 
 /// Durum yazısı; bağlanınca geçen süre de.
 class CallStatus extends StatefulWidget {
-  const CallStatus(this.call, {super.key});
+  const CallStatus(this.call, {super.key, this.compact = false});
   final SupportCall call;
+
+  /// Tek satır: bağlanınca yalnız süre.
+  final bool compact;
 
   @override
   State<CallStatus> createState() => _CallStatusState();
@@ -328,6 +331,18 @@ class _CallStatusState extends State<CallStatus> {
   Widget build(BuildContext context) {
     final text = callStateText(RcLocalizations.of(context), widget.call.state);
     final since = widget.call.since;
+    if (widget.compact) {
+      return Semantics(
+        label: text,
+        liveRegion: true,
+        excludeSemantics: true,
+        child: Text(
+          since == null ? text : callClock(DateTime.now().difference(since)),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+    }
     return Row(
       children: [
         // Yalnız durum değişince okunur; süre her saniye okunmaz.

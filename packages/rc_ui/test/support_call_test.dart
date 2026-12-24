@@ -335,6 +335,24 @@ void main() {
       expect(end, findsNothing);
     });
 
+    testWidgets('kutu dar ekranda ve büyük yazıda taşmaz', (t) async {
+      await open(t);
+      await active(t);
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.platformDispatcher.clearAllTestValues);
+      await openSection(t, DeviceSection.screen);
+      await t.ensureVisible(find.text('Yayını başlat'));
+      await t.tap(find.text('Yayını başlat'));
+      await settle(t);
+      for (final size in const [Size(360, 640), Size(640, 360)]) {
+        t.view.physicalSize = size;
+        await settle(t);
+        expect(t.takeException(), isNull, reason: '$size');
+        final end = find.byTooltip('Görüşmeyi bitir');
+        expect(end.hitTestable(), findsOneWidget);
+      }
+    });
+
     testWidgets('kamera bilgisayara görüntü gönderirken görüşme istenemez', (
       t,
     ) async {
