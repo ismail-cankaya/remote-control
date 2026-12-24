@@ -1793,6 +1793,8 @@
   "@helpPermissions3": {"description": "Yardım"},
   "pickFolder": "Klasör seçin",
   "@pickFolder": {"description": "Klasör seçme penceresinin başlığı"},
+  "screenAppsHide": "Uygulamaları gizle",
+  "@screenAppsHide": {"description": "Canlı ekran - uygulamalar paneli"},
   "sectionApps": "Uygulamalar",
   "@sectionApps": {"description": "Uygulamalar"},
   "searchApps": "Uygulama veya pencere ara",

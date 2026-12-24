@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.3.0 (`release/3`)
-- **Sıradaki:** 3.4.0, dal `feature/3.4-live-view-apps-panel`
+- **Biten:** 3.0.0 – 3.4.0 (`release/3`)
+- **Sıradaki:** 3.5.0, dal `feature/3.5-messaging`
 
 ## Çalışma kuralları
 
@@ -26,7 +26,7 @@
 | 3.1 | Denetim günlüğü sayfası | `feature/3.1-audit-log-viewer` | 67 | 0063 | 👀 |
 | 3.2 | Uzaktan cihaz ayarları, sıkı mod | `feature/3.2-remote-device-settings` | 68 | 0065 | 👀 |
 | 3.3 | Ekran kutusunda son kare | `feature/3.3-screen-last-frame` | 69 | – | 👀 |
-| 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | ⬜ |
+| 3.4 | Canlı ekranın yanında uygulamalar | `feature/3.4-live-view-apps-panel` | 70 | – | 👀 |
 | 3.5 | Mesajlaşma | `feature/3.5-messaging` | 71 | 0066 | ⬜ |
 | 3.6 | Mesaj bildirimleri | `feature/3.6-message-notifications` | 72 | 0066 | ⬜ |
 | 4.0 | Sesli görüşme | `feature/4.0-voice-calls` | 75 | 0067 | ⬜ |
@@ -115,3 +115,21 @@ Testler: `rc_ui` 743, masaüstü 29, mobil 36. Servis ve `rc_core` değişmedi (
 - [ ] Yayından sonra geçici klasörde `captureFrame.png` kalmaması
 - [ ] Uygulamayı kapatıp açınca çizimin geri gelmesi
 - [ ] Yayını kapatmanın gözle görülür biçimde yavaşlamaması
+
+## 3.4.0 — Canlı ekranın yanında uygulamalar
+
+- [x] **1.** Uygulamalar listesi panelde de kullanılabilir
+- [x] **2.** Canlı ekranda panel: yatayda ve bilgisayarda yanda, dikte altta; geri sırası
+- [x] **3.** Kılavuz, sürüm, test
+
+### Sonuç
+Testler: `rc_ui` 749, masaüstü 29, mobil 36. Servis ve `rc_core` değişmedi (yalnız sürüm numarası).
+
+- Panel açılıp kapanınca yayın yeniden başlamaz; dokunma noktası yeni görüntü boyutuna göre hesaplanır. İkisi de sahte yayınla test edildi.
+- Panel açılırken süren dokunma bırakılır.
+
+### Elle denenecekler
+- [ ] Tam ekranda açma ve kapatma; geri hareketi
+- [ ] Birden çok monitörde uygulamanın açıldığı ekran
+- [ ] Yönetici penceresi açıkken uygulama değiştirme
+- [ ] Panel açıkken ve kapandıktan sonra dokunmanın doğru noktaya gitmesi

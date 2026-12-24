@@ -2082,6 +2082,9 @@ class RcLocalizationsTr extends RcLocalizations {
   String get pickFolder => 'Klasör seçin';
 
   @override
+  String get screenAppsHide => 'Uygulamaları gizle';
+
+  @override
   String get sectionApps => 'Uygulamalar';
 
   @override

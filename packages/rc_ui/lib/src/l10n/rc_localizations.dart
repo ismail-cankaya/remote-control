@@ -3781,6 +3781,12 @@ abstract class RcLocalizations {
   /// **'Klasör seçin'**
   String get pickFolder;
 
+  /// Canlı ekran - uygulamalar paneli
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamaları gizle'**
+  String get screenAppsHide;
+
   /// Uygulamalar
   ///
   /// In tr, this message translates to:

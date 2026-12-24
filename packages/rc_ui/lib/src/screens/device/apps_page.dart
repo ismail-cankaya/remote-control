@@ -13,17 +13,30 @@ import '../panel/processes_tab.dart' show foldForSearch;
 import 'app_actions.dart';
 
 /// Uygulamalar: üstte açık pencereler (dokununca geçiş), altta yüklü uygulama ve oyunlar
-/// (dokununca açma), arama, sabitleme ve kapatma. [dense]: PC'de sık satırlar.
+/// (dokununca açma), arama, sabitleme ve kapatma. [dense]: PC'de sık satırlar. Canlı ekranın
+/// yanındaki panel de bunu kullanır.
 class AppsPage extends ConsumerStatefulWidget {
   const AppsPage({
     super.key,
     required this.deviceId,
     required this.caps,
     required this.dense,
+    this.padding,
+    this.offerScreen = true,
+    this.onOpened,
   });
   final String deviceId;
   final Capabilities caps;
   final bool dense;
+
+  /// Yan boşluk; null: sayfa boşluğu.
+  final double? padding;
+
+  /// Bildirimde "Ekranı aç" düğmesi (telefonda).
+  final bool offerScreen;
+
+  /// Uygulama açıldı ya da pencere öne geldi.
+  final VoidCallback? onOpened;
 
   @override
   ConsumerState<AppsPage> createState() => _AppsPageState();
@@ -36,14 +49,22 @@ class _AppsPageState extends ConsumerState<AppsPage> {
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final id = widget.deviceId;
-    final p = pagePadding(context);
+    final p = widget.padding ?? pagePadding(context);
     bool can(String cap) => widget.caps.of(cap) == CapabilityState.available;
     final windows = can(Cap.windowControl)
         ? ref.watch(windowsProvider(id))
         : null;
     final apps = can(Cap.appLaunch) ? ref.watch(appsProvider(id)) : null;
     final prefs = ref.watch(appPrefsProvider);
-    final act = AppActions(context, ref, id, offerScreen: !widget.dense);
+    final act = AppActions(
+      context,
+      ref,
+      id,
+      offerScreen: widget.offerScreen && !widget.dense,
+    );
+    Future<void> opened(Future<bool> ok) async {
+      if (await ok) widget.onOpened?.call();
+    }
 
     final q = foldForSearch(_query.trim());
     bool match(String s) => q.isEmpty || foldForSearch(s).contains(q);
@@ -98,7 +119,7 @@ class _AppsPageState extends ConsumerState<AppsPage> {
       app: a,
       pinned: pinnedIds.contains(a.id),
       dense: widget.dense,
-      onOpen: () => act.launch(a),
+      onOpen: () => opened(act.launch(a)),
       onPin: () => act.togglePin(a),
     );
 
@@ -165,7 +186,7 @@ class _AppsPageState extends ConsumerState<AppsPage> {
                       deviceId: id,
                       window: w,
                       dense: widget.dense,
-                      onOpen: () => act.activate(w),
+                      onOpen: () => opened(act.activate(w)),
                       onClose: () => act.close(w),
                     );
                   }),

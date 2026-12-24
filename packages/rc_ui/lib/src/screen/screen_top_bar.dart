@@ -29,7 +29,13 @@ class ScreenTopBar extends StatelessWidget {
     this.showStats = true,
     this.keysBar,
     this.onKeysBar,
+    this.apps = false,
+    this.onApps,
   });
+
+  /// Uygulamalar paneli açık mı; [onApps] null: hedefte uygulama listesi yok.
+  final bool apps;
+  final VoidCallback? onApps;
 
   /// Kare hızı ve gecikme yazısı.
   final bool showStats;
@@ -176,6 +182,19 @@ class ScreenTopBar extends StatelessWidget {
                     color: c.onHero,
                   ),
                   onPressed: onKeysBar,
+                ),
+              if (onApps != null)
+                IconButton(
+                  tooltip: apps ? l10n.screenAppsHide : l10n.sectionApps,
+                  isSelected: apps,
+                  icon: Icon(
+                    Icons.apps,
+                    color: apps ? c.onHeroButton : c.onHero,
+                  ),
+                  style: apps
+                      ? IconButton.styleFrom(backgroundColor: c.heroButton)
+                      : null,
+                  onPressed: onApps,
                 ),
               if (!fullscreen)
                 IconButton(
