@@ -394,7 +394,7 @@ func (e *Engine) tick(ctx context.Context) {
 	}
 
 	e.mu.Lock()
-	effects, changed := e.count(wall, awake, step, woke, activity)
+	effects, changed := e.count(wall, up, awake, step, woke, activity)
 	if awake-e.lastFlush >= flushEvery {
 		e.lastFlush = awake
 		e.flushAll()
@@ -454,8 +454,9 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 }
 
 // count bir adımı sayar ve yapılacakları döner. e.mu altında çağrılır.
-func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, activity map[uint32]Activity) (effects []func(context.Context), changed bool) {
-	counted, breathed, present := map[string]bool{}, map[string]bool{}, map[uint32]bool{}
+func (e *Engine) count(wall time.Time, up, awake, step time.Duration, woke bool, activity map[uint32]Activity) (effects []func(context.Context), changed bool) {
+	counted, present := map[string]bool{}, map[uint32]bool{}
+	resting := map[string]time.Duration{} // hesabın molasının kalanı
 	for _, s := range e.sessions {
 		present[s.ID] = true
 		w := e.accounts[s.SID] // Windows hesabı; süre a'ya işler
@@ -471,6 +472,13 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			changed = true
 		}
 		if ahead := a.ahead; e.roll(a, wall) || ahead != a.ahead {
+			changed = true
+		}
+		if a.paused && !a.pausable() { // ortak hesap kapandı ya da sınırı kalktı: ekranı açacak parola yok
+			if err := e.setPaused(a, false); err != nil {
+				e.o.Log.Warn("ara bitirilemedi", "err", err)
+				a.paused = false
+			}
 			changed = true
 		}
 		l, first := e.live[s.ID], false
@@ -590,21 +598,24 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			e.padFor(w, dim)
 		}
 		l.onBreak = false
-		if !breathed[a.sid] {
-			breathed[a.sid] = true
+		left, seen := resting[a.sid]
+		if !seen {
+			var n *Notice
 			present := !first && !l.shaded && (act.Idle < away || act.Sound)
-			left, n := a.breathe(present, awake, step, known && dim == nil && notice == nil && a.reply == nil && !a.paused)
-			if left > 0 && (dim == nil || dim.App != "") {
-				dim, l.due, l.blocked = &Shade{Break: true, Ask: appClosed, Until: e.local(a, wall.Add(left)).Format("15:04")}, nil, nil
-				l.onBreak = true
-				e.padFor(w, dim)
-			} else if n != nil {
+			left, n = a.breathe(present, up, step, known && dim == nil && notice == nil && a.reply == nil && !a.paused)
+			resting[a.sid] = left
+			if n != nil {
 				notice = n
 			}
 		}
+		if left > 0 && (dim == nil || dim.App != "") {
+			dim, l.due, l.blocked = &Shade{Break: true, Ask: appClosed, Until: e.local(a, wall.Add(left)).Format("15:04")}, nil, nil
+			l.onBreak = true
+			e.padFor(w, dim)
+		}
 		if a.paused {
 			l.onBreak = false
-			dim, l.due = &Shade{Paused: true}, nil
+			dim, l.due, l.blocked = &Shade{Paused: true}, nil, nil
 			lock, sleep, notice = false, false, nil
 			e.padFor(w, dim)
 		}
@@ -658,7 +669,9 @@ func (e *Engine) seen(a *App) {
 	if old, ok := e.apps[a.Keys[0]]; ok && old.Name == a.Name && slices.Equal(old.Keys, a.Keys) {
 		return
 	}
-	e.apps[a.Keys[0]] = *a
+	x := *a
+	x.Category, x.System = "", false // yalnız öndeki uygulamanındır
+	e.apps[x.Keys[0]] = x
 	if err := e.s.saveApp(*a); err != nil {
 		e.o.Log.Warn("uygulama adı yazılamadı", "err", err)
 	}
@@ -768,12 +781,11 @@ func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade
 		e.lock(ctx, session)
 		return
 	}
-	if asked && v.Homework {
-		return
-	}
-	if asked && v.Blocked {
+	switch {
+	case !asked || v.Homework || v.Break || v.Paused: // istenecek bir şey yok
+	case v.Blocked:
 		e.askApp(session)
-	} else if asked {
+	default:
 		e.askFrom(sid, v.rule)
 	}
 	if v.Password != "" {
@@ -983,11 +995,7 @@ func (e *Engine) useList(a *account, apps map[string]time.Duration) []AppUse {
 				name = r.App.Name
 			}
 		}
-		app, ok := e.apps[k]
-		if !ok {
-			app = App{Keys: []string{k}, Name: name}
-		}
-		cat := e.categoryOf(app)
+		cat := e.categoryOf(e.appOf(a, k))
 		if name == "" {
 			name = k
 		}
@@ -1083,7 +1091,7 @@ func (e *Engine) State() ([]AccountState, error) {
 		} else if st.Homework.On && a.distracts(front, e.o.Awake()) && !(st.Now.Over && st.Now.App == "") {
 			st.Now = Now{Reason: NowHomework, App: front.Name}
 		}
-		if st.Breaks = a.breaks; st.Own && a.rest.until > e.o.Awake() && !(st.Now.Over && st.Now.App == "") {
+		if st.Breaks = a.breaks; st.Own && a.rest.until > e.o.Uptime() && !(st.Now.Over && st.Now.App == "") {
 			st.Now = Now{Reason: NowBreak}
 		}
 		st.Gate, st.Gated, st.Limited = a.gate, slices.Clone(a.list), a.limited()
@@ -1222,7 +1230,9 @@ func (e *Engine) save(sid string, r Rule, days LimitDays, list []Account) error 
 		a.zone = e.o.Zone()
 	}
 	// Aynı uygulama başka adından seçilmiş olabilir: ikinci kural açılmaz, var olan değişir.
-	old := slices.IndexFunc(a.rules, func(x Rule) bool { return r.whole() && x.whole() && r.hours() == x.hours() || x.matches(&r.App) })
+	old := slices.IndexFunc(a.rules, func(x Rule) bool {
+		return r.whole() && x.whole() && r.hours() == x.hours() || r.Category() == x.Category() && x.matches(&r.App)
+	})
 	if old >= 0 {
 		r.SkipDay, r.Extra, r.ExtraDay, r.ExtraUntil = a.rules[old].SkipDay, a.rules[old].Extra, a.rules[old].ExtraDay, a.rules[old].ExtraUntil
 		if days.Off == nil {
@@ -1319,7 +1329,7 @@ func (e *Engine) Align(sid string) error {
 	e.mu.Lock()
 	err := func() error {
 		a := e.accounts[sid]
-		if a == nil || len(a.rules) == 0 {
+		if a == nil || len(a.rules) == 0 && len(a.homework) == 0 {
 			return ErrUnknown
 		}
 		zone := a.zone

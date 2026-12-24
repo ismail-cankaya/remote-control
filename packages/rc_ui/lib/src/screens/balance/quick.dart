@@ -71,7 +71,9 @@ class _QuickRowsState extends ConsumerState<QuickRows> {
           title: title,
           cancel: l10n.quickUsePassword,
         );
-        if (signature == null) return widget.list;
+        if (signature == null) {
+          return ref.read(balanceProvider(id)).value ?? widget.list;
+        }
         done = true;
         return api.quick(q, signature: signature);
       });

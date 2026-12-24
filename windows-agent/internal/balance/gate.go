@@ -1,6 +1,7 @@
 package balance
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
@@ -170,6 +171,10 @@ func (e *Engine) SetAppRule(ctx context.Context, sid, id, rule string) error {
 	})
 }
 
+func byName(x, y GatedApp) int {
+	return cmp.Or(strings.Compare(strings.ToLower(x.Name), strings.ToLower(y.Name)), strings.Compare(x.Keys[0], y.Keys[0]))
+}
+
 // putApp uygulamayı listeye koyar; bekleyen izin isteği düşer. e.mu altında.
 func (e *Engine) putApp(a *account, x GatedApp) error {
 	i := slices.IndexFunc(a.list, func(y GatedApp) bool { return y.Keys[0] == x.Keys[0] })
@@ -183,7 +188,7 @@ func (e *Engine) putApp(a *account, x GatedApp) error {
 		a.list[i] = x
 	} else {
 		a.list = append(a.list, x)
-		slices.SortStableFunc(a.list, func(x, y GatedApp) int { return strings.Compare(strings.ToLower(x.Name), strings.ToLower(y.Name)) })
+		slices.SortFunc(a.list, byName)
 	}
 	delete(a.passes, x.Keys[0])
 	return e.dropWants(a, func(q AppAsk) bool { return slices.Contains(q.Keys, x.Keys[0]) })
@@ -251,7 +256,7 @@ func (s store) removeGated(sid, app string) error {
 }
 
 func (s store) loadGate(accounts map[string]*account) (err error) {
-	rows, err := s.db.Query(`SELECT sid, app, name, keys, rule FROM balance_gate ORDER BY name COLLATE NOCASE`)
+	rows, err := s.db.Query(`SELECT sid, app, name, keys, rule FROM balance_gate`)
 	if err != nil {
 		return err
 	}
@@ -264,6 +269,9 @@ func (s store) loadGate(accounts map[string]*account) (err error) {
 		if a := accounts[sid]; a != nil {
 			a.list = append(a.list, GatedApp{App{Keys: decodeKeys(app, keys), Name: name}, rule})
 		}
+	}
+	for _, a := range accounts {
+		slices.SortFunc(a.list, byName)
 	}
 	return rows.Err()
 }

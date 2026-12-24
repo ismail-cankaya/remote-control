@@ -45,10 +45,11 @@ func (e *Engine) Week(sid string, back int) (Week, error) {
 	defer e.mu.Unlock()
 	a, now := e.accounts[sid], e.o.Now().Round(0)
 	if a == nil {
-		if !slices.ContainsFunc(list, func(x Account) bool { return x.SID == sid }) {
+		i := slices.IndexFunc(list, func(x Account) bool { return x.SID == sid })
+		if i < 0 {
 			return Week{}, ErrUnknown
 		}
-		a = newAccount(sid, "")
+		a = newAccount(sid, list[i].Name)
 	}
 	e.roll(a, now)
 	e.flush(a)

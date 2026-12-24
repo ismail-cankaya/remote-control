@@ -3,6 +3,7 @@ package balance
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -67,14 +68,18 @@ func (r Rule) Category() string {
 	return c
 }
 
-// categoryOf uygulamanın kategorisidir; yoksa "". Elle seçilen, asıl adıyla aranır. Yardımcı
-// yanıt vermezken yalnız dosyanın adı bilinir: o ad seçilen bir uygulamanınkiyse onunki geçer.
-// e.mu altında.
+// categoryOf uygulamanın kategorisidir; yoksa "". Elle seçilen önce asıl adıyla aranır. Dosyasından
+// tanınan uygulama listeden başka adıyla seçilmiş olabilir: o ad da geçer. Tarayıcıdan kurulan
+// uygulamanın asıl adı dosyası değildir, tarayıcınınkini almaz. Yardımcı yanıt vermezken yalnız
+// dosyanın adı bilinir: o ad seçilen bir uygulamanınkiyse onunki geçer. e.mu altında.
 func (e *Engine) categoryOf(a App) string {
 	if len(a.Keys) == 0 {
 		return ""
 	}
 	i := slices.IndexFunc(e.categorized, func(x Categorized) bool { return x.Keys[0] == a.Keys[0] })
+	if i < 0 && byFile(a) {
+		i = slices.IndexFunc(e.categorized, func(x Categorized) bool { return slices.Contains(a.Keys, x.Keys[0]) })
+	}
 	if i < 0 && len(a.Keys) == 1 {
 		i = slices.IndexFunc(e.categorized, func(x Categorized) bool { return slices.Contains(x.Keys, a.Keys[0]) })
 	}
@@ -85,6 +90,31 @@ func (e *Engine) categoryOf(a App) string {
 		return ""
 	}
 	return guessCategory(a)
+}
+
+// byFile: uygulamanın asıl adı dosyasındandır.
+func byFile(a App) bool {
+	return strings.HasPrefix(a.Keys[0], "file:") || strings.HasPrefix(a.Keys[0], "exe:")
+}
+
+// appOf, süresi k adına yazılan uygulamadır. Sınır başka adından konmuşsa ad kuralınkidir: önce o
+// adı taşıyan görülmüş uygulama, yoksa kuralınki. e.mu altında.
+func (e *Engine) appOf(a *account, k string) App {
+	if x, ok := e.apps[k]; ok {
+		return x
+	}
+	for _, r := range a.rules {
+		if r.whole() || r.App.Keys[0] != k {
+			continue
+		}
+		for _, id := range slices.Sorted(maps.Keys(e.apps)) {
+			if x := e.apps[id]; byFile(x) && slices.Contains(x.Keys, k) {
+				return x
+			}
+		}
+		return r.App
+	}
+	return App{Keys: []string{k}}
 }
 
 // tag öndeki uygulamanın kategorisini doldurur. e.mu altında.
@@ -105,10 +135,7 @@ func (e *Engine) usedFor(a *account, r Rule) time.Duration {
 	var d time.Duration
 	if c := r.Category(); c != "" {
 		for k, t := range a.apps {
-			app, ok := e.apps[k]
-			if !ok {
-				app = App{Keys: []string{k}}
-			}
+			app := e.appOf(a, k)
 			if e.categoryOf(app) == c && a.exemptApp(&app) == nil {
 				d += t
 			}
