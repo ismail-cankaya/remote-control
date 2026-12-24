@@ -599,6 +599,33 @@ void agentTests(AgentKind kind) {
       // Kendi parolasıyla açılmış yerel yetki düşer; artık yönetici hesabı gerekir.
       expect((await admin.elevation.status()).active, isFalse);
       expect((await admin.elevation.status()).accountRequired, isTrue);
+      // Ek süre: bilgisayardan yetkisiz istenir, telefondan verilir; ikinci yanıt eklemez.
+      await admin.balance.ask(rule.id);
+      final asked = (await balance.get())
+          .singleWhere((a) => a.sid == child.sid)
+          .limit!;
+      expect(asked.asking, isTrue);
+      Future<List<BalanceAccount>> give() => balance.answer(
+        child.sid,
+        rule.id,
+        request: asked.request!.id,
+        minutes: 30,
+      );
+      final given = (await give()).singleWhere((a) => a.sid == child.sid);
+      expect(given.limit!.extra, const Duration(minutes: 30));
+      expect(given.limit!.remaining, greaterThan(const Duration(minutes: 80)));
+      await expectLater(give(), denied('answered'));
+      await expectLater(admin.balance.ask(rule.id), denied('too_soon'));
+      await expectLater(
+        balance.ask(rule.id),
+        throwsA(
+          isA<RcRemoteException>().having(
+            (e) => e.code,
+            'code',
+            'unknown_method',
+          ),
+        ),
+      );
       await expectLater(
         admin.elevation.begin(password: 'test-parola'),
         denied('account_required'),

@@ -29,6 +29,8 @@ const (
 	KindMessage = "message"
 	// KindClock: süre sınırı olan bilgisayarın saati beklenmedik değişti (ADR-0068).
 	KindClock = "clock"
+	// KindAsk: bilgisayardaki kişi ek süre istiyor (ADR-0068). Yanıtlanınca silinir.
+	KindAsk = "ask"
 )
 
 const (
@@ -57,6 +59,10 @@ type Alert struct {
 	Name    string    `json:"name,omitempty"`
 	// ExitCode biten işlemin çıkış kodudur; 0 gönderilmez.
 	ExitCode uint32 `json:"exitCode,omitempty"`
+
+	// Account ek süre isteyen hesaptır; Name uygulama (boş: bilgisayarın tamamı), Request istek.
+	Account string `json:"account,omitempty"`
+	Request int64  `json:"request,omitempty"`
 
 	// Forward: saat ileri alındı (KindClock).
 	Forward bool `json:"forward,omitempty"`
@@ -107,6 +113,8 @@ type Hub struct {
 	jobs      map[jobKey]*waiter
 	// messages kumanda → okunmamış mesaj uyarısı; okununca silinir, eskimez.
 	messages map[string]Alert
+	// asks istek → bekleyen ek süre isteği.
+	asks map[int64]Alert
 }
 
 type waiter struct{ cancel context.CancelFunc }
@@ -121,7 +129,7 @@ func New(o Options) *Hub {
 	return &Hub{
 		o: o, epoch: hex.EncodeToString(b), poke: make(chan struct{}, 1), changed: make(chan struct{}),
 		waiting: map[string]*waiter{}, lowDisks: map[string]bool{},
-		jobs: map[jobKey]*waiter{}, messages: map[string]Alert{},
+		jobs: map[jobKey]*waiter{}, messages: map[string]Alert{}, asks: map[int64]Alert{},
 	}
 }
 
@@ -192,6 +200,21 @@ func (h *Hub) ClockChanged(forward bool) {
 	h.add(Alert{Kind: KindClock, Forward: forward})
 }
 
+// SetAsk bekleyen ek süre isteğini bildirir; kapalı telefon açılınca da görür.
+func (h *Hub) SetAsk(id int64, account, app string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.asks[id] = h.stamp(Alert{Kind: KindAsk, Request: id, Account: account, Name: app})
+	h.wake()
+}
+
+// ClearAsk yanıtlanan ya da düşen isteği kaldırır.
+func (h *Hub) ClearAsk(id int64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	delete(h.asks, id)
+}
+
 // SetMessage kumandanın okumadığı en yeni mesajı uyarı yapar; öncekinin yerine geçer.
 func (h *Hub) SetMessage(client string, messageID int64, count int, text string) {
 	h.mu.Lock()
@@ -238,6 +261,13 @@ func (h *Hub) since(client string, after uint64, kinds []string) []Alert {
 	for _, a := range h.list {
 		if (a.client == "" || a.client == client) && a.ID > after && slices.Contains(kinds, a.Kind) && h.o.Now().Sub(a.At) < keepFor {
 			out = append(out, a)
+		}
+	}
+	if slices.Contains(kinds, KindAsk) {
+		for _, a := range h.asks {
+			if a.ID > after {
+				out = append(out, a)
+			}
 		}
 	}
 	if a, ok := h.messages[client]; ok && a.ID > after && slices.Contains(kinds, KindMessage) {

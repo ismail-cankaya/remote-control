@@ -43,6 +43,8 @@ type WindowsBalance struct {
 	hwnd        uintptr
 	title, body string
 	show        time.Duration
+	ask, asked  int64 // düğmenin kuralı, basılan kural
+	button      rect
 }
 
 func (b *WindowsBalance) Idle() time.Duration {
@@ -71,7 +73,7 @@ var (
 
 // ShowNotice sağ altta her zaman üstte duran bir pencere açar; Rahatsız Etmeyin onu gizlemez.
 // Tıklanınca ya da süresi dolunca kapanır.
-func (b *WindowsBalance) ShowNotice(title, body string, d time.Duration) error {
+func (b *WindowsBalance) ShowNotice(title, body string, ask int64, d time.Duration) error {
 	noticeOnce.Do(func() {
 		noticeClass, _ = windows.UTF16PtrFromString("RemoteControlBalanceNotice")
 		wc := wndClassEx{wndProc: windows.NewCallback(noticeWndProc), className: noticeClass}
@@ -85,7 +87,7 @@ func (b *WindowsBalance) ShowNotice(title, body string, d time.Duration) error {
 		return noticeErr
 	}
 	b.mu.Lock()
-	b.title, b.body, b.show = title, body, d
+	b.title, b.body, b.ask, b.show = title, body, ask, d
 	hwnd := b.hwnd
 	b.mu.Unlock()
 	if hwnd != 0 && sendIndicator(hwnd, wmLayout) {
@@ -94,6 +96,29 @@ func (b *WindowsBalance) ShowNotice(title, body string, d time.Duration) error {
 	ready := make(chan error, 1)
 	go b.window(ready)
 	return <-ready
+}
+
+// Asked, "Ek süre iste" düğmesine basılan kuraldır; bir kez verilir.
+func (b *WindowsBalance) Asked() int64 {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	id := b.asked
+	b.asked = 0
+	return id
+}
+
+// press: düğmedeyse isteği alır ve uyarıyı değiştirir; pencere açık kalır.
+func (b *WindowsBalance) press(lp uintptr) bool {
+	x, y := int32(int16(lp)), int32(int16(lp>>16))
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	r := b.button
+	if b.ask == 0 || x < r.left || x >= r.right || y < r.top || y >= r.bottom {
+		return false
+	}
+	b.asked, b.ask = b.ask, 0
+	b.title, b.body, b.show = "Ek süre isteniyor", "Yanıt gelince burada yazacak.", 8*time.Second
+	return true
 }
 
 func (b *WindowsBalance) window(ready chan<- error) {
@@ -134,7 +159,7 @@ func (b *WindowsBalance) draw(hdc uintptr, w int, paint bool) int {
 	scale := dpiScale()
 	pad, y := scale(16), scale(14)
 	b.mu.Lock()
-	title, body := b.title, b.body
+	title, body, ask := b.title, b.body, b.ask
 	b.mu.Unlock()
 	for i, s := range []string{title, body} {
 		size, weight := scale(17), 600
@@ -155,6 +180,16 @@ func (b *WindowsBalance) draw(hdc uintptr, w int, paint bool) int {
 		procSelectObject.Call(hdc, old)
 		procDeleteObject.Call(font)
 		y = int(rc.bottom) + scale(6)
+	}
+	if ask != 0 {
+		r := rect{int32(pad), int32(y + scale(6)), int32(pad + scale(150)), int32(y + scale(42))}
+		b.mu.Lock()
+		b.button = r
+		b.mu.Unlock()
+		if paint {
+			drawButton(hdc, r, "Ek süre iste", scale(15), scale(12), scale(1), shadeFocus)
+		}
+		y = int(r.bottom) + scale(6)
 	}
 	return y + scale(8)
 }
@@ -197,6 +232,10 @@ func noticeWndProc(hwnd, m, wp, lp uintptr) uintptr {
 	case wmMouseActivate:
 		return maNoActivate
 	case wmLButtonUp, wmTimer, wmClose:
+		if uint32(m) == wmLButtonUp && b.press(lp) {
+			b.layout(hwnd)
+			return 0
+		}
 		procDestroyWindow.Call(hwnd)
 		return 0
 	case wmDestroy:

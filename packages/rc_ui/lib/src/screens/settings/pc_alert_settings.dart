@@ -27,6 +27,7 @@ class PcAlertSettings extends ConsumerWidget {
           SwitchRow(
             title: switch (k) {
               PcAlertKind.message => l10n.pcAlertMessage,
+              PcAlertKind.ask => l10n.pcAlertAsk,
               PcAlertKind.disk => l10n.pcAlertDisk,
               PcAlertKind.battery => l10n.pcAlertBattery,
               PcAlertKind.job => l10n.pcAlertJob,
@@ -35,6 +36,7 @@ class PcAlertSettings extends ConsumerWidget {
             },
             subtitle: switch ((k, state?.error)) {
               (PcAlertKind.message, _) => l10n.pcAlertMessageSubtitle,
+              (PcAlertKind.ask, _) => l10n.pcAlertAskSubtitle,
               (PcAlertKind.disk, 'old') => l10n.pcAlertsOld,
               (PcAlertKind.disk, 'unpaired') => l10n.backupUnpaired,
               (PcAlertKind.disk, _) => l10n.pcAlertDiskSubtitle,

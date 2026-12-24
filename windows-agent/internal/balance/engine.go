@@ -49,7 +49,8 @@ type Session struct {
 type Activity struct {
 	Idle  time.Duration // son tuş ya da fare hareketinden beri
 	Sound bool
-	App   *App // öndeki uygulama; nil: masaüstü ya da tanınmıyor
+	App   *App  // öndeki uygulama; nil: masaüstü ya da tanınmıyor
+	Ask   int64 // uyarıdaki düğmeyle ek süre istenen kural; 0: yok
 }
 
 // Account, bilgisayardaki açık bir Windows hesabıdır.
@@ -62,6 +63,9 @@ type Account struct {
 const (
 	NoticeSoon = "soon" // süre azaldı
 	NoticeOver = "over" // süre doldu
+	// Ek süre isteğinin yanıtı.
+	NoticeGranted = "granted" // Left: eklenen süre
+	NoticeDenied  = "denied"
 )
 
 // Notice, oturumdaki kişiye gösterilen uyarıdır.
@@ -72,6 +76,8 @@ type Notice struct {
 	// In: eyleme kalan süre; eylem uyarıysa 0.
 	In  time.Duration
 	App string // sınırı dolan uygulama; boş: bilgisayarın tamamı
+	// Ask doluysa uyarıda bu kural için ek süre istenebilir.
+	Ask int64
 }
 
 // urgency: aynı anda birden çok uyarı çıkarsa en önemlisi gösterilir.
@@ -90,12 +96,16 @@ func (n Notice) urgency() int {
 type Shade struct {
 	App     string `json:"app"` // yalnız bu uygulama öndeyken; boş: bilgisayarın tamamı
 	Minutes int    `json:"minutes"`
+	Ask     string `json:"ask"` // isteğin durumu; boş: istenmedi
+	rule    int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
 const (
 	EventClock   = "clock"   // bilgisayarın saati beklenmedik değişti
 	EventReached = "reached" // bir hesabın süresi doldu
+	EventAsk     = "ask"     // ek süre istendi
+	EventAskDone = "askDone" // istek yanıtlandı ya da düştü
 )
 
 // Event, günlüğe yazılacak bir olaydır.
@@ -105,6 +115,8 @@ type Event struct {
 	App     string
 	Action  string
 	Jump    time.Duration // EventClock: ileri +, geri -
+	Ask     int64         // isteğin numarası
+	Again   bool          // EventAsk: servis yeniden başladı, istek duruyor
 }
 
 // Options bağımlılıklardır.
@@ -122,7 +134,8 @@ type Options struct {
 	// Front, yardımcı yanıt vermezken öndeki uygulamadır; nil olabilir.
 	Front func(ctx context.Context, session uint32) (a *App, ok bool)
 	// Shade ekranı karartır; v nil ise açar. Karartma sürdükçe her adımda çağrılır.
-	Shade func(ctx context.Context, session uint32, v *Shade) error
+	// asked: karartma ekranındaki düğmeyle ek süre istendi.
+	Shade func(ctx context.Context, session uint32, v *Shade) (asked bool, err error)
 	Sleep func() error
 	// Disconnect oturumu yardımcısız olarak ekrandan ayırır; programlar açık kalır.
 	Disconnect func(session uint32) error
@@ -171,7 +184,9 @@ type Engine struct {
 	mu       sync.Mutex
 	accounts map[string]*account
 	live     map[uint32]*live
-	apps     map[string]App // görülen uygulamalar
+	apps     map[string]App          // görülen uygulamalar
+	askedAt  map[int64]time.Duration // kural → son yanıtın Awake zamanı
+	gone     []int64                 // düşen istekler; tick duyurur
 
 	// yalnız tick
 	started                      bool
@@ -205,7 +220,7 @@ func Open(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}, apps: apps, kick: make(chan struct{}, 1)}, nil
+	return &Engine{o: o, s: s, accounts: acc, live: map[uint32]*live{}, apps: apps, askedAt: map[int64]time.Duration{}, kick: make(chan struct{}, 1)}, nil
 }
 
 // SetHooks bildirimleri sonradan bağlar; Run'dan önce çağrılmalıdır.
@@ -215,6 +230,7 @@ func (e *Engine) SetHooks(event func(Event), changed func()) { e.o.Event, e.o.Ch
 func (e *Engine) Run(ctx context.Context) {
 	t := time.NewTicker(tickEvery)
 	defer t.Stop()
+	e.resend()
 	for {
 		e.tick(ctx)
 		select {
@@ -288,13 +304,24 @@ func (e *Engine) tick(ctx context.Context) {
 		cancel()
 	}
 
+	for _, s := range e.sessions {
+		if id := activity[s.ID].Ask; id != 0 {
+			e.askFrom(s.SID, id)
+		}
+	}
+
 	e.mu.Lock()
 	effects, changed := e.count(wall, awake, step, woke, activity)
 	if awake-e.lastFlush >= flushEvery {
 		e.lastFlush = awake
 		e.flushAll()
 	}
+	gone := e.gone
+	e.gone = nil
 	e.mu.Unlock()
+	for _, id := range gone {
+		e.event(Event{Kind: EventAskDone, Ask: id})
+	}
 	for _, f := range effects {
 		f(ctx)
 	}
@@ -366,7 +393,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 			l.locked = true
 			if l.dimmed {
 				l.dimmed, l.shaded = false, false
-				effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, nil) })
+				effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, nil) })
 			}
 			continue
 		}
@@ -412,7 +439,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 				lock = true
 			case r.Action == ActionDim:
 				if dim == nil || r.whole() {
-					dim = &Shade{App: r.App.Name, Minutes: r.Minutes}
+					dim = &Shade{App: r.App.Name, Minutes: r.Minutes, Ask: a.asks[r.ID].State, rule: r.ID}
 				}
 			case r.Action == ActionSleep:
 				st := l.rules[r.ID]
@@ -426,7 +453,13 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 		if dim != nil || l.dimmed {
 			l.dimmed = dim != nil
 			l.shaded = l.shaded && l.dimmed
-			effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, dim) })
+			effects = append(effects, func(ctx context.Context) { e.shade(ctx, s.ID, s.SID, dim) })
+		}
+		if dim != nil && dim.Ask != AskPending {
+			a.reply = nil // yanıt karartma ekranında yazıyor
+		}
+		if notice == nil && known && dim == nil && a.reply != nil {
+			notice, a.reply = a.reply, nil
 		}
 		switch {
 		case lock:
@@ -440,7 +473,7 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 	for id, l := range e.live {
 		if !present[id] {
 			if l.dimmed {
-				effects = append(effects, func(ctx context.Context) { e.shade(ctx, id, nil) })
+				effects = append(effects, func(ctx context.Context) { e.shade(ctx, id, "", nil) })
 			}
 			delete(e.live, id)
 		}
@@ -479,7 +512,7 @@ func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Noti
 		st = &stretch{}
 		l.rules[r.ID] = st
 	}
-	soon := &Notice{Kind: NoticeSoon, Left: v.Remaining, Action: r.Action, App: r.App.Name}
+	soon := &Notice{Kind: NoticeSoon, Left: v.Remaining, Action: r.Action, App: r.App.Name, Ask: a.askable(r.ID)}
 	switch {
 	case v.Skipped || v.Remaining > earlyWarning:
 		*st = stretch{}
@@ -514,7 +547,7 @@ func (e *Engine) apply(a *account, r Rule, l *live, step time.Duration) (n *Noti
 	}
 	if !st.over {
 		st.over = true
-		n = &Notice{Kind: NoticeOver, Action: r.Action, App: r.App.Name}
+		n = &Notice{Kind: NoticeOver, Action: r.Action, App: r.App.Name, Ask: a.askable(r.ID)}
 		if r.Action != ActionWarn {
 			n.In = due
 		}
@@ -537,10 +570,10 @@ func (e *Engine) lock(ctx context.Context, session uint32) {
 }
 
 // shade ekranı karartır ya da açar; karartılamazsa kilitler.
-func (e *Engine) shade(ctx context.Context, session uint32, v *Shade) {
+func (e *Engine) shade(ctx context.Context, session uint32, sid string, v *Shade) {
 	c, cancel := context.WithTimeout(ctx, shadeTime)
 	defer cancel()
-	err := e.o.Shade(c, session, v)
+	asked, err := e.o.Shade(c, session, v)
 	if v == nil {
 		if err != nil {
 			e.o.Log.Warn("karartma kaldırılamadı", "err", err)
@@ -555,6 +588,10 @@ func (e *Engine) shade(ctx context.Context, session uint32, v *Shade) {
 	if err != nil {
 		e.o.Log.Warn("ekran karartılamadı; kilitleniyor", "err", err)
 		e.lock(ctx, session)
+		return
+	}
+	if asked {
+		e.askFrom(sid, v.rule)
 	}
 }
 
@@ -631,6 +668,7 @@ func (e *Engine) move(a *account, d string) {
 	}
 	a.day, a.used, a.pending, a.ahead = d, used, 0, false
 	a.apps, a.dirty = apps, map[string]bool{}
+	e.dropAsks(a)
 	if err := e.s.saveAccount(a); err != nil {
 		e.o.Log.Error("gün kaydedilemedi", "err", err)
 	}
@@ -680,6 +718,7 @@ func (e *Engine) Limited(sid string) bool {
 type RuleState struct {
 	Rule
 	Verdict
+	Ask *Ask // bugünkü son istek; nil: yok
 }
 
 // AccountState, bir hesabın bugünkü durumudur.
@@ -779,7 +818,14 @@ func (e *Engine) State() ([]AccountState, error) {
 			st.Zone = a.zone
 		}
 		for _, r := range a.rules {
-			st.Rules = append(st.Rules, RuleState{r, Evaluate(r, a.day, a.usedFor(r))})
+			x := RuleState{Rule: r, Verdict: Evaluate(r, a.day, a.usedFor(r))}
+			if r.ExtraDay != a.day {
+				x.Extra = 0
+			}
+			if q, ok := a.asks[r.ID]; ok {
+				x.Ask = &q
+			}
+			st.Rules = append(st.Rules, x)
 		}
 		st.Apps = e.used(a)
 		out = append(out, st)
@@ -874,7 +920,7 @@ func (e *Engine) save(sid string, r Rule, list []Account) error {
 	// Aynı uygulama başka adından seçilmiş olabilir: ikinci kural açılmaz, var olan değişir.
 	old := slices.IndexFunc(a.rules, func(x Rule) bool { return r.whole() && x.whole() || x.matches(&r.App) })
 	if old >= 0 {
-		r.SkipDay = a.rules[old].SkipDay
+		r.SkipDay, r.Extra, r.ExtraDay = a.rules[old].SkipDay, a.rules[old].Extra, a.rules[old].ExtraDay
 		if !r.whole() {
 			r.App = merge(a.rules[old].App, r.App)
 		}
@@ -931,6 +977,10 @@ func (e *Engine) Remove(sid string, id int64) error {
 			return err
 		}
 		a.rules = slices.DeleteFunc(a.rules, func(r Rule) bool { return r.ID == id })
+		if a.asks[id].State == AskPending {
+			e.gone = append(e.gone, a.asks[id].ID)
+		}
+		delete(a.asks, id)
 		return nil
 	})
 }
@@ -984,8 +1034,14 @@ func (e *Engine) Align(sid string) error {
 		}
 		e.flush(a)
 		for i := range a.rules {
-			if a.rules[i].SkipDay == a.day && carry {
-				a.rules[i].SkipDay = d
+			r := &a.rules[i]
+			if carry && (r.SkipDay == a.day || r.ExtraDay == a.day) {
+				if r.SkipDay == a.day {
+					r.SkipDay = d
+				}
+				if r.ExtraDay == a.day {
+					r.ExtraDay = d
+				}
 				if _, err := e.s.saveRule(a, a.rules[i]); err != nil {
 					return err
 				}
@@ -1000,6 +1056,17 @@ func (e *Engine) Align(sid string) error {
 		}
 		a.day, a.used, a.ahead = d, before+used, false
 		a.apps, a.dirty = apps, dirty
+		if carry {
+			for id, q := range a.asks {
+				q.Day = d
+				a.asks[id] = q
+			}
+			if err := e.s.moveAsks(a.sid, d); err != nil {
+				return err
+			}
+		} else {
+			e.dropAsks(a)
+		}
 		if err := e.s.flush(a); err != nil {
 			a.pending = max(a.pending, 1) // sonraki yazmada yeniden denensin
 			return err

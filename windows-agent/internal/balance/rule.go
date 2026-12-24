@@ -34,6 +34,10 @@ var (
 	// ErrNoApp: uygulama tanınmıyor ya da ona bakacak oturum yok.
 	ErrNoApp   = errors.New("balance: uygulama bulunamadı")
 	ErrTooMany = errors.New("balance: çok fazla kural")
+	// ErrAnswered: ek süre isteği yanıtlanmış ya da günü geçmiş.
+	ErrAnswered = errors.New("balance: istek yanıtlanmış")
+	// ErrTooSoon: son yanıttan sonra yeni istek için erken.
+	ErrTooSoon = errors.New("balance: yeni istek için erken")
 	// ErrNoOtherAdmin: sınır konursa Yönetici Modu'nu açabilecek hesap kalmaz.
 	ErrNoOtherAdmin = errors.New("balance: sınırsız başka yönetici hesabı yok")
 )
@@ -58,6 +62,9 @@ type Rule struct {
 	Action  string `json:"action"`
 	// SkipDay: "Bugün uygulama" denen gün; başka günde etkisizdir.
 	SkipDay string `json:"-"`
+	// Extra, yalnız ExtraDay gününde sınıra eklenen süredir.
+	Extra    time.Duration `json:"-"`
+	ExtraDay string        `json:"-"`
 }
 
 // whole: sınır bilgisayarın tamamına.
@@ -73,6 +80,15 @@ func (r Rule) valid() bool {
 		slices.Contains([]string{ActionWarn, ActionLock, ActionDim, ActionSleep}, r.Action)
 }
 
+// allowed, o gün verilen süredir.
+func (r Rule) allowed(day string) time.Duration {
+	d := time.Duration(r.Minutes) * time.Minute
+	if r.ExtraDay != "" && r.ExtraDay == day {
+		d += r.Extra
+	}
+	return d
+}
+
 // Verdict, kuralın o andaki sonucudur.
 type Verdict struct {
 	Skipped   bool
@@ -82,7 +98,7 @@ type Verdict struct {
 
 // Evaluate kuralı o günkü kullanıma uygular; saat okumaz.
 func Evaluate(r Rule, day string, used time.Duration) Verdict {
-	left := max(time.Duration(r.Minutes)*time.Minute-used, 0)
+	left := max(r.allowed(day)-used, 0)
 	if r.SkipDay != "" && r.SkipDay == day {
 		return Verdict{Skipped: true, Remaining: left}
 	}

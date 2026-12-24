@@ -4478,4 +4478,65 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get balanceSleepHint =>
       'Bilgisayar uyur. Uyandırılırsa 60 saniye sonra yeniden uyur.';
+
+  @override
+  String balanceAsking(String name) {
+    return '$name ek süre istiyor';
+  }
+
+  @override
+  String balanceAskingApp(String name, String app) {
+    return '$name, $app için ek süre istiyor';
+  }
+
+  @override
+  String get balanceAnswer => 'Yanıtla';
+
+  @override
+  String balanceGive(int n) {
+    return '$n dakika ver';
+  }
+
+  @override
+  String get balanceDeny => 'Reddet';
+
+  @override
+  String balanceExtra(String time) {
+    return 'bugün $time ek süre';
+  }
+
+  @override
+  String get balanceAskMore => 'Ek süre iste';
+
+  @override
+  String get balanceAskShort => 'İste';
+
+  @override
+  String get balanceAskMoreHint => 'İstek yöneticinin telefonuna gider';
+
+  @override
+  String get balanceAskSent => 'Ek süre istendi';
+
+  @override
+  String get balanceAskSentHint => 'Yanıt gelince bu bilgisayarda yazacak.';
+
+  @override
+  String get balanceAskFailed => 'Ek süre istenemedi';
+
+  @override
+  String get balanceAskOffer =>
+      'Ek süre istenince bu telefona haber verilsin mi?';
+
+  @override
+  String get pcAlertAsk => 'Ek süre istenince';
+
+  @override
+  String get pcAlertAskSubtitle =>
+      'Süre sınırı olan kişi bilgisayardan ek süre isterse';
+
+  @override
+  String get auditBalanceAsk => 'Ek süre istendi';
+
+  @override
+  String get auditBalanceAnswer => 'Ek süre isteği yanıtlandı';
 }

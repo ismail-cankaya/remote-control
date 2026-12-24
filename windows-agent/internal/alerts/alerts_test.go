@@ -180,6 +180,26 @@ func TestOtomasyonHaberi(t *testing.T) {
 }
 
 // Okunmamış mesaj uyarısı: konuşma başına son hâli, eskimeden, yalnız sahibine.
+// Ek süre isteği kapalı telefona da ulaşır, yanıtlanınca kalkar.
+func TestAskAlert(t *testing.T) {
+	h, f, srv := newHub(t)
+	h.SetAsk(4, "cocuk", "Oyun")
+	for range keep + 5 {
+		h.RuleRan("lock", false)
+	}
+	f.set(func() { f.now = f.now.Add(20 * time.Hour) })
+	for _, c := range []string{"a", "b"} {
+		_, r := get(t, srv, c, "kinds=ask&wait=0")
+		if len(r.Alerts) != 1 || r.Alerts[0].Request != 4 || r.Alerts[0].Account != "cocuk" || r.Alerts[0].Name != "Oyun" {
+			t.Fatalf("%+v", r.Alerts)
+		}
+	}
+	h.ClearAsk(4)
+	if _, r := get(t, srv, "a", "kinds=ask&wait=0"); len(r.Alerts) != 0 {
+		t.Fatal("yanıtlanan istek kaldı")
+	}
+}
+
 func TestMessageAlert(t *testing.T) {
 	h, f, srv := newHub(t)
 	hide := false

@@ -40,6 +40,12 @@ void main() {
               'minutes': 30,
               'action': 'warn',
               'app': {'id': 'steam:1', 'name': 'Oyun'},
+              'extraSeconds': 900,
+              'request': {
+                'id': 6,
+                'state': 'pending',
+                'at': '2026-12-24T10:00:00Z',
+              },
             },
           ],
           'apps': [
@@ -60,6 +66,10 @@ void main() {
     expect(a.zone, 'Turkey Standard Time');
     expect(a.rules, hasLength(2));
     expect(a.appRules.single.app!.name, 'Oyun');
+    expect(a.appRules.single.extra, const Duration(minutes: 15));
+    expect(a.appRules.single.asking, isTrue);
+    expect(a.appRules.single.request!.at, DateTime.utc(2026, 12, 24, 10));
+    expect(a.limit!.asking, isFalse);
     expect(a.apps!.single.used, const Duration(minutes: 1));
     expect(list.last.apps, isNull);
     expect(a.limit!.remaining, const Duration(seconds: 3475));
@@ -79,12 +89,16 @@ void main() {
       minutes: 30,
       action: BalanceAction.lock,
     );
+    await api.ask(3);
+    await api.answer('S-1', 3, request: 6, minutes: 30);
     await api.remove('S-1', 3);
     await api.skip('S-1', 3, true);
     await api.align('S-1');
     expect(calls.map((c) => '${c.$1} ${c.$2}'), [
       'balance.save {sid: S-1, minutes: 90, action: warn}',
       'balance.save {sid: S-1, app: steam:1, minutes: 30, action: lock}',
+      'balance.ask {id: 3}',
+      'balance.answer {sid: S-1, id: 3, request: 6, minutes: 30}',
       'balance.remove {sid: S-1, id: 3}',
       'balance.skip {sid: S-1, id: 3, skip: true}',
       'balance.align {sid: S-1}',

@@ -1,6 +1,6 @@
 # ADR-0068: Dijital denge — kullanım sayacı ve süre sınırı
 
-- **Durum:** Kabul (5.0.0 günlük sınır, 5.1.0 uygulama sınırı)
+- **Durum:** Kabul (5.0.0 günlük sınır, 5.1.0 uygulama sınırı, 5.3.0 ek süre)
 - **Tarih:** 2026-12-24
 - **Karar veren:** Kullanıcı (plan); ayrıntılar öneridir
 
@@ -44,6 +44,16 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 6. Bilgisayar ve uygulama sınırı ayrı işler; önce dolan uygulanır. Aynı anda iki uyarı çıkarsa daha önemlisi gösterilir.
 7. Aynı uygulama başka bir kısayoldan seçilirse ikinci kural açılmaz, var olan değişir.
 8. Yardımcı yanıt vermezse son bilinen uygulama önde sayılır.
+
+### Ek süre (5.3.0)
+1. İstek uyarı penceresinden, tepsi menüsünden, karartma ekranından ya da uygulamanın **Dijital denge** sayfasından gönderilir. İstemek Yönetici Modu istemez; ama yalnız bilgisayarın kendisinden ve ekrandaki hesabın kuralı için istenir. Telefon istek gönderemez.
+2. Uyarı penceresinin düğmesi servise kendisi yazmaz; servis 5 saniyede bir sorarken öğrenir. Yardımcıya servise istek açma yetkisi verilmez.
+3. Yanıt Yönetici Modu ister: 15, 30, 60 dakika ya da ret. Verilen süre **yanıt anından** sayılır; süre dolduktan sonra geçen uyarı süresi ondan düşmez.
+4. Yanıt ve eklenen süre tek işlemde yazılır. İlk yanıt geçerlidir, ikincisi `answered` alır. Süre yalnız o kurala ve o güne eklenir.
+5. Kural başına tek bekleyen istek vardır; yanıttan sonra yenisi için 5 dakika beklenir.
+6. Yanıtsız istek gün dönünce düşer. Gece yarısından sonra gelen onay süre eklemez.
+7. İstek telefona `/alerts` ile gider ve yanıtlanana kadar durur: kapalı telefon açılınca görür. Servis yeniden başlarsa bekleyen istek yeniden bildirilir.
+8. Yanıt bilgisayarda gösterilir; ekran kilitliyse açılınca. İstek ve yanıt denetim günlüğüne yazılır.
 
 ## Değerlendirilen Alternatifler
 - **Sayacı yardımcıda tutmak:** yardımcı kullanıcının oturumunda çalışır, Görev Yöneticisi'nden kapatılabilir.

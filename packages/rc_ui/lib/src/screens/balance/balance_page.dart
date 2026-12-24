@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../../state/providers.dart';
+import '../../state/panel_providers.dart';
+import '../settings/pc_alert_settings.dart';
+import '../../state/pc_alerts.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/apps_providers.dart';
 import '../../state/balance.dart';
@@ -72,6 +76,9 @@ class BalanceView extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
           child: Text(l10n.balanceHint),
         ),
+        if (deviceId case final id?
+            when accounts.any((a) => a.rules.isNotEmpty))
+          _AskAlertOffer(id),
         for (final a in accounts)
           _AccountGroup(
             key: ValueKey(a.sid),
@@ -82,6 +89,36 @@ class BalanceView extends ConsumerWidget {
                 if (x.admin && x.sid != a.sid && x.rules.isEmpty) x.shortName,
             ],
           ),
+      ],
+    );
+  }
+}
+
+/// Telefonda ek süre isteklerinin bildirimi kapalıysa açmayı önerir.
+class _AskAlertOffer extends ConsumerWidget {
+  const _AskAlertOffer(this.deviceId);
+  final String deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(pcAlertStateProvider(deviceId)).value;
+    final agent = ref.watch(pairedAgentProvider(deviceId));
+    if (state == null ||
+        agent == null ||
+        state.kinds.contains(PcAlertKind.ask) ||
+        ref.watch(capabilitiesProvider(deviceId)).value?.of(Cap.balanceExtra) !=
+            CapabilityState.available) {
+      return const SizedBox.shrink();
+    }
+    final l10n = RcLocalizations.of(context);
+    return Row(
+      children: [
+        Expanded(child: Text(l10n.balanceAskOffer)),
+        TextButton(
+          onPressed: () =>
+              setPcAlert(context, ref, agent, PcAlertKind.ask, true),
+          child: Text(l10n.messagesNotifyOn),
+        ),
       ],
     );
   }
@@ -133,6 +170,7 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
         admins: widget.admins,
         rule: rule,
         app: app,
+        canAsk: rule != null && _canAsk(rule),
         actions: balanceActions(ref, widget.deviceId),
       ),
     );
@@ -143,12 +181,69 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
           (api) =>
               api.save(a.sid, app: app?.id, minutes: minutes, action: action),
         );
+      case _AskMore():
+        await _ask(rule!);
       case _SkipLimit(:final on):
         await _change((api) => api.skip(a.sid, rule!.id, on));
       case _RemoveLimit():
         await _remove(rule!);
     }
   }
+
+  /// İsteği yanıtlar. Başka cihaz önce yanıtladıysa süre yeniden eklenmez.
+  Future<void> _answer(BalanceRule r) async {
+    final l10n = RcLocalizations.of(context);
+    final minutes = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(_askTitle(l10n, r)),
+        children: [
+          for (final m in const [15, 30, 60])
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(context).pop(m),
+              child: Text(l10n.balanceGive(m)),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(0),
+            child: Text(l10n.balanceDeny),
+          ),
+        ],
+      ),
+    );
+    if (minutes == null || !mounted) return;
+    await _change(
+      (api) => api.answer(
+        widget.account.sid,
+        r.id,
+        request: r.request!.id,
+        minutes: minutes,
+      ),
+    );
+  }
+
+  String _askTitle(RcLocalizations l10n, BalanceRule r) => r.app == null
+      ? l10n.balanceAsking(widget.account.shortName)
+      : l10n.balanceAskingApp(widget.account.shortName, r.app!.name);
+
+  /// Ek süre istemek Yönetici Modu istemez.
+  Future<void> _ask(BalanceRule r) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await saveSetting(
+      context,
+      () => ref
+          .read(balanceProvider(null).notifier)
+          .change((api) => api.ask(r.id)),
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+
+  /// Bu bilgisayarın ekrandaki hesabı bu sınır için ek süre isteyebilir.
+  bool _canAsk(BalanceRule r) =>
+      widget.deviceId == null &&
+      widget.account.current &&
+      !r.skipped &&
+      !r.asking;
 
   Future<void> _pick() async {
     final n = ref.read(balanceProvider(widget.deviceId).notifier);
@@ -182,6 +277,14 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
     final computer = SettingsGroup(
       title: a.shortName,
       children: [
+        for (final r in a.rules)
+          if (r.asking)
+            ActionRow(
+              title: _askTitle(l10n, r),
+              subtitle: balanceRuleState(l10n, r),
+              label: l10n.balanceAnswer,
+              onPressed: when(() => _answer(r)),
+            ),
         ValueRow(
           title: l10n.balanceUsedToday,
           subtitle: a.current ? l10n.balanceCurrent : null,
@@ -197,6 +300,13 @@ class _AccountGroupState extends ConsumerState<_AccountGroup> {
             label: l10n.balanceChange,
             onPressed: when(_edit),
           ),
+          if (_canAsk(r))
+            ActionRow(
+              title: l10n.balanceAskMore,
+              subtitle: l10n.balanceAskMoreHint,
+              label: l10n.balanceAskShort,
+              onPressed: when(() => _ask(r)),
+            ),
           if (a.clockBehind)
             ActionRow(
               title: l10n.balanceClockBehind,
@@ -416,6 +526,10 @@ class _SkipLimit extends _LimitChoice {
   final bool on;
 }
 
+class _AskMore extends _LimitChoice {
+  const _AskMore();
+}
+
 class _RemoveLimit extends _LimitChoice {
   const _RemoveLimit();
 }
@@ -428,7 +542,9 @@ class _LimitDialog extends StatefulWidget {
     required this.admins,
     this.rule,
     this.app,
+    this.canAsk = false,
   });
+  final bool canAsk;
   final BalanceAccount account;
   final BalanceRule? rule;
   final BalanceApp? app;
@@ -525,6 +641,12 @@ class _LimitDialogState extends State<_LimitDialog> {
               spacing: 8,
               runSpacing: 8,
               children: [
+                if (widget.canAsk)
+                  SoftButton(
+                    label: l10n.balanceAskMore,
+                    onPressed: () =>
+                        Navigator.of(context).pop(const _AskMore()),
+                  ),
                 SoftButton(
                   label: widget.rule!.skipped
                       ? l10n.balanceApplyAgain

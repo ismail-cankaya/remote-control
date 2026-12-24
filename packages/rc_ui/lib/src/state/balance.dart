@@ -101,11 +101,16 @@ final balanceProvider = AsyncNotifierProvider.autoDispose
 
 /// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
 String? balanceTrayLine(List<BalanceAccount>? accounts) {
-  final account = accounts?.where((a) => a.current).firstOrNull;
-  final apps = [...?account?.appRules.where((r) => !r.skipped)]
-    ..sort((a, b) => a.remaining.compareTo(b.remaining));
-  final rule = account?.limit ?? apps.firstOrNull;
+  final rule = balanceTrayRule(accounts);
   return rule == null
       ? null
       : balanceTrayText(lookupRcLocalizations(const Locale('tr')), rule);
+}
+
+/// Tepside gösterilen, menüden ek süre istenen sınır.
+BalanceRule? balanceTrayRule(List<BalanceAccount>? accounts) {
+  final account = accounts?.where((a) => a.current).firstOrNull;
+  final apps = [...?account?.appRules.where((r) => !r.skipped)]
+    ..sort((a, b) => a.remaining.compareTo(b.remaining));
+  return account?.limit ?? apps.firstOrNull;
 }

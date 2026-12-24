@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../screens/error_text.dart' show describeActionError;
 import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
@@ -363,6 +364,7 @@ class NotificationMirror extends Notifier<void> {
   final _watched = <String, ProviderSubscription<NotificationsState>>{};
   bool? _active;
   String? _status;
+  var _canAsk = false;
 
   @override
   void build() {
@@ -375,8 +377,10 @@ class NotificationMirror extends Notifier<void> {
           .read(navProvider.notifier)
           .openDevice(id, section: DeviceSection.notifications);
     });
+    final asks = tray.askRequests.listen((_) => unawaited(_ask(tray)));
     ref.onDispose(() {
       clicks.cancel();
+      asks.cancel();
       _watched.clear(); // abonelikler ref ile kapanır
       _active = null;
       _status = null;
@@ -385,9 +389,14 @@ class NotificationMirror extends Notifier<void> {
     ref.listen(backgroundDevicesProvider, (_, _) => _syncNow(tray));
     ref.listen(balanceProvider(null), (_, now) {
       final line = balanceTrayLine(now.value);
-      if (line != _status) {
+      final rule = balanceTrayRule(now.value);
+      final canAsk = rule != null && !rule.skipped && !rule.asking;
+      if (line != _status || canAsk != _canAsk) {
         _status = line;
-        unawaited(tray.setStatus(line).catchError((Object _) {}));
+        _canAsk = canAsk;
+        unawaited(
+          tray.setStatus(line, canAsk: canAsk).catchError((Object _) {}),
+        );
       }
       _syncNow(tray);
     });
@@ -396,6 +405,25 @@ class NotificationMirror extends Notifier<void> {
     scheduleMicrotask(() {
       if (ref.mounted) _syncNow(tray);
     });
+  }
+
+  /// Menüdeki "Ek süre iste".
+  Future<void> _ask(DesktopTray tray) async {
+    final l10n = lookupRcLocalizations(const Locale('tr'));
+    final rule = balanceTrayRule(ref.read(balanceProvider(null)).value);
+    if (rule == null) return;
+    var title = l10n.balanceAskSent, body = l10n.balanceAskSentHint;
+    try {
+      await ref
+          .read(balanceProvider(null).notifier)
+          .change((api) => api.ask(rule.id));
+    } catch (e) {
+      title = l10n.balanceAskFailed;
+      body = describeActionError(l10n, e);
+    }
+    await tray
+        .notify(title: title, body: body, tag: 'balance')
+        .catchError((Object _) {});
   }
 
   void _syncNow(DesktopTray tray) =>

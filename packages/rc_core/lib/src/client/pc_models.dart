@@ -49,6 +49,7 @@ abstract final class Cap {
       'support.add'; // görüşme sırasında ortam ekleme (4.2)
   static const balanceLimit = 'balance.limit'; // dijital denge (5.0)
   static const balanceApp = 'balance.app'; // uygulama sınırı (5.1)
+  static const balanceExtra = 'balance.extra'; // ek süre isteği (5.3)
   static const balanceDim = 'balance.dim'; // karartma ve uyku eylemi (5.2)
   static const powerShutdown = 'power.shutdown';
   static const powerRestart = 'power.restart';

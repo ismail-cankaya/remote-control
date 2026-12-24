@@ -20,8 +20,10 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer")
 	}
+	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
+	localPolicy.Add(authz.Paired, "balance.ask")
 }
 
 // BalanceService, süre sayacı ve sınırlarıdır (balance.Engine).
@@ -31,10 +33,16 @@ type BalanceService interface {
 	Remove(sid string, id int64) error
 	Skip(sid string, id int64, on bool) error
 	Align(sid string) error
+	Ask(sid string, rule int64) error
+	Answer(sid string, rule, ask int64, minutes int) error
 }
 
-// ClockAlerts, saat değişikliğini telefonlara bildirir (alerts.Hub).
-type ClockAlerts interface{ ClockChanged(forward bool) }
+// ClockAlerts, saat değişikliğini ve ek süre isteklerini telefonlara bildirir (alerts.Hub).
+type ClockAlerts interface {
+	ClockChanged(forward bool)
+	SetAsk(id int64, account, app string)
+	ClearAsk(id int64)
+}
 
 type balanceParams struct {
 	SID     string `json:"sid"`
@@ -43,6 +51,11 @@ type balanceParams struct {
 	Minutes int    `json:"minutes"`
 	Action  string `json:"action"`
 	Skip    *bool  `json:"skip"`
+	Request int64  `json:"request"`
+}
+
+func conflictReason(msg, reason string) *rpcError {
+	return &rpcError{code: protocol.CodeConflict, message: msg, data: map[string]string{"reason": reason}}
 }
 
 // balanceDetail günlüğe yazılacak hesap ve değişikliktir.
@@ -66,6 +79,11 @@ func (s *ControlServer) balanceDetail(msg protocol.Message) string {
 		switch msg.Method {
 		case "balance.save":
 			return fmt.Sprintf("%s: %d dk, %s", who, p.Minutes, actionName(p.Action))
+		case "balance.answer":
+			if p.Minutes == 0 {
+				return who + ": ek süre reddedildi"
+			}
+			return fmt.Sprintf("%s: %d dk ek süre", who, p.Minutes)
 		case "balance.skip":
 			if p.Skip != nil && !*p.Skip {
 				return who + ": yeniden uygula"
@@ -135,10 +153,20 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		err = b.Skip(p.SID, p.ID, *p.Skip)
 	case "balance.align":
 		err = b.Align(p.SID)
+	case "balance.ask":
+		err = b.Ask("", p.ID)
+	case "balance.answer":
+		err = b.Answer(p.SID, p.ID, p.Request, p.Minutes)
 	default:
 		return nil, unknownMethod(msg.Method)
 	}
 	switch {
+	case errors.Is(err, balance.ErrInvalid) && msg.Method == "balance.answer":
+		return nil, newErr(protocol.CodeInvalidParams, "minutes 0, 15, 30 ya da 60 olmalı")
+	case errors.Is(err, balance.ErrAnswered):
+		return nil, conflictReason("İstek yanıtlanmış ya da günü geçmiş", "answered")
+	case errors.Is(err, balance.ErrTooSoon):
+		return nil, conflictReason("Yeniden istemek için birkaç dakika bekleyin", "too_soon")
 	case errors.Is(err, balance.ErrInvalid):
 		return nil, newErr(protocol.CodeInvalidParams, "minutes 1-1440, action warn, lock, dim ya da sleep olmalı")
 	case errors.Is(err, balance.ErrUnknown):
@@ -170,6 +198,12 @@ func balanceJSON(list []balance.AccountState) map[string]any {
 				"skipped": r.Skipped, "over": r.Over, "remainingSeconds": int(r.Remaining / time.Second)}
 			if len(r.App.Keys) > 0 {
 				x["app"] = map[string]any{"id": r.App.Keys[0], "name": r.App.Name}
+			}
+			if r.Extra > 0 {
+				x["extraSeconds"] = int(r.Extra / time.Second)
+			}
+			if q := r.Ask; q != nil {
+				x["request"] = map[string]any{"id": q.ID, "at": q.At.UTC().Format(time.RFC3339), "state": q.State, "minutes": q.Minutes}
 			}
 			rules = append(rules, x)
 		}
@@ -213,6 +247,25 @@ func (s *ControlServer) BalanceEvent(e balance.Event) {
 			who += ", " + e.App
 		}
 		record("balance.reached", who+", "+actionName(e.Action))
+	case balance.EventAsk:
+		if !e.Again {
+			who := e.Account
+			if e.App != "" {
+				who += ", " + e.App
+			}
+			record("balance.ask", who)
+		}
+		if s.d.ClockAlerts != nil {
+			name := e.Account
+			if i := strings.LastIndexByte(name, '\\'); i >= 0 {
+				name = name[i+1:]
+			}
+			s.d.ClockAlerts.SetAsk(e.Ask, name, e.App)
+		}
+	case balance.EventAskDone:
+		if s.d.ClockAlerts != nil {
+			s.d.ClockAlerts.ClearAsk(e.Ask)
+		}
 	case balance.EventClock:
 		dir := "ileri"
 		if e.Jump < 0 {

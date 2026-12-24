@@ -57,6 +57,7 @@ const (
 // Karartma düğmeleri.
 const (
 	shadeMinimize = iota
+	shadeAsk
 	shadeSwitch
 	shadeShutdown
 )
@@ -89,6 +90,7 @@ type WindowsShade struct {
 	hits   []shadeHit
 	focus  int
 	asked  time.Time
+	want   bool          // ek süre istendi, henüz iletilmedi (mu altında)
 	target winlist.Front // uygulama kuralında karartılan uygulama
 	seen   uintptr       // son bakılan öndeki pencere
 	inside bool          // seen karartılan uygulamanın
@@ -122,7 +124,7 @@ func (s *WindowsShade) Front() (FrontApp, bool) {
 }
 
 // Show pencereyi açar ya da yazısını değiştirir.
-func (s *WindowsShade) Show(v ShadeView) error {
+func (s *WindowsShade) Show(v ShadeView) (asked bool, err error) {
 	shadeOnce.Do(func() {
 		shadeClass, _ = windows.UTF16PtrFromString("RemoteControlShade")
 		wc := wndClassEx{wndProc: windows.NewCallback(shadeWndProc), className: shadeClass}
@@ -135,24 +137,32 @@ func (s *WindowsShade) Show(v ShadeView) error {
 		shadeOwner = s
 	})
 	if shadeErr != nil {
-		return shadeErr
+		return false, shadeErr
 	}
 	s.mu.Lock()
-	hwnd, same := s.hwnd, s.view == v
+	hwnd, same := s.hwnd, s.view.App == v.App
+	asked, s.want = s.want, false
+	if asked {
+		v.Ask = "pending" // istek bu yanıtla gidiyor
+	}
+	changed := s.view != v
 	s.view = v
 	s.mu.Unlock()
 	if hwnd != 0 {
 		if same {
-			if sendIndicator(hwnd, wmShade) {
-				return nil
+			if !sendIndicator(hwnd, wmShade) {
+				return false, errors.New("karartma penceresi yanıt vermiyor")
 			}
-			return errors.New("karartma penceresi yanıt vermiyor")
+			if changed {
+				procInvalidateRect.Call(hwnd, 0, 1)
+			}
+			return asked, nil
 		}
 		s.Hide() // hedef uygulama değişti: pencere yeniden kurulur
 	}
 	ready := make(chan error, 1)
 	go s.window(ready)
-	return <-ready
+	return false, <-ready
 }
 
 // Hide pencereyi kapatır.
@@ -315,17 +325,22 @@ func virtualArea(list []monitorArea) (a rect) {
 	return a
 }
 
-func (s *WindowsShade) buttons(v ShadeView) []int {
-	if v.App != "" {
-		return []int{shadeMinimize, shadeShutdown}
+func (s *WindowsShade) buttons(v ShadeView) (b []int) {
+	if v.Ask != "pending" {
+		b = append(b, shadeAsk)
 	}
-	return []int{shadeSwitch, shadeShutdown}
+	if v.App != "" {
+		return append(b, shadeMinimize, shadeShutdown)
+	}
+	return append(b, shadeSwitch, shadeShutdown)
 }
 
 func (s *WindowsShade) label(b int) string {
 	switch b {
 	case shadeMinimize:
 		return "Uygulamayı küçült"
+	case shadeAsk:
+		return "Ek süre iste"
 	case shadeSwitch:
 		return "Hesap değiştir"
 	}
@@ -343,8 +358,6 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 	procFillRect.Call(hdc, uintptr(unsafe.Pointer(&full)), brush)
 	procDeleteObject.Call(brush)
 	procSetBkMode.Call(hdc, bkTransparent)
-	button, _, _ := procCreateSolidBrush.Call(shadeButton)
-	defer procDeleteObject.Call(button)
 	for _, m := range list {
 		scale := func(n int) int32 { return int32(n * m.dpi / 96) }
 		left, top := m.left-all.left, m.top-all.top
@@ -358,10 +371,8 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 			procSetTextColor.Call(hdc, color)
 			u, _ := windows.UTF16FromString(t)
 			p, r := uintptr(unsafe.Pointer(&u[0])), uintptr(unsafe.Pointer(&rc))
-			if flags&dtSingleLine == 0 {
-				procDrawTextW.Call(hdc, p, uintptr(len(u)-1), r, flags|dtCalcRect)
-				rc.left, rc.right = x, x+w // ölçüm daraltır; ortalama bütün genişliğe göredir
-			}
+			procDrawTextW.Call(hdc, p, uintptr(len(u)-1), r, flags|dtCalcRect)
+			rc.left, rc.right = x, x+w // ölçüm daraltır; ortalama bütün genişliğe göredir
 			procDrawTextW.Call(hdc, p, uintptr(len(u)-1), r, flags)
 			procSelectObject.Call(hdc, old)
 			procDeleteObject.Call(font)
@@ -377,19 +388,33 @@ func (s *WindowsShade) draw(hdc uintptr, v ShadeView, list []monitorArea) (hits 
 			if i == s.focus {
 				color = shadeFocus
 			}
-			pen, _, _ := procCreatePen.Call(0, uintptr(scale(2)), color)
-			oldPen, _, _ := procSelectObject.Call(hdc, pen)
-			oldBrush, _, _ := procSelectObject.Call(hdc, button)
-			procRoundRect.Call(hdc, uintptr(r.left), uintptr(r.top), uintptr(r.right), uintptr(r.bottom), uintptr(scale(16)), uintptr(scale(16)))
-			procSelectObject.Call(hdc, oldBrush)
-			procSelectObject.Call(hdc, oldPen)
-			procDeleteObject.Call(pen)
-			text(s.label(b), 17, 600, shadeText, dtCenter|dtVCenter|dtSingleLine|dtNoPrefix, r)
+			drawButton(hdc, r, s.label(b), int(scale(17)), int(scale(16)), int(scale(2)), color)
 			hits = append(hits, shadeHit{r, b})
 			y = r.bottom + scale(12)
 		}
 	}
 	return hits
+}
+
+// drawButton yuvarlak köşeli düğmeyi ve yazısını çizer.
+func drawButton(hdc uintptr, r rect, label string, size, corner, line int, edge uintptr) {
+	brush, _, _ := procCreateSolidBrush.Call(shadeButton)
+	pen, _, _ := procCreatePen.Call(0, uintptr(line), edge)
+	oldPen, _, _ := procSelectObject.Call(hdc, pen)
+	oldBrush, _, _ := procSelectObject.Call(hdc, brush)
+	procRoundRect.Call(hdc, uintptr(r.left), uintptr(r.top), uintptr(r.right), uintptr(r.bottom), uintptr(corner), uintptr(corner))
+	font := noticeFont(size, 600)
+	oldFont, _, _ := procSelectObject.Call(hdc, font)
+	procSetTextColor.Call(hdc, shadeText)
+	procSetBkMode.Call(hdc, bkTransparent)
+	t, _ := windows.UTF16FromString(label)
+	procDrawTextW.Call(hdc, uintptr(unsafe.Pointer(&t[0])), uintptr(len(t)-1), uintptr(unsafe.Pointer(&r)), dtCenter|dtVCenter|dtSingleLine|dtNoPrefix)
+	procSelectObject.Call(hdc, oldFont)
+	procSelectObject.Call(hdc, oldBrush)
+	procSelectObject.Call(hdc, oldPen)
+	for _, o := range []uintptr{font, brush, pen} {
+		procDeleteObject.Call(o)
+	}
 }
 
 func (s *WindowsShade) press(hwnd uintptr, b int) {
@@ -398,6 +423,11 @@ func (s *WindowsShade) press(hwnd uintptr, b int) {
 		if fg := foreground(); fg != 0 && fg != hwnd {
 			procShowWindowAsync.Call(fg, swMinimize)
 		}
+	case shadeAsk:
+		s.mu.Lock()
+		s.want, s.view.Ask = true, "pending"
+		s.mu.Unlock()
+		s.focus = -1
 	case shadeSwitch:
 		// Oturum açma ekranı gelir; programlar açık kalır.
 		if r, _, err := procWTSDisconnectSession.Call(0, uintptr(0xFFFFFFFF), 0); r == 0 {

@@ -4,8 +4,8 @@
 
 ## Kalınan yer
 
-- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.2.0 (`release/5`)
-- **Sıradaki:** 5.3.0, dal `feature/5.3-extra-time-requests` (`release/5`'ten)
+- **Biten:** 3.0.0 – 3.6.0 (`release/3`), 4.0.0 – 4.2.0 (`release/4`), 5.0.0 – 5.3.0 (`release/5`)
+- **Sıradaki:** 5.4.0, dal `feature/5.4-time-windows-and-exceptions` (`release/5`'ten)
 
 ## Çalışma kuralları
 
@@ -35,7 +35,7 @@
 | 5.0 | Kullanım sayacı, günlük sınır | `feature/5.0-daily-usage-limit` | 80 | 0068 | 👀 |
 | 5.1 | Uygulamaya özel sınır | `feature/5.1-app-usage-limits` | 81 | 0068 | 👀 |
 | 5.2 | Karartma ve uyku | `feature/5.2-dim-and-sleep-actions` | 82 | 0069 | 👀 |
-| 5.3 | Ek süre | `feature/5.3-extra-time-requests` | 83 | 0068 | ⬜ |
+| 5.3 | Ek süre | `feature/5.3-extra-time-requests` | 83 | 0068 | 👀 |
 | 5.4 | Zaman dilimleri, istisnalar | `feature/5.4-time-windows-and-exceptions` | 84 | 0068 | ⬜ |
 
 ## 3.0.0 — Yönetici Modu
@@ -331,3 +331,23 @@ Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, `rc_ui`
 - [ ] Uyku, uyandırınca 60 saniye sonra yeniden uyuma; uykusu kapalı bilgisayarda kilit
 - [ ] `rc-session`'ı sürekli kapatırken uygulama süresinin doğru sayılması
 - [ ] Telefondan **Bugün uygulama** deyince karartmanın kalkması
+
+## 5.3.0 — Ek süre
+
+- [x] **1.** İstek ve yanıt; süre bir kez, yalnız o gün ve o kural için eklenir
+- [x] **2.** Uyarı penceresinde, karartma ekranında, tepsi menüsünde **Ek süre iste**
+- [x] **3.** Telefona `/alerts` ile bildirim, bölümü açan bildirim, açma önerisi
+- [x] **4.** Yanıtlama ve kalan sürede "ek süre" yazısı; yanıtın bilgisayarda gösterilmesi, günlük kaydı
+- [x] **5.** Protokol, ADR, kılavuz, sürüm, test
+
+### Sonuç
+Testler: Go tamamı, `rc_core` 238 (1 atlandı), birlikte çalışma 20, `rc_ui` 814, masaüstü 29, mobil 37, Kotlin 356, tepsi testi (kopyada) geçti. Masaüstü programı 5.x sonunda kurulum dosyasıyla derlenecek.
+
+### Elle denenecekler
+- [ ] Telefon kapalıyken istek; açılınca bildirim
+- [ ] İki yöneticinin aynı isteğe yanıtı
+- [ ] Art arda istek
+- [ ] Gece yarısına yakın istek ve onay
+- [ ] Uyarı penceresindeki, tepsi menüsündeki ve karartma ekranındaki düğme
+- [ ] Bildirime dokununca **Dijital denge** bölümünün açılması
+- [ ] Ekran kilitliyken gelen yanıtın kilit açılınca görünmesi

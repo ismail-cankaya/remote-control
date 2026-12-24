@@ -18,8 +18,8 @@ type fakeShade struct {
 	nofree bool
 }
 
-func (f *fakeShade) Show(v ShadeView) error { f.view = &v; return f.err }
-func (f *fakeShade) Hide()                  { f.view = nil }
+func (f *fakeShade) Show(v ShadeView) (bool, error) { f.view = &v; return true, f.err }
+func (f *fakeShade) Hide()                          { f.view = nil }
 func (f *fakeShade) Front() (FrontApp, bool) {
 	return FrontApp{Keys: []string{"exe:a.exe"}, Name: "A"}, !f.nofree
 }
@@ -28,10 +28,10 @@ func TestShadeHandler(t *testing.T) {
 	f := &fakeShade{}
 	h := ShadeHandler(f, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	call := func(m, p string) (any, *protocol.Error) { return h(context.Background(), m, json.RawMessage(p)) }
-	if _, err := call("shade.show", `{"app":"Oyun","minutes":90}`); err != nil || f.view.App != "Oyun" {
+	if r, err := call("shade.show", `{"app":"Oyun","minutes":90,"ask":"pending"}`); err != nil || f.view.App != "Oyun" || r.(map[string]any)["asked"] != true {
 		t.Fatal(err)
 	}
-	if s := f.view.title() + f.view.body(); !strings.Contains(s, "“Oyun” için bugünkü süre doldu") || !strings.Contains(s, "1 saat 30 dakika. Yeni süre gece yarısı") {
+	if s := f.view.title() + f.view.body(); !strings.Contains(s, "“Oyun” için bugünkü süre doldu") || !strings.Contains(s, "1 saat 30 dakika. Yeni süre gece yarısı") || !strings.Contains(s, "yanıt bekleniyor") {
 		t.Errorf("yazı %q", s)
 	}
 	if s := (ShadeView{Minutes: 60}).body(); !strings.Contains(s, "Günlük sınır: 1 saat.") {

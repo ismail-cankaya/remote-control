@@ -52,14 +52,15 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
     _backup = container.listen(autoBackupSyncProvider, (_, _) {});
     _alerts = container.listen(pcAlertsSyncProvider, (_, _) {});
     _shortcuts = container.listen(homeShortcutsSyncProvider, (_, _) {});
-    container.read(pcAlertsProvider)?.listen((id) async {
+    void Function(String) open(DeviceSection section) => (id) async {
       final agents = await container.read(pairedAgentsProvider.future);
       if (!mounted || agents.every((a) => a.deviceId != id)) return;
       Navigator.of(context).popUntil((r) => r.isFirst);
-      container
-          .read(navProvider.notifier)
-          .openDevice(id, section: DeviceSection.messages);
-    });
+      container.read(navProvider.notifier).openDevice(id, section: section);
+    };
+    container
+        .read(pcAlertsProvider)
+        ?.listen(open(DeviceSection.messages), open(DeviceSection.balance));
     container.read(homeShortcutsProvider)?.listen((open) {
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);

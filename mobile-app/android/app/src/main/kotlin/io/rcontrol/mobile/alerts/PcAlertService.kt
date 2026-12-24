@@ -104,6 +104,10 @@ class PcAlertService : Service() {
             "clock" -> getString(
                 if (a.forward) R.string.alert_clock_forward else R.string.alert_clock_back,
             ) to "clock"
+            "ask" -> (
+                if (a.name.isEmpty()) getString(R.string.alert_ask, a.account)
+                else getString(R.string.alert_ask_app, a.account, a.name)
+            ) to "ask${a.request}"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)
@@ -117,7 +121,7 @@ class PcAlertService : Service() {
                 .setSmallIcon(R.drawable.ic_stat_agent)
                 .setContentTitle(title)
                 .setContentText(sub.name)
-                .setContentIntent(openApp(this))
+                .setContentIntent(if (a.kind == "ask") openBalance(this, sub.deviceId) else openApp(this))
                 .setAutoCancel(true)
                 .build(),
         )
@@ -167,6 +171,8 @@ class PcAlertService : Service() {
     companion object {
         /** Konuşmayı açan Intent eylemi; veri: `rc-chat:<deviceId>`. */
         const val OPEN_CHAT = "io.rcontrol.mobile.OPEN_CHAT"
+        /** Dijital denge bölümünü açan Intent eylemi; veri: `rc-balance:<deviceId>`. */
+        const val OPEN_BALANCE = "io.rcontrol.mobile.OPEN_BALANCE"
         private const val CHANNEL_MESSAGES = "pc_messages"
         private const val CHANNEL_ALERTS = "pc_alerts"
         private const val CHANNEL_SERVICE = "pc_alert_service"
@@ -206,6 +212,12 @@ class PcAlertService : Service() {
             ctx, 0,
             // Veri, bilgisayarların Intent'lerini birbirinden ayırır.
             Intent(ctx, MainActivity::class.java).setAction(OPEN_CHAT).setData(Uri.fromParts("rc-chat", deviceId, null)),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        private fun openBalance(ctx: Context, deviceId: String) = PendingIntent.getActivity(
+            ctx, 0,
+            Intent(ctx, MainActivity::class.java).setAction(OPEN_BALANCE).setData(Uri.fromParts("rc-balance", deviceId, null)),
             PendingIntent.FLAG_IMMUTABLE,
         )
 

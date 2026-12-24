@@ -25,6 +25,9 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
     /** Mesaj bildiriminden istenen ve Flutter'ın henüz almadığı konuşma. */
     private var chat: String? = null
 
+    /** Ek süre bildiriminden istenen bilgisayar. */
+    private var balance: String? = null
+
     fun register(messenger: BinaryMessenger) {
         methods = MethodChannel(messenger, "rc/pcAlerts").also { it.setMethodCallHandler(this) }
     }
@@ -35,13 +38,19 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
         work.shutdown()
     }
 
-    /** Etkinlik bu Intent ile açıldı; mesaj bildiriminden değilse bir şey yapmaz. */
+    /** Etkinlik bu Intent ile açıldı; mesaj ya da ek süre bildiriminden değilse bir şey yapmaz. */
     fun opened(intent: Intent) {
-        if (intent.action != PcAlertService.OPEN_CHAT) return
+        if (intent.action != PcAlertService.OPEN_CHAT && intent.action != PcAlertService.OPEN_BALANCE) return
         // "Son uygulamalar"dan dönüş eski Intent'i yineler.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        chat = intent.data?.schemeSpecificPart ?: return
-        methods?.invokeMethod("chat", null)
+        val id = intent.data?.schemeSpecificPart ?: return
+        if (intent.action == PcAlertService.OPEN_CHAT) {
+            chat = id
+            methods?.invokeMethod("chat", null)
+        } else {
+            balance = id
+            methods?.invokeMethod("balance", null)
+        }
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -73,6 +82,10 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
             "takeChat" -> {
                 result.success(chat)
                 chat = null
+            }
+            "takeBalance" -> {
+                result.success(balance)
+                balance = null
             }
             "ask" -> if (notificationsAllowed()) {
                 result.success(true)

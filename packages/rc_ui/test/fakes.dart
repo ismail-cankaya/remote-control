@@ -323,7 +323,15 @@ class FakeTray implements DesktopTray {
   Future<void> setActive(bool on) async => active.add(on);
   final status = <String?>[];
   @override
-  Future<void> setStatus(String? text) async => status.add(text);
+  Future<void> setStatus(String? text, {bool canAsk = false}) async {
+    status.add(text);
+    this.canAsk = canAsk;
+  }
+
+  var canAsk = false;
+  final asks_ = StreamController<void>.broadcast();
+  @override
+  Stream<void> get askRequests => asks_.stream;
   @override
   Future<void> notify({
     required String title,
@@ -1073,6 +1081,56 @@ class FakeBalance implements BalanceApi {
           ],
         );
       });
+
+  /// Ek süre isteği; [minutes] null: istenir, 0: reddedilir.
+  void request(String sid, int id, int? minutes) => set(
+    sid,
+    rules: [
+      for (final r in _of(sid).rules)
+        r.id != id
+            ? r
+            : BalanceRule(
+                id: r.id,
+                minutes: r.minutes,
+                action: r.action,
+                over: r.over && (minutes ?? 0) == 0,
+                remaining: r.remaining + Duration(minutes: minutes ?? 0),
+                extra: Duration(minutes: minutes ?? 0),
+                app: r.app,
+                request: BalanceRequest(
+                  id: 9,
+                  state: switch (minutes) {
+                    null => BalanceRequestState.pending,
+                    0 => BalanceRequestState.denied,
+                    _ => BalanceRequestState.granted,
+                  },
+                ),
+              ),
+    ],
+  );
+
+  /// Dolu ise [ask] bu hatayı verir.
+  Object? askError;
+
+  @override
+  Future<List<BalanceAccount>> ask(int id) async {
+    // Yönetici Modu istemez.
+    if (askError case final e?) throw e;
+    calls.add('ask:$id');
+    request(accounts.firstWhere((a) => a.current).sid, id, null);
+    return accounts;
+  }
+
+  @override
+  Future<List<BalanceAccount>> answer(
+    String sid,
+    int id, {
+    required int request,
+    required int minutes,
+  }) => _do(
+    'answer:$sid:$id:$request:$minutes',
+    () => this.request(sid, id, minutes),
+  );
   @override
   Future<List<BalanceAccount>> align(String sid) =>
       _do('align:$sid', () => set(sid));

@@ -14,7 +14,7 @@ func TestDim(t *testing.T) {
 		t.Fatal("süre dolmadan karardı")
 	}
 	r.run(20 * time.Second)
-	if r.shade == nil || *r.shade != (Shade{Minutes: 5}) || r.locks != 0 {
+	if r.shade == nil || r.shade.Minutes != 5 || r.shade.App != "" || r.locks != 0 {
 		t.Fatalf("karartma %v, kilit %d", r.shade, r.locks)
 	}
 	used := r.of(kid).Used

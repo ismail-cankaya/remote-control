@@ -17,6 +17,7 @@ class Tray {
     std::function<void(const std::string& tag)> clicked;  // uyarıya tıklandı
     std::function<void(const std::string& client)> chat;  // ikinci açılış --chat ile geldi
     std::function<void(const std::string& ticket)> call;  // ikinci açılış --call ile geldi
+    std::function<void()> ask;  // menüden ek süre istendi
   };
 
   Tray() = default;
@@ -33,6 +34,8 @@ class Tray {
 
   // İpucunda ve menünün başında görünen satır (kalan süre); boş: yok.
   void SetStatus(const std::wstring& text);
+  // Menüde satırın altında "Ek süre iste" görünsün mü.
+  void SetCanAsk(bool on) { can_ask_ = on; }
   // Simgenin ipucu.
   std::wstring Tip() const;
 
@@ -63,6 +66,7 @@ class Tray {
   bool added_ = false;
   std::string tag_;  // son uyarının
   std::wstring status_;
+  bool can_ask_ = false;
 };
 
 // Açılışta bir kez çağrılır. true: tek uygulama bu; false: başka biri çalışıyordu, ona iletildi

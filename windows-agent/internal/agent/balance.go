@@ -33,11 +33,12 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 				Idle  int          `json:"idleSeconds"`
 				Sound bool         `json:"sound"`
 				App   *balance.App `json:"app"`
+				Ask   int64        `json:"ask"`
 			}
 			if err != nil || json.Unmarshal(raw, &r) != nil {
 				return balance.Activity{}, false
 			}
-			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound, App: r.App}, true
+			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound, App: r.App, Ask: r.Ask}, true
 		},
 		Resolve: func(ctx context.Context, id string) (a balance.App, err error) {
 			h := hs.Helper()
@@ -51,7 +52,7 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 			return a, err
 		},
 		Notify: func(ctx context.Context, session uint32, n balance.Notice) error {
-			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App,
+			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App, "ask": n.Ask,
 				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})
 			return err
 		},
@@ -65,12 +66,18 @@ func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, sleep func() erro
 			}
 			return r.App, true
 		},
-		Shade: func(ctx context.Context, session uint32, v *balance.Shade) error {
+		Shade: func(ctx context.Context, session uint32, v *balance.Shade) (bool, error) {
 			if v == nil {
-				return sm.Hide(ctx, session)
+				return false, sm.Hide(ctx, session)
 			}
-			_, err := sm.Call(ctx, session, "shade.show", v)
-			return err
+			raw, err := sm.Call(ctx, session, "shade.show", v)
+			var r struct {
+				Asked bool `json:"asked"`
+			}
+			if err == nil {
+				err = json.Unmarshal(raw, &r)
+			}
+			return r.Asked, err
 		},
 		Sleep: sleep,
 		Lock: func(ctx context.Context, session uint32) error {
