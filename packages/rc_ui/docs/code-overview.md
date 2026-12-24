@@ -286,3 +286,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.6.5 | `balance/child_page.dart` (`ChildPage`): kalan süre, kurallar, Ne görülüyor? |
 | 2026-12-24 | 5.6.6 | `balance/protection.dart` (`ProtectionPage`) |
 | 2026-12-24 | 5.6.7 | `balance/quick.dart`, `state/quick_approver.dart` |
+| 2026-12-24 | 5.6.8 | `balance/app_rules.dart` (`AppRulesPage`), `balance/app_picker.dart` |

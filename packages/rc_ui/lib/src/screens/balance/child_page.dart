@@ -104,6 +104,18 @@ class _ChildPageState extends ConsumerState<ChildPage> {
                 ),
               for (final r in a.appRules)
                 SettingRow(title: r.app!.name, subtitle: _limitText(l10n, r)),
+              if (a.gate case final g? when g.allowOnly)
+                SettingRow(
+                  title: l10n.childGateAllow,
+                  subtitle: g.allowed.isEmpty
+                      ? l10n.childGateNone
+                      : [for (final x in g.allowed) x.name].join(', '),
+                ),
+              if (a.gate case final g? when g.blocked.isNotEmpty)
+                SettingRow(
+                  title: l10n.childGateBlock,
+                  subtitle: [for (final x in g.blocked) x.name].join(', '),
+                ),
               for (final x in a.exempt)
                 SettingRow(title: x.name, subtitle: l10n.balanceNotCounted),
               for (final r in asks)

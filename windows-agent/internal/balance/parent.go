@@ -179,7 +179,7 @@ func (e *Engine) CanAdmin(sid string) bool {
 
 func (e *Engine) canAdmin(sid string) bool {
 	a := e.accounts[sid]
-	return a == nil || len(a.rules) == 0 && a.profile == "" || a.shared
+	return a == nil || !a.limited() && a.profile == "" || a.shared
 }
 
 // Shared: hesap ortak kullanılıyor.
@@ -267,7 +267,7 @@ func (e *Engine) share(sid string, on bool, opener string, list []Account) error
 	if a.kid {
 		return ErrUnknown
 	}
-	if !on && (len(a.rules) > 0 || a.profile != "") && !e.otherAdmin(sid, list) {
+	if !on && (a.limited() || a.profile != "") && !e.otherAdmin(sid, list) {
 		return ErrNoOtherAdmin
 	}
 	if on {
@@ -626,6 +626,10 @@ func (e *Engine) choose(session uint32, choice string) (ok bool, err error) {
 					return err
 				}
 				delete(l.rules, r.ID)
+			}
+			if l.blocked != nil {
+				e.letIn(a, l.blocked, d)
+				x.App = l.blocked.Name
 			}
 			if whole {
 				x.App = ""

@@ -48,6 +48,8 @@ var (
 type App struct {
 	Keys []string `json:"keys"`
 	Name string   `json:"name"`
+	// System: Windows'un ya da bu programın kendi dosyası; yalnız öndeki uygulamada dolar.
+	System bool `json:"system,omitempty"`
 }
 
 func (a App) valid() bool {

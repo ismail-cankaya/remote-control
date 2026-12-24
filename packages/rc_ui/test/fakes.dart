@@ -1038,6 +1038,35 @@ class FakeBalance implements BalanceApi {
     return _list;
   }
 
+  @override
+  Future<BalanceList> gate(String sid, bool allowOnly) => _do(
+    'gate:$sid:$allowOnly',
+    () => set(
+      sid,
+      gate: BalanceGate(allowOnly: allowOnly, apps: _gated(sid)),
+    ),
+  );
+  List<({BalanceApp app, BalanceAppRule rule})> _gated(String sid) => [
+    ...accounts.firstWhere((a) => a.sid == sid).gate!.apps,
+  ];
+  @override
+  Future<BalanceList> gateApp(String sid, String app, BalanceAppRule? rule) =>
+      _do(
+        'gateApp:$sid:$app:${rule?.name}',
+        () => set(
+          sid,
+          gate: BalanceGate(
+            allowOnly: accounts.firstWhere((a) => a.sid == sid).gate!.allowOnly,
+            apps: [
+              for (final x in _gated(sid))
+                if (x.app.id != app) x,
+              if (rule != null)
+                (app: BalanceApp(id: app, name: 'Ad $app'), rule: rule),
+            ],
+          ),
+        ),
+      );
+
   BalanceList get _list => BalanceList(
     accounts,
     parent: parent,
@@ -1063,6 +1092,7 @@ class FakeBalance implements BalanceApi {
     BalanceNow? now,
     BalanceChild? child,
     String? profile,
+    BalanceGate? gate,
     bool? paused,
     bool? current,
   }) {
@@ -1090,6 +1120,7 @@ class FakeBalance implements BalanceApi {
                 profile: profile ?? a.profile,
                 private: a.private,
                 paused: paused ?? a.paused,
+                gate: gate ?? a.gate,
                 limited: a.private && a.limited,
               ),
     ];

@@ -143,12 +143,14 @@ func (s *WindowsShade) Front() (FrontApp, bool) {
 	if !ok {
 		return FrontApp{}, false
 	}
-	return frontApp(f, func(string, string) ([]string, string) { return nil, "" }, func(exe string) winlist.FileInfo {
+	a, ok := frontApp(f, func(string, string) ([]string, string) { return nil, "" }, func(exe string) winlist.FileInfo {
 		if len(exe) < 2 || exe[1] != ':' {
 			return winlist.FileInfo{}
 		}
 		return s.info(exe)
 	})
+	a.System = ownFile(f.Exe)
+	return a, ok
 }
 
 const shadeClassName = "RemoteControlShade"
@@ -392,7 +394,7 @@ func (s *WindowsShade) buttons(v ShadeView, p padView) (b []int) {
 	if v.Password != "" {
 		b = append(b, shadeField, shadeOpen)
 	}
-	if v.Ask != "pending" && !v.Paused {
+	if v.Ask != "pending" && !v.Paused && !v.Blocked {
 		b = append(b, shadeAsk)
 	}
 	if v.App != "" {

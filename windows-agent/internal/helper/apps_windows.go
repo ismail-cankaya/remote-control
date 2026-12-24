@@ -6,9 +6,13 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
+
+	"golang.org/x/sys/windows"
 
 	"remotecontrol/windows-agent/internal/apps"
 	"remotecontrol/windows-agent/internal/shellcom"
@@ -155,7 +159,9 @@ func (w *WindowsApps) Front() (FrontApp, bool) {
 	if !ok {
 		return FrontApp{}, false
 	}
-	return frontApp(f, w.catalog.Match, w.fileInfo)
+	a, ok := frontApp(f, w.catalog.Match, w.fileInfo)
+	a.System = ownFile(f.Exe)
+	return a, ok
 }
 
 // Resolve listedeki kimliği süre sınırı kimliğine çevirir.
@@ -173,3 +179,16 @@ func (w *WindowsApps) Resolve(id string) (FrontApp, error) {
 
 func (w *WindowsApps) ActivateWindow(id string) error { return w.windows.Activate(id) }
 func (w *WindowsApps) CloseWindow(id string) error    { return w.windows.Close(id) }
+
+// ownFile: dosya Windows'un ya da bu programın kendisinin.
+func ownFile(exe string) bool {
+	win, err := windows.GetSystemWindowsDirectory()
+	if err != nil {
+		return false
+	}
+	self, err := os.Executable()
+	if err != nil {
+		return false
+	}
+	return systemFile(exe, win, filepath.Dir(self))
+}

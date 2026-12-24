@@ -109,7 +109,9 @@ type Shade struct {
 	Account  string `json:"account"`
 	// Paused: kural değil, telefondan ara verildi.
 	Paused bool `json:"paused"`
-	rule   int64
+	// Blocked: süre dolmadı, App bu hesapta kapalı.
+	Blocked bool `json:"blocked"`
+	rule    int64
 }
 
 // Olaylar (günlük ve yönetici bildirimi).
@@ -207,6 +209,7 @@ type live struct {
 	exempt    *App // öndeki uygulama sınıra sayılmıyor
 
 	due        []int64       // karartan kurallar
+	blocked    *App          // karartan kapalı uygulama
 	pad        bool          // parola kutusu dinleniyor
 	opener     string        // kutuda yazan Windows hesabı
 	openUntil  time.Duration // Awake; parola doğru, seçim bu ana dek yapılabilir
@@ -397,7 +400,7 @@ func (e *Engine) tick(ctx context.Context) {
 func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 	e.mu.Lock()
 	a := e.who(s.SID)
-	need := e.o.Front != nil && a != nil && slices.ContainsFunc(a.rules, func(r Rule) bool { return !r.whole() })
+	need := e.o.Front != nil && a != nil && (a.gated() || slices.ContainsFunc(a.rules, func(r Rule) bool { return !r.whole() }))
 	e.mu.Unlock()
 	if !need {
 		return Activity{}, false
@@ -417,12 +420,14 @@ func (e *Engine) fallback(ctx context.Context, s Session) (Activity, bool) {
 			for _, k := range slices.Sorted(maps.Keys(e.apps)) {
 				if slices.ContainsFunc(app.Keys, func(x string) bool { return slices.Contains(e.apps[k].Keys, x) }) {
 					known := e.apps[k]
+					known.System = app.System
 					app = &known
 					break
 				}
 			}
 		} else {
 			known := e.apps[app.Keys[0]]
+			known.System = app.System
 			app = &known
 		}
 		e.mu.Unlock()
@@ -556,6 +561,11 @@ func (e *Engine) count(wall time.Time, awake, step time.Duration, woke bool, act
 					lock = true // uyku gelmedi
 				}
 			}
+		}
+		l.blocked = nil
+		if a.blocks(l.app, awake) && (dim == nil || dim.App != "") {
+			dim, l.due, l.blocked = &Shade{App: l.app.Name, Blocked: true}, nil, l.app
+			e.padFor(w, dim)
 		}
 		if a.paused {
 			dim, l.due = &Shade{Paused: true}, nil
@@ -840,7 +850,7 @@ func (e *Engine) AnyLimits() bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	for _, a := range e.accounts {
-		if len(a.rules) > 0 {
+		if a.limited() {
 			return true
 		}
 	}
@@ -852,7 +862,7 @@ func (e *Engine) Limited(sid string) bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	a := e.accounts[sid]
-	return a != nil && (len(a.rules) > 0 || a.profile != "")
+	return a != nil && (a.limited() || a.profile != "")
 }
 
 // RuleState, kural ve bugünkü sonucudur.
@@ -880,7 +890,10 @@ type AccountState struct {
 	Age     string // Kid: yaş aralığı
 	Profile string // Windows hesabının bağlı olduğu çocuk
 	Paused  bool   // telefondan ara verildi
-	Own     bool   // ekrandaki kişinin: süresi şu an buraya işler
+	Gate    string // GateOpen ya da GateAllow
+	Gated   []GatedApp
+	Limited bool // süre sınırı ya da kapalı uygulaması var
+	Own     bool // ekrandaki kişinin: süresi şu an buraya işler
 	Now     Now
 	Apps    []AppUse // bugün kullanılanlar, çoktan aza
 }
@@ -954,7 +967,7 @@ func (e *Engine) State() ([]AccountState, error) {
 		known[x.SID] = true
 	}
 	for sid, a := range e.accounts { // yerel olmayan hesap ya da sonradan kapatılan
-		if !known[sid] && (a.kid || current[sid] || len(a.rules) > 0) {
+		if !known[sid] && (a.kid || current[sid] || a.limited()) {
 			list = append(list, Account{SID: sid, Name: a.name})
 		}
 	}
@@ -1005,6 +1018,10 @@ func (e *Engine) State() ([]AccountState, error) {
 		if a.shared {
 			st.Child = a.child
 		}
+		if a.blocks(front, e.o.Awake()) && !(st.Now.Over && st.Now.App == "") {
+			st.Now = Now{Reason: NowBlocked, App: front.Name}
+		}
+		st.Gate, st.Gated, st.Limited = a.gate, slices.Clone(a.list), a.limited()
 		if parent || a.parentUses() {
 			st.Now = Now{Reason: NowParent}
 		} else if e.who(x.SID) != a && a.profile != "" {

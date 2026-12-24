@@ -198,6 +198,9 @@ enum BalanceReason {
 
   /// Telefondan ara verildi (5.6.7).
   paused,
+
+  /// Öndeki uygulama hesapta kapalı (5.6.8).
+  blocked,
   hours,
   limit,
 }
@@ -286,6 +289,43 @@ class BalanceApp {
 Duration _seconds(Object? v) =>
     v is int && v > 0 ? Duration(seconds: v) : Duration.zero;
 
+/// Uygulamanın listedeki yeri (5.6.8).
+enum BalanceAppRule { allow, block }
+
+/// Hesapta açılabilen uygulamalar (5.6.8, ADR-0077).
+class BalanceGate {
+  const BalanceGate({this.allowOnly = false, this.apps = const []});
+
+  /// Yalnız izin verilenler açılır; değilse yalnız engellenenler kapalıdır.
+  final bool allowOnly;
+  final List<({BalanceApp app, BalanceAppRule rule})> apps;
+
+  List<BalanceApp> _of(BalanceAppRule rule) => [
+    for (final x in apps)
+      if (x.rule == rule) x.app,
+  ];
+  List<BalanceApp> get allowed => _of(BalanceAppRule.allow);
+  List<BalanceApp> get blocked => _of(BalanceAppRule.block);
+
+  static BalanceGate? fromJson(Object? json) => json is! Map
+      ? null
+      : BalanceGate(
+          allowOnly: json['mode'] == 'allow',
+          apps: [
+            if (json['apps'] case final List<Object?> list)
+              for (final x in list)
+                if ((
+                      BalanceApp.fromJson(x),
+                      BalanceAppRule.values
+                          .where((r) => x is Map && r.name == x['rule'])
+                          .firstOrNull,
+                    )
+                    case (final app?, final rule?))
+                  (app: app, rule: rule),
+          ],
+        );
+}
+
 /// Ortak hesapta süre ne zaman işler (5.6.2, ADR-0071).
 enum BalanceChild {
   /// Kim kullanırsa kullansın.
@@ -321,6 +361,7 @@ class BalanceAccount {
     this.profile,
     this.private = false,
     this.paused = false,
+    this.gate,
     this._limited = false,
   });
   final String sid;
@@ -370,13 +411,21 @@ class BalanceAccount {
 
   /// Telefondan ara verildi: ekran kararık, süre işlemiyor (5.6.7).
   final bool paused;
+
+  /// null: 5.6.8 öncesi bilgisayar.
+  final BalanceGate? gate;
   final bool _limited;
 
   /// Yönetici Modu'nu Windows parolasıyla açabilen hesap.
   bool get canAdmin => admin && (!limited && !hasProfile || shared);
 
   Iterable<BalanceRule> get allRules => [?hours, ...rules];
-  bool get limited => _limited || rules.isNotEmpty || hours != null;
+  bool get limited =>
+      _limited ||
+      rules.isNotEmpty ||
+      hours != null ||
+      (gate?.allowOnly ?? false) ||
+      (gate?.blocked.isNotEmpty ?? false);
 
   /// Günün hangi saat diliminde döndüğü; yalnız sınırı olan hesapta.
   final String? zone;
@@ -420,6 +469,7 @@ class BalanceAccount {
       profile: a['profile'] is String ? a['profile'] as String : null,
       private: a['private'] == true,
       paused: a['paused'] == true,
+      gate: BalanceGate.fromJson(a['gate']),
       limited: a['limited'] == true,
     ),
     _ => null,
@@ -571,6 +621,12 @@ abstract interface class BalanceApi {
 
   /// Uygulamayı sınıra sayılmayanlara ekler ya da çıkarır.
   Future<BalanceList> exempt(String sid, String app, bool on);
+
+  /// Yalnız izin verilen uygulamalar açılsın ([allowOnly]) ya da engellenenler dışında hepsi.
+  Future<BalanceList> gate(String sid, bool allowOnly);
+
+  /// Uygulamayı izinlilere ya da engellilere koyar; null listeden çıkarır.
+  Future<BalanceList> gateApp(String sid, String app, BalanceAppRule? rule);
   Future<BalanceList> remove(String sid, int id);
 
   /// Kuralı bugünlük durdurur ya da yeniden başlatır.
@@ -700,6 +756,16 @@ class BalanceClient implements BalanceApi {
   @override
   Future<BalanceList> exempt(String sid, String app, bool on) =>
       _call('balance.exempt', {'sid': sid, 'app': app, 'exempt': on});
+  @override
+  Future<BalanceList> gate(String sid, bool allowOnly) =>
+      _call('balance.gate', {'sid': sid, 'mode': allowOnly ? 'allow' : 'open'});
+  @override
+  Future<BalanceList> gateApp(String sid, String app, BalanceAppRule? rule) =>
+      _call('balance.gateApp', {
+        'sid': sid,
+        'app': app,
+        'rule': rule?.name ?? '',
+      });
   @override
   Future<BalanceList> remove(String sid, int id) =>
       _call('balance.remove', {'sid': sid, 'id': id});
