@@ -96,10 +96,12 @@ class PcOverview extends ConsumerWidget {
               caps: c,
             ),
             DeviceSection.files => _FilesBox(deviceId: deviceId),
-            DeviceSection.notifications => RcBox(
+            DeviceSection.notifications || DeviceSection.messages => RcBox(
               icon: s.def.icon,
               title: s.def.label(RcLocalizations.of(context)),
-              subtitle: RcLocalizations.of(context).overviewNotifications,
+              subtitle: s.def.id == DeviceSection.messages
+                  ? RcLocalizations.of(context).overviewMessages
+                  : RcLocalizations.of(context).overviewNotifications,
               onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
             ),
             DeviceSection.audio => AudioSection(deviceId: deviceId, caps: c),

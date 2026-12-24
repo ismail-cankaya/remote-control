@@ -35,6 +35,7 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'fs.rename' => l10n.auditRename,
   'fs.delete' => l10n.auditDelete,
   'screen.start' => l10n.auditScreen,
+  'message.send' => l10n.auditMessage,
   'gamepad.start' => l10n.auditPad,
   'clipboard.image' => l10n.auditClipRead,
   'clipboard.setImage' => l10n.auditClipWrite,

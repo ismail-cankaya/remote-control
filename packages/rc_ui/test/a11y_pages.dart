@@ -28,6 +28,16 @@ const samplePins = {
   'pc': ['Google Chrome', 'Dota 2'],
 };
 
+/// Okunmuş, yeni gelen ve uzun mesaj.
+FakeMessages _sampleChat() {
+  final s = FakeChatStore();
+  s
+    ..add('client-1', 'Merhaba, yazıcı çalışmıyor.', fromPc: true)
+    ..add('client-1', 'Şimdi bakıyorum. ' * 12, fromPc: false)
+    ..add('client-1', 'Teşekkürler', fromPc: true);
+  return FakeMessages(s, 'client-1');
+}
+
 /// Üç eşleşmiş cihaz: açık PC (`pc`), ağda olmayan PC (`salon`), telefon (`tel`).
 Future<NavNotifier> pumpShell(
   WidgetTester t, {
@@ -67,6 +77,7 @@ Future<NavNotifier> pumpShell(
                 ),
             ],
           )
+          ..messages = _sampleChat()
           ..openWindows = const [
             WindowInfo(
               id: 'w1',

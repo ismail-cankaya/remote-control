@@ -6,6 +6,7 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/nav_state.dart';
 import '../../screen/screen_top_bar.dart';
 import '../../state/app_prefs.dart';
+import '../../state/chat.dart';
 import '../../state/files_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
@@ -280,5 +281,7 @@ void _forgetPrefs(AppPrefsNotifier prefs, PairedAgent agent) =>
         callDevices: {...p.callDevices}..remove(agent.deviceId),
         callsOff: {...p.callsOff}..remove(agent.deviceId),
         auditMarks: {...p.auditMarks}..remove(agent.deviceId),
+        outbox: {...p.outbox}
+          ..remove((device: agent.deviceId, client: null).outboxKey),
       ),
     );

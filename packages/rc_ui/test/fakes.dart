@@ -463,6 +463,98 @@ class FakeElevation implements ElevationApi {
   Stream<ElevationStatus> get changes => ctl.stream;
 }
 
+/// Bilgisayardaki mesaj deposunun sahtesi; iki uç aynı konuşmayı görür.
+class FakeChatStore {
+  final byClient = <String, List<ChatMessage>>{};
+  final events = StreamController<(String, ChatEvent)>.broadcast();
+  var _id = 0;
+
+  /// Sayfa boyu.
+  int page = 50;
+
+  List<ChatMessage> of(String client) => byClient[client] ??= [];
+
+  ChatMessage add(
+    String client,
+    String text, {
+    required bool fromPc,
+    String? key,
+    bool notify = true,
+  }) {
+    final list = of(client);
+    final k = key ?? 'anahtar-${_id + 1}';
+    final old = list.where((m) => m.key == k && m.fromPc == fromPc).firstOrNull;
+    if (old != null) return old;
+    final m = ChatMessage(
+      id: ++_id,
+      key: k,
+      fromPc: fromPc,
+      text: text,
+      at: DateTime.utc(2026, 12, 24, 10, _id % 60),
+    );
+    list.add(m);
+    if (notify) events.add((client, ChatReceived(m)));
+    return m;
+  }
+}
+
+class FakeMessages implements MessageApi {
+  FakeMessages(this.store, this.client, {this.isPc = false});
+  final FakeChatStore store;
+  final String client;
+  @override
+  final bool isPc;
+  final calls = <String>[];
+
+  /// Verilirse `list` bu hatayı fırlatır.
+  Object? listError;
+
+  /// `send`'in sıradaki hataları; [lostReply] ise mesaj yine de kaydedilir.
+  final sendErrors = <Object>[];
+  bool lostReply = false;
+
+  int get _unread =>
+      store.of(client).where((m) => m.fromPc != isPc && !m.read).length;
+
+  @override
+  Stream<ChatEvent> get events =>
+      store.events.stream.where((e) => e.$1 == client).map((e) => e.$2);
+
+  @override
+  Future<ChatMessage> send(String key, String text) async {
+    calls.add('send:$text');
+    if (sendErrors.isNotEmpty) {
+      final e = sendErrors.removeAt(0);
+      if (lostReply) store.add(client, text, fromPc: isPc, key: key);
+      throw e;
+    }
+    return store.add(client, text, fromPc: isPc, key: key);
+  }
+
+  @override
+  Future<ChatPage> list({int? before}) async {
+    calls.add('list:${before ?? ''}');
+    if (listError case final e?) throw e;
+    final all = [
+      for (final m in store.of(client))
+        if (before == null || m.id < before) m,
+    ];
+    final from = all.length > store.page ? all.length - store.page : 0;
+    return ChatPage(all.sublist(from), more: from > 0, unread: _unread);
+  }
+
+  @override
+  Future<int> read(int upTo) async {
+    calls.add('read:$upTo');
+    final list = store.of(client);
+    for (final (i, m) in list.indexed) {
+      if (m.id <= upTo && m.fromPc != isPc) list[i] = m.asRead();
+    }
+    store.events.add((client, ChatRead(byPc: isPc, upTo: upTo)));
+    return _unread;
+  }
+}
+
 /// [elevation] kapalıyken `admin_required` dönen günlük.
 class FakeAudit implements AuditApi {
   FakeAudit(this.elevation);
@@ -600,6 +692,8 @@ class FakeAgentSession implements AgentSession {
   late final FakeAudit audit = FakeAudit(elevation);
   @override
   late final FakeDeviceAdmin admin = FakeDeviceAdmin(elevation);
+  @override
+  FakeMessages messages = FakeMessages(FakeChatStore(), 'client-1');
 
   FakeAgentSession({
     Capabilities? capabilities,

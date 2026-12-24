@@ -3787,6 +3787,96 @@ abstract class RcLocalizations {
   /// **'Uygulamaları gizle'**
   String get screenAppsHide;
 
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar başındaki kişiyle yazışma'**
+  String get overviewMessages;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlar'**
+  String get sectionMessages;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha eski mesajlar'**
+  String get messagesOlder;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz mesaj yok'**
+  String get messagesEmpty;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj yazın'**
+  String get messagesHint;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönder'**
+  String get messagesSend;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilmeyi bekliyor'**
+  String get messagesWaiting;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderilemedi'**
+  String get messagesFailed;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderildi'**
+  String get messagesSent;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Okundu'**
+  String get messagesRead;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı sil'**
+  String get messagesDiscard;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihazlarla yazışma'**
+  String get messagesPcHint;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmiş cihaz yok'**
+  String get messagesNoDevice;
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} okunmamış'**
+  String messagesUnread(int n);
+
+  /// Mesajlaşma
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj gönderildi'**
+  String get auditMessage;
+
   /// Uygulamalar
   ///
   /// In tr, this message translates to:

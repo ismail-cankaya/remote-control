@@ -19,6 +19,7 @@ import '../../widgets/status_dot.dart';
 import '../../widgets/settings_group.dart';
 import '../audit/audit_page.dart';
 import '../error_text.dart';
+import '../messages/chat_view.dart';
 import '../panel/android_controls_section.dart';
 import '../panel/audio_section.dart';
 import '../panel/files_tab.dart';
@@ -224,6 +225,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       DeviceSection.shortcuts => ShortcutsPage(deviceId: _id, caps: caps),
       DeviceSection.presentation => PresentationPage(deviceId: _id, caps: caps),
       DeviceSection.files => FilesTab(agent: agent, caps: caps),
+      DeviceSection.messages => ChatView(chat: (device: _id, client: null)),
       DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
       DeviceSection.gamepad when caps.bluetooth => SectionBody(
         children: [

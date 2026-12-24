@@ -5,6 +5,7 @@ import 'audit.dart';
 import 'automation_models.dart';
 import 'channel.dart';
 import 'elevation.dart';
+import 'message.dart';
 import 'errors.dart';
 import 'screen_models.dart';
 
@@ -82,6 +83,12 @@ class AdminClient {
 
   /// Denetim günlüğü; Yönetici Modu ister.
   late final AuditClient audit = AuditClient(_ch.request);
+
+  /// Kumandalarla konuşmalar (ADR-0066); Yönetici Modu istemez.
+  Future<List<ChatConversation>> conversations() =>
+      MessageClient.conversations(_ch.request);
+  MessageClient chat(String clientId) =>
+      MessageClient(_ch.request, _ch.events, clientId: clientId);
 
   /// Yönetici Modu (ADR-0063); yetki bu bağlantıyla biter.
   late final ElevationClient elevation = ElevationClient(
