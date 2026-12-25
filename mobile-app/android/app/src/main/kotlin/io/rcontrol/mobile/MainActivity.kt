@@ -66,6 +66,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        io.rcontrol.mobile.screen.HotspotNetworkDetector.install()
         AppLanguage.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         DownloadsChannel.register(flutterEngine.dartExecutor.binaryMessenger, applicationContext)
         clipboard = ClipboardChannel(flutterEngine.dartExecutor.binaryMessenger, applicationContext)

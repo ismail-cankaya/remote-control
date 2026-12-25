@@ -316,3 +316,4 @@
 | 2026-12-25 | 6.2.0 | Ekran kaydı (ADR-0096): `agent-core` `screen/RecordFrames`, `screen/EncoderTap` (kodlayıcıyı sarar), ekranın ayrı WebRTC fabrikası, bildirimde "KAYDEDİLİYOR" |
 | 2026-12-25 | 6.3.0 | Misafir erişimi (ADR-0097): `server/Guest.kt`, `PairedStore.findSession`, `Connection.guest`, süre bitince `AgentServer.guestExpired`; misafire otomatik ekran onayı yok |
 | 2026-12-25 | 6.4.0 | Sesli komut (ADR-0098): `voice/VoiceChannel.kt` (`rc/voice`), `SpeechRecognizer`; önce telefonda çalışan tanıma, sonra varsayılan hizmet |
+| 2026-12-25 | 6.4.1 | Telefonun erişim noktasında yayın: `agent-core` `screen/LocalInterfaces` (sistemin bildirmediği yerel ağlar), `screen/HotspotNetworkDetector` (WebRTC'nin ağ listesine eklenir; ilk bağlantıdan önce kurulur, flutter_webrtc ve ajan aynı izleyiciyi kullanır) |

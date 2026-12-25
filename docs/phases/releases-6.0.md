@@ -15,6 +15,7 @@
 | 6.2.0 | Ekran kaydı | `feature/6.2.0-screen-recording` | 117 | 0096 | 👀 |
 | 6.3.0 | Misafir erişimi | `feature/6.3.0-guest-access` | 118 | 0097 | 👀 |
 | 6.4.0 | Sesli komut | `feature/6.4.0-voice-commands` | 119 | 0098 | 👀 |
+| 6.4.1 | Telefonun erişim noktasında ekran yayını | `fix/6.4.1-screen-over-hotspot` | 120 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -57,7 +58,7 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 ### Telefonda ilk deneme (2026-12-25, Galaxy A34, Android 16)
 - 6.4.0, 5.5.0'ın (derleme 86) üstüne kuruldu; veri silinmedi, eşleşme kaldı, uygulama bilgisayara kendiliğinden bağlandı (önce Bluetooth, sonra elle seçilen Wi-Fi).
 - Geçti: genel bakış, Hakkında'daki güncelleme yazısı, dört sekmede İngilizce ve geri Türkçe. Yalnız açılıp görüldü: misafir süre seçimi, çocuk modu ve klasör eşitleme sayfaları.
-- **Açık hata:** Telefon erişim noktası, bilgisayar ona bağlıyken ekran yayını kurulamadı ("Görüntü bağlantısı koptu"). WebRTC günlüğünde bilgisayara giden denemeler hücresel arayüzden (`rmnet0`) çıkıyor, erişim noktası arayüzü (`swlan0`) görünmüyor. ADR-0042 erişim noktasını kullanılabilir sayıyor. Ekran kaydı bu yüzden denenemedi.
+- **Açık hata:** Telefon erişim noktası, bilgisayar ona bağlıyken ekran yayını kurulamadı ("Görüntü bağlantısı koptu"). WebRTC günlüğünde bilgisayara giden denemeler hücresel arayüzden (`rmnet0`) çıkıyor, erişim noktası arayüzü (`swlan0`) görünmüyor. ADR-0042 erişim noktasını kullanılabilir sayıyor. 6.4.1'de düzeltildi.
 - Hat tıkanınca (2 sn gecikme, %20 kayıp; bilgisayarda o sırada 1 MB/sn indirme vardı) Wi-Fi bağlantısı koptu, uygulama Bluetooth'a geçip kendini topladı. Dosya aktarımı denenemeden telefon USB'den ayrıldı.
 
 ## 6.0.0 — Uygulama içinden güncelleme
@@ -142,3 +143,11 @@ Misafir akışı iki ajanla da (Go wine altında, Android çekirdeği JVM'de) ge
 - [ ] İki bilgisayar varken adını söyleyerek ve söylemeden
 - [ ] Uçak modunda Wi-Fi açıkken (internet yok): çevrimdışı tanıma ya da açıklayan hata
 - [ ] Gürültüde ve alçak sesle; yanlış anlaşılan cümleleri not edin, kurallar ona göre genişletilir
+
+## 6.4.1 — Telefonun erişim noktasında ekran yayını
+
+**Neden:** Android, telefonun kendi kurduğu ağı (`swlan0`) `ConnectivityManager` ağları arasında bildirmez. WebRTC bu listede olmayan arayüzden aday toplamaz; bilgisayara yalnız hücresel adres (`rmnet0`) önerildiği için bağlantı kurulamazdı.
+
+- [x] **1.** `LocalInterfaces`: sistemin bildirmediği, özel IPv4 adresli yerel arayüzler; şebeke, VPN ve kapalı arayüzler dışarıda kalır
+- [x] **2.** `HotspotNetworkDetector`: bunları WebRTC'nin listesine ekler; izleme, telefonun ekranı, kamera ve kol aynı yolu kullanır
+- [x] Telefonda denendi (2026-12-25, Galaxy A34): bilgisayar telefonun erişim noktasındayken bilgisayarın ekranı açıldı

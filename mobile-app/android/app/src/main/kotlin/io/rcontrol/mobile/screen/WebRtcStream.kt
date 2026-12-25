@@ -154,6 +154,7 @@ class WebRtcStream private constructor(
         @Synchronized
         internal fun factory(ctx: Context): Pair<PeerConnectionFactory, EglBase> {
             factory?.let { return it to egl!! }
+            HotspotNetworkDetector.install()
             PeerConnectionFactory.initialize(
                 PeerConnectionFactory.InitializationOptions.builder(ctx.applicationContext).createInitializationOptions(),
             )
