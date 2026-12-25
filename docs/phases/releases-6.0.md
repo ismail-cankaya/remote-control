@@ -52,7 +52,13 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 - Düzeltildi: C++ test programları kurulum paketine giriyordu (5.5.0'da da). Paket artık onları almaz, yükseltme eskileri siler.
 - 6.4.0, 5.5.0'ın üstüne kuruldu (geri yükleme noktası 70); servis çalışıyor, uygulama açılıyor, eski test programları silindi.
 - İlk kurulum denemesi, açık olan 5.5.0 kapanamadığı için kendini geri aldı: uygulama kapatılırken `flutter_windows.dll` içinde çöktü (0xc0000005). Uygulama kapalıyken ikinci deneme geçti. **Açık hata:** 6.4.0 da `--quit` ile kapanırken aynı yerde çöküyor (uzaklık 0x15eaf); Windows'un olay günlüğünde 1.15.3'ten beri var. Süreç çöktükten sonra 15 – 40 saniye açık kaldığı için uygulama içinden güncellemeyi (6.0.0) de bozabilir. Nedeni daha bulunmadı.
-- Açık: eşleşmelerin kalması, dil değişimi, Hakkında sayfası (telefonsuz) ve telefon isteyen bütün maddeler.
+- Açık: Windows uygulamasında dil değişimi ve Hakkında sayfası; aşağıda işaretlenmemiş bütün maddeler.
+
+### Telefonda ilk deneme (2026-12-25, Galaxy A34, Android 16)
+- 6.4.0, 5.5.0'ın (derleme 86) üstüne kuruldu; veri silinmedi, eşleşme kaldı, uygulama bilgisayara kendiliğinden bağlandı (önce Bluetooth, sonra elle seçilen Wi-Fi).
+- Geçti: genel bakış, Hakkında'daki güncelleme yazısı, dört sekmede İngilizce ve geri Türkçe. Yalnız açılıp görüldü: misafir süre seçimi, çocuk modu ve klasör eşitleme sayfaları.
+- **Açık hata:** Telefon erişim noktası, bilgisayar ona bağlıyken ekran yayını kurulamadı ("Görüntü bağlantısı koptu"). WebRTC günlüğünde bilgisayara giden denemeler hücresel arayüzden (`rmnet0`) çıkıyor, erişim noktası arayüzü (`swlan0`) görünmüyor. ADR-0042 erişim noktasını kullanılabilir sayıyor. Ekran kaydı bu yüzden denenemedi.
+- Hat tıkanınca (2 sn gecikme, %20 kayıp; bilgisayarda o sırada 1 MB/sn indirme vardı) Wi-Fi bağlantısı koptu, uygulama Bluetooth'a geçip kendini topladı. Dosya aktarımı denenemeden telefon USB'den ayrıldı.
 
 ## 6.0.0 — Uygulama içinden güncelleme
 
@@ -62,7 +68,7 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 - [x] **4.** Cihazlar sayfasında haber kartı, Ayarlar → Hakkında'da **Güncelleme**
 
 ### Elle denenecekler
-- [ ] Yayımlanmış sürüm yokken Ayarlar → Hakkında: "Henüz yayımlanmış bir sürüm yok"
+- [x] Yayımlanmış sürüm yokken Ayarlar → Hakkında: "Henüz yayımlanmış bir sürüm yok" (telefonda, 2026-12-25)
 - [ ] `key.properties` olmadan derlenen kopyada "kendini güncelleyemez" yazısı
 - [ ] İlk yayından sonra: Windows'ta **Kur** → yönetici onayı → uygulamanın kapanıp yeni sürümle açılması; eşleşmelerin kalması
 - [ ] İlk yayından sonra: telefonda **Kur** → yükleme izni → Android'in onayı → yeni sürüm
