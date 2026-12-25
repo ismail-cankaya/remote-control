@@ -67,6 +67,7 @@ Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426
 ; listesinden kaldırılır.
 Type: filesandordirs; Name: "{app}\drivers"
 Type: filesandordirs; Name: "{app}\netguard-setup"
+Type: filesandordirs; Name: "{app}\update"
 
 [Icons]
 Name: "{autoprograms}\Remote Control"; Filename: "{app}\app\rc_desktop.exe"
@@ -146,6 +147,13 @@ begin
   end;
 end;
 
+// Uygulama içinden güncelleme (ADR-0094): rc-service sessiz kipte başlatır. Biten kurulumdan sonra
+// uygulamayı kullanıcının kendi hesabıyla oturum yardımcısı (rc-session) yeniden açar.
+function IsAppUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:RCUPDATE|0}') = '1';
+end;
+
 // Kurulu servis (geliştirme klasöründen kurulmuş olsa da) dosyalar kopyalanmadan kaldırılır;
 // eşleşmeler ve kimlik %ProgramData%'da olduğu için korunur.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -153,6 +161,9 @@ var
   Code: Integer;
 begin
   Result := '';
+  if IsAppUpdate() then
+    // Pencere kapalıyken de saat yanında çalışıyor olabilir; dosyaları kilitlemesin.
+    Exec(ExpandConstant('{app}\app\rc_desktop.exe'), '--quit', '', SW_HIDE, ewWaitUntilTerminated, Code);
   OldServiceExe := ServiceImagePath();
   ExtractTemporaryFile('rc-service.exe');
   Code := RunService(ExpandConstant('{tmp}\rc-service.exe'), 'uninstall');

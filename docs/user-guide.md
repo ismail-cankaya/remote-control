@@ -103,6 +103,14 @@ Başka bir pencereye geçince, bağlantı kopunca ya da parola penceresi açıl�
 
 ## 6. Güncelleme
 
+### Uygulamanın içinden (6.0.0'dan beri)
+Yeni bir sürüm yayımlanınca **Cihazlar** sayfasının başında **Yeni sürüm hazır** kartı çıkar. **Kur**'a dokunun:
+- **PC:** Windows yönetici onayı sorar. Uygulama kapanır, bitince yeniden açılır; bağlantılar bir dakika kadar kesilir.
+- **Telefon:** ilk seferde yükleme izni istenir, sonra Android kurma onayını sorar.
+
+Dosya, imzası ve özeti tutmazsa kurulmaz. Her cihaz kendini günceller; başka bir cihazı uzaktan güncelleyemezsiniz. Elle bakmak ya da günlük denetimi kapatmak için: **Ayarlar → Hakkında → Güncelleme**. "Henüz yayımlanmış bir sürüm yok" yazısı hata değildir: GitHub'da sürüm açılmamıştır.
+
+### Elle
 - **PC:** Yeni `RemoteControl-Setup-<sürüm>.exe`'yi eskisinin üzerine kurun. Servis durdurulup yenisi kurulur; eşleşmeler ve ayarlar korunur. Açık masaüstü uygulaması kurulum sırasında kapatılır.
 - **Telefon:** Yeni APK'yı eskisinin üzerine kurun. Aynı imza anahtarıyla imzalı olduğu sürece eşleşmeler korunur.
 - İki tarafı **aynı sürümde** tutun. "Uygulamaları aynı sürüme güncelleyin" uyarısı görürseniz bir taraf eski kalmıştır.
@@ -156,6 +164,13 @@ Sürüm APK'sı repo dışında tutulan kendi anahtarınızla imzalanır (ADR-00
 2. `mobile-app\android\key.properties.example` dosyasını `mobile-app\android\key.properties` adıyla kopyalayıp şifreleri yazın. Bu dosya git'e girmez.
 3. Derleme: `mobile-app` klasöründe `flutter build apk --release`. `key.properties` yoksa derleme "Sürüm APK'sı imzalanamıyor" hatasıyla durur.
 4. **Yedek:** `rc-release.jks` dosyasını ve şifreleri ikinci bir yerde saklayın (parola yöneticisi + harici disk). Anahtar kaybolursa telefondaki uygulama güncellenemez: kaldırıp yeniden kurmak ve tüm eşleşmeleri baştan yapmak gerekir.
+
+### Sürüm yayımlama
+Uygulamaların kendini güncelleyebilmesi için iki dosya da aynı `key.properties` ile derlenmiş olmalıdır.
+
+1. `installer\release-notes.tr.txt` ve `release-notes.en.txt` dosyalarına yenilikleri yazın.
+2. Kök klasörde `.\installer\release.ps1` çalıştırın. `installer\dist\release-<sürüm>\` klasöründe kurulum paketi, APK ve imzalı `update.json` oluşur. Betik hiçbir şey yüklemez.
+3. GitHub'da `v<sürüm>` etiketli bir sürüm açıp **üç dosyayı da** ekleyin. Sürümü taslak ya da ön sürüm bırakırsanız uygulamalar görmez.
 
 ## 10. Arayüz ve Ayarlar
 

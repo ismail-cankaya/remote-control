@@ -24,6 +24,10 @@ const (
 	cmdGuardInstall command = "install-network-guard"
 	cmdGuardRemove  command = "uninstall-network-guard"
 	cmdGuardStatus  command = "network-guard-status"
+
+	cmdUpdateCheck   command = "check-update"
+	cmdUpdateInstall command = "install-update"
+	cmdUpdateStatus  command = "update-status"
 )
 
 const usage = `kullanım: rc-service <komut>
@@ -45,6 +49,12 @@ komutlar:
               Güvenlik ağı motorunu ve kurallarını kaldırır (yönetici gerekir)
   network-guard-status
               Güvenlik ağı motorunun kurulumunu JSON olarak yazdırır
+  check-update
+              yayımlanmış yeni sürüm var mı, JSON olarak yazdırır
+  install-update
+              yeni sürümü indirir, denetler ve kurulumunu başlatır (yönetici gerekir)
+  update-status
+              süren ya da son güncellemenin durumunu JSON olarak yazdırır
   approval password|prompt
               Yönetici Modu'nun onay yöntemini değiştirir (yönetici gerekir);
               Windows parolası olmayan hesap için: prompt
@@ -76,6 +86,12 @@ func parseCommand(args []string) (command, error) {
 		return cmdGuardRemove, nil
 	case "network-guard-status":
 		return cmdGuardStatus, nil
+	case "check-update":
+		return cmdUpdateCheck, nil
+	case "install-update":
+		return cmdUpdateInstall, nil
+	case "update-status":
+		return cmdUpdateStatus, nil
 	case "approval":
 		if len(args) != 2 || !config.ValidElevationMethod(args[1]) {
 			return "", errors.New(usage)

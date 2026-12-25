@@ -10438,6 +10438,162 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Çıkarılabilir Disk'**
   String get rootRemovable;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme'**
+  String get updateGroup;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürümleri denetle'**
+  String get updateAuto;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama açıkken günde bir kez GitHub\'daki sürüm sayfasına bakar. Hiçbir bilgin gönderilmez.'**
+  String get updateAutoHint;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi denetle'**
+  String get updateCheckNow;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Denetleniyor…'**
+  String get updateChecking;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama güncel.'**
+  String get updateNone;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz yayımlanmış bir sürüm yok.'**
+  String get updateNoRelease;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni sürüm hazır: {version}'**
+  String updateNew(String version);
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kur'**
+  String get updateInstall;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden dene'**
+  String get updateRetry;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonra'**
+  String get updateLater;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenilikler'**
+  String get updateNotes;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilir, denetlenir ve kurulur. Windows yönetici onayı sorar; uygulama kapanır ve bitince yeniden açılır.'**
+  String get updateHintPc;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilir ve denetlenir; sonra Android kurma onayını sorar.'**
+  String get updateHintPhone;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndiriliyor: %{percent}'**
+  String updateDownloading(int percent);
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazırlanıyor…'**
+  String get updatePreparing;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulum başladı. Uygulama birazdan kapanıp yeniden açılacak.'**
+  String get updateStarted;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Android\'in kurma onayı bekleniyor.'**
+  String get updateWaiting;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılan ayarda bu uygulamaya yükleme izni ver, sonra yeniden dene.'**
+  String get updatePermission;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay verilmedi; güncelleme kurulmadı.'**
+  String get updateCancelled;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürüm sayfasına ulaşılamadı. İnternet bağlantını denetle.'**
+  String get updateOffline;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.'**
+  String get updateUntrusted;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka bir güncelleme sürüyor.'**
+  String get updateBusy;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelleme tamamlanamadı.'**
+  String get updateFailed;
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'{version} sürümüne geçiş tamamlanamadı; önceki sürüm çalışıyor.'**
+  String updateLastFailed(String version);
+
+  /// Uygulama güncellemesi (ADR-0094)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kopya sürüm anahtarıyla derlenmediği için kendini güncelleyemez. Yeni sürümü elle kur.'**
+  String get updateUnsupported;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

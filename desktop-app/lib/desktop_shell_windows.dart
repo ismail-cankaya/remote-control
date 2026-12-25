@@ -78,7 +78,7 @@ class WindowsDesktopShell
 
   /// Kurulu düzende uygulamanın bir üst klasöründeki hizmet programı (runner'daki
   /// `ServicePathFor` ile aynı kural; PATH'e bakılmaz).
-  static String? _service() {
+  static String? service() {
     final app = File(Platform.resolvedExecutable).parent;
     if (app.path.split(Platform.pathSeparator).last.toLowerCase() != 'app') {
       return null;
@@ -91,7 +91,7 @@ class WindowsDesktopShell
 
   @override
   Future<PadSetupStatus?> padDriverStatus() async {
-    final exe = _service();
+    final exe = service();
     if (exe == null) return null;
     try {
       final r = await Process.run(exe, [
@@ -137,7 +137,7 @@ class WindowsDesktopShell
   /// Güvenlik ağı motorunun kurulumu (`rc-service network-guard-status`, ADR-0088).
   @override
   Future<GuardSetup?> state() async {
-    final exe = _service();
+    final exe = service();
     if (exe == null) return null;
     try {
       final r = await Process.run(exe, [

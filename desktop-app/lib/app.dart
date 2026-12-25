@@ -9,6 +9,7 @@ import 'desktop_shell_windows.dart';
 import 'download_sink_windows.dart';
 import 'file_opener_windows.dart';
 import 'tray_windows.dart';
+import 'updater_windows.dart';
 import 'virtual_camera_windows.dart';
 
 /// Dokununca açılan dosyalar ve önbelleği (ADR-0045).
@@ -30,6 +31,7 @@ final desktopOverrides = [
       _ => null,
     },
   ),
+  appUpdaterProvider.overrideWithValue(const WindowsUpdater()),
   bluetoothTunnelProvider.overrideWithValue(
     const ChannelBluetoothTunnel(toPhones: true),
   ),

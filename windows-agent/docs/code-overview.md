@@ -422,3 +422,4 @@
 | 2026-12-24 | 5.7.6 | `CloseClient` kumandayı hemen yetkisiz kılar, aktarımlarını ve yayınını keser, kapanışı beklemez; `fsops.ResolveRemove` korunan klasörü içeren klasörün silinmesini ve ad değişimini reddeder; ad sınırı 255 UTF-16 birimi |
 | 2026-12-24 | 5.8.0 | `rc-service uninstall-network-guard`, `driversetup.RemoveGuard` (ADR-0089) |
 | 2026-12-24 | 5.12.0 | `internal/lang`: ajanın pencerelerinin dili; `admin.language.set`, `rc-session --lang` (ADR-0093) |
+| 2026-12-25 | 6.0.0 | `driversetup/update.go`: imzalı `update.json`, indirme, SHA-256 denetimi, sessiz kurulum; `rc-service check-update`, `install-update`, `update-status`; `rc-session` güncellemeden sonra uygulamayı açar (ADR-0094) |

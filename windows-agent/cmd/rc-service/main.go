@@ -111,6 +111,12 @@ func realMain() int {
 		return uninstallNetworkGuard()
 	case cmdGuardStatus:
 		return networkGuardStatus()
+	case cmdUpdateCheck:
+		return checkUpdate()
+	case cmdUpdateInstall:
+		return installUpdate()
+	case cmdUpdateStatus:
+		return updateStatus()
 	case cmdRun:
 		return runService(false)
 	case cmdDebug:
@@ -217,6 +223,7 @@ func runService(isDebug bool) int {
 		}
 	}
 	worker := func(ctx context.Context, log *slog.Logger) error {
+		go finishUpdate(ctx)
 		return agent.Run(ctx, log, agent.Options{
 			DataDir: dataDir, SecDir: secdir.ProductionOptions(),
 			HelperExe: helperExe, SessionEvents: sessionEvents,

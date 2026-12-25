@@ -311,3 +311,4 @@
 | 2026-12-24 | 5.10.0 | `CallActions.kt`, `CallHub.act`: aramayı bildirimin düğmesiyle ya da arama hizmetiyle yanıtlama ve reddetme (ADR-0091) |
 | 2026-12-24 | 5.11.0 | `BtInputService.kt`, `HidMachine.background`: Bluetooth klavye uygulama arkadayken de bağlı kalır (ADR-0092) |
 | 2026-12-24 | 5.12.0 | `AppLanguage.kt`, `values-en/strings.xml`: bildirim, araç ve çocuk ekranı metinleri uygulamanın dilinde; `rc/language` kanalı (ADR-0093) |
+| 2026-12-25 | 6.0.0 | `ApkInstaller.kt` (indirme, denetim, kurma; Güvenlik ağıyla ortak), `AppUpdater.kt`, `agent-core/update/UpdateManifest.kt` (ADR-0094) |

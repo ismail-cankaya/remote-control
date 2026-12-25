@@ -5961,4 +5961,96 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get rootRemovable => 'Çıkarılabilir Disk';
+
+  @override
+  String get updateGroup => 'Güncelleme';
+
+  @override
+  String get updateAuto => 'Yeni sürümleri denetle';
+
+  @override
+  String get updateAutoHint =>
+      'Uygulama açıkken günde bir kez GitHub\'daki sürüm sayfasına bakar. Hiçbir bilgin gönderilmez.';
+
+  @override
+  String get updateCheckNow => 'Şimdi denetle';
+
+  @override
+  String get updateChecking => 'Denetleniyor…';
+
+  @override
+  String get updateNone => 'Uygulama güncel.';
+
+  @override
+  String get updateNoRelease => 'Henüz yayımlanmış bir sürüm yok.';
+
+  @override
+  String updateNew(String version) {
+    return 'Yeni sürüm hazır: $version';
+  }
+
+  @override
+  String get updateInstall => 'Kur';
+
+  @override
+  String get updateRetry => 'Yeniden dene';
+
+  @override
+  String get updateLater => 'Sonra';
+
+  @override
+  String get updateNotes => 'Yenilikler';
+
+  @override
+  String get updateHintPc =>
+      'İndirilir, denetlenir ve kurulur. Windows yönetici onayı sorar; uygulama kapanır ve bitince yeniden açılır.';
+
+  @override
+  String get updateHintPhone =>
+      'İndirilir ve denetlenir; sonra Android kurma onayını sorar.';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'İndiriliyor: %$percent';
+  }
+
+  @override
+  String get updatePreparing => 'Hazırlanıyor…';
+
+  @override
+  String get updateStarted =>
+      'Kurulum başladı. Uygulama birazdan kapanıp yeniden açılacak.';
+
+  @override
+  String get updateWaiting => 'Android\'in kurma onayı bekleniyor.';
+
+  @override
+  String get updatePermission =>
+      'Açılan ayarda bu uygulamaya yükleme izni ver, sonra yeniden dene.';
+
+  @override
+  String get updateCancelled => 'Onay verilmedi; güncelleme kurulmadı.';
+
+  @override
+  String get updateOffline =>
+      'Sürüm sayfasına ulaşılamadı. İnternet bağlantını denetle.';
+
+  @override
+  String get updateUntrusted =>
+      'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.';
+
+  @override
+  String get updateBusy => 'Başka bir güncelleme sürüyor.';
+
+  @override
+  String get updateFailed => 'Güncelleme tamamlanamadı.';
+
+  @override
+  String updateLastFailed(String version) {
+    return '$version sürümüne geçiş tamamlanamadı; önceki sürüm çalışıyor.';
+  }
+
+  @override
+  String get updateUnsupported =>
+      'Bu kopya sürüm anahtarıyla derlenmediği için kendini güncelleyemez. Yeni sürümü elle kur.';
 }

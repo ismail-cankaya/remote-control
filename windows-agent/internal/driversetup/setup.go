@@ -215,21 +215,12 @@ func (i *Installer) download(ctx context.Context, p Package, target string, prog
 	defer cancel()
 	watchdog := time.AfterFunc(i.stall, cancel) // veri gelmezse vazgeçilir
 	defer watchdog.Stop()
-	client := i.Client
-	if client == nil {
-		client = &http.Client{CheckRedirect: func(r *http.Request, via []*http.Request) error {
-			if r.URL.Scheme != "https" || len(via) >= 10 {
-				return errors.New("güvensiz yönlendirme")
-			}
-			return nil
-		}}
-	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, p.URL, nil)
 	if err != nil {
 		return fail(ReasonDownload, "%w", err)
 	}
 	progress(0)
-	res, err := client.Do(req)
+	res, err := i.client().Do(req)
 	if err != nil {
 		return fail(ReasonOffline, "%w", err)
 	}
@@ -286,11 +277,7 @@ func (i *Installer) download(ctx context.Context, p Package, target string, prog
 // report ilerlemeyi yazar. Yazılamaması kurulumu durdurmaz.
 func (i *Installer) report(p Progress) {
 	p.RestartSince = i.last.RestartSince
-	b, _ := json.Marshal(p)
-	tmp := i.path(statusFile + ".tmp")
-	if os.WriteFile(tmp, b, 0o644) == nil {
-		_ = os.Rename(tmp, i.path(statusFile))
-	}
+	writeStatus(i.Dir, p)
 }
 
 func readProgress(dir string) (Progress, error) {

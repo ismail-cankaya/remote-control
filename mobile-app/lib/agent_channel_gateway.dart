@@ -412,6 +412,63 @@ class ChannelGuardInstaller implements GuardInstaller, GuardRemover {
   }
 }
 
+/// Uygulamanın kendi güncellemesi (ADR-0094, `AppUpdater.kt`).
+class ChannelUpdater implements AppUpdater {
+  const ChannelUpdater(this._ch);
+  final MethodChannel _ch;
+
+  Future<UpdateInfo?> _read(String method) async {
+    try {
+      final raw = await _ch.invokeMethod<String>(method);
+      return switch (jsonDecode(raw ?? 'null')) {
+        {'current': final String current} && final Map<String, Object?> m =>
+          UpdateInfo(
+            current: current,
+            latest: m['latest'] as String?,
+            notes: {
+              if (m['notes'] case final Map<String, Object?> n)
+                for (final e in n.entries)
+                  if (e.value case final String v) e.key: v,
+            },
+            reason: switch (m['reason']) {
+              final String r =>
+                UpdateResult.values.asNameMap()[r] ?? UpdateResult.failed,
+              _ => null,
+            },
+            running: m['running'] == true,
+            percent: m['percent'] as int?,
+          ),
+        _ => null,
+      };
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  @override
+  Future<UpdateInfo?> check() => _read('update.check');
+  @override
+  Future<UpdateInfo?> state() => _read('update.state');
+
+  @override
+  Future<UpdateResult> install() async {
+    try {
+      final r = await _ch.invokeMethod<String>('update.install');
+      // Kurulunca Android uygulamayı kapatır; yanıt çoğu zaman gelmez.
+      if (r == 'done') return UpdateResult.started;
+      return UpdateResult.values.asNameMap()[r] ?? UpdateResult.failed;
+    } on PlatformException {
+      return UpdateResult.failed;
+    }
+  }
+}
+
+final mobileUpdater = appUpdaterProvider.overrideWithValue(
+  const ChannelUpdater(MethodChannel('io.rcontrol.mobile/agent')),
+);
+
 final mobileGuardInstaller = guardInstallerProvider.overrideWith(
   (_) => ChannelGuardInstaller(const MethodChannel('io.rcontrol.mobile/agent')),
 );

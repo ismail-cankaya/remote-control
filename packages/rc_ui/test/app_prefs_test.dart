@@ -48,6 +48,7 @@ final _full = AppPrefs(
   btHost: 'AA:BB',
   language: AppLanguage.en,
   btBackground: true,
+  updateCheck: false,
   pcAudioDelay: PcAudioDelay.smooth,
   pcAudioLow: true,
   presentationMinutes: 20,

@@ -24,11 +24,26 @@ const mutexName = `Global\RemoteControlGamepadDriverSetup`
 
 const guardMutexName = `Global\RemoteControlNetworkGuardSetup`
 
+const updateMutexName = `Global\RemoteControlUpdate`
+
 // Windows, gerçek [Platform]. Mutex boşsa oyun kolu kurulumunun kilidi.
 type Windows struct{ Mutex string }
 
 // GuardWindows Güvenlik ağı kurulumunun kendi kilidini kullanır.
 var GuardWindows = Windows{Mutex: guardMutexName}
+
+// UpdateWindows uygulama güncellemesinin kendi kilidini kullanır.
+var UpdateWindows = Windows{Mutex: updateMutexName}
+
+// StartDetached programı başlatır, bitmesini beklemez.
+func StartDetached(path string, args ...string) error {
+	cmd := exec.Command(path, args...)
+	cmd.Dir = filepath.Dir(path)
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	return cmd.Process.Release()
+}
 
 func (w Windows) mutex() *uint16 {
 	name := w.Mutex

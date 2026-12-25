@@ -6048,4 +6048,96 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get rootRemovable => 'Removable Disk';
+
+  @override
+  String get updateGroup => 'Update';
+
+  @override
+  String get updateAuto => 'Check for new versions';
+
+  @override
+  String get updateAutoHint =>
+      'Looks at the GitHub release page once a day while the app is open. None of your information is sent.';
+
+  @override
+  String get updateCheckNow => 'Check now';
+
+  @override
+  String get updateChecking => 'Checking…';
+
+  @override
+  String get updateNone => 'The app is up to date.';
+
+  @override
+  String get updateNoRelease => 'No version has been published yet.';
+
+  @override
+  String updateNew(String version) {
+    return 'New version available: $version';
+  }
+
+  @override
+  String get updateInstall => 'Install';
+
+  @override
+  String get updateRetry => 'Try again';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateNotes => 'What\'s new';
+
+  @override
+  String get updateHintPc =>
+      'It is downloaded, checked and installed. Windows asks for administrator approval; the app closes and reopens when it is done.';
+
+  @override
+  String get updateHintPhone =>
+      'It is downloaded and checked; then Android asks you to confirm the installation.';
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Downloading: $percent%';
+  }
+
+  @override
+  String get updatePreparing => 'Preparing…';
+
+  @override
+  String get updateStarted =>
+      'Installation has started. The app will close and reopen shortly.';
+
+  @override
+  String get updateWaiting => 'Waiting for Android\'s installation prompt.';
+
+  @override
+  String get updatePermission =>
+      'Allow this app to install apps in the settings page that opened, then try again.';
+
+  @override
+  String get updateCancelled => 'Not approved; the update was not installed.';
+
+  @override
+  String get updateOffline =>
+      'Could not reach the release page. Check your internet connection.';
+
+  @override
+  String get updateUntrusted =>
+      'The downloaded file did not pass the security check; it was not installed.';
+
+  @override
+  String get updateBusy => 'Another update is in progress.';
+
+  @override
+  String get updateFailed => 'The update could not be completed.';
+
+  @override
+  String updateLastFailed(String version) {
+    return 'Updating to $version could not be completed; the previous version is running.';
+  }
+
+  @override
+  String get updateUnsupported =>
+      'This copy was not built with the release key, so it cannot update itself. Install new versions manually.';
 }

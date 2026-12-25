@@ -115,6 +115,7 @@ func run(pipe string) int {
 	h = helper.WithMessages(messages, log, h)
 	h = helper.WithSupport(&helper.WindowsSupport{Notifier: messages}, log, h)
 	h = helper.WithBalance(&helper.WindowsBalance{Ops: ops, WindowsApps: installed}, log, h)
+	reopenAfterUpdate(sessionID, log)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)
 	if err != nil && ctx.Err() == nil && !isPipeClosed(err) {

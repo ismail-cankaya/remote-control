@@ -29,6 +29,7 @@ final mobileOverrides = [
   localFileOpenerProvider.overrideWithValue(mobileFileOpener),
   mobileAdminGateway,
   mobileGuardInstaller,
+  mobileUpdater,
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   bluetoothTunnelProvider.overrideWithValue(const ChannelBluetoothTunnel()),
   quickApproverProvider.overrideWithValue(const ChannelQuickApprover()),

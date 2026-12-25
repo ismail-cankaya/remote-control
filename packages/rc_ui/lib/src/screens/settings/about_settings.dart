@@ -6,6 +6,7 @@ import '../../screen/desktop_shell.dart';
 import '../../state/providers.dart';
 import '../../version.dart';
 import '../../widgets/settings_group.dart';
+import '../../widgets/update_card.dart';
 import '../this_device/admin_gateway.dart';
 import 'app_settings.dart';
 import 'help_page.dart';
@@ -35,6 +36,7 @@ class AboutSettings extends ConsumerWidget {
             if (!phone) const _ServiceRow(),
           ],
         ),
+        const UpdateSettings(),
         SettingsGroup(
           title: l10n.aboutHelp,
           children: [

@@ -18,9 +18,11 @@ import io.rcontrol.agent.pairing.JsonFilePairedStore
 import io.rcontrol.agent.pairing.OfflineAdmin
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.server.RpcException
+import io.rcontrol.agent.update.UpdateManifest
 import io.rcontrol.mobile.agent.AgentPrefs
 import io.rcontrol.mobile.agent.CallActions
 import io.rcontrol.mobile.agent.BinderGuardEngine
+import io.rcontrol.mobile.agent.AppUpdater
 import io.rcontrol.mobile.agent.GuardInstaller
 import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.ProjectionHolder
@@ -67,6 +69,7 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
     private var sink: EventChannel.EventSink? = null
     private var adminEvents: Job? = null
     private val guardInstaller = GuardInstaller(activity)
+    private val updater = AppUpdater(activity)
     private val onPermissions: () -> Unit = { main.post { emit("agent.permissionsChanged") } }
 
     fun register(messenger: BinaryMessenger) {
@@ -217,6 +220,9 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
                 }.toString())
             }
             "guard.install" -> scope.launch { result.success(guardInstaller.install()) }
+            "update.check" -> scope.launch { result.success(updateJson(updater.check())) }
+            "update.state" -> result.success(updateJson(null))
+            "update.install" -> scope.launch { result.success(updater.install()) }
             "guard.uninstall" -> result.success(guardInstaller.uninstall())
             "network.metered" ->
                 result.success(ctx.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered)
@@ -228,6 +234,20 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
             else -> result.notImplemented()
         }
     }
+
+    /** `check` sonucu: bildirim, neden adı ya da (yalnız durum) null. */
+    private fun updateJson(checked: Any?): String = buildJsonObject {
+        put("current", JsonPrimitive(updater.current))
+        put("running", JsonPrimitive(updater.running))
+        updater.percent?.let { put("percent", JsonPrimitive(it)) }
+        when (checked) {
+            is UpdateManifest -> if (checked.newerThan(updater.current)) {
+                put("latest", JsonPrimitive(checked.version))
+                put("notes", JsonObject(checked.notes.mapValues { JsonPrimitive(it.value) }))
+            }
+            is String -> put("reason", JsonPrimitive(checked))
+        }
+    }.toString()
 
     private suspend fun admin(raw: String?, result: MethodChannel.Result) {
         try {

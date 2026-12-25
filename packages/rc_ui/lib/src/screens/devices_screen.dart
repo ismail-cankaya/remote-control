@@ -15,6 +15,7 @@ import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/status_dot.dart';
+import '../widgets/update_card.dart';
 import 'add_device_screen.dart';
 import 'balance/all_computers.dart';
 import 'bluetooth_input_page.dart';
@@ -67,6 +68,7 @@ class DevicesScreen extends ConsumerWidget {
           return ListView(
             padding: EdgeInsets.fromLTRB(p, 0, p, 24),
             children: [
+              const UpdateNotice(),
               if (paired.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),

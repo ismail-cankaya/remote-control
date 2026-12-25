@@ -138,6 +138,12 @@ class FlutterWindow : public Win32Window {
       std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
   std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
       guard_setup_result_;
+
+  // Uygulama güncellemesi (ADR-0094): rc-service indirir, denetler ve kurulum paketini başlatır.
+  void InstallUpdate(
+      std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result);
+  std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
+      update_result_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

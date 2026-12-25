@@ -27,6 +27,7 @@ constexpr UINT kTunnelDoneMessage = WM_APP + 43;
 constexpr UINT kCameraStartedMessage = WM_APP + 44;
 // Güvenlik ağı kurulumu bitti; wparam çıkış kodu (int).
 constexpr UINT kGuardSetupDoneMessage = WM_APP + 45;
+constexpr UINT kUpdateDoneMessage = WM_APP + 46;
 // Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
 constexpr UINT_PTR kHiddenStartTimer = 1;
 constexpr UINT kHiddenStartMs = 30000;
@@ -296,6 +297,8 @@ void FlutterWindow::OnShellCall(
     SetUpNetworkGuard(L"install-network-guard", std::move(result));
   } else if (call.method_name() == "uninstallNetworkGuard") {
     SetUpNetworkGuard(L"uninstall-network-guard", std::move(result));
+  } else if (call.method_name() == "installUpdate") {
+    InstallUpdate(std::move(result));
   } else {
     result->NotImplemented();
   }
@@ -353,6 +356,20 @@ void FlutterWindow::SetUpNetworkGuard(
     const int code = RunServiceElevated(window, service, command);
     ::PostMessageW(window, kGuardSetupDoneMessage, static_cast<WPARAM>(code),
                    0);
+  }).detach();
+}
+
+void FlutterWindow::InstallUpdate(
+    std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
+  const std::wstring service = FindService();
+  if (service.empty() || update_result_) {
+    result->Success(flutter::EncodableValue(kElevationFailed));
+    return;
+  }
+  update_result_ = std::move(result);
+  std::thread([window = GetHandle(), service] {
+    const int code = RunServiceElevated(window, service, L"install-update");
+    ::PostMessageW(window, kUpdateDoneMessage, static_cast<WPARAM>(code), 0);
   }).detach();
 }
 
@@ -538,6 +555,7 @@ void FlutterWindow::OnDestroy() {
   log_export_result_ = nullptr;
   pad_setup_result_ = nullptr;
   guard_setup_result_ = nullptr;
+  update_result_ = nullptr;
   shell_channel_ = nullptr;
   clipboard_result_ = nullptr;
   clipboard_channel_ = nullptr;
@@ -604,6 +622,12 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case kGuardSetupDoneMessage:
       if (guard_setup_result_) {
         const auto result = std::move(guard_setup_result_);
+        result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
+      }
+      return 0;
+    case kUpdateDoneMessage:
+      if (update_result_) {
+        const auto result = std::move(update_result_);
         result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
       return 0;

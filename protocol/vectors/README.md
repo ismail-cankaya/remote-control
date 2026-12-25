@@ -51,3 +51,7 @@ W3C `KeyboardEvent.code` → set 1 scancode (E0 önekliyse `+ 256`). Ajanın tu�
 ## `gamepad.json`
 
 Oyun kolu DataChannel'ının ikili mesajları ([§11](../README.md#11-oyun-kolu-datachannelı-gamepad)), onaltılık yazımla. Go (`internal/gamepad`) ve Dart (`rc_core`) testleri okur: `reports` alanlarıyla aynı çözülür/kodlanır, `invalid` yok sayılır, `rumble` titreşim mesajıdır.
+
+## `update/`
+
+İmzalı sürüm bildirimi ([ADR-0094](../../docs/adr/0094-in-app-update.md)). `update.json` = `{ "manifest": "<JSON metni>", "signature": "<base64>" }`; imza, `manifest` metninin UTF-8 baytlarının SHA256withRSA imzasıdır. `public_key.txt` base64 SPKI'dır. Yalnız bu örnek için üretilmiş, sonra silinmiş bir anahtarla `installer/ReleaseTool.java` yazdı; Go ve Kotlin okur.
