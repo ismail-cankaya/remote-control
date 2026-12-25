@@ -40,6 +40,18 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 
 11. adımda **Kur** düğmesi, motor GitHub'da yayımlanana kadar çalışmaz; motoru elle derleyip kurmak için [network-guard belgelerine](https://github.com/ismail-cankaya/network-guard/tree/release/1.0/docs) bakın. 12. adımda yayından önce yalnız "Henüz yayımlanmış bir sürüm yok" yazısı denenebilir.
 
+## Windows'ta ilk derleme (2026-12-25)
+
+`fix/6.4.0-windows-tests` dalında, `release/6`'nın (2dd393c) üstünde.
+
+- `installer/build.ps1` ve `installer/release.ps1` baştan sona geçti: kurulum paketi, imzalı APK (derleme 119, 5.5.0 ile aynı anahtar) ve imzalı bildirim. Windows uygulaması ve C++ tarafı derlendi.
+- Windows ajanı: 1097 test geçti, kalan yok; bulutta Wine'da kalan 63 test de geçiyor. 12 test varsayılan olarak atlanır; ses ve işaretçi testleri ayrıca açılıp geçti. Pano ve Not Defteri testleri (kullanıcının panosunu ve pencerelerini etkiler), `TestRealEngine`, `TestARPCanli`, medya testi ve `TestExportLogsCleanupStaysInFolder` koşulmadı.
+- C++ testlerinin altısı geçti; `tray_test canli`, adları değiştirilmiş kopyayla geçti. `clipboard_test canli` koşulmadı.
+- `rc_core`, `desktop-app`, `mobile-app` ve birlikte çalışma testleri (Go 14, JVM 9) geçti. Kotlin `agent-core` 398: iki test yalnız Windows'ta kalıyordu (kaçırılmamış yol, NTFS'te geçersiz ad); testler düzeltildi.
+- `rc_ui`'da `phone_bluetooth_light.png` kalıyor: harf kenarları dışındaki fark %0,57, sınır %0,4. Yerleşim aynı; görüntü yenilenmedi, sınır gevşetilmedi.
+- Düzeltildi: C++ test programları kurulum paketine giriyordu (5.5.0'da da). Paket artık onları almaz, yükseltme eskileri siler.
+- Açık: 6.4.0'ın bu bilgisayara kurulması ve kurulu uygulamayla denemeler.
+
 ## 6.0.0 — Uygulama içinden güncelleme
 
 - [x] **1.** İmzalı sürüm bildirimi: `installer/ReleaseTool.java`, `installer/release.ps1`, ortak örnek `protocol/vectors/update`
@@ -52,8 +64,8 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 - [ ] `key.properties` olmadan derlenen kopyada "kendini güncelleyemez" yazısı
 - [ ] İlk yayından sonra: Windows'ta **Kur** → yönetici onayı → uygulamanın kapanıp yeni sürümle açılması; eşleşmelerin kalması
 - [ ] İlk yayından sonra: telefonda **Kur** → yükleme izni → Android'in onayı → yeni sürüm
-- [ ] `installer/release.ps1`: bulutta PowerShell ve Inno Setup yoktu, betik çalıştırılmadı
-- [ ] C++ tarafının derlenmesi (`flutter_window.cpp`)
+- [x] `installer/release.ps1`: Windows'ta çalıştı (2026-12-25)
+- [x] C++ tarafının derlenmesi (`flutter_window.cpp`) (2026-12-25)
 
 ## 6.1.0 — Klasör eşitleme
 

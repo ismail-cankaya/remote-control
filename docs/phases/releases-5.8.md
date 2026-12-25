@@ -71,7 +71,7 @@
 - [ ] Windows'ta dili değiştirince tepsi menüsü, karartma ekranı, süre uyarısı, görüşme sorusu ve "ekranınız izleniyor" yazısı; bilgisayar yeniden başlayınca da
 - [ ] Telefonda dili değiştirince ana ekran aracı ve sonraki bildirimler; uygulama kapalıyken gelen uyarı
 - [ ] İngilizcede küçük telefonda ve büyük yazı boyutunda taşan metin
-- [ ] C++ tarafının derlenmesi (tepsi) ve `tray_test`: bulutta derlenemedi
+- [x] C++ tarafının derlenmesi (tepsi) ve `tray_test` (2026-12-25)
 
 ## 5.12.1 — Güvenlik ağı ekranlarının İngilizcesi
 
