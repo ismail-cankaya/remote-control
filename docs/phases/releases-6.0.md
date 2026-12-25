@@ -50,7 +50,9 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 - `rc_core`, `desktop-app`, `mobile-app` ve birlikte çalışma testleri (Go 14, JVM 9) geçti. Kotlin `agent-core` 398: iki test yalnız Windows'ta kalıyordu (kaçırılmamış yol, NTFS'te geçersiz ad); testler düzeltildi.
 - `rc_ui`'da `phone_bluetooth_light.png` kalıyor: harf kenarları dışındaki fark %0,57, sınır %0,4. Yerleşim aynı; görüntü yenilenmedi, sınır gevşetilmedi.
 - Düzeltildi: C++ test programları kurulum paketine giriyordu (5.5.0'da da). Paket artık onları almaz, yükseltme eskileri siler.
-- Açık: 6.4.0'ın bu bilgisayara kurulması ve kurulu uygulamayla denemeler.
+- 6.4.0, 5.5.0'ın üstüne kuruldu (geri yükleme noktası 70); servis çalışıyor, uygulama açılıyor, eski test programları silindi.
+- İlk kurulum denemesi, açık olan 5.5.0 kapanamadığı için kendini geri aldı: uygulama kapatılırken `flutter_windows.dll` içinde çöktü (0xc0000005). Uygulama kapalıyken ikinci deneme geçti. 6.4.0'da aynısının olup olmadığı denenmedi.
+- Açık: eşleşmelerin kalması, dil değişimi, Hakkında sayfası (telefonsuz) ve telefon isteyen bütün maddeler.
 
 ## 6.0.0 — Uygulama içinden güncelleme
 
