@@ -423,3 +423,4 @@
 | 2026-12-24 | 5.8.0 | `rc-service uninstall-network-guard`, `driversetup.RemoveGuard` (ADR-0089) |
 | 2026-12-24 | 5.12.0 | `internal/lang`: ajanın pencerelerinin dili; `admin.language.set`, `rc-session --lang` (ADR-0093) |
 | 2026-12-25 | 6.0.0 | `driversetup/update.go`: imzalı `update.json`, indirme, SHA-256 denetimi, sessiz kurulum; `rc-service check-update`, `install-update`, `update-status`; `rc-session` güncellemeden sonra uygulamayı açar (ADR-0094) |
+| 2026-12-25 | 6.1.0 | Klasör eşitlemenin bilgisayar yanı: `fsops/sync.go` (`SyncTree`, `SyncTrashFile`, `SyncReplace`, `SyncPurge`), `transfer/sync.go` (`/files/sync`, `/files/sync/hash`), `/files/upload`'ta `root`+`rel`; yetenek `sync.folder` (ADR-0095) |

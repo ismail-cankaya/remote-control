@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
     private var clipboard: ClipboardChannel? = null
     private var pcAudio: PcAudioChannel? = null
     private var backup: io.rcontrol.mobile.backup.PhotoBackupChannel? = null
+    private var folderSync: io.rcontrol.mobile.sync.FolderSyncChannel? = null
     private var alerts: io.rcontrol.mobile.alerts.PcAlertsChannel? = null
     private var shortcuts: io.rcontrol.mobile.shortcuts.HomeShortcutsChannel? = null
     private var camera: io.rcontrol.mobile.camera.CameraChannel? = null
@@ -40,11 +41,13 @@ class MainActivity : FlutterActivity() {
         super.onStart()
         visible = true
         bluetooth?.onStart()
+        folderSync?.onStart()
     }
 
     override fun onStop() {
         visible = false
         bluetooth?.onStop()
+        folderSync?.onStop()
         super.onStop()
     }
 
@@ -73,6 +76,10 @@ class MainActivity : FlutterActivity() {
         tunnel = BluetoothTunnelChannel(applicationContext).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         pcAudio = PcAudioChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         backup = io.rcontrol.mobile.backup.PhotoBackupChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        folderSync = io.rcontrol.mobile.sync.FolderSyncChannel(this).also {
+            it.register(flutterEngine.dartExecutor.binaryMessenger)
+            if (visible) it.onStart()
+        }
         alerts = io.rcontrol.mobile.alerts.PcAlertsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         shortcuts = io.rcontrol.mobile.shortcuts.HomeShortcutsChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         camera = io.rcontrol.mobile.camera.CameraChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
@@ -101,6 +108,8 @@ class MainActivity : FlutterActivity() {
         pcAudio = null
         backup?.dispose()
         backup = null
+        folderSync?.dispose()
+        folderSync = null
         alerts?.dispose()
         alerts = null
         shortcuts?.dispose()
@@ -110,6 +119,12 @@ class MainActivity : FlutterActivity() {
         call?.dispose()
         call = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        folderSync?.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {

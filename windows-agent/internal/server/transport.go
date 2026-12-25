@@ -21,7 +21,7 @@ const (
 
 // bluetoothClosedCaps, Bluetooth'ta kapalı yeteneklerdir (ADR-0042 §6).
 var bluetoothClosedCaps = []string{
-	"audio.stream", "backup.photos", "fs.read", "fs.search", "fs.write", "fs.recycle", "screen.view", "screen.control",
+	"audio.stream", "backup.photos", "sync.folder", "fs.read", "fs.search", "fs.write", "fs.recycle", "screen.view", "screen.control",
 	"gamepad.control", "support.call", "support.video", "support.add", "clipboard.imageRead", "clipboard.imageWrite",
 }
 

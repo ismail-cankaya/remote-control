@@ -90,7 +90,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"app.launch": sess, "window.control": sess,
 			"clipboard.read": clip, "clipboard.write": clip, "clipboard.imageRead": clip, "clipboard.imageWrite": clip,
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
-			"backup.photos":     fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
+			"backup.photos":     fsCap, "sync.folder": fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"message.chat":   avail(s.d.Messages != nil),
 			"balance.limit":  avail(s.d.Balance != nil),
 			"balance.app":    avail(s.d.Balance != nil),

@@ -30,10 +30,15 @@ var contentRangeRe = regexp.MustCompile(`^bytes (\d+)-(\d+)/(\d+)$`)
 // göremeyebilir; çakışmayı gövde göndermeden burada öğrenir.
 func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request, client string) {
 	q := r.URL.Query()
-	target, err := h.fs.ResolveEntry(q.Get("path"), true)
-	if q.Get("parents") == "1" && errors.Is(err, fsops.ErrNotFound) {
+	path, sync, err := h.uploadPath(q)
+	if err != nil {
+		writeFsErr(w, err)
+		return
+	}
+	target, err := h.fs.ResolveEntry(path, true)
+	if (sync || q.Get("parents") == "1") && errors.Is(err, fsops.ErrNotFound) {
 		// Üst klasörü PUT oluşturur; henüz hiçbir şey alınmadı.
-		if !h.roomFor(w, q.Get("path"), q.Get("size"), 0) {
+		if !h.roomFor(w, path, q.Get("size"), 0) {
 			return
 		}
 		w.Header().Set("Upload-Offset", "0")
@@ -61,6 +66,9 @@ func (h *Handler) uploadOffset(w http.ResponseWriter, r *http.Request, client st
 	var off int64
 	if fi, err := os.Stat(target + partSuffix); err == nil {
 		off = fi.Size()
+		if sync && !h.index.same(target+partSuffix, q.Get("size"), q.Get("modified")) {
+			off = 0 // başka bir sürümün yarımı
+		}
 	}
 	if !h.roomFor(w, target, q.Get("size"), off) {
 		return
@@ -101,13 +109,21 @@ func (h *Handler) roomFor(w http.ResponseWriter, path, size string, off int64) b
 // doğrular ve dosyayı hedefe taşır.
 func (h *Handler) upload(w http.ResponseWriter, r *http.Request, client string) {
 	q := r.URL.Query()
-	if q.Get("parents") == "1" {
-		if err := h.fs.EnsureParent(q.Get("path")); err != nil {
-			writeFsErr(w, err)
-			return
-		}
+	path, sync, err := h.uploadPath(q)
+	if err != nil {
+		writeFsErr(w, err)
+		return
 	}
-	target, err := h.fs.ResolveEntry(q.Get("path"), true)
+	if sync {
+		err = h.fs.EnsureSyncParent(path)
+	} else if q.Get("parents") == "1" {
+		err = h.fs.EnsureParent(path)
+	}
+	if err != nil {
+		writeFsErr(w, err)
+		return
+	}
+	target, err := h.fs.ResolveEntry(path, true)
 	if err != nil {
 		writeFsErr(w, err)
 		return
@@ -126,7 +142,7 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request, client string) 
 		writeErr(w, http.StatusBadRequest, protocol.CodeInvalidParams, "Geçersiz boyut")
 		return
 	}
-	overwrite := q.Get("overwrite") == "1"
+	overwrite := sync || q.Get("overwrite") == "1"
 
 	key := strings.ToLower(target)
 	if !h.waitFree(r.Context(), key, client, true) {
@@ -183,7 +199,11 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request, client string) 
 	if !partExists {
 		setAttrs(part, windows.FILE_ATTRIBUTE_HIDDEN)
 	}
-	h.index.put(part, size, h.opts.Now())
+	var ms int64
+	if sync && !modified.IsZero() {
+		ms = modified.UnixMilli()
+	}
+	h.index.put(part, size, ms, h.opts.Now())
 	if start == 0 {
 		if err := f.Truncate(0); err != nil {
 			f.Close()
@@ -215,6 +235,25 @@ func (h *Handler) upload(w http.ResponseWriter, r *http.Request, client string) 
 	w.Header().Set("Upload-Offset", strconv.FormatInt(cur, 10))
 	if cur < size {
 		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
+	if sync {
+		// Önce part'a yazılır: hedef yerine konunca zamanı hazır olsun.
+		setAttrs(part, windows.FILE_ATTRIBUTE_NORMAL)
+		if !modified.IsZero() {
+			if err := os.Chtimes(part, modified, modified); err != nil {
+				h.log.Warn("değişiklik zamanı yazılamadı", "path", target, "err", err)
+			}
+		}
+		if !h.finishSync(w, q, part) {
+			return
+		}
+		h.index.remove(part)
+		if fi, err := os.Lstat(target); err == nil {
+			describeExisting(w, fi)
+		}
+		w.WriteHeader(http.StatusCreated)
 		return
 	}
 

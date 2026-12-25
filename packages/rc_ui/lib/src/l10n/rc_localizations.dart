@@ -10594,6 +10594,216 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bu kopya sürüm anahtarıyla derlenmediği için kendini güncelleyemez. Yeni sürümü elle kur.'**
   String get updateUnsupported;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör eşitleme'**
+  String get sectionFolderSync;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir klasör iki cihazda hep aynı kalsın'**
+  String get overviewFolderSync;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondaki ve bilgisayardaki iki klasör aynı tutulur: birinde eklenen, değişen ya da silinen dosya ötekine de geçer. Silinen ve değişen dosyaların eski hâli, klasörün içindeki “Silinenler (Remote Control)” klasöründe 30 gün durur.'**
+  String get syncIntro;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasör ekle'**
+  String get syncAdd;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce telefondaki klasörü seçin'**
+  String get syncPickPhone;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörleri okuyup yazmak için “Tüm dosyalara erişim” izni gerekir'**
+  String get syncAccess;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasör eşitlenemez; telefonun deposundan bir klasör seçin'**
+  String get syncUnsupported;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün depolama eşitlenemez; içinden bir klasör seçin'**
+  String get syncWhole;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasör zaten eşitlenen bir klasörle iç içe'**
+  String get syncOverlap;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon: {path}'**
+  String syncPhoneSide(String path);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayar: {path}'**
+  String syncPcSide(String path);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi eşitle'**
+  String get syncNow;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ev ağında kendiliğinden eşitle'**
+  String get syncAuto;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda bir şey değişince birkaç dakika içinde; bilgisayardaki değişiklikler uygulama açıkken dakikada bir, kapalıyken yaklaşık 15 dakikada bir alınır'**
+  String get syncAutoHint;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz eşitlenmedi'**
+  String get syncNever;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörler karşılaştırılıyor…'**
+  String get syncChecking;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{done} / {total} · {name}'**
+  String syncRunning(int done, int total, String name);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{when}: değişiklik yok'**
+  String syncSame(String when);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{when}: {sent} gönderildi, {received} alındı, {trashed} çöpe taşındı'**
+  String syncResult(String when, int sent, int received, int trashed);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dosya iki yanda da değişmişti; iki sürüm de duruyor, telefondakinin adında “telefondaki” yazar'**
+  String syncConflicts(int n);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dosya yapılamadı ya da o sırada kullanılıyordu; sonraki eşitlemede yeniden denenir'**
+  String syncFailed(int n);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dosyanın adı Windows’ta kullanılamıyor (ör. : ya da ?); telefonda yeniden adlandırın'**
+  String syncSkipped(int n);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dosya silinmiş görünüyor. Yanlışlık olabilir diye eşitleme durdu.'**
+  String syncAsk(int n);
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşıda da çöpe taşı'**
+  String get syncAskDelete;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri kopyala'**
+  String get syncAskRestore;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşitlemeyi kaldır'**
+  String get syncRemove;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu klasörün eşitlemesi kaldırılsın mı?'**
+  String get syncRemoveTitle;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalar iki cihazda da olduğu gibi kalır.'**
+  String get syncRemoveBody;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayardaki klasör bulunamadı; hiçbir şey değişmedi'**
+  String get syncErrorFolder;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefondaki klasör bulunamadı ya da okunamadı; hiçbir şey değişmedi'**
+  String get syncErrorLocal;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda yer kalmadı'**
+  String get syncErrorPhoneSpace;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasörde çok fazla dosya var (en çok 50.000)'**
+  String get syncErrorTooMany;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara ulaşılamadı; kalanı sonra eşitlenir'**
+  String get syncErrorConnection;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşitleme tamamlanamadı'**
+  String get syncErrorOther;
+
+  /// Klasör eşitleme (6.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Durduruldu; kalanı sonra eşitlenir'**
+  String get syncCancelled;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

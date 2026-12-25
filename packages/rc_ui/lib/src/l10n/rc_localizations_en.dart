@@ -6140,4 +6140,136 @@ class RcLocalizationsEn extends RcLocalizations {
   @override
   String get updateUnsupported =>
       'This copy was not built with the release key, so it cannot update itself. Install new versions manually.';
+
+  @override
+  String get sectionFolderSync => 'Folder sync';
+
+  @override
+  String get overviewFolderSync => 'Keep a folder the same on both devices';
+
+  @override
+  String get syncIntro =>
+      'Two folders, one on the phone and one on the computer, are kept the same: a file added, changed or deleted in one is updated in the other. Deleted files and old versions stay for 30 days in “Silinenler (Remote Control)” inside the folder.';
+
+  @override
+  String get syncAdd => 'Add folder';
+
+  @override
+  String get syncPickPhone => 'First choose the folder on the phone';
+
+  @override
+  String get syncAccess =>
+      '“All files access” permission is needed to read and write folders';
+
+  @override
+  String get syncUnsupported =>
+      'This folder can’t be synced; choose one in the phone’s storage';
+
+  @override
+  String get syncWhole =>
+      'The whole storage can’t be synced; choose a folder in it';
+
+  @override
+  String get syncOverlap => 'This folder overlaps one that is already synced';
+
+  @override
+  String syncPhoneSide(String path) {
+    return 'Phone: $path';
+  }
+
+  @override
+  String syncPcSide(String path) {
+    return 'Computer: $path';
+  }
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String get syncAuto => 'Sync automatically on the home network';
+
+  @override
+  String get syncAutoHint =>
+      'Changes on the phone go within a few minutes; changes on the computer are fetched every minute while the app is open, about every 15 minutes otherwise';
+
+  @override
+  String get syncNever => 'Not synced yet';
+
+  @override
+  String get syncChecking => 'Comparing folders…';
+
+  @override
+  String syncRunning(int done, int total, String name) {
+    return '$done / $total · $name';
+  }
+
+  @override
+  String syncSame(String when) {
+    return '$when: no changes';
+  }
+
+  @override
+  String syncResult(String when, int sent, int received, int trashed) {
+    return '$when: $sent sent, $received received, $trashed moved to trash';
+  }
+
+  @override
+  String syncConflicts(int n) {
+    return '$n files had changed on both sides; both versions are kept, the phone’s has “telefondaki” in its name';
+  }
+
+  @override
+  String syncFailed(int n) {
+    return '$n files failed or were in use; they are tried again next time';
+  }
+
+  @override
+  String syncSkipped(int n) {
+    return '$n files have names Windows can’t use (such as : or ?); rename them on the phone';
+  }
+
+  @override
+  String syncAsk(int n) {
+    return '$n files look deleted. Syncing stopped in case this is a mistake.';
+  }
+
+  @override
+  String get syncAskDelete => 'Move to trash on the other side too';
+
+  @override
+  String get syncAskRestore => 'Copy them back';
+
+  @override
+  String get syncRemove => 'Stop syncing';
+
+  @override
+  String get syncRemoveTitle => 'Stop syncing this folder?';
+
+  @override
+  String get syncRemoveBody => 'The files stay as they are on both devices.';
+
+  @override
+  String get syncErrorFolder =>
+      'The folder on the computer was not found; nothing was changed';
+
+  @override
+  String get syncErrorLocal =>
+      'The folder on the phone was not found or can’t be read; nothing was changed';
+
+  @override
+  String get syncErrorPhoneSpace => 'No space left on the phone';
+
+  @override
+  String get syncErrorTooMany =>
+      'The folder has too many files (50,000 at most)';
+
+  @override
+  String get syncErrorConnection =>
+      'Couldn’t reach the computer; the rest will sync later';
+
+  @override
+  String get syncErrorOther => 'Syncing didn’t finish';
+
+  @override
+  String get syncCancelled => 'Stopped; the rest will sync later';
 }

@@ -84,6 +84,7 @@ class PcOverview extends ConsumerWidget {
             DeviceSection.gamepad ||
             DeviceSection.presentation ||
             DeviceSection.photoBackup ||
+            DeviceSection.folderSync ||
             DeviceSection.apps => null,
             DeviceSection.camera => CameraBox(deviceId: deviceId, caps: c),
             _ when !s.enabled && s.def.id != DeviceSection.keys => RcBox(

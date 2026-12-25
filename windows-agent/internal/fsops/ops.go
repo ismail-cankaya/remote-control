@@ -185,7 +185,9 @@ const maxNewParents = 4
 
 // EnsureParent, p'nin eksik üst klasörlerini (en çok maxNewParents) oluşturur. Her klasör
 // Mkdir'in yol denetiminden geçer.
-func (f *FS) EnsureParent(p string) error {
+func (f *FS) EnsureParent(p string) error { return f.ensureParent(p, maxNewParents) }
+
+func (f *FS) ensureParent(p string, max int) error {
 	c, err := cleanPath(p)
 	if err != nil {
 		return err
@@ -202,7 +204,7 @@ func (f *FS) EnsureParent(p string) error {
 		} else if !errors.Is(err, ErrNotFound) {
 			return err
 		}
-		if missing = append(missing, dir); len(missing) > maxNewParents {
+		if missing = append(missing, dir); len(missing) > max {
 			return ErrNotFound
 		}
 	}

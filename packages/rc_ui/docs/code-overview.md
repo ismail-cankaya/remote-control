@@ -303,3 +303,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-24 | 5.11.0 | `AppPrefs.btBackground`, `BtInputDevice.setBackground` (ADR-0092) |
 | 2026-12-24 | 5.12.0 | `rc_en.arb`, `AppPrefs.language`, `l10nProvider`, `languageSyncProvider`, `rootLabel`: İngilizce arayüz (ADR-0093) |
 | 2026-12-25 | 6.0.0 | `state/app_update.dart`, `widgets/update_card.dart`: yeni sürüm kartı ve Hakkında satırları; `AppPrefs.updateCheck` (ADR-0094) |
+| 2026-12-25 | 6.1.0 | **Klasör eşitleme** bölümü: `state/folder_sync.dart`, `screens/device/folder_sync_page.dart` (ADR-0095) |

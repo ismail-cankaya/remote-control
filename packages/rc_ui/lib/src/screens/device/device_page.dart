@@ -29,6 +29,7 @@ import '../settings/device_settings.dart';
 import 'apps_section.dart';
 import '../../support/call_page.dart';
 import 'camera_page.dart';
+import 'folder_sync_page.dart';
 import 'gamepad_page.dart';
 import 'input_tabs.dart';
 import 'pc_audio_box.dart';
@@ -248,6 +249,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         add: caps.of(Cap.supportAdd) != CapabilityState.unsupported,
       ),
       DeviceSection.photoBackup => PhotoBackupPage(deviceId: _id),
+      DeviceSection.folderSync => FolderSyncPage(deviceId: _id),
       DeviceSection.gamepad when caps.bluetooth => SectionBody(
         children: [
           RcBox(

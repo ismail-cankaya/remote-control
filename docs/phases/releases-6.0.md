@@ -11,6 +11,7 @@
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 6.0.0 | Uygulama içinden güncelleme | `feature/6.0.0-in-app-update` | 115 | 0094 | 👀 |
+| 6.1.0 | Klasör eşitleme | `feature/6.1.0-folder-sync` | 116 | 0095 | 👀 |
 
 ## 6.0.0 — Uygulama içinden güncelleme
 
@@ -26,3 +27,21 @@
 - [ ] İlk yayından sonra: telefonda **Kur** → yükleme izni → Android'in onayı → yeni sürüm
 - [ ] `installer/release.ps1`: bulutta PowerShell ve Inno Setup yoktu, betik çalıştırılmadı
 - [ ] C++ tarafının derlenmesi (`flutter_window.cpp`)
+
+## 6.1.0 — Klasör eşitleme
+
+- [x] **1.** Bilgisayar: listeleme, özet, çöpe taşıma ve eski hâli saklayarak değiştirme uçları
+- [x] **2.** Telefon: üç yönlü karşılaştırma, çöp, çakışma, toplu silmede durma, kaldığı yerden sürme
+- [x] **3.** **Klasör eşitleme** bölümü, **Şimdi eşitle** servisi, ev ağında kendiliğinden
+
+Kotlin motoru gerçek Go uçlarıyla (wine altında) uçtan uca denendi: ilk birleştirme, çakışma, iki yönde silme ve değiştirme doğru çalıştı.
+
+### Elle denenecekler
+Önce önemsiz dosyalarla dolu küçük bir deneme klasörü kullanın.
+- [ ] Klasör ekleme: telefonun klasör seçicisi, bilgisayardaki klasör, ilk birleştirme
+- [ ] Telefonda ve bilgisayarda birer dosya ekleme, değiştirme, silme → **Şimdi eşitle** → ötekine geçmesi; eski hâllerin `Silinenler (Remote Control)` içinde olması
+- [ ] Aynı dosyayı iki yanda da değiştirme → iki sürümün de kalması
+- [ ] Bilgisayardaki klasörün içini tamamen boşaltma → eşitlemenin durup sorması; **Geri kopyala**
+- [ ] Bilgisayardaki klasörü yeniden adlandırma → "klasör bulunamadı", telefonda hiçbir şeyin silinmemesi
+- [ ] Ev ağında kendiliğinden: telefonda dosya ekleyip uygulamayı kapatma; bilgisayarda ekleyip bekleme
+- [ ] SD karttaki klasör; büyük bir video eşitlenirken Wi-Fi'ı kapatıp açma

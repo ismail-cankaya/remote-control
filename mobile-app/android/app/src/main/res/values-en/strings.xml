@@ -17,6 +17,10 @@
     <string name="pc_audio_playing">Playing on this phone</string>
     <string name="pc_audio_connecting">Connecting; the computer may ask for permission</string>
     <string name="pc_audio_reconnecting">Connection lost, trying again</string>
+    <string name="sync_channel">Folder sync</string>
+    <string name="sync_title">Syncing folder</string>
+    <string name="sync_paused">Sync paused</string>
+    <string name="sync_ask">%1$s: %2$d files would be deleted. Tap to decide.</string>
     <string name="backup_channel">Photo backup</string>
     <string name="backup_title">Backing up photos</string>
     <string name="backup_progress">%1$d / %2$d</string>

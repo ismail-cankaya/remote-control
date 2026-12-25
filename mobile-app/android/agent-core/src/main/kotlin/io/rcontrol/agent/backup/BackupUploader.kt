@@ -1,19 +1,14 @@
 package io.rcontrol.agent.backup
 
-import io.rcontrol.agent.audio.PinnedTrust
 import kotlinx.serialization.Serializable
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLConnection
-import java.net.URLEncoder
-import java.security.SecureRandom
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.SSLContext
 import kotlin.math.abs
 
 /** Yedeğin gideceği bilgisayar; [hosts] birincil adres önde olmak üzere `adres to port`. */
@@ -74,9 +69,9 @@ fun backupPath(
  */
 class BackupUploader(
     private val target: BackupTarget,
-    private val address: Pair<String, Int>,
+    address: Pair<String, Int>,
     /** Otomatik yedek bağlantıyı Wi-Fi'a sabitler. */
-    private val connect: (URL) -> URLConnection = URL::openConnection,
+    connect: (URL) -> URLConnection = URL::openConnection,
 ) {
     @Volatile
     private var current: HttpURLConnection? = null
@@ -84,8 +79,7 @@ class BackupUploader(
     @Volatile
     private var cancelled = false
 
-    private val sockets = SSLContext.getInstance("TLS")
-        .apply { init(null, arrayOf(PinnedTrust(target.fingerprint)), SecureRandom()) }.socketFactory
+    private val http = PinnedHttp(target, address, connect)
 
     /** Süren yüklemeyi keser; alınan kısım bilgisayarda kalır. */
     fun cancel() {
@@ -168,17 +162,6 @@ class BackupUploader(
 
     private fun request(method: String, path: String, vararg query: Pair<String, String>): HttpURLConnection {
         if (cancelled) throw IOException("durduruldu")
-        val q = (listOf("path" to path) + query).joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
-        val c = connect(URL("https", address.first, address.second, "/files/upload?$q")) as HttpsURLConnection
-        c.sslSocketFactory = sockets
-        c.setHostnameVerifier { _, _ -> true } // kimlik parmak iziyle doğrulanır
-        c.requestMethod = method
-        c.connectTimeout = 5_000
-        c.readTimeout = 30_000
-        c.instanceFollowRedirects = false
-        c.useCaches = false
-        c.setRequestProperty("Authorization", "Bearer ${target.token}")
-        current = c
-        return c
+        return http.request(method, "/files/upload", "path" to path, *query).also { current = it }
     }
 }

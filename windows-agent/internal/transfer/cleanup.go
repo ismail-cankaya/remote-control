@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -22,8 +23,11 @@ type partIndex struct {
 }
 
 type partInfo struct {
-	Size    int64     `json:"size"`
-	Created time.Time `json:"created"`
+	Size int64 `json:"size"`
+	// Modified, eşitlenen dosyanın zamanıdır (epoch ms): boyu aynı kalan yeni içerik eski yarımın
+	// üstüne eklenmesin.
+	Modified int64     `json:"modified,omitempty"`
+	Created  time.Time `json:"created"`
 }
 
 func loadIndex(path string, log *slog.Logger) *partIndex {
@@ -52,13 +56,21 @@ func (x *partIndex) size(part string) (int64, bool) {
 	return p.Size, ok
 }
 
-func (x *partIndex) put(part string, size int64, now time.Time) {
+// same, yarım yüklemenin size ve modified'lı dosyaya ait olduğudur.
+func (x *partIndex) same(part, size, modified string) bool {
 	x.mu.Lock()
 	defer x.mu.Unlock()
-	if p, ok := x.parts[part]; ok && p.Size == size {
+	p, ok := x.parts[part]
+	return ok && strconv.FormatInt(p.Size, 10) == size && strconv.FormatInt(p.Modified, 10) == modified
+}
+
+func (x *partIndex) put(part string, size, modified int64, now time.Time) {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	if p, ok := x.parts[part]; ok && p.Size == size && p.Modified == modified {
 		return
 	}
-	x.parts[part] = partInfo{Size: size, Created: now}
+	x.parts[part] = partInfo{Size: size, Modified: modified, Created: now}
 	x.saveLocked()
 }
 

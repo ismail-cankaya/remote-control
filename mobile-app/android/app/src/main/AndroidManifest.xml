@@ -143,6 +143,15 @@
             android:name=".backup.PhotoBackupService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- Klasör eşitleme (ADR-0095) -->
+        <service
+            android:name=".sync.FolderSyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name=".sync.FolderSyncService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <!-- Paylaş menüsünden bilgisayara dosya (ADR-0052) -->
         <service
             android:name=".share.ShareService"

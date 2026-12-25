@@ -79,6 +79,7 @@ export 'src/screens/file_search_page.dart';
 export 'src/screens/file_viewer.dart';
 export 'src/screens/device/pc_audio_box.dart';
 export 'src/screens/panel/now_playing_card.dart';
+export 'src/screens/device/folder_sync_page.dart';
 export 'src/screens/device/photo_backup_page.dart';
 export 'src/screens/device/presentation_page.dart';
 export 'src/screens/device/shortcuts_page.dart';
@@ -141,6 +142,7 @@ export 'package:netguard_ui/netguard_ui.dart'
 export 'src/state/guard_installer.dart';
 export 'src/state/guard_store.dart';
 export 'src/state/pc_alerts.dart';
+export 'src/state/folder_sync.dart';
 export 'src/state/photo_backup.dart';
 export 'src/state/presentation.dart';
 export 'src/state/shortcuts.dart';

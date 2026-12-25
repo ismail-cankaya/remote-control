@@ -36,6 +36,7 @@ final mobileOverrides = [
   pcAlertsProvider.overrideWithValue(const ChannelPcAlerts()),
   homeShortcutsProvider.overrideWithValue(const ChannelHomeShortcuts()),
   photoBackupProvider.overrideWithValue(const ChannelPhotoBackup()),
+  folderSyncProvider.overrideWithValue(const ChannelFolderSync()),
   pcAudioPlayerProvider.overrideWithValue(const ChannelPcAudioPlayer()),
   supportHostProvider.overrideWith((_) => ChannelSupportHost()),
   meteredProvider.overrideWith(

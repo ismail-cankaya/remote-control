@@ -84,6 +84,7 @@ abstract final class Cap {
   static const processWatch = 'process.watch'; // biten iş (1.9.1)
   static const alertsWatch = 'alerts.watch'; // uyarılar (1.9)
   static const backupPhotos = 'backup.photos'; // fotoğraf yedeği (1.8)
+  static const syncFolder = 'sync.folder'; // klasör eşitleme (6.1)
   static const pointerShow = 'pointer.show'; // sunum işaretçisi (1.7.1)
   static const appLaunch = 'app.launch';
   static const windowControl = 'window.control';

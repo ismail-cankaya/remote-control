@@ -208,6 +208,15 @@ Aynı bölümdeki **Ev ağında kendiliğinden yedekle**, evdeyken açıldığı
 
 **Videolar da yedeklensin** videoları da ekler. Yedek yarım kaldıysa **sürdür** düğmesi kaldığı yerden devam eder. **Yedekleme geçmişi** neyin ne zaman, hangi klasöre kopyalandığını gösterir.
 
+### Klasör eşitleme
+Telefonda bilgisayarı açıp **Klasör eşitleme** → **Klasör ekle** deyin; önce telefondaki, sonra bilgisayardaki klasörü seçin. Bundan sonra birinde eklenen, değişen ya da silinen dosya ötekine de geçer.
+
+- **Şimdi eşitle** hemen çalışır. **Ev ağında kendiliğinden eşitle** açıkken telefon evdeki Wi-Fi'dayken kendisi yapar.
+- Silinen dosyalar ve değişenlerin eski hâli, klasörün içindeki **Silinenler (Remote Control)** klasöründe 30 gün durur. Geri almak için dosyayı oradan eski yerine taşıyın.
+- Bir dosya iki yanda da değişmişse ikisi de kalır; telefondakinin adında "telefondaki" yazar.
+- Çok sayıda dosya birden silinmiş görünürse eşitleme durur ve sorar.
+- **Eşitlemeyi kaldır** dosyalara dokunmaz.
+
 ### Bilgisayar uyarıları
 
 Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Telefona gelen uyarılar** bölümünden **Disk dolunca** ve **Pil azalınca** seçeneklerini ayrı ayrı açabilirsiniz. Açıkken telefonda sessiz bir **Bilgisayar uyarıları açık** bildirimi durur; uygulama kapalı olsa da uyarılar gelir.

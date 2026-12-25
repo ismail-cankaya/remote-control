@@ -6053,4 +6053,135 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get updateUnsupported =>
       'Bu kopya sürüm anahtarıyla derlenmediği için kendini güncelleyemez. Yeni sürümü elle kur.';
+
+  @override
+  String get sectionFolderSync => 'Klasör eşitleme';
+
+  @override
+  String get overviewFolderSync => 'Bir klasör iki cihazda hep aynı kalsın';
+
+  @override
+  String get syncIntro =>
+      'Telefondaki ve bilgisayardaki iki klasör aynı tutulur: birinde eklenen, değişen ya da silinen dosya ötekine de geçer. Silinen ve değişen dosyaların eski hâli, klasörün içindeki “Silinenler (Remote Control)” klasöründe 30 gün durur.';
+
+  @override
+  String get syncAdd => 'Klasör ekle';
+
+  @override
+  String get syncPickPhone => 'Önce telefondaki klasörü seçin';
+
+  @override
+  String get syncAccess =>
+      'Klasörleri okuyup yazmak için “Tüm dosyalara erişim” izni gerekir';
+
+  @override
+  String get syncUnsupported =>
+      'Bu klasör eşitlenemez; telefonun deposundan bir klasör seçin';
+
+  @override
+  String get syncWhole =>
+      'Bütün depolama eşitlenemez; içinden bir klasör seçin';
+
+  @override
+  String get syncOverlap => 'Bu klasör zaten eşitlenen bir klasörle iç içe';
+
+  @override
+  String syncPhoneSide(String path) {
+    return 'Telefon: $path';
+  }
+
+  @override
+  String syncPcSide(String path) {
+    return 'Bilgisayar: $path';
+  }
+
+  @override
+  String get syncNow => 'Şimdi eşitle';
+
+  @override
+  String get syncAuto => 'Ev ağında kendiliğinden eşitle';
+
+  @override
+  String get syncAutoHint =>
+      'Telefonda bir şey değişince birkaç dakika içinde; bilgisayardaki değişiklikler uygulama açıkken dakikada bir, kapalıyken yaklaşık 15 dakikada bir alınır';
+
+  @override
+  String get syncNever => 'Henüz eşitlenmedi';
+
+  @override
+  String get syncChecking => 'Klasörler karşılaştırılıyor…';
+
+  @override
+  String syncRunning(int done, int total, String name) {
+    return '$done / $total · $name';
+  }
+
+  @override
+  String syncSame(String when) {
+    return '$when: değişiklik yok';
+  }
+
+  @override
+  String syncResult(String when, int sent, int received, int trashed) {
+    return '$when: $sent gönderildi, $received alındı, $trashed çöpe taşındı';
+  }
+
+  @override
+  String syncConflicts(int n) {
+    return '$n dosya iki yanda da değişmişti; iki sürüm de duruyor, telefondakinin adında “telefondaki” yazar';
+  }
+
+  @override
+  String syncFailed(int n) {
+    return '$n dosya yapılamadı ya da o sırada kullanılıyordu; sonraki eşitlemede yeniden denenir';
+  }
+
+  @override
+  String syncSkipped(int n) {
+    return '$n dosyanın adı Windows’ta kullanılamıyor (ör. : ya da ?); telefonda yeniden adlandırın';
+  }
+
+  @override
+  String syncAsk(int n) {
+    return '$n dosya silinmiş görünüyor. Yanlışlık olabilir diye eşitleme durdu.';
+  }
+
+  @override
+  String get syncAskDelete => 'Karşıda da çöpe taşı';
+
+  @override
+  String get syncAskRestore => 'Geri kopyala';
+
+  @override
+  String get syncRemove => 'Eşitlemeyi kaldır';
+
+  @override
+  String get syncRemoveTitle => 'Bu klasörün eşitlemesi kaldırılsın mı?';
+
+  @override
+  String get syncRemoveBody => 'Dosyalar iki cihazda da olduğu gibi kalır.';
+
+  @override
+  String get syncErrorFolder =>
+      'Bilgisayardaki klasör bulunamadı; hiçbir şey değişmedi';
+
+  @override
+  String get syncErrorLocal =>
+      'Telefondaki klasör bulunamadı ya da okunamadı; hiçbir şey değişmedi';
+
+  @override
+  String get syncErrorPhoneSpace => 'Telefonda yer kalmadı';
+
+  @override
+  String get syncErrorTooMany => 'Klasörde çok fazla dosya var (en çok 50.000)';
+
+  @override
+  String get syncErrorConnection =>
+      'Bilgisayara ulaşılamadı; kalanı sonra eşitlenir';
+
+  @override
+  String get syncErrorOther => 'Eşitleme tamamlanamadı';
+
+  @override
+  String get syncCancelled => 'Durduruldu; kalanı sonra eşitlenir';
 }

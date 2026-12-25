@@ -11,6 +11,7 @@ import (
 	iofs "io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"time"
@@ -82,7 +83,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	defer func() {
 		// Authorization başlığı asla loglanmaz.
 		h.log.Info("aktarım", "method", r.Method, "endpoint", r.URL.Path,
-			"path", r.URL.Query().Get("path"), "client", client, "status", rec.status)
+			"path", logPath(r.URL.Query()), "client", client, "status", rec.status)
 	}()
 
 	tok, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -111,11 +112,24 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		defer h.release(client)
 		h.upload(rec, r, client)
-	case r.URL.Path == "/files/download" || r.URL.Path == "/files/upload":
+	case r.URL.Path == "/files/sync" && r.Method == http.MethodGet:
+		h.syncList(rec, r)
+	case r.URL.Path == "/files/sync" && r.Method == http.MethodDelete:
+		h.syncDelete(rec, r)
+	case r.URL.Path == "/files/sync/hash" && r.Method == http.MethodGet:
+		h.syncHash(rec, r)
+	case r.URL.Path == "/files/download" || strings.HasPrefix(r.URL.Path, "/files/sync") || r.URL.Path == "/files/upload":
 		writeErr(rec, http.StatusMethodNotAllowed, protocol.CodeInvalidParams, "Desteklenmeyen yöntem")
 	default:
 		writeErr(rec, http.StatusNotFound, protocol.CodeNotFound, "Bilinmeyen uç nokta")
 	}
+}
+
+func logPath(q url.Values) string {
+	if q.Has("root") {
+		return q.Get("root") + `\` + q.Get("rel")
+	}
+	return q.Get("path")
 }
 
 func (h *Handler) acquire(client string) bool {
