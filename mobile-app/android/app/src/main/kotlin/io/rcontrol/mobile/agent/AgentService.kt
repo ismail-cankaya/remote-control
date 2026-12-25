@@ -75,7 +75,7 @@ class AgentService : Service() {
 
     /** Ekran paylaşımı bildirimi; null: paylaşım yok. */
     sealed interface ScreenNote {
-        data class Sharing(val viewer: String) : ScreenNote
+        data class Sharing(val viewer: String, val recording: Boolean = false) : ScreenNote
         data object Standby : ScreenNote
     }
 
@@ -189,7 +189,9 @@ class AgentService : Service() {
             .setContentTitle(
                 when (note) {
                     null -> agentLine
-                    is ScreenNote.Sharing -> localized(R.string.screen_sharing_title, note.viewer)
+                    is ScreenNote.Sharing -> localized(
+                        if (note.recording) R.string.screen_recording_title else R.string.screen_sharing_title, note.viewer,
+                    )
                     ScreenNote.Standby -> localized(R.string.screen_standby_title)
                 },
             )

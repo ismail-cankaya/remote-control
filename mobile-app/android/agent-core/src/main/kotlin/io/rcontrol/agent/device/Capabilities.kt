@@ -12,7 +12,7 @@ const val CAP_UNSUPPORTED = "unsupported"
 /** Özellik var ama Bluetooth bağlantısından kullanılamaz (ADR-0042). */
 const val CAP_TRANSPORT = "transport_unsupported"
 
-private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control", "clipboard.imageWrite", "camera.stream")
+private val CLOSED_ON_BLUETOOTH = setOf("fs.read", "fs.write", "fs.recycle", "screen.view", "screen.control", "screen.record", "clipboard.imageWrite", "camera.stream")
 
 /**
  * Android yetenek tablosu (ADR-0025, ADR-0030, protocol/README.md §5.2). [screen]: ekran yayını
@@ -60,6 +60,7 @@ fun capabilities(
         },
         "screen.view" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED,
         "screen.control" to if (screen) acc else CAP_UNSUPPORTED,
+        "screen.record" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED, // ADR-0096
         "camera.stream" to camera,
         "netguard" to if (guard) CAP_AVAILABLE else CAP_UNSUPPORTED,
         "alerts.watch" to if (guard) CAP_AVAILABLE else CAP_UNSUPPORTED, // yalnız "guard" türü

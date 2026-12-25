@@ -8,6 +8,7 @@
     <string name="accessibility_description">Lets the paired Remote Control app on your computer perform system actions on this phone (Back, Home, Recent apps, Notifications, Quick settings, Power menu, Lock screen), tap from the PC during screen streaming and type into the focused field. If you allowed it, approves the screen recording prompt automatically within 10 seconds of the PC\'s request. In child mode, looks at the name of the app in front and covers it if it isn\'t allowed. Doesn\'t record screen content or watch what you type.</string>
     <string name="notification_listener_label">Remote Control — show notifications on the PC</string>
     <string name="screen_sharing_title">Sharing screen · %1$s</string>
+    <string name="screen_recording_title">Your screen is being RECORDED · %1$s</string>
     <string name="screen_standby_title">Screen sharing on (standby)</string>
     <string name="screen_consent_channel">Screen sharing request</string>
     <string name="screen_consent_title">A PC wants to see your screen</string>

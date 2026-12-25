@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
@@ -6,9 +7,12 @@ import 'package:rc_core/rc_core.dart';
 import '../state/agent_session.dart';
 import '../state/panel_providers.dart';
 import '../state/reconnect.dart';
+import '../state/transfers.dart';
+import '../state/view_cache.dart' show safeLocalName;
 import 'input/input_event.dart';
 import 'last_frame.dart';
 import 'screen_peer.dart';
+import 'screen_recorder.dart';
 
 /// Yayının evresi. [interrupted]: bağlantı koptu, yeniden bağlanınca yayın kendiliğinden
 /// yeniden başlatılacak (ADR-0034 §4).
@@ -40,6 +44,7 @@ class ScreenViewState {
     this.consentAuto = false,
     this.resumed = false,
     this.noVideo = false,
+    this.recordingSince,
   });
 
   final ScreenPhase phase;
@@ -70,6 +75,9 @@ class ScreenViewState {
   /// Bağlantı kuruldu ama [kScreenNoVideoAfter] içinde hiç kare gelmedi.
   final bool noVideo;
 
+  /// Kaydın başladığı an; null: kayıt yok (ADR-0096).
+  final DateTime? recordingSince;
+
   ScreenViewState copyWith({
     ScreenPhase? phase,
     int? monitor,
@@ -85,6 +93,7 @@ class ScreenViewState {
     bool? consentAuto,
     bool? resumed,
     bool? noVideo,
+    DateTime? Function()? recordingSince,
   }) => ScreenViewState(
     phase: phase ?? this.phase,
     monitor: monitor ?? this.monitor,
@@ -100,6 +109,9 @@ class ScreenViewState {
     consentAuto: consentAuto ?? this.consentAuto,
     resumed: resumed ?? this.resumed,
     noVideo: noVideo ?? this.noVideo,
+    recordingSince: recordingSince == null
+        ? this.recordingSince
+        : recordingSince(),
   );
 }
 
@@ -110,6 +122,9 @@ const kScreenBusyRetryFor = Duration(seconds: 20);
 
 /// Canlı yayında ilk kare bu sürede gelmezse kullanıcıya söylenir.
 const kScreenNoVideoAfter = Duration(seconds: 8);
+
+/// Kayıt durdurulunca yoldaki karelerin beklendiği süre.
+const kRecordDrain = Duration(seconds: 2);
 
 class ScreenSessionNotifier extends Notifier<ScreenViewState> {
   ScreenSessionNotifier(this.deviceId);
@@ -348,6 +363,65 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     resumed: true,
   );
 
+  ScreenRecorder? _recorder;
+  StreamSubscription<Uint8List?>? _recordSub;
+
+  /// Kaydı başlatır. İzlenen cihaz önce "kaydediliyor" yazısını gösterir; gösteremezse hata
+  /// fırlatılır ve kayıt olmaz. Dönen kaydın `done`'ı, kayıt neden biterse bitsin gelir.
+  /// [name]: uzantısız dosya adı.
+  Future<ScreenRecorder?> startRecording(String name) async {
+    final peer = _peer, s = _session;
+    if (peer == null ||
+        s == null ||
+        _recorder != null ||
+        state.phase != ScreenPhase.live) {
+      return null;
+    }
+    final r = _recorder = ScreenRecorder(
+      ref.read(downloadSinkProvider),
+      deviceId,
+      safeLocalName(name),
+      onFailed: () => unawaited(stopRecording()),
+    );
+    // Kanal yanıttan önce açılabilir: önce dinlenir.
+    _recordSub = peer.recording.listen((m) {
+      m == null ? _endRecording() : r.add(m);
+    });
+    try {
+      await s.screenRecord(true);
+    } catch (_) {
+      if (_recorder == r) _endRecording();
+      rethrow;
+    }
+    if (ref.mounted && _recorder == r) {
+      state = state.copyWith(recordingSince: DateTime.now);
+    }
+    return r;
+  }
+
+  /// Ajan kanalı kapatınca (bekleyen kareler geldikten sonra) dosya biter.
+  Future<void> stopRecording() async {
+    final r = _recorder;
+    if (r == null) return;
+    try {
+      await _session?.screenRecord(false);
+      await r.done.timeout(kRecordDrain);
+    } catch (_) {
+      // yayın durmuş ya da kanal kapanmamış olabilir: eldeki kadarı kaydedilir
+    }
+    if (_recorder == r) _endRecording();
+  }
+
+  void _endRecording() {
+    final r = _recorder;
+    if (r == null) return;
+    _recorder = null;
+    unawaited(_recordSub?.cancel());
+    _recordSub = null;
+    unawaited(r.finish());
+    if (ref.mounted) state = state.copyWith(recordingSince: () => null);
+  }
+
   /// Giriş olayını PC'ye gönderir.
   void send(InputEvent e) => _peer?.send(e);
 
@@ -401,6 +475,7 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
 
   Future<void> _teardown({required bool remote}) async {
     _noVideo?.cancel();
+    _endRecording();
     if (_peer == null && _subs.isEmpty) return; // zaten kapalı
     final peer = _peer;
     _peer = null;

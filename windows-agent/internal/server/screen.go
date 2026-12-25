@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	"remotecontrol/windows-agent/internal/audit"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/screen"
 	"remotecontrol/windows-agent/internal/screen/capture"
@@ -20,6 +21,7 @@ type ScreenService interface {
 	Elevate(ctx context.Context, owner screen.Owner, password *string) error
 	SyncElevation(ctx context.Context) error
 	SendSas(owner screen.Owner) error
+	Record(owner screen.Owner, on bool) error
 	Stop(owner screen.Owner) error
 	ConnClosed(owner screen.Owner)
 	Revoke(owner screen.Owner, reason string)
@@ -50,6 +52,8 @@ func (c *conn) screenErr(err error) *rpcError {
 		return unavailableReason("Başka bir ekran yayını sürüyor", "busy")
 	case errors.Is(err, screen.ErrUnsupported):
 		return unavailableReason("Ekran yayını bu bilgisayarda kullanılamıyor (FFmpeg yok)", "unsupported")
+	case errors.Is(err, screen.ErrNoIndicator):
+		return unavailableReason("Bilgisayarda kayıt yazısı gösterilemedi", "no_indicator")
 	case errors.Is(err, screen.ErrNotStreaming):
 		return unavailableReason("Ekran yayını yok", "not_streaming")
 	case errors.Is(err, screen.ErrBadSDP):
@@ -168,6 +172,23 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 	case "screen.sendSas":
 		if err := sc.SendSas(c); err != nil {
 			return nil, c.screenErr(err)
+		}
+		return struct{}{}, nil
+	case "screen.record":
+		var p struct {
+			Active *bool `json:"active"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		if p.Active == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "active gerekli")
+		}
+		if err := sc.Record(c, *p.Active); err != nil {
+			return nil, c.screenErr(err)
+		}
+		if c.s.d.Authz != nil {
+			c.s.d.Authz.Record(c.subject(), msg.Method, audit.ResultAllowed, map[bool]string{true: "başladı", false: "durdu"}[*p.Active])
 		}
 		return struct{}{}, nil
 	case "screen.stop":

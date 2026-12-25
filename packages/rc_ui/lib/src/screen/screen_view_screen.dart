@@ -31,6 +31,7 @@ import 'input/scan_codes.dart';
 import 'input/touch_to_android.dart';
 import 'input/touch_to_pc.dart';
 import 'screen_peer.dart';
+import 'recording_badge.dart';
 import 'screen_session.dart';
 import 'screen_top_bar.dart';
 import 'special_keys_bar.dart';
@@ -560,6 +561,59 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }());
   }
 
+  bool _recordStarting = false;
+
+  /// Sonuç, görünüm kapandıktan sonra da (yayın kopsa bile) söylenir.
+  Future<void> _toggleRecord(bool on) async {
+    if (!on) return _n.stopRecording();
+    if (_recordStarting) return;
+    _recordStarting = true;
+    final l10n = RcLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    void say(String text) =>
+        messenger?.showSnackBar(SnackBar(content: Text(text)));
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    try {
+      final r = await _n.startRecording(
+        l10n.screenRecordFile(
+          ref.read(pairedAgentProvider(widget.deviceId))?.displayName ?? '',
+          '${now.year}-${two(now.month)}-${two(now.day)} '
+          '${two(now.hour)}.${two(now.minute)}.${two(now.second)}',
+        ),
+      );
+      if (r == null) return;
+      say(l10n.screenRecordStarted);
+      unawaited(
+        r.done.then((res) {
+          final files = res.files;
+          if (files.isNotEmpty) {
+            say(
+              files.length == 1
+                  ? l10n.screenRecordSaved(files.first)
+                  : l10n.screenRecordSavedMany(files.length, files.first),
+            );
+          }
+          if (res.error != null) {
+            say(l10n.screenRecordFailed);
+          } else if (files.isEmpty) {
+            say(l10n.screenRecordEmpty);
+          }
+        }),
+      );
+    } catch (e) {
+      say(switch (e) {
+        RcRemoteException(reason: 'no_indicator') =>
+          l10n.screenRecordNoIndicator,
+        RcRemoteException(reason: 'unsupported') =>
+          l10n.screenRecordUnsupported,
+        _ => describeActionError(l10n, e),
+      });
+    } finally {
+      _recordStarting = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
@@ -667,6 +721,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       onKeysBar: () => ref
           .read(appPrefsProvider.notifier)
           .changeQuietly((p) => p.copyWith(showKeysBar: !p.showKeysBar)),
+      onRecord: caps?.of(Cap.screenRecord) == CapabilityState.available
+          ? () => unawaited(_toggleRecord(st.recordingSince == null))
+          : null,
       onMonitor: (m) => _n.configure(monitor: m),
       onQuality: (q) => _n.configure(quality: q),
       onStop: _stop,
@@ -740,10 +797,23 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                             Positioned(
                               top: _menu ? 52 : 4,
                               right: 4,
-                              child: _MenuButton(
-                                open: _menu,
-                                stats: _menu || !showStats ? null : st.stats,
-                                onTap: () => setState(() => _menu = !_menu),
+                              child: Row(
+                                children: [
+                                  if (st.recordingSince case final since?
+                                      when !_menu)
+                                    RecordingBadge(
+                                      since: since,
+                                      onStop: () =>
+                                          unawaited(_toggleRecord(false)),
+                                    ),
+                                  _MenuButton(
+                                    open: _menu,
+                                    stats: _menu || !showStats
+                                        ? null
+                                        : st.stats,
+                                    onTap: () => setState(() => _menu = !_menu),
+                                  ),
+                                ],
                               ),
                             ),
                         ],

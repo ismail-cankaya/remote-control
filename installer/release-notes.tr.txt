@@ -1,2 +1,3 @@
 Yeni sürümler artık uygulamanın içinden kuruluyor.
 Klasör eşitleme: seçtiğiniz klasör telefonda ve bilgisayarda hep aynı kalır.
+Ekran kaydı: izlediğiniz ekranı videoya kaydedin. Kaydedilen cihazda bunu söyleyen bir yazı görünür.

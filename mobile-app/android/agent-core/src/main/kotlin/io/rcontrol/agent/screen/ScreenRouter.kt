@@ -41,6 +41,10 @@ class ScreenRouter(private val m: ScreenManager?, private val next: Router) : Ro
                 checkMonitor(p)
                 m.configure(conn, quality(p))
             }
+            "screen.record" -> {
+                m.record(conn, p.optBool("active") ?: throw invalidParams("active gerekli"))
+                EMPTY
+            }
             "screen.stop" -> {
                 m.stop(conn)
                 EMPTY

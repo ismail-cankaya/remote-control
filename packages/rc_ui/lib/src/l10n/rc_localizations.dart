@@ -8966,7 +8966,7 @@ abstract class RcLocalizations {
   /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarın ekranını, açık pencerelerini ve dosyalarını açabilir. Ekran izlenirken üstte bir yazı çıkar; ebeveyn ayardan gizlemeye izin verdiyse çıkmayabilir'**
+  /// **'Bilgisayarın ekranını, açık pencerelerini ve dosyalarını açabilir. Ekran izlenirken üstte bir yazı çıkar; ebeveyn ayardan gizlemeye izin verdiyse çıkmayabilir. Ekranı videoya da kaydedebilir; kaydederken yazı her zaman çıkar'**
   String get childSeenPhoneHint;
 
   /// Çocuk ekranı ve Ne görülüyor? (5.6.5)
@@ -10804,6 +10804,72 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Durduruldu; kalanı sonra eşitlenir'**
   String get syncCancelled;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekranı kaydet'**
+  String get screenRecordStart;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı durdur ve kaydet'**
+  String get screenRecordStop;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kaydı {name} {date}'**
+  String screenRecordFile(String name, String date);
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt başladı. Karşı cihazda kaydedildiği yazar. Kayıtta ses yoktur.'**
+  String get screenRecordStarted;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt kaydedildi: {path}'**
+  String screenRecordSaved(String path);
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt {count} dosya olarak kaydedildi: {path}'**
+  String screenRecordSavedMany(int count, String path);
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilecek görüntü gelmedi'**
+  String get screenRecordEmpty;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt kaydedilemedi'**
+  String get screenRecordFailed;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Karşı cihaz \"kaydediliyor\" yazısını gösteremediği için kayıt başlamadı. Telefonda Remote Control bildirimleri açık olmalı; bilgisayarda oturum açık olmalı.'**
+  String get screenRecordNoIndicator;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazın ekranı kaydedilemiyor'**
+  String get screenRecordUnsupported;
+
+  /// Ekran kaydı (ADR-0096)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kaydı'**
+  String get auditScreenRecord;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

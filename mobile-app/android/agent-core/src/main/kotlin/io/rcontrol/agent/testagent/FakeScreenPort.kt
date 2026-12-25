@@ -37,6 +37,7 @@ class FakeScreenPort : ScreenPort {
             override var size = size
             override suspend fun answer(sdp: String) = Unit
             override fun setQuality(q: Quality, size: DisplaySize): DisplaySize = size.also { this.size = it }
+            override fun record(on: Boolean): String? = null
             override fun close() = Unit
         }
 

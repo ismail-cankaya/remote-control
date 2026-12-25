@@ -60,6 +60,12 @@ interface MediaSession {
 
     /** Yakalama boyutunu ve bit hızını değiştirir; uygulanan boyutu döner. */
     fun setQuality(q: Quality, size: DisplaySize): DisplaySize
+
+    /**
+     * Kareleri ayrıca `record` DataChannel'ına yazar ya da bırakır (ADR-0096). Açmadan önce
+     * telefonda "kaydediliyor" görünür; `null`: oldu, yoksa neden (`unsupported`, `no_indicator`).
+     */
+    fun record(on: Boolean): String?
     fun close()
 }
 

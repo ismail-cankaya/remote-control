@@ -143,6 +143,7 @@ abstract class AgentSession {
 
   /// Ctrl+Alt+Del (`screen.sendSas`); karşı PC'de izin gerekir.
   Future<void> screenSendSas();
+  Future<void> screenRecord(bool active);
   Future<void> screenStop();
   Stream<ScreenEvent> get screenEvents;
 
@@ -382,6 +383,8 @@ class RcAgentSession implements AgentSession {
       _screen.elevate(password: password);
   @override
   Future<void> screenSendSas() => _screen.sendSas();
+  @override
+  Future<void> screenRecord(bool active) => _screen.record(active);
   @override
   Future<void> screenStop() => _screen.stop();
   @override

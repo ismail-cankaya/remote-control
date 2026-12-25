@@ -188,6 +188,16 @@ class ScreenManager(
         }
     }
 
+    /** İzleyen kaydı açar ya da kapatır; durum telefonun bildiriminde görünür. */
+    suspend fun record(owner: ConnectionContext, on: Boolean) {
+        val s = owned(owner)
+        when (val why = s.session.record(on)) {
+            null -> Unit
+            "no_indicator" -> throw reasonError(ErrorCodes.UNAVAILABLE, "Telefonda bildirimler kapalı; kayıt yazısı gösterilemiyor", why)
+            else -> throw reasonError(ErrorCodes.UNAVAILABLE, "Bu telefonda ekran kaydedilemiyor", why)
+        }
+    }
+
     suspend fun stop(owner: ConnectionContext) {
         val cur = mutex.withLock { state }
         when {

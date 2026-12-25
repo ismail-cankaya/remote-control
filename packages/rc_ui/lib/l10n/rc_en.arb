@@ -1478,7 +1478,7 @@
   "childSeenLog": "Time and rule changes",
   "childSeenLogHint": "Time running out, requests for more time and changed rules are kept for 180 days",
   "childSeenPhone": "What a paired phone can do",
-  "childSeenPhoneHint": "It can open the computer's screen, open windows and files. A notice is shown at the top while the screen is being viewed; it may not appear if a parent allowed hiding it in settings",
+  "childSeenPhoneHint": "It can open the computer's screen, open windows and files. A notice is shown at the top while the screen is being viewed; it may not appear if a parent allowed hiding it in settings. It can also record the screen to a video; the notice always appears while recording",
   "childUnseen": "What digital balance doesn't record",
   "childUnseenHint": "Your messages, what you type, window titles and the pages you visit",
   "balancePrivate": "Other accounts",
@@ -1784,5 +1784,16 @@
   "syncErrorTooMany": "The folder has too many files (50,000 at most)",
   "syncErrorConnection": "Couldn’t reach the computer; the rest will sync later",
   "syncErrorOther": "Syncing didn’t finish",
-  "syncCancelled": "Stopped; the rest will sync later"
+  "syncCancelled": "Stopped; the rest will sync later",
+  "screenRecordStart": "Record screen",
+  "screenRecordStop": "Stop and save recording",
+  "screenRecordFile": "Screen recording {name} {date}",
+  "screenRecordStarted": "Recording started. The other device shows that it is being recorded. There is no sound.",
+  "screenRecordSaved": "Recording saved: {path}",
+  "screenRecordSavedMany": "Recording saved as {count} files: {path}",
+  "screenRecordEmpty": "No picture arrived to record",
+  "screenRecordFailed": "The recording could not be saved",
+  "screenRecordNoIndicator": "Recording did not start because the other device could not show that it is being recorded. On a phone, Remote Control notifications must be on; on a PC, someone must be signed in.",
+  "screenRecordUnsupported": "This device's screen cannot be recorded",
+  "auditScreenRecord": "Screen recording"
 }

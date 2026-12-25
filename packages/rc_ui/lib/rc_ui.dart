@@ -38,6 +38,8 @@ export 'src/screen/input/touch_to_android.dart';
 export 'src/screen/input/touch_to_pc.dart';
 export 'src/screen/screen_peer.dart';
 export 'src/screen/last_frame.dart';
+export 'src/screen/h264_mp4.dart';
+export 'src/screen/screen_recorder.dart';
 export 'src/screen/screen_session.dart';
 export 'src/screen/screen_tab.dart';
 export 'src/screen/screen_view_screen.dart';

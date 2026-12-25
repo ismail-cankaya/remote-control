@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/pion/ice/v4"
@@ -39,6 +40,9 @@ type Stream struct {
 	cfg   StreamConfig
 	pc    *webrtc.PeerConnection
 	track *webrtc.TrackLocalStaticSample
+
+	recMu sync.Mutex
+	rec   atomic.Pointer[recorder] // sürerken dolu (ADR-0096)
 
 	closeOnce sync.Once
 }
@@ -146,6 +150,9 @@ func (s *Stream) Answer(sdp string) error {
 func (s *Stream) Pump(src Source) {
 	sp := &auSplitter{emit: func(au []byte) {
 		_ = s.track.WriteSample(media.Sample{Data: au, Duration: FrameDuration})
+		if r := s.rec.Load(); r != nil {
+			r.frame(au, time.Now())
+		}
 	}}
 	for {
 		kind, p, err := src.Next()

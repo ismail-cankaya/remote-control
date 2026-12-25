@@ -1,11 +1,14 @@
 package io.rcontrol.mobile.screen
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import io.rcontrol.agent.screen.DisplaySize
 import io.rcontrol.agent.screen.Ice
 import io.rcontrol.agent.screen.MediaSession
 import io.rcontrol.agent.screen.Quality
+import io.rcontrol.agent.screen.RecordFrames
+import io.rcontrol.agent.screen.RecordSink
 import io.rcontrol.agent.screen.StreamListener
 import io.rcontrol.agent.screen.bitrate
 import kotlinx.coroutines.CompletableDeferred
@@ -28,6 +31,7 @@ import org.webrtc.VideoCodecInfo
 import org.webrtc.VideoEncoder
 import org.webrtc.VideoEncoderFactory
 import org.webrtc.VideoSource
+import java.nio.ByteBuffer
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -43,6 +47,7 @@ class WebRtcStream private constructor(
     private val capturer: RcScreenCapturer,
     private val transceiver: RtpTransceiver,
     private val channel: DataChannel,
+    private val tap: EncoderTap?,
     override val encoder: String,
     override val offerSdp: String,
     @Volatile override var size: DisplaySize,
@@ -62,7 +67,63 @@ class WebRtcStream private constructor(
         return size
     }
 
+    private var recording: Recording? = null
+    private val finished = mutableListOf<DataChannel>()
+
+    /** SCTP kurulu olduğundan `record` kanalı yeniden anlaşma gerektirmez. */
+    @Synchronized
+    override fun record(on: Boolean): String? {
+        val tap = tap ?: return "unsupported"
+        recording?.let {
+            if (on) return null
+            it.stop(tap)
+            finished += it.channel
+            recording = null
+        }
+        if (!on) return null
+        val dc = pc.createDataChannel("record", DataChannel.Init().apply { ordered = true }) ?: return "unsupported"
+        recording = Recording(dc, tap) { runCatching { helper.forceFrame() } }
+        return null
+    }
+
+    /** Ekran değişmese de ilk kare gitsin diye kanal açılınca son kare yeniden kodlatılır. */
+    private class Recording(val channel: DataChannel, tap: EncoderTap, forceFrame: () -> Unit) {
+        private val frames = RecordFrames(
+            object : RecordSink {
+                override val open get() = channel.state() == DataChannel.State.OPEN
+                override fun buffered() = channel.bufferedAmount()
+                override fun send(b: ByteArray) = channel.send(DataChannel.Buffer(ByteBuffer.wrap(b), true))
+            },
+            SystemClock::elapsedRealtime,
+        ) { tap.wantKey = true }
+
+        init {
+            channel.registerObserver(object : DataChannel.Observer {
+                override fun onBufferedAmountChange(previous: Long) = Unit
+                override fun onMessage(b: DataChannel.Buffer) = Unit
+                override fun onStateChange() {
+                    if (channel.state() != DataChannel.State.OPEN) return
+                    tap.wantKey = true
+                    forceFrame()
+                }
+            })
+            tap.sink = frames::frame
+        }
+
+        fun stop(tap: EncoderTap) {
+            tap.sink = null
+            frames.stop()
+            runCatching { channel.unregisterObserver() }
+            runCatching { channel.close() }
+        }
+    }
+
     override fun close() {
+        synchronized(this) {
+            record(false)
+            finished.forEach { runCatching { it.dispose() } }
+            finished.clear()
+        }
         runCatching { capturer.stopCapture() }
         runCatching { capturer.dispose() }
         runCatching { channel.unregisterObserver() }
@@ -83,6 +144,8 @@ class WebRtcStream private constructor(
         internal const val GATHER_TIMEOUT_MS = 2_000L
 
         private var factory: PeerConnectionFactory? = null
+        private var screenFactory: PeerConnectionFactory? = null
+        private var screenTap: EncoderTap? = null
         private var egl: EglBase? = null
         internal var encoderName = ""
             private set
@@ -104,6 +167,24 @@ class WebRtcStream private constructor(
             return f to e
         }
 
+        /**
+         * Ekranın kendi fabrikası: kodlayıcısı [EncoderTap] ile sarılır, böylece aynı anda süren
+         * kamera yayınının kareleri ekran kaydına karışmaz. Donanım H.264 yoksa kayıt da yoktur.
+         */
+        @Synchronized
+        private fun screenFactory(ctx: Context): Triple<PeerConnectionFactory, EglBase, EncoderTap?> {
+            val (_, e) = factory(ctx)
+            screenFactory?.let { return Triple(it, e, screenTap) }
+            val (enc, name) = chooseEncoder(e)
+            val tap = if (name == "h264_hw") EncoderTap() else null
+            val f = PeerConnectionFactory.builder()
+                .setVideoEncoderFactory(if (tap == null) enc else tap.wrap(enc))
+                .createPeerConnectionFactory()
+            screenFactory = f
+            screenTap = tap
+            return Triple(f, e, tap)
+        }
+
         /** Donanım H.264 (Constrained Baseline) varsa o, yoksa yazılım VP8; teklifte tek kodlayıcı ailesi. */
         private fun chooseEncoder(e: EglBase): Pair<VideoEncoderFactory, String> {
             val hw = HardwareVideoEncoderFactory(e.eglBaseContext, false, false)
@@ -120,7 +201,7 @@ class WebRtcStream private constructor(
 
         /** Yakalamayı başlatır ve teklifi hazırlar. */
         suspend fun open(ctx: Context, q: Quality, size: DisplaySize, dpi: Int, l: StreamListener): WebRtcStream {
-            val (f, e) = factory(ctx)
+            val (f, e, tap) = screenFactory(ctx)
             val gathered = CompletableDeferred<Unit>()
             val cfg = PeerConnection.RTCConfiguration(emptyList()).apply {
                 sdpSemantics = PeerConnection.SdpSemantics.UNIFIED_PLAN
@@ -157,7 +238,7 @@ class WebRtcStream private constructor(
                 pc.await { o -> setLocalDescription(o, offer) }
                 withTimeoutOrNull(GATHER_TIMEOUT_MS) { gathered.await() }
                 val sdp = pc.localDescription?.description ?: offer.description
-                return WebRtcStream(pc, source, helper, capturer, tr, ch, encoderName, sdp, size)
+                return WebRtcStream(pc, source, helper, capturer, tr, ch, tap, encoderName, sdp, size)
             } catch (t: Throwable) {
                 runCatching { capturer.stopCapture() }
                 runCatching { capturer.dispose() }

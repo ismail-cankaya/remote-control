@@ -12,6 +12,7 @@
 |---|---|---|---|---|---|
 | 6.0.0 | Uygulama içinden güncelleme | `feature/6.0.0-in-app-update` | 115 | 0094 | 👀 |
 | 6.1.0 | Klasör eşitleme | `feature/6.1.0-folder-sync` | 116 | 0095 | 👀 |
+| 6.2.0 | Ekran kaydı | `feature/6.2.0-screen-recording` | 117 | 0096 | 👀 |
 
 ## 6.0.0 — Uygulama içinden güncelleme
 
@@ -45,3 +46,20 @@ Kotlin motoru gerçek Go uçlarıyla (wine altında) uçtan uca denendi: ilk bir
 - [ ] Bilgisayardaki klasörü yeniden adlandırma → "klasör bulunamadı", telefonda hiçbir şeyin silinmemesi
 - [ ] Ev ağında kendiliğinden: telefonda dosya ekleyip uygulamayı kapatma; bilgisayarda ekleyip bekleme
 - [ ] SD karttaki klasör; büyük bir video eşitlenirken Wi-Fi'ı kapatıp açma
+
+## 6.2.0 — Ekran kaydı
+
+- [x] **1.** Bilgisayar: `screen.record`, `record` kanalı, gizlenemeyen "KAYDEDİLİYOR" göstergesi, denetim günlüğü
+- [x] **2.** Telefon: donanım kodlayıcısından kareleri alma, bildirimde ve ekranda kayıt yazısı
+- [x] **3.** İzleyen: kaydet düğmesi, süre, MP4 yazıcı, yayın bitince kendiliğinden saklama
+
+Üretilen MP4, ffprobe ve ffmpeg ile denendi: kare sayısı, süre ve her karenin görüntüsü kaynakla aynı. Kayıt kanalı gerçek WebRTC bağlantısı üzerinden sınandı.
+
+### Elle denenecekler
+- [ ] Telefondan bilgisayarı izlerken **Ekranı kaydet** → bilgisayarda "KAYDEDİLİYOR" yazısı → durdurma → videoyu telefonda açma
+- [ ] Bilgisayardan telefonu izlerken aynısı; telefonda bildirim ve kısa yazı; videoyu Windows'ta açma
+- [ ] "Yönetici olarak bağlan" ile göstergesiz izlerken kayda başlama → yazının gelmesi, durunca gitmesi
+- [ ] Kayıt sırasında telefonu döndürme → iki dosya
+- [ ] Kayıt sırasında Wi-Fi'ı kapatma → o ana kadarki videonun açılması
+- [ ] Telefonda bildirimler kapalıyken kaydın reddedilmesi
+- [ ] Kamera yayını sürerken telefonun ekranını izleme ve kaydetme (ekran artık ayrı bir WebRTC fabrikası kullanıyor)

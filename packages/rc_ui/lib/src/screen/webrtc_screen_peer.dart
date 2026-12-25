@@ -56,6 +56,7 @@ class WebRtcScreenPeer implements ScreenPeer, CameraPeer {
     };
     pc.onDataChannel = (ch) {
       if (ch.label == 'input') _dc = ch;
+      if (ch.label == 'record') _onRecord(ch);
     };
     pc.onConnectionState = (s) {
       if (_state.isClosed) return;
@@ -83,6 +84,23 @@ class WebRtcScreenPeer implements ScreenPeer, CameraPeer {
     final local = await pc.getLocalDescription();
     _poll = Timer.periodic(const Duration(seconds: 1), (_) => _pollStats());
     return local?.sdp ?? ans.sdp!;
+  }
+
+  final _recording = StreamController<Uint8List?>.broadcast();
+  @override
+  Stream<Uint8List?> get recording => _recording.stream;
+
+  void _onRecord(RTCDataChannel ch) {
+    ch
+      ..onMessage = (m) {
+        if (m.isBinary && !_recording.isClosed) _recording.add(m.binary);
+      }
+      ..onDataChannelState = (s) {
+        if (s == RTCDataChannelState.RTCDataChannelClosed &&
+            !_recording.isClosed) {
+          _recording.add(null);
+        }
+      };
   }
 
   Future<void> _pollStats() async {
@@ -175,6 +193,7 @@ class WebRtcScreenPeer implements ScreenPeer, CameraPeer {
     if (_captured) {
       await deleteFrameFile(); // süresi dolan çekim geç yazmış olabilir
     }
+    await _recording.close();
     await _state.close();
     await _stats.close();
   }

@@ -2169,6 +2169,14 @@ class FakeAgentSession implements AgentSession {
     if (sasError case final e?) throw e;
   }
 
+  /// Verilirse `screenRecord` bu hatayı fırlatır.
+  Object? recordError;
+  @override
+  Future<void> screenRecord(bool active) async {
+    screenCalls.add('record:$active');
+    if (recordError case final e?) throw e;
+  }
+
   @override
   Future<void> screenStop() async => screenCalls.add('stop');
   @override
@@ -2304,6 +2312,9 @@ class FakeScreenPeer implements ScreenPeer {
   Stream<ScreenStats> get stats => statsCtl.stream;
   @override
   Stream<PeerState> get state => stateCtl.stream;
+  final recordCtl = StreamController<Uint8List?>.broadcast();
+  @override
+  Stream<Uint8List?> get recording => recordCtl.stream;
   @override
   Future<void> close() async => closed = true;
 }

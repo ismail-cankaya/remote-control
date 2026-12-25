@@ -69,5 +69,10 @@ class ScreenClient {
   /// {reason: sas_not_allowed}`; 0.8.0 öncesi ajan `unknown_method` döner.
   Future<void> sendSas() => _c.request('screen.sendSas');
 
+  /// Kareleri ayrıca `record` DataChannel'ından yollatır; izlenen cihazda "kaydediliyor"
+  /// görünür (ADR-0096). Gösterilemezse `unavailable {reason: no_indicator}`.
+  Future<void> record(bool active) =>
+      _c.request('screen.record', {'active': active});
+
   Future<void> stop() => _c.request('screen.stop');
 }

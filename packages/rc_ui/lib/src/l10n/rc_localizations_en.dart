@@ -5182,7 +5182,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get childSeenPhoneHint =>
-      'It can open the computer\'s screen, open windows and files. A notice is shown at the top while the screen is being viewed; it may not appear if a parent allowed hiding it in settings';
+      'It can open the computer\'s screen, open windows and files. A notice is shown at the top while the screen is being viewed; it may not appear if a parent allowed hiding it in settings. It can also record the screen to a video; the notice always appears while recording';
 
   @override
   String get childUnseen => 'What digital balance doesn\'t record';
@@ -6272,4 +6272,46 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get syncCancelled => 'Stopped; the rest will sync later';
+
+  @override
+  String get screenRecordStart => 'Record screen';
+
+  @override
+  String get screenRecordStop => 'Stop and save recording';
+
+  @override
+  String screenRecordFile(String name, String date) {
+    return 'Screen recording $name $date';
+  }
+
+  @override
+  String get screenRecordStarted =>
+      'Recording started. The other device shows that it is being recorded. There is no sound.';
+
+  @override
+  String screenRecordSaved(String path) {
+    return 'Recording saved: $path';
+  }
+
+  @override
+  String screenRecordSavedMany(int count, String path) {
+    return 'Recording saved as $count files: $path';
+  }
+
+  @override
+  String get screenRecordEmpty => 'No picture arrived to record';
+
+  @override
+  String get screenRecordFailed => 'The recording could not be saved';
+
+  @override
+  String get screenRecordNoIndicator =>
+      'Recording did not start because the other device could not show that it is being recorded. On a phone, Remote Control notifications must be on; on a PC, someone must be signed in.';
+
+  @override
+  String get screenRecordUnsupported =>
+      'This device\'s screen cannot be recorded';
+
+  @override
+  String get auditScreenRecord => 'Screen recording';
 }

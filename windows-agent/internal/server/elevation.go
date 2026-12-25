@@ -44,7 +44,7 @@ var remotePolicy = authz.Policy{}.
 		"media.get", "media.control", "media.art",
 		"input.keys", "input.send", "pointer.move", "pointer.hide",
 		"fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete",
-		"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop",
+		"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop",
 		"gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop",
 		"support.answer", "support.close", "support.end",
 	).

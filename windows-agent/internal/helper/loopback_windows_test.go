@@ -16,6 +16,7 @@ func TestIndicatorNoteText(t *testing.T) {
 	}{
 		{indicatorNote{screen: true, screenViewer: "A"}, "● Ekranınız uzaktan izleniyor — A"},
 		{indicatorNote{screen: true}, "● Ekranınız uzaktan izleniyor"},
+		{indicatorNote{screen: true, recording: true, screenViewer: "A"}, "● Ekranınız KAYDEDİLİYOR — A"},
 		{indicatorNote{audio: true, audioViewer: "A"}, "● Bilgisayarın sesi dinleniyor — A"},
 		{indicatorNote{screen: true, audio: true, screenViewer: "A", audioViewer: "A"}, "● Ekranınız izleniyor, ses dinleniyor — A"},
 		{indicatorNote{screen: true, audio: true, screenViewer: "A", audioViewer: "B"}, "● Ekranınız uzaktan izleniyor, ses dinleniyor"},

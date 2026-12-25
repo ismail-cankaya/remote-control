@@ -36,10 +36,12 @@ type fakeOps struct {
 	confirmTimedOut bool
 }
 
-func (f *fakeOps) ScreenIndicator(active bool, viewer string) error {
+func (f *fakeOps) ScreenIndicator(active, recording bool, viewer string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if active {
+	if active && recording {
+		f.indicator = append(f.indicator, "rec "+viewer)
+	} else if active {
 		f.indicator = append(f.indicator, "on "+viewer)
 	} else {
 		f.indicator = append(f.indicator, "off")
@@ -385,10 +387,13 @@ func TestScreenIndicatorAndMonitors(t *testing.T) {
 	if _, perr := call(t, h, "screen.indicator", `{"active":false}`); perr != nil {
 		t.Fatal(perr)
 	}
+	if _, perr := call(t, h, "screen.indicator", `{"active":true,"recording":true,"viewer":"T"}`); perr != nil {
+		t.Fatal(perr)
+	}
 	if _, perr := call(t, h, "screen.indicator", `{"viewer":"x"}`); perr == nil || perr.Code != protocol.CodeInvalidParams {
 		t.Errorf("active yok = %v", perr)
 	}
-	if len(ops.indicator) != 2 || ops.indicator[0] != "on Telefon" || ops.indicator[1] != "off" {
+	if len(ops.indicator) != 3 || ops.indicator[2] != "rec T" || ops.indicator[0] != "on Telefon" || ops.indicator[1] != "off" {
 		t.Errorf("gösterge = %v", ops.indicator)
 	}
 	if got, _ := call(t, h, "screen.monitors", ""); got != `{"monitors":[{"index":0,"name":"D1","primary":true}]}` {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +20,9 @@ Capabilities screenCaps({bool view = true}) => Capabilities(
         ? CapabilityState.available
         : CapabilityState.unsupported,
     Cap.screenControl: view
+        ? CapabilityState.available
+        : CapabilityState.unsupported,
+    Cap.screenRecord: view
         ? CapabilityState.available
         : CapabilityState.unsupported,
   },
@@ -63,6 +67,7 @@ void main() {
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [session]),
         screenPeer: () => peer,
+        downloadSink: FakeDownloadSink(Directory.systemTemp),
         admin: admin,
         prefs: prefs,
         prefsStore: prefsStore,
@@ -83,6 +88,45 @@ void main() {
     await t.tap(find.text('Yayını başlat'));
     await settle(t);
   }
+
+  testWidgets('kayıt: önce cihaza bildirilir, süre görünür, durunca söylenir', (
+    t,
+  ) async {
+    await startStream(t);
+    session.recordError = const RcRemoteException('unavailable', 'yok', {
+      'reason': 'no_indicator',
+    });
+    await t.tap(find.byTooltip('Ekranı kaydet'));
+    await settle(t);
+    expect(find.textContaining('"kaydediliyor" yazısını'), findsOneWidget);
+    expect(find.byTooltip('Ekranı kaydet'), findsOneWidget);
+
+    session.recordError = null;
+    await t.tap(find.byTooltip('Ekranı kaydet'));
+    await settle(t);
+    expect(session.screenCalls.last, 'record:true');
+    expect(find.text('00:00'), findsOneWidget);
+
+    await t.tap(find.byTooltip('Kaydı durdur ve kaydet'));
+    await t.pump();
+    expect(session.screenCalls.last, 'record:false');
+    peer.recordCtl.add(null); // ajan kanalı kapattı
+    await settle(t);
+    expect(find.byTooltip('Ekranı kaydet'), findsOneWidget);
+    await t.pump(const Duration(seconds: 12)); // sıradaki bildirimler
+    await settle(t);
+    await t.pump(kRecordDrain);
+  });
+
+  testWidgets('yayın bitince süren kayıt da biter', (t) async {
+    await startStream(t);
+    await t.tap(find.byTooltip('Ekranı kaydet'));
+    await settle(t);
+    session.screenEventsCtl.add(const ScreenStopped('ice'));
+    await settle(t);
+    expect(session.screenCalls, isNot(contains('record:false')));
+    expect(peer.closed, isTrue);
+  });
 
   testWidgets('hiç kare gelmezse siyah ekran yerine açıklama', (t) async {
     await startStream(t);

@@ -143,6 +143,7 @@ var (
 // indicatorNote göstergenin nedenleridir: ekran izleniyor, ses dinleniyor, görüşme sürüyor.
 type indicatorNote struct {
 	screen, audio             bool
+	recording                 bool // izleyen ekranı kaydediyor (ADR-0096)
 	screenViewer, audioViewer string
 
 	call      bool
@@ -165,7 +166,7 @@ func (n indicatorNote) callText() string {
 	}
 	parts := []string{first}
 	if n.screen {
-		p := lang.T("ekranınız izleniyor", "your screen is being viewed")
+		p := n.screenVerb()
 		if n.screenViewer != "" && n.screenViewer != n.callName {
 			p += " (" + n.screenViewer + ")"
 		}
@@ -181,6 +182,13 @@ func (n indicatorNote) callText() string {
 	return s
 }
 
+func (n indicatorNote) screenVerb() string {
+	if n.recording {
+		return lang.T("ekranınız kaydediliyor", "your screen is being recorded")
+	}
+	return lang.T("ekranınız izleniyor", "your screen is being viewed")
+}
+
 func (n indicatorNote) text() string {
 	with := func(s, viewer string) string {
 		if viewer == "" {
@@ -191,6 +199,10 @@ func (n indicatorNote) text() string {
 	switch {
 	case n.call:
 		return n.callText()
+	case n.recording && n.audio:
+		return with(lang.T("● Ekranınız KAYDEDİLİYOR, ses dinleniyor", "● Your screen is being RECORDED, sound is being heard"), n.screenViewer)
+	case n.recording:
+		return with(lang.T("● Ekranınız KAYDEDİLİYOR", "● Your screen is being RECORDED"), n.screenViewer)
 	case n.screen && n.audio && n.screenViewer == n.audioViewer:
 		return with(lang.T("● Ekranınız izleniyor, ses dinleniyor", "● Your screen is being viewed, sound is being heard"), n.screenViewer)
 	case n.screen && n.audio:
@@ -277,8 +289,8 @@ func registerIndicatorClass() error {
 }
 
 // ScreenIndicator ekran izleme göstergesini açar (varsa metnini günceller) ya da kapatır.
-func (o *WindowsOps) ScreenIndicator(active bool, viewer string) error {
-	return updateIndicator(func(n *indicatorNote) { n.screen, n.screenViewer = active, viewer })
+func (o *WindowsOps) ScreenIndicator(active, recording bool, viewer string) error {
+	return updateIndicator(func(n *indicatorNote) { n.screen, n.recording, n.screenViewer = active, active && recording, viewer })
 }
 
 // AudioIndicator ses dinleme göstergesini açar ya da kapatır.

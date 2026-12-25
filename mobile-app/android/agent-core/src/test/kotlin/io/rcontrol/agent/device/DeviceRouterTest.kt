@@ -174,7 +174,7 @@ class DeviceRouterTest {
                     "power.logoff" to "unsupported",
                     "process.list" to "unsupported", "process.kill" to "unsupported",
                     "clipboard.read" to "unsupported", "clipboard.write" to "available", "clipboard.imageWrite" to "available", "android.ring" to "no_permission",
-                    "screen.view" to "available", "screen.control" to a,
+                    "screen.view" to "available", "screen.control" to a, "screen.record" to "available",
                     "camera.stream" to "unsupported",
                 ),
                 caps,

@@ -4,6 +4,7 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 import '../theme/rc_colors.dart';
 import 'input/touch_to_pc.dart';
+import 'recording_badge.dart';
 import 'screen_session.dart';
 import 'stats_overlay.dart';
 
@@ -36,7 +37,11 @@ class ScreenTopBar extends StatelessWidget {
     this.onChat,
     this.call = false,
     this.onCall,
+    this.onRecord,
   });
+
+  /// Kaydı başlatır ya da durdurur; null: bu cihaz kaydedilemez.
+  final VoidCallback? onRecord;
 
   /// Görüşme paneli açık mı; [onCall] null: hedefte görüşme yok.
   final bool call;
@@ -244,6 +249,15 @@ class ScreenTopBar extends StatelessWidget {
                       : null,
                   onPressed: onCall,
                 ),
+              if (onRecord case final record?)
+                if (st.recordingSince case final since?)
+                  RecordingBadge(since: since, onStop: record)
+                else
+                  IconButton(
+                    tooltip: l10n.screenRecordStart,
+                    icon: const Icon(Icons.fiber_manual_record_outlined),
+                    onPressed: record,
+                  ),
               if (!fullscreen)
                 IconButton(
                   tooltip: l10n.screenFullscreen,

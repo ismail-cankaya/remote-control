@@ -5112,7 +5112,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get childSeenPhoneHint =>
-      'Bilgisayarın ekranını, açık pencerelerini ve dosyalarını açabilir. Ekran izlenirken üstte bir yazı çıkar; ebeveyn ayardan gizlemeye izin verdiyse çıkmayabilir';
+      'Bilgisayarın ekranını, açık pencerelerini ve dosyalarını açabilir. Ekran izlenirken üstte bir yazı çıkar; ebeveyn ayardan gizlemeye izin verdiyse çıkmayabilir. Ekranı videoya da kaydedebilir; kaydederken yazı her zaman çıkar';
 
   @override
   String get childUnseen => 'Dijital dengenin kaydetmedikleri';
@@ -6184,4 +6184,45 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get syncCancelled => 'Durduruldu; kalanı sonra eşitlenir';
+
+  @override
+  String get screenRecordStart => 'Ekranı kaydet';
+
+  @override
+  String get screenRecordStop => 'Kaydı durdur ve kaydet';
+
+  @override
+  String screenRecordFile(String name, String date) {
+    return 'Ekran kaydı $name $date';
+  }
+
+  @override
+  String get screenRecordStarted =>
+      'Kayıt başladı. Karşı cihazda kaydedildiği yazar. Kayıtta ses yoktur.';
+
+  @override
+  String screenRecordSaved(String path) {
+    return 'Kayıt kaydedildi: $path';
+  }
+
+  @override
+  String screenRecordSavedMany(int count, String path) {
+    return 'Kayıt $count dosya olarak kaydedildi: $path';
+  }
+
+  @override
+  String get screenRecordEmpty => 'Kaydedilecek görüntü gelmedi';
+
+  @override
+  String get screenRecordFailed => 'Kayıt kaydedilemedi';
+
+  @override
+  String get screenRecordNoIndicator =>
+      'Karşı cihaz \"kaydediliyor\" yazısını gösteremediği için kayıt başlamadı. Telefonda Remote Control bildirimleri açık olmalı; bilgisayarda oturum açık olmalı.';
+
+  @override
+  String get screenRecordUnsupported => 'Bu cihazın ekranı kaydedilemiyor';
+
+  @override
+  String get auditScreenRecord => 'Ekran kaydı';
 }

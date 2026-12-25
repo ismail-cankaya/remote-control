@@ -154,6 +154,8 @@ class _Peer implements ScreenPeer {
   @override
   Stream<PeerState> get state => _state.stream;
   @override
+  Stream<Uint8List?> get recording => const Stream.empty();
+  @override
   Future<void> close() async {}
 }
 

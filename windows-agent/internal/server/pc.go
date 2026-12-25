@@ -101,6 +101,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"netguard":       avail(s.d.Netguard != nil && s.d.Netguard.Info().State != netguard.StateAbsent),
 			"alerts.watch":   avail(s.d.Alerts != nil),
 			"screen.view":    avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),
+			"screen.record":   avail(s.screenAvailable()), // izleyen kaydedebilir (ADR-0096)
 			"gamepad.control": avail(s.d.Gamepad != nil),
 			"support.call":    call, "support.video": call, "support.add": call,
 		},
@@ -444,7 +445,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.clipboard(msg)
 	case "fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
-	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop":
+	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop":
 		return c.dispatchScreen(msg)
 	case "gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop":
 		return c.dispatchGamepad(msg)

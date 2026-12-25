@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.view.Display
+import android.widget.Toast
 import io.rcontrol.agent.screen.Consent
 import io.rcontrol.agent.screen.DisplaySize
 import io.rcontrol.agent.screen.MediaSession
@@ -86,9 +87,26 @@ class AndroidScreenPort(private val ctx: Context) : ScreenPort {
 
     override suspend fun open(q: Quality, size: DisplaySize, viewer: String, l: StreamListener): MediaSession {
         val s = WebRtcStream.open(ctx, q, size, ctx.resources.displayMetrics.densityDpi, l)
+        var recording = false
         streaming = true
         AgentService.setScreenNote(AgentService.ScreenNote.Sharing(viewer))
         return object : MediaSession by s {
+            /** Yazı önce gösterilir; bildirimler kapalıysa kayıt açılmaz (ADR-0096). */
+            override fun record(on: Boolean): String? {
+                if (on == recording) return null
+                if (on && !ctx.getSystemService(NotificationManager::class.java).areNotificationsEnabled()) return "no_indicator"
+                AgentService.setScreenNote(AgentService.ScreenNote.Sharing(viewer, on))
+                val why = s.record(on)
+                if (why != null) {
+                    AgentService.setScreenNote(AgentService.ScreenNote.Sharing(viewer))
+                    return why
+                }
+                recording = on
+                // Bildirim sessizdir; başladığı an ekranda da söylenir.
+                if (on) main.post { Toast.makeText(ctx, ctx.localized(R.string.screen_recording_title, viewer), Toast.LENGTH_LONG).show() }
+                return null
+            }
+
             override fun close() {
                 s.close()
                 streaming = false

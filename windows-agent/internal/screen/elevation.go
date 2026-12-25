@@ -63,7 +63,7 @@ func (m *Manager) SyncElevation(ctx context.Context) error {
 	}
 	want := a.owner.Elevated()
 	a.mu.Lock()
-	had, hide := a.approved, a.hideIndicator && !m.watched.Load()
+	had, hide := a.approved, a.hideIndicator && !m.watched.Load() && !a.recording
 	if had && !want {
 		a.approved = false
 	}
@@ -119,7 +119,7 @@ func (m *Manager) SetWatched(on bool) {
 		return // bu arada durdu
 	}
 	a.mu.Lock()
-	hidden := a.approved && a.hideIndicator
+	hidden := a.approved && a.hideIndicator && !a.recording
 	a.mu.Unlock()
 	if hidden {
 		m.indicator(on, a.owner.Name())

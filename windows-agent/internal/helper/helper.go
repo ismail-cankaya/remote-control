@@ -31,7 +31,7 @@ type Ops interface {
 	// dönüşüm mümkün değilse kalıcı silmez, ErrRecycleUnavailable döner.
 	Recycle(path string) error
 	// ScreenIndicator, ekran yayını sürerken PC'de görünen göstergeyi açar/kapatır (Faz 5).
-	ScreenIndicator(active bool, viewer string) error
+	ScreenIndicator(active, recording bool, viewer string) error
 	// Monitors, monitör listesidir (screen.monitors, yayın yokken).
 	Monitors() (any, error)
 	// ConfirmElevation, PC'de yönetici kontrolü sorusunu gösterir (screen.confirm).
@@ -219,6 +219,10 @@ func Handler(ops Ops, sessionID uint32, user string) ipc.Handler {
 			if perr != nil {
 				return nil, perr
 			}
+			recording, perr := boolField(m, "recording", false)
+			if perr != nil {
+				return nil, perr
+			}
 			var viewer string
 			if raw, ok := m["viewer"]; ok && json.Unmarshal(raw, &viewer) != nil {
 				return nil, invalid("viewer dize olmalı")
@@ -226,7 +230,7 @@ func Handler(ops Ops, sessionID uint32, user string) ipc.Handler {
 			if r := []rune(viewer); len(r) > 64 {
 				viewer = string(r[:64])
 			}
-			if err := ops.ScreenIndicator(active, viewer); err != nil {
+			if err := ops.ScreenIndicator(active, recording, viewer); err != nil {
 				return nil, unavailable("Ekran göstergesi gösterilemedi")
 			}
 			return struct{}{}, nil

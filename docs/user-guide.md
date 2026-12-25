@@ -217,6 +217,14 @@ Telefonda bilgisayarı açıp **Klasör eşitleme** → **Klasör ekle** deyin; 
 - Çok sayıda dosya birden silinmiş görünürse eşitleme durur ve sorar.
 - **Eşitlemeyi kaldır** dosyalara dokunmaz.
 
+### Ekran kaydı
+Bir cihazın ekranını izlerken üst çubuktaki **Ekranı kaydet** düğmesine basın; kırmızı süre göründüğü sürece kayıt alınır. Yeniden basınca video kaydedilir: bilgisayarda İndirilenler'e, telefonda `Download/RemoteControl` klasörüne.
+
+- Kaydedilen cihazda "Ekranınız KAYDEDİLİYOR" yazar; bu yazı gizlenemez.
+- Kayıtta ses yoktur.
+- Yayın kapanır ya da bağlantı koparsa o ana kadarki kayıt saklanır.
+- Kayıt sırasında monitör ya da kalite değişir, telefon dönerse video birden çok dosya olur.
+
 ### Bilgisayar uyarıları
 
 Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Telefona gelen uyarılar** bölümünden **Disk dolunca** ve **Pil azalınca** seçeneklerini ayrı ayrı açabilirsiniz. Açıkken telefonda sessiz bir **Bilgisayar uyarıları açık** bildirimi durur; uygulama kapalı olsa da uyarılar gelir.

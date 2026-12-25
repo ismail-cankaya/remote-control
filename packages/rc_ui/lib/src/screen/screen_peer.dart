@@ -52,6 +52,9 @@ abstract class ScreenPeer {
   /// DataChannel açık değilse olay düşer.
   void send(InputEvent e);
 
+  /// `record` DataChannel'ının mesajları; null: kanal kapandı (ADR-0096).
+  Stream<Uint8List?> get recording;
+
   Stream<ScreenStats> get stats;
   Stream<PeerState> get state;
   Future<void> close();

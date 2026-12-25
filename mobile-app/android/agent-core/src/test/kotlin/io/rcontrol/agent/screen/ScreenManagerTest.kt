@@ -41,6 +41,12 @@ class FakeSession(override var size: DisplaySize, private val log: MutableList<S
         return size
     }
 
+    var recordFails: String? = null
+    override fun record(on: Boolean): String? {
+        log += "record:$on"
+        return recordFails
+    }
+
     override fun close() {
         closed = true
         log += "close"
@@ -154,6 +160,21 @@ class ScreenManagerTest {
         assertEquals("v=0 fake", res["sdp"]!!.jsonPrimitive.content)
         assertEquals("h264_hw", res["encoder"]!!.jsonPrimitive.content)
         assertEquals(listOf(864, 1920, 30), listOf("width", "height", "fps").map { res[it]!!.jsonPrimitive.int })
+    }
+
+    @Test
+    fun recordOnlyByOwnerWithReason() = runTest {
+        port.projection = true
+        val m = manager()
+        val o = Owner()
+        assertEquals("not_streaming", reason(assertThrows<RpcException> { m.record(o.ctx, true) }))
+        started(m, o)
+        assertEquals("not_streaming", reason(assertThrows<RpcException> { m.record(Owner().ctx, true) }))
+        m.record(o.ctx, true)
+        m.record(o.ctx, false)
+        assertEquals(listOf("record:true", "record:false"), port.calls.takeLast(2))
+        port.session!!.recordFails = "no_indicator"
+        assertEquals("no_indicator", reason(assertThrows<RpcException> { m.record(o.ctx, true) }))
     }
 
     @Test

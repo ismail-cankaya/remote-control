@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -73,6 +74,10 @@ func (f *fakeScreen) SendSas(owner screen.Owner) error {
 	f.log("sas")
 	return f.sasErr
 }
+func (f *fakeScreen) Record(_ screen.Owner, on bool) error {
+	f.log(fmt.Sprintf("record %v", on))
+	return nil
+}
 func (f *fakeScreen) Stop(owner screen.Owner) error {
 	f.log("stop")
 	owner.SendEvent("screen.stopped", map[string]string{"reason": "client"})
@@ -95,7 +100,7 @@ func newScreenEnv(t *testing.T, fs *fakeScreen) *pcEnv {
 	return newPCEnvWith(t, true, func(d *ControlDeps) { d.Screen = fs })
 }
 
-var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.stop"}
+var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop"}
 
 func TestUnpairedScreenStartUnauthorized(t *testing.T) {
 	fs := &fakeScreen{available: true}
@@ -155,6 +160,10 @@ func TestScreenStartAndErrors(t *testing.T) {
 	if e.Code != protocol.CodeUnavailable || d["reason"] != "not_streaming" {
 		t.Errorf("configure: %s %v", e.Code, d)
 	}
+	if e := errorOf(t, c.call("screen.record", map[string]any{})); e.Code != protocol.CodeInvalidParams {
+		t.Errorf("active yok: %s", e.Code)
+	}
+	resultOf(t, c.call("screen.record", map[string]any{"active": true}))
 	resultOf(t, c.call("screen.stop", map[string]any{}))
 	deadline := time.Now().Add(2 * time.Second)
 	for {

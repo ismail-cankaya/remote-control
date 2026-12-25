@@ -313,3 +313,4 @@
 | 2026-12-24 | 5.12.0 | `AppLanguage.kt`, `values-en/strings.xml`: bildirim, araç ve çocuk ekranı metinleri uygulamanın dilinde; `rc/language` kanalı (ADR-0093) |
 | 2026-12-25 | 6.0.0 | `ApkInstaller.kt` (indirme, denetim, kurma; Güvenlik ağıyla ortak), `AppUpdater.kt`, `agent-core/update/UpdateManifest.kt` (ADR-0094) |
 | 2026-12-25 | 6.1.0 | Klasör eşitleme: `agent-core/sync` (`planSync`, `LocalFolder`, `SyncRemote`, `SyncRun`, `SyncStore`), `sync/FolderSync.kt` (kayıt, zamanlama), `FolderSyncService`, `FolderSyncChannel`; ortak `backup/PinnedHttp.kt` (ADR-0095) |
+| 2026-12-25 | 6.2.0 | Ekran kaydı (ADR-0096): `agent-core` `screen/RecordFrames`, `screen/EncoderTap` (kodlayıcıyı sarar), ekranın ayrı WebRTC fabrikası, bildirimde "KAYDEDİLİYOR" |

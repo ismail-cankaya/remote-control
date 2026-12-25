@@ -132,6 +132,7 @@ type active struct {
 	approved  bool // yönetici kontrolü yardımcıya uygulandı
 	// hideIndicator: "yönetici olarak bağlan" — onaydan sonra gösterge kapanır (ADR-0029).
 	hideIndicator bool
+	recording     bool // izleyen kaydediyor: gösterge gizlenemez (ADR-0096)
 
 	elevMu sync.Mutex // SyncElevation sıraya girer; mu'dan önce alınır
 }

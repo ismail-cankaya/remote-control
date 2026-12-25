@@ -78,6 +78,9 @@ abstract final class Cap {
   // Ekran yayını (Faz 5, protocol/README.md §5.10).
   static const screenView = 'screen.view';
   static const screenControl = 'screen.control';
+
+  /// İzleyen yayını kaydedebilir (ADR-0096).
+  static const screenRecord = 'screen.record';
   // Uygulamalar (Faz 10, §5.11–5.12).
   static const inputKeys = 'input.keys'; // kısayol paneli (1.5)
   static const inputSend = 'input.send'; // fare ve klavye (1.15)

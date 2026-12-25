@@ -10,7 +10,7 @@ import (
 // Gerçek gösterge penceresini 2 sn açar, metni günceller ve kapatır.
 func TestSpikeIndicator(t *testing.T) {
 	o := &WindowsOps{}
-	if err := o.ScreenIndicator(true, "Test Telefonu"); err != nil {
+	if err := o.ScreenIndicator(true, false, "Test Telefonu"); err != nil {
 		t.Fatal(err)
 	}
 	ind.mu.Lock()
@@ -20,11 +20,11 @@ func TestSpikeIndicator(t *testing.T) {
 		t.Fatal("pencere yok")
 	}
 	time.Sleep(time.Second)
-	if err := o.ScreenIndicator(true, "Başka"); err != nil {
+	if err := o.ScreenIndicator(true, false, "Başka"); err != nil {
 		t.Fatal(err)
 	}
 	time.Sleep(time.Second)
-	_ = o.ScreenIndicator(false, "")
+	_ = o.ScreenIndicator(false, false, "")
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
 		ind.mu.Lock()
@@ -65,8 +65,8 @@ func TestSpikeCallIndicator(t *testing.T) {
 	}
 	open()
 	o := &WindowsOps{}
-	_ = o.ScreenIndicator(true, "Test Telefonu")
-	_ = o.ScreenIndicator(false, "")
+	_ = o.ScreenIndicator(true, false, "Test Telefonu")
+	_ = o.ScreenIndicator(false, false, "")
 	if !s.CallIndicatorShown() {
 		t.Fatal("ekran göstergesinin kapanması görüşmeyi etkilememeli")
 	}
