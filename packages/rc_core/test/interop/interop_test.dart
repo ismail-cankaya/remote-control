@@ -166,6 +166,64 @@ void agentTests(AgentKind kind) {
 
   int port() => ready['port'] as int;
 
+  test('misafir yalnız izler, dosyaya ve ötekilere erişemez', () async {
+    final admin = await _elevatedAdmin(
+      port: ready['adminPort'] as int,
+      token: ready['adminToken'] as String,
+    );
+    addTearDown(admin.close);
+    const guest = ClientIdentity(
+      clientId: 'interop-guest',
+      name: 'Misafir',
+      platform: 'android',
+      appVersion: '0.1.0',
+    );
+    final offer = await admin.startPairing(guest: const Duration(minutes: 5));
+    final u = PairingUri.parse(offer.qrUri);
+    final a = await pairWithQr(
+      PairingUri(
+        host: '127.0.0.1',
+        port: port(),
+        deviceId: u.deviceId,
+        fingerprint: u.fingerprint,
+        secret: u.secret,
+        name: u.name,
+      ),
+      guest,
+    );
+    final left = a.guestUntil!.difference(DateTime.now());
+    expect(left.inSeconds, inInclusiveRange(4 * 60, 5 * 60 + 5));
+    final row = (await admin.listDevices()).singleWhere(
+      (d) => d.clientId == guest.clientId,
+    );
+    expect(row.guestUntil, isNotNull);
+
+    final c = await connectPaired(a, guest);
+    addTearDown(c.close);
+    final caps = Capabilities.fromJson(await c.request('device.capabilities'));
+    expect(caps.guest, isTrue);
+    expect(caps.of(Cap.fsRead), CapabilityState.unsupported);
+    await c.request('screen.monitors');
+    for (final method in ['fs.roots', 'power.lock', 'system.info']) {
+      await expectLater(
+        c.request(method),
+        throwsA(
+          isA<RcRemoteException>().having((e) => e.reason, method, 'guest'),
+        ),
+      );
+    }
+
+    // İptal, misafirin açık bağlantısını da kapatır.
+    await admin.revoke(guest.clientId);
+    await c.done.timeout(const Duration(seconds: 5));
+    await expectLater(
+      connectPaired(a, guest),
+      throwsA(
+        isA<RcPairingException>().having((e) => e.reason, 'reason', 'revoked'),
+      ),
+    );
+  });
+
   test('QR ve SAS eşleştirmesi, device.info, iptal', () async {
     final admin = await _elevatedAdmin(
       port: ready['adminPort'] as int,

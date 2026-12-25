@@ -96,6 +96,8 @@ Kotlin motoru gerçek Go uçlarıyla (wine altında) uçtan uca denendi: ilk bir
 - [x] **2.** Telefon ajanı: aynı kurallar, her yayında telefonun sahibinin onayı
 - [x] **3.** Misafir kodu ve süre seçimi, kalan süre, misafirin sade cihaz sayfası
 
+Misafir akışı iki ajanla da (Go wine altında, Android çekirdeği JVM'de) gerçek bağlantı üzerinden uçtan uca denendi: eşleşme, kalan süre, izinsiz isteklerin reddi, iptalde bağlantının kapanması.
+
 ### Elle denenecekler
 İkinci bir telefon ya da bilgisayar gerekir.
 - [ ] Bilgisayarda 15 dakikalık misafir kodu → ikinci telefondan bağlanma → yalnız **Yayını başlat** görünmesi, dokunmanın işe yaramaması, göstergede "(misafir)" yazması
