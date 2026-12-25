@@ -20,6 +20,7 @@ class MainActivity : FlutterActivity() {
     private var call: io.rcontrol.mobile.call.CallChannel? = null
     private var approve: ApproveChannel? = null
     private var child: io.rcontrol.mobile.child.ChildModeChannel? = null
+    private var voice: io.rcontrol.mobile.voice.VoiceChannel? = null
     private var visible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,10 +87,13 @@ class MainActivity : FlutterActivity() {
         call = io.rcontrol.mobile.call.CallChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         approve = ApproveChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         child = io.rcontrol.mobile.child.ChildModeChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
+        voice = io.rcontrol.mobile.voice.VoiceChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
         agent = AgentChannel(this).also { it.register(flutterEngine.dartExecutor.binaryMessenger) }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        voice?.dispose()
+        voice = null
         child?.dispose()
         child = null
         approve?.dispose()
@@ -134,6 +138,7 @@ class MainActivity : FlutterActivity() {
         alerts?.onPermissionResult(requestCode)
         camera?.onPermissionResult(requestCode)
         call?.onPermissionResult(requestCode)
+        voice?.onPermissionResult(requestCode)
         io.rcontrol.mobile.agent.PermissionWatcher.notifyChanged()
     }
 }

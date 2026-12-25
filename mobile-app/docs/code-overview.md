@@ -315,3 +315,4 @@
 | 2026-12-25 | 6.1.0 | Klasör eşitleme: `agent-core/sync` (`planSync`, `LocalFolder`, `SyncRemote`, `SyncRun`, `SyncStore`), `sync/FolderSync.kt` (kayıt, zamanlama), `FolderSyncService`, `FolderSyncChannel`; ortak `backup/PinnedHttp.kt` (ADR-0095) |
 | 2026-12-25 | 6.2.0 | Ekran kaydı (ADR-0096): `agent-core` `screen/RecordFrames`, `screen/EncoderTap` (kodlayıcıyı sarar), ekranın ayrı WebRTC fabrikası, bildirimde "KAYDEDİLİYOR" |
 | 2026-12-25 | 6.3.0 | Misafir erişimi (ADR-0097): `server/Guest.kt`, `PairedStore.findSession`, `Connection.guest`, süre bitince `AgentServer.guestExpired`; misafire otomatik ekran onayı yok |
+| 2026-12-25 | 6.4.0 | Sesli komut (ADR-0098): `voice/VoiceChannel.kt` (`rc/voice`), `SpeechRecognizer`; önce telefonda çalışan tanıma, sonra varsayılan hizmet |

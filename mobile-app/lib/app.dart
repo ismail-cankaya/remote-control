@@ -38,6 +38,7 @@ final mobileOverrides = [
   photoBackupProvider.overrideWithValue(const ChannelPhotoBackup()),
   folderSyncProvider.overrideWithValue(const ChannelFolderSync()),
   pcAudioPlayerProvider.overrideWithValue(const ChannelPcAudioPlayer()),
+  speechInputProvider.overrideWithValue(const ChannelSpeechInput()),
   supportHostProvider.overrideWith((_) => ChannelSupportHost()),
   meteredProvider.overrideWith(
     (ref) => ref.watch(agentChannelProvider).metered,

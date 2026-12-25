@@ -101,5 +101,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0095](0095-folder-sync.md) | Klasör eşitleme | Kabul | Kullanıcı |
 | [0096](0096-screen-recording.md) | Ekran kaydı | Kabul | Kullanıcı |
 | [0097](0097-guest-access.md) | Misafir erişimi | Kabul | Kullanıcı |
+| [0098](0098-voice-commands.md) | Sesli komut | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

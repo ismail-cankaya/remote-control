@@ -46,7 +46,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <!-- QR ile eşleştirme (mobile_scanner) ve telefonu kamera yapma; kamera zorunlu değil -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Sesli görüşme (ADR-0067); izin yalnız "Ses gönder" ile görüşme istenince sorulur -->
+    <!-- Sesli görüşme (ADR-0067) ve sesli komut (ADR-0098); izin yalnız bunlar kullanılınca sorulur -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -276,6 +276,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Sesli komutun konuşma tanıması (ADR-0098) -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
         <!-- Güvenlik ağı motoru (ADR-0087) -->
         <package android:name="io.networkguard.engine" />
         <!-- Bildirim paylaşımındaki uygulama listesi, adları ve simgeleri -->

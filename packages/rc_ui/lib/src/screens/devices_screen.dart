@@ -12,6 +12,7 @@ import '../state/providers.dart';
 import '../state/reachable.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/device_icon.dart';
+import '../voice/voice_sheet.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/status_dot.dart';
@@ -50,6 +51,7 @@ class DevicesScreen extends ConsumerWidget {
     return PageFrame(
       title: l10n.devicesTitle,
       actions: [
+        const VoiceButton(),
         SquareButton(
           icon: Icons.add,
           tooltip: l10n.addDevice,

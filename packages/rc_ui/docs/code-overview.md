@@ -306,3 +306,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-25 | 6.1.0 | **Klasör eşitleme** bölümü: `state/folder_sync.dart`, `screens/device/folder_sync_page.dart` (ADR-0095) |
 | 2026-12-25 | 6.2.0 | Ekran kaydı (ADR-0096): `screen/h264_mp4` (MP4 yazıcı), `screen/screen_recorder`, `screen/recording_badge`; ekran çubuğunda kaydet düğmesi |
 | 2026-12-25 | 6.3.0 | Misafir (ADR-0097): `GuestView`, `GuestLeft`, `startGuestPairing`; `ownAgents` kendi başına bağlanan işlerden misafir olunan cihazları çıkarır |
+| 2026-12-25 | 6.4.0 | Sesli komut (ADR-0098): `lib/src/voice/` — `voice_command.dart` cümle çözümleyicisi, `voice_runner.dart` cihazda uygulama, `voice_sheet.dart` pencere ve düğme, `speech_input.dart` kanal |

@@ -6380,4 +6380,109 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get guestInvite => 'Invite';
+
+  @override
+  String get voiceTitle => 'Voice command';
+
+  @override
+  String get voiceListening => 'Listening…';
+
+  @override
+  String get voiceStopped => 'Stopped listening';
+
+  @override
+  String get voiceRunning => 'Working…';
+
+  @override
+  String get voiceDone => 'Done';
+
+  @override
+  String get voiceWhich => 'On which device?';
+
+  @override
+  String voiceConfirm(String action, String device) {
+    return '$action — $device. Unsaved work may be lost.';
+  }
+
+  @override
+  String get voiceExamples =>
+      'Examples: \"Lock the computer\", \"Set the volume to 30\", \"Next song\", \"Open Spotify\", \"Find my phone\", \"Show the screen\"';
+
+  @override
+  String get voiceAgain => 'Speak again';
+
+  @override
+  String get voiceNotUnderstood => 'I don\'t know this command.';
+
+  @override
+  String get voiceNoDevice => 'No paired device can do this.';
+
+  @override
+  String voiceUnsupported(String device) {
+    return '$device can\'t do this.';
+  }
+
+  @override
+  String voiceAppMissing(String name) {
+    return 'No app named \"$name\" was found.';
+  }
+
+  @override
+  String get voiceLocked => 'Locked';
+
+  @override
+  String voiceShutdownIn(int seconds) {
+    return 'Shutting down in $seconds seconds. Say \"Cancel the shutdown\" to stop it.';
+  }
+
+  @override
+  String voiceRestartIn(int seconds) {
+    return 'Restarting in $seconds seconds. Say \"Cancel the restart\" to stop it.';
+  }
+
+  @override
+  String get voicePowerCancelled => 'Shutdown cancelled';
+
+  @override
+  String get voiceNothingPending => 'No shutdown is pending';
+
+  @override
+  String voiceVolume(int volume) {
+    return 'Volume $volume%';
+  }
+
+  @override
+  String get voiceMuted => 'Muted';
+
+  @override
+  String get voiceRinging => 'The phone is ringing';
+
+  @override
+  String voiceOpened(String app) {
+    return 'Opening $app';
+  }
+
+  @override
+  String get voiceNeedsMic =>
+      'Voice commands need microphone access. You can allow it in your phone\'s settings.';
+
+  @override
+  String get voiceUnavailable =>
+      'Speech recognition is missing or turned off on this phone.';
+
+  @override
+  String get voiceNoLanguage =>
+      'The phone\'s speech recognition doesn\'t know this language. Download the language pack in your phone\'s settings.';
+
+  @override
+  String get voiceNoMatch => 'I didn\'t hear anything.';
+
+  @override
+  String get voiceNetwork => 'Speech recognition couldn\'t reach the internet.';
+
+  @override
+  String get voiceBusy => 'The microphone is in use.';
+
+  @override
+  String get voiceFailed => 'Speech recognition failed. Try again.';
 }

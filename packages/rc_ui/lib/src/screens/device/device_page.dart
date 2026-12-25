@@ -12,6 +12,7 @@ import '../../screen/screen_tab.dart';
 import '../../state/panel_providers.dart';
 import '../../state/providers.dart';
 import '../../state/reconnect.dart';
+import '../../voice/voice_sheet.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/link_picker.dart';
@@ -140,6 +141,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
               if (api != null) openElevation(context, api);
             },
           ),
+        if (connected && !agent.guest) VoiceButton(deviceId: _id),
         if (connected) LinkPickerButton(deviceId: _id),
         IconButton(
           tooltip: l10n.deviceSettings,

@@ -6291,4 +6291,109 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get guestInvite => 'Davet et';
+
+  @override
+  String get voiceTitle => 'Sesli komut';
+
+  @override
+  String get voiceListening => 'Dinliyorum…';
+
+  @override
+  String get voiceStopped => 'Dinleme durdu';
+
+  @override
+  String get voiceRunning => 'Yapılıyor…';
+
+  @override
+  String get voiceDone => 'Tamam';
+
+  @override
+  String get voiceWhich => 'Hangi cihazda?';
+
+  @override
+  String voiceConfirm(String action, String device) {
+    return '$action — $device. Kaydedilmemiş işler kaybolabilir.';
+  }
+
+  @override
+  String get voiceExamples =>
+      'Örnek: \"Bilgisayarı kilitle\", \"Sesi yüzde 30 yap\", \"Sonraki şarkı\", \"Spotify\'ı aç\", \"Telefonumu bul\", \"Ekranı göster\"';
+
+  @override
+  String get voiceAgain => 'Yeniden söyle';
+
+  @override
+  String get voiceNotUnderstood => 'Bu komutu tanımıyorum.';
+
+  @override
+  String get voiceNoDevice => 'Bu komuta uygun eşleşmiş cihaz yok.';
+
+  @override
+  String voiceUnsupported(String device) {
+    return '$device bunu yapamıyor.';
+  }
+
+  @override
+  String voiceAppMissing(String name) {
+    return '\"$name\" adlı bir uygulama bulunamadı.';
+  }
+
+  @override
+  String get voiceLocked => 'Kilitlendi';
+
+  @override
+  String voiceShutdownIn(int seconds) {
+    return '$seconds saniye sonra kapanacak. Vazgeçmek için \"Kapatmayı iptal et\" deyin.';
+  }
+
+  @override
+  String voiceRestartIn(int seconds) {
+    return '$seconds saniye sonra yeniden başlayacak. Vazgeçmek için \"Yeniden başlatmayı iptal et\" deyin.';
+  }
+
+  @override
+  String get voicePowerCancelled => 'Kapatma iptal edildi';
+
+  @override
+  String get voiceNothingPending => 'Bekleyen bir kapatma yok';
+
+  @override
+  String voiceVolume(int volume) {
+    return 'Ses %$volume';
+  }
+
+  @override
+  String get voiceMuted => 'Ses kapatıldı';
+
+  @override
+  String get voiceRinging => 'Telefon çalıyor';
+
+  @override
+  String voiceOpened(String app) {
+    return '$app açılıyor';
+  }
+
+  @override
+  String get voiceNeedsMic =>
+      'Sesli komut için mikrofon izni gerekir. İzni telefonun ayarlarından verebilirsiniz.';
+
+  @override
+  String get voiceUnavailable =>
+      'Bu telefonda konuşma tanıma hizmeti yok ya da kapalı.';
+
+  @override
+  String get voiceNoLanguage =>
+      'Telefonun konuşma tanıması bu dili bilmiyor. Dil paketini telefonun ayarlarından indirin.';
+
+  @override
+  String get voiceNoMatch => 'Bir şey duyamadım.';
+
+  @override
+  String get voiceNetwork => 'Konuşma tanıma internete ulaşamadı.';
+
+  @override
+  String get voiceBusy => 'Mikrofon şu anda başka bir işte.';
+
+  @override
+  String get voiceFailed => 'Konuşma tanınamadı. Yeniden deneyin.';
 }

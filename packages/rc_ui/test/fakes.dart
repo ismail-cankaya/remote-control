@@ -2777,11 +2777,13 @@ Widget app(
   GuardStore? guardStore,
   PcAlerts? pcAlerts,
   GuardInstaller? guardInstaller,
+  SpeechInput? speech,
 }) => ProviderScope(
   overrides: [
     guardStoreProvider.overrideWithValue(guardStore ?? MemoryGuardStore()),
     if (guardInstaller != null)
       guardInstallerProvider.overrideWithValue(guardInstaller),
+    if (speech != null) speechInputProvider.overrideWithValue(speech),
     if (pcAlerts != null) pcAlertsProvider.overrideWithValue(pcAlerts),
     if (supportPeer != null)
       supportPeerFactoryProvider.overrideWithValue(supportPeer),

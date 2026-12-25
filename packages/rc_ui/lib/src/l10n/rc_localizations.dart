@@ -10978,6 +10978,180 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Davet et'**
   String get guestInvite;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli komut'**
+  String get voiceTitle;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinliyorum…'**
+  String get voiceListening;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dinleme durdu'**
+  String get voiceStopped;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapılıyor…'**
+  String get voiceRunning;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get voiceDone;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi cihazda?'**
+  String get voiceWhich;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{action} — {device}. Kaydedilmemiş işler kaybolabilir.'**
+  String voiceConfirm(String action, String device);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek: \"Bilgisayarı kilitle\", \"Sesi yüzde 30 yap\", \"Sonraki şarkı\", \"Spotify\'ı aç\", \"Telefonumu bul\", \"Ekranı göster\"'**
+  String get voiceExamples;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden söyle'**
+  String get voiceAgain;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu komutu tanımıyorum.'**
+  String get voiceNotUnderstood;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu komuta uygun eşleşmiş cihaz yok.'**
+  String get voiceNoDevice;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} bunu yapamıyor.'**
+  String voiceUnsupported(String device);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{name}\" adlı bir uygulama bulunamadı.'**
+  String voiceAppMissing(String name);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitlendi'**
+  String get voiceLocked;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} saniye sonra kapanacak. Vazgeçmek için \"Kapatmayı iptal et\" deyin.'**
+  String voiceShutdownIn(int seconds);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{seconds} saniye sonra yeniden başlayacak. Vazgeçmek için \"Yeniden başlatmayı iptal et\" deyin.'**
+  String voiceRestartIn(int seconds);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatma iptal edildi'**
+  String get voicePowerCancelled;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen bir kapatma yok'**
+  String get voiceNothingPending;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses %{volume}'**
+  String voiceVolume(int volume);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses kapatıldı'**
+  String get voiceMuted;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon çalıyor'**
+  String get voiceRinging;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'{app} açılıyor'**
+  String voiceOpened(String app);
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesli komut için mikrofon izni gerekir. İzni telefonun ayarlarından verebilirsiniz.'**
+  String get voiceNeedsMic;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda konuşma tanıma hizmeti yok ya da kapalı.'**
+  String get voiceUnavailable;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun konuşma tanıması bu dili bilmiyor. Dil paketini telefonun ayarlarından indirin.'**
+  String get voiceNoLanguage;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şey duyamadım.'**
+  String get voiceNoMatch;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Konuşma tanıma internete ulaşamadı.'**
+  String get voiceNetwork;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Mikrofon şu anda başka bir işte.'**
+  String get voiceBusy;
+
+  /// Sesli komut (6.4)
+  ///
+  /// In tr, this message translates to:
+  /// **'Konuşma tanınamadı. Yeniden deneyin.'**
+  String get voiceFailed;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

@@ -269,6 +269,26 @@ Uygulamayı açmadan bilgisayarı kilitleyebilir, sesini kapatıp açabilir ve f
 
 Telefon kilitliyken düğmeler önce kilidi açtırır. Bilgisayara ulaşılamazsa en çok 8 saniye içinde yazar. Telefon Wi-Fi'de değilken Bluetooth'la eşli bilgisayar da denenir. Bilgisayardaki uygulamanın eski sürümüyle de çalışır.
 
+### Sesli komut
+
+Telefonda **Cihazlar** sayfasının ya da bir cihazın üstündeki mikrofona dokunup söyleyin. İlk seferde mikrofon izni sorulur.
+
+| Söyleyin | Ne olur |
+|---|---|
+| "Bilgisayarı kilitle" | Kilitler |
+| "Bilgisayarı kapat", "yeniden başlat", "uyut", "oturumu kapat" | Önce sorar; kapatma ve yeniden başlatma 30 saniye bekler |
+| "Kapatmayı iptal et" | Bekleyen kapatmayı durdurur |
+| "Sesi aç", "sesi kıs", "sesi yüzde 30 yap", "sessize al" | Sesi ayarlar |
+| "Müziği durdur", "müzik çal", "sonraki şarkı", "önceki şarkı" | Çalanı yönetir |
+| "Spotify'ı aç" | Bilgisayardaki uygulamayı açar |
+| "Telefonumu bul" | Eşleşmiş telefonu çaldırır |
+| "Ekranı göster" | Ekran bölümünü açar |
+
+- İngilizce karşılıkları da çalışır ("Lock the computer"). Dinleme dili, uygulamanın dilidir.
+- Birden çok cihazınız varsa adını söyleyin: "Salon PC'yi kilitle". Söylemezseniz açık olan, yoksa son kullandığınız cihaz seçilir; belli değilse sorulur.
+- Uygulama kendiliğinden dinlemez; yalnız mikrofona dokununca, bir cümle boyunca dinler.
+- Sesi yazıya telefonunuzun konuşma tanıması çevirir. Telefonda çevrimdışı dil paketi yoksa ses, telefonun konuşma hizmetine (çoğunlukla Google) gidebilir. Paketi telefonun ayarlarında konuşma tanıma dillerinden indirebilirsiniz.
+
 ### Telefonumu bul
 
 Telefondaki uygulamada **Ayarlar → Bu telefona erişim → Telefonumu bul** anahtarını bir kez açın. Sonra bilgisayarda telefonun Genel bakış sayfasındaki **Çaldır** düğmesi, telefon sessizdeyken de onu yüksek sesle çaldırır. Kilidi açınca susar. Telefon ağda ve uzaktan kontrol açık olmalıdır.

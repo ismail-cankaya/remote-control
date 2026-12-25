@@ -14,6 +14,31 @@
 | 6.1.0 | Klasör eşitleme | `feature/6.1.0-folder-sync` | 116 | 0095 | 👀 |
 | 6.2.0 | Ekran kaydı | `feature/6.2.0-screen-recording` | 117 | 0096 | 👀 |
 | 6.3.0 | Misafir erişimi | `feature/6.3.0-guest-access` | 118 | 0097 | 👀 |
+| 6.4.0 | Sesli komut | `feature/6.4.0-voice-commands` | 119 | 0098 | 👀 |
+
+## Deneme sırası (5.7.6 – 6.4.0)
+
+**Tek kurulum yeter.** `release/6` dalı 5.7.6'dan 6.4.0'a kadar her şeyi içerir; bilgisayara ve telefona 6.4.0'ı bir kez kurup hepsini onunla deneyin. Yalnız eski bir sürümde de olup olmadığını anlamak isterseniz o sürümün dalını ayrıca derleyin.
+
+Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahtarı-geliştirici); bilgisayar için kök klasörde `.\installer\build.ps1`.
+
+| Sıra | Ne denenir | Liste | Gereken |
+|---|---|---|---|
+| 0 | Hazırlık: Windows geri yükleme noktası; şimdiki kurulum dosyasını ve APK'yı saklayın | — | — |
+| 1 | Derleme ve kurulum: `build.ps1`, imzalı APK, eski sürümün üzerine kurma, eşleşmelerin kalması | aşağıda 6.0.0 (derleme maddeleri) | — |
+| 2 | Temel işler bozulmamış mı: bağlanma, ekran, dosya, bildirim | [5.7.6](releases-5.7.md#576--sağlamlaştırma) | — |
+| 3 | Dil: önce Türkçe, sonra İngilizce, geri Türkçe | [5.12.0](releases-5.8.md#5120--i̇ngilizce-arayüz) | — |
+| 4 | Ekran kaydı | 6.2.0 | — |
+| 5 | Sesli komut | 6.4.0 | — |
+| 6 | Gelen aramayı bilgisayardan yönetme | [5.10.0](releases-5.8.md#5100--aramayı-bilgisayardan-yönetme) | Sizi arayacak ikinci telefon |
+| 7 | Arka planda Bluetooth klavye ve fare | [5.11.0](releases-5.8.md#5110--arka-planda-bluetooth-klavye-ve-fare) | — |
+| 8 | Klasör eşitleme: önce önemsiz dosyalı küçük klasörle | 6.1.0 | — |
+| 9 | Misafir erişimi | 6.3.0 | İkinci telefon ya da bilgisayar |
+| 10 | Telefonda çocuk modu | [5.9.0](releases-5.8.md#590--telefonda-çocuk-modu) | — |
+| 11 | Güvenlik ağı: **en son**, çünkü ağ ayarlarına dokunur | [5.8.0](releases-5.8.md#580--güvenlik-ağı-uygulamanın-parçası), [5.12.1](releases-5.8.md#5121--güvenlik-ağı-ekranlarının-i̇ngilizcesi) ve 5.7.1 – 5.7.5 | Yayımlanmış ya da elle derlenmiş motor |
+| 12 | Uygulama içinden güncelleme | 6.0.0 | İlk GitHub sürümü yayımlandıktan sonra |
+
+11. adımda **Kur** düğmesi, motor GitHub'da yayımlanana kadar çalışmaz; motoru elle derleyip kurmak için [network-guard belgelerine](https://github.com/ismail-cankaya/network-guard/tree/release/1.0/docs) bakın. 12. adımda yayından önce yalnız "Henüz yayımlanmış bir sürüm yok" yazısı denenebilir.
 
 ## 6.0.0 — Uygulama içinden güncelleme
 
@@ -79,3 +104,19 @@ Kotlin motoru gerçek Go uçlarıyla (wine altında) uçtan uca denendi: ilk bir
 - [ ] Misafir bağlıyken bilgisayarı yeniden başlatma → kalan sürenin sürmesi
 - [ ] Zaten eşleşmiş telefonla misafir kodunu girme → "zaten eşleşmiş"; eski yetkisinin kalması
 - [ ] Sıkı modda misafir kodunun reddedilmesi
+
+**Eski sürüme dönecekseniz** önce misafirleri **İptal et** ile kaldırın: 6.3.0'dan eski sürümler süreyi bilmez ve kayıtlı misafiri tam yetkili sayar.
+
+## 6.4.0 — Sesli komut
+
+- [x] **1.** Türkçe ve İngilizce cümle çözümleyicisi, cihaz ve uygulama adı bulma
+- [x] **2.** Dinleme penceresi, tehlikeli eylemlerde onay, 30 saniyelik iptal süresi
+- [x] **3.** Android konuşma tanıması ve mikrofon izni
+
+### Elle denenecekler
+- [ ] "Bilgisayarı kilitle"; ilk seferde mikrofon izni; izni reddedince çıkan yazı
+- [ ] "Bilgisayarı kapat" → soru → **Kapat** → "Kapatmayı iptal et"
+- [ ] "Sesi yüzde 30 yap", "sonraki şarkı", "Spotify'ı aç" (kendi uygulamalarınızla)
+- [ ] İki bilgisayar varken adını söyleyerek ve söylemeden
+- [ ] Uçak modunda Wi-Fi açıkken (internet yok): çevrimdışı tanıma ya da açıklayan hata
+- [ ] Gürültüde ve alçak sesle; yanlış anlaşılan cümleleri not edin, kurallar ona göre genişletilir
