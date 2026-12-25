@@ -16,6 +16,7 @@
 | 6.3.0 | Misafir erişimi | `feature/6.3.0-guest-access` | 118 | 0097 | 👀 |
 | 6.4.0 | Sesli komut | `feature/6.4.0-voice-commands` | 119 | 0098 | 👀 |
 | 6.4.1 | Telefonun erişim noktasında ekran yayını | `fix/6.4.1-screen-over-hotspot` | 120 | — | 👀 |
+| 6.4.2 | Tamamen kapatınca çökme | `fix/6.4.2-crash-on-exit` | 121 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -52,7 +53,7 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 - `rc_ui`'da `phone_bluetooth_light.png` kalıyor: harf kenarları dışındaki fark %0,57, sınır %0,4. Yerleşim aynı; görüntü yenilenmedi, sınır gevşetilmedi.
 - Düzeltildi: C++ test programları kurulum paketine giriyordu (5.5.0'da da). Paket artık onları almaz, yükseltme eskileri siler.
 - 6.4.0, 5.5.0'ın üstüne kuruldu (geri yükleme noktası 70); servis çalışıyor, uygulama açılıyor, eski test programları silindi.
-- İlk kurulum denemesi, açık olan 5.5.0 kapanamadığı için kendini geri aldı: uygulama kapatılırken `flutter_windows.dll` içinde çöktü (0xc0000005). Uygulama kapalıyken ikinci deneme geçti. **Açık hata:** 6.4.0 da `--quit` ile kapanırken aynı yerde çöküyor (uzaklık 0x15eaf); Windows'un olay günlüğünde 1.15.3'ten beri var. Süreç çöktükten sonra 15 – 40 saniye açık kaldığı için uygulama içinden güncellemeyi (6.0.0) de bozabilir. Nedeni daha bulunmadı.
+- İlk kurulum denemesi, açık olan 5.5.0 kapanamadığı için kendini geri aldı: uygulama kapatılırken `flutter_windows.dll` içinde çöktü (0xc0000005). Uygulama kapalıyken ikinci deneme geçti. **Açık hata:** 6.4.0 da `--quit` ile kapanırken aynı yerde çöküyor (uzaklık 0x15eaf); Windows'un olay günlüğünde 1.15.3'ten beri var. Süreç çöktükten sonra 15 – 40 saniye açık kaldığı için uygulama içinden güncellemeyi (6.0.0) de bozabilir. 6.4.2'de düzeltildi.
 - Açık: Windows uygulamasında dil değişimi ve Hakkında sayfası; aşağıda işaretlenmemiş bütün maddeler.
 
 ### Telefonda ilk deneme (2026-12-25, Galaxy A34, Android 16)
@@ -86,11 +87,11 @@ Kotlin motoru gerçek Go uçlarıyla (wine altında) uçtan uca denendi: ilk bir
 
 ### Elle denenecekler
 Önce önemsiz dosyalarla dolu küçük bir deneme klasörü kullanın.
-- [ ] Klasör ekleme: telefonun klasör seçicisi, bilgisayardaki klasör, ilk birleştirme
-- [ ] Telefonda ve bilgisayarda birer dosya ekleme, değiştirme, silme → **Şimdi eşitle** → ötekine geçmesi; eski hâllerin `Silinenler (Remote Control)` içinde olması
-- [ ] Aynı dosyayı iki yanda da değiştirme → iki sürümün de kalması
-- [ ] Bilgisayardaki klasörün içini tamamen boşaltma → eşitlemenin durup sorması; **Geri kopyala**
-- [ ] Bilgisayardaki klasörü yeniden adlandırma → "klasör bulunamadı", telefonda hiçbir şeyin silinmemesi
+- [x] Klasör ekleme: telefonun klasör seçicisi, bilgisayardaki klasör, ilk birleştirme
+- [x] Telefonda ve bilgisayarda birer dosya ekleme, değiştirme, silme → **Şimdi eşitle** → ötekine geçmesi; eski hâllerin `Silinenler (Remote Control)` içinde olması
+- [x] Aynı dosyayı iki yanda da değiştirme → iki sürümün de kalması
+- [x] Bilgisayardaki klasörün içini tamamen boşaltma → eşitlemenin durup sorması; **Geri kopyala**
+- [x] Bilgisayardaki klasörü yeniden adlandırma → "klasör bulunamadı", telefonda hiçbir şeyin silinmemesi
 - [ ] Ev ağında kendiliğinden: telefonda dosya ekleyip uygulamayı kapatma; bilgisayarda ekleyip bekleme
 - [ ] SD karttaki klasör; büyük bir video eşitlenirken Wi-Fi'ı kapatıp açma
 
@@ -151,3 +152,27 @@ Misafir akışı iki ajanla da (Go wine altında, Android çekirdeği JVM'de) ge
 - [x] **1.** `LocalInterfaces`: sistemin bildirmediği, özel IPv4 adresli yerel arayüzler; şebeke, VPN ve kapalı arayüzler dışarıda kalır
 - [x] **2.** `HotspotNetworkDetector`: bunları WebRTC'nin listesine ekler; izleme, telefonun ekranı, kamera ve kol aynı yolu kullanır
 - [x] Telefonda denendi (2026-12-25, Galaxy A34): bilgisayar telefonun erişim noktasındayken bilgisayarın ekranı açıldı
+
+## 6.4.2 — Tamamen kapatınca çökme
+
+**Neden:** Ağdaki cihazları bulan `bonsoir_windows` 7.3.1, kapanışta eklentisi silinirken Flutter motoruna yeniden dokunuyor. Motor o sırada kapanmış olduğundan uygulama `flutter_windows.dll` içinde çöküyordu.
+
+- [x] **1.** `desktop-app/pubspec.yaml`: eklenti, hatayı gideren üst kaynak commit'ine sabitlendi (`d25efc4`). Bu düzeltmeyi içeren bir sürüm yayımlanınca sabitleme kaldırılır
+- [x] `--quit` ile beş kapanış: çıkış kodu 0, 0,3 – 1,0 saniye, olay günlüğünde çökme yok. Aynı denemede 6.4.0 yine çöktü
+- [x] `installer/release.ps1` baştan sona geçti; `rc_core`, `desktop-app` ve `mobile-app` testleri geçti, `rc_ui`'da yalnız bilinen `phone_bluetooth_light.png` kalıyor
+- [ ] 6.4.2'yi bilgisayara kurma (şimdi 6.4.0 kurulu). 6.4.0 kapanırken son bir kez çökebilir; kurulumdan önce kapatılıp sürecin bitmesi beklenmeli
+
+## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
+
+Geçti:
+- Dosya: tek dosya (özet aynı) ve klasör indirme; paylaş ekranından uzun Türkçe adlı dosya gönderme (6.4.0).
+- Klasör eşitleme: yukarıda işaretlenen beş madde (6.4.0).
+- Ekran: bilgisayarın ekranı 6.4.1 ve 6.4.2'de açıldı.
+- Ekran kaydı: telefondan bilgisayarı izlerken kayıt, bilgisayarda "KAYDEDİLİYOR" yazısı, 37 saniyelik MP4 bilgisayarda sorunsuz çözüldü (6.4.1). Video telefonda açılmadı.
+- Sesli komut: "sesi yüzde otuz yap" (49 → 30) ve sessizlikte "Bir şey duyamadım" (6.4.1).
+- Misafir (telefona, bilgisayardaki deneme istemcisiyle, 6.4.2): 15 dakikalık kod, iki yanda aynı onay kodu, kalan 899 saniye; dosya, sistem bilgisi, bildirim ve kayıt istekleri reddedildi; yayın isteğinde telefonda onay istendi, yanıt verilmeyince yayın açılmadı.
+
+Bulunan, düzeltilmeyen hatalar:
+- **Ekran paylaşımı onayı kapanmıyor:** istek 60 saniyede zaman aşımına uğruyor, Android'in onay penceresi ekranda kalıyor; uygulamayı yeniden kurmak da kapatmadı. Geç verilen onay yayını başlatmaz.
+- **Paylaş penceresinden sonra donma:** pencere kapanınca ana ekran yarım çizili kaldı; uygulama yeniden başlayınca düzeldi. Bir kez görüldü, nedeni bilinmiyor (6.4.0).
+- **Gereksiz mobil veri uyarısı:** bilgisayar telefonun erişim noktasındayken her aktarımda ve eşitlemede "Mobil veri kullanılsın mı?" soruluyor.

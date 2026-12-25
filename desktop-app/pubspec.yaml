@@ -1,7 +1,7 @@
 name: rc_desktop
 description: Uzaktan kontrol — Windows kumanda uygulaması.
 publish_to: 'none'
-version: 6.4.1+120
+version: 6.4.2+121
 
 environment:
   sdk: ^3.14.2
@@ -19,6 +19,15 @@ dependencies:
     path: ../packages/rc_core
   rc_ui:
     path: ../packages/rc_ui
+
+dependency_overrides:
+  # 7.3.1 kapanışta çöküyor: motor silindikten sonra kanalına dokunuyor. Bu commit yalnız onu
+  # düzeltir; içeren bir sürüm yayımlanınca kaldırılır.
+  bonsoir_windows:
+    git:
+      url: https://github.com/Skyost/Bonsoir.git
+      ref: d25efc4781643ab10f8f3aa2d7dbca2bf89a1705
+      path: packages/bonsoir_windows
 
 dev_dependencies:
   flutter_test:
