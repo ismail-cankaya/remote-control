@@ -69,7 +69,7 @@ class RevokeTest {
     }
 
     private fun SilentWs.mkdir(id: Int, name: String) =
-        sendText("""{"id":$id,"method":"fs.mkdir","params":{"path":"${root.resolve(name)}"}}""")
+        sendText("""{"id":$id,"method":"fs.mkdir","params":{"path":"${root.resolve(name).toString().replace("\\", "\\\\")}"}}""")
 
     private fun files(what: String, name: String) = Request.Builder()
         .url("https://127.0.0.1:$port/files/$what".toHttpUrl().newBuilder().addQueryParameter("path", root.resolve(name).toString()).build())

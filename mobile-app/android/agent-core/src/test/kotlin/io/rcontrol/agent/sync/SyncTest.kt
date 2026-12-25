@@ -269,12 +269,14 @@ class SyncTest {
 
     @Test
     fun `adlar`() {
-        tel("a:b.txt", "x")
+        // Windows bu adla dosya açamaz; atlama yalnız Linux ve Android'de denenir.
+        val colon = File.separatorChar == '/'
+        if (colon) tel("a:b.txt", "x")
         tel("Foto.JPG", "1")
         tel("Thumbs.db", "x")
         pc("foto.jpg", "1")
         val r = run()
-        assertEquals(1, r.skipped)
+        assertEquals(if (colon) 1 else 0, r.skipped)
         assertEquals(setOf("foto.jpg"), files.keys.toSet())
         for (n in listOf("CON", "nul.txt", "a.", "a ", "a?b", "")) assertFalse(windowsNameOk(n), n)
         for (n in listOf("CONSOLE", "ş".repeat(200), ".gizli", "a.b.c")) assertTrue(windowsNameOk(n), n)
@@ -283,7 +285,7 @@ class SyncTest {
         val out = File(dir, "disari").apply { mkdirs() }
         Files.createSymbolicLink(File(phone, "bag").toPath(), out.toPath())
         assertThrows<FolderUnreadable> { folder.file("bag/x.txt") }
-        assertEquals(2, folder.list().count { it.path != "Thumbs.db" })
+        assertEquals(if (colon) 2 else 1, folder.list().count { it.path != "Thumbs.db" })
     }
 
     @Test
