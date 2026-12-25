@@ -8,9 +8,15 @@ import 'balance.dart';
 import 'netguard.dart';
 import 'elevation.dart';
 import 'message.dart';
+import 'paired_agent.dart';
 import 'errors.dart';
 import 'screen_models.dart';
 import 'support.dart';
+
+/// `admin.pairing.start` parametreleri.
+Map<String, Object?> pairingParams(Duration? guest) => {
+  'guestMinutes': ?guest?.inMinutes,
+};
 
 /// `admin.pairing.start` yanıtı.
 class PairingOffer {
@@ -18,13 +24,17 @@ class PairingOffer {
     required this.code,
     required this.qrUri,
     required this.expiresAt,
+    this.guest,
   });
   final String code;
   final String qrUri;
   final DateTime expiresAt;
 
+  /// Kod misafir içinse erişimin süresi (ADR-0097).
+  final Duration? guest;
+
   /// `admin.pairing.start` sonucu; biçim dışıysa [RcPairingException].
-  factory PairingOffer.fromResult(Object? r) {
+  factory PairingOffer.fromResult(Object? r, {Duration? guest}) {
     if (r case {
       'code': final String code,
       'qrUri': final String uri,
@@ -34,6 +44,7 @@ class PairingOffer {
         code: code,
         qrUri: uri,
         expiresAt: DateTime.parse(exp),
+        guest: guest,
       );
     }
     throw const RcPairingException('protocol');
@@ -48,12 +59,16 @@ class PairedClient {
     required this.platform,
     required this.pairedAt,
     required this.lastSeenAt,
+    this.guestUntil,
   });
   final String clientId;
   final String name;
   final String platform;
   final DateTime pairedAt;
   final DateTime lastSeenAt;
+
+  /// Doluysa misafirdir; erişimi o an biter (ADR-0097).
+  final DateTime? guestUntil;
 
   /// `admin.devices.list` sonucu; biçim dışıysa [RcPairingException].
   static List<PairedClient> listFromResult(Object? r) => _pairedClients(r);
@@ -109,8 +124,12 @@ class AdminClient {
   );
   Future<void> get done => _ch.done;
 
-  Future<PairingOffer> startPairing() async =>
-      PairingOffer.fromResult(await _ch.request('admin.pairing.start'));
+  /// [guest] verilirse kod misafir içindir ve erişim o kadar sürer.
+  Future<PairingOffer> startPairing({Duration? guest}) async =>
+      PairingOffer.fromResult(
+        await _ch.request('admin.pairing.start', pairingParams(guest)),
+        guest: guest,
+      );
 
   Future<void> cancelPairing() => _ch.request('admin.pairing.cancel');
   Future<void> decide(bool approve) =>
@@ -209,19 +228,22 @@ List<PairedClient> _pairedClients(Object? r) {
   if (r case {'devices': final List<Object?> list}) {
     return [
       for (final d in list)
-        if (d case {
-          'clientId': final String id,
-          'name': final String name,
-          'platform': final String platform,
-          'pairedAt': final String p,
-          'lastSeenAt': final String l,
-        })
+        if (d
+            case final Map<String, Object?> m &&
+                {
+                  'clientId': final String id,
+                  'name': final String name,
+                  'platform': final String platform,
+                  'pairedAt': final String p,
+                  'lastSeenAt': final String l,
+                })
           PairedClient(
             clientId: id,
             name: name,
             platform: platform,
             pairedAt: DateTime.parse(p),
             lastSeenAt: DateTime.parse(l),
+            guestUntil: parseGuestUntil(m),
           ),
     ];
   }

@@ -171,20 +171,23 @@ class DeviceSettings extends ConsumerWidget {
                   : qualityLabel(l10n, quality),
               onTap: () => _pickQuality(context, ref, quality),
             ),
-            SwitchRow(
-              title: l10n.hiddenFilesTitle,
-              subtitle: l10n.hiddenFilesSubtitle,
-              value: hidden,
-              onChanged: (v) => saveSetting(
-                context,
-                () => ref.read(showHiddenProvider(id).notifier).set(v),
+            if (!agent.guest)
+              SwitchRow(
+                title: l10n.hiddenFilesTitle,
+                subtitle: l10n.hiddenFilesSubtitle,
+                value: hidden,
+                onChanged: (v) => saveSetting(
+                  context,
+                  () => ref.read(showHiddenProvider(id).notifier).set(v),
+                ),
               ),
-            ),
           ],
         ),
-        RemotePcSettings(agent),
-        PcAlertSettings(agent),
-        HomeShortcutSettings(agent),
+        if (!agent.guest) ...[
+          RemotePcSettings(agent),
+          PcAlertSettings(agent),
+          HomeShortcutSettings(agent),
+        ],
         SettingsGroup(
           children: [
             ActionRow(

@@ -134,7 +134,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 
 - `platform`: `"windows"` veya `"android"`.
 - `token` (isteğe bağlı): daha önce eşleştirmede alınan token. Verilmezse bağlantı eşleşmemiş sayılır.
-- Ajan aynı alanlarla (`protocolVersion`, `deviceId`, `deviceName`, `platform`, `appVersion`) kendi bilgisini döner ve `"paired": true|false` ekler. Token verildiği halde geçersizse (iptal edilmiş veya bilinmeyen) `"tokenRejected": true` da eklenir.
+- Ajan aynı alanlarla (`protocolVersion`, `deviceId`, `deviceName`, `platform`, `appVersion`) kendi bilgisini döner ve `"paired": true|false` ekler. Token verildiği halde geçersizse (iptal edilmiş veya bilinmeyen) `"tokenRejected": true` da eklenir. Bağlanan misafirse (6.3.0, §5.1) `"guestUntil"` (RFC 3339) eklenir.
 - Bağlantının **ilk mesajı** `hello` olmalıdır; değilse ajan `invalid_message` hatası döner ve bağlantıyı kapatır. 10 sn içinde `hello` gelmezse ajan bağlantıyı kapatır.
 - Sürüm uyuşmazsa ajan `unsupported_version` hatası döner ve bağlantıyı kapatır.
 - Eşleşmemiş bağlantı yalnız `hello` ve `pairing.*` çağırabilir; diğerleri `unauthorized`.
@@ -184,10 +184,12 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 - `clientId`: kumandanın kalıcı UUID'si; `clientName`: kullanıcıya gösterilen ad; `platform`: `windows|android`.
 - `commitment`, `nonce`: base64url (dolgusuz), 32 bayt. `token`: 32 rastgele bayt, base64url (dolgusuz, 43 karakter). Ajan token'ın yalnız SHA-256 özetini saklar.
 - Başarılı eşleştirmeden sonra **aynı bağlantı** eşleşmiş sayılır.
+- **Misafir (6.3.0, [ADR-0097](../docs/adr/0097-guest-access.md)):** oturum `guestMinutes` ile açıldıysa `claim` ve `confirm` yanıtında `guestUntil` (RFC 3339) da vardır; süre o an başlar. Misafir yalnız `device.info`, `device.capabilities`, `screen.monitors`, `screen.start`, `screen.answer`, `screen.configure`, `screen.stop` çağırabilir; ötekiler `permission_denied`, `data: {reason: "guest"}`. `input` olayları işlenmez, `hideIndicator` kabul edilmez, `/files`, `/audio` ve `/alerts` token'ı tanımaz. Süre dolunca yayın `screen.stopped {reason: "guest_expired"}` ile biter, kayıt silinir, bağlantı kapanır.
 
 | Durum | Hata |
 |---|---|
 | Yanlış sır / yanlış kod | `unauthorized`, `data: {"remainingAttempts": n}` |
+| Tam eşleşmiş cihaz misafir kodunu kullandı (6.3.0) | `invalid_params`, `data: {reason: "already_paired"}` |
 | Oturum yok, süresi dolmuş, deneme hakkı bitmiş | `unauthorized` |
 | Başka bir SAS akışı sürüyor | `unavailable` |
 | Sıra dışı çağrı (`begin` olmadan `reveal`/`confirm`) | `invalid_params` |
@@ -209,6 +211,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 - **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `admin.remote` (3.2.0, §5.20), `message.chat` (3.5.0, §5.21), `support.call` (4.0.0, §5.22), `support.video` (4.1.0, §5.22), `support.add` (4.2.0, §5.22), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `screen.record` (6.2.0, §5.10), `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`, `support.call`, `support.video`, `support.add`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.record` (6.2.0, §5.10), `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17), `camera.stream` (2.4.0, §5.16), `netguard` ve `alerts.watch` (5.7.3, §5.24 ve §13; Güvenlik ağı motoru kuruluysa). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
+- **Misafir bağlantısında** (6.3.0) sonuçta `guest: true` vardır, `screen.view` dışındaki her yetenek `unsupported`, `session.user` `null`.
 - `session.user`: konsol oturumundaki kullanıcı adı, oturum yoksa `null`. Android'de `session` her zaman `{active: true, user: null}`.
 - `permissions` (yalnız Android): `{accessibility, allFiles, notificationPolicy, batteryOptimization, notifications}`; her biri `"granted"` | `"denied"`. `batteryOptimization: "granted"` = pil optimizasyonundan muaf. Windows ajanı bu alanı göndermez.
 - Bu bölümdeki ve §5.4–5.8'deki metotlar yalnız **eşleşmiş** bağlantıda kullanılabilir; aksi `unauthorized`.
@@ -221,10 +224,10 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 | Metot | `params` | `result` |
 |---|---|---|
-| `admin.pairing.start` | `{}` | `{code, qrUri, expiresAt}` (`expiresAt` RFC 3339, UTC) |
+| `admin.pairing.start` | `{guestMinutes?: 5–1440}` | `{code, qrUri, expiresAt}` (`expiresAt` RFC 3339, UTC). `guestMinutes` (6.3.0): kod misafir içindir; sıkı modda `unavailable`, `data: {reason: "strict"}` |
 | `admin.pairing.cancel` | `{}` | `{}` |
 | `admin.pairing.decide` | `{approve: bool}` | `{}` |
-| `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt}]}` |
+| `admin.devices.list` | `{}` | `{devices: [{clientId, name, platform, pairedAt, lastSeenAt, guestUntil?}]}` |
 | `admin.devices.revoke` | `{clientId}` | `{}` — açık bağlantıları da kapatılır |
 | `admin.settings.get` | `{}` | `{elevationMethod, allowHiddenIndicator, allowSas, allowClipboard, allowAudio, allowBluetooth, elevationIdleMinutes, language, deviceId, port, appVersion}` — `deviceId` bu ajanın kimliği, `port` dinlenen dış kanal portu, `appVersion` ajanın sürümüdür (üçü de salt okunur; `port` ve `appVersion` 0.9.0 öncesinde yoktur) |
 | `admin.settings.set` | `{elevationMethod?: "password"\|"prompt", allowHiddenIndicator?: bool, allowSas?: bool, allowClipboard?: bool, allowAudio?: bool, allowBluetooth?: bool, strictMode?: bool, elevationIdleMinutes?: 5\|10\|15\|30\|60}` (en az biri) | `admin.settings.get` ile aynı — `config.json`'a kaydedilir; geçersiz değer ya da boş istek → `invalid_params`. `allowHiddenIndicator` varsayılan `false` (ADR-0029); `allowAudio` varsayılan `false` (ADR-0047); `allowBluetooth` varsayılan `true` (ADR-0042), kapatınca Bluetooth bağlantıları kesilir; `allowClipboard` varsayılan `true` (ADR-0038), değişince eşleşmiş bağlantılara `device.capabilitiesChanged` gider |
@@ -241,7 +244,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Olay | `data` |
 |---|---|
 | `admin.clipboard.changed` | `{kind: "text"\|"image"}` — bu PC'de metin ya da görsel kopyalandı; masaüstü uygulaması kendi panosunu okuyup cihazlara yollar (ADR-0043) |
-| `admin.pairing.sasPending` | `{sas, clientName, platform}` |
+| `admin.pairing.sasPending` | `{sas, clientName, platform, guest: bool}` (`guest` 6.3.0) |
 | `admin.pairing.completed` | `{clientId, name}` |
 | `admin.pairing.failed` | `{reason}` — `expired`, `attempts`, `rejected`, `cancelled`, `timeout` |
 
@@ -425,7 +428,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 
 | Olay | `data` |
 |---|---|
-| `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `projection_revoked` (Android: ekran paylaşımı telefonda ya da sistemce durduruldu), `error` |
+| `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `projection_revoked` (Android: ekran paylaşımı telefonda ya da sistemce durduruldu), `guest_expired` (6.3.0: misafirin süresi doldu), `error` |
 | `screen.desktopChanged` | `{secure: bool}` — giriş masaüstü değişti (UAC sorusu, kilit ekranı, Ctrl+Alt+Del) |
 | `screen.elevationRequired` | `{reason: "secure_desktop"\|"elevated_window"\|"admin_session", method: "password"\|"prompt"}` |
 | `screen.elevated` | `{}` — yönetici kontrolü onaylandı |

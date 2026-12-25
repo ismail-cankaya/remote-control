@@ -134,7 +134,7 @@ class DeviceRouter(
     }
 
     private fun capabilitiesFor(c: ConnectionContext) = capabilitiesResult(
-        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED, guard?.value ?: false,
+        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED, guard?.value ?: false, c.guest,
     )
 
     /** İzin ve kamera değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */

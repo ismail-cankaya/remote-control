@@ -112,7 +112,7 @@ class ScreenManager(
         var granted = false
         try {
             if (!port.hasProjection()) {
-                val auto = settings.autoConsent()
+                val auto = settings.autoConsent() && !owner.guest // misafirde onayı hep telefonun sahibi verir
                 owner.send(Event("screen.consentPending", buildJsonObject { put("auto", auto) }))
                 val w = scope.async { port.requestConsent(auto, viewerName(owner)) }
                 consenting.wait = w
@@ -207,6 +207,13 @@ class ScreenManager(
         }
     }
 
+    /** Misafirin süresi doldu; yayını nedeniyle biter. */
+    suspend fun expire(owner: ConnectionContext) {
+        val cur = mutex.withLock { state }
+        if (cur is Streaming && cur.owner === owner) end(cur, "guest_expired")
+        if (cur is Consenting && cur.owner === owner) abortConsent(cur)
+    }
+
     /** Kumanda bağlantısı kapandı: yayın sessizce biter, bekleyen onay bırakılır. */
     suspend fun connClosed(owner: ConnectionContext) {
         val cur = mutex.withLock { state }
@@ -268,6 +275,7 @@ class ScreenManager(
     private suspend fun handle(s: Streaming, item: Item) {
         when (item) {
             is Item.Input -> {
+                if (s.owner.guest) return // misafir yalnız izler
                 val m = parseInput(item.raw) ?: return
                 s.gestureLock.withLock {
                     if (!s.ended) s.mapper.on(m).forEach { gestures.perform(it) }

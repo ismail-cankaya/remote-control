@@ -145,6 +145,22 @@ class ScreenManagerTest {
         assertEquals(listOf(2_000_000, 4_000_000, 8_000_000), Quality.entries.map(::bitrate))
     }
 
+    /** Otomatik onay açık olsa da misafire telefonun sahibi onay verir; misafirin dokunuşu işlenmez. */
+    @Test
+    fun guestAsksOwnerAndCannotTouch() = runTest {
+        val m = manager()
+        val o = Owner().apply { ctx.markPaired("c-1", java.time.Instant.MAX) }
+        started(m, o)
+        assertEquals("false", (o.event("screen.consentPending").data as JsonObject)["auto"]!!.jsonPrimitive.content)
+        port.listener!!.onInput("""{"t":"move","x":0.5,"y":0.5}""")
+        port.listener!!.onInput("""{"t":"button","b":"left","down":true}""")
+        port.listener!!.onInput("""{"t":"button","b":"left","down":false}""")
+        runCurrent()
+        assertTrue(gestures.isEmpty())
+        m.expire(o.ctx)
+        assertEquals("guest_expired", (o.event("screen.stopped").data as JsonObject)["reason"]!!.jsonPrimitive.content)
+    }
+
     @Test
     fun startAsksConsentAndSendsPending() = runTest {
         val m = manager()

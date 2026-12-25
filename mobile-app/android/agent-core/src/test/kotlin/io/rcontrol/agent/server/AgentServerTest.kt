@@ -46,7 +46,7 @@ class AgentServerTest {
         val s = AgentServer(
             ServerConfig(host = "127.0.0.1", port = 0, helloTimeout = helloTimeout, pingPeriod = pingPeriod),
             key,
-            HelloHandler({ identity }, { tokens[it] }),
+            HelloHandler({ identity }, { tokens[it]?.let(::HelloClient) }),
             router,
             files = null,
             activity = activity,

@@ -300,3 +300,15 @@ func TestCallShowsHiddenIndicator(t *testing.T) {
 		t.Fatalf("yetkisiz yayının göstergesi kapandı: %v", got)
 	}
 }
+
+// Misafirin faresi ve klavyesi bilgisayara gitmez (ADR-0097).
+func TestGuestInputIsDropped(t *testing.T) {
+	r := newElevRig(t, false)
+	r.owner.mu.Lock()
+	r.owner.guest = true
+	r.owner.mu.Unlock()
+	r.m.onInput(r.m.cur, []byte(`{"t":"move","x":0.5,"y":0.5}`))
+	if _, notifies, _ := r.l.last().snapshot(); len(notifies) != 0 {
+		t.Fatalf("misafirin girişi iletildi: %v", notifies)
+	}
+}

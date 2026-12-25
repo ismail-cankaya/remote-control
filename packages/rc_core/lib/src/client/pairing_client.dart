@@ -23,11 +23,13 @@ PairedAgent _agentFrom(
   int port,
   String fingerprint,
 ) {
-  if (result case {
-    'token': final String token,
-    'deviceId': final String id,
-    'deviceName': final String name,
-  }) {
+  if (result
+      case final Map<String, Object?> r &&
+          {
+            'token': final String token,
+            'deviceId': final String id,
+            'deviceName': final String name,
+          }) {
     return PairedAgent(
       deviceId: id,
       name: name,
@@ -35,6 +37,7 @@ PairedAgent _agentFrom(
       port: port,
       fingerprint: fingerprint,
       token: token,
+      guestUntil: parseGuestUntil(r),
     );
   }
   throw const RcPairingException('protocol');

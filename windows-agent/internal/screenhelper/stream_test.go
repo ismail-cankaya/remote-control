@@ -178,6 +178,7 @@ func (o *owner) Elevate(context.Context, *string) error {
 }
 func (o *owner) Elevated() bool { o.mu.Lock(); defer o.mu.Unlock(); return o.elevated }
 func (o *owner) Touch()         {}
+func (o *owner) ViewOnly() bool { return false }
 func (o *owner) saw(prefix string) bool {
 	o.mu.Lock()
 	defer o.mu.Unlock()

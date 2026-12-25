@@ -54,7 +54,7 @@ final clipboardSyncStatusProvider =
 /// Panosu eşitlenen, hâlâ eşleşmiş cihazlar.
 final clipboardDevicesProvider = Provider<List<String>>((ref) {
   final off = ref.watch(appPrefsProvider.select((p) => p.clipboardOff));
-  final agents = ref.watch(pairedAgentsProvider).value ?? const [];
+  final agents = ownAgents(ref.watch(pairedAgentsProvider).value ?? const []);
   return [
     for (final a in agents)
       if (!off.contains(a.deviceId)) a.deviceId,

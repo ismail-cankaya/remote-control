@@ -6225,4 +6225,70 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditScreenRecord => 'Ekran kaydı';
+
+  @override
+  String get guestAccess => 'Misafir erişimi';
+
+  @override
+  String get guestAccessHint =>
+      'Birine süreli olarak yalnız ekranı izleme izni verin';
+
+  @override
+  String get guestCreate => 'Misafir kodu';
+
+  @override
+  String get guestPickTitle => 'Misafir ne kadar izlesin?';
+
+  @override
+  String get guestPickBody =>
+      'Süre misafir bağlanınca başlar. Misafir yalnız ekranı izler; dokunamaz, dosyaları ve bildirimleri göremez, kaydedemez.';
+
+  @override
+  String guestOffer(String time) {
+    return 'Bu kod misafir içindir: $time boyunca yalnız ekranı izler.';
+  }
+
+  @override
+  String guestLeft(String time) {
+    return 'Misafir · $time kaldı';
+  }
+
+  @override
+  String get guestMark => 'Misafir';
+
+  @override
+  String get guestHere =>
+      'Bu cihazda misafirsiniz: yalnız ekranını izleyebilirsiniz. Süre dolunca bağlantı kapanır.';
+
+  @override
+  String get guestEnded =>
+      'Misafir erişiminiz bitti. Yeniden izlemek için cihazın sahibinden yeni bir kod isteyin.';
+
+  @override
+  String guestSasBody(String clientName) {
+    return '$clientName misafir olarak yalnız ekranı izlemek istiyor. Onun ekranındaki kod bununla aynıysa onaylayın; farklıysa reddedin.';
+  }
+
+  @override
+  String get errGuestStrict =>
+      'Sıkı mod açıkken misafir alınamaz. Önce sıkı modu kapatın.';
+
+  @override
+  String get errGuestOnly => 'Misafir yalnız ekranı izleyebilir.';
+
+  @override
+  String get errAlreadyPaired =>
+      'Bu cihaz zaten eşleşmiş; misafir koduna gerek yok.';
+
+  @override
+  String get screenStopGuest => 'Misafir süresi doldu';
+
+  @override
+  String get screenViewOnly => 'Yalnız izleme';
+
+  @override
+  String get auditGuest => 'Misafir bağlandı';
+
+  @override
+  String get guestInvite => 'Davet et';
 }

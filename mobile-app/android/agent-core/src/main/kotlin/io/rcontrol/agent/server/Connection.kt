@@ -5,12 +5,14 @@ import io.rcontrol.agent.transfer.ActivityTracker
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.protocol.ErrorResponse
+import io.rcontrol.agent.protocol.Event
 import io.rcontrol.agent.protocol.Message
 import io.rcontrol.agent.protocol.ProtocolException
 import io.rcontrol.agent.protocol.Request
 import io.rcontrol.agent.protocol.Response
 import io.rcontrol.agent.protocol.RpcError
 import kotlinx.serialization.json.JsonElement
+import java.time.Instant
 
 /** Yöntem hatası; [closeAfter] ise yanıttan sonra bağlantı kapatılır. */
 class RpcException(
@@ -47,6 +49,16 @@ class ConnectionContext internal constructor(
 
     private val closeHandlers = ArrayList<() -> Unit>()
 
+    /** Doluysa kumanda misafirdir: o ana dek yalnız ekranı izler (ADR-0097). */
+    @Volatile
+    var guestUntil: Instant? = null
+        private set
+
+    val guest: Boolean get() = guestUntil != null
+
+    /** Her eşleşmede çağrılır; [guestUntil] değişmiş olabilir (AgentServer). */
+    internal var onIdentity: ((ConnectionContext) -> Unit)? = null
+
     /** Eşleşince bir kez çağrılır (AgentServer: [holdWhileOpen] ile uyanık tutma). */
     internal var onPaired: ((ConnectionContext) -> Unit)? = null
 
@@ -56,13 +68,19 @@ class ConnectionContext internal constructor(
     /** Bağlantıyı karşı tarafı beklemeden keser (AgentServer). */
     internal var abort: () -> Unit = {}
 
-    fun markPaired(clientId: String) {
+    fun markPaired(clientId: String, guestUntil: Instant? = null) {
         val first = this.clientId == null
+        this.guestUntil = guestUntil // önce sınır: arada yetkili görünmesin
         this.clientId = clientId
         if (first) onPaired?.invoke(this)
+        onIdentity?.invoke(this)
     }
 
-    suspend fun send(m: Message) = sender(m)
+    /** Misafire yalnız [GUEST_EVENTS] gider. */
+    suspend fun send(m: Message) {
+        if (guest && m is Event && m.event !in GUEST_EVENTS) return
+        sender(m)
+    }
 
     suspend fun close(reason: String) = closer(reason)
 

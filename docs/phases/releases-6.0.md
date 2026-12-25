@@ -13,6 +13,7 @@
 | 6.0.0 | Uygulama içinden güncelleme | `feature/6.0.0-in-app-update` | 115 | 0094 | 👀 |
 | 6.1.0 | Klasör eşitleme | `feature/6.1.0-folder-sync` | 116 | 0095 | 👀 |
 | 6.2.0 | Ekran kaydı | `feature/6.2.0-screen-recording` | 117 | 0096 | 👀 |
+| 6.3.0 | Misafir erişimi | `feature/6.3.0-guest-access` | 118 | 0097 | 👀 |
 
 ## 6.0.0 — Uygulama içinden güncelleme
 
@@ -63,3 +64,18 @@ Kotlin motoru gerçek Go uçlarıyla (wine altında) uçtan uca denendi: ilk bir
 - [ ] Kayıt sırasında Wi-Fi'ı kapatma → o ana kadarki videonun açılması
 - [ ] Telefonda bildirimler kapalıyken kaydın reddedilmesi
 - [ ] Kamera yayını sürerken telefonun ekranını izleme ve kaydetme (ekran artık ayrı bir WebRTC fabrikası kullanıyor)
+
+## 6.3.0 — Misafir erişimi
+
+- [x] **1.** Bilgisayar: süreli kayıt, izin listesi, girişin atılması, süre bitince kapanma, denetim günlüğü
+- [x] **2.** Telefon ajanı: aynı kurallar, her yayında telefonun sahibinin onayı
+- [x] **3.** Misafir kodu ve süre seçimi, kalan süre, misafirin sade cihaz sayfası
+
+### Elle denenecekler
+İkinci bir telefon ya da bilgisayar gerekir.
+- [ ] Bilgisayarda 15 dakikalık misafir kodu → ikinci telefondan bağlanma → yalnız **Yayını başlat** görünmesi, dokunmanın işe yaramaması, göstergede "(misafir)" yazması
+- [ ] Telefonda misafir kodu → izleyen her başlattığında telefonda onay sorulması
+- [ ] Süre dolunca görüntünün kapanması ve listeden silinmesi; süre dolmadan **İptal et**
+- [ ] Misafir bağlıyken bilgisayarı yeniden başlatma → kalan sürenin sürmesi
+- [ ] Zaten eşleşmiş telefonla misafir kodunu girme → "zaten eşleşmiş"; eski yetkisinin kalması
+- [ ] Sıkı modda misafir kodunun reddedilmesi

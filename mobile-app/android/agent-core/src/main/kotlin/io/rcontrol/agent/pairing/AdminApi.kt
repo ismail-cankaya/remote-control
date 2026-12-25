@@ -6,6 +6,7 @@ import io.rcontrol.agent.protocol.Event
 import io.rcontrol.agent.server.RpcException
 import io.rcontrol.agent.server.invalidParams
 import io.rcontrol.agent.server.optBool
+import io.rcontrol.agent.server.optLong
 import io.rcontrol.agent.server.string
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -15,6 +16,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import java.net.URLEncoder
+import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.HexFormat
@@ -40,6 +42,7 @@ class AdminApi(
                 put("sas", JsonPrimitive(e.sas))
                 put("clientName", JsonPrimitive(e.client.name))
                 put("platform", JsonPrimitive(e.client.platform))
+                put("guest", JsonPrimitive(e.client.guest != null))
             })
             is AdminEvent.Completed -> Event("admin.pairing.completed", buildJsonObject {
                 put("clientId", JsonPrimitive(e.client.id))
@@ -54,7 +57,9 @@ class AdminApi(
     fun call(method: String, params: JsonObject?): JsonElement = when (method) {
         "admin.pairing.start" -> {
             val host = hostIp() ?: throw RpcException(ErrorCodes.UNAVAILABLE, "ağ adresi bulunamadı")
-            val o = session.start()
+            val guest = params.optLong("guestMinutes")
+            if (guest != null && guest !in 5..1440) throw invalidParams("guestMinutes 5-1440 arasında olmalı")
+            val o = session.start(guest?.let(Duration::ofMinutes))
             buildJsonObject {
                 put("code", JsonPrimitive(o.code))
                 put("qrUri", JsonPrimitive(qrUri(host, o.qrSecret)))
@@ -94,13 +99,14 @@ class AdminApi(
 /** `admin.devices.*` (ajan açık veya kapalı, aynı biçim). */
 internal fun devicesCall(store: PairedStore, method: String, params: JsonObject?): JsonElement = when (method) {
     "admin.devices.list" -> buildJsonObject {
-        put("devices", JsonArray(store.list().map { d ->
+        put("devices", JsonArray(store.all().map { d ->
             buildJsonObject {
                 put("clientId", JsonPrimitive(d.clientId))
                 put("name", JsonPrimitive(d.name))
                 put("platform", JsonPrimitive(d.platform))
                 put("pairedAt", JsonPrimitive(AdminApi.rfc3339(d.pairedAt)))
                 put("lastSeenAt", JsonPrimitive(AdminApi.rfc3339(d.lastSeenAt)))
+                d.guestUntil?.let { put("guestUntil", JsonPrimitive(AdminApi.rfc3339(it))) }
             }
         }))
     }

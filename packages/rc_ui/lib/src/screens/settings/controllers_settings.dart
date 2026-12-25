@@ -12,6 +12,7 @@ import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/settings_group.dart';
+import '../balance/balance_text.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
@@ -101,6 +102,14 @@ class PairedControllers extends ConsumerWidget {
                 title: c.name,
                 subtitle: [
                   if (c.clientId == me) l10n.thisDeviceMark,
+                  if (c.guestUntil case final until?)
+                    l10n.guestLeft(
+                      balanceTime(
+                        l10n,
+                        until.difference(DateTime.now()),
+                        roundUp: true,
+                      ),
+                    ),
                   l10n.lastSeen(
                     DateFormat('dd.MM.yyyy HH:mm')
                         .format(c.lastSeenAt.toLocal()),
@@ -119,6 +128,18 @@ class PairedControllers extends ConsumerWidget {
           )
         else
           const LinearProgressIndicator(),
+        if (agent == null)
+          ActionRow(
+            title: l10n.guestAccess,
+            subtitle: l10n.guestAccessHint,
+            label: l10n.guestInvite,
+            onPressed: () {
+              ref.read(navProvider.notifier).openPage(RcPage.thisDevice);
+              if (ref.read(pairingOfferProvider) == null) {
+                startGuestPairing(context, ref);
+              }
+            },
+          ),
         if (agent == null)
           ActionRow(
             title: l10n.newController,

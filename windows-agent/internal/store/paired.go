@@ -24,18 +24,26 @@ type Device struct {
 	TokenHash  string    `json:"tokenHash"`
 	PairedAt   time.Time `json:"pairedAt"`
 	LastSeenAt time.Time `json:"lastSeenAt"`
+	// GuestUntil doluysa cihaz misafirdir: o ana dek yalnız ekranı izler (ADR-0097).
+	GuestUntil *time.Time `json:"guestUntil,omitempty"`
 }
+
+// Guest, cihazın misafir olup olmadığıdır.
+func (d Device) Guest() bool { return d.GuestUntil != nil }
+
+func (d Device) expired(now time.Time) bool { return d.Guest() && !now.Before(*d.GuestUntil) }
 
 // PairedStore, eşzamanlı kullanıma güvenli eşleşmiş cihaz deposudur.
 type PairedStore struct {
 	mu      sync.Mutex
 	path    string
+	now     func() time.Time
 	devices []Device
 }
 
 // Open, path'teki listeyi yükler; dosya yoksa boş liste. Bozuk dosya hatadır.
 func Open(path string) (*PairedStore, error) {
-	s := &PairedStore{path: path}
+	s := &PairedStore{path: path, now: time.Now}
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return s, nil
@@ -68,8 +76,21 @@ func (s *PairedStore) Add(d Device, token string) error {
 	return s.commit(append(next, d))
 }
 
-// FindByToken, token'a ait cihazı döner (özetler sabit zamanlı karşılaştırılır).
+// SetClock testler içindir.
+func (s *PairedStore) SetClock(now func() time.Time) { s.now = now }
+
+// FindByToken, token'a ait tam eşleşmiş cihazı döner; misafiri tanımaz.
 func (s *PairedStore) FindByToken(token string) (Device, bool) {
+	d, ok := s.FindSession(token)
+	if d.Guest() {
+		return Device{}, false
+	}
+	return d, ok
+}
+
+// FindSession, token'a ait cihazı ya da süresi dolmamış misafiri döner (özetler sabit zamanlı
+// karşılaştırılır). Yalnız kontrol kanalı içindir: çağıran misafirin sınırlarını uygular.
+func (s *PairedStore) FindSession(token string) (Device, bool) {
 	want := []byte(hashToken(token))
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -79,6 +100,9 @@ func (s *PairedStore) FindByToken(token string) (Device, bool) {
 		if subtle.ConstantTimeCompare([]byte(d.TokenHash), want) == 1 {
 			found, ok = d, true
 		}
+	}
+	if found.expired(s.now()) {
+		return Device{}, false
 	}
 	return found, ok
 }
@@ -99,11 +123,55 @@ func (s *PairedStore) Remove(clientID string) (bool, error) {
 	return true, s.commit(next)
 }
 
-// List, kayıtların kopyasını döner.
-func (s *PairedStore) List() []Device {
+// RemoveGuest, cihaz hâlâ misafirse siler; arada tam eşleştiyse dokunmaz.
+func (s *PairedStore) RemoveGuest(clientID string) (bool, error) {
+	if d, ok := s.find(clientID); !ok || !d.Guest() {
+		return false, nil
+	}
+	return s.Remove(clientID)
+}
+
+func (s *PairedStore) find(clientID string) (Device, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return append([]Device(nil), s.devices...)
+	for _, d := range s.devices {
+		if d.ClientID == clientID {
+			return d, true
+		}
+	}
+	return Device{}, false
+}
+
+// ByID, cihazı ya da süresi dolmamış misafiri döner.
+func (s *PairedStore) ByID(clientID string) (Device, bool) {
+	d, ok := s.find(clientID)
+	if d.expired(s.now()) {
+		return Device{}, false
+	}
+	return d, ok
+}
+
+// List, tam eşleşmiş cihazlardır; misafirler yalnız All ile gelir.
+func (s *PairedStore) List() []Device {
+	return s.filter(func(d Device) bool { return !d.Guest() })
+}
+
+// All, süresi dolmamış misafirlerle birlikte bütün cihazlardır.
+func (s *PairedStore) All() []Device {
+	now := s.now()
+	return s.filter(func(d Device) bool { return !d.expired(now) })
+}
+
+func (s *PairedStore) filter(keep func(Device) bool) []Device {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Device
+	for _, d := range s.devices {
+		if keep(d) {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // Touch, cihazın son görülme zamanını günceller.
@@ -120,10 +188,14 @@ func (s *PairedStore) Touch(clientID string, t time.Time) error {
 	return nil
 }
 
-// commit, listeyi diske yazar; ancak yazma başarılıysa bellekteki liste değişir.
-func (s *PairedStore) commit(next []Device) error {
-	if next == nil {
-		next = []Device{}
+// commit, listeyi diske yazar; ancak yazma başarılıysa bellekteki liste değişir. Süresi dolmuş
+// misafirler bu sırada düşer.
+func (s *PairedStore) commit(list []Device) error {
+	now, next := s.now(), []Device{}
+	for _, d := range list {
+		if !d.expired(now) {
+			next = append(next, d)
+		}
 	}
 	b, err := json.MarshalIndent(next, "", "  ")
 	if err != nil {

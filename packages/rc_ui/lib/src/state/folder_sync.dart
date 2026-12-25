@@ -206,7 +206,7 @@ final folderSyncAgentsProvider = Provider<void>((ref) {
   if (s == null) return;
   ref.listen(pairedAgentsProvider, fireImmediately: true, (_, next) {
     if (next case AsyncData(:final value) when !next.isLoading) {
-      unawaited(s.sync(value).catchError((Object _) {}));
+      unawaited(s.sync(ownAgents(value)).catchError((Object _) {}));
     }
   });
 });

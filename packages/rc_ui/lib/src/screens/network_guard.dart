@@ -136,7 +136,9 @@ class _Peers implements GuardPeers {
 
   @override
   List<({String id, String name})> get others => [
-    for (final a in _ref.read(pairedAgentsProvider).value ?? const [])
+    for (final a in ownAgents(
+      _ref.read(pairedAgentsProvider).value ?? const [],
+    ))
       if (a.deviceId != _id) (id: a.deviceId, name: a.displayName),
   ];
 

@@ -309,8 +309,11 @@ class ChannelAdminGateway
   Future<void> openNetguardSetup() => _ch.openPermission('netguard');
 
   @override
-  Future<PairingOffer> startPairing() async =>
-      PairingOffer.fromResult(await _ch.admin('admin.pairing.start'));
+  Future<PairingOffer> startPairing({Duration? guest}) async =>
+      PairingOffer.fromResult(
+        await _ch.admin('admin.pairing.start', pairingParams(guest)),
+        guest: guest,
+      );
   @override
   Future<void> cancelPairing() => _ch.admin('admin.pairing.cancel');
   @override

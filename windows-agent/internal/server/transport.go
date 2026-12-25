@@ -59,6 +59,14 @@ func (s *ControlServer) OnBluetooth(clientID string) bool {
 func (c *conn) capabilities() map[string]any { return c.forTransport(c.s.capabilities()) }
 
 func (c *conn) forTransport(all map[string]any) map[string]any {
+	res := c.byTransport(all)
+	if c.ViewOnly() {
+		return guestCapabilities(res)
+	}
+	return res
+}
+
+func (c *conn) byTransport(all map[string]any) map[string]any {
 	res := map[string]any{"capabilities": all["capabilities"], "session": all["session"], "transport": transportLAN}
 	if !c.bluetooth {
 		return res

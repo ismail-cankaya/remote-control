@@ -1,3 +1,11 @@
+/// `guestUntil` alanı; yoksa null. Alan var ama okunamıyorsa süresi dolmuş sayılır: misafir tam
+/// eşleşmiş görünmesin.
+DateTime? parseGuestUntil(Map<String, Object?> j) => switch (j['guestUntil']) {
+  null => null,
+  final Object v =>
+    DateTime.tryParse('$v') ?? DateTime.fromMillisecondsSinceEpoch(0),
+};
+
 /// Ajanın bir ağ adresi.
 typedef AgentAddress = ({String host, int port});
 
@@ -24,6 +32,7 @@ class PairedAgent {
     this.osVersion,
     this.customName,
     this.bluetoothAddress,
+    this.guestUntil,
   });
 
   /// Kendiliğinden öğrenilen en çok kaç adres tutulur (birincil dahil; en eskisi düşer).
@@ -52,6 +61,10 @@ class PairedAgent {
 
   /// Ajanın Bluetooth adresi; bağlantı sırasında ajandan öğrenilir (ADR-0042).
   final String? bluetoothAddress;
+
+  /// Doluysa bu cihazda misafiriz: o ana dek yalnız ekranı izleyebiliriz (ADR-0097).
+  final DateTime? guestUntil;
+  bool get guest => guestUntil != null;
 
   /// Arayüzde gösterilen ad.
   String get displayName => customName ?? name;
@@ -96,6 +109,7 @@ class PairedAgent {
     osVersion: osVersion ?? this.osVersion,
     customName: customName == null ? this.customName : customName(),
     bluetoothAddress: bluetoothAddress ?? this.bluetoothAddress,
+    guestUntil: guestUntil,
   );
 
   /// [address]'i birincil yapar; eski birincil ek adreslerin başına geçer.
@@ -197,6 +211,7 @@ class PairedAgent {
     'osVersion': ?osVersion,
     'customName': ?customName,
     'bluetoothAddress': ?bluetoothAddress,
+    'guestUntil': ?guestUntil?.toUtc().toIso8601String(),
   };
 
   static String? _text(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -235,6 +250,7 @@ class PairedAgent {
       osVersion: _text(j['osVersion']),
       customName: _text(j['customName']),
       bluetoothAddress: _text(j['bluetoothAddress']),
+      guestUntil: parseGuestUntil(j),
     );
   }
 }

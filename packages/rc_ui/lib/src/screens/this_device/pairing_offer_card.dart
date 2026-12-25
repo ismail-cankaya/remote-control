@@ -6,6 +6,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../theme/rc_palettes.dart';
+import '../balance/balance_text.dart';
 import '../sas_dialog.dart';
 
 /// Açık eşleştirme oturumu: QR, büyük kod ve geri sayım. Süre dolunca [onExpired].
@@ -85,6 +86,13 @@ class _PairingOfferCardState extends State<PairingOfferCard> {
                   const SizedBox(height: 8),
                   Text(l10n.timeLeft(_clock(_remaining()))),
                   const SizedBox(height: 16),
+                  if (widget.offer.guest case final guest?) ...[
+                    Text(
+                      l10n.guestOffer(balanceTime(l10n, guest)),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                   Text(l10n.pairingInstructions),
                   const SizedBox(height: 16),
                   OutlinedButton(

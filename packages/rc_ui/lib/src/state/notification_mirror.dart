@@ -331,7 +331,7 @@ final notificationsProvider = NotifierProvider.autoDispose
 final mirroredDevicesProvider = Provider<List<String>>((ref) {
   if (ref.watch(desktopTrayProvider) == null) return const [];
   final on = ref.watch(appPrefsProvider.select((p) => p.mirrorDevices));
-  final agents = ref.watch(pairedAgentsProvider).value ?? const [];
+  final agents = ownAgents(ref.watch(pairedAgentsProvider).value ?? const []);
   return [
     for (final a in agents)
       if (on.contains(a.deviceId)) a.deviceId,
@@ -342,7 +342,7 @@ final mirroredDevicesProvider = Provider<List<String>>((ref) {
 /// paylaşanlar (ADR-0060) ve panosu eşitlenenler (ADR-0043). Boş değilse pencereyi kapatmak uygulamayı saat yanına indirir.
 final backgroundDevicesProvider = Provider<Set<String>>((ref) {
   if (ref.watch(desktopTrayProvider) == null) return const {};
-  final agents = ref.watch(pairedAgentsProvider).value ?? const [];
+  final agents = ownAgents(ref.watch(pairedAgentsProvider).value ?? const []);
   final clipboard = ref.watch(clipboardDevicesProvider);
   final (calls, callsOff) = ref.watch(
     appPrefsProvider.select((p) => (p.callDevices, p.callsOff)),
@@ -371,7 +371,7 @@ class NotificationMirror extends Notifier<void> {
     final tray = ref.watch(desktopTrayProvider);
     if (tray == null) return;
     final clicks = tray.clicks.listen((id) {
-      final known = ref.read(pairedAgentsProvider).value ?? const [];
+      final known = ownAgents(ref.read(pairedAgentsProvider).value ?? const []);
       if (known.every((a) => a.deviceId != id)) return;
       ref
           .read(navProvider.notifier)

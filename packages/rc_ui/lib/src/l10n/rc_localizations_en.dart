@@ -6314,4 +6314,70 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get auditScreenRecord => 'Screen recording';
+
+  @override
+  String get guestAccess => 'Guest access';
+
+  @override
+  String get guestAccessHint =>
+      'Let someone only watch the screen for a limited time';
+
+  @override
+  String get guestCreate => 'Guest code';
+
+  @override
+  String get guestPickTitle => 'How long can the guest watch?';
+
+  @override
+  String get guestPickBody =>
+      'The time starts when the guest connects. The guest only watches the screen; they can\'t touch it, see files or notifications, or record.';
+
+  @override
+  String guestOffer(String time) {
+    return 'This code is for a guest: they can only watch the screen for $time.';
+  }
+
+  @override
+  String guestLeft(String time) {
+    return 'Guest · $time left';
+  }
+
+  @override
+  String get guestMark => 'Guest';
+
+  @override
+  String get guestHere =>
+      'You are a guest on this device: you can only watch its screen. The connection closes when the time is up.';
+
+  @override
+  String get guestEnded =>
+      'Your guest access has ended. Ask the device\'s owner for a new code to watch again.';
+
+  @override
+  String guestSasBody(String clientName) {
+    return '$clientName wants to watch the screen as a guest. Approve if the code on their screen matches this one; decline if it differs.';
+  }
+
+  @override
+  String get errGuestStrict =>
+      'Guests can\'t be invited while strict mode is on. Turn strict mode off first.';
+
+  @override
+  String get errGuestOnly => 'A guest can only watch the screen.';
+
+  @override
+  String get errAlreadyPaired =>
+      'This device is already paired; no guest code is needed.';
+
+  @override
+  String get screenStopGuest => 'The guest time is up';
+
+  @override
+  String get screenViewOnly => 'View only';
+
+  @override
+  String get auditGuest => 'Guest connected';
+
+  @override
+  String get guestInvite => 'Invite';
 }

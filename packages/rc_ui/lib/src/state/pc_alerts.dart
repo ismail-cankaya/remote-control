@@ -143,7 +143,7 @@ final pcAlertsSyncProvider = Provider<void>((ref) {
   if (alerts == null) return;
   ref.listen(pairedAgentsProvider, fireImmediately: true, (_, next) {
     if (next case AsyncData(:final value) when !next.isLoading) {
-      unawaited(alerts.sync(value).catchError((Object _) {}));
+      unawaited(alerts.sync(ownAgents(value)).catchError((Object _) {}));
     }
   });
 });

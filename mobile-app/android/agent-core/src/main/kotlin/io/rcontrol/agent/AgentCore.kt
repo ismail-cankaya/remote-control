@@ -25,6 +25,7 @@ import io.rcontrol.agent.pairing.JsonFilePairedStore
 import io.rcontrol.agent.pairing.PairingRouter
 import io.rcontrol.agent.pairing.PairingSession
 import io.rcontrol.agent.pairing.clientIdForToken
+import io.rcontrol.agent.pairing.helloClient
 import io.rcontrol.agent.protocol.Event
 import io.rcontrol.agent.screen.GestureSink
 import io.rcontrol.agent.screen.ScreenManager
@@ -109,7 +110,7 @@ class AgentCore(
     val camera = camera?.let { CameraManager(it, screenScope) }
 
     private fun clientName(c: ConnectionContext) =
-        store.list().firstOrNull { it.clientId == c.clientId }?.name ?: "Kumanda"
+        store.all().firstOrNull { it.clientId == c.clientId }?.let { if (it.guest) platform.guestName(it.name) else it.name } ?: "Kumanda"
 
     private val alerts = AlertHub(store::clientIdForToken)
     private val guardChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -164,13 +165,17 @@ class AgentCore(
     private val server = AgentServer(
         ServerConfig(host, port, bluetooth = bluetooth),
         key,
-        HelloHandler({ platform.identity }, store::clientIdForToken),
+        HelloHandler({ platform.identity }, store::helloClient),
         PairingRouter(session, store, { platform.identity }, Instant::now, device),
         HttpRoutes {
             files.install(it)
             alerts.install(it)
         },
         activity,
+        guestExpired = { c ->
+            c.clientId?.let(store::removeGuest)
+            screens?.expire(c)
+        },
     )
     private var scope: CoroutineScope? = null
 

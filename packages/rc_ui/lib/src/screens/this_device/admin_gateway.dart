@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:rc_core/rc_core.dart';
@@ -8,7 +10,8 @@ import '../../state/device_admin.dart';
 /// Android'de platform kanalı (`ChannelAdminGateway`). Uygulama [adminGatewayProvider]'ı
 /// override eder; testlerde sahtesiyle değiştirilir.
 abstract class AdminGateway {
-  Future<PairingOffer> startPairing();
+  /// [guest] verilirse kod misafir içindir ve erişim o kadar sürer (ADR-0097).
+  Future<PairingOffer> startPairing({Duration? guest});
   Future<void> cancelPairing();
   Future<void> decide(bool approve);
   Future<List<PairedClient>> listDevices();
@@ -105,7 +108,17 @@ final pairedClientsProvider = FutureProvider.autoDispose<List<PairedClient>>((
 ) async {
   final gw = await ref.watch(adminGatewayProvider.future);
   _onChange(ref, gw, AdminChange.devices, (_) => ref.invalidateSelf());
-  return gw.listDevices();
+  final list = await gw.listDevices();
+  // Süresi ilk dolacak misafir listeden zamanında düşer.
+  final ends = [for (final c in list) ?c.guestUntil]..sort();
+  if (ends.firstOrNull case final end?) {
+    final t = Timer(
+      end.difference(DateTime.now()) + const Duration(seconds: 1),
+      ref.invalidateSelf,
+    );
+    ref.onDispose(t.cancel);
+  }
+  return list;
 }, retry: (_, _) => null);
 
 /// Bu PC'deki ajanın ayarları. Null: ajan desteklemiyor (telefon ya da eski ajan) veya ayar

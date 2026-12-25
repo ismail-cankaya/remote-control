@@ -270,6 +270,13 @@ final pairedAgentsProvider =
       PairedAgentsNotifier.new,
     );
 
+/// Misafir olduğumuz cihazlar dışındakiler (ADR-0097): pano, bildirim, uyarı, yedek ve kısayol
+/// gibi kendi başına bağlanan işler yalnız bunlarla çalışır.
+List<PairedAgent> ownAgents(List<PairedAgent> all) => [
+  for (final a in all)
+    if (!a.guest) a,
+];
+
 /// Tek cihazın güncel kaydı; silindiyse null.
 final pairedAgentProvider = Provider.family<PairedAgent?, String>(
   (ref, deviceId) => ref

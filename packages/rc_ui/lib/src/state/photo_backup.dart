@@ -319,7 +319,7 @@ final autoBackupSyncProvider = Provider<void>((ref) {
   if (b == null) return;
   ref.listen(pairedAgentsProvider, fireImmediately: true, (_, next) {
     if (next case AsyncData(:final value) when !next.isLoading) {
-      unawaited(b.syncAuto(value).catchError((Object _) {}));
+      unawaited(b.syncAuto(ownAgents(value)).catchError((Object _) {}));
     }
   });
 });

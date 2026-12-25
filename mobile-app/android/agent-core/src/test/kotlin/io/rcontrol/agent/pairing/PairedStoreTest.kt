@@ -74,7 +74,7 @@ class PairedStoreTest {
         val identity = Identity("dev-1", "Telefonum", appVersion = "0.4.0")
         val server = AgentServer(
             ServerConfig("127.0.0.1", 0), key,
-            HelloHandler({ identity }, store::clientIdForToken),
+            HelloHandler({ identity }, store::helloClient),
             PairingRouter(session, store, { identity }, { Instant.now() }, Router { _, _ -> JsonObject(emptyMap()) }),
             null,
         )
@@ -101,7 +101,7 @@ class PairedStoreTest {
         val identity = Identity("dev-1", "Telefonum", appVersion = "0.4.0")
         val server = AgentServer(
             ServerConfig("127.0.0.1", 0), key,
-            HelloHandler({ identity }, store::clientIdForToken),
+            HelloHandler({ identity }, store::helloClient),
             PairingRouter(session, store, { identity }, { Instant.now() }, Router { c, _ -> JsonPrimitive(c.clientId) }),
             null,
         )

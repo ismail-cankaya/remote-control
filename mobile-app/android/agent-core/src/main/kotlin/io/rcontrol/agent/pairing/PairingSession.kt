@@ -17,8 +17,11 @@ import java.time.Instant
 import java.util.Base64
 import kotlin.time.Duration.Companion.seconds
 
-/** Eşleşen kumanda. */
-data class PairingClient(val id: String, val name: String, val platform: String)
+/**
+ * Eşleşen kumanda. [guest] doluysa erişim o kadar sürer (ADR-0097); kodu açan belirler, kumandanın
+ * gönderdiği değer kullanılmaz.
+ */
+data class PairingClient(val id: String, val name: String, val platform: String, val guest: Duration? = null)
 
 /** `admin.pairing.start` teklifi: kod yalnız SAS yolu, QR sırrı yalnız QR yolu içindir. */
 data class PairingOffer(val code: String, val qrSecret: String, val expiresAt: Instant)
@@ -44,7 +47,7 @@ class PairingSession(
 
     internal class Dead(val code: String, val message: String)
 
-    internal inner class Session(val offer: PairingOffer) {
+    internal inner class Session(val offer: PairingOffer, val guest: Duration?) {
         var failures = 0
         var dead: Dead? = null
         var state = State.IDLE
@@ -59,7 +62,8 @@ class PairingSession(
     private val _events = MutableSharedFlow<AdminEvent>(extraBufferCapacity = 64)
     val events: SharedFlow<AdminEvent> = _events
 
-    fun start(): PairingOffer {
+    /** [guest] doluysa misafir kodu, değilse tam eşleştirme. */
+    fun start(guest: Duration? = null): PairingOffer {
         val secret = ByteArray(32).also(random::nextBytes)
         val offer = PairingOffer(
             code = "%06d".format(random.nextInt(1_000_000)),
@@ -71,7 +75,7 @@ class PairingSession(
                 // Boşta duran eski teklif sessizce biter; süren SAS akışı "cancelled" alır.
                 kill(old, NO_SESSION, if (old.state != State.IDLE) "cancelled" else null)
             }
-            sess = Session(offer)
+            sess = Session(offer, guest)
         }
         return offer
     }
@@ -81,15 +85,16 @@ class PairingSession(
         Unit
     }
 
-    /** QR yolu: yalnız QR sırrını kabul eder. */
-    fun claim(secret: String, client: PairingClient) = synchronized(lock) {
+    /** QR yolu: yalnız QR sırrını kabul eder; dönen kumandada misafir süresi yazar. */
+    fun claim(secret: String, client: PairingClient): PairingClient = synchronized(lock) {
         val s = live()
         if (s.state != State.IDLE) throw err(BUSY)
         checkSecret(s, secret, s.offer.qrSecret)
-        s.client = client
+        val c = client.copy(guest = s.guest)
+        s.client = c
         kill(s, NO_SESSION, null)
-        _events.tryEmit(AdminEvent.Completed(client))
-        Unit
+        _events.tryEmit(AdminEvent.Completed(c))
+        c
     }
 
     /** SAS yolu: yalnız 6 haneli kodu kabul eder; akış ve taahhüt döner. */
@@ -99,7 +104,7 @@ class PairingSession(
         checkSecret(s, code, s.offer.code)
         s.na = ByteArray(32).also(random::nextBytes)
         s.state = State.COMMITTED
-        s.client = client
+        s.client = client.copy(guest = s.guest)
         PairingFlow(s) to Sas.commitment(s.na)
     }
 

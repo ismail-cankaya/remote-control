@@ -87,7 +87,7 @@ final homeShortcutsSyncProvider = Provider<void>((ref) {
   if (shortcuts == null) return;
   ref.listen(pairedAgentsProvider, fireImmediately: true, (_, next) {
     if (next case AsyncData(:final value) when !next.isLoading) {
-      unawaited(shortcuts.sync(value).catchError((Object _) {}));
+      unawaited(shortcuts.sync(ownAgents(value)).catchError((Object _) {}));
     }
   });
 });
@@ -97,7 +97,7 @@ Future<void> openFromHomeShortcut(
   ProviderContainer container,
   HomeShortcutOpen open,
 ) async {
-  final agents = await container.read(pairedAgentsProvider.future);
+  final agents = ownAgents(await container.read(pairedAgentsProvider.future));
   final nav = container.read(navProvider.notifier);
   final id = open.deviceId;
   if (open.input && agents.any((a) => a.deviceId == id)) {

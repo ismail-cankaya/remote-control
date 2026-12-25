@@ -172,6 +172,7 @@ type fakeOwner struct {
 	events   []string
 	elevated bool
 	touches  int
+	guest    bool
 	elevate  func(ctx context.Context, password *string) error
 }
 
@@ -190,7 +191,8 @@ func (o *fakeOwner) Elevated() bool {
 	defer o.mu.Unlock()
 	return o.elevated
 }
-func (o *fakeOwner) Touch() { o.mu.Lock(); o.touches++; o.mu.Unlock() }
+func (o *fakeOwner) Touch()         { o.mu.Lock(); o.touches++; o.mu.Unlock() }
+func (o *fakeOwner) ViewOnly() bool { o.mu.Lock(); defer o.mu.Unlock(); return o.guest }
 
 func (o *fakeOwner) Name() string { return "Telefon" }
 func (o *fakeOwner) SendEvent(name string, data any) {

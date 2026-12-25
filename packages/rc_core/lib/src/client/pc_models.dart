@@ -133,6 +133,7 @@ class Capabilities {
     this.user,
     this.permissions,
     this.bluetooth = false,
+    this.guest = false,
   });
 
   factory Capabilities.fromJson(Object? json) {
@@ -148,6 +149,7 @@ class Capabilities {
       user: _opt<String>(session, 'user'),
       permissions: perms == null ? null : AgentPermissions.fromJson(perms),
       bluetooth: m['transport'] == 'bluetooth',
+      guest: m['guest'] == true,
     );
   }
 
@@ -157,6 +159,9 @@ class Capabilities {
 
   /// Bu bağlantı Bluetooth'tan mı yürüyor (ADR-0042).
   final bool bluetooth;
+
+  /// Bu bağlantı misafirindir: yalnız ekran izlenir (ADR-0097).
+  final bool guest;
 
   /// Android ajanının izinleri; Windows ajanında null.
   final AgentPermissions? permissions;

@@ -27,7 +27,8 @@ type conn struct {
 
 	mu         sync.Mutex
 	helloDone  bool
-	clientID   string // eşleşmişse
+	clientID   string      // eşleşmişse
+	guestTimer *time.Timer // misafirse süresini bitirir (guest.go)
 	flow       *pairing.Flow
 	confirming bool
 	clipWatch  bool   // `clipboard.changed` istedi
@@ -80,6 +81,7 @@ func (s *ControlServer) serveConn(w http.ResponseWriter, r *http.Request, blueto
 			flow.Abort() // kopan bağlantının SAS akışı oturumu bitirir
 		}
 		cancel()
+		c.stopGuestTimer()
 		if s.d.Screen != nil {
 			s.d.Screen.ConnClosed(c) // bu bağlantının açtığı yayın durur
 		}
@@ -162,6 +164,10 @@ func (c *conn) handle(typ websocket.MessageType, data []byte) bool {
 			c.sendError(msg.ID, errTransport())
 			return true
 		}
+		if c.ViewOnly() && !guestMethods[msg.Method] {
+			c.sendError(msg.ID, errGuest())
+			return true
+		}
 		c.startPC(msg, level)
 		return true
 	}
@@ -240,15 +246,16 @@ func (c *conn) hello(raw json.RawMessage) (any, *rpcError) {
 	res := c.agentInfo()
 	paired := false
 	if p.Token != "" {
-		if d, ok := c.s.d.Store.FindByToken(p.Token); ok {
-			c.markPaired(d.ClientID)
+		if d, ok := c.s.d.Store.FindSession(p.Token); ok {
+			c.markPaired(d)
 			// Eşleştirme tam bu arada kaldırıldıysa closeClient bu bağlantıyı görmemiş olabilir.
-			if _, still := c.s.d.Store.FindByToken(p.Token); !still {
+			if _, still := c.s.d.Store.FindSession(p.Token); !still {
 				c.revoked.Store(true)
 				return nil, &rpcError{code: protocol.CodeUnauthorized, message: "eşleştirme iptal edildi", closeAfter: true}
 			}
 			_ = c.s.d.Store.Touch(d.ClientID, c.s.d.Now())
 			paired = true
+			putGuest(res, d)
 		} else {
 			res["tokenRejected"] = true
 		}
@@ -260,7 +267,9 @@ func (c *conn) hello(raw json.RawMessage) (any, *rpcError) {
 	return res, nil
 }
 
-func (c *conn) markPaired(clientID string) {
+func (c *conn) markPaired(d store.Device) {
+	clientID := d.ClientID
+	c.limitTo(d)
 	c.mu.Lock()
 	old := c.clientID
 	c.clientID = clientID
@@ -277,7 +286,7 @@ func (c *conn) markPaired(clientID string) {
 		}
 	}
 	c.s.reg.add(clientID, c)
-	if c.s.d.Contact != nil {
+	if c.s.d.Contact != nil && !d.Guest() {
 		c.s.d.Contact(clientID, c.remote)
 	}
 }
@@ -302,14 +311,22 @@ func (c *conn) complete(cl pairing.Client) (any, *rpcError) {
 	if err != nil {
 		return nil, newErr(protocol.CodeInternal, "token üretilemedi")
 	}
-	now := c.s.d.Now()
-	if err := c.s.d.Store.Add(store.Device{ClientID: cl.ID, Name: cl.Name, Platform: cl.Platform, PairedAt: now, LastSeenAt: now}, tok); err != nil {
+	d, rerr := c.s.newDevice(cl)
+	if rerr != nil {
+		return nil, rerr
+	}
+	if err := c.s.d.Store.Add(d, tok); err != nil {
 		c.s.d.Log.Error("eşleşmiş cihaz kaydedilemedi", "err", err)
 		return nil, newErr(protocol.CodeInternal, "eşleştirme kaydedilemedi")
 	}
-	c.markPaired(cl.ID)
-	c.s.d.Log.Info("cihaz eşleşti", "clientId", cl.ID, "name", cl.Name)
-	return map[string]any{"token": tok, "deviceId": c.s.d.ID.DeviceID, "deviceName": c.s.d.ID.DeviceName}, nil
+	c.markPaired(d)
+	c.s.d.Log.Info("cihaz eşleşti", "clientId", cl.ID, "name", cl.Name, "guest", d.Guest())
+	res := map[string]any{"token": tok, "deviceId": c.s.d.ID.DeviceID, "deviceName": c.s.d.ID.DeviceName}
+	if d.Guest() {
+		putGuest(res, d)
+		c.auditGuest("pairing.guest", guestDetail(cl.Guest))
+	}
+	return res, nil
 }
 
 func (c *conn) claim(raw json.RawMessage) (any, *rpcError) {
@@ -324,7 +341,8 @@ func (c *conn) claim(raw json.RawMessage) (any, *rpcError) {
 	if verr != nil {
 		return nil, verr
 	}
-	if err := c.s.d.Pairing.Claim(p.Secret, cl); err != nil {
+	cl, err := c.s.d.Pairing.Claim(p.Secret, cl)
+	if err != nil {
 		return nil, pairingErr(err)
 	}
 	return c.complete(cl)

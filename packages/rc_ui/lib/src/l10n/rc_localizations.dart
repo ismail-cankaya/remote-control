@@ -10870,6 +10870,114 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ekran kaydı'**
   String get auditScreenRecord;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir erişimi'**
+  String get guestAccess;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Birine süreli olarak yalnız ekranı izleme izni verin'**
+  String get guestAccessHint;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir kodu'**
+  String get guestCreate;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir ne kadar izlesin?'**
+  String get guestPickTitle;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre misafir bağlanınca başlar. Misafir yalnız ekranı izler; dokunamaz, dosyaları ve bildirimleri göremez, kaydedemez.'**
+  String get guestPickBody;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kod misafir içindir: {time} boyunca yalnız ekranı izler.'**
+  String guestOffer(String time);
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir · {time} kaldı'**
+  String guestLeft(String time);
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir'**
+  String get guestMark;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda misafirsiniz: yalnız ekranını izleyebilirsiniz. Süre dolunca bağlantı kapanır.'**
+  String get guestHere;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir erişiminiz bitti. Yeniden izlemek için cihazın sahibinden yeni bir kod isteyin.'**
+  String get guestEnded;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'{clientName} misafir olarak yalnız ekranı izlemek istiyor. Onun ekranındaki kod bununla aynıysa onaylayın; farklıysa reddedin.'**
+  String guestSasBody(String clientName);
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıkı mod açıkken misafir alınamaz. Önce sıkı modu kapatın.'**
+  String get errGuestStrict;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir yalnız ekranı izleyebilir.'**
+  String get errGuestOnly;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz zaten eşleşmiş; misafir koduna gerek yok.'**
+  String get errAlreadyPaired;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir süresi doldu'**
+  String get screenStopGuest;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız izleme'**
+  String get screenViewOnly;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Misafir bağlandı'**
+  String get auditGuest;
+
+  /// Misafir erişimi (6.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Davet et'**
+  String get guestInvite;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

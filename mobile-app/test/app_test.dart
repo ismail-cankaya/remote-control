@@ -181,7 +181,8 @@ class _Admin implements AdminGateway {
   @override
   Stream<RcEvent> get events => const Stream.empty();
   @override
-  Future<PairingOffer> startPairing() => throw UnimplementedError();
+  Future<PairingOffer> startPairing({Duration? guest}) =>
+      throw UnimplementedError();
   @override
   Future<void> cancelPairing() async {}
   @override

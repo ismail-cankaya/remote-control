@@ -76,6 +76,8 @@ type Owner interface {
 	Elevate(ctx context.Context, password *string) error
 	Elevated() bool
 	Touch()
+	// ViewOnly: misafir (ADR-0097); fare ve klavye girişi işlenmez.
+	ViewOnly() bool
 }
 
 // ManagerDeps, yöneticinin bağımlılıklarıdır. Sıfır süreler varsayılan alır.
@@ -479,6 +481,9 @@ func (m *Manager) indicator(on bool, viewer string) {
 func (m *Manager) onInput(a *active, b []byte) {
 	if _, ok := input.Parse(b); !ok {
 		return // geçersiz giriş mesajı sessizce düşer (§10)
+	}
+	if a.owner.ViewOnly() {
+		return
 	}
 	a.mu.Lock() // soru açılırken araya giriş sızmasın
 	defer a.mu.Unlock()

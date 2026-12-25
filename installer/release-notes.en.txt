@@ -1,3 +1,4 @@
 New versions can now be installed from inside the app.
 Folder sync: a folder you choose stays the same on your phone and computer.
 Screen recording: record the screen you are watching. The recorded device shows that it is being recorded.
+Guest access: let someone only watch the screen for a limited time.

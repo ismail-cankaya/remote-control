@@ -15,9 +15,9 @@ class PairingOfferNotifier extends Notifier<PairingOffer?> {
   PairingOffer? build() => null;
 
   /// Yeni oturum açar; açılamazsa hatayı fırlatır.
-  Future<void> start() async {
+  Future<void> start({Duration? guest}) async {
     final gw = await ref.read(adminGatewayProvider.future);
-    final offer = await gw.startPairing();
+    final offer = await gw.startPairing(guest: guest);
     if (ref.mounted) state = offer;
   }
 
@@ -94,6 +94,7 @@ class _PairingHostState extends ConsumerState<PairingHost> {
         final approve = await _askSas(
           e.data['sas'] as String? ?? '',
           e.data['clientName'] as String? ?? '',
+          guest: e.data['guest'] == true,
         );
         if (approve == null) return;
         try {
@@ -114,7 +115,7 @@ class _PairingHostState extends ConsumerState<PairingHost> {
   }
 
   /// true: onay, false: ret, null: pencere olay nedeniyle kapandı.
-  Future<bool?> _askSas(String sas, String clientName) {
+  Future<bool?> _askSas(String sas, String clientName, {bool guest = false}) {
     final l10n = RcLocalizations.of(context);
     return showDialog<bool>(
       context: context,
@@ -136,7 +137,11 @@ class _PairingHostState extends ConsumerState<PairingHost> {
               children: [
                 Text(formatSas(sas), style: Theme.of(c).textTheme.displaySmall),
                 const SizedBox(height: 16),
-                Text(l10n.sasApproveBody(clientName)),
+                Text(
+                  guest
+                      ? l10n.guestSasBody(clientName)
+                      : l10n.sasApproveBody(clientName),
+                ),
               ],
             ),
             actions: [

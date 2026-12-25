@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
@@ -77,6 +78,8 @@ class AgentServer(
     private val files: HttpRoutes?,
     /** Eşleşmiş bağlantılar açık kaldıkça tutulur (Android: CPU kilidi); null → yok. */
     private val activity: ActivityTracker? = null,
+    /** Misafirin süresi doldu: kaydı silinir, yayını biter; ardından bağlantısı kapanır. */
+    private val guestExpired: suspend (ConnectionContext) -> Unit = {},
 ) {
     private var server: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
     /** Bluetooth kapısı ([start] sonrası); kapalıysa 0. */
@@ -100,6 +103,20 @@ class AgentServer(
 
     private val scope = CoroutineScope(SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
 
+    /** Misafirin süresini bağlantıya bağlar; tam eşleşmede eski sınır kalkar. */
+    private fun limitGuest(c: ConnectionContext) {
+        guestJobs.remove(c)?.cancel()
+        val until = c.guestUntil ?: return
+        guestJobs[c] = scope.launch {
+            delay(java.time.Duration.between(java.time.Instant.now(), until).toMillis())
+            c.revoked = true
+            runCatching { guestExpired(c) }
+            closeRevoked(c)
+        }
+    }
+
+    private val guestJobs = ConcurrentHashMap<ConnectionContext, Job>()
+
     /**
      * [clientId] kumandasının bağlantılarını hemen yetkisiz kılar, süren isteklerini iptal eder ve kapatır
      * (eşleştirme iptali). Kapanışı yanıtlamayan kumanda [REVOKED_GRACE] sonunda kesilir.
@@ -107,14 +124,17 @@ class AgentServer(
     fun closeClient(clientId: String) {
         val revoked = conns.filter { it.clientId == clientId }
         revoked.forEach { it.revoked = true }
-        revoked.forEach { c ->
-            c.cancelJobs()
-            c.fireClosed() // yayın ve abonelikler kapanışı beklemesin
-            scope.launch {
-                withTimeoutOrNull(REVOKED_GRACE) { runCatching { c.close("eşleştirme iptal edildi") } }
-                delay(REVOKED_GRACE)
-                c.abort()
-            }
+        revoked.forEach(::closeRevoked)
+        recount()
+    }
+
+    private fun closeRevoked(c: ConnectionContext) {
+        c.cancelJobs()
+        c.fireClosed() // yayın ve abonelikler kapanışı beklemesin
+        scope.launch {
+            withTimeoutOrNull(REVOKED_GRACE) { runCatching { c.close("eşleştirme iptal edildi") } }
+            delay(REVOKED_GRACE)
+            c.abort()
         }
         recount()
     }
@@ -190,6 +210,7 @@ class AgentServer(
             activity?.let(c::holdWhileOpen)
             recount()
         }
+        ctx.onIdentity = ::limitGuest
         ctx.cancelJobs = { jobs.cancel() }
         ctx.abort = { session.cancel() }
         conns += ctx
@@ -221,9 +242,9 @@ class AgentServer(
                     }
                     try {
                         val r = hello.handle(msg.params)
-                        r.clientId?.let(ctx::markPaired)
+                        r.client?.let { ctx.markPaired(it.id, it.guestUntil) }
                         // Eşleştirme tam bu arada kaldırıldıysa closeClient bu bağlantıyı görmemiş olabilir.
-                        if (r.clientId != null && hello.handle(msg.params).clientId == null) {
+                        if (r.client != null && hello.handle(msg.params).client == null) {
                             ctx.revoked = true
                             throw RpcException(ErrorCodes.UNAUTHORIZED, "eşleştirme iptal edildi", closeAfter = true)
                         }
@@ -243,6 +264,10 @@ class AgentServer(
                     ctx.sendError(msg.id, RpcException(ErrorCodes.UNAUTHORIZED, "bu cihaz eşleşmemiş"))
                     continue
                 }
+                if (ctx.guest && msg.method !in GUEST_METHODS && !msg.method.startsWith("pairing.")) {
+                    ctx.sendError(msg.id, guestDenied())
+                    continue
+                }
                 jobs.launch { sem.withPermit { dispatch(ctx, msg) } }
             }
             session.close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "protokol ihlali"))
@@ -250,6 +275,7 @@ class AgentServer(
             // kumanda kapattı veya 1 MiB sınırı aşıldı
         } finally {
             conns -= ctx
+            guestJobs.remove(ctx)?.cancel()
             recount()
             jobs.cancel()
             ctx.fireClosed()

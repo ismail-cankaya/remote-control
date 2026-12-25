@@ -52,7 +52,7 @@ func drain(m *Manager) []Event {
 
 func TestClaimWithQRSecret(t *testing.T) {
 	m, _, o := newTest(t)
-	if err := m.Claim(o.QRSecret, phone); err != nil {
+	if _, err := m.Claim(o.QRSecret, phone); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -60,7 +60,7 @@ func TestClaimWithQRSecret(t *testing.T) {
 func TestClaimRejectsCode(t *testing.T) {
 	m, _, o := newTest(t)
 	var w *WrongSecretError
-	if err := m.Claim(o.Code, phone); !errors.As(err, &w) || w.Remaining != 4 {
+	if _, err := m.Claim(o.Code, phone); !errors.As(err, &w) || w.Remaining != 4 {
 		t.Fatalf("kod Claim'de geçmemeli: %v", err)
 	}
 }
@@ -85,7 +85,7 @@ func TestFiveWrongAttemptsInvalidate(t *testing.T) {
 	if _, _, err := m.Begin(o.Code, phone); !errors.Is(err, ErrTooManyAttempts) {
 		t.Fatalf("6. deneme: %v, want ErrTooManyAttempts", err)
 	}
-	if err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrTooManyAttempts) {
+	if _, err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrTooManyAttempts) {
 		t.Fatalf("QR sırrı da geçersiz olmalı: %v", err)
 	}
 }
@@ -97,24 +97,24 @@ func TestExpiresAfterFiveMinutes(t *testing.T) {
 		t.Fatal("4:59'da süresi dolmamalı")
 	}
 	clk.add(time.Second)
-	if err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrExpired) {
+	if _, err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrExpired) {
 		t.Fatalf("5:00'da: %v, want ErrExpired", err)
 	}
 }
 
 func TestSingleUse(t *testing.T) {
 	m, _, o := newTest(t)
-	if err := m.Claim(o.QRSecret, phone); err != nil {
+	if _, err := m.Claim(o.QRSecret, phone); err != nil {
 		t.Fatal(err)
 	}
-	if err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrNoSession) {
+	if _, err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrNoSession) {
 		t.Fatalf("ikinci Claim: %v, want ErrNoSession", err)
 	}
 }
 
 func TestNoSessionBeforeStart(t *testing.T) {
 	m := NewManager([32]byte{}, time.Now, rand.Reader)
-	if err := m.Claim("x", phone); !errors.Is(err, ErrNoSession) {
+	if _, err := m.Claim("x", phone); !errors.Is(err, ErrNoSession) {
 		t.Fatalf("%v", err)
 	}
 }
@@ -126,10 +126,10 @@ func TestStartReplacesPrevious(t *testing.T) {
 		t.Fatal(err)
 	}
 	var w *WrongSecretError
-	if err := m.Claim(old.QRSecret, phone); !errors.As(err, &w) && old.QRSecret != o2.QRSecret {
+	if _, err := m.Claim(old.QRSecret, phone); !errors.As(err, &w) && old.QRSecret != o2.QRSecret {
 		t.Fatalf("eski sır geçmemeli: %v", err)
 	}
-	if err := m.Claim(o2.QRSecret, phone); err != nil {
+	if _, err := m.Claim(o2.QRSecret, phone); err != nil {
 		t.Fatalf("yeni sır: %v", err)
 	}
 }
@@ -142,7 +142,7 @@ func TestBeginWhileSASPendingIsBusy(t *testing.T) {
 	if _, _, err := m.Begin(o.Code, phone); !errors.Is(err, ErrBusy) {
 		t.Fatalf("ikinci Begin: %v, want ErrBusy", err)
 	}
-	if err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrBusy) {
+	if _, err := m.Claim(o.QRSecret, phone); !errors.Is(err, ErrBusy) {
 		t.Fatalf("SAS sürerken Claim: %v, want ErrBusy", err)
 	}
 }
@@ -311,7 +311,7 @@ func TestStaleFlowCannotAffectNewSession(t *testing.T) {
 		t.Fatalf("eski akış: %v", err)
 	}
 	f.Abort() // yeni oturumu etkilememeli
-	if err := m.Claim(o2.QRSecret, phone); err != nil {
+	if _, err := m.Claim(o2.QRSecret, phone); err != nil {
 		t.Fatalf("yeni oturum etkilendi: %v", err)
 	}
 }

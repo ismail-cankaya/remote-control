@@ -11,6 +11,7 @@ import (
 	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/clipboard"
+	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/netguard"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
@@ -236,10 +237,11 @@ func (c *conn) requesterName() string {
 	c.mu.Lock()
 	id := c.clientID
 	c.mu.Unlock()
-	for _, d := range c.s.d.Store.List() {
-		if d.ClientID == id {
-			return d.Name
+	if d, ok := c.s.d.Store.ByID(id); ok {
+		if d.Guest() {
+			return d.Name + lang.T(" (misafir)", " (guest)")
 		}
+		return d.Name
 	}
 	return "Kumanda"
 }

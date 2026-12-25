@@ -59,7 +59,7 @@ class AllComputersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final computers = balanceComputers(
-      ref.watch(pairedAgentsProvider).value ?? const [],
+      ownAgents(ref.watch(pairedAgentsProvider).value ?? const []),
     );
     final lists = [
       for (final a in computers) ?ref.watch(balanceProvider(a.deviceId)).value,

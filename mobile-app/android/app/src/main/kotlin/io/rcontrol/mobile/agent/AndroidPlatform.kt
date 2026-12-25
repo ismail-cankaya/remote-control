@@ -11,6 +11,7 @@ import io.rcontrol.agent.device.Platform
 import io.rcontrol.agent.device.RingerMode
 import io.rcontrol.agent.device.Stream
 import io.rcontrol.agent.identity.Identity
+import io.rcontrol.mobile.R
 import kotlinx.coroutines.flow.Flow
 
 /** Android [Platform]'u: kimlik, izinler, sistem bilgisi, ses, erişilebilirlik eylemleri. */
@@ -28,6 +29,7 @@ class AndroidPlatform(
     override val osVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
     private val model = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
     private val app = ctx.applicationContext
+    override fun guestName(name: String): String = app.getString(R.string.guest_name, name)
     private val probe = SystemProbe(ctx, storage)
     private val audio = AudioControl(ctx)
     private val clipboard = TextClipboard(ctx)

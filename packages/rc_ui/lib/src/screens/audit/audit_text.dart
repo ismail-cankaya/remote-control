@@ -37,6 +37,7 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'fs.delete' => l10n.auditDelete,
   'screen.start' => l10n.auditScreen,
   'screen.record' => l10n.auditScreenRecord,
+  'pairing.guest' => l10n.auditGuest,
   'message.send' => l10n.auditMessage,
   'support.request' => l10n.auditCallRequest,
   'support.accept' => l10n.auditCallAccept,

@@ -8,6 +8,7 @@ import '../../shell/pairing_host.dart';
 import '../../state/providers.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
+import '../balance/balance_text.dart';
 import '../error_text.dart';
 import '../messages/conversations_page.dart';
 import 'admin_gateway.dart';
@@ -111,25 +112,73 @@ class _Pairing extends ConsumerWidget {
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: FilledButton.icon(
-        onPressed: () => startPairing(context, ref),
-        icon: const Icon(Icons.qr_code_2),
-        label: Text(l10n.pairNewDevice),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        children: [
+          FilledButton.icon(
+            onPressed: () => startPairing(context, ref),
+            icon: const Icon(Icons.qr_code_2),
+            label: Text(l10n.pairNewDevice),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => startGuestPairing(context, ref),
+            icon: const Icon(Icons.schedule),
+            label: Text(l10n.guestCreate),
+          ),
+        ],
       ),
     );
   }
 }
 
 /// Eşleştirme oturumu açar; açılamazsa nedenini bildirir.
-Future<void> startPairing(BuildContext context, WidgetRef ref) async {
+Future<void> startPairing(
+  BuildContext context,
+  WidgetRef ref, {
+  Duration? guest,
+}) async {
   final l10n = RcLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     final offers = ref.read(pairingOfferProvider.notifier);
-    await withLocalElevation(context, offers.start);
+    await withLocalElevation(context, () => offers.start(guest: guest));
   } catch (e) {
     messenger?.showSnackBar(
       SnackBar(content: Text(describeActionError(l10n, e))),
     );
   }
+}
+
+/// Misafirin izleme süreleri.
+const guestDurations = [
+  Duration(minutes: 15),
+  Duration(minutes: 30),
+  Duration(hours: 1),
+  Duration(hours: 4),
+  Duration(hours: 24),
+];
+
+/// Süreyi sorar ve misafir kodu açar (ADR-0097).
+Future<void> startGuestPairing(BuildContext context, WidgetRef ref) async {
+  final l10n = RcLocalizations.of(context);
+  final picked = await showDialog<Duration>(
+    context: context,
+    builder: (context) => SimpleDialog(
+      title: Text(l10n.guestPickTitle),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(l10n.guestPickBody),
+        ),
+        for (final d in guestDurations)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(d),
+            child: Text(balanceTime(l10n, d)),
+          ),
+      ],
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  await startPairing(context, ref, guest: picked);
 }

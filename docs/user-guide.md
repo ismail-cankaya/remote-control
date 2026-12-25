@@ -59,6 +59,16 @@ Kumandaları yönetilen cihazda **Ayarlar → Bu PC'ye erişim** (telefonda **Bu
 
 Kumanda cihazın adını **Ayarlar → Uygulama** bölümünde değiştirebilirsiniz; bu ad karşı taraftaki eşleşmiş cihazlar listesinde görünür.
 
+### Misafir
+
+Birine yalnız ekranı, sınırlı bir süre göstermek için gösterilecek cihazda **Bu cihaz → Misafir kodu** deyip süreyi seçin (15 dakika – 24 saat). Misafir kendi uygulamasında kodu her zamanki gibi girer; süre o bağlanınca başlar.
+
+- Misafir yalnız izler: dokunamaz, yazamaz, dosyalara ve bildirimlere erişemez, uygulamadan kayıt alamaz. Ama **ekranda ne görünüyorsa onu görür**.
+- Telefon izlenecekse her yayını telefonda sizin onaylamanız gerekir.
+- Süre dolunca görüntü kapanır ve misafir listeden silinir. Daha önce bitirmek için **Ayarlar → Bu PC'ye erişim** (telefonda **Bu telefona erişim**) içinde **İptal et** deyin.
+- Aynı anda tek kişi izleyebilir: misafir izlerken siz kendi kumandanızdan izleyemezsiniz.
+- Bilgisayarda sıkı mod açıkken misafir alınamaz.
+
 ## 4. Evde ve dışarıda kullanım
 
 ### Evde (aynı ağ)

@@ -136,7 +136,8 @@ func (a *AdminServer) targets() []*localConn {
 func eventPayload(ev pairing.Event) (string, map[string]any) {
 	switch ev.Kind {
 	case pairing.EventSASPending:
-		return "admin.pairing.sasPending", map[string]any{"sas": ev.SAS, "clientName": ev.Client.Name, "platform": ev.Client.Platform}
+		return "admin.pairing.sasPending", map[string]any{"sas": ev.SAS, "clientName": ev.Client.Name, "platform": ev.Client.Platform,
+			"guest": ev.Client.Guest > 0}
 	case pairing.EventCompleted:
 		return "admin.pairing.completed", map[string]any{"clientId": ev.Client.ID, "name": ev.Client.Name}
 	}
@@ -244,7 +245,19 @@ func (a *AdminServer) run(msg protocol.Message, remote string) (any, *rpcError) 
 	case "audit.list", "audit.verify":
 		return auditCall(context.Background(), a.d.Control.d.Authz, msg)
 	case "admin.pairing.start":
-		return a.start()
+		var p struct {
+			GuestMinutes *int `json:"guestMinutes"`
+		}
+		if len(msg.Params) > 0 {
+			if err := decodeParams(msg.Params, &p); err != nil {
+				return nil, err
+			}
+		}
+		guest, err := guestDuration(p.GuestMinutes)
+		if err != nil {
+			return nil, err
+		}
+		return a.start(guest)
 	case "admin.pairing.cancel":
 		a.d.Pairing.Cancel()
 		return map[string]any{}, nil
@@ -268,11 +281,13 @@ func (a *AdminServer) run(msg protocol.Message, remote string) (any, *rpcError) 
 		return a.setLanguage(msg)
 	case "admin.devices.list":
 		devs := []map[string]any{}
-		for _, d := range a.d.Store.List() {
-			devs = append(devs, map[string]any{
+		for _, d := range a.d.Store.All() {
+			dev := map[string]any{
 				"clientId": d.ClientID, "name": d.Name, "platform": d.Platform,
 				"pairedAt": d.PairedAt.UTC().Format(time.RFC3339), "lastSeenAt": d.LastSeenAt.UTC().Format(time.RFC3339),
-			})
+			}
+			putGuest(dev, d)
+			devs = append(devs, dev)
 		}
 		return map[string]any{"devices": devs}, nil
 	case "admin.devices.revoke":
@@ -365,12 +380,15 @@ func (a *AdminServer) automations(msg protocol.Message) (any, *rpcError) {
 	return res, nil
 }
 
-func (a *AdminServer) start() (any, *rpcError) {
+func (a *AdminServer) start(guest time.Duration) (any, *rpcError) {
+	if guest > 0 && a.d.Control.strict() { // sıkı modda uzaktan her işlem Yönetici Modu ister; misafir onu açamaz
+		return nil, unavailableReason("Sıkı mod açıkken misafir alınamaz", "strict")
+	}
 	host, err := a.d.HostIP()
 	if err != nil {
 		return nil, newErr(protocol.CodeUnavailable, "ağ adresi bulunamadı: "+err.Error())
 	}
-	o, err := a.d.Pairing.Start()
+	o, err := a.d.Pairing.StartGuest(guest)
 	if err != nil {
 		return nil, newErr(protocol.CodeInternal, "eşleştirme başlatılamadı")
 	}

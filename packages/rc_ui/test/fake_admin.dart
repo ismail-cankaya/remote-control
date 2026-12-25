@@ -62,12 +62,13 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
   @override
   Stream<RcEvent> get events => events_.stream;
   @override
-  Future<PairingOffer> startPairing() async {
-    calls.add('start');
+  Future<PairingOffer> startPairing({Duration? guest}) async {
+    calls.add(guest == null ? 'start' : 'start:${guest.inMinutes}');
     return PairingOffer(
       code: '042684',
       qrUri: 'rcontrol://pair?v=1&host=1.2.3.4',
       expiresAt: DateTime.now().add(const Duration(minutes: 5)),
+      guest: guest,
     );
   }
 
@@ -220,7 +221,7 @@ class ElevatedFakeAdmin extends FakeAdmin
   }
 
   @override
-  Future<PairingOffer> startPairing() async {
+  Future<PairingOffer> startPairing({Duration? guest}) async {
     _need();
     return super.startPairing();
   }

@@ -44,7 +44,8 @@ class RcAdminGateway
   Future<AgentSettings> setLanguage(String language) =>
       _c.setLanguage(language);
   @override
-  Future<PairingOffer> startPairing() => _c.startPairing();
+  Future<PairingOffer> startPairing({Duration? guest}) =>
+      _c.startPairing(guest: guest);
   @override
   Future<void> cancelPairing() => _c.cancelPairing();
   @override

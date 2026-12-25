@@ -111,10 +111,16 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 		if rerr != nil {
 			return nil, rerr
 		}
+		if c.ViewOnly() && p.HideIndicator {
+			return nil, errGuest() // misafir gizlice izleyemez
+		}
 		res, err := sc.Start(c.ctx, c, mon, q, p.HideIndicator)
 		if err != nil {
 			c.s.d.Log.Warn("ekran yayını başlamadı", "viewer", c.requesterName(), "hideIndicator", p.HideIndicator, "err", err)
 			return nil, c.screenErr(err)
+		}
+		if c.ViewOnly() {
+			c.auditGuest(msg.Method, "")
 		}
 		return res, nil
 	case "screen.answer":

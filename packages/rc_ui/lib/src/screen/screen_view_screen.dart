@@ -49,6 +49,7 @@ String describeStopReason(RcLocalizations l10n, String? reason) =>
       'session_change' => l10n.screenStopSession,
       'helper_exit' => l10n.screenStopHelper,
       'admin_required' => l10n.screenStopAdmin,
+      'guest_expired' => l10n.screenStopGuest,
       'projection_revoked' => l10n.screenStopProjectionRevoked,
       kStopPaused => l10n.screenStopPaused,
       _ => l10n.screenStopError,
@@ -149,7 +150,13 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   ScreenSessionNotifier get _n =>
       ref.read(screenSessionProvider(widget.deviceId).notifier);
 
-  void _send(InputEvent e) => _n.send(e);
+  /// Misafir yalnız izler (ADR-0097); karşı cihaz da girişini işlemez.
+  bool get _viewOnly =>
+      ref.read(capabilitiesProvider(widget.deviceId)).value?.guest == true;
+
+  void _send(InputEvent e) {
+    if (!_viewOnly) _n.send(e);
+  }
 
   bool get _android =>
       ref.read(agentSessionProvider(widget.deviceId)).value?.info.platform ==
@@ -212,6 +219,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     final shell = _shell;
     if (shell == null || _android || _captured || _captureStarting) return;
     if (_covered ||
+        _viewOnly ||
         !_controllable(ref.read(screenSessionProvider(widget.deviceId)))) {
       return;
     }
@@ -663,7 +671,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     final showStats = ref.watch(appPrefsProvider.select((p) => p.showStats));
     final method = st.elevation?.method ?? ElevationMethod.password;
     final pc = _shell != null && !android;
-    final hasKeysBar = !android && !pc;
+    final viewOnly =
+        ref.watch(capabilitiesProvider(widget.deviceId)).value?.guest == true;
+    final hasKeysBar = !android && !pc && !viewOnly;
     final keysBar = ref.watch(appPrefsProvider.select((p) => p.showKeysBar));
     ref.listen(appPrefsProvider.select((p) => p.showKeysBar), (_, shown) {
       // Çubuk gidince kilitli Ctrl/Alt/Shift/Win'i bırakacak yer kalmaz.
@@ -694,6 +704,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       call: showCall,
       onCall: hasCall ? () => _toggleSide(_Side.call) : null,
       pc: pc,
+      viewOnly: viewOnly,
       captured: _captured,
       onCapture: _toggleCapture,
       onLock: () => _sideAction((s) => s.lock()),
@@ -877,7 +888,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                                 ),
                         ),
                       ),
-                    if (android)
+                    if (android && !viewOnly)
                       AndroidSideBar(
                         onAction: (g) => _sideAction((s) => s.globalAction(g)),
                         onLock: () => _sideAction((s) => s.lock()),

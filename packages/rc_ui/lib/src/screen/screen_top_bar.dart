@@ -23,6 +23,7 @@ class ScreenTopBar extends StatelessWidget {
     required this.fullscreen,
     required this.onFullscreen,
     this.pc = false,
+    this.viewOnly = false,
     this.captured = false,
     this.onCapture,
     this.onLock,
@@ -66,6 +67,9 @@ class ScreenTopBar extends StatelessWidget {
   /// Masaüstünden Windows PC kontrolü: dokunmatik ve yazılım klavyesi düğmeleri yerine
   /// yakalama, kilitleme ve Ctrl+Alt+Del.
   final bool pc;
+
+  /// Misafir: giriş düğmeleri yoktur (ADR-0097).
+  final bool viewOnly;
   final bool captured;
   final VoidCallback? onCapture;
   final VoidCallback? onLock;
@@ -137,7 +141,15 @@ class ScreenTopBar extends StatelessWidget {
                     ),
                 ],
               ),
-              if (showTouchMode && !pc)
+              if (viewOnly)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    l10n.screenViewOnly,
+                    style: TextStyle(color: c.onHero),
+                  ),
+                ),
+              if (showTouchMode && !pc && !viewOnly)
                 IconButton(
                   tooltip: touchMode == TouchMode.direct
                       ? l10n.screenModeDirect
@@ -153,7 +165,9 @@ class ScreenTopBar extends StatelessWidget {
                         : TouchMode.direct,
                   ),
                 ),
-              if (pc) ...[
+              if (viewOnly)
+                const SizedBox.shrink()
+              else if (pc) ...[
                 IconButton(
                   tooltip: captured
                       ? l10n.screenCaptureStop

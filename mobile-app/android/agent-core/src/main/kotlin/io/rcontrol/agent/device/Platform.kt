@@ -49,6 +49,9 @@ class PermissionDeniedException(val reason: String) : Exception("izin yok: $reas
 interface Platform {
     val identity: Identity
     val osVersion: String
+
+    /** Misafirin bildirimlerde görünen adı (ADR-0097). */
+    fun guestName(name: String): String = "$name (misafir)"
     fun permissions(): Permissions
 
     /** Bir izin değişince yayar (izin ekranından dönüşte, erişilebilirlik bağlanınca/kopunca). */

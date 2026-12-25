@@ -38,7 +38,12 @@ func (e *WrongSecretError) Error() string {
 }
 
 // Client, eşleşmek isteyen kumandadır.
-type Client struct{ ID, Name, Platform string }
+type Client struct {
+	ID, Name, Platform string
+	// Guest: 0 değilse kod misafir içindir ve erişim bu kadar sürer (ADR-0097). Kodu açan belirler;
+	// kumandanın gönderdiği değer kullanılmaz.
+	Guest time.Duration
+}
 
 // Offer, PC ekranında gösterilen eşleştirme bilgisidir.
 type Offer struct {
@@ -75,6 +80,7 @@ const (
 )
 
 type session struct {
+	guest    time.Duration
 	offer    Offer
 	failures int
 	dead     error // nil: canlı; değilse sonraki çağrılara dönen hata
@@ -111,7 +117,10 @@ func (m *Manager) emit(e Event) {
 }
 
 // Start, yeni oturum açar; önceki oturum (ve süren akışı) geçersiz olur.
-func (m *Manager) Start() (Offer, error) {
+func (m *Manager) Start() (Offer, error) { return m.StartGuest(0) }
+
+// StartGuest, misafir için oturum açar; guest 0 ise tam eşleştirmedir.
+func (m *Manager) StartGuest(guest time.Duration) (Offer, error) {
 	n, err := rand.Int(m.rnd, big.NewInt(1_000_000))
 	if err != nil {
 		return Offer{}, err
@@ -134,7 +143,7 @@ func (m *Manager) Start() (Offer, error) {
 		}
 		m.kill(m.sess, ErrNoSession, reason)
 	}
-	m.sess = &session{offer: o, decision: make(chan bool, 1), done: make(chan struct{})}
+	m.sess = &session{guest: guest, offer: o, decision: make(chan bool, 1), done: make(chan struct{})}
 	return o, nil
 }
 
@@ -186,24 +195,26 @@ func (m *Manager) checkSecret(s *session, got, want string) error {
 	return &WrongSecretError{Remaining: remaining}
 }
 
-// Claim, QR yolu: yalnız QR sırrını kabul eder. Başarıda oturum tüketilir.
-func (m *Manager) Claim(secret string, c Client) error {
+// Claim, QR yolu: yalnız QR sırrını kabul eder. Başarıda oturum tüketilir; dönen kumandada misafir
+// süresi yazar.
+func (m *Manager) Claim(secret string, c Client) (Client, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	s, err := m.live()
 	if err != nil {
-		return err
+		return Client{}, err
 	}
 	if s.state != stateIdle {
-		return ErrBusy
+		return Client{}, ErrBusy
 	}
 	if err := m.checkSecret(s, secret, s.offer.QRSecret); err != nil {
-		return err
+		return Client{}, err
 	}
+	c.Guest = s.guest
 	s.client = c
 	m.kill(s, ErrNoSession, "")
 	m.emit(Event{Kind: EventCompleted, Client: c})
-	return nil
+	return c, nil
 }
 
 // Flow, tek bir SAS akışıdır; yalnız onu başlatan bağlantı ilerletir.
@@ -226,6 +237,7 @@ func (m *Manager) Begin(code string, c Client) (*Flow, [32]byte, error) {
 	if err := m.checkSecret(s, code, s.offer.Code); err != nil {
 		return nil, [32]byte{}, err
 	}
+	c.Guest = s.guest
 	na := make([]byte, 32)
 	if _, err := io.ReadFull(m.rnd, na); err != nil {
 		return nil, [32]byte{}, err

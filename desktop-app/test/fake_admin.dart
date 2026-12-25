@@ -19,7 +19,7 @@ class FakeAdmin implements AdminGateway {
   @override
   Stream<RcEvent> get events => events_.stream;
   @override
-  Future<PairingOffer> startPairing() async {
+  Future<PairingOffer> startPairing({Duration? guest}) async {
     calls.add('start');
     return PairingOffer(
       code: '042684',

@@ -70,17 +70,19 @@ fun capabilities(
 /** `device.capabilities` sonucu (ve `device.capabilitiesChanged` verisi). */
 fun capabilitiesResult(
     p: Permissions, screen: Boolean = false, notify: Boolean = false, bluetooth: Boolean = false, calls: Boolean = false,
-    camera: String = CAP_UNSUPPORTED, guard: Boolean = false,
+    camera: String = CAP_UNSUPPORTED, guard: Boolean = false, guest: Boolean = false,
 ): JsonObject = buildJsonObject {
     val caps = capabilities(p, screen, notify, calls, camera, guard).mapValues { (k, v) ->
-        JsonPrimitive(if (bluetooth && k in CLOSED_ON_BLUETOOTH && v != CAP_UNSUPPORTED) CAP_TRANSPORT else v)
+        JsonPrimitive(if (guest && k != "screen.view") CAP_UNSUPPORTED else if (bluetooth && k in CLOSED_ON_BLUETOOTH && v != CAP_UNSUPPORTED) CAP_TRANSPORT else v)
     }
     put("capabilities", JsonObject(caps))
+    if (guest) put("guest", JsonPrimitive(true))
     put("transport", JsonPrimitive(if (bluetooth) "bluetooth" else "lan"))
     put("session", buildJsonObject {
         put("active", JsonPrimitive(true))
         put("user", JsonNull)
     })
+    if (guest) return@buildJsonObject // telefonun izinleri misafiri ilgilendirmez
     fun g(b: Boolean) = JsonPrimitive(if (b) "granted" else "denied")
     put("permissions", buildJsonObject {
         put("accessibility", g(p.accessibility))

@@ -111,3 +111,4 @@
 | 2026-12-24 | 5.8.0 | `uninstallNetworkGuard`: kurma ile aynı yönetici onayı yolu (ADR-0089) |
 | 2026-12-24 | 5.12.0 | `syncDesktopLanguage`: dili tepsiye ve servise iletir; `Tray::SetEnglish` (ADR-0093) |
 | 2026-12-25 | 6.0.0 | `updater_windows.dart` ve runner'da `installUpdate` (ADR-0094) |
+| 2026-12-25 | 6.3.0 | `RcAdminGateway.startPairing(guest:)`; misafir ekranları `rc_ui` |

@@ -31,6 +31,7 @@ import '../../support/call_page.dart';
 import 'camera_page.dart';
 import 'folder_sync_page.dart';
 import 'gamepad_page.dart';
+import 'guest_view.dart';
 import 'input_tabs.dart';
 import 'pc_audio_box.dart';
 import 'notifications_page.dart';
@@ -147,6 +148,18 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         ),
       ],
       child: switch (session) {
+        AsyncData() when agent.guest || caps?.guest == true => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (link.reconnecting)
+              _ReconnectBanner(
+                attempt: link.attempt,
+                onRetry: () =>
+                    ref.read(agentSessionProvider(_id).notifier).retryNow(),
+              ),
+            Expanded(child: GuestView(agent: agent)),
+          ],
+        ),
         AsyncData() => AdminModeActivity(
           deviceId: _id,
           child: Column(
@@ -176,7 +189,12 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           ),
         ),
         AsyncError(:final error) => _ErrorView(
-          message: describeError(l10n, error),
+          message:
+              agent.guest &&
+                  error is RcPairingException &&
+                  error.reason == 'revoked'
+              ? l10n.guestEnded
+              : describeError(l10n, error),
           // Kimlik değiştiyse veya eşleştirme iptal edildiyse yeniden bağlanmak çözmez.
           canRetry:
               error is! RcPinMismatchException &&

@@ -49,7 +49,7 @@ class QuickClientTest {
         server = AgentServer(
             ServerConfig(host = "127.0.0.1", port = 0),
             key,
-            HelloHandler({ Identity("pc", "Ev", appVersion = "1.15.3") }, { t -> "c1".takeIf { t == "tok" } }),
+            HelloHandler({ Identity("pc", "Ev", appVersion = "1.15.3") }, { t -> io.rcontrol.agent.server.HelloClient("c1").takeIf { t == "tok" } }),
             Router { _, req ->
                 before(req.method)
                 calls.add(req.method)

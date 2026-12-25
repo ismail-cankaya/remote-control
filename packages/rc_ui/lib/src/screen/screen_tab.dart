@@ -102,12 +102,14 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
         ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
         'android';
     // Kendi ekranını kontrol sonsuz ayna ve klavye döngüsü olur (ADR-0035).
+    // Misafir göstergeyi gizleyemez (ADR-0097).
+    final guest =
+        ref.watch(capabilitiesProvider(widget.deviceId)).value?.guest == true;
     final self = ref.watch(localDeviceIdProvider).value == widget.deviceId;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(l10n.screenTabHint),
-        const SizedBox(height: 16),
+        if (!guest) ...[Text(l10n.screenTabHint), const SizedBox(height: 16)],
         if (!android && monitors.length > 1) ...[
           Text(
             l10n.screenMonitor,
@@ -142,7 +144,7 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
           onSelectionChanged: (s) => setState(() => _picked = s.first),
         ),
         const SizedBox(height: 8),
-        if (!android)
+        if (!android && !guest)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _admin,

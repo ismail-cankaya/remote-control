@@ -266,7 +266,9 @@ final callDevicesProvider = Provider<List<String>>((ref) {
     ref.watch(navProvider.select((n) => n.deviceId)),
   };
   return [
-    for (final a in ref.watch(pairedAgentsProvider).value ?? const [])
+    for (final a in ownAgents(
+      ref.watch(pairedAgentsProvider).value ?? const [],
+    ))
       if (a.platform == 'android' &&
           !off.contains(a.deviceId) &&
           connected.contains(a.deviceId))
