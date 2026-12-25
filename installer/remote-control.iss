@@ -62,6 +62,10 @@ Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426
 Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426B953}\InprocServer32"; ValueType: string; ValueData: "{app}\app\rc_camera.dll"; Flags: uninsdeletekey; MinVersion: 10.0.22000
 Root: HKLM64; Subkey: "Software\Classes\CLSID\{{5F0D7C1E-2B64-4C0A-9C3E-718AD426B953}\InprocServer32"; ValueType: string; ValueName: "ThreadingModel"; ValueData: "Both"; MinVersion: 10.0.22000
 
+[InstallDelete]
+; 5.5.0'a kadarki paketlere yanlışlıkla giren C++ test programları.
+Type: files; Name: "{app}\app\*_test.exe"
+
 [UninstallDelete]
 ; İndirilen VIIPER ve kurulum durumu. usbip-win2 ayrı bir programdır; Windows'un uygulama
 ; listesinden kaldırılır.
