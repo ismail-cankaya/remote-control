@@ -39,7 +39,8 @@ foreach ($f in "rc-service.exe", "rc-session.exe", "ffmpeg.exe", "ffmpeg-LICENSE
 }
 $release = Join-Path $root "desktop-app\build\windows\x64\runner\Release"
 if (-not (Test-Path (Join-Path $release "rc_desktop.exe"))) { throw "Masaüstü derlemesi bulunamadı: $release" }
-Copy-Item (Join-Path $release "*") (Join-Path $stage "app") -Recurse
+# C++ testleri de aynı klasöre derlenir; pakete girmesinler.
+Copy-Item (Join-Path $release "*") (Join-Path $stage "app") -Recurse -Exclude "*_test.exe"
 Copy-Item (Join-Path $PSScriptRoot "THIRD-PARTY-NOTICES.txt") $stage
 Set-Content -Path (Join-Path $stage "VERSION") -Value $version -Encoding ascii
 Write-Host "Aşama klasörü hazır: $stage"
