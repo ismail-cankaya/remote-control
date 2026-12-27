@@ -17,6 +17,7 @@
 | 6.4.0 | Sesli komut | `feature/6.4.0-voice-commands` | 119 | 0098 | 👀 |
 | 6.4.1 | Telefonun erişim noktasında ekran yayını | `fix/6.4.1-screen-over-hotspot` | 120 | — | 👀 |
 | 6.4.2 | Tamamen kapatınca çökme | `fix/6.4.2-crash-on-exit` | 121 | — | 👀 |
+| 6.4.3 | Güvenlik ağının kurulumu (motor 1.1.0) | `fix/6.4.3-network-guard-install` | 122 | 0088 | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -40,7 +41,7 @@ Derleme adımları: [kullanım kılavuzu §9](../user-guide.md#9-apk-imza-anahta
 | 11 | Güvenlik ağı: **en son**, çünkü ağ ayarlarına dokunur | [5.8.0](releases-5.8.md#580--güvenlik-ağı-uygulamanın-parçası), [5.12.1](releases-5.8.md#5121--güvenlik-ağı-ekranlarının-i̇ngilizcesi) ve 5.7.1 – 5.7.5 | Yayımlanmış ya da elle derlenmiş motor |
 | 12 | Uygulama içinden güncelleme | 6.0.0 | İlk GitHub sürümü yayımlandıktan sonra |
 
-11. adımda **Kur** düğmesi, motor GitHub'da yayımlanana kadar çalışmaz; motoru elle derleyip kurmak için [network-guard belgelerine](https://github.com/ismail-cankaya/network-guard/tree/release/1.0/docs) bakın. 12. adımda yayından önce yalnız "Henüz yayımlanmış bir sürüm yok" yazısı denenebilir.
+11. adımda **Kur** düğmesi, motor GitHub'da yayımlanana kadar çalışmaz; motoru elle derleyip kurmak için [network-guard belgelerine](https://github.com/ismail-cankaya/network-guard/tree/feature/1.1-standalone-app/docs) bakın. 12. adımda yayından önce yalnız "Henüz yayımlanmış bir sürüm yok" yazısı denenebilir.
 
 ## Windows'ta ilk derleme (2026-12-25)
 
@@ -161,6 +162,17 @@ Misafir akışı iki ajanla da (Go wine altında, Android çekirdeği JVM'de) ge
 - [x] `--quit` ile beş kapanış: çıkış kodu 0, 0,3 – 1,0 saniye, olay günlüğünde çökme yok. Aynı denemede 6.4.0 yine çöktü
 - [x] `installer/release.ps1` baştan sona geçti; `rc_core`, `desktop-app` ve `mobile-app` testleri geçti, `rc_ui`'da yalnız bilinen `phone_bluetooth_light.png` kalıyor
 - [ ] 6.4.2'yi bilgisayara kurma (şimdi 6.4.0 kurulu). 6.4.0 kapanırken son bir kez çökebilir; kurulumdan önce kapatılıp sürecin bitmesi beklenmeli
+
+## 6.4.3 — Güvenlik ağının kurulumu
+
+**Neden:** Uygulama motoru network-guard'ın v1.0.0 sürüm sayfasından indiriyordu; o depoda hiç yayın yoktu. Sunucu 404 verince kurulum "Bu sürüm indirme sayfasında bulunamadı." yazıp duruyordu (`netguard-setup/status.json`: `download`).
+
+- [x] **1.** Kurulan motor 1.1.0 (network-guard `ce89d5f`): sürüm, adres ve SHA-256 `driversetup/guard.go`'da, sürüm `GuardInstaller.kt`'de
+- [x] **2.** Sözleşme kopyası (`protocol/netguard`) aynı commit'ten; `messages.json` değişmedi. `netguard_ui` zaten bu commit'teydi
+- [x] Köprü 1.1.0 motorunun çekirdeğiyle geçti (`TestRealEngine`)
+- [ ] network-guard [v1.1.0'ı yayımlama](https://github.com/ismail-cankaya/network-guard/blob/feature/1.1-standalone-app/docs/release.md); yayımlanana kadar **Kur** aynı hatayı verir
+- [ ] Yayından sonra bilgisayarda **Kur** (önce geri yükleme noktası)
+- [ ] Yayından sonra telefonda **Kur**
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

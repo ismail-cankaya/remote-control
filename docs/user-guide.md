@@ -432,7 +432,7 @@ Bilgisayarda her Windows hesabının bugün ne kadar kullanıldığını göster
 ### Güvenlik ağı
 Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayrı bir eklentidir](https://github.com/ismail-cankaya/network-guard) ve yalnız denetlenecek cihaza kurulur. **Cihazlar → Güvenlik ağı** (5.8.0) bütün cihazların durumunu tek yerde gösterir; bir cihaza dokununca sayfası açılır. Her cihaz kendi internetini denetler, yönetici telefon kapalıyken de kurallar çalışır.
 
-1. Denetlenecek cihazda uygulamanın **Ayarlar**'ında erişim sayfasından **Güvenlik ağı**'nı açıp **Kur**'a basın (5.7.4). Bilgisayarda önce geri yükleme noktası oluşturun. Dosya doğrulanmadan kurulmaz; güncellemeler de burada çıkar. Elle kurma ve kaldırma: [bilgisayar](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/windows-setup.md), [telefon](https://github.com/ismail-cankaya/network-guard/blob/release/1.0/docs/android-setup.md).
+1. Denetlenecek cihazda uygulamanın **Ayarlar**'ında erişim sayfasından **Güvenlik ağı**'nı açıp **Kur**'a basın (5.7.4). Bilgisayarda önce geri yükleme noktası oluşturun. Dosya doğrulanmadan kurulmaz; güncellemeler de burada çıkar. Elle kurma ve kaldırma: [bilgisayar](https://github.com/ismail-cankaya/network-guard/blob/feature/1.1-standalone-app/docs/windows-setup.md), [telefon](https://github.com/ismail-cankaya/network-guard/blob/feature/1.1-standalone-app/docs/android-setup.md).
 2. Aynı sayfada **yönetici** olacak cihazı seçin.
    - Bilgisayarda ebeveyn parolası varsa o, yoksa bir Windows yöneticisinin parolası sorulur.
    - Telefonda önce ebeveyn parolası belirlenir ve VPN izni verilir. İnternet trafiği bir yere gönderilmez; Android site adlarını denetlemeye yalnız bu izinle olanak verir.

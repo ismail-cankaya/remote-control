@@ -426,3 +426,4 @@
 | 2026-12-25 | 6.1.0 | Klasör eşitlemenin bilgisayar yanı: `fsops/sync.go` (`SyncTree`, `SyncTrashFile`, `SyncReplace`, `SyncPurge`), `transfer/sync.go` (`/files/sync`, `/files/sync/hash`), `/files/upload`'ta `root`+`rel`; yetenek `sync.folder` (ADR-0095) |
 | 2026-12-25 | 6.2.0 | Ekran kaydı (ADR-0096): `internal/screen/record.go`, `screen.record`, yetenek `screen.record`; yayının kareleri `record` DataChannel'ından da gider, gösterge "KAYDEDİLİYOR" yazar ve gizlenemez |
 | 2026-12-25 | 6.3.0 | Misafir erişimi (ADR-0097): `internal/server/guest.go` izin listesi ve süre, `internal/store/paired.go` `GuestUntil` (olağan aramalar misafiri vermez, `FindSession` verir), `pairing.StartGuest`, `screen.Owner.ViewOnly` |
+| 2026-12-27 | 6.4.3 | `driversetup/guard.go`: kurulan Güvenlik ağı motoru 1.1.0; 1.0.0 hiç yayımlanmadığı için **Kur** 404 alıyordu |

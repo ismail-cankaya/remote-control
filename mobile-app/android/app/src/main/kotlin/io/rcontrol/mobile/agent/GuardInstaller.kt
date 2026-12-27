@@ -33,7 +33,7 @@ class GuardInstaller(private val activity: Activity) {
 
     companion object {
         /** `windows-agent/internal/driversetup/guard.go` ile aynı sürüm; oradaki test denetler. */
-        const val VERSION = "1.0.0"
+        const val VERSION = "1.1.0"
         private const val APK =
             "https://github.com/ismail-cankaya/network-guard/releases/download/v$VERSION/network-guard.apk"
 

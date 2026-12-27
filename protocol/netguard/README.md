@@ -22,6 +22,8 @@ Yerel kanaldan UTF-8 JSON, satır başına bir mesaj, en çok 1 MiB. Windows'ta 
 | `proof` | Köprü parolayı ya da parmak izini doğruladı |
 | `bridge` | Köprünün kendi isteği |
 
+`app` kimliği Güvenlik ağının kendi uygulamasınındır; köprüden gelirse `forbidden` döner. Uygulama yönetirken `local` istek görevi alamaz ve silemez ([ADR-0023](../docs/adr/0023-own-app.md)).
+
 Android'de aynı zarf Binder ile taşınır: `io.networkguard.engine.BRIDGE` hizmeti, tanıtıcı `io.networkguard.engine.Bridge`. İşlem 1: istek zarfı (UTF-8 baytlar) → yanıt zarfı. İşlem 2: olayların yollanacağı Binder; olaylar ona işlem 1 olarak tek yönlü gelir. Yalnız aynı anahtarla imzalı uygulama kullanabilir ([ADR-0021](../docs/adr/0021-android-bridge.md)).
 
 ## Sürüm
@@ -37,7 +39,7 @@ Köprü bağlanınca `netguard.hello` yollar; yanıtta `contract`, `minContract`
 | `netguard.hello` | köprü | → sürümler ve `features` |
 | `netguard.devices` | köprü | `paired:[{id,name}]` → `managers:[id]`. Eşleşmesi kalkan yönetici listeden çıkar |
 | `netguard.person` | köprü | `people:[{id,name,kid}]`, `current:[id]` → `{}`. Cihazı kullanabilenler ve o an kullananlar; `features` içinde `person` varsa yollanır |
-| `netguard.status` | herkes | → `engine`, `platform`, `features`, `hasManager`, `health{active,problem}`; yalnız yöneticiye `role`, `seq`, `applied`, `rulesLost` |
+| `netguard.status` | herkes | → `engine`, `platform`, `features`, `hasManager`, `health{active,problem}`; yalnız yöneticiye `role`, `seq`, `applied`, varsa `rulesLost` ve `zoneChanged` (cihazın saat dilimi değişti, saat kuralları eskisiyle sürüyor) |
 | `netguard.rules.get` | yönetici, kanıtla | → `list`, `applied`, `health`, `people`, varsa o an geçerli `profile` |
 | `netguard.rules.put` | yönetici, kanıtla | `list` → aynı yanıt |
 | `netguard.check` | yönetici, kanıtla | `site` → `site`, `block`, `reason`, `rule` |
@@ -71,7 +73,7 @@ Olay: `netguard.changed` (durum, liste ya da yönetici değişti; içerik taşı
 ```
 
 - `schedules` en çok 100: günler 1 pazartesi – 7 pazar; `action` `closed` ise `sites` boştur, `block` ya da `allow` ise gerekir.
-- `passes` en çok 100: `sites` boşsa bütün siteler; `minutes` 1–1440. Motor yerine `from` ve `until` (UTC) yazar, süresi dolanı atar; yeni listede damgalı kayıt olduğu gibi geri yollanır.
+- `passes` en çok 100: `sites` boşsa bütün siteler; `minutes` 1–1440. Motor yerine `from` ve `until` (UTC) yazar, süresi dolanı atar; aynı kayıt dakikayla yeniden gelirse bitişi değişmez; yeni listede damgalı kayıt olduğu gibi geri yollanır.
 - `profiles` en çok 20: `link` bir kişide bir kez; `mode` yoksa cihazınki.
 
 `protect`: `{"browsers":true,"vpn":false}` seçilmemişse geçerli olandır; verilirse iki alan da yazılır. `browsers` yalnız Windows'ta tarayıcı ilkelerini kapatır, `vpn` bilinen VPN ve vekil sitelerini. Şifreli DNS sunucuları Serbest dışında hep kapalıdır. Listeler: `data/protect.json`, karar: [ADR-0017](../docs/adr/0017-bypass-protection.md).
@@ -89,6 +91,7 @@ Olay: `netguard.changed` (durum, liste ya da yönetici değişti; içerik taşı
 | Dosya | Ne sınar |
 |---|---|
 | `messages.json` | Boş bir motora sırayla istekler ve yanıtları |
+| `app.json` | Kendi uygulamasının kapısı: `via` isteğin yolu, `wait` önceki adımdan geçen saniye |
 | `rules.json` | Liste, an, sorulan ad → karar |
 | `lists.json` | Listenin denetimi |
 | `domains.json` | Yazılan adres → alan adı |
@@ -101,7 +104,7 @@ Olay: `netguard.changed` (durum, liste ya da yönetici değişti; içerik taşı
 | Olay | `data` |
 |---|---|
 | `netguard.changed` | `{}`; durum ya da liste değişti |
-| `netguard.alert` | `what`; yöneticilere bildirilir. `inactive`: motor çalışıyor ama kurallar uygulanamıyor. `vpn`: Android'de başka bir VPN açıldı. Bilinmeyen değer genel metinle gösterilir |
+| `netguard.alert` | `what`; yöneticilere bildirilir. `inactive`: motor çalışıyor ama kurallar uygulanamıyor. `vpn`: Android'de başka bir VPN açıldı. `timezone`: cihazın saat dilimi değişti, saat kuralları eskisiyle sürüyor. Bilinmeyen değer genel metinle gösterilir |
 
 ## `health.problem`
 

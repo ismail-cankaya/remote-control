@@ -11,9 +11,9 @@ import (
 // `scripts/release.sh` çıktısıdır; aynı kaynaktan her bilgisayarda aynı dosya çıkar. Android
 // uygulaması aynı sürümü kurar (GuardInstaller.kt).
 var Guard = Package{
-	Version: "1.0.0",
-	URL:     "https://github.com/ismail-cankaya/network-guard/releases/download/v1.0.0/netguard.exe",
-	SHA256:  "b1648a3ed529e41cc28bf980228d2e8daf12cbdc551a1a3663eb830bb85f1f45",
+	Version: "1.1.0",
+	URL:     "https://github.com/ismail-cankaya/network-guard/releases/download/v1.1.0/netguard.exe",
+	SHA256:  "3ef3ff20dfdbebff7aa8bb8b9e0fe9ca4a29da66c2ee1f8b50d62f85a113ee04",
 }
 
 const (
