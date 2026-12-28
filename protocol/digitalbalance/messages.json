@@ -1,0 +1,7913 @@
+[
+ {
+  "from": {
+   "admin": true
+  },
+  "method": "balance.get",
+  "params": {},
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "from": {
+   "local": true
+  },
+  "method": "balance.get",
+  "params": {},
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "current": false,
+     "limited": false,
+     "name": "TEST\\cocuk",
+     "private": true,
+     "profile": "",
+     "sid": "S-1-5-21-0-1001"
+    },
+    {
+     "admin": true,
+     "current": false,
+     "limited": false,
+     "name": "TEST\\yonetici",
+     "private": true,
+     "profile": "",
+     "sid": "S-1-5-21-0-1002"
+    }
+   ],
+   "categories": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.week",
+  "params": {
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "apps": [],
+   "back": 0,
+   "categories": {},
+   "days": [
+    {
+     "usedSeconds": 0
+    },
+    {
+     "usedSeconds": 0
+    },
+    {
+     "usedSeconds": 0
+    },
+    {
+     "usedSeconds": 0
+    },
+    {
+     "usedSeconds": 0
+    },
+    {
+     "usedSeconds": 0
+    },
+    {
+     "usedSeconds": 0
+    }
+   ],
+   "previousSeconds": 0,
+   "sid": "S-1-5-21-0-1001",
+   "weeksBack": 11
+  }
+ },
+ {
+  "detail": "TEST\\cocuk",
+  "error": {
+   "code": "invalid_params",
+   "message": "back 0-11 olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.week",
+  "params": {
+   "back": 99,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk",
+  "error": {
+   "code": "permission_denied",
+   "data": {
+    "reason": "admin_required"
+   },
+   "message": "Yönetici Modu gerekli"
+  },
+  "from": {
+   "local": true
+  },
+  "method": "balance.week",
+  "params": {
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 0 dk, kilitle",
+  "error": {
+   "code": "invalid_params",
+   "message": "minutes 1-1440, action warn, lock, dim ya da sleep olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "lock",
+   "minutes": 0,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 90 dk, uçur",
+  "error": {
+   "code": "invalid_params",
+   "message": "minutes 1-1440, action warn, lock, dim ya da sleep olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "uçur",
+   "minutes": 90,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "lock",
+   "minutes": 90,
+   "sid": "yok"
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: 5 dk, kilitle",
+  "error": {
+   "code": "unavailable",
+   "data": {
+    "reason": "no_other_admin"
+   },
+   "message": "Bilgisayarda sınırsız başka bir yönetici hesabı olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "lock",
+   "minutes": 5,
+   "sid": "S-1-5-21-0-1002"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 90 dk, kilitle",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "lock",
+   "minutes": 90,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:42: 30 dk, ekranı karart, günlere göre 20-20-20-20-20-20-20",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "dim",
+   "app": "steam:42",
+   "dayMinutes": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "minutes": 30,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, Listedeki steam:42: 30 dk, ekranı karart, günlere göre 1",
+  "error": {
+   "code": "invalid_params",
+   "message": "dayMinutes 7 sayı olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "dim",
+   "app": "steam:42",
+   "dayMinutes": [
+    1
+   ],
+   "minutes": 30,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:43: 30 dk, uyar, uygulanmayan gün 1-2-3-4-5-6-7",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "warn",
+   "app": "steam:43",
+   "minutes": 30,
+   "offDays": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, Listedeki steam:43: 30 dk, uyar, uygulanmayan gün 9",
+  "error": {
+   "code": "invalid_params",
+   "message": "offDays 1-7 arası günler olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "warn",
+   "app": "steam:43",
+   "minutes": 30,
+   "offDays": [
+    9
+   ],
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, cat:game: 45 dk, bilgisayarı uyut",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "sleep",
+   "app": "cat:game",
+   "minutes": 45,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: bugün uygulama",
+  "error": {
+   "code": "invalid_params",
+   "message": "skip gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.skip",
+  "params": {
+   "id": 1,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: bugün uygulama",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.skip",
+  "params": {
+   "id": 1,
+   "sid": "S-1-5-21-0-1001",
+   "skip": true
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": true,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: yeniden uygula",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.skip",
+  "params": {
+   "id": 1,
+   "sid": "S-1-5-21-0-1001",
+   "skip": false
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: bugün uygulama",
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.skip",
+  "params": {
+   "id": 77,
+   "sid": "S-1-5-21-0-1001",
+   "skip": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: kullanım saati 1-2-3-4-5-6-7 09:00-21:30, ekranı karart",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.hours",
+  "params": {
+   "action": "dim",
+   "sid": "S-1-5-21-0-1001",
+   "windows": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "from": "09:00",
+     "to": "21:30"
+    }
+   ]
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: kullanım saati , ekranı karart",
+  "error": {
+   "code": "invalid_params",
+   "message": "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.hours",
+  "params": {
+   "action": "dim",
+   "sid": "S-1-5-21-0-1001",
+   "windows": []
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:44: sınıra sayılmaz",
+  "error": {
+   "code": "invalid_params",
+   "message": "exempt gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.exempt",
+  "params": {
+   "app": "steam:44",
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:44: sınıra sayılmaz",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.exempt",
+  "params": {
+   "app": "steam:44",
+   "exempt": true,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [
+      {
+       "id": "steam:44",
+       "name": "Listedeki steam:44"
+      }
+     ],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, Listedeki steam:44: yeniden sayılır",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.exempt",
+  "params": {
+   "app": "steam:44",
+   "exempt": false,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [],
+   "week": true
+  }
+ },
+ {
+  "error": {
+   "code": "invalid_params",
+   "message": "holidays gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.holidays",
+  "params": {}
+ },
+ {
+  "detail": "2027-07-01 – 2027-07-05",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.holidays",
+  "params": {
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ]
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "2027-07-05 – 2027-07-01",
+  "error": {
+   "code": "invalid_params",
+   "message": "tatiller YYYY-AA-GG, en çok 120 gün olmalı ve çakışmamalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.holidays",
+  "params": {
+   "holidays": [
+    {
+     "first": "2027-07-05",
+     "last": "2027-07-01"
+    }
+   ]
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: ödev saati kaldırıldı",
+  "error": {
+   "code": "invalid_params",
+   "message": "windows ya da skip gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.homework",
+  "params": {
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: ödev saati 1-2-3-4-5-6-7 09:00-21:30",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.homework",
+  "params": {
+   "sid": "S-1-5-21-0-1001",
+   "windows": [
+    {
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "from": "09:00",
+     "to": "21:30"
+    }
+   ]
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: ödev saati bugün uygulanmaz",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.homework",
+  "params": {
+   "sid": "S-1-5-21-0-1001",
+   "skip": true
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: ödev saati kaldırıldı",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.homework",
+  "params": {
+   "sid": "S-1-5-21-0-1001",
+   "windows": []
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk",
+  "error": {
+   "code": "invalid_params",
+   "message": "breaks gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.breaks",
+  "params": {
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 45 dakikada bir 10 dk mola, zorunlu, göz dinlendirme",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.breaks",
+  "params": {
+   "breaks": {
+    "every": 45,
+    "eyes": true,
+    "force": true,
+    "length": 10
+   },
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 1 dakikada bir 0 dk mola",
+  "error": {
+   "code": "invalid_params",
+   "message": "every 0 ya da 15-240, length 1-60 olmalı; zorunlu mola için every gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.breaks",
+  "params": {
+   "breaks": {
+    "every": 1
+   },
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "error": {
+   "code": "invalid_params",
+   "message": "category gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.category",
+  "params": {
+   "app": "steam:42"
+  }
+ },
+ {
+  "detail": "steam:42: ders",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.category",
+  "params": {
+   "app": "steam:42",
+   "category": "study"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "Listedeki steam:42: kendiliğinden",
+  "error": {
+   "code": "invalid_params",
+   "message": "category game, video, chat, study, none ya da boş olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.category",
+  "params": {
+   "app": "steam:42",
+   "category": "yanlış"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: yalnız izinli uygulamalar açılır",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gate",
+  "params": {
+   "mode": "allow",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "allow",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: yeni uygulama izin ister",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gate",
+  "params": {
+   "mode": "approve",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "approve",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: engellenmeyen uygulamalar açılır",
+  "error": {
+   "code": "invalid_params",
+   "message": "mode open, allow ya da approve, rule allow, block ya da boş olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gate",
+  "params": {
+   "mode": "x",
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: engellenmeyen uygulamalar açılır",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gate",
+  "params": {
+   "mode": "open",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:45",
+  "error": {
+   "code": "invalid_params",
+   "message": "rule gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gateApp",
+  "params": {
+   "app": "steam:45",
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:45: engelli",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gateApp",
+  "params": {
+   "app": "steam:45",
+   "rule": "block",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, steam:46: izinli",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gateApp",
+  "params": {
+   "app": "steam:46",
+   "rule": "allow",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       },
+       {
+        "id": "steam:46",
+        "name": "Listedeki steam:46",
+        "rule": "allow"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk, Listedeki steam:46: listeden çıkarıldı",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.gateApp",
+  "params": {
+   "app": "steam:46",
+   "rule": "",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: izin verilmedi",
+  "error": {
+   "code": "invalid_params",
+   "message": "allow gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.appAnswer",
+  "params": {
+   "request": 5,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: izin verildi",
+  "error": {
+   "code": "conflict",
+   "data": {
+    "reason": "answered"
+   },
+   "message": "İstek yanıtlanmış ya da günü geçmiş"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.appAnswer",
+  "params": {
+   "allow": true,
+   "request": 5,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: görev Kitap, 20 dk",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.taskSave",
+  "params": {
+   "daily": true,
+   "minutes": 20,
+   "name": "Kitap",
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: görev , 20 dk",
+  "error": {
+   "code": "invalid_params",
+   "message": "name 1-60 karakter, minutes 5-120 olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.taskSave",
+  "params": {
+   "minutes": 20,
+   "name": "",
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: görev silindi",
+  "error": {
+   "code": "invalid_params",
+   "message": "allow gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.taskAnswer",
+  "params": {
+   "id": 1,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: görev onaylandı",
+  "error": {
+   "code": "conflict",
+   "data": {
+    "reason": "answered"
+   },
+   "message": "İstek yanıtlanmış ya da günü geçmiş"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.taskAnswer",
+  "params": {
+   "allow": true,
+   "id": 1,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 20 dk ek süre",
+  "error": {
+   "code": "invalid_params",
+   "message": "minutes 0, 15, 30 ya da 60 olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.answer",
+  "params": {
+   "id": 1,
+   "minutes": 20,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: 30 dk ek süre",
+  "error": {
+   "code": "conflict",
+   "data": {
+    "reason": "answered"
+   },
+   "message": "İstek yanıtlanmış ya da günü geçmiş"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.answer",
+  "params": {
+   "id": 1,
+   "minutes": 30,
+   "request": 1,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "from": {
+   "admin": true,
+   "proof": true
+  },
+  "method": "balance.pause",
+  "params": {
+   "on": true,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "paused": true,
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "from": {
+   "admin": true,
+   "proof": true
+  },
+  "method": "balance.pause",
+  "params": {
+   "on": false,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 5400,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true,
+   "proof": true
+  },
+  "method": "balance.pause",
+  "params": {
+   "on": true,
+   "sid": "yok"
+  }
+ },
+ {
+  "from": {
+   "admin": true,
+   "proof": true
+  },
+  "method": "balance.give",
+  "params": {
+   "minutes": 15,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "error": {
+   "code": "invalid_params",
+   "message": "minutes 1-1440, action warn, lock, dim ya da sleep olmalı"
+  },
+  "from": {
+   "admin": true,
+   "proof": true
+  },
+  "method": "balance.give",
+  "params": {
+   "minutes": 7,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "error": {
+   "code": "unavailable",
+   "data": {
+    "reason": "no_child_mode"
+   },
+   "message": "Bu hesapta süre yalnız çocuk kullanırken sayılacak şekilde ayarlanmamış"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOn",
+  "params": {}
+ },
+ {
+  "detail": "TEST\\cocuk: süre yalnız çocuk kullanırken sayılır",
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOnly",
+  "params": {
+   "on": true,
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: ortak hesap",
+  "error": {
+   "code": "invalid_params",
+   "message": "shared gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.share",
+  "params": {
+   "sid": "S-1-5-21-0-1002"
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: ortak hesap",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.share",
+  "params": {
+   "shared": true,
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "always",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: 60 dk, kilitle",
+  "error": {
+   "code": "conflict",
+   "data": {
+    "reason": "shared_action"
+   },
+   "message": "Ortak hesapta süre dolunca yalnız uyarılır ya da ekran karartılır"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "lock",
+   "minutes": 60,
+   "sid": "S-1-5-21-0-1002"
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: 60 dk, ekranı karart",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.save",
+  "params": {
+   "action": "dim",
+   "minutes": 60,
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "always",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: süre yalnız çocuk kullanırken sayılır",
+  "error": {
+   "code": "invalid_params",
+   "message": "on gerekli"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOnly",
+  "params": {
+   "sid": "S-1-5-21-0-1002"
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: süre yalnız çocuk kullanırken sayılır",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOnly",
+  "params": {
+   "on": true,
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "off",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: çocuk kullanıyor",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOn",
+  "params": {
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: ebeveyn kullanıyor",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOff",
+  "params": {
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "off",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "Ayşe, yaş 5-7",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.kidSave",
+  "params": {
+   "age": "5-7",
+   "name": "Ayşe"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "off",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "Ayşe, yaş yok",
+  "error": {
+   "code": "conflict",
+   "data": {
+    "reason": "name_taken"
+   },
+   "message": "Bu adda başka bir çocuk var"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.kidSave",
+  "params": {
+   "name": "Ayşe"
+  }
+ },
+ {
+  "detail": ", yaş yok",
+  "error": {
+   "code": "invalid_params",
+   "message": "name 1-40 karakter, age 2-4, 5-7, 8-12 ya da 13-17 olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.kidSave",
+  "params": {
+   "name": ""
+  }
+ },
+ {
+  "detail": "Ali, yaş yok",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.kidSave",
+  "params": {
+   "name": "Ali"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ali",
+     "rules": [],
+     "sid": "child:2",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "off",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: Ayşe profili",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.profile",
+  "params": {
+   "profile": "child:1",
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ali",
+     "rules": [],
+     "sid": "child:2",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "off",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "child:1",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: Ali kullanıyor",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.childOn",
+  "params": {
+   "profile": "child:2",
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ali",
+     "rules": [],
+     "sid": "child:2",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "child:2",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: profilsiz",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.profile",
+  "params": {
+   "profile": "",
+   "sid": "S-1-5-21-0-1002"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ali",
+     "rules": [],
+     "sid": "child:2",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "from": {
+   "local": true
+  },
+  "method": "balance.get",
+  "params": {},
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "current": false,
+     "kid": true,
+     "limited": false,
+     "name": "Ali",
+     "private": true,
+     "sid": "child:2"
+    },
+    {
+     "admin": false,
+     "current": false,
+     "kid": true,
+     "limited": false,
+     "name": "Ayşe",
+     "private": true,
+     "sid": "child:1"
+    },
+    {
+     "admin": false,
+     "current": false,
+     "limited": true,
+     "name": "TEST\\cocuk",
+     "private": true,
+     "profile": "",
+     "sid": "S-1-5-21-0-1001"
+    },
+    {
+     "admin": true,
+     "child": "on",
+     "current": false,
+     "limited": true,
+     "name": "TEST\\yonetici",
+     "private": true,
+     "profile": "",
+     "shared": true,
+     "sid": "S-1-5-21-0-1002"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.align",
+  "params": {
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ali",
+     "rules": [],
+     "sid": "child:2",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.align",
+  "params": {
+   "sid": "yok"
+  }
+ },
+ {
+  "detail": "Ali: profil silindi",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.kidRemove",
+  "params": {
+   "sid": "child:2"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "lock",
+       "extraSeconds": 900,
+       "id": 1,
+       "minutes": 90,
+       "over": false,
+       "remainingSeconds": 6300,
+       "skipped": false,
+       "todayMinutes": 90
+      },
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\cocuk: profil silindi",
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.kidRemove",
+  "params": {
+   "sid": "S-1-5-21-0-1001"
+  }
+ },
+ {
+  "detail": "TEST\\yonetici",
+  "error": {
+   "code": "invalid_params",
+   "message": "hesap ya da sınır bulunamadı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.remove",
+  "params": {
+   "id": 99,
+   "sid": "S-1-5-21-0-1002"
+  }
+ },
+ {
+  "detail": "TEST\\cocuk",
+  "from": {
+   "admin": true
+  },
+  "method": "balance.remove",
+  "params": {
+   "id": 1,
+   "sid": "S-1-5-21-0-1001"
+  },
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ },
+ {
+  "detail": "TEST\\yonetici: ortak hesap değil",
+  "error": {
+   "code": "unavailable",
+   "data": {
+    "reason": "no_other_admin"
+   },
+   "message": "Bilgisayarda sınırsız başka bir yönetici hesabı olmalı"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.share",
+  "params": {
+   "shared": false,
+   "sid": "S-1-5-21-0-1002"
+  }
+ },
+ {
+  "error": {
+   "code": "unknown_method",
+   "message": "bilinmeyen metot: balance.yok"
+  },
+  "from": {
+   "admin": true
+  },
+  "method": "balance.yok",
+  "params": {}
+ },
+ {
+  "from": {
+   "admin": true
+  },
+  "method": "balance.get",
+  "params": {},
+  "result": {
+   "accounts": [
+    {
+     "admin": false,
+     "age": "5-7",
+     "apps": [],
+     "breaks": {},
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "kid": true,
+     "name": "Ayşe",
+     "rules": [],
+     "sid": "child:1",
+     "tasks": [],
+     "usedSeconds": 0
+    },
+    {
+     "admin": false,
+     "apps": [],
+     "breaks": {
+      "every": 45,
+      "eyes": true,
+      "force": true,
+      "length": 10
+     },
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [
+       {
+        "id": "steam:45",
+        "name": "Listedeki steam:45",
+        "rule": "block"
+       }
+      ],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "skipped": true,
+      "windows": []
+     },
+     "hours": {
+      "action": "dim",
+      "id": 7,
+      "skipped": false,
+      "windows": [
+       {
+        "days": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ],
+        "from": "09:00",
+        "to": "21:30"
+       }
+      ]
+     },
+     "name": "TEST\\cocuk",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "app": {
+        "id": "steam:42",
+        "name": "Listedeki steam:42"
+       },
+       "dayMinutes": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        20
+       ],
+       "id": 2,
+       "minutes": 30,
+       "over": false,
+       "remainingSeconds": 1200,
+       "skipped": false,
+       "todayMinutes": 20,
+       "usedSeconds": 0
+      },
+      {
+       "action": "warn",
+       "app": {
+        "id": "steam:43",
+        "name": "Listedeki steam:43"
+       },
+       "id": 3,
+       "minutes": 30,
+       "off": true,
+       "offDays": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+       ],
+       "over": false,
+       "remainingSeconds": 1800,
+       "skipped": false,
+       "todayMinutes": 30,
+       "usedSeconds": 0
+      },
+      {
+       "action": "sleep",
+       "app": {
+        "id": "cat:game",
+        "name": "Oyunlar"
+       },
+       "category": "game",
+       "id": 4,
+       "minutes": 45,
+       "over": false,
+       "remainingSeconds": 2700,
+       "skipped": false,
+       "todayMinutes": 45,
+       "usedSeconds": 0
+      }
+     ],
+     "sid": "S-1-5-21-0-1001",
+     "tasks": [
+      {
+       "daily": true,
+       "id": 2000000001,
+       "minutes": 20,
+       "name": "Kitap"
+      }
+     ],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    },
+    {
+     "admin": true,
+     "apps": [],
+     "breaks": {},
+     "child": "on",
+     "current": false,
+     "exempt": [],
+     "gate": {
+      "apps": [],
+      "mode": "open",
+      "requests": []
+     },
+     "homework": {
+      "windows": []
+     },
+     "name": "TEST\\yonetici",
+     "profile": "",
+     "rules": [
+      {
+       "action": "dim",
+       "id": 9,
+       "minutes": 60,
+       "over": false,
+       "remainingSeconds": 3600,
+       "skipped": false,
+       "todayMinutes": 60
+      }
+     ],
+     "shared": true,
+     "sid": "S-1-5-21-0-1002",
+     "tasks": [],
+     "usedSeconds": 0,
+     "zone": "UTC"
+    }
+   ],
+   "categories": [
+    {
+     "category": "study",
+     "id": "steam:42",
+     "name": "Listedeki steam:42"
+    }
+   ],
+   "doors": [],
+   "holidays": [
+    {
+     "first": "2027-07-01",
+     "last": "2027-07-05"
+    }
+   ],
+   "week": true
+  }
+ }
+]

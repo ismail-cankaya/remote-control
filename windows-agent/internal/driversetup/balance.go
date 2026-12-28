@@ -7,7 +7,7 @@ import "path/filepath"
 var Balance = Package{
 	Version: "1.0.0",
 	URL:     "https://github.com/ismail-cankaya/digital-balance/releases/download/v1.0.0/digitalbalance.exe",
-	SHA256:  "0000000000000000000000000000000000000000000000000000000000000000",
+	SHA256:  "7f703651c5b347d81dd94a166fd85e2cd1647bd959ab53ed645dc9f03c0b44df",
 }
 
 const (

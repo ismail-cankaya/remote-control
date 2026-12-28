@@ -792,70 +792,28 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 
 ### 5.23 `balance.*` (dijital denge, Windows, 5.0.0)
 
-[ADR-0068](../docs/adr/0068-digital-balance.md). Destek `balance.limit` yeteneğiyle bildirilir; Bluetooth'ta da açıktır. `balance.get`, `balance.apps`, `balance.childOn` ve `balance.quick` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. İki kanalda aynıdır.
+[ADR-0099](../docs/adr/0099-digital-balance-plugin.md). 6.5.0'dan beri ayrı kurulan [Dijital denge](https://github.com/ismail-cankaya/digital-balance) motoruna köprüdür. Süreleri ve kuralları motor saklar ve uygular; ajan kimliği, parolayı, onay anahtarını ve denetim günlüğünü üstlenir. İsteklerin ve yanıtların biçimi önceki sürümlerle aynıdır: [`digitalbalance/README.md`](digitalbalance/README.md). İki kanalda aynıdır; Bluetooth'ta da açıktır.
+
+`balance.get`, `balance.week`, `balance.childOn`, `balance.apps` ve `balance.quick` eşleşmiş olmayı (sıkı modda Yönetici Modu'nu), ötekiler Yönetici Modu'nu ister. Sözleşmedeki `hello`, `import`, `host`, `accounts`, `describe`, `verify`, `pause` ve `give` kumandalara kapalıdır.
+
+Ajanın kendisinin yanıtladıkları ve değiştirdikleri:
 
 | Metot | `params` |
 |---|---|
-| `balance.get` | `{}` |
 | `balance.apps` | `{}` — sınır konabilecek uygulamalar; yanıtı `app.list` (§5.11) biçimindedir (5.1.0) |
-| `balance.save` | `{sid, app?, minutes: 1–1440, action: "warn"\|"lock"\|"dim"\|"sleep"}` — günlük sınırı koyar ya da değiştirir. `dim` (ekranı karart) ve `sleep` (uyut) `balance.dim` yeteneği ister (5.2.0). `app` (5.1.0): `apps` ya da `balance.apps` listesindeki kimlik; yoksa sınır bilgisayarın tamamınadır. `offDays?: [1–7]` (5.4.0): sınırın uygulanmadığı günler, 1 pazartesi; gelmezse değişmez. `dayMinutes?` (5.6.3): pazartesiden başlayarak günlerin süresi, 7 sayı, 0 ise `minutes` geçer; gelmezse değişmez |
-| `balance.holidays` | `{holidays: [{first: "YYYY-AA-GG", last}]}` — tatilleri değiştirir (5.6.3); bütün hesaplara ortaktır, `last` dahildir. En çok 20 tatil, biri en çok 120 gün; çakışma `invalid_params` |
-| `balance.remove` | `{sid, id}` |
-| `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
-| `balance.ask` | `{id}` — kural için ek süre ister (5.3.0). Yalnız yerel kanalda; Yönetici Modu istemez, kuralın hesabı ekranda olmalıdır |
-| `balance.answer` | `{sid, id, request, minutes: 0\|15\|30\|60}` — ek süre isteğini yanıtlar (5.3.0). 0 reddeder |
-| `balance.hours` | `{sid, windows: [{days: [1–7], from: "HH:MM", to: "HH:MM"}], action}` — bilgisayarın kullanım saatlerini koyar ya da değiştirir (5.4.0); en çok 20 aralık. `to` `from`'dan küçükse ertesi gündür. `balance.remove` ile kalkar |
-| `balance.exempt` | `{sid, app, exempt: bool}` — uygulamayı sınıra sayılmayanlara ekler ya da çıkarır (5.4.0) |
 | `balance.share` | `{sid, shared: bool, account?, password?}` — hesap ortak: ebeveyn de kullanıyor (5.6.1, `balance.shared` yeteneği). Açarken parola bir kez doğrulanır: ebeveyn parolası konmuşsa `password` odur, yoksa `account` Windows yönetici hesabının adı, `password` onun parolasıdır |
-| `balance.childOnly` | `{sid, on: bool}` — ortak hesapta süre yalnız çocuk kullanırken işlesin (5.6.2). Açınca `child` `off` olur |
-| `balance.childOn`, `balance.childOff` | `{sid?, profile?}` / `{sid}` — "Şimdi çocuk kullanıyor" (5.6.2). `childOn` Yönetici Modu istemez, `sid` yoksa ekrandaki hesaptır ve bilgisayarda açık Yönetici Modu'nu kapatır. `childOnly` açık değilse `unavailable` (`no_child_mode`). `profile` (5.6.4) kullanan çocuktur, yoksa son seçilen; açıkken başka çocuğa geçmek Yönetici Modu ister (`admin_required`) |
-| `balance.kidSave` | `{sid?, name, age?}` — çocuk profili ekler ya da adını ve yaşını değiştirir (5.6.4). `name` 1-40 karakter, `age` `2-4` \| `5-7` \| `8-12` \| `13-17` ya da boş. Aynı ad `conflict` (`name_taken`), en çok 10 profil |
-| `balance.kidRemove` | `{sid}` — profili, sınırlarını ve kullanım kaydını siler |
-| `balance.profile` | `{sid, profile}` — Windows hesabını profile bağlar; boş `profile` ayırır. Başka yönetici kalmıyorsa hata `balance.save` ile aynıdır |
 | `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
-| `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
-| `balance.gate` | `{sid, mode: "open"\|"allow"\|"approve"}` — listede olmayan uygulama açılsın mı (5.6.8). `allow`: yalnız izinliler. `approve` (5.6.9): yalnız seçildiği anda bilgisayarda olanlar; uygulama listesi hazır değilse hata |
-| `balance.gateApp` | `{sid, app, rule: "allow"\|"block"\|""}` — uygulamayı izinlilere ya da engellilere koyar, `""` listeden çıkarır (5.6.8). `app` `balance.save`'deki gibidir; en çok 200 uygulama |
-| `balance.appAnswer` | `{sid, request, allow}` — uygulama izni isteğini yanıtlar (5.6.9); uygulama izinlilere ya da engellilere girer. İstek kalmadıysa `reason: "answered"` |
-| `balance.category` | `{app, category: "game"\|"video"\|"chat"\|"study"\|"none"\|""}` — uygulamanın kategorisi, bütün hesaplar için (5.6.10). `none`: hiçbiri; `""`: yeniden tahmin edilsin |
-| `balance.homework` | `{sid, windows: [{days, from, to}]}` — ödev saatleri (5.6.11), `balance.hours` biçiminde; boş liste kaldırır. `{sid, skip: true\|false}`: yalnız bugün uygulanmasın ya da yeniden uygulansın |
-| `balance.week` | `{sid, back}` → haftalık özet (5.6.12), aşağıda. Yönetici Modu istemez; bilgisayarın başındaki yalnız kendi hesabını sorabilir (`admin_required`) |
-| `balance.breaks` | `{sid, breaks: {eyes, every, length, force}}` — mola ayarı (5.6.13). `eyes`: 20 dakikada bir göz dinlendirme; `every` 0 (mola yok) ya da 15–240, `length` 1–60 dakika; `force`: ekran kararır |
-| `balance.taskSave` | `{sid, id?, name, minutes, daily, app?}` — görev ekler (`id` yok) ya da değiştirir (5.6.14). `minutes` 5–120; `app` sürenin eklendiği uygulama ya da kategori, yoksa günlük süre. Sınır yoksa `unavailable`, `reason: "no_limit"` |
-| `balance.taskRemove` | `{sid, id}` — görevi siler (5.6.14) |
-| `balance.taskAnswer` | `{sid, id, allow}` — görevi onaylar (süre bugüne eklenir) ya da reddeder (5.6.14); bugün onaylanmışsa `conflict` |
-| `balance.taskDone` | `{id}` — ekrandaki hesap görevi bitirdiğini bildirir (5.6.14); yalnız yerel kanal, Yönetici Modu istemez |
 | `balance.quickNonce` | `{}` → `{nonce}` — `balance.quick` imzasına girecek sayı; 2 dakika geçerli, bir kez kullanılır (5.6.7) |
 | `balance.quickKey` | `{key}` — kumandanın onay anahtarı: P-256 açık anahtarı, SPKI, base64; `""` kaldırır (5.6.7). Yönetici Modu ister |
 | `balance.quick` | `{op: "pause"\|"resume"\|"give", sid, rule?, minutes?, signature?, account?, password?}` — hızlı işlem (5.6.7). `minutes` 15, 30 ya da 60, yalnız `give`; `rule` yoksa bilgisayarın süresi. Açık Yönetici Modu yetmez: kanıt ya `password` (ebeveyn parolası, konmamışsa `account` hesabının Windows parolası) ya da `signature` |
 
-`balance.apps` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?, todayMinutes, dayMinutes?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?, child?}], parent?: {set, account?, resetRemote}, holidays?: [{first, last}]}`.
+Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak kanalda `quick`.
 
-- `name`: `BILGISAYAR\ad`. `current`: şu an ekranda oturumu olan hesap. `zone` ve `clockBehind` yalnız sınırı olan hesapta gelir.
-- `apps` (5.1.0, `balance.app` yeteneği): bugün önde duran uygulamalar, çoktan aza en çok 50. Sınıra sayılmayan uygulama yoksa toplamları `usedSeconds`'i aşmaz. Kuralda `app` yoksa sınır bilgisayarın tamamınadır; uygulama başına tek kural vardır, hesap başına en çok 50.
-- `todayMinutes` (5.6.3): bugünün sınırı, ek süresiz. `dayMinutes` yalnız günlere ayrı süre varsa gelir. `holidays` alanı varsa bilgisayar `dayMinutes` kabul eder. Tatilde `days` ve `offDays` cumartesiye, tatilin okuldan önceki son gününde pazara, tatilden önceki okul gününde cumaya göre uygulanır.
-- `child` (5.6.2, yalnız ortak hesapta): süre ne zaman işler: `always` \| `off` (ebeveyn kullanıyor, sınır uygulanmaz; `now.reason` `parent`) \| `on` (çocuk kullanıyor).
-- Çocuk profili (5.6.4) listede `kid: true`, `age` ve `sid: "child:<n>"` ile bir hesaptır; öteki `balance.*` istekleri onda da geçerlidir (`action` yalnız `warn` ve `dim`). Windows hesabında `profile` bağlı olduğu profildir, boş: yok; alan yoksa bilgisayar profil bilmez. Süre profile işlerken ikisi de `current` olur, kurallar profilin kurallarıdır.
-- `private: true` (5.6.5, yalnız yerel kanalda ve Yönetici Modu kapalıyken): başkasının hesabı. Yalnız `sid`, `name`, `admin`, `current`, `kid`, `profile`, `shared`, `child` ve `limited` (sınırı var mı) gelir.
-- `doors: [{kind, account?}]` (5.6.6): sınırın aşılabileceği açık kapılar: `admin` (sınırlı hesap yönetici, ortak değil), `uac` (Windows izni şifre sormuyor), `unlimited` (sınırsız standart hesap). Hiçbir hesapta sınır yoksa boştur; yerel kanalda Yönetici Modu kapalıyken gelmez. Tanınmayan `kind` gösterilmez.
+- **Motor yokken:** `unavailable`, `reason`: `balance_stopped` (kurulu değil ya da çalışmıyor) ya da `update_required` (sürümler uyuşmuyor). Yerel kanalda `balance.get` hata vermez, `{accounts: [], engine: {state, limits}, parent}` döner; `state` `absent` \| `stopped` \| `update`, `limits`: bilgisayarda önceden konmuş sınır var. `balance.password` ve `balance.quickKey` motor olmadan da çalışır.
 - `quick: {key: bool}` (5.6.7): bu kumandanın onay anahtarı kayıtlı mı; alan yoksa hızlı işlem yok. `balance.quick*` yalnız uzak kanaldadır, `quickKey` dışındakiler sıkı modda da serbesttir. `signature`: `rc-balance-quick\n<deviceId>\n<nonce>\n<op>\n<sid>\n<rule>\n<minutes>` metninin (olmayan sayı `0`) ECDSA-SHA256 imzası, DER, base64. Tutmazsa `permission_denied`, `{reason: "bad_signature"}`; sayı yine harcanır.
-- `paused: true` (5.6.7): telefondan ara verildi; ekran kararık, süre işlemiyor. `now.reason` `paused` olur.
-- `gate: {mode, apps: [{id, name, rule}]}` (5.6.8): izinli ve engelli uygulamalar; alan yoksa bilgisayar bilmez. Kapalı uygulama öndeyken `now` `{reason: "blocked", app}` olur ve ekran kararır. `requests: [{id, at, app: {id, name}}]` (5.6.9): bekleyen izin istekleri; alan yoksa bilgisayar `approve` bilmez.
-- Kategoriler (5.6.10): `balance.save` `app: "cat:game"` (`video`, `chat`, `study`) ile kategoriye ortak süre koyar; kural `category` taşır. Uygulama ve kategori kurallarında `usedSeconds` bugün sayılan süredir. `apps` öğelerinde `category` (yoksa kategorisiz). Yanıtın üst düzeyinde `categories: [{id, name, category}]` elle seçilenlerdir; alan yoksa bilgisayar kategori bilmez.
-- `homework: {windows, on, until, skipped}` (5.6.11): ödev saatleri; `on` ise şu an sürüyor ve `until` bitişi (bilgisayarın saatiyle). Alan yoksa bilgisayar bilmez. Ders olmayan uygulama öndeyken `now` `{reason: "homework", app}`.
-- Haftalık özet (5.6.12): `balance.get` yanıtında `week: true` varsa `balance.week` sorulabilir. `back` 0–`weeksBack` hafta önce. Yanıt `{sid, back, weeksBack, days: [{day, usedSeconds, extraSeconds, offSeconds}], apps, categories: {game: saniye}, previousSeconds}`; `days` yedi gündür, `offSeconds` hizmetin kapalı kaldığı (kaydı eksik) süredir, `previousSeconds` önceki yedi günün toplamıdır.
-- `breaks` (5.6.13): mola ayarı, `balance.breaks` biçiminde; kapalı olanlar yazılmaz, alan yoksa bilgisayar bilmez. Zorunlu mola sürerken `now` `{reason: "rest"}`.
-- `tasks` (5.6.14): `[{id, name, minutes, daily, app?, state?}]`; `state` `waiting`\|`done`\|`denied` bugünkü durumdur. Alan yoksa bilgisayar bilmez. `waiting` olunca uyarı akışına `ask` düşer: `what: "task"`, `name` görevin adı.
-- `extraSeconds` (5.3.0, `balance.extra` yeteneği): yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
-- `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
-- `hours` (5.4.0, `balance.hours` yeteneği): `{id, windows, action, skipped, over, remainingSeconds?, until?, extraSeconds?, request?}`. `rules` içinde değildir: 5.3 ve öncesi onu günlük sınır sanardı. `until`: bitiş, `over` ise yeniden başlama; hesabın dilimindeki saattir, dilim yazılmaz (`2026-12-24T21:00:00`). Ne `until` ne `remainingSeconds` varsa bitiş yoktur. `skip`, `remove`, `ask` ve `answer` onun `id`'siyle de çalışır.
-- `shared` (5.6.1): ortak hesap. Tek yönetici de olsa sınır konabilir; eylem yalnız `warn` ya da `dim` olur (`conflict`, `shared_action`) ve kararan ekran parola sorar. `parent.set`: ebeveyn parolası konmuş; konmamışsa ekranı `parent.account` hesabının Windows parolası açar.
 - Parola hataları §5.18'dekilerdir ve o kumandanın Yönetici Modu'yla aynı sayaçta sayılır. `parent.resetRemote` iken bilgisayardan sıfırlama `unavailable` (`reset_remote`); eşleşmiş cihaz yokken açılamaz (`no_phone`), son cihaz da silinirse kendiliğinden `false` olur. Bugünkü parola bilinmeden değişen parola telefonlara `parent` uyarısıyla bildirilir (§13).
-- `off`: bugün uygulanmayan gün. Kuraldaki `exempt`: uygulaması sınıra sayılmadığı için uygulanmaz.
-- `now` (5.4.0): bilgisayarda şu an geçerli olan, `{reason: "none"\|"exempt"\|"dayOff"\|"skipped"\|"parent"\|"paused"\|"blocked"\|"homework"\|"rest"\|"hours"\|"limit", rule?, app?, over?, remainingSeconds?, until?}`. Uygulanan eylem `rule` kuralınındır.
-- Yalnız dosya adından tanınan uygulama istisna olamaz: `unavailable` (`weak_app`).
+- `parent.set`: ebeveyn parolası konmuş; konmamışsa kararan ekranı `parent.account` hesabının Windows parolası açar.
 - **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
-- **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`; uygulama bulunamadı ya da oturum açık değil `unavailable`, `{reason: "no_app"}`.
 
 ### 5.24 `netguard.*` (Güvenlik ağı, 5.7.1)
 
@@ -939,23 +897,9 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `support.notify` | `{name, started}` | `{}` — başlama ve bitme bildirimi |
 | `support.open` | `{ticket}` | `{}` — masaüstü uygulamasını `--call=<bilet>` ile açar ya da çalışana iletir |
 | `support.kill` | `{}` | `{}` — mikrofonu bırakmayan masaüstü uygulamasını kapatır |
-| `balance.activity` | `{}` | `{idleSeconds, sound, app?: {keys, name}}` — `shade: true` (5.6.1): öndeki karartma penceresi, parola yazılıyor; son klavye ve fare dokunuşu, ses çalıyor mu (5.0.0), öndeki uygulama (5.1.0; başlık okunmaz), `ask?`: uyarıdaki **Ek süre iste** düğmesine basılan kural, bir kez (5.3.0) |
-| `balance.resolve` | `{id}` | `{keys, name}` — `app.list` kimliğinin süre sınırı karşılığı (5.1.0) |
-| `balance.notice` | `{kind: "soon"\|"over"\|"granted"\|"denied", leftSeconds, action, inSeconds, app, ask, hours}` (`ask` 0 değilse düğme görünür; `hours`: kullanım saati uyarısı, 5.4.0) | `{}` — odağı almayan süre uyarısı |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |
 | `clipboard.wait` | `{after}` | `{id, local}` — pano sırası `after`'dan ilerleyince ya da 30 sn sonra; `local`: metni bu PC'de biri kopyaladı |
 | `gamepad.viiper` | `{}` | `{installed: false}` ya da `{installed: true, api, usb}` — VIIPER sunucusunu gerekirse başlatır (yalnız `127.0.0.1`); ≤ 8 sn |
-
-### 8.0 Karartma süreci (`rc-session --shade`, 5.2.0)
-
-Servis süresi dolan oturumda **SYSTEM belirteciyle** başlatır ([ADR-0069](../docs/adr/0069-dim-and-sleep-actions.md)): `rc-session --shade --pipe <boru>`. Boru yalnız SYSTEM'e açıktır; PID ve Session 0 doğrulaması yukarıdaki gibidir. Boru kapanınca süreç çıkar ve ekran açılır.
-
-| Metot | params | result |
-|---|---|---|
-| `shade.show` | `{app, minutes, ask, hours, until, password, account}` — `password` boş değilse ekran parola sorar: `parent` ya da `windows` (`account` hesabı) (5.6.1); `app` boşsa bilgisayarın tamamı; `ask` isteğin durumu ya da boş; `hours` ise `minutes` 0'dır, `until` yeniden açılacağı zamanın metnidir (5.4.0) | `{asked}` — düğmeye basıldı, bir kez; ekran karartılamadıysa `unavailable` |
-| `shade.hide` | `{}` | `{}` |
-| `shade.wait` | `{state: ""\|"keep"\|"choose"\|"done"\|"wrong"\|"wait"\|"blank"\|"error", left, seconds}` — önceki girdinin yanıtı | `{password?, choice?: "30"\|"60"\|"free"\|"parent"}` — yazılınca ya da seçilince; 20 saniyede boş (5.6.1) |
-| `shade.front` | `{}` | `{app?: {keys, name}, shade?}` — öndeki uygulama; oturum yardımcısı yanıt vermezken sorulur |
 
 ### 8.1 Ekran yardımcısı (`rc-session --screen`)
 

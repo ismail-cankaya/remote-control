@@ -319,6 +319,12 @@
 - `WindowsStarter`: `CreateProcess` + `STARTUPINFOEX` (`lpDesktop`, yalnız NUL/stdout/stderr tutamaçları miras — `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), askıda başlatılıp `KILL_ON_JOB_CLOSE` iş nesnesine konur (yardımcı ölürse FFmpeg de ölür). stderr'in ilk 4 KiB'ı saklanır ve günlüğe yazılır.
 - Testler sahte `Starter` ile; gerçek FFmpeg yalnız `-tags spike` testlerinde.
 
+### `internal/digitalbalance`, `internal/parent` — Dijital denge köprüsü (ADR-0099)
+- `digitalbalance`: ayrı kurulan motora yerel kanaldan bağlanır (`Bridge`); karşısındakinin SYSTEM olduğunu denetler, eski veriyi bir kez taşır, durumunu ve olayları iletir. Sözleşme: `protocol/digitalbalance`.
+- `parent`: ebeveyn parolası, onay anahtarları, eski tabloların dışa aktarılması, motor yokken hesapların son durumu.
+- `server/balance.go`, `quick.go`: yetki, parola denetimi, günlük; isteğin içeriğini motor çözer.
+- Gerçek motorla sınama: `DIGITAL_BALANCE_ENGINE` deneme motorunun yolu; boşsa o testler atlanır (`docs/development-setup.md`).
+
 ## Değişiklik Geçmişi
 
 | Tarih | Faz/Adım | Değişiklik |
@@ -427,3 +433,4 @@
 | 2026-12-25 | 6.2.0 | Ekran kaydı (ADR-0096): `internal/screen/record.go`, `screen.record`, yetenek `screen.record`; yayının kareleri `record` DataChannel'ından da gider, gösterge "KAYDEDİLİYOR" yazar ve gizlenemez |
 | 2026-12-25 | 6.3.0 | Misafir erişimi (ADR-0097): `internal/server/guest.go` izin listesi ve süre, `internal/store/paired.go` `GuestUntil` (olağan aramalar misafiri vermez, `FindSession` verir), `pairing.StartGuest`, `screen.Owner.ViewOnly` |
 | 2026-12-27 | 6.4.3 | `driversetup/guard.go`: kurulan Güvenlik ağı motoru 1.1.0; 1.0.0 hiç yayımlanmadığı için **Kur** 404 alıyordu |
+| 2026-12-28 | 6.5.0 | Dijital denge ayrı motora taşındı (ADR-0099): `internal/balance`, `internal/shade` ve yardımcıdaki süre işleri çıkarıldı; `internal/digitalbalance`, `internal/parent`, `driversetup/balance.go` eklendi |

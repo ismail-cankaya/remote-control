@@ -801,4 +801,18 @@ func TestBalanceWithoutEngine(t *testing.T) {
 	if got := reasonOf(t, c.call("balance.password", map[string]any{"password": "anne-2", "current": "yanlis"})); got != "bad_password" {
 		t.Errorf("yanlış parola %q", got)
 	}
+	// Bilgisayarın kendi sayfası açılır: kurma kartı ve ebeveyn parolası görünür.
+	v, rerr := e.control.balance(authz.Subject{ID: "yerel", Local: true}, protocol.Message{Method: "balance.get"})
+	if rerr != nil {
+		t.Fatal(rerr.code)
+	}
+	r = map[string]any{}
+	raw, _ := json.Marshal(v)
+	if err := json.Unmarshal(raw, &r); err != nil {
+		t.Fatal(err)
+	}
+	engine, _ := r["engine"].(map[string]any)
+	if len(r["accounts"].([]any)) != 0 || engine["state"] != "absent" || engine["limits"] != false || r["parent"].(map[string]any)["set"] != true {
+		t.Errorf("yerel %v", r)
+	}
 }

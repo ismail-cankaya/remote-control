@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -228,6 +229,9 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 		params = p
 	}
+	if msg.Method == "balance.get" && by.Local && b.Info().State != digitalbalance.StateReady {
+		return s.balanceAfter(ctx, by, from) // sayfada kurma kartı ve ebeveyn parolası görünür
+	}
 	raw, err := b.Call(ctx, msg.Method, from, params)
 	if err != nil {
 		return nil, balanceErr(err)
@@ -248,11 +252,18 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 }
 
 // balanceAfter parola ya da onay anahtarı değişince güncel durumdur. İkisi motor kurulu olmadan da
-// değişir; o zaman hesaplar boştur.
+// değişir; o zaman hesaplar boştur ve engine motorun durumudur.
 func (s *ControlServer) balanceAfter(ctx context.Context, by authz.Subject, from digitalbalance.From) (any, *rpcError) {
 	raw, err := s.d.Balance.Call(ctx, "balance.get", from, nil)
 	if err != nil {
-		raw = json.RawMessage(`{"accounts":[],"categories":[],"holidays":[]}`)
+		state := s.d.Balance.Info().State
+		if state == digitalbalance.StateReady { // bağlantı bu arada koptu
+			state = digitalbalance.StateStopped
+		}
+		limits := slices.ContainsFunc(s.d.Balance.Accounts(), func(a digitalbalance.Account) bool { return a.Limited })
+		raw, _ = json.Marshal(map[string]any{
+			"accounts": []any{}, "engine": map[string]any{"state": state, "limits": limits},
+		})
 	}
 	return s.balanceView(by, raw), nil
 }
