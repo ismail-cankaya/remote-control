@@ -120,7 +120,7 @@ func (s *ControlServer) quickDo(ctx context.Context, by authz.Subject, from digi
 		return nil, err
 	}
 	if !slices.Contains([]string{"pause", "resume", "give"}, p.Op) || (p.Op == "give") != (p.Minutes != 0) || p.Op != "give" && p.Rule != 0 {
-		return nil, newErr(protocol.CodeInvalidParams, "op pause, resume ya da give (minutes 15, 30, 60) olmalı")
+		return nil, newErr(protocol.CodeInvalidParams, "op pause, resume ya da give (minutes ile) olmalı")
 	}
 	if len(p.Password) > maxPassword || len(p.Account) > maxAccount || len(p.Signature) > 200 {
 		return nil, newErr(protocol.CodeInvalidParams, "kanıt çok uzun")

@@ -20,6 +20,7 @@
 | 6.4.3 | Güvenlik ağının kurulumu (motor 1.1.0) | `fix/6.4.3-network-guard-install` | 122 | 0088 | 👀 |
 | 6.5.0 | Dijital denge ayrı eklenti (motor 1.0.0) | `feature/6.5.0-digital-balance-plugin` | 123 | 0099 | 👀 |
 | 6.5.1 | Dijital denge kurulu değilken de görünür | `fix/6.5.1-digital-balance-visibility` | 124 | 0099, 0100 | 👀 |
+| 6.5.2 | Dijital denge ekranlarının yeni tasarımı | `feature/6.5.2-digital-balance-redesign` | 125 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -197,6 +198,17 @@ Tasarım ve davranış değişmedi; kod [digital-balance](https://github.com/ism
 - [x] **3.** Cihazlar sayfasında Dijital denge satırı: bilgisayarda kurma sayfasını, telefonda bilgisayarın bölümünü açar
 - [x] **4.** Kurulum ekranında Dijital denge ve Güvenlik ağı tikleri, varsayılan işaretli ([ADR-0100](../adr/0100-plugins-in-setup.md)); uygulama içinden güncellemede kurulmazlar
 - [ ] Gerçek cihazda: kurulum ekranındaki tikler iki eklentiyi kurar; telefonda bölüm görünür; bilgisayarda Cihazlar → Dijital denge → **Kur**; sınırlar geri gelir
+
+## 6.5.2 — Dijital denge ekranlarının yeni tasarımı
+
+Önce cihaz, sonra kişi, sonra ayar. Ekranlar digital-balance 1.1.0'dadır: [eski yer, yeni yer tablosu](https://github.com/ismail-cankaya/digital-balance/blob/feature/1.1.0-redesigned-screens/docs/screens-1.1.md).
+
+- [x] **1.** `ManagedDeviceBar`: sayfanın üstünde yönetilen cihaz ve durumu; dokununca cihaz seçilir. Bağlantı yokken ve bölüm kullanılamıyorken de durur
+- [x] **2.** Telefonda kişi ve başlıkları ayrı sayfa; geniş pencerede solda kişiler, sağda sekmeler
+- [x] **3.** 2 saat ve özel süre; motor 1.0.0 yalnız 15, 30 ve 60 dakika kabul ettiği için onunla görünmez
+- [x] **4.** Her değişiklikten sonra hangi cihaza ve kişiye gittiği yazılır
+- [ ] Motor 1.1.0 yayımlanıp sabit sürüm ve SHA-256 yükseltilecek (kullanıcı onayı gerekir); şimdilik 1.0.0 kurulur
+- [ ] Gerçek cihazda: telefonda ve bilgisayarda bütün başlıklar; cihaz ve kişi değiştirme; süre verme
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

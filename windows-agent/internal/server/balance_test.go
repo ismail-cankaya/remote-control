@@ -365,9 +365,9 @@ func TestBalanceExtraTime(t *testing.T) {
 	if got := al.list(); len(got) != 1 || got[0] != fmt.Sprintf("%v:cocuk:", req) {
 		t.Fatalf("telefon bildirimi %v", al.list())
 	}
-	answer := map[string]any{"sid": kidSID, "id": id, "request": req, "minutes": 20}
+	answer := map[string]any{"sid": kidSID, "id": id, "request": req, "minutes": 1441}
 	if got := errorOf(t, c.call("balance.answer", answer)).Code; got != protocol.CodeInvalidParams {
-		t.Errorf("20 dakika: %s", got)
+		t.Errorf("bir günden uzun: %s", got)
 	}
 	answer["minutes"] = 30
 	_, rule = ruleOf(t, resultOf(t, c.call("balance.answer", answer)))

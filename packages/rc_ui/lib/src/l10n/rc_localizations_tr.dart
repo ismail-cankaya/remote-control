@@ -4244,6 +4244,32 @@ class RcLocalizationsTr extends RcLocalizations {
   String get elevationAccountLabel => 'Yönetici hesabının adı';
 
   @override
+  String get managedDevice => 'Yönettiğin cihaz';
+
+  @override
+  String get managedPerson => 'Kişi';
+
+  @override
+  String get managedHere => 'Şu an kullandığın cihaz';
+
+  @override
+  String get managedNow => 'Değişiklikler hemen uygulanır';
+
+  @override
+  String get managedChoose => 'Hangi cihazı yöneteceksin?';
+
+  @override
+  String get managedChooseHint =>
+      'Yaptığın değişiklikler yalnız seçtiğin cihaza gider.';
+
+  @override
+  String get managedThisPhone => 'Bu telefon';
+
+  @override
+  String get managedPhoneNo =>
+      'Dijital denge bilgisayarlarda çalışır; telefonda süre sınırı yoktur';
+
+  @override
   String get sectionBalance => 'Dijital denge';
 
   @override

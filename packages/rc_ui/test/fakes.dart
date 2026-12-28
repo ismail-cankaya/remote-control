@@ -1016,6 +1016,9 @@ class FakeBalance implements BalanceApi {
   List<BalanceHoliday>? freeDays;
   List<BalanceDoor>? doors;
 
+  /// 60: 1.1 öncesi motor.
+  int giveMax = 60;
+
   /// null: 5.6.7 öncesi bilgisayar.
   bool? key;
   @override
@@ -1089,6 +1092,7 @@ class FakeBalance implements BalanceApi {
     quickKey: key,
     categorized: categorized,
     hasWeek: weeks != null,
+    giveMax: giveMax,
     engine: engine,
   );
   @override

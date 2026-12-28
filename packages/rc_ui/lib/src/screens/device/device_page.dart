@@ -15,6 +15,7 @@ import '../../support/call_page.dart';
 import '../../voice/voice_sheet.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/link_picker.dart';
+import '../../widgets/managed_device_bar.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/status_dot.dart';
@@ -102,6 +103,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     final section = ref.watch(navProvider.select((n) => n.section));
     final def = deviceSections.firstWhere((d) => d.id == section);
     final overview = section == DeviceSection.overview;
+    // Cihaz ve durumu bölümün kendi çubuğundadır; bağlantı yokken de başka cihaz seçilebilir.
+    final managed = section == DeviceSection.balance;
+    Widget barred(Widget child) => managed ? _barred(child) : child;
     final presence = ref.watch(presenceProvider(_id));
     final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));
     final strict = ref.watch(
@@ -114,14 +118,19 @@ class _DevicePageState extends ConsumerState<DevicePage> {
 
     return PageFrame(
       title: overview ? agent.displayName : def.label(l10n),
-      subtitle: StatusDot(
-        presence,
-        detail: !overview
-            ? agent.displayName
-            : MediaQuery.sizeOf(context).width >= 900
-            ? [?agent.osVersion, agent.primaryName ?? agent.host].join(' · ')
-            : null,
-      ),
+      subtitle: managed
+          ? null
+          : StatusDot(
+              presence,
+              detail: !overview
+                  ? agent.displayName
+                  : MediaQuery.sizeOf(context).width >= 900
+                  ? [
+                      ?agent.osVersion,
+                      agent.primaryName ?? agent.host,
+                    ].join(' · ')
+                  : null,
+            ),
       leading: widget.leading,
       actions: [
         // Yönetici Modu yalnız açıkken (ya da sıkı mod onu beklerken) simge olarak görünür;
@@ -183,38 +192,51 @@ class _DevicePageState extends ConsumerState<DevicePage> {
                           elevated == false &&
                           !overview &&
                           section != DeviceSection.networkGuard
-                      ? _StrictNotice(_id)
+                      ? barred(_StrictNotice(_id))
                       : _section(context, agent, section, caps, platform),
                 ),
               ),
             ],
           ),
         ),
-        AsyncError(:final error) => _ErrorView(
-          message:
-              agent.guest &&
-                  error is RcPairingException &&
-                  error.reason == 'revoked'
-              ? l10n.guestEnded
-              : describeError(l10n, error),
-          // Kimlik değiştiyse veya eşleştirme iptal edildiyse yeniden bağlanmak çözmez.
-          canRetry:
-              error is! RcPinMismatchException &&
-              !(error is RcPairingException && error.reason == 'revoked'),
-          onRetry: () =>
-              ref.read(agentSessionProvider(_id).notifier).reconnect(),
-          onRemove: () => confirmRemoveDevice(context, ref, agent),
-          bluetooth:
-              ref.watch(btInputDeviceProvider) != null &&
-                  agent.platform != 'android' &&
-                  error is! RcPinMismatchException
-              ? BluetoothFallback(deviceId: _id)
-              : null,
+        AsyncError(:final error) => barred(
+          _ErrorView(
+            message:
+                agent.guest &&
+                    error is RcPairingException &&
+                    error.reason == 'revoked'
+                ? l10n.guestEnded
+                : describeError(l10n, error),
+            // Kimlik değiştiyse veya eşleştirme iptal edildiyse yeniden bağlanmak çözmez.
+            canRetry:
+                error is! RcPinMismatchException &&
+                !(error is RcPairingException && error.reason == 'revoked'),
+            onRetry: () =>
+                ref.read(agentSessionProvider(_id).notifier).reconnect(),
+            onRemove: () => confirmRemoveDevice(context, ref, agent),
+            bluetooth:
+                ref.watch(btInputDeviceProvider) != null &&
+                    agent.platform != 'android' &&
+                    error is! RcPinMismatchException
+                ? BluetoothFallback(deviceId: _id)
+                : null,
+          ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => barred(const Center(child: CircularProgressIndicator())),
       },
     );
   }
+
+  Widget _barred(Widget child) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
+        child: ManagedDeviceBar(deviceId: _id),
+      ),
+      Expanded(child: child),
+    ],
+  );
 
   Widget _section(
     BuildContext context,
@@ -238,7 +260,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         section != DeviceSection.keys &&
         section != DeviceSection.notifications &&
         section != DeviceSection.camera) {
-      return Center(
+      final reason = Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
@@ -247,6 +269,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           ),
         ),
       );
+      return section == DeviceSection.balance ? _barred(reason) : reason;
     }
     final android = platform == 'android';
     return switch (section) {
@@ -306,9 +329,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           if (android) AndroidAudioSection(deviceId: _id, caps: caps),
         ],
       ),
-      DeviceSection.balance => SectionBody(
-        children: [BalanceView(deviceId: _id)],
-      ),
+      DeviceSection.balance => BalanceView(deviceId: _id),
       DeviceSection.networkGuard => SectionBody(
         children: [NetworkGuardSection(deviceId: _id)],
       ),

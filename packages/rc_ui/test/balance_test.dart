@@ -46,6 +46,15 @@ class _Installer implements BalanceInstaller {
   Future<bool> uninstall() async => false;
 }
 
+/// Geniş yerleşimde soldan kişiyi, verildiyse üstten başlığı açar.
+Future<void> go(WidgetTester t, String person, [String? tab]) async {
+  await t.tap(find.text(person).first);
+  await settle(t);
+  if (tab == null) return;
+  await t.tap(find.text(tab).first);
+  await settle(t);
+}
+
 void main() {
   final a = agent('pc-1');
   final texts = balanceL10nOf('tr');
@@ -93,11 +102,14 @@ void main() {
 
   testWidgets('kullanım görünür, sınır Yönetici Modu\'yla konur', (t) async {
     final s = await open(t);
-    expect(find.text('1 sa 20 dk'), findsOneWidget);
+    await go(t, 'cocuk');
+    expect(find.text('1 sa 20 dk kullanıldı'), findsOneWidget);
     expect(find.text('Şu an ekranda'), findsOneWidget);
+    await go(t, 'yonetici', 'Süre ve saatler');
     // Tek yönetici hesabına sınır konamaz.
     expect(find.textContaining('Önce sınır konmayacak'), findsOneWidget);
 
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Sınır koy').first);
     await settle(t);
     expect(find.text('cocuk: günlük sınır'), findsOneWidget);
@@ -110,7 +122,7 @@ void main() {
     await settle(t);
     expect(s.balance.calls.last, 'save:s-cocuk:120:lock');
     expect(find.text('Günlük sınır: 2 sa'), findsOneWidget);
-    expect(find.textContaining('40 dk kaldı'), findsOneWidget);
+    expect(find.textContaining('40 dk kaldı'), findsWidgets);
   });
 
   testWidgets('süre ve eylem seçilir; vazgeçilirse istek gitmez', (t) async {
@@ -118,6 +130,7 @@ void main() {
     s.elevation.set(true);
     s.balance.set('s-cocuk', rules: [rule()]);
     await settle(t);
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Değiştir'));
     await settle(t);
     await t.tap(find.byKey(const Key('balanceHours')));
@@ -131,7 +144,7 @@ void main() {
     await t.tap(find.text('Kaydet'));
     await settle(t);
     expect(s.balance.calls.single, 'save:s-cocuk:1:warn');
-    expect(find.textContaining('Süre doldu'), findsOneWidget);
+    expect(find.textContaining('Süre doldu'), findsWidgets);
     await t.tap(find.text('Değiştir'));
     await settle(t);
     await t.tap(find.text('İptal'));
@@ -142,6 +155,7 @@ void main() {
   testWidgets('karart ve uyut seçilir; eski bilgisayarda görünmez', (t) async {
     final s = await open(t);
     s.elevation.set(true);
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Sınır koy').first);
     await settle(t);
     await t.tap(find.text('Karart'));
@@ -158,6 +172,7 @@ void main() {
 
   testWidgets('5.1 bilgisayar yalnız uyarır ve kilitler', (t) async {
     await open(t, dim: false);
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Sınır koy').first);
     await settle(t);
     expect(find.text('Kilitle'), findsOneWidget);
@@ -171,6 +186,7 @@ void main() {
         BalanceAccount(sid: 'b', name: r'EV\baba', admin: true),
       ];
     await open(t, balance: b);
+    await go(t, 'ali', 'Süre ve saatler');
     await t.tap(find.text('Sınır koy').first);
     await settle(t);
     expect(find.textContaining('standart hesaba çevirin'), findsOneWidget);
@@ -182,16 +198,20 @@ void main() {
     s.elevation.set(true);
     s.balance.set('s-cocuk', rules: [rule()], behind: true);
     await settle(t);
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.byType(Switch).last);
     await settle(t);
     expect(s.balance.calls.last, 'skip:s-cocuk:1:true');
-    expect(find.textContaining('Bugün uygulanmıyor'), findsOneWidget);
+    expect(find.textContaining('Bugün uygulanmıyor'), findsWidgets);
     s.balance.set('s-cocuk', behind: true);
+    await settle(t);
+    await t.tap(find.text('Özet').last);
     await settle(t);
     await t.tap(find.text('Düzelt'));
     await settle(t);
     expect(s.balance.calls.last, 'align:s-cocuk');
     expect(find.text('Düzelt'), findsNothing);
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Kaldır'));
     await settle(t);
     await t.tap(find.widgetWithText(FilledButton, 'Kaldır').last);
@@ -207,6 +227,7 @@ void main() {
       ..method = ElevationMethod.prompt;
     s.balance.set('s-cocuk', rules: [rule()]);
     await settle(t);
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.byType(Switch).last);
     await settle(t);
     final account = find.byKey(const Key('elevationAccount'));
@@ -255,6 +276,7 @@ void main() {
         ],
       );
       await settle(t);
+      await go(t, 'cocuk', 'Uygulamalar');
       expect(find.text('45 dk'), findsOneWidget);
       expect(find.text("1 dk'dan az"), findsNWidgets(4));
       await t.tap(find.text('3 uygulama daha'));
@@ -307,6 +329,7 @@ void main() {
         ..listed = const [BalanceAppList([], ready: false)]
         ..set('s-cocuk', apps: const []);
       await settle(t);
+      await go(t, 'cocuk', 'Uygulamalar');
       await t.tap(find.text('Seç'));
       // Çubuk sürekli döner: settle bitmezdi.
       await t.pump();
@@ -331,7 +354,8 @@ void main() {
 
     testWidgets('5.0 bilgisayarda uygulama bölümü yok', (t) async {
       await open(t);
-      expect(find.text('Seç'), findsNothing);
+      await go(t, 'cocuk');
+      expect(find.text('Uygulamalar'), findsNothing);
     });
 
     test('tepsi: bilgisayarın sınırı, yoksa en az kalan uygulama', () {
@@ -362,20 +386,22 @@ void main() {
     await settle(t);
     expect(find.text('cocuk ek süre istiyor'), findsOneWidget);
     expect(find.text('Ek süre iste'), findsNothing, reason: 'telefon istemez');
-    await t.tap(find.text('Yanıtla'));
+    await t.tap(find.text('Ver'));
     await settle(t);
-    await t.tap(find.text('30 dakika ver'));
+    expect(find.text('Özel süre'), findsNothing, reason: '1.1 öncesi motor');
+    await t.tap(find.bySemanticsLabel('30 dakika ver'));
     await settle(t);
     expect(s.balance.calls.last, 'answer:s-cocuk:1:9:30');
-    expect(find.text('Yanıtla'), findsNothing);
+    expect(find.text('Ver'), findsNothing);
+    expect(find.textContaining('cocuk: 30 dk verildi'), findsOneWidget);
+    await go(t, 'cocuk', 'Süre ve saatler');
     expect(
       find.textContaining('30 dk kaldı · bugün 30 dk ek süre'),
-      findsOneWidget,
+      findsWidgets,
     );
     s.balance.request('s-cocuk', 1, null);
     await settle(t);
-    await t.tap(find.text('Yanıtla'));
-    await settle(t);
+    await go(t, 'Herkes');
     await t.tap(find.text('Reddet'));
     await settle(t);
     expect(s.balance.calls.last, 'answer:s-cocuk:1:9:0');
@@ -426,10 +452,10 @@ void main() {
   testWidgets('kullanım saati eklenir, değişir, durdurulur, kalkar', (t) async {
     final s = await open(t);
     s.elevation.set(true);
+    await go(t, 'cocuk', 'Süre ve saatler');
     expect(find.text('Kullanım saati yok'), findsNothing, reason: '5.4 öncesi');
     s.balance.set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none));
     await settle(t);
-    expect(find.text('Şu an geçerli'), findsNothing, reason: 'sınır yok');
     Finder button(String row) => find.descendant(
       of: find.ancestor(of: find.text(row), matching: find.byType(ActionRow)),
       matching: find.byType(SoftButton),
@@ -458,7 +484,7 @@ void main() {
       s.balance.calls.last,
       'hours:s-cocuk:123456 09:00-21:00,7 09:00-21:00:lock',
     );
-    expect(find.textContaining('Kullanım saati bitişi 21:00'), findsOneWidget);
+    expect(find.textContaining('21:00'), findsWidgets);
 
     await t.tap(button('Kullanım saatleri'));
     await settle(t);
@@ -488,7 +514,12 @@ void main() {
       ),
     );
     await settle(t);
-    expect(find.text('Günlük sınır: 40 dk kaldı'), findsOneWidget);
+    await go(t, 'cocuk');
+    expect(
+      find.text('Şu an geçerli: Günlük sınır: 40 dk kaldı'),
+      findsOneWidget,
+    );
+    await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Değiştir'));
     await settle(t);
     await t.tap(find.text('Cmt'));
@@ -515,6 +546,7 @@ void main() {
         now: const BalanceNow(reason: BalanceReason.none),
       );
     await settle(t);
+    await go(t, 'cocuk', 'Uygulamalar');
     await t.tap(
       find.descendant(
         of: find.ancestor(
@@ -574,6 +606,7 @@ void main() {
 
     testWidgets('hafta içi ve hafta sonu ayrı süre alır', (t) async {
       final s = await open(t, balance: FakeBalance()..freeDays = const []);
+      await go(t, 'cocuk', 'Süre ve saatler');
       await t.tap(find.text('Sınır koy').first);
       await settle(t);
       expect(find.text('Sınırın uygulanmadığı günler'), findsNothing);
@@ -605,6 +638,7 @@ void main() {
 
     testWidgets('hiçbir güne süre verilmezse kaydedilmez', (t) async {
       final s = await open(t, balance: FakeBalance()..freeDays = const []);
+      await go(t, 'cocuk', 'Süre ve saatler');
       await t.tap(find.text('Sınır koy').first);
       await settle(t);
       await t.tap(find.text('Hafta içi ve hafta sonu'));
@@ -622,6 +656,7 @@ void main() {
         ..freeDays = const []
         ..set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none));
       final s = await open(t, balance: b);
+      await go(t, 'cocuk', 'Süre ve saatler');
       await t.tap(
         find
             .descendant(
@@ -651,6 +686,9 @@ void main() {
         ..freeDays = [BalanceHoliday(day, day)]
         ..set('s-cocuk', rules: [rule()]);
       final s = await open(t, balance: b);
+      await go(t, 'Genel ayarlar');
+      await t.tap(find.text('Tatiller'));
+      await settle(t);
       await t.ensureVisible(find.text('Tatil ekle'));
       await settle(t);
       await t.tap(
@@ -692,6 +730,7 @@ void main() {
       final b = balance();
       await open(t, balance: b);
       expect(find.text('Parmak iziyle onayla'), findsNothing);
+      await go(t, 'cocuk');
       await t.tap(find.text('Ara ver').last);
       await settle(t);
       await t.enterText(find.byKey(const Key('secretProof')), 'yanlis');
@@ -708,7 +747,7 @@ void main() {
         b.calls.last,
         'quick:pause:s-cocuk:0:null:null:${FakeElevation.password}',
       );
-      expect(find.text('Ara verildi'), findsOne);
+      expect(find.text('Ara verildi'), findsWidgets);
       await t.tap(find.text('Devam et'));
       await settle(t);
       expect(find.byKey(const Key('secretProof')), findsOne);
@@ -718,12 +757,14 @@ void main() {
       final b = balance();
       final f = FakeApprover();
       await open(t, balance: b, approver: f);
+      await go(t, 'Genel ayarlar');
       await t.tap(find.widgetWithText(SwitchRow, 'Parmak iziyle onayla'));
       await settle(t);
       expect(b.calls, ['quickKey:QUJD']);
+      await go(t, 'cocuk');
       await t.tap(find.text('Süre ver').last);
       await settle(t);
-      await t.tap(find.text('30 dakika ver'));
+      await t.tap(find.bySemanticsLabel('30 dakika ver'));
       await settle(t);
       expect(f.signed.single, endsWith('\nn1\ngive\ns-cocuk\n0\n30'));
       expect(b.calls.last, 'quick:give:s-cocuk:30:imza:null:null');
@@ -735,6 +776,7 @@ void main() {
       expect(find.byKey(const Key('secretProof')), findsOne);
       await t.tap(find.text('İptal'));
       await settle(t);
+      await go(t, 'Genel ayarlar');
       await t.tap(find.widgetWithText(SwitchRow, 'Parmak iziyle onayla'));
       await settle(t);
       expect(b.calls.last, 'quickKey:');
@@ -750,9 +792,7 @@ void main() {
         apps: [const BalanceApp(id: 'o', name: 'Oyun')],
       );
     await open(t, balance: b);
-    expect(find.text('Bütün uygulamalar açık'), findsOne);
-    await t.tap(find.text('İzinli ve engelli uygulamalar'));
-    await settle(t);
+    await go(t, 'cocuk', 'Uygulamalar');
     await t.tap(find.text('Engelle'));
     await settle(t);
     expect(b.calls.last, 'gateApp:s-cocuk:o:block');
@@ -761,12 +801,9 @@ void main() {
     expect(b.calls.last, 'gate:s-cocuk:allow');
     expect(find.text('Uygulamaya izin ver'), findsOne);
     await t.tap(find.widgetWithText(ActionRow, 'Ad o'));
-    await t.tap(find.text('Kaldır'));
+    await t.tap(find.text('Kaldır').last);
     await settle(t);
     expect(b.calls.last, 'gateApp:s-cocuk:o:null');
-    await t.tap(find.byType(BackButton));
-    await settle(t);
-    expect(find.text('Yalnız izinliler açık (0)'), findsOne);
   });
 
   testWidgets('yeni uygulama isteği yanıtlanır (5.6.9)', (t) async {
@@ -785,10 +822,7 @@ void main() {
         ),
       );
     await open(t, balance: b);
-    expect(find.text('Yeni uygulama izin ister'), findsOne);
     expect(find.text('cocuk, Oyun için izin istiyor'), findsOne);
-    await t.tap(find.text('Yanıtla'));
-    await settle(t);
     await t.tap(find.text('İzin ver'));
     await settle(t);
     expect(b.calls.last, 'appAnswer:s-cocuk:9:true');
@@ -819,6 +853,7 @@ void main() {
         ],
       );
     await open(t, balance: b);
+    await go(t, 'cocuk', 'Uygulamalar');
     expect(find.textContaining('Ortak süre'), findsOne);
     expect(find.text('25 dk'), findsOne);
     await t.ensureVisible(find.text('Kategoriye sınır koy'));
@@ -836,7 +871,7 @@ void main() {
     await settle(t);
     expect(b.calls.last, startsWith('save:s-cocuk:cat:video:60'));
 
-    await t.scrollUntilVisible(find.text('Uygulama kategorileri'), 200);
+    await go(t, 'Genel ayarlar');
     await t.tap(find.text('Uygulama kategorileri'));
     await settle(t);
     await t.tap(find.text('Yarış'));
@@ -868,6 +903,7 @@ void main() {
       await settle(t);
     }
 
+    await go(t, 'cocuk', 'Süre ve saatler');
     await tap('Sınır koy');
     expect(find.textContaining('kategorisi Ders'), findsOne);
     expect(find.text('Ödev saatini kaldır'), findsNothing);
@@ -910,8 +946,9 @@ void main() {
         apps: [const BalanceApp(id: 'o', name: 'Oyun')],
       );
     await open(t, balance: b);
-    await t.ensureVisible(find.text('Haftalık özet').first);
-    await t.tap(find.text('Haftalık özet').first);
+    await go(t, 'cocuk');
+    await t.ensureVisible(find.text('Haftalık ayrıntılar'));
+    await t.tap(find.text('Haftalık ayrıntılar'));
     await settle(t);
     expect(b.calls.last, 'week:s-cocuk:0');
     expect(find.text('7 sa'), findsOne);
@@ -939,6 +976,7 @@ void main() {
       await settle(t);
     }
 
+    await go(t, 'cocuk', 'Süre ve saatler');
     await tap('Ayarla');
     expect(find.text('Zorunlu mola'), findsNothing);
     await t.tap(find.text('Göz dinlendirme hatırlatması'));
@@ -976,8 +1014,7 @@ void main() {
       await settle(t);
     }
 
-    final nav = find.widgetWithText(NavRow, 'Görevler');
-    await tap(nav);
+    await go(t, 'cocuk', 'Görevler');
     expect(
       find.text('Önce günlük süre koyun; kazanılan süre ona eklenir'),
       findsWidgets,
@@ -1004,10 +1041,8 @@ void main() {
     );
     await settle(t);
     expect(find.text('Henüz yapılmadı'), findsOne);
-    t.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await settle(t);
+    await go(t, 'Herkes');
     expect(find.text('cocuk görevini bitirdi: Kitap oku'), findsOne);
-    await tap(find.text('Yanıtla'));
     await tap(find.text('Onayla, 20 dk ver'));
     expect(b.calls.last, 'taskAnswer:s-cocuk:5:true');
   });
@@ -1015,6 +1050,7 @@ void main() {
   testWidgets('koruma rehberi açık kapıları yazar (5.6.6)', (t) async {
     final b = FakeBalance()..set('s-cocuk', rules: [rule()]);
     await open(t, balance: b);
+    await go(t, 'Genel ayarlar');
     expect(find.text('Koruma'), findsNothing, reason: 'eski bilgisayar');
     b
       ..doors = const [
@@ -1045,7 +1081,7 @@ void main() {
         ..set('s-cocuk', profile: '')
         ..set('s-yonetici', profile: '');
       await settle(t);
-      await t.tap(find.text('Ekle'));
+      await t.tap(find.text('Çocuk ekle'));
       await settle(t);
       await t.enterText(find.byType(TextField), 'Ayşe');
       await t.pump();
@@ -1054,7 +1090,8 @@ void main() {
       await t.tap(find.text('Kaydet'));
       await settle(t);
       expect(b.calls, ['kid:null:Ayşe:5-7']);
-      expect(find.text('5-7 yaş'), findsOneWidget);
+      await go(t, 'Ayşe', 'Profil');
+      expect(find.text('Ayşe, 5-7 yaş'), findsOneWidget);
       await t.tap(find.text('Göster'));
       await settle(t);
       expect(find.textContaining('Hafta sonu günde 1 sa 30 dk'), findsOne);
@@ -1065,6 +1102,7 @@ void main() {
         'save:child:2:60:dim:60,60,60,60,60,90,90',
         'hours:child:2:12347 08:00-19:30,56 08:00-20:00:dim',
       ]);
+      await go(t, 'cocuk', 'Profil');
       final row = find.widgetWithText(ActionRow, 'Hesabı kullanan çocuk');
       await t.tap(find.descendant(of: row.first, matching: find.text('Seç')));
       await settle(t);
@@ -1072,6 +1110,7 @@ void main() {
       await settle(t);
       expect(b.calls.last, 'profile:s-cocuk:child:2');
       expect(find.textContaining('Ayşe. Süre onun profiline'), findsOne);
+      await go(t, 'Ayşe', 'Profil');
       await t.tap(find.text('Sil'));
       await settle(t);
       await t.tap(find.text('Sil').last);
@@ -1089,6 +1128,7 @@ void main() {
       final s = await open(t, balance: b);
       s.elevation.set(true);
       await settle(t);
+      await go(t, 'Ayşe', 'Süre ve saatler');
       final row = find.widgetWithText(ActionRow, 'Kullanım saati yok');
       await t.tap(
         find.descendant(of: row.last, matching: find.text('Sınır koy')),
@@ -1113,6 +1153,7 @@ void main() {
       );
       b.calls.clear();
       await open(t, balance: b);
+      await go(t, 'cocuk');
       await t.tap(find.widgetWithText(SwitchRow, 'Şimdi çocuk kullanıyor'));
       await settle(t);
       expect(b.calls, isEmpty);
@@ -1166,6 +1207,7 @@ void main() {
       t,
     ) async {
       final s = await open(t, balance: only());
+      await go(t, 'ismail', 'Süre ve saatler');
       await t.tap(find.text('Sınır koy').first);
       await settle(t);
       expect(find.textContaining('tek yönetici hesabı'), findsOneWidget);
@@ -1221,6 +1263,7 @@ void main() {
         ),
       );
       await settle(t);
+      await go(t, 'yonetici', 'Profil');
       await t.tap(find.text('Ortak hesap').last);
       await settle(t);
       await t.enterText(
@@ -1239,11 +1282,16 @@ void main() {
         t,
         balance: only()..set('s-ben', shared: true, child: BalanceChild.always),
       );
+      await go(t, 'ismail');
       expect(find.text('Şimdi çocuk kullanıyor'), findsNothing);
       s.elevation.active = true;
+      await t.tap(find.text('Profil'));
+      await settle(t);
       await t.tap(find.text('Benim sürem sayılmasın'));
       await settle(t);
       expect(s.balance.calls.last, 'childOnly:s-ben:true');
+      await t.tap(find.text('Özet').last);
+      await settle(t);
       expect(find.textContaining('Süre işlemiyor'), findsOneWidget);
       s.elevation.active = false;
       await t.tap(find.text('Şimdi çocuk kullanıyor'));
@@ -1263,6 +1311,7 @@ void main() {
       await open(t, balance: only(parent: null));
       expect(find.text('Ortak hesap'), findsNothing);
       expect(find.text('Ebeveyn parolası'), findsNothing);
+      await go(t, 'ismail', 'Uygulamalar');
       await t.tap(find.text('Oyun'));
       await settle(t);
       expect(
@@ -1283,6 +1332,9 @@ void main() {
       final s = await open(t, balance: only());
       Future<void> type(String key, String v) =>
           t.enterText(find.byKey(Key(key)), v);
+      await go(t, 'Genel ayarlar');
+      await t.tap(find.text('Ebeveyn parolası'));
+      await settle(t);
       await t.tap(find.text('Koy'));
       await settle(t);
       await type('secretProof', FakeElevation.password);
@@ -1359,6 +1411,7 @@ void main() {
         ),
       );
       await settle(t);
+      await go(t, 'ismail', 'Süre ve saatler');
       await t.tap(find.text('Bugün uygulama'));
       await settle(t);
       expect(find.byKey(const Key('elevationAccount')), findsNothing);
@@ -1374,6 +1427,198 @@ void main() {
         'begin:1234',
       ]);
       expect(fake.calls.last, 'skip:s-ben:1:true');
+    });
+  });
+
+  group('önce cihaz, sonra kişi (6.5.2)', () {
+    final b2 = agent('pc-2', name: 'Salon PC', host: '10.0.0.2');
+    void narrow(WidgetTester t) {
+      t.view.physicalSize = const Size(390, 2400);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+    }
+
+    FakeBalance family() => FakeBalance()
+      ..key = false
+      ..giveMax = 1440
+      ..set('s-cocuk', rules: [rule()], apps: const [], tasks: const []);
+
+    Future<void> openTwo(
+      WidgetTester t, {
+      required FakeBalance balance,
+      Object? error,
+    }) async {
+      final s = FakeAgentSession(
+        capabilities: caps(
+          extra: {Cap.balanceLimit, Cap.adminElevation, Cap.balanceDim},
+        ),
+      )..balance = balance;
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a, section: DeviceSection.balance),
+          store: FakeStore([a, b2]),
+          gateway: FakeGateway(
+            sessions: [
+              s,
+              // Kapanan oturum yeniden kullanılmaz.
+              FakeAgentSession(capabilities: caps(extra: {Cap.balanceLimit})),
+            ],
+            openError: error,
+          ),
+        ),
+      );
+      await settle(t);
+    }
+
+    testWidgets('telefonda kişi ve başlıkları ayrı sayfadır', (t) async {
+      narrow(t);
+      await openTwo(t, balance: family());
+      expect(t.takeException(), isNull);
+      expect(find.text('Yönettiğin cihaz'), findsOne);
+      expect(find.text('Herkes'), findsOne);
+      expect(find.text('Bugün, herkes'), findsOne);
+      expect(find.text('1 sa 25 dk'), findsOne, reason: 'iki hesabın toplamı');
+      await t.tap(find.text('cocuk'));
+      await settle(t);
+      expect(find.text('Bugün kalan süre'), findsOne);
+      await t.tap(find.text('Süre ve saatler'));
+      await settle(t);
+      expect(find.text('Günlük sınır: 2 sa'), findsOne);
+      // Çubuktan kişi değişince aynı başlık onun için açılır.
+      await t.tap(find.text('Kişi'));
+      await settle(t);
+      await t.tap(find.text('yonetici').last);
+      await settle(t);
+      expect(find.text('Süre ve saatler'), findsOne);
+      expect(find.text('Günlük sınır yok'), findsOne);
+      await t.tap(find.text('Kişi'));
+      await settle(t);
+      await t.tap(find.text('Herkes').last);
+      await settle(t);
+      expect(find.byType(BackButton), findsNothing);
+      expect(find.text('Bugün, herkes'), findsOne);
+    });
+
+    testWidgets('bu kişide olmayan başlıktan özete dönülür', (t) async {
+      narrow(t);
+      await openTwo(t, balance: family());
+      await t.tap(find.text('cocuk'));
+      await settle(t);
+      await t.tap(find.text('Görevler'));
+      await settle(t);
+      await t.tap(find.text('Kişi'));
+      await settle(t);
+      await t.tap(find.text('yonetici').last);
+      await settle(t);
+      expect(find.text('yonetici'), findsNWidgets(2), reason: 'başlık, çubuk');
+      expect(find.text('Görevler'), findsNothing);
+    });
+
+    testWidgets('2 saat ve özel süre; gün en çok bir', (t) async {
+      narrow(t);
+      final b = family();
+      await openTwo(t, balance: b);
+      Future<void> give() async {
+        await t.tap(find.text('Süre ver'));
+        await settle(t);
+      }
+
+      Future<void> prove() async {
+        await t.enterText(
+          find.byKey(const Key('secretProof')),
+          FakeElevation.password,
+        );
+        await t.tap(find.text('Onayla'));
+        await settle(t);
+      }
+
+      await t.tap(find.text('cocuk'));
+      await settle(t);
+      await give();
+      await t.tap(find.bySemanticsLabel('120 dakika ver'));
+      await settle(t);
+      await prove();
+      expect(b.calls.last, startsWith('quick:give:s-cocuk:120:'));
+      expect(find.textContaining('cocuk: 2 sa verildi'), findsOne);
+      await give();
+      await t.tap(find.text('Özel süre'));
+      await settle(t);
+      await t.tap(find.byTooltip('Saat: artır'));
+      await t.tap(find.byTooltip('Dakika: artır'));
+      await settle(t);
+      await t.tap(find.text('2 sa 5 dk ver'));
+      await settle(t);
+      await prove();
+      expect(b.calls.last, startsWith('quick:give:s-cocuk:125:'));
+      await give();
+      await t.tap(find.text('Özel süre'));
+      await settle(t);
+      await t.tap(find.byTooltip('Gün: artır'));
+      await settle(t);
+      // Bir günün üstü yok: saat eklenmez.
+      await t.tap(find.byTooltip('Saat: artır'));
+      await t.tap(find.byTooltip('Gün: artır'));
+      await settle(t);
+      expect(find.text('1 gün ver'), findsOne);
+      await t.tap(find.byTooltip('Gün: azalt'));
+      await settle(t);
+      expect(find.text('Önce süre seçin'), findsOne);
+    });
+
+    testWidgets('kişi sayfasından başka cihaza geçilir', (t) async {
+      narrow(t);
+      await openTwo(t, balance: family());
+      final nav = ProviderScope.containerOf(
+        t.element(find.byType(DeviceHarness)),
+      );
+      await t.tap(find.text('cocuk'));
+      await settle(t);
+      await t.tap(find.text('Yönettiğin cihaz'));
+      await settle(t);
+      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+      // Telefonda süre sınırı yok: nedeni yazar, seçilemez.
+      await t.tap(find.text('Bu telefon'));
+      await settle(t);
+      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+      await t.tap(find.text(b2.displayName).last);
+      await settle(t);
+      expect(find.byType(BackButton), findsNothing);
+      final now = nav.read(navProvider);
+      expect((now.deviceId, now.section), ('pc-2', DeviceSection.balance));
+    });
+
+    testWidgets('bağlanamayınca da başka cihaz seçilir', (t) async {
+      narrow(t);
+      await openTwo(
+        t,
+        balance: family(),
+        error: const RcConnectionClosedException(),
+      );
+      expect(find.text('Yeniden bağlan'), findsOne);
+      await t.tap(find.text('Yönettiğin cihaz'));
+      await settle(t);
+      expect(find.text(b2.displayName), findsWidgets);
+    });
+
+    testWidgets('grafik iki kişinin haftasını toplar', (t) async {
+      tall(t);
+      final b = family()
+        ..weeks = [
+          BalanceWeek(
+            days: [
+              for (var i = 0; i < 7; i++)
+                BalanceDay(
+                  day: DateTime(2026, 1, i + 1),
+                  used: const Duration(hours: 1),
+                ),
+            ],
+          ),
+        ];
+      await openTwo(t, balance: b);
+      expect(b.calls.toSet(), {'week:s-cocuk:0', 'week:s-yonetici:0'});
+      expect(find.text('2'), findsNWidgets(6));
+      // Bugün, haftanın kaydından değil hesabın kendisinden: 1 sa 25 dk.
+      expect(find.text('1,4'), findsOne);
     });
   });
 
@@ -1404,6 +1649,7 @@ void main() {
       await t.tap(find.text('Dijital denge'));
       await settle(t);
       await settle(t);
+      await go(t, 'cocuk', 'Süre ve saatler');
       await t.tap(find.byType(Switch).last);
       await settle(t);
       expect(gw.balance.calls.last, 'skip:s-cocuk:1:true');
@@ -1416,18 +1662,15 @@ void main() {
       gw.balance.set('s-cocuk', rules: [rule()]);
       tall(t);
       await t.pumpWidget(
-        app(
-          const Scaffold(
-            body: SingleChildScrollView(child: BalanceView(deviceId: null)),
-          ),
-          admin: gw,
-        ),
+        app(const Scaffold(body: BalanceView(deviceId: null)), admin: gw),
       );
       await settle(t);
+      await go(t, 'cocuk', 'Süre ve saatler');
       await t.tap(find.text('İste'));
       await settle(t);
       expect(gw.balance.calls, ['ask:1']);
       expect(find.text('İste'), findsNothing);
+      await go(t, 'Herkes');
       expect(find.text('cocuk ek süre istiyor'), findsOneWidget);
     });
 
@@ -1454,17 +1697,14 @@ void main() {
           ],
         );
       await t.pumpWidget(
-        app(
-          const Scaffold(
-            body: SingleChildScrollView(child: BalanceView(deviceId: null)),
-          ),
-          admin: gw,
-        ),
+        app(const Scaffold(body: BalanceView(deviceId: null)), admin: gw),
       );
       await settle(t);
       // Başkasının kullanımı görünmez.
+      expect(find.text('yonetici'), findsNothing);
+      await go(t, 'Genel ayarlar');
       expect(find.text('Öteki hesaplar'), findsOne);
-      expect(find.text('Bugün kullanılan'), findsOne);
+      await go(t, 'Herkes');
       await t.tap(find.text('Sürem ve kurallarım'));
       await settle(t);
       expect(find.text('Bugünkü süre doldu'), findsOne);
@@ -1620,6 +1860,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Kur').last);
     await settle(t);
+    await go(t, 'Genel ayarlar');
     expect(
       find.text('Dijital dengeyi bu bilgisayardan kaldır'),
       findsOneWidget,

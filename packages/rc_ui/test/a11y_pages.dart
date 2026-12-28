@@ -45,9 +45,39 @@ FakeMessages _sampleChat() {
 
 /// Sınırı olan, saati geri alınmış hesap ile sınırsız yönetici.
 FakeBalance _sampleBalance() => FakeBalance()
+  ..key = false
+  ..giveMax = 1440
+  ..parent = const BalanceParent(set: true)
+  ..freeDays = const []
+  ..categorized = []
+  ..doors = const [BalanceDoor('uac')]
+  ..weeks = [
+    BalanceWeek(
+      days: [
+        for (final (i, m) in const [70, 95, 40, 120, 85, 150, 80].indexed)
+          BalanceDay(
+            day: DateTime(2025, 12, 30 + i),
+            used: Duration(minutes: m),
+          ),
+      ],
+    ),
+  ]
   ..set(
     's-cocuk',
     behind: true,
+    gate: const BalanceGate(requests: []),
+    homework: const BalanceHomework(),
+    breaks: const BalanceBreaks(),
+    profile: '',
+    tasks: const [
+      BalanceTask(
+        id: 5,
+        name: 'Kitap oku',
+        minutes: 20,
+        daily: true,
+        state: BalanceTaskState.waiting,
+      ),
+    ],
     rules: const [
       BalanceRule(
         id: 1,

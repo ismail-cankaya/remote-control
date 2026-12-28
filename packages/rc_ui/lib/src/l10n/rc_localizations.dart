@@ -7475,6 +7475,54 @@ abstract class RcLocalizations {
   /// **'Yönetici hesabının adı'**
   String get elevationAccountLabel;
 
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönettiğin cihaz'**
+  String get managedDevice;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi'**
+  String get managedPerson;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an kullandığın cihaz'**
+  String get managedHere;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikler hemen uygulanır'**
+  String get managedNow;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi cihazı yöneteceksin?'**
+  String get managedChoose;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yaptığın değişiklikler yalnız seçtiğin cihaza gider.'**
+  String get managedChooseHint;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefon'**
+  String get managedThisPhone;
+
+  /// Dijital denge cihaz çubuğu (6.5.2)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dijital denge bilgisayarlarda çalışır; telefonda süre sınırı yoktur'**
+  String get managedPhoneNo;
+
   /// Dijital denge (5.0)
   ///
   /// In tr, this message translates to:

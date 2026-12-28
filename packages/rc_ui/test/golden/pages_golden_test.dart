@@ -56,6 +56,40 @@ void main() {
         await shot('processes');
         nav.openSection(DeviceSection.balance);
         await shot('balance');
+        // Kişi, başlıkları ve süre verme (6.5.2).
+        await t.ensureVisible(find.text('cocuk').first);
+        await t.tap(find.text('cocuk').first);
+        await shot('balance_person');
+        await t.tap(find.text('Süre ver'));
+        await settle(t);
+        await t.tap(find.text('Özel süre'));
+        await shot('balance_give');
+        t.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await settle(t);
+        for (final (tab, name) in const [
+          ('Süre ve saatler', 'balance_time'),
+          ('Uygulamalar', 'balance_apps'),
+          ('Görevler', 'balance_tasks'),
+          ('Profil', 'balance_profile'),
+        ]) {
+          await t.ensureVisible(find.text(tab).last);
+          await t.tap(find.text(tab).last);
+          await shot(name);
+          if (phone) {
+            t.state<NavigatorState>(find.byType(Navigator).first).pop();
+            await settle(t);
+          }
+        }
+        if (phone) {
+          t.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await settle(t);
+        } else {
+          await t.tap(find.text('Genel ayarlar'));
+          await shot('balance_general');
+        }
+        await t.tap(find.text('Yönettiğin cihaz'));
+        await shot('balance_device');
+        t.state<NavigatorState>(find.byType(Navigator).first).pop();
         if (!phone) {
           nav.openDevice('tel', section: DeviceSection.notifications);
           await shot('notifications');

@@ -13,6 +13,7 @@ import '../screens/this_device/admin_gateway.dart';
 import '../widgets/admin_mode.dart';
 import 'elevation.dart';
 import 'panel_providers.dart';
+import 'providers.dart';
 import 'quick_approver.dart';
 
 /// Bir bilgisayarın ([deviceId]) ya da bu bilgisayarın (null) süre sayacı; değeri null:
@@ -40,6 +41,17 @@ class RcBalanceHost extends BalanceHost {
 
   @override
   bool get local => deviceId == null;
+
+  @override
+  String name(BuildContext context) => switch (deviceId) {
+    final id? =>
+      ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(pairedAgentProvider(id))?.displayName ??
+          '',
+    null => RcLocalizations.of(context).thisDeviceTitle,
+  };
 
   @override
   Future<BalanceApi?> api(Ref ref) async {

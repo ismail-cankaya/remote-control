@@ -4309,6 +4309,32 @@ class RcLocalizationsEn extends RcLocalizations {
   String get elevationAccountLabel => 'Administrator account name';
 
   @override
+  String get managedDevice => 'Device you manage';
+
+  @override
+  String get managedPerson => 'Person';
+
+  @override
+  String get managedHere => 'The device you are using now';
+
+  @override
+  String get managedNow => 'Changes apply right away';
+
+  @override
+  String get managedChoose => 'Which device do you want to manage?';
+
+  @override
+  String get managedChooseHint =>
+      'Your changes go only to the device you pick.';
+
+  @override
+  String get managedThisPhone => 'This phone';
+
+  @override
+  String get managedPhoneNo =>
+      'Digital balance runs on computers; there is no time limit on the phone';
+
+  @override
   String get sectionBalance => 'Digital balance';
 
   @override

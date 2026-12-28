@@ -11,6 +11,8 @@ import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
 import '../state/providers.dart';
 import '../widgets/admin_mode.dart';
+import '../widgets/managed_device_bar.dart';
+import '../widgets/page_frame.dart';
 import '../widgets/rc_box.dart';
 import '../widgets/settings_group.dart';
 import 'settings/pc_alert_settings.dart';
@@ -25,57 +27,46 @@ class LocalBalancePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(RcLocalizations.of(context).sectionBalance)),
-    body: AdminModeActivity(
+    body: const AdminModeActivity(
       deviceId: null,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: const [
-          Align(
-            alignment: AlignmentDirectional.topStart,
-            child: SizedBox(width: 760, child: BalanceView(deviceId: null)),
-          ),
-        ],
-      ),
+      child: BalanceView(deviceId: null),
     ),
   );
 }
 
-/// Dijital denge (ADR-0099). Ekranlar `digital_balance_ui`'dedir; burada yalnız bağlantı, onay ve
-/// bildirim vardır. [deviceId] null: bu bilgisayar.
+/// Dijital denge (ADR-0099). Ekranlar `digital_balance_ui`'dedir; burada yalnız bağlantı, onay,
+/// bildirim ve cihaz seçimi vardır. Kendi kayar; sınırlı yükseklik ister. [deviceId] null: bu
+/// bilgisayar.
 class BalanceView extends ConsumerWidget {
   const BalanceView({super.key, required this.deviceId});
   final String? deviceId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final view = ui.BalanceView(
-      host: RcBalanceHost(deviceId),
-      installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
-    );
-    final engine = deviceId == null
-        ? null
-        : ref.watch(balanceProvider(deviceId)).value?.engine;
-    if (engine?.state != 'absent') return view;
+  Widget build(BuildContext context, WidgetRef ref) => ui.BalanceView(
+    host: RcBalanceHost(deviceId),
+    installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
+    padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
+    bar: (_, person) => ManagedDeviceBar(deviceId: deviceId, person: person),
+    absent: deviceId == null ? null : _absent,
+  );
+
+  static Widget _absent(BuildContext context, ui.BalanceEngine engine) {
     final l10n = RcLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        RcBox(
-          icon: Icons.hourglass_bottom_outlined,
-          title: l10n.balanceAbsent,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              [
-                if (engine!.limits) l10n.balanceAbsentLimits,
-                l10n.balanceAbsentHow,
-              ].join('\n\n'),
-            ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: RcBox(
+        icon: Icons.hourglass_bottom_outlined,
+        title: l10n.balanceAbsent,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(
+            [
+              if (engine.limits) l10n.balanceAbsentLimits,
+              l10n.balanceAbsentHow,
+            ].join('\n\n'),
           ),
         ),
-        const SizedBox(height: 16),
-        view,
-      ],
+      ),
     );
   }
 }

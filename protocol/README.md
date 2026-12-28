@@ -805,7 +805,7 @@ Ajanın kendisinin yanıtladıkları ve değiştirdikleri:
 | `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
 | `balance.quickNonce` | `{}` → `{nonce}` — `balance.quick` imzasına girecek sayı; 2 dakika geçerli, bir kez kullanılır (5.6.7) |
 | `balance.quickKey` | `{key}` — kumandanın onay anahtarı: P-256 açık anahtarı, SPKI, base64; `""` kaldırır (5.6.7). Yönetici Modu ister |
-| `balance.quick` | `{op: "pause"\|"resume"\|"give", sid, rule?, minutes?, signature?, account?, password?}` — hızlı işlem (5.6.7). `minutes` 15, 30 ya da 60, yalnız `give`; `rule` yoksa bilgisayarın süresi. Açık Yönetici Modu yetmez: kanıt ya `password` (ebeveyn parolası, konmamışsa `account` hesabının Windows parolası) ya da `signature` |
+| `balance.quick` | `{op: "pause"\|"resume"\|"give", sid, rule?, minutes?, signature?, account?, password?}` — hızlı işlem (5.6.7). `minutes` yalnız `give`: 15, 30 ya da 60; `balance.get` yanıtında `giveMax` varsa (motor 1.1) 1 – `giveMax`; `rule` yoksa bilgisayarın süresi. Açık Yönetici Modu yetmez: kanıt ya `password` (ebeveyn parolası, konmamışsa `account` hesabının Windows parolası) ya da `signature` |
 
 Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak kanalda `quick`.
 
