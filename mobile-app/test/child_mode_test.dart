@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_mobile/agent_channel_gateway.dart';
-import 'package:rc_mobile/child_mode_page.dart';
+import 'package:rc_mobile/child_mode.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 class _Agent implements AgentControl {
@@ -66,7 +66,9 @@ void main() {
       ProviderScope(
         overrides: [
           agentControlProvider.overrideWithValue(_Agent()),
-          childModeControlProvider.overrideWithValue(c),
+          childModePhoneProvider.overrideWithValue(
+            RcChildModePhone(_Agent(), control: c),
+          ),
         ],
         child: const RcApp(home: ChildModePage()),
       ),

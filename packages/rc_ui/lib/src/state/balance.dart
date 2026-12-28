@@ -1,34 +1,48 @@
-import 'dart:async';
-
+import 'package:digital_balance_ui/digital_balance_ui.dart' as ui;
+import 'package:digital_balance_ui/digital_balance_ui.dart'
+    hide balanceProvider;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
-import '../screens/balance/balance_text.dart';
+import '../screen/elevation_dialog.dart';
+import '../screens/balance_page.dart' show BalanceAskOffer;
+import '../screens/error_text.dart';
 import '../screens/this_device/admin_gateway.dart';
+import '../widgets/admin_mode.dart';
 import 'elevation.dart';
 import 'panel_providers.dart';
+import 'quick_approver.dart';
 
-/// Bilgisayarın yapabildiği eylemler; 5.2 öncesi yalnız uyarır ve kilitler.
-List<BalanceAction> balanceActions(WidgetRef ref, String? deviceId) =>
-    deviceId == null ||
-        ref.read(capabilitiesProvider(deviceId)).value?.of(Cap.balanceDim) ==
-            CapabilityState.available
-    ? BalanceAction.values
-    : const [BalanceAction.warn, BalanceAction.lock];
+/// Bir bilgisayarın ([deviceId]) ya da bu bilgisayarın (null) süre sayacı; değeri null:
+/// desteklenmiyor.
+AsyncNotifierProvider<BalanceNotifier, BalanceList?> balanceProvider(
+  String? deviceId,
+) => ui.balanceProvider(RcBalanceHost(deviceId));
 
-/// Ortak hesapta kilit ve uyku yoktur: ekranı ebeveynin parolası açar.
-const balanceSharedActions = [BalanceAction.warn, BalanceAction.dim];
+/// Dijital denge motorunu bu bilgisayara kuran taraf; masaüstü uygulaması override eder.
+final balanceInstallerProvider = Provider<BalanceInstaller?>((_) => null);
 
-/// Bir bilgisayarın ([deviceId]) ya da bu bilgisayarın (null) süre sayacı; null: desteklenmiyor.
-class BalanceNotifier extends AsyncNotifier<BalanceList?> {
-  BalanceNotifier(this.deviceId);
+/// Dijital denge ekranlarının uygulamadan istedikleri (ADR-0099): bağlantı, Yönetici Modu, hata
+/// metinleri ve telefonun onayı.
+class RcBalanceHost extends BalanceHost {
+  const RcBalanceHost(this.deviceId);
+
+  /// null: bu bilgisayar.
   final String? deviceId;
 
-  /// Kullanılan süre bu sıklıkta tazelenir; değişiklikler olayla hemen gelir.
-  static const refreshEvery = Duration(seconds: 30);
+  @override
+  bool operator ==(Object other) =>
+      other is RcBalanceHost && other.deviceId == deviceId;
+  @override
+  int get hashCode => Object.hash(RcBalanceHost, deviceId);
 
-  Future<BalanceApi?> _api() async {
+  @override
+  bool get local => deviceId == null;
+
+  @override
+  Future<BalanceApi?> api(Ref ref) async {
     if (deviceId case final id?) {
       final ok = ref.watch(
         capabilitiesProvider(id).select(
@@ -42,128 +56,129 @@ class BalanceNotifier extends AsyncNotifier<BalanceList?> {
     return gw is BalanceGateway ? (gw as BalanceGateway).balance : null;
   }
 
-  BalanceApi? _source;
-  int _changes = 0;
+  @override
+  void listenAdmin(Ref ref, void Function() changed) {
+    if (!local) return;
+    ref.listen(
+      elevationProvider(null).select((s) => s?.active),
+      (_, _) => changed(),
+    );
+  }
 
   @override
-  Future<BalanceList?> build() async {
-    _source = null;
-    final api = await _api();
-    if (api == null || !ref.mounted) return null;
-    _source = api;
-    final sub = api.changes.listen(
-      (_) => unawaited(_refresh(api)),
-      onError: (Object _) {},
-    );
-    if (deviceId == null) {
-      // Yönetici Modu açılınca öteki hesapların kullanımı da gelir, kapanınca kalkar.
-      ref.listen(
-        elevationProvider(null).select((s) => s?.active),
-        (_, _) => unawaited(_refresh(api)),
+  bool canDim(WidgetRef ref) => switch (deviceId) {
+    final id? =>
+      ref.read(capabilitiesProvider(id)).value?.of(Cap.balanceDim) ==
+          CapabilityState.available,
+    null => true,
+  };
+
+  @override
+  Future<T> admin<T>(BuildContext context, Future<T> Function() op) =>
+      withAdminMode(context, deviceId, op);
+
+  @override
+  Future<bool> openAdmin(BuildContext context) async {
+    final api = elevationApiOf(context, deviceId);
+    return api != null && await openElevation(context, api);
+  }
+
+  @override
+  Future<void> beginAdmin(
+    BuildContext context, {
+    required String password,
+    String? account,
+  }) async {
+    final api = elevationApiOf(context, deviceId);
+    if (api == null) return;
+    final st = await api.status();
+    if (!st.active && (account != null || st.parentPassword)) {
+      await api.begin(password: password, account: account);
+    }
+  }
+
+  @override
+  Widget activity({required Widget child}) =>
+      AdminModeActivity(deviceId: deviceId, child: child);
+
+  /// Paketin kendi hataları bağlantının hatalarıyla aynı metni alır.
+  static Object _error(Object e) => switch (e) {
+    BalanceClosedError() => const RcConnectionClosedException(),
+    BalanceFormatError(:final what) => RcProtocolMismatchException(what),
+    _ => e,
+  };
+
+  @override
+  String errorText(String language, Object error) => describeActionError(
+    lookupRcLocalizations(Locale(language)),
+    _error(error),
+  );
+
+  @override
+  String proofErrorText(String language, Object error) =>
+      describeElevationError(
+        lookupRcLocalizations(Locale(language)),
+        _error(error),
       );
-    }
-    final timer = Timer.periodic(refreshEvery, (_) => unawaited(_refresh(api)));
-    ref.onDispose(() {
-      sub.cancel();
-      timer.cancel();
-    });
-    try {
-      return await api.get();
-    } on RcRemoteException catch (e) {
-      // 5.0 öncesi servis ya da sayaç açılamadı.
-      if (e.code == 'unknown_method' || e.reason == 'unsupported') return null;
-      rethrow;
-    }
-  }
 
-  Future<void> _refresh(BalanceApi api) async {
-    final at = ++_changes;
-    try {
-      final next = await api.get();
-      if (ref.mounted && identical(api, _source) && at == _changes) {
-        state = AsyncData(next);
-      }
-    } catch (_) {} // sonraki tazelemede yeniden denenir
-  }
+  @override
+  String? reasonOf(Object error) =>
+      error is RcRemoteException ? error.reason : null;
 
-  Future<AppList> apps() async {
-    final api = _source;
-    if (api == null) throw const RcConnectionClosedException();
-    return api.apps();
-  }
+  @override
+  bool unsupported(Object error) =>
+      error is RcRemoteException &&
+      (error.code == 'unknown_method' || error.reason == 'unsupported');
 
-  Future<BalanceWeek> week(String sid, int back) async {
-    final api = _source;
-    if (api == null) throw const RcConnectionClosedException();
-    return api.week(sid, back);
-  }
+  @override
+  BalanceApprover? approver(WidgetRef ref) =>
+      switch ((deviceId, ref.read(quickApproverProvider))) {
+        (final id?, final a?) => _Approver(a, id),
+        _ => null,
+      };
 
-  Future<void> change(Future<BalanceList> Function(BalanceApi api) f) async {
-    final api = _source;
-    if (api == null) throw const RcConnectionClosedException();
-    final next = await f(api);
-    _changes++; // süren tazeleme eski olabilir
-    if (ref.mounted && identical(api, _source)) state = AsyncData(next);
-  }
+  @override
+  Widget askOffer(String text) => switch (deviceId) {
+    final id? => BalanceAskOffer(id, text),
+    null => const SizedBox.shrink(),
+  };
 }
 
-final balanceProvider = AsyncNotifierProvider.autoDispose
-    .family<BalanceNotifier, BalanceList?, String?>(
-      BalanceNotifier.new,
-      retry: (_, _) => null,
-    );
+class _Approver implements BalanceApprover {
+  const _Approver(this._approver, this._id);
+  final QuickApprover _approver;
+  final String _id;
 
-/// Süresi işleyen hesap: ekrandaki çocuk profili, yoksa Windows hesabı.
-BalanceAccount? balanceOnScreen(List<BalanceAccount>? accounts) =>
-    accounts?.where((a) => a.current && a.kid).firstOrNull ??
-    accounts?.where((a) => a.current).firstOrNull;
-
-/// Ekrandaki hesapta "Şimdi çocuk kullanıyor" varsa hesap; yoksa null.
-BalanceAccount? balanceTrayChild(List<BalanceAccount>? accounts) =>
-    switch (accounts?.where((a) => a.current && !a.kid).firstOrNull) {
-      final a? when a.child == BalanceChild.on || a.child == BalanceChild.off =>
-        a,
-      _ => null,
-    };
-
-/// Menüden dokununca sayfa açılır: kapatmak parola ister, birden çok çocukta kim olduğu seçilir.
-bool balanceTrayOpens(List<BalanceAccount>? accounts) =>
-    balanceTrayChild(accounts)?.child == BalanceChild.on ||
-    (accounts?.where((a) => a.kid).length ?? 0) > 1;
-
-/// Bu bilgisayarda ekrandaki hesabın tepsi satırı; sınırı yoksa null.
-String? balanceTrayLine(RcLocalizations l10n, List<BalanceAccount>? accounts) {
-  switch (balanceOnScreen(accounts)?.now?.reason) {
-    case BalanceReason.parent:
-      return l10n.balanceNowParent;
-    case BalanceReason.paused:
-      return l10n.balanceNowPaused;
-    case _:
+  /// Anahtar geçersizse ekranlar parola sorar.
+  static Future<T> _guard<T>(Future<T> Function() op) async {
+    try {
+      return await op();
+    } on QuickApproverException {
+      throw const BalanceApproverError();
+    }
   }
-  final rule = balanceTrayRule(accounts);
-  return rule == null
-      ? null
-      : balanceTrayText(l10n, rule, balanceOnScreen(accounts)!.day);
-}
 
-/// Bu kural için ek süre istenebilir: bugün uygulanıyor, istek beklemiyor.
-bool balanceCanAsk(BalanceRule r) =>
-    !r.skipped &&
-    !r.off &&
-    !r.exempt &&
-    !r.asking &&
-    !(r.isHours && r.until == null);
-
-/// Tepside gösterilen, menüden ek süre istenen sınır.
-BalanceRule? balanceTrayRule(List<BalanceAccount>? accounts) {
-  final account = balanceOnScreen(accounts);
-  if (account?.now?.reason == BalanceReason.parent) return null; // işlemiyor
-  // Bilgisayarda uygulanan kural; bildirmiyorsa (eski servis, istisna) bilgisayarın sınırı.
-  final now = account?.allRules
-      .where((r) => r.id == account.now?.rule)
-      .firstOrNull;
-  if (now != null) return now;
-  final apps = [...?account?.appRules.where((r) => !r.skipped)]
-    ..sort((a, b) => a.remaining.compareTo(b.remaining));
-  return account?.limit ?? account?.hours ?? apps.firstOrNull;
+  @override
+  bool ready(WidgetRef ref) =>
+      ref.watch(quickApproverReadyProvider).value == true;
+  @override
+  Future<bool> has() => _guard(() => _approver.has(_id));
+  @override
+  Future<String> create() => _guard(() => _approver.create(_id));
+  @override
+  Future<void> delete() => _guard(() => _approver.delete(_id));
+  @override
+  Future<String?> sign(
+    BalanceQuick q,
+    String nonce, {
+    required String title,
+    required String cancel,
+  }) => _guard(
+    () => _approver.sign(
+      _id,
+      q.signedText(_id, nonce),
+      title: title,
+      cancel: cancel,
+    ),
+  );
 }

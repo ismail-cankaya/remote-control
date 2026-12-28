@@ -215,3 +215,62 @@ class WindowsDesktopShell
     }
   }
 }
+
+/// Dijital denge motorunun kurulumu (`rc-service digital-balance-status`, ADR-0099).
+class WindowsBalanceInstaller implements BalanceInstaller {
+  const WindowsBalanceInstaller();
+
+  @override
+  Future<BalanceSetup?> state() async {
+    final exe = WindowsDesktopShell.service();
+    if (exe == null) return null;
+    try {
+      final r = await Process.run(exe, [
+        'digital-balance-status',
+      ], stdoutEncoding: utf8);
+      return r.exitCode == 0 ? balanceSetup(r.stdout as String) : null;
+    } on ProcessException {
+      return null;
+    }
+  }
+
+  /// Çıktı güvenlik ağınınkiyle aynı biçimdedir.
+  static BalanceSetup? balanceSetup(String json) =>
+      switch (WindowsDesktopShell.guardSetup(json)) {
+        final s? => BalanceSetup(
+          wanted: s.wanted,
+          installed: s.installed,
+          running: s.running,
+          percent: s.percent,
+        ),
+        null => null,
+      };
+
+  /// Çıkış kodları: windows-agent/cmd/rc-service/plugins.go; -1 onay verilmedi.
+  static BalanceSetupResult setupResult(int? code) => switch (code) {
+    0 => BalanceSetupResult.done,
+    11 => BalanceSetupResult.offline,
+    12 => BalanceSetupResult.untrusted,
+    14 => BalanceSetupResult.busy,
+    15 => BalanceSetupResult.missing,
+    -1 => BalanceSetupResult.cancelled,
+    _ => BalanceSetupResult.failed,
+  };
+
+  static Future<int?> _run(String method) async {
+    try {
+      return await WindowsDesktopShell._channel.invokeMethod<int>(method);
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  @override
+  Future<BalanceSetupResult> install() async =>
+      setupResult(await _run('installDigitalBalance'));
+
+  @override
+  Future<bool> uninstall() async => await _run('uninstallDigitalBalance') == 0;
+}

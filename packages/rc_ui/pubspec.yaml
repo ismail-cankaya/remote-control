@@ -9,6 +9,12 @@ environment:
 
 dependencies:
   bonsoir: ^7.1.6
+  # Dijital denge ekranları; sürüm ancak bilinerek değişir (ADR-0099).
+  digital_balance_ui:
+    git:
+      url: https://github.com/ismail-cankaya/digital-balance.git
+      ref: a45b0059e4bce6df8e657f769d7489ef2fece014
+      path: packages/digital_balance_ui
   file_picker: ^13.6.3
   flutter:
     sdk: flutter

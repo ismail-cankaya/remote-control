@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:digital_balance_ui/digital_balance_ui.dart' show BalanceApi;
 import 'package:rc_core/rc_core.dart';
 
+import 'balance_link.dart';
 import 'device_admin.dart';
 
 /// Eşleşmiş bir ajanla açık bağlantı (cihaz paneli açıkken yaşar).
@@ -180,7 +182,7 @@ class RcAgentSession implements AgentSession {
       audit = AuditClient(_c.requestWithTimeout),
       admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
       messages = MessageClient(_c.requestWithTimeout, _c.events),
-      balance = BalanceClient(_c.requestWithTimeout, _c.events),
+      balance = balanceApi(BalanceChannel(_c.requestWithTimeout, _c.events)),
       netguard = NetguardClient(_c.requestWithTimeout, _c.events),
       support = SupportClient(_c.requestWithTimeout, _c.events);
 

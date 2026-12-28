@@ -11,8 +11,8 @@ import '../../state/device_admin.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/admin_mode.dart';
+import '../../widgets/duration_text.dart';
 import '../../widgets/settings_group.dart';
-import '../balance/balance_text.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
 import '../this_device/admin_gateway.dart';
@@ -104,7 +104,7 @@ class PairedControllers extends ConsumerWidget {
                   if (c.clientId == me) l10n.thisDeviceMark,
                   if (c.guestUntil case final until?)
                     l10n.guestLeft(
-                      balanceTime(
+                      durationText(
                         l10n,
                         until.difference(DateTime.now()),
                         roundUp: true,

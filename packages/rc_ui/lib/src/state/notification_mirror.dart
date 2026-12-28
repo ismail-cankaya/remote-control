@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:digital_balance_ui/digital_balance_ui.dart'
+    hide AllComputersPage, BalanceView, ChildPage, balanceProvider;
 import 'package:flutter/widgets.dart'
     show AppLifecycleState, WidgetsBinding, immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
-import '../screens/error_text.dart' show describeActionError;
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
+import '../screens/error_text.dart' show describeActionError;
 import 'agent_session.dart';
 import 'app_prefs.dart';
-import 'bluetooth_link.dart';
 import 'balance.dart';
+import 'bluetooth_link.dart';
 import 'clipboard_sync.dart';
 import 'desktop_tray.dart';
 import 'panel_providers.dart';
@@ -394,7 +396,10 @@ class NotificationMirror extends Notifier<void> {
     ref.listen(backgroundDevicesProvider, (_, _) => _syncNow(tray));
     void status() {
       final now = ref.read(balanceProvider(null));
-      final line = balanceTrayLine(ref.read(l10nProvider), now.value);
+      final line = balanceTrayLine(
+        balanceL10nOf(ref.read(l10nProvider).localeName),
+        now.value,
+      );
       final rule = balanceTrayRule(now.value);
       final canAsk = rule != null && balanceCanAsk(rule);
       final child = switch (balanceTrayChild(now.value)?.child) {

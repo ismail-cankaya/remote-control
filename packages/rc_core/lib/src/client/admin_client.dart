@@ -111,8 +111,8 @@ class AdminClient {
   /// Kabul edilen görüşmeye katılma (ADR-0067).
   late final SupportPcApi support = SupportClient(_ch.request, _ch.events);
 
-  /// Dijital denge (ADR-0068).
-  late final BalanceApi balance = BalanceClient(_ch.request, _ch.events);
+  /// Dijital denge (ADR-0099).
+  late final BalanceChannel balance = BalanceChannel(_ch.request, _ch.events);
 
   /// Güvenlik ağı (ADR-0085); kanıt bu bağlantıyla biter.
   late final NetguardApi netguard = NetguardClient(_ch.request, _ch.events);

@@ -2,20 +2,21 @@ package io.rcontrol.mobile.agent
 
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent
+import io.digitalbalance.phone.ChildModeHost
 import io.rcontrol.agent.device.GlobalAction
 
 /**
  * Erişilebilirlik hizmeti: sistem eylemleri (ADR-0025), PC'den dokunma ve yazma ile ekran kaydı
- * onayının dar pencerede otomatik verilmesi (ADR-0030 §9, ADR-0031) ve çocuk modu (ADR-0090). Yalnız pencere durum
+ * onayının dar pencerede otomatik verilmesi (ADR-0030 §9, ADR-0031) ve çocuk modu (ADR-0090, ADR-0099). Yalnız pencere durum
  * olaylarını alır; pencere içeriğini kaydetmez, günlüğe yazmaz.
  */
 class RcAccessibilityService : AccessibilityService() {
-    private var child: io.rcontrol.mobile.child.ChildModeHost? = null
+    private var child: ChildModeHost? = null
 
     override fun onServiceConnected() {
         instance = this
         child?.close()
-        child = io.rcontrol.mobile.child.ChildModeHost(this)
+        child = ChildModeHost(this)
         PermissionWatcher.notifyChanged()
     }
 
@@ -52,7 +53,7 @@ class RcAccessibilityService : AccessibilityService() {
         val service: RcAccessibilityService? get() = instance
 
         /** Hizmet bağlı değilse null. */
-        val childMode: io.rcontrol.mobile.child.ChildModeHost? get() = instance?.child
+        val childMode: ChildModeHost? get() = instance?.child
 
         /** Hizmet bağlı değilse false. */
         fun perform(a: GlobalAction): Boolean {

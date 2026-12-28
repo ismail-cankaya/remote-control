@@ -1,0 +1,139 @@
+import 'package:digital_balance_ui/digital_balance_ui.dart' as ui;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../l10n/rc_localizations.dart';
+import '../nav/device_sections.dart';
+import '../nav/nav_state.dart';
+import '../state/balance.dart';
+import '../state/panel_providers.dart';
+import '../state/pc_alerts.dart';
+import '../state/providers.dart';
+import '../widgets/admin_mode.dart';
+import 'settings/pc_alert_settings.dart';
+
+/// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
+Future<void> openLocalBalance(BuildContext context) => Navigator.of(context)
+    .push(MaterialPageRoute<void>(builder: (_) => const LocalBalancePage()));
+
+class LocalBalancePage extends StatelessWidget {
+  const LocalBalancePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(RcLocalizations.of(context).sectionBalance)),
+    body: AdminModeActivity(
+      deviceId: null,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: const [
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(width: 760, child: BalanceView(deviceId: null)),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Dijital denge (ADR-0099). Ekranlar `digital_balance_ui`'dedir; burada yalnız bağlantı, onay ve
+/// bildirim vardır. [deviceId] null: bu bilgisayar.
+class BalanceView extends ConsumerWidget {
+  const BalanceView({super.key, required this.deviceId});
+  final String? deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ui.BalanceView(
+    host: RcBalanceHost(deviceId),
+    installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
+  );
+}
+
+/// Bu bilgisayarda ekrandaki kişinin sayfası.
+class ChildPage extends StatelessWidget {
+  const ChildPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const ui.ChildPage(host: RcBalanceHost(null));
+}
+
+/// Eşleşmiş bilgisayarlar; türü bilinmeyen eski kayıt da bilgisayar olabilir.
+List<PairedAgent> balanceComputers(List<PairedAgent> agents) => [
+  for (final a in agents)
+    if (a.platform != 'android') a,
+];
+
+/// Eşleşmiş bütün bilgisayarların bugünü tek yerde (ADR-0084).
+class AllComputersPage extends StatelessWidget {
+  const AllComputersPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const ui.AllComputersPage(computers: _computers);
+
+  static List<ui.BalanceComputer> _computers(
+    BuildContext context,
+    WidgetRef ref,
+  ) => [
+    for (final a in balanceComputers(
+      ownAgents(ref.watch(pairedAgentsProvider).value ?? const []),
+    ))
+      _computer(context, ref, a),
+  ];
+
+  static ui.BalanceComputer _computer(
+    BuildContext context,
+    WidgetRef ref,
+    PairedAgent a,
+  ) {
+    final id = a.deviceId;
+    final session = ref.watch(agentSessionProvider(id));
+    final caps = ref.watch(capabilitiesProvider(id));
+    return ui.BalanceComputer(
+      host: RcBalanceHost(id),
+      name: a.displayName,
+      error: session.error ?? caps.error,
+      known: caps.hasValue,
+      retry: () => ref.invalidate(agentSessionProvider(id)),
+      open: () {
+        Navigator.of(context).pop();
+        ref
+            .read(navProvider.notifier)
+            .openDevice(id, section: DeviceSection.balance);
+      },
+    );
+  }
+}
+
+/// Telefonda ek süre isteklerinin bildirimi kapalıysa açmayı önerir.
+class BalanceAskOffer extends ConsumerWidget {
+  const BalanceAskOffer(this.deviceId, this.text, {super.key});
+  final String deviceId;
+  final String text;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(pcAlertStateProvider(deviceId)).value;
+    final agent = ref.watch(pairedAgentProvider(deviceId));
+    if (state == null ||
+        agent == null ||
+        state.kinds.contains(PcAlertKind.ask) ||
+        ref.watch(capabilitiesProvider(deviceId)).value?.of(Cap.balanceExtra) !=
+            CapabilityState.available) {
+      return const SizedBox.shrink();
+    }
+    return Row(
+      children: [
+        Expanded(child: Text(text)),
+        TextButton(
+          onPressed: () =>
+              setPcAlert(context, ref, agent, PcAlertKind.ask, true),
+          child: Text(RcLocalizations.of(context).messagesNotifyOn),
+        ),
+      ],
+    );
+  }
+}

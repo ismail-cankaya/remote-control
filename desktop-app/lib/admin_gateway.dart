@@ -22,7 +22,7 @@ class RcAdminGateway
   @override
   SupportPcApi get support => _c.support;
   @override
-  BalanceApi get balance => _c.balance;
+  late final BalanceApi balance = balanceApi(_c.balance);
   @override
   NetguardApi get netguard => _c.netguard;
   @override

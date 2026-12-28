@@ -220,3 +220,4 @@
 | 2026-12-24 | 5.10.0 | `PhoneCall.canAnswer/canDecline`, `answerCall`, `declineCall` (ADR-0091) |
 | 2026-12-24 | 5.12.0 | `AgentSettings.language`, `AdminClient.setLanguage` (ADR-0093) |
 | 2026-12-25 | 6.3.0 | Misafir (ADR-0097): `PairedAgent.guestUntil`, `PairedClient.guestUntil`, `Capabilities.guest`, `startPairing(guest:)` |
+| 2026-12-28 | 6.5.0 | `BalanceChannel`: dijital dengenin istekleri çözülmeden iletilir; modeller `digital_balance_ui`'de (ADR-0099) |

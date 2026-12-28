@@ -8,7 +8,7 @@ import 'package:rc_ui/rc_ui.dart';
 import 'agent_channel_gateway.dart';
 import 'agent_header.dart';
 import 'approver.dart';
-import 'child_mode_page.dart';
+import 'child_mode.dart';
 import 'download_sink_android.dart';
 import 'file_opener_android.dart';
 import 'phone_camera.dart';
@@ -29,6 +29,7 @@ final mobileOverrides = [
   localFileOpenerProvider.overrideWithValue(mobileFileOpener),
   mobileAdminGateway,
   mobileGuardInstaller,
+  mobileChildMode,
   mobileUpdater,
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   bluetoothTunnelProvider.overrideWithValue(const ChannelBluetoothTunnel()),

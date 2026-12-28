@@ -1006,6 +1006,9 @@ class FakeBalance implements BalanceApi {
     ),
   ];
 
+  /// null: motor çalışıyor.
+  BalanceEngine? engine;
+
   /// null: 5.6.1 öncesi bilgisayar.
   BalanceParent? parent;
 
@@ -1086,6 +1089,7 @@ class FakeBalance implements BalanceApi {
     quickKey: key,
     categorized: categorized,
     hasWeek: weeks != null,
+    engine: engine,
   );
   @override
   Future<BalanceList> taskSave(String sid, BalanceTask task) => _do(
@@ -1212,9 +1216,9 @@ class FakeBalance implements BalanceApi {
   }
 
   /// `balance.apps`: sırayla verilen yanıtlar, sonuncusu kalır.
-  List<AppList> listed = const [AppList([], ready: true)];
+  List<BalanceAppList> listed = const [BalanceAppList([], ready: true)];
   @override
-  Future<AppList> apps() async {
+  Future<BalanceAppList> apps() async {
     final now = listed.first;
     if (listed.length > 1) listed = listed.sublist(1);
     return now;
@@ -2777,12 +2781,15 @@ Widget app(
   GuardStore? guardStore,
   PcAlerts? pcAlerts,
   GuardInstaller? guardInstaller,
+  BalanceInstaller? balanceInstaller,
   SpeechInput? speech,
 }) => ProviderScope(
   overrides: [
     guardStoreProvider.overrideWithValue(guardStore ?? MemoryGuardStore()),
     if (guardInstaller != null)
       guardInstallerProvider.overrideWithValue(guardInstaller),
+    if (balanceInstaller != null)
+      balanceInstallerProvider.overrideWithValue(balanceInstaller),
     if (speech != null) speechInputProvider.overrideWithValue(speech),
     if (pcAlerts != null) pcAlertsProvider.overrideWithValue(pcAlerts),
     if (supportPeer != null)

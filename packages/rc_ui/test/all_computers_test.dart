@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
-import 'package:rc_ui/src/screens/balance/all_computers.dart';
 
 import 'fakes.dart';
 

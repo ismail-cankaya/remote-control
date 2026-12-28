@@ -26,7 +26,7 @@ constexpr UINT kTunnelDoneMessage = WM_APP + 43;
 // Sanal kamera açıldı ya da açılamadı; sonuç camera_'dadır.
 constexpr UINT kCameraStartedMessage = WM_APP + 44;
 // Güvenlik ağı kurulumu bitti; wparam çıkış kodu (int).
-constexpr UINT kGuardSetupDoneMessage = WM_APP + 45;
+constexpr UINT kPluginSetupDoneMessage = WM_APP + 45;
 constexpr UINT kUpdateDoneMessage = WM_APP + 46;
 // Gizli açılışta Dart bu sürede simgeyi açmazsa pencere görünür: uygulama erişilmez kalmaz.
 constexpr UINT_PTR kHiddenStartTimer = 1;
@@ -294,9 +294,13 @@ void FlutterWindow::OnShellCall(
   } else if (call.method_name() == "installGamepadDriver") {
     InstallGamepadDriver(std::move(result));
   } else if (call.method_name() == "installNetworkGuard") {
-    SetUpNetworkGuard(L"install-network-guard", std::move(result));
+    SetUpPlugin(L"install-network-guard", std::move(result));
   } else if (call.method_name() == "uninstallNetworkGuard") {
-    SetUpNetworkGuard(L"uninstall-network-guard", std::move(result));
+    SetUpPlugin(L"uninstall-network-guard", std::move(result));
+  } else if (call.method_name() == "installDigitalBalance") {
+    SetUpPlugin(L"install-digital-balance", std::move(result));
+  } else if (call.method_name() == "uninstallDigitalBalance") {
+    SetUpPlugin(L"uninstall-digital-balance", std::move(result));
   } else if (call.method_name() == "installUpdate") {
     InstallUpdate(std::move(result));
   } else {
@@ -343,18 +347,18 @@ void FlutterWindow::InstallGamepadDriver(
   }).detach();
 }
 
-void FlutterWindow::SetUpNetworkGuard(
+void FlutterWindow::SetUpPlugin(
     const wchar_t* command,
     std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>> result) {
   const std::wstring service = FindService();
-  if (service.empty() || guard_setup_result_) {
+  if (service.empty() || plugin_setup_result_) {
     result->Success(flutter::EncodableValue(kElevationFailed));
     return;
   }
-  guard_setup_result_ = std::move(result);
+  plugin_setup_result_ = std::move(result);
   std::thread([window = GetHandle(), service, command] {
     const int code = RunServiceElevated(window, service, command);
-    ::PostMessageW(window, kGuardSetupDoneMessage, static_cast<WPARAM>(code),
+    ::PostMessageW(window, kPluginSetupDoneMessage, static_cast<WPARAM>(code),
                    0);
   }).detach();
 }
@@ -554,7 +558,7 @@ void FlutterWindow::OnDestroy() {
   keyboard_hook_.Stop();
   log_export_result_ = nullptr;
   pad_setup_result_ = nullptr;
-  guard_setup_result_ = nullptr;
+  plugin_setup_result_ = nullptr;
   update_result_ = nullptr;
   shell_channel_ = nullptr;
   clipboard_result_ = nullptr;
@@ -619,9 +623,9 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
         result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
       return 0;
-    case kGuardSetupDoneMessage:
-      if (guard_setup_result_) {
-        const auto result = std::move(guard_setup_result_);
+    case kPluginSetupDoneMessage:
+      if (plugin_setup_result_) {
+        const auto result = std::move(plugin_setup_result_);
         result->Success(flutter::EncodableValue(static_cast<int>(wparam)));
       }
       return 0;

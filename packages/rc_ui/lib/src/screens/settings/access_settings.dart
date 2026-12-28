@@ -4,12 +4,12 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/balance.dart';
-import '../../widgets/admin_mode.dart';
-import '../../theme/rc_colors.dart';
-import '../../widgets/settings_group.dart';
 import '../../state/guard_installer.dart';
+import '../../theme/rc_colors.dart';
+import '../../widgets/admin_mode.dart';
+import '../../widgets/settings_group.dart';
+import '../balance_page.dart';
 import '../network_guard.dart';
-import '../balance/balance_page.dart';
 import '../this_device/admin_gateway.dart';
 import '../this_device/service_error.dart';
 import 'admin_group.dart';
@@ -86,16 +86,19 @@ class _Balance extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(balanceProvider(null)).value == null) {
-      return const SizedBox.shrink();
-    }
+    final balance = ref.watch(balanceProvider(null)).value;
+    if (balance == null) return const SizedBox.shrink();
     final l10n = RcLocalizations.of(context);
     return SettingsGroup(
       children: [
         NavRow(
           icon: Icons.hourglass_bottom_outlined,
           title: l10n.sectionBalance,
-          subtitle: l10n.overviewBalance,
+          subtitle: switch (balance.engine?.state) {
+            null => l10n.overviewBalance,
+            'absent' => l10n.guardHubAbsent,
+            _ => l10n.balanceNotRunning,
+          },
           onTap: () => openLocalBalance(context),
         ),
       ],

@@ -2,13 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
-import '../../widgets/admin_mode.dart';
 import '../../nav/nav_state.dart';
 import '../../shell/pairing_host.dart';
 import '../../state/providers.dart';
+import '../../widgets/admin_mode.dart';
+import '../../widgets/duration_text.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
-import '../balance/balance_text.dart';
 import '../error_text.dart';
 import '../messages/conversations_page.dart';
 import 'admin_gateway.dart';
@@ -174,7 +174,7 @@ Future<void> startGuestPairing(BuildContext context, WidgetRef ref) async {
         for (final d in guestDurations)
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(d),
-            child: Text(balanceTime(l10n, d)),
+            child: Text(durationText(l10n, d)),
           ),
       ],
     ),

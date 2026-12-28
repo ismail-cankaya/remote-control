@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:digital_balance_ui/digital_balance_ui.dart' show BalanceApi;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:rc_core/rc_core.dart';

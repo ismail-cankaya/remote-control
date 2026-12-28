@@ -27,4 +27,23 @@ void main() {
       expect(WindowsDesktopShell.guardSetupResult(code), want);
     }
   });
+
+  test('dijital denge kurulumu aynı kodları kullanır', () {
+    final s = WindowsBalanceInstaller.balanceSetup(
+      '{"installed":"","wanted":"1.0.0","running":true,"step":"download","percent":40}',
+    );
+    expect((s?.installed, s?.wanted, s?.percent), (null, '1.0.0', 40));
+    expect(WindowsBalanceInstaller.balanceSetup('bozuk'), isNull);
+    for (final (code, want) in [
+      (0, BalanceSetupResult.done),
+      (-1, BalanceSetupResult.cancelled),
+      (11, BalanceSetupResult.offline),
+      (12, BalanceSetupResult.untrusted),
+      (14, BalanceSetupResult.busy),
+      (15, BalanceSetupResult.missing),
+      (null, BalanceSetupResult.failed),
+    ]) {
+      expect(WindowsBalanceInstaller.setupResult(code), want);
+    }
+  });
 }

@@ -1,8 +1,9 @@
+// Satırlar paketin kendi widget'larıdır (ADR-0099); testler onları türünden bulur.
+import 'package:digital_balance_ui/src/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
-import 'package:rc_ui/rc_ui.dart';
-import 'package:rc_ui/src/widgets/weekdays.dart';
+import 'package:rc_ui/rc_ui.dart' hide ActionRow, NavRow, SoftButton, SwitchRow;
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -27,9 +28,26 @@ class BalanceAdmin extends ElevatedFakeAdmin implements BalanceGateway {
   late final FakeBalance balance = FakeBalance(elevation: elevation);
 }
 
+class _Installer implements BalanceInstaller {
+  _Installer(this.balance);
+  final FakeBalance balance;
+  BalanceSetup now = const BalanceSetup(wanted: '1.0.0');
+  @override
+  Future<BalanceSetup?> state() async => now;
+  @override
+  Future<BalanceSetupResult> install() async {
+    now = const BalanceSetup(wanted: '1.0.0', installed: '1.0.0');
+    balance.engine = null;
+    return BalanceSetupResult.done;
+  }
+
+  @override
+  Future<bool> uninstall() async => false;
+}
+
 void main() {
   final a = agent('pc-1');
-  final l10n = lookupRcLocalizations(const Locale('tr'));
+  final texts = balanceL10nOf('tr');
 
   Future<FakeAgentSession> open(
     WidgetTester t, {
@@ -58,16 +76,16 @@ void main() {
 
   test('süre metinleri', () {
     String f(Duration d, {bool up = false}) =>
-        balanceTime(l10n, d, roundUp: up);
+        balanceTime(texts, d, roundUp: up);
     expect(f(Duration.zero), '0 dk');
     expect(f(const Duration(seconds: 59)), '0 dk');
     expect(f(const Duration(seconds: 1), up: true), '1 dk');
     expect(f(const Duration(minutes: 60)), '1 sa');
     expect(f(const Duration(minutes: 80)), '1 sa 20 dk');
-    expect(balanceTrayText(l10n, rule()), 'Kalan süre: 40 dk');
-    expect(balanceTrayText(l10n, rule(over: true)), 'Bugünkü süre doldu');
+    expect(balanceTrayText(texts, rule()), 'Kalan süre: 40 dk');
+    expect(balanceTrayText(texts, rule(over: true)), 'Bugünkü süre doldu');
     expect(
-      balanceTrayText(l10n, rule(over: true, skipped: true)),
+      balanceTrayText(texts, rule(over: true, skipped: true)),
       'Süre sınırı bugün uygulanmıyor',
     );
   });
@@ -282,18 +300,10 @@ void main() {
     testWidgets('listeden seçilir; bilgisayar tararken beklenir', (t) async {
       final s = await open(t);
       s.elevation.set(true);
-      const chrome = AppInfo(
-        id: 'start:Chrome',
-        name: 'Google Chrome',
-        source: AppSource.start,
-      );
-      const drawing = AppInfo(
-        id: 'start:Cizim',
-        name: 'Çizim',
-        source: AppSource.start,
-      );
+      const chrome = BalanceApp(id: 'start:Chrome', name: 'Google Chrome');
+      const drawing = BalanceApp(id: 'start:Cizim', name: 'Çizim');
       s.balance
-        ..listed = const [AppList([], ready: false)]
+        ..listed = const [BalanceAppList([], ready: false)]
         ..set('s-cocuk', apps: const []);
       await settle(t);
       await t.tap(find.text('Seç'));
@@ -302,7 +312,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 400));
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
       s.balance.listed = const [
-        AppList([chrome, drawing], ready: true),
+        BalanceAppList([chrome, drawing], ready: true),
       ];
       await t.pump(kAppScanInterval);
       await settle(t);
@@ -333,7 +343,7 @@ void main() {
             skipped: skipped,
             app: BalanceApp(id: name, name: name),
           );
-      String? line(List<BalanceRule> rules) => balanceTrayLine(l10n, [
+      String? line(List<BalanceRule> rules) => balanceTrayLine(texts, [
         BalanceAccount(sid: 's', name: 'x', current: true, rules: rules),
       ]);
       expect(line([app('A', 30), app('B', 5)]), 'B: 5 dk kaldı');
@@ -372,10 +382,10 @@ void main() {
 
   test('geçerli kuralın metni', () {
     expect(
-      balanceNowText(l10n, const BalanceNow(reason: BalanceReason.parent), ''),
+      balanceNowText(texts, const BalanceNow(reason: BalanceReason.parent), ''),
       'Ebeveyn kullanıyor, süre sayılmıyor',
     );
-    String f(BalanceNow n) => balanceNowText(l10n, n, '2026-01-05');
+    String f(BalanceNow n) => balanceNowText(texts, n, '2026-01-05');
     final open = DateTime(2026, 1, 5, 21), next = DateTime(2026, 1, 7, 9, 5);
     expect(
       f(BalanceNow(reason: BalanceReason.hours, until: open)),
@@ -494,8 +504,8 @@ void main() {
     s.elevation.set(true);
     s.balance
       ..listed = [
-        const AppList([
-          AppInfo(id: 'start:word', name: 'Word', source: AppSource.start),
+        const BalanceAppList([
+          BalanceApp(id: 'start:word', name: 'Word'),
         ], ready: true),
       ]
       ..set(
@@ -533,7 +543,7 @@ void main() {
       over: true,
       until: DateTime(2026, 1, 6, 9),
     );
-    String? line(BalanceNow? now) => balanceTrayLine(l10n, [
+    String? line(BalanceNow? now) => balanceTrayLine(texts, [
       BalanceAccount(
         sid: 's',
         name: 'x',
@@ -1083,8 +1093,8 @@ void main() {
         find.descendant(of: row.last, matching: find.text('Sınır koy')),
       );
       await settle(t);
-      final choice = t.widget<RcChoice<BalanceAction>>(
-        find.byType(RcChoice<BalanceAction>),
+      final choice = t.widget<ChoiceButtons<BalanceAction>>(
+        find.byType(ChoiceButtons<BalanceAction>),
       );
       expect(choice.options.keys, [BalanceAction.warn, BalanceAction.dim]);
     });
@@ -1131,7 +1141,7 @@ void main() {
       ];
       expect(balanceTrayRule(accounts)!.minutes, 120);
       expect(balanceTrayChild(accounts)!.sid, 's');
-      expect(balanceTrayLine(l10n, accounts), 'Kalan süre: 40 dk');
+      expect(balanceTrayLine(texts, accounts), 'Kalan süre: 40 dk');
     });
   });
 
@@ -1582,5 +1592,39 @@ void main() {
       expect(find.byType(LocalBalancePage), findsOneWidget);
       expect(gw.balance.calls.last, 'child:s-cocuk:true');
     });
+  });
+
+  testWidgets('kurulu değilken Ayarlar satırından kurulur (ADR-0099)', (
+    t,
+  ) async {
+    tall(t);
+    final gw = BalanceAdmin();
+    gw.balance
+      ..engine = const BalanceEngine('absent', limits: true)
+      ..parent = const BalanceParent();
+    await t.pumpWidget(
+      app(
+        const Scaffold(body: SingleChildScrollView(child: AccessSettings())),
+        admin: gw,
+        balanceInstaller: _Installer(gw.balance),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Kurulu değil'), findsOneWidget);
+    await t.tap(find.text('Dijital denge'));
+    await settle(t);
+    expect(find.textContaining('Önceki sınırlar'), findsOneWidget);
+    expect(find.text('Ebeveyn parolası'), findsWidgets);
+    await t.tap(find.text('Kur'));
+    await settle(t);
+    await t.tap(find.text('Kur').last);
+    await settle(t);
+    expect(
+      find.text('Dijital dengeyi bu bilgisayardan kaldır'),
+      findsOneWidget,
+    );
+    await t.tap(find.byType(BackButton));
+    await settle(t);
+    expect(find.text('Kurulu değil'), findsNothing);
   });
 }

@@ -186,9 +186,7 @@ void main() {
     expect(find.byType(VoiceSheet), findsNothing);
   });
 
-  testWidgets('konuşma tanıma yoksa düğme yok', (
-    t,
-  ) async {
+  testWidgets('konuşma tanıma yoksa düğme yok', (t) async {
     await t.pumpWidget(
       app(const Scaffold(body: VoiceButton()), store: FakeStore([agent('a')])),
     );

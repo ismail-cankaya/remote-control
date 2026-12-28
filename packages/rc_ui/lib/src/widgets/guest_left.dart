@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
-import '../screens/balance/balance_text.dart';
+import 'duration_text.dart';
 
 /// Misafirin kalan süresini yazar ve kendini günceller (ADR-0097).
 class GuestLeft extends StatefulWidget {
@@ -36,7 +36,7 @@ class _GuestLeftState extends State<GuestLeft> {
   @override
   Widget build(BuildContext context) => widget.builder(
     context,
-    balanceTime(
+    durationText(
       RcLocalizations.of(context),
       widget.until.difference(DateTime.now()),
       roundUp: true,

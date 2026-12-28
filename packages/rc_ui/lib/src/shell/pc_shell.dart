@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:digital_balance_ui/digital_balance_ui.dart'
+    hide AllComputersPage, BalanceView, ChildPage, balanceProvider;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
-import '../screens/balance/balance_page.dart';
-import '../screens/balance/child_page.dart';
+import '../screens/balance_page.dart';
 import '../screens/device/device_page.dart';
 import '../screens/device/pc_overview.dart';
 import '../screens/device/process_table.dart';
@@ -26,13 +27,13 @@ import '../state/incoming_calls.dart';
 import '../state/notification_mirror.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
+import '../support/pc_call_page.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/side_item.dart';
 import '../widgets/status_dot.dart';
 import '../widgets/unread_badge.dart';
-import '../support/pc_call_page.dart';
 import 'incoming_call_bar.dart';
 import 'lazy_stack.dart';
 import 'pairing_host.dart';

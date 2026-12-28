@@ -79,13 +79,10 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Çocuk modundan parmak iziyle çıkış (ADR-0090) -->
-        <activity
-            android:name=".child.ExitActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:taskAffinity="io.rcontrol.mobile.child"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <!-- Dijital dengenin çocuk moduna uygulamanın verdikleri (ADR-0099) -->
+        <meta-data
+            android:name="io.digitalbalance.phone.APP"
+            android:value="io.rcontrol.mobile.agent.RcChildMode" />
         <!-- Geçici kopyayı başka uygulamada açma (ADR-0045); yalnız önbellekteki view klasörü -->
         <provider
             android:name="androidx.core.content.FileProvider"

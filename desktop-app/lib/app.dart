@@ -31,6 +31,7 @@ final desktopOverrides = [
       _ => null,
     },
   ),
+  balanceInstallerProvider.overrideWithValue(const WindowsBalanceInstaller()),
   appUpdaterProvider.overrideWithValue(const WindowsUpdater()),
   bluetoothTunnelProvider.overrideWithValue(
     const ChannelBluetoothTunnel(toPhones: true),
