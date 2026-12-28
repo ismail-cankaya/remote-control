@@ -12,7 +12,7 @@ Dijital denge (ADR-0068 – 0084, 0090) ajanın ve uygulamanın içindeydi. Güv
 2. **Ajanda kalan:** eşleşme, yetki, ebeveyn parolası, onay anahtarları, deneme sayacı (`internal/parent`), denetim günlüğü ve köprü (`internal/digitalbalance`). `balance.*` istekleri biçim değiştirmeden motora iletilir; eski kumandalar çalışır.
 3. **Geçiş:** köprü ilk bağlantıda eski tabloları motora bir kez yollar. Buradaki kopya silinmez: 6.4.3'e dönülebilir. Parola yerinden oynamaz.
 4. **Yönetici Modu koruması** (sınırlı kişinin kendi parolası yetmez) motor dursa da sürer: hesapların son durumu `balance-accounts.json`'da durur, taşınmadıysa eski tablolardan okunur. Motor kaldırılınca sınır da koruma da kalkar.
-5. **Kurulum:** Ayarlar → Bu PC'ye erişim → Dijital denge. Sürüm, adres ve SHA-256 `driversetup/balance.go`'da sabittir.
+5. **Kurulum:** bilgisayarda Cihazlar → Dijital denge ya da Ayarlar → Bu PC'ye erişim → Dijital denge. Motor kurulu değilken de bölüm eşli cihazlarda görünür ve nasıl kurulacağını yazar (6.5.1); uzaktan kurulmaz. Sürüm, adres ve SHA-256 `driversetup/balance.go`'da sabittir.
 6. **Ekranlar** `digital_balance_ui`, çocuk modu `digital_balance_phone` paketinden, sabit commit ile alınır. Ekranların `rc_ui`'ye bağları şöyle çözüldü:
    - Bağlantı, Yönetici Modu penceresi, onay anahtarı, hata metni, kurulum: paketin dar arayüzleri (`BalanceHost`, `BalanceInstaller`, `ChildModePhone`); `rc_ui` ve uygulamalar uygular.
    - Satır, kart, seçici gibi küçük parçalar pakete kopyalandı.

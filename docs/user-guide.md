@@ -391,7 +391,7 @@ Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.
 ### Dijital denge
 Bilgisayarda her hesabın ve çocuğun ne kadar kullandığını gösterir, sınır koyar. 6.5.0'dan beri ayrı kurulan bir eklentidir.
 
-- **Kurma:** bilgisayarda **Ayarlar → Bu PC'ye erişim → Dijital denge → Kur**. Windows yönetici onayı ister.
+- **Kurma:** bilgisayarda **Cihazlar → Dijital denge → Kur** (**Ayarlar → Bu PC'ye erişim**'de de var). Windows yönetici onayı ister. Telefondan kurulamaz; cihazın bölümü nasıl kurulacağını yazar.
 - **Güncelledikten sonra:** 6.4 ya da öncesinde koyduğunuz sınırlar, **Kur**'a basana kadar uygulanmaz. Kurunca sınırlar, profiller, süreler ve kayıtlar kendiliğinden gelir; ebeveyn parolası değişmez.
 - **Yeri:** telefonda ve başka bilgisayarda cihazın **Dijital denge** bölümü, bilgisayarın kendisinde kurduğunuz sayfa.
 - **Kaldırma:** aynı sayfadan. Sınırlar ve kayıtlar da silinir.

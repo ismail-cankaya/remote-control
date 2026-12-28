@@ -19,6 +19,7 @@
 | 6.4.2 | Tamamen kapatınca çökme | `fix/6.4.2-crash-on-exit` | 121 | — | 👀 |
 | 6.4.3 | Güvenlik ağının kurulumu (motor 1.1.0) | `fix/6.4.3-network-guard-install` | 122 | 0088 | 👀 |
 | 6.5.0 | Dijital denge ayrı eklenti (motor 1.0.0) | `feature/6.5.0-digital-balance-plugin` | 123 | 0099 | 👀 |
+| 6.5.1 | Dijital denge kurulu değilken de görünür | `fix/6.5.1-digital-balance-visibility` | 124 | 0099 | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -184,8 +185,17 @@ Tasarım ve davranış değişmedi; kod [digital-balance](https://github.com/ism
 - [x] **3.** Kurma ve kaldırma: Ayarlar → Bu PC'ye erişim → Dijital denge (`driversetup/balance.go`)
 - [x] **4.** Telefonun çocuk modu `digital_balance_phone` paketinden
 - [x] Geçiş, 6.4.3'ün kendi koduyla üretilmiş veritabanıyla sınandı: kurallar, profiller, parola, anahtar, kullanım kaydı
-- [ ] digital-balance [v1.0.0'ı yayımlama](https://github.com/ismail-cankaya/digital-balance/blob/release/1.0.0/docs/release.md); yayımlanana kadar **Kur** dosyayı bulamaz
+- [x] digital-balance [v1.0.0](https://github.com/ismail-cankaya/digital-balance/releases/tag/v1.0.0) yayımlandı (2026-12-28)
 - [ ] Gerçek cihazda: [elle denenecekler](https://github.com/ismail-cankaya/digital-balance/blob/release/1.0.0/docs/manual-tests.md)
+
+## 6.5.1 — Dijital denge kurulu değilken de görünür
+
+6.5.0'da motor kurulu değilken ajan `balance.limit`'i `unsupported` bildiriyordu; bölüm eşli cihazlardan kalkıyor, kurma yeri yalnız bilgisayarın Ayarlar'ında kalıyordu.
+
+- [x] **1.** Ajan: `balance.limit` motor kurulu değilken de `available`; uzaktan `balance.get` motorun durumunu döner
+- [x] **2.** Cihazın Dijital denge bölümü kurulu olmadığını ve nasıl kurulacağını yazar
+- [x] **3.** Cihazlar sayfasında Dijital denge satırı: bilgisayarda kurma sayfasını, telefonda bilgisayarın bölümünü açar
+- [ ] Gerçek cihazda: telefonda bölüm görünür; bilgisayarda Cihazlar → Dijital denge → **Kur**; sınırlar geri gelir
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

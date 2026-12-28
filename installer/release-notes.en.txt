@@ -1,4 +1,4 @@
-Digital balance is now a separate add-on. If you set limits, open Settings → Access to this PC → Digital balance on the computer after updating and press Install; your limits come back by themselves.
+Digital balance is now a separate add-on. If you set limits, open Devices → Digital balance on the computer after updating and press Install; your limits come back by themselves.
 New versions can now be installed from inside the app.
 Folder sync: a folder you choose stays the same on your phone and computer.
 Screen recording: record the screen you are watching. The recorded device shows that it is being recorded.
