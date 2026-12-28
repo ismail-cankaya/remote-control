@@ -6,6 +6,7 @@ import 'package:netguard_ui/netguard_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../nav/device_sections.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
 import '../state/guard_installer.dart';
@@ -14,13 +15,16 @@ import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
 import '../state/providers.dart';
 import '../state/quick_approver.dart';
-import 'error_text.dart';
-import 'settings/pc_alert_settings.dart';
+import '../widgets/managed_device_bar.dart';
+import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
+import 'error_text.dart';
+import 'guard_hub.dart';
+import 'settings/pc_alert_settings.dart';
 import 'this_device/admin_gateway.dart';
 
 /// Güvenlik ağının sayfası (5.7.2, ADR-0085). Ekranlar `netguard_ui`'dedir; burada yalnız bağlantı,
-/// parmak izi ve bildirim vardır.
+/// parmak izi, bildirim ve cihaz seçimi vardır. Kendi kayar; sınırlı yükseklik ister.
 class NetworkGuardSection extends ConsumerStatefulWidget {
   const NetworkGuardSection({super.key, required this.deviceId});
 
@@ -62,38 +66,124 @@ class _NetworkGuardSectionState extends ConsumerState<NetworkGuardSection> {
 
   @override
   Widget build(BuildContext context) {
-    guardLanguage = Localizations.localeOf(context).languageCode == 'en'
-        ? GuardLanguage.en
-        : GuardLanguage.tr;
+    _setLanguage(context);
     return _page();
   }
 
-  Widget _page() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (widget.deviceId case final id?)
-        ListenableBuilder(
-          listenable: _controller,
-          builder: (_, _) => _controller.status?.manager ?? false
-              ? _AlertOffer(id)
-              : const SizedBox.shrink(),
-        ),
-      GuardView(
-        key: ValueKey(guardLanguage), // dil değişince yeniden kurulur
-        controller: _controller,
-        peers: switch (widget.deviceId) {
-          final id? => _Peers(ref, id),
-          null => null,
-        },
-        onSetup: _setup,
-        installer: widget.deviceId == null
-            ? ref.watch(guardInstallerProvider)
-            : null,
+  Widget _page() {
+    final l10n = RcLocalizations.of(context);
+    final id = widget.deviceId;
+    final p = pagePadding(context);
+    final agent = id == null ? null : ref.watch(pairedAgentProvider(id));
+    final bar = ListenableBuilder(
+      listenable: _controller,
+      builder: (_, _) => ManagedDeviceBar(
+        deviceId: id,
+        section: DeviceSection.networkGuard,
+        detail: _role(l10n, _controller.status),
       ),
-      if (widget.deviceId == null) _Remove(_controller),
-    ],
-  );
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(padding: EdgeInsets.fromLTRB(p, 0, p, 12), child: bar),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(p, 0, p, 24),
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (id != null)
+                      ListenableBuilder(
+                        listenable: _controller,
+                        builder: (_, _) => _controller.status?.manager ?? false
+                            ? _AlertOffer(id)
+                            : const SizedBox.shrink(),
+                      ),
+                    GuardView(
+                      // Dil değişince yeniden kurulur.
+                      key: ValueKey(guardLanguage),
+                      controller: _controller,
+                      name: id == null
+                          ? l10n.thisDeviceTitle
+                          : agent?.displayName ?? '',
+                      bar: bar,
+                      peers: id == null ? null : _Peers(ref, id),
+                      onSetup: _setup,
+                      onRetry: id == null
+                          ? null
+                          : () => ref
+                                .read(agentSessionProvider(id).notifier)
+                                .reconnect(),
+                      installer: id == null
+                          ? ref.watch(guardInstallerProvider)
+                          : null,
+                    ),
+                    if (id == null) _Remove(_controller),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Bu cihazın oradaki yetkisi; henüz bilinmiyorsa null.
+  static String? _role(RcLocalizations l10n, GuardStatus? s) => switch (s) {
+    null => null,
+    GuardStatus(ready: false) => guardGlanceText(l10n, switch (s.state) {
+      'absent' => GuardGlance.absent,
+      'update' => GuardGlance.update,
+      _ => GuardGlance.stopped,
+    }),
+    GuardStatus(manager: true) => l10n.managedGuardYou,
+    GuardStatus(hasManager: false) => l10n.guardHubNoManager,
+    _ => l10n.managedGuardNo,
+  };
 }
+
+/// Cihaza bağlanılamazken gönderilmeyi bekleyen değişiklikler; yoksa boş.
+class NetworkGuardPending extends ConsumerStatefulWidget {
+  const NetworkGuardPending({super.key, required this.deviceId});
+  final String deviceId;
+
+  @override
+  ConsumerState<NetworkGuardPending> createState() =>
+      _NetworkGuardPendingState();
+}
+
+class _NetworkGuardPendingState extends ConsumerState<NetworkGuardPending> {
+  late final GuardController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = _openGuard(ref, widget.deviceId);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _setLanguage(context);
+    return GuardPending(_controller);
+  }
+}
+
+void _setLanguage(BuildContext context) =>
+    guardLanguage = Localizations.localeOf(context).languageCode == 'en'
+    ? GuardLanguage.en
+    : GuardLanguage.tr;
 
 /// [id] null: bu cihaz. Bağlantı yenilense de sayfa ve bekleyen değişiklikler durur.
 GuardController _openGuard(WidgetRef ref, String? id) {
@@ -390,18 +480,7 @@ Future<void> openLocalNetworkGuard(BuildContext context) =>
           appBar: AppBar(
             title: Text(RcLocalizations.of(context).sectionNetworkGuard),
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: const [
-              Align(
-                alignment: AlignmentDirectional.topStart,
-                child: SizedBox(
-                  width: 760,
-                  child: NetworkGuardSection(deviceId: null),
-                ),
-              ),
-            ],
-          ),
+          body: const NetworkGuardSection(deviceId: null),
         ),
       ),
     );

@@ -21,6 +21,7 @@
 | 6.5.0 | Dijital denge ayrı eklenti (motor 1.0.0) | `feature/6.5.0-digital-balance-plugin` | 123 | 0099 | 👀 |
 | 6.5.1 | Dijital denge kurulu değilken de görünür | `fix/6.5.1-digital-balance-visibility` | 124 | 0099, 0100 | 👀 |
 | 6.5.2 | Dijital denge ekranlarının yeni tasarımı | `feature/6.5.2-digital-balance-redesign` | 125 | — | 👀 |
+| 6.5.3 | Güvenlik ağı ekranlarının yeni tasarımı | `feature/6.5.3-network-guard-redesign` | 126 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -209,6 +210,18 @@ Tasarım ve davranış değişmedi; kod [digital-balance](https://github.com/ism
 - [x] **4.** Her değişiklikten sonra hangi cihaza ve kişiye gittiği yazılır
 - [ ] Motor 1.1.0 yayımlanıp sabit sürüm ve SHA-256 yükseltilecek (kullanıcı onayı gerekir); şimdilik 1.0.0 kurulur
 - [ ] Gerçek cihazda: telefonda ve bilgisayarda bütün başlıklar; cihaz ve kişi değiştirme; süre verme
+
+## 6.5.3 — Güvenlik ağı ekranlarının yeni tasarımı
+
+Kurallar beş başlığa ayrıldı: Özet, Siteler, Zaman, Kişiler, Koruma ve yönetim. Ekranlar network-guard 1.2.0'dadır: [eski yer, yeni yer tablosu](https://github.com/ismail-cankaya/network-guard/blob/feature/1.2.0-redesigned-screens/docs/screens-1.2.md).
+
+- [x] **1.** `ManagedDeviceBar` Güvenlik ağında da: bağlantı ve yetki yazar, cihaz seçtirir. Motoru kurulu olmayan cihaz seçilemez
+- [x] **2.** Telefonda başlıklar ayrı sayfa, geniş pencerede sekme ve iki sütun
+- [x] **3.** Son 24 saatte engellenen denemelerin grafiği; süreli izinde 2 saat ve en çok 1 günlük özel süre
+- [x] **4.** Cihaz kapalıyken bekleyen değişiklikler görünür, tek tek vazgeçilir
+- [ ] Gerçek cihazda: bütün başlıklar telefonda ve bilgisayarda; özel süre; kapalı cihazda bekleyen değişiklik
+
+Kurulan motor 1.1.0'da kalır; yeni ekranlar onunla çalışır.
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

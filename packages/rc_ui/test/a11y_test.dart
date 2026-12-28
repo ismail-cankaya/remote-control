@@ -19,6 +19,7 @@ void main() {
           t,
           phone: phone,
           size: phone ? _phone : _pc,
+          guard: true,
           prefs: AppPrefs(mode: mode, pinnedApps: samplePins),
         );
         final problems = <String>[];

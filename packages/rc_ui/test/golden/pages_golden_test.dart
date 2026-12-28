@@ -125,6 +125,54 @@ void main() {
     }
   }
 
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    for (final phone in [true, false]) {
+      final where = phone ? 'phone' : 'pc';
+      testWidgets('Güvenlik ağı $where ${mode.name}', (t) async {
+        final nav = await pumpShell(
+          t,
+          phone: phone,
+          size: phone ? const Size(390, 844) : const Size(1280, 800),
+          prefs: AppPrefs(mode: mode),
+          pendingPower: false,
+          guard: true,
+        );
+        final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
+        Future<void> shot(String page) async {
+          await settle(t);
+          await expectLater(
+            find.byType(RcApp),
+            matchesGoldenFile('images/${where}_guard${page}_${mode.name}.png'),
+          );
+        }
+
+        nav.openDevice('pc', section: DeviceSection.networkGuard);
+        await shot('');
+        await t.tap(find.text('Süreli izin ver'));
+        await shot('_pass');
+        navigator.pop();
+        await settle(t);
+        await t.tap(find.text('Yönettiğin cihaz'));
+        await shot('_device');
+        navigator.pop();
+        await settle(t);
+        for (final (i, page) in const [
+          '_sites',
+          '_time',
+          '_people',
+          '_manage',
+        ].indexed) {
+          await openGuardTab(t, guardTabs[i]);
+          await shot(page);
+          if (phone) navigator.pop();
+          await settle(t);
+        }
+        nav.openDevice('salon', section: DeviceSection.networkGuard);
+        await shot('_off');
+      });
+    }
+  }
+
   testWidgets('oyun kolu düzenleri', (t) async {
     final nav = await pumpShell(t, phone: true, size: const Size(844, 390));
     nav.openDevice('pc');

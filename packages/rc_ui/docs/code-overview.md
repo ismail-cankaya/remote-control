@@ -310,3 +310,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-28 | 6.5.0 | Dijital denge ekranları `digital_balance_ui` paketinden (ADR-0099); `state/balance.dart` `RcBalanceHost`, `screens/balance_page.dart` parola sayfaları ve giriş |
 | 2026-12-28 | 6.5.1 | `BalanceDevicesRow` (Cihazlar satırı); `BalanceView` motor kurulu değilken eşli cihazda nasıl kurulacağını yazar |
 | 2026-12-28 | 6.5.2 | `widgets/managed_device_bar.dart`: Dijital denge'nin üstündeki cihaz seçimi; bölüm kendi kayar (`SectionBody` yok), altyazısı çubuktadır; `RcBalanceHost.name` |
+| 2026-12-28 | 6.5.3 | `ManagedDeviceBar.section`: çubuk Güvenlik ağında da; `NetworkGuardSection` kendi kayar, `NetworkGuardPending` bağlantı yokken bekleyenleri gösterir; `guardGlanceText` |

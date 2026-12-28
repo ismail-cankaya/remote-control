@@ -412,18 +412,20 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
    - Telefonda önce ebeveyn parolası belirlenir ve VPN izni verilir. İnternet trafiği bir yere gönderilmez; Android site adlarını denetlemeye yalnız bu izinle olanak verir.
 3. Yönetici cihazda denetlenen cihazın **Güvenlik ağı** bölümünü açın. Parola ya da (kaydettiyseniz) parmak izi ister.
 
-- **Serbest:** hiçbir kural uygulanmaz. **Yasaklılar kapalı:** yalnız listedeki siteler kapalı. **Yalnız izinliler:** listedeki izinliler dışında her şey kapalı. **Siteler kapalı:** hepsi kapalı; uzaktan kontrol aynı ağda çalışmaya devam eder.
+Üstteki **Yönettiğin cihaz** çubuğu değişikliklerin hangi cihaza gittiğini ve yetkinizi yazar; dokununca başka cihaza geçilir (6.5.3). Kurallar beş başlıktadır: **Özet, Siteler, Zaman, Kişiler, Koruma ve yönetim**. Bilgisayarda sekmedir, telefonda Özet'teki kutulardan açılır.
+
+- **Serbest:** hiçbir kural uygulanmaz. **Yasaklılar kapalı:** yalnız listedeki siteler kapalı. **Yalnız izinliler:** listedeki izinliler dışında her şey kapalı. **Bütün siteler kapalı:** hepsi kapalı; uzaktan kontrol aynı ağda çalışmaya devam eder.
 - Bir site, alt adresleriyle birlikte kapanır. Hazır siteler (YouTube, TikTok …) kendi içerik adreslerini de kapsar.
-- **Süreli izin** bir siteyi ya da hepsini kısa süre açar ya da kapatır. **Saatler** belirli gün ve saatlerde kendiliğinden uygular (ör. uyku saati).
-- **Profiller** (yalnız bilgisayar) bir hesabı ya da çocuk profilini kendi kurallarına bağlar.
-- **Ortak kurallar:** bir değişikliği başka cihazlara da yollar. Ulaşılamayan cihaz için **Bekliyor** yazar, ulaşınca gönderilir.
-- **Bekliyor** değişikliğin cihaza gitmediğini, **Gönderildi** kaydedildiğini, **Uygulandı** kuralın çalıştığını söyler.
+- **Süreli izin ver** bir siteyi ya da hepsini bir süre açar ya da kapatır; süreye dokununca başlar. **Özel süre** en çok 1 gündür. **Haftalık saatler** (Zaman) belirli gün ve saatlerde kendiliğinden uygular (ör. uyku saati).
+- **Kişiler** (yalnız bilgisayar) bir hesabı ya da çocuk profilini kendi kurallarına bağlar.
+- **Ortak kurallar** (Koruma ve yönetim): bir değişikliği başka cihazlara da yollar. Ulaşılamayan cihaz için **Bekliyor** yazar, ulaşınca gönderilir.
+- **Bekliyor** değişikliğin cihaza gitmediğini, **Gönderildi** kaydedildiğini, **Uygulandı** kuralın çalıştığını söyler. Cihaz kapalıyken bekleyenler tek tek yazar; **Vazgeç** gönderilmeden siler.
 - Yeni kapatılan site, açık bir sekmede bir süre daha çalışabilir.
-- **Kapatılan siteler** son 24 saatte kapatılanları gösterir; açılan siteler hiçbir yere kaydedilmez.
-- Kuralları yalnız yönetici ve yedeği görür ve değiştirir. Görevi **Yönetici** satırından başka bir eşli cihaza verebilirsiniz. Yönetici telefon kaybolursa yedek görevi devralır ya da cihazın başında parolayla yenisi seçilir.
+- **Son 24 saatte engellenen denemeler** (Özet) en çok denenen siteleri gösterir, **Listeyi aç** hepsini; açılan siteler hiçbir yere kaydedilmez.
+- Kuralları yalnız yönetici ve yedeği görür ve değiştirir. Görevi **Yönetici ve yedek** satırından başka bir eşli cihaza verebilirsiniz. Yönetici telefon kaybolursa yedek görevi devralır ya da cihazın başında parolayla yenisi seçilir.
 - Eklenti durursa internet açık kalır. Haber almak için sayfadaki öneriyle bildirimi açın.
 - **Telefonda** aynı anda tek VPN çalışır: başka bir VPN (ör. Tailscale) açılırsa Güvenlik ağı durur, o kapanınca sürer. Elle yazılmış bir **Özel DNS** kuralları aşar; sayfada uyarı çıkar.
-- **Kur** ya da **Güncelle** indiremiyorsa ve kip **Siteler kapalı** ya da **Yalnız izinliler** ise önce kısa bir süreli izin verin.
+- **Kur** ya da **Güncelle** indiremiyorsa ve kip **Bütün siteler kapalı** ya da **Yalnız izinliler** ise önce kısa bir süreli izin verin.
 - **Kendi uygulaması:** Güvenlik ağı 1.1.0'dan beri Uzaktan Kontrol olmadan, tek başına da kullanılabilir; o zaman kuralları yalnız cihazın başındaki uygulama yönetir. Buradan yönetmek için o uygulamanın **Yönetici** sayfasından telefonunuzu seçin. [Kılavuzu](https://github.com/ismail-cankaya/network-guard/blob/feature/1.1-standalone-app/docs/user-guide.md)
 - **Kaldırma:** o cihazın kendi Güvenlik ağı sayfasında **Kaldır** (5.8.0). Kurallar silinir, bütün siteler açılır, Uzaktan Kontrol kurulu kalır.
 - **Telefondaki parolayı unutursanız** eklentiyi kaldırıp yeniden kurun; kurallar silinir, yöneticiye haber gider.

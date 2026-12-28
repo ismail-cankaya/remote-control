@@ -7511,6 +7511,18 @@ abstract class RcLocalizations {
   /// **'Yaptığın değişiklikler yalnız seçtiğin cihaza gider.'**
   String get managedChooseHint;
 
+  /// Güvenlik ağı cihaz çubuğu (6.5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuralları sen yönetiyorsun'**
+  String get managedGuardYou;
+
+  /// Güvenlik ağı cihaz çubuğu (6.5.3)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetkin yok'**
+  String get managedGuardNo;
+
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:

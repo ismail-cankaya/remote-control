@@ -120,6 +120,56 @@ FakeBalance _sampleBalance() => FakeBalance()
     ),
   );
 
+/// Yöneticisi biz olan, kuralları açılmış cihaz.
+FakeNetguard _sampleGuard() => FakeNetguard()
+  ..unlocked = true
+  ..features = [
+    'sites',
+    'log',
+    'check',
+    'passes',
+    'schedules',
+    'profiles',
+    'protect',
+    'allowlist',
+  ]
+  ..log = [
+    for (final (site, n) in const [
+      ('m.youtube.com', 14),
+      ('www.tiktok.com', 9),
+      ('oyun.example', 4),
+    ])
+      {
+        'site': site,
+        'reason': 'blocked',
+        'count': n,
+        'at': '2026-01-05T09:00:00Z',
+      },
+  ]
+  ..list = {
+    'seq': 4,
+    'mode': 'list',
+    'sites': [
+      {'site': 'youtube.com', 'action': 'block', 'name': 'YouTube'},
+      {'site': 'tiktok.com', 'action': 'block', 'name': 'TikTok'},
+      {'site': 'okul.example', 'action': 'allow'},
+    ],
+    'schedules': [
+      {
+        'id': 's',
+        'name': 'Uyku',
+        'days': [1, 2, 3, 4, 5],
+        'from': '22:00',
+        'to': '07:00',
+        'action': 'closed',
+      },
+    ],
+    'profiles': [
+      {'id': 'c', 'name': 'Çocuk', 'link': 'kid:1', 'mode': 'allowlist'},
+    ],
+    'protect': {'browsers': true, 'vpn': false},
+  };
+
 /// Üç eşleşmiş cihaz: açık PC (`pc`), ağda olmayan PC (`salon`), telefon (`tel`).
 Future<NavNotifier> pumpShell(
   WidgetTester t, {
@@ -131,6 +181,7 @@ Future<NavNotifier> pumpShell(
     mirrorDevices: {'tel'},
   ),
   bool pendingPower = true,
+  bool guard = false,
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
@@ -141,7 +192,16 @@ Future<NavNotifier> pumpShell(
   final sessions = {
     'pc': () =>
         FakeAgentSession(
-            capabilities: _pcCaps,
+            capabilities: guard
+                ? Capabilities(
+                    states: {
+                      ..._pcCaps.states,
+                      Cap.netguard: CapabilityState.available,
+                    },
+                    sessionActive: true,
+                    user: 'ali',
+                  )
+                : _pcCaps,
             pending: pendingPower
                 ? PowerPending(
                     PowerAction.shutdown,
@@ -161,6 +221,7 @@ Future<NavNotifier> pumpShell(
           )
           ..messages = _sampleChat()
           ..balance = _sampleBalance()
+          ..netguard = _sampleGuard()
           ..support = (FakeSupport()..autoActive = true)
           ..openWindows = const [
             WindowInfo(
@@ -341,6 +402,16 @@ class _Gateway extends FakeGateway {
       (throw RcUnreachableException(a.host, a.port));
 }
 
+const guardTabs = ['Siteler', 'Zaman', 'Kişiler', 'Koruma ve yönetim'];
+
+/// Güvenlik ağının başlığını açar: PC'de sekme, telefonda kutu.
+Future<void> openGuardTab(WidgetTester t, String title) async {
+  await t.ensureVisible(find.text(title).last);
+  await settle(t);
+  await t.tap(find.text(title).last);
+  await settle(t);
+}
+
 /// Bütün sayfaları sırayla açar ve her birinde [visit]'i çağırır.
 Future<void> visitPages(
   WidgetTester t,
@@ -366,6 +437,26 @@ Future<void> visitPages(
     if (s == DeviceSection.apps) {
       nav.setAppsView(AppsView.processes);
       await at('PC İşlemler');
+    }
+    if (s == DeviceSection.networkGuard) {
+      final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
+      // Dar yerde başlıklar sekme değil, ayrı sayfadır.
+      final tabs = find.text('Özet').evaluate().isNotEmpty;
+      for (final tab in guardTabs) {
+        await openGuardTab(t, tab);
+        await at('PC networkGuard $tab');
+        if (!tabs) navigator.pop();
+        await settle(t);
+      }
+      if (tabs) await openGuardTab(t, 'Özet');
+      for (final open in ['Süreli izin ver', 'Yönettiğin cihaz']) {
+        await t.ensureVisible(find.text(open));
+        await settle(t);
+        await t.tap(find.text(open));
+        await at('PC networkGuard $open');
+        navigator.pop();
+        await settle(t);
+      }
     }
     if (s == DeviceSection.call) {
       await t.ensureVisible(find.text('Görüşme iste'));
@@ -442,6 +533,8 @@ Future<void> visitPages(
   }
   nav.openDevice('salon');
   await at('ulaşılamayan cihaz');
+  nav.openDevice('salon', section: DeviceSection.networkGuard);
+  await at('ulaşılamayan cihazın Güvenlik ağı');
   if (phone) {
     nav.openDevice('pc');
     nav.setMenu(true);

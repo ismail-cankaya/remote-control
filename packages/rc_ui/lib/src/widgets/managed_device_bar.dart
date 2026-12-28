@@ -11,18 +11,33 @@ import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/balance_page.dart';
+import '../screens/guard_hub.dart';
+import '../screens/network_guard.dart';
 import '../state/balance.dart';
+import '../state/guard_installer.dart';
 import '../state/providers.dart';
 import '../theme.dart';
 import '../theme/rc_colors.dart';
 import 'device_icon.dart';
 import 'status_dot.dart';
 
-/// Kuralların hangi cihaza gittiği: Dijital denge sayfalarının üstünde durur, dokununca cihaz
-/// seçtirir. [deviceId] null: bu cihaz.
+/// Kuralların hangi cihaza gittiği: Dijital denge ve Güvenlik ağı sayfalarının üstünde durur,
+/// dokununca cihaz seçtirir. [deviceId] null: bu cihaz.
 class ManagedDeviceBar extends ConsumerWidget {
-  const ManagedDeviceBar({super.key, required this.deviceId, this.person});
+  const ManagedDeviceBar({
+    super.key,
+    required this.deviceId,
+    this.section = DeviceSection.balance,
+    this.person,
+    this.detail,
+  });
   final String? deviceId;
+
+  /// Seçilen cihazda açılacak bölüm: Dijital denge ya da Güvenlik ağı.
+  final DeviceSection section;
+
+  /// Bağlıyken durumun yanında yazar; yoksa "Değişiklikler hemen uygulanır".
+  final String? detail;
 
   /// Telefonda cihazın yanındaki kişi seçimi.
   final ({String name, VoidCallback onTap})? person;
@@ -85,7 +100,15 @@ class ManagedDeviceBar extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: c.muted),
                 )
-              : StatusDot(presence, detail: connected ? l10n.managedNow : null),
+              : StatusDot(
+                  presence,
+                  detail: connected
+                      ? detail ??
+                            (section == DeviceSection.balance
+                                ? l10n.managedNow
+                                : null)
+                      : null,
+                ),
         ),
       ],
     );
@@ -98,6 +121,8 @@ class ManagedDeviceBar extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final navigator = Navigator.of(context);
     final nav = ref.read(navProvider.notifier);
+    final guard = section == DeviceSection.networkGuard;
+    final own = ownAgents(ref.read(pairedAgentsProvider).value ?? const []);
     // Bu bilgisayarda sayaç yoksa (eski servis) satırı da yoktur.
     final here =
         deviceId == null ||
@@ -108,7 +133,11 @@ class ManagedDeviceBar extends ConsumerWidget {
       title: l10n.managedChoose,
       subtitle: l10n.managedChooseHint,
       children: [
-        if (_phone)
+        if (guard) ...[
+          _GuardHere(selected: deviceId == null),
+          for (final a in own)
+            _GuardDevice(a, selected: a.deviceId == deviceId),
+        ] else if (_phone)
           _Choice(
             icon: _here,
             title: l10n.managedThisPhone,
@@ -122,22 +151,21 @@ class ManagedDeviceBar extends ConsumerWidget {
             selected: deviceId == null,
             onTap: () => navigator.pop(''),
           ),
-        for (final a in balanceComputers(
-          ownAgents(ref.read(pairedAgentsProvider).value ?? const []),
-        ))
-          _Device(a, selected: a.deviceId == deviceId),
+        if (!guard)
+          for (final a in balanceComputers(own))
+            _Device(a, selected: a.deviceId == deviceId),
       ],
     );
-    if (id == null || id == (deviceId ?? '')) return;
+    if (id == null || id == (deviceId ?? '') || !navigator.mounted) return;
     navigator.popUntil((r) => r.isFirst);
     if (id.isEmpty) {
       unawaited(
-        navigator.push(
-          MaterialPageRoute<void>(builder: (_) => const LocalBalancePage()),
-        ),
+        guard
+            ? openLocalNetworkGuard(navigator.context)
+            : openLocalBalance(navigator.context),
       );
     } else {
-      nav.openDevice(id, section: DeviceSection.balance);
+      nav.openDevice(id, section: section);
     }
   }
 }
@@ -215,6 +243,55 @@ class _Device extends ConsumerWidget {
     selected: selected,
     onTap: () => Navigator.of(context).pop(agent.deviceId),
   );
+}
+
+/// Güvenlik ağında bu cihaz; motor burada ne kurulu ne kurulabilirse satırı yoktur.
+class _GuardHere extends ConsumerWidget {
+  const _GuardHere({required this.selected});
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final setup = ref.watch(guardSetupProvider).value;
+    final local = ref.watch(localGuardProvider).value ?? false;
+    if (!selected && !local && setup == null) return const SizedBox.shrink();
+    return _Choice(
+      icon: ManagedDeviceBar._here,
+      title: l10n.thisDeviceTitle,
+      subtitle: Text(
+        selected ? l10n.managedHere : localGuardTitle(l10n, local, setup),
+      ),
+      selected: selected,
+      onTap: () => Navigator.of(context).pop(''),
+    );
+  }
+}
+
+/// Güvenlik ağında eşli cihaz; motor kurulu değilse seçilemez.
+class _GuardDevice extends ConsumerWidget {
+  const _GuardDevice(this.agent, {required this.selected});
+  final PairedAgent agent;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = agent.deviceId;
+    final glance = ref.watch(guardGlanceProvider(id));
+    final value = glance.hasError ? null : glance.value;
+    return _Choice(
+      icon: deviceIcon(agent.platform),
+      title: agent.displayName,
+      subtitle: value == null
+          ? StatusDot(ref.watch(presenceProvider(id)))
+          : Text(guardGlanceText(RcLocalizations.of(context), value)),
+      selected: selected,
+      // Ulaşılamayan cihaz da seçilir: bekleyen değişiklikleri orada görünür.
+      onTap: value == GuardGlance.absent
+          ? null
+          : () => Navigator.of(context).pop(id),
+    );
+  }
 }
 
 class _Choice extends StatelessWidget {

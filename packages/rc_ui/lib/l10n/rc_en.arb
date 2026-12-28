@@ -1239,6 +1239,8 @@
   "managedNow": "Changes apply right away",
   "managedChoose": "Which device do you want to manage?",
   "managedChooseHint": "Your changes go only to the device you pick.",
+  "managedGuardYou": "You manage the rules",
+  "managedGuardNo": "No permission",
   "managedThisPhone": "This phone",
   "managedPhoneNo": "Digital balance runs on computers; there is no time limit on the phone",
   "sectionBalance": "Digital balance",

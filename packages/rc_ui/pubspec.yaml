@@ -27,7 +27,7 @@ dependencies:
   netguard_ui:
     git:
       url: https://github.com/ismail-cankaya/network-guard.git
-      ref: ce89d5f8f81c6c274c3953b3db157e16dca227a7
+      ref: a533ca24e3e6d4883e384d5aea9bfccb1e9fbf2c
       path: packages/netguard_ui
   path_provider: ^2.1.0
   intl: ^0.20.3 # flutter_localizations ile aynı kısıt

@@ -25,6 +25,7 @@ void main() {
         phone: phone,
         size: size,
         textScale: scale,
+        guard: true,
       );
       await visitPages(
         t,

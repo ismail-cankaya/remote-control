@@ -4263,6 +4263,12 @@ class RcLocalizationsTr extends RcLocalizations {
       'Yaptığın değişiklikler yalnız seçtiğin cihaza gider.';
 
   @override
+  String get managedGuardYou => 'Kuralları sen yönetiyorsun';
+
+  @override
+  String get managedGuardNo => 'Yetkin yok';
+
+  @override
   String get managedThisPhone => 'Bu telefon';
 
   @override

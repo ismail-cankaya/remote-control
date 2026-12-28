@@ -4328,6 +4328,12 @@ class RcLocalizationsEn extends RcLocalizations {
       'Your changes go only to the device you pick.';
 
   @override
+  String get managedGuardYou => 'You manage the rules';
+
+  @override
+  String get managedGuardNo => 'No permission';
+
+  @override
   String get managedThisPhone => 'This phone';
 
   @override

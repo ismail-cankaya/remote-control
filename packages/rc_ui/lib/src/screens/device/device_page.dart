@@ -104,8 +104,8 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     final def = deviceSections.firstWhere((d) => d.id == section);
     final overview = section == DeviceSection.overview;
     // Cihaz ve durumu bölümün kendi çubuğundadır; bağlantı yokken de başka cihaz seçilebilir.
-    final managed = section == DeviceSection.balance;
-    Widget barred(Widget child) => managed ? _barred(child) : child;
+    final managed = _managed(section);
+    Widget barred(Widget child) => managed ? _barred(section, child) : child;
     final presence = ref.watch(presenceProvider(_id));
     final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));
     final strict = ref.watch(
@@ -220,6 +220,9 @@ class _DevicePageState extends ConsumerState<DevicePage> {
                     error is! RcPinMismatchException
                 ? BluetoothFallback(deviceId: _id)
                 : null,
+            pending: section == DeviceSection.networkGuard
+                ? NetworkGuardPending(deviceId: _id)
+                : null,
           ),
         ),
         _ => barred(const Center(child: CircularProgressIndicator())),
@@ -227,12 +230,16 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     );
   }
 
-  Widget _barred(Widget child) => Column(
+  /// Üstünde cihaz çubuğu duran bölümler.
+  static bool _managed(DeviceSection s) =>
+      s == DeviceSection.balance || s == DeviceSection.networkGuard;
+
+  Widget _barred(DeviceSection section, Widget child) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
         padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
-        child: ManagedDeviceBar(deviceId: _id),
+        child: ManagedDeviceBar(deviceId: _id, section: section),
       ),
       Expanded(child: child),
     ],
@@ -269,7 +276,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           ),
         ),
       );
-      return section == DeviceSection.balance ? _barred(reason) : reason;
+      return _managed(section) ? _barred(section, reason) : reason;
     }
     final android = platform == 'android';
     return switch (section) {
@@ -330,9 +337,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
         ],
       ),
       DeviceSection.balance => BalanceView(deviceId: _id),
-      DeviceSection.networkGuard => SectionBody(
-        children: [NetworkGuardSection(deviceId: _id)],
-      ),
+      DeviceSection.networkGuard => NetworkGuardSection(deviceId: _id),
       DeviceSection.power => SectionBody(
         children: [
           PendingPowerBanner(deviceId: _id),
@@ -477,7 +482,11 @@ class _ErrorView extends StatelessWidget {
     required this.onRetry,
     required this.onRemove,
     this.bluetooth,
+    this.pending,
   });
+
+  /// Cihaz dönünce gidecek değişiklikler.
+  final Widget? pending;
 
   /// Ağ olmadan çalışanlar.
   final Widget? bluetooth;
@@ -510,6 +519,13 @@ class _ErrorView extends StatelessWidget {
                 onPressed: onRemove,
                 child: Text(l10n.removeDevice),
               ),
+            if (pending case final p?) ...[
+              const SizedBox(height: 32),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: p,
+              ),
+            ],
             if (bluetooth case final b?) ...[const SizedBox(height: 32), b],
           ],
         ),

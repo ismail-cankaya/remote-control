@@ -38,6 +38,16 @@ GuardGlance guardGlance(Map<String, Object?> s) => switch (s) {
   _ => GuardGlance.stopped,
 };
 
+String guardGlanceText(RcLocalizations l, GuardGlance g) => switch (g) {
+  GuardGlance.absent => l.guardHubAbsent,
+  GuardGlance.noManager => l.guardHubNoManager,
+  GuardGlance.other => l.guardHubOther,
+  GuardGlance.managed => l.guardHubManaged,
+  GuardGlance.problem => l.guardHubProblem,
+  GuardGlance.stopped => l.guardHubStopped,
+  GuardGlance.update => l.networkGuardUpdate,
+};
+
 /// Cihaza bağlanıp durumu sorar; ulaşılamazsa hata.
 final guardGlanceProvider = FutureProvider.autoDispose
     .family<GuardGlance, String>((ref, id) async {
@@ -130,13 +140,7 @@ class _Device extends ConsumerWidget {
       subtitle: switch (value) {
         _ when failed => l10n.guardHubNoReach,
         null => l10n.allBalanceLoading,
-        GuardGlance.absent => l10n.guardHubAbsent,
-        GuardGlance.noManager => l10n.guardHubNoManager,
-        GuardGlance.other => l10n.guardHubOther,
-        GuardGlance.managed => l10n.guardHubManaged,
-        GuardGlance.problem => l10n.guardHubProblem,
-        GuardGlance.stopped => l10n.guardHubStopped,
-        GuardGlance.update => l10n.networkGuardUpdate,
+        final g => guardGlanceText(l10n, g),
       },
       onTap: () {
         if (failed) {

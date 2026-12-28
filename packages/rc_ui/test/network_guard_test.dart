@@ -1,12 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:netguard_ui/netguard_ui.dart' show GuardLanguage, guardLanguage;
+import 'package:netguard_ui/netguard_ui.dart'
+    show GuardLanguage, GuardStore, guardLanguage;
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 import 'package:rc_ui/src/screens/guard_hub.dart';
 import 'package:rc_ui/src/screens/network_guard.dart';
 import 'package:rc_ui/src/screens/settings/pc_alert_settings.dart';
 
+import 'a11y_pages.dart' show openGuardTab;
 import 'fake_admin.dart';
 import 'fakes.dart';
 
@@ -98,14 +101,14 @@ void main() {
     t,
   ) async {
     final s = await open(t, strict: true); // kanıtını kendi sorar
-    expect(find.text('Yasaklı siteler'), findsNothing);
+    expect(find.text('Site yasakla'), findsNothing);
     await t.tap(find.text('Aç'));
     await settle(t);
     await t.enterText(find.byType(TextField), 'parola');
     await t.pump();
     await t.tap(find.text('Aç').last);
     await settle(t);
-    await t.tap(find.text('Site ekle'));
+    await t.tap(find.text('Site yasakla'));
     await settle(t);
     await t.enterText(find.byType(TextField), 'ornek.com');
     await t.pump();
@@ -113,6 +116,7 @@ void main() {
     await settle(t);
     expect((s.netguard.list['sites']! as List).single['site'], 'ornek.com');
     expect(find.text('Uygulandı'), findsOneWidget);
+    expect(find.text('${a.displayName}: ornek.com yasaklandı'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await settle(t);
     expect(s.netguard.calls.last.$1, 'netguard.lock');
@@ -139,9 +143,13 @@ void main() {
       'Güvenlik ağı bu cihazda çalışmıyor',
       {'reason': 'guard_stopped'},
     );
+    await openGuardTab(t, 'Siteler');
     await t.tap(find.text('Serbest'));
     await settle(t);
-    expect(find.text('Güvenlik ağı bu cihazda çalışmıyor'), findsOneWidget);
+    expect(
+      find.textContaining('Güvenlik ağı bu cihazda çalışmıyor'),
+      findsWidgets,
+    );
     expect(find.text('Bekliyor'), findsOneWidget);
     guard.fail = null;
     guard.changes_.add(null);
@@ -173,6 +181,7 @@ void main() {
     tall(t);
     await show();
     guard.fail = const RcConnectionClosedException();
+    await openGuardTab(t, 'Siteler');
     await t.tap(find.text('Serbest'));
     await settle(t);
     await t.pumpWidget(const SizedBox());
@@ -209,16 +218,112 @@ void main() {
       ),
     );
     await settle(t);
+    await openGuardTab(t, 'Koruma ve yönetim');
     await t.ensureVisible(find.text('Aynı kuralları alacak cihaz ekle'));
     await t.tap(find.text('Aynı kuralları alacak cihaz ekle'));
     await settle(t);
     await t.tap(find.text('Çocuğun telefonu').last);
     await settle(t);
+    await openGuardTab(t, 'Siteler');
     await t.ensureVisible(find.text('Serbest'));
     await t.tap(find.text('Serbest'));
     await settle(t);
     expect(here.list['mode'], 'free');
     expect(there.list['mode'], 'free');
+  });
+
+  group('cihaz çubuğu (6.5.3)', () {
+    final b = agent('pc-2', name: 'Oda');
+
+    Future<void> two(
+      WidgetTester t,
+      AgentGateway g, {
+      GuardStore? store,
+    }) async {
+      tall(t);
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a, section: DeviceSection.networkGuard),
+          store: FakeStore([a, b]),
+          gateway: g,
+          guardStore: store,
+        ),
+      );
+      await settle(t);
+    }
+
+    FakeAgentSession session({bool guard = true, bool manager = true}) =>
+        FakeAgentSession(capabilities: caps(extra: {if (guard) Cap.netguard}))
+          ..netguard = (FakeNetguard()..manager = manager);
+
+    Future<void> choose(WidgetTester t) async {
+      await t.tap(find.text('Yönettiğin cihaz'));
+      await settle(t);
+      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+    }
+
+    testWidgets('yetkiyi yazar; başka cihaza geçer', (t) async {
+      await two(
+        t,
+        _PerDevice({'pc-1': session(), 'pc-2': session(manager: false)}),
+      );
+      expect(find.textContaining('Kuralları sen yönetiyorsun'), findsOne);
+      final nav = ProviderScope.containerOf(
+        t.element(find.byType(DeviceHarness)),
+      );
+      await choose(t);
+      expect(find.text('Kuralları bu cihaz yönetiyor'), findsOne);
+      await t.tap(find.text('Kuralları başka bir cihaz yönetiyor'));
+      await settle(t);
+      final now = nav.read(navProvider);
+      expect((now.deviceId, now.section), ('pc-2', DeviceSection.networkGuard));
+    });
+
+    testWidgets('yönetici değilse yetkisi olmadığını yazar', (t) async {
+      await two(
+        t,
+        _PerDevice({'pc-1': session(manager: false), 'pc-2': session()}),
+      );
+      expect(find.textContaining('Yetkin yok'), findsOne);
+    });
+
+    testWidgets('motoru olmayan cihaz seçilemez', (t) async {
+      await two(
+        t,
+        _PerDevice({'pc-1': session(), 'pc-2': session(guard: false)}),
+      );
+      await choose(t);
+      await t.tap(find.text('Kurulu değil'));
+      await settle(t);
+      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+    });
+
+    testWidgets('kapalı cihazda bekleyenler görünür, vazgeçilir', (t) async {
+      final store = MemoryGuardStore();
+      final s = session()..netguard.unlocked = true;
+      await two(t, _PerDevice({'pc-1': s}), store: store);
+      s.netguard.fail = const RcConnectionClosedException();
+      await openGuardTab(t, 'Siteler');
+      await t.tap(find.text('Serbest'));
+      await settle(t);
+      await t.pumpWidget(const SizedBox());
+      await settle(t);
+      expect(store.values, isNotEmpty);
+
+      await two(
+        t,
+        FakeGateway(openError: const RcConnectionClosedException()),
+        store: store,
+      );
+      expect(find.text('Yeniden bağlan'), findsOne);
+      expect(find.text('Yönettiğin cihaz'), findsOne);
+      expect(find.text('Gönderilmeyi bekleyen'), findsOne);
+      expect(find.text('Serbest'), findsOne);
+      await t.tap(find.text('Vazgeç'));
+      await settle(t);
+      expect(find.text('Gönderilmeyi bekleyen'), findsNothing);
+      expect(store.values, isEmpty);
+    });
   });
 
   testWidgets('telefonun Güvenlik ağı uyarısı açılır ve ayarlardan kapanır', (
@@ -323,11 +428,7 @@ void main() {
       ..removes = false;
     await t.pumpWidget(
       app(
-        const Scaffold(
-          body: SingleChildScrollView(
-            child: NetworkGuardSection(deviceId: null),
-          ),
-        ),
+        const Scaffold(body: NetworkGuardSection(deviceId: null)),
         admin: admin,
         guardInstaller: installer,
       ),

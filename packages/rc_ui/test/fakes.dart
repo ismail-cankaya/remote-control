@@ -1493,6 +1493,8 @@ class FakeNetguard implements NetguardApi {
   final calls = <(String, Map<String, Object?>)>[];
   String state = 'ready';
   bool unlocked = false, manager = true, key = false;
+  List<String> features = ['sites', 'log'];
+  List<Object?> log = [];
   Map<String, Object?> list = {'seq': 1, 'mode': 'list', 'sites': <Object?>[]};
   Object? fail;
 
@@ -1507,7 +1509,7 @@ class FakeNetguard implements NetguardApi {
       'status': {
         'engine': '0.3.0',
         'platform': 'windows',
-        'features': ['sites', 'log'],
+        'features': features,
         'hasManager': true,
         'health': {'active': true},
         if (manager) 'role': 'manager',
@@ -1537,6 +1539,8 @@ class FakeNetguard implements NetguardApi {
           'list': list,
           'health': {'active': true},
         };
+      case 'netguard.log.get':
+        return {'entries': log};
       case 'netguard.managers.get':
         return {
           'managers': <Object?>[],
