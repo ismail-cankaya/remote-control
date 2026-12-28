@@ -4312,6 +4312,17 @@ class RcLocalizationsEn extends RcLocalizations {
   String get sectionBalance => 'Digital balance';
 
   @override
+  String get balanceAbsent => 'Not installed on this computer';
+
+  @override
+  String get balanceAbsentHow =>
+      'Open Remote Control on the computer, go to Devices → Digital balance and press Install. It can\'t be installed from here.';
+
+  @override
+  String get balanceAbsentLimits =>
+      'The previous limits aren\'t applied right now; they come back once it\'s installed.';
+
+  @override
   String get balanceNotRunning => 'Not running; limits aren\'t applied';
 
   @override

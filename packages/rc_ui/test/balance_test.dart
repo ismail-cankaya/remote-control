@@ -1,5 +1,6 @@
 // Satırlar paketin kendi widget'larıdır (ADR-0099); testler onları türünden bulur.
 import 'package:digital_balance_ui/src/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -1610,7 +1611,7 @@ void main() {
       ),
     );
     await settle(t);
-    expect(find.text('Kurulu değil'), findsOneWidget);
+    expect(find.text('Bu bilgisayarda kurulu değil'), findsOneWidget);
     await t.tap(find.text('Dijital denge'));
     await settle(t);
     expect(find.textContaining('Önceki sınırlar'), findsOneWidget);
@@ -1625,6 +1626,83 @@ void main() {
     );
     await t.tap(find.byType(BackButton));
     await settle(t);
-    expect(find.text('Kurulu değil'), findsNothing);
+    expect(find.text('Bu bilgisayarda kurulu değil'), findsNothing);
+  });
+
+  testWidgets('kurulu değilken eşli cihazda bölüm nasıl kurulacağını yazar', (
+    t,
+  ) async {
+    await open(
+      t,
+      balance: FakeBalance()
+        ..accounts = const []
+        ..engine = const BalanceEngine('absent', limits: true)
+        ..parent = const BalanceParent(),
+    );
+    expect(find.text('Bu bilgisayarda kurulu değil'), findsOneWidget);
+    expect(find.textContaining('Kur\'a basın'), findsOneWidget);
+    expect(find.textContaining('Önceki sınırlar'), findsOneWidget);
+  });
+
+  testWidgets('çalışan motorda kurulum yazısı yok', (t) async {
+    await open(t);
+    expect(find.text('Bu bilgisayarda kurulu değil'), findsNothing);
+  });
+
+  testWidgets(
+    'bilgisayarda Cihazlar sayfasından kurulur, eşli cihaz olmasa da',
+    (t) async {
+      tall(t);
+      final gw = BalanceAdmin();
+      gw.balance
+        ..engine = const BalanceEngine('absent')
+        ..parent = const BalanceParent();
+      await t.pumpWidget(
+        app(
+          const DevicesScreen(),
+          admin: gw,
+          balanceInstaller: _Installer(gw.balance),
+        ),
+      );
+      await settle(t);
+      expect(find.text('Bu bilgisayarda kurulu değil'), findsOneWidget);
+      await t.tap(find.text('Dijital denge'));
+      await settle(t);
+      await t.tap(find.text('Kur'));
+      await settle(t);
+      await t.tap(find.text('Kur').last);
+      await settle(t);
+      await t.tap(find.byType(BackButton));
+      await settle(t);
+      expect(find.text('Bu bilgisayarda kurulu değil'), findsNothing);
+      expect(find.text('Dijital denge'), findsOneWidget);
+    },
+  );
+
+  testWidgets('telefonda Cihazlar satırı tek bilgisayarın bölümünü açar', (
+    t,
+  ) async {
+    tall(t);
+    await t.pumpWidget(app(const DevicesScreen(), store: FakeStore([a])));
+    await settle(t);
+    await t.tap(find.text('Dijital denge'));
+    await settle(t);
+    final nav = ProviderScope.containerOf(t.element(find.byType(DevicesScreen)))
+        .read(navProvider);
+    expect((nav.deviceId, nav.section), ('pc-1', DeviceSection.balance));
+  });
+
+  testWidgets('Ayarlar satırı durum okunamasa da görünür', (t) async {
+    tall(t);
+    final gw = BalanceAdmin()..balance.error = Exception('x');
+    await t.pumpWidget(
+      app(
+        const Scaffold(body: SingleChildScrollView(child: AccessSettings())),
+        admin: gw,
+        balanceInstaller: _Installer(gw.balance),
+      ),
+    );
+    await settle(t);
+    expect(find.text('Dijital denge'), findsOneWidget);
   });
 }

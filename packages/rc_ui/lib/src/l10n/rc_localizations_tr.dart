@@ -4247,6 +4247,17 @@ class RcLocalizationsTr extends RcLocalizations {
   String get sectionBalance => 'Dijital denge';
 
   @override
+  String get balanceAbsent => 'Bu bilgisayarda kurulu değil';
+
+  @override
+  String get balanceAbsentHow =>
+      'Bilgisayarda Uzaktan Kontrol\'ü açın, Cihazlar → Dijital denge\'de Kur\'a basın. Buradan kurulamaz.';
+
+  @override
+  String get balanceAbsentLimits =>
+      'Önceki sınırlar şu anda uygulanmıyor; kurunca kendiliğinden gelir.';
+
+  @override
   String get balanceNotRunning => 'Çalışmıyor; sınırlar uygulanmıyor';
 
   @override

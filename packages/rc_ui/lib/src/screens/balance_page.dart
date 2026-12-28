@@ -11,6 +11,8 @@ import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
 import '../state/providers.dart';
 import '../widgets/admin_mode.dart';
+import '../widgets/rc_box.dart';
+import '../widgets/settings_group.dart';
 import 'settings/pc_alert_settings.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
@@ -45,11 +47,83 @@ class BalanceView extends ConsumerWidget {
   final String? deviceId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ui.BalanceView(
-    host: RcBalanceHost(deviceId),
-    installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ui.BalanceView(
+      host: RcBalanceHost(deviceId),
+      installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
+    );
+    final engine = deviceId == null
+        ? null
+        : ref.watch(balanceProvider(deviceId)).value?.engine;
+    if (engine?.state != 'absent') return view;
+    final l10n = RcLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RcBox(
+          icon: Icons.hourglass_bottom_outlined,
+          title: l10n.balanceAbsent,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              [
+                if (engine!.limits) l10n.balanceAbsentLimits,
+                l10n.balanceAbsentHow,
+              ].join('\n\n'),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        view,
+      ],
+    );
+  }
 }
+
+/// Cihazlar sayfasındaki satır: bilgisayarda kendi sayfasını (kurma da orada), telefonda eşli tek
+/// bilgisayarın bölümünü açar. Birden çok bilgisayarın satırı [AllComputersPage]'dir.
+class BalanceDevicesRow extends ConsumerWidget {
+  const BalanceDevicesRow({super.key});
+
+  /// Satırın açacağı bir yer var.
+  static bool shows(WidgetRef ref, List<PairedAgent> paired) =>
+      ref.watch(balanceInstallerProvider) != null ||
+      balanceComputers(ownAgents(paired)).length == 1;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final local = ref.watch(balanceInstallerProvider) != null;
+    return NavRow(
+      icon: Icons.hourglass_bottom_outlined,
+      title: l10n.sectionBalance,
+      subtitle: local
+          ? localBalanceHint(l10n, ref.watch(balanceProvider(null)).value)
+          : l10n.overviewBalance,
+      onTap: () {
+        if (local) {
+          openLocalBalance(context);
+          return;
+        }
+        final own = balanceComputers(
+          ownAgents(ref.read(pairedAgentsProvider).value ?? const []),
+        );
+        if (own.isEmpty) return;
+        ref
+            .read(navProvider.notifier)
+            .openDevice(own.first.deviceId, section: DeviceSection.balance);
+      },
+    );
+  }
+}
+
+/// Bu bilgisayarın satırındaki kısa durum; [list] null: henüz okunmadı ya da okunamadı.
+String localBalanceHint(RcLocalizations l10n, ui.BalanceList? list) =>
+    switch (list?.engine?.state) {
+      null => l10n.overviewBalance,
+      'absent' => l10n.balanceAbsent,
+      _ => l10n.balanceNotRunning,
+    };
 
 /// Bu bilgisayarda ekrandaki kişinin sayfası.
 class ChildPage extends StatelessWidget {

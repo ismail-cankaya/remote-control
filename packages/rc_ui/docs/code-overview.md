@@ -308,3 +308,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-25 | 6.3.0 | Misafir (ADR-0097): `GuestView`, `GuestLeft`, `startGuestPairing`; `ownAgents` kendi başına bağlanan işlerden misafir olunan cihazları çıkarır |
 | 2026-12-25 | 6.4.0 | Sesli komut (ADR-0098): `lib/src/voice/` — `voice_command.dart` cümle çözümleyicisi, `voice_runner.dart` cihazda uygulama, `voice_sheet.dart` pencere ve düğme, `speech_input.dart` kanal |
 | 2026-12-28 | 6.5.0 | Dijital denge ekranları `digital_balance_ui` paketinden (ADR-0099); `state/balance.dart` `RcBalanceHost`, `screens/balance_page.dart` parola sayfaları ve giriş |
+| 2026-12-28 | 6.5.1 | `BalanceDevicesRow` (Cihazlar satırı); `BalanceView` motor kurulu değilken eşli cihazda nasıl kurulacağını yazar |

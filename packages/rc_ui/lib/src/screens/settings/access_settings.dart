@@ -80,25 +80,23 @@ class _NetworkGuard extends ConsumerWidget {
   }
 }
 
-/// Bu bilgisayardaki süre sayacı ve sınırlar; hizmet desteklemiyorsa boş.
+/// Bu bilgisayardaki süre sayacı ve sınırlar; hizmet desteklemiyorsa ve uygulamadan kurulamıyorsa boş.
 class _Balance extends ConsumerWidget {
   const _Balance();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final balance = ref.watch(balanceProvider(null)).value;
-    if (balance == null) return const SizedBox.shrink();
+    if (balance == null && ref.watch(balanceInstallerProvider) == null) {
+      return const SizedBox.shrink();
+    }
     final l10n = RcLocalizations.of(context);
     return SettingsGroup(
       children: [
         NavRow(
           icon: Icons.hourglass_bottom_outlined,
           title: l10n.sectionBalance,
-          subtitle: switch (balance.engine?.state) {
-            null => l10n.overviewBalance,
-            'absent' => l10n.guardHubAbsent,
-            _ => l10n.balanceNotRunning,
-          },
+          subtitle: localBalanceHint(l10n, balance),
           onTap: () => openLocalBalance(context),
         ),
       ],

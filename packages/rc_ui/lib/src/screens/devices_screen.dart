@@ -91,10 +91,13 @@ class DevicesScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
-              if (paired.isNotEmpty) ...[
+              if (paired.isNotEmpty ||
+                  BalanceDevicesRow.shows(ref, paired)) ...[
                 const SizedBox(height: 28),
                 SettingsGroup(
                   children: [
+                    if (BalanceDevicesRow.shows(ref, paired))
+                      const BalanceDevicesRow(),
                     if (balanceComputers(paired).length > 1)
                       NavRow(
                         icon: Icons.child_care,
@@ -106,12 +109,13 @@ class DevicesScreen extends ConsumerWidget {
                           ),
                         ),
                       ),
-                    NavRow(
-                      icon: Icons.shield_outlined,
-                      title: l10n.sectionNetworkGuard,
-                      subtitle: l10n.guardHubHint,
-                      onTap: () => openGuardHub(context),
-                    ),
+                    if (paired.isNotEmpty)
+                      NavRow(
+                        icon: Icons.shield_outlined,
+                        title: l10n.sectionNetworkGuard,
+                        subtitle: l10n.guardHubHint,
+                        onTap: () => openGuardHub(context),
+                      ),
                   ],
                 ),
               ],

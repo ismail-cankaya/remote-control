@@ -7481,6 +7481,24 @@ abstract class RcLocalizations {
   /// **'Dijital denge'**
   String get sectionBalance;
 
+  /// Dijital denge eklentisi (6.5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayarda kurulu değil'**
+  String get balanceAbsent;
+
+  /// Dijital denge eklentisi (6.5.1); düğmenin adı Kur
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda Uzaktan Kontrol\'ü açın, Cihazlar → Dijital denge\'de Kur\'a basın. Buradan kurulamaz.'**
+  String get balanceAbsentHow;
+
+  /// Dijital denge eklentisi (6.5.1)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki sınırlar şu anda uygulanmıyor; kurunca kendiliğinden gelir.'**
+  String get balanceAbsentLimits;
+
   /// No description provided for @balanceNotRunning.
   ///
   /// In tr, this message translates to:
