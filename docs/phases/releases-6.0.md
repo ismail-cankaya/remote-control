@@ -18,6 +18,7 @@
 | 6.4.1 | Telefonun erişim noktasında ekran yayını | `fix/6.4.1-screen-over-hotspot` | 120 | — | 👀 |
 | 6.4.2 | Tamamen kapatınca çökme | `fix/6.4.2-crash-on-exit` | 121 | — | 👀 |
 | 6.4.3 | Güvenlik ağının kurulumu (motor 1.1.0) | `fix/6.4.3-network-guard-install` | 122 | 0088 | 👀 |
+| 6.5.0 | Dijital denge ayrı eklenti (motor 1.0.0) | `feature/6.5.0-digital-balance-plugin` | 123 | 0099 | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -173,6 +174,18 @@ Misafir akışı iki ajanla da (Go wine altında, Android çekirdeği JVM'de) ge
 - [ ] network-guard [v1.1.0'ı yayımlama](https://github.com/ismail-cankaya/network-guard/blob/feature/1.1-standalone-app/docs/release.md); yayımlanana kadar **Kur** aynı hatayı verir
 - [ ] Yayından sonra bilgisayarda **Kur** (önce geri yükleme noktası)
 - [ ] Yayından sonra telefonda **Kur**
+
+## 6.5.0 — Dijital denge eklentisi
+
+Tasarım ve davranış değişmedi; kod [digital-balance](https://github.com/ismail-cankaya/digital-balance) deposuna taşındı.
+
+- [x] **1.** Ajan: köprü (`internal/digitalbalance`), parola ve onay anahtarı (`internal/parent`), eski verinin bir kez taşınması; eski motor çıkarıldı
+- [x] **2.** Ekranlar `digital_balance_ui` paketinden; `rc_ui` yalnız bağlantıyı, Yönetici Modu'nu ve parola sayfalarını verir
+- [x] **3.** Kurma ve kaldırma: Ayarlar → Bu PC'ye erişim → Dijital denge (`driversetup/balance.go`)
+- [x] **4.** Telefonun çocuk modu `digital_balance_phone` paketinden
+- [x] Geçiş, 6.4.3'ün kendi koduyla üretilmiş veritabanıyla sınandı: kurallar, profiller, parola, anahtar, kullanım kaydı
+- [ ] digital-balance [v1.0.0'ı yayımlama](https://github.com/ismail-cankaya/digital-balance/blob/release/1.0.0/docs/release.md); yayımlanana kadar **Kur** dosyayı bulamaz
+- [ ] Gerçek cihazda: [elle denenecekler](https://github.com/ismail-cankaya/digital-balance/blob/release/1.0.0/docs/manual-tests.md)
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 
