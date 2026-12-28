@@ -103,5 +103,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0097](0097-guest-access.md) | Misafir erişimi | Kabul | Kullanıcı |
 | [0098](0098-voice-commands.md) | Sesli komut | Kabul | Kullanıcı |
 | [0099](0099-digital-balance-plugin.md) | Dijital denge ayrı kurulan eklentidir | Kabul | Kullanıcı |
+| [0100](0100-plugins-in-setup.md) | Eklentiler kurulum ekranından da kurulur | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

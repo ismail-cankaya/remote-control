@@ -19,7 +19,7 @@
 | 6.4.2 | Tamamen kapatınca çökme | `fix/6.4.2-crash-on-exit` | 121 | — | 👀 |
 | 6.4.3 | Güvenlik ağının kurulumu (motor 1.1.0) | `fix/6.4.3-network-guard-install` | 122 | 0088 | 👀 |
 | 6.5.0 | Dijital denge ayrı eklenti (motor 1.0.0) | `feature/6.5.0-digital-balance-plugin` | 123 | 0099 | 👀 |
-| 6.5.1 | Dijital denge kurulu değilken de görünür | `fix/6.5.1-digital-balance-visibility` | 124 | 0099 | 👀 |
+| 6.5.1 | Dijital denge kurulu değilken de görünür | `fix/6.5.1-digital-balance-visibility` | 124 | 0099, 0100 | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -195,7 +195,8 @@ Tasarım ve davranış değişmedi; kod [digital-balance](https://github.com/ism
 - [x] **1.** Ajan: `balance.limit` motor kurulu değilken de `available`; uzaktan `balance.get` motorun durumunu döner
 - [x] **2.** Cihazın Dijital denge bölümü kurulu olmadığını ve nasıl kurulacağını yazar
 - [x] **3.** Cihazlar sayfasında Dijital denge satırı: bilgisayarda kurma sayfasını, telefonda bilgisayarın bölümünü açar
-- [ ] Gerçek cihazda: telefonda bölüm görünür; bilgisayarda Cihazlar → Dijital denge → **Kur**; sınırlar geri gelir
+- [x] **4.** Kurulum ekranında Dijital denge ve Güvenlik ağı tikleri, varsayılan işaretli ([ADR-0100](../adr/0100-plugins-in-setup.md)); uygulama içinden güncellemede kurulmazlar
+- [ ] Gerçek cihazda: kurulum ekranındaki tikler iki eklentiyi kurar; telefonda bölüm görünür; bilgisayarda Cihazlar → Dijital denge → **Kur**; sınırlar geri gelir
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

@@ -44,6 +44,10 @@ Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Masaüstü kısayolu oluştur"; Flags: unchecked
 Name: "defender"; Description: "Kurulum klasörünü Microsoft Defender taramasından hariç tut (yalnız bu klasör). Program imzasız ve ekranı yakalayıp fare/klavye gönderdiği için Defender onu yanlışlıkla uzaktan erişim aracı sanıp engelleyebilir; engellenirse bunu seçin."; GroupDescription: "Microsoft Defender:"; Flags: unchecked
+; Eklentiler (ADR-0100) varsayılan işaretli. Uygulama içinden güncellemede sayfa görünmez: sorulmadan
+; kurulmasınlar diye görevler orada yoktur. İşareti kaldırmak kurulu eklentiyi kaldırmaz.
+Name: "digitalbalance"; Description: "Dijital denge'yi indir ve kur (yaklaşık 9 MB). Bu bilgisayarda geçen süreyi sayar ve koyduğunuz sınırları uygular. Kurmak yeni sınır koymaz; önceden koyduğunuz sınırlar varsa geri gelir."; GroupDescription: "Eklentiler (kuruluysa güncellenir; sonradan uygulamadan da kurulabilir):"; Check: not IsAppUpdate
+Name: "networkguard"; Description: "Güvenlik ağı'nı indir ve kur. Seçtiğiniz siteleri bu bilgisayarda kapatır. Kurmak tek başına hiçbir siteyi kapatmaz; kuralları seçtiğiniz yönetici belirler."; GroupDescription: "Eklentiler (kuruluysa güncellenir; sonradan uygulamadan da kurulabilir):"; Check: not IsAppUpdate
 Name: "gamepad"; Description: "Oyun kolu sürücüsünü indir ve kur (telefonu oyun kolu olarak kullanmak için; yaklaşık 40 MB). usbip-win2 ve VIIPER resmî GitHub sayfalarından indirilir. Kurulurken USB aygıtları kısa süre kopabilir ve sonunda bilgisayarı yeniden başlatmanız gerekir. Sürücü Windows çekirdeğinde çalışır; hatalı bir sürüm mavi ekrana yol açabilir. Sonradan Ayarlar'dan da kurulabilir."; GroupDescription: "Oyun kolu:"; Flags: unchecked; Check: PadDriverMissing
 
 [Files]
@@ -71,6 +75,7 @@ Type: files; Name: "{app}\app\*_test.exe"
 ; listesinden kaldırılır.
 Type: filesandordirs; Name: "{app}\drivers"
 Type: filesandordirs; Name: "{app}\netguard-setup"
+Type: filesandordirs; Name: "{app}\digitalbalance-setup"
 Type: filesandordirs; Name: "{app}\update"
 
 [Icons]
@@ -258,6 +263,43 @@ begin
       mbInformation, MB_OK, IDOK);
 end;
 
+// rc-service plugins.go'daki çıkış kodları.
+function PluginMessage(Code: Integer): String;
+begin
+  case Code of
+    11: Result := 'İndirilemedi; internet bağlantısını denetleyin.';
+    12: Result := 'İndirilen dosya beklenen dosya değil.';
+    13: Result := 'Eklentinin kurulum programı hata verdi.';
+    14: Result := 'Başka bir kurulum sürüyor.';
+    15: Result := 'Bu sürüm indirme sayfasında bulunamadı.';
+  else
+    Result := 'Kurulum tamamlanamadı (kod ' + IntToStr(Code) + ').';
+  end;
+end;
+
+// Uygulamadaki "Kur" ile aynı komut. Güncel eklentiye dokunmaz; hata Remote Control kurulumunu bozmaz.
+procedure InstallPlugin(Task, Title, Cmd: String);
+var
+  Code: Integer;
+  Page: TOutputMarqueeProgressWizardPage;
+begin
+  if not WizardIsTaskSelected(Task) then
+    Exit;
+  Page := CreateOutputMarqueeProgressPage(Title,
+    'Eklenti indiriliyor ve kuruluyor. Bağlantı hızına göre birkaç dakika sürebilir.');
+  Page.Show;
+  try
+    Page.Animate;
+    Code := RunService(ExpandConstant('{app}\rc-service.exe'), Cmd);
+  finally
+    Page.Hide;
+  end;
+  if Code <> 0 then
+    SuppressibleMsgBox('Remote Control kuruldu ama ' + Title + ' kurulamadı. ' + PluginMessage(Code) + #13#10#13#10 +
+      'Sonra yeniden denemek için: Ayarlar > Bu PC''ye erişim > ' + Title + '.',
+      mbInformation, MB_OK, IDOK);
+end;
+
 function NeedRestart(): Boolean;
 begin
   Result := PadNeedsRestart;
@@ -276,6 +318,8 @@ begin
     Code := RunService(ExpandConstant('{app}\rc-service.exe'), 'install');
     if Code <> 0 then
       SuppressibleMsgBox('Remote Control servisi kurulamadı. ' + ServiceMessage(Code), mbError, MB_OK, IDOK);
+    InstallPlugin('digitalbalance', 'Dijital denge', 'install-digital-balance');
+    InstallPlugin('networkguard', 'Güvenlik ağı', 'install-network-guard');
     InstallPadDriver();
   end;
 end;

@@ -15,7 +15,7 @@ Motor ayrı indiriliyordu: dosyayı bulmak, yönetici penceresi açmak ve komut 
 5. Sürüm `driversetup/guard.go` ve `GuardInstaller.kt` içindedir; bir test ikisinin aynı olduğunu denetler.
 
 ## Değerlendirilen Alternatifler
-- **Kurulum paketine koymak:** motor yalnız denetlenecek cihaza kurulsun istendi.
+- **Kurulum paketine koymak:** motor yalnız denetlenecek cihaza kurulsun istendi. (6.5.1'de kurulum ekranına kaldırılabilir bir tik geldi: [ADR-0100](0100-plugins-in-setup.md).)
 - **En yeni sürümü sormak:** doğrulama için ayrı bir imza anahtarı gerekirdi.
 
 ## Sonuçlar

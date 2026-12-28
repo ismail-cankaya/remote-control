@@ -12,6 +12,7 @@ Remote Control ile telefondan Windows PC'yi (güç, dosyalar, işlemler, canlı 
 2. **SmartScreen uyarısı:** Kurulum paketi ticari bir sertifikayla imzalı olmadığı için Windows "Windows kişisel bilgisayarınızı korudu" diyebilir. **Ek bilgi → Yine de çalıştır** ile devam edin. Dosyayı yalnız kendi derlediğiniz ya da güvendiğiniz kaynaktan aldıysanız yapın.
 3. Yönetici onayı (UAC) isteyecektir: servis kurulacağı için gereklidir.
 4. Kurulum seçenekleri:
+   - **Dijital denge** ve **Güvenlik ağı** (varsayılan açık, 6.5.1). İnternetten indirilip kurulur; istemediğinizin işaretini kaldırın. Kurmak yeni sınır koymaz, site kapatmaz. Kuruluysa güncellenir; işareti kaldırmak kurulu olanı kaldırmaz. Güvenlik ağını ilk kez kuruyorsanız önce geri yükleme noktası oluşturun.
    - **Masaüstü kısayolu** (isteğe bağlı).
    - **Windows Defender istisnası** (varsayılan kapalı). Defender ekran yakalama ve giriş bileşenlerini yanlışlıkla şüpheli görüp silerse işaretleyin; yalnız kurulum klasörünü (`C:\Program Files\RemoteControl`) istisnaya ekler. Sorun yaşamıyorsanız işaretlemeyin.
    - **Oyun kolu sürücüsünü indir ve kur** (varsayılan kapalı). Telefonu [oyun kolu](#14-oyun-kolu-telefondan) olarak kullanacaksanız işaretleyin; internet ve sonunda yeniden başlatma ister. Sonradan Ayarlar'dan da kurulur.
@@ -121,7 +122,7 @@ Yeni bir sürüm yayımlanınca **Cihazlar** sayfasının başında **Yeni sür�
 Dosya, imzası ve özeti tutmazsa kurulmaz. Her cihaz kendini günceller; başka bir cihazı uzaktan güncelleyemezsiniz. Elle bakmak ya da günlük denetimi kapatmak için: **Ayarlar → Hakkında → Güncelleme**. "Henüz yayımlanmış bir sürüm yok" yazısı hata değildir: GitHub'da sürüm açılmamıştır.
 
 ### Elle
-- **PC:** Yeni `RemoteControl-Setup-<sürüm>.exe`'yi eskisinin üzerine kurun. Servis durdurulup yenisi kurulur; eşleşmeler ve ayarlar korunur. Açık masaüstü uygulaması kurulum sırasında kapatılır.
+- **PC:** Yeni `RemoteControl-Setup-<sürüm>.exe`'yi eskisinin üzerine kurun. Servis durdurulup yenisi kurulur; eşleşmeler ve ayarlar korunur. Uygulama içinden güncellerken eklentiler kurulmaz. Açık masaüstü uygulaması kurulum sırasında kapatılır.
 - **Telefon:** Yeni APK'yı eskisinin üzerine kurun. Aynı imza anahtarıyla imzalı olduğu sürece eşleşmeler korunur.
 - İki tarafı **aynı sürümde** tutun. "Uygulamaları aynı sürüme güncelleyin" uyarısı görürseniz bir taraf eski kalmıştır.
 
@@ -391,7 +392,7 @@ Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.
 ### Dijital denge
 Bilgisayarda her hesabın ve çocuğun ne kadar kullandığını gösterir, sınır koyar. 6.5.0'dan beri ayrı kurulan bir eklentidir.
 
-- **Kurma:** bilgisayarda **Cihazlar → Dijital denge → Kur** (**Ayarlar → Bu PC'ye erişim**'de de var). Windows yönetici onayı ister. Telefondan kurulamaz; cihazın bölümü nasıl kurulacağını yazar.
+- **Kurma:** kurulum ekranındaki tikle ya da bilgisayarda **Cihazlar → Dijital denge → Kur** (**Ayarlar → Bu PC'ye erişim**'de de var). Windows yönetici onayı ister. Telefondan kurulamaz; cihazın bölümü nasıl kurulacağını yazar.
 - **Güncelledikten sonra:** 6.4 ya da öncesinde koyduğunuz sınırlar, **Kur**'a basana kadar uygulanmaz. Kurunca sınırlar, profiller, süreler ve kayıtlar kendiliğinden gelir; ebeveyn parolası değişmez.
 - **Yeri:** telefonda ve başka bilgisayarda cihazın **Dijital denge** bölümü, bilgisayarın kendisinde kurduğunuz sayfa.
 - **Kaldırma:** aynı sayfadan. Sınırlar ve kayıtlar da silinir.
