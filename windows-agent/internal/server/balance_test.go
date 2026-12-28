@@ -775,7 +775,7 @@ func TestBalanceHoursAndExceptions(t *testing.T) {
 	}
 }
 
-// Eklenti kurulu değilken: sayfa kapalıdır, ebeveyn parolası yine konur ve sorulur.
+// Eklenti kurulu değilken: bölüm yine görünür ve kurulu olmadığını söyler, ebeveyn parolası konur ve sorulur.
 func TestBalanceWithoutEngine(t *testing.T) {
 	e, _, b, _ := balanceEnvAt(t, "")
 	c := e.pairedClient("telefon")
@@ -783,11 +783,15 @@ func TestBalanceWithoutEngine(t *testing.T) {
 		t.Fatalf("durum %s", got)
 	}
 	caps := resultOf(t, c.call("device.capabilities", map[string]any{}))["capabilities"].(map[string]any)
-	if caps["balance.limit"] != "unsupported" {
-		t.Errorf("yetenek %v", caps["balance.limit"])
+	if caps["balance.limit"] != "available" || caps["balance.app"] != "unsupported" || caps["balance.extra"] != "unsupported" {
+		t.Errorf("yetenekler %v %v %v", caps["balance.limit"], caps["balance.app"], caps["balance.extra"])
 	}
-	if got := reasonOf(t, c.call("balance.get", map[string]any{})); got != "balance_stopped" {
-		t.Errorf("get %q", got)
+	got := resultOf(t, c.call("balance.get", map[string]any{}))
+	if eng, _ := got["engine"].(map[string]any); eng["state"] != "absent" || len(got["accounts"].([]any)) != 0 {
+		t.Errorf("uzaktan %v", got)
+	}
+	if got := reasonOf(t, c.call("balance.week", map[string]any{"sid": kidSID})); got != "balance_stopped" {
+		t.Errorf("week %q", got)
 	}
 	c.elevate()
 	share := map[string]any{"sid": kidSID, "shared": true, "account": "yonetici", "password": authz.FakePassword}

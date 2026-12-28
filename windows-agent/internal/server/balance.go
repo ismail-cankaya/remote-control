@@ -229,8 +229,8 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		}
 		params = p
 	}
-	if msg.Method == "balance.get" && by.Local && b.Info().State != digitalbalance.StateReady {
-		return s.balanceAfter(ctx, by, from) // sayfada kurma kartı ve ebeveyn parolası görünür
+	if msg.Method == "balance.get" && b.Info().State != digitalbalance.StateReady {
+		return s.balanceAfter(ctx, by, from) // sayfada motorun durumu ve ebeveyn parolası görünür
 	}
 	raw, err := b.Call(ctx, msg.Method, from, params)
 	if err != nil {

@@ -95,7 +95,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "sync.folder": fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"message.chat":   avail(s.d.Messages != nil),
-			"balance.limit":  limits,
+			"balance.limit":  avail(s.d.Balance != nil), // motor kurulu değilken de: bölüm bunu söyler
 			"balance.app":    limits,
 			"balance.extra":  limits, // ek süre isteği
 			"balance.hours":  limits, // kullanım saatleri ve istisnalar
