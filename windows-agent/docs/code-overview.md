@@ -435,3 +435,4 @@
 | 2026-12-27 | 6.4.3 | `driversetup/guard.go`: kurulan Güvenlik ağı motoru 1.1.0; 1.0.0 hiç yayımlanmadığı için **Kur** 404 alıyordu |
 | 2026-12-28 | 6.5.0 | Dijital denge ayrı motora taşındı (ADR-0099): `internal/balance`, `internal/shade` ve yardımcıdaki süre işleri çıkarıldı; `internal/digitalbalance`, `internal/parent`, `driversetup/balance.go` eklendi |
 | 2026-12-28 | 6.5.1 | `balance.limit` motor kurulu değilken de `available`, uzaktan `balance.get` motorun durumunu döner. Kurulum ekranındaki eklenti tikleri `install-digital-balance` ve `install-network-guard`'ı çalıştırır (ADR-0100, `installer_test.go`) |
+| 2026-12-28 | 6.5.3 | `driversetup/balance.go`: kurulan Dijital denge motoru 1.1.0 (bir güne kadar her dakika ek süre) |

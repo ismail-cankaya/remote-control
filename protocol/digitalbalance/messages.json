@@ -4009,10 +4009,10 @@
   }
  },
  {
-  "detail": "TEST\\cocuk: 20 dk ek süre",
+  "detail": "TEST\\cocuk: 1441 dk ek süre",
   "error": {
    "code": "invalid_params",
-   "message": "minutes 0, 15, 30 ya da 60 olmalı"
+   "message": "minutes 0-1440 olmalı"
   },
   "from": {
    "admin": true
@@ -4020,7 +4020,7 @@
   "method": "balance.answer",
   "params": {
    "id": 1,
-   "minutes": 20,
+   "minutes": 1441,
    "sid": "S-1-5-21-0-1001"
   }
  },
@@ -4624,7 +4624,7 @@
   },
   "method": "balance.give",
   "params": {
-   "minutes": 7,
+   "minutes": 1441,
    "sid": "S-1-5-21-0-1001"
   }
  },

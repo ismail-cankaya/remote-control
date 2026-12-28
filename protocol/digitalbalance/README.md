@@ -50,7 +50,7 @@ Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekrand
 | `balance.remove` | `{sid, id}` |
 | `balance.skip` | `{sid, id, skip: bool}` — "Bugün uygulama" |
 | `balance.ask` | `{id}` — kural için ek süre ister. Yalnız `local`; kuralın hesabı ekranda olmalıdır |
-| `balance.answer` | `{sid, id, request, minutes: 0\|15\|30\|60}` — ek süre isteğini yanıtlar. 0 reddeder |
+| `balance.answer` | `{sid, id, request, minutes: 0…1440}` — ek süre isteğini yanıtlar. 0 reddeder. `giveMax` bildirmeyen motor (1.0) yalnız 0, 15, 30 ve 60 alır |
 | `balance.hours` | `{sid, windows: [{days: [1–7], from: "HH:MM", to: "HH:MM"}], action}` — bilgisayarın kullanım saatlerini koyar ya da değiştirir; en çok 20 aralık. `to` `from`'dan küçükse ertesi gündür. `balance.remove` ile kalkar |
 | `balance.exempt` | `{sid, app, exempt: bool}` — uygulamayı sınıra sayılmayanlara ekler ya da çıkarır |
 | `balance.share` | `{sid, shared: bool}` — hesap ortak: ebeveyn de kullanıyor. Parolayı köprü daha önce doğrular ve buraya yollamaz |
@@ -72,7 +72,7 @@ Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekrand
 | `balance.taskAnswer` | `{sid, id, allow}` — görevi onaylar (süre bugüne eklenir) ya da reddeder; bugün onaylanmışsa `conflict` |
 | `balance.taskDone` | `{id}` — ekrandaki hesap görevi bitirdiğini bildirir; yalnız `local` |
 | `balance.pause` | `{sid, on: bool}` — ekran kararır, süre durur; `false` devam ettirir |
-| `balance.give` | `{sid, id?, minutes: 15\|30\|60}` — istek gelmeden süre verir; `id` yoksa bilgisayarın süresi |
+| `balance.give` | `{sid, id?, minutes: 1…1440}` — istek gelmeden süre verir; `id` yoksa bilgisayarın süresi |
 
 `balance.week` dışında hepsi güncel listeyi döner: `{accounts: [{sid, name, admin, current, day, usedSeconds, zone?, clockBehind?, rules: [{id, minutes, action, skipped, over, remainingSeconds, app?: {id, name}, extraSeconds?, request?: {id, at, state, minutes}, offDays?, off?, exempt?, todayMinutes, dayMinutes?}], apps?: [{id, name, usedSeconds}], hours?, exempt?: [{id, name}], now?, shared?, child?}], holidays?: [{first, last}]}`.
 
@@ -87,6 +87,7 @@ Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekrand
 - `gate: {mode, apps: [{id, name, rule}]}`: izinli ve engelli uygulamalar; alan yoksa bilgisayar bilmez. Kapalı uygulama öndeyken `now` `{reason: "blocked", app}` olur ve ekran kararır. `requests: [{id, at, app: {id, name}}]`: bekleyen izin istekleri; alan yoksa bilgisayar `approve` bilmez.
 - Kategoriler: `balance.save` `app: "cat:game"` (`video`, `chat`, `study`) ile kategoriye ortak süre koyar; kural `category` taşır. Uygulama ve kategori kurallarında `usedSeconds` bugün sayılan süredir. `apps` öğelerinde `category` (yoksa kategorisiz). Yanıtın üst düzeyinde `categories: [{id, name, category}]` elle seçilenlerdir; alan yoksa bilgisayar kategori bilmez.
 - `homework: {windows, on, until, skipped}`: ödev saatleri; `on` ise şu an sürüyor ve `until` bitişi (bilgisayarın saatiyle). Alan yoksa bilgisayar bilmez. Ders olmayan uygulama öndeyken `now` `{reason: "homework", app}`.
+- `giveMax` (1.1): `balance.give` ve `balance.answer` ile bir kerede verilebilecek en uzun süre, dakika. Alan yoksa yalnız 15, 30 ve 60 verilir. Ek süre yalnız o gün geçerlidir; ertesi güne kalmaz.
 - Haftalık özet: `balance.get` yanıtında `week: true` varsa `balance.week` sorulabilir. `back` 0–`weeksBack` hafta önce. Yanıt `{sid, back, weeksBack, days: [{day, usedSeconds, extraSeconds, offSeconds}], apps, categories: {game: saniye}, previousSeconds}`; `days` yedi gündür, `offSeconds` hizmetin kapalı kaldığı (kaydı eksik) süredir, `previousSeconds` önceki yedi günün toplamıdır.
 - `breaks`: mola ayarı, `balance.breaks` biçiminde; kapalı olanlar yazılmaz, alan yoksa bilgisayar bilmez. Zorunlu mola sürerken `now` `{reason: "rest"}`.
 - `tasks`: `[{id, name, minutes, daily, app?, state?}]`; `state` `waiting`\|`done`\|`denied` bugünkü durumdur. Alan yoksa bilgisayar bilmez. `waiting` olunca uyarı akışına `ask` düşer: `what: "task"`, `name` görevin adı.

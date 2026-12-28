@@ -208,7 +208,7 @@ Tasarım ve davranış değişmedi; kod [digital-balance](https://github.com/ism
 - [x] **2.** Telefonda kişi ve başlıkları ayrı sayfa; geniş pencerede solda kişiler, sağda sekmeler
 - [x] **3.** 2 saat ve özel süre; motor 1.0.0 yalnız 15, 30 ve 60 dakika kabul ettiği için onunla görünmez
 - [x] **4.** Her değişiklikten sonra hangi cihaza ve kişiye gittiği yazılır
-- [ ] Motor 1.1.0 yayımlanıp sabit sürüm ve SHA-256 yükseltilecek (kullanıcı onayı gerekir); şimdilik 1.0.0 kurulur
+- [x] Motor [v1.1.0](https://github.com/ismail-cankaya/digital-balance/releases/tag/v1.1.0) yayımlandı (2026-12-28); 6.5.3 onu kurar, 6.5.2 1.0.0'ı kurar
 - [ ] Gerçek cihazda: telefonda ve bilgisayarda bütün başlıklar; cihaz ve kişi değiştirme; süre verme
 
 ## 6.5.3 — Güvenlik ağı ekranlarının yeni tasarımı
@@ -219,9 +219,11 @@ Kurallar beş başlığa ayrıldı: Özet, Siteler, Zaman, Kişiler, Koruma ve y
 - [x] **2.** Telefonda başlıklar ayrı sayfa, geniş pencerede sekme ve iki sütun
 - [x] **3.** Son 24 saatte engellenen denemelerin grafiği; süreli izinde 2 saat ve en çok 1 günlük özel süre
 - [x] **4.** Cihaz kapalıyken bekleyen değişiklikler görünür, tek tek vazgeçilir
+- [x] **5.** Kurulan Dijital denge motoru 1.1.0 (`driversetup/balance.go`); sözleşme kopyası (`protocol/digitalbalance`) aynı commit'ten
+- [ ] Gerçek cihazda: Dijital denge 1.0.0'dan 1.1.0'a **Güncelle**; sınırlar kalmalı
 - [ ] Gerçek cihazda: bütün başlıklar telefonda ve bilgisayarda; özel süre; kapalı cihazda bekleyen değişiklik
 
-Kurulan motor 1.1.0'da kalır; yeni ekranlar onunla çalışır.
+Kurulan Güvenlik ağı motoru 1.1.0'da kalır; yeni ekranlar onunla çalışır.
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 
