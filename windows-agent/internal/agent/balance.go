@@ -2,147 +2,142 @@ package agent
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
+	"io"
 	"log/slog"
-	"time"
+	"net"
+	"path/filepath"
+	"strings"
 
 	"remotecontrol/windows-agent/internal/authz"
-	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/db"
+	"remotecontrol/windows-agent/internal/digitalbalance"
 	"remotecontrol/windows-agent/internal/lang"
-	"remotecontrol/windows-agent/internal/shade"
+	"remotecontrol/windows-agent/internal/parent"
+	"remotecontrol/windows-agent/internal/server"
 )
 
-var errNoHelper = errors.New("oturum yardımcısı bağlı değil")
-
-// openBalance süre sayacını bu bilgisayarın oturumlarına ve yardımcısına bağlar (ADR-0068).
-func openBalance(d *db.DB, hs helperSource, sm *shade.Manager, az *authz.Manager, sleep func() error, paired func() bool, log *slog.Logger) (*balance.Engine, error) {
-	call := func(ctx context.Context, session uint32, method string, params any) (json.RawMessage, error) {
-		h := hs.Helper()
-		if h == nil || h.SessionID() != session {
-			return nil, errNoHelper
-		}
-		return h.Call(ctx, method, params)
-	}
-	return balance.Open(balance.Options{
-		DB: d, Log: log,
-		Sessions: balance.Sessions, Accounts: balance.Accounts, Disconnect: balance.Disconnect,
-		Zone: balance.Zone, Offset: balance.Offset, AsksPassword: balance.AsksPassword, Uptime: balance.Uptime, Awake: balance.Awake,
-		Activity: func(ctx context.Context, session uint32) (balance.Activity, bool) {
-			raw, err := call(ctx, session, "balance.activity", nil)
-			var r struct {
-				Idle  int          `json:"idleSeconds"`
-				Sound bool         `json:"sound"`
-				App   *balance.App `json:"app"`
-				Shade bool         `json:"shade"`
-				Ask   int64        `json:"ask"`
-			}
-			if err != nil || json.Unmarshal(raw, &r) != nil {
-				return balance.Activity{}, false
-			}
-			return balance.Activity{Idle: time.Duration(r.Idle) * time.Second, Sound: r.Sound, App: r.App, Shade: r.Shade, Ask: r.Ask}, true
-		},
-		Resolve: func(ctx context.Context, id string) (a balance.App, err error) {
-			h := hs.Helper()
-			if h == nil {
-				return a, errNoHelper
-			}
-			raw, err := h.Call(ctx, "balance.resolve", map[string]any{"id": id})
-			if err == nil {
-				err = json.Unmarshal(raw, &a)
-			}
-			return a, err
-		},
-		Installed: func(ctx context.Context) ([]balance.App, error) {
-			h := hs.Helper()
-			if h == nil {
-				return nil, errNoHelper
-			}
-			raw, err := h.Call(ctx, "balance.installed", nil)
-			var r struct {
-				Apps []balance.App `json:"apps"`
-			}
-			if err == nil {
-				err = json.Unmarshal(raw, &r)
-			}
-			return r.Apps, err
-		},
-		Notify: func(ctx context.Context, session uint32, n balance.Notice) error {
-			_, err := call(ctx, session, "balance.notice", map[string]any{"kind": n.Kind, "action": n.Action, "app": n.App, "ask": n.Ask, "hours": n.Hours,
-				"leftSeconds": int(n.Left / time.Second), "inSeconds": int(n.In / time.Second)})
-			return err
-		},
-		Front: func(ctx context.Context, session uint32) (*balance.App, bool, bool) {
-			raw, err := sm.Call(ctx, session, "shade.front", nil)
-			var r struct {
-				App   *balance.App `json:"app"`
-				Shade bool         `json:"shade"`
-			}
-			if err != nil || json.Unmarshal(raw, &r) != nil {
-				return nil, false, false
-			}
-			return r.App, r.Shade, true
-		},
-		Shade: func(ctx context.Context, session uint32, v *balance.Shade) (bool, error) {
-			if v == nil {
-				return false, sm.Hide(ctx, session)
-			}
-			shown := *v
-			shown.Lang = lang.Code()
-			raw, err := sm.Call(ctx, session, "shade.show", shown)
-			var r struct {
-				Asked bool `json:"asked"`
-			}
-			if err == nil {
-				err = json.Unmarshal(raw, &r)
-			}
-			return r.Asked, err
-		},
-		ShadeWait: func(ctx context.Context, session uint32, reply balance.ShadeReply) (in balance.ShadeInput, err error) {
-			raw, err := sm.Wait(ctx, session, reply)
-			if err == nil {
-				err = json.Unmarshal(raw, &in)
-			}
-			return in, err
-		},
-		ShadeLost: sm.Lost,
-		Windows:   authz.LogonAdmin, Try: az.Try,
-		Sleep: sleep, Paired: paired,
-		Lock: func(ctx context.Context, session uint32) error {
-			_, err := call(ctx, session, "session.lock", nil)
-			return err
-		},
-	})
+// limits, Dijital dengenin sınırlarını ve ebeveyn parolasını yetki kapısına bağlar; ikisi açılmadan
+// önce ve veritabanı açılamazsa kural yoktur.
+type limits struct {
+	parent  *parent.Service
+	balance *digitalbalance.Bridge
 }
 
-// limits, sayacı yetki kapısına bağlar; sayaç açılmadan önce ve açılamazsa kural yoktur.
-type limits struct{ e *balance.Engine }
+// balanceHooks motorun haberlerini sunucuya verir.
+type balanceHooks struct {
+	event          func(digitalbalance.Event)
+	changed, state func()
+}
+
+// open ebeveyn parolasını ve Dijital denge motorunun köprüsünü bu bilgisayara bağlar
+// (ADR-0099).
+func (l *limits) open(opt Options, d *db.DB, az *authz.Manager, paired func() bool, h balanceHooks, log *slog.Logger) error {
+	if _, err := parent.Moved(d); err != nil { // tabloları hazırlar
+		return err
+	}
+	o := parent.Options{DB: d, Try: az.Try, Windows: authz.LogonAdmin, Accounts: parent.Accounts, Paired: paired}
+	if opt.FakeElevation {
+		o.Windows, o.Accounts = fakeWindows, fakeAccounts
+	}
+	// Köprü sınırları parola hizmetine, parola hizmeti durumunu köprüye verir.
+	o.Limits = lazyLimits{l}
+	o.Changed = func() { l.balance.Refresh() }
+	p, err := parent.Open(o)
+	if err != nil {
+		return err
+	}
+	var programs []string
+	if opt.HelperExe != "" {
+		programs = []string{filepath.Dir(opt.HelperExe)}
+	}
+	bo := digitalbalance.Options{
+		Dial: digitalbalance.Dial, Installed: digitalbalance.Installed, Log: log,
+		File: filepath.Join(opt.DataDir, "balance-accounts.json"),
+		Host: func() digitalbalance.Host {
+			st := p.State()
+			return digitalbalance.Host{ParentSet: st.Set, Opener: st.Account, Revision: st.Revision, Language: lang.Code(), Programs: programs}
+		},
+		Moved:    func() (bool, error) { return parent.Moved(d) },
+		SetMoved: func() error { return parent.SetMoved(d) },
+		Export:   func() (any, error) { return parent.Export(d) },
+		Old: func() (out digitalbalance.Accounts) {
+			list, err := parent.OldAccounts(d)
+			if err != nil {
+				log.Error("eski süre sınırları okunamadı", "err", err)
+			}
+			for _, a := range list {
+				out.List = append(out.List, digitalbalance.Account{SID: a.SID, Name: a.Name, Kid: a.Kid, Limited: a.Limited, Shared: a.Shared})
+				out.Any = out.Any || a.Rules
+			}
+			return out
+		},
+		Verify: server.VerifyScreen(p),
+		Event:  h.event, Changed: h.changed, StateChanged: h.state,
+	}
+	if opt.HelperExe == "" { // deneme ajanı: yalnız verilen motor
+		bo.Installed = func() bool { return opt.BalanceAddr != "" }
+		bo.Dial = func(ctx context.Context) (io.ReadWriteCloser, error) {
+			if opt.BalanceAddr == "" {
+				return nil, digitalbalance.ErrNoEngine
+			}
+			var nd net.Dialer
+			return nd.DialContext(ctx, "tcp", opt.BalanceAddr)
+		}
+	}
+	l.parent, l.balance = p, digitalbalance.New(bo)
+	return nil
+}
+
+// lazyLimits: köprü parola hizmetinden sonra kurulur.
+type lazyLimits struct{ l *limits }
+
+func (z lazyLimits) Limited(sid string) bool { return z.l.balance.Limited(sid) }
+func (z lazyLimits) Shared(sid string) bool  { return z.l.balance.Shared(sid) }
+func (z lazyLimits) AnyShared() bool         { return z.l.balance.AnyShared() }
+func (z lazyLimits) Name(sid string) string  { return z.l.balance.Name(sid) }
+
+// Deneme ajanının bilgisayarı: bir standart, bir yönetici hesap (digitalbalance-testengine ile aynı).
+const (
+	fakeKid   = "S-1-5-21-0-1001"
+	fakeAdmin = "S-1-5-21-0-1002"
+)
+
+func fakeAccounts() ([]parent.Account, error) {
+	return []parent.Account{{SID: fakeKid, Name: `TEST\cocuk`}, {SID: fakeAdmin, Name: `TEST\` + authz.FakeAdmin, Admin: true}}, nil
+}
+
+func fakeWindows(account, password string) (string, error) {
+	account = strings.TrimPrefix(account, `TEST\`)
+	if password == "" || account == "cocuk" && password == authz.FakePassword {
+		return "", authz.ErrNotAdmin
+	}
+	return fakeAdmin, authz.FakeVerifier{}.VerifyAdmin(account, password)
+}
 
 // needAccount: bilgisayarda süre sınırı varsa Yönetici Modu yalnız ekrandaki kişi sınırsız bir
 // Windows yöneticisiyse kendi parolasıyla açılır. Sınırsız ikinci bir standart hesap da yetmez.
 func (l *limits) needAccount(user string) bool {
-	if l.e == nil || !l.e.AnyLimits() {
+	if l.balance == nil || !l.balance.AnyLimits() {
 		return false
 	}
 	if user == "" {
 		return true
 	}
-	sid, err := balance.SIDOf(user)
-	return err != nil || l.e.Limited(sid) || !balance.IsAdmin(sid)
+	sid, err := parent.SIDOf(user)
+	return err != nil || l.balance.Limited(sid) || !parent.IsAdmin(sid)
 }
 
 // allowed: hesap Yönetici Modu'nu Windows parolasıyla açabilir. Ortak hesabın parolası yetkilinindir;
 // ebeveyn parolası konunca yalnız o geçer (ADR-0070).
 func (l *limits) allowed(sid string) bool {
-	return l.e == nil || !l.e.Limited(sid) || l.e.Shared(sid) && !l.e.ParentSet()
+	return l.balance == nil || !l.balance.Limited(sid) || l.balance.Shared(sid) && !l.parent.Set()
 }
 
-func (l *limits) parentSet() bool { return l.e != nil && l.e.ParentSet() }
+func (l *limits) parentSet() bool { return l.parent != nil && l.parent.Set() }
 
 func (l *limits) checkParent(password string) error {
-	if l.e == nil {
+	if l.parent == nil {
 		return authz.ErrNotAdmin
 	}
-	return l.e.CheckParent(password)
+	return l.parent.Check(password)
 }

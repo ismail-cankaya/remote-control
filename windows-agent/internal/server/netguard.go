@@ -88,7 +88,7 @@ func unlockText(device, nonce string) string { return "rc-netguard-unlock\n" + d
 
 // verifyQuick imzayı kumandanın kayıtlı onay anahtarıyla doğrular.
 func (s *ControlServer) verifyQuick(client, text, signature string) error {
-	der, err := s.d.Balance.QuickKey(client)
+	der, err := s.d.Parent.QuickKey(client)
 	if err != nil {
 		return err
 	}
@@ -132,7 +132,7 @@ func (s *ControlServer) netguard(ctx context.Context, by authz.Subject, client s
 		if !g.ok(time.Now()) {
 			return nil, errGuardProof()
 		}
-		if s.d.Balance == nil {
+		if s.d.Parent == nil {
 			return nil, elevationErr(authz.ErrAuditUnavailable)
 		}
 		if err := s.setQuickKey(authz.Subject{ID: by.ID, Name: by.Name}, msg); err != nil {
@@ -194,8 +194,8 @@ func (s *ControlServer) guardStatus(ctx context.Context, by authz.Subject, clien
 	out["unlocked"] = time.Now().Before(g.until)
 	g.mu.Unlock()
 	auth := map[string]any{"parentPassword": false, "key": false}
-	if b := s.d.Balance; b != nil {
-		auth["parentPassword"] = b.Parent().Set
+	if b := s.d.Parent; b != nil {
+		auth["parentPassword"] = b.Set()
 		if !by.Local {
 			key, err := b.QuickKey(by.ID)
 			auth["key"] = err == nil && key != nil
@@ -227,7 +227,7 @@ func (s *ControlServer) guardUnlock(by authz.Subject, client string, g *guardPro
 		return newErr(protocol.CodeInvalidParams, "kanıt çok uzun")
 	}
 	m := s.d.Authz
-	if m == nil || m.Audit() == nil || s.d.Balance == nil {
+	if m == nil || m.Audit() == nil || s.d.Parent == nil {
 		return elevationErr(authz.ErrAuditUnavailable)
 	}
 	var err error
@@ -238,14 +238,14 @@ func (s *ControlServer) guardUnlock(by authz.Subject, client string, g *guardPro
 			err = s.verifyQuick(by.ID, unlockText(s.d.ID.DeviceID, nonce), p.Signature)
 		}
 	} else {
-		err = s.d.Balance.Prove(by.Key(), strings.TrimSpace(p.Account), p.Password)
+		err = s.d.Parent.Prove(by.Key(), strings.TrimSpace(p.Account), p.Password)
 	}
 	if err != nil {
 		m.Record(by, msg.Method, audit.ResultDenied, "")
 		if e := quickErr(err); e != nil {
 			return e
 		}
-		return s.balanceErr(msg.Method, err)
+		return s.parentErr(msg.Method, err)
 	}
 	m.Record(by, msg.Method, audit.ResultAllowed, "")
 	g.set(time.Now().Add(guardIdle))
@@ -377,17 +377,13 @@ func (s *ControlServer) guardRefresh() {
 // NetguardPeople dijital dengedeki hesaplar ve çocuklardır (netguard.Options.People).
 func NetguardPeople(b BalanceService) func() netguard.People {
 	return func() (out netguard.People) {
-		list, err := b.State()
-		if err != nil {
-			return out
-		}
-		for _, a := range list {
+		for _, a := range b.Accounts() {
 			id, name := "account:"+a.SID, shortName(a.Name)
 			if a.Kid {
 				id, name = "kid:"+a.SID, a.Name
 			}
 			out.List = append(out.List, netguard.Person{ID: id, Name: name, Kid: a.Kid})
-			if a.Current || a.Own {
+			if a.Current {
 				out.Current = append(out.Current, id)
 			}
 		}

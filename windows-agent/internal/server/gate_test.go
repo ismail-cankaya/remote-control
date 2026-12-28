@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"remotecontrol/windows-agent/internal/authz"
-	"remotecontrol/windows-agent/internal/balance"
+	"remotecontrol/windows-agent/internal/digitalbalance"
 )
 
 func TestBalanceGate(t *testing.T) {
@@ -43,8 +43,8 @@ func TestBalanceNewApp(t *testing.T) {
 	if acc, _ := ruleOf(t, r); acc["gate"].(map[string]any)["mode"] != "approve" {
 		t.Fatalf("gate %v", acc["gate"])
 	}
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventAsk, Ask: 7, Account: `PC\cocuk`, App: "Oyun", NewApp: true})
-	if got := fmt.Sprint(al.asks); got != "[7:cocuk:Oyun:app]" {
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventAsk, Ask: 7, Account: `PC\cocuk`, App: "Oyun", NewApp: true})
+	if got := fmt.Sprint(al.list()); got != "[7:cocuk:Oyun:app]" {
 		t.Errorf("bildirim %s", got)
 	}
 	if got := reasonOf(t, c.call("balance.appAnswer", map[string]any{"sid": kidSID, "request": 7, "allow": true})); got != "answered" {
@@ -64,11 +64,11 @@ func TestBalanceCategory(t *testing.T) {
 	if rule["category"] != "game" || rule["app"].(map[string]any)["name"] != "Oyunlar" {
 		t.Errorf("kural %v", rule)
 	}
-	r = resultOf(t, c.call("balance.category", map[string]any{"app": "start:sahte", "category": "chat"}))
-	if got := fmt.Sprint(r["categories"]); got != "[map[category:chat id:start:sahte name:Listedeki start:sahte]]" {
+	r = resultOf(t, c.call("balance.category", map[string]any{"app": "start:baska", "category": "chat"}))
+	if got := fmt.Sprint(r["categories"]); got != "[map[category:chat id:start:baska name:Listedeki start:baska]]" {
 		t.Errorf("categories %s", got)
 	}
-	if got := errorOf(t, c.call("balance.category", map[string]any{"app": "start:sahte"})).Code; got != "invalid_params" {
+	if got := errorOf(t, c.call("balance.category", map[string]any{"app": "start:baska"})).Code; got != "invalid_params" {
 		t.Errorf("category yok: %s", got)
 	}
 }
@@ -171,8 +171,8 @@ func TestBalanceTasks(t *testing.T) {
 	if got := errorOf(t, c.call("balance.taskDone", map[string]any{"id": id})).Code; got == "" {
 		t.Error("telefon görevi bitirdi")
 	}
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventAsk, Ask: 7, Account: `PC\cocuk`, Task: "Kitap"})
-	if got := fmt.Sprint(al.asks); got != "[7:cocuk:Kitap:task]" {
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventAsk, Ask: 7, Account: `PC\cocuk`, Task: "Kitap"})
+	if got := fmt.Sprint(al.list()); got != "[7:cocuk:Kitap:task]" {
 		t.Errorf("bildirim %s", got)
 	}
 	r = resultOf(t, c.call("balance.taskAnswer", map[string]any{"sid": kidSID, "id": id, "allow": true}))

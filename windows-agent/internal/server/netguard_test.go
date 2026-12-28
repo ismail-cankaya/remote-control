@@ -53,7 +53,7 @@ func (g *fakeGuard) Call(_ context.Context, method string, from netguard.From, p
 func (g *fakeGuard) last() string { g.mu.Lock(); defer g.mu.Unlock(); return g.calls[len(g.calls)-1] }
 
 func guardEnv(t *testing.T) (*env, *AdminServer, *fakeGuard) {
-	e, a, _, _ := balanceEnv(t)
+	e, a, _, _ := balanceEnvAt(t, "") // Dijital denge kurulu olmadan da çalışır
 	g := &fakeGuard{info: netguard.Info{State: netguard.StateReady, Engine: "0.3.0"}, managers: map[string]bool{"telefon": true}}
 	e.control.d.Netguard = g
 	return e, a, g

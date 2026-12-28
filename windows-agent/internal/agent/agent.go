@@ -23,9 +23,9 @@ import (
 	"remotecontrol/windows-agent/internal/audio"
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/automation"
-	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/bluetooth"
 	"remotecontrol/windows-agent/internal/config"
+	"remotecontrol/windows-agent/internal/digitalbalance"
 	"remotecontrol/windows-agent/internal/discovery"
 	"remotecontrol/windows-agent/internal/gamepad"
 	"remotecontrol/windows-agent/internal/identity"
@@ -41,7 +41,6 @@ import (
 	"remotecontrol/windows-agent/internal/secdir"
 	"remotecontrol/windows-agent/internal/server"
 	"remotecontrol/windows-agent/internal/session"
-	"remotecontrol/windows-agent/internal/shade"
 	"remotecontrol/windows-agent/internal/store"
 	"remotecontrol/windows-agent/internal/support"
 	"remotecontrol/windows-agent/internal/sysinfo"
@@ -80,8 +79,8 @@ type Options struct {
 	// (yalnız rc-testagent).
 	SupportFake func(ticket string)
 
-	// BalanceFake, süre sayacını sahte hesaplarla açar (yalnız rc-testagent).
-	BalanceFake bool
+	// BalanceAddr doluysa Dijital denge motoru bu TCP adresindedir (yalnız rc-testagent).
+	BalanceAddr string
 
 	// NetguardAddr doluysa Güvenlik ağı motoru bu TCP adresindedir (yalnız rc-testagent).
 	NetguardAddr string
@@ -278,14 +277,6 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		})
 		guardAlert = al.GuardAlert
 		deps.Alerts, deps.Jobs, deps.MessageAlerts, deps.ClockAlerts = al, al, al, al
-		if data != nil {
-			sm := shade.New(shade.WindowsLaunch(opt.HelperExe), log)
-			defer sm.Close()
-			if lim.e, err = openBalance(data, m, sm, az, func() error { return deps.Power.Suspend(false) }, func() bool { return len(st.List()) > 0 }, log); err != nil {
-				lim.e = nil
-				log.Error("süre sayacı açılamadı", "err", err)
-			}
-		}
 		bg.Add(1)
 		go func() { defer bg.Done(); al.Run(runCtx) }()
 		auto, err := openAutomations(opt.DataDir, near, st, m, deps.Power, al, log)
@@ -364,13 +355,16 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		deps.Gamepad = gm
 		defer gm.StopAll()
 	}
-	if opt.BalanceFake && data != nil {
-		if lim.e, err = balance.OpenFake(data, az.Try, log); err != nil {
-			return err
+	if data != nil {
+		hooks := balanceHooks{ // köprü, sunucu kurulduktan sonra çalışır
+			event:   func(e digitalbalance.Event) { control.BalanceEvent(e) },
+			changed: func() { control.BalanceChanged() }, state: func() { control.BalanceState() },
 		}
-	}
-	if lim.e != nil {
-		deps.Balance = lim.e
+		if err := lim.open(opt, data, az, func() bool { return len(st.List()) > 0 }, hooks, log); err != nil {
+			log.Error("ebeveyn parolası açılamadı; Dijital denge kapalı", "err", err)
+		} else {
+			deps.Parent, deps.Balance = lim.parent, lim.balance
+		}
 	}
 	var guard *netguard.Bridge
 	if opt.HelperExe != "" || opt.NetguardAddr != "" {
@@ -388,11 +382,10 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		bg.Add(1)
 		go func() { defer bg.Done(); guard.Run(runCtx) }()
 	}
-	if b := lim.e; b != nil {
-		b.SetHooks(control.BalanceEvent, control.BalanceChanged)
-		balanceDone := make(chan struct{})
-		go func() { defer close(balanceDone); b.Run(runCtx) }()
-		defer func() { cancel(); <-balanceDone }() // kalan süre veritabanı kapanmadan yazılsın
+	if b := lim.balance; b != nil {
+		done := make(chan struct{})
+		go func() { defer close(done); b.Run(runCtx) }()
+		defer func() { cancel(); <-done }() // veritabanı kapanmadan bitsin
 	}
 
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı

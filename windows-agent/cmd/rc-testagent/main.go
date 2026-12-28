@@ -46,6 +46,7 @@ func main() {
 	gamepadFake := flag.Bool("gamepad-fake", false, "oyun kolunu sürücüsüz sahtesiyle aç")
 	supportFake := flag.String("support-fake", "", "görüşmeyi hep onaylanan sahte masaüstüyle aç; bilet bu dosyaya yazılır")
 	netguard := flag.String("netguard-engine", "", "Güvenlik ağı sınama motorunun TCP adresi (netguard-testengine)")
+	balance := flag.String("balance-engine", "", "Dijital denge deneme motorunun TCP adresi (digitalbalance-testengine)")
 	elevation := flag.String("elevation-method", "", "yönetici onay yöntemi: password | prompt (config.json'a yazılır)")
 	flag.Parse()
 	if *data == "" {
@@ -97,9 +98,9 @@ func main() {
 		ScreenFake:    *screenFake,
 		FakeElevation: true,
 		GamepadFake:   *gamepadFake,
-		BalanceFake:   true,
 		SupportFake:   support,
 		NetguardAddr:  *netguard,
+		BalanceAddr:   *balance,
 		OnReady: func(r agent.Ready) {
 			o, err := r.Pairing.Start()
 			if err != nil {

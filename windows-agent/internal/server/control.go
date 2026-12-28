@@ -15,6 +15,7 @@ import (
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/messaging"
 	"remotecontrol/windows-agent/internal/pairing"
+	"remotecontrol/windows-agent/internal/parent"
 	"remotecontrol/windows-agent/internal/power"
 	"remotecontrol/windows-agent/internal/process"
 	"remotecontrol/windows-agent/internal/protocol"
@@ -84,8 +85,10 @@ type ControlDeps struct {
 	// MessageAlerts, okunmamış mesajı telefonun dinlediği uyarılara koyar (alerts.Hub); nil olabilir.
 	MessageAlerts MessageAlerts
 
-	// Balance, kullanım süresi ve sınırlarıdır (ADR-0068); nil → balance.limit "unsupported".
+	// Balance, ayrı kurulan Dijital denge motorunun köprüsüdür (ADR-0099); nil → balance.limit "unsupported".
 	Balance BalanceService
+	// Parent ebeveyn parolası ve telefonların onay anahtarlarıdır; eklentiler kurulu olmasa da vardır.
+	Parent *parent.Service
 	// ClockAlerts, saat değişikliğini telefonlara bildirir (alerts.Hub); nil olabilir.
 	ClockAlerts ClockAlerts
 

@@ -11,6 +11,7 @@ import (
 	"remotecontrol/windows-agent/internal/alerts"
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/clipboard"
+	"remotecontrol/windows-agent/internal/digitalbalance"
 	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/netguard"
 	"remotecontrol/windows-agent/internal/power"
@@ -71,6 +72,7 @@ func (s *ControlServer) capabilities() map[string]any {
 	if s.d.Support != nil {
 		call = sess
 	}
+	limits := avail(s.d.Balance != nil && s.d.Balance.Info().State != digitalbalance.StateAbsent) // ayrı kurulan motor (ADR-0099)
 	var user any
 	if h != nil {
 		user = h.UserName()
@@ -93,12 +95,12 @@ func (s *ControlServer) capabilities() map[string]any {
 			"notification.read": "unsupported", // yalnız telefon (ADR-0039)
 			"backup.photos":     fsCap, "sync.folder": fsCap, "fs.read": fsCap, "fs.search": fsCap, "fs.write": fsCap, "fs.recycle": recycleCap,
 			"message.chat":   avail(s.d.Messages != nil),
-			"balance.limit":  avail(s.d.Balance != nil),
-			"balance.app":    avail(s.d.Balance != nil),
-			"balance.extra":  avail(s.d.Balance != nil), // ek süre isteği
-			"balance.hours":  avail(s.d.Balance != nil), // kullanım saatleri ve istisnalar
-			"balance.dim":    avail(s.d.Balance != nil), // karartma ve uyku eylemi
-			"balance.shared": avail(s.d.Balance != nil), // ortak hesap ve ebeveyn parolası
+			"balance.limit":  limits,
+			"balance.app":    limits,
+			"balance.extra":  limits, // ek süre isteği
+			"balance.hours":  limits, // kullanım saatleri ve istisnalar
+			"balance.dim":    limits, // karartma ve uyku eylemi
+			"balance.shared": limits, // ortak hesap ve ebeveyn parolası
 			"netguard":       avail(s.d.Netguard != nil && s.d.Netguard.Info().State != netguard.StateAbsent),
 			"alerts.watch":   avail(s.d.Alerts != nil),
 			"screen.view":    avail(s.screenAvailable()), "screen.control": avail(s.screenAvailable()),

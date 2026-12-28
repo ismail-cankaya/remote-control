@@ -1,11 +1,13 @@
 package server
 
 import (
+	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -15,7 +17,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/audit"
 	"remotecontrol/windows-agent/internal/authz"
-	"remotecontrol/windows-agent/internal/balance"
+	"remotecontrol/windows-agent/internal/digitalbalance"
 	"remotecontrol/windows-agent/internal/protocol"
 )
 
@@ -95,7 +97,7 @@ func quickKeyOf(der []byte) (*ecdsa.PublicKey, error) {
 // quickProof işlemin kanıtını doğrular.
 func (s *ControlServer) quickProof(by authz.Subject, p quickParams) error {
 	if p.Signature == "" {
-		return s.d.Balance.Prove(by.Key(), strings.TrimSpace(p.Account), p.Password)
+		return s.d.Parent.Prove(by.Key(), strings.TrimSpace(p.Account), p.Password)
 	}
 	nonce := s.quick.take(by.ID, time.Now())
 	if nonce == "" {
@@ -112,56 +114,45 @@ func quickErr(err error) *rpcError {
 }
 
 // quickDo `balance.quick` isteğidir. Başarılı ve reddedilen her deneme günlüğe yazılır.
-func (s *ControlServer) quickDo(by authz.Subject, msg protocol.Message) *rpcError {
+func (s *ControlServer) quickDo(ctx context.Context, by authz.Subject, from digitalbalance.From, msg protocol.Message) (json.RawMessage, *rpcError) {
 	var p quickParams
 	if err := decodeParams(msg.Params, &p); err != nil {
-		return err
+		return nil, err
 	}
 	if !slices.Contains([]string{"pause", "resume", "give"}, p.Op) || (p.Op == "give") != (p.Minutes != 0) || p.Op != "give" && p.Rule != 0 {
-		return newErr(protocol.CodeInvalidParams, "op pause, resume ya da give (minutes 15, 30, 60) olmalı")
+		return nil, newErr(protocol.CodeInvalidParams, "op pause, resume ya da give (minutes 15, 30, 60) olmalı")
 	}
 	if len(p.Password) > maxPassword || len(p.Account) > maxAccount || len(p.Signature) > 200 {
-		return newErr(protocol.CodeInvalidParams, "kanıt çok uzun")
+		return nil, newErr(protocol.CodeInvalidParams, "kanıt çok uzun")
 	}
 	m := s.d.Authz
 	if m == nil || m.Audit() == nil {
-		return elevationErr(authz.ErrAuditUnavailable)
+		return nil, elevationErr(authz.ErrAuditUnavailable)
 	}
-	who := s.accountName(p.SID)
+	who := s.accountOf(p.SID).Name
 	if who == "" {
-		return newErr(protocol.CodeInvalidParams, "hesap bulunamadı")
+		return nil, newErr(protocol.CodeInvalidParams, "hesap bulunamadı")
 	}
 	detail := who + ": " + map[string]string{"pause": "ara verildi", "resume": "devam ettirildi", "give": fmt.Sprintf("%d dk verildi", p.Minutes)}[p.Op]
 	if err := s.quickProof(by, p); err != nil {
 		m.Record(by, msg.Method, audit.ResultDenied, detail)
 		if e := quickErr(err); e != nil {
-			return e
+			return nil, e
 		}
-		return s.balanceErr(msg.Method, err)
+		return nil, s.parentErr(msg.Method, err)
 	}
-	var err error
-	switch p.Op {
-	case "pause", "resume":
-		err = s.d.Balance.Pause(p.SID, p.Op == "pause")
-	case "give":
-		err = s.d.Balance.Give(p.SID, p.Rule, p.Minutes)
+	method, to := digitalbalance.MethodPause, map[string]any{"sid": p.SID, "on": p.Op == "pause"}
+	if p.Op == "give" {
+		method, to = digitalbalance.MethodGive, map[string]any{"sid": p.SID, "id": p.Rule, "minutes": p.Minutes}
 	}
+	raw, _ := json.Marshal(to)
+	from.Proof = true
+	res, err := s.d.Balance.Call(ctx, method, from, raw)
 	if err != nil {
-		return s.balanceErr(msg.Method, err)
+		return nil, balanceErr(err)
 	}
 	m.Record(by, msg.Method, audit.ResultAllowed, detail)
-	return nil
-}
-
-func (s *ControlServer) accountName(sid string) string {
-	list, err := s.d.Balance.State()
-	if err != nil {
-		return ""
-	}
-	if i := slices.IndexFunc(list, func(a balance.AccountState) bool { return a.SID == sid }); i >= 0 {
-		return list[i].Name
-	}
-	return ""
+	return res, nil
 }
 
 // setQuickKey `balance.quickKey`: kumandanın onay anahtarını koyar; boş anahtar kaldırır.
@@ -179,8 +170,8 @@ func (s *ControlServer) setQuickKey(by authz.Subject, msg protocol.Message) *rpc
 	if err != nil || len(der) > 200 {
 		return newErr(protocol.CodeInvalidParams, "key P-256 açık anahtarı olmalı")
 	}
-	if err := s.d.Balance.SetQuickKey(by.ID, der); err != nil {
-		return s.balanceErr(msg.Method, err)
+	if err := s.d.Parent.SetQuickKey(by.ID, der); err != nil {
+		return s.parentErr(msg.Method, err)
 	}
 	return nil
 }

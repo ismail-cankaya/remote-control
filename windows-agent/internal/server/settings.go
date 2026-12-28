@@ -177,6 +177,9 @@ func (a *AdminServer) setLanguage(msg protocol.Message) (any, *rpcError) {
 // yardımcı dili komut satırından alır.
 func (s *ControlServer) useLanguage(l string) {
 	lang.Set(l)
+	if s.d.Balance != nil {
+		s.d.Balance.Refresh()
+	}
 	h := s.helper()
 	if h == nil {
 		return

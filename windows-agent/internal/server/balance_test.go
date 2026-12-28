@@ -1,19 +1,26 @@
 package server
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
-	"log/slog"
+	"net"
+	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"remotecontrol/windows-agent/internal/authz"
-	"remotecontrol/windows-agent/internal/balance"
 	"remotecontrol/windows-agent/internal/db"
+	"remotecontrol/windows-agent/internal/digitalbalance"
+	"remotecontrol/windows-agent/internal/parent"
 	"remotecontrol/windows-agent/internal/protocol"
 )
 
@@ -23,6 +30,7 @@ const (
 )
 
 type fakeClockAlerts struct {
+	mu      sync.Mutex // motorun olayları kendi sırasında gelir
 	forward []bool
 	asks    []string
 }
@@ -31,41 +39,144 @@ func (f *fakeClockAlerts) SetAsk(id int64, account, app, what string) {
 	if what != "" {
 		app += ":" + what
 	}
-	f.asks = append(f.asks, fmt.Sprintf("%d:%s:%s", id, account, app))
+	f.add(fmt.Sprintf("%d:%s:%s", id, account, app))
 }
-func (f *fakeClockAlerts) ClearAsk(id int64) { f.asks = append(f.asks, fmt.Sprintf("-%d", id)) }
+func (f *fakeClockAlerts) add(s string) { f.mu.Lock(); f.asks = append(f.asks, s); f.mu.Unlock() }
+func (f *fakeClockAlerts) list() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.asks)
+}
+func (f *fakeClockAlerts) ClearAsk(id int64) { f.add(fmt.Sprintf("-%d", id)) }
 func (f *fakeClockAlerts) ParentAlert(what, account string, minutes int) {
 	if minutes > 0 {
 		account = fmt.Sprint(minutes)
 	}
-	f.asks = append(f.asks, what+":"+account)
+	f.add(what + ":" + account)
 }
 func (f *fakeClockAlerts) ClockChanged(v bool) { f.forward = append(f.forward, v) }
 
-func balanceEnv(t *testing.T) (*env, *AdminServer, *balance.Engine, *fakeClockAlerts) {
+// balanceEngine, DIGITAL_BALANCE_ENGINE ile verilen deneme motorunu (digital-balance deposundaki
+// cmd/digitalbalance-testengine) başlatır ve adresini verir; verilmemişse test atlanır.
+func balanceEngine(t *testing.T) string {
 	t.Helper()
-	d, err := db.Open(filepath.Join(t.TempDir(), "balance.db"))
+	exe := os.Getenv("DIGITAL_BALANCE_ENGINE")
+	if exe == "" {
+		t.Skip("DIGITAL_BALANCE_ENGINE verilmedi")
+	}
+	cmd := exec.Command(exe, "--data", t.TempDir())
+	in, err := cmd.StdinPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { in.Close(); _ = cmd.Wait() })
+	addr, err := bufio.NewReader(out).ReadString('\n')
+	if err != nil {
+		t.Fatal("deneme motoru açılmadı:", err)
+	}
+	return strings.TrimSpace(addr)
+}
+
+type testLimits struct{ b **digitalbalance.Bridge }
+
+func (l testLimits) Limited(sid string) bool { return (*l.b).Limited(sid) }
+func (l testLimits) Shared(sid string) bool  { return (*l.b).Shared(sid) }
+func (l testLimits) AnyShared() bool         { return (*l.b).AnyShared() }
+func (l testLimits) Name(sid string) string  { return (*l.b).Name(sid) }
+
+// testParent sahte bilgisayarın parola hizmetidir.
+func testParent(t *testing.T, try func(string, func() error) error, b **digitalbalance.Bridge) *parent.Service {
+	t.Helper()
+	d, err := db.Open(filepath.Join(t.TempDir(), "parent.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { d.Close() })
-	var az *authz.Manager
-	try := func(key string, f func() error) error { return az.Try(key, f) }
-	b, err := balance.OpenFake(d, try, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	p, err := parent.Open(parent.Options{DB: d, Try: try, Limits: testLimits{b},
+		Changed: func() { (*b).Refresh() },
+		Accounts: func() ([]parent.Account, error) {
+			return []parent.Account{{SID: kidSID, Name: `TEST\cocuk`}, {SID: parentSID, Name: `TEST\yonetici`, Admin: true}}, nil
+		},
+		Windows: func(account, password string) (string, error) {
+			account = strings.TrimPrefix(account, `TEST\`)
+			if password == "" || account == "cocuk" && password == authz.FakePassword {
+				return "", authz.ErrNotAdmin
+			}
+			return parentSID, authz.FakeVerifier{}.VerifyAdmin(account, password)
+		}})
 	if err != nil {
 		t.Fatal(err)
 	}
+	return p
+}
+
+// newTestBridge addr'deki motorun köprüsüdür; boşsa motor kurulu değildir.
+func newTestBridge(t *testing.T, addr string, p func() *parent.Service, event func(digitalbalance.Event), changed func()) *digitalbalance.Bridge {
+	t.Helper()
+	moved := false
+	return digitalbalance.New(digitalbalance.Options{
+		Installed: func() bool { return addr != "" },
+		Dial: func(ctx context.Context) (io.ReadWriteCloser, error) {
+			if addr == "" {
+				return nil, digitalbalance.ErrNoEngine
+			}
+			var d net.Dialer
+			return d.DialContext(ctx, "tcp", addr)
+		},
+		Host: func() digitalbalance.Host {
+			st := p().State()
+			return digitalbalance.Host{ParentSet: st.Set, Opener: st.Account, Revision: st.Revision, Language: "tr"}
+		},
+		Moved:    func() (bool, error) { return moved, nil },
+		SetMoved: func() error { moved = true; return nil },
+		Export:   func() (any, error) { return struct{}{}, nil },
+		Old:      func() digitalbalance.Accounts { return digitalbalance.Accounts{} },
+		Verify:   func(k, pw string) *digitalbalance.Error { return VerifyScreen(p())(k, pw) },
+		Event:    event, Changed: changed, StateChanged: changed,
+		File: filepath.Join(t.TempDir(), "accounts.json"),
+	})
+}
+
+// balanceEnv sunucuyu gerçek motorla kurar.
+func balanceEnv(t *testing.T) (*env, *AdminServer, *digitalbalance.Bridge, *fakeClockAlerts) {
+	t.Helper()
+	return balanceEnvAt(t, balanceEngine(t))
+}
+
+// balanceEnvAt addr'deki motorla kurar; boşsa Dijital denge kurulu değildir.
+func balanceEnvAt(t *testing.T, addr string) (*env, *AdminServer, *digitalbalance.Bridge, *fakeClockAlerts) {
+	t.Helper()
+	var az *authz.Manager
+	var b *digitalbalance.Bridge
+	p := testParent(t, func(key string, f func() error) error { return az.Try(key, f) }, &b)
+	var control atomic.Pointer[ControlServer]
+	b = newTestBridge(t, addr, func() *parent.Service { return p },
+		func(e digitalbalance.Event) { control.Load().BalanceEvent(e) }, func() { control.Load().BalanceChanged() })
 	al := &fakeClockAlerts{}
 	e, a, _ := managedEnv(t, func(d *ControlDeps) {
-		d.Balance, d.ClockAlerts = b, al
+		d.Balance, d.Parent, d.ClockAlerts = b, p, al
 		az = testAuthz(t, func(o *authz.Options) {
 			o.NeedAccount = func(string) bool { return b.AnyLimits() }
 			o.Admins = authz.FakeVerifier{}
-			o.Parent, o.ParentSet = b.CheckParent, b.ParentSet
+			o.Parent, o.ParentSet = p.Check, p.Set
 		})
 		d.Authz = az
 	})
-	b.SetHooks(e.control.BalanceEvent, e.control.BalanceChanged)
+	control.Store(e.control)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { defer close(done); b.Run(ctx) }()
+	t.Cleanup(func() { cancel(); <-done })
+	if addr != "" {
+		waitFor(t, func() bool { return b.Info().State == digitalbalance.StateReady })
+	}
 	return e, a, b, al
 }
 
@@ -104,7 +215,7 @@ func TestBalanceLimit(t *testing.T) {
 		t.Errorf("tek yönetici: %q", got)
 	}
 	a, rule := ruleOf(t, resultOf(t, c.call("balance.save", save)))
-	if rule["minutes"] != 90.0 || rule["action"] != "lock" || rule["remainingSeconds"] != 5400.0 || a["zone"] != "UTC" {
+	if rule["minutes"] != 90.0 || rule["action"] != "lock" || rule["remainingSeconds"].(float64) < 5340 || a["zone"] != "UTC" {
 		t.Fatalf("kaydedilen %v %v", a, rule)
 	}
 	kid.waitEvent("balance.changed")
@@ -158,7 +269,7 @@ func TestBalanceApps(t *testing.T) {
 	if got := errorOf(t, c.call("balance.apps", map[string]any{})).Code; got != "unavailable" {
 		t.Errorf("oturum yokken %s", got)
 	}
-	pe := newPCEnvWith(t, true, func(d *ControlDeps) { d.Balance = b })
+	pe := newPCEnvWith(t, true, func(d *ControlDeps) { d.Balance, d.Parent = b, e.control.d.Parent })
 	pe.helper.results["app.list"] = `{"apps":[{"id":"steam:42","name":"Oyun","source":"steam"}],"ready":true}`
 	r := resultOf(t, pe.paired().call("balance.apps", map[string]any{}))
 	if len(r["apps"].([]any)) != 1 || r["ready"] != true {
@@ -220,13 +331,9 @@ func TestBalanceLocalChannel(t *testing.T) {
 
 // Ek süre: istek bilgisayardan gelir, telefon yanıtlar, ikinci yanıt eklemez.
 func TestBalanceExtraTime(t *testing.T) {
-	e, _, b, al := balanceEnv(t)
+	e, _, _, al := balanceEnv(t)
 	c, other := e.pairedClient("telefon"), e.pairedClient("ikinci")
 	c.elevate()
-	ctx, cancel := context.WithCancel(t.Context())
-	done := make(chan struct{})
-	go func() { defer close(done); b.Run(ctx) }()
-	defer func() { cancel(); <-done }()
 	_, rule := ruleOf(t, resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 60, "action": "dim"})))
 	resultOf(t, other.call("elevation.begin", map[string]any{"account": "yonetici", "password": authz.FakePassword}))
 	id := int64(rule["id"].(float64))
@@ -241,7 +348,7 @@ func TestBalanceExtraTime(t *testing.T) {
 	var res any
 	for end := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
 		var err *rpcError
-		if res, err = e.control.balance(authz.Subject{}, ask); err == nil {
+		if res, err = e.control.balance(authz.Subject{ID: "yerel", Local: true}, ask); err == nil {
 			break
 		}
 		if time.Now().After(end) {
@@ -254,8 +361,9 @@ func TestBalanceExtraTime(t *testing.T) {
 	}
 	_, rule = ruleOf(t, resultOf(t, c.call("balance.get", map[string]any{})))
 	req := rule["request"].(map[string]any)["id"]
-	if len(al.asks) != 1 || al.asks[0] != fmt.Sprintf("%v:cocuk:", req) {
-		t.Fatalf("telefon bildirimi %v", al.asks)
+	waitFor(t, func() bool { return len(al.list()) > 0 })
+	if got := al.list(); len(got) != 1 || got[0] != fmt.Sprintf("%v:cocuk:", req) {
+		t.Fatalf("telefon bildirimi %v", al.list())
 	}
 	answer := map[string]any{"sid": kidSID, "id": id, "request": req, "minutes": 20}
 	if got := errorOf(t, c.call("balance.answer", answer)).Code; got != protocol.CodeInvalidParams {
@@ -269,11 +377,12 @@ func TestBalanceExtraTime(t *testing.T) {
 	if got := reasonOf(t, other.call("balance.answer", answer)); got != "answered" {
 		t.Errorf("ikinci yanıt %q", got)
 	}
-	if _, err := e.control.balance(authz.Subject{}, ask); err == nil || err.code != protocol.CodeConflict {
+	if _, err := e.control.balance(authz.Subject{ID: "yerel", Local: true}, ask); err == nil || err.code != protocol.CodeConflict {
 		t.Errorf("hemen yeni istek: %v", err)
 	}
-	if len(al.asks) != 2 || al.asks[1] != fmt.Sprintf("-%v", req) {
-		t.Errorf("bildirim kalkmadı: %v", al.asks)
+	waitFor(t, func() bool { return len(al.list()) > 1 })
+	if got := al.list(); len(got) != 2 || got[1] != fmt.Sprintf("-%v", req) {
+		t.Errorf("bildirim kalkmadı: %v", al.list())
 	}
 	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
 	for _, want := range []string{"balance.ask", `TEST\cocuk: 30 dk ek süre`} {
@@ -318,8 +427,8 @@ func TestBalanceShared(t *testing.T) {
 	}
 	c.call("elevation.end", map[string]any{})
 	r = resultOf(t, c.call("balance.password", map[string]any{"password": "anne-1", "account": "yonetici", "windowsPassword": authz.FakePassword}))
-	if r["parent"].(map[string]any)["set"] != true || len(al.asks) != 0 {
-		t.Fatalf("parola konmadı %v %v", r["parent"], al.asks)
+	if r["parent"].(map[string]any)["set"] != true || len(al.list()) != 0 {
+		t.Fatalf("parola konmadı %v %v", r["parent"], al.list())
 	}
 	if got := reasonOf(t, c.call("balance.password", map[string]any{"password": "anne-2", "current": "yanlis"})); got != "bad_password" {
 		t.Errorf("yanlış ebeveyn parolası: %q", got)
@@ -332,8 +441,8 @@ func TestBalanceShared(t *testing.T) {
 	resultOf(t, c.call("elevation.begin", map[string]any{"password": "anne-2"}))
 	// Unutuldu: Windows yöneticisiyle sıfırlanır ve telefona bildirilir.
 	resultOf(t, c.call("balance.password", map[string]any{"password": "anne-3", "account": "yonetici", "windowsPassword": authz.FakePassword}))
-	if len(al.asks) != 1 || al.asks[0] != "reset:" {
-		t.Errorf("sıfırlama bildirilmedi %v", al.asks)
+	if len(al.list()) != 1 || al.list()[0] != "reset:" {
+		t.Errorf("sıfırlama bildirilmedi %v", al.list())
 	}
 	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
 	for _, want := range []string{"ebeveyn parolası kondu", "ebeveyn parolası değişti, sıfırlama yalnız telefondan", "ebeveyn parolası sıfırlandı", `TEST\yonetici: ortak hesap`} {
@@ -446,14 +555,10 @@ func TestBalanceDaysAndHolidays(t *testing.T) {
 }
 
 func TestBalanceLocalPrivacy(t *testing.T) {
-	e, _, b, _ := balanceEnv(t)
+	e, _, _, _ := balanceEnv(t)
 	c := e.pairedClient("telefon")
 	c.elevate()
 	resultOf(t, c.call("balance.save", map[string]any{"sid": kidSID, "minutes": 60, "action": "dim"}))
-	ctx, cancel := context.WithCancel(context.Background())
-	done := make(chan struct{})
-	go func() { defer close(done); b.Run(ctx) }()
-	defer func() { cancel(); <-done }()
 	by := authz.Subject{ID: "yerel", Local: true}
 	get := func(method string, params any) []map[string]any {
 		raw, _ := json.Marshal(params)
@@ -461,7 +566,14 @@ func TestBalanceLocalPrivacy(t *testing.T) {
 		if rerr != nil {
 			t.Fatal(rerr)
 		}
-		return out.(map[string]any)["accounts"].([]map[string]any)
+		raw, _ = json.Marshal(out)
+		var r struct {
+			Accounts []map[string]any `json:"accounts"`
+		}
+		if err := json.Unmarshal(raw, &r); err != nil {
+			t.Fatal(err)
+		}
+		return r.Accounts
 	}
 	var l []map[string]any
 	for range 100 {
@@ -470,7 +582,7 @@ func TestBalanceLocalPrivacy(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	if l[0]["sid"] != kidSID || l[0]["usedSeconds"] == nil || len(l[0]["rules"].([]map[string]any)) != 1 {
+	if l[0]["sid"] != kidSID || l[0]["usedSeconds"] == nil || len(l[0]["rules"].([]any)) != 1 {
 		t.Fatalf("kendi kullanımı görünmeli %v", l[0])
 	}
 	week := func(sid string) *rpcError {
@@ -512,9 +624,9 @@ func TestBalanceGuard(t *testing.T) {
 	if got := fmt.Sprint(r["doors"]); got != "[map[account:cocuk kind:unlimited]]" {
 		t.Errorf("kapılar %v", got)
 	}
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventOff, Off: 12 * time.Minute})
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventNewAccount, Account: `TEST\yeni`})
-	if got := strings.Join(al.asks, " "); !strings.HasSuffix(got, "off:12 account:yeni") {
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventOff, OffMs: 12 * 60_000})
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventNewAccount, Account: `TEST\yeni`})
+	if got := strings.Join(al.list(), " "); !strings.HasSuffix(got, "off:12 account:yeni") {
 		t.Errorf("uyarılar %q", got)
 	}
 	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
@@ -569,13 +681,13 @@ func TestBalanceKids(t *testing.T) {
 
 func TestBalanceEvents(t *testing.T) {
 	e, _, _, al := balanceEnv(t)
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventClock, Jump: 26 * time.Hour})
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventClock, Jump: -time.Hour})
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventReached, Account: `TEST\cocuk`, Action: "lock"})
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventShadeClosed, Account: `TEST\cocuk`})
-	e.control.BalanceEvent(balance.Event{Kind: balance.EventUnlock, Account: `TEST\cocuk`, Action: balance.ChoiceParent})
-	if len(al.asks) != 1 || al.asks[0] != "closed:cocuk" {
-		t.Fatalf("kapatılan ekran %v", al.asks)
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventClock, JumpMs: 26 * 3600_000})
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventClock, JumpMs: -3600_000})
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventReached, Account: `TEST\cocuk`, Action: "lock"})
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventShadeClosed, Account: `TEST\cocuk`})
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventUnlock, Account: `TEST\cocuk`, Action: "parent"})
+	if len(al.list()) != 1 || al.list()[0] != "closed:cocuk" {
+		t.Fatalf("kapatılan ekran %v", al.list())
 	}
 	if len(al.forward) != 2 || !al.forward[0] || al.forward[1] {
 		t.Fatalf("telefon uyarısı %v", al.forward)
@@ -660,5 +772,33 @@ func TestBalanceHoursAndExceptions(t *testing.T) {
 		if !strings.Contains(log, want) {
 			t.Errorf("günlükte %q yok: %s", want, log)
 		}
+	}
+}
+
+// Eklenti kurulu değilken: sayfa kapalıdır, ebeveyn parolası yine konur ve sorulur.
+func TestBalanceWithoutEngine(t *testing.T) {
+	e, _, b, _ := balanceEnvAt(t, "")
+	c := e.pairedClient("telefon")
+	if got := b.Info().State; got != digitalbalance.StateAbsent {
+		t.Fatalf("durum %s", got)
+	}
+	caps := resultOf(t, c.call("device.capabilities", map[string]any{}))["capabilities"].(map[string]any)
+	if caps["balance.limit"] != "unsupported" {
+		t.Errorf("yetenek %v", caps["balance.limit"])
+	}
+	if got := reasonOf(t, c.call("balance.get", map[string]any{})); got != "balance_stopped" {
+		t.Errorf("get %q", got)
+	}
+	c.elevate()
+	share := map[string]any{"sid": kidSID, "shared": true, "account": "yonetici", "password": authz.FakePassword}
+	if got := reasonOf(t, c.call("balance.share", share)); got != "balance_stopped" {
+		t.Errorf("share %q", got)
+	}
+	r := resultOf(t, c.call("balance.password", map[string]any{"password": "anne-1", "account": "yonetici", "windowsPassword": authz.FakePassword}))
+	if r["parent"].(map[string]any)["set"] != true || len(r["accounts"].([]any)) != 0 {
+		t.Errorf("parola %v", r)
+	}
+	if got := reasonOf(t, c.call("balance.password", map[string]any{"password": "anne-2", "current": "yanlis"})); got != "bad_password" {
+		t.Errorf("yanlış parola %q", got)
 	}
 }
