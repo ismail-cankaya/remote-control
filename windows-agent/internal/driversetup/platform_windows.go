@@ -20,9 +20,14 @@ const usbipUninstallKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{
 // Motorun kendi yazdığı kaldırma kaydı (network-guard internal/win).
 const guardUninstallKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NetworkGuard`
 
+// Dijital denge motorunun kaldırma kaydı (digital-balance internal/win).
+const balanceUninstallKey = `SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\DigitalBalance`
+
 const mutexName = `Global\RemoteControlGamepadDriverSetup`
 
 const guardMutexName = `Global\RemoteControlNetworkGuardSetup`
+
+const balanceMutexName = `Global\RemoteControlDigitalBalanceSetup`
 
 const updateMutexName = `Global\RemoteControlUpdate`
 
@@ -31,6 +36,9 @@ type Windows struct{ Mutex string }
 
 // GuardWindows Güvenlik ağı kurulumunun kendi kilidini kullanır.
 var GuardWindows = Windows{Mutex: guardMutexName}
+
+// BalanceWindows Dijital denge kurulumunun kendi kilidini kullanır.
+var BalanceWindows = Windows{Mutex: balanceMutexName}
 
 // UpdateWindows uygulama güncellemesinin kendi kilidini kullanır.
 var UpdateWindows = Windows{Mutex: updateMutexName}
@@ -87,6 +95,15 @@ func GuardVersion() string { return uninstallVersion(guardUninstallKey) }
 func GuardProgram() (string, error) {
 	d, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
 	return filepath.Join(d, "Network Guard", guardExe), err
+}
+
+// BalanceVersion kurulu Dijital denge motorunun sürümüdür; kurulu değilse boş.
+func BalanceVersion() string { return uninstallVersion(balanceUninstallKey) }
+
+// BalanceProgram motorun kurulu programıdır; yolu GuardProgram gibi kayıttan okunmaz.
+func BalanceProgram() (string, error) {
+	d, err := windows.KnownFolderPath(windows.FOLDERID_ProgramFiles, 0)
+	return filepath.Join(d, "Digital Balance", balanceExe), err
 }
 
 func uninstallVersion(key string) string {

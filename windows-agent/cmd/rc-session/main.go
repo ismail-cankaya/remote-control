@@ -31,7 +31,6 @@ func main() {
 	showVersion := flag.Bool("version", false, "sürümü yazdır ve çık")
 	pipe := flag.String("pipe", "", "servisin verdiği boru adı")
 	screen := flag.Bool("screen", false, "ekran yardımcısı kipi (SYSTEM belirteciyle, servis başlatır)")
-	shade := flag.Bool("shade", false, "karartma kipi (SYSTEM belirteciyle, servis başlatır)")
 	media := flag.String("media", "", "ekran yardımcısı medya borusu adı")
 	language := flag.String("lang", lang.Turkish, "gösterilen yazıların dili (tr, en)")
 	flag.Parse()
@@ -48,13 +47,6 @@ func main() {
 			os.Exit(2)
 		}
 		os.Exit(runScreen(*pipe, *media))
-	}
-	if *shade {
-		if !strings.HasPrefix(*pipe, ipc.ScreenPipePrefix) || strings.HasPrefix(*pipe, ipc.MediaPipePrefix) || !screenhelper.IsSystem() {
-			fmt.Fprintln(os.Stderr, "karartma servis tarafından SYSTEM belirteciyle --pipe ile başlatılır")
-			os.Exit(2)
-		}
-		os.Exit(runShade(*pipe))
 	}
 	if !strings.HasPrefix(*pipe, `\\.\pipe\rcontrol-session-`) {
 		fmt.Fprintln(os.Stderr, "rc-session servis tarafından --pipe ile başlatılır")
@@ -114,7 +106,6 @@ func run(pipe string) int {
 	defer messages.Close()
 	h = helper.WithMessages(messages, log, h)
 	h = helper.WithSupport(&helper.WindowsSupport{Notifier: messages}, log, h)
-	h = helper.WithBalance(&helper.WindowsBalance{Ops: ops, WindowsApps: installed}, log, h)
 	reopenAfterUpdate(sessionID, log)
 	err = helper.Run(ctx, pipe, h, ipc.ServerInSession0)
 	log.Info("rc-session duruyor", "err", err)

@@ -25,6 +25,10 @@ const (
 	cmdGuardRemove  command = "uninstall-network-guard"
 	cmdGuardStatus  command = "network-guard-status"
 
+	cmdBalanceInstall command = "install-digital-balance"
+	cmdBalanceRemove  command = "uninstall-digital-balance"
+	cmdBalanceStatus  command = "digital-balance-status"
+
 	cmdUpdateCheck   command = "check-update"
 	cmdUpdateInstall command = "install-update"
 	cmdUpdateStatus  command = "update-status"
@@ -49,6 +53,12 @@ komutlar:
               Güvenlik ağı motorunu ve kurallarını kaldırır (yönetici gerekir)
   network-guard-status
               Güvenlik ağı motorunun kurulumunu JSON olarak yazdırır
+  install-digital-balance
+              Dijital denge motorunu indirir, denetler, kurar ya da günceller (yönetici gerekir)
+  uninstall-digital-balance
+              Dijital denge motorunu, sınırlarını ve sürelerini kaldırır (yönetici gerekir)
+  digital-balance-status
+              Dijital denge motorunun kurulumunu JSON olarak yazdırır
   check-update
               yayımlanmış yeni sürüm var mı, JSON olarak yazdırır
   install-update
@@ -86,6 +96,12 @@ func parseCommand(args []string) (command, error) {
 		return cmdGuardRemove, nil
 	case "network-guard-status":
 		return cmdGuardStatus, nil
+	case "install-digital-balance":
+		return cmdBalanceInstall, nil
+	case "uninstall-digital-balance":
+		return cmdBalanceRemove, nil
+	case "digital-balance-status":
+		return cmdBalanceStatus, nil
 	case "check-update":
 		return cmdUpdateCheck, nil
 	case "install-update":

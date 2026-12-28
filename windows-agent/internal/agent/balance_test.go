@@ -22,7 +22,9 @@ import (
 )
 
 // oldDB 6.4.3'ten kalan veritabanıdır.
-func oldDB(t *testing.T) (string, *db.DB) {
+func oldDB(t *testing.T) (string, *db.DB) { t.Helper(); return oldVersionDB(t, "6.4.3") }
+
+func oldVersionDB(t *testing.T, version string) (string, *db.DB) {
 	t.Helper()
 	dir := t.TempDir()
 	d, err := db.Open(filepath.Join(dir, "data.db"))
@@ -30,7 +32,7 @@ func oldDB(t *testing.T) (string, *db.DB) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { d.Close() })
-	raw, err := os.ReadFile("testdata/balance-6.4.3.sql")
+	raw, err := os.ReadFile("testdata/balance-" + version + ".sql")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,5 +215,35 @@ func TestBalanceMoveFails(t *testing.T) {
 	runBridge(t, l.balance)()
 	if moved, _ := parent.Moved(d); !moved {
 		t.Error("yeniden denenmedi")
+	}
+}
+
+// Aradaki sürümleri atlayıp 6.5.0'a geçen bilgisayar.
+func TestBalanceMovesFromOlder(t *testing.T) {
+	for version, want := range map[string][]string{
+		"5.0": {`"minutes":60`, `"action":"lock"`},
+		"5.5": {`"minutes":90`, `"action":"lock"`, `"from":"09:00"`, `"to":"21:00"`},
+	} {
+		t.Run(version, func(t *testing.T) {
+			addr := startEngine(t, t.TempDir())
+			dir, d := oldVersionDB(t, version)
+			l := openLimits(t, dir, d, addr)
+			if !l.balance.Limited(fakeKid) {
+				t.Error("taşınmadan önce koruma yok")
+			}
+			defer runBridge(t, l.balance)()
+			raw, err := l.balance.Call(t.Context(), "balance.get", digitalbalance.From{Admin: true}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, w := range want {
+				if !strings.Contains(string(raw), w) {
+					t.Errorf("%s taşınmadı: %s", w, raw)
+				}
+			}
+			if !l.balance.Limited(fakeKid) {
+				t.Error("koruma kalktı")
+			}
+		})
 	}
 }

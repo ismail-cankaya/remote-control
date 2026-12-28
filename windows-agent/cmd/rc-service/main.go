@@ -106,11 +106,17 @@ func realMain() int {
 	case cmdPadStatus:
 		return gamepadDriverStatus()
 	case cmdGuardInstall:
-		return installNetworkGuard()
+		return networkGuard.install()
 	case cmdGuardRemove:
-		return uninstallNetworkGuard()
+		return networkGuard.uninstall()
 	case cmdGuardStatus:
-		return networkGuardStatus()
+		return networkGuard.printStatus()
+	case cmdBalanceInstall:
+		return digitalBalance.install()
+	case cmdBalanceRemove:
+		return digitalBalance.uninstall()
+	case cmdBalanceStatus:
+		return digitalBalance.printStatus()
 	case cmdUpdateCheck:
 		return checkUpdate()
 	case cmdUpdateInstall:

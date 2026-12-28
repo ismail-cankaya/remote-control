@@ -23,18 +23,23 @@ const (
 	guardExe = "netguard.exe"
 )
 
-// GuardInstaller motoru indirir, denetler ve kendi `install` komutuyla kurdurur.
+// GuardInstaller eklentinin motorunu (Güvenlik ağı, Dijital denge) indirir, denetler ve kendi `install` komutuyla kurdurur.
 type GuardInstaller struct {
 	*Installer
 	Package Package
 	// Installed kurulu sürümdür; kurulu değilse boş.
 	Installed func() string
+	exe       string // indirilen dosyanın adı
 }
 
 // NewGuard, exeDir'deki (rc-service.exe'nin klasörü) kurulum için hazırlar.
 func NewGuard(exeDir string, os Platform, installed func() string) *GuardInstaller {
-	i := &Installer{Dir: filepath.Join(exeDir, GuardDirName), OS: os, Now: time.Now, stall: stallTimeout}
-	return &GuardInstaller{Installer: i, Package: Guard, Installed: installed}
+	return newPlugin(filepath.Join(exeDir, GuardDirName), guardExe, Guard, os, installed)
+}
+
+func newPlugin(dir, exe string, p Package, os Platform, installed func() string) *GuardInstaller {
+	i := &Installer{Dir: dir, OS: os, Now: time.Now, stall: stallTimeout}
+	return &GuardInstaller{Installer: i, Package: p, Installed: installed, exe: exe}
 }
 
 // Install kurar ya da günceller. Güncel ya da daha yeni sürüme dokunulmaz.
@@ -51,21 +56,21 @@ func (g *GuardInstaller) Install(ctx context.Context) (err error) {
 		return fail(ReasonFailed, "klasör: %w", err)
 	}
 	defer func() {
-		os.Remove(g.path(guardExe))
+		os.Remove(g.path(g.exe))
 		p := Progress{Step: StepDone, Percent: 100}
 		if err != nil {
 			p = Progress{Step: StepFailed, Reason: ReasonOf(err)}
 		}
 		g.report(p)
 	}()
-	err = g.download(ctx, g.Package, g.path(guardExe), func(pct int) {
+	err = g.download(ctx, g.Package, g.path(g.exe), func(pct int) {
 		g.report(Progress{Step: StepDownload, Percent: pct})
 	})
 	if err != nil {
 		return err
 	}
 	g.report(Progress{Step: StepInstall})
-	code, err := g.OS.Run(g.path(guardExe), "install")
+	code, err := g.OS.Run(g.path(g.exe), "install")
 	if err != nil {
 		return fail(ReasonInstaller, "başlatılamadı: %w", err)
 	}
@@ -98,7 +103,7 @@ func RemoveGuard(os Platform, program string, installed func() string) error {
 	return nil
 }
 
-// GuardStatus, `rc-service network-guard-status` çıktısıdır.
+// GuardStatus, `rc-service network-guard-status` ve `digital-balance-status` çıktısıdır.
 type GuardStatus struct {
 	Installed string `json:"installed"` // sürüm; kurulu değilse boş
 	Wanted    string `json:"wanted"`
