@@ -1,7 +1,7 @@
 name: rc_mobile
 description: Uzaktan kontrol — Android uygulaması ve ajanı.
 publish_to: 'none'
-version: 6.5.3+126
+version: 6.5.4+127
 
 environment:
   sdk: ^3.14.2
@@ -11,7 +11,7 @@ dependencies:
   digital_balance_phone:
     git:
       url: https://github.com/ismail-cankaya/digital-balance.git
-      ref: a7eca66306cf29a7cc1c1aa3437da19ed3a44adb
+      ref: ed1f299c482ca7aaa12548bac3c2b4ddc159e480
       path: packages/digital_balance_phone
   flutter:
     sdk: flutter

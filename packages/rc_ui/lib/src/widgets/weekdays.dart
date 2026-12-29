@@ -28,17 +28,6 @@ class WeekdayChips extends StatelessWidget {
   );
 }
 
-/// 24 saatlik saat seçimi; vazgeçilirse null.
-Future<TimeOfDay?> pickClock(BuildContext context, TimeOfDay initial) =>
-    showTimePicker(
-      context: context,
-      initialTime: initial,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
-        child: child!,
-      ),
-    );
-
 /// "09:05".
 String clockText(TimeOfDay t) =>
     '${t.hour.toString().padLeft(2, '0')}:'

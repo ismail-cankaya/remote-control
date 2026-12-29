@@ -1,3 +1,4 @@
+Pick durations, times and dates by scrolling, like in an alarm clock.
 Redesigned Digital balance and Network guard screens: choose the device first, then the person.
 Give 2 hours or any amount of extra time in Digital balance. If the add-on is installed, open Devices → Digital balance on the computer and press Update.
 Digital balance is now a separate add-on. If you set limits, open Devices → Digital balance on the computer after updating and press Install; your limits come back by themselves.

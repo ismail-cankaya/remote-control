@@ -1,3 +1,4 @@
+Süre, saat ve tarihi alarmdaki gibi kaydırarak seçin.
 Dijital denge ve Güvenlik ağı ekranları yenilendi: önce cihazı, sonra kişiyi seçersiniz.
 Dijital dengede 2 saat ya da istediğiniz kadar ek süre verin. Eklenti kuruluysa bilgisayarda Cihazlar → Dijital denge → Güncelle'ye basın.
 Dijital denge artık ayrı kurulan bir eklenti. Sınır koyduysanız güncelledikten sonra bilgisayarda Cihazlar → Dijital denge → Kur'a basın; sınırlarınız kendiliğinden gelir.

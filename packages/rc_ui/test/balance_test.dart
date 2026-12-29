@@ -1,5 +1,7 @@
 // Satırlar paketin kendi widget'larıdır (ADR-0099); testler onları türünden bulur.
+import 'package:digital_balance_ui/src/wheel.dart';
 import 'package:digital_balance_ui/src/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +55,23 @@ Future<void> go(WidgetTester t, String person, [String? tab]) async {
   if (tab == null) return;
   await t.tap(find.text(tab).first);
   await settle(t);
+}
+
+/// Açık silindirli pencerede saat ve dakikayı klavyeyle yazar.
+Future<void> turn(WidgetTester t, int hours, int minutes) async {
+  Future<void> type(String label, int v) async {
+    final wheel = find.byWidgetPredicate((w) => w is Wheel && w.label == label);
+    await t.tap(wheel);
+    await settle(t);
+    // Rakamlar tek değer sayılsın diye araya zaman girmez.
+    for (final d in '$v'.split('')) {
+      await t.sendKeyEvent(LogicalKeyboardKey(0x30 + int.parse(d)));
+    }
+    await settle(t);
+  }
+
+  await type('Saat', hours);
+  await type('Dakika', minutes);
 }
 
 void main() {
@@ -133,14 +152,15 @@ void main() {
     await go(t, 'cocuk', 'Süre ve saatler');
     await t.tap(find.text('Değiştir'));
     await settle(t);
-    await t.tap(find.byKey(const Key('balanceHours')));
-    await settle(t);
-    await t.tap(find.text('0').last);
-    await settle(t);
-    expect(find.text('Dakika'), findsOneWidget);
-    await t.tap(find.text('Yalnız uyar'));
+    await t.tap(find.byKey(const Key('balanceTime')));
     await settle(t);
     // 0 saat 0 dakika sınır olmaz: en az 1 dakika.
+    await turn(t, 0, 0);
+    await t.tap(find.text('Tamam'));
+    await settle(t);
+    expect(find.text('1 dk'), findsOneWidget);
+    await t.tap(find.text('Yalnız uyar'));
+    await settle(t);
     await t.tap(find.text('Kaydet'));
     await settle(t);
     expect(s.balance.calls.single, 'save:s-cocuk:1:warn');
@@ -168,6 +188,66 @@ void main() {
     await settle(t);
     expect(s.balance.calls.last, 'save:s-cocuk:120:sleep');
     expect(find.textContaining('Uyut'), findsOneWidget);
+  });
+
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('sınır penceresi 360 dp telefonda taşmaz, yazı $scale', (
+      t,
+    ) async {
+      final s = await open(t, balance: FakeBalance()..freeDays = const []);
+      s.elevation.set(true);
+      await go(t, 'cocuk', 'Süre ve saatler');
+      await t.tap(find.text('Sınır koy').first);
+      await settle(t);
+      t.view.physicalSize = const Size(360, 640);
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await settle(t);
+      // Arkadaki geniş sayfa dar pencereye sığmayabilir; sınanan pencerenin kendisidir.
+      t.takeException();
+      for (final x in ['Yalnız uyar', 'Kilitle', 'Karart', 'Uyut']) {
+        expect(find.text(x), findsOne);
+      }
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byWidgetPredicate((w) => w is SegmentedButton),
+        ),
+        findsNothing,
+      );
+      await t.ensureVisible(find.text('Hafta içi ve hafta sonu'));
+      await settle(t);
+      await t.tap(find.text('Hafta içi ve hafta sonu'));
+      await settle(t);
+      await t.ensureVisible(find.widgetWithText(PickField, 'Hafta sonu'));
+      await t.tap(find.widgetWithText(PickField, 'Hafta sonu'));
+      await settle(t);
+      expect(find.byType(Wheel), findsNWidgets(2));
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('kullanım saati silindirle seçilir', (t) async {
+    final b = FakeBalance()
+      ..set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none));
+    final s = await open(t, balance: b);
+    s.elevation.set(true);
+    await go(t, 'cocuk', 'Süre ve saatler');
+    await t.tap(
+      find.descendant(
+        of: find.widgetWithText(ActionRow, 'Kullanım saati yok'),
+        matching: find.text('Sınır koy'),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Başlangıç 09:00'));
+    await settle(t);
+    await turn(t, 7, 45);
+    await t.tap(find.text('Tamam'));
+    await settle(t);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls.last, contains('07:45-21:00'));
   });
 
   testWidgets('5.1 bilgisayar yalnız uyarır ve kilitler', (t) async {
@@ -595,12 +675,16 @@ void main() {
   });
 
   group('günlere göre süre (5.6.3)', () {
-    Future<void> choose(WidgetTester t, String label, String value) async {
-      await t.tap(
-        find.widgetWithText(DropdownButtonFormField<int>, label).last,
-      );
+    /// [hours] null: "Sınır yok".
+    Future<void> choose(WidgetTester t, String label, int? hours) async {
+      await t.tap(find.widgetWithText(PickField, label));
       await settle(t);
-      await t.tap(find.text(value).last);
+      if (hours == null) {
+        await t.tap(find.widgetWithText(SoftButton, 'Sınır yok'));
+      } else {
+        await turn(t, hours, 0);
+        await t.tap(find.text('Tamam'));
+      }
       await settle(t);
     }
 
@@ -612,8 +696,8 @@ void main() {
       expect(find.text('Sınırın uygulanmadığı günler'), findsNothing);
       await t.tap(find.text('Hafta içi ve hafta sonu'));
       await settle(t);
-      await choose(t, 'Hafta içi', '1 sa');
-      await choose(t, 'Hafta sonu', 'Sınır yok');
+      await choose(t, 'Hafta içi', 1);
+      await choose(t, 'Hafta sonu', null);
       await t.tap(find.text('Kaydet'));
       await settle(t);
       expect(
@@ -627,7 +711,7 @@ void main() {
       expect(find.text('Hafta sonu'), findsWidgets);
       await t.tap(find.text('Her güne ayrı'));
       await settle(t);
-      await choose(t, 'Paz', '2 sa');
+      await choose(t, 'Paz', 2);
       await t.tap(find.text('Kaydet'));
       await settle(t);
       expect(
@@ -643,8 +727,8 @@ void main() {
       await settle(t);
       await t.tap(find.text('Hafta içi ve hafta sonu'));
       await settle(t);
-      await choose(t, 'Hafta içi', 'Sınır yok');
-      await choose(t, 'Hafta sonu', 'Sınır yok');
+      await choose(t, 'Hafta içi', null);
+      await choose(t, 'Hafta sonu', null);
       expect(find.text('En az bir güne süre verin'), findsOneWidget);
       await t.tap(find.text('Kaydet'));
       await settle(t);
@@ -699,11 +783,11 @@ void main() {
       );
       await settle(t);
       // Bugün zaten tatil: aynı gün ikinci kez eklenmez.
-      await t.tap(find.text('${day.day}').first);
+      await t.tap(find.widgetWithText(PickField, 'İlk gün'));
       await settle(t);
-      await t.tap(find.text('${day.day}').first);
+      await t.tap(find.text('Tamam'));
       await settle(t);
-      await t.tap(find.widgetWithText(TextButton, 'Kaydet').last);
+      await t.tap(find.text('Kaydet'));
       await settle(t);
       expect(find.textContaining('çakışıyor'), findsOneWidget);
       expect(s.balance.calls, isEmpty);
@@ -1543,9 +1627,7 @@ void main() {
       await give();
       await t.tap(find.text('Özel süre'));
       await settle(t);
-      await t.tap(find.byTooltip('Saat: artır'));
-      await t.tap(find.byTooltip('Dakika: artır'));
-      await settle(t);
+      await turn(t, 2, 5);
       await t.tap(find.text('2 sa 5 dk ver'));
       await settle(t);
       await prove();
@@ -1553,15 +1635,10 @@ void main() {
       await give();
       await t.tap(find.text('Özel süre'));
       await settle(t);
-      await t.tap(find.byTooltip('Gün: artır'));
-      await settle(t);
-      // Bir günün üstü yok: saat eklenmez.
-      await t.tap(find.byTooltip('Saat: artır'));
-      await t.tap(find.byTooltip('Gün: artır'));
-      await settle(t);
+      // Bir günün üstü yok: 24 saatte dakika 0'dır.
+      await turn(t, 24, 30);
       expect(find.text('1 gün ver'), findsOne);
-      await t.tap(find.byTooltip('Gün: azalt'));
-      await settle(t);
+      await turn(t, 0, 0);
       expect(find.text('Önce süre seçin'), findsOne);
     });
 

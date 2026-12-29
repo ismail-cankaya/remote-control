@@ -311,3 +311,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-28 | 6.5.1 | `BalanceDevicesRow` (Cihazlar satırı); `BalanceView` motor kurulu değilken eşli cihazda nasıl kurulacağını yazar |
 | 2026-12-28 | 6.5.2 | `widgets/managed_device_bar.dart`: Dijital denge'nin üstündeki cihaz seçimi; bölüm kendi kayar (`SectionBody` yok), altyazısı çubuktadır; `RcBalanceHost.name` |
 | 2026-12-28 | 6.5.3 | `ManagedDeviceBar.section`: çubuk Güvenlik ağında da; `NetworkGuardSection` kendi kayar, `NetworkGuardPending` bağlantı yokken bekleyenleri gösterir; `guardGlanceText` |
+| 2026-12-29 | 6.5.4 | digital-balance 1.1.1 ekranları: süre, saat ve tarih silindirle seçilir. `pickClock` artık o paketten gelir, otomasyon saati de onu kullanır |

@@ -75,6 +75,18 @@ void main() {
           await t.ensureVisible(find.text(tab).last);
           await t.tap(find.text(tab).last);
           await shot(name);
+          if (name == 'balance_time') {
+            // Silindirle süre seçimi (6.5.4).
+            await t.ensureVisible(find.text('Değiştir').first);
+            await t.tap(find.text('Değiştir').first);
+            await shot('balance_limit');
+            await t.tap(find.text('Süre'));
+            await shot('balance_wheel');
+            for (var i = 0; i < 2; i++) {
+              await t.tap(find.text('İptal').last);
+              await settle(t);
+            }
+          }
           if (phone) {
             t.state<NavigatorState>(find.byType(Navigator).first).pop();
             await settle(t);

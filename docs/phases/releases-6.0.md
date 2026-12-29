@@ -22,6 +22,7 @@
 | 6.5.1 | Dijital denge kurulu değilken de görünür | `fix/6.5.1-digital-balance-visibility` | 124 | 0099, 0100 | 👀 |
 | 6.5.2 | Dijital denge ekranlarının yeni tasarımı | `feature/6.5.2-digital-balance-redesign` | 125 | — | 👀 |
 | 6.5.3 | Güvenlik ağı ekranlarının yeni tasarımı | `feature/6.5.3-network-guard-redesign` | 126 | — | 👀 |
+| 6.5.4 | Süre, saat ve tarih silindirle seçilir | `fix/6.5.4-wheel-time-picker` | 127 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -224,6 +225,18 @@ Kurallar beş başlığa ayrıldı: Özet, Siteler, Zaman, Kişiler, Koruma ve y
 - [ ] Gerçek cihazda: bütün başlıklar telefonda ve bilgisayarda; özel süre; kapalı cihazda bekleyen değişiklik
 
 Kurulan Güvenlik ağı motoru 1.1.0'da kalır; yeni ekranlar onunla çalışır.
+
+## 6.5.4 — Silindirle süre seçimi
+
+İsmail'in isteği (2026-12-29): saat ve dakika ayrı listeler olmasın, alarmdaki gibi kaydırılarak seçilsin; yazılar kaymasın. Ekranlar digital-balance `fix/1.1.1-wheel-time-picker` dalındadır.
+
+- [x] **1.** Günlük sınır, günlere göre süre, özel ek süre, çocuk modu süresi, kullanım ve ödev saatleri ve tatil günleri kaydırılan silindirle seçilir; "Sınır yok" ve bugünkü alt ve üst sınırlar sürer
+- [x] **2.** Parmak, fare tekerleği, klavye (oklar, rakamlar, Enter) ve ekran okuyucu
+- [x] **3.** Seçenek düğmelerinin yazıları sığmayınca düğmeler liste olur; kelime ortasından bölünmez
+- [x] **4.** Otomasyon kuralının saati de aynı silindirle seçilir
+- [ ] Gerçek cihazda: silindir telefonda parmakla ve TalkBack'le, bilgisayarda fare ve klavyeyle; büyük yazıda
+
+digital-balance 1.1.1 yayımlanmadı ve motoru değişmedi; uygulama yayımlanmış 1.1.0'ı kurar.
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 
