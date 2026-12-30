@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
+import '../../state/app_prefs.dart';
 import '../../state/apps_providers.dart';
 import '../../state/last_value.dart';
 import '../../state/panel_providers.dart';
@@ -20,20 +21,10 @@ import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'find_phone_box.dart';
 import 'pc_audio_box.dart';
+import 'quick_keys_page.dart';
 import 'screen_hero.dart';
 
-/// Genel bakış'taki dört kutunun sırası; cihazda olmayan atlanır. Gerisi menüdedir, Dosyalar ve
-/// Dijital denge'nin kendi sekmesi vardır.
-const _frequent = [
-  DeviceSection.input,
-  DeviceSection.apps,
-  DeviceSection.audio,
-  DeviceSection.power,
-  DeviceSection.keys,
-  DeviceSection.networkGuard,
-];
-
-/// Telefonda Genel bakış: büyük Ekran kutusu, iki ölçer, en sık dört işlev ve menüye giden satır.
+/// Telefonda Genel bakış: büyük Ekran kutusu, iki ölçer, hızlı tuşlar ve menüye giden satır.
 class PhoneOverview extends ConsumerWidget {
   const PhoneOverview({super.key, required this.deviceId, required this.caps});
   final String deviceId;
@@ -49,11 +40,12 @@ class PhoneOverview extends ConsumerWidget {
     final screen = sections
         .where((s) => s.def.id == DeviceSection.screen)
         .firstOrNull;
+    final keys = ref.watch(appPrefsProvider.select((p) => p.quickKeys));
     final boxes = [
-      for (final id in _frequent)
+      for (final id in keys.order)
         for (final s in sections)
           if (s.def.id == id) s,
-    ].take(4).toList();
+    ].take(keys.count).toList();
     final audioPage = sections.any(
       (s) => s.def.id == DeviceSection.audio && s.enabled,
     );
@@ -67,21 +59,12 @@ class PhoneOverview extends ConsumerWidget {
         : null;
 
     String hint(DeviceSection s) => switch (s) {
-      DeviceSection.apps =>
-        windows == null
-            ? l10n.overviewApps
-            : l10n.overviewWindows(windows.length),
-      DeviceSection.input => l10n.overviewInput,
-      DeviceSection.networkGuard => l10n.overviewNetworkGuard,
-      DeviceSection.keys => l10n.overviewKeys,
-      DeviceSection.power => l10n.overviewPower,
-      DeviceSection.audio =>
-        audio == null
-            ? l10n.overviewAudio
-            : audio.muted
-            ? l10n.ringerSilent
-            : l10n.percentValue(audio.volume),
-      _ => '',
+      DeviceSection.apps when windows != null => l10n.overviewWindows(
+        windows.length,
+      ),
+      DeviceSection.audio when audio != null =>
+        audio.muted ? l10n.ringerSilent : l10n.percentValue(audio.volume),
+      _ => quickKeyHint(l10n, s),
     };
 
     return ListView(
@@ -93,6 +76,27 @@ class PhoneOverview extends ConsumerWidget {
           const SizedBox(height: 16),
         ],
         OverviewMeters(deviceId: deviceId, android: android),
+        if (boxes.isNotEmpty)
+          Row(
+            children: [
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(
+                  l10n.quickKeys,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(l10n.quickKeysEdit),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const QuickKeysPage(),
+                  ),
+                ),
+              ),
+            ],
+          ),
         LayoutBuilder(
           builder: (context, box) {
             final scale = MediaQuery.textScalerOf(context).scale(1);

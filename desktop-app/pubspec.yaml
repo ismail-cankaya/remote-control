@@ -1,7 +1,7 @@
 name: rc_desktop
 description: Uzaktan kontrol — Windows kumanda uygulaması.
 publish_to: 'none'
-version: 7.2.1+139
+version: 7.3.0+140
 
 environment:
   sdk: ^3.14.2

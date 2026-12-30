@@ -2915,6 +2915,66 @@ abstract class RcLocalizations {
   /// **'Cihaz seçince işlevleri burada görünür.'**
   String get menuPickDevice;
 
+  /// No description provided for @quickKeys.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı tuşlar'**
+  String get quickKeys;
+
+  /// No description provided for @quickKeysEdit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get quickKeysEdit;
+
+  /// No description provided for @quickKeysReset.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılana dön'**
+  String get quickKeysReset;
+
+  /// No description provided for @quickKeysCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaç tuş görünsün?'**
+  String get quickKeysCount;
+
+  /// No description provided for @quickKeysHome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana sayfada'**
+  String get quickKeysHome;
+
+  /// No description provided for @quickKeysOthers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğerleri'**
+  String get quickKeysOthers;
+
+  /// No description provided for @quickKeysOthersHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artıya basınca son tuşun yerine geçer.'**
+  String get quickKeysOthersHint;
+
+  /// No description provided for @quickKeyUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, yukarı al'**
+  String quickKeyUp(String name);
+
+  /// No description provided for @quickKeyDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, aşağı al'**
+  String quickKeyDown(String name);
+
+  /// No description provided for @quickKeyAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, ana sayfaya koy'**
+  String quickKeyAdd(String name);
+
   /// Genel bakış'ta menüyü açan satır
   ///
   /// In tr, this message translates to:

@@ -58,6 +58,7 @@ final _full = AppPrefs(
   callsOff: {'tel2'},
   cameraEverywhere: true,
   callCamera: 'cam-1',
+  quickKeys: const QuickKeys(count: 6).moved(0, 3),
   auditMarks: {'pc-1': AuditMark(5, '2026-12-24T10:05:00Z', 'ab')},
   outbox: {
     'device:pc-1': [OutgoingMessage('k1', 'merhaba')],

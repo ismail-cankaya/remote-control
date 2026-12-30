@@ -1607,6 +1607,42 @@ class RcLocalizationsEn extends RcLocalizations {
   String get menuPickDevice => 'Pick a device to see what you can do here.';
 
   @override
+  String get quickKeys => 'Quick keys';
+
+  @override
+  String get quickKeysEdit => 'Edit';
+
+  @override
+  String get quickKeysReset => 'Reset';
+
+  @override
+  String get quickKeysCount => 'How many keys?';
+
+  @override
+  String get quickKeysHome => 'On the home page';
+
+  @override
+  String get quickKeysOthers => 'Others';
+
+  @override
+  String get quickKeysOthersHint => 'Tap plus to replace the last key.';
+
+  @override
+  String quickKeyUp(String name) {
+    return 'Move $name up';
+  }
+
+  @override
+  String quickKeyDown(String name) {
+    return 'Move $name down';
+  }
+
+  @override
+  String quickKeyAdd(String name) {
+    return 'Put $name on the home page';
+  }
+
+  @override
   String get overviewAll => 'All features';
 
   @override

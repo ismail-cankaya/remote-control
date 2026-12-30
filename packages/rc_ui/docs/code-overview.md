@@ -324,3 +324,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-30 | 7.1.0 | Dijital denge ekranları 1.4.0: kişi seçerek verme. `DesktopTray.setStatus` kişileri de alır, `giveRequests` |
 | 2026-12-30 | 7.2.0 | `FileViewer` videoyu inerken oynatır, `MediaControls.parts` inen yerleri gösterir. `TransferGateway.range`, `ViewCache.sparse` |
 | 2026-12-31 | 7.2.1 | `FileViewer` büyük fotoğrafın önce küçük halini gösterir |
+| 2026-12-31 | 7.3.0 | `QuickKeys` (`AppPrefs.quickKeys`), `QuickKeysPage`: ana sayfada 2, 4 ya da 6 tuş, sırası değişir |

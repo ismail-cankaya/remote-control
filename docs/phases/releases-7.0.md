@@ -8,6 +8,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.1.0 | Bu bilgisayarı kime veriyorsunuz? | `feature/7.1.0-give-to-person` | 137 | 0102 | 👀 |
 | 7.2.0 | Video inerken oynar | `feature/7.2.0-video-streaming` | 138 | 0103 | 👀 |
 | 7.2.1 | Fotoğrafın önce küçük hali | `feature/7.2.1-photo-preview` | 139 | 0104 | 👀 |
+| 7.3.0 | Hızlı tuşları düzenleme | `feature/7.3.0-quick-keys` | 140 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -53,3 +54,12 @@ Yalnız izleyen cihazın güncellenmesi yeter.
 - [ ] Gerçek cihazda: telefondaki ve bilgisayardaki büyük fotoğraf, Bluetooth köprüsüyle de
 
 İki cihaz da güncellenmeli.
+
+## 7.3.0 — Hızlı tuşları düzenleme
+
+- [x] **1.** Ana sayfada tuşların üstünde **Düzenle** vardır. 2, 4 ya da 6 tuş seçilir, sıra tutup sürükleyerek ya da oklarla değişir
+- [x] **2.** Diğerleri'nde artıya basınca o tuş ana sayfadaki son tuşla yer değiştirir. **Varsayılana dön** bugünkü dört tuşu getirir
+- [x] **3.** Düzen bütün cihazlarda aynıdır. Cihazda olmayan işlevin yerine sıradaki gelir
+- [ ] Gerçek telefonda: 6 tuş, sürükleme, uygulamayı kapatıp açma
+
+Yalnız telefonda. Bilgisayardaki kutular değişmedi. Karar belgesi gerekmedi, yalnız telefondaki bir tercih eklendi.

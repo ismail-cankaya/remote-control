@@ -11,6 +11,7 @@ import '../gamepad/pad_layout.dart';
 import '../l10n/rc_localizations.dart';
 import '../screen/input/touch_to_pc.dart';
 import '../theme/rc_palettes.dart';
+import 'quick_keys.dart';
 import 'shortcuts.dart';
 
 /// Arayüzün dili (ADR-0093). Adlar dil kodudur; telefonun ya da Windows'un dilinden bağımsızdır.
@@ -108,6 +109,7 @@ class AppPrefs {
     this.callCamera,
     this.auditMarks = const {},
     this.outbox = const {},
+    this.quickKeys = const QuickKeys(),
   });
 
   final AppLanguage language;
@@ -205,6 +207,9 @@ class AppPrefs {
   /// Karşıya henüz ulaşmamış mesajlar (konuşma → sırayla, ADR-0066): uygulama kapansa da kaybolmaz.
   final Map<String, List<OutgoingMessage>> outbox;
 
+  /// Telefonun ana sayfasındaki tuşlar (7.3.0); bütün cihazlarda aynıdır.
+  final QuickKeys quickKeys;
+
   AppPrefs copyWith({
     AppLanguage? language,
     ThemeMode? mode,
@@ -248,6 +253,7 @@ class AppPrefs {
     String? callCamera,
     Map<String, AuditMark>? auditMarks,
     Map<String, List<OutgoingMessage>>? outbox,
+    QuickKeys? quickKeys,
   }) => AppPrefs(
     language: language ?? this.language,
     mode: mode ?? this.mode,
@@ -292,9 +298,11 @@ class AppPrefs {
     callCamera: callCamera ?? this.callCamera,
     auditMarks: auditMarks ?? this.auditMarks,
     outbox: outbox ?? this.outbox,
+    quickKeys: quickKeys ?? this.quickKeys,
   );
 
   Map<String, Object?> toJson() => {
+    'quickKeys': quickKeys.toJson(),
     'language': language.name,
     'mode': mode.name,
     'theme': theme.name,
@@ -362,6 +370,7 @@ class AppPrefs {
       _ => null,
     };
     return AppPrefs(
+      quickKeys: QuickKeys.fromJson(json['quickKeys']),
       language: pick('language', AppLanguage.values, d.language),
       mode: pick('mode', ThemeMode.values, d.mode),
       theme: pick('theme', RcThemeId.values, d.theme),

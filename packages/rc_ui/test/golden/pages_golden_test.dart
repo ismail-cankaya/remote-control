@@ -49,6 +49,11 @@ void main() {
           nav.setMenu(true);
           await shot('menu');
           nav.setMenu(false);
+          await settle(t);
+          await t.tap(find.text('Düzenle'));
+          await shot('quick_keys');
+          t.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await settle(t);
         }
         nav.openSection(DeviceSection.apps);
         await shot('apps');

@@ -1595,6 +1595,42 @@ class RcLocalizationsTr extends RcLocalizations {
   String get menuPickDevice => 'Cihaz seçince işlevleri burada görünür.';
 
   @override
+  String get quickKeys => 'Hızlı tuşlar';
+
+  @override
+  String get quickKeysEdit => 'Düzenle';
+
+  @override
+  String get quickKeysReset => 'Varsayılana dön';
+
+  @override
+  String get quickKeysCount => 'Kaç tuş görünsün?';
+
+  @override
+  String get quickKeysHome => 'Ana sayfada';
+
+  @override
+  String get quickKeysOthers => 'Diğerleri';
+
+  @override
+  String get quickKeysOthersHint => 'Artıya basınca son tuşun yerine geçer.';
+
+  @override
+  String quickKeyUp(String name) {
+    return '$name, yukarı al';
+  }
+
+  @override
+  String quickKeyDown(String name) {
+    return '$name, aşağı al';
+  }
+
+  @override
+  String quickKeyAdd(String name) {
+    return '$name, ana sayfaya koy';
+  }
+
+  @override
   String get overviewAll => 'Bütün işlevler';
 
   @override

@@ -1503,6 +1503,44 @@
   "@menuClose": {"description": "Telefon menüsü ve yan menü"},
   "menuPickDevice": "Cihaz seçince işlevleri burada görünür.",
   "@menuPickDevice": {"description": "Telefon menüsü, cihaz seçili değilken"},
+  "quickKeys": "Hızlı tuşlar",
+  "@quickKeys": {},
+  "quickKeysEdit": "Düzenle",
+  "@quickKeysEdit": {},
+  "quickKeysReset": "Varsayılana dön",
+  "@quickKeysReset": {},
+  "quickKeysCount": "Kaç tuş görünsün?",
+  "@quickKeysCount": {},
+  "quickKeysHome": "Ana sayfada",
+  "@quickKeysHome": {},
+  "quickKeysOthers": "Diğerleri",
+  "@quickKeysOthers": {},
+  "quickKeysOthersHint": "Artıya basınca son tuşun yerine geçer.",
+  "@quickKeysOthersHint": {},
+  "quickKeyUp": "{name}, yukarı al",
+  "@quickKeyUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickKeyDown": "{name}, aşağı al",
+  "@quickKeyDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickKeyAdd": "{name}, ana sayfaya koy",
+  "@quickKeyAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "overviewAll": "Bütün işlevler",
   "@overviewAll": {"description": "Genel bakış'ta menüyü açan satır"},
   "overviewDetails": "Sistem ve cihaz bilgisi",

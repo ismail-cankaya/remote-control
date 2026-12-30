@@ -470,6 +470,44 @@
   "menuTitle": "Menu",
   "menuClose": "Close menu",
   "menuPickDevice": "Pick a device to see what you can do here.",
+  "quickKeys": "Quick keys",
+  "@quickKeys": {},
+  "quickKeysEdit": "Edit",
+  "@quickKeysEdit": {},
+  "quickKeysReset": "Reset",
+  "@quickKeysReset": {},
+  "quickKeysCount": "How many keys?",
+  "@quickKeysCount": {},
+  "quickKeysHome": "On the home page",
+  "@quickKeysHome": {},
+  "quickKeysOthers": "Others",
+  "@quickKeysOthers": {},
+  "quickKeysOthersHint": "Tap plus to replace the last key.",
+  "@quickKeysOthersHint": {},
+  "quickKeyUp": "Move {name} up",
+  "@quickKeyUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickKeyDown": "Move {name} down",
+  "@quickKeyDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "quickKeyAdd": "Put {name} on the home page",
+  "@quickKeyAdd": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "overviewAll": "All features",
   "overviewDetails": "System and device info",
   "navBalance": "Balance",
