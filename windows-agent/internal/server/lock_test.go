@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
@@ -380,4 +381,36 @@ func TestLockCodeAndBackup(t *testing.T) {
 	if got := r.alerts.list(); len(got) != 1 || got[0] != "open:cocuk:1" {
 		t.Fatalf("bildirim %v", got)
 	}
+}
+
+// Seçilen işlevler onayda kilide geçer, sonra onaysız değişir; izin sürerken açıktır (ADR-0109).
+func TestLockFunctions(t *testing.T) {
+	r := lockEnv(t)
+	phone := r.pairedClient("telefon")
+	pc := r.lockNow(phone)
+	none := map[string]any{}
+	want := func(v map[string]any, functions, closed string) {
+		t.Helper()
+		if got := fmt.Sprint(v["functions"], v["closed"]); got != functions+" "+closed {
+			t.Fatalf("işlevler %s, beklenen %s %s", got, functions, closed)
+		}
+	}
+	want(resultOf(t, pc.call("lock.get", none)), "[]", "[]")
+	set := func(f ...string) map[string]any {
+		return map[string]any{"accounts": []string{kidSID}, "functions": append([]string{}, f...)}
+	}
+	if got := errorOf(t, phone.call("lock.set", set("uçuş"))).Code; got != "invalid_params" {
+		t.Fatalf("bilinmeyen işlev: %s", got)
+	}
+	want(resultOf(t, phone.call("lock.set", set("power", "files", "power"))), "[files power]", "[files power]")
+	want(resultOf(t, phone.call("lock.set", map[string]any{"accounts": []string{kidSID}})), "[files power]", "[files power]") // 7.4.3 kumandası
+	want(resultOf(t, phone.call("lock.permit", map[string]any{"allow": true})), "[files power]", "[]")
+	want(resultOf(t, phone.call("lock.permit", map[string]any{"allow": false})), "[files power]", "[files power]")
+	r.onScreen(parentSID)
+	want(resultOf(t, pc.call("lock.get", none)), "[files power]", "[]")
+	r.onScreen(kidSID)
+	want(resultOf(t, phone.call("lock.set", set())), "[]", "[]")
+	resultOf(t, phone.call("lock.remove", none))
+	want(resultOf(t, phone.call("lock.set", set("screen"))), "[screen]", "[]")
+	want(resultOf(t, pc.call("lock.answer", map[string]any{"approve": true, "password": parentPassword})), "[screen]", "[screen]")
 }

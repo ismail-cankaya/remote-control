@@ -8,6 +8,7 @@ import 'package:rc_core/rc_core.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../state/chat.dart';
 import '../../state/desktop_tray.dart';
+import '../../widgets/function_gate.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
@@ -26,10 +27,14 @@ Future<void> _push(NavigatorState nav, String clientId, String name) =>
     nav.push(
       MaterialPageRoute<void>(
         settings: RouteSettings(name: _routeName(clientId)),
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: Text(name)),
-          body: SafeArea(
-            child: ChatView(chat: (device: null, client: clientId)),
+        builder: (_) => FunctionGate(
+          LockFunction.messages,
+          title: name,
+          child: Scaffold(
+            appBar: AppBar(title: Text(name)),
+            body: SafeArea(
+              child: ChatView(chat: (device: null, client: clientId)),
+            ),
           ),
         ),
       ),

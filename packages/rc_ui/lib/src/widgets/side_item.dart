@@ -3,6 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 import '../theme/rc_colors.dart';
 
+/// Kilitli işlevin satırındaki simge.
+class LockMark extends StatelessWidget {
+  const LockMark(this.label, {super.key});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Icon(
+    Icons.lock_outline,
+    size: 16,
+    color: RcColors.of(context).muted,
+    semanticLabel: label,
+  );
+}
+
 /// Yan menü satırı: seçili olan zeminiyle ve ekran okuyucuya "seçili" olarak belli olur.
 class SideItem extends StatelessWidget {
   const SideItem({

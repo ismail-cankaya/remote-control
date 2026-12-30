@@ -16,6 +16,7 @@ import '../../voice/voice_sheet.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/link_picker.dart';
 import '../../widgets/managed_device_bar.dart';
+import '../../widgets/function_gate.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/status_dot.dart';
@@ -284,6 +285,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       final none = SectionUnsupported(section: section, agent: agent);
       return _managed(section) ? _barred(section, none) : none;
     }
+    if (state?.locked == true) return const LockedNotice();
     // Telefon tuşları, Bildirimler ve Kamera kendi nedenini gösterir.
     if (state != null &&
         !state.enabled &&

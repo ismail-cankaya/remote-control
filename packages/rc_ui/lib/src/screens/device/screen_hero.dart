@@ -53,7 +53,7 @@ class ScreenHero extends ConsumerWidget {
             if (frame != null) l10n.lastFrameAt(_when(frame.at)),
           ].join(' · ')
         : capabilityReason(l10n, state);
-    final open = on
+    final open = on || state == CapabilityState.locked
         ? () => ref.read(navProvider.notifier).openSection(DeviceSection.screen)
         : null;
     return Material(

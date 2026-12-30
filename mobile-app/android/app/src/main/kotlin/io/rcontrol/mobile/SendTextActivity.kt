@@ -5,10 +5,12 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.backup.target
 import io.rcontrol.mobile.backup.toMap
 import io.rcontrol.mobile.share.ShareService
@@ -28,7 +30,11 @@ class SendTextActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Android etkinliği yeniden kurdu: aynı içerik ikinci kez gönderilmesin.
-        if (savedInstanceState != null) finish()
+        if (savedInstanceState != null) return finish()
+        if (SharedFiles.of(this, intent).isNotEmpty() && AgentService.lock(this).closed("files")) {
+            Toast.makeText(this, localized(R.string.function_locked), Toast.LENGTH_LONG).show()
+            finish()
+        }
     }
 
     override fun onDestroy() {

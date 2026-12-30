@@ -15,6 +15,11 @@ class VoiceUnsupported implements Exception {
   const VoiceUnsupported();
 }
 
+/// İşlev bu cihazda kilitli (ADR-0109).
+class VoiceFunctionLocked implements Exception {
+  const VoiceFunctionLocked();
+}
+
 /// Söylenen uygulama cihazda yok.
 class VoiceAppMissing implements Exception {
   const VoiceAppMissing(this.name);
@@ -29,6 +34,9 @@ Future<String> runVoice(
   RcLocalizations l10n,
 ) async {
   void need(String cap) {
+    if (caps.of(cap) == CapabilityState.locked) {
+      throw const VoiceFunctionLocked();
+    }
     if (caps.of(cap) == CapabilityState.unsupported) {
       throw const VoiceUnsupported();
     }
@@ -111,6 +119,10 @@ Future<String> _volume(
   RcLocalizations l10n,
 ) async {
   final phone = caps.of(Cap.audioStreams) == CapabilityState.available;
+  if (caps.of(Cap.audioStreams) == CapabilityState.locked ||
+      caps.of(Cap.audioVolume) == CapabilityState.locked) {
+    throw const VoiceFunctionLocked();
+  }
   if (!phone && caps.of(Cap.audioVolume) == CapabilityState.unsupported) {
     throw const VoiceUnsupported();
   }

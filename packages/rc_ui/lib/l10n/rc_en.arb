@@ -544,7 +544,7 @@
       }
     }
   },
-  "lockAsking": "{device} wants to open the settings",
+  "lockAsking": "{device} is asking for permission",
   "@lockAsking": {
     "placeholders": {
       "device": {
@@ -556,7 +556,7 @@
   "@lockAskingRow": {},
   "lockPermit": "Allow 10 min",
   "@lockPermit": {},
-  "lockPermitHint": "Settings open, and lock again when time is up",
+  "lockPermitHint": "Locked parts open, and lock again when time is up",
   "@lockPermitHint": {},
   "lockPermitLeft": "Allowed, {left}",
   "@lockPermitLeft": {
@@ -678,6 +678,12 @@
   "@lockAskBodyPhone": {},
   "pcAlertLockPhone": "You're also told if the phone can't be reached for 24 hours",
   "@pcAlertLockPhone": {},
+  "capLocked": "Locked",
+  "lockFunctions": "Lock along with the settings",
+  "lockFunctionsHint": "What you choose won't open in Remote Control on the locked device. You can keep managing it.",
+  "lockAskFunctions": "These are locked too: {names}",
+  "@lockAskFunctions": {"placeholders": {"names": {"type": "String"}}},
+  "voiceFunctionLocked": "This function is locked.",
   "lockRemove": "Remove lock",
   "@lockRemove": {},
   "lockRemoveAsk": "Remove the settings lock?",

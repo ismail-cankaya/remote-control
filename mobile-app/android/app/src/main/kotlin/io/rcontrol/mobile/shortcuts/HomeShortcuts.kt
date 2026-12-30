@@ -21,6 +21,7 @@ import io.rcontrol.agent.quick.QuickStore
 import io.rcontrol.mobile.KeystoreSealer
 import io.rcontrol.mobile.MainActivity
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.openBluetoothBridge
 import java.util.Date
@@ -71,6 +72,15 @@ object HomeShortcuts {
 
     /** Aynı iş sürerken yenisi başlamaz. */
     internal fun run(app: Context, action: QuickAction, done: () -> Unit) {
+        val function = when (action) {
+            QuickAction.LOCK -> "power"
+            QuickAction.MUTE -> "audio"
+            QuickAction.CHILD -> null
+        }
+        if (function != null && AgentService.lock(app).closed(function)) {
+            Toast.makeText(app, app.localized(R.string.function_locked), Toast.LENGTH_SHORT).show()
+            return done()
+        }
         if (!busy.add(action)) return done()
         show(app, Status(action, app.localized(R.string.shortcut_busy), null))
         thread(name = "home-shortcut") {

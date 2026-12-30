@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../screens/panel/format.dart';
 
 /// Cihaz bölümleri; sıra menüdeki ve kutulardaki sıradır.
 enum DeviceSection {
@@ -212,6 +213,13 @@ class SectionState {
   final SectionDef def;
   final CapabilityState state;
   bool get enabled => state == CapabilityState.available;
+
+  /// Bu cihazda kilitli (ADR-0109); açılır ama kilidi gösterir.
+  bool get locked => state == CapabilityState.locked;
+
+  /// Bölüm açılamıyorsa nedeni.
+  String? blocked(RcLocalizations l10n) =>
+      enabled || locked ? null : capabilityReason(l10n, state);
 }
 
 /// Ajanın desteklemediği bölüm görünmez; geçici olarak kullanılamayan (oturum ya da izin yok)

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../screens/this_device/admin_gateway.dart';
+import 'elevation.dart';
 import 'panel_providers.dart';
 
 /// Yalnız Windows servisi: bu bilgisayarın ayar kilidi (ADR-0105).
@@ -54,8 +55,8 @@ class DeviceLockNotifier extends AsyncNotifier<DeviceLock?> {
     if (ref.mounted) state = AsyncData(next);
   }
 
-  Future<void> set(Set<String> sids) =>
-      _run((a) => (a as RemoteLockApi).set(sids));
+  Future<void> set(Set<String> sids, {Set<LockFunction>? functions}) =>
+      _run((a) => (a as RemoteLockApi).set(sids, functions: functions));
   Future<void> cancel() => _run((a) => (a as RemoteLockApi).cancel());
   Future<void> permit(bool allow) =>
       _run((a) => (a as RemoteLockApi).permit(allow));
@@ -90,6 +91,19 @@ class DeviceLockNotifier extends AsyncNotifier<DeviceLock?> {
     );
   }
 }
+
+/// Bu cihazın uygulamasında şu an kapalı işlevler (ADR-0109). Ebeveyn parolasıyla açılan Yönetici
+/// Modu hepsini açar.
+final lockedFunctionsProvider = Provider.autoDispose<Set<LockFunction>>((ref) {
+  final closed = ref.watch(
+    deviceLockProvider(null).select((l) => l.value?.closed ?? const {}),
+  );
+  if (closed.isEmpty) return const {};
+  final admin = ref.watch(
+    elevationProvider(null).select((s) => s?.active == true),
+  );
+  return admin ? const {} : closed;
+});
 
 final deviceLockProvider = AsyncNotifierProvider.autoDispose
     .family<DeviceLockNotifier, DeviceLock?, String?>(

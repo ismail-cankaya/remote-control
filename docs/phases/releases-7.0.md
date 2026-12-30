@@ -13,6 +13,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.4.1 | Kendi hesabını verirken kilit | `feature/7.4.1-own-account-lock` | 142 | 0106 | 👀 |
 | 7.4.2 | İzin iste ve kurtarma | `feature/7.4.2-lock-permission` | 143 | 0107 | 👀 |
 | 7.4.3 | Telefonda ayar kilidi | `feature/7.4.3-android-lock` | 144 | 0108 | 👀 |
+| 7.4.4 | Seçili işlevleri kilitleme | `feature/7.4.4-lock-functions` | 145 | 0109 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -110,3 +111,13 @@ Bilgisayar ve telefon güncellenmeli.
 - [ ] Gerçek cihazda: ikinci telefonda onay, kilit, izin, kodla açma, bildirimler
 
 İki telefon da güncellenmeli.
+
+## 7.4.4 — Seçili işlevleri kilitleme
+
+- [x] **1.** Kilit sayfasında altı işlev tek tek seçilir, sonradan onaysız değişir
+- [x] **2.** Seçilen işlev kilitli cihazdaki uygulamada açılmaz, yerinde kimin kilitlediği ve **Aç** görünür
+- [x] **3.** İzin, ebeveyn parolası ya da kurtarma kodu işlevi de açar, süre bitince yeniden kapanır
+- [x] **4.** Sesli komut, ana ekran kısayolları ve telefondan dosya paylaşma da kilide uyar
+- [ ] Gerçek cihazda: iki işlevi kilitle, öbürleri çalışsın
+
+İki cihaz da güncellenmeli.

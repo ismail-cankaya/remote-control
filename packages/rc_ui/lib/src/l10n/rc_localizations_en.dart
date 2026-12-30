@@ -1691,7 +1691,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String lockAsking(String device) {
-    return '$device wants to open the settings';
+    return '$device is asking for permission';
   }
 
   @override
@@ -1701,7 +1701,8 @@ class RcLocalizationsEn extends RcLocalizations {
   String get lockPermit => 'Allow 10 min';
 
   @override
-  String get lockPermitHint => 'Settings open, and lock again when time is up';
+  String get lockPermitHint =>
+      'Locked parts open, and lock again when time is up';
 
   @override
   String lockPermitLeft(String left) {
@@ -1851,6 +1852,24 @@ class RcLocalizationsEn extends RcLocalizations {
   @override
   String get pcAlertLockPhone =>
       'You\'re also told if the phone can\'t be reached for 24 hours';
+
+  @override
+  String get capLocked => 'Locked';
+
+  @override
+  String get lockFunctions => 'Lock along with the settings';
+
+  @override
+  String get lockFunctionsHint =>
+      'What you choose won\'t open in Remote Control on the locked device. You can keep managing it.';
+
+  @override
+  String lockAskFunctions(String names) {
+    return 'These are locked too: $names';
+  }
+
+  @override
+  String get voiceFunctionLocked => 'This function is locked.';
 
   @override
   String get lockRemove => 'Remove lock';

@@ -15,7 +15,6 @@ import '../screens/device/pc_overview.dart';
 import '../screens/device/process_table.dart';
 import '../screens/devices_screen.dart';
 import '../screens/messages/conversations_page.dart';
-import '../screens/panel/format.dart';
 import '../screens/section_pick.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
@@ -415,10 +414,10 @@ class _DeviceSections extends ConsumerWidget {
               label: s.def.label(l10n),
               indent: 16,
               selected: s.def.id == now,
-              disabledReason: s.enabled
-                  ? null
-                  : capabilityReason(l10n, s.state),
-              trailing: s.def.id == DeviceSection.messages
+              disabledReason: s.blocked(l10n),
+              trailing: s.locked
+                  ? LockMark(l10n.capLocked)
+                  : s.def.id == DeviceSection.messages
                   ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
                   : null,
               onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),

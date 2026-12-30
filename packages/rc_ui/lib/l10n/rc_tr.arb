@@ -1577,7 +1577,7 @@
       }
     }
   },
-  "lockAsking": "{device} ayarlara girmek istiyor",
+  "lockAsking": "{device} izin istiyor",
   "@lockAsking": {
     "placeholders": {
       "device": {
@@ -1589,7 +1589,7 @@
   "@lockAskingRow": {},
   "lockPermit": "10 dk izin ver",
   "@lockPermit": {},
-  "lockPermitHint": "Ayarlar açılır, süre bitince yeniden kilitlenir",
+  "lockPermitHint": "Kilitli yerler açılır, süre bitince yeniden kilitlenir",
   "@lockPermitHint": {},
   "lockPermitLeft": "İzin sürüyor, {left}",
   "@lockPermitLeft": {
@@ -1711,6 +1711,12 @@
   "@lockAskBodyPhone": {},
   "pcAlertLockPhone": "Telefona 24 saat ulaşılamazsa da haber verilir",
   "@pcAlertLockPhone": {},
+  "capLocked": "Kilitli",
+  "lockFunctions": "Ayarlarla birlikte kilitlensin",
+  "lockFunctionsHint": "Seçtikleriniz kilitli cihazdaki Uzaktan Kontrol'de açılmaz. Siz yönetmeye devam edersiniz.",
+  "lockAskFunctions": "Şunlar da kilitlenir: {names}",
+  "@lockAskFunctions": {"placeholders": {"names": {"type": "String"}}},
+  "voiceFunctionLocked": "Bu işlev kilitli.",
   "lockRemove": "Kilidi kaldır",
   "@lockRemove": {},
   "lockRemoveAsk": "Ayar kilidi kaldırılsın mı?",

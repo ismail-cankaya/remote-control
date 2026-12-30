@@ -7,7 +7,6 @@ import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/add_device_screen.dart';
-import '../screens/panel/format.dart';
 import '../state/chat.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
@@ -241,10 +240,10 @@ class _Sections extends ConsumerWidget {
                   selected: s.def.id == now,
                   raised: true,
                   minHeight: 50,
-                  disabledReason: s.enabled
-                      ? null
-                      : capabilityReason(l10n, s.state),
-                  trailing: s.def.id == DeviceSection.messages
+                  disabledReason: s.blocked(l10n),
+                  trailing: s.locked
+                      ? LockMark(l10n.capLocked)
+                      : s.def.id == DeviceSection.messages
                       ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
                       : null,
                   onTap: () =>

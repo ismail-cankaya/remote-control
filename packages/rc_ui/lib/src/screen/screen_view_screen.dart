@@ -16,6 +16,7 @@ import '../state/app_prefs.dart';
 import '../state/chat.dart';
 import '../state/desktop_tray.dart';
 import '../state/elevation.dart';
+import '../state/device_lock.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import '../support/call_box.dart';
@@ -635,6 +636,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     final android =
         ref.watch(agentSessionProvider(widget.deviceId)).value?.info.platform ==
         'android';
+    // Bu cihazda Ekran kilitlendi: yayın sürmez.
+    ref.listen(lockedFunctionsProvider, (_, locked) {
+      if (locked.contains(LockFunction.screen)) unawaited(_n.stop('locked'));
+    });
     ref.listen(screenSessionProvider(widget.deviceId), (prev, next) {
       if (!_controllable(next)) unawaited(_stopCapture());
       if (next.phase == ScreenPhase.live && _fullPending) {

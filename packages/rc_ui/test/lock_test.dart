@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/src/screens/panel/audio_section.dart';
+import 'package:rc_ui/src/screens/panel/power_section.dart';
+import 'package:rc_ui/src/voice/voice_command.dart';
+import 'package:rc_ui/src/voice/voice_runner.dart';
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -110,11 +114,35 @@ void main() {
       expect(l.calls, ['set:s1,s3']);
     });
 
+    testWidgets('işlevler onaydan önce seçilir, sonra onaysız değişir', (
+      t,
+    ) async {
+      final l = await open(t);
+      await t.tap(find.widgetWithText(SwitchListTile, 'Dosyalar'));
+      await settle(t);
+      await t.ensureVisible(find.text('Onay iste'));
+      await t.tap(find.text('Onay iste'));
+      await settle(t);
+      expect(l.calls, ['set:s1,s2+files']);
+      l.push(l.on(LockPhase.on));
+      await settle(t);
+      await t.tap(find.widgetWithText(SwitchListTile, 'Kamera'));
+      await settle(t);
+      expect(l.calls.last, 'set:s1+files+camera');
+      // Yönetenin kendi uygulaması kapanmaz.
+      expect(find.text('Kilitli'), findsNothing);
+
+      l.functions = null; // 7.4.3 seçtirmez
+      l.push(l.on(LockPhase.on));
+      await settle(t);
+      expect(find.byType(SwitchListTile), findsNothing);
+    });
+
     testWidgets('izin isteği, kurtarma kodu ve yedek yönetici', (t) async {
       final l = await open(t);
       l.push(l.managed(asking: true));
       await settle(t);
-      expect(find.textContaining('ayarlara girmek istiyor'), findsOneWidget);
+      expect(find.textContaining('izin istiyor'), findsOneWidget);
       await t.tap(find.widgetWithText(FilledButton, '10 dk izin ver'));
       await settle(t);
       expect(l.calls.last, 'permit:true');
@@ -317,8 +345,103 @@ void main() {
     });
   });
 
+  group('kilitli işlev', () {
+    Future<(FakeAdmin, WidgetTester)> open(
+      WidgetTester t,
+      FakeAdmin admin,
+    ) async {
+      t.view
+        ..physicalSize = const Size(400, 1400)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final a = agent('pc-1');
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a),
+          admin: admin,
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [FakeAgentSession()]),
+        ),
+      );
+      await settle(t);
+      return (admin, t);
+    }
+
+    testWidgets('açılmaz, izin sürerken açılır, bitince yeniden kapanır', (
+      t,
+    ) async {
+      final admin = PhoneFakeAdmin();
+      admin.lock
+        ..functions = {LockFunction.power}
+        ..now = admin.lock.phone(LockPhase.on, mine: false);
+      await open(t, admin);
+      expect(find.text('Kilitli'), findsOneWidget);
+      await t.tap(find.widgetWithText(RcBox, 'Güç'));
+      await settle(t);
+      expect(find.text('Bu bölümü Telefonum kilitledi'), findsOneWidget);
+      expect(find.byType(PowerSection), findsNothing);
+      await t.tap(find.text('Aç'));
+      await settle(t);
+      await t.tap(find.text('İzin iste'));
+      await settle(t);
+      admin.lock.push(
+        admin.lock.phone(
+          LockPhase.on,
+          mine: false,
+          permit: const Duration(minutes: 10),
+        ),
+      );
+      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(PowerSection), findsOneWidget);
+      admin.lock.push(admin.lock.phone(LockPhase.on, mine: false));
+      await settle(t);
+      expect(find.byType(PowerSection), findsNothing);
+    });
+
+    testWidgets('bilgisayarda ebeveyn parolası açar', (t) async {
+      final admin = ElevatedFakeAdmin();
+      admin.elevation
+        ..accountRequired = true
+        ..parentPassword = 'ebeveyn'
+        ..lockedBy = 'Telefonum';
+      admin.lock
+        ..functions = {LockFunction.audio}
+        ..now = admin.lock.on(LockPhase.on, mine: false);
+      await open(t, admin);
+      await t.tap(find.widgetWithText(RcBox, 'Ses ve medya'));
+      await settle(t);
+      expect(find.byType(AudioSection), findsNothing);
+      await t.tap(find.text('Aç'));
+      await settle(t);
+      await t.enterText(find.byType(TextField).last, 'ebeveyn');
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(find.byType(AudioSection), findsOneWidget);
+    });
+
+    test('sesli komut kilitli işlevi yapmaz', () async {
+      final l10n = await RcLocalizations.delegate.load(const Locale('tr'));
+      final c = caps().withLocked({
+        for (final f in LockFunction.values) ...f.caps,
+      });
+      for (final a in [
+        VoiceAction.shutdown,
+        VoiceAction.volumeUp,
+        VoiceAction.play,
+        VoiceAction.next,
+      ]) {
+        await expectLater(
+          runVoice(VoiceCommand(a), FakeAgentSession(), c, l10n),
+          throwsA(isA<VoiceFunctionLocked>()),
+        );
+      }
+    });
+  });
+
   group('telefon', () {
     testWidgets('yöneten hesap seçmeden kilitler, sınırlar yazılır', (t) async {
+      tall(t);
       final s = FakeAgentSession(capabilities: caps(extra: {Cap.lockSettings}));
       final l = s.lockApi..now = s.lockApi.phone(LockPhase.off);
       final a = agent('tel-1');

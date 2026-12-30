@@ -54,6 +54,8 @@ void main() {
       await shot(t, 'on_${mode.name}');
       l.push(l.managed(asking: true));
       await shot(t, 'asking_${mode.name}');
+      await t.ensureVisible(find.text('Kodu al', skipOffstage: false));
+      await settle(t);
       await t.tap(find.text('Kodu al'));
       await shot(t, 'code_${mode.name}');
     });
@@ -116,6 +118,27 @@ void main() {
       await settle(t);
       await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await shot(t, 'locked_${mode.name}');
+    });
+
+    testWidgets('kilitli işlev ${mode.name}', (t) async {
+      size(t, const Size(390, 844));
+      final admin = PhoneFakeAdmin();
+      admin.lock
+        ..functions = {LockFunction.power, LockFunction.screen}
+        ..now = admin.lock.phone(LockPhase.on, mine: false);
+      final a = agent('pc-1');
+      await t.pumpWidget(
+        app(
+          DeviceHarness(a),
+          admin: admin,
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [FakeAgentSession()]),
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await shot(t, 'function_home_${mode.name}');
+      await t.tap(find.widgetWithText(RcBox, 'Güç'));
+      await shot(t, 'function_${mode.name}');
     });
 
     testWidgets('onay ${mode.name}', (t) async {

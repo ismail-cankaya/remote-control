@@ -117,6 +117,26 @@ class PhoneLockTest {
     }
 
     @Test
+    fun `secilen islevler izin surerken aciktir`() {
+        val l = open()
+        assertThrows<RpcException> { l.ask(mum, setOf("ucus")) }
+        l.ask(mum, setOf("camera"))
+        assertFalse(l.closed("camera"))
+        l.here("lock.answer", """{"approve":true}""")
+        assertTrue(l.closed("camera"))
+        assertFalse(l.closed("files"))
+        assertFalse(l.ask(mum, setOf("files", "camera"))) // onaysız değişir
+        l.ask(mum) // 7.4.3 kumandası değiştirmez
+        l.setManager("anne", tablet, true)
+        assertTrue(open().closed("files"))
+        assertEquals("""["camera","files"]""", l.view()["closed"].toString())
+        l.permit("anne", true)
+        assertFalse(l.closed("files"))
+        assertEquals("[]", l.view()["closed"].toString())
+        assertEquals("""["camera","files"]""", l.view()["functions"].toString())
+    }
+
+    @Test
     fun `yanlis kod bes kezden sonra bekletir`() {
         val l = open().locked()
         val code = l.newCode("anne")
@@ -146,10 +166,12 @@ class PhoneLockTest {
             val anne = open("anne")
             val other = open("tablet")
             assertTrue("\"lock.settings\":\"available\"" in ask(anne, "device.capabilities").toString())
-            assertEquals("pending", result(ask(anne, "lock.set", """{"accounts":[]}"""))["state"]!!.jsonPrimitive.content)
+            assertEquals("pending", result(ask(anne, "lock.set", """{"accounts":[],"functions":["power"]}"""))["state"]!!.jsonPrimitive.content)
             core.admin.call("admin.pairing.start", null)
             local("lock.answer", """{"approve":true}""")
             while (true) if (anne.nextObject()["event"]?.jsonPrimitive?.content == "lock.changed") break
+            assertTrue(core.lock.closed("power"))
+            assertTrue("invalid_params" in ask(anne, "lock.set", """{"functions":"power"}""").toString())
             val v = result(ask(anne, "lock.code"))
             assertEquals(12, v["code"]!!.jsonPrimitive.content.length)
             assertEquals(listOf("tablet"), v["devices"]!!.jsonArray.map { it.jsonObject["id"]!!.jsonPrimitive.content })

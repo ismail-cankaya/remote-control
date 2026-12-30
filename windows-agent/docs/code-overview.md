@@ -441,3 +441,4 @@
 | 2026-12-31 | 7.4.0 | `internal/devicelock`: kilit ve onay isteği. `authz` `LockedBy`: kilitliyken Yönetici Modu'nu yalnız ebeveyn parolası açar. `lock.*`, `lock.settings` yeteneği |
 | 2026-12-31 | 7.4.1 | `devicelock` `Own`: verilen hesap yalnız başkasındayken kilitli. `digitalbalance.Bridge.Handed`: hesabı kimin kullandığı |
 | 2026-12-31 | 7.4.2 | `devicelock`: izin, kurtarma kodu, yedek yönetici. `authz` `Permitted`: izin sürerken parolasız Yönetici Modu. `alerts` `lock` türü |
+| 2026-12-31 | 7.4.4 | `devicelock.Functions`, `Closed`; `lock.set` `functions` alır, durumda `functions` ve `closed` |

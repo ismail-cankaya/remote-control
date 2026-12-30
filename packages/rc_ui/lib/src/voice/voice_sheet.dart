@@ -9,6 +9,7 @@ import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/error_text.dart';
 import '../state/app_prefs.dart';
+import '../state/device_lock.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
@@ -176,11 +177,15 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet> {
     _link = ref.listenManual(capabilitiesProvider(id), (_, _) {});
     try {
       final session = await ref.read(agentSessionProvider(id).future);
-      final caps = await session.capabilities();
+      final caps = (await session.capabilities()).withLocked({
+        for (final f in ref.read(lockedFunctionsProvider)) ...f.caps,
+      });
       final said = await runVoice(c, session, caps, l10n);
       if (mounted) _end(said, failed: false);
     } on VoiceUnsupported {
       if (mounted) _end(l10n.voiceUnsupported(agent.displayName));
+    } on VoiceFunctionLocked {
+      if (mounted) _end(l10n.voiceFunctionLocked);
     } on VoiceAppMissing catch (e) {
       if (mounted) _end(l10n.voiceAppMissing(e.name));
     } catch (e) {

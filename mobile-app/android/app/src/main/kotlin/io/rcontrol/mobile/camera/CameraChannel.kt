@@ -60,6 +60,8 @@ class CameraChannel(private val activity: Activity) : MethodChannel.MethodCallHa
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "start" -> {
+                // Sayfayı uygulama kapatır; bu, süren sayfadaki son dokunuş içindir.
+                if (AgentService.lock(ctx).closed("camera")) return result.success("failed")
                 if (CallService.usesCamera) return result.success("call")
                 val r = CameraService.Request(call.argument("clientId")!!, call.argument("name")!!, config(call))
                 // Durdur düğmeli bildirim görünsün diye bildirim izni de sorulur; verilmese de kamera çalışır.

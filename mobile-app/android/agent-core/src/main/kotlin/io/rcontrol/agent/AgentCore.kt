@@ -233,6 +233,7 @@ class AgentCore(
                 // Kilitten önce açılmış eşleştirme kodu geçersiz olur.
                 if (lock.on && !was) runCatching { session.cancel() }
                 was = lock.on
+                if (lock.closed("camera")) camera?.disable()
                 tellLock()
             }
         }

@@ -115,6 +115,9 @@ enum CapabilityState {
 
   /// Bluetooth bağlantısında kullanılamaz; Wi-Fi gerekir (ADR-0042).
   needsNetwork,
+
+  /// Bu cihazda kilitli (ADR-0109). Karşı taraf değil, uygulama koyar.
+  locked,
   unsupported;
 
   /// Tanınmayan değer [unsupported] sayılır.
@@ -166,6 +169,24 @@ class Capabilities {
 
   /// Android ajanının izinleri; Windows ajanında null.
   final AgentPermissions? permissions;
+
+  /// [caps]'in desteklenenleri kilitli.
+  Capabilities withLocked(Set<String> caps) => caps.isEmpty
+      ? this
+      : Capabilities(
+          states: {
+            for (final e in states.entries)
+              e.key:
+                  caps.contains(e.key) && e.value != CapabilityState.unsupported
+                  ? CapabilityState.locked
+                  : e.value,
+          },
+          sessionActive: sessionActive,
+          user: user,
+          permissions: permissions,
+          bluetooth: bluetooth,
+          guest: guest,
+        );
 
   CapabilityState of(String name) =>
       states[name] ?? CapabilityState.unsupported;

@@ -329,3 +329,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-31 | 7.4.1 | `LockPage`: verilen hesap ve yönetici uyarısı |
 | 2026-12-31 | 7.4.2 | `LockedDialog` (kilitli ayara dokununca), `LockPage` izin, kod ve yönetenler |
 | 2026-12-31 | 7.4.3 | `withPhoneLock`: kilitli ayarda izin penceresi, izin gelince işlem sürer. `LockPage` ve `LockHost` telefon metinleri |
+| 2026-12-31 | 7.4.4 | `lockedFunctionsProvider` yetenekleri kapatır. `FunctionGate`, `LockedNotice`: kilitli bölümün yerindeki sayfa. `LockPage`'de işlev seçimi |

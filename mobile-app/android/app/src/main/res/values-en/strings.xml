@@ -54,7 +54,7 @@
     <string name="alert_parent_reset">The parent password was reset</string>
     <string name="alert_parent_off">The time limit didn\'t run for %1$d minutes</string>
     <string name="alert_parent_account">New Windows account: %1$s. It has no time limit</string>
-    <string name="alert_lock_ask">%1$s is asking to open the settings</string>
+    <string name="alert_lock_ask">%1$s is asking for permission</string>
     <string name="alert_lock_on">Settings lock approved</string>
     <string name="alert_lock_open_phone">The settings lock was removed with the recovery code</string>
     <string name="alert_lock_lost">Not reachable for 24 hours, the settings lock may be gone</string>
@@ -97,6 +97,7 @@
     <string name="shortcut_unpaired">No longer paired</string>
     <string name="shortcut_wrong_identity">The computer\'s identity has changed, pair again</string>
     <string name="shortcut_no_session">No one is signed in on the computer</string>
+    <string name="function_locked">This function is locked</string>
     <string name="shortcut_failed">Couldn\'t be done</string>
     <string name="shortcut_unlock_phone">Unlock the phone first</string>
     <string name="call_channel">Call</string>

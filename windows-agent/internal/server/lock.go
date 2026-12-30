@@ -41,6 +41,8 @@ func lockErr(err error) *rpcError {
 		return &rpcError{code: protocol.CodeConflict, message: "İzin az önce reddedildi", data: map[string]string{"reason": "too_soon"}}
 	case errors.Is(err, devicelock.ErrManager):
 		return newErr(protocol.CodeInvalidParams, "Yönetici eklenemiyor ya da son yönetici")
+	case errors.Is(err, devicelock.ErrFunctions):
+		return newErr(protocol.CodeInvalidParams, "bilinmeyen işlev")
 	case errors.Is(err, devicelock.ErrAccounts):
 		return newErr(protocol.CodeInvalidParams, "accounts kilitlenebilen hesaplardan olmalı")
 	}
@@ -62,15 +64,20 @@ func (s *ControlServer) lock(by authz.Subject, client string, msg protocol.Messa
 	case "lock.get":
 	case "lock.set":
 		var p struct {
-			Accounts []string `json:"accounts"`
+			Accounts  []string `json:"accounts"`
+			Functions []string `json:"functions"` // yoksa değişmez
 		}
 		if err := decodeParams(msg.Params, &p); err != nil {
 			return nil, err
 		}
 		slices.Sort(p.Accounts)
-		want := devicelock.Lock{Manager: client, Name: by.Name, Accounts: slices.Compact(p.Accounts)}
+		slices.Sort(p.Functions)
+		want := devicelock.Lock{Manager: client, Name: by.Name, Accounts: slices.Compact(p.Accounts), Functions: slices.Compact(p.Functions)}
 		asked, err := l.Ask(want)
 		result, detail := audit.ResultAllowed, s.lockNames(want.Accounts)
+		if len(want.Functions) > 0 && err == nil {
+			detail += " + " + strings.Join(want.Functions, ", ")
+		}
 		if err != nil {
 			result = audit.ResultDenied
 		} else if asked {
@@ -308,12 +315,15 @@ func (s *ControlServer) lockView(client string) map[string]any {
 	} else if cur != nil {
 		out["state"] = "on"
 	}
+	functions := []string{}
 	if show != nil {
+		functions = append(functions, show.Functions...)
 		out["manager"], out["mine"] = show.Name, show.Manages(client)
 		if _, ok := s.d.Store.ByID(show.Manager); !ok {
 			out["managerGone"] = true
 		}
 	}
+	out["functions"], out["closed"] = functions, append([]string{}, l.Closed()...)
 	if cur != nil {
 		out["asking"], out["permitSeconds"], out["recovery"] = l.Asking(), seconds(l.Permitted()), cur.Code != nil
 		if cur.Manages(client) {

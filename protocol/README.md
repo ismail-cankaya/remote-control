@@ -850,7 +850,7 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 | Metot | `params` | Kanal | Yetki |
 |---|---|---|---|
 | `lock.get` | `{}` → durum | ikisi | eşleşmiş, sıkı modda da serbest |
-| `lock.set` | `{accounts: [sid]}` → durum. Kilit yoksa onay ister, bu kumanda yönetiyorsa hemen uygular | dış | eşleşmiş |
+| `lock.set` | `{accounts: [sid], functions?: [işlev]}` → durum. Kilit yoksa onay ister, bu kumanda yönetiyorsa hemen uygular | dış | eşleşmiş |
 | `lock.cancel` | `{}` → durum; kendi isteğini geri alır | dış | eşleşmiş |
 | `lock.answer` | `{approve: bool, password?}` → durum; onay ebeveyn parolası ister | yerel | herkes |
 | `lock.remove` | `{}` → durum | ikisi | dış: yöneten kumanda; yerel: Yönetici Modu, izinle açıldıysa yetmez |
@@ -867,6 +867,7 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 - **İzin:** yalnız yerel kanala ve ekrandaki hesaba verilir. `elevation.status` `permit: true` döner, `elevation.begin` parolasız açılır, izin bitince yetki `locked` nedeniyle kapanır. İzinle kilit kaldırılamaz ve yönetenin eşleşmesi silinemez (`locked`). Reddedilen istek 1 dakika yinelenemez: `conflict` (`too_soon`). Yanıtsız istek 10 dakikada düşer.
 - `lock.recover` yanlış kodu §5.18'deki parola denemesi sayılır.
 - **Telefon (7.4.3, ADR-0108):** aynı metotlar, durumda `phone: true` ve boş `accounts` gelir, `lock.set` `accounts`'a bakmaz. Ebeveyn parolası yoktur: `lock.answer` `{approve}` yeter, yerel `lock.remove` yoktur. Kilitliyken telefonun kendi ayar değişiklikleri `permission_denied` (`locked`) döner.
+- **İşlevler (7.4.4, [ADR-0109](../docs/adr/0109-lock-functions.md)):** `screen`, `files`, `messages`, `camera`, `audio`, `power`. `lock.set`'te `functions` yoksa değişmez, bilinmeyen ad `invalid_params`. Durumda `functions` (kilitlenenler ya da istenenler) ve `closed` (şu an kapalı olanlar, izin sürerken boş) gelir. `functions` yoksa ajan 7.4.3 ya da öncesidir. Kapatmayı kilitli cihazın kendi uygulaması yapar, dışarıdan gelen istekleri etkilemez.
 - Yöneten kumandanın eşleşmesi kaldırılınca yerine ilk yedek geçer. Yedek yoksa kilit kalır, `managerGone` gelir. Başka kumanda `lock.set` ile yeniden onay isteyip üstlenir.
 - **Olay:** `lock.changed` → `{}`; kilit, istek ya da ekrandaki hesap değişince.
 - İstek, yanıt ve kaldırma denetim günlüğüne yazılır.

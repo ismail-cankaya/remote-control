@@ -1,3 +1,4 @@
+Kilitlediğiniz cihazda Ekran, Dosyalar, Mesajlar, Kamera, Ses ve Güç de tek tek kilitlenebilir.
 Android telefonun uzaktan kontrol ayarları da kilitlenebilir. Kilitli telefona 24 saat ulaşılamazsa bildirim gelir.
 Kilitli bilgisayardan izin istenebilir, telefonunuzdan 10 dakika izin verirsiniz. Telefonunuz kaybolursa kilidi kurtarma kodu ya da yedek yönetici açar.
 Kendi hesabınızı da kilitleyebilirsiniz. Kilit Birine ver'e dokununca başlar, geri alınca biter.

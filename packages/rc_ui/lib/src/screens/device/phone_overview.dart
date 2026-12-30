@@ -13,7 +13,6 @@ import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/settings_group.dart';
-import '../panel/format.dart';
 import '../panel/now_playing_card.dart';
 import '../panel/power_section.dart';
 import '../panel/system_cards.dart';
@@ -110,10 +109,8 @@ class PhoneOverview extends ConsumerWidget {
                   RcBox(
                     icon: s.def.icon,
                     title: s.def.label(l10n),
-                    subtitle: hint(s.def.id),
-                    disabledReason: s.enabled
-                        ? null
-                        : capabilityReason(l10n, s.state),
+                    subtitle: s.locked ? l10n.capLocked : hint(s.def.id),
+                    disabledReason: s.blocked(l10n),
                     onTap: () =>
                         ref.read(navProvider.notifier).openSection(s.def.id),
                   ),

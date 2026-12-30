@@ -9,13 +9,12 @@ import '../../state/device_lock.dart';
 import '../../state/pc_alerts.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/admin_mode.dart';
-import '../../widgets/locked_dialog.dart';
+import '../../widgets/function_gate.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
-import '../this_device/admin_gateway.dart';
 import 'pc_alert_settings.dart';
 
 /// Kilidin tek satırlık durumu.
@@ -25,6 +24,15 @@ String lockStateText(RcLocalizations l10n, DeviceLock l) => switch (l.state) {
   LockPhase.on when l.mine && l.asking => l10n.lockAskingRow,
   LockPhase.on when l.phone => l10n.lockOnPhone,
   LockPhase.on => l10n.lockOnFor(l.lockedNames),
+};
+
+String lockFunctionName(RcLocalizations l10n, LockFunction f) => switch (f) {
+  LockFunction.screen => l10n.panelScreenTab,
+  LockFunction.files => l10n.panelFilesTab,
+  LockFunction.messages => l10n.sectionMessages,
+  LockFunction.camera => l10n.sectionCamera,
+  LockFunction.audio => l10n.sectionAudio,
+  LockFunction.power => l10n.powerSection,
 };
 
 /// Eşleşmiş bilgisayarın ayarlarındaki "Ayar kilidi" satırı; desteklenmiyorsa yer kaplamaz.
@@ -83,19 +91,7 @@ class LocalLockNote extends ConsumerWidget {
                 ? l10n.lockPermitLeft(adminModeLeft(l10n, l.permit))
                 : l10n.lockLocalPhone(l.manager),
             label: l10n.lockOpen,
-            onPressed: open
-                ? null
-                : () async {
-                    final gw = ref.read(adminGatewayProvider).value;
-                    if (gw is LockGateway) {
-                      await showLockedDialog(
-                        context,
-                        l.manager,
-                        null,
-                        (gw as LockGateway).lock,
-                      );
-                    }
-                  },
+            onPressed: open ? null : () => openLocalLock(context, l.manager),
           ),
         ],
       );
@@ -129,6 +125,7 @@ class LockPage extends ConsumerStatefulWidget {
 
 class _LockPageState extends ConsumerState<LockPage> {
   Set<String>? _picked;
+  Set<LockFunction> _functions = const {};
   bool _busy = false;
   bool _cancelled = false;
   String? _code; // yeni alınan kurtarma kodu, yazılana dek
@@ -404,6 +401,32 @@ class _LockPageState extends ConsumerState<LockPage> {
               ),
           ],
         ),
+      if (l.functions case final locked?)
+        SettingsGroup(
+          title: l10n.lockFunctions,
+          children: [
+            for (final f in LockFunction.values)
+              SwitchListTile(
+                title: Text(lockFunctionName(l10n, f)),
+                value: (mine ? locked : _functions).contains(f),
+                onChanged: _busy
+                    ? null
+                    : (on) {
+                        final next = {...mine ? locked : _functions};
+                        on ? next.add(f) : next.remove(f);
+                        if (mine) {
+                          _run((n) => n.set(picked, functions: next));
+                        } else {
+                          setState(() => _functions = next);
+                        }
+                      },
+              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+              child: Text(l10n.lockFunctionsHint, style: muted),
+            ),
+          ],
+        ),
       if (manage)
         SettingsGroup(
           children: [
@@ -505,7 +528,12 @@ class _LockPageState extends ConsumerState<LockPage> {
               ? null
               : () {
                   _cancelled = false;
-                  _run((n) => n.set(picked));
+                  _run(
+                    (n) => n.set(
+                      picked,
+                      functions: l.functions == null ? null : _functions,
+                    ),
+                  );
                   // İzin isteği gelince telefon haber versin.
                   if (ref.read(pcAlertsProvider) != null) {
                     unawaited(

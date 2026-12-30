@@ -1,6 +1,6 @@
 import '../protocol/message.dart';
 import 'elevation.dart' show RcRequestFn;
-import 'pc_models.dart' show asObject;
+import 'pc_models.dart' show Cap, asObject;
 
 enum LockPhase { off, pending, on }
 
@@ -24,6 +24,33 @@ class LockAccount {
 
   /// Verilen hesap Windows yöneticisi: kullanan kişi uzaktan kontrolü kaldırabilir.
   final bool admin;
+}
+
+/// Ayarlarla birlikte kilitlenebilen işlev (ADR-0109); [caps] kapanan yeteneklerdir.
+enum LockFunction {
+  screen({Cap.screenView, Cap.screenControl, Cap.screenRecord}),
+  files({Cap.fsRead, Cap.fsSearch, Cap.fsWrite, Cap.fsRecycle}),
+  messages({Cap.messageChat}),
+  camera({Cap.cameraStream}),
+  audio({
+    Cap.audioVolume,
+    Cap.audioMedia,
+    Cap.audioStream,
+    Cap.mediaNowPlaying,
+    Cap.audioStreams,
+    Cap.audioRinger,
+  }),
+  power({
+    Cap.powerShutdown,
+    Cap.powerRestart,
+    Cap.powerSleep,
+    Cap.powerHibernate,
+    Cap.powerLogoff,
+    Cap.powerLock,
+  });
+
+  const LockFunction(this.caps);
+  final Set<String> caps;
 }
 
 /// Kilidi yöneten ya da yönetebilecek eşleşmiş cihaz.
@@ -53,6 +80,8 @@ class DeviceLock {
     this.recovery = false,
     this.managers = const [],
     this.devices = const [],
+    this.functions,
+    this.closed = const {},
   });
   final LockPhase state;
 
@@ -91,6 +120,12 @@ class DeviceLock {
   final List<LockDevice> managers;
   final List<LockDevice> devices;
 
+  /// Ayarlarla birlikte kilitlenen işlevler; null: 7.4.3 ve öncesi, seçilemez.
+  final Set<LockFunction>? functions;
+
+  /// Bu cihazın uygulamasında şu an kapalı işlevler.
+  final Set<LockFunction> closed;
+
   Set<String> get lockedSids => {
     for (final a in accounts)
       if (a.locked) a.sid,
@@ -109,7 +144,15 @@ class DeviceLock {
           if (x case {'id': final String id, 'name': final String name})
             LockDevice(id: id, name: name, self: x['self'] == true),
     ];
+    Set<LockFunction>? functions(Object? v) => v is List<Object?>
+        ? {
+            for (final f in LockFunction.values)
+              if (v.contains(f.name)) f,
+          }
+        : null;
     return DeviceLock(
+      functions: functions(m['functions']),
+      closed: functions(m['closed']) ?? const {},
       state: LockPhase.values.firstWhere(
         (s) => s.name == m['state'],
         orElse: () => LockPhase.off,
@@ -158,8 +201,9 @@ abstract interface class LockApi {
 
 /// Kilidi isteyen ve yöneten cihaz.
 abstract interface class RemoteLockApi implements LockApi {
-  /// Kilit yoksa bilgisayardan onay ister; varsa hesapları değiştirir.
-  Future<DeviceLock> set(Set<String> sids);
+  /// Kilit yoksa karşıdan onay ister; varsa hesapları ve işlevleri değiştirir. [functions] null ise
+  /// işlevler değişmez.
+  Future<DeviceLock> set(Set<String> sids, {Set<LockFunction>? functions});
 
   /// Bekleyen isteği geri alır.
   Future<DeviceLock> cancel();
@@ -208,8 +252,11 @@ class LockClient implements RemoteLockApi, LocalLockApi {
   @override
   Future<DeviceLock> get() => _call('lock.get');
   @override
-  Future<DeviceLock> set(Set<String> sids) =>
-      _call('lock.set', {'accounts': sids.toList()});
+  Future<DeviceLock> set(Set<String> sids, {Set<LockFunction>? functions}) =>
+      _call('lock.set', {
+        'accounts': sids.toList(),
+        if (functions != null) 'functions': [for (final f in functions) f.name],
+      });
   @override
   Future<DeviceLock> cancel() => _call('lock.cancel');
   @override

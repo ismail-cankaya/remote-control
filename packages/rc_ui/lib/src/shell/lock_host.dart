@@ -6,6 +6,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../screen/elevation_dialog.dart';
+import '../screens/settings/lock_page.dart' show lockFunctionName;
 import '../state/device_lock.dart';
 import '../widgets/motion.dart';
 
@@ -29,7 +30,7 @@ class _LockHostState extends ConsumerState<LockHost> {
       if (next.isLoading) return;
       final l = next.value;
       final id = l?.state == LockPhase.pending
-          ? '${l!.manager}|${l.lockedSids.join(',')}|${l.until}'
+          ? '${l!.manager}|${l.lockedSids.join(',')}|${l.functions?.map((f) => f.name).join(',')}|${l.until}'
           : null;
       if (id == _shown) return;
       _close(); // geri alındı, süresi doldu, yanıtlandı ya da yerine yenisi geldi
@@ -171,6 +172,14 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
           Text(
             _phone ? l10n.lockAskBodyPhone : l10n.lockAskBody(l.lockedNames),
           ),
+          if (l.functions case final f? when f.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              l10n.lockAskFunctions(
+                [for (final x in f) lockFunctionName(l10n, x)].join(', '),
+              ),
+            ),
+          ],
           if (_phone && _error != null) ...[
             const SizedBox(height: 12),
             Text(_error!),

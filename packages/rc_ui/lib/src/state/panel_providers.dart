@@ -7,6 +7,7 @@ import 'package:rc_core/rc_core.dart';
 import 'agent_session.dart';
 import 'app_prefs.dart';
 import 'bluetooth_link.dart';
+import 'device_lock.dart';
 import 'open_any_address.dart';
 import 'poll.dart';
 import 'providers.dart';
@@ -389,21 +390,34 @@ final agentSessionProvider = AsyncNotifierProvider.autoDispose
       retry: (_, _) => null,
     );
 
-/// Güncel yetenekler: ilk sorgu + `device.capabilitiesChanged` olayları.
+/// Güncel yetenekler: ilk sorgu + `device.capabilitiesChanged` olayları. Bu cihazda kilitli
+/// işlevlerinki [CapabilityState.locked] olur.
 final capabilitiesProvider = StreamProvider.autoDispose
     .family<Capabilities, String>((ref, deviceId) {
       final s = ref.watch(agentSessionProvider(deviceId)).value;
       if (s == null) return const Stream.empty();
       final c = StreamController<Capabilities>();
       var gotEvent = false;
+      Capabilities? last;
+      var locked = const <LockFunction>{};
+      void send(Capabilities caps) {
+        last = caps;
+        if (c.isClosed) return;
+        c.add(caps.withLocked({for (final f in locked) ...f.caps}));
+      }
+
+      ref.listen(lockedFunctionsProvider, (_, now) {
+        locked = now;
+        if (last case final l?) send(l);
+      }, fireImmediately: true);
       final sub = s.capabilityChanges.listen((caps) {
         gotEvent = true;
-        if (!c.isClosed) c.add(caps);
+        send(caps);
       }, onError: (Object e) {});
       s.capabilities().then(
         (caps) {
           // Sorgu yanıtından önce olay geldiyse olay daha güncel.
-          if (!gotEvent && !c.isClosed) c.add(caps);
+          if (!gotEvent) send(caps);
         },
         onError: (Object e, StackTrace st) {
           if (!c.isClosed) c.addError(e, st);

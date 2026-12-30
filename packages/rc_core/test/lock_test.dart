@@ -25,6 +25,13 @@ void main() {
     expect(l.accounts.map((a) => a.own && a.admin), [false, true]);
     expect(l.mine, isFalse);
     expect(l.managerGone, isTrue);
+    expect(l.functions, isNull); // 7.4.3 bildirmez
+    final f = DeviceLock.fromJson({
+      'functions': ['files', 'uçuş', 'power'],
+      'closed': ['power'],
+    });
+    expect(f.functions, {LockFunction.files, LockFunction.power});
+    expect(f.closed, {LockFunction.power});
     expect(DeviceLock.fromJson({'state': 'başka'}).state, LockPhase.off);
   });
 
@@ -71,6 +78,11 @@ void main() {
       return {'state': 'pending', 'until': '2026-12-31T10:00:00Z'};
     }, events.stream);
     expect((await c.set({'s1'})).until, DateTime.utc(2026, 12, 31, 10));
+    await c.set({}, functions: {LockFunction.screen});
+    expect(sent.removeLast().$2, {
+      'accounts': <String>[],
+      'functions': ['screen'],
+    });
     await c.answer(false);
     await c.answer(true, password: 'gizli');
     await c.setParentPassword('yeni', account: 'anne', windowsPassword: 'w');

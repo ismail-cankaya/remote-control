@@ -20,6 +20,10 @@ import (
 	"remotecontrol/windows-agent/internal/parent"
 )
 
+// Functions kilitlenebilen işlevlerdir. Bunları bu bilgisayarın uygulaması kapatır: istekler öbür
+// cihaza doğrudan gider, servis görmez.
+var Functions = []string{"screen", "files", "messages", "camera", "audio", "power"}
+
 // RequestTTL: yanıtlanmayan istek bu kadar bekler.
 const RequestTTL = 10 * time.Minute
 
@@ -40,6 +44,8 @@ var (
 	ErrNone = errors.New("devicelock: istek yok")
 	// ErrAccounts: seçilen hesap kilitlenemez.
 	ErrAccounts = errors.New("devicelock: geçersiz hesap")
+	// ErrFunctions: bilinmeyen işlev.
+	ErrFunctions = errors.New("devicelock: geçersiz işlev")
 	// ErrSoon: izin az önce reddedildi.
 	ErrSoon = errors.New("devicelock: çok erken")
 	// ErrManager: yönetici eklenemez ya da son yönetici çıkarılamaz.
@@ -53,6 +59,8 @@ type Lock struct {
 	Accounts []string // kilitli hesapların SID'leri
 	// Own: yalnız başkasına verilince kilitlenenler; Accounts'un alt kümesi. Ask doldurur.
 	Own []string
+	// Functions, ayarlarla birlikte kapanan işlevlerdir (ADR-0109). Ask'ta nil: değişmez.
+	Functions []string
 	// Backups kilidi Manager gibi yöneten öteki kumandalardır.
 	Backups []Manager
 	// Code kurtarma kodunun özetidir; nil: kod alınmamış.
@@ -113,7 +121,8 @@ var schema = []string{`CREATE TABLE device_lock (
 	accounts TEXT NOT NULL
 )`, `ALTER TABLE device_lock ADD COLUMN own TEXT NOT NULL DEFAULT '[]'`,
 	`ALTER TABLE device_lock ADD COLUMN backups TEXT NOT NULL DEFAULT '[]'`,
-	`ALTER TABLE device_lock ADD COLUMN code TEXT NOT NULL DEFAULT 'null'`}
+	`ALTER TABLE device_lock ADD COLUMN code TEXT NOT NULL DEFAULT 'null'`,
+	`ALTER TABLE device_lock ADD COLUMN functions TEXT NOT NULL DEFAULT '[]'`}
 
 // Open kilidi okur.
 func Open(o Options) (*Service, error) {
@@ -128,9 +137,9 @@ func Open(o Options) (*Service, error) {
 	}
 	s := &Service{o: o}
 	var l Lock
-	var accounts, own, backups, code string
-	err := o.DB.QueryRow(`SELECT manager, name, accounts, own, backups, code FROM device_lock WHERE id = 1`).
-		Scan(&l.Manager, &l.Name, &accounts, &own, &backups, &code)
+	var accounts, own, backups, code, functions string
+	err := o.DB.QueryRow(`SELECT manager, name, accounts, own, backups, code, functions FROM device_lock WHERE id = 1`).
+		Scan(&l.Manager, &l.Name, &accounts, &own, &backups, &code, &functions)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return s, nil
@@ -138,7 +147,7 @@ func Open(o Options) (*Service, error) {
 		return nil, err
 	}
 	if err := errors.Join(json.Unmarshal([]byte(accounts), &l.Accounts), json.Unmarshal([]byte(own), &l.Own),
-		json.Unmarshal([]byte(backups), &l.Backups), json.Unmarshal([]byte(code), &l.Code)); err != nil {
+		json.Unmarshal([]byte(backups), &l.Backups), json.Unmarshal([]byte(code), &l.Code), json.Unmarshal([]byte(functions), &l.Functions)); err != nil {
 		return nil, err
 	}
 	s.lock = &l
@@ -152,7 +161,7 @@ func (l *Lock) clone() *Lock {
 	}
 	c := *l
 	c.Accounts, c.Own = slices.Clone(l.Accounts), slices.Clone(l.Own)
-	c.Backups = slices.Clone(l.Backups)
+	c.Backups, c.Functions = slices.Clone(l.Backups), slices.Clone(l.Functions)
 	return &c
 }
 
@@ -237,6 +246,15 @@ func (s *Service) LockedBy(client string) (name string, locked bool) {
 	return l.Name, true
 }
 
+// Closed şu an kapalı işlevlerdir: kilit ekrandaki hesapta geçerli ve izin yok.
+func (s *Service) Closed() []string {
+	l := s.Lock()
+	if l == nil || len(l.Functions) == 0 || !s.Effective() || s.Permitted() > 0 {
+		return nil
+	}
+	return l.Functions
+}
+
 func (s *Service) check(accounts []string) error {
 	if len(accounts) == 0 {
 		return ErrAccounts
@@ -258,6 +276,11 @@ func (s *Service) Ask(l Lock) (asked bool, err error) {
 	if err := s.check(l.Accounts); err != nil {
 		return false, err
 	}
+	for _, f := range l.Functions {
+		if !slices.Contains(Functions, f) {
+			return false, ErrFunctions
+		}
+	}
 	l.Own = nil
 	for _, sid := range l.Accounts {
 		if s.Own(sid) {
@@ -269,6 +292,9 @@ func (s *Service) Ask(l Lock) (asked bool, err error) {
 	case s.lock != nil && s.lock.Manages(l.Manager):
 		next := s.lock.clone()
 		next.Accounts, next.Own = l.Accounts, l.Own
+		if l.Functions != nil {
+			next.Functions = l.Functions
+		}
 		err = s.save(next)
 	case s.lock != nil && s.lock.Manager != "", s.req != nil && s.req.Manager != l.Manager:
 		err = ErrOther
@@ -550,10 +576,14 @@ func (s *Service) save(l *Lock) error {
 	if err != nil {
 		return err
 	}
-	if _, err := s.o.DB.Exec(`INSERT INTO device_lock (id, manager, name, accounts, own, backups, code) VALUES (1, ?, ?, ?, ?, ?, ?)
+	functions, err := json.Marshal(append([]string{}, l.Functions...))
+	if err != nil {
+		return err
+	}
+	if _, err := s.o.DB.Exec(`INSERT INTO device_lock (id, manager, name, accounts, own, backups, code, functions) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (id) DO UPDATE SET manager = excluded.manager, name = excluded.name, accounts = excluded.accounts, own = excluded.own,
-		backups = excluded.backups, code = excluded.code`,
-		l.Manager, l.Name, string(accounts), string(own), string(backups), string(code)); err != nil {
+		backups = excluded.backups, code = excluded.code, functions = excluded.functions`,
+		l.Manager, l.Name, string(accounts), string(own), string(backups), string(code), string(functions)); err != nil {
 		return err
 	}
 	s.lock = l

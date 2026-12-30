@@ -86,6 +86,12 @@ class PcOverview extends ConsumerWidget {
             DeviceSection.photoBackup ||
             DeviceSection.folderSync ||
             DeviceSection.apps => null,
+            _ when s.locked => RcBox(
+              icon: s.def.icon,
+              title: s.def.label(RcLocalizations.of(context)),
+              subtitle: RcLocalizations.of(context).capLocked,
+              onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
+            ),
             DeviceSection.camera => CameraBox(deviceId: deviceId, caps: c),
             _ when !s.enabled && s.def.id != DeviceSection.keys => RcBox(
               icon: s.def.icon,
@@ -137,7 +143,8 @@ class PcOverview extends ConsumerWidget {
         FindPhoneBox(deviceId: deviceId, caps: c, showIcon: false),
       if (c != null && hasClipboard(c))
         ClipboardBox(deviceId: deviceId, caps: c, showIcon: false),
-      if (android) AndroidAudioSection(deviceId: deviceId, caps: caps),
+      if (android && c?.of(Cap.audioStreams) != CapabilityState.locked)
+        AndroidAudioSection(deviceId: deviceId, caps: caps),
       DeviceInfoCard(deviceId: deviceId),
     ];
     return LayoutBuilder(

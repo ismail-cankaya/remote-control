@@ -11,6 +11,7 @@ import io.rcontrol.agent.server.optBool
 import io.rcontrol.agent.server.string
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -34,7 +35,13 @@ class LockRouter(
         val p = req.params
         when (req.method) {
             "lock.get" -> {}
-            "lock.set" -> lock.ask(device(id))
+            "lock.set" -> lock.ask(
+                device(id),
+                p?.get("functions")?.let { f ->
+                    (f as? JsonArray)?.map { (it as? JsonPrimitive)?.content ?: throw invalidParams("functions") }?.toSet()
+                        ?: throw invalidParams("functions")
+                },
+            )
             "lock.cancel" -> lock.cancel(id)
             "lock.permit" -> lock.permit(id, p.optBool("allow") ?: throw invalidParams("allow gerekli"))
             "lock.code" -> {

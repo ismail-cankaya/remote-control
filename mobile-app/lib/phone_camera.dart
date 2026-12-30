@@ -158,7 +158,13 @@ class PhoneCameraRow extends ConsumerWidget {
       title: l10n.cameraPhoneTitle,
       subtitle: on ? l10n.cameraLive : l10n.cameraPhoneHint,
       onTap: () => Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const PhoneCameraScreen()),
+        MaterialPageRoute<void>(
+          builder: (_) => FunctionGate(
+            LockFunction.camera,
+            title: l10n.cameraPhoneTitle,
+            child: const PhoneCameraScreen(),
+          ),
+        ),
       ),
     );
   }

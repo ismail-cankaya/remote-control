@@ -3050,7 +3050,7 @@ abstract class RcLocalizations {
   /// No description provided for @lockAsking.
   ///
   /// In tr, this message translates to:
-  /// **'{device} ayarlara girmek istiyor'**
+  /// **'{device} izin istiyor'**
   String lockAsking(String device);
 
   /// No description provided for @lockAskingRow.
@@ -3068,7 +3068,7 @@ abstract class RcLocalizations {
   /// No description provided for @lockPermitHint.
   ///
   /// In tr, this message translates to:
-  /// **'Ayarlar açılır, süre bitince yeniden kilitlenir'**
+  /// **'Kilitli yerler açılır, süre bitince yeniden kilitlenir'**
   String get lockPermitHint;
 
   /// No description provided for @lockPermitLeft.
@@ -3322,6 +3322,36 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Telefona 24 saat ulaşılamazsa da haber verilir'**
   String get pcAlertLockPhone;
+
+  /// No description provided for @capLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitli'**
+  String get capLocked;
+
+  /// No description provided for @lockFunctions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlarla birlikte kilitlensin'**
+  String get lockFunctions;
+
+  /// No description provided for @lockFunctionsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtikleriniz kilitli cihazdaki Uzaktan Kontrol\'de açılmaz. Siz yönetmeye devam edersiniz.'**
+  String get lockFunctionsHint;
+
+  /// No description provided for @lockAskFunctions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şunlar da kilitlenir: {names}'**
+  String lockAskFunctions(String names);
+
+  /// No description provided for @voiceFunctionLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlev kilitli.'**
+  String get voiceFunctionLocked;
 
   /// No description provided for @lockRemove.
   ///

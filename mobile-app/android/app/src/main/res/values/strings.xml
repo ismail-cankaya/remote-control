@@ -54,7 +54,7 @@
     <string name="alert_parent_reset">Ebeveyn parolası sıfırlandı</string>
     <string name="alert_parent_off">Süre sınırı %1$d dakika çalışmadı</string>
     <string name="alert_parent_account">Yeni Windows hesabı: %1$s. Süre sınırı yok</string>
-    <string name="alert_lock_ask">%1$s ayarlara girmek için izin istiyor</string>
+    <string name="alert_lock_ask">%1$s izin istiyor</string>
     <string name="alert_lock_on">Ayar kilidi onaylandı</string>
     <string name="alert_lock_open_phone">Ayar kilidi kurtarma koduyla kaldırıldı</string>
     <string name="alert_lock_lost">24 saattir ulaşılamıyor, ayar kilidi kalkmış olabilir</string>
@@ -97,6 +97,7 @@
     <string name="shortcut_unpaired">Eşleştirme kalkmış</string>
     <string name="shortcut_wrong_identity">Bilgisayarın kimliği değişmiş, yeniden eşleştirin</string>
     <string name="shortcut_no_session">Bilgisayarda açık oturum yok</string>
+    <string name="function_locked">Bu işlev kilitli</string>
     <string name="shortcut_failed">Yapılamadı</string>
     <string name="shortcut_unlock_phone">Önce telefonun kilidini açın</string>
     <string name="call_channel">Görüşme</string>

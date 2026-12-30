@@ -324,3 +324,4 @@
 | 2026-12-31 | 7.2.1 | `GET /files/preview` (`PreviewMaker`, `PhotoPreviews`) |
 | 2026-12-31 | 7.4.2 | `PcAlertService`: ayar kilidi bildirimi, dokununca `LockPage` |
 | 2026-12-31 | 7.4.3 | `lock/PhoneLock`, `LockRouter`: kilit, izin, kurtarma kodu. `AgentChannel` kilitliyken ayar değişikliğini reddeder. `AlertWatcher`: 24 saat ulaşılamayan kilitli telefon |
+| 2026-12-31 | 7.4.4 | `PhoneLock.closed(işlev)`: kamera, ana ekran kısayolları ve dosya paylaşma da kapanır |

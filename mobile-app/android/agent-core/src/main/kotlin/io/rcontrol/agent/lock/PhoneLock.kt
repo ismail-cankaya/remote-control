@@ -49,9 +49,14 @@ class PhoneLock(
 ) {
     /** [managers]'ın ilki kilidi kurandır; boşsa eşleşmesi kaldırılmış ve yedek kalmamıştır. */
     @Serializable
-    private data class Data(val name: String, val managers: List<LockManager>)
+    private data class Data(
+        val name: String,
+        val managers: List<LockManager>,
+        /** Ayarlarla birlikte kapanan işlevler (ADR-0109). */
+        val functions: Set<String> = emptySet(),
+    )
 
-    private class Request(val from: LockManager, val until: Long, val at: Instant)
+    private class Request(val from: LockManager, val until: Long, val at: Instant, val functions: Set<String>)
 
     private val file = File(dir, "lock.json")
     private val timers = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -72,6 +77,10 @@ class PhoneLock(
     /** Ayarlar şu an değiştirilemez: kilit var, izin yok. */
     val closed: Boolean @Synchronized get() = d != null && permitLeft() == 0L
 
+    /** İşlev bu telefonda şu an kapalı. */
+    @Synchronized
+    fun closed(function: String): Boolean = closed && function in d!!.functions
+
     private fun permitLeft() = (permitUntil - clock()).coerceAtLeast(0)
     private fun pending() = request?.takeIf { it.until > clock() }
     private fun asking() = asked?.let { clock() - it < REQUEST_MS } == true
@@ -89,14 +98,18 @@ class PhoneLock(
         if (manages(client)) throw locked("Kilidi yöneten cihaz kaldırılamaz")
     }
 
-    /** `lock.set`: onay ister; kilidi zaten yönetenin isteği etkisizdir. İlk istekse true. */
-    fun ask(from: LockManager) = edit {
+    /**
+     * `lock.set`: onay ister. Kilidi zaten yönetenin isteği onaysız uygulanır; [functions] null ise
+     * işlevler değişmez. İlk istekse true.
+     */
+    fun ask(from: LockManager, functions: Set<String>? = null) = edit {
+        if (functions != null && !FUNCTIONS.containsAll(functions)) throw invalidParams("bilinmeyen işlev")
         when {
-            manages(from.id) -> false
+            manages(from.id) -> false.also { if (functions != null) save(d!!.copy(functions = functions)) }
             d?.managers.orEmpty().isNotEmpty() || pending()?.let { it.from.id != from.id } == true ->
                 throw locked("Kilidi başka bir cihaz yönetiyor")
             else -> {
-                request = Request(from, clock() + REQUEST_MS, now().plusMillis(REQUEST_MS))
+                request = Request(from, clock() + REQUEST_MS, now().plusMillis(REQUEST_MS), functions.orEmpty())
                 later(REQUEST_MS)
                 true
             }
@@ -111,7 +124,7 @@ class PhoneLock(
         val r = pending() ?: throw none()
         request = null
         if (!approve) return@edit null
-        save(Data(r.from.name, listOf(r.from)))
+        save(Data(r.from.name, listOf(r.from), r.functions))
         r.from
     }
 
@@ -190,6 +203,9 @@ class PhoneLock(
         b("phone", true)
         b("effective", cur != null)
         put("accounts", JsonArray(emptyList()))
+        fun f(k: String, v: Set<String>?) = put(k, JsonArray(v.orEmpty().sorted().map(::JsonPrimitive)))
+        f("functions", req?.functions ?: cur?.functions)
+        f("closed", cur?.functions?.takeIf { closed })
         if (req != null) {
             p("manager", req.from.name)
             b("mine", req.from.id == client)
@@ -239,7 +255,7 @@ class PhoneLock(
         return was
     }
 
-    private fun set(m: List<LockManager>) = save(Data(m.firstOrNull()?.name ?: d!!.name, m))
+    private fun set(m: List<LockManager>) = save(d!!.copy(name = m.firstOrNull()?.name ?: d!!.name, managers = m))
 
     private fun save(next: Data) {
         file.parentFile.mkdirs()
@@ -271,6 +287,9 @@ class PhoneLock(
         const val PAUSE_MS = 60_000L
         const val MAX_BACKUPS = 4
         const val CODE_DIGITS = 12
+
+        /** Bilgisayardakiyle aynı (`devicelock.Functions`). */
+        val FUNCTIONS = setOf("screen", "files", "messages", "camera", "audio", "power")
 
         fun reason(r: String) = JsonObject(mapOf("reason" to JsonPrimitive(r)))
         fun locked(message: String) = RpcException(ErrorCodes.PERMISSION_DENIED, message, reason("locked"))

@@ -844,6 +844,7 @@ class FakeMessages implements MessageApi {
 /// Bilgisayarın ayar kilidi; aynı nesne iki kanalın yerini de tutar.
 class FakeLock implements RemoteLockApi, LocalLockApi {
   DeviceLock now = const DeviceLock(
+    functions: {},
     accounts: [
       LockAccount(sid: 's1', name: 'cocuk'),
       LockAccount(sid: 's2', name: 'misafir'),
@@ -851,6 +852,9 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
   );
   String? parentPassword;
   Object? error;
+
+  /// Ayarlarla birlikte kilitlenenler; null: eski sürüm.
+  Set<LockFunction>? functions = {};
   final calls = <String>[];
   final ctl = StreamController<void>.broadcast();
 
@@ -868,6 +872,8 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
     String manager = 'Telefonum',
   }) => DeviceLock(
     state: s,
+    functions: functions,
+    closed: s == LockPhase.on ? functions ?? const {} : const {},
     mine: mine,
     manager: s == LockPhase.off ? '' : manager,
     managerGone: gone,
@@ -893,6 +899,10 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
     Duration permit = Duration.zero,
   }) => DeviceLock(
     state: s,
+    functions: functions,
+    closed: s == LockPhase.on && permit == Duration.zero
+        ? functions ?? const {}
+        : const {},
     phone: true,
     mine: mine,
     manager: s == LockPhase.off ? '' : 'Telefonum',
@@ -914,6 +924,10 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
     List<LockDevice>? managers,
   }) => DeviceLock(
     state: LockPhase.on,
+    functions: functions,
+    closed: effective && permit == Duration.zero
+        ? functions ?? const {}
+        : const {},
     mine: true,
     manager: 'Telefonum',
     effective: effective,
@@ -971,12 +985,19 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
   @override
   Stream<void> get changes => ctl.stream;
   @override
-  Future<DeviceLock> set(Set<String> sids) => _do(
-    'set:${(sids.toList()..sort()).join(',')}',
-    () => on(
-      now.state == LockPhase.on ? LockPhase.on : LockPhase.pending,
-      sids: sids,
-    ),
+  Future<DeviceLock> set(
+    Set<String> sids, {
+    Set<LockFunction>? functions,
+  }) => _do(
+    'set:${(sids.toList()..sort()).join(',')}'
+    '${[for (final f in functions ?? const <LockFunction>{}) '+${f.name}'].join()}',
+    () {
+      this.functions = functions ?? this.functions;
+      return on(
+        now.state == LockPhase.on ? LockPhase.on : LockPhase.pending,
+        sids: sids,
+      );
+    },
   );
   @override
   Future<DeviceLock> cancel() => _do('cancel', () => on(LockPhase.off));

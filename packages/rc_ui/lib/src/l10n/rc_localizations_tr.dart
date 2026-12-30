@@ -1679,7 +1679,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String lockAsking(String device) {
-    return '$device ayarlara girmek istiyor';
+    return '$device izin istiyor';
   }
 
   @override
@@ -1690,7 +1690,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get lockPermitHint =>
-      'Ayarlar açılır, süre bitince yeniden kilitlenir';
+      'Kilitli yerler açılır, süre bitince yeniden kilitlenir';
 
   @override
   String lockPermitLeft(String left) {
@@ -1840,6 +1840,24 @@ class RcLocalizationsTr extends RcLocalizations {
   @override
   String get pcAlertLockPhone =>
       'Telefona 24 saat ulaşılamazsa da haber verilir';
+
+  @override
+  String get capLocked => 'Kilitli';
+
+  @override
+  String get lockFunctions => 'Ayarlarla birlikte kilitlensin';
+
+  @override
+  String get lockFunctionsHint =>
+      'Seçtikleriniz kilitli cihazdaki Uzaktan Kontrol\'de açılmaz. Siz yönetmeye devam edersiniz.';
+
+  @override
+  String lockAskFunctions(String names) {
+    return 'Şunlar da kilitlenir: $names';
+  }
+
+  @override
+  String get voiceFunctionLocked => 'Bu işlev kilitli.';
 
   @override
   String get lockRemove => 'Kilidi kaldır';
