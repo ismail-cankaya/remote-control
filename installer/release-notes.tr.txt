@@ -1,3 +1,4 @@
+Menüde cihazlar en üstte. Cihaz sayfasında Ekran ve en sık dört işlev var; gerisi menüde.
 Yeni alt menü: Cihazlar, Dosyalar, Denge ve Ayarlar; ortadaki tuş bütün menüyü açar. Aktarımlar artık Dosyalar'ın, Bu cihaz Ayarlar'ın içinde.
 Süre, saat ve tarihi alarmdaki gibi kaydırarak seçin.
 Dijital denge ve Güvenlik ağı ekranları yenilendi: önce cihazı, sonra kişiyi seçersiniz.

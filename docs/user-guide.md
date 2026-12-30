@@ -185,7 +185,7 @@ Uygulamaların kendini güncelleyebilmesi için iki dosya da aynı `key.properti
 
 ## 10. Arayüz ve Ayarlar
 
-Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran, Uygulamalar, Dosyalar, Ses ve Güç kutulardadır; kutuya dokununca o bölüm açılır. **Uygulamalar**'ın üstündeki geçiş çalışan **İşlemler**'i gösterir. Telefon yönetirken Uygulamalar ve Güç yerine **Telefon tuşları** görünür.
+Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir: Ekran ve en sık kullanılan dört işlev (Fare ve klavye, Uygulamalar, Ses, Güç) kutulardadır; kutuya dokununca o bölüm açılır. Gerisi menüdedir, **Bütün işlevler** satırı da menüyü açar. Üstteki şeritten başka cihaza geçilir. **Uygulamalar**'ın üstündeki geçiş çalışan **İşlemler**'i gösterir. Telefon yönetirken Uygulamalar ve Güç yerine **Telefon tuşları** görünür. Sistem ve cihaz bilgisi en alttaki satıra dokununca açılır.
 
 **Dosyalar**'da bir dosyaya dokununca dosya önbelleğe iner ve açılır: fotoğraf ve video uygulamanın içinde, diğerleri cihazınızın varsayılan uygulamasında. Önbellekteki dosya son açılıştan 1 gün sonra silinir; saklamak için **İndir**'i kullanın. Yaptığınız değişiklikler karşı cihaza yazılmaz. Program ve betik dosyaları dokununca açılmaz, yalnız indirilebilir.
 
@@ -304,7 +304,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 
 - **Cihazlar listesinde** her bilgisayarın altında ona şu an nasıl ulaşıldığı yazar: **Wi-Fi ile bağlı**, **Wi-Fi** (ulaşılıyor), **Wi-Fi'de yok, Bluetooth'la eşli** ya da **Ulaşılamıyor**.
 - **Telefonda alt menü (6.6.0):** Cihazlar, Dosyalar, Denge ve Ayarlar. Dosyalar ve Denge seçili cihazda açılır; cihaz seçili değilse hangisi olduğunu sorar. Aktarımlar Dosyalar'ın içindedir. Ortadaki büyük tuş menüyü açar ve kapatır, altında seçili cihazın adı yazar.
-- **Telefonda:** sol üstteki menü düğmesi ya da alttaki orta tuş cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
+- **Telefonda:** sol üstteki menü düğmesi ya da alttaki orta tuş cihazları ve seçili cihazın bölümlerini tam ekran açar. Üstteki şeritten cihaz seçince menü açık kalır, işlevler o cihaza geçer. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **Telefonda ekran yayınında:** tam ekrandayken geri hareketi yalnız tam ekrandan çıkar, sonraki geri yayını kapatır. Alttaki kısayol tuşlarını (Ctrl, Esc, F1…) üst çubuktaki düğmeyle gizleyebilirsiniz; seçiminiz hatırlanır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 
