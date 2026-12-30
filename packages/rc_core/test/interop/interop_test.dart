@@ -1144,6 +1144,26 @@ void agentTests(AgentKind kind) {
     expect(resumed.first.transferred, greaterThan(cut));
     expect(sha256.convert(part.readAsBytesSync()), digest);
 
+    // İnerken okuma (ADR-0103): sondaki yer hemen gelir, dosyanın tamamı arkada iner.
+    final live = (await StreamFile.open(
+      File('${dir.path}\\izlenen.mp4'),
+      content.length,
+      (from, to, etag) => tc.range(src, from, to, etag: etag),
+    ))!;
+    final http = HttpClient();
+    final far = content.length - 1000;
+    final q = await http.getUrl(live.url)
+      ..headers.set('range', 'bytes=$far-');
+    final got = [for (final b in await (await q.close()).toList()) ...b];
+    http.close();
+    expect(got, content.sublist(far));
+    while (!live.complete) {
+      expect(live.fatal, isNull);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(await live.close(), isTrue);
+    expect(sha256.convert(live.file.readAsBytesSync()), digest);
+
     // Yükleme: ~3 MiB'de iptal, ajandaki yarım parçadan devam.
     final dst = fs.join(fsRoot, 'yuklenen.bin');
     final local = File('${dir.path}\\yerel.bin')..writeAsBytesSync(content);

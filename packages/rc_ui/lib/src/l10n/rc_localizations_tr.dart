@@ -3248,6 +3248,14 @@ class RcLocalizationsTr extends RcLocalizations {
   String get viewerLoading => 'Dosya açılıyor…';
 
   @override
+  String viewerStreaming(String progress) {
+    return 'Arka planda iniyor, $progress';
+  }
+
+  @override
+  String get viewerUnsaved => 'Yer az olduğu için kaydedilmeden oynatılıyor';
+
+  @override
   String get viewerNoApp => 'Bu cihazda dosyayı açacak uygulama bulunamadı.';
 
   @override

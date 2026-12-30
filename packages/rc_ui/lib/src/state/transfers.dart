@@ -38,6 +38,15 @@ abstract class TransferGateway {
     String remotePath, {
     bool overwrite = false,
   });
+
+  /// Dosyanın [start]–[end] (hariç) arası; inerken izlemek için (ADR-0103).
+  Future<RemoteRange> range(
+    PairedAgent a,
+    String remotePath,
+    int start,
+    int end, {
+    String? etag,
+  });
 }
 
 /// İndirmelerin yarım dosyası ve son yeri (uygulamalar sağlar: Android
@@ -165,6 +174,15 @@ class RcTransferGateway implements TransferGateway {
     String remotePath, {
     bool overwrite = false,
   }) => _RcHandle(_client(a).upload(local, remotePath, overwrite: overwrite));
+
+  @override
+  Future<RemoteRange> range(
+    PairedAgent a,
+    String remotePath,
+    int start,
+    int end, {
+    String? etag,
+  }) => _client(a).range(remotePath, start, end, etag: etag);
 
   void close() {
     for (final c in _clients.values) {

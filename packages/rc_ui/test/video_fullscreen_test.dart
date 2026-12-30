@@ -97,7 +97,9 @@ void main() {
     VideoPlayerPlatform.instance = player = _Player(video);
     final dir = Directory.systemTemp.createTempSync('rc-video');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final gw = FakeTransferGateway();
+    final gw = FakeTransferGateway()
+      ..onRange = (start, end) async =>
+          RemoteRange(0, 1, 'a', Stream.value([1]), () {});
     await t.pumpWidget(
       app(
         Builder(
@@ -131,9 +133,6 @@ void main() {
     }
 
     await t.tap(find.text('liste'));
-    await io(() => gw.handles.isNotEmpty);
-    await t.runAsync(() => gw.handles.single.local.writeAsBytes([1]));
-    gw.handles.single.finish(const TransferResult(completed: true));
     await io(() => find.byType(MediaControls).evaluate().isNotEmpty);
     await t.pump(const Duration(seconds: 1));
     expect(player.calls, containsAllInOrder(['create', 'play']));
@@ -155,7 +154,13 @@ void main() {
   /// Sayfa kapanınca oynatıcı da biter.
   Future<void> close(WidgetTester t) async {
     await t.pumpWidget(const SizedBox());
-    await t.pump(const Duration(seconds: 1));
+    for (var i = 0; i < 20; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await t.pump();
+    }
+    await t.pump(const Duration(seconds: 5));
   }
 
   testWidgets('telefon yan döner, geri tuşu önce tam ekrandan çıkar', (

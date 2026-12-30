@@ -75,6 +75,24 @@ class Transfer {
   }
 }
 
+/// Uzak dosyanın bir aralığı ([TransferClient.range]).
+class RemoteRange {
+  const RemoteRange(this.start, this.total, this.etag, this.data, this.cancel);
+
+  /// İlk baytın dosyadaki yeri. İstenenden farklıysa (0) dosya değişmiştir.
+  final int start;
+
+  /// Dosyanın bütün boyu.
+  final int total;
+  final String? etag;
+
+  /// Veri gelmezse ya da bağlantı koparsa [RcConnectionClosedException] verir.
+  final Stream<List<int>> data;
+
+  /// [data] dinlenmeden ya da yarıda bırakılacaksa bağlantıyı kapatır.
+  final void Function() cancel;
+}
+
 /// Ajanın `/files` uçlarıyla devam ettirilebilir indirme ve yükleme
 /// (protocol/README.md §9). Bağlantı kontrol kanalıyla aynı parmak izine
 /// sabitlenir; kimlik eşleştirme token'ıdır.
@@ -160,6 +178,73 @@ class TransferClient {
     }
     req.headers.set(HttpHeaders.authorizationHeader, 'Bearer ${agent.token}');
     return req;
+  }
+
+  /// [remotePath]'in [start]'tan [end]'e (hariç) kadar olan baytları. [etag] verilirse ve dosya
+  /// değiştiyse yanıt baştan başlar.
+  Future<RemoteRange> range(
+    String remotePath,
+    int start,
+    int end, {
+    String? etag,
+  }) async {
+    try {
+      final req = await _open('GET', 'download', {'path': remotePath});
+      req.headers.set(HttpHeaders.rangeHeader, 'bytes=$start-${end - 1}');
+      if (etag != null) req.headers.set(HttpHeaders.ifRangeHeader, etag);
+      final res = await req.close().timeout(
+        idleTimeout,
+        onTimeout: () {
+          req.abort();
+          throw const RcConnectionClosedException();
+        },
+      );
+      final tag = res.headers.value(HttpHeaders.etagHeader);
+      final int at, total;
+      if (res.statusCode == HttpStatus.partialContent) {
+        final m = RegExp(
+          r'^bytes (\d+)-(\d+)/(\d+)$',
+        ).firstMatch(res.headers.value(HttpHeaders.contentRangeHeader) ?? '');
+        if (m == null) {
+          req.abort();
+          throw const RcProtocolMismatchException('Content-Range yok');
+        }
+        at = int.parse(m[1]!);
+        total = int.parse(m[3]!);
+      } else if (res.statusCode == HttpStatus.ok) {
+        at = 0;
+        total = res.contentLength;
+      } else {
+        throw await _error(res);
+      }
+      StreamSubscription<List<int>>? sub;
+      late final StreamController<List<int>> out;
+      out = StreamController<List<int>>(
+        sync: true,
+        onListen: () => sub = res
+            .timeout(idleTimeout)
+            .listen(
+              out.add,
+              onError: (Object e, StackTrace st) {
+                out.addError(_map(e), st);
+                unawaited(out.close());
+              },
+              onDone: out.close,
+              cancelOnError: true,
+            ),
+        onPause: () => sub?.pause(),
+        onResume: () => sub?.resume(),
+        onCancel: () => sub?.cancel(),
+      );
+      return RemoteRange(at, total, tag, out.stream, () {
+        if (out.isClosed) return;
+        // Dinlenmemiş yanıt da kapanmalı, yoksa bağlantı açık kalır.
+        unawaited((sub ?? res.listen(null)).cancel());
+        unawaited(out.close());
+      });
+    } catch (e, st) {
+      Error.throwWithStackTrace(_map(e), st);
+    }
   }
 
   Future<TransferResult> _download(

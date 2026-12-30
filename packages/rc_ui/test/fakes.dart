@@ -2746,6 +2746,19 @@ class FakeTransferGateway implements TransferGateway {
     handles.add(h);
     return h;
   }
+
+  /// null: aralıklı okuma her zaman reddedilir.
+  Future<RemoteRange> Function(int start, int end)? onRange;
+  @override
+  Future<RemoteRange> range(
+    PairedAgent a,
+    String remotePath,
+    int start,
+    int end, {
+    String? etag,
+  }) async =>
+      await onRange?.call(start, end) ??
+      (throw const RcRemoteException('not_found', 'yok'));
 }
 
 class FakeDownloadSink implements DownloadSink {

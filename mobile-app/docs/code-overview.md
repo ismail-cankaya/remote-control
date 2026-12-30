@@ -320,3 +320,4 @@
 | 2026-12-27 | 6.4.3 | `agent/GuardInstaller.kt`: kurulan Güvenlik ağı motoru 1.1.0 |
 | 2026-12-28 | 6.5.0 | Çocuk modu `digital_balance_phone` paketine taşındı (ADR-0099); uygulama `agent/RcChildMode.kt` ve `lib/child_mode.dart` ile bağlanır |
 | 2026-12-30 | 7.1.0 | `GiveActivity`: hızlı ayar düğmesinden kişi seçme. `QuickClient` önce `balance.get` sorar |
+| 2026-12-30 | 7.2.0 | `network_security_config`: şifresiz bağlantı yalnız 127.0.0.1'e açık |

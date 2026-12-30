@@ -3277,6 +3277,14 @@ class RcLocalizationsEn extends RcLocalizations {
   String get viewerLoading => 'Opening file…';
 
   @override
+  String viewerStreaming(String progress) {
+    return 'Downloading in the background, $progress';
+  }
+
+  @override
+  String get viewerUnsaved => 'Playing without saving because storage is low';
+
+  @override
   String get viewerNoApp => 'No app on this device can open the file.';
 
   @override

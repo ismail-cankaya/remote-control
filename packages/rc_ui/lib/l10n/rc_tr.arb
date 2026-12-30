@@ -2463,6 +2463,16 @@
   "@viewerBlocked": {"description": "Dosya açma"},
   "viewerLoading": "Dosya açılıyor…",
   "@viewerLoading": {"description": "Dosya açma"},
+  "viewerStreaming": "Arka planda iniyor, {progress}",
+  "@viewerStreaming": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerUnsaved": "Yer az olduğu için kaydedilmeden oynatılıyor",
+  "@viewerUnsaved": {},
   "viewerNoApp": "Bu cihazda dosyayı açacak uygulama bulunamadı.",
   "@viewerNoApp": {"description": "Dosya açma"},
   "viewerPlay": "Oynat",

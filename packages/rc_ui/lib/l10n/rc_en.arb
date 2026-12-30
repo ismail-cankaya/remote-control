@@ -950,6 +950,16 @@
   "btPadStopped": "The Bluetooth connection was lost.",
   "viewerBlocked": "Program files can't be opened here. You can download them.",
   "viewerLoading": "Opening file…",
+  "viewerStreaming": "Downloading in the background, {progress}",
+  "@viewerStreaming": {
+    "placeholders": {
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "viewerUnsaved": "Playing without saving because storage is low",
+  "@viewerUnsaved": {},
   "viewerNoApp": "No app on this device can open the file.",
   "viewerPlay": "Play",
   "viewerPause": "Pause",

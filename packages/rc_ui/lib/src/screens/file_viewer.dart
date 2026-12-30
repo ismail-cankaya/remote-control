@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' show max;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,8 @@ import 'error_text.dart';
 import 'panel/format.dart';
 
 /// Dokunulan dosyayı önbelleğe indirip açar (ADR-0045): fotoğraf ve video burada, diğerleri
-/// cihazın varsayılan uygulamasında. Uygulama açılınca sayfa kapanır.
+/// cihazın varsayılan uygulamasında. Uygulama açılınca sayfa kapanır. Video inerken oynar
+/// (ADR-0103).
 class FileViewer extends ConsumerStatefulWidget {
   const FileViewer({
     super.key,
@@ -50,6 +52,21 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   String? _error;
   var _canRetry = true;
 
+  /// İnerken oynatılan video.
+  StreamFile? _stream;
+  StreamSubscription<void>? _streamSub;
+
+  /// Oynatıcı videoyu açabildi.
+  var _playing = false;
+
+  /// Oynatıcı inerken açamadı: bütünü inince yeniden denenir.
+  var _whole = false;
+  Timer? _drawn;
+  Timer? _swap;
+
+  /// Bağlantı kopunca kalınan yer.
+  Duration _at = Duration.zero;
+
   /// Video tam ekranda.
   var _full = false;
 
@@ -62,6 +79,7 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   @override
   void dispose() {
     _handle?.cancel();
+    unawaited(_closeStream());
     super.dispose();
   }
 
@@ -77,7 +95,10 @@ class _FileViewerState extends ConsumerState<FileViewer> {
         e.modified,
       );
       if (!mounted) return;
-      if (!await cache.hit(f, e.size) && !await _download(cache, f)) return;
+      if (!await cache.hit(f, e.size)) {
+        if (_kind == OpenKind.video && await _startStream(cache, f)) return;
+        if (!mounted || !await _download(cache, f)) return;
+      }
       if (!mounted) return;
       if (_kind == OpenKind.external) {
         await _openExternal(f);
@@ -86,6 +107,102 @@ class _FileViewerState extends ConsumerState<FileViewer> {
       }
     } on Exception catch (err) {
       _fail(describeActionError(_l10n, err));
+    }
+  }
+
+  Future<bool> _startStream(ViewCache cache, File f) async {
+    final gateway = ref.read(transferGatewayProvider);
+    final s = await StreamFile.open(
+      f,
+      widget.entry.size,
+      (start, end, etag) =>
+          gateway.range(widget.agent, widget.path, start, end, etag: etag),
+      sparse: cache.sparse,
+    );
+    if (s == null) return false;
+    if (!mounted) {
+      await s.close();
+      return true;
+    }
+    _streamSub = s.changes.listen((_) => _streamChanged());
+    setState(() {
+      _stream = s;
+      _playing = _whole = false;
+    });
+    _streamChanged(); // dinlemeden önce olan (ajan hemen reddetti)
+    return true;
+  }
+
+  Future<bool> _closeStream() async {
+    final s = _stream;
+    _stream = null;
+    _drawn?.cancel();
+    _drawn = null;
+    _swap?.cancel();
+    _swap = null;
+    unawaited(_streamSub?.cancel());
+    return await s?.close() ?? false;
+  }
+
+  void _streamChanged() {
+    final s = _stream;
+    if (s == null) return;
+    if (s.fatal != null && !_playing) return unawaited(_streamFailed(_at));
+    if (s.complete && !_playing) {
+      // Bütünü indi; oynatıcı hâlâ açamadıysa dosyadan denenir.
+      if (_whole) return unawaited(_useWhole());
+      _swap ??= Timer(const Duration(seconds: 3), () {
+        if (!_playing) unawaited(_useWhole());
+      });
+    }
+    // İlerleme saniyede birkaç kez çizilir.
+    _drawn ??= Timer(const Duration(milliseconds: 250), () {
+      _drawn = null;
+      if (mounted) setState(() {});
+    });
+  }
+
+  Future<void> _useWhole() async {
+    final f = _stream?.file;
+    final done = await _closeStream();
+    if (!mounted || f == null) return;
+    done ? setState(() => _ready = f) : unawaited(_downloadWhole(f));
+  }
+
+  /// İnerken oynatılamadı. Bağlantı yoksa kalınan yerden yeniden denenir; oynatıcı türü
+  /// açamıyorsa bütünü iner ve başka uygulamada açılır.
+  Future<void> _streamFailed(Duration at) async {
+    final s = _stream;
+    if (s == null || !mounted) return;
+    _at = at;
+    final lost = s.changed ? null : s.fatal ?? s.error;
+    if (lost != null) {
+      final text = describeActionError(_l10n, lost);
+      await _closeStream();
+      return _fail(text);
+    }
+    if (s.complete) return _useWhole();
+    if (s.changed || s.unsaved) {
+      await _closeStream();
+      return _downloadWhole(s.file);
+    }
+    setState(() {
+      _full = _playing = false;
+      _whole = true;
+    });
+  }
+
+  Future<void> _downloadWhole(File f) async {
+    if (!mounted) return;
+    setState(() {
+      _full = false;
+      _got = 0;
+    });
+    try {
+      if (!await _download(_opener!.cache, f) || !mounted) return;
+      setState(() => _ready = f);
+    } on Exception catch (err) {
+      if (mounted) _fail(describeActionError(_l10n, err));
     }
   }
 
@@ -142,6 +259,7 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   void _fail(String text, {bool retry = true}) {
     if (!mounted) return;
     setState(() {
+      _full = false;
       _error = text;
       _canRetry = retry;
     });
@@ -151,6 +269,7 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   Widget build(BuildContext context) {
     final l10n = _l10n;
     final f = _ready;
+    final s = _stream;
     return PopScope(
       // Geri tuşu önce tam ekrandan çıkar.
       canPop: !_full,
@@ -194,13 +313,27 @@ class _FileViewerState extends ConsumerState<FileViewer> {
                           child: Text(l10n.retry),
                         ),
                 )
+              : s != null && !_whole
+              ? _MediaView(
+                  key: ObjectKey(s),
+                  s.file,
+                  _streamFailed,
+                  stream: s,
+                  at: _at,
+                  note: _streamNote(l10n, s),
+                  onReady: () => _playing = true,
+                  full: _full,
+                  onFull: (v) => setState(() => _full = v),
+                  shell: ref.watch(desktopShellProvider),
+                )
               : f == null
-              ? _progress(l10n)
+              ? _progress(l10n, s?.bytes ?? _got)
               : _kind == OpenKind.image
               ? _ImageView(f, _cannotShow)
               : _MediaView(
                   f,
-                  _cannotShow,
+                  (_) => _cannotShow(),
+                  at: _at,
                   full: _full,
                   onFull: (v) => setState(() => _full = v),
                   shell: ref.watch(desktopShellProvider),
@@ -210,17 +343,25 @@ class _FileViewerState extends ConsumerState<FileViewer> {
     );
   }
 
-  Widget _progress(RcLocalizations l10n) {
+  String? _streamNote(RcLocalizations l10n, StreamFile s) => s.unsaved
+      ? l10n.viewerUnsaved
+      : s.complete
+      ? null
+      : l10n.viewerStreaming(
+          l10n.usedOfTotal(formatBytes(s.bytes), formatBytes(s.size)),
+        );
+
+  Widget _progress(RcLocalizations l10n, int got) {
     final size = widget.entry.size;
     return _Message(
       '${l10n.viewerLoading}\n'
-      '${l10n.usedOfTotal(formatBytes(_got), formatBytes(size))}',
+      '${l10n.usedOfTotal(formatBytes(got), formatBytes(size))}',
       action: Column(
         children: [
           SizedBox(
             width: 240,
             child: LinearProgressIndicator(
-              value: _got == 0 || size == 0 ? null : (_got / size).clamp(0, 1),
+              value: got == 0 || size == 0 ? null : (got / size).clamp(0, 1),
             ),
           ),
           const SizedBox(height: 16),
@@ -274,17 +415,34 @@ class _ImageView extends StatelessWidget {
   );
 }
 
-/// Önbellekteki videoyu oynatır.
+/// Önbellekteki ya da inmekte olan videoyu oynatır.
 class _MediaView extends StatefulWidget {
   const _MediaView(
     this.file,
     this.onFailed, {
+    super.key,
     required this.full,
     required this.onFull,
     this.shell,
+    this.stream,
+    this.at = Duration.zero,
+    this.note,
+    this.onReady,
   });
   final File file;
-  final VoidCallback onFailed;
+
+  /// Oynatılamadı; kalınan yerle çağrılır.
+  final void Function(Duration at) onFailed;
+
+  /// Dolu ise [file] hâlâ iniyordur, buradan okunur.
+  final StreamFile? stream;
+
+  /// Başlanacak yer.
+  final Duration at;
+
+  /// İnme durumu.
+  final String? note;
+  final VoidCallback? onReady;
   final bool full;
   final ValueChanged<bool> onFull;
 
@@ -355,19 +513,34 @@ class _MediaViewState extends State<_MediaView> {
 
   Future<void> _start() async {
     try {
-      final p = _player = VideoPlayerController.file(widget.file);
+      final s = widget.stream;
+      final p = _player = s == null
+          ? VideoPlayerController.file(widget.file)
+          : VideoPlayerController.networkUrl(s.url);
       await p.initialize();
+      if (!mounted) return;
+      widget.onReady?.call();
+      _last = widget.at;
+      if (_last > Duration.zero) await p.seekTo(_last);
       if (!mounted) return;
       p.addListener(_changed);
       setState(() => _ready = true);
       await p.play();
     } on Exception {
-      widget.onFailed();
+      if (mounted) widget.onFailed(widget.at);
     }
   }
 
+  /// Hata gelince konum sıfırlanır; kalınan yer için saklanır.
+  var _last = Duration.zero;
+
   void _changed() {
-    if (_player!.value.hasError) return widget.onFailed();
+    final v = _player!.value;
+    if (v.hasError) {
+      _player!.removeListener(_changed);
+      return widget.onFailed(_last);
+    }
+    _last = v.position;
     if (mounted) setState(() {});
   }
 
@@ -385,12 +558,31 @@ class _MediaViewState extends State<_MediaView> {
   Widget build(BuildContext context) {
     final p = _player;
     if (!_ready || p == null) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: [
+            const CircularProgressIndicator(),
+            if (widget.note case final n?) Text(n, textAlign: TextAlign.center),
+          ],
+        ),
+      );
     }
     final v = p.value;
     final full = widget.full;
     final video = Center(
-      child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(p)),
+      child: AspectRatio(
+        aspectRatio: v.aspectRatio,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            VideoPlayer(p),
+            if (widget.stream != null && v.isBuffering)
+              const Center(child: CircularProgressIndicator()),
+          ],
+        ),
+      ),
     );
     final controls = MediaControls(
       position: v.position,
@@ -398,6 +590,8 @@ class _MediaViewState extends State<_MediaView> {
       playing: v.isPlaying,
       onToggle: () => v.isPlaying ? p.pause() : p.play(),
       onSeek: p.seekTo,
+      parts: widget.stream?.parts,
+      note: widget.note,
       full: full,
       onFull: v.size.isEmpty ? null : () => widget.onFull(!full),
     );
@@ -487,6 +681,8 @@ class MediaControls extends StatefulWidget {
     required this.onSeek,
     this.full = false,
     this.onFull,
+    this.parts,
+    this.note,
   });
   final Duration position;
   final Duration duration;
@@ -497,6 +693,12 @@ class MediaControls extends StatefulWidget {
 
   /// null: tam ekran düğmesi yok.
   final VoidCallback? onFull;
+
+  /// İnen yerler (0–1); null: dosyanın bütünü burada.
+  final List<(double, double)>? parts;
+
+  /// İnme durumu.
+  final String? note;
 
   @override
   State<MediaControls> createState() => _MediaControlsState();
@@ -516,12 +718,22 @@ class _MediaControlsState extends State<MediaControls> {
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
-    final max = widget.duration.inMilliseconds.toDouble();
+    final length = widget.duration.inMilliseconds.toDouble();
     final at = (_drag ?? widget.position.inMilliseconds.toDouble()).clamp(
       0.0,
-      max,
+      length,
     );
-    return Padding(
+    final slider = Slider(
+      value: at,
+      max: length <= 0 ? 1 : length,
+      semanticFormatterCallback: (v) => time(Duration(milliseconds: v.round())),
+      onChanged: length <= 0 ? null : (v) => setState(() => _drag = v),
+      onChangeEnd: (v) {
+        setState(() => _drag = null);
+        widget.onSeek(Duration(milliseconds: v.round()));
+      },
+    );
+    final row = Padding(
       padding: EdgeInsets.fromLTRB(8, 0, widget.onFull == null ? 16 : 8, 8),
       child: Row(
         children: [
@@ -532,17 +744,19 @@ class _MediaControlsState extends State<MediaControls> {
           ),
           Text(time(Duration(milliseconds: at.round()))),
           Expanded(
-            child: Slider(
-              value: at,
-              max: max <= 0 ? 1 : max,
-              semanticFormatterCallback: (v) =>
-                  time(Duration(milliseconds: v.round())),
-              onChanged: max <= 0 ? null : (v) => setState(() => _drag = v),
-              onChangeEnd: (v) {
-                setState(() => _drag = null);
-                widget.onSeek(Duration(milliseconds: v.round()));
-              },
-            ),
+            child: switch (widget.parts) {
+              null => slider,
+              final parts => SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackShape: _PartsTrack(
+                    parts,
+                    Theme.of(context).colorScheme.primary
+                        .withValues(alpha: .45),
+                  ),
+                ),
+                child: slider,
+              ),
+            },
           ),
           Text(time(widget.duration)),
           if (widget.onFull case final toggle?)
@@ -558,5 +772,74 @@ class _MediaControlsState extends State<MediaControls> {
         ],
       ),
     );
+    if (widget.note == null) return row;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        row,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          child: Text(
+            widget.note!,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// İnen yerleri de gösteren kaydırma çubuğu.
+class _PartsTrack extends RoundedRectSliderTrackShape {
+  const _PartsTrack(this.parts, this.color);
+  final List<(double, double)> parts;
+  final Color color;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required TextDirection textDirection,
+    required Offset thumbCenter,
+    Offset? secondaryOffset,
+    bool isDiscrete = false,
+    bool isEnabled = false,
+    double additionalActiveTrackHeight = 2,
+  }) {
+    super.paint(
+      context,
+      offset,
+      parentBox: parentBox,
+      sliderTheme: sliderTheme,
+      enableAnimation: enableAnimation,
+      textDirection: textDirection,
+      thumbCenter: thumbCenter,
+      secondaryOffset: secondaryOffset,
+      isDiscrete: isDiscrete,
+      isEnabled: isEnabled,
+      additionalActiveTrackHeight: additionalActiveTrackHeight,
+    );
+    final r = getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
+      isEnabled: isEnabled,
+      isDiscrete: isDiscrete,
+    );
+    final paint = Paint()..color = color;
+    for (final (a, b) in parts) {
+      // Oynatılan kısım zaten doludur.
+      final from = max(r.left + a * r.width, thumbCenter.dx);
+      final to = r.left + b * r.width;
+      if (to - from < 1) continue;
+      context.canvas.drawRRect(
+        RRect.fromLTRBR(from, r.top, to, r.bottom, const Radius.circular(2)),
+        paint,
+      );
+    }
   }
 }

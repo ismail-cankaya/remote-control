@@ -5795,6 +5795,18 @@ abstract class RcLocalizations {
   /// **'Dosya açılıyor…'**
   String get viewerLoading;
 
+  /// No description provided for @viewerStreaming.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arka planda iniyor, {progress}'**
+  String viewerStreaming(String progress);
+
+  /// No description provided for @viewerUnsaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yer az olduğu için kaydedilmeden oynatılıyor'**
+  String get viewerUnsaved;
+
   /// Dosya açma
   ///
   /// In tr, this message translates to:

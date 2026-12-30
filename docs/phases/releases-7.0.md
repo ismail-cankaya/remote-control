@@ -6,6 +6,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 |---|---|---|---|---|---|
 | 7.0.0 | Denetlediklerim | `feature/7.0.0-supervised-people` | 136 | 0101 | 👀 |
 | 7.1.0 | Bu bilgisayarı kime veriyorsunuz? | `feature/7.1.0-give-to-person` | 137 | 0102 | 👀 |
+| 7.2.0 | Video inerken oynar | `feature/7.2.0-video-streaming` | 138 | 0103 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -30,3 +31,15 @@ Kişiyi seçerek bilgisayarı verme 7.1.0'dadır.
 - [ ] Gerçek cihazda: telefondan, bilgisayardan, düğmeden ve tepsiden birer kez verme ve geri alma
 
 Dijital denge motoru değişmedi (1.3.0).
+
+## 7.2.0 — Video inerken oynar
+
+- [x] **1.** Video ilk parçalar gelince başlar, gerisi arkada iner. Altında ne kadar indiği yazar, çubukta inen yerler görünür
+- [x] **2.** İnmemiş yere atlayınca orası hemen istenir
+- [x] **3.** Kapatınca inme durur. İnen parça bir gün saklanır, yeniden açınca oradan sürer
+- [x] **4.** Bağlantı kopunca **Tekrar dene** kalınan yerden açar
+- [x] **5.** Oynatıcının açamadığı tür bütünüyle iner ve başka uygulamada açılır. Yer yoksa video kaydedilmeden oynar
+- [x] Windows'un video okuyucusuyla (Media Foundation) denendi: 60 saniyelik mp4, saniyede 2 MB, başlangıç ve iki atlama
+- [ ] Gerçek cihazda: telefonda ve bilgisayarda uzun bir video, atlama, kapatıp yeniden açma, Bluetooth köprüsü
+
+Yalnız izleyen cihazın güncellenmesi yeter.

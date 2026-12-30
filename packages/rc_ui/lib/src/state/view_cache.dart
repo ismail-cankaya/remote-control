@@ -11,8 +11,12 @@ const kViewCacheAge = Duration(days: 1);
 /// Dokunulup açılan dosyaların önbelleği (ADR-0045): İndirilenler'den ayrı klasör, dosya başına
 /// bir alt klasör. Son açılıştan [kViewCacheAge] sonra silinir.
 class ViewCache {
-  ViewCache(this.root, {DateTime Function()? now}) : _now = now ?? DateTime.now;
+  ViewCache(this.root, {DateTime Function()? now, this.sparse})
+    : _now = now ?? DateTime.now;
   final Future<Directory> Function() root;
+
+  /// Boş dosyayı seyrek yapar (Windows): inerken izlenen videonun sonu önce yazılabilir.
+  final Future<void> Function(File)? sparse;
   final DateTime Function() _now;
   Timer? _timer;
 

@@ -1,3 +1,4 @@
+Videos you open in Files start playing without waiting for the whole download. If you skip to a part that isn't downloaded yet, playback continues from there.
 Choose who you are handing the computer to from a list. You can do it in the app, from the icon next to the clock and from the phone's quick settings button.
 New: People I supervise. Add a person, pick a suggested time by age and link their own Windows account. The account's limits and today's time move to the person. Tap Update on the Digital balance page to use it.
 Descriptions across the app are shorter and simpler. Where the title is enough, the description is gone.
