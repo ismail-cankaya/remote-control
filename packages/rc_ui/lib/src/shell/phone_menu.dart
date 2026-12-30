@@ -8,12 +8,12 @@ import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/add_device_screen.dart';
 import '../screens/panel/format.dart';
-import '../state/active_transfers.dart';
 import '../state/chat.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import '../theme.dart';
 import '../theme/rc_colors.dart';
+import '../widgets/device_chips.dart';
 import '../widgets/device_icon.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
@@ -117,11 +117,6 @@ class _MenuContent extends ConsumerWidget {
     final selected = agents
         .where((a) => a.deviceId == nav.deviceId)
         .firstOrNull;
-    final others = [
-      for (final a in agents)
-        if (a.deviceId != nav.deviceId) a,
-    ];
-    final active = ref.watch(activeTransfersProvider);
     final p = pagePadding(context);
     return PageFrame(
       title: l10n.menuTitle,
@@ -142,16 +137,27 @@ class _MenuContent extends ConsumerWidget {
         ),
       ],
       child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          p,
-          0,
-          p,
-          16 + MediaQuery.paddingOf(context).bottom,
+        padding: EdgeInsets.only(
+          bottom: 16 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
+          // Cihazlar en üstte: seçince menü kapanmaz, altındaki işlevler o cihaza geçer.
+          if (agents.length > 1 || selected == null && agents.isNotEmpty)
+            DeviceChips(
+              selected: nav.deviceId,
+              onPick: (id) => go.openDevice(id, keepMenu: true),
+            ),
+          if (selected == null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(p, 12, p, 0),
+              child: Text(
+                agents.isEmpty ? l10n.devicesEmpty : l10n.menuPickDevice,
+                style: TextStyle(color: RcColors.of(context).muted),
+              ),
+            ),
           if (selected != null)
             Card(
-              margin: const EdgeInsets.only(bottom: 20),
+              margin: EdgeInsets.symmetric(horizontal: p),
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
@@ -182,48 +188,6 @@ class _MenuContent extends ConsumerWidget {
                   ],
                 ),
               ),
-            ),
-          if (others.isNotEmpty) ...[
-            GroupTitle(l10n.otherDevices),
-            for (final a in others)
-              DeviceLine(
-                name: a.displayName,
-                platform: a.platform,
-                presence: ref.watch(presenceProvider(a.deviceId)),
-                onTap: () => go.openDevice(a.deviceId),
-              ),
-            const SizedBox(height: 12),
-          ],
-          const Divider(),
-          const SizedBox(height: 8),
-          for (final (icon, label, onTap, badge) in [
-            (Icons.devices, l10n.allDevices, go.closeDevice, 0),
-            (
-              Icons.swap_vert,
-              l10n.transfersTitle,
-              () => go.openPage(RcPage.transfers),
-              active,
-            ),
-            (
-              Icons.smartphone,
-              l10n.thisDeviceTitle,
-              () => go.openSettings(SettingsSection.thisDevice),
-              0,
-            ),
-            (
-              Icons.tune,
-              l10n.settingsTitle,
-              () => go.openPage(RcPage.settings),
-              0,
-            ),
-          ])
-            SideItem(
-              icon: icon,
-              label: label,
-              selected: false,
-              minHeight: kTouchTarget,
-              trailing: badge > 0 ? Badge(label: Text('$badge')) : null,
-              onTap: onTap,
             ),
         ],
       ),

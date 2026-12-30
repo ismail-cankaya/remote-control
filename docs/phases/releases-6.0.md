@@ -24,6 +24,7 @@
 | 6.5.3 | Güvenlik ağı ekranlarının yeni tasarımı | `feature/6.5.3-network-guard-redesign` | 126 | — | 👀 |
 | 6.5.4 | Süre, saat ve tarih silindirle seçilir | `fix/6.5.4-wheel-time-picker` | 127 | — | 👀 |
 | 6.6.0 | Yeni alt menü: Cihazlar, Dosyalar, Menü, Denge, Ayarlar | `feature/6.6.0-bottom-navigation` | 128 | — | 👀 |
+| 6.6.1 | Menüde cihazlar en üstte, sade cihaz sayfası | `feature/6.6.1-device-menu` | 129 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -248,6 +249,13 @@ digital-balance 1.1.1 yayımlanmadı ve motoru değişmedi; uygulama yayımlanm�
 - [x] **3.** Dosyalar ve Denge seçili cihazda açılır. Cihaz seçili değilse sorulur (tek cihaz varsa o açılır); desteklemiyorsa nedeni ve öbür cihazlar yazar
 - [x] **4.** Bilgisayarda Dosyalar, Dijital denge ve Ayarlar yan menünün altında
 - [ ] Gerçek cihazda: cihaz değiştirince Dosyalar o cihazda açılmalı; orta tuş ve TalkBack; büyük yazı
+
+## 6.6.1 — Menü ve cihaz sayfası
+
+- [x] **1.** Menünün en üstünde cihazlar: seçince menü kapanmaz, işlevler o cihaza geçer. Alt menüde olan dört satır (Tüm cihazlar, Aktarımlar, Bu cihaz, Ayarlar) menüden kalktı
+- [x] **2.** Cihaz sayfasında Ekran ve en sık dört işlev; "Bütün işlevler" menüyü açar. Sistem ve cihaz bilgisi kapalı durur, dokununca açılır. Cihazın üstündeki şeritten başka cihaza geçilir (yatay telefonda yer olmadığından yalnız menüde)
+- [x] **3.** Okunmamış mesaj sayısı orta tuşta
+- [ ] Gerçek cihazda: menüden cihaz değiştirme; telefon yönetirken dört kutu; yatay ekran
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

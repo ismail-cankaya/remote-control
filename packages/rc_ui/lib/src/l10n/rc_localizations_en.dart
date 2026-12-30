@@ -1609,6 +1609,18 @@ class RcLocalizationsEn extends RcLocalizations {
   String get menuClose => 'Close menu';
 
   @override
+  String get menuPickDevice => 'Pick a device to see what you can do here.';
+
+  @override
+  String get overviewAll => 'All features';
+
+  @override
+  String get overviewAllHint => 'Shortcuts, messages, network guard and more';
+
+  @override
+  String get overviewDetails => 'System and device info';
+
+  @override
   String get navBalance => 'Balance';
 
   @override

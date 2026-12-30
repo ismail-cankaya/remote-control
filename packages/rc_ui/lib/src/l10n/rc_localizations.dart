@@ -2909,6 +2909,30 @@ abstract class RcLocalizations {
   /// **'Menüyü kapat'**
   String get menuClose;
 
+  /// Telefon menüsü, cihaz seçili değilken
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz seçince işlevleri burada görünür.'**
+  String get menuPickDevice;
+
+  /// Genel bakış'ta menüyü açan satır
+  ///
+  /// In tr, this message translates to:
+  /// **'Bütün işlevler'**
+  String get overviewAll;
+
+  /// Genel bakış'ta menüyü açan satır
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayollar, mesajlar, güvenlik ağı ve diğerleri'**
+  String get overviewAllHint;
+
+  /// Genel bakış'ta kapalı duran ayrıntılar
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem ve cihaz bilgisi'**
+  String get overviewDetails;
+
   /// Alt menüde Dijital denge'nin kısa adı
   ///
   /// In tr, this message translates to:

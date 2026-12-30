@@ -1594,6 +1594,19 @@ class RcLocalizationsTr extends RcLocalizations {
   String get menuClose => 'Menüyü kapat';
 
   @override
+  String get menuPickDevice => 'Cihaz seçince işlevleri burada görünür.';
+
+  @override
+  String get overviewAll => 'Bütün işlevler';
+
+  @override
+  String get overviewAllHint =>
+      'Kısayollar, mesajlar, güvenlik ağı ve diğerleri';
+
+  @override
+  String get overviewDetails => 'Sistem ve cihaz bilgisi';
+
+  @override
   String get navBalance => 'Denge';
 
   @override

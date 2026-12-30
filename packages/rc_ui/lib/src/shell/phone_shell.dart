@@ -19,6 +19,7 @@ import '../state/folder_sync.dart';
 import '../state/photo_backup.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
+import '../widgets/device_chips.dart';
 import '../widgets/page_frame.dart';
 import 'lazy_stack.dart';
 import 'pairing_host.dart';
@@ -118,6 +119,11 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
                             ? DevicePage(
                                 key: ValueKey(device),
                                 deviceId: device,
+                                header: DeviceChips(
+                                  selected: device,
+                                  onPick: nav.openDevice,
+                                  onAll: nav.closeDevice,
+                                ),
                                 overview: (_, caps) =>
                                     PhoneOverview(deviceId: device, caps: caps),
                               )

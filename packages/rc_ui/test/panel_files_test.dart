@@ -51,8 +51,7 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Dosyalar'));
-    await settle(t);
+    await openSection(t, DeviceSection.files);
     return s;
   }
 
@@ -549,8 +548,7 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Dosyalar'));
-    await settle(t);
+    await openSection(t, DeviceSection.files);
     await open(t, 'Masaüstü');
     await t.tap(find.byTooltip('Yükle'));
     await settle(t);

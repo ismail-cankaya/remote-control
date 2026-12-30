@@ -45,7 +45,7 @@ void main() {
     expect(find.text('2 monitör · Orta kalite'), findsOneWidget);
     expect(
       [for (final b in t.widgetList<RcBox>(find.byType(RcBox))) b.title],
-      ['Uygulamalar', 'Dosyalar', 'Ses ve medya', 'Güç'],
+      ['Uygulamalar', 'Ses ve medya', 'Güç'],
     );
     await t.tap(find.text('Ekranı aç'));
     await settle(t);
@@ -62,20 +62,14 @@ void main() {
     expect(find.byType(ScreenHero), findsNothing);
     expect(
       [for (final b in t.widgetList<RcBox>(find.byType(RcBox))) b.title],
-      ['Dosyalar', 'Telefon tuşları', 'Ses ve medya', 'Telefonumu bul'],
+      ['Ses ve medya', 'Telefon tuşları', 'Telefonumu bul'],
     );
   });
 
-  testWidgets('izin verilmemiş bölüm nedeniyle pasif', (t) async {
-    await open(
-      t,
-      FakeAgentSession(
-        info: androidInfo,
-        capabilities: androidCaps(allFiles: false),
-      ),
-    );
-    expect(box(t, 'Dosyalar').disabledReason, 'Telefonda izin verilmedi');
-    await t.tap(find.text('Dosyalar'));
+  testWidgets('kullanılamayan bölüm nedeniyle pasif', (t) async {
+    await open(t, FakeAgentSession(capabilities: caps(session: false)));
+    expect(box(t, 'Ses ve medya').disabledReason, 'Oturum açık değil');
+    await t.tap(find.text('Ses ve medya'));
     await settle(t);
     expect(find.byType(PhoneOverview), findsOneWidget);
   });

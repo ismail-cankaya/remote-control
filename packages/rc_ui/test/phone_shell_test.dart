@@ -80,8 +80,61 @@ void main() {
     await t.pumpAndSettle();
     expect(first.closed, isTrue);
     expect(gw.openCalls, 2);
+    // Menü açık kalır; işlevler yeni cihazındır.
+    expect(menu, findsOneWidget);
+    await t.tap(find.descendant(of: menu, matching: find.text('Güç')));
+    await t.pumpAndSettle();
     expect(menu, findsNothing);
-    expect(find.text('Salon PC'), findsWidgets);
+    final c = ProviderScope.containerOf(t.element(find.byType(PhoneShell)));
+    expect(c.read(navProvider).deviceId, 'b');
+    expect(c.read(navProvider).section, DeviceSection.power);
+  });
+
+  testWidgets('cihaz sayfasında başka cihaza geçilir, listeye dönülür', (
+    t,
+  ) async {
+    final c = await open(t);
+    Finder chip(String s) =>
+        find.descendant(of: find.byType(DeviceChips), matching: find.text(s));
+    await t.tap(chip('Salon PC'));
+    await settle(t);
+    expect(c.read(navProvider).deviceId, 'b');
+    await t.ensureVisible(chip('Tüm cihazlar'));
+    await t.tap(chip('Tüm cihazlar'));
+    await t.pumpAndSettle();
+    expect(find.byType(DevicesScreen), findsOneWidget);
+  });
+
+  testWidgets('Genel bakış\'taki "Bütün işlevler" menüyü açar', (t) async {
+    final c = await open(t);
+    await t.scrollUntilVisible(
+      find.text('Bütün işlevler'),
+      100,
+      scrollable: find
+          .descendant(
+            of: find.byType(PhoneOverview),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await t.tap(find.text('Bütün işlevler'));
+    await t.pumpAndSettle();
+    expect(c.read(navProvider).menuOpen, isTrue);
+  });
+
+  testWidgets('cihaz seçili değilken menü cihaz seçtirir', (t) async {
+    await open(t, device: false);
+    await openMenu(t);
+    expect(
+      find.text('Cihaz seçince işlevleri burada görünür.'),
+      findsOneWidget,
+    );
+    await t.tap(find.descendant(of: menu, matching: find.text('Salon PC')));
+    await t.pumpAndSettle();
+    expect(
+      find.descendant(of: menu, matching: find.text('Güç')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('menü tam ekran; düğmesi aynı yerde, yeniden basınca kapanır', (
@@ -249,7 +302,9 @@ void main() {
     expect(c.read(navProvider).section, DeviceSection.overview);
   });
 
-  testWidgets('menüde bölümler, diğer cihazlar, genel sayfalar', (t) async {
+  testWidgets('menüde cihazlar ve bölümler; alt menüdekiler tekrarlanmaz', (
+    t,
+  ) async {
     await open(
       t,
       session: FakeAgentSession(capabilities: caps(session: false)),
@@ -261,15 +316,17 @@ void main() {
       'Uygulamalar',
       'Dosyalar',
       'Güç',
-      'Diğer cihazlar',
       'Salon PC',
-      'Tüm cihazlar',
-      'Aktarımlar',
-      'Bu cihaz',
-      'Ayarlar',
     ]) {
       expect(m(s), findsOneWidget, reason: s);
     }
+    for (final s in ['Tüm cihazlar', 'Aktarımlar', 'Bu cihaz', 'Ayarlar']) {
+      expect(m(s), findsNothing, reason: s);
+    }
+    expect(
+      t.getTopLeft(m('Salon PC')).dy,
+      lessThan(t.getTopLeft(m('Genel bakış')).dy),
+    );
     // Pasif bölüm nedeniyle görünür ve açılmaz.
     expect(m('Oturum açık değil'), findsOneWidget);
     await t.tap(m('Ses ve medya'));

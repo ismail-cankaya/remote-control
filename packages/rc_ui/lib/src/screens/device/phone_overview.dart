@@ -6,12 +6,11 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
 import '../../state/apps_providers.dart';
-import '../../state/chat.dart';
 import '../../state/panel_providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
-import '../../widgets/unread_badge.dart';
+import '../../widgets/settings_group.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../panel/system_cards.dart';
@@ -22,7 +21,18 @@ import '../panel/now_playing_card.dart';
 import 'pc_audio_box.dart';
 import 'screen_hero.dart';
 
-/// Telefonda Genel bakış: büyük Ekran kutusu, iki ölçer, bölüm kutuları ve altta ayrıntılar.
+/// Genel bakış'taki dört kutunun sırası; cihazda olmayan atlanır. Gerisi menüdedir, Dosyalar ve
+/// Dijital denge'nin kendi sekmesi vardır.
+const _frequent = [
+  DeviceSection.input,
+  DeviceSection.apps,
+  DeviceSection.audio,
+  DeviceSection.power,
+  DeviceSection.keys,
+  DeviceSection.networkGuard,
+];
+
+/// Telefonda Genel bakış: büyük Ekran kutusu, iki ölçer, en sık dört işlev ve menüye giden satır.
 class PhoneOverview extends ConsumerWidget {
   const PhoneOverview({super.key, required this.deviceId, required this.caps});
   final String deviceId;
@@ -39,11 +49,13 @@ class PhoneOverview extends ConsumerWidget {
         .where((s) => s.def.id == DeviceSection.screen)
         .firstOrNull;
     final boxes = [
-      for (final s in sections)
-        if (s.def.id != DeviceSection.overview &&
-            s.def.id != DeviceSection.screen)
-          s,
-    ];
+      for (final id in _frequent)
+        for (final s in sections)
+          if (s.def.id == id) s,
+    ].take(4).toList();
+    final audioPage = sections.any(
+      (s) => s.def.id == DeviceSection.audio && s.enabled,
+    );
     final audio = caps?.of(Cap.audioVolume) == CapabilityState.available
         ? ref.watch(audioProvider(deviceId)).value
         : null;
@@ -59,17 +71,8 @@ class PhoneOverview extends ConsumerWidget {
             ? l10n.overviewApps
             : l10n.overviewWindows(windows.length),
       DeviceSection.input => l10n.overviewInput,
-      DeviceSection.shortcuts => l10n.overviewShortcuts,
-      DeviceSection.presentation => l10n.overviewPresentation,
-      DeviceSection.files => l10n.overviewFiles,
-      DeviceSection.messages => l10n.overviewMessages,
-      DeviceSection.call => l10n.overviewCall,
-      DeviceSection.balance => l10n.overviewBalance,
       DeviceSection.networkGuard => l10n.overviewNetworkGuard,
-      DeviceSection.photoBackup => l10n.overviewPhotoBackup,
-      DeviceSection.folderSync => l10n.overviewFolderSync,
       DeviceSection.keys => l10n.overviewKeys,
-      DeviceSection.gamepad => l10n.overviewGamepad,
       DeviceSection.power => l10n.overviewPower,
       DeviceSection.audio =>
         audio == null
@@ -103,9 +106,6 @@ class PhoneOverview extends ConsumerWidget {
                     icon: s.def.icon,
                     title: s.def.label(l10n),
                     subtitle: hint(s.def.id),
-                    trailing: s.def.id == DeviceSection.messages
-                        ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
-                        : null,
                     disabledReason: s.enabled
                         ? null
                         : capabilityReason(l10n, s.state),
@@ -116,6 +116,16 @@ class PhoneOverview extends ConsumerWidget {
             );
           },
         ),
+        SettingsGroup(
+          children: [
+            NavRow(
+              icon: Icons.menu,
+              title: l10n.overviewAll,
+              subtitle: l10n.overviewAllHint,
+              onTap: () => ref.read(navProvider.notifier).setMenu(true),
+            ),
+          ],
+        ),
         if (playing != null) ...[
           RcBox(
             padding: EdgeInsets.zero,
@@ -123,7 +133,8 @@ class PhoneOverview extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
         ],
-        if (hasPcAudio(ref, caps)) ...[
+        // Ses ve medya sayfasında da vardır.
+        if (!audioPage && hasPcAudio(ref, caps)) ...[
           PcAudioBox(deviceId: deviceId, caps: caps!),
           const SizedBox(height: 12),
         ],
@@ -133,8 +144,20 @@ class PhoneOverview extends ConsumerWidget {
         ],
         if (hasClipboard(caps)) ClipboardBox(deviceId: deviceId, caps: caps!),
         const SizedBox(height: 12),
-        SystemCards(deviceId: deviceId),
-        DeviceInfoCard(deviceId: deviceId),
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: ExpansionTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.overviewDetails),
+            shape: const Border(),
+            childrenPadding: const EdgeInsets.all(12),
+            children: [
+              SystemCards(deviceId: deviceId),
+              DeviceInfoCard(deviceId: deviceId),
+            ],
+          ),
+        ),
       ],
     );
   }

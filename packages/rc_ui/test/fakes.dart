@@ -2888,7 +2888,6 @@ class _DeviceHarnessState extends ConsumerState<DeviceHarness> {
   }
 }
 
-/// Açık bölümü değiştirir (menüden seçmek gibi).
 /// Eşleşmiş bilgisayarın Ayarlar → Cihazlar sayfasındaki kendi ayarları; bağlantı açık tutulur.
 class PcSettingsHarness extends StatelessWidget {
   const PcSettingsHarness(this.agent, {super.key});
@@ -2907,6 +2906,16 @@ class PcSettingsHarness extends StatelessWidget {
   );
 }
 
+/// Genel bakış'ta kapalı duran sistem ve cihaz bilgisi.
+Future<void> openDetails(WidgetTester t) async {
+  final row = find.text('Sistem ve cihaz bilgisi');
+  await t.ensureVisible(row);
+  await t.tap(row);
+  await settle(t);
+  await t.pump(const Duration(milliseconds: 300));
+}
+
+/// Açık bölümü değiştirir (menüden seçmek gibi).
 Future<void> openSection(WidgetTester t, DeviceSection s) async {
   ProviderScope.containerOf(t.element(find.byType(DevicePage)))
       .read(navProvider.notifier)

@@ -145,6 +145,7 @@ void main() {
         model: 'Google Pixel 8',
       ),
     );
+    await openDetails(t);
     expect(find.text('Google Pixel 8'), findsOneWidget);
     expect(find.text('%76 · 31,5 °C · İyi'), findsOneWidget);
   });

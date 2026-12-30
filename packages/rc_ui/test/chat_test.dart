@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
-import 'package:rc_ui/src/widgets/unread_badge.dart';
 
 import 'fake_admin.dart';
 import 'fakes.dart';
@@ -294,28 +293,31 @@ void main() {
     });
   });
 
-  testWidgets('okunmamış sayısı cihaz sayfasında; okununca düşer', (t) async {
+  testWidgets('okunmamış sayısı menü tuşunda; okununca düşer', (t) async {
     final s = session();
     tall(t);
     chats.add('client-1', 'bir', fromPc: true);
     chats.add('client-1', 'iki', fromPc: true);
     await t.pumpWidget(
       app(
-        DeviceHarness(a),
+        const PhoneShell(settings: SettingsPage(wide: false)),
         store: FakeStore([a]),
         gateway: FakeGateway(sessions: [s]),
         prefsStore: prefs,
       ),
     );
     await settle(t);
+    ProviderScope.containerOf(t.element(find.byType(PhoneShell)))
+        .read(navProvider.notifier)
+        .openDevice(a.deviceId);
+    await settle(t);
     final badge = find.descendant(
-      of: find.byType(UnreadBadge),
+      of: find.byType(PhoneBar),
       matching: find.text('2'),
     );
     expect(badge, findsOneWidget);
     await FakeMessages(chats, 'client-1').read(2);
     await settle(t);
     expect(badge, findsNothing);
-    expect(find.byType(Badge), findsNothing);
   });
 }

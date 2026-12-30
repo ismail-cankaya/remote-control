@@ -38,6 +38,7 @@ void main() {
     expect(find.byType(PhoneOverview), findsOneWidget);
     expect(store.agents.single.host, vpn.host);
     expect(store.agents.single.altAddresses, [lan]);
+    await openDetails(t);
     expect(find.text('100.64.0.7:47800'), findsOneWidget);
   });
 
@@ -49,6 +50,7 @@ void main() {
         47800,
       );
     await open(t, store, gw);
+    await openDetails(t);
     expect(find.text('Ev'), findsOneWidget);
     expect(find.text('192.168.1.20:47800'), findsNothing);
   });

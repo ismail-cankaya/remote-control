@@ -155,6 +155,7 @@ export 'src/theme/rc_palettes.dart';
 export 'src/version.dart';
 export 'src/voice/speech_input.dart';
 export 'src/widgets/admin_mode.dart';
+export 'src/widgets/device_chips.dart';
 export 'src/widgets/device_icon.dart';
 export 'src/widgets/duration_text.dart';
 export 'src/widgets/page_frame.dart';

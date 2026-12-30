@@ -214,14 +214,19 @@ class NavNotifier extends Notifier<NavState> {
     }
   }
 
-  void openDevice(String id, {DeviceSection section = DeviceSection.overview}) {
+  /// [keepMenu]: cihaz menüden seçildi, menü açık kalır.
+  void openDevice(
+    String id, {
+    DeviceSection section = DeviceSection.overview,
+    bool keepMenu = false,
+  }) {
     _go(
       state.copyWith(
         page: RcPage.devices,
         deviceId: () => id,
         section: section,
         appsView: AppsView.apps,
-        menuOpen: false,
+        menuOpen: keepMenu && state.menuOpen,
       ),
     );
     if (ref.read(appPrefsProvider).lastDeviceId != id) {

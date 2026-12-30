@@ -5,6 +5,7 @@ import '../l10n/rc_localizations.dart';
 import '../nav/nav_state.dart';
 import '../screens/section_pick.dart';
 import '../state/active_transfers.dart';
+import '../state/chat.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
 
@@ -60,6 +61,9 @@ class PhoneBar extends ConsumerWidget {
                   child: _MenuButton(
                     open: open,
                     name: name,
+                    unread: device == null
+                        ? 0
+                        : ref.watch(unreadProvider(device)),
                     onTap: () => ref.read(navProvider.notifier).setMenu(!open),
                   ),
                 ),
@@ -133,10 +137,14 @@ class _MenuButton extends StatelessWidget {
   const _MenuButton({
     required this.open,
     required this.name,
+    required this.unread,
     required this.onTap,
   });
   final bool open;
   final String? name;
+
+  /// Mesajlar menüdedir; okunmamış sayısı tuşta görünür.
+  final int unread;
   final VoidCallback onTap;
 
   @override
@@ -147,7 +155,11 @@ class _MenuButton extends StatelessWidget {
       key: const Key('menuButton'),
       button: true,
       expanded: open,
-      label: [open ? l10n.menuClose : l10n.menuTitle, ?name].join(', '),
+      label: [
+        open ? l10n.menuClose : l10n.menuTitle,
+        ?name,
+        if (unread > 0) l10n.messagesUnread(unread),
+      ].join(', '),
       onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
@@ -157,17 +169,21 @@ class _MenuButton extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Container(
-                width: 60,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: c.accent,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(
-                  open ? Icons.close : Icons.menu,
-                  size: 27,
-                  color: c.onAccent,
+              Badge(
+                isLabelVisible: unread > 0 && !open,
+                label: Text(unread > 99 ? '99+' : '$unread'),
+                child: Container(
+                  width: 60,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: c.accent,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    open ? Icons.close : Icons.menu,
+                    size: 27,
+                    color: c.onAccent,
+                  ),
                 ),
               ),
               const SizedBox(height: 4),

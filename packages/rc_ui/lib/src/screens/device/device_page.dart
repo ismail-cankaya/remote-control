@@ -52,9 +52,13 @@ class DevicePage extends ConsumerStatefulWidget {
     required this.deviceId,
     required this.overview,
     this.processes,
+    this.header,
   });
   final String deviceId;
   final Widget Function(BuildContext, Capabilities?) overview;
+
+  /// Genel bakış'ın üstünde durur, bağlantı yokken de (telefonda cihaz seçimi).
+  final Widget? header;
 
   /// Verilirse İşlemler bunun çizdiğidir (PC'de tablo).
   final Widget Function(BuildContext, Capabilities)? processes;
@@ -107,6 +111,17 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     // Bağlantı yokken de Aktarımlar'a geçilebilir.
     Widget framed(Widget child) => section == DeviceSection.files
         ? FilesSwitch(transfers: false, child: child)
+        : overview && widget.header != null
+        ? LayoutBuilder(
+            // Yatay telefonda yer yoktur; cihaz menüden seçilir.
+            builder: (_, box) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (box.maxHeight >= 260) widget.header!,
+                Expanded(child: child),
+              ],
+            ),
+          )
         : child;
     final presence = ref.watch(presenceProvider(_id));
     final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));

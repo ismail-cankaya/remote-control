@@ -37,6 +37,7 @@ void main() {
 
   testWidgets('shows device info and address', (t) async {
     await open(t);
+    await openDetails(t);
     expect(find.text('Çalışma Masası PC'), findsWidgets);
     expect(find.text('Windows 11 Pro (26200)'), findsWidgets);
     expect(find.text('0.1.0'), findsOneWidget);
@@ -238,6 +239,7 @@ void main() {
         ),
       ),
     );
+    await openDetails(t);
     expect(find.text('%12 · AMD Ryzen 7 · 16 çekirdek'), findsOneWidget);
     expect(find.text('12,0 GB / 32,0 GB'), findsOneWidget);
     expect(find.text('C: Sistem'), findsOneWidget);
@@ -255,6 +257,7 @@ void main() {
         sys: sampleSys(cpu: const CpuInfo('', 9, null)),
       ),
     );
+    await openDetails(t);
     expect(find.text('— · 9 çekirdek'), findsOneWidget);
     // Yalnız bellek ölçeri çizilir.
     expect(

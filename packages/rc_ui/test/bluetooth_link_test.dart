@@ -419,9 +419,8 @@ void main() {
     );
     await settle(t);
     expect(find.textContaining('Bluetooth ile bağlı'), findsOne);
-    expect(find.text('Wi-Fi gerekir'), findsAtLeast(2));
-    await t.tap(find.text('Oyun kolu'));
-    await settle(t);
+    expect(find.text('Wi-Fi gerekir'), findsOne);
+    await openSection(t, DeviceSection.gamepad);
     expect(find.text('Bluetooth ile kullan'), findsOne);
     await end(t);
   });
