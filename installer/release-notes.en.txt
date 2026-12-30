@@ -1,3 +1,4 @@
+The app has a new icon: a computer screen with a mouse pointer and a phone in front. The app name, your paired devices and settings stay the same.
 Pages, tabs, the menu and dialogs now open with a short, smooth transition. When you go back to the home page the buttons no longer move, and the device strip starts at the selected device.
 Digital balance is simpler: tap a person for time left, Give 15 min, Lock now and four settings; devices are at the top. When you lend your own account, tap Handed it over and your sibling's time and rules apply.
 When a time limit asks for approval, it now says whose limit it is and fills in the administrator account name.

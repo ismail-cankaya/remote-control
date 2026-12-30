@@ -1,3 +1,4 @@
+Uygulamanın simgesi değişti: bilgisayar ekranı, içinde fare imleci ve önünde telefon. Uygulamanın adı, eşleşmeleriniz ve ayarlarınız aynı.
 Sayfalar, sekmeler, menü ve pencereler artık kısa ve yumuşak bir geçişle açılıyor. Ana sayfaya dönünce düğmeler yerinden oynamıyor, cihaz şeridi seçili cihazda başlıyor.
 Dijital denge sadeleşti: kişiye dokununca kalan süre, 15 dk ver, Şimdi kilitle ve dört ayar geliyor; cihazlar üstte. Kendi hesabınızı kardeşinize verirken Kardeşime verdim'e dokunun, onun süresi ve kuralları geçer.
 Süre sınırı yüzünden onay istenince kimin sınırı olduğu yazıyor ve yönetici hesabının adı dolu geliyor.

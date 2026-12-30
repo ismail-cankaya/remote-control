@@ -28,6 +28,7 @@
 | 6.6.2 | Süre sınırı uyarısı kimin sınırı olduğunu söylüyor | `feature/6.6.2-limit-notice` | 130 | — | 👀 |
 | 6.6.3 | Sade Dijital denge ve "Kardeşime verdim" | `feature/6.6.3-simple-balance` | 131 | — | 👀 |
 | 6.6.4 | Geçişler | `feature/6.6.4-page-transitions` | 132 | — | 👀 |
+| 6.6.5 | Yeni simge | `feature/6.6.5-app-icon` | 133 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -284,6 +285,13 @@ Dijital denge ekranları 1.2.0 ile. Motor değişmedi; bilgisayardaki 1.1.0 moto
 - [x] **3.** Menü soldan gelir, arkası kararır (0,25 sn). Pencere telefonda alttan, bilgisayarda ortadan açılır (0,2 sn)
 - [x] **4.** Sistemde animasyon kapalıysa uygulamada da kapalıdır. Sayfaların yeri ve içeriği değişmedi
 - [ ] Gerçek telefonda ve bilgisayarda: geçişlerin akıcılığı, sekmeler arasında hızlı gidip gelme, ekran görüntüsü açıkken geri dönme
+
+## 6.6.5 — Yeni simge
+
+- [x] **1.** Lacivert zeminde bilgisayar ekranı, içinde fare imleci, önünde telefon. Telefonda (yuvarlak ve tek renkli simge dahil), görev çubuğunda, masaüstünde, saatin yanında ve kurulum programında aynı çizim
+- [x] **2.** 16, 20 ve 24 pikselde imleç daha büyük, çizgiler piksele oturur
+- [x] **3.** Uygulama adı, paket kimliği, eşleşmeler ve ayarlar değişmedi
+- [ ] Gerçek telefonda ve bilgisayarda: ana ekran, görev çubuğu, masaüstü kısayolu ve saatin yanındaki simge
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 
