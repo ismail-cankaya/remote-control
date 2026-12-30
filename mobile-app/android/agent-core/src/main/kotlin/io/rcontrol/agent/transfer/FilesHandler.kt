@@ -8,6 +8,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.receiveChannel
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -23,11 +24,15 @@ import io.rcontrol.agent.protocol.ErrorCodes
 import io.rcontrol.agent.server.HttpRoutes
 import io.rcontrol.agent.server.RpcException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.job
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -53,6 +58,15 @@ interface ActivityTracker {
     fun begin(): AutoCloseable
 }
 
+/** Fotoğrafın küçük hali (JPEG) ve asıl boyu; döndürme uygulanmıştır. */
+class Preview(val jpeg: ByteArray, val width: Int, val height: Int)
+
+/** Fotoğrafı uzun kenarı en çok `max` olacak biçimde küçültür (ADR-0104). */
+fun interface PreviewMaker {
+    /** Açılamıyorsa ya da saydamsa null. */
+    fun make(file: Path, max: Int): Preview?
+}
+
 /**
  * `/files` uç noktaları (protocol/README.md §9, ADR-0022) — Go `transfer.Handler` ile aynı
  * davranış: Range/If-Range/ETag indirme, `.rcpart` ile devam ettirilebilir yükleme, kumanda
@@ -70,6 +84,7 @@ class FilesHandler(
     /** Aynı kumandanın aynı hedefe yeni HEAD/PUT'unun süren eski yüklemeyi bekleme süresi
      *  (Duraklat → hemen Devam et'te eski PUT henüz kapanmamış olabilir). Başka kumanda beklemez. */
     private val sameClientWait: Duration = Duration.ofSeconds(3),
+    private val previews: PreviewMaker? = null,
 ) : HttpRoutes {
     private class ActiveUpload(val owner: String) {
         val done = CompletableDeferred<Unit>()
@@ -79,15 +94,18 @@ class FilesHandler(
     private val busy = HashMap<String, ActiveUpload>()
     private val running = HashMap<String, MutableSet<Job>>()
     private val lock = Any()
+    private val previewing = Mutex()
 
     override fun install(route: Route) {
         route.get("/files/download") { authorized(call)?.let { download(call, it) } }
+        if (previews != null) route.get("/files/preview") { authorized(call)?.let { preview(call, it, previews) } }
         route.head("/files/upload") { authorized(call)?.let { uploadOffset(call, it) } }
         route.put("/files/upload") { authorized(call)?.let { upload(call, it) } }
         route.route("/files/{...}") {
             handle {
                 if (authorized(call) == null) return@handle
-                val known = call.request.local.uri.substringBefore('?') in setOf("/files/download", "/files/upload")
+                val known = call.request.local.uri.substringBefore('?') in setOf("/files/download", "/files/upload") ||
+                    previews != null && call.request.local.uri.substringBefore('?') == "/files/preview"
                 if (known) {
                     error(call, 405, ErrorCodes.INVALID_PARAMS, "Desteklenmeyen yöntem")
                 } else {
@@ -229,6 +247,25 @@ class FilesHandler(
                 }
             }
         })
+    }
+
+    private suspend fun preview(call: ApplicationCall, client: String, maker: PreviewMaker) = transfer(call, client) {
+        val q = call.request.queryParameters
+        val p = try {
+            fs.resolve(q["path"].orEmpty())
+        } catch (e: RpcException) {
+            return@transfer fsError(call, e)
+        }
+        if (!Files.exists(p)) return@transfer error(call, 404, ErrorCodes.NOT_FOUND, "Bulunamadı")
+        if (Files.isDirectory(p)) return@transfer error(call, 400, ErrorCodes.INVALID_PARAMS, "Klasörün küçük hali yok")
+        val size = q["size"]?.let { it.toIntOrNull() ?: 0 } ?: PREVIEW_DEFAULT
+        if (size !in 64..PREVIEW_MAX) return@transfer error(call, 400, ErrorCodes.INVALID_PARAMS, "Geçersiz boyut")
+        // Büyük fotoğraf çok bellek ister: aynı anda bir tane.
+        val made = previewing.withLock { withContext(Dispatchers.IO) { maker.make(p, size) } }
+            ?: return@transfer error(call, 415, ErrorCodes.UNAVAILABLE, "Küçük hali çıkarılamadı")
+        call.response.header("Image-Width", made.width.toString())
+        call.response.header("Image-Height", made.height.toString())
+        call.respondBytes(made.jpeg, ContentType.Image.JPEG)
     }
 
     private fun partOf(target: Path): Path = target.resolveSibling(".${target.fileName}$PART_SUFFIX")
@@ -426,6 +463,8 @@ class FilesHandler(
     private companion object {
         const val PART_SUFFIX = ".rcpart"
         const val CHUNK = 64 * 1024
+        const val PREVIEW_DEFAULT = 1280
+        const val PREVIEW_MAX = 2048
         val WINDOWS = File.separatorChar == '\\'
         val CONTENT_RANGE = Regex("""^bytes (\d+)-(\d+)/(\d+)$""")
         val HTTP_DATE: DateTimeFormatter = DateTimeFormatter.RFC_1123_DATE_TIME

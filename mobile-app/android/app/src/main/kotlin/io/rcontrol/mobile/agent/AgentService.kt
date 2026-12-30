@@ -133,6 +133,7 @@ class AgentService : Service() {
                     calls = PhoneCalls.hub(applicationContext),
                     camera = AndroidCameraPort(applicationContext),
                     guardEngine = BinderGuardEngine(applicationContext),
+                    previews = PhotoPreviews,
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)

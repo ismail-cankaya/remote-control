@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'connection.dart';
 import 'errors.dart';
@@ -73,6 +74,14 @@ class Transfer {
     _progress.close();
     if (!_done.isCompleted) _done.completeError(e, st);
   }
+}
+
+/// Fotoğrafın küçük hali ve asıl boyu ([TransferClient.preview]).
+class RemotePreview {
+  const RemotePreview(this.jpeg, this.width, this.height);
+  final Uint8List jpeg;
+  final int width;
+  final int height;
 }
 
 /// Uzak dosyanın bir aralığı ([TransferClient.range]).
@@ -242,6 +251,29 @@ class TransferClient {
         unawaited((sub ?? res.listen(null)).cancel());
         unawaited(out.close());
       });
+    } catch (e, st) {
+      Error.throwWithStackTrace(_map(e), st);
+    }
+  }
+
+  /// Fotoğrafın küçük hali (ADR-0104). Ajan veremiyorsa (eski sürüm, saydam ya da bozuk resim)
+  /// null.
+  Future<RemotePreview?> preview(String remotePath) async {
+    try {
+      final req = await _open('GET', 'preview', {'path': remotePath});
+      final res = await req.close().timeout(idleTimeout);
+      final width = int.tryParse(res.headers.value('image-width') ?? '') ?? 0;
+      final height = int.tryParse(res.headers.value('image-height') ?? '') ?? 0;
+      if (res.statusCode != HttpStatus.ok || width <= 0 || height <= 0) {
+        await res.drain<void>();
+        return null;
+      }
+      final out = BytesBuilder(copy: false);
+      await for (final c in res.timeout(idleTimeout)) {
+        out.add(c);
+        if (out.length > 8 << 20) return null;
+      }
+      return RemotePreview(out.takeBytes(), width, height);
     } catch (e, st) {
       Error.throwWithStackTrace(_map(e), st);
     }

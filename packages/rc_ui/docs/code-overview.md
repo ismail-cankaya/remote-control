@@ -323,3 +323,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-30 | 7.0.0 | Dijital denge ekranları 1.3.0: Denetlediklerim. Köprüde `balance.adopt` (`windows-agent/internal/server/balance.go`), kurulan motor 1.3.0. Denetim kaydında ve telefon düğmesinde kişiye özel sözler genelleşti |
 | 2026-12-30 | 7.1.0 | Dijital denge ekranları 1.4.0: kişi seçerek verme. `DesktopTray.setStatus` kişileri de alır, `giveRequests` |
 | 2026-12-30 | 7.2.0 | `FileViewer` videoyu inerken oynatır, `MediaControls.parts` inen yerleri gösterir. `TransferGateway.range`, `ViewCache.sparse` |
+| 2026-12-31 | 7.2.1 | `FileViewer` büyük fotoğrafın önce küçük halini gösterir |

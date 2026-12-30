@@ -125,6 +125,35 @@ void main() {
     expect(downloads, 1);
   });
 
+  testWidgets('büyük fotoğrafın önce küçük hali, inince aslı görünür', (
+    t,
+  ) async {
+    final big = [..._png, ...List.filled(300 << 10, 0)];
+    gw.onPreview = () async => RemotePreview(_png, 4000, 3000);
+    await show(t, 'a.png', big.length);
+    expect(gw.previewed, [r'C:\a.png']);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.textContaining('Dosya açılıyor'), findsNothing);
+    final viewer = t.state(find.byType(InteractiveViewer));
+    final small = t.getRect(find.byType(Image));
+    await finish(t, big);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(t.getRect(find.byType(Image).last), small);
+    expect(t.state(find.byType(InteractiveViewer)), viewer);
+  });
+
+  testWidgets('küçük hali verilmiyorsa eskisi gibi beklenir', (t) async {
+    await show(t, 'a.png', 300 << 10);
+    expect(gw.previewed, hasLength(1));
+    expect(find.textContaining('Dosya açılıyor'), findsOneWidget);
+    // Küçük dosya için istenmez.
+    await t.tap(find.text('İptal').first);
+    await t.pump(const Duration(seconds: 1));
+    await show(t, 'b.png', 100);
+    expect(gw.previewed, hasLength(1));
+    await finish(t, _png);
+  });
+
   testWidgets('gösterilemeyen fotoğraf varsayılan uygulamaya gider', (t) async {
     await show(t, 'bozuk.jpg', 3);
     await finish(t, [1, 2, 3]);

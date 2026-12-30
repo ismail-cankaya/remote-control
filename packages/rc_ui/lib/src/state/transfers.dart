@@ -47,6 +47,9 @@ abstract class TransferGateway {
     int end, {
     String? etag,
   });
+
+  /// Fotoğrafın küçük hali; ajan veremiyorsa null (ADR-0104).
+  Future<RemotePreview?> preview(PairedAgent a, String remotePath);
 }
 
 /// İndirmelerin yarım dosyası ve son yeri (uygulamalar sağlar: Android
@@ -183,6 +186,10 @@ class RcTransferGateway implements TransferGateway {
     int end, {
     String? etag,
   }) => _client(a).range(remotePath, start, end, etag: etag);
+
+  @override
+  Future<RemotePreview?> preview(PairedAgent a, String remotePath) =>
+      _client(a).preview(remotePath);
 
   void close() {
     for (final c in _clients.values) {

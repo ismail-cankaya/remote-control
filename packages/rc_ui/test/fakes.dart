@@ -2747,6 +2747,15 @@ class FakeTransferGateway implements TransferGateway {
     return h;
   }
 
+  /// Fotoğrafın küçük hali; istenen yollar [previewed]'de.
+  Future<RemotePreview?> Function()? onPreview;
+  final previewed = <String>[];
+  @override
+  Future<RemotePreview?> preview(PairedAgent a, String remotePath) async {
+    previewed.add(remotePath);
+    return onPreview?.call();
+  }
+
   /// null: aralıklı okuma her zaman reddedilir.
   Future<RemoteRange> Function(int start, int end)? onRange;
   @override

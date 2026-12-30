@@ -1164,6 +1164,20 @@ void agentTests(AgentKind kind) {
     expect(await live.close(), isTrue);
     expect(sha256.convert(live.file.readAsBytesSync()), digest);
 
+    // Resim olmayan dosyanın küçük hali yok (ADR-0104).
+    expect(await tc.preview(src), isNull);
+    if (kind == AgentKind.go) {
+      final dot = File(fs.join(fsRoot, 'nokta.png'))
+        ..writeAsBytesSync(
+          base64Decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGP4z8DAwPAfAAcAAf9+CLHQAAAAAElFTkSuQmCC',
+          ),
+        );
+      final p = (await tc.preview(dot.path))!;
+      expect((p.width, p.height), (2, 1));
+      expect(p.jpeg.take(2), [0xff, 0xd8]);
+    }
+
     // Yükleme: ~3 MiB'de iptal, ajandaki yarım parçadan devam.
     final dst = fs.join(fsRoot, 'yuklenen.bin');
     final local = File('${dir.path}\\yerel.bin')..writeAsBytesSync(content);

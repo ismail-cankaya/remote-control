@@ -7,6 +7,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.0.0 | Denetlediklerim | `feature/7.0.0-supervised-people` | 136 | 0101 | 👀 |
 | 7.1.0 | Bu bilgisayarı kime veriyorsunuz? | `feature/7.1.0-give-to-person` | 137 | 0102 | 👀 |
 | 7.2.0 | Video inerken oynar | `feature/7.2.0-video-streaming` | 138 | 0103 | 👀 |
+| 7.2.1 | Fotoğrafın önce küçük hali | `feature/7.2.1-photo-preview` | 139 | 0104 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -43,3 +44,12 @@ Dijital denge motoru değişmedi (1.3.0).
 - [ ] Gerçek cihazda: telefonda ve bilgisayarda uzun bir video, atlama, kapatıp yeniden açma, Bluetooth köprüsü
 
 Yalnız izleyen cihazın güncellenmesi yeter.
+
+## 7.2.1 — Fotoğrafın önce küçük hali
+
+- [x] **1.** 256 KB'tan büyük fotoğrafın küçük hali hemen görünür, altta inme çubuğu durur. Aslı inince aynı yerde değişir, yakınlaştırma bozulmaz
+- [x] **2.** Yan çekilmiş fotoğraf doğru yönde gelir
+- [x] **3.** Karşıdaki cihaz eski sürümse ya da resim saydamsa eskisi gibi inmesi beklenir
+- [ ] Gerçek cihazda: telefondaki ve bilgisayardaki büyük fotoğraf, Bluetooth köprüsüyle de
+
+İki cihaz da güncellenmeli.

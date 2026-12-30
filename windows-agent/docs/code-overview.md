@@ -437,3 +437,4 @@
 | 2026-12-28 | 6.5.1 | `balance.limit` motor kurulu değilken de `available`, uzaktan `balance.get` motorun durumunu döner. Kurulum ekranındaki eklenti tikleri `install-digital-balance` ve `install-network-guard`'ı çalıştırır (ADR-0100, `installer_test.go`) |
 | 2026-12-28 | 6.5.3 | `driversetup/balance.go`: kurulan Dijital denge motoru 1.1.0 (bir güne kadar her dakika ek süre) |
 | 2026-12-30 | 6.6.2 | `agent/balance.go` `noticeOf` ve `authz.Notice`: `elevation.status` yönetici hesabı isterken kimin sınırı olduğunu ve onaylayabilecek yöneticilerin adlarını döner |
+| 2026-12-31 | 7.2.1 | `GET /files/preview` (`transfer/preview.go`) |

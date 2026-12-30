@@ -40,7 +40,8 @@ class _Player extends VideoPlayerPlatform {
     return opened.length;
   }
 
-  void fail() => events.addError(PlatformException(code: 'VideoError', message: 'x'));
+  void fail() =>
+      events.addError(PlatformException(code: 'VideoError', message: 'x'));
 
   @override
   Stream<VideoEvent> videoEventsFor(int playerId) => events.stream;

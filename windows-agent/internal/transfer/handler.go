@@ -49,6 +49,8 @@ type Handler struct {
 	active map[string]int           // kumanda → süren aktarım
 	busy   map[string]*activeUpload // küçük harfli hedef → süren yükleme
 	index  *partIndex
+
+	previewing chan struct{} // süren küçültme
 }
 
 // New bir işleyici oluşturur. auth, eşleştirme token'ını kumanda kimliğine
@@ -73,7 +75,8 @@ func New(fs *fsops.FS, auth func(string) (string, bool), o Options) *Handler {
 	return &Handler{
 		fs: fs, auth: auth, opts: o, log: log,
 		active: map[string]int{}, busy: map[string]*activeUpload{},
-		index: loadIndex(o.IndexPath, log),
+		index:      loadIndex(o.IndexPath, log),
+		previewing: make(chan struct{}, 1),
 	}
 }
 
@@ -103,6 +106,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		defer h.release(client)
 		h.download(rec, r)
+	case r.URL.Path == "/files/preview" && r.Method == http.MethodGet:
+		if !h.acquire(client) {
+			writeErr(rec, http.StatusTooManyRequests, protocol.CodeUnavailable, "Aynı anda en fazla 4 aktarım")
+			return
+		}
+		defer h.release(client)
+		h.preview(rec, r)
 	case r.URL.Path == "/files/upload" && r.Method == http.MethodHead:
 		h.uploadOffset(rec, r, client)
 	case r.URL.Path == "/files/upload" && r.Method == http.MethodPut:
@@ -118,7 +128,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.syncDelete(rec, r)
 	case r.URL.Path == "/files/sync/hash" && r.Method == http.MethodGet:
 		h.syncHash(rec, r)
-	case r.URL.Path == "/files/download" || strings.HasPrefix(r.URL.Path, "/files/sync") || r.URL.Path == "/files/upload":
+	case r.URL.Path == "/files/download" || r.URL.Path == "/files/preview" || strings.HasPrefix(r.URL.Path, "/files/sync") || r.URL.Path == "/files/upload":
 		writeErr(rec, http.StatusMethodNotAllowed, protocol.CodeInvalidParams, "Desteklenmeyen yöntem")
 	default:
 		writeErr(rec, http.StatusNotFound, protocol.CodeNotFound, "Bilinmeyen uç nokta")

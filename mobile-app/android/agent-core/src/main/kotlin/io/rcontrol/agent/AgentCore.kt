@@ -39,6 +39,7 @@ import io.rcontrol.agent.server.HttpRoutes
 import io.rcontrol.agent.server.ServerConfig
 import io.rcontrol.agent.transfer.ActivityTracker
 import io.rcontrol.agent.transfer.FilesHandler
+import io.rcontrol.agent.transfer.PreviewMaker
 import io.rcontrol.agent.transfer.UploadIndex
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -89,6 +90,8 @@ class AgentCore(
     private val calls: CallHub? = null,
     camera: CameraPort? = null,
     guardEngine: GuardEngine? = null,
+    /** Fotoğrafların küçük hali; null ise `/files/preview` yoktur (ADR-0104). */
+    previews: PreviewMaker? = null,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -161,7 +164,7 @@ class AgentCore(
         camera = this.camera,
         guard = guardPresent,
     )
-    private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity)
+    private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity, previews = previews)
     private val server = AgentServer(
         ServerConfig(host, port, bluetooth = bluetooth),
         key,

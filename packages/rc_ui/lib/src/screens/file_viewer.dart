@@ -52,6 +52,12 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   String? _error;
   var _canRetry = true;
 
+  /// Asıl fotoğraf inene dek gösterilen küçük hali.
+  RemotePreview? _small;
+
+  /// Bundan küçük fotoğraf zaten hemen iner.
+  static const _smallFrom = 256 << 10;
+
   /// İnerken oynatılan video.
   StreamFile? _stream;
   StreamSubscription<void>? _streamSub;
@@ -97,6 +103,9 @@ class _FileViewerState extends ConsumerState<FileViewer> {
       if (!mounted) return;
       if (!await cache.hit(f, e.size)) {
         if (_kind == OpenKind.video && await _startStream(cache, f)) return;
+        if (_kind == OpenKind.image && e.size > _smallFrom) {
+          unawaited(_loadSmall());
+        }
         if (!mounted || !await _download(cache, f)) return;
       }
       if (!mounted) return;
@@ -107,6 +116,18 @@ class _FileViewerState extends ConsumerState<FileViewer> {
       }
     } on Exception catch (err) {
       _fail(describeActionError(_l10n, err));
+    }
+  }
+
+  Future<void> _loadSmall() async {
+    if (_small != null) return;
+    try {
+      final p = await ref
+          .read(transferGatewayProvider)
+          .preview(widget.agent, widget.path);
+      if (mounted && p != null && _ready == null) setState(() => _small = p);
+    } on RcClientException {
+      // asıl fotoğrafın inmesi hatayı gösterir
     }
   }
 
@@ -251,6 +272,7 @@ class _FileViewerState extends ConsumerState<FileViewer> {
     if (!mounted || f == null) return;
     setState(() {
       _ready = null;
+      _small = null;
       _full = false;
     });
     unawaited(_openExternal(f));
@@ -326,10 +348,17 @@ class _FileViewerState extends ConsumerState<FileViewer> {
                   onFull: (v) => setState(() => _full = v),
                   shell: ref.watch(desktopShellProvider),
                 )
+              : f != null && _kind == OpenKind.image || _small != null
+              ? _ImageView(
+                  f,
+                  _cannotShow,
+                  small: _small,
+                  progress: _got == 0 || widget.entry.size == 0
+                      ? null
+                      : (_got / widget.entry.size).clamp(0, 1),
+                )
               : f == null
               ? _progress(l10n, s?.bytes ?? _got)
-              : _kind == OpenKind.image
-              ? _ImageView(f, _cannotShow)
               : _MediaView(
                   f,
                   (_) => _cannotShow(),
@@ -395,24 +424,64 @@ class _Message extends StatelessWidget {
   );
 }
 
+/// Fotoğraf; asıl dosya inene dek [small] görünür. Yakınlaştırma geçişte bozulmaz.
 class _ImageView extends StatelessWidget {
-  const _ImageView(this.file, this.onFailed);
-  final File file;
+  const _ImageView(this.file, this.onFailed, {this.small, this.progress});
+
+  /// null: hâlâ iniyor.
+  final File? file;
   final VoidCallback onFailed;
+  final RemotePreview? small;
+  final double? progress;
 
   @override
-  Widget build(BuildContext context) => InteractiveViewer(
-    maxScale: 8,
-    child: Center(
-      child: Image.file(
-        file,
-        errorBuilder: (_, _, _) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => onFailed());
-          return const SizedBox.shrink();
-        },
-      ),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final p = small;
+    // Küçük hali de asıl fotoğrafın yerini kaplar.
+    final width = p?.width.toDouble(), height = p?.height.toDouble();
+    final f = file;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        InteractiveViewer(
+          maxScale: 8,
+          child: Center(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (p != null)
+                  Image.memory(
+                    p.jpeg,
+                    width: width,
+                    height: height,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                if (f != null)
+                  Image.file(
+                    f,
+                    width: width,
+                    height: height,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) {
+                      WidgetsBinding.instance.addPostFrameCallback(
+                        (_) => onFailed(),
+                      );
+                      return const SizedBox.shrink();
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (f == null)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: LinearProgressIndicator(value: progress),
+          ),
+      ],
+    );
+  }
 }
 
 /// Önbellekteki ya da inmekte olan videoyu oynatır.

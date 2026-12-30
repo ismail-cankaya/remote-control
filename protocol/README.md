@@ -937,6 +937,10 @@ Yayın süresince servis, kullanıcı oturumunda **SYSTEM belirteciyle** ayrı b
 - `ETag`: boyut ve değişiklik zamanından türetilir. Devam eden kumanda `If-Range: <ETag>` gönderir; dosya değişmişse ajan `200` ile **baştan** verir ve kumanda yarım dosyayı atar.
 - `Content-Disposition: attachment; filename*=UTF-8''<ad>`. Klasör → `400` (`invalid_params`).
 
+### Fotoğrafın küçük hali (7.2.1, [ADR-0104](../docs/adr/0104-photo-preview.md))
+
+`GET /files/preview?path=<yol>[&size=<64–2048>]` → `200`, `image/jpeg`; uzun kenar en çok `size` (yoksa 1280), büyütülmez, EXIF yönü uygulanmıştır. `Image-Width` ve `Image-Height` fotoğrafın asıl boyudur (yön uygulanmış). Resim değilse, saydamsa ya da çok büyükse `415`. Eşzamanlılık sınırına sayılır. Eski ajan `404` döner; kumanda her hatada asıl dosyanın inmesini bekler.
+
 ### Yükleme (devam ettirilebilir)
 
 `HEAD /files/upload?path=<hedef>[&overwrite=0|1]` → `200`, `Upload-Offset: <alınan bayt>` (yarım yükleme yoksa `0`). `overwrite` verilirse PUT'un çakışma denetimi önceden yapılır: hedef var ve `overwrite=0` (veya hedef klasör) ya da aynı hedefe başka yükleme sürüyor → `409`. Kumanda bunu göndermelidir: ajan PUT hatalarını gövdeyi okumadan verip bağlantıyı kapatabilir; büyük gövde yazan istemci yanıtı göremez.

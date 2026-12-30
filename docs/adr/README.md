@@ -107,5 +107,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0101](0101-supervised-people.md) | Denetlediklerim: kişiler, yaşa göre süre, bağlı hesap | Kabul | Kullanıcı |
 | [0102](0102-give-to-person.md) | Bilgisayarı kişi seçerek verme | Kabul | Kullanıcı |
 | [0103](0103-play-while-downloading.md) | Video inerken oynar | Kabul | Kullanıcı |
+| [0104](0104-photo-preview.md) | Fotoğrafın önce küçük hali | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

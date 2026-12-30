@@ -69,7 +69,9 @@ class FilesHandlerTest {
         store.add(PairedClient("c-1", "PC", "windows", t, t), "tok")
         store.add(PairedClient("c-2", "PC2", "windows", t, t), "tok2")
         val fs = FsOps(listOf(root.resolve("yasak")), { emptyList() }, onChanged = { synchronized(changed) { changed += it } })
-        handler = FilesHandler(fs, store, UploadIndex(tmp.resolve("uploads.json")) { now }, activity, now = { now })
+        handler = FilesHandler(fs, store, UploadIndex(tmp.resolve("uploads.json")) { now }, activity, now = { now }, previews = { f, max ->
+            if (f.toString().endsWith(".jpg")) Preview("$max".toByteArray(), 4000, 3000) else null
+        })
         val key = FileKeyMaterial.loadOrCreate(tmp, "x")
         val identity = Identity("dev-1", "Telefonum", appVersion = "0.4.0")
         server = AgentServer(ServerConfig("127.0.0.1", 0), key, HelloHandler({ identity }, { null }), Router { _, _ -> JsonPrimitive(1) }, handler)
@@ -141,6 +143,27 @@ class FilesHandlerTest {
         }
         assertEquals("invalid_params", errCode(get(root)))
         assertEquals("not_found", errCode(get(root.resolve("yok"))))
+        awaitBalanced()
+    }
+
+    @Test
+    fun `fotografin kucuk hali`() {
+        fun preview(p: Path, vararg q: Pair<String, String>, token: String? = "tok") =
+            exec(req("/files/preview", "path" to p.toString(), *q, token = token).build())
+        val f = root.resolve("ğ.jpg").also { Files.write(it, data) }
+        preview(f).use { r ->
+            assertEquals(200, r.code)
+            assertEquals("image/jpeg", r.header("Content-Type"))
+            assertEquals(listOf("4000", "3000"), listOf(r.header("Image-Width"), r.header("Image-Height")))
+            assertEquals("1280", r.body!!.string())
+        }
+        preview(f, "size" to "300").use { assertEquals("300", it.body!!.string()) }
+        preview(f, "size" to "9999").use { assertEquals(400, it.code) }
+        preview(f, token = null).use { assertEquals(401, it.code) }
+        preview(root.resolve("a.bin").also { Files.write(it, data) }).use { assertEquals(415, it.code) }
+        preview(root.resolve("yok.jpg")).use { assertEquals(404, it.code) }
+        preview(root).use { assertEquals(400, it.code) }
+        preview(root.resolve("yasak/g.jpg")).use { assertEquals(403, it.code) }
         awaitBalanced()
     }
 
