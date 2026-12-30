@@ -3,9 +3,10 @@ import 'dart:ui' show FlutterView;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Açıkken ekran yatay ve tam ekrandır; kapanınca eski hâline döner.
+/// Açıkken ekran yatay ([portrait] ise dik) ve tam ekrandır; kapanınca eski hâline döner.
 class LandscapeScope extends StatefulWidget {
-  const LandscapeScope({super.key, required this.child});
+  const LandscapeScope({super.key, this.portrait = false, required this.child});
+  final bool portrait;
   final Widget child;
 
   @override
@@ -17,10 +18,14 @@ class _LandscapeScopeState extends State<LandscapeScope> {
   void initState() {
     super.initState();
     _PortraitRelease.cancel();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    SystemChrome.setPreferredOrientations(
+      widget.portrait
+          ? const [DeviceOrientation.portraitUp]
+          : const [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ],
+    );
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 

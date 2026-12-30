@@ -16,6 +16,10 @@ const kDenseRow = 32.0;
 /// Açılan menünün arkasındaki karartma.
 const kMenuShade = Color(0x66000000);
 
+/// Tam ekran videonun zemini ve düğmelerinin arkası.
+const kVideoGround = Color(0xFF000000);
+const kVideoShade = Color(0x99000000);
+
 /// Uygulamaların ortak teması (Material 3). Bütün renkler [rcPalette]'ten gelir.
 ThemeData buildRcTheme(
   Brightness brightness, [

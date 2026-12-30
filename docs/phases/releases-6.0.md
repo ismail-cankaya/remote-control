@@ -29,6 +29,7 @@
 | 6.6.3 | Sade Dijital denge ve "Kardeşime verdim" | `feature/6.6.3-simple-balance` | 131 | — | 👀 |
 | 6.6.4 | Geçişler | `feature/6.6.4-page-transitions` | 132 | — | 👀 |
 | 6.6.5 | Yeni simge | `feature/6.6.5-app-icon` | 133 | — | 👀 |
+| 6.6.6 | Tam ekran video | `feature/6.6.6-fullscreen-video` | 134 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -292,6 +293,14 @@ Dijital denge ekranları 1.2.0 ile. Motor değişmedi; bilgisayardaki 1.1.0 moto
 - [x] **2.** 16, 20 ve 24 pikselde imleç daha büyük, çizgiler piksele oturur
 - [x] **3.** Uygulama adı, paket kimliği, eşleşmeler ve ayarlar değişmedi
 - [ ] Gerçek telefonda ve bilgisayarda: ana ekran, görev çubuğu, masaüstü kısayolu ve saatin yanındaki simge
+
+## 6.6.6 — Tam ekran video
+
+- [x] **1.** Dosyalar'da açılan videoda tam ekran düğmesi. Telefon kendiliğinden yan döner, dik çekilmiş video dik kalır. Video kaldığı yerden sürer
+- [x] **2.** Düğmeler 3 saniye sonra kaybolur, dokununca gelir. Ekran okuyucu açıksa kaybolmaz
+- [x] **3.** Bilgisayarda çift tık ve F açar, Esc çıkar. Fare oynayınca düğmeler gelir
+- [x] **4.** Geri tuşu önce tam ekrandan çıkar. Oynat, duraklat ve sarma aynı
+- [ ] Gerçek telefonda ve bilgisayarda: yan ve dik video, otomatik döndürme kapalıyken dönüş, iki ekranlı bilgisayarda tam ekran
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

@@ -1,15 +1,20 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 import 'package:video_player/video_player.dart';
 
+import '../gamepad/landscape_scope.dart';
 import '../l10n/rc_localizations.dart';
+import '../screen/desktop_shell.dart';
 import '../state/open_kind.dart';
 import '../state/transfers.dart';
 import '../state/view_cache.dart';
+import '../theme.dart';
+import '../widgets/motion.dart';
 import 'error_text.dart';
 import 'panel/format.dart';
 
@@ -44,6 +49,9 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   File? _ready;
   String? _error;
   var _canRetry = true;
+
+  /// Video tam ekranda.
+  var _full = false;
 
   @override
   void initState() {
@@ -124,7 +132,10 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   void _cannotShow() {
     final f = _ready;
     if (!mounted || f == null) return;
-    setState(() => _ready = null);
+    setState(() {
+      _ready = null;
+      _full = false;
+    });
     unawaited(_openExternal(f));
   }
 
@@ -140,41 +151,61 @@ class _FileViewerState extends ConsumerState<FileViewer> {
   Widget build(BuildContext context) {
     final l10n = _l10n;
     final f = _ready;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.entry.name, overflow: TextOverflow.ellipsis),
-        actions: [
-          IconButton(
-            tooltip: l10n.filesDownload,
-            icon: const Icon(Icons.download_outlined),
-            onPressed: widget.onDownload,
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: _kind == OpenKind.blocked || _opener == null
-            ? _Message(l10n.viewerBlocked)
-            : _error != null
-            ? _Message(
-                _error!,
-                action: !_canRetry
-                    ? null
-                    : FilledButton(
-                        onPressed: () {
-                          setState(() {
-                            _error = null;
-                            _got = 0;
-                          });
-                          unawaited(_load());
-                        },
-                        child: Text(l10n.retry),
-                      ),
-              )
-            : f == null
-            ? _progress(l10n)
-            : _kind == OpenKind.image
-            ? _ImageView(f, _cannotShow)
-            : _MediaView(f, _cannotShow),
+    return PopScope(
+      // Geri tuşu önce tam ekrandan çıkar.
+      canPop: !_full,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _full = false);
+      },
+      child: Scaffold(
+        backgroundColor: _full ? kVideoGround : null,
+        appBar: _full
+            ? null
+            : AppBar(
+                title: Text(widget.entry.name, overflow: TextOverflow.ellipsis),
+                actions: [
+                  IconButton(
+                    tooltip: l10n.filesDownload,
+                    icon: const Icon(Icons.download_outlined),
+                    onPressed: widget.onDownload,
+                  ),
+                ],
+              ),
+        body: SafeArea(
+          left: !_full,
+          top: !_full,
+          right: !_full,
+          bottom: !_full,
+          child: _kind == OpenKind.blocked || _opener == null
+              ? _Message(l10n.viewerBlocked)
+              : _error != null
+              ? _Message(
+                  _error!,
+                  action: !_canRetry
+                      ? null
+                      : FilledButton(
+                          onPressed: () {
+                            setState(() {
+                              _error = null;
+                              _got = 0;
+                            });
+                            unawaited(_load());
+                          },
+                          child: Text(l10n.retry),
+                        ),
+                )
+              : f == null
+              ? _progress(l10n)
+              : _kind == OpenKind.image
+              ? _ImageView(f, _cannotShow)
+              : _MediaView(
+                  f,
+                  _cannotShow,
+                  full: _full,
+                  onFull: (v) => setState(() => _full = v),
+                  shell: ref.watch(desktopShellProvider),
+                ),
+        ),
       ),
     );
   }
@@ -245,17 +276,76 @@ class _ImageView extends StatelessWidget {
 
 /// Önbellekteki videoyu oynatır.
 class _MediaView extends StatefulWidget {
-  const _MediaView(this.file, this.onFailed);
+  const _MediaView(
+    this.file,
+    this.onFailed, {
+    required this.full,
+    required this.onFull,
+    this.shell,
+  });
   final File file;
   final VoidCallback onFailed;
+  final bool full;
+  final ValueChanged<bool> onFull;
+
+  /// Bilgisayarda pencereyi tam ekran yapar.
+  final DesktopShell? shell;
 
   @override
   State<_MediaView> createState() => _MediaViewState();
 }
 
 class _MediaViewState extends State<_MediaView> {
+  static const _hideAfter = Duration(seconds: 3);
   VideoPlayerController? _player;
   var _ready = false;
+  final _focus = FocusNode(debugLabel: 'video');
+
+  /// Tam ekranda düğmeler görünüyor.
+  var _shown = true;
+  Timer? _hide;
+
+  @override
+  void didUpdateWidget(_MediaView old) {
+    super.didUpdateWidget(old);
+    if (old.full == widget.full) return;
+    unawaited(widget.shell?.setFullscreen(widget.full));
+    _shown = true;
+    _focus.requestFocus();
+    _hideLater();
+  }
+
+  /// Düğmeler birkaç saniye sonra kaybolur; ekran okuyucu açıksa kalır.
+  void _hideLater() {
+    _hide?.cancel();
+    if (!widget.full || MediaQuery.accessibleNavigationOf(context)) return;
+    _hide = Timer(_hideAfter, () => _show(false));
+  }
+
+  void _show(bool v) {
+    if (!mounted) return;
+    if (v != _shown) setState(() => _shown = v);
+    if (v) {
+      _hideLater();
+    } else {
+      _hide?.cancel();
+      _focus.requestFocus(); // gizli düğme tuşla basılmasın
+    }
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    switch (e.logicalKey) {
+      case LogicalKeyboardKey.keyF:
+        widget.onFull(!widget.full);
+      case LogicalKeyboardKey.escape when widget.full:
+        widget.onFull(false);
+      default:
+        if (widget.full) _show(true);
+        return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
+  }
 
   @override
   void initState() {
@@ -283,6 +373,9 @@ class _MediaViewState extends State<_MediaView> {
 
   @override
   void dispose() {
+    _hide?.cancel();
+    _focus.dispose();
+    if (widget.full) unawaited(widget.shell?.setFullscreen(false));
     _player?.removeListener(_changed);
     unawaited(_player?.dispose() ?? Future.value());
     super.dispose();
@@ -295,29 +388,95 @@ class _MediaViewState extends State<_MediaView> {
       return const Center(child: CircularProgressIndicator());
     }
     final v = p.value;
-    return Column(
-      children: [
-        Expanded(
-          child: Center(
-            child: AspectRatio(
-              aspectRatio: v.aspectRatio,
-              child: VideoPlayer(p),
+    final full = widget.full;
+    final video = Center(
+      child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(p)),
+    );
+    final controls = MediaControls(
+      position: v.position,
+      duration: v.duration,
+      playing: v.isPlaying,
+      onToggle: () => v.isPlaying ? p.pause() : p.play(),
+      onSeek: p.seekTo,
+      full: full,
+      onFull: v.size.isEmpty ? null : () => widget.onFull(!full),
+    );
+    return Focus(
+      focusNode: _focus,
+      autofocus: true,
+      onKeyEvent: _key,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (full)
+            LandscapeScope(
+              portrait: v.aspectRatio < 1,
+              child: const SizedBox.shrink(),
             ),
+          Column(
+            children: [
+              Expanded(
+                child: MouseRegion(
+                  cursor: full && !_shown
+                      ? SystemMouseCursors.none
+                      : MouseCursor.defer,
+                  onHover: full ? (_) => _show(true) : null,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: full ? () => _show(!_shown) : null,
+                    onDoubleTap: widget.shell == null || v.size.isEmpty
+                        ? null
+                        : () => widget.onFull(!full),
+                    child: video,
+                  ),
+                ),
+              ),
+              if (!full) controls,
+            ],
           ),
-        ),
-        MediaControls(
-          position: v.position,
-          duration: v.duration,
-          playing: v.isPlaying,
-          onToggle: () => v.isPlaying ? p.pause() : p.play(),
-          onSeek: p.seekTo,
-        ),
-      ],
+          if (full)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: IgnorePointer(
+                ignoring: !_shown,
+                child: ExcludeFocus(
+                  excluding: !_shown,
+                  child: AnimatedOpacity(
+                    opacity: _shown ? 1 : 0,
+                    duration: motionOff(context) ? Duration.zero : kMotionShort,
+                    child: Listener(
+                      onPointerDown: (_) => _hide?.cancel(),
+                      onPointerUp: (_) => _hideLater(),
+                      onPointerCancel: (_) => _hideLater(),
+                      child: MouseRegion(
+                        onHover: (_) => _hideLater(),
+                        child: Theme(
+                          data: buildRcTheme(Brightness.dark),
+                          child: Material(
+                            color: kVideoShade,
+                            child: SafeArea(
+                              top: false,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: controls,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
 
-/// Oynat/duraklat, konum ve süre.
+/// Oynat/duraklat, konum, süre ve tam ekran.
 class MediaControls extends StatefulWidget {
   const MediaControls({
     super.key,
@@ -326,12 +485,18 @@ class MediaControls extends StatefulWidget {
     required this.playing,
     required this.onToggle,
     required this.onSeek,
+    this.full = false,
+    this.onFull,
   });
   final Duration position;
   final Duration duration;
   final bool playing;
   final VoidCallback onToggle;
   final void Function(Duration) onSeek;
+  final bool full;
+
+  /// null: tam ekran düğmesi yok.
+  final VoidCallback? onFull;
 
   @override
   State<MediaControls> createState() => _MediaControlsState();
@@ -357,7 +522,7 @@ class _MediaControlsState extends State<MediaControls> {
       max,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(8, 0, 16, 8),
+      padding: EdgeInsets.fromLTRB(8, 0, widget.onFull == null ? 16 : 8, 8),
       child: Row(
         children: [
           IconButton(
@@ -380,6 +545,16 @@ class _MediaControlsState extends State<MediaControls> {
             ),
           ),
           Text(time(widget.duration)),
+          if (widget.onFull case final toggle?)
+            IconButton(
+              tooltip: widget.full
+                  ? l10n.screenExitFullscreen
+                  : l10n.screenFullscreen,
+              icon: Icon(
+                widget.full ? Icons.fullscreen_exit : Icons.fullscreen,
+              ),
+              onPressed: toggle,
+            ),
         ],
       ),
     );
