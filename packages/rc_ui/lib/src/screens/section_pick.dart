@@ -15,12 +15,6 @@ import 'add_device_screen.dart';
 import 'balance_page.dart';
 import 'files_switch.dart';
 
-/// [section]'ı açabilecek eşli cihazlar. Misafir erişimi yalnız izlemedir.
-List<PairedAgent> devicesFor(DeviceSection section, List<PairedAgent> paired) {
-  final own = ownAgents(paired);
-  return section == DeviceSection.balance ? balanceComputers(own) : own;
-}
-
 /// Sekmeyi açar. Cihaz seçili değilse ve açabilecek tek cihaz varsa sormadan onu seçer.
 void openTab(WidgetRef ref, RcTab tab) {
   final nav = ref.read(navProvider.notifier);
@@ -33,10 +27,7 @@ void openTab(WidgetRef ref, RcTab tab) {
     final here =
         section == DeviceSection.balance &&
         ref.read(balanceInstallerProvider) != null;
-    final fit = devicesFor(
-      section,
-      ref.read(pairedAgentsProvider).value ?? const [],
-    );
+    final fit = ownAgents(ref.read(pairedAgentsProvider).value ?? const []);
     if (fit.length == 1 && !here) {
       nav.openDevice(fit.single.deviceId, section: section);
       return;
@@ -58,7 +49,7 @@ class SectionPickPage extends ConsumerWidget {
     final files = section == DeviceSection.files;
     final paired = ref.watch(pairedAgentsProvider).value ?? const [];
     final here = !files && ref.watch(balanceInstallerProvider) != null;
-    final fit = devicesFor(section, paired);
+    final fit = ownAgents(paired);
     final empty = fit.isEmpty && !here;
     final list = ListView(
       padding: EdgeInsets.fromLTRB(p, 8, p, 24),
@@ -67,7 +58,7 @@ class SectionPickPage extends ConsumerWidget {
           paired.isEmpty && !here
               ? l10n.devicesEmpty
               : empty
-              ? (files ? l10n.filesUnsupported : l10n.balancePhone)
+              ? (files ? l10n.filesUnsupported : l10n.devicesEmpty)
               : files
               ? l10n.filesPickDevice
               : l10n.managedChoose,
@@ -76,7 +67,7 @@ class SectionPickPage extends ConsumerWidget {
         const SizedBox(height: 12),
         if (here) const SettingsGroup(children: [LocalBalanceRow()]),
         SectionDevices(section: section),
-        if (!files && fit.length > 1) ...[
+        if (!files && balanceComputers(fit).length > 1) ...[
           const SizedBox(height: 16),
           const SettingsGroup(children: [AllComputersRow()]),
         ],
@@ -108,8 +99,7 @@ class SectionDevices extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      for (final a in devicesFor(
-        section,
+      for (final a in ownAgents(
         ref.watch(pairedAgentsProvider).value ?? const [],
       ))
         if (a.deviceId != except)
@@ -139,10 +129,8 @@ class SectionUnsupported extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final p = pagePadding(context);
-    final others = devicesFor(
-      section,
-      ref.watch(pairedAgentsProvider).value ?? const [],
-    ).any((a) => a.deviceId != agent.deviceId);
+    final others = ownAgents(ref.watch(pairedAgentsProvider).value ?? const [])
+        .any((a) => a.deviceId != agent.deviceId);
     return ListView(
       padding: EdgeInsets.fromLTRB(p, 16, p, 24),
       children: [

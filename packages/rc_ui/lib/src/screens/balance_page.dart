@@ -47,7 +47,19 @@ class BalanceView extends ConsumerWidget {
   final String? deviceId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ui.BalanceView(
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (deviceId case final id? when ref.watch(phoneTimeProvider(id))) {
+      return ui.PhoneLimitView(
+        key: ValueKey(id),
+        host: RcBalanceHost(id),
+        top: BalanceDevices(deviceId: id),
+        padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
+      );
+    }
+    return _computer(context, ref);
+  }
+
+  Widget _computer(BuildContext context, WidgetRef ref) => ui.BalanceView(
     host: RcBalanceHost(deviceId),
     installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
     padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
@@ -77,7 +89,7 @@ class BalanceView extends ConsumerWidget {
   }
 }
 
-/// Denge'nin üstündeki cihazlar: dokununca o bilgisayarın kişileri gelir. Kapalı olan ya da
+/// Denge'nin üstündeki cihazlar: dokununca o bilgisayarın kişileri ya da telefonun süresi gelir. Kapalı olan ya da
 /// eklentisi kurulu olmayan da seçilir, sayfası nedenini yazar. [deviceId] null: bu bilgisayar.
 class BalanceDevices extends ConsumerWidget {
   const BalanceDevices({super.key, required this.deviceId});
@@ -86,9 +98,7 @@ class BalanceDevices extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    final own = balanceComputers(
-      ownAgents(ref.watch(pairedAgentsProvider).value ?? const []),
-    );
+    final own = ownAgents(ref.watch(pairedAgentsProvider).value ?? const []);
     final here =
         deviceId == null || ref.watch(balanceInstallerProvider) != null;
     final p = pagePadding(context);
@@ -104,7 +114,7 @@ class BalanceDevices extends ConsumerWidget {
           onHere: here ? () => _open(context, ref, null) : null,
           onPick: (id) => _open(context, ref, id),
           allLabel: l10n.allBalanceTitle,
-          onAll: own.length > 1
+          onAll: balanceComputers(own).length > 1
               ? () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const AllComputersPage(),

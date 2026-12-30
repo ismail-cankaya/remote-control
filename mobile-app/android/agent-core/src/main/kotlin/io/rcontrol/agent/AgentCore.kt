@@ -7,6 +7,8 @@ import io.rcontrol.agent.camera.CameraManager
 import io.rcontrol.agent.camera.CameraPort
 import io.rcontrol.agent.camera.CameraRouter
 import io.rcontrol.agent.device.DeviceRouter
+import io.rcontrol.agent.device.PhoneTimePort
+import io.rcontrol.agent.device.PhoneTimeRouter
 import io.rcontrol.agent.device.Platform
 import io.rcontrol.agent.fs.FsOps
 import io.rcontrol.agent.fs.FsRouter
@@ -97,6 +99,8 @@ class AgentCore(
     previews: PreviewMaker? = null,
     /** Ayar kilidi; ajan kapalıyken de geçerlidir (ADR-0108). */
     val lock: PhoneLock = PhoneLock(dataDir.toFile()),
+    /** Dijital dengenin günlük süresi; null ise `balance.phone` desteklenmez (ADR-0111). */
+    time: PhoneTimePort? = null,
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -169,7 +173,7 @@ class AgentCore(
         NotificationRouter(
             notifications,
             platform::permissions,
-            LockRouter(lock, store, ::lockAlert, guard),
+            LockRouter(lock, store, ::lockAlert, PhoneTimeRouter(time, guard)),
         ),
         screen = screen != null,
         notify = notifications != null,
@@ -177,6 +181,7 @@ class AgentCore(
         calls = calls != null,
         camera = this.camera,
         guard = guardPresent,
+        time = time != null,
     )
     private val files = FilesHandler(fs, store, UploadIndex(dataDir.resolve("uploads.json")), activity, previews = previews)
     private val server = AgentServer(

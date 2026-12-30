@@ -1,3 +1,4 @@
+Telefona günlük süre ve kullanım saati koyabilirsiniz. Telefonda Çocuk modu sayfasından izin verin, sonra başka cihazınızda Dijital dengeden telefonu seçin.
 Kilitlediğiniz cihazda uygulamanın tamamı da kapatılabilir. Orada yalnız kilit ekranı görünür, siz yönetmeye devam edersiniz.
 Kilitlediğiniz cihazda Ekran, Dosyalar, Mesajlar, Kamera, Ses ve Güç de tek tek kilitlenebilir.
 Android telefonun uzaktan kontrol ayarları da kilitlenebilir. Kilitli telefona 24 saat ulaşılamazsa bildirim gelir.

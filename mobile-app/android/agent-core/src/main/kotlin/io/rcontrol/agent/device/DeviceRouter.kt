@@ -46,6 +46,8 @@ class DeviceRouter(
     private val camera: CameraManager? = null,
     /** Güvenlik ağı motoru kurulu mu; null: köprü yok. */
     private val guard: StateFlow<Boolean>? = null,
+    /** Telefona günlük süre konabiliyor mu. */
+    private val time: Boolean = false,
 ) : Router {
     /** `audio.mute` öncesi medya seviyesi. */
     @Volatile
@@ -134,7 +136,7 @@ class DeviceRouter(
     }
 
     private fun capabilitiesFor(c: ConnectionContext) = capabilitiesResult(
-        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED, guard?.value ?: false, c.guest,
+        platform.permissions(), screen, notify, c.bluetooth, calls, camera?.capability(c) ?: CAP_UNSUPPORTED, guard?.value ?: false, c.guest, time,
     )
 
     /** İzin ve kamera değişikliklerini eşleşmiş bağlantılara `device.capabilitiesChanged` olarak yayar. */

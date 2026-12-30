@@ -47,7 +47,13 @@ class _Child implements ChildModeControl {
   }
 
   @override
-  Future<void> setPassword(String p) async => password = p;
+  Future<String?> setPassword(String p, {String? old}) async {
+    password = p;
+    return null;
+  }
+
+  @override
+  Future<String?> setRemote(bool on, {String? password}) async => null;
   @override
   Future<String?> start() async {
     if (password == null) return 'password';

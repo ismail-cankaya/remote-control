@@ -1,3 +1,4 @@
+You can set a daily limit and allowed hours for a phone. Allow it on the phone's Child mode page, then choose the phone in Digital balance on your other device.
 On a device you lock, you can also close the whole app. Only a lock screen is shown there, and you can keep managing it.
 On a device you lock, you can also lock Screen, Files, Messages, Camera, Sound and Power one by one.
 Remote control settings on an Android phone can be locked too. You get a notification if a locked phone can't be reached for 24 hours.

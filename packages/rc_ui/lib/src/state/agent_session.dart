@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:digital_balance_ui/digital_balance_ui.dart' show BalanceApi;
+import 'package:digital_balance_ui/digital_balance_ui.dart'
+    show BalanceApi, PhoneLimitApi;
 import 'package:rc_core/rc_core.dart';
 
 import 'balance_link.dart';
@@ -31,6 +32,9 @@ abstract class AgentSession {
 
   /// Dijital denge (§5.23); `balance.limit` yeteneği.
   BalanceApi get balance;
+
+  /// Telefonun günlük süresi (§5.26); `balance.phone` yeteneği.
+  PhoneLimitApi get phoneTime;
 
   /// Ayar kilidi (§5.25); `lock.settings` yeteneği.
   RemoteLockApi get lockApi;
@@ -186,6 +190,9 @@ class RcAgentSession implements AgentSession {
       admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
       messages = MessageClient(_c.requestWithTimeout, _c.events),
       balance = balanceApi(BalanceChannel(_c.requestWithTimeout, _c.events)),
+      phoneTime = PhoneTimeClient(
+        BalanceChannel(_c.requestWithTimeout, _c.events),
+      ),
       lockApi = LockClient(_c.requestWithTimeout, _c.events),
       netguard = NetguardClient(_c.requestWithTimeout, _c.events),
       support = SupportClient(_c.requestWithTimeout, _c.events);
@@ -206,6 +213,8 @@ class RcAgentSession implements AgentSession {
   final MessageApi messages;
   @override
   final BalanceApi balance;
+  @override
+  final PhoneLimitApi phoneTime;
   @override
   final RemoteLockApi lockApi;
   @override

@@ -1820,6 +1820,50 @@ class FakeNetguard implements NetguardApi {
   }
 }
 
+class FakePhoneTime implements PhoneLimitApi {
+  PhoneLimit now = const PhoneLimit(
+    allowed: true,
+    days: [60, 60, 60, 60, 60, 120, 120],
+    from: 8 * 60,
+    to: 21 * 60,
+    apps: {'okul'},
+    today: 60,
+    used: Duration(minutes: 35),
+    left: Duration(minutes: 25),
+  );
+  final calls = <String>[];
+
+  @override
+  Future<PhoneLimit> get() async => now;
+  @override
+  Future<PhoneLimit> set({
+    required List<int> days,
+    required int from,
+    required int to,
+    required Set<String> apps,
+  }) async {
+    calls.add('set $days $from-$to $apps');
+    return now;
+  }
+
+  @override
+  Future<PhoneLimit> give(int minutes) async {
+    calls.add('give $minutes');
+    return now;
+  }
+
+  @override
+  Future<PhoneLimit> free(bool on) async {
+    calls.add('free $on');
+    return now;
+  }
+
+  @override
+  Future<List<ChildModeApp>> apps() async => const [
+    (package: 'okul', label: 'Okul'),
+  ];
+}
+
 class FakeAgentSession implements AgentSession {
   @override
   FakeLock lockApi = FakeLock();
@@ -1827,6 +1871,8 @@ class FakeAgentSession implements AgentSession {
   FakeNetguard netguard = FakeNetguard();
   @override
   late FakeBalance balance = FakeBalance(elevation: elevation);
+  @override
+  FakePhoneTime phoneTime = FakePhoneTime();
   @override
   final FakeElevation elevation = FakeElevation();
   @override

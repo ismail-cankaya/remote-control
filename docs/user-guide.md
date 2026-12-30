@@ -456,6 +456,15 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
 - **Kaldırma:** o cihazın kendi Güvenlik ağı sayfasında **Kaldır** (5.8.0). Kurallar silinir, bütün siteler açılır, Uzaktan Kontrol kurulu kalır.
 - **Telefondaki parolayı unutursanız** eklentiyi kaldırıp yeniden kurun; kurallar silinir, yöneticiye haber gider.
 
+### Telefonda günlük süre
+Telefona günlük süre ve kullanım saati koyarsınız, eşli bilgisayardan ya da başka bir telefondan yönetirsiniz (7.5.0).
+
+1. Süre konacak telefonda **Ayarlar → Bu cihaz → Çocuk modu**'nu açın, erişilebilirlik iznini verin ve **Çocuk modu parolası** belirleyin.
+2. Aynı sayfada **Süreyi başka cihazdan ayarla**'yı açın.
+3. Öbür cihazda **Dijital denge**'den telefonu seçin.
+
+Süre dolunca aramalar ve **Her zaman açık uygulamalar** kullanılabilir. Oradan ek süre verebilirsiniz, telefonun başında **Süre ver** ve parolayla da olur. **Kesin bir kilit değildir:** erişilebilirlik izni kapatılırsa süre işlemez, öbür cihazdaki sayfa bunu yazar.
+
 ### Telefonda çocuk modu
 Telefonu çocuğa verirken yalnız seçtiğiniz uygulamalar açılır. Aramalar ve acil arama hep açıktır.
 

@@ -15,6 +15,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.4.3 | Telefonda ayar kilidi | `feature/7.4.3-android-lock` | 144 | 0108 | 👀 |
 | 7.4.4 | Seçili işlevleri kilitleme | `feature/7.4.4-lock-functions` | 145 | 0109 | 👀 |
 | 7.4.5 | Uygulamanın tamamını kilitleme | `feature/7.4.5-lock-app` | 146 | 0110 | 👀 |
+| 7.5.0 | Telefonda günlük süre | `feature/7.5.0-phone-daily-limit` | 147 | 0111 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -133,3 +134,14 @@ Bilgisayar ve telefon güncellenmeli.
 - [ ] Gerçek cihazda: telefondan bilgisayarı, bilgisayardan telefonu kilitle
 
 İki cihaz da güncellenmeli.
+
+## 7.5.0 — Telefonda günlük süre
+
+- [x] **1.** Telefonda çocuk modu parolası konup **Süreyi başka cihazdan ayarla** açılır
+- [x] **2.** Eşli cihazda Dijital dengeden telefon seçilir: günlere göre süre, kullanım saatleri, her zaman açık uygulamalar
+- [x] **3.** Kapanmadan 5 ve 1 dakika önce haber, sonra kapatan ekran. Arama ve seçilen uygulamalar açık kalır
+- [x] **4.** Ek süre ve **Bugün sınır yok** uzaktan ya da telefonda parolayla verilir
+- [x] **5.** Tarihi ileri almak ve telefonu yeniden başlatmak süreyi yenilemez
+- [ ] Gerçek telefonda: kısa bir süre koy, dolmasını bekle, bilgisayardan süre ver. Bir gün pil tüketimine bak
+
+İki cihaz da güncellenmeli. Dijital denge motoru değişmedi, yalnız ekran ve telefon paketleri 1.5.0 oldu.

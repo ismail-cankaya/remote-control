@@ -1996,7 +1996,8 @@ class RcLocalizationsEn extends RcLocalizations {
   String get filesUnsupported => 'Files can\'t be opened on this device.';
 
   @override
-  String get balancePhone => 'Digital balance works only on computers.';
+  String get balancePhone =>
+      'The version on this phone has no Digital balance. Update the app there.';
 
   @override
   String get balanceOld =>
@@ -4722,7 +4723,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get managedThisPhone => 'This phone';
 
   @override
-  String get managedPhoneNo => 'Digital balance works only on computers';
+  String get managedPhoneNo => 'Set this phone\'s time from a paired device';
 
   @override
   String get sectionBalance => 'Digital balance';

@@ -3557,10 +3557,10 @@ abstract class RcLocalizations {
   /// **'Bu cihazda dosyalara bakılamıyor.'**
   String get filesUnsupported;
 
-  /// Denge sekmesi, telefon seçiliyken ya da bilgisayar yokken
+  /// Denge sekmesi, eski sürümlü telefon seçiliyken
   ///
   /// In tr, this message translates to:
-  /// **'Dijital denge yalnız bilgisayarlarda çalışır.'**
+  /// **'Bu telefondaki sürümde Dijital denge yok. Orada uygulamayı güncelleyin.'**
   String get balancePhone;
 
   /// Denge sekmesi, eski sürümlü bilgisayarda
@@ -8186,7 +8186,7 @@ abstract class RcLocalizations {
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:
-  /// **'Dijital denge yalnız bilgisayarlarda çalışır'**
+  /// **'Bu telefonun süresini eşli bir cihazdan koyabilirsiniz'**
   String get managedPhoneNo;
 
   /// Dijital denge (5.0)

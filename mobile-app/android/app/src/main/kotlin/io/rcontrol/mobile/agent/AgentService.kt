@@ -141,6 +141,7 @@ class AgentService : Service() {
                     guardEngine = BinderGuardEngine(applicationContext),
                     previews = PhotoPreviews,
                     lock = lock(applicationContext),
+                    time = RcPhoneTime(applicationContext),
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)

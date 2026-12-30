@@ -22,6 +22,15 @@ AsyncNotifierProvider<BalanceNotifier, BalanceList?> balanceProvider(
   String? deviceId,
 ) => ui.balanceProvider(RcBalanceHost(deviceId));
 
+/// Cihaz, günlük süre konabilen bir telefon (ADR-0111).
+final phoneTimeProvider = Provider.autoDispose.family<bool, String>(
+  (ref, id) => ref.watch(
+    capabilitiesProvider(
+      id,
+    ).select((c) => c.value?.of(Cap.balancePhone) == CapabilityState.available),
+  ),
+);
+
 /// Dijital denge motorunu bu bilgisayara kuran taraf; masaüstü uygulaması override eder.
 final balanceInstallerProvider = Provider<BalanceInstaller?>((_) => null);
 
@@ -66,6 +75,13 @@ class RcBalanceHost extends BalanceHost {
     }
     final gw = await ref.watch(adminGatewayProvider.future);
     return gw is BalanceGateway ? (gw as BalanceGateway).balance : null;
+  }
+
+  @override
+  Future<PhoneLimitApi?> phone(Ref ref) async {
+    final id = deviceId;
+    if (id == null || !ref.watch(phoneTimeProvider(id))) return null;
+    return (await ref.watch(agentSessionProvider(id).future)).phoneTime;
   }
 
   @override

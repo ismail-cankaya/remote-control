@@ -50,6 +50,7 @@ abstract final class Cap {
       'support.add'; // görüşme sırasında ortam ekleme (4.2)
   static const netguard = 'netguard'; // Güvenlik ağı (5.7)
   static const balanceLimit = 'balance.limit'; // dijital denge (5.0)
+  static const balancePhone = 'balance.phone'; // telefonda günlük süre (7.5)
   static const balanceApp = 'balance.app'; // uygulama sınırı (5.1)
   static const balanceExtra = 'balance.extra'; // ek süre isteği (5.3)
   static const balanceHours = 'balance.hours'; // saatler, istisnalar (5.4)

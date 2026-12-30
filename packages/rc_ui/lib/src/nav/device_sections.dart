@@ -181,8 +181,7 @@ final deviceSections = <SectionDef>[
     id: DeviceSection.balance,
     icon: Icons.hourglass_bottom_outlined,
     label: (l) => l.sectionBalance,
-    caps: const [Cap.balanceLimit],
-    platforms: const {'windows'},
+    caps: const [Cap.balanceLimit, Cap.balancePhone],
   ),
   SectionDef(
     id: DeviceSection.networkGuard,

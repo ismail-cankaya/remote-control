@@ -1983,7 +1983,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get filesUnsupported => 'Bu cihazda dosyalara bakılamıyor.';
 
   @override
-  String get balancePhone => 'Dijital denge yalnız bilgisayarlarda çalışır.';
+  String get balancePhone =>
+      'Bu telefondaki sürümde Dijital denge yok. Orada uygulamayı güncelleyin.';
 
   @override
   String get balanceOld =>
@@ -4665,7 +4666,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get managedThisPhone => 'Bu telefon';
 
   @override
-  String get managedPhoneNo => 'Dijital denge yalnız bilgisayarlarda çalışır';
+  String get managedPhoneNo =>
+      'Bu telefonun süresini eşli bir cihazdan koyabilirsiniz';
 
   @override
   String get sectionBalance => 'Dijital denge';
