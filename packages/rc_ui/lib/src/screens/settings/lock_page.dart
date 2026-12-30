@@ -33,6 +33,7 @@ String lockFunctionName(RcLocalizations l10n, LockFunction f) => switch (f) {
   LockFunction.camera => l10n.sectionCamera,
   LockFunction.audio => l10n.sectionAudio,
   LockFunction.power => l10n.powerSection,
+  LockFunction.app => l10n.lockWholeApp,
 };
 
 /// Eşleşmiş bilgisayarın ayarlarındaki "Ayar kilidi" satırı; desteklenmiyorsa yer kaplamaz.
@@ -405,9 +406,17 @@ class _LockPageState extends ConsumerState<LockPage> {
         SettingsGroup(
           title: l10n.lockFunctions,
           children: [
-            for (final f in LockFunction.values)
+            for (final f in [
+              if (l.known.contains(LockFunction.app)) LockFunction.app,
+              if (!(mine ? locked : _functions).contains(LockFunction.app))
+                for (final f in LockFunction.values)
+                  if (f != LockFunction.app && l.known.contains(f)) f,
+            ])
               SwitchListTile(
                 title: Text(lockFunctionName(l10n, f)),
+                subtitle: f == LockFunction.app
+                    ? Text(l10n.lockWholeAppHint)
+                    : null,
                 value: (mine ? locked : _functions).contains(f),
                 onChanged: _busy
                     ? null
@@ -423,7 +432,12 @@ class _LockPageState extends ConsumerState<LockPage> {
               ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-              child: Text(l10n.lockFunctionsHint, style: muted),
+              child: Text(
+                (mine ? locked : _functions).contains(LockFunction.app)
+                    ? l10n.lockWholeAppNote
+                    : l10n.lockFunctionsHint,
+                style: muted,
+              ),
             ),
           ],
         ),

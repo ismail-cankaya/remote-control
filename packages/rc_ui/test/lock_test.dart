@@ -132,6 +132,11 @@ void main() {
       // Yönetenin kendi uygulaması kapanmaz.
       expect(find.text('Kilitli'), findsNothing);
 
+      await t.tap(find.widgetWithText(SwitchListTile, 'Uygulamanın tamamı'));
+      await settle(t);
+      expect(l.calls.last, 'set:s1+files+camera+app');
+      expect(find.byType(SwitchListTile), findsOneWidget);
+
       l.functions = null; // 7.4.3 seçtirmez
       l.push(l.on(LockPhase.on));
       await settle(t);
@@ -418,6 +423,96 @@ void main() {
       await t.tap(find.text('Onayla'));
       await settle(t);
       expect(find.byType(AudioSection), findsOneWidget);
+    });
+
+    testWidgets('uygulamanın tamamı: yalnız kilit ekranı, izinle kaldığı yer', (
+      t,
+    ) async {
+      final admin = PhoneFakeAdmin();
+      await open(t, admin);
+      await t.tap(find.widgetWithText(RcBox, 'Güç'));
+      await settle(t);
+      admin.lock
+        ..functions = {LockFunction.app}
+        ..push(admin.lock.phone(LockPhase.on, mine: false));
+      await settle(t);
+      expect(find.text('Uygulama kilitli'), findsOneWidget);
+      expect(find.byType(PowerSection), findsNothing);
+      expect(find.textContaining('Kurtarma kodu'), findsNothing); // kod yok
+      await t.tap(find.text('İzin iste'));
+      await settle(t);
+      expect(admin.lock.calls, ['ask']);
+      expect(find.text('İzin istendi, yanıt bekleniyor'), findsOneWidget);
+      admin.lock.push(
+        admin.lock.phone(LockPhase.on, mine: false, recovery: true),
+      );
+      await settle(t);
+      expect(find.text('İzin verilmedi'), findsOneWidget);
+      admin.lock.push(
+        admin.lock.phone(
+          LockPhase.on,
+          mine: false,
+          recovery: true,
+          permit: const Duration(minutes: 10),
+        ),
+      );
+      await settle(t);
+      expect(find.text('Uygulama kilitli'), findsNothing);
+      expect(find.byType(PowerSection), findsOneWidget);
+      // İzin bitti: kod kilidi kaldırır.
+      admin.lock.push(
+        admin.lock.phone(LockPhase.on, mine: false, recovery: true),
+      );
+      await settle(t);
+      await t.tap(find.text('Kurtarma koduyla kilidi kaldır'));
+      await settle(t);
+      await t.enterText(find.byType(TextField), '4821 7730 1956');
+      await t.tap(find.widgetWithText(FilledButton, 'Kilidi kaldır'));
+      await settle(t);
+      expect(find.text('Uygulama kilitli'), findsNothing);
+    });
+
+    testWidgets('uygulamanın tamamı bilgisayarda ebeveyn parolasıyla açılır', (
+      t,
+    ) async {
+      final admin = ElevatedFakeAdmin();
+      admin.elevation
+        ..accountRequired = true
+        ..parentPassword = 'ebeveyn'
+        ..lockedBy = 'Telefonum';
+      admin.lock
+        ..functions = {LockFunction.app}
+        ..now = admin.lock.on(LockPhase.on, mine: false);
+      await open(t, admin);
+      expect(find.textContaining('Telefonum yönetiyor.'), findsOneWidget);
+      await t.tap(find.text('Ebeveyn parolasıyla aç'));
+      await settle(t);
+      await t.enterText(find.byType(TextField).last, 'ebeveyn');
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(find.text('Uygulama kilitli'), findsNothing);
+    });
+
+    testWidgets('yeni kilit isteği kilit ekranının üstünde sorulur', (t) async {
+      final admin = PhoneFakeAdmin();
+      admin.lock
+        ..functions = {LockFunction.app}
+        ..now = admin.lock.phone(LockPhase.on, mine: false);
+      await open(t, admin);
+      admin.lock.push(
+        const DeviceLock(
+          state: LockPhase.pending,
+          phone: true,
+          manager: 'Tablet',
+          functions: {},
+          closed: {LockFunction.app},
+        ),
+      );
+      await settle(t);
+      expect(find.textContaining('Tablet bu telefonun'), findsOneWidget);
+      await t.tap(find.text('Reddet'));
+      await settle(t);
+      expect(admin.lock.calls, ['answer:false']);
     });
 
     test('sesli komut kilitli işlevi yapmaz', () async {

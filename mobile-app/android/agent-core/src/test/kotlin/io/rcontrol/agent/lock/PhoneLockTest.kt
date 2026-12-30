@@ -130,6 +130,10 @@ class PhoneLockTest {
         l.setManager("anne", tablet, true)
         assertTrue(open().closed("files"))
         assertEquals("""["camera","files"]""", l.view()["closed"].toString())
+        l.ask(mum, setOf("app")) // uygulamanın tamamı
+        assertTrue(l.closed("power") && l.closed("app"))
+        assertEquals(l.view()["known"], l.view()["closed"])
+        l.ask(mum, setOf("files", "camera"))
         l.permit("anne", true)
         assertFalse(l.closed("files"))
         assertEquals("[]", l.view()["closed"].toString())

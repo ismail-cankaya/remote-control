@@ -74,6 +74,7 @@ class DeviceLockNotifier extends AsyncNotifier<DeviceLock?> {
     return code;
   }
 
+  Future<void> ask() => _run((a) => (a as LocalLockApi).ask());
   Future<void> remove() => _run((a) => a.remove());
   Future<void> answer(bool approve, {String? password}) =>
       _run((a) => (a as LocalLockApi).answer(approve, password: password));

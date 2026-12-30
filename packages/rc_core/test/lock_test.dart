@@ -32,6 +32,14 @@ void main() {
     });
     expect(f.functions, {LockFunction.files, LockFunction.power});
     expect(f.closed, {LockFunction.power});
+    expect(f.known, isNot(contains(LockFunction.app))); // 7.4.4
+    expect(f.known, hasLength(6));
+    expect(
+      DeviceLock.fromJson({
+        'known': ['app', 'files'],
+      }).known,
+      {LockFunction.app, LockFunction.files},
+    );
     expect(DeviceLock.fromJson({'state': 'başka'}).state, LockPhase.off);
   });
 

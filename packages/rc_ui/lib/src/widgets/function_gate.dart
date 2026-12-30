@@ -68,17 +68,27 @@ class LockedNotice extends ConsumerWidget {
 }
 
 /// Bu cihazın kilidini açma penceresi: izin, ebeveyn parolası ya da kurtarma kodu.
-Future<void> openLocalLock(BuildContext context, String manager) async {
+Future<void> openLocalLock(
+  BuildContext context,
+  String manager, {
+  bool byCode = false,
+}) async {
+  final container = ProviderScope.containerOf(context, listen: false);
   final elevation = elevationApiOf(context, null);
   if (elevation != null) {
     await openElevation(context, elevation);
+    container.invalidate(deviceLockProvider(null)); // kodla kalkmış olabilir
     return;
   }
-  final gw = ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(adminGatewayProvider).value;
+  final gw = container.read(adminGatewayProvider).value;
   if (gw is LockGateway) {
-    await showLockedDialog(context, manager, null, (gw as LockGateway).lock);
+    await showLockedDialog(
+      context,
+      manager,
+      null,
+      (gw as LockGateway).lock,
+      byCode: byCode,
+    );
+    container.invalidate(deviceLockProvider(null));
   }
 }

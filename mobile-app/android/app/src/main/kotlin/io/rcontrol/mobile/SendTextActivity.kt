@@ -31,7 +31,8 @@ class SendTextActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
         // Android etkinliği yeniden kurdu: aynı içerik ikinci kez gönderilmesin.
         if (savedInstanceState != null) return finish()
-        if (SharedFiles.of(this, intent).isNotEmpty() && AgentService.lock(this).closed("files")) {
+        val function = if (SharedFiles.of(this, intent).isEmpty()) "app" else "files"
+        if (AgentService.lock(this).closed(function)) {
             Toast.makeText(this, localized(R.string.function_locked), Toast.LENGTH_LONG).show()
             finish()
         }

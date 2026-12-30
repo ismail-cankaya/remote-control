@@ -1,7 +1,7 @@
 name: rc_mobile
 description: Uzaktan kontrol — Android uygulaması ve ajanı.
 publish_to: 'none'
-version: 7.4.4+145
+version: 7.4.5+146
 
 environment:
   sdk: ^3.14.2

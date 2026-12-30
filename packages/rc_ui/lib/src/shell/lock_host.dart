@@ -175,9 +175,11 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
           if (l.functions case final f? when f.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(
-              l10n.lockAskFunctions(
-                [for (final x in f) lockFunctionName(l10n, x)].join(', '),
-              ),
+              f.contains(LockFunction.app)
+                  ? l10n.lockAskApp
+                  : l10n.lockAskFunctions(
+                      [for (final x in f) lockFunctionName(l10n, x)].join(', '),
+                    ),
             ),
           ],
           if (_phone && _error != null) ...[

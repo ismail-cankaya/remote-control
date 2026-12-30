@@ -1,3 +1,4 @@
+On a device you lock, you can also close the whole app. Only a lock screen is shown there, and you can keep managing it.
 On a device you lock, you can also lock Screen, Files, Messages, Camera, Sound and Power one by one.
 Remote control settings on an Android phone can be locked too. You get a notification if a locked phone can't be reached for 24 hours.
 A locked computer can ask for permission, and you can allow 10 minutes from your phone. If you lose your phone, a recovery code or a backup manager opens the lock.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/rc_localizations.dart';
+import 'shell/app_lock.dart';
 import 'state/app_prefs.dart';
 import 'state/view_cache.dart';
 import 'theme.dart';
@@ -28,6 +29,7 @@ class RcApp extends ConsumerWidget {
       darkTheme: buildRcTheme(Brightness.dark, theme),
       themeMode: mode,
       home: home,
+      builder: (_, child) => AppLock(child: child!),
     );
   }
 }

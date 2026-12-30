@@ -13,6 +13,7 @@ import io.rcontrol.agent.quick.QuickClient
 import io.rcontrol.agent.quick.QuickPerson
 import io.rcontrol.agent.quick.QuickResult
 import io.rcontrol.mobile.R
+import io.rcontrol.mobile.agent.AgentService
 import io.rcontrol.mobile.localized
 import io.rcontrol.mobile.openBluetoothBridge
 import java.util.Date
@@ -29,6 +30,10 @@ class GiveActivity : Activity() {
         super.onCreate(savedInstanceState)
         // Ekran dönünce ya da süreç yeniden kurulunca iş kendiliğinden yinelenmez.
         if (savedInstanceState != null) return finish()
+        if (AgentService.lock(this).closed("app")) {
+            Toast.makeText(this, localized(R.string.function_locked), Toast.LENGTH_SHORT).show()
+            return finish()
+        }
         give(null)
     }
 

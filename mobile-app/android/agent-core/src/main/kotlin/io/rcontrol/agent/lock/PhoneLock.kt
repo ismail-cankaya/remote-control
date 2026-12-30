@@ -79,7 +79,7 @@ class PhoneLock(
 
     /** İşlev bu telefonda şu an kapalı. */
     @Synchronized
-    fun closed(function: String): Boolean = closed && function in d!!.functions
+    fun closed(function: String): Boolean = closed && (function in d!!.functions || APP in d!!.functions)
 
     private fun permitLeft() = (permitUntil - clock()).coerceAtLeast(0)
     private fun pending() = request?.takeIf { it.until > clock() }
@@ -204,8 +204,9 @@ class PhoneLock(
         b("effective", cur != null)
         put("accounts", JsonArray(emptyList()))
         fun f(k: String, v: Set<String>?) = put(k, JsonArray(v.orEmpty().sorted().map(::JsonPrimitive)))
+        f("known", FUNCTIONS)
         f("functions", req?.functions ?: cur?.functions)
-        f("closed", cur?.functions?.takeIf { closed })
+        f("closed", FUNCTIONS.filterTo(mutableSetOf(), ::closed))
         if (req != null) {
             p("manager", req.from.name)
             b("mine", req.from.id == client)
@@ -288,8 +289,11 @@ class PhoneLock(
         const val MAX_BACKUPS = 4
         const val CODE_DIGITS = 12
 
+        /** Uygulamanın tamamı: yalnız kilit ekranı kalır (ADR-0110). */
+        const val APP = "app"
+
         /** Bilgisayardakiyle aynı (`devicelock.Functions`). */
-        val FUNCTIONS = setOf("screen", "files", "messages", "camera", "audio", "power")
+        val FUNCTIONS = setOf("screen", "files", "messages", "camera", "audio", "power", APP)
 
         fun reason(r: String) = JsonObject(mapOf("reason" to JsonPrimitive(r)))
         fun locked(message: String) = RpcException(ErrorCodes.PERMISSION_DENIED, message, reason("locked"))

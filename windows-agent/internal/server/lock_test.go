@@ -410,6 +410,12 @@ func TestLockFunctions(t *testing.T) {
 	want(resultOf(t, pc.call("lock.get", none)), "[files power]", "[]")
 	r.onScreen(kidSID)
 	want(resultOf(t, phone.call("lock.set", set())), "[]", "[]")
+	all := "[screen files messages camera audio power app]"
+	if v := resultOf(t, phone.call("lock.set", set("app", "files"))); fmt.Sprint(v["known"]) != all { // uygulamanın tamamı (ADR-0110)
+		t.Fatalf("bilinenler %v", v["known"])
+	} else {
+		want(v, "[app files]", all)
+	}
 	resultOf(t, phone.call("lock.remove", none))
 	want(resultOf(t, phone.call("lock.set", set("screen"))), "[screen]", "[]")
 	want(resultOf(t, pc.call("lock.answer", map[string]any{"approve": true, "password": parentPassword})), "[screen]", "[screen]")

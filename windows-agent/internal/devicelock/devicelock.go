@@ -21,8 +21,11 @@ import (
 )
 
 // Functions kilitlenebilen işlevlerdir. Bunları bu bilgisayarın uygulaması kapatır: istekler öbür
-// cihaza doğrudan gider, servis görmez.
-var Functions = []string{"screen", "files", "messages", "camera", "audio", "power"}
+// cihaza doğrudan gider, servis görmez. App uygulamanın tamamıdır (ADR-0110).
+var Functions = []string{"screen", "files", "messages", "camera", "audio", "power", App}
+
+// App kilitliyken uygulamada yalnız kilit ekranı kalır.
+const App = "app"
 
 // RequestTTL: yanıtlanmayan istek bu kadar bekler.
 const RequestTTL = 10 * time.Minute
@@ -251,6 +254,9 @@ func (s *Service) Closed() []string {
 	l := s.Lock()
 	if l == nil || len(l.Functions) == 0 || !s.Effective() || s.Permitted() > 0 {
 		return nil
+	}
+	if slices.Contains(l.Functions, App) {
+		return Functions
 	}
 	return l.Functions
 }

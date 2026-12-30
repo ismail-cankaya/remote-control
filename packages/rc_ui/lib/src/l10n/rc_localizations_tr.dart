@@ -1860,6 +1860,33 @@ class RcLocalizationsTr extends RcLocalizations {
   String get voiceFunctionLocked => 'Bu işlev kilitli.';
 
   @override
+  String get lockWholeApp => 'Uygulamanın tamamı';
+
+  @override
+  String get lockWholeAppHint =>
+      'Uygulama açılınca yalnız kilit ekranı görünür';
+
+  @override
+  String get lockWholeAppNote => 'Siz yönetmeye devam edersiniz.';
+
+  @override
+  String get lockAskApp =>
+      'Uygulamanın tamamı da kilitlenir, yalnız kilit ekranı görünür.';
+
+  @override
+  String get lockScreenTitle => 'Uygulama kilitli';
+
+  @override
+  String lockScreenPc(String device) {
+    return '$device yönetiyor. Bilgisayarı kullanmaya devam edebilirsin.';
+  }
+
+  @override
+  String lockScreenPhone(String device) {
+    return '$device yönetiyor. Telefonu kullanmaya devam edebilirsin.';
+  }
+
+  @override
   String get lockRemove => 'Kilidi kaldır';
 
   @override

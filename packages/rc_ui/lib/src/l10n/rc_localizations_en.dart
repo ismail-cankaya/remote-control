@@ -1872,6 +1872,33 @@ class RcLocalizationsEn extends RcLocalizations {
   String get voiceFunctionLocked => 'This function is locked.';
 
   @override
+  String get lockWholeApp => 'The whole app';
+
+  @override
+  String get lockWholeAppHint =>
+      'Only a lock screen is shown when the app opens';
+
+  @override
+  String get lockWholeAppNote => 'You can keep managing it.';
+
+  @override
+  String get lockAskApp =>
+      'The whole app is locked too, and only a lock screen is shown.';
+
+  @override
+  String get lockScreenTitle => 'App locked';
+
+  @override
+  String lockScreenPc(String device) {
+    return 'Managed by $device. You can keep using the computer.';
+  }
+
+  @override
+  String lockScreenPhone(String device) {
+    return 'Managed by $device. You can keep using the phone.';
+  }
+
+  @override
   String get lockRemove => 'Remove lock';
 
   @override

@@ -14,6 +14,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.4.2 | İzin iste ve kurtarma | `feature/7.4.2-lock-permission` | 143 | 0107 | 👀 |
 | 7.4.3 | Telefonda ayar kilidi | `feature/7.4.3-android-lock` | 144 | 0108 | 👀 |
 | 7.4.4 | Seçili işlevleri kilitleme | `feature/7.4.4-lock-functions` | 145 | 0109 | 👀 |
+| 7.4.5 | Uygulamanın tamamını kilitleme | `feature/7.4.5-lock-app` | 146 | 0110 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -119,5 +120,16 @@ Bilgisayar ve telefon güncellenmeli.
 - [x] **3.** İzin, ebeveyn parolası ya da kurtarma kodu işlevi de açar, süre bitince yeniden kapanır
 - [x] **4.** Sesli komut, ana ekran kısayolları ve telefondan dosya paylaşma da kilide uyar
 - [ ] Gerçek cihazda: iki işlevi kilitle, öbürleri çalışsın
+
+İki cihaz da güncellenmeli.
+
+## 7.4.5 — Uygulamanın tamamını kilitleme
+
+- [x] **1.** Kilit sayfasında **Uygulamanın tamamı** seçilir, sonradan onaysız değişir
+- [x] **2.** Kilitli cihazda hangi sayfa açık olursa olsun yalnız **Uygulama kilitli** ekranı kalır
+- [x] **3.** İzin verilince uygulama kaldığı sayfadan sürer, süre bitince yeniden kapanır
+- [x] **4.** Bilgisayarda ebeveyn parolası, telefonda kurtarma kodu da açar
+- [x] **5.** Yöneten cihaz ekranı görmeye ve ayarları değiştirmeye devam eder
+- [ ] Gerçek cihazda: telefondan bilgisayarı, bilgisayardan telefonu kilitle
 
 İki cihaz da güncellenmeli.

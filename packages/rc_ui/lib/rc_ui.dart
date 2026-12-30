@@ -143,6 +143,7 @@ export 'src/state/providers.dart';
 export 'src/state/quick_approver.dart';
 export 'src/state/reachable.dart';
 export 'src/state/reconnect.dart';
+export 'src/shell/app_lock.dart';
 export 'src/state/device_lock.dart';
 export 'src/widgets/function_gate.dart';
 export 'src/state/quick_keys.dart';

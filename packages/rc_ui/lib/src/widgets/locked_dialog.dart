@@ -44,25 +44,27 @@ Future<T> withPhoneLock<T>(
 }
 
 /// Bu cihazda kilitli bir ayara dokunuldu: izin istenir ya da ebeveyn parolasıyla açılır
-/// (ADR-0107). [elevation] telefonda null'dır, ebeveyn parolası sorulmaz. Ayar açıldıysa true.
+/// (ADR-0107). [byCode]: pencere kurtarma koduyla başlar. [elevation] telefonda null'dır, ebeveyn parolası sorulmaz. Ayar açıldıysa true.
 Future<bool> showLockedDialog(
   BuildContext context,
   String manager,
   ElevationApi? elevation,
-  LocalLockApi lock,
-) async =>
+  LocalLockApi lock, {
+  bool byCode = false,
+}) async =>
     await showRcDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _LockedDialog(manager, elevation, lock),
+      builder: (_) => _LockedDialog(manager, elevation, lock, byCode),
     ) ??
     false;
 
 class _LockedDialog extends StatefulWidget {
-  const _LockedDialog(this.manager, this.elevation, this.lock);
+  const _LockedDialog(this.manager, this.elevation, this.lock, this.byCode);
   final String manager;
   final ElevationApi? elevation;
   final LocalLockApi lock;
+  final bool byCode;
 
   @override
   State<_LockedDialog> createState() => _LockedDialogState();
@@ -71,7 +73,7 @@ class _LockedDialog extends StatefulWidget {
 class _LockedDialogState extends State<_LockedDialog> {
   final _ctl = TextEditingController();
   StreamSubscription<void>? _changes;
-  bool _byCode = false;
+  late bool _byCode = widget.byCode;
   bool _hasCode = false;
   bool _asked = false;
   bool _busy = false;

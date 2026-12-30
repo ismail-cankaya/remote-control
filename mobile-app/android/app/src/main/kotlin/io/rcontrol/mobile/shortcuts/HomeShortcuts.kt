@@ -75,9 +75,9 @@ object HomeShortcuts {
         val function = when (action) {
             QuickAction.LOCK -> "power"
             QuickAction.MUTE -> "audio"
-            QuickAction.CHILD -> null
+            QuickAction.CHILD -> "app"
         }
-        if (function != null && AgentService.lock(app).closed(function)) {
+        if (AgentService.lock(app).closed(function)) {
             Toast.makeText(app, app.localized(R.string.function_locked), Toast.LENGTH_SHORT).show()
             return done()
         }

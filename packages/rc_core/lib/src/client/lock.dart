@@ -47,7 +47,10 @@ enum LockFunction {
     Cap.powerHibernate,
     Cap.powerLogoff,
     Cap.powerLock,
-  });
+  }),
+
+  /// Uygulamanın tamamı: kilitli cihazda yalnız kilit ekranı kalır (ADR-0110).
+  app({});
 
   const LockFunction(this.caps);
   final Set<String> caps;
@@ -81,6 +84,7 @@ class DeviceLock {
     this.managers = const [],
     this.devices = const [],
     this.functions,
+    this.known = const {},
     this.closed = const {},
   });
   final LockPhase state;
@@ -123,6 +127,9 @@ class DeviceLock {
   /// Ayarlarla birlikte kilitlenen işlevler; null: 7.4.3 ve öncesi, seçilemez.
   final Set<LockFunction>? functions;
 
+  /// Karşı tarafın kilitleyebildiği işlevler.
+  final Set<LockFunction> known;
+
   /// Bu cihazın uygulamasında şu an kapalı işlevler.
   final Set<LockFunction> closed;
 
@@ -152,6 +159,9 @@ class DeviceLock {
         : null;
     return DeviceLock(
       functions: functions(m['functions']),
+      known:
+          functions(m['known']) ?? // 7.4.4 bildirmez
+          LockFunction.values.toSet().difference({LockFunction.app}),
       closed: functions(m['closed']) ?? const {},
       state: LockPhase.values.firstWhere(
         (s) => s.name == m['state'],

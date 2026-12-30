@@ -141,6 +141,22 @@ void main() {
       await shot(t, 'function_${mode.name}');
     });
 
+    testWidgets('uygulama kilitli ${mode.name}', (t) async {
+      size(t, const Size(390, 844));
+      final admin = PhoneFakeAdmin();
+      admin.lock
+        ..functions = {LockFunction.app}
+        ..now = admin.lock.phone(LockPhase.on, mine: false, recovery: true);
+      await t.pumpWidget(
+        app(
+          const Scaffold(),
+          admin: admin,
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await shot(t, 'app_${mode.name}');
+    });
+
     testWidgets('onay ${mode.name}', (t) async {
       size(t, const Size(1000, 760));
       final admin = ElevatedFakeAdmin();

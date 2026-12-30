@@ -325,3 +325,4 @@
 | 2026-12-31 | 7.4.2 | `PcAlertService`: ayar kilidi bildirimi, dokununca `LockPage` |
 | 2026-12-31 | 7.4.3 | `lock/PhoneLock`, `LockRouter`: kilit, izin, kurtarma kodu. `AgentChannel` kilitliyken ayar değişikliğini reddeder. `AlertWatcher`: 24 saat ulaşılamayan kilitli telefon |
 | 2026-12-31 | 7.4.4 | `PhoneLock.closed(işlev)`: kamera, ana ekran kısayolları ve dosya paylaşma da kapanır |
+| 2026-12-31 | 7.4.5 | `PhoneLock` `app`: ana ekran kısayolları, Bilgisayarı ver ve paylaşma menüsü de kapanır |

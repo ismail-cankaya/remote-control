@@ -323,6 +323,7 @@ func (s *ControlServer) lockView(client string) map[string]any {
 			out["managerGone"] = true
 		}
 	}
+	out["known"] = devicelock.Functions
 	out["functions"], out["closed"] = functions, append([]string{}, l.Closed()...)
 	if cur != nil {
 		out["asking"], out["permitSeconds"], out["recovery"] = l.Asking(), seconds(l.Permitted()), cur.Code != nil

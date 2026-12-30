@@ -228,3 +228,4 @@
 | 2026-12-31 | 7.4.2 | `LockClient.permit`, `code`, `manager`, `ask`, `recover`; `ElevationStatus.permit` |
 | 2026-12-31 | 7.4.3 | `DeviceLock.phone` |
 | 2026-12-31 | 7.4.4 | `LockFunction`, `CapabilityState.locked`, `Capabilities.withLocked` |
+| 2026-12-31 | 7.4.5 | `LockFunction.app`, `DeviceLock.known` |

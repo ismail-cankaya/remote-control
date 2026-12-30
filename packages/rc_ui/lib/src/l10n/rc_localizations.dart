@@ -3353,6 +3353,48 @@ abstract class RcLocalizations {
   /// **'Bu işlev kilitli.'**
   String get voiceFunctionLocked;
 
+  /// No description provided for @lockWholeApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamanın tamamı'**
+  String get lockWholeApp;
+
+  /// No description provided for @lockWholeAppHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama açılınca yalnız kilit ekranı görünür'**
+  String get lockWholeAppHint;
+
+  /// No description provided for @lockWholeAppNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Siz yönetmeye devam edersiniz.'**
+  String get lockWholeAppNote;
+
+  /// No description provided for @lockAskApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamanın tamamı da kilitlenir, yalnız kilit ekranı görünür.'**
+  String get lockAskApp;
+
+  /// No description provided for @lockScreenTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulama kilitli'**
+  String get lockScreenTitle;
+
+  /// No description provided for @lockScreenPc.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} yönetiyor. Bilgisayarı kullanmaya devam edebilirsin.'**
+  String lockScreenPc(String device);
+
+  /// No description provided for @lockScreenPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} yönetiyor. Telefonu kullanmaya devam edebilirsin.'**
+  String lockScreenPhone(String device);
+
   /// No description provided for @lockRemove.
   ///
   /// In tr, this message translates to:

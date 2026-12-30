@@ -845,6 +845,15 @@ class FakeMessages implements MessageApi {
 class FakeLock implements RemoteLockApi, LocalLockApi {
   DeviceLock now = const DeviceLock(
     functions: {},
+    known: {
+      LockFunction.screen,
+      LockFunction.files,
+      LockFunction.messages,
+      LockFunction.camera,
+      LockFunction.audio,
+      LockFunction.power,
+      LockFunction.app,
+    },
     accounts: [
       LockAccount(sid: 's1', name: 'cocuk'),
       LockAccount(sid: 's2', name: 'misafir'),
@@ -855,6 +864,11 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
 
   /// Ayarlarla birlikte kilitlenenler; null: eski sürüm.
   Set<LockFunction>? functions = {};
+  Set<LockFunction> get _all => switch (functions) {
+    null => const {},
+    final f when f.contains(LockFunction.app) => LockFunction.values.toSet(),
+    final f => f,
+  };
   final calls = <String>[];
   final ctl = StreamController<void>.broadcast();
 
@@ -873,7 +887,8 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
   }) => DeviceLock(
     state: s,
     functions: functions,
-    closed: s == LockPhase.on ? functions ?? const {} : const {},
+    known: LockFunction.values.toSet(),
+    closed: s == LockPhase.on ? _all : const {},
     mine: mine,
     manager: s == LockPhase.off ? '' : manager,
     managerGone: gone,
@@ -900,9 +915,8 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
   }) => DeviceLock(
     state: s,
     functions: functions,
-    closed: s == LockPhase.on && permit == Duration.zero
-        ? functions ?? const {}
-        : const {},
+    known: LockFunction.values.toSet(),
+    closed: s == LockPhase.on && permit == Duration.zero ? _all : const {},
     phone: true,
     mine: mine,
     manager: s == LockPhase.off ? '' : 'Telefonum',
@@ -925,9 +939,8 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
   }) => DeviceLock(
     state: LockPhase.on,
     functions: functions,
-    closed: effective && permit == Duration.zero
-        ? functions ?? const {}
-        : const {},
+    known: LockFunction.values.toSet(),
+    closed: effective && permit == Duration.zero ? _all : const {},
     mine: true,
     manager: 'Telefonum',
     effective: effective,
