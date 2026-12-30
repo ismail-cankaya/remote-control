@@ -276,6 +276,17 @@ Dijital denge ekranları 1.2.0 ile. Motor değişmedi; bilgisayardaki 1.1.0 moto
 - [x] **4.** Denge sekmesinin üstünde bilgisayarlar ve "Bütün bilgisayarlarda bugün"
 - [ ] Gerçek bilgisayarda: iki hesapta tek toplam süre, tepsi ve telefon düğmesinden verme, parolayla geri alma, süre dolunca kararma
 
+## 6.6.4 — Denetlediklerim
+
+**Sorun:** 6.6.3'teki "Kardeşime verdim" sözleri tek bir aileye göreydi. Uygulama genel kullanıma açılacak.
+
+**Plan** (motor ve kurallar değişmez, var olan çocuk profilleri kullanılır; mevcut profil, kural ve süreler olduğu gibi kalır):
+
+- [ ] **1.** Dijital dengede **Denetlediklerim**: kişi eklenir, adı ve isteğe bağlı yaş aralığı yazılır, kendi Windows hesabı varsa seçilir. O hesabın kuralları profile taşınır. Yaş yalnız bilgisayarda ve eşleşmiş cihazlarda durur
+- [ ] **2.** **Bu bilgisayarı kime veriyorsun?**: kişiler adıyla listelenir; seçilenin süresi ve kuralları geçer. İlk seferde parola bir kez sorulur, sonra vermek parola istemez. Geri almak her zaman parola ister
+- [ ] **3.** Aynı adlar tepsi menüsünde ve telefonun hızlı ayar düğmesinde
+- [ ] **4.** Kişiye özel sözler ekranlardan, tepsiden, telefondan, iki dilden, kılavuzdan ve sürüm notundan kalkar
+
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 
 Geçti:
