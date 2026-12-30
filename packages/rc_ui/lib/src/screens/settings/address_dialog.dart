@@ -3,6 +3,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/providers.dart';
+import '../../widgets/motion.dart';
 
 const kDefaultAgentPort = 47800;
 
@@ -26,7 +27,7 @@ bool isValidHost(String host) {
 
 /// Elle ek adres ve isteğe bağlı adını sorar; vazgeçilirse null.
 Future<(AgentAddress, String)?> showAddressDialog(BuildContext context) =>
-    showDialog<(AgentAddress, String)>(
+    showRcDialog<(AgentAddress, String)>(
       context: context,
       builder: (_) => const _AddressDialog(),
     );

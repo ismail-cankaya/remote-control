@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/last_value.dart';
 import '../../state/now_playing.dart';
 import '../../state/panel_providers.dart';
 import 'panel_common.dart';
@@ -15,7 +16,7 @@ NowPlaying? watchNowPlaying(WidgetRef ref, String deviceId, Capabilities? c) {
   final m = ref.watch(nowPlayingProvider(deviceId));
   // Okunamıyorsa eski parça değil, bugünkü düğmeler görünür.
   if (m.hasError) return null;
-  final v = m.value;
+  final v = watchLast(ref, nowPlayingProvider(deviceId));
   return v != null && v.active ? v : null;
 }
 

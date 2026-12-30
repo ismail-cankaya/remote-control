@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/providers.dart';
+import '../widgets/motion.dart';
 
 /// "Bu kumandanın adı": kumandanın bağlandığı cihazlarda görünen adını değiştirir.
 Future<void> showClientNameDialog(BuildContext context) async {
@@ -26,7 +27,7 @@ Future<String?> showNameDialog(
   required String hint,
   required String initial,
   bool allowEmpty = false,
-}) => showDialog<String>(
+}) => showRcDialog<String>(
   context: context,
   builder: (_) => _NameDialog(
     title: title,

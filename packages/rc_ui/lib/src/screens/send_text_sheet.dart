@@ -7,8 +7,8 @@ import 'package:rc_core/rc_core.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/open_any_address.dart';
 import '../state/providers.dart';
-import '../theme/rc_colors.dart';
 import '../theme.dart' show kBoxRadius;
+import '../theme/rc_colors.dart';
 import 'error_text.dart';
 
 /// Gönderildi iletisinin ekranda kalma süresi.

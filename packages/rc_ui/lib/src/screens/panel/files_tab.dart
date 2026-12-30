@@ -17,8 +17,8 @@ import 'format.dart';
 import 'mobile_data.dart';
 import 'panel_common.dart';
 import 'processes_tab.dart' show foldForSearch;
-import 'transfers_sheet.dart';
 import 'root_label.dart';
+import 'transfers_sheet.dart';
 
 /// Klasörler önce; sonra [sort] ölçütü (boyut ve tarih büyükten küçüğe),
 /// eşitlikte ad (Türkçe büyük/küçük harf duyarsız).

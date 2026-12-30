@@ -5,8 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
-import '../../widgets/admin_mode.dart';
 import '../../theme/rc_colors.dart';
+import '../../widgets/admin_mode.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/settings_group.dart';
 import '../../widgets/weekdays.dart';
 import '../panel/panel_common.dart';
@@ -106,7 +107,7 @@ class AutomationSettings extends ConsumerWidget {
     List<PairedClient> clients,
     bool battery,
   ) async {
-    final rule = await showDialog<AutomationRule>(
+    final rule = await showRcDialog<AutomationRule>(
       context: context,
       builder: (_) => _RuleDialog(clients: clients, battery: battery),
     );
@@ -188,7 +189,7 @@ class AutomationSettings extends ConsumerWidget {
         NavRow(
           title: l10n.automationHistory,
           subtitle: l10n.automationHistoryHint,
-          onTap: () => showDialog<void>(
+          onTap: () => showRcDialog<void>(
             context: context,
             builder: (_) => _HistoryDialog(deviceId, clients: clients),
           ),

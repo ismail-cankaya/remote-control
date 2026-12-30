@@ -3,12 +3,13 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/agent_gateway.dart';
+import '../widgets/motion.dart';
 import 'error_text.dart';
 
 /// SAS kodunu gösterir; kullanıcı "Kodlar aynı" derse PC onayını bekler ve eşleşen ajanı döner.
 /// İptalde (veya hata sonrası kapatmada) oturum iptal edilir ve null döner.
 Future<PairedAgent?> showSasDialog(BuildContext context, SasSession session) =>
-    showDialog<PairedAgent>(
+    showRcDialog<PairedAgent>(
       context: context,
       barrierDismissible: false,
       builder: (_) => _SasDialog(session),

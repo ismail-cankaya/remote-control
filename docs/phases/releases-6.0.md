@@ -27,6 +27,7 @@
 | 6.6.1 | Menüde cihazlar en üstte, sade cihaz sayfası | `feature/6.6.1-device-menu` | 129 | — | 👀 |
 | 6.6.2 | Süre sınırı uyarısı kimin sınırı olduğunu söylüyor | `feature/6.6.2-limit-notice` | 130 | — | 👀 |
 | 6.6.3 | Sade Dijital denge ve "Kardeşime verdim" | `feature/6.6.3-simple-balance` | 131 | — | 👀 |
+| 6.6.4 | Geçişler | `feature/6.6.4-page-transitions` | 132 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -275,6 +276,14 @@ Dijital denge ekranları 1.2.0 ile. Motor değişmedi; bilgisayardaki 1.1.0 moto
 - [x] **3.** "Kardeşime verdim" / "Geri aldım": kişi sayfası, tepsi menüsü ve telefonun hızlı ayar düğmesi. Bağlı kardeş yeniden sorulmaz ([ADR-0071](../adr/0071-child-in-use-mode.md) kural 8, [ADR-0073](../adr/0073-child-profiles.md) kural 3)
 - [x] **4.** Denge sekmesinin üstünde bilgisayarlar ve "Bütün bilgisayarlarda bugün"
 - [ ] Gerçek bilgisayarda: iki hesapta tek toplam süre, tepsi ve telefon düğmesinden verme, parolayla geri alma, süre dolunca kararma
+
+## 6.6.4 — Geçişler
+
+- [x] **1.** Ana sayfaya dönünce başlık, cihaz şeridi ve düğmeler birlikte gelir. İşlemci ve bellek için yer baştan ayrılır, son okunan değer yazılı kalır. Cihaz şeridi ilk karede seçili cihazdadır
+- [x] **2.** Sekme: eski solar, yeni yerinde belirir (0,2 sn). Sayfa: sağdan hafif kayar (0,25 sn), geri dönerken ters yön (0,2 sn)
+- [x] **3.** Menü soldan gelir, arkası kararır (0,25 sn). Pencere telefonda alttan, bilgisayarda ortadan açılır (0,2 sn)
+- [x] **4.** Sistemde animasyon kapalıysa uygulamada da kapalıdır. Sayfaların yeri ve içeriği değişmedi
+- [ ] Gerçek telefonda ve bilgisayarda: geçişlerin akıcılığı, sekmeler arasında hızlı gidip gelme, ekran görüntüsü açıkken geri dönme
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

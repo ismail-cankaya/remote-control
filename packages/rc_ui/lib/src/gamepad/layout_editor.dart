@@ -8,6 +8,7 @@ import '../l10n/rc_localizations.dart';
 import '../screens/panel/panel_common.dart' show confirmDialog;
 import '../screens/settings/look_settings.dart';
 import '../theme/rc_colors.dart';
+import '../widgets/motion.dart';
 import '../widgets/settings_group.dart';
 import 'landscape_scope.dart';
 import 'pad_layout.dart';
@@ -217,7 +218,7 @@ class _LayoutEditorScreenState extends ConsumerState<LayoutEditorScreen> {
       IconButton(
         tooltip: l10n.padSettings,
         icon: const Icon(Icons.tune),
-        onPressed: () => showDialog<void>(
+        onPressed: () => showRcDialog<void>(
           context: context,
           builder: (_) => _SettingsDialog(editor: _e),
         ),

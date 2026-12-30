@@ -12,6 +12,7 @@ import '../../screen/last_frame.dart';
 import '../../screen/screen_session.dart';
 import '../../screen/screen_top_bar.dart' show qualityLabel;
 import '../../state/app_prefs.dart';
+import '../../state/last_value.dart';
 import '../../theme.dart';
 import '../../theme/rc_colors.dart';
 import '../panel/format.dart';
@@ -38,7 +39,7 @@ class ScreenHero extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final on = state == CapabilityState.available;
     final monitors = on
-        ? ref.watch(screenMonitorsProvider(deviceId)).value?.length
+        ? watchLast(ref, screenMonitorsProvider(deviceId))?.length
         : null;
     final quality = ref.watch(
       appPrefsProvider.select((p) => qualityFor(p, deviceId)),

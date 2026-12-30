@@ -9,6 +9,7 @@ import '../../state/agent_session.dart';
 import '../../state/panel_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../bluetooth_input_page.dart';
@@ -69,7 +70,7 @@ class _RemoteInputPageState extends ConsumerState<RemoteInputPage> {
   };
 
   /// Yönetici pencereleri girişi sessizce atar; ajan bunu bilemez, kullanıcıya söylenir.
-  Future<void> _help() => showDialog<void>(
+  Future<void> _help() => showRcDialog<void>(
     context: context,
     builder: (context) {
       final l10n = RcLocalizations.of(context);

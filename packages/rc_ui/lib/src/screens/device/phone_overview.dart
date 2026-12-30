@@ -6,18 +6,19 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
 import '../../state/apps_providers.dart';
+import '../../state/last_value.dart';
 import '../../state/panel_providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../../widgets/settings_group.dart';
 import '../panel/format.dart';
+import '../panel/now_playing_card.dart';
 import '../panel/power_section.dart';
 import '../panel/system_cards.dart';
 import 'clipboard_box.dart';
 import 'device_info_card.dart';
 import 'find_phone_box.dart';
-import '../panel/now_playing_card.dart';
 import 'pc_audio_box.dart';
 import 'screen_hero.dart';
 
@@ -57,12 +58,12 @@ class PhoneOverview extends ConsumerWidget {
       (s) => s.def.id == DeviceSection.audio && s.enabled,
     );
     final audio = caps?.of(Cap.audioVolume) == CapabilityState.available
-        ? ref.watch(audioProvider(deviceId)).value
+        ? watchLast(ref, audioProvider(deviceId))
         : null;
 
     final playing = watchNowPlaying(ref, deviceId, caps);
     final windows = caps?.of(Cap.windowControl) == CapabilityState.available
-        ? ref.watch(windowsProvider(deviceId)).value
+        ? watchLast(ref, windowsProvider(deviceId))
         : null;
 
     String hint(DeviceSection s) => switch (s) {
@@ -195,7 +196,7 @@ class _Grid extends StatelessWidget {
   );
 }
 
-/// İki küçük ölçer: PC'de işlemci ve bellek, telefonda pil ve bellek. Bilinmeyen çizilmez.
+/// İki küçük ölçer: PC'de işlemci ve bellek, telefonda pil ve bellek. Bilgi beklenirken – yazar, bilinmeyen çizilmez.
 class OverviewMeters extends ConsumerWidget {
   const OverviewMeters({
     super.key,
@@ -208,19 +209,27 @@ class OverviewMeters extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    final s = ref.watch(systemInfoProvider(deviceId)).value;
-    if (s == null) return const SizedBox.shrink();
-    final meters = [
-      if (android)
-        if (s.battery case final b?) (l10n.batteryLabel, b.percent),
-      if (!android)
-        if (s.cpu.percent case final v?) (l10n.cpuLabel, v.round()),
-      if (s.memory.totalBytes > 0)
-        (
-          l10n.memoryLabel,
-          (s.memory.usedBytes * 100 / s.memory.totalBytes).round(),
-        ),
-    ];
+    if (ref.watch(systemInfoProvider(deviceId)).hasError) {
+      return const SizedBox.shrink();
+    }
+    final s = watchLast(ref, systemInfoProvider(deviceId));
+    // Bilgi gelmeden de yeri ayrılır: altındaki kutular kaymaz.
+    final meters = s == null
+        ? [
+            (android ? l10n.batteryLabel : l10n.cpuLabel, null),
+            (l10n.memoryLabel, null),
+          ]
+        : [
+            if (android)
+              if (s.battery case final b?) (l10n.batteryLabel, b.percent),
+            if (!android)
+              if (s.cpu.percent case final v?) (l10n.cpuLabel, v.round()),
+            if (s.memory.totalBytes > 0)
+              (
+                l10n.memoryLabel,
+                (s.memory.usedBytes * 100 / s.memory.totalBytes).round(),
+              ),
+          ];
     if (meters.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
@@ -231,8 +240,8 @@ class OverviewMeters extends ConsumerWidget {
             Expanded(
               child: MeterBar(
                 label: label,
-                value: l10n.percentValue(value),
-                fraction: value / 100,
+                value: value == null ? '–' : l10n.percentValue(value),
+                fraction: (value ?? 0) / 100,
               ),
             ),
           ],

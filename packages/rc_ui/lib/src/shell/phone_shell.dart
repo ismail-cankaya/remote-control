@@ -13,13 +13,14 @@ import '../screens/devices_screen.dart';
 import '../screens/section_pick.dart';
 import '../screens/transfers_page.dart';
 import '../state/clipboard_sync.dart';
+import '../state/folder_sync.dart';
 import '../state/home_shortcuts.dart';
 import '../state/pc_alerts.dart';
-import '../state/folder_sync.dart';
 import '../state/photo_backup.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/device_chips.dart';
+import '../widgets/motion.dart';
 import '../widgets/page_frame.dart';
 import 'lazy_stack.dart';
 import 'pairing_host.dart';
@@ -88,6 +89,7 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
         (n) => (n.page, n.deviceId, n.section, n.menuOpen, n.canGoBack),
       ),
     );
+    final place = ref.watch(navProvider.select(motionPlace));
     final nav = ref.read(navProvider.notifier);
     return PairingHost(
       child: PopScope(
@@ -112,30 +114,36 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
                       tooltip: l10n.menuTitle,
                       onPressed: () => nav.setMenu(true),
                     ),
-                    child: LazyStack(
-                      index: page.index,
-                      builders: [
-                        (_) => device != null
-                            ? DevicePage(
-                                key: ValueKey(device),
-                                deviceId: device,
-                                header: DeviceChips(
-                                  selected: device,
-                                  onPick: nav.openDevice,
-                                  onAll: nav.closeDevice,
-                                ),
-                                overview: (_, caps) =>
-                                    PhoneOverview(deviceId: device, caps: caps),
-                              )
-                            : tabSections.contains(section)
-                            ? SectionPickPage(
-                                section: section,
-                                qrScanner: widget.qrScanner,
-                              )
-                            : DevicesScreen(qrScanner: widget.qrScanner),
-                        (_) => const TransfersPage(),
-                        (_) => widget.settings,
-                      ],
+                    child: PageMotion(
+                      place: place,
+                      background: RcColors.of(context).ground,
+                      child: LazyStack(
+                        index: page.index,
+                        builders: [
+                          (_) => device != null
+                              ? DevicePage(
+                                  key: ValueKey(device),
+                                  deviceId: device,
+                                  header: DeviceChips(
+                                    selected: device,
+                                    onPick: nav.openDevice,
+                                    onAll: nav.closeDevice,
+                                  ),
+                                  overview: (_, caps) => PhoneOverview(
+                                    deviceId: device,
+                                    caps: caps,
+                                  ),
+                                )
+                              : tabSections.contains(section)
+                              ? SectionPickPage(
+                                  section: section,
+                                  qrScanner: widget.qrScanner,
+                                )
+                              : DevicesScreen(qrScanner: widget.qrScanner),
+                          (_) => const TransfersPage(),
+                          (_) => widget.settings,
+                        ],
+                      ),
                     ),
                   ),
                 ),

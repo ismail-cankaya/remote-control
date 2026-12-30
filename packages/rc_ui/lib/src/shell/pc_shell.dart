@@ -29,8 +29,10 @@ import '../state/notification_mirror.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
 import '../support/pc_call_page.dart';
+import '../theme.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/device_icon.dart';
+import '../widgets/motion.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/side_item.dart';
 import '../widgets/status_dot.dart';
@@ -194,29 +196,33 @@ class _PcShellState extends ConsumerState<PcShell> {
               tooltip: l10n.sideMenuShow,
               onPressed: _toggle,
             ),
-      child: LazyStack(
-        index: page.index,
-        builders: [
-          (_) => device == null
-              ? tabSections.contains(section)
-                    ? SectionPickPage(section: section)
-                    : const DevicesScreen()
-              : DevicePage(
-                  key: ValueKey(device),
-                  deviceId: device,
-                  overview: (_, caps) =>
-                      PcOverview(deviceId: device, caps: caps),
-                  processes: (_, caps) =>
-                      ProcessTable(deviceId: device, caps: caps),
-                ),
-          (_) => const TransfersPage(),
-          (_) => widget.settings,
-        ],
+      child: PageMotion(
+        place: ref.watch(navProvider.select(motionPlace)),
+        background: c.ground,
+        child: LazyStack(
+          index: page.index,
+          builders: [
+            (_) => device == null
+                ? tabSections.contains(section)
+                      ? SectionPickPage(section: section)
+                      : const DevicesScreen()
+                : DevicePage(
+                    key: ValueKey(device),
+                    deviceId: device,
+                    overview: (_, caps) =>
+                        PcOverview(deviceId: device, caps: caps),
+                    processes: (_, caps) =>
+                        ProcessTable(deviceId: device, caps: caps),
+                  ),
+            (_) => const TransfersPage(),
+            (_) => widget.settings,
+          ],
+        ),
       ),
     );
     final menu = TweenAnimationBuilder<double>(
       tween: Tween(end: open ? 1 : 0),
-      duration: still ? Duration.zero : const Duration(milliseconds: 180),
+      duration: still ? Duration.zero : kMotionOpen,
       curve: Curves.easeOutCubic,
       builder: (_, v, child) => v == 0
           ? const SizedBox.shrink()
@@ -254,16 +260,25 @@ class _PcShellState extends ConsumerState<PcShell> {
               ],
             ),
             if (_narrow) ...[
-              if (overlay)
-                GestureDetector(
-                  onTap: _toggle,
-                  behavior: HitTestBehavior.opaque,
-                  child: Semantics(
-                    label: l10n.menuClose,
-                    button: true,
-                    child: ColoredBox(color: c.ground.withValues(alpha: .6)),
+              IgnorePointer(
+                ignoring: !overlay,
+                child: ExcludeSemantics(
+                  excluding: !overlay,
+                  child: GestureDetector(
+                    onTap: _toggle,
+                    behavior: HitTestBehavior.opaque,
+                    child: Semantics(
+                      label: l10n.menuClose,
+                      button: true,
+                      child: AnimatedOpacity(
+                        opacity: overlay ? 1 : 0,
+                        duration: still ? Duration.zero : kMotionOpen,
+                        child: const ColoredBox(color: kMenuShade),
+                      ),
+                    ),
                   ),
                 ),
+              ),
               Align(alignment: Alignment.centerLeft, child: menu),
             ],
           ],

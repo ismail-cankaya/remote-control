@@ -1,5 +1,3 @@
-import '../l10n/rc_localizations.dart';
-
 import 'package:rc_core/rc_core.dart';
 
 import '../bluetooth_input/bt_input_session.dart'
@@ -8,6 +6,7 @@ import '../bluetooth_input/bt_input_session.dart'
         kPadBluetoothFailed,
         kPadBluetoothOff,
         kPadBluetoothPermission;
+import '../l10n/rc_localizations.dart';
 import '../screens/error_text.dart';
 import 'gamepad_session.dart';
 import 'pad_layout.dart';

@@ -11,6 +11,7 @@ import '../../state/files_providers.dart';
 import '../../state/providers.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/device_icon.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../../widgets/status_dot.dart';
@@ -210,7 +211,7 @@ class DeviceSettings extends ConsumerWidget {
   ) async {
     final l10n = RcLocalizations.of(context);
     // Kayıt: seçim (null = varsayılan); pencere kapatılırsa kayıt da null.
-    final picked = await showDialog<(ScreenQuality?,)>(
+    final picked = await showRcDialog<(ScreenQuality?,)>(
       context: context,
       builder: (ctx) => SimpleDialog(
         title: Text(l10n.deviceQualityTitle),

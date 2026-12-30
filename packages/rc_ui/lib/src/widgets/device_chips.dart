@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
@@ -7,12 +8,13 @@ import '../state/providers.dart';
 import '../theme.dart';
 import '../theme/rc_colors.dart';
 import 'device_icon.dart';
+import 'motion.dart';
 import 'page_frame.dart';
 import 'status_dot.dart';
 
 /// Eşli cihazlar yan yana; seçili olan görünür yere kaydırılır. [onAll] verilirse sonda [allLabel]
 /// ("Tüm cihazlar") durur. [onHere] verilirse başta bu cihaz vardır; [selected] null iken seçilidir.
-class DeviceChips extends ConsumerWidget {
+class DeviceChips extends ConsumerStatefulWidget {
   const DeviceChips({
     super.key,
     required this.selected,
@@ -31,18 +33,48 @@ class DeviceChips extends ConsumerWidget {
   final List<PairedAgent>? agents;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DeviceChips> createState() => _DeviceChipsState();
+}
+
+class _DeviceChipsState extends ConsumerState<DeviceChips> {
+  final _selected = GlobalKey();
+  late final _scroll = _StripController(_place);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Seçili cihazı ortalayan kaydırma; satır yeni yerleşti, daha çizilmedi. Boyut yerine komşu
+  /// kutuların yeri okunur.
+  double? _place(double viewport, double max) {
+    final item = _selected.currentContext?.findRenderObject();
+    if (item is! RenderBox) return null;
+    final place = item.parentData! as FlexParentData;
+    final from = place.offset.dx;
+    final next = place.nextSibling?.parentData as FlexParentData?;
+    final p = pagePadding(context);
+    final to = next?.offset.dx ?? max + viewport - 2 * p;
+    return p + (from + to) / 2 - viewport / 2;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final DeviceChips(:selected, :onPick, :onAll, :allLabel, :onHere) = widget;
     final l10n = RcLocalizations.of(context);
     final agents =
-        this.agents ?? ref.watch(pairedAgentsProvider).value ?? const [];
+        widget.agents ?? ref.watch(pairedAgentsProvider).value ?? const [];
     final p = pagePadding(context);
     return SingleChildScrollView(
+      controller: _scroll,
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.fromLTRB(p, 0, p, 12),
       child: Row(
         children: [
           if (onHere case final here?)
             Padding(
+              key: selected == null ? _selected : null,
               padding: const EdgeInsets.only(right: 8),
               child: _Chip(
                 icon: Icons.computer,
@@ -53,9 +85,9 @@ class DeviceChips extends ConsumerWidget {
             ),
           for (final a in agents)
             Padding(
+              key: a.deviceId == selected ? _selected : ValueKey(a.deviceId),
               padding: const EdgeInsets.only(right: 8),
               child: _Chip(
-                key: ValueKey(a.deviceId),
                 icon: deviceIcon(a.platform),
                 label: a.displayName,
                 presence: ref.watch(presenceProvider(a.deviceId)),
@@ -76,9 +108,48 @@ class DeviceChips extends ConsumerWidget {
   }
 }
 
+/// İlk yerleşimde, çizilmeden önce seçili kutuyu görünür yere getirir.
+class _StripController extends ScrollController {
+  _StripController(this.place);
+  final double? Function(double viewport, double max) place;
+
+  @override
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _StripPosition(
+    place,
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+  );
+}
+
+class _StripPosition extends ScrollPositionWithSingleContext {
+  _StripPosition(
+    this.place, {
+    required super.physics,
+    required super.context,
+    super.oldPosition,
+  });
+  final double? Function(double viewport, double max) place;
+  var _placed = false;
+
+  @override
+  bool applyContentDimensions(double min, double max) {
+    if (!_placed) {
+      if (place(viewportDimension, max) case final to?) {
+        _placed = true;
+        correctPixels(to.clamp(min, max));
+      }
+    }
+    return super.applyContentDimensions(min, max);
+  }
+}
+
 class _Chip extends StatefulWidget {
   const _Chip({
-    super.key,
     required this.icon,
     required this.label,
     required this.selected,
@@ -97,12 +168,6 @@ class _Chip extends StatefulWidget {
 
 class _ChipState extends State<_Chip> {
   @override
-  void initState() {
-    super.initState();
-    _reveal();
-  }
-
-  @override
   void didUpdateWidget(_Chip old) {
     super.didUpdateWidget(old);
     if (widget.selected && !old.selected) _reveal();
@@ -113,8 +178,11 @@ class _ChipState extends State<_Chip> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Yalnız kendi yatay listesi kayar; sayfa yerinde kalır.
-      Scrollable.of(context).position
-          .ensureVisible(context.findRenderObject()!, alignment: .5);
+      Scrollable.of(context).position.ensureVisible(
+        context.findRenderObject()!,
+        alignment: .5,
+        duration: motionOff(context) ? Duration.zero : kMotionShort,
+      );
     });
   }
 

@@ -10,6 +10,7 @@ import '../screens/error_text.dart';
 import '../state/bluetooth_link.dart';
 import '../state/panel_providers.dart';
 import '../state/providers.dart';
+import 'motion.dart';
 
 /// Cihaza hangi yoldan bağlanıldığını gösteren ve değiştiren düğme (ADR-0042 §8). Bu cihazda
 /// Bluetooth yolu yoksa hiç çizilmez.
@@ -39,7 +40,7 @@ class LinkPickerButton extends ConsumerWidget {
     final l = RcLocalizations.of(context);
     final now = ref.read(linkChoiceProvider(deviceId)).choice;
     final path = ref.read(linkPathProvider(deviceId));
-    final choice = await showDialog<LinkChoice>(
+    final choice = await showRcDialog<LinkChoice>(
       context: context,
       builder: (c) => SimpleDialog(
         title: Text(l.linkTitle),
@@ -82,7 +83,7 @@ class LinkPickerButton extends ConsumerWidget {
     );
     if (choice == null || choice == now || !context.mounted) return;
     if (choice == LinkChoice.bluetooth && _streaming(ref)) {
-      final ok = await showDialog<bool>(
+      final ok = await showRcDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
           content: Text(l.linkStopsStream),

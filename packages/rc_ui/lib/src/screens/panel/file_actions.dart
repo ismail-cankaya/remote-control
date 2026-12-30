@@ -3,6 +3,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/agent_session.dart';
+import '../../widgets/motion.dart';
 import 'panel_common.dart';
 
 final _forbidden = RegExp(r'[\\/:*?"<>|\x00-\x1f]');
@@ -25,7 +26,7 @@ Future<String?> askFileName(
   required String confirmLabel,
   String initial = '',
 }) {
-  return showDialog<String>(
+  return showRcDialog<String>(
     context: context,
     builder: (_) =>
         _NameDialog(title: title, confirmLabel: confirmLabel, initial: initial),
@@ -174,7 +175,7 @@ Future<bool> deleteEntries(
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.filesDeleted)));
   } else {
-    await showDialog<void>(
+    await showRcDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.filesDeleteFailedTitle),

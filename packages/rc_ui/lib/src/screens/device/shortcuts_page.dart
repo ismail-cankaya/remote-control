@@ -10,6 +10,7 @@ import '../../state/apps_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../state/shortcuts.dart';
 import '../../theme/rc_colors.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
 import '../panel/format.dart';
@@ -216,7 +217,7 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
   }
 
   Future<void> _add(List<Shortcut> now) async {
-    final s = await showDialog<Shortcut>(
+    final s = await showRcDialog<Shortcut>(
       context: context,
       builder: (_) => _AddDialog(deviceId: widget.deviceId, caps: widget.caps),
     );
@@ -228,7 +229,7 @@ class _ShortcutsPageState extends ConsumerState<ShortcutsPage> {
   Future<void> _editPage({required bool rename}) async {
     final pages = _pages;
     final l10n = RcLocalizations.of(context);
-    final name = await showDialog<String>(
+    final name = await showRcDialog<String>(
       context: context,
       builder: (_) => _PageNameDialog(
         title: rename ? l10n.shortcutPageRename : l10n.shortcutPageAdd,

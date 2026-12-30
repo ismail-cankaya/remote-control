@@ -16,6 +16,7 @@ import '../state/pc_alerts.dart';
 import '../state/providers.dart';
 import '../state/quick_approver.dart';
 import '../widgets/managed_device_bar.dart';
+import '../widgets/motion.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import 'error_text.dart';
@@ -358,7 +359,7 @@ class _RemoveState extends ConsumerState<_Remove> {
   Future<void> _run(GuardRemover r) async {
     final l10n = RcLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final yes = await showDialog<bool>(
+    final yes = await showRcDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l10n.guardRemoveTitle),

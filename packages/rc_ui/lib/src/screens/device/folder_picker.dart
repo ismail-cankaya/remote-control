@@ -3,12 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/files_providers.dart';
+import '../../widgets/motion.dart';
 import '../error_text.dart';
 import '../panel/root_label.dart';
 
 /// Karşı cihazda klasör seçtirir; vazgeçilirse null.
 Future<String?> pickRemoteFolder(BuildContext context, String deviceId) =>
-    showDialog<String>(
+    showRcDialog<String>(
       context: context,
       builder: (_) => _FolderPicker(deviceId: deviceId),
     );

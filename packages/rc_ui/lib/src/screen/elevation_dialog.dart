@@ -5,6 +5,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../screens/error_text.dart';
+import '../widgets/motion.dart';
 
 /// Onay hatasının kullanıcı metni.
 String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
@@ -40,7 +41,7 @@ Future<(bool, String?)> showElevationDialog(
   required ElevateFn elevate,
   void Function(ModalRoute<Object?> route)? onRoute,
 }) async {
-  final r = await showDialog<(bool, String?)>(
+  final r = await showRcDialog<(bool, String?)>(
     context: context,
     barrierDismissible: false,
     builder: (c) {

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bluetooth_input/bt_input_session.dart';
 import '../l10n/rc_localizations.dart';
 import '../theme/rc_colors.dart';
+import '../widgets/motion.dart';
 import 'gamepad_session.dart';
 import 'landscape_scope.dart';
 import 'pad_device.dart';
@@ -133,7 +134,7 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen>
     if (_menuOpen) return;
     _menuOpen = true;
     final l10n = RcLocalizations.of(context);
-    final close = await showDialog<bool>(
+    final close = await showRcDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(padLayoutName(l10n, widget.layout)),

@@ -1,5 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../nav/nav_state.dart';
+import '../widgets/motion.dart';
+
+/// Kabuğun gösterdiği yer, geçişi seçmek için.
+MotionPlace motionPlace(NavState n) => MotionPlace(
+  (
+    n.page,
+    n.deviceId,
+    n.section,
+    n.settings,
+    n.settingsDeviceId,
+    n.settingsAddresses,
+  ),
+  tab: n.tab,
+  depth: n.depth,
+);
+
 /// Üst sayfalar: ilk açıldığında kurulur, sonra canlı kalır (kaydırma, açık kod, oturum).
 class LazyStack extends StatefulWidget {
   const LazyStack({super.key, required this.index, required this.builders});

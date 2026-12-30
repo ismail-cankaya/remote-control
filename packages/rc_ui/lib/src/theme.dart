@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme/rc_palettes.dart';
+import 'widgets/motion.dart';
 
 /// Kutu ve düğme köşeleri (tasarım §6).
 const kBoxRadius = 20.0;
@@ -11,6 +12,9 @@ const kButtonRadius = 12.0;
 /// Dokunma alanının en küçük kenarı; PC'deki sık listelerde [kDenseRow].
 const kTouchTarget = 44.0;
 const kDenseRow = 32.0;
+
+/// Açılan menünün arkasındaki karartma.
+const kMenuShade = Color(0x66000000);
 
 /// Uygulamaların ortak teması (Material 3). Bütün renkler [rcPalette]'ten gelir.
 ThemeData buildRcTheme(
@@ -63,6 +67,11 @@ ThemeData buildRcTheme(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: c.ground,
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final p in TargetPlatform.values) p: const RcPageTransitions(),
+      },
+    ),
     // Klavye odağı: varsayılan %12 gri, kutu zeminlerinde seçilmiyor.
     focusColor: c.accent.withValues(alpha: 0.28),
     fontFamily: 'Manrope',

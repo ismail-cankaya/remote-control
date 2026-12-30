@@ -8,6 +8,7 @@ import '../l10n/rc_localizations.dart';
 import '../screens/error_text.dart';
 import '../screens/sas_dialog.dart';
 import '../screens/this_device/admin_gateway.dart';
+import '../widgets/motion.dart';
 
 /// Bu cihazda açık olan eşleştirme oturumu (kod ve QR); yoksa null.
 class PairingOfferNotifier extends Notifier<PairingOffer?> {
@@ -117,7 +118,7 @@ class _PairingHostState extends ConsumerState<PairingHost> {
   /// true: onay, false: ret, null: pencere olay nedeniyle kapandı.
   Future<bool?> _askSas(String sas, String clientName, {bool guest = false}) {
     final l10n = RcLocalizations.of(context);
-    return showDialog<bool>(
+    return showRcDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (c) {

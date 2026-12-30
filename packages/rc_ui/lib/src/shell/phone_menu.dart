@@ -15,11 +15,12 @@ import '../theme.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/device_chips.dart';
 import '../widgets/device_icon.dart';
+import '../widgets/motion.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/side_item.dart';
-import '../widgets/unread_badge.dart';
 import '../widgets/status_dot.dart';
+import '../widgets/unread_badge.dart';
 
 /// Telefonun tam ekran menüsü. Menü düğmesi sayfadakiyle aynı yerdedir; yeniden basınca, sola
 /// kaydırınca, alt menünün orta tuşuyla veya geri tuşuyla kapanır. Kaydırırken parmağı izler.
@@ -34,10 +35,7 @@ class PhoneMenu extends ConsumerStatefulWidget {
 class _PhoneMenuState extends ConsumerState<PhoneMenu>
     with SingleTickerProviderStateMixin {
   static const _fling = 365.0; // px/sn; Material çekmecesiyle aynı eşik
-  late final _open = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 240),
-  );
+  late final _open = AnimationController(vsync: this, duration: kMotionOpen);
 
   @override
   void initState() {
@@ -55,7 +53,7 @@ class _PhoneMenuState extends ConsumerState<PhoneMenu>
   }
 
   void _settle(bool open) {
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if (motionOff(context)) {
       _open.value = open ? 1 : 0;
     } else {
       _open.animateTo(open ? 1 : 0, curve: Curves.easeOutCubic);
@@ -75,29 +73,42 @@ class _PhoneMenuState extends ConsumerState<PhoneMenu>
     animation: _open,
     builder: (context, child) {
       if (_open.value == 0) return const SizedBox.shrink();
-      return FractionalTranslation(
-        translation: Offset(_open.value - 1, 0),
-        child: GestureDetector(
-          onHorizontalDragStart: (_) => _open.stop(),
-          onHorizontalDragUpdate: (d) =>
-              _open.value += (d.primaryDelta ?? 0) / context.size!.width,
-          onHorizontalDragEnd: _dragEnd,
-          onHorizontalDragCancel: () => _settle(ref.read(navProvider).menuOpen),
-          child: Material(
-            key: const Key('phoneMenu'),
-            color: RcColors.of(context).ground,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              side: _open.value == 1
-                  ? BorderSide.none
-                  : BorderSide(color: RcColors.of(context).line),
-              borderRadius: BorderRadius.horizontal(
-                right: Radius.circular(lerpDouble(kBoxRadius, 0, _open.value)!),
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          IgnorePointer(
+            child: ColoredBox(
+              color: kMenuShade.withValues(alpha: kMenuShade.a * _open.value),
+            ),
+          ),
+          FractionalTranslation(
+            translation: Offset(_open.value - 1, 0),
+            child: GestureDetector(
+              onHorizontalDragStart: (_) => _open.stop(),
+              onHorizontalDragUpdate: (d) =>
+                  _open.value += (d.primaryDelta ?? 0) / context.size!.width,
+              onHorizontalDragEnd: _dragEnd,
+              onHorizontalDragCancel: () =>
+                  _settle(ref.read(navProvider).menuOpen),
+              child: Material(
+                key: const Key('phoneMenu'),
+                color: RcColors.of(context).ground,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  side: _open.value == 1
+                      ? BorderSide.none
+                      : BorderSide(color: RcColors.of(context).line),
+                  borderRadius: BorderRadius.horizontal(
+                    right: Radius.circular(
+                      lerpDouble(kBoxRadius, 0, _open.value)!,
+                    ),
+                  ),
+                ),
+                child: child,
               ),
             ),
-            child: child,
           ),
-        ),
+        ],
       );
     },
     child: _MenuContent(qrScanner: widget.qrScanner),

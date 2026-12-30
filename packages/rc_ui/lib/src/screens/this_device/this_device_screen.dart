@@ -7,6 +7,7 @@ import '../../shell/pairing_host.dart';
 import '../../state/providers.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/duration_text.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../messages/conversations_page.dart';
@@ -151,7 +152,7 @@ const guestDurations = [
 /// Süreyi sorar ve misafir kodu açar (ADR-0097).
 Future<void> startGuestPairing(BuildContext context, WidgetRef ref) async {
   final l10n = RcLocalizations.of(context);
-  final picked = await showDialog<Duration>(
+  final picked = await showRcDialog<Duration>(
     context: context,
     builder: (context) => SimpleDialog(
       title: Text(l10n.guestPickTitle),

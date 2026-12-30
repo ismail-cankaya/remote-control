@@ -82,6 +82,24 @@ class NavState {
     _ => RcTab.devices,
   };
 
+  /// Sekmenin içinde kaç sayfa derinde; geçişin yönünü verir.
+  int get depth => switch (page) {
+    RcPage.settings =>
+      settingsDeviceId != null
+          ? (settingsAddresses ? 3 : 2)
+          : settings != null
+          ? 1
+          : 0,
+    RcPage.transfers => 0,
+    RcPage.devices when tabSections.contains(section) => 0,
+    RcPage.devices =>
+      deviceId == null
+          ? 0
+          : section == DeviceSection.overview
+          ? 1
+          : 2,
+  };
+
   NavState copyWith({
     RcPage? page,
     String? Function()? deviceId,

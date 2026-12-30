@@ -5,7 +5,9 @@ import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/agent_session.dart';
+import '../../state/last_value.dart';
 import '../../state/panel_providers.dart';
+import '../../widgets/motion.dart';
 import 'format.dart';
 import 'panel_common.dart';
 
@@ -31,7 +33,7 @@ List<PowerItem> powerItems(
 
   Future<void> schedule(PowerAction action) async {
     final restart = action == PowerAction.restart;
-    final choice = await showDialog<({int delay, bool force})>(
+    final choice = await showRcDialog<({int delay, bool force})>(
       context: context,
       builder: (_) => _ScheduleDialog(restart: restart),
     );
@@ -63,7 +65,7 @@ List<PowerItem> powerItems(
   }
 
   Future<void> logoff() async {
-    final force = await showDialog<bool>(
+    final force = await showRcDialog<bool>(
       context: context,
       builder: (_) => const _LogoffDialog(),
     );
@@ -259,7 +261,7 @@ class PendingPowerBanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
-    final p = ref.watch(powerStateProvider(deviceId)).value;
+    final p = watchLast(ref, powerStateProvider(deviceId));
     if (p == null || !p.at.isAfter(DateTime.now().toUtc())) {
       return const SizedBox.shrink();
     }

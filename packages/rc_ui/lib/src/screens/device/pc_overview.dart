@@ -6,8 +6,8 @@ import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
 import '../../state/app_prefs.dart';
-import '../../state/chat.dart';
 import '../../state/apps_providers.dart';
+import '../../state/chat.dart';
 import '../../state/files_providers.dart';
 import '../../state/panel_providers.dart';
 import '../../theme.dart';
@@ -21,18 +21,18 @@ import '../panel/audio_section.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
 import '../panel/processes_tab.dart';
+import '../panel/root_label.dart';
 import 'app_actions.dart';
 import 'apps_page.dart';
-import 'camera_page.dart';
 import 'apps_section.dart';
+import 'camera_page.dart';
 import 'clipboard_box.dart';
 import 'device_info_card.dart';
+import 'find_phone_box.dart';
 import 'phone_overview.dart' show MeterBar;
 import 'process_table.dart' show KillButton;
-import 'find_phone_box.dart';
 import 'screen_hero.dart';
 import 'shortcuts_page.dart';
-import '../panel/root_label.dart';
 
 /// PC'de Genel bakış: kutular canlıdır; ses, güç ve işlem sonlandırma doğrudan kutudan yapılır.
 class PcOverview extends ConsumerWidget {

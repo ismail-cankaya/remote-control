@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../widgets/motion.dart';
 import '../error_text.dart';
 
 /// Başlıklı panel kartı.
@@ -61,7 +62,7 @@ Future<bool> confirmDialog(
   String? cancelLabel,
 }) async {
   final l10n = RcLocalizations.of(context);
-  final ok = await showDialog<bool>(
+  final ok = await showRcDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       title: Text(title),
