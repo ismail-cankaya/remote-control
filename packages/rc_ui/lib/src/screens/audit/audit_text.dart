@@ -13,6 +13,8 @@ String auditResultText(RcLocalizations l10n, AuditResult r) => switch (r) {
 String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'elevation.begin' => l10n.auditElevationBegin,
   'elevation.end' => l10n.auditElevationEnd,
+  'lock.set' || 'lock.answer' => l10n.lockTitle,
+  'lock.remove' => l10n.auditLockRemove,
   'admin.settings.set' => l10n.auditSettings,
   'admin.pairing.start' => l10n.auditPairing,
   'admin.devices.revoke' => l10n.auditRevoke,
@@ -109,6 +111,7 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       'account_required' => l10n.auditWhyAccount,
       'not_admin' => l10n.auditWhyNotAdmin,
       'limited' => l10n.auditWhyLimited,
+      'locked' => l10n.auditWhyLockedSettings,
       final d
           when e.action == 'support.accept' || e.action == 'support.close' =>
         d.split(',').map((s) => mediumName(l10n, s)).join(', '),

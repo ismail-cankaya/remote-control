@@ -5,6 +5,7 @@ import 'audit.dart';
 import 'automation_models.dart';
 import 'channel.dart';
 import 'balance.dart';
+import 'lock.dart';
 import 'netguard.dart';
 import 'elevation.dart';
 import 'message.dart';
@@ -113,6 +114,9 @@ class AdminClient {
 
   /// Dijital denge (ADR-0099).
   late final BalanceChannel balance = BalanceChannel(_ch.request, _ch.events);
+
+  /// Ayar kilidi (ADR-0105).
+  late final LocalLockApi lock = LockClient(_ch.request, _ch.events);
 
   /// Güvenlik ağı (ADR-0085); kanıt bu bağlantıyla biter.
   late final NetguardApi netguard = NetguardClient(_ch.request, _ch.events);

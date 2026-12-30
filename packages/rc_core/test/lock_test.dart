@@ -1,0 +1,62 @@
+import 'dart:async';
+
+import 'package:rc_core/rc_core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('kilit okunur, bilinmeyen alanlar bozmaz', () {
+    final l = DeviceLock.fromJson({
+      'state': 'on',
+      'effective': true,
+      'manager': 'Telefon',
+      'managerGone': true,
+      'accounts': [
+        {'sid': 's1', 'name': 'cocuk', 'locked': true},
+        {'sid': 's2', 'name': 'misafir'},
+        {'sid': 3},
+        'x',
+      ],
+      'yeni': 1,
+    });
+    expect(l.state, LockPhase.on);
+    expect(l.lockedSids, {'s1'});
+    expect(l.lockedNames, 'cocuk');
+    expect(l.accounts, hasLength(2));
+    expect(l.mine, isFalse);
+    expect(l.managerGone, isTrue);
+    expect(DeviceLock.fromJson({'state': 'başka'}).state, LockPhase.off);
+  });
+
+  test('istekler ve olay', () async {
+    final sent = <(String, Map<String, Object?>)>[];
+    final events = StreamController<RcEvent>.broadcast();
+    final c = LockClient((m, p, _) async {
+      sent.add((m, p));
+      return {'state': 'pending', 'until': '2026-12-31T10:00:00Z'};
+    }, events.stream);
+    expect((await c.set({'s1'})).until, DateTime.utc(2026, 12, 31, 10));
+    await c.answer(false);
+    await c.answer(true, password: 'gizli');
+    await c.setParentPassword('yeni', account: 'anne', windowsPassword: 'w');
+    expect(sent.map((s) => s.$1), [
+      'lock.set',
+      'lock.answer',
+      'lock.answer',
+      'balance.password',
+    ]);
+    expect(sent[0].$2, {
+      'accounts': ['s1'],
+    });
+    expect(sent[1].$2, {'approve': false});
+    expect(sent[3].$2, {
+      'password': 'yeni',
+      'account': 'anne',
+      'windowsPassword': 'w',
+    });
+    final next = c.changes.first;
+    events
+      ..add(const RcEvent('balance.changed', {}))
+      ..add(const RcEvent('lock.changed', {}));
+    await next;
+  });
+}

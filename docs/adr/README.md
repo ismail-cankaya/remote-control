@@ -108,5 +108,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0102](0102-give-to-person.md) | Bilgisayarı kişi seçerek verme | Kabul | Kullanıcı |
 | [0103](0103-play-while-downloading.md) | Video inerken oynar | Kabul | Kullanıcı |
 | [0104](0104-photo-preview.md) | Fotoğrafın önce küçük hali | Kabul | Kullanıcı |
+| [0105](0105-settings-lock.md) | Ayar kilidi | Kabul | Kullanıcı (kilit, tek onay, ebeveyn parolası); yöntem öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

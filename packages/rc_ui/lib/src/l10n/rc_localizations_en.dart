@@ -1607,6 +1607,111 @@ class RcLocalizationsEn extends RcLocalizations {
   String get menuPickDevice => 'Pick a device to see what you can do here.';
 
   @override
+  String get lockTitle => 'Settings lock';
+
+  @override
+  String get lockOff => 'Off';
+
+  @override
+  String get lockWaiting => 'Waiting for approval';
+
+  @override
+  String lockOnFor(String names) {
+    return 'Locked: $names';
+  }
+
+  @override
+  String get lockBody =>
+      'While the selected account is in use, remote control settings and paired devices can only be changed with the parent password.';
+
+  @override
+  String get lockAccounts => 'Which accounts?';
+
+  @override
+  String get lockAsk => 'Ask for approval';
+
+  @override
+  String lockWaitingBody(String device) {
+    return 'Open Remote Control on $device and approve with the parent password. You won\'t be asked again for later changes.';
+  }
+
+  @override
+  String get lockDenied => 'Not approved, nothing changed';
+
+  @override
+  String get lockOther => 'Another device manages this lock';
+
+  @override
+  String lockManagedBy(String device) {
+    return '$device manages this lock';
+  }
+
+  @override
+  String get lockManagedByBody =>
+      'You can remove the lock from that device, or on the computer with the parent password.';
+
+  @override
+  String lockManagerGone(String device) {
+    return '$device, which set the lock, is no longer paired. Ask for approval to manage the lock from this device.';
+  }
+
+  @override
+  String get lockNoAccount => 'No account to lock';
+
+  @override
+  String get lockNoAccountBody =>
+      'Only standard Windows accounts can be locked. Every account on this computer is an administrator.';
+
+  @override
+  String get lockUnavailable => 'Can\'t reach the computer';
+
+  @override
+  String get lockRemove => 'Remove lock';
+
+  @override
+  String get lockRemoveAsk => 'Remove the settings lock?';
+
+  @override
+  String lockLocalNote(String device, String names) {
+    return '$device locked this account: $names';
+  }
+
+  @override
+  String lockAskTitle(String device) {
+    return '$device wants to lock this computer\'s settings';
+  }
+
+  @override
+  String lockAskBody(String names) {
+    return 'Account to lock: $names. In this account, remote control settings and paired devices can only be changed with the parent password.';
+  }
+
+  @override
+  String get lockFirstPassword =>
+      'Set a parent password first. Choose one that differs from your Windows administrator password.';
+
+  @override
+  String get lockNewPassword => 'New parent password';
+
+  @override
+  String get lockPasswordShort => 'The password must be 4 to 128 characters';
+
+  @override
+  String get lockNeedsParent =>
+      'Settings are locked, the parent password is needed';
+
+  @override
+  String lockElevationBody(String device) {
+    return '$device locked these settings. Enter the parent password to change them.';
+  }
+
+  @override
+  String get auditLockRemove => 'Remove settings lock';
+
+  @override
+  String get auditWhyLockedSettings => 'Settings were locked';
+
+  @override
   String get quickKeys => 'Quick keys';
 
   @override

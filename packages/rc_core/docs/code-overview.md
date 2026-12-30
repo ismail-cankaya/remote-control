@@ -223,3 +223,4 @@
 | 2026-12-28 | 6.5.0 | `BalanceChannel`: dijital dengenin istekleri çözülmeden iletilir; modeller `digital_balance_ui`'de (ADR-0099) |
 | 2026-12-30 | 7.2.0 | `StreamFile`: inerken okunan dosya, yalnız 127.0.0.1'i dinleyen adres. `TransferClient.range` |
 | 2026-12-31 | 7.2.1 | `TransferClient.preview` |
+| 2026-12-31 | 7.4.0 | `LockClient`, `DeviceLock`, `ElevationStatus.lockedBy` |

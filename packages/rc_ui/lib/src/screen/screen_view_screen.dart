@@ -519,12 +519,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     ElevationApi? api;
     var parent = false;
     LimitNotice? notice;
+    String? lockedBy;
     try {
       final a = ref.read(elevationProvider(widget.deviceId).notifier).api;
       if (await a?.status() case final st? when st.accountRequired) {
         api = a;
         parent = st.parentPassword;
         notice = st.notice;
+        lockedBy = st.lockedBy;
       }
     } catch (_) {} // aşağıdaki pencere yine çalışır
     if (!mounted) return;
@@ -534,6 +536,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       accountRequired: api != null,
       parentPassword: parent,
       notice: notice,
+      lockedBy: lockedBy,
       elevate: (pw, account) async {
         await api?.begin(password: pw, account: account);
         await _n.elevate(password: api == null ? pw : null);

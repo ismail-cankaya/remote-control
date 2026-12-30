@@ -11,6 +11,7 @@ import (
 
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/db"
+	"remotecontrol/windows-agent/internal/devicelock"
 	"remotecontrol/windows-agent/internal/digitalbalance"
 	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/parent"
@@ -23,6 +24,7 @@ type limits struct {
 	parent   *parent.Service
 	balance  *digitalbalance.Bridge
 	accounts func() ([]parent.Account, error)
+	lock     *devicelock.Service
 }
 
 // balanceHooks motorun haberlerini sunucuya verir.
@@ -88,6 +90,26 @@ func (l *limits) open(opt Options, d *db.DB, az *authz.Manager, paired func() bo
 	}
 	l.parent, l.balance, l.accounts = p, digitalbalance.New(bo), o.Accounts
 	return nil
+}
+
+// openLock ayar kilidini açar (ADR-0105); ebeveyn parolası açıldıktan sonra çağrılır.
+func (l *limits) openLock(opt Options, d *db.DB, changed func()) (err error) {
+	l.lock, err = devicelock.Open(devicelock.Options{DB: d, Accounts: l.accounts, Changed: changed,
+		Console: func() (string, error) {
+			user, err := opt.consoleUser()
+			if err != nil {
+				return "", err
+			}
+			return parent.SIDOf(user)
+		}})
+	return err
+}
+
+func (l *limits) lockedBy(subject string) (string, bool) {
+	if l.lock == nil {
+		return "", false
+	}
+	return l.lock.LockedBy(server.ClientOf(subject))
 }
 
 // lazyLimits: köprü parola hizmetinden sonra kurulur.

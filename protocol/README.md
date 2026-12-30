@@ -152,6 +152,7 @@ Bağlantı kurulunca kumanda ilk mesaj olarak `hello` gönderir:
 | `message.*` | Mesajlaşma (§5.21), iki kanalda | 3.5.0 |
 | `balance.*` | Dijital denge (§5.23), iki kanalda | 5.0.0 |
 | `netguard.*` | Güvenlik ağı köprüsü (§5.24), iki kanalda | 5.7.1 |
+| `lock.*` | Ayar kilidi (§5.25), iki kanalda | 7.4.0 |
 | `power.*` | Kapat, yeniden başlat, uyku, hazırda beklet, oturumu kapat, kilitle (Android'de yalnız `power.lock`) | 2, 4 |
 | `process.*` | İşlem listesi, sonlandırma (PC) | 2 |
 | `system.*` | Sistem bilgisi (`system.info`) | 2 |
@@ -208,7 +209,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 | `device.capabilitiesChanged` | `device.capabilities` sonucuyla aynı — oturum açılınca/kapanınca (Android'de bir izin değişince) eşleşmiş bağlantılara gönderilir |
 
 - **Yetenek durumları:** `available` (kullanılabilir), `no_session` (kullanıcı oturumu yok — oturum gerektiren eylem), `no_permission` (gereken izin yönetilen cihazda verilmemiş: Android izni ya da kapalı "Pano paylaşımı" / "Bildirim paylaşımı"; cihazda verilebilir), `transport_unsupported` (Bluetooth bağlantısında kapalı, Wi-Fi gerekir; 1.15.1), `unsupported` (bu cihazda yok, örn. hazırda bekletme kapalı). Kumanda tanımadığı durumu `unsupported` sayar.
-- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `admin.remote` (3.2.0, §5.20), `message.chat` (3.5.0, §5.21), `support.call` (4.0.0, §5.22), `support.video` (4.1.0, §5.22), `support.add` (4.2.0, §5.22), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `screen.record` (6.2.0, §5.10), `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`, `support.call`, `support.video`, `support.add`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
+- **Windows ajanı yetenek adları:** `admin.elevation` (3.0.0, §5.18), `admin.audit` (3.1.0, §5.19), `admin.remote` (3.2.0, §5.20), `lock.settings` (7.4.0, §5.25), `message.chat` (3.5.0, §5.21), `support.call` (4.0.0, §5.22), `support.video` (4.1.0, §5.22), `support.add` (4.2.0, §5.22), `power.shutdown`, `power.restart`, `power.sleep`, `power.hibernate`, `power.logoff`, `power.lock`, `system.info`, `process.list`, `process.kill`, `audio.volume`, `audio.media`, `audio.stream` (1.6.0), `media.nowPlaying` (2.2.0), `fs.read`, `fs.search` (2.0.0), `fs.write`, `fs.recycle`, `screen.view`, `screen.control`, `screen.record` (6.2.0, §5.10), `input.keys` (1.5.1), `pointer.show` (1.7.1), `app.launch`, `window.control`, `clipboard.read`, `clipboard.write`, `notification.read` (her zaman `unsupported`), `gamepad.control` (Faz 13; sürücünün durumu `gamepad.status`'ta). Oturum gerektirenler: `power.lock`, `power.logoff`, `audio.volume`, `audio.media`, `audio.stream`, `media.nowPlaying` (`media.*`), `input.keys`, `pointer.show` (`pointer.*`), `fs.recycle`, `app.launch` (`app.*`), `window.control` (`window.*`), `clipboard.read`, `clipboard.write`, `support.call`, `support.video`, `support.add`. `app.launch` ve `window.control`'ü Faz 10 öncesi ajan ve Android, `clipboard.*`'ı Faz 11 öncesi ajan bildirmez; kumanda bildirilmeyen adı `unsupported` sayar.
 - **`screen.view` / `screen.control`** ([ADR-0027](../docs/adr/0027-pc-screen-capture-and-encoding.md)): ajanın yanında `ffmpeg.exe` varsa `available`, yoksa `unsupported`. Kullanıcı oturumu gerekmez (oturum açma ekranı da yayınlanır; güvenli masaüstü kuralı §5.10). Android ajanı ikisini de `unsupported` bildirir.
 - **Android ajanı yetenek adları** ([ADR-0025](../docs/adr/0025-android-control-actions.md)): `power.lock`, `android.globalAction`, `system.info`, `audio.volume`, `audio.media`, `audio.streams`, `audio.ringer`, `fs.read`, `fs.write`, `fs.recycle`, `screen.view`, `screen.record` (6.2.0, §5.10), `screen.control` (Faz 6, [ADR-0030](../docs/adr/0030-android-screen-streaming-and-control.md)), `clipboard.read` (her zaman `unsupported`), `clipboard.write` (Faz 11), `notification.read` (Faz 12), `call.incoming` (2.3.0, §5.17), `camera.stream` (2.4.0, §5.16), `netguard` ve `alerts.watch` (5.7.3, §5.24 ve §13; Güvenlik ağı motoru kuruluysa). `gamepad.control` bildirilmez. `fs.recycle` her zaman `unsupported`; `screen.view` her zaman `available` (onay yayın anında istenir); `screen.control` erişilebilirlik hizmetine bağlıdır; diğer `power.*` ve `process.*` `unsupported`. `power.lock` ve `android.globalAction` erişilebilirlik hizmetine, `fs.*` "tüm dosyalara erişim"e bağlıdır (yoksa `no_permission`).
 - **Misafir bağlantısında** (6.3.0) sonuçta `guest: true` vardır, `screen.view` dışındaki her yetenek `unsupported`, `session.user` `null`.
@@ -663,7 +664,8 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - `accountRequired` (5.0.0): bilgisayarda süre sınırı var ve oturumdaki kişi sınırsız bir Windows yöneticisi değil. `method` ne olursa olsun `account` (Windows yönetici hesabının adı) ve `password` gerekir (ADR-0068).
 - `parentPassword` (5.6.1): `accountRequired` iken ebeveyn parolası da geçer; `account` gönderilmezse `password` odur (ADR-0070). Hesabın parolası yoksa `permission_denied` (`blank_password`).
 - `user`, `userLimited`, `limitedAccounts`, `adminAccounts` (6.6.2): yalnız `accountRequired` iken ve Yönetici Modu kapalıyken; onay penceresinde yazılır. `user` ekrandaki hesap (yoksa boş), `userLimited` sınır onda da var, `limitedAccounts` sınırı olan hesapların adları, `adminAccounts` onaylayabilecek Windows yöneticilerinin adları. Süre ve kullanım gelmez (ADR-0074 kural 3). Kural değişmez: ad yazmak yetki vermez, parola yine istenir.
-- **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`, `limited` (süre sınırı kondu). Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
+- `lockedBy` (7.4.0): ayarlar bu özneye kilitli, değeri kilitleyen cihazın adı (§5.25). `accountRequired` ve `parentPassword` da `true` gelir. Yalnız ebeveyn parolası geçer, `account` gönderilirse `permission_denied` (`locked`).
+- **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`, `limited` (süre sınırı kondu), `locked` (ayarlar kilitlendi). Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
 - Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
 - Dış kanalda yetki kumandaya aittir ve bağlantı koptuktan sonra 60 sn bekler. Yerel kanalda o bağlantıya aittir ve onunla biter.
@@ -840,6 +842,25 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 - **Hatalar:** `permission_denied` `not_manager`; `conflict` `stale` (`data.seq` cihazdaki sıra); `unavailable` `guard_stopped` ya da `update_required`; `invalid_params`.
 - **Olay:** `netguard.changed` `{}` — yalnız yöneticilere, görevi yeni bitene ve cihazın başındaki uygulamaya.
 - **Günlük:** `unlock`, `password`, `rules.put`, `log.clear`, `managers.set` ve `managers.remove` denetim günlüğüne yazılır. Günlüğü yönetici olmayan da okuyabildiği için site adı yazılmaz, yalnız sıra, kip ve site sayısı.
+
+### 5.25 `lock.*` (ayar kilidi, Windows, 7.4.0)
+
+[ADR-0105](../docs/adr/0105-settings-lock.md). Yetenek `lock.settings`. Kilitli hesap ekrandayken Yönetici Modu'nu, kilidi yöneten kumanda dışında herkese yalnız ebeveyn parolası açar. Ekranda kimse yoksa ya da hesap bulunamazsa da kilit geçerlidir.
+
+| Metot | `params` | Kanal | Yetki |
+|---|---|---|---|
+| `lock.get` | `{}` → durum | ikisi | eşleşmiş, sıkı modda da serbest |
+| `lock.set` | `{accounts: [sid]}` → durum. Kilit yoksa onay ister, bu kumanda yönetiyorsa hemen uygular | dış | eşleşmiş |
+| `lock.cancel` | `{}` → durum; kendi isteğini geri alır | dış | eşleşmiş |
+| `lock.answer` | `{approve: bool, password?}` → durum; onay ebeveyn parolası ister | yerel | herkes |
+| `lock.remove` | `{}` → durum | ikisi | dış: yöneten kumanda; yerel: Yönetici Modu |
+
+- **Durum:** `{state: "off"|"pending"|"on", effective, parentPassword, manager?, mine?, managerGone?, until?, accounts: [{sid, name, locked}]}`. `accounts` yalnız yönetici olmayan hesaplardır. `effective`: kilit şu an geçerli. `parentPassword`: ebeveyn parolası konmuş. `until`: isteğin sonu, 10 dakika.
+- **Hatalar:** başka cihaz yönetiyorsa `permission_denied` (`locked`), kilitlenemeyen hesap ya da olmayan istek `invalid_params`, ebeveyn parolası yokken onay `unavailable` (`parent_password`). Parola hataları §5.18'dekilerdir.
+- Kilit varken `balance.password` ebeveyn parolasını kaldırmaz. Kilit geçerliyken Windows parolasıyla sıfırlamaz da, ikisi de `permission_denied` (`locked`).
+- Yöneten kumandanın eşleşmesi kaldırılınca kilit kalır, `managerGone` gelir. Başka kumanda `lock.set` ile yeniden onay isteyip üstlenir.
+- **Olay:** `lock.changed` → `{}`; kilit, istek ya da ekrandaki hesap değişince.
+- İstek, yanıt ve kaldırma denetim günlüğüne yazılır.
 
 ## 6. SAS ve Taahhüt Algoritması
 

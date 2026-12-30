@@ -1503,6 +1503,113 @@
   "@menuClose": {"description": "Telefon menüsü ve yan menü"},
   "menuPickDevice": "Cihaz seçince işlevleri burada görünür.",
   "@menuPickDevice": {"description": "Telefon menüsü, cihaz seçili değilken"},
+  "lockTitle": "Ayar kilidi",
+  "@lockTitle": {},
+  "lockOff": "Kapalı",
+  "@lockOff": {},
+  "lockWaiting": "Onay bekleniyor",
+  "@lockWaiting": {},
+  "lockOnFor": "Kilitli: {names}",
+  "@lockOnFor": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lockBody": "Seçilen hesap ekrandayken uzaktan kontrol ayarları ve eşleşmeler yalnız ebeveyn parolasıyla değişir.",
+  "@lockBody": {},
+  "lockAccounts": "Hangi hesaplarda?",
+  "@lockAccounts": {},
+  "lockAsk": "Onay iste",
+  "@lockAsk": {},
+  "lockWaitingBody": "{device} üzerinde Uzaktan Kontrol'ü açın ve ebeveyn parolasıyla onaylayın. Sonraki değişiklikler sorulmaz.",
+  "@lockWaitingBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockDenied": "Onay verilmedi, hiçbir şey değişmedi",
+  "@lockDenied": {},
+  "lockOther": "Kilidi başka bir cihaz yönetiyor",
+  "@lockOther": {},
+  "lockManagedBy": "Kilidi {device} yönetiyor",
+  "@lockManagedBy": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockManagedByBody": "Kilidi o cihazdan ya da bilgisayarda ebeveyn parolasıyla kaldırabilirsiniz.",
+  "@lockManagedByBody": {},
+  "lockManagerGone": "Kilidi kuran {device} artık eşleşmiş değil. Onay isterseniz kilidi bu cihaz yönetir.",
+  "@lockManagerGone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockNoAccount": "Kilitlenecek hesap yok",
+  "@lockNoAccount": {},
+  "lockNoAccountBody": "Yalnız standart Windows hesapları kilitlenir. Bu bilgisayardaki hesapların hepsi yönetici.",
+  "@lockNoAccountBody": {},
+  "lockUnavailable": "Bilgisayara ulaşılamıyor",
+  "@lockUnavailable": {},
+  "lockRemove": "Kilidi kaldır",
+  "@lockRemove": {},
+  "lockRemoveAsk": "Ayar kilidi kaldırılsın mı?",
+  "@lockRemoveAsk": {},
+  "lockLocalNote": "{device} şu hesabı kilitledi: {names}",
+  "@lockLocalNote": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskTitle": "{device} bu bilgisayarın ayarlarını kilitlemek istiyor",
+  "@lockAskTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskBody": "Kilitlenecek hesap: {names}. Bu hesapta uzaktan kontrol ayarları ve eşleşmeler yalnız ebeveyn parolasıyla değişir.",
+  "@lockAskBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lockFirstPassword": "Önce bir ebeveyn parolası koyun. Windows yönetici parolanızdan farklı olsun.",
+  "@lockFirstPassword": {},
+  "lockNewPassword": "Yeni ebeveyn parolası",
+  "@lockNewPassword": {},
+  "lockPasswordShort": "Parola 4 ile 128 karakter arasında olmalı",
+  "@lockPasswordShort": {},
+  "lockNeedsParent": "Ayarlar kilitli, ebeveyn parolası gerekli",
+  "@lockNeedsParent": {},
+  "lockElevationBody": "Bu ayarları {device} kilitledi. Değiştirmek için ebeveyn parolasını girin.",
+  "@lockElevationBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLockRemove": "Ayar kilidini kaldırma",
+  "@auditLockRemove": {},
+  "auditWhyLockedSettings": "Ayarlar kilitlendi",
+  "@auditWhyLockedSettings": {},
   "quickKeys": "Hızlı tuşlar",
   "@quickKeys": {},
   "quickKeysEdit": "Düzenle",

@@ -29,6 +29,7 @@ Future<bool> openElevation(
       accountRequired: st.accountRequired,
       parentPassword: st.parentPassword,
       notice: st.notice,
+      lockedBy: st.lockedBy,
       title: title,
       elevate: (pw, account) => api.begin(password: pw, account: account),
     );

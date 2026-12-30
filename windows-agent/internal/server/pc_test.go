@@ -169,7 +169,7 @@ func TestCapabilitiesNoSession(t *testing.T) {
 	want := map[string]string{
 		"power.shutdown": "available", "power.restart": "available", "power.sleep": "available",
 		"power.hibernate": "unsupported", "power.logoff": "no_session", "power.lock": "no_session",
-		"admin.elevation": "available", "admin.audit": "available",
+		"admin.elevation": "available", "admin.audit": "available", "lock.settings": "unsupported",
 		"system.info": "available", "process.list": "available", "process.kill": "available", "process.watch": "unsupported",
 		"audio.volume": "no_session", "audio.media": "no_session",
 		"audio.stream": "unsupported", "input.keys": "no_session", "input.send": "no_session", "pointer.show": "no_session", "media.nowPlaying": "no_session", "app.launch": "no_session", "window.control": "no_session",

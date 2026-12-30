@@ -9,6 +9,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.2.0 | Video inerken oynar | `feature/7.2.0-video-streaming` | 138 | 0103 | 👀 |
 | 7.2.1 | Fotoğrafın önce küçük hali | `feature/7.2.1-photo-preview` | 139 | 0104 | 👀 |
 | 7.3.0 | Hızlı tuşları düzenleme | `feature/7.3.0-quick-keys` | 140 | — | 👀 |
+| 7.4.0 | Verdiğin hesapta ayar kilidi | `feature/7.4.0-settings-lock` | 141 | 0105 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -63,3 +64,14 @@ Yalnız izleyen cihazın güncellenmesi yeter.
 - [ ] Gerçek telefonda: 6 tuş, sürükleme, uygulamayı kapatıp açma
 
 Yalnız telefonda. Bilgisayardaki kutular değişmedi. Karar belgesi gerekmedi, yalnız telefondaki bir tercih eklendi.
+
+## 7.4.0 — Verdiğin hesapta ayar kilidi
+
+- [x] **1.** Bilgisayarın ayarlarında **Ayar kilidi** vardır. Standart hesaplar seçilir, **Onay iste** ile bilgisayara sorulur
+- [x] **2.** Bilgisayarda ebeveyn parolasıyla bir kez onaylanır. Parola yoksa aynı pencerede Windows yöneticisiyle konur
+- [x] **3.** Kilitli hesap ekrandayken uzaktan kontrol kapatılamaz, ayarlar ve eşleşmeler değişmez. Yalnız ebeveyn parolası açar, Windows parolası açmaz
+- [x] **4.** Kilidi kuran cihaz hesapları yeniden sormadan değiştirir ve kilidi kaldırır. Bilgisayarda ebeveyn parolasıyla da kalkar
+- [x] **5.** Kural serviste uygulanır, uygulamanın ekranına bağlı değildir. Her adım denetim günlüğüne yazılır
+- [ ] Gerçek cihazda: standart hesapta kilitleme, reddetme, ebeveyn parolasıyla açma, başka hesaba geçme, telefonun eşleşmesini kaldırma
+
+İki cihaz da güncellenmeli.

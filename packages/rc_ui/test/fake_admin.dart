@@ -167,7 +167,9 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
 
 /// Yönetici Modu isteyen servis: açık değilken değişiklikler `admin_required` döner.
 class ElevatedFakeAdmin extends FakeAdmin
-    implements ElevationGateway, MessageGateway, SupportGateway {
+    implements ElevationGateway, MessageGateway, SupportGateway, LockGateway {
+  @override
+  final FakeLock lock = FakeLock();
   @override
   final FakeSupport support = FakeSupport();
   final chats = FakeChatStore();

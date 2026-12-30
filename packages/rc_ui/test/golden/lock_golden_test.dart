@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
+import 'package:rc_ui/rc_ui.dart';
+
+import '../fake_admin.dart';
+import '../fakes.dart';
+import 'golden_fonts.dart';
+import 'tolerant_comparator.dart';
+
+/// Ayar kilidi (7.4.0): yöneten cihazın sayfası ve bilgisayardaki onay.
+void main() {
+  setUpAll(() async {
+    await loadRealFonts();
+    final local = goldenFileComparator as LocalFileComparator;
+    goldenFileComparator = TolerantComparator(
+      local.basedir.resolve('lock_golden_test.dart'),
+    );
+  });
+
+  void size(WidgetTester t, Size s) {
+    t.view
+      ..physicalSize = s
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+  }
+
+  Future<void> shot(WidgetTester t, String name) async {
+    await settle(t);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('images/lock_$name.png'),
+    );
+  }
+
+  for (final mode in [ThemeMode.light, ThemeMode.dark]) {
+    testWidgets('yöneten ${mode.name}', (t) async {
+      size(t, const Size(390, 844));
+      final s = FakeAgentSession(capabilities: caps(extra: {Cap.lockSettings}));
+      final a = agent('pc-1');
+      await t.pumpWidget(
+        app(
+          LockPage(a),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [s]),
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await shot(t, 'ask_${mode.name}');
+      final l = s.lockApi;
+      l.push(l.on(LockPhase.pending));
+      await shot(t, 'pending_${mode.name}');
+      l.push(l.on(LockPhase.on));
+      await shot(t, 'on_${mode.name}');
+    });
+
+    testWidgets('onay ${mode.name}', (t) async {
+      size(t, const Size(1000, 760));
+      final admin = ElevatedFakeAdmin();
+      admin.lock.now = admin.lock.on(LockPhase.pending);
+      await t.pumpWidget(
+        app(
+          const PairingHost(child: Scaffold()),
+          admin: admin,
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await shot(t, 'approve_${mode.name}');
+    });
+  }
+}

@@ -120,7 +120,8 @@ func (s *ControlServer) announceStrict() {
 		return
 	}
 	s.reg.each(func(c *conn) {
-		data := elevationStatus(s.d.Authz, s.d.Authz.Status(remotePrefix+c.ClientID()))
+		id := remotePrefix + c.ClientID()
+		data := elevationStatus(s.d.Authz, id, s.d.Authz.Status(id))
 		data["reason"] = "strict"
 		c.sendEvent("elevation.changed", data)
 	})

@@ -9,6 +9,7 @@ import '../screens/error_text.dart';
 import '../screens/sas_dialog.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../widgets/motion.dart';
+import 'lock_host.dart';
 
 /// Bu cihazda açık olan eşleştirme oturumu (kod ve QR); yoksa null.
 class PairingOfferNotifier extends Notifier<PairingOffer?> {
@@ -162,5 +163,5 @@ class _PairingHostState extends ConsumerState<PairingHost> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => LockHost(child: widget.child);
 }

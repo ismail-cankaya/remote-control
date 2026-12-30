@@ -32,6 +32,9 @@ abstract class AgentSession {
   /// Dijital denge (§5.23); `balance.limit` yeteneği.
   BalanceApi get balance;
 
+  /// Ayar kilidi (§5.25); `lock.settings` yeteneği.
+  RemoteLockApi get lockApi;
+
   /// Güvenlik ağı (§5.24); `netguard` yeteneği.
   NetguardApi get netguard;
 
@@ -183,6 +186,7 @@ class RcAgentSession implements AgentSession {
       admin = RcDeviceAdmin(_c.requestWithTimeout, _c.events),
       messages = MessageClient(_c.requestWithTimeout, _c.events),
       balance = balanceApi(BalanceChannel(_c.requestWithTimeout, _c.events)),
+      lockApi = LockClient(_c.requestWithTimeout, _c.events),
       netguard = NetguardClient(_c.requestWithTimeout, _c.events),
       support = SupportClient(_c.requestWithTimeout, _c.events);
 
@@ -202,6 +206,8 @@ class RcAgentSession implements AgentSession {
   final MessageApi messages;
   @override
   final BalanceApi balance;
+  @override
+  final RemoteLockApi lockApi;
   @override
   final NetguardApi netguard;
   @override

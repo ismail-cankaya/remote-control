@@ -473,6 +473,9 @@ class FakeElevation implements ElevationApi {
   bool accountRequired = false;
   LimitNotice? notice;
 
+  /// Ayarları kilitleyen cihaz; [accountRequired] ve [parentPassword] ile birlikte verilir.
+  String? lockedBy;
+
   /// Konmuş ebeveyn parolası; hesap adı olmadan da açar.
   String? parentPassword;
   static const account = 'yonetici';
@@ -487,6 +490,7 @@ class FakeElevation implements ElevationApi {
     accountRequired: accountRequired,
     parentPassword: accountRequired && parentPassword != null,
     notice: accountRequired && !active ? notice : null,
+    lockedBy: lockedBy,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -831,6 +835,101 @@ class FakeMessages implements MessageApi {
 }
 
 /// [elevation] kapalıyken `admin_required` dönen günlük.
+/// Bilgisayarın ayar kilidi; aynı nesne iki kanalın yerini de tutar.
+class FakeLock implements RemoteLockApi, LocalLockApi {
+  DeviceLock now = const DeviceLock(
+    accounts: [
+      LockAccount(sid: 's1', name: 'cocuk'),
+      LockAccount(sid: 's2', name: 'misafir'),
+    ],
+  );
+  String? parentPassword;
+  Object? error;
+  final calls = <String>[];
+  final ctl = StreamController<void>.broadcast();
+
+  /// Karşı tarafta değişti.
+  void push(DeviceLock l) {
+    now = l;
+    ctl.add(null);
+  }
+
+  DeviceLock on(
+    LockPhase s, {
+    Set<String>? sids,
+    bool mine = true,
+    bool gone = false,
+    String manager = 'Telefonum',
+  }) => DeviceLock(
+    state: s,
+    mine: mine,
+    manager: s == LockPhase.off ? '' : manager,
+    managerGone: gone,
+    effective: s == LockPhase.on,
+    parentPassword: parentPassword != null,
+    accounts: [
+      for (final a in now.accounts)
+        LockAccount(
+          sid: a.sid,
+          name: a.name,
+          locked: s != LockPhase.off && (sids ?? {'s1'}).contains(a.sid),
+        ),
+    ],
+  );
+
+  Future<DeviceLock> _do(String call, DeviceLock Function() next) async {
+    calls.add(call);
+    if (error case final e?) throw e;
+    now = next();
+    return now;
+  }
+
+  @override
+  Future<DeviceLock> get() async => now;
+  @override
+  Stream<void> get changes => ctl.stream;
+  @override
+  Future<DeviceLock> set(Set<String> sids) => _do(
+    'set:${(sids.toList()..sort()).join(',')}',
+    () => on(
+      now.state == LockPhase.on ? LockPhase.on : LockPhase.pending,
+      sids: sids,
+    ),
+  );
+  @override
+  Future<DeviceLock> cancel() => _do('cancel', () => on(LockPhase.off));
+  @override
+  Future<DeviceLock> remove() => _do('remove', () => on(LockPhase.off));
+  @override
+  Future<DeviceLock> answer(bool approve, {String? password}) {
+    if (approve && password != parentPassword) {
+      calls.add('answer:$password');
+      throw const RcRemoteException('permission_denied', 'Parola yanlış', {
+        'reason': 'bad_password',
+        'remainingAttempts': 4,
+      });
+    }
+    return _do(
+      'answer:$approve',
+      () => on(
+        approve ? LockPhase.on : LockPhase.off,
+        sids: now.lockedSids,
+        mine: false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setParentPassword(
+    String password, {
+    required String account,
+    required String windowsPassword,
+  }) async {
+    calls.add('parent:$account:$windowsPassword');
+    parentPassword = password;
+  }
+}
+
 class FakeAudit implements AuditApi {
   FakeAudit(this.elevation);
   final FakeElevation elevation;
@@ -1606,6 +1705,8 @@ class FakeNetguard implements NetguardApi {
 }
 
 class FakeAgentSession implements AgentSession {
+  @override
+  FakeLock lockApi = FakeLock();
   @override
   FakeNetguard netguard = FakeNetguard();
   @override

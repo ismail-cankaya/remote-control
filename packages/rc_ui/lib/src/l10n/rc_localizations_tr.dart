@@ -1595,6 +1595,110 @@ class RcLocalizationsTr extends RcLocalizations {
   String get menuPickDevice => 'Cihaz seçince işlevleri burada görünür.';
 
   @override
+  String get lockTitle => 'Ayar kilidi';
+
+  @override
+  String get lockOff => 'Kapalı';
+
+  @override
+  String get lockWaiting => 'Onay bekleniyor';
+
+  @override
+  String lockOnFor(String names) {
+    return 'Kilitli: $names';
+  }
+
+  @override
+  String get lockBody =>
+      'Seçilen hesap ekrandayken uzaktan kontrol ayarları ve eşleşmeler yalnız ebeveyn parolasıyla değişir.';
+
+  @override
+  String get lockAccounts => 'Hangi hesaplarda?';
+
+  @override
+  String get lockAsk => 'Onay iste';
+
+  @override
+  String lockWaitingBody(String device) {
+    return '$device üzerinde Uzaktan Kontrol\'ü açın ve ebeveyn parolasıyla onaylayın. Sonraki değişiklikler sorulmaz.';
+  }
+
+  @override
+  String get lockDenied => 'Onay verilmedi, hiçbir şey değişmedi';
+
+  @override
+  String get lockOther => 'Kilidi başka bir cihaz yönetiyor';
+
+  @override
+  String lockManagedBy(String device) {
+    return 'Kilidi $device yönetiyor';
+  }
+
+  @override
+  String get lockManagedByBody =>
+      'Kilidi o cihazdan ya da bilgisayarda ebeveyn parolasıyla kaldırabilirsiniz.';
+
+  @override
+  String lockManagerGone(String device) {
+    return 'Kilidi kuran $device artık eşleşmiş değil. Onay isterseniz kilidi bu cihaz yönetir.';
+  }
+
+  @override
+  String get lockNoAccount => 'Kilitlenecek hesap yok';
+
+  @override
+  String get lockNoAccountBody =>
+      'Yalnız standart Windows hesapları kilitlenir. Bu bilgisayardaki hesapların hepsi yönetici.';
+
+  @override
+  String get lockUnavailable => 'Bilgisayara ulaşılamıyor';
+
+  @override
+  String get lockRemove => 'Kilidi kaldır';
+
+  @override
+  String get lockRemoveAsk => 'Ayar kilidi kaldırılsın mı?';
+
+  @override
+  String lockLocalNote(String device, String names) {
+    return '$device şu hesabı kilitledi: $names';
+  }
+
+  @override
+  String lockAskTitle(String device) {
+    return '$device bu bilgisayarın ayarlarını kilitlemek istiyor';
+  }
+
+  @override
+  String lockAskBody(String names) {
+    return 'Kilitlenecek hesap: $names. Bu hesapta uzaktan kontrol ayarları ve eşleşmeler yalnız ebeveyn parolasıyla değişir.';
+  }
+
+  @override
+  String get lockFirstPassword =>
+      'Önce bir ebeveyn parolası koyun. Windows yönetici parolanızdan farklı olsun.';
+
+  @override
+  String get lockNewPassword => 'Yeni ebeveyn parolası';
+
+  @override
+  String get lockPasswordShort => 'Parola 4 ile 128 karakter arasında olmalı';
+
+  @override
+  String get lockNeedsParent => 'Ayarlar kilitli, ebeveyn parolası gerekli';
+
+  @override
+  String lockElevationBody(String device) {
+    return 'Bu ayarları $device kilitledi. Değiştirmek için ebeveyn parolasını girin.';
+  }
+
+  @override
+  String get auditLockRemove => 'Ayar kilidini kaldırma';
+
+  @override
+  String get auditWhyLockedSettings => 'Ayarlar kilitlendi';
+
+  @override
   String get quickKeys => 'Hızlı tuşlar';
 
   @override

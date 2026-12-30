@@ -14,6 +14,18 @@ import (
 	"remotecontrol/windows-agent/internal/db"
 )
 
+// consoleUser ekrandaki hesabın adıdır.
+func (o Options) consoleUser() (string, error) {
+	if o.FakeElevation {
+		return authz.FakeConsoleUser()
+	}
+	id := windows.WTSGetActiveConsoleSessionId()
+	if id == 0xFFFFFFFF {
+		return "", authz.ErrNoSession
+	}
+	return authz.ConsoleUser(id)
+}
+
 // openAuthz veritabanını, denetim günlüğünü ve Yönetici Modu'nu açar. Bozuk veritabanı uzaktan
 // kontrolü durdurmaz: yönetici isteyen işler ve veritabanını kullanan özellikler kapalı kalır;
 // o zaman *db.DB nil döner.
@@ -21,18 +33,12 @@ func openAuthz(opt Options, settings *config.Settings, confirm func(context.Cont
 	o := authz.Options{
 		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
 		NeedAccount: lim.needAccount, Notice: lim.notice, Admins: authz.AdminLogon{Allowed: lim.allowed},
-		Parent: lim.checkParent, ParentSet: lim.parentSet,
-		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
-		ConsoleUser: func() (string, error) {
-			id := windows.WTSGetActiveConsoleSessionId()
-			if id == 0xFFFFFFFF {
-				return "", authz.ErrNoSession
-			}
-			return authz.ConsoleUser(id)
-		},
+		Parent: lim.checkParent, ParentSet: lim.parentSet, LockedBy: lim.lockedBy,
+		Idle:        func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
+		ConsoleUser: opt.consoleUser,
 	}
 	if opt.FakeElevation {
-		o.Verifier, o.ConsoleUser, o.Admins = authz.FakeVerifier{}, authz.FakeConsoleUser, authz.FakeVerifier{}
+		o.Verifier, o.Admins = authz.FakeVerifier{}, authz.FakeVerifier{}
 	}
 	closeDB := func() {}
 	d, err := db.Open(filepath.Join(opt.DataDir, "data.db"))

@@ -470,6 +470,113 @@
   "menuTitle": "Menu",
   "menuClose": "Close menu",
   "menuPickDevice": "Pick a device to see what you can do here.",
+  "lockTitle": "Settings lock",
+  "@lockTitle": {},
+  "lockOff": "Off",
+  "@lockOff": {},
+  "lockWaiting": "Waiting for approval",
+  "@lockWaiting": {},
+  "lockOnFor": "Locked: {names}",
+  "@lockOnFor": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lockBody": "While the selected account is in use, remote control settings and paired devices can only be changed with the parent password.",
+  "@lockBody": {},
+  "lockAccounts": "Which accounts?",
+  "@lockAccounts": {},
+  "lockAsk": "Ask for approval",
+  "@lockAsk": {},
+  "lockWaitingBody": "Open Remote Control on {device} and approve with the parent password. You won't be asked again for later changes.",
+  "@lockWaitingBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockDenied": "Not approved, nothing changed",
+  "@lockDenied": {},
+  "lockOther": "Another device manages this lock",
+  "@lockOther": {},
+  "lockManagedBy": "{device} manages this lock",
+  "@lockManagedBy": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockManagedByBody": "You can remove the lock from that device, or on the computer with the parent password.",
+  "@lockManagedByBody": {},
+  "lockManagerGone": "{device}, which set the lock, is no longer paired. Ask for approval to manage the lock from this device.",
+  "@lockManagerGone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockNoAccount": "No account to lock",
+  "@lockNoAccount": {},
+  "lockNoAccountBody": "Only standard Windows accounts can be locked. Every account on this computer is an administrator.",
+  "@lockNoAccountBody": {},
+  "lockUnavailable": "Can't reach the computer",
+  "@lockUnavailable": {},
+  "lockRemove": "Remove lock",
+  "@lockRemove": {},
+  "lockRemoveAsk": "Remove the settings lock?",
+  "@lockRemoveAsk": {},
+  "lockLocalNote": "{device} locked this account: {names}",
+  "@lockLocalNote": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskTitle": "{device} wants to lock this computer's settings",
+  "@lockAskTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskBody": "Account to lock: {names}. In this account, remote control settings and paired devices can only be changed with the parent password.",
+  "@lockAskBody": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "lockFirstPassword": "Set a parent password first. Choose one that differs from your Windows administrator password.",
+  "@lockFirstPassword": {},
+  "lockNewPassword": "New parent password",
+  "@lockNewPassword": {},
+  "lockPasswordShort": "The password must be 4 to 128 characters",
+  "@lockPasswordShort": {},
+  "lockNeedsParent": "Settings are locked, the parent password is needed",
+  "@lockNeedsParent": {},
+  "lockElevationBody": "{device} locked these settings. Enter the parent password to change them.",
+  "@lockElevationBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLockRemove": "Remove settings lock",
+  "@auditLockRemove": {},
+  "auditWhyLockedSettings": "Settings were locked",
+  "@auditWhyLockedSettings": {},
   "quickKeys": "Quick keys",
   "@quickKeys": {},
   "quickKeysEdit": "Edit",

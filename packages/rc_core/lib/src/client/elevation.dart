@@ -14,6 +14,7 @@ class ElevationStatus {
     this.accountRequired = false,
     this.parentPassword = false,
     this.notice,
+    this.lockedBy,
   });
   final bool active;
   final ElevationMethod method;
@@ -38,6 +39,9 @@ class ElevationStatus {
   /// [accountRequired] iken nedeni; 6.6.2 öncesi bilgisayarda ve açıkken null.
   final LimitNotice? notice;
 
+  /// Ayarları kilitleyen cihaz (ADR-0105); o zaman yalnız ebeveyn parolası geçer. Yoksa null.
+  final String? lockedBy;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
@@ -48,6 +52,7 @@ class ElevationStatus {
     accountRequired: accountRequired,
     parentPassword: parentPassword,
     notice: notice,
+    lockedBy: lockedBy,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -61,6 +66,10 @@ class ElevationStatus {
       accountRequired: m['accountRequired'] == true,
       parentPassword: m['parentPassword'] == true,
       notice: LimitNotice.fromJson(m),
+      lockedBy: switch (m['lockedBy']) {
+        final String s => s,
+        _ => null,
+      },
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {

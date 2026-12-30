@@ -84,6 +84,7 @@ func (s *ControlServer) capabilities() map[string]any {
 			"admin.elevation": avail(s.d.Authz != nil),
 			"admin.remote":    avail(s.d.Authz != nil && s.manage != nil),
 			"admin.audit":     avail(s.d.Authz != nil && s.d.Authz.Audit() != nil),
+			"lock.settings":   avail(s.lockable()),
 			"system.info":     avail(s.d.SysInfo != nil),
 			"process.list":    avail(s.d.Processes != nil), "process.kill": avail(s.d.Processes != nil),
 			"process.watch": avail(s.d.Jobs != nil),
@@ -287,6 +288,9 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	}
 	if strings.HasPrefix(msg.Method, "balance.") {
 		return c.s.balance(c.subject(), msg)
+	}
+	if strings.HasPrefix(msg.Method, "lock.") {
+		return c.s.lock(c.subject(), c.ClientID(), msg)
 	}
 	if strings.HasPrefix(msg.Method, "netguard.") {
 		return c.s.netguard(c.ctx, c.subject(), c.ClientID(), &c.guard, msg)

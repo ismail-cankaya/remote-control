@@ -2915,6 +2915,174 @@ abstract class RcLocalizations {
   /// **'Cihaz seçince işlevleri burada görünür.'**
   String get menuPickDevice;
 
+  /// No description provided for @lockTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kilidi'**
+  String get lockTitle;
+
+  /// No description provided for @lockOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get lockOff;
+
+  /// No description provided for @lockWaiting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay bekleniyor'**
+  String get lockWaiting;
+
+  /// No description provided for @lockOnFor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitli: {names}'**
+  String lockOnFor(String names);
+
+  /// No description provided for @lockBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen hesap ekrandayken uzaktan kontrol ayarları ve eşleşmeler yalnız ebeveyn parolasıyla değişir.'**
+  String get lockBody;
+
+  /// No description provided for @lockAccounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi hesaplarda?'**
+  String get lockAccounts;
+
+  /// No description provided for @lockAsk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay iste'**
+  String get lockAsk;
+
+  /// No description provided for @lockWaitingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} üzerinde Uzaktan Kontrol\'ü açın ve ebeveyn parolasıyla onaylayın. Sonraki değişiklikler sorulmaz.'**
+  String lockWaitingBody(String device);
+
+  /// No description provided for @lockDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay verilmedi, hiçbir şey değişmedi'**
+  String get lockDenied;
+
+  /// No description provided for @lockOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi başka bir cihaz yönetiyor'**
+  String get lockOther;
+
+  /// No description provided for @lockManagedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi {device} yönetiyor'**
+  String lockManagedBy(String device);
+
+  /// No description provided for @lockManagedByBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi o cihazdan ya da bilgisayarda ebeveyn parolasıyla kaldırabilirsiniz.'**
+  String get lockManagedByBody;
+
+  /// No description provided for @lockManagerGone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi kuran {device} artık eşleşmiş değil. Onay isterseniz kilidi bu cihaz yönetir.'**
+  String lockManagerGone(String device);
+
+  /// No description provided for @lockNoAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitlenecek hesap yok'**
+  String get lockNoAccount;
+
+  /// No description provided for @lockNoAccountBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız standart Windows hesapları kilitlenir. Bu bilgisayardaki hesapların hepsi yönetici.'**
+  String get lockNoAccountBody;
+
+  /// No description provided for @lockUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara ulaşılamıyor'**
+  String get lockUnavailable;
+
+  /// No description provided for @lockRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi kaldır'**
+  String get lockRemove;
+
+  /// No description provided for @lockRemoveAsk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kilidi kaldırılsın mı?'**
+  String get lockRemoveAsk;
+
+  /// No description provided for @lockLocalNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} şu hesabı kilitledi: {names}'**
+  String lockLocalNote(String device, String names);
+
+  /// No description provided for @lockAskTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} bu bilgisayarın ayarlarını kilitlemek istiyor'**
+  String lockAskTitle(String device);
+
+  /// No description provided for @lockAskBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitlenecek hesap: {names}. Bu hesapta uzaktan kontrol ayarları ve eşleşmeler yalnız ebeveyn parolasıyla değişir.'**
+  String lockAskBody(String names);
+
+  /// No description provided for @lockFirstPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bir ebeveyn parolası koyun. Windows yönetici parolanızdan farklı olsun.'**
+  String get lockFirstPassword;
+
+  /// No description provided for @lockNewPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni ebeveyn parolası'**
+  String get lockNewPassword;
+
+  /// No description provided for @lockPasswordShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola 4 ile 128 karakter arasında olmalı'**
+  String get lockPasswordShort;
+
+  /// No description provided for @lockNeedsParent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar kilitli, ebeveyn parolası gerekli'**
+  String get lockNeedsParent;
+
+  /// No description provided for @lockElevationBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ayarları {device} kilitledi. Değiştirmek için ebeveyn parolasını girin.'**
+  String lockElevationBody(String device);
+
+  /// No description provided for @auditLockRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kilidini kaldırma'**
+  String get auditLockRemove;
+
+  /// No description provided for @auditWhyLockedSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar kilitlendi'**
+  String get auditWhyLockedSettings;
+
   /// No description provided for @quickKeys.
   ///
   /// In tr, this message translates to:

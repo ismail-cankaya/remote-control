@@ -333,6 +333,18 @@ Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar kendi başına açam
 
 **Zoom, Teams ve tarayıcıda kullanmak için** (Windows 11) aynı sayfada **Bütün uygulamalarda kullan**'ı açın, görüşme uygulamasında **Remote Control Kamera**'yı seçin. Kamera, telefonun görüntüsü açık olduğu sürece listede kalır. Windows 10'da görüntü yalnız Remote Control'ün içinde açılır.
 
+### Ayar kilidi
+Verdiğiniz bilgisayarda uzaktan kontrol kapatılmasın, ayarlar ve eşleşmeler değişmesin diye (7.4.0). Standart Windows hesapları kilitlenir.
+
+1. **Ayarlar → Cihazlar → bilgisayar → Ayar kilidi**'ni açın, hesapları seçip **Onay iste**'ye basın.
+2. Bilgisayarda Uzaktan Kontrol'ü açın ve gelen soruyu ebeveyn parolasıyla onaylayın. Ebeveyn parolası yoksa aynı pencerede bir Windows yöneticisiyle konur. İstek 10 dakika bekler.
+
+Sonradan hesap ekleyip çıkarmak ve kilidi kaldırmak yeniden onay istemez. Bilgisayarın başındayken de **Ayarlar → Bu PC'ye erişim → Kilidi kaldır** ile ebeveyn parolasını girerek kaldırabilirsiniz.
+
+- Kilitli hesap ekrandayken Windows parolası ayarları açmaz. Ebeveyn parolası Yönetici Modu süresi kadar açar. Kilitli olmayan bir hesaba geçince ayarlar eskisi gibi çalışır.
+- Kilidi kuran telefonun eşleşmesi kaldırılırsa kilit kalır. Başka bir telefondan yeniden onay isteyip üstlenebilirsiniz.
+- Yönetici hesapları kilitlenmez, çünkü yönetici programı bilgisayardan kaldırabilir.
+
 ### Yönetici Modu
 Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişim** ayarları, eşleşme ekleme ve kaldırma, otomasyonlar ve canlı ekranda yönetici pencereleri. Ses, dosya, uygulama ve güç işlemleri istemez.
 
@@ -341,6 +353,7 @@ Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişi
 - **Parola:** bilgisayarda oturumu açık kullanıcının Windows parolası. Saklanmaz. 5 yanlıştan sonra o cihaz 5 dakika kilitlenir.
 - **Süre sınırı varsa** pencere kimin sınırı olduğunu yazar ve onaylayabilecek Windows yönetici hesabının adını dolu getirir (6.6.2); parolası sorulur ([Dijital denge](#dijital-denge)).
 - **Süre:** 10 dakika işlem yapmazsanız kapanır. **Yönetici Modu süresi** ile 5 – 60 dakika seçilir. Süre canlı ekranda dolarsa yayın sürer, yönetici pencereleri kapanır.
+- **Ayarlar kilitliyse** yalnız ebeveyn parolası geçer ([Ayar kilidi](#ayar-kilidi), 7.4.0).
 - **PIN ya da parolasız hesap:** PIN parola yerine geçmez. Yönetici komut isteminde aşağıdakileri çalıştırın; onay bilgisayarın ekranında sorulur:
 
 ```

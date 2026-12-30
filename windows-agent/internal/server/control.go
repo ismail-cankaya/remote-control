@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"remotecontrol/windows-agent/internal/authz"
+	"remotecontrol/windows-agent/internal/devicelock"
 	"remotecontrol/windows-agent/internal/fsops"
 	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/messaging"
@@ -89,6 +90,8 @@ type ControlDeps struct {
 	Balance BalanceService
 	// Parent ebeveyn parolası ve telefonların onay anahtarlarıdır; eklentiler kurulu olmasa da vardır.
 	Parent *parent.Service
+	// Lock ayar kilididir (ADR-0105); nil → lock.settings "unsupported".
+	Lock *devicelock.Service
 	// ClockAlerts, saat değişikliğini telefonlara bildirir (alerts.Hub); nil olabilir.
 	ClockAlerts ClockAlerts
 

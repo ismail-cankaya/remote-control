@@ -11,6 +11,7 @@ import '../../widgets/settings_group.dart';
 import 'admin_group.dart';
 import 'automation_settings.dart';
 import 'controllers_settings.dart';
+import 'lock_page.dart';
 
 /// Eşleşmiş Windows bilgisayarın kendi ayarları (ADR-0065). Bilgisayara ulaşılamıyorsa ya da
 /// sürümü eskiyse yer kaplamaz.
@@ -122,6 +123,7 @@ class _RemotePcSettingsState extends ConsumerState<RemotePcSettings> {
                 ),
             ],
           ),
+          LockRow(widget.agent),
           PairedControllers(agent: widget.agent),
           AutomationSettings(deviceId: id),
         ],

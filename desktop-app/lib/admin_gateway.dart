@@ -10,6 +10,7 @@ class RcAdminGateway
         MessageGateway,
         BalanceGateway,
         NetguardGateway,
+        LockGateway,
         SupportGateway {
   RcAdminGateway(this._c);
   final AdminClient _c;
@@ -23,6 +24,8 @@ class RcAdminGateway
   SupportPcApi get support => _c.support;
   @override
   late final BalanceApi balance = balanceApi(_c.balance);
+  @override
+  LocalLockApi get lock => _c.lock;
   @override
   NetguardApi get netguard => _c.netguard;
   @override

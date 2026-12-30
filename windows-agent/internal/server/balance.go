@@ -74,6 +74,13 @@ func (s *ControlServer) setParent(by authz.Subject, msg protocol.Message) *rpcEr
 	if m == nil || m.Audit() == nil {
 		return elevationErr(authz.ErrAuditUnavailable)
 	}
+	if s.d.Lock != nil && s.d.Lock.Lock() != nil && p.Password != nil && *p.Password == "" {
+		return errLocked("Kilit açıkken ebeveyn parolası kaldırılamaz")
+	}
+	if _, locked := m.LockedBy(by.ID); locked && p.Current == "" { // Windows parolası kilidi açmaz
+		m.Record(by, msg.Method, audit.ResultDenied, "")
+		return errLocked("Ayarlar kilitli; bugünkü ebeveyn parolası gerekli")
+	}
 	was := s.d.Parent.Set()
 	reset, err := s.d.Parent.SetParent(by.Key(), parent.Change{New: p.Password, Current: p.Current,
 		Account: strings.TrimSpace(p.Account), Password: p.WindowsPassword, ResetRemote: p.ResetRemote,

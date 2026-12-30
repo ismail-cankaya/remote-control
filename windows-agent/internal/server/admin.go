@@ -221,6 +221,9 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		if strings.HasPrefix(msg.Method, "balance.") {
 			return a.d.Control.balance(c.subject, msg)
 		}
+		if strings.HasPrefix(msg.Method, "lock.") {
+			return a.d.Control.lock(c.subject, "", msg)
+		}
 		if strings.HasPrefix(msg.Method, "support.") {
 			return a.d.Control.support(c, "", msg)
 		}
@@ -232,6 +235,9 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 		return guard(ctx, m, c.subject, msg, a.d.Control.auditDetail(msg), func() (any, *rpcError) {
 			if strings.HasPrefix(msg.Method, "balance.") {
 				return a.d.Control.balance(c.subject, msg)
+			}
+			if strings.HasPrefix(msg.Method, "lock.") {
+				return a.d.Control.lock(c.subject, "", msg)
 			}
 			return a.run(msg, "")
 		})
@@ -309,6 +315,11 @@ func (a *AdminServer) run(msg protocol.Message, remote string) (any, *rpcError) 
 			a.d.Control.CloseClient(p.ClientID)
 		}
 		a.d.Control.forgetMessages(p.ClientID)
+		if l := a.d.Control.d.Lock; l != nil {
+			if err := l.Forget(p.ClientID); err != nil {
+				a.d.Log.Error("kilit yöneticisi silinemedi", "err", err)
+			}
+		}
 		a.d.Control.guardRefresh() // yöneticiyse görevi biter
 		a.changed(eventDevices)
 		a.d.Log.Info("cihaz eşleştirmesi iptal edildi", "clientId", p.ClientID)

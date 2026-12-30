@@ -1,0 +1,82 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rc_core/rc_core.dart';
+
+import '../screens/this_device/admin_gateway.dart';
+import 'panel_providers.dart';
+
+/// Yalnız Windows servisi: bu bilgisayarın ayar kilidi (ADR-0105).
+abstract class LockGateway {
+  LocalLockApi get lock;
+}
+
+/// [deviceId]'deki bilgisayarın ya da bu bilgisayarın (null) kilidi; desteklenmiyorsa null.
+class DeviceLockNotifier extends AsyncNotifier<DeviceLock?> {
+  DeviceLockNotifier(this.deviceId);
+  final String? deviceId;
+
+  LockApi? _api;
+
+  Future<LockApi?> _find() async {
+    if (deviceId case final id?) {
+      final ok = ref.watch(
+        capabilitiesProvider(id).select(
+          (c) => c.value?.of(Cap.lockSettings) == CapabilityState.available,
+        ),
+      );
+      return ok
+          ? (await ref.watch(agentSessionProvider(id).future)).lockApi
+          : null;
+    }
+    final gw = await ref.watch(adminGatewayProvider.future);
+    return gw is LockGateway ? (gw as LockGateway).lock : null;
+  }
+
+  @override
+  Future<DeviceLock?> build() async {
+    final api = _api = await _find();
+    if (api == null) return null;
+    final sub = api.changes.listen(
+      (_) => ref.invalidateSelf(),
+      onError: (Object _) {},
+    );
+    ref.onDispose(sub.cancel);
+    try {
+      return await api.get();
+    } on RcRemoteException {
+      return null; // eski servis ya da açılamayan veritabanı
+    }
+  }
+
+  Future<void> _run(Future<DeviceLock> Function(LockApi api) f) async {
+    final api = _api;
+    if (api == null) throw const RcConnectionClosedException();
+    final next = await f(api);
+    if (ref.mounted) state = AsyncData(next);
+  }
+
+  Future<void> set(Set<String> sids) =>
+      _run((a) => (a as RemoteLockApi).set(sids));
+  Future<void> cancel() => _run((a) => (a as RemoteLockApi).cancel());
+  Future<void> remove() => _run((a) => a.remove());
+  Future<void> answer(bool approve, {String? password}) =>
+      _run((a) => (a as LocalLockApi).answer(approve, password: password));
+  Future<void> setParentPassword(
+    String password, {
+    required String account,
+    required String windowsPassword,
+  }) async {
+    final api = _api;
+    if (api is! LocalLockApi) throw const RcConnectionClosedException();
+    await api.setParentPassword(
+      password,
+      account: account,
+      windowsPassword: windowsPassword,
+    );
+  }
+}
+
+final deviceLockProvider = AsyncNotifierProvider.autoDispose
+    .family<DeviceLockNotifier, DeviceLock?, String?>(
+      DeviceLockNotifier.new,
+      retry: (_, _) => null,
+    );

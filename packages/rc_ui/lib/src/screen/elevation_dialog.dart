@@ -21,6 +21,7 @@ String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
     l10n.elevationAccountRequired,
   RcRemoteException(reason: 'not_admin') => l10n.elevationNotAdmin,
   RcRemoteException(reason: 'blank_password') => l10n.elevationBlank,
+  RcRemoteException(reason: 'locked') => l10n.lockNeedsParent,
   _ => describeActionError(l10n, e),
 };
 
@@ -29,7 +30,8 @@ typedef ElevateFn = Future<void> Function(String? password, String? account);
 
 /// Yönetici onayı penceresi. [accountRequired]: süre sınırı olan bilgisayar; hesap adı da
 /// sorulur. [parentPassword]: hesap yerine ebeveyn parolası da geçer. [notice]
-/// kimin sınırı olduğunu ve önerilen yönetici adını verir. [title]: onaylanacak iş. Onaylanırsa true; vazgeçilir ya da reddedilirse false
+/// kimin sınırı olduğunu ve önerilen yönetici adını verir. [lockedBy]: ayarları kilitleyen cihaz,
+/// yalnız ebeveyn parolası geçer. [title]: onaylanacak iş. Onaylanırsa true; vazgeçilir ya da reddedilirse false
 /// (ikinci değer: son hata metni, bant için).
 Future<(bool, String?)> showElevationDialog(
   BuildContext context, {
@@ -37,6 +39,7 @@ Future<(bool, String?)> showElevationDialog(
   bool accountRequired = false,
   bool parentPassword = false,
   LimitNotice? notice,
+  String? lockedBy,
   String? title,
   required ElevateFn elevate,
   void Function(ModalRoute<Object?> route)? onRoute,
@@ -52,7 +55,8 @@ Future<(bool, String?)> showElevationDialog(
               elevate: elevate,
               account: accountRequired,
               parent: accountRequired && parentPassword,
-              notice: accountRequired ? notice : null,
+              notice: accountRequired && lockedBy == null ? notice : null,
+              lockedBy: lockedBy,
               title: title,
             );
     },
@@ -66,6 +70,7 @@ class _PasswordDialog extends StatefulWidget {
     required this.account,
     required this.parent,
     this.notice,
+    this.lockedBy,
     this.title,
   });
   final ElevateFn elevate;
@@ -74,6 +79,7 @@ class _PasswordDialog extends StatefulWidget {
   /// Hesap yerine ebeveyn parolası da geçer.
   final bool parent;
   final LimitNotice? notice;
+  final String? lockedBy;
   final String? title;
 
   @override
@@ -148,7 +154,9 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.notice case final n?)
+          if (widget.lockedBy case final by?)
+            Text(l10n.lockElevationBody(by))
+          else if (widget.notice case final n?)
             _why(l10n, n)
           else
             Text(
@@ -204,7 +212,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             ),
             onSubmitted: (_) => _submit(),
           ),
-          if (widget.parent)
+          if (widget.parent && widget.lockedBy == null)
             TextButton(
               onPressed: _busy
                   ? null

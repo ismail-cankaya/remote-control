@@ -334,6 +334,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 						m.Notify()
 						az.SessionChanged()
 						sm.SessionChanged()
+						select {
+						case <-engineStart: // sunucu kuruldu
+							control.LockChanged() // ekrandaki hesap değişmiş olabilir
+						default:
+						}
 					}
 				}
 			}()
@@ -364,6 +369,10 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 			log.Error("ebeveyn parolası açılamadı; Dijital denge kapalı", "err", err)
 		} else {
 			deps.Parent, deps.Balance = lim.parent, lim.balance
+			if err := lim.openLock(opt, data, func() { control.LockChanged() }); err != nil {
+				log.Error("ayar kilidi açılamadı", "err", err)
+			}
+			deps.Lock = lim.lock
 		}
 	}
 	var guard *netguard.Bridge

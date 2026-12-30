@@ -32,6 +32,7 @@ const (
 	ReasonRevoked      = "revoked"
 	ReasonUserChanged  = "user_changed"
 	ReasonLimited      = "limited" // süre sınırı kondu; yönetici hesabıyla yeniden açılmalı
+	ReasonLocked       = "locked"  // ayarlar kilitlendi; ebeveyn parolasıyla yeniden açılmalı
 )
 
 // Sunucu bu hataları protokol kodlarına eşler (protocol/README.md §5.18).
@@ -46,6 +47,8 @@ var (
 	ErrDisconnected     = errors.New("authz: bağlantı kapandı")
 	// ErrAccountRequired: süre sınırı olan bilgisayarda Windows yönetici hesabının adı ve parolası istenir (ADR-0068).
 	ErrAccountRequired = errors.New("authz: yönetici hesabı gerekli")
+	// ErrLocked: ayarlar kilitli; yalnız ebeveyn parolası açar (ADR-0105).
+	ErrLocked = errors.New("authz: ayarlar kilitli")
 	// ErrNotAdmin: parola doğru ama hesap Windows yöneticisi değil ya da kendisi sınırlı.
 	ErrNotAdmin = errors.New("authz: hesap uygun değil")
 	// ErrBlank: Windows hesabının parolası yok; parola yerine geçemez (ADR-0070).
@@ -130,8 +133,11 @@ type Options struct {
 	Notice func(consoleUser string) Notice
 	// Parent ebeveyn parolasını doğrular; ParentSet konmuş mu. Yönetici hesabı istenirken onun
 	// yerine geçer (ADR-0070). nil → yok.
-	Parent      func(password string) error
-	ParentSet   func() bool
+	Parent    func(password string) error
+	ParentSet func() bool
+	// LockedBy: ayarlar bu özneye kilitli; by kilidi yönetenin adı. Yönetici Modu'nu o zaman yalnız
+	// ebeveyn parolası açar (ADR-0105). nil → kilit yok.
+	LockedBy    func(subject string) (by string, locked bool)
 	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
 	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
 	Now         func() time.Time                               // monoton okuma taşımalı
@@ -145,6 +151,7 @@ type session struct {
 	last    time.Time // son gerçek dokunuş
 	user    string    // açıldığında oturumda olan Windows kullanıcısı
 	admin   bool      // yönetici hesabıyla açıldı
+	parent  bool      // ebeveyn parolasıyla açıldı
 	timer   *time.Timer
 }
 
@@ -259,6 +266,14 @@ func (m *Manager) Notice() Notice {
 	return m.o.Notice(user)
 }
 
+// LockedBy: ayarlar id'ye kilitliyse yöneten cihazın adı.
+func (m *Manager) LockedBy(id string) (by string, locked bool) {
+	if m.o.LockedBy == nil {
+		return "", false
+	}
+	return m.o.LockedBy(id)
+}
+
 // ParentAccepted: yönetici hesabı istenirken ebeveyn parolası da yeter.
 func (m *Manager) ParentAccepted() bool { return m.parentSet() && m.AccountRequired() }
 
@@ -304,7 +319,20 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 			method = "parent"
 		}
 	}
-	user, err := m.approve(ctx, s, method, account, password)
+	_, locked := m.LockedBy(s.ID)
+	if locked {
+		admin, method = true, "parent"
+	}
+	var user string
+	var err error
+	if locked && account != "" {
+		err = ErrLocked
+	} else {
+		user, err = m.approve(ctx, s, method, account, password)
+	}
+	if _, now := m.LockedBy(s.ID); err == nil && now && method != "parent" { // onay sürerken kilitlendi
+		err = ErrLocked
+	}
 	if err == nil && !admin && m.AccountRequired() { // onay sürerken sınır kondu
 		err = ErrAccountRequired
 	}
@@ -323,7 +351,7 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 		m.mu.Unlock()
 		return Status{}, ErrDisconnected
 	}
-	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin}
+	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin, parent: method == "parent"}
 	m.sessions[s.ID] = n
 	m.arm(n)
 	st := m.status(n)
@@ -610,6 +638,28 @@ func (m *Manager) EndUnproven(keep string) {
 		if id != keep && !s.admin {
 			m.end(s, ReasonLimited)
 		}
+	}
+}
+
+// EndLocked, ayarlar kilitlenince ebeveyn parolasıyla açılmamış oturumları kapatır.
+func (m *Manager) EndLocked() {
+	m.mu.Lock()
+	var open []*session
+	for _, s := range m.sessions {
+		if !s.parent {
+			open = append(open, s)
+		}
+	}
+	m.mu.Unlock()
+	for _, s := range open {
+		if _, locked := m.LockedBy(s.subject.ID); !locked {
+			continue
+		}
+		m.mu.Lock()
+		if m.sessions[s.subject.ID] == s {
+			m.end(s, ReasonLocked)
+		}
+		m.mu.Unlock()
 	}
 }
 

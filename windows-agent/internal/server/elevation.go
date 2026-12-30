@@ -25,6 +25,15 @@ const (
 	maxAccount  = 512
 )
 
+// ClientOf öznenin kumanda kimliğidir; yerel bağlantıda boş.
+func ClientOf(subject string) string {
+	id, ok := strings.CutPrefix(subject, remotePrefix)
+	if !ok {
+		return ""
+	}
+	return id
+}
+
 var elevationMethods = []string{"elevation.status", "elevation.begin", "elevation.touch", "elevation.end"}
 
 // remotePolicy, kontrol kanalının listesidir; listede olmayan metot çalışmaz.
@@ -85,6 +94,8 @@ func elevationErr(err error) *rpcError {
 		return denied("PC'de yanıt verilmedi", "timeout")
 	case errors.Is(err, authz.ErrAccountRequired):
 		return denied("Windows yönetici hesabının adı ve parolası gerekli", "account_required")
+	case errors.Is(err, authz.ErrLocked):
+		return denied("Ayarlar kilitli; ebeveyn parolası gerekli", reasonLocked)
 	case errors.Is(err, authz.ErrNotAdmin):
 		return denied("Bu hesap Yönetici Modu'nu açamaz", "not_admin")
 	case errors.Is(err, authz.ErrBlank):
@@ -105,7 +116,8 @@ func elevationErr(err error) *rpcError {
 
 func seconds(d time.Duration) int { return int(math.Ceil(d.Seconds())) }
 
-func elevationStatus(m *authz.Manager, st authz.Status) map[string]any {
+// elevationStatus id'nin durumudur; id Subject.ID'dir.
+func elevationStatus(m *authz.Manager, id string, st authz.Status) map[string]any {
 	res := map[string]any{"active": st.Active, "method": m.Method(), "strict": m.Strict()}
 	if m.AccountRequired() {
 		res["accountRequired"] = true
@@ -117,6 +129,9 @@ func elevationStatus(m *authz.Manager, st authz.Status) map[string]any {
 			res["user"], res["userLimited"] = n.User, n.UserLimited
 			res["limitedAccounts"], res["adminAccounts"] = n.Limited, n.Admins
 		}
+	}
+	if by, locked := m.LockedBy(id); locked { // eski uygulama da ebeveyn parolasını sorsun
+		res["accountRequired"], res["parentPassword"], res["lockedBy"] = true, true, by
 	}
 	if st.Active {
 		res["idleSeconds"], res["remainingSeconds"] = seconds(st.Idle), seconds(st.Remaining)
@@ -131,12 +146,12 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 	}
 	switch method {
 	case "elevation.status":
-		return elevationStatus(m, m.Status(s.ID)), nil
+		return elevationStatus(m, s.ID, m.Status(s.ID)), nil
 	case "elevation.touch":
-		return elevationStatus(m, m.Touch(s.ID)), nil
+		return elevationStatus(m, s.ID, m.Touch(s.ID)), nil
 	case "elevation.end":
 		m.End(s.ID)
-		return elevationStatus(m, authz.Status{}), nil
+		return elevationStatus(m, s.ID, authz.Status{}), nil
 	case "elevation.begin":
 		var p struct {
 			Account     string  `json:"account"`
@@ -162,7 +177,7 @@ func elevation(ctx context.Context, m *authz.Manager, s authz.Subject, method st
 			}
 			return nil, newErr(protocol.CodeInternal, "Yönetici Modu açılamadı")
 		}
-		return elevationStatus(m, st), nil
+		return elevationStatus(m, s.ID, st), nil
 	}
 	return nil, unknownMethod(method)
 }
@@ -236,7 +251,7 @@ func (s *ControlServer) prompting() bool {
 
 // elevationChanged, yetki açılınca ya da kapanınca yayını uydurur ve sahibine bildirir.
 func (s *ControlServer) elevationChanged(id string, st authz.Status, reason string) {
-	data := elevationStatus(s.d.Authz, st)
+	data := elevationStatus(s.d.Authz, id, st)
 	data["reason"] = reason
 	if clientID, ok := strings.CutPrefix(id, remotePrefix); ok {
 		if !st.Active {

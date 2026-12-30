@@ -15,6 +15,7 @@ import '../this_device/service_error.dart';
 import 'admin_group.dart';
 import 'automation_settings.dart';
 import 'controllers_settings.dart';
+import 'lock_page.dart';
 import 'pad_driver_settings.dart';
 
 /// Ayarlar → Bu PC'ye / telefona erişim: eşleşmiş kumandalar; PC'de yönetici onayı yöntemi ve
@@ -37,6 +38,7 @@ class AccessSettings extends ConsumerWidget {
           if (gateway.hasError)
             const ServiceError()
           else if (gateway.hasValue) ...[
+            const LocalLockNote(),
             const AdminModeGroup(deviceId: null),
             const _Balance(),
             const _NetworkGuard(),
