@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:digital_balance_ui/digital_balance_ui.dart' as ui;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,11 +12,14 @@ import '../state/balance.dart';
 import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
 import '../state/providers.dart';
+import '../theme/rc_colors.dart';
 import '../widgets/admin_mode.dart';
+import '../widgets/device_chips.dart';
 import '../widgets/managed_device_bar.dart';
 import '../widgets/page_frame.dart';
 import '../widgets/rc_box.dart';
 import '../widgets/settings_group.dart';
+import '../widgets/status_dot.dart';
 import 'settings/pc_alert_settings.dart';
 
 /// Bu bilgisayarın dijital denge sayfasını açar (Ayarlar → Bu PC'ye erişim).
@@ -47,6 +52,7 @@ class BalanceView extends ConsumerWidget {
     installer: deviceId == null ? ref.watch(balanceInstallerProvider) : null,
     padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
     bar: (_, person) => ManagedDeviceBar(deviceId: deviceId, person: person),
+    top: BalanceDevices(deviceId: deviceId),
     absent: deviceId == null ? null : _absent,
   );
 
@@ -68,6 +74,75 @@ class BalanceView extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Denge'nin üstündeki cihazlar: dokununca o bilgisayarın kişileri gelir. Kapalı olan ya da
+/// eklentisi kurulu olmayan da seçilir, sayfası nedenini yazar. [deviceId] null: bu bilgisayar.
+class BalanceDevices extends ConsumerWidget {
+  const BalanceDevices({super.key, required this.deviceId});
+  final String? deviceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    final own = balanceComputers(
+      ownAgents(ref.watch(pairedAgentsProvider).value ?? const []),
+    );
+    final here =
+        deviceId == null || ref.watch(balanceInstallerProvider) != null;
+    final p = pagePadding(context);
+    final presence = deviceId == null
+        ? null
+        : ref.watch(presenceProvider(deviceId!));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DeviceChips(
+          agents: own,
+          selected: deviceId,
+          onHere: here ? () => _open(context, ref, null) : null,
+          onPick: (id) => _open(context, ref, id),
+          allLabel: l10n.allBalanceTitle,
+          onAll: own.length > 1
+              ? () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AllComputersPage(),
+                  ),
+                )
+              : null,
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(p + 4, 0, p + 4, 12),
+          child: presence == null
+              ? Text(
+                  l10n.managedHere,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: RcColors.of(context).muted),
+                )
+              : StatusDot(
+                  presence,
+                  detail:
+                      presence == Presence.connected ||
+                          presence == Presence.bluetoothConnected
+                      ? l10n.managedNow
+                      : null,
+                ),
+        ),
+      ],
+    );
+  }
+
+  void _open(BuildContext context, WidgetRef ref, String? id) {
+    if (id == deviceId) return;
+    final navigator = Navigator.of(context);
+    final nav = ref.read(navProvider.notifier);
+    if (id == null) {
+      unawaited(openLocalBalance(context));
+      return;
+    }
+    navigator.popUntil((r) => r.isFirst); // bu bilgisayarın sayfası üsttedir
+    nav.openDevice(id, section: DeviceSection.balance);
   }
 }
 

@@ -4034,7 +4034,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get homeControlsSubtitle =>
-      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Çocuk kullanıyor\". Telefonun ana ekranından ve hızlı ayarlarından eklenir';
+      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Kardeşime verdim\". Telefonun ana ekranından ve hızlı ayarlarından eklenir';
 
   @override
   String get mediaPlay => 'Oynat';
@@ -4499,7 +4499,7 @@ class RcLocalizationsTr extends RcLocalizations {
       'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.';
 
   @override
-  String get balanceChildStarted => 'Çocuk kullanıyor';
+  String get balanceChildStarted => 'Bilgisayarı verdin';
 
   @override
   String get balanceChildStartedHint =>

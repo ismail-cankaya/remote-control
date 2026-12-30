@@ -57,7 +57,7 @@ void Events() {
                      [&](const std::string& c) { call = c; }, [] {},
                      [&] { ++child; }, [&] { ++status; }}));
   const HWND w = tray.window();
-  // "Şimdi çocuk kullanıyor" (4): yoksa görünmez; işaretliyken pencere de açılır.
+  // "Kardeşime verdim" (4): yoksa görünmez; işaretliyken pencere de açılır.
   const auto state = [&] {
     const HMENU menu = tray.BuildMenu();
     const UINT s = ::GetMenuState(menu, 4, MF_BYCOMMAND);

@@ -75,7 +75,7 @@
     <string name="tile_lock">Lock PC</string>
     <string name="tile_mute">PC sound</string>
     <string name="tile_mouse">PC mouse</string>
-    <string name="tile_child">Child is using</string>
+    <string name="tile_child">Handed it over</string>
     <string name="shortcut_child">Time is running</string>
     <string name="shortcut_no_child_mode">First turn on "Don\'t count my time" in Digital balance</string>
     <string name="shortcut_choose">Choose a computer</string>

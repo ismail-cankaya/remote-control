@@ -266,7 +266,7 @@ Uygulamayı açmadan bilgisayarı kilitleyebilir, sesini kapatıp açabilir ve f
 
 1. Telefonda **Ayarlar → Cihazlar** altında bilgisayarı seçip **Kısayollar bu bilgisayarı yönetsin** anahtarını açın.
 2. Ana ekranda boş bir yere basılı tutup **Widget'lar**dan **Bilgisayar kısayolları**nı ekleyin.
-3. Hızlı ayarlar panelini düzenleyip **PC'yi kilitle**, **PC sesi**, **PC faresi** ve **Çocuk kullanıyor** (5.6.2) düğmelerinden istediklerinizi ekleyin.
+3. Hızlı ayarlar panelini düzenleyip **PC'yi kilitle**, **PC sesi**, **PC faresi** ve **Kardeşime verdim** (5.6.2; adı 6.6.3'te değişti) düğmelerinden istediklerinizi ekleyin.
 
 Telefon kilitliyken düğmeler önce kilidi açtırır. Bilgisayara ulaşılamazsa en çok 8 saniye içinde yazar. Telefon Wi-Fi'de değilken Bluetooth'la eşli bilgisayar da denenir. Bilgisayardaki uygulamanın eski sürümüyle de çalışır.
 
@@ -397,7 +397,9 @@ Bilgisayarda her hesabın ve çocuğun ne kadar kullandığını gösterir, sın
 - **Kurma:** kurulum ekranındaki tikle ya da bilgisayarda **Cihazlar → Dijital denge → Kur** (**Ayarlar → Bu PC'ye erişim**'de de var). Windows yönetici onayı ister. Telefondan kurulamaz; cihazın bölümü nasıl kurulacağını yazar.
 - **Güncelledikten sonra:** 6.4 ya da öncesinde koyduğunuz sınırlar, **Kur**'a basana kadar uygulanmaz. Kurunca sınırlar, profiller, süreler ve kayıtlar kendiliğinden gelir; ebeveyn parolası değişmez.
 - **Eklentiyi güncelleme:** eklentinin yeni sürümü varsa bilgisayardaki sayfada **Güncelle** çıkar; sınırlar kalır. 2 saat ve özel ek süre eklentinin 1.1.0 sürümünü ister.
-- **Yeri:** telefonda ve başka bilgisayarda cihazın **Dijital denge** bölümü, bilgisayarın kendisinde kurduğunuz sayfa. Üstteki **Yönettiğin cihaz** çubuğu ayarların nereye gittiğini gösterir; dokununca başka cihaz seçilir. Sonra kişiyi seçin.
+- **Yeri:** alt menüdeki **Denge** sekmesi, bilgisayarın kendisinde kurduğunuz sayfa. Üstte bilgisayarlarınız durur (6.6.3); seçince o bilgisayardaki kişiler gelir. Bilgisayar kapalıysa ya da eklenti kurulu değilse sayfada yazar. Birden çok bilgisayar varsa sonda **Bütün bilgisayarlarda bugün** de vardır.
+- **Kişi:** adına dokununca kalan süre, **15 dk ver**, **Şimdi kilitle** ve en çok değişen dört ayar gelir; kalanı **Diğer ayarlar**'dadır. Sınırı olmayan kişide **Süre koy** vardır.
+- **Kendi hesabınızı kardeşinize veriyorsanız:** kendi adınıza dokunup **Bu hesabı kardeşim de kullanıyor**u açın ve kardeşinizin hesabını seçin; iki hesaptaki süresi tek toplam olur. Bilgisayarı verirken **Kardeşime verdim**e dokunun: sayfada, saatin yanındaki simgenin menüsünde ve telefonun hızlı ayarlarında. Unutursanız sınır uygulanmaz. Geri almak parola ister.
 - **Kaldırma:** bilgisayardaki sayfada **Genel ayarlar**'dan. Sınırlar ve kayıtlar da silinir.
 
 **[Dijital denge kılavuzu](https://github.com/ismail-cankaya/digital-balance/blob/v1.1.0/docs/user-guide.md)**: sınırlar, saatler, çocuk profilleri, ek süre, ortak hesap, görevler, molalar.

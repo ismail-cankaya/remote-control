@@ -10,7 +10,7 @@ Süre ve sınır Windows hesabına bağlıydı. Aynı hesabı kullanan iki karde
 ## Karar
 1. **Çocuk profili**, Windows hesabı olmayan bir hesaptır (`child:<n>`): kendi süresi, sınırları, istisnaları ve kullanım kaydı vardır. En çok 10 profil.
 2. Windows hesabı bir profile **bağlanır**; o hesapta geçen süre profile yazılır, yalnız profilin sınırları uygulanır. İki hesap aynı profile bağlanabilir; süre ortaktır.
-3. **Profili ebeveyn seçer.** Bağlamak Yönetici Modu ister. "Şimdi çocuk kullanıyor" kapalıyken açan kişi çocuğu seçer (açık bırakmaktan iyidir, süreyi yalnız azaltır); açıkken başka çocuğa geçmek Yönetici Modu ister. Böylece kardeşinin adını seçerek süre kazanılamaz.
+3. **Profili ebeveyn seçer.** Bağlamak Yönetici Modu ister. "Şimdi çocuk kullanıyor" kapalıyken açan kişi çocuğu seçer (açık bırakmaktan iyidir, süreyi yalnız azaltır); açıkken başka çocuğa geçmek Yönetici Modu ister. Böylece kardeşinin adını seçerek süre kazanılamaz. *(6.6.3)* Hesap bir profile bağlıysa açarken sorulmaz, bağlı çocuk kullanılır; tepsi menüsü de sayfayı açmaz.
 4. Profilde yalnız uyarı ve karartma vardır (ADR-0070'teki ortak hesapla aynı). Ortak hesapta ya da ebeveyn şifresi konduysa ekran şifreyle açılır.
 5. Bir hesabı profile bağlamak ona sınır koymak gibidir: başka sınırsız yönetici yoksa önce ortak hesap yapılır; kimse dışarıda kalmaz.
 6. **Yaş aralığı** (2-4, 5-7, 8-12, 13-17) isteğe bağlıdır ve yalnız önerilen ayarları seçer; sınır koymaz. Doğum tarihi istenmez.

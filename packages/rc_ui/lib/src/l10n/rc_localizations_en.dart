@@ -4093,7 +4093,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get homeControlsSubtitle =>
-      'Home screen widget and quick settings tiles: lock, mute/unmute, mouse, \"Child is using\". Add them from the phone\'s home screen and quick settings';
+      'Home screen widget and quick settings tiles: lock, mute/unmute, mouse, \"Handed it over\". Add them from the phone\'s home screen and quick settings';
 
   @override
   String get mediaPlay => 'Play';
@@ -4563,7 +4563,7 @@ class RcLocalizationsEn extends RcLocalizations {
       'Pair a phone first; otherwise a forgotten password can never be reset.';
 
   @override
-  String get balanceChildStarted => 'Child is using';
+  String get balanceChildStarted => 'Computer handed over';
 
   @override
   String get balanceChildStartedHint =>

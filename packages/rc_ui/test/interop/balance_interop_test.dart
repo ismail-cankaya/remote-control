@@ -455,8 +455,49 @@ void main() {
       expect(list.kids, isEmpty);
       expect(list.singleWhere((a) => a.sid == child.sid).profile, isEmpty);
       expect(list.any((a) => a.limited), isFalse);
+
+      // Yönetici hesabı kardeşle paylaşılır (6.6.3): kuralları profile geçer, süre tek olur.
+      const own = 'S-1-5-21-0-1002';
+      await balance.save(child.sid, minutes: 90, action: BalanceAction.lock);
+      await balance.hours(child.sid, const [
+        BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '00:00', to: '23:59'),
+      ], BalanceAction.lock);
+      await balance.share(
+        own,
+        true,
+        account: 'yonetici',
+        password: 'test-parola',
+      );
+      list = await lendAccount(balance, own, who: child.sid);
+      final both = list.kids!.single;
+      expect(both.name, child.shortName);
+      expect(
+        (both.limit!.minutes, both.limit!.action),
+        (90, BalanceAction.dim),
+      );
+      expect(both.hours!.action, BalanceAction.dim);
+      BalanceAccount mine() => list.singleWhere((a) => a.sid == own);
+      expect(mine().child, BalanceChild.off);
+      expect([
+        for (final a in list)
+          if (a.profile == both.sid) a.sid,
+      ], unorderedEquals([child.sid, own]));
+      // Verirken yetki gerekmez, bağlı kişi yeniden seçilmez; geri almak yetki ister.
+      final e = ElevationClient(c.requestWithTimeout, c.events);
+      await e.end();
+      list = await balance.child(own, true);
+      expect((mine().child, mine().profile), (BalanceChild.on, both.sid));
+      await expectLater(balance.child(own, false), denied('admin_required'));
+      await e.begin(account: 'yonetici', password: 'test-parola');
+      list = await balance.child(own, false);
+      expect(mine().child, BalanceChild.off);
+      await balance.profile(own, '');
+      list = await balance.share(own, false);
+      expect((mine().shared, mine().profile), (false, ''));
+      expect(list.singleWhere((a) => a.sid == child.sid).profile, both.sid);
+      await balance.removeKid(both.sid);
       // Sınır konunca bilgisayardaki yetki kapanmıştı.
-      await admin.elevation.begin(password: 'test-parola');
+      await admin.elevation.begin(account: 'yonetici', password: 'test-parola');
       await admin.revoke(id.clientId);
       await c.done;
       await admin.close();

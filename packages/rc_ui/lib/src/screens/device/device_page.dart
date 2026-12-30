@@ -253,10 +253,13 @@ class _DevicePageState extends ConsumerState<DevicePage> {
   Widget _barred(DeviceSection section, Widget child) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
-        child: ManagedDeviceBar(deviceId: _id, section: section),
-      ),
+      if (section == DeviceSection.balance)
+        BalanceDevices(deviceId: _id)
+      else
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: pagePadding(context)),
+          child: ManagedDeviceBar(deviceId: _id, section: section),
+        ),
       Expanded(child: child),
     ],
   );

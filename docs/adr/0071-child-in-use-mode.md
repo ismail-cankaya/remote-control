@@ -15,6 +15,7 @@
 5. Kararan ekranda **Ben kullanıyorum** seçilirse kapanır; 30 dakikalık sınır (ADR-0070 §12) bu hesapta geçmez.
 6. Açılınca bilgisayarın başında açılmış Yönetici Modu kapanır; telefonunki sürer.
 7. Ortaklık kalkınca kip de kalkar.
+8. *(6.6.3)* Arayüzdeki adı **Kardeşime verdim**, kapatmanınki **Geri aldım**. **Bu hesabı kardeşim de kullanıyor** ayarı ortak hesabı, bu kipi ve profil bağını tek adımda kurar; kurallar değişmedi.
 
 ## Değerlendirilen Alternatifler
 - **Her kilit açılışında "Kim kullanıyor?" sormak:** unutulmaz ama ebeveyni günde defalarca durdurur ve çocuk "ebeveyn" diyebilir; parola sorulursa her kilitte parola yazılır. Elendi.

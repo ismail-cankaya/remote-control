@@ -7124,7 +7124,7 @@ abstract class RcLocalizations {
   /// Ana ekran kısayolları (2.1)
   ///
   /// In tr, this message translates to:
-  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Çocuk kullanıyor\". Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
+  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Kardeşime verdim\". Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
   String get homeControlsSubtitle;
 
   /// Çalan medya kartı
@@ -7928,7 +7928,7 @@ abstract class RcLocalizations {
   /// Şimdi çocuk kullanıyor (5.6.2)
   ///
   /// In tr, this message translates to:
-  /// **'Çocuk kullanıyor'**
+  /// **'Bilgisayarı verdin'**
   String get balanceChildStarted;
 
   /// Şimdi çocuk kullanıyor (5.6.2)

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../state/providers.dart';
@@ -9,28 +10,47 @@ import 'device_icon.dart';
 import 'page_frame.dart';
 import 'status_dot.dart';
 
-/// Eşli cihazlar yan yana; seçili olan görünür yere kaydırılır. [onAll] verilirse sonda "Tüm
-/// cihazlar" durur.
+/// Eşli cihazlar yan yana; seçili olan görünür yere kaydırılır. [onAll] verilirse sonda [allLabel]
+/// ("Tüm cihazlar") durur. [onHere] verilirse başta bu cihaz vardır; [selected] null iken seçilidir.
 class DeviceChips extends ConsumerWidget {
   const DeviceChips({
     super.key,
     required this.selected,
     required this.onPick,
     this.onAll,
+    this.allLabel,
+    this.onHere,
+    this.agents,
   });
   final String? selected;
   final ValueChanged<String> onPick;
-  final VoidCallback? onAll;
+  final VoidCallback? onAll, onHere;
+  final String? allLabel;
+
+  /// null: bütün eşli cihazlar.
+  final List<PairedAgent>? agents;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final agents = ref.watch(pairedAgentsProvider).value ?? const [];
+    final l10n = RcLocalizations.of(context);
+    final agents =
+        this.agents ?? ref.watch(pairedAgentsProvider).value ?? const [];
     final p = pagePadding(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.fromLTRB(p, 0, p, 12),
       child: Row(
         children: [
+          if (onHere case final here?)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _Chip(
+                icon: Icons.computer,
+                label: l10n.thisDeviceTitle,
+                selected: selected == null,
+                onTap: here,
+              ),
+            ),
           for (final a in agents)
             Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -46,7 +66,7 @@ class DeviceChips extends ConsumerWidget {
           if (onAll case final all?)
             _Chip(
               icon: Icons.grid_view_outlined,
-              label: RcLocalizations.of(context).allDevices,
+              label: allLabel ?? l10n.allDevices,
               selected: false,
               onTap: all,
             ),

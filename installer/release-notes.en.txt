@@ -1,3 +1,4 @@
+Digital balance is simpler: tap a person for time left, Give 15 min, Lock now and four settings; devices are at the top. When you lend your own account, tap Handed it over and your sibling's time and rules apply.
 When a time limit asks for approval, it now says whose limit it is and fills in the administrator account name.
 Devices are at the top of the menu. The device page shows Screen and the four most used features; the rest is in the menu.
 New bottom bar: Devices, Files, Balance and Settings; the middle button opens the full menu. Transfers are now inside Files, This device is inside Settings.

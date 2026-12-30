@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import '../a11y_pages.dart';
-import '../fakes.dart' show settle;
+import '../fakes.dart' show FakeElevation, settle;
 import 'golden_fonts.dart';
 import 'tolerant_comparator.dart';
 
@@ -60,7 +60,8 @@ void main() {
         await t.ensureVisible(find.text('cocuk').first);
         await t.tap(find.text('cocuk').first);
         await shot('balance_person');
-        await t.tap(find.text('Süre ver'));
+        await t.ensureVisible(find.text('Başka süre ver'));
+        await t.tap(find.text('Başka süre ver'));
         await settle(t);
         await t.tap(find.text('Özel süre'));
         await shot('balance_give');
@@ -72,6 +73,12 @@ void main() {
           ('Görevler', 'balance_tasks'),
           ('Profil', 'balance_profile'),
         ]) {
+          if (phone && name != 'balance_apps') {
+            await t.ensureVisible(find.text('Diğer ayarlar').last);
+            await t.tap(find.text('Diğer ayarlar').last);
+            await settle(t);
+            if (name == 'balance_time') await shot('balance_more');
+          }
           await t.ensureVisible(find.text(tab).last);
           await t.tap(find.text(tab).last);
           await shot(name);
@@ -88,8 +95,10 @@ void main() {
             }
           }
           if (phone) {
-            t.state<NavigatorState>(find.byType(Navigator).first).pop();
-            await settle(t);
+            for (var i = name == 'balance_apps' ? 1 : 0; i < 2; i++) {
+              t.state<NavigatorState>(find.byType(Navigator).first).pop();
+              await settle(t);
+            }
           }
         }
         if (phone) {
@@ -99,9 +108,30 @@ void main() {
           await t.tap(find.text('Genel ayarlar'));
           await shot('balance_general');
         }
-        await t.tap(find.text('Yönettiğin cihaz'));
-        await shot('balance_device');
-        t.state<NavigatorState>(find.byType(Navigator).first).pop();
+        // Kendi hesabını kardeşine vermek (6.6.3).
+        await t.ensureVisible(find.text('yonetici').first);
+        await t.tap(find.text('yonetici').first);
+        await settle(t);
+        if (!phone) await t.tap(find.text('Özet').last);
+        await shot('balance_own');
+        await t.ensureVisible(find.text('Bu hesabı kardeşim de kullanıyor'));
+        await t.tap(find.text('Bu hesabı kardeşim de kullanıyor'));
+        await settle(t);
+        await t.tap(find.text('cocuk').last);
+        await settle(t);
+        await t.enterText(
+          find.byKey(const Key('secretProof')),
+          FakeElevation.password,
+        );
+        await t.tap(find.text('Aç').last);
+        await shot('balance_lend');
+        await t.ensureVisible(find.text('Kardeşime verdim'));
+        await t.tap(find.text('Kardeşime verdim'));
+        await shot('balance_lent');
+        if (phone) {
+          t.state<NavigatorState>(find.byType(Navigator).first).pop();
+          await settle(t);
+        }
         if (!phone) {
           nav.openDevice('tel', section: DeviceSection.notifications);
           await shot('notifications');

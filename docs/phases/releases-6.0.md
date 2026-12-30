@@ -26,6 +26,7 @@
 | 6.6.0 | Yeni alt menü: Cihazlar, Dosyalar, Menü, Denge, Ayarlar | `feature/6.6.0-bottom-navigation` | 128 | — | 👀 |
 | 6.6.1 | Menüde cihazlar en üstte, sade cihaz sayfası | `feature/6.6.1-device-menu` | 129 | — | 👀 |
 | 6.6.2 | Süre sınırı uyarısı kimin sınırı olduğunu söylüyor | `feature/6.6.2-limit-notice` | 130 | — | 👀 |
+| 6.6.3 | Sade Dijital denge ve "Kardeşime verdim" | `feature/6.6.3-simple-balance` | 131 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -264,6 +265,16 @@ digital-balance 1.1.1 yayımlanmadı ve motoru değişmedi; uygulama yayımlanm�
 - [x] **2.** Onaylayabilecek yönetici hesabının adı dolu gelir; birden çoksa altında seçenek olarak durur. Parola her zaman sorulur, koruma değişmedi (protokol §5.18, [ADR-0074](../adr/0074-child-screen-and-transparency.md) kural 3)
 - [x] **3.** Eşleştirme kodunun süresi "Kod 4:59 geçerli" diye yazılır, süre sınırıyla karışmaz
 - [ ] Gerçek bilgisayarda: sınır kardeşin hesabındayken cihaz ekleme; önerilen adla ve parolayla onay; etki alanı ya da Microsoft hesabı
+
+## 6.6.3 — Sade Dijital denge ve "Kardeşime verdim"
+
+Dijital denge ekranları 1.2.0 ile. Motor değişmedi; bilgisayardaki 1.1.0 motoruyla çalışır.
+
+- [x] **1.** Kişi sayfası: kalan süre, "15 dk ver", "Şimdi kilitle", dört ayar (Günlük süre, Kullanım saatleri, Süre dolunca, Uygulamalar). Kalanı "Diğer ayarlar"da; sınırsız kişide "Süre koy". Bilgisayarın geniş ekranında sekmeler durur
+- [x] **2.** "Bu hesabı kardeşim de kullanıyor": ortak hesap, sahibinin süresini saymama ve ortak profil tek adımda kurulur, parola bir kez sorulur. Kardeşin hesabındaki kurallar profile taşınır, süre tek toplam olur
+- [x] **3.** "Kardeşime verdim" / "Geri aldım": kişi sayfası, tepsi menüsü ve telefonun hızlı ayar düğmesi. Bağlı kardeş yeniden sorulmaz ([ADR-0071](../adr/0071-child-in-use-mode.md) kural 8, [ADR-0073](../adr/0073-child-profiles.md) kural 3)
+- [x] **4.** Denge sekmesinin üstünde bilgisayarlar ve "Bütün bilgisayarlarda bugün"
+- [ ] Gerçek bilgisayarda: iki hesapta tek toplam süre, tepsi ve telefon düğmesinden verme, parolayla geri alma, süre dolunca kararma
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

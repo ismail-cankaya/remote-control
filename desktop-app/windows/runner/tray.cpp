@@ -187,8 +187,8 @@ HMENU Tray::BuildMenu() const {
   if (child_shown_) {
     ::AppendMenuW(menu, MF_STRING | (child_on_ ? MF_CHECKED : MF_UNCHECKED),
                   kMenuChild,
-                  english_ ? L"A child is using it now"
-                           : L"\u015eimdi \u00e7ocuk kullan\u0131yor");
+                  english_ ? L"Handed it over"
+                           : L"Karde\u015fime verdim");
   }
   if (!status_.empty() || child_shown_) {
     ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
