@@ -104,5 +104,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0098](0098-voice-commands.md) | Sesli komut | Kabul | Kullanıcı |
 | [0099](0099-digital-balance-plugin.md) | Dijital denge ayrı kurulan eklentidir | Kabul | Kullanıcı |
 | [0100](0100-plugins-in-setup.md) | Eklentiler kurulum ekranından da kurulur | Kabul | Kullanıcı |
+| [0101](0101-supervised-people.md) | Denetlediklerim: kişiler, yaşa göre süre, bağlı hesap | Önerildi | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.
