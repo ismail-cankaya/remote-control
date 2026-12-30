@@ -1,5 +1,8 @@
 """Uygulama simgelerini app-icon.svg'den üretir (Edge ve Pillow gerekir).
 
+24 px ve altı app-icon-small.svg'dendir: imleç daha büyük, telefondaki çizgi yok, çizgiler
+16 px'te tam piksele oturur.
+
 Kullanım: python branding/build_icons.py <çıktı klasörü>
 Çıktı: app_icon.ico, mipmap-*/ic_launcher.png ve önizleme için icon-1024.png.
 """
@@ -16,6 +19,7 @@ EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 MIPMAPS = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 RENDER = 1024
+SMALL = 24
 
 
 def render(svg: str) -> Image.Image:
@@ -37,10 +41,12 @@ def render(svg: str) -> Image.Image:
 
 def main() -> None:
     out = Path(sys.argv[1])
-    icon = render(Path(__file__).with_name("app-icon.svg").read_text(encoding="utf-8"))
+    icon, small = (
+        render(Path(__file__).with_name(n).read_text(encoding="utf-8")) for n in ("app-icon.svg", "app-icon-small.svg")
+    )
     out.mkdir(parents=True, exist_ok=True)
     icon.save(out / "icon-1024.png")
-    frames = [icon.resize((s, s), Image.LANCZOS) for s in ICO_SIZES]
+    frames = [small.resize((s, s), Image.BOX) if s <= SMALL else icon.resize((s, s), Image.LANCZOS) for s in ICO_SIZES]
     frames[-1].save(out / "app_icon.ico", sizes=[(s, s) for s in ICO_SIZES], append_images=frames[:-1])
     for name, size in MIPMAPS.items():
         folder = out / f"mipmap-{name}"
