@@ -145,7 +145,6 @@ class PairedControllers extends ConsumerWidget {
         if (agent == null)
           ActionRow(
             title: l10n.newController,
-            subtitle: l10n.newControllerHint,
             label: l10n.pairAction,
             onPressed: () {
               ref

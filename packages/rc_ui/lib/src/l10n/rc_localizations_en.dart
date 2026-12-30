@@ -25,7 +25,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get addDevice => 'Add device';
 
   @override
-  String get hostLabel => 'Address (IP)';
+  String get hostLabel => 'IP address';
 
   @override
   String get portLabel => 'Port';
@@ -57,7 +57,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get sasBody =>
-      'Confirm if this code matches the one on the PC screen. If it differs, cancel: someone may be intercepting the connection.';
+      'Approve if the code matches the one on the PC. If not, cancel, someone may be interfering.';
 
   @override
   String get sasMatch => 'Codes match';
@@ -88,23 +88,23 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get errUnreachable =>
-      'Couldn\'t reach the device. Check that it is on, on the same network or VPN, and that the app is running.';
+      'Couldn\'t reach the device. Check that it\'s on and on the same network or VPN.';
 
   @override
   String get errIdentityChanged =>
-      'The device\'s identity has changed, so no connection was made for your safety. Remove the device and pair it again.';
+      'Not connected because the device\'s identity changed. Remove the device and pair it again.';
 
   @override
   String get errRevoked =>
-      'Pairing with this device was revoked. Remove it from the list and pair again.';
+      'Pairing with this device was revoked. Remove the device and pair it again.';
 
   @override
   String get errCommitment =>
-      'Security verification failed; someone may be intercepting the connection. Pair again on a network you trust.';
+      'The security check failed, someone may be interfering. Pair again on a network you trust.';
 
   @override
   String get errRejected =>
-      'Pairing was declined or the code expired. Create a new pairing code on the device and try again.';
+      'Pairing was declined or the code expired. Create a new code on the device and try again.';
 
   @override
   String get errBusy =>
@@ -123,7 +123,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get errUnexpected =>
-      'Something went wrong. Try again; if it keeps happening, restart the app.';
+      'Something went wrong. Try again, and restart the app if it keeps happening.';
 
   @override
   String errWrongCode(int remaining) {
@@ -138,7 +138,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get pairingInstructions =>
-      'On the phone, scan the QR code from the \"Add device\" screen, or enter the code below together with this computer\'s IP address.';
+      'Tap \"Add device\" on the phone and scan the QR code. You can also enter the IP address and the code below by hand.';
 
   @override
   String get stopPairing => 'Stop pairing';
@@ -160,7 +160,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get serviceUnavailable =>
-      'Couldn\'t connect to the background service: it isn\'t running or this Windows user isn\'t allowed to use it. Restart the PC; if that doesn\'t help, reinstall the app.';
+      'Couldn\'t connect to the background service. Restart the PC, and reinstall the app if that doesn\'t help.';
 
   @override
   String get serviceRetry => 'Try again';
@@ -181,12 +181,12 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String sasApproveBody(String clientName) {
-    return '$clientName wants to connect. Approve if the code on the phone matches this one; decline if it differs.';
+    return '$clientName wants to connect. Approve if the codes match, decline if they don\'t.';
   }
 
   @override
   String revokeConfirm(String name) {
-    return 'Revoke access for $name? It will have to be paired again to reconnect.';
+    return 'Revoke access for $name? You\'ll need to pair it again to reconnect.';
   }
 
   @override
@@ -252,7 +252,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get forceCloseAppsHint =>
-      'Unsaved work may be lost. When this is off, an app can block the action.';
+      'Unsaved work will be lost. If you leave this off, an open app may stop the shutdown.';
 
   @override
   String get confirmSleepTitle => 'Put the computer to sleep?';
@@ -262,7 +262,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get cannotWakeWarning =>
-      'You can\'t wake the computer from the phone; you\'ll have to go to it to turn it back on.';
+      'You can\'t wake the computer from the phone. You\'ll have to go to it to turn it on.';
 
   @override
   String get confirmLogoffTitle => 'Sign out?';
@@ -390,7 +390,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String reconnectingAttempt(int n) {
-    return 'Reconnecting… (attempt $n)';
+    return 'Reconnecting… Attempt $n';
   }
 
   @override
@@ -410,7 +410,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String removeDeviceConfirm(String name) {
-    return 'Remove $name? You\'ll have to pair again to use it.';
+    return 'Remove $name? You\'ll need to pair it again to use it.';
   }
 
   @override
@@ -418,51 +418,50 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get errPairingFailed =>
-      'Pairing ended unexpectedly. Try again; if it keeps happening, update both apps.';
+      'Pairing didn\'t finish. Try again, and update both apps if it keeps happening.';
 
   @override
   String get errNotPaired =>
-      'The device no longer recognizes this controller (pairing was removed). Remove it from the list and pair again.';
+      'The device no longer knows this controller. Remove the device and pair it again.';
 
   @override
   String get errVersion =>
-      'The app on the device can\'t talk to this version. Update the app on both sides to the same version.';
+      'The versions on the two devices don\'t match. Update both.';
 
   @override
   String get errBadRequest =>
-      'The device didn\'t understand the request. Update the app on both sides to the same version.';
+      'The device didn\'t understand the request. Update both apps.';
 
   @override
   String get errPermission =>
-      'The device didn\'t allow this. Grant the required permission on the device and try again.';
+      'The device didn\'t allow this. Give the permission on the device and try again.';
 
   @override
   String get errNotFound =>
-      'The item wasn\'t found on the device; it may have been deleted or moved. Refresh the list.';
+      'Not found on the device, it may have been deleted or moved. Refresh the list.';
 
   @override
   String get errConflict =>
-      'This conflicts with another operation, or an item with the same name exists. Wait a moment and try again.';
+      'An item with the same name exists or something else is running. Wait a moment and try again.';
 
   @override
   String get errUnavailable =>
-      'The device can\'t do this right now. Try again shortly.';
+      'The device can\'t do this right now. Try again in a moment.';
 
   @override
   String get errNoSession =>
-      'No user is signed in on the PC. Someone has to sign in on the PC for this.';
+      'No one is signed in on the PC. Sign in on the PC first.';
 
   @override
   String get errInternal =>
-      'An error occurred on the device. Try again; if it keeps happening, restart the app on the device.';
+      'Something went wrong on the device. Try again, and restart the app there if it keeps happening.';
 
   @override
   String get errProtocol =>
-      'The device\'s reply couldn\'t be understood. Update the app on both sides to the same version.';
+      'Couldn\'t understand the device\'s answer. Update both apps.';
 
   @override
-  String get clientNameHint =>
-      'Shown under this name in the PC\'s list of paired devices.';
+  String get clientNameHint => 'Devices you connect to show you by this name.';
 
   @override
   String get save => 'Save';
@@ -546,8 +545,7 @@ class RcLocalizationsEn extends RcLocalizations {
   }
 
   @override
-  String get filesSearchHint =>
-      'Type the name or part of it. File contents aren\'t searched.';
+  String get filesSearchHint => 'Type the file name or part of it.';
 
   @override
   String get filesSearching => 'Searching… Takes up to 20 seconds.';
@@ -557,11 +555,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get filesSearchNoneSoFar =>
-      'Time ran out and nothing was found. Open a folder and search there.';
+      'The search ran out of time and found nothing. Search inside a folder.';
 
   @override
   String get filesSearchMore =>
-      'The search reached its limit; there may be more matches. Narrow the search or open a folder and search there.';
+      'Too many results. Type a longer part of the name or search inside a folder.';
 
   @override
   String get filesOpenFolder => 'Open its folder';
@@ -584,12 +582,12 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String transferFolderListCut(String folder) {
-    return '“$folder” has too many items to list at once; nothing was downloaded';
+    return '“$folder” has too many items. Nothing was downloaded.';
   }
 
   @override
   String transferFolderTooBig(String max) {
-    return 'The folder has more than $max files; download its subfolders separately';
+    return 'The folder has more than $max files. Download its subfolders one by one.';
   }
 
   @override
@@ -627,7 +625,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get filesPermanentBody =>
-      'The Recycle Bin can\'t be used because no user is signed in on the PC. Items will be deleted and can\'t be restored.';
+      'The Recycle Bin can\'t be used because no one is signed in on the PC. Items are deleted for good and you can\'t get them back.';
 
   @override
   String get filesPermanentAction => 'Delete permanently';
@@ -654,7 +652,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get filesTruncated =>
-      'The folder has too many items; only the first 10,000 are shown.';
+      'The folder has too many items. Showing the first 10,000.';
 
   @override
   String get filesEmpty => 'The folder is empty';
@@ -735,7 +733,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get transferRestarted =>
-      'The file had changed on the PC; it was downloaded from the start';
+      'Downloaded again from the start because the file changed on the PC';
 
   @override
   String transferSavedTo(String path) {
@@ -759,7 +757,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get confirmKillShellBody =>
-      'The desktop and taskbar will close; getting them back may require signing in at the PC. Unsaved work may be lost.';
+      'The desktop and taskbar will close, and you may have to go to the PC to bring them back. Unsaved work may be lost.';
 
   @override
   String get permissionsTitle => 'Permissions';
@@ -780,35 +778,35 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get permAccessibilityHint =>
-      'Back, Home, Recent apps and locking the screen. Doesn\'t read screen content.';
+      'Needed for Back, Home, recent apps and locking. It doesn\'t read your screen.';
 
   @override
   String get permAllFiles => 'Access to all files';
 
   @override
   String get permAllFilesHint =>
-      'Browse, download and upload the phone\'s files from the computer.';
+      'Needed to open the phone\'s files from the computer.';
 
   @override
   String get permNotificationPolicy => 'Do Not Disturb access';
 
   @override
   String get permNotificationPolicyHint =>
-      'Silence the ringer from the computer.';
+      'Needed to silence the phone from the computer.';
 
   @override
   String get permBatteryOptimization => 'Unrestricted battery use';
 
   @override
   String get permBatteryOptimizationHint =>
-      'Keeps connections alive while the screen is off.';
+      'Needed so the connection stays on when the screen is off.';
 
   @override
   String get permNotifications => 'Notifications';
 
   @override
   String get permNotificationsHint =>
-      'An ongoing notification with a Stop button while remote control is on.';
+      'Shows a Stop button in a notification while remote control is on.';
 
   @override
   String get agentSwitchTitle => 'Allow remote control of this phone';
@@ -912,11 +910,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get filesNoBinBody =>
-      'This device has no recycle bin; items will be deleted and can\'t be restored.';
+      'This device has no recycle bin. Items are deleted for good and you can\'t get them back.';
 
   @override
   String get filesPermanentNoBinBody =>
-      'Items will be deleted and can\'t be restored.';
+      'Items are deleted for good and you can\'t get them back.';
 
   @override
   String get panelScreenTab => 'Screen';
@@ -969,18 +967,18 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenTabHint =>
-      'View the PC\'s screen and use its mouse and keyboard remotely.';
+      'See the PC\'s screen and use its mouse and keyboard from here.';
 
   @override
   String get screenSecureDesktop =>
-      'The secure desktop is open on the PC (UAC prompt or lock screen). Admin approval is needed to see and control it.';
+      'The PC is showing the lock screen or an admin prompt. Admin approval is needed to see it.';
 
   @override
   String get screenElevationNeeded => 'Approval needed for admin control';
 
   @override
   String get screenElevatedWindow =>
-      'The front window is running as administrator; approval is needed to control it.';
+      'The window in front runs as administrator. Approval is needed to control it.';
 
   @override
   String get screenElevate => 'Approve';
@@ -989,12 +987,11 @@ class RcLocalizationsEn extends RcLocalizations {
   String get adminMode => 'Admin Mode';
 
   @override
-  String get adminModeHint =>
-      'Opened with a password for protected actions and administrator windows';
+  String get adminModeHint => 'Needed for protected actions and admin windows';
 
   @override
   String get adminModeLocalHint =>
-      'Opened with a password to change these settings and pairings';
+      'Needed to change these settings and pairings';
 
   @override
   String adminModeMinutesLeft(int n) {
@@ -1067,17 +1064,17 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String auditProblemChanged(int id) {
-    return 'The content of entry $id has been changed.';
+    return 'The content of entry $id was changed.';
   }
 
   @override
   String auditProblemMissingOne(int id) {
-    return 'Entry $id has been deleted.';
+    return 'Entry $id was deleted.';
   }
 
   @override
   String auditProblemMissing(int from, int to) {
-    return 'Entries $from – $to have been deleted.';
+    return 'Entries from $from to $to were deleted.';
   }
 
   @override
@@ -1193,12 +1190,11 @@ class RcLocalizationsEn extends RcLocalizations {
   String get strictMode => 'Strict mode';
 
   @override
-  String get strictModeHint =>
-      'Every remote action requires Admin Mode. Viewing status and ending a stream stay available.';
+  String get strictModeHint => 'Every remote action needs Admin Mode.';
 
   @override
   String get strictModeRemote =>
-      'Strict mode is on for this computer. Admin Mode is required to continue.';
+      'Strict mode is on for this computer. Turn on Admin Mode to continue.';
 
   @override
   String get strictModeOnPc => 'Can only be changed on the computer';
@@ -1219,8 +1215,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get remotePcSettings => 'Computer settings';
 
   @override
-  String get remotePcSettingsHint =>
-      'Changing these requires Admin Mode. Paired devices and automations are shown while Admin Mode is open.';
+  String get remotePcSettingsHint => 'Admin Mode is needed to change these.';
 
   @override
   String get thisDeviceMark => 'This device';
@@ -1233,7 +1228,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get elevationIdle => 'Admin Mode duration';
 
   @override
-  String get elevationIdleHint => 'Closes after this long without activity';
+  String get elevationIdleHint => 'Turns off after this long if you do nothing';
 
   @override
   String elevationIdleMinutes(int n) {
@@ -1248,7 +1243,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationPasswordBody =>
-      'Enter the Windows password of the user signed in on the PC. The password isn\'t stored.';
+      'Enter the Windows password of the person signed in on the PC. The password isn\'t saved.';
 
   @override
   String get elevationPasswordLabel => 'Windows password';
@@ -1263,7 +1258,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String elevationLockedOut(int minutes, int seconds) {
-    return 'Too many wrong attempts. Try again in $minutes min $seconds sec.';
+    return 'Too many wrong attempts. Try again in $minutes min $seconds s.';
   }
 
   @override
@@ -1321,21 +1316,21 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationMethodHint =>
-      'Asked before remotely controlling administrator windows and UAC prompts.';
+      'Asked before admin windows are controlled remotely.';
 
   @override
   String get elevationMethodPassword => 'Windows password';
 
   @override
   String get elevationMethodPasswordHint =>
-      'The password of the user signed in on the PC is entered on the controller';
+      'The person connecting enters this PC\'s Windows password';
 
   @override
   String get elevationMethodPrompt => 'Approval on the PC';
 
   @override
   String get elevationMethodPromptHint =>
-      'The person at the PC answers \"Yes\" within 60 seconds';
+      'The person at the PC approves within 60 seconds';
 
   @override
   String settingSaveFailed(String error) {
@@ -1344,7 +1339,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenCaptureFailed =>
-      'Couldn\'t capture the keyboard; system shortcuts stay on this PC';
+      'Couldn\'t capture the keyboard. System shortcuts work on this PC.';
 
   @override
   String get screenCaptureStart => 'Capture keyboard';
@@ -1363,18 +1358,18 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get errSasNotAllowed =>
-      'Not allowed on the remote PC. Turn it on there: Settings → Access to this PC → Remote Ctrl+Alt+Del.';
+      'This is turned off on the other PC. Turn it on there in Settings → Access to this PC.';
 
   @override
   String get errSasUnsupported =>
-      'The version on the remote PC doesn\'t support this; update that PC.';
+      'The version on the other PC doesn\'t support this. Update that PC.';
 
   @override
   String get allowSas => 'Remote Ctrl+Alt+Del';
 
   @override
   String get allowSasHint =>
-      'Can be sent from another PC. Changes a Windows policy; it is restored when you turn this off';
+      'Can be sent from another PC. This changes a Windows setting and turning it off restores it.';
 
   @override
   String get screenSelf => 'This PC can\'t control its own screen.';
@@ -1399,11 +1394,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenAdminConnectHint =>
-      'Once approved (Windows password or approval on the PC), the \"screen is being viewed\" indicator on the PC turns off. It must be allowed on the PC.';
+      'The \"screen is being viewed\" message on the PC turns off. You\'ll be asked to approve when connecting.';
 
   @override
   String get screenErrIndicatorNotAllowed =>
-      'The PC doesn\'t allow hiding the indicator. It can be allowed on the PC under Settings → Access to this PC.';
+      'The PC doesn\'t allow hiding this message. Allow it on the PC in Settings → Access to this PC.';
 
   @override
   String get screenIndicatorHidden => 'The indicator on the PC was turned off';
@@ -1414,7 +1409,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowHiddenIndicatorHint =>
-      'The \"Screen is being viewed\" indicator can be hidden; every connection is logged';
+      'The \"screen is being viewed\" message can be hidden. Every connection is logged.';
 
   @override
   String get screenShareSection => 'Screen sharing';
@@ -1424,14 +1419,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get keepSharingHint =>
-      'You approve once; capture waits while no PC is connected. The screen recording icon stays on.';
+      'You approve once and aren\'t asked next time. The screen recording icon stays on.';
 
   @override
   String get autoConsent => 'Approve screen recording automatically';
 
   @override
   String get autoConsentHint =>
-      'When a PC asks for the screen, the approval prompt is accepted automatically. Requires accessibility permission.';
+      'When the PC asks for the screen, it\'s approved automatically. The accessibility permission is needed.';
 
   @override
   String get autoConsentNeedsAccessibility => 'Accessibility permission is off';
@@ -1615,9 +1610,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get overviewAll => 'All features';
 
   @override
-  String get overviewAllHint => 'Shortcuts, messages, network guard and more';
-
-  @override
   String get overviewDetails => 'System and device info';
 
   @override
@@ -1630,12 +1622,11 @@ class RcLocalizationsEn extends RcLocalizations {
   String get filesUnsupported => 'Files can\'t be opened on this device.';
 
   @override
-  String get balancePhone =>
-      'Digital balance runs on computers. There is no time limit on the phone.';
+  String get balancePhone => 'Digital balance works only on computers.';
 
   @override
   String get balanceOld =>
-      'The Remote Control version on this computer has no Digital balance. Update the app there.';
+      'The version on this computer has no Digital balance. Update the app there.';
 
   @override
   String get thisDeviceHint => 'Pairing code and status';
@@ -1683,10 +1674,10 @@ class RcLocalizationsEn extends RcLocalizations {
   }
 
   @override
-  String get sideMenuShow => 'Open side menu (Ctrl+B)';
+  String get sideMenuShow => 'Show side menu, Ctrl+B';
 
   @override
-  String get sideMenuHide => 'Close side menu (Ctrl+B)';
+  String get sideMenuHide => 'Hide side menu, Ctrl+B';
 
   @override
   String get showAll => 'All';
@@ -1733,7 +1724,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get clientNameSubtitle =>
-      'Devices you connect to see you under this name';
+      'Devices you connect to show you by this name';
 
   @override
   String get startPageTitle => 'Start page';
@@ -1751,9 +1742,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get downloadDirTitle => 'Download folder';
 
   @override
-  String get downloadDirSubtitle => 'Where downloaded files are saved';
-
-  @override
   String get downloadDirDefault => 'Downloads';
 
   @override
@@ -1766,14 +1754,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get fileSortTitle => 'Sorting';
 
   @override
-  String get fileSortSubtitle => 'Files open in this order';
-
-  @override
   String get autoReconnectTitle => 'Reconnect automatically';
-
-  @override
-  String get autoReconnectSubtitle =>
-      'Tries again on its own if the connection is lost';
 
   @override
   String get discoveryTitle => 'Find devices on the network';
@@ -1797,9 +1778,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get addressTitle => 'Address';
 
   @override
-  String get addressSubtitle => 'Used when adding manually';
-
-  @override
   String get portTitle => 'Port';
 
   @override
@@ -1809,8 +1787,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get mobileDataTitle => 'Use mobile data?';
 
   @override
-  String get mobileDataBody =>
-      'This network looks metered. The transfer may use your mobile data.';
+  String get mobileDataBody => 'The transfer may use your mobile data.';
 
   @override
   String get mobileDataUse => 'Use';
@@ -1832,7 +1809,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get lastFrameHint =>
-      'The last image of a closed stream is shown dimmed. It is only kept in memory and is erased when the app closes.';
+      'The last picture you saw appears faded. It\'s deleted when the app closes.';
 
   @override
   String lastFrameAt(String time) {
@@ -1847,7 +1824,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get showKeysSubtitle =>
-      'Keys such as Ctrl, Esc and F1 below the computer\'s screen';
+      'Shows keys such as Ctrl, Esc and F1 below the screen';
 
   @override
   String get showStatsTitle => 'Show stream info';
@@ -1862,16 +1839,14 @@ class RcLocalizationsEn extends RcLocalizations {
   String get releaseKeyTitle => 'Keyboard release key';
 
   @override
-  String get releaseKeySubtitle => 'Returns a captured keyboard to this PC';
+  String get releaseKeySubtitle =>
+      'Press it to use the keyboard on this PC again';
 
   @override
   String get releaseKeyValue => 'Right Ctrl';
 
   @override
   String get touchModeTitle => 'Touch mode';
-
-  @override
-  String get touchModeSubtitle => 'While controlling a PC screen';
 
   @override
   String get touchModeDirect => 'Direct';
@@ -1929,14 +1904,13 @@ class RcLocalizationsEn extends RcLocalizations {
   String get addressNameTitle => 'Address name';
 
   @override
-  String get addressNameHint => 'Optional; for example Home or Tailscale';
+  String get addressNameHint => 'For example Home or Tailscale';
 
   @override
   String get addressNew => 'New address';
 
   @override
-  String get addressNewSubtitle =>
-      'All addresses are tried together; ones you add aren\'t deleted automatically';
+  String get addressNewSubtitle => 'All addresses are tried together';
 
   @override
   String get addressAdd => 'Add';
@@ -1966,19 +1940,13 @@ class RcLocalizationsEn extends RcLocalizations {
   String get hiddenFilesTitle => 'Show hidden files';
 
   @override
-  String get hiddenFilesSubtitle => 'In the Files section';
-
-  @override
-  String get removeDeviceSubtitle => 'You\'ll have to pair again to use it';
+  String get removeDeviceSubtitle => 'You\'ll need to pair it again to use it';
 
   @override
   String get pairedControllers => 'Paired controllers';
 
   @override
   String get newController => 'New controller';
-
-  @override
-  String get newControllerHint => 'With a QR code or 6-digit code';
 
   @override
   String revokeFor(String name) {
@@ -2038,7 +2006,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get logExportHint =>
-      'Asks for admin approval; the file stays on this PC';
+      'The file stays on this PC and admin approval is needed';
 
   @override
   String get logExportAction => 'Export';
@@ -2053,7 +2021,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get logExportFailed =>
-      'Couldn\'t export the log. Choose a writable folder on this PC; network drives can\'t be used.';
+      'Couldn\'t save the log. Choose another folder on this PC.';
 
   @override
   String get showInFolder => 'Show in folder';
@@ -2069,71 +2037,71 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get helpPairing1 =>
-      'On the device to be managed, open Settings → This device and press \"Pair a new device\". A QR code and a 6-digit code appear.';
+      'On the device you want to control, open Settings → This device and press \"Pair new device\".';
 
   @override
   String get helpPairing2 =>
-      'On the device that will be the controller, choose \"Add device\" on the Devices page; scan the QR code on a phone, or enter the address, port and 6-digit code.';
+      'On the other device choose \"Add device\" and scan the QR code or enter the 6-digit code.';
 
   @override
   String get helpPairing3 =>
-      'Confirm if the verification code is the same on both screens. If it differs, cancel: someone may be intercepting.';
+      'Approve if the code is the same on both screens. If not, cancel, someone may be interfering.';
 
   @override
   String get helpConnection => 'Connection problems';
 
   @override
   String get helpConnection1 =>
-      'The device to be managed must be on and on the same network or VPN. On a PC the network profile must be Private: Windows Settings, Network & internet.';
+      'The device must be on and on the same network or VPN. On the PC, the network profile in Windows Settings → Network & internet must be Private.';
 
   @override
   String get helpConnection2 =>
-      'If the device isn\'t listed, add it by address. The address is shown on that device under Settings → Connection; the port is 47800.';
+      'If the device isn\'t listed, add it by address. You\'ll find the address on that device in Settings → Connection, and the port is 47800.';
 
   @override
   String get helpConnection3 =>
-      'Away from home, use a VPN such as Tailscale and add the VPN address as an extra address under Settings → Devices. Don\'t open ports on your router.';
+      'Away from home use a VPN such as Tailscale and add the VPN address in Settings → Devices. Don\'t open ports on your router.';
 
   @override
   String get helpScreen => 'Screen and keyboard';
 
   @override
   String get helpScreen1 =>
-      'When connected from PC to PC, clicking the image moves the keyboard to the remote PC. To get it back, press and release right Ctrl on its own; without a right Ctrl, use Ctrl+Alt+Shift+K.';
+      'Click the picture to use the keyboard on the other PC. Press Right Ctrl to get it back, or Ctrl+Alt+Shift+K if you don\'t have that key.';
 
   @override
   String get helpScreen2 =>
-      'Win+L and Ctrl+Alt+Del always act on the PC in front of you. For the remote PC, use the buttons in the screen\'s top bar.';
+      'Win+L and Ctrl+Alt+Del always work on the PC in front of you. For the other PC use the buttons in the top bar.';
 
   @override
   String get helpScreen3 =>
-      'If there is no image while the lock screen or an administrator window is open, use \"Connect as administrator\".';
+      'If there\'s no picture on the lock screen or an admin window, use \"Connect as administrator\".';
 
   @override
   String get helpFiles => 'Files';
 
   @override
   String get helpFiles1 =>
-      'You can transfer files in both directions. The Transfers page shows transfers for all devices.';
+      'You can transfer files both ways. See them all in Files → Transfers.';
 
   @override
   String get helpFiles2 =>
-      'If the connection is lost, a transfer resumes where it left off after reconnecting. You are asked first on mobile data.';
+      'If the connection drops, the transfer continues later where it stopped. On mobile data you\'re asked first.';
 
   @override
   String get helpFiles3 =>
-      'For files on a phone, \"Access to all files\" must be granted on that phone.';
+      'For files on a phone, give that phone the \"All files access\" permission.';
 
   @override
   String get helpPermissions => 'Phone permissions';
 
   @override
   String get helpPermissions1 =>
-      'To manage a phone, turn on remote control on it under Settings → Access to this phone.';
+      'To control the phone, turn on remote control on it in Settings → Access to this phone.';
 
   @override
   String get helpPermissions2 =>
-      'Permissions are in the same section. Accessibility is needed for back, home and lock; it doesn\'t read screen content.';
+      'The permissions are in the same place. The accessibility permission is for the Back, Home and lock keys and doesn\'t read your screen.';
 
   @override
   String get helpPermissions3 =>
@@ -2192,9 +2160,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get messagesDiscard => 'Delete message';
 
   @override
-  String get messagesPcHint => 'Chat with paired devices';
-
-  @override
   String get messagesNoDevice => 'No paired devices';
 
   @override
@@ -2213,21 +2178,21 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callHint =>
-      'Starts once the person at the computer accepts. Audio and video go directly between the two devices and aren\'t recorded.';
+      'Starts when the person at the computer accepts. The call isn\'t recorded.';
 
   @override
   String get callReceive => 'Receive audio';
 
   @override
   String get callReceiveHint =>
-      'Turns on the computer\'s microphone; you hear the other side';
+      'The computer\'s microphone turns on and you hear the other side';
 
   @override
   String get callSend => 'Send audio';
 
   @override
   String get callSendHint =>
-      'Turns on your microphone; your voice plays on the computer';
+      'Your microphone turns on and you\'re heard on the computer';
 
   @override
   String get callRequest => 'Request call';
@@ -2264,7 +2229,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String callPcMicOn(String name) {
-    return 'Your microphone is on; $name can hear you';
+    return 'Your microphone is on and $name hears you';
   }
 
   @override
@@ -2303,11 +2268,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callEndIndicator =>
-      'The call wasn\'t started because its indicator couldn\'t be shown on the computer';
+      'The call didn\'t start because the computer couldn\'t show the call notice';
 
   @override
   String get callEndIndicatorLost =>
-      'The call ended because its indicator closed on the computer';
+      'The call ended because the call notice on the computer closed';
 
   @override
   String get callEndNoApp =>
@@ -2319,11 +2284,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callEndMedia =>
-      'Couldn\'t open the microphone or camera. Check that it is connected and allowed in Windows or phone settings.';
+      'Couldn\'t turn on the microphone or camera. Check that it\'s plugged in and allowed.';
 
   @override
   String get callEndConnect =>
-      'Couldn\'t connect the two devices. Check that they are on the same network.';
+      'Couldn\'t connect. Check that both devices are on the same network.';
 
   @override
   String get callEndConnection =>
@@ -2336,12 +2301,11 @@ class RcLocalizationsEn extends RcLocalizations {
   String get callEndOther => 'Call ended';
 
   @override
-  String get callMicDenied =>
-      'To send audio, allow the microphone on the phone or turn off Send audio';
+  String get callMicDenied => 'Allow the microphone on the phone to send sound';
 
   @override
   String callCooldown(int n) {
-    return 'It was just declined. You can ask again in $n seconds.';
+    return 'Your request wasn\'t accepted. You can ask again in $n seconds.';
   }
 
   @override
@@ -2358,7 +2322,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callVideoReceiveHint =>
-      'Turns on the computer\'s camera; you see the other side';
+      'The computer\'s camera turns on and you see the other side';
 
   @override
   String get callVideoReceive => 'Receive video';
@@ -2368,7 +2332,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callVideoSendHint =>
-      'Turns on your camera; you are shown on the computer';
+      'Your camera turns on and you\'re seen on the computer';
 
   @override
   String get callStopSee => 'Turn off the computer\'s camera';
@@ -2384,7 +2348,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String callPcCamOn(String name) {
-    return 'Your camera is on; $name can see you';
+    return 'Your camera is on and $name sees you';
   }
 
   @override
@@ -2425,23 +2389,22 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String callFailed(String media) {
-    return 'Couldn\'t open: $media. Check that it is connected and not used by another app.';
+    return 'Couldn\'t turn on: $media. Check that it\'s connected and not used by another app.';
   }
 
   @override
-  String get callCameraDenied =>
-      'To send video, allow the camera on the phone or turn off Send video';
+  String get callCameraDenied => 'Allow the camera on the phone to send video';
 
   @override
   String get callCameraBusy =>
-      'Your camera is currently sending video to the computer. First stop Settings → This device → Use phone as camera.';
+      'Your camera is sending video to a computer. Stop \"Use phone as camera\" first.';
 
   @override
   String get callCameraFailed => 'Couldn\'t switch the camera';
 
   @override
   String get cameraInCall =>
-      'Your camera is being used in the call. End the call first, or turn off your camera in it.';
+      'Your camera is in use by a call. End the call first.';
 
   @override
   String get sectionApps => 'Apps';
@@ -2503,7 +2466,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String windowStillOpen(String title) {
-    return '$title is still open; it may be waiting for an answer on the PC';
+    return '$title is still open, it may be waiting for an answer on the PC';
   }
 
   @override
@@ -2536,7 +2499,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String appGone(String name) {
-    return '$name isn\'t in the PC\'s list; refreshing the list';
+    return '$name is no longer on the PC, refreshing the list';
   }
 
   @override
@@ -2549,7 +2512,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get clipboardHintPhone =>
-      'Text you copy on the computer comes to this phone. Text you copy on the phone goes to the computer while this app is open or as soon as you open it.';
+      'Text you copy on the computer comes to this phone. Text from the phone goes to the computer while the app is open.';
 
   @override
   String get clipboardHintPc =>
@@ -2557,7 +2520,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get clipboardHintToPhone =>
-      'Text you copy on this PC is also copied to the phone. For the phone\'s text to come here, this PC must be paired in the phone\'s app.';
+      'Text you copy on this PC also goes to the phone.';
 
   @override
   String get clipboardAutoOff => 'Off for this device';
@@ -2574,12 +2537,12 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String clipboardLastSensitive(String time) {
-    return 'Last: $time · Content marked as private wasn\'t transferred';
+    return 'Last: $time · Private text wasn\'t sent';
   }
 
   @override
   String clipboardLastTooLarge(String time) {
-    return 'Last: $time · The text is too long and wasn\'t transferred (128 KB at most)';
+    return 'Last: $time · Not sent because the text is too long';
   }
 
   @override
@@ -2593,7 +2556,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padDriverMissingHint =>
-      'Install the driver from the computer: in Remote Control on the computer, Settings → Access to this PC → Gamepad driver → Install. Then restart the computer and check again here.';
+      'Install the driver on the computer in Settings → Access to this PC. Restart the computer and check again.';
 
   @override
   String get padSetupGroup => 'Gamepad';
@@ -2602,8 +2565,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get padSetupTitle => 'Gamepad driver';
 
   @override
-  String get padSetupHint =>
-      'Needed to use the phone as a gamepad. Downloaded from the official addresses and installed.';
+  String get padSetupHint => 'Needed to use the phone as a gamepad.';
 
   @override
   String get padSetupInstalled => 'Installed';
@@ -2627,30 +2589,30 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padSetupInstalling =>
-      'Installing… USB devices may disconnect briefly.';
+      'Installing… The keyboard and mouse may disconnect briefly.';
 
   @override
   String get padSetupConfirmTitle => 'Install the gamepad driver?';
 
   @override
   String get padSetupConfirmBody =>
-      'Two programs are downloaded from their official GitHub pages (about 40 MB) and installed:\n\n• usbip-win2 0.9.8.1 — driver (BSD-2-Clause)\n• VIIPER 0.10.1 — gamepad server (GPL-3.0)\n\nWindows asks for admin approval. USB devices (keyboard, mouse, disk) may disconnect briefly during installation; save your open files. You\'ll need to restart the computer at the end.\n\nThe driver runs in the Windows kernel; a faulty version can cause a blue screen. Creating a restore point first is recommended.';
+      'Two programs are downloaded from their official pages and installed:\n\n• usbip-win2 0.9.8.1, BSD-2-Clause\n• VIIPER 0.10.1, GPL-3.0\n\nSave your open files first. The keyboard, mouse and disks may disconnect briefly, and you\'ll need to restart the computer at the end.\n\nIn rare cases the driver can cause a blue screen. Create a restore point first.';
 
   @override
   String get padSetupCancelled =>
-      'Admin approval wasn\'t given; nothing was installed.';
+      'Admin approval wasn\'t given, so nothing was installed.';
 
   @override
   String get padSetupOffline =>
-      'Couldn\'t download. Check the internet connection and try again.';
+      'Couldn\'t download. Check your internet connection and try again.';
 
   @override
   String get padSetupUntrusted =>
-      'The downloaded file didn\'t pass the security check; it wasn\'t installed.';
+      'The downloaded file didn\'t pass the security check, so it wasn\'t installed.';
 
   @override
   String get padSetupInstallerFailed =>
-      'The driver\'s installer failed. Restart the computer and try again.';
+      'Couldn\'t install the driver. Restart the computer and try again.';
 
   @override
   String get padSetupBusy =>
@@ -2676,21 +2638,20 @@ class RcLocalizationsEn extends RcLocalizations {
   }
 
   @override
-  String get sendTextNoPc =>
-      'There is no paired computer. Pair your computer in the Remote Control app first.';
+  String get sendTextNoPc => 'No paired computer. Pair your computer first.';
 
   @override
   String get sendTextEmpty => 'There is no text to send.';
 
   @override
-  String get sendTextTooLarge => 'The text is too long (128 KB at most).';
+  String get sendTextTooLarge => 'The text is too long.';
 
   @override
   String get sendTextOther => 'Another computer';
 
   @override
   String get sendTextOldAgent =>
-      'The app on the computer is an old version. Update it and try again.';
+      'The app on the computer is out of date. Update it and try again.';
 
   @override
   String get clipboardRemoteOff =>
@@ -2701,7 +2662,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowClipboardHint =>
-      'Paired devices can get text copied on this PC and write text to its clipboard';
+      'Paired devices can get text you copy on this PC and send text here';
 
   @override
   String get allowClipboardPhoneHint =>
@@ -2717,8 +2678,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get mirrorSwitch => 'Show notifications on this PC';
 
   @override
-  String get mirrorSwitchHint =>
-      'New notifications appear as Windows alerts. When you close the window, the app keeps running next to the clock';
+  String get mirrorSwitchHint => 'The phone\'s notifications appear here too';
 
   @override
   String get mirrorOffHint =>
@@ -2729,11 +2689,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get notificationsNoPermission =>
-      'Notification sharing is off on the phone. In the phone\'s app, turn on Settings → Access to this phone → Notification sharing and grant the Android permission it asks for.';
+      'Notification sharing is off on the phone. Turn it on there in Settings → Access to this phone.';
 
   @override
   String get notificationsUnsupported =>
-      'The app on the phone doesn\'t support notification sharing. Update the app.';
+      'The app on the phone doesn\'t support this. Update the app.';
 
   @override
   String dismissNotification(String title) {
@@ -2776,7 +2736,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowNotificationsHint =>
-      'Paired computers that ask for it can see and close this phone\'s notifications. The content of messages and bank notifications is visible too';
+      'Paired computers see this phone\'s notifications and can dismiss them. Messages and bank notifications are visible too.';
 
   @override
   String get notificationAccessNeeded =>
@@ -2784,7 +2744,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get notificationAccessNeededHint =>
-      'Allow Remote Control on the screen that opens. If Android says \"Restricted setting\", allow restricted settings from the three-dot menu on the app info screen';
+      'Allow Remote Control on the screen that opens. If it says \"Restricted setting\", open App info and allow restricted settings from the three dots.';
 
   @override
   String get notificationAppsTitle => 'Apps whose notifications are sent';
@@ -2810,23 +2770,23 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padDriverErrorHint =>
-      'Restart the PC and try again. If you use VIIPER, make sure usbip-win2 is installed too. If it continues, remove and reinstall the driver.';
+      'Restart the PC and try again. If that doesn\'t help, remove the driver and install it again.';
 
   @override
   String get padDriverExposed =>
-      'The gamepad server (VIIPER) is open to other devices on the network. Close VIIPER on the PC; Remote Control starts it itself, open only to this PC.';
+      'VIIPER is open to other devices on the network. Close VIIPER on the PC, it starts by itself when needed.';
 
   @override
   String get padDriverNoSession =>
-      'No user is signed in on the PC. Sign in on the PC and try again.';
+      'No one is signed in on the PC. Sign in and try again.';
 
   @override
   String get padUnsupported =>
-      'The version on this PC doesn\'t support the gamepad. Update the app on the PC.';
+      'The version on this PC doesn\'t support the gamepad. Update the PC.';
 
   @override
   String padLimit(int max) {
-    return 'A PC can have at most $max gamepads and all are in use. Turn off the gamepad on another phone.';
+    return 'Up to $max gamepads can connect to the PC. Close the one on another phone.';
   }
 
   @override
@@ -2840,7 +2800,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padMineEmpty =>
-      'You can copy a ready-made layout and change the position, size and sensitivity of its buttons for your game.';
+      'Copy a ready-made layout and place the buttons as you like.';
 
   @override
   String get padCopy => 'Copy selected layout';
@@ -2880,8 +2840,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get padRace => 'Racing';
 
   @override
-  String get padRaceHint =>
-      'Tilt the phone like a steering wheel; analog throttle and brake';
+  String get padRaceHint => 'Tilt the phone like a steering wheel';
 
   @override
   String get padShooter => 'Shooter';
@@ -2894,7 +2853,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padFlightHint =>
-      'Steer by tilting; the throttle stays where you leave it';
+      'Tilt to steer, the throttle stays where you leave it';
 
   @override
   String get padFight => 'Fighting / classic';
@@ -2906,11 +2865,8 @@ class RcLocalizationsEn extends RcLocalizations {
   String get padVibration => 'Vibration';
 
   @override
-  String get padVibrationHint => 'The game\'s vibration is felt on the phone';
-
-  @override
   String get padOnlineWarning =>
-      'Online games: anti-cheat in some games rejects virtual gamepads or may penalize the account. If you aren\'t sure, don\'t use it in online games.';
+      'Some online games may treat a virtual gamepad as cheating and ban your account. If you\'re not sure, don\'t use it in online games.';
 
   @override
   String get padConnecting => 'Connecting…';
@@ -2958,7 +2914,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padNoMotion =>
-      'This phone doesn\'t have the required motion sensor; use the touch stick.';
+      'This phone has no motion sensor. Use the touch stick.';
 
   @override
   String get padStickLeft => 'Left stick';
@@ -2982,17 +2938,17 @@ class RcLocalizationsEn extends RcLocalizations {
   String get padGuide => 'Home button';
 
   @override
-  String get padButtonL3 => 'L3 (press left stick)';
+  String get padButtonL3 => 'L3, press the left stick';
 
   @override
-  String get padButtonR3 => 'R3 (press right stick)';
+  String get padButtonR3 => 'R3, press the right stick';
 
   @override
   String get padEditorPart => 'Selected part';
 
   @override
   String padHiddenPart(String name) {
-    return '$name (hidden)';
+    return '$name, hidden';
   }
 
   @override
@@ -3065,7 +3021,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get padGyroAlwaysHint =>
-      'When off, aiming only works while LT is held';
+      'When off, aiming works only while you hold LT';
 
   @override
   String get padInvertY => 'Invert vertical axis';
@@ -3081,7 +3037,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btAddEntryHint =>
-      'No network or app on the computer is needed; mouse, keyboard and gamepad work';
+      'Mouse, keyboard and gamepad work with nothing to install on the computer';
 
   @override
   String get btOnlySection => 'Computers paired only over Bluetooth';
@@ -3107,14 +3063,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get inputBlocked =>
-      'Windows didn\'t accept the input. This doesn\'t work on the lock screen or on admin approval prompts.';
+      'Windows didn\'t accept this. It doesn\'t work on the lock screen or on admin prompts.';
 
   @override
   String get inputNotWorking => 'Not working?';
 
   @override
   String get inputNetHint =>
-      'Windows doesn\'t accept this on the lock screen or in windows running as administrator. When the phone is connected over Bluetooth, it works there too.';
+      'Doesn\'t work on the lock screen or in admin windows. For those, connect the phone over Bluetooth.';
 
   @override
   String get btStarting => 'Preparing Bluetooth…';
@@ -3124,14 +3080,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btUnsupportedHint =>
-      'The phone\'s manufacturer turned this feature off; the app can\'t turn it on. You can manage the computer over Wi-Fi: open the computer from the Devices page.';
+      'The phone\'s maker turned this feature off. You can control the computer over Wi-Fi.';
 
   @override
   String get btPermission => 'Bluetooth permission is needed';
 
   @override
   String get btPermissionHint =>
-      'Grant the “Nearby devices” permission so the phone can connect to the computer as a keyboard. Location isn\'t requested.';
+      'Allow “Nearby devices” to connect to the computer. Your location isn\'t requested.';
 
   @override
   String get btPermissionButton => 'Grant permission';
@@ -3150,7 +3106,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btFailedHint =>
-      'If another app is using the phone as a keyboard, close it and try again.';
+      'If another app uses the phone as a keyboard, close it and try again.';
 
   @override
   String btConnecting(String name) {
@@ -3175,7 +3131,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btConnectFailedHint =>
-      'The computer must be on, nearby and have Bluetooth on. If it still fails, add it again with the steps below.';
+      'The computer must be on and nearby with Bluetooth on. If it still fails, add it again with the steps below.';
 
   @override
   String get btRefused =>
@@ -3183,7 +3139,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btRefusedHint =>
-      'The computer was reached but refused the connection. It was most likely paired while this page was closed. Remove the pairing on both sides with the steps below and add it again while this page is open.';
+      'The computer refused the connection. Delete the pairing on both sides and add it again with the steps below.';
 
   @override
   String get btLost => 'Connection lost';
@@ -3226,19 +3182,18 @@ class RcLocalizationsEn extends RcLocalizations {
   String get btAdd => 'Add a computer';
 
   @override
-  String get btAddOld =>
-      'This page must stay open until pairing finishes. A computer paired from the phone\'s Bluetooth settings, or while this page is closed, won\'t recognize the phone as a keyboard.';
+  String get btAddOld => 'Keep this page open until pairing is done.';
 
   @override
   String get btAdd1 =>
-      '1. If the computer was paired with the phone before, remove that pairing on both sides: remove the phone in Windows, and unpair the computer in the phone\'s Bluetooth settings. Then come back to this page.';
+      '1. If the computer was paired before, delete the pairing on both sides.';
 
   @override
   String get btAdd2 => '2. Make the phone visible and stay on this page.';
 
   @override
   String get btAdd3 =>
-      '3. In Windows, open Settings → Bluetooth & devices → Add device → Bluetooth and choose this phone.';
+      '3. In Windows open Settings → Bluetooth & devices → Add device → Bluetooth and choose this phone.';
 
   @override
   String get btAdd4 =>
@@ -3252,7 +3207,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btSafety =>
-      'This doesn\'t go through the app on the computer: the app\'s permissions and device list don\'t apply here. To remove access, delete the phone from Windows\' Bluetooth devices.';
+      'The app\'s permissions don\'t apply here. To remove access, delete the phone from Windows\' Bluetooth devices.';
 
   @override
   String get btMouse => 'Mouse';
@@ -3299,7 +3254,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btLayoutHint =>
-      'Must match the layout in Windows; otherwise wrong letters appear.';
+      'Match the layout in Windows, or you\'ll get the wrong letters.';
 
   @override
   String get btLayoutTr => 'Turkish Q';
@@ -3309,14 +3264,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get btPadHint =>
-      'Some games don\'t see this gamepad; turn on Steam Input in Steam. For games, the Wi-Fi gamepad on the computer\'s page is recommended. The Bluetooth gamepad has no vibration.';
+      'If a game doesn\'t see this gamepad, turn on Steam Input in Steam. For vibration use the Wi-Fi gamepad.';
 
   @override
   String get btPadStopped => 'The Bluetooth connection was lost.';
 
   @override
   String get viewerBlocked =>
-      'Programs and scripts can\'t be opened here; they can only be downloaded.';
+      'Program files can\'t be opened here. You can download them.';
 
   @override
   String get viewerLoading => 'Opening file…';
@@ -3376,11 +3331,11 @@ class RcLocalizationsEn extends RcLocalizations {
   String get shortcutKey => 'Key';
 
   @override
-  String get shortcutName => 'Name (optional)';
+  String get shortcutName => 'Name';
 
   @override
   String get shortcutKeysNote =>
-      'The combination goes to the front window on the computer. Windows running as administrator don\'t receive it; Ctrl + Alt + Delete can\'t be sent.';
+      'The keys go to the window in front on the computer. They don\'t work in admin windows.';
 
   @override
   String get shortcutPageAdd => 'Add page';
@@ -3410,8 +3365,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get pcAudioTitle => 'Computer sound';
 
   @override
-  String get pcAudioHint =>
-      'Listen to the computer\'s sound on this phone; permission is asked on the computer first';
+  String get pcAudioHint => 'Listen to the computer\'s sound on this phone';
 
   @override
   String get pcAudioConnecting =>
@@ -3441,7 +3395,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowAudioHint =>
-      'When off, permission is asked here if a paired device wants to listen to this PC\'s sound';
+      'When off, you\'re asked if someone wants to listen to this PC';
 
   @override
   String get pcAudioDelay => 'Latency';
@@ -3464,7 +3418,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get pcAudioLowHint =>
-      'Lowers sound quality; uses about 170 MB per hour on mobile data, 700 MB at full quality';
+      'Lower sound quality, uses 170 MB an hour instead of 700';
 
   @override
   String get sectionPresentation => 'Presentation';
@@ -3549,14 +3503,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get backupPermission =>
-      'Access to photos is needed to back up your photos to the computer. Photos on the phone aren\'t changed or deleted.';
+      'Allow access to photos to back them up. Photos on the phone aren\'t changed or deleted.';
 
   @override
   String get backupAllow => 'Grant permission';
 
   @override
   String get backupNoAccess =>
-      'Access to photos wasn\'t granted. You can grant the Photos permission to the app in the phone\'s Settings';
+      'Access to photos wasn\'t allowed. You can allow it in the phone\'s settings.';
 
   @override
   String get backupReadFailed => 'Couldn\'t read photos';
@@ -3607,20 +3561,20 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String backupCancelled(int n) {
-    return 'Stopped; $n files backed up';
+    return 'Stopped, $n files backed up';
   }
 
   @override
   String backupNoConnection(int n) {
-    return 'Couldn\'t reach the computer; $n files backed up, the rest will continue later';
+    return 'Couldn\'t reach the computer. $n files are backed up, the rest will follow later.';
   }
 
   @override
-  String get backupUnpaired => 'The computer removed the pairing; pair again';
+  String get backupUnpaired => 'The computer removed the pairing. Pair again.';
 
   @override
   String get backupBadFolder =>
-      'Can\'t write to the folder on the computer; choose another folder';
+      'Can\'t write to this folder. Choose another one.';
 
   @override
   String photoBackedUp(String name) {
@@ -3632,14 +3586,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get autoBackupSubtitle =>
-      'Photos taken from now on are copied to the computer while the phone is on the Wi-Fi you are connected to now';
+      'New photos are copied to the computer on this Wi-Fi';
 
   @override
   String get autoBackupAllFolders => 'Other folders too';
 
   @override
   String get autoBackupAllFoldersSubtitle =>
-      'Screenshots, downloads and photos from apps';
+      'Screenshots and downloaded photos are backed up too';
 
   @override
   String get autoBackupAccess =>
@@ -3650,7 +3604,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get autoBackupAway =>
-      'The computer isn\'t on the same network as the phone; turn this on at home';
+      'The computer isn\'t on this network. Turn this on at home.';
 
   @override
   String autoBackupLast(String when, int n) {
@@ -3659,7 +3613,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String autoBackupUnfinished(String when) {
-    return 'The backup on $when didn\'t finish; the rest will continue later';
+    return 'The backup from $when didn\'t finish, the rest will follow later';
   }
 
   @override
@@ -3684,7 +3638,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get backupNoSpace =>
-      'The computer\'s disk is full; choose another folder or free up space';
+      'The computer is out of space. Free some up or choose another folder.';
 
   @override
   String get pcAlertsTitle => 'Alerts sent to the phone';
@@ -3715,7 +3669,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get pcAlertJobSubtitle =>
-      'Processes whose bell you tapped in Apps → Processes';
+      'When a process whose bell you tapped in Processes ends';
 
   @override
   String get processWatch => 'Tell me when it ends';
@@ -3733,7 +3687,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowReplyHint =>
-      'A computer that sees notifications can reply to messages on your behalf and press notification buttons';
+      'Messages can be answered in your name from the computer';
 
   @override
   String replyHint(String name) {
@@ -3755,7 +3709,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get notificationChanged =>
-      'The notification has changed or closed; not sent';
+      'Not sent, the notification changed or closed';
 
   @override
   String get notificationLocked => 'Unlock the phone for this button';
@@ -3796,8 +3750,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get sendFilesCancelled => 'Sending was stopped';
 
   @override
-  String get sendFilesNoConnection =>
-      'Connection lost; the file couldn\'t be sent';
+  String get sendFilesNoConnection => 'Connection lost, the file wasn\'t sent';
 
   @override
   String get sendFilesNoFolder =>
@@ -3824,7 +3777,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String clipboardLastImageTooLarge(String time) {
-    return 'Last: $time · The image is too large and wasn\'t transferred (16 MB at most)';
+    return 'Last: $time · Not sent because the image is too large';
   }
 
   @override
@@ -3838,7 +3791,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get findPhoneRinging =>
-      'The phone is ringing; it stops when unlocked or after two minutes';
+      'The phone is ringing. It stops when unlocked or after two minutes.';
 
   @override
   String get findPhoneStart => 'Ring';
@@ -3848,11 +3801,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get findPhoneOff =>
-      'Off on the phone. Turn it on in the phone\'s app under Settings → Access to this phone.';
+      'This is off on the phone. Turn it on there in Settings → Access to this phone.';
 
   @override
   String get findPhoneAllowHint =>
-      'Paired computers can ring this phone even when it is silent';
+      'Paired computers can ring the phone even when it\'s silent';
 
   @override
   String get automations => 'Automations';
@@ -3882,7 +3835,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get automationNotSeen =>
-      'The device hasn\'t been seen on this network yet; the rule starts working once it connects';
+      'The device hasn\'t been seen on this network yet. The rule works after it connects once.';
 
   @override
   String get automationLock => 'Lock the computer';
@@ -3933,7 +3886,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get automationNetworkNote =>
-      'Whether the device is present is read from the local network; the app doesn\'t have to be open on the phone. If the phone\'s Wi-Fi turns off, it counts as gone too.';
+      'Turning off the phone\'s Wi-Fi also counts as leaving the network.';
 
   @override
   String automationTime(String days, String time) {
@@ -3970,17 +3923,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get automationTimeNote =>
-      'The rule doesn\'t run if the computer is asleep at that time. Shutdown is announced two minutes ahead and can be cancelled.';
+      'The rule doesn\'t run while the computer sleeps. You\'re told two minutes before a shutdown and can cancel it.';
 
   @override
   String get automationBatteryNote =>
-      'Doesn\'t run while the computer is plugged in. Shutdown is announced two minutes ahead and can be cancelled.';
+      'The rule doesn\'t run while the computer is plugged in. You\'re told two minutes before a shutdown and can cancel it.';
 
   @override
   String get automationHistory => 'Rule history';
-
-  @override
-  String get automationHistoryHint => 'Recently run rules';
 
   @override
   String get automationHistoryEmpty => 'No rule has run yet.';
@@ -4019,15 +3969,15 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowBluetoothHint =>
-      'Paired phones can connect over Bluetooth when there is no network. The screen, files and sound still need Wi-Fi.';
+      'The phone connects over Bluetooth when there\'s no Wi-Fi. Screen, files and sound need Wi-Fi.';
 
   @override
   String get btPairHint =>
-      'Pairing will be done over Bluetooth. Open Remote Control on the computer and enter the code from Add device. You won\'t have to pair again on Wi-Fi.';
+      'You\'ll pair over Bluetooth. Open Add device on the computer and type the code you see.';
 
   @override
   String get btTunnelFailed =>
-      'Couldn\'t reach it over Bluetooth. The computer needs Remote Control 1.15.1 or later with Bluetooth on.';
+      'Couldn\'t connect over Bluetooth. Check that Remote Control is up to date and Bluetooth is on at the computer.';
 
   @override
   String get btPadOnly =>
@@ -4035,7 +3985,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get errNeedsNetwork =>
-      'This can\'t be done over a Bluetooth connection. Connect to Wi-Fi and try again.';
+      'This doesn\'t work over Bluetooth. Connect to Wi-Fi and try again.';
 
   @override
   String get linkTitle => 'Connection path';
@@ -4064,15 +4014,15 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get linkSessionOnly =>
-      'The choice returns to Automatic when the device disconnects.';
+      'The choice goes back to Automatic when you disconnect.';
 
   @override
   String get linkFellBack =>
-      'The path you chose couldn\'t be reached. The connection is Automatic again.';
+      'The connection you chose didn\'t work, so it\'s back to Automatic.';
 
   @override
   String get linkChooseFailed =>
-      'Couldn\'t connect this way. The previous connection continues.';
+      'That connection didn\'t work, still using the previous one.';
 
   @override
   String get linkStopsStream =>
@@ -4083,7 +4033,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenNoVideo =>
-      'Connected, but no image is arriving. The computer\'s screen may be off or locked, or Windows may not allow screen capture. Turn on the screen and try again.';
+      'Connected, but there\'s no picture. Turn on the computer\'s screen and try again.';
 
   @override
   String get homeControlsTitle => 'Home screen shortcuts';
@@ -4093,7 +4043,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get homeControlsSubtitle =>
-      'Home screen widget and quick settings tiles: lock, mute/unmute, mouse, \"Handed it over\". Add them from the phone\'s home screen and quick settings';
+      'Buttons you add to the home screen and quick settings work on this computer';
 
   @override
   String get mediaPlay => 'Play';
@@ -4143,7 +4093,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callShowHint =>
-      'When the phone rings, the caller is shown and the ringer can be silenced from here. When you close the window, the app keeps running next to the clock';
+      'When the phone rings you see the caller here and can silence it';
 
   @override
   String get callShowNeedsPhone =>
@@ -4154,7 +4104,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callShareHint =>
-      'The caller\'s name is shown on paired computers and the ringer can be silenced from there. Independent of notification sharing';
+      'Paired computers see the caller\'s name and can silence the ring';
 
   @override
   String get sectionCamera => 'Camera';
@@ -4167,11 +4117,10 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get cameraHowSteps =>
-      '1. Open Remote Control on the phone.\n2. In Settings → This device, tap Use phone as camera.\n3. Choose this computer and tap Start camera.\n\nThe video opens here automatically.';
+      '1. Open Remote Control on the phone.\n2. In Settings → This device, tap Use phone as camera.\n3. Choose this computer and tap Start camera.';
 
   @override
-  String get cameraPrivacy =>
-      'The camera can only be started from the phone; the computer can\'t turn it on.';
+  String get cameraPrivacy => 'You can start the camera only from the phone.';
 
   @override
   String get cameraReadyTitle => 'The phone\'s camera is ready';
@@ -4213,10 +4162,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get cameraRotation => 'Rotate video';
 
   @override
-  String get cameraRotationHint =>
-      'Turns the video 90 degrees if it is sideways or upside down';
-
-  @override
   String get cameraRotate => 'Rotate';
 
   @override
@@ -4243,22 +4188,20 @@ class RcLocalizationsEn extends RcLocalizations {
       'The camera turned off because the connection was lost.';
 
   @override
-  String get cameraEndError =>
-      'The camera turned off because of a problem. Try starting it again.';
+  String get cameraEndError => 'The camera stopped. Start it again.';
 
   @override
   String get cameraPhoneTitle => 'Use phone as camera';
 
   @override
   String get cameraPhoneHint =>
-      'The video opens on the computer you choose; sound isn\'t sent';
+      'Video opens on the computer you choose, no sound is sent';
 
   @override
   String get cameraTarget => 'Computer that will see it';
 
   @override
-  String get cameraNoPc =>
-      'There is no paired computer. Pair a computer from Settings → This device first.';
+  String get cameraNoPc => 'No paired computer. Pair a computer first.';
 
   @override
   String get cameraAgentOff =>
@@ -4285,7 +4228,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get cameraNeedsPermission =>
-      'Can\'t start without camera permission. You can grant it in the app\'s settings.';
+      'Camera access wasn\'t allowed. You can allow it in the phone\'s settings.';
 
   @override
   String get cameraOpenSettings => 'Open settings';
@@ -4296,30 +4239,29 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get cameraPowerHint =>
-      'The phone heats up and its battery drains quickly during long use; keep it charging.';
+      'The phone gets warm and the battery drains fast, so plug it in.';
 
   @override
   String get cameraEverywhere => 'Use in all apps';
 
   @override
   String get cameraEverywhereHint =>
-      'While the camera is on, it appears as Remote Control Kamera in Zoom, Teams and browsers';
+      'Appears in Zoom and Teams as Remote Control Kamera';
 
   @override
   String get cameraEverywhereOn =>
       'Choose Remote Control Kamera in your calling app';
 
   @override
-  String get cameraEverywhereWindows11 =>
-      'Requires Windows 11. The video opens in this app.';
+  String get cameraEverywhereWindows11 => 'This needs Windows 11.';
 
   @override
   String get cameraEverywhereNotInstalled =>
-      'This feature comes with the installer. Reinstall Remote Control from its setup package.';
+      'This feature isn\'t installed. Reinstall Remote Control from the setup file.';
 
   @override
   String get cameraEverywhereDenied =>
-      'Windows didn\'t allow it. In Settings > Privacy & security > Camera, allow desktop apps and turn the switch on again.';
+      'Windows didn\'t allow it. Allow desktop apps in Settings → Privacy & security → Camera.';
 
   @override
   String get cameraEverywhereFailed =>
@@ -4348,15 +4290,15 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationByAdmin =>
-      'So a Windows administrator account has to approve this. The password isn\'t stored.';
+      'Approved with a Windows administrator account. The password isn\'t saved.';
 
   @override
   String get elevationByParent =>
-      'So this is approved with the parent password. The password isn\'t stored.';
+      'Approved with the parent password. The password isn\'t saved.';
 
   @override
   String get elevationAccountRequired =>
-      'One of the accounts has a time limit. Admin Mode needs the name and password of a Windows administrator account.';
+      'An account has a time limit. Enter the name and password of a Windows administrator account.';
 
   @override
   String get elevationNotAdmin =>
@@ -4364,7 +4306,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationAccountBody =>
-      'One of the accounts on this computer has a time limit. Enter the name and password of a Windows administrator account on the computer. The password isn\'t stored.';
+      'There\'s a time limit, so enter the name and password of a Windows administrator account. The password isn\'t saved.';
 
   @override
   String get elevationAccountLabel => 'Administrator account name';
@@ -4376,7 +4318,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get managedPerson => 'Person';
 
   @override
-  String get managedHere => 'The device you are using now';
+  String get managedHere => 'The device you\'re using now';
 
   @override
   String get managedNow => 'Changes apply right away';
@@ -4386,7 +4328,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get managedChooseHint =>
-      'Your changes go only to the device you pick.';
+      'Changes apply only to the device you choose.';
 
   @override
   String get managedGuardYou => 'You manage the rules';
@@ -4398,8 +4340,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get managedThisPhone => 'This phone';
 
   @override
-  String get managedPhoneNo =>
-      'Digital balance runs on computers; there is no time limit on the phone';
+  String get managedPhoneNo => 'Digital balance works only on computers';
 
   @override
   String get sectionBalance => 'Digital balance';
@@ -4409,14 +4350,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get balanceAbsentHow =>
-      'Open Remote Control on the computer, go to Devices → Digital balance and press Install. It can\'t be installed from here.';
+      'Open Remote Control on the computer and press Install on the Digital balance page.';
 
   @override
   String get balanceAbsentLimits =>
-      'The previous limits aren\'t applied right now; they come back once it\'s installed.';
+      'Your earlier limits aren\'t working now, they come back once you install it.';
 
   @override
-  String get balanceNotRunning => 'Not running; limits aren\'t applied';
+  String get balanceNotRunning => 'Not running, limits aren\'t applied';
 
   @override
   String get overviewBalance => 'Time spent on the computer and daily limit';
@@ -4508,7 +4449,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenAdminConnectOff =>
-      'Not allowed on the computer: the \"screen is being viewed\" notice stays visible even in Admin Mode. Allow it on the computer: Settings → Access to this PC.';
+      'This is turned off on the computer, so the \"screen is being viewed\" message stays. Allow it on the computer in Settings → Access to this PC.';
 
   @override
   String get screenStartWithIndicator => 'Start with indicator';
@@ -4518,7 +4459,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationParentBody =>
-      'One of the accounts on this computer has a time limit. Enter the parent password. The password isn\'t stored.';
+      'There\'s a time limit, so enter the parent password. The password isn\'t saved.';
 
   @override
   String get elevationParentLabel => 'Parent password';
@@ -4531,7 +4472,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationBlank =>
-      'This Windows account has no password. Set one in Windows or use a parent password.';
+      'This Windows account has no password. Set one in Windows or use the parent password.';
 
   @override
   String get pcAlertParent => 'When the parent password is reset';
@@ -4560,7 +4501,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get balanceParentNoPhone =>
-      'Pair a phone first; otherwise a forgotten password can never be reset.';
+      'Pair a phone first. Otherwise you can\'t reset a password you forget.';
 
   @override
   String get balanceChildStarted => 'Computer handed over';
@@ -4633,9 +4574,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get allBalanceTitle => 'Today on all computers';
 
   @override
-  String get allBalanceHint => 'Children\'s time in one place';
-
-  @override
   String get allBalanceLoading => 'Connecting…';
 
   @override
@@ -4648,8 +4586,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get networkGuardLocal => 'Choose which device will send the rules';
 
   @override
-  String get networkGuardInstall =>
-      'Not installed; closes chosen sites on this device';
+  String get networkGuardInstall => 'Not installed';
 
   @override
   String get networkGuardUpdate => 'A new version is available';
@@ -4663,26 +4600,26 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get pcAlertGuardSubtitle =>
-      'Only if this phone is the manager; you\'re also told if it is removed';
+      'You\'re told if this phone is the manager';
 
   @override
-  String get guardHubHint => 'Close chosen sites on your devices';
+  String get guardHubHint => 'Closes the sites you choose';
 
   @override
   String get guardHubIntro =>
-      'Closes the sites you choose on this device or on paired devices. The add-on is only installed on the device to be supervised; each device supervises its own internet.';
+      'Closes the sites you choose on this device or on paired devices. Install the add-on on the device where you want sites closed.';
 
   @override
   String get guardHubDevices => 'Devices that can be supervised';
 
   @override
-  String get guardHubNoReach => 'Unreachable; tap to try again';
+  String get guardHubNoReach => 'Couldn\'t reach it, tap to try again';
 
   @override
   String get guardHubAbsent => 'Not installed';
 
   @override
-  String get guardHubNoManager => 'Installed; no manager chosen';
+  String get guardHubNoManager => 'Installed, no manager chosen';
 
   @override
   String get guardHubOther => 'Another device manages the rules';
@@ -4694,11 +4631,11 @@ class RcLocalizationsEn extends RcLocalizations {
   String get guardHubProblem => 'Rules can\'t be applied';
 
   @override
-  String get guardHubStopped => 'Not running; the internet is open';
+  String get guardHubStopped => 'Not running, all sites are open';
 
   @override
   String guardHubHow(String device) {
-    return 'Open Remote Control on $device and install it from the Network Guard page. It can\'t be installed remotely.';
+    return 'Open Remote Control on $device and install it from the Network Guard page.';
   }
 
   @override
@@ -4718,7 +4655,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get guardRemoveBody =>
-      'The rules and manager on this device are deleted and all sites open. The manager\'s phone is notified.';
+      'The rules on this device are deleted and all sites open. The manager phone is told.';
 
   @override
   String get guardRemoveYes => 'Remove';
@@ -4751,14 +4688,14 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callActionsAllowHint =>
-      'Paired computers can answer or decline incoming calls. The conversation stays on the phone';
+      'Paired computers can answer or decline the call. You talk on the phone.';
 
   @override
   String get btBackground => 'Stay connected in the background';
 
   @override
   String get btBackgroundHint =>
-      'The connection continues when you switch to another app or the screen turns off. You can change pages or disconnect from the notification';
+      'Stays connected when you switch apps or the screen turns off';
 
   @override
   String get lookLanguage => 'Language';
@@ -4801,7 +4738,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get updateAutoHint =>
-      'Looks at the GitHub release page once a day while the app is open. None of your information is sent.';
+      'Checks for a new version once a day. None of your information is sent.';
 
   @override
   String get updateCheckNow => 'Check now';
@@ -4834,11 +4771,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get updateHintPc =>
-      'It is downloaded, checked and installed. Windows asks for administrator approval; the app closes and reopens when it is done.';
+      'The app closes while installing and opens again by itself.';
 
   @override
   String get updateHintPhone =>
-      'It is downloaded and checked; then Android asks you to confirm the installation.';
+      'After downloading, Android asks you to confirm the install.';
 
   @override
   String updateDownloading(int percent) {
@@ -4850,25 +4787,26 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get updateStarted =>
-      'Installation has started. The app will close and reopen shortly.';
+      'Installing. The app closes and opens again by itself.';
 
   @override
   String get updateWaiting => 'Waiting for Android\'s installation prompt.';
 
   @override
   String get updatePermission =>
-      'Allow this app to install apps in the settings page that opened, then try again.';
+      'Allow this app to install apps in the setting that opens, then try again.';
 
   @override
-  String get updateCancelled => 'Not approved; the update was not installed.';
+  String get updateCancelled =>
+      'Not approved, so the update wasn\'t installed.';
 
   @override
   String get updateOffline =>
-      'Could not reach the release page. Check your internet connection.';
+      'Couldn\'t check for a new version. Check your internet connection.';
 
   @override
   String get updateUntrusted =>
-      'The downloaded file did not pass the security check; it was not installed.';
+      'The downloaded file didn\'t pass the security check, so it wasn\'t installed.';
 
   @override
   String get updateBusy => 'Another update is in progress.';
@@ -4878,12 +4816,12 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String updateLastFailed(String version) {
-    return 'Updating to $version could not be completed; the previous version is running.';
+    return 'Version $version couldn\'t be installed, the previous version is running.';
   }
 
   @override
   String get updateUnsupported =>
-      'This copy was not built with the release key, so it cannot update itself. Install new versions manually.';
+      'This copy can\'t update itself. Install the new version by hand.';
 
   @override
   String get sectionFolderSync => 'Folder sync';
@@ -4893,7 +4831,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get syncIntro =>
-      'Two folders, one on the phone and one on the computer, are kept the same: a file added, changed or deleted in one is updated in the other. Deleted files and old versions stay for 30 days in “Silinenler (Remote Control)” inside the folder.';
+      'The two folders always stay the same. A file you delete in one is deleted in the other too and stays in the Silinenler folder for 30 days.';
 
   @override
   String get syncAdd => 'Add folder';
@@ -4907,11 +4845,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get syncUnsupported =>
-      'This folder can’t be synced; choose one in the phone’s storage';
+      'This folder can\'t be synced. Choose a folder in the phone\'s storage.';
 
   @override
   String get syncWhole =>
-      'The whole storage can’t be synced; choose a folder in it';
+      'You can\'t sync the whole storage. Choose a folder inside it.';
 
   @override
   String get syncOverlap => 'This folder overlaps one that is already synced';
@@ -4934,7 +4872,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get syncAutoHint =>
-      'Changes on the phone go within a few minutes; changes on the computer are fetched every minute while the app is open, about every 15 minutes otherwise';
+      'Changes appear within a few minutes, or up to 15 minutes while the app is closed';
 
   @override
   String get syncNever => 'Not synced yet';
@@ -4959,22 +4897,22 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String syncConflicts(int n) {
-    return '$n files had changed on both sides; both versions are kept, the phone’s has “telefondaki” in its name';
+    return '$n files changed on both sides, both versions are kept';
   }
 
   @override
   String syncFailed(int n) {
-    return '$n files failed or were in use; they are tried again next time';
+    return '$n files couldn\'t be synced, they\'ll be tried again later';
   }
 
   @override
   String syncSkipped(int n) {
-    return '$n files have names Windows can’t use (such as : or ?); rename them on the phone';
+    return '$n files have characters in their names that Windows doesn\'t accept. Rename them on the phone.';
   }
 
   @override
   String syncAsk(int n) {
-    return '$n files look deleted. Syncing stopped in case this is a mistake.';
+    return '$n files look deleted. Sync stopped in case it was a mistake.';
   }
 
   @override
@@ -4994,28 +4932,27 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get syncErrorFolder =>
-      'The folder on the computer was not found; nothing was changed';
+      'Couldn\'t find the folder on the computer, nothing changed';
 
   @override
   String get syncErrorLocal =>
-      'The folder on the phone was not found or can’t be read; nothing was changed';
+      'Couldn\'t find the folder on the phone, nothing changed';
 
   @override
   String get syncErrorPhoneSpace => 'No space left on the phone';
 
   @override
-  String get syncErrorTooMany =>
-      'The folder has too many files (50,000 at most)';
+  String get syncErrorTooMany => 'The folder has more than 50,000 files';
 
   @override
   String get syncErrorConnection =>
-      'Couldn’t reach the computer; the rest will sync later';
+      'Couldn\'t reach the computer, the rest will sync later';
 
   @override
   String get syncErrorOther => 'Syncing didn’t finish';
 
   @override
-  String get syncCancelled => 'Stopped; the rest will sync later';
+  String get syncCancelled => 'Stopped, the rest will sync later';
 
   @override
   String get screenRecordStart => 'Record screen';
@@ -5030,7 +4967,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenRecordStarted =>
-      'Recording started. The other device shows that it is being recorded. There is no sound.';
+      'Recording started without sound. The other device shows that it\'s being recorded.';
 
   @override
   String screenRecordSaved(String path) {
@@ -5050,7 +4987,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get screenRecordNoIndicator =>
-      'Recording did not start because the other device could not show that it is being recorded. On a phone, Remote Control notifications must be on; on a PC, someone must be signed in.';
+      'Recording didn\'t start because the other device couldn\'t show the \"recording\" message. Check that someone is signed in on the computer, or that notifications are on for the phone.';
 
   @override
   String get screenRecordUnsupported =>
@@ -5063,8 +5000,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get guestAccess => 'Guest access';
 
   @override
-  String get guestAccessHint =>
-      'Let someone only watch the screen for a limited time';
+  String get guestAccessHint => 'Show someone your screen for a while';
 
   @override
   String get guestCreate => 'Guest code';
@@ -5074,11 +5010,11 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get guestPickBody =>
-      'The time starts when the guest connects. The guest only watches the screen; they can\'t touch it, see files or notifications, or record.';
+      'A guest only sees your screen and can\'t touch anything.';
 
   @override
   String guestOffer(String time) {
-    return 'This code is for a guest: they can only watch the screen for $time.';
+    return 'A guest only sees your screen for $time.';
   }
 
   @override
@@ -5091,15 +5027,15 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get guestHere =>
-      'You are a guest on this device: you can only watch its screen. The connection closes when the time is up.';
+      'You\'re a guest on this device and only see its screen. It disconnects when time is up.';
 
   @override
   String get guestEnded =>
-      'Your guest access has ended. Ask the device\'s owner for a new code to watch again.';
+      'Your guest time is over. Ask the owner for a new code to see it again.';
 
   @override
   String guestSasBody(String clientName) {
-    return '$clientName wants to watch the screen as a guest. Approve if the code on their screen matches this one; decline if it differs.';
+    return '$clientName wants to see your screen as a guest. Approve if the codes match, decline if they don\'t.';
   }
 
   @override
@@ -5111,7 +5047,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get errAlreadyPaired =>
-      'This device is already paired; no guest code is needed.';
+      'This device is already paired, it doesn\'t need a guest code.';
 
   @override
   String get screenStopGuest => 'The guest time is up';
@@ -5145,12 +5081,12 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String voiceConfirm(String action, String device) {
-    return '$action — $device. Unsaved work may be lost.';
+    return '$device: $action. Unsaved work may be lost.';
   }
 
   @override
   String get voiceExamples =>
-      'Examples: \"Lock the computer\", \"Set the volume to 30\", \"Next song\", \"Open Spotify\", \"Find my phone\", \"Show the screen\"';
+      'Say \"Lock the computer\", \"Set the volume to 30 percent\", \"Open Spotify\" or \"Find my phone\"';
 
   @override
   String get voiceAgain => 'Speak again';
@@ -5208,7 +5144,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get voiceNeedsMic =>
-      'Voice commands need microphone access. You can allow it in your phone\'s settings.';
+      'Allow the microphone for voice commands. You can do it in the phone\'s settings.';
 
   @override
   String get voiceUnavailable =>
@@ -5216,7 +5152,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get voiceNoLanguage =>
-      'The phone\'s speech recognition doesn\'t know this language. Download the language pack in your phone\'s settings.';
+      'Your phone doesn\'t recognize speech in this language. Download the language pack in the phone\'s settings.';
 
   @override
   String get voiceNoMatch => 'I didn\'t hear anything.';

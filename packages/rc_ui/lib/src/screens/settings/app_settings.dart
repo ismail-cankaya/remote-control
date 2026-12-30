@@ -112,7 +112,6 @@ class AppSettings extends ConsumerWidget {
             if (pc) ...[
               NavRow(
                 title: l10n.downloadDirTitle,
-                subtitle: l10n.downloadDirSubtitle,
                 value: p.downloadDir ?? l10n.downloadDirDefault,
                 onTap: () async {
                   final dir = await ref.read(folderPickerProvider)(
@@ -139,7 +138,6 @@ class AppSettings extends ConsumerWidget {
             ],
             ChoiceRow<FileSort>(
               title: l10n.fileSortTitle,
-              subtitle: l10n.fileSortSubtitle,
               options: {
                 FileSort.name: l10n.filesSortName,
                 FileSort.size: l10n.filesSortSize,

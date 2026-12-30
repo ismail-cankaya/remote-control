@@ -47,7 +47,7 @@ void main() {
 
   /// Gerçek dosya işlemlerinin bitmesini bekler.
   Future<void> io(WidgetTester t) async {
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 25; i++) {
       await t.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
@@ -173,7 +173,7 @@ void main() {
 
   testWidgets('program inmez ve açılmaz', (t) async {
     await show(t, 'kur.exe', 3);
-    expect(find.textContaining('yalnız indirilebilir'), findsOneWidget);
+    expect(find.textContaining('burada açılmaz'), findsOneWidget);
     expect(gw.handles, isEmpty);
   });
 

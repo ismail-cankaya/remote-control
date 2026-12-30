@@ -175,7 +175,6 @@ class DeviceSettings extends ConsumerWidget {
             if (!agent.guest)
               SwitchRow(
                 title: l10n.hiddenFilesTitle,
-                subtitle: l10n.hiddenFilesSubtitle,
                 value: hidden,
                 onChanged: (v) => saveSetting(
                   context,

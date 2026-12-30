@@ -346,7 +346,7 @@ void main() {
     await settle(t);
     expect(
       find.text(
-        'Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.',
+        'Cihazın kimliği değiştiği için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.',
       ),
       findsOneWidget,
     );

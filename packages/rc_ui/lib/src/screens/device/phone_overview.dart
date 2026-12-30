@@ -122,7 +122,6 @@ class PhoneOverview extends ConsumerWidget {
             NavRow(
               icon: Icons.menu,
               title: l10n.overviewAll,
-              subtitle: l10n.overviewAllHint,
               onTap: () => ref.read(navProvider.notifier).setMenu(true),
             ),
           ],

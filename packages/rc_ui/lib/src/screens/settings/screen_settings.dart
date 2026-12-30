@@ -63,7 +63,6 @@ class ScreenSettings extends ConsumerWidget {
             if (phone) ...[
               ChoiceRow<TouchMode>(
                 title: l10n.touchModeTitle,
-                subtitle: l10n.touchModeSubtitle,
                 options: {
                   TouchMode.direct: l10n.touchModeDirect,
                   TouchMode.touchpad: l10n.touchModeTouchpad,

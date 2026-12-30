@@ -142,7 +142,7 @@ void main() {
     testWidgets('hata bildirilir', (t) async {
       await open(t, setup: (s) => s.exportResult = LogExportResult.failed);
       await export(t);
-      expect(find.textContaining('dışa aktarılamadı'), findsOneWidget);
+      expect(find.textContaining('kaydedilemedi'), findsOneWidget);
     });
 
     testWidgets('kurulu değilse satır pasif', (t) async {

@@ -117,7 +117,7 @@ void main() {
     expect(find.text('Geçerli bir IP adresi ya da ad girin'), findsOneWidget);
     for (final p in ['0', '65536', 'x']) {
       await addAddress(t, '100.64.0.7', p);
-      expect(find.text('Port 1–65535 arasında olmalı'), findsOneWidget);
+      expect(find.text('Port 1 ile 65535 arasında olmalı'), findsOneWidget);
     }
     expect(store.agents.first.altAddresses, isEmpty);
     await addAddress(t, ' 100.64.0.7 ');

@@ -132,7 +132,7 @@ void main() {
     await t.tap(find.text('Sınır koy').first);
     await settle(t);
     expect(find.text('cocuk: günlük sınır'), findsOneWidget);
-    expect(find.textContaining('parolasıyla açılır: yonetici'), findsOneWidget);
+    expect(find.textContaining('parolası gerekir: yonetici'), findsOneWidget);
     expect(find.textContaining('Windows yöneticisi olduğu'), findsNothing);
     await t.tap(find.text('Kaydet'));
     await settle(t);
@@ -180,7 +180,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Karart'));
     await settle(t);
-    expect(find.textContaining('Bütün ekranlar kararır'), findsOneWidget);
+    expect(find.textContaining('açık programlar kapanmaz'), findsOneWidget);
     await t.tap(find.text('Uyut'));
     await settle(t);
     expect(find.textContaining('60 saniye sonra yeniden uyur'), findsOneWidget);
@@ -270,7 +270,7 @@ void main() {
     await t.tap(find.text('Sınır koy').first);
     await settle(t);
     expect(find.textContaining('standart hesaba çevirin'), findsOneWidget);
-    expect(find.textContaining('parolasıyla açılır: baba.'), findsOneWidget);
+    expect(find.textContaining('parolası gerekir: baba.'), findsOneWidget);
   });
 
   testWidgets('bugün uygulama, gün düzeltme ve kaldırma', (t) async {
@@ -337,7 +337,7 @@ void main() {
       await settle(t);
       expect(
         find.text(
-          '$text Bu yüzden bu işi bir Windows yönetici hesabı onaylar. '
+          '$text Bir Windows yönetici hesabıyla onaylanır. '
           'Parola saklanmaz.',
         ),
         findsOneWidget,
@@ -376,7 +376,7 @@ void main() {
     await t.enterText(pw, 'gizli');
     await t.tap(find.text('Onayla'));
     await settle(t);
-    expect(find.textContaining('Bu hesapla açılamaz'), findsOneWidget);
+    expect(find.textContaining('Bu hesapla açılmaz'), findsOneWidget);
     await t.enterText(account, ' yonetici ');
     await t.enterText(pw, 'gizli');
     await t.tap(find.text('Onayla'));
@@ -420,10 +420,7 @@ void main() {
       await t.tap(find.text('Oyun'));
       await settle(t);
       expect(find.text('Oyun: günlük sınır'), findsOneWidget);
-      expect(
-        find.textContaining('yalnız bu uygulama öndeyken'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Bu uygulama öne gelince'), findsOneWidget);
       expect(find.text('Sınırı kaldır'), findsNothing);
       await t.tap(find.text('Kaydet'));
       await settle(t);
@@ -1047,7 +1044,7 @@ void main() {
 
     await go(t, 'cocuk', 'Süre ve saatler');
     await tap('Sınır koy');
-    expect(find.textContaining('kategorisi Ders'), findsOne);
+    expect(find.textContaining('Ders kategorisindeki'), findsOne);
     expect(find.text('Ödev saatini kaldır'), findsNothing);
     await t.tap(find.text('Kaydet'));
     await settle(t);
@@ -1158,7 +1155,7 @@ void main() {
 
     await go(t, 'cocuk', 'Görevler');
     expect(
-      find.text('Önce günlük süre koyun; kazanılan süre ona eklenir'),
+      find.text('Önce günlük süre koyun, kazanılan süre ona eklenir'),
       findsWidgets,
     );
     b.set('s-cocuk', rules: [rule()]);
@@ -1237,7 +1234,10 @@ void main() {
       await t.tap(find.text('Göster'));
       await settle(t);
       expect(find.textContaining('Hafta sonu günde 1 sa 30 dk'), findsOne);
-      expect(find.textContaining('resmî kural değildir'), findsOne);
+      expect(
+        find.textContaining('istediğiniz gibi düzenleyebilirsiniz'),
+        findsOne,
+      );
       await t.tap(find.text('Uygula'));
       await settle(t);
       expect(b.calls.skip(1), [
@@ -1619,7 +1619,7 @@ void main() {
       ]);
       expect(find.byKey(const Key('secretProof')), findsNothing);
       expect(
-        find.textContaining('cocuk, yonetici hesaplarında geçen süre'),
+        find.textContaining('cocuk, yonetici hesaplarındaki süre'),
         findsOne,
       );
       // Tek dokunuş: kim olduğu sorulmaz, parola istenmez.
@@ -1628,7 +1628,7 @@ void main() {
       await settle(t);
       expect(b.calls.last, 'child:s-yonetici:true');
       expect(find.byType(AlertDialog), findsNothing);
-      expect(find.textContaining('cocuk kullanıyor: onun süresi'), findsOne);
+      expect(find.textContaining('cocuk kullanıyor, onun süresi'), findsOne);
       expect(find.text('Geri aldım'), findsOne);
     });
 
@@ -1814,13 +1814,13 @@ void main() {
       );
       await t.tap(find.text('cocuk'));
       await settle(t);
-      await t.tap(find.text('Yönettiğin cihaz'));
+      await t.tap(find.text('Yönettiğiniz cihaz'));
       await settle(t);
-      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+      expect(find.text('Hangi cihazı yöneteceksiniz?'), findsOne);
       // Telefonda süre sınırı yok: nedeni yazar, seçilemez.
       await t.tap(find.text('Bu telefon'));
       await settle(t);
-      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+      expect(find.text('Hangi cihazı yöneteceksiniz?'), findsOne);
       await t.tap(find.text(b2.displayName).last);
       await settle(t);
       expect(find.byType(BackButton), findsNothing);
@@ -2016,7 +2016,7 @@ void main() {
       expect(find.textContaining('Bugünkü süre bitti'), findsOne);
       expect(find.textContaining('Süre dolunca: ekran kararır'), findsOne);
       expect(find.text('Oyun'), findsOne);
-      expect(find.textContaining('90 gün tutulur'), findsOne);
+      expect(find.textContaining('90 gün kalır'), findsOne);
       expect(find.textContaining('pencere başlıkları'), findsOne);
       await t.tap(find.text('İste'));
       await settle(t);

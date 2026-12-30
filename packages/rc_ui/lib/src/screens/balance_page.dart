@@ -209,7 +209,6 @@ class AllComputersRow extends StatelessWidget {
     return NavRow(
       icon: Icons.child_care,
       title: l10n.allBalanceTitle,
-      subtitle: l10n.allBalanceHint,
       onTap: () => Navigator.of(
         context,
       ).push(MaterialPageRoute<void>(builder: (_) => const AllComputersPage())),

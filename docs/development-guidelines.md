@@ -38,6 +38,14 @@ Bir adımın commit'i şunları da içerir:
 4. **ADR** (`docs/adr/`): yeni bir mimari karar alındıysa şablonla yeni ADR yazılır, `adr/README.md` dizinine eklenir.
 5. **Promptlar** (`docs/prompts/sessions/`): kullanıcı yön veren bir prompt yazdıysa, prompt ve sonucu oturum dosyasına eklenir. Görev bir asistan görevi ise (`docs/prompts/tasks/`), görev dosyasının durumu ve "Sonuç" bölümü güncellenir.
 
+### Arayüz yazıları (6.6.7)
+
+- Başlık yetiyorsa açıklama yok. Varsa en çok iki kısa cümle.
+- Noktalı virgül, uzun çizgi ve parantez içi ek bilgi yok.
+- Nasıl çalıştığı değil, ne olacağı yazılır. Hitap "siz"dir.
+- Silme, parola ve izin uyarıları kalır. Bir şey kaybolacaksa açıkça yazılır.
+- İngilizcesi aynı anlamda ve aynı sadeliktedir.
+
 ## 4. Kod Açıklaması Şablonu (`<proje>/docs/code-overview.md`)
 
 ```markdown

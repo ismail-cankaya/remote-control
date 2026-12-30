@@ -73,7 +73,6 @@ class GamepadPage extends ConsumerWidget {
           children: [
             SwitchRow(
               title: l10n.padVibration,
-              subtitle: l10n.padVibrationHint,
               value: vibration,
               onChanged: (v) =>
                   savePref(context, ref, (p) => p.copyWith(padVibration: v)),

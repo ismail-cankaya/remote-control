@@ -443,7 +443,7 @@ Future<void> visitPages(
         await settle(t);
       }
       if (tabs) await openGuardTab(t, 'Özet');
-      for (final open in ['Süreli izin ver', 'Yönettiğin cihaz']) {
+      for (final open in ['Süreli izin ver', 'Yönettiğiniz cihaz']) {
         await t.ensureVisible(find.text(open));
         await settle(t);
         await t.tap(find.text(open));

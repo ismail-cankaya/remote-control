@@ -76,7 +76,6 @@ class ConversationsRow extends ConsumerWidget {
         NavRow(
           icon: Icons.chat_outlined,
           title: l10n.sectionMessages,
-          subtitle: l10n.messagesPcHint,
           value: unread == 0 ? null : l10n.messagesUnread(unread),
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const ConversationsPage()),

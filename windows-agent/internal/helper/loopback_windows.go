@@ -185,11 +185,11 @@ func (o *WindowsOps) ConfirmAudio(viewer string, timeout time.Duration) (bool, b
 	if viewer == "" {
 		viewer = lang.T("Bağlı kumanda", "A connected controller")
 	}
-	return askYesNo(lang.T("Remote Control — bilgisayarın sesi", "Remote Control — computer sound"), viewer+lang.T(
+	return askYesNo(lang.T("Remote Control: bilgisayarın sesi", "Remote Control: computer sound"), viewer+lang.T(
 		" bu bilgisayarda çalan sesi dinlemek istiyor.\n\n"+
-			"İzin verirseniz bilgisayarda çalan her şey (müzik, görüşme, bildirim sesleri) o cihazda duyulur. "+
+			"Bilgisayarda çalan her ses o cihazdan duyulur, görüşmeleriniz de. "+
 			"Mikrofon dinlenmez.\n\nİzin veriyor musunuz?",
 		" wants to listen to the sound playing on this computer.\n\n"+
-			"If you allow it, everything playing on the computer (music, calls, notification sounds) is heard on that device. "+
+			"Everything playing on the computer is heard on that device, including your calls. "+
 			"The microphone isn't listened to.\n\nDo you allow it?"), timeout)
 }

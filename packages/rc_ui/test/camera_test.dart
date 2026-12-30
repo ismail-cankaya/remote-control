@@ -300,7 +300,7 @@ void main() {
   testWidgets('Windows 10 ve eksik kurulumda anahtar pasif', (t) async {
     for (final (cam, text) in [
       (FakeVirtualCamera(supported: false), 'Windows 11 gerekir'),
-      (FakeVirtualCamera(installed: false), 'kurulum paketinden'),
+      (FakeVirtualCamera(installed: false), 'kurulum dosyasından'),
     ]) {
       await open(
         t,

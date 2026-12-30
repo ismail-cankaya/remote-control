@@ -154,7 +154,7 @@ void main() {
     await open(t, cam);
     await t.tap(find.text('Kamerayı başlat'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Kamera izni olmadan'), findsOneWidget);
+    expect(find.textContaining('Kamera izni verilmedi'), findsOneWidget);
     await t.tap(find.text('Ayarları aç'));
     expect(cam.calls.last, 'settings');
   });

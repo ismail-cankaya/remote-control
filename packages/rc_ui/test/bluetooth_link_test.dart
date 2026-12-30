@@ -257,7 +257,7 @@ void main() {
     await settle(t);
     await t.tap(find.text('Wi-Fi / ağ'));
     await settle(t);
-    expect(find.textContaining('Önceki bağlantı sürüyor'), findsOne);
+    expect(find.textContaining('önceki sürüyor'), findsOne);
     expect(find.textContaining('Bluetooth ile bağlı'), findsOne);
     await end(t);
   });

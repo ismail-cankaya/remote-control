@@ -25,7 +25,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get addDevice => 'Cihaz ekle';
 
   @override
-  String get hostLabel => 'Adres (IP)';
+  String get hostLabel => 'IP adresi';
 
   @override
   String get portLabel => 'Port';
@@ -47,7 +47,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get hostRequired => 'Adres gerekli';
 
   @override
-  String get portInvalid => 'Port 1–65535 arasında olmalı';
+  String get portInvalid => 'Port 1 ile 65535 arasında olmalı';
 
   @override
   String get codeInvalid => 'Kod 6 haneli olmalı';
@@ -57,7 +57,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get sasBody =>
-      'Bu kod PC ekranındaki kodla aynıysa onaylayın. Farklıysa iptal edin — bağlantıda araya giren biri olabilir.';
+      'Kod PC ekranındakiyle aynıysa onaylayın. Değilse iptal edin, araya biri girmiş olabilir.';
 
   @override
   String get sasMatch => 'Kodlar aynı';
@@ -88,23 +88,23 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errUnreachable =>
-      'Cihaza ulaşılamadı. Cihazın açık olduğunu, aynı ağda ya da VPN\'de bulunduğunu ve uygulamanın çalıştığını denetleyin.';
+      'Cihaza ulaşılamadı. Açık olduğuna ve aynı ağda ya da VPN\'de bulunduğuna bakın.';
 
   @override
   String get errIdentityChanged =>
-      'Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.';
+      'Cihazın kimliği değiştiği için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.';
 
   @override
   String get errRevoked =>
-      'Bu cihazla eşleşme iptal edilmiş. Cihazı listeden kaldırıp yeniden eşleştirin.';
+      'Bu cihazla eşleşme iptal edilmiş. Cihazı kaldırıp yeniden eşleştirin.';
 
   @override
   String get errCommitment =>
-      'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.';
+      'Güvenlik kontrolü başarısız oldu, araya biri girmiş olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.';
 
   @override
   String get errRejected =>
-      'Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir eşleştirme kodu oluşturup yeniden deneyin.';
+      'Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir kod oluşturup yeniden deneyin.';
 
   @override
   String get errBusy =>
@@ -123,7 +123,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errUnexpected =>
-      'Beklenmeyen bir hata oluştu. Yeniden deneyin; sürerse uygulamayı yeniden başlatın.';
+      'Bir hata oluştu. Yeniden deneyin, düzelmezse uygulamayı yeniden başlatın.';
 
   @override
   String errWrongCode(int remaining) {
@@ -138,7 +138,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get pairingInstructions =>
-      'Telefonda \"Cihaz ekle\" ekranından QR kodu tarayın veya bu bilgisayarın IP adresiyle birlikte aşağıdaki kodu girin.';
+      'Telefonda \"Cihaz ekle\"ye dokunup QR kodu tarayın. İsterseniz IP adresini ve aşağıdaki kodu elle girin.';
 
   @override
   String get stopPairing => 'Eşleştirmeyi durdur';
@@ -160,7 +160,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get serviceUnavailable =>
-      'Arka plan servisine bağlanılamadı: servis çalışmıyor ya da bu Windows kullanıcısının yetkisi yok. PC\'yi yeniden başlatın; düzelmezse uygulamayı yeniden kurun.';
+      'Arka plan servisine bağlanılamadı. PC\'yi yeniden başlatın, düzelmezse uygulamayı yeniden kurun.';
 
   @override
   String get serviceRetry => 'Yeniden dene';
@@ -181,12 +181,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String sasApproveBody(String clientName) {
-    return '$clientName bağlanmak istiyor. Telefonda görünen kod bununla aynıysa onaylayın; farklıysa reddedin.';
+    return '$clientName bağlanmak istiyor. Kodlar aynıysa onaylayın, değilse reddedin.';
   }
 
   @override
   String revokeConfirm(String name) {
-    return '$name cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için tekrar eşleştirilmesi gerekir.';
+    return '$name cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için eşleştirmeniz gerekir.';
   }
 
   @override
@@ -252,7 +252,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get forceCloseAppsHint =>
-      'Kaydedilmemiş işler kaybolabilir. Kapalıyken bir uygulama işlemi engelleyebilir.';
+      'Kaydedilmemiş işler kaybolur. Seçmezseniz açık bir uygulama kapanmayı engelleyebilir.';
 
   @override
   String get confirmSleepTitle => 'Bilgisayar uyutulsun mu?';
@@ -262,7 +262,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get cannotWakeWarning =>
-      'Bilgisayarı telefondan uyandıramazsınız; yeniden açmak için başına gitmeniz gerekir.';
+      'Bilgisayarı telefondan uyandıramazsınız. Açmak için başına gitmeniz gerekir.';
 
   @override
   String get confirmLogoffTitle => 'Oturum kapatılsın mı?';
@@ -390,11 +390,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String reconnectingAttempt(int n) {
-    return 'Yeniden bağlanıyor… ($n. deneme)';
+    return 'Yeniden bağlanıyor… Deneme $n';
   }
 
   @override
-  String get screenReconnecting => 'Bağlantı koptu — yeniden bağlanıyor…';
+  String get screenReconnecting => 'Bağlantı koptu, yeniden bağlanıyor…';
 
   @override
   String get screenInterrupted => 'Yayın kesildi';
@@ -410,7 +410,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String removeDeviceConfirm(String name) {
-    return '$name kaldırılsın mı? Yeniden kullanmak için tekrar eşleştirmeniz gerekir.';
+    return '$name kaldırılsın mı? Yeniden kullanmak için eşleştirmeniz gerekir.';
   }
 
   @override
@@ -418,51 +418,50 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errPairingFailed =>
-      'Eşleştirme beklenmedik biçimde bitti. Yeniden deneyin; sürerse iki uygulamayı da güncelleyin.';
+      'Eşleştirme yarıda kaldı. Yeniden deneyin, düzelmezse iki uygulamayı da güncelleyin.';
 
   @override
   String get errNotPaired =>
-      'Cihaz bu kumandayı artık tanımıyor (eşleşme kaldırılmış). Cihazı listeden kaldırıp yeniden eşleştirin.';
+      'Cihaz bu kumandayı artık tanımıyor. Cihazı kaldırıp yeniden eşleştirin.';
 
   @override
   String get errVersion =>
-      'Cihazdaki uygulama bu sürümle konuşamıyor. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
+      'İki cihazdaki sürümler uyuşmuyor. İkisini de güncelleyin.';
 
   @override
   String get errBadRequest =>
-      'Cihaz isteği anlamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
+      'Cihaz isteği anlamadı. İki uygulamayı da güncelleyin.';
 
   @override
   String get errPermission =>
-      'Cihaz bu işleme izin vermedi. Gerekli izni cihazda verip yeniden deneyin.';
+      'Cihaz buna izin vermedi. Gerekli izni cihazda verip yeniden deneyin.';
 
   @override
   String get errNotFound =>
-      'İstenen öğe cihazda bulunamadı; silinmiş ya da taşınmış olabilir. Listeyi yenileyin.';
+      'Cihazda bulunamadı, silinmiş ya da taşınmış olabilir. Listeyi yenileyin.';
 
   @override
   String get errConflict =>
-      'İşlem başka bir işlemle çakıştı ya da aynı adla bir öğe var. Biraz bekleyip yeniden deneyin.';
+      'Aynı adla bir öğe var ya da başka bir işlem sürüyor. Biraz bekleyip yeniden deneyin.';
 
   @override
   String get errUnavailable =>
-      'Cihaz bu işlemi şu an yapamıyor. Biraz sonra yeniden deneyin.';
+      'Cihaz bunu şu an yapamıyor. Biraz sonra yeniden deneyin.';
 
   @override
   String get errNoSession =>
-      'PC\'de oturum açmış kullanıcı yok. Bu işlem için PC\'de bir kullanıcının oturum açması gerekiyor.';
+      'PC\'de oturum açık değil. Önce PC\'de oturum açın.';
 
   @override
   String get errInternal =>
-      'Cihazda bir hata oluştu. Yeniden deneyin; sürerse cihazdaki uygulamayı yeniden başlatın.';
+      'Cihazda bir hata oluştu. Yeniden deneyin, düzelmezse cihazdaki uygulamayı yeniden başlatın.';
 
   @override
   String get errProtocol =>
-      'Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.';
+      'Cihazın yanıtı anlaşılamadı. İki uygulamayı da güncelleyin.';
 
   @override
-  String get clientNameHint =>
-      'PC\'deki eşleşmiş cihazlar listesinde bu adla görünür.';
+  String get clientNameHint => 'Bağlandığınız cihazlarda bu adla görünürsünüz.';
 
   @override
   String get save => 'Kaydet';
@@ -546,8 +545,7 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
-  String get filesSearchHint =>
-      'Aranacak adı ya da bir parçasını yazın. Dosya içerikleri aranmaz.';
+  String get filesSearchHint => 'Dosya adını ya da bir parçasını yazın.';
 
   @override
   String get filesSearching => 'Aranıyor… En çok 20 saniye sürer.';
@@ -557,11 +555,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get filesSearchNoneSoFar =>
-      'Süre doldu, eşleşme bulunamadı. Bir klasöre girip orada arayın.';
+      'Aramanın süresi doldu, bir şey bulunamadı. Bir klasörün içinde arayın.';
 
   @override
   String get filesSearchMore =>
-      'Arama sınıra ulaştı; başka eşleşmeler olabilir. Aramayı daraltın ya da bir klasöre girip orada arayın.';
+      'Çok fazla sonuç çıktı. Adın daha uzun bir parçasını yazın ya da bir klasörün içinde arayın.';
 
   @override
   String get filesOpenFolder => 'Klasörünü aç';
@@ -584,12 +582,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String transferFolderListCut(String folder) {
-    return '“$folder” içinde tek seferde listelenemeyecek kadar çok öğe var; hiçbir şey indirilmedi';
+    return '“$folder” klasöründe çok fazla öğe var. Hiçbir şey indirilmedi.';
   }
 
   @override
   String transferFolderTooBig(String max) {
-    return 'Klasörde $max dosyadan fazla var; alt klasörleri ayrı indirin';
+    return 'Klasörde $max dosyadan fazla var. Alt klasörleri ayrı ayrı indirin.';
   }
 
   @override
@@ -627,7 +625,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get filesPermanentBody =>
-      'PC\'de açık bir kullanıcı oturumu olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler geri alınamayacak biçimde silinecek.';
+      'PC\'de oturum açık olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler kalıcı olarak silinir, geri alamazsınız.';
 
   @override
   String get filesPermanentAction => 'Kalıcı olarak sil';
@@ -654,7 +652,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get filesTruncated =>
-      'Klasörde çok fazla öğe var; yalnız ilk 10.000 öğe gösteriliyor.';
+      'Klasörde çok fazla öğe var. İlk 10.000 öğe gösteriliyor.';
 
   @override
   String get filesEmpty => 'Klasör boş';
@@ -734,7 +732,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get transferConflict => 'PC\'de bu adla bir dosya var';
 
   @override
-  String get transferRestarted => 'Dosya PC\'de değişmişti; baştan indirildi';
+  String get transferRestarted =>
+      'Dosya PC\'de değiştiği için baştan indirildi';
 
   @override
   String transferSavedTo(String path) {
@@ -758,7 +757,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get confirmKillShellBody =>
-      'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.';
+      'Masaüstü ve görev çubuğu kapanır, geri açmak için PC\'nin başına gitmeniz gerekebilir. Kaydedilmemiş işler kaybolabilir.';
 
   @override
   String get permissionsTitle => 'İzinler';
@@ -779,35 +778,35 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get permAccessibilityHint =>
-      'Geri, Ana ekran, Son uygulamalar ve ekranı kilitleme. Ekran içeriğini okumaz.';
+      'Geri, ana ekran, son uygulamalar ve kilitleme için gerekir. Ekranınızı okumaz.';
 
   @override
   String get permAllFiles => 'Tüm dosyalara erişim';
 
   @override
   String get permAllFilesHint =>
-      'Bilgisayardan telefondaki dosyaları gezme, indirme ve yükleme.';
+      'Telefondaki dosyaları bilgisayardan açmak için gerekir.';
 
   @override
   String get permNotificationPolicy => 'Rahatsız Etmeyin erişimi';
 
   @override
   String get permNotificationPolicyHint =>
-      'Zil kipini bilgisayardan sessize alma.';
+      'Telefonu bilgisayardan sessize almak için gerekir.';
 
   @override
   String get permBatteryOptimization => 'Pil kısıtlamasından muaf';
 
   @override
   String get permBatteryOptimizationHint =>
-      'Ekran kapalıyken de bağlantıların kopmaması için.';
+      'Ekran kapanınca bağlantı kopmasın diye gerekir.';
 
   @override
   String get permNotifications => 'Bildirimler';
 
   @override
   String get permNotificationsHint =>
-      'Ajan açıkken kalıcı bildirim ve Durdur düğmesi.';
+      'Uzaktan kontrol açıkken bildirimde Durdur düğmesi görünür.';
 
   @override
   String get agentSwitchTitle => 'Bu telefonu uzaktan kontrole aç';
@@ -905,11 +904,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get filesNoBinBody =>
-      'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.';
+      'Bu cihazda geri dönüşüm kutusu yok. Öğeler kalıcı olarak silinir, geri alamazsınız.';
 
   @override
   String get filesPermanentNoBinBody =>
-      'Öğeler geri alınamayacak biçimde silinecek.';
+      'Öğeler kalıcı olarak silinir, geri alamazsınız.';
 
   @override
   String get panelScreenTab => 'Ekran';
@@ -962,18 +961,18 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenTabHint =>
-      'PC\'nin ekranını görüntüleyin ve fare ile klavyeyi uzaktan kullanın.';
+      'PC\'nin ekranını görün, faresini ve klavyesini buradan kullanın.';
 
   @override
   String get screenSecureDesktop =>
-      'PC\'de güvenli masaüstü açık (UAC sorusu ya da kilit ekranı). Görmek ve kontrol etmek için yönetici onayı gerekli.';
+      'PC\'de kilit ekranı ya da yönetici sorusu açık. Görmek için yönetici onayı gerekir.';
 
   @override
   String get screenElevationNeeded => 'Yönetici kontrolü için onay gerekli';
 
   @override
   String get screenElevatedWindow =>
-      'Öndeki pencere yönetici olarak çalışıyor; kontrol için onay gerekli.';
+      'Öndeki pencere yönetici olarak çalışıyor. Kontrol etmek için onay gerekir.';
 
   @override
   String get screenElevate => 'Onay ver';
@@ -983,11 +982,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get adminModeHint =>
-      'Korunan işlemler ve yönetici pencereleri için parolayla açılır';
+      'Korunan işlemler ve yönetici pencereleri için gerekir';
 
   @override
   String get adminModeLocalHint =>
-      'Bu ayarları ve eşleşmeleri değiştirmek için parolayla açılır';
+      'Bu ayarları ve eşleşmeleri değiştirmek için gerekir';
 
   @override
   String adminModeMinutesLeft(int n) {
@@ -1060,17 +1059,17 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String auditProblemChanged(int id) {
-    return '$id. kaydın içeriği değiştirilmiş.';
+    return '$id numaralı kaydın içeriği değiştirilmiş.';
   }
 
   @override
   String auditProblemMissingOne(int id) {
-    return '$id. kayıt silinmiş.';
+    return '$id numaralı kayıt silinmiş.';
   }
 
   @override
   String auditProblemMissing(int from, int to) {
-    return '$from – $to arasındaki kayıtlar silinmiş.';
+    return '$from ile $to arasındaki kayıtlar silinmiş.';
   }
 
   @override
@@ -1187,11 +1186,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get strictModeHint =>
-      'Uzaktan yapılan her işlem Yönetici Modu ister. Durum görüntüleme ve yayını bitirme serbest kalır.';
+      'Uzaktan yapılan her işlem için Yönetici Modu gerekir.';
 
   @override
   String get strictModeRemote =>
-      'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu gerekli.';
+      'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu\'nu açın.';
 
   @override
   String get strictModeOnPc => 'Yalnız bilgisayardan değiştirilir';
@@ -1212,8 +1211,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get remotePcSettings => 'Bilgisayarın ayarları';
 
   @override
-  String get remotePcSettingsHint =>
-      'Değiştirmek için Yönetici Modu gerekir. Eşleşmiş cihazlar ve otomasyonlar Yönetici Modu açıkken görünür.';
+  String get remotePcSettingsHint => 'Değiştirmek için Yönetici Modu gerekir.';
 
   @override
   String get thisDeviceMark => 'Bu cihaz';
@@ -1226,7 +1224,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get elevationIdle => 'Yönetici Modu süresi';
 
   @override
-  String get elevationIdleHint => 'İşlem yapılmadan bu süre geçince kapanır';
+  String get elevationIdleHint => 'İşlem yapmazsanız bu süre sonunda kapanır';
 
   @override
   String elevationIdleMinutes(int n) {
@@ -1241,7 +1239,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationPasswordBody =>
-      'PC\'de oturum açmış kullanıcının Windows parolasını girin. Parola saklanmaz.';
+      'PC\'de oturumu açık olan kişinin Windows parolasını girin. Parola saklanmaz.';
 
   @override
   String get elevationPasswordLabel => 'Windows parolası';
@@ -1256,7 +1254,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String elevationLockedOut(int minutes, int seconds) {
-    return 'Çok fazla hatalı deneme. $minutes dk $seconds sn sonra yeniden deneyin.';
+    return 'Çok fazla yanlış deneme oldu. $minutes dk $seconds sn sonra yeniden deneyin.';
   }
 
   @override
@@ -1313,21 +1311,21 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationMethodHint =>
-      'Uzaktan yönetici pencerelerini ve UAC sorularını kontrol etmeden önce istenir.';
+      'Yönetici pencerelerini uzaktan kontrol etmeden önce sorulur.';
 
   @override
   String get elevationMethodPassword => 'Windows parolası';
 
   @override
   String get elevationMethodPasswordHint =>
-      'Kumandada, PC\'de oturum açmış kullanıcının parolası girilir';
+      'Bağlanan kişi bu PC\'nin Windows parolasını girer';
 
   @override
   String get elevationMethodPrompt => 'PC\'de onay';
 
   @override
   String get elevationMethodPromptHint =>
-      'PC\'nin başındaki kişi 60 saniye içinde \"Evet\" der';
+      'PC\'nin başındaki kişi 60 saniye içinde onaylar';
 
   @override
   String settingSaveFailed(String error) {
@@ -1336,7 +1334,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenCaptureFailed =>
-      'Klavye yakalanamadı; sistem kısayolları bu PC\'de kalır';
+      'Klavye yakalanamadı. Sistem kısayolları bu PC\'de çalışır.';
 
   @override
   String get screenCaptureStart => 'Klavyeyi yakala';
@@ -1355,18 +1353,18 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errSasNotAllowed =>
-      'Karşı PC\'de izin kapalı. O PC\'de açın: Ayarlar → Bu PC\'ye erişim → Uzaktan Ctrl+Alt+Del.';
+      'Karşı PC\'de izin kapalı. O PC\'de Ayarlar → Bu PC\'ye erişim bölümünden açın.';
 
   @override
   String get errSasUnsupported =>
-      'Karşı PC\'deki sürüm bunu desteklemiyor; o PC\'yi güncelleyin.';
+      'Karşı PC\'deki sürüm bunu desteklemiyor. O PC\'yi güncelleyin.';
 
   @override
   String get allowSas => 'Uzaktan Ctrl+Alt+Del';
 
   @override
   String get allowSasHint =>
-      'Başka bir PC\'den gönderilebilir. Windows ilkesini değiştirir; kapatınca geri alınır';
+      'Başka bir PC\'den gönderilebilir. Bir Windows ayarı değişir, kapatınca geri alınır.';
 
   @override
   String get screenSelf => 'Bu PC\'nin kendi ekranı kontrol edilemez.';
@@ -1391,11 +1389,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenAdminConnectHint =>
-      'Onay (Windows parolası ya da PC\'de onay) verilince PC\'deki \"ekran izleniyor\" göstergesi kapanır. PC\'de izin verilmiş olmalı.';
+      'PC\'deki \"ekran izleniyor\" yazısı kapanır. Bağlanırken onay istenir.';
 
   @override
   String get screenErrIndicatorNotAllowed =>
-      'PC göstergeyi gizlemeye izin vermiyor. PC\'de Ayarlar → Bu PC\'ye erişim bölümünden izin verilebilir.';
+      'PC bu yazıyı gizlemeye izin vermiyor. PC\'de Ayarlar → Bu PC\'ye erişim bölümünden izin verin.';
 
   @override
   String get screenIndicatorHidden => 'PC\'deki gösterge kapatıldı';
@@ -1406,7 +1404,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowHiddenIndicatorHint =>
-      '\"Ekran izleniyor\" göstergesi gizlenebilir; her bağlantı günlüğe yazılır';
+      '\"Ekran izleniyor\" yazısı gizlenebilir. Her bağlantı günlüğe yazılır.';
 
   @override
   String get screenShareSection => 'Ekran paylaşımı';
@@ -1416,14 +1414,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get keepSharingHint =>
-      'Bir kez onaylarsınız; PC bağlanmadığında yakalama bekler. Ekran kaydı simgesi açık kalır.';
+      'Bir kez onaylarsınız, sonraki bağlantılarda sorulmaz. Ekran kaydı simgesi açık kalır.';
 
   @override
   String get autoConsent => 'Ekran kaydı onayını otomatik ver';
 
   @override
   String get autoConsentHint =>
-      'PC ekranı istediğinde onay penceresine otomatik basılır. Erişilebilirlik izni gerekir.';
+      'PC ekranı isteyince onay kendiliğinden verilir. Erişilebilirlik izni gerekir.';
 
   @override
   String get autoConsentNeedsAccessibility => 'Erişilebilirlik izni kapalı';
@@ -1600,28 +1598,23 @@ class RcLocalizationsTr extends RcLocalizations {
   String get overviewAll => 'Bütün işlevler';
 
   @override
-  String get overviewAllHint =>
-      'Kısayollar, mesajlar, güvenlik ağı ve diğerleri';
-
-  @override
   String get overviewDetails => 'Sistem ve cihaz bilgisi';
 
   @override
   String get navBalance => 'Denge';
 
   @override
-  String get filesPickDevice => 'Hangi cihazın dosyalarına bakacaksın?';
+  String get filesPickDevice => 'Hangi cihazın dosyalarına bakacaksınız?';
 
   @override
   String get filesUnsupported => 'Bu cihazda dosyalara bakılamıyor.';
 
   @override
-  String get balancePhone =>
-      'Dijital denge bilgisayarlarda çalışır. Telefonda süre sınırı yok.';
+  String get balancePhone => 'Dijital denge yalnız bilgisayarlarda çalışır.';
 
   @override
   String get balanceOld =>
-      'Bu bilgisayardaki Uzaktan Kontrol sürümünde Dijital denge yok. Orada uygulamayı güncelle.';
+      'Bu bilgisayardaki sürümde Dijital denge yok. Orada uygulamayı güncelleyin.';
 
   @override
   String get thisDeviceHint => 'Eşleştirme kodu ve durum';
@@ -1669,10 +1662,10 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
-  String get sideMenuShow => 'Yan menüyü aç (Ctrl+B)';
+  String get sideMenuShow => 'Yan menüyü aç, Ctrl+B';
 
   @override
-  String get sideMenuHide => 'Yan menüyü kapat (Ctrl+B)';
+  String get sideMenuHide => 'Yan menüyü kapat, Ctrl+B';
 
   @override
   String get showAll => 'Tümü';
@@ -1718,7 +1711,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get clientNameTitle => 'Bu kumandanın adı';
 
   @override
-  String get clientNameSubtitle => 'Bağlandığın cihazlarda bu adla görünürsün';
+  String get clientNameSubtitle =>
+      'Bağlandığınız cihazlarda bu adla görünürsünüz';
 
   @override
   String get startPageTitle => 'Açılış sayfası';
@@ -1736,9 +1730,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get downloadDirTitle => 'İndirme klasörü';
 
   @override
-  String get downloadDirSubtitle => 'İnen dosyaların kaydedildiği yer';
-
-  @override
   String get downloadDirDefault => 'İndirilenler';
 
   @override
@@ -1751,26 +1742,20 @@ class RcLocalizationsTr extends RcLocalizations {
   String get fileSortTitle => 'Sıralama';
 
   @override
-  String get fileSortSubtitle => 'Dosyalar bu sırayla açılır';
-
-  @override
   String get autoReconnectTitle => 'Otomatik yeniden bağlan';
-
-  @override
-  String get autoReconnectSubtitle => 'Bağlantı koparsa kendiliğinden dener';
 
   @override
   String get discoveryTitle => 'Ağdaki cihazları bul';
 
   @override
   String get discoverySubtitle =>
-      'Kapalıyken yalnız eklediğin adresler kullanılır';
+      'Kapalıyken yalnız eklediğiniz adresler kullanılır';
 
   @override
   String get askMobileTitle => 'Mobil veride sor';
 
   @override
-  String get askMobileSubtitle => 'Dosya aktarmadan önce onay ister';
+  String get askMobileSubtitle => 'Dosya aktarmadan önce sorar';
 
   @override
   String get thisPcSection => 'Bu PC';
@@ -1782,9 +1767,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get addressTitle => 'Adres';
 
   @override
-  String get addressSubtitle => 'Elle eklerken kullanılır';
-
-  @override
   String get portTitle => 'Port';
 
   @override
@@ -1794,8 +1776,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get mobileDataTitle => 'Mobil veri kullanılsın mı?';
 
   @override
-  String get mobileDataBody =>
-      'Bu ağ ölçülü görünüyor. Aktarım mobil verini kullanabilir.';
+  String get mobileDataBody => 'Aktarım mobil verinizi kullanabilir.';
 
   @override
   String get mobileDataUse => 'Kullan';
@@ -1817,7 +1798,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get lastFrameHint =>
-      'Kapattığınız yayının son görüntüsü silik görünür. Yalnız bellekte durur, uygulama kapanınca silinir.';
+      'Son izlediğiniz görüntü silik görünür. Uygulama kapanınca silinir.';
 
   @override
   String lastFrameAt(String time) {
@@ -1832,7 +1813,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get showKeysSubtitle =>
-      'Bilgisayar ekranının altındaki Ctrl, Esc, F1 gibi tuşlar';
+      'Ekranın altında Ctrl, Esc, F1 gibi tuşlar görünür';
 
   @override
   String get showStatsTitle => 'Yayın bilgisini göster';
@@ -1847,16 +1828,13 @@ class RcLocalizationsTr extends RcLocalizations {
   String get releaseKeyTitle => 'Klavyeyi bırakma tuşu';
 
   @override
-  String get releaseKeySubtitle => 'Yakalanan klavyeyi bu PC\'ye geri verir';
+  String get releaseKeySubtitle => 'Basınca klavye yeniden bu PC\'de çalışır';
 
   @override
   String get releaseKeyValue => 'Sağ Ctrl';
 
   @override
   String get touchModeTitle => 'Dokunma şekli';
-
-  @override
-  String get touchModeSubtitle => 'PC ekranını kontrol ederken';
 
   @override
   String get touchModeDirect => 'Doğrudan';
@@ -1908,14 +1886,13 @@ class RcLocalizationsTr extends RcLocalizations {
   String get addressNameTitle => 'Adresin adı';
 
   @override
-  String get addressNameHint => 'İsteğe bağlı; örneğin Ev ya da Tailscale';
+  String get addressNameHint => 'Örneğin Ev ya da Tailscale';
 
   @override
   String get addressNew => 'Yeni adres';
 
   @override
-  String get addressNewSubtitle =>
-      'Bütün adresler birlikte denenir; elle eklenenler kendiliğinden silinmez';
+  String get addressNewSubtitle => 'Bütün adresler birlikte denenir';
 
   @override
   String get addressAdd => 'Ekle';
@@ -1945,20 +1922,14 @@ class RcLocalizationsTr extends RcLocalizations {
   String get hiddenFilesTitle => 'Gizli dosyaları göster';
 
   @override
-  String get hiddenFilesSubtitle => 'Dosyalar bölümünde';
-
-  @override
   String get removeDeviceSubtitle =>
-      'Yeniden kullanmak için eşleştirmen gerekir';
+      'Yeniden kullanmak için eşleştirmeniz gerekir';
 
   @override
   String get pairedControllers => 'Eşleşmiş kumandalar';
 
   @override
   String get newController => 'Yeni kumanda';
-
-  @override
-  String get newControllerHint => 'QR kodu ya da 6 haneli kodla';
 
   @override
   String revokeFor(String name) {
@@ -2011,7 +1982,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get logExport => 'Tanılama günlüğü';
 
   @override
-  String get logExportHint => 'Yönetici onayı ister; dosya bu PC\'de kalır';
+  String get logExportHint => 'Dosya bu PC\'de kalır, yönetici onayı istenir';
 
   @override
   String get logExportAction => 'Dışa aktar';
@@ -2026,7 +1997,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get logExportFailed =>
-      'Günlük dışa aktarılamadı. Bu PC\'de yazılabilen bir klasör seçin; ağ sürücüsüne kaydedilemez.';
+      'Günlük kaydedilemedi. Bu PC\'de başka bir klasör seçin.';
 
   @override
   String get showInFolder => 'Klasörde göster';
@@ -2042,60 +2013,60 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get helpPairing1 =>
-      'Yönetilecek cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.';
+      'Yöneteceğiniz cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın.';
 
   @override
   String get helpPairing2 =>
-      'Kumanda olacak cihazda Cihazlar sayfasında \"Cihaz ekle\"yi seçin; telefonda QR kodunu tarayın ya da adresi, portu ve 6 haneli kodu girin.';
+      'Öteki cihazda \"Cihaz ekle\"yi seçip QR kodu tarayın ya da 6 haneli kodu girin.';
 
   @override
   String get helpPairing3 =>
-      'İki ekranda çıkan doğrulama kodu aynıysa onaylayın. Farklıysa iptal edin: araya giren biri olabilir.';
+      'İki ekrandaki kod aynıysa onaylayın. Değilse iptal edin, araya biri girmiş olabilir.';
 
   @override
   String get helpConnection => 'Bağlantı sorunları';
 
   @override
   String get helpConnection1 =>
-      'Yönetilecek cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de ağ profilinin Özel olması gerekir: Windows Ayarları, Ağ ve İnternet.';
+      'Cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de Windows Ayarları → Ağ ve İnternet bölümünde ağ profili Özel olmalı.';
 
   @override
   String get helpConnection2 =>
-      'Cihaz listede görünmüyorsa adresiyle ekleyin. Adres, o cihazda Ayarlar → Bağlantı bölümünde yazar; port 47800\'dür.';
+      'Cihaz listede yoksa adresiyle ekleyin. Adresi o cihazda Ayarlar → Bağlantı bölümünde bulursunuz, port 47800\'dür.';
 
   @override
   String get helpConnection3 =>
-      'Ev dışında Tailscale gibi bir VPN kullanın ve VPN adresini Ayarlar → Cihazlar bölümünde ek adres olarak girin. Modemde port açmayın.';
+      'Ev dışında Tailscale gibi bir VPN kullanın, VPN adresini Ayarlar → Cihazlar bölümünde ekleyin. Modemde port açmayın.';
 
   @override
   String get helpScreen => 'Ekran ve klavye';
 
   @override
   String get helpScreen1 =>
-      'PC\'den PC\'ye bağlanırken görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye tek başına basıp bırakın; Sağ Ctrl yoksa Ctrl+Alt+Shift+K.';
+      'Görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye, o yoksa Ctrl+Alt+Shift+K\'ye basın.';
 
   @override
   String get helpScreen2 =>
-      'Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC\'de çalışır. Karşı PC için ekranın üst çubuğundaki düğmeleri kullanın.';
+      'Win+L ve Ctrl+Alt+Del hep önünüzdeki PC\'de çalışır. Karşı PC için üst çubuktaki düğmeleri kullanın.';
 
   @override
   String get helpScreen3 =>
-      'Kilit ekranı ya da yönetici penceresi açıkken görüntü gelmiyorsa \"Yönetici olarak bağlan\" seçeneğini kullanın.';
+      'Kilit ekranında ya da yönetici penceresinde görüntü gelmiyorsa \"Yönetici olarak bağlan\"ı kullanın.';
 
   @override
   String get helpFiles => 'Dosyalar';
 
   @override
   String get helpFiles1 =>
-      'Dosyaları iki yönde aktarabilirsiniz. Dosyalar → Aktarımlar bütün cihazlardaki aktarımları gösterir.';
+      'Dosyaları iki yönde de aktarabilirsiniz. Hepsini Dosyalar → Aktarımlar\'da görürsünüz.';
 
   @override
   String get helpFiles2 =>
-      'Bağlantı koparsa aktarım yeniden bağlanınca kaldığı yerden sürer. Mobil veride önce size sorulur.';
+      'Bağlantı koparsa aktarım sonra kaldığı yerden sürer. Mobil veride önce size sorulur.';
 
   @override
   String get helpFiles3 =>
-      'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" izni verilmelidir.';
+      'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" iznini verin.';
 
   @override
   String get helpPermissions => 'Telefon izinleri';
@@ -2106,7 +2077,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get helpPermissions2 =>
-      'İzinler aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları için gerekir; ekran içeriğini okumaz.';
+      'İzinler de aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları içindir, ekranınızı okumaz.';
 
   @override
   String get helpPermissions3 =>
@@ -2165,9 +2136,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get messagesDiscard => 'Mesajı sil';
 
   @override
-  String get messagesPcHint => 'Eşleşmiş cihazlarla yazışma';
-
-  @override
   String get messagesNoDevice => 'Eşleşmiş cihaz yok';
 
   @override
@@ -2186,20 +2154,21 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callHint =>
-      'Bilgisayardaki kişi kabul ederse başlar. Ses ve görüntü doğrudan iki cihaz arasında gider, kaydedilmez.';
+      'Bilgisayardaki kişi kabul edince başlar. Görüşme kaydedilmez.';
 
   @override
   String get callReceive => 'Ses al';
 
   @override
   String get callReceiveHint =>
-      'Bilgisayarın mikrofonu açılır; karşıdakini duyarsınız';
+      'Bilgisayarın mikrofonu açılır, karşıyı duyarsınız';
 
   @override
   String get callSend => 'Ses gönder';
 
   @override
-  String get callSendHint => 'Mikrofonunuz açılır; sesiniz bilgisayarda çalar';
+  String get callSendHint =>
+      'Mikrofonunuz açılır, sesiniz bilgisayardan duyulur';
 
   @override
   String get callRequest => 'Görüşme iste';
@@ -2236,7 +2205,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String callPcMicOn(String name) {
-    return 'Mikrofonunuz açık; $name sizi duyuyor';
+    return 'Mikrofonunuz açık, $name sizi duyuyor';
   }
 
   @override
@@ -2275,11 +2244,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callEndIndicator =>
-      'Bilgisayarda görüşme göstergesi açılamadığı için görüşme yapılmadı';
+      'Bilgisayarda görüşme uyarısı gösterilemediği için görüşme başlamadı';
 
   @override
   String get callEndIndicatorLost =>
-      'Bilgisayardaki görüşme göstergesi kapandığı için görüşme bitti';
+      'Bilgisayardaki görüşme uyarısı kapandığı için görüşme bitti';
 
   @override
   String get callEndNoApp =>
@@ -2291,11 +2260,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callEndMedia =>
-      'Mikrofon ya da kamera açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.';
+      'Mikrofon ya da kamera açılamadı. Takılı olduğuna ve izin verildiğine bakın.';
 
   @override
   String get callEndConnect =>
-      'İki cihaz arasında bağlantı kurulamadı. Aynı ağda olduklarını denetleyin.';
+      'Bağlantı kurulamadı. İki cihazın aynı ağda olduğuna bakın.';
 
   @override
   String get callEndConnection => 'Bağlantı koptuğu için görüşme bitti';
@@ -2308,11 +2277,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callMicDenied =>
-      'Ses göndermek için telefonda mikrofon izni verin ya da Ses gönder\'i kapatın';
+      'Ses göndermek için telefonda mikrofon izni verin';
 
   @override
   String callCooldown(int n) {
-    return 'Az önce kabul edilmedi. $n saniye sonra yeniden isteyebilirsiniz.';
+    return 'İsteğiniz kabul edilmedi. $n saniye sonra yeniden isteyebilirsiniz.';
   }
 
   @override
@@ -2329,7 +2298,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callVideoReceiveHint =>
-      'Bilgisayarın kamerası açılır; karşıdakini görürsünüz';
+      'Bilgisayarın kamerası açılır, karşıyı görürsünüz';
 
   @override
   String get callVideoReceive => 'Görüntü al';
@@ -2338,7 +2307,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get callVideoSend => 'Görüntü gönder';
 
   @override
-  String get callVideoSendHint => 'Kameranız açılır; bilgisayarda görünürsünüz';
+  String get callVideoSendHint => 'Kameranız açılır, bilgisayarda görünürsünüz';
 
   @override
   String get callStopSee => 'Bilgisayarın kamerasını kapat';
@@ -2354,7 +2323,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String callPcCamOn(String name) {
-    return 'Kameranız açık; $name sizi görüyor';
+    return 'Kameranız açık, $name sizi görüyor';
   }
 
   @override
@@ -2395,23 +2364,23 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String callFailed(String media) {
-    return 'Açılamadı: $media. Bağlı olduğunu ve başka uygulamada kullanılmadığını denetleyin.';
+    return '$media açılamadı. Bağlı olduğuna ve başka bir uygulamada kullanılmadığına bakın.';
   }
 
   @override
   String get callCameraDenied =>
-      'Görüntü göndermek için telefonda kamera izni verin ya da Görüntü gönder\'i kapatın';
+      'Görüntü göndermek için telefonda kamera izni verin';
 
   @override
   String get callCameraBusy =>
-      'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Ayarlar → Bu cihaz → Telefonu kamera yap\'ı durdurun.';
+      'Kameranız şu an bilgisayara görüntü gönderiyor. Önce \"Telefonu kamera yap\"ı durdurun.';
 
   @override
   String get callCameraFailed => 'Kamera değiştirilemedi';
 
   @override
   String get cameraInCall =>
-      'Kameranız şu an görüşmede kullanılıyor. Önce görüşmeyi bitirin ya da görüşmede kameranızı kapatın.';
+      'Kameranız görüşmede kullanılıyor. Önce görüşmeyi bitirin.';
 
   @override
   String get sectionApps => 'Uygulamalar';
@@ -2473,7 +2442,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String windowStillOpen(String title) {
-    return '$title hâlâ açık; PC\'de yanıt bekliyor olabilir';
+    return '$title hâlâ açık, PC\'de bir soru bekliyor olabilir';
   }
 
   @override
@@ -2506,7 +2475,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String appGone(String name) {
-    return '$name PC\'nin listesinde yok; liste yenileniyor';
+    return '$name artık PC\'de yok, liste yenileniyor';
   }
 
   @override
@@ -2519,7 +2488,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get clipboardHintPhone =>
-      'Bilgisayarda kopyaladığınız metin bu telefona gelir. Telefonda kopyaladığınız metin, bu uygulama açıkken ya da açtığınız anda bilgisayara gider.';
+      'Bilgisayarda kopyaladığınız metin bu telefona gelir. Telefondaki metin, uygulama açıkken bilgisayara gider.';
 
   @override
   String get clipboardHintPc =>
@@ -2527,7 +2496,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get clipboardHintToPhone =>
-      'Bu PC\'de kopyaladığınız metin telefona da kopyalanır. Telefondan buraya gelmesi için telefondaki uygulamada bu PC eşleşmiş olmalıdır.';
+      'Bu PC\'de kopyaladığınız metin telefona da gider.';
 
   @override
   String get clipboardAutoOff => 'Bu cihazla kapalı';
@@ -2544,12 +2513,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String clipboardLastSensitive(String time) {
-    return 'Son: $time · Gizli işaretli içerik aktarılmadı';
+    return 'Son: $time · Gizli metin gönderilmedi';
   }
 
   @override
   String clipboardLastTooLarge(String time) {
-    return 'Son: $time · Metin çok uzun, aktarılmadı (en çok 128 KB)';
+    return 'Son: $time · Metin çok uzun olduğu için gönderilmedi';
   }
 
   @override
@@ -2563,7 +2532,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padDriverMissingHint =>
-      'Sürücüyü bilgisayardan kurun: bilgisayardaki Remote Control\'de Ayarlar → Bu PC\'ye erişim → Oyun kolu sürücüsü → Kur. Bitince bilgisayarı yeniden başlatıp buradan yeniden denetleyin.';
+      'Bilgisayarda Ayarlar → Bu PC\'ye erişim bölümünden sürücüyü kurun. Bilgisayarı yeniden başlatıp yeniden denetleyin.';
 
   @override
   String get padSetupGroup => 'Oyun kolu';
@@ -2573,7 +2542,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padSetupHint =>
-      'Telefonu oyun kolu olarak kullanmak için gerekir. Resmî adreslerinden indirilir ve kurulur.';
+      'Telefonu oyun kolu olarak kullanmak için gerekir.';
 
   @override
   String get padSetupInstalled => 'Kurulu';
@@ -2598,30 +2567,30 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padSetupInstalling =>
-      'Kuruluyor… Bu sırada USB aygıtları kısa süre kopabilir.';
+      'Kuruluyor… Klavye ve fare kısa süre kopabilir.';
 
   @override
   String get padSetupConfirmTitle => 'Oyun kolu sürücüsü kurulsun mu?';
 
   @override
   String get padSetupConfirmBody =>
-      'GitHub\'daki resmî sayfalarından iki program indirilir (yaklaşık 40 MB) ve kurulur:\n\n• usbip-win2 0.9.8.1 — sürücü (BSD-2-Clause)\n• VIIPER 0.10.1 — kol sunucusu (GPL-3.0)\n\nWindows yönetici onayı ister. Kurulurken USB aygıtları (klavye, fare, disk) kısa süre kopabilir; açık dosyalarınızı kaydedin. Sonunda bilgisayarı yeniden başlatmanız gerekir.\n\nSürücü Windows çekirdeğinde çalışır; hatalı bir sürüm mavi ekrana yol açabilir. Önce bir geri yükleme noktası oluşturmanız önerilir.';
+      'İki program resmî sayfalarından indirilip kurulur:\n\n• usbip-win2 0.9.8.1, BSD-2-Clause\n• VIIPER 0.10.1, GPL-3.0\n\nAçık dosyalarınızı önce kaydedin. Klavye, fare ve disk kısa süre kopabilir, sonunda bilgisayarı yeniden başlatmanız gerekir.\n\nSürücü nadiren mavi ekrana yol açabilir. Önce bir geri yükleme noktası oluşturun.';
 
   @override
   String get padSetupCancelled =>
-      'Yönetici onayı verilmedi; hiçbir şey kurulmadı.';
+      'Yönetici onayı verilmedi, hiçbir şey kurulmadı.';
 
   @override
   String get padSetupOffline =>
-      'İndirilemedi. İnternet bağlantısını denetleyip yeniden deneyin.';
+      'İndirilemedi. İnternet bağlantınıza bakıp yeniden deneyin.';
 
   @override
   String get padSetupUntrusted =>
-      'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.';
+      'İndirilen dosya güvenlik kontrolünden geçmedi, kurulmadı.';
 
   @override
   String get padSetupInstallerFailed =>
-      'Sürücünün kurulum programı hata verdi. Bilgisayarı yeniden başlatıp yeniden deneyin.';
+      'Sürücü kurulamadı. Bilgisayarı yeniden başlatıp yeniden deneyin.';
 
   @override
   String get padSetupBusy =>
@@ -2648,20 +2617,20 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get sendTextNoPc =>
-      'Eşleşmiş bilgisayar yok. Önce Uzaktan Kontrol uygulamasında bilgisayarınızı eşleştirin.';
+      'Eşleşmiş bilgisayar yok. Önce bilgisayarınızı eşleştirin.';
 
   @override
   String get sendTextEmpty => 'Gönderilecek metin yok.';
 
   @override
-  String get sendTextTooLarge => 'Metin çok uzun (en çok 128 KB).';
+  String get sendTextTooLarge => 'Metin çok uzun.';
 
   @override
   String get sendTextOther => 'Başka bilgisayar';
 
   @override
   String get sendTextOldAgent =>
-      'Bilgisayardaki uygulama eski sürüm. Güncelleyip yeniden deneyin.';
+      'Bilgisayardaki uygulama eski. Güncelleyip yeniden deneyin.';
 
   @override
   String get clipboardRemoteOff => 'Karşı cihazda Pano paylaşımı kapalı';
@@ -2671,7 +2640,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowClipboardHint =>
-      'Eşleşmiş cihazlar bu PC\'de kopyalanan metni alabilir ve panosuna metin yazabilir';
+      'Eşleşmiş cihazlar bu PC\'de kopyaladığınız metni alabilir, buraya metin gönderebilir';
 
   @override
   String get allowClipboardPhoneHint =>
@@ -2687,8 +2656,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get mirrorSwitch => 'Bildirimleri bu PC\'de göster';
 
   @override
-  String get mirrorSwitchHint =>
-      'Yeni bildirimler Windows uyarısı olarak çıkar. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür';
+  String get mirrorSwitchHint => 'Telefonun bildirimleri burada da çıkar';
 
   @override
   String get mirrorOffHint => 'Kapalıyken telefondan hiçbir bildirim alınmaz.';
@@ -2698,11 +2666,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get notificationsNoPermission =>
-      'Telefonda bildirim paylaşımı kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim → Bildirim paylaşımı\'nı açın ve istenen Android iznini verin.';
+      'Telefonda bildirim paylaşımı kapalı. Telefonda Ayarlar → Bu telefona erişim bölümünden açın.';
 
   @override
   String get notificationsUnsupported =>
-      'Telefondaki uygulama bildirim paylaşımını desteklemiyor. Uygulamayı güncelleyin.';
+      'Telefondaki uygulama bunu desteklemiyor. Uygulamayı güncelleyin.';
 
   @override
   String dismissNotification(String title) {
@@ -2743,14 +2711,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowNotificationsHint =>
-      'Bunu isteyen eşleşmiş bilgisayarlar bu telefonun bildirimlerini görür ve kapatabilir. Mesaj ve banka bildirimlerinin içeriği de görünür';
+      'Eşleşmiş bilgisayarlar bu telefonun bildirimlerini görür ve kapatabilir. Mesaj ve banka bildirimleri de görünür.';
 
   @override
   String get notificationAccessNeeded => 'Android bildirim erişimi gerekli';
 
   @override
   String get notificationAccessNeededHint =>
-      'Açılan ekranda Uzaktan Kontrol\'e izin verin. Android \"Kısıtlanmış ayar\" derse uygulama bilgisi ekranındaki üç nokta menüsünden kısıtlı ayarlara izin verin';
+      'Açılan ekranda Uzaktan Kontrol\'e izin verin. \"Kısıtlanmış ayar\" yazarsa uygulama bilgisinde üç noktadan kısıtlı ayarlara izin verin.';
 
   @override
   String get notificationAppsTitle => 'Bildirimi gönderilen uygulamalar';
@@ -2775,23 +2743,23 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padDriverErrorHint =>
-      'PC\'yi yeniden başlatıp yeniden deneyin. VIIPER kullanıyorsanız usbip-win2\'nin de kurulu olduğundan emin olun. Sürerse sürücüyü kaldırıp yeniden kurun.';
+      'PC\'yi yeniden başlatıp yeniden deneyin. Düzelmezse sürücüyü kaldırıp yeniden kurun.';
 
   @override
   String get padDriverExposed =>
-      'Kol sunucusu (VIIPER) ağdaki diğer cihazlara açık. PC\'de VIIPER\'ı kapatın; Remote Control onu yalnız bu PC\'ye açık olarak kendisi başlatır.';
+      'VIIPER ağdaki başka cihazlara açık çalışıyor. PC\'de VIIPER\'ı kapatın, gerekince kendiliğinden açılır.';
 
   @override
   String get padDriverNoSession =>
-      'PC\'de açık bir kullanıcı oturumu yok. PC\'de oturum açıp yeniden deneyin.';
+      'PC\'de oturum açık değil. Oturum açıp yeniden deneyin.';
 
   @override
   String get padUnsupported =>
-      'Bu PC\'deki sürüm oyun kolunu desteklemiyor. PC\'deki uygulamayı güncelleyin.';
+      'Bu PC\'deki sürüm oyun kolunu desteklemiyor. PC\'yi güncelleyin.';
 
   @override
   String padLimit(int max) {
-    return 'PC\'ye en çok $max kol bağlanabilir ve hepsi kullanılıyor. Başka bir telefonda kolu kapatın.';
+    return 'PC\'ye en çok $max kol bağlanır. Başka bir telefondaki kolu kapatın.';
   }
 
   @override
@@ -2805,7 +2773,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padMineEmpty =>
-      'Bir hazır düzeni kopyalayıp düğmelerin yerini, boyutunu ve hassasiyetini oyununuza göre değiştirebilirsiniz.';
+      'Hazır bir düzeni kopyalayıp düğmeleri istediğiniz gibi yerleştirin.';
 
   @override
   String get padCopy => 'Seçili düzeni kopyala';
@@ -2845,8 +2813,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get padRace => 'Yarış';
 
   @override
-  String get padRaceHint =>
-      'Telefonu direksiyon gibi eğin; gaz ve fren kademeli';
+  String get padRaceHint => 'Telefonu direksiyon gibi eğin';
 
   @override
   String get padShooter => 'Nişancı';
@@ -2859,7 +2826,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padFlightHint =>
-      'Eğerek yönlendirin; gaz kolu bırakınca yerinde kalır';
+      'Eğerek yönlendirin, gaz kolu bıraktığınız yerde kalır';
 
   @override
   String get padFight => 'Dövüş / klasik';
@@ -2871,11 +2838,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get padVibration => 'Titreşim';
 
   @override
-  String get padVibrationHint => 'Oyunun titreşimi telefonda hissedilir';
-
-  @override
   String get padOnlineWarning =>
-      'Çevrim içi oyunlar: bazı oyunların hile koruması sanal kolları reddeder ya da hesaba yaptırım uygulayabilir. Emin değilseniz çevrim içi oyunlarda kullanmayın.';
+      'Bazı çevrim içi oyunlar sanal kolu hile sayıp hesabınızı kapatabilir. Emin değilseniz çevrim içi oyunlarda kullanmayın.';
 
   @override
   String get padConnecting => 'Bağlanıyor…';
@@ -2923,7 +2887,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padNoMotion =>
-      'Bu telefonda gereken hareket algılayıcısı yok; dokunmatik çubuğu kullanın.';
+      'Bu telefonda hareket algılayıcısı yok. Dokunmatik çubuğu kullanın.';
 
   @override
   String get padStickLeft => 'Sol çubuk';
@@ -2947,17 +2911,17 @@ class RcLocalizationsTr extends RcLocalizations {
   String get padGuide => 'Ana düğme';
 
   @override
-  String get padButtonL3 => 'L3 (sol çubuğa basma)';
+  String get padButtonL3 => 'L3, sol çubuğa basma';
 
   @override
-  String get padButtonR3 => 'R3 (sağ çubuğa basma)';
+  String get padButtonR3 => 'R3, sağ çubuğa basma';
 
   @override
   String get padEditorPart => 'Düzenlenen parça';
 
   @override
   String padHiddenPart(String name) {
-    return '$name (gizli)';
+    return '$name, gizli';
   }
 
   @override
@@ -3030,7 +2994,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get padGyroAlwaysHint =>
-      'Kapalıyken yalnız LT basılıyken nişan alınır';
+      'Kapalıyken nişan yalnız LT\'ye basınca çalışır';
 
   @override
   String get padInvertY => 'Dikey ekseni ters çevir';
@@ -3046,7 +3010,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btAddEntryHint =>
-      'Ağ ya da bilgisayarda uygulama gerekmez; fare, klavye ve oyun kolu çalışır';
+      'Fare, klavye ve oyun kolu çalışır, bilgisayara kurulum gerekmez';
 
   @override
   String get btOnlySection => 'Yalnız Bluetooth\'la eşli bilgisayarlar';
@@ -3072,14 +3036,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get inputBlocked =>
-      'Windows girişi kabul etmedi. Kilit ekranında ve yönetici onayı sorusunda bu yol çalışmaz.';
+      'Windows bunu kabul etmedi. Kilit ekranında ve yönetici sorusunda çalışmaz.';
 
   @override
   String get inputNotWorking => 'Çalışmıyor mu?';
 
   @override
   String get inputNetHint =>
-      'Kilit ekranında ve yönetici olarak açılan pencerelerde Windows bu yolu kabul etmez. Telefon Bluetooth\'tan bağlanınca oralarda da çalışır.';
+      'Kilit ekranında ve yönetici pencerelerinde çalışmaz. Oralar için telefonu Bluetooth\'tan bağlayın.';
 
   @override
   String get btStarting => 'Bluetooth hazırlanıyor…';
@@ -3089,14 +3053,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btUnsupportedHint =>
-      'Telefonun üreticisi bu özelliği kapatmış; uygulama açamaz. Bilgisayarı Wi-Fi üzerinden yönetebilirsiniz: Cihazlar sayfasından bilgisayarı açın.';
+      'Bu özelliği telefonun üreticisi kapatmış. Bilgisayarı Wi-Fi üzerinden yönetebilirsiniz.';
 
   @override
   String get btPermission => 'Bluetooth izni gerekli';
 
   @override
   String get btPermissionHint =>
-      'Telefonun bilgisayara klavye olarak bağlanabilmesi için “Yakındaki cihazlar” iznini verin. Konum istenmez.';
+      'Bilgisayara bağlanmak için “Yakındaki cihazlar” iznini verin. Konumunuz istenmez.';
 
   @override
   String get btPermissionButton => 'İzin ver';
@@ -3115,7 +3079,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btFailedHint =>
-      'Telefonu klavye olarak kullanan başka bir uygulama açıksa kapatın, sonra yeniden deneyin.';
+      'Telefonu klavye olarak kullanan başka bir uygulama varsa kapatıp yeniden deneyin.';
 
   @override
   String btConnecting(String name) {
@@ -3140,14 +3104,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btConnectFailedHint =>
-      'Bilgisayar açık, yakında ve Bluetooth\'u açık olmalı. Yine olmazsa aşağıdaki adımlarla yeniden ekleyin.';
+      'Bilgisayar açık ve yakında, Bluetooth\'u açık olmalı. Olmazsa aşağıdaki adımlarla yeniden ekleyin.';
 
   @override
   String get btRefused => 'Bilgisayar telefonu klavye olarak tanımıyor';
 
   @override
   String get btRefusedHint =>
-      'Bilgisayara ulaşıldı ama bağlantıyı kabul etmedi. Eşleme büyük olasılıkla bu sayfa kapalıyken yapılmış. Aşağıdaki adımlarla eşlemeyi iki tarafta da silip bu sayfa açıkken yeniden ekleyin.';
+      'Bilgisayar bağlantıyı kabul etmedi. Eşlemeyi iki tarafta da silip aşağıdaki adımlarla yeniden ekleyin.';
 
   @override
   String get btLost => 'Bağlantı koptu';
@@ -3190,19 +3154,18 @@ class RcLocalizationsTr extends RcLocalizations {
   String get btAdd => 'Bilgisayar ekle';
 
   @override
-  String get btAddOld =>
-      'Eşleme bitene kadar bu sayfa açık kalmalı. Telefonun Bluetooth ayarından ya da sayfa kapalıyken eşlenen bilgisayar, telefonu klavye olarak tanımaz.';
+  String get btAddOld => 'Eşleme bitene kadar bu sayfayı kapatmayın.';
 
   @override
   String get btAdd1 =>
-      '1. Bilgisayar telefonla daha önce eşlendiyse o eşlemeyi iki tarafta da silin: Windows\'ta telefonu kaldırın, telefonda Bluetooth ayarlarından bilgisayarın eşlemesini kaldırın. Sonra bu sayfaya dönün.';
+      '1. Bilgisayar daha önce eşlendiyse eşlemeyi iki tarafta da silin.';
 
   @override
   String get btAdd2 => '2. Telefonu görünür yapın ve bu sayfada kalın.';
 
   @override
   String get btAdd3 =>
-      '3. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.';
+      '3. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth\'u açıp bu telefonu seçin.';
 
   @override
   String get btAdd4 => '4. İki ekrandaki kod aynıysa iki tarafta da onaylayın.';
@@ -3215,7 +3178,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btSafety =>
-      'Bu yol bilgisayardaki uygulamadan geçmez: uygulamanın izinleri ve cihaz listesi burada geçerli değildir. Erişimi kaldırmak için telefonu Windows\'un Bluetooth cihazlarından silin.';
+      'Uygulamadaki izinler burada geçmez. Erişimi kaldırmak için telefonu Windows\'un Bluetooth cihazlarından silin.';
 
   @override
   String get btMouse => 'Fare';
@@ -3262,7 +3225,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btLayoutHint =>
-      'Windows\'taki düzenle aynı olmalı; yoksa yanlış harf çıkar.';
+      'Windows\'taki düzenle aynı olsun, yoksa yanlış harf çıkar.';
 
   @override
   String get btLayoutTr => 'Türkçe Q';
@@ -3272,14 +3235,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get btPadHint =>
-      'Bazı oyunlar bu kolu görmez; Steam\'de Steam Input\'u açın. Oyun için önerilen yol, bilgisayarın sayfasındaki Wi-Fi koludur. Bluetooth kolunda titreşim yoktur.';
+      'Oyun bu kolu görmezse Steam\'de Steam Input\'u açın. Titreşim için Wi-Fi kolunu kullanın.';
 
   @override
   String get btPadStopped => 'Bluetooth bağlantısı koptu.';
 
   @override
   String get viewerBlocked =>
-      'Program ve betik dosyaları buradan açılmaz; yalnız indirilebilir.';
+      'Program dosyaları burada açılmaz. İndirebilirsiniz.';
 
   @override
   String get viewerLoading => 'Dosya açılıyor…';
@@ -3339,11 +3302,11 @@ class RcLocalizationsTr extends RcLocalizations {
   String get shortcutKey => 'Tuş';
 
   @override
-  String get shortcutName => 'Ad (isteğe bağlı)';
+  String get shortcutName => 'Ad';
 
   @override
   String get shortcutKeysNote =>
-      'Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.';
+      'Tuşlar bilgisayarda öndeki pencereye gider. Yönetici pencerelerinde çalışmaz.';
 
   @override
   String get shortcutPageAdd => 'Sayfa ekle';
@@ -3373,8 +3336,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get pcAudioTitle => 'Bilgisayarın sesi';
 
   @override
-  String get pcAudioHint =>
-      'Bilgisayarda çalan sesi bu telefondan dinleyin; önce bilgisayarda izin sorulur';
+  String get pcAudioHint => 'Bilgisayarda çalan sesi bu telefondan dinleyin';
 
   @override
   String get pcAudioConnecting =>
@@ -3403,7 +3365,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowAudioHint =>
-      'Kapalıyken eşleşmiş bir cihaz bu PC\'nin sesini dinlemek isterse burada izin sorulur';
+      'Kapalıyken biri bu PC\'nin sesini dinlemek isterse size sorulur';
 
   @override
   String get pcAudioDelay => 'Gecikme';
@@ -3426,7 +3388,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get pcAudioLowHint =>
-      'Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB';
+      'Ses kalitesi düşer, saatte 700 yerine 170 MB harcar';
 
   @override
   String get sectionPresentation => 'Sunum';
@@ -3505,14 +3467,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get backupPermission =>
-      'Fotoğraflarınızı bilgisayara yedeklemek için fotoğraflara erişim izni gerekir. Telefondaki fotoğraflar değiştirilmez ve silinmez.';
+      'Yedeklemek için fotoğraflara izin verin. Telefondaki fotoğraflar değişmez ve silinmez.';
 
   @override
   String get backupAllow => 'İzin ver';
 
   @override
   String get backupNoAccess =>
-      'Fotoğraflara izin verilmedi. Telefonun Ayarlar bölümünden uygulamaya Fotoğraflar iznini verebilirsiniz';
+      'Fotoğraflara izin verilmedi. Telefonun ayarlarından izin verebilirsiniz.';
 
   @override
   String get backupReadFailed => 'Fotoğraflar okunamadı';
@@ -3563,21 +3525,21 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String backupCancelled(int n) {
-    return 'Durduruldu; $n dosya yedeklendi';
+    return 'Durduruldu, $n dosya yedeklendi';
   }
 
   @override
   String backupNoConnection(int n) {
-    return 'Bilgisayara ulaşılamadı; $n dosya yedeklendi, kalanlar sonra sürer';
+    return 'Bilgisayara ulaşılamadı. $n dosya yedeklendi, kalanı sonra yedeklenir.';
   }
 
   @override
   String get backupUnpaired =>
-      'Bilgisayar eşleştirmeyi kaldırmış; yeniden eşleştirin';
+      'Bilgisayar eşleştirmeyi kaldırmış. Yeniden eşleştirin.';
 
   @override
   String get backupBadFolder =>
-      'Bilgisayardaki klasöre yazılamıyor; başka klasör seçin';
+      'Bu klasöre yazılamıyor. Başka bir klasör seçin.';
 
   @override
   String photoBackedUp(String name) {
@@ -3589,14 +3551,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get autoBackupSubtitle =>
-      'Bundan sonra çekilen fotoğraflar, telefon şu an bağlı olduğunuz Wi-Fi’dayken bilgisayara kopyalanır';
+      'Bu Wi-Fi\'dayken yeni fotoğraflar bilgisayara kopyalanır';
 
   @override
   String get autoBackupAllFolders => 'Diğer klasörler de';
 
   @override
   String get autoBackupAllFoldersSubtitle =>
-      'Ekran görüntüleri, indirilen ve uygulamalardan gelen fotoğraflar';
+      'Ekran görüntüleri ve indirilen fotoğraflar da yedeklenir';
 
   @override
   String get autoBackupAccess =>
@@ -3606,8 +3568,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get autoBackupWifi => 'Önce evinizdeki Wi-Fi’a bağlanın';
 
   @override
-  String get autoBackupAway =>
-      'Bilgisayar telefonla aynı ağda değil; evdeyken açın';
+  String get autoBackupAway => 'Bilgisayar bu ağda değil. Evdeyken açın.';
 
   @override
   String autoBackupLast(String when, int n) {
@@ -3616,7 +3577,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String autoBackupUnfinished(String when) {
-    return '$when tarihindeki yedek bitmedi; kalanlar sonra sürer';
+    return '$when tarihindeki yedek bitmedi, kalanı sonra sürer';
   }
 
   @override
@@ -3640,7 +3601,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get backupNoSpace =>
-      'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın';
+      'Bilgisayarda yer kalmadı. Yer açın ya da başka bir klasör seçin.';
 
   @override
   String get pcAlertsTitle => 'Telefona gelen uyarılar';
@@ -3663,14 +3624,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get pcAlertsNoPermission =>
-      'Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin';
+      'Uyarıları görmek için telefonun ayarlarından bildirimlere izin verin';
 
   @override
   String get pcAlertJob => 'İzlenen işlem bitince';
 
   @override
   String get pcAlertJobSubtitle =>
-      'Uygulamalar → İşlemler’de zile dokunduğunuz işlemler';
+      'İşlemler\'de ziline dokunduğunuz işlem bitince';
 
   @override
   String get processWatch => 'Bitince haber ver';
@@ -3688,7 +3649,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowReplyHint =>
-      'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir ve bildirimin düğmelerine basabilir';
+      'Bilgisayardan sizin adınıza mesaj yanıtlanabilir';
 
   @override
   String replyHint(String name) {
@@ -3710,7 +3671,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get notificationChanged =>
-      'Bildirim değişmiş ya da kapanmış; gönderilmedi';
+      'Gönderilmedi, bildirim değişmiş ya da kapanmış';
 
   @override
   String get notificationLocked => 'Bu düğme için telefonun kilidini açın';
@@ -3745,7 +3706,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get sendFilesCancelled => 'Gönderme durduruldu';
 
   @override
-  String get sendFilesNoConnection => 'Bağlantı koptu; dosya gönderilemedi';
+  String get sendFilesNoConnection => 'Bağlantı koptu, dosya gönderilemedi';
 
   @override
   String get sendFilesNoFolder =>
@@ -3772,7 +3733,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String clipboardLastImageTooLarge(String time) {
-    return 'Son: $time · Görsel çok büyük, aktarılmadı (en çok 16 MB)';
+    return 'Son: $time · Görsel çok büyük olduğu için gönderilmedi';
   }
 
   @override
@@ -3786,7 +3747,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get findPhoneRinging =>
-      'Telefon çalıyor; kilidi açılınca ya da iki dakika sonra susar';
+      'Telefon çalıyor. Kilidi açılınca ya da iki dakika sonra susar.';
 
   @override
   String get findPhoneStart => 'Çaldır';
@@ -3796,11 +3757,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get findPhoneOff =>
-      'Telefonda kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim bölümünden açın.';
+      'Telefonda bu özellik kapalı. Telefonda Ayarlar → Bu telefona erişim bölümünden açın.';
 
   @override
   String get findPhoneAllowHint =>
-      'Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir';
+      'Eşleşmiş bilgisayarlar telefonu sessizdeyken de çaldırabilir';
 
   @override
   String get automations => 'Otomasyonlar';
@@ -3830,7 +3791,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get automationNotSeen =>
-      'Cihaz bu ağda henüz görülmedi; bir kez bağlanınca kural çalışmaya başlar';
+      'Cihaz bu ağda henüz görülmedi. Bir kez bağlanınca kural çalışır.';
 
   @override
   String get automationLock => 'Bilgisayarı kilitle';
@@ -3875,7 +3836,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get automationNetworkNote =>
-      'Cihazın ağda olduğu yerel ağdan anlaşılır; telefonda uygulamanın açık olması gerekmez. Telefonun Wi-Fi’si kapanırsa da ağdan çıkmış sayılır.';
+      'Telefonun Wi-Fi\'si kapanırsa da ağdan çıkmış sayılır.';
 
   @override
   String automationTime(String days, String time) {
@@ -3912,17 +3873,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get automationTimeNote =>
-      'Bilgisayar o saatte uykudaysa kural çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.';
+      'Bilgisayar uykudaysa kural çalışmaz. Kapatmadan iki dakika önce haber verilir, iptal edebilirsiniz.';
 
   @override
   String get automationBatteryNote =>
-      'Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.';
+      'Bilgisayar prizdeyken çalışmaz. Kapatmadan iki dakika önce haber verilir, iptal edebilirsiniz.';
 
   @override
   String get automationHistory => 'Kural geçmişi';
-
-  @override
-  String get automationHistoryHint => 'Son çalışan kurallar';
 
   @override
   String get automationHistoryEmpty => 'Henüz çalışan kural yok.';
@@ -3961,15 +3919,15 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowBluetoothHint =>
-      'Ağ yokken eşleşmiş telefonlar Bluetooth\'tan bağlanabilir. Ekran, dosyalar ve ses yine Wi-Fi ister.';
+      'Wi-Fi yokken telefon Bluetooth\'tan bağlanır. Ekran, dosyalar ve ses Wi-Fi ister.';
 
   @override
   String get btPairHint =>
-      'Bluetooth\'tan eşleşilecek. Bilgisayarda Uzaktan Kontrol\'ü açıp Cihaz ekle\'deki kodu yazın. Wi-Fi\'de yeniden eşleşmek gerekmez.';
+      'Bluetooth\'tan eşleşeceksiniz. Bilgisayarda Cihaz ekle\'yi açıp çıkan kodu yazın.';
 
   @override
   String get btTunnelFailed =>
-      'Bluetooth\'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol 1.15.1 ya da yenisi kurulu olmalı ve Bluetooth açık olmalı.';
+      'Bluetooth\'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol\'ün güncel, Bluetooth\'un açık olduğuna bakın.';
 
   @override
   String get btPadOnly =>
@@ -3977,7 +3935,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errNeedsNetwork =>
-      'Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi\'ye bağlanıp yeniden deneyin.';
+      'Bu, Bluetooth bağlantısında çalışmaz. Wi-Fi\'ye bağlanıp yeniden deneyin.';
 
   @override
   String get linkTitle => 'Bağlantı yolu';
@@ -4005,16 +3963,14 @@ class RcLocalizationsTr extends RcLocalizations {
   String get linkInUse => 'Kullanılıyor';
 
   @override
-  String get linkSessionOnly =>
-      'Seçim, cihazın bağlantısı kapanınca Otomatik\'e döner.';
+  String get linkSessionOnly => 'Bağlantı kapanınca seçim Otomatik\'e döner.';
 
   @override
   String get linkFellBack =>
-      'Seçtiğiniz yola ulaşılamadı. Bağlantı yeniden Otomatik.';
+      'Seçtiğiniz bağlantı kurulamadı, Otomatik\'e dönüldü.';
 
   @override
-  String get linkChooseFailed =>
-      'Bu yoldan bağlanılamadı. Önceki bağlantı sürüyor.';
+  String get linkChooseFailed => 'Bu bağlantı kurulamadı, önceki sürüyor.';
 
   @override
   String get linkStopsStream => 'Bluetooth\'a geçince ekran yayını durur.';
@@ -4024,7 +3980,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenNoVideo =>
-      'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.';
+      'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranını açıp yeniden deneyin.';
 
   @override
   String get homeControlsTitle => 'Ana ekran kısayolları';
@@ -4034,7 +3990,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get homeControlsSubtitle =>
-      'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Kardeşime verdim\". Telefonun ana ekranından ve hızlı ayarlarından eklenir';
+      'Ana ekrana ve hızlı ayarlara eklediğiniz düğmeler bu bilgisayarda çalışır';
 
   @override
   String get mediaPlay => 'Oynat';
@@ -4083,18 +4039,18 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callShowHint =>
-      'Telefon çalınca arayan görünür, zil buradan susturulur. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür';
+      'Telefon çalınca arayan burada görünür, zili buradan susturabilirsiniz';
 
   @override
   String get callShowNeedsPhone =>
-      'Önce telefonda Ayarlar → Bu telefona erişim → Gelen aramaları paylaş açılmalı';
+      'Önce telefonda Ayarlar → Bu telefona erişim → Gelen aramaları paylaş\'ı açın';
 
   @override
   String get callShare => 'Gelen aramaları paylaş';
 
   @override
   String get callShareHint =>
-      'Arayanın adı eşleşmiş bilgisayarlarda görünür ve zil oradan susturulabilir. Bildirim paylaşımından bağımsızdır';
+      'Eşleşmiş bilgisayarlar arayanın adını görür ve zili susturabilir';
 
   @override
   String get sectionCamera => 'Kamera';
@@ -4107,11 +4063,10 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get cameraHowSteps =>
-      '1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.';
+      '1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.';
 
   @override
-  String get cameraPrivacy =>
-      'Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.';
+  String get cameraPrivacy => 'Kamerayı yalnız telefondan başlatabilirsiniz.';
 
   @override
   String get cameraReadyTitle => 'Telefonun kamerası hazır';
@@ -4153,10 +4108,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get cameraRotation => 'Görüntüyü döndür';
 
   @override
-  String get cameraRotationHint =>
-      'Görüntü yan ya da ters duruyorsa 90 derece çevirir';
-
-  @override
   String get cameraRotate => 'Döndür';
 
   @override
@@ -4180,22 +4131,21 @@ class RcLocalizationsTr extends RcLocalizations {
   String get cameraEndConnection => 'Bağlantı koptuğu için kamera kapandı.';
 
   @override
-  String get cameraEndError =>
-      'Kamera bir sorun yüzünden kapandı. Yeniden başlatmayı deneyin.';
+  String get cameraEndError => 'Kamera kapandı. Yeniden başlatın.';
 
   @override
   String get cameraPhoneTitle => 'Telefonu kamera yap';
 
   @override
   String get cameraPhoneHint =>
-      'Görüntü seçtiğiniz bilgisayarda açılır; ses gönderilmez';
+      'Görüntü seçtiğiniz bilgisayarda açılır, ses gitmez';
 
   @override
   String get cameraTarget => 'Görecek bilgisayar';
 
   @override
   String get cameraNoPc =>
-      'Eşleşmiş bilgisayar yok. Önce Ayarlar → Bu cihaz sayfasından bir bilgisayar eşleştirin.';
+      'Eşleşmiş bilgisayar yok. Önce bir bilgisayar eşleştirin.';
 
   @override
   String get cameraAgentOff =>
@@ -4222,7 +4172,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get cameraNeedsPermission =>
-      'Kamera izni olmadan başlatılamaz. İzni uygulama ayarlarından verebilirsiniz.';
+      'Kamera izni verilmedi. Telefonun ayarlarından izin verebilirsiniz.';
 
   @override
   String get cameraOpenSettings => 'Ayarları aç';
@@ -4233,30 +4183,29 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get cameraPowerHint =>
-      'Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.';
+      'Telefon ısınır ve pili hızlı biter, şarja takın.';
 
   @override
   String get cameraEverywhere => 'Bütün uygulamalarda kullan';
 
   @override
   String get cameraEverywhereHint =>
-      'Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür';
+      'Zoom ve Teams\'te Remote Control Kamera adıyla çıkar';
 
   @override
   String get cameraEverywhereOn =>
       'Görüşme uygulamasında Remote Control Kamera\'yı seçin';
 
   @override
-  String get cameraEverywhereWindows11 =>
-      'Windows 11 gerekir. Görüntü bu uygulamada açılır.';
+  String get cameraEverywhereWindows11 => 'Bunun için Windows 11 gerekir.';
 
   @override
   String get cameraEverywhereNotInstalled =>
-      'Bu özellik kurulum programıyla gelir. Remote Control\'ü kurulum paketinden yeniden kurun.';
+      'Bu özellik kurulu değil. Remote Control\'ü kurulum dosyasından yeniden kurun.';
 
   @override
   String get cameraEverywhereDenied =>
-      'Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera\'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.';
+      'Windows izin vermedi. Ayarlar → Gizlilik ve güvenlik → Kamera\'da masaüstü uygulamalarına izin verin.';
 
   @override
   String get cameraEverywhereFailed =>
@@ -4285,48 +4234,48 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationByAdmin =>
-      'Bu yüzden bu işi bir Windows yönetici hesabı onaylar. Parola saklanmaz.';
+      'Bir Windows yönetici hesabıyla onaylanır. Parola saklanmaz.';
 
   @override
   String get elevationByParent =>
-      'Bu yüzden bu iş ebeveyn parolasıyla onaylanır. Parola saklanmaz.';
+      'Ebeveyn parolasıyla onaylanır. Parola saklanmaz.';
 
   @override
   String get elevationAccountRequired =>
-      'Bir hesapta süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.';
+      'Bir hesapta süre sınırı var. Bir Windows yönetici hesabının adını ve parolasını girin.';
 
   @override
   String get elevationNotAdmin =>
-      'Bu hesapla açılamaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.';
+      'Bu hesapla açılmaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.';
 
   @override
   String get elevationAccountBody =>
-      'Bu bilgisayardaki bir hesapta süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.';
+      'Süre sınırı olduğu için bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.';
 
   @override
   String get elevationAccountLabel => 'Yönetici hesabının adı';
 
   @override
-  String get managedDevice => 'Yönettiğin cihaz';
+  String get managedDevice => 'Yönettiğiniz cihaz';
 
   @override
   String get managedPerson => 'Kişi';
 
   @override
-  String get managedHere => 'Şu an kullandığın cihaz';
+  String get managedHere => 'Şu an kullandığınız cihaz';
 
   @override
   String get managedNow => 'Değişiklikler hemen uygulanır';
 
   @override
-  String get managedChoose => 'Hangi cihazı yöneteceksin?';
+  String get managedChoose => 'Hangi cihazı yöneteceksiniz?';
 
   @override
   String get managedChooseHint =>
-      'Yaptığın değişiklikler yalnız seçtiğin cihaza gider.';
+      'Değişiklikler yalnız seçtiğiniz cihazda geçer.';
 
   @override
-  String get managedGuardYou => 'Kuralları sen yönetiyorsun';
+  String get managedGuardYou => 'Kuralları siz yönetiyorsunuz';
 
   @override
   String get managedGuardNo => 'Yetkin yok';
@@ -4335,8 +4284,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get managedThisPhone => 'Bu telefon';
 
   @override
-  String get managedPhoneNo =>
-      'Dijital denge bilgisayarlarda çalışır; telefonda süre sınırı yoktur';
+  String get managedPhoneNo => 'Dijital denge yalnız bilgisayarlarda çalışır';
 
   @override
   String get sectionBalance => 'Dijital denge';
@@ -4346,14 +4294,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get balanceAbsentHow =>
-      'Bilgisayarda Uzaktan Kontrol\'ü açın, Cihazlar → Dijital denge\'de Kur\'a basın. Buradan kurulamaz.';
+      'Bilgisayarda Uzaktan Kontrol\'ü açıp Dijital denge sayfasında Kur\'a basın.';
 
   @override
   String get balanceAbsentLimits =>
-      'Önceki sınırlar şu anda uygulanmıyor; kurunca kendiliğinden gelir.';
+      'Önceki sınırlar şu an çalışmıyor, kurunca geri gelir.';
 
   @override
-  String get balanceNotRunning => 'Çalışmıyor; sınırlar uygulanmıyor';
+  String get balanceNotRunning => 'Çalışmıyor, sınırlar uygulanmıyor';
 
   @override
   String get overviewBalance => 'Bilgisayarda geçen süre ve günlük sınır';
@@ -4444,7 +4392,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenAdminConnectOff =>
-      'Bilgisayarda izin kapalı: \"ekran izleniyor\" yazısı Yönetici Modu açıkken de görünür. İzin bilgisayarda verilir: Ayarlar → Bu PC\'ye erişim.';
+      'Bilgisayarda izin kapalı, \"ekran izleniyor\" yazısı görünmeye devam eder. İzni bilgisayarda Ayarlar → Bu PC\'ye erişim bölümünden verin.';
 
   @override
   String get screenStartWithIndicator => 'Göstergeyle başlat';
@@ -4454,7 +4402,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationParentBody =>
-      'Bu bilgisayardaki bir hesapta süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.';
+      'Süre sınırı olduğu için ebeveyn parolasını girin. Parola saklanmaz.';
 
   @override
   String get elevationParentLabel => 'Ebeveyn parolası';
@@ -4467,7 +4415,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationBlank =>
-      'Bu Windows hesabının parolası yok. Windows\'ta parola koyun ya da ebeveyn parolası kullanın.';
+      'Bu Windows hesabının parolası yok. Windows\'ta bir parola koyun ya da ebeveyn parolasını kullanın.';
 
   @override
   String get pcAlertParent => 'Ebeveyn parolası sıfırlanınca';
@@ -4496,7 +4444,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get balanceParentNoPhone =>
-      'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.';
+      'Önce bir telefon eşleştirin. Yoksa unuttuğunuz parolayı sıfırlayamazsınız.';
 
   @override
   String get balanceChildStarted => 'Bilgisayarı verdin';
@@ -4569,9 +4517,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get allBalanceTitle => 'Bütün bilgisayarlarda bugün';
 
   @override
-  String get allBalanceHint => 'Çocukların süresi tek yerde';
-
-  @override
   String get allBalanceLoading => 'Bağlanılıyor…';
 
   @override
@@ -4584,8 +4529,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get networkGuardLocal => 'Kuralları hangi cihazın göndereceğini seçin';
 
   @override
-  String get networkGuardInstall =>
-      'Kurulu değil; seçilen siteleri bu cihazda kapatır';
+  String get networkGuardInstall => 'Kurulu değil';
 
   @override
   String get networkGuardUpdate => 'Yeni sürüm var';
@@ -4598,27 +4542,26 @@ class RcLocalizationsTr extends RcLocalizations {
   String get pcAlertGuard => 'Güvenlik ağı durunca';
 
   @override
-  String get pcAlertGuardSubtitle =>
-      'Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir';
+  String get pcAlertGuardSubtitle => 'Bu telefon yöneticiyse haber verilir';
 
   @override
-  String get guardHubHint => 'Cihazlarda seçilen siteleri kapatın';
+  String get guardHubHint => 'Seçtiğiniz siteleri kapatır';
 
   @override
   String get guardHubIntro =>
-      'Seçtiğiniz siteleri bu cihazda ya da eşli cihazlarda kapatır. Eklenti yalnız denetlenecek cihaza kurulur; her cihaz kendi internetini denetler.';
+      'Seçtiğiniz siteleri bu cihazda ya da eşli cihazlarda kapatır. Eklentiyi siteleri kapatacağınız cihaza kurun.';
 
   @override
   String get guardHubDevices => 'Denetlenebilecek cihazlar';
 
   @override
-  String get guardHubNoReach => 'Ulaşılamadı; yeniden denemek için dokunun';
+  String get guardHubNoReach => 'Ulaşılamadı, yeniden denemek için dokunun';
 
   @override
   String get guardHubAbsent => 'Kurulu değil';
 
   @override
-  String get guardHubNoManager => 'Kurulu; yönetici seçilmemiş';
+  String get guardHubNoManager => 'Kurulu, yönetici seçilmemiş';
 
   @override
   String get guardHubOther => 'Kuralları başka bir cihaz yönetiyor';
@@ -4630,11 +4573,11 @@ class RcLocalizationsTr extends RcLocalizations {
   String get guardHubProblem => 'Kurallar uygulanamıyor';
 
   @override
-  String get guardHubStopped => 'Çalışmıyor; internet açık';
+  String get guardHubStopped => 'Çalışmıyor, bütün siteler açık';
 
   @override
   String guardHubHow(String device) {
-    return '$device cihazında Uzaktan Kontrol\'ü açın, Güvenlik ağı sayfasından kurun. Uzaktan kurulamaz.';
+    return '$device cihazında Uzaktan Kontrol\'ü açıp Güvenlik ağı sayfasından kurun.';
   }
 
   @override
@@ -4654,7 +4597,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get guardRemoveBody =>
-      'Bu cihazdaki kurallar ve yönetici silinir, bütün siteler açılır. Yönetici telefonuna haber gider.';
+      'Bu cihazdaki kurallar silinir ve bütün siteler açılır. Yönetici telefonuna haber gider.';
 
   @override
   String get guardRemoveYes => 'Kaldır';
@@ -4686,14 +4629,14 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callActionsAllowHint =>
-      'Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer';
+      'Eşleşmiş bilgisayarlar aramayı açabilir ya da reddedebilir. Konuşma telefonda sürer.';
 
   @override
   String get btBackground => 'Arka planda bağlı kal';
 
   @override
   String get btBackgroundHint =>
-      'Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz';
+      'Başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer';
 
   @override
   String get lookLanguage => 'Dil';
@@ -4736,7 +4679,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get updateAutoHint =>
-      'Uygulama açıkken günde bir kez GitHub\'daki sürüm sayfasına bakar. Hiçbir bilgin gönderilmez.';
+      'Günde bir kez yeni sürüme bakar. Hiçbir bilginiz gönderilmez.';
 
   @override
   String get updateCheckNow => 'Şimdi denetle';
@@ -4769,11 +4712,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get updateHintPc =>
-      'İndirilir, denetlenir ve kurulur. Windows yönetici onayı sorar; uygulama kapanır ve bitince yeniden açılır.';
+      'Kurulurken uygulama kapanır, bitince kendisi açılır.';
 
   @override
   String get updateHintPhone =>
-      'İndirilir ve denetlenir; sonra Android kurma onayını sorar.';
+      'İndirilince Android kurmak için onayınızı ister.';
 
   @override
   String updateDownloading(int percent) {
@@ -4785,25 +4728,25 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get updateStarted =>
-      'Kurulum başladı. Uygulama birazdan kapanıp yeniden açılacak.';
+      'Kurulum başladı. Uygulama kapanır, bitince kendisi açılır.';
 
   @override
   String get updateWaiting => 'Android\'in kurma onayı bekleniyor.';
 
   @override
   String get updatePermission =>
-      'Açılan ayarda bu uygulamaya yükleme izni ver, sonra yeniden dene.';
+      'Açılan ayarda bu uygulamaya yükleme izni verin, sonra yeniden deneyin.';
 
   @override
-  String get updateCancelled => 'Onay verilmedi; güncelleme kurulmadı.';
+  String get updateCancelled => 'Onay verilmedi, güncelleme kurulmadı.';
 
   @override
   String get updateOffline =>
-      'Sürüm sayfasına ulaşılamadı. İnternet bağlantını denetle.';
+      'Yeni sürüme bakılamadı. İnternet bağlantınıza bakın.';
 
   @override
   String get updateUntrusted =>
-      'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.';
+      'İndirilen dosya güvenlik kontrolünden geçmedi, kurulmadı.';
 
   @override
   String get updateBusy => 'Başka bir güncelleme sürüyor.';
@@ -4813,12 +4756,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String updateLastFailed(String version) {
-    return '$version sürümüne geçiş tamamlanamadı; önceki sürüm çalışıyor.';
+    return '$version sürümü kurulamadı, önceki sürüm çalışıyor.';
   }
 
   @override
   String get updateUnsupported =>
-      'Bu kopya sürüm anahtarıyla derlenmediği için kendini güncelleyemez. Yeni sürümü elle kur.';
+      'Bu kopya kendini güncelleyemez. Yeni sürümü elle kurun.';
 
   @override
   String get sectionFolderSync => 'Klasör eşitleme';
@@ -4828,7 +4771,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get syncIntro =>
-      'Telefondaki ve bilgisayardaki iki klasör aynı tutulur: birinde eklenen, değişen ya da silinen dosya ötekine de geçer. Silinen ve değişen dosyaların eski hâli, klasörün içindeki “Silinenler (Remote Control)” klasöründe 30 gün durur.';
+      'İki klasör hep aynı kalır. Birinde sildiğiniz dosya ötekinden de silinir, 30 gün Silinenler klasöründe durur.';
 
   @override
   String get syncAdd => 'Klasör ekle';
@@ -4842,11 +4785,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get syncUnsupported =>
-      'Bu klasör eşitlenemez; telefonun deposundan bir klasör seçin';
+      'Bu klasör eşitlenemez. Telefonun deposundan bir klasör seçin.';
 
   @override
   String get syncWhole =>
-      'Bütün depolama eşitlenemez; içinden bir klasör seçin';
+      'Bütün depolama eşitlenemez. İçinden bir klasör seçin.';
 
   @override
   String get syncOverlap => 'Bu klasör zaten eşitlenen bir klasörle iç içe';
@@ -4869,7 +4812,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get syncAutoHint =>
-      'Telefonda bir şey değişince birkaç dakika içinde; bilgisayardaki değişiklikler uygulama açıkken dakikada bir, kapalıyken yaklaşık 15 dakikada bir alınır';
+      'Değişiklikler birkaç dakika içinde geçer, uygulama kapalıyken 15 dakikayı bulabilir';
 
   @override
   String get syncNever => 'Henüz eşitlenmedi';
@@ -4894,17 +4837,17 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String syncConflicts(int n) {
-    return '$n dosya iki yanda da değişmişti; iki sürüm de duruyor, telefondakinin adında “telefondaki” yazar';
+    return '$n dosya iki yanda da değişmişti, iki hâli de duruyor';
   }
 
   @override
   String syncFailed(int n) {
-    return '$n dosya yapılamadı ya da o sırada kullanılıyordu; sonraki eşitlemede yeniden denenir';
+    return '$n dosya eşitlenemedi, sonra yeniden denenir';
   }
 
   @override
   String syncSkipped(int n) {
-    return '$n dosyanın adı Windows’ta kullanılamıyor (ör. : ya da ?); telefonda yeniden adlandırın';
+    return '$n dosyanın adında Windows\'un kabul etmediği karakter var. Telefonda adlarını değiştirin.';
   }
 
   @override
@@ -4929,27 +4872,27 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get syncErrorFolder =>
-      'Bilgisayardaki klasör bulunamadı; hiçbir şey değişmedi';
+      'Bilgisayardaki klasör bulunamadı, hiçbir şey değişmedi';
 
   @override
   String get syncErrorLocal =>
-      'Telefondaki klasör bulunamadı ya da okunamadı; hiçbir şey değişmedi';
+      'Telefondaki klasör bulunamadı, hiçbir şey değişmedi';
 
   @override
   String get syncErrorPhoneSpace => 'Telefonda yer kalmadı';
 
   @override
-  String get syncErrorTooMany => 'Klasörde çok fazla dosya var (en çok 50.000)';
+  String get syncErrorTooMany => 'Klasörde 50.000\'den fazla dosya var';
 
   @override
   String get syncErrorConnection =>
-      'Bilgisayara ulaşılamadı; kalanı sonra eşitlenir';
+      'Bilgisayara ulaşılamadı, kalanı sonra eşitlenir';
 
   @override
   String get syncErrorOther => 'Eşitleme tamamlanamadı';
 
   @override
-  String get syncCancelled => 'Durduruldu; kalanı sonra eşitlenir';
+  String get syncCancelled => 'Durduruldu, kalanı sonra eşitlenir';
 
   @override
   String get screenRecordStart => 'Ekranı kaydet';
@@ -4964,7 +4907,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenRecordStarted =>
-      'Kayıt başladı. Karşı cihazda kaydedildiği yazar. Kayıtta ses yoktur.';
+      'Kayıt başladı, ses kaydedilmez. Karşı cihazda kaydedildiği yazar.';
 
   @override
   String screenRecordSaved(String path) {
@@ -4984,7 +4927,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get screenRecordNoIndicator =>
-      'Karşı cihaz \"kaydediliyor\" yazısını gösteremediği için kayıt başlamadı. Telefonda Remote Control bildirimleri açık olmalı; bilgisayarda oturum açık olmalı.';
+      'Karşı cihaz \"kaydediliyor\" yazısını gösteremediği için kayıt başlamadı. Bilgisayarda oturumun, telefonda bildirimlerin açık olduğuna bakın.';
 
   @override
   String get screenRecordUnsupported => 'Bu cihazın ekranı kaydedilemiyor';
@@ -4996,8 +4939,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get guestAccess => 'Misafir erişimi';
 
   @override
-  String get guestAccessHint =>
-      'Birine süreli olarak yalnız ekranı izleme izni verin';
+  String get guestAccessHint => 'Birine bir süreliğine ekranınızı gösterin';
 
   @override
   String get guestCreate => 'Misafir kodu';
@@ -5007,11 +4949,11 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get guestPickBody =>
-      'Süre misafir bağlanınca başlar. Misafir yalnız ekranı izler; dokunamaz, dosyaları ve bildirimleri göremez, kaydedemez.';
+      'Misafir yalnız ekranınızı görür, hiçbir şeye dokunamaz.';
 
   @override
   String guestOffer(String time) {
-    return 'Bu kod misafir içindir: $time boyunca yalnız ekranı izler.';
+    return 'Misafir $time boyunca yalnız ekranınızı görür.';
   }
 
   @override
@@ -5024,15 +4966,15 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get guestHere =>
-      'Bu cihazda misafirsiniz: yalnız ekranını izleyebilirsiniz. Süre dolunca bağlantı kapanır.';
+      'Bu cihazda misafirsiniz, yalnız ekranını görürsünüz. Süre dolunca bağlantı kapanır.';
 
   @override
   String get guestEnded =>
-      'Misafir erişiminiz bitti. Yeniden izlemek için cihazın sahibinden yeni bir kod isteyin.';
+      'Misafir süreniz bitti. Yeniden görmek için cihazın sahibinden yeni bir kod isteyin.';
 
   @override
   String guestSasBody(String clientName) {
-    return '$clientName misafir olarak yalnız ekranı izlemek istiyor. Onun ekranındaki kod bununla aynıysa onaylayın; farklıysa reddedin.';
+    return '$clientName misafir olarak ekranınızı görmek istiyor. Kodlar aynıysa onaylayın, değilse reddedin.';
   }
 
   @override
@@ -5044,7 +4986,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get errAlreadyPaired =>
-      'Bu cihaz zaten eşleşmiş; misafir koduna gerek yok.';
+      'Bu cihaz zaten eşleşmiş, misafir koduna gerek yok.';
 
   @override
   String get screenStopGuest => 'Misafir süresi doldu';
@@ -5078,12 +5020,12 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String voiceConfirm(String action, String device) {
-    return '$action — $device. Kaydedilmemiş işler kaybolabilir.';
+    return '$device: $action. Kaydedilmemiş işler kaybolabilir.';
   }
 
   @override
   String get voiceExamples =>
-      'Örnek: \"Bilgisayarı kilitle\", \"Sesi yüzde 30 yap\", \"Sonraki şarkı\", \"Spotify\'ı aç\", \"Telefonumu bul\", \"Ekranı göster\"';
+      '\"Bilgisayarı kilitle\", \"Sesi yüzde 30 yap\", \"Spotify\'ı aç\" ya da \"Telefonumu bul\" deyin';
 
   @override
   String get voiceAgain => 'Yeniden söyle';
@@ -5141,7 +5083,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get voiceNeedsMic =>
-      'Sesli komut için mikrofon izni gerekir. İzni telefonun ayarlarından verebilirsiniz.';
+      'Sesli komut için mikrofon izni verin. Telefonun ayarlarından verebilirsiniz.';
 
   @override
   String get voiceUnavailable =>
@@ -5149,7 +5091,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get voiceNoLanguage =>
-      'Telefonun konuşma tanıması bu dili bilmiyor. Dil paketini telefonun ayarlarından indirin.';
+      'Telefonunuz bu dilde konuşmayı tanımıyor. Dil paketini telefonun ayarlarından indirin.';
 
   @override
   String get voiceNoMatch => 'Bir şey duyamadım.';

@@ -98,7 +98,7 @@ void main() {
     await open(t);
     speech.say("Salon PC'yi kapat");
     await settle(t);
-    expect(find.textContaining('Kapat — Salon PC'), findsOneWidget);
+    expect(find.textContaining('Salon PC: Kapat'), findsOneWidget);
     expect(session.calls.where((c) => c.startsWith('shutdown')), isEmpty);
     await t.tap(find.widgetWithText(FilledButton, 'Kapat'));
     await settle(t);
@@ -165,7 +165,7 @@ void main() {
     await settle(t);
     speech.fail(SpeechProblem.permission);
     await settle(t);
-    expect(find.textContaining('mikrofon izni gerekir'), findsOneWidget);
+    expect(find.textContaining('mikrofon izni verin'), findsOneWidget);
   });
 
   testWidgets('pencere kapanınca mikrofon kapanır', (t) async {

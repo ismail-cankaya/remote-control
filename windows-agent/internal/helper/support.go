@@ -70,13 +70,13 @@ func callQuestions(name string, media []string) []callQuestion {
 	}
 	var out []callQuestion
 	if q, ok := ask(lang.T("%s bu bilgisayarla sesli görüşme istiyor.", "%s wants an audio call with this computer."), map[string]string{
-		"pcMic":    lang.T("Bu bilgisayarın mikrofonu açılır; %s sizi duyar.", "This computer's microphone turns on; %s hears you."),
+		"pcMic":    lang.T("Bu bilgisayarın mikrofonu açılır, %s sizi duyar.", "This computer's microphone turns on and %s hears you."),
 		"adminMic": lang.T("%s adlı cihazdan gelen sesi duyarsınız.", "You hear the sound coming from %s."),
 	}, "pcMic", "adminMic"); ok {
 		out = append(out, q)
 	}
 	if q, ok := ask(lang.T("%s bu bilgisayarla görüntülü görüşme istiyor.", "%s wants a video call with this computer."), map[string]string{
-		"pcCam":    lang.T("Bu bilgisayarın kamerası açılır; %s sizi görür.", "This computer's camera turns on; %s sees you."),
+		"pcCam":    lang.T("Bu bilgisayarın kamerası açılır, %s sizi görür.", "This computer's camera turns on and %s sees you."),
 		"adminCam": lang.T("%s adlı cihazın kamerasını görürsünüz.", "You see the camera of %s."),
 	}, "pcCam", "adminCam"); ok {
 		out = append(out, q)

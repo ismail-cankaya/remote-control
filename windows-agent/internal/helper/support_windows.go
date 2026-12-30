@@ -96,7 +96,7 @@ func (s *WindowsSupport) NotifyCall(name string, started bool) error {
 	s.notes++
 	n := s.notes
 	s.mu.Unlock()
-	if err := s.Notifier.notify("", name, name+lang.T(" — görüşme", " — call"), text); err != nil {
+	if err := s.Notifier.notify("", name, name+lang.T(": görüşme", ": call"), text); err != nil {
 		return err
 	}
 	if !started {

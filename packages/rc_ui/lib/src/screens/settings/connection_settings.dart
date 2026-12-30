@@ -26,7 +26,6 @@ class ConnectionSettings extends ConsumerWidget {
           children: [
             SwitchRow(
               title: l10n.autoReconnectTitle,
-              subtitle: l10n.autoReconnectSubtitle,
               value: p.autoReconnect,
               onChanged: (v) =>
                   savePref(context, ref, (p) => p.copyWith(autoReconnect: v)),
@@ -56,7 +55,6 @@ class ConnectionSettings extends ConsumerWidget {
           children: [
             ValueRow(
               title: l10n.addressTitle,
-              subtitle: l10n.addressSubtitle,
               value: switch (addresses) {
                 AsyncValue(:final value?) when value.isNotEmpty => value.join(
                   '\n',

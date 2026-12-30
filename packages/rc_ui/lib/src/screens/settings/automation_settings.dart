@@ -188,7 +188,6 @@ class AutomationSettings extends ConsumerWidget {
         ),
         NavRow(
           title: l10n.automationHistory,
-          subtitle: l10n.automationHistoryHint,
           onTap: () => showRcDialog<void>(
             context: context,
             builder: (_) => _HistoryDialog(deviceId, clients: clients),

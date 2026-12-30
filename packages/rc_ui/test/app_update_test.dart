@@ -80,7 +80,7 @@ void main() {
     await t.pump();
     await t.pump();
     expect(
-      find.textContaining('güvenlik denetiminden geçmedi'),
+      find.textContaining('güvenlik kontrolünden geçmedi'),
       findsOneWidget,
     );
     expect(find.text('Yeniden dene'), findsOneWidget);
@@ -138,13 +138,13 @@ void main() {
       reason: UpdateResult.unsupported,
     );
     await open(t, const UpdateSettings());
-    expect(find.textContaining('sürüm anahtarıyla derlenmediği'), findsOne);
+    expect(find.textContaining('kendini güncelleyemez'), findsOne);
     expect(find.byType(Switch), findsNothing);
 
     u = _Updater()
       ..last = const UpdateInfo(current: '6.0.0', failedTarget: '6.1.0');
     await t.pumpWidget(const SizedBox());
     await open(t, const UpdateNotice());
-    expect(find.textContaining('geçiş tamamlanamadı'), findsOneWidget);
+    expect(find.textContaining('sürümü kurulamadı'), findsOneWidget);
   });
 }

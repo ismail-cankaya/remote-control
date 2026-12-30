@@ -30,6 +30,7 @@
 | 6.6.4 | Geçişler | `feature/6.6.4-page-transitions` | 132 | — | 👀 |
 | 6.6.5 | Yeni simge | `feature/6.6.5-app-icon` | 133 | — | 👀 |
 | 6.6.6 | Tam ekran video | `feature/6.6.6-fullscreen-video` | 134 | — | 👀 |
+| 6.6.7 | Sade yazılar | `feature/6.6.7-plain-texts` | 135 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -301,6 +302,15 @@ Dijital denge ekranları 1.2.0 ile. Motor değişmedi; bilgisayardaki 1.1.0 moto
 - [x] **3.** Bilgisayarda çift tık ve F açar, Esc çıkar. Fare oynayınca düğmeler gelir
 - [x] **4.** Geri tuşu önce tam ekrandan çıkar. Oynat, duraklat ve sarma aynı
 - [ ] Gerçek telefonda ve bilgisayarda: yan ve dik video, otomatik döndürme kapalıyken dönüş, iki ekranlı bilgisayarda tam ekran
+
+## 6.6.7 — Sade yazılar
+
+- [x] **1.** Uygulamada, Dijital dengede, kurulum programında, Android bildirimlerinde ve bilgisayardaki izin pencerelerinde yazılar kısaldı: en çok iki kısa cümle, noktalı virgül, uzun çizgi ve parantez içi bilgi yok
+- [x] **2.** Başlığı yeten 17 açıklama kaldırıldı ("Kullanım saatleri" satırınınki dahil)
+- [x] **3.** Silme, parola ve izin uyarıları kaldı. Kaybolacak bir şey varsa açıkça yazar
+- [x] **4.** "Sen" diye yazılmış yerler "siz" oldu, İngilizcesi de aynı anlamda sadeleşti. Çocuğun kendi sayfası "sen" diye kaldı
+- [ ] Dijital denge motorunun beş uyarısı motorun sonraki sürümüyle gelir
+- [ ] "Kardeşime verdim" gibi kişiye özel sözler 7.0.0'da değişir
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

@@ -227,7 +227,7 @@ void main() {
     shell.startResult = false;
     await click(t);
     expect(
-      find.text("Klavye yakalanamadı; sistem kısayolları bu PC'de kalır"),
+      find.text("Klavye yakalanamadı. Sistem kısayolları bu PC'de çalışır."),
       findsOneWidget,
     );
     peer.sent.clear();
@@ -372,8 +372,7 @@ void main() {
       await settle(t);
       expect(
         find.text(
-          "Karşı PC'de izin kapalı. O PC'de açın: Ayarlar → Bu PC'ye erişim "
-          '→ Uzaktan Ctrl+Alt+Del.',
+          "Karşı PC'de izin kapalı. O PC'de Ayarlar → Bu PC'ye erişim bölümünden açın.",
         ),
         findsOneWidget,
       );
@@ -385,7 +384,7 @@ void main() {
       await settle(t);
       expect(
         find.text(
-          "Karşı PC'deki sürüm bunu desteklemiyor; o PC'yi güncelleyin.",
+          "Karşı PC'deki sürüm bunu desteklemiyor. O PC'yi güncelleyin.",
         ),
         findsOneWidget,
       );

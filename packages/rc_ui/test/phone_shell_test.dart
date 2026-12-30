@@ -184,7 +184,10 @@ void main() {
     final c = await open(t, device: false);
     await t.tap(tab('Dosyalar'));
     await t.pumpAndSettle();
-    expect(find.text('Hangi cihazın dosyalarına bakacaksın?'), findsOneWidget);
+    expect(
+      find.text('Hangi cihazın dosyalarına bakacaksınız?'),
+      findsOneWidget,
+    );
     await t.tap(find.text('Salon PC'));
     await settle(t);
     expect(find.text('Yerel Disk (C:)'), findsOneWidget);
@@ -193,7 +196,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(tab('Denge'));
     await t.pumpAndSettle();
-    expect(find.text('Hangi cihazı yöneteceksin?'), findsOneWidget);
+    expect(find.text('Hangi cihazı yöneteceksiniz?'), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.byType(DevicesScreen), findsOneWidget);

@@ -118,10 +118,7 @@ void main() {
       await settle(t);
       expect(fake.calls, contains('start:60'));
       expect(c.read(pairingOfferProvider)?.guest, const Duration(hours: 1));
-      expect(
-        find.textContaining('Bu kod misafir içindir: 1 sa'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Misafir 1 sa'), findsOneWidget);
     });
 
     testWidgets('onay penceresi misafir olduğunu yazar', (t) async {
@@ -136,7 +133,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(
-        find.textContaining('Ali misafir olarak yalnız ekranı'),
+        find.textContaining('Ali misafir olarak ekranınızı'),
         findsOneWidget,
       );
     });

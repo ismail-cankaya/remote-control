@@ -336,9 +336,7 @@ class _PhoneCameraScreenState extends ConsumerState<PhoneCameraScreen> {
                   ),
                   ActionRow(
                     title: l10n.cameraRotation,
-                    subtitle: rotation == 0
-                        ? l10n.cameraRotationHint
-                        : '$rotation°',
+                    subtitle: rotation == 0 ? null : '$rotation°',
                     label: l10n.cameraRotate,
                     onPressed: () =>
                         unawaited(_change(s, rotation: (rotation + 90) % 360)),

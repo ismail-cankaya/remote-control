@@ -489,7 +489,7 @@ void main() {
     session.screenEventsCtl.add(const ScreenDesktopChanged(true));
     await settle(t);
     expect(find.byKey(const Key('fakeVideo')), findsNothing);
-    expect(find.textContaining('güvenli masaüstü'), findsOneWidget);
+    expect(find.textContaining('yönetici sorusu açık'), findsOneWidget);
   });
 
   testWidgets('bad password shows remaining attempts', (t) async {
@@ -522,7 +522,9 @@ void main() {
     await t.tap(find.text('Onayla'));
     await settle(t);
     expect(
-      find.text('Çok fazla hatalı deneme. 4 dk 40 sn sonra yeniden deneyin.'),
+      find.text(
+        'Çok fazla yanlış deneme oldu. 4 dk 40 sn sonra yeniden deneyin.',
+      ),
       findsOneWidget,
     );
   });
@@ -820,7 +822,7 @@ void main() {
     await t.tap(find.text('Yayını başlat'));
     await settle(t);
     expect(
-      find.textContaining('göstergeyi gizlemeye izin vermiyor'),
+      find.textContaining('bu yazıyı gizlemeye izin vermiyor'),
       findsOneWidget,
     );
     // Yayın buradan göstergeyle açılır; gösterge kapandı denmez.
@@ -936,7 +938,7 @@ void main() {
       s1.drop();
       await t.pump();
       await t.pump();
-      expect(find.text('Bağlantı koptu — yeniden bağlanıyor…'), findsOneWidget);
+      expect(find.text('Bağlantı koptu, yeniden bağlanıyor…'), findsOneWidget);
       expect(peers.first.closed, isTrue);
       await t.pump(const Duration(seconds: 1));
       await settle(t);
@@ -1044,7 +1046,7 @@ void main() {
     gate.complete();
     await t.pump();
     await t.pump();
-    expect(find.text('Bağlantı koptu — yeniden bağlanıyor…'), findsOneWidget);
+    expect(find.text('Bağlantı koptu, yeniden bağlanıyor…'), findsOneWidget);
     await t.pump(const Duration(seconds: 1));
     await settle(t);
     expect(s2.screenCalls, ['start:0:medium', 'answer:v=0 cevap']);

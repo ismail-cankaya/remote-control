@@ -80,7 +80,7 @@ void main() {
       s1.drop();
       await t.pump();
       await t.pump();
-      expect(find.text('Yeniden bağlanıyor… (1. deneme)'), findsOneWidget);
+      expect(find.text('Yeniden bağlanıyor… Deneme 1'), findsOneWidget);
       expect(find.byType(PhoneOverview), findsOneWidget); // son bilinen içerik
       expect(gw.openCalls, 1);
       final before = s2.sysCalls;
@@ -103,7 +103,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 1300));
       await t.pump();
       expect(gw.openCalls, 2);
-      expect(find.text('Yeniden bağlanıyor… (2. deneme)'), findsOneWidget);
+      expect(find.text('Yeniden bağlanıyor… Deneme 2'), findsOneWidget);
       await t.pump(const Duration(milliseconds: 1500)); // 2. bekleme 2 sn
       expect(gw.openCalls, 2);
       gw.openError = null;

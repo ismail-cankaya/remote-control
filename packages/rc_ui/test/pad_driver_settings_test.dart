@@ -82,9 +82,9 @@ void main() {
     var button = 'Kur';
     for (final (r, text) in [
       (PadSetupResult.cancelled, 'onayı verilmedi'),
-      (PadSetupResult.offline, 'İnternet bağlantısını'),
-      (PadSetupResult.untrusted, 'güvenlik denetiminden geçmedi'),
-      (PadSetupResult.installer, 'kurulum programı hata verdi'),
+      (PadSetupResult.offline, 'İnternet bağlantınıza'),
+      (PadSetupResult.untrusted, 'güvenlik kontrolünden geçmedi'),
+      (PadSetupResult.installer, 'Sürücü kurulamadı'),
       (PadSetupResult.busy, 'Başka bir sürücü kurulumu'),
       (PadSetupResult.failed, 'Sürücü kurulamadı.'),
     ]) {

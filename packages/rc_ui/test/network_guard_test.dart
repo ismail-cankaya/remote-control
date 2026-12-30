@@ -257,9 +257,9 @@ void main() {
           ..netguard = (FakeNetguard()..manager = manager);
 
     Future<void> choose(WidgetTester t) async {
-      await t.tap(find.text('Yönettiğin cihaz'));
+      await t.tap(find.text('Yönettiğiniz cihaz'));
       await settle(t);
-      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+      expect(find.text('Hangi cihazı yöneteceksiniz?'), findsOne);
     }
 
     testWidgets('yetkiyi yazar; başka cihaza geçer', (t) async {
@@ -267,7 +267,7 @@ void main() {
         t,
         _PerDevice({'pc-1': session(), 'pc-2': session(manager: false)}),
       );
-      expect(find.textContaining('Kuralları sen yönetiyorsun'), findsOne);
+      expect(find.textContaining('Kuralları siz yönetiyorsunuz'), findsOne);
       final nav = ProviderScope.containerOf(
         t.element(find.byType(DeviceHarness)),
       );
@@ -295,7 +295,7 @@ void main() {
       await choose(t);
       await t.tap(find.text('Kurulu değil'));
       await settle(t);
-      expect(find.text('Hangi cihazı yöneteceksin?'), findsOne);
+      expect(find.text('Hangi cihazı yöneteceksiniz?'), findsOne);
     });
 
     testWidgets('kapalı cihazda bekleyenler görünür, vazgeçilir', (t) async {
@@ -316,7 +316,7 @@ void main() {
         store: store,
       );
       expect(find.text('Yeniden bağlan'), findsOne);
-      expect(find.text('Yönettiğin cihaz'), findsOne);
+      expect(find.text('Yönettiğiniz cihaz'), findsOne);
       expect(find.text('Gönderilmeyi bekleyen'), findsOne);
       expect(find.text('Serbest'), findsOne);
       await t.tap(find.text('Vazgeç'));
@@ -517,7 +517,7 @@ void main() {
     expect(find.text('Kurulu değil'), findsOneWidget);
     await t.tap(find.text('Kurulu değil'));
     await settle(t);
-    expect(find.textContaining('Uzaktan kurulamaz'), findsOneWidget);
+    expect(find.textContaining('sayfasından kurun'), findsOneWidget);
     await t.tap(find.text('Kuralları bu cihaz yönetiyor'));
     await settle(t);
     expect(find.byType(NetworkGuardSection), findsOneWidget);

@@ -164,7 +164,7 @@ void main() {
       find.text('25.12.2026 09:30: 2 gönderildi, 1 alındı, 0 çöpe taşındı'),
       findsOneWidget,
     );
-    expect(find.textContaining('iki sürüm de duruyor'), findsOneWidget);
+    expect(find.textContaining('iki hâli de duruyor'), findsOneWidget);
     sync.events.add(
       const SyncStatus(id: '1', total: 4, done: 1, name: 'a.txt'),
     );
@@ -179,7 +179,7 @@ void main() {
     await settle(t);
     await t.tap(find.byType(Switch));
     await settle(t);
-    expect(find.textContaining('aynı ağda değil'), findsOneWidget);
+    expect(find.textContaining('bu ağda değil'), findsOneWidget);
     await t.ensureVisible(find.byIcon(Icons.delete_outline));
     await settle(t);
     await t.tap(find.byIcon(Icons.delete_outline));

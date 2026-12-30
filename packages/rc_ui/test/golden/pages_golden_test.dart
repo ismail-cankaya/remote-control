@@ -204,7 +204,7 @@ void main() {
         await shot('_pass');
         navigator.pop();
         await settle(t);
-        await t.tap(find.text('Yönettiğin cihaz'));
+        await t.tap(find.text('Yönettiğiniz cihaz'));
         await shot('_device');
         navigator.pop();
         await settle(t);

@@ -151,7 +151,7 @@ void main() {
       });
       await t.tap(find.text('Sol tık'));
       await settle(t);
-      expect(find.textContaining('Windows girişi kabul etmedi'), findsOne);
+      expect(find.textContaining('Windows bunu kabul etmedi'), findsOne);
       await t.tap(find.text('Çalışmıyor mu?'));
       await settle(t);
       expect(find.text('Bluetooth ile kullan'), findsOne);
@@ -160,7 +160,7 @@ void main() {
       s.inputError = null;
       await t.tap(find.text('Sol tık'));
       await settle(t);
-      expect(find.textContaining('Windows girişi kabul etmedi'), findsNothing);
+      expect(find.textContaining('Windows bunu kabul etmedi'), findsNothing);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
     });

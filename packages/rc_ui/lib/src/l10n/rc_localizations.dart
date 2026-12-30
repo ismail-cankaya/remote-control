@@ -128,7 +128,7 @@ abstract class RcLocalizations {
   /// Elle eklemede adres alanı
   ///
   /// In tr, this message translates to:
-  /// **'Adres (IP)'**
+  /// **'IP adresi'**
   String get hostLabel;
 
   /// Elle eklemede port alanı
@@ -170,7 +170,7 @@ abstract class RcLocalizations {
   /// Port doğrulama hatası
   ///
   /// In tr, this message translates to:
-  /// **'Port 1–65535 arasında olmalı'**
+  /// **'Port 1 ile 65535 arasında olmalı'**
   String get portInvalid;
 
   /// Kod doğrulama hatası
@@ -188,7 +188,7 @@ abstract class RcLocalizations {
   /// SAS açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Bu kod PC ekranındaki kodla aynıysa onaylayın. Farklıysa iptal edin — bağlantıda araya giren biri olabilir.'**
+  /// **'Kod PC ekranındakiyle aynıysa onaylayın. Değilse iptal edin, araya biri girmiş olabilir.'**
   String get sasBody;
 
   /// SAS onay düğmesi
@@ -248,31 +248,31 @@ abstract class RcLocalizations {
   /// Ajan kapalı/ağ yok
   ///
   /// In tr, this message translates to:
-  /// **'Cihaza ulaşılamadı. Cihazın açık olduğunu, aynı ağda ya da VPN\'de bulunduğunu ve uygulamanın çalıştığını denetleyin.'**
+  /// **'Cihaza ulaşılamadı. Açık olduğuna ve aynı ağda ya da VPN\'de bulunduğuna bakın.'**
   String get errUnreachable;
 
   /// Sertifika parmak izi sabitlenenle uyuşmadı
   ///
   /// In tr, this message translates to:
-  /// **'Cihazın kimliği değişti — güvenlik için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.'**
+  /// **'Cihazın kimliği değiştiği için bağlanılmadı. Cihazı kaldırıp yeniden eşleştirin.'**
   String get errIdentityChanged;
 
   /// Ajan token'ı reddetti
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazla eşleşme iptal edilmiş. Cihazı listeden kaldırıp yeniden eşleştirin.'**
+  /// **'Bu cihazla eşleşme iptal edilmiş. Cihazı kaldırıp yeniden eşleştirin.'**
   String get errRevoked;
 
   /// SAS taahhüdü uyuşmadı
   ///
   /// In tr, this message translates to:
-  /// **'Güvenlik doğrulaması başarısız oldu; bağlantıda araya giren biri olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.'**
+  /// **'Güvenlik kontrolü başarısız oldu, araya biri girmiş olabilir. Güvendiğiniz bir ağda yeniden eşleştirin.'**
   String get errCommitment;
 
   /// unauthorized (kalan deneme yok)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir eşleştirme kodu oluşturup yeniden deneyin.'**
+  /// **'Eşleştirme reddedildi ya da kodun süresi doldu. Cihazda yeni bir kod oluşturup yeniden deneyin.'**
   String get errRejected;
 
   /// unavailable (eşleştirme sırasında)
@@ -302,7 +302,7 @@ abstract class RcLocalizations {
   /// Diğer hatalar
   ///
   /// In tr, this message translates to:
-  /// **'Beklenmeyen bir hata oluştu. Yeniden deneyin; sürerse uygulamayı yeniden başlatın.'**
+  /// **'Bir hata oluştu. Yeniden deneyin, düzelmezse uygulamayı yeniden başlatın.'**
   String get errUnexpected;
 
   /// Yanlış kod; kalan deneme hakkı
@@ -326,7 +326,7 @@ abstract class RcLocalizations {
   /// Eşleştirme kartı açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Telefonda \"Cihaz ekle\" ekranından QR kodu tarayın veya bu bilgisayarın IP adresiyle birlikte aşağıdaki kodu girin.'**
+  /// **'Telefonda \"Cihaz ekle\"ye dokunup QR kodu tarayın. İsterseniz IP adresini ve aşağıdaki kodu elle girin.'**
   String get pairingInstructions;
 
   /// Eşleştirme oturumunu iptal eder
@@ -368,7 +368,7 @@ abstract class RcLocalizations {
   /// Yerel yönetim kanalına bağlanılamadı
   ///
   /// In tr, this message translates to:
-  /// **'Arka plan servisine bağlanılamadı: servis çalışmıyor ya da bu Windows kullanıcısının yetkisi yok. PC\'yi yeniden başlatın; düzelmezse uygulamayı yeniden kurun.'**
+  /// **'Arka plan servisine bağlanılamadı. PC\'yi yeniden başlatın, düzelmezse uygulamayı yeniden kurun.'**
   String get serviceUnavailable;
 
   /// Servise yeniden bağlanma düğmesi
@@ -404,13 +404,13 @@ abstract class RcLocalizations {
   /// PC SAS onay açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'{clientName} bağlanmak istiyor. Telefonda görünen kod bununla aynıysa onaylayın; farklıysa reddedin.'**
+  /// **'{clientName} bağlanmak istiyor. Kodlar aynıysa onaylayın, değilse reddedin.'**
   String sasApproveBody(String clientName);
 
   /// Erişim iptali onayı
   ///
   /// In tr, this message translates to:
-  /// **'{name} cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için tekrar eşleştirilmesi gerekir.'**
+  /// **'{name} cihazının erişimi iptal edilsin mi? Yeniden bağlanmak için eşleştirmeniz gerekir.'**
   String revokeConfirm(String name);
 
   /// admin.pairing.completed olayı
@@ -530,7 +530,7 @@ abstract class RcLocalizations {
   /// Zorla kapatma anahtarının açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Kaydedilmemiş işler kaybolabilir. Kapalıyken bir uygulama işlemi engelleyebilir.'**
+  /// **'Kaydedilmemiş işler kaybolur. Seçmezseniz açık bir uygulama kapanmayı engelleyebilir.'**
   String get forceCloseAppsHint;
 
   /// Uyku onay başlığı
@@ -548,7 +548,7 @@ abstract class RcLocalizations {
   /// Uyku/hazırda bekletme uyarısı (Wake-on-LAN yok)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarı telefondan uyandıramazsınız; yeniden açmak için başına gitmeniz gerekir.'**
+  /// **'Bilgisayarı telefondan uyandıramazsınız. Açmak için başına gitmeniz gerekir.'**
   String get cannotWakeWarning;
 
   /// Oturumu kapatma onay başlığı
@@ -758,13 +758,13 @@ abstract class RcLocalizations {
   /// Bağlantı kopunca panelin üstündeki şerit; n deneme sayısı
   ///
   /// In tr, this message translates to:
-  /// **'Yeniden bağlanıyor… ({n}. deneme)'**
+  /// **'Yeniden bağlanıyor… Deneme {n}'**
   String reconnectingAttempt(int n);
 
   /// Ekran yayını sırasında bağlantı koptu; yeniden bağlanınca yayın sürecek
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı koptu — yeniden bağlanıyor…'**
+  /// **'Bağlantı koptu, yeniden bağlanıyor…'**
   String get screenReconnecting;
 
   /// Kopmadan sonra yayın yeniden başlatılamadı
@@ -794,7 +794,7 @@ abstract class RcLocalizations {
   /// Cihazı kaldırma onayı
   ///
   /// In tr, this message translates to:
-  /// **'{name} kaldırılsın mı? Yeniden kullanmak için tekrar eşleştirmeniz gerekir.'**
+  /// **'{name} kaldırılsın mı? Yeniden kullanmak için eşleştirmeniz gerekir.'**
   String removeDeviceConfirm(String name);
 
   /// Kaldırma onay düğmesi
@@ -806,73 +806,73 @@ abstract class RcLocalizations {
   /// RcPairingException(protocol)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleştirme beklenmedik biçimde bitti. Yeniden deneyin; sürerse iki uygulamayı da güncelleyin.'**
+  /// **'Eşleştirme yarıda kaldı. Yeniden deneyin, düzelmezse iki uygulamayı da güncelleyin.'**
   String get errPairingFailed;
 
   /// unauthorized (eşleştirme dışında)
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz bu kumandayı artık tanımıyor (eşleşme kaldırılmış). Cihazı listeden kaldırıp yeniden eşleştirin.'**
+  /// **'Cihaz bu kumandayı artık tanımıyor. Cihazı kaldırıp yeniden eşleştirin.'**
   String get errNotPaired;
 
   /// unsupported_version
   ///
   /// In tr, this message translates to:
-  /// **'Cihazdaki uygulama bu sürümle konuşamıyor. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
+  /// **'İki cihazdaki sürümler uyuşmuyor. İkisini de güncelleyin.'**
   String get errVersion;
 
   /// invalid_message / invalid_params / unknown_method
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz isteği anlamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
+  /// **'Cihaz isteği anlamadı. İki uygulamayı da güncelleyin.'**
   String get errBadRequest;
 
   /// permission_denied (ajan açıklaması yoksa)
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz bu işleme izin vermedi. Gerekli izni cihazda verip yeniden deneyin.'**
+  /// **'Cihaz buna izin vermedi. Gerekli izni cihazda verip yeniden deneyin.'**
   String get errPermission;
 
   /// not_found (ajan açıklaması yoksa)
   ///
   /// In tr, this message translates to:
-  /// **'İstenen öğe cihazda bulunamadı; silinmiş ya da taşınmış olabilir. Listeyi yenileyin.'**
+  /// **'Cihazda bulunamadı, silinmiş ya da taşınmış olabilir. Listeyi yenileyin.'**
   String get errNotFound;
 
   /// conflict (ajan açıklaması yoksa)
   ///
   /// In tr, this message translates to:
-  /// **'İşlem başka bir işlemle çakıştı ya da aynı adla bir öğe var. Biraz bekleyip yeniden deneyin.'**
+  /// **'Aynı adla bir öğe var ya da başka bir işlem sürüyor. Biraz bekleyip yeniden deneyin.'**
   String get errConflict;
 
   /// unavailable (eşleştirme dışında)
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz bu işlemi şu an yapamıyor. Biraz sonra yeniden deneyin.'**
+  /// **'Cihaz bunu şu an yapamıyor. Biraz sonra yeniden deneyin.'**
   String get errUnavailable;
 
   /// unavailable + no_session
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de oturum açmış kullanıcı yok. Bu işlem için PC\'de bir kullanıcının oturum açması gerekiyor.'**
+  /// **'PC\'de oturum açık değil. Önce PC\'de oturum açın.'**
   String get errNoSession;
 
   /// internal (ajan açıklaması yoksa)
   ///
   /// In tr, this message translates to:
-  /// **'Cihazda bir hata oluştu. Yeniden deneyin; sürerse cihazdaki uygulamayı yeniden başlatın.'**
+  /// **'Cihazda bir hata oluştu. Yeniden deneyin, düzelmezse cihazdaki uygulamayı yeniden başlatın.'**
   String get errInternal;
 
   /// Ajan yanıtı beklenen biçimde değil
   ///
   /// In tr, this message translates to:
-  /// **'Cihazın yanıtı anlaşılamadı. İki taraftaki uygulamayı da aynı sürüme güncelleyin.'**
+  /// **'Cihazın yanıtı anlaşılamadı. İki uygulamayı da güncelleyin.'**
   String get errProtocol;
 
   /// Kumanda adı alanının açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC\'deki eşleşmiş cihazlar listesinde bu adla görünür.'**
+  /// **'Bağlandığınız cihazlarda bu adla görünürsünüz.'**
   String get clientNameHint;
 
   /// Kaydet düğmesi
@@ -1028,7 +1028,7 @@ abstract class RcLocalizations {
   /// Henüz arama yapılmamışken açıklama
   ///
   /// In tr, this message translates to:
-  /// **'Aranacak adı ya da bir parçasını yazın. Dosya içerikleri aranmaz.'**
+  /// **'Dosya adını ya da bir parçasını yazın.'**
   String get filesSearchHint;
 
   /// Arama sürerken
@@ -1046,13 +1046,13 @@ abstract class RcLocalizations {
   /// Arama sınırda, sonuç yok
   ///
   /// In tr, this message translates to:
-  /// **'Süre doldu, eşleşme bulunamadı. Bir klasöre girip orada arayın.'**
+  /// **'Aramanın süresi doldu, bir şey bulunamadı. Bir klasörün içinde arayın.'**
   String get filesSearchNoneSoFar;
 
   /// Arama sınırda, sonuç var
   ///
   /// In tr, this message translates to:
-  /// **'Arama sınıra ulaştı; başka eşleşmeler olabilir. Aramayı daraltın ya da bir klasöre girip orada arayın.'**
+  /// **'Çok fazla sonuç çıktı. Adın daha uzun bir parçasını yazın ya da bir klasörün içinde arayın.'**
   String get filesSearchMore;
 
   /// Arama sonucunun bulunduğu klasöre git
@@ -1088,13 +1088,13 @@ abstract class RcLocalizations {
   /// Klasör indirme: ajanın listesi kesik
   ///
   /// In tr, this message translates to:
-  /// **'“{folder}” içinde tek seferde listelenemeyecek kadar çok öğe var; hiçbir şey indirilmedi'**
+  /// **'“{folder}” klasöründe çok fazla öğe var. Hiçbir şey indirilmedi.'**
   String transferFolderListCut(String folder);
 
   /// Klasör indirme sınırı
   ///
   /// In tr, this message translates to:
-  /// **'Klasörde {max} dosyadan fazla var; alt klasörleri ayrı indirin'**
+  /// **'Klasörde {max} dosyadan fazla var. Alt klasörleri ayrı ayrı indirin.'**
   String transferFolderTooBig(String max);
 
   /// İndirme eylemi
@@ -1154,7 +1154,7 @@ abstract class RcLocalizations {
   /// Oturum yokken ikinci onay açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de açık bir kullanıcı oturumu olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler geri alınamayacak biçimde silinecek.'**
+  /// **'PC\'de oturum açık olmadığı için Geri Dönüşüm Kutusu kullanılamıyor. Öğeler kalıcı olarak silinir, geri alamazsınız.'**
   String get filesPermanentBody;
 
   /// Kalıcı silme onay düğmesi
@@ -1202,7 +1202,7 @@ abstract class RcLocalizations {
   /// Kesilmiş liste uyarısı
   ///
   /// In tr, this message translates to:
-  /// **'Klasörde çok fazla öğe var; yalnız ilk 10.000 öğe gösteriliyor.'**
+  /// **'Klasörde çok fazla öğe var. İlk 10.000 öğe gösteriliyor.'**
   String get filesTruncated;
 
   /// Boş klasör
@@ -1358,7 +1358,7 @@ abstract class RcLocalizations {
   /// Değişen dosya bildirimi
   ///
   /// In tr, this message translates to:
-  /// **'Dosya PC\'de değişmişti; baştan indirildi'**
+  /// **'Dosya PC\'de değiştiği için baştan indirildi'**
   String get transferRestarted;
 
   /// İndirilen dosyanın yeri
@@ -1388,7 +1388,7 @@ abstract class RcLocalizations {
   /// Kabuk süreci (explorer.exe, dwm.exe) sonlandırma uyarısı
   ///
   /// In tr, this message translates to:
-  /// **'Masaüstü ve görev çubuğu kapanır; geri açmak için PC başında oturum gerekebilir. Kaydedilmemiş işler kaybolabilir.'**
+  /// **'Masaüstü ve görev çubuğu kapanır, geri açmak için PC\'nin başına gitmeniz gerekebilir. Kaydedilmemiş işler kaybolabilir.'**
   String get confirmKillShellBody;
 
   /// Telefondaki ajanın izin ekranı başlığı
@@ -1424,7 +1424,7 @@ abstract class RcLocalizations {
   /// İzin açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Geri, Ana ekran, Son uygulamalar ve ekranı kilitleme. Ekran içeriğini okumaz.'**
+  /// **'Geri, ana ekran, son uygulamalar ve kilitleme için gerekir. Ekranınızı okumaz.'**
   String get permAccessibilityHint;
 
   /// İzin adı
@@ -1436,7 +1436,7 @@ abstract class RcLocalizations {
   /// İzin açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardan telefondaki dosyaları gezme, indirme ve yükleme.'**
+  /// **'Telefondaki dosyaları bilgisayardan açmak için gerekir.'**
   String get permAllFilesHint;
 
   /// İzin adı
@@ -1448,7 +1448,7 @@ abstract class RcLocalizations {
   /// İzin açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Zil kipini bilgisayardan sessize alma.'**
+  /// **'Telefonu bilgisayardan sessize almak için gerekir.'**
   String get permNotificationPolicyHint;
 
   /// İzin adı
@@ -1460,7 +1460,7 @@ abstract class RcLocalizations {
   /// İzin açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Ekran kapalıyken de bağlantıların kopmaması için.'**
+  /// **'Ekran kapanınca bağlantı kopmasın diye gerekir.'**
   String get permBatteryOptimizationHint;
 
   /// İzin adı
@@ -1472,7 +1472,7 @@ abstract class RcLocalizations {
   /// İzin açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Ajan açıkken kalıcı bildirim ve Durdur düğmesi.'**
+  /// **'Uzaktan kontrol açıkken bildirimde Durdur düğmesi görünür.'**
   String get permNotificationsHint;
 
   /// Ajan aç/kapa anahtarı
@@ -1658,13 +1658,13 @@ abstract class RcLocalizations {
   /// fs.recycle desteklenmeyen ajanda (Android) ilk silme onayı
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazda geri dönüşüm kutusu yok; öğeler geri alınamayacak biçimde silinecek.'**
+  /// **'Bu cihazda geri dönüşüm kutusu yok. Öğeler kalıcı olarak silinir, geri alamazsınız.'**
   String get filesNoBinBody;
 
   /// fs.recycle yokken ikinci (kalıcı silme) onayı
   ///
   /// In tr, this message translates to:
-  /// **'Öğeler geri alınamayacak biçimde silinecek.'**
+  /// **'Öğeler kalıcı olarak silinir, geri alamazsınız.'**
   String get filesPermanentNoBinBody;
 
   /// Panel: ekran yayını sekmesi
@@ -1760,13 +1760,13 @@ abstract class RcLocalizations {
   /// Ekran sekmesi açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC\'nin ekranını görüntüleyin ve fare ile klavyeyi uzaktan kullanın.'**
+  /// **'PC\'nin ekranını görün, faresini ve klavyesini buradan kullanın.'**
   String get screenTabHint;
 
   /// Onaysızken güvenli masaüstü görüntüsü yerine
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de güvenli masaüstü açık (UAC sorusu ya da kilit ekranı). Görmek ve kontrol etmek için yönetici onayı gerekli.'**
+  /// **'PC\'de kilit ekranı ya da yönetici sorusu açık. Görmek için yönetici onayı gerekir.'**
   String get screenSecureDesktop;
 
   /// Onay reddedildi/verilmedi bandı
@@ -1778,7 +1778,7 @@ abstract class RcLocalizations {
   /// elevated_window nedeni
   ///
   /// In tr, this message translates to:
-  /// **'Öndeki pencere yönetici olarak çalışıyor; kontrol için onay gerekli.'**
+  /// **'Öndeki pencere yönetici olarak çalışıyor. Kontrol etmek için onay gerekir.'**
   String get screenElevatedWindow;
 
   /// Yönetici onayı isteme düğmesi
@@ -1796,13 +1796,13 @@ abstract class RcLocalizations {
   /// Kapalıyken cihaz sayfasındaki açıklama
   ///
   /// In tr, this message translates to:
-  /// **'Korunan işlemler ve yönetici pencereleri için parolayla açılır'**
+  /// **'Korunan işlemler ve yönetici pencereleri için gerekir'**
   String get adminModeHint;
 
   /// Kapalıyken Bu PC'ye erişim sayfasındaki açıklama
   ///
   /// In tr, this message translates to:
-  /// **'Bu ayarları ve eşleşmeleri değiştirmek için parolayla açılır'**
+  /// **'Bu ayarları ve eşleşmeleri değiştirmek için gerekir'**
   String get adminModeLocalHint;
 
   /// Kalan süre
@@ -1934,19 +1934,19 @@ abstract class RcLocalizations {
   /// Denetim günlüğü
   ///
   /// In tr, this message translates to:
-  /// **'{id}. kaydın içeriği değiştirilmiş.'**
+  /// **'{id} numaralı kaydın içeriği değiştirilmiş.'**
   String auditProblemChanged(int id);
 
   /// Denetim günlüğü
   ///
   /// In tr, this message translates to:
-  /// **'{id}. kayıt silinmiş.'**
+  /// **'{id} numaralı kayıt silinmiş.'**
   String auditProblemMissingOne(int id);
 
   /// Denetim günlüğü
   ///
   /// In tr, this message translates to:
-  /// **'{from} – {to} arasındaki kayıtlar silinmiş.'**
+  /// **'{from} ile {to} arasındaki kayıtlar silinmiş.'**
   String auditProblemMissing(int from, int to);
 
   /// Denetim günlüğü
@@ -2174,13 +2174,13 @@ abstract class RcLocalizations {
   /// Uzaktan ayarlar ve sıkı mod
   ///
   /// In tr, this message translates to:
-  /// **'Uzaktan yapılan her işlem Yönetici Modu ister. Durum görüntüleme ve yayını bitirme serbest kalır.'**
+  /// **'Uzaktan yapılan her işlem için Yönetici Modu gerekir.'**
   String get strictModeHint;
 
   /// Uzaktan ayarlar ve sıkı mod
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu gerekli.'**
+  /// **'Bu bilgisayarda sıkı mod açık. Devam etmek için Yönetici Modu\'nu açın.'**
   String get strictModeRemote;
 
   /// Uzaktan ayarlar ve sıkı mod
@@ -2222,7 +2222,7 @@ abstract class RcLocalizations {
   /// Uzaktan ayarlar ve sıkı mod
   ///
   /// In tr, this message translates to:
-  /// **'Değiştirmek için Yönetici Modu gerekir. Eşleşmiş cihazlar ve otomasyonlar Yönetici Modu açıkken görünür.'**
+  /// **'Değiştirmek için Yönetici Modu gerekir.'**
   String get remotePcSettingsHint;
 
   /// Uzaktan ayarlar ve sıkı mod
@@ -2246,7 +2246,7 @@ abstract class RcLocalizations {
   /// Ayar açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'İşlem yapılmadan bu süre geçince kapanır'**
+  /// **'İşlem yapmazsanız bu süre sonunda kapanır'**
   String get elevationIdleHint;
 
   /// Süre seçeneği
@@ -2270,7 +2270,7 @@ abstract class RcLocalizations {
   /// Parola yöntemi açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de oturum açmış kullanıcının Windows parolasını girin. Parola saklanmaz.'**
+  /// **'PC\'de oturumu açık olan kişinin Windows parolasını girin. Parola saklanmaz.'**
   String get elevationPasswordBody;
 
   /// Parola alanı
@@ -2294,7 +2294,7 @@ abstract class RcLocalizations {
   /// Parola kilidi
   ///
   /// In tr, this message translates to:
-  /// **'Çok fazla hatalı deneme. {minutes} dk {seconds} sn sonra yeniden deneyin.'**
+  /// **'Çok fazla yanlış deneme oldu. {minutes} dk {seconds} sn sonra yeniden deneyin.'**
   String elevationLockedOut(int minutes, int seconds);
 
   /// PC'de onay yöntemi açıklaması
@@ -2396,7 +2396,7 @@ abstract class RcLocalizations {
   /// Onay yöntemi açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Uzaktan yönetici pencerelerini ve UAC sorularını kontrol etmeden önce istenir.'**
+  /// **'Yönetici pencerelerini uzaktan kontrol etmeden önce sorulur.'**
   String get elevationMethodHint;
 
   /// Onay yöntemi: kumandada Windows parolası girilir
@@ -2408,7 +2408,7 @@ abstract class RcLocalizations {
   /// Parola yöntemi açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Kumandada, PC\'de oturum açmış kullanıcının parolası girilir'**
+  /// **'Bağlanan kişi bu PC\'nin Windows parolasını girer'**
   String get elevationMethodPasswordHint;
 
   /// Onay yöntemi: PC'nin başındaki kişi Evet der
@@ -2420,7 +2420,7 @@ abstract class RcLocalizations {
   /// PC'de onay yöntemi açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC\'nin başındaki kişi 60 saniye içinde \"Evet\" der'**
+  /// **'PC\'nin başındaki kişi 60 saniye içinde onaylar'**
   String get elevationMethodPromptHint;
 
   /// Ayar kaydı hatası
@@ -2432,7 +2432,7 @@ abstract class RcLocalizations {
   /// No description provided for @screenCaptureFailed.
   ///
   /// In tr, this message translates to:
-  /// **'Klavye yakalanamadı; sistem kısayolları bu PC\'de kalır'**
+  /// **'Klavye yakalanamadı. Sistem kısayolları bu PC\'de çalışır.'**
   String get screenCaptureFailed;
 
   /// No description provided for @screenCaptureStart.
@@ -2468,13 +2468,13 @@ abstract class RcLocalizations {
   /// No description provided for @errSasNotAllowed.
   ///
   /// In tr, this message translates to:
-  /// **'Karşı PC\'de izin kapalı. O PC\'de açın: Ayarlar → Bu PC\'ye erişim → Uzaktan Ctrl+Alt+Del.'**
+  /// **'Karşı PC\'de izin kapalı. O PC\'de Ayarlar → Bu PC\'ye erişim bölümünden açın.'**
   String get errSasNotAllowed;
 
   /// No description provided for @errSasUnsupported.
   ///
   /// In tr, this message translates to:
-  /// **'Karşı PC\'deki sürüm bunu desteklemiyor; o PC\'yi güncelleyin.'**
+  /// **'Karşı PC\'deki sürüm bunu desteklemiyor. O PC\'yi güncelleyin.'**
   String get errSasUnsupported;
 
   /// No description provided for @allowSas.
@@ -2486,7 +2486,7 @@ abstract class RcLocalizations {
   /// No description provided for @allowSasHint.
   ///
   /// In tr, this message translates to:
-  /// **'Başka bir PC\'den gönderilebilir. Windows ilkesini değiştirir; kapatınca geri alınır'**
+  /// **'Başka bir PC\'den gönderilebilir. Bir Windows ayarı değişir, kapatınca geri alınır.'**
   String get allowSasHint;
 
   /// No description provided for @screenSelf.
@@ -2534,13 +2534,13 @@ abstract class RcLocalizations {
   /// Yönetici olarak bağlan açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Onay (Windows parolası ya da PC\'de onay) verilince PC\'deki \"ekran izleniyor\" göstergesi kapanır. PC\'de izin verilmiş olmalı.'**
+  /// **'PC\'deki \"ekran izleniyor\" yazısı kapanır. Bağlanırken onay istenir.'**
   String get screenAdminConnectHint;
 
   /// screen.start indicator_not_allowed
   ///
   /// In tr, this message translates to:
-  /// **'PC göstergeyi gizlemeye izin vermiyor. PC\'de Ayarlar → Bu PC\'ye erişim bölümünden izin verilebilir.'**
+  /// **'PC bu yazıyı gizlemeye izin vermiyor. PC\'de Ayarlar → Bu PC\'ye erişim bölümünden izin verin.'**
   String get screenErrIndicatorNotAllowed;
 
   /// Yönetici bağlantısı onaylandı, gösterge kapandı
@@ -2558,7 +2558,7 @@ abstract class RcLocalizations {
   /// İzin anahtarı açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'\"Ekran izleniyor\" göstergesi gizlenebilir; her bağlantı günlüğe yazılır'**
+  /// **'\"Ekran izleniyor\" yazısı gizlenebilir. Her bağlantı günlüğe yazılır.'**
   String get allowHiddenIndicatorHint;
 
   /// Bu cihaz (telefon): ekran paylaşımı kartı başlığı
@@ -2576,7 +2576,7 @@ abstract class RcLocalizations {
   /// Açık tut açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Bir kez onaylarsınız; PC bağlanmadığında yakalama bekler. Ekran kaydı simgesi açık kalır.'**
+  /// **'Bir kez onaylarsınız, sonraki bağlantılarda sorulmaz. Ekran kaydı simgesi açık kalır.'**
   String get keepSharingHint;
 
   /// ADR-0031 anahtarı
@@ -2588,7 +2588,7 @@ abstract class RcLocalizations {
   /// Otomatik onay açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC ekranı istediğinde onay penceresine otomatik basılır. Erişilebilirlik izni gerekir.'**
+  /// **'PC ekranı isteyince onay kendiliğinden verilir. Erişilebilirlik izni gerekir.'**
   String get autoConsentHint;
 
   /// Otomatik onay devre dışıyken not
@@ -2921,12 +2921,6 @@ abstract class RcLocalizations {
   /// **'Bütün işlevler'**
   String get overviewAll;
 
-  /// Genel bakış'ta menüyü açan satır
-  ///
-  /// In tr, this message translates to:
-  /// **'Kısayollar, mesajlar, güvenlik ağı ve diğerleri'**
-  String get overviewAllHint;
-
   /// Genel bakış'ta kapalı duran ayrıntılar
   ///
   /// In tr, this message translates to:
@@ -2942,7 +2936,7 @@ abstract class RcLocalizations {
   /// Dosyalar sekmesi, cihaz seçili değilken
   ///
   /// In tr, this message translates to:
-  /// **'Hangi cihazın dosyalarına bakacaksın?'**
+  /// **'Hangi cihazın dosyalarına bakacaksınız?'**
   String get filesPickDevice;
 
   /// Dosyalar sekmesi, cihaz desteklemiyorken
@@ -2954,13 +2948,13 @@ abstract class RcLocalizations {
   /// Denge sekmesi, telefon seçiliyken ya da bilgisayar yokken
   ///
   /// In tr, this message translates to:
-  /// **'Dijital denge bilgisayarlarda çalışır. Telefonda süre sınırı yok.'**
+  /// **'Dijital denge yalnız bilgisayarlarda çalışır.'**
   String get balancePhone;
 
   /// Denge sekmesi, eski sürümlü bilgisayarda
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayardaki Uzaktan Kontrol sürümünde Dijital denge yok. Orada uygulamayı güncelle.'**
+  /// **'Bu bilgisayardaki sürümde Dijital denge yok. Orada uygulamayı güncelleyin.'**
   String get balanceOld;
 
   /// Ayarlar'daki Bu cihaz satırı
@@ -3044,13 +3038,13 @@ abstract class RcLocalizations {
   /// PC yan menüsü
   ///
   /// In tr, this message translates to:
-  /// **'Yan menüyü aç (Ctrl+B)'**
+  /// **'Yan menüyü aç, Ctrl+B'**
   String get sideMenuShow;
 
   /// PC yan menüsü
   ///
   /// In tr, this message translates to:
-  /// **'Yan menüyü kapat (Ctrl+B)'**
+  /// **'Yan menüyü kapat, Ctrl+B'**
   String get sideMenuHide;
 
   /// PC Genel bakış
@@ -3122,7 +3116,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Uygulama
   ///
   /// In tr, this message translates to:
-  /// **'Bağlandığın cihazlarda bu adla görünürsün'**
+  /// **'Bağlandığınız cihazlarda bu adla görünürsünüz'**
   String get clientNameSubtitle;
 
   /// Ayarlar - Uygulama
@@ -3158,12 +3152,6 @@ abstract class RcLocalizations {
   /// Ayarlar - Uygulama
   ///
   /// In tr, this message translates to:
-  /// **'İnen dosyaların kaydedildiği yer'**
-  String get downloadDirSubtitle;
-
-  /// Ayarlar - Uygulama
-  ///
-  /// In tr, this message translates to:
   /// **'İndirilenler'**
   String get downloadDirDefault;
 
@@ -3185,23 +3173,11 @@ abstract class RcLocalizations {
   /// **'Sıralama'**
   String get fileSortTitle;
 
-  /// Ayarlar - Uygulama
-  ///
-  /// In tr, this message translates to:
-  /// **'Dosyalar bu sırayla açılır'**
-  String get fileSortSubtitle;
-
   /// Ayarlar - Bağlantı
   ///
   /// In tr, this message translates to:
   /// **'Otomatik yeniden bağlan'**
   String get autoReconnectTitle;
-
-  /// Ayarlar - Bağlantı
-  ///
-  /// In tr, this message translates to:
-  /// **'Bağlantı koparsa kendiliğinden dener'**
-  String get autoReconnectSubtitle;
 
   /// Ayarlar - Bağlantı
   ///
@@ -3212,7 +3188,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Bağlantı
   ///
   /// In tr, this message translates to:
-  /// **'Kapalıyken yalnız eklediğin adresler kullanılır'**
+  /// **'Kapalıyken yalnız eklediğiniz adresler kullanılır'**
   String get discoverySubtitle;
 
   /// Ayarlar - Bağlantı
@@ -3224,7 +3200,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Bağlantı
   ///
   /// In tr, this message translates to:
-  /// **'Dosya aktarmadan önce onay ister'**
+  /// **'Dosya aktarmadan önce sorar'**
   String get askMobileSubtitle;
 
   /// Ayarlar - Bağlantı
@@ -3248,12 +3224,6 @@ abstract class RcLocalizations {
   /// Ayarlar - Bağlantı
   ///
   /// In tr, this message translates to:
-  /// **'Elle eklerken kullanılır'**
-  String get addressSubtitle;
-
-  /// Ayarlar - Bağlantı
-  ///
-  /// In tr, this message translates to:
   /// **'Port'**
   String get portTitle;
 
@@ -3272,7 +3242,7 @@ abstract class RcLocalizations {
   /// Aktarımda mobil veri onayı
   ///
   /// In tr, this message translates to:
-  /// **'Bu ağ ölçülü görünüyor. Aktarım mobil verini kullanabilir.'**
+  /// **'Aktarım mobil verinizi kullanabilir.'**
   String get mobileDataBody;
 
   /// Aktarımda mobil veri onayı
@@ -3314,7 +3284,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Ekran ve kontrol
   ///
   /// In tr, this message translates to:
-  /// **'Kapattığınız yayının son görüntüsü silik görünür. Yalnız bellekte durur, uygulama kapanınca silinir.'**
+  /// **'Son izlediğiniz görüntü silik görünür. Uygulama kapanınca silinir.'**
   String get lastFrameHint;
 
   /// Ekran kutusu
@@ -3338,7 +3308,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Ekran ve kontrol
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar ekranının altındaki Ctrl, Esc, F1 gibi tuşlar'**
+  /// **'Ekranın altında Ctrl, Esc, F1 gibi tuşlar görünür'**
   String get showKeysSubtitle;
 
   /// Ayarlar - Ekran ve kontrol
@@ -3368,7 +3338,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Ekran ve kontrol
   ///
   /// In tr, this message translates to:
-  /// **'Yakalanan klavyeyi bu PC\'ye geri verir'**
+  /// **'Basınca klavye yeniden bu PC\'de çalışır'**
   String get releaseKeySubtitle;
 
   /// Ayarlar - Ekran ve kontrol
@@ -3382,12 +3352,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Dokunma şekli'**
   String get touchModeTitle;
-
-  /// Ayarlar - Ekran ve kontrol
-  ///
-  /// In tr, this message translates to:
-  /// **'PC ekranını kontrol ederken'**
-  String get touchModeSubtitle;
 
   /// Ayarlar - Ekran ve kontrol
   ///
@@ -3482,7 +3446,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'İsteğe bağlı; örneğin Ev ya da Tailscale'**
+  /// **'Örneğin Ev ya da Tailscale'**
   String get addressNameHint;
 
   /// Ayarlar - Cihazlar
@@ -3494,7 +3458,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'Bütün adresler birlikte denenir; elle eklenenler kendiliğinden silinmez'**
+  /// **'Bütün adresler birlikte denenir'**
   String get addressNewSubtitle;
 
   /// Ayarlar - Cihazlar
@@ -3554,13 +3518,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Cihazlar
   ///
   /// In tr, this message translates to:
-  /// **'Dosyalar bölümünde'**
-  String get hiddenFilesSubtitle;
-
-  /// Ayarlar - Cihazlar
-  ///
-  /// In tr, this message translates to:
-  /// **'Yeniden kullanmak için eşleştirmen gerekir'**
+  /// **'Yeniden kullanmak için eşleştirmeniz gerekir'**
   String get removeDeviceSubtitle;
 
   /// Bu cihaza erişim
@@ -3574,12 +3532,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Yeni kumanda'**
   String get newController;
-
-  /// Bu cihaza erişim
-  ///
-  /// In tr, this message translates to:
-  /// **'QR kodu ya da 6 haneli kodla'**
-  String get newControllerHint;
 
   /// Bu cihaza erişim
   ///
@@ -3674,7 +3626,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Hakkında
   ///
   /// In tr, this message translates to:
-  /// **'Yönetici onayı ister; dosya bu PC\'de kalır'**
+  /// **'Dosya bu PC\'de kalır, yönetici onayı istenir'**
   String get logExportHint;
 
   /// Ayarlar - Hakkında
@@ -3698,7 +3650,7 @@ abstract class RcLocalizations {
   /// Ayarlar - Hakkında
   ///
   /// In tr, this message translates to:
-  /// **'Günlük dışa aktarılamadı. Bu PC\'de yazılabilen bir klasör seçin; ağ sürücüsüne kaydedilemez.'**
+  /// **'Günlük kaydedilemedi. Bu PC\'de başka bir klasör seçin.'**
   String get logExportFailed;
 
   /// Ayarlar - Hakkında
@@ -3728,19 +3680,19 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Yönetilecek cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.'**
+  /// **'Yöneteceğiniz cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın.'**
   String get helpPairing1;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Kumanda olacak cihazda Cihazlar sayfasında \"Cihaz ekle\"yi seçin; telefonda QR kodunu tarayın ya da adresi, portu ve 6 haneli kodu girin.'**
+  /// **'Öteki cihazda \"Cihaz ekle\"yi seçip QR kodu tarayın ya da 6 haneli kodu girin.'**
   String get helpPairing2;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'İki ekranda çıkan doğrulama kodu aynıysa onaylayın. Farklıysa iptal edin: araya giren biri olabilir.'**
+  /// **'İki ekrandaki kod aynıysa onaylayın. Değilse iptal edin, araya biri girmiş olabilir.'**
   String get helpPairing3;
 
   /// Yardım
@@ -3752,19 +3704,19 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Yönetilecek cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de ağ profilinin Özel olması gerekir: Windows Ayarları, Ağ ve İnternet.'**
+  /// **'Cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de Windows Ayarları → Ağ ve İnternet bölümünde ağ profili Özel olmalı.'**
   String get helpConnection1;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz listede görünmüyorsa adresiyle ekleyin. Adres, o cihazda Ayarlar → Bağlantı bölümünde yazar; port 47800\'dür.'**
+  /// **'Cihaz listede yoksa adresiyle ekleyin. Adresi o cihazda Ayarlar → Bağlantı bölümünde bulursunuz, port 47800\'dür.'**
   String get helpConnection2;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Ev dışında Tailscale gibi bir VPN kullanın ve VPN adresini Ayarlar → Cihazlar bölümünde ek adres olarak girin. Modemde port açmayın.'**
+  /// **'Ev dışında Tailscale gibi bir VPN kullanın, VPN adresini Ayarlar → Cihazlar bölümünde ekleyin. Modemde port açmayın.'**
   String get helpConnection3;
 
   /// Yardım
@@ -3776,19 +3728,19 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'PC\'den PC\'ye bağlanırken görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye tek başına basıp bırakın; Sağ Ctrl yoksa Ctrl+Alt+Shift+K.'**
+  /// **'Görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye, o yoksa Ctrl+Alt+Shift+K\'ye basın.'**
   String get helpScreen1;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Win+L ve Ctrl+Alt+Del her zaman önünüzdeki PC\'de çalışır. Karşı PC için ekranın üst çubuğundaki düğmeleri kullanın.'**
+  /// **'Win+L ve Ctrl+Alt+Del hep önünüzdeki PC\'de çalışır. Karşı PC için üst çubuktaki düğmeleri kullanın.'**
   String get helpScreen2;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Kilit ekranı ya da yönetici penceresi açıkken görüntü gelmiyorsa \"Yönetici olarak bağlan\" seçeneğini kullanın.'**
+  /// **'Kilit ekranında ya da yönetici penceresinde görüntü gelmiyorsa \"Yönetici olarak bağlan\"ı kullanın.'**
   String get helpScreen3;
 
   /// Yardım
@@ -3800,19 +3752,19 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Dosyaları iki yönde aktarabilirsiniz. Dosyalar → Aktarımlar bütün cihazlardaki aktarımları gösterir.'**
+  /// **'Dosyaları iki yönde de aktarabilirsiniz. Hepsini Dosyalar → Aktarımlar\'da görürsünüz.'**
   String get helpFiles1;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı koparsa aktarım yeniden bağlanınca kaldığı yerden sürer. Mobil veride önce size sorulur.'**
+  /// **'Bağlantı koparsa aktarım sonra kaldığı yerden sürer. Mobil veride önce size sorulur.'**
   String get helpFiles2;
 
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" izni verilmelidir.'**
+  /// **'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" iznini verin.'**
   String get helpFiles3;
 
   /// Yardım
@@ -3830,7 +3782,7 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'İzinler aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları için gerekir; ekran içeriğini okumaz.'**
+  /// **'İzinler de aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları içindir, ekranınızı okumaz.'**
   String get helpPermissions2;
 
   /// Yardım
@@ -3944,12 +3896,6 @@ abstract class RcLocalizations {
   /// Mesajlaşma
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş cihazlarla yazışma'**
-  String get messagesPcHint;
-
-  /// Mesajlaşma
-  ///
-  /// In tr, this message translates to:
   /// **'Eşleşmiş cihaz yok'**
   String get messagesNoDevice;
 
@@ -3980,7 +3926,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki kişi kabul ederse başlar. Ses ve görüntü doğrudan iki cihaz arasında gider, kaydedilmez.'**
+  /// **'Bilgisayardaki kişi kabul edince başlar. Görüşme kaydedilmez.'**
   String get callHint;
 
   /// Görüşme (4.0)
@@ -3992,7 +3938,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarın mikrofonu açılır; karşıdakini duyarsınız'**
+  /// **'Bilgisayarın mikrofonu açılır, karşıyı duyarsınız'**
   String get callReceiveHint;
 
   /// Görüşme (4.0)
@@ -4004,7 +3950,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Mikrofonunuz açılır; sesiniz bilgisayarda çalar'**
+  /// **'Mikrofonunuz açılır, sesiniz bilgisayardan duyulur'**
   String get callSendHint;
 
   /// Görüşme (4.0)
@@ -4076,7 +4022,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Mikrofonunuz açık; {name} sizi duyuyor'**
+  /// **'Mikrofonunuz açık, {name} sizi duyuyor'**
   String callPcMicOn(String name);
 
   /// Görüşme (4.0)
@@ -4136,13 +4082,13 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarda görüşme göstergesi açılamadığı için görüşme yapılmadı'**
+  /// **'Bilgisayarda görüşme uyarısı gösterilemediği için görüşme başlamadı'**
   String get callEndIndicator;
 
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki görüşme göstergesi kapandığı için görüşme bitti'**
+  /// **'Bilgisayardaki görüşme uyarısı kapandığı için görüşme bitti'**
   String get callEndIndicatorLost;
 
   /// Görüşme (4.0)
@@ -4160,13 +4106,13 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Mikrofon ya da kamera açılamadı. Takılı olduğunu ve Windows ya da telefon ayarlarında izin verildiğini denetleyin.'**
+  /// **'Mikrofon ya da kamera açılamadı. Takılı olduğuna ve izin verildiğine bakın.'**
   String get callEndMedia;
 
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'İki cihaz arasında bağlantı kurulamadı. Aynı ağda olduklarını denetleyin.'**
+  /// **'Bağlantı kurulamadı. İki cihazın aynı ağda olduğuna bakın.'**
   String get callEndConnect;
 
   /// Görüşme (4.0)
@@ -4190,13 +4136,13 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Ses göndermek için telefonda mikrofon izni verin ya da Ses gönder\'i kapatın'**
+  /// **'Ses göndermek için telefonda mikrofon izni verin'**
   String get callMicDenied;
 
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Az önce kabul edilmedi. {n} saniye sonra yeniden isteyebilirsiniz.'**
+  /// **'İsteğiniz kabul edilmedi. {n} saniye sonra yeniden isteyebilirsiniz.'**
   String callCooldown(int n);
 
   /// Görüşme (4.0)
@@ -4226,7 +4172,7 @@ abstract class RcLocalizations {
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarın kamerası açılır; karşıdakini görürsünüz'**
+  /// **'Bilgisayarın kamerası açılır, karşıyı görürsünüz'**
   String get callVideoReceiveHint;
 
   /// Görüntülü görüşme (4.1)
@@ -4244,7 +4190,7 @@ abstract class RcLocalizations {
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Kameranız açılır; bilgisayarda görünürsünüz'**
+  /// **'Kameranız açılır, bilgisayarda görünürsünüz'**
   String get callVideoSendHint;
 
   /// Görüntülü görüşme (4.1)
@@ -4274,7 +4220,7 @@ abstract class RcLocalizations {
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Kameranız açık; {name} sizi görüyor'**
+  /// **'Kameranız açık, {name} sizi görüyor'**
   String callPcCamOn(String name);
 
   /// Görüntülü görüşme (4.1)
@@ -4340,19 +4286,19 @@ abstract class RcLocalizations {
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Açılamadı: {media}. Bağlı olduğunu ve başka uygulamada kullanılmadığını denetleyin.'**
+  /// **'{media} açılamadı. Bağlı olduğuna ve başka bir uygulamada kullanılmadığına bakın.'**
   String callFailed(String media);
 
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Görüntü göndermek için telefonda kamera izni verin ya da Görüntü gönder\'i kapatın'**
+  /// **'Görüntü göndermek için telefonda kamera izni verin'**
   String get callCameraDenied;
 
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Ayarlar → Bu cihaz → Telefonu kamera yap\'ı durdurun.'**
+  /// **'Kameranız şu an bilgisayara görüntü gönderiyor. Önce \"Telefonu kamera yap\"ı durdurun.'**
   String get callCameraBusy;
 
   /// Görüntülü görüşme (4.1)
@@ -4364,7 +4310,7 @@ abstract class RcLocalizations {
   /// Telefonu kamera yap (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Kameranız şu an görüşmede kullanılıyor. Önce görüşmeyi bitirin ya da görüşmede kameranızı kapatın.'**
+  /// **'Kameranız görüşmede kullanılıyor. Önce görüşmeyi bitirin.'**
   String get cameraInCall;
 
   /// Uygulamalar
@@ -4466,7 +4412,7 @@ abstract class RcLocalizations {
   /// Uygulamalar
   ///
   /// In tr, this message translates to:
-  /// **'{title} hâlâ açık; PC\'de yanıt bekliyor olabilir'**
+  /// **'{title} hâlâ açık, PC\'de bir soru bekliyor olabilir'**
   String windowStillOpen(String title);
 
   /// Uygulamalar
@@ -4508,7 +4454,7 @@ abstract class RcLocalizations {
   /// Uygulamalar
   ///
   /// In tr, this message translates to:
-  /// **'{name} PC\'nin listesinde yok; liste yenileniyor'**
+  /// **'{name} artık PC\'de yok, liste yenileniyor'**
   String appGone(String name);
 
   /// Pano (Faz 11)
@@ -4526,7 +4472,7 @@ abstract class RcLocalizations {
   /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarda kopyaladığınız metin bu telefona gelir. Telefonda kopyaladığınız metin, bu uygulama açıkken ya da açtığınız anda bilgisayara gider.'**
+  /// **'Bilgisayarda kopyaladığınız metin bu telefona gelir. Telefondaki metin, uygulama açıkken bilgisayara gider.'**
   String get clipboardHintPhone;
 
   /// Pano eşitleme (ADR-0043)
@@ -4538,7 +4484,7 @@ abstract class RcLocalizations {
   /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Bu PC\'de kopyaladığınız metin telefona da kopyalanır. Telefondan buraya gelmesi için telefondaki uygulamada bu PC eşleşmiş olmalıdır.'**
+  /// **'Bu PC\'de kopyaladığınız metin telefona da gider.'**
   String get clipboardHintToPhone;
 
   /// Pano eşitleme (ADR-0043)
@@ -4562,13 +4508,13 @@ abstract class RcLocalizations {
   /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Son: {time} · Gizli işaretli içerik aktarılmadı'**
+  /// **'Son: {time} · Gizli metin gönderilmedi'**
   String clipboardLastSensitive(String time);
 
   /// Pano eşitleme (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Son: {time} · Metin çok uzun, aktarılmadı (en çok 128 KB)'**
+  /// **'Son: {time} · Metin çok uzun olduğu için gönderilmedi'**
   String clipboardLastTooLarge(String time);
 
   /// Pano eşitleme (ADR-0043)
@@ -4586,7 +4532,7 @@ abstract class RcLocalizations {
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Sürücüyü bilgisayardan kurun: bilgisayardaki Remote Control\'de Ayarlar → Bu PC\'ye erişim → Oyun kolu sürücüsü → Kur. Bitince bilgisayarı yeniden başlatıp buradan yeniden denetleyin.'**
+  /// **'Bilgisayarda Ayarlar → Bu PC\'ye erişim bölümünden sürücüyü kurun. Bilgisayarı yeniden başlatıp yeniden denetleyin.'**
   String get padDriverMissingHint;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
@@ -4604,7 +4550,7 @@ abstract class RcLocalizations {
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Telefonu oyun kolu olarak kullanmak için gerekir. Resmî adreslerinden indirilir ve kurulur.'**
+  /// **'Telefonu oyun kolu olarak kullanmak için gerekir.'**
   String get padSetupHint;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
@@ -4646,7 +4592,7 @@ abstract class RcLocalizations {
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Kuruluyor… Bu sırada USB aygıtları kısa süre kopabilir.'**
+  /// **'Kuruluyor… Klavye ve fare kısa süre kopabilir.'**
   String get padSetupInstalling;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
@@ -4658,31 +4604,31 @@ abstract class RcLocalizations {
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'GitHub\'daki resmî sayfalarından iki program indirilir (yaklaşık 40 MB) ve kurulur:\n\n• usbip-win2 0.9.8.1 — sürücü (BSD-2-Clause)\n• VIIPER 0.10.1 — kol sunucusu (GPL-3.0)\n\nWindows yönetici onayı ister. Kurulurken USB aygıtları (klavye, fare, disk) kısa süre kopabilir; açık dosyalarınızı kaydedin. Sonunda bilgisayarı yeniden başlatmanız gerekir.\n\nSürücü Windows çekirdeğinde çalışır; hatalı bir sürüm mavi ekrana yol açabilir. Önce bir geri yükleme noktası oluşturmanız önerilir.'**
+  /// **'İki program resmî sayfalarından indirilip kurulur:\n\n• usbip-win2 0.9.8.1, BSD-2-Clause\n• VIIPER 0.10.1, GPL-3.0\n\nAçık dosyalarınızı önce kaydedin. Klavye, fare ve disk kısa süre kopabilir, sonunda bilgisayarı yeniden başlatmanız gerekir.\n\nSürücü nadiren mavi ekrana yol açabilir. Önce bir geri yükleme noktası oluşturun.'**
   String get padSetupConfirmBody;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Yönetici onayı verilmedi; hiçbir şey kurulmadı.'**
+  /// **'Yönetici onayı verilmedi, hiçbir şey kurulmadı.'**
   String get padSetupCancelled;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'İndirilemedi. İnternet bağlantısını denetleyip yeniden deneyin.'**
+  /// **'İndirilemedi. İnternet bağlantınıza bakıp yeniden deneyin.'**
   String get padSetupOffline;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.'**
+  /// **'İndirilen dosya güvenlik kontrolünden geçmedi, kurulmadı.'**
   String get padSetupUntrusted;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
   ///
   /// In tr, this message translates to:
-  /// **'Sürücünün kurulum programı hata verdi. Bilgisayarı yeniden başlatıp yeniden deneyin.'**
+  /// **'Sürücü kurulamadı. Bilgisayarı yeniden başlatıp yeniden deneyin.'**
   String get padSetupInstallerFailed;
 
   /// Oyun kolu sürücüsü kurulumu (ADR-0044)
@@ -4724,7 +4670,7 @@ abstract class RcLocalizations {
   /// Bilgisayara gönder (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş bilgisayar yok. Önce Uzaktan Kontrol uygulamasında bilgisayarınızı eşleştirin.'**
+  /// **'Eşleşmiş bilgisayar yok. Önce bilgisayarınızı eşleştirin.'**
   String get sendTextNoPc;
 
   /// Bilgisayara gönder (ADR-0043)
@@ -4736,7 +4682,7 @@ abstract class RcLocalizations {
   /// Bilgisayara gönder (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Metin çok uzun (en çok 128 KB).'**
+  /// **'Metin çok uzun.'**
   String get sendTextTooLarge;
 
   /// Bilgisayara gönder (ADR-0043)
@@ -4748,7 +4694,7 @@ abstract class RcLocalizations {
   /// Bilgisayara gönder (ADR-0043)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki uygulama eski sürüm. Güncelleyip yeniden deneyin.'**
+  /// **'Bilgisayardaki uygulama eski. Güncelleyip yeniden deneyin.'**
   String get sendTextOldAgent;
 
   /// Pano (Faz 11)
@@ -4766,7 +4712,7 @@ abstract class RcLocalizations {
   /// Pano (Faz 11)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş cihazlar bu PC\'de kopyalanan metni alabilir ve panosuna metin yazabilir'**
+  /// **'Eşleşmiş cihazlar bu PC\'de kopyaladığınız metni alabilir, buraya metin gönderebilir'**
   String get allowClipboardHint;
 
   /// Pano (Faz 11)
@@ -4796,7 +4742,7 @@ abstract class RcLocalizations {
   /// Bildirimler (Faz 12)
   ///
   /// In tr, this message translates to:
-  /// **'Yeni bildirimler Windows uyarısı olarak çıkar. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür'**
+  /// **'Telefonun bildirimleri burada da çıkar'**
   String get mirrorSwitchHint;
 
   /// Bildirimler (Faz 12)
@@ -4814,13 +4760,13 @@ abstract class RcLocalizations {
   /// Bildirimler (Faz 12)
   ///
   /// In tr, this message translates to:
-  /// **'Telefonda bildirim paylaşımı kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim → Bildirim paylaşımı\'nı açın ve istenen Android iznini verin.'**
+  /// **'Telefonda bildirim paylaşımı kapalı. Telefonda Ayarlar → Bu telefona erişim bölümünden açın.'**
   String get notificationsNoPermission;
 
   /// Bildirimler (Faz 12)
   ///
   /// In tr, this message translates to:
-  /// **'Telefondaki uygulama bildirim paylaşımını desteklemiyor. Uygulamayı güncelleyin.'**
+  /// **'Telefondaki uygulama bunu desteklemiyor. Uygulamayı güncelleyin.'**
   String get notificationsUnsupported;
 
   /// Bildirimler (Faz 12)
@@ -4886,7 +4832,7 @@ abstract class RcLocalizations {
   /// Bildirimler (Faz 12)
   ///
   /// In tr, this message translates to:
-  /// **'Bunu isteyen eşleşmiş bilgisayarlar bu telefonun bildirimlerini görür ve kapatabilir. Mesaj ve banka bildirimlerinin içeriği de görünür'**
+  /// **'Eşleşmiş bilgisayarlar bu telefonun bildirimlerini görür ve kapatabilir. Mesaj ve banka bildirimleri de görünür.'**
   String get allowNotificationsHint;
 
   /// Bildirimler (Faz 12)
@@ -4898,7 +4844,7 @@ abstract class RcLocalizations {
   /// Bildirimler (Faz 12)
   ///
   /// In tr, this message translates to:
-  /// **'Açılan ekranda Uzaktan Kontrol\'e izin verin. Android \"Kısıtlanmış ayar\" derse uygulama bilgisi ekranındaki üç nokta menüsünden kısıtlı ayarlara izin verin'**
+  /// **'Açılan ekranda Uzaktan Kontrol\'e izin verin. \"Kısıtlanmış ayar\" yazarsa uygulama bilgisinde üç noktadan kısıtlı ayarlara izin verin.'**
   String get notificationAccessNeededHint;
 
   /// Bildirimler (Faz 12)
@@ -4946,31 +4892,31 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'PC\'yi yeniden başlatıp yeniden deneyin. VIIPER kullanıyorsanız usbip-win2\'nin de kurulu olduğundan emin olun. Sürerse sürücüyü kaldırıp yeniden kurun.'**
+  /// **'PC\'yi yeniden başlatıp yeniden deneyin. Düzelmezse sürücüyü kaldırıp yeniden kurun.'**
   String get padDriverErrorHint;
 
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Kol sunucusu (VIIPER) ağdaki diğer cihazlara açık. PC\'de VIIPER\'ı kapatın; Remote Control onu yalnız bu PC\'ye açık olarak kendisi başlatır.'**
+  /// **'VIIPER ağdaki başka cihazlara açık çalışıyor. PC\'de VIIPER\'ı kapatın, gerekince kendiliğinden açılır.'**
   String get padDriverExposed;
 
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'PC\'de açık bir kullanıcı oturumu yok. PC\'de oturum açıp yeniden deneyin.'**
+  /// **'PC\'de oturum açık değil. Oturum açıp yeniden deneyin.'**
   String get padDriverNoSession;
 
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Bu PC\'deki sürüm oyun kolunu desteklemiyor. PC\'deki uygulamayı güncelleyin.'**
+  /// **'Bu PC\'deki sürüm oyun kolunu desteklemiyor. PC\'yi güncelleyin.'**
   String get padUnsupported;
 
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'PC\'ye en çok {max} kol bağlanabilir ve hepsi kullanılıyor. Başka bir telefonda kolu kapatın.'**
+  /// **'PC\'ye en çok {max} kol bağlanır. Başka bir telefondaki kolu kapatın.'**
   String padLimit(int max);
 
   /// Oyun kolu
@@ -4994,7 +4940,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Bir hazır düzeni kopyalayıp düğmelerin yerini, boyutunu ve hassasiyetini oyununuza göre değiştirebilirsiniz.'**
+  /// **'Hazır bir düzeni kopyalayıp düğmeleri istediğiniz gibi yerleştirin.'**
   String get padMineEmpty;
 
   /// Oyun kolu
@@ -5066,7 +5012,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Telefonu direksiyon gibi eğin; gaz ve fren kademeli'**
+  /// **'Telefonu direksiyon gibi eğin'**
   String get padRaceHint;
 
   /// Oyun kolu
@@ -5090,7 +5036,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Eğerek yönlendirin; gaz kolu bırakınca yerinde kalır'**
+  /// **'Eğerek yönlendirin, gaz kolu bıraktığınız yerde kalır'**
   String get padFlightHint;
 
   /// Oyun kolu
@@ -5114,13 +5060,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Oyunun titreşimi telefonda hissedilir'**
-  String get padVibrationHint;
-
-  /// Oyun kolu
-  ///
-  /// In tr, this message translates to:
-  /// **'Çevrim içi oyunlar: bazı oyunların hile koruması sanal kolları reddeder ya da hesaba yaptırım uygulayabilir. Emin değilseniz çevrim içi oyunlarda kullanmayın.'**
+  /// **'Bazı çevrim içi oyunlar sanal kolu hile sayıp hesabınızı kapatabilir. Emin değilseniz çevrim içi oyunlarda kullanmayın.'**
   String get padOnlineWarning;
 
   /// Oyun kolu
@@ -5204,7 +5144,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Bu telefonda gereken hareket algılayıcısı yok; dokunmatik çubuğu kullanın.'**
+  /// **'Bu telefonda hareket algılayıcısı yok. Dokunmatik çubuğu kullanın.'**
   String get padNoMotion;
 
   /// Oyun kolu
@@ -5252,13 +5192,13 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'L3 (sol çubuğa basma)'**
+  /// **'L3, sol çubuğa basma'**
   String get padButtonL3;
 
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'R3 (sağ çubuğa basma)'**
+  /// **'R3, sağ çubuğa basma'**
   String get padButtonR3;
 
   /// Oyun kolu
@@ -5270,7 +5210,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'{name} (gizli)'**
+  /// **'{name}, gizli'**
   String padHiddenPart(String name);
 
   /// Oyun kolu
@@ -5408,7 +5348,7 @@ abstract class RcLocalizations {
   /// Oyun kolu
   ///
   /// In tr, this message translates to:
-  /// **'Kapalıyken yalnız LT basılıyken nişan alınır'**
+  /// **'Kapalıyken nişan yalnız LT\'ye basınca çalışır'**
   String get padGyroAlwaysHint;
 
   /// Oyun kolu
@@ -5438,7 +5378,7 @@ abstract class RcLocalizations {
   /// Cihaz ekle
   ///
   /// In tr, this message translates to:
-  /// **'Ağ ya da bilgisayarda uygulama gerekmez; fare, klavye ve oyun kolu çalışır'**
+  /// **'Fare, klavye ve oyun kolu çalışır, bilgisayara kurulum gerekmez'**
   String get btAddEntryHint;
 
   /// Cihazlar
@@ -5486,7 +5426,7 @@ abstract class RcLocalizations {
   /// Fare ve klavye
   ///
   /// In tr, this message translates to:
-  /// **'Windows girişi kabul etmedi. Kilit ekranında ve yönetici onayı sorusunda bu yol çalışmaz.'**
+  /// **'Windows bunu kabul etmedi. Kilit ekranında ve yönetici sorusunda çalışmaz.'**
   String get inputBlocked;
 
   /// Fare ve klavye
@@ -5498,7 +5438,7 @@ abstract class RcLocalizations {
   /// Fare ve klavye
   ///
   /// In tr, this message translates to:
-  /// **'Kilit ekranında ve yönetici olarak açılan pencerelerde Windows bu yolu kabul etmez. Telefon Bluetooth\'tan bağlanınca oralarda da çalışır.'**
+  /// **'Kilit ekranında ve yönetici pencerelerinde çalışmaz. Oralar için telefonu Bluetooth\'tan bağlayın.'**
   String get inputNetHint;
 
   /// Bluetooth ile kumanda
@@ -5516,7 +5456,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Telefonun üreticisi bu özelliği kapatmış; uygulama açamaz. Bilgisayarı Wi-Fi üzerinden yönetebilirsiniz: Cihazlar sayfasından bilgisayarı açın.'**
+  /// **'Bu özelliği telefonun üreticisi kapatmış. Bilgisayarı Wi-Fi üzerinden yönetebilirsiniz.'**
   String get btUnsupportedHint;
 
   /// Bluetooth ile kumanda
@@ -5528,7 +5468,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Telefonun bilgisayara klavye olarak bağlanabilmesi için “Yakındaki cihazlar” iznini verin. Konum istenmez.'**
+  /// **'Bilgisayara bağlanmak için “Yakındaki cihazlar” iznini verin. Konumunuz istenmez.'**
   String get btPermissionHint;
 
   /// Bluetooth ile kumanda
@@ -5564,7 +5504,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Telefonu klavye olarak kullanan başka bir uygulama açıksa kapatın, sonra yeniden deneyin.'**
+  /// **'Telefonu klavye olarak kullanan başka bir uygulama varsa kapatıp yeniden deneyin.'**
   String get btFailedHint;
 
   /// Bluetooth ile kumanda
@@ -5600,7 +5540,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar açık, yakında ve Bluetooth\'u açık olmalı. Yine olmazsa aşağıdaki adımlarla yeniden ekleyin.'**
+  /// **'Bilgisayar açık ve yakında, Bluetooth\'u açık olmalı. Olmazsa aşağıdaki adımlarla yeniden ekleyin.'**
   String get btConnectFailedHint;
 
   /// Bluetooth ile kumanda
@@ -5612,7 +5552,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayara ulaşıldı ama bağlantıyı kabul etmedi. Eşleme büyük olasılıkla bu sayfa kapalıyken yapılmış. Aşağıdaki adımlarla eşlemeyi iki tarafta da silip bu sayfa açıkken yeniden ekleyin.'**
+  /// **'Bilgisayar bağlantıyı kabul etmedi. Eşlemeyi iki tarafta da silip aşağıdaki adımlarla yeniden ekleyin.'**
   String get btRefusedHint;
 
   /// Bluetooth ile kumanda
@@ -5690,13 +5630,13 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Eşleme bitene kadar bu sayfa açık kalmalı. Telefonun Bluetooth ayarından ya da sayfa kapalıyken eşlenen bilgisayar, telefonu klavye olarak tanımaz.'**
+  /// **'Eşleme bitene kadar bu sayfayı kapatmayın.'**
   String get btAddOld;
 
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'1. Bilgisayar telefonla daha önce eşlendiyse o eşlemeyi iki tarafta da silin: Windows\'ta telefonu kaldırın, telefonda Bluetooth ayarlarından bilgisayarın eşlemesini kaldırın. Sonra bu sayfaya dönün.'**
+  /// **'1. Bilgisayar daha önce eşlendiyse eşlemeyi iki tarafta da silin.'**
   String get btAdd1;
 
   /// Bluetooth ile kumanda
@@ -5708,7 +5648,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'3. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth yolunu açın ve bu telefonu seçin.'**
+  /// **'3. Windows\'ta Ayarlar → Bluetooth ve cihazlar → Cihaz ekle → Bluetooth\'u açıp bu telefonu seçin.'**
   String get btAdd3;
 
   /// Bluetooth ile kumanda
@@ -5732,7 +5672,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Bu yol bilgisayardaki uygulamadan geçmez: uygulamanın izinleri ve cihaz listesi burada geçerli değildir. Erişimi kaldırmak için telefonu Windows\'un Bluetooth cihazlarından silin.'**
+  /// **'Uygulamadaki izinler burada geçmez. Erişimi kaldırmak için telefonu Windows\'un Bluetooth cihazlarından silin.'**
   String get btSafety;
 
   /// Bluetooth ile kumanda
@@ -5816,7 +5756,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Windows\'taki düzenle aynı olmalı; yoksa yanlış harf çıkar.'**
+  /// **'Windows\'taki düzenle aynı olsun, yoksa yanlış harf çıkar.'**
   String get btLayoutHint;
 
   /// Bluetooth ile kumanda
@@ -5834,7 +5774,7 @@ abstract class RcLocalizations {
   /// Bluetooth ile kumanda
   ///
   /// In tr, this message translates to:
-  /// **'Bazı oyunlar bu kolu görmez; Steam\'de Steam Input\'u açın. Oyun için önerilen yol, bilgisayarın sayfasındaki Wi-Fi koludur. Bluetooth kolunda titreşim yoktur.'**
+  /// **'Oyun bu kolu görmezse Steam\'de Steam Input\'u açın. Titreşim için Wi-Fi kolunu kullanın.'**
   String get btPadHint;
 
   /// Bluetooth ile kumanda
@@ -5846,7 +5786,7 @@ abstract class RcLocalizations {
   /// Dosya açma
   ///
   /// In tr, this message translates to:
-  /// **'Program ve betik dosyaları buradan açılmaz; yalnız indirilebilir.'**
+  /// **'Program dosyaları burada açılmaz. İndirebilirsiniz.'**
   String get viewerBlocked;
 
   /// Dosya açma
@@ -5966,13 +5906,13 @@ abstract class RcLocalizations {
   /// Kısayol paneli
   ///
   /// In tr, this message translates to:
-  /// **'Ad (isteğe bağlı)'**
+  /// **'Ad'**
   String get shortcutName;
 
   /// Kısayol paneli
   ///
   /// In tr, this message translates to:
-  /// **'Birleşim bilgisayarda öndeki pencereye gider. Yönetici olarak çalışan pencereler almaz; Ctrl + Alt + Delete gönderilemez.'**
+  /// **'Tuşlar bilgisayarda öndeki pencereye gider. Yönetici pencerelerinde çalışmaz.'**
   String get shortcutKeysNote;
 
   /// Kısayol paneli
@@ -6020,7 +5960,7 @@ abstract class RcLocalizations {
   /// Bilgisayarın sesi (1.6)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarda çalan sesi bu telefondan dinleyin; önce bilgisayarda izin sorulur'**
+  /// **'Bilgisayarda çalan sesi bu telefondan dinleyin'**
   String get pcAudioHint;
 
   /// Bilgisayarın sesi (1.6)
@@ -6074,7 +6014,7 @@ abstract class RcLocalizations {
   /// Bilgisayarın sesi (1.6)
   ///
   /// In tr, this message translates to:
-  /// **'Kapalıyken eşleşmiş bir cihaz bu PC\'nin sesini dinlemek isterse burada izin sorulur'**
+  /// **'Kapalıyken biri bu PC\'nin sesini dinlemek isterse size sorulur'**
   String get allowAudioHint;
 
   /// Bilgisayarın sesi (1.6)
@@ -6116,7 +6056,7 @@ abstract class RcLocalizations {
   /// Bilgisayarın sesi (1.6)
   ///
   /// In tr, this message translates to:
-  /// **'Ses kalitesi düşer; mobil veride saatte yaklaşık 170 MB kullanır, tam kalitede 700 MB'**
+  /// **'Ses kalitesi düşer, saatte 700 yerine 170 MB harcar'**
   String get pcAudioLowHint;
 
   /// Sunum (1.7)
@@ -6260,7 +6200,7 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Fotoğraflarınızı bilgisayara yedeklemek için fotoğraflara erişim izni gerekir. Telefondaki fotoğraflar değiştirilmez ve silinmez.'**
+  /// **'Yedeklemek için fotoğraflara izin verin. Telefondaki fotoğraflar değişmez ve silinmez.'**
   String get backupPermission;
 
   /// Fotoğraf yedeği (1.8)
@@ -6272,7 +6212,7 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Fotoğraflara izin verilmedi. Telefonun Ayarlar bölümünden uygulamaya Fotoğraflar iznini verebilirsiniz'**
+  /// **'Fotoğraflara izin verilmedi. Telefonun ayarlarından izin verebilirsiniz.'**
   String get backupNoAccess;
 
   /// Fotoğraf yedeği (1.8)
@@ -6344,25 +6284,25 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Durduruldu; {n} dosya yedeklendi'**
+  /// **'Durduruldu, {n} dosya yedeklendi'**
   String backupCancelled(int n);
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayara ulaşılamadı; {n} dosya yedeklendi, kalanlar sonra sürer'**
+  /// **'Bilgisayara ulaşılamadı. {n} dosya yedeklendi, kalanı sonra yedeklenir.'**
   String backupNoConnection(int n);
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar eşleştirmeyi kaldırmış; yeniden eşleştirin'**
+  /// **'Bilgisayar eşleştirmeyi kaldırmış. Yeniden eşleştirin.'**
   String get backupUnpaired;
 
   /// Fotoğraf yedeği (1.8)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki klasöre yazılamıyor; başka klasör seçin'**
+  /// **'Bu klasöre yazılamıyor. Başka bir klasör seçin.'**
   String get backupBadFolder;
 
   /// Fotoğraf yedeği (1.8)
@@ -6380,7 +6320,7 @@ abstract class RcLocalizations {
   /// Otomatik fotoğraf yedeği (1.8.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bundan sonra çekilen fotoğraflar, telefon şu an bağlı olduğunuz Wi-Fi’dayken bilgisayara kopyalanır'**
+  /// **'Bu Wi-Fi\'dayken yeni fotoğraflar bilgisayara kopyalanır'**
   String get autoBackupSubtitle;
 
   /// Otomatik fotoğraf yedeği (1.8.1)
@@ -6392,7 +6332,7 @@ abstract class RcLocalizations {
   /// Otomatik fotoğraf yedeği (1.8.1)
   ///
   /// In tr, this message translates to:
-  /// **'Ekran görüntüleri, indirilen ve uygulamalardan gelen fotoğraflar'**
+  /// **'Ekran görüntüleri ve indirilen fotoğraflar da yedeklenir'**
   String get autoBackupAllFoldersSubtitle;
 
   /// Otomatik fotoğraf yedeği (1.8.1)
@@ -6410,7 +6350,7 @@ abstract class RcLocalizations {
   /// Otomatik fotoğraf yedeği (1.8.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar telefonla aynı ağda değil; evdeyken açın'**
+  /// **'Bilgisayar bu ağda değil. Evdeyken açın.'**
   String get autoBackupAway;
 
   /// Otomatik fotoğraf yedeği (1.8.1)
@@ -6422,7 +6362,7 @@ abstract class RcLocalizations {
   /// Otomatik fotoğraf yedeği (1.8.1)
   ///
   /// In tr, this message translates to:
-  /// **'{when} tarihindeki yedek bitmedi; kalanlar sonra sürer'**
+  /// **'{when} tarihindeki yedek bitmedi, kalanı sonra sürer'**
   String autoBackupUnfinished(String when);
 
   /// Fotoğraf yedeği (1.8.2)
@@ -6458,7 +6398,7 @@ abstract class RcLocalizations {
   /// Fotoğraf yedeği (1.8.2)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki diskte yer kalmadı; başka klasör seçin ya da yer açın'**
+  /// **'Bilgisayarda yer kalmadı. Yer açın ya da başka bir klasör seçin.'**
   String get backupNoSpace;
 
   /// Bilgisayar uyarıları (1.9)
@@ -6500,7 +6440,7 @@ abstract class RcLocalizations {
   /// Bilgisayar uyarıları (1.9)
   ///
   /// In tr, this message translates to:
-  /// **'Uyarıların görünmesi için telefonun ayarlarından bildirimlere izin verin'**
+  /// **'Uyarıları görmek için telefonun ayarlarından bildirimlere izin verin'**
   String get pcAlertsNoPermission;
 
   /// Biten iş bildirimi (1.9.1)
@@ -6512,7 +6452,7 @@ abstract class RcLocalizations {
   /// Biten iş bildirimi (1.9.1)
   ///
   /// In tr, this message translates to:
-  /// **'Uygulamalar → İşlemler’de zile dokunduğunuz işlemler'**
+  /// **'İşlemler\'de ziline dokunduğunuz işlem bitince'**
   String get pcAlertJobSubtitle;
 
   /// Biten iş bildirimi (1.9.1)
@@ -6542,7 +6482,7 @@ abstract class RcLocalizations {
   /// Bildirime yanıt (1.10)
   ///
   /// In tr, this message translates to:
-  /// **'Bildirimleri gören bilgisayar, mesajlara sizin adınıza yanıt verebilir ve bildirimin düğmelerine basabilir'**
+  /// **'Bilgisayardan sizin adınıza mesaj yanıtlanabilir'**
   String get allowReplyHint;
 
   /// Bildirime yanıt (1.10)
@@ -6572,7 +6512,7 @@ abstract class RcLocalizations {
   /// Bildirime yanıt (1.10)
   ///
   /// In tr, this message translates to:
-  /// **'Bildirim değişmiş ya da kapanmış; gönderilmedi'**
+  /// **'Gönderilmedi, bildirim değişmiş ya da kapanmış'**
   String get notificationChanged;
 
   /// Bildirime yanıt (1.10)
@@ -6626,7 +6566,7 @@ abstract class RcLocalizations {
   /// Paylaş menüsünden dosya gönderme (1.11)
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı koptu; dosya gönderilemedi'**
+  /// **'Bağlantı koptu, dosya gönderilemedi'**
   String get sendFilesNoConnection;
 
   /// Paylaş menüsünden dosya gönderme (1.11)
@@ -6668,7 +6608,7 @@ abstract class RcLocalizations {
   /// Pano kutusunda son aktarım
   ///
   /// In tr, this message translates to:
-  /// **'Son: {time} · Görsel çok büyük, aktarılmadı (en çok 16 MB)'**
+  /// **'Son: {time} · Görsel çok büyük olduğu için gönderilmedi'**
   String clipboardLastImageTooLarge(String time);
 
   /// Pano kutusunda görsel anahtarı, iki yön
@@ -6692,7 +6632,7 @@ abstract class RcLocalizations {
   /// Telefonumu bul (1.13)
   ///
   /// In tr, this message translates to:
-  /// **'Telefon çalıyor; kilidi açılınca ya da iki dakika sonra susar'**
+  /// **'Telefon çalıyor. Kilidi açılınca ya da iki dakika sonra susar.'**
   String get findPhoneRinging;
 
   /// Telefonumu bul (1.13)
@@ -6710,13 +6650,13 @@ abstract class RcLocalizations {
   /// Telefonumu bul (1.13)
   ///
   /// In tr, this message translates to:
-  /// **'Telefonda kapalı. Telefondaki uygulamada Ayarlar → Bu telefona erişim bölümünden açın.'**
+  /// **'Telefonda bu özellik kapalı. Telefonda Ayarlar → Bu telefona erişim bölümünden açın.'**
   String get findPhoneOff;
 
   /// Telefonumu bul (1.13)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş bilgisayarlar bu telefonu sessizdeyken de çaldırabilir'**
+  /// **'Eşleşmiş bilgisayarlar telefonu sessizdeyken de çaldırabilir'**
   String get findPhoneAllowHint;
 
   /// Otomasyonlar (1.14)
@@ -6764,7 +6704,7 @@ abstract class RcLocalizations {
   /// Otomasyonlar (1.14)
   ///
   /// In tr, this message translates to:
-  /// **'Cihaz bu ağda henüz görülmedi; bir kez bağlanınca kural çalışmaya başlar'**
+  /// **'Cihaz bu ağda henüz görülmedi. Bir kez bağlanınca kural çalışır.'**
   String get automationNotSeen;
 
   /// Otomasyonlar (1.14)
@@ -6848,7 +6788,7 @@ abstract class RcLocalizations {
   /// Otomasyonlar (1.14)
   ///
   /// In tr, this message translates to:
-  /// **'Cihazın ağda olduğu yerel ağdan anlaşılır; telefonda uygulamanın açık olması gerekmez. Telefonun Wi-Fi’si kapanırsa da ağdan çıkmış sayılır.'**
+  /// **'Telefonun Wi-Fi\'si kapanırsa da ağdan çıkmış sayılır.'**
   String get automationNetworkNote;
 
   /// Otomasyonlar (1.14)
@@ -6908,13 +6848,13 @@ abstract class RcLocalizations {
   /// Otomasyonlar (1.14)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar o saatte uykudaysa kural çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.'**
+  /// **'Bilgisayar uykudaysa kural çalışmaz. Kapatmadan iki dakika önce haber verilir, iptal edebilirsiniz.'**
   String get automationTimeNote;
 
   /// Otomasyonlar (1.14)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayar prizdeyken çalışmaz. Kapatma iki dakika önceden haber verir ve iptal edilebilir.'**
+  /// **'Bilgisayar prizdeyken çalışmaz. Kapatmadan iki dakika önce haber verilir, iptal edebilirsiniz.'**
   String get automationBatteryNote;
 
   /// Otomasyonlar (1.14)
@@ -6922,12 +6862,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Kural geçmişi'**
   String get automationHistory;
-
-  /// Otomasyonlar (1.14)
-  ///
-  /// In tr, this message translates to:
-  /// **'Son çalışan kurallar'**
-  String get automationHistoryHint;
 
   /// Otomasyonlar (1.14)
   ///
@@ -6998,19 +6932,19 @@ abstract class RcLocalizations {
   /// allowBluetooth açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Ağ yokken eşleşmiş telefonlar Bluetooth\'tan bağlanabilir. Ekran, dosyalar ve ses yine Wi-Fi ister.'**
+  /// **'Wi-Fi yokken telefon Bluetooth\'tan bağlanır. Ekran, dosyalar ve ses Wi-Fi ister.'**
   String get allowBluetoothHint;
 
   /// Bluetooth'tan ilk eşleşme açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Bluetooth\'tan eşleşilecek. Bilgisayarda Uzaktan Kontrol\'ü açıp Cihaz ekle\'deki kodu yazın. Wi-Fi\'de yeniden eşleşmek gerekmez.'**
+  /// **'Bluetooth\'tan eşleşeceksiniz. Bilgisayarda Cihaz ekle\'yi açıp çıkan kodu yazın.'**
   String get btPairHint;
 
   /// Bluetooth'tan eşleşirken bağlanılamadı
   ///
   /// In tr, this message translates to:
-  /// **'Bluetooth\'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol 1.15.1 ya da yenisi kurulu olmalı ve Bluetooth açık olmalı.'**
+  /// **'Bluetooth\'tan ulaşılamadı. Bilgisayarda Uzaktan Kontrol\'ün güncel, Bluetooth\'un açık olduğuna bakın.'**
   String get btTunnelFailed;
 
   /// Bluetooth bağlantısında oyun kolu sayfası
@@ -7022,7 +6956,7 @@ abstract class RcLocalizations {
   /// transport_unsupported ve too_large hataları
   ///
   /// In tr, this message translates to:
-  /// **'Bu işlem Bluetooth bağlantısında yapılamıyor. Wi-Fi\'ye bağlanıp yeniden deneyin.'**
+  /// **'Bu, Bluetooth bağlantısında çalışmaz. Wi-Fi\'ye bağlanıp yeniden deneyin.'**
   String get errNeedsNetwork;
 
   /// Bağlantı seçimi düğmesi ve başlığı
@@ -7076,19 +7010,19 @@ abstract class RcLocalizations {
   /// Seçim, cihazın bağlantısı kapanınca Otomatik'e döner.
   ///
   /// In tr, this message translates to:
-  /// **'Seçim, cihazın bağlantısı kapanınca Otomatik\'e döner.'**
+  /// **'Bağlantı kapanınca seçim Otomatik\'e döner.'**
   String get linkSessionOnly;
 
   /// Seçtiğiniz yola ulaşılamadı. Bağlantı yeniden Otomatik.
   ///
   /// In tr, this message translates to:
-  /// **'Seçtiğiniz yola ulaşılamadı. Bağlantı yeniden Otomatik.'**
+  /// **'Seçtiğiniz bağlantı kurulamadı, Otomatik\'e dönüldü.'**
   String get linkFellBack;
 
   /// Bu yoldan bağlanılamadı. Önceki bağlantı sürüyor.
   ///
   /// In tr, this message translates to:
-  /// **'Bu yoldan bağlanılamadı. Önceki bağlantı sürüyor.'**
+  /// **'Bu bağlantı kurulamadı, önceki sürüyor.'**
   String get linkChooseFailed;
 
   /// Bluetooth'a geçince ekran yayını durur.
@@ -7106,7 +7040,7 @@ abstract class RcLocalizations {
   /// Yayın bağlandı, hiç kare gelmedi
   ///
   /// In tr, this message translates to:
-  /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranı kapalı ya da kilitli olabilir, ya da Windows ekran yakalamaya izin vermiyordur. Ekranı açıp yeniden deneyin.'**
+  /// **'Bağlantı kuruldu ama görüntü gelmiyor. Bilgisayarın ekranını açıp yeniden deneyin.'**
   String get screenNoVideo;
 
   /// Ana ekran kısayolları (2.1)
@@ -7124,7 +7058,7 @@ abstract class RcLocalizations {
   /// Ana ekran kısayolları (2.1)
   ///
   /// In tr, this message translates to:
-  /// **'Ana ekran aracı ve hızlı ayar düğmeleri: kilitle, sesi aç/kapat, fare, \"Kardeşime verdim\". Telefonun ana ekranından ve hızlı ayarlarından eklenir'**
+  /// **'Ana ekrana ve hızlı ayarlara eklediğiniz düğmeler bu bilgisayarda çalışır'**
   String get homeControlsSubtitle;
 
   /// Çalan medya kartı
@@ -7208,13 +7142,13 @@ abstract class RcLocalizations {
   /// callShow açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Telefon çalınca arayan görünür, zil buradan susturulur. Pencereyi kapatınca uygulama saatin yanında çalışmayı sürdürür'**
+  /// **'Telefon çalınca arayan burada görünür, zili buradan susturabilirsiniz'**
   String get callShowHint;
 
   /// Telefon aramaları paylaşmıyor
   ///
   /// In tr, this message translates to:
-  /// **'Önce telefonda Ayarlar → Bu telefona erişim → Gelen aramaları paylaş açılmalı'**
+  /// **'Önce telefonda Ayarlar → Bu telefona erişim → Gelen aramaları paylaş\'ı açın'**
   String get callShowNeedsPhone;
 
   /// Telefondaki anahtar (ADR-0060)
@@ -7226,7 +7160,7 @@ abstract class RcLocalizations {
   /// callShare açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'Arayanın adı eşleşmiş bilgisayarlarda görünür ve zil oradan susturulabilir. Bildirim paylaşımından bağımsızdır'**
+  /// **'Eşleşmiş bilgisayarlar arayanın adını görür ve zili susturabilir'**
   String get callShareHint;
 
   /// Kamera
@@ -7250,13 +7184,13 @@ abstract class RcLocalizations {
   /// 1. Telefonda Uzaktan Kontrol'ü açın. 2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap'a dokunun. 3. Bu bilgisayarı seçip Kamerayı başlat'a dokunun.  Görüntü burada kendiliğinden açılır.
   ///
   /// In tr, this message translates to:
-  /// **'1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.'**
+  /// **'1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.'**
   String get cameraHowSteps;
 
   /// Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.
   ///
   /// In tr, this message translates to:
-  /// **'Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.'**
+  /// **'Kamerayı yalnız telefondan başlatabilirsiniz.'**
   String get cameraPrivacy;
 
   /// Telefonun kamerası hazır
@@ -7331,12 +7265,6 @@ abstract class RcLocalizations {
   /// **'Görüntüyü döndür'**
   String get cameraRotation;
 
-  /// Görüntü yan ya da ters duruyorsa 90 derece çevirir
-  ///
-  /// In tr, this message translates to:
-  /// **'Görüntü yan ya da ters duruyorsa 90 derece çevirir'**
-  String get cameraRotationHint;
-
   /// Döndür
   ///
   /// In tr, this message translates to:
@@ -7382,7 +7310,7 @@ abstract class RcLocalizations {
   /// Kamera bir sorun yüzünden kapandı. Yeniden başlatmayı deneyin.
   ///
   /// In tr, this message translates to:
-  /// **'Kamera bir sorun yüzünden kapandı. Yeniden başlatmayı deneyin.'**
+  /// **'Kamera kapandı. Yeniden başlatın.'**
   String get cameraEndError;
 
   /// Telefonu kamera yap
@@ -7394,7 +7322,7 @@ abstract class RcLocalizations {
   /// Görüntü seçtiğiniz bilgisayarda açılır; ses gönderilmez
   ///
   /// In tr, this message translates to:
-  /// **'Görüntü seçtiğiniz bilgisayarda açılır; ses gönderilmez'**
+  /// **'Görüntü seçtiğiniz bilgisayarda açılır, ses gitmez'**
   String get cameraPhoneHint;
 
   /// Görecek bilgisayar
@@ -7406,7 +7334,7 @@ abstract class RcLocalizations {
   /// Eşleşmiş bilgisayar yok. Önce Ayarlar → Bu cihaz sayfasından bir bilgisayar eşleştirin.
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş bilgisayar yok. Önce Ayarlar → Bu cihaz sayfasından bir bilgisayar eşleştirin.'**
+  /// **'Eşleşmiş bilgisayar yok. Önce bir bilgisayar eşleştirin.'**
   String get cameraNoPc;
 
   /// Önce Erişim ayarlarından bu telefonu uzaktan kontrole açın.
@@ -7448,7 +7376,7 @@ abstract class RcLocalizations {
   /// Kamera izni olmadan başlatılamaz. İzni uygulama ayarlarından verebilirsiniz.
   ///
   /// In tr, this message translates to:
-  /// **'Kamera izni olmadan başlatılamaz. İzni uygulama ayarlarından verebilirsiniz.'**
+  /// **'Kamera izni verilmedi. Telefonun ayarlarından izin verebilirsiniz.'**
   String get cameraNeedsPermission;
 
   /// Ayarları aç
@@ -7466,7 +7394,7 @@ abstract class RcLocalizations {
   /// Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.
   ///
   /// In tr, this message translates to:
-  /// **'Uzun kullanımda telefon ısınır ve pili hızlı biter; şarjda tutun.'**
+  /// **'Telefon ısınır ve pili hızlı biter, şarja takın.'**
   String get cameraPowerHint;
 
   /// Bütün uygulamalarda kullan
@@ -7478,7 +7406,7 @@ abstract class RcLocalizations {
   /// Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür
   ///
   /// In tr, this message translates to:
-  /// **'Kamera açıkken Zoom, Teams ve tarayıcıda Remote Control Kamera adıyla görünür'**
+  /// **'Zoom ve Teams\'te Remote Control Kamera adıyla çıkar'**
   String get cameraEverywhereHint;
 
   /// Görüşme uygulamasında Remote Control Kamera'yı seçin
@@ -7490,19 +7418,19 @@ abstract class RcLocalizations {
   /// Windows 11 gerekir. Görüntü bu uygulamada açılır.
   ///
   /// In tr, this message translates to:
-  /// **'Windows 11 gerekir. Görüntü bu uygulamada açılır.'**
+  /// **'Bunun için Windows 11 gerekir.'**
   String get cameraEverywhereWindows11;
 
   /// Bu özellik kurulum programıyla gelir. Remote Control'ü kurulum paketinden yeniden kurun.
   ///
   /// In tr, this message translates to:
-  /// **'Bu özellik kurulum programıyla gelir. Remote Control\'ü kurulum paketinden yeniden kurun.'**
+  /// **'Bu özellik kurulu değil. Remote Control\'ü kurulum dosyasından yeniden kurun.'**
   String get cameraEverywhereNotInstalled;
 
   /// Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.
   ///
   /// In tr, this message translates to:
-  /// **'Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera\'da masaüstü uygulamalarına izin verip anahtarı yeniden açın.'**
+  /// **'Windows izin vermedi. Ayarlar → Gizlilik ve güvenlik → Kamera\'da masaüstü uygulamalarına izin verin.'**
   String get cameraEverywhereDenied;
 
   /// Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.
@@ -7544,31 +7472,31 @@ abstract class RcLocalizations {
   /// elevationLimit… cümlesinden sonra gelir
   ///
   /// In tr, this message translates to:
-  /// **'Bu yüzden bu işi bir Windows yönetici hesabı onaylar. Parola saklanmaz.'**
+  /// **'Bir Windows yönetici hesabıyla onaylanır. Parola saklanmaz.'**
   String get elevationByAdmin;
 
   /// elevationLimit… cümlesinden sonra gelir
   ///
   /// In tr, this message translates to:
-  /// **'Bu yüzden bu iş ebeveyn parolasıyla onaylanır. Parola saklanmaz.'**
+  /// **'Ebeveyn parolasıyla onaylanır. Parola saklanmaz.'**
   String get elevationByParent;
 
   /// Dijital denge (5.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bir hesapta süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.'**
+  /// **'Bir hesapta süre sınırı var. Bir Windows yönetici hesabının adını ve parolasını girin.'**
   String get elevationAccountRequired;
 
   /// Dijital denge (5.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bu hesapla açılamaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.'**
+  /// **'Bu hesapla açılmaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.'**
   String get elevationNotAdmin;
 
   /// Dijital denge (5.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayardaki bir hesapta süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.'**
+  /// **'Süre sınırı olduğu için bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.'**
   String get elevationAccountBody;
 
   /// Dijital denge (5.0)
@@ -7580,7 +7508,7 @@ abstract class RcLocalizations {
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:
-  /// **'Yönettiğin cihaz'**
+  /// **'Yönettiğiniz cihaz'**
   String get managedDevice;
 
   /// Dijital denge cihaz çubuğu (6.5.2)
@@ -7592,7 +7520,7 @@ abstract class RcLocalizations {
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:
-  /// **'Şu an kullandığın cihaz'**
+  /// **'Şu an kullandığınız cihaz'**
   String get managedHere;
 
   /// Dijital denge cihaz çubuğu (6.5.2)
@@ -7604,19 +7532,19 @@ abstract class RcLocalizations {
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:
-  /// **'Hangi cihazı yöneteceksin?'**
+  /// **'Hangi cihazı yöneteceksiniz?'**
   String get managedChoose;
 
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:
-  /// **'Yaptığın değişiklikler yalnız seçtiğin cihaza gider.'**
+  /// **'Değişiklikler yalnız seçtiğiniz cihazda geçer.'**
   String get managedChooseHint;
 
   /// Güvenlik ağı cihaz çubuğu (6.5.3)
   ///
   /// In tr, this message translates to:
-  /// **'Kuralları sen yönetiyorsun'**
+  /// **'Kuralları siz yönetiyorsunuz'**
   String get managedGuardYou;
 
   /// Güvenlik ağı cihaz çubuğu (6.5.3)
@@ -7634,7 +7562,7 @@ abstract class RcLocalizations {
   /// Dijital denge cihaz çubuğu (6.5.2)
   ///
   /// In tr, this message translates to:
-  /// **'Dijital denge bilgisayarlarda çalışır; telefonda süre sınırı yoktur'**
+  /// **'Dijital denge yalnız bilgisayarlarda çalışır'**
   String get managedPhoneNo;
 
   /// Dijital denge (5.0)
@@ -7652,19 +7580,19 @@ abstract class RcLocalizations {
   /// Dijital denge eklentisi (6.5.1); düğmenin adı Kur
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarda Uzaktan Kontrol\'ü açın, Cihazlar → Dijital denge\'de Kur\'a basın. Buradan kurulamaz.'**
+  /// **'Bilgisayarda Uzaktan Kontrol\'ü açıp Dijital denge sayfasında Kur\'a basın.'**
   String get balanceAbsentHow;
 
   /// Dijital denge eklentisi (6.5.1)
   ///
   /// In tr, this message translates to:
-  /// **'Önceki sınırlar şu anda uygulanmıyor; kurunca kendiliğinden gelir.'**
+  /// **'Önceki sınırlar şu an çalışmıyor, kurunca geri gelir.'**
   String get balanceAbsentLimits;
 
   /// No description provided for @balanceNotRunning.
   ///
   /// In tr, this message translates to:
-  /// **'Çalışmıyor; sınırlar uygulanmıyor'**
+  /// **'Çalışmıyor, sınırlar uygulanmıyor'**
   String get balanceNotRunning;
 
   /// Dijital denge (5.0)
@@ -7826,7 +7754,7 @@ abstract class RcLocalizations {
   /// Yönetici olarak bağlan seçilemiyor: PC'de izin kapalı
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarda izin kapalı: \"ekran izleniyor\" yazısı Yönetici Modu açıkken de görünür. İzin bilgisayarda verilir: Ayarlar → Bu PC\'ye erişim.'**
+  /// **'Bilgisayarda izin kapalı, \"ekran izleniyor\" yazısı görünmeye devam eder. İzni bilgisayarda Ayarlar → Bu PC\'ye erişim bölümünden verin.'**
   String get screenAdminConnectOff;
 
   /// indicator_not_allowed sonrası normal yayın
@@ -7844,7 +7772,7 @@ abstract class RcLocalizations {
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayardaki bir hesapta süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.'**
+  /// **'Süre sınırı olduğu için ebeveyn parolasını girin. Parola saklanmaz.'**
   String get elevationParentBody;
 
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
@@ -7868,7 +7796,7 @@ abstract class RcLocalizations {
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bu Windows hesabının parolası yok. Windows\'ta parola koyun ya da ebeveyn parolası kullanın.'**
+  /// **'Bu Windows hesabının parolası yok. Windows\'ta bir parola koyun ya da ebeveyn parolasını kullanın.'**
   String get elevationBlank;
 
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
@@ -7922,7 +7850,7 @@ abstract class RcLocalizations {
   /// Ebeveyn parolası (5.6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Önce bir telefon eşleştirin; yoksa unutulan parola hiç sıfırlanamaz.'**
+  /// **'Önce bir telefon eşleştirin. Yoksa unuttuğunuz parolayı sıfırlayamazsınız.'**
   String get balanceParentNoPhone;
 
   /// Şimdi çocuk kullanıyor (5.6.2)
@@ -8066,12 +7994,6 @@ abstract class RcLocalizations {
   /// Birden çok bilgisayar (5.6.15)
   ///
   /// In tr, this message translates to:
-  /// **'Çocukların süresi tek yerde'**
-  String get allBalanceHint;
-
-  /// Birden çok bilgisayar (5.6.15)
-  ///
-  /// In tr, this message translates to:
   /// **'Bağlanılıyor…'**
   String get allBalanceLoading;
 
@@ -8096,7 +8018,7 @@ abstract class RcLocalizations {
   /// Güvenlik ağı (5.7.4)
   ///
   /// In tr, this message translates to:
-  /// **'Kurulu değil; seçilen siteleri bu cihazda kapatır'**
+  /// **'Kurulu değil'**
   String get networkGuardInstall;
 
   /// Güvenlik ağı (5.7.4)
@@ -8120,19 +8042,19 @@ abstract class RcLocalizations {
   /// Güvenlik ağı (5.7)
   ///
   /// In tr, this message translates to:
-  /// **'Yalnız bu telefon yöneticiyse; kaldırılırsa da haber verilir'**
+  /// **'Bu telefon yöneticiyse haber verilir'**
   String get pcAlertGuardSubtitle;
 
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'Cihazlarda seçilen siteleri kapatın'**
+  /// **'Seçtiğiniz siteleri kapatır'**
   String get guardHubHint;
 
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'Seçtiğiniz siteleri bu cihazda ya da eşli cihazlarda kapatır. Eklenti yalnız denetlenecek cihaza kurulur; her cihaz kendi internetini denetler.'**
+  /// **'Seçtiğiniz siteleri bu cihazda ya da eşli cihazlarda kapatır. Eklentiyi siteleri kapatacağınız cihaza kurun.'**
   String get guardHubIntro;
 
   /// Güvenlik ağı sayfası (5.8.0)
@@ -8144,7 +8066,7 @@ abstract class RcLocalizations {
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'Ulaşılamadı; yeniden denemek için dokunun'**
+  /// **'Ulaşılamadı, yeniden denemek için dokunun'**
   String get guardHubNoReach;
 
   /// Güvenlik ağı sayfası (5.8.0)
@@ -8156,7 +8078,7 @@ abstract class RcLocalizations {
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'Kurulu; yönetici seçilmemiş'**
+  /// **'Kurulu, yönetici seçilmemiş'**
   String get guardHubNoManager;
 
   /// Güvenlik ağı sayfası (5.8.0)
@@ -8180,13 +8102,13 @@ abstract class RcLocalizations {
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'Çalışmıyor; internet açık'**
+  /// **'Çalışmıyor, bütün siteler açık'**
   String get guardHubStopped;
 
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'{device} cihazında Uzaktan Kontrol\'ü açın, Güvenlik ağı sayfasından kurun. Uzaktan kurulamaz.'**
+  /// **'{device} cihazında Uzaktan Kontrol\'ü açıp Güvenlik ağı sayfasından kurun.'**
   String guardHubHow(String device);
 
   /// Güvenlik ağı sayfası (5.8.0)
@@ -8222,7 +8144,7 @@ abstract class RcLocalizations {
   /// Güvenlik ağı sayfası (5.8.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazdaki kurallar ve yönetici silinir, bütün siteler açılır. Yönetici telefonuna haber gider.'**
+  /// **'Bu cihazdaki kurallar silinir ve bütün siteler açılır. Yönetici telefonuna haber gider.'**
   String get guardRemoveBody;
 
   /// Güvenlik ağı sayfası (5.8.0)
@@ -8276,7 +8198,7 @@ abstract class RcLocalizations {
   /// Aramayı bilgisayardan yönetme (5.10.0, ADR-0091)
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş bilgisayarlar gelen aramayı yanıtlayabilir ya da reddedebilir. Konuşma telefonda sürer'**
+  /// **'Eşleşmiş bilgisayarlar aramayı açabilir ya da reddedebilir. Konuşma telefonda sürer.'**
   String get callActionsAllowHint;
 
   /// Arka planda Bluetooth klavye (5.11.0, ADR-0092)
@@ -8288,7 +8210,7 @@ abstract class RcLocalizations {
   /// Arka planda Bluetooth klavye (5.11.0, ADR-0092)
   ///
   /// In tr, this message translates to:
-  /// **'Bağlıyken başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer. Bildirimden sayfa değiştirebilir, bağlantıyı kesebilirsiniz'**
+  /// **'Başka uygulamaya geçince ya da ekran kapanınca bağlantı sürer'**
   String get btBackgroundHint;
 
   /// Ayarlar → Görünüm
@@ -8372,7 +8294,7 @@ abstract class RcLocalizations {
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'Uygulama açıkken günde bir kez GitHub\'daki sürüm sayfasına bakar. Hiçbir bilgin gönderilmez.'**
+  /// **'Günde bir kez yeni sürüme bakar. Hiçbir bilginiz gönderilmez.'**
   String get updateAutoHint;
 
   /// Uygulama güncellemesi (ADR-0094)
@@ -8432,13 +8354,13 @@ abstract class RcLocalizations {
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'İndirilir, denetlenir ve kurulur. Windows yönetici onayı sorar; uygulama kapanır ve bitince yeniden açılır.'**
+  /// **'Kurulurken uygulama kapanır, bitince kendisi açılır.'**
   String get updateHintPc;
 
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'İndirilir ve denetlenir; sonra Android kurma onayını sorar.'**
+  /// **'İndirilince Android kurmak için onayınızı ister.'**
   String get updateHintPhone;
 
   /// Uygulama güncellemesi (ADR-0094)
@@ -8456,7 +8378,7 @@ abstract class RcLocalizations {
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'Kurulum başladı. Uygulama birazdan kapanıp yeniden açılacak.'**
+  /// **'Kurulum başladı. Uygulama kapanır, bitince kendisi açılır.'**
   String get updateStarted;
 
   /// Uygulama güncellemesi (ADR-0094)
@@ -8468,25 +8390,25 @@ abstract class RcLocalizations {
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'Açılan ayarda bu uygulamaya yükleme izni ver, sonra yeniden dene.'**
+  /// **'Açılan ayarda bu uygulamaya yükleme izni verin, sonra yeniden deneyin.'**
   String get updatePermission;
 
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'Onay verilmedi; güncelleme kurulmadı.'**
+  /// **'Onay verilmedi, güncelleme kurulmadı.'**
   String get updateCancelled;
 
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'Sürüm sayfasına ulaşılamadı. İnternet bağlantını denetle.'**
+  /// **'Yeni sürüme bakılamadı. İnternet bağlantınıza bakın.'**
   String get updateOffline;
 
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'İndirilen dosya güvenlik denetiminden geçmedi; kurulmadı.'**
+  /// **'İndirilen dosya güvenlik kontrolünden geçmedi, kurulmadı.'**
   String get updateUntrusted;
 
   /// Uygulama güncellemesi (ADR-0094)
@@ -8504,13 +8426,13 @@ abstract class RcLocalizations {
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'{version} sürümüne geçiş tamamlanamadı; önceki sürüm çalışıyor.'**
+  /// **'{version} sürümü kurulamadı, önceki sürüm çalışıyor.'**
   String updateLastFailed(String version);
 
   /// Uygulama güncellemesi (ADR-0094)
   ///
   /// In tr, this message translates to:
-  /// **'Bu kopya sürüm anahtarıyla derlenmediği için kendini güncelleyemez. Yeni sürümü elle kur.'**
+  /// **'Bu kopya kendini güncelleyemez. Yeni sürümü elle kurun.'**
   String get updateUnsupported;
 
   /// Klasör eşitleme (6.1)
@@ -8528,7 +8450,7 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Telefondaki ve bilgisayardaki iki klasör aynı tutulur: birinde eklenen, değişen ya da silinen dosya ötekine de geçer. Silinen ve değişen dosyaların eski hâli, klasörün içindeki “Silinenler (Remote Control)” klasöründe 30 gün durur.'**
+  /// **'İki klasör hep aynı kalır. Birinde sildiğiniz dosya ötekinden de silinir, 30 gün Silinenler klasöründe durur.'**
   String get syncIntro;
 
   /// Klasör eşitleme (6.1)
@@ -8552,13 +8474,13 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bu klasör eşitlenemez; telefonun deposundan bir klasör seçin'**
+  /// **'Bu klasör eşitlenemez. Telefonun deposundan bir klasör seçin.'**
   String get syncUnsupported;
 
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bütün depolama eşitlenemez; içinden bir klasör seçin'**
+  /// **'Bütün depolama eşitlenemez. İçinden bir klasör seçin.'**
   String get syncWhole;
 
   /// Klasör eşitleme (6.1)
@@ -8594,7 +8516,7 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Telefonda bir şey değişince birkaç dakika içinde; bilgisayardaki değişiklikler uygulama açıkken dakikada bir, kapalıyken yaklaşık 15 dakikada bir alınır'**
+  /// **'Değişiklikler birkaç dakika içinde geçer, uygulama kapalıyken 15 dakikayı bulabilir'**
   String get syncAutoHint;
 
   /// Klasör eşitleme (6.1)
@@ -8630,19 +8552,19 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'{n} dosya iki yanda da değişmişti; iki sürüm de duruyor, telefondakinin adında “telefondaki” yazar'**
+  /// **'{n} dosya iki yanda da değişmişti, iki hâli de duruyor'**
   String syncConflicts(int n);
 
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'{n} dosya yapılamadı ya da o sırada kullanılıyordu; sonraki eşitlemede yeniden denenir'**
+  /// **'{n} dosya eşitlenemedi, sonra yeniden denenir'**
   String syncFailed(int n);
 
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'{n} dosyanın adı Windows’ta kullanılamıyor (ör. : ya da ?); telefonda yeniden adlandırın'**
+  /// **'{n} dosyanın adında Windows\'un kabul etmediği karakter var. Telefonda adlarını değiştirin.'**
   String syncSkipped(int n);
 
   /// Klasör eşitleme (6.1)
@@ -8684,13 +8606,13 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki klasör bulunamadı; hiçbir şey değişmedi'**
+  /// **'Bilgisayardaki klasör bulunamadı, hiçbir şey değişmedi'**
   String get syncErrorFolder;
 
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Telefondaki klasör bulunamadı ya da okunamadı; hiçbir şey değişmedi'**
+  /// **'Telefondaki klasör bulunamadı, hiçbir şey değişmedi'**
   String get syncErrorLocal;
 
   /// Klasör eşitleme (6.1)
@@ -8702,13 +8624,13 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Klasörde çok fazla dosya var (en çok 50.000)'**
+  /// **'Klasörde 50.000\'den fazla dosya var'**
   String get syncErrorTooMany;
 
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayara ulaşılamadı; kalanı sonra eşitlenir'**
+  /// **'Bilgisayara ulaşılamadı, kalanı sonra eşitlenir'**
   String get syncErrorConnection;
 
   /// Klasör eşitleme (6.1)
@@ -8720,7 +8642,7 @@ abstract class RcLocalizations {
   /// Klasör eşitleme (6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Durduruldu; kalanı sonra eşitlenir'**
+  /// **'Durduruldu, kalanı sonra eşitlenir'**
   String get syncCancelled;
 
   /// Ekran kaydı (ADR-0096)
@@ -8744,7 +8666,7 @@ abstract class RcLocalizations {
   /// Ekran kaydı (ADR-0096)
   ///
   /// In tr, this message translates to:
-  /// **'Kayıt başladı. Karşı cihazda kaydedildiği yazar. Kayıtta ses yoktur.'**
+  /// **'Kayıt başladı, ses kaydedilmez. Karşı cihazda kaydedildiği yazar.'**
   String get screenRecordStarted;
 
   /// Ekran kaydı (ADR-0096)
@@ -8774,7 +8696,7 @@ abstract class RcLocalizations {
   /// Ekran kaydı (ADR-0096)
   ///
   /// In tr, this message translates to:
-  /// **'Karşı cihaz \"kaydediliyor\" yazısını gösteremediği için kayıt başlamadı. Telefonda Remote Control bildirimleri açık olmalı; bilgisayarda oturum açık olmalı.'**
+  /// **'Karşı cihaz \"kaydediliyor\" yazısını gösteremediği için kayıt başlamadı. Bilgisayarda oturumun, telefonda bildirimlerin açık olduğuna bakın.'**
   String get screenRecordNoIndicator;
 
   /// Ekran kaydı (ADR-0096)
@@ -8798,7 +8720,7 @@ abstract class RcLocalizations {
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'Birine süreli olarak yalnız ekranı izleme izni verin'**
+  /// **'Birine bir süreliğine ekranınızı gösterin'**
   String get guestAccessHint;
 
   /// Misafir erişimi (6.3)
@@ -8816,13 +8738,13 @@ abstract class RcLocalizations {
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'Süre misafir bağlanınca başlar. Misafir yalnız ekranı izler; dokunamaz, dosyaları ve bildirimleri göremez, kaydedemez.'**
+  /// **'Misafir yalnız ekranınızı görür, hiçbir şeye dokunamaz.'**
   String get guestPickBody;
 
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'Bu kod misafir içindir: {time} boyunca yalnız ekranı izler.'**
+  /// **'Misafir {time} boyunca yalnız ekranınızı görür.'**
   String guestOffer(String time);
 
   /// Misafir erişimi (6.3)
@@ -8840,19 +8762,19 @@ abstract class RcLocalizations {
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihazda misafirsiniz: yalnız ekranını izleyebilirsiniz. Süre dolunca bağlantı kapanır.'**
+  /// **'Bu cihazda misafirsiniz, yalnız ekranını görürsünüz. Süre dolunca bağlantı kapanır.'**
   String get guestHere;
 
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'Misafir erişiminiz bitti. Yeniden izlemek için cihazın sahibinden yeni bir kod isteyin.'**
+  /// **'Misafir süreniz bitti. Yeniden görmek için cihazın sahibinden yeni bir kod isteyin.'**
   String get guestEnded;
 
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'{clientName} misafir olarak yalnız ekranı izlemek istiyor. Onun ekranındaki kod bununla aynıysa onaylayın; farklıysa reddedin.'**
+  /// **'{clientName} misafir olarak ekranınızı görmek istiyor. Kodlar aynıysa onaylayın, değilse reddedin.'**
   String guestSasBody(String clientName);
 
   /// Misafir erişimi (6.3)
@@ -8870,7 +8792,7 @@ abstract class RcLocalizations {
   /// Misafir erişimi (6.3)
   ///
   /// In tr, this message translates to:
-  /// **'Bu cihaz zaten eşleşmiş; misafir koduna gerek yok.'**
+  /// **'Bu cihaz zaten eşleşmiş, misafir koduna gerek yok.'**
   String get errAlreadyPaired;
 
   /// Misafir erişimi (6.3)
@@ -8936,13 +8858,13 @@ abstract class RcLocalizations {
   /// Sesli komut (6.4)
   ///
   /// In tr, this message translates to:
-  /// **'{action} — {device}. Kaydedilmemiş işler kaybolabilir.'**
+  /// **'{device}: {action}. Kaydedilmemiş işler kaybolabilir.'**
   String voiceConfirm(String action, String device);
 
   /// Sesli komut (6.4)
   ///
   /// In tr, this message translates to:
-  /// **'Örnek: \"Bilgisayarı kilitle\", \"Sesi yüzde 30 yap\", \"Sonraki şarkı\", \"Spotify\'ı aç\", \"Telefonumu bul\", \"Ekranı göster\"'**
+  /// **'\"Bilgisayarı kilitle\", \"Sesi yüzde 30 yap\", \"Spotify\'ı aç\" ya da \"Telefonumu bul\" deyin'**
   String get voiceExamples;
 
   /// Sesli komut (6.4)
@@ -9032,7 +8954,7 @@ abstract class RcLocalizations {
   /// Sesli komut (6.4)
   ///
   /// In tr, this message translates to:
-  /// **'Sesli komut için mikrofon izni gerekir. İzni telefonun ayarlarından verebilirsiniz.'**
+  /// **'Sesli komut için mikrofon izni verin. Telefonun ayarlarından verebilirsiniz.'**
   String get voiceNeedsMic;
 
   /// Sesli komut (6.4)
@@ -9044,7 +8966,7 @@ abstract class RcLocalizations {
   /// Sesli komut (6.4)
   ///
   /// In tr, this message translates to:
-  /// **'Telefonun konuşma tanıması bu dili bilmiyor. Dil paketini telefonun ayarlarından indirin.'**
+  /// **'Telefonunuz bu dilde konuşmayı tanımıyor. Dil paketini telefonun ayarlarından indirin.'**
   String get voiceNoLanguage;
 
   /// Sesli komut (6.4)

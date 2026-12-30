@@ -75,7 +75,7 @@ void main() {
     });
     await t.tap(find.byTooltip('Yanıtı gönder'));
     await settle(t);
-    expect(find.textContaining('gönderilmedi'), findsOneWidget);
+    expect(find.textContaining('Gönderilmedi'), findsOneWidget);
     expect(find.text(' Olur, 8 gibi '), findsOneWidget);
     s.notificationsError = null;
     await t.tap(find.byTooltip('Yanıtı gönder'));

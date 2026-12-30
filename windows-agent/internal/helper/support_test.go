@@ -96,10 +96,10 @@ func TestCallQuestions(t *testing.T) {
 	if len(q) != 2 {
 		t.Fatal(q)
 	}
-	if b := q[0].body; !strings.Contains(b, "mikrofonu açılır; Telefon sizi duyar") || !strings.Contains(b, "gelen sesi duyarsınız") || strings.Contains(b, "kamera") {
+	if b := q[0].body; !strings.Contains(b, "mikrofonu açılır, Telefon sizi duyar") || !strings.Contains(b, "gelen sesi duyarsınız") || strings.Contains(b, "kamera") {
 		t.Error(b)
 	}
-	if b := q[1].body; !strings.Contains(b, "kamerası açılır; Telefon sizi görür") || !strings.Contains(b, "kamerasını görürsünüz") || strings.Contains(b, "mikrofon") {
+	if b := q[1].body; !strings.Contains(b, "kamerası açılır, Telefon sizi görür") || !strings.Contains(b, "kamerasını görürsünüz") || strings.Contains(b, "mikrofon") {
 		t.Error(b)
 	}
 	if q := callQuestions("", []string{"adminMic"}); len(q) != 1 || strings.Contains(q[0].body, "mikrofonu") || !strings.HasPrefix(q[0].body, "Bağlı kumanda") {

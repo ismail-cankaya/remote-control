@@ -114,13 +114,13 @@ void main() {
   testWidgets('düğme menüyü tamamen kapatır; tercih yazılır', (t) async {
     await open(t);
     final before = pageWidth(t);
-    await t.tap(find.byTooltip('Yan menüyü kapat (Ctrl+B)'));
+    await t.tap(find.byTooltip('Yan menüyü kapat, Ctrl+B'));
     await t.pumpAndSettle();
     expect(menu, findsNothing);
     expect(pageWidth(t), 1280);
     expect(before, lessThan(1280));
     expect(prefsStore.last.sideMenuOpen, isFalse);
-    final btn = find.byTooltip('Yan menüyü aç (Ctrl+B)');
+    final btn = find.byTooltip('Yan menüyü aç, Ctrl+B');
     expect(
       t.getCenter(btn).dx,
       lessThan(
@@ -165,7 +165,7 @@ void main() {
     final c = await open(t, width: 800);
     expect(menu, findsNothing);
     expect(pageWidth(t), 800);
-    final btn = find.byTooltip('Yan menüyü aç (Ctrl+B)');
+    final btn = find.byTooltip('Yan menüyü aç, Ctrl+B');
     await t.tap(btn);
     await t.pumpAndSettle();
     expect(menu, findsOneWidget);

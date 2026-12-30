@@ -51,7 +51,7 @@ void main() {
     c.states[Cap.androidRing] = CapabilityState.noPermission;
     await open(t, c);
     expect(find.text('Çaldır'), findsNothing);
-    expect(find.textContaining('Telefonda kapalı'), findsOneWidget);
+    expect(find.textContaining('bu özellik kapalı'), findsOneWidget);
     c.states.remove(Cap.androidRing);
     expect(hasFindPhone(c), isFalse);
   });

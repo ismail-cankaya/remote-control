@@ -119,7 +119,7 @@ void main() {
     await openPage(t);
     expect(s.audit.known.single!.hash, 'eski');
     expect(find.text('Günlük değiştirilmiş olabilir'), findsOneWidget);
-    expect(find.text('2 – 3 arasındaki kayıtlar silinmiş.'), findsOneWidget);
+    expect(find.text('2 ile 3 arasındaki kayıtlar silinmiş.'), findsOneWidget);
     expect(find.text('Günlüğü bilerek sıfırladım'), findsNothing);
     final prefs = ProviderScope.containerOf(
       t.element(find.byType(Scaffold).last),

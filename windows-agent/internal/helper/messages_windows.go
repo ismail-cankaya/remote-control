@@ -174,7 +174,7 @@ func (n *MessageNotifier) find(client string) (uint32, bool) {
 
 // Notify kumandanın bildirimini gösterir; varsa yenisiyle değiştirir.
 func (n *MessageNotifier) Notify(client, name, text string) error {
-	return n.notify(client, name, name+lang.T(" — yeni mesaj", " — new message"), text)
+	return n.notify(client, name, name+lang.T(": yeni mesaj", ": new message"), text)
 }
 
 func (n *MessageNotifier) notify(client, title, tip, text string) error {

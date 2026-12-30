@@ -205,7 +205,6 @@ class _CameraPageState extends ConsumerState<CameraPage> {
             ),
             ActionRow(
               title: l10n.cameraRotation,
-              subtitle: l10n.cameraRotationHint,
               label: l10n.cameraRotate,
               onPressed: () =>
                   unawaited(_configure(rotation: (s.rotation + 90) % 360)),

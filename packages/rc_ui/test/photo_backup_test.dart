@@ -204,7 +204,7 @@ void main() {
     backup.results.add('away');
     await t.tap(find.text('Ev ağında kendiliğinden yedekle'));
     await settle(t);
-    expect(find.textContaining('aynı ağda değil'), findsOneWidget);
+    expect(find.textContaining('bu ağda değil'), findsOneWidget);
     expect(backup.state, isNull);
   });
 

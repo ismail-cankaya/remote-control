@@ -31,7 +31,7 @@ func (o *WindowsOps) ConfirmElevation(viewer string, timeout time.Duration) (boo
 	if who == "" {
 		who = lang.T("Bağlı kumanda", "A connected controller")
 	}
-	return askYesNo(lang.T("Remote Control — yönetici kontrolü", "Remote Control — administrator control"), who+lang.T(
+	return askYesNo(lang.T("Remote Control: yönetici kontrolü", "Remote Control: administrator control"), who+lang.T(
 		" bu bilgisayarda yönetici kontrolü istiyor.\n\n"+
 			"İzin verirseniz bu yayın boyunca UAC sorularını ve yönetici olarak çalışan pencereleri görebilir ve kullanabilir.\n\n"+
 			"İzin veriyor musunuz?",

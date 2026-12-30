@@ -44,7 +44,7 @@ void main() {
       t,
     ) async {
       final s = await open(t);
-      expect(find.textContaining('parolayla açılır'), findsOneWidget);
+      expect(find.textContaining('için gerekir'), findsOneWidget);
       await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await settle(t);
       await password(t, 'yanlış');
@@ -62,7 +62,7 @@ void main() {
       await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await settle(t);
       expect(s.elevation.calls.last, 'end');
-      expect(find.textContaining('parolayla açılır'), findsOneWidget);
+      expect(find.textContaining('için gerekir'), findsOneWidget);
     });
 
     testWidgets('karşı taraf kapatınca anahtar kapanır', (t) async {
@@ -72,7 +72,7 @@ void main() {
       expect(find.textContaining('sonra kapanır'), findsOneWidget);
       s.elevation.set(false);
       await settle(t);
-      expect(find.textContaining('parolayla açılır'), findsOneWidget);
+      expect(find.textContaining('için gerekir'), findsOneWidget);
     });
 
     testWidgets('cihaz sayfasında durmaz; açıkken simge ayarlara götürür', (

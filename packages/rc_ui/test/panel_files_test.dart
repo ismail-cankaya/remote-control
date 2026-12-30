@@ -308,7 +308,7 @@ void main() {
     await open(t, 'Yerel Disk (C:)');
     await open(t, 'Users');
     await open(t, 'Büyük');
-    expect(find.textContaining('ilk 10.000 öğe'), findsOneWidget);
+    expect(find.textContaining('İlk 10.000 öğe'), findsOneWidget);
   });
 
   testWidgets('write actions hidden without fs.write', (t) async {
@@ -423,7 +423,7 @@ void main() {
     expect(s.calls.where((c) => c.startsWith('search')), isEmpty);
     await search(t, 'ali');
     expect(s.calls, contains(r'search:ali:C:\:false'));
-    expect(find.textContaining('Arama sınıra ulaştı'), findsOneWidget);
+    expect(find.textContaining('Çok fazla sonuç çıktı'), findsOneWidget);
     await t.tap(find.widgetWithText(ListTile, 'ali'));
     await settle(t);
     expect(find.byType(FileSearchPage), findsNothing);
@@ -501,7 +501,7 @@ void main() {
     expect(gw.handles, hasLength(1));
     await t.tap(find.byTooltip('Aktarımlar'));
     await settle(t);
-    expect(find.textContaining('hiçbir şey indirilmedi'), findsOneWidget);
+    expect(find.textContaining('Hiçbir şey indirilmedi'), findsOneWidget);
   });
 
   testWidgets('files tab hidden without fs.read', (t) async {

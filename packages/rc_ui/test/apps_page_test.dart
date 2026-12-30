@@ -282,7 +282,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 100));
     expect(s.calls.where((c) => c == 'close:w1'), hasLength(1));
     expect(
-      find.text('Belge1 hâlâ açık; PC\'de yanıt bekliyor olabilir'),
+      find.text('Belge1 hâlâ açık, PC\'de bir soru bekliyor olabilir'),
       findsOneWidget,
     );
     await settle(t);
@@ -464,7 +464,7 @@ void main() {
     expect(find.text('Belge1 artık açık değil'), findsOneWidget);
     await t.tap(find.text('Zoom'));
     await settle(t);
-    expect(find.textContaining('Zoom PC\'nin listesinde yok'), findsOneWidget);
+    expect(find.textContaining('Zoom artık PC\'de yok'), findsOneWidget);
     expect(s.calls, contains('apps:true'));
   });
 

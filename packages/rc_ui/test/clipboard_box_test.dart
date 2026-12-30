@@ -83,7 +83,7 @@ void main() {
     for (final (o, text) in [
       (ClipboardOutcome.sent, '$_device cihazına gönderildi'),
       (ClipboardOutcome.received, '$_device cihazından alındı'),
-      (ClipboardOutcome.sensitive, 'Gizli işaretli içerik aktarılmadı'),
+      (ClipboardOutcome.sensitive, 'Gizli metin gönderilmedi'),
       (ClipboardOutcome.tooLarge, 'çok uzun'),
       (ClipboardOutcome.imageTooLarge, 'Görsel çok büyük'),
       (ClipboardOutcome.failed, 'Aktarılamadı'),

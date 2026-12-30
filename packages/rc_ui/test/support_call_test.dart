@@ -189,7 +189,7 @@ void main() {
         const SupportMediaChanged('g1', both, failed: SupportMedium.adminCam),
       );
       expect(peer.open, {SupportMedium.adminMic});
-      expect(find.textContaining('Açılamadı: Görüntü gönder'), findsOneWidget);
+      expect(find.textContaining('Görüntü gönder açılamadı'), findsOneWidget);
       expect(find.text('Görüşmeyi bitir'), findsOneWidget);
     });
 
@@ -540,7 +540,7 @@ void main() {
       expect(peer.opened, isEmpty);
       await ring(t);
       expect(find.text('Telefon ile görüşme'), findsOneWidget);
-      expect(find.text('Mikrofonunuz açık; Telefon sizi duyuyor'), findsOne);
+      expect(find.text('Mikrofonunuz açık, Telefon sizi duyuyor'), findsOne);
       expect(support().calls, ['join BILET', 'offer teklif']);
       await event(t, const SupportSdp('g1', 'cevap'));
       expect(peer.accepted, 'cevap');
@@ -615,7 +615,7 @@ void main() {
       final c = await open(t, media: {SupportMedium.pcCam});
       await ring(t);
       expect(peer.opened, {SupportMedium.pcCam});
-      expect(find.text('Kameranız açık; Telefon sizi görüyor'), findsOneWidget);
+      expect(find.text('Kameranız açık, Telefon sizi görüyor'), findsOneWidget);
       expect(find.text('Mikrofonunuz kapalı'), findsOneWidget);
       await t.tap(find.text('Kamera seç'));
       await settle(t);

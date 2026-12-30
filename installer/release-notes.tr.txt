@@ -1,3 +1,4 @@
+Uygulamadaki açıklamalar kısaldı ve sadeleşti. Başlığı yeten yerlerde açıklama kalktı.
 Dosyalar'daki videolar tam ekran açılıyor. Telefon kendiliğinden yan döner. Bilgisayarda çift tıklayın ya da F'ye basın, Esc ile çıkın.
 Uygulamanın simgesi değişti: bilgisayar ekranı, içinde fare imleci ve önünde telefon. Uygulamanın adı, eşleşmeleriniz ve ayarlarınız aynı.
 Sayfalar, sekmeler, menü ve pencereler artık kısa ve yumuşak bir geçişle açılıyor. Ana sayfaya dönünce düğmeler yerinden oynamıyor, cihaz şeridi seçili cihazda başlıyor.

@@ -24,7 +24,7 @@ void main() {
     await settle(t);
     for (final p in ['0', '70000']) {
       await fill(t, port: p);
-      expect(find.text('Port 1–65535 arasında olmalı'), findsOneWidget);
+      expect(find.text('Port 1 ile 65535 arasında olmalı'), findsOneWidget);
     }
     await fill(t, code: '12a456');
     expect(find.text('Kod 6 haneli olmalı'), findsOneWidget);
