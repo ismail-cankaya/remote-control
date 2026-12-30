@@ -78,7 +78,8 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
   final _account = TextEditingController();
   final _windows = TextEditingController();
   final _password = TextEditingController();
-  late bool _first = !widget.lock.parentPassword;
+  late final bool _phone = widget.lock.phone; // ebeveyn parolası yok
+  late bool _first = !_phone && !widget.lock.parentPassword;
   bool _busy = false;
   String? _error;
 
@@ -96,6 +97,7 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
     final l10n = RcLocalizations.of(context);
     final password = _password.text;
     if (approve &&
+        !_phone &&
         (password.isEmpty ||
             _first &&
                 (_account.text.trim().isEmpty || _windows.text.isEmpty))) {
@@ -115,7 +117,7 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
         );
         _first = false; // ikinci adım başarısız olursa parola yeniden konmasın
       }
-      await n.answer(approve, password: approve ? password : null);
+      await n.answer(approve, password: approve && !_phone ? password : null);
       // Pencereyi kilidin yeni durumu kapatır.
     } catch (e) {
       if (!mounted) return;
@@ -157,12 +159,22 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
     );
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.lockAskTitle(l.manager)),
+      title: Text(
+        _phone
+            ? l10n.lockAskTitlePhone(l.manager)
+            : l10n.lockAskTitle(l.manager),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.lockAskBody(l.lockedNames)),
+          Text(
+            _phone ? l10n.lockAskBodyPhone : l10n.lockAskBody(l.lockedNames),
+          ),
+          if (_phone && _error != null) ...[
+            const SizedBox(height: 12),
+            Text(_error!),
+          ],
           for (final a in l.accounts)
             if (a.locked && a.own) ...[
               const SizedBox(height: 12),
@@ -179,12 +191,13 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
             ),
             field(_windows, l10n.elevationPasswordLabel),
           ],
-          field(
-            _password,
-            _first ? l10n.lockNewPassword : l10n.elevationParentLabel,
-            last: true,
-            first: !_first,
-          ),
+          if (!_phone)
+            field(
+              _password,
+              _first ? l10n.lockNewPassword : l10n.elevationParentLabel,
+              last: true,
+              first: !_first,
+            ),
         ],
       ),
       actions: [

@@ -27,13 +27,13 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Telefonun kumandalara verdiği uyarılar: `GET /alerts` uzun yoklaması (protocol/README.md §13).
- * Şimdilik tek tür `guard`'dır ve yalnız Güvenlik ağının yöneticilerine gider.
+ * `guard` Güvenlik ağının, `lock` ayar kilidinin yöneticilerine gider.
  */
 class AlertHub(
     private val auth: (token: String) -> String?,
     private val now: () -> Instant = Instant::now,
 ) : HttpRoutes {
-    private class Item(val id: Long, val at: Instant, val to: Set<String>, val what: String)
+    private class Item(val id: Long, val at: Instant, val to: Set<String>, val kind: String, val what: String, val account: String)
 
     private val epoch = UUID.randomUUID().toString()
     private val list = MutableStateFlow<List<Item>>(emptyList())
@@ -42,9 +42,14 @@ class AlertHub(
     /** Kumanda başına tek bekleyen: ağ değişince eskisi asılı kalmasın. */
     private val waiting = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
 
+    fun guard(to: Set<String>, what: String) = add(to, "guard", what, "")
+
+    /** [account] izin isteyen telefonun adı. */
+    fun lock(to: Set<String>, what: String, account: String) = add(to, "lock", what, account)
+
     @Synchronized
-    fun guard(to: Set<String>, what: String) {
-        list.value = (list.value + Item(++last, now(), to, what)).takeLast(MAX)
+    private fun add(to: Set<String>, kind: String, what: String, account: String) {
+        list.value = (list.value + Item(++last, now(), to, kind, what, account)).takeLast(MAX)
     }
 
     override fun install(route: Route) {
@@ -58,9 +63,9 @@ class AlertHub(
         val wait = q["wait"]?.toIntOrNull()?.takeIf { it >= 0 }
             ?: return fail(call, HttpStatusCode.BadRequest, ErrorCodes.INVALID_PARAMS, "Geçersiz wait")
         val after = if (q["epoch"] == epoch) q["after"]?.toLongOrNull() ?: 0 else 0
-        val wanted = "guard" in q["kinds"].orEmpty().split(',')
+        val wanted = q["kinds"].orEmpty().split(',')
         fun mine(items: List<Item>) = items.filter {
-            wanted && it.id > after && client in it.to && Duration.between(it.at, now()) < KEEP
+            it.kind in wanted && it.id > after && client in it.to && Duration.between(it.at, now()) < KEEP
         }
 
         val me = CompletableDeferred<Unit>()
@@ -90,8 +95,9 @@ class AlertHub(
                     buildJsonObject {
                         put("id", JsonPrimitive(it.id))
                         put("at", JsonPrimitive(it.at.toString()))
-                        put("kind", JsonPrimitive("guard"))
+                        put("kind", JsonPrimitive(it.kind))
                         put("what", JsonPrimitive(it.what))
+                        if (it.account.isNotEmpty()) put("account", JsonPrimitive(it.account))
                     }
                 }))
             }.toString(),

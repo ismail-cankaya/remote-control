@@ -47,6 +47,27 @@ void main() {
     expect(offer.expiresAt, DateTime.utc(2026, 12, 17, 10, 5));
   });
 
+  test('ayar kilidi: hata nedeni ve durum', () async {
+    handle(
+      (c) async => throw PlatformException(
+        code: 'permission_denied',
+        message: 'Bu ayar kilitli',
+        details: '{"reason":"locked"}',
+      ),
+    );
+    await expectLater(
+      ch.setEnabled(false),
+      throwsA(isA<RcRemoteException>().having((e) => e.reason, 'r', 'locked')),
+    );
+    handle((c) async => jsonEncode({'state': 'on', 'phone': true}));
+    final l = await ChannelAdminGateway(ch).lock.ask();
+    expect(l.phone && l.state == LockPhase.on, isTrue);
+    expect(jsonDecode(calls.last.arguments as String), {
+      'method': 'lock.ask',
+      'params': <String, Object?>{},
+    });
+  });
+
   test('channel error becomes RcRemoteException', () async {
     handle(
       (c) async => throw PlatformException(

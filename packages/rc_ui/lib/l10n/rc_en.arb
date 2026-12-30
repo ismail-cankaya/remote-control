@@ -524,7 +524,7 @@
   "@lockNoAccount": {},
   "lockNoAccountBody": "Every account on this computer is an administrator. Create a standard account, or hand over your own account from Digital Balance.",
   "@lockNoAccountBody": {},
-  "lockUnavailable": "Can't reach the computer",
+  "lockUnavailable": "Can't reach the device",
   "@lockUnavailable": {},
   "lockOwnHint": "Locks when you hand it over, unlocks when you take it back",
   "@lockOwnHint": {},
@@ -556,7 +556,7 @@
   "@lockAskingRow": {},
   "lockPermit": "Allow 10 min",
   "@lockPermit": {},
-  "lockPermitHint": "Settings open without a password and lock again when time is up",
+  "lockPermitHint": "Settings open, and lock again when time is up",
   "@lockPermitHint": {},
   "lockPermitLeft": "Allowed, {left}",
   "@lockPermitLeft": {
@@ -636,6 +636,48 @@
   "@pcAlertLockSubtitle": {},
   "auditLockPermit": "Settings lock permission",
   "@auditLockPermit": {},
+  "lockOnPhone": "Locked",
+  "@lockOnPhone": {},
+  "lockBodyPhone": "Remote control settings and pairings on this phone change only with your permission.",
+  "@lockBodyPhone": {},
+  "lockWaitingPhone": "Open Remote Control on {device} and approve. Later changes won't be asked.",
+  "@lockWaitingPhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockManagedByPhone": "You can remove the lock from that device, or on the phone with the recovery code.",
+  "@lockManagedByPhone": {},
+  "lockPhoneLimits": "What can't the lock prevent?",
+  "@lockPhoneLimits": {},
+  "lockPhoneLimitsBody": "The person using the phone can uninstall the app, clear its data or start the phone in safe mode. Android doesn't allow blocking these.",
+  "@lockPhoneLimitsBody": {},
+  "lockPhoneLost": "We'll tell you if the phone can't be reached for 24 hours.",
+  "@lockPhoneLost": {},
+  "lockLocalPhone": "Locked by {device}, permission is needed to change settings",
+  "@lockLocalPhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockOpen": "Open",
+  "@lockOpen": {},
+  "lockAskTitlePhone": "{device} wants to lock this phone's settings",
+  "@lockAskTitlePhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskBodyPhone": "If you approve, remote control settings and pairings change only with that device's permission.",
+  "@lockAskBodyPhone": {},
+  "pcAlertLockPhone": "You're also told if the phone can't be reached for 24 hours",
+  "@pcAlertLockPhone": {},
   "lockRemove": "Remove lock",
   "@lockRemove": {},
   "lockRemoveAsk": "Remove the settings lock?",

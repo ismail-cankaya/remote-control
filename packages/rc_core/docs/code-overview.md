@@ -226,3 +226,4 @@
 | 2026-12-31 | 7.4.0 | `LockClient`, `DeviceLock`, `ElevationStatus.lockedBy` |
 | 2026-12-31 | 7.4.1 | `LockAccount.own`, `admin` |
 | 2026-12-31 | 7.4.2 | `LockClient.permit`, `code`, `manager`, `ask`, `recover`; `ElevationStatus.permit` |
+| 2026-12-31 | 7.4.3 | `DeviceLock.phone` |

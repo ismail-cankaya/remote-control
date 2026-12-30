@@ -1,3 +1,5 @@
+import 'locked_dialog.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
@@ -14,7 +16,7 @@ Future<bool> saveSetting(
   final l10n = RcLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
-    await save();
+    await withPhoneLock(context, save);
     return true;
   } catch (e) {
     messenger?.showSnackBar(

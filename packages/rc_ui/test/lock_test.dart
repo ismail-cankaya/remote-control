@@ -316,4 +316,101 @@ void main() {
       expect(admin.elevation.active, isFalse);
     });
   });
+
+  group('telefon', () {
+    testWidgets('yöneten hesap seçmeden kilitler, sınırlar yazılır', (t) async {
+      final s = FakeAgentSession(capabilities: caps(extra: {Cap.lockSettings}));
+      final l = s.lockApi..now = s.lockApi.phone(LockPhase.off);
+      final a = agent('tel-1');
+      await t.pumpWidget(
+        app(
+          LockPage(a),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [s]),
+        ),
+      );
+      await settle(t);
+      expect(find.byType(CheckboxListTile), findsNothing);
+      expect(find.text('Kilit neyi engelleyemez?'), findsOneWidget);
+      await t.tap(find.text('Onay iste'));
+      await settle(t);
+      expect(l.calls, ['set:']);
+      l.push(l.phone(LockPhase.on));
+      await settle(t);
+      expect(find.text('Kilitli'), findsOneWidget);
+      expect(find.text('Kodu al'), findsOneWidget);
+    });
+
+    Future<PhoneFakeAdmin> phone(
+      WidgetTester t,
+      DeviceLock Function(FakeLock l) now,
+    ) async {
+      final admin = PhoneFakeAdmin();
+      admin.lock.now = now(admin.lock);
+      await t.pumpWidget(
+        app(
+          const PairingHost(
+            child: Scaffold(
+              body: SingleChildScrollView(child: AccessSettings()),
+            ),
+          ),
+          admin: admin,
+        ),
+      );
+      await settle(t);
+      return admin;
+    }
+
+    testWidgets('onay parolasızdır', (t) async {
+      final admin = await phone(t, (l) => l.phone(LockPhase.pending));
+      expect(find.textContaining('bu telefonun ayarlarını'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(admin.lock.calls, ['answer:true']);
+    });
+
+    Future<void> revoke(WidgetTester t) async {
+      await t.ensureVisible(find.text('İptal et'));
+      await t.tap(find.text('İptal et'));
+      await settle(t);
+      await t.tap(find.text('İptal et').last);
+      await settle(t);
+    }
+
+    testWidgets('kilitli ayar izin gelince kaldığı yerden sürer', (t) async {
+      final admin = await phone(t, (l) => l.phone(LockPhase.on, mine: false));
+      await revoke(t);
+      expect(find.text('Bu bölümü Telefonum kilitledi'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      await t.tap(find.text('İzin iste'));
+      await settle(t);
+      expect(admin.calls, isNot(contains('revoke c1')));
+      admin.lock.push(
+        admin.lock.phone(
+          LockPhase.on,
+          mine: false,
+          permit: const Duration(minutes: 10),
+        ),
+      );
+      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(admin.calls, contains('revoke c1'));
+    });
+
+    testWidgets('kurtarma kodu kilidi kaldırır ve işlem sürer', (t) async {
+      final admin = await phone(
+        t,
+        (l) => l.phone(LockPhase.on, mine: false, recovery: true),
+      );
+      await revoke(t);
+      await t.tap(find.text('Kurtarma koduyla kilidi kaldır'));
+      await settle(t);
+      await t.enterText(find.byType(TextField), '482177301956');
+      await t.tap(find.widgetWithText(FilledButton, 'Kilidi kaldır'));
+      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(admin.calls, contains('revoke c1'));
+    });
+  });
 }

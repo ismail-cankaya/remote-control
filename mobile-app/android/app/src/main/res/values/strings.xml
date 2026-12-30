@@ -55,6 +55,10 @@
     <string name="alert_parent_off">Süre sınırı %1$d dakika çalışmadı</string>
     <string name="alert_parent_account">Yeni Windows hesabı: %1$s. Süre sınırı yok</string>
     <string name="alert_lock_ask">%1$s ayarlara girmek için izin istiyor</string>
+    <string name="alert_lock_on">Ayar kilidi onaylandı</string>
+    <string name="alert_lock_open_phone">Ayar kilidi kurtarma koduyla kaldırıldı</string>
+    <string name="alert_lock_lost">24 saattir ulaşılamıyor, ayar kilidi kalkmış olabilir</string>
+    <string name="alert_lock_gone">Eşleşme kalkmış, ayar kilidi de kalkmış olabilir</string>
     <string name="alert_lock_open">Ayar kilidi bilgisayarda kaldırıldı</string>
     <string name="alert_guard_stopped">Güvenlik ağı durdu, bütün siteler açık</string>
     <string name="alert_guard_removed">Güvenlik ağı kaldırıldı, bütün siteler açık</string>

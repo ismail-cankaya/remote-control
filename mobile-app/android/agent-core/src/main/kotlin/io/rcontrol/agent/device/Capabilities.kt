@@ -63,7 +63,8 @@ fun capabilities(
         "screen.record" to if (screen) CAP_AVAILABLE else CAP_UNSUPPORTED, // ADR-0096
         "camera.stream" to camera,
         "netguard" to if (guard) CAP_AVAILABLE else CAP_UNSUPPORTED,
-        "alerts.watch" to if (guard) CAP_AVAILABLE else CAP_UNSUPPORTED, // yalnız "guard" türü
+        "alerts.watch" to CAP_AVAILABLE, // yalnız "guard" ve "lock" türleri
+        "lock.settings" to CAP_AVAILABLE, // ADR-0108
     )
 }
 

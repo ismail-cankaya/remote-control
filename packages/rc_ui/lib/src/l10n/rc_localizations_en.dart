@@ -1663,7 +1663,7 @@ class RcLocalizationsEn extends RcLocalizations {
       'Every account on this computer is an administrator. Create a standard account, or hand over your own account from Digital Balance.';
 
   @override
-  String get lockUnavailable => 'Can\'t reach the computer';
+  String get lockUnavailable => 'Can\'t reach the device';
 
   @override
   String get lockOwnHint =>
@@ -1701,8 +1701,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get lockPermit => 'Allow 10 min';
 
   @override
-  String get lockPermitHint =>
-      'Settings open without a password and lock again when time is up';
+  String get lockPermitHint => 'Settings open, and lock again when time is up';
 
   @override
   String lockPermitLeft(String left) {
@@ -1804,6 +1803,54 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get auditLockPermit => 'Settings lock permission';
+
+  @override
+  String get lockOnPhone => 'Locked';
+
+  @override
+  String get lockBodyPhone =>
+      'Remote control settings and pairings on this phone change only with your permission.';
+
+  @override
+  String lockWaitingPhone(String device) {
+    return 'Open Remote Control on $device and approve. Later changes won\'t be asked.';
+  }
+
+  @override
+  String get lockManagedByPhone =>
+      'You can remove the lock from that device, or on the phone with the recovery code.';
+
+  @override
+  String get lockPhoneLimits => 'What can\'t the lock prevent?';
+
+  @override
+  String get lockPhoneLimitsBody =>
+      'The person using the phone can uninstall the app, clear its data or start the phone in safe mode. Android doesn\'t allow blocking these.';
+
+  @override
+  String get lockPhoneLost =>
+      'We\'ll tell you if the phone can\'t be reached for 24 hours.';
+
+  @override
+  String lockLocalPhone(String device) {
+    return 'Locked by $device, permission is needed to change settings';
+  }
+
+  @override
+  String get lockOpen => 'Open';
+
+  @override
+  String lockAskTitlePhone(String device) {
+    return '$device wants to lock this phone\'s settings';
+  }
+
+  @override
+  String get lockAskBodyPhone =>
+      'If you approve, remote control settings and pairings change only with that device\'s permission.';
+
+  @override
+  String get pcAlertLockPhone =>
+      'You\'re also told if the phone can\'t be reached for 24 hours';
 
   @override
   String get lockRemove => 'Remove lock';

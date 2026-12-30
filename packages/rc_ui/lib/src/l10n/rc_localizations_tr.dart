@@ -1651,7 +1651,7 @@ class RcLocalizationsTr extends RcLocalizations {
       'Bu bilgisayardaki hesapların hepsi yönetici. Standart bir hesap açın ya da kendi hesabınızı Dijital denge\'den Birine ver ile verin.';
 
   @override
-  String get lockUnavailable => 'Bilgisayara ulaşılamıyor';
+  String get lockUnavailable => 'Cihaza ulaşılamıyor';
 
   @override
   String get lockOwnHint =>
@@ -1690,7 +1690,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get lockPermitHint =>
-      'Ayarlar parolasız açılır, süre bitince yeniden kilitlenir';
+      'Ayarlar açılır, süre bitince yeniden kilitlenir';
 
   @override
   String lockPermitLeft(String left) {
@@ -1792,6 +1792,54 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditLockPermit => 'Ayar kilidinde izin';
+
+  @override
+  String get lockOnPhone => 'Kilitli';
+
+  @override
+  String get lockBodyPhone =>
+      'Bu telefondaki uzaktan kontrol ayarları ve eşleşmeler yalnız izninizle değişir.';
+
+  @override
+  String lockWaitingPhone(String device) {
+    return '$device üzerinde Uzaktan Kontrol\'ü açıp onaylayın. Sonraki değişiklikler sorulmaz.';
+  }
+
+  @override
+  String get lockManagedByPhone =>
+      'Kilidi o cihazdan ya da telefonda kurtarma koduyla kaldırabilirsiniz.';
+
+  @override
+  String get lockPhoneLimits => 'Kilit neyi engelleyemez?';
+
+  @override
+  String get lockPhoneLimitsBody =>
+      'Telefonu kullanan kişi uygulamayı kaldırabilir, verilerini silebilir ya da telefonu güvenli modda açabilir. Android bunları kapatmaya izin vermiyor.';
+
+  @override
+  String get lockPhoneLost =>
+      'Telefona 24 saat ulaşılamazsa size haber veririz.';
+
+  @override
+  String lockLocalPhone(String device) {
+    return '$device kilitledi, değiştirmek için izin gerekiyor';
+  }
+
+  @override
+  String get lockOpen => 'Aç';
+
+  @override
+  String lockAskTitlePhone(String device) {
+    return '$device bu telefonun ayarlarını kilitlemek istiyor';
+  }
+
+  @override
+  String get lockAskBodyPhone =>
+      'Onaylarsanız uzaktan kontrol ayarları ve eşleşmeler yalnız o cihazın izniyle değişir.';
+
+  @override
+  String get pcAlertLockPhone =>
+      'Telefona 24 saat ulaşılamazsa da haber verilir';
 
   @override
   String get lockRemove => 'Kilidi kaldır';

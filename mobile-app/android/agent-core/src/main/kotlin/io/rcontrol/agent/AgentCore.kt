@@ -12,6 +12,9 @@ import io.rcontrol.agent.fs.FsOps
 import io.rcontrol.agent.fs.FsRouter
 import io.rcontrol.agent.fs.Root
 import io.rcontrol.agent.identity.KeyMaterial
+import io.rcontrol.agent.lock.LockManager
+import io.rcontrol.agent.lock.LockRouter
+import io.rcontrol.agent.lock.PhoneLock
 import io.rcontrol.agent.netguard.GUARD_ABSENT
 import io.rcontrol.agent.netguard.GuardBridge
 import io.rcontrol.agent.netguard.GuardEngine
@@ -92,6 +95,8 @@ class AgentCore(
     guardEngine: GuardEngine? = null,
     /** Fotoğrafların küçük hali; null ise `/files/preview` yoktur (ADR-0104). */
     previews: PreviewMaker? = null,
+    /** Ayar kilidi; ajan kapalıyken de geçerlidir (ADR-0108). */
+    val lock: PhoneLock = PhoneLock(dataDir.toFile()),
 ) {
     init {
         Files.createDirectories(dataDir)
@@ -131,6 +136,15 @@ class AgentCore(
     }
     private val guardPresent = guardBridge?.let { MutableStateFlow(it.info.state != GUARD_ABSENT) }
 
+    /** Kilidin uyarısı yönetenlere gider. */
+    fun lockAlert(to: List<LockManager>, what: String) =
+        alerts.lock(to.map { it.id }.toSet(), what, platform.identity.deviceName)
+
+    /** Yalnız eşleşmiş kumandalara; misafir görmez. */
+    private fun tellLock() = server.connections.filter { it.clientId != null && !it.guest }.forEach { c ->
+        screenScope.launch { runCatching { c.send(Event("lock.changed", JsonObject(emptyMap()))) } }
+    }
+
     /** `netguard.*`; telefonun başındaki sayfa [GuardRouter.local]'ı kullanır (ADR-0087). */
     val guard: GuardRouter = GuardRouter(
         guardBridge, GuardVault(dataDir.toFile()), store, { platform.identity.deviceId },
@@ -155,7 +169,7 @@ class AgentCore(
         NotificationRouter(
             notifications,
             platform::permissions,
-            guard,
+            LockRouter(lock, store, ::lockAlert, guard),
         ),
         screen = screen != null,
         notify = notifications != null,
@@ -204,6 +218,7 @@ class AgentCore(
             server.closeClient(id)
             files.cancelClient(id)
             guard.forget(id)
+            lock.forget(id)
             guardBridge?.refresh()
             this.camera?.let { c -> screenScope.launch { c.clientRevoked(id) } }
         }
@@ -212,6 +227,15 @@ class AgentCore(
         val s = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         scope = s
         s.launch { device.broadcastCapabilityChanges { server.connections } }
+        s.launch {
+            var was = lock.on
+            lock.changes.collect {
+                // Kilitten önce açılmış eşleştirme kodu geçersiz olur.
+                if (lock.on && !was) runCatching { session.cancel() }
+                was = lock.on
+                tellLock()
+            }
+        }
         guardBridge?.let { g ->
             g.start(s)
             s.launch { session.events.collect { if (it is AdminEvent.Completed) g.refresh() } }

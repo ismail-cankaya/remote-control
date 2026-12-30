@@ -166,6 +166,22 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
 }
 
 /// Yönetici Modu isteyen servis: açık değilken değişiklikler `admin_required` döner.
+/// Ayarları kilitlenebilen telefon: Yönetici Modu yok, kilit doğrudan reddeder.
+class PhoneFakeAdmin extends FakeAdmin implements LockGateway {
+  @override
+  final FakeLock lock = FakeLock();
+
+  @override
+  Future<void> revoke(String clientId) async {
+    if (lock.now.effective && lock.now.permit == Duration.zero) {
+      throw const RcRemoteException('permission_denied', 'Bu ayar kilitli', {
+        'reason': 'locked',
+      });
+    }
+    await super.revoke(clientId);
+  }
+}
+
 class ElevatedFakeAdmin extends FakeAdmin
     implements ElevationGateway, MessageGateway, SupportGateway, LockGateway {
   @override

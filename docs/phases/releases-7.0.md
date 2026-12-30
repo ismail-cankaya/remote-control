@@ -12,6 +12,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.4.0 | Verdiğin hesapta ayar kilidi | `feature/7.4.0-settings-lock` | 141 | 0105 | 👀 |
 | 7.4.1 | Kendi hesabını verirken kilit | `feature/7.4.1-own-account-lock` | 142 | 0106 | 👀 |
 | 7.4.2 | İzin iste ve kurtarma | `feature/7.4.2-lock-permission` | 143 | 0107 | 👀 |
+| 7.4.3 | Telefonda ayar kilidi | `feature/7.4.3-android-lock` | 144 | 0108 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -98,3 +99,14 @@ Bilgisayar ve telefon güncellenmeli. Dijital denge 1.3.0 yeterli.
 - [ ] Gerçek cihazda: bildirim, izin süresinin bitmesi, telefon kapalıyken kodla açma, yedekten yetki silme
 
 Bilgisayar ve telefon güncellenmeli.
+
+## 7.4.3 — Telefonda ayar kilidi
+
+- [x] **1.** Telefon da kilitlenir, telefonda bir kez onaylanır
+- [x] **2.** Kilitliyken uzaktan kontrolü kapatma, paylaşım ayarları ve eşleşmeler izin ya da kurtarma kodu ister
+- [x] **3.** İzin gelince yarım kalan işlem kendiliğinden sürer
+- [x] **4.** Kilidin engelleyemedikleri sayfada açıkça yazar
+- [x] **5.** Kilitli telefona 24 saat ulaşılamazsa ya da eşleşmesi kalkarsa yöneten telefona bildirim gelir
+- [ ] Gerçek cihazda: ikinci telefonda onay, kilit, izin, kodla açma, bildirimler
+
+İki telefon da güncellenmeli.

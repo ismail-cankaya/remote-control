@@ -36,7 +36,12 @@ Future<bool> openElevation(
       ).read(adminGatewayProvider).value;
       if (gw is LockGateway &&
           identical((gw as ElevationGateway).elevation, api)) {
-        return await showLockedDialog(context, by, api, (gw as LockGateway).lock);
+        return await showLockedDialog(
+          context,
+          by,
+          api,
+          (gw as LockGateway).lock,
+        );
       }
     }
     final (ok, err) = await showElevationDialog(
@@ -74,7 +79,7 @@ Future<T> withElevation<T>(
   // İşlem sürerken sayfa değişebilir; pencere kök gezginde açılır.
   final nav = Navigator.of(context, rootNavigator: true);
   try {
-    return await op();
+    return await withPhoneLock(context, op);
   } on RcRemoteException catch (e) {
     final a = api();
     if (e.reason != 'admin_required' || a == null || !nav.mounted) rethrow;

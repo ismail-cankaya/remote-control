@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../state/device_lock.dart';
 import '../../state/pc_alerts.dart';
 import '../../widgets/settings_group.dart';
 
@@ -18,15 +19,23 @@ class PcAlertSettings extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final id = agent.deviceId;
     final state = ref.watch(pcAlertStateProvider(id)).value;
-    // Telefonun tek uyarısı Güvenlik ağıdır; o sayfada açılır, burada kapatılır (ADR-0087).
+    // Telefonun uyarıları Güvenlik ağı ve ayar kilididir; o sayfalarda açılır, burada kapatılır
+    // (ADR-0087, ADR-0108).
     final phone = agent.platform == 'android';
-    if (phone && !(state?.kinds.contains(PcAlertKind.guard) ?? false)) {
-      return const SizedBox.shrink();
-    }
+    final mine =
+        phone && (ref.watch(deviceLockProvider(id)).value?.mine ?? false);
+    final kinds = [
+      for (final k in PcAlertKind.values)
+        if (!phone ||
+            (state?.kinds.contains(k) ?? false) ||
+            k == PcAlertKind.lock && mine)
+          k,
+    ];
+    if (kinds.isEmpty) return const SizedBox.shrink();
     return SettingsGroup(
       title: l10n.pcAlertsTitle,
       children: [
-        for (final k in phone ? const [PcAlertKind.guard] : PcAlertKind.values)
+        for (final k in kinds)
           SwitchRow(
             title: switch (k) {
               PcAlertKind.message => l10n.pcAlertMessage,
@@ -52,6 +61,7 @@ class PcAlertSettings extends ConsumerWidget {
               (PcAlertKind.clock, _) => l10n.pcAlertClockSubtitle,
               (PcAlertKind.parent, _) => l10n.pcAlertParentSubtitle,
               (PcAlertKind.guard, _) => l10n.pcAlertGuardSubtitle,
+              (PcAlertKind.lock, _) when phone => l10n.pcAlertLockPhone,
               (PcAlertKind.lock, _) => l10n.pcAlertLockSubtitle,
             },
             value: state?.kinds.contains(k) ?? false,

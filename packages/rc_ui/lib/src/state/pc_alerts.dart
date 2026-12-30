@@ -61,6 +61,7 @@ class ChannelPcAlerts implements PcAlerts {
     ...backupTargetJson(a, ''),
     'name': a.displayName,
     'bluetoothAddress': a.bluetoothAddress,
+    'phone': a.platform == 'android',
   };
 
   @override

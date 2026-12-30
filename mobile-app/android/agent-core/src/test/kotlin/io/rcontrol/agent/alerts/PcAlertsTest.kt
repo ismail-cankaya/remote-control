@@ -108,6 +108,37 @@ class PcAlertsTest {
     }
 
     @Test
+    fun `kilitli telefona bir gun ulasilamazsa bir kez bildirir`() {
+        var ms = 100L * 24 * 60 * 60_000
+        store.update("pc") { it.copy(phone = true, kinds = setOf("lock")) }
+        fun watch(reachable: Boolean) = AlertWatcher(
+            "pc", store, onAlert = { _, a -> seen.add(a) }, retryMs = listOf(20), reachable = { reachable }, now = { ms }, waitSeconds = 30,
+        ).also { it.start() }
+        replies.add(200 to """{"epoch":"e","last":1,"alerts":[{"id":1,"kind":"lock","what":"on"}]}""")
+        var w = watch(true)
+        assertEquals("on", seen.poll(10, SECONDS)!!.what)
+        query()
+        query() // ikinci istek: ilk yanıt işlendi
+        w.stop()
+        assertEquals(true, store.get("pc")!!.locked)
+        w = watch(false)
+        assertNull(seen.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS))
+        ms += 25L * 60 * 60_000
+        assertEquals("lost", seen.poll(10, SECONDS)!!.what)
+        assertNull(seen.poll(200, java.util.concurrent.TimeUnit.MILLISECONDS))
+        w.stop()
+        queries.clear()
+        replies.add(500 to "x") // bırakılan isteğe gider
+        replies.add(200 to """{"epoch":"e","last":2,"alerts":[{"id":2,"kind":"lock","what":"off"}]}""")
+        w = watch(true)
+        assertEquals("off", seen.poll(10, SECONDS)!!.what)
+        query()
+        query()
+        w.stop()
+        assertEquals(false, store.get("pc")!!.locked)
+    }
+
+    @Test
     fun `eslesme kalkmissa durur, yeni token ile surer`() {
         replies.add(401 to "x")
         val t = AlertWatcher("pc", store, { _, _ -> }, 30, listOf(20)).start()

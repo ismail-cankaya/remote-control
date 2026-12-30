@@ -35,6 +35,12 @@ data class AlertSubscription(
     val bluetoothAddress: String? = null,
     /** Bildirilen ya da okunan son mesaj; eskisi yeniden bildirilmez (ajan yeniden başlasa da). */
     val messageId: Long = 0,
+    /** Telefon mu; bilgisayar günlerce kapalı durabilir, ulaşılamaması yalnız telefonda bildirilir. */
+    val phone: Boolean = false,
+    /** Telefonun ayar kilidi bu cihazla onaylandı ve kaldırılmadı (ADR-0108). */
+    val locked: Boolean = false,
+    /** Kilitliyken son yanıtın anı (ms); 0: ulaşılamadığı bildirildi. */
+    val seenAt: Long = 0,
 )
 
 @Serializable
@@ -77,7 +83,7 @@ class AlertStore(file: File, sealer: Sealer) :
             byId[s.deviceId]?.let {
                 s.copy(
                     name = it.name, hosts = it.hosts, fingerprint = it.fingerprint, token = it.token,
-                    bluetoothAddress = it.bluetoothAddress,
+                    bluetoothAddress = it.bluetoothAddress, phone = it.phone,
                     error = s.error.takeUnless { _ -> it.token != s.token },
                     // Yeniden eşleşince konuşma da numaralar da baştan başlayabilir.
                     messageId = if (it.token == s.token) s.messageId else 0,
@@ -167,6 +173,7 @@ class AlertWatcher(
     private val waitSeconds: Int = 240,
     private val retryMs: List<Long> = listOf(10_000, 30_000, 120_000, 300_000, 900_000),
     reachable: (Pair<String, Int>) -> Boolean = ::canConnect,
+    private val now: () -> Long = System::currentTimeMillis,
     /** Bluetooth köprüsünün yerel kapısı; açılamazsa [IOException]. */
     private val tunnel: (String) -> Int = { throw IOException("Bluetooth yok") },
 ) {
@@ -196,6 +203,27 @@ class AlertWatcher(
         client?.cancel()
     }
 
+    private fun lockWatched(s: AlertSubscription) = s.phone && s.locked && "lock" in s.kinds
+
+    /** Kilidin son durumu ve telefona son ulaşılan an. */
+    private fun seen(sub: AlertSubscription, alerts: List<PcAlert>) {
+        if (!sub.phone) return
+        val locked = when (alerts.lastOrNull { it.kind == "lock" && it.what in setOf("on", "off", "open") }?.what) {
+            null -> sub.locked
+            "on" -> true
+            else -> false
+        }
+        val stale = locked && now() - sub.seenAt > SEEN_STEP_MS
+        if (locked != sub.locked || stale) store.update(deviceId) { it.copy(locked = locked, seenAt = now()) }
+    }
+
+    /** Kilitli telefona bir gündür ulaşılamıyorsa bir kez bildirir: uygulama kaldırılmış olabilir. */
+    private fun lost(sub: AlertSubscription) {
+        if (!lockWatched(sub) || sub.seenAt == 0L || now() - sub.seenAt < LOST_MS) return
+        store.update(deviceId) { it.copy(seenAt = 0) }
+        onAlert(sub, PcAlert(0, "lock", what = "lost"))
+    }
+
     private fun loop() {
         var failures = 0
         while (!stopped) {
@@ -214,6 +242,7 @@ class AlertWatcher(
                 failures = 0
                 if (stopped) return
                 for (a in reply.alerts) if (store.firstSeen(deviceId, a)) onAlert(sub, a)
+                seen(sub, reply.alerts)
                 if (reply.epoch != sub.epoch || reply.last != sub.after || sub.error != null) {
                     store.update(deviceId) { it.copy(epoch = reply.epoch, after = reply.last, error = null) }
                 }
@@ -221,14 +250,21 @@ class AlertWatcher(
                 network?.let { picker.failed(it, e) }
                 val status = (e as? AlertRefused)?.status
                 if (status == 401) {
+                    if (lockWatched(sub)) onAlert(sub, PcAlert(0, "lock", what = "gone"))
                     store.update(deviceId) { it.copy(error = "unpaired") }
                     return
                 }
+                if (status == null) lost(sub)
                 if (status == 404) store.update(deviceId) { it.copy(error = "old") }
                 val delay = if (status == 404) retryMs.last() else retryMs[minOf(failures, retryMs.size - 1)]
                 failures++
                 synchronized(lock) { if (!woken && !stopped) lock.wait(delay) }
             }
         }
+    }
+
+    private companion object {
+        const val SEEN_STEP_MS = 30 * 60_000L
+        const val LOST_MS = 24 * 60 * 60_000L
     }
 }

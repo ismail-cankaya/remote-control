@@ -344,6 +344,7 @@ Sonradan hesap ekleyip çıkarmak ve kilidi kaldırmak yeniden onay istemez. Bil
 - Kilitli hesap ekrandayken Windows parolası ayarları açmaz. Ebeveyn parolası Yönetici Modu süresi kadar açar. Kilitli olmayan bir hesaba geçince ayarlar eskisi gibi çalışır.
 - **İzin iste** (7.4.2): bilgisayarda kilitli bir ayara dokununca çıkar. Telefonunuza bildirim gelir, **10 dk izin ver** ya da **Reddet** dersiniz. İzin sürerken kilit kaldırılamaz.
 - **Kurtarma kodu** (7.4.2): **Ayar kilidi** sayfasında **Kodu al**'a basıp 12 haneyi yazın. Telefonunuz kaybolursa bilgisayarda **Kurtarma koduyla kilidi kaldır** ile açılır. Kod bir kez gösterilir, **Yenile** eskisini geçersiz yapar.
+- **Telefonu kilitlemek** (7.4.3): **Ayarlar → Cihazlar → telefon → Ayar kilidi → Onay iste**. Telefonda Uzaktan Kontrol'ü açıp onaylayın. Bundan sonra telefondaki uzaktan kontrol ayarları izninizle ya da kurtarma koduyla açılır. Telefonu kullanan kişi uygulamayı kaldırabilir, verilerini silebilir ya da güvenli modda açabilir. Telefona 24 saat ulaşılamazsa telefonunuza bildirim gelir.
 - **Yedek yönetici** (7.4.2): ikinci bir cihaz da izin verebilir ve kilidi kaldırabilir. Telefon kaybolursa yedekten **Kilidi yönetenler** listesindeki çarpıya basıp yetkisini silin.
 - Kilidi kuran telefonun eşleşmesi kaldırılırsa yerine yedek geçer. Yedek yoksa kilit kalır, başka bir telefondan yeniden onay isteyip üstlenebilirsiniz.
 - **Kendi hesabınız** listede, Dijital denge'de ilk kez **Birine ver**'e dokunduktan sonra görünür. Kilit **Birine ver** ile başlar, **Geri al** ile biter.

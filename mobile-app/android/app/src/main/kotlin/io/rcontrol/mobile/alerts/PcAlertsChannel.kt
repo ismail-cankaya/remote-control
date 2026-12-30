@@ -82,7 +82,7 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
                 if (next.kinds.isEmpty()) {
                     store.remove(next.deviceId)
                 } else {
-                    store.put(if (old == null) next else next.copy(epoch = old.epoch, after = old.after, messageId = old.messageId))
+                    store.put(if (old == null) next else next.copy(epoch = old.epoch, after = old.after, messageId = old.messageId, locked = old.locked, seenAt = old.seenAt))
                 }
                 PcAlertService.refresh(ctx)
             }
@@ -140,6 +140,7 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
         token = m["token"] as String,
         kinds = (m["kinds"] as? List<*>)?.map { it as String }?.toSet() ?: emptySet(),
         bluetoothAddress = m["bluetoothAddress"] as String?,
+        phone = m["phone"] == true,
     )
 
     private fun later(result: MethodChannel.Result, block: () -> Any?) = work.execute {

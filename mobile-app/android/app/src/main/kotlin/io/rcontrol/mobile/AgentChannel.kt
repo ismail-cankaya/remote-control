@@ -18,6 +18,7 @@ import io.rcontrol.agent.pairing.JsonFilePairedStore
 import io.rcontrol.agent.pairing.OfflineAdmin
 import io.rcontrol.agent.protocol.Codec
 import io.rcontrol.agent.server.RpcException
+import io.rcontrol.agent.server.string
 import io.rcontrol.agent.update.UpdateManifest
 import io.rcontrol.mobile.agent.AgentPrefs
 import io.rcontrol.mobile.agent.CallActions
@@ -50,7 +51,8 @@ import kotlinx.serialization.json.jsonPrimitive
 /**
  * Flutter ↔ telefondaki ajan (Faz 4). MethodChannel `io.rcontrol.mobile/agent`:
  * - `admin` (JSON `{method, params}` → JSON sonuç): `admin.*` (§5.3). Ajan kapalıyken liste ve
- *   iptal dosyadan, eşleştirme `unavailable`. `netguard.*` (§5.24) telefonun başındaki sayfadır. Hata → `PlatformException(code, message, data)`.
+ *   iptal dosyadan, eşleştirme `unavailable`. `netguard.*` (§5.24) ve `lock.*` (§5.25)
+ *   telefonun başındaki sayfadır. Ayar kilidi kapalıyken [LOCKED] ve eşleşme değişiklikleri `locked` ile reddedilir. Hata → `PlatformException(code, message, data)`.
  * - `agent.status` → `{running, port, connections}`, `agent.setEnabled {enabled}`,
  *   `agent.permissions` → beş izin `granted|denied`, `agent.openPermission {name}`.
  * - `agent.notificationSettings` → `{enabled, actions, calls, access}`, `agent.setNotificationSharing {enabled}`,
@@ -60,7 +62,7 @@ import kotlinx.serialization.json.jsonPrimitive
  *   `guard.uninstall` → Android'in kaldırma penceresi açıldı mı (ADR-0089).
  * - `network.metered` → etkin ağ ölçülü mü (mobil veri uyarısı).
  * EventChannel `io.rcontrol.mobile/agent/events`: JSON `{event, data}` — `admin.*` olayları,
- * `netguard.changed`, `agent.statusChanged`, `agent.permissionsChanged`.
+ * `netguard.changed`, `lock.changed`, `agent.statusChanged`, `agent.permissionsChanged`.
  */
 class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     private val ctx = activity.applicationContext
@@ -91,6 +93,10 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
         }
     }
 
+    init {
+        scope.launch { AgentService.lock(ctx).changes.collect { emit("lock.changed") } }
+    }
+
     fun dispose() {
         PermissionWatcher.listeners -= onPermissions
         scope.cancel()
@@ -112,6 +118,13 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method in LOCKED && !(call.method == "agent.setEnabled" && call.argument<Boolean>("enabled") == true)) {
+            try {
+                AgentService.lock(ctx).require()
+            } catch (e: RpcException) {
+                return result.error(e.code, e.message, e.data?.toString())
+            }
+        }
         when (call.method) {
             "admin" -> scope.launch { admin(call.arguments as? String, result) }
             "agent.status" -> {
@@ -256,7 +269,14 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
             val params = req["params"] as? JsonObject
             val out = withContext(Dispatchers.IO) {
                 val core = AgentService.state.value.core
-                if (method.startsWith("netguard.")) {
+                val lock = AgentService.lock(ctx)
+                when (method) {
+                    "admin.pairing.start", "admin.pairing.decide" -> lock.require()
+                    "admin.devices.revoke" -> lock.requireRevoke(params.string("clientId"))
+                }
+                if (method.startsWith("lock.")) {
+                    lock.local(method, params) { to, what -> core?.lockAlert(to, what) }
+                } else if (method.startsWith("netguard.")) {
                     core?.guard?.local(method, params) ?: throw RpcException("unavailable", "Önce uzaktan kontrolü açın")
                 } else if (core != null) {
                     core.admin.call(method, params)
@@ -344,5 +364,12 @@ class AgentChannel(private val activity: Activity) : MethodChannel.MethodCallHan
         const val METHODS = "io.rcontrol.mobile/agent"
         const val EVENTS = "io.rcontrol.mobile/agent/events"
         private const val REQUEST_CODE = 4780
+
+        /** Ayar kilidi varken yönetenin izni gereken değişiklikler. */
+        private val LOCKED = setOf(
+            "agent.setEnabled", "agent.setScreenSettings", "agent.setClipboardAllowed", "agent.setFindAllowed",
+            "agent.setNotificationSharing", "agent.setNotificationActions", "agent.setCallSharing", "agent.setCallActions",
+            "agent.setNotificationMuted", "guard.uninstall",
+        )
     }
 }

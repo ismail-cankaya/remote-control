@@ -885,6 +885,26 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
     ],
   );
 
+  /// Kilitlenen telefonun durumu.
+  DeviceLock phone(
+    LockPhase s, {
+    bool mine = true,
+    bool recovery = false,
+    Duration permit = Duration.zero,
+  }) => DeviceLock(
+    state: s,
+    phone: true,
+    mine: mine,
+    manager: s == LockPhase.off ? '' : 'Telefonum',
+    effective: s == LockPhase.on,
+    recovery: recovery,
+    permit: permit,
+    managers: [
+      if (mine && s == LockPhase.on)
+        const LockDevice(id: 'ben', name: 'Telefonum', self: true),
+    ],
+  );
+
   /// Kilitli durumu izin, kod ve yönetenlerle kurar.
   DeviceLock managed({
     bool asking = false,

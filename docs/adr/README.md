@@ -111,5 +111,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0105](0105-settings-lock.md) | Ayar kilidi | Kabul | Kullanıcı (kilit, tek onay, ebeveyn parolası); yöntem öneri |
 | [0106](0106-lock-while-handed-over.md) | Kendi hesabını verirken kilit | Kabul | Kullanıcı (verince kilitlenme, yönetici uyarısı); yöntem öneri |
 | [0107](0107-lock-permission-and-recovery.md) | Kilitte izin ve kurtarma | Kabul | Kullanıcı (10 dakika izin, kurtarma kodu, yedek yönetici); yöntem öneri |
+| [0108](0108-android-settings-lock.md) | Telefonda ayar kilidi | Kabul | Kullanıcı (telefonda da kilit, sınırlar açık yazılsın); yöntem öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

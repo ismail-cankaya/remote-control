@@ -866,6 +866,7 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 - Kilit varken durumda ayrıca `asking` (izin istendi), `permitSeconds` (iznin kalanı, yoksa 0) ve `recovery` (kod alınmış) gelir. Yöneten kumandaya `managers: [{id, name, self}]` ve `devices: [{id, name}]` (yedek yapılabilecekler) de gelir. `mine` yedekte de `true`'dur, en çok 4 yedek olur, son yönetici çıkarılamaz (`invalid_params`).
 - **İzin:** yalnız yerel kanala ve ekrandaki hesaba verilir. `elevation.status` `permit: true` döner, `elevation.begin` parolasız açılır, izin bitince yetki `locked` nedeniyle kapanır. İzinle kilit kaldırılamaz ve yönetenin eşleşmesi silinemez (`locked`). Reddedilen istek 1 dakika yinelenemez: `conflict` (`too_soon`). Yanıtsız istek 10 dakikada düşer.
 - `lock.recover` yanlış kodu §5.18'deki parola denemesi sayılır.
+- **Telefon (7.4.3, ADR-0108):** aynı metotlar, durumda `phone: true` ve boş `accounts` gelir, `lock.set` `accounts`'a bakmaz. Ebeveyn parolası yoktur: `lock.answer` `{approve}` yeter, yerel `lock.remove` yoktur. Kilitliyken telefonun kendi ayar değişiklikleri `permission_denied` (`locked`) döner.
 - Yöneten kumandanın eşleşmesi kaldırılınca yerine ilk yedek geçer. Yedek yoksa kilit kalır, `managerGone` gelir. Başka kumanda `lock.set` ile yeniden onay isteyip üstlenir.
 - **Olay:** `lock.changed` → `{}`; kilit, istek ya da ekrandaki hesap değişince.
 - İstek, yanıt ve kaldırma denetim günlüğüne yazılır.
@@ -1073,7 +1074,7 @@ Vektörler: `vectors/gamepad.json`.
 - `kind: "clock"` (5.0.0): süre sınırı olan bilgisayarın saati beklenmedik biçimde değişti; ileri alındıysa `forward: true`.
 - `kind: "parent"` (5.6.1): `what: "reset"` ebeveyn parolası bugünkü bilinmeden değişti; `what: "closed"` `account` hesabında karartma ekranı dışarıdan kapatıldı (ekran birkaç saniyede yeniden kararır). 5.6.6: `what: "off"` hizmet `minutes` dakika kapalı kaldı (bilgisayar açıkken); `what: "account"` sınırı olmayan yeni `account` hesabı.
 - `kind: "guard"` (5.7.1): Güvenlik ağı (§5.24); `what: "stopped"` motor 90 saniyedir çalışmıyor, `"removed"` kaldırıldı, başka bir değer motorun kendi uyarısıdır. Yalnız yöneticilere gider.
-- `kind: "lock"` (7.4.2): ayar kilidi (§5.25); `what: "ask"` `account` hesabındaki kişi izin istiyor, `what: "open"` kilit bilgisayarda kaldırıldı. Yalnız kilidi yönetenlere gider.
+- `kind: "lock"` (7.4.2): ayar kilidi (§5.25); `what: "ask"` `account` hesabındaki kişi izin istiyor, `what: "open"` kilit cihazın başında kaldırıldı. Telefon ayrıca `on` (onaylandı) ve `off` (yöneten kaldırdı) verir (7.4.3). Yalnız kilidi yönetenlere gider.
 - `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.

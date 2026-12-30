@@ -1557,7 +1557,7 @@
   "@lockNoAccount": {},
   "lockNoAccountBody": "Bu bilgisayardaki hesapların hepsi yönetici. Standart bir hesap açın ya da kendi hesabınızı Dijital denge'den Birine ver ile verin.",
   "@lockNoAccountBody": {},
-  "lockUnavailable": "Bilgisayara ulaşılamıyor",
+  "lockUnavailable": "Cihaza ulaşılamıyor",
   "@lockUnavailable": {},
   "lockOwnHint": "Birine verdiğinizde kilitlenir, geri alınca açılır",
   "@lockOwnHint": {},
@@ -1589,7 +1589,7 @@
   "@lockAskingRow": {},
   "lockPermit": "10 dk izin ver",
   "@lockPermit": {},
-  "lockPermitHint": "Ayarlar parolasız açılır, süre bitince yeniden kilitlenir",
+  "lockPermitHint": "Ayarlar açılır, süre bitince yeniden kilitlenir",
   "@lockPermitHint": {},
   "lockPermitLeft": "İzin sürüyor, {left}",
   "@lockPermitLeft": {
@@ -1669,6 +1669,48 @@
   "@pcAlertLockSubtitle": {},
   "auditLockPermit": "Ayar kilidinde izin",
   "@auditLockPermit": {},
+  "lockOnPhone": "Kilitli",
+  "@lockOnPhone": {},
+  "lockBodyPhone": "Bu telefondaki uzaktan kontrol ayarları ve eşleşmeler yalnız izninizle değişir.",
+  "@lockBodyPhone": {},
+  "lockWaitingPhone": "{device} üzerinde Uzaktan Kontrol'ü açıp onaylayın. Sonraki değişiklikler sorulmaz.",
+  "@lockWaitingPhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockManagedByPhone": "Kilidi o cihazdan ya da telefonda kurtarma koduyla kaldırabilirsiniz.",
+  "@lockManagedByPhone": {},
+  "lockPhoneLimits": "Kilit neyi engelleyemez?",
+  "@lockPhoneLimits": {},
+  "lockPhoneLimitsBody": "Telefonu kullanan kişi uygulamayı kaldırabilir, verilerini silebilir ya da telefonu güvenli modda açabilir. Android bunları kapatmaya izin vermiyor.",
+  "@lockPhoneLimitsBody": {},
+  "lockPhoneLost": "Telefona 24 saat ulaşılamazsa size haber veririz.",
+  "@lockPhoneLost": {},
+  "lockLocalPhone": "{device} kilitledi, değiştirmek için izin gerekiyor",
+  "@lockLocalPhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockOpen": "Aç",
+  "@lockOpen": {},
+  "lockAskTitlePhone": "{device} bu telefonun ayarlarını kilitlemek istiyor",
+  "@lockAskTitlePhone": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskBodyPhone": "Onaylarsanız uzaktan kontrol ayarları ve eşleşmeler yalnız o cihazın izniyle değişir.",
+  "@lockAskBodyPhone": {},
+  "pcAlertLockPhone": "Telefona 24 saat ulaşılamazsa da haber verilir",
+  "@pcAlertLockPhone": {},
   "lockRemove": "Kilidi kaldır",
   "@lockRemove": {},
   "lockRemoveAsk": "Ayar kilidi kaldırılsın mı?",

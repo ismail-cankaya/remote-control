@@ -129,9 +129,12 @@ class PcAlertService : Service() {
             ) to "guard"
             "lock" -> when (a.what) {
                 "ask" -> localized(R.string.alert_lock_ask, a.account)
-                "open" -> localized(R.string.alert_lock_open)
+                "on" -> localized(R.string.alert_lock_on)
+                "open" -> localized(if (sub.phone) R.string.alert_lock_open_phone else R.string.alert_lock_open)
+                "lost" -> localized(R.string.alert_lock_lost)
+                "gone" -> localized(R.string.alert_lock_gone)
                 else -> return
-            } to "lock${a.what}"
+            } to if (a.what == "ask") "lockask" else "lock"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)

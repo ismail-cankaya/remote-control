@@ -3008,7 +3008,7 @@ abstract class RcLocalizations {
   /// No description provided for @lockUnavailable.
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayara ulaşılamıyor'**
+  /// **'Cihaza ulaşılamıyor'**
   String get lockUnavailable;
 
   /// No description provided for @lockOwnHint.
@@ -3068,7 +3068,7 @@ abstract class RcLocalizations {
   /// No description provided for @lockPermitHint.
   ///
   /// In tr, this message translates to:
-  /// **'Ayarlar parolasız açılır, süre bitince yeniden kilitlenir'**
+  /// **'Ayarlar açılır, süre bitince yeniden kilitlenir'**
   String get lockPermitHint;
 
   /// No description provided for @lockPermitLeft.
@@ -3250,6 +3250,78 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Ayar kilidinde izin'**
   String get auditLockPermit;
+
+  /// No description provided for @lockOnPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilitli'**
+  String get lockOnPhone;
+
+  /// No description provided for @lockBodyPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefondaki uzaktan kontrol ayarları ve eşleşmeler yalnız izninizle değişir.'**
+  String get lockBodyPhone;
+
+  /// No description provided for @lockWaitingPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} üzerinde Uzaktan Kontrol\'ü açıp onaylayın. Sonraki değişiklikler sorulmaz.'**
+  String lockWaitingPhone(String device);
+
+  /// No description provided for @lockManagedByPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi o cihazdan ya da telefonda kurtarma koduyla kaldırabilirsiniz.'**
+  String get lockManagedByPhone;
+
+  /// No description provided for @lockPhoneLimits.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit neyi engelleyemez?'**
+  String get lockPhoneLimits;
+
+  /// No description provided for @lockPhoneLimitsBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu kullanan kişi uygulamayı kaldırabilir, verilerini silebilir ya da telefonu güvenli modda açabilir. Android bunları kapatmaya izin vermiyor.'**
+  String get lockPhoneLimitsBody;
+
+  /// No description provided for @lockPhoneLost.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefona 24 saat ulaşılamazsa size haber veririz.'**
+  String get lockPhoneLost;
+
+  /// No description provided for @lockLocalPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} kilitledi, değiştirmek için izin gerekiyor'**
+  String lockLocalPhone(String device);
+
+  /// No description provided for @lockOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get lockOpen;
+
+  /// No description provided for @lockAskTitlePhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} bu telefonun ayarlarını kilitlemek istiyor'**
+  String lockAskTitlePhone(String device);
+
+  /// No description provided for @lockAskBodyPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylarsanız uzaktan kontrol ayarları ve eşleşmeler yalnız o cihazın izniyle değişir.'**
+  String get lockAskBodyPhone;
+
+  /// No description provided for @pcAlertLockPhone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefona 24 saat ulaşılamazsa da haber verilir'**
+  String get pcAlertLockPhone;
 
   /// No description provided for @lockRemove.
   ///

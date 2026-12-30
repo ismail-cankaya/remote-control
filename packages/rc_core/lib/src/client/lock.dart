@@ -47,6 +47,7 @@ class DeviceLock {
     this.parentPassword = false,
     this.until,
     this.accounts = const [],
+    this.phone = false,
     this.asking = false,
     this.permit = Duration.zero,
     this.recovery = false,
@@ -74,7 +75,10 @@ class DeviceLock {
   final DateTime? until;
   final List<LockAccount> accounts;
 
-  /// Bilgisayarın başındaki izin istiyor (ADR-0107).
+  /// Kilitlenen bir telefon: hesap ve ebeveyn parolası yoktur (ADR-0108).
+  final bool phone;
+
+  /// Cihazın başındaki izin istiyor (ADR-0107).
   final bool asking;
 
   /// Verilen iznin kalan süresi; yoksa sıfır.
@@ -115,6 +119,7 @@ class DeviceLock {
       manager: text(m['manager']),
       managerGone: m['managerGone'] == true,
       parentPassword: m['parentPassword'] == true,
+      phone: m['phone'] == true,
       asking: m['asking'] == true,
       permit: Duration(
         seconds: switch (m['permitSeconds']) {

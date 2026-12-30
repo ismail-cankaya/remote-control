@@ -159,7 +159,13 @@ class AgentChannel implements AgentControl {
     try {
       return await _m.invokeMethod<T>(method, args);
     } on PlatformException catch (e) {
-      throw RcRemoteException(e.code, e.message ?? e.code, e.details);
+      // Kotlin hata ayrıntısını (`reason`, kalan deneme) JSON dizgisi olarak verir.
+      final d = e.details;
+      throw RcRemoteException(
+        e.code,
+        e.message ?? e.code,
+        d is String ? jsonDecode(d) : d,
+      );
     }
   }
 
@@ -296,12 +302,23 @@ class AgentChannel implements AgentControl {
 
 /// "Bu cihaz" ekranının telefondaki yönetim kanalı ([AdminGateway]).
 class ChannelAdminGateway
-    implements AdminGateway, NetguardGateway, NetguardSetupGateway {
+    implements
+        AdminGateway,
+        NetguardGateway,
+        NetguardSetupGateway,
+        LockGateway {
   ChannelAdminGateway(this._ch);
   final AgentChannel _ch;
 
   @override
   late final NetguardApi netguard = NetguardClient(
+    (method, params, _) => _ch.admin(method, params),
+    _ch.events,
+  );
+
+  /// Ajan kapalıyken de çalışır (ADR-0108).
+  @override
+  late final LocalLockApi lock = LockClient(
     (method, params, _) => _ch.admin(method, params),
     _ch.events,
   );

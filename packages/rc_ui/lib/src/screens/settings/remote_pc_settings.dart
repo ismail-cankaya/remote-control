@@ -50,15 +50,15 @@ class _RemotePcSettingsState extends ConsumerState<RemotePcSettings> {
   Widget build(BuildContext context) {
     final id = widget.agent.deviceId;
     // Ayar sayfası kapalı bilgisayara bağlanmayı denemesin.
-    if (widget.agent.platform == 'android' ||
-        !switch (ref.watch(presenceProvider(id))) {
-          Presence.connected ||
-          Presence.onNetwork ||
-          Presence.bluetoothConnected => true,
-          _ => false,
-        }) {
+    if (!switch (ref.watch(presenceProvider(id))) {
+      Presence.connected ||
+      Presence.onNetwork ||
+      Presence.bluetoothConnected => true,
+      _ => false,
+    }) {
       return const SizedBox.shrink();
     }
+    if (widget.agent.platform == 'android') return LockRow(widget.agent);
     final s = ref.watch(deviceSettingsProvider(id)).value;
     if (s == null) {
       // 3.0 ve 3.1 ajan

@@ -11,9 +11,11 @@ import android.content.pm.ServiceInfo
 import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import io.rcontrol.agent.AgentCore
 import io.rcontrol.agent.StartGuard
+import io.rcontrol.agent.lock.PhoneLock
 import io.rcontrol.mobile.camera.AndroidCameraPort
 import io.rcontrol.mobile.screen.AndroidScreenPort
 import io.rcontrol.mobile.screen.GestureExecutor
@@ -80,6 +82,10 @@ class AgentService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP && lock(this).closed) {
+            updateForeground() // kilitliyken bildirimden de durdurulamaz
+            return START_STICKY
+        }
         if (intent?.action == ACTION_STOP) {
             AgentPrefs(this).enabled = false
             stopSelf()
@@ -134,6 +140,7 @@ class AgentService : Service() {
                     camera = AndroidCameraPort(applicationContext),
                     guardEngine = BinderGuardEngine(applicationContext),
                     previews = PhotoPreviews,
+                    lock = lock(applicationContext),
                 )
                 register(c)
                 RcNotificationListener.ensureBound(applicationContext)
@@ -143,6 +150,8 @@ class AgentService : Service() {
                     it.start(platform.identity.deviceId, platform.identity.deviceName, HexFormat.of().formatHex(key.fingerprint), port)
                 }
                 _state.value = AgentState(running = true, port = port, connections = 0, core = c)
+                // Kilitliyken bildirimde "Durdur" görünmez.
+                s.launch { c.lock.changes.collect { getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification()) } }
                 c.pairedCount.collect { n ->
                     _state.value = _state.value.copy(connections = n)
                     getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification())
@@ -199,7 +208,11 @@ class AgentService : Service() {
             .apply { if (note != null) setContentText(agentLine) }
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
+            .apply {
+                if (note != null || !lock(this@AgentService).closed) {
+                    addAction(Notification.Action.Builder(null, localized(R.string.agent_stop), stop).build())
+                }
+            }
             .build()
     }
 
@@ -246,6 +259,14 @@ class AgentService : Service() {
 
         /** Ajanın verileri (`paired.json`, `uploads.json`); yedeklenmez. */
         fun dataDir(ctx: Context): java.nio.file.Path = ctx.noBackupFilesDir.toPath().resolve("agent")
+
+        @Volatile
+        private var lock: PhoneLock? = null
+
+        /** Ayar kilidi; ajan kapalıyken de aynı nesnedir (ADR-0108). */
+        fun lock(ctx: Context): PhoneLock = lock ?: synchronized(this) {
+            lock ?: PhoneLock(dataDir(ctx).toFile().also { it.mkdirs() }, clock = SystemClock::elapsedRealtime).also { lock = it }
+        }
 
         fun start(ctx: Context) {
             ctx.startForegroundService(Intent(ctx, AgentService::class.java))

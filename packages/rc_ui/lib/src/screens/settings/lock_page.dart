@@ -9,11 +9,13 @@ import '../../state/device_lock.dart';
 import '../../state/pc_alerts.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/admin_mode.dart';
+import '../../widgets/locked_dialog.dart';
 import '../../widgets/motion.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
+import '../this_device/admin_gateway.dart';
 import 'pc_alert_settings.dart';
 
 /// Kilidin tek satırlık durumu.
@@ -21,6 +23,7 @@ String lockStateText(RcLocalizations l10n, DeviceLock l) => switch (l.state) {
   LockPhase.off => l10n.lockOff,
   LockPhase.pending => l10n.lockWaiting,
   LockPhase.on when l.mine && l.asking => l10n.lockAskingRow,
+  LockPhase.on when l.phone => l10n.lockOnPhone,
   LockPhase.on => l10n.lockOnFor(l.lockedNames),
 };
 
@@ -70,6 +73,33 @@ class LocalLockNote extends ConsumerWidget {
     final l = ref.watch(deviceLockProvider(null)).value;
     if (l == null || l.state != LockPhase.on) return const SizedBox.shrink();
     final l10n = RcLocalizations.of(context);
+    if (l.phone) {
+      final open = l.permit > Duration.zero;
+      return SettingsGroup(
+        children: [
+          ActionRow(
+            title: l10n.lockTitle,
+            subtitle: open
+                ? l10n.lockPermitLeft(adminModeLeft(l10n, l.permit))
+                : l10n.lockLocalPhone(l.manager),
+            label: l10n.lockOpen,
+            onPressed: open
+                ? null
+                : () async {
+                    final gw = ref.read(adminGatewayProvider).value;
+                    if (gw is LockGateway) {
+                      await showLockedDialog(
+                        context,
+                        l.manager,
+                        null,
+                        (gw as LockGateway).lock,
+                      );
+                    }
+                  },
+          ),
+        ],
+      );
+    }
     return SettingsGroup(
       children: [
         ActionRow(
@@ -242,7 +272,12 @@ class _LockPageState extends ConsumerState<LockPage> {
     if (l.state == LockPhase.pending) {
       if (!l.mine) return [note(l10n.lockWaiting, l10n.lockOther)];
       return [
-        note(l10n.lockWaiting, l10n.lockWaitingBody(widget.agent.name)),
+        note(
+          l10n.lockWaiting,
+          l.phone
+              ? l10n.lockWaitingPhone(widget.agent.name)
+              : l10n.lockWaitingBody(widget.agent.name),
+        ),
         OutlinedButton(
           onPressed: _busy
               ? null
@@ -256,9 +291,14 @@ class _LockPageState extends ConsumerState<LockPage> {
     }
     final mine = l.state == LockPhase.on && l.mine;
     if (l.state == LockPhase.on && !mine && !l.managerGone) {
-      return [note(l10n.lockManagedBy(l.manager), l10n.lockManagedByBody)];
+      return [
+        note(
+          l10n.lockManagedBy(l.manager),
+          l.phone ? l10n.lockManagedByPhone : l10n.lockManagedByBody,
+        ),
+      ];
     }
-    if (l.accounts.isEmpty) {
+    if (l.accounts.isEmpty && !l.phone) {
       return [note(l10n.lockNoAccount, l10n.lockNoAccountBody)];
     }
     final picked = mine ? l.lockedSids : _picked ?? _suggested(l);
@@ -289,6 +329,7 @@ class _LockPageState extends ConsumerState<LockPage> {
     }
     // 7.4.1 ve öncesi yönetenleri bildirmez.
     final manage = mine && l.managers.isNotEmpty;
+    final body = l.phone ? l10n.lockBodyPhone : l10n.lockBody;
     return [
       if (manage && l.asking)
         SettingsGroup(
@@ -327,40 +368,42 @@ class _LockPageState extends ConsumerState<LockPage> {
           ],
         ),
       if (mine)
-        note(l10n.lockOnFor(l.lockedNames), l10n.lockBody)
+        note(lockStateText(l10n, l), body)
       else
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
-          child: Text(l10n.lockBody, style: text.bodyMedium),
+          child: Text(body, style: text.bodyMedium),
         ),
       if (l.managerGone)
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
           child: Text(l10n.lockManagerGone(l.manager), style: muted),
         ),
-      SettingsGroup(
-        title: l10n.lockAccounts,
-        children: [
-          for (final a in l.accounts)
-            CheckboxListTile(
-              title: Text(a.name),
-              subtitle: a.own ? Text(l10n.lockOwnHint) : null,
-              value: picked.contains(a.sid),
-              // Son hesabın işareti kalkmaz; onun yerine kilit kaldırılır.
-              onChanged: _busy || (picked.length == 1 && picked.contains(a.sid))
-                  ? null
-                  : (on) {
-                      final next = {...picked};
-                      on == true ? next.add(a.sid) : next.remove(a.sid);
-                      if (mine) {
-                        _run((n) => n.set(next));
-                      } else {
-                        setState(() => _picked = next);
-                      }
-                    },
-            ),
-        ],
-      ),
+      if (!l.phone)
+        SettingsGroup(
+          title: l10n.lockAccounts,
+          children: [
+            for (final a in l.accounts)
+              CheckboxListTile(
+                title: Text(a.name),
+                subtitle: a.own ? Text(l10n.lockOwnHint) : null,
+                value: picked.contains(a.sid),
+                // Son hesabın işareti kalkmaz; onun yerine kilit kaldırılır.
+                onChanged:
+                    _busy || (picked.length == 1 && picked.contains(a.sid))
+                    ? null
+                    : (on) {
+                        final next = {...picked};
+                        on == true ? next.add(a.sid) : next.remove(a.sid);
+                        if (mine) {
+                          _run((n) => n.set(next));
+                        } else {
+                          setState(() => _picked = next);
+                        }
+                      },
+              ),
+          ],
+        ),
       if (manage)
         SettingsGroup(
           children: [
@@ -411,7 +454,14 @@ class _LockPageState extends ConsumerState<LockPage> {
             ),
           ],
         ),
-      if (!l.accounts.any((a) => a.own))
+      if (l.phone)
+        note(
+          l10n.lockPhoneLimits,
+          ref.watch(pcAlertsProvider) == null
+              ? l10n.lockPhoneLimitsBody
+              : '${l10n.lockPhoneLimitsBody} ${l10n.lockPhoneLost}',
+        ),
+      if (!l.phone && !l.accounts.any((a) => a.own))
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
           child: Text(l10n.lockOwnSetup, style: muted),

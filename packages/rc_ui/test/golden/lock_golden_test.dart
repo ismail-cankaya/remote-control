@@ -58,6 +58,46 @@ void main() {
       await shot(t, 'code_${mode.name}');
     });
 
+    testWidgets('telefon ${mode.name}', (t) async {
+      size(t, const Size(390, 844));
+      final s = FakeAgentSession(capabilities: caps(extra: {Cap.lockSettings}));
+      final a = agent('tel-1', name: 'Yedek Telefon');
+      s.lockApi.now = s.lockApi.phone(LockPhase.on);
+      await t.pumpWidget(
+        app(
+          LockPage(a),
+          store: FakeStore([a]),
+          gateway: FakeGateway(sessions: [s]),
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await shot(t, 'phone_${mode.name}');
+    });
+
+    testWidgets('telefonda onay ${mode.name}', (t) async {
+      size(t, const Size(390, 844));
+      final admin = PhoneFakeAdmin();
+      admin.lock.now = admin.lock.phone(LockPhase.pending);
+      await t.pumpWidget(
+        app(
+          const PairingHost(
+            child: Scaffold(
+              body: SingleChildScrollView(child: AccessSettings()),
+            ),
+          ),
+          admin: admin,
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await shot(t, 'phone_ask_${mode.name}');
+      admin.lock.push(
+        admin.lock.phone(LockPhase.on, mine: false, recovery: true),
+      );
+      await settle(t);
+      await t.tap(find.text('Aç'));
+      await shot(t, 'phone_locked_${mode.name}');
+    });
+
     testWidgets('kilitli bölüm ${mode.name}', (t) async {
       size(t, const Size(1000, 760));
       final admin = ElevatedFakeAdmin();
