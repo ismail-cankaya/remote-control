@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 import '../theme/rc_colors.dart';
 
-/// Kabuğun sayfalara verdiği bilgi: başlığın soluna konacak düğme (PC'de yan menü kapalıyken
-/// menüyü açan düğme).
+/// Kabuğun sayfalara verdiği bilgi: başlığın soluna konacak düğme (telefonda menü,
+/// PC'de yan menü kapalıyken onu açan düğme).
 class ShellScope extends InheritedWidget {
   const ShellScope({super.key, this.leading, required super.child});
   final Widget? leading;
@@ -33,7 +33,7 @@ class PageFrame extends StatelessWidget {
   final String title;
   final Widget? subtitle;
 
-  /// Sayfanın kendi düğmesi (geri, telefon menüsü); kabuğunkinden sonra gelir.
+  /// Sayfanın kendi düğmesi (geri); kabuğunkinden sonra gelir.
   final Widget? leading;
   final List<Widget> actions;
   final Widget child;
@@ -42,7 +42,10 @@ class PageFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = pagePadding(context);
     final shell = ShellScope.of(context)?.leading;
-    final big = leading == null;
+    // Dar ekranda menü düğmesinin yanında büyük başlığa yer kalmaz.
+    final big =
+        leading == null &&
+        (shell == null || MediaQuery.sizeOf(context).width >= 600);
     final text = Theme.of(context).textTheme;
     return SafeArea(
       bottom: false,

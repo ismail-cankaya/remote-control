@@ -23,6 +23,7 @@
 | 6.5.2 | Dijital denge ekranlarının yeni tasarımı | `feature/6.5.2-digital-balance-redesign` | 125 | — | 👀 |
 | 6.5.3 | Güvenlik ağı ekranlarının yeni tasarımı | `feature/6.5.3-network-guard-redesign` | 126 | — | 👀 |
 | 6.5.4 | Süre, saat ve tarih silindirle seçilir | `fix/6.5.4-wheel-time-picker` | 127 | — | 👀 |
+| 6.6.0 | Yeni alt menü: Cihazlar, Dosyalar, Menü, Denge, Ayarlar | `feature/6.6.0-bottom-navigation` | 128 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -237,6 +238,16 @@ Kurulan Güvenlik ağı motoru 1.1.0'da kalır; yeni ekranlar onunla çalışır
 - [ ] Gerçek cihazda: silindir telefonda parmakla ve TalkBack'le, bilgisayarda fare ve klavyeyle; büyük yazıda
 
 digital-balance 1.1.1 yayımlanmadı ve motoru değişmedi; uygulama yayımlanmış 1.1.0'ı kurar.
+
+## 6.6.0 — Yeni alt menü
+
+İsmail'in seçimi (2026-12-30): alt menüde Ekran yerine Cihazlar, ortada bugünkü tam ekran menüyü açan tuş ([ADR-0036](../adr/0036-ui-navigation-and-theming.md) madde 10).
+
+- [x] **1.** Telefonda alt menü: Cihazlar, Dosyalar, Menü, Denge, Ayarlar. Orta tuşta seçili cihazın adı yazar; aynı tuş kapatır. Sol üstteki menü düğmesi her sayfada
+- [x] **2.** Aktarımlar Dosyalar'ın ikinci görünümü; süren aktarım sayısı sekmede. Bu cihaz Ayarlar'ın en üstünde
+- [x] **3.** Dosyalar ve Denge seçili cihazda açılır. Cihaz seçili değilse sorulur (tek cihaz varsa o açılır); desteklemiyorsa nedeni ve öbür cihazlar yazar
+- [x] **4.** Bilgisayarda Dosyalar, Dijital denge ve Ayarlar yan menünün altında
+- [ ] Gerçek cihazda: cihaz değiştirince Dosyalar o cihazda açılmalı; orta tuş ve TalkBack; büyük yazı
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

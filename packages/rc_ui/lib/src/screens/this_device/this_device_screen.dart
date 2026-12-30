@@ -7,7 +7,6 @@ import '../../shell/pairing_host.dart';
 import '../../state/providers.dart';
 import '../../widgets/admin_mode.dart';
 import '../../widgets/duration_text.dart';
-import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../messages/conversations_page.dart';
@@ -15,8 +14,8 @@ import 'admin_gateway.dart';
 import 'pairing_offer_card.dart';
 import 'service_error.dart';
 
-/// "Bu cihaz": kısa durum ve eşleştirme. Ayarların yeri Ayarlar'daki erişim bölümüdür
-/// (tasarım §5); eşleşme isteğinin onayı da kabuğun kökündeki `PairingHost`'ta sorulur.
+/// Ayarlar'ın en üstündeki "Bu cihaz": kısa durum ve eşleştirme. Ayarların yeri erişim bölümüdür
+/// (tasarım §5); kaydırmayı ve başlığı Ayarlar verir, eşleşme isteğinin onayı da kabuğun kökündeki `PairingHost`'ta sorulur.
 /// [status] uygulamanın kendi durum satırıdır (telefonda uzaktan kontrol durumu).
 class ThisDeviceScreen extends ConsumerWidget {
   const ThisDeviceScreen({super.key, this.status});
@@ -27,50 +26,36 @@ class ThisDeviceScreen extends ConsumerWidget {
     final l10n = RcLocalizations.of(context);
     final gateway = ref.watch(adminGatewayProvider);
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
-    final p = pagePadding(context);
-    return PageFrame(
-      title: l10n.thisDeviceTitle,
-      // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
-      child: gateway.isLoading && !gateway.hasValue && !gateway.hasError
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: EdgeInsets.fromLTRB(p, 0, p, 24),
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.topStart,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 860),
-                    child: gateway.hasValue && !gateway.hasError
-                        ? Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SettingsGroup(
-                                children: [status ?? const _ServiceStatus()],
-                              ),
-                              const _Pairing(),
-                              const SizedBox(height: 20),
-                              const ConversationsRow(),
-                              SettingsGroup(
-                                children: [
-                                  NavRow(
-                                    icon: Icons.shield_outlined,
-                                    title: l10n.accessSettings,
-                                    subtitle: phone
-                                        ? l10n.settingsAccessPhoneHint
-                                        : l10n.accessSettingsPcHint,
-                                    onTap: () => ref
-                                        .read(navProvider.notifier)
-                                        .openSettings(SettingsSection.access),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          )
-                        : const ServiceError(),
-                  ),
-                ),
-              ],
+    // Hizmet sonradan durduysa eski değer de durur: önce hataya bakılır.
+    if (gateway.isLoading && !gateway.hasValue && !gateway.hasError) {
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!gateway.hasValue || gateway.hasError) return const ServiceError();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsGroup(children: [status ?? const _ServiceStatus()]),
+        const _Pairing(),
+        const SizedBox(height: 20),
+        const ConversationsRow(),
+        SettingsGroup(
+          children: [
+            NavRow(
+              icon: Icons.shield_outlined,
+              title: l10n.accessSettings,
+              subtitle: phone
+                  ? l10n.settingsAccessPhoneHint
+                  : l10n.accessSettingsPcHint,
+              onTap: () => ref
+                  .read(navProvider.notifier)
+                  .openSettings(SettingsSection.access),
             ),
+          ],
+        ),
+      ],
     );
   }
 }

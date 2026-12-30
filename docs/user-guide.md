@@ -49,7 +49,7 @@ Erişilebilirlik hizmeti ekran içeriğini okumaz; yalnız sistem tuşlarına ba
 
 Bir cihazı yönetebilmek için önce bir kez eşleştirirsiniz. Eşleştirme **yönetilecek cihazda** başlatılır:
 
-1. Yönetilecek cihazda **Bu cihaz → Yeni cihaz eşleştir**. Ekranda bir QR kodu ve 6 haneli kod çıkar (süreli).
+1. Yönetilecek cihazda **Ayarlar → Bu cihaz → Yeni cihaz eşleştir**. Ekranda bir QR kodu ve 6 haneli kod çıkar (süreli).
 2. Kumanda olacak cihazda **Cihazlar → Cihaz ekle**:
    - telefondan **QR kodu tara**, ya da
    - **Adres (IP)**, **Port** (varsayılan `47800`) ve 6 haneli kodu elle girin.
@@ -62,7 +62,7 @@ Kumanda cihazın adını **Ayarlar → Uygulama** bölümünde değiştirebilirs
 
 ### Misafir
 
-Birine yalnız ekranı, sınırlı bir süre göstermek için gösterilecek cihazda **Bu cihaz → Misafir kodu** deyip süreyi seçin (15 dakika – 24 saat). Misafir kendi uygulamasında kodu her zamanki gibi girer; süre o bağlanınca başlar.
+Birine yalnız ekranı, sınırlı bir süre göstermek için gösterilecek cihazda **Ayarlar → Bu cihaz → Misafir kodu** deyip süreyi seçin (15 dakika – 24 saat). Misafir kendi uygulamasında kodu her zamanki gibi girer; süre o bağlanınca başlar.
 
 - Misafir yalnız izler: dokunamaz, yazamaz, dosyalara ve bildirimlere erişemez, uygulamadan kayıt alamaz. Ama **ekranda ne görünüyorsa onu görür**.
 - Telefon izlenecekse her yayını telefonda sizin onaylamanız gerekir.
@@ -80,7 +80,7 @@ Aynı Wi-Fi'deki cihazlar **Cihazlar** ekranında kendiliğinden bulunur. Eşle�
 
 1. [Tailscale](https://tailscale.com)'i hem PC'ye hem telefona kurun ve **aynı hesapla** giriş yapın.
 2. PC'nin Tailscale adresini (`100.x.y.z`) Tailscale uygulamasından öğrenin.
-3. Cihazı bir kez Tailscale adresiyle de eşleştirin: PC'de **Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse yeni kayıt açılmaz; uygulama evdeki ve Tailscale adresini birlikte saklar. Bağlanırken bilinen bütün adresler aynı anda denenir ve hangisi açılırsa o kullanılır: evde yerel ağdan, dışarıda Tailscale'den bağlanır. Eşleşmiş bir cihaza adresi yeniden eşleştirmeden de ekleyebilirsiniz: **Ayarlar → Cihazlar → cihaz → Adresler**. İstediğiniz kadar adres ekleyip ad verebilirsiniz (Ev, Tailscale); bunlar kendiliğinden silinmez.
+3. Cihazı bir kez Tailscale adresiyle de eşleştirin: PC'de **Ayarlar → Bu cihaz → Yeni cihaz eşleştir**, telefonda **Cihaz ekle → Adres (IP)** alanına bu adres, port `47800` ve 6 haneli kod (VPN üzerinden otomatik bulma çalışmaz). Cihaz evde eşleşmişse yeni kayıt açılmaz; uygulama evdeki ve Tailscale adresini birlikte saklar. Bağlanırken bilinen bütün adresler aynı anda denenir ve hangisi açılırsa o kullanılır: evde yerel ağdan, dışarıda Tailscale'den bağlanır. Eşleşmiş bir cihaza adresi yeniden eşleştirmeden de ekleyebilirsiniz: **Ayarlar → Cihazlar → cihaz → Adresler**. İstediğiniz kadar adres ekleyip ad verebilirsiniz (Ev, Tailscale); bunlar kendiliğinden silinmez.
 4. **Tailscale ağ bağdaştırıcısının profili Özel olmalı**, yoksa güvenlik duvarı bağlantıyı engeller. PC'de yönetici PowerShell'de:
    ```powershell
    Set-NetConnectionProfile -InterfaceAlias Tailscale -NetworkCategory Private
@@ -95,7 +95,7 @@ Wi-Fi değişimi, telefonun uykuya girmesi ya da VPN'in yeniden bağlanması ba�
 ## 5. Bir PC'den başka PC'yi kontrol
 
 1. Kurulum paketini **iki PC'ye de** kurun (aynı sürüm). Kontrol yetkisi tek yönlüdür: B'nin de A'yı yönetmesini istiyorsanız ters yönde ayrıca eşleştirin.
-2. Yönetilecek PC'de **Bu cihaz → Yeni cihaz eşleştir**, yönetecek PC'de **Cihazlar → Cihaz ekle** ile [eşleştirin](#3-eşleştirme). PC kendini bulunan cihazlar arasında göstermez.
+2. Yönetilecek PC'de **Ayarlar → Bu cihaz → Yeni cihaz eşleştir**, yönetecek PC'de **Cihazlar → Cihaz ekle** ile [eşleştirin](#3-eşleştirme). PC kendini bulunan cihazlar arasında göstermez.
 3. Cihaza tıklayın → **Ekran → Yayını başlat**.
 
 **Klavye ve fare, sanal makinedeki gibi çalışır:**
@@ -303,7 +303,8 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 **Kural geçmişi** son çalışan kuralları ve yapılamayanların nedenini gösterir. Telefona da haber gelsin isterseniz telefonda bilgisayarın ayarlarındaki uyarılardan **Otomasyon çalışınca** anahtarını açın.
 
 - **Cihazlar listesinde** her bilgisayarın altında ona şu an nasıl ulaşıldığı yazar: **Wi-Fi ile bağlı**, **Wi-Fi** (ulaşılıyor), **Wi-Fi'de yok, Bluetooth'la eşli** ya da **Ulaşılamıyor**.
-- **Telefonda:** sol üstteki menü düğmesi cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
+- **Telefonda alt menü (6.6.0):** Cihazlar, Dosyalar, Denge ve Ayarlar. Dosyalar ve Denge seçili cihazda açılır; cihaz seçili değilse hangisi olduğunu sorar. Aktarımlar Dosyalar'ın içindedir. Ortadaki büyük tuş menüyü açar ve kapatır, altında seçili cihazın adı yazar.
+- **Telefonda:** sol üstteki menü düğmesi ya da alttaki orta tuş cihazın bölümlerini ve diğer cihazları tam ekran açar. Yeniden düğmeye basmak, sola kaydırmak ya da geri tuşu menüyü kapatır.
 - **Telefonda ekran yayınında:** tam ekrandayken geri hareketi yalnız tam ekrandan çıkar, sonraki geri yayını kapatır. Alttaki kısayol tuşlarını (Ctrl, Esc, F1…) üst çubuktaki düğmeyle gizleyebilirsiniz; seçiminiz hatırlanır.
 - **PC'de:** yan menü, üstündeki düğmeyle ya da **Ctrl+B** ile kapanıp açılır; durumu hatırlanır.
 
@@ -311,6 +312,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 
 | Bölüm | Neler var |
 |---|---|
+| Bu cihaz | Eşleştirme kodu, misafir kodu, durum; bilgisayarda gelen mesajlar, telefonda kamera ve çocuk modu |
 | Görünüm | Dil: Türkçe ya da English (telefonun ve Windows'un dilinden bağımsız, her cihazda ayrı; Windows'ta karartma ve onay pencereleri de bu dili kullanır); Sistem, Aydınlık ya da Karanlık mod; beş tema: Klasik, Grafit, Gece, Orman, Kehribar |
 | Uygulama | Bu kumandanın adı, açılış sayfası, dosya sıralaması; PC'de indirme klasörü |
 | Bağlantı | Otomatik yeniden bağlanma, ağda cihaz arama, bu cihazın adresi ve portu; telefonda mobil veri uyarısı |
@@ -324,7 +326,7 @@ Saat ve pil kuralları da vardır: "her gün 23.30'da bilgisayarı kapat", "pil 
 ### Telefonu kamera olarak kullanma
 
 1. Bilgisayarda telefonu açıp **Kamera** sayfasına geçin.
-2. Telefonda **Bu cihaz → Telefonu kamera yap**'ı açın, bilgisayarı seçip **Kamerayı başlat**'a basın. İlk seferde kamera izni istenir.
+2. Telefonda **Ayarlar → Bu cihaz → Telefonu kamera yap**'ı açın, bilgisayarı seçip **Kamerayı başlat**'a basın. İlk seferde kamera izni istenir.
 3. Görüntü bilgisayardaki sayfada açılır. Ön/arka kamerayı ve çözünürlüğü oradan değiştirebilirsiniz.
 
 Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar kendi başına açamaz. Açıkken telefonda bildirim durur. Bildirimden, telefondan ya da bilgisayardan durdurabilirsiniz; bağlantı kopunca da kapanır. Ses gönderilmez.
@@ -363,7 +365,7 @@ Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun
 Telefon ile bilgisayar başındaki kişi, ekran yayını açmadan yazışır (3.5.0).
 
 - **Telefonda:** bilgisayarı açıp **Mesajlar**.
-- **Bilgisayarda:** **Bu cihaz → Mesajlar**, sonra cihazı seçin. Enter gönderir, Shift+Enter satır açar.
+- **Bilgisayarda:** **Ayarlar → Bu cihaz → Mesajlar**, sonra cihazı seçin. Enter gönderir, Shift+Enter satır açar.
 - Yalnız düz metin gider, en çok 4000 karakter. Mesajlar bilgisayarda 30 gün durur. Eşleşme kaldırılınca silinir.
 - Karşıdaki uygulama kapalıysa mesaj bilgisayarda bekler ve uygulama açılınca görünür. Bağlantı yokken yazdığınız "Gönderilmeyi bekliyor" yazar ve bağlanınca kendiliğinden gider.
 - **Bildirim (3.6.0):** bilgisayarda mesaj gelince saat yanında bildirim çıkar; tıklayınca konuşma açılır, sağ tık bildirimi kaldırır. Telefonda konuşma sayfasındaki **Bildirimleri aç**'a ya da bilgisayarın ayarlarındaki **Mesaj gelince** anahtarına basın. Mesaj okununca bildirim kalkar.
@@ -434,7 +436,7 @@ Seçilen siteleri bir bilgisayarda ya da Android telefonda kapatır (5.7). [Ayr�
 ### Telefonda çocuk modu
 Telefonu çocuğa verirken yalnız seçtiğiniz uygulamalar açılır. Aramalar ve acil arama hep açıktır.
 
-1. **Bu cihaz → Çocuk modu**'nu açın; istenirse erişilebilirlik iznini verin.
+1. **Ayarlar → Bu cihaz → Çocuk modu**'nu açın; istenirse erişilebilirlik iznini verin.
 2. **İzinli uygulamalar**'ı seçin, **Çocuk modu parolası** belirleyin (telefonun ekran kilidinden farklı). İsterseniz **Süre** seçin; yalnız ekran açıkken işler.
 3. **Çocuk modunu başlat**'a dokunun. Çıkmak için **Çocuk modundan çık** ve parola.
 
@@ -596,7 +598,7 @@ Bilgisayarda ve telefonda 1.15.1 ya da yenisi varsa ve ikisi Bluetooth'tan eşli
 
 - **Çalışanlar:** güç, ses, uygulamalar, işlemler, kısayollar, sunum, fare ve klavye. Uygulama simgeleri görünmez.
 - **Wi-Fi isteyenler:** ekran, dosyalar, fotoğraf yedekleme, bilgisayarın sesi. Soluk görünür ve "Wi-Fi gerekir" yazar.
-- **1.15.2 ile:** metin panosu, telefon bildirimleri, bilgisayar uyarıları ve Telefonumu bul da Bluetooth'tan çalışır. Bilgisayarın telefona ulaşması için telefonda "Bu cihaz" açık olmalıdır.
+- **1.15.2 ile:** metin panosu, telefon bildirimleri, bilgisayar uyarıları ve Telefonumu bul da Bluetooth'tan çalışır. Bilgisayarın telefona ulaşması için telefonda "Ayarlar → Bu cihaz" açık olmalıdır.
 - **Yolu elle seçme:** cihazın sayfasında üstteki Wi-Fi ya da Bluetooth simgesine basıp **Otomatik**, **Wi-Fi / ağ** ya da **Bluetooth**'u seçin. Seçilen yol koparsa ya da cihazın bağlantısı kapanırsa seçim Otomatik'e döner.
 - **İlk eşleşme de Bluetooth'tan olabilir:** Windows'un Bluetooth ayarından telefonu eşleyin. Telefonda Cihazlar'da bilgisayara dokunup bilgisayardaki **Cihaz ekle** kodunu yazın ve iki ekrandaki sayıları karşılaştırın. Wi-Fi'de yeniden eşleşmek gerekmez.
 - **Kapatma:** bilgisayarda **Ayarlar → Erişim → Bluetooth'tan bağlantı**. Uygulamadaki eşleşme listesi ve izinler Bluetooth'ta da geçerlidir.

@@ -106,7 +106,10 @@ void main() {
     }
 
     testWidgets('süre seçilir, kod misafir için olduğunu söyler', (t) async {
-      final (fake, c) = await open(t, const ThisDeviceScreen());
+      final (fake, c) = await open(
+        t,
+        const SingleChildScrollView(child: ThisDeviceScreen()),
+      );
       await t.tap(find.text('Misafir kodu'));
       await settle(t);
       expect(find.text('Misafir ne kadar izlesin?'), findsOneWidget);

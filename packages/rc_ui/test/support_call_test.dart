@@ -511,7 +511,7 @@ void main() {
       tray = FakeTray();
       await t.pumpWidget(
         app(
-          const PcShell(thisDevice: SizedBox(), settings: SizedBox()),
+          const PcShell(settings: SizedBox()),
           store: FakeStore([]),
           admin: admin,
           tray: tray,

@@ -21,6 +21,7 @@ import '../../widgets/rc_box.dart';
 import '../../widgets/status_dot.dart';
 import '../balance_page.dart';
 import '../error_text.dart';
+import '../files_switch.dart';
 import '../messages/chat_view.dart';
 import '../network_guard.dart';
 import '../panel/android_controls_section.dart';
@@ -28,6 +29,7 @@ import '../panel/audio_section.dart';
 import '../panel/files_tab.dart';
 import '../panel/format.dart';
 import '../panel/power_section.dart';
+import '../section_pick.dart';
 import '../settings/device_settings.dart';
 import 'apps_section.dart';
 import 'camera_page.dart';
@@ -49,14 +51,10 @@ class DevicePage extends ConsumerStatefulWidget {
     super.key,
     required this.deviceId,
     required this.overview,
-    this.leading,
     this.processes,
   });
   final String deviceId;
   final Widget Function(BuildContext, Capabilities?) overview;
-
-  /// Başlığın solundaki düğme (telefonda menü).
-  final Widget? leading;
 
   /// Verilirse İşlemler bunun çizdiğidir (PC'de tablo).
   final Widget Function(BuildContext, Capabilities)? processes;
@@ -106,6 +104,10 @@ class _DevicePageState extends ConsumerState<DevicePage> {
     // Cihaz ve durumu bölümün kendi çubuğundadır; bağlantı yokken de başka cihaz seçilebilir.
     final managed = _managed(section);
     Widget barred(Widget child) => managed ? _barred(section, child) : child;
+    // Bağlantı yokken de Aktarımlar'a geçilebilir.
+    Widget framed(Widget child) => section == DeviceSection.files
+        ? FilesSwitch(transfers: false, child: child)
+        : child;
     final presence = ref.watch(presenceProvider(_id));
     final elevated = ref.watch(elevationProvider(_id).select((s) => s?.active));
     final strict = ref.watch(
@@ -131,7 +133,6 @@ class _DevicePageState extends ConsumerState<DevicePage> {
                     ].join(' · ')
                   : null,
             ),
-      leading: widget.leading,
       actions: [
         // Yönetici Modu yalnız açıkken (ya da sıkı mod onu beklerken) simge olarak görünür;
         // anahtarı ve denetim günlüğü cihazın ayarlarındadır.
@@ -158,7 +159,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           onPressed: openSettings,
         ),
       ],
-      child: switch (session) {
+      child: framed(switch (session) {
         AsyncData() when agent.guest || caps?.guest == true => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -226,7 +227,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
           ),
         ),
         _ => barred(const Center(child: CircularProgressIndicator())),
-      },
+      }),
     );
   }
 
@@ -261,6 +262,10 @@ class _DevicePageState extends ConsumerState<DevicePage> {
       platform,
       pc: widget.processes != null,
     ).where((s) => s.def.id == section).firstOrNull;
+    if (state == null && tabSections.contains(section)) {
+      final none = SectionUnsupported(section: section, agent: agent);
+      return _managed(section) ? _barred(section, none) : none;
+    }
     // Telefon tuşları, Bildirimler ve Kamera kendi nedenini gösterir.
     if (state != null &&
         !state.enabled &&

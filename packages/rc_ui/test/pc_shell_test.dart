@@ -37,10 +37,7 @@ void main() {
     peer = FakeScreenPeer();
     await t.pumpWidget(
       app(
-        const PcShell(
-          thisDevice: Text('bu cihaz sayfası'),
-          settings: SettingsPage(wide: true),
-        ),
+        const PcShell(settings: SettingsPage(wide: true)),
         store: FakeStore([agent('a'), agent('b', name: 'Salon PC')]),
         gateway: gw,
         // Pano eşitleme bağlantıları açık tutmasın.
@@ -81,8 +78,7 @@ void main() {
       'Dosyalar',
       'Ses ve medya',
       'Güç',
-      'Aktarımlar',
-      'Bu cihaz',
+      'Dijital denge',
       'Ayarlar',
     ]) {
       expect(m(s), findsOneWidget, reason: s);
@@ -101,9 +97,9 @@ void main() {
     );
     expect(m('2'), findsOneWidget);
 
-    await t.tap(m('Bu cihaz'));
+    await t.tap(m('Ayarlar'));
     await t.pumpAndSettle();
-    expect(find.text('bu cihaz sayfası'), findsOneWidget);
+    expect(find.byType(ThisDeviceScreen), findsOneWidget);
     expect(session.closed, isFalse);
     // Başka sayfadayken cihazın adı, kaldığı bölüme döndürür.
     await t.tap(m('Çalışma Masası PC'));

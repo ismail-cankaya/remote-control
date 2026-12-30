@@ -91,10 +91,7 @@ void main() {
           localClipboardProvider.overrideWithValue(FakeLocalClipboard()),
         ],
         child: const RcApp(
-          home: PhoneShell(
-            thisDevice: Text('bu cihaz sayfası'),
-            settings: SettingsPage(wide: false),
-          ),
+          home: PhoneShell(settings: SettingsPage(wide: false)),
         ),
       ),
     );

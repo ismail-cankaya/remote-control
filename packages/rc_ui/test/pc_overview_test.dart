@@ -47,7 +47,7 @@ void main() {
         FakeAgentSession(capabilities: withScreen(caps()), procs: _procs);
     await t.pumpWidget(
       app(
-        const PcShell(thisDevice: SizedBox(), settings: SizedBox()),
+        const PcShell(settings: SizedBox()),
         store: FakeStore([agent('a')]),
         gateway: FakeGateway(sessions: [s]),
       ),

@@ -36,10 +36,7 @@ void main() {
     prefs = FakePrefsStore();
     await t.pumpWidget(
       app(
-        const PcShell(
-          thisDevice: SizedBox(),
-          settings: SettingsPage(wide: true),
-        ),
+        const PcShell(settings: SettingsPage(wide: true)),
         store: FakeStore([a]),
         gateway: gw,
         tray: tray,

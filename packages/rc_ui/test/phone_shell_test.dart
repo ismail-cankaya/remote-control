@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rc_core/rc_core.dart';
 import 'package:rc_ui/rc_ui.dart';
 
 import 'fakes.dart';
@@ -13,6 +14,7 @@ void main() {
     WidgetTester t, {
     FakeAgentSession? session,
     bool device = true,
+    List<PairedAgent>? agents,
   }) async {
     t.view.physicalSize = const Size(400, 850);
     t.view.devicePixelRatio = 1;
@@ -21,11 +23,8 @@ void main() {
     gw = FakeGateway(sessions: [first, FakeAgentSession()]);
     await t.pumpWidget(
       app(
-        const PhoneShell(
-          thisDevice: Text('bu cihaz sayfası'),
-          settings: SettingsPage(wide: false),
-        ),
-        store: FakeStore([agent('a'), agent('b', name: 'Salon PC')]),
+        const PhoneShell(settings: SettingsPage(wide: false)),
+        store: FakeStore(agents ?? [agent('a'), agent('b', name: 'Salon PC')]),
         gateway: gw,
         // Pano eşitleme bağlantıları açık tutmasın.
         prefs: const AppPrefs(clipboardOff: {'a', 'b'}),
@@ -40,23 +39,22 @@ void main() {
     return c;
   }
 
-  Finder tab(String label) => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.text(label),
-  );
+  Finder tab(String label) =>
+      find.descendant(of: find.byType(PhoneBar), matching: find.text(label));
   final menu = find.byKey(const Key('phoneMenu'));
+  final menuButton = find.byKey(const Key('menuButton'));
 
   Future<void> openMenu(WidgetTester t) async {
-    await t.tap(find.byTooltip('Menü'));
+    await t.tap(menuButton);
     await t.pumpAndSettle();
     expect(menu, findsOneWidget);
   }
 
-  testWidgets('alt menü dört sayfa; sayfa değişince oturum açık kalır', (
+  testWidgets('alt menü dört sekme; sekme değişince oturum açık kalır', (
     t,
   ) async {
     await open(t);
-    for (final l in ['Aktarımlar', 'Bu cihaz', 'Ayarlar']) {
+    for (final l in ['Dosyalar', 'Denge', 'Ayarlar']) {
       await t.tap(tab(l));
       await t.pumpAndSettle();
       expect(first.closed, isFalse, reason: l);
@@ -92,12 +90,94 @@ void main() {
     final c = await open(t);
     final at = t.getRect(find.byTooltip('Menü'));
     await openMenu(t);
-    expect(t.getRect(menu), const Rect.fromLTWH(0, 0, 400, 850));
+    final bar = t.getRect(find.byType(PhoneBar));
+    expect(t.getRect(menu), Rect.fromLTRB(0, 0, 400, bar.top));
     expect(t.getRect(find.byTooltip('Menüyü kapat')), at);
     await t.tapAt(at.center);
     await t.pumpAndSettle();
     expect(menu, findsNothing);
     expect(c.read(navProvider).menuOpen, isFalse);
+    // Alt menünün orta tuşu da açar ve kapatır; menü açıkken sekmeye de geçilir.
+    await openMenu(t);
+    await t.tap(menuButton);
+    await t.pumpAndSettle();
+    expect(menu, findsNothing);
+    await openMenu(t);
+    await t.tap(tab('Ayarlar'));
+    await t.pumpAndSettle();
+    expect(menu, findsNothing);
+    expect(c.read(navProvider).tab, RcTab.settings);
+  });
+
+  testWidgets('menü düğmesi her sekmede; orta tuşta cihazın adı', (t) async {
+    final c = await open(t, device: false);
+    expect(tab('Menü'), findsOneWidget);
+    for (final l in ['Cihazlar', 'Dosyalar', 'Denge', 'Ayarlar']) {
+      await t.tap(tab(l));
+      await t.pumpAndSettle();
+      expect(find.byTooltip('Menü'), findsOneWidget, reason: l);
+    }
+    c.read(navProvider.notifier).openPage(RcPage.transfers);
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Menü'), findsOneWidget);
+    c.read(navProvider.notifier).openDevice('b');
+    await settle(t);
+    expect(tab('Salon PC'), findsOneWidget);
+  });
+
+  testWidgets('cihaz seçili değilken Dosyalar ve Denge cihaz seçtirir', (
+    t,
+  ) async {
+    final c = await open(t, device: false);
+    await t.tap(tab('Dosyalar'));
+    await t.pumpAndSettle();
+    expect(find.text('Hangi cihazın dosyalarına bakacaksın?'), findsOneWidget);
+    await t.tap(find.text('Salon PC'));
+    await settle(t);
+    expect(find.text('Yerel Disk (C:)'), findsOneWidget);
+    expect(c.read(navProvider).deviceId, 'b');
+    c.read(navProvider.notifier).closeDevice();
+    await t.pumpAndSettle();
+    await t.tap(tab('Denge'));
+    await t.pumpAndSettle();
+    expect(find.text('Hangi cihazı yöneteceksin?'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.byType(DevicesScreen), findsOneWidget);
+  });
+
+  testWidgets('tek cihaz varsa sekme sormadan onu açar', (t) async {
+    final c = await open(t, device: false, agents: [agent('a')]);
+    await t.tap(tab('Dosyalar'));
+    await settle(t);
+    expect(c.read(navProvider).deviceId, 'a');
+    expect(find.text('Yerel Disk (C:)'), findsOneWidget);
+  });
+
+  testWidgets('eşli cihaz yoksa sekmeler bunu söyler', (t) async {
+    await open(t, device: false, agents: []);
+    for (final l in ['Dosyalar', 'Denge']) {
+      await t.tap(tab(l));
+      await t.pumpAndSettle();
+      expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget, reason: l);
+      expect(find.text('Cihaz ekle'), findsOneWidget, reason: l);
+    }
+  });
+
+  testWidgets('bölümü desteklemeyen cihazda neden ve öbür cihazlar yazar', (
+    t,
+  ) async {
+    final c = await open(
+      t,
+      session: FakeAgentSession(capabilities: caps(except: {Cap.fsRead})),
+    );
+    await t.tap(tab('Dosyalar'));
+    await settle(t);
+    expect(find.text('Bu cihazda dosyalara bakılamıyor.'), findsOneWidget);
+    await t.tap(find.text('Salon PC'));
+    await settle(t);
+    expect(find.text('Yerel Disk (C:)'), findsOneWidget);
+    expect(c.read(navProvider).deviceId, 'b');
   });
 
   testWidgets('sürükleme parmağı izler; yarıdan azında açık kalır', (t) async {
@@ -203,7 +283,7 @@ void main() {
 
   testWidgets('gizli sayfadayken sistem bilgisi yoklanmaz', (t) async {
     await open(t);
-    await t.tap(tab('Aktarımlar'));
+    await t.tap(tab('Ayarlar'));
     await t.pumpAndSettle();
     final n = first.sysCalls;
     await t.pump(const Duration(seconds: 10));

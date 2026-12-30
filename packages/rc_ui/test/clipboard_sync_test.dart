@@ -36,8 +36,8 @@ void main() {
     await t.pumpWidget(
       app(
         pc
-            ? const PcShell(thisDevice: SizedBox(), settings: SizedBox())
-            : const PhoneShell(thisDevice: SizedBox(), settings: SizedBox()),
+            ? const PcShell(settings: SizedBox())
+            : const PhoneShell(settings: SizedBox()),
         store: FakeStore(agents ?? [agent('pc-1')]),
         gateway: gw,
         clipboard: local,

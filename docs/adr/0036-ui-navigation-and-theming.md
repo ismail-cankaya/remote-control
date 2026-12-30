@@ -21,6 +21,8 @@ Kısıtlar: cihaz oturumu yalnız dinleyeni varken yaşar (`autoDispose`); "Bu c
 
 9. **Yeniden bağlanma tercihi (ADR-0034'e ek).** Otomatik yeniden bağlanma varsayılan açık kalır, kullanıcı kapatabilir. Kapalıyken kopan bağlantı hata ekranına düşer ve "Yeniden bağlan" ile sürer.
 
+10. **Alt menü ve orta tuş (6.6.0, madde 3'e ek; İsmail'in seçimi, 2026-12-30).** Telefonda Cihazlar, Dosyalar, ortada menü tuşu, Denge, Ayarlar; bilgisayarda aynı sekmeler yan menüde. Dosyalar ve Denge ayrı sayfa değil, seçili cihazın bölümüdür: oturum ve geri tuşu tek yerden yürür. Aktarımlar Dosyalar'ın, Bu cihaz Ayarlar'ın içindedir. Sekmesi olan bölüm cihaz desteklemese de açılır ve nedenini yazar (madde 2'nin istisnası).
+
 ## Değerlendirilen Alternatifler
 - **Sekmeleri koruyup yalnız görünümü yenilemek:** daha az iş; yeni özellikler yine sığmaz.
 - **Her bölüm için `Navigator` sayfası:** telefonda doğal; PC'de menü ile içeriğin eşzamanlı kalması ve cihaz değiştirme zorlaşır.

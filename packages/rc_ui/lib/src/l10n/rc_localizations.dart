@@ -146,7 +146,7 @@ abstract class RcLocalizations {
   /// Kod alanı açıklaması
   ///
   /// In tr, this message translates to:
-  /// **'PC\'deki \"Bu cihaz\" ekranında görünen 6 haneli kod'**
+  /// **'PC\'de \"Ayarlar → Bu cihaz\" altında görünen 6 haneli kod'**
   String get codeHint;
 
   /// Elle eşleştirmeyi başlatan düğme
@@ -2909,6 +2909,42 @@ abstract class RcLocalizations {
   /// **'Menüyü kapat'**
   String get menuClose;
 
+  /// Alt menüde Dijital denge'nin kısa adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Denge'**
+  String get navBalance;
+
+  /// Dosyalar sekmesi, cihaz seçili değilken
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi cihazın dosyalarına bakacaksın?'**
+  String get filesPickDevice;
+
+  /// Dosyalar sekmesi, cihaz desteklemiyorken
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazda dosyalara bakılamıyor.'**
+  String get filesUnsupported;
+
+  /// Denge sekmesi, telefon seçiliyken ya da bilgisayar yokken
+  ///
+  /// In tr, this message translates to:
+  /// **'Dijital denge bilgisayarlarda çalışır. Telefonda süre sınırı yok.'**
+  String get balancePhone;
+
+  /// Denge sekmesi, eski sürümlü bilgisayarda
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayardaki Uzaktan Kontrol sürümünde Dijital denge yok. Orada uygulamayı güncelle.'**
+  String get balanceOld;
+
+  /// Ayarlar'daki Bu cihaz satırı
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme kodu ve durum'**
+  String get thisDeviceHint;
+
   /// Telefon menüsü ve yan menü
   ///
   /// In tr, this message translates to:
@@ -3668,7 +3704,7 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Yönetilecek cihazda Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.'**
+  /// **'Yönetilecek cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.'**
   String get helpPairing1;
 
   /// Yardım
@@ -3740,7 +3776,7 @@ abstract class RcLocalizations {
   /// Yardım
   ///
   /// In tr, this message translates to:
-  /// **'Dosyaları iki yönde aktarabilirsiniz. Aktarımlar sayfası bütün cihazlardaki aktarımları gösterir.'**
+  /// **'Dosyaları iki yönde aktarabilirsiniz. Dosyalar → Aktarımlar bütün cihazlardaki aktarımları gösterir.'**
   String get helpFiles1;
 
   /// Yardım
@@ -4292,7 +4328,7 @@ abstract class RcLocalizations {
   /// Görüntülü görüşme (4.1)
   ///
   /// In tr, this message translates to:
-  /// **'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Bu cihaz → Telefonu kamera yap\'ı durdurun.'**
+  /// **'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Ayarlar → Bu cihaz → Telefonu kamera yap\'ı durdurun.'**
   String get callCameraBusy;
 
   /// Görüntülü görüşme (4.1)
@@ -7187,10 +7223,10 @@ abstract class RcLocalizations {
   /// **'Kamerayı telefonda başlatın'**
   String get cameraHowTitle;
 
-  /// 1. Telefonda Uzaktan Kontrol'ü açın. 2. Bu cihaz sayfasında Telefonu kamera yap'a dokunun. 3. Bu bilgisayarı seçip Kamerayı başlat'a dokunun.  Görüntü burada kendiliğinden açılır.
+  /// 1. Telefonda Uzaktan Kontrol'ü açın. 2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap'a dokunun. 3. Bu bilgisayarı seçip Kamerayı başlat'a dokunun.  Görüntü burada kendiliğinden açılır.
   ///
   /// In tr, this message translates to:
-  /// **'1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.'**
+  /// **'1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.'**
   String get cameraHowSteps;
 
   /// Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar açamaz.
@@ -7343,10 +7379,10 @@ abstract class RcLocalizations {
   /// **'Görecek bilgisayar'**
   String get cameraTarget;
 
-  /// Eşleşmiş bilgisayar yok. Önce Bu cihaz sayfasından bir bilgisayar eşleştirin.
+  /// Eşleşmiş bilgisayar yok. Önce Ayarlar → Bu cihaz sayfasından bir bilgisayar eşleştirin.
   ///
   /// In tr, this message translates to:
-  /// **'Eşleşmiş bilgisayar yok. Önce Bu cihaz sayfasından bir bilgisayar eşleştirin.'**
+  /// **'Eşleşmiş bilgisayar yok. Önce Ayarlar → Bu cihaz sayfasından bir bilgisayar eşleştirin.'**
   String get cameraNoPc;
 
   /// Önce Erişim ayarlarından bu telefonu uzaktan kontrole açın.

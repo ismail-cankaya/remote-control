@@ -351,14 +351,8 @@ Future<NavNotifier> pumpShell(
       ],
       child: RcApp(
         home: phone
-            ? const PhoneShell(
-                thisDevice: ThisDeviceScreen(),
-                settings: SettingsPage(wide: false),
-              )
-            : const PcShell(
-                thisDevice: ThisDeviceScreen(),
-                settings: SettingsPage(wide: true),
-              ),
+            ? const PhoneShell(settings: SettingsPage(wide: false))
+            : const PcShell(settings: SettingsPage(wide: true)),
       ),
     ),
   );
@@ -543,12 +537,19 @@ Future<void> visitPages(
   }
   nav.openPage(RcPage.transfers);
   await at('Aktarımlar');
-  nav.openPage(RcPage.thisDevice);
+  nav.closeDevice();
+  nav.openTab(RcTab.files);
+  await at('Dosyalar, cihaz seçimi');
+  nav.openTab(RcTab.balance);
+  await at('Denge, cihaz seçimi');
+  nav.openDevice('tel', section: DeviceSection.balance);
+  await at('Denge, telefon');
+  nav.openSettings(SettingsSection.thisDevice);
   await at('Bu cihaz');
   await t.tap(find.text('Yeni cihaz eşleştir'));
   await at('eşleştirme');
   final scroll = find
-      .descendant(
+      .ancestor(
         of: find.byType(ThisDeviceScreen),
         matching: find.byType(Scrollable),
       )
@@ -558,6 +559,8 @@ Future<void> visitPages(
     100,
     scrollable: scroll,
   );
+  await t.ensureVisible(find.text('Eşleştirmeyi durdur'));
+  await settle(t);
   await t.tap(find.text('Eşleştirmeyi durdur'));
   await settle(t);
   nav.openPage(RcPage.settings);

@@ -262,10 +262,12 @@ void main() {
     final c = await open(t, () async => fake);
     await t.tap(find.text('Eşleştir'));
     await settle(t);
-    expect(c.read(navProvider).page, RcPage.thisDevice);
+    expect(c.read(navProvider).settings, SettingsSection.thisDevice);
     expect(fake.calls, contains('start'));
     expect(c.read(pairingOfferProvider)?.code, '042684');
     // Açık oturum varken yeniden basınca kod değişmez.
+    c.read(navProvider.notifier).openSettings(SettingsSection.access);
+    await settle(t);
     await t.tap(find.text('Eşleştir'));
     await settle(t);
     expect(fake.calls.where((x) => x == 'start'), hasLength(1));

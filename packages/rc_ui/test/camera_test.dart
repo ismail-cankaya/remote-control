@@ -39,10 +39,7 @@ void main() {
     peers = 0;
     await t.pumpWidget(
       app(
-        const PcShell(
-          thisDevice: SizedBox(),
-          settings: SettingsPage(wide: true),
-        ),
+        const PcShell(settings: SettingsPage(wide: true)),
         store: FakeStore([phone, ...others]),
         gateway: gw,
         prefs: prefs,

@@ -6,14 +6,30 @@ import '../state/app_prefs.dart';
 import '../state/providers.dart';
 import 'device_sections.dart';
 
-/// Genel sayfalar (telefonda alt menü).
-enum RcPage { devices, transfers, thisDevice, settings }
+/// Kabuğun sayfaları. Seçili cihazın bütün bölümleri [devices] içindedir.
+enum RcPage { devices, transfers, settings }
+
+/// Alt menünün (PC'de yan menünün) sekmeleri. Dosyalar ve Denge ayrı sayfa değildir: seçili cihazın
+/// bölümünü açar, oturum ve geri tuşu tek yerden yürür.
+enum RcTab { devices, files, balance, settings }
+
+/// Kendi sekmesi olan bölümler; cihaz seçili değilken de açılır ve cihaz seçtirir.
+const tabSections = {DeviceSection.files, DeviceSection.balance};
 
 /// Uygulamalar bölümünün iki görünümü.
 enum AppsView { apps, processes }
 
 /// Ayarlar'ın bölümleri (tasarım §5).
-enum SettingsSection { look, app, connection, screen, devices, access, about }
+enum SettingsSection {
+  thisDevice,
+  look,
+  app,
+  connection,
+  screen,
+  devices,
+  access,
+  about,
+}
 
 /// Gezinmenin tek durumu (ADR-0036 §1): telefon ve PC kabukları aynı durumu çizer.
 @immutable
@@ -38,7 +54,7 @@ class NavState {
   /// Uygulamalar'da seçili görünüm; bölüm her açıldığında [AppsView.apps] ile başlar.
   final AppsView appsView;
 
-  /// Açık Ayarlar bölümü; null: bölüm listesi (geniş yerleşimde Görünüm).
+  /// Açık Ayarlar bölümü; null: bölüm listesi (geniş yerleşimde ilki).
   final SettingsSection? settings;
 
   /// Ayarlar → Cihazlar'da seçili cihaz.
@@ -51,7 +67,20 @@ class NavState {
   final bool menuOpen;
 
   /// Geri tuşunun gidecek yeri var mı.
-  bool get canGoBack => menuOpen || page != RcPage.devices || deviceId != null;
+  bool get canGoBack =>
+      menuOpen ||
+      page != RcPage.devices ||
+      deviceId != null ||
+      section != DeviceSection.overview;
+
+  /// Açık sayfanın sekmesi; Aktarımlar Dosyalar'ın içindedir.
+  RcTab get tab => switch ((page, section)) {
+    (RcPage.settings, _) => RcTab.settings,
+    (RcPage.transfers, _) => RcTab.files,
+    (_, DeviceSection.files) => RcTab.files,
+    (_, DeviceSection.balance) => RcTab.balance,
+    _ => RcTab.devices,
+  };
 
   NavState copyWith({
     RcPage? page,
@@ -167,6 +196,24 @@ class NavNotifier extends Notifier<NavState> {
     ),
   );
 
+  /// Sekmeye dokunuldu. Cihaz seçili kalır; açık Cihazlar'a yeniden dokunmak onu bırakır.
+  void openTab(RcTab tab) {
+    switch (tab) {
+      case RcTab.settings:
+        openPage(RcPage.settings);
+      case RcTab.files:
+        openSection(DeviceSection.files);
+      case RcTab.balance:
+        openSection(DeviceSection.balance);
+      case RcTab.devices when state.tab == RcTab.devices:
+        closeDevice();
+      case RcTab.devices when tabSections.contains(state.section):
+        openSection(DeviceSection.overview);
+      case RcTab.devices:
+        openPage(RcPage.devices);
+    }
+  }
+
   void openDevice(String id, {DeviceSection section = DeviceSection.overview}) {
     _go(
       state.copyWith(
@@ -225,7 +272,8 @@ class NavNotifier extends Notifier<NavState> {
   /// Yetenekler değişti: açık bölüm artık listede yoksa Genel bakış'a döner. Bağlantı
   /// koptuğunda ([caps] null) bölüm değişmez.
   void capabilitiesChanged(Capabilities? caps, String? platform) {
-    if (caps == null) return;
+    // Sekmesi olan bölüm yerinde kalır ve neden açılamadığını yazar.
+    if (caps == null || tabSections.contains(state.section)) return;
     if (visibleSections(
       caps,
       platform,
@@ -253,7 +301,8 @@ class NavNotifier extends Notifier<NavState> {
     } else if (s.page != RcPage.devices) {
       openPage(RcPage.devices);
     } else if (s.deviceId == null) {
-      return false;
+      if (s.section == DeviceSection.overview) return false;
+      closeDevice();
     } else if (_backHandlers.reversed.any((h) => h())) {
       return true;
     } else if (s.section != DeviceSection.overview) {

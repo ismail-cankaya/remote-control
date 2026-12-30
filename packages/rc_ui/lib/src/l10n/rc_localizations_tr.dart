@@ -34,7 +34,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get codeLabel => 'Eşleştirme kodu';
 
   @override
-  String get codeHint => 'PC\'deki \"Bu cihaz\" ekranında görünen 6 haneli kod';
+  String get codeHint =>
+      'PC\'de \"Ayarlar → Bu cihaz\" altında görünen 6 haneli kod';
 
   @override
   String get connect => 'Bağlan';
@@ -1593,6 +1594,26 @@ class RcLocalizationsTr extends RcLocalizations {
   String get menuClose => 'Menüyü kapat';
 
   @override
+  String get navBalance => 'Denge';
+
+  @override
+  String get filesPickDevice => 'Hangi cihazın dosyalarına bakacaksın?';
+
+  @override
+  String get filesUnsupported => 'Bu cihazda dosyalara bakılamıyor.';
+
+  @override
+  String get balancePhone =>
+      'Dijital denge bilgisayarlarda çalışır. Telefonda süre sınırı yok.';
+
+  @override
+  String get balanceOld =>
+      'Bu bilgisayardaki Uzaktan Kontrol sürümünde Dijital denge yok. Orada uygulamayı güncelle.';
+
+  @override
+  String get thisDeviceHint => 'Eşleştirme kodu ve durum';
+
+  @override
   String get allDevices => 'Tüm cihazlar';
 
   @override
@@ -2008,7 +2029,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get helpPairing1 =>
-      'Yönetilecek cihazda Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.';
+      'Yönetilecek cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın. QR kodu ve 6 haneli kod çıkar.';
 
   @override
   String get helpPairing2 =>
@@ -2053,7 +2074,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get helpFiles1 =>
-      'Dosyaları iki yönde aktarabilirsiniz. Aktarımlar sayfası bütün cihazlardaki aktarımları gösterir.';
+      'Dosyaları iki yönde aktarabilirsiniz. Dosyalar → Aktarımlar bütün cihazlardaki aktarımları gösterir.';
 
   @override
   String get helpFiles2 =>
@@ -2370,7 +2391,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get callCameraBusy =>
-      'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Bu cihaz → Telefonu kamera yap\'ı durdurun.';
+      'Kameranız şu an bilgisayara görüntü gönderiyor. Önce Ayarlar → Bu cihaz → Telefonu kamera yap\'ı durdurun.';
 
   @override
   String get callCameraFailed => 'Kamera değiştirilemedi';
@@ -4073,7 +4094,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get cameraHowSteps =>
-      '1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.';
+      '1. Telefonda Uzaktan Kontrol\'ü açın.\n2. Ayarlar → Bu cihaz sayfasında Telefonu kamera yap\'a dokunun.\n3. Bu bilgisayarı seçip Kamerayı başlat\'a dokunun.\n\nGörüntü burada kendiliğinden açılır.';
 
   @override
   String get cameraPrivacy =>
@@ -4161,7 +4182,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get cameraNoPc =>
-      'Eşleşmiş bilgisayar yok. Önce Bu cihaz sayfasından bir bilgisayar eşleştirin.';
+      'Eşleşmiş bilgisayar yok. Önce Ayarlar → Bu cihaz sayfasından bir bilgisayar eşleştirin.';
 
   @override
   String get cameraAgentOff =>

@@ -94,11 +94,20 @@ void main() {
     expect(find.text('Telefonda izin verilmedi'), findsOneWidget);
   });
 
-  testWidgets('desteklenmeyen bölüm kısayolu Genel bakış açar', (t) async {
+  testWidgets('sekmesi olan bölüm desteklenmiyorsa nedeni yazar', (t) async {
     await open(
       t,
       FakeAgentSession(capabilities: caps(except: {Cap.fsRead})),
       section: DeviceSection.files,
+    );
+    expect(find.text('Bu cihazda dosyalara bakılamıyor.'), findsOneWidget);
+  });
+
+  testWidgets('desteklenmeyen bölüm kısayolu Genel bakış açar', (t) async {
+    await open(
+      t,
+      FakeAgentSession(capabilities: caps(except: {Cap.inputKeys})),
+      section: DeviceSection.presentation,
     );
     expect(find.byType(PhoneOverview), findsOneWidget);
   });

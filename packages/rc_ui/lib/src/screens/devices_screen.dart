@@ -99,16 +99,7 @@ class DevicesScreen extends ConsumerWidget {
                     if (BalanceDevicesRow.shows(ref, paired))
                       const BalanceDevicesRow(),
                     if (balanceComputers(paired).length > 1)
-                      NavRow(
-                        icon: Icons.child_care,
-                        title: l10n.allBalanceTitle,
-                        subtitle: l10n.allBalanceHint,
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const AllComputersPage(),
-                          ),
-                        ),
-                      ),
+                      const AllComputersRow(),
                     if (paired.isNotEmpty)
                       NavRow(
                         icon: Icons.shield_outlined,

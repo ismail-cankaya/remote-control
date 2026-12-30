@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/nav_state.dart';
 import '../../state/app_prefs.dart';
+import '../../state/chat.dart';
 import '../../state/providers.dart';
 import '../../version.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../../widgets/side_item.dart';
+import '../../widgets/unread_badge.dart';
+import '../this_device/this_device_screen.dart';
 import 'about_settings.dart';
 import 'access_settings.dart';
 import 'app_settings.dart';
@@ -29,6 +32,7 @@ Map<SettingsSection, WidgetBuilder> _common(bool wide) => {
 
 /// Bölüm listesindeki kümeler (dar yerleşimde ayrı kutular).
 const _clusters = [
+  [SettingsSection.thisDevice],
   [
     SettingsSection.look,
     SettingsSection.app,
@@ -45,14 +49,19 @@ class SettingsPage extends ConsumerWidget {
   const SettingsPage({
     super.key,
     required this.wide,
+    this.thisDevice = const ThisDeviceScreen(),
     this.access = const AccessSettings(),
   });
   final bool wide;
 
+  /// "Bu cihaz" bölümü; telefonda uygulamanın kendi durum satırları da vardır.
+  final Widget thisDevice;
+
   /// "Bu PC'ye / telefona erişim" bölümü: telefonda uygulamanın kendi satırları da vardır.
   final Widget access;
 
-  static IconData _icon(SettingsSection s) => switch (s) {
+  static IconData _icon(SettingsSection s, bool phone) => switch (s) {
+    SettingsSection.thisDevice => phone ? Icons.smartphone : Icons.computer,
     SettingsSection.look => Icons.palette_outlined,
     SettingsSection.app => Icons.tune,
     SettingsSection.connection => Icons.wifi,
@@ -64,6 +73,7 @@ class SettingsPage extends ConsumerWidget {
 
   static String _label(RcLocalizations l, SettingsSection s, bool phone) =>
       switch (s) {
+        SettingsSection.thisDevice => l.thisDeviceTitle,
         SettingsSection.look => l.settingsLook,
         SettingsSection.app => l.settingsApp,
         SettingsSection.connection => l.settingsConnection,
@@ -80,12 +90,16 @@ class SettingsPage extends ConsumerWidget {
     final nav = ref.watch(navProvider);
     final go = ref.read(navProvider.notifier);
     final phone = ref.watch(clientDescriptionProvider).platform == 'android';
-    final content = {..._common(wide), SettingsSection.access: (_) => access};
+    final content = {
+      ..._common(wide),
+      SettingsSection.thisDevice: (_) => thisDevice,
+      SettingsSection.access: (_) => access,
+    };
     final p = pagePadding(context);
     final open = nav.settings;
 
     if (wide) {
-      final now = open ?? SettingsSection.look;
+      final now = open ?? SettingsSection.values.first;
       return PageFrame(
         title: l10n.settingsTitle,
         child: Row(
@@ -98,9 +112,12 @@ class SettingsPage extends ConsumerWidget {
                 children: [
                   for (final s in SettingsSection.values)
                     SideItem(
-                      icon: _icon(s),
+                      icon: _icon(s, phone),
                       label: _label(l10n, s, phone),
                       selected: s == now,
+                      trailing: s == SettingsSection.thisDevice
+                          ? UnreadBadge(ref.watch(unreadChatsProvider))
+                          : null,
                       onTap: () => go.openSettings(s),
                     ),
                 ],
@@ -163,6 +180,7 @@ class SettingsPage extends ConsumerWidget {
 
     final prefs = ref.watch(appPrefsProvider);
     String hint(SettingsSection s) => switch (s) {
+      SettingsSection.thisDevice => l10n.thisDeviceHint,
       SettingsSection.look =>
         '${themeModeLabel(l10n, prefs.mode)}, ${themeLabel(l10n, prefs.theme)}',
       SettingsSection.app => l10n.settingsAppHint,
@@ -185,7 +203,7 @@ class SettingsPage extends ConsumerWidget {
               children: [
                 for (final s in cluster)
                   NavRow(
-                    icon: _icon(s),
+                    icon: _icon(s, phone),
                     title: _label(l10n, s, phone),
                     subtitle: hint(s),
                     onTap: () => go.openSettings(s),

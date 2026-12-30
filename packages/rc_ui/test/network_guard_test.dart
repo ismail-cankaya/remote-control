@@ -502,7 +502,7 @@ void main() {
     tall(t);
     await t.pumpWidget(
       app(
-        const PhoneShell(thisDevice: SizedBox(), settings: SizedBox()),
+        const PhoneShell(settings: SizedBox()),
         store: FakeStore([a, agent('pc-2', name: 'Oda')]),
         gateway: _PerDevice({
           'pc-1': FakeAgentSession(capabilities: caps(extra: {Cap.netguard})),

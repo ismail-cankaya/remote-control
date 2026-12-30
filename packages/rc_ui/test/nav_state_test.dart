@@ -115,6 +115,32 @@ void main() {
     },
   );
 
+  test('sekmeler: bölümden sekme, cihaz seçili kalır', () async {
+    final c = await start();
+    final nav = c.read(navProvider.notifier);
+    NavState now() => c.read(navProvider);
+    nav.openDevice('a', section: DeviceSection.screen);
+    expect(now().tab, RcTab.devices);
+    nav.openTab(RcTab.settings);
+    nav.openTab(RcTab.devices);
+    expect(now().section, DeviceSection.screen); // kaldığı bölüm
+    nav.openTab(RcTab.files);
+    expect((now().tab, now().deviceId), (RcTab.files, 'a'));
+    nav.openPage(RcPage.transfers);
+    expect(now().tab, RcTab.files);
+    nav.openTab(RcTab.balance);
+    expect(now().section, DeviceSection.balance);
+    nav.openTab(RcTab.devices);
+    expect(now(), const NavState(deviceId: 'a'));
+    nav.openTab(RcTab.devices);
+    expect(now(), const NavState());
+    // Cihaz seçilmeden açılan sekmeden geri, Cihazlar'a döner.
+    nav.openTab(RcTab.files);
+    expect(now().canGoBack, isTrue);
+    expect(nav.back(), isTrue);
+    expect(now(), const NavState());
+  });
+
   test('açık cihaz silinince Cihazlar listesi', () async {
     final c = await start();
     c.read(navProvider.notifier).openDevice('a', section: DeviceSection.files);
@@ -163,7 +189,14 @@ void main() {
       expect(c.read(navProvider).section, DeviceSection.files);
       nav.capabilitiesChanged(caps(), 'windows');
       expect(c.read(navProvider).section, DeviceSection.files);
+      // Sekmesi olan bölüm yerinde kalır, nedenini yazar.
       nav.capabilitiesChanged(caps(except: {Cap.fsRead}), 'windows');
+      expect(c.read(navProvider).section, DeviceSection.files);
+      nav.openSection(DeviceSection.audio);
+      nav.capabilitiesChanged(
+        caps(except: {Cap.audioVolume, Cap.audioMedia}),
+        'windows',
+      );
       expect(c.read(navProvider).section, DeviceSection.overview);
     },
   );

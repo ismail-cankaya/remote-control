@@ -134,7 +134,9 @@ class PairedControllers extends ConsumerWidget {
             subtitle: l10n.guestAccessHint,
             label: l10n.guestInvite,
             onPressed: () {
-              ref.read(navProvider.notifier).openPage(RcPage.thisDevice);
+              ref
+                  .read(navProvider.notifier)
+                  .openSettings(SettingsSection.thisDevice);
               if (ref.read(pairingOfferProvider) == null) {
                 startGuestPairing(context, ref);
               }
@@ -146,7 +148,9 @@ class PairedControllers extends ConsumerWidget {
             subtitle: l10n.newControllerHint,
             label: l10n.pairAction,
             onPressed: () {
-              ref.read(navProvider.notifier).openPage(RcPage.thisDevice);
+              ref
+                  .read(navProvider.notifier)
+                  .openSettings(SettingsSection.thisDevice);
               // Açık oturum varsa kodu değişmesin; sayfa onu gösterir.
               if (ref.read(pairingOfferProvider) == null) {
                 startPairing(context, ref);

@@ -108,6 +108,40 @@ class BalanceDevicesRow extends ConsumerWidget {
   }
 }
 
+/// Bu bilgisayarın kendi sayfası (kurma da orada).
+class LocalBalanceRow extends ConsumerWidget {
+  const LocalBalanceRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = RcLocalizations.of(context);
+    return NavRow(
+      icon: Icons.computer,
+      title: l10n.thisDeviceTitle,
+      subtitle: localBalanceHint(l10n, ref.watch(balanceProvider(null)).value),
+      onTap: () => openLocalBalance(context),
+    );
+  }
+}
+
+/// Bütün bilgisayarların bugünü ([AllComputersPage]).
+class AllComputersRow extends StatelessWidget {
+  const AllComputersRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return NavRow(
+      icon: Icons.child_care,
+      title: l10n.allBalanceTitle,
+      subtitle: l10n.allBalanceHint,
+      onTap: () => Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const AllComputersPage())),
+    );
+  }
+}
+
 /// Bu bilgisayarın satırındaki kısa durum; [list] null: henüz okunmadı ya da okunamadı.
 String localBalanceHint(RcLocalizations l10n, ui.BalanceList? list) =>
     switch (list?.engine?.state) {

@@ -227,7 +227,9 @@ void main() {
       admin.chats.add('c1', 'telefondan', fromPc: false);
       await t.pumpWidget(
         app(
-          const Scaffold(body: ThisDeviceScreen()),
+          const Scaffold(
+            body: SingleChildScrollView(child: ThisDeviceScreen()),
+          ),
           admin: admin,
           prefsStore: prefs,
         ),
@@ -264,7 +266,7 @@ void main() {
       final tray = FakeTray()..chat = 'c1'; // uygulama bildirimden açıldı
       await t.pumpWidget(
         app(
-          const PcShell(thisDevice: ThisDeviceScreen(), settings: SizedBox()),
+          const PcShell(settings: SizedBox()),
           admin: admin,
           prefsStore: prefs,
           tray: tray,

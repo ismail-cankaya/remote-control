@@ -100,6 +100,7 @@ export 'src/screens/transfers_page.dart';
 export 'src/shell/lazy_stack.dart';
 export 'src/shell/pairing_host.dart';
 export 'src/shell/pc_shell.dart';
+export 'src/shell/phone_bar.dart';
 export 'src/shell/phone_menu.dart';
 export 'src/shell/phone_shell.dart';
 export 'src/state/active_transfers.dart';

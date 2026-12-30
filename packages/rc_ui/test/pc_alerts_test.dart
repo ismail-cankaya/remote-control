@@ -169,9 +169,7 @@ void main() {
           appPrefsStoreProvider.overrideWithValue(FakePrefsStore()),
           agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
         ],
-        child: const RcApp(
-          home: PhoneShell(thisDevice: SizedBox(), settings: SizedBox()),
-        ),
+        child: const RcApp(home: PhoneShell(settings: SizedBox())),
       ),
     );
     await settle(t);

@@ -345,6 +345,14 @@ final unreadProvider = Provider.autoDispose.family<int, String>((ref, id) {
   );
 });
 
+/// Bu bilgisayara gelen okunmamış mesajlar (Ayarlar → Bu cihaz rozeti).
+final unreadChatsProvider = Provider.autoDispose<int>(
+  (ref) => (ref.watch(conversationsProvider).value ?? const []).fold(
+    0,
+    (n, c) => n + c.unread,
+  ),
+);
+
 /// Bu bilgisayara eşleşmiş kumandalarla konuşmalar; null: servis desteklemiyor.
 final conversationsProvider =
     FutureProvider.autoDispose<List<ChatConversation>?>((ref) async {

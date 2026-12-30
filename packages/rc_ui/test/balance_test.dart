@@ -1819,10 +1819,7 @@ void main() {
       final tray = FakeTray();
       await t.pumpWidget(
         app(
-          const PcShell(
-            thisDevice: SizedBox(),
-            settings: SettingsPage(wide: true),
-          ),
+          const PcShell(settings: SettingsPage(wide: true)),
           store: FakeStore(),
           tray: tray,
           admin: gw,

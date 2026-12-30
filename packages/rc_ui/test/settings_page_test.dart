@@ -43,9 +43,11 @@ void main() {
     expect(find.text('Ayarlar'), findsOneWidget);
   });
 
-  testWidgets('geniş: bölümler solda, ilk açılışta Görünüm', (t) async {
+  testWidgets('geniş: bölümler solda, ilk açılışta Bu cihaz', (t) async {
     await open(t, wide: true);
-    expect(find.text('Görünüm'), findsNWidgets(2)); // satır ve içerik başlığı
+    expect(find.text('Bu cihaz'), findsNWidgets(2)); // satır ve içerik başlığı
+    await t.tap(find.text('Görünüm'));
+    await t.pumpAndSettle();
     expect(find.text('Kehribar'), findsOneWidget);
     await t.tap(find.textContaining('erişim'));
     await t.pumpAndSettle();
@@ -55,6 +57,8 @@ void main() {
 
   testWidgets('mod ve tema hemen değişir ve yazılır', (t) async {
     final store = await open(t, wide: true);
+    await t.tap(find.text('Görünüm'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Karanlık'));
     await t.pumpAndSettle();
     await t.tap(find.text('Orman'));
@@ -80,6 +84,8 @@ void main() {
 
   testWidgets('kaydedilemezse eski seçim döner ve nedeni görünür', (t) async {
     final store = await open(t, wide: true);
+    await t.tap(find.text('Görünüm'));
+    await t.pumpAndSettle();
     store.writeError = Exception('dolu');
     await t.tap(find.text('Orman'));
     await t.pumpAndSettle();

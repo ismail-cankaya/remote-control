@@ -133,6 +133,16 @@ void main() {
         }
         nav.openSettings(phone ? null : SettingsSection.look);
         await shot('settings');
+        // Alt menünün sekmeleri (6.6.0).
+        nav.openSettings(SettingsSection.thisDevice);
+        await shot('this_device');
+        nav.openDevice('pc', section: DeviceSection.files);
+        await shot('files');
+        nav.openPage(RcPage.transfers);
+        await shot('transfers');
+        nav.closeDevice();
+        nav.openTab(RcTab.balance);
+        await shot('balance_pick');
       });
     }
   }

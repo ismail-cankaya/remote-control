@@ -68,13 +68,13 @@ class RcMobileApp extends StatelessWidget {
   Widget build(BuildContext context) => const RcApp(
     home: PhoneShell(
       qrScanner: scanPairingQr,
-      thisDevice: ThisDeviceScreen(
-        status: Column(
-          children: [AgentStatusRow(), PhoneCameraRow(), ChildModeRow()],
-        ),
-      ),
       settings: SettingsPage(
         wide: false,
+        thisDevice: ThisDeviceScreen(
+          status: Column(
+            children: [AgentStatusRow(), PhoneCameraRow(), ChildModeRow()],
+          ),
+        ),
         access: AccessSettings(header: AgentAccessRows()),
       ),
     ),

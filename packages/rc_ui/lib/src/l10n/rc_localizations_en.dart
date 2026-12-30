@@ -35,7 +35,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get codeHint =>
-      'The 6-digit code shown on the PC\'s \"This device\" screen';
+      'The 6-digit code shown on the PC under \"Settings → This device\"';
 
   @override
   String get connect => 'Connect';
@@ -1609,6 +1609,26 @@ class RcLocalizationsEn extends RcLocalizations {
   String get menuClose => 'Close menu';
 
   @override
+  String get navBalance => 'Balance';
+
+  @override
+  String get filesPickDevice => 'Which device\'s files do you want to see?';
+
+  @override
+  String get filesUnsupported => 'Files can\'t be opened on this device.';
+
+  @override
+  String get balancePhone =>
+      'Digital balance runs on computers. There is no time limit on the phone.';
+
+  @override
+  String get balanceOld =>
+      'The Remote Control version on this computer has no Digital balance. Update the app there.';
+
+  @override
+  String get thisDeviceHint => 'Pairing code and status';
+
+  @override
   String get allDevices => 'All devices';
 
   @override
@@ -2037,7 +2057,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get helpPairing1 =>
-      'On the device to be managed, open the This device page and press \"Pair a new device\". A QR code and a 6-digit code appear.';
+      'On the device to be managed, open Settings → This device and press \"Pair a new device\". A QR code and a 6-digit code appear.';
 
   @override
   String get helpPairing2 =>
@@ -2402,7 +2422,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get callCameraBusy =>
-      'Your camera is currently sending video to the computer. First stop This device → Use phone as camera.';
+      'Your camera is currently sending video to the computer. First stop Settings → This device → Use phone as camera.';
 
   @override
   String get callCameraFailed => 'Couldn\'t switch the camera';
@@ -4135,7 +4155,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get cameraHowSteps =>
-      '1. Open Remote Control on the phone.\n2. On the This device page, tap Use phone as camera.\n3. Choose this computer and tap Start camera.\n\nThe video opens here automatically.';
+      '1. Open Remote Control on the phone.\n2. In Settings → This device, tap Use phone as camera.\n3. Choose this computer and tap Start camera.\n\nThe video opens here automatically.';
 
   @override
   String get cameraPrivacy =>
@@ -4226,7 +4246,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get cameraNoPc =>
-      'There is no paired computer. Pair a computer from the This device page first.';
+      'There is no paired computer. Pair a computer from Settings → This device first.';
 
   @override
   String get cameraAgentOff =>

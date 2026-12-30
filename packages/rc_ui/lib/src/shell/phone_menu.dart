@@ -22,7 +22,7 @@ import '../widgets/unread_badge.dart';
 import '../widgets/status_dot.dart';
 
 /// Telefonun tam ekran menüsü. Menü düğmesi sayfadakiyle aynı yerdedir; yeniden basınca, sola
-/// kaydırınca veya geri tuşuyla kapanır. Kaydırırken parmağı izler.
+/// kaydırınca, alt menünün orta tuşuyla veya geri tuşuyla kapanır. Kaydırırken parmağı izler.
 class PhoneMenu extends ConsumerStatefulWidget {
   const PhoneMenu({super.key, this.qrScanner});
   final QrScanner? qrScanner;
@@ -207,7 +207,7 @@ class _MenuContent extends ConsumerWidget {
             (
               Icons.smartphone,
               l10n.thisDeviceTitle,
-              () => go.openPage(RcPage.thisDevice),
+              () => go.openSettings(SettingsSection.thisDevice),
               0,
             ),
             (

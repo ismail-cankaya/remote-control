@@ -97,7 +97,7 @@ void main() {
   });
 
   testWidgets(
-    'uygulama Cihazlar ekranıyla açılır, Bu cihaz sekmesine geçilir',
+    "uygulama Cihazlar ekranıyla açılır, Ayarlar'daki Bu cihaz'a geçilir",
     (t) async {
       _wide(t);
       await t.pumpWidget(
@@ -114,7 +114,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
-      await t.tap(_menu('Bu cihaz'));
+      await t.tap(_menu('Ayarlar'));
       await t.pumpAndSettle();
       expect(
         find.textContaining('Arka plan servisine bağlanılamadı'),
@@ -139,7 +139,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(_menu('Bu cihaz'));
+      await t.tap(_menu('Ayarlar'));
       await t.pumpAndSettle();
       await t.tap(find.text('Yeni cihaz eşleştir'));
       await t.pumpAndSettle();
@@ -160,7 +160,7 @@ void main() {
       await t.pumpAndSettle();
       expect(fake.calls, contains('decide false'));
 
-      await t.tap(_menu('Bu cihaz'));
+      await t.tap(_menu('Ayarlar'));
       await t.pumpAndSettle();
       expect(find.text('042 684'), findsOneWidget); // oturum hâlâ açık
     },
@@ -182,7 +182,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await t.tap(_menu('Bu cihaz'));
+    await t.tap(_menu('Ayarlar'));
     await t.pumpAndSettle();
     await t.tap(find.text('Erişim ayarları'));
     await t.pumpAndSettle();

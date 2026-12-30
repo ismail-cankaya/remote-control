@@ -5,9 +5,10 @@ import '../l10n/rc_localizations.dart';
 import '../state/providers.dart';
 import '../state/transfers.dart';
 import '../widgets/page_frame.dart';
+import 'files_switch.dart';
 import 'panel/transfers_sheet.dart';
 
-/// Bütün cihazların aktarımları tek listede; en yenisi üstte.
+/// Dosyalar'ın ikinci görünümü: bütün cihazların aktarımları tek listede, en yenisi üstte.
 class TransfersPage extends ConsumerWidget {
   const TransfersPage({super.key});
 
@@ -21,7 +22,7 @@ class TransfersPage extends ConsumerWidget {
     };
     final p = pagePadding(context);
     return PageFrame(
-      title: l10n.transfersTitle,
+      title: l10n.panelFilesTab,
       actions: [
         if (items.any((t) => t.status == TransferStatus.done))
           TextButton(
@@ -29,22 +30,25 @@ class TransfersPage extends ConsumerWidget {
             child: Text(l10n.transfersClear),
           ),
       ],
-      child: items.isEmpty
-          ? Center(child: Text(l10n.transfersEmpty))
-          : ListView(
-              padding: EdgeInsets.fromLTRB(p, 0, p, 24),
-              children: [
-                for (final t in items)
-                  Card(
-                    key: ValueKey(t.id),
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: TransferRow(
-                      t,
-                      deviceName: names[t.deviceId] ?? t.agent.displayName,
+      child: FilesSwitch(
+        transfers: true,
+        child: items.isEmpty
+            ? Center(child: Text(l10n.transfersEmpty))
+            : ListView(
+                padding: EdgeInsets.fromLTRB(p, 0, p, 24),
+                children: [
+                  for (final t in items)
+                    Card(
+                      key: ValueKey(t.id),
+                      margin: const EdgeInsets.only(bottom: 10),
+                      child: TransferRow(
+                        t,
+                        deviceName: names[t.deviceId] ?? t.agent.displayName,
+                      ),
                     ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }

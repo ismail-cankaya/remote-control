@@ -156,7 +156,7 @@ void main() {
       );
       addTearDown(c.dispose);
       for (final page in const [
-        ThisDeviceScreen(),
+        SingleChildScrollView(child: ThisDeviceScreen()),
         SingleChildScrollView(child: AccessSettings()),
       ]) {
         up = true;
@@ -211,10 +211,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(
       app(
-        const PhoneShell(
-          thisDevice: SizedBox(),
-          settings: SettingsPage(wide: false),
-        ),
+        const PhoneShell(settings: SettingsPage(wide: false)),
         store: FakeStore([agent('a')]),
         gateway: FakeGateway(sessions: [FakeAgentSession()]),
       ),
@@ -246,10 +243,7 @@ void main() {
     final s = FakeAgentSession();
     await t.pumpWidget(
       app(
-        const PcShell(
-          thisDevice: SizedBox(),
-          settings: SettingsPage(wide: true),
-        ),
+        const PcShell(settings: SettingsPage(wide: true)),
         store: FakeStore([agent('a')]),
         gateway: FakeGateway(sessions: [s]),
       ),

@@ -16,6 +16,7 @@ import '../screens/device/process_table.dart';
 import '../screens/devices_screen.dart';
 import '../screens/messages/conversations_page.dart';
 import '../screens/panel/format.dart';
+import '../screens/section_pick.dart';
 import '../screens/transfers_page.dart';
 import '../state/active_transfers.dart';
 import '../state/app_prefs.dart';
@@ -43,8 +44,7 @@ const kNarrowPc = 900.0;
 
 /// PC kabuğu: tamamen kapanabilen yan menü (ADR-0036 §3).
 class PcShell extends ConsumerStatefulWidget {
-  const PcShell({super.key, required this.thisDevice, required this.settings});
-  final Widget thisDevice;
+  const PcShell({super.key, required this.settings});
   final Widget settings;
 
   @override
@@ -175,8 +175,8 @@ class _PcShellState extends ConsumerState<PcShell> {
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     final c = RcColors.of(context);
-    final (page, device, overlay) = ref.watch(
-      navProvider.select((n) => (n.page, n.deviceId, n.menuOpen)),
+    final (page, device, section, overlay) = ref.watch(
+      navProvider.select((n) => (n.page, n.deviceId, n.section, n.menuOpen)),
     );
     final pinned = ref.watch(appPrefsProvider.select((p) => p.sideMenuOpen));
     final size = MediaQuery.sizeOf(context);
@@ -198,7 +198,9 @@ class _PcShellState extends ConsumerState<PcShell> {
         index: page.index,
         builders: [
           (_) => device == null
-              ? const DevicesScreen()
+              ? tabSections.contains(section)
+                    ? SectionPickPage(section: section)
+                    : const DevicesScreen()
               : DevicePage(
                   key: ValueKey(device),
                   deviceId: device,
@@ -208,7 +210,6 @@ class _PcShellState extends ConsumerState<PcShell> {
                       ProcessTable(deviceId: device, caps: caps),
                 ),
           (_) => const TransfersPage(),
-          (_) => widget.thisDevice,
           (_) => widget.settings,
         ],
       ),
@@ -284,7 +285,7 @@ class _SideMenu extends ConsumerWidget {
     final go = ref.read(navProvider.notifier);
     final agents = ref.watch(pairedAgentsProvider).value ?? const [];
     final active = ref.watch(activeTransfersProvider);
-    final devices = nav.page == RcPage.devices;
+    final devices = nav.tab == RcTab.devices;
     return Material(
       color: c.surface,
       shape: Border(right: BorderSide(color: c.line)),
@@ -348,30 +349,24 @@ class _SideMenu extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   SideItem(
-                    icon: Icons.swap_vert,
-                    label: l10n.transfersTitle,
-                    selected: nav.page == RcPage.transfers,
+                    icon: Icons.folder_outlined,
+                    label: l10n.panelFilesTab,
+                    selected: nav.tab == RcTab.files,
                     trailing: active > 0 ? Badge(label: Text('$active')) : null,
-                    onTap: () => go.openPage(RcPage.transfers),
+                    onTap: () => openTab(ref, RcTab.files),
                   ),
                   SideItem(
-                    icon: Icons.computer,
-                    label: l10n.thisDeviceTitle,
-                    selected: nav.page == RcPage.thisDevice,
-                    trailing: UnreadBadge(
-                      ref
-                              .watch(conversationsProvider)
-                              .value
-                              ?.fold<int>(0, (n, c) => n + c.unread) ??
-                          0,
-                    ),
-                    onTap: () => go.openPage(RcPage.thisDevice),
+                    icon: Icons.hourglass_bottom_outlined,
+                    label: l10n.sectionBalance,
+                    selected: nav.tab == RcTab.balance,
+                    onTap: () => openTab(ref, RcTab.balance),
                   ),
                   SideItem(
                     icon: Icons.tune,
                     label: l10n.settingsTitle,
-                    selected: nav.page == RcPage.settings,
-                    onTap: () => go.openPage(RcPage.settings),
+                    selected: nav.tab == RcTab.settings,
+                    trailing: UnreadBadge(ref.watch(unreadChatsProvider)),
+                    onTap: () => openTab(ref, RcTab.settings),
                   ),
                 ],
               ),
@@ -397,18 +392,22 @@ class _DeviceSections extends ConsumerWidget {
         : null;
     return Column(
       children: [
+        // Dosyalar ve Dijital denge menünün altındadır.
         for (final s in visibleSections(caps, session.value?.info.platform))
-          SideItem(
-            icon: s.def.icon,
-            label: s.def.label(l10n),
-            indent: 16,
-            selected: s.def.id == now,
-            disabledReason: s.enabled ? null : capabilityReason(l10n, s.state),
-            trailing: s.def.id == DeviceSection.messages
-                ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
-                : null,
-            onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
-          ),
+          if (!tabSections.contains(s.def.id))
+            SideItem(
+              icon: s.def.icon,
+              label: s.def.label(l10n),
+              indent: 16,
+              selected: s.def.id == now,
+              disabledReason: s.enabled
+                  ? null
+                  : capabilityReason(l10n, s.state),
+              trailing: s.def.id == DeviceSection.messages
+                  ? UnreadBadge(ref.watch(unreadProvider(deviceId)))
+                  : null,
+              onTap: () => ref.read(navProvider.notifier).openSection(s.def.id),
+            ),
       ],
     );
   }

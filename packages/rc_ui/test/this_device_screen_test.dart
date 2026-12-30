@@ -15,7 +15,9 @@ Widget app({required Future<AdminGateway> Function() connect}) => ProviderScope(
     agentDiscoveryProvider.overrideWithValue(FakeDiscovery()),
   ],
   child: const RcApp(
-    home: PairingHost(child: Scaffold(body: ThisDeviceScreen())),
+    home: PairingHost(
+      child: Scaffold(body: SingleChildScrollView(child: ThisDeviceScreen())),
+    ),
   ),
 );
 

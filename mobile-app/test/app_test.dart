@@ -291,10 +291,12 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(
         find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Bu cihaz'),
+          of: find.byType(PhoneBar),
+          matching: find.text('Ayarlar'),
         ),
       );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Bu cihaz'));
       await t.pumpAndSettle();
       expect(find.text('Açık · 1 bağlı cihaz'), findsOneWidget);
       expect(find.text('Yeni cihaz eşleştir'), findsOneWidget);
@@ -333,10 +335,12 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Bu cihaz'),
+        of: find.byType(PhoneBar),
+        matching: find.text('Ayarlar'),
       ),
     );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Bu cihaz'));
     await t.pumpAndSettle();
     await t.tap(find.text('Erişim ayarları'));
     await t.pumpAndSettle();
