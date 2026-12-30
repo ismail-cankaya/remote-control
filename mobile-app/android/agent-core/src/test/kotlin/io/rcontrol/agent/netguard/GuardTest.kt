@@ -152,7 +152,7 @@ class GuardTest {
         e.managers = listOf("tel-2") // görev devredildi: eskisi de öğrenir
         e.emit("""{"v":1,"event":"netguard.changed","data":{}}""")
         until("yeni yönetici") { b.isManager("tel-2") }
-        assertTrue(setOf("tel-1", "tel-2") in changes)
+        until("eskisi de öğrendi") { setOf("tel-1", "tel-2") in changes }
 
         e.drop()
         until("durdu") { b.info.state == GUARD_STOPPED }
