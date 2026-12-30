@@ -2,18 +2,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Windows'un bildirim alanındaki (saat yanı) simge ve uyarılar (ADR-0039 §3, §7). Telefonda
 /// yoktur.
+/// Saat yanındaki menüde seçilecek kişi.
+typedef TrayPerson = ({String id, String name});
+
 abstract class DesktopTray {
   /// true: simge görünür ve pencereyi kapatmak uygulamayı gizler. false: pencereyi kapatmak
   /// uygulamayı bitirir; gizli açılmışsa pencere gösterilir.
   Future<void> setActive(bool on);
 
   /// Simgenin ipucunda ve menüsünde görünen satır (kalan süre); null: yok. [canAsk]: menüde
-  /// "Ek süre iste" de görünür. [child]: menüdeki "Şimdi çocuk kullanıyor" işaretli mi; null:
-  /// görünmez.
-  Future<void> setStatus(String? text, {bool canAsk = false, bool? child});
+  /// "Ek süre iste" de görünür. [child]: true ise "Geri al", false ise "Birine ver" görünür; null:
+  /// ikisi de yok. [people]: "Birine ver" altında seçilecekler.
+  Future<void> setStatus(
+    String? text, {
+    bool canAsk = false,
+    bool? child,
+    List<TrayPerson> people = const [],
+  });
 
-  /// Menüde "Şimdi çocuk kullanıyor" seçildi; işaretliyse pencere de öne gelir.
+  /// Menüde kişi olmadan "Birine ver" ya da "Geri al" seçildi; geri alırken pencere de öne gelir.
   Stream<void> get childRequests;
+
+  /// Menüde "Birine ver" altında bu kişi seçildi.
+  Stream<String> get giveRequests;
 
   /// Menüdeki kalan süre satırı seçildi; pencere de öne gelir.
   Stream<void> get statusRequests;

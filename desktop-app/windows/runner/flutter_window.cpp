@@ -137,6 +137,7 @@ bool FlutterWindow::OnCreate() {
       [this] { SendTray("ask", ""); },
       [this] { SendTray("child", ""); },
       [this] { SendTray("status", ""); },
+      [this](const std::string& id) { SendTray("give", id); },
   });
   if (hidden_) {
     ::SetTimer(GetHandle(), kHiddenStartTimer, kHiddenStartMs, nullptr);
@@ -209,6 +210,22 @@ void FlutterWindow::OnTrayCall(
     const bool* child_on =
         child == nullptr ? nullptr : std::get_if<bool>(child);
     tray_.SetChild(child_on != nullptr, child_on != nullptr && *child_on);
+    std::vector<Tray::Person> people;
+    const EncodableValue* list_value = arg("people");
+    if (const auto* list =
+            list_value == nullptr
+                ? nullptr
+                : std::get_if<flutter::EncodableList>(list_value)) {
+      // Sırayla kimlik ve ad.
+      for (size_t i = 0; i + 1 < list->size(); i += 2) {
+        const auto* id = std::get_if<std::string>(&(*list)[i]);
+        const auto* name = std::get_if<std::string>(&(*list)[i + 1]);
+        if (id != nullptr && name != nullptr) {
+          people.push_back({*id, WideFromUtf8(*name)});
+        }
+      }
+    }
+    tray_.SetPeople(std::move(people));
     result->Success();
   } else if (call.method_name() == "notify") {
     result->Success(EncodableValue(tray_.Notify(

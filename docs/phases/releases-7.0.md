@@ -5,6 +5,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 7.0.0 | Denetlediklerim | `feature/7.0.0-supervised-people` | 136 | 0101 | 👀 |
+| 7.1.0 | Bu bilgisayarı kime veriyorsunuz? | `feature/7.1.0-give-to-person` | 137 | 0102 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -19,3 +20,13 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 - [ ] Gerçek bilgisayarda: iki hesapta tek toplam süre, süre dolunca kararma, kişiyi silme
 
 Kişiyi seçerek bilgisayarı verme 7.1.0'dadır.
+
+## 7.1.0 — Bu bilgisayarı kime veriyorsunuz?
+
+- [x] **1.** Dijital dengenin en üstünde bilgisayarı kimin kullandığı yazar. **Birine ver** kişileri listeler, seçilenin süresi hemen başlar. Yeni kişi oradan da eklenir
+- [x] **2.** İlk verişte ebeveyn parolası konur, ayrı bir ayar gerekmez. Verilmişken **Başkasına ver** ve **Geri al** görünür
+- [x] **3.** Saatin yanındaki menüde **Birine ver** altında kişiler adıyla durur, başkasındayken **Geri al** görünür. 7.0.0'da orada kalmış olan "Kardeşime verdim" yazısı kalktı
+- [x] **4.** Telefonun **Bilgisayarı ver** düğmesi birden çok kişi varsa kime verildiğini sorar
+- [ ] Gerçek cihazda: telefondan, bilgisayardan, düğmeden ve tepsiden birer kez verme ve geri alma
+
+Dijital denge motoru değişmedi (1.3.0).

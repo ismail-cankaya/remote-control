@@ -198,6 +198,12 @@
             </intent-filter>
         </service>
         <!-- Ana ekran kısayolları (ADR-0058) -->
+        <activity
+            android:name=".shortcuts.GiveActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="io.rcontrol.mobile.give"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
             android:name=".shortcuts.ShortcutService"
             android:exported="false"

@@ -49,15 +49,16 @@ void Pump() {
 
 void Events() {
   int opened = 0, quit = 0, child = 0, status = 0;
-  std::string clicked, chat, call;
+  std::string clicked, chat, call, given;
   Tray tray;
   CHECK(tray.Create({[&] { ++opened; }, [&] { ++quit; },
                      [&](const std::string& t) { clicked = t; },
                      [&](const std::string& c) { chat = c; },
                      [&](const std::string& c) { call = c; }, [] {},
-                     [&] { ++child; }, [&] { ++status; }}));
+                     [&] { ++child; }, [&] { ++status; },
+                     [&](const std::string& id) { given = id; }}));
   const HWND w = tray.window();
-  // "Kardeşime verdim" (4): yoksa görünmez; işaretliyken pencere de açılır.
+  // "Birine ver" ve "Geri al" (4): yoksa görünmez; geri alırken pencere de açılır.
   const auto state = [&] {
     const HMENU menu = tray.BuildMenu();
     const UINT s = ::GetMenuState(menu, 4, MF_BYCOMMAND);
@@ -66,11 +67,26 @@ void Events() {
   };
   CHECK(state() == static_cast<UINT>(-1));
   tray.SetChild(true, false);
-  CHECK((state() & MF_CHECKED) == 0);
+  CHECK(state() != static_cast<UINT>(-1));
   tray.Pick(4);
   CHECK(child == 1 && opened == 0);
+  // Kişiler varsa alt menüden seçilir.
+  tray.SetPeople({{"child:1", L"Ada & Efe"}, {"child:2", L"Ali"}});
+  CHECK(state() == static_cast<UINT>(-1));
+  {
+    const HMENU menu = tray.BuildMenu();
+    wchar_t text[64] = L"";
+    ::GetMenuStringW(menu, 100, text, 64, MF_BYCOMMAND);
+    CHECK(std::wstring(text) == L"Ada && Efe");
+    ::DestroyMenu(menu);
+  }
+  tray.Pick(101);
+  CHECK(given == "child:2" && child == 1 && opened == 0);
+  given.clear();
+  tray.Pick(102);  // listede yok
+  CHECK(given.empty());
   tray.SetChild(true, true);
-  CHECK((state() & MF_CHECKED) != 0);
+  CHECK(state() != static_cast<UINT>(-1));
   tray.Pick(4);
   CHECK(child == 2 && opened == 1);
   opened = 0;

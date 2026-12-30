@@ -136,6 +136,8 @@ void main() {
         await shot('balance_lend');
         await t.ensureVisible(find.text('Birine ver'));
         await t.tap(find.text('Birine ver'));
+        await shot('balance_who');
+        await t.tap(find.text('cocuk').last);
         await shot('balance_lent');
         if (phone) {
           t.state<NavigatorState>(find.byType(Navigator).first).pop();

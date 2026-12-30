@@ -4508,10 +4508,10 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get balanceChildStartedHint =>
-      'Time is running. Turning this off asks for the password';
+      'Time is running. Taking it back needs the password';
 
   @override
-  String get balanceChildFailed => 'Couldn\'t turn on';
+  String get balanceChildFailed => 'Couldn\'t hand it over';
 
   @override
   String get auditBalanceChildOnly => 'Change whose time is counted';

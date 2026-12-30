@@ -96,11 +96,13 @@ object HomeShortcuts {
         }
     }
 
-    private fun message(r: QuickResult) = when (r) {
+    internal fun message(r: QuickResult) = when (r) {
         QuickResult.LOCKED -> R.string.shortcut_locked
         QuickResult.MUTED -> R.string.shortcut_muted
         QuickResult.UNMUTED -> R.string.shortcut_unmuted
         QuickResult.CHILD -> R.string.shortcut_child
+        QuickResult.ALREADY_GIVEN -> R.string.shortcut_already_given
+        QuickResult.CHOOSE -> R.string.give_who // GiveActivity sorar, buraya düşmez
         QuickResult.NO_CHILD_MODE -> R.string.shortcut_no_child_mode
         QuickResult.UNREACHABLE -> R.string.shortcut_unreachable
         QuickResult.NO_ANSWER -> R.string.shortcut_no_answer
@@ -110,7 +112,7 @@ object HomeShortcuts {
         QuickResult.FAILED -> R.string.shortcut_failed
     }
 
-    private fun show(ctx: Context, s: Status) {
+    internal fun show(ctx: Context, s: Status) {
         status = s
         refresh(ctx)
     }

@@ -103,7 +103,7 @@ class _PcShellState extends ConsumerState<PcShell> {
                 .whenComplete(() => _balanceOpen = false),
           );
         });
-        // Açmayı NotificationMirror yapar; parola ya da çocuk seçimi gerekiyorsa sayfa açılır.
+        // Açmayı NotificationMirror yapar; geri almak parola istediği için sayfa açılır.
         _children = tray.childRequests.listen((_) {
           final accounts = container.read(balanceProvider(null)).value;
           if (balanceTrayOpens(accounts) && !_balanceOpen) {

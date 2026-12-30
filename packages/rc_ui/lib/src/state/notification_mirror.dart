@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:digital_balance_ui/digital_balance_ui.dart'
     hide AllComputersPage, BalanceView, ChildPage, balanceProvider;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart'
     show AppLifecycleState, WidgetsBinding, immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -367,6 +368,7 @@ class NotificationMirror extends Notifier<void> {
   String? _status;
   var _canAsk = false;
   bool? _child;
+  List<TrayPerson> _people = const [];
 
   @override
   void build() {
@@ -383,10 +385,15 @@ class NotificationMirror extends Notifier<void> {
     final children = tray.childRequests.listen(
       (_) => unawaited(_childOn(tray)),
     );
+    final gives = tray.giveRequests.listen(
+      (kid) => unawaited(_childOn(tray, kid)),
+    );
     ref.onDispose(() {
       clicks.cancel();
       asks.cancel();
       children.cancel();
+      gives.cancel();
+      _people = const [];
       _watched.clear(); // abonelikler ref ile kapanır
       _active = null;
       _status = null;
@@ -406,13 +413,21 @@ class NotificationMirror extends Notifier<void> {
         null => null,
         final c => c == BalanceChild.on,
       };
-      if (line != _status || canAsk != _canAsk || child != _child) {
+      final people = [
+        for (final p in balanceTrayPeople(now.value))
+          (id: p.sid, name: p.shortName),
+      ];
+      if (line != _status ||
+          canAsk != _canAsk ||
+          child != _child ||
+          !listEquals(people, _people)) {
         _status = line;
         _canAsk = canAsk;
         _child = child;
+        _people = people;
         unawaited(
           tray
-              .setStatus(line, canAsk: canAsk, child: child)
+              .setStatus(line, canAsk: canAsk, child: child, people: people)
               .catchError((Object _) {}),
         );
       }
@@ -447,8 +462,8 @@ class NotificationMirror extends Notifier<void> {
         .catchError((Object _) {});
   }
 
-  /// Menüdeki "Şimdi çocuk kullanıyor". Kapatmayı kabuk yapar: parola ister.
-  Future<void> _childOn(DesktopTray tray) async {
+  /// Menüdeki "Birine ver"; [kid] seçilen kişi. Geri almayı kabuk yapar: parola ister.
+  Future<void> _childOn(DesktopTray tray, [String? kid]) async {
     final accounts = ref.read(balanceProvider(null)).value;
     final account = balanceTrayChild(accounts);
     if (account == null || balanceTrayOpens(accounts)) return;
@@ -457,7 +472,7 @@ class NotificationMirror extends Notifier<void> {
     try {
       await ref
           .read(balanceProvider(null).notifier)
-          .change((api) => api.child(account.sid, true));
+          .change((api) => api.child(account.sid, true, kid: kid));
     } catch (e) {
       title = l10n.balanceChildFailed;
       body = describeActionError(l10n, e);

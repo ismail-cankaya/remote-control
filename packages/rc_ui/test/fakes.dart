@@ -329,11 +329,18 @@ class FakeTray implements DesktopTray {
     String? text, {
     bool canAsk = false,
     bool? child,
+    List<TrayPerson> people = const [],
   }) async {
+    this.people = people;
     status.add(text);
     this.canAsk = canAsk;
     this.child = child;
   }
+
+  List<TrayPerson> people = const [];
+  final gives_ = StreamController<String>.broadcast();
+  @override
+  Stream<String> get giveRequests => gives_.stream;
 
   bool? child;
   final children_ = StreamController<void>.broadcast();

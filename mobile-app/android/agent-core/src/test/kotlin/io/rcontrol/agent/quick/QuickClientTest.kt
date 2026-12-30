@@ -11,6 +11,7 @@ import io.rcontrol.agent.server.ServerConfig
 import io.rcontrol.agent.store.Sealer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -39,6 +40,13 @@ class QuickClientTest {
     @Volatile
     private var muted = false
 
+    /** `balance.get` yanıtı ve verilen kişi. */
+    @Volatile
+    private var balance = """{"accounts": [{"sid": "s", "current": true, "shared": true, "child": "off", "profile": ""}]}"""
+
+    @Volatile
+    private var given: String? = null
+
     /** Metot bilgisayarda çalışmadan önce. */
     @Volatile
     private var before: suspend (String) -> Unit = {}
@@ -54,6 +62,8 @@ class QuickClientTest {
                 before(req.method)
                 calls.add(req.method)
                 if (req.method == "audio.mute") muted = req.params!!.getValue("muted").jsonPrimitive.boolean
+                if (req.method == "balance.childOn") given = req.params?.get("profile")?.jsonPrimitive?.content
+                if (req.method == "balance.get") return@Router Json.parseToJsonElement(balance)
                 JsonObject(if (req.method == "power.lock") emptyMap<String, JsonElement>() else mapOf("volume" to JsonPrimitive(30), "muted" to JsonPrimitive(muted)))
             },
             files = null,
@@ -83,10 +93,40 @@ class QuickClientTest {
     }
 
     @Test
-    fun `cocuk kullaniyor yalniz acar`() {
-        repeat(2) { assertEquals(QuickResult.CHILD, run(QuickAction.CHILD)) }
-        assertEquals(listOf("balance.childOn", "balance.childOn"), calls)
+    fun `kisi yoksa ya da tekse sormadan verir`() {
+        assertEquals(QuickResult.CHILD, run(QuickAction.CHILD))
+        assertNull(given)
+        balance = balanceOf("off", "Ada")
+        assertEquals(QuickResult.CHILD, run(QuickAction.CHILD))
+        assertEquals("child:1", given)
+        assertEquals(listOf("balance.get", "balance.childOn", "balance.get", "balance.childOn"), calls)
     }
+
+    @Test
+    fun `birden cok kisi varsa sorar, secilene verir`() {
+        balance = balanceOf("off", "Ada", "Efe")
+        val c = QuickClient(target, "7.1.0", reachable = { true })
+        assertEquals(QuickResult.CHOOSE, c.run(QuickAction.CHILD))
+        assertEquals(listOf(QuickPerson("child:1", "Ada"), QuickPerson("child:2", "Efe")), c.people)
+        assertEquals(listOf("balance.get"), calls)
+        assertEquals(QuickResult.CHILD, QuickClient(target, "7.1.0", reachable = { true }).run(QuickAction.CHILD, "child:2"))
+        assertEquals("child:2", given)
+    }
+
+    @Test
+    fun `verilmisse ve kurulmamissa istek gitmez`() {
+        balance = balanceOf("on", "Ada", "Efe")
+        assertEquals(QuickResult.ALREADY_GIVEN, run(QuickAction.CHILD))
+        balance = balanceOf("always", "Ada", "Efe")
+        assertEquals(QuickResult.NO_CHILD_MODE, run(QuickAction.CHILD))
+        balance = "{}"
+        assertEquals(QuickResult.NO_CHILD_MODE, run(QuickAction.CHILD))
+        assertTrue("balance.childOn" !in calls)
+    }
+
+    private fun balanceOf(child: String, vararg names: String) = names.withIndex().joinToString(
+        prefix = """{"accounts": [{"sid": "s", "name": "EV\\baba", "current": true, "shared": true, "child": "$child", "profile": ""},""", postfix = "]}",
+    ) { (i, n) -> """{"sid": "child:${i + 1}", "name": "$n", "kid": true}""" }
 
     @Test
     fun `yanlis parmak izinde ve silinmis eslesmede istek gitmez`() {

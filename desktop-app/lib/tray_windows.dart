@@ -14,6 +14,7 @@ class WindowsTray implements DesktopTray {
   final _hidden = StreamController<void>.broadcast();
   final _asks = StreamController<void>.broadcast();
   final _children = StreamController<void>.broadcast();
+  final _gives = StreamController<String>.broadcast();
   final _status = StreamController<void>.broadcast();
   final _chats = StreamController<void>.broadcast();
   final _calls = StreamController<void>.broadcast();
@@ -32,6 +33,8 @@ class WindowsTray implements DesktopTray {
         _asks.add(null);
       case ('child', _):
         _children.add(null);
+      case ('give', final String id):
+        _gives.add(id);
       case ('status', _):
         _status.add(null);
     }
@@ -59,12 +62,19 @@ class WindowsTray implements DesktopTray {
       _channel.invokeMethod<void>('setActive', {'on': on});
 
   @override
-  Future<void> setStatus(String? text, {bool canAsk = false, bool? child}) =>
-      _channel.invokeMethod<void>('setStatus', {
-        'text': text ?? '',
-        'ask': canAsk,
-        'child': child,
-      });
+  Future<void> setStatus(
+    String? text, {
+    bool canAsk = false,
+    bool? child,
+    List<TrayPerson> people = const [],
+  }) => _channel.invokeMethod<void>('setStatus', {
+    'text': text ?? '',
+    'ask': canAsk,
+    'child': child,
+    'people': [
+      for (final p in people) ...[p.id, p.name],
+    ],
+  });
 
   /// Menünün dili (`tr`, `en`).
   Future<void> setLanguage(String language) =>
@@ -72,6 +82,9 @@ class WindowsTray implements DesktopTray {
 
   @override
   Stream<void> get childRequests => _children.stream;
+
+  @override
+  Stream<String> get giveRequests => _gives.stream;
 
   @override
   Stream<void> get statusRequests => _status.stream;

@@ -7862,13 +7862,13 @@ abstract class RcLocalizations {
   /// Şimdi çocuk kullanıyor (5.6.2)
   ///
   /// In tr, this message translates to:
-  /// **'Süre işlemeye başladı. Kapatmak parola ister'**
+  /// **'Süre işlemeye başladı. Geri almak parola ister'**
   String get balanceChildStartedHint;
 
   /// Şimdi çocuk kullanıyor (5.6.2)
   ///
   /// In tr, this message translates to:
-  /// **'Açılamadı'**
+  /// **'Verilemedi'**
   String get balanceChildFailed;
 
   /// Şimdi çocuk kullanıyor (5.6.2)

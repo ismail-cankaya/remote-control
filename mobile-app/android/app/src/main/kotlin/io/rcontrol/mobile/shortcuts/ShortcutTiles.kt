@@ -1,6 +1,8 @@
 package io.rcontrol.mobile.shortcuts
 
 import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -32,16 +34,19 @@ abstract class ShortcutTile(private val action: QuickAction?) : TileService() {
     private fun act() = when {
         HomeShortcuts.store(this).target() == null -> openApp(HomeShortcuts.OPEN_SETTINGS)
         action == null -> openApp(HomeShortcuts.OPEN_INPUT)
+        action == QuickAction.CHILD -> open(GiveActivity.intent(this))
         else -> HomeShortcuts.start(this, action)
     }
 
+    private fun openApp(page: String) = open(HomeShortcuts.openIntent(this, page))
+
     @SuppressLint("StartActivityAndCollapseDeprecated")
-    private fun openApp(page: String) {
+    private fun open(intent: Intent) {
         if (Build.VERSION.SDK_INT >= 34) {
-            startActivityAndCollapse(HomeShortcuts.open(this, page))
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, HomeShortcuts.FLAGS))
         } else {
             @Suppress("DEPRECATION")
-            startActivityAndCollapse(HomeShortcuts.openIntent(this, page))
+            startActivityAndCollapse(intent)
         }
     }
 

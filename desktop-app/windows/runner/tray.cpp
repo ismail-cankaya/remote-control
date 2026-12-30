@@ -31,6 +31,7 @@ constexpr UINT kMenuQuit = 2;
 constexpr UINT kMenuAsk = 3;
 constexpr UINT kMenuChild = 4;
 constexpr UINT kMenuStatus = 5;
+constexpr UINT kMenuPeople = 100;  // kişi sırasıyla artar
 
 HICON LoadAppIcon(int width_metric, int height_metric) {
   return static_cast<HICON>(::LoadImageW(
@@ -185,10 +186,25 @@ HMENU Tray::BuildMenu() const {
     }
   }
   if (child_shown_) {
-    ::AppendMenuW(menu, MF_STRING | (child_on_ ? MF_CHECKED : MF_UNCHECKED),
-                  kMenuChild,
-                  english_ ? L"Handed it over"
-                           : L"Karde\u015fime verdim");
+    const wchar_t* give = english_ ? L"Hand over" : L"Birine ver";
+    const HMENU people =
+        child_on_ || people_.empty() ? nullptr : ::CreatePopupMenu();
+    if (people != nullptr) {
+      for (size_t i = 0; i < people_.size(); ++i) {
+        std::wstring name;
+        for (const wchar_t c : people_[i].name) {
+          name.append(c == L'&' ? 2 : 1, c);  // tek & altı çizili harf olurdu
+        }
+        ::AppendMenuW(people, MF_STRING, kMenuPeople + static_cast<UINT>(i),
+                      name.c_str());
+      }
+      ::AppendMenuW(menu, MF_POPUP, reinterpret_cast<UINT_PTR>(people), give);
+    } else if (child_on_) {
+      ::AppendMenuW(menu, MF_STRING, kMenuChild,
+                    english_ ? L"Take back" : L"Geri al");
+    } else {
+      ::AppendMenuW(menu, MF_STRING, kMenuChild, give);
+    }
   }
   if (!status_.empty() || child_shown_) {
     ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
@@ -213,6 +229,9 @@ void Tray::Pick(UINT id) {
     // Kapatmak parola ister: pencere açılır.
     if (child_on_ && events_.open) events_.open();
     if (events_.child) events_.child();
+  }
+  if (id >= kMenuPeople && id - kMenuPeople < people_.size() && events_.give) {
+    events_.give(people_[id - kMenuPeople].id);
   }
 }
 

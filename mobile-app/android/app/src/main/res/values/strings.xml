@@ -77,7 +77,10 @@
     <string name="tile_mouse">PC faresi</string>
     <string name="tile_child">Bilgisayarı ver</string>
     <string name="shortcut_child">Süre işlemeye başladı</string>
-    <string name="shortcut_no_child_mode">Önce Dijital denge\'de "Benim sürem sayılmasın"ı açın</string>
+    <string name="shortcut_no_child_mode">Önce uygulamada Dijital denge\'den bir kez verin</string>
+    <string name="shortcut_already_given">Bilgisayar zaten başkasında</string>
+    <string name="give_who">Bilgisayarı kime veriyorsunuz?</string>
+    <string name="give_cancel">Vazgeç</string>
     <string name="shortcut_choose">Bilgisayar seçin</string>
     <string name="shortcut_busy">Bağlanıyor…</string>
     <string name="shortcut_locked">Kilitlendi</string>

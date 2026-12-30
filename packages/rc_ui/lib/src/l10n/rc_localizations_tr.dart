@@ -4451,10 +4451,10 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get balanceChildStartedHint =>
-      'Süre işlemeye başladı. Kapatmak parola ister';
+      'Süre işlemeye başladı. Geri almak parola ister';
 
   @override
-  String get balanceChildFailed => 'Açılamadı';
+  String get balanceChildFailed => 'Verilemedi';
 
   @override
   String get auditBalanceChildOnly => 'Sürenin kime işlediğini değiştirme';

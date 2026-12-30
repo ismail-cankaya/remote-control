@@ -6,6 +6,8 @@
 
 #include <functional>
 #include <string>
+#include <utility>
+#include <vector>
 
 // Bildirim alanı (saat yanı) simgesi, menüsü ve uyarıları (ADR-0039). Kendi gizli penceresi
 // vardır; ikinci kez açılan uygulama var olanı bu pencereyle bulur.
@@ -18,8 +20,9 @@ class Tray {
     std::function<void(const std::string& client)> chat;  // ikinci açılış --chat ile geldi
     std::function<void(const std::string& ticket)> call;  // ikinci açılış --call ile geldi
     std::function<void()> ask;  // menüden ek süre istendi
-    std::function<void()> child;  // menüden "Şimdi çocuk kullanıyor" seçildi
+    std::function<void()> child;  // menüden "Birine ver" (kişi yokken) ya da "Geri al" seçildi
     std::function<void()> status;  // menüden kalan süre satırı seçildi
+    std::function<void(const std::string& id)> give;  // "Birine ver" altında kişi seçildi
   };
 
   Tray() = default;
@@ -38,7 +41,13 @@ class Tray {
   void SetStatus(const std::wstring& text);
   // Menüde satırın altında "Ek süre iste" görünsün mü.
   void SetCanAsk(bool on) { can_ask_ = on; }
-  // Menüdeki "Şimdi çocuk kullanıyor": görünsün mü, işaretli mi.
+  struct Person {
+    std::string id;
+    std::wstring name;
+  };
+  // "Birine ver" altında seçilecek kişiler; boşsa satır tek başına durur.
+  void SetPeople(std::vector<Person> people) { people_ = std::move(people); }
+  // Menüdeki "Birine ver" ya da "Geri al": görünsün mü, bilgisayar şu an başkasında mı.
   void SetChild(bool shown, bool on) {
     child_shown_ = shown;
     child_on_ = on;
@@ -84,6 +93,7 @@ class Tray {
   bool can_ask_ = false;
   bool child_shown_ = false;
   bool child_on_ = false;
+  std::vector<Person> people_;
 };
 
 // Açılışta bir kez çağrılır. true: tek uygulama bu; false: başka biri çalışıyordu, ona iletildi

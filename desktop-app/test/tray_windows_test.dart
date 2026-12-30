@@ -79,6 +79,31 @@ void main() {
     expect(calls[4].$2, {'on': false});
   });
 
+  test(
+    'kişiler menüye sırayla kimlik ve ad olarak gider, seçilen döner',
+    () async {
+      final picked = <String>[];
+      tray.giveRequests.listen(picked.add);
+      await tray.setStatus(
+        null,
+        child: false,
+        people: const [
+          (id: 'child:1', name: 'Ada'),
+          (id: 'child:2', name: 'Efe'),
+        ],
+      );
+      expect(calls.single.$2, {
+        'text': '',
+        'ask': false,
+        'child': false,
+        'people': ['child:1', 'Ada', 'child:2', 'Efe'],
+      });
+      await fromNative('give', 'child:2');
+      await pumpEventQueue();
+      expect(picked, ['child:2']);
+    },
+  );
+
   test('dil tepsiye ve servise her değişiklikte bir kez gider', () async {
     final admin = _Admin();
     final c = ProviderContainer(

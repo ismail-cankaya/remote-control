@@ -13,9 +13,11 @@ import io.rcontrol.agent.server.PROTOCOL_VERSION
 import io.rcontrol.agent.store.SealedList
 import io.rcontrol.agent.store.Sealer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.WebSocket
@@ -68,9 +70,12 @@ enum class QuickAction {
     LOCK,
     MUTE,
 
-    /** "Şimdi çocuk kullanıyor"u açar; kapatmak parola ister, buradan yapılmaz (ADR-0071). */
+    /** Bilgisayarı birine verir; geri almak parola ister, buradan yapılmaz (ADR-0071, 0102). */
     CHILD,
 }
+
+/** Bilgisayarın verilebileceği kişi. */
+data class QuickPerson(val id: String, val name: String)
 
 enum class QuickResult {
     LOCKED,
@@ -78,7 +83,13 @@ enum class QuickResult {
     UNMUTED,
     CHILD,
 
-    /** Ekrandaki hesapta "Benim sürem sayılmasın" açık değil. */
+    /** Bilgisayar zaten başkasında. */
+    ALREADY_GIVEN,
+
+    /** Birden çok kişi var: [QuickClient.people] içinden seçilmeli, bir şey değişmedi. */
+    CHOOSE,
+
+    /** Ekrandaki hesap başkasına verilecek biçimde kurulmamış. */
     NO_CHILD_MODE,
 
     /** İstek gitmedi. */
@@ -111,11 +122,17 @@ class QuickClient(
     private var deadline = 0L
     private var sent = false
     private var wrongIdentity = false
+    private var kid: String? = null
+
+    /** Sonuç [QuickResult.CHOOSE] ise seçilecek kişiler. */
+    var people: List<QuickPerson> = emptyList()
+        private set
 
     private fun left() = ((deadline - System.nanoTime()) / 1_000_000).coerceAtLeast(0)
 
-    /** Bitene dek bekletir; bir kez çağrılır. */
-    fun run(action: QuickAction): QuickResult {
+    /** Bitene dek bekletir; bir kez çağrılır. [kid]: [QuickAction.CHILD] için seçilen kişi. */
+    fun run(action: QuickAction, kid: String? = null): QuickResult {
+        this.kid = kid
         deadline = System.nanoTime() + limitMs * 1_000_000
         // Adresler birlikte yoklanır: yanıt vermeyen adres ötekilerin süresini yemesin.
         val open = LinkedBlockingQueue<List<Pair<String, Int>>>()
@@ -247,11 +264,29 @@ class QuickClient(
                 call("audio.mute", mapOf("muted" to JsonPrimitive(mute)), acts = true)
                 if (mute) QuickResult.MUTED else QuickResult.UNMUTED
             }
-            QuickAction.CHILD -> {
-                call("balance.childOn", acts = true)
-                QuickResult.CHILD
-            }
+            QuickAction.CHILD -> give()
         }
+
+        private fun give(): QuickResult {
+            val accounts = (call("balance.get")["accounts"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
+            // Ekranda birden çok hesap olabilir: kurulu olan ajanın da seçeceği hesaptır.
+            when (accounts.firstOrNull { it.flag("current") && it.flag("shared") && it.text("child") != "always" }?.text("child")) {
+                "on" -> return QuickResult.ALREADY_GIVEN
+                "off" -> Unit
+                else -> return QuickResult.NO_CHILD_MODE
+            }
+            val all = accounts.filter { it.flag("kid") }
+                .mapNotNull { a -> a.text("sid")?.let { QuickPerson(it, a.text("name").orEmpty()) } }
+            if (kid == null && all.size > 1) {
+                people = all
+                return QuickResult.CHOOSE
+            }
+            val who = kid ?: all.singleOrNull()?.id
+            call("balance.childOn", if (who == null) emptyMap() else mapOf("profile" to JsonPrimitive(who)), acts = true)
+            return QuickResult.CHILD
+        }
+
+        private fun JsonObject.text(key: String) = (get(key) as? JsonPrimitive)?.contentOrNull
 
         private fun JsonObject.flag(key: String) = (get(key) as? JsonPrimitive)?.booleanOrNull == true
 

@@ -77,7 +77,10 @@
     <string name="tile_mouse">PC mouse</string>
     <string name="tile_child">Hand over the PC</string>
     <string name="shortcut_child">Time is running</string>
-    <string name="shortcut_no_child_mode">First turn on "Don\'t count my time" in Digital balance</string>
+    <string name="shortcut_no_child_mode">Hand it over once from Digital balance in the app first</string>
+    <string name="shortcut_already_given">Someone already has the computer</string>
+    <string name="give_who">Who are you handing the computer to?</string>
+    <string name="give_cancel">Cancel</string>
     <string name="shortcut_choose">Choose a computer</string>
     <string name="shortcut_busy">Connecting…</string>
     <string name="shortcut_locked">Locked</string>

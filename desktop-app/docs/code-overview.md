@@ -114,3 +114,4 @@
 | 2026-12-25 | 6.3.0 | `RcAdminGateway.startPairing(guest:)`; misafir ekranları `rc_ui` |
 | 2026-12-25 | 6.4.2 | Kapanıştaki çökme: `bonsoir_windows`, `pubspec.yaml`'da düzeltilmiş commit'e sabitlendi |
 | 2026-12-28 | 6.5.0 | Dijital denge eklentisini kurma ve kaldırma: `WindowsBalanceInstaller`, runner'da `installDigitalBalance` / `uninstallDigitalBalance` (ADR-0099) |
+| 2026-12-30 | 7.1.0 | Tepside **Birine ver** altında kişiler, başkasındayken **Geri al** (`rc/tray` `setStatus {people}`, `give`) |
