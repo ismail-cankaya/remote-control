@@ -342,6 +342,9 @@ func balanceErr(err error) *rpcError {
 // BalanceChanged değişikliği iki kanala duyurur; alan taraf balance.get ile okur.
 func (s *ControlServer) BalanceChanged() {
 	s.guardRefresh() // ekrandaki kişi değişmiş olabilir
+	if s.d.Lock != nil {
+		s.d.Lock.Refresh() // hesap verildiyse kilit başlar, geri alındıysa biter
+	}
 	s.reg.each(func(c *conn) { go c.sendEvent(eventBalance, struct{}{}) })
 	if s.localEvent != nil {
 		s.localEvent(eventBalance, struct{}{})

@@ -116,6 +116,12 @@ func (b *Bridge) Limited(sid string) bool { return b.account(sid).Limited }
 // Shared: hesap ortak kullanılıyor.
 func (b *Bridge) Shared(sid string) bool { return b.account(sid).Shared }
 
+// Handed: hesap "Birine ver" ile verilebiliyor (own) ve şu an başkasında (given).
+func (b *Bridge) Handed(sid string) (own, given bool) {
+	a := b.account(sid)
+	return a.Shared && (a.Child == "on" || a.Child == "off"), a.Shared && a.Child == "on"
+}
+
 // Name hesabın son bilinen adıdır.
 func (b *Bridge) Name(sid string) string { return b.account(sid).Name }
 
@@ -251,7 +257,35 @@ func (b *Bridge) readAccounts(ctx context.Context, c *link) error {
 	if err := json.Unmarshal(raw, &a); err != nil {
 		return err
 	}
+	if slices.ContainsFunc(a.List, func(x Account) bool { return x.Shared }) {
+		if err := b.readChild(ctx, c, &a); err != nil {
+			return err
+		}
+	}
 	b.setAccounts(a)
+	return nil
+}
+
+// readChild ortak hesapları kimin kullandığını ekler. Motor yanıtlayamazsa son bilinen kalır.
+func (b *Bridge) readChild(ctx context.Context, c *link, a *Accounts) error {
+	raw, err := c.call(ctx, callTimeout, methodGet, &From{Admin: true}, nil)
+	var fail *Error
+	if err != nil && !errors.As(err, &fail) {
+		return err
+	}
+	var full Accounts
+	if err == nil {
+		err = json.Unmarshal(raw, &full)
+	}
+	if err != nil {
+		b.o.Log.Warn("ortak hesabı kimin kullandığı okunamadı", "err", err)
+		full.List = b.Accounts()
+	}
+	for i, x := range a.List {
+		if j := slices.IndexFunc(full.List, func(y Account) bool { return y.SID == x.SID }); x.Shared && j >= 0 {
+			a.List[i].Child = full.List[j].Child
+		}
+	}
 	return nil
 }
 

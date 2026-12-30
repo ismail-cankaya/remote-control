@@ -855,7 +855,7 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 | `lock.answer` | `{approve: bool, password?}` → durum; onay ebeveyn parolası ister | yerel | herkes |
 | `lock.remove` | `{}` → durum | ikisi | dış: yöneten kumanda; yerel: Yönetici Modu |
 
-- **Durum:** `{state: "off"|"pending"|"on", effective, parentPassword, manager?, mine?, managerGone?, until?, accounts: [{sid, name, locked}]}`. `accounts` yalnız yönetici olmayan hesaplardır. `effective`: kilit şu an geçerli. `parentPassword`: ebeveyn parolası konmuş. `until`: isteğin sonu, 10 dakika.
+- **Durum:** `{state: "off"|"pending"|"on", effective, parentPassword, manager?, mine?, managerGone?, until?, accounts: [{sid, name, locked, own?, admin?}]}`. `accounts` yönetici olmayan hesaplar ve "Birine ver" ile verilebilen hesaplardır (`own`, 7.4.1). `own` hesapta kilit yalnız hesap başkasındayken (`child: "on"`) geçerlidir, `admin` o hesabın yönetici olduğudur. `effective`: kilit şu an geçerli. `parentPassword`: ebeveyn parolası konmuş. `until`: isteğin sonu, 10 dakika.
 - **Hatalar:** başka cihaz yönetiyorsa `permission_denied` (`locked`), kilitlenemeyen hesap ya da olmayan istek `invalid_params`, ebeveyn parolası yokken onay `unavailable` (`parent_password`). Parola hataları §5.18'dekilerdir.
 - Kilit varken `balance.password` ebeveyn parolasını kaldırmaz. Kilit geçerliyken Windows parolasıyla sıfırlamaz da, ikisi de `permission_denied` (`locked`).
 - Yöneten kumandanın eşleşmesi kaldırılınca kilit kalır, `managerGone` gelir. Başka kumanda `lock.set` ile yeniden onay isteyip üstlenir.

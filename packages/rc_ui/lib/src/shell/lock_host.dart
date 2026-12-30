@@ -163,6 +163,11 @@ class _LockRequestState extends ConsumerState<_LockRequest> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(l10n.lockAskBody(l.lockedNames)),
+          for (final a in l.accounts)
+            if (a.locked && a.own) ...[
+              const SizedBox(height: 12),
+              Text(l10n.lockAskOwn(a.name)),
+            ],
           if (_first) ...[
             const SizedBox(height: 12),
             Text(l10n.lockFirstPassword),

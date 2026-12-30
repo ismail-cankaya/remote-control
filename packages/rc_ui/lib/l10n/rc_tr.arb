@@ -1555,10 +1555,28 @@
   },
   "lockNoAccount": "Kilitlenecek hesap yok",
   "@lockNoAccount": {},
-  "lockNoAccountBody": "Yalnız standart Windows hesapları kilitlenir. Bu bilgisayardaki hesapların hepsi yönetici.",
+  "lockNoAccountBody": "Bu bilgisayardaki hesapların hepsi yönetici. Standart bir hesap açın ya da kendi hesabınızı Dijital denge'den Birine ver ile verin.",
   "@lockNoAccountBody": {},
   "lockUnavailable": "Bilgisayara ulaşılamıyor",
   "@lockUnavailable": {},
+  "lockOwnHint": "Birine verdiğinizde kilitlenir, geri alınca açılır",
+  "@lockOwnHint": {},
+  "lockOwnSetup": "Kendi hesabınız, Dijital denge'de ilk kez Birine ver'e dokunduktan sonra burada görünür.",
+  "@lockOwnSetup": {},
+  "lockAdminTitle": "Bu hesap yönetici",
+  "@lockAdminTitle": {},
+  "lockAdminBody": "Bilgisayarı verdiğiniz kişi bu hesapta uzaktan kontrolü kaldırabilir. Kilidin sağlam olması için ona standart bir hesap açın.",
+  "@lockAdminBody": {},
+  "lockAdminSteps": "1. Windows Ayarlar → Hesaplar → Diğer kullanıcılar → Hesap ekle'yi açın.\n2. Hesap türü Standart kullanıcı kalsın.\n3. Bilgisayarı verirken o hesaba geçin.\n4. Bu sayfada o hesabı seçin.",
+  "@lockAdminSteps": {},
+  "lockAskOwn": "{account} yalnız başkasına verildiğinde kilitlenir.",
+  "@lockAskOwn": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "lockRemove": "Kilidi kaldır",
   "@lockRemove": {},
   "lockRemoveAsk": "Ayar kilidi kaldırılsın mı?",

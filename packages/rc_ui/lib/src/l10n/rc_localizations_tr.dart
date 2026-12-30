@@ -1648,10 +1648,34 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get lockNoAccountBody =>
-      'Yalnız standart Windows hesapları kilitlenir. Bu bilgisayardaki hesapların hepsi yönetici.';
+      'Bu bilgisayardaki hesapların hepsi yönetici. Standart bir hesap açın ya da kendi hesabınızı Dijital denge\'den Birine ver ile verin.';
 
   @override
   String get lockUnavailable => 'Bilgisayara ulaşılamıyor';
+
+  @override
+  String get lockOwnHint =>
+      'Birine verdiğinizde kilitlenir, geri alınca açılır';
+
+  @override
+  String get lockOwnSetup =>
+      'Kendi hesabınız, Dijital denge\'de ilk kez Birine ver\'e dokunduktan sonra burada görünür.';
+
+  @override
+  String get lockAdminTitle => 'Bu hesap yönetici';
+
+  @override
+  String get lockAdminBody =>
+      'Bilgisayarı verdiğiniz kişi bu hesapta uzaktan kontrolü kaldırabilir. Kilidin sağlam olması için ona standart bir hesap açın.';
+
+  @override
+  String get lockAdminSteps =>
+      '1. Windows Ayarlar → Hesaplar → Diğer kullanıcılar → Hesap ekle\'yi açın.\n2. Hesap türü Standart kullanıcı kalsın.\n3. Bilgisayarı verirken o hesaba geçin.\n4. Bu sayfada o hesabı seçin.';
+
+  @override
+  String lockAskOwn(String account) {
+    return '$account yalnız başkasına verildiğinde kilitlenir.';
+  }
 
   @override
   String get lockRemove => 'Kilidi kaldır';

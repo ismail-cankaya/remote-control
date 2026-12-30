@@ -22,6 +22,7 @@ const (
 	methodHost     = "balance.host"
 	methodAccounts = "balance.accounts"
 	methodDescribe = "balance.describe"
+	methodGet      = "balance.get"
 	methodVerify   = "balance.verify" // motorun isteği
 
 	// MethodPause ve MethodGive kanıtlı hızlı işlemlerdir (From.Proof).
@@ -94,6 +95,8 @@ type Account struct {
 	Limited bool   `json:"limited,omitempty"` // sınırı ya da çocuk profili var
 	Shared  bool   `json:"shared,omitempty"`
 	Current bool   `json:"current,omitempty"` // ekranda ya da süresi işliyor
+	// Child ortak hesapta kimin kullandığıdır (balance.get): always, off ya da on.
+	Child string `json:"child,omitempty"`
 }
 
 // Accounts hesaplar ve sınır konup konmadığıdır.

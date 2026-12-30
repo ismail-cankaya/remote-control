@@ -3002,7 +3002,7 @@ abstract class RcLocalizations {
   /// No description provided for @lockNoAccountBody.
   ///
   /// In tr, this message translates to:
-  /// **'Yalnız standart Windows hesapları kilitlenir. Bu bilgisayardaki hesapların hepsi yönetici.'**
+  /// **'Bu bilgisayardaki hesapların hepsi yönetici. Standart bir hesap açın ya da kendi hesabınızı Dijital denge\'den Birine ver ile verin.'**
   String get lockNoAccountBody;
 
   /// No description provided for @lockUnavailable.
@@ -3010,6 +3010,42 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Bilgisayara ulaşılamıyor'**
   String get lockUnavailable;
+
+  /// No description provided for @lockOwnHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birine verdiğinizde kilitlenir, geri alınca açılır'**
+  String get lockOwnHint;
+
+  /// No description provided for @lockOwnSetup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi hesabınız, Dijital denge\'de ilk kez Birine ver\'e dokunduktan sonra burada görünür.'**
+  String get lockOwnSetup;
+
+  /// No description provided for @lockAdminTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu hesap yönetici'**
+  String get lockAdminTitle;
+
+  /// No description provided for @lockAdminBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarı verdiğiniz kişi bu hesapta uzaktan kontrolü kaldırabilir. Kilidin sağlam olması için ona standart bir hesap açın.'**
+  String get lockAdminBody;
+
+  /// No description provided for @lockAdminSteps.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. Windows Ayarlar → Hesaplar → Diğer kullanıcılar → Hesap ekle\'yi açın.\n2. Hesap türü Standart kullanıcı kalsın.\n3. Bilgisayarı verirken o hesaba geçin.\n4. Bu sayfada o hesabı seçin.'**
+  String get lockAdminSteps;
+
+  /// No description provided for @lockAskOwn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{account} yalnız başkasına verildiğinde kilitlenir.'**
+  String lockAskOwn(String account);
 
   /// No description provided for @lockRemove.
   ///

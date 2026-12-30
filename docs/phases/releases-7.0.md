@@ -10,6 +10,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.2.1 | Fotoğrafın önce küçük hali | `feature/7.2.1-photo-preview` | 139 | 0104 | 👀 |
 | 7.3.0 | Hızlı tuşları düzenleme | `feature/7.3.0-quick-keys` | 140 | — | 👀 |
 | 7.4.0 | Verdiğin hesapta ayar kilidi | `feature/7.4.0-settings-lock` | 141 | 0105 | 👀 |
+| 7.4.1 | Kendi hesabını verirken kilit | `feature/7.4.1-own-account-lock` | 142 | 0106 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -75,3 +76,13 @@ Yalnız telefonda. Bilgisayardaki kutular değişmedi. Karar belgesi gerekmedi, 
 - [ ] Gerçek cihazda: standart hesapta kilitleme, reddetme, ebeveyn parolasıyla açma, başka hesaba geçme, telefonun eşleşmesini kaldırma
 
 İki cihaz da güncellenmeli.
+
+## 7.4.1 — Kendi hesabını verirken kilit
+
+- [x] **1.** **Ayar kilidi** listesinde Dijital denge'den verilen hesap da vardır. Kilit **Birine ver** ile başlar, geri alınca biter
+- [x] **2.** Kilitliyken Windows parolanız ayarları açmaz, ebeveyn parolası açar
+- [x] **3.** Verilen hesap yöneticiyse sayfa uyarır ve standart hesap açmanın adımlarını yazar
+- [x] **4.** Dijital denge'nin gerçek motoruyla otomatik denendi: verme, Windows parolasının geçmemesi, ebeveyn parolasıyla geri alma
+- [ ] Gerçek cihazda: kendi hesabını verme, bilgisayarı yeniden başlatma, geri alma
+
+Bilgisayar ve telefon güncellenmeli. Dijital denge 1.3.0 yeterli.

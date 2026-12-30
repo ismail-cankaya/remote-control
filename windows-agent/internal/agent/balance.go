@@ -94,7 +94,7 @@ func (l *limits) open(opt Options, d *db.DB, az *authz.Manager, paired func() bo
 
 // openLock ayar kilidini açar (ADR-0105); ebeveyn parolası açıldıktan sonra çağrılır.
 func (l *limits) openLock(opt Options, d *db.DB, changed func()) (err error) {
-	l.lock, err = devicelock.Open(devicelock.Options{DB: d, Accounts: l.accounts, Changed: changed,
+	l.lock, err = devicelock.Open(devicelock.Options{DB: d, Accounts: l.accounts, Changed: changed, Handed: l.balance.Handed,
 		Console: func() (string, error) {
 			user, err := opt.consoleUser()
 			if err != nil {

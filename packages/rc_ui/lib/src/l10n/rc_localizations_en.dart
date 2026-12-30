@@ -1660,10 +1660,34 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get lockNoAccountBody =>
-      'Only standard Windows accounts can be locked. Every account on this computer is an administrator.';
+      'Every account on this computer is an administrator. Create a standard account, or hand over your own account from Digital Balance.';
 
   @override
   String get lockUnavailable => 'Can\'t reach the computer';
+
+  @override
+  String get lockOwnHint =>
+      'Locks when you hand it over, unlocks when you take it back';
+
+  @override
+  String get lockOwnSetup =>
+      'Your own account appears here after you tap Hand over in Digital Balance for the first time.';
+
+  @override
+  String get lockAdminTitle => 'This account is an administrator';
+
+  @override
+  String get lockAdminBody =>
+      'The person you hand the computer to can uninstall remote control from this account. For a lock that holds, create a standard account for them.';
+
+  @override
+  String get lockAdminSteps =>
+      '1. Open Windows Settings → Accounts → Other users → Add account.\n2. Leave the account type as Standard User.\n3. Switch to that account when you hand over the computer.\n4. Select that account on this page.';
+
+  @override
+  String lockAskOwn(String account) {
+    return '$account locks only while it is handed to someone.';
+  }
 
   @override
   String get lockRemove => 'Remove lock';

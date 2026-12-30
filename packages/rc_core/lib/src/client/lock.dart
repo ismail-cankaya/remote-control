@@ -10,12 +10,20 @@ class LockAccount {
     required this.sid,
     required this.name,
     this.locked = false,
+    this.own = false,
+    this.admin = false,
   });
   final String sid;
   final String name;
 
   /// Kilit ya da bekleyen istek bu hesabı kapsıyor.
   final bool locked;
+
+  /// "Birine ver" ile verilen hesap; yalnız başkasındayken kilitlenir (ADR-0106).
+  final bool own;
+
+  /// Verilen hesap Windows yöneticisi: kullanan kişi uzaktan kontrolü kaldırabilir.
+  final bool admin;
 }
 
 /// Bir bilgisayarın ayar kilidi (protokol §5.25, ADR-0105).
@@ -78,7 +86,13 @@ class DeviceLock {
         if (m['accounts'] case final List<Object?> l)
           for (final x in l)
             if (x case {'sid': final String sid, 'name': final String name})
-              LockAccount(sid: sid, name: name, locked: x['locked'] == true),
+              LockAccount(
+                sid: sid,
+                name: name,
+                locked: x['locked'] == true,
+                own: x['own'] == true,
+                admin: x['admin'] == true,
+              ),
       ],
     );
   }

@@ -149,6 +149,15 @@ class _LockPageState extends ConsumerState<LockPage> {
     );
   }
 
+  /// Standart hesaplar seçili gelir; yoksa verilen hesap.
+  Set<String> _suggested(DeviceLock l) {
+    final always = {
+      for (final a in l.accounts)
+        if (!a.own) a.sid,
+    };
+    return always.isEmpty ? {for (final a in l.accounts) a.sid} : always;
+  }
+
   List<Widget> _body(RcLocalizations l10n, DeviceLock l) {
     final text = Theme.of(context).textTheme;
     final muted = text.bodyMedium?.copyWith(color: RcColors.of(context).muted);
@@ -190,9 +199,7 @@ class _LockPageState extends ConsumerState<LockPage> {
     if (l.accounts.isEmpty) {
       return [note(l10n.lockNoAccount, l10n.lockNoAccountBody)];
     }
-    final picked = mine
-        ? l.lockedSids
-        : _picked ?? {for (final a in l.accounts) a.sid};
+    final picked = mine ? l.lockedSids : _picked ?? _suggested(l);
     return [
       if (mine)
         note(l10n.lockOnFor(l.lockedNames), l10n.lockBody)
@@ -212,6 +219,7 @@ class _LockPageState extends ConsumerState<LockPage> {
           for (final a in l.accounts)
             CheckboxListTile(
               title: Text(a.name),
+              subtitle: a.own ? Text(l10n.lockOwnHint) : null,
               value: picked.contains(a.sid),
               // Son hesabın işareti kalkmaz; onun yerine kilit kaldırılır.
               onChanged: _busy || (picked.length == 1 && picked.contains(a.sid))
@@ -228,6 +236,29 @@ class _LockPageState extends ConsumerState<LockPage> {
             ),
         ],
       ),
+      if (!l.accounts.any((a) => a.own))
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+          child: Text(l10n.lockOwnSetup, style: muted),
+        ),
+      if (l.accounts.any((a) => a.admin && picked.contains(a.sid)))
+        SettingsGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.lockAdminTitle, style: text.titleMedium),
+                  const SizedBox(height: 6),
+                  Text(l10n.lockAdminBody, style: muted),
+                  const SizedBox(height: 12),
+                  Text(l10n.lockAdminSteps, style: text.bodyMedium),
+                ],
+              ),
+            ),
+          ],
+        ),
       if (mine)
         OutlinedButton(
           onPressed: _busy

@@ -1,3 +1,4 @@
+You can lock your own account too. The lock starts when you tap Hand over and ends when you take the computer back.
 You can lock the remote control settings on a computer you hand over. Approve once on the computer, and after that only the parent password opens the settings.
 Choose the keys on your phone's home page. Tap Edit to show 2, 4 or 6 keys and change their order.
 Large photos show a small version first, then switch to the original when it's downloaded. Update both devices.

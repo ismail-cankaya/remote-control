@@ -1,6 +1,7 @@
 // Package devicelock, bu bilgisayarın ayar kilididir (ADR-0105). Kilidi eşleşmiş bir kumanda ister,
 // bilgisayarda ebeveyn parolasıyla bir kez onaylanır. Kilitli hesap ekrandayken Yönetici Modu'nu
-// yalnız ebeveyn parolası açar; bunu authz uygular.
+// yalnız ebeveyn parolası açar; bunu authz uygular. "Birine ver" ile verilen hesapta kilit yalnız
+// hesap başkasındayken geçerlidir (ADR-0106).
 package devicelock
 
 import (
@@ -32,6 +33,8 @@ type Lock struct {
 	Manager  string // kumandanın kimliği; eşleşmesi kaldırıldıysa boş
 	Name     string
 	Accounts []string // kilitli hesapların SID'leri
+	// Own: yalnız başkasına verilince kilitlenenler; Accounts'un alt kümesi. Ask doldurur.
+	Own []string
 }
 
 // Options bağımlılıklardır.
@@ -40,6 +43,8 @@ type Options struct {
 	Accounts func() ([]parent.Account, error)
 	// Console ekrandaki hesabın SID'idir; kimse yoksa ya da bulunamazsa hata döner.
 	Console func() (string, error)
+	// Handed: hesap "Birine ver" ile verilebiliyor ve şu an başkasında; nil → hiçbiri.
+	Handed func(sid string) (own, given bool)
 	// Changed durum değişince kilit dışında çağrılır.
 	Changed func()
 	TTL     time.Duration // 0 → RequestTTL
@@ -53,37 +58,42 @@ type Service struct {
 	req   *Lock
 	until time.Time
 	timer *time.Timer
+	was   bool // son bildirilen Effective
 }
 
-const schema = `CREATE TABLE device_lock (
+var schema = []string{`CREATE TABLE device_lock (
 	id INTEGER PRIMARY KEY CHECK (id = 1),
 	manager TEXT NOT NULL,
 	name TEXT NOT NULL,
 	accounts TEXT NOT NULL
-)`
+)`, `ALTER TABLE device_lock ADD COLUMN own TEXT NOT NULL DEFAULT '[]'`}
 
 // Open kilidi okur.
 func Open(o Options) (*Service, error) {
 	if o.TTL == 0 {
 		o.TTL = RequestTTL
 	}
-	if err := o.DB.Migrate("devicelock", schema); err != nil {
+	if err := o.DB.Migrate("devicelock", schema...); err != nil {
 		return nil, err
+	}
+	if o.Handed == nil {
+		o.Handed = func(string) (own, given bool) { return false, false }
 	}
 	s := &Service{o: o}
 	var l Lock
-	var accounts string
-	err := o.DB.QueryRow(`SELECT manager, name, accounts FROM device_lock WHERE id = 1`).Scan(&l.Manager, &l.Name, &accounts)
+	var accounts, own string
+	err := o.DB.QueryRow(`SELECT manager, name, accounts, own FROM device_lock WHERE id = 1`).Scan(&l.Manager, &l.Name, &accounts, &own)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		return s, nil
 	case err != nil:
 		return nil, err
 	}
-	if err := json.Unmarshal([]byte(accounts), &l.Accounts); err != nil {
+	if err := errors.Join(json.Unmarshal([]byte(accounts), &l.Accounts), json.Unmarshal([]byte(own), &l.Own)); err != nil {
 		return nil, err
 	}
 	s.lock = &l
+	s.was = s.Effective()
 	return s, nil
 }
 
@@ -92,7 +102,7 @@ func (l *Lock) clone() *Lock {
 		return nil
 	}
 	c := *l
-	c.Accounts = slices.Clone(l.Accounts)
+	c.Accounts, c.Own = slices.Clone(l.Accounts), slices.Clone(l.Own)
 	return &c
 }
 
@@ -110,13 +120,31 @@ func (s *Service) Request() (*Lock, time.Time) {
 	return s.req.clone(), s.until
 }
 
-// Lockable kilitlenebilen hesaplardır: yönetici olmayanlar.
+// Lockable kilitlenebilen hesaplardır: yönetici olmayanlar ve "Birine ver" ile verilenler.
 func (s *Service) Lockable() ([]parent.Account, error) {
 	list, err := s.o.Accounts()
 	if err != nil {
 		return nil, err
 	}
-	return slices.DeleteFunc(list, func(a parent.Account) bool { return a.Admin }), nil
+	return slices.DeleteFunc(list, func(a parent.Account) bool { return a.Admin && !s.Own(a.SID) }), nil
+}
+
+// Own: hesap verilebiliyor; kilidi yalnız başkasındayken geçerlidir.
+func (s *Service) Own(sid string) bool {
+	own, _ := s.o.Handed(sid)
+	return own
+}
+
+// Refresh ekrandaki hesap ya da onu kullanan değişmiş olabilir; kilit başladıysa ya da bittiyse Changed.
+func (s *Service) Refresh() {
+	now := s.Effective()
+	s.mu.Lock()
+	changed := s.was != now
+	s.was = now
+	s.mu.Unlock()
+	if changed {
+		s.changed()
+	}
 }
 
 // Effective: kilit var ve ekrandaki hesap için geçerli. Ekranda kimse yoksa ya da hesap
@@ -127,7 +155,14 @@ func (s *Service) Effective() bool {
 		return false
 	}
 	sid, err := s.o.Console()
-	return err != nil || slices.Contains(l.Accounts, sid)
+	if err != nil {
+		return true
+	}
+	if slices.Contains(l.Own, sid) {
+		_, given := s.o.Handed(sid)
+		return given
+	}
+	return slices.Contains(l.Accounts, sid)
 }
 
 // LockedBy, client (yerel kanalda boş) için kilit geçerliyse yöneticinin adını verir.
@@ -159,6 +194,12 @@ func (s *Service) check(accounts []string) error {
 func (s *Service) Ask(l Lock) (asked bool, err error) {
 	if err := s.check(l.Accounts); err != nil {
 		return false, err
+	}
+	l.Own = nil
+	for _, sid := range l.Accounts {
+		if s.Own(sid) {
+			l.Own = append(l.Own, sid)
+		}
 	}
 	s.mu.Lock()
 	switch {
@@ -267,9 +308,13 @@ func (s *Service) save(l *Lock) error {
 	if err != nil {
 		return err
 	}
-	if _, err := s.o.DB.Exec(`INSERT INTO device_lock (id, manager, name, accounts) VALUES (1, ?, ?, ?)
-		ON CONFLICT (id) DO UPDATE SET manager = excluded.manager, name = excluded.name, accounts = excluded.accounts`,
-		l.Manager, l.Name, string(accounts)); err != nil {
+	own, err := json.Marshal(append([]string{}, l.Own...))
+	if err != nil {
+		return err
+	}
+	if _, err := s.o.DB.Exec(`INSERT INTO device_lock (id, manager, name, accounts, own) VALUES (1, ?, ?, ?, ?)
+		ON CONFLICT (id) DO UPDATE SET manager = excluded.manager, name = excluded.name, accounts = excluded.accounts, own = excluded.own`,
+		l.Manager, l.Name, string(accounts), string(own)); err != nil {
 		return err
 	}
 	s.lock = l

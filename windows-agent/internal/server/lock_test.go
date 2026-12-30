@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"net/http/httptest"
 	"path/filepath"
@@ -24,22 +25,29 @@ type lockRig struct {
 	set     *fakeSettings
 }
 
-func lockEnv(t *testing.T) *lockRig {
+func lockEnv(t *testing.T) *lockRig { t.Helper(); return lockEnvAt(t, "") }
+
+// lockEnvAt: addr verilirse gerçek Dijital denge motoruyla.
+func lockEnvAt(t *testing.T, addr string) *lockRig {
 	t.Helper()
 	r := &lockRig{}
 	kid := kidSID
 	r.console.Store(&kid)
 	var az *authz.Manager
+	var control atomic.Pointer[ControlServer]
 	var b *digitalbalance.Bridge
 	r.parent = testParent(t, func(key string, f func() error) error { return az.Try(key, f) }, &b)
-	b = newTestBridge(t, "", func() *parent.Service { return r.parent }, func(digitalbalance.Event) {}, func() {})
+	b = newTestBridge(t, addr, func() *parent.Service { return r.parent }, func(digitalbalance.Event) {}, func() {
+		if c := control.Load(); c != nil {
+			c.BalanceChanged()
+		}
+	})
 	d, err := db.Open(filepath.Join(t.TempDir(), "lock.db"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { d.Close() })
-	var control atomic.Pointer[ControlServer]
-	l, err := devicelock.Open(devicelock.Options{DB: d, Changed: func() { control.Load().LockChanged() },
+	l, err := devicelock.Open(devicelock.Options{DB: d, Changed: func() { control.Load().LockChanged() }, Handed: b.Handed,
 		Console: func() (string, error) {
 			if s := *r.console.Load(); s != "" {
 				return s, nil
@@ -61,6 +69,13 @@ func lockEnv(t *testing.T) *lockRig {
 		d.Authz = az
 	})
 	control.Store(e.control)
+	if addr != "" {
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() { defer close(done); b.Run(ctx) }()
+		t.Cleanup(func() { cancel(); <-done })
+		waitFor(t, func() bool { return b.Info().State == digitalbalance.StateReady })
+	}
 	srv := httptest.NewServer(a.Handler())
 	t.Cleanup(srv.Close)
 	r.adminEnv = &adminEnv{env: e, admin: a, aurl: "ws" + strings.TrimPrefix(srv.URL, "http") + "/admin"}
@@ -207,4 +222,53 @@ func TestLockUnsupported(t *testing.T) {
 	if got := reasonOf(t, c.call("lock.get", map[string]any{})); got != "unsupported" {
 		t.Errorf("%q", got)
 	}
+}
+
+// Kendi hesabında kilit "Birine ver" ile başlar, geri alınca biter; hesap yönetici olsa da Windows
+// parolası açmaz (ADR-0106).
+func TestLockHandedAccount(t *testing.T) {
+	r := lockEnvAt(t, balanceEngine(t))
+	phone, other := r.pairedClient("telefon"), r.pairedClient("tablet")
+	r.onScreen(parentSID)
+	phone.elevate()
+	none, sid := map[string]any{}, map[string]any{"sid": parentSID}
+	resultOf(t, phone.call("balance.share", map[string]any{"sid": parentSID, "shared": true, "account": "yonetici", "password": authz.FakePassword}))
+	account := func() map[string]any {
+		for _, a := range resultOf(t, phone.call("lock.get", none))["accounts"].([]any) {
+			if a := a.(map[string]any); a["name"] == "yonetici" {
+				return a
+			}
+		}
+		return nil
+	}
+	if a := account(); a != nil {
+		t.Fatalf("verilemeyen yönetici hesabı seçilebiliyor: %v", a)
+	}
+	resultOf(t, phone.call("balance.childOnly", map[string]any{"sid": parentSID, "on": true}))
+	waitFor(t, func() bool { return account() != nil })
+	if a := account(); a["own"] != true || a["admin"] != true {
+		t.Fatalf("hesap %v", a)
+	}
+	pw := parentPassword
+	if _, err := r.parent.SetParent("t", parent.Change{New: &pw, Account: "yonetici", Password: authz.FakePassword}); err != nil {
+		t.Fatal(err)
+	}
+	resultOf(t, phone.call("lock.set", map[string]any{"accounts": []string{parentSID}}))
+	pc, err := r.dialAdmin(adminToken)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resultOf(t, pc.call("lock.answer", map[string]any{"approve": true, "password": parentPassword}))
+	effective := func() bool { return resultOf(t, other.call("lock.get", none))["effective"].(bool) }
+	if effective() {
+		t.Fatal("verilmeden kilitlendi")
+	}
+	resultOf(t, other.call("balance.childOn", sid))
+	waitFor(t, effective)
+	if got := reasonOf(t, other.call("elevation.begin", map[string]any{"account": "yonetici", "password": authz.FakePassword})); got != "locked" {
+		t.Fatalf("Windows parolası: %q", got)
+	}
+	resultOf(t, other.call("elevation.begin", map[string]any{"password": parentPassword}))
+	resultOf(t, other.call("balance.childOff", sid))
+	waitFor(t, func() bool { return !effective() })
 }

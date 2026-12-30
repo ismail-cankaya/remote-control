@@ -224,3 +224,4 @@
 | 2026-12-30 | 7.2.0 | `StreamFile`: inerken okunan dosya, yalnız 127.0.0.1'i dinleyen adres. `TransferClient.range` |
 | 2026-12-31 | 7.2.1 | `TransferClient.preview` |
 | 2026-12-31 | 7.4.0 | `LockClient`, `DeviceLock`, `ElevationStatus.lockedBy` |
+| 2026-12-31 | 7.4.1 | `LockAccount.own`, `admin` |

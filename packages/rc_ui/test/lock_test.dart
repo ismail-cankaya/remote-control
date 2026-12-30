@@ -87,6 +87,29 @@ void main() {
       expect(find.text('Onay iste'), findsOneWidget);
     });
 
+    testWidgets('verilen yönetici hesabı seçilince uyarır', (t) async {
+      final l = await open(t);
+      expect(find.textContaining('Kendi hesabınız,'), findsOneWidget);
+      l.push(
+        const DeviceLock(
+          accounts: [
+            LockAccount(sid: 's1', name: 'cocuk'),
+            LockAccount(sid: 's3', name: 'anne', own: true, admin: true),
+          ],
+        ),
+      );
+      await settle(t);
+      expect(find.textContaining('Kendi hesabınız,'), findsNothing);
+      expect(find.textContaining('Birine verdiğinizde'), findsOneWidget);
+      expect(find.text('Bu hesap yönetici'), findsNothing); // seçili değil
+      await t.tap(find.text('anne'));
+      await settle(t);
+      expect(find.text('Bu hesap yönetici'), findsOneWidget);
+      await t.tap(find.text('Onay iste'));
+      await settle(t);
+      expect(l.calls, ['set:s1,s3']);
+    });
+
     testWidgets('başka cihaz yönetiyorsa yalnız adı yazar', (t) async {
       final l = await open(t);
       l.push(l.on(LockPhase.on, mine: false, manager: 'Tablet'));

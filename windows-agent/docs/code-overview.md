@@ -439,3 +439,4 @@
 | 2026-12-30 | 6.6.2 | `agent/balance.go` `noticeOf` ve `authz.Notice`: `elevation.status` yönetici hesabı isterken kimin sınırı olduğunu ve onaylayabilecek yöneticilerin adlarını döner |
 | 2026-12-31 | 7.2.1 | `GET /files/preview` (`transfer/preview.go`) |
 | 2026-12-31 | 7.4.0 | `internal/devicelock`: kilit ve onay isteği. `authz` `LockedBy`: kilitliyken Yönetici Modu'nu yalnız ebeveyn parolası açar. `lock.*`, `lock.settings` yeteneği |
+| 2026-12-31 | 7.4.1 | `devicelock` `Own`: verilen hesap yalnız başkasındayken kilitli. `digitalbalance.Bridge.Handed`: hesabı kimin kullandığı |

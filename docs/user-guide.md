@@ -334,7 +334,7 @@ Kamerayı yalnız telefondan başlatabilirsiniz; bilgisayar kendi başına açam
 **Zoom, Teams ve tarayıcıda kullanmak için** (Windows 11) aynı sayfada **Bütün uygulamalarda kullan**'ı açın, görüşme uygulamasında **Remote Control Kamera**'yı seçin. Kamera, telefonun görüntüsü açık olduğu sürece listede kalır. Windows 10'da görüntü yalnız Remote Control'ün içinde açılır.
 
 ### Ayar kilidi
-Verdiğiniz bilgisayarda uzaktan kontrol kapatılmasın, ayarlar ve eşleşmeler değişmesin diye (7.4.0). Standart Windows hesapları kilitlenir.
+Verdiğiniz bilgisayarda uzaktan kontrol kapatılmasın, ayarlar ve eşleşmeler değişmesin diye (7.4.0). Standart Windows hesapları hep, kendi hesabınız yalnız birine verdiğinizde kilitlenir (7.4.1).
 
 1. **Ayarlar → Cihazlar → bilgisayar → Ayar kilidi**'ni açın, hesapları seçip **Onay iste**'ye basın.
 2. Bilgisayarda Uzaktan Kontrol'ü açın ve gelen soruyu ebeveyn parolasıyla onaylayın. Ebeveyn parolası yoksa aynı pencerede bir Windows yöneticisiyle konur. İstek 10 dakika bekler.
@@ -343,7 +343,8 @@ Sonradan hesap ekleyip çıkarmak ve kilidi kaldırmak yeniden onay istemez. Bil
 
 - Kilitli hesap ekrandayken Windows parolası ayarları açmaz. Ebeveyn parolası Yönetici Modu süresi kadar açar. Kilitli olmayan bir hesaba geçince ayarlar eskisi gibi çalışır.
 - Kilidi kuran telefonun eşleşmesi kaldırılırsa kilit kalır. Başka bir telefondan yeniden onay isteyip üstlenebilirsiniz.
-- Yönetici hesapları kilitlenmez, çünkü yönetici programı bilgisayardan kaldırabilir.
+- **Kendi hesabınız** listede, Dijital denge'de ilk kez **Birine ver**'e dokunduktan sonra görünür. Kilit **Birine ver** ile başlar, **Geri al** ile biter.
+- Verdiğiniz hesap yöneticiyse o kişi programı kaldırabilir. Sayfa bunu yazar ve standart hesap açmanın adımlarını gösterir. Verilemeyen yönetici hesapları listede yoktur.
 
 ### Yönetici Modu
 Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişim** ayarları, eşleşme ekleme ve kaldırma, otomasyonlar ve canlı ekranda yönetici pencereleri. Ses, dosya, uygulama ve güç işlemleri istemez.

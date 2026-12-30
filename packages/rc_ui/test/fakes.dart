@@ -872,6 +872,8 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
         LockAccount(
           sid: a.sid,
           name: a.name,
+          own: a.own,
+          admin: a.admin,
           locked: s != LockPhase.off && (sids ?? {'s1'}).contains(a.sid),
         ),
     ],

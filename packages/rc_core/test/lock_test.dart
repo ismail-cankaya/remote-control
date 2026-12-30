@@ -12,7 +12,7 @@ void main() {
       'managerGone': true,
       'accounts': [
         {'sid': 's1', 'name': 'cocuk', 'locked': true},
-        {'sid': 's2', 'name': 'misafir'},
+        {'sid': 's2', 'name': 'misafir', 'own': true, 'admin': true},
         {'sid': 3},
         'x',
       ],
@@ -22,6 +22,7 @@ void main() {
     expect(l.lockedSids, {'s1'});
     expect(l.lockedNames, 'cocuk');
     expect(l.accounts, hasLength(2));
+    expect(l.accounts.map((a) => a.own && a.admin), [false, true]);
     expect(l.mine, isFalse);
     expect(l.managerGone, isTrue);
     expect(DeviceLock.fromJson({'state': 'başka'}).state, LockPhase.off);

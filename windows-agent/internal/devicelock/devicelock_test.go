@@ -137,3 +137,51 @@ func TestRequestExpires(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Verilen hesap yalnız başkasındayken kilitlidir; yönetici hesabı da böyle seçilebilir (ADR-0106).
+func TestOwnAccount(t *testing.T) {
+	r := newRig(t, 0)
+	own, given := true, false
+	handed := func(sid string) (bool, bool) { return own && sid == adult, given && sid == adult }
+	r.o.Handed = handed
+	if list, err := r.Lockable(); err != nil || len(list) != 3 {
+		t.Fatal(list, err)
+	}
+	if _, err := r.Ask(Lock{Manager: "a", Accounts: []string{adult, kid}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Approve("a"); err != nil {
+		t.Fatal(err)
+	}
+	r.open(t, 0) // hizmet yeniden başladı
+	r.o.Handed = handed
+	r.console = adult
+	check := func(want bool) {
+		t.Helper()
+		if _, locked := r.LockedBy(""); locked != want {
+			t.Fatalf("kilitli = %v", locked)
+		}
+	}
+	r.Refresh()
+	for len(r.changes) > 0 {
+		<-r.changes
+	}
+	check(false)
+	given = true
+	r.Refresh()
+	r.Refresh()
+	check(true)
+	if len(r.changes) != 1 {
+		t.Fatalf("%d haber", len(r.changes))
+	}
+	r.console = kid
+	check(true)
+	r.console = adult
+	given = false
+	check(false)
+	own = false // artık verilemiyor: kendi hesabı kilitli kalmasın
+	check(false)
+	if _, err := r.Ask(Lock{Manager: "a", Accounts: []string{adult}}); !errors.Is(err, ErrAccounts) {
+		t.Fatal(err)
+	}
+}

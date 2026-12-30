@@ -178,8 +178,11 @@ func (s *ControlServer) lockView(client string) map[string]any {
 		s.d.Log.Warn("hesaplar okunamadı", "err", err)
 	}
 	for _, a := range list {
-		accounts = append(accounts, map[string]any{"sid": a.SID, "name": shortName(a.Name),
-			"locked": show != nil && slices.Contains(show.Accounts, a.SID)})
+		x := map[string]any{"sid": a.SID, "name": shortName(a.Name), "locked": show != nil && slices.Contains(show.Accounts, a.SID)}
+		if l.Own(a.SID) {
+			x["own"], x["admin"] = true, a.Admin
+		}
+		accounts = append(accounts, x)
 	}
 	out["accounts"] = accounts
 	return out

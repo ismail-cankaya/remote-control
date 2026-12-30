@@ -522,10 +522,28 @@
   },
   "lockNoAccount": "No account to lock",
   "@lockNoAccount": {},
-  "lockNoAccountBody": "Only standard Windows accounts can be locked. Every account on this computer is an administrator.",
+  "lockNoAccountBody": "Every account on this computer is an administrator. Create a standard account, or hand over your own account from Digital Balance.",
   "@lockNoAccountBody": {},
   "lockUnavailable": "Can't reach the computer",
   "@lockUnavailable": {},
+  "lockOwnHint": "Locks when you hand it over, unlocks when you take it back",
+  "@lockOwnHint": {},
+  "lockOwnSetup": "Your own account appears here after you tap Hand over in Digital Balance for the first time.",
+  "@lockOwnSetup": {},
+  "lockAdminTitle": "This account is an administrator",
+  "@lockAdminTitle": {},
+  "lockAdminBody": "The person you hand the computer to can uninstall remote control from this account. For a lock that holds, create a standard account for them.",
+  "@lockAdminBody": {},
+  "lockAdminSteps": "1. Open Windows Settings → Accounts → Other users → Add account.\n2. Leave the account type as Standard User.\n3. Switch to that account when you hand over the computer.\n4. Select that account on this page.",
+  "@lockAdminSteps": {},
+  "lockAskOwn": "{account} locks only while it is handed to someone.",
+  "@lockAskOwn": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "lockRemove": "Remove lock",
   "@lockRemove": {},
   "lockRemoveAsk": "Remove the settings lock?",
