@@ -84,7 +84,7 @@ class _PairingOfferCardState extends State<PairingOfferCard> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text(l10n.timeLeft(_clock(_remaining()))),
+                  Text(l10n.pairingCodeValid(_clock(_remaining()))),
                   const SizedBox(height: 16),
                   if (widget.offer.guest case final guest?) ...[
                     Text(

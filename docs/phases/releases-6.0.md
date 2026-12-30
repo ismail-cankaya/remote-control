@@ -25,6 +25,7 @@
 | 6.5.4 | Süre, saat ve tarih silindirle seçilir | `fix/6.5.4-wheel-time-picker` | 127 | — | 👀 |
 | 6.6.0 | Yeni alt menü: Cihazlar, Dosyalar, Menü, Denge, Ayarlar | `feature/6.6.0-bottom-navigation` | 128 | — | 👀 |
 | 6.6.1 | Menüde cihazlar en üstte, sade cihaz sayfası | `feature/6.6.1-device-menu` | 129 | — | 👀 |
+| 6.6.2 | Süre sınırı uyarısı kimin sınırı olduğunu söylüyor | `feature/6.6.2-limit-notice` | 130 | — | 👀 |
 
 ## Deneme sırası (5.7.6 – 6.4.0)
 
@@ -256,6 +257,13 @@ digital-balance 1.1.1 yayımlanmadı ve motoru değişmedi; uygulama yayımlanm�
 - [x] **2.** Cihaz sayfasında Ekran ve en sık dört işlev; "Bütün işlevler" menüyü açar. Sistem ve cihaz bilgisi kapalı durur, dokununca açılır. Cihazın üstündeki şeritten başka cihaza geçilir (yatay telefonda yer olmadığından yalnız menüde)
 - [x] **3.** Okunmamış mesaj sayısı orta tuşta
 - [ ] Gerçek cihazda: menüden cihaz değiştirme; telefon yönetirken dört kutu; yatay ekran
+
+## 6.6.2 — Anlaşılır süre sınırı uyarısı
+
+- [x] **1.** Onay penceresi kimin sınırı olduğunu yazar: "ismail hesabında sınır yok, ama kardes hesabında süre sınırı var". Başlıkta yapılacak iş yazar ("Yeni cihaz eklemek için onay gerekiyor")
+- [x] **2.** Onaylayabilecek yönetici hesabının adı dolu gelir; birden çoksa altında seçenek olarak durur. Parola her zaman sorulur, koruma değişmedi (protokol §5.18, [ADR-0074](../adr/0074-child-screen-and-transparency.md) kural 3)
+- [x] **3.** Eşleştirme kodunun süresi "Kod 4:59 geçerli" diye yazılır, süre sınırıyla karışmaz
+- [ ] Gerçek bilgisayarda: sınır kardeşin hesabındayken cihaz ekleme; önerilen adla ve parolayla onay; etki alanı ya da Microsoft hesabı
 
 ## Telefonda ikinci deneme (2026-12-25, Galaxy A34; bilgisayar telefonun erişim noktasında, bilgisayarda 6.4.0)
 

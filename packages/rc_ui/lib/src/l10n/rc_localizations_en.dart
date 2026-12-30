@@ -175,8 +175,8 @@ class RcLocalizationsEn extends RcLocalizations {
   String get pairingExpired => 'The code has expired';
 
   @override
-  String timeLeft(String time) {
-    return 'Time left: $time';
+  String pairingCodeValid(String time) {
+    return 'Code valid for $time';
   }
 
   @override
@@ -4326,8 +4326,37 @@ class RcLocalizationsEn extends RcLocalizations {
       'The camera couldn\'t be shared with other apps. Turn the switch off and on again.';
 
   @override
+  String get pairingNeedsApproval => 'Adding a new device needs approval';
+
+  @override
+  String get elevationNeeded => 'Administrator approval needed';
+
+  @override
+  String elevationLimitOther(String user, String names) {
+    return '$user has no limit, but $names has a time limit.';
+  }
+
+  @override
+  String elevationLimitOf(String names) {
+    return '$names has a time limit.';
+  }
+
+  @override
+  String elevationLimitSelf(String user) {
+    return '$user, the account in use on the computer, has a time limit.';
+  }
+
+  @override
+  String get elevationByAdmin =>
+      'So a Windows administrator account has to approve this. The password isn\'t stored.';
+
+  @override
+  String get elevationByParent =>
+      'So this is approved with the parent password. The password isn\'t stored.';
+
+  @override
   String get elevationAccountRequired =>
-      'This computer has a time limit. Admin Mode needs the name and password of a Windows administrator account.';
+      'One of the accounts has a time limit. Admin Mode needs the name and password of a Windows administrator account.';
 
   @override
   String get elevationNotAdmin =>
@@ -4335,7 +4364,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationAccountBody =>
-      'This computer has a time limit. Enter the name and password of a Windows administrator account on the computer. The password isn\'t stored.';
+      'One of the accounts on this computer has a time limit. Enter the name and password of a Windows administrator account on the computer. The password isn\'t stored.';
 
   @override
   String get elevationAccountLabel => 'Administrator account name';
@@ -4489,7 +4518,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get elevationParentBody =>
-      'This computer has a time limit. Enter the parent password. The password isn\'t stored.';
+      'One of the accounts on this computer has a time limit. Enter the parent password. The password isn\'t stored.';
 
   @override
   String get elevationParentLabel => 'Parent password';

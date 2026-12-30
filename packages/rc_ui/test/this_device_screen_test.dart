@@ -57,7 +57,7 @@ void main() {
     expect(find.text('042 684'), findsOneWidget);
     expect(find.byType(QrImageView), findsOneWidget);
     expect(
-      find.textContaining(RegExp(r'Kalan süre: 4:5\d|Kalan süre: 5:00')),
+      find.textContaining(RegExp(r'^Kod (4:5\d|5:00) geçerli$')),
       findsOneWidget,
     );
     await t.tap(find.text('Eşleştirmeyi durdur'));

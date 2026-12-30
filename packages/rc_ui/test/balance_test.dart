@@ -300,6 +300,60 @@ void main() {
     expect(find.textContaining('Günlük sınır:'), findsNothing);
   });
 
+  for (final (notice, text) in const [
+    (
+      LimitNotice(
+        user: 'ismail',
+        limited: ['kardes'],
+        admins: ['yonetici', 'baba'],
+      ),
+      'ismail hesabında sınır yok, ama kardes hesabında süre sınırı var.',
+    ),
+    (
+      LimitNotice(
+        user: 'kardes',
+        userLimited: true,
+        limited: ['kardes'],
+        admins: ['yonetici'],
+      ),
+      'Bilgisayarda açık olan kardes hesabında süre sınırı var.',
+    ),
+    (
+      LimitNotice(limited: ['kardes'], admins: ['yonetici']),
+      'kardes hesabında süre sınırı var.',
+    ),
+  ]) {
+    testWidgets('onay kimin sınırı olduğunu yazar, hesap dolu gelir: $text', (
+      t,
+    ) async {
+      final s = await open(t);
+      s.elevation
+        ..accountRequired = true
+        ..notice = notice;
+      s.balance.set('s-cocuk', rules: [rule()]);
+      await settle(t);
+      await go(t, 'cocuk', 'Süre ve saatler');
+      await t.tap(find.byType(Switch).last);
+      await settle(t);
+      expect(
+        find.text(
+          '$text Bu yüzden bu işi bir Windows yönetici hesabı onaylar. '
+          'Parola saklanmaz.',
+        ),
+        findsOneWidget,
+      );
+      if (notice.admins.length > 1) {
+        await t.tap(find.widgetWithText(ActionChip, 'baba'));
+        await t.tap(find.widgetWithText(ActionChip, 'yonetici'));
+        await t.pump();
+      }
+      await t.enterText(find.byKey(const Key('elevationPassword')), 'gizli');
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(s.elevation.calls.last, 'begin:yonetici:gizli');
+    });
+  }
+
   testWidgets('sınır varken hesap adı sorulur', (t) async {
     final s = await open(t);
     s.elevation

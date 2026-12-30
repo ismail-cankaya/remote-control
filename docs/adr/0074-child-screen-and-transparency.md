@@ -10,7 +10,7 @@ Kalan süre yalnız tepside tek satırdı; kuralların tamamı ayarların içind
 ## Karar
 1. **Sürem ve kurallarım** sayfası: kalan süre, kurallar, ekranın neden karardığı, bugün kullanılanlar ve ek süre isteme. Tepsi menüsündeki kalan süre satırından ve Dijital denge sayfasından açılır; Yönetici Modu istemez, kural değiştirmez.
 2. **Ne görülüyor?** aynı sayfadadır ve yalnız doğrulanmış bilgiyi yazar: uygulama adı ve süresi (90 gün), günlük (180 gün), eşleşmiş telefonun yapabildikleri; kaydedilmeyenler: mesajlar, yazılanlar, pencere başlıkları, sayfalar. Ürün aynı zamanda uzaktan kontrol olduğu için telefonun ekranı ve pencereleri açabildiği de açıkça yazılır.
-3. **Herkes yalnız kendi kullanımını görür:** yerel kanalda Yönetici Modu kapalıyken `balance.get` ve öteki yanıtlar, ekrandaki kişinin hesabı (ya da çocuk profili) dışındakileri `private` olarak döner: ad, tür ve sınırı olup olmadığı. Süzme serviste yapılır; arayüzde gizlemek yetmezdi.
+3. **Herkes yalnız kendi kullanımını görür:** yerel kanalda Yönetici Modu kapalıyken `balance.get` ve öteki yanıtlar, ekrandaki kişinin hesabı (ya da çocuk profili) dışındakileri `private` olarak döner: ad, tür ve sınırı olup olmadığı. Süzme serviste yapılır; arayüzde gizlemek yetmezdi. Yönetici Modu penceresi de bu kadarını yazar (6.6.2): sınırı olan hesapların ve onaylayabilecek yöneticilerin adları; süre ve kullanım yazılmaz.
 4. Eşleşmiş telefon ebeveynindir ve hepsini görür. Çocuğun telefonunu eşleştirmek ona da bunu verir; koruma rehberi (ADR-0075) bunu söyler.
 
 ## Değerlendirilen Alternatifler

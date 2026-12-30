@@ -10,7 +10,12 @@ import '../state/elevation.dart';
 import 'settings_group.dart';
 
 /// Yönetici Modu kapalıysa onay penceresini açar. Açıksa ya da onaylanırsa true.
-Future<bool> openElevation(BuildContext context, ElevationApi api) async {
+/// [title]: onaylanacak iş; yoksa genel başlık.
+Future<bool> openElevation(
+  BuildContext context,
+  ElevationApi api, {
+  String? title,
+}) async {
   final l10n = RcLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
   String? error;
@@ -23,6 +28,8 @@ Future<bool> openElevation(BuildContext context, ElevationApi api) async {
       method: st.method,
       accountRequired: st.accountRequired,
       parentPassword: st.parentPassword,
+      notice: st.notice,
+      title: title,
       elevate: (pw, account) => api.begin(password: pw, account: account),
     );
     if (ok) return true;
@@ -44,8 +51,9 @@ Future<bool> openElevation(BuildContext context, ElevationApi api) async {
 Future<T> withElevation<T>(
   BuildContext context,
   ElevationApi? Function() api,
-  Future<T> Function() op,
-) async {
+  Future<T> Function() op, {
+  String? title,
+}) async {
   // İşlem sürerken sayfa değişebilir; pencere kök gezginde açılır.
   final nav = Navigator.of(context, rootNavigator: true);
   try {
@@ -53,7 +61,7 @@ Future<T> withElevation<T>(
   } on RcRemoteException catch (e) {
     final a = api();
     if (e.reason != 'admin_required' || a == null || !nav.mounted) rethrow;
-    if (!await openElevation(nav.context, a)) rethrow;
+    if (!await openElevation(nav.context, a, title: title)) rethrow;
   }
   return op();
 }
@@ -73,17 +81,19 @@ ElevationApi? _apiOf(ProviderContainer c, String? deviceId) {
 /// [withElevation], bu bilgisayarın servisi için.
 Future<T> withLocalElevation<T>(
   BuildContext context,
-  Future<T> Function() op,
-) => withAdminMode(context, null, op);
+  Future<T> Function() op, {
+  String? title,
+}) => withAdminMode(context, null, op, title: title);
 
 /// [withElevation], [deviceId]'deki bilgisayar için; null: bu bilgisayar.
 Future<T> withAdminMode<T>(
   BuildContext context,
   String? deviceId,
-  Future<T> Function() op,
-) {
+  Future<T> Function() op, {
+  String? title,
+}) {
   final c = ProviderScope.containerOf(context, listen: false);
-  return withElevation(context, () => _apiOf(c, deviceId), op);
+  return withElevation(context, () => _apiOf(c, deviceId), op, title: title);
 }
 
 String adminModeLeft(RcLocalizations l10n, Duration d) => d.inSeconds < 60

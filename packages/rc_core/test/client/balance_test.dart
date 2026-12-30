@@ -30,12 +30,26 @@ void main() {
         'method': 'prompt',
         'accountRequired': true,
         'parentPassword': true,
+        'user': 'ismail',
+        'userLimited': false,
+        'limitedAccounts': ['kardes', 3],
+        'adminAccounts': ['yonetici'],
       };
     }, const Stream<RcEvent>.empty());
     final st = await e.status();
     expect(st.accountRequired, isTrue);
     expect(st.withRemaining(Duration.zero).accountRequired, isTrue);
     expect(st.withRemaining(Duration.zero).parentPassword, isTrue);
+    final n = st.withRemaining(Duration.zero).notice!;
+    expect((n.user, n.userLimited), ('ismail', false));
+    expect(
+      [n.limited, n.admins],
+      [
+        ['kardes'],
+        ['yonetici'],
+      ],
+    );
+    expect(ElevationStatus.fromJson(const {'active': false}).notice, isNull);
     await e.begin(password: 'p', account: 'yonetici');
     await e.begin();
     expect(sent.skip(1), [

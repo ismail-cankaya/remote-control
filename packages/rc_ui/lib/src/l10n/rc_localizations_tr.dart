@@ -175,8 +175,8 @@ class RcLocalizationsTr extends RcLocalizations {
   String get pairingExpired => 'Kodun süresi doldu';
 
   @override
-  String timeLeft(String time) {
-    return 'Kalan süre: $time';
+  String pairingCodeValid(String time) {
+    return 'Kod $time geçerli';
   }
 
   @override
@@ -4263,8 +4263,37 @@ class RcLocalizationsTr extends RcLocalizations {
       'Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.';
 
   @override
+  String get pairingNeedsApproval => 'Yeni cihaz eklemek için onay gerekiyor';
+
+  @override
+  String get elevationNeeded => 'Yönetici onayı gerekiyor';
+
+  @override
+  String elevationLimitOther(String user, String names) {
+    return '$user hesabında sınır yok, ama $names hesabında süre sınırı var.';
+  }
+
+  @override
+  String elevationLimitOf(String names) {
+    return '$names hesabında süre sınırı var.';
+  }
+
+  @override
+  String elevationLimitSelf(String user) {
+    return 'Bilgisayarda açık olan $user hesabında süre sınırı var.';
+  }
+
+  @override
+  String get elevationByAdmin =>
+      'Bu yüzden bu işi bir Windows yönetici hesabı onaylar. Parola saklanmaz.';
+
+  @override
+  String get elevationByParent =>
+      'Bu yüzden bu iş ebeveyn parolasıyla onaylanır. Parola saklanmaz.';
+
+  @override
   String get elevationAccountRequired =>
-      'Bu bilgisayarda süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.';
+      'Bir hesapta süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.';
 
   @override
   String get elevationNotAdmin =>
@@ -4272,7 +4301,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationAccountBody =>
-      'Bu bilgisayarda süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.';
+      'Bu bilgisayardaki bir hesapta süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.';
 
   @override
   String get elevationAccountLabel => 'Yönetici hesabının adı';
@@ -4425,7 +4454,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get elevationParentBody =>
-      'Bu bilgisayarda süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.';
+      'Bu bilgisayardaki bir hesapta süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.';
 
   @override
   String get elevationParentLabel => 'Ebeveyn parolası';

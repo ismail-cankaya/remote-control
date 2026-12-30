@@ -127,7 +127,11 @@ Future<void> startPairing(
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     final offers = ref.read(pairingOfferProvider.notifier);
-    await withLocalElevation(context, () => offers.start(guest: guest));
+    await withLocalElevation(
+      context,
+      () => offers.start(guest: guest),
+      title: l10n.pairingNeedsApproval,
+    );
   } catch (e) {
     messenger?.showSnackBar(
       SnackBar(content: Text(describeActionError(l10n, e))),

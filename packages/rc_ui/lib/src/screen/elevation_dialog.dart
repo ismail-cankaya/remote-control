@@ -27,13 +27,16 @@ String describeElevationError(RcLocalizations l10n, Object e) => switch (e) {
 typedef ElevateFn = Future<void> Function(String? password, String? account);
 
 /// Yönetici onayı penceresi. [accountRequired]: süre sınırı olan bilgisayar; hesap adı da
-/// sorulur. [parentPassword]: hesap yerine ebeveyn parolası da geçer. Onaylanırsa true; vazgeçilir ya da reddedilirse false
+/// sorulur. [parentPassword]: hesap yerine ebeveyn parolası da geçer. [notice]
+/// kimin sınırı olduğunu ve önerilen yönetici adını verir. [title]: onaylanacak iş. Onaylanırsa true; vazgeçilir ya da reddedilirse false
 /// (ikinci değer: son hata metni, bant için).
 Future<(bool, String?)> showElevationDialog(
   BuildContext context, {
   required ElevationMethod method,
   bool accountRequired = false,
   bool parentPassword = false,
+  LimitNotice? notice,
+  String? title,
   required ElevateFn elevate,
   void Function(ModalRoute<Object?> route)? onRoute,
 }) async {
@@ -43,11 +46,13 @@ Future<(bool, String?)> showElevationDialog(
     builder: (c) {
       if (ModalRoute.of(c) case final r?) onRoute?.call(r);
       return method == ElevationMethod.prompt && !accountRequired
-          ? _PromptDialog(elevate: elevate)
+          ? _PromptDialog(elevate: elevate, title: title)
           : _PasswordDialog(
               elevate: elevate,
               account: accountRequired,
               parent: accountRequired && parentPassword,
+              notice: accountRequired ? notice : null,
+              title: title,
             );
     },
   );
@@ -59,12 +64,16 @@ class _PasswordDialog extends StatefulWidget {
     required this.elevate,
     required this.account,
     required this.parent,
+    this.notice,
+    this.title,
   });
   final ElevateFn elevate;
   final bool account;
 
   /// Hesap yerine ebeveyn parolası da geçer.
   final bool parent;
+  final LimitNotice? notice;
+  final String? title;
 
   @override
   State<_PasswordDialog> createState() => _PasswordDialogState();
@@ -72,7 +81,9 @@ class _PasswordDialog extends StatefulWidget {
 
 class _PasswordDialogState extends State<_PasswordDialog> {
   final _ctl = TextEditingController();
-  final _account = TextEditingController();
+  late final _account = TextEditingController(
+    text: widget.notice?.admins.firstOrNull,
+  );
   String? _error;
   bool _busy = false;
   late bool _parent = widget.parent;
@@ -107,29 +118,51 @@ class _PasswordDialogState extends State<_PasswordDialog> {
     }
   }
 
+  /// Kimin sınırı olduğu ve kimin onaylayacağı.
+  Widget _why(RcLocalizations l10n, LimitNotice n) {
+    final names = n.limited.join(', ');
+    final how = _parent ? l10n.elevationByParent : l10n.elevationByAdmin;
+    return Text(
+      n.limited.isEmpty
+          ? how
+          : n.userLimited
+          ? '${l10n.elevationLimitSelf(n.user)} $how'
+          : n.user.isEmpty
+          ? '${l10n.elevationLimitOf(names)} $how'
+          : '${l10n.elevationLimitOther(n.user, names)} $how',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
+    final admins = widget.notice?.admins ?? const <String>[];
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.elevationTitle),
+      title: Text(
+        widget.title ??
+            (widget.account ? l10n.elevationNeeded : l10n.elevationTitle),
+      ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            _parent
-                ? l10n.elevationParentBody
-                : widget.account
-                ? l10n.elevationAccountBody
-                : l10n.elevationPasswordBody,
-          ),
+          if (widget.notice case final n?)
+            _why(l10n, n)
+          else
+            Text(
+              _parent
+                  ? l10n.elevationParentBody
+                  : widget.account
+                  ? l10n.elevationAccountBody
+                  : l10n.elevationPasswordBody,
+            ),
           const SizedBox(height: 12),
           if (_byAccount) ...[
             TextField(
               key: const Key('elevationAccount'),
               controller: _account,
-              autofocus: true,
+              autofocus: admins.isEmpty,
               enableSuggestions: false,
               autocorrect: false,
               textInputAction: TextInputAction.next,
@@ -137,13 +170,28 @@ class _PasswordDialogState extends State<_PasswordDialog> {
                 labelText: l10n.elevationAccountLabel,
               ),
             ),
+            // Birden çok yönetici varsa öbürleri tek dokunuşla yazılır.
+            if (admins.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final a in admins.take(4))
+                      ActionChip(
+                        label: Text(a),
+                        onPressed: _busy ? null : () => _account.text = a,
+                      ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 12),
           ],
           TextField(
             key: const Key('elevationPassword'),
             controller: _ctl,
             obscureText: true,
-            autofocus: !_byAccount,
+            autofocus: !_byAccount || admins.isNotEmpty,
             enableSuggestions: false,
             autocorrect: false,
             decoration: InputDecoration(
@@ -187,8 +235,9 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 }
 
 class _PromptDialog extends StatefulWidget {
-  const _PromptDialog({required this.elevate});
+  const _PromptDialog({required this.elevate, this.title});
   final ElevateFn elevate;
+  final String? title;
 
   @override
   State<_PromptDialog> createState() => _PromptDialogState();
@@ -230,7 +279,7 @@ class _PromptDialogState extends State<_PromptDialog> {
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.elevationTitle),
+      title: Text(widget.title ?? l10n.elevationTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

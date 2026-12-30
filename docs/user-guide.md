@@ -339,7 +339,7 @@ Bilgisayarın korunan işlemleri Yönetici Modu ister (3.0.0): **Bu PC'ye erişi
 - **Açma:** korunan bir işleme basınca parola penceresi kendiliğinden açılır. Önceden açmak için **Ayarlar → Cihazlar → bilgisayar → Yönetici Modu** (cihaz sayfasının sağ üstündeki ayar simgesi de oraya götürür), bilgisayarın kendi uygulamasında **Ayarlar → Bu PC'ye erişim → Yönetici Modu** (5.5.0).
 - **Açık olduğunu görme:** cihaz sayfasının üstünde yalnız açıkken bir kalkan simgesi görünür; dokununca kalan süreye ve kapatma anahtarına gider. Sıkı modda, kapalıyken aynı yerde parolayı açan kilit simgesi durur.
 - **Parola:** bilgisayarda oturumu açık kullanıcının Windows parolası. Saklanmaz. 5 yanlıştan sonra o cihaz 5 dakika kilitlenir.
-- **Süre sınırı varsa** bir Windows yönetici hesabının adı da sorulur ([Dijital denge](#dijital-denge)).
+- **Süre sınırı varsa** pencere kimin sınırı olduğunu yazar ve onaylayabilecek Windows yönetici hesabının adını dolu getirir (6.6.2); parolası sorulur ([Dijital denge](#dijital-denge)).
 - **Süre:** 10 dakika işlem yapmazsanız kapanır. **Yönetici Modu süresi** ile 5 – 60 dakika seçilir. Süre canlı ekranda dolarsa yayın sürer, yönetici pencereleri kapanır.
 - **PIN ya da parolasız hesap:** PIN parola yerine geçmez. Yönetici komut isteminde aşağıdakileri çalıştırın; onay bilgisayarın ekranında sorulur:
 

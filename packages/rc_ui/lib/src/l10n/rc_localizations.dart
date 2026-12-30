@@ -398,8 +398,8 @@ abstract class RcLocalizations {
   /// Eşleştirme kodunun kalan süresi (d:ss)
   ///
   /// In tr, this message translates to:
-  /// **'Kalan süre: {time}'**
-  String timeLeft(String time);
+  /// **'Kod {time} geçerli'**
+  String pairingCodeValid(String time);
 
   /// PC SAS onay açıklaması
   ///
@@ -7511,10 +7511,52 @@ abstract class RcLocalizations {
   /// **'Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.'**
   String get cameraEverywhereFailed;
 
+  /// Yönetici onayı penceresinin başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihaz eklemek için onay gerekiyor'**
+  String get pairingNeedsApproval;
+
+  /// Süre sınırı olan bilgisayarda onay penceresinin başlığı
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici onayı gerekiyor'**
+  String get elevationNeeded;
+
+  /// Onay neden isteniyor: sınır başka hesapta
+  ///
+  /// In tr, this message translates to:
+  /// **'{user} hesabında sınır yok, ama {names} hesabında süre sınırı var.'**
+  String elevationLimitOther(String user, String names);
+
+  /// Onay neden isteniyor; ekranda oturum yok
+  ///
+  /// In tr, this message translates to:
+  /// **'{names} hesabında süre sınırı var.'**
+  String elevationLimitOf(String names);
+
+  /// Onay neden isteniyor: sınır açık hesapta
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda açık olan {user} hesabında süre sınırı var.'**
+  String elevationLimitSelf(String user);
+
+  /// elevationLimit… cümlesinden sonra gelir
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yüzden bu işi bir Windows yönetici hesabı onaylar. Parola saklanmaz.'**
+  String get elevationByAdmin;
+
+  /// elevationLimit… cümlesinden sonra gelir
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yüzden bu iş ebeveyn parolasıyla onaylanır. Parola saklanmaz.'**
+  String get elevationByParent;
+
   /// Dijital denge (5.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayarda süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.'**
+  /// **'Bir hesapta süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.'**
   String get elevationAccountRequired;
 
   /// Dijital denge (5.0)
@@ -7526,7 +7568,7 @@ abstract class RcLocalizations {
   /// Dijital denge (5.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayarda süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.'**
+  /// **'Bu bilgisayardaki bir hesapta süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.'**
   String get elevationAccountBody;
 
   /// Dijital denge (5.0)
@@ -7802,7 +7844,7 @@ abstract class RcLocalizations {
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
   ///
   /// In tr, this message translates to:
-  /// **'Bu bilgisayarda süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.'**
+  /// **'Bu bilgisayardaki bir hesapta süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.'**
   String get elevationParentBody;
 
   /// Ortak hesap ve ebeveyn parolası (5.6.1)

@@ -518,11 +518,13 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     // Süre sınırı olan bilgisayarda yetki önce yönetici hesabıyla açılır, sonra yayına uygulanır.
     ElevationApi? api;
     var parent = false;
+    LimitNotice? notice;
     try {
       final a = ref.read(elevationProvider(widget.deviceId).notifier).api;
       if (await a?.status() case final st? when st.accountRequired) {
         api = a;
         parent = st.parentPassword;
+        notice = st.notice;
       }
     } catch (_) {} // aşağıdaki pencere yine çalışır
     if (!mounted) return;
@@ -531,6 +533,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       method: method,
       accountRequired: api != null,
       parentPassword: parent,
+      notice: notice,
       elevate: (pw, account) async {
         await api?.begin(password: pw, account: account);
         await _n.elevate(password: api == null ? pw : null);

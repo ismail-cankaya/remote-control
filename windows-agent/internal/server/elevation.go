@@ -112,6 +112,11 @@ func elevationStatus(m *authz.Manager, st authz.Status) map[string]any {
 		if m.ParentAccepted() {
 			res["parentPassword"] = true
 		}
+		if !st.Active {
+			n := m.Notice()
+			res["user"], res["userLimited"] = n.User, n.UserLimited
+			res["limitedAccounts"], res["adminAccounts"] = n.Limited, n.Admins
+		}
 	}
 	if st.Active {
 		res["idleSeconds"], res["remainingSeconds"] = seconds(st.Idle), seconds(st.Remaining)

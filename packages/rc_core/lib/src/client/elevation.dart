@@ -13,6 +13,7 @@ class ElevationStatus {
     this.strict = false,
     this.accountRequired = false,
     this.parentPassword = false,
+    this.notice,
   });
   final bool active;
   final ElevationMethod method;
@@ -34,6 +35,9 @@ class ElevationStatus {
   /// [accountRequired] iken hesap adı olmadan ebeveyn parolası da geçer (ADR-0070).
   final bool parentPassword;
 
+  /// [accountRequired] iken nedeni; 6.6.2 öncesi bilgisayarda ve açıkken null.
+  final LimitNotice? notice;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
@@ -43,6 +47,7 @@ class ElevationStatus {
     strict: strict,
     accountRequired: accountRequired,
     parentPassword: parentPassword,
+    notice: notice,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -55,12 +60,55 @@ class ElevationStatus {
       strict: m['strict'] == true,
       accountRequired: m['accountRequired'] == true,
       parentPassword: m['parentPassword'] == true,
+      notice: LimitNotice.fromJson(m),
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {
         final String r => r,
         _ => null,
       },
+    );
+  }
+}
+
+/// Yönetici hesabı neden isteniyor: kimin süre sınırı var, kim onaylayabilir.
+class LimitNotice {
+  const LimitNotice({
+    this.user = '',
+    this.userLimited = false,
+    this.limited = const [],
+    this.admins = const [],
+  });
+
+  /// Bilgisayarın ekranındaki hesap; kimse yoksa boş.
+  final String user;
+
+  /// Sınır [user] hesabında da var.
+  final bool userLimited;
+
+  /// Sınırı olan hesaplar.
+  final List<String> limited;
+
+  /// Onaylayabilecek Windows yöneticileri.
+  final List<String> admins;
+
+  static LimitNotice? fromJson(Map<String, Object?> m) {
+    List<String> names(Object? v) => [
+      if (v is List)
+        for (final x in v)
+          if (x is String && x.isNotEmpty) x,
+    ];
+    final limited = names(m['limitedAccounts']);
+    final admins = names(m['adminAccounts']);
+    if (limited.isEmpty && admins.isEmpty) return null;
+    return LimitNotice(
+      user: switch (m['user']) {
+        final String u => u,
+        _ => '',
+      },
+      userLimited: m['userLimited'] == true,
+      limited: limited,
+      admins: admins,
     );
   }
 }

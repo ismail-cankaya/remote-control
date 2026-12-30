@@ -20,7 +20,7 @@ import (
 func openAuthz(opt Options, settings *config.Settings, confirm func(context.Context, string) error, lim *limits, log *slog.Logger) (*authz.Manager, *db.DB, func()) {
 	o := authz.Options{
 		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
-		NeedAccount: lim.needAccount, Admins: authz.AdminLogon{Allowed: lim.allowed},
+		NeedAccount: lim.needAccount, Notice: lim.notice, Admins: authz.AdminLogon{Allowed: lim.allowed},
 		Parent: lim.checkParent, ParentSet: lim.parentSet,
 		Idle: func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
 		ConsoleUser: func() (string, error) {

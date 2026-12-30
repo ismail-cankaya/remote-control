@@ -464,6 +464,7 @@ class FakeElevation implements ElevationApi {
 
   /// Bilgisayarda süre sınırı var.
   bool accountRequired = false;
+  LimitNotice? notice;
 
   /// Konmuş ebeveyn parolası; hesap adı olmadan da açar.
   String? parentPassword;
@@ -478,6 +479,7 @@ class FakeElevation implements ElevationApi {
     strict: strict,
     accountRequired: accountRequired,
     parentPassword: accountRequired && parentPassword != null,
+    notice: accountRequired && !active ? notice : null,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );

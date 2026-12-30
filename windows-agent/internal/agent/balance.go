@@ -5,6 +5,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -19,8 +20,9 @@ import (
 // limits, Dijital dengenin sınırlarını ve ebeveyn parolasını yetki kapısına bağlar; ikisi açılmadan
 // önce ve veritabanı açılamazsa kural yoktur.
 type limits struct {
-	parent  *parent.Service
-	balance *digitalbalance.Bridge
+	parent   *parent.Service
+	balance  *digitalbalance.Bridge
+	accounts func() ([]parent.Account, error)
 }
 
 // balanceHooks motorun haberlerini sunucuya verir.
@@ -84,7 +86,7 @@ func (l *limits) open(opt Options, d *db.DB, az *authz.Manager, paired func() bo
 			return nd.DialContext(ctx, "tcp", opt.BalanceAddr)
 		}
 	}
-	l.parent, l.balance = p, digitalbalance.New(bo)
+	l.parent, l.balance, l.accounts = p, digitalbalance.New(bo), o.Accounts
 	return nil
 }
 
@@ -125,6 +127,51 @@ func (l *limits) needAccount(user string) bool {
 	}
 	sid, err := parent.SIDOf(user)
 	return err != nil || l.balance.Limited(sid) || !parent.IsAdmin(sid)
+}
+
+// notice: onay penceresinde kimin sınırı olduğu ve hangi yöneticilerin onaylayabileceği yazılır.
+func (l *limits) notice(user string) authz.Notice {
+	if l.balance == nil || l.accounts == nil {
+		return authz.Notice{}
+	}
+	sid := ""
+	if user != "" {
+		sid, _ = parent.SIDOf(user)
+	}
+	list, _ := l.accounts() // okunamazsa yönetici önerilmez
+	host, _ := os.Hostname()
+	return noticeOf(user, sid, host, l.balance.Accounts(), list, l.allowed)
+}
+
+func noticeOf(user, sid, host string, known []digitalbalance.Account, accounts []parent.Account, allowed func(sid string) bool) authz.Notice {
+	// Yalnız bu bilgisayarın adı atılır: etki alanı hesabı kısa adıyla açılmaz.
+	short := func(name string) string {
+		if d, n, ok := strings.Cut(name, `\`); ok && strings.EqualFold(d, host) {
+			return n
+		}
+		return name
+	}
+	n := authz.Notice{User: short(user), Limited: []string{}, Admins: []string{}}
+	var kids []string
+	for _, a := range known {
+		switch {
+		case !a.Limited:
+		case a.Kid:
+			kids = append(kids, a.Name)
+		default:
+			n.Limited = append(n.Limited, short(a.Name))
+			n.UserLimited = n.UserLimited || a.SID == sid
+		}
+	}
+	if len(n.Limited) == 0 { // sınır henüz bir hesaba bağlanmamış çocuk profilinde
+		n.Limited = append(n.Limited, kids...)
+	}
+	for _, a := range accounts {
+		if a.Admin && allowed(a.SID) {
+			n.Admins = append(n.Admins, short(a.Name))
+		}
+	}
+	return n
 }
 
 // allowed: hesap Yönetici Modu'nu Windows parolasıyla açabilir. Ortak hesabın parolası yetkilinindir;

@@ -205,8 +205,8 @@
   "@pairingExpired": {
     "description": "Eşleştirme oturumu süresi bitti"
   },
-  "timeLeft": "Kalan süre: {time}",
-  "@timeLeft": {
+  "pairingCodeValid": "Kod {time} geçerli",
+  "@pairingCodeValid": {
     "description": "Eşleştirme kodunun kalan süresi (d:ss)",
     "placeholders": {
       "time": {
@@ -3035,11 +3035,25 @@
   "@cameraEverywhereDenied": {"description": "Windows izin vermedi. Ayarlar > Gizlilik ve güvenlik > Kamera'da masaüstü uygulamalarına izin verip anahtarı yeniden açın."},
   "cameraEverywhereFailed": "Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın.",
   "@cameraEverywhereFailed": {"description": "Kamera öteki uygulamalara açılamadı. Anahtarı kapatıp yeniden açın."},
-  "elevationAccountRequired": "Bu bilgisayarda süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.",
+  "pairingNeedsApproval": "Yeni cihaz eklemek için onay gerekiyor",
+  "@pairingNeedsApproval": {"description": "Yönetici onayı penceresinin başlığı"},
+  "elevationNeeded": "Yönetici onayı gerekiyor",
+  "@elevationNeeded": {"description": "Süre sınırı olan bilgisayarda onay penceresinin başlığı"},
+  "elevationLimitOther": "{user} hesabında sınır yok, ama {names} hesabında süre sınırı var.",
+  "@elevationLimitOther": {"description": "Onay neden isteniyor: sınır başka hesapta", "placeholders": {"user": {"type": "String"}, "names": {"type": "String"}}},
+  "elevationLimitOf": "{names} hesabında süre sınırı var.",
+  "@elevationLimitOf": {"description": "Onay neden isteniyor; ekranda oturum yok", "placeholders": {"names": {"type": "String"}}},
+  "elevationLimitSelf": "Bilgisayarda açık olan {user} hesabında süre sınırı var.",
+  "@elevationLimitSelf": {"description": "Onay neden isteniyor: sınır açık hesapta", "placeholders": {"user": {"type": "String"}}},
+  "elevationByAdmin": "Bu yüzden bu işi bir Windows yönetici hesabı onaylar. Parola saklanmaz.",
+  "@elevationByAdmin": {"description": "elevationLimit… cümlesinden sonra gelir"},
+  "elevationByParent": "Bu yüzden bu iş ebeveyn parolasıyla onaylanır. Parola saklanmaz.",
+  "@elevationByParent": {"description": "elevationLimit… cümlesinden sonra gelir"},
+  "elevationAccountRequired": "Bir hesapta süre sınırı var. Yönetici Modu için bir Windows yönetici hesabının adı ve parolası gerekir.",
   "@elevationAccountRequired": {"description": "Dijital denge (5.0)"},
   "elevationNotAdmin": "Bu hesapla açılamaz. Süre sınırı olmayan bir Windows yönetici hesabı kullanın.",
   "@elevationNotAdmin": {"description": "Dijital denge (5.0)"},
-  "elevationAccountBody": "Bu bilgisayarda süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.",
+  "elevationAccountBody": "Bu bilgisayardaki bir hesapta süre sınırı var. Bilgisayardaki bir Windows yönetici hesabının adını ve parolasını girin. Parola saklanmaz.",
   "@elevationAccountBody": {"description": "Dijital denge (5.0)"},
   "elevationAccountLabel": "Yönetici hesabının adı",
   "@elevationAccountLabel": {"description": "Dijital denge (5.0)"},
@@ -3130,7 +3144,7 @@
   "@screenStartWithIndicator": {"description": "indicator_not_allowed sonrası normal yayın"},
   "adminModeIsOn": "Yönetici Modu açık",
   "@adminModeIsOn": {"description": "Cihaz sayfası: Yönetici Modu açıkken görünen simge"},
-  "elevationParentBody": "Bu bilgisayarda süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.",
+  "elevationParentBody": "Bu bilgisayardaki bir hesapta süre sınırı var. Ebeveyn parolasını girin. Parola saklanmaz.",
   "@elevationParentBody": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},
   "elevationParentLabel": "Ebeveyn parolası",
   "@elevationParentLabel": {"description": "Ortak hesap ve ebeveyn parolası (5.6.1)"},

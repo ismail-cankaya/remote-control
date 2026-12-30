@@ -103,6 +103,15 @@ type Status struct {
 	Remaining time.Duration
 }
 
+// Notice: yönetici hesabı neden isteniyor (6.6.2). Yalnız adlar vardır; süre ve kullanım yazılmaz
+// (ADR-0074 kural 3).
+type Notice struct {
+	User        string   // ekrandaki hesap; kimse yoksa boş
+	UserLimited bool     // sınır ekrandaki hesapta da var
+	Limited     []string // sınırı olan hesaplar
+	Admins      []string // onay verebilecek Windows yöneticileri
+}
+
 // Options, yöneticinin bağımlılıklarıdır.
 type Options struct {
 	DB    *db.DB // nil ya da şema hatası: Yönetici Modu açılamaz
@@ -117,6 +126,8 @@ type Options struct {
 	// yönetici hesabı istenir; nil → hiçbir zaman.
 	NeedAccount func(consoleUser string) bool
 	Admins      AdminVerifier
+	// Notice, NeedAccount istediğinde onay penceresinde yazılacaklardır; nil → yok.
+	Notice func(consoleUser string) Notice
 	// Parent ebeveyn parolasını doğrular; ParentSet konmuş mu. Yönetici hesabı istenirken onun
 	// yerine geçer (ADR-0070). nil → yok.
 	Parent      func(password string) error
@@ -234,6 +245,18 @@ func (m *Manager) AccountRequired() bool {
 		user = ""
 	}
 	return m.o.NeedAccount(user)
+}
+
+// Notice, AccountRequired iken onay penceresinde yazılacaklardır.
+func (m *Manager) Notice() Notice {
+	if m.o.Notice == nil {
+		return Notice{}
+	}
+	user, err := m.consoleUser()
+	if err != nil {
+		user = ""
+	}
+	return m.o.Notice(user)
 }
 
 // ParentAccepted: yönetici hesabı istenirken ebeveyn parolası da yeter.

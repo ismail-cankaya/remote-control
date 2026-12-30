@@ -1,3 +1,4 @@
+When a time limit asks for approval, it now says whose limit it is and fills in the administrator account name.
 Devices are at the top of the menu. The device page shows Screen and the four most used features; the rest is in the menu.
 New bottom bar: Devices, Files, Balance and Settings; the middle button opens the full menu. Transfers are now inside Files, This device is inside Settings.
 Pick durations, times and dates by scrolling, like in an alarm clock.

@@ -164,6 +164,9 @@ func balanceEnvAt(t *testing.T, addr string) (*env, *AdminServer, *digitalbalanc
 		d.Balance, d.Parent, d.ClockAlerts = b, p, al
 		az = testAuthz(t, func(o *authz.Options) {
 			o.NeedAccount = func(string) bool { return b.AnyLimits() }
+			o.Notice = func(u string) authz.Notice {
+				return authz.Notice{User: u, UserLimited: true, Limited: []string{"cocuk"}, Admins: []string{authz.FakeAdmin}}
+			}
 			o.Admins = authz.FakeVerifier{}
 			o.Parent, o.ParentSet = p.Check, p.Set
 		})

@@ -659,9 +659,10 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `elevation.touch` | `{}` | durum; süre baştan başlar |
 | `elevation.end` | `{}` | durum |
 
-- **Durum:** `{active, method: "password"|"prompt", strict, accountRequired?, parentPassword?, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
+- **Durum:** `{active, method: "password"|"prompt", strict, accountRequired?, parentPassword?, user?, userLimited?, limitedAccounts?, adminAccounts?, idleSeconds?, remainingSeconds?}`; son ikisi yalnız açıkken. `strict` (3.2.0): sıkı mod açık (§5.20).
 - `accountRequired` (5.0.0): bilgisayarda süre sınırı var ve oturumdaki kişi sınırsız bir Windows yöneticisi değil. `method` ne olursa olsun `account` (Windows yönetici hesabının adı) ve `password` gerekir (ADR-0068).
 - `parentPassword` (5.6.1): `accountRequired` iken ebeveyn parolası da geçer; `account` gönderilmezse `password` odur (ADR-0070). Hesabın parolası yoksa `permission_denied` (`blank_password`).
+- `user`, `userLimited`, `limitedAccounts`, `adminAccounts` (6.6.2): yalnız `accountRequired` iken ve Yönetici Modu kapalıyken; onay penceresinde yazılır. `user` ekrandaki hesap (yoksa boş), `userLimited` sınır onda da var, `limitedAccounts` sınırı olan hesapların adları, `adminAccounts` onaylayabilecek Windows yöneticilerinin adları. Süre ve kullanım gelmez (ADR-0074 kural 3). Kural değişmez: ad yazmak yetki vermez, parola yine istenir.
 - **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`, `limited` (süre sınırı kondu). Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
 - Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
