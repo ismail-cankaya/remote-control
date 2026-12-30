@@ -26,6 +26,16 @@ class LockAccount {
   final bool admin;
 }
 
+/// Kilidi yöneten ya da yönetebilecek eşleşmiş cihaz.
+class LockDevice {
+  const LockDevice({required this.id, required this.name, this.self = false});
+  final String id;
+  final String name;
+
+  /// Bu cihaz.
+  final bool self;
+}
+
 /// Bir bilgisayarın ayar kilidi (protokol §5.25, ADR-0105).
 class DeviceLock {
   const DeviceLock({
@@ -37,6 +47,11 @@ class DeviceLock {
     this.parentPassword = false,
     this.until,
     this.accounts = const [],
+    this.asking = false,
+    this.permit = Duration.zero,
+    this.recovery = false,
+    this.managers = const [],
+    this.devices = const [],
   });
   final LockPhase state;
 
@@ -59,6 +74,19 @@ class DeviceLock {
   final DateTime? until;
   final List<LockAccount> accounts;
 
+  /// Bilgisayarın başındaki izin istiyor (ADR-0107).
+  final bool asking;
+
+  /// Verilen iznin kalan süresi; yoksa sıfır.
+  final Duration permit;
+
+  /// Kurtarma kodu alınmış.
+  final bool recovery;
+
+  /// Yönetenler ve yedek yapılabilecekler; yalnız [mine] iken dolu.
+  final List<LockDevice> managers;
+  final List<LockDevice> devices;
+
   Set<String> get lockedSids => {
     for (final a in accounts)
       if (a.locked) a.sid,
@@ -71,6 +99,12 @@ class DeviceLock {
   factory DeviceLock.fromJson(Object? json) {
     final m = asObject(json, 'lock.get');
     String text(Object? v) => v is String ? v : '';
+    List<LockDevice> list(Object? v) => [
+      if (v is List<Object?>)
+        for (final x in v)
+          if (x case {'id': final String id, 'name': final String name})
+            LockDevice(id: id, name: name, self: x['self'] == true),
+    ];
     return DeviceLock(
       state: LockPhase.values.firstWhere(
         (s) => s.name == m['state'],
@@ -81,6 +115,16 @@ class DeviceLock {
       manager: text(m['manager']),
       managerGone: m['managerGone'] == true,
       parentPassword: m['parentPassword'] == true,
+      asking: m['asking'] == true,
+      permit: Duration(
+        seconds: switch (m['permitSeconds']) {
+          final int s when s > 0 => s,
+          _ => 0,
+        },
+      ),
+      recovery: m['recovery'] == true,
+      managers: list(m['managers']),
+      devices: list(m['devices']),
       until: DateTime.tryParse(text(m['until'])),
       accounts: [
         if (m['accounts'] case final List<Object?> l)
@@ -114,12 +158,27 @@ abstract interface class RemoteLockApi implements LockApi {
 
   /// Bekleyen isteği geri alır.
   Future<DeviceLock> cancel();
+
+  /// 10 dakikalık izin verir; false isteği reddeder ya da süren izni bitirir.
+  Future<DeviceLock> permit(bool allow);
+
+  /// Yeni kurtarma kodu; eskisi geçersiz olur. Kod yalnız bu yanıtta gelir.
+  Future<(DeviceLock, String)> code();
+
+  /// Yedek yönetici ekler ya da bir yöneticiyi çıkarır.
+  Future<DeviceLock> manager(String id, bool on);
 }
 
 /// Kilitlenen bilgisayarın kendisi.
 abstract interface class LocalLockApi implements LockApi {
   /// Onay ebeveyn parolası ister.
   Future<DeviceLock> answer(bool approve, {String? password});
+
+  /// Yöneten cihazdan 10 dakikalık izin ister.
+  Future<DeviceLock> ask();
+
+  /// Kurtarma koduyla kilidi kaldırır.
+  Future<DeviceLock> recover(String code);
 
   /// İlk ebeveyn parolasını bir Windows yöneticisiyle koyar.
   Future<void> setParentPassword(
@@ -148,6 +207,28 @@ class LockClient implements RemoteLockApi, LocalLockApi {
       _call('lock.set', {'accounts': sids.toList()});
   @override
   Future<DeviceLock> cancel() => _call('lock.cancel');
+  @override
+  Future<DeviceLock> permit(bool allow) =>
+      _call('lock.permit', {'allow': allow});
+  @override
+  Future<(DeviceLock, String)> code() async {
+    final json = asObject(
+      await _request('lock.code', const {}, _timeout),
+      'lock.code',
+    );
+    final code = json['code'];
+    if (code is! String) throw const FormatException('lock.code: kod yok');
+    return (DeviceLock.fromJson(json), code);
+  }
+
+  @override
+  Future<DeviceLock> manager(String id, bool on) =>
+      _call('lock.manager', {'id': id, 'on': on});
+  @override
+  Future<DeviceLock> ask() => _call('lock.ask');
+  @override
+  Future<DeviceLock> recover(String code) =>
+      _call('lock.recover', {'code': code});
   @override
   Future<DeviceLock> remove() => _call('lock.remove');
   @override

@@ -322,3 +322,4 @@
 | 2026-12-30 | 7.1.0 | `GiveActivity`: hızlı ayar düğmesinden kişi seçme. `QuickClient` önce `balance.get` sorar |
 | 2026-12-30 | 7.2.0 | `network_security_config`: şifresiz bağlantı yalnız 127.0.0.1'e açık |
 | 2026-12-31 | 7.2.1 | `GET /files/preview` (`PreviewMaker`, `PhotoPreviews`) |
+| 2026-12-31 | 7.4.2 | `PcAlertService`: ayar kilidi bildirimi, dokununca `LockPage` |

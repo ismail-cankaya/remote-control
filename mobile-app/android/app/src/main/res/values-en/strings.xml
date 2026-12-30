@@ -54,6 +54,8 @@
     <string name="alert_parent_reset">The parent password was reset</string>
     <string name="alert_parent_off">The time limit didn\'t run for %1$d minutes</string>
     <string name="alert_parent_account">New Windows account: %1$s. It has no time limit</string>
+    <string name="alert_lock_ask">%1$s is asking to open the settings</string>
+    <string name="alert_lock_open">The settings lock was removed on the computer</string>
     <string name="alert_guard_stopped">Network Guard stopped, all sites are open</string>
     <string name="alert_guard_removed">Network Guard was removed, all sites are open</string>
     <string name="alert_guard_inactive">Network Guard isn\'t working, all sites are open</string>

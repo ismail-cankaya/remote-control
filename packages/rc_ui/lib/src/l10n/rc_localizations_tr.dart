@@ -1678,6 +1678,122 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String lockAsking(String device) {
+    return '$device ayarlara girmek istiyor';
+  }
+
+  @override
+  String get lockAskingRow => 'İzin istiyor';
+
+  @override
+  String get lockPermit => '10 dk izin ver';
+
+  @override
+  String get lockPermitHint =>
+      'Ayarlar parolasız açılır, süre bitince yeniden kilitlenir';
+
+  @override
+  String lockPermitLeft(String left) {
+    return 'İzin sürüyor, $left';
+  }
+
+  @override
+  String get lockPermitEnd => 'Bitir';
+
+  @override
+  String get lockCode => 'Kurtarma kodu';
+
+  @override
+  String get lockCodeMissing =>
+      'Yöneten cihaz kaybolursa kilidi bu kod açar. Henüz almadınız.';
+
+  @override
+  String get lockCodeSaved => 'Yöneten cihaz kaybolursa kilidi bu kod açar';
+
+  @override
+  String get lockCodeGet => 'Kodu al';
+
+  @override
+  String get lockCodeRenew => 'Yenile';
+
+  @override
+  String get lockCodeRenewAsk => 'Yeni kod alınsın mı?';
+
+  @override
+  String get lockCodeRenewBody => 'Eski kod artık çalışmaz.';
+
+  @override
+  String get lockCodeWrite => 'Kurtarma kodunu yazın';
+
+  @override
+  String get lockCodeWriteBody =>
+      'Yöneten cihaz kaybolursa kilidi bu kod açar. Bir daha gösterilmez.';
+
+  @override
+  String get lockCodeDone => 'Yazdım, bitir';
+
+  @override
+  String get lockManagers => 'Kilidi yönetenler';
+
+  @override
+  String get lockManagerSelf => 'Bu cihaz';
+
+  @override
+  String get lockManagerAdd => 'Yedek yönetici ekle';
+
+  @override
+  String get lockManagerAddHint =>
+      'Seçtiğiniz cihaz da izin verebilir ve kilidi kaldırabilir';
+
+  @override
+  String get lockManagerNone => 'Eklenecek başka eşleşmiş cihaz yok';
+
+  @override
+  String lockManagerRemove(String device) {
+    return '$device artık yönetmesin mi?';
+  }
+
+  @override
+  String lockLockedTitle(String device) {
+    return 'Bu bölümü $device kilitledi';
+  }
+
+  @override
+  String get lockRequest => 'İzin iste';
+
+  @override
+  String get lockRequested => 'İzin istendi, yanıt bekleniyor';
+
+  @override
+  String get lockRefused => 'İzin verilmedi';
+
+  @override
+  String get lockTooSoon =>
+      'İzin az önce reddedildi, biraz sonra yeniden isteyin';
+
+  @override
+  String get lockByPassword => 'Ebeveyn parolasıyla aç';
+
+  @override
+  String get lockByCode => 'Kurtarma koduyla kilidi kaldır';
+
+  @override
+  String get lockCodeLabel => '12 haneli kod';
+
+  @override
+  String get lockRemoved => 'Kilit kalktı';
+
+  @override
+  String get pcAlertLock => 'Ayar kilidinde izin istenince';
+
+  @override
+  String get pcAlertLockSubtitle =>
+      'Kilidi bu telefon yönetiyorsa haber verilir';
+
+  @override
+  String get auditLockPermit => 'Ayar kilidinde izin';
+
+  @override
   String get lockRemove => 'Kilidi kaldır';
 
   @override

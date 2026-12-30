@@ -853,12 +853,20 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 | `lock.set` | `{accounts: [sid]}` → durum. Kilit yoksa onay ister, bu kumanda yönetiyorsa hemen uygular | dış | eşleşmiş |
 | `lock.cancel` | `{}` → durum; kendi isteğini geri alır | dış | eşleşmiş |
 | `lock.answer` | `{approve: bool, password?}` → durum; onay ebeveyn parolası ister | yerel | herkes |
-| `lock.remove` | `{}` → durum | ikisi | dış: yöneten kumanda; yerel: Yönetici Modu |
+| `lock.remove` | `{}` → durum | ikisi | dış: yöneten kumanda; yerel: Yönetici Modu, izinle açıldıysa yetmez |
+| `lock.ask` (7.4.2) | `{}` → durum; yönetenden 10 dakikalık izin ister | yerel | herkes |
+| `lock.permit` (7.4.2) | `{allow: bool}` → durum. `true` 10 dakika izin verir, `false` isteği reddeder ya da süren izni bitirir | dış | yöneten kumanda |
+| `lock.code` (7.4.2) | `{}` → durum ve `code`: yeni kurtarma kodu, 12 rakam. Eskisi geçersiz olur, kod yalnız bu yanıttadır | dış | yöneten kumanda |
+| `lock.recover` (7.4.2) | `{code}` → durum; kodla kilidi kaldırır, boşluk ve tire sayılmaz | yerel | herkes |
+| `lock.manager` (7.4.2) | `{id, on: bool}` → durum; eşleşmiş cihazı yedek yönetici yapar ya da çıkarır | dış | yöneten kumanda |
 
 - **Durum:** `{state: "off"|"pending"|"on", effective, parentPassword, manager?, mine?, managerGone?, until?, accounts: [{sid, name, locked, own?, admin?}]}`. `accounts` yönetici olmayan hesaplar ve "Birine ver" ile verilebilen hesaplardır (`own`, 7.4.1). `own` hesapta kilit yalnız hesap başkasındayken (`child: "on"`) geçerlidir, `admin` o hesabın yönetici olduğudur. `effective`: kilit şu an geçerli. `parentPassword`: ebeveyn parolası konmuş. `until`: isteğin sonu, 10 dakika.
 - **Hatalar:** başka cihaz yönetiyorsa `permission_denied` (`locked`), kilitlenemeyen hesap ya da olmayan istek `invalid_params`, ebeveyn parolası yokken onay `unavailable` (`parent_password`). Parola hataları §5.18'dekilerdir.
 - Kilit varken `balance.password` ebeveyn parolasını kaldırmaz. Kilit geçerliyken Windows parolasıyla sıfırlamaz da, ikisi de `permission_denied` (`locked`).
-- Yöneten kumandanın eşleşmesi kaldırılınca kilit kalır, `managerGone` gelir. Başka kumanda `lock.set` ile yeniden onay isteyip üstlenir.
+- Kilit varken durumda ayrıca `asking` (izin istendi), `permitSeconds` (iznin kalanı, yoksa 0) ve `recovery` (kod alınmış) gelir. Yöneten kumandaya `managers: [{id, name, self}]` ve `devices: [{id, name}]` (yedek yapılabilecekler) de gelir. `mine` yedekte de `true`'dur, en çok 4 yedek olur, son yönetici çıkarılamaz (`invalid_params`).
+- **İzin:** yalnız yerel kanala ve ekrandaki hesaba verilir. `elevation.status` `permit: true` döner, `elevation.begin` parolasız açılır, izin bitince yetki `locked` nedeniyle kapanır. İzinle kilit kaldırılamaz ve yönetenin eşleşmesi silinemez (`locked`). Reddedilen istek 1 dakika yinelenemez: `conflict` (`too_soon`). Yanıtsız istek 10 dakikada düşer.
+- `lock.recover` yanlış kodu §5.18'deki parola denemesi sayılır.
+- Yöneten kumandanın eşleşmesi kaldırılınca yerine ilk yedek geçer. Yedek yoksa kilit kalır, `managerGone` gelir. Başka kumanda `lock.set` ile yeniden onay isteyip üstlenir.
 - **Olay:** `lock.changed` → `{}`; kilit, istek ya da ekrandaki hesap değişince.
 - İstek, yanıt ve kaldırma denetim günlüğüne yazılır.
 
@@ -1065,6 +1073,7 @@ Vektörler: `vectors/gamepad.json`.
 - `kind: "clock"` (5.0.0): süre sınırı olan bilgisayarın saati beklenmedik biçimde değişti; ileri alındıysa `forward: true`.
 - `kind: "parent"` (5.6.1): `what: "reset"` ebeveyn parolası bugünkü bilinmeden değişti; `what: "closed"` `account` hesabında karartma ekranı dışarıdan kapatıldı (ekran birkaç saniyede yeniden kararır). 5.6.6: `what: "off"` hizmet `minutes` dakika kapalı kaldı (bilgisayar açıkken); `what: "account"` sınırı olmayan yeni `account` hesabı.
 - `kind: "guard"` (5.7.1): Güvenlik ağı (§5.24); `what: "stopped"` motor 90 saniyedir çalışmıyor, `"removed"` kaldırıldı, başka bir değer motorun kendi uyarısıdır. Yalnız yöneticilere gider.
+- `kind: "lock"` (7.4.2): ayar kilidi (§5.25); `what: "ask"` `account` hesabındaki kişi izin istiyor, `what: "open"` kilit bilgisayarda kaldırıldı. Yalnız kilidi yönetenlere gider.
 - `kind: "message"` (3.6.0): kumandanın okumadığı mesaj var; `messageId` (en yenisi), `count` (okunmamış sayısı) ve `text` (tek satır, en çok 200 karakter; sıkı modda yok). Yalnız o kumandaya gider, konuşma başına sonuncusu durur, okununca kalkar ve 24 saat sınırına girmez. Ajan yeniden başlayınca aynı mesaj yeni `id` ile gelebilir: kumanda `messageId`'ye göre bir kez bildirir.
 - Kumanda bir sonraki istekte `epoch` ve `after=last` gönderir. `epoch` ajan her başladığında değişir; uymuyorsa `after` yok sayılır.
 - Ajan son 24 saatin en çok 50 uyarısını tutar. Kumanda bilmediği `kind`'ı yok sayar.

@@ -112,6 +112,11 @@ func (l *limits) lockedBy(subject string) (string, bool) {
 	return l.lock.LockedBy(server.ClientOf(subject))
 }
 
+// permitted: izin yalnız bilgisayarın başındakinedir.
+func (l *limits) permitted(subject string) bool {
+	return l.lock != nil && server.ClientOf(subject) == "" && l.lock.Permitted() > 0
+}
+
 // lazyLimits: köprü parola hizmetinden sonra kurulur.
 type lazyLimits struct{ l *limits }
 

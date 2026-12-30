@@ -327,3 +327,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-31 | 7.3.0 | `QuickKeys` (`AppPrefs.quickKeys`), `QuickKeysPage`: ana sayfada 2, 4 ya da 6 tuş, sırası değişir |
 | 2026-12-31 | 7.4.0 | `LockPage`, `LockHost` (bilgisayardaki onay penceresi), `deviceLockProvider` |
 | 2026-12-31 | 7.4.1 | `LockPage`: verilen hesap ve yönetici uyarısı |
+| 2026-12-31 | 7.4.2 | `LockedDialog` (kilitli ayara dokununca), `LockPage` izin, kod ve yönetenler |

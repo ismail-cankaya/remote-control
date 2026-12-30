@@ -15,6 +15,7 @@ class ElevationStatus {
     this.parentPassword = false,
     this.notice,
     this.lockedBy,
+    this.permit = false,
   });
   final bool active;
   final ElevationMethod method;
@@ -42,6 +43,9 @@ class ElevationStatus {
   /// Ayarları kilitleyen cihaz (ADR-0105); o zaman yalnız ebeveyn parolası geçer. Yoksa null.
   final String? lockedBy;
 
+  /// Kilidi yöneten süreli izin verdi: Yönetici Modu parolasız açılır (ADR-0107).
+  final bool permit;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
@@ -53,6 +57,7 @@ class ElevationStatus {
     parentPassword: parentPassword,
     notice: notice,
     lockedBy: lockedBy,
+    permit: permit,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -70,6 +75,7 @@ class ElevationStatus {
         final String s => s,
         _ => null,
       },
+      permit: m['permit'] == true,
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {

@@ -31,6 +31,9 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
     /** Güvenlik ağı bildiriminden istenen cihaz. */
     private var guard: String? = null
 
+    /** Ayar kilidi bildiriminden istenen bilgisayar. */
+    private var lock: String? = null
+
     fun register(messenger: BinaryMessenger) {
         methods = MethodChannel(messenger, "rc/pcAlerts").also { it.setMethodCallHandler(this) }
     }
@@ -55,6 +58,10 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
             PcAlertService.OPEN_BALANCE -> {
                 balance = id
                 methods?.invokeMethod("balance", null)
+            }
+            PcAlertService.OPEN_LOCK -> {
+                lock = id
+                methods?.invokeMethod("lock", null)
             }
             else -> {
                 guard = id
@@ -96,6 +103,10 @@ class PcAlertsChannel(private val activity: Activity) : MethodChannel.MethodCall
             "takeBalance" -> {
                 result.success(balance)
                 balance = null
+            }
+            "takeLock" -> {
+                result.success(lock)
+                lock = null
             }
             "takeGuard" -> {
                 result.success(guard)

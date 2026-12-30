@@ -475,6 +475,7 @@ class FakeElevation implements ElevationApi {
 
   /// Ayarları kilitleyen cihaz; [accountRequired] ve [parentPassword] ile birlikte verilir.
   String? lockedBy;
+  bool permit = false;
 
   /// Konmuş ebeveyn parolası; hesap adı olmadan da açar.
   String? parentPassword;
@@ -491,6 +492,7 @@ class FakeElevation implements ElevationApi {
     parentPassword: accountRequired && parentPassword != null,
     notice: accountRequired && !active ? notice : null,
     lockedBy: lockedBy,
+    permit: permit,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -506,6 +508,10 @@ class FakeElevation implements ElevationApi {
   Future<ElevationStatus> begin({String? password, String? account}) async {
     calls.add(account == null ? 'begin:$password' : 'begin:$account:$password');
     if (beginError case final e?) throw e;
+    if (permit && password == null) {
+      set(true);
+      return now;
+    }
     if (accountRequired && account == null && parentPassword != null) {
       if (password == parentPassword) {
         set(true);
@@ -878,6 +884,60 @@ class FakeLock implements RemoteLockApi, LocalLockApi {
         ),
     ],
   );
+
+  /// Kilitli durumu izin, kod ve yönetenlerle kurar.
+  DeviceLock managed({
+    bool asking = false,
+    bool effective = true,
+    Duration permit = Duration.zero,
+    bool recovery = false,
+    List<LockDevice>? managers,
+  }) => DeviceLock(
+    state: LockPhase.on,
+    mine: true,
+    manager: 'Telefonum',
+    effective: effective,
+    asking: asking,
+    permit: permit,
+    recovery: recovery,
+    managers:
+        managers ??
+        const [LockDevice(id: 'ben', name: 'Telefonum', self: true)],
+    devices: const [LockDevice(id: 'tablet', name: 'Tablet')],
+    accounts: on(LockPhase.on).accounts,
+  );
+
+  @override
+  Future<DeviceLock> permit(bool allow) => _do(
+    'permit:$allow',
+    () => managed(permit: allow ? const Duration(minutes: 10) : Duration.zero),
+  );
+  @override
+  Future<(DeviceLock, String)> code() async =>
+      (await _do('code', () => managed(recovery: true)), '482177301956');
+  @override
+  Future<DeviceLock> manager(String id, bool on) => _do(
+    'manager:$id:$on',
+    () => managed(
+      managers: [
+        const LockDevice(id: 'ben', name: 'Telefonum', self: true),
+        if (on) LockDevice(id: id, name: 'Tablet'),
+      ],
+    ),
+  );
+  @override
+  Future<DeviceLock> ask() => _do('ask', () => managed(asking: true));
+  @override
+  Future<DeviceLock> recover(String code) {
+    if (code.replaceAll(' ', '') != '482177301956') {
+      calls.add('recover:$code');
+      throw const RcRemoteException('permission_denied', 'Kod yanlış', {
+        'reason': 'bad_password',
+        'remainingAttempts': 4,
+      });
+    }
+    return _do('recover', () => on(LockPhase.off));
+  }
 
   Future<DeviceLock> _do(String call, DeviceLock Function() next) async {
     calls.add(call);

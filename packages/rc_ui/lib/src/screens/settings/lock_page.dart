@@ -1,20 +1,26 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
 import '../../state/device_lock.dart';
+import '../../state/pc_alerts.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/admin_mode.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/settings_group.dart';
 import '../error_text.dart';
 import '../panel/panel_common.dart';
+import 'pc_alert_settings.dart';
 
 /// Kilidin tek satırlık durumu.
 String lockStateText(RcLocalizations l10n, DeviceLock l) => switch (l.state) {
   LockPhase.off => l10n.lockOff,
   LockPhase.pending => l10n.lockWaiting,
+  LockPhase.on when l.mine && l.asking => l10n.lockAskingRow,
   LockPhase.on => l10n.lockOnFor(l.lockedNames),
 };
 
@@ -68,9 +74,14 @@ class LocalLockNote extends ConsumerWidget {
       children: [
         ActionRow(
           title: l10n.lockTitle,
-          subtitle: l10n.lockLocalNote(l.manager, l.lockedNames),
+          subtitle: l.permit > Duration.zero
+              ? l10n.lockPermitLeft(adminModeLeft(l10n, l.permit))
+              : l10n.lockLocalNote(l.manager, l.lockedNames),
           label: l10n.lockRemove,
-          onPressed: () => _remove(context, ref),
+          // İzin kilidi kaldırmaya yetmez.
+          onPressed: l.permit > Duration.zero
+              ? null
+              : () => _remove(context, ref),
         ),
       ],
     );
@@ -90,8 +101,59 @@ class _LockPageState extends ConsumerState<LockPage> {
   Set<String>? _picked;
   bool _busy = false;
   bool _cancelled = false;
+  String? _code; // yeni alınan kurtarma kodu, yazılana dek
 
   late final _lock = deviceLockProvider(widget.agent.deviceId);
+
+  Future<void> _newCode(bool renew) async {
+    final l10n = RcLocalizations.of(context);
+    if (renew &&
+        !await confirmDialog(
+          context,
+          title: l10n.lockCodeRenewAsk,
+          body: l10n.lockCodeRenewBody,
+          confirmLabel: l10n.lockCodeRenew,
+          cancelLabel: l10n.back,
+        )) {
+      return;
+    }
+    await _run((n) async {
+      final code = await n.code();
+      if (mounted) setState(() => _code = code);
+    });
+  }
+
+  Future<void> _addManager(DeviceLock l) async {
+    final l10n = RcLocalizations.of(context);
+    final id = await showRcDialog<String>(
+      context: context,
+      builder: (c) => SimpleDialog(
+        title: Text(l10n.lockManagerAdd),
+        children: [
+          for (final d in l.devices)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(c).pop(d.id),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(d.name),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (id != null) await _run((n) => n.manager(id, true));
+  }
+
+  Future<void> _dropManager(LockDevice d) async {
+    final l10n = RcLocalizations.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: l10n.lockManagerRemove(d.name),
+      confirmLabel: l10n.removeAction,
+      cancelLabel: l10n.back,
+    );
+    if (ok) await _run((n) => n.manager(d.id, false));
+  }
 
   Future<void> _run(Future<void> Function(DeviceLockNotifier n) f) async {
     if (_busy) return;
@@ -200,7 +262,70 @@ class _LockPageState extends ConsumerState<LockPage> {
       return [note(l10n.lockNoAccount, l10n.lockNoAccountBody)];
     }
     final picked = mine ? l.lockedSids : _picked ?? _suggested(l);
+    if (_code case final code? when mine) {
+      return [
+        note(l10n.lockCodeWrite, l10n.lockCodeWriteBody),
+        SettingsGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Center(
+                child: SelectableText(
+                  '${code.substring(0, 4)} ${code.substring(4, 8)} ${code.substring(8)}',
+                  style: text.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        FilledButton(
+          onPressed: () => setState(() => _code = null),
+          child: Text(l10n.lockCodeDone),
+        ),
+      ];
+    }
+    // 7.4.1 ve öncesi yönetenleri bildirmez.
+    final manage = mine && l.managers.isNotEmpty;
     return [
+      if (manage && l.asking)
+        SettingsGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.lockAsking(widget.agent.name),
+                    style: text.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _run((n) => n.permit(true)),
+                        child: Text(l10n.lockPermit),
+                      ),
+                      OutlinedButton(
+                        onPressed: _busy
+                            ? null
+                            : () => _run((n) => n.permit(false)),
+                        child: Text(l10n.reject),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       if (mine)
         note(l10n.lockOnFor(l.lockedNames), l10n.lockBody)
       else
@@ -236,6 +361,56 @@ class _LockPageState extends ConsumerState<LockPage> {
             ),
         ],
       ),
+      if (manage)
+        SettingsGroup(
+          children: [
+            if (l.permit > Duration.zero)
+              ActionRow(
+                title: l10n.lockPermitLeft(adminModeLeft(l10n, l.permit)),
+                label: l10n.lockPermitEnd,
+                onPressed: _busy ? null : () => _run((n) => n.permit(false)),
+              )
+            else if (l.effective && !l.asking)
+              ActionRow(
+                title: l10n.lockPermit,
+                subtitle: l10n.lockPermitHint,
+                label: l10n.lockPermit,
+                onPressed: _busy ? null : () => _run((n) => n.permit(true)),
+              ),
+            ActionRow(
+              title: l10n.lockCode,
+              subtitle: l.recovery ? l10n.lockCodeSaved : l10n.lockCodeMissing,
+              label: l.recovery ? l10n.lockCodeRenew : l10n.lockCodeGet,
+              onPressed: _busy ? null : () => _newCode(l.recovery),
+            ),
+          ],
+        ),
+      if (manage)
+        SettingsGroup(
+          title: l10n.lockManagers,
+          children: [
+            for (final m in l.managers)
+              ListTile(
+                title: Text(m.name),
+                subtitle: m.self ? Text(l10n.lockManagerSelf) : null,
+                trailing: m.self
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: l10n.removeAction,
+                        onPressed: _busy ? null : () => _dropManager(m),
+                      ),
+              ),
+            NavRow(
+              icon: Icons.add,
+              title: l10n.lockManagerAdd,
+              subtitle: l.devices.isEmpty
+                  ? l10n.lockManagerNone
+                  : l10n.lockManagerAddHint,
+              onTap: _busy || l.devices.isEmpty ? null : () => _addManager(l),
+            ),
+          ],
+        ),
       if (!l.accounts.any((a) => a.own))
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
@@ -281,6 +456,18 @@ class _LockPageState extends ConsumerState<LockPage> {
               : () {
                   _cancelled = false;
                   _run((n) => n.set(picked));
+                  // İzin isteği gelince telefon haber versin.
+                  if (ref.read(pcAlertsProvider) != null) {
+                    unawaited(
+                      setPcAlert(
+                        context,
+                        ref,
+                        widget.agent,
+                        PcAlertKind.lock,
+                        true,
+                      ),
+                    );
+                  }
                 },
           child: Text(l10n.lockAsk),
         ),

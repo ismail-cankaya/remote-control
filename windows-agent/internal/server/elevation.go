@@ -132,6 +132,9 @@ func elevationStatus(m *authz.Manager, id string, st authz.Status) map[string]an
 	}
 	if by, locked := m.LockedBy(id); locked { // eski uygulama da ebeveyn parolasını sorsun
 		res["accountRequired"], res["parentPassword"], res["lockedBy"] = true, true, by
+		if m.Permitted(id) {
+			res["permit"] = true
+		}
 	}
 	if st.Active {
 		res["idleSeconds"], res["remainingSeconds"] = seconds(st.Idle), seconds(st.Remaining)

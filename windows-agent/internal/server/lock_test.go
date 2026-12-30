@@ -23,6 +23,7 @@ type lockRig struct {
 	console atomic.Pointer[string]
 	parent  *parent.Service
 	set     *fakeSettings
+	alerts  *fakeClockAlerts
 }
 
 func lockEnv(t *testing.T) *lockRig { t.Helper(); return lockEnvAt(t, "") }
@@ -30,7 +31,7 @@ func lockEnv(t *testing.T) *lockRig { t.Helper(); return lockEnvAt(t, "") }
 // lockEnvAt: addr verilirse gerçek Dijital denge motoruyla.
 func lockEnvAt(t *testing.T, addr string) *lockRig {
 	t.Helper()
-	r := &lockRig{}
+	r := &lockRig{alerts: &fakeClockAlerts{}}
 	kid := kidSID
 	r.console.Store(&kid)
 	var az *authz.Manager
@@ -61,10 +62,11 @@ func lockEnvAt(t *testing.T, addr string) *lockRig {
 		t.Fatal(err)
 	}
 	e, a, set := managedEnv(t, func(d *ControlDeps) {
-		d.Balance, d.Parent, d.Lock = b, r.parent, l
+		d.Balance, d.Parent, d.Lock, d.ClockAlerts = b, r.parent, l, r.alerts
 		az = testAuthz(t, func(o *authz.Options) {
 			o.Admins, o.Parent, o.ParentSet = authz.FakeVerifier{}, r.parent.Check, r.parent.Set
 			o.LockedBy = func(s string) (string, bool) { return l.LockedBy(ClientOf(s)) }
+			o.Permitted = func(s string) bool { return ClientOf(s) == "" && l.Permitted() > 0 }
 		})
 		d.Authz = az
 	})
@@ -271,4 +273,111 @@ func TestLockHandedAccount(t *testing.T) {
 	resultOf(t, other.call("elevation.begin", map[string]any{"password": parentPassword}))
 	resultOf(t, other.call("balance.childOff", sid))
 	waitFor(t, func() bool { return !effective() })
+}
+
+// lockNow parolayı koyup kilidi phone adına onaylatır; bilgisayarın yetkisiz bağlantısını döner.
+func (r *lockRig) lockNow(phone *client) *client {
+	r.t.Helper()
+	pw := parentPassword
+	if _, err := r.parent.SetParent("t", parent.Change{New: &pw, Account: "yonetici", Password: authz.FakePassword}); err != nil {
+		r.t.Fatal(err)
+	}
+	resultOf(r.t, phone.call("lock.set", map[string]any{"accounts": []string{kidSID}}))
+	pc, err := r.dialAdmin(adminToken)
+	if err != nil {
+		r.t.Fatal(err)
+	}
+	pc.call("elevation.end", map[string]any{})
+	resultOf(r.t, pc.call("lock.answer", map[string]any{"approve": true, "password": parentPassword}))
+	return pc
+}
+
+// İzin parolasız 10 dakikalık yetki verir ama kilidi kaldırmaya yetmez (ADR-0107).
+func TestLockPermit(t *testing.T) {
+	r := lockEnv(t)
+	phone, other := r.pairedClient("telefon"), r.pairedClient("cocuk-telefonu")
+	pc := r.lockNow(phone)
+	none, set := map[string]any{}, map[string]any{"allowClipboard": false}
+	errorOf(t, pc.call("elevation.begin", none)) // izin yokken parola gerekir
+	if v := resultOf(t, pc.call("lock.ask", none)); v["asking"] != true {
+		t.Fatalf("istek %v", v)
+	}
+	resultOf(t, pc.call("lock.ask", none)) // yinelenen istek yeni bildirim çıkarmaz
+	if got := r.alerts.list(); len(got) != 1 || got[0] != "ask:cocuk:1" {
+		t.Fatalf("bildirim %v", got)
+	}
+	if got := reasonOf(t, other.call("lock.permit", map[string]any{"allow": true})); got != "locked" {
+		t.Fatalf("başka cihaz izin verdi: %q", got)
+	}
+	resultOf(t, phone.call("lock.permit", map[string]any{"allow": false}))
+	if got := reasonOf(t, pc.call("lock.ask", none)); got != "too_soon" {
+		t.Fatalf("reddin ardından: %q", got)
+	}
+	if v := resultOf(t, phone.call("lock.permit", map[string]any{"allow": true})); v["permitSeconds"].(float64) < 590 {
+		t.Fatalf("izin %v", v)
+	}
+	if v := resultOf(t, pc.call("elevation.status", none)); v["permit"] != true {
+		t.Fatalf("durum %v", v)
+	}
+	if v := resultOf(t, other.call("elevation.status", none)); v["permit"] != nil {
+		t.Fatalf("izin başka kumandaya da geçti: %v", v)
+	}
+	resultOf(t, pc.call("elevation.begin", none))
+	resultOf(t, pc.call("admin.settings.set", set))
+	if got := reasonOf(t, pc.call("lock.remove", none)); got != "locked" {
+		t.Fatalf("izinle kilit kalktı: %q", got)
+	}
+	id := "telefon"
+	if got := reasonOf(t, pc.call("admin.devices.revoke", map[string]any{"clientId": id})); got != "locked" {
+		t.Fatalf("izinle yönetici silindi: %q", got)
+	}
+	resultOf(t, phone.call("lock.permit", map[string]any{"allow": false}))
+	if got := reasonOf(t, pc.call("admin.settings.set", set)); got != "admin_required" {
+		t.Fatalf("izin bitince yetki kaldı: %q", got)
+	}
+	errorOf(t, pc.call("elevation.begin", none)) // izin yokken parola gerekir
+}
+
+func TestLockCodeAndBackup(t *testing.T) {
+	r := lockEnv(t)
+	phone, tablet, other := r.pairedClient("telefon"), r.pairedClient("tablet"), r.pairedClient("cocuk-telefonu")
+	pc := r.lockNow(phone)
+	none := map[string]any{}
+	if got := errorOf(t, pc.call("lock.recover", map[string]any{"code": "1"})).Code; got != "invalid_params" {
+		t.Fatalf("kod yokken: %s", got)
+	}
+	if got := reasonOf(t, other.call("lock.code", none)); got != "locked" {
+		t.Fatalf("başka cihaz kod aldı: %q", got)
+	}
+	old := resultOf(t, phone.call("lock.code", none))["code"].(string)
+	v := resultOf(t, phone.call("lock.code", none))
+	code := v["code"].(string)
+	if len(code) != 12 || code == old || v["recovery"] != true || len(v["devices"].([]any)) != 2 {
+		t.Fatalf("kod %v", v)
+	}
+	if v := resultOf(t, other.call("lock.get", none)); v["managers"] != nil || v["devices"] != nil || v["code"] != nil {
+		t.Fatalf("yönetmeyen görüyor: %v", v)
+	}
+	tid := "tablet"
+	if got := reasonOf(t, other.call("lock.manager", map[string]any{"id": tid, "on": true})); got != "locked" {
+		t.Fatalf("başka cihaz yönetici ekledi: %q", got)
+	}
+	resultOf(t, phone.call("lock.manager", map[string]any{"id": tid, "on": true}))
+	// Yedek, kayıp cihazın yetkisini siler; tek kalınca kendini çıkaramaz.
+	resultOf(t, tablet.call("lock.manager", map[string]any{"id": "telefon", "on": false}))
+	if v := resultOf(t, phone.call("lock.get", none)); v["mine"] != false || v["manager"] != "tablet" {
+		t.Fatalf("yetki silinmedi: %v", v)
+	}
+	if got := errorOf(t, tablet.call("lock.manager", map[string]any{"id": tid, "on": false})).Code; got != "invalid_params" {
+		t.Fatalf("son yönetici: %s", got)
+	}
+	if got := reasonOf(t, pc.call("lock.recover", map[string]any{"code": old})); got != "bad_password" {
+		t.Fatalf("eski kod: %q", got)
+	}
+	if v := resultOf(t, pc.call("lock.recover", map[string]any{"code": code[:4] + " " + code[4:8] + "-" + code[8:]})); v["state"] != "off" {
+		t.Fatalf("kodla açılmadı: %v", v)
+	}
+	if got := r.alerts.list(); len(got) != 1 || got[0] != "open:cocuk:1" {
+		t.Fatalf("bildirim %v", got)
+	}
 }

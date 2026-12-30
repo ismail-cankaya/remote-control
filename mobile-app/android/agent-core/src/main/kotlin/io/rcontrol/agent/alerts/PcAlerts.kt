@@ -24,7 +24,7 @@ data class AlertSubscription(
     val hosts: List<Pair<String, Int>>,
     val fingerprint: String,
     val token: String,
-    /** disk, battery, job, rule, message, clock, ask, parent, guard. */
+    /** disk, battery, job, rule, message, clock, ask, parent, guard, lock. */
     val kinds: Set<String>,
     /** Görülen son uyarı; ajan yeniden başlayınca [epoch] değişir ve numaralar baştan başlar. */
     val epoch: String = "",

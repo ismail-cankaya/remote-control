@@ -54,6 +54,9 @@ func (f *fakeClockAlerts) ParentAlert(what, account string, minutes int) {
 	}
 	f.add(what + ":" + account)
 }
+func (f *fakeClockAlerts) LockAlert(clients []string, what, account string) {
+	f.add(fmt.Sprintf("%s:%s:%d", what, account, len(clients)))
+}
 func (f *fakeClockAlerts) ClockChanged(v bool) { f.forward = append(f.forward, v) }
 
 // balanceEngine, DIGITAL_BALANCE_ENGINE ile verilen deneme motorunu (digital-balance deposundaki

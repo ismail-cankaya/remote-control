@@ -137,7 +137,10 @@ type Options struct {
 	ParentSet func() bool
 	// LockedBy: ayarlar bu özneye kilitli; by kilidi yönetenin adı. Yönetici Modu'nu o zaman yalnız
 	// ebeveyn parolası açar (ADR-0105). nil → kilit yok.
-	LockedBy    func(subject string) (by string, locked bool)
+	LockedBy func(subject string) (by string, locked bool)
+	// Permitted: kilidi yöneten özneye süreli izin verdi; Yönetici Modu izin boyunca parolasız açılır.
+	// nil → izin yok.
+	Permitted   func(subject string) bool
 	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
 	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
 	Now         func() time.Time                               // monoton okuma taşımalı
@@ -151,7 +154,7 @@ type session struct {
 	last    time.Time // son gerçek dokunuş
 	user    string    // açıldığında oturumda olan Windows kullanıcısı
 	admin   bool      // yönetici hesabıyla açıldı
-	parent  bool      // ebeveyn parolasıyla açıldı
+	via     string    // onay yöntemi
 	timer   *time.Timer
 }
 
@@ -274,6 +277,23 @@ func (m *Manager) LockedBy(id string) (by string, locked bool) {
 	return m.o.LockedBy(id)
 }
 
+// Permitted: ayarlar kilitli ama id'ye süreli izin var.
+func (m *Manager) Permitted(id string) bool {
+	if m.o.Permitted == nil || !m.o.Permitted(id) {
+		return false
+	}
+	_, locked := m.LockedBy(id)
+	return locked
+}
+
+// ByParent: id'nin açık yetkisi ebeveyn parolasıyla alındı.
+func (m *Manager) ByParent(id string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	s := m.live(id)
+	return s != nil && s.via == "parent"
+}
+
 // ParentAccepted: yönetici hesabı istenirken ebeveyn parolası da yeter.
 func (m *Manager) ParentAccepted() bool { return m.parentSet() && m.AccountRequired() }
 
@@ -322,6 +342,9 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 	_, locked := m.LockedBy(s.ID)
 	if locked {
 		admin, method = true, "parent"
+		if account == "" && (password == nil || *password == "") && m.Permitted(s.ID) {
+			method = "permit"
+		}
 	}
 	var user string
 	var err error
@@ -330,7 +353,7 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 	} else {
 		user, err = m.approve(ctx, s, method, account, password)
 	}
-	if _, now := m.LockedBy(s.ID); err == nil && now && method != "parent" { // onay sürerken kilitlendi
+	if _, now := m.LockedBy(s.ID); err == nil && now && method != "parent" && !(method == "permit" && m.Permitted(s.ID)) { // onay sürerken kilitlendi
 		err = ErrLocked
 	}
 	if err == nil && !admin && m.AccountRequired() { // onay sürerken sınır kondu
@@ -351,7 +374,7 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 		m.mu.Unlock()
 		return Status{}, ErrDisconnected
 	}
-	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin, parent: method == "parent"}
+	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin, via: method}
 	m.sessions[s.ID] = n
 	m.arm(n)
 	st := m.status(n)
@@ -364,6 +387,10 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 func (m *Manager) approve(ctx context.Context, s Subject, method, account string, password *string) (string, error) {
 	if m.o.DB == nil || m.o.Audit == nil {
 		return "", ErrAuditUnavailable
+	}
+	if method == "permit" {
+		user, _ := m.consoleUser()
+		return user, nil
 	}
 	if method == "prompt" {
 		if m.o.Confirm == nil {
@@ -641,18 +668,18 @@ func (m *Manager) EndUnproven(keep string) {
 	}
 }
 
-// EndLocked, ayarlar kilitlenince ebeveyn parolasıyla açılmamış oturumları kapatır.
+// EndLocked, ayarlar kilitlenince ya da izin bitince ebeveyn parolasıyla açılmamış oturumları kapatır.
 func (m *Manager) EndLocked() {
 	m.mu.Lock()
 	var open []*session
 	for _, s := range m.sessions {
-		if !s.parent {
+		if s.via != "parent" {
 			open = append(open, s)
 		}
 	}
 	m.mu.Unlock()
 	for _, s := range open {
-		if _, locked := m.LockedBy(s.subject.ID); !locked {
+		if _, locked := m.LockedBy(s.subject.ID); !locked || s.via == "permit" && m.Permitted(s.subject.ID) {
 			continue
 		}
 		m.mu.Lock()

@@ -3047,6 +3047,210 @@ abstract class RcLocalizations {
   /// **'{account} yalnız başkasına verildiğinde kilitlenir.'**
   String lockAskOwn(String account);
 
+  /// No description provided for @lockAsking.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} ayarlara girmek istiyor'**
+  String lockAsking(String device);
+
+  /// No description provided for @lockAskingRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin istiyor'**
+  String get lockAskingRow;
+
+  /// No description provided for @lockPermit.
+  ///
+  /// In tr, this message translates to:
+  /// **'10 dk izin ver'**
+  String get lockPermit;
+
+  /// No description provided for @lockPermitHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar parolasız açılır, süre bitince yeniden kilitlenir'**
+  String get lockPermitHint;
+
+  /// No description provided for @lockPermitLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin sürüyor, {left}'**
+  String lockPermitLeft(String left);
+
+  /// No description provided for @lockPermitEnd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitir'**
+  String get lockPermitEnd;
+
+  /// No description provided for @lockCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurtarma kodu'**
+  String get lockCode;
+
+  /// No description provided for @lockCodeMissing.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneten cihaz kaybolursa kilidi bu kod açar. Henüz almadınız.'**
+  String get lockCodeMissing;
+
+  /// No description provided for @lockCodeSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneten cihaz kaybolursa kilidi bu kod açar'**
+  String get lockCodeSaved;
+
+  /// No description provided for @lockCodeGet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu al'**
+  String get lockCodeGet;
+
+  /// No description provided for @lockCodeRenew.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get lockCodeRenew;
+
+  /// No description provided for @lockCodeRenewAsk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni kod alınsın mı?'**
+  String get lockCodeRenewAsk;
+
+  /// No description provided for @lockCodeRenewBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski kod artık çalışmaz.'**
+  String get lockCodeRenewBody;
+
+  /// No description provided for @lockCodeWrite.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurtarma kodunu yazın'**
+  String get lockCodeWrite;
+
+  /// No description provided for @lockCodeWriteBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneten cihaz kaybolursa kilidi bu kod açar. Bir daha gösterilmez.'**
+  String get lockCodeWriteBody;
+
+  /// No description provided for @lockCodeDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yazdım, bitir'**
+  String get lockCodeDone;
+
+  /// No description provided for @lockManagers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi yönetenler'**
+  String get lockManagers;
+
+  /// No description provided for @lockManagerSelf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz'**
+  String get lockManagerSelf;
+
+  /// No description provided for @lockManagerAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek yönetici ekle'**
+  String get lockManagerAdd;
+
+  /// No description provided for @lockManagerAddHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçtiğiniz cihaz da izin verebilir ve kilidi kaldırabilir'**
+  String get lockManagerAddHint;
+
+  /// No description provided for @lockManagerNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenecek başka eşleşmiş cihaz yok'**
+  String get lockManagerNone;
+
+  /// No description provided for @lockManagerRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'{device} artık yönetmesin mi?'**
+  String lockManagerRemove(String device);
+
+  /// No description provided for @lockLockedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bölümü {device} kilitledi'**
+  String lockLockedTitle(String device);
+
+  /// No description provided for @lockRequest.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin iste'**
+  String get lockRequest;
+
+  /// No description provided for @lockRequested.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin istendi, yanıt bekleniyor'**
+  String get lockRequested;
+
+  /// No description provided for @lockRefused.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin verilmedi'**
+  String get lockRefused;
+
+  /// No description provided for @lockTooSoon.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin az önce reddedildi, biraz sonra yeniden isteyin'**
+  String get lockTooSoon;
+
+  /// No description provided for @lockByPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ebeveyn parolasıyla aç'**
+  String get lockByPassword;
+
+  /// No description provided for @lockByCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurtarma koduyla kilidi kaldır'**
+  String get lockByCode;
+
+  /// No description provided for @lockCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'12 haneli kod'**
+  String get lockCodeLabel;
+
+  /// No description provided for @lockRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit kalktı'**
+  String get lockRemoved;
+
+  /// No description provided for @pcAlertLock.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kilidinde izin istenince'**
+  String get pcAlertLock;
+
+  /// No description provided for @pcAlertLockSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilidi bu telefon yönetiyorsa haber verilir'**
+  String get pcAlertLockSubtitle;
+
+  /// No description provided for @auditLockPermit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayar kilidinde izin'**
+  String get auditLockPermit;
+
   /// No description provided for @lockRemove.
   ///
   /// In tr, this message translates to:

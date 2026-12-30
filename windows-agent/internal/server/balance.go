@@ -49,6 +49,7 @@ type ClockAlerts interface {
 	SetAsk(id int64, account, name, what string)
 	ClearAsk(id int64)
 	ParentAlert(what, account string, minutes int)
+	LockAlert(clients []string, what, account string)
 }
 
 // parentParams, balance.password isteğidir. Password yeni ebeveyn parolasıdır ("" kaldırır);

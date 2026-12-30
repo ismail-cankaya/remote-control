@@ -81,9 +81,8 @@ type Service struct {
 
 // secret, ebeveyn parolasının özeti ve ekranı açan Windows hesabıdır.
 type secret struct {
-	opener     string // yönetici hesabın SID'i; ebeveyn parolası yokken ekranı o açar
-	salt, hash []byte
-	rounds     int
+	opener string // yönetici hesabın SID'i; ebeveyn parolası yokken ekranı o açar
+	Digest
 	// resetRemote: Windows parolasıyla sıfırlama yalnız eşleşmiş telefondan.
 	resetRemote bool
 }
@@ -95,30 +94,40 @@ func Open(o Options) (*Service, error) {
 	}
 	s := &Service{o: o, rounds: kdfRounds, revision: time.Now().UnixMilli()}
 	err := o.DB.QueryRow(`SELECT opener, salt, hash, rounds, reset_remote FROM balance_parent WHERE id = 1`).
-		Scan(&s.secret.opener, &s.secret.salt, &s.secret.hash, &s.secret.rounds, &s.secret.resetRemote)
+		Scan(&s.secret.opener, &s.secret.Salt, &s.secret.Hash, &s.secret.Rounds, &s.secret.resetRemote)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
 	return s, nil
 }
 
-func (p secret) set() bool { return len(p.hash) > 0 }
+// Digest bir parolanın ya da kodun yavaş özetidir.
+type Digest struct {
+	Salt, Hash []byte
+	Rounds     int
+}
 
-func (p secret) check(password string) error {
+// NewDigest parolayı özetler.
+func NewDigest(password string) (d Digest, err error) { return d, d.put(password, kdfRounds) }
+
+func (p Digest) set() bool { return len(p.Hash) > 0 }
+
+// Check parola özete uymuyorsa hata döner.
+func (p Digest) Check(password string) error {
 	if !p.set() || password == "" || len(password) > 4*parentMax {
 		return errWrong
 	}
-	h, err := pbkdf2.Key(sha256.New, password, p.salt, p.rounds, len(p.hash))
+	h, err := pbkdf2.Key(sha256.New, password, p.Salt, p.Rounds, len(p.Hash))
 	if err != nil {
 		return err
 	}
-	if subtle.ConstantTimeCompare(h, p.hash) != 1 {
+	if subtle.ConstantTimeCompare(h, p.Hash) != 1 {
 		return errWrong
 	}
 	return nil
 }
 
-func (p *secret) put(password string, rounds int) error {
+func (p *Digest) put(password string, rounds int) error {
 	salt := make([]byte, 16)
 	if _, err := rand.Read(salt); err != nil {
 		return err
@@ -127,7 +136,7 @@ func (p *secret) put(password string, rounds int) error {
 	if err != nil {
 		return err
 	}
-	p.salt, p.hash, p.rounds = salt, h, rounds
+	p.Salt, p.Hash, p.Rounds = salt, h, rounds
 	return nil
 }
 
@@ -166,7 +175,7 @@ func (s *Service) Check(password string) error {
 	s.mu.Lock()
 	p := s.secret
 	s.mu.Unlock()
-	return p.check(password)
+	return p.Check(password)
 }
 
 // nameOf hesabın bugünkü adıdır; bilgisayarda yoksa son bilinen.
@@ -340,7 +349,7 @@ func (s *Service) SetParent(key string, c Change) (reset bool, err error) {
 		p.opener = opener
 	}
 	if c.New != nil {
-		p.salt, p.hash, p.rounds = fresh.salt, fresh.hash, fresh.rounds
+		p.Salt, p.Hash, p.Rounds = fresh.Salt, fresh.Hash, fresh.Rounds
 	}
 	if c.ResetRemote != nil {
 		p.resetRemote = *c.ResetRemote
@@ -394,8 +403,8 @@ func (s *Service) openerFor(first string, list []Account) (string, error) {
 // save s.mu altında çağrılır.
 func (s *Service) save(p secret) error {
 	_, err := s.o.DB.Exec(`INSERT INTO balance_parent (id, opener, salt, hash, rounds, reset_remote) VALUES (1, ?, ?, ?, ?, ?)
-		ON CONFLICT (id) DO UPDATE SET opener = excluded.opener, salt = excluded.salt, hash = excluded.hash, rounds = excluded.rounds, reset_remote = excluded.reset_remote`,
-		p.opener, p.salt, p.hash, p.rounds, p.resetRemote)
+		ON CONFLICT (id) DO UPDATE SET opener = excluded.opener, salt = excluded.Salt, hash = excluded.Hash, rounds = excluded.Rounds, reset_remote = excluded.reset_remote`,
+		p.opener, p.Salt, p.Hash, p.Rounds, p.resetRemote)
 	if err == nil {
 		s.secret = p
 	}

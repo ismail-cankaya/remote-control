@@ -6,7 +6,9 @@ import '../l10n/rc_localizations.dart';
 import '../screen/elevation_dialog.dart';
 import '../screens/error_text.dart';
 import '../screens/this_device/admin_gateway.dart';
+import '../state/device_lock.dart';
 import '../state/elevation.dart';
+import 'locked_dialog.dart';
 import 'settings_group.dart';
 
 /// Yönetici Modu kapalıysa onay penceresini açar. Açıksa ya da onaylanırsa true.
@@ -23,6 +25,20 @@ Future<bool> openElevation(
     final st = await api.status();
     if (st.active) return true;
     if (!context.mounted) return false;
+    if (st.permit) {
+      await api.begin();
+      return true;
+    }
+    if (st.lockedBy case final by?) {
+      final gw = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(adminGatewayProvider).value;
+      if (gw is LockGateway &&
+          identical((gw as ElevationGateway).elevation, api)) {
+        return await showLockedDialog(context, by, api, (gw as LockGateway).lock);
+      }
+    }
     final (ok, err) = await showElevationDialog(
       context,
       method: st.method,

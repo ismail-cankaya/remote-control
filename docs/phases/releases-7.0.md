@@ -11,6 +11,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.3.0 | Hızlı tuşları düzenleme | `feature/7.3.0-quick-keys` | 140 | — | 👀 |
 | 7.4.0 | Verdiğin hesapta ayar kilidi | `feature/7.4.0-settings-lock` | 141 | 0105 | 👀 |
 | 7.4.1 | Kendi hesabını verirken kilit | `feature/7.4.1-own-account-lock` | 142 | 0106 | 👀 |
+| 7.4.2 | İzin iste ve kurtarma | `feature/7.4.2-lock-permission` | 143 | 0107 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -86,3 +87,14 @@ Yalnız telefonda. Bilgisayardaki kutular değişmedi. Karar belgesi gerekmedi, 
 - [ ] Gerçek cihazda: kendi hesabını verme, bilgisayarı yeniden başlatma, geri alma
 
 Bilgisayar ve telefon güncellenmeli. Dijital denge 1.3.0 yeterli.
+
+## 7.4.2 — İzin iste ve kurtarma
+
+- [x] **1.** Kilitli ayara dokununca **İzin iste** çıkar. Telefona bildirim gelir, **10 dk izin ver** ya da **Reddet** seçilir
+- [x] **2.** İzin sürerken ayarlar parolasız açılır. Kilidi kaldırmaya ve telefonun eşleşmesini silmeye yetmez
+- [x] **3.** 12 haneli kurtarma kodu bir kez gösterilir, bilgisayarda kilidi kaldırır
+- [x] **4.** Yedek yönetici eklenir. Kayıp cihazın yetkisi yedekten silinir
+- [x] **5.** Kilit bilgisayarda kaldırılınca yönetenlere bildirim gider
+- [ ] Gerçek cihazda: bildirim, izin süresinin bitmesi, telefon kapalıyken kodla açma, yedekten yetki silme
+
+Bilgisayar ve telefon güncellenmeli.

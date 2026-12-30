@@ -1690,6 +1690,122 @@ class RcLocalizationsEn extends RcLocalizations {
   }
 
   @override
+  String lockAsking(String device) {
+    return '$device wants to open the settings';
+  }
+
+  @override
+  String get lockAskingRow => 'Asking for permission';
+
+  @override
+  String get lockPermit => 'Allow 10 min';
+
+  @override
+  String get lockPermitHint =>
+      'Settings open without a password and lock again when time is up';
+
+  @override
+  String lockPermitLeft(String left) {
+    return 'Allowed, $left';
+  }
+
+  @override
+  String get lockPermitEnd => 'End';
+
+  @override
+  String get lockCode => 'Recovery code';
+
+  @override
+  String get lockCodeMissing =>
+      'Opens the lock if the managing device is lost. You haven\'t got one yet.';
+
+  @override
+  String get lockCodeSaved => 'Opens the lock if the managing device is lost';
+
+  @override
+  String get lockCodeGet => 'Get code';
+
+  @override
+  String get lockCodeRenew => 'Renew';
+
+  @override
+  String get lockCodeRenewAsk => 'Get a new code?';
+
+  @override
+  String get lockCodeRenewBody => 'The old code will stop working.';
+
+  @override
+  String get lockCodeWrite => 'Write down the recovery code';
+
+  @override
+  String get lockCodeWriteBody =>
+      'This code opens the lock if the managing device is lost. It won\'t be shown again.';
+
+  @override
+  String get lockCodeDone => 'I wrote it down';
+
+  @override
+  String get lockManagers => 'Lock managers';
+
+  @override
+  String get lockManagerSelf => 'This device';
+
+  @override
+  String get lockManagerAdd => 'Add backup manager';
+
+  @override
+  String get lockManagerAddHint =>
+      'The device you pick can also give permission and remove the lock';
+
+  @override
+  String get lockManagerNone => 'There is no other paired device to add';
+
+  @override
+  String lockManagerRemove(String device) {
+    return 'Stop $device from managing the lock?';
+  }
+
+  @override
+  String lockLockedTitle(String device) {
+    return '$device locked this section';
+  }
+
+  @override
+  String get lockRequest => 'Ask for permission';
+
+  @override
+  String get lockRequested => 'Permission requested, waiting for an answer';
+
+  @override
+  String get lockRefused => 'Permission denied';
+
+  @override
+  String get lockTooSoon =>
+      'Permission was just denied, ask again a little later';
+
+  @override
+  String get lockByPassword => 'Open with parent password';
+
+  @override
+  String get lockByCode => 'Remove the lock with the recovery code';
+
+  @override
+  String get lockCodeLabel => '12-digit code';
+
+  @override
+  String get lockRemoved => 'Lock removed';
+
+  @override
+  String get pcAlertLock => 'When permission is asked for the settings lock';
+
+  @override
+  String get pcAlertLockSubtitle =>
+      'You\'re told if this phone manages the lock';
+
+  @override
+  String get auditLockPermit => 'Settings lock permission';
+
+  @override
   String get lockRemove => 'Remove lock';
 
   @override

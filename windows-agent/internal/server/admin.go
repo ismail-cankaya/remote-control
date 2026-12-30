@@ -239,6 +239,9 @@ func (a *AdminServer) dispatch(ctx context.Context, c *localConn, msg protocol.M
 			if strings.HasPrefix(msg.Method, "lock.") {
 				return a.d.Control.lock(c.subject, "", msg)
 			}
+			if msg.Method == "admin.devices.revoke" && a.d.Control.keepsManager(c.subject.ID, msg) {
+				return nil, errLocked("Kilidi yöneten cihazı kaldırmak için ebeveyn parolası gerekli")
+			}
 			return a.run(msg, "")
 		})
 	}

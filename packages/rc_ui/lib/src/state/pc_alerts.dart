@@ -19,6 +19,7 @@ enum PcAlertKind {
   clock,
   parent,
   guard,
+  lock,
 }
 
 /// Açık uyarılar. [error]: unpaired ya da old (ajan uyarı vermiyor).
@@ -42,11 +43,13 @@ abstract interface class PcAlerts {
 
   /// Mesaj bildirimine dokununca bilgisayarın kimliğiyle çağrılır; dinlemeden önceki açılış da
   /// bildirilir.
-  /// [onOpenBalance]: ek süre, [onOpenGuard]: Güvenlik ağı bildirimine dokunuldu.
+  /// [onOpenBalance]: ek süre, [onOpenGuard]: Güvenlik ağı, [onOpenLock]: ayar kilidi
+  /// bildirimine dokunuldu.
   void listen(
     void Function(String deviceId) onOpenChat,
     void Function(String deviceId) onOpenBalance,
     void Function(String deviceId) onOpenGuard,
+    void Function(String deviceId) onOpenLock,
   );
 }
 
@@ -101,6 +104,7 @@ class ChannelPcAlerts implements PcAlerts {
     void Function(String deviceId) onOpenChat,
     void Function(String deviceId) onOpenBalance,
     void Function(String deviceId) onOpenGuard,
+    void Function(String deviceId) onOpenLock,
   ) {
     Future<void> take(String method, void Function(String) open) async {
       final id = await _m.invokeMethod<String>(method);
@@ -110,14 +114,17 @@ class ChannelPcAlerts implements PcAlerts {
     Future<void> chat() => take('takeChat', onOpenChat);
     Future<void> balance() => take('takeBalance', onOpenBalance);
     Future<void> guard() => take('takeGuard', onOpenGuard);
+    Future<void> lock() => take('takeLock', onOpenLock);
     _m.setMethodCallHandler((c) async {
       if (c.method == 'chat') await chat();
       if (c.method == 'balance') await balance();
       if (c.method == 'guard') await guard();
+      if (c.method == 'lock') await lock();
     });
     unawaited(chat().catchError((Object _) {}));
     unawaited(balance().catchError((Object _) {}));
     unawaited(guard().catchError((Object _) {}));
+    unawaited(lock().catchError((Object _) {}));
   }
 }
 

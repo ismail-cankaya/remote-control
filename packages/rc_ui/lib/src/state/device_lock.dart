@@ -57,6 +57,22 @@ class DeviceLockNotifier extends AsyncNotifier<DeviceLock?> {
   Future<void> set(Set<String> sids) =>
       _run((a) => (a as RemoteLockApi).set(sids));
   Future<void> cancel() => _run((a) => (a as RemoteLockApi).cancel());
+  Future<void> permit(bool allow) =>
+      _run((a) => (a as RemoteLockApi).permit(allow));
+  Future<void> manager(String id, bool on) =>
+      _run((a) => (a as RemoteLockApi).manager(id, on));
+
+  /// Yeni kurtarma kodu.
+  Future<String> code() async {
+    var code = '';
+    await _run((a) async {
+      final (l, c) = await (a as RemoteLockApi).code();
+      code = c;
+      return l;
+    });
+    return code;
+  }
+
   Future<void> remove() => _run((a) => a.remove());
   Future<void> answer(bool approve, {String? password}) =>
       _run((a) => (a as LocalLockApi).answer(approve, password: password));

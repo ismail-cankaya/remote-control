@@ -127,6 +127,11 @@ class PcAlertService : Service() {
                     else -> R.string.alert_guard // motorun yeni sürümünün uyarısı
                 },
             ) to "guard"
+            "lock" -> when (a.what) {
+                "ask" -> localized(R.string.alert_lock_ask, a.account)
+                "open" -> localized(R.string.alert_lock_open)
+                else -> return
+            } to "lock${a.what}"
             else -> return // yeni ajanın bilinmeyen türü
         }
         val nm = getSystemService(NotificationManager::class.java)
@@ -144,6 +149,7 @@ class PcAlertService : Service() {
                     when (a.kind) {
                         "ask", "parent" -> openBalance(this, sub.deviceId)
                         "guard" -> openGuard(this, sub.deviceId)
+                        "lock" -> openLock(this, sub.deviceId)
                         else -> openApp(this)
                     },
                 )
@@ -200,7 +206,8 @@ class PcAlertService : Service() {
         const val OPEN_BALANCE = "io.rcontrol.mobile.OPEN_BALANCE"
         /** Güvenlik ağı bölümünü açan Intent eylemi; veri: `rc-guard:<deviceId>`. */
         const val OPEN_GUARD = "io.rcontrol.mobile.OPEN_GUARD"
-        val OPEN_ACTIONS = setOf(OPEN_CHAT, OPEN_BALANCE, OPEN_GUARD)
+        const val OPEN_LOCK = "io.rcontrol.mobile.OPEN_LOCK"
+        val OPEN_ACTIONS = setOf(OPEN_CHAT, OPEN_BALANCE, OPEN_GUARD, OPEN_LOCK)
         private const val CHANNEL_MESSAGES = "pc_messages"
         private const val CHANNEL_ALERTS = "pc_alerts"
         private const val CHANNEL_SERVICE = "pc_alert_service"
@@ -252,6 +259,12 @@ class PcAlertService : Service() {
         private fun openGuard(ctx: Context, deviceId: String) = PendingIntent.getActivity(
             ctx, 0,
             Intent(ctx, MainActivity::class.java).setAction(OPEN_GUARD).setData(Uri.fromParts("rc-guard", deviceId, null)),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        private fun openLock(ctx: Context, deviceId: String) = PendingIntent.getActivity(
+            ctx, 0,
+            Intent(ctx, MainActivity::class.java).setAction(OPEN_LOCK).setData(Uri.fromParts("rc-lock", deviceId, null)),
             PendingIntent.FLAG_IMMUTABLE,
         )
 

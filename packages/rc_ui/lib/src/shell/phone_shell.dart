@@ -1,3 +1,5 @@
+import '../screens/settings/lock_page.dart';
+
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,13 +59,21 @@ class _PhoneShellState extends ConsumerState<PhoneShell> {
       Navigator.of(context).popUntil((r) => r.isFirst);
       container.read(navProvider.notifier).openDevice(id, section: section);
     };
-    container
-        .read(pcAlertsProvider)
-        ?.listen(
-          open(DeviceSection.messages),
-          open(DeviceSection.balance),
-          open(DeviceSection.networkGuard),
+    container.read(pcAlertsProvider)?.listen(
+      open(DeviceSection.messages),
+      open(DeviceSection.balance),
+      open(DeviceSection.networkGuard),
+      (id) async {
+        final agents = await container.read(pairedAgentsProvider.future);
+        final a = agents.where((a) => a.deviceId == id).firstOrNull;
+        if (!mounted || a == null) return;
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        unawaited(
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => LockPage(a))),
         );
+      },
+    );
     container.read(homeShortcutsProvider)?.listen((open) {
       if (!mounted) return;
       Navigator.of(context).popUntil((r) => r.isFirst);

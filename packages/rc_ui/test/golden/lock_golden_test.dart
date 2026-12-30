@@ -52,6 +52,30 @@ void main() {
       await shot(t, 'pending_${mode.name}');
       l.push(l.on(LockPhase.on));
       await shot(t, 'on_${mode.name}');
+      l.push(l.managed(asking: true));
+      await shot(t, 'asking_${mode.name}');
+      await t.tap(find.text('Kodu al'));
+      await shot(t, 'code_${mode.name}');
+    });
+
+    testWidgets('kilitli bölüm ${mode.name}', (t) async {
+      size(t, const Size(1000, 760));
+      final admin = ElevatedFakeAdmin();
+      admin.elevation
+        ..accountRequired = true
+        ..parentPassword = 'x'
+        ..lockedBy = 'Telefonum';
+      admin.lock.now = admin.lock.managed(recovery: true);
+      await t.pumpWidget(
+        app(
+          const Scaffold(body: SingleChildScrollView(child: AccessSettings())),
+          admin: admin,
+          prefs: AppPrefs(mode: mode),
+        ),
+      );
+      await settle(t);
+      await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
+      await shot(t, 'locked_${mode.name}');
     });
 
     testWidgets('onay ${mode.name}', (t) async {

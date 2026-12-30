@@ -28,6 +28,41 @@ void main() {
     expect(DeviceLock.fromJson({'state': 'başka'}).state, LockPhase.off);
   });
 
+  test('izin, kod ve yönetenler', () async {
+    final sent = <(String, Map<String, Object?>)>[];
+    final c = LockClient((m, p, _) async {
+      sent.add((m, p));
+      return {
+        'state': 'on',
+        'asking': true,
+        'permitSeconds': 30,
+        'recovery': true,
+        'managers': [
+          {'id': 'a', 'name': 'Telefon', 'self': true},
+        ],
+        'devices': [
+          {'id': 'b', 'name': 'Tablet'},
+        ],
+        if (m == 'lock.code') 'code': '123456789012',
+      };
+    }, const Stream.empty());
+    final (l, code) = await c.code();
+    expect(code, '123456789012');
+    expect(l.asking && l.recovery && l.managers.single.self, isTrue);
+    expect(l.permit, const Duration(seconds: 30));
+    expect(l.devices.single.name, 'Tablet');
+    await c.permit(true);
+    await c.manager('b', true);
+    await c.ask();
+    await c.recover('1');
+    expect(sent.map((s) => '${s.$1} ${s.$2}').skip(1), [
+      'lock.permit {allow: true}',
+      'lock.manager {id: b, on: true}',
+      'lock.ask {}',
+      'lock.recover {code: 1}',
+    ]);
+  });
+
   test('istekler ve olay', () async {
     final sent = <(String, Map<String, Object?>)>[];
     final events = StreamController<RcEvent>.broadcast();

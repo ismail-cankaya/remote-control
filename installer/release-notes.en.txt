@@ -1,3 +1,4 @@
+A locked computer can ask for permission, and you can allow 10 minutes from your phone. If you lose your phone, a recovery code or a backup manager opens the lock.
 You can lock your own account too. The lock starts when you tap Hand over and ends when you take the computer back.
 You can lock the remote control settings on a computer you hand over. Approve once on the computer, and after that only the parent password opens the settings.
 Choose the keys on your phone's home page. Tap Edit to show 2, 4 or 6 keys and change their order.

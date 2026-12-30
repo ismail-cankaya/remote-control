@@ -544,6 +544,98 @@
       }
     }
   },
+  "lockAsking": "{device} wants to open the settings",
+  "@lockAsking": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskingRow": "Asking for permission",
+  "@lockAskingRow": {},
+  "lockPermit": "Allow 10 min",
+  "@lockPermit": {},
+  "lockPermitHint": "Settings open without a password and lock again when time is up",
+  "@lockPermitHint": {},
+  "lockPermitLeft": "Allowed, {left}",
+  "@lockPermitLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "lockPermitEnd": "End",
+  "@lockPermitEnd": {},
+  "lockCode": "Recovery code",
+  "@lockCode": {},
+  "lockCodeMissing": "Opens the lock if the managing device is lost. You haven't got one yet.",
+  "@lockCodeMissing": {},
+  "lockCodeSaved": "Opens the lock if the managing device is lost",
+  "@lockCodeSaved": {},
+  "lockCodeGet": "Get code",
+  "@lockCodeGet": {},
+  "lockCodeRenew": "Renew",
+  "@lockCodeRenew": {},
+  "lockCodeRenewAsk": "Get a new code?",
+  "@lockCodeRenewAsk": {},
+  "lockCodeRenewBody": "The old code will stop working.",
+  "@lockCodeRenewBody": {},
+  "lockCodeWrite": "Write down the recovery code",
+  "@lockCodeWrite": {},
+  "lockCodeWriteBody": "This code opens the lock if the managing device is lost. It won't be shown again.",
+  "@lockCodeWriteBody": {},
+  "lockCodeDone": "I wrote it down",
+  "@lockCodeDone": {},
+  "lockManagers": "Lock managers",
+  "@lockManagers": {},
+  "lockManagerSelf": "This device",
+  "@lockManagerSelf": {},
+  "lockManagerAdd": "Add backup manager",
+  "@lockManagerAdd": {},
+  "lockManagerAddHint": "The device you pick can also give permission and remove the lock",
+  "@lockManagerAddHint": {},
+  "lockManagerNone": "There is no other paired device to add",
+  "@lockManagerNone": {},
+  "lockManagerRemove": "Stop {device} from managing the lock?",
+  "@lockManagerRemove": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockLockedTitle": "{device} locked this section",
+  "@lockLockedTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockRequest": "Ask for permission",
+  "@lockRequest": {},
+  "lockRequested": "Permission requested, waiting for an answer",
+  "@lockRequested": {},
+  "lockRefused": "Permission denied",
+  "@lockRefused": {},
+  "lockTooSoon": "Permission was just denied, ask again a little later",
+  "@lockTooSoon": {},
+  "lockByPassword": "Open with parent password",
+  "@lockByPassword": {},
+  "lockByCode": "Remove the lock with the recovery code",
+  "@lockByCode": {},
+  "lockCodeLabel": "12-digit code",
+  "@lockCodeLabel": {},
+  "lockRemoved": "Lock removed",
+  "@lockRemoved": {},
+  "pcAlertLock": "When permission is asked for the settings lock",
+  "@pcAlertLock": {},
+  "pcAlertLockSubtitle": "You're told if this phone manages the lock",
+  "@pcAlertLockSubtitle": {},
+  "auditLockPermit": "Settings lock permission",
+  "@auditLockPermit": {},
   "lockRemove": "Remove lock",
   "@lockRemove": {},
   "lockRemoveAsk": "Remove the settings lock?",

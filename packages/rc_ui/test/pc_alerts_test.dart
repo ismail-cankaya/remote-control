@@ -28,13 +28,15 @@ class _Alerts implements PcAlerts {
   @override
   Future<void> messagesRead(String deviceId, int upTo) async =>
       read.add((deviceId, upTo));
-  late void Function(String) open, openBalance, openGuard;
+  late void Function(String) open, openBalance, openGuard, openLock;
   @override
   void listen(
     void Function(String deviceId) onOpenChat,
     void Function(String deviceId) onOpenBalance,
     void Function(String deviceId) onOpenGuard,
+    void Function(String deviceId) onOpenLock,
   ) {
+    openLock = onOpenLock;
     open = onOpenChat;
     openBalance = onOpenBalance;
     openGuard = onOpenGuard;

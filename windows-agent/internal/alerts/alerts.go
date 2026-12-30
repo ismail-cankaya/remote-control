@@ -35,6 +35,8 @@ const (
 	KindParent = "parent"
 	// KindGuard: Güvenlik ağı durdu ya da uygulanamıyor (ADR-0085). Yalnız yöneticisine gider.
 	KindGuard = "guard"
+	// KindLock: ayar kilidi (ADR-0107). Yalnız yönetenlere gider.
+	KindLock = "lock"
 )
 
 const (
@@ -263,6 +265,16 @@ func (h *Hub) ClearMessage(client string) {
 }
 
 // add h.mu altında çağrılır.
+// LockAlert kilidi yönetenlere what'ı bildirir: "ask" account hesabındaki kişi izin istiyor, "open"
+// kilit bilgisayarda kaldırıldı.
+func (h *Hub) LockAlert(clients []string, what, account string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for _, c := range clients {
+		h.add(Alert{Kind: KindLock, What: what, Account: account, client: c})
+	}
+}
+
 func (h *Hub) add(a Alert) {
 	h.list = append(h.list, h.stamp(a))
 	if len(h.list) > keep {

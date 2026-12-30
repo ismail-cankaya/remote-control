@@ -110,6 +110,46 @@ void main() {
       expect(l.calls, ['set:s1,s3']);
     });
 
+    testWidgets('izin isteği, kurtarma kodu ve yedek yönetici', (t) async {
+      final l = await open(t);
+      l.push(l.managed(asking: true));
+      await settle(t);
+      expect(find.textContaining('ayarlara girmek istiyor'), findsOneWidget);
+      await t.tap(find.widgetWithText(FilledButton, '10 dk izin ver'));
+      await settle(t);
+      expect(l.calls.last, 'permit:true');
+      expect(find.textContaining('İzin sürüyor'), findsOneWidget);
+      await t.tap(find.text('Bitir'));
+      await settle(t);
+      expect(l.calls.last, 'permit:false');
+
+      await t.tap(find.text('Kodu al'));
+      await settle(t);
+      expect(find.text('4821 7730 1956'), findsOneWidget);
+      await t.tap(find.text('Yazdım, bitir'));
+      await settle(t);
+      expect(find.text('4821 7730 1956'), findsNothing);
+      await t.ensureVisible(find.text('Yenile'));
+      await t.tap(find.text('Yenile')); // eskisi geçersiz olacağı için sorar
+      await settle(t);
+      expect(find.text('Yeni kod alınsın mı?'), findsOneWidget);
+      await t.tap(find.text('Vazgeç'));
+      await settle(t);
+      expect(l.calls.where((c) => c == 'code'), hasLength(1));
+
+      await t.ensureVisible(find.text('Yedek yönetici ekle'));
+      await t.tap(find.text('Yedek yönetici ekle'));
+      await settle(t);
+      await t.tap(find.text('Tablet'));
+      await settle(t);
+      expect(l.calls.last, 'manager:tablet:true');
+      await t.tap(find.byTooltip('Kaldır'));
+      await settle(t);
+      await t.tap(find.text('Kaldır').last);
+      await settle(t);
+      expect(l.calls.last, 'manager:tablet:false');
+    });
+
     testWidgets('başka cihaz yönetiyorsa yalnız adı yazar', (t) async {
       final l = await open(t);
       l.push(l.on(LockPhase.on, mine: false, manager: 'Tablet'));
@@ -206,18 +246,74 @@ void main() {
       expect(find.text('Telefonum şu hesabı kilitledi: cocuk'), findsOneWidget);
       await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
       await settle(t);
-      expect(
-        find.textContaining('Bu ayarları Telefonum kilitledi'),
-        findsOneWidget,
+      expect(find.text('Bu bölümü Telefonum kilitledi'), findsOneWidget);
+      // Kod alınmamış: yalnız izin ve ebeveyn parolası.
+      expect(find.textContaining('Kurtarma koduyla'), findsNothing);
+      await t.enterText(find.byType(TextField).last, 'ebeveyn');
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(admin.elevation.active, isTrue);
+    });
+
+    Future<ElevatedFakeAdmin> locked(WidgetTester t) async {
+      final admin = await open(
+        t,
+        const SingleChildScrollView(child: AccessSettings()),
       );
-      // Windows hesabına geçiş yok.
+      admin.elevation
+        ..accountRequired = true
+        ..parentPassword = 'ebeveyn'
+        ..lockedBy = 'Telefonum';
+      admin.lock.push(admin.lock.managed(recovery: true));
+      await settle(t);
+      await t.tap(find.widgetWithText(SwitchRow, 'Yönetici Modu'));
+      await settle(t);
+      return admin;
+    }
+
+    testWidgets('izin istenir; reddedilir, sonra verilince parolasız açılır', (
+      t,
+    ) async {
+      final admin = await locked(t);
+      await t.tap(find.text('İzin iste'));
+      await settle(t);
+      expect(admin.lock.calls, ['ask']);
+      expect(find.text('İzin istendi, yanıt bekleniyor'), findsOneWidget);
+      admin.lock.push(admin.lock.managed(recovery: true));
+      await settle(t);
+      expect(find.text('İzin verilmedi'), findsOneWidget);
+
+      admin.elevation.permit = true;
+      admin.lock.push(admin.lock.managed(permit: const Duration(minutes: 10)));
+      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(admin.elevation.calls, ['begin:null']);
+      // İzin kilidi kaldırmaya yetmez.
+      expect(find.textContaining('İzin sürüyor'), findsOneWidget);
       expect(
-        find.descendant(
-          of: find.byType(AlertDialog),
-          matching: find.byType(TextButton),
-        ),
-        findsOneWidget,
+        t
+            .widget<SoftButton>(
+              find.widgetWithText(SoftButton, 'Kilidi kaldır'),
+            )
+            .onPressed,
+        isNull,
       );
+    });
+
+    testWidgets('kurtarma kodu kilidi kaldırır', (t) async {
+      final admin = await locked(t);
+      await t.tap(find.text('Kurtarma koduyla kilidi kaldır'));
+      await settle(t);
+      await t.enterText(find.byType(TextField).last, '1');
+      await t.tap(find.widgetWithText(FilledButton, 'Kilidi kaldır').last);
+      await settle(t);
+      expect(find.textContaining('Kalan deneme: 4'), findsOneWidget);
+      await t.enterText(find.byType(TextField).last, '4821 7730 1956');
+      await t.tap(find.widgetWithText(FilledButton, 'Kilidi kaldır').last);
+      await settle(t);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Kilit kalktı'), findsOneWidget);
+      expect(admin.elevation.active, isFalse);
     });
   });
 }

@@ -22,8 +22,8 @@ const (
 )
 
 func init() {
-	remotePolicy.Add(authz.Paired, "lock.get", "lock.set", "lock.cancel", "lock.remove")
-	localPolicy.Add(authz.Paired, "lock.get", "lock.answer").Add(authz.Admin, "lock.remove")
+	remotePolicy.Add(authz.Paired, "lock.get", "lock.set", "lock.cancel", "lock.remove", "lock.permit", "lock.code", "lock.manager")
+	localPolicy.Add(authz.Paired, "lock.get", "lock.answer", "lock.ask", "lock.recover").Add(authz.Admin, "lock.remove")
 	strictFree["lock.get"] = true
 }
 
@@ -37,6 +37,10 @@ func lockErr(err error) *rpcError {
 		return errLocked("Kilidi başka bir cihaz yönetiyor")
 	case errors.Is(err, devicelock.ErrNone):
 		return newErr(protocol.CodeInvalidParams, "Bekleyen istek ya da kilit yok")
+	case errors.Is(err, devicelock.ErrSoon):
+		return &rpcError{code: protocol.CodeConflict, message: "İzin az önce reddedildi", data: map[string]string{"reason": "too_soon"}}
+	case errors.Is(err, devicelock.ErrManager):
+		return newErr(protocol.CodeInvalidParams, "Yönetici eklenemiyor ya da son yönetici")
 	case errors.Is(err, devicelock.ErrAccounts):
 		return newErr(protocol.CodeInvalidParams, "accounts kilitlenebilen hesaplardan olmalı")
 	}
@@ -82,13 +86,80 @@ func (s *ControlServer) lock(by authz.Subject, client string, msg protocol.Messa
 		if err := s.lockAnswer(by, msg); err != nil {
 			return nil, err
 		}
+	case "lock.ask":
+		first, err := l.AskPermit()
+		if err != nil {
+			return nil, lockErr(err)
+		}
+		if first {
+			m.Record(by, msg.Method, audit.ResultAllowed, s.consoleName())
+			s.lockAlert(l.Lock(), "ask")
+		}
+	case "lock.recover":
+		if err := s.lockRecover(by, msg); err != nil {
+			return nil, err
+		}
+	case "lock.permit":
+		var p struct {
+			Allow *bool `json:"allow"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		if p.Allow == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "allow gerekli")
+		}
+		detail := "10 dk izin"
+		if !*p.Allow {
+			detail = "izin yok"
+		}
+		if err := s.lockDone(by, msg.Method, detail, l.Permit(client, *p.Allow)); err != nil {
+			return nil, err
+		}
+	case "lock.code":
+		code, err := l.NewCode(client)
+		if err := s.lockDone(by, msg.Method, "", err); err != nil {
+			return nil, err
+		}
+		view := s.lockView(client)
+		view["code"] = code
+		return view, nil
+	case "lock.manager":
+		var p struct {
+			ID string `json:"id"`
+			On *bool  `json:"on"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		if p.On == nil || p.ID == "" {
+			return nil, newErr(protocol.CodeInvalidParams, "id ve on gerekli")
+		}
+		d, ok := s.d.Store.ByID(p.ID)
+		if *p.On && (!ok || d.Guest()) {
+			return nil, newErr(protocol.CodeInvalidParams, "eşleşmiş cihaz bulunamadı")
+		}
+		detail := d.Name + " eklendi"
+		if !*p.On {
+			detail = d.Name + " çıkarıldı"
+		}
+		if err := s.lockDone(by, msg.Method, detail, l.SetManager(client, devicelock.Manager{ID: p.ID, Name: d.Name}, *p.On)); err != nil {
+			return nil, err
+		}
 	case "lock.remove":
-		if cur := l.Lock(); !by.Local && cur != nil && cur.Manager != client {
+		cur := l.Lock()
+		if !by.Local && cur != nil && !cur.Manages(client) {
 			m.Record(by, msg.Method, audit.ResultDenied, "")
 			return nil, lockErr(devicelock.ErrOther)
 		}
+		if by.Local && s.permitOnly(by.ID) {
+			return nil, errLocked("Kilidi kaldırmak için ebeveyn parolası gerekli")
+		}
 		if err := l.Remove(); err != nil {
 			return nil, lockErr(err)
+		}
+		if by.Local {
+			s.lockAlert(cur, "open")
 		}
 		if !by.Local { // yerel kanalda satırı yetki kapısı yazdı
 			m.Record(by, msg.Method, audit.ResultAllowed, "")
@@ -142,6 +213,77 @@ func (s *ControlServer) lockAnswer(by authz.Subject, msg protocol.Message) *rpcE
 	return nil
 }
 
+// lockDone sonucu günlüğe yazar.
+func (s *ControlServer) lockDone(by authz.Subject, method, detail string, err error) *rpcError {
+	if err != nil {
+		s.d.Authz.Record(by, method, audit.ResultDenied, detail)
+		return lockErr(err)
+	}
+	s.d.Authz.Record(by, method, audit.ResultAllowed, detail)
+	return nil
+}
+
+// lockRecover kurtarma koduyla kilidi kaldırır; yanlış kod parola denemesi sayılır.
+func (s *ControlServer) lockRecover(by authz.Subject, msg protocol.Message) *rpcError {
+	var p struct {
+		Code string `json:"code"`
+	}
+	if err := decodeParams(msg.Params, &p); err != nil {
+		return err
+	}
+	if len(p.Code) > maxPassword {
+		return newErr(protocol.CodeInvalidParams, "kod çok uzun")
+	}
+	l, m := s.d.Lock, s.d.Authz
+	cur := l.Lock()
+	if cur == nil || cur.Code == nil {
+		return lockErr(devicelock.ErrNone)
+	}
+	if err := m.Try(by.Key(), func() error { return l.CheckCode(p.Code) }); err != nil {
+		m.Record(by, msg.Method, audit.ResultDenied, "")
+		return elevationErr(err)
+	}
+	if err := l.Remove(); err != nil {
+		return lockErr(err)
+	}
+	m.Record(by, msg.Method, audit.ResultAllowed, "")
+	s.lockAlert(cur, "open")
+	return nil
+}
+
+// permitOnly: kilit geçerli ve id'nin yetkisi ebeveyn parolasıyla değil izinle açıldı. İzin kilidi
+// kaldırmaya ve yönetenin eşleşmesini silmeye yetmez.
+func (s *ControlServer) permitOnly(id string) bool {
+	_, locked := s.d.Authz.LockedBy(id)
+	return locked && !s.d.Authz.ByParent(id)
+}
+
+// keepsManager: yetkisi yalnız izinden gelen, kilidi yöneten cihazın eşleşmesini kaldıramaz.
+func (s *ControlServer) keepsManager(id string, msg protocol.Message) bool {
+	var p struct {
+		ClientID string `json:"clientId"`
+	}
+	if s.d.Lock == nil || decodeParams(msg.Params, &p) != nil {
+		return false
+	}
+	l := s.d.Lock.Lock()
+	return l != nil && l.Manages(p.ClientID) && s.permitOnly(id)
+}
+
+func (s *ControlServer) lockAlert(l *devicelock.Lock, what string) {
+	if l == nil || s.d.ClockAlerts == nil {
+		return
+	}
+	var to []string
+	for _, x := range l.Managers() {
+		to = append(to, x.ID)
+	}
+	s.d.ClockAlerts.LockAlert(to, what, s.consoleName())
+}
+
+// consoleName ekrandaki hesabın kısa adıdır; bulunamazsa boş.
+func (s *ControlServer) consoleName() string { return shortName(s.d.Lock.ConsoleName()) }
+
 func (s *ControlServer) lockNames(sids []string) string {
 	list, _ := s.d.Lock.Lockable()
 	var names []string
@@ -167,9 +309,15 @@ func (s *ControlServer) lockView(client string) map[string]any {
 		out["state"] = "on"
 	}
 	if show != nil {
-		out["manager"], out["mine"] = show.Name, client != "" && show.Manager == client
+		out["manager"], out["mine"] = show.Name, show.Manages(client)
 		if _, ok := s.d.Store.ByID(show.Manager); !ok {
 			out["managerGone"] = true
+		}
+	}
+	if cur != nil {
+		out["asking"], out["permitSeconds"], out["recovery"] = l.Asking(), seconds(l.Permitted()), cur.Code != nil
+		if cur.Manages(client) {
+			s.lockManagers(client, cur, out)
 		}
 	}
 	accounts := []map[string]any{}
@@ -186,6 +334,20 @@ func (s *ControlServer) lockView(client string) map[string]any {
 	}
 	out["accounts"] = accounts
 	return out
+}
+
+// lockManagers yönetenleri ve yedek yapılabilecek cihazları ekler; yalnız yöneten görür.
+func (s *ControlServer) lockManagers(client string, l *devicelock.Lock, out map[string]any) {
+	managers, devices := []map[string]any{}, []map[string]any{}
+	for _, x := range l.Managers() {
+		managers = append(managers, map[string]any{"id": x.ID, "name": x.Name, "self": x.ID == client})
+	}
+	for _, d := range s.d.Store.List() {
+		if !d.Guest() && !l.Manages(d.ClientID) {
+			devices = append(devices, map[string]any{"id": d.ClientID, "name": d.Name})
+		}
+	}
+	out["managers"], out["devices"] = managers, devices
 }
 
 // LockChanged kilit ya da ekrandaki hesap değişince çağrılır: ebeveyn parolasıyla açılmamış yetkiler

@@ -225,3 +225,4 @@
 | 2026-12-31 | 7.2.1 | `TransferClient.preview` |
 | 2026-12-31 | 7.4.0 | `LockClient`, `DeviceLock`, `ElevationStatus.lockedBy` |
 | 2026-12-31 | 7.4.1 | `LockAccount.own`, `admin` |
+| 2026-12-31 | 7.4.2 | `LockClient.permit`, `code`, `manager`, `ask`, `recover`; `ElevationStatus.permit` |

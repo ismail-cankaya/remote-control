@@ -1577,6 +1577,98 @@
       }
     }
   },
+  "lockAsking": "{device} ayarlara girmek istiyor",
+  "@lockAsking": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockAskingRow": "İzin istiyor",
+  "@lockAskingRow": {},
+  "lockPermit": "10 dk izin ver",
+  "@lockPermit": {},
+  "lockPermitHint": "Ayarlar parolasız açılır, süre bitince yeniden kilitlenir",
+  "@lockPermitHint": {},
+  "lockPermitLeft": "İzin sürüyor, {left}",
+  "@lockPermitLeft": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "lockPermitEnd": "Bitir",
+  "@lockPermitEnd": {},
+  "lockCode": "Kurtarma kodu",
+  "@lockCode": {},
+  "lockCodeMissing": "Yöneten cihaz kaybolursa kilidi bu kod açar. Henüz almadınız.",
+  "@lockCodeMissing": {},
+  "lockCodeSaved": "Yöneten cihaz kaybolursa kilidi bu kod açar",
+  "@lockCodeSaved": {},
+  "lockCodeGet": "Kodu al",
+  "@lockCodeGet": {},
+  "lockCodeRenew": "Yenile",
+  "@lockCodeRenew": {},
+  "lockCodeRenewAsk": "Yeni kod alınsın mı?",
+  "@lockCodeRenewAsk": {},
+  "lockCodeRenewBody": "Eski kod artık çalışmaz.",
+  "@lockCodeRenewBody": {},
+  "lockCodeWrite": "Kurtarma kodunu yazın",
+  "@lockCodeWrite": {},
+  "lockCodeWriteBody": "Yöneten cihaz kaybolursa kilidi bu kod açar. Bir daha gösterilmez.",
+  "@lockCodeWriteBody": {},
+  "lockCodeDone": "Yazdım, bitir",
+  "@lockCodeDone": {},
+  "lockManagers": "Kilidi yönetenler",
+  "@lockManagers": {},
+  "lockManagerSelf": "Bu cihaz",
+  "@lockManagerSelf": {},
+  "lockManagerAdd": "Yedek yönetici ekle",
+  "@lockManagerAdd": {},
+  "lockManagerAddHint": "Seçtiğiniz cihaz da izin verebilir ve kilidi kaldırabilir",
+  "@lockManagerAddHint": {},
+  "lockManagerNone": "Eklenecek başka eşleşmiş cihaz yok",
+  "@lockManagerNone": {},
+  "lockManagerRemove": "{device} artık yönetmesin mi?",
+  "@lockManagerRemove": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockLockedTitle": "Bu bölümü {device} kilitledi",
+  "@lockLockedTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "lockRequest": "İzin iste",
+  "@lockRequest": {},
+  "lockRequested": "İzin istendi, yanıt bekleniyor",
+  "@lockRequested": {},
+  "lockRefused": "İzin verilmedi",
+  "@lockRefused": {},
+  "lockTooSoon": "İzin az önce reddedildi, biraz sonra yeniden isteyin",
+  "@lockTooSoon": {},
+  "lockByPassword": "Ebeveyn parolasıyla aç",
+  "@lockByPassword": {},
+  "lockByCode": "Kurtarma koduyla kilidi kaldır",
+  "@lockByCode": {},
+  "lockCodeLabel": "12 haneli kod",
+  "@lockCodeLabel": {},
+  "lockRemoved": "Kilit kalktı",
+  "@lockRemoved": {},
+  "pcAlertLock": "Ayar kilidinde izin istenince",
+  "@pcAlertLock": {},
+  "pcAlertLockSubtitle": "Kilidi bu telefon yönetiyorsa haber verilir",
+  "@pcAlertLockSubtitle": {},
+  "auditLockPermit": "Ayar kilidinde izin",
+  "@auditLockPermit": {},
   "lockRemove": "Kilidi kaldır",
   "@lockRemove": {},
   "lockRemoveAsk": "Ayar kilidi kaldırılsın mı?",
