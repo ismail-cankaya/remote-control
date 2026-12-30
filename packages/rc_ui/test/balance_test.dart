@@ -1215,12 +1215,12 @@ void main() {
     ) async {
       final b = FakeBalance();
       await open(t, balance: b);
-      expect(find.text('Çocuk ekle'), findsNothing, reason: 'eski bilgisayar');
+      expect(find.text('Kişi ekle'), findsNothing, reason: 'eski bilgisayar');
       b
         ..set('s-cocuk', profile: '')
         ..set('s-yonetici', profile: '');
       await settle(t);
-      await t.tap(find.text('Çocuk ekle'));
+      await t.tap(find.text('Kişi ekle'));
       await settle(t);
       await t.enterText(find.byType(TextField), 'Ayşe');
       await t.pump();
@@ -1228,7 +1228,10 @@ void main() {
       await t.pump();
       await t.tap(find.text('Kaydet'));
       await settle(t);
-      expect(b.calls, ['kid:null:Ayşe:5-7']);
+      expect(b.calls, [
+        'kid:null:Ayşe:5-7',
+        'save:child:2:60:dim:60,60,60,60,60,90,90',
+      ]);
       await go(t, 'Ayşe', 'Profil');
       expect(find.text('Ayşe, 5-7 yaş'), findsOneWidget);
       await t.tap(find.text('Göster'));
@@ -1240,24 +1243,102 @@ void main() {
       );
       await t.tap(find.text('Uygula'));
       await settle(t);
-      expect(b.calls.skip(1), [
+      expect(b.calls.skip(2), [
         'save:child:2:60:dim:60,60,60,60,60,90,90',
         'hours:child:2:12347 08:00-19:30,56 08:00-20:00:dim',
       ]);
       await go(t, 'cocuk', 'Profil');
-      final row = find.widgetWithText(ActionRow, 'Hesabı kullanan çocuk');
+      final row = find.widgetWithText(ActionRow, 'Hesabı kullanan kişi');
       await t.tap(find.descendant(of: row.first, matching: find.text('Seç')));
       await settle(t);
       await t.tap(find.widgetWithText(SimpleDialogOption, 'Ayşe'));
       await settle(t);
-      expect(b.calls.last, 'profile:s-cocuk:child:2');
-      expect(find.textContaining('Ayşe. Süre onun profiline'), findsOne);
+      expect(b.calls.last, 'adopt:s-cocuk:child:2');
+      expect(find.textContaining('Ayşe. Onun süresi işler'), findsOne);
       await go(t, 'Ayşe', 'Profil');
       await t.tap(find.text('Sil'));
       await settle(t);
       await t.tap(find.text('Sil').last);
       await settle(t);
       expect(b.calls.last, 'removeKid:child:2');
+    });
+
+    testWidgets('sınırı olan hesap denetlenenlerde; kişiye çevrilince geçer', (
+      t,
+    ) async {
+      final b = FakeBalance()..set('s-cocuk', rules: [rule()], profile: '');
+      await open(t, balance: b);
+      expect(find.text('Denetlediklerim'), findsOne);
+      expect(find.text('Windows hesapları'), findsOne);
+      await t.tap(find.text('Kişi ekle'));
+      await settle(t);
+      await t.tap(find.widgetWithText(ChoiceChip, 'cocuk'));
+      await t.pump();
+      // Hesabın kendi sınırı geçer, yaşa göre süre sorulmaz.
+      expect(find.textContaining('bugünkü süresi ve kaydı kişiye'), findsOne);
+      expect(find.textContaining('kilitlenmez, kararır'), findsOne);
+      await t.tap(find.text('8-12'));
+      await t.pump();
+      expect(find.text('Okul günü'), findsNothing);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(b.calls, ['adopt:s-cocuk:cocuk:8-12']);
+      final kid = b.accounts.singleWhere((a) => a.kid);
+      expect((kid.name, kid.limit!.minutes), ('cocuk', 120));
+    });
+
+    testWidgets('yaş süreyi önerir, değiştirilebilir; yaşsız sınır konmaz', (
+      t,
+    ) async {
+      final b = FakeBalance()
+        ..set('s-cocuk', profile: '')
+        ..set('s-yonetici', profile: '');
+      await open(t, balance: b);
+      for (final (age, school, free) in const [
+        ('2-4', '30 dk', '1 sa'),
+        ('5-7', '1 sa', '1 sa 30 dk'),
+        ('8-12', '1 sa 30 dk', '2 sa'),
+        ('13-17', '2 sa', '3 sa'),
+      ]) {
+        await t.tap(find.text('Kişi ekle'));
+        await settle(t);
+        await t.tap(find.text(age));
+        await t.pump();
+        for (final (label, time) in [
+          ('Okul günü', school),
+          ('Hafta sonu', free),
+        ]) {
+          final f = t.widget<DurationField>(
+            find.byWidgetPredicate(
+              (w) => w is DurationField && w.label == label,
+            ),
+          );
+          expect(balanceTime(texts, Duration(minutes: f.minutes)), time);
+        }
+        await t.tap(find.text('Vazgeç'));
+        await settle(t);
+      }
+      await t.tap(find.text('Kişi ekle'));
+      await settle(t);
+      await t.enterText(find.byType(TextField), 'Can');
+      await t.pump();
+      expect(find.textContaining('sınır konmaz'), findsOne);
+      await t.tap(find.text('Kaydet'));
+      await settle(t);
+      expect(b.calls, ['kid:null:Can:']);
+    });
+
+    testWidgets('eski motorda sınırı olan hesap bağlanmaz, nedeni yazar', (
+      t,
+    ) async {
+      final b = FakeBalance()
+        ..canAdopt = false
+        ..set('s-cocuk', rules: [rule()], profile: '');
+      await open(t, balance: b);
+      await t.tap(find.text('Kişi ekle'));
+      await settle(t);
+      expect(find.widgetWithText(ChoiceChip, 'cocuk'), findsNothing);
+      expect(find.textContaining('Dijital dengeyi güncelleyin'), findsOne);
     });
 
     testWidgets('kullanım saatinde kilit ve uyku seçilemez', (t) async {
@@ -1296,7 +1377,7 @@ void main() {
       b.calls.clear();
       await open(t, balance: b);
       await go(t, 'cocuk');
-      await t.tap(find.text('Kardeşime verdim'));
+      await t.tap(find.text('Birine ver'));
       await settle(t);
       expect(b.calls, isEmpty);
       await t.tap(find.widgetWithText(SimpleDialogOption, 'Ali'));
@@ -1425,7 +1506,7 @@ void main() {
         balance: only()..set('s-ben', shared: true, child: BalanceChild.always),
       );
       await go(t, 'ismail');
-      expect(find.text('Kardeşime verdim'), findsNothing);
+      expect(find.text('Birine ver'), findsNothing);
       s.elevation.active = true;
       await t.tap(find.text('Profil'));
       await settle(t);
@@ -1436,12 +1517,12 @@ void main() {
       await settle(t);
       expect(find.textContaining('süreniz sayılmıyor'), findsOneWidget);
       s.elevation.active = false;
-      await t.tap(find.text('Kardeşime verdim'));
+      await t.tap(find.text('Birine ver'));
       await settle(t);
       expect(s.balance.calls.last, 'child:s-ben:true');
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.textContaining('Süre işliyor'), findsOneWidget);
-      await t.tap(find.text('Geri aldım'));
+      await t.tap(find.text('Geri al'));
       await settle(t);
       expect(s.balance.calls.last, 'child:s-ben:false');
       expect(find.textContaining('süreniz sayılmıyor'), findsOneWidget);
@@ -1572,7 +1653,7 @@ void main() {
     });
   });
 
-  group('hesabımı kardeşim de kullanıyor (6.6.3)', () {
+  group('hesabımı başkası da kullanıyor (7.0.0)', () {
     Future<FakeAgentSession> own(WidgetTester t, FakeBalance b) async {
       b.parent = const BalanceParent();
       final s = await open(t, balance: b);
@@ -1580,59 +1661,57 @@ void main() {
       return s;
     }
 
-    testWidgets('kardeşin hesabı seçilince kuralları taşınır, parola bir kez', (
-      t,
-    ) async {
-      final b = FakeBalance()
-        ..set(
-          's-cocuk',
-          rules: [rule()],
-          hours: () => const BalanceRule(
-            id: 9,
-            minutes: 0,
-            action: BalanceAction.lock,
-            windows: [
-              BalanceWindow(days: [1, 2], from: '09:00', to: '20:00'),
-            ],
-          ),
-          now: const BalanceNow(reason: BalanceReason.limit),
+    testWidgets(
+      'kişinin hesabı seçilince kuralları ve süresi geçer, parola bir kez',
+      (t) async {
+        final b = FakeBalance()
+          ..set(
+            's-cocuk',
+            rules: [rule()],
+            hours: () => const BalanceRule(
+              id: 9,
+              minutes: 0,
+              action: BalanceAction.lock,
+              windows: [
+                BalanceWindow(days: [1, 2], from: '09:00', to: '20:00'),
+              ],
+            ),
+            now: const BalanceNow(reason: BalanceReason.limit),
+          );
+        final s = await own(t, b);
+        await t.tap(find.text('Bu hesabı başkası da kullanıyor'));
+        await settle(t);
+        await t.tap(find.widgetWithText(NavRow, 'cocuk').last);
+        await settle(t);
+        await t.enterText(
+          find.byKey(const Key('secretProof')),
+          FakeElevation.password,
         );
-      final s = await own(t, b);
-      await t.tap(find.text('Bu hesabı kardeşim de kullanıyor'));
-      await settle(t);
-      await t.tap(find.widgetWithText(NavRow, 'cocuk').last);
-      await settle(t);
-      await t.enterText(
-        find.byKey(const Key('secretProof')),
-        FakeElevation.password,
-      );
-      await t.tap(find.text('Aç'));
-      await settle(t);
-      expect(b.calls, [
-        'share:s-yonetici:true:yonetici:gizli',
-        'childOnly:s-yonetici:true',
-        'kid:null:cocuk:',
-        'save:child:2:120:dim',
-        'hours:child:2:12 09:00-20:00:dim',
-        'profile:s-cocuk:child:2',
-        'profile:s-yonetici:child:2',
-      ]);
-      expect(find.byKey(const Key('secretProof')), findsNothing);
-      expect(
-        find.textContaining('cocuk, yonetici hesaplarındaki süre'),
-        findsOne,
-      );
-      // Tek dokunuş: kim olduğu sorulmaz, parola istenmez.
-      s.elevation.active = false;
-      await t.tap(find.text('Kardeşime verdim'));
-      await settle(t);
-      expect(b.calls.last, 'child:s-yonetici:true');
-      expect(find.byType(AlertDialog), findsNothing);
-      expect(find.textContaining('cocuk kullanıyor, onun süresi'), findsOne);
-      expect(find.text('Geri aldım'), findsOne);
-    });
+        await t.tap(find.text('Aç'));
+        await settle(t);
+        expect(b.calls, [
+          'share:s-yonetici:true:yonetici:gizli',
+          'childOnly:s-yonetici:true',
+          'adopt:s-cocuk:cocuk:',
+          'profile:s-yonetici:child:2',
+        ]);
+        expect(find.byKey(const Key('secretProof')), findsNothing);
+        expect(
+          find.textContaining('cocuk, yonetici hesaplarındaki süre'),
+          findsOne,
+        );
+        // Tek dokunuş: kim olduğu sorulmaz, parola istenmez.
+        s.elevation.active = false;
+        await t.tap(find.text('Birine ver'));
+        await settle(t);
+        expect(b.calls.last, 'child:s-yonetici:true');
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(find.textContaining('cocuk kullanıyor, onun süresi'), findsOne);
+        expect(find.text('Geri al'), findsOne);
+      },
+    );
 
-    testWidgets('kapatınca hesap ayrılır, kardeşin profili kalır', (t) async {
+    testWidgets('kapatınca hesap ayrılır, kişi kalır', (t) async {
       final b = FakeBalance();
       await b.kid(null, 'Ali', '');
       b.set(
@@ -1643,7 +1722,7 @@ void main() {
       );
       b.calls.clear();
       await own(t, b);
-      await t.tap(find.text('Bu hesabı kardeşim de kullanıyor'));
+      await t.tap(find.text('Bu hesabı başkası da kullanıyor'));
       await settle(t);
       await t.tap(find.text('Yalnız ben'));
       await settle(t);
@@ -1657,9 +1736,9 @@ void main() {
     testWidgets('parola yazılmadan hiçbir şey değişmez', (t) async {
       final b = FakeBalance();
       await own(t, b);
-      await t.tap(find.text('Bu hesabı kardeşim de kullanıyor'));
+      await t.tap(find.text('Bu hesabı başkası da kullanıyor'));
       await settle(t);
-      await t.tap(find.text('Başka biri'));
+      await t.tap(find.text('Yeni kişi'));
       await settle(t);
       await t.enterText(find.byType(TextField).first, 'Ali');
       await t.pump();
@@ -1865,7 +1944,7 @@ void main() {
         expect(find.text(x), findsOne, reason: x);
       }
       expect(find.text('Süre koy'), findsNothing);
-      expect(find.text('Bu hesabı kardeşim de kullanıyor'), findsNothing);
+      expect(find.text('Bu hesabı başkası da kullanıyor'), findsNothing);
       await t.tap(find.text('Günlük süre'));
       await settle(t);
       expect(find.byKey(const Key('balanceTime')), findsOne);
@@ -2127,7 +2206,7 @@ void main() {
       tray.children_.add(null);
       await settle(t);
       expect(gw.balance.calls.last, 'child:s-cocuk:true');
-      expect(tray.shown.last.$1, 'Bilgisayarı verdin');
+      expect(tray.shown.last.$1, 'Bilgisayarı verdiniz');
       expect(tray.child, isTrue);
       expect(find.byType(LocalBalancePage), findsNothing);
       tray.children_.add(null);

@@ -1,6 +1,6 @@
 # ADR-0073: Çocuk profilleri ve önerilen ayarlar
 
-- **Durum:** Kabul (5.6.4)
+- **Durum:** Kabul (5.6.4); arayüzdeki adı 7.0.0'da **Denetlediklerim** oldu ([ADR-0101](0101-supervised-people.md))
 - **Tarih:** 2026-12-24
 - **Karar veren:** Öneri (plan onaylı); çocukların yaşı ve sayısı kullanıcıdan gelince önerilen değerler gözden geçirilir
 

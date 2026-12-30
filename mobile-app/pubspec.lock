@@ -165,20 +165,20 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/digital_balance_phone"
-      ref: ee8f945e56b3ea9f8182126392a00f8a0e02dbaa
-      resolved-ref: ee8f945e56b3ea9f8182126392a00f8a0e02dbaa
+      ref: "4b8737bab6e90096b73119ec903d26625125b7d9"
+      resolved-ref: "4b8737bab6e90096b73119ec903d26625125b7d9"
       url: "https://github.com/ismail-cankaya/digital-balance.git"
     source: git
-    version: "1.2.2"
+    version: "1.3.0"
   digital_balance_ui:
     dependency: transitive
     description:
       path: "packages/digital_balance_ui"
-      ref: ee8f945e56b3ea9f8182126392a00f8a0e02dbaa
-      resolved-ref: ee8f945e56b3ea9f8182126392a00f8a0e02dbaa
+      ref: "4b8737bab6e90096b73119ec903d26625125b7d9"
+      resolved-ref: "4b8737bab6e90096b73119ec903d26625125b7d9"
       url: "https://github.com/ismail-cankaya/digital-balance.git"
     source: git
-    version: "1.2.2"
+    version: "1.3.0"
   fake_async:
     dependency: transitive
     description:

@@ -5,9 +5,9 @@ import "path/filepath"
 // Balance Dijital denge motorudur (ADR-0099). Özet, digital-balance'ın bu sürümdeki
 // `scripts/release.sh` çıktısıdır; aynı kaynaktan her bilgisayarda aynı dosya çıkar.
 var Balance = Package{
-	Version: "1.1.0",
-	URL:     "https://github.com/ismail-cankaya/digital-balance/releases/download/v1.1.0/digitalbalance.exe",
-	SHA256:  "2ac8bfbf3fe7daec97747574597c3b5be188d19faff3667205757bf77995153e",
+	Version: "1.3.0",
+	URL:     "https://github.com/ismail-cankaya/digital-balance/releases/download/v1.3.0/digitalbalance.exe",
+	SHA256:  "ff59e2ca159551e6593809ba7c78be3ef736ebd732b2b5921e21144b1208959f",
 }
 
 const (

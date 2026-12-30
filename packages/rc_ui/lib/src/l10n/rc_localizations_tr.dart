@@ -4447,7 +4447,7 @@ class RcLocalizationsTr extends RcLocalizations {
       'Önce bir telefon eşleştirin. Yoksa unuttuğunuz parolayı sıfırlayamazsınız.';
 
   @override
-  String get balanceChildStarted => 'Bilgisayarı verdin';
+  String get balanceChildStarted => 'Bilgisayarı verdiniz';
 
   @override
   String get balanceChildStartedHint =>
@@ -4460,22 +4460,22 @@ class RcLocalizationsTr extends RcLocalizations {
   String get auditBalanceChildOnly => 'Sürenin kime işlediğini değiştirme';
 
   @override
-  String get auditBalanceChildOn => 'Çocuk kullanıyor';
+  String get auditBalanceChildOn => 'Bilgisayar birine verildi';
 
   @override
-  String get auditBalanceChildOff => 'Ebeveyn kullanıyor';
+  String get auditBalanceChildOff => 'Bilgisayar geri alındı';
 
   @override
   String get auditBalanceHolidays => 'Tatilleri değiştirme';
 
   @override
-  String get auditBalanceKidSave => 'Çocuk profili kaydedildi';
+  String get auditBalanceKidSave => 'Kişi kaydedildi';
 
   @override
-  String get auditBalanceKidRemove => 'Çocuk profili silindi';
+  String get auditBalanceKidRemove => 'Kişi silindi';
 
   @override
-  String get auditBalanceProfile => 'Hesabı kullanan çocuk değişti';
+  String get auditBalanceProfile => 'Hesabı kullanan kişi değişti';
 
   @override
   String get auditBalanceOff => 'Süre sınırı hizmeti kapalıydı';

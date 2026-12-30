@@ -1086,6 +1086,8 @@ class FakeBalance implements BalanceApi {
         ),
       );
 
+  /// Motor hesabı sınırlarıyla kişiye geçirebiliyor (1.3).
+  bool canAdopt = true;
   BalanceList get _list => BalanceList(
     accounts,
     parent: parent,
@@ -1094,6 +1096,7 @@ class FakeBalance implements BalanceApi {
     quickKey: key,
     categorized: categorized,
     hasWeek: weeks != null,
+    canAdopt: canAdopt,
     giveMax: giveMax,
     engine: engine,
   );
@@ -1442,6 +1445,46 @@ class FakeBalance implements BalanceApi {
   @override
   Future<BalanceList> profile(String sid, String kid) =>
       _do('profile:$sid:$kid', () => set(sid, profile: kid));
+  @override
+  Future<BalanceList> adopt(
+    String sid, {
+    String? kid,
+    String name = '',
+    String age = '',
+  }) => _do('adopt:$sid:${kid ?? '$name:$age'}', () {
+    final from = _of(sid);
+    final to = kid ?? 'child:${accounts.length}';
+    if (kid == null) {
+      accounts = [
+        ...accounts,
+        BalanceAccount(
+          sid: to,
+          name: name,
+          kid: true,
+          age: age,
+          day: from.day,
+          apps: const [],
+          now: from.now,
+        ),
+      ];
+    }
+    set(
+      to,
+      used: _of(to).used + from.used,
+      rules: [
+        for (final r in from.rules)
+          BalanceRule(
+            id: r.id,
+            app: r.app,
+            minutes: r.minutes,
+            action: BalanceAction.dim,
+          ),
+        ..._of(to).rules,
+      ],
+      hours: () => from.hours,
+    );
+    set(sid, profile: to, rules: [], hours: () => null, used: Duration.zero);
+  });
   @override
   Future<BalanceList> child(String sid, bool on, {String? kid}) async {
     if (!on) {

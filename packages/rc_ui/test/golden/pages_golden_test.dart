@@ -57,6 +57,15 @@ void main() {
         nav.openSection(DeviceSection.balance);
         await shot('balance');
         // Kişi, başlıkları ve süre verme (6.5.2).
+        // Kişi ekleme (7.0.0).
+        await t.ensureVisible(find.text('Kişi ekle'));
+        await t.tap(find.text('Kişi ekle'));
+        await settle(t);
+        await t.enterText(find.byType(TextField).last, 'Ayşe');
+        await t.tap(find.text('5-7'));
+        await shot('balance_add');
+        await t.tap(find.text('Vazgeç').last);
+        await settle(t);
         await t.ensureVisible(find.text('cocuk').first);
         await t.tap(find.text('cocuk').first);
         await shot('balance_person');
@@ -108,14 +117,14 @@ void main() {
           await t.tap(find.text('Genel ayarlar'));
           await shot('balance_general');
         }
-        // Kendi hesabını kardeşine vermek (6.6.3).
+        // Kendi hesabını başkasına vermek (6.6.3).
         await t.ensureVisible(find.text('yonetici').first);
         await t.tap(find.text('yonetici').first);
         await settle(t);
         if (!phone) await t.tap(find.text('Özet').last);
         await shot('balance_own');
-        await t.ensureVisible(find.text('Bu hesabı kardeşim de kullanıyor'));
-        await t.tap(find.text('Bu hesabı kardeşim de kullanıyor'));
+        await t.ensureVisible(find.text('Bu hesabı başkası da kullanıyor'));
+        await t.tap(find.text('Bu hesabı başkası da kullanıyor'));
         await settle(t);
         await t.tap(find.text('cocuk').last);
         await settle(t);
@@ -125,8 +134,8 @@ void main() {
         );
         await t.tap(find.text('Aç').last);
         await shot('balance_lend');
-        await t.ensureVisible(find.text('Kardeşime verdim'));
-        await t.tap(find.text('Kardeşime verdim'));
+        await t.ensureVisible(find.text('Birine ver'));
+        await t.tap(find.text('Birine ver'));
         await shot('balance_lent');
         if (phone) {
           t.state<NavigatorState>(find.byType(Navigator).first).pop();

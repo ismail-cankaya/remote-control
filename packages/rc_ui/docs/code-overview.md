@@ -320,3 +320,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-30 | 6.6.5 | Uygulama simgesi `branding/app-icon.svg`'den, 24 px ve altı `app-icon-small.svg`'den `branding/build_icons.py` ile üretilir; Android'in yuvarlak ve tek renkli simgesi `ic_launcher_foreground.xml` ve `ic_launcher_monochrome.xml` |
 | 2026-12-30 | 6.6.6 | Dosyalar'daki video tam ekran olur (`file_viewer.dart`): oynatıcı aynı kalır, yalnız yerleşim değişir. Telefonda `LandscapeScope(portrait:)`, bilgisayarda `DesktopShell.setFullscreen` |
 | 2026-12-30 | 6.6.7 | Arayüz yazıları kısaldı (`rc_tr.arb`, `rc_en.arb`); yazım kuralı `docs/development-guidelines.md` içinde. Dijital denge ekranları 1.2.2 |
+| 2026-12-30 | 7.0.0 | Dijital denge ekranları 1.3.0: Denetlediklerim. Köprüde `balance.adopt` (`windows-agent/internal/server/balance.go`), kurulan motor 1.3.0. Denetim kaydında ve telefon düğmesinde kişiye özel sözler genelleşti |

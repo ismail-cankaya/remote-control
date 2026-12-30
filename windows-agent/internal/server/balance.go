@@ -24,7 +24,7 @@ const eventBalance = "balance.changed"
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
 		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn", "balance.week")
-		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework", "balance.breaks", "balance.taskSave", "balance.taskRemove", "balance.taskAnswer")
+		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.adopt", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework", "balance.breaks", "balance.taskSave", "balance.taskRemove", "balance.taskAnswer")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
 	localPolicy.Add(authz.Paired, "balance.ask", "balance.taskDone")
@@ -243,7 +243,7 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 		if detail = s.balanceDetail(msg); s.d.Authz != nil && s.d.Authz.Audit() != nil {
 			s.d.Authz.Record(by, msg.Method, audit.ResultAllowed, detail)
 		}
-	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework", "balance.breaks", "balance.profile":
+	case "balance.save", "balance.hours", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.homework", "balance.breaks", "balance.profile", "balance.adopt":
 		if s.d.Authz != nil { // sınır kondu: yönetici olduğu gösterilmeden açılanlar kapanır
 			s.d.Authz.EndUnproven(by.ID)
 		}

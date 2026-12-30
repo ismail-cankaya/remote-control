@@ -4517,22 +4517,22 @@ class RcLocalizationsEn extends RcLocalizations {
   String get auditBalanceChildOnly => 'Change whose time is counted';
 
   @override
-  String get auditBalanceChildOn => 'A child is using it';
+  String get auditBalanceChildOn => 'Computer handed over';
 
   @override
-  String get auditBalanceChildOff => 'A parent is using it';
+  String get auditBalanceChildOff => 'Computer taken back';
 
   @override
   String get auditBalanceHolidays => 'Change holidays';
 
   @override
-  String get auditBalanceKidSave => 'Child profile saved';
+  String get auditBalanceKidSave => 'Person saved';
 
   @override
-  String get auditBalanceKidRemove => 'Child profile deleted';
+  String get auditBalanceKidRemove => 'Person deleted';
 
   @override
-  String get auditBalanceProfile => 'Child using the account changed';
+  String get auditBalanceProfile => 'Person using the account changed';
 
   @override
   String get auditBalanceOff => 'The time limit service was off';

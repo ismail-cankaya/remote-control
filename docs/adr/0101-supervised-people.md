@@ -1,8 +1,8 @@
 # ADR-0101: Denetlediklerim
 
-- **Durum:** Önerildi (7.0.0)
+- **Durum:** Kabul (7.0.0)
 - **Tarih:** 2026-12-30
-- **Karar veren:** Kullanıcı (kişi listesi, yaşa göre süre, bağlı hesap, kişiye özel sözlerin kalkması); işaretli (öneri) maddeler onay bekliyor
+- **Karar veren:** Kullanıcı (kişi listesi, yaşa göre süre, bağlı hesap, kişiye özel sözlerin kalkması); İsmail 2026-12-30'da "7.0.0'a başla" dedi. (öneri) işaretli maddeler öneridir
 
 ## Bağlam
 6.6.3'teki "Kardeşime verdim" sözleri tek bir aileye göreydi. Uygulama başkalarının da işine yaramalı. Altyapı hazır: [çocuk profilleri](0073-child-profiles.md), [ortak hesap](0070-shared-account-and-parent-password.md) ve ["Şimdi çocuk kullanıyor"](0071-child-in-use-mode.md).
@@ -49,5 +49,5 @@ Bir eksik var. Bir hesabı profile bağlamak bugün hesabın kurallarını uygul
 - Olumlu: her aile kendi kişilerini ekler, kurulu düzen bozulmaz.
 - Maliyet: önce Dijital denge 1.3.0 yayımlanmalı. Yayımlama ayrıca onay ister.
 - **Sınır:** aynı kişinin iki bilgisayardaki süresi toplanmaz.
-- **Sınır:** yarım ekranlar 1.2.0 metinleriyle yazıldı, 1.2.2 üstüne uyarlanacak.
+- **Sınır:** sınırı olan hesabı bağlamak Dijital denge 1.3.0 ister. Eski motorda kişi eklenir, sınırlı hesap bağlanmaz.
 - Etkilenen projeler: `digital-balance` (motor ve ekranlar), `rc_ui`, `desktop-app`, `mobile-app`.

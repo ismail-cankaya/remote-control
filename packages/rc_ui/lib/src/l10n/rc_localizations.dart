@@ -7856,7 +7856,7 @@ abstract class RcLocalizations {
   /// Şimdi çocuk kullanıyor (5.6.2)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayarı verdin'**
+  /// **'Bilgisayarı verdiniz'**
   String get balanceChildStarted;
 
   /// Şimdi çocuk kullanıyor (5.6.2)
@@ -7880,13 +7880,13 @@ abstract class RcLocalizations {
   /// Şimdi çocuk kullanıyor (5.6.2)
   ///
   /// In tr, this message translates to:
-  /// **'Çocuk kullanıyor'**
+  /// **'Bilgisayar birine verildi'**
   String get auditBalanceChildOn;
 
   /// Şimdi çocuk kullanıyor (5.6.2)
   ///
   /// In tr, this message translates to:
-  /// **'Ebeveyn kullanıyor'**
+  /// **'Bilgisayar geri alındı'**
   String get auditBalanceChildOff;
 
   /// Günlere göre süre ve tatiller (5.6.3)
@@ -7898,19 +7898,19 @@ abstract class RcLocalizations {
   /// Çocuk profilleri (5.6.4)
   ///
   /// In tr, this message translates to:
-  /// **'Çocuk profili kaydedildi'**
+  /// **'Kişi kaydedildi'**
   String get auditBalanceKidSave;
 
   /// Çocuk profilleri (5.6.4)
   ///
   /// In tr, this message translates to:
-  /// **'Çocuk profili silindi'**
+  /// **'Kişi silindi'**
   String get auditBalanceKidRemove;
 
   /// Çocuk profilleri (5.6.4)
   ///
   /// In tr, this message translates to:
-  /// **'Hesabı kullanan çocuk değişti'**
+  /// **'Hesabı kullanan kişi değişti'**
   String get auditBalanceProfile;
 
   /// Koruma rehberi (5.6.6)

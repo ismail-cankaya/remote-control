@@ -57,8 +57,9 @@ Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekrand
 | `balance.childOnly` | `{sid, on: bool}` — ortak hesapta süre yalnız çocuk kullanırken işlesin. Açınca `child` `off` olur |
 | `balance.childOn`, `balance.childOff` | `{sid?, profile?}` / `{sid}` — "Şimdi çocuk kullanıyor". `childOn` `admin` istemez, `sid` yoksa ekrandaki hesaptır. `childOnly` açık değilse `unavailable` (`no_child_mode`). `profile` kullanan çocuktur, yoksa son seçilen; açıkken başka çocuğa geçmek `admin` ister (`admin_required`) |
 | `balance.kidSave` | `{sid?, name, age?}` — çocuk profili ekler ya da adını ve yaşını değiştirir. `name` 1-40 karakter, `age` `2-4` \| `5-7` \| `8-12` \| `13-17` ya da boş. Aynı ad `conflict` (`name_taken`), en çok 10 profil |
-| `balance.kidRemove` | `{sid}` — profili, sınırlarını ve kullanım kaydını siler |
+| `balance.kidRemove` | `{sid}` — profili, sınırlarını ve kullanım kaydını siler. 1.3: bağlı hesabın kendi eski sınırları da kalkar, ortak hesabınkiler kalır |
 | `balance.profile` | `{sid, profile}` — Windows hesabını profile bağlar; boş `profile` ayırır. Başka yönetici kalmıyorsa hata `balance.save` ile aynıdır |
+| `balance.adopt` (1.3) | `{sid, profile}` ya da `{sid, name, age?}` — Windows hesabını kişiye bağlar ve hesabın sınırlarını, görevlerini, izinli uygulamalarını, bugünkü ve ek süresini, kullanım kaydını kişiye geçirir. `profile` yoksa kişi de açılır. Tek işlemdir: ya hepsi geçer ya hiçbiri. İkisinde de olan sınırda kişininki kalır, `lock` ve `sleep` `dim` olur. Hesap zaten bağlıysa `invalid_params`. Yalnız `balance.get` yanıtında `adopt: true` varsa sorulabilir |
 | `balance.align` | `{sid}` — sayılan günü ve saat dilimini bilgisayarınkine getirir |
 | `balance.gate` | `{sid, mode: "open"\|"allow"\|"approve"}` — listede olmayan uygulama açılsın mı. `allow`: yalnız izinliler. `approve`: yalnız seçildiği anda bilgisayarda olanlar; uygulama listesi hazır değilse hata |
 | `balance.gateApp` | `{sid, app, rule: "allow"\|"block"\|""}` — uygulamayı izinlilere ya da engellilere koyar, `""` listeden çıkarır. `app` `balance.save`'deki gibidir; en çok 200 uygulama |

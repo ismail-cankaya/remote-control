@@ -1,3 +1,4 @@
+Denetlediklerim geldi: kişi ekleyin, yaşına göre önerilen süreyi seçin, kendi Windows hesabını bağlayın. Hesabın sınırları ve bugünkü süresi kaybolmadan kişiye geçer. Bunun için Dijital denge sayfasında Güncelle'ye dokunun.
 Uygulamadaki açıklamalar kısaldı ve sadeleşti. Başlığı yeten yerlerde açıklama kalktı.
 Dosyalar'daki videolar tam ekran açılıyor. Telefon kendiliğinden yan döner. Bilgisayarda çift tıklayın ya da F'ye basın, Esc ile çıkın.
 Uygulamanın simgesi değişti: bilgisayar ekranı, içinde fare imleci ve önünde telefon. Uygulamanın adı, eşleşmeleriniz ve ayarlarınız aynı.

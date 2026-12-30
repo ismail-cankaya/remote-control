@@ -456,7 +456,7 @@ void main() {
       expect(list.singleWhere((a) => a.sid == child.sid).profile, isEmpty);
       expect(list.any((a) => a.limited), isFalse);
 
-      // Yönetici hesabı kardeşle paylaşılır (6.6.3): kuralları profile geçer, süre tek olur.
+      // Yönetici hesabı başkasıyla paylaşılır (6.6.3): onun kuralları profile geçer, süre tek olur.
       const own = 'S-1-5-21-0-1002';
       await balance.save(child.sid, minutes: 90, action: BalanceAction.lock);
       await balance.hours(child.sid, const [
@@ -471,6 +471,8 @@ void main() {
       list = await lendAccount(balance, own, who: child.sid);
       final both = list.kids!.single;
       expect(both.name, child.shortName);
+      expect(list.canAdopt, isTrue);
+      expect(list.singleWhere((a) => a.sid == child.sid).profile, both.sid);
       expect(
         (both.limit!.minutes, both.limit!.action),
         (90, BalanceAction.dim),
