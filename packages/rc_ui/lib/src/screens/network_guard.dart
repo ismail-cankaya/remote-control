@@ -194,7 +194,12 @@ GuardController _openGuard(WidgetRef ref, String? id) {
     id: id ?? '',
     approver: id == null || approver == null
         ? null
-        : _Approver(approver, id, () => ref.read(l10nProvider)),
+        : _Approver(
+            approver,
+            id,
+            () => ref.read(l10nProvider),
+            () => ref.read(appPrefsProvider).approveBy == ApproveBy.fingerprint,
+          ),
     // Cihazın başındaki sayfa kural değiştirmez; bekleyeni olmaz.
     store: id == null ? null : ref.read(guardStoreProvider),
     local: id == null,
@@ -310,10 +315,11 @@ class _Link implements GuardLink {
 
 /// Dijital dengedeki onay anahtarı burada da kullanılır (ADR-0076).
 class _Approver implements GuardApprover {
-  _Approver(this._a, this._id, this._l10n);
+  _Approver(this._a, this._id, this._l10n, this._onlyFingerprint);
   final QuickApprover _a;
   final String _id;
   final RcLocalizations Function() _l10n;
+  final bool Function() _onlyFingerprint;
 
   Future<T> _try<T>(Future<T> Function() f) async {
     try {
@@ -328,7 +334,8 @@ class _Approver implements GuardApprover {
   @override
   Future<bool> has() => _try(() => _a.has(_id));
   @override
-  Future<String> create() => _try(() => _a.create(_id));
+  Future<String> create() =>
+      _try(() => _a.create(_id, onlyFingerprint: _onlyFingerprint()));
   @override
   Future<String?> sign(
     String nonce, {

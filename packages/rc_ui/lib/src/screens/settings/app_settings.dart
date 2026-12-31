@@ -9,6 +9,7 @@ import '../../state/notification_mirror.dart';
 import '../../state/providers.dart';
 import '../../widgets/settings_group.dart';
 import '../client_name_dialog.dart';
+import 'approval_page.dart';
 import 'look_settings.dart';
 
 /// Verilen başlıkla klasör seçme penceresi; seçilmezse null.
@@ -106,6 +107,7 @@ class AppSettings extends ConsumerWidget {
             ),
           ],
         ),
+        const ApprovalGroup(),
         SettingsGroup(
           title: l10n.appFiles,
           children: [

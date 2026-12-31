@@ -121,6 +121,8 @@ type ControlServer struct {
 	// localEvent, olayı yerel kanaldaki uygulamalara iletir (NewAdminServer bağlar).
 	localEvent func(event string, data any)
 	quick      quickNonces
+	// adminNonces Yönetici Modu'nu parmak iziyle açmak içindir.
+	adminNonces quickNonces
 	// guardNonces Güvenlik ağı sayfasını parmak iziyle açmak içindir.
 	guardNonces quickNonces
 	// manage, admin.* isteğini uzaktan çalıştırır (NewAdminServer bağlar).

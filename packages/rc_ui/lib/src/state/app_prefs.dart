@@ -29,6 +29,15 @@ enum AppLanguage {
 /// Uygulama açılınca gösterilen sayfa.
 enum StartPage { devices, lastDevice }
 
+/// Bilgisayarın parolası yerine telefonun onayı (ADR-0114).
+enum ApproveBy {
+  off,
+
+  /// Parmak izi ya da telefon şifresi.
+  any,
+  fingerprint,
+}
+
 /// Planlanan sunum süresi seçenekleri (dakika); 0: sınır yok.
 const kPresentationMinutes = [0, 5, 10, 15, 20, 30, 45, 60, 90];
 
@@ -110,6 +119,7 @@ class AppPrefs {
     this.auditMarks = const {},
     this.outbox = const {},
     this.quickKeys = const QuickKeys(),
+    this.approveBy = ApproveBy.off,
   });
 
   final AppLanguage language;
@@ -210,6 +220,9 @@ class AppPrefs {
   /// Telefonun ana sayfasındaki tuşlar (7.3.0); bütün cihazlarda aynıdır.
   final QuickKeys quickKeys;
 
+  /// Yalnız telefon: parola yerine parmak izi.
+  final ApproveBy approveBy;
+
   AppPrefs copyWith({
     AppLanguage? language,
     ThemeMode? mode,
@@ -254,6 +267,7 @@ class AppPrefs {
     Map<String, AuditMark>? auditMarks,
     Map<String, List<OutgoingMessage>>? outbox,
     QuickKeys? quickKeys,
+    ApproveBy? approveBy,
   }) => AppPrefs(
     language: language ?? this.language,
     mode: mode ?? this.mode,
@@ -299,10 +313,12 @@ class AppPrefs {
     auditMarks: auditMarks ?? this.auditMarks,
     outbox: outbox ?? this.outbox,
     quickKeys: quickKeys ?? this.quickKeys,
+    approveBy: approveBy ?? this.approveBy,
   );
 
   Map<String, Object?> toJson() => {
     'quickKeys': quickKeys.toJson(),
+    'approveBy': approveBy.name,
     'language': language.name,
     'mode': mode.name,
     'theme': theme.name,
@@ -371,6 +387,7 @@ class AppPrefs {
     };
     return AppPrefs(
       quickKeys: QuickKeys.fromJson(json['quickKeys']),
+      approveBy: pick('approveBy', ApproveBy.values, d.approveBy),
       language: pick('language', AppLanguage.values, d.language),
       mode: pick('mode', ThemeMode.values, d.mode),
       theme: pick('theme', RcThemeId.values, d.theme),

@@ -112,7 +112,7 @@ func testParent(t *testing.T, try func(string, func() error) error, b **digitalb
 			if password == "" || account == "cocuk" && password == authz.FakePassword {
 				return "", authz.ErrNotAdmin
 			}
-			return parentSID, authz.FakeVerifier{}.VerifyAdmin(account, password)
+			return authz.FakeVerifier{}.VerifyAdmin(account, password)
 		}})
 	if err != nil {
 		t.Fatal(err)
@@ -172,6 +172,7 @@ func balanceEnvAt(t *testing.T, addr string) (*env, *AdminServer, *digitalbalanc
 			}
 			o.Admins = authz.FakeVerifier{}
 			o.Parent, o.ParentSet = p.Check, p.Set
+			o.Key = p.KeyGrant
 		})
 		d.Authz = az
 	})

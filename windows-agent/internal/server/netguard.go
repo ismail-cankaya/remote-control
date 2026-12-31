@@ -62,6 +62,7 @@ type NetguardService interface {
 type guardProof struct {
 	mu    sync.Mutex
 	until time.Time
+	grant authz.Grant // parolası ya da anahtarı
 }
 
 // ok kanıt geçerliyse süresini uzatır.
@@ -75,7 +76,14 @@ func (g *guardProof) ok(now time.Time) bool {
 	return true
 }
 
-func (g *guardProof) set(until time.Time) { g.mu.Lock(); g.until = until; g.mu.Unlock() }
+func (g *guardProof) set(until time.Time, by authz.Grant) {
+	g.mu.Lock()
+	g.until, g.grant = until, by
+	g.mu.Unlock()
+}
+
+// by kanıtın parolasıdır; parmak iziyle açılmışsa boştur, anahtar yeni bir anahtarı tanıtamaz.
+func (g *guardProof) by() authz.Grant { g.mu.Lock(); defer g.mu.Unlock(); return g.grant }
 
 type unlockParams struct {
 	Account   string `json:"account"`
@@ -86,8 +94,16 @@ type unlockParams struct {
 // unlockText telefonun imzaladığı metindir.
 func unlockText(device, nonce string) string { return "rc-netguard-unlock\n" + device + "\n" + nonce }
 
-// verifyQuick imzayı kumandanın kayıtlı onay anahtarıyla doğrular.
+// verifyQuick parola yerine geçen imzayı doğrular; anahtarı o parola tanıtmış olmalıdır (ADR-0114).
 func (s *ControlServer) verifyQuick(client, text, signature string) error {
+	if !s.d.Parent.KeyProves(client) {
+		return errQuickProof
+	}
+	return s.verifyKey(client, text, signature)
+}
+
+// verifyKey imzayı kumandanın kayıtlı onay anahtarıyla doğrular.
+func (s *ControlServer) verifyKey(client, text, signature string) error {
 	der, err := s.d.Parent.QuickKey(client)
 	if err != nil {
 		return err
@@ -119,7 +135,7 @@ func (s *ControlServer) netguard(ctx context.Context, by authz.Subject, client s
 	case "netguard.status":
 		return s.guardStatus(ctx, by, client, g), nil
 	case "netguard.lock":
-		g.set(time.Time{})
+		g.set(time.Time{}, authz.Grant{})
 		return map[string]any{}, nil
 	case "netguard.nonce":
 		return map[string]any{"nonce": s.guardNonces.issue(client, time.Now())}, nil
@@ -135,7 +151,7 @@ func (s *ControlServer) netguard(ctx context.Context, by authz.Subject, client s
 		if s.d.Parent == nil {
 			return nil, elevationErr(authz.ErrAuditUnavailable)
 		}
-		if err := s.setQuickKey(authz.Subject{ID: by.ID, Name: by.Name}, msg); err != nil {
+		if err := s.setQuickKey(by, msg, g.by()); err != nil {
 			return nil, err
 		}
 		return s.guardStatus(ctx, by, client, g), nil
@@ -197,8 +213,7 @@ func (s *ControlServer) guardStatus(ctx context.Context, by authz.Subject, clien
 	if b := s.d.Parent; b != nil {
 		auth["parentPassword"] = b.Set()
 		if !by.Local {
-			key, err := b.QuickKey(by.ID)
-			auth["key"] = err == nil && key != nil
+			auth["key"] = b.KeyProves(by.ID)
 		}
 	}
 	out["auth"] = auth
@@ -231,6 +246,7 @@ func (s *ControlServer) guardUnlock(by authz.Subject, client string, g *guardPro
 		return elevationErr(authz.ErrAuditUnavailable)
 	}
 	var err error
+	var grant authz.Grant
 	if p.Signature != "" && !by.Local {
 		if nonce := s.guardNonces.take(client, time.Now()); nonce == "" {
 			err = errQuickProof
@@ -238,7 +254,7 @@ func (s *ControlServer) guardUnlock(by authz.Subject, client string, g *guardPro
 			err = s.verifyQuick(by.ID, unlockText(s.d.ID.DeviceID, nonce), p.Signature)
 		}
 	} else {
-		err = s.d.Parent.Prove(by.Key(), strings.TrimSpace(p.Account), p.Password)
+		grant, err = s.d.Parent.ProveGrant(by.Key(), strings.TrimSpace(p.Account), p.Password)
 	}
 	if err != nil {
 		m.Record(by, msg.Method, audit.ResultDenied, "")
@@ -248,7 +264,7 @@ func (s *ControlServer) guardUnlock(by authz.Subject, client string, g *guardPro
 		return s.parentErr(msg.Method, err)
 	}
 	m.Record(by, msg.Method, audit.ResultAllowed, "")
-	g.set(time.Now().Add(guardIdle))
+	g.set(time.Now().Add(guardIdle), grant)
 	return nil
 }
 

@@ -147,7 +147,7 @@ func (z lazyLimits) Name(sid string) string  { return z.l.balance.Name(sid) }
 // Deneme ajanının bilgisayarı: bir standart, bir yönetici hesap (digitalbalance-testengine ile aynı).
 const (
 	fakeKid   = "S-1-5-21-0-1001"
-	fakeAdmin = "S-1-5-21-0-1002"
+	fakeAdmin = authz.FakeAdminSID
 )
 
 func fakeAccounts() ([]parent.Account, error) {
@@ -159,7 +159,7 @@ func fakeWindows(account, password string) (string, error) {
 	if password == "" || account == "cocuk" && password == authz.FakePassword {
 		return "", authz.ErrNotAdmin
 	}
-	return fakeAdmin, authz.FakeVerifier{}.VerifyAdmin(account, password)
+	return authz.FakeVerifier{}.VerifyAdmin(account, password)
 }
 
 // needAccount: bilgisayarda süre sınırı varsa Yönetici Modu yalnız ekrandaki kişi sınırsız bir
@@ -224,6 +224,14 @@ func noticeOf(user, sid, host string, known []digitalbalance.Account, accounts [
 // ebeveyn parolası konunca yalnız o geçer (ADR-0070).
 func (l *limits) allowed(sid string) bool {
 	return l.balance == nil || !l.balance.Limited(sid) || l.balance.Shared(sid) && !l.parent.Set()
+}
+
+// keyGrant öznenin onay anahtarının geçen kanıtıdır.
+func (l *limits) keyGrant(subject string) authz.Grant {
+	if l.parent == nil {
+		return authz.Grant{}
+	}
+	return l.parent.KeyGrant(subject)
 }
 
 func (l *limits) parentSet() bool { return l.parent != nil && l.parent.Set() }

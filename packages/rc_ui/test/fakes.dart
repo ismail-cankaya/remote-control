@@ -460,7 +460,7 @@ Capabilities withClipboard(
 );
 
 /// Parolası [password] olan Yönetici Modu.
-class FakeElevation implements ElevationApi {
+class FakeElevation implements ElevationKeyApi {
   FakeElevation({this.method = ElevationMethod.password});
   static const password = 'gizli';
   ElevationMethod method;
@@ -484,6 +484,39 @@ class FakeElevation implements ElevationApi {
   /// Verilirse `begin` bu hatayı fırlatır.
   Object? beginError;
 
+  /// null: 7.6.0 öncesi bilgisayar.
+  bool? key;
+  Object? signError;
+  Object? keyError;
+  @override
+  Future<String> nonce() async => 'n1';
+  @override
+  Future<ElevationStatus> beginSigned(String signature, String task) async {
+    calls.add('signed:$signature:$task');
+    if (signError case final e?) throw e;
+    set(true);
+    return now;
+  }
+
+  @override
+  Future<ElevationStatus> setKey(
+    String key, {
+    String? password,
+    String? account,
+  }) async {
+    calls.add('key:$key:$account:$password');
+    if (keyError case final e?) throw e;
+    if (key.isNotEmpty && password != FakeElevation.password) {
+      throw const RcRemoteException('permission_denied', 'Parola yanlış', {
+        'reason': 'bad_password',
+        'remainingAttempts': 4,
+      });
+    }
+    this.key = key.isNotEmpty;
+    ctl.add(now);
+    return now;
+  }
+
   ElevationStatus get now => ElevationStatus(
     active: active,
     method: method,
@@ -493,6 +526,7 @@ class FakeElevation implements ElevationApi {
     notice: accountRequired && !active ? notice : null,
     lockedBy: lockedBy,
     permit: permit,
+    key: key,
     idle: active ? const Duration(minutes: 10) : Duration.zero,
     remaining: active ? const Duration(minutes: 10) : Duration.zero,
   );
@@ -1185,11 +1219,20 @@ class FakeApprover implements QuickApprover {
   String? signature = 'imza';
   @override
   Future<bool> available() async => ready;
+  bool hasFinger = true;
+  bool hasPin = true;
+  final only = <String>{};
+  final titles = <String>[];
+  @override
+  Future<bool> fingerprint() async => hasFinger;
+  @override
+  Future<bool> pin() async => hasPin;
   @override
   Future<bool> has(String deviceId) async => keys.contains(deviceId);
   @override
-  Future<String> create(String deviceId) async {
+  Future<String> create(String deviceId, {bool onlyFingerprint = false}) async {
     keys.add(deviceId);
+    onlyFingerprint ? only.add(deviceId) : only.remove(deviceId);
     return 'QUJD';
   }
 
@@ -1201,8 +1244,10 @@ class FakeApprover implements QuickApprover {
     String text, {
     required String title,
     required String cancel,
+    String? subtitle,
   }) async {
     signed.add(text);
+    titles.add('$title/$subtitle/$cancel');
     return signature;
   }
 }

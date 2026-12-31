@@ -2,4 +2,4 @@
 package version
 
 // Version, rc-service ve rc-session sürümüdür.
-const Version = "7.5.2"
+const Version = "7.6.0"

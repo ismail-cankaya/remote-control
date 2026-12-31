@@ -190,7 +190,7 @@ func (s *ControlServer) announceMessage(client, event string, data map[string]an
 // forgetMessages eşleşmesi kaldırılan kumandanın konuşmasını ve hızlı işlem anahtarını siler.
 func (s *ControlServer) forgetMessages(client string) {
 	if b := s.d.Parent; b != nil { // hızlı işlem onayı da eşleşmeyle biter
-		if err := b.SetQuickKey(client, nil); err != nil {
+		if err := b.SetQuickKey(remotePrefix+client, nil, authz.Grant{}); err != nil {
 			s.d.Log.Warn("onay anahtarı silinemedi", "err", err)
 		}
 	}

@@ -46,12 +46,12 @@ type AdminLogon struct {
 }
 
 // VerifyAdmin parola doğru ama hesap yönetici değilse ya da kendisi sınırlıysa ErrNotAdmin döner.
-func (v AdminLogon) VerifyAdmin(account, password string) error {
+func (v AdminLogon) VerifyAdmin(account, password string) (string, error) {
 	sid, err := LogonAdmin(account, password)
 	if err == nil && v.Allowed != nil && !v.Allowed(sid) {
-		return ErrNotAdmin
+		return "", ErrNotAdmin
 	}
-	return err
+	return sid, err
 }
 
 // LogonAdmin bir Windows yönetici hesabının parolasını doğrular ve SID'ini döner. Hesap yönetici

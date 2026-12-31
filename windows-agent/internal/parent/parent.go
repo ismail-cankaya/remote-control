@@ -92,6 +92,9 @@ func Open(o Options) (*Service, error) {
 	if err := o.DB.Migrate("balance", schema...); err != nil {
 		return nil, err
 	}
+	if err := o.DB.Migrate("approve", keySchema); err != nil {
+		return nil, err
+	}
 	s := &Service{o: o, rounds: kdfRounds, revision: time.Now().UnixMilli()}
 	err := o.DB.QueryRow(`SELECT opener, salt, hash, rounds, reset_remote FROM balance_parent WHERE id = 1`).
 		Scan(&s.secret.opener, &s.secret.Salt, &s.secret.Hash, &s.secret.Rounds, &s.secret.resetRemote)
@@ -226,11 +229,23 @@ func (s *Service) windows(key, account, password string) (sid string, err error)
 // Prove ebeveyn parolasını, konmamışsa account Windows yöneticisinin parolasını doğrular. Yetki
 // oturumu açmaz; tek bir işlemin kanıtıdır.
 func (s *Service) Prove(key, account, password string) error {
-	if password == "" {
-		return authz.ErrPasswordRequired
-	}
-	_, err := s.prove(key, account, password)
+	_, err := s.ProveGrant(key, account, password)
 	return err
+}
+
+// ProveGrant, Prove gibidir; doğrulanan kanıtı da döner.
+func (s *Service) ProveGrant(key, account, password string) (authz.Grant, error) {
+	if password == "" {
+		return authz.Grant{}, authz.ErrPasswordRequired
+	}
+	sid, err := s.prove(key, account, password)
+	switch {
+	case err != nil:
+		return authz.Grant{}, err
+	case sid == "":
+		return authz.Grant{Grade: authz.GradeParent}, nil
+	}
+	return authz.Grant{Grade: authz.GradeAdmin, Who: sid}, nil
 }
 
 func (s *Service) prove(key, account, password string) (opener string, err error) {
@@ -290,6 +305,8 @@ type Change struct {
 	ResetRemote                *bool
 	// Remote: istek eşleşmiş bir telefondan. Admin: Yönetici Modu açık.
 	Remote, Admin bool
+	// Client isteği yapan kumandadır; bilgisayarda boş.
+	Client string
 }
 
 // SetParent ebeveyn parolasını koyar, değiştirir ya da kaldırır. reset: bugünkü parola
@@ -359,6 +376,9 @@ func (s *Service) SetParent(key string, c Change) (reset bool, err error) {
 	}
 	if err = s.save(p); err == nil {
 		s.revision++ // eski parolayla açılmış seçim ekranı kapansın
+		if c.New != nil {
+			err = s.reproveKeys(c.Client, p.set())
+		}
 	}
 	s.mu.Unlock()
 	if err != nil {
@@ -408,26 +428,5 @@ func (s *Service) save(p secret) error {
 	if err == nil {
 		s.secret = p
 	}
-	return err
-}
-
-// QuickKey kumandanın kayıtlı onay anahtarıdır (SPKI); yoksa nil.
-func (s *Service) QuickKey(client string) ([]byte, error) {
-	var key []byte
-	err := s.o.DB.QueryRow(`SELECT key FROM balance_quick WHERE client = ?`, client).Scan(&key)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, nil
-	}
-	return key, err
-}
-
-// SetQuickKey anahtarı değiştirir; boş key siler.
-func (s *Service) SetQuickKey(client string, key []byte) error {
-	if len(key) == 0 {
-		_, err := s.o.DB.Exec(`DELETE FROM balance_quick WHERE client = ?`, client)
-		return err
-	}
-	_, err := s.o.DB.Exec(`INSERT INTO balance_quick (client, key) VALUES (?, ?)
-		ON CONFLICT (client) DO UPDATE SET key = excluded.key`, client, key)
 	return err
 }

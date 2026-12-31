@@ -9616,6 +9616,186 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Konuşma tanınamadı. Yeniden deneyin.'**
   String get voiceFailed;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parmak iziyle onay'**
+  String get fingerTitle;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola yerine parmak izi'**
+  String get fingerRowHint;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcı adı ve parola yerine bu telefon onaylar'**
+  String get fingerHint;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay'**
+  String get fingerGroup;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapalı'**
+  String get fingerOff;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay yolu'**
+  String get fingerMethod;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parmak izi veya telefon şifresi'**
+  String get fingerAny;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız parmak izi'**
+  String get fingerOnly;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonunuzun şifresini bilen başka biri varsa'**
+  String get fingerOnlyHint;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre sınırı koyduğunuz bir bilgisayar var. O kişi telefonunuzun şifresini biliyorsa yalnız parmak izini seçin.'**
+  String get fingerAdvice;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Android sürümünde yalnız parmak izi çalışır'**
+  String get fingerAnyMissing;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefonda kayıtlı parmak izi yok'**
+  String get fingerOnlyMissing;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce telefonunuza ekran kilidi ya da parmak izi ekleyin'**
+  String get fingerMissing;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarlar'**
+  String get fingerComputers;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola bir daha sorulmaz'**
+  String get fingerPcOn;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk onayda parola bir kez sorulur'**
+  String get fingerPcOff;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayar onayı kendi ekranında soruyor'**
+  String get fingerPcPrompt;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayardaki uygulamayı güncelleyin'**
+  String get fingerPcOld;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an bağlı değil'**
+  String get fingerPcOffline;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get fingerOpen;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get fingerClose;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarlar parolayı bir kez daha soracak'**
+  String get fingerChanged;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir kez sorulur, sonra parmak iziniz yeter.'**
+  String get fingerOnce;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola ile onayla'**
+  String get fingerUsePassword;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Parmak iziyle onay ayarı'**
+  String get auditElevationKey;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda parmak izi ya da şifre'**
+  String get auditByKey;
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için onayı aç'**
+  String fingerSetup(String name);
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için açıldı'**
+  String fingerOpened(String name);
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} yeniden parola soracak'**
+  String fingerClosed(String name);
+
+  /// Parmak iziyle onay (7.6.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonun onayı doğrulanamadı'**
+  String get auditWhySignature;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

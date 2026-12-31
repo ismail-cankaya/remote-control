@@ -29,6 +29,11 @@ func TestBalanceQuick(t *testing.T) {
 	if got := errorOf(t, c.call("balance.quickKey", map[string]any{"key": "YWJj"})).Code; got != "invalid_params" {
 		t.Errorf("bozuk anahtar: %s", got)
 	}
+	// Kendi parolasıyla açılmış yetki, yönetici parolası isteyen işin anahtarını tanıtamaz (ADR-0114).
+	if r := resultOf(t, c.call("balance.quickKey", pub)); r["quick"].(map[string]any)["key"] != false {
+		t.Errorf("sıradan parolanın anahtarı geçti %v", r["quick"])
+	}
+	c.call("elevation.end", map[string]any{})
 	resultOf(t, c.call("elevation.begin", map[string]any{"account": "yonetici", "password": authz.FakePassword}))
 	r := resultOf(t, c.call("balance.quickKey", pub))
 	if r["quick"].(map[string]any)["key"] != true {

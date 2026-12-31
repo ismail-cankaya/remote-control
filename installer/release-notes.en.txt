@@ -1,3 +1,4 @@
+On your phone, approve with your fingerprint or phone passcode instead of typing a user name and password. Turn it on in Settings > App > Fingerprint approval.
 Digital balance also counts games and videos opened in the browser. Type a site address when choosing an app to limit or block that site.
 Time on two computers can count toward one daily limit. Add the other computer on the person's Time page in Digital balance. Update both computers.
 You can set a daily limit and allowed hours for a phone. Allow it on the phone's Child mode page, then choose the phone in Digital balance on your other device.

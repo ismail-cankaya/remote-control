@@ -5548,4 +5548,106 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get voiceFailed => 'Speech recognition failed. Try again.';
+
+  @override
+  String get fingerTitle => 'Fingerprint approval';
+
+  @override
+  String get fingerRowHint => 'Fingerprint instead of a password';
+
+  @override
+  String get fingerHint =>
+      'This phone approves instead of a user name and password';
+
+  @override
+  String get fingerGroup => 'Approval';
+
+  @override
+  String get fingerOff => 'Off';
+
+  @override
+  String get fingerMethod => 'How to approve';
+
+  @override
+  String get fingerAny => 'Fingerprint or phone passcode';
+
+  @override
+  String get fingerOnly => 'Fingerprint only';
+
+  @override
+  String get fingerOnlyHint => 'If someone else knows your phone passcode';
+
+  @override
+  String get fingerAdvice =>
+      'One of your computers has a time limit. If that person knows your phone passcode, choose fingerprint only.';
+
+  @override
+  String get fingerAnyMissing =>
+      'Only fingerprints work on this Android version';
+
+  @override
+  String get fingerOnlyMissing => 'This phone has no saved fingerprint';
+
+  @override
+  String get fingerMissing =>
+      'First add a screen lock or fingerprint to your phone';
+
+  @override
+  String get fingerComputers => 'Computers';
+
+  @override
+  String get fingerPcOn => 'The password won\'t be asked again';
+
+  @override
+  String get fingerPcOff => 'The password is asked once, at the first approval';
+
+  @override
+  String get fingerPcPrompt =>
+      'This computer asks for approval on its own screen';
+
+  @override
+  String get fingerPcOld => 'Update the app on this computer';
+
+  @override
+  String get fingerPcOffline => 'Not connected right now';
+
+  @override
+  String get fingerOpen => 'Turn on';
+
+  @override
+  String get fingerClose => 'Turn off';
+
+  @override
+  String get fingerChanged =>
+      'Your computers will ask for the password once more';
+
+  @override
+  String get fingerOnce => 'Asked once. After that your fingerprint is enough.';
+
+  @override
+  String get fingerUsePassword => 'Use the password';
+
+  @override
+  String get auditElevationKey => 'Fingerprint approval setting';
+
+  @override
+  String get auditByKey => 'Fingerprint or passcode on the phone';
+
+  @override
+  String fingerSetup(String name) {
+    return 'Turn on approval for $name';
+  }
+
+  @override
+  String fingerOpened(String name) {
+    return 'Turned on for $name';
+  }
+
+  @override
+  String fingerClosed(String name) {
+    return '$name will ask for the password again';
+  }
+
+  @override
+  String get auditWhySignature => 'The phone\'s approval couldn\'t be verified';
 }

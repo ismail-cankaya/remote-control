@@ -33,7 +33,7 @@ func openAuthz(opt Options, settings *config.Settings, confirm func(context.Cont
 	o := authz.Options{
 		Log: log, Method: settings.ElevationMethod, Strict: settings.StrictMode, Confirm: confirm, Verifier: authz.LogonVerifier{},
 		NeedAccount: lim.needAccount, Notice: lim.notice, Admins: authz.AdminLogon{Allowed: lim.allowed},
-		Parent: lim.checkParent, ParentSet: lim.parentSet, LockedBy: lim.lockedBy, Permitted: lim.permitted,
+		Parent: lim.checkParent, ParentSet: lim.parentSet, LockedBy: lim.lockedBy, Permitted: lim.permitted, Key: lim.keyGrant,
 		Idle:        func() time.Duration { return time.Duration(settings.ElevationIdleMinutes()) * time.Minute },
 		ConsoleUser: opt.consoleUser,
 	}

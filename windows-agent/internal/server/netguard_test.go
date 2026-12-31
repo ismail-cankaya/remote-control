@@ -169,7 +169,7 @@ func TestNetguardIdle(t *testing.T) {
 	if g.ok(now) {
 		t.Fatal("kanıtsız açık")
 	}
-	g.set(now.Add(guardIdle))
+	g.set(now.Add(guardIdle), authz.Grant{})
 	if !g.ok(now.Add(9*time.Minute)) || !g.ok(now.Add(18*time.Minute)) || g.ok(now.Add(29*time.Minute)) {
 		t.Error("kullandıkça uzamalı, on dakika boşta kalınca bitmeli")
 	}

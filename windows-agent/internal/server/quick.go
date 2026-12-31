@@ -6,7 +6,6 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/x509"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -155,22 +154,28 @@ func (s *ControlServer) quickDo(ctx context.Context, by authz.Subject, from digi
 	return res, nil
 }
 
-// setQuickKey `balance.quickKey`: kumandanın onay anahtarını koyar; boş anahtar kaldırır.
-func (s *ControlServer) setQuickKey(by authz.Subject, msg protocol.Message) *rpcError {
+// clientKey onay anahtarının adıdır; bilgisayarın başında boş.
+func clientKey(by authz.Subject) string {
+	if by.Local {
+		return ""
+	}
+	return by.ID
+}
+
+// setQuickKey `balance.quickKey` ve `netguard.key`: kumandanın onay anahtarını koyar; boş anahtar
+// kaldırır. g anahtarı tanıtan kanıttır.
+func (s *ControlServer) setQuickKey(by authz.Subject, msg protocol.Message, g authz.Grant) *rpcError {
 	var p struct {
 		Key string `json:"key"`
 	}
 	if err := decodeParams(msg.Params, &p); err != nil {
 		return err
 	}
-	der, err := base64.StdEncoding.DecodeString(p.Key)
-	if err == nil && len(der) > 0 {
-		_, err = quickKeyOf(der)
+	der, err := quickKeyDER(p.Key)
+	if err != nil {
+		return err
 	}
-	if err != nil || len(der) > 200 {
-		return newErr(protocol.CodeInvalidParams, "key P-256 açık anahtarı olmalı")
-	}
-	if err := s.d.Parent.SetQuickKey(by.ID, der); err != nil {
+	if err := s.d.Parent.SetQuickKey(by.ID, der, g); err != nil {
 		return s.parentErr(msg.Method, err)
 	}
 	return nil

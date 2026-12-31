@@ -5487,4 +5487,103 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get voiceFailed => 'Konuşma tanınamadı. Yeniden deneyin.';
+
+  @override
+  String get fingerTitle => 'Parmak iziyle onay';
+
+  @override
+  String get fingerRowHint => 'Parola yerine parmak izi';
+
+  @override
+  String get fingerHint => 'Kullanıcı adı ve parola yerine bu telefon onaylar';
+
+  @override
+  String get fingerGroup => 'Onay';
+
+  @override
+  String get fingerOff => 'Kapalı';
+
+  @override
+  String get fingerMethod => 'Onay yolu';
+
+  @override
+  String get fingerAny => 'Parmak izi veya telefon şifresi';
+
+  @override
+  String get fingerOnly => 'Yalnız parmak izi';
+
+  @override
+  String get fingerOnlyHint => 'Telefonunuzun şifresini bilen başka biri varsa';
+
+  @override
+  String get fingerAdvice =>
+      'Süre sınırı koyduğunuz bir bilgisayar var. O kişi telefonunuzun şifresini biliyorsa yalnız parmak izini seçin.';
+
+  @override
+  String get fingerAnyMissing =>
+      'Bu Android sürümünde yalnız parmak izi çalışır';
+
+  @override
+  String get fingerOnlyMissing => 'Bu telefonda kayıtlı parmak izi yok';
+
+  @override
+  String get fingerMissing =>
+      'Önce telefonunuza ekran kilidi ya da parmak izi ekleyin';
+
+  @override
+  String get fingerComputers => 'Bilgisayarlar';
+
+  @override
+  String get fingerPcOn => 'Parola bir daha sorulmaz';
+
+  @override
+  String get fingerPcOff => 'İlk onayda parola bir kez sorulur';
+
+  @override
+  String get fingerPcPrompt => 'Bu bilgisayar onayı kendi ekranında soruyor';
+
+  @override
+  String get fingerPcOld => 'Bu bilgisayardaki uygulamayı güncelleyin';
+
+  @override
+  String get fingerPcOffline => 'Şu an bağlı değil';
+
+  @override
+  String get fingerOpen => 'Aç';
+
+  @override
+  String get fingerClose => 'Kapat';
+
+  @override
+  String get fingerChanged => 'Bilgisayarlar parolayı bir kez daha soracak';
+
+  @override
+  String get fingerOnce => 'Bir kez sorulur, sonra parmak iziniz yeter.';
+
+  @override
+  String get fingerUsePassword => 'Parola ile onayla';
+
+  @override
+  String get auditElevationKey => 'Parmak iziyle onay ayarı';
+
+  @override
+  String get auditByKey => 'Telefonda parmak izi ya da şifre';
+
+  @override
+  String fingerSetup(String name) {
+    return '$name için onayı aç';
+  }
+
+  @override
+  String fingerOpened(String name) {
+    return '$name için açıldı';
+  }
+
+  @override
+  String fingerClosed(String name) {
+    return '$name yeniden parola soracak';
+  }
+
+  @override
+  String get auditWhySignature => 'Telefonun onayı doğrulanamadı';
 }

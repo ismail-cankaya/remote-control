@@ -278,7 +278,7 @@ func (s *ControlServer) helperCall(ctx context.Context, method string, params an
 func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 	d := c.s.d
 	if strings.HasPrefix(msg.Method, "elevation.") {
-		return elevation(c.ctx, d.Authz, c.subject(), msg.Method, msg.Params)
+		return c.remoteElevation(msg)
 	}
 	if strings.HasPrefix(msg.Method, "admin.") {
 		return c.manage(msg)

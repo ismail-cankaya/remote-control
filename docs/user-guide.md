@@ -371,6 +371,16 @@ sc start RemoteControlAgent
 
 Hizmet yeniden başlayınca, uygulama kapanınca ya da telefon 60 saniyeden uzun kopunca Yönetici Modu kapanır.
 
+### Parmak iziyle onay
+Telefonda **Ayarlar → Uygulama → Parmak iziyle onay** (7.6.0). Açınca kullanıcı adı ve parola yerine parmak iziniz ya da telefon şifreniz sorulur.
+
+- **İlk onay:** her bilgisayar parolayı bir kez sorar. Parola saklanmaz. Hemen yapmak için sayfada bilgisayarın yanındaki **Aç**'a basın.
+- **Yalnız parmak izi:** telefonunuzun şifresini bilen başka biri varsa bunu seçin. Telefona yeni parmak izi eklerseniz bilgisayarlar parolayı bir kez daha sorar.
+- **Sonradan sınır ya da kilit koyarsanız** bilgisayar yönetici ya da ebeveyn parolasını bir kez daha ister.
+- **Parmak izi okunmazsa** vazgeçin, parola penceresi açılır.
+- Ebeveyn parolasını koyarken, değiştirirken ve kurtarma kodu alırken parola yine sorulur.
+- **Telefonunuz kaybolursa** bilgisayarda **Ayarlar → Bu PC'ye erişim**'den eşleşmesini kaldırın.
+
 ### Bilgisayarın ayarlarını uzaktan değiştirme
 **Ayarlar → Cihazlar → bilgisayar → Bilgisayarın ayarları** (3.2.0). Pano paylaşımı, Bluetooth ve Yönetici Modu süresi değişir. Yönetici Modu açıkken eşleşmiş cihazlar ve otomasyonlar da görünür.
 

@@ -8,15 +8,18 @@ import '../screens/error_text.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../state/device_lock.dart';
 import '../state/elevation.dart';
+import '../state/phone_approval.dart';
 import 'locked_dialog.dart';
 import 'settings_group.dart';
 
 /// Yönetici Modu kapalıysa onay penceresini açar. Açıksa ya da onaylanırsa true.
-/// [title]: onaylanacak iş; yoksa genel başlık.
+/// [title]: onaylanacak iş; yoksa genel başlık. [deviceId]: uzaktaki bilgisayar; telefonda parola
+/// yerine parmak izi sorulabilir (ADR-0114).
 Future<bool> openElevation(
   BuildContext context,
   ElevationApi api, {
   String? title,
+  String? deviceId,
 }) async {
   final l10n = RcLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
@@ -44,6 +47,16 @@ Future<bool> openElevation(
         );
       }
     }
+    final approval = PhoneApproval.of(
+      ProviderScope.containerOf(context, listen: false),
+      deviceId,
+      api,
+      st,
+    );
+    if (approval != null && st.key == true) {
+      if (await approval.begin(l10n, title)) return true;
+      if (!context.mounted) return false;
+    }
     final (ok, err) = await showElevationDialog(
       context,
       method: st.method,
@@ -52,7 +65,17 @@ Future<bool> openElevation(
       notice: st.notice,
       lockedBy: st.lockedBy,
       title: title,
-      elevate: (pw, account) => api.begin(password: pw, account: account),
+      hint: approval == null ? null : l10n.fingerOnce,
+      elevate: (pw, account) async {
+        await api.begin(password: pw, account: account);
+        if (approval != null && pw != null) {
+          try {
+            await approval.introduce(pw, account);
+          } catch (
+            _
+          ) {} // iş onaylandı; parmak izi bir sonraki parolada yeniden denenir
+        }
+      },
     );
     if (ok) return true;
     // Parola penceresi hatayı kendi gösterdi; bilgisayardaki sorunun sonucu burada yazılır.
@@ -75,6 +98,7 @@ Future<T> withElevation<T>(
   ElevationApi? Function() api,
   Future<T> Function() op, {
   String? title,
+  String? deviceId,
 }) async {
   // İşlem sürerken sayfa değişebilir; pencere kök gezginde açılır.
   final nav = Navigator.of(context, rootNavigator: true);
@@ -83,7 +107,13 @@ Future<T> withElevation<T>(
   } on RcRemoteException catch (e) {
     final a = api();
     if (e.reason != 'admin_required' || a == null || !nav.mounted) rethrow;
-    if (!await openElevation(nav.context, a, title: title)) rethrow;
+    final ok = await openElevation(
+      nav.context,
+      a,
+      title: title,
+      deviceId: deviceId,
+    );
+    if (!ok) rethrow;
   }
   return op();
 }
@@ -115,7 +145,13 @@ Future<T> withAdminMode<T>(
   String? title,
 }) {
   final c = ProviderScope.containerOf(context, listen: false);
-  return withElevation(context, () => _apiOf(c, deviceId), op, title: title);
+  return withElevation(
+    context,
+    () => _apiOf(c, deviceId),
+    op,
+    title: title,
+    deviceId: deviceId,
+  );
 }
 
 String adminModeLeft(RcLocalizations l10n, Duration d) => d.inSeconds < 60
@@ -142,7 +178,7 @@ class _AdminModeRowState extends ConsumerState<AdminModeRow> {
     if (_busy || api == null) return;
     setState(() => _busy = true);
     if (on) {
-      await openElevation(context, api);
+      await openElevation(context, api, deviceId: widget.deviceId);
     } else {
       final l10n = RcLocalizations.of(context);
       final messenger = ScaffoldMessenger.maybeOf(context);

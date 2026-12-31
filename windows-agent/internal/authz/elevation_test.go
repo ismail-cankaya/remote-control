@@ -33,14 +33,14 @@ type rig struct {
 
 const adminUser = `PC\anne`
 
-func (r *rig) VerifyAdmin(account, password string) error {
+func (r *rig) VerifyAdmin(account, password string) (string, error) {
 	if password != secret {
-		return errors.New("yanlış: " + password)
+		return "", errors.New("yanlış: " + password)
 	}
 	if account != adminUser {
-		return ErrNotAdmin
+		return "", ErrNotAdmin
 	}
-	return nil
+	return "sid-anne", nil
 }
 
 func (r *rig) now() time.Time { r.mu.Lock(); defer r.mu.Unlock(); return r.clock }

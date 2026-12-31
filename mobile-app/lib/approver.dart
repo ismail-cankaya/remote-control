@@ -17,11 +17,20 @@ class ChannelQuickApprover implements QuickApprover {
   @override
   Future<bool> available() async => await _call<bool>('available') ?? false;
   @override
+  Future<bool> fingerprint() async => await _call<bool>('fingerprint') ?? false;
+  @override
+  Future<bool> pin() async => await _call<bool>('pin') ?? false;
+  @override
   Future<bool> has(String deviceId) async =>
       await _call<bool>('has', {'deviceId': deviceId}) ?? false;
   @override
-  Future<String> create(String deviceId) async =>
-      (await _call<String>('create', {'deviceId': deviceId}))!;
+  Future<String> create(
+    String deviceId, {
+    bool onlyFingerprint = false,
+  }) async => (await _call<String>('create', {
+    'deviceId': deviceId,
+    'onlyFingerprint': onlyFingerprint,
+  }))!;
   @override
   Future<void> delete(String deviceId) =>
       _call<void>('delete', {'deviceId': deviceId});
@@ -31,10 +40,12 @@ class ChannelQuickApprover implements QuickApprover {
     String text, {
     required String title,
     required String cancel,
+    String? subtitle,
   }) => _call<String>('sign', {
     'deviceId': deviceId,
     'text': text,
     'title': title,
     'cancel': cancel,
+    'subtitle': subtitle,
   });
 }

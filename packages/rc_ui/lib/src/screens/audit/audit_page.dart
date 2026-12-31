@@ -79,6 +79,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
           () => audit.verify(
             known: ref.read(appPrefsProvider).auditMarks[_markKey],
           ),
+          deviceId: widget.deviceId,
         );
         if (report!.ok) await _keep(report.last);
         if (!mounted) return;
@@ -87,6 +88,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
         context,
         () => elevation,
         () => audit.list(_filter, before: next ? _entries.last.id : null),
+        deviceId: widget.deviceId,
       );
     } catch (e) {
       error = describeActionError(l10n, e);

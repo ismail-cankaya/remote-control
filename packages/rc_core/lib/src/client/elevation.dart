@@ -16,6 +16,7 @@ class ElevationStatus {
     this.notice,
     this.lockedBy,
     this.permit = false,
+    this.key,
   });
   final bool active;
   final ElevationMethod method;
@@ -46,6 +47,9 @@ class ElevationStatus {
   /// Kilidi yöneten süreli izin verdi: Yönetici Modu parolasız açılır (ADR-0107).
   final bool permit;
 
+  /// Bu telefonun onay anahtarı parolanın yerine geçiyor (ADR-0114). null: bilgisayar 7.6.0 öncesi.
+  final bool? key;
+
   ElevationStatus withRemaining(Duration d) => ElevationStatus(
     active: active,
     method: method,
@@ -58,6 +62,7 @@ class ElevationStatus {
     notice: notice,
     lockedBy: lockedBy,
     permit: permit,
+    key: key,
   );
 
   factory ElevationStatus.fromJson(Object? json) {
@@ -76,6 +81,10 @@ class ElevationStatus {
         _ => null,
       },
       permit: m['permit'] == true,
+      key: switch (m['key']) {
+        final bool k => k,
+        _ => null,
+      },
       idle: s(m['idleSeconds']),
       remaining: s(m['remainingSeconds']),
       reason: switch (m['reason']) {
@@ -142,6 +151,26 @@ abstract interface class ElevationApi {
   Stream<ElevationStatus> get changes;
 }
 
+/// Yönetici Modu'nu telefonun parmak iziyle açma (ADR-0114); yalnız uzaktaki bilgisayarda.
+abstract interface class ElevationKeyApi implements ElevationApi {
+  /// Bir kez geçerli sayı; 2 dakika yaşar.
+  Future<String> nonce();
+
+  /// [signature]: [elevationSignText]'in imzası, [task] onaylanan iş.
+  Future<ElevationStatus> beginSigned(String signature, String task);
+
+  /// Telefonun açık anahtarını ([key], base64 SPKI) parolayla tanıtır; boş [key] kaldırır.
+  Future<ElevationStatus> setKey(
+    String key, {
+    String? password,
+    String? account,
+  });
+}
+
+/// Telefonun imzaladığı metin.
+String elevationSignText(String deviceId, String nonce, String task) =>
+    'rc-elevation\n$deviceId\n$nonce\n$task';
+
 typedef RcRequestFn = Future<Object?> Function(
   String method,
   Map<String, Object?> params,
@@ -149,7 +178,7 @@ typedef RcRequestFn = Future<Object?> Function(
 );
 
 /// [ElevationApi]'nin kanal üzerindeki uygulaması.
-class ElevationClient implements ElevationApi {
+class ElevationClient implements ElevationKeyApi {
   ElevationClient(this._request, this._events);
   final RcRequestFn _request;
   final Stream<RcEvent> _events;
@@ -173,6 +202,31 @@ class ElevationClient implements ElevationApi {
     {'account': ?account, 'password': ?password},
     _promptTimeout,
   );
+  @override
+  Future<String> nonce() async {
+    final m = asObject(
+      await _request('elevation.nonce', const {}, _timeout),
+      'elevation.nonce',
+    );
+    return switch (m['nonce']) {
+      final String s when s.isNotEmpty => s,
+      _ => throw const FormatException('elevation.nonce'),
+    };
+  }
+
+  @override
+  Future<ElevationStatus> beginSigned(String signature, String task) =>
+      _call('elevation.begin', {'signature': signature, 'task': task});
+  @override
+  Future<ElevationStatus> setKey(
+    String key, {
+    String? password,
+    String? account,
+  }) => _call('elevation.key', {
+    'key': key,
+    'account': ?account,
+    'password': ?password,
+  });
   @override
   Future<ElevationStatus> touch() => _call('elevation.touch');
   @override

@@ -64,7 +64,8 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
     final caps = ref.read(capabilitiesProvider(widget.deviceId)).value;
     if (caps?.of(Cap.adminElevation) != CapabilityState.available) return true;
     final s = ref.read(agentSessionProvider(widget.deviceId)).value;
-    return s != null && await openElevation(context, s.elevation);
+    return s != null &&
+        await openElevation(context, s.elevation, deviceId: widget.deviceId);
   }
 
   Future<void> _start(List<MonitorInfo> monitors) async {

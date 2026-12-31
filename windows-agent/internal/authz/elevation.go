@@ -53,6 +53,8 @@ var (
 	ErrNotAdmin = errors.New("authz: hesap uygun değil")
 	// ErrBlank: Windows hesabının parolası yok; parola yerine geçemez (ADR-0070).
 	ErrBlank = errors.New("authz: hesabın parolası yok")
+	// ErrSignature: telefonun imzası tutmadı ya da anahtarı bu iş için yetmiyor (ADR-0114).
+	ErrSignature = errors.New("authz: imza geçersiz")
 )
 
 // BadPasswordError: parola yanlış; Remaining kilide kadar kalan deneme.
@@ -78,7 +80,7 @@ type Verifier interface {
 // AdminVerifier, bir Windows yönetici hesabını doğrular. Parola doğru ama hesap uygun
 // değilse ErrNotAdmin döner; başka hatası Verifier'ınki gibi dışarı verilmez.
 type AdminVerifier interface {
-	VerifyAdmin(account, password string) error
+	VerifyAdmin(account, password string) (sid string, err error)
 }
 
 // Subject, yetki isteyendir.
@@ -140,7 +142,10 @@ type Options struct {
 	LockedBy func(subject string) (by string, locked bool)
 	// Permitted: kilidi yöneten özneye süreli izin verdi; Yönetici Modu izin boyunca parolasız açılır.
 	// nil → izin yok.
-	Permitted   func(subject string) bool
+	Permitted func(subject string) bool
+	// Key öznenin kayıtlı onay anahtarının bugün geçen kanıtıdır; anahtar yoksa ya da onu tanıtan hesap
+	// artık uygun değilse boştur (ADR-0114). nil → parmak iziyle açılmaz.
+	Key         func(subject string) Grant
 	ConsoleUser func() (string, error)                         // `ALAN\kullanıcı`; kimse yoksa ErrNoSession
 	Confirm     func(ctx context.Context, viewer string) error // bilgisayardaki onay sorusu
 	Now         func() time.Time                               // monoton okuma taşımalı
@@ -155,6 +160,7 @@ type session struct {
 	user    string    // açıldığında oturumda olan Windows kullanıcısı
 	admin   bool      // yönetici hesabıyla açıldı
 	via     string    // onay yöntemi
+	grant   Grant     // onu açan parola ya da anahtar
 	timer   *time.Timer
 }
 
@@ -303,6 +309,11 @@ func (m *Manager) parentSet() bool {
 
 // BeginAs, account doluysa yetkiyi o Windows yönetici hesabıyla açar.
 func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, password *string, idle time.Duration) (Status, error) {
+	return m.begin(ctx, s, account, password, nil, idle)
+}
+
+// begin: verify doluysa parola yerine telefonun imzası doğrulanır.
+func (m *Manager) begin(ctx context.Context, s Subject, account string, password *string, verify func() error, idle time.Duration) (Status, error) {
 	limit := m.maxIdle()
 	if idle > 0 && idle < limit {
 		limit = idle
@@ -347,13 +358,20 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 		}
 	}
 	var user string
+	var grant Grant
 	var err error
-	if locked && account != "" {
+	switch {
+	case verify != nil:
+		method = "key"
+		if user, grant, err = m.approveKey(s, verify); err == nil {
+			admin = grant.Grade >= GradeAdmin
+		}
+	case locked && account != "":
 		err = ErrLocked
-	} else {
-		user, err = m.approve(ctx, s, method, account, password)
+	default:
+		user, grant, err = m.approve(ctx, s, method, account, password)
 	}
-	if _, now := m.LockedBy(s.ID); err == nil && now && method != "parent" && !(method == "permit" && m.Permitted(s.ID)) { // onay sürerken kilitlendi
+	if _, now := m.LockedBy(s.ID); err == nil && now && grant.Grade != GradeParent && !(method == "permit" && m.Permitted(s.ID)) { // onay sürerken kilitlendi
 		err = ErrLocked
 	}
 	if err == nil && !admin && m.AccountRequired() { // onay sürerken sınır kondu
@@ -374,7 +392,7 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 		m.mu.Unlock()
 		return Status{}, ErrDisconnected
 	}
-	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin, via: method}
+	n := &session{subject: s, idle: limit, last: m.o.Now(), user: user, admin: admin, via: method, grant: grant}
 	m.sessions[s.ID] = n
 	m.arm(n)
 	st := m.status(n)
@@ -384,17 +402,17 @@ func (m *Manager) BeginAs(ctx context.Context, s Subject, account string, passwo
 	return st, nil
 }
 
-func (m *Manager) approve(ctx context.Context, s Subject, method, account string, password *string) (string, error) {
+func (m *Manager) approve(ctx context.Context, s Subject, method, account string, password *string) (string, Grant, error) {
 	if m.o.DB == nil || m.o.Audit == nil {
-		return "", ErrAuditUnavailable
+		return "", Grant{}, ErrAuditUnavailable
 	}
 	if method == "permit" {
 		user, _ := m.consoleUser()
-		return user, nil
+		return user, Grant{}, nil
 	}
 	if method == "prompt" {
 		if m.o.Confirm == nil {
-			return "", ErrNoSession
+			return "", Grant{}, ErrNoSession
 		}
 		m.mu.Lock()
 		m.prompts++
@@ -405,49 +423,53 @@ func (m *Manager) approve(ctx context.Context, s Subject, method, account string
 			m.mu.Unlock()
 		}()
 		if err := m.o.Confirm(ctx, s.Name); err != nil {
-			return "", err
+			return "", Grant{}, err
 		}
 		user, _ := m.consoleUser()
-		return user, nil
+		return user, Grant{}, nil
 	}
 	if method == "account" && (account == "" || password == nil || *password == "") {
-		return "", ErrAccountRequired
+		return "", Grant{}, ErrAccountRequired
 	}
 	if password == nil || *password == "" {
-		return "", ErrPasswordRequired
+		return "", Grant{}, ErrPasswordRequired
 	}
 	if method == "account" || method == "parent" { // oturum açma ekranındayken de açılabilir
 		if method == "account" && m.o.Admins == nil {
-			return "", errors.New("authz: parola doğrulama yok")
+			return "", Grant{}, errors.New("authz: parola doğrulama yok")
 		}
 		user, _ := m.consoleUser()
-		return user, m.Try(s.Key(), func() error {
+		g := Grant{Grade: GradeParent}
+		err := m.Try(s.Key(), func() (err error) {
 			if method == "parent" {
 				return m.o.Parent(*password)
 			}
-			return m.o.Admins.VerifyAdmin(account, *password)
+			g.Grade = GradeAdmin
+			g.Who, err = m.o.Admins.VerifyAdmin(account, *password)
+			return err
 		})
+		return user, g, err
 	}
 	if err := m.checkLock(s.Key()); err != nil {
-		return "", err
+		return "", Grant{}, err
 	}
 	if m.o.Verifier == nil {
-		return "", errors.New("authz: parola doğrulama yok")
+		return "", Grant{}, errors.New("authz: parola doğrulama yok")
 	}
 	user, err := m.consoleUser()
 	if err != nil {
 		m.o.Log.Warn("oturum kullanıcısı bulunamadı", "err", err)
-		return "", ErrNoSession
+		return "", Grant{}, ErrNoSession
 	}
 	// Deneme önce yazılır: doğrulama sürerken hizmet durdurulsa da sayılmış olur.
 	rem, err := m.countFail(s.Key())
 	if err != nil {
-		return "", err
+		return "", Grant{}, err
 	}
 	if m.o.Verifier.Verify(user, *password) != nil { // hatası parolayı içerebilir: atılır
-		return "", &BadPasswordError{Remaining: rem}
+		return "", Grant{}, &BadPasswordError{Remaining: rem}
 	}
-	return user, m.clearLock(s.Key())
+	return user, Grant{Grade: GradeUser, Who: user}, m.clearLock(s.Key())
 }
 
 // Try, verify'ı key'in yanlış deneme sayacıyla çalıştırır: BadPasswordError, LockedOutError,
@@ -673,7 +695,7 @@ func (m *Manager) EndLocked() {
 	m.mu.Lock()
 	var open []*session
 	for _, s := range m.sessions {
-		if s.via != "parent" {
+		if s.grant.Grade != GradeParent {
 			open = append(open, s)
 		}
 	}
@@ -849,6 +871,8 @@ func resultOf(err error) string {
 		return "not_admin"
 	case errors.Is(err, ErrBlank):
 		return "blank_password"
+	case errors.Is(err, ErrSignature):
+		return "bad_signature"
 	}
 	return "error"
 }

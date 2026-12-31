@@ -11,6 +11,7 @@ import '../screens/balance_page.dart' show BalanceAskOffer, balanceComputers;
 import '../screens/error_text.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../widgets/admin_mode.dart';
+import 'app_prefs.dart';
 import 'elevation.dart';
 import 'panel_providers.dart';
 import 'providers.dart';
@@ -124,7 +125,7 @@ class RcBalanceHost extends BalanceHost {
   @override
   Future<bool> openAdmin(BuildContext context) async {
     final api = elevationApiOf(context, deviceId);
-    return api != null && await openElevation(context, api);
+    return api != null && await openElevation(context, api, deviceId: deviceId);
   }
 
   @override
@@ -177,7 +178,11 @@ class RcBalanceHost extends BalanceHost {
   @override
   BalanceApprover? approver(WidgetRef ref) =>
       switch ((deviceId, ref.read(quickApproverProvider))) {
-        (final id?, final a?) => _Approver(a, id),
+        (final id?, final a?) => _Approver(
+          a,
+          id,
+          ref.read(appPrefsProvider).approveBy == ApproveBy.fingerprint,
+        ),
         _ => null,
       };
 
@@ -189,9 +194,10 @@ class RcBalanceHost extends BalanceHost {
 }
 
 class _Approver implements BalanceApprover {
-  const _Approver(this._approver, this._id);
+  const _Approver(this._approver, this._id, this._onlyFingerprint);
   final QuickApprover _approver;
   final String _id;
+  final bool _onlyFingerprint;
 
   /// Anahtar geçersizse ekranlar parola sorar.
   static Future<T> _guard<T>(Future<T> Function() op) async {
@@ -202,13 +208,16 @@ class _Approver implements BalanceApprover {
     }
   }
 
+  /// Ayarlar'daki "Parmak iziyle onay" açıkken Dijital dengenin kendi anahtarı gerekmez.
   @override
   bool ready(WidgetRef ref) =>
-      ref.watch(quickApproverReadyProvider).value == true;
+      ref.watch(quickApproverReadyProvider).value == true &&
+      ref.watch(appPrefsProvider).approveBy == ApproveBy.off;
   @override
   Future<bool> has() => _guard(() => _approver.has(_id));
   @override
-  Future<String> create() => _guard(() => _approver.create(_id));
+  Future<String> create() =>
+      _guard(() => _approver.create(_id, onlyFingerprint: _onlyFingerprint));
   @override
   Future<void> delete() => _guard(() => _approver.delete(_id));
   @override

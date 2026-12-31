@@ -18,6 +18,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.5.0 | Telefonda günlük süre | `feature/7.5.0-phone-daily-limit` | 147 | 0111 | 👀 |
 | 7.5.1 | İki bilgisayarda ortak süre | `feature/7.5.1-shared-time` | 148 | 0112 | 👀 |
 | 7.5.2 | Tarayıcı oyunları ve siteler | `feature/7.5.2-browser-sites` | 149 | 0113 | 👀 |
+| 7.6.0 | Parmak iziyle onay | `feature/7.6.0-fingerprint-approval` | 150 | 0114 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -170,3 +171,15 @@ Dijital denge motorunun 1.6.0 sürümünü ister. O sürüm yayımlanana kadar *
 - [ ] Gerçek kullanımda: Oyunlara 1 dakika koy, poki.com aç, ekran kararınca sekmeyi kapat. Firefox denenmedi
 
 Dijital denge motorunun 1.7.0 sürümünü ister. O sürüm yayımlanana kadar **Kur** 1.3.0 indirir, siteler tarayıcıya sayılır.
+
+## 7.6.0 — Parmak iziyle onay
+
+- [x] **1.** Telefonda **Ayarlar > Uygulama > Parmak iziyle onay**. Yol: parmak izi veya telefon şifresi, ya da yalnız parmak izi
+- [x] **2.** Her bilgisayar parolayı bir kez sorar, sonra Yönetici Modu isteyen işler parmak iziyle onaylanır
+- [x] **3.** Bilgisayar anahtarı hangi parolanın tanıttığını hatırlar. Sınır ya da kilit sonradan konursa yeten parola bir kez daha sorulur
+- [x] **4.** Ebeveyn parolası değişince eskisiyle tanıtılmış anahtarlar geçmez
+- [x] **5.** Parmak izi okunmazsa ya da vazgeçilirse parola penceresi açılır
+- [x] Eşleşme kaldırılınca telefonun anahtarı da silinir (önceden kalıyordu)
+- [ ] Gerçek telefonda: süre değiştir, bir eşleşmeyi aç, Yönetici günlüğüne gir. Yanlış parmakla ve bilgisayar kapalıyken de dene
+
+İki cihaz da güncellenmeli.

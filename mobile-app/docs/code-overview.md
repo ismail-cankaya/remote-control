@@ -327,3 +327,4 @@
 | 2026-12-31 | 7.4.4 | `PhoneLock.closed(işlev)`: kamera, ana ekran kısayolları ve dosya paylaşma da kapanır |
 | 2026-12-31 | 7.4.5 | `PhoneLock` `app`: ana ekran kısayolları, Bilgisayarı ver ve paylaşma menüsü de kapanır |
 | 2026-12-31 | 7.5.0 | `PhoneTimeRouter` (`balance.phone.*`), `RcPhoneTime`; sayaç digital-balance 1.5.0'da (`PhoneLimit`) |
+| 2026-12-31 | 7.6.0 | `ApproveChannel`: yalnız parmak iziyle açılan anahtar, pencerede bilgisayarın adı |

@@ -85,7 +85,7 @@ func (s *ControlServer) setParent(by authz.Subject, msg protocol.Message) *rpcEr
 	was := s.d.Parent.Set()
 	reset, err := s.d.Parent.SetParent(by.Key(), parent.Change{New: p.Password, Current: p.Current,
 		Account: strings.TrimSpace(p.Account), Password: p.WindowsPassword, ResetRemote: p.ResetRemote,
-		Remote: !by.Local, Admin: m.Active(by.ID)})
+		Remote: !by.Local, Admin: m.Active(by.ID), Client: clientKey(by)})
 	var what []string
 	switch {
 	case p.Password == nil:
@@ -225,7 +225,7 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	case "balance.quickNonce":
 		return map[string]any{"nonce": s.quick.issue(by.ID, time.Now())}, nil
 	case "balance.quickKey":
-		if err := s.setQuickKey(by, msg); err != nil {
+		if err := s.setQuickKey(by, msg, s.d.Authz.SessionGrant(by.ID)); err != nil {
 			return nil, err
 		}
 		return s.balanceAfter(ctx, by, from)
@@ -306,11 +306,7 @@ func (s *ControlServer) balanceView(by authz.Subject, raw json.RawMessage) any {
 		out["links"] = s.linksJSON()
 	}
 	if !by.Local {
-		key, err := s.d.Parent.QuickKey(by.ID)
-		if err != nil {
-			s.d.Log.Warn("onay anahtarı okunamadı", "err", err)
-		}
-		out["quick"] = map[string]any{"key": key != nil}
+		out["quick"] = map[string]any{"key": s.d.Parent.KeyProves(by.ID)}
 	}
 	return out
 }

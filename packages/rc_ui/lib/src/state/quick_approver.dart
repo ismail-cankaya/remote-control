@@ -6,11 +6,17 @@ abstract interface class QuickApprover {
   /// Telefonda parmak izi ya da ekran kilidi var.
   Future<bool> available();
 
+  /// Kayıtlı bir parmak izi var; yalnız onunla açılan anahtar üretilebilir.
+  Future<bool> fingerprint();
+
+  /// Telefon şifresi de onay sayılabilir (Android 11 ve sonrası).
+  Future<bool> pin();
+
   /// Bu bilgisayar için anahtar var.
   Future<bool> has(String deviceId);
 
-  /// Yeni anahtarın açık yarısı (base64 SPKI).
-  Future<String> create(String deviceId);
+  /// Yeni anahtarın açık yarısı (base64 SPKI). [onlyFingerprint]: telefon şifresi geçmez.
+  Future<String> create(String deviceId, {bool onlyFingerprint = false});
   Future<void> delete(String deviceId);
 
   /// [text]'in imzası (base64); null: vazgeçildi. Anahtar geçersizse [QuickApproverException].
@@ -19,6 +25,7 @@ abstract interface class QuickApprover {
     String text, {
     required String title,
     required String cancel,
+    String? subtitle,
   });
 }
 

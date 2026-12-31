@@ -164,7 +164,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
             icon: const Icon(Icons.lock_outline),
             onPressed: () {
               final api = ref.read(elevationProvider(_id).notifier).api;
-              if (api != null) openElevation(context, api);
+              if (api != null) openElevation(context, api, deviceId: _id);
             },
           ),
         if (connected && !agent.guest) VoiceButton(deviceId: _id),
@@ -394,7 +394,9 @@ class _StrictNotice extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 final api = ref.read(elevationProvider(deviceId).notifier).api;
-                if (api != null) openElevation(context, api);
+                if (api != null) {
+                  openElevation(context, api, deviceId: deviceId);
+                }
               },
               child: Text(l10n.adminModeOpen),
             ),

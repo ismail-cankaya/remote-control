@@ -31,7 +31,7 @@ typedef ElevateFn = Future<void> Function(String? password, String? account);
 /// Yönetici onayı penceresi. [accountRequired]: süre sınırı olan bilgisayar; hesap adı da
 /// sorulur. [parentPassword]: hesap yerine ebeveyn parolası da geçer. [notice]
 /// kimin sınırı olduğunu ve önerilen yönetici adını verir. [lockedBy]: ayarları kilitleyen cihaz,
-/// yalnız ebeveyn parolası geçer. [title]: onaylanacak iş. Onaylanırsa true; vazgeçilir ya da reddedilirse false
+/// yalnız ebeveyn parolası geçer. [title]: onaylanacak iş. [hint] parolanın altındaki nottur. Onaylanırsa true; vazgeçilir ya da reddedilirse false
 /// (ikinci değer: son hata metni, bant için).
 Future<(bool, String?)> showElevationDialog(
   BuildContext context, {
@@ -41,6 +41,7 @@ Future<(bool, String?)> showElevationDialog(
   LimitNotice? notice,
   String? lockedBy,
   String? title,
+  String? hint,
   required ElevateFn elevate,
   void Function(ModalRoute<Object?> route)? onRoute,
 }) async {
@@ -58,6 +59,7 @@ Future<(bool, String?)> showElevationDialog(
               notice: accountRequired && lockedBy == null ? notice : null,
               lockedBy: lockedBy,
               title: title,
+              hint: hint,
             );
     },
   );
@@ -72,6 +74,7 @@ class _PasswordDialog extends StatefulWidget {
     this.notice,
     this.lockedBy,
     this.title,
+    this.hint,
   });
   final ElevateFn elevate;
   final bool account;
@@ -81,6 +84,7 @@ class _PasswordDialog extends StatefulWidget {
   final LimitNotice? notice;
   final String? lockedBy;
   final String? title;
+  final String? hint;
 
   @override
   State<_PasswordDialog> createState() => _PasswordDialogState();
@@ -212,6 +216,11 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             ),
             onSubmitted: (_) => _submit(),
           ),
+          if (widget.hint case final h?)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(h, style: Theme.of(context).textTheme.bodySmall),
+            ),
           if (widget.parent && widget.lockedBy == null)
             TextButton(
               onPressed: _busy

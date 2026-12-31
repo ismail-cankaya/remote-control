@@ -658,6 +658,9 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 |---|---|---|
 | `elevation.status` | `{}` | durum |
 | `elevation.begin` | `{password?: string, account?: string, idleMinutes?: 1–60}` | durum |
+| `elevation.begin` (7.6.0) | `{signature, task, idleMinutes?}` | durum; parola yerine telefonun imzası, yalnız dış kanal |
+| `elevation.nonce` (7.6.0) | `{}` | `{nonce}`; 2 dakika, bir kez. Yalnız dış kanal |
+| `elevation.key` (7.6.0) | `{key, password?, account?}` | durum; onay anahtarını tanıtır, `key: ""` kaldırır. Yalnız dış kanal |
 | `elevation.touch` | `{}` | durum; süre baştan başlar |
 | `elevation.end` | `{}` | durum |
 
@@ -666,6 +669,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - `parentPassword` (5.6.1): `accountRequired` iken ebeveyn parolası da geçer; `account` gönderilmezse `password` odur (ADR-0070). Hesabın parolası yoksa `permission_denied` (`blank_password`).
 - `user`, `userLimited`, `limitedAccounts`, `adminAccounts` (6.6.2): yalnız `accountRequired` iken ve Yönetici Modu kapalıyken; onay penceresinde yazılır. `user` ekrandaki hesap (yoksa boş), `userLimited` sınır onda da var, `limitedAccounts` sınırı olan hesapların adları, `adminAccounts` onaylayabilecek Windows yöneticilerinin adları. Süre ve kullanım gelmez (ADR-0074 kural 3). Kural değişmez: ad yazmak yetki vermez, parola yine istenir.
 - `lockedBy` (7.4.0): ayarlar bu özneye kilitli, değeri kilitleyen cihazın adı (§5.25). `accountRequired` ve `parentPassword` da `true` gelir. Yalnız ebeveyn parolası geçer, `account` gönderilirse `permission_denied` (`locked`).
+- **Parmak izi** (7.6.0, [ADR-0114](../docs/adr/0114-fingerprint-approval.md)): `key` P-256 açık anahtarıdır (SPKI, base64) ve `balance.quickKey` ile aynı kayıttır. `elevation.key` açık Yönetici Modu'na bakmaz, parolayı kendisi doğrular: `account` varsa Windows yöneticisi, yoksa ebeveyn parolası ya da (yönetici hesabı istenmiyorsa) ekrandaki hesabın parolası. Kaldırmak parola istemez. `signature`: `rc-elevation\n<deviceId>\n<nonce>\n<task>` metninin ECDSA-SHA256 imzası (DER, base64), `task` ≤ 200 bayt. Tutmazsa ya da anahtar yetmezse `permission_denied` (`bad_signature`), kumanda parolayı sorar. Durumda `key` (yalnız dış kanal): anahtar şu an parolanın yerine geçiyor; alan yoksa ajan 7.6.0 öncesidir. Bu üçü sıkı modda da serbesttir. 7.6.0'dan başlayarak `balance.quick` ve `netguard.unlock` imzası da yalnız istenen parolayla tanıtılmış anahtarla geçer.
 - **Olay:** `elevation.changed` → durum ve `reason`: `begun`, `idle` (süre doldu), `ended`, `disconnected`, `revoked`, `user_changed`, `limited` (süre sınırı kondu), `locked` (ayarlar kilitlendi). Yalnız yetkinin sahibine gider. Sıkı mod değişince her kumandaya `strict` nedeniyle kendi durumu gider.
 - `idleMinutes` bilgisayardaki süreyi yalnız kısaltır.
 - Süreyi yalnız `elevation.touch` ve ekran yayınındaki giriş uzatır. Kumanda `elevation.touch`'ı yalnız kullanıcı dokununca gönderir.
