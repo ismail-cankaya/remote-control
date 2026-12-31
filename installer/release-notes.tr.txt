@@ -1,3 +1,4 @@
+Dijital denge tarayıcıda açılan oyun ve videoları da sayar. Uygulama seçerken site adresi yazarak o siteye süre koyabilir ya da siteyi engelleyebilirsiniz.
 İki bilgisayarda geçen süre tek günlük süreden düşebilir. Dijital dengede kişinin Süre sayfasından öbür bilgisayarı ekleyin. İki bilgisayarı da güncelleyin.
 Telefona günlük süre ve kullanım saati koyabilirsiniz. Telefonda Çocuk modu sayfasından izin verin, sonra başka cihazınızda Dijital dengeden telefonu seçin.
 Kilitlediğiniz cihazda uygulamanın tamamı da kapatılabilir. Orada yalnız kilit ekranı görünür, siz yönetmeye devam edersiniz.

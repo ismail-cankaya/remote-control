@@ -1,3 +1,4 @@
+Digital balance also counts games and videos opened in the browser. Type a site address when choosing an app to limit or block that site.
 Time on two computers can count toward one daily limit. Add the other computer on the person's Time page in Digital balance. Update both computers.
 You can set a daily limit and allowed hours for a phone. Allow it on the phone's Child mode page, then choose the phone in Digital balance on your other device.
 On a device you lock, you can also close the whole app. Only a lock screen is shown there, and you can keep managing it.

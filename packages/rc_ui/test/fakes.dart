@@ -1230,6 +1230,8 @@ class FakeBalance implements BalanceApi {
     ),
   ];
 
+  bool sites = false;
+
   /// null: 7.5.1 öncesi bilgisayar.
   List<SharedTime>? links;
   @override
@@ -1342,6 +1344,7 @@ class FakeBalance implements BalanceApi {
     giveMax: giveMax,
     engine: engine,
     links: links,
+    sites: sites,
   );
   @override
   Future<BalanceList> taskSave(String sid, BalanceTask task) => _do(

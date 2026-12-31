@@ -385,6 +385,38 @@ void main() {
     expect(s.balance.calls.last, 'skip:s-cocuk:1:true');
   });
 
+  testWidgets('siteye sınır: adres yazılır, tarayıcıdan ayrı kural olur', (
+    t,
+  ) async {
+    final s = await open(t);
+    s.elevation.set(true);
+    s.balance
+      ..sites = true
+      ..set(
+        's-cocuk',
+        apps: const [BalanceApp(id: 'a', name: 'A')],
+      );
+    await settle(t);
+    await go(t, 'cocuk', 'Uygulamalar');
+    final pick = find.descendant(
+      of: find.widgetWithText(ActionRow, 'Uygulamaya sınır koy'),
+      matching: find.text('Seç'),
+    );
+    await t.ensureVisible(pick);
+    await t.tap(pick);
+    await settle(t);
+    await t.enterText(
+      find.widgetWithText(TextField, 'Uygulama ya da site ara'),
+      'https://www.poki.com/tr',
+    );
+    await settle(t);
+    await t.tap(find.widgetWithText(ListTile, 'poki.com'));
+    await settle(t);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls.last, 'save:s-cocuk:site:poki.com:60:lock');
+  });
+
   group('uygulamalar', () {
     const game = BalanceApp(
       id: 'steam:1',

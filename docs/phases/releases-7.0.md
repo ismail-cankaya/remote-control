@@ -17,6 +17,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.4.5 | Uygulamanın tamamını kilitleme | `feature/7.4.5-lock-app` | 146 | 0110 | 👀 |
 | 7.5.0 | Telefonda günlük süre | `feature/7.5.0-phone-daily-limit` | 147 | 0111 | 👀 |
 | 7.5.1 | İki bilgisayarda ortak süre | `feature/7.5.1-shared-time` | 148 | 0112 | 👀 |
+| 7.5.2 | Tarayıcı oyunları ve siteler | `feature/7.5.2-browser-sites` | 149 | 0113 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -157,3 +158,15 @@ Bilgisayar ve telefon güncellenmeli.
 - [ ] Gerçek iki bilgisayarda: birinde 5 dakika kullan, öbüründe kalan süre azalsın
 
 Dijital denge motorunun 1.6.0 sürümünü ister. O sürüm yayımlanana kadar **Kur** 1.3.0 indirir ve bu bölüm görünmez.
+
+## 7.5.2 — Tarayıcı oyunları ve siteler
+
+- [x] **1.** Bilinen oyun, video, sohbet ve ders siteleri tarayıcıdan ayrı sayılır, kategori sınırlarına girer
+- [x] **2.** Uygulama seçerken site adresi yazılır: süre, engel, istisna ya da kategori
+- [x] **3.** Kapalı sitede ekran kararır ve **Sekmeyi kapat** düğmesi çıkar
+- [x] **4.** Ödev saatinde ders siteleri açık, bilinen oyun ve video siteleri kapalıdır
+- [x] **5.** Bilinmeyen ve seçilmeyen siteler kaydedilmez
+- [x] **6.** Chrome ve Edge'de adres okuma ve sekme kapatma gerçek tarayıcıyla sınandı
+- [ ] Gerçek kullanımda: Oyunlara 1 dakika koy, poki.com aç, ekran kararınca sekmeyi kapat. Firefox denenmedi
+
+Dijital denge motorunun 1.7.0 sürümünü ister. O sürüm yayımlanana kadar **Kur** 1.3.0 indirir, siteler tarayıcıya sayılır.

@@ -13,7 +13,7 @@ dependencies:
   digital_balance_ui:
     git:
       url: https://github.com/ismail-cankaya/digital-balance.git
-      ref: a3e023c11b81e0d17108496d1f1729f78622b63e
+      ref: 6d2d12765399c606be60a085a7f704532ecf11d5
       path: packages/digital_balance_ui
   file_picker: ^13.6.3
   flutter:

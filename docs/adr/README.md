@@ -116,5 +116,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0110](0110-lock-app.md) | Uygulamanın tamamını kilitleme | Kabul | Kullanıcı (yalnız kilit ekranı kalsın, yönetim sürsün); yöntem öneri |
 | [0111](0111-phone-daily-limit.md) | Telefonda günlük süre | Kabul | Kullanıcı (süre ve kural uzaktan konsun); yöntem öneri |
 | [0112](0112-shared-time.md) | İki bilgisayarda ortak süre | Kabul | Kullanıcı (süre tek olsun); yöntem öneri |
+| [0113](0113-browser-sites.md) | Dijital denge siteleri de görür | Kabul | Kullanıcı (siteler de görülsün); yöntem öneri |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

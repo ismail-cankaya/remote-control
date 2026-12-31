@@ -310,6 +310,17 @@ void main() {
       expect(kid.apps, isNotNull);
       expect(kid.limit!.id, rule.id);
       expect(kid.appRules.single.app!.id, 'steam:42');
+      // Site sınırı (motor 1.7): uygulama listesinde olması gerekmez.
+      if (withApp.sites) {
+        final site = (await adminBalance.save(
+          child.sid,
+          app: 'site:poki.com',
+          minutes: 20,
+          action: BalanceAction.dim,
+        )).singleWhere((a) => a.sid == child.sid).appRules.last;
+        expect((site.app!.name, site.minutes), ('poki.com', 20));
+        await adminBalance.remove(child.sid, site.id);
+      }
       // Test ajanında uygulama listesini okuyan yardımcı yoktur.
       await expectLater(
         balance.apps(),
