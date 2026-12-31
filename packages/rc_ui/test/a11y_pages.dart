@@ -51,6 +51,9 @@ FakeBalance _sampleBalance() => FakeBalance()
   ..freeDays = const []
   ..categorized = []
   ..doors = const [BalanceDoor('uac')]
+  ..links = [
+    const SharedTime(id: 'ortak', sid: 's-cocuk', peerName: 'Salon PC'),
+  ]
   ..weeks = [
     BalanceWeek(
       days: [

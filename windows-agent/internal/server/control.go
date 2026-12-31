@@ -21,6 +21,7 @@ import (
 	"remotecontrol/windows-agent/internal/process"
 	"remotecontrol/windows-agent/internal/protocol"
 	"remotecontrol/windows-agent/internal/session"
+	"remotecontrol/windows-agent/internal/sharedtime"
 	"remotecontrol/windows-agent/internal/store"
 	"remotecontrol/windows-agent/internal/sysinfo"
 )
@@ -90,6 +91,8 @@ type ControlDeps struct {
 	Balance BalanceService
 	// Parent ebeveyn parolası ve telefonların onay anahtarlarıdır; eklentiler kurulu olmasa da vardır.
 	Parent *parent.Service
+	// Shared iki bilgisayarın ortak süresidir (ADR-0112); nil → yok.
+	Shared *sharedtime.Service
 	// Lock ayar kilididir (ADR-0105); nil → lock.settings "unsupported".
 	Lock *devicelock.Service
 	// ClockAlerts, saat değişikliğini telefonlara bildirir (alerts.Hub); nil olabilir.
@@ -159,6 +162,9 @@ func (s *ControlServer) Handler() http.Handler {
 	}
 	if s.d.Alerts != nil {
 		mux.Handle("/alerts", s.d.Alerts)
+	}
+	if s.d.Shared != nil { // kendi anahtarı var; öbür bilgisayar kumanda değildir
+		mux.Handle(sharedtime.Path, s.d.Shared)
 	}
 	return mux
 }

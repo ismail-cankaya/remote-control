@@ -117,10 +117,13 @@ func (s *ControlServer) setParent(by authz.Subject, msg protocol.Message) *rpcEr
 }
 
 // balanceOwn motora iletilmeyen, burada işlenen isteklerdir; içlerinde parola ya da imza olabilir.
-var balanceOwn = methodSet("balance.apps", "balance.password", "balance.quick", "balance.quickKey", "balance.quickNonce")
+var balanceOwn = methodSet("balance.apps", "balance.password", "balance.quick", "balance.quickKey", "balance.quickNonce", "balance.linkInfo", "balance.link", "balance.unlink")
 
 // balanceDetail günlüğe yazılacak hesap ve değişikliktir.
 func (s *ControlServer) balanceDetail(msg protocol.Message) string {
+	if msg.Method == "balance.link" || msg.Method == "balance.unlink" {
+		return s.linkDetail(msg)
+	}
 	if s.d.Balance == nil || !strings.HasPrefix(msg.Method, "balance.") || balanceOwn[msg.Method] {
 		return ""
 	}
@@ -212,6 +215,13 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 	switch msg.Method {
 	case "balance.apps": // sınır konacak uygulamayı seçmek için; app.list ile aynı biçim
 		return s.helperCall(ctx, "app.list", struct{}{})
+	case "balance.linkInfo":
+		return s.sharedTime(msg)
+	case "balance.link", "balance.unlink":
+		if _, err := s.sharedTime(msg); err != nil {
+			return nil, err
+		}
+		return s.balanceAfter(ctx, by, from)
 	case "balance.quickNonce":
 		return map[string]any{"nonce": s.quick.issue(by.ID, time.Now())}, nil
 	case "balance.quickKey":
@@ -292,6 +302,9 @@ func (s *ControlServer) balanceView(by authz.Subject, raw json.RawMessage) any {
 		p["account"] = st.Account
 	}
 	out["parent"] = p
+	if s.sharing() {
+		out["links"] = s.linksJSON()
+	}
 	if !by.Local {
 		key, err := s.d.Parent.QuickKey(by.ID)
 		if err != nil {

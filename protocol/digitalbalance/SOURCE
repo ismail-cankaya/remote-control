@@ -1,5 +1,5 @@
 https://github.com/ismail-cankaya/digital-balance
-commit 4b8737b
+commit a3e023c
 contract/README.md contract/vectors/messages.json
 
 Dosyalar buradan değiştirilmez: önce digital-balance'da değişir, sonra yeniden kopyalanır.

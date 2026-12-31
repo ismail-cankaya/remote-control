@@ -443,3 +443,4 @@
 | 2026-12-31 | 7.4.2 | `devicelock`: izin, kurtarma kodu, yedek yönetici. `authz` `Permitted`: izin sürerken parolasız Yönetici Modu. `alerts` `lock` türü |
 | 2026-12-31 | 7.4.4 | `devicelock.Functions`, `Closed`; `lock.set` `functions` alır, durumda `functions` ve `closed` |
 | 2026-12-31 | 7.4.5 | `devicelock.App`; durumda `known` |
+| 2026-12-31 | 7.5.1 | `internal/sharedtime`: iki ajan aynı kişinin süresini aralarında bildirir (`/balance/shared`). `server/shared_time.go` (`balance.link*`), `digitalbalance.Bridge.Exchange`, `discovery.Find` |

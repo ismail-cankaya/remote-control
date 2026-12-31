@@ -16,6 +16,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.4.4 | Seçili işlevleri kilitleme | `feature/7.4.4-lock-functions` | 145 | 0109 | 👀 |
 | 7.4.5 | Uygulamanın tamamını kilitleme | `feature/7.4.5-lock-app` | 146 | 0110 | 👀 |
 | 7.5.0 | Telefonda günlük süre | `feature/7.5.0-phone-daily-limit` | 147 | 0111 | 👀 |
+| 7.5.1 | İki bilgisayarda ortak süre | `feature/7.5.1-shared-time` | 148 | 0112 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -145,3 +146,14 @@ Bilgisayar ve telefon güncellenmeli.
 - [ ] Gerçek telefonda: kısa bir süre koy, dolmasını bekle, bilgisayardan süre ver. Bir gün pil tüketimine bak
 
 İki cihaz da güncellenmeli. Dijital denge motoru değişmedi, yalnız ekran ve telefon paketleri 1.5.0 oldu.
+
+## 7.5.1 — İki bilgisayarda ortak süre
+
+- [x] **1.** Kişinin **Süre** sayfasında **Başka bilgisayar ekle**: bilgisayar ve oradaki kişi seçilir, günlük süre ikisinde aynı olur
+- [x] **2.** İki bilgisayar geçen süreyi yarım dakikada bir kendi aralarında bildirir, kumanda kapalıyken de
+- [x] **3.** Birinden verilen ek süre ikisinde de geçer
+- [x] **4.** Süre bir bilgisayarda değişince öbürüne de yazılır. Ulaşılamazsa hangisinde değişmediği söylenir
+- [x] **5.** Biri kaldırınca öbüründen de kalkar
+- [ ] Gerçek iki bilgisayarda: birinde 5 dakika kullan, öbüründe kalan süre azalsın
+
+Dijital denge motorunun 1.6.0 sürümünü ister. O sürüm yayımlanana kadar **Kur** 1.3.0 indirir ve bu bölüm görünmez.

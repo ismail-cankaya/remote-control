@@ -1230,6 +1230,26 @@ class FakeBalance implements BalanceApi {
     ),
   ];
 
+  /// null: 7.5.1 öncesi bilgisayar.
+  List<SharedTime>? links;
+  @override
+  Future<BalancePc> linkInfo() async => const BalancePc({'id': 'x'});
+  @override
+  Future<BalanceList> link(
+    String sid, {
+    required String id,
+    required String key,
+    required BalancePc peer,
+  }) => _do('link:$sid', () {
+    links = [
+      ...?links,
+      SharedTime(id: id, sid: sid, peerName: '${peer.json['name']}'),
+    ];
+  });
+  @override
+  Future<BalanceList> unlink(String id) =>
+      _do('unlink:$id', () => links?.removeWhere((x) => x.id == id));
+
   /// null: motor çalışıyor.
   BalanceEngine? engine;
 
@@ -1321,6 +1341,7 @@ class FakeBalance implements BalanceApi {
     canAdopt: canAdopt,
     giveMax: giveMax,
     engine: engine,
+    links: links,
   );
   @override
   Future<BalanceList> taskSave(String sid, BalanceTask task) => _do(

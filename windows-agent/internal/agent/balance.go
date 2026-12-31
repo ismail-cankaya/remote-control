@@ -7,15 +7,19 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"remotecontrol/windows-agent/internal/authz"
 	"remotecontrol/windows-agent/internal/db"
 	"remotecontrol/windows-agent/internal/devicelock"
 	"remotecontrol/windows-agent/internal/digitalbalance"
+	"remotecontrol/windows-agent/internal/discovery"
+	"remotecontrol/windows-agent/internal/identity"
 	"remotecontrol/windows-agent/internal/lang"
 	"remotecontrol/windows-agent/internal/parent"
 	"remotecontrol/windows-agent/internal/server"
+	"remotecontrol/windows-agent/internal/sharedtime"
 )
 
 // limits, Dijital dengenin sınırlarını ve ebeveyn parolasını yetki kapısına bağlar; ikisi açılmadan
@@ -25,6 +29,7 @@ type limits struct {
 	balance  *digitalbalance.Bridge
 	accounts func() ([]parent.Account, error)
 	lock     *devicelock.Service
+	shared   *sharedtime.Service
 }
 
 // balanceHooks motorun haberlerini sunucuya verir.
@@ -101,6 +106,20 @@ func (l *limits) openLock(opt Options, d *db.DB, changed func()) (err error) {
 				return "", err
 			}
 			return parent.SIDOf(user)
+		}})
+	return err
+}
+
+// openShared iki bilgisayarın ortak süresini açar (ADR-0112).
+func (l *limits) openShared(d *db.DB, id *identity.Identity, lan func() (string, int, error), changed func(), log *slog.Logger) (err error) {
+	l.shared, err = sharedtime.Open(sharedtime.Options{DB: d, Log: log, Changed: changed, Find: discovery.Find,
+		Self: func() (sharedtime.Peer, error) {
+			host, port, err := lan()
+			return sharedtime.Peer{ID: id.DeviceID, Name: id.DeviceName, Host: host, Port: port, Fingerprint: id.FingerprintHex()}, err
+		},
+		Exchange: l.balance.Exchange,
+		Known: func(sid string) bool {
+			return slices.ContainsFunc(l.balance.Accounts(), func(a digitalbalance.Account) bool { return a.SID == sid })
 		}})
 	return err
 }

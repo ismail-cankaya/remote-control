@@ -36,6 +36,41 @@ Future<(Process, String)> _start(
   return (p, line);
 }
 
+/// Sahte bir bilgisayar: motor ve ajan.
+Future<(Process, Process, Map<String, Object?>)> _pc(String dir) async {
+  final data = Directory('$dir\\engine')..createSync();
+  final (engine, addr) = await _start(_engine!, ['--data', data.path]);
+  const go = r'C:\Program Files\Go\bin\go.exe';
+  final (agent, line) = await _start(
+    Platform.environment['GO'] ?? (File(go).existsSync() ? go : 'go'),
+    [
+      'run',
+      './cmd/rc-testagent',
+      '--data',
+      '$dir\\RemoteControl',
+      '--auto-approve',
+      '--balance-engine',
+      addr,
+    ],
+    workingDirectory: '../../windows-agent',
+  );
+  return (engine, agent, jsonDecode(line) as Map<String, Object?>);
+}
+
+/// stdin kapanınca durur.
+Future<void> _stop(List<Process> list) async {
+  for (final p in list) {
+    await p.stdin.close();
+    await p.exitCode.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () {
+        p.kill();
+        return -1;
+      },
+    );
+  }
+}
+
 /// Yerel kanal, Yönetici Modu açık.
 Future<AdminClient> _elevatedAdmin({
   required int port,
@@ -55,38 +90,71 @@ void main() {
   group('gerçek motor', () {
     setUpAll(() async {
       dir = await Directory.systemTemp.createTemp('rc-balance-interop');
-      final data = Directory('${dir.path}\\engine')..createSync();
-      final String addr;
-      (engine, addr) = await _start(_engine!, ['--data', data.path]);
-      const go = r'C:\Program Files\Go\bin\go.exe';
-      final String line;
-      (agent, line) = await _start(
-        Platform.environment['GO'] ?? (File(go).existsSync() ? go : 'go'),
-        [
-          'run',
-          './cmd/rc-testagent',
-          '--data',
-          '${dir.path}\\RemoteControl',
-          '--auto-approve',
-          '--balance-engine',
-          addr,
-        ],
-        workingDirectory: '../../windows-agent',
-      );
-      ready = jsonDecode(line) as Map<String, Object?>;
+      (engine, agent, ready) = await _pc(dir.path);
     });
     tearDownAll(() async {
-      for (final p in [agent, engine]) {
-        await p.stdin.close(); // stdin kapanınca durur
-        await p.exitCode.timeout(
-          const Duration(seconds: 10),
-          onTimeout: () {
-            p.kill();
-            return -1;
-          },
-        );
-      }
+      await _stop([agent, engine]);
       await dir.delete(recursive: true);
+    });
+
+    test('iki bilgisayarın süresi birleşir', () async {
+      final other = await Directory.systemTemp.createTemp('rc-balance-other');
+      final (engine2, agent2, ready2) = await _pc(other.path);
+      addTearDown(() async {
+        await _stop([agent2, engine2]);
+        await other.delete(recursive: true);
+      });
+      final admins = [
+        for (final r in [ready, ready2])
+          await _elevatedAdmin(
+            port: r['adminPort'] as int,
+            token: r['adminToken'] as String,
+          ),
+      ];
+      final [a, b] = [for (final x in admins) balanceApi(x.balance)];
+      const sid = 'S-1-5-21-0-1001';
+      BalanceAccount child(BalanceList l) => l.singleWhere((x) => x.sid == sid);
+      if ((await a.get()).links == null) return; // motor 1.6 öncesi
+      for (final x in [a, b]) {
+        await x.save(sid, minutes: 60, action: BalanceAction.warn);
+      }
+      // Sınır konunca kendi parolasıyla açılmış yetki düşer.
+      for (final x in admins) {
+        await x.elevation.begin(account: 'yonetici', password: 'test-parola');
+      }
+      final id = 'ab' * 16, key = base64Encode(List.filled(32, 7));
+      final (pcA, pcB) = (await a.linkInfo(), await b.linkInfo());
+      expect(pcA.json['id'], isNot(pcB.json['id']));
+      await a.link(sid, id: id, key: key, peer: pcB);
+      await b.link(sid, id: id, key: key, peer: pcA);
+
+      Future<void> until(Future<bool> Function() ok) async {
+        final end = DateTime.now().add(const Duration(seconds: 75));
+        while (!await ok()) {
+          if (DateTime.now().isAfter(end)) fail('öbür bilgisayar öğrenmedi');
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+      }
+
+      for (final x in [a, b]) {
+        await until(() async => (await x.get()).links!.single.seenAt != null);
+      }
+      // Birinde verilen süre öbüründe de geçer.
+      final rule = child(await a.get()).limit!;
+      await a.ask(rule.id);
+      final asked = child(await a.get()).limit!.request!.id;
+      await a.answer(sid, rule.id, request: asked, minutes: 30);
+      await until(
+        () async =>
+            child(await b.get()).limit!.remaining > const Duration(minutes: 80),
+      );
+      // Birinde kalkınca öbüründe de kalkar.
+      await a.unlink(id);
+      await until(() async => (await b.get()).links!.isEmpty);
+      await a.remove(sid, rule.id);
+      for (final x in admins) {
+        await x.close();
+      }
     });
 
     test('dijital denge: sınır, yönetici hesabı, bugün uygulama', () async {
@@ -125,7 +193,11 @@ void main() {
         (await PcControl(c).capabilities()).of(Cap.balanceLimit),
         CapabilityState.available,
       );
-      final accounts = await balance.get();
+      var accounts = await balance.get();
+      for (var i = 0; accounts.isEmpty && i < 50; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        accounts = await balance.get();
+      }
       final child = accounts.singleWhere((a) => !a.admin);
       final parent = accounts.singleWhere((a) => a.admin);
       expect(child.current, isTrue);

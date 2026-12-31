@@ -1,3 +1,4 @@
+İki bilgisayarda geçen süre tek günlük süreden düşebilir. Dijital dengede kişinin Süre sayfasından öbür bilgisayarı ekleyin. İki bilgisayarı da güncelleyin.
 Telefona günlük süre ve kullanım saati koyabilirsiniz. Telefonda Çocuk modu sayfasından izin verin, sonra başka cihazınızda Dijital dengeden telefonu seçin.
 Kilitlediğiniz cihazda uygulamanın tamamı da kapatılabilir. Orada yalnız kilit ekranı görünür, siz yönetmeye devam edersiniz.
 Kilitlediğiniz cihazda Ekran, Dosyalar, Mesajlar, Kamera, Ses ve Güç de tek tek kilitlenebilir.

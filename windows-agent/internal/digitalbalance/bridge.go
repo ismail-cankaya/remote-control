@@ -50,6 +50,7 @@ type Info struct {
 	// Update: hangisi güncellenmeli, "engine" ya da "app" (StateUpdate).
 	Update string
 	Engine string // motorun sürümü
+	Shares bool   // başka bilgisayarda geçen süreyi sınırdan düşebiliyor (motor 1.6)
 }
 
 // Bridge motora tek bağlantıyı açık tutar.
@@ -172,6 +173,26 @@ func (b *Bridge) Call(ctx context.Context, method string, from From, params json
 		}
 	}
 	return res, err
+}
+
+// Exchange bağlı bilgisayarların sürelerini motora verir ve aynı hesapların buradaki süresini döner.
+// Eski motorda ErrUpdate.
+func (b *Bridge) Exchange(ctx context.Context, peers []Use) ([]Use, error) {
+	c, err := b.ready()
+	if err != nil {
+		return nil, err
+	}
+	if !b.Info().Shares {
+		return nil, ErrUpdate
+	}
+	raw, err := c.call(ctx, callTimeout, methodSync, &From{Bridge: true}, map[string]any{"peers": peers})
+	if err != nil {
+		return nil, err
+	}
+	var r struct {
+		Accounts []Use `json:"accounts"`
+	}
+	return r.Accounts, json.Unmarshal(raw, &r)
 }
 
 // Describe isteğin günlükteki metnidir; motora ulaşılamazsa boş.
@@ -341,15 +362,16 @@ func (b *Bridge) serve(ctx context.Context, rwc io.ReadWriteCloser) error {
 		return err
 	}
 	var h struct {
-		Contract int    `json:"contract"`
-		Min      int    `json:"minContract"`
-		Engine   string `json:"engine"`
-		Imported bool   `json:"imported"`
+		Contract int      `json:"contract"`
+		Min      int      `json:"minContract"`
+		Engine   string   `json:"engine"`
+		Imported bool     `json:"imported"`
+		Features []string `json:"features"`
 	}
 	if err := json.Unmarshal(raw, &h); err != nil {
 		return err
 	}
-	info := Info{State: StateReady, Engine: h.Engine}
+	info := Info{State: StateReady, Engine: h.Engine, Shares: slices.Contains(h.Features, featureSync)}
 	switch {
 	case h.Contract < MinVersion:
 		info.State, info.Update = StateUpdate, "engine"

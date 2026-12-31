@@ -35,6 +35,7 @@ Yalnız `bridge` ile. Sıra: `hello`, gerekiyorsa `import`, sonra `host`. `host`
 | `balance.host` | `parentSet`, `opener`, `revision`, `language`, `programs` → `{}`. Ebeveyn parolası var mı, yoksa ekranı açan Windows hesabı, parolanın sürümü, dil, uzaktan kontrolün klasörleri. Değişince yeniden yollanır |
 | `balance.accounts` | → `accounts:[{sid,name,admin,kid,limited,shared,current}]`, `any` (sınır var mı). Köprü yetki kararında kullanır |
 | `balance.describe` | `method`, `params` → `detail`: denetim günlüğüne yazılacak metin |
+| `balance.sync` (1.6) | `peers: [{sid, peer, name, day, usedSeconds, extraSeconds?}]` → `accounts: [{sid, day, usedSeconds, extraSeconds?}]`. Bağlı bilgisayarların bütün süreleri; öncekinin yerine geçer, bellekte durur. Yanıt aynı hesapların yalnız buradaki süresidir, bilinmeyen hesap atlanır. Süreler en çok 90000 saniye. Yalnız `features` içinde `sync` varsa |
 
 Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekranda yazılan parola doğru mu. Yanıt `{}` ya da `forbidden`, `reason`: `bad_password` (`remainingAttempts`), `locked_out` (`retryAfter`, saniye), `blank_password`, `not_admin`.
 
@@ -93,6 +94,7 @@ Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekrand
 - `breaks`: mola ayarı, `balance.breaks` biçiminde; kapalı olanlar yazılmaz, alan yoksa bilgisayar bilmez. Zorunlu mola sürerken `now` `{reason: "rest"}`.
 - `tasks`: `[{id, name, minutes, daily, app?, state?}]`; `state` `waiting`\|`done`\|`denied` bugünkü durumdur. Alan yoksa bilgisayar bilmez. `waiting` olunca uyarı akışına `ask` düşer: `what: "task"`, `name` görevin adı.
 - `extraSeconds`: yalnız bugün için eklenen süre; `remainingSeconds` onu içerir. `request`: bugünkü son istek, `state` `pending` \| `granted` \| `denied`. İkinci yanıt ve gününden sonraki yanıt `conflict` (`answered`); yanıttan sonraki 5 dakikada yeni istek `conflict` (`too_soon`). Bekleyen istek varken `balance.ask` yenisini açmaz, güncel listeyi döner.
+- `elsewhere: [{peer, name, usedSeconds}]` (1.6): bugün bağlı bilgisayarlarda geçen süre. `usedSeconds`'e girmez ama günlük sınırdan düşer; `remainingSeconds` ikisini de içerir. Yoksa gelmez.
 - `day`: sayılan gün (`YYYY-MM-DD`). `clockBehind`: bilgisayarın saati geri alınmış, gün bekliyor.
 - `hours`: `{id, windows, action, skipped, over, remainingSeconds?, until?, extraSeconds?, request?}`. `rules` içinde değildir: uzaktan kontrol 5.3 ve öncesi onu günlük sınır sanardı. `until`: bitiş, `over` ise yeniden başlama; hesabın dilimindeki saattir, dilim yazılmaz (`2026-12-24T21:00:00`). Ne `until` ne `remainingSeconds` varsa bitiş yoktur. `skip`, `remove`, `ask` ve `answer` onun `id`'siyle de çalışır.
 - `shared`: ortak hesap. Tek yönetici de olsa sınır konabilir; eylem yalnız `warn` ya da `dim` olur (`conflict`, `shared_action`) ve kararan ekran parola sorar.
@@ -101,6 +103,24 @@ Motorun köprüye tek isteği `balance.verify` `{key, password}`: kararan ekrand
 - Yalnız dosya adından tanınan uygulama istisna olamaz: `unavailable` (`weak_app`).
 - **Olay:** `balance.changed` → `{}`; kural değişince, süre dolunca ve gün dönünce. Kullanılan süre olayla gelmez, `balance.get` ile okunur.
 - **Hatalar:** sayaç kullanılamıyor `unavailable`, `{reason: "unsupported"}`; başka yönetici hesabı yok `unavailable`, `{reason: "no_other_admin"}`; bilinmeyen hesap ya da kural `invalid_params`; uygulama bulunamadı ya da oturum açık değil `unavailable`, `{reason: "no_app"}`.
+
+## Telefon
+Telefonun günlük süresini motor değil telefon sayar ([ADR-0010](../docs/adr/0010-phone-limit.md)). `balance.phone.get` · `set` · `give` · `free` şu nesneyi döner:
+
+| Alan | Anlamı |
+|---|---|
+| `allowed` | Telefonda **Süreyi başka cihazdan ayarla** açık. Kapalıyken değişiklikler `permission_denied`, `reason: phone_time_off` |
+| `access` | Erişilebilirlik izni açık; kapalıyken süre işlemez |
+| `days` | Pazartesiden başlayan 7 günün dakikaları, 0: sınır yok |
+| `from`, `to` | Kullanım saatleri, gün başından dakika. Aynıysa saat sınırı yok, `from > to` gece yarısını aşar |
+| `apps` | Sayılmayan ve süre dolunca da açılan paketler (en çok 200) |
+| `today`, `used`, `left` | Bugünün sınırı (dakika), kullanılan ve kalan (saniye). `left: null` bugün kapanmaz |
+| `over` | Telefon şu an kapalıysa nedeni: `time` ya da `hours`; değilse `null` |
+| `free` | Bugün sınır uygulanmıyor |
+
+- `balance.phone.set {days, from, to, apps}`
+- `balance.phone.give {minutes}` (1–1440, yalnız bugün), `balance.phone.free {on}` (yalnız bugün)
+- `balance.phone.apps` → `{apps: [{id, name}]}`
 
 ## Olaylar
 

@@ -7,7 +7,7 @@ import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
 import '../screen/elevation_dialog.dart';
-import '../screens/balance_page.dart' show BalanceAskOffer;
+import '../screens/balance_page.dart' show BalanceAskOffer, balanceComputers;
 import '../screens/error_text.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../widgets/admin_mode.dart';
@@ -82,6 +82,22 @@ class RcBalanceHost extends BalanceHost {
     final id = deviceId;
     if (id == null || !ref.watch(phoneTimeProvider(id))) return null;
     return (await ref.watch(agentSessionProvider(id).future)).phoneTime;
+  }
+
+  /// Eşli bilgisayarlar ve masaüstü uygulamasında bu bilgisayarın kendisi.
+  @override
+  List<BalancePeer> peers(WidgetRef ref) {
+    final paired = ref.watch(pairedAgentsProvider).value ?? const [];
+    return [
+      if (deviceId != null && ref.watch(balanceInstallerProvider) != null)
+        (
+          host: const RcBalanceHost(null),
+          name: RcLocalizations.of(ref.context).thisDeviceTitle,
+        ),
+      for (final a in balanceComputers(ownAgents(paired)))
+        if (a.deviceId != deviceId)
+          (host: RcBalanceHost(a.deviceId), name: a.displayName),
+    ];
   }
 
   @override

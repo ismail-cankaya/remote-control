@@ -236,6 +236,9 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}()
 	}
 	deps.LANAddress = func() (string, int, error) {
+		if ip := ln.Addr().(*net.TCPAddr).IP; !ip.IsUnspecified() { // yalnız bu adres dinleniyor
+			return ip.String(), port, nil
+		}
 		host, err := netutil.PrimaryIPv4()
 		return host, port, err
 	}
@@ -363,7 +366,12 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 	if data != nil {
 		hooks := balanceHooks{ // köprü, sunucu kurulduktan sonra çalışır
 			event:   func(e digitalbalance.Event) { control.BalanceEvent(e) },
-			changed: func() { control.BalanceChanged() }, state: func() { control.BalanceState() },
+			changed: func() { control.BalanceChanged() }, state: func() {
+				control.BalanceState()
+				if lim.shared != nil {
+					lim.shared.Kick() // motor yeni geldi
+				}
+			},
 		}
 		if err := lim.open(opt, data, az, func() bool { return len(st.List()) > 0 }, hooks, log); err != nil {
 			log.Error("ebeveyn parolası açılamadı; Dijital denge kapalı", "err", err)
@@ -373,6 +381,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 				log.Error("ayar kilidi açılamadı", "err", err)
 			}
 			deps.Lock = lim.lock
+			if err := lim.openShared(data, id, deps.LANAddress, func() { control.BalanceChanged() }, log); err != nil {
+				log.Error("ortak süre açılamadı", "err", err)
+				lim.shared = nil
+			}
+			deps.Shared = lim.shared
 		}
 	}
 	var guard *netguard.Bridge
@@ -395,6 +408,11 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		done := make(chan struct{})
 		go func() { defer close(done); b.Run(runCtx) }()
 		defer func() { cancel(); <-done }() // veritabanı kapanmadan bitsin
+		if lim.shared != nil {
+			sent := make(chan struct{})
+			go func() { defer close(sent); lim.shared.Run(runCtx) }()
+			defer func() { cancel(); <-sent }()
+		}
 	}
 
 	// BaseContext: WebSocket'e yükseltilen bağlantılar Shutdown'da izlenmez; istek bağlamı

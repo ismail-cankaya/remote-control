@@ -332,3 +332,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-31 | 7.4.4 | `lockedFunctionsProvider` yetenekleri kapatır. `FunctionGate`, `LockedNotice`: kilitli bölümün yerindeki sayfa. `LockPage`'de işlev seçimi |
 | 2026-12-31 | 7.4.5 | `AppLock` (`RcApp`'te bütün sayfaların üstünde) ve `LockScreen`. Süren görüşme kilit ekranında görünür |
 | 2026-12-31 | 7.5.0 | `PhoneTimeClient`, `phoneTimeProvider`; `BalanceView` telefon seçiliyken `PhoneLimitView` gösterir. Denge cihaz listelerinde telefonlar da vardır |
+| 2026-12-31 | 7.5.1 | `RcBalanceHost.peers`: süresi birleşebilecek bilgisayarlar. Ekran digital-balance 1.6.0'da (`SharedTimeGroup`). Birlikte çalışma testi iki ajan ve iki motor başlatır |

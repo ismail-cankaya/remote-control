@@ -166,11 +166,11 @@ packages:
     dependency: transitive
     description:
       path: "packages/digital_balance_ui"
-      ref: b9012d7ecea0358f0540449a74013f2b72c49cc6
-      resolved-ref: b9012d7ecea0358f0540449a74013f2b72c49cc6
+      ref: a3e023c11b81e0d17108496d1f1729f78622b63e
+      resolved-ref: a3e023c11b81e0d17108496d1f1729f78622b63e
       url: "https://github.com/ismail-cankaya/digital-balance.git"
     source: git
-    version: "1.5.0"
+    version: "1.6.0"
   fake_async:
     dependency: transitive
     description:

@@ -24,6 +24,9 @@ const (
 	methodDescribe = "balance.describe"
 	methodGet      = "balance.get"
 	methodVerify   = "balance.verify" // motorun isteği
+	methodSync     = "balance.sync"
+
+	featureSync = "sync" // hello.features
 
 	// MethodPause ve MethodGive kanıtlı hızlı işlemlerdir (From.Proof).
 	MethodPause = "balance.pause"
@@ -97,6 +100,16 @@ type Account struct {
 	Current bool   `json:"current,omitempty"` // ekranda ya da süresi işliyor
 	// Child ortak hesapta kimin kullandığıdır (balance.get): always, off ya da on.
 	Child string `json:"child,omitempty"`
+}
+
+// Use, bir hesabın bir bilgisayarda bir günde geçen süresidir. Peer ve Name öbür bilgisayardır.
+type Use struct {
+	SID          string `json:"sid"`
+	Peer         string `json:"peer,omitempty"`
+	Name         string `json:"name,omitempty"`
+	Day          string `json:"day"`
+	UsedSeconds  int    `json:"usedSeconds"`
+	ExtraSeconds int    `json:"extraSeconds,omitempty"`
 }
 
 // Accounts hesaplar ve sınır konup konmadığıdır.
