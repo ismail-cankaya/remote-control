@@ -884,7 +884,7 @@ Motorun yanıtına eklenenler: `parent: {set, account?, resetRemote}` ve uzak ka
 
 ### 5.26 Telefonda günlük süre (`balance.phone.*`, Android 7.5.0)
 
-[ADR-0111](../docs/adr/0111-phone-daily-limit.md). Yetenek `balance.phone`. `get` · `set` · `give` · `free` · `apps`; alanları [digital-balance sözleşmesindedir](https://github.com/ismail-cankaya/digital-balance/blob/feature/1.5.0-phone-limit/contract/README.md#telefon) ve ajan çözmeden geçirir. Yalnız eşleşmiş kumanda, misafir giremez. Telefonda izin kapalıysa değişiklikler `permission_denied` (`phone_time_off`), geçersiz değer ve konmamış sınıra süre verme `invalid_params`. Olay yoktur, kumanda sayfa açıkken 30 saniyede bir okur.
+[ADR-0111](../docs/adr/0111-phone-daily-limit.md). Yetenek `balance.phone`. `get` · `set` · `give` · `free` · `apps`; alanları [digital-balance sözleşmesindedir](https://github.com/ismail-cankaya/digital-balance/blob/feature/1.8.0-usage-hours/contract/README.md#telefon) ve ajan çözmeden geçirir. Günlere göre saatler (`windows`, `closed`) 7.7.2'dedir. Yalnız eşleşmiş kumanda, misafir giremez. Telefonda izin kapalıysa değişiklikler `permission_denied` (`phone_time_off`), geçersiz değer ve konmamış sınıra süre verme `invalid_params`. Olay yoktur, kumanda sayfa açıkken 30 saniyede bir okur.
 
 ## 6. SAS ve Taahhüt Algoritması
 

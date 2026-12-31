@@ -1905,6 +1905,9 @@ class FakePhoneTime implements PhoneLimitApi {
     days: [60, 60, 60, 60, 60, 120, 120],
     from: 8 * 60,
     to: 21 * 60,
+    windows: [
+      BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '08:00', to: '21:00'),
+    ],
     apps: {'okul'},
     today: 60,
     used: Duration(minutes: 35),
@@ -1915,13 +1918,8 @@ class FakePhoneTime implements PhoneLimitApi {
   @override
   Future<PhoneLimit> get() async => now;
   @override
-  Future<PhoneLimit> set({
-    required List<int> days,
-    required int from,
-    required int to,
-    required Set<String> apps,
-  }) async {
-    calls.add('set $days $from-$to $apps');
+  Future<PhoneLimit> set(PhoneLimit rule) async {
+    calls.add('set ${rule.toJson()}');
     return now;
   }
 

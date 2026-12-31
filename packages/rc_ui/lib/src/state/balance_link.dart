@@ -107,17 +107,7 @@ class PhoneTimeClient implements PhoneLimitApi {
   Future<PhoneLimit> get() => _change('get', const {});
 
   @override
-  Future<PhoneLimit> set({
-    required List<int> days,
-    required int from,
-    required int to,
-    required Set<String> apps,
-  }) => _change('set', {
-    'days': days,
-    'from': from,
-    'to': to,
-    'apps': [...apps],
-  });
+  Future<PhoneLimit> set(PhoneLimit rule) => _change('set', rule.toJson());
 
   @override
   Future<PhoneLimit> give(int minutes) => _change('give', {'minutes': minutes});

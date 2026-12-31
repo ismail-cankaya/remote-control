@@ -114,13 +114,15 @@ Telefonun günlük süresini motor değil telefon sayar ([ADR-0010](../docs/adr/
 | `allowed` | Telefonda **Süreyi başka cihazdan ayarla** açık. Kapalıyken değişiklikler `permission_denied`, `reason: phone_time_off` |
 | `access` | Erişilebilirlik izni açık; kapalıyken süre işlemez |
 | `days` | Pazartesiden başlayan 7 günün dakikaları, 0: sınır yok |
-| `from`, `to` | Kullanım saatleri, gün başından dakika. Aynıysa saat sınırı yok, `from > to` gece yarısını aşar |
+| `windows`, `closed` | Günlerin kullanım saatleri (1.8), `balance.hours` biçiminde, en çok 60 aralık. Alan yoksa telefon eskidir ve saatleri yalnız `from`, `to` ile değişir |
+| `opens`, `date` | `over: hours` iken yeniden açılacağı an (`2027-01-11T09:00:00`) ve bugün, telefonun saatiyle (1.8) |
+| `from`, `to` | 1.7 ve öncesinin her gün aynı saati, gün başından dakika. Aynıysa saat sınırı yok, `from > to` gece yarısını aşar. Yeni telefonda günler ayrıysa ikisi de 0'dır |
 | `apps` | Sayılmayan ve süre dolunca da açılan paketler (en çok 200) |
 | `today`, `used`, `left` | Bugünün sınırı (dakika), kullanılan ve kalan (saniye). `left: null` bugün kapanmaz |
 | `over` | Telefon şu an kapalıysa nedeni: `time` ya da `hours`; değilse `null` |
 | `free` | Bugün sınır uygulanmıyor |
 
-- `balance.phone.set {days, from, to, apps}`
+- `balance.phone.set {days, from, to, windows?, closed?, apps}`. `windows` varsa `from`, `to` kullanılmaz. Yoksa istek eski uygulamadandır: `from`, `to` değişmemişse günlerin saatleri kalır, değişmişse yeni saat her güne konur
 - `balance.phone.give {minutes}` (1–1440, yalnız bugün), `balance.phone.free {on}` (yalnız bugün)
 - `balance.phone.apps` → `{apps: [{id, name}]}`
 

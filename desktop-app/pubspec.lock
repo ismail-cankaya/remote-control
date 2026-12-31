@@ -166,8 +166,8 @@ packages:
     dependency: transitive
     description:
       path: "packages/digital_balance_ui"
-      ref: "9313dc8554093b2518e53655cde3bd965c1dc929"
-      resolved-ref: "9313dc8554093b2518e53655cde3bd965c1dc929"
+      ref: c1bfd84553c906f0406a6e6c70b769cb9ca50fd5
+      resolved-ref: c1bfd84553c906f0406a6e6c70b769cb9ca50fd5
       url: "https://github.com/ismail-cankaya/digital-balance.git"
     source: git
     version: "1.8.0"

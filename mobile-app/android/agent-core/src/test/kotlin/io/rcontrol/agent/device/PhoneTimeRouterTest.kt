@@ -22,7 +22,7 @@ class PhoneTimeRouterTest {
     private val port = object : PhoneTimePort {
         override var allowed = true
         override fun view() = JsonObject(mapOf("allowed" to JsonPrimitive(allowed)))
-        override fun set(days: List<Int>, from: Int, to: Int, apps: Set<String>) = ok.also { log += "set $days $from-$to $apps" }
+        override fun set(params: JsonObject) = ok.also { log += "set $params" }
         override fun give(minutes: Int) = ok.also { log += "give $minutes" }
         override fun free(on: Boolean) = ok.also { log += "free $on" }
         override fun apps() = listOf("a.b" to "Ders")
@@ -38,10 +38,11 @@ class PhoneTimeRouterTest {
 
     @Test
     fun `istekler telefona geçer`() {
-        ask("balance.phone.set", """{"days":[60,60,60,60,60,0,0],"from":480,"to":1260,"apps":["a.b"]}""")
+        val rule = """{"days":[60,60,60,60,60,0,0],"windows":[{"days":[1],"from":"09:00","to":"20:00"}],"closed":[6],"apps":["a.b"]}"""
+        ask("balance.phone.set", rule)
         ask("balance.phone.give", """{"minutes":15}""")
         assertEquals("true", ask("balance.phone.free", """{"on":true}""").jsonObject["allowed"]!!.jsonPrimitive.content)
-        assertEquals(listOf("set [60, 60, 60, 60, 60, 0, 0] 480-1260 [a.b]", "give 15", "free true"), log)
+        assertEquals(listOf("set $rule", "give 15", "free true"), log)
         assertEquals("""{"apps":[{"id":"a.b","name":"Ders"}]}""", ask("balance.phone.apps").toString())
     }
 
@@ -57,13 +58,11 @@ class PhoneTimeRouterTest {
 
     @Test
     fun `bozuk istek reddedilir`() {
-        for (bad in listOf("{}", """{"days":["x"],"from":0,"to":0,"apps":[]}""", """{"days":[1],"from":0,"to":0,"apps":[1]}""", """{"days":[1],"to":0,"apps":[]}""")) {
-            fails("invalid_params", "balance.phone.set", bad)
-        }
         fails("invalid_params", "balance.phone.give")
         fails("unknown_method", "balance.phone.x")
         ok = false
         fails("invalid_params", "balance.phone.give", """{"minutes":15}""")
+        fails("invalid_params", "balance.phone.set", """{"days":["x"]}""")
         assertEquals(JsonNull, ask("balance.phone.get", p = null))
         assertEquals(JsonNull, ask("lock.get"))
     }

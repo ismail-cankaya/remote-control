@@ -15,7 +15,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.intOrNull
 
 /** Dijital dengenin telefondaki günlük süresi. Değişiklikler olmuyorsa false döner. */
 interface PhoneTimePort {
@@ -24,7 +23,9 @@ interface PhoneTimePort {
 
     /** Dijital denge sözleşmesindeki nesne; burada çözülmez. */
     fun view(): JsonObject
-    fun set(days: List<Int>, from: Int, to: Int, apps: Set<String>): Boolean
+
+    /** Kuralın parametreleri; o da burada çözülmez. */
+    fun set(params: JsonObject): Boolean
     fun give(minutes: Int): Boolean
     fun free(on: Boolean): Boolean
 
@@ -43,7 +44,6 @@ class PhoneTimeRouter(private val port: PhoneTimePort?, private val next: Router
     private fun answer(port: PhoneTimePort, req: Request): JsonObject {
         val p = req.params
         fun int(key: String) = p.optLong(key)?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt() ?: throw invalidParams("$key gerekli")
-        fun list(key: String) = (p?.get(key) as? JsonArray)?.map { it as? JsonPrimitive ?: throw invalidParams(key) } ?: throw invalidParams("$key gerekli")
         fun change(f: () -> Boolean): JsonObject {
             if (!port.allowed) {
                 throw RpcException(
@@ -56,12 +56,7 @@ class PhoneTimeRouter(private val port: PhoneTimePort?, private val next: Router
         }
         return when (req.method) {
             "balance.phone.get" -> port.view()
-            "balance.phone.set" -> {
-                val days = list("days").map { it.intOrNull ?: throw invalidParams("days") }
-                val apps = list("apps").map { if (it.isString) it.content else throw invalidParams("apps") }.toSet()
-                val (from, to) = int("from") to int("to")
-                change { port.set(days, from, to, apps) }
-            }
+            "balance.phone.set" -> (p ?: throw invalidParams("params gerekli")).let { rule -> change { port.set(rule) } }
             "balance.phone.give" -> int("minutes").let { m -> change { port.give(m) } }
             "balance.phone.free" -> (p.optBool("on") ?: throw invalidParams("on gerekli")).let { on -> change { port.free(on) } }
             "balance.phone.apps" -> buildJsonObject {

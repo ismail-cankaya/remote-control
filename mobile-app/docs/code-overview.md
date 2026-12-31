@@ -328,3 +328,4 @@
 | 2026-12-31 | 7.4.5 | `PhoneLock` `app`: ana ekran kısayolları, Bilgisayarı ver ve paylaşma menüsü de kapanır |
 | 2026-12-31 | 7.5.0 | `PhoneTimeRouter` (`balance.phone.*`), `RcPhoneTime`; sayaç digital-balance 1.5.0'da (`PhoneLimit`) |
 | 2026-12-31 | 7.6.0 | `ApproveChannel`: yalnız parmak iziyle açılan anahtar, pencerede bilgisayarın adı |
+| 2027-01-01 | 7.7.2 | `PhoneTimePort.set` parametreleri çözmeden Dijital dengeye geçirir. Günlere göre saatler ve eski kaydın taşınması digital-balance'taki `PhoneLimit`'tedir |

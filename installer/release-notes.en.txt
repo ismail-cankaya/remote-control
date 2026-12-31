@@ -1,3 +1,4 @@
+Homework time and the phone's usage hours are now set day by day on the same page. Hours you set for the phone earlier apply to every day.
 In usage hours you can close a whole day and set up to 60 different time ranges. The computer needs Digital balance 1.8.0.
 Usage hours in Digital balance now have their own page. Set several time ranges for each day and copy one day to others.
 Administrator access on the live screen also opens with your fingerprint. Typing the password once in Digital balance or Network Guard is enough for your phone to be recognised.

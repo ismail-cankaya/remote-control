@@ -22,6 +22,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.6.1 | Canlı ekranda parmak izi | `feature/7.6.1-screen-fingerprint` | 151 | 0114 | 👀 |
 | 7.7.0 | Kullanım saatleri sayfası | `feature/7.7.0-usage-hours` | 152 | — | 👀 |
 | 7.7.1 | Tamamen kapalı gün | `feature/7.7.1-closed-days` | 153 | — | 👀 |
+| 7.7.2 | Ödev saati ve telefon aynı sayfada | `feature/7.7.2-shared-hours-page` | 154 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -220,3 +221,15 @@ Yalnız ayarı yapan cihazın güncellenmesi yeter. En çok 20 farklı aralık k
 - [ ] Gerçek bilgisayarda: bugünü kapat, ekranın karardığını ve ne zaman açılacağını yazdığını gör. 15 dakika ver, açılsın
 
 Motor değişti: digital-balance 1.8.0, kararı oradaki ADR-0013'te. 1.8.0 yayımlanmadı, uygulamadaki **Kur** onu kurmaz.
+
+## 7.7.2 — Ödev saati ve telefon aynı sayfada
+
+- [x] **1.** **Ödev saati** haftalık sayfada açılır, aralığı olmayan günde **Ödev yok** yazar
+- [x] **2.** Telefonun kullanım saatleri de gün gün konur, bir gün tamamen kapatılabilir
+- [x] **3.** Telefondaki eski tek aralık güncellemeden sonra yedi güne de geçer
+- [x] **4.** Telefondaki uygulama eskiyse saat görünür, değiştirmek için güncelleme istenir
+- [x] **5.** Eski uygulama telefonun süresini değiştirince günlerin saatleri silinmez
+- [x] **6.** Kapanan telefon ekranı ne zaman açılacağını yazar
+- [ ] Gerçek telefonda: güncellemeden önce 08:00–21:00 koy, güncelle, yedi günde de aynı saati gör. Sonra bugünü kapat, ekran kapansın
+
+Telefon ve onu yöneten cihaz güncellenmeli. Kararı digital-balance ADR-0014'te.

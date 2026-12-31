@@ -1,7 +1,8 @@
+import 'package:digital_balance_ui/src/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
-import 'package:rc_ui/rc_ui.dart';
+import 'package:rc_ui/rc_ui.dart' hide ActionRow, SoftButton;
 
 import '../fakes.dart';
 import 'golden_fonts.dart';
@@ -48,6 +49,11 @@ void main() {
             ],
             closed: [7],
           ),
+          homework: const BalanceHomework(
+            windows: [
+              BalanceWindow(days: [1, 2, 3, 4], from: '17:00', to: '18:00'),
+            ],
+          ),
         );
       final s = FakeAgentSession(
         capabilities: caps(extra: {Cap.balanceLimit, Cap.adminElevation}),
@@ -80,6 +86,26 @@ void main() {
       await settle(t);
       await t.tap(find.byType(BackButton).last);
       await shot('changed');
+      await t.tap(find.byType(BackButton).last);
+      await settle(t);
+      await t.tap(find.text('Çık'));
+      await settle(t);
+      Future<void> tap(Finder f) async {
+        await t.ensureVisible(f);
+        await settle(t);
+        await t.tap(f);
+        await settle(t);
+      }
+
+      await tap(find.text('Diğer ayarlar'));
+      await tap(find.text('Süre ve saatler'));
+      await tap(
+        find.descendant(
+          of: find.widgetWithText(ActionRow, 'Ödev saati'),
+          matching: find.byType(SoftButton),
+        ),
+      );
+      await shot('homework');
     });
   }
 }
