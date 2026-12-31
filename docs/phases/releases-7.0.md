@@ -20,6 +20,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.5.2 | Tarayıcı oyunları ve siteler | `feature/7.5.2-browser-sites` | 149 | 0113 | 👀 |
 | 7.6.0 | Parmak iziyle onay | `feature/7.6.0-fingerprint-approval` | 150 | 0114 | 👀 |
 | 7.6.1 | Canlı ekranda parmak izi | `feature/7.6.1-screen-fingerprint` | 151 | 0114 | 👀 |
+| 7.7.0 | Kullanım saatleri sayfası | `feature/7.7.0-usage-hours` | 152 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -195,3 +196,15 @@ Dijital denge motorunun 1.7.0 sürümünü ister. O sürüm yayımlanana kadar *
 - [ ] Gerçek telefonda: canlı ekranda yönetici olarak açılmış bir pencereye dokun, parmak iziyle onayla
 
 Yalnız telefonun güncellenmesi yeter, bilgisayar 7.6.0 olmalı.
+
+## 7.7.0 — Kullanım saatleri sayfası
+
+- [x] **1.** **Dijital denge > kişi > Kullanım saatleri** kendi sayfasında açılır: haftanın yedi günü, her günün saatleri çubukta
+- [x] **2.** Güne dokununca **Saatli** ya da **Serbest** seçilir, birden çok aralık konur. Kesişenler birleşir
+- [x] **3.** Bir gün öbür günlere kopyalanır: hafta içi, hafta sonu, hepsi ya da seçilen günler
+- [x] **4.** Hazır **Okul düzeni** ve **Hepsi serbest**. Kopyalama, silme ve hazır düzen **Geri al** ile döner
+- [x] **5.** Gece yarısını geçen aralık ertesi günün başında da görünür
+- [x] **6.** Değişiklikler **Kaydet**'e kadar bekler, kaydetmeden çıkarken sorulur. Eski saatler korunur
+- [ ] Gerçek bilgisayarda: yarın için iki aralık koy, aralarında ekranın karardığını gör
+
+Yalnız ayarı yapan cihazın güncellenmesi yeter. En çok 20 farklı aralık kaydedilir, bir günü bütünüyle kapatmak 7.7.1'dedir.

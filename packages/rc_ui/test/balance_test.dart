@@ -74,6 +74,15 @@ Future<void> turn(WidgetTester t, int hours, int minutes) async {
   await type('Dakika', minutes);
 }
 
+/// Saat aralığı penceresinde [label] saatini seçer.
+Future<void> clock(WidgetTester t, String label, int hours, int minutes) async {
+  await t.tap(find.widgetWithText(PickField, label));
+  await settle(t);
+  await turn(t, hours, minutes);
+  await t.tap(find.text('Tamam').last);
+  await settle(t);
+}
+
 void main() {
   final a = agent('pc-1');
   final texts = balanceL10nOf('tr');
@@ -240,14 +249,32 @@ void main() {
       ),
     );
     await settle(t);
-    await t.tap(find.text('Başlangıç 09:00'));
+    await t.tap(find.text('Cmt'));
     await settle(t);
-    await turn(t, 7, 45);
+    await t.tap(find.text('Saatli'));
+    await settle(t);
+    await t.tap(find.text('09:00–21:00'));
+    await settle(t);
+    await clock(t, 'Başlangıç', 7, 45);
+    await clock(t, 'Bitiş', 1, 30);
+    expect(find.text('Bitiş ertesi gündür.'), findsOne);
     await t.tap(find.text('Tamam'));
     await settle(t);
+    await t.tap(find.byType(BackButton).last);
+    await settle(t);
+    // Pazar serbestken sarkmanın önemi yok, saatliyken yazılır.
+    expect(find.textContaining('önceki günden'), findsNothing);
+    await t.tap(find.text('Paz'));
+    await settle(t);
+    await t.tap(find.text('Saatli'));
+    await settle(t);
+    expect(find.text('Önceki günün saati 01:30 bitiyor.'), findsOne);
+    await t.tap(find.byType(BackButton).last);
+    await settle(t);
+    expect(find.text("önceki günden 01:30'a kadar, 09:00–21:00"), findsOne);
     await t.tap(find.text('Kaydet'));
     await settle(t);
-    expect(s.balance.calls.last, contains('07:45-21:00'));
+    expect(s.balance.calls.last, contains('6 07:45-01:30,7 09:00-21:00'));
   });
 
   testWidgets('5.1 bilgisayar yalnız uyarır ve kilitler', (t) async {
@@ -625,43 +652,105 @@ void main() {
     );
     await t.tap(button('Kullanım saati yok'));
     await settle(t);
-    await t.tap(find.text('Paz'));
-    await t.tap(find.text('Saat aralığı ekle'));
+    expect(find.text('Serbest'), findsNWidgets(7));
+    expect(find.text('Kaydet'), findsNothing, reason: 'değişiklik yok');
+
+    // Pazartesi iki aralık alır, kesişenler birleşir.
+    await t.tap(find.text('Pzt'));
     await settle(t);
-    expect(find.byType(WeekdayChips), findsNWidgets(2));
-    // Günsüz aralık kaydedilmez.
-    for (final d in ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']) {
-      await t.tap(find.text(d).last);
+    expect(find.text('Pazartesi'), findsOne);
+    await t.tap(find.text('Saatli'));
+    await settle(t);
+    expect(find.text('09:00–21:00'), findsOne);
+    await t.tap(find.text('09:00–21:00'));
+    await settle(t);
+    await clock(t, 'Bitiş', 12, 0);
+    await t.tap(find.text('Tamam'));
+    await settle(t);
+    Future<void> add(int from, int to) async {
+      await t.tap(find.text('Saat aralığı ekle'));
+      await settle(t);
+      await clock(t, 'Başlangıç', from, 0);
+      await clock(t, 'Bitiş', to, 0);
+      await t.tap(find.text('Tamam'));
+      await settle(t);
     }
-    await t.tap(find.text('Paz').last);
+
+    await add(15, 18);
+    await add(17, 20);
+    expect(find.text('09:00–12:00'), findsOne);
+    expect(find.text('15:00–20:00'), findsOne);
+    await t.tap(find.byTooltip('Saat aralığını sil').first);
     await settle(t);
-    expect(find.text('En az bir gün seçin.'), findsOneWidget);
-    await t.tap(find.text('Kaydet'));
+    expect(find.text('09:00–12:00'), findsNothing);
+    await t.tap(find.text('Geri al'));
     await settle(t);
+    expect(find.text('09:00–12:00'), findsOne);
+
+    await t.tap(find.text('Başka günlere kopyala'));
+    await settle(t);
+    await t.tap(find.text('Hafta içi'));
+    await t.pump();
+    await t.tap(find.text('Paz'));
+    await t.pump();
+    await t.tap(find.text('Kopyala'));
+    await settle(t);
+    await t.tap(find.byType(BackButton).last);
+    await settle(t);
+    expect(find.text('09:00–12:00, 15:00–20:00'), findsNWidgets(6));
+    expect(find.text('Serbest'), findsOne);
     expect(s.balance.calls, isEmpty);
-    await t.tap(find.text('Paz').last);
-    await settle(t);
     await t.tap(find.text('Kaydet'));
     await settle(t);
     expect(
       s.balance.calls.last,
-      'hours:s-cocuk:123456 09:00-21:00,7 09:00-21:00:lock',
+      'hours:s-cocuk:123457 09:00-12:00,123457 15:00-20:00:lock',
     );
-    expect(find.textContaining('21:00'), findsWidgets);
 
     await t.tap(button('Kullanım saatleri'));
     await settle(t);
     await t.tap(find.text('Bugün uygulama'));
     await settle(t);
     expect(s.balance.calls.last, 'skip:s-cocuk:50:true');
-    await t.tap(button('Kullanım saatleri'));
+    await t.tap(find.text('Hepsi serbest'));
     await settle(t);
-    await t.tap(find.text('Saatleri kaldır'));
+    await t.tap(find.text('Kaydet'));
     await settle(t);
     await t.tap(find.text('Kaldır').last);
     await settle(t);
     expect(s.balance.calls.last, 'remove:s-cocuk:50');
     expect(find.text('Kullanım saati yok'), findsOneWidget);
+  });
+
+  testWidgets('kaydedilmemiş saatler sorulmadan silinmez', (t) async {
+    final s = await open(
+      t,
+      balance: FakeBalance()
+        ..set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none)),
+    );
+    s.elevation.set(true);
+    await go(t, 'cocuk', 'Süre ve saatler');
+    await t.tap(
+      find.descendant(
+        of: find.widgetWithText(ActionRow, 'Kullanım saati yok'),
+        matching: find.byType(SoftButton),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Okul düzeni'));
+    await settle(t);
+    await t.tap(find.byType(BackButton).last);
+    await settle(t);
+    expect(find.text('Kaydetmeden çıkılsın mı?'), findsOne);
+    await t.tap(find.text('Vazgeç').last);
+    await settle(t);
+    expect(find.text('09:00–20:30'), findsNWidgets(5));
+    await t.tap(find.byType(BackButton).last);
+    await settle(t);
+    await t.tap(find.text('Çık'));
+    await settle(t);
+    expect(find.text('Kullanım saati yok'), findsOne);
+    expect(s.balance.calls, isEmpty);
   });
 
   testWidgets('uygulanmayan günler ve geçerli kural satırı', (t) async {
@@ -836,7 +925,7 @@ void main() {
             .first,
       );
       await settle(t);
-      await t.tap(find.text('Okul gecesi düzenini doldur'));
+      await t.tap(find.text('Okul düzeni'));
       await settle(t);
       await t.tap(find.text('Kaydet'));
       await settle(t);

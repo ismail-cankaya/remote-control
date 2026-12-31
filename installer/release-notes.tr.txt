@@ -1,3 +1,4 @@
+Dijital dengede kullanım saatleri kendi sayfasında. Her güne ayrı ve birden çok saat aralığı koyabilir, bir günü öbür günlere kopyalayabilirsiniz.
 Canlı ekranda yönetici izni de parmak iziyle açılır. Dijital denge ve Güvenlik ağında bir kez parola yazınca telefonunuz tanınır.
 Telefonda kullanıcı adı ve parola yazmak yerine parmak izinizle ya da telefon şifrenizle onaylayabilirsiniz. Ayarlar > Uygulama > Parmak iziyle onay'dan açılır.
 Dijital denge tarayıcıda açılan oyun ve videoları da sayar. Uygulama seçerken site adresi yazarak o siteye süre koyabilir ya da siteyi engelleyebilirsiniz.
