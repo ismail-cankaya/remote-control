@@ -1312,6 +1312,9 @@ class FakeBalance with ApprovalHooks implements BalanceApi {
   /// 60: 1.1 öncesi motor.
   int giveMax = 60;
 
+  /// null: motor 1.8'den eski.
+  int? hoursMax;
+
   /// null: 5.6.7 öncesi bilgisayar.
   bool? key;
   @override
@@ -1391,6 +1394,7 @@ class FakeBalance with ApprovalHooks implements BalanceApi {
     hasWeek: weeks != null,
     canAdopt: canAdopt,
     giveMax: giveMax,
+    hoursMax: hoursMax,
     engine: engine,
     links: links,
     sites: sites,
@@ -1598,9 +1602,10 @@ class FakeBalance with ApprovalHooks implements BalanceApi {
   Future<BalanceList> hours(
     String sid,
     List<BalanceWindow> windows,
-    BalanceAction action,
-  ) => _do(
-    'hours:$sid:${[for (final w in windows) '${w.days.join()} ${w.from}-${w.to}'].join(',')}:${action.name}',
+    BalanceAction action, {
+    List<int>? closed,
+  }) => _do(
+    'hours:$sid:${[for (final w in windows) '${w.days.join()} ${w.from}-${w.to}'].join(',')}:${action.name}${closed == null ? '' : ':${closed.join()}'}',
     () => set(
       sid,
       hours: () => BalanceRule(
@@ -1608,6 +1613,7 @@ class FakeBalance with ApprovalHooks implements BalanceApi {
         minutes: 0,
         action: action,
         windows: windows,
+        closed: closed ?? const [],
         until: DateTime(2026, 1, 5, 21),
       ),
     ),

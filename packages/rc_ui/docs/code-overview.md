@@ -337,3 +337,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-31 | 7.6.0 | `PhoneApproval`, `ApprovalPage` (Ayarlar > Uygulama); `openElevation` önce parmak izini dener |
 | 2026-12-31 | 7.6.1 | `ScreenViewScreen._approve`: yayında yetkiyi parmak iziyle açar. `ApprovalHooks` (`balance_link.dart`) ve Güvenlik ağının `_Link`'i kabul edilen parolayla telefonu tanıtır, sayfalardaki eski anahtar ayarı da açar |
 | 2026-12-31 | 7.7.0 | Kullanım saatlerinin yeni sayfası digital-balance'tadır (`WeekHoursPage`, 1.8.0 dalı). Ajan ve motor değişmedi, `balance.hours` aynı biçimde gider |
+| 2027-01-01 | 7.7.1 | **Kapalı** gün ve 60 aralık digital-balance 1.8.0'dadır (`BalanceList.hoursMax`, `BalanceRule.closed`). Bilgisayardaki motor eskiyse seçenek görünmez. `protocol/digitalbalance` 1.8.0 sözleşmesidir |

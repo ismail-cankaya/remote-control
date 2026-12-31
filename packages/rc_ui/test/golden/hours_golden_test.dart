@@ -32,6 +32,7 @@ void main() {
       }
 
       final b = FakeBalance()
+        ..hoursMax = 60
         ..set(
           's-cocuk',
           now: const BalanceNow(reason: BalanceReason.none),
@@ -45,6 +46,7 @@ void main() {
               BalanceWindow(days: [5, 6], from: '10:00', to: '01:00'),
               BalanceWindow(days: [6], from: '10:00', to: '12:00'),
             ],
+            closed: [7],
           ),
         );
       final s = FakeAgentSession(

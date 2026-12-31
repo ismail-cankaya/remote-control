@@ -231,6 +231,27 @@ void main() {
       ], BalanceAction.lock)).singleWhere((a) => a.sid == child.sid);
       expect(windowed.hours!.windows, hasLength(2));
       expect(windowed.hours!.until, isNull, reason: 'bütün gün serbest');
+      // Kapalı gün (1.8): boş liste kapalı günleri kaldırır.
+      Future<BalanceAccount> close(List<int> days) async =>
+          (await balance.hours(
+            child.sid,
+            const [
+              BalanceWindow(days: [1], from: '00:00', to: '12:00'),
+              BalanceWindow(days: [1], from: '12:00', to: '00:00'),
+            ],
+            BalanceAction.lock,
+            closed: days,
+          )).singleWhere((a) => a.sid == child.sid);
+      expect((await balance.get()).hoursMax, 60);
+      final shut = await close([2, 3, 4, 5, 6, 7]);
+      expect(shut.hours!.closed, [2, 3, 4, 5, 6, 7]);
+      expect(shut.hours!.windows, hasLength(2));
+      expect((await close([])).hours!.closed, isEmpty);
+      await balance.hours(
+        child.sid,
+        windowed.hours!.windows,
+        BalanceAction.lock,
+      );
       expect(windowed.limit!.id, rule.id);
       expect(windowed.now!.rule, rule.id);
       final free = (await balance.exempt(

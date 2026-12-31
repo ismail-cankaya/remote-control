@@ -1,3 +1,4 @@
+In usage hours you can close a whole day and set up to 60 different time ranges. The computer needs Digital balance 1.8.0.
 Usage hours in Digital balance now have their own page. Set several time ranges for each day and copy one day to others.
 Administrator access on the live screen also opens with your fingerprint. Typing the password once in Digital balance or Network Guard is enough for your phone to be recognised.
 On your phone, approve with your fingerprint or phone passcode instead of typing a user name and password. Turn it on in Settings > App > Fingerprint approval.

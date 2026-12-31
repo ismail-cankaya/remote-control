@@ -659,6 +659,7 @@ void main() {
     await t.tap(find.text('Pzt'));
     await settle(t);
     expect(find.text('Pazartesi'), findsOne);
+    expect(find.text('Kapalı'), findsNothing, reason: 'motor eski');
     await t.tap(find.text('Saatli'));
     await settle(t);
     expect(find.text('09:00–21:00'), findsOne);
@@ -720,6 +721,54 @@ void main() {
     await settle(t);
     expect(s.balance.calls.last, 'remove:s-cocuk:50');
     expect(find.text('Kullanım saati yok'), findsOneWidget);
+  });
+
+  testWidgets('bir gün tamamen kapatılır, bütün hafta kapatılamaz', (t) async {
+    final s = await open(
+      t,
+      balance: FakeBalance()
+        ..hoursMax = 60
+        ..set('s-cocuk', now: const BalanceNow(reason: BalanceReason.none)),
+    );
+    s.elevation.set(true);
+    await go(t, 'cocuk', 'Süre ve saatler');
+    await t.tap(
+      find.descendant(
+        of: find.widgetWithText(ActionRow, 'Kullanım saati yok'),
+        matching: find.byType(SoftButton),
+      ),
+    );
+    await settle(t);
+    await t.tap(find.text('Okul düzeni'));
+    await settle(t);
+    await t.tap(find.text('Paz'));
+    await settle(t);
+    await t.tap(find.text('Kapalı'));
+    await settle(t);
+    expect(find.text('Bu gün bilgisayar kullanılmaz.'), findsOne);
+    await t.tap(find.text('Başka günlere kopyala'));
+    await settle(t);
+    await t.tap(find.text('Hepsi'));
+    await t.pump();
+    await t.tap(find.text('Kopyala'));
+    await settle(t);
+    await t.tap(find.byType(BackButton).last);
+    await settle(t);
+    expect(find.text('Kapalı'), findsNWidgets(7));
+    expect(find.text('En az bir gün açık olmalı.'), findsOne);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(s.balance.calls, isEmpty);
+
+    await t.tap(find.text('Geri al'));
+    await settle(t);
+    await t.tap(find.text('Kaydet'));
+    await settle(t);
+    expect(
+      s.balance.calls.last,
+      'hours:s-cocuk:1234 09:00-20:30,56 09:00-22:00:lock:7',
+    );
+    expect(find.textContaining('Paz kapalı'), findsOne);
   });
 
   testWidgets('kaydedilmemiş saatler sorulmadan silinmez', (t) async {

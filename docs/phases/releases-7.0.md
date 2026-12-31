@@ -21,6 +21,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.6.0 | Parmak iziyle onay | `feature/7.6.0-fingerprint-approval` | 150 | 0114 | 👀 |
 | 7.6.1 | Canlı ekranda parmak izi | `feature/7.6.1-screen-fingerprint` | 151 | 0114 | 👀 |
 | 7.7.0 | Kullanım saatleri sayfası | `feature/7.7.0-usage-hours` | 152 | — | 👀 |
+| 7.7.1 | Tamamen kapalı gün | `feature/7.7.1-closed-days` | 153 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -208,3 +209,14 @@ Yalnız telefonun güncellenmesi yeter, bilgisayar 7.6.0 olmalı.
 - [ ] Gerçek bilgisayarda: yarın için iki aralık koy, aralarında ekranın karardığını gör
 
 Yalnız ayarı yapan cihazın güncellenmesi yeter. En çok 20 farklı aralık kaydedilir, bir günü bütünüyle kapatmak 7.7.1'dedir.
+
+## 7.7.1 — Tamamen kapalı gün
+
+- [x] **1.** Günün sayfasında **Saatli** ve **Serbest** yanında **Kapalı**. O gün bilgisayar açılmaz, önceki geceden sarkan saat biter
+- [x] **2.** Yedi günün hepsi kapatılamaz
+- [x] **3.** En çok 60 farklı aralık (önce 20)
+- [x] **4.** Motor 1.8.0'dan eskiyse **Kapalı** görünmez
+- [x] **5.** Eski uygulama saatleri değiştirirse kapalı gün kapalı kalır
+- [ ] Gerçek bilgisayarda: bugünü kapat, ekranın karardığını ve ne zaman açılacağını yazdığını gör. 15 dakika ver, açılsın
+
+Motor değişti: digital-balance 1.8.0, kararı oradaki ADR-0013'te. 1.8.0 yayımlanmadı, uygulamadaki **Kur** onu kurmaz.

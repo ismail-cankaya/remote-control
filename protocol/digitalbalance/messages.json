@@ -1186,7 +1186,7 @@
   "detail": "TEST\\cocuk: kullanım saati , ekranı karart",
   "error": {
    "code": "invalid_params",
-   "message": "windows 1-20 dilim, days 1-7, from ve to farklı HH:MM olmalı"
+   "message": "windows 1-60 dilim, days 1-7, from ve to farklı HH:MM olmalı"
   },
   "from": {
    "admin": true
