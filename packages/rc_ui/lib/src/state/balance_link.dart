@@ -4,7 +4,70 @@ import 'package:rc_core/rc_core.dart';
 const _timeout = Duration(seconds: 10);
 
 /// Bağlantının üstünde Dijital denge istekleri (ADR-0099).
-BalanceApi balanceApi(BalanceChannel channel) => BalanceClient(_Link(channel));
+BalanceApi balanceApi(BalanceChannel channel) => _Client(_Link(channel));
+
+/// Dijital denge isteklerinin parmak iziyle onaya (ADR-0114) dokunan yerleri.
+abstract interface class ApprovalHook {
+  /// Hızlı işlem parolayla yapıldı.
+  Future<void> proven(String password, String? account);
+
+  /// Bilgisayar bu telefonu zaten tanıyor: sayfanın ürettiği anahtar eskidir, gönderilmez.
+  Future<bool> known();
+
+  /// Sayfadaki anahtar bilgisayara tanıtıldı.
+  Future<void> registered();
+}
+
+class _Client extends BalanceClient with ApprovalHooks {
+  _Client(super._link);
+
+  @override
+  Future<BalanceList> quickKey(String key) =>
+      hookedKey(key, () => super.quickKey(key));
+
+  @override
+  Future<BalanceList> quick(
+    BalanceQuick q, {
+    String? signature,
+    String? account,
+    String? password,
+  }) => hookedQuick(
+    password,
+    account,
+    () => super.quick(
+      q,
+      signature: signature,
+      account: account,
+      password: password,
+    ),
+  );
+}
+
+/// [hook]'u çağıran istemci; testin sahtesi de kullanır.
+mixin ApprovalHooks implements BalanceApi {
+  ApprovalHook? hook;
+
+  Future<BalanceList> hookedKey(
+    String key,
+    Future<BalanceList> Function() send,
+  ) async {
+    if (key.isEmpty) return send();
+    if (await hook?.known() ?? false) return get();
+    final r = await send();
+    await hook?.registered();
+    return r;
+  }
+
+  Future<BalanceList> hookedQuick(
+    String? password,
+    String? account,
+    Future<BalanceList> Function() send,
+  ) async {
+    final r = await send();
+    if (password != null) await hook?.proven(password, account);
+    return r;
+  }
+}
 
 class _Link implements BalanceLink {
   const _Link(this._c);

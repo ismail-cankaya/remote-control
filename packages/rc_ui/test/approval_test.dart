@@ -234,15 +234,14 @@ void main() {
     });
   });
 
-  testWidgets('ayar açıkken Dijital dengenin kendi anahtarı görünmez', (
-    t,
-  ) async {
-    for (final by in [ApproveBy.off, ApproveBy.any]) {
-      await t.pumpWidget(const SizedBox());
+  group('Dijital denge ve Güvenlik ağı', () {
+    FakeAgentSession limited() {
       final s = FakeAgentSession(
-        capabilities: caps(extra: {Cap.balanceLimit, Cap.adminElevation}),
-      )..elevation.key = true;
-      s.balance = FakeBalance()
+        capabilities: caps(
+          extra: {Cap.balanceLimit, Cap.adminElevation, Cap.netguard},
+        ),
+      )..elevation.key = false;
+      s.balance = FakeBalance(elevation: s.elevation)
         ..key = false
         ..parent = const BalanceParent(set: true)
         ..set(
@@ -258,20 +257,81 @@ void main() {
             ),
           ],
         );
-      await start(
-        t,
-        DeviceHarness(agent('pc-1'), section: DeviceSection.balance),
-        s,
-        FakeApprover(),
-        by: by,
-      );
+      return s;
+    }
+
+    Widget page(DeviceSection section) =>
+        DeviceHarness(agent('pc-1'), section: section);
+    final finger = find.text('Parmak iziyle onayla', skipOffstage: false);
+
+    testWidgets('sayfadaki anahtar ayarı da açar', (t) async {
+      final s = limited();
+      final f = FakeApprover();
+      await start(t, page(DeviceSection.balance), s, f, by: ApproveBy.off);
       await t.tap(find.text('Genel ayarlar'));
       await settle(t);
-      expect(
-        find.text('Parmak iziyle onayla', skipOffstage: false),
-        by == ApproveBy.off ? findsOne : findsNothing,
+      await t.ensureVisible(finger);
+      await settle(t);
+      await t.tap(finger);
+      await settle(t);
+      await password(t, FakeElevation.password);
+      expect(s.balance.calls.where((c) => c.startsWith('quickKey')), [
+        'quickKey:QUJD', // Yönetici Modu istedi
+        'quickKey:QUJD',
+      ]);
+      expect(prefs.last.approveBy, ApproveBy.any);
+      expect(f.keys, {'pc-1'});
+    });
+
+    testWidgets('ayar açıkken parolanın tanıttığı anahtar ezilmez', (t) async {
+      final s = limited();
+      s.elevation.accountRequired = false;
+      final f = FakeApprover();
+      await start(t, page(DeviceSection.balance), s, f);
+      await t.tap(find.text('Genel ayarlar'));
+      await settle(t);
+      await t.ensureVisible(finger);
+      await settle(t);
+      await t.tap(finger);
+      await settle(t);
+      await password(t, FakeElevation.password);
+      expect(s.elevation.calls.last, startsWith('key:QUJD'));
+      expect(s.balance.calls, ['quickKey:QUJD'], reason: 'yalnız reddedilen');
+      expect(f.keys, {'pc-1'});
+    });
+
+    testWidgets('hızlı işlemin parolası telefonu tanıtır', (t) async {
+      final s = limited();
+      final f = FakeApprover();
+      await start(t, page(DeviceSection.balance), s, f);
+      await t.tap(find.text('cocuk').first);
+      await settle(t);
+      await t.tap(find.text('Şimdi kilitle').last);
+      await settle(t);
+      await t.enterText(
+        find.byKey(const Key('secretProof')),
+        FakeElevation.password,
       );
-    }
+      await t.tap(find.text('Onayla'));
+      await settle(t);
+      expect(s.elevation.calls.last, startsWith('key:QUJD'));
+      expect(f.keys, {'pc-1'});
+    });
+
+    testWidgets('Güvenlik ağının parolası da tanıtır', (t) async {
+      final s = limited()..netguard = FakeNetguard();
+      final f = FakeApprover();
+      await start(t, page(DeviceSection.networkGuard), s, f);
+      await t.tap(find.text('Aç'));
+      await settle(t);
+      await t.enterText(find.byType(TextField), FakeElevation.password);
+      await t.pump();
+      await t.tap(find.text('Aç').last);
+      await settle(t);
+      expect(s.elevation.calls.last, startsWith('key:QUJD'));
+      expect(s.netguard.calls.last.$1, isNot('netguard.lock'));
+      expect(find.text('Site yasakla'), findsOne);
+    });
   });
 
   testWidgets('satır yalnız telefonda görünür', (t) async {

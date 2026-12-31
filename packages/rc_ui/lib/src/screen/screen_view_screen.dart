@@ -18,6 +18,7 @@ import '../state/desktop_tray.dart';
 import '../state/elevation.dart';
 import '../state/device_lock.dart';
 import '../state/panel_providers.dart';
+import '../state/phone_approval.dart';
 import '../state/providers.dart';
 import '../support/call_box.dart';
 import '../support/call_page.dart';
@@ -193,8 +194,11 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    if (s == AppLifecycleState.paused) _onBackground();
+    // Bazı telefonlarda onay penceresi uygulamayı duraklatır; yayın ona rağmen sürer.
+    if (s == AppLifecycleState.paused && !_approving) _onBackground();
   }
+
+  bool _approving = false;
 
   void _onBackground() {
     _sendAll(_touch.cancel());
@@ -518,16 +522,33 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     if (!mounted) return;
     // Süre sınırı olan bilgisayarda yetki önce yönetici hesabıyla açılır, sonra yayına uygulanır.
     ElevationApi? api;
+    PhoneApproval? approval;
     var parent = false;
     LimitNotice? notice;
     String? lockedBy;
     try {
       final a = ref.read(elevationProvider(widget.deviceId).notifier).api;
-      if (await a?.status() case final st? when st.accountRequired) {
-        api = a;
-        parent = st.parentPassword;
-        notice = st.notice;
-        lockedBy = st.lockedBy;
+      if (await a?.status() case final st? when mounted) {
+        if (st.accountRequired) {
+          api = a;
+          parent = st.parentPassword;
+          notice = st.notice;
+          lockedBy = st.lockedBy;
+        }
+        approval = PhoneApproval.of(
+          ProviderScope.containerOf(context, listen: false),
+          widget.deviceId,
+          a!,
+          st,
+        );
+        if (approval != null &&
+            st.key == true &&
+            await _approve(approval) &&
+            mounted) {
+          _dialogOpen = false;
+          setState(() => _banner = null);
+          return;
+        }
       }
     } catch (_) {} // aşağıdaki pencere yine çalışır
     if (!mounted) return;
@@ -538,9 +559,15 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       parentPassword: parent,
       notice: notice,
       lockedBy: lockedBy,
+      hint: approval == null ? null : RcLocalizations.of(context).fingerOnce,
       elevate: (pw, account) async {
         await api?.begin(password: pw, account: account);
         await _n.elevate(password: api == null ? pw : null);
+        if (pw != null) {
+          try {
+            await approval?.introduce(pw, account);
+          } catch (_) {} // sonraki parolada yeniden denenir
+        }
       },
       onRoute: (r) => _elevationRoute = r,
     );
@@ -549,6 +576,24 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     if (!mounted) return;
     if (!ok) _n.dismissElevation();
     setState(() => _banner = ok ? null : (err ?? ''));
+  }
+
+  /// Yetkiyi parmak iziyle açar ve yayına uygular. false: parola sorulmalı.
+  Future<bool> _approve(PhoneApproval approval) async {
+    _approving = true;
+    try {
+      if (!await approval.begin(RcLocalizations.of(context), null)) {
+        return false;
+      }
+      await _n.elevate();
+      return true;
+    } finally {
+      _approving = false;
+      if (mounted &&
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) {
+        _onBackground();
+      }
+    }
   }
 
   void _stop() {

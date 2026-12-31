@@ -19,6 +19,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.5.1 | İki bilgisayarda ortak süre | `feature/7.5.1-shared-time` | 148 | 0112 | 👀 |
 | 7.5.2 | Tarayıcı oyunları ve siteler | `feature/7.5.2-browser-sites` | 149 | 0113 | 👀 |
 | 7.6.0 | Parmak iziyle onay | `feature/7.6.0-fingerprint-approval` | 150 | 0114 | 👀 |
+| 7.6.1 | Canlı ekranda parmak izi | `feature/7.6.1-screen-fingerprint` | 151 | 0114 | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -183,3 +184,14 @@ Dijital denge motorunun 1.7.0 sürümünü ister. O sürüm yayımlanana kadar *
 - [ ] Gerçek telefonda: süre değiştir, bir eşleşmeyi aç, Yönetici günlüğüne gir. Yanlış parmakla ve bilgisayar kapalıyken de dene
 
 İki cihaz da güncellenmeli.
+
+## 7.6.1 — Canlı ekranda parmak izi
+
+- [x] **1.** Yayında yönetici izni gerekince parola yerine parmak izi sorulur, onaylanınca yayın aynı yerden sürer
+- [x] **2.** Onay penceresi uygulamayı duraklatsa da yayın kapanmaz
+- [x] **3.** Dijital dengede hızlı işlemi ya da Güvenlik ağını parolayla açmak telefonu tanıtır, sonraki onay parmak iziyledir
+- [x] **4.** Dijital denge ve Güvenlik ağındaki eski parmak izi anahtarları **Ayarlar > Uygulama > Parmak iziyle onay**'ı da açar
+- [x] **5.** Onay penceresinde bilgisayarın adı yazar
+- [ ] Gerçek telefonda: canlı ekranda yönetici olarak açılmış bir pencereye dokun, parmak iziyle onayla
+
+Yalnız telefonun güncellenmesi yeter, bilgisayar 7.6.0 olmalı.

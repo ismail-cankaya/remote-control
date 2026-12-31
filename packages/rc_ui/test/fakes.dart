@@ -1223,6 +1223,7 @@ class FakeApprover implements QuickApprover {
   bool hasPin = true;
   final only = <String>{};
   final titles = <String>[];
+  Completer<void>? gate;
   @override
   Future<bool> fingerprint() async => hasFinger;
   @override
@@ -1248,11 +1249,12 @@ class FakeApprover implements QuickApprover {
   }) async {
     signed.add(text);
     titles.add('$title/$subtitle/$cancel');
+    await gate?.future;
     return signature;
   }
 }
 
-class FakeBalance implements BalanceApi {
+class FakeBalance with ApprovalHooks implements BalanceApi {
   FakeBalance({this.elevation});
   final FakeElevation? elevation;
   final calls = <String>[];
@@ -1315,8 +1317,10 @@ class FakeBalance implements BalanceApi {
   @override
   Future<String> quickNonce() async => 'n1';
   @override
-  Future<BalanceList> quickKey(String value) =>
-      _do('quickKey:$value', () => key = value.isNotEmpty);
+  Future<BalanceList> quickKey(String value) => hookedKey(
+    value,
+    () => _do('quickKey:$value', () => key = value.isNotEmpty),
+  );
   Object? quickError;
   @override
   Future<BalanceList> quick(
@@ -1333,7 +1337,7 @@ class FakeBalance implements BalanceApi {
       throw badPassword;
     }
     if (q.op != 'give') set(q.sid, paused: q.op == 'pause');
-    return _list;
+    return hookedQuick(password, account, () async => _list);
   }
 
   @override

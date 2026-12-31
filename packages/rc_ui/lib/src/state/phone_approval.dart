@@ -79,6 +79,41 @@ class PhoneApproval {
   }
 }
 
+/// Parola başka bir yoldan (hızlı işlem, Güvenlik ağı) kabul edilince telefonun anahtarını onunla
+/// tanıtır. Olmazsa sonraki parolada yeniden denenir. true: tanıtıldı.
+Future<bool> introduceApproval(
+  ProviderContainer ref,
+  String deviceId,
+  ElevationApi? api,
+  String password,
+  String? account,
+) async {
+  if (api is! ElevationKeyApi) return false;
+  try {
+    final approval = PhoneApproval.of(ref, deviceId, api, await api.status());
+    if (approval == null) return false;
+    await approval.introduce(password, account);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Dijital denge ya da Güvenlik ağı sayfasındaki eski anahtar açıldı: ayar da açılır.
+Future<void> turnOnApproval(ProviderContainer ref) async {
+  if (ref.read(appPrefsProvider).approveBy != ApproveBy.off) return;
+  try {
+    final pin = await ref.read(quickApproverProvider)?.pin() ?? false;
+    await ref
+        .read(appPrefsProvider.notifier)
+        .change(
+          (p) => p.copyWith(
+            approveBy: pin ? ApproveBy.any : ApproveBy.fingerprint,
+          ),
+        );
+  } catch (_) {} // o bilgisayardaki anahtar yine çalışır
+}
+
 Future<void> _forget(QuickApprover approver, String deviceId) async {
   try {
     await approver.delete(deviceId);

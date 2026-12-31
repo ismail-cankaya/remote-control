@@ -12,8 +12,10 @@ import '../screens/error_text.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../widgets/admin_mode.dart';
 import 'app_prefs.dart';
+import 'balance_link.dart';
 import 'elevation.dart';
 import 'panel_providers.dart';
+import 'phone_approval.dart';
 import 'providers.dart';
 import 'quick_approver.dart';
 
@@ -72,7 +74,11 @@ class RcBalanceHost extends BalanceHost {
         ),
       );
       if (!ok) return null;
-      return (await ref.watch(agentSessionProvider(id).future)).balance;
+      final s = await ref.watch(agentSessionProvider(id).future);
+      if (s.balance case final ApprovalHooks b) {
+        b.hook = _Hook(ref.container, id, s.elevation);
+      }
+      return s.balance;
     }
     final gw = await ref.watch(adminGatewayProvider.future);
     return gw is BalanceGateway ? (gw as BalanceGateway).balance : null;
@@ -181,6 +187,7 @@ class RcBalanceHost extends BalanceHost {
         (final id?, final a?) => _Approver(
           a,
           id,
+          ref.read(pairedAgentProvider(id))?.displayName,
           ref.read(appPrefsProvider).approveBy == ApproveBy.fingerprint,
         ),
         _ => null,
@@ -193,10 +200,33 @@ class RcBalanceHost extends BalanceHost {
   };
 }
 
+class _Hook implements ApprovalHook {
+  const _Hook(this._ref, this._id, this._elevation);
+  final ProviderContainer _ref;
+  final String _id;
+  final ElevationApi _elevation;
+
+  @override
+  Future<void> proven(String password, String? account) =>
+      introduceApproval(_ref, _id, _elevation, password, account);
+
+  /// Ayar açıkken Yönetici Modu'nun parolası telefonu tanıtmıştır.
+  @override
+  Future<bool> known() async =>
+      _ref.read(appPrefsProvider).approveBy != ApproveBy.off &&
+      (await _elevation.status()).key == true;
+
+  @override
+  Future<void> registered() => turnOnApproval(_ref);
+}
+
 class _Approver implements BalanceApprover {
-  const _Approver(this._approver, this._id, this._onlyFingerprint);
+  const _Approver(this._approver, this._id, this._name, this._onlyFingerprint);
   final QuickApprover _approver;
   final String _id;
+
+  /// Onay penceresindeki bilgisayar adı.
+  final String? _name;
   final bool _onlyFingerprint;
 
   /// Anahtar geçersizse ekranlar parola sorar.
@@ -208,11 +238,9 @@ class _Approver implements BalanceApprover {
     }
   }
 
-  /// Ayarlar'daki "Parmak iziyle onay" açıkken Dijital dengenin kendi anahtarı gerekmez.
   @override
   bool ready(WidgetRef ref) =>
-      ref.watch(quickApproverReadyProvider).value == true &&
-      ref.watch(appPrefsProvider).approveBy == ApproveBy.off;
+      ref.watch(quickApproverReadyProvider).value == true;
   @override
   Future<bool> has() => _guard(() => _approver.has(_id));
   @override
@@ -231,6 +259,7 @@ class _Approver implements BalanceApprover {
       _id,
       q.signedText(_id, nonce),
       title: title,
+      subtitle: _name,
       cancel: cancel,
     ),
   );

@@ -44,6 +44,7 @@ void main() {
     FakeTray? tray,
     bool adminMode = false,
     bool remote = false,
+    QuickApprover? approver,
   }) async {
     t.view.physicalSize = const Size(1000, 800);
     t.view.devicePixelRatio = 1;
@@ -72,6 +73,7 @@ void main() {
         prefs: prefs,
         prefsStore: prefsStore,
         tray: tray,
+        approver: approver,
       ),
     );
     await settle(t);
@@ -81,8 +83,16 @@ void main() {
     WidgetTester t, {
     FakeTray? tray,
     bool adminMode = false,
+    AppPrefs prefs = const AppPrefs(),
+    QuickApprover? approver,
   }) async {
-    await openPanel(t, tray: tray, adminMode: adminMode);
+    await openPanel(
+      t,
+      tray: tray,
+      adminMode: adminMode,
+      prefs: prefs,
+      approver: approver,
+    );
     await t.tap(find.text('Ekran'));
     await settle(t);
     await t.tap(find.text('Yayını başlat'));
@@ -466,6 +476,70 @@ void main() {
     session.screenEventsCtl.add(const ScreenElevated());
     await settle(t);
     expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+  });
+
+  for (final signature in ['imza', null]) {
+    testWidgets('canlı ekranda parmak izi: ${signature ?? 'vazgeçildi'}', (
+      t,
+    ) async {
+      final f = FakeApprover()
+        ..keys.add('pc-1')
+        ..signature = signature;
+      await startStream(
+        t,
+        adminMode: true,
+        approver: f,
+        prefs: const AppPrefs(approveBy: ApproveBy.any),
+      );
+      session.elevation.key = true;
+      await requireElevation(t);
+      await settle(t);
+      expect(f.signed.single, startsWith('rc-elevation\npc-1\n'));
+      final pw = find.byKey(const Key('elevationPassword'));
+      if (signature != null) {
+        expect(pw, findsNothing);
+        expect(session.elevation.active, isTrue);
+      } else {
+        await t.enterText(pw, FakeElevation.password);
+        await t.tap(find.text('Onayla'));
+        await settle(t);
+        expect(session.elevation.calls.last, startsWith('key:QUJD'));
+      }
+      expect(session.screenCalls.last, startsWith('elevate:'));
+      session.screenEventsCtl.add(const ScreenElevated());
+      await settle(t);
+      expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    });
+  }
+
+  testWidgets('onay penceresi uygulamayı duraklatırsa yayın sürer', (t) async {
+    final gate = Completer<void>();
+    final f = FakeApprover()
+      ..keys.add('pc-1')
+      ..gate = gate;
+    await startStream(
+      t,
+      adminMode: true,
+      approver: f,
+      prefs: const AppPrefs(approveBy: ApproveBy.any),
+    );
+    session.elevation.key = true;
+    await requireElevation(t);
+    void life(AppLifecycleState s) =>
+        t.binding.handleAppLifecycleStateChanged(s);
+    life(AppLifecycleState.inactive);
+    life(AppLifecycleState.hidden);
+    life(AppLifecycleState.paused);
+    await t.pump();
+    life(AppLifecycleState.hidden);
+    life(AppLifecycleState.inactive);
+    life(AppLifecycleState.resumed);
+    gate.complete();
+    await settle(t);
+    session.screenEventsCtl.add(const ScreenElevated());
+    await settle(t);
+    expect(find.byKey(const Key('fakeVideo')), findsOneWidget);
+    expect(session.elevation.active, isTrue);
   });
 
   testWidgets('süre sınırı olan bilgisayarda yönetici hesabı sorulur', (

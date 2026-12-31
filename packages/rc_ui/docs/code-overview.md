@@ -335,3 +335,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-31 | 7.5.1 | `RcBalanceHost.peers`: süresi birleşebilecek bilgisayarlar. Ekran digital-balance 1.6.0'da (`SharedTimeGroup`). Birlikte çalışma testi iki ajan ve iki motor başlatır |
 | 2026-12-31 | 7.5.2 | Uygulama seçiminde site adresi yazılabilir (`BalanceList.sites`, digital-balance 1.7.0). Ajan değişmedi: `site:<ad>` kimliği köprüden olduğu gibi geçer |
 | 2026-12-31 | 7.6.0 | `PhoneApproval`, `ApprovalPage` (Ayarlar > Uygulama); `openElevation` önce parmak izini dener |
+| 2026-12-31 | 7.6.1 | `ScreenViewScreen._approve`: yayında yetkiyi parmak iziyle açar. `ApprovalHooks` (`balance_link.dart`) ve Güvenlik ağının `_Link`'i kabul edilen parolayla telefonu tanıtır, sayfalardaki eski anahtar ayarı da açar |

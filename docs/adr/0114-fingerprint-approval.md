@@ -17,6 +17,8 @@ Telefondan yapılan yönetici işleri her seferinde kullanıcı adı ve parola s
 7. Bilgisayarda **PC'de onay** seçiliyse soru yine orada çıkar. Süre sınırı varken o yol zaten geçmez, parmak izi geçer.
 8. Ebeveyn parolasını koymak, değiştirmek ve sıfırlamak, hesabı ortak yapmak ve kurtarma kodu parola istemeye devam eder. Bilgisayarın başındaki de parola yazar.
 
+9. (7.6.1) Hızlı işlem ya da Güvenlik ağı parolayla onaylanınca aynı parola telefonu da tanıtır. Sayfaların kendi anahtarları kalır ve ayarı açar.
+
 ## Değerlendirilen Alternatifler
 - **Parolayı telefonda saklayıp parmak iziyle açmak:** parolanın kopyası çoğalır.
 - **Her işe ayrı imza:** art arda yapılan ayarlarda her dokunuşta parmak izi sorulurdu. Yönetici Modu bugünkü gibi 10 dakika açık kalır. Süre vermek ve karartmak ayrıca sorar.

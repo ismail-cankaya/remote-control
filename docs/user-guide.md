@@ -378,6 +378,8 @@ Telefonda **Ayarlar → Uygulama → Parmak iziyle onay** (7.6.0). Açınca kull
 - **Yalnız parmak izi:** telefonunuzun şifresini bilen başka biri varsa bunu seçin. Telefona yeni parmak izi eklerseniz bilgisayarlar parolayı bir kez daha sorar.
 - **Sonradan sınır ya da kilit koyarsanız** bilgisayar yönetici ya da ebeveyn parolasını bir kez daha ister.
 - **Parmak izi okunmazsa** vazgeçin, parola penceresi açılır.
+- **Canlı ekranda** yönetici izni gerekince de parmak izi sorulur (7.6.1).
+- Dijital denge ve Güvenlik ağındaki **Parmak iziyle** anahtarları da bu ayarı açar (7.6.1).
 - Ebeveyn parolasını koyarken, değiştirirken ve kurtarma kodu alırken parola yine sorulur.
 - **Telefonunuz kaybolursa** bilgisayarda **Ayarlar → Bu PC'ye erişim**'den eşleşmesini kaldırın.
 

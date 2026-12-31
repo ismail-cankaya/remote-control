@@ -13,6 +13,7 @@ import '../state/guard_installer.dart';
 import '../state/guard_store.dart';
 import '../state/panel_providers.dart';
 import '../state/pc_alerts.dart';
+import '../state/phone_approval.dart';
 import '../state/providers.dart';
 import '../state/quick_approver.dart';
 import '../widgets/managed_device_bar.dart';
@@ -197,6 +198,7 @@ GuardController _openGuard(WidgetRef ref, String? id) {
         : _Approver(
             approver,
             id,
+            ref.read(pairedAgentProvider(id))?.displayName,
             () => ref.read(l10nProvider),
             () => ref.read(appPrefsProvider).approveBy == ApproveBy.fingerprint,
           ),
@@ -244,6 +246,7 @@ class _Peers implements GuardPeers {
 
 class _Link implements GuardLink {
   _Link(this._ref, this._id) {
+    _container;
     if (_id case final id?) {
       _session = _ref.listenManual<AsyncValue<AgentSession>>(
         agentSessionProvider(id),
@@ -257,6 +260,12 @@ class _Link implements GuardLink {
     }
   }
   final WidgetRef _ref;
+
+  /// Sayfa kapanırken de okunur.
+  late final ProviderContainer _container = ProviderScope.containerOf(
+    _ref.context,
+    listen: false,
+  );
   final String? _id;
   final _changes = StreamController<void>.broadcast();
   ProviderSubscription<Object?>? _session;
@@ -292,13 +301,36 @@ class _Link implements GuardLink {
     return _last = (gw as NetguardGateway).netguard;
   }
 
+  /// Parolayla açılınca telefonu tanıtır, sayfadaki parmak izi açılınca ayarı da açar (ADR-0114).
+  /// true: durum değişti.
+  Future<bool> _approval(String method, Map<String, Object?>? params) async {
+    final id = _id;
+    if (id == null || closing) return false;
+    if (params case {'password': final String pw}
+        when method == 'netguard.unlock') {
+      return introduceApproval(
+        _container,
+        id,
+        _container.read(agentSessionProvider(id)).value?.elevation,
+        pw,
+        params['account'] as String?,
+      );
+    }
+    if (method == 'netguard.key') await turnOnApproval(_container);
+    return false;
+  }
+
   @override
   Future<Map<String, Object?>> call(
     String method, [
     Map<String, Object?>? params,
   ]) async {
     try {
-      return await (await _api()).call(method, params ?? const {});
+      final api = await _api();
+      final r = await api.call(method, params ?? const {});
+      return await _approval(method, params)
+          ? await api.call('netguard.status')
+          : r;
     } catch (e) {
       throw GuardException(
         e is RcRemoteException ? e.reason ?? e.code : GuardException.offline,
@@ -315,9 +347,10 @@ class _Link implements GuardLink {
 
 /// Dijital dengedeki onay anahtarı burada da kullanılır (ADR-0076).
 class _Approver implements GuardApprover {
-  _Approver(this._a, this._id, this._l10n, this._onlyFingerprint);
+  _Approver(this._a, this._id, this._name, this._l10n, this._onlyFingerprint);
   final QuickApprover _a;
   final String _id;
+  final String? _name;
   final RcLocalizations Function() _l10n;
   final bool Function() _onlyFingerprint;
 
@@ -346,6 +379,7 @@ class _Approver implements GuardApprover {
       _id,
       'rc-netguard-unlock\n$_id\n$nonce',
       title: title,
+      subtitle: _name,
       cancel: cancel,
     ),
   );
