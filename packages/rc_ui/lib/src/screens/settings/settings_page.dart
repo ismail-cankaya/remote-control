@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_page.dart';
 import '../../nav/nav_state.dart';
 import '../../state/app_prefs.dart';
 import '../../state/chat.dart';
@@ -110,6 +111,13 @@ class SettingsPage extends ConsumerWidget {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(p - 8, 0, 8, 24),
                 children: [
+                  SideItem(
+                    icon: Icons.help_outline,
+                    label: l10n.aboutHelp,
+                    selected: false,
+                    onTap: () => openHelp(context),
+                  ),
+                  const SizedBox(height: 8),
                   for (final s in SettingsSection.values)
                     SideItem(
                       icon: _icon(s, phone),
@@ -198,6 +206,15 @@ class SettingsPage extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsets.fromLTRB(p, 0, p, 24),
         children: [
+          SettingsGroup(
+            children: [
+              NavRow(
+                icon: Icons.help_outline,
+                title: l10n.aboutHelp,
+                onTap: () => openHelp(context),
+              ),
+            ],
+          ),
           for (final cluster in _clusters)
             SettingsGroup(
               children: [

@@ -5,8 +5,7 @@
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
 | 8.0.0 | İlk açılış rehberi | `feature/8.0.0-first-open-guide` | 163 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
-
-162 numaralı derleme 7.10.2'ye ayrıldı.
+| 8.1.0 | Yardım: sayfa, Kurulum, Cihazlar ve bağlantı, Sorun çözme | `feature/8.1.0-help-center` | 164 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 
 ## 8.0.0 — İlk açılış rehberi
 
@@ -17,3 +16,14 @@
 - [x] **5.** Güncellenen, cihazı olan ya da başka cihazın yönettiği kurulumda rehber çıkmaz
 - [x] **6.** Cihaz yokken **Cihazlar** sayfasında ekleme kartı, **Nasıl eklerim?** ve **Rehberi yeniden aç** durur. Son satır Yardım konularında da vardır
 - [ ] Gerçek cihazda: yeni kurulumda rehberle ilk eşleşme, iki yönde
+
+## 8.1.0 — Yardım
+
+- [x] **1.** **Yardım** Ayarlar'ın en üstünde. Arama Türkçe harf ve büyük harf ayırmaz, internet gerektirmez
+- [x] **2.** Her anlatımda adım adım resim, **Oynat**, cihaz etiketi, not, ilgili sayfayı açan düğme ve **Bunlara da bakın** var
+- [x] **3.** Geniş ekranda liste solda, anlatım sağda
+- [x] **4.** Kurulum (7), Cihazlar ve bağlantı (12), Sorun çözme (10)
+- [x] **5.** Altta **Rehberi yeniden aç**, bilgisayarda **Sorun bildir** durur. Sorun bildir kaydı dosyaya alır, gönderilecek adres 8.2.0'da belli olacak
+- [x] **6.** Cihazlar sayfasındaki **Nasıl eklerim?** eşleştirme anlatımını açar. Hakkında'daki eski beş konu kalktı
+- [x] **7.** Testler her resmi iki dilde taşma, kesilme ve bölünen sözcük için denetler. Anlatımdaki düğme adlarının uygulamada var olduğu da denetlenir
+- [ ] Gerçek cihazda: anlatımları izleyerek bir cihaz eklemek

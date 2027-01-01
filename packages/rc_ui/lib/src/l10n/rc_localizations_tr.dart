@@ -2394,9 +2394,6 @@ class RcLocalizationsTr extends RcLocalizations {
   String get aboutHelp => 'Yardım';
 
   @override
-  String get helpTopics => 'Yardım konuları';
-
-  @override
   String get logExport => 'Tanılama günlüğü';
 
   @override
@@ -2425,81 +2422,6 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get licenses => 'Açık kaynak lisansları';
-
-  @override
-  String get helpPairing => 'Eşleştirme';
-
-  @override
-  String get helpPairing1 =>
-      'Yöneteceğiniz cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın.';
-
-  @override
-  String get helpPairing2 =>
-      'Öteki cihazda \"Cihaz ekle\"yi seçip QR kodu tarayın ya da 6 haneli kodu girin.';
-
-  @override
-  String get helpPairing3 =>
-      'İki ekrandaki kod aynıysa onaylayın. Değilse iptal edin, araya biri girmiş olabilir.';
-
-  @override
-  String get helpConnection => 'Bağlantı sorunları';
-
-  @override
-  String get helpConnection1 =>
-      'Cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de Windows Ayarları → Ağ ve İnternet bölümünde ağ profili Özel olmalı.';
-
-  @override
-  String get helpConnection2 =>
-      'Cihaz listede yoksa adresiyle ekleyin. Adresi o cihazda Ayarlar → Bağlantı bölümünde bulursunuz, port 47800\'dür.';
-
-  @override
-  String get helpConnection3 =>
-      'Ev dışında Tailscale gibi bir VPN kullanın, VPN adresini Ayarlar → Cihazlar bölümünde ekleyin. Modemde port açmayın.';
-
-  @override
-  String get helpScreen => 'Ekran ve klavye';
-
-  @override
-  String get helpScreen1 =>
-      'Görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye, o yoksa Ctrl+Alt+Shift+K\'ye basın.';
-
-  @override
-  String get helpScreen2 =>
-      'Win+L ve Ctrl+Alt+Del hep önünüzdeki PC\'de çalışır. Karşı PC için üst çubuktaki düğmeleri kullanın.';
-
-  @override
-  String get helpScreen3 =>
-      'Kilit ekranında ya da yönetici penceresinde görüntü gelmiyorsa \"Yönetici olarak bağlan\"ı kullanın.';
-
-  @override
-  String get helpFiles => 'Dosyalar';
-
-  @override
-  String get helpFiles1 =>
-      'Dosyaları iki yönde de aktarabilirsiniz. Hepsini Dosyalar → Aktarımlar\'da görürsünüz.';
-
-  @override
-  String get helpFiles2 =>
-      'Bağlantı koparsa aktarım sonra kaldığı yerden sürer. Mobil veride önce size sorulur.';
-
-  @override
-  String get helpFiles3 =>
-      'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" iznini verin.';
-
-  @override
-  String get helpPermissions => 'Telefon izinleri';
-
-  @override
-  String get helpPermissions1 =>
-      'Telefonu yönetmek için telefonda Ayarlar → Bu telefona erişim bölümünden uzaktan kontrolü açın.';
-
-  @override
-  String get helpPermissions2 =>
-      'İzinler de aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları içindir, ekranınızı okumaz.';
-
-  @override
-  String get helpPermissions3 =>
-      'Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.';
 
   @override
   String get pickFolder => 'Klasör seçin';
@@ -5831,4 +5753,59 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get devicesFirstHow => 'Nasıl eklerim?';
+
+  @override
+  String get helpSearchHint => 'Ne yapmak istiyorsunuz?';
+
+  @override
+  String get helpSearchClear => 'Aramayı temizle';
+
+  @override
+  String helpSearchNone(String query) {
+    return '\"$query\" için bir konu yok. Başka bir sözcük deneyin.';
+  }
+
+  @override
+  String get helpRelated => 'Bunlara da bakın';
+
+  @override
+  String get helpGo => 'İlgili sayfayı aç';
+
+  @override
+  String get helpPlay => 'Oynat';
+
+  @override
+  String get helpPause => 'Durdur';
+
+  @override
+  String helpStep(int n, int total) {
+    return 'Adım $n/$total';
+  }
+
+  @override
+  String get helpReport => 'Sorun bildir';
+
+  @override
+  String get helpCatSetup => 'Kurulum';
+
+  @override
+  String get helpCatDevices => 'Cihazlar ve bağlantı';
+
+  @override
+  String get helpCatInput => 'Fare, klavye ve oyun kolu';
+
+  @override
+  String get helpCatApps => 'Uygulamalar ve kısayollar';
+
+  @override
+  String get helpCatPhone => 'Telefonu bilgisayardan yönetme';
+
+  @override
+  String get helpCatChat => 'Mesaj ve görüşme';
+
+  @override
+  String get helpCatSecurity => 'Güvenlik ve ayarlar';
+
+  @override
+  String get helpCatTrouble => 'Sorun çözme';
 }

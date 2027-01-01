@@ -577,6 +577,7 @@ Future<void> visitPages(
   await at('Ayarlar adresler');
   for (final (name, page) in [
     ('Yardım', const HelpPage() as Widget),
+    ('Yardım konusu', const HelpPage(topic: 'permissions')),
     ('Cihaz ekle', const AddDeviceScreen(initialHost: '192.168.1.44')),
   ]) {
     navigator.push(MaterialPageRoute<void>(builder: (_) => page));

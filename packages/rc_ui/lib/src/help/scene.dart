@@ -558,10 +558,9 @@ class _Items extends StatelessWidget {
           const SizedBox(width: 5),
         ],
         Expanded(
-          child: Text(
+          child: _Words(
             r.text,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 5,
             style: _style(r.selected ? c.onSelected : c.ink, 10.5),
           ),
         ),
@@ -602,10 +601,9 @@ class _Items extends StatelessWidget {
       color: b.soft ? c.raised : c.accent,
       borderRadius: BorderRadius.circular(7),
     ),
-    child: Text(
+    child: _Words(
       b.text,
       maxLines: 3,
-      overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
       style: _style(b.soft ? c.ink : c.onAccent, 10.5, 700),
     ),
@@ -837,4 +835,43 @@ class _DeskPainter extends CustomPainter {
       old.cursor != cursor ||
       old.frame != frame ||
       old.zoom != zoom;
+}
+
+/// En uzun sözcüğü satıra sığmayan yazıyı biraz küçültür, sözcük ortadan bölünmesin.
+class _Words extends StatelessWidget {
+  const _Words(
+    this.text, {
+    required this.maxLines,
+    required this.style,
+    this.textAlign,
+  });
+  final String text;
+  final int maxLines;
+  final TextStyle style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: DefaultTextStyle.of(context).style.merge(style),
+        ),
+        textDirection: Directionality.of(context),
+      )..layout();
+      final word = painter.minIntrinsicWidth + 0.5;
+      painter.dispose();
+      final size = word <= box.maxWidth
+          ? style.fontSize!
+          : (style.fontSize! * box.maxWidth / word).clamp(7.5, style.fontSize!);
+      return Text(
+        text,
+        maxLines: maxLines,
+        overflow: TextOverflow.ellipsis,
+        textAlign: textAlign,
+        style: style.copyWith(fontSize: size),
+      );
+    },
+  );
 }

@@ -4310,12 +4310,6 @@ abstract class RcLocalizations {
   /// Ayarlar - Hakkında
   ///
   /// In tr, this message translates to:
-  /// **'Yardım konuları'**
-  String get helpTopics;
-
-  /// Ayarlar - Hakkında
-  ///
-  /// In tr, this message translates to:
   /// **'Tanılama günlüğü'**
   String get logExport;
 
@@ -4366,126 +4360,6 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Açık kaynak lisansları'**
   String get licenses;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Eşleştirme'**
-  String get helpPairing;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Yöneteceğiniz cihazda Ayarlar → Bu cihaz sayfasını açıp \"Yeni cihaz eşleştir\"e basın.'**
-  String get helpPairing1;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Öteki cihazda \"Cihaz ekle\"yi seçip QR kodu tarayın ya da 6 haneli kodu girin.'**
-  String get helpPairing2;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'İki ekrandaki kod aynıysa onaylayın. Değilse iptal edin, araya biri girmiş olabilir.'**
-  String get helpPairing3;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Bağlantı sorunları'**
-  String get helpConnection;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Cihaz açık ve aynı ağda ya da VPN\'de olmalı. PC\'de Windows Ayarları → Ağ ve İnternet bölümünde ağ profili Özel olmalı.'**
-  String get helpConnection1;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Cihaz listede yoksa adresiyle ekleyin. Adresi o cihazda Ayarlar → Bağlantı bölümünde bulursunuz, port 47800\'dür.'**
-  String get helpConnection2;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Ev dışında Tailscale gibi bir VPN kullanın, VPN adresini Ayarlar → Cihazlar bölümünde ekleyin. Modemde port açmayın.'**
-  String get helpConnection3;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Ekran ve klavye'**
-  String get helpScreen;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Görüntüye tıklayınca klavye karşı PC\'ye geçer. Geri almak için Sağ Ctrl\'ye, o yoksa Ctrl+Alt+Shift+K\'ye basın.'**
-  String get helpScreen1;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Win+L ve Ctrl+Alt+Del hep önünüzdeki PC\'de çalışır. Karşı PC için üst çubuktaki düğmeleri kullanın.'**
-  String get helpScreen2;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Kilit ekranında ya da yönetici penceresinde görüntü gelmiyorsa \"Yönetici olarak bağlan\"ı kullanın.'**
-  String get helpScreen3;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Dosyalar'**
-  String get helpFiles;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Dosyaları iki yönde de aktarabilirsiniz. Hepsini Dosyalar → Aktarımlar\'da görürsünüz.'**
-  String get helpFiles1;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Bağlantı koparsa aktarım sonra kaldığı yerden sürer. Mobil veride önce size sorulur.'**
-  String get helpFiles2;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefondaki dosyalar için o telefonda \"Tüm dosyalara erişim\" iznini verin.'**
-  String get helpFiles3;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefon izinleri'**
-  String get helpPermissions;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Telefonu yönetmek için telefonda Ayarlar → Bu telefona erişim bölümünden uzaktan kontrolü açın.'**
-  String get helpPermissions1;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'İzinler de aynı bölümdedir. Erişilebilirlik izni geri, ana ekran ve kilitleme tuşları içindir, ekranınızı okumaz.'**
-  String get helpPermissions2;
-
-  /// Yardım
-  ///
-  /// In tr, this message translates to:
-  /// **'Ekran kapanınca bağlantı kopuyorsa \"Pil kısıtlamasından muaf\" iznini verin.'**
-  String get helpPermissions3;
 
   /// Klasör seçme penceresinin başlığı
   ///
@@ -10252,6 +10126,108 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Nasıl eklerim?'**
   String get devicesFirstHow;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yapmak istiyorsunuz?'**
+  String get helpSearchHint;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı temizle'**
+  String get helpSearchClear;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{query}\" için bir konu yok. Başka bir sözcük deneyin.'**
+  String helpSearchNone(String query);
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Bunlara da bakın'**
+  String get helpRelated;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'İlgili sayfayı aç'**
+  String get helpGo;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Oynat'**
+  String get helpPlay;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Durdur'**
+  String get helpPause;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Adım {n}/{total}'**
+  String helpStep(int n, int total);
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorun bildir'**
+  String get helpReport;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurulum'**
+  String get helpCatSetup;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazlar ve bağlantı'**
+  String get helpCatDevices;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Fare, klavye ve oyun kolu'**
+  String get helpCatInput;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamalar ve kısayollar'**
+  String get helpCatApps;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonu bilgisayardan yönetme'**
+  String get helpCatPhone;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesaj ve görüşme'**
+  String get helpCatChat;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Güvenlik ve ayarlar'**
+  String get helpCatSecurity;
+
+  /// Yardım
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorun çözme'**
+  String get helpCatTrouble;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

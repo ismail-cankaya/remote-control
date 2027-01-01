@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../help/help_page.dart';
 import '../help/scene.dart';
 import '../l10n/rc_localizations.dart';
-import '../screens/settings/help_page.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/rc_box.dart';
@@ -78,9 +78,8 @@ class FirstDeviceCard extends ConsumerWidget {
                 NavRow(
                   icon: Icons.help_outline,
                   title: l.devicesFirstHow,
-                  onTap: () => Navigator.of(context, rootNavigator: true).push(
-                    MaterialPageRoute<void>(builder: (_) => const HelpPage()),
-                  ),
+                  onTap: () =>
+                      openHelp(context, topic: phone ? 'add-pc' : 'add-phone'),
                 ),
                 const GuideAgainRow(),
               ],

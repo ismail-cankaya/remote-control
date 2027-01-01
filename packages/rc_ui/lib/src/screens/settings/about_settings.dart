@@ -9,7 +9,6 @@ import '../../widgets/settings_group.dart';
 import '../../widgets/update_card.dart';
 import '../this_device/admin_gateway.dart';
 import 'app_settings.dart';
-import 'help_page.dart';
 
 /// Günlük dışa aktarılabilir mi (uygulama kurulu düzende ve hizmet programı yanında).
 final _canExportProvider = FutureProvider.autoDispose<bool>(
@@ -18,7 +17,7 @@ final _canExportProvider = FutureProvider.autoDispose<bool>(
   retry: (_, _) => null,
 );
 
-/// Ayarlar → Hakkında: sürümler, yardım, lisanslar; PC'de günlüğü dışa aktarma.
+/// Ayarlar → Hakkında: sürümler, lisanslar; PC'de günlüğü dışa aktarma.
 class AboutSettings extends ConsumerWidget {
   const AboutSettings({super.key});
 
@@ -34,22 +33,10 @@ class AboutSettings extends ConsumerWidget {
           children: [
             ValueRow(title: l10n.aboutApp, value: rcAppVersion),
             if (!phone) const _ServiceRow(),
+            if (ref.watch(desktopShellProvider) != null) const LogExportRow(),
           ],
         ),
         const UpdateSettings(),
-        SettingsGroup(
-          title: l10n.aboutHelp,
-          children: [
-            NavRow(
-              title: l10n.helpTopics,
-              onTap: () => Navigator.of(
-                context,
-                rootNavigator: true,
-              ).push(MaterialPageRoute<void>(builder: (_) => const HelpPage())),
-            ),
-            if (ref.watch(desktopShellProvider) != null) const _LogExportRow(),
-          ],
-        ),
         SettingsGroup(
           title: l10n.aboutLegal,
           children: [
@@ -88,14 +75,16 @@ class _ServiceRow extends ConsumerWidget {
   }
 }
 
-class _LogExportRow extends ConsumerStatefulWidget {
-  const _LogExportRow();
+/// Sorun kaydını dosyaya alan satır: Hakkında'da ve Yardım'ın altında.
+class LogExportRow extends ConsumerStatefulWidget {
+  const LogExportRow({super.key, this.title});
+  final String? title;
 
   @override
-  ConsumerState<_LogExportRow> createState() => _LogExportRowState();
+  ConsumerState<LogExportRow> createState() => _LogExportRowState();
 }
 
-class _LogExportRowState extends ConsumerState<_LogExportRow> {
+class _LogExportRowState extends ConsumerState<LogExportRow> {
   bool _busy = false;
   bool _unavailable = false;
 
@@ -157,7 +146,7 @@ class _LogExportRowState extends ConsumerState<_LogExportRow> {
     final l10n = RcLocalizations.of(context);
     final can = ref.watch(_canExportProvider).value;
     return ActionRow(
-      title: l10n.logExport,
+      title: widget.title ?? l10n.logExport,
       subtitle: l10n.logExportHint,
       label: l10n.logExportAction,
       disabledReason: can == false || _unavailable

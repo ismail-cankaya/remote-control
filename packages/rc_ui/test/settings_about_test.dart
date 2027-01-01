@@ -72,27 +72,8 @@ void main() {
 
   testWidgets('telefonda günlük ve hizmet satırı yok', (t) async {
     await open(t, phone: true);
-    expect(find.text('Yardım konuları'), findsOneWidget);
     expect(find.text('Tanılama günlüğü'), findsNothing);
     expect(find.text('Arka plan hizmeti'), findsNothing);
-  });
-
-  testWidgets('yardımda beş başlık', (t) async {
-    await open(t);
-    await t.tap(find.text('Yardım konuları'));
-    await t.pumpAndSettle();
-    for (final title in [
-      'Eşleştirme',
-      'Bağlantı sorunları',
-      'Ekran ve klavye',
-      'Dosyalar',
-      'Telefon izinleri',
-    ]) {
-      expect(find.text(title), findsOneWidget, reason: title);
-    }
-    await t.tap(find.byTooltip('Geri'));
-    await t.pumpAndSettle();
-    expect(find.byType(HelpPage), findsNothing);
   });
 
   testWidgets('lisanslarda Manrope var', (t) async {

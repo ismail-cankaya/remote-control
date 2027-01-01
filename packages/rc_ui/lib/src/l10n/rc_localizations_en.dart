@@ -2418,9 +2418,6 @@ class RcLocalizationsEn extends RcLocalizations {
   String get aboutHelp => 'Help';
 
   @override
-  String get helpTopics => 'Help topics';
-
-  @override
   String get logExport => 'Diagnostic log';
 
   @override
@@ -2450,81 +2447,6 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get licenses => 'Open source licenses';
-
-  @override
-  String get helpPairing => 'Pairing';
-
-  @override
-  String get helpPairing1 =>
-      'On the device you want to control, open Settings → This device and press \"Pair new device\".';
-
-  @override
-  String get helpPairing2 =>
-      'On the other device choose \"Add device\" and scan the QR code or enter the 6-digit code.';
-
-  @override
-  String get helpPairing3 =>
-      'Approve if the code is the same on both screens. If not, cancel, someone may be interfering.';
-
-  @override
-  String get helpConnection => 'Connection problems';
-
-  @override
-  String get helpConnection1 =>
-      'The device must be on and on the same network or VPN. On the PC, the network profile in Windows Settings → Network & internet must be Private.';
-
-  @override
-  String get helpConnection2 =>
-      'If the device isn\'t listed, add it by address. You\'ll find the address on that device in Settings → Connection, and the port is 47800.';
-
-  @override
-  String get helpConnection3 =>
-      'Away from home use a VPN such as Tailscale and add the VPN address in Settings → Devices. Don\'t open ports on your router.';
-
-  @override
-  String get helpScreen => 'Screen and keyboard';
-
-  @override
-  String get helpScreen1 =>
-      'Click the picture to use the keyboard on the other PC. Press Right Ctrl to get it back, or Ctrl+Alt+Shift+K if you don\'t have that key.';
-
-  @override
-  String get helpScreen2 =>
-      'Win+L and Ctrl+Alt+Del always work on the PC in front of you. For the other PC use the buttons in the top bar.';
-
-  @override
-  String get helpScreen3 =>
-      'If there\'s no picture on the lock screen or an admin window, use \"Connect as administrator\".';
-
-  @override
-  String get helpFiles => 'Files';
-
-  @override
-  String get helpFiles1 =>
-      'You can transfer files both ways. See them all in Files → Transfers.';
-
-  @override
-  String get helpFiles2 =>
-      'If the connection drops, the transfer continues later where it stopped. On mobile data you\'re asked first.';
-
-  @override
-  String get helpFiles3 =>
-      'For files on a phone, give that phone the \"All files access\" permission.';
-
-  @override
-  String get helpPermissions => 'Phone permissions';
-
-  @override
-  String get helpPermissions1 =>
-      'To control the phone, turn on remote control on it in Settings → Access to this phone.';
-
-  @override
-  String get helpPermissions2 =>
-      'The permissions are in the same place. The accessibility permission is for the Back, Home and lock keys and doesn\'t read your screen.';
-
-  @override
-  String get helpPermissions3 =>
-      'If the connection drops when the screen turns off, grant \"Unrestricted battery use\".';
 
   @override
   String get pickFolder => 'Choose a folder';
@@ -5899,4 +5821,59 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get devicesFirstHow => 'How do I add one?';
+
+  @override
+  String get helpSearchHint => 'What do you want to do?';
+
+  @override
+  String get helpSearchClear => 'Clear search';
+
+  @override
+  String helpSearchNone(String query) {
+    return 'Nothing found for \"$query\". Try another word.';
+  }
+
+  @override
+  String get helpRelated => 'See also';
+
+  @override
+  String get helpGo => 'Open the page';
+
+  @override
+  String get helpPlay => 'Play';
+
+  @override
+  String get helpPause => 'Pause';
+
+  @override
+  String helpStep(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get helpReport => 'Report a problem';
+
+  @override
+  String get helpCatSetup => 'Setup';
+
+  @override
+  String get helpCatDevices => 'Devices and connection';
+
+  @override
+  String get helpCatInput => 'Mouse, keyboard and gamepad';
+
+  @override
+  String get helpCatApps => 'Apps and shortcuts';
+
+  @override
+  String get helpCatPhone => 'Controlling the phone from the computer';
+
+  @override
+  String get helpCatChat => 'Messages and calls';
+
+  @override
+  String get helpCatSecurity => 'Security and settings';
+
+  @override
+  String get helpCatTrouble => 'Troubleshooting';
 }
