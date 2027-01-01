@@ -29,6 +29,28 @@ final agentPermissionsProvider = FutureProvider.autoDispose<Map<String, bool>>((
   return a.permissions();
 }, retry: (_, _) => null);
 
+/// Rehberin "Kodu göster" adımı için (ADR-0118).
+final mobileRemoteControl = remoteControlSwitchProvider.overrideWith(
+  (ref) => _RemoteControl(ref.watch(agentControlProvider)),
+);
+
+class _RemoteControl implements RemoteControlSwitch {
+  const _RemoteControl(this._agent);
+  final AgentControl _agent;
+
+  @override
+  Future<bool> isOn() async => (await _agent.status()).running;
+
+  /// Hizmet çalışana kadar bekler; kod hemen ardından istenir.
+  @override
+  Future<void> turnOn() async {
+    await _agent.setEnabled(true);
+    for (var i = 0; i < 25 && !await isOn(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+  }
+}
+
 /// "Pano paylaşımı" anahtarı (ADR-0038).
 final clipboardAllowedProvider = FutureProvider.autoDispose<bool>(
   (ref) => ref.watch(agentControlProvider).clipboardAllowed(),

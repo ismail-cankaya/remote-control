@@ -250,7 +250,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(find.widgetWithText(PageFrame, 'Cihazlar'), findsOneWidget);
-    expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
+    expect(find.text('Henüz cihaz yok'), findsOneWidget);
     // Mobilde QR tarama sunulur.
     await t.tap(find.byTooltip('Cihaz ekle'));
     await t.pumpAndSettle();

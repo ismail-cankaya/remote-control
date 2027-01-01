@@ -584,4 +584,16 @@ Future<void> visitPages(
     navigator.pop();
     await settle(t);
   }
+  navigator.push(
+    MaterialPageRoute<void>(
+      builder: (_) => GuidePage(firstOpen: true, onEnd: (_) {}),
+    ),
+  );
+  await at('Rehber 1');
+  for (final (i, label) in ['Başla', 'Devam', 'Devam'].indexed) {
+    await t.tap(find.text(label));
+    await at('Rehber ${i + 2}');
+  }
+  navigator.pop();
+  await settle(t);
 }

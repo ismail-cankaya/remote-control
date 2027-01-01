@@ -60,6 +60,9 @@ void main() {
       'lib/src/screen/stats_overlay.dart',
       'lib/src/screens/device/camera_page.dart',
       'lib/src/support/call_video.dart',
+      // Uygulamanın simgesi ve örnek QR her temada aynı renktedir.
+      'lib/src/guide/app_mark.dart',
+      'lib/src/help/sample_qr.dart',
     };
     final fixed = RegExp(r'(?<![A-Za-z])Colors\.|(?<![A-Za-z])Color\(0x');
     final bad = <String>[];

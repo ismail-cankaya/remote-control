@@ -31,6 +31,8 @@ final mobileOverrides = [
   mobileGuardInstaller,
   mobileChildMode,
   mobileUpdater,
+  mobileRemoteControl,
+  qrScannerProvider.overrideWithValue(scanPairingQr),
   btInputDeviceProvider.overrideWithValue(const ChannelBtInputDevice()),
   bluetoothTunnelProvider.overrideWithValue(const ChannelBluetoothTunnel()),
   quickApproverProvider.overrideWithValue(const ChannelQuickApprover()),
@@ -66,16 +68,18 @@ class RcMobileApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const RcApp(
-    home: PhoneShell(
-      qrScanner: scanPairingQr,
-      settings: SettingsPage(
-        wide: false,
-        thisDevice: ThisDeviceScreen(
-          status: Column(
-            children: [AgentStatusRow(), PhoneCameraRow(), ChildModeRow()],
+    home: FirstOpen(
+      child: PhoneShell(
+        qrScanner: scanPairingQr,
+        settings: SettingsPage(
+          wide: false,
+          thisDevice: ThisDeviceScreen(
+            status: Column(
+              children: [AgentStatusRow(), PhoneCameraRow(), ChildModeRow()],
+            ),
           ),
+          access: AccessSettings(header: AgentAccessRows()),
         ),
-        access: AccessSettings(header: AgentAccessRows()),
       ),
     ),
   );

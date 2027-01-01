@@ -5730,4 +5730,173 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get auditWhySignature => 'The phone\'s approval couldn\'t be verified';
+
+  @override
+  String get helpOnPc => 'On the computer';
+
+  @override
+  String get helpOnPhone => 'On the phone';
+
+  @override
+  String get helpOnBoth => 'On both devices';
+
+  @override
+  String get guideSkip => 'Skip';
+
+  @override
+  String get guideStart => 'Start';
+
+  @override
+  String get guideNext => 'Continue';
+
+  @override
+  String get guideLater => 'Later';
+
+  @override
+  String get guideShowCode => 'Show the code';
+
+  @override
+  String guidePage(int n, int total) {
+    return 'Page $n of $total';
+  }
+
+  @override
+  String get guideWelcome => 'Welcome';
+
+  @override
+  String get guideWelcomeBody =>
+      'Control your computer from your phone and your phone from your computer. Let\'s set it up together.';
+
+  @override
+  String get guideDirection => 'Which device is in control?';
+
+  @override
+  String get guideDirectionBody =>
+      'Choose one. You can add the other direction later.';
+
+  @override
+  String get guidePhoneControls => 'This phone controls';
+
+  @override
+  String get guidePhoneControlled => 'This phone is controlled';
+
+  @override
+  String get guidePcControls => 'This computer controls';
+
+  @override
+  String get guidePcControlled => 'This computer is controlled';
+
+  @override
+  String get guideController => 'Controls';
+
+  @override
+  String get guideControlled => 'Controlled';
+
+  @override
+  String get guideFeatures => 'What can you do?';
+
+  @override
+  String get guideFxMouse => 'Mouse and keyboard';
+
+  @override
+  String get guideFxPower => 'Sound and power';
+
+  @override
+  String get guideFxScreenBody =>
+      'See the other device\'s screen and use it by touch.';
+
+  @override
+  String get guideFxFilesBody =>
+      'Browse and open files, and send them both ways.';
+
+  @override
+  String get guideFxMouseBody =>
+      'Your phone becomes the computer\'s mouse and keyboard.';
+
+  @override
+  String get guideFxPowerBody =>
+      'Turn the sound down, lock the computer or shut it down.';
+
+  @override
+  String get guideFxNotesBody =>
+      'See your phone\'s notifications on the computer.';
+
+  @override
+  String get guideFxBalanceBody =>
+      'Set a daily time limit for the computer and the phone.';
+
+  @override
+  String get guideArtMessage => 'New message';
+
+  @override
+  String get guideArtPhoto => 'Holiday.jpg';
+
+  @override
+  String get guideArtReport => 'Report.pdf';
+
+  @override
+  String get guideArtNotes => 'Notes.txt';
+
+  @override
+  String get guideArtArrived => 'New';
+
+  @override
+  String get guideArtMinutes => '45 min';
+
+  @override
+  String get guideArtHours => '2 h';
+
+  @override
+  String get guideArtLeft => 'Time left';
+
+  @override
+  String get guideArtDaily => 'Daily time';
+
+  @override
+  String get guideFirst => 'Add your first device';
+
+  @override
+  String get guideOpenAndShow => 'Open the app and show the code.';
+
+  @override
+  String get guidePressShow => 'Press the Show the code button below.';
+
+  @override
+  String get guideAddOnPc => 'Press Add device and type the code.';
+
+  @override
+  String get guideAddOnPhone => 'Tap Add device and scan the code.';
+
+  @override
+  String get guideInstallPhone =>
+      'If the phone doesn\'t have the app yet, install it there first.';
+
+  @override
+  String get guideInstallPc =>
+      'If the computer doesn\'t have the app yet, install it there first.';
+
+  @override
+  String get guideAgain => 'Open the guide again';
+
+  @override
+  String get guideAgainHint => 'A four-page tour';
+
+  @override
+  String get guideEnableTitle => 'Allow remote control of this phone?';
+
+  @override
+  String get guideEnableBody =>
+      'The code is only shown while it is on. You can turn it off in Settings.';
+
+  @override
+  String get guideEnableAction => 'Turn on';
+
+  @override
+  String get devicesFirstTitle => 'No devices yet';
+
+  @override
+  String get devicesFirstBody => 'Adding your first device takes two steps.';
+
+  @override
+  String get devicesFirstHow => 'How do I add one?';
 }

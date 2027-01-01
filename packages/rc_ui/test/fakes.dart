@@ -3229,8 +3229,20 @@ Widget app(
   GuardInstaller? guardInstaller,
   BalanceInstaller? balanceInstaller,
   SpeechInput? speech,
+  bool android = false,
+  RemoteControlSwitch? remoteControl,
 }) => ProviderScope(
   overrides: [
+    if (android)
+      clientDescriptionProvider.overrideWithValue(
+        const ClientDescription(
+          name: 'Telefonum',
+          platform: 'android',
+          appVersion: rcAppVersion,
+        ),
+      ),
+    if (remoteControl != null)
+      remoteControlSwitchProvider.overrideWithValue(remoteControl),
     guardStoreProvider.overrideWithValue(guardStore ?? MemoryGuardStore()),
     if (guardInstaller != null)
       guardInstallerProvider.overrideWithValue(guardInstaller),

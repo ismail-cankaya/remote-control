@@ -18,6 +18,9 @@ import 'sas_dialog.dart';
 /// QR tarayıcı (yalnız mobil); taranan metni veya vazgeçilirse null döner.
 typedef QrScanner = Future<String?> Function(BuildContext context);
 
+/// Uygulamanın QR tarayıcısı; ekrana ayrıca verilmediğinde bu kullanılır (mobil).
+final qrScannerProvider = Provider<QrScanner?>((_) => null);
+
 /// Cihaz ekleme ekranını açar; [host] verilirse adres dolu gelir (ağda bulunan cihaz).
 Future<void> openAddDevice(
   BuildContext context, {
@@ -63,6 +66,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     text: '${widget.initialPort ?? 47800}',
   );
   final _code = TextEditingController();
+  QrScanner? get _scanner => widget.qrScanner ?? ref.read(qrScannerProvider);
   var _busy = false;
   String? _error;
 
@@ -135,7 +139,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   }
 
   Future<void> _qr() async {
-    final raw = await widget.qrScanner!(context);
+    final raw = await _scanner!(context);
     if (raw == null || !mounted) return;
     await _run(() async {
       final agent = await ref.read(agentGatewayProvider).pairWithQr(raw);
@@ -201,7 +205,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
           const SizedBox(height: 8),
           Text(l10n.btPairHint),
           const SizedBox(height: 16),
-        ] else if (widget.qrScanner != null) ...[
+        ] else if (_scanner != null) ...[
           FilledButton.tonalIcon(
             onPressed: _busy ? null : _qr,
             icon: const Icon(Icons.qr_code_scanner),

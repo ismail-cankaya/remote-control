@@ -1,3 +1,4 @@
+Uygulama ilk açılışta dört sayfalık bir rehber gösterir. İlk cihazınızı eklemenize yardım eder.
 Dijital denge artık 1.9.0 sürümünü kurar. Kapatmadan önce şifre sormak için bilgisayarda Dijital dengeyi güncelleyin.
 Ekran kararmışken Başlat menüsü, Ctrl+Alt+Del ve kasadaki düğme de kapatmaz.
 Ekran kararmışken bilgisayarı kapatmak şifre isteyebilir. Dijital denge 1.9.0 gerekir.

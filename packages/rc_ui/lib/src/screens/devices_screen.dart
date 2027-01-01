@@ -17,6 +17,7 @@ import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/status_dot.dart';
 import '../widgets/update_card.dart';
+import '../guide/first_device.dart';
 import 'add_device_screen.dart';
 import 'balance_page.dart';
 import 'bluetooth_input_page.dart';
@@ -35,7 +36,8 @@ class DevicesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = RcLocalizations.of(context);
     final c = RcColors.of(context);
-    final paired = ref.watch(pairedAgentsProvider).value ?? const [];
+    final agents = ref.watch(pairedAgentsProvider);
+    final paired = agents.value ?? const [];
     final discovered = ref.watch(discoveredAgentsProvider);
     final last = ref.watch(appPrefsProvider.select((p) => p.lastDeviceId));
     // Telefonda kısayollar yalnız son kullanılan (yoksa ilk) cihazda açık.
@@ -71,15 +73,11 @@ class DevicesScreen extends ConsumerWidget {
             padding: EdgeInsets.fromLTRB(p, 0, p, 24),
             children: [
               const UpdateNotice(),
-              if (paired.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
-                    l10n.devicesEmpty,
-                    style: TextStyle(color: c.muted),
-                  ),
+              if (paired.isEmpty && !agents.isLoading)
+                FirstDeviceCard(
+                  onAdd: () => openAddDevice(context, qrScanner: qrScanner),
                 )
-              else
+              else if (paired.isNotEmpty)
                 Wrap(
                   spacing: 16,
                   runSpacing: 16,

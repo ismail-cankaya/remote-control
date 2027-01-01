@@ -9940,6 +9940,318 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Telefonun onayı doğrulanamadı'**
   String get auditWhySignature;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda'**
+  String get helpOnPc;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda'**
+  String get helpOnPhone;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'İki cihazda da'**
+  String get helpOnBoth;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Geç'**
+  String get guideSkip;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Başla'**
+  String get guideStart;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam'**
+  String get guideNext;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonra'**
+  String get guideLater;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kodu göster'**
+  String get guideShowCode;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa {n} / {total}'**
+  String guidePage(int n, int total);
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hoş geldiniz'**
+  String get guideWelcome;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarınızı telefondan, telefonunuzu bilgisayardan yönetin. Kurulumu birlikte yapalım.'**
+  String get guideWelcomeBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Hangi cihaz yönetecek?'**
+  String get guideDirection;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Birini seçin. Öbür yönü sonra da ekleyebilirsiniz.'**
+  String get guideDirectionBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefon yönetsin'**
+  String get guidePhoneControls;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu telefon yönetilsin'**
+  String get guidePhoneControlled;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayar yönetsin'**
+  String get guidePcControls;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bilgisayar yönetilsin'**
+  String get guidePcControlled;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yöneten'**
+  String get guideController;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetilen'**
+  String get guideControlled;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Neler yapabilirsiniz?'**
+  String get guideFeatures;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Fare ve klavye'**
+  String get guideFxMouse;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ses ve güç'**
+  String get guideFxPower;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Öbür cihazın ekranını görün ve dokunarak kullanın.'**
+  String get guideFxScreenBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyalara bakın, açın, iki yönde de gönderin.'**
+  String get guideFxFilesBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonunuz bilgisayarın faresi ve klavyesi olur.'**
+  String get guideFxMouseBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sesi kısın, bilgisayarı kilitleyin ya da kapatın.'**
+  String get guideFxPowerBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonunuzun bildirimlerini bilgisayarda görün.'**
+  String get guideFxNotesBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayara ve telefona günlük süre koyun.'**
+  String get guideFxBalanceBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni mesaj'**
+  String get guideArtMessage;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Tatil.jpg'**
+  String get guideArtPhoto;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor.pdf'**
+  String get guideArtReport;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Notlar.txt'**
+  String get guideArtNotes;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Geldi'**
+  String get guideArtArrived;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'45 dk'**
+  String get guideArtMinutes;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'2 sa'**
+  String get guideArtHours;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan süre'**
+  String get guideArtLeft;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük süre'**
+  String get guideArtDaily;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk cihazınızı ekleyin'**
+  String get guideFirst;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı açın ve kodu gösterin.'**
+  String get guideOpenAndShow;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşağıdaki Kodu göster düğmesine basın.'**
+  String get guidePressShow;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ekle’ye basıp kodu yazın.'**
+  String get guideAddOnPc;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz ekle’ye dokunup kodu okutun.'**
+  String get guideAddOnPhone;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefonda uygulama yoksa önce oraya kurun.'**
+  String get guideInstallPhone;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilgisayarda uygulama yoksa önce oraya kurun.'**
+  String get guideInstallPc;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehberi yeniden aç'**
+  String get guideAgain;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Dört sayfalık tanıtım'**
+  String get guideAgainHint;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Telefon uzaktan kontrole açılsın mı?'**
+  String get guideEnableTitle;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kod ancak açıkken gösterilir. Ayarlar’dan kapatabilirsiniz.'**
+  String get guideEnableBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Aç'**
+  String get guideEnableAction;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz cihaz yok'**
+  String get devicesFirstTitle;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'İlk cihazınızı eklemek iki adım sürer.'**
+  String get devicesFirstBody;
+
+  /// İlk açılış rehberi (8.0.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Nasıl eklerim?'**
+  String get devicesFirstHow;
 }
 
 class _RcLocalizationsDelegate extends LocalizationsDelegate<RcLocalizations> {

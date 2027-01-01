@@ -113,7 +113,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
+      expect(find.text('Henüz cihaz yok'), findsOneWidget);
       await t.tap(_menu('Ayarlar'));
       await t.pumpAndSettle();
       expect(

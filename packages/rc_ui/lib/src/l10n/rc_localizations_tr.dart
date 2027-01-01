@@ -5665,4 +5665,170 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get auditWhySignature => 'Telefonun onayı doğrulanamadı';
+
+  @override
+  String get helpOnPc => 'Bilgisayarda';
+
+  @override
+  String get helpOnPhone => 'Telefonda';
+
+  @override
+  String get helpOnBoth => 'İki cihazda da';
+
+  @override
+  String get guideSkip => 'Geç';
+
+  @override
+  String get guideStart => 'Başla';
+
+  @override
+  String get guideNext => 'Devam';
+
+  @override
+  String get guideLater => 'Sonra';
+
+  @override
+  String get guideShowCode => 'Kodu göster';
+
+  @override
+  String guidePage(int n, int total) {
+    return 'Sayfa $n / $total';
+  }
+
+  @override
+  String get guideWelcome => 'Hoş geldiniz';
+
+  @override
+  String get guideWelcomeBody =>
+      'Bilgisayarınızı telefondan, telefonunuzu bilgisayardan yönetin. Kurulumu birlikte yapalım.';
+
+  @override
+  String get guideDirection => 'Hangi cihaz yönetecek?';
+
+  @override
+  String get guideDirectionBody =>
+      'Birini seçin. Öbür yönü sonra da ekleyebilirsiniz.';
+
+  @override
+  String get guidePhoneControls => 'Bu telefon yönetsin';
+
+  @override
+  String get guidePhoneControlled => 'Bu telefon yönetilsin';
+
+  @override
+  String get guidePcControls => 'Bu bilgisayar yönetsin';
+
+  @override
+  String get guidePcControlled => 'Bu bilgisayar yönetilsin';
+
+  @override
+  String get guideController => 'Yöneten';
+
+  @override
+  String get guideControlled => 'Yönetilen';
+
+  @override
+  String get guideFeatures => 'Neler yapabilirsiniz?';
+
+  @override
+  String get guideFxMouse => 'Fare ve klavye';
+
+  @override
+  String get guideFxPower => 'Ses ve güç';
+
+  @override
+  String get guideFxScreenBody =>
+      'Öbür cihazın ekranını görün ve dokunarak kullanın.';
+
+  @override
+  String get guideFxFilesBody =>
+      'Dosyalara bakın, açın, iki yönde de gönderin.';
+
+  @override
+  String get guideFxMouseBody =>
+      'Telefonunuz bilgisayarın faresi ve klavyesi olur.';
+
+  @override
+  String get guideFxPowerBody =>
+      'Sesi kısın, bilgisayarı kilitleyin ya da kapatın.';
+
+  @override
+  String get guideFxNotesBody =>
+      'Telefonunuzun bildirimlerini bilgisayarda görün.';
+
+  @override
+  String get guideFxBalanceBody => 'Bilgisayara ve telefona günlük süre koyun.';
+
+  @override
+  String get guideArtMessage => 'Yeni mesaj';
+
+  @override
+  String get guideArtPhoto => 'Tatil.jpg';
+
+  @override
+  String get guideArtReport => 'Rapor.pdf';
+
+  @override
+  String get guideArtNotes => 'Notlar.txt';
+
+  @override
+  String get guideArtArrived => 'Geldi';
+
+  @override
+  String get guideArtMinutes => '45 dk';
+
+  @override
+  String get guideArtHours => '2 sa';
+
+  @override
+  String get guideArtLeft => 'Kalan süre';
+
+  @override
+  String get guideArtDaily => 'Günlük süre';
+
+  @override
+  String get guideFirst => 'İlk cihazınızı ekleyin';
+
+  @override
+  String get guideOpenAndShow => 'Uygulamayı açın ve kodu gösterin.';
+
+  @override
+  String get guidePressShow => 'Aşağıdaki Kodu göster düğmesine basın.';
+
+  @override
+  String get guideAddOnPc => 'Cihaz ekle’ye basıp kodu yazın.';
+
+  @override
+  String get guideAddOnPhone => 'Cihaz ekle’ye dokunup kodu okutun.';
+
+  @override
+  String get guideInstallPhone => 'Telefonda uygulama yoksa önce oraya kurun.';
+
+  @override
+  String get guideInstallPc => 'Bilgisayarda uygulama yoksa önce oraya kurun.';
+
+  @override
+  String get guideAgain => 'Rehberi yeniden aç';
+
+  @override
+  String get guideAgainHint => 'Dört sayfalık tanıtım';
+
+  @override
+  String get guideEnableTitle => 'Telefon uzaktan kontrole açılsın mı?';
+
+  @override
+  String get guideEnableBody =>
+      'Kod ancak açıkken gösterilir. Ayarlar’dan kapatabilirsiniz.';
+
+  @override
+  String get guideEnableAction => 'Aç';
+
+  @override
+  String get devicesFirstTitle => 'Henüz cihaz yok';
+
+  @override
+  String get devicesFirstBody => 'İlk cihazınızı eklemek iki adım sürer.';
+
+  @override
+  String get devicesFirstHow => 'Nasıl eklerim?';
 }

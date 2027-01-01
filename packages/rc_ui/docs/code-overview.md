@@ -345,3 +345,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2027-01-01 | 7.9.1 | `SupportCall.addingIn`: sorulmadan eklenen ortamın geri sayımı. Süreyi `support.add` yanıtı verir |
 | 2027-01-01 | 7.10.0 | `digital_balance_ui` 1.9.0: `BalanceList.shutdownLock`. Günlükte `balance.shutdownLock` ve `balance.power` |
 | 2027-01-01 | 7.10.1 | `digital_balance_ui` 1.9.0: **Koruma** sayfasında kapatma bölümü |
+| 2027-01-01 | 8.0.0 | `lib/src/guide/`: ilk açılış rehberi (`FirstOpen`, `GuidePage`, `guideRequestProvider`) ve boş Cihazlar kartı. `lib/src/help/scene.dart`: çizilmiş adım resimleri (ADR-0118) |

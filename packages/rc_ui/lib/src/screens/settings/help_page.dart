@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../guide/first_device.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../widgets/page_frame.dart';
 import '../../widgets/rc_box.dart';
+import '../../widgets/settings_group.dart';
 
 /// Ayarlar → Hakkında → Yardım konuları: kılavuzun kısa hâli; internet gerektirmez.
 class HelpPage extends StatelessWidget {
@@ -58,6 +60,7 @@ class HelpPage extends StatelessWidget {
                   ),
                 ),
               ),
+            const SettingsGroup(children: [GuideAgainRow()]),
           ],
         ),
       ),

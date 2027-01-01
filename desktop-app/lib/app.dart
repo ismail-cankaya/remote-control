@@ -69,6 +69,7 @@ class RcDesktopApp extends StatelessWidget {
   const RcDesktopApp({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const RcApp(home: PcShell(settings: SettingsPage(wide: true)));
+  Widget build(BuildContext context) => const RcApp(
+    home: FirstOpen(child: PcShell(settings: SettingsPage(wide: true))),
+  );
 }

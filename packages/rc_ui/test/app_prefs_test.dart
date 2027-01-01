@@ -12,6 +12,7 @@ import 'fakes.dart';
 final _full = AppPrefs(
   mode: ThemeMode.dark,
   theme: RcThemeId.forest,
+  guideSeen: false,
   startPage: StartPage.lastDevice,
   lastDeviceId: 'pc-1',
   fileSort: FileSort.date,
@@ -122,8 +123,13 @@ void main() {
       final p = await loadAppPrefs(FakePrefsStore(jsonEncode(_full.toJson())));
       expect(p, _full);
     });
+    test('kayıt yok → varsayılan, rehber görülmemiş', () async {
+      expect(
+        await loadAppPrefs(_Reader(() async => null)),
+        const AppPrefs(guideSeen: false),
+      );
+    });
     for (final (name, f) in <(String, Future<String?> Function())>[
-      ('kayıt yok', () async => null),
       ('bozuk JSON', () async => '{bozuk'),
       ('liste', () async => '[]'),
     ]) {

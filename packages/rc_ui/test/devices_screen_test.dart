@@ -11,7 +11,7 @@ void main() {
     await t.pumpWidget(app(const DevicesScreen()));
     await settle(t);
     expect(find.text('Cihazlar'), findsOneWidget);
-    expect(find.text('Henüz eşleşmiş cihaz yok'), findsOneWidget);
+    expect(find.text('Henüz cihaz yok'), findsOneWidget);
   });
 
   testWidgets("bulunanlarda bu PC'nin kendisi yok", (t) async {

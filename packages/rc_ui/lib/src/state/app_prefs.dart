@@ -122,6 +122,7 @@ class AppPrefs {
     this.outbox = const {},
     this.quickKeys = const QuickKeys(),
     this.approveBy = ApproveBy.off,
+    this.guideSeen = true,
   });
 
   final AppLanguage language;
@@ -231,6 +232,10 @@ class AppPrefs {
   /// Yalnız telefon: parola yerine parmak izi.
   final ApproveBy approveBy;
 
+  /// İlk açılış rehberi gösterildi (ADR-0118). Yalnız hiç kaydı olmayan kurulumda false'tur;
+  /// güncellenen uygulamanın kaydında bu alan yoktur ve görülmüş sayılır.
+  final bool guideSeen;
+
   AppPrefs copyWith({
     AppLanguage? language,
     ThemeMode? mode,
@@ -278,6 +283,7 @@ class AppPrefs {
     Map<String, List<OutgoingMessage>>? outbox,
     QuickKeys? quickKeys,
     ApproveBy? approveBy,
+    bool? guideSeen,
   }) => AppPrefs(
     language: language ?? this.language,
     mode: mode ?? this.mode,
@@ -326,11 +332,13 @@ class AppPrefs {
     outbox: outbox ?? this.outbox,
     quickKeys: quickKeys ?? this.quickKeys,
     approveBy: approveBy ?? this.approveBy,
+    guideSeen: guideSeen ?? this.guideSeen,
   );
 
   Map<String, Object?> toJson() => {
     'quickKeys': quickKeys.toJson(),
     'approveBy': approveBy.name,
+    'guideSeen': guideSeen,
     'language': language.name,
     'mode': mode.name,
     'theme': theme.name,
@@ -402,6 +410,7 @@ class AppPrefs {
     return AppPrefs(
       quickKeys: QuickKeys.fromJson(json['quickKeys']),
       approveBy: pick('approveBy', ApproveBy.values, d.approveBy),
+      guideSeen: flag('guideSeen', d.guideSeen),
       language: pick('language', AppLanguage.values, d.language),
       mode: pick('mode', ThemeMode.values, d.mode),
       theme: pick('theme', RcThemeId.values, d.theme),
@@ -546,7 +555,9 @@ Future<AppPrefs?> loadAppPrefs(
 
 AppPrefs _parse(String? raw) {
   try {
-    return raw == null ? const AppPrefs() : AppPrefs.fromJson(jsonDecode(raw));
+    return raw == null
+        ? const AppPrefs(guideSeen: false)
+        : AppPrefs.fromJson(jsonDecode(raw));
   } on FormatException {
     return const AppPrefs();
   }
