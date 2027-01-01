@@ -17,9 +17,14 @@ abstract class InputMapper {
   Size _area = Size.zero;
 
   /// Görüntü alanı ([area]) ve videonun piksel boyutu ([video]); video alana sığdırılır
-  /// (BoxFit.contain), kalan kısım boşluktur.
-  void setViewport(Size area, Size video) {
+  /// (BoxFit.contain), kalan kısım boşluktur. [shown]: büyütülmüş görüntünün yeri, alandan
+  /// taşabilir ([ScreenZoom]).
+  void setViewport(Size area, Size video, {Rect? shown}) {
     _area = area;
+    if (shown != null && !shown.isEmpty) {
+      _video = shown;
+      return;
+    }
     if (video.isEmpty || area.isEmpty) {
       _video = Offset.zero & area;
       return;

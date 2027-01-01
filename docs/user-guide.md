@@ -199,6 +199,16 @@ Uygulama **Cihazlar** ile açılır. Bir cihaz seçince **Genel bakış** gelir:
 - **Sunum** (telefonda): slaytları telefondan geçirirsiniz. **Baştan başlat** ve **Buradan başlat** gösteriyi açar, **Ekranı karart** ve **Bitir** aynı adlı işi yapar. Üstteki sayaçta planlanan süreyi seçerseniz kalan süre yazar, süre dolunca telefon titrer. Ortadaki alana basılı tutup sürüklerseniz bilgisayarın ekranında kırmızı bir işaretçi görünür. Sunum penceresi bilgisayarda önde olmalıdır.
 
 
+### Ekranı yakınlaştırma
+
+Telefonda canlı ekrandayken (7.8.0) iki parmağınızı açın ya da üst çubuktaki **Yakınlaştırma** düğmesine dokunun.
+
+- **Doldur** telefonu dik tutarken üstte ve altta kalan boşluğu kapatır. **Sığdır** ekranın tamamını gösterir.
+- **Alan seç** deyip bir yeri çerçeveleyin, orası büyür ve yerinde kalır.
+- **Fareyi takip** açıkken fare kenara yaklaşınca görüntü onunla kayar. **Sabit alan** seçiliyken kaymaz. Seçiminiz Touchpad ve Doğrudan için ayrı hatırlanır.
+- Sağ üstteki küçük haritayı sürükleyerek başka yere bakabilirsiniz.
+- Yazılar bulanıksa görüntü kalitesini yükseltin.
+
 ### Ekran kutusunda son görüntü
 Yayını kapatınca cihazın **Ekran** kutusunda son görüntü silik ve saatiyle kalır (3.3.0). Canlı değildir; yayın başlatmaz. Yalnız bellekte durur: uygulama kapanınca, eşleşme kaldırılınca ve ayar kapatılınca silinir.
 

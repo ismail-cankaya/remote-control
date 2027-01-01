@@ -15,19 +15,35 @@ enum TouchMode {
 /// Dokunmatik kumandanın (telefon) olaylarını PC fare olaylarına çevirir. Zaman, olayın
 /// geldiği andır (`PointerEvent.timeStamp`); uzun basma için arayüz [tick] çağırır.
 class TouchToPcMapper extends InputMapper {
-  TouchToPcMapper({required this.mode});
+  TouchToPcMapper({
+    required this.mode,
+    Offset cursor = const Offset(.5, .5),
+    this.onPinch,
+  }) : _cx = cursor.dx,
+       _cy = cursor.dy;
 
   final TouchMode mode;
+
+  /// İki parmak arası açılınca ya da kapanınca: büyütme katı, parmakların ortasının önceki ve
+  /// yeni yeri. null: iki parmak yalnız kaydırır.
+  final void Function(double factor, Offset from, Offset to)? onPinch;
 
   static const dragThreshold = 8.0; // px
   static const longPress = Duration(milliseconds: 500);
   static const tapMax = Duration(milliseconds: 300);
   static const doubleTapGap = Duration(milliseconds: 300);
   static const wheelStep = 24.0; // px → 120
+
+  /// İki parmak: aralığı bu kadar değişirse yakınlaştırma, ortası bu kadar kayarsa kaydırma.
+  /// Hangisi önce olursa parmaklar kalkana dek o sürer.
+  static const pinchThreshold = 16.0;
+  static const scrollThreshold = 12.0;
   static const touchpadSpeed = 1.5;
 
   final _pts = <int, Offset>{};
   final _start = <int, Offset>{};
+  // Dokunulan nokta dokunulduğu anda çevrilir: görüntü bu sırada kayarsa tık şaşmaz.
+  (double, double) _startN = (0, 0);
   Duration _downAt = Duration.zero;
   bool _ignored = false;
   bool _dragging = false;
@@ -36,14 +52,20 @@ class TouchToPcMapper extends InputMapper {
   bool _scrolled = false;
   bool _movedPad = false;
   Offset? _scrollAvg;
+  _Two _two = _Two.undecided;
+  double _spread = 0; // iki parmağın arası
+  Offset _mid = Offset.zero;
+  Duration?
+  _frameAt; // aynı karede bildirilen parmaklar birlikte değerlendirilir
+  final _frame = <int>{};
   double _wx = 0, _wy = 0;
   // touchpad
-  double _cx = 0.5, _cy = 0.5;
+  double _cx, _cy;
   Duration? _lastTapUp;
   bool _dragCandidate = false;
 
-  /// Touchpad kipinde imleç konumu.
-  (double, double) get cursor => (_cx, _cy);
+  /// Bu cihazın imleci en son götürdüğü yer (0–1).
+  Offset get cursor => Offset(_cx, _cy);
 
   /// Ekranda parmak yok.
   bool get idle => _pts.isEmpty;
@@ -67,6 +89,9 @@ class TouchToPcMapper extends InputMapper {
     _ignored = _dragging = _longFired = _multi = _scrolled = _movedPad = false;
     _dragCandidate = false;
     _scrollAvg = null;
+    _two = _Two.undecided;
+    _frameAt = null;
+    _frame.clear();
     _wx = _wy = 0;
   }
 
@@ -83,8 +108,12 @@ class TouchToPcMapper extends InputMapper {
     if (_pts.isEmpty) {
       _reset();
       _downAt = t;
-      if (mode == TouchMode.direct && normalize(pos) == null) {
-        _ignored = true;
+      if (mode == TouchMode.direct) {
+        if (normalize(pos) case final n?) {
+          _startN = n;
+        } else {
+          _ignored = true;
+        }
       }
       if (mode == TouchMode.touchpad &&
           _lastTapUp != null &&
@@ -102,18 +131,74 @@ class TouchToPcMapper extends InputMapper {
     }
     _pts[id] = pos;
     _start[id] = pos;
-    if (_pts.length >= 2) _scrollAvg = _avg();
+    if (_pts.length >= 2) {
+      _scrollAvg = _mid = _avg();
+      _spread = _distance();
+      _frame.clear();
+      _frameAt = null;
+      // Üçüncü parmak: aralık ölçülemez, yakınlaştırma biter.
+      if (_pts.length > 2 && _two == _Two.pinch) _two = _Two.done;
+    }
     return out;
+  }
+
+  double _distance() {
+    final p = _pts.values.take(2).toList();
+    return (p[0] - p[1]).distance;
   }
 
   List<InputEvent> move(int id, Offset pos, Duration t) {
     if (!_pts.containsKey(id) || _ignored) return const [];
     final prev = _pts[id]!;
+    if (_multi && onPinch != null && _pts.length == 2) {
+      return _twoFingers(id, pos, t);
+    }
     _pts[id] = pos;
-    if (_multi) return _scroll();
+    if (_multi) return _two == _Two.done ? const [] : _scroll();
     return mode == TouchMode.direct
         ? _directMove(id, pos)
         : _padMove(id, pos - prev);
+  }
+
+  /// Parmakların olayları tek tek gelir. Hızlı kaydırmada ilki işlenince öteki hâlâ eski
+  /// yerindedir ve ara açılmış görünür, bu yüzden karar kare tamamlanınca verilir.
+  List<InputEvent> _twoFingers(int id, Offset pos, Duration t) {
+    final out = <InputEvent>[];
+    if (_frameAt != t || _frame.contains(id)) {
+      if (_frame.isNotEmpty) out.addAll(_twoFrame());
+      _frame.clear();
+      _frameAt = t;
+    }
+    _frame.add(id);
+    _pts[id] = pos;
+    if (_frame.length == 2) {
+      out.addAll(_twoFrame());
+      _frame.clear();
+    }
+    return out;
+  }
+
+  List<InputEvent> _twoFrame() {
+    final d = _distance(), m = _avg();
+    if (_two == _Two.undecided) {
+      final spread = (d - _spread).abs(), moved = (m - _mid).distance;
+      if (spread > pinchThreshold && spread > moved) {
+        _two = _Two.pinch;
+        _scrolled = true; // iki parmak dokunuşu sayılmaz
+        _spread = d;
+        _mid = m;
+        return const [];
+      }
+      if (moved <= scrollThreshold) return const [];
+      _two = _Two.scroll;
+    }
+    if (_two == _Two.scroll) return _scroll();
+    if (_two == _Two.pinch && d > 0 && _spread > 0) {
+      onPinch!(d / _spread, _mid, m);
+      _spread = d;
+      _mid = m;
+    }
+    return const [];
   }
 
   List<InputEvent> _scroll() {
@@ -145,16 +230,17 @@ class TouchToPcMapper extends InputMapper {
     if (!_dragging) {
       if (!_moved(id)) return const [];
       _dragging = true;
-      final s = normalize(_start[id]!)!;
       final n = _clampNorm(pos);
-      return [
-        InputMove(s.$1, s.$2),
-        const InputButton(PcButton.left, true),
-        InputMove(n.$1, n.$2),
-      ];
+      return [_at(_startN), const InputButton(PcButton.left, true), _at(n)];
     }
-    final n = _clampNorm(pos);
-    return [InputMove(n.$1, n.$2)];
+    return [_at(_clampNorm(pos))];
+  }
+
+  /// Doğrudan kipte imleç dokunulan yere gider.
+  InputMove _at((double, double) n) {
+    _cx = n.$1;
+    _cy = n.$2;
+    return InputMove(n.$1, n.$2);
   }
 
   (double, double) _clampNorm(Offset p) {
@@ -176,10 +262,11 @@ class TouchToPcMapper extends InputMapper {
         out.add(const InputButton(PcButton.left, true));
       }
     }
-    final a = area;
-    if (a.isEmpty) return out;
-    _cx = (_cx + delta.dx * touchpadSpeed / a.width).clamp(0.0, 1.0);
-    _cy = (_cy + delta.dy * touchpadSpeed / a.height).clamp(0.0, 1.0);
+    // Görüntüye göre: imleç ekranda her yönde ve her büyütmede parmağın 1,5 katı gider.
+    final r = videoRect;
+    if (r.isEmpty) return out;
+    _cx = (_cx + delta.dx * touchpadSpeed / r.width).clamp(0.0, 1.0);
+    _cy = (_cy + delta.dy * touchpadSpeed / r.height).clamp(0.0, 1.0);
     out.add(InputMove(_round(_cx), _round(_cy)));
     return out;
   }
@@ -198,9 +285,8 @@ class TouchToPcMapper extends InputMapper {
       return const [];
     }
     _longFired = true;
-    final s = normalize(_start.values.first)!;
     return [
-      InputMove(s.$1, s.$2),
+      _at(_startN),
       const InputButton(PcButton.right, true),
       const InputButton(PcButton.right, false),
     ];
@@ -208,7 +294,6 @@ class TouchToPcMapper extends InputMapper {
 
   List<InputEvent> up(int id, Duration t) {
     if (!_pts.containsKey(id)) return const [];
-    final startPos = _start[id]!;
     final moved = _moved(id);
     _pts.remove(id);
     _start.remove(id);
@@ -239,9 +324,8 @@ class TouchToPcMapper extends InputMapper {
       if (t - _downAt >= longPress) {
         return tick(t); // zamanlayıcı kaçtıysa
       }
-      final n = normalize(startPos)!;
       return [
-        InputMove(n.$1, n.$2),
+        _at(_startN),
         const InputButton(PcButton.left, true),
         const InputButton(PcButton.left, false),
       ];
@@ -258,3 +342,6 @@ class TouchToPcMapper extends InputMapper {
     ];
   }
 }
+
+/// İki parmak hareketinin türü.
+enum _Two { undecided, scroll, pinch, done }

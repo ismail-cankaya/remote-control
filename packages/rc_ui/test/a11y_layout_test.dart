@@ -56,6 +56,7 @@ void main() {
     const allowed = {
       'lib/src/screen/screen_view_screen.dart',
       'lib/src/screen/android_side_bar.dart',
+      'lib/src/screen/screen_zoom_view.dart',
       'lib/src/screen/stats_overlay.dart',
       'lib/src/screens/device/camera_page.dart',
       'lib/src/support/call_video.dart',

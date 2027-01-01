@@ -1381,6 +1381,42 @@ class RcLocalizationsEn extends RcLocalizations {
   String get screenExitFullscreen => 'Exit full screen';
 
   @override
+  String get screenZoom => 'Zoom';
+
+  @override
+  String get screenZoomHide => 'Hide zoom buttons';
+
+  @override
+  String get screenZoomIn => 'Zoom in';
+
+  @override
+  String get screenZoomOut => 'Zoom out';
+
+  @override
+  String get screenZoomFit => 'Fit';
+
+  @override
+  String get screenZoomFill => 'Fill';
+
+  @override
+  String get screenZoomFollow => 'Follow mouse';
+
+  @override
+  String get screenZoomFixed => 'Fixed area';
+
+  @override
+  String get screenZoomSelect => 'Select area';
+
+  @override
+  String get screenZoomSelectHint => 'Draw a box around the area to enlarge';
+
+  @override
+  String get screenZoomFixedNow => 'Switched to fixed area';
+
+  @override
+  String get screenZoomMap => 'Visible area';
+
+  @override
   String get screenKeysHide => 'Hide shortcut keys';
 
   @override

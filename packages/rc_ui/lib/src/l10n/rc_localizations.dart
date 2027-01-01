@@ -2507,6 +2507,78 @@ abstract class RcLocalizations {
   /// **'Tam ekrandan çık'**
   String get screenExitFullscreen;
 
+  /// Ekran görünümü: yakınlaştırma düğmelerini açan düğme
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınlaştırma'**
+  String get screenZoom;
+
+  /// Ekran görünümü: yakınlaştırma düğmelerini gizler
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınlaştırma düğmelerini gizle'**
+  String get screenZoomHide;
+
+  /// Ekran görünümü: görüntüyü büyütür
+  ///
+  /// In tr, this message translates to:
+  /// **'Yakınlaştır'**
+  String get screenZoomIn;
+
+  /// Ekran görünümü: görüntüyü küçültür
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzaklaştır'**
+  String get screenZoomOut;
+
+  /// Ekran görünümü: görüntünün tamamını gösterir
+  ///
+  /// In tr, this message translates to:
+  /// **'Sığdır'**
+  String get screenZoomFit;
+
+  /// Ekran görünümü: görüntü boşlukları doldurur
+  ///
+  /// In tr, this message translates to:
+  /// **'Doldur'**
+  String get screenZoomFill;
+
+  /// Ekran görünümü: büyütülmüş görüntü imleçle kayar
+  ///
+  /// In tr, this message translates to:
+  /// **'Fareyi takip'**
+  String get screenZoomFollow;
+
+  /// Ekran görünümü: büyütülmüş alan yerinde durur
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabit alan'**
+  String get screenZoomFixed;
+
+  /// Ekran görünümü: büyütülecek yer parmakla çerçevelenir
+  ///
+  /// In tr, this message translates to:
+  /// **'Alan seç'**
+  String get screenZoomSelect;
+
+  /// Alan seçerken görüntünün üstünde
+  ///
+  /// In tr, this message translates to:
+  /// **'Büyütmek istediğiniz yeri çerçeveleyin'**
+  String get screenZoomSelectHint;
+
+  /// Küçük harita sürüklenince kısa bildirim
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabit alana geçildi'**
+  String get screenZoomFixedNow;
+
+  /// Küçük haritanın ekran okuyucudaki adı
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünen alan'**
+  String get screenZoomMap;
+
   /// Ekran görünümü: alttaki Ctrl, Esc, F1 çubuğunu gizler
   ///
   /// In tr, this message translates to:

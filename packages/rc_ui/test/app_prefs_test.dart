@@ -38,6 +38,8 @@ final _full = AppPrefs(
   showStats: false,
   showKeysBar: false,
   touchMode: TouchMode.touchpad,
+  zoomFollowPad: false,
+  zoomFollowDirect: true,
   sideMenuOpen: false,
   padLayouts: [
     PadLayout.preset(PadProfile.race).copyWith(id: 'k1', name: 'Ralli'),

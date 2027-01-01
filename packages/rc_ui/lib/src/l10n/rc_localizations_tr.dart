@@ -1376,6 +1376,42 @@ class RcLocalizationsTr extends RcLocalizations {
   String get screenExitFullscreen => 'Tam ekrandan çık';
 
   @override
+  String get screenZoom => 'Yakınlaştırma';
+
+  @override
+  String get screenZoomHide => 'Yakınlaştırma düğmelerini gizle';
+
+  @override
+  String get screenZoomIn => 'Yakınlaştır';
+
+  @override
+  String get screenZoomOut => 'Uzaklaştır';
+
+  @override
+  String get screenZoomFit => 'Sığdır';
+
+  @override
+  String get screenZoomFill => 'Doldur';
+
+  @override
+  String get screenZoomFollow => 'Fareyi takip';
+
+  @override
+  String get screenZoomFixed => 'Sabit alan';
+
+  @override
+  String get screenZoomSelect => 'Alan seç';
+
+  @override
+  String get screenZoomSelectHint => 'Büyütmek istediğiniz yeri çerçeveleyin';
+
+  @override
+  String get screenZoomFixedNow => 'Sabit alana geçildi';
+
+  @override
+  String get screenZoomMap => 'Görünen alan';
+
+  @override
   String get screenKeysHide => 'Kısayol tuşlarını gizle';
 
   @override

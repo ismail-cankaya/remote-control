@@ -36,6 +36,8 @@ import 'recording_badge.dart';
 import 'screen_peer.dart';
 import 'screen_session.dart';
 import 'screen_top_bar.dart';
+import 'screen_zoom.dart';
+import 'screen_zoom_view.dart';
 import 'special_keys_bar.dart';
 import 'stats_overlay.dart';
 
@@ -96,8 +98,9 @@ class ScreenViewScreen extends ConsumerStatefulWidget {
 class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     with WidgetsBindingObserver {
   late final StickyModifiers _mods = StickyModifiers(_send);
-  late TouchToPcMapper _touch = TouchToPcMapper(
-    mode: ref.read(appPrefsProvider).touchMode,
+  late TouchToPcMapper _touch = _newTouch(
+    ref.read(appPrefsProvider).touchMode,
+    const Offset(.5, .5),
   );
   // "Tam ekran başlat": görüntü ilk canlandığında bir kez.
   late bool _fullPending = ref.read(appPrefsProvider).startFullscreen;
@@ -122,6 +125,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
 
   // Uzun basma için sanal saat: son dokunuşun zamanı + geçen tikler.
   Timer? _tick;
+
+  // Yakınlaştırma (7.8.0): yalnız telefonda ve Windows hedefinde.
+  late final ScreenZoom _zoom;
+  bool _zoomBar = false;
+  bool _framing = false;
+  Size _area = Size.zero, _videoSize = Size.zero;
+  final _fingers = <int>{};
+  Timer? _followTimer;
   Duration _downAt = Duration.zero;
   int _ticks = 0;
   final _mouseButtons = <int, int>{};
@@ -165,10 +176,81 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       'android';
   void _sendAll(List<InputEvent> es) => es.forEach(_send);
 
+  // --- yakınlaştırma ---
+
+  bool get _canZoom => _shell == null && !_android;
+
+  TouchToPcMapper _newTouch(TouchMode mode, Offset cursor) => TouchToPcMapper(
+    mode: mode,
+    cursor: cursor,
+    onPinch: _shell != null ? null : (f, from, to) => _zoom.pinch(f, from, to),
+  );
+
+  void _mapViewport() {
+    for (final m in [_touch, _pointer, _touchAndroid]) {
+      m.setViewport(_area, _videoSize, shown: _zoom.rect);
+    }
+  }
+
+  /// Dokunmanın götürdüğü imleci izler. Doğrudan kipte tık bittikten biraz sonra kayar: çift
+  /// tıklamanın ikincisi başka yere düşmesin.
+  void _followTouch() {
+    _followTimer?.cancel();
+    if (_viewOnly || !_zoom.follow) return;
+    if (_touch.mode == TouchMode.touchpad) {
+      _zoom.cursor(_touch.cursor);
+    } else if (_touch.idle) {
+      _followTimer = Timer(const Duration(milliseconds: 500), () {
+        if (_touch.idle) _zoom.cursor(_touch.cursor);
+      });
+    }
+  }
+
+  void _setFollow(bool v) {
+    setState(() => _framing = false);
+    v ? _zoom.startFollow(_touch.cursor) : _zoom.follow = false;
+    final pad = _touch.mode == TouchMode.touchpad;
+    ref
+        .read(appPrefsProvider.notifier)
+        .changeQuietly(
+          (p) => pad
+              ? p.copyWith(zoomFollowPad: v)
+              : p.copyWith(zoomFollowDirect: v),
+        );
+  }
+
+  void _setFraming(bool v) {
+    _sendAll(_touch.cancel());
+    if (v) _zoom.fit();
+    setState(() => _framing = v);
+  }
+
+  void _onFrame(Rect box) {
+    if (!_zoom.frame(box)) return;
+    _zoom.follow = false;
+    setState(() => _framing = false);
+  }
+
+  void _onMapMoved() {
+    if (!_zoom.follow || _viewOnly) return;
+    _zoom.follow = false;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(RcLocalizations.of(context).screenZoomFixedNow),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _zoom = ScreenZoom(
+      follow: ref.read(appPrefsProvider).zoomFollow(_touch.mode),
+    )..addListener(_mapViewport);
     if (_shell case final shell?) {
       _shellSubs
         ..add(
@@ -321,6 +403,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     if (_full) SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
+    _followTimer?.cancel();
+    _zoom.dispose();
     for (final s in _shellSubs) {
       unawaited(s.cancel());
     }
@@ -343,6 +427,8 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       return;
     }
     if (e.kind == PointerDeviceKind.touch) {
+      _followTimer?.cancel();
+      _fingers.add(e.pointer);
       _sendAll(_touch.down(e.pointer, e.localPosition, e.timeStamp));
       _downAt = e.timeStamp;
       _ticks = 0;
@@ -366,6 +452,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     }
     if (e.kind == PointerDeviceKind.touch) {
       _sendAll(_touch.move(e.pointer, e.localPosition, e.timeStamp));
+      if (_viewOnly) {
+        // Misafirin parmağı bilgisayara gitmez, büyütülmüş görüntüyü sürükler.
+        if (_canZoom && _fingers.length == 1) _zoom.pan(e.localDelta);
+      } else if (_fingers.length == 1) {
+        _followTouch();
+      }
       return;
     }
     _sendAll(_pointer.move(e.localPosition));
@@ -382,7 +474,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       return;
     }
     if (e.kind == PointerDeviceKind.touch) {
+      _fingers.remove(e.pointer);
       _sendAll(_touch.up(e.pointer, e.timeStamp));
+      if (_touch.mode == TouchMode.direct) _followTouch();
       if (e is PointerUpEvent || e is PointerCancelEvent) {
         // Başka parmak kalmadıysa tik durur.
         _tick?.cancel();
@@ -686,6 +780,7 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       if (locked.contains(LockFunction.screen)) unawaited(_n.stop('locked'));
     });
     ref.listen(screenSessionProvider(widget.deviceId), (prev, next) {
+      if (prev != null && prev.monitor != next.monitor) _zoom.fit();
       if (!_controllable(next)) unawaited(_stopCapture());
       if (next.phase == ScreenPhase.live && _fullPending) {
         _fullPending = false;
@@ -774,11 +869,25 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
         _sendAll(
           _touch.cancel(),
         ); // süren sürükleme sol düğmeyi basılı bırakmasın
-        setState(() => _touch = TouchToPcMapper(mode: m));
+        setState(() {
+          _touch = _newTouch(m, _touch.cursor);
+          _framing = false;
+        });
+        _zoom.follow = ref.read(appPrefsProvider).zoomFollow(m);
         ref
             .read(appPrefsProvider.notifier)
             .changeQuietly((p) => p.copyWith(touchMode: m));
       },
+      zoom: _zoomBar,
+      onZoom: _shell != null || android
+          ? null
+          : () {
+              _sendAll(_touch.cancel());
+              setState(() {
+                _zoomBar = !_zoomBar;
+                _framing = false;
+              });
+            },
       onKeyboard: () {
         _kbFocus.requestFocus();
         SystemChannels.textInput.invokeMethod<void>('TextInput.show');
@@ -799,10 +908,12 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
     );
     return PopScope(
       // Geri önce yan paneli, sonra tam ekranı kapatır; yayını sonraki geri kapatır.
-      canPop: !_full && !showSide,
+      canPop: !_full && !showSide && !_framing,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          if (showSide) {
+          if (_framing) {
+            _setFraming(false);
+          } else if (showSide) {
             _setSide(_Side.none);
           } else if (_full) {
             _setFull(false);
@@ -952,6 +1063,14 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   ],
                 ),
               ),
+              if (_zoomBar && _shell == null && !android)
+                ZoomBar(
+                  zoom: _zoom,
+                  cursor: () => _touch.cursor,
+                  framing: _framing,
+                  onFraming: _setFraming,
+                  onFollow: viewOnly ? null : _setFollow,
+                ),
               if (hasKeysBar && keysBar) SpecialKeysBar(mods: _mods),
               // Görünmez yazılım klavyesi alanı.
               SizedBox(
@@ -1112,10 +1231,11 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
           (offer?.width ?? 16).toDouble(),
           (offer?.height ?? 9).toDouble(),
         );
-        _touch.setViewport(c.biggest, video);
-        _pointer.setViewport(c.biggest, video);
-        _touchAndroid.setViewport(c.biggest, video);
-        return Focus(
+        _area = c.biggest;
+        _videoSize = video;
+        _zoom.setViewport(_area, _videoSize);
+        _mapViewport();
+        final view = Focus(
           key: _videoKey,
           focusNode: _videoFocus,
           onKeyEvent: _onKey,
@@ -1132,9 +1252,35 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
               onPointerCancel: _onUp,
               onPointerSignal: _onSignal,
               onPointerPanZoomUpdate: _onPanZoom,
-              child: SizedBox.expand(child: peer.view()),
+              child: ClipRect(
+                child: ListenableBuilder(
+                  listenable: _zoom,
+                  builder: (_, child) =>
+                      Transform(transform: _zoom.transform, child: child),
+                  child: SizedBox.expand(child: peer.view()),
+                ),
+              ),
             ),
           ),
+        );
+        if (!_canZoom) return view;
+        return Stack(
+          children: [
+            Positioned.fill(child: view),
+            if (_framing)
+              Positioned.fill(child: ZoomFrame(onFrame: _onFrame))
+            else
+              Positioned(
+                // Tam ekranda sağ üstte menü düğmesi durur.
+                top: !_full
+                    ? 10
+                    : _menu
+                    ? 108
+                    : 60,
+                right: 10,
+                child: ZoomMap(zoom: _zoom, video: video, onMoved: _onMapMoved),
+              ),
+          ],
         );
       },
     );

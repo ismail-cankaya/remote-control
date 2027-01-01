@@ -1,3 +1,4 @@
+Telefonda bilgisayarın ekranını iki parmakla ya da düğmelerle yakınlaştırabilirsiniz. Görüntü fareyi takip edebilir ya da seçtiğiniz alanda kalır.
 Dijital denge artık 1.8.0 sürümünü kurar. Bir günü tamamen kapatmak, sitelere süre koymak ve iki bilgisayarda ortak süre için bilgisayarda Dijital dengeyi güncelleyin.
 Ödev saati ve telefonun kullanım saatleri de aynı sayfadan gün gün ayarlanır. Telefona daha önce koyduğunuz saat bütün günlere geçer.
 Kullanım saatlerinde bir gün tamamen kapatılabilir ve 60 farklı saat aralığı konabilir. Bilgisayarda Dijital denge 1.8.0 gerekir.

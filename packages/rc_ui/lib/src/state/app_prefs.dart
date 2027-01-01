@@ -101,6 +101,8 @@ class AppPrefs {
     this.showStats = true,
     this.showKeysBar = true,
     this.touchMode = TouchMode.direct,
+    this.zoomFollowPad = true,
+    this.zoomFollowDirect = false,
     this.sideMenuOpen = true,
     this.padLayouts = const [],
     this.padLayoutId,
@@ -172,6 +174,12 @@ class AppPrefs {
   /// Telefonda PC ekranının altındaki Ctrl, Esc, F1 gibi tuşların çubuğu.
   final bool showKeysBar;
   final TouchMode touchMode;
+
+  /// Büyütülmüş canlı ekran imleci izler mi; her dokunma kipinin seçimi ayrıdır.
+  final bool zoomFollowPad;
+  final bool zoomFollowDirect;
+  bool zoomFollow(TouchMode m) =>
+      m == TouchMode.touchpad ? zoomFollowPad : zoomFollowDirect;
   final bool sideMenuOpen;
 
   /// Kullanıcının oyun kolu düzenleri (ADR-0040 §3) ve seçili düzenin kimliği.
@@ -249,6 +257,8 @@ class AppPrefs {
     bool? showStats,
     bool? showKeysBar,
     TouchMode? touchMode,
+    bool? zoomFollowPad,
+    bool? zoomFollowDirect,
     bool? sideMenuOpen,
     List<PadLayout>? padLayouts,
     String? padLayoutId,
@@ -295,6 +305,8 @@ class AppPrefs {
     showStats: showStats ?? this.showStats,
     showKeysBar: showKeysBar ?? this.showKeysBar,
     touchMode: touchMode ?? this.touchMode,
+    zoomFollowPad: zoomFollowPad ?? this.zoomFollowPad,
+    zoomFollowDirect: zoomFollowDirect ?? this.zoomFollowDirect,
     sideMenuOpen: sideMenuOpen ?? this.sideMenuOpen,
     padLayouts: padLayouts ?? this.padLayouts,
     padLayoutId: padLayoutId ?? this.padLayoutId,
@@ -349,6 +361,8 @@ class AppPrefs {
     'showStats': showStats,
     'showKeysBar': showKeysBar,
     'touchMode': touchMode.name,
+    'zoomFollowPad': zoomFollowPad,
+    'zoomFollowDirect': zoomFollowDirect,
     'sideMenuOpen': sideMenuOpen,
     'padLayouts': [for (final l in padLayouts) l.toJson()],
     'padLayoutId': ?padLayoutId,
@@ -448,6 +462,8 @@ class AppPrefs {
       showStats: flag('showStats', d.showStats),
       showKeysBar: flag('showKeysBar', d.showKeysBar),
       touchMode: pick('touchMode', TouchMode.values, d.touchMode),
+      zoomFollowPad: flag('zoomFollowPad', d.zoomFollowPad),
+      zoomFollowDirect: flag('zoomFollowDirect', d.zoomFollowDirect),
       sideMenuOpen: flag('sideMenuOpen', d.sideMenuOpen),
       padLayouts: [
         if (json['padLayouts'] case final List<Object?> l)

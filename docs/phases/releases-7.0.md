@@ -24,6 +24,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.7.1 | Tamamen kapalı gün | `feature/7.7.1-closed-days` | 153 | — | 👀 |
 | 7.7.2 | Ödev saati ve telefon aynı sayfada | `feature/7.7.2-shared-hours-page` | 154 | — | 👀 |
 | 7.7.3 | Dijital denge 1.8.0 kurulumu | `feature/7.7.3-balance-engine-1.8.0` | 155 | — | 👀 |
+| 7.8.0 | Ekranı yakınlaştırma | `feature/7.8.0-screen-zoom` | 156 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -242,3 +243,17 @@ Telefon ve onu yöneten cihaz güncellenmeli. Kararı digital-balance ADR-0014't
 - [ ] Gerçek bilgisayarda: **Güncelle**'ye bas, sınırlar ve kişiler kalsın, kullanım saatlerinde **Kapalı** görünsün
 
 Yalnız bilgisayarın güncellenmesi yeter. 7.5.1, 7.5.2 ve 7.7.1'in beklediği motor budur.
+
+## 7.8.0 — Ekranı yakınlaştırma
+
+- [x] **1.** Telefonda canlı ekran iki parmakla ya da **Yakınlaştırma** düğmeleriyle büyür, en çok 6 kat. **Sığdır** tamamını gösterir, **Doldur** boşlukları kapatır
+- [x] **2.** **Alan seç**: çerçevelenen yer büyür ve sabit kalır
+- [x] **3.** **Fareyi takip** ve **Sabit alan**. Touchpad'de takip, doğrudan dokunmada sabit alan seçili gelir. İkisinin seçimi ayrı hatırlanır
+- [x] **4.** Sağ üstteki küçük harita görünen yeri gösterir, sürüklenince orası görünür
+- [x] **5.** Büyütülmüşken dokunulan yer bilgisayarda aynı noktaya gider
+- [x] **6.** İki parmakla kaydırma sürer. Parmakların arası açılırsa yakınlaştırma sayılır
+- [x] **7.** Misafir de yakınlaştırır, tek parmağıyla görüntüyü sürükler
+- [x] Touchpad'de imleç dikeyde de parmağı aynı oranda izler (önceden telefon dikken yavaştı)
+- [ ] Gerçek telefonda: dik tutarken **Doldur**, küçük bir düğmeyi büyütüp dokun, iki parmakla sayfa kaydır
+
+Yalnız telefonun güncellenmesi yeter. Görüntü bilgisayardan tam boy gelir, bilgisayarda bir şey değişmez.

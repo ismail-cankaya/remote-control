@@ -339,3 +339,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2026-12-31 | 7.7.0 | Kullanım saatlerinin yeni sayfası digital-balance'tadır (`WeekHoursPage`, 1.8.0 dalı). Ajan ve motor değişmedi, `balance.hours` aynı biçimde gider |
 | 2027-01-01 | 7.7.1 | **Kapalı** gün ve 60 aralık digital-balance 1.8.0'dadır (`BalanceList.hoursMax`, `BalanceRule.closed`). Bilgisayardaki motor eskiyse seçenek görünmez. `protocol/digitalbalance` 1.8.0 sözleşmesidir |
 | 2027-01-01 | 7.7.2 | `PhoneTimeClient.set` kuralı olduğu gibi yollar (`PhoneLimit.toJson`). Ödev saati ve telefon `WeekHoursPage`'i kullanır, eski pencere kalktı |
+| 2027-01-01 | 7.8.0 | `screen/screen_zoom.dart`: büyütme hesabı (`rect`, `frame`, `cursor`). `screen_zoom_view.dart`: düğmeler, küçük harita, alan çerçevesi. `TouchToPcMapper.onPinch` iki parmağın yakınlaştırma mı kaydırma mı olduğuna kare tamamlanınca karar verir, dokunulan noktayı dokunulduğu anda çevirir |

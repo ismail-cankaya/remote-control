@@ -39,7 +39,13 @@ class ScreenTopBar extends StatelessWidget {
     this.call = false,
     this.onCall,
     this.onRecord,
+    this.zoom = false,
+    this.onZoom,
   });
+
+  /// Yakınlaştırma düğmeleri açık mı; [onZoom] null: bu görünümde yakınlaştırma yok.
+  final bool zoom;
+  final VoidCallback? onZoom;
 
   /// Kaydı başlatır ya da durdurur; null: bu cihaz kaydedilemez.
   final VoidCallback? onRecord;
@@ -164,6 +170,19 @@ class ScreenTopBar extends StatelessWidget {
                         ? TouchMode.touchpad
                         : TouchMode.direct,
                   ),
+                ),
+              if (onZoom != null)
+                IconButton(
+                  tooltip: zoom ? l10n.screenZoomHide : l10n.screenZoom,
+                  isSelected: zoom,
+                  icon: Icon(
+                    Icons.zoom_in,
+                    color: zoom ? c.onHeroButton : c.onHero,
+                  ),
+                  style: zoom
+                      ? IconButton.styleFrom(backgroundColor: c.heroButton)
+                      : null,
+                  onPressed: onZoom,
                 ),
               if (viewOnly)
                 const SizedBox.shrink()
