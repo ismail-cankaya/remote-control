@@ -193,8 +193,8 @@ func (m *Manager) run(c *call) {
 	m.finish(c, reason, shown)
 }
 
-// flow görüşmenin sırasıdır: soru (sorulmuyorsa göstergeden sonra geri sayım), gösterge, uygulama, bağlantı. Mikrofon ancak uygulama biletle
-// katılınca açılır; bilet de ancak gösterge açıldıktan sonra verilir.
+// flow görüşmenin sırasıdır: soru, gösterge (sorulmadıysa geri sayımla), uygulama, bağlantı.
+// Mikrofon ancak uygulama biletle katılınca açılır; bilet de ancak gösterge açıldıktan sonra verilir.
 func (m *Manager) flow(c *call) (reason string, shown bool) {
 	action := "support.accept"
 	if c.direct {
@@ -222,7 +222,11 @@ func (m *Manager) flow(c *call) (reason string, shown bool) {
 		return ReasonIndicatorFailed, true
 	}
 	go m.watch(c)
-	m.notice(c, true)
+	if c.direct {
+		m.notice(c, "starting")
+	} else {
+		m.notice(c, "started")
+	}
 	if r := m.countdown(c); r != "" {
 		return r, true
 	}
@@ -374,9 +378,10 @@ func (m *Manager) ask(c *call, wanted []Medium) (granted []Medium, r string) {
 	return nil, ReasonRejected
 }
 
-// Add süren görüşmeye ortam eklemek ister; bilgisayarda yeniden sorulur. Ret görüşmeyi bitirmez.
+// Add süren görüşmeye ortam eklemek ister; bilgisayarda yeniden sorulur, direct ise geri sayımdan
+// sonra eklenir. Ret görüşmeyi bitirmez.
 // Sonuç `support.media` (added) ya da `support.addDeclined` olayıyla bildirilir.
-func (m *Manager) Add(p Party, id string, media []Medium) error {
+func (m *Manager) Add(p Party, id string, media []Medium, direct bool) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	c, err := m.of(p, id)
@@ -396,13 +401,17 @@ func (m *Manager) Add(p Party, id string, media []Medium) error {
 		return &CooldownError{left}
 	}
 	c.adding = true
-	go m.add(c, slices.Clone(media))
+	go m.add(c, slices.Clone(media), direct)
 	return nil
 }
 
 // add ekleme sorusunu sorar. Sıra görüşmenin başındakiyle aynıdır: kabul, gösterge, ortam.
-func (m *Manager) add(c *call, wanted []Medium) {
-	granted, r := m.ask(c, wanted)
+func (m *Manager) add(c *call, wanted []Medium, direct bool) {
+	granted, r, action := wanted, "", "support.addDirect"
+	if !direct {
+		granted, r = m.ask(c, wanted)
+		action = "support.accept"
+	}
 	if r != "" {
 		m.mu.Lock()
 		c.adding = false
@@ -421,14 +430,24 @@ func (m *Manager) add(c *call, wanted []Medium) {
 		c.owner.SendEvent("support.addDeclined", map[string]any{"callId": c.id, "media": wanted, "reason": r})
 		return
 	}
-	m.o.Record(c.owner, "support.accept", "allowed", mediaText(granted))
+	m.o.Record(c.owner, action, "allowed", mediaText(granted))
 	m.mu.Lock()
 	c.coming = granted
+	if direct {
+		c.starts = Countdown
+	}
 	m.mu.Unlock()
 	if err := m.indicate(c.ctx, c, true); err != nil {
 		m.o.Log.Error("görüşme göstergesi güncellenemedi", "err", err)
 		c.end(endReason(ReasonIndicatorLost))
 		return
+	}
+	if direct {
+		m.notice(c, "adding")
+		if r := m.countdown(c); r != "" {
+			c.end(endReason(r)) // zaten bittiyse etkisiz
+			return
+		}
 	}
 	m.mu.Lock()
 	c.adding, c.coming = false, nil
@@ -458,24 +477,25 @@ func (m *Manager) indicate(ctx context.Context, c *call, on bool) error {
 	c.strip.Lock()
 	defer c.strip.Unlock()
 	m.mu.Lock()
-	media, ended, starts := union(c.media, c.coming), c.ended, c.starts
+	media, coming, ended, starts := union(c.media, c.coming), []Medium(nil), c.ended, c.starts
+	if starts > 0 && len(c.coming) > 0 { // henüz açılmayan, açık diye yazılmasın
+		media, coming = slices.Clone(c.media), c.coming
+	}
 	m.mu.Unlock()
 	if on && ended {
 		return nil // biten görüşmenin göstergesi yeniden açılmasın
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	_, err := c.h.Call(ctx, "support.indicator", map[string]any{"active": on, "name": c.owner.Name(), "media": media, "seconds": starts})
+	_, err := c.h.Call(ctx, "support.indicator", map[string]any{"active": on, "name": c.owner.Name(), "media": media, "coming": coming, "seconds": starts})
 	return err
 }
 
-func (m *Manager) notice(c *call, started bool) {
+// notice bildirimi gösterir; kind: starting, started, adding ya da ended.
+func (m *Manager) notice(c *call, kind string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	m.mu.Lock()
-	seconds := c.starts
-	m.mu.Unlock()
-	if _, err := c.h.Call(ctx, "support.notify", map[string]any{"name": c.owner.Name(), "started": started, "seconds": seconds}); err != nil {
+	if _, err := c.h.Call(ctx, "support.notify", map[string]any{"name": c.owner.Name(), "kind": kind}); err != nil {
 		m.o.Log.Warn("görüşme bildirimi gösterilemedi", "err", err)
 	}
 }
@@ -533,7 +553,7 @@ func (m *Manager) finish(c *call, reason string, shown bool) {
 			m.o.Log.Warn("görüşme göstergesi kapatılamadı", "err", err)
 		}
 		m.o.Watched(false)
-		m.notice(c, false)
+		m.notice(c, "ended")
 	}
 	result := "allowed"
 	switch reason {

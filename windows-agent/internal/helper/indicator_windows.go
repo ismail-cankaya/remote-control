@@ -150,7 +150,10 @@ type indicatorNote struct {
 	call      bool
 	callName  string
 	callMedia []string
-	callIn    int // ortamların açılmasına kalan saniye (ADR-0116)
+	// callIn ortamların açılmasına kalan saniyedir (ADR-0116). callComing doluysa görüşme sürüyor
+	// ve onlar ekleniyor.
+	callIn     int
+	callComing []string
 }
 
 func (n indicatorNote) active() bool { return n.screen || n.audio || n.call }
@@ -166,10 +169,13 @@ func (n indicatorNote) callText() string {
 	case mic:
 		first = lang.T("Mikrofon açık", "Microphone is on")
 	}
-	if n.callIn > 0 {
-		first = n.startText(mic, cam)
-	}
 	parts := []string{first}
+	switch {
+	case n.callIn > 0 && len(n.callComing) > 0:
+		parts = append(parts, n.addText())
+	case n.callIn > 0:
+		parts[0] = n.startText(mic, cam)
+	}
 	if n.screen {
 		p := n.screenVerb()
 		if n.screenViewer != "" && n.screenViewer != n.callName {
@@ -199,6 +205,23 @@ func (n indicatorNote) startText(mic, cam bool) string {
 		s += lang.T(", mikrofon açılacak", ", microphone will turn on")
 	}
 	return s
+}
+
+// addText süren görüşmeye birazdan eklenecek ortamdır.
+func (n indicatorNote) addText() string {
+	mic, cam := slices.Contains(n.callComing, "pcMic"), slices.Contains(n.callComing, "pcCam")
+	what := lang.T("karşının sesi gelecek", "the other side's sound will turn on")
+	switch {
+	case mic && cam:
+		what = lang.T("kamera ve mikrofon açılacak", "camera and microphone will turn on")
+	case cam:
+		what = lang.T("kamera açılacak", "camera will turn on")
+	case mic:
+		what = lang.T("mikrofon açılacak", "microphone will turn on")
+	case slices.Contains(n.callComing, "adminCam"):
+		what = lang.T("karşının görüntüsü gelecek", "the other side's video will turn on")
+	}
+	return fmt.Sprintf(lang.T("%d saniye sonra %s", "in %d seconds %s"), n.callIn, what)
 }
 
 func (n indicatorNote) screenVerb() string {

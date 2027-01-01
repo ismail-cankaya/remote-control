@@ -55,9 +55,8 @@ var remotePolicy = authz.Policy{}.
 		"fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete",
 		"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.cursor", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop",
 		"gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop",
-		"support.request", "support.answer", "support.close", "support.end",
-	).
-	Add(authz.Admin, "support.add")
+		"support.request", "support.add", "support.answer", "support.close", "support.end",
+	)
 
 // localPolicy, yerel yönetim kanalının listesidir. Paired: anahtar dosyasını okuyabilen uygulama.
 var localPolicy = authz.Policy{}.

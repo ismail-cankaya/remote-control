@@ -2792,6 +2792,14 @@ class RcLocalizationsEn extends RcLocalizations {
   }
 
   @override
+  String callAddingSoon(int n, String media) {
+    return 'Turning on in $n seconds: $media';
+  }
+
+  @override
+  String get auditCallAddDirect => 'Added to the call without asking';
+
+  @override
   String callAdding(String media) {
     return 'Waiting for acceptance on the computer: $media';
   }

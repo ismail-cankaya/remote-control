@@ -1020,6 +1020,8 @@
   "callOtherVideo": "{name}'s camera",
   "callVideoWaiting": "Waiting for video",
   "callDeclined": "Not accepted on the computer: {media}",
+  "callAddingSoon": "Turning on in {n} seconds: {media}",
+  "auditCallAddDirect": "Added to the call without asking",
   "callAdding": "Waiting for acceptance on the computer: {media}",
   "callOpenPanel": "Call options",
   "callHidePanel": "Hide call options",

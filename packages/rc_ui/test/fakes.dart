@@ -651,11 +651,14 @@ class FakeSupport implements SupportAdminApi, SupportPcApi {
     return 'g1';
   }
 
+  /// Verilirse ekleme sorulmadan, bu kadar saniye sonra yapılır.
+  int? addIn;
   @override
-  Future<void> add(String id, Set<SupportMedium> media) async {
+  Future<int?> add(String id, Set<SupportMedium> media) async {
     if (elevation?.active == false) throw adminRequired;
     if (error case final e?) throw e;
     calls.add('add ${media.map((m) => m.name).join(',')}');
+    return addIn;
   }
 
   @override

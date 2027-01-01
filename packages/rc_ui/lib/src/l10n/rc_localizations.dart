@@ -4955,6 +4955,18 @@ abstract class RcLocalizations {
   /// **'Bilgisayarda kabul edilmedi: {media}'**
   String callDeclined(String media);
 
+  /// Sorulmadan eklenen ortamlar
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} saniye sonra açılacak: {media}'**
+  String callAddingSoon(int n, String media);
+
+  /// Günlük
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşmeye sorulmadan eklendi'**
+  String get auditCallAddDirect;
+
   /// Görüşme sırasında ekleme (4.2)
   ///
   /// In tr, this message translates to:

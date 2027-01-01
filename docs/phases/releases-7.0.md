@@ -27,6 +27,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.8.0 | Ekranı yakınlaştırma | `feature/7.8.0-screen-zoom` | 156 | — | 👀 |
 | 7.8.1 | Gerçek fareyi takip | `feature/7.8.1-follow-pc-cursor` | 157 | [0115](../adr/0115-cursor-position.md) | 👀 |
 | 7.9.0 | Sormadan görüşme | `feature/7.9.0-call-without-prompt` | 158 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
+| 7.9.1 | Görüşmeye sormadan ekleme | `feature/7.9.1-add-media-without-prompt` | 159 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -280,5 +281,16 @@ Telefon da bilgisayar da güncellenmeli.
 - [x] **5.** Bilgisayarda **Bitir**'e basılınca o cihaz 30 saniye yeniden isteyemez
 - [x] **6.** Günlükte görüşmenin sorulmadan başladığı yazar
 - [ ] Gerçek cihazda: sormadan başlayan görüşme, geri sayımda **Bitir**, kilitli ekran
+
+Telefon da bilgisayar da güncellenmeli.
+
+## 7.9.1 — Görüşmeye sormadan ekleme
+
+- [x] **1.** Görüşme sırasında ses ve görüntü eklemek de aynı iki koşula bağlı: isteyenin Yönetici Modu ve bilgisayardaki **Sormadan görüşme** ayarı
+- [x] **2.** Eklenecek olan 5 saniye şeritte yazar, sonra açılır. **Bitir** bu sırada görüşmeyi bitirir
+- [x] **3.** Koşullar yoksa ekleme şifre istemeden gider ve bilgisayarda sorulur
+- [x] **4.** Günlükte sorulmadan eklendiği yazar
+- [x] **5.** Kullanım kılavuzunun görüşme bölümü yenilendi
+- [ ] Gerçek cihazda: süren görüşmeye sormadan kamera ekleme
 
 Telefon da bilgisayar da güncellenmeli.

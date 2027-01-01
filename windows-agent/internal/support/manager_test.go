@@ -63,6 +63,7 @@ type desk struct {
 	openErr      error
 	locked       bool
 	seconds      []int // göstergenin gösterdiği kalan süreler
+	coming       []string
 	onOpen       func(ticket string)
 	onKill       func()
 }
@@ -81,6 +82,7 @@ func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMes
 		Media   []string `json:"media"`
 		Ticket  string   `json:"ticket"`
 		Seconds int      `json:"seconds"`
+		Coming  []string `json:"coming"`
 	}
 	_ = json.Unmarshal(b, &p)
 	select {
@@ -124,6 +126,9 @@ func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMes
 		d.shown, d.media = p.Active, p.Media
 		if p.Active {
 			d.seconds = append(d.seconds, p.Seconds)
+			if p.Seconds == 5 {
+				d.coming = p.Coming
+			}
 		}
 		d.mu.Unlock()
 	case "support.open":
@@ -643,17 +648,17 @@ func TestAddMedium(t *testing.T) {
 	a.party.mu.Unlock()
 	video := with("sendonly") + videoLine("sendonly")
 
-	if err := m.Add(a, id, []Medium{PCCam}); !errors.Is(err, ErrNoCall) {
+	if err := m.Add(a, id, []Medium{PCCam}, false); !errors.Is(err, ErrNoCall) {
 		t.Fatalf("yalnız yönetici ister: %v", err)
 	}
-	if err := m.Add(phone, id, []Medium{PCMic, PCCam}); !errors.Is(err, ErrBadMedia) {
+	if err := m.Add(phone, id, []Medium{PCMic, PCCam}, false); !errors.Is(err, ErrBadMedia) {
 		t.Fatalf("açık ortam eklenemez: %v", err)
 	}
-	if err := m.Add(phone, id, []Medium{AdminMic, PCCam}); err != nil {
+	if err := m.Add(phone, id, []Medium{AdminMic, PCCam}, false); err != nil {
 		t.Fatal(err)
 	}
 	eventually(t, "soru", m.Prompting)
-	if err := m.Add(phone, id, []Medium{AdminCam}); !errors.Is(err, ErrBusy) {
+	if err := m.Add(phone, id, []Medium{AdminCam}, false); !errors.Is(err, ErrBusy) {
 		t.Fatalf("aynı anda tek soru: %v", err)
 	}
 	if err := m.Offer(a, id, video); !errors.Is(err, ErrMediaNotAllowed) {
@@ -681,7 +686,7 @@ func TestAddMedium(t *testing.T) {
 	if err := m.Offer(a, id, video); !errors.Is(err, ErrMediaNotAllowed) {
 		t.Fatal(err)
 	}
-	if err := m.Add(phone, id, []Medium{PCCam}); err != nil {
+	if err := m.Add(phone, id, []Medium{PCCam}, false); err != nil {
 		t.Fatal(err)
 	}
 	d.answer <- "yes"
@@ -696,7 +701,7 @@ func TestAddMedium(t *testing.T) {
 func TestAddDeclined(t *testing.T) {
 	m, d, phone, rec := setup(t, nil)
 	a, id := establish(t, m, d, phone, PCMic)
-	_ = m.Add(phone, id, []Medium{PCCam})
+	_ = m.Add(phone, id, []Medium{PCCam}, false)
 	d.answer <- "no"
 	eventually(t, "ret", func() bool { return phone.has("support.addDeclined:rejected") })
 	if !m.Active() || a.has("support.media:") || !rec.has("support.add denied rejected") {
@@ -706,7 +711,7 @@ func TestAddDeclined(t *testing.T) {
 		t.Fatal(err)
 	}
 	var wait *CooldownError
-	if err := m.Add(phone, id, []Medium{PCCam}); !errors.As(err, &wait) {
+	if err := m.Add(phone, id, []Medium{PCCam}, false); !errors.As(err, &wait) {
 		t.Fatalf("hemen yeniden sorulamaz: %v", err)
 	}
 }
@@ -715,7 +720,7 @@ func TestAddNeedsIndicator(t *testing.T) {
 	m, d, phone, _ := setup(t, nil)
 	a, id := establish(t, m, d, phone, PCMic)
 	d.indicatorErr = errors.New("açılamadı")
-	_ = m.Add(phone, id, []Medium{PCCam})
+	_ = m.Add(phone, id, []Medium{PCCam}, false)
 	d.answer <- "yes"
 	eventually(t, "bitti", func() bool { return phone.has("support.ended:indicator_lost") && !m.Active() })
 	if a.has("support.media:") {
@@ -727,7 +732,7 @@ func TestAddNeedsIndicator(t *testing.T) {
 func TestEndWhileAdding(t *testing.T) {
 	m, d, phone, _ := setup(t, nil)
 	_, id := establish(t, m, d, phone, PCMic)
-	_ = m.Add(phone, id, []Medium{PCCam})
+	_ = m.Add(phone, id, []Medium{PCCam}, false)
 	eventually(t, "soru", m.Prompting)
 	_ = m.End(phone, id, "")
 	eventually(t, "bitti", func() bool { return !m.Active() && !m.Prompting() })
@@ -799,5 +804,50 @@ func TestDirectCallStopsBeforeMedia(t *testing.T) {
 				t.Fatalf("%v %v", d.calls, phone.events)
 			}
 		})
+	}
+}
+
+// Sormadan ekleme: geri sayım bitene dek ortam ne teklif edilebilir ne de göstergede açık görünür.
+func TestAddDirect(t *testing.T) {
+	m, d, phone, rec := setup(t, func(o *Options) { o.Second = 30 * time.Millisecond })
+	a, id := establish(t, m, d, phone, PCMic)
+	video := with("sendonly") + videoLine("sendonly")
+	if err := m.Add(phone, id, []Medium{PCCam}, true); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "geri sayım", func() bool { d.mu.Lock(); defer d.mu.Unlock(); return slices.Equal(d.coming, []string{"pcCam"}) })
+	d.mu.Lock()
+	media := slices.Clone(d.media)
+	d.mu.Unlock()
+	if slices.Contains(media, "pcCam") || a.has("support.media:") {
+		t.Fatalf("kamera erken: %v", media)
+	}
+	if err := m.Offer(a, id, video); !errors.Is(err, ErrMediaNotAllowed) {
+		t.Fatalf("geri sayımda açılamaz: %v", err)
+	}
+	eventually(t, "eklendi", func() bool { return a.has("support.media:") })
+	d.mu.Lock()
+	media = slices.Clone(d.media)
+	d.mu.Unlock()
+	if !slices.Equal(media, []string{"pcMic", "pcCam"}) || !rec.has("support.addDirect allowed pcCam") {
+		t.Fatalf("%v %v", media, rec.all)
+	}
+	if err := m.Offer(a, id, video); err != nil {
+		t.Fatal(err)
+	}
+	if !m.Active() {
+		t.Fatal("görüşme sürmeli")
+	}
+}
+
+func TestEndWhileAddingDirect(t *testing.T) {
+	m, d, phone, _ := setup(t, func(o *Options) { o.Second = time.Hour })
+	a, id := establish(t, m, d, phone, PCMic)
+	_ = m.Add(phone, id, []Medium{PCCam}, true)
+	eventually(t, "geri sayım", func() bool { d.mu.Lock(); defer d.mu.Unlock(); return len(d.coming) > 0 })
+	d.lost <- ReasonUserEnded
+	eventually(t, "bitti", func() bool { return !m.Active() })
+	if a.has("support.media:") || !phone.has("support.ended:user_ended") {
+		t.Fatal("kamera açılmamalı")
 	}
 }

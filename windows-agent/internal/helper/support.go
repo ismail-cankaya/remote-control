@@ -23,14 +23,15 @@ type SupportOps interface {
 	// DismissCall açık soruyu "Hayır" ile kapatır.
 	DismissCall()
 	// CallIndicator göstergeyi ve Bitir düğmesini açar, günceller ya da kapatır. Pencereler
-	// ekranda değilse hata döner. seconds: ortamların açılmasına kalan süre (ADR-0116), 0: açık.
-	CallIndicator(active bool, name string, media []string, seconds int) error
+	// ekranda değilse hata döner. seconds: ortamların açılmasına kalan süre (ADR-0116), 0: açık;
+	// coming: süren görüşmeye o sürede eklenecekler.
+	CallIndicator(active bool, name string, media, coming []string, seconds int) error
 	// CallIndicatorShown göstergenin ve düğmenin ekranda ve yanıt verir olduğudur.
 	CallIndicatorShown() bool
 	// CallEndPressed son açılıştan beri Bitir'e basıldığıdır.
 	CallEndPressed() bool
-	// NotifyCall başlayan (seconds > 0: birazdan başlayacak) ya da biten görüşmeyi bildirir.
-	NotifyCall(name string, started bool, seconds int) error
+	// NotifyCall görüşmeyi bildirir; kind: starting, started, adding ya da ended.
+	NotifyCall(name, kind string) error
 	// OpenCall masaüstü uygulamasını görüşme biletiyle açar.
 	OpenCall(ticket string) error
 	// KillApp yanıt vermeyen masaüstü uygulamasını kapatır.
@@ -141,7 +142,8 @@ func WithSupport(ops SupportOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 			Media     []string `json:"media"`
 			TimeoutMs int64    `json:"timeoutMs"`
 			Active    bool     `json:"active"`
-			Started   bool     `json:"started"`
+			Kind      string   `json:"kind"`
+			Coming    []string `json:"coming"`
 			Ticket    string   `json:"ticket"`
 			Seconds   int      `json:"seconds"`
 		}
@@ -179,14 +181,14 @@ func WithSupport(ops SupportOps, log *slog.Logger, next ipc.Handler) ipc.Handler
 			if p.Active && ops.Locked() {
 				return nil, unavailable("Ekran kilitli")
 			}
-			if err := ops.CallIndicator(p.Active, p.Name, p.Media, p.Seconds); err != nil {
+			if err := ops.CallIndicator(p.Active, p.Name, p.Media, p.Coming, p.Seconds); err != nil {
 				return fail("Görüşme göstergesi açılamadı", err)
 			}
 			return struct{}{}, nil
 		case "support.watch":
 			return map[string]string{"reason": watchCall(ctx, ops)}, nil
 		case "support.notify":
-			if err := ops.NotifyCall(p.Name, p.Started, p.Seconds); err != nil {
+			if err := ops.NotifyCall(p.Name, p.Kind); err != nil {
 				return fail("Görüşme bildirimi gösterilemedi", err)
 			}
 			return struct{}{}, nil

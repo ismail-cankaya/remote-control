@@ -282,6 +282,37 @@ void main() {
       expect(find.text('Görüntü al'), findsOneWidget);
     });
 
+    testWidgets('sormadan ekleme: geri sayım yazar, kamera sonra açılır', (
+      t,
+    ) async {
+      await open(t);
+      await active(t);
+      session.support.addIn = 5;
+      await t.tap(find.text('Görüntü gönder'));
+      await settle(t);
+      expect(find.text('5 saniye sonra açılacak: Görüntü gönder'), findsOne);
+      expect(find.textContaining('kabul bekleniyor'), findsNothing);
+      expect(peer.open, {SupportMedium.adminMic});
+      await event(
+        t,
+        const SupportMediaChanged(
+          'g1',
+          {...both, SupportMedium.adminCam},
+          added: {SupportMedium.adminCam},
+        ),
+      );
+      expect(find.textContaining('saniye sonra açılacak'), findsNothing);
+
+      // Sonraki ekleme sorulursa eski geri sayım yazmaz.
+      session.support.addIn = null;
+      await t.tap(find.text('Görüntü al'));
+      await settle(t);
+      expect(
+        find.text('Bilgisayarda kabul bekleniyor: Görüntü al'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('ret görüşmeyi bitirmez, kamera açılmaz', (t) async {
       await open(t);
       await active(t);

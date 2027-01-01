@@ -301,10 +301,6 @@ func TestCallRequestInStrictMode(t *testing.T) {
 func TestAddWhileWatching(t *testing.T) {
 	ce := newCallEnv(t)
 	c := ce.pairedClient("telefon")
-	if got := reasonOf(t, c.call("support.add", map[string]any{"callId": "x", "media": []string{"pcCam"}})); got != "admin_required" {
-		t.Fatalf("yetkisiz: %q", got)
-	}
-	c.elevate()
 	id := ce.start(c)
 	resultOf(t, c.call("screen.start", map[string]any{}))
 	add := map[string]any{"callId": id, "media": []string{"pcCam"}}
@@ -323,5 +319,18 @@ func TestAddWhileWatching(t *testing.T) {
 	resultOf(t, c.call("screen.stop", map[string]any{}))
 	if !ce.m.Active() {
 		t.Fatal("yayın kapanınca görüşme bitmemeli")
+	}
+}
+
+func TestAddWithoutPrompt(t *testing.T) {
+	ce := newCallEnv(t)
+	c := ce.pairedClient("telefon").elevate()
+	id := ce.start(c)
+	_ = ce.set.SetAllowDirectCall(true)
+	if r := resultOf(t, c.call("support.add", map[string]any{"callId": id, "media": []string{"pcCam"}})); r["seconds"] != float64(5) {
+		t.Fatal(r)
+	}
+	if got := dataOf(t, c.waitEvent("support.media"))["added"]; len(got.([]any)) != 1 || len(ce.desk.asked) != 0 {
+		t.Fatal(got)
 	}
 }

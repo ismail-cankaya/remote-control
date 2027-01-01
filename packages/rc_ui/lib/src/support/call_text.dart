@@ -18,7 +18,11 @@ String mediaNames(RcLocalizations l10n, Iterable<SupportMedium> media) =>
 
 /// Kabulü beklenen, kabul edilmeyen ve açılamayan ortamlar; yoksa boş.
 List<String> callNotes(RcLocalizations l10n, SupportCall c) => [
-  if (c.adding.isNotEmpty) l10n.callAdding(mediaNames(l10n, c.adding)),
+  if (c.adding.isNotEmpty)
+    switch (c.addingIn) {
+      final n? => l10n.callAddingSoon(n, mediaNames(l10n, c.adding)),
+      null => l10n.callAdding(mediaNames(l10n, c.adding)),
+    },
   if (c.declined.isNotEmpty) l10n.callDeclined(mediaNames(l10n, c.declined)),
   if (c.failed.isNotEmpty) l10n.callFailed(mediaNames(l10n, c.failed)),
 ];

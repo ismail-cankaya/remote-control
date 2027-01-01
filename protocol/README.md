@@ -766,7 +766,7 @@ Sıkı modda Yönetici Modu kapalı kumandaya olay `{}` ile gider.
 | Metot (dış kanal) | `params` | `result` | Yetki |
 |---|---|---|---|
 | `support.request` | `{media}` | `{callId, timeoutSeconds}` — soru arka planda sorulur | eşleşmiş (7.9.0 öncesi Yönetici Modu) |
-| `support.add` | `{callId, media}` | `{timeoutSeconds}` — süren görüşmeye ortam ekler, bilgisayarda yeniden sorulur (4.2.0; `support.add` yeteneği) | Yönetici Modu |
+| `support.add` | `{callId, media}` | `{timeoutSeconds}` — süren görüşmeye ortam ekler, bilgisayarda yeniden sorulur (4.2.0; `support.add` yeteneği). Sorulmuyorsa `{seconds: 5}`: o kadar sonra açılır (7.9.1) | eşleşmiş (7.9.1 öncesi Yönetici Modu) |
 | `support.answer` | `{callId, sdp}` | `{}` | eşleşmiş |
 | `support.close` | `{callId, medium, failed?}` | `{}` — ortamı kapatır; sonuncusu görüşmeyi bitirir. `failed: true`: ortam açılamadı (4.1.0) | eşleşmiş |
 | `support.end` | `{callId}` | `{}` | eşleşmiş |
@@ -793,7 +793,7 @@ Görüşmeyi yalnız isteyen bağlantı yönetir; başkasına `no_call` döner. 
 
 - Kabul edilen ortamlar istenenden az olabilir; `asking`'den sonraki `support.state` olayının `media`'sı geçerlidir (4.1.0).
 - **Sıra:** `request` → kabul sorusu → gösterge → bilet → `join` → `offer` → `answer` → `connected`.
-- **Sormadan başlama (7.9.0, [ADR-0116](../docs/adr/0116-call-without-prompt.md)):** istek geldiğinde kumandanın Yönetici Modu ve `allowDirectCall` açıksa soru yoktur. Sıra: `request` → gösterge → 5 saniye → bilet. Bu sürede `support.state` `opening` durumuyla ve `seconds: 5` ile gelir. Bilgisayarda bitirilen görüşmeden sonra da `cooldown` uygulanır.
+- **Sormadan başlama (7.9.0, [ADR-0116](../docs/adr/0116-call-without-prompt.md)):** istek geldiğinde kumandanın Yönetici Modu ve `allowDirectCall` açıksa soru yoktur. Sıra: `request` → gösterge → 5 saniye → bilet. Bu sürede `support.state` `opening` durumuyla ve `seconds: 5` ile gelir. Bilgisayarda bitirilen görüşmeden sonra da `cooldown` uygulanır. Ekleme de aynı koşullarla sorulmaz (7.9.1); geri sayım bitince `support.media` gelir.
 - **Ekleme (4.2.0):** yalnız `active` durumunda, aynı anda tek istek (`busy`); açık ortam istenirse `invalid_params`. Kabul ve göstergeden sonra `support.media` gelir, bilgisayar aynı bağlantı için yeni `offer` gönderir. Kapatılan ortam da ancak böyle açılır.
 - **Ekran yayınıyla birlikte (4.2.0):** ikisi bağımsızdır, biri biterken öteki sürer. Görüşme boyunca `hideIndicator` yayının göstergesini gizlemez. 4.2 öncesi ajan yayında `support.request`'i `screen_active`, görüşmede `screen.start`'ı `call_active` ile reddeder.
 - Kabul sorusu açıkken `input.*` ve ekran yayınının girişi iletilmez, oyun kolu boşta görünür.
@@ -943,9 +943,9 @@ rcontrol://pair?v=1&host=<ipv4>&port=<port>&id=<deviceId>&fp=<hex64>&s=<qrSecret
 | `support.confirm` | `{name, media, timeoutMs}` | `{approved, media?, reason?: "rejected"\|"timeout"\|"locked"}` (4.0.0) — `media`: kabul edilenler; ses ve görüntü ayrı sorulur (4.1.0) |
 | `support.dismiss` | `{}` | `{}` — açık soruyu kapatır |
 | `support.ready` | `{}` | `{locked: bool}` — sormadan başlamadan önce bakılır (7.9.0) |
-| `support.indicator` | `{active, name, media, seconds}` | `{}` — gösterge görünür olunca döner. `seconds`: geri sayımda kalan süre (7.9.0) |
+| `support.indicator` | `{active, name, media, seconds, coming?}` | `{}` — gösterge görünür olunca döner. `seconds`: geri sayımda kalan süre (7.9.0), `coming`: o sürede eklenecekler (7.9.1) |
 | `support.watch` | `{}` | `{reason}` — `""`: gösterge duruyor; dolu ise görüşme biter: `user_ended`, `locked`, `indicator_lost` |
-| `support.notify` | `{name, started}` | `{}` — başlama ve bitme bildirimi |
+| `support.notify` | `{name, kind: "starting"\|"started"\|"adding"\|"ended"}` | `{}` — görüşme bildirimi (7.9.1 öncesi `started: bool`) |
 | `support.open` | `{ticket}` | `{}` — masaüstü uygulamasını `--call=<bilet>` ile açar ya da çalışana iletir |
 | `support.kill` | `{}` | `{}` — mikrofonu bırakmayan masaüstü uygulamasını kapatır |
 | `app.*` / `window.*` / `clipboard.*` | §5.11–5.13 | §5.11–5.13 (pano iznini servis denetler) |

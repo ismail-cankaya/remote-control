@@ -25,6 +25,7 @@ class SupportCall {
     this.declined = const {},
     this.failed = const {},
     this.adding = const {},
+    this.addingIn,
     this.peer,
   });
 
@@ -56,6 +57,9 @@ class SupportCall {
   /// Bilgisayarda kabulü beklenen yeni ortamlar.
   final Set<SupportMedium> adding;
 
+  /// Yeni ortamlar sorulmadan, bu kadar saniye sonra açılacak.
+  final int? addingIn;
+
   /// Görüntülerin kaynağı; bağlantı kurulurken doludur, görüşme bitince null.
   final SupportPeer? peer;
 
@@ -70,6 +74,7 @@ class SupportCall {
     Set<SupportMedium>? declined,
     Set<SupportMedium>? failed,
     Set<SupportMedium>? adding,
+    int? addingIn,
     SupportPeer? peer,
   }) => SupportCall(
     deviceId: deviceId,
@@ -82,6 +87,7 @@ class SupportCall {
     declined: declined ?? this.declined,
     failed: failed ?? this.failed,
     adding: adding ?? this.adding,
+    addingIn: adding == null ? addingIn ?? this.addingIn : null,
     peer: (ended ?? this.ended) == null ? peer ?? this.peer : null,
   );
 }
@@ -300,7 +306,7 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     } catch (_) {}
   }
 
-  /// Süren görüşmeye ortam eklemek ister; bilgisayarda yeniden sorulur. Yönetici Modu yoksa ya da
+  /// Süren görüşmeye ortam eklemek ister; bilgisayarda yeniden sorulur ya da geri sayımdan sonra eklenir. Telefonda
   /// izin verilmediyse hata verir. Ret [SupportCall.declined] ile bildirilir, görüşme sürer.
   Future<void> add(Set<SupportMedium> media) async {
     final api = _api, id = _id, run = _run;
@@ -331,7 +337,10 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
         await _notice(host, now.name, {...now.media, ...media});
       }
       if (run != _run) return;
-      await api.add(id, media);
+      final soon = await api.add(id, media);
+      if (soon != null && run == _run && state!.adding.isNotEmpty) {
+        state = state!.copyWith(addingIn: soon);
+      }
     } catch (_) {
       if (run == _run) {
         state = state?.copyWith(adding: const {});

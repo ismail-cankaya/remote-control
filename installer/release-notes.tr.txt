@@ -1,3 +1,4 @@
+Görüşme sırasında ses ve görüntü eklemek de aynı ayarla sorulmadan yapılır.
 Bilgisayarda izin verirseniz Yönetici Modu açıkken görüşme sorulmadan başlar. Görüşme uyarısı hep görünür.
 Yakınlaştırdığınız görüntü bilgisayarın kendi faresini de takip eder. Fare başka ekrana geçerse söylenir.
 Telefonda bilgisayarın ekranını iki parmakla ya da düğmelerle yakınlaştırabilirsiniz. Görüntü fareyi takip edebilir ya da seçtiğiniz alanda kalır.

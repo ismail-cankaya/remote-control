@@ -78,21 +78,23 @@ func (s *WindowsSupport) DismissCall() {
 	}
 }
 
-func (s *WindowsSupport) CallIndicator(active bool, name string, media []string, seconds int) error {
+func (s *WindowsSupport) CallIndicator(active bool, name string, media, coming []string, seconds int) error {
 	return updateIndicator(func(n *indicatorNote) {
-		n.call, n.callName, n.callMedia, n.callIn = active, name, media, seconds
+		n.call, n.callName, n.callMedia, n.callComing, n.callIn = active, name, media, coming, seconds
 	})
 }
 
 func (s *WindowsSupport) CallIndicatorShown() bool { return callShown() }
 func (s *WindowsSupport) CallEndPressed() bool     { return ind.endPressed.Load() }
 
-func (s *WindowsSupport) NotifyCall(name string, started bool, seconds int) error {
+func (s *WindowsSupport) NotifyCall(name, kind string) error {
 	text := lang.T("Görüşme bitti", "Call ended")
-	switch {
-	case started && seconds > 0:
+	switch kind {
+	case "starting":
 		text = lang.T("Görüşme birazdan başlıyor. Durdurmak için ekranın üstündeki Bitir düğmesine basın.", "A call is about to start. To stop it, press the End button at the top of the screen.")
-	case started:
+	case "adding":
+		text = lang.T("Görüşmeye ses ya da görüntü ekleniyor. Görüşmeyi bitirmek için ekranın üstündeki Bitir düğmesine basın.", "Sound or video is being added to the call. To end the call, press the End button at the top of the screen.")
+	case "started":
 		text = lang.T("Görüşme başladı. Bitirmek için ekranın üstündeki Bitir düğmesine basın.", "Call started. To end it, press the End button at the top of the screen.")
 	}
 	s.mu.Lock()
@@ -102,7 +104,7 @@ func (s *WindowsSupport) NotifyCall(name string, started bool, seconds int) erro
 	if err := s.Notifier.notify("", name, name+lang.T(": görüşme", ": call"), text); err != nil {
 		return err
 	}
-	if !started {
+	if kind == "ended" {
 		time.AfterFunc(callNoticeFor, func() {
 			s.mu.Lock()
 			last := s.notes == n

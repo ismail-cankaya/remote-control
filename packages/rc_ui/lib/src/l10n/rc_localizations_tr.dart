@@ -2766,6 +2766,14 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String callAddingSoon(int n, String media) {
+    return '$n saniye sonra açılacak: $media';
+  }
+
+  @override
+  String get auditCallAddDirect => 'Görüşmeye sorulmadan eklendi';
+
+  @override
   String callAdding(String media) {
     return 'Bilgisayarda kabul bekleniyor: $media';
   }

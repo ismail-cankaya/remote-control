@@ -151,8 +151,9 @@ abstract interface class SupportApi {
 abstract interface class SupportAdminApi implements SupportApi {
   Future<String> request(Set<SupportMedium> media);
 
-  /// Süren görüşmeye ortam ekler; bilgisayarda yeniden sorulur. Sonucu olayla gelir.
-  Future<void> add(String callId, Set<SupportMedium> media);
+  /// Süren görüşmeye ortam ekler; sonucu olayla gelir. Bilgisayarda sorulur ve null döner ya da
+  /// sorulmadan, dönen saniye kadar sonra açılır (ADR-0116).
+  Future<int?> add(String callId, Set<SupportMedium> media);
   Future<void> answer(String callId, String sdp);
   Future<void> end(String callId);
 }
@@ -233,11 +234,14 @@ class SupportClient implements SupportAdminApi, SupportPcApi {
       };
 
   @override
-  Future<void> add(String callId, Set<SupportMedium> media) =>
-      _call('support.add', {
+  Future<int?> add(String callId, Set<SupportMedium> media) async =>
+      switch ((await _call('support.add', {
         'callId': callId,
         'media': [for (final m in media) m.name],
-      });
+      }))['seconds']) {
+        final int n when n > 0 => n,
+        _ => null,
+      };
 
   @override
   Future<SupportJoined> join(String ticket) async =>

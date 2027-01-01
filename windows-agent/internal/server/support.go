@@ -15,7 +15,7 @@ type SupportService interface {
 	Active() bool
 	Prompting() bool
 	Request(owner support.Party, client string, media []support.Medium, direct bool) (id string, err error)
-	Add(p support.Party, id string, media []support.Medium) error
+	Add(p support.Party, id string, media []support.Medium, direct bool) error
 	Join(p support.Party, ticket string) (support.Joined, error)
 	Offer(p support.Party, id, sdp string) error
 	Answer(p support.Party, id, sdp string) error
@@ -75,6 +75,13 @@ func (s *ControlServer) directCall(p support.Party) bool {
 	return ok && s.d.AllowDirectCall != nil && s.d.AllowDirectCall() && s.d.Authz != nil && s.d.Authz.Active(c.subject().ID)
 }
 
+// noteCall kumandanın isteğini günlüğe yazar; sıkı modda yetki kapısı yazmıştır.
+func (s *ControlServer) noteCall(p support.Party, method string) {
+	if c, ok := p.(*conn); ok && s.d.Authz != nil && !s.strict() {
+		s.d.Authz.Note(c.subject(), method)
+	}
+}
+
 // support, `support.*` isteklerini iki kanal için işler; hangi ucun neyi yapabildiğini
 // görüşme yöneticisi denetler.
 func (s *ControlServer) support(p support.Party, client string, msg protocol.Message) (any, *rpcError) {
@@ -105,16 +112,19 @@ func (s *ControlServer) support(p support.Party, client string, msg protocol.Mes
 		if rerr != nil {
 			return nil, s.supportErr(rerr)
 		}
-		if c, ok := p.(*conn); ok && s.d.Authz != nil && !s.strict() { // sıkı modda yetki kapısı yazdı
-			s.d.Authz.Note(c.subject(), msg.Method)
-		}
+		s.noteCall(p, msg.Method)
 		return map[string]any{"callId": id, "timeoutSeconds": 60}, nil
 	case "support.add":
 		media, perr := support.ParseMedia(q.Media)
 		if perr != nil {
 			return nil, s.supportErr(perr)
 		}
-		if err = sup.Add(p, q.CallID, media); err == nil {
+		direct := s.directCall(p)
+		if err = sup.Add(p, q.CallID, media, direct); err == nil {
+			s.noteCall(p, msg.Method)
+			if direct {
+				return map[string]any{"seconds": support.Countdown}, nil
+			}
 			return map[string]any{"timeoutSeconds": 60}, nil
 		}
 	case "support.join":

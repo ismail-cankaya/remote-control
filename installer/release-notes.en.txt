@@ -1,3 +1,4 @@
+With the same setting, sound and video can be added during a call without asking.
 If you allow it on the computer, calls start without asking while Admin Mode is on. The call notice is always shown.
 The zoomed picture also follows the computer's own mouse and tells you when it moves to another screen.
 Zoom into the computer's screen on your phone with two fingers or the buttons. The picture can follow the mouse or stay on the area you choose.

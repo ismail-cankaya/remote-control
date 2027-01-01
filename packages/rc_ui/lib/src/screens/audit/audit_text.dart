@@ -48,6 +48,7 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'support.request' => l10n.auditCallRequest,
   'support.accept' => l10n.auditCallAccept,
   'support.direct' => l10n.auditCallDirect,
+  'support.addDirect' => l10n.auditCallAddDirect,
   'support.add' => l10n.auditCallAdd,
   'support.close' => l10n.auditCallClose,
   'support.end' => l10n.auditCallEnd,
@@ -122,6 +123,7 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       final d
           when e.action == 'support.accept' ||
               e.action == 'support.direct' ||
+              e.action == 'support.addDirect' ||
               e.action == 'support.close' =>
         d.split(',').map((s) => mediumName(l10n, s)).join(', '),
       final d when e.action == 'admin.settings.set' =>

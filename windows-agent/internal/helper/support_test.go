@@ -42,16 +42,16 @@ func (f *fakeSupport) AskCall(body string, _ time.Duration) (bool, bool, error) 
 	return f.yes, f.timedOut, f.err
 }
 func (f *fakeSupport) DismissCall() {}
-func (f *fakeSupport) CallIndicator(active bool, _ string, _ []string, _ int) error {
+func (f *fakeSupport) CallIndicator(active bool, _ string, _, _ []string, _ int) error {
 	f.indicated++
 	f.shown.Store(active && f.err == nil)
 	return f.err
 }
-func (f *fakeSupport) CallIndicatorShown() bool           { return f.shown.Load() }
-func (f *fakeSupport) CallEndPressed() bool               { return f.ended.Load() }
-func (f *fakeSupport) NotifyCall(string, bool, int) error { return f.err }
-func (f *fakeSupport) OpenCall(t string) error            { f.ticket = t; return f.err }
-func (f *fakeSupport) KillApp() error                     { return f.err }
+func (f *fakeSupport) CallIndicatorShown() bool        { return f.shown.Load() }
+func (f *fakeSupport) CallEndPressed() bool            { return f.ended.Load() }
+func (f *fakeSupport) NotifyCall(string, string) error { return f.err }
+func (f *fakeSupport) OpenCall(t string) error         { f.ticket = t; return f.err }
+func (f *fakeSupport) KillApp() error                  { return f.err }
 
 func callSupport(t *testing.T, f *fakeSupport, method, params string) (string, *protocol.Error) {
 	t.Helper()
