@@ -462,7 +462,7 @@ List<HelpTopic> guardTopics(HelpText t) {
           ),
         ),
       ],
-      related: ['guard-manager'],
+      related: ['guard-manager', 'lost-phone'],
       go: go,
     ),
     HelpTopic(

@@ -9,6 +9,7 @@
 | 8.1.1 | Yardım: Ekran, Fare, klavye ve oyun kolu, Dosyalar | `feature/8.1.1-help-screen-and-files` | 165 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.2 | Yardım: Uygulamalar, Ses ve güç, Telefon, Mesaj ve görüşme | `feature/8.1.2-help-apps-and-calls` | 166 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.3 | Yardım: Dijital denge, Güvenlik ağı | `feature/8.1.3-help-balance-and-guard` | 167 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
+| 8.1.4 | Yardım: Güvenlik ve ayarlar | `feature/8.1.4-help-security-and-settings` | 168 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 
 ## 8.0.0 — İlk açılış rehberi
 
@@ -50,3 +51,8 @@
 - [x] **1.** Dijital denge (22): plandaki 21 konu ve **Kapatmadan önce şifre sordurmak** (7.10.0, 7.10.1)
 - [x] **2.** Güvenlik ağı (11)
 - [x] **3.** Anlatımda geçen düğme adları iki paketin kendi metinleriyle test edilir
+
+## 8.1.4 — Yardım: Güvenlik ve ayarlar
+
+- [x] **1.** Güvenlik ve ayarlar (12)
+- [x] **2.** Yardımın 13 başlığı tamamlandı

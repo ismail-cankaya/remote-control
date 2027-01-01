@@ -621,7 +621,7 @@ List<HelpTopic> balanceTopics(HelpText t) {
         'Bilgisayarda saatin yanındaki simgenin menüsünden de verebilirsiniz.',
         'On the computer you can also use the menu of the icon next to the clock.',
       ),
-      related: ['share-account', 'parent-password'],
+      related: ['share-account', 'parent-password', 'settings-lock'],
       go: go,
     ),
     HelpTopic(
@@ -1085,7 +1085,7 @@ List<HelpTopic> balanceTopics(HelpText t) {
         'Mesajlar, yazılanlar ve girilen sayfalar kaydedilmez.',
         'Messages, typing and visited pages aren’t recorded.',
       ),
-      related: ['daily-time'],
+      related: ['daily-time', 'audit-log'],
       go: go,
     ),
     HelpTopic(

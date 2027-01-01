@@ -11,6 +11,7 @@ import 'topics/guard.dart';
 import 'topics/input.dart';
 import 'topics/phone.dart';
 import 'topics/screen.dart';
+import 'topics/security.dart';
 import 'topics/setup.dart';
 import 'topics/sound.dart';
 import 'topics/trouble.dart';
@@ -31,6 +32,7 @@ class HelpLibrary {
         HelpCategory.chat: chatTopics(t),
         HelpCategory.balance: balanceTopics(t),
         HelpCategory.guard: guardTopics(t),
+        HelpCategory.security: securityTopics(t),
         HelpCategory.trouble: troubleTopics(t),
       };
 
