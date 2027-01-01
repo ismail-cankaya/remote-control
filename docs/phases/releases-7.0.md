@@ -30,6 +30,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.9.1 | Görüşmeye sormadan ekleme | `feature/7.9.1-add-media-without-prompt` | 159 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
 | 7.10.0 | Kapatmadan önce şifre | `feature/7.10.0-password-for-shutdown` | 160 | [0117](../adr/0117-password-for-shutdown.md) | 👀 |
 | 7.10.1 | Öteki kapatma yolları | `feature/7.10.1-block-other-shutdown-paths` | 161 | [0117](../adr/0117-password-for-shutdown.md) | 👀 |
+| 7.10.2 | Dijital denge 1.9.0 kurulumu | `feature/7.10.2-balance-engine-1.9.0` | 162 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -308,7 +309,7 @@ Telefon da bilgisayar da güncellenmeli.
 - [x] **7.** Günlükte ayarın değişmesi ve şifreyle kapatma yazar
 - [ ] Gerçek cihazda: karartılmış ekrandan şifreyle kapatma ve hesap değiştirme
 
-Dijital denge 1.9.0 gerekir. O yayımlanıp kurulana dek ayar görünmez.
+Dijital denge 1.9.0 gerekir. O kurulana dek ayar görünmez. Uygulamadaki **Güncelle** onu 7.10.2'den sonra indirir.
 
 ## 7.10.1 — Öteki kapatma yolları
 
@@ -324,8 +325,10 @@ Kapatma şifresi açıkken ve bütün ekran kararmışken:
 
 Güç düğmesine basılı tutmak ve fişi çekmek engellenemez. Bunları yapan motordur, kararı digital-balance ADR-0016'da. Dijital denge 1.9.0 gerekir.
 
-## 7.10.2 — Dijital denge 1.9.0
+## 7.10.2 — Dijital denge 1.9.0 kurulumu
 
-- [x] **1.** digital-balance 1.9.0 derlendi, yayına hazır (`6a1348e`, SHA-256 `215fa86d4961824dcaf6453a973222b5a07482310ab0c8cc63906429daf42ad3`)
-- [ ] **2.** Yayımlama, onay bekliyor
-- [ ] **3.** **Kur** ve **Güncelle** 1.9.0'ı indirir (`driversetup/balance.go`). Yayından önce değişmez, yoksa indirilecek dosya bulunamaz
+- [x] **1.** Dijital denge 1.9.0 GitHub'da yayımlandı (2027-01-01), indirilen dosyanın özeti derlemeyle aynı
+- [x] **2.** **Kur** ve **Güncelle** artık 1.8.0 yerine 1.9.0'ı indirir
+- [ ] Gerçek bilgisayarda: **Güncelle**'ye bas, sınırlar ve kişiler kalsın, **Ebeveyn parolası** sayfasında **Kapatmadan önce şifre sor** görünsün
+
+Yalnız bilgisayarın güncellenmesi yeter. 7.10.0 ve 7.10.1'in beklediği motor budur.

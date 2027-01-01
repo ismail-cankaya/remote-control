@@ -1,3 +1,4 @@
+Digital balance now installs version 1.9.0. Update Digital balance on the computer to ask for a password before shutdown.
 On the black screen, Start, Ctrl+Alt+Del and the power button don't shut down either.
 Shutting down from the black screen can ask for a password. Needs Digital balance 1.9.0.
 With the same setting, sound and video can be added during a call without asking.
