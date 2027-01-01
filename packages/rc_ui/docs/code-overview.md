@@ -347,3 +347,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2027-01-01 | 7.10.1 | `digital_balance_ui` 1.9.0: **Koruma** sayfasında kapatma bölümü |
 | 2027-01-01 | 8.0.0 | `lib/src/guide/`: ilk açılış rehberi (`FirstOpen`, `GuidePage`, `guideRequestProvider`) ve boş Cihazlar kartı. `lib/src/help/scene.dart`: çizilmiş adım resimleri (ADR-0118) |
 | 2027-01-01 | 8.1.0 | Yardım (`lib/src/help/`): `HelpPage` (arama, başlıklar, anlatım), `topic.dart` (konu modeli), `library.dart` (liste ve arama), `topics/` (başlık başına bir dosya: Kurulum, Cihazlar ve bağlantı, Sorun çözme). `openHelp(topic:)` bir anlatımı doğrudan açar. |
+| 2027-01-01 | 8.1.1 | Yardım konuları: `topics/screen.dart` (yakınlaştırma dahil), `topics/input.dart`, `topics/files.dart`. Ortak adımlar ve resimler `topics/common.dart`'ta. |

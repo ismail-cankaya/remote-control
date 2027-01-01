@@ -6,6 +6,7 @@
 |---|---|---|---|---|---|
 | 8.0.0 | İlk açılış rehberi | `feature/8.0.0-first-open-guide` | 163 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.0 | Yardım: sayfa, Kurulum, Cihazlar ve bağlantı, Sorun çözme | `feature/8.1.0-help-center` | 164 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
+| 8.1.1 | Yardım: Ekran, Fare, klavye ve oyun kolu, Dosyalar | `feature/8.1.1-help-screen-and-files` | 165 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 
 ## 8.0.0 — İlk açılış rehberi
 
@@ -27,3 +28,9 @@
 - [x] **6.** Cihazlar sayfasındaki **Nasıl eklerim?** eşleştirme anlatımını açar. Hakkında'daki eski beş konu kalktı
 - [x] **7.** Testler her resmi iki dilde taşma, kesilme ve bölünen sözcük için denetler. Anlatımdaki düğme adlarının uygulamada var olduğu da denetlenir
 - [ ] Gerçek cihazda: anlatımları izleyerek bir cihaz eklemek
+
+## 8.1.1 — Yardım: Ekran, Fare, klavye ve oyun kolu, Dosyalar
+
+- [x] **1.** Ekran (10): plandaki dokuz konu ve **Ekranı yakınlaştırmak** (7.8.0, 7.8.1)
+- [x] **2.** Fare, klavye ve oyun kolu (7)
+- [x] **3.** Dosyalar (10)

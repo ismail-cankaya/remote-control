@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import 'topic.dart';
 import 'topics/devices.dart';
+import 'topics/files.dart';
+import 'topics/input.dart';
+import 'topics/screen.dart';
 import 'topics/setup.dart';
 import 'topics/trouble.dart';
 
@@ -13,6 +16,9 @@ class HelpLibrary {
     : topics = {
         HelpCategory.setup: setupTopics(t),
         HelpCategory.devices: devicesTopics(t),
+        HelpCategory.screen: screenTopics(t),
+        HelpCategory.input: inputTopics(t),
+        HelpCategory.files: filesTopics(t),
         HelpCategory.trouble: troubleTopics(t),
       };
 

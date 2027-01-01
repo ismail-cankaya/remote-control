@@ -8,8 +8,6 @@ import 'common.dart';
 
 List<HelpTopic> troubleTopics(HelpText t) {
   final l = t.l;
-  final controlling = t('Yöneten cihazda', 'On the controlling device');
-  final controlled = t('Yönetilen cihazda', 'On the controlled device');
   final removeScreen = HelpScreen([
     HRow(l.addressesTitle),
     HButton(l.removeDevice, soft: true, hit: true),
@@ -111,7 +109,7 @@ List<HelpTopic> troubleTopics(HelpText t) {
               HRow(l.discoveryTitle, on: true, hit: true),
             ], title: l.settingsConnection),
           ),
-          tag: controlling,
+          tag: t.controlling,
         ),
         HelpStep.both(
           t(
@@ -127,7 +125,7 @@ List<HelpTopic> troubleTopics(HelpText t) {
               HRow(l.addressTitle, end: '192.168.1.20', selected: true),
             ], title: l.settingsConnection),
           ),
-          tag: controlling,
+          tag: t.controlling,
         ),
       ],
       related: ['add-by-address', 'unreachable'],
@@ -151,7 +149,7 @@ List<HelpTopic> troubleTopics(HelpText t) {
             'In Settings open **${l.devicesTitle}**, choose the device and press **${l.removeDevice}**.',
           ),
           t.onPhone(removeScreen),
-          tag: controlling,
+          tag: t.controlling,
         ),
         HelpStep.both(
           t(
@@ -159,7 +157,7 @@ List<HelpTopic> troubleTopics(HelpText t) {
             'Press **${l.pairNewDevice}** on the other device and add it again.',
           ),
           t.onPc(pairHere),
-          tag: controlled,
+          tag: t.controlled,
         ),
       ],
       related: ['add-pc', 'not-recognized'],
@@ -285,7 +283,7 @@ List<HelpTopic> troubleTopics(HelpText t) {
               HButton(l.screenStart),
             ], title: l.panelScreenTab),
           ),
-          tag: controlling,
+          tag: t.controlling,
         ),
         HelpStep.both(
           t(
@@ -300,7 +298,7 @@ List<HelpTopic> troubleTopics(HelpText t) {
             ], title: l.elevationTitle),
             leftOn: false,
           ),
-          tag: controlling,
+          tag: t.controlling,
         ),
       ],
       related: ['cad-fails', 'unreachable'],
