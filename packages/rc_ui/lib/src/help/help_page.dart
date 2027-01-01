@@ -51,6 +51,10 @@ class _HelpPageState extends ConsumerState<HelpPage> {
   HelpLibrary? _library;
   String? _language;
 
+  /// Geniş düzende listede seçili konu ve en son kaydırılan konu.
+  final _selected = GlobalKey();
+  HelpTopic? _shown;
+
   @override
   void dispose() {
     _search.dispose();
@@ -58,6 +62,26 @@ class _HelpPageState extends ConsumerState<HelpPage> {
   }
 
   void _open(_Place p) => setState(() => _trail.add(p));
+
+  /// Seçili konuyu listede görünür kılar; yeni açılan başlık konularıyla birlikte üste gelir.
+  void _reveal(HelpTopic topic, bool sameCategory) {
+    if (identical(topic, _shown)) return;
+    _shown = topic;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = _selected.currentContext;
+      if (at == null || !at.mounted) return;
+      if (!sameCategory) {
+        unawaited(Scrollable.ensureVisible(at, alignment: .12));
+        return;
+      }
+      for (final edge in const [
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ]) {
+        unawaited(Scrollable.ensureVisible(at, alignmentPolicy: edge));
+      }
+    });
+  }
 
   void _back() {
     if (_trail.length > 1) {
@@ -147,6 +171,9 @@ class _HelpPageState extends ConsumerState<HelpPage> {
         .firstWhere((e) => e.value.contains(topic))
         .key;
     final searching = _search.text.trim().isNotEmpty;
+    if (!searching) {
+      _reveal(topic, lib.topics[open]!.contains(_shown));
+    }
     return PageFrame(
       title: l.aboutHelp,
       leading: back,
@@ -154,33 +181,50 @@ class _HelpPageState extends ConsumerState<HelpPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 340,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(28, 4, 12, 24),
+            // Büyük yazıda satırlardaki düğmeler de sığsın.
+            width: MediaQuery.textScalerOf(context).scale(340).clamp(340, 460),
+            // Tembel liste değil: başka sayfadan gelinen konuya da kaydırılabilmeli.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _field(l),
-                const SizedBox(height: 12),
-                if (searching)
-                  ..._results(l, lib)!
-                else ...[
-                  for (final MapEntry(:key, :value) in lib.topics.entries) ...[
-                    SideItem(
-                      icon: helpCategoryIcon(key),
-                      label: helpCategoryLabel(l, key),
-                      selected: false,
-                      onTap: () => _open((category: key, topic: null)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 4, 12, 12),
+                  child: _field(l),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(28, 0, 12, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (searching)
+                          ..._results(l, lib)!
+                        else ...[
+                          for (final MapEntry(:key, :value)
+                              in lib.topics.entries) ...[
+                            SideItem(
+                              icon: helpCategoryIcon(key),
+                              label: helpCategoryLabel(l, key),
+                              selected: false,
+                              onTap: () => _open((category: key, topic: null)),
+                            ),
+                            if (key == open)
+                              for (final t in value)
+                                _TopicItem(
+                                  key: t == topic ? _selected : null,
+                                  title: t.title,
+                                  selected: t == topic,
+                                  onTap: () =>
+                                      _open((category: null, topic: t.id)),
+                                ),
+                          ],
+                          const SizedBox(height: 16),
+                          const HelpFooter(),
+                        ],
+                      ],
                     ),
-                    if (key == open)
-                      for (final t in value)
-                        _TopicItem(
-                          title: t.title,
-                          selected: t == topic,
-                          onTap: () => _open((category: null, topic: t.id)),
-                        ),
-                  ],
-                  const SizedBox(height: 16),
-                  const HelpFooter(),
-                ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -363,6 +407,7 @@ class HelpFooter extends ConsumerWidget {
 /// Geniş yerleşimde başlığın altındaki konu adı.
 class _TopicItem extends StatelessWidget {
   const _TopicItem({
+    super.key,
     required this.title,
     required this.selected,
     required this.onTap,

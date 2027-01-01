@@ -2,11 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/rc_localizations.dart';
 import 'topic.dart';
+import 'topics/apps.dart';
+import 'topics/chat.dart';
 import 'topics/devices.dart';
 import 'topics/files.dart';
 import 'topics/input.dart';
+import 'topics/phone.dart';
 import 'topics/screen.dart';
 import 'topics/setup.dart';
+import 'topics/sound.dart';
 import 'topics/trouble.dart';
 
 /// Yardımın bütün konuları, seçili dilde. İnternet gerektirmez.
@@ -19,6 +23,10 @@ class HelpLibrary {
         HelpCategory.screen: screenTopics(t),
         HelpCategory.input: inputTopics(t),
         HelpCategory.files: filesTopics(t),
+        HelpCategory.apps: appsTopics(t),
+        HelpCategory.sound: soundTopics(t),
+        HelpCategory.phone: phoneTopics(t),
+        HelpCategory.chat: chatTopics(t),
         HelpCategory.trouble: troubleTopics(t),
       };
 

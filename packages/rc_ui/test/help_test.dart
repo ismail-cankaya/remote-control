@@ -236,7 +236,14 @@ void main() {
     await t.tap(find.text('Ctrl+Alt+Del çalışmıyor'));
     await settle(t);
     expect(find.textContaining('önünüzdeki bilgisayarda'), findsOneWidget);
-    expect(find.byKey(const Key('helpSearch')), findsOneWidget);
+    expect(find.byKey(const Key('helpSearch')).hitTestable(), findsOneWidget);
+    // En alttaki başlığın konuları da ekrana gelir.
+    await t.tap(find.text('Sorun kaydını dosyaya almak'));
+    await settle(t);
+    expect(
+      find.text('Sorun kaydını dosyaya almak').hitTestable(),
+      findsWidgets,
+    );
   });
 
   testWidgets('düğme ilgili sayfaya götürür, öbür cihazınkinde yoktur', (

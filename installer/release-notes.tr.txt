@@ -1,3 +1,4 @@
+Yardım'a uygulama, ses ve güç, bildirim, kamera, mesaj ve görüşme anlatımları eklendi.
 Yardım'a ekran, yakınlaştırma, fare ve klavye, oyun kolu ve dosya anlatımları eklendi.
 Ayarlar'da resimli Yardım: arama, kurulum, bağlantı ve sorun çözme anlatımları.
 Uygulama ilk açılışta dört sayfalık bir rehber gösterir. İlk cihazınızı eklemenize yardım eder.

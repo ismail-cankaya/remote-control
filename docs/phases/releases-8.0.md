@@ -7,6 +7,7 @@
 | 8.0.0 | İlk açılış rehberi | `feature/8.0.0-first-open-guide` | 163 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.0 | Yardım: sayfa, Kurulum, Cihazlar ve bağlantı, Sorun çözme | `feature/8.1.0-help-center` | 164 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.1 | Yardım: Ekran, Fare, klavye ve oyun kolu, Dosyalar | `feature/8.1.1-help-screen-and-files` | 165 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
+| 8.1.2 | Yardım: Uygulamalar, Ses ve güç, Telefon, Mesaj ve görüşme | `feature/8.1.2-help-apps-and-calls` | 166 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 
 ## 8.0.0 — İlk açılış rehberi
 
@@ -34,3 +35,11 @@
 - [x] **1.** Ekran (10): plandaki dokuz konu ve **Ekranı yakınlaştırmak** (7.8.0, 7.8.1)
 - [x] **2.** Fare, klavye ve oyun kolu (7)
 - [x] **3.** Dosyalar (10)
+
+## 8.1.2 — Yardım: Uygulamalar, Ses ve güç, Telefon, Mesaj ve görüşme
+
+- [x] **1.** Uygulamalar ve kısayollar (13)
+- [x] **2.** Ses ve güç (6)
+- [x] **3.** Telefonu bilgisayardan yönetme (9)
+- [x] **4.** Mesaj ve görüşme (4): plandaki üç konu ve **Sormadan görüşme başlatmak** (7.9.0)
+- [x] **5.** Geniş ekranda arama kutusu hep üstte durur, açılan başlık görünür yere kayar
