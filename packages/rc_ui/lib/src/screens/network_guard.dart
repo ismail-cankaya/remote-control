@@ -6,6 +6,7 @@ import 'package:netguard_ui/netguard_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../help/help_here.dart';
 import '../nav/device_sections.dart';
 import '../state/agent_session.dart';
 import '../state/app_prefs.dart';
@@ -520,7 +521,10 @@ Future<void> openLocalNetworkGuard(BuildContext context) =>
       MaterialPageRoute<void>(
         builder: (context) => Scaffold(
           appBar: AppBar(
-            title: Text(RcLocalizations.of(context).sectionNetworkGuard),
+            title: HelpTitle(
+              RcLocalizations.of(context).sectionNetworkGuard,
+              topic: 'guard-block',
+            ),
           ),
           body: const NetworkGuardSection(deviceId: null),
         ),

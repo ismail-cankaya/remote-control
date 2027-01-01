@@ -1898,6 +1898,8 @@
   "helpPlay": "Play",
   "helpPause": "Pause",
   "helpStep": "Step {n} of {total}",
+  "helpHere": "Help for this page",
+  "helpWhatToDo": "What can I do?",
   "helpReport": "Report a problem",
   "helpCatSetup": "Setup",
   "helpCatDevices": "Devices and connection",

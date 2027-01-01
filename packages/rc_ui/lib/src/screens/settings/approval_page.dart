@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../screen/elevation_dialog.dart';
 import '../../state/app_prefs.dart';
 import '../../state/elevation.dart';
@@ -124,7 +125,7 @@ class _ApprovalPageState extends ConsumerState<ApprovalPage> {
               false,
         );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.fingerTitle)),
+      appBar: AppBar(title: HelpTitle(l10n.fingerTitle, topic: 'fingerprint')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [

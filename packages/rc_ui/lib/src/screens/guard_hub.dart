@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../help/help_here.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../state/guard_installer.dart';
@@ -76,7 +77,9 @@ class GuardHubPage extends ConsumerWidget {
     final setup = ref.watch(guardSetupProvider).value;
     final local = ref.watch(localGuardProvider).value ?? false;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.sectionNetworkGuard)),
+      appBar: AppBar(
+        title: HelpTitle(l10n.sectionNetworkGuard, topic: 'guard-block'),
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [

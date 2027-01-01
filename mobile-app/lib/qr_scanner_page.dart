@@ -43,7 +43,7 @@ class _QrScannerPageState extends State<QrScannerPage> {
   Widget build(BuildContext context) {
     final l10n = RcLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.scanQr)),
+      appBar: AppBar(title: HelpTitle(l10n.scanQr, topic: 'add-pc')),
       body: MobileScanner(controller: _controller, onDetect: _onDetect),
     );
   }

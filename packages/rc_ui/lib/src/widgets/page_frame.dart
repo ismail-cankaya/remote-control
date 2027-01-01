@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../help/help_here.dart';
 import '../theme.dart';
 import '../theme/rc_colors.dart';
 
@@ -27,6 +28,7 @@ class PageFrame extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.help,
     this.actions = const [],
     required this.child,
   });
@@ -35,6 +37,9 @@ class PageFrame extends StatelessWidget {
 
   /// Sayfanın kendi düğmesi (geri); kabuğunkinden sonra gelir.
   final Widget? leading;
+
+  /// Verilirse başlığın yanında soru işareti durur ve bu anlatımı açar.
+  final String? help;
   final List<Widget> actions;
   final Widget child;
 
@@ -47,6 +52,7 @@ class PageFrame extends StatelessWidget {
         leading == null &&
         (shell == null || MediaQuery.sizeOf(context).width >= 600);
     final text = Theme.of(context).textTheme;
+    final style = big ? text.headlineMedium : text.titleLarge;
     return SafeArea(
       bottom: false,
       child: Column(
@@ -70,14 +76,23 @@ class PageFrame extends StatelessWidget {
                       children: [
                         Semantics(
                           header: true,
-                          child: Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: big ? text.headlineMedium : text.titleLarge,
-                          ),
+                          child: switch (help) {
+                            final h? => HelpTitle(
+                              title,
+                              topic: h,
+                              maxLines: 2,
+                              style: style,
+                              subtitle: subtitle,
+                            ),
+                            null => Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: style,
+                            ),
+                          },
                         ),
-                        ?subtitle,
+                        if (help == null) ?subtitle,
                       ],
                     ),
                   ),

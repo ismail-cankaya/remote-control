@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../help/help_here.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../state/balance.dart';
@@ -31,7 +32,12 @@ class LocalBalancePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(RcLocalizations.of(context).sectionBalance)),
+    appBar: AppBar(
+      title: HelpTitle(
+        RcLocalizations.of(context).sectionBalance,
+        topic: 'add-person',
+      ),
+    ),
     body: const AdminModeActivity(
       deviceId: null,
       child: BalanceView(deviceId: null),

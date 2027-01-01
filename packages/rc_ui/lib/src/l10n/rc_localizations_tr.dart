@@ -5783,6 +5783,12 @@ class RcLocalizationsTr extends RcLocalizations {
   }
 
   @override
+  String get helpHere => 'Bu sayfanın yardımı';
+
+  @override
+  String get helpWhatToDo => 'Ne yapabilirim?';
+
+  @override
   String get helpReport => 'Sorun bildir';
 
   @override

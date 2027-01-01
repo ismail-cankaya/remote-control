@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../help/help_here.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../theme/rc_colors.dart';
 import '../../widgets/rc_box.dart';
@@ -24,6 +25,7 @@ class ServiceError extends ConsumerWidget {
             onPressed: () => ref.invalidate(adminGatewayProvider),
             child: Text(l10n.serviceRetry),
           ),
+          const HelpLinkButton('service-down'),
         ],
       ),
     );

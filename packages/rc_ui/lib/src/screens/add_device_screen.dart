@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../bluetooth_input/bt_device.dart';
+import '../help/help_here.dart';
 import '../l10n/rc_localizations.dart';
 import '../state/agent_gateway.dart';
 import '../state/bluetooth_link.dart';
@@ -69,6 +70,7 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
   QrScanner? get _scanner => widget.qrScanner ?? ref.read(qrScannerProvider);
   var _busy = false;
   String? _error;
+  String? _errorHelp;
 
   @override
   void dispose() {
@@ -87,11 +89,12 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
       await action();
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _error = e is RcUnreachableException && widget.bluetooth != null
-              ? RcLocalizations.of(context).btTunnelFailed
-              : describePairingError(RcLocalizations.of(context), e),
-        );
+        final l10n = RcLocalizations.of(context);
+        final tunnel = e is RcUnreachableException && widget.bluetooth != null;
+        setState(() {
+          _error = tunnel ? l10n.btTunnelFailed : describePairingError(l10n, e);
+          _errorHelp = tunnel ? 'bluetooth' : helpForError(e, pairing: true);
+        });
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -155,6 +158,11 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
     return Scaffold(
       body: PageFrame(
         title: l10n.addDevice,
+        help: widget.bluetooth != null
+            ? 'bluetooth'
+            : ref.watch(clientDescriptionProvider).platform == 'android'
+            ? 'add-pc'
+            : 'add-phone',
         leading: SquareButton(
           icon: Icons.arrow_back,
           tooltip: l10n.goBack,
@@ -251,9 +259,15 @@ class _AddDeviceScreenState extends ConsumerState<AddDeviceScreen> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+                HelpLinkButton(_errorHelp),
+              ],
             ),
           ),
         FilledButton(

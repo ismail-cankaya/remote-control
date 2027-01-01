@@ -100,6 +100,7 @@ class _BluetoothInputPageState extends ConsumerState<BluetoothInputPage> {
     return Scaffold(
       body: PageFrame(
         title: widget.title ?? widget.computer ?? l10n.btTitle,
+        help: 'bluetooth-keyboard',
         subtitle: connected
             ? Semantics(
                 liveRegion: true,

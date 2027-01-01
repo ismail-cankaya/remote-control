@@ -1,6 +1,6 @@
 # 8.x sürümleri
 
-İlk açılış rehberi ve Yardım. Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayımlanmadı.
+İlk açılış rehberi ve Yardım. Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayımlanmadı. 8.0.0 – 8.1.4 `release/8` dalında toplandı, sonrakiler onun üstünde sürer.
 
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
@@ -10,6 +10,7 @@
 | 8.1.2 | Yardım: Uygulamalar, Ses ve güç, Telefon, Mesaj ve görüşme | `feature/8.1.2-help-apps-and-calls` | 166 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.3 | Yardım: Dijital denge, Güvenlik ağı | `feature/8.1.3-help-balance-and-guard` | 167 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.4 | Yardım: Güvenlik ve ayarlar | `feature/8.1.4-help-security-and-settings` | 168 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
+| 8.2.0 | Takıldığınız yerde yardım | `feature/8.2.0-help-where-you-are` | 169 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 
 ## 8.0.0 — İlk açılış rehberi
 
@@ -56,3 +57,14 @@
 
 - [x] **1.** Güvenlik ve ayarlar (12)
 - [x] **2.** Yardımın 13 başlığı tamamlandı
+
+## 8.2.0 — Takıldığınız yerde yardım
+
+- [x] **1.** Sayfa başlığının yanında küçük bir soru işareti durur. Başlığa dokununca o sayfanın anlatımı açılır, geri tuşu sayfaya döner
+- [x] **2.** Ulaşılamayan, kimliği değişen, sizi tanımayan ya da kilitli cihazın hatasında **Ne yapabilirim?** düğmesi çözümün anlatımını açar. Ekran açılmadığında ve arka plan servisi durduğunda da vardır
+- [x] **3.** Cihaz eklerken çıkan hatalarda ve alttaki kısa hata yazılarında da aynı düğme durur. Çözümü Yardım'da olmayan hatada çıkmaz
+- [x] **4.** Yardımın altında tek satır **Sorun bildir**: adresi gösterir, dokununca kopyalar. Adres `packages/rc_ui/lib/src/help/report.dart` içindeki `kReportAddress`'tir. Boşken satır görünmez
+- [ ] Sorun bildirme adresi seçilecek
+- [ ] Gerçek cihazda: birkaç sayfada soru işareti, bilgisayar kapalıyken **Ne yapabilirim?**
+
+8.1.0'da bilgisayardaki **Sorun bildir** satırı kaydı dosyaya alıyordu. O iş **Ayarlar → Hakkında** bölümünde durur, Yardım'daki satır adres seçilince geri gelir. Canlı ekranın tam ekran görünümünde soru işareti yoktur, anlatımı **Ekran** bölümünün başlığındadır.

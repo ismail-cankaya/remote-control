@@ -277,7 +277,9 @@ class _PhoneCameraScreenState extends ConsumerState<PhoneCameraScreen> {
       _ => s.on ? null : cameraEndText(l10n, s.ended),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.cameraPhoneTitle)),
+      appBar: AppBar(
+        title: HelpTitle(l10n.cameraPhoneTitle, topic: 'phone-camera'),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

@@ -351,3 +351,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2027-01-01 | 8.1.2 | Yardım konuları: `topics/apps.dart`, `sound.dart`, `phone.dart`, `chat.dart` (sormadan görüşme dahil). Geniş düzende arama kutusu sabit durur, açılan başlık listede görünür yere kayar. |
 | 2027-01-01 | 8.1.3 | Yardım konuları: `topics/balance.dart` (kapatmadan önce şifre dahil), `guard.dart`. Kalın adlar testte iki paketin metinleriyle de karşılaştırılır. |
 | 2027-01-01 | 8.1.4 | Yardım konuları: `topics/security.dart`. Planlanan bütün başlıklar tamam. |
+| 2027-01-02 | 8.2.0 | `lib/src/help/help_here.dart`: sayfa ve hata → anlatım eşlemesi (`helpForSection`, `helpForSettings`, `helpForError`), `HelpTitle`, `HelpLinkButton`, `helpSnackBar`. `PageFrame.help` başlığa soru işareti koyar. `report.dart`: sorun bildirme adresi (`kReportAddress`, boş) ve satırı. |

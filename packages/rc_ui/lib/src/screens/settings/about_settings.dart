@@ -75,10 +75,9 @@ class _ServiceRow extends ConsumerWidget {
   }
 }
 
-/// Sorun kaydını dosyaya alan satır: Hakkında'da ve Yardım'ın altında.
+/// Sorun kaydını dosyaya alan satır.
 class LogExportRow extends ConsumerStatefulWidget {
-  const LogExportRow({super.key, this.title});
-  final String? title;
+  const LogExportRow({super.key});
 
   @override
   ConsumerState<LogExportRow> createState() => _LogExportRowState();
@@ -146,7 +145,7 @@ class _LogExportRowState extends ConsumerState<LogExportRow> {
     final l10n = RcLocalizations.of(context);
     final can = ref.watch(_canExportProvider).value;
     return ActionRow(
-      title: widget.title ?? l10n.logExport,
+      title: l10n.logExport,
       subtitle: l10n.logExportHint,
       label: l10n.logExportAction,
       disabledReason: can == false || _unavailable

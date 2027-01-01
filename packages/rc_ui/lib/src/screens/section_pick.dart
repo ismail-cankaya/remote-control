@@ -84,6 +84,7 @@ class SectionPickPage extends ConsumerWidget {
     );
     return PageFrame(
       title: files ? l10n.panelFilesTab : l10n.sectionBalance,
+      help: files ? 'browse-files' : 'add-person',
       child: files ? FilesSwitch(transfers: false, child: list) : list,
     );
   }

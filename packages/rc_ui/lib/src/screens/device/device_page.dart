@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../bluetooth_input/bt_device.dart';
+import '../../help/help_here.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../nav/device_sections.dart';
 import '../../nav/nav_state.dart';
@@ -136,6 +137,13 @@ class _DevicePageState extends ConsumerState<DevicePage> {
 
     return PageFrame(
       title: overview ? agent.displayName : def.label(l10n),
+      help: helpForSection(
+        section,
+        android: platform == 'android',
+        processes: ref.watch(
+          navProvider.select((n) => n.appsView == AppsView.processes),
+        ),
+      ),
       subtitle: managed
           ? null
           : StatusDot(
@@ -224,6 +232,7 @@ class _DevicePageState extends ConsumerState<DevicePage> {
                     error.reason == 'revoked'
                 ? l10n.guestEnded
                 : describeError(l10n, error),
+            help: agent.guest ? null : helpForError(error),
             // Kimlik değiştiyse veya eşleştirme iptal edildiyse yeniden bağlanmak çözmez.
             canRetry:
                 error is! RcPinMismatchException &&
@@ -508,6 +517,7 @@ class _ErrorView extends StatelessWidget {
     required this.canRetry,
     required this.onRetry,
     required this.onRemove,
+    this.help,
     this.bluetooth,
     this.pending,
   });
@@ -518,6 +528,9 @@ class _ErrorView extends StatelessWidget {
   /// Ağ olmadan çalışanlar.
   final Widget? bluetooth;
   final String message;
+
+  /// Hatayı çözen anlatım.
+  final String? help;
   final bool canRetry;
   final VoidCallback onRetry;
   final VoidCallback onRemove;
@@ -546,6 +559,7 @@ class _ErrorView extends StatelessWidget {
                 onPressed: onRemove,
                 child: Text(l10n.removeDevice),
               ),
+            HelpLinkButton(help),
             if (pending case final p?) ...[
               const SizedBox(height: 32),
               ConstrainedBox(

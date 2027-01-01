@@ -1,3 +1,4 @@
+Sayfa başlığındaki soru işareti o sayfanın anlatımını açıyor. Hatalarda "Ne yapabilirim?" düğmesi çözümü gösteriyor.
 Yardım'a güvenlik ve ayar anlatımları eklendi.
 Yardım'a Dijital denge ve Güvenlik ağı anlatımları eklendi.
 Yardım'a uygulama, ses ve güç, bildirim, kamera, mesaj ve görüşme anlatımları eklendi.

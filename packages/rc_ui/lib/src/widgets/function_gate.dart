@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../help/help_here.dart';
 import '../screens/this_device/admin_gateway.dart';
 import '../state/device_lock.dart';
 import 'admin_mode.dart';
@@ -29,7 +30,7 @@ class FunctionGate extends ConsumerWidget {
     return switch (title) {
       null => const LockedNotice(),
       final t => Scaffold(
-        appBar: AppBar(title: Text(t)),
+        appBar: AppBar(title: HelpTitle(t, topic: 'ask-permission')),
         body: const LockedNotice(),
       ),
     };
@@ -60,6 +61,7 @@ class LockedNotice extends ConsumerWidget {
               onPressed: () => unawaited(openLocalLock(context, manager)),
               child: Text(l10n.lockOpen),
             ),
+            const HelpLinkButton('ask-permission'),
           ],
         ),
       ),

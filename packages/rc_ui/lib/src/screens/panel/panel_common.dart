@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../help/help_here.dart';
 import '../../l10n/rc_localizations.dart';
 import '../../widgets/motion.dart';
 import '../error_text.dart';
@@ -39,6 +40,7 @@ Future<bool> runAction(
 }) async {
   final l10n = RcLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
+  final nav = Navigator.maybeOf(context, rootNavigator: true);
   try {
     await action();
     if (success != null) {
@@ -47,7 +49,7 @@ Future<bool> runAction(
     return true;
   } catch (e) {
     messenger.showSnackBar(
-      SnackBar(content: Text(describeActionError(l10n, e))),
+      helpSnackBar(l10n, nav, describeActionError(l10n, e), helpForError(e)),
     );
     return false;
   }

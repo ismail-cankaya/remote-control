@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../help/help_here.dart';
 import '../state/app_prefs.dart';
 import '../state/desktop_tray.dart';
 import '../widgets/page_frame.dart';
@@ -60,7 +61,9 @@ class PcCallPage extends ConsumerWidget {
     final cam = call.media.contains(SupportMedium.pcCam);
     final mic = call.media.contains(SupportMedium.pcMic);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.callPcTitle(call.name))),
+      appBar: AppBar(
+        title: HelpTitle(l10n.callPcTitle(call.name), topic: 'voice-call'),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(p, 8, p, 24),

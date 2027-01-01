@@ -52,6 +52,9 @@ class DevicesScreen extends ConsumerWidget {
 
     return PageFrame(
       title: l10n.devicesTitle,
+      help: ref.watch(clientDescriptionProvider).platform == 'android'
+          ? 'add-pc'
+          : 'add-phone',
       actions: [
         const VoiceButton(),
         SquareButton(

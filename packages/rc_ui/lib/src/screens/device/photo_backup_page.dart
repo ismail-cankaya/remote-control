@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../state/app_prefs.dart';
 import '../../state/photo_backup.dart';
 import '../../state/providers.dart';
@@ -546,7 +547,9 @@ class BackupHistoryPage extends ConsumerWidget {
     final day = DateFormat('dd.MM.yyyy');
     final time = DateFormat('HH:mm');
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.backupHistory)),
+      appBar: AppBar(
+        title: HelpTitle(l10n.backupHistory, topic: 'photo-backup'),
+      ),
       body: switch (ref.watch(backupHistoryProvider(deviceId))) {
         AsyncValue(value: []) => Center(child: Text(l10n.backupHistoryEmpty)),
         AsyncValue(:final value?) => ListView.builder(

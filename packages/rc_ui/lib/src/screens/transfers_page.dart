@@ -23,6 +23,7 @@ class TransfersPage extends ConsumerWidget {
     final p = pagePadding(context);
     return PageFrame(
       title: l10n.panelFilesTab,
+      help: 'watch-transfers',
       actions: [
         if (items.any((t) => t.status == TransferStatus.done))
           TextButton(

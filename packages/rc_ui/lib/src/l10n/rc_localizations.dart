@@ -10175,6 +10175,18 @@ abstract class RcLocalizations {
   /// **'Adım {n}/{total}'**
   String helpStep(int n, int total);
 
+  /// Başlığın yanındaki soru işareti
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu sayfanın yardımı'**
+  String get helpHere;
+
+  /// Hatanın altındaki, çözümünü açan düğme
+  ///
+  /// In tr, this message translates to:
+  /// **'Ne yapabilirim?'**
+  String get helpWhatToDo;
+
   /// Yardım
   ///
   /// In tr, this message translates to:

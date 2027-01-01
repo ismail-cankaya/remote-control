@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../nav/device_sections.dart';
 import '../../state/app_prefs.dart';
 import '../../state/quick_keys.dart';
@@ -111,7 +112,7 @@ class QuickKeysPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.quickKeys),
+        title: HelpTitle(l10n.quickKeys, topic: 'quick-keys'),
         actions: [
           TextButton(
             onPressed: keys.isDefault ? null : () => save(const QuickKeys()),

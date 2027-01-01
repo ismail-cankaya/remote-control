@@ -8,8 +8,6 @@ import '../guide/first_open.dart';
 import '../guide/guide_page.dart';
 import '../l10n/rc_localizations.dart';
 import '../nav/nav_state.dart';
-import '../screen/desktop_shell.dart';
-import '../screens/settings/about_settings.dart';
 import '../state/app_prefs.dart';
 import '../state/providers.dart';
 import '../theme/rc_colors.dart';
@@ -18,6 +16,7 @@ import '../widgets/page_frame.dart';
 import '../widgets/settings_group.dart';
 import '../widgets/side_item.dart';
 import 'library.dart';
+import 'report.dart';
 import 'scene.dart';
 import 'topic.dart';
 
@@ -390,7 +389,7 @@ class _HelpPageState extends ConsumerState<HelpPage> {
   }
 }
 
-/// Yardımın altındaki satırlar: rehber ve sorun kaydı.
+/// Yardımın altındaki satırlar: rehber ve sorun bildirme.
 class HelpFooter extends ConsumerWidget {
   const HelpFooter({super.key});
 
@@ -398,8 +397,7 @@ class HelpFooter extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SettingsGroup(
     children: [
       const GuideAgainRow(),
-      if (ref.watch(desktopShellProvider) != null)
-        LogExportRow(title: RcLocalizations.of(context).helpReport),
+      if (ref.watch(reportAddressProvider).isNotEmpty) const ReportRow(),
     ],
   );
 }

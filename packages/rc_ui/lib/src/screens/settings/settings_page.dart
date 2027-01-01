@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../help/help_page.dart';
 import '../../nav/nav_state.dart';
 import '../../state/app_prefs.dart';
@@ -143,11 +144,16 @@ class SettingsPage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            _label(l10n, now, phone),
-                            style: Theme.of(context).textTheme.titleLarge,
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: HelpTitle(
+                              _label(l10n, now, phone),
+                              topic: helpForSettings(now, phone: phone),
+                              maxLines: 2,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 8),
                           Builder(builder: content[now]!),
                         ],
                       ),
@@ -173,6 +179,9 @@ class SettingsPage extends ConsumerWidget {
         title: device != null && nav.settingsAddresses
             ? l10n.addressesTitle
             : device?.displayName ?? _label(l10n, open, phone),
+        help: device != null && nav.settingsAddresses
+            ? 'second-address'
+            : helpForSettings(open, phone: phone),
         leading: SquareButton(
           icon: Icons.arrow_back,
           tooltip: l10n.goBack,

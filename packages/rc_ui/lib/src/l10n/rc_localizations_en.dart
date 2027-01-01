@@ -5851,6 +5851,12 @@ class RcLocalizationsEn extends RcLocalizations {
   }
 
   @override
+  String get helpHere => 'Help for this page';
+
+  @override
+  String get helpWhatToDo => 'What can I do?';
+
+  @override
   String get helpReport => 'Report a problem';
 
   @override

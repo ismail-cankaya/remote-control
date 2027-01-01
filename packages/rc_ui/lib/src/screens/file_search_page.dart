@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../l10n/rc_localizations.dart';
+import '../help/help_page.dart';
 import '../state/panel_providers.dart';
 import 'error_text.dart';
 import 'panel/files_tab.dart' show pathCrumbs;
@@ -101,6 +102,11 @@ class _FileSearchPageState extends ConsumerState<FileSearchPage> {
             tooltip: l10n.filesSearch,
             icon: const Icon(Icons.search),
             onPressed: _search,
+          ),
+          IconButton(
+            tooltip: l10n.helpHere,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => openHelp(context, topic: 'search-files'),
           ),
         ],
       ),

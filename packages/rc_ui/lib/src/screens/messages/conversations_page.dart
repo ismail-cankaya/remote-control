@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../state/chat.dart';
 import '../../state/desktop_tray.dart';
 import '../../widgets/function_gate.dart';
@@ -31,7 +32,7 @@ Future<void> _push(NavigatorState nav, String clientId, String name) =>
           LockFunction.messages,
           title: name,
           child: Scaffold(
-            appBar: AppBar(title: Text(name)),
+            appBar: AppBar(title: HelpTitle(name, topic: 'chat')),
             body: SafeArea(
               child: ChatView(chat: (device: null, client: clientId)),
             ),
@@ -104,7 +105,7 @@ class ConversationsPage extends ConsumerWidget {
     final rows = [...?list.value]
       ..sort((a, b) => (b.last?.id ?? 0).compareTo(a.last?.id ?? 0));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.sectionMessages)),
+      appBar: AppBar(title: HelpTitle(l10n.sectionMessages, topic: 'chat')),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.fromLTRB(p, 8, p, 24),

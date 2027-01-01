@@ -10,6 +10,7 @@ import 'package:video_player/video_player.dart';
 
 import '../gamepad/landscape_scope.dart';
 import '../l10n/rc_localizations.dart';
+import '../help/help_here.dart';
 import '../screen/desktop_shell.dart';
 import '../state/open_kind.dart';
 import '../state/transfers.dart';
@@ -303,7 +304,7 @@ class _FileViewerState extends ConsumerState<FileViewer> {
         appBar: _full
             ? null
             : AppBar(
-                title: Text(widget.entry.name, overflow: TextOverflow.ellipsis),
+                title: HelpTitle(widget.entry.name, topic: 'open-media'),
                 actions: [
                   IconButton(
                     tooltip: l10n.filesDownload,

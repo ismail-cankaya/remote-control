@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../state/device_lock.dart';
 import '../../state/pc_alerts.dart';
 import '../../theme/rc_colors.dart';
@@ -224,9 +225,17 @@ class _LockPageState extends ConsumerState<LockPage> {
     });
     final l = ref.watch(_lock).value;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.lockTitle)),
+      appBar: AppBar(title: HelpTitle(l10n.lockTitle, topic: 'settings-lock')),
       body: l == null
-          ? Center(child: Text(l10n.lockUnavailable))
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.lockUnavailable),
+                  const HelpLinkButton('unreachable'),
+                ],
+              ),
+            )
           : ListView(
               padding: EdgeInsets.fromLTRB(
                 p,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
 import '../../l10n/rc_localizations.dart';
+import '../../help/help_here.dart';
 import '../../state/app_prefs.dart';
 import '../../state/panel_providers.dart';
 import '../../theme/rc_colors.dart';
@@ -161,7 +162,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
     final muted = TextStyle(color: RcColors.of(context).muted);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.auditTitle),
+        title: HelpTitle(l10n.auditTitle, topic: 'audit-log'),
         actions: [
           IconButton(
             tooltip: l10n.auditRefresh,

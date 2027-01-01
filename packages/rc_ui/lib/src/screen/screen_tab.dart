@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../help/help_here.dart';
 import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
@@ -190,6 +191,7 @@ class _ScreenTabState extends ConsumerState<ScreenTab> {
             key: const Key('screenStopReason'),
             textAlign: TextAlign.center,
           ),
+          HelpLinkButton(helpForStop(_lastStop, android: android)),
         ],
       ],
     );

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rc_core/rc_core.dart';
 
+import '../help/help_here.dart';
 import '../l10n/rc_localizations.dart';
 import '../screens/device/apps_page.dart';
 import '../screens/error_text.dart';
@@ -1176,6 +1177,9 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
   ) {
     final white = Theme.of(context).textTheme.bodyLarge
         ?.copyWith(color: Colors.white);
+    final android =
+        ref.read(agentSessionProvider(widget.deviceId)).value?.info.platform ==
+        'android';
     if (st.phase == ScreenPhase.error && st.resumed) {
       // Kopmadan sonra yeniden başlatma tutmadı (ADR-0034 §4).
       return Center(
@@ -1195,6 +1199,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
               FilledButton(
                 onPressed: () => unawaited(_n.restart()),
                 child: Text(l10n.screenRestart),
+              ),
+              HelpLinkButton(
+                helpForScreenError(st.error, android: android),
+                color: Colors.white,
               ),
             ],
           ),
@@ -1227,6 +1235,10 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
                   child: Text(l10n.screenStartWithIndicator),
                 ),
               ],
+              HelpLinkButton(
+                helpForScreenError(st.error, android: android),
+                color: Colors.white,
+              ),
             ],
           ),
         ),
@@ -1288,10 +1300,16 @@ class _ScreenViewScreenState extends ConsumerState<ScreenViewScreen>
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            l10n.screenNoVideo,
-            style: white,
-            textAlign: TextAlign.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.screenNoVideo,
+                style: white,
+                textAlign: TextAlign.center,
+              ),
+              HelpLinkButton(helpForNoPicture(android), color: Colors.white),
+            ],
           ),
         ),
       );
