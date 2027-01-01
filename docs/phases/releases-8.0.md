@@ -8,6 +8,7 @@
 | 8.1.0 | Yardım: sayfa, Kurulum, Cihazlar ve bağlantı, Sorun çözme | `feature/8.1.0-help-center` | 164 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.1 | Yardım: Ekran, Fare, klavye ve oyun kolu, Dosyalar | `feature/8.1.1-help-screen-and-files` | 165 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 | 8.1.2 | Yardım: Uygulamalar, Ses ve güç, Telefon, Mesaj ve görüşme | `feature/8.1.2-help-apps-and-calls` | 166 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
+| 8.1.3 | Yardım: Dijital denge, Güvenlik ağı | `feature/8.1.3-help-balance-and-guard` | 167 | [0118](../adr/0118-drawn-help-pictures.md) | 👀 |
 
 ## 8.0.0 — İlk açılış rehberi
 
@@ -43,3 +44,9 @@
 - [x] **3.** Telefonu bilgisayardan yönetme (9)
 - [x] **4.** Mesaj ve görüşme (4): plandaki üç konu ve **Sormadan görüşme başlatmak** (7.9.0)
 - [x] **5.** Geniş ekranda arama kutusu hep üstte durur, açılan başlık görünür yere kayar
+
+## 8.1.3 — Yardım: Dijital denge, Güvenlik ağı
+
+- [x] **1.** Dijital denge (22): plandaki 21 konu ve **Kapatmadan önce şifre sordurmak** (7.10.0, 7.10.1)
+- [x] **2.** Güvenlik ağı (11)
+- [x] **3.** Anlatımda geçen düğme adları iki paketin kendi metinleriyle test edilir

@@ -38,6 +38,15 @@ List<String> _cut(WidgetTester t) {
   return out;
 }
 
+/// Kullanılan paketin klasörü.
+String _package(String name) {
+  final config = File('.dart_tool/package_config.json').absolute;
+  final list =
+      (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List;
+  final root = list.cast<Map>().firstWhere((p) => p['name'] == name)['rootUri'];
+  return config.uri.resolve('$root').toFilePath();
+}
+
 void main() {
   setUpAll(loadRealFonts);
 
@@ -90,12 +99,24 @@ void main() {
 
     test('kalın yazılan adlar uygulamadaki metinler', () {
       for (final MapEntry(key: code, value: lib) in _libs.entries) {
-        final arb = jsonDecode(
-          File('lib/l10n/rc_$code.arb').readAsStringSync(),
-        ) as Map<String, dynamic>;
+        final arbs = [
+          'lib/l10n/rc_$code.arb',
+          '${_package('digital_balance_ui')}/lib/l10n/balance_$code.arb',
+        ];
         final labels = {
-          for (final MapEntry(:key, :value) in arb.entries)
-            if (!key.startsWith('@')) value as String,
+          for (final path in arbs)
+            for (final MapEntry(:key, :value) in (jsonDecode(
+              File(path).readAsStringSync(),
+            ) as Map<String, dynamic>).entries)
+              if (!key.startsWith('@')) value as String,
+          // Güvenlik ağının metinleri kodun içinde, tx('tr', 'en') olarak durur.
+          for (final f in Directory(
+            '${_package('netguard_ui')}/lib/src',
+          ).listSync().whereType<File>())
+            for (final m in RegExp(
+              r"'((?:[^'\\]|\\.)*)'",
+            ).allMatches(f.readAsStringSync()))
+              m[1]!.replaceAll(r"\'", "'"),
         };
         for (final t in lib.all) {
           for (final x in _texts(t)) {
@@ -231,6 +252,8 @@ void main() {
     await t.pumpWidget(app(const HelpPage()));
     await settle(t);
     expect(find.byType(HelpArticle), findsOneWidget);
+    await t.ensureVisible(find.text('Sorun çözme'));
+    await t.pump();
     await t.tap(find.text('Sorun çözme'));
     await settle(t);
     await t.tap(find.text('Ctrl+Alt+Del çalışmıyor'));

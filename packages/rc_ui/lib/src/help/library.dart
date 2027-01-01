@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/rc_localizations.dart';
 import 'topic.dart';
 import 'topics/apps.dart';
+import 'topics/balance.dart';
 import 'topics/chat.dart';
 import 'topics/devices.dart';
 import 'topics/files.dart';
+import 'topics/guard.dart';
 import 'topics/input.dart';
 import 'topics/phone.dart';
 import 'topics/screen.dart';
@@ -27,6 +29,8 @@ class HelpLibrary {
         HelpCategory.sound: soundTopics(t),
         HelpCategory.phone: phoneTopics(t),
         HelpCategory.chat: chatTopics(t),
+        HelpCategory.balance: balanceTopics(t),
+        HelpCategory.guard: guardTopics(t),
         HelpCategory.trouble: troubleTopics(t),
       };
 

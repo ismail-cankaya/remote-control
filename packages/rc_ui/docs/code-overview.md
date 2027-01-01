@@ -349,3 +349,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2027-01-01 | 8.1.0 | Yardım (`lib/src/help/`): `HelpPage` (arama, başlıklar, anlatım), `topic.dart` (konu modeli), `library.dart` (liste ve arama), `topics/` (başlık başına bir dosya: Kurulum, Cihazlar ve bağlantı, Sorun çözme). `openHelp(topic:)` bir anlatımı doğrudan açar. |
 | 2027-01-01 | 8.1.1 | Yardım konuları: `topics/screen.dart` (yakınlaştırma dahil), `topics/input.dart`, `topics/files.dart`. Ortak adımlar ve resimler `topics/common.dart`'ta. |
 | 2027-01-01 | 8.1.2 | Yardım konuları: `topics/apps.dart`, `sound.dart`, `phone.dart`, `chat.dart` (sormadan görüşme dahil). Geniş düzende arama kutusu sabit durur, açılan başlık listede görünür yere kayar. |
+| 2027-01-01 | 8.1.3 | Yardım konuları: `topics/balance.dart` (kapatmadan önce şifre dahil), `guard.dart`. Kalın adlar testte iki paketin metinleriyle de karşılaştırılır. |

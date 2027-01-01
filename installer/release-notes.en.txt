@@ -1,3 +1,4 @@
+Help now covers Digital balance and Network Guard.
 Help now covers apps, sound and power, notifications, the camera, messages and calls.
 Help now covers the screen, zooming, mouse and keyboard, gamepad and files.
 Illustrated Help in Settings: search, setup, connection and troubleshooting guides.
