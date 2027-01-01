@@ -1282,6 +1282,18 @@ class FakeBalance with ApprovalHooks implements BalanceApi {
 
   bool sites = false;
 
+  /// Kapatma şifresi; null: 1.9 öncesi motor.
+  bool? lock;
+  @override
+  Future<BalanceList> shutdownLock(
+    bool on, {
+    String? account,
+    required String password,
+  }) => _do('shutdownLock:$on:$account', () {
+    if (password != FakeElevation.password) throw badPassword;
+    lock = on;
+  });
+
   /// null: 7.5.1 öncesi bilgisayar.
   List<SharedTime>? links;
   @override
@@ -1401,6 +1413,7 @@ class FakeBalance with ApprovalHooks implements BalanceApi {
     engine: engine,
     links: links,
     sites: sites,
+    shutdownLock: lock,
   );
   @override
   Future<BalanceList> taskSave(String sid, BalanceTask task) => _do(

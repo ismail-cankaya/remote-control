@@ -13,7 +13,7 @@
 2. Süreç yalnız gerektiğinde açılır, işi bitince bir dakika sonra kapanır. Borusuna yalnız SYSTEM bağlanır ve yalnız üç isteği vardır: karart, aç, öndeki uygulamayı söyle.
 3. Tek pencere bütün monitörleri kaplar. Yeri ve üstte oluşu saniyede dört kez denetlenir; monitör takılıp çıkarılınca kendini uydurur. Tam ekran oyun pencerenin üstünde kalacaksa önce küçültülür.
 4. Üzerinde neyin süresinin dolduğu, sınır ve yeni sürenin gece yarısı başlayacağı yazar.
-5. **Bilgisayar her zaman kapatılabilir.** Pencerede iki kez basılan **Bilgisayarı kapat** düğmesi vardır; Başlat menüsü ve Ctrl+Alt+Del de çalışır. Kapatma zorlanmaz: kaydedilmemiş iş varsa Windows sorar. **Hesap değiştir** oturum açma ekranını getirir, programlar açık kalır.
+5. **Bilgisayar her zaman kapatılabilir.** (7.10.0: istenirse şifre sorulur, [ADR-0117](0117-password-for-shutdown.md).) Pencerede iki kez basılan **Bilgisayarı kapat** düğmesi vardır; Başlat menüsü ve Ctrl+Alt+Del de çalışır. Kapatma zorlanmaz: kaydedilmemiş iş varsa Windows sorar. **Hesap değiştir** oturum açma ekranını getirir, programlar açık kalır.
 6. Uygulama sınırında ekran yalnız o uygulama öndeyken kararır. Odak uygulamada kalır; Alt+Tab, Alt+F4 ve **Uygulamayı küçült** düğmesi işler.
 7. Ekran karartılmışken süre sayılmaz.
 

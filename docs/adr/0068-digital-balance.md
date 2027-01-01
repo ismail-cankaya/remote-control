@@ -25,7 +25,7 @@ Bilgisayarda geçen süre hesap hesap sayılmalı, süre dolunca uyarı ya da ki
 2. 10 dakika ve 1 dakika kala, bir de süre dolunca bilgisayarda küçük bir pencere çıkar. Odağı almaz, uygulamayı kapatmaz.
 3. **Eylem en az 60 saniye önceden haber verilmeden gelmez.** Kilidi açan kişi 60 saniye çalışabilir, sonra yeniden kilitlenir.
 4. Kilit yardımcıyla yapılır. Yardımcı yoksa ya da 4 saniyede kilit görülmezse oturum Windows'un kendi bağlantı kesme çağrısıyla giriş ekranına düşer; programlar çalışmayı sürdürür.
-5. Bilgisayarı kapatma hiçbir zaman engellenmez, uygulama zorla kapatılmaz.
+5. Bilgisayarı kapatma hiçbir zaman engellenmez, uygulama zorla kapatılmaz. (7.10.0: istenirse ekran kararmışken şifre sorulur, [ADR-0117](0117-password-for-shutdown.md).)
 6. **Bugün uygulama** kuralı yalnız sayılan gün için durdurur. Ertesi gün kendiliğinden geri gelir.
 
 ### Yönetici Modu koruması

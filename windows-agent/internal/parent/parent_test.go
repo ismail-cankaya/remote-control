@@ -28,7 +28,7 @@ type rig struct {
 
 func (r *rig) Limited(sid string) bool { return r.limited[sid] }
 func (r *rig) Shared(sid string) bool  { return r.shared[sid] }
-func (r *rig) AnyShared() bool         { return len(r.shared) > 0 }
+func (r *rig) NeedsOpener() bool       { return len(r.shared) > 0 }
 func (r *rig) Name(string) string      { return "" }
 
 func newRig(t *testing.T) *rig {

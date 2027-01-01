@@ -8579,6 +8579,18 @@ abstract class RcLocalizations {
   /// **'Ebeveyn parolası ayarı'**
   String get auditBalancePassword;
 
+  /// Karartılmış ekrandan parolayla kapatma ya da hesap değiştirme (7.10.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekran kararmışken şifreyle kapatıldı'**
+  String get auditBalancePower;
+
+  /// Kapatma şifresi açıldı ya da kapatıldı (7.10.0)
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapatmadan önce şifre sorma ayarı'**
+  String get auditBalanceShutdownLock;
+
   /// Ortak hesap ve ebeveyn parolası (5.6.1)
   ///
   /// In tr, this message translates to:

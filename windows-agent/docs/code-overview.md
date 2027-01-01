@@ -449,3 +449,4 @@
 | 2027-01-01 | 7.8.1 | `screenhelper.sendCursor`: imlecin ekranı ve yeri, değişince ve en sık 50 ms'de bir. `screen.cursor` metodu ve olayı (ADR-0115) |
 | 2027-01-01 | 7.9.0 | `support.Manager.Request(…, direct)`: soru yerine `support.ready`, gösterge ve geri sayım. `server.directCall` iki koşula istek gelince bakar (ADR-0116) |
 | 2027-01-01 | 7.9.1 | `support.Manager.Add(…, direct)`: geri sayım boyunca ortam ne göstergede açık yazar ne teklif edilebilir. `support.notify` artık `kind` alır |
+| 2027-01-01 | 7.10.0 | `balance.shutdownLock` (`server/balance.go`) kanıtını kendi taşır, parola motora gitmez. `Bridge.ShutdownLock`; `Limits.AnyShared` yerine `NeedsOpener`: kapatma şifresi açıkken de doğrulanabilecek bir parola kalmalı |

@@ -4887,6 +4887,12 @@ class RcLocalizationsTr extends RcLocalizations {
   String get auditBalancePassword => 'Ebeveyn parolası ayarı';
 
   @override
+  String get auditBalancePower => 'Ekran kararmışken şifreyle kapatıldı';
+
+  @override
+  String get auditBalanceShutdownLock => 'Kapatmadan önce şifre sorma ayarı';
+
+  @override
   String get auditBalanceUnlock => 'Kararan ekranda parola girildi';
 
   @override

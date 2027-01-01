@@ -116,6 +116,8 @@ type Use struct {
 type Accounts struct {
 	List []Account `json:"accounts"`
 	Any  bool      `json:"any"`
+	// ShutdownLock: karartılmış ekranda kapatmak parola ister (motor 1.9).
+	ShutdownLock bool `json:"shutdownLock,omitempty"`
 }
 
 // Olay türleri (Event.Kind).
@@ -124,6 +126,7 @@ const (
 	EventAsk         = "ask"
 	EventAskDone     = "askDone"
 	EventUnlock      = "unlock"
+	EventPower       = "power" // karartılmış ekrandan parolayla kapatıldı; Action: shutdown, switch
 	EventChildOn     = "childOn"
 	EventBadPassword = "badPassword"
 	EventShadeClosed = "shadeClosed"

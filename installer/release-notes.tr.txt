@@ -1,3 +1,4 @@
+Ekran kararmışken bilgisayarı kapatmak şifre isteyebilir. Dijital denge 1.9.0 gerekir.
 Görüşme sırasında ses ve görüntü eklemek de aynı ayarla sorulmadan yapılır.
 Bilgisayarda izin verirseniz Yönetici Modu açıkken görüşme sorulmadan başlar. Görüşme uyarısı hep görünür.
 Yakınlaştırdığınız görüntü bilgisayarın kendi faresini de takip eder. Fare başka ekrana geçerse söylenir.

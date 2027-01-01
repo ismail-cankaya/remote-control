@@ -224,6 +224,20 @@ void main() {
       // Kendi parolasıyla açılmış yerel yetki düşer; artık yönetici hesabı gerekir.
       expect((await admin.elevation.status()).active, isFalse);
       expect((await admin.elevation.status()).accountRequired, isTrue);
+      // Kapatma şifresi (1.9): her değişiklik parola ister.
+      expect((await balance.get()).shutdownLock, isFalse);
+      await expectLater(
+        balance.shutdownLock(true, account: 'yonetici', password: 'yanlis'),
+        denied('bad_password'),
+      );
+      for (final on in [true, false]) {
+        final l = await balance.shutdownLock(
+          on,
+          account: 'yonetici',
+          password: 'test-parola',
+        );
+        expect(l.shutdownLock, on);
+      }
       // Kullanım saati, istisna ve geçerli kural.
       final windowed = (await balance.hours(child.sid, const [
         BalanceWindow(days: [1, 2, 3, 4, 5, 6, 7], from: '00:00', to: '12:00'),

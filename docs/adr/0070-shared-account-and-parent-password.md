@@ -25,7 +25,7 @@
 ### Kararan ekran
 11. Doğru paroladan sonra seçilir: **30 dakika**, **1 saat**, **bugün serbest**, **ben kullanıyorum**. Verilen süre bilgisayarın tamamına konan kuralların hepsini kapsar.
 12. **Ben kullanıyorum** kilide, uykuya ya da 30 dakika dokunulmamasına kadar sürer; süre sayılmaz.
-13. **Bilgisayarı kapat** ve **Hesap değiştir** parolasız çalışır.
+13. **Bilgisayarı kapat** ve **Hesap değiştir** parolasız çalışır. (7.10.0: istenirse parola sorulur, [ADR-0117](0117-password-for-shutdown.md).)
 14. Karartma dışarıdan kapatılırsa birkaç saniyede geri gelir ve telefona bildirilir.
 
 ### Arayüz

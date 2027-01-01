@@ -141,8 +141,10 @@ type lazyLimits struct{ l *limits }
 
 func (z lazyLimits) Limited(sid string) bool { return z.l.balance.Limited(sid) }
 func (z lazyLimits) Shared(sid string) bool  { return z.l.balance.Shared(sid) }
-func (z lazyLimits) AnyShared() bool         { return z.l.balance.AnyShared() }
-func (z lazyLimits) Name(sid string) string  { return z.l.balance.Name(sid) }
+func (z lazyLimits) NeedsOpener() bool {
+	return z.l.balance.AnyShared() || z.l.balance.ShutdownLock()
+}
+func (z lazyLimits) Name(sid string) string { return z.l.balance.Name(sid) }
 
 // Deneme ajanının bilgisayarı: bir standart, bir yönetici hesap (digitalbalance-testengine ile aynı).
 const (

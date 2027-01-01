@@ -4944,6 +4944,13 @@ class RcLocalizationsEn extends RcLocalizations {
   String get auditBalancePassword => 'Parent password setting';
 
   @override
+  String get auditBalancePower =>
+      'Shut down with the password on the black screen';
+
+  @override
+  String get auditBalanceShutdownLock => 'Password before shutdown setting';
+
+  @override
   String get auditBalanceUnlock => 'Password entered on the black screen';
 
   @override

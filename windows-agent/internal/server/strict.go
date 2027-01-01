@@ -32,6 +32,7 @@ var (
 	strictFree = methodSet(append([]string{
 		"device.info", "device.capabilities", "system.info", "power.state", "gamepad.status", "admin.settings.get",
 		"balance.password",                    // kanıtını kendi taşır: bugünkü parola ya da Windows yöneticisi
+		"balance.shutdownLock",                // aynı
 		"balance.quick", "balance.quickNonce", // her işlem parola ya da imza ister
 
 		"screen.stop", "gamepad.stop", "support.close", "support.end"}, elevationMethods...)...)

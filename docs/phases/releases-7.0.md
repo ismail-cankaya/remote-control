@@ -28,6 +28,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.8.1 | Gerçek fareyi takip | `feature/7.8.1-follow-pc-cursor` | 157 | [0115](../adr/0115-cursor-position.md) | 👀 |
 | 7.9.0 | Sormadan görüşme | `feature/7.9.0-call-without-prompt` | 158 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
 | 7.9.1 | Görüşmeye sormadan ekleme | `feature/7.9.1-add-media-without-prompt` | 159 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
+| 7.10.0 | Kapatmadan önce şifre | `feature/7.10.0-password-for-shutdown` | 160 | [0117](../adr/0117-password-for-shutdown.md) | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -294,3 +295,16 @@ Telefon da bilgisayar da güncellenmeli.
 - [ ] Gerçek cihazda: süren görüşmeye sormadan kamera ekleme
 
 Telefon da bilgisayar da güncellenmeli.
+
+## 7.10.0 — Kapatmadan önce şifre
+
+- [x] **1.** **Dijital denge → Ebeveyn parolası** sayfasında **Kapatmadan önce şifre sor** ayarı. Kapalı gelir, telefondan da bilgisayardan da değişir
+- [x] **2.** Ayar açıkken bütün ekran kararmışsa **Bilgisayarı kapat** ve **Hesap değiştir** şifre ister. Ebeveyn parolası yoksa seçilen Windows yöneticisinin şifresi sorulur
+- [x] **3.** Doğru şifre yalnız o işi yapar. Süre eklenmez, ekran açılmaz
+- [x] **4.** 5 yanlışta 5 dakika bekletir. Sayaç ekranı açma denemeleriyle ortaktır
+- [x] **5.** Ayarı açmak ve kapatmak şifre ister. Şifresiz Windows hesabıyla açılamaz
+- [x] **6.** Yalnız bir uygulama kararmışsa sorulmaz. Telefondan kapatma değişmedi
+- [x] **7.** Günlükte ayarın değişmesi ve şifreyle kapatma yazar
+- [ ] Gerçek cihazda: karartılmış ekrandan şifreyle kapatma ve hesap değiştirme
+
+Dijital denge 1.9.0 gerekir. O yayımlanıp kurulana dek ayar görünmez.

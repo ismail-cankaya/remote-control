@@ -723,7 +723,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - Kumanda kendi eşleşmesini kaldırırsa önce yanıt gelir, sonra bağlantı kapanır.
 - **Olaylar (iki kanal):** `admin.settings.changed` → `admin.settings.get` sonucu; `admin.devices.changed`, `admin.automations.changed` → `{}`, liste yeniden okunur.
 
-**Sıkı mod** (`strictMode`, varsayılan kapalı, yalnız bilgisayardan değişir): açıkken dış kanaldaki her metot Yönetici Modu ister; yoksa `admin_required`. Serbest olanlar: `device.info`, `device.capabilities`, `system.info`, `power.state`, `gamepad.status`, `admin.settings.get`, `elevation.*`, `screen.stop`, `gamepad.stop`, `balance.password` (5.6.1; kendi parolasını ister).
+**Sıkı mod** (`strictMode`, varsayılan kapalı, yalnız bilgisayardan değişir): açıkken dış kanaldaki her metot Yönetici Modu ister; yoksa `admin_required`. Serbest olanlar: `device.info`, `device.capabilities`, `system.info`, `power.state`, `gamepad.status`, `admin.settings.get`, `elevation.*`, `screen.stop`, `gamepad.stop`, `balance.password` (5.6.1; kendi parolasını ister), `balance.shutdownLock` (7.10.0; aynı).
 
 - `/files/*` ve `/audio/*` 403 ve `{code: "permission_denied", data: {reason: "admin_required"}}` döner. `/alerts` serbesttir.
 - Yönetici Modu kapanınca süren yayın ve oyun kolu `admin_required` nedeniyle biter, dosya ve ses aktarımı kesilir. `clipboard.changed` gönderilmez.
@@ -814,6 +814,7 @@ Ajanın kendisinin yanıtladıkları ve değiştirdikleri:
 |---|---|
 | `balance.apps` | `{}` — sınır konabilecek uygulamalar; yanıtı `app.list` (§5.11) biçimindedir (5.1.0) |
 | `balance.share` | `{sid, shared: bool, account?, password?}` — hesap ortak: ebeveyn de kullanıyor (5.6.1, `balance.shared` yeteneği). Açarken parola bir kez doğrulanır: ebeveyn parolası konmuşsa `password` odur, yoksa `account` Windows yönetici hesabının adı, `password` onun parolasıdır |
+| `balance.shutdownLock` | `{on: bool, account?, password}` — ekran kararmışken kapatma ve hesap değiştirme parola istesin (7.10.0, motor 1.9). Yönetici Modu yerine kanıtını taşır: `password` ebeveyn parolası, konmamışsa `account` Windows yöneticisininki. Yalnız `balance.get` yanıtında `shutdownLock` varsa sorulabilir |
 | `balance.password` | `{password?, current?, account?, windowsPassword?, resetRemote?: bool}` — ebeveyn parolasını koyar, değiştirir, `""` ile kaldırır (5.6.1). Yönetici Modu yerine kanıtını taşır; sıkı modda da serbesttir: `current` bugünkü ebeveyn parolası; ilk kez koyarken ya da unutulunca `account` ve `windowsPassword` |
 | `balance.quickNonce` | `{}` → `{nonce}` — `balance.quick` imzasına girecek sayı; 2 dakika geçerli, bir kez kullanılır (5.6.7) |
 | `balance.quickKey` | `{key}` — kumandanın onay anahtarı: P-256 açık anahtarı, SPKI, base64; `""` kaldırır (5.6.7). Yönetici Modu ister |

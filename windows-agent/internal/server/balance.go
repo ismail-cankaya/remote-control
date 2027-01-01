@@ -23,7 +23,7 @@ const eventBalance = "balance.changed"
 
 func init() {
 	for _, p := range []authz.Policy{remotePolicy, localPolicy} {
-		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.childOn", "balance.week")
+		p.Add(authz.Paired, "balance.get", "balance.apps", "balance.password", "balance.shutdownLock", "balance.childOn", "balance.week")
 		p.Add(authz.Admin, "balance.save", "balance.remove", "balance.skip", "balance.align", "balance.answer", "balance.hours", "balance.exempt", "balance.share", "balance.childOnly", "balance.childOff", "balance.holidays", "balance.kidSave", "balance.kidRemove", "balance.profile", "balance.adopt", "balance.gate", "balance.gateApp", "balance.appAnswer", "balance.category", "balance.homework", "balance.breaks", "balance.taskSave", "balance.taskRemove", "balance.taskAnswer")
 	}
 	// Ek süreyi yalnız bilgisayarın başındaki ister; kimin istediği ekrandaki hesaptır.
@@ -117,7 +117,7 @@ func (s *ControlServer) setParent(by authz.Subject, msg protocol.Message) *rpcEr
 }
 
 // balanceOwn motora iletilmeyen, burada işlenen isteklerdir; içlerinde parola ya da imza olabilir.
-var balanceOwn = methodSet("balance.apps", "balance.password", "balance.quick", "balance.quickKey", "balance.quickNonce", "balance.linkInfo", "balance.link", "balance.unlink")
+var balanceOwn = methodSet("balance.apps", "balance.password", "balance.shutdownLock", "balance.quick", "balance.quickKey", "balance.quickNonce", "balance.linkInfo", "balance.link", "balance.unlink")
 
 // balanceDetail günlüğe yazılacak hesap ve değişikliktir.
 func (s *ControlServer) balanceDetail(msg protocol.Message) string {
@@ -193,6 +193,55 @@ func (s *ControlServer) share(by authz.Subject, msg protocol.Message) (json.RawM
 	return p.plain(), nil
 }
 
+// shutdownParams, balance.shutdownLock isteğidir. Password ebeveyn parolası, konmamışsa Account Windows
+// yöneticisininkidir; motora gitmez.
+type shutdownParams struct {
+	On       *bool  `json:"on"`
+	Account  string `json:"account"`
+	Password string `json:"password"`
+}
+
+// shutdownLock karartılmış ekranda kapatmanın parola istemesini açar ya da kapatır (ADR-0117).
+func (s *ControlServer) shutdownLock(ctx context.Context, by authz.Subject, from digitalbalance.From, msg protocol.Message) (json.RawMessage, *rpcError) {
+	var p shutdownParams
+	if err := decodeParams(msg.Params, &p); err != nil {
+		return nil, err
+	}
+	if p.On == nil {
+		return nil, newErr(protocol.CodeInvalidParams, "on gerekli")
+	}
+	if len(p.Password) > maxPassword || len(p.Account) > maxAccount {
+		return nil, newErr(protocol.CodeInvalidParams, "parola ya da hesap çok uzun")
+	}
+	m := s.d.Authz
+	if m == nil || m.Audit() == nil {
+		return nil, elevationErr(authz.ErrAuditUnavailable)
+	}
+	if s.d.Balance.Info().State != digitalbalance.StateReady {
+		return nil, balanceErr(digitalbalance.ErrNoEngine)
+	}
+	prove, detail := s.d.Parent.Prove, "kapatma şifresi kapatıldı"
+	if *p.On { // ekranda bundan sonra bu hesabın parolası sorulur
+		prove, detail = s.d.Parent.ProveShare, "kapatma şifresi açıldı"
+	}
+	if err := prove(by.Key(), strings.TrimSpace(p.Account), p.Password); err != nil {
+		m.Record(by, msg.Method, audit.ResultDenied, "")
+		return nil, s.parentErr(msg.Method, err)
+	}
+	if err := s.d.Balance.Sync(ctx); err != nil {
+		return nil, balanceErr(err)
+	}
+	from.Proof = true
+	raw, _ := json.Marshal(map[string]any{"on": *p.On})
+	out, err := s.d.Balance.Call(ctx, msg.Method, from, raw)
+	if err != nil {
+		m.Record(by, msg.Method, audit.ResultFailed, "")
+		return nil, balanceErr(err)
+	}
+	m.Record(by, msg.Method, audit.ResultAllowed, detail)
+	return out, nil
+}
+
 // accountOf hesabın bilinen durumudur; yoksa boş.
 func (s *ControlServer) accountOf(sid string) digitalbalance.Account {
 	for _, a := range s.d.Balance.Accounts() {
@@ -234,6 +283,12 @@ func (s *ControlServer) balance(by authz.Subject, msg protocol.Message) (any, *r
 			return nil, err
 		}
 		return s.balanceAfter(ctx, by, from)
+	case "balance.shutdownLock":
+		raw, err := s.shutdownLock(ctx, by, from, msg)
+		if err != nil {
+			return nil, err
+		}
+		return s.balanceView(by, raw), nil
 	case "balance.quick":
 		raw, err := s.quickDo(ctx, by, from, msg)
 		if err != nil {
@@ -453,6 +508,12 @@ func (s *ControlServer) BalanceEvent(e digitalbalance.Event) {
 		}
 	case digitalbalance.EventUnlock:
 		record("balance.unlock", e.Account+", "+choiceName(e.Action))
+	case digitalbalance.EventPower:
+		what := "parolayla kapatıldı"
+		if e.Action == "switch" {
+			what = "parolayla hesap değiştirildi"
+		}
+		record("balance.power", e.Account+", "+what)
 	case digitalbalance.EventChildOn:
 		// Ebeveynin bilgisayarda açık bıraktığı yetki çocuğa geçmesin.
 		if m := s.d.Authz; m != nil {

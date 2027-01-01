@@ -131,6 +131,13 @@ func (b *Bridge) AnyShared() bool {
 	return slices.ContainsFunc(b.Accounts(), func(a Account) bool { return a.Shared })
 }
 
+// ShutdownLock: karartılmış ekranda kapatmak parola ister.
+func (b *Bridge) ShutdownLock() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.accounts.ShutdownLock
+}
+
 // Refresh parola ya da dil değişince çağrılır; durum motora arkada bildirilir.
 func (b *Bridge) Refresh() {
 	select {

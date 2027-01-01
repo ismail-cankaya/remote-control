@@ -48,8 +48,9 @@ type Limits interface {
 	// Limited: hesabın süre sınırı ya da çocuk profili var.
 	Limited(sid string) bool
 	Shared(sid string) bool
-	// AnyShared: ortak hesap var; karartılan ekranı açacak bir parola hep olmalı.
-	AnyShared() bool
+	// NeedsOpener: ortak hesap var ya da kapatmak parola istiyor; karartılan ekranda
+	// doğrulanabilecek bir parola hep olmalı.
+	NeedsOpener() bool
 	// Name hesabın son bilinen adıdır.
 	Name(sid string) string
 }
@@ -258,8 +259,8 @@ func (s *Service) prove(key, account, password string) (opener string, err error
 	return s.windows(key, account, password)
 }
 
-// ProveShare bir hesap ortak yapılırken karartılan ekranı açacak parolayı bir kez doğrular; ebeveyn
-// parolası yoksa ekranı bundan sonra bu Windows hesabı açar.
+// ProveShare bir hesap ortak yapılırken ya da kapatma şifresi açılırken karartılan ekranda sorulacak
+// parolayı bir kez doğrular; ebeveyn parolası yoksa ekranda bundan sonra bu Windows hesabınınki sorulur.
 func (s *Service) ProveShare(key, account, password string) error {
 	opener, err := s.prove(key, account, password)
 	if err != nil || opener == "" {
@@ -394,10 +395,10 @@ func (s *Service) changed() {
 	}
 }
 
-// openerFor, ebeveyn parolası kalkınca ortak hesabın ekranını açacak Windows yöneticisini seçer.
+// openerFor, ebeveyn parolası kalkınca karartılan ekranda parolası sorulacak Windows yöneticisini seçer.
 // Parolası olan yönetici yoksa ErrBlank: ekranı kimse açamazdı.
 func (s *Service) openerFor(first string, list []Account) (string, error) {
-	if !s.o.Limits.AnyShared() {
+	if !s.o.Limits.NeedsOpener() {
 		return first, nil
 	}
 	s.mu.Lock()

@@ -1632,6 +1632,8 @@
   "pcAlertParentSubtitle": "You're also notified if the black screen is closed",
   "auditBalanceShare": "Shared account setting changed",
   "auditBalancePassword": "Parent password setting",
+  "auditBalancePower": "Shut down with the password on the black screen",
+  "auditBalanceShutdownLock": "Password before shutdown setting",
   "auditBalanceUnlock": "Password entered on the black screen",
   "auditBalanceShadeClosed": "Black screen closed",
   "auditByParent": "Parent password",

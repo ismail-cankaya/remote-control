@@ -1,3 +1,4 @@
+Shutting down from the black screen can ask for a password. Needs Digital balance 1.9.0.
 With the same setting, sound and video can be added during a call without asking.
 If you allow it on the computer, calls start without asking while Admin Mode is on. The call notice is always shown.
 The zoomed picture also follows the computer's own mouse and tells you when it moves to another screen.

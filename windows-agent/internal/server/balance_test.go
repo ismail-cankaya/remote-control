@@ -91,7 +91,7 @@ type testLimits struct{ b **digitalbalance.Bridge }
 
 func (l testLimits) Limited(sid string) bool { return (*l.b).Limited(sid) }
 func (l testLimits) Shared(sid string) bool  { return (*l.b).Shared(sid) }
-func (l testLimits) AnyShared() bool         { return (*l.b).AnyShared() }
+func (l testLimits) NeedsOpener() bool       { return (*l.b).AnyShared() || (*l.b).ShutdownLock() }
 func (l testLimits) Name(sid string) string  { return (*l.b).Name(sid) }
 
 // testParent sahte bilgisayarın parola hizmetidir.
@@ -455,6 +455,52 @@ func TestBalanceShared(t *testing.T) {
 	for _, want := range []string{"ebeveyn parolası kondu", "ebeveyn parolası değişti, sıfırlama yalnız telefondan", "ebeveyn parolası sıfırlandı", `TEST\yonetici: ortak hesap`} {
 		if !strings.Contains(log, want) {
 			t.Errorf("günlükte %q yok", want)
+		}
+	}
+	for _, secret := range []string{"anne-", "yanlis", authz.FakePassword} {
+		if strings.Contains(log, secret) {
+			t.Errorf("parola günlükte: %q", secret)
+		}
+	}
+}
+
+// Kapatma şifresi (ADR-0117).
+func TestBalanceShutdownLock(t *testing.T) {
+	e, _, _, _ := balanceEnv(t)
+	c := e.pairedClient("telefon")
+	lock := func(on bool, account, password string) map[string]any {
+		return map[string]any{"on": on, "account": account, "password": password}
+	}
+	r := resultOf(t, c.call("balance.get", map[string]any{}))
+	if on, ok := r["shutdownLock"].(bool); !ok {
+		t.Skip("motor 1.9 öncesi")
+	} else if on {
+		t.Fatal("varsayılan kapalı olmalı")
+	}
+	if r := c.call("balance.shutdownLock", map[string]any{"password": authz.FakePassword}); r.Error == nil {
+		t.Error("on olmadan kabul edildi")
+	}
+	if got := reasonOf(t, c.call("balance.shutdownLock", lock(true, "yonetici", "yanlis"))); got != "bad_password" {
+		t.Errorf("yanlış parola: %q", got)
+	}
+	// Yönetici Modu gerekmez; parola kanıttır.
+	r = resultOf(t, c.call("balance.shutdownLock", lock(true, "yonetici", authz.FakePassword)))
+	if r["shutdownLock"] != true || r["parent"].(map[string]any)["account"] != `TEST\yonetici` {
+		t.Fatalf("%v %v", r["shutdownLock"], r["parent"])
+	}
+	resultOf(t, c.call("balance.password", map[string]any{"password": "anne-1", "account": "yonetici", "windowsPassword": authz.FakePassword}))
+	if got := reasonOf(t, c.call("balance.shutdownLock", lock(false, "yonetici", authz.FakePassword))); got != "bad_password" {
+		t.Errorf("ebeveyn parolası varken Windows parolası: %q", got)
+	}
+	if r = resultOf(t, c.call("balance.shutdownLock", lock(false, "", "anne-1"))); r["shutdownLock"] != false {
+		t.Errorf("kapanmadı %v", r["shutdownLock"])
+	}
+	e.control.BalanceEvent(digitalbalance.Event{Kind: digitalbalance.EventPower, Account: `TEST\cocuk`, Action: "shutdown"})
+	c.elevate()
+	log := fmt.Sprint(resultOf(t, c.call("audit.list", map[string]any{}))["entries"])
+	for _, want := range []string{"kapatma şifresi açıldı", "kapatma şifresi kapatıldı", `TEST\cocuk, parolayla kapatıldı`} {
+		if !strings.Contains(log, want) {
+			t.Errorf("günlükte %q yok: %s", want, log)
 		}
 	}
 	for _, secret := range []string{"anne-", "yanlis", authz.FakePassword} {
