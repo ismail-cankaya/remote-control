@@ -40,6 +40,8 @@ func (d *callDesk) Call(ctx context.Context, method string, params any) (json.Ra
 			return json.RawMessage(`{"approved":true,"media":["pcMic","adminMic"]}`), nil
 		}
 		return json.RawMessage(`{"approved":false,"reason":"rejected"}`), nil
+	case "support.ready":
+		return json.RawMessage(`{"locked":false}`), nil
 	case "support.dismiss":
 		d.answer <- false
 	case "support.indicator":
@@ -87,8 +89,9 @@ func newCallEnv(t *testing.T) *callEnv {
 	e, a, set := managedEnv(t, func(d *ControlDeps) {
 		ce.az = d.Authz
 		ce.m = support.New(support.Options{Helper: func() support.Caller { return ce.desk }, Record: SupportRecord(d.Authz),
-			LeaveTimeout: 100 * time.Millisecond})
+			LeaveTimeout: 100 * time.Millisecond, Second: time.Millisecond})
 		d.Support, d.Screen = ce.m, ce.sc
+		d.AllowDirectCall = func() bool { return ce.set.AllowDirectCall() }
 	})
 	ce.env, ce.set = e, set
 	t.Cleanup(ce.m.Stop)
@@ -133,10 +136,7 @@ func (ce *callEnv) start(c *client) string {
 func TestCallThroughBothChannels(t *testing.T) {
 	ce := newCallEnv(t)
 	c, other := ce.pairedClient("telefon"), ce.pairedClient("tablet")
-	if got := reasonOf(t, c.call("support.request", map[string]any{"media": []string{"pcMic"}})); got != "admin_required" {
-		t.Fatalf("Yönetici Modu gerekir: %q", got)
-	}
-	c.elevate()
+	// Yönetici Modu istenmez (7.9.0); bilgisayarda sorulur.
 	id := ce.start(c)
 	resultOf(t, ce.pc.call("support.offer", map[string]any{"callId": id, "sdp": callSDP}))
 	if dataOf(t, c.waitEvent("support.offer"))["sdp"] != callSDP {
@@ -177,7 +177,7 @@ func TestCallThroughBothChannels(t *testing.T) {
 		}
 	}
 	slices.Reverse(got)
-	want := []string{"telefon support.request denied admin_required", "telefon support.request allowed ",
+	want := []string{"telefon support.request allowed ",
 		"telefon support.accept allowed pcMic", "telefon support.end allowed user_ended"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("günlük = %q", got)
@@ -260,6 +260,41 @@ func TestCallEndsWithItsConnections(t *testing.T) {
 			t.Fatalf("bitirme sıkı modda serbesttir: %q", got)
 		}
 	})
+}
+
+// Sormadan başlama iki koşula birden bağlıdır: isteyenin Yönetici Modu ve bilgisayarın ayarı.
+func TestDirectCallNeedsBoth(t *testing.T) {
+	for _, tc := range []struct{ admin, allowed bool }{{false, false}, {true, false}, {false, true}, {true, true}} {
+		ce := newCallEnv(t)
+		c := ce.pairedClient("telefon")
+		if tc.admin {
+			c.elevate()
+		}
+		_ = ce.set.SetAllowDirectCall(tc.allowed)
+		resultOf(t, c.call("support.request", map[string]any{"media": []string{"pcMic"}}))
+		select {
+		case <-ce.desk.asked:
+			if tc.admin && tc.allowed {
+				t.Error("soruldu")
+			}
+			ce.desk.answer <- false
+		case <-ce.desk.tickets:
+			if !tc.admin || !tc.allowed {
+				t.Errorf("sorulmadan başladı: %+v", tc)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("yanıt yok")
+		}
+	}
+}
+
+func TestCallRequestInStrictMode(t *testing.T) {
+	ce := newCallEnv(t)
+	ce.set.strict.Store(true)
+	c := ce.pairedClient("telefon")
+	if got := reasonOf(t, c.call("support.request", map[string]any{"media": []string{"pcMic"}})); got != "admin_required" {
+		t.Fatalf("sıkı modda yetki gerekir: %q", got)
+	}
 }
 
 // Yayın ve görüşme birlikte sürer; ekleme sorusu açıkken uzaktan giriş kesiktir.

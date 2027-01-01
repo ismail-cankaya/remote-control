@@ -87,6 +87,9 @@ class RcAdminGateway
   @override
   Future<AgentSettings> setAllowAudio(bool allow) => _c.setAllowAudio(allow);
   @override
+  Future<AgentSettings> setAllowDirectCall(bool allow) =>
+      _c.setAllowDirectCall(allow);
+  @override
   Future<Automations?> automations() async {
     try {
       return await _c.automations();

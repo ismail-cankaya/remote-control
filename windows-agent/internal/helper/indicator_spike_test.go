@@ -56,7 +56,7 @@ func TestSpikeCallIndicator(t *testing.T) {
 	s := &WindowsSupport{}
 	open := func() {
 		t.Helper()
-		if err := s.CallIndicator(true, "Test Telefonu", []string{"pcMic"}); err != nil {
+		if err := s.CallIndicator(true, "Test Telefonu", []string{"pcMic"}, 0); err != nil {
 			t.Fatal(err)
 		}
 		if !s.CallIndicatorShown() || s.CallEndPressed() {
@@ -79,7 +79,7 @@ func TestSpikeCallIndicator(t *testing.T) {
 		t.Fatal("Bitir algılanmadı")
 	}
 	for range 20 {
-		_ = s.CallIndicator(false, "", nil)
+		_ = s.CallIndicator(false, "", nil, 0)
 		if s.CallIndicatorShown() {
 			t.Fatal("kapanmadı")
 		}
@@ -90,5 +90,5 @@ func TestSpikeCallIndicator(t *testing.T) {
 		t.Fatal("kapanan gösterge fark edilmedi")
 	}
 	open()
-	_ = s.CallIndicator(false, "", nil)
+	_ = s.CallIndicator(false, "", nil, 0)
 }

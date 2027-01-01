@@ -4,6 +4,7 @@ package helper
 
 import (
 	"errors"
+	"fmt"
 	"runtime"
 	"slices"
 	"strings"
@@ -149,6 +150,7 @@ type indicatorNote struct {
 	call      bool
 	callName  string
 	callMedia []string
+	callIn    int // ortamların açılmasına kalan saniye (ADR-0116)
 }
 
 func (n indicatorNote) active() bool { return n.screen || n.audio || n.call }
@@ -164,6 +166,9 @@ func (n indicatorNote) callText() string {
 	case mic:
 		first = lang.T("Mikrofon açık", "Microphone is on")
 	}
+	if n.callIn > 0 {
+		first = n.startText(mic, cam)
+	}
 	parts := []string{first}
 	if n.screen {
 		p := n.screenVerb()
@@ -178,6 +183,20 @@ func (n indicatorNote) callText() string {
 	s := "● " + strings.Join(parts, ", ")
 	if n.callName != "" {
 		s += " — " + n.callName
+	}
+	return s
+}
+
+// startText geri sayımın yazısıdır; hangi ortamın açılacağını söyler.
+func (n indicatorNote) startText(mic, cam bool) string {
+	s := fmt.Sprintf(lang.T("Görüşme %d saniye sonra başlıyor", "Call starts in %d seconds"), n.callIn)
+	switch {
+	case mic && cam:
+		s += lang.T(", kamera ve mikrofon açılacak", ", camera and microphone will turn on")
+	case cam:
+		s += lang.T(", kamera açılacak", ", camera will turn on")
+	case mic:
+		s += lang.T(", mikrofon açılacak", ", microphone will turn on")
 	}
 	return s
 }

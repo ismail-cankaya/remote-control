@@ -119,5 +119,6 @@ Yeni karar için [şablonu](template.md) kopyala, sıradaki numarayı ver. Süre
 | [0113](0113-browser-sites.md) | Dijital denge siteleri de görür | Kabul | Kullanıcı (siteler de görülsün); yöntem öneri |
 | [0114](0114-fingerprint-approval.md) | Parola yerine telefonun parmak izi | Kabul | Kullanıcı (parola yerine parmak izi); yöntem öneri |
 | [0115](0115-cursor-position.md) | Uzak ekranda imlecin yerini gönderme | Kabul | Kullanıcı |
+| [0116](0116-call-without-prompt.md) | Yönetici Modu açıkken sormadan görüşme | Kabul | Kullanıcı |
 
 "Öneri" = tasarımı yazanın kararı; kullanıcı itiraz etmediği için geçerli, yeni bir ADR ile değiştirilebilir.

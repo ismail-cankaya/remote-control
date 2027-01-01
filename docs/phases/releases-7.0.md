@@ -26,6 +26,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.7.3 | Dijital denge 1.8.0 kurulumu | `feature/7.7.3-balance-engine-1.8.0` | 155 | — | 👀 |
 | 7.8.0 | Ekranı yakınlaştırma | `feature/7.8.0-screen-zoom` | 156 | — | 👀 |
 | 7.8.1 | Gerçek fareyi takip | `feature/7.8.1-follow-pc-cursor` | 157 | [0115](../adr/0115-cursor-position.md) | 👀 |
+| 7.9.0 | Sormadan görüşme | `feature/7.9.0-call-without-prompt` | 158 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -267,5 +268,17 @@ Yalnız telefonun güncellenmesi yeter. Görüntü bilgisayardan tam boy gelir, 
 - [x] **4.** Yalnız izleyen misafir de fareyi takip edebilir
 - [x] **5.** Bilgisayar eskiyse 7.8.0'daki gibi çalışır
 - [ ] Gerçek cihazda: yakınlaştır, bilgisayarın kendi faresini oynat. İki ekran varsa fareyi öbürüne geçir
+
+Telefon da bilgisayar da güncellenmeli.
+
+## 7.9.0 — Sormadan görüşme
+
+- [x] **1.** Bilgisayarda yeni ayar: **Sormadan görüşme**. Kapalı gelir, yalnız o bilgisayardan değişir
+- [x] **2.** Ayar açık ve isteyenin Yönetici Modu açıkken görüşme sorulmadan başlar
+- [x] **3.** Mikrofon ve kamera 5 saniyelik geri sayımdan sonra açılır. Görüşme uyarısı ve **Bitir** bu sırada da görünür, uyarı gösterilemezse görüşme başlamaz
+- [x] **4.** Yönetici Modu kapalıyken istek şifre sormadan gider, bilgisayarda kabul sorulur
+- [x] **5.** Bilgisayarda **Bitir**'e basılınca o cihaz 30 saniye yeniden isteyemez
+- [x] **6.** Günlükte görüşmenin sorulmadan başladığı yazar
+- [ ] Gerçek cihazda: sormadan başlayan görüşme, geri sayımda **Bitir**, kilitli ekran
 
 Telefon da bilgisayar da güncellenmeli.

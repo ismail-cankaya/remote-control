@@ -398,7 +398,7 @@ Telefonda **Ayarlar → Uygulama → Parmak iziyle onay** (7.6.0). Açınca kull
 
 - Bluetooth ile bağlıyken Bluetooth'u kapatırsanız bağlantı kesilir.
 - Kendi telefonunuzun eşleşmesini kaldırırsanız bilgisayar telefondan da silinir.
-- Yeni eşleştirme, göstergeyi gizleme, sesi sormadan dinleme, Ctrl+Alt+Del, onay yöntemi ve sıkı mod yalnız bilgisayardan değişir.
+- Yeni eşleştirme, göstergeyi gizleme, sesi sormadan dinleme, sormadan görüşme, Ctrl+Alt+Del, onay yöntemi ve sıkı mod yalnız bilgisayardan değişir.
 
 ### Sıkı mod
 **Ayarlar → Bu PC'ye erişim → Gelişmiş izinler → Sıkı mod** (3.2.0, kapalı gelir). Açıkken uzaktan yapılan her işlem Yönetici Modu ister. Parolasız yalnız durum görüntüleme ve yayını bitirme çalışır. Yönetici Modu kapanınca canlı ekran, oyun kolu ve dosya aktarımı da biter. Ana ekran kısayolları ve otomatik fotoğraf yedekleme de bu sürede çalışmaz.
@@ -416,12 +416,13 @@ Telefon ile bilgisayar başındaki kişi, ekran yayını açmadan yazışır (3.
 - Bir telefon başka telefonun konuşmasını göremez. Bilgisayardaki uygulamayı açabilen herkes ise bütün konuşmaları görür.
 
 ### Görüşme
-Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.0) konuşursunuz. Yönetici Modu ve aynı Wi-Fi ağı gerekir.
+Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.0) konuşursunuz. İki cihaz aynı Wi-Fi ağında olmalı.
 
 1. Telefonda bilgisayarı açıp **Görüşme**'ye girin.
 2. **Ses al** bilgisayarın mikrofonunu açar, **Ses gönder** sizinkini. **Görüntü al** ve **Görüntü gönder** aynısını kameralar için yapar; kapalı gelirler.
 3. **Görüşme iste**'ye basın. Bilgisayardaki kişi 60 saniye içinde kabul etmezse görüşme başlamaz.
 
+- **Sormadan görüşme (7.9.0):** bilgisayarda **Ayarlar → Erişim → Sormadan görüşme**'yi açın. Telefonda Yönetici Modu açıkken düğme **Görüşmeyi başlat** olur ve kimseye sorulmaz. Bilgisayarda ekranın üstünde 5 saniye geri sayılır, mikrofon ve kamera ondan sonra açılır. **Bitir** hep görünür.
 - **Bilgisayarda** pencere kimin ne istediğini yazar; ses ve görüntü ayrı sorulur, biri reddedilebilir. Kabul edince ekranın üstünde **Mikrofon açık** ya da **Kamera açık** göstergesi ve **Bitir** düğmesi çıkar; gizlenemez. Uygulama kapalıysa kendiliğinden açılır.
 - İki taraf da mikrofonları ve kameraları tek tek kapatabilir. Kapatılan kendiliğinden açılmaz; yeniden eklenir.
 - **Görüşme sırasında ekleme (4.2.0):** telefonda **Ses al**, **Görüntü al** gibi düğmelere basın. Bilgisayardaki kişiye yeniden sorulur; reddederse görüşme olduğu gibi sürer.
@@ -429,7 +430,7 @@ Telefondan, bilgisayar başındaki kişiyle sesli (4.0.0) ve görüntülü (4.1.
 - Telefonda **Ön / arka kamera** kamerayı çevirir. Bilgisayarda birden çok kamera varsa **Kamera seç** görünür.
 - Kamera açılamazsa ses sürer ve nedeni yazılır. **Telefonu kamera yap** açıkken görüntü gönderilemez; önce onu durdurun.
 - Ses ve görüntü kaydedilmez. Bilgisayar kilitliyken görüşme başlamaz, kilitlenince biter.
-- Reddedilen istekten sonra 30 saniye beklenir.
+- İstek reddedilince ya da bilgisayarda **Bitir**'e basılınca 30 saniye beklenir.
 - Bilgisayarın sesini dinliyorsanız görüşme boyunca susar.
 - Telefonda ekran kapalıyken görüşme sürer; bildirimden bitirebilirsiniz.
 

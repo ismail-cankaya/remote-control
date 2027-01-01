@@ -332,6 +332,21 @@ void main() {
     expect(sw(t, audio), isTrue);
   });
 
+  testWidgets('sormadan görüşme kapalı gelir ve kaydedilir', (t) async {
+    const call = 'Sormadan görüşme';
+    final fake = FakeAdmin()
+      ..settings_ = const AgentSettings(
+        elevationMethod: ElevationMethod.password,
+        allowDirectCall: false,
+      );
+    await open(t, () async => fake);
+    expect(sw(t, call), isFalse);
+    await t.tap(find.text(call));
+    await settle(t);
+    expect(fake.calls, contains('call true'));
+    expect(sw(t, call), isTrue);
+  });
+
   testWidgets('kaydedilemezse eski değer kalır, neden görünür', (t) async {
     final fake = FakeAdmin()
       ..setError = const RcRemoteException('internal', 'disk dolu');

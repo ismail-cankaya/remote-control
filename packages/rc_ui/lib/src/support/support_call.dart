@@ -20,6 +20,7 @@ class SupportCall {
     required this.media,
     this.state = SupportState.asking,
     this.since,
+    this.startsIn,
     this.ended,
     this.declined = const {},
     this.failed = const {},
@@ -39,6 +40,9 @@ class SupportCall {
 
   /// Bağlandığı an.
   final DateTime? since;
+
+  /// Sorulmadan başlıyor: ortamlar bu kadar saniye sonra açılır.
+  final int? startsIn;
 
   /// Bittiyse nedeni.
   final SupportEnd? ended;
@@ -61,6 +65,7 @@ class SupportCall {
     Set<SupportMedium>? media,
     SupportState? state,
     DateTime? since,
+    int? startsIn,
     SupportEnd? ended,
     Set<SupportMedium>? declined,
     Set<SupportMedium>? failed,
@@ -72,6 +77,7 @@ class SupportCall {
     media: media ?? this.media,
     state: state ?? this.state,
     since: since ?? this.since,
+    startsIn: state == null ? this.startsIn : startsIn,
     ended: ended ?? this.ended,
     declined: declined ?? this.declined,
     failed: failed ?? this.failed,
@@ -197,7 +203,7 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     }();
   }
 
-  /// Görüşme ister. Yönetici Modu yoksa ya da bilgisayar kabul edecek durumda değilse hata
+  /// Görüşme ister. Eski ya da sıkı moddaki bilgisayarda Yönetici Modu yoksa ya da bilgisayar kabul edecek durumda değilse hata
   /// verir; sonrası [state]'ten izlenir.
   Future<void> start(
     String deviceId,
@@ -339,7 +345,7 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
     final now = state;
     if (run != _run || now == null || e.callId != _id) return;
     switch (e) {
-      case SupportStateChanged(state: final s, :final media):
+      case SupportStateChanged(state: final s, :final media, :final startsIn):
         final lost = now.state == SupportState.asking
             ? now.media.difference(media)
             : null;
@@ -347,6 +353,7 @@ class SupportCallNotifier extends Notifier<SupportCall?> {
           state: s,
           media: media,
           since: s == SupportState.active ? DateTime.now() : null,
+          startsIn: startsIn,
           declined: lost,
         );
         if (lost != null && lost.isNotEmpty) unawaited(_narrowed(media, run));

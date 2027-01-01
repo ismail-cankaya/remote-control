@@ -1,3 +1,4 @@
+If you allow it on the computer, calls start without asking while Admin Mode is on. The call notice is always shown.
 The zoomed picture also follows the computer's own mouse and tells you when it moves to another screen.
 Zoom into the computer's screen on your phone with two fingers or the buttons. The picture can follow the mouse or stay on the area you choose.
 Digital balance now installs version 1.8.0. Update it on the computer to close a whole day, limit websites and share time between two computers.

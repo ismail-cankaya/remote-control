@@ -4622,7 +4622,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'Bilgisayardaki kişi kabul edince başlar. Görüşme kaydedilmez.'**
+  /// **'Bilgisayardaki kişi kabul edince başlar.'**
   String get callHint;
 
   /// Görüşme (4.0)
@@ -4838,7 +4838,7 @@ abstract class RcLocalizations {
   /// Görüşme (4.0)
   ///
   /// In tr, this message translates to:
-  /// **'İsteğiniz kabul edilmedi. {n} saniye sonra yeniden isteyebilirsiniz.'**
+  /// **'{n} saniye sonra yeniden isteyebilirsiniz.'**
   String callCooldown(int n);
 
   /// Görüşme (4.0)
@@ -6718,6 +6718,42 @@ abstract class RcLocalizations {
   /// In tr, this message translates to:
   /// **'Sesi sormadan dinleme'**
   String get allowAudio;
+
+  /// Ayar (ADR-0116)
+  ///
+  /// In tr, this message translates to:
+  /// **'Sormadan görüşme'**
+  String get allowDirectCall;
+
+  /// Ayar (ADR-0116)
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici Modu açıkken istenen görüşme 5 saniye sonra kendiliğinden başlar. Ekranın üstünde görüşme uyarısı ve Bitir düğmesi görünür.'**
+  String get allowDirectCallHint;
+
+  /// Sorulmadan başlayan görüşmenin düğmesi
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşmeyi başlat'**
+  String get callStart;
+
+  /// Sorulmadan başlayan görüşmenin açıklaması
+  ///
+  /// In tr, this message translates to:
+  /// **'Sorulmadan başlar. Bilgisayarda görüşme uyarısı görünür.'**
+  String get callStartHint;
+
+  /// Geri sayım sürerken durum
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} saniye sonra başlıyor'**
+  String callStarting(int n);
+
+  /// Günlük
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüşme sorulmadan başladı'**
+  String get auditCallDirect;
 
   /// Bilgisayarın sesi (1.6)
   ///

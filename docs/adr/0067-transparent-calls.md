@@ -3,6 +3,7 @@
 - **Durum:** Kabul (4.0.0 ses, 4.1.0 görüntü, 4.2.0 ekran yayınıyla birlikte)
 - **Tarih:** 2026-12-24
 - **Karar veren:** Kullanıcı (plan); ayrıntılar öneridir
+- **Değişti:** madde 2 ve 8, 4.1.0 ve 4.2.0 eklerinin 2. maddeleri → [ADR-0116](0116-call-without-prompt.md)
 
 ## Bağlam
 Yardım eden kişi, bilgisayar başındaki kişiyle konuşabilmeli. Bilgisayarın mikrofonu ise oradaki kişinin haberi ve kabulü olmadan hiçbir yoldan açılamamalı.

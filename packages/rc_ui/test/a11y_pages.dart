@@ -337,6 +337,7 @@ Future<NavNotifier> pumpShell(
                     appVersion: '0.9.0',
                     allowClipboard: true,
                     allowAudio: false,
+                    allowDirectCall: false,
                   ),
         ),
         if (!phone) desktopTrayProvider.overrideWithValue(FakeTray()),

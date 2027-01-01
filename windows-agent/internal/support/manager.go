@@ -53,6 +53,9 @@ const (
 	StateActive     = "active"
 )
 
+// Countdown, sormadan başlayan görüşmede göstergenin ortamlardan önce göründüğü saniyedir.
+const Countdown = 5
+
 // Caller oturum yardımcısıdır.
 type Caller interface {
 	Call(ctx context.Context, method string, params any) (json.RawMessage, error)
@@ -78,6 +81,8 @@ type Options struct {
 
 	// Süreler; 0 → varsayılan.
 	AskTimeout, JoinTimeout, ConnectTimeout, LeaveTimeout, Cooldown time.Duration
+	// Second, sormadan başlayan görüşmenin geri sayımındaki bir saniyedir.
+	Second time.Duration
 }
 
 // Manager aynı anda tek görüşmeyi yönetir.
@@ -96,12 +101,14 @@ type call struct {
 	h                  Caller
 	ctx                context.Context
 	end                context.CancelCauseFunc
+	direct             bool       // sorulmadan başlar (ADR-0116)
 	strip              sync.Mutex // gösterge çağrıları sırayla gider; kapatma en sondadır
 
 	// Manager.mu altında:
 	state     string
 	media     []Medium
 	adding    bool     // ortam ekleme sorusu sürüyor
+	starts    int      // geri sayımda kalan saniye; 0: başladı
 	coming    []Medium // kabul edildi, göstergeye yazılıyor; henüz açılamaz
 	peer      Party
 	offered   bool
@@ -127,6 +134,7 @@ func New(o Options) *Manager {
 	def(&o.ConnectTimeout, 25*time.Second)
 	def(&o.LeaveTimeout, 5*time.Second)
 	def(&o.Cooldown, 30*time.Second)
+	def(&o.Second, time.Second)
 	if o.Prompt == nil {
 		o.Prompt = func() func() { return func() {} }
 	}
@@ -152,8 +160,9 @@ func (m *Manager) Active() bool {
 // Prompting: kabul sorusu açık; uzaktan giriş iletilmemeli.
 func (m *Manager) Prompting() bool { return m.prompting.Load() > 0 }
 
-// Request yeni görüşme ister; soru arka planda sorulur, sonucu olayla bildirilir.
-func (m *Manager) Request(owner Party, client string, media []Medium) (id string, err error) {
+// Request yeni görüşme ister; soru arka planda sorulur, sonucu olayla bildirilir. direct: sorulmaz,
+// gösterge açılır ve geri sayımdan sonra başlar.
+func (m *Manager) Request(owner Party, client string, media []Medium, direct bool) (id string, err error) {
 	h := m.o.Helper()
 	if h == nil {
 		return "", ErrNoSession
@@ -168,9 +177,12 @@ func (m *Manager) Request(owner Party, client string, media []Medium) (id string
 	}
 	delete(m.denied, client)
 	ctx, end := context.WithCancelCause(context.Background())
-	c := &call{id: rand.Text(), ticket: rand.Text(), client: client, owner: owner, h: h, ctx: ctx, end: end,
+	c := &call{id: rand.Text(), ticket: rand.Text(), client: client, owner: owner, h: h, ctx: ctx, end: end, direct: direct,
 		state: StateAsking, media: slices.Clone(media),
 		joined: make(chan struct{}), connected: make(chan struct{}), left: make(chan struct{})}
+	if direct {
+		c.starts = Countdown
+	}
 	m.cur = c
 	go m.run(c)
 	return c.id, nil
@@ -181,18 +193,26 @@ func (m *Manager) run(c *call) {
 	m.finish(c, reason, shown)
 }
 
-// flow görüşmenin sırasıdır: soru, gösterge, uygulama, bağlantı. Mikrofon ancak uygulama biletle
+// flow görüşmenin sırasıdır: soru (sorulmuyorsa göstergeden sonra geri sayım), gösterge, uygulama, bağlantı. Mikrofon ancak uygulama biletle
 // katılınca açılır; bilet de ancak gösterge açıldıktan sonra verilir.
 func (m *Manager) flow(c *call) (reason string, shown bool) {
-	granted, r := m.ask(c, m.open(c))
-	if r != "" {
-		return r, false
+	action := "support.accept"
+	if c.direct {
+		if r := m.ready(c); r != "" {
+			return r, false
+		}
+		action = "support.direct"
+	} else {
+		granted, r := m.ask(c, m.open(c))
+		if r != "" {
+			return r, false
+		}
+		m.mu.Lock()
+		c.media = granted
+		m.mu.Unlock()
 	}
-	m.mu.Lock()
-	c.media = granted
-	m.mu.Unlock()
 	m.o.Watched(true)
-	m.o.Record(c.owner, "support.accept", "allowed", mediaText(m.open(c)))
+	m.o.Record(c.owner, action, "allowed", mediaText(m.open(c)))
 	m.setState(c, StateOpening)
 	if err := m.indicate(c.ctx, c, true); err != nil {
 		if r := causeOf(c); r != "" {
@@ -203,6 +223,9 @@ func (m *Manager) flow(c *call) (reason string, shown bool) {
 	}
 	go m.watch(c)
 	m.notice(c, true)
+	if r := m.countdown(c); r != "" {
+		return r, true
+	}
 	octx, cancel := context.WithTimeout(c.ctx, m.o.JoinTimeout)
 	defer cancel()
 	if _, err := c.h.Call(octx, "support.open", map[string]string{"ticket": c.ticket}); err != nil && c.ctx.Err() == nil {
@@ -220,6 +243,54 @@ func (m *Manager) flow(c *call) (reason string, shown bool) {
 	m.o.Log.Info("görüşme başladı", "by", c.owner.Name(), "media", m.open(c))
 	<-c.ctx.Done()
 	return causeOf(c), true
+}
+
+// ready: ekran kilitliyken sormadan görüşme başlamaz.
+func (m *Manager) ready(c *call) string {
+	ctx, cancel := context.WithTimeout(c.ctx, 5*time.Second)
+	defer cancel()
+	raw, err := c.h.Call(ctx, "support.ready", nil)
+	var res struct {
+		Locked *bool `json:"locked"`
+	}
+	if err == nil {
+		err = json.Unmarshal(raw, &res)
+	}
+	switch r := causeOf(c); {
+	case r != "":
+		return r
+	case err != nil || res.Locked == nil:
+		m.o.Log.Error("oturumun durumu okunamadı", "err", err)
+		return ReasonIndicatorFailed
+	case *res.Locked:
+		return ReasonLocked
+	}
+	return ""
+}
+
+// countdown göstergeyi her saniye yenileyerek sayar; sorulmuşsa beklemez. Bu sürede bitirilen ya da
+// göstergesi kaybolan görüşmede hiçbir ortam açılmaz.
+func (m *Manager) countdown(c *call) string {
+	for {
+		m.mu.Lock()
+		left := c.starts
+		m.mu.Unlock()
+		if left == 0 {
+			return causeOf(c)
+		}
+		if r := wait(c, nil, m.o.Second, "tick"); r != "tick" {
+			return r
+		}
+		m.mu.Lock()
+		c.starts--
+		m.mu.Unlock()
+		if err := m.indicate(c.ctx, c, true); err != nil {
+			if r := causeOf(c); r != "" {
+				return r
+			}
+			return ReasonIndicatorLost
+		}
+	}
 }
 
 // open, o an açık olan ortamlardır.
@@ -387,21 +458,24 @@ func (m *Manager) indicate(ctx context.Context, c *call, on bool) error {
 	c.strip.Lock()
 	defer c.strip.Unlock()
 	m.mu.Lock()
-	media, ended := union(c.media, c.coming), c.ended
+	media, ended, starts := union(c.media, c.coming), c.ended, c.starts
 	m.mu.Unlock()
 	if on && ended {
 		return nil // biten görüşmenin göstergesi yeniden açılmasın
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	_, err := c.h.Call(ctx, "support.indicator", map[string]any{"active": on, "name": c.owner.Name(), "media": media})
+	_, err := c.h.Call(ctx, "support.indicator", map[string]any{"active": on, "name": c.owner.Name(), "media": media, "seconds": starts})
 	return err
 }
 
 func (m *Manager) notice(c *call, started bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	if _, err := c.h.Call(ctx, "support.notify", map[string]any{"name": c.owner.Name(), "started": started}); err != nil {
+	m.mu.Lock()
+	seconds := c.starts
+	m.mu.Unlock()
+	if _, err := c.h.Call(ctx, "support.notify", map[string]any{"name": c.owner.Name(), "started": started, "seconds": seconds}); err != nil {
 		m.o.Log.Warn("görüşme bildirimi gösterilemedi", "err", err)
 	}
 }
@@ -435,7 +509,8 @@ func (m *Manager) finish(c *call, reason string, shown bool) {
 	m.mu.Lock()
 	c.ended = true
 	peer := c.peer
-	if reason == ReasonRejected || reason == ReasonTimeout {
+	switch reason {
+	case ReasonRejected, ReasonTimeout, ReasonUserEnded: // bitiren kişi hemen yeniden aranmasın
 		m.denied[c.client] = time.Now().Add(m.o.Cooldown)
 	}
 	m.mu.Unlock()
@@ -492,6 +567,9 @@ func (m *Manager) setState(c *call, s string) {
 	m.mu.Lock()
 	c.state = s
 	data := map[string]any{"callId": c.id, "state": s, "media": slices.Clone(c.media)}
+	if c.starts > 0 {
+		data["seconds"] = c.starts
+	}
 	peer, ended := c.peer, c.ctx.Err() != nil
 	m.mu.Unlock()
 	if ended {

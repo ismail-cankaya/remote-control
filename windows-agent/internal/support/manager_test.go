@@ -61,6 +61,8 @@ type desk struct {
 	dead         chan struct{}
 	indicatorErr error
 	openErr      error
+	locked       bool
+	seconds      []int // göstergenin gösterdiği kalan süreler
 	onOpen       func(ticket string)
 	onKill       func()
 }
@@ -78,6 +80,7 @@ func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMes
 		Started bool     `json:"started"`
 		Media   []string `json:"media"`
 		Ticket  string   `json:"ticket"`
+		Seconds int      `json:"seconds"`
 	}
 	_ = json.Unmarshal(b, &p)
 	select {
@@ -109,6 +112,8 @@ func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMes
 		case <-d.dead:
 			return nil, errDead
 		}
+	case "support.ready":
+		return json.Marshal(map[string]bool{"locked": d.locked})
 	case "support.dismiss":
 		d.dismissed <- struct{}{}
 	case "support.indicator":
@@ -117,6 +122,9 @@ func (d *desk) Call(ctx context.Context, method string, params any) (json.RawMes
 		}
 		d.mu.Lock()
 		d.shown, d.media = p.Active, p.Media
+		if p.Active {
+			d.seconds = append(d.seconds, p.Seconds)
+		}
 		d.mu.Unlock()
 	case "support.open":
 		if d.openErr != nil {
@@ -261,7 +269,7 @@ func with(dir string) string { return strings.Replace(duplex, "sendrecv", dir, 1
 func establish(t *testing.T, m *Manager, d *desk, phone *party, media ...Medium) (*app, string) {
 	t.Helper()
 	a := newApp(m, d)
-	id, err := m.Request(phone, "c1", media)
+	id, err := m.Request(phone, "c1", media, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +306,7 @@ func TestCall(t *testing.T) {
 	if !phone.has("support.offer:") || !a.has("support.answer:") {
 		t.Fatal("sinyal iletilmedi")
 	}
-	if _, err := m.Request(&party{name: "Öteki"}, "c2", []Medium{PCMic}); !errors.Is(err, ErrBusy) {
+	if _, err := m.Request(&party{name: "Öteki"}, "c2", []Medium{PCMic}, false); !errors.Is(err, ErrBusy) {
 		t.Fatalf("ikinci görüşme: %v", err)
 	}
 	if err := m.End(phone, id, ""); err != nil {
@@ -318,7 +326,7 @@ func TestNotAccepted(t *testing.T) {
 		t.Run(reason, func(t *testing.T) {
 			m, d, phone, _ := setup(t, nil)
 			newApp(m, d)
-			if _, err := m.Request(phone, "c1", []Medium{PCMic}); err != nil {
+			if _, err := m.Request(phone, "c1", []Medium{PCMic}, false); err != nil {
 				t.Fatal(err)
 			}
 			d.answer <- reason
@@ -330,7 +338,7 @@ func TestNotAccepted(t *testing.T) {
 			if d.called("support.indicator") || d.called("support.open") {
 				t.Fatal("kabul edilmeden uygulama açılmamalı")
 			}
-			_, err := m.Request(phone, "c1", []Medium{PCMic})
+			_, err := m.Request(phone, "c1", []Medium{PCMic}, false)
 			var wait *CooldownError
 			if got := errors.As(err, &wait); got != (reason != "locked") {
 				t.Fatalf("bekleme: %v", err)
@@ -352,7 +360,7 @@ func testIndicatorFirst(t *testing.T, md Medium) {
 		m, d, phone, _ := setup(t, nil)
 		a := newApp(m, d)
 		d.indicatorErr = errors.New("pencere açılamadı")
-		id, _ := m.Request(phone, "c1", []Medium{md})
+		id, _ := m.Request(phone, "c1", []Medium{md}, false)
 		d.answer <- "yes"
 		eventually(t, "bitti", func() bool { return !m.Active() })
 		if d.called("support.open") || a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorFailed) {
@@ -365,7 +373,7 @@ func testIndicatorFirst(t *testing.T, md Medium) {
 	t.Run("soru açılamıyor", func(t *testing.T) {
 		m, d, phone, _ := setup(t, nil)
 		a := newApp(m, d)
-		_, _ = m.Request(phone, "c1", []Medium{md})
+		_, _ = m.Request(phone, "c1", []Medium{md}, false)
 		close(d.dead)
 		eventually(t, "bitti", func() bool { return !m.Active() })
 		if a.micOpen() || !phone.has("support.ended:"+ReasonIndicatorFailed) {
@@ -398,7 +406,7 @@ func testIndicatorFirst(t *testing.T, md Medium) {
 		if _, err := m.Join(stranger, ""); !errors.Is(err, ErrNoCall) {
 			t.Fatal(err)
 		}
-		_, _ = m.Request(phone, "c1", []Medium{md})
+		_, _ = m.Request(phone, "c1", []Medium{md}, false)
 		if _, err := m.Join(stranger, ""); !errors.Is(err, ErrNoCall) {
 			t.Fatal(err)
 		}
@@ -428,7 +436,7 @@ func testIndicatorFirst(t *testing.T, md Medium) {
 
 func TestCancelWhileAsking(t *testing.T) {
 	m, d, phone, _ := setup(t, nil)
-	id, _ := m.Request(phone, "c1", []Medium{PCMic})
+	id, _ := m.Request(phone, "c1", []Medium{PCMic}, false)
 	eventually(t, "soru", func() bool { return d.called("support.confirm") })
 	if !m.Prompting() {
 		t.Fatal("soru açık")
@@ -441,7 +449,7 @@ func TestCancelWhileAsking(t *testing.T) {
 	if err := m.End(phone, id, ""); !errors.Is(err, ErrNoCall) {
 		t.Fatal(err)
 	}
-	if _, err := m.Request(phone, "c1", []Medium{PCMic}); err != nil {
+	if _, err := m.Request(phone, "c1", []Medium{PCMic}, false); err != nil {
 		t.Fatalf("vazgeçen beklemez: %v", err)
 	}
 	m.ConnClosed(phone)
@@ -475,7 +483,7 @@ func TestCloseMedium(t *testing.T) {
 func TestPartialAcceptance(t *testing.T) {
 	m, d, phone, rec := setup(t, nil)
 	a := newApp(m, d)
-	id, err := m.Request(phone, "c1", []Medium{PCMic, PCCam, AdminCam})
+	id, err := m.Request(phone, "c1", []Medium{PCMic, PCCam, AdminCam}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -501,7 +509,7 @@ func TestPartialAcceptance(t *testing.T) {
 
 func TestAcceptedButNothingRequested(t *testing.T) {
 	m, d, phone, _ := setup(t, nil)
-	_, _ = m.Request(phone, "c1", []Medium{PCCam})
+	_, _ = m.Request(phone, "c1", []Medium{PCCam}, false)
 	d.answer <- "audio" // istenmeyen ortam kabul edilmiş sayılmaz
 	eventually(t, "ret", func() bool { return phone.has("support.ended:rejected") && !m.Active() })
 	if d.called("support.indicator") {
@@ -535,20 +543,20 @@ func TestFailures(t *testing.T) {
 	t.Run("uygulama yok", func(t *testing.T) {
 		m, d, phone, _ := setup(t, nil)
 		d.openErr = errors.New("dosya yok")
-		_, _ = m.Request(phone, "c1", []Medium{AdminMic})
+		_, _ = m.Request(phone, "c1", []Medium{AdminMic}, false)
 		d.answer <- "yes"
 		eventually(t, "bitti", func() bool { return phone.has("support.ended:no_app") && !m.Active() && !d.visible() })
 	})
 	t.Run("uygulama katılmıyor", func(t *testing.T) {
 		m, d, phone, _ := setup(t, func(o *Options) { o.JoinTimeout = 50 * time.Millisecond })
-		_, _ = m.Request(phone, "c1", []Medium{AdminMic})
+		_, _ = m.Request(phone, "c1", []Medium{AdminMic}, false)
 		d.answer <- "yes"
 		eventually(t, "bitti", func() bool { return phone.has("support.ended:no_app") && !m.Active() })
 	})
 	t.Run("bağlanamıyor", func(t *testing.T) {
 		m, d, phone, _ := setup(t, func(o *Options) { o.ConnectTimeout = 50 * time.Millisecond })
 		newApp(m, d)
-		_, _ = m.Request(phone, "c1", []Medium{AdminMic})
+		_, _ = m.Request(phone, "c1", []Medium{AdminMic}, false)
 		d.answer <- "yes"
 		eventually(t, "bitti", func() bool { return phone.has("support.ended:connect_failed") && !m.Active() })
 	})
@@ -560,7 +568,7 @@ func TestFailures(t *testing.T) {
 	})
 	t.Run("oturum yok", func(t *testing.T) {
 		m, _, phone, _ := setup(t, func(o *Options) { o.Helper = func() Caller { return nil } })
-		if _, err := m.Request(phone, "c1", []Medium{PCMic}); !errors.Is(err, ErrNoSession) {
+		if _, err := m.Request(phone, "c1", []Medium{PCMic}, false); !errors.Is(err, ErrNoSession) {
 			t.Fatal(err)
 		}
 	})
@@ -725,5 +733,71 @@ func TestEndWhileAdding(t *testing.T) {
 	eventually(t, "bitti", func() bool { return !m.Active() && !m.Prompting() })
 	if !d.called("support.dismiss") || phone.has("support.addDeclined:rejected") {
 		t.Fatal("soru kapanmalı")
+	}
+}
+
+// Sormadan başlayan görüşme: soru yok; şerit ve Bitir geri sayım boyunca görünür, bilet ve
+// mikrofon ancak sonra gelir.
+func TestDirectCall(t *testing.T) {
+	m, d, phone, rec := setup(t, func(o *Options) { o.Second = 10 * time.Millisecond })
+	a := newApp(m, d)
+	id, err := m.Request(phone, "c1", []Medium{PCMic}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	<-a.joinDone
+	d.mu.Lock()
+	seconds := slices.Clone(d.seconds)
+	d.mu.Unlock()
+	if a.joinErr != nil || a.unshown || !slices.Equal(seconds, []int{5, 4, 3, 2, 1, 0}) {
+		t.Fatalf("%v, gösterge %v", a.joinErr, seconds)
+	}
+	if d.called("support.confirm") || !d.called("support.notify") {
+		t.Fatal(d.calls)
+	}
+	if !rec.has("support.direct allowed pcMic") {
+		t.Fatalf("günlükte sorulmadığı yazmalı: %v", rec.all)
+	}
+	_ = m.Connected(a, id)
+	eventually(t, "etkin", func() bool { return phone.has("support.state:active") })
+}
+
+func TestDirectCallStopsBeforeMedia(t *testing.T) {
+	for _, reason := range []string{ReasonUserEnded, ReasonLocked, ReasonIndicatorLost} {
+		t.Run(reason, func(t *testing.T) {
+			m, d, phone, _ := setup(t, func(o *Options) { o.Second = time.Hour })
+			a := newApp(m, d)
+			_, _ = m.Request(phone, "c1", []Medium{PCMic, PCCam}, true)
+			eventually(t, "geri sayım", d.visible)
+			d.lost <- reason
+			eventually(t, "bitti", func() bool { return !m.Active() })
+			if d.called("support.open") || a.micOpen() || d.visible() || !phone.has("support.ended:"+reason) {
+				t.Fatalf("geri sayımda biten görüşme açılmamalı: %v", d.calls)
+			}
+			_, err := m.Request(phone, "c1", []Medium{PCMic}, true)
+			var wait *CooldownError
+			if got := errors.As(err, &wait); got != (reason == ReasonUserEnded) {
+				t.Fatalf("Bitir'den sonra beklenmeli: %v", err)
+			}
+		})
+	}
+	for name, c := range map[string]struct {
+		set  func(*desk)
+		want string
+	}{
+		"kilitli":                 {func(d *desk) { d.locked = true }, ReasonLocked},
+		"gösterge açılamıyor":     {func(d *desk) { d.indicatorErr = errors.New("x") }, ReasonIndicatorFailed},
+		"yardımcı yanıt vermiyor": {func(d *desk) { close(d.dead) }, ReasonIndicatorFailed},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m, d, phone, _ := setup(t, nil)
+			newApp(m, d)
+			c.set(d)
+			_, _ = m.Request(phone, "c1", []Medium{PCMic}, true)
+			eventually(t, "bitti", func() bool { return !m.Active() })
+			if d.called("support.open") || !phone.has("support.ended:"+c.want) {
+				t.Fatalf("%v %v", d.calls, phone.events)
+			}
+		})
 	}
 }

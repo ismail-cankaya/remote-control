@@ -14,7 +14,7 @@ import (
 type SupportService interface {
 	Active() bool
 	Prompting() bool
-	Request(owner support.Party, client string, media []support.Medium) (id string, err error)
+	Request(owner support.Party, client string, media []support.Medium, direct bool) (id string, err error)
 	Add(p support.Party, id string, media []support.Medium) error
 	Join(p support.Party, ticket string) (support.Joined, error)
 	Offer(p support.Party, id, sdp string) error
@@ -49,7 +49,7 @@ func (s *ControlServer) supportErr(err error) *rpcError {
 	case err == nil:
 		return nil
 	case errors.As(err, &wait):
-		return &rpcError{code: protocol.CodeUnavailable, message: "Az önce kabul edilmedi; biraz sonra yeniden deneyin",
+		return &rpcError{code: protocol.CodeUnavailable, message: "Az önce kabul edilmedi ya da bitirildi; biraz sonra yeniden deneyin",
 			data: map[string]any{"reason": "cooldown", "retryAfter": seconds(wait.RetryAfter)}}
 	case errors.Is(err, support.ErrBusy):
 		return unavailableReason("Başka bir görüşme sürüyor", "busy")
@@ -66,6 +66,13 @@ func (s *ControlServer) supportErr(err error) *rpcError {
 	}
 	s.d.Log.Error("görüşme hatası", "err", err)
 	return newErr(protocol.CodeInternal, "Görüşme işlemi yapılamadı")
+}
+
+// directCall: isteyenin Yönetici Modu açık ve bu bilgisayar sormadan görüşmeye izin veriyor
+// (ADR-0116). İstek geldiği anda bakılır.
+func (s *ControlServer) directCall(p support.Party) bool {
+	c, ok := p.(*conn)
+	return ok && s.d.AllowDirectCall != nil && s.d.AllowDirectCall() && s.d.Authz != nil && s.d.Authz.Active(c.subject().ID)
 }
 
 // support, `support.*` isteklerini iki kanal için işler; hangi ucun neyi yapabildiğini
@@ -94,9 +101,12 @@ func (s *ControlServer) support(p support.Party, client string, msg protocol.Mes
 		if perr != nil {
 			return nil, s.supportErr(perr)
 		}
-		id, rerr := sup.Request(p, client, media)
+		id, rerr := sup.Request(p, client, media, s.directCall(p))
 		if rerr != nil {
 			return nil, s.supportErr(rerr)
+		}
+		if c, ok := p.(*conn); ok && s.d.Authz != nil && !s.strict() { // sıkı modda yetki kapısı yazdı
+			s.d.Authz.Note(c.subject(), msg.Method)
 		}
 		return map[string]any{"callId": id, "timeoutSeconds": 60}, nil
 	case "support.add":

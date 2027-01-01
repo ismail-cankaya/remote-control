@@ -37,6 +37,7 @@ type settingsParams struct {
 	AllowSas             *bool   `json:"allowSas"`
 	AllowClipboard       *bool   `json:"allowClipboard"`
 	AllowAudio           *bool   `json:"allowAudio"`
+	AllowDirectCall      *bool   `json:"allowDirectCall"`
 	AllowBluetooth       *bool   `json:"allowBluetooth"`
 	StrictMode           *bool   `json:"strictMode"`
 	ElevationIdleMinutes *int    `json:"elevationIdleMinutes"`
@@ -53,6 +54,7 @@ func (p settingsParams) names() (names []string, pcOnly bool) {
 		{"allowHiddenIndicator", p.AllowHiddenIndicator != nil, true},
 		{"allowSas", p.AllowSas != nil, true},
 		{"allowAudio", p.AllowAudio != nil, true},
+		{"allowDirectCall", p.AllowDirectCall != nil, true},
 		{"strictMode", p.StrictMode != nil, true},
 		{"allowClipboard", p.AllowClipboard != nil, false},
 		{"allowBluetooth", p.AllowBluetooth != nil, false},
@@ -101,6 +103,7 @@ func (a *AdminServer) settingsMap() map[string]any {
 		"allowSas":             s.AllowSas(),
 		"allowClipboard":       s.AllowClipboard(),
 		"allowAudio":           s.AllowAudio(),
+		"allowDirectCall":      s.AllowDirectCall(),
 		"allowBluetooth":       s.AllowBluetooth(),
 		"strictMode":           s.StrictMode(),
 		"elevationIdleMinutes": s.ElevationIdleMinutes(),
@@ -135,6 +138,7 @@ func (a *AdminServer) applySettings(p settingsParams, remote bool) *rpcError {
 		apply(a, "allowHiddenIndicator", p.AllowHiddenIndicator, s.SetAllowHiddenIndicator, nil),
 		apply(a, "allowSas", p.AllowSas, s.SetAllowSas, nil),
 		apply(a, "allowAudio", p.AllowAudio, s.SetAllowAudio, nil),
+		apply(a, "allowDirectCall", p.AllowDirectCall, s.SetAllowDirectCall, nil),
 		apply(a, "allowBluetooth", p.AllowBluetooth, s.SetAllowBluetooth, c.d.BluetoothChanged),
 		apply(a, "allowClipboard", p.AllowClipboard, s.SetAllowClipboard, c.capabilitiesDirty),
 		apply(a, "strictMode", p.StrictMode, s.SetStrictMode, func() {

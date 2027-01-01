@@ -202,6 +202,7 @@ class AgentSettings {
     this.allowSas = false,
     this.allowClipboard,
     this.allowAudio,
+    this.allowDirectCall,
     this.allowBluetooth,
     this.deviceId,
     this.port,
@@ -224,6 +225,9 @@ class AgentSettings {
 
   /// Bilgisayarın sesi sormadan dinlenebilir (ADR-0047); 1.6.0 öncesi ajanda null.
   final bool? allowAudio;
+
+  /// Yönetici Modu açıkken istenen görüşme sorulmadan başlar (ADR-0116); 7.9 öncesi ajanda null.
+  final bool? allowDirectCall;
 
   /// Bluetooth'tan bağlanılabilir (ADR-0042); 1.15.1 öncesi ajanda null.
   final bool? allowBluetooth;
@@ -255,6 +259,10 @@ class AgentSettings {
         _ => null,
       },
       allowAudio: switch (m['allowAudio']) {
+        final bool v => v,
+        _ => null,
+      },
+      allowDirectCall: switch (m['allowDirectCall']) {
         final bool v => v,
         _ => null,
       },

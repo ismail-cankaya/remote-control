@@ -209,6 +209,9 @@ class _Admin implements AdminGateway {
       throw UnimplementedError();
   @override
   Future<AgentSettings> setAllowAudio(bool allow) => throw UnimplementedError();
+  @override
+  Future<AgentSettings> setAllowDirectCall(bool allow) =>
+      throw UnimplementedError();
 }
 
 void main() {

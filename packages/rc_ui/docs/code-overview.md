@@ -341,3 +341,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2027-01-01 | 7.7.2 | `PhoneTimeClient.set` kuralı olduğu gibi yollar (`PhoneLimit.toJson`). Ödev saati ve telefon `WeekHoursPage`'i kullanır, eski pencere kalktı |
 | 2027-01-01 | 7.8.0 | `screen/screen_zoom.dart`: büyütme hesabı (`rect`, `frame`, `cursor`). `screen_zoom_view.dart`: düğmeler, küçük harita, alan çerçevesi. `TouchToPcMapper.onPinch` iki parmağın yakınlaştırma mı kaydırma mı olduğuna kare tamamlanınca karar verir, dokunulan noktayı dokunulduğu anda çevirir |
 | 2027-01-01 | 7.8.1 | `ScreenSessionNotifier.pcCursor` ve `watchCursor`: bilgisayarın imleci yalnız görüntü onu izlerken istenir. Telefonun kendi hareketinden sonra yarım saniye dönen yer yok sayılır |
+| 2027-01-01 | 7.9.0 | `directCallProvider`: görüşme sayfasının düğmesi ve yazısı. Kararı bilgisayar verir |

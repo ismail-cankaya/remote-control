@@ -47,6 +47,7 @@ String auditActionText(RcLocalizations l10n, String action) => switch (action) {
   'message.send' => l10n.auditMessage,
   'support.request' => l10n.auditCallRequest,
   'support.accept' => l10n.auditCallAccept,
+  'support.direct' => l10n.auditCallDirect,
   'support.add' => l10n.auditCallAdd,
   'support.close' => l10n.auditCallClose,
   'support.end' => l10n.auditCallEnd,
@@ -119,7 +120,9 @@ String? auditDetailText(RcLocalizations l10n, AuditEntry e) =>
       'limited' => l10n.auditWhyLimited,
       'locked' => l10n.auditWhyLockedSettings,
       final d
-          when e.action == 'support.accept' || e.action == 'support.close' =>
+          when e.action == 'support.accept' ||
+              e.action == 'support.direct' ||
+              e.action == 'support.close' =>
         d.split(',').map((s) => mediumName(l10n, s)).join(', '),
       final d when e.action == 'admin.settings.set' =>
         d.split(',').map((s) => _settingName(l10n, s)).join(', '),
@@ -133,6 +136,7 @@ String _settingName(RcLocalizations l10n, String s) => switch (s) {
   'allowSas' => l10n.allowSas,
   'allowClipboard' => l10n.allowClipboard,
   'allowAudio' => l10n.allowAudio,
+  'allowDirectCall' => l10n.allowDirectCall,
   'allowBluetooth' => l10n.allowBluetooth,
   'strictMode' => l10n.strictMode,
   _ => s,

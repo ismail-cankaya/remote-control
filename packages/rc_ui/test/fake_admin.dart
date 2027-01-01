@@ -144,6 +144,15 @@ class FakeAdmin implements AdminGateway, AutomationGateway {
   }
 
   @override
+  Future<AgentSettings> setAllowDirectCall(bool allow) async {
+    calls.add('call $allow');
+    return settings_ = AgentSettings(
+      elevationMethod: settings_!.elevationMethod,
+      allowDirectCall: allow,
+    );
+  }
+
+  @override
   Future<AgentSettings> setAllowAudio(bool allow) async {
     calls.add('audio $allow');
     return settings_ = AgentSettings(

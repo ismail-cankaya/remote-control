@@ -36,6 +36,7 @@ abstract class AdminGateway {
 
   /// Bilgisayarın sesini sormadan dinleme izni (ADR-0047); yalnız PC.
   Future<AgentSettings> setAllowAudio(bool allow);
+  Future<AgentSettings> setAllowDirectCall(bool allow);
 
   /// Bluetooth'tan bağlanma izni (ADR-0042); yalnız PC.
   Future<AgentSettings> setAllowBluetooth(bool allow);

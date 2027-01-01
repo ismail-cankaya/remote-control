@@ -241,6 +241,15 @@ class _AgentPermissionsState extends ConsumerState<_AgentPermissions> {
                     ? null
                     : (v) => _save((gw) => gw.setAllowAudio(v)),
               ),
+            if (s.allowDirectCall case final allow?)
+              SwitchRow(
+                title: l10n.allowDirectCall,
+                subtitle: l10n.allowDirectCallHint,
+                value: allow,
+                onChanged: _saving
+                    ? null
+                    : (v) => _save((gw) => gw.setAllowDirectCall(v)),
+              ),
             SwitchRow(
               title: l10n.allowSas,
               subtitle: l10n.allowSasHint,

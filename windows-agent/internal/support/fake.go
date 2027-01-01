@@ -20,6 +20,8 @@ func (d devDesk) Call(ctx context.Context, method string, params any) (json.RawM
 	switch method {
 	case "support.confirm":
 		return json.RawMessage(`{"approved":true,"media":["pcMic","adminMic","pcCam","adminCam"]}`), nil
+	case "support.ready":
+		return json.RawMessage(`{"locked":false}`), nil
 	case "support.open":
 		b, _ := json.Marshal(params)
 		var p struct {

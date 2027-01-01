@@ -198,6 +198,7 @@ func Run(ctx context.Context, log *slog.Logger, opt Options) error {
 		}()
 	}
 	deps.AllowClipboard = settings.AllowClipboard
+	deps.AllowDirectCall = settings.AllowDirectCall
 	var calls *support.Manager  // görüşmeler; yalnız yardımcıyla
 	var screens *screen.Manager // aşağıda kurulur; onay sorusunu o sorar
 	lim := &limits{}

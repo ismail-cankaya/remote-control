@@ -181,6 +181,12 @@ class AdminClient {
         await _ch.request('admin.settings.set', {'allowAudio': allow}),
       );
 
+  /// Yönetici Modu açık kumandanın görüşmesini sormadan başlatma izni (ADR-0116).
+  Future<AgentSettings> setAllowDirectCall(bool allow) async =>
+      AgentSettings.fromJson(
+        await _ch.request('admin.settings.set', {'allowDirectCall': allow}),
+      );
+
   /// Ajanın pencerelerinin dili (`tr`, `en`; ADR-0093).
   Future<AgentSettings> setLanguage(String language) async =>
       AgentSettings.fromJson(

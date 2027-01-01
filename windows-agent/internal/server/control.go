@@ -73,6 +73,8 @@ type ControlDeps struct {
 	// BluetoothChanged, Bluetooth izni değişince çağrılır; nil olabilir.
 	BluetoothChanged func()
 
+	// AllowDirectCall, sormadan görüşme ayarıdır (ADR-0116); nil → hep sorulur.
+	AllowDirectCall func() bool
 	// AllowClipboard, pano paylaşımı iznidir (clipboard.*, ADR-0038); nil → izin yok.
 	AllowClipboard func() bool
 

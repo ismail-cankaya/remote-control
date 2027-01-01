@@ -2571,8 +2571,7 @@ class RcLocalizationsTr extends RcLocalizations {
   String get overviewCall => 'Bilgisayar başındaki kişiyle konuşma';
 
   @override
-  String get callHint =>
-      'Bilgisayardaki kişi kabul edince başlar. Görüşme kaydedilmez.';
+  String get callHint => 'Bilgisayardaki kişi kabul edince başlar.';
 
   @override
   String get callReceive => 'Ses al';
@@ -2699,7 +2698,7 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String callCooldown(int n) {
-    return 'İsteğiniz kabul edilmedi. $n saniye sonra yeniden isteyebilirsiniz.';
+    return '$n saniye sonra yeniden isteyebilirsiniz.';
   }
 
   @override
@@ -3788,6 +3787,28 @@ class RcLocalizationsTr extends RcLocalizations {
 
   @override
   String get allowAudio => 'Sesi sormadan dinleme';
+
+  @override
+  String get allowDirectCall => 'Sormadan görüşme';
+
+  @override
+  String get allowDirectCallHint =>
+      'Yönetici Modu açıkken istenen görüşme 5 saniye sonra kendiliğinden başlar. Ekranın üstünde görüşme uyarısı ve Bitir düğmesi görünür.';
+
+  @override
+  String get callStart => 'Görüşmeyi başlat';
+
+  @override
+  String get callStartHint =>
+      'Sorulmadan başlar. Bilgisayarda görüşme uyarısı görünür.';
+
+  @override
+  String callStarting(int n) {
+    return '$n saniye sonra başlıyor';
+  }
+
+  @override
+  String get auditCallDirect => 'Görüşme sorulmadan başladı';
 
   @override
   String get allowAudioHint =>

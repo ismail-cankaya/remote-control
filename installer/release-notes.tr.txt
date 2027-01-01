@@ -1,3 +1,4 @@
+Bilgisayarda izin verirseniz Yönetici Modu açıkken görüşme sorulmadan başlar. Görüşme uyarısı hep görünür.
 Yakınlaştırdığınız görüntü bilgisayarın kendi faresini de takip eder. Fare başka ekrana geçerse söylenir.
 Telefonda bilgisayarın ekranını iki parmakla ya da düğmelerle yakınlaştırabilirsiniz. Görüntü fareyi takip edebilir ya da seçtiğiniz alanda kalır.
 Dijital denge artık 1.8.0 sürümünü kurar. Bir günü tamamen kapatmak, sitelere süre koymak ve iki bilgisayarda ortak süre için bilgisayarda Dijital dengeyi güncelleyin.

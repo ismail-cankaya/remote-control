@@ -42,7 +42,7 @@ func TestRemoteSettings(t *testing.T) {
 	}
 	c.elevate()
 	for _, p := range []map[string]any{
-		{"elevationMethod": "prompt"}, {"allowHiddenIndicator": true}, {"allowSas": true}, {"allowAudio": true}, {"strictMode": true},
+		{"elevationMethod": "prompt"}, {"allowHiddenIndicator": true}, {"allowSas": true}, {"allowAudio": true}, {"allowDirectCall": true}, {"strictMode": true},
 		{"AllowSas": true},                          // büyük harf farkı kaçış yolu olmasın
 		{"allowClipboard": false, "allowSas": true}, // izinli ayarın yanında
 	} {
@@ -50,7 +50,7 @@ func TestRemoteSettings(t *testing.T) {
 			t.Errorf("%v: %q", p, got)
 		}
 	}
-	if set.method != "password" || set.hidden || set.sas || set.audio || set.StrictMode() || !set.AllowClipboard() {
+	if set.method != "password" || set.hidden || set.sas || set.audio || set.AllowDirectCall() || set.StrictMode() || !set.AllowClipboard() {
 		t.Fatal("bilgisayara özel ayar uzaktan değişti")
 	}
 	r := resultOf(t, c.call("admin.settings.set", map[string]any{"allowClipboard": false, "allowBluetooth": false, "elevationIdleMinutes": 30}))

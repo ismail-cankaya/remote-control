@@ -31,6 +31,7 @@ void main() {
             Cap.supportVideo,
             Cap.supportAdd,
             Cap.adminElevation,
+            Cap.adminRemote,
             Cap.screenView,
             Cap.screenControl,
           },
@@ -112,6 +113,51 @@ void main() {
       expect(find.text('Görüşme bitti'), findsOneWidget);
       expect(c.read(supportCallProvider)!.live, isFalse);
     });
+
+    testWidgets(
+      'sormadan başlayan görüşme: düğme, geri sayım, mikrofon sonra',
+      (t) async {
+        final c = await open(t);
+        session.admin.events_.add(
+          const RcEvent('admin.settings.changed', {
+            'elevationMethod': 'password',
+            'allowDirectCall': true,
+          }),
+        );
+        await settle(t);
+        expect(find.text('Görüşme iste'), findsNothing);
+        expect(
+          find.text('Sorulmadan başlar. Bilgisayarda görüşme uyarısı görünür.'),
+          findsOneWidget,
+        );
+        await t.tap(find.text('Görüşmeyi başlat'));
+        await settle(t);
+        await event(
+          t,
+          const SupportStateChanged(
+            'g1',
+            SupportState.opening,
+            both,
+            startsIn: 5,
+          ),
+        );
+        expect(find.text('5 saniye sonra başlıyor'), findsOneWidget);
+        expect(peers, 0);
+        await event(
+          t,
+          const SupportStateChanged('g1', SupportState.connecting, both),
+        );
+        expect(find.text('Bağlanıyor'), findsOneWidget);
+        await t.tap(find.text('Görüşmeyi bitir'));
+        await settle(t);
+
+        // Yönetici Modu kapanınca yeniden sorulur.
+        session.elevation.active = false;
+        c.invalidate(elevationProvider('pc-1'));
+        await settle(t);
+        expect(find.text('Görüşme iste'), findsOneWidget);
+      },
+    );
 
     testWidgets('dört ortam: görüntüler, kapatma ve kamera çevirme', (t) async {
       await open(t);

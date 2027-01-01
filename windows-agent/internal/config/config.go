@@ -49,6 +49,9 @@ type Config struct {
 	// AllowAudio: kumandalar bilgisayarın sesini sormadan dinleyebilir (ADR-0047). Varsayılan
 	// kapalı: her dinlemede bu PC'de sorulur; yalnız PC'den değişir.
 	AllowAudio bool `json:"allowAudio"`
+	// AllowDirectCall: Yönetici Modu açık kumandanın görüşmesi sorulmadan başlar (ADR-0116).
+	// Varsayılan kapalı; yalnız PC'den değişir.
+	AllowDirectCall bool `json:"allowDirectCall"`
 	// AllowBluetooth: eşleşmiş kumandalar ağ yokken Bluetooth'tan bağlanabilir (ADR-0042).
 	// Varsayılan açık; yalnız PC'den değişir.
 	AllowBluetooth bool `json:"allowBluetooth"`
@@ -105,6 +108,7 @@ type Settings struct {
 	sasPol bool
 	clip   bool
 	audio  bool
+	call   bool
 	bt     bool
 	strict bool
 	idle   int
@@ -118,7 +122,7 @@ func OpenSettings(path string) (*Settings, error) {
 		return nil, err
 	}
 	return &Settings{path: path, method: c.ElevationMethod, hidden: c.AllowHiddenIndicator,
-		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, bt: c.AllowBluetooth, strict: c.StrictMode, idle: c.ElevationIdleMinutes, lang: c.Language}, nil
+		sas: c.AllowSas, sasPol: c.SasPolicyTouched, clip: c.AllowClipboard, audio: c.AllowAudio, call: c.AllowDirectCall, bt: c.AllowBluetooth, strict: c.StrictMode, idle: c.ElevationIdleMinutes, lang: c.Language}, nil
 }
 
 // ElevationMethod geçerli onay yöntemidir.
@@ -218,6 +222,14 @@ func (s *Settings) SetSasTouched(v bool) error {
 
 // AllowAudio, bilgisayarın sesini sormadan dinleme iznidir.
 func (s *Settings) AllowAudio() bool { return s.boolean(&s.audio) }
+
+// AllowDirectCall, görüşmeyi sormadan başlatma iznidir.
+func (s *Settings) AllowDirectCall() bool { return s.boolean(&s.call) }
+
+// SetAllowDirectCall izni kaydeder.
+func (s *Settings) SetAllowDirectCall(v bool) error {
+	return s.setBoolean("allowDirectCall", &s.call, v)
+}
 
 // SetAllowAudio izni kaydeder.
 func (s *Settings) SetAllowAudio(v bool) error { return s.setBoolean("allowAudio", &s.audio, v) }

@@ -69,9 +69,17 @@ sealed class SupportEvent {
 }
 
 final class SupportStateChanged extends SupportEvent {
-  const SupportStateChanged(super.callId, this.state, this.media);
+  const SupportStateChanged(
+    super.callId,
+    this.state,
+    this.media, {
+    this.startsIn,
+  });
   final SupportState state;
   final Set<SupportMedium> media;
+
+  /// Sorulmadan başlıyor: ortamların açılmasına kalan saniye (ADR-0116).
+  final int? startsIn;
 }
 
 /// Açık ortamlar değişti.
@@ -138,7 +146,8 @@ abstract interface class SupportApi {
   });
 }
 
-/// Kumanda: görüşmeyi ister. Yönetici Modu gerekir, bilgisayarda kabul sorulur.
+/// Kumanda: görüşmeyi ister. Bilgisayarda kabul sorulur; Yönetici Modu açıksa ve bilgisayar izin
+/// veriyorsa sorulmadan başlar (ADR-0116).
 abstract interface class SupportAdminApi implements SupportApi {
   Future<String> request(Set<SupportMedium> media);
 
@@ -186,6 +195,10 @@ class SupportClient implements SupportAdminApi, SupportPcApi {
             id,
             s,
             SupportMedium.parse(d['media']),
+            startsIn: switch (d['seconds']) {
+              final int n when n > 0 => n,
+              _ => null,
+            },
           ),
           null => null,
         },

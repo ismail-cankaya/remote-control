@@ -201,6 +201,20 @@ func TestAllowAudioDefaultsOffAndPersists(t *testing.T) {
 	}
 }
 
+func TestAllowDirectCallDefaultsOffAndPersists(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	s, err := OpenSettings(path)
+	if err != nil || s.AllowDirectCall() {
+		t.Fatalf("varsayılan açık: %v", err)
+	}
+	if err := s.SetAllowDirectCall(true); err != nil {
+		t.Fatal(err)
+	}
+	if s, err = OpenSettings(path); err != nil || !s.AllowDirectCall() || s.AllowAudio() {
+		t.Fatalf("kalıcı değil: %v", err)
+	}
+}
+
 func TestAllowBluetoothDefaultsOnAndPersists(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	s, err := OpenSettings(path)

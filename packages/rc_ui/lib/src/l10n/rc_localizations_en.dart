@@ -2596,8 +2596,7 @@ class RcLocalizationsEn extends RcLocalizations {
   String get overviewCall => 'Talk with the person at the computer';
 
   @override
-  String get callHint =>
-      'Starts when the person at the computer accepts. The call isn\'t recorded.';
+  String get callHint => 'Starts when the person at the computer accepts.';
 
   @override
   String get callReceive => 'Receive audio';
@@ -2724,7 +2723,7 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String callCooldown(int n) {
-    return 'Your request wasn\'t accepted. You can ask again in $n seconds.';
+    return 'You can ask again in $n seconds.';
   }
 
   @override
@@ -3819,6 +3818,28 @@ class RcLocalizationsEn extends RcLocalizations {
 
   @override
   String get allowAudio => 'Listen without asking';
+
+  @override
+  String get allowDirectCall => 'Calls without asking';
+
+  @override
+  String get allowDirectCallHint =>
+      'A call requested with Admin Mode on starts by itself after 5 seconds. The call notice and the End button are shown at the top of the screen.';
+
+  @override
+  String get callStart => 'Start the call';
+
+  @override
+  String get callStartHint =>
+      'Starts without asking. The computer shows a call notice.';
+
+  @override
+  String callStarting(int n) {
+    return 'Starting in $n seconds';
+  }
+
+  @override
+  String get auditCallDirect => 'Call started without asking';
 
   @override
   String get allowAudioHint =>

@@ -23,7 +23,10 @@ List<String> callNotes(RcLocalizations l10n, SupportCall c) => [
   if (c.failed.isNotEmpty) l10n.callFailed(mediaNames(l10n, c.failed)),
 ];
 
-String callStateText(RcLocalizations l10n, SupportState s) => switch (s) {
+String callStateText(RcLocalizations l10n, SupportCall c) => switch (c.state) {
+  SupportState.opening when c.startsIn != null => l10n.callStarting(
+    c.startsIn!,
+  ),
   SupportState.asking => l10n.callAsking,
   SupportState.opening => l10n.callOpening,
   SupportState.connecting => l10n.callConnecting,

@@ -55,6 +55,8 @@ type SettingsStore interface {
 	SetAllowClipboard(v bool) error
 	AllowAudio() bool
 	SetAllowAudio(v bool) error
+	AllowDirectCall() bool
+	SetAllowDirectCall(v bool) error
 	AllowBluetooth() bool
 	SetAllowBluetooth(v bool) error
 	ElevationIdleMinutes() int

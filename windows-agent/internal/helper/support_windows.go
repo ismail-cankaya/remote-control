@@ -78,18 +78,21 @@ func (s *WindowsSupport) DismissCall() {
 	}
 }
 
-func (s *WindowsSupport) CallIndicator(active bool, name string, media []string) error {
+func (s *WindowsSupport) CallIndicator(active bool, name string, media []string, seconds int) error {
 	return updateIndicator(func(n *indicatorNote) {
-		n.call, n.callName, n.callMedia = active, name, media
+		n.call, n.callName, n.callMedia, n.callIn = active, name, media, seconds
 	})
 }
 
 func (s *WindowsSupport) CallIndicatorShown() bool { return callShown() }
 func (s *WindowsSupport) CallEndPressed() bool     { return ind.endPressed.Load() }
 
-func (s *WindowsSupport) NotifyCall(name string, started bool) error {
+func (s *WindowsSupport) NotifyCall(name string, started bool, seconds int) error {
 	text := lang.T("Görüşme bitti", "Call ended")
-	if started {
+	switch {
+	case started && seconds > 0:
+		text = lang.T("Görüşme birazdan başlıyor. Durdurmak için ekranın üstündeki Bitir düğmesine basın.", "A call is about to start. To stop it, press the End button at the top of the screen.")
+	case started:
 		text = lang.T("Görüşme başladı. Bitirmek için ekranın üstündeki Bitir düğmesine basın.", "Call started. To end it, press the End button at the top of the screen.")
 	}
 	s.mu.Lock()

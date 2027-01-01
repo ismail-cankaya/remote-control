@@ -367,6 +367,9 @@ class ChannelAdminGateway
   @override
   Future<AgentSettings> setAllowAudio(bool allow) =>
       throw UnsupportedError('telefonun sesi dinlenemez');
+  @override
+  Future<AgentSettings> setAllowDirectCall(bool allow) =>
+      throw UnsupportedError('telefonun sesi dinlenemez');
 
   @override
   Future<AgentSettings> setAllowBluetooth(bool allow) =>

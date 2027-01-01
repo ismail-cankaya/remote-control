@@ -8,6 +8,8 @@ import '../l10n/rc_localizations.dart';
 import '../nav/device_sections.dart';
 import '../nav/nav_state.dart';
 import '../screens/device/device_page.dart' show SectionBody;
+import '../state/device_admin.dart';
+import '../state/elevation.dart';
 import '../theme/rc_colors.dart';
 import '../widgets/admin_mode.dart';
 import '../widgets/page_frame.dart';
@@ -17,7 +19,15 @@ import 'call_text.dart';
 import 'call_video.dart';
 import 'support_call.dart';
 
-/// Yöneticinin görüşme sayfası (ADR-0067): ortamlar seçilir, bilgisayarda kabul beklenir.
+/// Görüşme bilgisayarda sorulmadan başlar: Yönetici Modu açık ve bilgisayar izin veriyor
+/// (ADR-0116). Kararı istek gelince bilgisayar verir, bu yalnız sayfanın yazılarıdır.
+final directCallProvider = Provider.autoDispose.family<bool, String>(
+  (ref, id) =>
+      ref.watch(elevationProvider(id).select((s) => s?.active == true)) &&
+      ref.watch(deviceSettingsProvider(id)).value?.allowDirectCall == true,
+);
+
+/// Görüşme sayfası (ADR-0067): ortamlar seçilir, görüşme istenir ya da başlatılır.
 class CallPage extends ConsumerStatefulWidget {
   const CallPage({
     super.key,
@@ -81,6 +91,7 @@ class _CallPageState extends ConsumerState<CallPage> {
       );
     }
     final other = call != null && call.live;
+    final direct = ref.watch(directCallProvider(widget.deviceId));
     final why = switch ((_error, call)) {
       (final Object e, _) => describeCallError(l10n, e),
       (_, SupportCall(:final ended?)) when mine => callEndText(l10n, ended),
@@ -130,13 +141,17 @@ class _CallPageState extends ConsumerState<CallPage> {
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton.icon(
             icon: const Icon(Icons.call),
-            label: Text(l10n.callRequest),
+            label: Text(direct ? l10n.callStart : l10n.callRequest),
             onPressed: _busy || other || _media.isEmpty ? null : _start,
           ),
         ),
         const SizedBox(height: 12),
         Text(
-          other ? l10n.callOther(call.name) : l10n.callHint,
+          other
+              ? l10n.callOther(call.name)
+              : direct
+              ? l10n.callStartHint
+              : l10n.callHint,
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: c.muted),
         ),
@@ -329,7 +344,7 @@ class _CallStatusState extends State<CallStatus> {
 
   @override
   Widget build(BuildContext context) {
-    final text = callStateText(RcLocalizations.of(context), widget.call.state);
+    final text = callStateText(RcLocalizations.of(context), widget.call);
     final since = widget.call.since;
     if (widget.compact) {
       return Semantics(
@@ -371,7 +386,7 @@ class CallBar extends ConsumerWidget {
       child: NavRow(
         icon: Icons.call,
         title: call.name,
-        subtitle: callStateText(l10n, call.state),
+        subtitle: callStateText(l10n, call),
         onTap: () {
           final nav = ref.read(navProvider.notifier);
           if (call.deviceId case final id?

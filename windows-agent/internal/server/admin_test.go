@@ -243,6 +243,7 @@ type fakeSettings struct {
 	sasErr error
 	noClip atomic.Bool
 	audio  bool
+	call   atomic.Bool
 	noBT   bool
 	strict atomic.Bool
 }
@@ -265,6 +266,12 @@ func (f *fakeSettings) SetAllowBluetooth(v bool) error {
 func (f *fakeSettings) AllowAudio() bool { return f.audio }
 func (f *fakeSettings) SetAllowAudio(v bool) error {
 	f.audio = v
+	return nil
+}
+
+func (f *fakeSettings) AllowDirectCall() bool { return f.call.Load() }
+func (f *fakeSettings) SetAllowDirectCall(v bool) error {
+	f.call.Store(v)
 	return nil
 }
 
