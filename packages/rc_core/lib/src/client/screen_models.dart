@@ -140,8 +140,21 @@ sealed class ScreenEvent {
           {'width': final int w, 'height': final int h} => ScreenResized(w, h),
           _ => null,
         },
+        'screen.cursor' => switch (data) {
+          {'monitor': final int m, 'x': final num x, 'y': final num y} =>
+            ScreenCursor(m, x.toDouble(), y.toDouble()),
+          _ => null,
+        },
         _ => null,
       };
+}
+
+/// Bilgisayarın imleci [monitor] ekranında, o ekrana göre 0–1 arası [x], [y] noktasında
+/// (ADR-0115).
+final class ScreenCursor extends ScreenEvent {
+  const ScreenCursor(this.monitor, this.x, this.y);
+  final int monitor;
+  final double x, y;
 }
 
 /// Yayın bitti: `client`, `connection`, `ice`, `session_change`, `helper_exit`, `error`,

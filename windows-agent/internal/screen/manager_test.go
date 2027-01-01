@@ -597,3 +597,26 @@ func TestSendSasOnlyOwnerAndAllowed(t *testing.T) {
 		t.Fatalf("izinli: err=%v sent=%d", err, sent)
 	}
 }
+
+func TestCursorReachesOnlyOwner(t *testing.T) {
+	r := newManagerRig(t)
+	owner := &fakeOwner{}
+	if err := r.m.Cursor(context.Background(), owner, true); !errors.Is(err, ErrNotStreaming) {
+		t.Fatalf("yayın yokken Cursor = %v", err)
+	}
+	if _, err := r.m.Start(context.Background(), owner, 0, capture.Low, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.m.Cursor(context.Background(), &fakeOwner{}, true); !errors.Is(err, ErrNotStreaming) {
+		t.Fatalf("başkasının Cursor'ı = %v", err)
+	}
+	if err := r.m.Cursor(context.Background(), owner, true); err != nil {
+		t.Fatal(err)
+	}
+	p := r.l.last()
+	if calls, _, _ := p.snapshot(); calls[len(calls)-1] != `screen.cursor {"active":true}` {
+		t.Fatalf("çağrılar = %v", calls)
+	}
+	_ = p.media.WriteEvent("cursor", map[string]any{"monitor": 1, "x": 0.5, "y": 0.25})
+	waitEvent(t, owner, `screen.cursor {"monitor":1,"x":0.5,"y":0.25}`)
+}

@@ -19,6 +19,7 @@ void main() {
     FakePrefsStore? store,
     Size size = const Size(390, 844),
     bool guest = false,
+    Object? cursorError,
   }) async {
     t.view
       ..physicalSize = size
@@ -36,6 +37,7 @@ void main() {
         guest: guest,
       ),
     );
+    session.cursorError = cursorError;
     peer = FakeScreenPeer();
     await t.pumpWidget(
       app(
@@ -199,14 +201,96 @@ void main() {
     expect(peer.sent, isEmpty);
   });
 
+  const old = RcRemoteException('unknown_method', 'yok');
+  Future<void> cursor(WidgetTester t, double x, {int monitor = 0}) async {
+    session.screenEventsCtl.add(ScreenCursor(monitor, x, .5));
+    await settle(t);
+  }
+
+  testWidgets('bilgisayarın faresi oynayınca görüntü kayar', (t) async {
+    await start(t, prefs: const AppPrefs(touchMode: TouchMode.touchpad));
+    await openBar(t);
+    expect(session.screenCalls, isNot(contains('cursor:true')));
+    await t.tap(find.text('Doldur'));
+    await settle(t);
+    expect(session.screenCalls.last, 'cursor:true');
+    final before = video(t).left;
+    await cursor(t, .95);
+    expect(video(t).left, lessThan(before));
+
+    // Touchpad, imlecin gerçek yerinden sürdürür.
+    peer.sent.clear();
+    await t.dragFrom(area(t).center, const Offset(-30, 0));
+    expect(peer.sent.whereType<InputMove>().last.x, inInclusiveRange(.9, .95));
+
+    // Parmak yeni kalktı: bilgisayardan dönen eski yer görüntüyü geri çekmez.
+    final own = video(t).left;
+    session.screenEventsCtl.add(const ScreenCursor(0, .2, .5));
+    await t.pump(const Duration(milliseconds: 50));
+    expect(video(t).left, own);
+    await t.pump(const Duration(milliseconds: 600));
+    await settle(t);
+    expect(video(t).left, greaterThan(own), reason: 'gerçekten oradaymış');
+
+    await t.tap(find.text('Sabit alan'));
+    await settle(t);
+    expect(session.screenCalls.last, 'cursor:false');
+  });
+
+  testWidgets('fare başka ekrana geçince söylenir, oraya geçilebilir', (
+    t,
+  ) async {
+    await start(t, prefs: const AppPrefs(touchMode: TouchMode.touchpad));
+    await openBar(t);
+    await t.tap(find.text('Doldur'));
+    await settle(t);
+    await cursor(t, .5, monitor: 1);
+    expect(find.text('Fare 2. ekranda'), findsOneWidget);
+    await t.tap(find.text('O ekrana geç'));
+    await settle(t);
+    expect(session.screenCalls.last, 'configure:1:null');
+    expect(find.text('Fare 2. ekranda'), findsNothing);
+    expect(find.text('1,0x'), findsNothing, reason: 'büyütme sürer');
+  });
+
+  testWidgets('eski bilgisayarda telefonun imleci izlenir', (t) async {
+    await start(
+      t,
+      prefs: const AppPrefs(touchMode: TouchMode.touchpad),
+      cursorError: old,
+    );
+    await openBar(t);
+    await t.tap(find.text('Doldur'));
+    await settle(t);
+    final before = video(t).left;
+    await t.dragFrom(area(t).center, const Offset(-170, 0));
+    await settle(t);
+    expect(video(t).left, greaterThan(before));
+    await t.tap(find.byTooltip('Yakınlaştır'));
+    await settle(t);
+    expect(session.screenCalls.where((c) => c.startsWith('cursor')), [
+      'cursor:true',
+    ]);
+  });
+
+  testWidgets('misafir bilgisayarın faresini izler', (t) async {
+    await start(t, guest: true);
+    await openBar(t);
+    await t.tap(find.text('Doldur'));
+    await settle(t);
+    final before = video(t).left;
+    await cursor(t, .05);
+    expect(video(t).left, greaterThan(before));
+  });
+
   testWidgets('misafir yakınlaştırır, tek parmağı görüntüyü sürükler', (
     t,
   ) async {
-    await start(t, guest: true);
+    await start(t, guest: true, cursorError: old);
     await openBar(t);
-    expect(find.text('Fareyi takip'), findsNothing);
     await t.tap(find.text('Doldur'));
     await settle(t);
+    expect(find.text('Fareyi takip'), findsNothing);
     final before = video(t).left;
     await t.dragFrom(area(t).center, const Offset(60, 0));
     await settle(t);

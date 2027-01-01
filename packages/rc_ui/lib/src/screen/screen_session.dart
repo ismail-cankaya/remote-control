@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rc_core/rc_core.dart';
 
@@ -321,6 +321,8 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     switch (e) {
       case ScreenStopped(:final reason):
         unawaited(_finish(reason, remote: false));
+      case final ScreenCursor c:
+        pcCursor.value = c;
       case ScreenDesktopChanged(:final secure):
         state = state.copyWith(secure: secure);
       case ScreenElevationRequired(:final reason, :final method):
@@ -420,6 +422,20 @@ class ScreenSessionNotifier extends Notifier<ScreenViewState> {
     _recordSub = null;
     unawaited(r.finish());
     if (ref.mounted) state = state.copyWith(recordingSince: () => null);
+  }
+
+  /// Bilgisayarın imlecinin son bildirilen yeri (ADR-0115). Saniyede 20 kez değişebildiği için
+  /// [ScreenViewState]'te değildir.
+  final pcCursor = ValueNotifier<ScreenCursor?>(null);
+
+  /// İmlecin yerini ister ya da bırakır. false: bilgisayar bunu bilmiyor.
+  Future<bool> watchCursor(bool on) async {
+    try {
+      await _session?.screenCursor(on);
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   /// Giriş olayını PC'ye gönderir.

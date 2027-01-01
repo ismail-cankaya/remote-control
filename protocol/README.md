@@ -186,7 +186,7 @@ Ajanda bir **eşleştirme oturumu** vardır (yönetim kanalından `admin.pairing
 - `clientId`: kumandanın kalıcı UUID'si; `clientName`: kullanıcıya gösterilen ad; `platform`: `windows|android`.
 - `commitment`, `nonce`: base64url (dolgusuz), 32 bayt. `token`: 32 rastgele bayt, base64url (dolgusuz, 43 karakter). Ajan token'ın yalnız SHA-256 özetini saklar.
 - Başarılı eşleştirmeden sonra **aynı bağlantı** eşleşmiş sayılır.
-- **Misafir (6.3.0, [ADR-0097](../docs/adr/0097-guest-access.md)):** oturum `guestMinutes` ile açıldıysa `claim` ve `confirm` yanıtında `guestUntil` (RFC 3339) da vardır; süre o an başlar. Misafir yalnız `device.info`, `device.capabilities`, `screen.monitors`, `screen.start`, `screen.answer`, `screen.configure`, `screen.stop` çağırabilir; ötekiler `permission_denied`, `data: {reason: "guest"}`. `input` olayları işlenmez, `hideIndicator` kabul edilmez, `/files`, `/audio` ve `/alerts` token'ı tanımaz. Süre dolunca yayın `screen.stopped {reason: "guest_expired"}` ile biter, kayıt silinir, bağlantı kapanır.
+- **Misafir (6.3.0, [ADR-0097](../docs/adr/0097-guest-access.md)):** oturum `guestMinutes` ile açıldıysa `claim` ve `confirm` yanıtında `guestUntil` (RFC 3339) da vardır; süre o an başlar. Misafir yalnız `device.info`, `device.capabilities`, `screen.monitors`, `screen.start`, `screen.answer`, `screen.configure`, `screen.cursor` (7.8.1), `screen.stop` çağırabilir; ötekiler `permission_denied`, `data: {reason: "guest"}`. `input` olayları işlenmez, `hideIndicator` kabul edilmez, `/files`, `/audio` ve `/alerts` token'ı tanımaz. Süre dolunca yayın `screen.stopped {reason: "guest_expired"}` ile biter, kayıt silinir, bağlantı kapanır.
 
 | Durum | Hata |
 |---|---|
@@ -423,6 +423,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | `screen.start` | `{monitor: int, quality: "low"\|"medium"\|"high", hideIndicator?: bool}` | `{sdp, encoder, width, height, fps}` |
 | `screen.answer` | `{sdp}` | `{}` |
 | `screen.configure` | `{monitor?, quality?}` | `{encoder, width, height}` |
+| `screen.cursor` | `{active: bool}` | `{}` — yalnız Windows: imlecin yerini ister ya da bırakır (7.8.1, aşağıda) |
 | `screen.elevate` | `{password?: string}` | `{}` |
 | `screen.sendSas` | `{}` | `{}` — yalnız Windows: PC'ye Ctrl+Alt+Del gönderir (aşağıda) |
 | `screen.record` | `{active: bool}` | `{}` — izleyen yayını kaydeder (6.2.0, aşağıda) |
@@ -431,6 +432,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 | Olay | `data` |
 |---|---|
 | `screen.stopped` | `{reason}` — `client` (kumanda durdurdu), `connection` (kontrol bağlantısı kapandı), `ice` (WebRTC koptu), `session_change` (konsol oturumu değişti), `helper_exit` (ekran yardımcısı çıktı), `projection_revoked` (Android: ekran paylaşımı telefonda ya da sistemce durduruldu), `guest_expired` (6.3.0: misafirin süresi doldu), `error` |
+| `screen.cursor` | `{monitor: int, x: number, y: number}` — imlecin ekranı ve o ekrandaki yeri, 0–1 (7.8.1) |
 | `screen.desktopChanged` | `{secure: bool}` — giriş masaüstü değişti (UAC sorusu, kilit ekranı, Ctrl+Alt+Del) |
 | `screen.elevationRequired` | `{reason: "secure_desktop"\|"elevated_window"\|"admin_session", method: "password"\|"prompt"}` |
 | `screen.elevated` | `{}` — yönetici kontrolü onaylandı |
@@ -459,6 +461,7 @@ Bağlantı yükseltmesinde `Authorization: Bearer <admin token>` zorunludur; yok
 - **Kayıt (6.2.0, [ADR-0096](../docs/adr/0096-screen-recording.md)):** `screen.record {active: true}` yalnız yayının sahibinden. Ajan önce izlenen ekranda "kaydediliyor" yazar; yazamazsa `unavailable`, `data: {reason: "no_indicator"}` ve kayıt açılmaz. Kayıt sürerken gösterge `hideIndicator` ile de gizlenmez. Telefonda donanım H.264 yoksa `{reason: "unsupported"}`. Sonra ajan sıralı, güvenilir `record` DataChannel'ını açar; `active: false` ya da yayının bitmesi onu kapatır.
   - Kanal mesajı (ikili): 1 bayt bayrak (`1` karenin ilk parçası, `2` son parçası, `4` anahtar kare), 4 bayt büyük uçlu milisaniye (ilk kareden beri), ardından en çok 32 KiB Annex-B baytı. İlk kare anahtar karedir ve SPS/PPS taşır.
   - İzleyen yetişemezse ajan kare atlar ve sonraki anahtar kareden sürer; zaman damgası gerçek süreyi gösterir.
+- **İmleç (7.8.1, [ADR-0115](../docs/adr/0115-cursor-position.md)):** `screen.cursor {active: true}` yalnız yayının sahibinden (misafir de). Yer değişince, saniyede en çok 20 `screen.cursor` olayı gider. Onaysız güvenli masaüstünde ve imleç hiçbir ekranda değilken gitmez. 7.8.1 öncesi ajan ve Android → `unknown_method`.
 - **Ctrl+Alt+Del ([ADR-0035](../docs/adr/0035-pc-to-pc-keyboard-capture-and-pointer.md)):** `screen.sendSas` yalnız yayını açan kumandadan ve PC'de `allowSas` açıkken çalışır (varsayılan kapalı; yalnız `admin.settings` ile değişir). Güvenli masaüstü açıldığı için ardından yönetici kontrolü kuralları geçerlidir. 0.8.0 öncesi ajan ve Android → `unknown_method`.
 
 | Durum | Hata |
@@ -958,6 +961,7 @@ Yayın süresince servis, kullanıcı oturumunda **SYSTEM belirteciyle** ayrı b
 | `screen.monitors` | `{}` | §5.10 ile aynı |
 | `screen.configure` | `{monitor, quality}` | `{encoder, width, height, noEncoder?}` — yakalama (yeniden) başlar; `encoder` boşsa yakalama bekliyor, `noEncoder: true` hiçbir kodlayıcı açılamadı |
 | `screen.setApproved` | `{approved: bool}` | `{}` |
+| `screen.cursor` | `{active: bool}` | `{}` — yerler medya borusundan `cursor` olayıyla gelir |
 | `screen.input` (bildirim) | §10 olayı | — |
 
 - **Medya borusu** `\\.\pipe\rcontrol-screen-media-<32 hex>` — yalnız yardımcıdan servise. Çerçeve: 1 bayt tür + 4 bayt little-endian uzunluk + yük (≤ 1 048 576 bayt).

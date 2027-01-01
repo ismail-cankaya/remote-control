@@ -446,3 +446,4 @@
 | 2026-12-31 | 7.5.1 | `internal/sharedtime`: iki ajan aynı kişinin süresini aralarında bildirir (`/balance/shared`). `server/shared_time.go` (`balance.link*`), `digitalbalance.Bridge.Exchange`, `discovery.Find` |
 | 2026-12-31 | 7.6.0 | `authz.Grant` (kanıtın derecesi), `BeginKey`, `Prove`; `parent/keys.go` anahtarı tanıtan parolayı saklar; `server/elevation_key.go`: `elevation.nonce`, `elevation.key`, imzalı `elevation.begin` |
 | 2027-01-01 | 7.7.3 | `internal/driversetup/balance.go`: kurulan Dijital denge motoru 1.8.0 |
+| 2027-01-01 | 7.8.1 | `screenhelper.sendCursor`: imlecin ekranı ve yeri, değişince ve en sık 50 ms'de bir. `screen.cursor` metodu ve olayı (ADR-0115) |

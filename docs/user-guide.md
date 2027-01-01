@@ -205,7 +205,7 @@ Telefonda canlı ekrandayken (7.8.0) iki parmağınızı açın ya da üst çubu
 
 - **Doldur** telefonu dik tutarken üstte ve altta kalan boşluğu kapatır. **Sığdır** ekranın tamamını gösterir.
 - **Alan seç** deyip bir yeri çerçeveleyin, orası büyür ve yerinde kalır.
-- **Fareyi takip** açıkken fare kenara yaklaşınca görüntü onunla kayar. **Sabit alan** seçiliyken kaymaz. Seçiminiz Touchpad ve Doğrudan için ayrı hatırlanır.
+- **Fareyi takip** açıkken fare kenara yaklaşınca görüntü onunla kayar. Bilgisayarın başındaki biri fareyi oynatınca da kayar (7.8.1). **Sabit alan** seçiliyken kaymaz. Seçiminiz Touchpad ve Doğrudan için ayrı hatırlanır.
 - Sağ üstteki küçük haritayı sürükleyerek başka yere bakabilirsiniz.
 - Yazılar bulanıksa görüntü kalitesini yükseltin.
 

@@ -67,6 +67,12 @@ class TouchToPcMapper extends InputMapper {
   /// Bu cihazın imleci en son götürdüğü yer (0–1).
   Offset get cursor => Offset(_cx, _cy);
 
+  /// İmleci bilgisayarın başındaki oynattı: touchpad oradan sürdürür.
+  set cursor(Offset p) {
+    _cx = p.dx.clamp(0.0, 1.0);
+    _cy = p.dy.clamp(0.0, 1.0);
+  }
+
   /// Ekranda parmak yok.
   bool get idle => _pts.isEmpty;
 

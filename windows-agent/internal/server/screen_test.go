@@ -62,6 +62,11 @@ func (f *fakeScreen) Configure(ctx context.Context, owner screen.Owner, monitor 
 	f.log("configure")
 	return screen.ConfigureResult{}, screen.ErrNotStreaming
 }
+func (f *fakeScreen) Cursor(_ context.Context, owner screen.Owner, on bool) error {
+	f.log(fmt.Sprintf("cursor %v", on))
+	owner.SendEvent("screen.cursor", map[string]any{"monitor": 0, "x": 0.5, "y": 0.25})
+	return nil
+}
 func (f *fakeScreen) Elevate(ctx context.Context, owner screen.Owner, password *string) error {
 	f.log("elevate")
 	f.mu.Lock()
@@ -100,7 +105,7 @@ func newScreenEnv(t *testing.T, fs *fakeScreen) *pcEnv {
 	return newPCEnvWith(t, true, func(d *ControlDeps) { d.Screen = fs })
 }
 
-var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop"}
+var screenMethods = []string{"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.cursor", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop"}
 
 func TestUnpairedScreenStartUnauthorized(t *testing.T) {
 	fs := &fakeScreen{available: true}
@@ -305,5 +310,19 @@ func TestScreenSendSas(t *testing.T) {
 		if e.Code != tc.code || d["reason"] != tc.reason {
 			t.Errorf("%v: %s %v", tc.err, e.Code, d)
 		}
+	}
+}
+
+// İmlecin yeri (ADR-0115): eşleşmiş cihaz ve misafir ister, olay ikisine de gider.
+func TestScreenCursor(t *testing.T) {
+	fs := &fakeScreen{available: true}
+	pe := newScreenEnv(t, fs)
+	c := pe.paired()
+	if e := errorOf(t, c.call("screen.cursor", map[string]any{})); e.Code != protocol.CodeInvalidParams {
+		t.Fatalf("active yok: %+v", e)
+	}
+	resultOf(t, c.call("screen.cursor", map[string]any{"active": true}))
+	if !guestMethods["screen.cursor"] || !guestEvent("screen.cursor") {
+		t.Fatal("misafir imleci izleyemiyor")
 	}
 }

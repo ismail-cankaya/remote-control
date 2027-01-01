@@ -25,6 +25,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.7.2 | Ödev saati ve telefon aynı sayfada | `feature/7.7.2-shared-hours-page` | 154 | — | 👀 |
 | 7.7.3 | Dijital denge 1.8.0 kurulumu | `feature/7.7.3-balance-engine-1.8.0` | 155 | — | 👀 |
 | 7.8.0 | Ekranı yakınlaştırma | `feature/7.8.0-screen-zoom` | 156 | — | 👀 |
+| 7.8.1 | Gerçek fareyi takip | `feature/7.8.1-follow-pc-cursor` | 157 | [0115](../adr/0115-cursor-position.md) | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -257,3 +258,14 @@ Yalnız bilgisayarın güncellenmesi yeter. 7.5.1, 7.5.2 ve 7.7.1'in beklediği 
 - [ ] Gerçek telefonda: dik tutarken **Doldur**, küçük bir düğmeyi büyütüp dokun, iki parmakla sayfa kaydır
 
 Yalnız telefonun güncellenmesi yeter. Görüntü bilgisayardan tam boy gelir, bilgisayarda bir şey değişmez.
+
+## 7.8.1 — Gerçek fareyi takip
+
+- [x] **1.** **Fareyi takip** açıkken bilgisayarın başındaki fareyi oynatınca da görüntü kayar
+- [x] **2.** Touchpad imleci bilgisayardaki gerçek yerinden sürdürür
+- [x] **3.** Fare başka ekrana geçince söylenir, **O ekrana geç** ile o ekran açılır
+- [x] **4.** Yalnız izleyen misafir de fareyi takip edebilir
+- [x] **5.** Bilgisayar eskiyse 7.8.0'daki gibi çalışır
+- [ ] Gerçek cihazda: yakınlaştır, bilgisayarın kendi faresini oynat. İki ekran varsa fareyi öbürüne geçir
+
+Telefon da bilgisayar da güncellenmeli.

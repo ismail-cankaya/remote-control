@@ -2573,6 +2573,18 @@ abstract class RcLocalizations {
   /// **'Sabit alana geçildi'**
   String get screenZoomFixedNow;
 
+  /// İzlenen fare başka bir ekrana geçince
+  ///
+  /// In tr, this message translates to:
+  /// **'Fare {screen}. ekranda'**
+  String screenCursorAway(int screen);
+
+  /// Farenin bulunduğu ekranı gösterir
+  ///
+  /// In tr, this message translates to:
+  /// **'O ekrana geç'**
+  String get screenCursorGo;
+
   /// Küçük haritanın ekran okuyucudaki adı
   ///
   /// In tr, this message translates to:

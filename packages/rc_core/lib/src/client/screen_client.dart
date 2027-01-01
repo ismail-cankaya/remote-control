@@ -74,5 +74,10 @@ class ScreenClient {
   Future<void> record(bool active) =>
       _c.request('screen.record', {'active': active});
 
+  /// İmlecin yerini [ScreenCursor] olaylarıyla ister ya da bırakır (ADR-0115). 7.8.1 öncesi
+  /// ajan `unknown_method` döner.
+  Future<void> cursor(bool active) =>
+      _c.request('screen.cursor', {'active': active});
+
   Future<void> stop() => _c.request('screen.stop');
 }

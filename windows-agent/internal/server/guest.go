@@ -24,7 +24,7 @@ const (
 
 // guestMethods misafirin çağırabildiği metotlardır; listede olmayan yeni metot kendiliğinden kapalıdır.
 var guestMethods = methodSet("device.info", "device.capabilities",
-	"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.stop")
+	"screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.cursor", "screen.stop")
 
 func errGuest() *rpcError {
 	return &rpcError{code: protocol.CodePermissionDenied, message: "Misafir yalnız ekranı izleyebilir",
@@ -33,7 +33,7 @@ func errGuest() *rpcError {
 
 // guestEvent, misafire giden olaylardır; ötekiler (denge, ayar, yetki) gitmez.
 func guestEvent(name string) bool {
-	return name == "screen.stopped" || name == "device.capabilitiesChanged"
+	return name == "screen.stopped" || name == "screen.cursor" || name == "device.capabilitiesChanged"
 }
 
 // ViewOnly, conn'u yayın sahibi (screen.Owner) yapar: misafirin fare ve klavyesi işlenmez.

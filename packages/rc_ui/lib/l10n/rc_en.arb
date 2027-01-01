@@ -413,6 +413,8 @@
   "screenZoomSelect": "Select area",
   "screenZoomSelectHint": "Draw a box around the area to enlarge",
   "screenZoomFixedNow": "Switched to fixed area",
+  "screenCursorAway": "The mouse is on screen {screen}",
+  "screenCursorGo": "Switch to it",
   "screenZoomMap": "Visible area",
   "screenKeysHide": "Hide shortcut keys",
   "screenKeysShow": "Show shortcut keys",

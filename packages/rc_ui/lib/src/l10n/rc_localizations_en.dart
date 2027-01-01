@@ -1414,6 +1414,14 @@ class RcLocalizationsEn extends RcLocalizations {
   String get screenZoomFixedNow => 'Switched to fixed area';
 
   @override
+  String screenCursorAway(int screen) {
+    return 'The mouse is on screen $screen';
+  }
+
+  @override
+  String get screenCursorGo => 'Switch to it';
+
+  @override
   String get screenZoomMap => 'Visible area';
 
   @override

@@ -372,6 +372,19 @@ func (m *Manager) Monitors(ctx context.Context) (json.RawMessage, error) {
 	return json.RawMessage(`{"monitors":[{"index":0,"name":"","x":0,"y":0,"width":0,"height":0,"primary":true}]}`), nil
 }
 
+// Cursor, imlecin yerini `screen.cursor` olaylarıyla sahibine göndermeyi açar ya da kapatır
+// (ADR-0115). Yayınla birlikte biter.
+func (m *Manager) Cursor(ctx context.Context, owner Owner, on bool) error {
+	a, err := m.owned(owner)
+	if err != nil {
+		return err
+	}
+	cctx, cancel := context.WithTimeout(ctx, m.d.CallTimeout)
+	defer cancel()
+	_, err = a.l.Control.Call(cctx, "screen.cursor", map[string]bool{"active": on})
+	return err
+}
+
 // SendSas PC'ye Ctrl+Alt+Del gönderir; yalnız yayının sahibi ve PC'deki izinle.
 func (m *Manager) SendSas(owner Owner) error {
 	if _, err := m.owned(owner); err != nil {
@@ -515,6 +528,8 @@ func (m *Manager) onState(a *active, st webrtc.PeerConnectionState) {
 
 func (m *Manager) onHelperEvent(a *active, name string, data json.RawMessage) {
 	switch name {
+	case "cursor":
+		a.owner.SendEvent("screen.cursor", data)
 	case "desktopChanged":
 		a.owner.SendEvent("screen.desktopChanged", data)
 	case "elevationRequired":

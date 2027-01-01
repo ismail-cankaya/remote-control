@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"math"
 	"runtime"
 	"sync"
 	"time"
@@ -92,6 +93,16 @@ type Deps struct {
 // ElevatedWindowEvery, `elevationRequired {elevated_window}` olayının en sık aralığıdır.
 const ElevatedWindowEvery = 5 * time.Second
 
+// CursorEvery, kumandaya imleç yerinin en sık gönderilme aralığıdır: saniyede en çok 20 (ADR-0115).
+const CursorEvery = 50 * time.Millisecond
+
+// CursorAt, `cursor` olayıdır: imlecin durduğu ekran ve o ekrandaki yeri (0-1).
+type CursorAt struct {
+	Monitor int     `json:"monitor"`
+	X       float64 `json:"x"`
+	Y       float64 `json:"y"`
+}
+
 // StartWait, `screen.configure`'ın kodlayıcının açılmasını beklediği en uzun süredir.
 const StartWait = 5 * time.Second
 
@@ -125,6 +136,8 @@ type Helper struct {
 	secureNotified bool
 	blockReason    string
 	lastElevEvent  time.Time
+	cursorOn       bool
+	lastCursor     *CursorAt // en son gönderilen; nil: ilk yer hemen gider
 }
 
 // New yardımcıyı kurar ve giriş iş parçacığını başlatır. Run çağrılmalıdır.
@@ -156,10 +169,14 @@ func (h *Helper) inputLoop(desktop string) {
 	defer runtime.UnlockOSThread()
 	defer close(h.inDone)
 	h.switchDesktop(desktop)
+	t := time.NewTicker(CursorEvery)
+	defer t.Stop()
 	for {
 		select {
 		case f := <-h.inputs:
 			f()
+		case <-t.C:
+			h.sendCursor()
 		case <-h.ctx.Done():
 			for {
 				select {
@@ -174,6 +191,45 @@ func (h *Helper) inputLoop(desktop string) {
 			}
 		}
 	}
+}
+
+// sendCursor, istenmişse ve yer değiştiyse imlecin yerini yollar. Giriş iş parçacığında çağrılır:
+// imleç yalnız giriş masaüstüne bağlı iş parçacığından okunur.
+func (h *Helper) sendCursor() {
+	h.mu.Lock()
+	on := h.cursorOn && h.d.Cursor != nil && (!h.secure || h.approved)
+	ms, last := h.monitors, h.lastCursor
+	h.mu.Unlock()
+	if !on {
+		return
+	}
+	x, y, ok := h.d.Cursor()
+	if !ok {
+		return
+	}
+	at, ok := locate(ms, x, y)
+	if !ok || last != nil && *last == at {
+		return
+	}
+	h.mu.Lock()
+	h.lastCursor = &at
+	h.mu.Unlock()
+	h.event("cursor", at)
+}
+
+// locate, fiziksel noktanın ekranını ve oradaki yerini (0-1) bulur.
+func locate(ms []Monitor, x, y int) (CursorAt, bool) {
+	for _, m := range ms {
+		if x >= m.X && y >= m.Y && x < m.X+m.Width && y < m.Y+m.Height {
+			return CursorAt{Monitor: m.Index, X: frac(x-m.X, m.Width), Y: frac(y-m.Y, m.Height)}, true
+		}
+	}
+	return CursorAt{}, false
+}
+
+// frac, pikselin ortasını 0-1 arasına çevirir; beş basamak 8K ekranda bile pikselden incedir.
+func frac(v, size int) float64 {
+	return math.Round((float64(v)+0.5)/float64(size)*1e5) / 1e5
 }
 
 func (h *Helper) switchDesktop(name string) {
@@ -428,6 +484,17 @@ func (h *Helper) Handle(ctx context.Context, method string, params json.RawMessa
 		return map[string]any{"monitors": ms}, nil
 	case "screen.configure":
 		return h.configure(params)
+	case "screen.cursor":
+		var p struct {
+			Active *bool `json:"active"`
+		}
+		if err := json.Unmarshal(params, &p); err != nil || p.Active == nil {
+			return nil, invalid("active gerekli")
+		}
+		h.mu.Lock()
+		h.cursorOn, h.lastCursor = *p.Active, nil
+		h.mu.Unlock()
+		return struct{}{}, nil
 	case "screen.setApproved":
 		var p struct {
 			Approved *bool `json:"approved"`

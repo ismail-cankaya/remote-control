@@ -453,7 +453,7 @@ func (c *conn) dispatchPC(msg protocol.Message) (any, *rpcError) {
 		return c.clipboard(msg)
 	case "fs.roots", "fs.list", "fs.search", "fs.stat", "fs.mkdir", "fs.rename", "fs.delete":
 		return c.dispatchFS(msg)
-	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop":
+	case "screen.monitors", "screen.start", "screen.answer", "screen.configure", "screen.cursor", "screen.elevate", "screen.sendSas", "screen.record", "screen.stop":
 		return c.dispatchScreen(msg)
 	case "gamepad.status", "gamepad.start", "gamepad.answer", "gamepad.stop":
 		return c.dispatchGamepad(msg)

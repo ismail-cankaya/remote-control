@@ -2558,6 +2558,14 @@ class FakeAgentSession implements AgentSession {
     return const ScreenConfig(encoder: 'h264_nvenc', width: 1920, height: 1080);
   }
 
+  /// Verilirse `screenCursor` bu hatayı fırlatır (eski ajan).
+  Object? cursorError;
+  @override
+  Future<void> screenCursor(bool active) async {
+    screenCalls.add('cursor:$active');
+    if (cursorError case final e?) throw e;
+  }
+
   @override
   Future<void> screenElevate({String? password}) async {
     screenCalls.add('elevate:$password');

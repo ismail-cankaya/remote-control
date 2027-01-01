@@ -148,6 +148,7 @@ abstract class AgentSession {
   });
   Future<void> screenAnswer(String sdp);
   Future<ScreenConfig> screenConfigure({int? monitor, ScreenQuality? quality});
+  Future<void> screenCursor(bool active);
   Future<void> screenElevate({String? password});
 
   /// Ctrl+Alt+Del (`screen.sendSas`); karşı PC'de izin gerekir.
@@ -395,6 +396,8 @@ class RcAgentSession implements AgentSession {
     int? monitor,
     ScreenQuality? quality,
   }) => _screen.configure(monitor: monitor, quality: quality);
+  @override
+  Future<void> screenCursor(bool active) => _screen.cursor(active);
   @override
   Future<void> screenElevate({String? password}) =>
       _screen.elevate(password: password);

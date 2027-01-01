@@ -193,6 +193,42 @@ class ZoomMap extends StatelessWidget {
   );
 }
 
+/// İzlenen imleç başka bir ekrandayken görüntünün altında durur.
+class CursorAwayNote extends StatelessWidget {
+  const CursorAwayNote({super.key, required this.screen, required this.onGo});
+
+  /// Ekranın görünen numarası (1'den başlar).
+  final int screen;
+  final VoidCallback onGo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = RcLocalizations.of(context);
+    return Material(
+      color: Colors.black87,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.only(left: 14, right: 4),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              l10n.screenCursorAway(screen),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Colors.white),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: _frameColor),
+              onPressed: onGo,
+              child: Text(l10n.screenCursorGo),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Büyütülecek yerin parmakla çerçevelenmesi: görüntünün üstünü kaplar, bilgisayara dokunma
 /// gitmez.
 class ZoomFrame extends StatefulWidget {

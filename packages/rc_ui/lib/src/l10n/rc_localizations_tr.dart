@@ -1409,6 +1409,14 @@ class RcLocalizationsTr extends RcLocalizations {
   String get screenZoomFixedNow => 'Sabit alana geçildi';
 
   @override
+  String screenCursorAway(int screen) {
+    return 'Fare $screen. ekranda';
+  }
+
+  @override
+  String get screenCursorGo => 'O ekrana geç';
+
+  @override
   String get screenZoomMap => 'Görünen alan';
 
   @override

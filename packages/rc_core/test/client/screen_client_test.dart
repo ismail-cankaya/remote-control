@@ -75,6 +75,9 @@ void main() {
     expect(c.encoder, 'h264_qsv');
     await screen.configure(monitor: 1);
     expect(requests.last.params, {'monitor': 1});
+    await screen.cursor(true);
+    expect(requests.last.method, 'screen.cursor');
+    expect(requests.last.params, {'active': true});
     await screen.stop();
     expect(requests.last.method, 'screen.stop');
     expect(requests.last.params, isEmpty);
@@ -172,6 +175,18 @@ void main() {
     final unk = got[4] as ScreenElevationRequired;
     expect(unk.reason, ElevationReason.other);
     expect(unk.method, ElevationMethod.password);
+  });
+
+  test('imleç olayı; eksik alan yok sayılır', () {
+    final e = ScreenEvent.tryParse('screen.cursor', {
+      'monitor': 1,
+      'x': 0.5,
+      'y': 1,
+    });
+    expect(e, isA<ScreenCursor>());
+    e as ScreenCursor;
+    expect((e.monitor, e.x, e.y), (1, 0.5, 1.0));
+    expect(ScreenEvent.tryParse('screen.cursor', {'x': 0.5}), isNull);
   });
 
   test('ScreenQuality ve ElevationMethod adları', () {

@@ -18,6 +18,7 @@ type ScreenService interface {
 	Start(ctx context.Context, owner screen.Owner, monitor int, q capture.Quality, hideIndicator bool) (screen.StartResult, error)
 	Answer(owner screen.Owner, sdp string) error
 	Configure(ctx context.Context, owner screen.Owner, monitor *int, q *capture.Quality) (screen.ConfigureResult, error)
+	Cursor(ctx context.Context, owner screen.Owner, on bool) error
 	Elevate(ctx context.Context, owner screen.Owner, password *string) error
 	SyncElevation(ctx context.Context) error
 	SendSas(owner screen.Owner) error
@@ -161,6 +162,20 @@ func (c *conn) dispatchScreen(msg protocol.Message) (any, *rpcError) {
 			return nil, c.screenErr(err)
 		}
 		return res, nil
+	case "screen.cursor":
+		var p struct {
+			Active *bool `json:"active"`
+		}
+		if err := decodeParams(msg.Params, &p); err != nil {
+			return nil, err
+		}
+		if p.Active == nil {
+			return nil, newErr(protocol.CodeInvalidParams, "active gerekli")
+		}
+		if err := sc.Cursor(c.ctx, c, *p.Active); err != nil {
+			return nil, c.screenErr(err)
+		}
+		return struct{}{}, nil
 	case "screen.elevate":
 		var p struct {
 			Password *string `json:"password"`
