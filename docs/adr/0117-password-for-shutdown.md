@@ -16,4 +16,5 @@
 
 ## Sonuçlar
 - **Sınır:** düğmeye basılı tutmak ve fişi çekmek engellenemez.
-- **Sınır:** Başlat menüsü ve Ctrl+Alt+Del bu sürümde açık kalır.
+- Başlat menüsü, Ctrl+Alt+Del ve kasadaki düğme 7.10.1'de kapandı. Motor Windows ayarlarını karartma boyunca değiştirir, eskilerini geri koyar (digital-balance ADR-0016).
+- **Sınır (7.10.1):** karartma sürerken **Ekranı kilitle** Windows'ta çalışmaz ve hata verir. Ekran zaten kapalıdır.

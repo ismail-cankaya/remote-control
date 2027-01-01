@@ -29,6 +29,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.9.0 | Sormadan görüşme | `feature/7.9.0-call-without-prompt` | 158 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
 | 7.9.1 | Görüşmeye sormadan ekleme | `feature/7.9.1-add-media-without-prompt` | 159 | [0116](../adr/0116-call-without-prompt.md) | 👀 |
 | 7.10.0 | Kapatmadan önce şifre | `feature/7.10.0-password-for-shutdown` | 160 | [0117](../adr/0117-password-for-shutdown.md) | 👀 |
+| 7.10.1 | Öteki kapatma yolları | `feature/7.10.1-block-other-shutdown-paths` | 161 | [0117](../adr/0117-password-for-shutdown.md) | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -308,3 +309,23 @@ Telefon da bilgisayar da güncellenmeli.
 - [ ] Gerçek cihazda: karartılmış ekrandan şifreyle kapatma ve hesap değiştirme
 
 Dijital denge 1.9.0 gerekir. O yayımlanıp kurulana dek ayar görünmez.
+
+## 7.10.1 — Öteki kapatma yolları
+
+Kapatma şifresi açıkken ve bütün ekran kararmışken:
+
+- [x] **1.** Başlat menüsü açılınca odak karartma ekranına döner, kapatma seçenekleri kalkar
+- [x] **2.** Ctrl+Alt+Del ve oturum açma ekranında kapatma, kilitleme ve kullanıcı değiştirme kalkar
+- [x] **3.** Kasadaki düğmeye kısa basmak işe yaramaz
+- [x] **4.** Windows'un eski ayarları önce diske yazılır. Süre gelince, doğru şifreden sonra, hizmet durup başlayınca ve kaldırılırken geri döner
+- [x] **5.** Oturum kilitlenirse yalnız kapatma gizli kalır, başka hesaba geçilebilir
+- [x] **6.** **Koruma** sayfasında nelerin engellendiği ve nelerin engellenemediği yazar
+- [ ] Gerçek bilgisayarda: üç yolun kapanması ve ayarların geri dönmesi
+
+Güç düğmesine basılı tutmak ve fişi çekmek engellenemez. Bunları yapan motordur, kararı digital-balance ADR-0016'da. Dijital denge 1.9.0 gerekir.
+
+## 7.10.2 — Dijital denge 1.9.0
+
+- [x] **1.** digital-balance 1.9.0 derlendi, yayına hazır (`6a1348e`, SHA-256 `215fa86d4961824dcaf6453a973222b5a07482310ab0c8cc63906429daf42ad3`)
+- [ ] **2.** Yayımlama, onay bekliyor
+- [ ] **3.** **Kur** ve **Güncelle** 1.9.0'ı indirir (`driversetup/balance.go`). Yayından önce değişmez, yoksa indirilecek dosya bulunamaz

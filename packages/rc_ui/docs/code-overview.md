@@ -344,3 +344,4 @@ Yalnız PC'deki kumandada vardır (`desktopTrayProvider`). Telefon paylaşıyors
 | 2027-01-01 | 7.9.0 | `directCallProvider`: görüşme sayfasının düğmesi ve yazısı. Kararı bilgisayar verir |
 | 2027-01-01 | 7.9.1 | `SupportCall.addingIn`: sorulmadan eklenen ortamın geri sayımı. Süreyi `support.add` yanıtı verir |
 | 2027-01-01 | 7.10.0 | `digital_balance_ui` 1.9.0: `BalanceList.shutdownLock`. Günlükte `balance.shutdownLock` ve `balance.power` |
+| 2027-01-01 | 7.10.1 | `digital_balance_ui` 1.9.0: **Koruma** sayfasında kapatma bölümü |
