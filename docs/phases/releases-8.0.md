@@ -1,6 +1,8 @@
 # 8.x sürümleri
 
-İlk açılış rehberi ve Yardım. Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayımlanmadı. 8.0.0 – 8.1.4 `release/8` dalında toplandı, sonrakiler onun üstünde sürer.
+İlk açılış rehberi ve Yardım. Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayımlanmadı. 8.0.0 – 8.2.0 `release/8` dalında toplandı, sonrakiler onun üstünde sürer.
+
+İsmail'in isteğiyle 5.6.0'dan 8.2.0'a kadar hepsi 2027-01-02'de sırayla `test` ve `main`'e alındı. Cihaz denemeleri açık.
 
 | Sürüm | Ne getirir | Dal | Derleme | ADR | Durum |
 |---|---|---|---|---|---|
