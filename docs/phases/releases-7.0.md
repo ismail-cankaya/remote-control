@@ -23,6 +23,7 @@ Her sürüm bir öncekinin üstünde, kendi dalında yapılır. Hiçbiri yayıml
 | 7.7.0 | Kullanım saatleri sayfası | `feature/7.7.0-usage-hours` | 152 | — | 👀 |
 | 7.7.1 | Tamamen kapalı gün | `feature/7.7.1-closed-days` | 153 | — | 👀 |
 | 7.7.2 | Ödev saati ve telefon aynı sayfada | `feature/7.7.2-shared-hours-page` | 154 | — | 👀 |
+| 7.7.3 | Dijital denge 1.8.0 kurulumu | `feature/7.7.3-balance-engine-1.8.0` | 155 | — | 👀 |
 
 ## 7.0.0 — Denetlediklerim
 
@@ -220,7 +221,7 @@ Yalnız ayarı yapan cihazın güncellenmesi yeter. En çok 20 farklı aralık k
 - [x] **5.** Eski uygulama saatleri değiştirirse kapalı gün kapalı kalır
 - [ ] Gerçek bilgisayarda: bugünü kapat, ekranın karardığını ve ne zaman açılacağını yazdığını gör. 15 dakika ver, açılsın
 
-Motor değişti: digital-balance 1.8.0, kararı oradaki ADR-0013'te. 1.8.0 yayımlanmadı, uygulamadaki **Kur** onu kurmaz.
+Motor değişti: digital-balance 1.8.0, kararı oradaki ADR-0013'te. Uygulamadaki **Kur** onu 7.7.3'ten sonra kurar.
 
 ## 7.7.2 — Ödev saati ve telefon aynı sayfada
 
@@ -233,3 +234,11 @@ Motor değişti: digital-balance 1.8.0, kararı oradaki ADR-0013'te. 1.8.0 yayı
 - [ ] Gerçek telefonda: güncellemeden önce 08:00–21:00 koy, güncelle, yedi günde de aynı saati gör. Sonra bugünü kapat, ekran kapansın
 
 Telefon ve onu yöneten cihaz güncellenmeli. Kararı digital-balance ADR-0014'te.
+
+## 7.7.3 — Dijital denge 1.8.0 kurulumu
+
+- [x] **1.** Dijital denge 1.8.0 GitHub'da yayımlandı (2027-01-01), indirilen dosyanın özeti derlemeyle aynı
+- [x] **2.** **Kur** ve **Güncelle** artık 1.3.0 yerine 1.8.0'ı indirir
+- [ ] Gerçek bilgisayarda: **Güncelle**'ye bas, sınırlar ve kişiler kalsın, kullanım saatlerinde **Kapalı** görünsün
+
+Yalnız bilgisayarın güncellenmesi yeter. 7.5.1, 7.5.2 ve 7.7.1'in beklediği motor budur.

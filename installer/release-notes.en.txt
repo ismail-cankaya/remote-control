@@ -1,3 +1,4 @@
+Digital balance now installs version 1.8.0. Update it on the computer to close a whole day, limit websites and share time between two computers.
 Homework time and the phone's usage hours are now set day by day on the same page. Hours you set for the phone earlier apply to every day.
 In usage hours you can close a whole day and set up to 60 different time ranges. The computer needs Digital balance 1.8.0.
 Usage hours in Digital balance now have their own page. Set several time ranges for each day and copy one day to others.

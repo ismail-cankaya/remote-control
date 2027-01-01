@@ -437,7 +437,7 @@ Bilgisayarda her hesabın ve çocuğun ne kadar kullandığını gösterir, sın
 - **Ortak süre** (7.5.1): kişi iki bilgisayar kullanıyorsa **Süre** sayfasında **Başka bilgisayar ekle**'ye dokunun, bilgisayarı ve oradaki kişiyi seçin. Günlük süre ikisinde aynı olur, geçen süre toplanır. İki bilgisayar da bu kumandayla eşli ve aynı ağda olmalı. İkisinde de 7.5.1 ve eklentinin 1.6.0 sürümü gerekir ([ayrıntılar](https://github.com/ismail-cankaya/digital-balance/blob/feature/1.6.0-shared-time/docs/user-guide.md)).
 - **Kaldırma:** bilgisayardaki sayfada **Genel ayarlar**'dan. Sınırlar ve kayıtlar da silinir.
 
-**[Dijital denge kılavuzu](https://github.com/ismail-cankaya/digital-balance/blob/v1.3.0/docs/user-guide.md)**: sınırlar, saatler, çocuk profilleri, ek süre, ortak hesap, görevler, molalar.
+**[Dijital denge kılavuzu](https://github.com/ismail-cankaya/digital-balance/blob/v1.8.0/docs/user-guide.md)**: sınırlar, saatler, çocuk profilleri, ek süre, ortak hesap, görevler, molalar.
 
 **Sınırlanan kişinin hesabı standart hesap olmalı.** Windows yöneticisi olan kişi sayacı durdurabilir. Hesap türü **Windows Ayarları → Hesaplar → Diğer kullanıcılar**'dan değişir.
 
